@@ -1,0 +1,243 @@
+{
+  "run": "md-img",
+  "branch": "orch/md-img",
+  "base": "main",
+  "startedAt": "2026-11-28T18:04:38.478Z",
+  "mainShaAtStart": "8948c99f3d29f5ef09d94be023296f3945c6e3a6",
+  "plans": {
+    "773": {
+      "nnn": "773",
+      "title": "Menu design from my own menu picture: the AI strips the text and keeps the look as the background",
+      "branch": "feat/773-menu-design-from-my",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-11-28T18:06:07.569Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-11-28T18:54:58.324Z"
+        }
+      },
+      "humanItems": [
+        "Trial before the build (A1): the cleaning step run through our server on Dandan's reference picture",
+        "In the app with the real model: Dandan uploads a menu picture of his own; the design shows that menu's look"
+      ],
+      "history": [
+        {
+          "at": "2026-11-28T18:06:07.409Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-11-28T18:06:07.571Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-11-28T18:43:21.676Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-11-28T18:43:21.994Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-11-28T18:54:49.444Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-11-28T18:54:58.326Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-11-28T18:56:26.920Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-11-28T18:57:42.902Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 6.6,
+      "sha": "d5e54f9b860ea18cf47df7e4773a224937b5607d",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 2231.2,
+          "tokens": {
+            "input": 1182845,
+            "output": 4236
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 87.2,
+          "tokens": {
+            "input": 711715,
+            "output": 10314
+          },
+          "exit": 0
+        }
+      ],
+      "uiCards": [
+        {
+          "card": "`e2e/ui/773-1.spec.ts` (AI route stubbed with a fixture PNG): in `/menu-design/new?base=classic` choose «מהתפריט",
+          "status": "unchecked",
+          "via": "none",
+          "page": "",
+          "screenshots": [],
+          "round": 0
+        }
+      ],
+      "checkedHead": "57b4556a89e98a2e5c68fdd4e1e7bd4d00a53471"
+    }
+  },
+  "notes": [
+    {
+      "at": "2026-11-28T18:06:07.251Z",
+      "plan": "773",
+      "text": "the folder foodVibe1.0-orch-md-img-773 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-11-28T18:43:18.959Z",
+      "plan": "773",
+      "text": "builder left undone (round 0): A1: left unticked. The image model, cleaning prompt and trial script are built, but the real-model trial was not run (no server/.env in this folder), so there are no output paths and Dandan's 'trial ok' is pending. Command: node server/scripts/menu-background-trial.js <picture>, from a folder whose"
+    },
+    {
+      "at": "2026-11-28T18:43:21.863Z",
+      "plan": "773",
+      "text": "[ui] `e2e/ui/773-1.spec.ts` (AI route stubbed with a fixture PNG): in `/menu-design/new?base=classic` choose «מהתפריט: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-11-28T18:56:37.774Z",
+      "plan": "773",
+      "text": "the folder foodVibe1.0-orch-merge-md-img was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-11-28T18:59:17.500Z",
+      "text": "FINAL: same tree as plan 773's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch"
+    }
+  ],
+  "attempts": 1,
+  "phase": "finished",
+  "freeDiskGb": 6.6,
+  "updatedAt": "2026-11-28T18:59:19.911Z",
+  "decisions": [
+    {
+      "id": "D1",
+      "plan": "773",
+      "type": "behaviour",
+      "text": "behaviour: the picture is cleaned by gemini-3.1-flash-lite-image, the cheapest current model that edits a picture (1K output; it may differ from the model tried in the Gemini app), and the user's chosen text model never applies to this call — reverse: change IMAGE_OUTPUT_MODELS and its price to gemini-nano-banana-2.1",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D2",
+      "plan": "773",
+      "type": "behaviour",
+      "text": "behaviour: picking the picture in «מהתפריט שלי» starts the cleaning at once, with no second button — reverse: keep the file and start it from a button",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D3",
+      "plan": "773",
+      "type": "behaviour",
+      "text": "behaviour: if reading colors and fonts fails, the chef still gets the cleaned background with the classic colors and fonts and no message — reverse: return an error or a fallback flag from /from-image and show it",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D4",
+      "plan": "773",
+      "type": "behaviour",
+      "text": "behaviour: the layout, sizes and any unread font come from the classic base look, not from the current design; the current logo and texts are kept, so a logo may sit over the logo shape in the picture — reverse: merge only background, colors, fonts, frame and divider into the current design, or set logo placement to none",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D5",
+      "plan": "773",
+      "type": "behaviour",
+      "text": "behaviour: added a note under the new choice, «התמונה שאתם מעלים לא נשמרת. נשמרת רק התמונה בלי הטקסט» — reverse: change or remove menu_design_ai_from_my_menu_note",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D6",
+      "plan": "773",
+      "type": "behaviour",
+      "text": "behaviour: retry after any failure, a failed upload included, runs the whole step again (a second paid image call) — reverse: keep the cleaned picture and retry only the upload",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D7",
+      "plan": "773",
+      "type": "behaviour",
+      "text": "behaviour: leaving the page while the picture is being cleaned uploads nothing and changes nothing (the model call already sent is still billed) — reverse: finish the upload in a service that outlives the page",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    }
+  ],
+  "finishedAt": "2026-11-28T18:59:19.909Z",
+  "finalGate": {
+    "ok": true,
+    "command": null,
+    "at": "2026-11-28T18:59:19.911Z",
+    "attempt": 1,
+    "blamed": []
+  }
+}
