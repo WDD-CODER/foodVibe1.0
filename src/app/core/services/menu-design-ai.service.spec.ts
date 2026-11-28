@@ -92,6 +92,17 @@ describe('MenuDesignAiService', () => {
     http.expectNone(VARIANTS_URL)
   })
 
+  it("posts the picture of the chef's own menu as raw base64 and answers the picture and the design", async () => {
+    const url = `${environment.authApiUrl}/api/v1/ai/menu-design/from-image`
+    const answer = { image: { mimeType: 'image/png' as const, base64: 'eA==' }, draft: baseDesign('classic') }
+    const result = service.fromImage(new File(['hello'], 'menu.jpg', { type: 'image/jpeg' }))
+    const req = await expectPost(url)
+    expect(req.request.method).toBe('POST')
+    expect(req.request.body).toEqual({ imageBase64: 'aGVsbG8=', mimeType: 'image/jpeg' })
+    req.flush(answer)
+    expect(await result).toEqual(answer)
+  })
+
   it('posts the design and the words to refine', async () => {
     const design = baseDesign('modern')
     const result = service.refine(design, 'יותר כהה')

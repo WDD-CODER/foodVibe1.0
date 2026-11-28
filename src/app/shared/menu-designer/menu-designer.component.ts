@@ -43,9 +43,9 @@ import { LoaderComponent } from '../loader/loader.component'
 import { MenuPreviewComponent } from '../menu-preview/menu-preview.component'
 import { MenuDesignAiPanelComponent } from './ai-panel/menu-design-ai-panel.component'
 import { MenuDesignAiRefineComponent } from './ai-panel/menu-design-ai-refine.component'
+import { BACKGROUND_MAX_EDGE } from './menu-design-picture'
 
-/** The longest side of an uploaded picture, in pixels. */
-export const BACKGROUND_MAX_EDGE = 2400
+/** The longest side of an uploaded logo, in pixels. */
 export const LOGO_MAX_EDGE = 800
 
 /** Marks the one stylesheet link of the curated fonts in `document.head`. */
