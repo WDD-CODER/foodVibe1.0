@@ -104,8 +104,8 @@
 }
 
 /* A font search (plan 774) takes the whole width; the chosen name and the rows are read in their own letters. */
-.menu-designer__field app-search-combobox {
-  align-self: stretch;
+.menu-designer__field[data-font-slot] {
+  align-items: stretch;
 
   --search-combobox-option-font-size: var(--fs-md);
 }
