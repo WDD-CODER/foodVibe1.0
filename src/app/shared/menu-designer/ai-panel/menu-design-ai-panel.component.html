@@ -83,13 +83,13 @@
     </div>
 
     @if (choices_().length) {
-      <div class="ai-choices">
+      <div class="ai-variants">
         @for (choice of choices_(); track choice) {
-          <div class="ai-choices__card" data-testid="menu-design-ai-choice">
-            <img class="ai-choices__picture" alt="" [src]="choice.src" />
+          <div class="ai-variants__card" data-testid="menu-design-ai-choice">
+            <img alt="" [src]="choice.src" />
             <button
               type="button"
-              class="c-btn-primary ai-choices__pick"
+              class="c-btn-primary ai-variants__pick"
               [disabled]="isBusy_()"
               (click)="onPick(choice)"
             >

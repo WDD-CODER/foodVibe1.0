@@ -56,32 +56,32 @@
 }
 
 /* The two pictures side by side on every width, so both are in sight at once. */
-.ai-choices {
+.ai-variants {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: end;
   gap: var(--space-3);
 }
 
-.ai-choices__card {
+.ai-variants__card {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: var(--space-2);
 
   min-inline-size: 0;
+
+  img {
+    inline-size: 100%;
+    max-inline-size: 14rem;
+    block-size: auto;
+
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+  }
 }
 
-.ai-choices__picture {
-  inline-size: 100%;
-  max-inline-size: 14rem;
-  block-size: auto;
-
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-sm);
-}
-
-.ai-choices__pick {
+.ai-variants__pick {
   justify-content: center;
 
   inline-size: 100%;

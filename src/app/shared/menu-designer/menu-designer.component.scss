@@ -9,6 +9,9 @@
 .menu-designer {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'preview'
+    'controls';
   gap: var(--space-4);
 
   @media (min-width: $break-desktop-min) {
@@ -20,6 +23,8 @@
 }
 
 .menu-designer__preview {
+  grid-area: preview;
+
   min-inline-size: 0;
   max-block-size: 60vh;
 
@@ -27,7 +32,6 @@
   scrollbar-width: none;
 
   @media (min-width: $break-desktop-min) {
-    grid-area: preview;
     position: sticky;
     /* Under the app's top bar. */
     inset-block-start: calc(3.875rem + var(--space-4));
@@ -37,30 +41,12 @@
 }
 
 .menu-designer__controls {
+  grid-area: controls;
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
 
   min-inline-size: 0;
-
-  @media (min-width: $break-desktop-min) {
-    grid-area: controls;
-  }
-}
-
-.menu-designer__fine {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: var(--space-4);
-
-  min-inline-size: 0;
-
-  padding: var(--space-4);
-
-  > button {
-    align-self: flex-start;
-  }
 }
 
 .menu-designer__group {
@@ -69,6 +55,15 @@
   gap: var(--space-4);
 
   min-inline-size: 0;
+}
+
+/* The fine-tune section: a panel of its own, its opening button as wide as its words. */
+section.menu-designer__group {
+  padding: var(--space-4);
+
+  > button {
+    align-self: flex-start;
+  }
 }
 
 /* The group's own gap spaces the chips: no extra block padding of the toggle chip group. */

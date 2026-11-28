@@ -358,7 +358,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Plans 765 and 774: `menuFontsHref`, `menuFontFamily`, `addMenuFontsLink` and `queueMenuFont` in `src/app/core/utils/menu-fonts-link.util.ts` (menu-fonts-link) — load catalog fonts into the app, one stylesheet link per batch of families not loaded yet.
 - Plan 774: the Google Hebrew font catalog in `shared/schemas/menu-design/menu-font-catalog.ts` — `MENU_FONT_CATALOG`, `isCatalogFont`, `catalogFont`, `nearestCatalogFont`, `googleFontsHref`; its dated data is written by `scripts/menu-fonts-catalog.mjs` (`--check` validates it). A font name reaches an address or CSS only through the catalog.
 - Plan 766: `menuDesignPrompt`, `cleanRefinedDesign` in `server/utils/menu-design-ai.js` — the prompts of the menu designer's AI and the cleaning that keeps only valid designs.
-- Plan 775: `designsFromWords` in `server/utils/menu-design-ai.js` — the fixed picture prompt with the chef's words, two image-model calls side by side and a design on each picture that came back.
+- Plan 775: describe-to-picture prompt and its cleaner — `designsFromWords` in `server/utils/menu-design-ai.js`: the fixed picture prompt with the chef's words, two image-model calls side by side and a design on each picture that came back.
 - the unit mapping after a pick (plan 653): `unitForSpoken` in `src/app/pages/inventory/components/stock-count/spoken-unit.ts` — the spoken unit mapped to
   the picked product's own units, same table as the server `resolveUnit`; none fits → flagged, not counted.
 - reading the unit word from the text (plan 654): `unitWordFromText` in `server/utils/stock-extract.js` — when the model

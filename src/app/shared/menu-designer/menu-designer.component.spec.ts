@@ -88,14 +88,14 @@ describe('MenuDesignerComponent', () => {
     expect(toggle().textContent?.trim()).toBe('menu_design_fine_tune')
     expect(toggle().getAttribute('aria-expanded')).toBe('false')
     expect(all('[data-group]').length).toBe(0)
-    expect(all('.menu-designer__fine input').length).toBe(0)
+    expect(all('[data-section="fine-tune"] input').length).toBe(0)
     expect(all('button').some((b) => b.textContent?.includes('save'))).toBeFalse()
   })
 
   it('puts the preview above the AI box and the fine-tune section', () => {
     create()
-    const order = all('app-menu-preview, app-menu-design-ai-panel, .menu-designer__fine').map((node) =>
-      node.matches('.menu-designer__fine') ? 'fine' : node.tagName.toLowerCase()
+    const order = all('app-menu-preview, app-menu-design-ai-panel, [data-section="fine-tune"]').map((node) =>
+      node.matches('section[data-section]') ? 'fine' : node.tagName.toLowerCase()
     )
     expect(order).toEqual(['app-menu-preview', 'app-menu-design-ai-panel', 'fine'])
   })
@@ -104,7 +104,7 @@ describe('MenuDesignerComponent', () => {
     create()
     openFineTune()
     expect(toggle().getAttribute('aria-expanded')).toBe('true')
-    expect(all('.menu-designer__fine [data-group]').map((group) => group.dataset['group'])).toEqual([
+    expect(all('[data-section="fine-tune"] [data-group]').map((group) => group.dataset['group'])).toEqual([
       'fonts',
       'colors',
       'veil',
@@ -118,7 +118,7 @@ describe('MenuDesignerComponent', () => {
     expect(all('[data-group="logo"] [data-value]').map((chip) => chip.dataset['value'])).toEqual(['s', 'm', 'l'])
     expect(all('[data-group="texts"] input').length).toBe(2)
     // No other control: every radio left in the section is a logo size.
-    expect(all('.menu-designer__fine input[type="radio"]').length).toBe(3)
+    expect(all('[data-section="fine-tune"] input[type="radio"]').length).toBe(3)
     expect(el('app-counter')).toBeNull()
 
     openFineTune()
