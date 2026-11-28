@@ -56,6 +56,20 @@ const BASE_DESIGNS: Record<MenuBaseTemplate, MenuDesignDraft> = {
   }
 }
 
+/**
+ * Plan 775: what every new design starts from: the classic look with no frame and no divider, in normal density and
+ * medium sizes. The designer has no control for those, so a new design starts plain.
+ */
+export function newDesign(): MenuDesignDraft {
+  const classic = baseDesign('classic')
+  return {
+    ...classic,
+    frame: { ...classic.frame, style: 'none' },
+    divider: 'none',
+    layout: { ...classic.layout, density: 'normal', titleSize: 'm', sectionSize: 'm', dishSize: 'm' }
+  }
+}
+
 /** A fresh copy of one base design (the caller may change it). */
 export function baseDesign(id: MenuBaseTemplate): MenuDesignDraft {
   const source = BASE_DESIGNS[id]

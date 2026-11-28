@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router'
 import { ImageUp, LucideAngularModule, Palette } from 'lucide-angular'
 import type { Business } from '@schemas/entities'
-import { baseDesign } from '@schemas/menu-design/menu-base-templates'
+import { baseDesign, newDesign } from '@schemas/menu-design/menu-base-templates'
 import { BusinessService } from '@services/business.service'
 import { CloudinaryService } from '@services/cloudinary.service'
 import { LoggingService } from '@services/logging.service'
@@ -40,6 +40,11 @@ describe('MenuDesignEditPage', () => {
     const input = el<HTMLInputElement>(selector)
     input.value = value
     input.dispatchEvent(new Event('input'))
+    fixture.detectChanges()
+  }
+
+  const openFineTune = (): void => {
+    el('[data-testid="menu-design-fine-tune"]').click()
     fixture.detectChanges()
   }
 
@@ -89,16 +94,22 @@ describe('MenuDesignEditPage', () => {
     userMsg = jasmine.createSpyObj<UserMsgService>('UserMsgService', ['onSetSuccessMsg', 'onSetErrorMsg'])
   })
 
-  it('a new design starts from the picked base, with the new-design name and the business name', async () => {
-    await open({}, { base: 'modern' })
+  it('a new design starts plain, with the new-design name and the business name', async () => {
+    await open({})
     expect(el('h1').textContent?.trim()).toBe('עיצוב חדש')
     expect(el<HTMLInputElement>('#menu-design-name').value).toBe('עיצוב חדש')
-    expect(page.design_()).toEqual({ ...baseDesign('modern'), fixedTexts: { businessName: 'מטבח בדיקה' } })
+    expect(page.design_()).toEqual({ ...newDesign(), fixedTexts: { businessName: 'מטבח בדיקה' } })
+    expect(page.design_().baseTemplate).toBe('classic')
+    expect(page.design_().frame.style).toBe('none')
+    expect(page.design_().divider).toBe('none')
+    expect(page.design_().layout).toEqual(
+      jasmine.objectContaining({ density: 'normal', titleSize: 'm', sectionSize: 'm', dishSize: 'm' })
+    )
     expect(page.hasRealChanges()).toBeFalse()
   })
 
-  it('an unknown base falls back to classic', async () => {
-    await open({}, { base: 'nope' })
+  it('an old link that names a base look opens the same new design', async () => {
+    await open({}, { base: 'modern' })
     expect(page.design_().baseTemplate).toBe('classic')
   })
 
@@ -113,9 +124,10 @@ describe('MenuDesignEditPage', () => {
 
   it('a change of the look or of the name counts as unsaved, and changing it back does not', async () => {
     await open({ id: 'd1' })
-    type('input[id$="-color-page"]', '#000000')
+    openFineTune()
+    type('input[id$="-color-text"]', '#000000')
     expect(page.hasRealChanges()).toBeTrue()
-    type('input[id$="-color-page"]', baseDesign('rustic').colors.page)
+    type('input[id$="-color-text"]', baseDesign('rustic').colors.text)
     expect(page.hasRealChanges()).toBeFalse()
     type('#menu-design-name', 'ערב חדש')
     expect(page.hasRealChanges()).toBeTrue()

@@ -69,6 +69,9 @@ describe('MenuDesignerComponent font search', () => {
     component = fixture.componentInstance
     fixture.componentRef.setInput('design', baseDesign('classic'))
     fixture.detectChanges()
+    // Plan 775: the searches sit in the fine-tune section, which starts closed.
+    fixture.nativeElement.querySelector('[data-testid="menu-design-fine-tune"]').click()
+    fixture.detectChanges()
   })
 
   it('has one search per slot, writes each chosen font in itself and keeps the lists closed', () => {

@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { Router } from '@angular/router'
 import { LucideAngularModule } from 'lucide-angular'
 import type { MenuDesign } from '@schemas/entities/menu-design.schema'
-import type { MenuBaseTemplate } from '@schemas/menu-design/menu-base-templates'
 import { catalogFont } from '@schemas/menu-design/menu-font-catalog'
 import { ConfirmModalService } from '@services/confirm-modal.service'
 import { LoggingService } from '@services/logging.service'
@@ -22,7 +21,6 @@ import { InputClearComponent } from 'src/app/shared/input-clear/input-clear.comp
 import { ListShellComponent } from 'src/app/shared/list-shell/list-shell.component'
 import { LoaderComponent } from 'src/app/shared/loader/loader.component'
 import { RowActionsMenuComponent } from 'src/app/shared/row-actions-menu/row-actions-menu.component'
-import { BaseTemplatePickerComponent } from './components/base-template-picker/base-template-picker.component'
 
 /** Plan 765: the business's menu designs — start a new one, rename, copy, delete, or make one the default. */
 @Component({
@@ -36,8 +34,7 @@ import { BaseTemplatePickerComponent } from './components/base-template-picker/b
     EmptyStateComponent,
     InlineRenameFieldComponent,
     InputClearComponent,
-    LoaderComponent,
-    BaseTemplatePickerComponent
+    LoaderComponent
   ],
   templateUrl: './menu-design-list.page.html',
   styleUrl: './menu-design-list.page.scss',
@@ -59,7 +56,6 @@ export class MenuDesignListPage {
   // 4. SIGNALS & CONSTANTS
   protected readonly searchQuery_ = signal('')
   protected readonly listControls = useListControls<never>({ search: this.searchQuery_ })
-  protected readonly isPickerOpen_ = signal(false)
   protected readonly renamingId_ = signal<string | null>(null)
   /** The design whose rename, copy, default or delete is on its way to the server. */
   protected readonly busyId_ = signal<string | null>(null)
@@ -84,9 +80,8 @@ export class MenuDesignListPage {
   })
 
   // 6. METHODS
-  protected onPickBase(base: MenuBaseTemplate): void {
-    this.isPickerOpen_.set(false)
-    void this.router.navigate(['/menu-design/new'], { queryParams: { base } })
+  protected onNew(): void {
+    void this.router.navigate(['/menu-design/new'])
   }
 
   protected onDuplicate(design: MenuDesign): Promise<void> {

@@ -29,7 +29,7 @@
   </ng-container>
 
   <ng-container shell-actions>
-    <button type="button" class="c-btn-primary" data-testid="menu-design-new" (click)="isPickerOpen_.set(true)">
+    <button type="button" class="c-btn-primary" data-testid="menu-design-new" (click)="onNew()">
       <lucide-icon name="plus" [size]="18"></lucide-icon>
       <span class="btn-label">{{ 'menu_design_new' | translatePipe }}</span>
     </button>
@@ -52,7 +52,7 @@
       messageKey="menu_designs_empty"
       icon="palette"
       ctaLabelKey="menu_design_new"
-      (ctaClick)="isPickerOpen_.set(true)"
+      (ctaClick)="onNew()"
     />
     } @else if (cards().length === 0) {
     <app-empty-state class="designs-state" messageKey="menu_designs_no_match" icon="search" />
@@ -145,11 +145,5 @@
       } }
     </article>
     } }
-  </ng-container>
-
-  <ng-container shell-modal>
-    @if (isPickerOpen_()) {
-    <app-base-template-picker (picked)="onPickBase($event)" (dismissed)="isPickerOpen_.set(false)" />
-    }
   </ng-container>
 </app-list-shell>
