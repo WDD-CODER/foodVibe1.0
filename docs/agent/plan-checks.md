@@ -54,6 +54,22 @@ manages.
   `breadcrumbs.md` in its Read-Write Scope, so the breadcrumbs check never stops a run for an `approved:` (Dandan,
   2026-11-20: plans 646 and 651 each waited on this ask).
 
+## Model option (Dandan, 2026-11-28)
+A step triggers this check when its input is messy or made by people (free text, PDFs, pictures, voice, emails,
+menus, invoices), when its output needs understanding (summarise, extract, classify, match, translate, design,
+rewrite, judge), or when a script would need many special cases. For such a step the plan:
+- shows two options side by side in plain words — a script / code, and an AI model doing the job (whole or as one
+  part) — each with result quality, cost per use and per month on Dandan's key, speed, and what happens when it is wrong;
+- tries the AI option on one real example before the plan is saved when that is cheap (one prompt, one real input,
+  look at the result); when the Planner cannot run it, it gives Dandan the exact prompt to paste into the model's app;
+- recommends one, usually a mix: the model does the understanding, code checks its answer (a Zod shape, numbers,
+  permissions).
+Code wins when the result must be identical every time (money, prices, costs, stock, permissions), at volumes where
+model cost adds up, for private data that must not leave the server, or when the rule is short and clear.
+A closed decision in a brief that blocks a clearly better model option is raised once, with its cost, never followed
+silently. Why: the menu designer was built as "AI fills a form only" (brief D8/D9); five minutes in the Gemini app
+showed an image model does the real job for about $0.05 a picture (plans 766 → 773).
+
 ## Data and API
 - New persisted data uses the generic entity contract (`/api/v1/data/:type`, `docs/agent/standards-backend.md`
   §3 "New Collection Checklist"); a dedicated endpoint is named and justified.
