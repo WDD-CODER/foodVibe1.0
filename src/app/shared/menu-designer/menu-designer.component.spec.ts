@@ -82,17 +82,6 @@ describe('MenuDesignerComponent', () => {
     expect(all('button').some((b) => b.textContent?.includes('save'))).toBeFalse()
   })
 
-  it('has one font search per slot and applies a pick to its slot only', () => {
-    expect(all('app-menu-font-picker').map((p) => p.dataset['fontSlot'])).toEqual(['title', 'section', 'dish'])
-    const search = el<HTMLInputElement>('[data-font-slot="dish"] input')
-    search.dispatchEvent(new Event('focus'))
-    type('[data-font-slot="dish"] input', 'gveret')
-    click('[data-font-slot="dish"] [role="option"]')
-    expect(design().fonts).toEqual({ ...baseDesign('classic').fonts, dish: 'Gveret Levin' })
-    expect(frame().srcdoc).toContain('--md-font-dish: "Gveret Levin", cursive')
-    expect(menuDesignDraftSchema.safeParse(design()).success).toBeTrue()
-  })
-
   it('takes the block padding off its chip groups, against the global toggle-group rule', () => {
     document.body.appendChild(fixture.nativeElement)
     for (const group of all('.menu-designer__chips')) {

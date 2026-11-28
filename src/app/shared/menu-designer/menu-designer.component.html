@@ -34,14 +34,45 @@
   <div class="menu-designer__controls">
     <section class="menu-designer__group c-glass-panel" data-group="fonts">
       <h2>{{ 'menu_design_group_fonts' | translatePipe }}</h2>
-      @for (slot of fontSlots; track slot) {
-        <app-menu-font-picker
-          [attr.data-font-slot]="slot"
-          [inputId]="uid + '-font-' + slot"
-          [labelKey]="'menu_design_font_' + slot"
-          [value]="design().fonts[slot]"
-          (picked)="onFontPick(slot, $event)"
-        />
+      @for (search of fontSearches; track search.slot) {
+        <div
+          class="menu-designer__field"
+          role="group"
+          [attr.data-font-slot]="search.slot"
+          [attr.aria-labelledby]="uid + '-font-' + search.slot + '-label'"
+        >
+          <label
+            class="menu-designer__label"
+            [id]="uid + '-font-' + search.slot + '-label'"
+            [attr.for]="uid + '-font-' + search.slot"
+          >
+            {{ 'menu_design_font_' + search.slot | translatePipe }}
+            @if (search.chosen(); as font) {
+              <span data-font-chosen dir="ltr" [style.font-family]="font.cssFamily">{{ font.family }}</span>
+            }
+          </label>
+          <app-search-combobox
+            icon="search"
+            placeholder="menu_design_font_search"
+            emptyKey="menu_design_font_no_match"
+            listPosition="inline"
+            [inputId]="uid + '-font-' + search.slot"
+            [options]="fontOptions"
+            [(query)]="search.query_"
+            [(open)]="search.isOpen_"
+            [labelOf]="fontLabelOf"
+            [groupOf]="fontGroupOf"
+            [closeOnOutsideClick]="true"
+            (picked)="onFontPick(search.slot, $event)"
+            (click)="onFontSearchClick($event, search.slot)"
+          >
+            <ng-template #optionTemplate let-font>
+              <span dir="ltr" [appMenuFontRow]="font.family" [style.font-family]="font.cssFamily">{{
+                font.family
+              }}</span>
+            </ng-template>
+          </app-search-combobox>
+        </div>
       }
     </section>
 

@@ -103,6 +103,20 @@
   line-height: 1.4;
 }
 
+/* A font search (plan 774) takes the whole width; the chosen name and the rows are read in their own letters. */
+.menu-designer__field app-search-combobox {
+  align-self: stretch;
+
+  --search-combobox-option-font-size: var(--fs-md);
+}
+
+.menu-designer__label [data-font-chosen] {
+  margin-inline-start: var(--space-2);
+
+  color: var(--color-text-main);
+  font-size: var(--fs-lg);
+}
+
 .menu-designer__colors {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));

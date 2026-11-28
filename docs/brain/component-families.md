@@ -739,6 +739,18 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - When: a screen, an export or a server path shows a designed menu; never a second menu template or design fallback rule.
 - Known copies: none.
 
+### menu-font-catalog — every free Google font a menu design may use (plan 774)
+
+- Status: stable — plan 774
+- Use: `shared/schemas/menu-design/menu-font-catalog.ts` · `MENU_FONT_CATALOG` (the curated fonts first, marked
+  `suggested`), `isCatalogFont`, `catalogFont`, `nearestCatalogFont`, `googleFontsHref`, `fontStackOf`. The list is a
+  dated snapshot of Google Fonts' public metadata (families with the `hebrew` subset):
+  `node scripts/menu-fonts-catalog.mjs` refreshes `shared/schemas/menu-design/google-hebrew-fonts.json` and its
+  TypeScript copy `shared/schemas/menu-design/google-hebrew-fonts.generated.ts`; `--check` validates both.
+- Pieces: MENU_FONT_CATALOG, isCatalogFont, catalogFont, nearestCatalogFont, googleFontsHref, menu-fonts-catalog.mjs.
+- When: a design, a page or the AI names a menu font; a font name reaches an address or CSS only through the catalog.
+- Known copies: none.
+
 ### menu-pdf — the server's one headless browser (plan 767)
 
 - Status: pilot — plan 767; adopted for good only after the measurement on a free Render instance
@@ -760,10 +772,10 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
   It holds the font, colour, background, frame, logo, layout and fixed-text controls beside the sample menu, and never
   saves: the host does. The form to design mapping is `src/app/core/utils/menu-design-form.util.ts`; the fonts link is
   `src/app/core/utils/menu-fonts-link.util.ts`. Its AI tools are the family `menu-design-ai`.
-  Plan 774: each of the three fonts is one `app-menu-font-picker`
-  (`src/app/shared/menu-designer/font-picker/`, built on `app-search-combobox`: the whole catalog, suggestions first);
-  `appMenuFontRow` loads a row's font when the row comes on screen.
-- Pieces: MenuDesignerComponent, MenuFontPickerComponent, MenuFontRowDirective, designFromForm, formFromDesign, menuFontsHref.
+  Plan 774: each of the three fonts is an `app-search-combobox` over the whole font catalog (suggestions first);
+  `appMenuFontRow` (`src/app/shared/menu-designer/menu-font-row.directive.ts`) loads a row's font when the row comes
+  on screen.
+- Pieces: MenuDesignerComponent, MenuFontRowDirective, designFromForm, formFromDesign, menuFontsHref.
 - When: a screen lets someone change how a menu looks; never a second look editor.
 - Known copies: none.
 

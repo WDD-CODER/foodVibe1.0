@@ -3,17 +3,19 @@ import {
   Component,
   DestroyRef,
   computed,
+  effect,
   inject,
   input,
   model,
   output,
   signal
 } from '@angular/core'
-import { NgTemplateOutlet } from '@angular/common'
+import { DOCUMENT, NgTemplateOutlet } from '@angular/common'
 import { firstValueFrom } from 'rxjs'
 import { LucideAngularModule } from 'lucide-angular'
 import type { MenuDesignDraft } from '@schemas/entities/menu-design.schema'
 import { SAMPLE_MENU_DOC } from '@schemas/menu-design/menu-doc'
+import { MENU_FONT_CATALOG, catalogFont, type CatalogFont } from '@schemas/menu-design/menu-font-catalog'
 import { designCssVars } from '@schemas/menu-design/menu-template'
 import { MENU_TEXTURES, type MenuTextureId } from '@schemas/menu-design/menu-textures'
 import { CloudinaryService } from '@services/cloudinary.service'
@@ -35,19 +37,33 @@ import {
   type MenuColorKey,
   type MenuDesignForm
 } from '@utils/menu-design-form.util'
+import { addMenuFontsLink, menuFontFamily } from '@utils/menu-fonts-link.util'
 import { CounterComponent } from '../counter/counter.component'
 import { FormFieldComponent } from '../form-field/form-field.component'
 import { LoaderComponent } from '../loader/loader.component'
 import { MenuPreviewComponent } from '../menu-preview/menu-preview.component'
+import { SearchComboboxComponent, type SearchPick } from '../search-combobox/search-combobox.component'
 import { MenuDesignAiPanelComponent } from './ai-panel/menu-design-ai-panel.component'
 import { MenuDesignAiRefineComponent } from './ai-panel/menu-design-ai-refine.component'
-import { MenuFontPickerComponent } from './font-picker/menu-font-picker.component'
 import { BACKGROUND_MAX_EDGE } from './menu-design-picture'
+import { MenuFontRowDirective } from './menu-font-row.directive'
 
 /** The longest side of an uploaded logo, in pixels. */
 export const LOGO_MAX_EDGE = 800
 
 type UploadSlot = 'background' | 'logo'
+
+type FontSlot = keyof MenuDesignDraft['fonts']
+
+/** One row of the font search: a catalog font and the CSS that writes its name in itself. */
+interface FontOption extends CatalogFont {
+  cssFamily: string
+}
+
+const FONT_OPTIONS: readonly FontOption[] = MENU_FONT_CATALOG.map((font) => ({
+  ...font,
+  cssFamily: menuFontFamily(font.family)
+}))
 
 export interface ChipOption {
   value: string
@@ -82,7 +98,8 @@ let nextDesignerId = 0
     MenuPreviewComponent,
     MenuDesignAiPanelComponent,
     MenuDesignAiRefineComponent,
-    MenuFontPickerComponent
+    SearchComboboxComponent,
+    MenuFontRowDirective
   ],
   templateUrl: './menu-designer.component.html',
   styleUrl: './menu-designer.component.scss',
@@ -94,6 +111,7 @@ export class MenuDesignerComponent {
   private readonly userMsg = inject(UserMsgService)
   private readonly translation = inject(TranslationService)
   private readonly logging = inject(LoggingService)
+  private readonly document_ = inject(DOCUMENT)
   private readonly modules = inject(ModuleService)
 
   // 2. INPUTS
@@ -110,7 +128,21 @@ export class MenuDesignerComponent {
   protected readonly veilMaxPct = VEIL_MAX * 100
   protected readonly businessNameMax = BUSINESS_NAME_MAX
   protected readonly contactLineMax = CONTACT_LINE_MAX
-  protected readonly fontSlots: readonly (keyof MenuDesignDraft['fonts'])[] = ['title', 'section', 'dish']
+  /** Plan 774: one search of every catalog font per slot, the suggested fonts first. */
+  protected readonly fontOptions = FONT_OPTIONS
+  protected readonly fontLabelOf = (font: FontOption): string => font.family
+  protected readonly fontGroupOf = (font: FontOption): string =>
+    font.suggested ? 'menu_design_font_suggested' : 'menu_design_font_more'
+  protected readonly fontSearches = (['title', 'section', 'dish'] as const).map((slot) => ({
+    slot,
+    query_: signal(''),
+    isOpen_: signal(false),
+    /** The slot's font, written in itself above the search. */
+    chosen: computed(() => {
+      const family = catalogFont(this.design().fonts[slot])?.family
+      return FONT_OPTIONS.find((font) => font.family === family)
+    })
+  }))
   private readonly uploads_ = signal<readonly UploadSlot[]>([])
   /** The image kind was picked and there is no picture yet: the design keeps its old background until one arrives. */
   private readonly isAwaitingImage_ = signal(false)
@@ -254,6 +286,8 @@ export class MenuDesignerComponent {
   })
 
   constructor() {
+    // The chosen fonts are on screen from the start; the other rows load when they come into view.
+    effect(() => addMenuFontsLink(this.document_, Object.values(this.design().fonts)))
     inject(DestroyRef).onDestroy(() => (this.isDestroyed_ = true))
   }
 
@@ -312,8 +346,16 @@ export class MenuDesignerComponent {
     this.update_({ logo })
   }
 
-  protected onFontPick(slot: keyof MenuDesignDraft['fonts'], family: string): void {
-    this.update_({ fonts: { ...this.design().fonts, [slot]: family } })
+  protected onFontPick(slot: FontSlot, pick: SearchPick<FontOption>): void {
+    // Emptied so the next search starts from the whole list.
+    this.fontSearches.find((search) => search.slot === slot)?.query_.set('')
+    this.update_({ fonts: { ...this.design().fonts, [slot]: pick.option.family } })
+  }
+
+  /** A tap on a font search that already has the focus (after a pick or Escape) shows its list again. */
+  protected onFontSearchClick(event: Event, slot: FontSlot): void {
+    if (!(event.target instanceof HTMLInputElement)) return
+    this.fontSearches.find((search) => search.slot === slot)?.isOpen_.set(true)
   }
 
   protected onColorPick(key: MenuColorKey, event: Event): void {
