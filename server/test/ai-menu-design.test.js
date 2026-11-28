@@ -102,8 +102,8 @@ describe('POST /variants', () => {
   })
 
   it('replaces only the invalid variants with base designs', async () => {
-    const comic = { ...draft(), fonts: { title: 'Comic Sans', section: 'heebo', dish: 'heebo' } }
-    answers({ variants: [comic, draft('rustic'), 'not a design'] })
+    const extra = { ...draft(), css: 'body {}' }
+    answers({ variants: [extra, draft('rustic'), 'not a design'] })
     const res = await variants(words())
     expect(res.status).toBe(200)
     expect(res.body.variants.map(v => v.fallback)).toEqual([true, false, true])
@@ -225,7 +225,7 @@ describe('POST /refine', () => {
     expect((await usage()).map(r => r.feature)).toEqual(['menu_design_refine'])
     expect(sent().generationConfig.temperature).toBe(0.3)
     expect(sent().contents[0].parts[0].text).toContain('darker')
-    expect(sent().contents[0].parts[0].text).toContain('david-libre')
+    expect(sent().contents[0].parts[0].text).toContain('David Libre')
   })
 
   it('answers the sent design unchanged for an invalid answer', async () => {

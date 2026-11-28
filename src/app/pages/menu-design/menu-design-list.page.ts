@@ -3,7 +3,7 @@ import { Router } from '@angular/router'
 import { LucideAngularModule } from 'lucide-angular'
 import type { MenuDesign } from '@schemas/entities/menu-design.schema'
 import type { MenuBaseTemplate } from '@schemas/menu-design/menu-base-templates'
-import { MENU_FONTS } from '@schemas/menu-design/menu-fonts'
+import { catalogFont } from '@schemas/menu-design/menu-font-catalog'
 import { ConfirmModalService } from '@services/confirm-modal.service'
 import { LoggingService } from '@services/logging.service'
 import { BusinessService } from '@services/business.service'
@@ -76,7 +76,7 @@ export class MenuDesignListPage {
       .map((design) => ({
         design,
         colors: MENU_COLOR_KEYS.map((key) => ({ key, value: design.colors[key] })),
-        titleFont: MENU_FONTS.find((font) => font.id === design.fonts.title)?.family ?? '',
+        titleFont: catalogFont(design.fonts.title)?.family ?? '',
         isDefault: design._id === defaultId,
         canEdit: this.permission.can('edit', { type: 'menuDesigns', doc: design }),
         canDelete: this.permission.can('delete', { type: 'menuDesigns', doc: design })

@@ -2835,6 +2835,10 @@
     "menu_design_ai_from_my_menu_hint": "מעלים תמונה של התפריט המעוצב שלכם — נסיר ממנה את הטקסט ונשמור את העיצוב כרקע",
     "menu_design_ai_from_my_menu_note": "התמונה שאתם מעלים לא נשמרת. נשמרת רק התמונה בלי הטקסט",
     "menu_design_ai_cleaning": "מנקה את הטקסט מהתמונה…",
-    "menu_design_ai_no_image": "לא הצלחנו לנקות את התמונה. נסו תמונה אחרת"
+    "menu_design_ai_no_image": "לא הצלחנו לנקות את התמונה. נסו תמונה אחרת",
+    "menu_design_font_search": "חיפוש גופן",
+    "menu_design_font_suggested": "מומלצים",
+    "menu_design_font_more": "כל שאר הגופנים",
+    "menu_design_font_no_match": "לא נמצא גופן בשם הזה"
   }
 }

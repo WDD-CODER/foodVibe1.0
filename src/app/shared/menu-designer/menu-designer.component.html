@@ -34,30 +34,44 @@
   <div class="menu-designer__controls">
     <section class="menu-designer__group c-glass-panel" data-group="fonts">
       <h2>{{ 'menu_design_group_fonts' | translatePipe }}</h2>
-      @for (slot of fontSlots; track slot) {
-        <div class="menu-designer__field">
-          <span class="menu-designer__label" [id]="uid + '-font-' + slot">
-            {{ 'menu_design_font_' + slot | translatePipe }}
-          </span>
-          <div
-            class="c-chip-group menu-designer__chips"
-            role="radiogroup"
-            [attr.data-font-slot]="slot"
-            [attr.aria-labelledby]="uid + '-font-' + slot"
+      @for (search of fontSearches; track search.slot) {
+        <div
+          class="menu-designer__field"
+          role="group"
+          [attr.data-font-slot]="search.slot"
+          [attr.aria-labelledby]="uid + '-font-' + search.slot + '-label'"
+        >
+          <label
+            class="menu-designer__label"
+            [id]="uid + '-font-' + search.slot + '-label'"
+            [attr.for]="uid + '-font-' + search.slot"
           >
-            @for (font of fonts; track font.id) {
-              <label class="c-chip c-chip--toggle" [style.font-family]="font.cssFamily">
-                <input
-                  type="radio"
-                  [name]="uid + '-font-' + slot"
-                  [attr.value]="font.id"
-                  [checked]="design().fonts[slot] === font.id"
-                  (change)="onFontPick(slot, font.id)"
-                />
-                <span dir="ltr">{{ font.family }}</span>
-              </label>
+            {{ 'menu_design_font_' + search.slot | translatePipe }}
+            @if (search.chosen(); as font) {
+              <span data-font-chosen dir="ltr" [style.font-family]="font.cssFamily">{{ font.family }}</span>
             }
-          </div>
+          </label>
+          <app-search-combobox
+            icon="search"
+            placeholder="menu_design_font_search"
+            emptyKey="menu_design_font_no_match"
+            listPosition="inline"
+            [inputId]="uid + '-font-' + search.slot"
+            [options]="fontOptions"
+            [(query)]="search.query_"
+            [(open)]="search.isOpen_"
+            [labelOf]="fontLabelOf"
+            [groupOf]="fontGroupOf"
+            [closeOnOutsideClick]="true"
+            (picked)="onFontPick(search.slot, $event)"
+            (click)="onFontSearchClick($event, search.slot)"
+          >
+            <ng-template #optionTemplate let-font>
+              <span dir="ltr" [appMenuFontRow]="font.family" [style.font-family]="font.cssFamily">{{
+                font.family
+              }}</span>
+            </ng-template>
+          </app-search-combobox>
         </div>
       }
     </section>
