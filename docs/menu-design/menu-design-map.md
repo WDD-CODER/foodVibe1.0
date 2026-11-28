@@ -205,3 +205,19 @@ run md-3  769, 770   one run, in that order; starts only when 717 (house-style l
   gains dish book, section categories with labels, live menu names, `createMenu`; `uniqueMenuName`/`dateMenuName`
   move to `shared/schemas/menu-design/menu-name.ts`. A text menu gets a hand-made menu's empty-form defaults
   (stage `inquiry`, no client). Quick mode needs `menu_design` + `events`, not `ai_create`.
+- **E11 (773, extends C-AI):** feature key `menu_design_background`; `POST /api/v1/ai/menu-design/from-image`
+  `{ imageBase64, mimeType, model? }` → `{ image: { mimeType, base64 }, draft }`, `502 NO_IMAGE` without a picture. The
+  server stores nothing, so the draft's `background.imageUrl` is the placeholder `MENU_DESIGN_PENDING_IMAGE_URL` until the
+  browser uploads the picture and puts its address there. Two calls per design: the picture model
+  (`gemini-3.1-flash-lite-image`, `IMAGE_OUTPUT_MODELS` in `gemini-client.js`, never in the text chain), then a text model
+  for colors and fonts (not valid or failed → the `classic` values).
+
+## M10 — picture model and trial (plan 773)
+
+- Model and price, read from Google's docs on 2026-11-28: `gemini-3.1-flash-lite-image`, $0.25 per 1M input tokens,
+  $30 per 1M picture output tokens = $0.0336 per 1K picture. The cheapest current model that edits a picture;
+  `gemini-nano-banana-2.1` costs the same per 1K picture, more for input, and also draws 2K.
+- Google lists **no free tier** for any picture model: the key's project needs billing before this choice can work.
+- Trial with the real model: **not run yet** (the build folder had no key). Command:
+  `node server/scripts/menu-background-trial.js <picture>`; it prints the paths of the cleaned picture and the design.
+  Dandan judges the result (plan 773 `[human]` cards).

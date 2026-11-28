@@ -2,7 +2,8 @@ import { HttpErrorResponse } from '@angular/common/http'
 import { signal } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { ImageUp, LucideAngularModule } from 'lucide-angular'
-import type { MenuDesignAiResult } from '@schemas/ai-menu-design.schema'
+import { of, throwError } from 'rxjs'
+import type { MenuDesignAiResult, MenuDesignFromImageResponse } from '@schemas/ai-menu-design.schema'
 import type { MenuDesignDraft } from '@schemas/entities/menu-design.schema'
 import { baseDesign } from '@schemas/menu-design/menu-base-templates'
 import type { ModuleKey } from '@schemas/modules-pure'
@@ -30,11 +31,32 @@ const mine = (): MenuDesignDraft => ({
   fixedTexts: { businessName: 'מסעדת הים' }
 })
 
+const CLEANED = 'https://res.cloudinary.com/demo/image/upload/cleaned.png'
+
+/** The server's answer for the chef's own menu: the picture without text and a design that waits for its address. */
+const fromImage = (): MenuDesignFromImageResponse => ({
+  image: { mimeType: 'image/png', base64: 'aGVsbG8=' },
+  draft: {
+    ...baseDesign('classic'),
+    colors: { ...baseDesign('classic').colors, title: '#ffcc00' },
+    background: {
+      kind: 'image',
+      imageUrl: 'https://res.cloudinary.com/pending-upload/menu-background',
+      imageFit: 'cover',
+      veil: 0
+    },
+    frame: { style: 'none', width: 1, inset: 'normal' },
+    divider: 'none',
+    origin: 'ai'
+  }
+})
+
 /** The panel and the change box, inside the designer that hosts them and holds the way back. */
 describe('MenuDesignAiPanelComponent in the designer', () => {
   let fixture: ComponentFixture<MenuDesignerComponent>
   let ai: jasmine.SpyObj<MenuDesignAiService>
   let userMsg: jasmine.SpyObj<UserMsgService>
+  let cloudinary: jasmine.SpyObj<CloudinaryService>
   const modules = signal<readonly ModuleKey[]>([])
 
   const el = <T extends HTMLElement = HTMLElement>(selector: string): T => fixture.nativeElement.querySelector(selector)
@@ -76,8 +98,11 @@ describe('MenuDesignAiPanelComponent in the designer', () => {
 
   beforeEach(async () => {
     modules.set(['events', 'menu_design'])
-    ai = jasmine.createSpyObj<MenuDesignAiService>('MenuDesignAiService', ['variants', 'refine'])
+    ai = jasmine.createSpyObj<MenuDesignAiService>('MenuDesignAiService', ['variants', 'refine', 'fromImage'])
     ai.variants.and.resolveTo(VARIANTS)
+    ai.fromImage.and.resolveTo(fromImage())
+    cloudinary = jasmine.createSpyObj<CloudinaryService>('Cloudinary', ['upload'])
+    cloudinary.upload.and.returnValue(of(CLEANED))
     userMsg = jasmine.createSpyObj<UserMsgService>('UserMsgService', ['onSetErrorMsg'])
     await TestBed.configureTestingModule({
       imports: [MenuDesignerComponent, LucideAngularModule.pick({ ...TEST_LUCIDE_ICONS, ImageUp })],
@@ -86,7 +111,7 @@ describe('MenuDesignAiPanelComponent in the designer', () => {
         { provide: ModuleService, useValue: { modules_: modules } },
         { provide: UserMsgService, useValue: userMsg },
         { provide: TranslationService, useValue: { translate: (key: string | undefined) => key ?? '' } },
-        { provide: CloudinaryService, useValue: jasmine.createSpyObj<CloudinaryService>('Cloudinary', ['upload']) },
+        { provide: CloudinaryService, useValue: cloudinary },
         { provide: LoggingService, useValue: jasmine.createSpyObj<LoggingService>('LoggingService', ['warn', 'error']) }
       ]
     }).compileComponents()
@@ -99,14 +124,110 @@ describe('MenuDesignAiPanelComponent in the designer', () => {
     expect(el('app-menu-design-ai-refine')).toBeNull()
   })
 
-  it('offers three reference kinds, each explained in a tooltip with an accessible description', () => {
+  it('offers four choices, each explained in a tooltip with an accessible description', () => {
     create()
-    for (const kind of ['image', 'url', 'text']) {
+    const keys = {
+      image: 'menu_design_ai_ref_image',
+      url: 'menu_design_ai_ref_url',
+      text: 'menu_design_ai_ref_text',
+      menu: 'menu_design_ai_from_my_menu'
+    }
+    expect(all('[data-picker="reference"] [data-value]').length).toBe(4)
+    for (const [kind, key] of Object.entries(keys)) {
       const input = el(`[data-picker="reference"] [data-value="${kind}"] input`)
       const hintId = input.getAttribute('aria-describedby')!
-      expect(input.closest('label')!.getAttribute('title')).toBe(`menu_design_ai_ref_${kind}_hint`)
+      expect(input.closest('label')!.textContent!.trim()).toBe(key)
+      expect(input.closest('label')!.getAttribute('title')).toBe(`${key}_hint`)
       expect(el(`[id="${hintId}"]`).classList).toContain('visually-hidden')
     }
+  })
+
+  const pickOwnMenu = async (file = new File(['x'], 'menu.jpg', { type: 'image/jpeg' })): Promise<File> => {
+    await pickKind('menu')
+    const picker = el<HTMLInputElement>('input[data-upload="own-menu"]')
+    const transfer = new DataTransfer()
+    transfer.items.add(file)
+    picker.files = transfer.files
+    picker.dispatchEvent(new Event('change'))
+    await settle()
+    await settle()
+    return file
+  }
+  const ownMenuButton = (): HTMLButtonElement => el<HTMLButtonElement>('[data-testid="menu-design-ai-own-menu"]')
+
+  it('says that the text is removed and the picture is not stored, with no suggest button', async () => {
+    create()
+    await pickKind('menu')
+    const notes = all('.ai-panel__note').map((note) => note.textContent!.trim())
+    expect(notes).toEqual(['menu_design_ai_from_my_menu_hint', 'menu_design_ai_from_my_menu_note'])
+    expect(suggest()).toBeNull()
+    expect(ai.fromImage).not.toHaveBeenCalled()
+  })
+
+  it('uploads the cleaned menu picture and puts it behind the design, with an undo', async () => {
+    create()
+    const file = await pickOwnMenu()
+    expect(ai.fromImage).toHaveBeenCalledOnceWith(file)
+    expect(cloudinary.upload).toHaveBeenCalledTimes(1)
+    const sent = cloudinary.upload.calls.mostRecent().args[0]
+    expect(sent.type).toBe('image/png')
+    expect(await sent.text()).toBe('hello')
+    expect(design()).toEqual({
+      ...fromImage().draft,
+      background: { kind: 'image', imageUrl: CLEANED, imageFit: 'cover', veil: 0 },
+      logo: mine().logo,
+      fixedTexts: mine().fixedTexts
+    })
+    expect(design().frame.style).toBe('none')
+    expect(design().divider).toBe('none')
+    expect(preview()).toContain(`url("${CLEANED}")`)
+    expect(cards().length).toBe(0)
+
+    await click(undo())
+    expect(design()).toEqual(mine())
+  })
+
+  it('shows that the picture is being cleaned and takes no second picture meanwhile', async () => {
+    let answer: (value: MenuDesignFromImageResponse) => void = () => undefined
+    ai.fromImage.and.returnValue(new Promise((resolve) => (answer = resolve)))
+    create()
+    await pickOwnMenu()
+    const status = el('app-menu-design-ai-panel [role="status"]')
+    expect(status.textContent).toContain('menu_design_ai_cleaning')
+    expect(status.querySelector('app-loader')).not.toBeNull()
+    expect(ownMenuButton().disabled).toBeTrue()
+    await pickOwnMenu()
+    expect(ai.fromImage).toHaveBeenCalledTimes(1)
+    answer(fromImage())
+    await settle()
+    await settle()
+    expect(el('app-menu-design-ai-panel [role="status"]')).toBeNull()
+    expect(ownMenuButton().disabled).toBeFalse()
+  })
+
+  it('says the picture could not be cleaned, keeps the design and sends the same picture again on retry', async () => {
+    ai.fromImage.and.rejectWith(new HttpErrorResponse({ status: 502, error: { error: 'NO_IMAGE', code: 'NO_IMAGE' } }))
+    create()
+    const file = await pickOwnMenu()
+    expect(userMsg.onSetErrorMsg).toHaveBeenCalledOnceWith('menu_design_ai_no_image')
+    expect(cloudinary.upload).not.toHaveBeenCalled()
+    expect(design()).toEqual(mine())
+
+    ai.fromImage.and.resolveTo(fromImage())
+    await click(el('app-menu-design-ai-panel [role="alert"] button'))
+    await settle()
+    expect(ai.fromImage.calls.mostRecent().args[0]).toBe(file)
+    expect(ai.variants).not.toHaveBeenCalled()
+    expect(design().background.imageUrl).toBe(CLEANED)
+  })
+
+  it('keeps the design when the cleaned picture cannot be uploaded', async () => {
+    cloudinary.upload.and.returnValue(throwError(() => new HttpErrorResponse({ status: 500 })))
+    create()
+    await pickOwnMenu()
+    expect(userMsg.onSetErrorMsg).toHaveBeenCalledOnceWith('image_upload_failed')
+    expect(design()).toEqual(mine())
+    expect(undo()).toBeNull()
   })
 
   it('says the reference gives a style and not a copy, and sends nothing while the reference is empty', async () => {

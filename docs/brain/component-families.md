@@ -387,7 +387,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Use: `src/app/core/services/http-storage.adapter.ts`; auth header and errors: `src/app/core/interceptors/auth.interceptor.ts`.
 - When: any call to the server API; never a raw `fetch` or a hand-built `/api/v1` URL.
 - Plan 765: `BusinessService.setMenuDesignDefault` (`src/app/core/services/business.service.ts`) — one owner-only PUT through `API.business('menu-design-default')`; the stored menu settings go into `business_`.
-- Plan 766: `MenuDesignAiService` (`src/app/core/services/menu-design-ai.service.ts`) — two POSTs through `API.ai(...)` (menu design variants and refine); a reference picture is shrunk to the server's limit first.
+- Plan 766: `MenuDesignAiService` (`src/app/core/services/menu-design-ai.service.ts`) — POSTs through `API.ai(...)` (menu design variants, refine and, plan 773, from-image); a picture is shrunk to the server's limit first.
 - `PlatformAdminService.updatePlatform` (`src/app/core/services/platform-admin.service.ts`): one PUT of a business's modules, monthly AI cap and private mode with a reason, then reloads the table (plan 620).
 - `PlatformAdminService.eraseLearnedData(businessId, reason)` (same file): one POST that erases what the platform learned from a business, returns the counts; `UserAdminService.deleteUser(userId, eraseLearned)` adds `?eraseLearned=true` (plan 639).
 - `PlatformAdminService.getPlatformHistory(businessId)` (same file): one GET of a business's change history, newest first, read each time the dialog's history panel opens (plan 638).
@@ -529,11 +529,13 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - When: a business is deleted and everything it owns on the server must go.
 - Known copies: none.
 
-### model-media — `needsMedia` in `callGemini` for audio and PDF input
+### model-media — `needsMedia` and `imageOutput` in `callGemini` for audio, PDF and picture work
 
-- Status: stable — plan 619
+- Status: stable — plans 619, 773
 - Use: needsMedia in callGemini (server/services/gemini-client.js) picks a media-capable model in the chain.
-- When: a model call carries audio or a PDF.
+  `imageOutput` (plan 773) sends the call to the paid picture model (`IMAGE_OUTPUT_MODELS`, outside the chain) and
+  `responseImage` reads the picture from its answer.
+- When: a model call carries audio or a PDF, or must answer with a picture.
 - Known copies: none.
 
 ### invoice-trail — `invoiceApplyInputSchema`, `SUPPLIER_KEY_PATTERN`, `changePct`, `invoiceKeptRatio`, `buildInvoiceLines`
@@ -766,7 +768,10 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
   words, `(refined)`, `(undo)`); both are part of `app-menu-designer`, which shows them with the `menu_design` module and
   holds the one step of undo. Calls: `src/app/core/services/menu-design-ai.service.ts`; server:
   `server/routes/ai/menu-design.js` with `server/utils/menu-design-ai.js`.
-- Pieces: MenuDesignAiPanelComponent, MenuDesignAiRefineComponent, MenuDesignAiService, menuDesignAiErrorKey, menuDesignPrompt, cleanDesignVariant, cleanRefinedDesign.
+  Plan 773: the panel's fourth choice takes a picture of the chef's own menu, gets it back without its text
+  (`designFromMenuPicture`), uploads it and makes it the background; `BACKGROUND_MAX_EDGE` and `pictureFile` are in
+  `src/app/shared/menu-designer/menu-design-picture.ts`.
+- Pieces: MenuDesignAiPanelComponent, MenuDesignAiRefineComponent, MenuDesignAiService, menuDesignAiErrorKey, menuDesignPrompt, cleanDesignVariant, cleanRefinedDesign, designFromMenuPicture, pictureFile.
 - When: the AI fills a menu design; it only fills the design schema, never HTML or CSS.
 - Known copies: none.
 

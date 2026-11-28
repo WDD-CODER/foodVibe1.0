@@ -5,7 +5,8 @@ import { aiCapErrorKey } from '@utils/ai-error.util'
 const KEY_OF_CODE: Readonly<Record<string, string>> = {
   IMAGE_TOO_LARGE: 'menu_design_ai_image_too_large',
   URL_NOT_ALLOWED: 'menu_design_ai_url_not_allowed',
-  URL_CAPTURE_FAILED: 'menu_design_ai_url_failed'
+  URL_CAPTURE_FAILED: 'menu_design_ai_url_failed',
+  NO_IMAGE: 'menu_design_ai_no_image'
 }
 
 /** The dictionary key that says why an AI call of the designer failed; `otherKey` for any reason without its own. */

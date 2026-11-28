@@ -2830,6 +2830,11 @@
     "menu_design_ai_refine_failed": "לא הצלחנו להחיל את השינוי",
     "menu_design_ai_url_not_allowed": "אי אפשר להשתמש בקישור הזה. צריך כתובת https של אתר ציבורי",
     "menu_design_ai_url_failed": "לא הצלחנו לפתוח את הקישור",
-    "menu_design_ai_image_too_large": "התמונה גדולה מדי, בחרו תמונה קטנה יותר"
+    "menu_design_ai_image_too_large": "התמונה גדולה מדי, בחרו תמונה קטנה יותר",
+    "menu_design_ai_from_my_menu": "מהתפריט שלי",
+    "menu_design_ai_from_my_menu_hint": "מעלים תמונה של התפריט המעוצב שלכם — נסיר ממנה את הטקסט ונשמור את העיצוב כרקע",
+    "menu_design_ai_from_my_menu_note": "התמונה שאתם מעלים לא נשמרת. נשמרת רק התמונה בלי הטקסט",
+    "menu_design_ai_cleaning": "מנקה את הטקסט מהתמונה…",
+    "menu_design_ai_no_image": "לא הצלחנו לנקות את התמונה. נסו תמונה אחרת"
   }
 }

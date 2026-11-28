@@ -4,6 +4,7 @@ import { firstValueFrom } from 'rxjs'
 import {
   MENU_DESIGN_IMAGE_MAX_BASE64,
   type MenuDesignAiResult,
+  type MenuDesignFromImageResponse,
   type MenuDesignReference,
   type MenuDesignVariantsResponse
 } from '@schemas/ai-menu-design.schema'
@@ -25,7 +26,9 @@ const IMAGE_TRIES = [
 /** The picture stays over the server's limit even after the smaller try. */
 export class MenuDesignImageTooLargeError extends Error {}
 
-/** Plan 766: the menu designer's two AI calls. The server asks the model; the browser holds no key. */
+type ImageReference = Extract<MenuDesignReference, { kind: 'image' }>
+
+/** Plans 766 and 773: the menu designer's AI calls. The server asks the model; the browser holds no key. */
 @Injectable({ providedIn: 'root' })
 export class MenuDesignAiService {
   private readonly http_ = inject(HttpClient)
@@ -49,14 +52,25 @@ export class MenuDesignAiService {
     )
   }
 
+  /** The chef's own menu picture: the same picture without its text, and a design to put on it. Nothing is stored. */
+  async fromImage(file: File): Promise<MenuDesignFromImageResponse> {
+    const { imageBase64, mimeType } = await this.imageReference_(file)
+    return firstValueFrom(
+      this.http_.post<MenuDesignFromImageResponse>(`${this.base_}${API.ai('menu-design/from-image')}`, {
+        imageBase64,
+        mimeType
+      })
+    )
+  }
+
   /** The picture shrunk to fit the server's body limit, as raw base64 with its type. */
-  private async imageReference_(file: File, note?: string): Promise<MenuDesignReference> {
+  private async imageReference_(file: File, note?: string): Promise<ImageReference> {
     for (const { maxEdge, quality } of IMAGE_TRIES) {
       const image = await downscaleImage(file, maxEdge, quality)
       const imageBase64 = await this.base64Of_(image)
       if (imageBase64.length <= MENU_DESIGN_IMAGE_MAX_BASE64) {
         // The server refuses any other type; the cast only satisfies the request type.
-        const mimeType = image.type as Extract<MenuDesignReference, { kind: 'image' }>['mimeType']
+        const mimeType = image.type as ImageReference['mimeType']
         return { kind: 'image', imageBase64, mimeType, ...(note && { note }) }
       }
     }

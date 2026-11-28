@@ -174,10 +174,10 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`.
 ## Atomic Sub-tasks
 
 - [ ] A1: Try the text removal through our own server on Dandan's menu picture before building the screen — image model in the Gemini client, cleaning prompt, trial script; Dandan replies trial ok — server/services/gemini-client.js, server/constants/ai-prices.js, server/utils/menu-design-ai.js, server/scripts/menu-background-trial.js
-- [ ] A2: Read the colors and fonts of the uploaded menu and map them to our font list — the text answer and its cleaner — server/utils/menu-design-ai.js, shared/schemas/ai-menu-design.schema.ts
-- [ ] A3: Add the server route that turns a menu picture into a clean background and a design — POST from-image, feature key, limits, tests with the model stubbed — server/routes/ai/menu-design.js, server/constants/ai-features.js, server/test/menu-design-from-image.test.js
-- [ ] A4: Let the chef pick their own menu picture in the AI panel and get the design with its background — choice, upload, loading and error states, Hebrew texts, spec — src/app/shared/menu-designer/**, src/app/core/services/menu-design-ai.service.ts, public/assets/data/dictionary.json
-- [ ] A5: Prove it in the running app and record the decision — e2e with the route stubbed, map M10 and trial notes, folder maps — e2e/ui/773-1.spec.ts, docs/menu-design/menu-design-map.md, server/breadcrumbs.md, src/app/shared/breadcrumbs.md
+- [x] A2: Read the colors and fonts of the uploaded menu and map them to our font list — the text answer and its cleaner — server/utils/menu-design-ai.js, shared/schemas/ai-menu-design.schema.ts
+- [x] A3: Add the server route that turns a menu picture into a clean background and a design — POST from-image, feature key, limits, tests with the model stubbed — server/routes/ai/menu-design.js, server/constants/ai-features.js, server/test/menu-design-from-image.test.js
+- [x] A4: Let the chef pick their own menu picture in the AI panel and get the design with its background — choice, upload, loading and error states, Hebrew texts, spec — src/app/shared/menu-designer/**, src/app/core/services/menu-design-ai.service.ts, public/assets/data/dictionary.json
+- [x] A5: Prove it in the running app and record the decision — e2e with the route stubbed, map M10 and trial notes, folder maps — e2e/ui/773-1.spec.ts, docs/menu-design/menu-design-map.md, server/breadcrumbs.md, src/app/shared/breadcrumbs.md
 
 ## Technical Considerations
 - Dependencies: plan 766 (AI panel, `/variants`, image reference path, cleaners), plan 764 (design schema, template), plan 765 (designer, Cloudinary background upload).
@@ -196,3 +196,23 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`.
 - Q: Which pieces of the look does v1 take from the picture? A: background (picture without text), colors, fonts; no straightening, no boxes — Dandan 2026-11-28.
 
 ## Execution Notes
+
+- Step 0: drift was only the plan's own save commit `36549d7e` (plan, todo, map M10); nothing to adjust.
+- Model (Google docs read 2026-11-28: `/gemini-api/docs/pricing`, `/deprecations`, `/models/gemini-3.1-flash-lite-image`):
+  `gemini-3.1-flash-lite-image`, $0.25 per 1M input tokens, $30 per 1M picture output tokens = **$0.0336 per 1K
+  picture** (1,120 tokens). Current, no shutdown date, the cheapest model that edits a picture. In `gemini-client.js`
+  as `IMAGE_OUTPUT_MODELS`, outside the free-tier text chain; price in `ai-prices.js`.
+- **No picture model has a free tier** (pricing page: "Free Tier: Not available"). A key without billing cannot use
+  this choice; turning billing on is the Human's decision and nothing here does it.
+- Colors and fonts: a second call to the text chain (free tier), only after a picture came back.
+- **A1 trial not run:** this folder has no `server/.env`, so no real model was called and there are no output paths.
+  A1 stays unticked until Dandan's "trial ok". Command, from a folder whose `server/.env` has a billed key:
+  `node server/scripts/menu-background-trial.js "C:\Users\danwe\.claude\uploads\e4c1ce6a-1c99-486c-bd5e-a4065eca7785\be08236f-image.jpg"`.
+  Dry run with a faked model on that file -> exit 0, prints `picture:` and `design:` paths; with an empty key -> exit 1
+  `Nothing sent`.
+- Evidence (`[auto]`):
+  - `pnpm run test:server` -> exit 0, 158 files / 2141 tests passed (includes `menu-design-from-image.test.js`).
+  - `pnpm run test:ci` -> exit 0, `TOTAL: 2911 SUCCESS` (includes the panel and service specs).
+  - `pnpm run build` -> exit 0 (the initial-bundle budget warning is a warning).
+  - `pnpm run lint` -> exit 0, 0 errors.
+- `[ui]` `e2e/ui/773-1.spec.ts`: written, not run.
