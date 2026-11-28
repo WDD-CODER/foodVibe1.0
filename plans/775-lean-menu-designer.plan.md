@@ -71,6 +71,7 @@ docs/brain/inventory.md
 src/app/shared/breadcrumbs.md
 src/app/pages/breadcrumbs.md
 docs/workflow-kit/manifest.json
+server/test/menu-design-ai-clean.test.js
 ```
 
 ## Read Scope
