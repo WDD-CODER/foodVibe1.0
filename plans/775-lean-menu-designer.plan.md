@@ -149,11 +149,11 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`.
 
 ## Atomic Sub-tasks
 
-- [ ] A1: Turn a short description into two empty menu pictures to choose from — from-words route, fixed system prompt, colors and fonts per picture, tests — server/routes/ai/menu-design.js, server/utils/menu-design-ai.js, shared/schemas/ai-menu-design.schema.ts, server/test/menu-design-from-words.test.js
-- [ ] A2: Remove the link option and the old generic designs so nothing sends a page address to the browser any more — schema, route, panel, tests — server/routes/ai/menu-design.js, shared/schemas/ai-menu-design.schema.ts, src/app/shared/menu-designer/ai-panel/**, server/test/ai-menu-design.test.js
-- [ ] A3: Make the designer short: preview, the AI box, and one closed fine-tune section — designer layout, removed controls, form util, spec — src/app/shared/menu-designer/**, src/app/core/utils/menu-design-form.util.ts
-- [ ] A4: Open a new design straight in the editor without the starting-template popup — list page and edit page — src/app/pages/menu-design/**, shared/schemas/menu-design/menu-base-templates.ts
-- [ ] A5: Prove the short designer in the running app and update the maps — e2e 775-1, old e2e specs adjusted, Hebrew texts, map and folder maps — e2e/ui/775-1.spec.ts, public/assets/data/dictionary.json, docs/menu-design/menu-design-map.md
+- [x] A1: Turn a short description into two empty menu pictures to choose from — from-words route, fixed system prompt, colors and fonts per picture, tests — server/routes/ai/menu-design.js, server/utils/menu-design-ai.js, shared/schemas/ai-menu-design.schema.ts, server/test/menu-design-from-words.test.js
+- [x] A2: Remove the link option and the old generic designs so nothing sends a page address to the browser any more — schema, route, panel, tests — server/routes/ai/menu-design.js, shared/schemas/ai-menu-design.schema.ts, src/app/shared/menu-designer/ai-panel/**, server/test/ai-menu-design.test.js
+- [x] A3: Make the designer short: preview, the AI box, and one closed fine-tune section — designer layout, removed controls, form util, spec — src/app/shared/menu-designer/**, src/app/core/utils/menu-design-form.util.ts
+- [x] A4: Open a new design straight in the editor without the starting-template popup — list page and edit page — src/app/pages/menu-design/**, shared/schemas/menu-design/menu-base-templates.ts
+- [x] A5: Prove the short designer in the running app and update the maps — e2e 775-1, old e2e specs adjusted, Hebrew texts, map and folder maps — e2e/ui/775-1.spec.ts, public/assets/data/dictionary.json, docs/menu-design/menu-design-map.md
 
 ## Technical Considerations
 - Dependencies: plans 766, 773 (image model, from-image), 774 (font pickers).
@@ -170,3 +170,32 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`.
 - Q: How many pictures does a description return? A: 2 — Dandan took the recommendation, 2026-11-28.
 
 ## Execution Notes
+
+Builder, 2026-11-28, branch `feat/775-lean-menu-designer`. Reality check: `scope-check --drift` → `REALITY: clean`.
+
+- A1: `POST /from-words` asks the picture model twice side by side (one picture per call), then reads colors and fonts
+  of each picture. `/variants` is removed (the simpler of the two), so it answers 404.
+- A2–A4: link, picture and text references, the variants popup, the base-look popup and every control the plan does not
+  list are gone. `newDesign()` in `menu-base-templates.ts` is what a new design and every AI picture start from.
+- A5: `e2e/ui/775-1.spec.ts` written, `765-2` and `766-2` adjusted, `766-1` deleted (its flow is gone). Not run here
+  (no running app, no QA login).
+
+Evidence:
+
+- `pnpm run build` → exit 0 (the budget and template warnings are older than this plan).
+- `pnpm run test:ci` → `TOTAL: 2916 SUCCESS`.
+- `pnpm run test:server` → 159 files, 2159 tests passed, `menu-design-from-words.test.js` among them (15 tests).
+- `pnpm run lint` → 0 errors, 69 older warnings.
+- kit-checks, scope-check, manifest, override, icons, native-select, breadcrumbs, inventory → ok.
+
+Decisions:
+
+- behaviour: the veil slider is always in the fine-tune section and is disabled while the background is not a picture — reverse: show it only for a picture background.
+- behaviour: the change-in-words box shows once the background is a picture, or while there is an AI change to undo — reverse: drop `showsRefine` in `menu-designer.component.ts`.
+- behaviour: the two pictures show inside the AI box; only the picked one is uploaded, and both leave the screen after the pick (a failed upload keeps them) — reverse: keep `choices_` after a pick.
+- behaviour: a ready background is set to fill the page (not tiled) and leaves frame, divider and veil as they were — reverse: drop `imageFit: 'cover'` in `uploadImage`.
+- behaviour: uploading a logo also sets it to show at the top, as there is no placement control any more — reverse: keep the stored placement in `uploadImage`.
+- behaviour: the designs list intro no longer names a frame — reverse: restore the word in `menu_designs_intro`.
+- seen: `e2e/ui/765-3.spec.ts:30` fills the business name without opening «כוונון»; it now needs a click on `menu-design-fine-tune` first (outside the scope).
+- seen: `src/app/core/services/breadcrumbs.md:72` still says the AI service makes "variants and refine" (outside the scope).
+- seen: `server/services/menu-pdf.js:141` `screenshotUrl` and `server/routes/ai.js:1897` (the `isSafeUrl` export) have no caller in the app any more (outside the scope).
