@@ -3,7 +3,6 @@ import { ImageUp, LucideAngularModule } from 'lucide-angular'
 import { of, throwError } from 'rxjs'
 import { menuDesignDraftSchema, type MenuDesignDraft } from '@schemas/entities/menu-design.schema'
 import { baseDesign } from '@schemas/menu-design/menu-base-templates'
-import { MENU_FONTS } from '@schemas/menu-design/menu-fonts'
 import { MENU_TEXTURES } from '@schemas/menu-design/menu-textures'
 import { CloudinaryService } from '@services/cloudinary.service'
 import { LoggingService } from '@services/logging.service'
@@ -83,21 +82,15 @@ describe('MenuDesignerComponent', () => {
     expect(all('button').some((b) => b.textContent?.includes('save'))).toBeFalse()
   })
 
-  it('writes every font chip in its own font and applies a pick to its slot only', () => {
-    const chips = all('[data-font-slot="dish"] label')
-    expect(chips.length).toBe(MENU_FONTS.length)
-    chips.forEach((chip, i) => expect(chip.style.fontFamily).toContain(MENU_FONTS[i].family))
-
-    click('[data-font-slot="dish"] input[value="karantina"]')
-    expect(design().fonts).toEqual({ ...baseDesign('classic').fonts, dish: 'karantina' })
-    expect(frame().srcdoc).toContain('--md-font-dish: "Karantina", sans-serif')
-  })
-
-  it('loads the curated fonts with one stylesheet link, however many designers open', () => {
-    TestBed.createComponent(MenuDesignerComponent).destroy()
-    const links = document.head.querySelectorAll<HTMLLinkElement>('link[data-menu-fonts]')
-    expect(links.length).toBe(1)
-    expect(links[0].href).toContain('https://fonts.googleapis.com/css2?family=Heebo')
+  it('has one font search per slot and applies a pick to its slot only', () => {
+    expect(all('app-menu-font-picker').map((p) => p.dataset['fontSlot'])).toEqual(['title', 'section', 'dish'])
+    const search = el<HTMLInputElement>('[data-font-slot="dish"] input')
+    search.dispatchEvent(new Event('focus'))
+    type('[data-font-slot="dish"] input', 'gveret')
+    click('[data-font-slot="dish"] [role="option"]')
+    expect(design().fonts).toEqual({ ...baseDesign('classic').fonts, dish: 'Gveret Levin' })
+    expect(frame().srcdoc).toContain('--md-font-dish: "Gveret Levin", cursive')
+    expect(menuDesignDraftSchema.safeParse(design()).success).toBeTrue()
   })
 
   it('takes the block padding off its chip groups, against the global toggle-group rule', () => {

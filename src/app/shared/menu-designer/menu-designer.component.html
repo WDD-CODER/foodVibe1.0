@@ -35,30 +35,13 @@
     <section class="menu-designer__group c-glass-panel" data-group="fonts">
       <h2>{{ 'menu_design_group_fonts' | translatePipe }}</h2>
       @for (slot of fontSlots; track slot) {
-        <div class="menu-designer__field">
-          <span class="menu-designer__label" [id]="uid + '-font-' + slot">
-            {{ 'menu_design_font_' + slot | translatePipe }}
-          </span>
-          <div
-            class="c-chip-group menu-designer__chips"
-            role="radiogroup"
-            [attr.data-font-slot]="slot"
-            [attr.aria-labelledby]="uid + '-font-' + slot"
-          >
-            @for (font of fonts; track font.id) {
-              <label class="c-chip c-chip--toggle" [style.font-family]="font.cssFamily">
-                <input
-                  type="radio"
-                  [name]="uid + '-font-' + slot"
-                  [attr.value]="font.id"
-                  [checked]="design().fonts[slot] === font.id"
-                  (change)="onFontPick(slot, font.id)"
-                />
-                <span dir="ltr">{{ font.family }}</span>
-              </label>
-            }
-          </div>
-        </div>
+        <app-menu-font-picker
+          [attr.data-font-slot]="slot"
+          [inputId]="uid + '-font-' + slot"
+          [labelKey]="'menu_design_font_' + slot"
+          [value]="design().fonts[slot]"
+          (picked)="onFontPick(slot, $event)"
+        />
       }
     </section>
 

@@ -211,6 +211,12 @@ run md-3  769, 770   one run, in that order; starts only when 717 (house-style l
   browser uploads the picture and puts its address there. Two calls per design: the picture model
   (`gemini-3.1-flash-lite-image`, `IMAGE_OUTPUT_MODELS` in `gemini-client.js`, never in the text chain), then a text model
   for colors and fonts (not valid or failed → the `classic` values).
+- **E12 (774, changes C-DESIGN, C-TEMPLATE and C-AI):** `fonts.title|section|dish` is a family name of the Hebrew
+  Google Fonts catalog (`menu-font-catalog.ts`; the list `google-hebrew-fonts.json` and its TypeScript copy
+  `google-hebrew-fonts.generated.ts`, both written by `node scripts/menu-fonts-catalog.mjs`), no longer an id. A stored
+  id reads as its family (a preprocess, no migration). The 14 `MENU_FONTS` are the suggestions; weights come from the
+  catalog; `MENU_FONT_IDS` is gone. The AI names a font as `{ family, kind }` (the picture look adds `weight`); the
+  cleaner keeps a catalog family and stores the nearest one of the kind for any other name.
 
 ## M10 — picture model and trial (plan 773)
 

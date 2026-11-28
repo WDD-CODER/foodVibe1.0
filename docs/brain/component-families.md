@@ -355,7 +355,8 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
   `src/app/core/utils/recipe-match.util.ts`. Import through `@utils/*` (and pipes through `@pipes/*`).
 - Plan 773: cleaning prompt and design-from-picture cleaner in server/utils/menu-design-ai.js — `designFromMenuPicture`, beside the prompts and cleaners of plan 766.
 - Plan 765: `designFromForm` / `formFromDesign` in `src/app/core/utils/menu-design-form.util.ts` (menu-design-form) — the menu designer's form to a design the shared schema accepts, and back.
-- Plan 765: `menuFontsHref` in `src/app/core/utils/menu-fonts-link.util.ts` (menu-fonts-link) — one Google Fonts stylesheet address for the curated menu fonts.
+- Plans 765 and 774: `menuFontsHref`, `menuFontFamily`, `addMenuFontsLink` and `queueMenuFont` in `src/app/core/utils/menu-fonts-link.util.ts` (menu-fonts-link) — load catalog fonts into the app, one stylesheet link per batch of families not loaded yet.
+- Plan 774: the Google Hebrew font catalog in `shared/schemas/menu-design/menu-font-catalog.ts` — `MENU_FONT_CATALOG`, `isCatalogFont`, `catalogFont`, `nearestCatalogFont`, `googleFontsHref`; its dated data is written by `scripts/menu-fonts-catalog.mjs` (`--check` validates it). A font name reaches an address or CSS only through the catalog.
 - Plan 766: `menuDesignPrompt`, `cleanDesignVariant`, `cleanRefinedDesign` in `server/utils/menu-design-ai.js` — the prompts of the menu designer's AI and the cleaning that keeps only valid designs.
 - the unit mapping after a pick (plan 653): `unitForSpoken` in `src/app/pages/inventory/components/stock-count/spoken-unit.ts` — the spoken unit mapped to
   the picked product's own units, same table as the server `resolveUnit`; none fits → flagged, not counted.
@@ -728,12 +729,13 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Use: `shared/schemas/menu-design/menu-template.ts` · `renderMenuDocument(design, doc, { poweredBy, fonts })` (a whole
   A4 HTML document) and `designCssVars(design)` (the `--md-*` properties); the words from
   `shared/schemas/menu-design/menu-doc.ts` (`menuDocFromEvent`, `SAMPLE_MENU_DOC`); which design a menu wears from
-  `shared/schemas/menu-design/menu-resolve.ts` (`resolveMenuDesign`); fonts, textures and the four starting designs from
+  `shared/schemas/menu-design/menu-resolve.ts` (`resolveMenuDesign`); the font catalog (plan 774), the suggested fonts,
+  textures and the four starting designs from `shared/schemas/menu-design/menu-font-catalog.ts`,
   `shared/schemas/menu-design/menu-fonts.ts`, `shared/schemas/menu-design/menu-textures.ts`,
   `shared/schemas/menu-design/menu-base-templates.ts`. The stored shape is
   `shared/schemas/entities/menu-design.schema.ts`; the browser loads designs with
   `src/app/core/services/menu-design-data.service.ts`.
-- Pieces: renderMenuDocument, designCssVars, menuDocFromEvent, SAMPLE_MENU_DOC, resolveMenuDesign, baseDesign, MENU_FONTS, MENU_TEXTURES, MenuDesignDataService.
+- Pieces: renderMenuDocument, designCssVars, menuDocFromEvent, SAMPLE_MENU_DOC, resolveMenuDesign, baseDesign, MENU_FONTS, MENU_FONT_CATALOG, catalogFont, nearestCatalogFont, MENU_TEXTURES, MenuDesignDataService.
 - When: a screen, an export or a server path shows a designed menu; never a second menu template or design fallback rule.
 - Known copies: none.
 
@@ -758,7 +760,10 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
   It holds the font, colour, background, frame, logo, layout and fixed-text controls beside the sample menu, and never
   saves: the host does. The form to design mapping is `src/app/core/utils/menu-design-form.util.ts`; the fonts link is
   `src/app/core/utils/menu-fonts-link.util.ts`. Its AI tools are the family `menu-design-ai`.
-- Pieces: MenuDesignerComponent, designFromForm, formFromDesign, menuFontsHref.
+  Plan 774: each of the three fonts is one `app-menu-font-picker`
+  (`src/app/shared/menu-designer/font-picker/`, built on `app-search-combobox`: the whole catalog, suggestions first);
+  `appMenuFontRow` loads a row's font when the row comes on screen.
+- Pieces: MenuDesignerComponent, MenuFontPickerComponent, MenuFontRowDirective, designFromForm, formFromDesign, menuFontsHref.
 - When: a screen lets someone change how a menu looks; never a second look editor.
 - Known copies: none.
 

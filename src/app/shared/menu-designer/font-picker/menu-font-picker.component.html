@@ -1,0 +1,33 @@
+<div class="menu-font-picker" role="group" [attr.aria-labelledby]="inputId() + '-label'">
+  <div class="menu-font-picker__head" [id]="inputId() + '-label'">
+    <label class="menu-font-picker__label" [attr.for]="inputId()">{{ labelKey() | translatePipe }}</label>
+    @if (selected(); as font) {
+      <span class="menu-font-picker__current" dir="ltr" [style.font-family]="font.cssFamily">{{ font.family }}</span>
+    }
+  </div>
+  <app-search-combobox
+    icon="search"
+    placeholder="menu_design_font_search"
+    emptyKey="menu_design_font_no_match"
+    listPosition="inline"
+    [inputId]="inputId()"
+    [options]="options"
+    [(query)]="query_"
+    [(open)]="isOpen_"
+    [labelOf]="labelOf"
+    [groupOf]="groupOf"
+    [closeOnOutsideClick]="true"
+    (picked)="onPicked($event)"
+    (click)="onSearchClick($event)"
+  >
+    <ng-template #optionTemplate let-font>
+      <span
+        class="menu-font-picker__option"
+        dir="ltr"
+        [appMenuFontRow]="font.family"
+        [style.font-family]="font.cssFamily"
+        >{{ font.family }}</span
+      >
+    </ng-template>
+  </app-search-combobox>
+</div>

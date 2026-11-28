@@ -1,0 +1,38 @@
+/* Menu font picker (plan 774): the chosen font beside the label, the search under them. Look: the engine and the
+   search combobox. */
+:host {
+  display: block;
+
+  min-inline-size: 0;
+}
+
+.menu-font-picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.menu-font-picker__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.menu-font-picker__label {
+  color: var(--color-text-muted);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  line-height: 1.4;
+}
+
+.menu-font-picker__current {
+  color: var(--color-text-main);
+  font-size: var(--fs-lg);
+  line-height: 1.4;
+}
+
+.menu-font-picker__option {
+  font-size: var(--fs-md);
+  line-height: 1.6;
+}

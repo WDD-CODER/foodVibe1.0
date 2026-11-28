@@ -1,35 +1,31 @@
-/** Plan 764 (C-TEMPLATE): the curated font list of menu designs. Every font draws Hebrew; all come from Google Fonts. */
+/**
+ * Plan 764 (C-TEMPLATE): the curated fonts of menu designs. Every font draws Hebrew; all come from Google Fonts. Since
+ * plan 774 they are the suggestions: a design may use any family of `menu-font-catalog.ts`, which holds the weights.
+ */
 
 export type MenuFontKind = 'serif' | 'sans' | 'display' | 'hand'
 
 export interface MenuFont {
+  /** What a design saved before plan 774 holds instead of the family. */
   id: string
   /** CSS font family name. */
   family: string
-  /** The family as the Google Fonts CSS address writes it. */
-  googleName: string
   kind: MenuFontKind
-  /** Weights to load, ascending. */
-  weights: readonly number[]
 }
 
 export const MENU_FONTS = [
-  { id: 'heebo', family: 'Heebo', googleName: 'Heebo', kind: 'sans', weights: [300, 400, 700] },
-  { id: 'rubik', family: 'Rubik', googleName: 'Rubik', kind: 'sans', weights: [300, 400, 700] },
-  { id: 'assistant', family: 'Assistant', googleName: 'Assistant', kind: 'sans', weights: [300, 400, 700] },
-  { id: 'alef', family: 'Alef', googleName: 'Alef', kind: 'sans', weights: [400, 700] },
-  { id: 'varela-round', family: 'Varela Round', googleName: 'Varela+Round', kind: 'sans', weights: [400] },
-  { id: 'frank-ruhl-libre', family: 'Frank Ruhl Libre', googleName: 'Frank+Ruhl+Libre', kind: 'serif', weights: [300, 400, 700] },
-  { id: 'david-libre', family: 'David Libre', googleName: 'David+Libre', kind: 'serif', weights: [400, 700] },
-  { id: 'noto-serif-hebrew', family: 'Noto Serif Hebrew', googleName: 'Noto+Serif+Hebrew', kind: 'serif', weights: [300, 400, 700] },
-  { id: 'bellefair', family: 'Bellefair', googleName: 'Bellefair', kind: 'serif', weights: [400] },
-  { id: 'secular-one', family: 'Secular One', googleName: 'Secular+One', kind: 'display', weights: [400] },
-  { id: 'suez-one', family: 'Suez One', googleName: 'Suez+One', kind: 'display', weights: [400] },
-  { id: 'karantina', family: 'Karantina', googleName: 'Karantina', kind: 'display', weights: [300, 400, 700] },
-  { id: 'amatic-sc', family: 'Amatic SC', googleName: 'Amatic+SC', kind: 'hand', weights: [400, 700] },
-  { id: 'miriam-libre', family: 'Miriam Libre', googleName: 'Miriam+Libre', kind: 'sans', weights: [400, 700] }
+  { id: 'heebo', family: 'Heebo', kind: 'sans' },
+  { id: 'rubik', family: 'Rubik', kind: 'sans' },
+  { id: 'assistant', family: 'Assistant', kind: 'sans' },
+  { id: 'alef', family: 'Alef', kind: 'sans' },
+  { id: 'varela-round', family: 'Varela Round', kind: 'sans' },
+  { id: 'frank-ruhl-libre', family: 'Frank Ruhl Libre', kind: 'serif' },
+  { id: 'david-libre', family: 'David Libre', kind: 'serif' },
+  { id: 'noto-serif-hebrew', family: 'Noto Serif Hebrew', kind: 'serif' },
+  { id: 'bellefair', family: 'Bellefair', kind: 'serif' },
+  { id: 'secular-one', family: 'Secular One', kind: 'display' },
+  { id: 'suez-one', family: 'Suez One', kind: 'display' },
+  { id: 'karantina', family: 'Karantina', kind: 'display' },
+  { id: 'amatic-sc', family: 'Amatic SC', kind: 'hand' },
+  { id: 'miriam-libre', family: 'Miriam Libre', kind: 'sans' }
 ] as const satisfies readonly MenuFont[]
-
-export type MenuFontId = (typeof MENU_FONTS)[number]['id']
-
-export const MENU_FONT_IDS = MENU_FONTS.map(font => font.id) as [MenuFontId, ...MenuFontId[]]

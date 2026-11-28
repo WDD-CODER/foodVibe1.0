@@ -8,7 +8,7 @@ export type MenuBaseTemplate = (typeof MENU_BASE_TEMPLATES)[number]
 const BASE_DESIGNS: Record<MenuBaseTemplate, MenuDesignDraft> = {
   classic: {
     baseTemplate: 'classic',
-    fonts: { title: 'frank-ruhl-libre', section: 'frank-ruhl-libre', dish: 'david-libre' },
+    fonts: { title: 'Frank Ruhl Libre', section: 'Frank Ruhl Libre', dish: 'David Libre' },
     colors: { page: '#fbf7ee', text: '#2b2a28', title: '#5a3b1e', section: '#7a5a2f', accent: '#b08d4a', border: '#b08d4a' },
     background: { kind: 'texture', textureId: 'paper', imageFit: 'cover', veil: 0 },
     frame: { style: 'double', width: 1, inset: 'normal' },
@@ -20,7 +20,7 @@ const BASE_DESIGNS: Record<MenuBaseTemplate, MenuDesignDraft> = {
   },
   modern: {
     baseTemplate: 'modern',
-    fonts: { title: 'heebo', section: 'rubik', dish: 'assistant' },
+    fonts: { title: 'Heebo', section: 'Rubik', dish: 'Assistant' },
     colors: { page: '#ffffff', text: '#1f2933', title: '#111827', section: '#0f766e', accent: '#0f766e', border: '#d1d5db' },
     background: { kind: 'color', imageFit: 'cover', veil: 0 },
     frame: { style: 'none', width: 0, inset: 'normal' },
@@ -32,7 +32,7 @@ const BASE_DESIGNS: Record<MenuBaseTemplate, MenuDesignDraft> = {
   },
   rustic: {
     baseTemplate: 'rustic',
-    fonts: { title: 'suez-one', section: 'secular-one', dish: 'alef' },
+    fonts: { title: 'Suez One', section: 'Secular One', dish: 'Alef' },
     colors: { page: '#e9dcc3', text: '#3b2f22', title: '#5b2e12', section: '#7c3f17', accent: '#a0522d', border: '#6b4226' },
     background: { kind: 'texture', textureId: 'kraft', imageFit: 'cover', veil: 0 },
     frame: { style: 'rounded', width: 3, inset: 'wide' },
@@ -44,7 +44,7 @@ const BASE_DESIGNS: Record<MenuBaseTemplate, MenuDesignDraft> = {
   },
   minimal: {
     baseTemplate: 'minimal',
-    fonts: { title: 'bellefair', section: 'miriam-libre', dish: 'assistant' },
+    fonts: { title: 'Bellefair', section: 'Miriam Libre', dish: 'Assistant' },
     colors: { page: '#fafaf8', text: '#222222', title: '#000000', section: '#444444', accent: '#888888', border: '#222222' },
     background: { kind: 'color', imageFit: 'cover', veil: 0 },
     frame: { style: 'line', width: 1, inset: 'narrow' },
