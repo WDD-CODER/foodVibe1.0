@@ -119,11 +119,11 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`.
 
 ## Atomic Sub-tasks
 
-- [ ] A1: Keep a dated list of every free Google font that writes Hebrew, with a script that refreshes it — catalog script, JSON snapshot, --check, test — scripts/menu-fonts-catalog.mjs, shared/schemas/menu-design/google-hebrew-fonts.json, scripts/test/menu-fonts-catalog.test.mjs
-- [ ] A2: Let a design store any font from that list while old designs keep working — catalog helpers, schema preprocess, tests — shared/schemas/menu-design/menu-font-catalog.ts, shared/schemas/entities/menu-design.schema.ts, server/test/menu-design-schema.test.js
-- [ ] A3: Load any listed font by name in the sample menu, the PDF and the app — template link and fallback from the catalog — shared/schemas/menu-design/menu-template.ts, src/app/core/utils/menu-fonts-link.util.ts, server/test/menu-design-template.test.js
-- [ ] A4: Have the AI name the font it sees and fall back to the closest free one — prompts and cleaner — server/utils/menu-design-ai.js, shared/schemas/ai-menu-design.schema.ts, server/test/menu-design-ai-clean.test.js
-- [ ] A5: Pick any listed font in the designer with a search, the suggested ones first — search picker per font slot, Hebrew texts, spec — src/app/shared/menu-designer/**, public/assets/data/dictionary.json
+- [x] A1: Keep a dated list of every free Google font that writes Hebrew, with a script that refreshes it — catalog script, JSON snapshot, --check, test — scripts/menu-fonts-catalog.mjs, shared/schemas/menu-design/google-hebrew-fonts.json, scripts/test/menu-fonts-catalog.test.mjs
+- [x] A2: Let a design store any font from that list while old designs keep working — catalog helpers, schema preprocess, tests — shared/schemas/menu-design/menu-font-catalog.ts, shared/schemas/entities/menu-design.schema.ts, server/test/menu-design-schema.test.js
+- [x] A3: Load any listed font by name in the sample menu, the PDF and the app — template link and fallback from the catalog — shared/schemas/menu-design/menu-template.ts, src/app/core/utils/menu-fonts-link.util.ts, server/test/menu-design-template.test.js
+- [x] A4: Have the AI name the font it sees and fall back to the closest free one — prompts and cleaner — server/utils/menu-design-ai.js, shared/schemas/ai-menu-design.schema.ts, server/test/menu-design-ai-clean.test.js
+- [x] A5: Pick any listed font in the designer with a search, the suggested ones first — search picker per font slot, Hebrew texts, spec — src/app/shared/menu-designer/**, public/assets/data/dictionary.json
 
 ## Technical Considerations
 - Dependencies: plans 764, 765, 766, 773.
@@ -140,3 +140,16 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`.
 
 ## Execution Notes
 - Planner 2026-11-28: Depends-on names 766, not 773: 773's code is on main (PR #698); it stays open only for its human trial (A1, needs billing on the key).
+- Builder 2026-11-28: the shared build and Angular read no JSON without a tsconfig change (outside the scope; trying it gave
+  `error TS2732`), so the refresh script also writes `google-hebrew-fonts.generated.ts` beside the JSON; `--check` fails
+  when the two differ. The JSON is `{ asOf, fonts: [{ family, category, weights }] }`: 62 families.
+- Builder 2026-11-28: the font search is `app-search-combobox` inside the designer (Reuse Check, rung 2); the only new
+  piece is `menu-font-row.directive.ts`, which loads a row's font when the row is on screen.
+- Evidence: `node scripts/menu-fonts-catalog.mjs --check` → exit 0, `menu font catalog ok: 62 families, as of 2026-11-28`.
+- Evidence: `node --test scripts/test/menu-fonts-catalog.test.mjs` → exit 0, pass 5, fail 0.
+- Evidence: `pnpm run test:server` → exit 0, 158 files, 2163 tests passed.
+- Evidence: `pnpm run test:ci` → exit 0, TOTAL 2920 SUCCESS (includes `menu-designer-font-search.spec.ts`).
+- Evidence: `pnpm run build`, `npm run build`, `pnpm run lint` → exit 0 (lint: 0 errors).
+- Evidence: `node scripts/log-query.mjs --since=plan-start --level=error` → `SKIP: no database configured`, no entries.
+- Evidence: one request to Google Fonts per catalog family, at the address the app builds → 62 families, 0 refused.
+- The `[human]` item (pick a font in the designer, save, reopen) is the Human's; not run here.

@@ -13,7 +13,7 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms'
 import { ActivatedRoute, Router } from '@angular/router'
 import { LucideAngularModule } from 'lucide-angular'
 import { type MenuDesign, type MenuDesignDraft, menuDesignDraftSchema } from '@schemas/entities/menu-design.schema'
-import { MENU_BASE_TEMPLATES, baseDesign } from '@schemas/menu-design/menu-base-templates'
+import { newDesign } from '@schemas/menu-design/menu-base-templates'
 import { BusinessService } from '@services/business.service'
 import { LoggingService } from '@services/logging.service'
 import { MENU_DESIGN_NAME_MAX, MenuDesignDataService } from '@services/menu-design-data.service'
@@ -30,7 +30,7 @@ import { LoaderComponent } from 'src/app/shared/loader/loader.component'
 import { MenuDesignerComponent } from 'src/app/shared/menu-designer/menu-designer.component'
 import { PageHeaderComponent } from 'src/app/shared/page-header/page-header.component'
 
-/** Plan 765: one design, new (`menu-design/new?base=<id>`) or saved (`menu-design/:id`): its name and its look. */
+/** Plan 765: one design, new (`menu-design/new`) or saved (`menu-design/:id`): its name and its look. */
 @Component({
   selector: 'app-menu-design-edit-page',
   standalone: true,
@@ -65,7 +65,7 @@ export class MenuDesignEditPage {
   protected readonly nameMax = MENU_DESIGN_NAME_MAX
   private readonly id = this.route.snapshot.paramMap.get('id')
   readonly nameControl = new FormControl('', { nonNullable: true })
-  readonly design_ = signal<MenuDesignDraft>(baseDesign('classic'))
+  readonly design_ = signal<MenuDesignDraft>(newDesign())
   /** The saved design being edited; null for a new one, and until it is found. */
   protected readonly existing_ = signal<MenuDesign | null>(null)
   protected readonly nameError_ = signal<string | null>(null)
@@ -138,7 +138,7 @@ export class MenuDesignEditPage {
     void this.router.navigate(['/menu-design'])
   }
 
-  /** Fills the page from the saved design, or from the picked base look, and takes that as "nothing changed yet". */
+  /** Fills the page from the saved design, or from a new one, and takes that as "nothing changed yet". */
   private load_(): void {
     if (this.id) {
       const found = this.designs.allDesigns_().find((design) => design._id === this.id)
@@ -147,8 +147,7 @@ export class MenuDesignEditPage {
       this.nameControl.setValue(found.name)
       this.design_.set(formFromDesign(found))
     } else {
-      const asked = this.route.snapshot.queryParamMap.get('base')
-      const draft = baseDesign(MENU_BASE_TEMPLATES.find((base) => base === asked) ?? 'classic')
+      const draft = newDesign()
       const businessName = this.business.business_()?.name.slice(0, BUSINESS_NAME_MAX)
       if (businessName) draft.fixedTexts.businessName = businessName
       this.nameControl.setValue(this.translation.translate('menu_design_new'))

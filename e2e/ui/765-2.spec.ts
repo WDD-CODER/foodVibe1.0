@@ -4,7 +4,7 @@ import { signInQa } from '../helpers/qa-session'
 const API = (process.env['E2E_API_URL'] ?? 'http://localhost:3000').replace(/\/$/, '')
 const DEFAULTS = ['events', 'event_logistics', 'frontdesk', 'ai_create']
 
-test('765-2: an empty designs list offers a new design, and a base look opens the editor', async ({
+test('765-2: an empty designs list offers a new design, which opens the editor at once', async ({
   page,
   context,
   request
@@ -27,8 +27,7 @@ test('765-2: an empty designs list offers a new design, and a base look opens th
     const empty = page.locator('app-empty-state')
     await expect(empty).toContainText('עוד אין עיצובים לתפריט')
     await empty.getByRole('button', { name: 'עיצוב חדש' }).click()
-    await page.getByRole('button', { name: 'קלאסי' }).click()
-    await expect(page).toHaveURL(/\/menu-design\/new\?base=classic/)
+    await expect(page).toHaveURL(/\/menu-design\/new$/)
     await expect(page.frameLocator('app-menu-designer iframe').locator('body')).toContainText('תפריט ערב')
     await page.screenshot({ path: 'screens/765-2.png' })
   } finally {

@@ -106,7 +106,7 @@ describe('POST /from-image', () => {
     expect(draft.divider).toBe('none')
     expect(draft.origin).toBe('ai')
     expect(draft.colors).toEqual(COLORS)
-    expect(draft.fonts).toEqual({ title: 'karantina', section: 'frank-ruhl-libre', dish: 'heebo' })
+    expect(draft.fonts).toEqual({ title: 'Karantina', section: 'Frank Ruhl Libre', dish: 'Heebo' })
   })
 
   it('asks the image model for a picture with the cleaning words, then a text model for the look', async () => {
@@ -150,7 +150,7 @@ describe('POST /from-image', () => {
     models({ look: textAnswer({ ...LOOK, colors: { ...COLORS, title: 'gold' } }) })
     const res = await send()
     expect(res.body.draft.colors).toEqual(baseDesign('classic').colors)
-    expect(res.body.draft.fonts.title).toBe('karantina')
+    expect(res.body.draft.fonts.title).toBe('Karantina')
   })
 
   it('still answers the picture when the text call fails', async () => {

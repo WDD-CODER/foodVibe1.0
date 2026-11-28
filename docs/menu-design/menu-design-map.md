@@ -211,6 +211,24 @@ run md-3  769, 770   one run, in that order; starts only when 717 (house-style l
   browser uploads the picture and puts its address there. Two calls per design: the picture model
   (`gemini-3.1-flash-lite-image`, `IMAGE_OUTPUT_MODELS` in `gemini-client.js`, never in the text chain), then a text model
   for colors and fonts (not valid or failed → the `classic` values).
+- **E12 (774, changes C-DESIGN, C-TEMPLATE and C-AI):** `fonts.title|section|dish` is a family name of the Hebrew
+  Google Fonts catalog (`menu-font-catalog.ts`; the list `google-hebrew-fonts.json` and its TypeScript copy
+  `google-hebrew-fonts.generated.ts`, both written by `node scripts/menu-fonts-catalog.mjs`), no longer an id. A stored
+  id reads as its family (a preprocess, no migration). The 14 `MENU_FONTS` are the suggestions; weights come from the
+  catalog; `MENU_FONT_IDS` is gone. The AI names a font as `{ family, kind }` (the picture look adds `weight`); the
+  cleaner keeps a catalog family and stores the nearest one of the kind for any other name.
+
+- **E13 (775, changes C-AI, C-PDF's second use and E8):** `POST /api/v1/ai/menu-design/variants` is removed, and with it
+  the picture, link and text references and the page screenshot for designs (`screenshotUrl` has no caller in the app;
+  the feature key `menu_design_variants` stays for the stored usage rows). New: `POST /api/v1/ai/menu-design/from-words`
+  `{ words: 1–300, model? }` → `{ choices: [{ image: { mimeType, base64 }, draft }] }` (1 or 2), `502 NO_IMAGE` without
+  a picture; two picture-model calls side by side, a text-model call per picture for colors and fonts, all recorded as
+  `menu_design_background`. `/refine` and `/from-image` stay.
+- **E14 (775, changes M1 and E6):** the designer is the preview, the AI box (my menu, or words, or a ready background)
+  and one closed fine-tune section: three fonts, the text, title and section colors, the veil, logo and size, business
+  name and contact line. Frame, divider, layout and the other colors stay in the stored design without controls. A new
+  design starts from `newDesign()` (classic, no frame, no divider, normal density, medium sizes) at
+  `/menu-design/new`; the base-look popup and `?base=` are gone.
 
 ## M10 — picture model and trial (plan 773)
 

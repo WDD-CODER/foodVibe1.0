@@ -1,5 +1,4 @@
-/* AI in the menu designer (plan 766): the suggest panel, the three offered designs and the change-in-words box. */
-@use '../../../core/styles/breakpoints' as *;
+/* AI in the menu designer (plans 766, 775): the AI box, the drawn pictures to pick from and the change-in-words box. */
 
 :host {
   display: block;
@@ -36,12 +35,12 @@
   vertical-align: middle;
 }
 
-/* Beside `.c-chip-group`: a button, its file name or its failure message on one middle line. */
+/* Beside `.c-chip-group`: a button, a loader or a failure message on one middle line. */
 .ai-panel__row {
   align-items: center;
 }
 
-/* The style-not-copy line and the picked file's name. */
+/* The lines that say what a choice does, and what is going on. */
 .ai-panel__note {
   margin: 0;
 
@@ -56,21 +55,12 @@
   font-size: var(--fs-sm);
 }
 
+/* The two pictures side by side on every width, so both are in sight at once. */
 .ai-variants {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: start;
-  gap: var(--space-4);
-
-  inline-size: 100%;
-  max-block-size: 65dvh;
-  margin-block-end: var(--space-4);
-
-  overflow-y: auto;
-
-  @media (min-width: $break-tablet-min) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: var(--space-3);
 }
 
 .ai-variants__card {
@@ -80,10 +70,20 @@
   gap: var(--space-2);
 
   min-inline-size: 0;
+
+  img {
+    inline-size: 100%;
+    max-inline-size: 14rem;
+    block-size: auto;
+
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+  }
 }
 
 .ai-variants__pick {
   justify-content: center;
 
   inline-size: 100%;
+  max-inline-size: 14rem;
 }

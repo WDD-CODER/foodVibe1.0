@@ -141,13 +141,13 @@ describe('MenuDesignListPage', () => {
     expect(el('app-empty-state').textContent).toContain('menu_designs_no_match')
   })
 
-  it('with no designs says so and offers a new one', () => {
+  it('with no designs says so and offers a new one, straight in the editor', () => {
+    const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true)
     designs.set([])
     fixture.detectChanges()
     expect(el('app-empty-state').textContent).toContain('menu_designs_empty')
     el('app-empty-state button').click()
-    fixture.detectChanges()
-    expect(el('app-base-template-picker')).not.toBeNull()
+    expect(navigate).toHaveBeenCalledOnceWith(['/menu-design/new'])
   })
 
   it('a failed load shows the error with a retry', () => {
@@ -159,14 +159,12 @@ describe('MenuDesignListPage', () => {
     expect(data.ensureLoaded).toHaveBeenCalled()
   })
 
-  it('a picked base opens the new design page', () => {
+  it('the new-design button opens the editor with no popup', () => {
     const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true)
     el('[data-testid="menu-design-new"]').click()
     fixture.detectChanges()
-    el('.base-picker__pick[data-base="modern"]').click()
-    fixture.detectChanges()
-    expect(navigate).toHaveBeenCalledWith(['/menu-design/new'], { queryParams: { base: 'modern' } })
-    expect(el('app-base-template-picker')).toBeNull()
+    expect(navigate).toHaveBeenCalledOnceWith(['/menu-design/new'])
+    expect(el('app-modal-shell')).toBeNull()
   })
 
   it('the pencil opens the design', () => {

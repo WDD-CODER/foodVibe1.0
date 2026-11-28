@@ -13,6 +13,9 @@ export type MenuColorKey = keyof MenuDesignDraft['colors']
 
 export const MENU_COLOR_KEYS: readonly MenuColorKey[] = ['page', 'text', 'title', 'section', 'accent', 'border']
 
+/** Plan 775: the colours the designer lets a person set; the others stay as the design holds them. */
+export const MENU_EDITABLE_COLOR_KEYS: readonly MenuColorKey[] = ['text', 'title', 'section']
+
 export const BUSINESS_NAME_MAX = 60
 export const CONTACT_LINE_MAX = 120
 export const FRAME_WIDTH_MAX = 6

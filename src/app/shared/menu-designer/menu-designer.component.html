@@ -1,189 +1,149 @@
-<ng-template #chips let-picker>
+<!-- Plan 775: a ready picture used as it is; it sits in the AI box, and stands alone without the AI. -->
+<ng-template #readyBackground>
   <div class="menu-designer__field">
-    <span class="menu-designer__label" [id]="picker.id">{{ picker.labelKey | translatePipe }}</span>
-    <div class="c-chip-group menu-designer__chips" role="radiogroup" [attr.aria-labelledby]="picker.id">
-      @for (option of picker.options; track option.value) {
-        <label class="c-chip c-chip--toggle" [attr.data-value]="option.value">
-          <input type="radio" [name]="picker.id" [checked]="option.checked" (change)="option.pick()" />
-          <span>{{ option.labelKey | translatePipe }}</span>
-        </label>
+    <input
+      #imageFile
+      type="file"
+      accept="image/*"
+      hidden
+      data-upload="background"
+      (change)="onImagePicked('background', $event)"
+    />
+    <button
+      type="button"
+      class="c-btn-ghost menu-designer__upload"
+      data-testid="menu-design-ready-background"
+      [disabled]="isBackgroundUploading()"
+      (click)="imageFile.click()"
+    >
+      @if (isBackgroundUploading()) {
+        <app-loader size="small" [inline]="true" />
+      } @else {
+        <lucide-icon name="image-up" [size]="18"></lucide-icon>
       }
-    </div>
+      {{ 'menu_design_upload_ready_background' | translatePipe }}
+    </button>
   </div>
 </ng-template>
 
-@if (hasAi()) {
-  <app-menu-design-ai-panel class="menu-designer__ai" [design]="design()" (picked)="onAiDesign($event)" />
-}
-
 <div class="menu-designer">
-  <div class="menu-designer__side">
-    <div class="menu-designer__preview">
-      <app-menu-preview [design]="design()" [doc]="sampleDoc()" />
-    </div>
-    @if (hasAi()) {
-      <app-menu-design-ai-refine
-        [design]="design()"
-        [canUndo]="canUndoAi()"
-        (refined)="onAiDesign($event)"
-        (undo)="onAiUndo()"
-      />
-    }
+  <div class="menu-designer__preview">
+    <app-menu-preview [design]="design()" [doc]="sampleDoc()" />
   </div>
 
   <div class="menu-designer__controls">
-    <section class="menu-designer__group c-glass-panel" data-group="fonts">
-      <h2>{{ 'menu_design_group_fonts' | translatePipe }}</h2>
-      @for (slot of fontSlots; track slot) {
-        <div class="menu-designer__field">
-          <span class="menu-designer__label" [id]="uid + '-font-' + slot">
-            {{ 'menu_design_font_' + slot | translatePipe }}
-          </span>
-          <div
-            class="c-chip-group menu-designer__chips"
-            role="radiogroup"
-            [attr.data-font-slot]="slot"
-            [attr.aria-labelledby]="uid + '-font-' + slot"
-          >
-            @for (font of fonts; track font.id) {
-              <label class="c-chip c-chip--toggle" [style.font-family]="font.cssFamily">
-                <input
-                  type="radio"
-                  [name]="uid + '-font-' + slot"
-                  [attr.value]="font.id"
-                  [checked]="design().fonts[slot] === font.id"
-                  (change)="onFontPick(slot, font.id)"
-                />
-                <span dir="ltr">{{ font.family }}</span>
-              </label>
-            }
-          </div>
-        </div>
+    @if (hasAi()) {
+      <app-menu-design-ai-panel [design]="design()" (picked)="onAiDesign($event)">
+        <ng-container *ngTemplateOutlet="readyBackground" />
+      </app-menu-design-ai-panel>
+      @if (showsRefine()) {
+        <app-menu-design-ai-refine
+          [design]="design()"
+          [canUndo]="canUndoAi()"
+          (refined)="onAiDesign($event)"
+          (undo)="onAiUndo()"
+        />
       }
-    </section>
+    } @else {
+      <ng-container *ngTemplateOutlet="readyBackground" />
+    }
 
-    <section class="menu-designer__group c-glass-panel" data-group="colors">
-      <h2>{{ 'menu_design_group_colors' | translatePipe }}</h2>
-      <div class="menu-designer__colors">
-        @for (color of colorFields(); track color.key) {
-          <app-form-field
-            [label]="color.labelKey"
-            [forId]="uid + '-color-' + color.key"
-            [error]="color.isInvalid ? 'menu_design_invalid_hex' : null"
-          >
-            <div class="menu-designer__color">
-              <input
-                type="color"
-                class="menu-designer__picker"
-                [attr.data-color]="color.key"
-                [attr.aria-label]="color.labelKey | translatePipe"
-                [value]="color.picker"
-                (input)="onColorPick(color.key, $event)"
-              />
-              <input
-                type="text"
-                class="c-input menu-designer__hex"
-                dir="ltr"
-                maxlength="7"
-                autocomplete="off"
-                spellcheck="false"
-                [id]="uid + '-color-' + color.key"
-                [class.c-input--invalid]="color.isInvalid"
-                [attr.aria-invalid]="color.isInvalid ? true : null"
-                [value]="color.text"
-                (input)="onColorType(color.key, $event)"
-              />
-            </div>
-          </app-form-field>
-        }
-      </div>
-    </section>
+    <section class="menu-designer__group c-glass-panel" data-section="fine-tune">
+      <button
+        type="button"
+        class="c-chip c-chip--tap"
+        data-testid="menu-design-fine-tune"
+        [attr.aria-expanded]="isFineTuneOpen_()"
+        (click)="isFineTuneOpen_.set(!isFineTuneOpen_())"
+      >
+        <lucide-icon [name]="isFineTuneOpen_() ? 'chevron-up' : 'chevron-down'" [size]="16" aria-hidden="true">
+        </lucide-icon>
+        {{ 'menu_design_fine_tune' | translatePipe }}
+      </button>
 
-    <section class="menu-designer__group c-glass-panel" data-group="background">
-      <h2>{{ 'menu_design_group_background' | translatePipe }}</h2>
-      <div class="menu-designer__field">
-        <span class="menu-designer__label" [id]="uid + '-kind'">{{
-          'menu_design_background_kind' | translatePipe
-        }}</span>
-        <div
-          class="c-chip-group menu-designer__chips"
-          role="radiogroup"
-          data-picker="kind"
-          [attr.aria-labelledby]="uid + '-kind'"
-        >
-          @for (option of kindOptions(); track option.value) {
-            <label
-              class="c-chip c-chip--toggle"
-              [attr.data-value]="option.value"
-              [attr.title]="option.hintKey | translatePipe"
+      @if (isFineTuneOpen_()) {
+        <div class="menu-designer__group" data-group="fonts">
+          @for (search of fontSearches; track search.slot) {
+            <div
+              class="menu-designer__field"
+              role="group"
+              [attr.data-font-slot]="search.slot"
+              [attr.aria-labelledby]="uid + '-font-' + search.slot + '-label'"
             >
-              <input
-                type="radio"
-                [name]="uid + '-kind'"
-                [checked]="option.checked"
-                [attr.aria-describedby]="option.hintId"
-                (change)="onKindPick(option.value)"
-              />
-              <span>{{ option.labelKey | translatePipe }}</span>
-            </label>
+              <label
+                class="menu-designer__label"
+                [id]="uid + '-font-' + search.slot + '-label'"
+                [attr.for]="uid + '-font-' + search.slot"
+              >
+                {{ 'menu_design_font_' + search.slot | translatePipe }}
+                @if (search.chosen(); as font) {
+                  <span data-font-chosen dir="ltr" [style.font-family]="font.cssFamily">{{ font.family }}</span>
+                }
+              </label>
+              <app-search-combobox
+                icon="search"
+                placeholder="menu_design_font_search"
+                emptyKey="menu_design_font_no_match"
+                listPosition="inline"
+                [inputId]="uid + '-font-' + search.slot"
+                [options]="fontOptions"
+                [(query)]="search.query_"
+                [(open)]="search.isOpen_"
+                [labelOf]="fontLabelOf"
+                [groupOf]="fontGroupOf"
+                [closeOnOutsideClick]="true"
+                (picked)="onFontPick(search.slot, $event)"
+                (click)="onFontSearchClick($event, search.slot)"
+              >
+                <ng-template #optionTemplate let-font>
+                  <span dir="ltr" [appMenuFontRow]="font.family" [style.font-family]="font.cssFamily">{{
+                    font.family
+                  }}</span>
+                </ng-template>
+              </app-search-combobox>
+            </div>
           }
         </div>
-        @for (option of kindOptions(); track option.value) {
-          <span class="visually-hidden" [id]="option.hintId">{{ option.hintKey | translatePipe }}</span>
-        }
-      </div>
 
-      @if (shownKind() === 'texture') {
-        <div class="menu-designer__field">
-          <span class="menu-designer__label" [id]="uid + '-texture'">{{ 'menu_design_texture' | translatePipe }}</span>
-          <div class="menu-designer__textures" role="radiogroup" [attr.aria-labelledby]="uid + '-texture'">
-            @for (texture of textureOptions(); track texture.id) {
-              <label class="c-chip c-chip--toggle menu-designer__texture" [attr.data-value]="texture.id">
+        <div class="menu-designer__group menu-designer__colors" data-group="colors">
+          @for (color of colorFields(); track color.key) {
+            <app-form-field
+              [label]="color.labelKey"
+              [forId]="uid + '-color-' + color.key"
+              [error]="color.isInvalid ? 'menu_design_invalid_hex' : null"
+            >
+              <div class="menu-designer__color">
                 <input
-                  type="radio"
-                  [name]="uid + '-texture'"
-                  [checked]="texture.checked"
-                  (change)="onTexturePick(texture.id)"
+                  type="color"
+                  class="menu-designer__picker"
+                  [attr.data-color]="color.key"
+                  [attr.aria-label]="color.labelKey | translatePipe"
+                  [value]="color.picker"
+                  (input)="onColorPick(color.key, $event)"
                 />
-                <span class="menu-designer__texture-body">
-                  <span class="menu-designer__swatch" aria-hidden="true" [style.background]="texture.swatch"></span>
-                  {{ texture.labelKey | translatePipe }}
-                </span>
-              </label>
-            }
-          </div>
+                <input
+                  type="text"
+                  class="c-input menu-designer__hex"
+                  dir="ltr"
+                  maxlength="7"
+                  autocomplete="off"
+                  spellcheck="false"
+                  [id]="uid + '-color-' + color.key"
+                  [class.c-input--invalid]="color.isInvalid"
+                  [attr.aria-invalid]="color.isInvalid ? true : null"
+                  [value]="color.text"
+                  (input)="onColorType(color.key, $event)"
+                />
+              </div>
+            </app-form-field>
+          }
         </div>
-      }
 
-      @if (shownKind() === 'image') {
-        <div class="menu-designer__field">
-          <input
-            #imageFile
-            type="file"
-            accept="image/*"
-            hidden
-            data-upload="background"
-            (change)="onImagePicked('background', $event)"
-          />
-          <button
-            type="button"
-            class="c-btn-ghost menu-designer__upload"
-            [disabled]="isBackgroundUploading()"
-            (click)="imageFile.click()"
-          >
-            @if (isBackgroundUploading()) {
-              <app-loader size="small" [inline]="true" />
-            } @else {
-              <lucide-icon name="image-up" [size]="18"></lucide-icon>
-            }
-            {{ 'menu_design_upload_image' | translatePipe }}
-          </button>
-        </div>
-        <ng-container *ngTemplateOutlet="chips; context: { $implicit: fitPicker() }" />
-        <div class="menu-designer__field">
+        <div class="menu-designer__field" data-group="veil">
           <label class="menu-designer__label" [attr.for]="uid + '-veil'">
             {{ 'menu_design_veil' | translatePipe }} <span dir="ltr">{{ veilPct() }}%</span>
           </label>
+          <!-- The veil lies over a picture: without one there is nothing for it to change. -->
           <input
             type="range"
             class="menu-designer__range"
@@ -192,97 +152,92 @@
             [id]="uid + '-veil'"
             [max]="veilMaxPct"
             [value]="veilPct()"
+            [disabled]="design().background.kind !== 'image'"
             (input)="onVeilInput($event)"
           />
         </div>
+
+        <div class="menu-designer__group" data-group="logo">
+          <div class="c-chip-group">
+            <input
+              #logoFile
+              type="file"
+              accept="image/*"
+              hidden
+              data-upload="logo"
+              (change)="onImagePicked('logo', $event)"
+            />
+            <button
+              type="button"
+              class="c-btn-ghost menu-designer__upload"
+              [disabled]="isLogoUploading()"
+              (click)="logoFile.click()"
+            >
+              @if (isLogoUploading()) {
+                <app-loader size="small" [inline]="true" />
+              } @else {
+                <lucide-icon name="image-up" [size]="18"></lucide-icon>
+              }
+              {{ 'menu_design_upload_logo' | translatePipe }}
+            </button>
+            @if (design().logo.url) {
+              <button type="button" class="c-btn-ghost menu-designer__remove-logo" (click)="onLogoRemove()">
+                <lucide-icon name="trash-2" [size]="18"></lucide-icon>
+                {{ 'menu_design_remove_logo' | translatePipe }}
+              </button>
+            }
+          </div>
+          <div class="menu-designer__field">
+            <span class="menu-designer__label" [id]="uid + '-logo-size'">{{
+              'menu_design_logo_size' | translatePipe
+            }}</span>
+            <div
+              class="c-chip-group menu-designer__chips"
+              role="radiogroup"
+              [attr.aria-labelledby]="uid + '-logo-size'"
+            >
+              @for (option of logoSizeOptions(); track option.value) {
+                <label class="c-chip c-chip--toggle" [attr.data-value]="option.value">
+                  <input
+                    type="radio"
+                    [name]="uid + '-logo-size'"
+                    [checked]="option.checked"
+                    (change)="onLogoSizePick(option.value)"
+                  />
+                  <span>{{ option.labelKey | translatePipe }}</span>
+                </label>
+              }
+            </div>
+          </div>
+        </div>
+
+        <div class="menu-designer__group" data-group="texts">
+          <app-form-field label="menu_design_business_name" [forId]="uid + '-business-name'">
+            <input
+              type="text"
+              class="c-input"
+              dir="auto"
+              autocomplete="off"
+              [id]="uid + '-business-name'"
+              [attr.maxlength]="businessNameMax"
+              [value]="design().fixedTexts.businessName ?? ''"
+              (input)="onTextInput('businessName', $event)"
+            />
+          </app-form-field>
+          <app-form-field label="menu_design_contact_line" [forId]="uid + '-contact-line'">
+            <input
+              type="text"
+              class="c-input"
+              dir="auto"
+              autocomplete="off"
+              [id]="uid + '-contact-line'"
+              [attr.maxlength]="contactLineMax"
+              [value]="design().fixedTexts.contactLine ?? ''"
+              (input)="onTextInput('contactLine', $event)"
+            />
+          </app-form-field>
+        </div>
       }
-    </section>
-
-    <section class="menu-designer__group c-glass-panel" data-group="frame">
-      <h2>{{ 'menu_design_group_frame' | translatePipe }}</h2>
-      <ng-container *ngTemplateOutlet="chips; context: { $implicit: frameStylePicker() }" />
-      <div class="menu-designer__field">
-        <span class="menu-designer__label">{{ 'menu_design_frame_width' | translatePipe }}</span>
-        <app-counter
-          [value]="design().frame.width"
-          [min]="0"
-          [max]="frameWidthMax"
-          [stepOptions]="{ integerOnly: true }"
-          (valueChange)="onFrameWidth($event)"
-        />
-      </div>
-      <ng-container *ngTemplateOutlet="chips; context: { $implicit: insetPicker() }" />
-      <ng-container *ngTemplateOutlet="chips; context: { $implicit: dividerPicker() }" />
-    </section>
-
-    <section class="menu-designer__group c-glass-panel" data-group="logo">
-      <h2>{{ 'menu_design_group_logo' | translatePipe }}</h2>
-      <div class="c-chip-group">
-        <input
-          #logoFile
-          type="file"
-          accept="image/*"
-          hidden
-          data-upload="logo"
-          (change)="onImagePicked('logo', $event)"
-        />
-        <button
-          type="button"
-          class="c-btn-ghost menu-designer__upload"
-          [disabled]="isLogoUploading()"
-          (click)="logoFile.click()"
-        >
-          @if (isLogoUploading()) {
-            <app-loader size="small" [inline]="true" />
-          } @else {
-            <lucide-icon name="image-up" [size]="18"></lucide-icon>
-          }
-          {{ 'menu_design_upload_logo' | translatePipe }}
-        </button>
-        @if (design().logo.url) {
-          <button type="button" class="c-btn-ghost menu-designer__remove-logo" (click)="onLogoRemove()">
-            <lucide-icon name="trash-2" [size]="18"></lucide-icon>
-            {{ 'menu_design_remove_logo' | translatePipe }}
-          </button>
-        }
-      </div>
-      <ng-container *ngTemplateOutlet="chips; context: { $implicit: logoSizePicker() }" />
-      <ng-container *ngTemplateOutlet="chips; context: { $implicit: placementPicker() }" />
-    </section>
-
-    <section class="menu-designer__group c-glass-panel" data-group="layout">
-      <h2>{{ 'menu_design_group_layout' | translatePipe }}</h2>
-      @for (picker of layoutPickers(); track picker.id) {
-        <ng-container *ngTemplateOutlet="chips; context: { $implicit: picker }" />
-      }
-    </section>
-
-    <section class="menu-designer__group c-glass-panel" data-group="texts">
-      <h2>{{ 'menu_design_group_texts' | translatePipe }}</h2>
-      <app-form-field label="menu_design_business_name" [forId]="uid + '-business-name'">
-        <input
-          type="text"
-          class="c-input"
-          dir="auto"
-          autocomplete="off"
-          [id]="uid + '-business-name'"
-          [attr.maxlength]="businessNameMax"
-          [value]="design().fixedTexts.businessName ?? ''"
-          (input)="onTextInput('businessName', $event)"
-        />
-      </app-form-field>
-      <app-form-field label="menu_design_contact_line" [forId]="uid + '-contact-line'">
-        <input
-          type="text"
-          class="c-input"
-          dir="auto"
-          autocomplete="off"
-          [id]="uid + '-contact-line'"
-          [attr.maxlength]="contactLineMax"
-          [value]="design().fixedTexts.contactLine ?? ''"
-          (input)="onTextInput('contactLine', $event)"
-        />
-      </app-form-field>
     </section>
   </div>
 </div>
