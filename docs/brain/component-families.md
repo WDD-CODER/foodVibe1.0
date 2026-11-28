@@ -353,6 +353,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Use: `src/app/core/utils/` (one file per topic, each with a spec); money / quantity / percent rounding and
   formatting only from `src/app/core/engine/rounding.ts`; Hebrew-insensitive matching: `normalizeHebrew` in
   `src/app/core/utils/recipe-match.util.ts`. Import through `@utils/*` (and pipes through `@pipes/*`).
+- Plan 773: cleaning prompt and design-from-picture cleaner in server/utils/menu-design-ai.js — `designFromMenuPicture`, beside the prompts and cleaners of plan 766.
 - Plan 765: `designFromForm` / `formFromDesign` in `src/app/core/utils/menu-design-form.util.ts` (menu-design-form) — the menu designer's form to a design the shared schema accepts, and back.
 - Plan 765: `menuFontsHref` in `src/app/core/utils/menu-fonts-link.util.ts` (menu-fonts-link) — one Google Fonts stylesheet address for the curated menu fonts.
 - Plan 766: `menuDesignPrompt`, `cleanDesignVariant`, `cleanRefinedDesign` in `server/utils/menu-design-ai.js` — the prompts of the menu designer's AI and the cleaning that keeps only valid designs.
@@ -535,6 +536,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Use: needsMedia in callGemini (server/services/gemini-client.js) picks a media-capable model in the chain.
   `imageOutput` (plan 773) sends the call to the paid picture model (`IMAGE_OUTPUT_MODELS`, outside the chain) and
   `responseImage` reads the picture from its answer.
+- Plan 773: image output from the model (callGemini returns the image part) — server/services/gemini-client.js.
 - When: a model call carries audio or a PDF, or must answer with a picture.
 - Known copies: none.
 

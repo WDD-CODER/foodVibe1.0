@@ -215,4 +215,6 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`.
   - `pnpm run test:ci` -> exit 0, `TOTAL: 2911 SUCCESS` (includes the panel and service specs).
   - `pnpm run build` -> exit 0 (the initial-bundle budget warning is a warning).
   - `pnpm run lint` -> exit 0, 0 errors.
+- Kit checks first failed with `reuse-registry-missing-piece` (two rung-3 rows); fixed with a line for each under
+  `model-media` and `helpers` -> `KIT_CHECKS: ok (6 checks)`.
 - `[ui]` `e2e/ui/773-1.spec.ts`: written, not run.
