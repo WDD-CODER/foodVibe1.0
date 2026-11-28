@@ -8,7 +8,7 @@ const fs = require('fs');
 const path = require('path');
 const request = require('supertest');
 const { buildTestApp, teardownTestApp, signTestToken, testDb } = require('./helpers/app');
-const { callGemini, resetForTests, DEFAULT_MODELS } = require('../services/gemini-client');
+const { callGemini, resetForTests, DEFAULT_MODELS, IMAGE_OUTPUT_MODELS } = require('../services/gemini-client');
 const { _waitForUsageWritesForTests, estimateCostUsd } = require('../services/ai-usage');
 const { AI_FEATURES, isAiFeature } = require('../constants/ai-features');
 const { AI_PRICES } = require('../constants/ai-prices');
@@ -240,12 +240,13 @@ describe('metering never breaks the call', () => {
 
 describe('static checks', () => {
   it('every default model has a price', () => {
-    for (const m of DEFAULT_MODELS) expect(AI_PRICES[m], m).toBeTruthy();
+    for (const m of [...DEFAULT_MODELS, ...IMAGE_OUTPUT_MODELS]) expect(AI_PRICES[m], m).toBeTruthy();
   });
 
-  it('AI_FEATURES has 26 keys', () => {
-    expect(AI_FEATURES).toHaveLength(26);
-    for (const key of ['menu_design_variants', 'menu_design_refine', 'menu_from_text']) expect(isAiFeature(key)).toBe(true);
+  it('AI_FEATURES has 27 keys', () => {
+    expect(AI_FEATURES).toHaveLength(27);
+    const menuKeys = ['menu_design_variants', 'menu_design_refine', 'menu_from_text', 'menu_design_background'];
+    for (const key of menuKeys) expect(isAiFeature(key)).toBe(true);
     expect(isAiFeature('recipe_generate')).toBe(true);
     expect(isAiFeature('nope')).toBe(false);
   });

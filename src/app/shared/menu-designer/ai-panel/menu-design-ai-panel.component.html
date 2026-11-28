@@ -94,29 +94,63 @@
         ></textarea>
       </app-form-field>
     }
+    @case ('menu') {
+      <p class="ai-panel__note">{{ 'menu_design_ai_from_my_menu_hint' | translatePipe }}</p>
+      <div class="c-chip-group ai-panel__row">
+        <input
+          #ownMenuFile
+          type="file"
+          accept="image/*"
+          hidden
+          data-upload="own-menu"
+          (change)="onOwnMenuPicked($event)"
+        />
+        <button
+          type="button"
+          class="c-btn-primary"
+          data-testid="menu-design-ai-own-menu"
+          [disabled]="isBusy_()"
+          (click)="ownMenuFile.click()"
+        >
+          <lucide-icon name="image-up" [size]="18"></lucide-icon>
+          {{ 'menu_design_upload_image' | translatePipe }}
+        </button>
+      </div>
+    }
   }
 
-  <p class="ai-panel__note">{{ 'menu_design_ai_style_not_copy' | translatePipe }}</p>
+  @if (isCleaning_()) {
+    <div class="c-chip-group ai-panel__row" role="status">
+      <app-loader size="small" [inline]="true" />
+      <span class="ai-panel__note">{{ 'menu_design_ai_cleaning' | translatePipe }}</span>
+    </div>
+  }
 
-  <div class="c-chip-group ai-panel__row">
-    <button
-      type="button"
-      class="c-btn-primary"
-      data-testid="menu-design-ai-suggest"
-      [disabled]="!reference() || isBusy_()"
-      (click)="onSuggest()"
-    >
-      @if (isBusy_()) {
-        <app-loader size="small" [inline]="true" />
-      }
-      {{ 'menu_design_ai_suggest' | translatePipe }}
-    </button>
-  </div>
+  @if (kind_() === 'menu') {
+    <p class="ai-panel__note">{{ 'menu_design_ai_from_my_menu_note' | translatePipe }}</p>
+  } @else {
+    <p class="ai-panel__note">{{ 'menu_design_ai_style_not_copy' | translatePipe }}</p>
+
+    <div class="c-chip-group ai-panel__row">
+      <button
+        type="button"
+        class="c-btn-primary"
+        data-testid="menu-design-ai-suggest"
+        [disabled]="!reference() || isBusy_()"
+        (click)="onSuggest()"
+      >
+        @if (isBusy_() && !isCleaning_()) {
+          <app-loader size="small" [inline]="true" />
+        }
+        {{ 'menu_design_ai_suggest' | translatePipe }}
+      </button>
+    </div>
+  }
 
   @if (errorKey_(); as key) {
     <div class="c-chip-group ai-panel__row ai-panel__error" role="alert">
       <span>{{ key | translatePipe }}</span>
-      <button type="button" class="c-btn-ghost c-btn-ghost--sm" [disabled]="isBusy_()" (click)="onSuggest()">
+      <button type="button" class="c-btn-ghost c-btn-ghost--sm" [disabled]="isBusy_()" (click)="onRetry()">
         {{ 'menu_design_retry' | translatePipe }}
       </button>
     </div>
