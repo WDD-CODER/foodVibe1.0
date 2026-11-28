@@ -1,60 +1,45 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, input, output, signal } from '@angular/core'
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, input, output, signal } from '@angular/core'
 import { LucideAngularModule } from 'lucide-angular'
 import { firstValueFrom } from 'rxjs'
-import {
-  MENU_DESIGN_NOTE_MAX,
-  MENU_DESIGN_TEXT_MAX,
-  MENU_DESIGN_URL_MAX,
-  type MenuDesignAiResult
-} from '@schemas/ai-menu-design.schema'
+import { MENU_DESIGN_WORDS_MAX, type MenuDesignFromImageResponse } from '@schemas/ai-menu-design.schema'
 import type { MenuDesignDraft } from '@schemas/entities/menu-design.schema'
-import { SAMPLE_MENU_DOC } from '@schemas/menu-design/menu-doc'
 import { CloudinaryService } from '@services/cloudinary.service'
 import { LoggingService } from '@services/logging.service'
-import { MenuDesignAiService, type MenuDesignAiReference } from '@services/menu-design-ai.service'
+import { MenuDesignAiService } from '@services/menu-design-ai.service'
 import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
 import { downscaleImage } from '@utils/downscale-image.util'
 import { formFromDesign } from '@utils/menu-design-form.util'
 import { TextareaAutoGrowDirective } from 'src/app/core/directives/textarea-auto-grow.directive'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
-import { FormFieldComponent } from '../../form-field/form-field.component'
 import { LoaderComponent } from '../../loader/loader.component'
-import { MenuPreviewComponent } from '../../menu-preview/menu-preview.component'
-import { ModalShellComponent } from '../../modal-shell/modal-shell.component'
 import { BACKGROUND_MAX_EDGE, pictureFile } from '../menu-design-picture'
 import { menuDesignAiErrorKey } from './menu-design-ai-error'
 
-type ReferenceKind = MenuDesignAiReference['kind']
-/** A reference to take inspiration from, or `menu`: the chef's own menu picture, whose look is kept (plan 773). */
-type ChoiceKind = ReferenceKind | 'menu'
+/** `menu`: the chef's own menu picture, whose look is kept (plan 773). `words`: a described look (plan 775). */
+type ChoiceKind = 'menu' | 'words'
+
+/** One drawn picture to pick from, with the address that shows it before it is uploaded. */
+interface PictureChoice extends MenuDesignFromImageResponse {
+  src: string
+}
 
 const CHOICES: readonly { value: ChoiceKind; icon: string; labelKey: string }[] = [
-  { value: 'image', icon: 'image', labelKey: 'menu_design_ai_ref_image' },
-  { value: 'url', icon: 'link', labelKey: 'menu_design_ai_ref_url' },
-  { value: 'text', icon: 'sparkles', labelKey: 'menu_design_ai_ref_text' },
-  { value: 'menu', icon: 'book-open', labelKey: 'menu_design_ai_from_my_menu' }
+  { value: 'menu', icon: 'book-open', labelKey: 'menu_design_ai_from_my_menu' },
+  { value: 'words', icon: 'sparkles', labelKey: 'menu_design_ai_from_words' }
 ]
 
 let nextPanelId = 0
 
 /**
- * Plan 766: the chef shows the AI a picture, a link or a few words, gets three designs on the sample menu and picks
- * one. Plan 773: or gives a picture of their own menu and gets one design with that picture, without its text, as the
- * background. It saves nothing: the design is handed to the designer.
+ * The AI box of the designer. Plan 773: the chef gives a picture of their own menu and gets one design with that
+ * picture, without its text, as the background. Plan 775: or describes a look in a few words, gets up to two empty menu
+ * pictures and picks one. It saves nothing: the design is handed to the designer.
  */
 @Component({
   selector: 'app-menu-design-ai-panel',
   standalone: true,
-  imports: [
-    LucideAngularModule,
-    TranslatePipe,
-    TextareaAutoGrowDirective,
-    FormFieldComponent,
-    LoaderComponent,
-    MenuPreviewComponent,
-    ModalShellComponent
-  ],
+  imports: [LucideAngularModule, TranslatePipe, TextareaAutoGrowDirective, LoaderComponent],
   templateUrl: './menu-design-ai-panel.component.html',
   styleUrl: './menu-design-ai-panel.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -76,70 +61,42 @@ export class MenuDesignAiPanelComponent {
 
   // 4. SIGNALS & CONSTANTS
   protected readonly uid = `menu-design-ai-${++nextPanelId}`
-  protected readonly noteMax = MENU_DESIGN_NOTE_MAX
-  protected readonly urlMax = MENU_DESIGN_URL_MAX
-  protected readonly textMax = MENU_DESIGN_TEXT_MAX
-  protected readonly sampleDoc = SAMPLE_MENU_DOC
+  protected readonly wordsMax = MENU_DESIGN_WORDS_MAX
   protected readonly kinds = CHOICES.map((choice) => ({
     ...choice,
     hintKey: `${choice.labelKey}_hint`,
     hintId: `${this.uid}-hint-${choice.value}`
   }))
-  protected readonly kind_ = signal<ChoiceKind>('image')
-  protected readonly file_ = signal<File | null>(null)
-  protected readonly note_ = signal('')
-  protected readonly url_ = signal('')
-  protected readonly text_ = signal('')
+  protected readonly kind_ = signal<ChoiceKind>('menu')
+  protected readonly words_ = signal('')
   protected readonly isBusy_ = signal(false)
   /** The chef's own menu picture is being cleaned and uploaded. */
   protected readonly isCleaning_ = signal(false)
+  /** The pictures are being drawn from the words. */
+  protected readonly isDrawing_ = signal(false)
   protected readonly errorKey_ = signal<string | null>(null)
-  /** The offered designs while the popup is open. */
-  protected readonly variants_ = signal<MenuDesignAiResult[] | null>(null)
+  /** The drawn pictures still waiting for a pick. */
+  protected readonly choices_ = signal<readonly PictureChoice[]>([])
+  /** The picture being uploaded after its pick. */
+  protected readonly picking_ = signal<PictureChoice | null>(null)
   /** Sends the failed request again. */
-  private retry_: () => Promise<void> = () => this.onSuggest()
+  private retry_: () => Promise<void> = () => this.fromWords()
   private isDestroyed_ = false
-
-  // 5. COMPUTED
-  /** What would be sent now; null while the picked kind is still empty. */
-  protected readonly reference = computed<MenuDesignAiReference | null>(() => {
-    const kind = this.kind_()
-    if (kind === 'image') {
-      const file = this.file_()
-      const note = this.note_().trim()
-      return file ? { kind, file, ...(note && { note }) } : null
-    }
-    if (kind === 'url') {
-      const url = this.url_().trim()
-      return url ? { kind, url } : null
-    }
-    // The chef's own menu is sent as soon as its picture is picked.
-    if (kind === 'menu') return null
-    const text = this.text_().trim()
-    return text ? { kind, text } : null
-  })
 
   constructor() {
     inject(DestroyRef).onDestroy(() => (this.isDestroyed_ = true))
   }
 
-  // 6. METHODS
+  // 5. METHODS
   protected onKindPick(kind: ChoiceKind): void {
     this.kind_.set(kind)
     this.errorKey_.set(null)
   }
 
-  protected onFilePicked(event: Event): void {
-    const input = event.target as HTMLInputElement
-    const file = input.files?.[0]
-    // Emptied so picking the same file again is a change.
-    input.value = ''
-    if (file) this.file_.set(file)
-  }
-
   protected onOwnMenuPicked(event: Event): void {
     const input = event.target as HTMLInputElement
     const file = input.files?.[0]
+    // Emptied so picking the same file again is a change.
     input.value = ''
     if (file) void this.fromOwnMenu(file)
   }
@@ -148,36 +105,60 @@ export class MenuDesignAiPanelComponent {
     void this.retry_()
   }
 
-  protected onNoteInput(event: Event): void {
-    this.note_.set((event.target as HTMLInputElement).value)
+  protected onWordsInput(event: Event): void {
+    this.words_.set((event.target as HTMLTextAreaElement).value)
   }
 
-  protected onUrlInput(event: Event): void {
-    this.url_.set((event.target as HTMLInputElement).value)
-  }
-
-  protected onTextInput(event: Event): void {
-    this.text_.set((event.target as HTMLTextAreaElement).value)
-  }
-
-  async onSuggest(): Promise<void> {
-    const reference = this.reference()
-    if (!reference || this.isBusy_()) return
-    this.retry_ = () => this.onSuggest()
+  /** Plan 775: asks for pictures in the style of the words. A failure is a message; the design stays as it is. */
+  async fromWords(): Promise<void> {
+    const words = this.words_().trim()
+    if (!words || this.isBusy_()) return
+    this.retry_ = () => this.fromWords()
     this.isBusy_.set(true)
+    this.isDrawing_.set(true)
     this.errorKey_.set(null)
+    this.choices_.set([])
     try {
-      const variants = await this.ai.variants(reference)
-      if (!this.isDestroyed_) this.variants_.set(variants)
+      const choices = await this.ai.fromWords(words)
+      if (this.isDestroyed_) return
+      this.choices_.set(
+        choices.map((choice) => ({ ...choice, src: `data:${choice.image.mimeType};base64,${choice.image.base64}` }))
+      )
     } catch (err) {
       this.logging.warn({
-        event: 'menu_design.ai_variants_failed',
-        message: 'The AI designs could not be made',
-        context: { err, kind: reference.kind }
+        event: 'menu_design.ai_from_words_failed',
+        message: 'Menu pictures could not be made from the words',
+        context: { err }
       })
-      this.showFailure_(menuDesignAiErrorKey(err, 'menu_design_ai_failed'))
+      const key = menuDesignAiErrorKey(err, 'menu_design_ai_failed')
+      // `no_image` speaks of cleaning the chef's own picture; here nothing was sent but words.
+      this.showFailure_(key === 'menu_design_ai_no_image' ? 'menu_design_ai_failed' : key)
     } finally {
       this.isBusy_.set(false)
+      this.isDrawing_.set(false)
+    }
+  }
+
+  /** Uploads the picked picture and makes it the background. A failure keeps the design and the pictures. */
+  async onPick(choice: PictureChoice): Promise<void> {
+    if (this.isBusy_()) return
+    this.retry_ = () => this.onPick(choice)
+    this.isBusy_.set(true)
+    this.picking_.set(choice)
+    this.errorKey_.set(null)
+    try {
+      await this.applyPicture_(choice)
+      this.choices_.set([])
+    } catch (err) {
+      this.logging.warn({
+        event: 'menu_design.ai_picture_upload_failed',
+        message: 'The picked menu picture could not be uploaded',
+        context: { err }
+      })
+      this.showFailure_('image_upload_failed')
+    } finally {
+      this.isBusy_.set(false)
+      this.picking_.set(null)
     }
   }
 
@@ -193,18 +174,10 @@ export class MenuDesignAiPanelComponent {
     this.errorKey_.set(null)
     let step: 'clean' | 'upload' = 'clean'
     try {
-      const { image, draft } = await this.ai.fromImage(file)
+      const answer = await this.ai.fromImage(file)
       if (this.isDestroyed_) return
       step = 'upload'
-      const small = await downscaleImage(pictureFile(image), BACKGROUND_MAX_EDGE)
-      const imageUrl = await firstValueFrom(this.cloudinary.upload(small))
-      if (this.isDestroyed_) return
-      this.applyLook_({
-        ...draft,
-        background: { kind: 'image', imageUrl, imageFit: 'cover', veil: 0 },
-        frame: { ...draft.frame, style: 'none' },
-        divider: 'none'
-      })
+      await this.applyPicture_(answer)
     } catch (err) {
       this.logging.warn({
         event: 'menu_design.ai_from_image_failed',
@@ -218,13 +191,17 @@ export class MenuDesignAiPanelComponent {
     }
   }
 
-  protected onPick({ design }: MenuDesignAiResult): void {
-    this.applyLook_(design)
-    this.variants_.set(null)
-  }
-
-  protected onVariantsClose(): void {
-    this.variants_.set(null)
+  /** Uploads the AI's picture and hands the designer its design with that picture behind it. */
+  private async applyPicture_({ image, draft }: MenuDesignFromImageResponse): Promise<void> {
+    const small = await downscaleImage(pictureFile(image), BACKGROUND_MAX_EDGE)
+    const imageUrl = await firstValueFrom(this.cloudinary.upload(small))
+    if (this.isDestroyed_) return
+    this.applyLook_({
+      ...draft,
+      background: { kind: 'image', imageUrl, imageFit: 'cover', veil: 0 },
+      frame: { ...draft.frame, style: 'none' },
+      divider: 'none'
+    })
   }
 
   /** Hands the designer this look, with the draft's own logo and texts. */

@@ -218,6 +218,18 @@ run md-3  769, 770   one run, in that order; starts only when 717 (house-style l
   catalog; `MENU_FONT_IDS` is gone. The AI names a font as `{ family, kind }` (the picture look adds `weight`); the
   cleaner keeps a catalog family and stores the nearest one of the kind for any other name.
 
+- **E13 (775, changes C-AI, C-PDF's second use and E8):** `POST /api/v1/ai/menu-design/variants` is removed, and with it
+  the picture, link and text references and the page screenshot for designs (`screenshotUrl` has no caller in the app;
+  the feature key `menu_design_variants` stays for the stored usage rows). New: `POST /api/v1/ai/menu-design/from-words`
+  `{ words: 1–300, model? }` → `{ choices: [{ image: { mimeType, base64 }, draft }] }` (1 or 2), `502 NO_IMAGE` without
+  a picture; two picture-model calls side by side, a text-model call per picture for colors and fonts, all recorded as
+  `menu_design_background`. `/refine` and `/from-image` stay.
+- **E14 (775, changes M1 and E6):** the designer is the preview, the AI box (my menu, or words, or a ready background)
+  and one closed fine-tune section: three fonts, the text, title and section colors, the veil, logo and size, business
+  name and contact line. Frame, divider, layout and the other colors stay in the stored design without controls. A new
+  design starts from `newDesign()` (classic, no frame, no divider, normal density, medium sizes) at
+  `/menu-design/new`; the base-look popup and `?base=` are gone.
+
 ## M10 — picture model and trial (plan 773)
 
 - Model and price, read from Google's docs on 2026-11-28: `gemini-3.1-flash-lite-image`, $0.25 per 1M input tokens,

@@ -357,7 +357,8 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Plan 765: `designFromForm` / `formFromDesign` in `src/app/core/utils/menu-design-form.util.ts` (menu-design-form) — the menu designer's form to a design the shared schema accepts, and back.
 - Plans 765 and 774: `menuFontsHref`, `menuFontFamily`, `addMenuFontsLink` and `queueMenuFont` in `src/app/core/utils/menu-fonts-link.util.ts` (menu-fonts-link) — load catalog fonts into the app, one stylesheet link per batch of families not loaded yet.
 - Plan 774: the Google Hebrew font catalog in `shared/schemas/menu-design/menu-font-catalog.ts` — `MENU_FONT_CATALOG`, `isCatalogFont`, `catalogFont`, `nearestCatalogFont`, `googleFontsHref`; its dated data is written by `scripts/menu-fonts-catalog.mjs` (`--check` validates it). A font name reaches an address or CSS only through the catalog.
-- Plan 766: `menuDesignPrompt`, `cleanDesignVariant`, `cleanRefinedDesign` in `server/utils/menu-design-ai.js` — the prompts of the menu designer's AI and the cleaning that keeps only valid designs.
+- Plan 766: `menuDesignPrompt`, `cleanRefinedDesign` in `server/utils/menu-design-ai.js` — the prompts of the menu designer's AI and the cleaning that keeps only valid designs.
+- Plan 775: `designsFromWords` in `server/utils/menu-design-ai.js` — the fixed picture prompt with the chef's words, two image-model calls side by side and a design on each picture that came back.
 - the unit mapping after a pick (plan 653): `unitForSpoken` in `src/app/pages/inventory/components/stock-count/spoken-unit.ts` — the spoken unit mapped to
   the picked product's own units, same table as the server `resolveUnit`; none fits → flagged, not counted.
 - reading the unit word from the text (plan 654): `unitWordFromText` in `server/utils/stock-extract.js` — when the model
@@ -389,7 +390,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Use: `src/app/core/services/http-storage.adapter.ts`; auth header and errors: `src/app/core/interceptors/auth.interceptor.ts`.
 - When: any call to the server API; never a raw `fetch` or a hand-built `/api/v1` URL.
 - Plan 765: `BusinessService.setMenuDesignDefault` (`src/app/core/services/business.service.ts`) — one owner-only PUT through `API.business('menu-design-default')`; the stored menu settings go into `business_`.
-- Plan 766: `MenuDesignAiService` (`src/app/core/services/menu-design-ai.service.ts`) — POSTs through `API.ai(...)` (menu design variants, refine and, plan 773, from-image); a picture is shrunk to the server's limit first.
+- Plan 766: `MenuDesignAiService` (`src/app/core/services/menu-design-ai.service.ts`) — POSTs through `API.ai(...)` (menu design refine, from-image of plan 773 and from-words of plan 775); a picture is shrunk to the server's limit first.
 - `PlatformAdminService.updatePlatform` (`src/app/core/services/platform-admin.service.ts`): one PUT of a business's modules, monthly AI cap and private mode with a reason, then reloads the table (plan 620).
 - `PlatformAdminService.eraseLearnedData(businessId, reason)` (same file): one POST that erases what the platform learned from a business, returns the counts; `UserAdminService.deleteUser(userId, eraseLearned)` adds `?eraseLearned=true` (plan 639).
 - `PlatformAdminService.getPlatformHistory(businessId)` (same file): one GET of a business's change history, newest first, read each time the dialog's history panel opens (plan 638).
@@ -465,7 +466,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
   `business-access.schema.ts`, `diagnosis.schema.ts`, `stock-count.schema.ts`), each one `z.strictObject` registered in
   `SCHEMA_BY_COLLECTION` in `shared/schemas/entities/index.ts`; `shared/schemas/entities/menu-design.schema.ts`
   (plan 764) follows the same shape.
-- Plan 766: `menuDesignVariantsRequestSchema`, `menuDesignRefineRequestSchema` in `shared/schemas/ai-menu-design.schema.ts` — the requests of the menu designer's AI routes (nothing of them is stored).
+- Plans 766 and 775: `menuDesignRefineRequestSchema`, `menuDesignFromImageRequestSchema`, `menuDesignFromWordsRequestSchema` in `shared/schemas/ai-menu-design.schema.ts` — the requests of the menu designer's AI routes (nothing of them is stored).
 - When: a new stored collection needs a shape.
 - Known copies: none.
 
@@ -730,12 +731,12 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
   A4 HTML document) and `designCssVars(design)` (the `--md-*` properties); the words from
   `shared/schemas/menu-design/menu-doc.ts` (`menuDocFromEvent`, `SAMPLE_MENU_DOC`); which design a menu wears from
   `shared/schemas/menu-design/menu-resolve.ts` (`resolveMenuDesign`); the font catalog (plan 774), the suggested fonts,
-  textures and the four starting designs from `shared/schemas/menu-design/menu-font-catalog.ts`,
+  textures, the four base designs and the one a new design starts from (`newDesign`, plan 775) from `shared/schemas/menu-design/menu-font-catalog.ts`,
   `shared/schemas/menu-design/menu-fonts.ts`, `shared/schemas/menu-design/menu-textures.ts`,
   `shared/schemas/menu-design/menu-base-templates.ts`. The stored shape is
   `shared/schemas/entities/menu-design.schema.ts`; the browser loads designs with
   `src/app/core/services/menu-design-data.service.ts`.
-- Pieces: renderMenuDocument, designCssVars, menuDocFromEvent, SAMPLE_MENU_DOC, resolveMenuDesign, baseDesign, MENU_FONTS, MENU_FONT_CATALOG, catalogFont, nearestCatalogFont, MENU_TEXTURES, MenuDesignDataService.
+- Pieces: renderMenuDocument, designCssVars, menuDocFromEvent, SAMPLE_MENU_DOC, resolveMenuDesign, baseDesign, newDesign, MENU_FONTS, MENU_FONT_CATALOG, catalogFont, nearestCatalogFont, MENU_TEXTURES, MenuDesignDataService.
 - When: a screen, an export or a server path shows a designed menu; never a second menu template or design fallback rule.
 - Known copies: none.
 
@@ -769,8 +770,10 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 
 - Status: stable — plan 765
 - Use: `src/app/shared/menu-designer/` · `app-menu-designer` (`[(design)]` a design draft, `sampleDoc`, `(uploading)`).
-  It holds the font, colour, background, frame, logo, layout and fixed-text controls beside the sample menu, and never
-  saves: the host does. The form to design mapping is `src/app/core/utils/menu-design-form.util.ts`; the fonts link is
+  It shows the sample menu, the AI box and one closed fine-tune section (plan 775: three fonts, the text, title and
+  section colours, the veil, the logo and its size, the business name and the contact line), takes a ready background
+  picture, and never saves: the host does. Frame, divider, layout and the other colours stay as the design holds them.
+  The form to design mapping is `src/app/core/utils/menu-design-form.util.ts`; the fonts link is
   `src/app/core/utils/menu-fonts-link.util.ts`. Its AI tools are the family `menu-design-ai`.
   Plan 774: each of the three fonts is an `app-search-combobox` over the whole font catalog (suggestions first);
   `appMenuFontRow` (`src/app/shared/menu-designer/menu-font-row.directive.ts`) loads a row's font when the row comes
@@ -782,15 +785,17 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 ### menu-design-ai — the AI proposes or changes a menu's look (plan 766)
 
 - Status: stable — plan 766
-- Use: `src/app/shared/menu-designer/ai-panel/` · `app-menu-design-ai-panel` (MenuDesignAiPanelComponent: a picture, link
-  or description → three designs, `(picked)`) and `app-menu-design-ai-refine` (MenuDesignAiRefineComponent: a change in
-  words, `(refined)`, `(undo)`); both are part of `app-menu-designer`, which shows them with the `menu_design` module and
-  holds the one step of undo. Calls: `src/app/core/services/menu-design-ai.service.ts`; server:
-  `server/routes/ai/menu-design.js` with `server/utils/menu-design-ai.js`.
-  Plan 773: the panel's fourth choice takes a picture of the chef's own menu, gets it back without its text
-  (`designFromMenuPicture`), uploads it and makes it the background; `BACKGROUND_MAX_EDGE` and `pictureFile` are in
+- Use: `src/app/shared/menu-designer/ai-panel/` · `app-menu-design-ai-panel` (MenuDesignAiPanelComponent: the AI box,
+  `(picked)`; the host's own buttons go inside it) and `app-menu-design-ai-refine` (MenuDesignAiRefineComponent: a
+  change in words, `(refined)`, `(undo)`); both are part of `app-menu-designer`, which shows them with the `menu_design`
+  module (the change box once there is a background picture) and holds the one step of undo. Calls:
+  `src/app/core/services/menu-design-ai.service.ts`; server: `server/routes/ai/menu-design.js` with
+  `server/utils/menu-design-ai.js`.
+  The panel has two choices. Plan 773: a picture of the chef's own menu comes back without its text
+  (`designFromMenuPicture`). Plan 775: a few words give up to two empty menu pictures to pick from (`designsFromWords`).
+  The chosen picture is uploaded and made the background; `BACKGROUND_MAX_EDGE` and `pictureFile` are in
   `src/app/shared/menu-designer/menu-design-picture.ts`.
-- Pieces: MenuDesignAiPanelComponent, MenuDesignAiRefineComponent, MenuDesignAiService, menuDesignAiErrorKey, menuDesignPrompt, cleanDesignVariant, cleanRefinedDesign, designFromMenuPicture, pictureFile.
+- Pieces: MenuDesignAiPanelComponent, MenuDesignAiRefineComponent, MenuDesignAiService, menuDesignAiErrorKey, menuDesignPrompt, cleanRefinedDesign, designFromMenuPicture, designsFromWords, pictureFile.
 - When: the AI fills a menu design; it only fills the design schema, never HTML or CSS.
 - Known copies: none.
 

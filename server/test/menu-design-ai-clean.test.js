@@ -6,9 +6,7 @@ const { MENU_BASE_TEMPLATES, baseDesign } = require('../generated/schemas/menu-d
 const { MENU_FONTS } = require('../generated/schemas/menu-design/menu-fonts')
 const { MENU_FONT_CATALOG } = require('../generated/schemas/menu-design/menu-font-catalog')
 const { MENU_TEXTURE_IDS } = require('../generated/schemas/menu-design/menu-textures')
-const {
-  menuDesignPrompt, cleanDesignVariant, cleanRefinedDesign, designFromMenuPicture,
-} = require('../utils/menu-design-ai')
+const { menuDesignPrompt, cleanRefinedDesign, designFromMenuPicture } = require('../utils/menu-design-ai')
 
 const PICTURE = 'https://res.cloudinary.com/demo/image/upload/bg.jpg'
 const LOGO = 'https://res.cloudinary.com/demo/image/upload/logo.png'
@@ -22,8 +20,8 @@ const mine = () => ({
 })
 
 describe('menuDesignPrompt', () => {
-  it.each(['image', 'url', 'text', 'refine'])('%s lists every font, texture and key of a design', kind => {
-    const prompt = menuDesignPrompt(kind)
+  it('lists every font, texture and key of a design for a refine', () => {
+    const prompt = menuDesignPrompt('refine')
     const families = MENU_FONTS.map(font => font.family)
     for (const id of [...families, ...MENU_TEXTURE_IDS, ...MENU_BASE_TEMPLATES]) expect(prompt).toContain(`"${id}"`)
     for (const key of Object.keys(baseDesign('classic'))) expect(prompt).toContain(`"${key}"`)
@@ -31,60 +29,12 @@ describe('menuDesignPrompt', () => {
     expect(prompt).toContain('Do not add any other key')
   })
 
-  it.each(['image', 'url', 'text', 'refine', 'look'])('%s asks for the family name of the font as seen', kind => {
+  it.each(['refine', 'look'])('%s asks for the family name of the font as seen', kind => {
     expect(menuDesignPrompt(kind)).toContain('"family" is the family name of the font as you see it')
   })
 
-  it('asks for three different variants that take the style and do not copy', () => {
-    for (const kind of ['image', 'url', 'text']) {
-      expect(menuDesignPrompt(kind)).toContain('three clearly different designs')
-      expect(menuDesignPrompt(kind)).toContain('Do not copy it')
-      expect(menuDesignPrompt(kind)).toContain('"variants"')
-    }
-    expect(menuDesignPrompt('refine')).not.toContain('"variants"')
+  it('asks a refine to change as little as the request needs', () => {
     expect(menuDesignPrompt('refine')).toContain('as little else as possible')
-  })
-})
-
-describe('cleanDesignVariant', () => {
-  it('keeps a valid design and marks it as made by the AI', () => {
-    const result = cleanDesignVariant(draft({ origin: 'manual' }), 0)
-    expect(result.fallback).toBe(false)
-    expect(result.design).toEqual(draft())
-    expect(menuDesignDraftSchema.safeParse(result.design).success).toBe(true)
-  })
-
-  it('removes picture addresses and never takes the fixed texts', () => {
-    const raw = draft({
-      background: { kind: 'image', imageUrl: PICTURE, imageFit: 'cover', veil: 0.2 },
-      logo: { url: 'http://evil.example/x.png', size: 's', placement: 'top' },
-      fixedTexts: { businessName: 'invented', contactLine: 'invented' },
-    })
-    const { design, fallback } = cleanDesignVariant(raw, 0)
-    expect(fallback).toBe(false)
-    expect(design.background).toEqual({ kind: 'texture', textureId: 'paper', imageFit: 'cover', veil: 0.2 })
-    expect(design.logo).toEqual({ size: 's', placement: 'top' })
-    expect(design.fixedTexts).toEqual({})
-  })
-
-  it('drops a picture address even from a background of another kind', () => {
-    const raw = draft({ background: { kind: 'color', imageUrl: PICTURE, imageFit: 'cover', veil: 0 } })
-    expect(cleanDesignVariant(raw, 0).design.background.imageUrl).toBeUndefined()
-  })
-
-  it.each([
-    ['a font that names nothing', draft({ fonts: { title: 7, section: 'Heebo', dish: 'Heebo' } })],
-    ['a font slot that is missing', draft({ fonts: { title: 'Heebo', section: 'Heebo' } })],
-    ['an extra key', { ...draft(), css: 'body {}' }],
-    ['a colour that is not six hex digits', draft({ colors: { ...draft().colors, page: 'red' } })],
-    ['a text', 'not a design'],
-    ['nothing', undefined],
-    ['null', null],
-    ['a list', []],
-  ])('answers the base design of its place for %s', (_name, raw) => {
-    MENU_BASE_TEMPLATES.slice(0, 3).forEach((base, i) => {
-      expect(cleanDesignVariant(raw, i)).toEqual({ design: baseDesign(base), fallback: true })
-    })
   })
 })
 
@@ -122,18 +72,14 @@ describe('the fonts of an answer', () => {
     expect(await fromPicture({ title: {}, section: { kind: 'comic' } })).toEqual(baseDesign('classic').fonts)
   })
 
-  it('cleans the fonts of a variant and of a refined design the same way', () => {
+  it('cleans the fonts of a refined design the same way', () => {
     const fonts = { title: { family: 'Rubik Dirt', kind: 'display' }, section: 'david-libre', dish: 'Comic Neue' }
-    const variant = cleanDesignVariant(draft({ fonts }), 0)
-    const refined = cleanRefinedDesign(draft({ fonts }), mine())
-    for (const { design, fallback } of [variant, refined]) {
-      expect(fallback).toBe(false)
-      expect(design.fonts.title).toBe('Rubik Dirt')
-      expect(design.fonts.section).toBe('David Libre')
-    }
-    // A bare unknown name takes the kind of the slot it replaces: classic's dish font, or the current design's.
-    expect(kindOf(variant.design.fonts.dish)).toBe(kindOf(baseDesign('classic').fonts.dish))
-    expect(kindOf(refined.design.fonts.dish)).toBe(kindOf(mine().fonts.dish))
+    const { design, fallback } = cleanRefinedDesign(draft({ fonts }), mine())
+    expect(fallback).toBe(false)
+    expect(design.fonts.title).toBe('Rubik Dirt')
+    expect(design.fonts.section).toBe('David Libre')
+    // A bare unknown name takes the kind of the slot it replaces: the current design's dish font.
+    expect(kindOf(design.fonts.dish)).toBe(kindOf(mine().fonts.dish))
   })
 })
 
@@ -160,11 +106,25 @@ describe('cleanRefinedDesign', () => {
     expect(design.background).toEqual({ kind: 'color', imageFit: 'cover', veil: 0 })
   })
 
-  it('answers the current design unchanged when the answer is not valid', () => {
+  it('marks the changed design as made by the AI and passes the schema', () => {
+    const { design } = cleanRefinedDesign(draft({ origin: 'manual' }), mine())
+    expect(design.origin).toBe('ai')
+    expect(menuDesignDraftSchema.safeParse(design).success).toBe(true)
+  })
+
+  it.each([
+    ['a font that names nothing', draft({ fonts: { title: 7, section: 'Heebo', dish: 'Heebo' } })],
+    ['a font slot that is missing', draft({ fonts: { title: 'Heebo', section: 'Heebo' } })],
+    ['an extra key', { ...draft(), css: 'body {}' }],
+    ['a colour that is not six hex digits', draft({ colors: { ...draft().colors, page: 'red' } })],
+    ['a divider that does not exist', draft({ divider: 'stars' })],
+    ['a text', 'not a design'],
+    ['nothing', undefined],
+    ['null', null],
+    ['a list', []],
+  ])('answers the current design unchanged for %s', (_name, raw) => {
     const current = mine()
-    for (const raw of [undefined, 'text', { ...draft(), css: 'x' }, draft({ divider: 'stars' })]) {
-      expect(cleanRefinedDesign(raw, current)).toEqual({ design: current, fallback: true })
-    }
+    expect(cleanRefinedDesign(raw, current)).toEqual({ design: current, fallback: true })
   })
 
   it('refuses an image background when the current design has no picture', () => {

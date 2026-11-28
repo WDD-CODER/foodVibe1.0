@@ -3,9 +3,9 @@ import { signal } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { ImageUp, LucideAngularModule } from 'lucide-angular'
 import { of, throwError } from 'rxjs'
-import type { MenuDesignAiResult, MenuDesignFromImageResponse } from '@schemas/ai-menu-design.schema'
+import type { MenuDesignFromImageResponse, MenuDesignFromWordsResponse } from '@schemas/ai-menu-design.schema'
 import type { MenuDesignDraft } from '@schemas/entities/menu-design.schema'
-import { baseDesign } from '@schemas/menu-design/menu-base-templates'
+import { baseDesign, newDesign } from '@schemas/menu-design/menu-base-templates'
 import type { ModuleKey } from '@schemas/modules-pure'
 import { CloudinaryService } from '@services/cloudinary.service'
 import { LoggingService } from '@services/logging.service'
@@ -17,12 +17,7 @@ import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
 import { MenuDesignerComponent } from '../menu-designer.component'
 
 const LOGO = 'https://res.cloudinary.com/demo/image/upload/logo.png'
-
-const variant = (title: string, fallback = false): MenuDesignAiResult => ({
-  design: { ...baseDesign('modern'), colors: { ...baseDesign('modern').colors, title }, origin: 'ai' },
-  fallback
-})
-const VARIANTS = [variant('#111111'), variant('#aa0000'), variant('#222222', true)]
+const CLEANED = 'https://res.cloudinary.com/demo/image/upload/cleaned.png'
 
 /** The chef's draft: its logo and texts stay through a pick. */
 const mine = (): MenuDesignDraft => ({
@@ -31,24 +26,31 @@ const mine = (): MenuDesignDraft => ({
   fixedTexts: { businessName: 'מסעדת הים' }
 })
 
-const CLEANED = 'https://res.cloudinary.com/demo/image/upload/cleaned.png'
-
-/** The server's answer for the chef's own menu: the picture without text and a design that waits for its address. */
-const fromImage = (): MenuDesignFromImageResponse => ({
-  image: { mimeType: 'image/png', base64: 'aGVsbG8=' },
+/** A server answer with a picture: the picture and a design that waits for its address. */
+const answer = (title = '#ffcc00', base64 = 'aGVsbG8='): MenuDesignFromImageResponse => ({
+  image: { mimeType: 'image/png', base64 },
   draft: {
-    ...baseDesign('classic'),
-    colors: { ...baseDesign('classic').colors, title: '#ffcc00' },
+    ...newDesign(),
+    colors: { ...newDesign().colors, title },
     background: {
       kind: 'image',
       imageUrl: 'https://res.cloudinary.com/pending-upload/menu-background',
       imageFit: 'cover',
       veil: 0
     },
-    frame: { style: 'none', width: 1, inset: 'normal' },
-    divider: 'none',
     origin: 'ai'
   }
+})
+
+/** The two pictures of a description: "one" and "two" in base64. */
+const twoChoices = (): MenuDesignFromWordsResponse['choices'] => [answer('#111111', 'b25l'), answer('#aa0000', 'dHdv')]
+
+/** The design the designer holds after the picture of `from` was picked. */
+const picked = (from: MenuDesignFromImageResponse): MenuDesignDraft => ({
+  ...from.draft,
+  background: { kind: 'image', imageUrl: CLEANED, imageFit: 'cover', veil: 0 },
+  logo: mine().logo,
+  fixedTexts: mine().fixedTexts
 })
 
 /** The panel and the change box, inside the designer that hosts them and holds the way back. */
@@ -66,9 +68,11 @@ describe('MenuDesignAiPanelComponent in the designer', () => {
   const suggest = (): HTMLButtonElement => el<HTMLButtonElement>('[data-testid="menu-design-ai-suggest"]')
   const apply = (): HTMLButtonElement => el<HTMLButtonElement>('[data-testid="menu-design-ai-apply"]')
   const undo = (): HTMLButtonElement => el<HTMLButtonElement>('[data-testid="menu-design-ai-undo"]')
-  const textBox = (): string => 'app-menu-design-ai-panel textarea'
+  const wordsBox = (): string => 'app-menu-design-ai-panel textarea'
   const refineBox = (): string => 'app-menu-design-ai-refine textarea'
-  const cards = (): HTMLElement[] => all('[data-testid="menu-design-ai-variant"]')
+  const cards = (): HTMLElement[] => all('[data-testid="menu-design-ai-choice"]')
+  const alert = (): HTMLElement => el('app-menu-design-ai-panel [role="alert"]')
+  const status = (): HTMLElement => el('app-menu-design-ai-panel [role="status"]')
 
   const settle = async (): Promise<void> => {
     await new Promise((resolve) => setTimeout(resolve))
@@ -78,6 +82,11 @@ describe('MenuDesignAiPanelComponent in the designer', () => {
     element.click()
     await settle()
   }
+  /** A pick goes through the shrinking of the picture and its upload. */
+  const pick = async (i: number): Promise<void> => {
+    await click(cards()[i].querySelector('button')!)
+    await settle()
+  }
   const type = (selector: string, value: string): void => {
     const input = el<HTMLInputElement>(selector)
     input.value = value
@@ -85,22 +94,28 @@ describe('MenuDesignAiPanelComponent in the designer', () => {
     fixture.detectChanges()
   }
   const pickKind = (kind: string): Promise<void> => click(el(`[data-picker="reference"] [data-value="${kind}"] input`))
-  const describeIt = async (text = 'כהה ואלגנטי'): Promise<void> => {
-    await pickKind('text')
-    type(textBox(), text)
+  const describeIt = async (text = 'כפרי, חם, עץ'): Promise<void> => {
+    await pickKind('words')
+    type(wordsBox(), text)
   }
 
-  function create(): void {
+  function create(start: MenuDesignDraft = mine()): void {
     fixture = TestBed.createComponent(MenuDesignerComponent)
-    fixture.componentRef.setInput('design', mine())
+    fixture.componentRef.setInput('design', start)
     fixture.detectChanges()
   }
 
+  /** A design with a picture behind it, so the change-in-words box is there. */
+  const withPicture = (): MenuDesignDraft => ({
+    ...mine(),
+    background: { kind: 'image', imageUrl: CLEANED, imageFit: 'cover', veil: 0 }
+  })
+
   beforeEach(async () => {
     modules.set(['events', 'menu_design'])
-    ai = jasmine.createSpyObj<MenuDesignAiService>('MenuDesignAiService', ['variants', 'refine', 'fromImage'])
-    ai.variants.and.resolveTo(VARIANTS)
-    ai.fromImage.and.resolveTo(fromImage())
+    ai = jasmine.createSpyObj<MenuDesignAiService>('MenuDesignAiService', ['fromWords', 'refine', 'fromImage'])
+    ai.fromWords.and.resolveTo(twoChoices())
+    ai.fromImage.and.resolveTo(answer())
     cloudinary = jasmine.createSpyObj<CloudinaryService>('Cloudinary', ['upload'])
     cloudinary.upload.and.returnValue(of(CLEANED))
     userMsg = jasmine.createSpyObj<UserMsgService>('UserMsgService', ['onSetErrorMsg'])
@@ -119,20 +134,18 @@ describe('MenuDesignAiPanelComponent in the designer', () => {
 
   it('shows nothing of the AI to a business without the menu design module', () => {
     modules.set(['events'])
-    create()
+    create(withPicture())
     expect(el('app-menu-design-ai-panel')).toBeNull()
     expect(el('app-menu-design-ai-refine')).toBeNull()
   })
 
-  it('offers four choices, each explained in a tooltip with an accessible description', () => {
+  it('offers two choices and no link, each explained in a tooltip with an accessible description', () => {
     create()
-    const keys = {
-      image: 'menu_design_ai_ref_image',
-      url: 'menu_design_ai_ref_url',
-      text: 'menu_design_ai_ref_text',
-      menu: 'menu_design_ai_from_my_menu'
-    }
-    expect(all('[data-picker="reference"] [data-value]').length).toBe(4)
+    const keys = { menu: 'menu_design_ai_from_my_menu', words: 'menu_design_ai_from_words' }
+    expect(all('[data-picker="reference"] [data-value]').map((chip) => chip.dataset['value'])).toEqual([
+      'menu',
+      'words'
+    ])
     for (const [kind, key] of Object.entries(keys)) {
       const input = el(`[data-picker="reference"] [data-value="${kind}"] input`)
       const hintId = input.getAttribute('aria-describedby')!
@@ -140,6 +153,7 @@ describe('MenuDesignAiPanelComponent in the designer', () => {
       expect(input.closest('label')!.getAttribute('title')).toBe(`${key}_hint`)
       expect(el(`[id="${hintId}"]`).classList).toContain('visually-hidden')
     }
+    expect(el('input[type="url"]')).toBeNull()
   })
 
   const pickOwnMenu = async (file = new File(['x'], 'menu.jpg', { type: 'image/jpeg' })): Promise<File> => {
@@ -155,9 +169,8 @@ describe('MenuDesignAiPanelComponent in the designer', () => {
   }
   const ownMenuButton = (): HTMLButtonElement => el<HTMLButtonElement>('[data-testid="menu-design-ai-own-menu"]')
 
-  it('says that the text is removed and the picture is not stored, with no suggest button', async () => {
+  it('says that the text is removed and the picture is not stored, with no suggest button', () => {
     create()
-    await pickKind('menu')
     const notes = all('.ai-panel__note').map((note) => note.textContent!.trim())
     expect(notes).toEqual(['menu_design_ai_from_my_menu_hint', 'menu_design_ai_from_my_menu_note'])
     expect(suggest()).toBeNull()
@@ -172,36 +185,29 @@ describe('MenuDesignAiPanelComponent in the designer', () => {
     const sent = cloudinary.upload.calls.mostRecent().args[0]
     expect(sent.type).toBe('image/png')
     expect(await sent.text()).toBe('hello')
-    expect(design()).toEqual({
-      ...fromImage().draft,
-      background: { kind: 'image', imageUrl: CLEANED, imageFit: 'cover', veil: 0 },
-      logo: mine().logo,
-      fixedTexts: mine().fixedTexts
-    })
+    expect(design()).toEqual(picked(answer()))
     expect(design().frame.style).toBe('none')
     expect(design().divider).toBe('none')
     expect(preview()).toContain(`url("${CLEANED}")`)
-    expect(cards().length).toBe(0)
 
     await click(undo())
     expect(design()).toEqual(mine())
   })
 
   it('shows that the picture is being cleaned and takes no second picture meanwhile', async () => {
-    let answer: (value: MenuDesignFromImageResponse) => void = () => undefined
-    ai.fromImage.and.returnValue(new Promise((resolve) => (answer = resolve)))
+    let finish: (value: MenuDesignFromImageResponse) => void = () => undefined
+    ai.fromImage.and.returnValue(new Promise((resolve) => (finish = resolve)))
     create()
     await pickOwnMenu()
-    const status = el('app-menu-design-ai-panel [role="status"]')
-    expect(status.textContent).toContain('menu_design_ai_cleaning')
-    expect(status.querySelector('app-loader')).not.toBeNull()
+    expect(status().textContent).toContain('menu_design_ai_cleaning')
+    expect(status().querySelector('app-loader')).not.toBeNull()
     expect(ownMenuButton().disabled).toBeTrue()
     await pickOwnMenu()
     expect(ai.fromImage).toHaveBeenCalledTimes(1)
-    answer(fromImage())
+    finish(answer())
     await settle()
     await settle()
-    expect(el('app-menu-design-ai-panel [role="status"]')).toBeNull()
+    expect(status()).toBeNull()
     expect(ownMenuButton().disabled).toBeFalse()
   })
 
@@ -213,11 +219,11 @@ describe('MenuDesignAiPanelComponent in the designer', () => {
     expect(cloudinary.upload).not.toHaveBeenCalled()
     expect(design()).toEqual(mine())
 
-    ai.fromImage.and.resolveTo(fromImage())
-    await click(el('app-menu-design-ai-panel [role="alert"] button'))
+    ai.fromImage.and.resolveTo(answer())
+    await click(alert().querySelector('button')!)
     await settle()
     expect(ai.fromImage.calls.mostRecent().args[0]).toBe(file)
-    expect(ai.variants).not.toHaveBeenCalled()
+    expect(ai.fromWords).not.toHaveBeenCalled()
     expect(design().background.imageUrl).toBe(CLEANED)
   })
 
@@ -230,115 +236,115 @@ describe('MenuDesignAiPanelComponent in the designer', () => {
     expect(undo()).toBeNull()
   })
 
-  it('says the reference gives a style and not a copy, and sends nothing while the reference is empty', async () => {
+  it('sends nothing while the words are empty', async () => {
     create()
-    expect(el('.ai-panel__note').textContent?.trim()).toBe('menu_design_ai_style_not_copy')
-    for (const kind of ['image', 'url', 'text']) {
-      await pickKind(kind)
-      expect(suggest().disabled).withContext(kind).toBeTrue()
-    }
-    expect(ai.variants).not.toHaveBeenCalled()
+    await describeIt('   ')
+    expect(suggest().disabled).toBeTrue()
+    expect(el<HTMLTextAreaElement>(wordsBox()).getAttribute('maxlength')).toBe('300')
+    expect(el(wordsBox()).getAttribute('placeholder')).toBe('menu_design_ai_words_placeholder')
+    expect(ai.fromWords).not.toHaveBeenCalled()
   })
 
-  it('sends the picked picture with its note, and a link', async () => {
+  it('shows two pictures for the words, uploads nothing and keeps the design until one is picked', async () => {
     create()
-    const file = new File(['x'], 'menu.png', { type: 'image/png' })
-    const picker = el<HTMLInputElement>('input[data-upload="reference"]')
-    const transfer = new DataTransfer()
-    transfer.items.add(file)
-    picker.files = transfer.files
-    picker.dispatchEvent(new Event('change'))
-    type('input[data-field="note"]', ' הצבעים ')
+    await describeIt(' כפרי, חם, עץ ')
     await click(suggest())
-    expect(ai.variants).toHaveBeenCalledWith({ kind: 'image', file, note: 'הצבעים' })
-    await click(el('[data-testid="menu-design-ai-close"]'))
-
-    await pickKind('url')
-    expect(el('input[type="url"]').getAttribute('dir')).toBe('ltr')
-    type('input[type="url"]', ' https://example.com ')
-    await click(suggest())
-    expect(ai.variants).toHaveBeenCalledWith({ kind: 'url', url: 'https://example.com' })
-  })
-
-  it('shows three sample menus, marks a base one, and closing them keeps the design', async () => {
-    create()
-    await describeIt()
-    await click(suggest())
-    expect(ai.variants).toHaveBeenCalledOnceWith({ kind: 'text', text: 'כהה ואלגנטי' })
-    expect(cards().length).toBe(3)
-    expect(cards().map((card) => card.querySelector('iframe')!.srcdoc.includes('תפריט ערב'))).toEqual([
-      true,
-      true,
-      true
+    expect(ai.fromWords).toHaveBeenCalledOnceWith('כפרי, חם, עץ')
+    expect(cards().map((card) => card.querySelector('img')!.getAttribute('src'))).toEqual([
+      'data:image/png;base64,b25l',
+      'data:image/png;base64,dHdv'
     ])
-    expect(cards().map((card) => card.textContent!.includes('menu_design_ai_fallback'))).toEqual([false, false, true])
-
-    await click(el('[data-testid="menu-design-ai-close"]'))
-    expect(cards().length).toBe(0)
+    expect(cloudinary.upload).not.toHaveBeenCalled()
     expect(design()).toEqual(mine())
+    expect(el('app-modal-shell')).toBeNull()
+    expect(el('app-menu-design-ai-refine')).toBeNull()
   })
 
-  it('puts the picked design into the designer, keeping the logo and the texts, and can undo it', async () => {
+  it('uploads the picked picture, keeps the logo and the texts, and can undo it', async () => {
     create()
     await describeIt()
     await click(suggest())
-    expect(undo()).toBeNull()
-    await click(cards()[1].querySelector('button')!)
+    await pick(1)
 
+    expect(cloudinary.upload).toHaveBeenCalledTimes(1)
+    expect(await cloudinary.upload.calls.mostRecent().args[0].text()).toBe('two')
     expect(cards().length).toBe(0)
-    expect(design()).toEqual({
-      ...VARIANTS[1].design,
-      logo: mine().logo,
-      fixedTexts: mine().fixedTexts,
-      origin: 'ai'
-    })
+    expect(design()).toEqual(picked(twoChoices()[1]))
     expect(preview()).toContain('--md-title: #aa0000')
+    expect(preview()).toContain(`url("${CLEANED}")`)
+    expect(el('app-menu-design-ai-refine')).not.toBeNull()
 
     await click(undo())
     expect(design()).toEqual(mine())
-    expect(undo()).toBeNull()
+    expect(el('app-menu-design-ai-refine')).toBeNull()
   })
 
-  it('shows a loader and takes no second request while the AI is working', async () => {
-    let answer: (value: MenuDesignAiResult[]) => void = () => undefined
-    ai.variants.and.returnValue(new Promise((resolve) => (answer = resolve)))
+  it('shows the one picture that came', async () => {
+    ai.fromWords.and.resolveTo([answer()])
     create()
     await describeIt()
     await click(suggest())
-    expect(suggest().disabled).toBeTrue()
-    expect(suggest().querySelector('app-loader')).not.toBeNull()
-    answer(VARIANTS)
+    expect(cards().length).toBe(1)
+  })
+
+  it('keeps the pictures and the design when the picked one cannot be uploaded, and uploads it again on retry', async () => {
+    cloudinary.upload.and.returnValue(throwError(() => new HttpErrorResponse({ status: 500 })))
+    create()
+    await describeIt()
+    await click(suggest())
+    await pick(0)
+    expect(userMsg.onSetErrorMsg).toHaveBeenCalledOnceWith('image_upload_failed')
+    expect(cards().length).toBe(2)
+    expect(design()).toEqual(mine())
+
+    cloudinary.upload.and.returnValue(of(CLEANED))
+    await click(alert().querySelector('button')!)
     await settle()
+    expect(ai.fromWords).toHaveBeenCalledTimes(1)
+    expect(design()).toEqual(picked(twoChoices()[0]))
+    expect(alert()).toBeNull()
+  })
+
+  it('says the pictures are being made and takes no second request meanwhile', async () => {
+    let finish: (value: MenuDesignFromWordsResponse['choices']) => void = () => undefined
+    ai.fromWords.and.returnValue(new Promise((resolve) => (finish = resolve)))
+    create()
+    await describeIt()
+    await click(suggest())
+    expect(status().textContent).toContain('menu_design_ai_making_pictures')
+    expect(status().querySelector('app-loader')).not.toBeNull()
+    expect(suggest().disabled).toBeTrue()
+    finish(twoChoices())
+    await settle()
+    expect(status()).toBeNull()
     expect(suggest().disabled).toBeFalse()
-    expect(suggest().querySelector('app-loader')).toBeNull()
   })
 
   it('shows a failure with a retry and keeps the design', async () => {
-    ai.variants.and.rejectWith(new HttpErrorResponse({ status: 0 }))
+    ai.fromWords.and.rejectWith(new HttpErrorResponse({ status: 0 }))
     create()
     await describeIt()
     await click(suggest())
     expect(userMsg.onSetErrorMsg).toHaveBeenCalledOnceWith('menu_design_ai_failed')
-    const alert = el('app-menu-design-ai-panel [role="alert"]')
-    expect(alert.textContent).toContain('menu_design_ai_failed')
+    expect(alert().textContent).toContain('menu_design_ai_failed')
+    expect(alert().textContent).toContain('menu_design_retry')
     expect(design()).toEqual(mine())
 
-    ai.variants.and.resolveTo(VARIANTS)
-    await click(alert.querySelector('button')!)
-    expect(cards().length).toBe(3)
-    expect(el('app-menu-design-ai-panel [role="alert"]')).toBeNull()
+    ai.fromWords.and.resolveTo(twoChoices())
+    await click(alert().querySelector('button')!)
+    expect(cards().length).toBe(2)
+    expect(alert()).toBeNull()
   })
 
   const refusals: [string, unknown][] = [
     ['ai_monthly_cap_reached', new HttpErrorResponse({ status: 429, error: { error: 'ai_monthly_cap_reached' } })],
-    ['menu_design_ai_url_not_allowed', new HttpErrorResponse({ status: 400, error: { error: 'URL_NOT_ALLOWED' } })],
-    ['menu_design_ai_url_failed', new HttpErrorResponse({ status: 502, error: { error: 'URL_CAPTURE_FAILED' } })],
+    ['menu_design_ai_failed', new HttpErrorResponse({ status: 502, error: { error: 'NO_IMAGE', code: 'NO_IMAGE' } })],
     ['menu_design_ai_image_too_large', new MenuDesignImageTooLargeError()],
     ['menu_design_ai_image_too_large', new HttpErrorResponse({ status: 400, error: { error: 'IMAGE_TOO_LARGE' } })]
   ]
   refusals.forEach(([key, error]) => {
-    it(`says why: ${key}`, async () => {
-      ai.variants.and.rejectWith(error)
+    it(`says why a description failed: ${key}`, async () => {
+      ai.fromWords.and.rejectWith(error)
       create()
       await describeIt()
       await click(suggest())
@@ -347,17 +353,17 @@ describe('MenuDesignAiPanelComponent in the designer', () => {
   })
 
   it('changes the design in words and undoes one step only', async () => {
-    const darker: MenuDesignDraft = { ...mine(), colors: { ...mine().colors, page: '#000000' }, origin: 'ai' }
+    const darker: MenuDesignDraft = { ...withPicture(), colors: { ...mine().colors, page: '#000000' }, origin: 'ai' }
     const bigger: MenuDesignDraft = { ...darker, layout: { ...darker.layout, dishSize: 'l' } }
     ai.refine.and.returnValues(
       Promise.resolve({ design: darker, fallback: false }),
       Promise.resolve({ design: bigger, fallback: false })
     )
-    create()
+    create(withPicture())
     expect(apply().disabled).toBeTrue()
     type(refineBox(), ' יותר כהה ')
     await click(apply())
-    expect(ai.refine).toHaveBeenCalledWith(mine(), 'יותר כהה')
+    expect(ai.refine).toHaveBeenCalledWith(withPicture(), 'יותר כהה')
     expect(design()).toEqual(darker)
     expect(preview()).toContain('--md-page: #000000')
 
@@ -370,22 +376,23 @@ describe('MenuDesignAiPanelComponent in the designer', () => {
   })
 
   it('drops a half typed colour when the AI changes the design', async () => {
-    ai.refine.and.resolveTo({ design: { ...mine(), origin: 'ai' }, fallback: false })
-    create()
-    type('input[type="text"][id$="-color-page"]', '#11')
+    ai.refine.and.resolveTo({ design: { ...withPicture(), origin: 'ai' }, fallback: false })
+    create(withPicture())
+    await click(el('[data-testid="menu-design-fine-tune"]'))
+    type('input[type="text"][id$="-color-text"]', '#11')
     type(refineBox(), 'יותר כהה')
     await click(apply())
-    expect(el<HTMLInputElement>('input[type="text"][id$="-color-page"]').value).toBe(mine().colors.page)
+    expect(el<HTMLInputElement>('input[type="text"][id$="-color-text"]').value).toBe(mine().colors.text)
     expect(el('.c-field-error')).toBeNull()
   })
 
   it('keeps the design and offers a retry when the words could not be applied', async () => {
-    ai.refine.and.resolveTo({ design: mine(), fallback: true })
-    create()
+    ai.refine.and.resolveTo({ design: withPicture(), fallback: true })
+    create(withPicture())
     type(refineBox(), 'יותר כהה')
     await click(apply())
     expect(userMsg.onSetErrorMsg).toHaveBeenCalledOnceWith('menu_design_ai_refine_failed')
-    expect(design()).toEqual(mine())
+    expect(design()).toEqual(withPicture())
     expect(undo()).toBeNull()
 
     ai.refine.and.rejectWith(new HttpErrorResponse({ status: 500 }))
