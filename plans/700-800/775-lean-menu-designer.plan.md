@@ -1,6 +1,6 @@
 # Plan 775 — A lean menu designer: the AI makes the picture, the chef only fine-tunes
 
-Status: draft
+Status: done
 Depends-on: 774
 Track: code
 Snapshot: 5ae2038aff9e692a8ac6c59c75d6656e5f44cc94

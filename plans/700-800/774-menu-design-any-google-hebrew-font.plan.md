@@ -1,6 +1,6 @@
 # Plan 774 — Menu designs may use any free Google font that writes Hebrew, not only our 14
 
-Status: draft
+Status: done
 Depends-on: 766
 Track: code
 Snapshot: 5ae2038aff9e692a8ac6c59c75d6656e5f44cc94
