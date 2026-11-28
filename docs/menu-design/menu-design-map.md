@@ -18,6 +18,7 @@ writes **ADR 0034**), no new invariant.
 | M7 | WhatsApp (B4 as a channel) and outside access (B5) are the **last stage**, after plans 764–770 are validated and after plan 683 plus the conversations console are on `main`. Everything before that works inside the app only. |
 | M8 | PDF: start with a proof on the real Render service (plan 767) before the export is built. Uploaded backgrounds and logos use the public Cloudinary preset. A4 portrait; a section moves to the next page rather than splitting when it fits there; a reply correction (later, WhatsApp) applies to the sender's last WhatsApp menu. |
 | M9 | B3 has no drag-to-reorder in v1. |
+| M10 | (2026-11-28, reverses brief D9) The AI's schema-only designs (plan 766) are too generic. A design can be made from a picture of the chef's own styled menu: Gemini's image model removes all text and the result becomes the design's background; colors and fonts are read from it. No straightening, no fitting sections into the picture's boxes in v1. Plan 773. |
 
 ## Contracts (frozen 2026-11-27 — copy verbatim into the plans that use them)
 
