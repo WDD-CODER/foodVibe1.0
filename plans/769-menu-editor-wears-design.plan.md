@@ -1,7 +1,7 @@
-# Plan 769 — Menu intelligence wears the design: design switcher, subtitle and note, export button
+# Plan 769 — Menu intelligence wears the design: design switcher, subtitle and note
 
 Status: draft
-Depends-on: 717, 764, 765, 768
+Depends-on: 764, 765
 Track: code
 Snapshot: d34a01068fe2f1b28efd33b753b8a3f69aa8762b
 
@@ -62,28 +62,32 @@ Location (map extension E1): `shared/schemas/menu-design/`, imported in the brow
   (no `allow-scripts`). Menu intelligence does **not** use the iframe: it puts `designCssVars` on its existing
   `.paper` sheet (M2), so the editor wears the same fonts, colors, background, frame and logo.
 
-### C-ENGINE (the part this plan calls)
-- `exportMenuPdf({ businessId, eventId, actor }) → { fileId, url }` (plan 768), reached in the browser through
-  plan 768's `MenuPdfService`.
+### Split (Dandan, 2026-11-29)
+The PDF export button and the latest-export link moved to plan 776 (waits on plan 768 and its Render measurement).
+This plan builds on today's `--paper-*` properties without waiting for plan 717; 717 adapts to it when it runs.
+Since plans 774 and 775: fonts are Google family names (load them with `menuFontsHref` / the catalog helpers of
+`src/app/core/utils/menu-fonts-link.util.ts` and `shared/schemas/menu-design/menu-font-catalog.ts`, whatever names
+are on main), and new designs mostly have `background.kind: 'image'`, `frame.style: 'none'`, `divider: 'none'` —
+the picture background is the main case to get right.
 
 ## Goals & Success Criteria
 **Primary:** a chef with the module opens a menu and sees it in the business's default design, types dishes on it
-as today, switches to a second design, adds a subtitle and a bottom note, and exports a PDF; a chef without the
-module sees exactly today's editor.
+as today, switches to a second design and adds a subtitle and a bottom note; a chef without the module sees
+exactly today's editor.
 
-- [auto] `pnpm run test:ci` passes, including the new `src/app/pages/menu-intelligence/menu-design-sheet.util.spec.ts` (a menu with `designId` of a live design → that design; no `designId` → the business default; a deleted `designId` → the default; no designs → `baseDesign('classic')`; `sheetStyle(design)` returns every `--md-*` key of `designCssVars` plus the `--paper-*`/`--font-serif`/`--color-ink` mappings) and new cases in `src/app/pages/menu-intelligence/menu-intelligence.page.spec.ts` (module `menu_design` off → no `.paper--designed` class, no `[data-testid="menu-design-switcher"]`, no `[data-testid="menu-export-pdf"]`, no subtitle input; on → all present; `subtitle` and `bottomNote` load from the event and are in `buildEventFromForm()`; switching the design sets `designId` and marks the form dirty).
+- [auto] `pnpm run test:ci` passes, including the new `src/app/pages/menu-intelligence/menu-design-sheet.util.spec.ts` (a menu with `designId` of a live design → that design; no `designId` → the business default; a deleted `designId` → the default; no designs → `baseDesign('classic')`; `sheetStyle(design)` returns every `--md-*` key of `designCssVars` plus the `--paper-*`/`--font-serif`/`--color-ink` mappings) and new cases in `src/app/pages/menu-intelligence/menu-intelligence.page.spec.ts` (module `menu_design` off → no `.paper--designed` class, no `[data-testid="menu-design-switcher"]`, no subtitle input; on → all present; `subtitle` and `bottomNote` load from the event and are in `buildEventFromForm()`; switching the design sets `designId` and marks the form dirty).
+- [auto] `pnpm run test:server` exits 0, including `server/test/business-menu-design.test.js`: `PUT /api/v1/business/menu-design-default` with `menu_design` off → `403`.
 - [auto] `pnpm run build` passes; `pnpm run lint` exits 0; `pnpm run lint:icons` exits 0; `pnpm run lint:reuse` exits 0.
 - [auto] `node scripts/log-query.mjs --since=plan-start --level=error` → no entries.
 - [ui] `e2e/ui/769-1.spec.ts`: a QA business with `menu_design` and `events` on and two saved designs · open a saved menu at `/menu-intelligence/<id>` · the sheet has the class `paper--designed` and `[data-testid="menu-design-switcher"]` shows the default design's name; pick the second design → the switcher shows its name. Screenshot saved.
-- [ui] `e2e/ui/769-2.spec.ts`: same business · type a subtitle and a bottom note, save, reopen the menu · both texts are back on the sheet; press `[data-testid="menu-export-pdf"]` → the toolbar shows `[data-testid="menu-latest-export"]`. Screenshot saved.
-- [ui] `e2e/ui/769-3.spec.ts`: the same business with `menu_design` switched off · open the same menu · no `paper--designed`, no switcher, no export button, no subtitle field. Screenshot saved.
-- [human] a menu on a laptop with the module on: the sheet wears the design — its background, frame, colours, fonts, logo, business name and contact line — while the dish rows, the dish picker and the ₪ / cost tools look and work as before.
+- [ui] `e2e/ui/769-2.spec.ts`: same business · type a subtitle and a bottom note, save, reopen the menu · both texts are back on the sheet. Screenshot saved.
+- [ui] `e2e/ui/769-3.spec.ts`: the same business with `menu_design` switched off · open the same menu · no `paper--designed`, no switcher, no subtitle field. Screenshot saved.
+- [human] a menu on a laptop with the module on: the sheet wears the design — its background picture, colours, fonts, logo, business name and contact line — while the dish rows, the dish picker and the ₪ / cost tools look and work as before.
 - [human] the same menu with the module off (or a business that never had it): the editor looks exactly as it did before this plan.
 - [human] the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page (here: a menu whose designs cannot load keeps today's paper look and shows the error toast)
-- [human] the exported PDF opened from "latest export" shows the same design, the subtitle and the note, and no prices.
 
 ## Execution Mode
-- Parallel: no — runs alone in wave 3 (`md-editor`), after 717, 764, 765 and 768 are merged.
+- Parallel: no — runs alone (`md-editor`).
 - Concurrent plans: none
 - Isolated DB: no
 
@@ -133,18 +137,17 @@ append the path to the scope block above and retry.
 - Design switcher (`app-menu-design-switcher`) — family: chip — rung: 2 — why: a toolbar `.pill` (the paper skin's own pill, kept on purpose by the chip family) that opens the existing `app-search-combobox` (`variant="plain"`, `listPosition="inline"`) with the business's designs — the same pattern as the event-type chip on the same sheet (`menu-intelligence.page.html:31-62`).
 - Design lookup on the sheet (`menu-design-sheet.util.ts`: `sheetDesign`, `sheetStyle`) — family: helpers — rung: 3 — why: a pure helper beside the page that calls 764's `designCssVars`/`baseDesign` and C-SETTINGS' fallback rule; it only maps the `--md-*` values onto the sheet's existing `--paper-*`, `--font-serif` and `--color-ink` properties.
 - Designs and default — family: entity-data-service — rung: 1 — why: plan 765's `MenuDesignDataService` (designs list, the business default) as it is.
-- Export and latest export — family: http — rung: 1 — why: plan 768's `MenuPdfService` as it is.
 - Module check — family: module-gate — rung: 1 — why: `ModuleService.has('menu_design') && has('events')`; the hero-FAB action uses its `module` field.
 - Subtitle and bottom note fields — family: form-field — rung: 2 — why: borderless inputs in the paper skin, the same as the existing `.menu-title-input` (not boxed `app-form-field`: the sheet is the printed menu).
 - Saving / feedback — family: feedback — rung: 1 — why: `useSavingState`, `UserMsgService`, `app-loader` as the page uses them today.
 
 ## Adopt Check
-- none — why: no new package; the design values, template helpers and PDF service come from plans 764, 765 and 768.
+- none — why: no new package; the design values and template helpers come from plans 764, 765 and 774.
 
 ## Defaults
 
 - unsaved-changes-on-leave — applies — how: the subtitle, bottom note and design choice are controls of the page's existing `form_`, so the existing `useUnsavedChanges` + `pendingChangesGuard` ask before leaving.
-- loading-and-error-states — applies — how: the designs load with the page (plan 765's service); a failed design load leaves the sheet in today's paper look and shows a toast; a failed export shows a toast and keeps the button.
+- loading-and-error-states — applies — how: the designs load with the page (plan 765's service); a failed design load leaves the sheet in today's paper look and shows a toast.
 - house-keyboard-focus — applies — how: the switcher is a button that opens the shared search box; Escape closes it and focus returns to the switcher.
 - one-breakpoint-set — applies — how: any phone rule for the logo / switcher uses the shared `$break-*` names only.
 - row-action-icons — exception — why: no list rows are added or changed; the dish rows keep their own controls (M2).
@@ -159,15 +162,14 @@ by symbol (do not re-run the whole reality check from scratch) and print one lin
 line or file this plan names was removed, renamed or rewritten).
 
 Also check, by symbol, that the pieces this plan takes from earlier plans exist on `main` with these names:
-`designCssVars`, `baseDesign` (764), `MenuDesignDataService` and the designer route (765), `MenuPdfService` (768),
-the `MenuEvent` fields `designId`, `subtitle`, `bottomNote`, `latestExport` (764). A different name → use it and note it
+`designCssVars`, `baseDesign` (764), `MenuDesignDataService` and the designer route (765),
+the `MenuEvent` fields `designId`, `subtitle`, `bottomNote` (764). A different name → use it and note it
 in Execution Notes; a missing piece → STOP and escalate.
 
 ## User Stories
 - As a chef, I want the menu I am building to already look like my business's menu design so that I see what my customer will get while I type the dishes.
 - As a chef, I want to switch a menu to another of my designs (a wedding design, a business-lunch design) in one tap so that each offer gets the right look.
 - As a chef, I want to add a subtitle and a short note at the bottom of the menu so that the offer reads like a finished menu.
-- As a chef, I want one button that makes the PDF so that I can send the menu to my customer straight away.
 
 ## Functional Requirements
 
@@ -179,21 +181,20 @@ in Execution Notes; a missing piece → STOP and escalate.
 - [ ] Fonts: the design's three Google fonts are loaded the way plan 765 loads them for the designer preview (one `<link>` per family, added once); until they load the sheet shows the fallback font, never blank text.
 - [ ] Design switcher: a toolbar pill (`[data-testid="menu-design-switcher"]`, palette icon + the current design's name) opens the shared search box with the business's designs; picking one sets the form's `designId` (dirty form, saved with the menu). The list ends with "edit designs" that saves first when needed (existing `saveAndWait`) and opens plan 765's designer for the current design.
 - [ ] Subtitle and bottom note: a borderless `subtitle` input under the title (max 120) and a borderless `bottomNote` textarea at the end of the sections (max 300), both in `form_`, loaded in `loadEvent`, written in `buildEventFromForm` only when not empty. The internal `notes` log is untouched.
-- [ ] Export PDF: a toolbar pill `[data-testid="menu-export-pdf"]` (file-down icon). A new or changed menu is saved first (existing `saveAndWait`); then `MenuPdfService.export(eventId)`; while it runs the pill is disabled with a small `app-loader`; done → the PDF opens in a new tab and a success toast shows; failed → an error toast (`menu_pdf_failed`), the button comes back.
-- [ ] Latest export: when the menu has `latestExport`, a small link `[data-testid="menu-latest-export"]` ("PDF אחרון · <date>") opens it (`MenuPdfService` signed URL). When `latestExport.designId` differs from the current design or the menu changed after `latestExport.at`, the link reads "PDF ישן — ייצא מחדש" (the export is not re-run by itself).
+- [ ] Only businesses with `menu_design` may set a default design: `requireModule('menu_design')` on `PUT /menu-design-default` (left ungated by plan 764, run md-0 note).
 
 ### Should Have (P1)
-- [ ] A hero-FAB action "PDF" (`module: 'menu_design'`) beside the existing print action, running the same export.
+- [ ] none (the PDF button and hero-FAB action are plan 776).
 
 ### Nice to Have (P2)
 - [ ] none
 
 ## UI/UX Notes
-- Page recipe: not triggered — no page or route is added and the editor's frame (toolbar, sheet, panels, scroll) stays as plan 717 leaves it; the switcher and export are two more pills in the existing `.pill-row`.
+- Page recipe: not triggered — no page or route is added and the editor's frame (toolbar, sheet, panels, scroll) stays as today; the switcher is one more pill in the existing `.pill-row`.
 - Behaviour: house-keyboard-focus (switcher popup), no drag, no new scroll area, no animation.
 - RTL: the sheet stays `dir="rtl"`; the subtitle / note inputs get `dir="auto"` so an English line reads left to right (D17). Logical properties only.
-- New `dictionary.json` keys: `menu_design_switcher_label` ("עיצוב התפריט"), `menu_design_edit_designs` ("עריכת עיצובים"), `menu_subtitle_placeholder` ("כותרת משנה"), `menu_bottom_note_placeholder` ("הערה בתחתית התפריט"), `menu_export_pdf` ("PDF"), `menu_export_pdf_busy` ("מכין PDF…"), `menu_pdf_ready` ("ה־PDF מוכן"), `menu_pdf_failed` ("לא הצלחנו להכין PDF, נסו שוב"), `menu_latest_export` ("PDF אחרון"), `menu_latest_export_stale` ("PDF ישן — ייצא מחדש").
-- Icons: `palette`, `file-down` registered in `src/app/app.config.ts` if not already.
+- New `dictionary.json` keys: `menu_design_switcher_label` ("עיצוב התפריט"), `menu_design_edit_designs` ("עריכת עיצובים"), `menu_subtitle_placeholder` ("כותרת משנה"), `menu_bottom_note_placeholder` ("הערה בתחתית התפריט").
+- Icons: `palette` registered in `src/app/app.config.ts` if not already.
 - Print (`window.print()`): the designed sheet prints with its background and logo; controls keep `.no-print`.
 
 ## Atomic Sub-tasks
@@ -204,19 +205,18 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - [ ] A2: Paint the chosen design onto the existing paper sheet without touching the dish rows — paper--designed and paper--frame-* classes, divider styles, logo / business name / contact line elements, font links, all behind the module check — src/app/pages/menu-intelligence/menu-intelligence.page.ts, src/app/pages/menu-intelligence/menu-intelligence.page.html, src/app/pages/menu-intelligence/_paper-ui.scss, src/app/pages/menu-intelligence/menu-intelligence.page.scss
 - [ ] A3: Let the chef switch a menu to another design and jump to the designer from the toolbar — app-menu-design-switcher pill + shared search box, designId in form_, "edit designs" link — src/app/pages/menu-intelligence/components/menu-design-switcher/, src/app/pages/menu-intelligence/menu-intelligence.page.ts, src/app/pages/menu-intelligence/menu-intelligence.page.html, src/app/pages/menu-intelligence/_toolbar.scss
 - [ ] A4: Add a subtitle and a bottom note to the menu sheet and save them with the menu — form_ controls, loadEvent, buildEventFromForm — src/app/pages/menu-intelligence/menu-intelligence.page.ts, src/app/pages/menu-intelligence/menu-intelligence.page.html, src/app/pages/menu-intelligence/_paper-ui.scss
-- [ ] A5: Give the chef one button that saves the menu and makes its PDF, plus a link to the latest one — export pill, latest-export link with the stale wording, optional hero-FAB action — src/app/pages/menu-intelligence/menu-intelligence.page.ts, src/app/pages/menu-intelligence/menu-intelligence.page.html, src/app/pages/menu-intelligence/_toolbar.scss
-- [ ] A6: Add the Hebrew texts and icons the new controls use — dictionary keys from UI/UX Notes, palette and file-down icons — public/assets/data/dictionary.json, src/app/app.config.ts
+- [ ] A6: Add the Hebrew texts and icons the new controls use — dictionary keys from UI/UX Notes, palette icon — public/assets/data/dictionary.json, src/app/app.config.ts
 - [ ] A7: Prove the module gate and the new fields in page specs and three short browser checks — page spec cases from Done-when; the three browser checks switch modules through the admin platform route the way plan 620's browser check does — src/app/pages/menu-intelligence/menu-intelligence.page.spec.ts, e2e/ui/769-1.spec.ts, e2e/ui/769-2.spec.ts, e2e/ui/769-3.spec.ts
 - [ ] A8: Update the pages folder map for the new switcher component and sheet helper — src/app/pages/breadcrumbs.md
 - [ ] A9: Only businesses with the menu design module may set a default design, like every other menu-design route — add requireModule('menu_design') to PUT /menu-design-default (left ungated by plan 764, run md-0 note) and a module-off 403 test — server/routes/business.js, server/test/business-menu-design.test.js
 
 ## Technical Considerations
 - M2 guard: `components/menu-dish-row/**` and `components/pricing-meter/**` are deliberately outside the Read-Write Scope, so the runner's scope check refuses any change to them.
-- Dependencies: plan 717 (paper skin on tokens — this plan maps the design onto the tokens 717 names; if 717 renamed a `--paper-*` property, map the 717 name), plan 764 (`designCssVars`, `baseDesign`, `MenuEvent` fields), plan 765 (`MenuDesignDataService`, designer route, font loading), plan 768 (`MenuPdfService`).
-- If 717 is not merged when 768 merges: the map says Dandan chooses — wait, or run this plan on today's classes (the mapping above already targets the `--paper-*` properties that exist today) and let 717 rebase onto it. Without his answer the plan waits (Depends-on keeps 717).
+- Dependencies: plan 764 (`designCssVars`, `baseDesign`, `MenuEvent` fields), plan 765 (`MenuDesignDataService`, designer route, font loading), plans 774/775 (font catalog, lean designs) — all merged. Plan 717 is not waited for: this plan maps onto today's `--paper-*` properties and 717 adapts later.
+- Render: nothing here runs on the server beyond the existing menu save, so it behaves the same locally and on Render.
 - New files needed: `menu-design-sheet.util.ts` (+ spec), `components/menu-design-switcher/` (ts, html, scss, spec), e2e specs.
 - Model changes: none here (the `MenuEvent` fields come from 764).
-- Backend / API: none — saves through the existing generic `menuEvents` PUT/POST; export through plan 768's route.
+- Backend / API: none new — saves through the existing generic `menuEvents` PUT/POST; the module gate on `PUT /menu-design-default` (A9).
 - Auth and validation: none new — the server already validates the menu write (INV-4) and strips `latestExport`.
 - Security surface: none — the logo and background URLs are only `https://res.cloudinary.com/` (C-DESIGN validation); they are bound as CSS `url()` values from `designCssVars`, never as HTML.
 - Data / migration: none — a menu without `designId` simply wears the default.
@@ -225,13 +225,12 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 ## Out of Scope
 - Any change to `menu-dish-row`, the dish picker, the ₪ / cost fields, the pricing meter, the stage bar, notes, logistics (M2).
 - Drag-to-reorder (M9).
-- Designing (plans 765, 766) and the PDF engine itself (plans 767, 768).
+- Designing (plans 765, 766, 775), the PDF engine (plans 767, 768) and the PDF button in the editor (plan 776).
 - Unlinked sections from text menus (plan 770).
 
 ## Critical Questions
-- Q: If plan 717 is not merged when 768 merges, wait for it or build on today's classes? A: wait for 717 (the default, Planner 2026-11-27); Dandan may switch to "build on today's classes" before `md-3` starts.
+- Q: If plan 717 is not merged when 768 merges, wait for it or build on today's classes? A: build on today's classes, without the PDF button (moved to plan 776) — Dandan, 2026-11-29 («769 now without pdf»).
 
 ## Execution Notes
 - behaviour: the subtitle and bottom note show only when the module is on; a menu that has them keeps them stored when the module is switched off (hidden, not deleted).
-- behaviour: an export of a menu with unsaved changes saves it first, so the PDF always matches what the chef sees.
-- behaviour: a stale latest export is only labelled, never re-made by itself.
+- Planner 2026-11-29: split per Dandan — A5 (export button, latest-export link) and the PDF Done-when moved to plan 776; Depends-on drops 717 and 768.
