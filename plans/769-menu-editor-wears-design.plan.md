@@ -238,3 +238,14 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 ## Execution Notes
 - behaviour: the subtitle and bottom note show only when the module is on; a menu that has them keeps them stored when the module is switched off (hidden, not deleted).
 - Planner 2026-11-29: split per Dandan — A5 (export button, latest-export link) and the PDF Done-when moved to plan 776; Depends-on drops 717 and 768.
+- Step 0 (drift): `50c2807e` ok · `3cb5212d` ok · `d8a0e9df` ok — `designCssVars`, `baseDesign`, `resolveMenuDesign`, `MenuDesignDataService`, the designer route and `designId` / `subtitle` / `bottomNote` are on the branch under these names.
+- `palette` was already registered in `src/app/app.config.ts`; `docs/workflow-kit/manifest.json` needed no change.
+- behaviour: `--font-serif` and `--color-ink` are set on the dish lists only (`sheetStyleParts` splits them off `sheetStyle`) — reverse: bind `sheetStyle` whole on `.paper`.
+- behaviour: the top and bottom sheet ornaments follow `design.divider` like the other dividers — reverse: drop the `.paper-ornament` rules under the divider classes.
+- behaviour: on a designed sheet the guest / date line, the two add buttons take the design's text / accent colour, and the event-type list stays white — reverse: drop those rules in `_paper-ui.scss`.
+- behaviour: a business with no design sees the pill and one list row named «עיצוב בסיסי» (new key `menu_design_base_name`); "edit designs" then opens the designs list — reverse: change `openDesigner` / the key.
+- behaviour: a cleared subtitle or note is sent as `''` on update (the server merges, so omitting it kept the old text) — reverse: drop `storedTexts_`.
+- behaviour: with the module on, Enter / Tab from the title goes to the subtitle, then the event type — reverse: drop the splice in `moveFocus`.
+- behaviour: a new menu saved by "edit designs" gets its id in the address first, so "back" returns to it — reverse: drop the `replaceState` line.
+- Evidence (code commit `169871c6`): `pnpm run build` → 0; `pnpm run lint` → 0 errors, 69 warnings, none in these files; `pnpm run test:ci` → 0, TOTAL 2943 SUCCESS; script checks (manifest, scope, override, icons, native-select, ledger, breadcrumbs, lint:reuse, log-query) → 0.
+- Blocked: `kit-checks` → 1, one finding: `reuse-registry-missing-piece docs/brain/component-families.md` — the rung-3 helpers row needs a line under `### helpers`; that file is outside the scope. Line to add: `- Plan 769: \`sheetDesign\` / \`sheetStyle\` in \`src/app/pages/menu-intelligence/menu-design-sheet.util.ts\` (menu-design-sheet) — the design a menu wears on the editor's paper sheet and its style values.`
