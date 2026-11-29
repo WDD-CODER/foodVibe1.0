@@ -115,6 +115,7 @@ src/app/app.config.ts
 e2e/ui/769-1.spec.ts
 e2e/ui/769-2.spec.ts
 e2e/ui/769-3.spec.ts
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
