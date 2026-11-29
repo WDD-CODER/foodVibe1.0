@@ -265,7 +265,9 @@
 }
 
 // The shared search box (plan 452) in the paper look: its list flows under the field (listPosition="inline").
-.event-type-search {
+// The toolbar's design switcher (plan 769), a child component, wears the same.
+.event-type-search,
+:host ::ng-deep .design-switcher__search {
   --search-combobox-input-padding: 8px 12px;
   --search-combobox-input-font: var(--font-serif);
   --search-combobox-input-font-size: 0.85rem;
@@ -722,13 +724,13 @@
 
 .menu-subtitle-input {
   margin-block-end: 8px;
-  font-size: 0.95rem;
+  font-size: var(--fs-md);
 }
 
 .menu-bottom-note {
   margin-block-start: 18px;
   padding-block: 8px;
-  font-size: 0.85rem;
+  font-size: var(--fs-base);
   resize: none;
 }
 
@@ -763,14 +765,14 @@
 .sheet-business {
   margin-block: 0 var(--md-gap);
   font-family: var(--md-font-section);
-  font-size: 1.1rem;
+  font-size: var(--fs-lg);
   color: var(--md-accent);
 }
 
 .sheet-contact {
   margin-block: var(--md-gap) 0;
   font-family: var(--md-font-dish);
-  font-size: 0.85rem;
+  font-size: var(--fs-base);
   color: var(--md-section);
 }
 

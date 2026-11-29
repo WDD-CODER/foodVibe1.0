@@ -1,11 +1,6 @@
-/* The pill takes the paper skin from the page (_toolbar.scss), which is also the box the list is centred in. */
+/* The pill and the search box take the paper skin from the page (_toolbar.scss, _paper-ui.scss). */
 :host {
   display: inline-block;
-}
-
-.design-switcher {
-  display: flex;
-  justify-content: center;
 }
 
 .design-switcher__name {
@@ -17,7 +12,7 @@
   text-overflow: ellipsis;
 }
 
-/* Under the button row and centred in it, so no screen edge ever cuts the list. */
+/* Under the page's button row and centred in it, so no screen edge ever cuts the list. */
 .design-switcher__panel {
   position: absolute;
   inset-block-start: calc(100% + var(--space-1));
@@ -35,13 +30,4 @@
   border-radius: var(--radius-md);
 
   box-shadow: var(--shadow-glass);
-}
-
-.design-switcher__search {
-  --search-combobox-input-padding: 8px 12px;
-  --search-combobox-input-font: var(--font-serif);
-  --search-combobox-input-font-size: 0.85rem;
-  --search-combobox-field-border-block-end: 1px solid var(--paper-field-line);
-  --search-combobox-option-font: var(--font-serif);
-  --search-combobox-highlight-ring: inset 0 0 0 1px var(--border-focus);
 }

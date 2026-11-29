@@ -141,6 +141,9 @@ append the path to the scope block above and retry.
 - Module check — family: module-gate — rung: 1 — why: `ModuleService.has('menu_design') && has('events')`; the hero-FAB action uses its `module` field.
 - Subtitle and bottom note fields — family: form-field — rung: 2 — why: borderless inputs in the paper skin, the same as the existing `.menu-title-input` (not boxed `app-form-field`: the sheet is the printed menu).
 - Saving / feedback — family: feedback — rung: 1 — why: `useSavingState`, `UserMsgService`, `app-loader` as the page uses them today.
+- The switcher component (`menu-design-switcher`: `.design-switcher__pill`, `.design-switcher__name`, `.design-switcher__panel`, `.design-switcher__search`) — family: chip — rung: 2 — why: the files and classes of the switcher row above; the pill and search skins are shared selectors in the page styles.
+- Printed text boxes (`.menu-subtitle-input`, `.menu-bottom-note`) — family: form-field — rung: 2 — why: the classes of the subtitle and bottom note row above.
+- Designed sheet classes (`.paper--designed`, `.paper--frame-none`, `.paper--frame-double`, `.paper--frame-rounded`, `.paper--frame-ornament`, `.paper--divider-none`, `.paper--divider-line`, `.paper--divider-dots`, `.sheet-logo`, `.sheet-logo--s`, `.sheet-logo--m`, `.sheet-logo--l`, `.sheet-business`, `.sheet-contact`) — family: menu-template — rung: 2 — why: the editor's skin of the shared template's `--md-*` values, on the paper sheet instead of the preview frame (M2).
 
 ## Adopt Check
 - none — why: no new package; the design values and template helpers come from plans 764, 765 and 774.
