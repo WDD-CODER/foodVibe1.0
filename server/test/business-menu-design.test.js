@@ -60,6 +60,24 @@ describe('PUT /api/v1/business/menu-design-default', () => {
     expect((await storedBusiness('b2')).menuDesign).toBeUndefined()
   })
 
+  it('stores base, the built-in plain look, with no stored design to find', async () => {
+    await testDb().collection('menuDesigns').deleteMany({})
+    const res = await put({ designId: 'base' })
+    expect(res.status).toBe(200)
+    expect(res.body).toEqual({ menuDesign: { hidePoweredBy: false, defaultDesignId: 'base' } })
+    const doc = await storedBusiness()
+    expect(doc.menuDesign.defaultDesignId).toBe('base')
+    expect(businessSchema.safeParse(doc).success).toBe(true)
+  })
+
+  it('refuses base from staff and from a business without menu_design', async () => {
+    expect((await put({ designId: 'base' }, STAFF)).status).toBe(403)
+    await modules(['events'])
+    clearModuleCache()
+    expect((await put({ designId: 'base' })).status).toBe(403)
+    expect((await storedBusiness()).menuDesign).toBeUndefined()
+  })
+
   it('replaces the default and keeps the platform admin\'s hidePoweredBy', async () => {
     await testDb().collection('businesses').updateOne({ _id: 'b1' }, { $set: { menuDesign: { defaultDesignId: 'd1', hidePoweredBy: true } } })
     const res = await put({ designId: 'd2' })

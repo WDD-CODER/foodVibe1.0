@@ -31,252 +31,258 @@
   }
 
   <!-- Paper in the middle of the screen -->
-  <div class="paper-outer">
+  <div class="paper-outer" [class.paper-outer--picture]="sheet_()?.hasPicture">
     <div class="paper" [formGroup]="form_" [class]="sheet_()?.classes ?? ''" [style]="sheet_()?.paper">
       <div class="paper-inner">
-        <div class="paper-ornament top"></div>
+        <div class="sheet-body">
+          <div class="paper-ornament top"></div>
 
-        @if (sheet_(); as sheet) { @if (sheet.logo; as logo) {
-        <img class="sheet-logo" [class]="'sheet-logo--' + logo.size" [src]="logo.url" alt="" />
-        } @if (sheet.businessName) {
-        <p class="sheet-business" dir="auto">{{ sheet.businessName }}</p>
-        } }
+          @if (sheet_(); as sheet) { @if (sheet.logo; as logo) {
+          <img class="sheet-logo" [class]="'sheet-logo--' + logo.size" [src]="logo.url" alt="" />
+          } @if (sheet.businessName) {
+          <p class="sheet-business" dir="auto">{{ sheet.businessName }}</p>
+          } }
 
-        <!-- Tag line: event type · serving type -->
-        <div class="event-tag-line">
-          <div class="event-type-chip-wrap" (appClickOutside)="closeEventTypeDropdown()">
-            <button
-              type="button"
-              class="event-chip"
-              id="menu-focus-eventType"
-              [attr.aria-expanded]="isEventTypeDropdownOpen_()"
-              (click)="openEventTypeDropdown()"
-              (keydown)="onMetaKeydown('eventType', $event)"
-            >
-              {{ ((form_.value.eventType ?? '') | translatePipe) || ('menu_event_type' | translatePipe) }}
-            </button>
-            @if (isEventTypeDropdownOpen_()) {
-            <div class="event-type-dropdown">
-              <app-search-combobox
-                class="event-type-search"
-                variant="plain"
-                listPosition="inline"
-                placeholder="search"
-                inputId="menu-focus-event_type_search"
-                addLabelKey="add_new_event_type"
-                [options]="eventTypeOptions_()"
-                [labelOf]="translateLabel_"
-                [maxHeight]="200"
-                [handleTab]="true"
-                (picked)="selectEventType($event.option)"
-                (addChosen)="addNewEventType($event.typed)"
-                (escaped)="onEventTypeEscape()"
-                (tab)="onEventTypeTab($event)"
-              />
-            </div>
-            }
-          </div>
-          <span class="event-chip-sep">·</span>
-          <app-custom-select
-            triggerId="menu-focus-servingType"
-            formControlName="servingType"
-            [options]="servingTypeOptions_()"
-            [placeholder]="'menu_serving_style'"
-            variant="chip"
-            [compact]="true"
-            [maxHeight]="160"
-            class="event-chip-select"
-            (keydown)="onMetaKeydown('servingType', $event)"
-          />
-        </div>
-
-        <!-- Menu title -->
-        <input
-          id="menu-focus-name"
-          type="text"
-          class="menu-title-input"
-          formControlName="name"
-          [attr.aria-label]="'menu_name_placeholder' | translatePipe"
-          [placeholder]="'menu_event_name_placeholder' | translatePipe"
-          (keydown)="onMetaKeydown('name', $event)"
-        />
-
-        @if (designOn_()) {
-        <input
-          id="menu-focus-subtitle"
-          type="text"
-          class="menu-subtitle-input"
-          formControlName="subtitle"
-          maxlength="120"
-          dir="auto"
-          [class.no-print]="!form_.value.subtitle"
-          [attr.aria-label]="'menu_subtitle_placeholder' | translatePipe"
-          [placeholder]="'menu_subtitle_placeholder' | translatePipe"
-          (keydown)="onMetaKeydown('subtitle', $event)"
-        />
-        }
-
-        <!-- Meta line: guests · date -->
-        <div class="event-meta-line">
-          <span class="event-meta-chip event-meta-chip--guests">
-            <span class="counter-pill guest-counter-pill" appNumberBox>
+          <!-- Tag line: event type · serving type -->
+          <div class="event-tag-line">
+            <div class="event-type-chip-wrap" (appClickOutside)="closeEventTypeDropdown()">
               <button
                 type="button"
-                class="counter-pill-btn"
-                tabindex="-1"
-                [attr.aria-label]="'decrease' | translatePipe"
-                appStepHold
-                [stepHoldStop]="getGuestCount() <= 0"
-                (stepHold)="stepGuests(-1, $event)"
+                class="event-chip"
+                id="menu-focus-eventType"
+                [attr.aria-expanded]="isEventTypeDropdownOpen_()"
+                (click)="openEventTypeDropdown()"
+                (keydown)="onMetaKeydown('eventType', $event)"
               >
-                <lucide-icon name="minus" [size]="12"></lucide-icon>
+                {{ ((form_.value.eventType ?? '') | translatePipe) || ('menu_event_type' | translatePipe) }}
               </button>
-              <input
-                id="menu-focus-guestCount"
-                type="number"
-                class="guest-chip-input"
-                formControlName="guestCount"
-                min="0"
-                [attr.aria-label]="'menu_guests' | translatePipe"
-                (keydown)="onMetaKeydown('guestCount', $event)"
-              />
-              <button
-                type="button"
-                class="counter-pill-btn"
-                tabindex="-1"
-                [attr.aria-label]="'increase' | translatePipe"
-                appStepHold
-                (stepHold)="stepGuests(1, $event)"
-              >
-                <lucide-icon name="plus" [size]="12"></lucide-icon>
-              </button>
-            </span>
-            {{ 'menu_guests' | translatePipe }}
-          </span>
-          <span class="event-chip-sep">·</span>
-          <span class="event-meta-chip meta-date-chip">
-            <app-date-field
-              inputId="menu-focus-eventDate"
-              ariaLabelKey="menu_set_date"
-              [value]="form_.controls.eventDate.value ?? ''"
-              (committed)="form_.patchValue({ eventDate: $event })"
-            />
-          </span>
-          <span class="event-chip-sep">·</span>
-          <app-venue-link-chip class="event-chip-select" [eventId]="editingId_()" />
-        </div>
-        @if (getGuestCount() <= 0) {
-        <span class="c-field-error guest-hint no-print" role="alert">{{ 'enter_guest_count' | translatePipe }}</span>
-        }
-
-        <!-- Ornamental rule -->
-        <div class="info-menu-divider">{{ sheet_()?.dividerMark ?? '✦' }}</div>
-
-        <!-- Sections: category looks like plain text; dropdown only on click -->
-        <div class="sections-area" formArrayName="sections">
-          @for (section of sectionControls_(); track section.get('_id')?.value; let sectionIndex = $index) {
-          <div class="menu-section" [formGroupName]="sectionIndex">
-            @if (sectionIndex > 0) {
-            <div class="section-divider">{{ sheet_()?.dividerMark ?? '✦' }}</div>
-            }
-
-            <div class="section-header">
-              @if (sectionSearchOpen_() === sectionIndex) {
-              <div class="section-search-wrap" (appClickOutside)="closeSectionSearch()">
+              @if (isEventTypeDropdownOpen_()) {
+              <div class="event-type-dropdown">
                 <app-search-combobox
-                  class="section-search"
+                  class="event-type-search"
                   variant="plain"
-                  placeholder="menu_search_category"
-                  inputId="section-search-input"
-                  addLabelKey="add_new_category"
-                  [options]="sectionCategories_()"
+                  listPosition="inline"
+                  placeholder="search"
+                  inputId="menu-focus-event_type_search"
+                  addLabelKey="add_new_event_type"
+                  [options]="eventTypeOptions_()"
                   [labelOf]="translateLabel_"
                   [maxHeight]="200"
                   [handleTab]="true"
-                  (picked)="selectSectionCategory(sectionIndex, $event.option)"
-                  (addChosen)="openAddCategoryModal(sectionIndex, $event.typed)"
-                  (escaped)="closeSectionSearch()"
-                  (tab)="onSectionSearchTab(sectionIndex, $event)"
+                  (picked)="selectEventType($event.option)"
+                  (addChosen)="addNewEventType($event.typed)"
+                  (escaped)="onEventTypeEscape()"
+                  (tab)="onEventTypeTab($event)"
                 />
               </div>
-              } @else {
+              }
+            </div>
+            <span class="event-chip-sep">·</span>
+            <app-custom-select
+              triggerId="menu-focus-servingType"
+              formControlName="servingType"
+              [options]="servingTypeOptions_()"
+              [placeholder]="'menu_serving_style'"
+              variant="chip"
+              [compact]="true"
+              [maxHeight]="160"
+              class="event-chip-select"
+              (keydown)="onMetaKeydown('servingType', $event)"
+            />
+          </div>
+
+          <!-- Menu title -->
+          <input
+            id="menu-focus-name"
+            type="text"
+            class="menu-title-input"
+            formControlName="name"
+            [attr.aria-label]="'menu_name_placeholder' | translatePipe"
+            [placeholder]="'menu_event_name_placeholder' | translatePipe"
+            (keydown)="onMetaKeydown('name', $event)"
+          />
+
+          @if (designOn_()) {
+          <input
+            id="menu-focus-subtitle"
+            type="text"
+            class="menu-subtitle-input"
+            formControlName="subtitle"
+            maxlength="120"
+            dir="auto"
+            [class.no-print]="!form_.value.subtitle"
+            [attr.aria-label]="'menu_subtitle_placeholder' | translatePipe"
+            [placeholder]="'menu_subtitle_placeholder' | translatePipe"
+            (keydown)="onMetaKeydown('subtitle', $event)"
+          />
+          }
+
+          <!-- Meta line: guests · date -->
+          <div class="event-meta-line">
+            <span class="event-meta-chip event-meta-chip--guests">
+              <span class="counter-pill guest-counter-pill" appNumberBox>
+                <button
+                  type="button"
+                  class="counter-pill-btn"
+                  tabindex="-1"
+                  [attr.aria-label]="'decrease' | translatePipe"
+                  appStepHold
+                  [stepHoldStop]="getGuestCount() <= 0"
+                  (stepHold)="stepGuests(-1, $event)"
+                >
+                  <lucide-icon name="minus" [size]="12"></lucide-icon>
+                </button>
+                <input
+                  id="menu-focus-guestCount"
+                  type="number"
+                  class="guest-chip-input"
+                  formControlName="guestCount"
+                  min="0"
+                  [attr.aria-label]="'menu_guests' | translatePipe"
+                  (keydown)="onMetaKeydown('guestCount', $event)"
+                />
+                <button
+                  type="button"
+                  class="counter-pill-btn"
+                  tabindex="-1"
+                  [attr.aria-label]="'increase' | translatePipe"
+                  appStepHold
+                  (stepHold)="stepGuests(1, $event)"
+                >
+                  <lucide-icon name="plus" [size]="12"></lucide-icon>
+                </button>
+              </span>
+              {{ 'menu_guests' | translatePipe }}
+            </span>
+            <span class="event-chip-sep">·</span>
+            <span class="event-meta-chip meta-date-chip">
+              <app-date-field
+                inputId="menu-focus-eventDate"
+                ariaLabelKey="menu_set_date"
+                [value]="form_.controls.eventDate.value ?? ''"
+                (committed)="form_.patchValue({ eventDate: $event })"
+              />
+            </span>
+            <span class="event-chip-sep">·</span>
+            <app-venue-link-chip class="event-chip-select" [eventId]="editingId_()" />
+          </div>
+          @if (getGuestCount() <= 0) {
+          <span class="c-field-error guest-hint no-print" role="alert">{{ 'enter_guest_count' | translatePipe }}</span>
+          }
+
+          <!-- Ornamental rule -->
+          <div class="info-menu-divider">{{ sheet_()?.dividerMark ?? '✦' }}</div>
+
+          <!-- Sections: category looks like plain text; dropdown only on click -->
+          <div class="sections-area" formArrayName="sections">
+            @for (section of sectionControls_(); track section.get('_id')?.value; let sectionIndex = $index) {
+            <div class="menu-section" [formGroupName]="sectionIndex">
+              @if (sectionIndex > 0) {
+              <div class="section-divider">{{ sheet_()?.dividerMark ?? '✦' }}</div>
+              }
+
+              <div class="section-header">
+                @if (sectionSearchOpen_() === sectionIndex) {
+                <div class="section-search-wrap" (appClickOutside)="closeSectionSearch()">
+                  <app-search-combobox
+                    class="section-search"
+                    variant="plain"
+                    placeholder="menu_search_category"
+                    inputId="section-search-input"
+                    addLabelKey="add_new_category"
+                    [options]="sectionCategories_()"
+                    [labelOf]="translateLabel_"
+                    [maxHeight]="200"
+                    [handleTab]="true"
+                    (picked)="selectSectionCategory(sectionIndex, $event.option)"
+                    (addChosen)="openAddCategoryModal(sectionIndex, $event.typed)"
+                    (escaped)="closeSectionSearch()"
+                    (tab)="onSectionSearchTab(sectionIndex, $event)"
+                  />
+                </div>
+                } @else {
+                <button
+                  type="button"
+                  class="section-title-plain"
+                  [id]="'section-title-' + sectionIndex"
+                  (click)="openSectionSearch(sectionIndex)"
+                  (keydown.space)="$event.preventDefault(); openSectionSearch(sectionIndex)"
+                >
+                  {{ ((section.get('name')?.value ?? '') | translatePipe) || ('menu_section_placeholder' |
+                  translatePipe) }}
+                </button>
+                }
+                <button type="button" class="section-remove no-print" (click)="removeSection(sectionIndex)">
+                  <lucide-icon name="trash-2" [size]="14"></lucide-icon>
+                </button>
+              </div>
+
+              <div class="dish-list" formArrayName="items" [style]="sheet_()?.dishList">
+                @for (item of getItemsArray(sectionIndex).controls; track $index; let itemIndex = $index) {
+                <app-menu-dish-row
+                  [class.no-print]="!item.get('recipeId')?.value && !item.get('unlinkedName')?.value"
+                  [itemGroup]="item"
+                  [sectionIndex]="sectionIndex"
+                  [itemIndex]="itemIndex"
+                  [recipes]="recipes_()"
+                  [activeFields]="activeMenuTypeFields_()"
+                  [dishSearchQuery]="getDishSearchQuery(sectionIndex, itemIndex)"
+                  [isMetaExpanded]="isDishMetaExpanded(sectionIndex, itemIndex)"
+                  [editingDishField]="editingDishField_()"
+                  [portionInfo]="menuPortions_.at(sectionIndex, itemIndex)"
+                  (remove)="removeItem(sectionIndex, itemIndex)"
+                  (buildUnlinked)="buildUnlinkedDish(sectionIndex, itemIndex)"
+                  (selectRecipe)="selectRecipe(sectionIndex, itemIndex, $event.recipe)"
+                  (startEditName)="startEditDishName(sectionIndex, itemIndex)"
+                  (searchQueryChange)="onDishSearchQueryChange(sectionIndex, itemIndex, $event)"
+                  (metaToggle)="toggleDishMeta(sectionIndex, itemIndex)"
+                  (editDishFieldStart)="startEditDishField(sectionIndex, itemIndex, $event)"
+                  (editDishFieldCommit)="commitEditDishField()"
+                  (sellPriceKeydown)="onSellPriceKeydown(sectionIndex, itemIndex, $event)"
+                  (dishFieldKeydown)="onDishFieldKeydown(sectionIndex, itemIndex, $event.fieldKey, $event.event)"
+                  (dishSearchTab)="focusAfterDishSearchTab(sectionIndex, itemIndex, $event.shiftKey)"
+                  (clearSearch)="clearDishSearch(sectionIndex, itemIndex)"
+                />
+                }
+              </div>
+
               <button
                 type="button"
-                class="section-title-plain"
-                [id]="'section-title-' + sectionIndex"
-                (click)="openSectionSearch(sectionIndex)"
-                (keydown.space)="$event.preventDefault(); openSectionSearch(sectionIndex)"
+                class="add-dish-btn no-print"
+                [id]="'add-dish-' + sectionIndex"
+                (click)="addItem(sectionIndex)"
               >
-                {{ ((section.get('name')?.value ?? '') | translatePipe) || ('menu_section_placeholder' | translatePipe)
-                }}
-              </button>
-              }
-              <button type="button" class="section-remove no-print" (click)="removeSection(sectionIndex)">
-                <lucide-icon name="trash-2" [size]="14"></lucide-icon>
+                + {{ 'menu_add_dish' | translatePipe }}
               </button>
             </div>
-
-            <div class="dish-list" formArrayName="items" [style]="sheet_()?.dishList">
-              @for (item of getItemsArray(sectionIndex).controls; track $index; let itemIndex = $index) {
-              <app-menu-dish-row
-                [class.no-print]="!item.get('recipeId')?.value && !item.get('unlinkedName')?.value"
-                [itemGroup]="item"
-                [sectionIndex]="sectionIndex"
-                [itemIndex]="itemIndex"
-                [recipes]="recipes_()"
-                [activeFields]="activeMenuTypeFields_()"
-                [dishSearchQuery]="getDishSearchQuery(sectionIndex, itemIndex)"
-                [isMetaExpanded]="isDishMetaExpanded(sectionIndex, itemIndex)"
-                [editingDishField]="editingDishField_()"
-                [portionInfo]="menuPortions_.at(sectionIndex, itemIndex)"
-                (remove)="removeItem(sectionIndex, itemIndex)"
-                (buildUnlinked)="buildUnlinkedDish(sectionIndex, itemIndex)"
-                (selectRecipe)="selectRecipe(sectionIndex, itemIndex, $event.recipe)"
-                (startEditName)="startEditDishName(sectionIndex, itemIndex)"
-                (searchQueryChange)="onDishSearchQueryChange(sectionIndex, itemIndex, $event)"
-                (metaToggle)="toggleDishMeta(sectionIndex, itemIndex)"
-                (editDishFieldStart)="startEditDishField(sectionIndex, itemIndex, $event)"
-                (editDishFieldCommit)="commitEditDishField()"
-                (sellPriceKeydown)="onSellPriceKeydown(sectionIndex, itemIndex, $event)"
-                (dishFieldKeydown)="onDishFieldKeydown(sectionIndex, itemIndex, $event.fieldKey, $event.event)"
-                (dishSearchTab)="focusAfterDishSearchTab(sectionIndex, itemIndex, $event.shiftKey)"
-                (clearSearch)="clearDishSearch(sectionIndex, itemIndex)"
-              />
-              }
-            </div>
-
-            <button
-              type="button"
-              class="add-dish-btn no-print"
-              [id]="'add-dish-' + sectionIndex"
-              (click)="addItem(sectionIndex)"
-            >
-              + {{ 'menu_add_dish' | translatePipe }}
-            </button>
+            }
           </div>
-          }
+
+          <button type="button" class="add-section-btn no-print" (click)="addSection()">
+            + {{ 'menu_add_section' | translatePipe }}
+          </button>
+
+          <div class="paper-ornament bottom"></div>
         </div>
 
-        <button type="button" class="add-section-btn no-print" (click)="addSection()">
-          + {{ 'menu_add_section' | translatePipe }}
-        </button>
-
-        @if (designOn_()) {
-        <textarea
-          class="menu-bottom-note"
-          formControlName="bottomNote"
-          rows="1"
-          maxlength="300"
-          dir="auto"
-          [class.no-print]="!form_.value.bottomNote"
-          [attr.aria-label]="'menu_bottom_note_placeholder' | translatePipe"
-          [placeholder]="'menu_bottom_note_placeholder' | translatePipe"
-        ></textarea>
-        } @if (sheet_()?.contactLine; as contactLine) {
-        <p class="sheet-contact" dir="auto">{{ contactLine }}</p>
-        }
-
-        <div class="paper-ornament bottom"></div>
+        <!-- Plan 777: the note and then the contact line sit at the sheet's bottom edge -->
+        <div class="sheet-footer">
+          @if (designOn_()) {
+          <textarea
+            class="menu-bottom-note"
+            data-testid="menu-bottom-note"
+            formControlName="bottomNote"
+            rows="1"
+            maxlength="300"
+            dir="auto"
+            [class.no-print]="!form_.value.bottomNote"
+            [attr.aria-label]="'menu_bottom_note_placeholder' | translatePipe"
+            [placeholder]="'menu_bottom_note_placeholder' | translatePipe"
+          ></textarea>
+          } @if (sheet_()?.contactLine; as contactLine) {
+          <p class="sheet-contact" dir="auto">{{ contactLine }}</p>
+          }
+        </div>
       </div>
     </div>
   </div>

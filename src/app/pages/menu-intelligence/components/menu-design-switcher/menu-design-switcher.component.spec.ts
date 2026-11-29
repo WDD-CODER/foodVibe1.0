@@ -59,17 +59,25 @@ describe('MenuDesignSwitcherComponent', () => {
     expect(rows().length).toBe(0)
   })
 
-  it('lists the designs and ends with "edit designs"; a pick emits its id and gives focus back', async () => {
+  it('lists the plain look, the designs, then "edit designs"; a pick emits its id and gives focus back', async () => {
     await render([wedding, lunch], wedding)
     await open()
-    expect(rowTexts()).toEqual(['Wedding', 'Lunch', 'menu_design_edit_designs'])
+    expect(rowTexts()).toEqual(['menu_design_base_name', 'Wedding', 'Lunch', 'menu_design_edit_designs'])
 
-    rows()[1].click()
+    rows()[2].click()
     await settle()
 
     expect(picked).toEqual(['d2'])
     expect(rows().length).toBe(0)
     expect(document.activeElement).toBe(pill())
+  })
+
+  it('emits base for the plain look', async () => {
+    await render([wedding, lunch], wedding)
+    await open()
+    rows()[0].click()
+    await settle()
+    expect(picked).toEqual(['base'])
   })
 
   it('keeps "edit designs" under a search and emits editChosen for it', async () => {
@@ -88,7 +96,7 @@ describe('MenuDesignSwitcherComponent', () => {
     expect(picked).toEqual([])
   })
 
-  it('offers the base design when the business has none', async () => {
+  it('names the plain look on the pill and offers it when the business has no design', async () => {
     await render([], null)
     expect(pill().textContent?.trim()).toBe('menu_design_base_name')
     await open()

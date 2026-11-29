@@ -147,12 +147,12 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`.
 
 ## Atomic Sub-tasks
 
-- [ ] A1: Make the plain look a fixed choice the rule and the server know — 'base' in resolveMenuDesign, the default route, tests — shared/schemas/menu-design/menu-resolve.ts, server/routes/business.js, server/test/business-menu-design.test.js, server/test/menu-design-schema.test.js
-- [ ] A2: Always offer the plain look in the palette button and on the designs list, and let it be the default — switcher options, list row, specs — src/app/pages/menu-intelligence/components/menu-design-switcher/**, src/app/pages/menu-design/menu-design-list.page.ts, src/app/pages/menu-design/menu-design-list.page.html
-- [ ] A3: Let every saved menu keep the design it wears so a new default only reaches new menus — designId always written, spec — src/app/pages/menu-intelligence/menu-intelligence.page.ts, src/app/pages/menu-intelligence/menu-intelligence.page.spec.ts
-- [ ] A4: Keep the picture's top and bottom at their size on a long menu and grow only the calm middle — nine-slice background, A4 minimum height, spec — src/app/pages/menu-intelligence/menu-design-sheet.util.ts, src/app/pages/menu-intelligence/_paper-ui.scss, src/app/pages/menu-intelligence/menu-design-sheet.util.spec.ts
-- [ ] A5: Pin the bottom note and contact line to the bottom edge of the sheet — column layout, spec — src/app/pages/menu-intelligence/menu-intelligence.page.html, src/app/pages/menu-intelligence/_paper-ui.scss
-- [ ] A6: Prove it in the running app and record the decisions — e2e 777-1, dictionary key, map — e2e/ui/777-1.spec.ts, public/assets/data/dictionary.json, docs/menu-design/menu-design-map.md
+- [x] A1: Make the plain look a fixed choice the rule and the server know — 'base' in resolveMenuDesign, the default route, tests — shared/schemas/menu-design/menu-resolve.ts, server/routes/business.js, server/test/business-menu-design.test.js, server/test/menu-design-schema.test.js
+- [x] A2: Always offer the plain look in the palette button and on the designs list, and let it be the default — switcher options, list row, specs — src/app/pages/menu-intelligence/components/menu-design-switcher/**, src/app/pages/menu-design/menu-design-list.page.ts, src/app/pages/menu-design/menu-design-list.page.html
+- [x] A3: Let every saved menu keep the design it wears so a new default only reaches new menus — designId always written, spec — src/app/pages/menu-intelligence/menu-intelligence.page.ts, src/app/pages/menu-intelligence/menu-intelligence.page.spec.ts
+- [x] A4: Keep the picture's top and bottom at their size on a long menu and grow only the calm middle — nine-slice background, A4 minimum height, spec — src/app/pages/menu-intelligence/menu-design-sheet.util.ts, src/app/pages/menu-intelligence/_paper-ui.scss, src/app/pages/menu-intelligence/menu-design-sheet.util.spec.ts
+- [x] A5: Pin the bottom note and contact line to the bottom edge of the sheet — column layout, spec — src/app/pages/menu-intelligence/menu-intelligence.page.html, src/app/pages/menu-intelligence/_paper-ui.scss
+- [x] A6: Prove it in the running app and record the decisions — e2e 777-1, dictionary key, map — e2e/ui/777-1.spec.ts, public/assets/data/dictionary.json, docs/menu-design/menu-design-map.md
 
 ## Technical Considerations
 - Dependencies: plan 769 (the designed sheet, switcher, subtitle and note).
@@ -169,3 +169,13 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`.
 
 ## Execution Notes
 - behaviour: a menu saved before this plan (no `designId`) keeps following the default until it is saved once; then it keeps that design.
+- behaviour: an image background with `imageFit: 'tile'` keeps its repeating tile (it never stretches), no nine-slice — reverse: drop the tile guard in `sheetPicture`.
+- behaviour: the sheet measures the picture's own shape in the browser for the band heights, and assumes A4 until then or when it cannot load — reverse: drop `measurePicture_`.
+- behaviour: the plain-look row has the default action only, no copy — reverse: add a duplicate button that saves `baseDesign('classic')` as a new design.
+- behaviour: a search filters the plain look by its name like any row (switcher and list), and the list count includes it — reverse: show it whatever the query.
+- behaviour: with no stored design the list shows the plain row (marked default) in place of the empty message and its button; the header's new-design button stays — reverse: restore the `menu_designs_empty` empty state (the dictionary key is kept, unused).
+- behaviour: the sheet's bottom ornament now sits above the bottom note and contact line, so those touch the bottom edge — reverse: move `.paper-ornament.bottom` after `.sheet-footer`.
+- P1 (designer preview) left to plan 768: the preview is drawn by `menu-template.ts`'s own document CSS, not by CSS shared with the editor's sheet, and that CSS is also the PDF's.
+- seen: e2e/ui/765-4.spec.ts:68 restores the old default only when it is a stored design's id, so a QA business whose default is `'base'` does not get it back.
+- The `resolveMenuDesign` server tests are in `server/test/menu-design-template.test.js`, beside the existing ones.
+- e2e/ui/777-1.spec.ts: written, not run (`playwright test --list` → 1 test).
