@@ -1,0 +1,629 @@
+{
+  "run": "md-editor",
+  "branch": "orch/md-editor",
+  "base": "main",
+  "startedAt": "2026-11-29T07:22:19.812Z",
+  "mainShaAtStart": "b367a2ed1fe0b365dba34d71b10f38b971c67165",
+  "plans": {
+    "769": {
+      "nnn": "769",
+      "title": "Menu intelligence wears the design: design switcher, subtitle and note",
+      "branch": "feat/769-menu-editor-wears-design",
+      "state": "merged",
+      "round": 1,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-11-29T08:14:14.355Z"
+        },
+        "builder fix": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-11-29T08:28:06.966Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-11-29T08:55:54.829Z"
+        }
+      },
+      "humanItems": [
+        "a menu on a laptop with the module on: the sheet wears the design — its background picture, colours, fonts, logo, business name and contact line — while the dish rows, the dish picker and the ₪ / cost tools look and work as before.",
+        "the same menu with the module off (or a business that never had it): the editor looks exactly as it did before this plan.",
+        "the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page (here: a menu whose designs cannot load keeps today's paper look and shows the error toast)"
+      ],
+      "history": [
+        {
+          "at": "2026-11-29T07:24:43.715Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-11-29T07:24:43.900Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-11-29T08:10:28.173Z",
+          "state": "parked",
+          "round": 0
+        },
+        {
+          "at": "2026-11-29T08:12:18.314Z",
+          "state": "asking",
+          "round": 0
+        },
+        {
+          "at": "2026-11-29T08:14:14.095Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-11-29T08:14:14.357Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-11-29T08:28:05.847Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-11-29T08:28:06.236Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-11-29T08:28:06.618Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-11-29T08:28:06.969Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-11-29T08:44:14.828Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-11-29T08:44:15.204Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-11-29T08:44:15.585Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-11-29T08:44:15.912Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-11-29T08:55:45.886Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-11-29T08:55:54.831Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-11-29T08:58:02.349Z",
+          "state": "merging",
+          "round": 1
+        },
+        {
+          "at": "2026-11-29T08:59:21.246Z",
+          "state": "merged",
+          "round": 1
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "769",
+          "title": "Menu intelligence wears the design: design switcher, subtitle and note",
+          "branch": "feat/769-menu-editor-wears-design",
+          "state": "asking",
+          "round": 0,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-11-29T07:24:43.898Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 8.1,
+          "reason": "asking 769-1: ESCALATE scope: ESCALATE: scope docs/brain/component-families.md — kit-checks --base origin/orch/md-editor --plan plans/769-menu-editor-wears-design.plan.md exits 1 with one finding (reuse-registry-missing-piece: the plan's rung-3 helpers row for menu-design-sheet.util.ts needs a line under '### helpers' in that fi",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 2744,
+              "tokens": {
+                "input": 930825,
+                "output": 6446
+              },
+              "exit": 0
+            }
+          ],
+          "park": {
+            "at": "2026-11-29T08:12:07.972Z",
+            "reason": "ESCALATE scope: ESCALATE: scope docs/brain/component-families.md — kit-checks --base origin/orch/md-editor --plan plans/769-menu-editor-wears-design.plan.md exits 1 with one finding (reuse-registry-missing-piece: the plan's rung-3 helpers row for menu-design-sheet.util.ts needs a line under '### helpers' in that fi"
+          },
+          "parkBranch": "park/md-editor-769"
+        }
+      ],
+      "escalations": [
+        {
+          "step": "resumed after: asking 769-1: ESCALATE scope: ESCALATE: scope docs/brain/component-families.md — kit-checks --base origin/orch/md-editor --plan plans/769-menu-editor-",
+          "check": "(not given)"
+        }
+      ],
+      "replan": "no — (not given)",
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 6.9,
+      "sha": "cbf717828acf96a7a05882a4d516b124fec4ed36",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 826.9,
+          "tokens": {
+            "input": 895978,
+            "output": 13568
+          },
+          "exit": 0
+        },
+        {
+          "stage": "builder fix",
+          "model": "sonnet",
+          "seconds": 964.3,
+          "tokens": {
+            "input": 729127,
+            "output": 11205
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 125.9,
+          "tokens": {
+            "input": 1032930,
+            "output": 15970
+          },
+          "exit": 0
+        }
+      ],
+      "roundCauses": [
+        "round 1: Done-when item left undone: [auto] `pnpm run test:ci` passes, including the new `src/app/pages/menu-intelligence/menu-design-sheet.util.spec.ts` (a menu with `designId` of a live design → that design; no `designId` → the busines"
+      ],
+      "uiCards": [
+        {
+          "card": "`e2e/ui/769-1.spec.ts`: a QA business with `menu_design` and `events` on and two saved designs · open a saved menu at `/menu-intelligence/<id>` · the sheet has ",
+          "status": "unchecked",
+          "via": "none",
+          "page": "",
+          "screenshots": [],
+          "round": 1
+        },
+        {
+          "card": "`e2e/ui/769-2.spec.ts`: same business · type a subtitle and a bottom note, save, reopen the menu · both texts are back on the sheet. Screenshot saved.",
+          "status": "unchecked",
+          "via": "none",
+          "page": "",
+          "screenshots": [],
+          "round": 1
+        },
+        {
+          "card": "`e2e/ui/769-3.spec.ts`: the same business with `menu_design` switched off · open the same menu · no `paper--designed`, no switcher, no subtitle field. Screensho",
+          "status": "unchecked",
+          "via": "none",
+          "page": "",
+          "screenshots": [],
+          "round": 1
+        }
+      ],
+      "checkedHead": "39dac6e38f3c56b41775e606709cb3fcc86669c4"
+    }
+  },
+  "notes": [
+    {
+      "at": "2026-11-29T07:22:36.074Z",
+      "plan": "769",
+      "text": "decided without the Human: advisor · readiness: the question up front (tests and manifest the plan needs) answered: approved: docs/workflow-kit/manifest.json"
+    },
+    {
+      "at": "2026-11-29T07:24:43.489Z",
+      "plan": "769",
+      "text": "the folder foodVibe1.0-orch-md-editor-769 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-11-29T08:10:27.995Z",
+      "plan": "769",
+      "text": "builder left undone (round 0): kit-checks: the registry line in docs/brain/component-families.md is not added (outside scope, see ask); [ui] e2e/ui/769-1.spec.ts: written, not run; [ui] e2e/ui/769-2.spec.ts: written, not run; [ui] e2e/ui/769-3.spec.ts: written, not run"
+    },
+    {
+      "at": "2026-11-29T08:12:18.195Z",
+      "plan": "769",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-11-29T08:12:18.439Z",
+      "plan": "769",
+      "text": "ask 769-1 (scope, the Human or the advisor answers): May plan 769 add one line under '### helpers' in docs/brain/component-families.md naming sheetDesign / sheetStyle (menu-design-sheet), which its rung-3 Reuse Check row requires?"
+    },
+    {
+      "at": "2026-11-29T08:12:18.708Z",
+      "plan": "769",
+      "text": "decided without the Human: advisor · scope: ask 769-1 (\"May plan 769 add one line under '### helpers' in docs/brain/component-families.md naming sheetDesign / sheetStyle (menu-design-sheet), which its rung-3 Reuse Ch\") answered: approved: docs/brain/component-families.md"
+    },
+    {
+      "at": "2026-11-29T08:12:19.024Z",
+      "plan": "769",
+      "text": "ask 769-1 answered by the advisor: approved: docs/brain/component-families.md"
+    },
+    {
+      "at": "2026-11-29T08:12:29.292Z",
+      "plan": "769",
+      "text": "scope of plan 769 extended on orch/md-editor by the answer to 769-1: docs/brain/component-families.md"
+    },
+    {
+      "at": "2026-11-29T08:14:06.318Z",
+      "plan": "769",
+      "text": "resumed from park/md-editor-769: round 0, tier build, after: asking 769-1: ESCALATE scope: ESCALATE: scope docs/brain/component-families.md — kit-checks --base origin/orch/md-editor --plan plans/769-menu-editor-wears-desi"
+    },
+    {
+      "at": "2026-11-29T08:14:13.886Z",
+      "plan": "769",
+      "text": "the folder foodVibe1.0-orch-md-editor-769 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-11-29T08:28:01.498Z",
+      "plan": "769",
+      "text": "builder left undone (round 0): 769-1 the menu wears the default design and the chef switches it: written, not run; 769-2 subtitle and bottom note are saved and come back: written, not run; 769-3 module off shows the plain editor: written, not run"
+    },
+    {
+      "at": "2026-11-29T08:44:11.464Z",
+      "plan": "769",
+      "text": "builder left undone (round 1): `e2e/ui/769-1.spec.ts`: written, not run; `e2e/ui/769-2.spec.ts`: written, not run; `e2e/ui/769-3.spec.ts`: written, not run"
+    },
+    {
+      "at": "2026-11-29T08:44:15.035Z",
+      "plan": "769",
+      "text": "[ui] `e2e/ui/769-1.spec.ts`: a QA business with `menu_design` and `events` on and two saved designs · open a saved menu at `/menu-intelligence/<id>` · the sheet: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-11-29T08:44:15.391Z",
+      "plan": "769",
+      "text": "[ui] `e2e/ui/769-2.spec.ts`: same business · type a subtitle and a bottom note, save, reopen the menu · both texts are back on the sheet. Screenshot saved.: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-11-29T08:44:15.741Z",
+      "plan": "769",
+      "text": "[ui] `e2e/ui/769-3.spec.ts`: the same business with `menu_design` switched off · open the same menu · no `paper--designed`, no switcher, no subtitle field. Scre: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-11-29T08:58:12.815Z",
+      "plan": "769",
+      "text": "the folder foodVibe1.0-orch-merge-md-editor was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-11-29T09:00:47.673Z",
+      "text": "FINAL: same tree as plan 769's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch"
+    },
+    {
+      "at": "2026-11-29T09:00:48.525Z",
+      "text": "make this a default? the dish font and text colour (--font-serif, --color-ink) are set on the dish lists only, not the whole sheet — reverse: bind sheetStyle whole on .paper (trigger: list) — reply: default yes run-list"
+    },
+    {
+      "at": "2026-11-29T09:00:48.755Z",
+      "text": "make this a default? the designed sheet keeps the editor's own text sizes, alignment and frame distance; the design's size, align and inset settings are not applied — reverse: read them in the .paper--designed rules (trigger: editable-form) — reply: default yes run-editable-form"
+    }
+  ],
+  "attempts": 1,
+  "phase": "finished",
+  "freeDiskGb": 6.9,
+  "updatedAt": "2026-11-29T09:00:50.760Z",
+  "selfDecided": [
+    {
+      "plan": "769",
+      "kind": "advisor · readiness",
+      "what": "the question up front (tests and manifest the plan needs) answered: approved: docs/workflow-kit/manifest.json",
+      "why": "scope: 1 named file(s), none sensitive — the same rule as a scope ask",
+      "undo": "before merge it: on the run branch, drop those lines from the plan's scope block and git checkout origin/main -- docs/workflow-kit/manifest.json",
+      "at": "2026-11-29T07:22:35.850Z"
+    },
+    {
+      "plan": "769",
+      "kind": "advisor · scope",
+      "what": "ask 769-1 (\"May plan 769 add one line under '### helpers' in docs/brain/component-families.md naming sheetDesign / sheetStyle (menu-design-sheet), which its rung-3 Reuse Ch\") answered: approved: docs/brain/component-families.md",
+      "why": "scope: 1 path(s) inside the repo, none sensitive (2 of 5 for this plan)",
+      "undo": "before merge it: on the run branch, git checkout origin/main -- docs/brain/component-families.md (drops the plan's change to that file), commit, push",
+      "at": "2026-11-29T08:12:18.569Z"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "plan": "769",
+      "type": "behaviour",
+      "text": "behaviour: the dish font and text colour (--font-serif, --color-ink) are set on the dish lists only, not the whole sheet — reverse: bind sheetStyle whole on .paper",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D2",
+      "plan": "769",
+      "type": "behaviour",
+      "text": "behaviour: the sheet's top and bottom ornaments follow the design's divider setting like the other dividers — reverse: drop the .paper-ornament rules under the divider classes",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D3",
+      "plan": "769",
+      "type": "behaviour",
+      "text": "behaviour: on a designed sheet the guest/date line and the two add buttons take the design's text and accent colours, and the event-type list stays white — reverse: drop those rules in _paper-ui.scss",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D4",
+      "plan": "769",
+      "type": "behaviour",
+      "text": "behaviour: the designed sheet keeps the editor's own text sizes, alignment and frame distance; the design's size, align and inset settings are not applied — reverse: read them in the .paper--designed rules",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D5",
+      "plan": "769",
+      "type": "behaviour",
+      "text": "behaviour: a business with no design sees the pill and one list row named «עיצוב בסיסי» (extra key menu_design_base_name), and 'edit designs' then opens the designs list — reverse: change openDesigner and the key",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D6",
+      "plan": "769",
+      "type": "behaviour",
+      "text": "behaviour: a subtitle or note the chef clears is sent as empty on update, because the server merges and would keep the old text — reverse: drop storedTexts_",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D7",
+      "plan": "769",
+      "type": "behaviour",
+      "text": "behaviour: with the module on, Enter or Tab from the title goes to the subtitle, then the event type — reverse: drop the splice in moveFocus",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D8",
+      "plan": "769",
+      "type": "behaviour",
+      "text": "behaviour: a new menu saved by 'edit designs' gets its id in the address first, so Back returns to that menu — reverse: drop the replaceState line",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D9",
+      "plan": "769",
+      "type": "seen",
+      "text": "seen: src/styles.scss:1950 — the print rule hides every button, and dish names and section titles are buttons, so a printed menu likely loses them (read in the code, not tried: open a saved menu and print)",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D10",
+      "plan": "769",
+      "type": "seen",
+      "text": "seen: src/app/pages/menu-intelligence/menu-intelligence.page.ts:397 — onMetaKeydown treats Shift+Tab like Tab, so focus moves forward instead of back",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D11",
+      "plan": "769",
+      "type": "behaviour",
+      "text": "behaviour: the subtitle and bottom note show only when the module is on; a menu that has them keeps them stored when the module is switched off — reverse: show the two fields without the module check.",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D12",
+      "plan": "769",
+      "type": "behaviour",
+      "text": "behaviour: --font-serif and --color-ink are set on the dish lists only (sheetStyleParts splits them off sheetStyle) — reverse: bind sheetStyle whole on .paper.",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D13",
+      "plan": "769",
+      "type": "behaviour",
+      "text": "behaviour: the top and bottom sheet ornaments follow design.divider like the other dividers — reverse: drop the .paper-ornament rules under the divider classes.",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D14",
+      "plan": "769",
+      "type": "behaviour",
+      "text": "behaviour: on a designed sheet the guest/date line and the two add buttons take the design's text/accent colour, and the event-type list stays white — reverse: drop those rules in _paper-ui.scss.",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D15",
+      "plan": "769",
+      "type": "behaviour",
+      "text": "behaviour: a business with no design sees the pill and one list row named «עיצוב בסיסי» (new key menu_design_base_name); 'edit designs' then opens the designs list — reverse: change openDesigner or the key.",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D16",
+      "plan": "769",
+      "type": "behaviour",
+      "text": "behaviour: a cleared subtitle or note is sent as '' on update, because the server merges and omitting it kept the old text — reverse: drop storedTexts_.",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D17",
+      "plan": "769",
+      "type": "behaviour",
+      "text": "behaviour: with the module on, Enter/Tab from the title goes to the subtitle, then the event type — reverse: drop the splice in moveFocus.",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D18",
+      "plan": "769",
+      "type": "behaviour",
+      "text": "behaviour: a new menu saved by 'edit designs' gets its id in the address first, so 'back' returns to it — reverse: drop the replaceState line.",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D19",
+      "plan": "769",
+      "type": "behaviour",
+      "text": "behaviour: the designed sheet keeps the editor's own text sizes, alignment and frame distance; the design's --md-*-size, layout.align and frame.inset are not applied — reverse: read them in the .paper--designed rules.",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D20",
+      "plan": "769",
+      "type": "seen",
+      "text": "seen: src/app/pages/menu-intelligence/_paper-ui.scss:39 — the build prints a Sass deprecation warning (a declaration after a nested rule in .paper-ornament); those lines are not changed by this plan.",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    }
+  ],
+  "finishedAt": "2026-11-29T09:00:50.757Z",
+  "finalGate": {
+    "ok": true,
+    "command": null,
+    "at": "2026-11-29T09:00:50.759Z",
+    "attempt": 1,
+    "blamed": []
+  }
+}

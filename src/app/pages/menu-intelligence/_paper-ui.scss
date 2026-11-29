@@ -265,7 +265,9 @@
 }
 
 // The shared search box (plan 452) in the paper look: its list flows under the field (listPosition="inline").
-.event-type-search {
+// The toolbar's design switcher (plan 769), a child component, wears the same.
+.event-type-search,
+:host ::ng-deep .design-switcher__search {
   --search-combobox-input-padding: 8px 12px;
   --search-combobox-input-font: var(--font-serif);
   --search-combobox-input-font-size: 0.85rem;
@@ -690,5 +692,199 @@
 
     padding-block: 0.375rem;
     padding-inline: 0.5rem;
+  }
+}
+
+/* ---------- Printed texts (plan 769): subtitle and bottom note ---------- */
+
+.menu-subtitle-input,
+.menu-bottom-note {
+  display: block;
+  width: 100%;
+  padding: 0;
+  font-family: var(--font-serif);
+  text-align: center;
+  color: var(--paper-brown);
+  background: transparent;
+  border: none;
+  outline: none;
+
+  &::placeholder {
+    color: var(--paper-gold-mute);
+  }
+
+  &:focus {
+    box-shadow: none;
+  }
+
+  @media (max-width: $break-phone-max) {
+    min-block-size: 44px;
+  }
+}
+
+.menu-subtitle-input {
+  margin-block-end: 8px;
+  font-size: var(--fs-md);
+}
+
+.menu-bottom-note {
+  margin-block-start: 18px;
+  padding-block: 8px;
+  font-size: var(--fs-base);
+  resize: none;
+}
+
+/* ---------- Designed sheet (plan 769): the menu design painted onto the paper ---------- */
+
+.sheet-logo {
+  display: block;
+  max-inline-size: 80%;
+  margin-inline: auto;
+  margin-block-end: var(--md-gap);
+  object-fit: contain;
+}
+
+.sheet-logo--s {
+  max-block-size: 18mm;
+}
+
+.sheet-logo--m {
+  max-block-size: 28mm;
+}
+
+.sheet-logo--l {
+  max-block-size: 40mm;
+}
+
+.sheet-business,
+.sheet-contact {
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.sheet-business {
+  margin-block: 0 var(--md-gap);
+  font-family: var(--md-font-section);
+  font-size: var(--fs-lg);
+  color: var(--md-accent);
+}
+
+.sheet-contact {
+  margin-block: var(--md-gap) 0;
+  font-family: var(--md-font-dish);
+  font-size: var(--fs-base);
+  color: var(--md-section);
+}
+
+.paper--designed {
+  color: var(--md-text);
+  background: var(--md-bg);
+  border: 0;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+
+  .paper-inner {
+    border: var(--md-frame-width) solid var(--md-border);
+  }
+
+  .menu-title-input {
+    font-family: var(--md-font-title);
+    font-style: normal;
+    color: var(--md-title);
+
+    &::placeholder {
+      font-style: normal;
+    }
+  }
+
+  .section-title-plain {
+    font-family: var(--md-font-section);
+    color: var(--md-section);
+  }
+
+  .menu-subtitle-input,
+  .menu-bottom-note {
+    font-family: var(--md-font-dish);
+    color: var(--md-text);
+
+    &::placeholder {
+      color: var(--md-text);
+      opacity: 0.6;
+    }
+  }
+
+  // The muted browns of the plain paper would vanish on a dark design.
+  .event-meta-line,
+  .event-meta-chip,
+  .guest-chip-input {
+    color: var(--md-text);
+  }
+
+  .add-dish-btn,
+  .add-section-btn {
+    color: var(--md-accent);
+  }
+
+  // The picker keeps its light surface: its options are written in the app's text colour.
+  .event-type-dropdown {
+    background: var(--bg-pure);
+  }
+
+  &.paper--frame-none .paper-inner {
+    border: 0;
+  }
+
+  &.paper--frame-double .paper-inner {
+    border-style: double;
+    border-width: calc(var(--md-frame-width) * 3);
+  }
+
+  &.paper--frame-rounded .paper-inner {
+    border-radius: var(--radius-lg);
+  }
+
+  &.paper--frame-ornament .paper-inner {
+    outline: 1px solid var(--md-border);
+    outline-offset: -6px;
+  }
+
+  &.paper--divider-none {
+    .info-menu-divider,
+    .section-divider {
+      visibility: hidden;
+    }
+
+    .paper-ornament::before {
+      content: none;
+    }
+  }
+
+  &.paper--divider-line {
+    .info-menu-divider,
+    .section-divider {
+      gap: 0;
+    }
+
+    .paper-ornament::before {
+      content: '';
+      display: block;
+      width: 35%;
+      margin-inline: auto;
+      border-block-start: 1px solid var(--md-accent);
+    }
+  }
+
+  &.paper--divider-dots {
+    .info-menu-divider,
+    .section-divider {
+      &::before,
+      &::after {
+        content: none;
+      }
+    }
+
+    .paper-ornament::before {
+      content: '• • •';
+    }
   }
 }
