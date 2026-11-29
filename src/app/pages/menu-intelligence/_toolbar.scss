@@ -6,6 +6,7 @@
 /* ---------- Pill Row ---------- */
 
 .pill-row {
+  position: relative; /* plan 769: the design switcher's list is centred under this row */
   display: flex;
   justify-content: center;
   align-items: center;
@@ -16,7 +17,9 @@
   max-width: 680px;
 }
 
-.pill {
+/* Plan 769: the design switcher is its own component and wears the same pill. */
+.pill,
+.pill-row ::ng-deep .design-switcher__pill {
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -101,7 +104,8 @@
     margin-bottom: 8px;
   }
 
-  .pill {
+  .pill,
+  .pill-row ::ng-deep .design-switcher__pill {
     min-height: 2.5rem;
   }
 }

@@ -1,0 +1,37 @@
+<div class="design-switcher" (appClickOutside)="close(false)">
+  <button
+    #trigger
+    type="button"
+    class="pill design-switcher__pill"
+    data-testid="menu-design-switcher"
+    [attr.aria-expanded]="isOpen_()"
+    [attr.title]="'menu_design_switcher_label' | translatePipe"
+    [attr.aria-label]="('menu_design_switcher_label' | translatePipe) + ': ' + currentName()"
+    (click)="toggle()"
+    (keydown.escape)="close(true)"
+  >
+    <lucide-icon name="palette" [size]="16"></lucide-icon>
+    <span class="design-switcher__name" dir="auto">{{ currentName() }}</span>
+  </button>
+  @if (isOpen_()) {
+    <div class="design-switcher__panel">
+      <app-search-combobox
+        class="design-switcher__search"
+        variant="plain"
+        listPosition="inline"
+        placeholder="search"
+        inputId="menu-design-search"
+        [options]="options()"
+        [(query)]="query_"
+        [clientFilter]="false"
+        [labelOf]="labelOf_"
+        [keyOf]="keyOf_"
+        [maxHeight]="240"
+        [handleTab]="true"
+        (picked)="onPick($event.option)"
+        (escaped)="close(true)"
+        (tab)="close(true)"
+      />
+    </div>
+  }
+</div>

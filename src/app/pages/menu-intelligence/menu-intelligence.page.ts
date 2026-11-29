@@ -4,14 +4,16 @@ import {
   Component,
   computed,
   DestroyRef,
+  effect,
   inject,
   OnDestroy,
   OnInit,
-  signal
+  signal,
+  untracked
 } from '@angular/core'
 import { DateFieldComponent } from 'src/app/shared/date-field/date-field.component'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
-import { CommonModule } from '@angular/common'
+import { CommonModule, DOCUMENT, Location } from '@angular/common'
 import { HttpErrorResponse } from '@angular/common/http'
 import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms'
 import { ActivatedRoute, NavigationStart, Router } from '@angular/router'
@@ -79,6 +81,13 @@ import { SelectOnFocusDirective } from '@directives/select-on-focus.directive'
 import { NumberBoxDirective } from '@directives/number-box.directive'
 import { StepHoldDirective } from 'src/app/shared/counter/step-hold.directive'
 import { refusalShownToUser } from 'src/app/core/utils/server-refusal.util'
+import { BusinessService } from '@services/business.service'
+import { MenuDesignDataService } from '@services/menu-design-data.service'
+import { ModuleService } from '@services/module.service'
+import { TextareaAutoGrowDirective } from '@directives/textarea-auto-grow.directive'
+import { addMenuFontsLink } from '@utils/menu-fonts-link.util'
+import { MenuDesignSwitcherComponent } from './components/menu-design-switcher/menu-design-switcher.component'
+import { dividerMark, sheetClasses, sheetDesign, sheetStyleParts } from './menu-design-sheet.util'
 
 type MenuItemForm = {
   recipeId: string
@@ -94,6 +103,12 @@ type MenuItemForm = {
 
 /** Raw section shape from form getRawValue() before mapping to MenuSection. */
 type MenuSectionFormRaw = { _id?: string; name?: string; items?: MenuItemForm[] }
+
+/** Plan 769: the texts printed on the menu besides its title. */
+const PRINTED_TEXTS = ['subtitle', 'bottomNote'] as const
+
+/** The only host a design picture is ever loaded from. */
+const DESIGN_IMAGE_PREFIX = 'https://res.cloudinary.com/'
 
 @Component({
   selector: 'app-menu-intelligence-page',
@@ -120,7 +135,9 @@ type MenuSectionFormRaw = { _id?: string; name?: string; items?: MenuItemForm[] 
     VenueLinkChipComponent,
     EventStageBarComponent,
     EventNotesLogComponent,
-    EventLogisticsPanelComponent
+    EventLogisticsPanelComponent,
+    MenuDesignSwitcherComponent,
+    TextareaAutoGrowDirective
   ],
   templateUrl: './menu-intelligence.page.html',
   styleUrl: './menu-intelligence.page.scss',
@@ -149,6 +166,11 @@ export class MenuIntelligencePage implements AfterViewInit, OnInit, OnDestroy {
   protected readonly pickerSearch_ = inject(MenuPickerSearchService)
   protected readonly menuPortions_ = inject(MenuPortionsService)
   private readonly menuEventSave_ = inject(MenuEventSaveService)
+  private readonly modules_ = inject(ModuleService)
+  private readonly menuDesigns_ = inject(MenuDesignDataService)
+  private readonly business_ = inject(BusinessService)
+  private readonly document_ = inject(DOCUMENT)
+  private readonly location_ = inject(Location)
 
   /** Bumped when form value changes so footer computeds re-run (form is not a signal). */
   private readonly formValueVersion_ = signal(0)
@@ -193,7 +215,42 @@ export class MenuIntelligencePage implements AfterViewInit, OnInit, OnDestroy {
     servingType: ['plated_course' as ServingType, Validators.required],
     guestCount: [50, [Validators.required, Validators.min(0)]],
     money: createMoneyGroup(this.fb),
-    sections: this.fb.array<FormGroup>([])
+    sections: this.fb.array<FormGroup>([]),
+    designId: [''],
+    subtitle: [''],
+    bottomNote: ['']
+  })
+  /** The printed texts the stored menu holds: an update merges, so one the chef cleared is sent as ''. */
+  private storedTexts_: (typeof PRINTED_TEXTS)[number][] = []
+
+  /** Plan 769: the design switcher, the designed sheet and the printed texts exist only with both modules. */
+  protected readonly designOn_ = computed(() => this.modules_.has('menu_design') && this.modules_.has('events'))
+  private readonly designsReady_ = signal(false)
+  private readonly designId_ = computed(() => {
+    this.formValueVersion_() // depend on form changes
+    return this.form_.controls.designId.value ?? ''
+  })
+  protected readonly designs_ = this.menuDesigns_.allDesigns_
+  /** The design the sheet wears; null = the plain paper look (module off, or the designs are not loaded). */
+  private readonly sheetDesign_ = computed(() => {
+    if (!this.designOn_() || !this.designsReady_()) return null
+    return sheetDesign({ designId: this.designId_() }, this.designs_(), this.business_.business_())
+  })
+  /** Everything the designed sheet draws; null with `sheetDesign_`. */
+  protected readonly sheet_ = computed(() => {
+    const design = this.sheetDesign_()
+    if (!design) return null
+    const { url, size, placement } = design.logo
+    return {
+      ...sheetStyleParts(design),
+      classes: sheetClasses(design),
+      dividerMark: dividerMark(design),
+      logo: placement === 'top' && url?.startsWith(DESIGN_IMAGE_PREFIX) ? { url, size } : null,
+      businessName: design.fixedTexts.businessName,
+      contactLine: design.fixedTexts.contactLine,
+      /** The stored design; null for the base design. */
+      stored: this.designs_().find((candidate) => candidate === design) ?? null
+    }
   })
 
   /** Inline-edit state for metadata fields */
@@ -242,6 +299,16 @@ export class MenuIntelligencePage implements AfterViewInit, OnInit, OnDestroy {
     this.form_.valueChanges
       .pipe(startWith(null), takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.formValueVersion_.update((v) => v + 1))
+
+    // Designs are asked for only once the modules are known to be on.
+    effect(() => {
+      if (this.designOn_()) untracked(() => void this.loadDesigns_())
+    })
+    effect(() => {
+      const design = this.sheetDesign_()
+      if (!design) return
+      for (const family of Object.values(design.fonts)) addMenuFontsLink(this.document_, [family])
+    })
 
     const id = this.route.snapshot.paramMap.get('id')
     if (id) {
@@ -341,6 +408,8 @@ export class MenuIntelligencePage implements AfterViewInit, OnInit, OnDestroy {
 
   private moveFocus(currentField: string, direction: number): void {
     const order: string[] = [...this.FOCUS_ORDER]
+    // The subtitle sits under the title, so it comes right after it.
+    if (this.designOn_()) order.splice(order.indexOf('name') + 1, 0, 'subtitle')
     if (this.sectionsArray.length > 0) order.push('section_0')
     const idx = order.indexOf(currentField)
     if (idx < 0) return
@@ -820,12 +889,48 @@ export class MenuIntelligencePage implements AfterViewInit, OnInit, OnDestroy {
     const event = this.menuEventSave_.prepareForSave(this.buildEventFromForm(), this.menuPlan_(), id)
     const now = Date.now()
     if (id) {
-      await this.menuEventData.updateMenuEvent({ ...event, _id: id, updatedAt: now })
+      const cleared = Object.fromEntries(this.storedTexts_.map((field) => [field, '']))
+      await this.menuEventData.updateMenuEvent({ ...cleared, ...event, _id: id, updatedAt: now })
     } else {
       const created = await this.menuEventData.addMenuEvent({ ...event, createdAt: now, updatedAt: now })
       this.editingId_.set(created._id)
     }
+    this.storedTexts_ = PRINTED_TEXTS.filter((field) => !!event[field])
     this.unsaved_.markSaved()
+  }
+
+  /** A failed load leaves the plain paper look and says so. */
+  private async loadDesigns_(): Promise<void> {
+    await this.menuDesigns_.ensureLoaded()
+    if (this.menuDesigns_.loadFailed_()) {
+      this.userMsg.onSetErrorMsg(this.translation.translate('menu_design_load_failed'))
+      return
+    }
+    this.designsReady_.set(true)
+  }
+
+  /** The menu wears the chosen design from now on ('' = the business default); saved with the menu. */
+  protected selectDesign(designId: string): void {
+    const control = this.form_.controls.designId
+    control.markAsDirty()
+    control.setValue(designId)
+  }
+
+  /** Saves the menu when it has changes, then opens the designer on the design the sheet wears. */
+  protected async openDesigner(): Promise<void> {
+    if (this.isSaving_()) return
+    const design = this.sheet_()?.stored
+    if (this.hasRealChanges()) {
+      let saved = false
+      await this.saving.withSaving(async () => {
+        saved = await this.saveAndWait()
+      })
+      if (!saved) return
+      // A menu saved here for the first time: "back" from the designer returns to it, not to an empty one.
+      const id = this.editingId_()
+      if (id && !this.route.snapshot.paramMap.get('id')) this.location_.replaceState(`/menu-intelligence/${id}`)
+    }
+    await this.router.navigate(design ? ['/menu-design', design._id] : ['/menu-design'])
   }
 
   protected toggleExportSheet(): void {
@@ -852,8 +957,12 @@ export class MenuIntelligencePage implements AfterViewInit, OnInit, OnDestroy {
       eventDate: event.eventDate || '',
       servingType: event.servingType,
       guestCount: event.guestCount,
-      money: moneyFormFromEvent(event)
+      money: moneyFormFromEvent(event),
+      designId: event.designId ?? '',
+      subtitle: event.subtitle ?? '',
+      bottomNote: event.bottomNote ?? ''
     })
+    this.storedTexts_ = PRINTED_TEXTS.filter((field) => !!event[field])
 
     this.sectionsArray.clear()
     event.sections.forEach((section) => {
@@ -950,7 +1059,13 @@ export class MenuIntelligencePage implements AfterViewInit, OnInit, OnDestroy {
       })
     }))
 
+    const subtitle = raw.subtitle?.trim()
+    const bottomNote = raw.bottomNote?.trim()
+
     return this.menuIntelligence.hydrateDerivedPortions({
+      ...(raw.designId ? { designId: raw.designId } : {}),
+      ...(subtitle ? { subtitle } : {}),
+      ...(bottomNote ? { bottomNote } : {}),
       _id: '',
       name: raw.name || 'Untitled Event',
       eventType: raw.eventType || '',

@@ -2768,6 +2768,11 @@
     "menu_design_font_search": "חיפוש גופן",
     "menu_design_font_suggested": "מומלצים",
     "menu_design_font_more": "כל שאר הגופנים",
-    "menu_design_font_no_match": "לא נמצא גופן בשם הזה"
+    "menu_design_font_no_match": "לא נמצא גופן בשם הזה",
+    "menu_design_switcher_label": "עיצוב התפריט",
+    "menu_design_edit_designs": "עריכת עיצובים",
+    "menu_design_base_name": "עיצוב בסיסי",
+    "menu_subtitle_placeholder": "כותרת משנה",
+    "menu_bottom_note_placeholder": "הערה בתחתית התפריט"
   }
 }
