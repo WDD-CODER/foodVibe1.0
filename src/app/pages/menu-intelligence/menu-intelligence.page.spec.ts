@@ -1,0 +1,320 @@
+import { Component, NO_ERRORS_SCHEMA, forwardRef, signal } from '@angular/core'
+import { ComponentFixture, TestBed } from '@angular/core/testing'
+import { ControlValueAccessor, FormGroup, NG_VALUE_ACCESSOR, ReactiveFormsModule } from '@angular/forms'
+import { ActivatedRoute, Router, convertToParamMap } from '@angular/router'
+import { LucideAngularModule, Palette } from 'lucide-angular'
+import { EMPTY } from 'rxjs'
+import { TextareaAutoGrowDirective } from '@directives/textarea-auto-grow.directive'
+import type { MenuDesign } from '@models/menu-design.model'
+import type { MenuEvent } from '@models/menu-event.model'
+import type { ModuleKey } from '@schemas/modules-pure'
+import { baseDesign } from '@schemas/menu-design/menu-base-templates'
+import { AddItemModalService } from '@services/add-item-modal.service'
+import { BusinessService } from '@services/business.service'
+import { ConfirmModalService } from '@services/confirm-modal.service'
+import { ExportService } from '@services/export.service'
+import { HeroFabService } from '@services/hero-fab.service'
+import { KitchenStateService } from '@services/kitchen-state.service'
+import { MenuDesignDataService } from '@services/menu-design-data.service'
+import { MenuEventDataService } from '@services/menu-event-data.service'
+import { MenuEventTypeService } from '@services/menu-event-type.service'
+import { MenuIntelligenceService } from '@services/menu-intelligence.service'
+import { MenuSectionCategoriesService } from '@services/menu-section-categories.service'
+import { MetadataRegistryService } from '@services/metadata-registry.service'
+import { ModuleService } from '@services/module.service'
+import { TranslationService } from '@services/translation.service'
+import { UserMsgService } from '@services/user-msg.service'
+import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
+import { AiMenuModalService } from 'src/app/shared/ai-menu-modal/ai-menu-modal.service'
+import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
+import { EventPlanService } from '../../core/engine/event-plan.service'
+import { MenuDesignSwitcherComponent } from './components/menu-design-switcher/menu-design-switcher.component'
+import { MenuIntelligencePage } from './menu-intelligence.page'
+import { MenuAiFlowService } from './services/menu-ai-flow.service'
+import { MenuEventSaveService } from './services/menu-event-save.service'
+import { MenuPickerSearchService } from './services/menu-picker-search.service'
+import { MenuPortionsService } from './services/menu-portions.service'
+
+/** Stands in for the serving-style dropdown, which only has to accept the form control. */
+@Component({
+  selector: 'app-custom-select',
+  standalone: true,
+  template: '',
+  providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => SelectStubComponent), multi: true }]
+})
+class SelectStubComponent implements ControlValueAccessor {
+  writeValue(): void {}
+  registerOnChange(): void {}
+  registerOnTouched(): void {}
+}
+
+/** The parts of the page these cases reach into. */
+interface PageUnderTest {
+  form_: FormGroup
+  buildEventFromForm(): Omit<MenuEvent, '_id'>
+  hasRealChanges(): boolean
+  saveAndWait(): Promise<boolean>
+  openDesigner(): Promise<void>
+}
+
+const design = (_id: string, name: string, createdAt: number): MenuDesign =>
+  ({
+    ...baseDesign('classic'),
+    fixedTexts: { businessName: 'Business ' + name, contactLine: 'Contact ' + name },
+    logo: { url: 'https://res.cloudinary.com/demo/logo.png', size: 'l', placement: 'top' },
+    _id,
+    name,
+    createdAt
+  }) as MenuDesign
+
+const storedEvent = (extra: Partial<MenuEvent> = {}): MenuEvent => ({
+  _id: 'ev1',
+  name: 'Dinner',
+  eventType: 'wedding',
+  servingType: 'plated_course',
+  guestCount: 40,
+  sections: [{ _id: 's1', name: 'starters', sortOrder: 1, items: [] }],
+  subtitle: 'A summer evening',
+  bottomNote: 'Prices include VAT',
+  ...extra
+})
+
+describe('MenuIntelligencePage — menu design (plan 769)', () => {
+  let fixture: ComponentFixture<MenuIntelligencePage>
+  let page: PageUnderTest
+  let userMsg: jasmine.SpyObj<UserMsgService>
+  let updateMenuEvent: jasmine.Spy
+  let navigate: jasmine.Spy
+  let ensureLoaded: jasmine.Spy
+
+  async function render(
+    options: { modules?: ModuleKey[]; event?: MenuEvent; loadFails?: boolean } = {}
+  ): Promise<void> {
+    const modules: ModuleKey[] = options.modules ?? ['events', 'menu_design']
+    const event = options.event ?? storedEvent()
+    const loadFailed = signal(false)
+    userMsg = jasmine.createSpyObj<UserMsgService>('UserMsgService', ['onSetErrorMsg', 'onSetSuccessMsg'])
+    updateMenuEvent = jasmine.createSpy('updateMenuEvent').and.callFake(async (saved: MenuEvent) => saved)
+    navigate = jasmine.createSpy('navigate').and.resolveTo(true)
+    ensureLoaded = jasmine.createSpy('ensureLoaded').and.callFake(async () => loadFailed.set(!!options.loadFails))
+
+    await TestBed.configureTestingModule({
+      imports: [MenuIntelligencePage, LucideAngularModule.pick({ ...TEST_LUCIDE_ICONS, Palette })],
+      providers: [
+        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({ id: event._id }) } } },
+        { provide: Router, useValue: { events: EMPTY, navigate } },
+        { provide: KitchenStateService, useValue: { recipes_: signal([]), products_: signal([]) } },
+        {
+          provide: MenuEventDataService,
+          useValue: { allMenuEvents_: signal([]), getMenuEventById: async () => event, updateMenuEvent }
+        },
+        { provide: MenuIntelligenceService, useValue: { hydrateDerivedPortions: (e: unknown) => e } },
+        { provide: UserMsgService, useValue: userMsg },
+        { provide: AddItemModalService, useValue: {} },
+        { provide: MetadataRegistryService, useValue: { allMenuTypes_: signal([]), getMenuTypeFields: () => [] } },
+        { provide: MenuSectionCategoriesService, useValue: { sectionCategories_: signal([]) } },
+        { provide: MenuEventTypeService, useValue: { allEventTypes_: signal([]) } },
+        { provide: EventPlanService, useValue: { planFor: () => ({}), costFor: () => ({ cost: 0 }) } },
+        { provide: ExportService, useValue: {} },
+        { provide: HeroFabService, useValue: { setPageActions: () => {}, clearPageActions: () => {} } },
+        { provide: ConfirmModalService, useValue: {} },
+        { provide: AiMenuModalService, useValue: {} },
+        { provide: MenuEventSaveService, useValue: { prepareForSave: (e: unknown) => e } },
+        { provide: TranslationService, useValue: { translate: (key: string) => key } },
+        { provide: ModuleService, useValue: { has: (key: ModuleKey) => modules.includes(key) } },
+        {
+          provide: MenuDesignDataService,
+          useValue: {
+            allDesigns_: signal([design('d1', 'Wedding', 1), design('d2', 'Lunch', 2)]),
+            loadFailed_: loadFailed,
+            ensureLoaded
+          }
+        },
+        { provide: BusinessService, useValue: { business_: signal({ menuDesign: { defaultDesignId: 'd2' } }) } }
+      ]
+    })
+      .overrideComponent(MenuIntelligencePage, {
+        set: {
+          // The page's own markup with only the pieces these cases read; the other children stay unknown tags.
+          imports: [
+            ReactiveFormsModule,
+            TranslatePipe,
+            TextareaAutoGrowDirective,
+            MenuDesignSwitcherComponent,
+            SelectStubComponent
+          ],
+          schemas: [NO_ERRORS_SCHEMA],
+          providers: [
+            { provide: MenuAiFlowService, useValue: { init: () => {} } },
+            { provide: MenuPickerSearchService, useValue: {} },
+            {
+              provide: MenuPortionsService,
+              useValue: { bind: () => {}, remember: () => {}, at: () => undefined, snapshots: () => ({}) }
+            }
+          ]
+        }
+      })
+      .compileComponents()
+
+    fixture = TestBed.createComponent(MenuIntelligencePage)
+    page = fixture.componentInstance as unknown as PageUnderTest
+    await settle()
+  }
+
+  async function settle(): Promise<void> {
+    for (let pass = 0; pass < 3; pass++) {
+      fixture.detectChanges()
+      await fixture.whenStable()
+    }
+    fixture.detectChanges()
+  }
+
+  const query = <T extends Element = HTMLElement>(selector: string): T | null =>
+    (fixture.nativeElement as HTMLElement).querySelector<T>(selector)
+  const paper = () => query('.paper')!
+  const switcher = () => query('[data-testid="menu-design-switcher"]')
+  const subtitleInput = () => query<HTMLInputElement>('#menu-focus-subtitle')
+  const noteBox = () => query<HTMLTextAreaElement>('.menu-bottom-note')
+
+  describe('with the menu_design module off', () => {
+    it('shows the plain sheet, no switcher and no printed texts, and asks for no designs', async () => {
+      await render({ modules: ['events'] })
+
+      expect(paper().classList).not.toContain('paper--designed')
+      expect(paper().getAttribute('style') ?? '').not.toContain('--md-')
+      expect(switcher()).toBeNull()
+      expect(subtitleInput()).toBeNull()
+      expect(noteBox()).toBeNull()
+      expect(query('.sheet-logo')).toBeNull()
+      expect(query('.info-menu-divider')!.textContent?.trim()).toBe('✦')
+      expect(ensureLoaded).not.toHaveBeenCalled()
+    })
+
+    it('keeps the stored design and texts in the saved menu', async () => {
+      await render({ modules: ['events'], event: storedEvent({ designId: 'd1' }) })
+
+      expect(page.buildEventFromForm()).toEqual(
+        jasmine.objectContaining({
+          designId: 'd1',
+          subtitle: 'A summer evening',
+          bottomNote: 'Prices include VAT'
+        })
+      )
+    })
+
+    it('needs the events module too', async () => {
+      await render({ modules: ['menu_design'] })
+
+      expect(paper().classList).not.toContain('paper--designed')
+      expect(subtitleInput()).toBeNull()
+      expect(ensureLoaded).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('with both modules on', () => {
+    it('paints the business default design on the sheet, with the switcher and both texts', async () => {
+      await render()
+
+      expect(paper().classList).toContain('paper')
+      expect(paper().classList).toContain('paper--designed')
+      expect(paper().classList).toContain('paper--frame-double')
+      expect(paper().style.getPropertyValue('--md-page')).toBe(baseDesign('classic').colors.page)
+      expect(paper().style.getPropertyValue('--paper-sheet')).toBe('var(--md-page)')
+      expect(query('.dish-list')!.style.getPropertyValue('--font-serif')).toBe('var(--md-font-dish)')
+      expect(query('.dish-list')!.style.getPropertyValue('--color-ink')).toBe('var(--md-text)')
+      expect(switcher()!.textContent?.trim()).toBe('Lunch')
+      expect(subtitleInput()).not.toBeNull()
+      expect(noteBox()).not.toBeNull()
+      expect(query('.sheet-logo')!.classList).toContain('sheet-logo--l')
+      expect(query('.sheet-business')!.textContent?.trim()).toBe('Business Lunch')
+      expect(query('.sheet-contact')!.textContent?.trim()).toBe('Contact Lunch')
+    })
+
+    it('loads each font of the design once', async () => {
+      await render()
+
+      const links = Array.from(document.head.querySelectorAll<HTMLLinkElement>('link[data-menu-fonts]'))
+      const families = links.flatMap((link) => link.getAttribute('data-menu-fonts')!.split('|'))
+      expect(families).toContain('Frank Ruhl Libre')
+      expect(families).toContain('David Libre')
+      expect(new Set(families).size).toBe(families.length)
+    })
+
+    it('loads the subtitle and bottom note from the event and writes them back', async () => {
+      await render()
+
+      expect(subtitleInput()!.value).toBe('A summer evening')
+      expect(noteBox()!.value).toBe('Prices include VAT')
+      const built = page.buildEventFromForm()
+      expect(built.subtitle).toBe('A summer evening')
+      expect(built.bottomNote).toBe('Prices include VAT')
+      expect(page.hasRealChanges()).toBeFalse()
+    })
+
+    it('writes neither text nor a design for a menu that has none', async () => {
+      await render({ event: storedEvent({ subtitle: undefined, bottomNote: undefined }) })
+
+      const built = page.buildEventFromForm()
+      expect('subtitle' in built).toBeFalse()
+      expect('bottomNote' in built).toBeFalse()
+      expect('designId' in built).toBeFalse()
+    })
+
+    it('sends a cleared text as empty, so the update does not keep the old one', async () => {
+      await render()
+      page.form_.patchValue({ subtitle: '' })
+
+      await page.saveAndWait()
+
+      expect(updateMenuEvent.calls.mostRecent().args[0]).toEqual(
+        jasmine.objectContaining({ subtitle: '', bottomNote: 'Prices include VAT' })
+      )
+    })
+
+    it('switching the design sets designId, repaints the sheet and marks the form dirty', async () => {
+      await render()
+      expect(page.form_.dirty).toBeFalse()
+
+      switcher()!.click()
+      await settle()
+      const rows = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('[role="option"]'))
+      rows.find((row) => row.textContent?.trim() === 'Wedding')!.click()
+      await settle()
+
+      expect(page.form_.get('designId')!.value).toBe('d1')
+      expect(page.form_.dirty).toBeTrue()
+      expect(page.hasRealChanges()).toBeTrue()
+      expect(page.buildEventFromForm().designId).toBe('d1')
+      expect(switcher()!.textContent?.trim()).toBe('Wedding')
+      expect(query('.sheet-business')!.textContent?.trim()).toBe('Business Wedding')
+    })
+
+    it('opens the designer on the worn design without saving an unchanged menu', async () => {
+      await render()
+
+      await page.openDesigner()
+
+      expect(updateMenuEvent).not.toHaveBeenCalled()
+      expect(navigate).toHaveBeenCalledWith(['/menu-design', 'd2'])
+    })
+
+    it('saves a changed menu before opening the designer', async () => {
+      await render()
+      page.form_.patchValue({ subtitle: 'New' })
+
+      await page.openDesigner()
+
+      expect(updateMenuEvent).toHaveBeenCalledBefore(navigate)
+      expect(navigate).toHaveBeenCalledWith(['/menu-design', 'd2'])
+    })
+
+    it('keeps the plain paper and shows an error when the designs cannot load', async () => {
+      await render({ loadFails: true })
+
+      expect(userMsg.onSetErrorMsg).toHaveBeenCalledWith('menu_design_load_failed')
+      expect(paper().classList).not.toContain('paper--designed')
+      expect(switcher()).toBeNull()
+      expect(subtitleInput()).not.toBeNull()
+    })
+  })
+})

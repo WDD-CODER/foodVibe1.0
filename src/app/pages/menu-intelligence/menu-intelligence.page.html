@@ -12,6 +12,14 @@
       <lucide-icon name="truck" [size]="16"></lucide-icon>
       {{ 'supplier_orders' | translatePipe }}
     </button>
+    @if (sheet_(); as sheet) {
+    <app-menu-design-switcher
+      [designs]="designs_()"
+      [current]="sheet.stored"
+      (picked)="selectDesign($event)"
+      (editChosen)="openDesigner()"
+    />
+    }
   </div>
 
   @if (editingId_()) {
@@ -24,9 +32,15 @@
 
   <!-- Paper in the middle of the screen -->
   <div class="paper-outer">
-    <div class="paper" [formGroup]="form_">
+    <div class="paper" [formGroup]="form_" [class]="sheet_()?.classes ?? ''" [style]="sheet_()?.paper">
       <div class="paper-inner">
         <div class="paper-ornament top"></div>
+
+        @if (sheet_(); as sheet) { @if (sheet.logo; as logo) {
+        <img class="sheet-logo" [class]="'sheet-logo--' + logo.size" [src]="logo.url" alt="" />
+        } @if (sheet.businessName) {
+        <p class="sheet-business" dir="auto">{{ sheet.businessName }}</p>
+        } }
 
         <!-- Tag line: event type · serving type -->
         <div class="event-tag-line">
@@ -87,6 +101,21 @@
           (keydown)="onMetaKeydown('name', $event)"
         />
 
+        @if (designOn_()) {
+        <input
+          id="menu-focus-subtitle"
+          type="text"
+          class="menu-subtitle-input"
+          formControlName="subtitle"
+          maxlength="120"
+          dir="auto"
+          [class.no-print]="!form_.value.subtitle"
+          [attr.aria-label]="'menu_subtitle_placeholder' | translatePipe"
+          [placeholder]="'menu_subtitle_placeholder' | translatePipe"
+          (keydown)="onMetaKeydown('subtitle', $event)"
+        />
+        }
+
         <!-- Meta line: guests · date -->
         <div class="event-meta-line">
           <span class="event-meta-chip event-meta-chip--guests">
@@ -141,14 +170,14 @@
         }
 
         <!-- Ornamental rule -->
-        <div class="info-menu-divider">✦</div>
+        <div class="info-menu-divider">{{ sheet_()?.dividerMark ?? '✦' }}</div>
 
         <!-- Sections: category looks like plain text; dropdown only on click -->
         <div class="sections-area" formArrayName="sections">
           @for (section of sectionControls_(); track section.get('_id')?.value; let sectionIndex = $index) {
           <div class="menu-section" [formGroupName]="sectionIndex">
             @if (sectionIndex > 0) {
-            <div class="section-divider">✦</div>
+            <div class="section-divider">{{ sheet_()?.dividerMark ?? '✦' }}</div>
             }
 
             <div class="section-header">
@@ -187,7 +216,7 @@
               </button>
             </div>
 
-            <div class="dish-list" formArrayName="items">
+            <div class="dish-list" formArrayName="items" [style]="sheet_()?.dishList">
               @for (item of getItemsArray(sectionIndex).controls; track $index; let itemIndex = $index) {
               <app-menu-dish-row
                 [class.no-print]="!item.get('recipeId')?.value && !item.get('unlinkedName')?.value"
@@ -231,6 +260,21 @@
         <button type="button" class="add-section-btn no-print" (click)="addSection()">
           + {{ 'menu_add_section' | translatePipe }}
         </button>
+
+        @if (designOn_()) {
+        <textarea
+          class="menu-bottom-note"
+          formControlName="bottomNote"
+          rows="1"
+          maxlength="300"
+          dir="auto"
+          [class.no-print]="!form_.value.bottomNote"
+          [attr.aria-label]="'menu_bottom_note_placeholder' | translatePipe"
+          [placeholder]="'menu_bottom_note_placeholder' | translatePipe"
+        ></textarea>
+        } @if (sheet_()?.contactLine; as contactLine) {
+        <p class="sheet-contact" dir="auto">{{ contactLine }}</p>
+        }
 
         <div class="paper-ornament bottom"></div>
       </div>

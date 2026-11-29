@@ -129,7 +129,7 @@ router.put('/logistics-hidden', verifyToken, async (req, res) => {
 })
 
 // PUT /api/v1/business/menu-design-default — the owner picks the design menus wear by default (plan 764). Only the caller's own business.
-router.put('/menu-design-default', verifyToken, async (req, res) => {
+router.put('/menu-design-default', verifyToken, requireModule('menu_design'), async (req, res) => {
   try {
     if (!assertCan(req, res, 'editSettings', { type: 'businesses' })) return
     const parsed = menuDesignDefaultInputSchema.safeParse(req.body)
