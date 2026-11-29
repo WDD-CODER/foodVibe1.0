@@ -1,6 +1,6 @@
 # Plan 777 — The menu sheet keeps its design: the plain look always on offer, each menu keeps its design, the picture never stretches
 
-Status: draft
+Status: done
 Depends-on: 769
 Track: code
 Snapshot: 3d39475dec57303957391d9cbadbc9a9a5da36dd
