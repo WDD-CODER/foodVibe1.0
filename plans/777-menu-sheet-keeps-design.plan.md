@@ -78,6 +78,11 @@ docs/menu-design/menu-design-map.md
 docs/workflow-kit/manifest.json
 docs/brain/component-families.md
 src/app/pages/breadcrumbs.md
+src/app/core/services/logistics-item-registry.service.spec.ts
+src/app/core/services/logistics-visible-items.parity.spec.ts
+src/app/core/services/module.service.spec.ts
+src/app/core/services/plan-snapshot.service.spec.ts
+src/app/core/services/trash.service.spec.ts
 ```
 
 ## Read Scope
