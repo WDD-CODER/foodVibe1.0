@@ -230,6 +230,18 @@ run md-3  769, 770   one run, in that order; starts only when 717 (house-style l
   design starts from `newDesign()` (classic, no frame, no divider, normal density, medium sizes) at
   `/menu-design/new`; the base-look popup and `?base=` are gone.
 
+- **E15 (777, changes C-SETTINGS, C-MENU-FIELDS, E9 and M2; Dandan 2026-11-29):** `'base'` (`BASE_DESIGN_ID`) is the
+  built-in plain look, `baseDesign('classic')`, as a menu's `designId` or as `defaultDesignId`. It is always the first
+  choice in the editor's switcher and the first row of the designs list (default action only). The default route
+  accepts it with no design lookup. A saved menu always carries the `designId` of the design its sheet wears, so a new
+  default reaches only menus saved afterwards; a menu stored without one wears the default until its next save (no
+  migration). In the app a menu is one long sheet: an image background with `imageFit: 'cover'` is drawn as a
+  nine-slice `border-image` (top and bottom 22% keep their shape, sides 8% repeat, only the calm middle grows, at
+  least one A4 page tall); the bottom note and contact line sit at the sheet's bottom edge. A tiled image, a texture
+  and a colour are unchanged.
+- **For plan 768 (PDF):** the document is split into A4 pages with the whole picture on every page and the bottom note
+  at the bottom of the last page. Plan 777 changed neither `renderMenuDocument` nor the designer preview.
+
 ## M10 — picture model and trial (plan 773)
 
 - Model and price, read from Google's docs on 2026-11-28: `gemini-3.1-flash-lite-image`, $0.25 per 1M input tokens,

@@ -736,6 +736,11 @@
 
 /* ---------- Designed sheet (plan 769): the menu design painted onto the paper ---------- */
 
+// Plan 777: a picture sheet measures its picture bands and its least height by this width (`cqi`).
+.paper-outer--picture {
+  container-type: inline-size;
+}
+
 .sheet-logo {
   display: block;
   max-inline-size: 80%;
@@ -777,6 +782,8 @@
 }
 
 .paper--designed {
+  display: flex;
+  flex-direction: column;
   color: var(--md-text);
   background: var(--md-bg);
   border: 0;
@@ -784,7 +791,15 @@
   print-color-adjust: exact;
 
   .paper-inner {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
     border: var(--md-frame-width) solid var(--md-border);
+  }
+
+  // Plan 777: the note and the contact line sit at the sheet's bottom edge, however short the menu is.
+  .sheet-footer {
+    margin-block-start: auto;
   }
 
   .menu-title-input {
@@ -886,5 +901,25 @@
     .paper-ornament::before {
       content: '• • •';
     }
+  }
+}
+
+// Plan 777: the picture is a nine-slice border image (its values come with the design); the veil lies over it, under
+// the words. The sheet's block padding is the picture's top and bottom bands, so nothing is added inside them.
+.paper.paper--picture {
+  border-style: solid;
+  border-width: 0;
+  border-radius: 0;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--md-veil);
+    pointer-events: none;
+  }
+
+  .paper-inner {
+    padding-block: 0;
   }
 }

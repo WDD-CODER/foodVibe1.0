@@ -78,6 +78,11 @@ docs/menu-design/menu-design-map.md
 docs/workflow-kit/manifest.json
 docs/brain/component-families.md
 src/app/pages/breadcrumbs.md
+src/app/core/services/logistics-item-registry.service.spec.ts
+src/app/core/services/logistics-visible-items.parity.spec.ts
+src/app/core/services/module.service.spec.ts
+src/app/core/services/plan-snapshot.service.spec.ts
+src/app/core/services/trash.service.spec.ts
 ```
 
 ## Read Scope
@@ -100,6 +105,8 @@ in-scope; offer `approved: <path>`; then append the path to the scope block abov
 - plain look as a fixed id `'base'` in `resolveMenuDesign` — family: helpers — rung: 1 — why: one more branch in the existing shared rule; the editor and the PDF keep one rule.
 - nine-slice sheet background (`sheetBackground` in `menu-design-sheet.util.ts`) — family: helpers — rung: 3 — why: next to `sheetStyle`; CSS `border-image` on the existing sheet, no new piece.
 - plain-look row on the designs list — family: list-page — rung: 1 — why: one more row of the existing list, without delete.
+- `.design-card--plain` and `.design-card__hint` — family: list-page — rung: 2 — why: the row's own layout of its name and hint, on the existing design card.
+- `.paper-outer--picture`, `.paper--picture` and `.sheet-footer` — family: menu-template — rung: 2 — why: page-local classes of the editor's designed sheet: the size container, the picture sheet and its bottom block.
 
 ## Adopt Check
 - none — why: CSS `border-image` and the existing shared helpers; no package.
@@ -142,12 +149,12 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`.
 
 ## Atomic Sub-tasks
 
-- [ ] A1: Make the plain look a fixed choice the rule and the server know — 'base' in resolveMenuDesign, the default route, tests — shared/schemas/menu-design/menu-resolve.ts, server/routes/business.js, server/test/business-menu-design.test.js, server/test/menu-design-schema.test.js
-- [ ] A2: Always offer the plain look in the palette button and on the designs list, and let it be the default — switcher options, list row, specs — src/app/pages/menu-intelligence/components/menu-design-switcher/**, src/app/pages/menu-design/menu-design-list.page.ts, src/app/pages/menu-design/menu-design-list.page.html
-- [ ] A3: Let every saved menu keep the design it wears so a new default only reaches new menus — designId always written, spec — src/app/pages/menu-intelligence/menu-intelligence.page.ts, src/app/pages/menu-intelligence/menu-intelligence.page.spec.ts
-- [ ] A4: Keep the picture's top and bottom at their size on a long menu and grow only the calm middle — nine-slice background, A4 minimum height, spec — src/app/pages/menu-intelligence/menu-design-sheet.util.ts, src/app/pages/menu-intelligence/_paper-ui.scss, src/app/pages/menu-intelligence/menu-design-sheet.util.spec.ts
-- [ ] A5: Pin the bottom note and contact line to the bottom edge of the sheet — column layout, spec — src/app/pages/menu-intelligence/menu-intelligence.page.html, src/app/pages/menu-intelligence/_paper-ui.scss
-- [ ] A6: Prove it in the running app and record the decisions — e2e 777-1, dictionary key, map — e2e/ui/777-1.spec.ts, public/assets/data/dictionary.json, docs/menu-design/menu-design-map.md
+- [x] A1: Make the plain look a fixed choice the rule and the server know — 'base' in resolveMenuDesign, the default route, tests — shared/schemas/menu-design/menu-resolve.ts, server/routes/business.js, server/test/business-menu-design.test.js, server/test/menu-design-schema.test.js
+- [x] A2: Always offer the plain look in the palette button and on the designs list, and let it be the default — switcher options, list row, specs — src/app/pages/menu-intelligence/components/menu-design-switcher/**, src/app/pages/menu-design/menu-design-list.page.ts, src/app/pages/menu-design/menu-design-list.page.html
+- [x] A3: Let every saved menu keep the design it wears so a new default only reaches new menus — designId always written, spec — src/app/pages/menu-intelligence/menu-intelligence.page.ts, src/app/pages/menu-intelligence/menu-intelligence.page.spec.ts
+- [x] A4: Keep the picture's top and bottom at their size on a long menu and grow only the calm middle — nine-slice background, A4 minimum height, spec — src/app/pages/menu-intelligence/menu-design-sheet.util.ts, src/app/pages/menu-intelligence/_paper-ui.scss, src/app/pages/menu-intelligence/menu-design-sheet.util.spec.ts
+- [x] A5: Pin the bottom note and contact line to the bottom edge of the sheet — column layout, spec — src/app/pages/menu-intelligence/menu-intelligence.page.html, src/app/pages/menu-intelligence/_paper-ui.scss
+- [x] A6: Prove it in the running app and record the decisions — e2e 777-1, dictionary key, map — e2e/ui/777-1.spec.ts, public/assets/data/dictionary.json, docs/menu-design/menu-design-map.md
 
 ## Technical Considerations
 - Dependencies: plan 769 (the designed sheet, switcher, subtitle and note).
@@ -164,3 +171,18 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`.
 
 ## Execution Notes
 - behaviour: a menu saved before this plan (no `designId`) keeps following the default until it is saved once; then it keeps that design.
+- behaviour: an image background with `imageFit: 'tile'` keeps its repeating tile (it never stretches), no nine-slice — reverse: drop the tile guard in `sheetPicture`.
+- behaviour: the sheet measures the picture's own shape in the browser for the band heights, and assumes A4 until then or when it cannot load — reverse: drop `measurePicture_`.
+- behaviour: the plain-look row has the default action only, no copy — reverse: add a duplicate button that saves `baseDesign('classic')` as a new design.
+- behaviour: a search filters the plain look by its name like any row (switcher and list), and the list count includes it — reverse: show it whatever the query.
+- behaviour: with no stored design the list shows the plain row (marked default) in place of the empty message and its button; the header's new-design button stays — reverse: restore the `menu_designs_empty` empty state (the dictionary key is kept, unused).
+- behaviour: the sheet's bottom ornament now sits above the bottom note and contact line, so those touch the bottom edge — reverse: move `.paper-ornament.bottom` after `.sheet-footer`.
+- P1 (designer preview) left to plan 768: the preview is drawn by `menu-template.ts`'s own document CSS, not by CSS shared with the editor's sheet, and that CSS is also the PDF's.
+- seen: e2e/ui/765-4.spec.ts:68 restores the old default only when it is a stored design's id, so a QA business whose default is `'base'` does not get it back.
+- `## Reuse Check` gained two rows naming the new page classes (kit-checks `reuse-undeclared`).
+- The `resolveMenuDesign` server tests are in `server/test/menu-design-template.test.js`, beside the existing ones.
+- e2e/ui/777-1.spec.ts: written, not run (`playwright test --list` → 1 test).
+- Evidence: `pnpm run build` → exit 0; `pnpm run lint` → exit 0 (0 errors, 69 warnings); `pnpm run test:ci` → exit 0, TOTAL: 2963 SUCCESS.
+- Evidence: `pnpm run test:server` → exit 0, Test Files 159 passed, Tests 2164 passed.
+- Evidence: kit-checks → `KIT_CHECKS: ok (6 checks)`; scope-check → `SCOPE: ok`; kit-manifest-check → ok, 0 unclassified.
+- Evidence: `log-query --since=plan-start --level=error` → `SKIP: no database configured` (no entries).

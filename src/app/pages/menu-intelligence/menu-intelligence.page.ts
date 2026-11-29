@@ -82,12 +82,20 @@ import { NumberBoxDirective } from '@directives/number-box.directive'
 import { StepHoldDirective } from 'src/app/shared/counter/step-hold.directive'
 import { refusalShownToUser } from 'src/app/core/utils/server-refusal.util'
 import { BusinessService } from '@services/business.service'
+import { BASE_DESIGN_ID } from '@schemas/menu-design/menu-resolve'
 import { MenuDesignDataService } from '@services/menu-design-data.service'
 import { ModuleService } from '@services/module.service'
 import { TextareaAutoGrowDirective } from '@directives/textarea-auto-grow.directive'
 import { addMenuFontsLink } from '@utils/menu-fonts-link.util'
 import { MenuDesignSwitcherComponent } from './components/menu-design-switcher/menu-design-switcher.component'
-import { dividerMark, sheetClasses, sheetDesign, sheetStyleParts } from './menu-design-sheet.util'
+import {
+  dividerMark,
+  measurePictureRatio,
+  sheetClasses,
+  sheetDesign,
+  sheetPicture,
+  sheetStyleParts
+} from './menu-design-sheet.util'
 
 type MenuItemForm = {
   recipeId: string
@@ -236,13 +244,23 @@ export class MenuIntelligencePage implements AfterViewInit, OnInit, OnDestroy {
     if (!this.designOn_() || !this.designsReady_()) return null
     return sheetDesign({ designId: this.designId_() }, this.designs_(), this.business_.business_())
   })
+  /** The address of the picture the sheet draws; null without one. */
+  private readonly pictureUrl_ = computed(() => {
+    const design = this.sheetDesign_()
+    return design ? (sheetPicture(design)?.url ?? null) : null
+  })
+  /** The last picture measured and its height over its width; until then the sheet assumes an A4 picture. */
+  private readonly pictureShape_ = signal<{ url: string; ratio: number } | null>(null)
   /** Everything the designed sheet draws; null with `sheetDesign_`. */
   protected readonly sheet_ = computed(() => {
     const design = this.sheetDesign_()
     if (!design) return null
     const { url, size, placement } = design.logo
+    const pictureUrl = this.pictureUrl_()
+    const shape = this.pictureShape_()
     return {
-      ...sheetStyleParts(design),
+      ...sheetStyleParts(design, shape && shape.url === pictureUrl ? shape.ratio : undefined),
+      hasPicture: !!pictureUrl,
       classes: sheetClasses(design),
       dividerMark: dividerMark(design),
       logo: placement === 'top' && url?.startsWith(DESIGN_IMAGE_PREFIX) ? { url, size } : null,
@@ -308,6 +326,10 @@ export class MenuIntelligencePage implements AfterViewInit, OnInit, OnDestroy {
       const design = this.sheetDesign_()
       if (!design) return
       for (const family of Object.values(design.fonts)) addMenuFontsLink(this.document_, [family])
+    })
+    effect(() => {
+      const url = this.pictureUrl_()
+      if (url) untracked(() => void this.measurePicture_(url))
     })
 
     const id = this.route.snapshot.paramMap.get('id')
@@ -896,7 +918,14 @@ export class MenuIntelligencePage implements AfterViewInit, OnInit, OnDestroy {
       this.editingId_.set(created._id)
     }
     this.storedTexts_ = PRINTED_TEXTS.filter((field) => !!event[field])
+    // The menu keeps the design it was saved with, also while this page stays open.
+    if (event.designId) this.form_.controls.designId.setValue(event.designId)
     this.unsaved_.markSaved()
+  }
+
+  private async measurePicture_(url: string): Promise<void> {
+    const ratio = await measurePictureRatio(url)
+    if (ratio) this.pictureShape_.set({ url, ratio })
   }
 
   /** A failed load leaves the plain paper look and says so. */
@@ -909,7 +938,7 @@ export class MenuIntelligencePage implements AfterViewInit, OnInit, OnDestroy {
     this.designsReady_.set(true)
   }
 
-  /** The menu wears the chosen design from now on ('' = the business default); saved with the menu. */
+  /** The menu wears the chosen design from now on (`'base'` = the plain look); saved with the menu. */
   protected selectDesign(designId: string): void {
     const control = this.form_.controls.designId
     control.markAsDirty()
@@ -1061,9 +1090,12 @@ export class MenuIntelligencePage implements AfterViewInit, OnInit, OnDestroy {
 
     const subtitle = raw.subtitle?.trim()
     const bottomNote = raw.bottomNote?.trim()
+    // A saved menu keeps the design the sheet wears; without a designed sheet it keeps what it has.
+    const sheet = this.sheet_()
+    const designId = sheet ? (sheet.stored?._id ?? BASE_DESIGN_ID) : raw.designId
 
     return this.menuIntelligence.hydrateDerivedPortions({
-      ...(raw.designId ? { designId: raw.designId } : {}),
+      ...(designId ? { designId } : {}),
       ...(subtitle ? { subtitle } : {}),
       ...(bottomNote ? { bottomNote } : {}),
       _id: '',

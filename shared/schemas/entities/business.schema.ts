@@ -80,6 +80,7 @@ export type LogisticsHiddenInput = z.infer<typeof logisticsHiddenInputSchema>
 
 /** Plan 764 (C-SETTINGS): the business's menu settings. The default design is one field, so setting it is one write. */
 export const businessMenuDesignSchema = z.strictObject({
+  /** A design's id, or `'base'` (plan 777) for the built-in plain look. */
   defaultDesignId: z.string().min(1).optional(),
   /** Platform admin only: leaves the "Powered by FoodVibe" line off. */
   hidePoweredBy: z.boolean()
