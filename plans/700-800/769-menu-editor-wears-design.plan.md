@@ -1,6 +1,6 @@
 # Plan 769 — Menu intelligence wears the design: design switcher, subtitle and note
 
-Status: draft
+Status: done
 Depends-on: 764, 765
 Track: code
 Snapshot: d34a01068fe2f1b28efd33b753b8a3f69aa8762b
