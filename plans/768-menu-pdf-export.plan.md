@@ -242,3 +242,4 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
   best-effort when the file store is configured.
 - behaviour: the previous stored PDF is deleted only after the new one is saved, so a failed export never loses the last good file.
 - behaviour: a menu's stored PDF is not deleted when the menu goes to the Trash or is purged; the next export or the business delete removes it.
+- Planner 2026-11-29 (Dandan, plan 777): the PDF splits the menu into A4 pages with the whole background picture on every page (never stretched or cropped to the content height); the bottom note and the contact line sit at the bottom edge of the last page; a menu with designId 'base' prints in the plain look.
