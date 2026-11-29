@@ -57,17 +57,32 @@ function rgba(hex: string, alpha: number): string {
   return `rgba(${red}, ${green}, ${blue}, ${alpha})`
 }
 
+export interface PagePicture {
+  /** A Cloudinary address, safe inside a CSS `url()`. */
+  url: string
+  /** The page color layer over the picture, as a CSS color; null when there is none. */
+  veil: string | null
+}
+
+/** The picture of an image background and its veil over `page`; null when the background draws no picture. */
+export function pagePicture(background: MenuDesignDraft['background'], page: string): PagePicture | null {
+  const url = background.kind === 'image' ? safeImageUrl(background.imageUrl) : null
+  if (!url) return null
+  const veil = Math.min(Math.max(Number(background.veil) || 0, 0), 0.8)
+  return { url, veil: veil > 0 ? rgba(page, veil) : null }
+}
+
 /** The CSS `background` value of the page: the layers on top, the page color last. */
 function pageBackground(background: MenuDesignDraft['background'], page: string): string {
   if (background.kind === 'texture') {
     const texture = MENU_TEXTURES.find(entry => entry.id === background.textureId)
     return texture ? `${texture.layers}, ${page}` : page
   }
-  const url = background.kind === 'image' ? safeImageUrl(background.imageUrl) : null
-  if (!url) return page
+  const picture = pagePicture(background, page)
+  if (!picture) return page
+  const { url, veil } = picture
   const layers: string[] = []
-  const veil = Math.min(Math.max(Number(background.veil) || 0, 0), 0.8)
-  if (veil > 0) layers.push(`linear-gradient(${rgba(page, veil)}, ${rgba(page, veil)})`)
+  if (veil) layers.push(`linear-gradient(${veil}, ${veil})`)
   layers.push(background.imageFit === 'tile' ? `url("${url}") repeat` : `url("${url}") center / cover no-repeat`)
   return [...layers, page].join(', ')
 }

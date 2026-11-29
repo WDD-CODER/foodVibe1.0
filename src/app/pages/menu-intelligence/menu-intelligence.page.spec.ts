@@ -87,9 +87,22 @@ describe('MenuIntelligencePage — menu design (plan 769)', () => {
   let navigate: jasmine.Spy
   let ensureLoaded: jasmine.Spy
 
+  const businessDoc = signal({ menuDesign: { defaultDesignId: 'd2' } })
+  /** A third design with a picture; the address answers nothing, so the sheet keeps the A4 picture shape. */
+  const pictured = {
+    ...design('d3', 'Picture', 3),
+    background: {
+      kind: 'image',
+      imageUrl: 'https://res.cloudinary.com/demo/image/upload/none-777.png',
+      imageFit: 'cover',
+      veil: 0.3
+    }
+  } as MenuDesign
+
   async function render(
-    options: { modules?: ModuleKey[]; event?: MenuEvent; loadFails?: boolean } = {}
+    options: { modules?: ModuleKey[]; event?: MenuEvent; loadFails?: boolean; defaultDesignId?: string } = {}
   ): Promise<void> {
+    businessDoc.set({ menuDesign: { defaultDesignId: options.defaultDesignId ?? 'd2' } })
     const modules: ModuleKey[] = options.modules ?? ['events', 'menu_design']
     const event = options.event ?? storedEvent()
     const loadFailed = signal(false)
@@ -125,12 +138,12 @@ describe('MenuIntelligencePage — menu design (plan 769)', () => {
         {
           provide: MenuDesignDataService,
           useValue: {
-            allDesigns_: signal([design('d1', 'Wedding', 1), design('d2', 'Lunch', 2)]),
+            allDesigns_: signal([design('d1', 'Wedding', 1), design('d2', 'Lunch', 2), pictured]),
             loadFailed_: loadFailed,
             ensureLoaded
           }
         },
-        { provide: BusinessService, useValue: { business_: signal({ menuDesign: { defaultDesignId: 'd2' } }) } }
+        { provide: BusinessService, useValue: { business_: businessDoc } }
       ]
     })
       .overrideComponent(MenuIntelligencePage, {
@@ -167,6 +180,15 @@ describe('MenuIntelligencePage — menu design (plan 769)', () => {
       await fixture.whenStable()
     }
     fixture.detectChanges()
+  }
+
+  /** Opens the switcher and picks the row of this name. */
+  async function pickDesign(name: string): Promise<void> {
+    switcher()!.click()
+    await settle()
+    const rows = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('[role="option"]'))
+    rows.find((row) => row.textContent?.trim() === name)!.click()
+    await settle()
   }
 
   const query = <T extends Element = HTMLElement>(selector: string): T | null =>
@@ -251,13 +273,66 @@ describe('MenuIntelligencePage — menu design (plan 769)', () => {
       expect(page.hasRealChanges()).toBeFalse()
     })
 
-    it('writes neither text nor a design for a menu that has none', async () => {
+    it('writes neither text for a menu that has none', async () => {
       await render({ event: storedEvent({ subtitle: undefined, bottomNote: undefined }) })
 
       const built = page.buildEventFromForm()
       expect('subtitle' in built).toBeFalse()
       expect('bottomNote' in built).toBeFalse()
-      expect('designId' in built).toBeFalse()
+    })
+
+    it('shows the current default on a menu without a design and writes it on save, without a change before', async () => {
+      await render()
+
+      expect(switcher()!.textContent?.trim()).toBe('Lunch')
+      expect(page.hasRealChanges()).toBeFalse()
+      expect(page.buildEventFromForm().designId).toBe('d2')
+    })
+
+    it('keeps the saved design when the default changes afterwards', async () => {
+      await render()
+      await page.saveAndWait()
+      expect(updateMenuEvent.calls.mostRecent().args[0]).toEqual(jasmine.objectContaining({ designId: 'd2' }))
+
+      businessDoc.set({ menuDesign: { defaultDesignId: 'd1' } })
+      await settle()
+
+      expect(switcher()!.textContent?.trim()).toBe('Lunch')
+      expect(page.buildEventFromForm().designId).toBe('d2')
+      expect(page.hasRealChanges()).toBeFalse()
+    })
+
+    it('writes the worn design in place of a deleted one', async () => {
+      await render({ event: storedEvent({ designId: 'gone' }) })
+
+      expect(page.buildEventFromForm().designId).toBe('d2')
+    })
+
+    it('writes base for a menu that wears the plain look', async () => {
+      await render({ event: storedEvent({ designId: 'base' }) })
+
+      expect(switcher()!.textContent?.trim()).toBe('menu_design_base_name')
+      expect(paper().classList).toContain('paper--designed')
+      expect(query('.sheet-business')).toBeNull()
+      expect(page.buildEventFromForm().designId).toBe('base')
+    })
+
+    it('writes base for a menu without a design when the default is the plain look', async () => {
+      await render({ defaultDesignId: 'base' })
+
+      expect(page.buildEventFromForm().designId).toBe('base')
+    })
+
+    it('puts the bottom note, then the contact line, last on the sheet', async () => {
+      await render()
+
+      const footer = query('.paper-inner')!.lastElementChild!
+      expect(footer.classList).toContain('sheet-footer')
+      expect(Array.from(footer.children).map((child) => child.className.split(' ')[0])).toEqual([
+        'menu-bottom-note',
+        'sheet-contact'
+      ])
+      expect(footer.querySelector('[data-testid="menu-bottom-note"]')).not.toBeNull()
     })
 
     it('sends a cleared text as empty, so the update does not keep the old one', async () => {
@@ -275,11 +350,7 @@ describe('MenuIntelligencePage — menu design (plan 769)', () => {
       await render()
       expect(page.form_.dirty).toBeFalse()
 
-      switcher()!.click()
-      await settle()
-      const rows = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('[role="option"]'))
-      rows.find((row) => row.textContent?.trim() === 'Wedding')!.click()
-      await settle()
+      await pickDesign('Wedding')
 
       expect(page.form_.get('designId')!.value).toBe('d1')
       expect(page.form_.dirty).toBeTrue()
@@ -287,6 +358,16 @@ describe('MenuIntelligencePage — menu design (plan 769)', () => {
       expect(page.buildEventFromForm().designId).toBe('d1')
       expect(switcher()!.textContent?.trim()).toBe('Wedding')
       expect(query('.sheet-business')!.textContent?.trim()).toBe('Business Wedding')
+    })
+
+    it('switching to the plain look writes base and marks the form dirty', async () => {
+      await render()
+
+      await pickDesign('menu_design_base_name')
+
+      expect(page.form_.dirty).toBeTrue()
+      expect(page.buildEventFromForm().designId).toBe('base')
+      expect(switcher()!.textContent?.trim()).toBe('menu_design_base_name')
     })
 
     it('opens the designer on the worn design without saving an unchanged menu', async () => {
@@ -306,6 +387,29 @@ describe('MenuIntelligencePage — menu design (plan 769)', () => {
 
       expect(updateMenuEvent).toHaveBeenCalledBefore(navigate)
       expect(navigate).toHaveBeenCalledWith(['/menu-design', 'd2'])
+    })
+
+    it('lays a picture over a sheet of at least an A4 page, with the bottom note on its bottom edge', async () => {
+      await render({ event: storedEvent({ designId: 'd3', bottomNote: 'Note' }) })
+      const host = fixture.nativeElement as HTMLElement
+      host.style.display = 'block'
+      host.style.inlineSize = '600px'
+      document.body.appendChild(host)
+      await settle()
+
+      const style = getComputedStyle(paper())
+      const box = paper().getBoundingClientRect()
+      const note = query('.sheet-contact')!.getBoundingClientRect()
+      expect(style.borderImageSource).toContain('none-777.png')
+      expect(style.borderImageRepeat).toBe('stretch round')
+      expect(parseFloat(style.borderImageWidth)).toBeCloseTo(box.width * 0.31114, 0)
+      expect(parseFloat(style.paddingBottom)).toBeCloseTo(box.width * 0.31114, 0)
+      expect(box.height).toBeGreaterThanOrEqual(box.width * 1.414)
+      expect(box.bottom - note.bottom).toBeGreaterThanOrEqual(0)
+      // The frame of the design lies between the last line and the bottom padding.
+      const frame = parseFloat(getComputedStyle(query('.paper-inner')!).borderBottomWidth)
+      expect(box.bottom - note.bottom).toBeLessThanOrEqual(parseFloat(style.paddingBottom) + frame + 1)
+      host.remove()
     })
 
     it('keeps the plain paper and shows an error when the designs cannot load', async () => {

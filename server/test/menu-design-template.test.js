@@ -254,6 +254,17 @@ describe('resolveMenuDesign', () => {
     expect(resolveMenuDesign({ designId: 'nope' }, [own, { ...standard, deletedAt: 5 }, { ...oldest, deletedAt: 5 }], business)).toBe(own)
   })
 
+  it('takes the classic base template for a menu that wears base, whatever the designs and the default', () => {
+    expect(resolveMenuDesign({ designId: 'base' }, designs, business)).toEqual(baseDesign('classic'))
+  })
+
+  it('takes the classic base template for a business default of base, over the live designs', () => {
+    const plain = { menuDesign: { defaultDesignId: 'base', hidePoweredBy: false } }
+    expect(resolveMenuDesign({}, designs, plain)).toEqual(baseDesign('classic'))
+    expect(resolveMenuDesign({ designId: 'nope' }, designs, plain)).toEqual(baseDesign('classic'))
+    expect(resolveMenuDesign({ designId: 'own' }, designs, plain)).toBe(own)
+  })
+
   it('takes the classic base template when there is no live design', () => {
     expect(resolveMenuDesign({ designId: 'own' }, [], business)).toEqual(baseDesign('classic'))
     expect(resolveMenuDesign(null, [{ ...own, deletedAt: 5 }], null)).toEqual(baseDesign('classic'))
