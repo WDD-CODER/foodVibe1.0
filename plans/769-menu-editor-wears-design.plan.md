@@ -116,6 +116,7 @@ e2e/ui/769-1.spec.ts
 e2e/ui/769-2.spec.ts
 e2e/ui/769-3.spec.ts
 docs/workflow-kit/manifest.json
+docs/brain/component-families.md
 ```
 
 ## Read Scope
