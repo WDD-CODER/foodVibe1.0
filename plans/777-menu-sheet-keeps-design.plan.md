@@ -105,6 +105,8 @@ in-scope; offer `approved: <path>`; then append the path to the scope block abov
 - plain look as a fixed id `'base'` in `resolveMenuDesign` — family: helpers — rung: 1 — why: one more branch in the existing shared rule; the editor and the PDF keep one rule.
 - nine-slice sheet background (`sheetBackground` in `menu-design-sheet.util.ts`) — family: helpers — rung: 3 — why: next to `sheetStyle`; CSS `border-image` on the existing sheet, no new piece.
 - plain-look row on the designs list — family: list-page — rung: 1 — why: one more row of the existing list, without delete.
+- `.design-card--plain` and `.design-card__hint` — family: list-page — rung: 2 — why: the row's own layout of its name and hint, on the existing design card.
+- `.paper-outer--picture`, `.paper--picture` and `.sheet-footer` — family: menu-template — rung: 2 — why: page-local classes of the editor's designed sheet: the size container, the picture sheet and its bottom block.
 
 ## Adopt Check
 - none — why: CSS `border-image` and the existing shared helpers; no package.
@@ -177,5 +179,10 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`.
 - behaviour: the sheet's bottom ornament now sits above the bottom note and contact line, so those touch the bottom edge — reverse: move `.paper-ornament.bottom` after `.sheet-footer`.
 - P1 (designer preview) left to plan 768: the preview is drawn by `menu-template.ts`'s own document CSS, not by CSS shared with the editor's sheet, and that CSS is also the PDF's.
 - seen: e2e/ui/765-4.spec.ts:68 restores the old default only when it is a stored design's id, so a QA business whose default is `'base'` does not get it back.
+- `## Reuse Check` gained two rows naming the new page classes (kit-checks `reuse-undeclared`).
 - The `resolveMenuDesign` server tests are in `server/test/menu-design-template.test.js`, beside the existing ones.
 - e2e/ui/777-1.spec.ts: written, not run (`playwright test --list` → 1 test).
+- Evidence: `pnpm run build` → exit 0; `pnpm run lint` → exit 0 (0 errors, 69 warnings); `pnpm run test:ci` → exit 0, TOTAL: 2963 SUCCESS.
+- Evidence: `pnpm run test:server` → exit 0, Test Files 159 passed, Tests 2164 passed.
+- Evidence: kit-checks → `KIT_CHECKS: ok (6 checks)`; scope-check → `SCOPE: ok`; kit-manifest-check → ok, 0 unclassified.
+- Evidence: `log-query --since=plan-start --level=error` → `SKIP: no database configured` (no entries).
