@@ -261,6 +261,24 @@ a 5-second timeout; a failed push is ignored; unset, nothing is sent. The report
 wall minutes, minutes per state, gate passes, the checks left out with the seconds they saved, and the asks;
 `node scripts/orch-state.mjs scorecard --run <name> [--from <project>]` prints it for any run, read-only.
 
+## The lite lane
+
+`/orchestrate-lite NNN` (`run-plans.mjs --lite`) runs small plans for a fraction of the full lane's cost, so a
+session never builds a small task with its own helper agents. Code: `scripts/lib/lite-lane.mjs`.
+
+- **The plan** says `Lane: lite` in its header (`.claude/references/lite-plan-template.md`: Goal, Done when, Read-Write
+  Scope, Architecture Impact, Cards). `--lite` and `Lane: lite` must agree: either one alone is a readiness problem.
+- **Limits** (readiness problems `lite limit: …`): at most 8 scope lines, each one file (no glob, no folder), none under
+  `security.sensitivePaths`, and the Architecture Impact only `INV-none` — so the builder starts on `models.build`.
+- **The gate**: the plan gate without `commands.test` / `commands.testCi` and without the `ciMirror` suites, plus the
+  related-tests line `related tests (<commands.testRelated>)` after build and lint: `<pm> run <commands.testRelated> --
+  <changed source files>` (the test runner's related-files mode, e.g. `vitest related --run`). No `testRelated` set: the
+  line passes with a note and the plan gate runs no tests. The final gate is unchanged (`orchestrator.finalGate`), so
+  the full suites run once per run.
+- **Failures**: one fix round on the same tier, then a park `promote: full lane — …`. A builder question of any kind (a
+  file outside the scope, a database write, a plan change) parks the same way. No judgment-tier builder ever starts
+  (INV-1 holds: no fresh builder runs below `models.judgment`, because none runs). The reviewer is unchanged.
+
 ## Live view
 
 For fleet's run panel (`mods/README.md`), the run also writes, in the run's folder (local and git-ignored; nothing
