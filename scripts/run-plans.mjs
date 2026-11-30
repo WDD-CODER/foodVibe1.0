@@ -54,7 +54,7 @@ import { runOrder, unitsOf, afterPark, blockedBy } from './lib/run-order.mjs'
 import { planBranch, planBranchProblem, runNameProblem, startTier, humanOnlyAsk, ASK_KINDS, askCard, ASK_ID_RE, failingLines, NO_PLAN_FILE_NOTE } from './lib/orch-run.mjs'
 import { readinessAsks } from './lib/readiness-asks.mjs'
 import { splitBuilderChecks } from './lib/builder-tests.mjs'
-import { ensureEnv, failingTree, depFolders, retryGit, dropScopeCommitsOnRef } from './lib/orch-folders.mjs'
+import { ensureEnv, failingTree, depFolders, retryGit, dropScopeCommitsOnRef, repairWorktree, sleepSync } from './lib/orch-folders.mjs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const ROOT = resolve(__dirname, '..')
@@ -390,12 +390,13 @@ const b64 = (s) => Buffer.from(String(s), 'utf8').toString('base64')
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 const lastLine = (s) => String(s ?? '').split('\n').map((l) => l.trim()).filter(Boolean).pop() ?? ''
 // git fetch and git push retry on a transient error (incorrect old value, cannot lock ref, a network error): 3 runs, 5 s apart.
-const git = (cwd, ...a) => retryGit(cwd, a, {
-  exec: (c, args) => {
-    const r = spawnSync('git', args, { cwd: c, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 })
-    return { status: r.status ?? 1, out: String(r.stdout ?? '').trim(), err: String(r.stderr ?? '').trim() }
-  },
-})
+// A git that could not start, or was killed, has no stderr: retryGit puts the reason in err (withStartFailure).
+const spawnGit = (c, args) => {
+  const r = spawnSync('git', args, { cwd: c, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 })
+  return { status: r.status, out: String(r.stdout ?? '').trim(), err: String(r.stderr ?? '').trim(), error: r.error, signal: r.signal }
+}
+const gitWith = (exec) => (cwd, ...a) => retryGit(cwd, a, { exec })
+const git = gitWith(spawnGit)
 const node = (script, args, cwd = ROOT, timeoutMs = 10 * 60_000) => {
   const r = spawnSync(process.execPath, [join(ROOT, 'scripts', script), ...args], { cwd, encoding: 'utf8', timeout: timeoutMs, maxBuffer: 64 * 1024 * 1024 })
   return { status: r.status ?? 1, out: `${r.stdout ?? ''}${r.stderr ?? ''}`, stdout: String(r.stdout ?? '') }
@@ -867,7 +868,7 @@ async function main() {
   for (const nnn of all) {
     const paths = lint[nnn].askedPaths ?? []
     if (!paths.length) continue
-    const s = extendScope({ mergeFolder, runBranch: RUN_BRANCH, planPath: lint[nnn].path, paths, id: `${nnn}-readiness`, run: RUN, nnn })
+    const s = extendScope({ mergeFolder, runBranch: RUN_BRANCH, planPath: lint[nnn].path, paths, id: `${nnn}-readiness`, run: RUN, nnn, root: ROOT })
     say(s.ok ? `RUN_PLANS: plan ${nnn} — scope extended by the readiness question: ${s.added.join(', ') || 'already listed'}` : `RUN_PLANS: plan ${nnn} — the readiness scope lines could not be written: ${s.error}`)
     if (s.ok && lint[nnn].readinessByAdvisor) readinessDecided.push({ nnn, added: s.added, paths })
     // The advisor's answer could not be written: the builder will raise the same files as a scope ask mid-run.
@@ -1022,7 +1023,7 @@ async function main() {
     }
     // A plan saved on main after the run branch was cut: copied onto the run branch before its folder is made.
     if (!finalFix && !o.noAdvisor) {
-      const cp = await serial(() => copyPlanToRun({ mergeFolder, runBranch: RUN_BRANCH, planPath: l.path, nnn }))
+      const cp = await serial(() => copyPlanToRun({ mergeFolder, runBranch: RUN_BRANCH, planPath: l.path, nnn, root: ROOT }))
       if (!cp.ok) note(`plan file not copied from ${MAIN}: ${cp.error}`, nnn)
       else if (cp.copied) decided({ plan: nnn, kind: 'plan file copied', what: `${l.path} was on ${MAIN} but not on ${RUN_BRANCH}: the run copied it there (one commit) instead of asking`, why: 'the plan was saved after the run branch was cut', undo: 'nothing to undo: the same file as on main' })
     }
@@ -1480,7 +1481,7 @@ async function main() {
     if (/^park:/i.test(ans.answer)) return endAsk(nnn, a, `answered: park (by the ${ans.by})`)
     const paths = a.ask.kind === 'scope' ? scopePaths(ans.answer) : []
     if (paths.length) {
-      const s = await serial(() => extendScope({ mergeFolder, runBranch: RUN_BRANCH, planPath: lint[nnn].path, paths, id: a.ask.id, run: RUN, nnn }))
+      const s = await serial(() => extendScope({ mergeFolder, runBranch: RUN_BRANCH, planPath: lint[nnn].path, paths, id: a.ask.id, run: RUN, nnn, root: ROOT }))
       if (!s.ok) return endAsk(nnn, a, `answered, but the scope could not be extended: ${s.error}`)
       if (s.added.length) note(`scope of plan ${nnn} extended on ${RUN_BRANCH} by the answer to ${a.ask.id}: ${s.added.join(', ')}`, nnn)
     }
@@ -1793,6 +1794,38 @@ function mergeChecksOf(checks) {
   return build ? [build] : []
 }
 
+const FF_RETRY_MS = 5000
+/**
+ * The merge folder as extendScope and copyPlanToRun use it. `repair` makes a folder git no longer lists again, on the
+ * run branch (repairWorktree; nothing without `root`), and installs its packages. `fastForward` moves it to origin's run
+ * branch; a git that failed to start, or failed without a word (a real refusal always prints), waits 5 s, repairs and
+ * tries once more. `failure` is the sentence for a fast-forward that is still not ok.
+ */
+function mergeFolderSteps({ root, mergeFolder, runBranch, g, sleep }) {
+  let broken = ''
+  const repair = () => {
+    const r = repairWorktree(root, mergeFolder, runBranch)
+    broken = r.ok ? '' : ` — the merge folder could not be repaired: ${r.error}`
+    if (!r.repaired) return
+    say(`RUN_PLANS: ${r.line}`)
+    for (const line of ensureEnv({ folder: mergeFolder, serverRoot: SERVER_ROOT, pm: PM }).lines) say(`RUN_PLANS: ${line}`)
+  }
+  const merge = () => g(mergeFolder, 'merge', '--quiet', '--ff-only', `origin/${runBranch}`)
+  const fastForward = () => {
+    const first = merge()
+    if (first.status === 0 || (!first.startError && first.err)) return first
+    sleep(FF_RETRY_MS)
+    repair()
+    g(mergeFolder, 'fetch', '--quiet', 'origin')
+    return merge()
+  }
+  const failure = (ff) => {
+    const why = `${lastLine(ff.err) || `git merge exit ${ff.status}, no error output`}${broken}`
+    return ff.startError ? `git merge --ff-only origin/${runBranch} did not run in the merge folder: ${why}` : `the merge folder does not fast-forward to origin/${runBranch}: ${why}`
+  }
+  return { repair, fastForward, failure }
+}
+
 const SCOPE_PUSH_TRIES = 3
 /**
  * A scope answer's paths, added to the plan's ```scope block on the run branch before the plan resumes: one commit in
@@ -1800,15 +1833,22 @@ const SCOPE_PUSH_TRIES = 3
  * One owner for the line (K8): a line origin already holds gets no commit of the run; a push that loses a race (the
  * Planner pushed meanwhile) drops the local commit and tries again on the new origin, up to SCOPE_PUSH_TRIES times; a
  * leftover local scope commit whose lines origin holds is dropped (dropScopeCommitsOnRef) instead of blocking.
+ * With `root`, a merge folder git no longer lists is made again first (mergeFolderSteps). `exec` and `sleep` are
+ * injectable for tests.
  */
-export function extendScope({ mergeFolder, runBranch, planPath, paths, id, run, nnn }) {
+export function extendScope({ mergeFolder, runBranch, planPath, paths, id, run, nnn, root = null, exec = spawnGit, sleep = sleepSync }) {
+  const git = gitWith(exec)
+  const steps = mergeFolderSteps({ root, mergeFolder, runBranch, g: git, sleep })
   let error = ''
   for (let attempt = 1; attempt <= SCOPE_PUSH_TRIES; attempt++) {
+    steps.repair()
     git(mergeFolder, 'fetch', '--quiet', 'origin')
-    const ff = git(mergeFolder, 'merge', '--quiet', '--ff-only', `origin/${runBranch}`)
+    const ff = steps.fastForward()
     if (ff.status !== 0) {
+      // A merge that never ran says nothing about the folder's commits.
+      if (ff.startError) return { ok: false, error: steps.failure(ff) }
       const d = dropScopeCommitsOnRef(mergeFolder, `origin/${runBranch}`)
-      if (!d.ok) return { ok: false, error: `the merge folder does not fast-forward to origin/${runBranch}: ${lastLine(ff.err)} (${d.why})` }
+      if (!d.ok) return { ok: false, error: `${steps.failure(ff)} (${d.why})` }
     }
     const file = join(mergeFolder, planPath)
     if (!existsSync(file)) return { ok: false, error: `${planPath} is not on ${runBranch}` }
@@ -1834,13 +1874,16 @@ export function extendScope({ mergeFolder, runBranch, planPath, paths, id, run, 
  * instead of a builder asking for it. { ok, copied } — copied false when the run branch already has it or
  * main does not.
  */
-export function copyPlanToRun({ mergeFolder, runBranch, planPath, main = MAIN, nnn }) {
+export function copyPlanToRun({ mergeFolder, runBranch, planPath, main = MAIN, nnn, root = null, exec = spawnGit, sleep = sleepSync }) {
+  const git = gitWith(exec)
+  const steps = mergeFolderSteps({ root, mergeFolder, runBranch, g: git, sleep })
+  steps.repair()
   git(mergeFolder, 'fetch', '--quiet', 'origin')
   if (git(mergeFolder, 'cat-file', '-e', `origin/${runBranch}:${planPath}`).status === 0) return { ok: true, copied: false }
   const onMain = git(mergeFolder, 'show', `origin/${main}:${planPath}`)
   if (onMain.status !== 0) return { ok: true, copied: false }
-  const ff = git(mergeFolder, 'merge', '--quiet', '--ff-only', `origin/${runBranch}`)
-  if (ff.status !== 0) return { ok: false, error: `the merge folder does not fast-forward to origin/${runBranch}: ${lastLine(ff.err)}` }
+  const ff = steps.fastForward()
+  if (ff.status !== 0) return { ok: false, error: steps.failure(ff) }
   const file = join(mergeFolder, planPath)
   mkdirSync(dirname(file), { recursive: true })
   writeFileSync(file, `${onMain.out}\n`)

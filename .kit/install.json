@@ -1,10 +1,10 @@
 {
   "kit": {
-    "version": "3.11.0"
+    "version": "3.11.1"
   },
   "source": "github:WDD-CODER/ai-workflow-kit",
-  "ref": "v3.11.0",
-  "commit": "e88b828b067703a7675a3513d34dde8b6c41c041",
+  "ref": "v3.11.1",
+  "commit": "d005df5c3bf59f3a2680eb46cdd22ee4d9d61586",
   "packs": [
     "angular",
     "node-express"
@@ -118,7 +118,7 @@
       "source": "core/.claude/commands/orchestrate-lite.md"
     },
     ".claude/commands/orchestrate.md": {
-      "sha256": "bdd52414149f9e3ce2c9a9ec27c66ba7aafcc223e9eba9837fc99bb3da76898d",
+      "sha256": "b022b9c05c97728824f395784a9baa31fd26f851d12215cfdb1e41f2f269f89a",
       "kind": "managed",
       "source": "core/.claude/commands/orchestrate.md"
     },
@@ -658,7 +658,7 @@
       "source": "core/docs/agent/model-routing.md"
     },
     "docs/agent/orchestrator.md": {
-      "sha256": "627032b04a387c2056996d0624df0e6d626eff14601981c9b2532487e3477e98",
+      "sha256": "b3c7551ce72f9471d247c16a1d58f96b2f2eb5ad4bc0ccb6560ee6f2e090cd49",
       "kind": "managed",
       "source": "core/docs/agent/orchestrator.md"
     },
@@ -1143,7 +1143,7 @@
       "source": "core/scripts/lib/notify.mjs"
     },
     "scripts/lib/orch-folders.mjs": {
-      "sha256": "6a5fec9d01cacf1d6745838f4e307cdfb3415f46cf222c58771d099fd62d5f9d",
+      "sha256": "d24296e7501ec80a2dddfa06d9d69d87144fec4b128b0a688788fe054fb3ff0a",
       "kind": "managed",
       "source": "core/scripts/lib/orch-folders.mjs"
     },
@@ -1303,7 +1303,7 @@
       "source": "core/scripts/orch-preflight.mjs"
     },
     "scripts/orch-state.mjs": {
-      "sha256": "2a89e78d94681a81c9446f858cd23280f963a34769232061ffe8d4b4b5d7f091",
+      "sha256": "b54d439e415549fda2b946b64480db1a02c431a7ae69cd6e8fab2d5883b037af",
       "kind": "managed",
       "source": "core/scripts/orch-state.mjs"
     },
@@ -1392,8 +1392,13 @@
       "kind": "managed",
       "source": "core/scripts/reuse-scan.mjs"
     },
+    "scripts/run-asks-hook.mjs": {
+      "sha256": "d1a092fd88844215d5c4f608ffcfc63f2403b1ebbf949fe1266ccf42115df70d",
+      "kind": "managed",
+      "source": "core/scripts/run-asks-hook.mjs"
+    },
     "scripts/run-plans.mjs": {
-      "sha256": "26d02543fa3e6448f347cb1f1f04baafe4aadb998dc16d4472ca1ff1c7a3d56a",
+      "sha256": "156a6874f7f948814979ee0064fb97000a9b12b8e1c893a3be5586877aa4ba01",
       "kind": "managed",
       "source": "core/scripts/run-plans.mjs"
     },
@@ -1582,7 +1587,7 @@
       "base": ".kit/base/.claude/references/prd-template.md.base"
     },
     ".claude/settings.json": {
-      "sha256": "9ac9193a39882d54a66a39369a49264f2ff6d328f5dd0b41deca04246d43c8bd",
+      "sha256": "948afea97f3672dc9baa5e42a04cf957d08c1f0a120861ed5aa3684bdd00ed4a",
       "base": ".kit/base/.claude/settings.json.base"
     },
     ".claude/skills/angularComponentStructure/SKILL.md": {
