@@ -43,7 +43,8 @@ import { isSensitive } from './ship-prep.mjs'
 import { adviseAsk, advisorOff, weakenedTest, scopePathProblem, ADVISOR_MAX_PATHS } from './lib/ask-advisor.mjs'
 import { applyStaged, stagedFiles } from './lib/staged-claude.mjs'
 import { notifyHuman } from './lib/notify.mjs'
-import { gateCommands, runGate, scopeCheck, scopeMarker, TREE_PASSES_FILE, treeOf, readTreePasses, recordTreePasses, sameTreeSplit } from './lib/plan-gate.mjs'
+import { liteProblems, liteChecks, liteAfterFailure, LITE_FIX_ROUNDS, PROMOTE } from './lib/lite-lane.mjs'
+import { gateCommands, runGate, scopeCheck, scopeMarker, relatedMarker, relatedTests, TREE_PASSES_FILE, treeOf, readTreePasses, recordTreePasses, sameTreeSplit } from './lib/plan-gate.mjs'
 import { selectGate, entryOf, readCache, writeCache, cacheFileOf } from './lib/gate-select.mjs'
 import { createLive } from './lib/run-live.mjs'
 import { readContract, unansweredProposed, repeatedBehaviours } from './lib/product-defaults.mjs'
@@ -61,6 +62,8 @@ const MODELS = { build: "sonnet", judgment: "opus" }
 const RUN_PREFIX = "orch/"
 const PM = "pnpm" === 'pnpm' ? 'pnpm' : 'npm'
 const COMMANDS = { build: "build", lint: "lint", test: "test:ci", testCi: "" }
+// The lite lane's test script: the test runner's related-files mode, given the changed files. '' = none.
+const TEST_RELATED = typeof "" === 'string' ? "" : ''
 const PREPARE = [{"missing":"server/generated/schemas","script":"build:schemas","in":"."}]
 const CI_MIRROR = ["node scripts/override-check.mjs","pnpm run lint:icons","pnpm run lint:no-native-select","node scripts/plan-ledger-check.mjs","node scripts/breadcrumbs-check.mjs","node scripts/ci-scope-check.mjs --checkout-branch"]
 // [{ command, touches }]: the test script and plan-own [auto] commands a gate may skip (test script) or reuse (both)
@@ -419,6 +422,7 @@ function parseArgs(argv) {
     else if (k === '--dry-run') o.dryRun = true
     else if (k === '--approve-asks') o.approveAsks = true
     else if (k === '--no-advisor') o.noAdvisor = true
+    else if (k === '--lite') o.lite = true
     else if (k === '--concurrency') o.concurrency = Number(val())
     else if (k === '--db') o.db = val()
     else if (k === '--claude') o.claude = val()
@@ -540,10 +544,23 @@ function lintPlan(nnn, path, runBranch, { statuses = null, opts = null, runPlans
   const mirror = ciMirrorChecks(CI_MIRROR, Object.keys(npmScripts()), { manifest: hasManifest })
   const own = extra.filter((c) => !missing.some((f) => checkFilesOf(c).includes(f)))
   const gateOpts = { prepare: PREPARE, pm: PM, ...COMMANDS, kitRoot: ROOT, manifest: hasManifest, scope: { base: `origin/${runBranch}`, plan: path }, kitChecks: existsSync(join(ROOT, 'scripts', 'kit-checks.mjs')) }
-  const checks = gateCommands({ ...gateOpts, ciMirror: mirror, extra: own })
+  let checks = gateCommands({ ...gateOpts, ciMirror: mirror, extra: own })
   // `always` = what runs whatever the diff changed (the project checks and the plan's own [auto] commands); `mirror` = what the diff picks from.
-  const always = [...gateCommands({ ...gateOpts, extra: own })]
-  return { nnn, path, askedPaths: approved ? ra.paths : [], readinessByAdvisor: advisorYes, mirror, always, own, title: (/^#\s+(.*)$/m.exec(text)?.[1] ?? '').trim(), branch, lines, problems, notes, dropped, checks, start: startTier(text), reviewerMode: opt.reviewerMode, ready: problems.length === 0 }
+  let always = [...gateCommands({ ...gateOpts, extra: own })]
+  // The lite lane (lib/lite-lane.mjs): --lite and the plan's Lane: lite agree and the plan keeps the lite
+  // limits; its gate runs the related tests instead of the project suites and the ciMirror (the final gate runs those).
+  const liteWhy = liteProblems({ planText: text, lite: Boolean(opts?.lite), isSensitive })
+  problems.push(...liteWhy)
+  const lite = Boolean(opts?.lite)
+  if (lite) {
+    const drop = [scriptCommandOf('test'), scriptCommandOf('testCi')].filter((c) => c && !own.includes(c))
+    const mirrorLines = mirror.map((e) => (e && typeof e === 'object' ? e.command : e)).filter((c) => !own.includes(c))
+    const related = relatedMarker(TEST_RELATED)
+    checks = liteChecks(checks, { drop, mirror: mirrorLines, related })
+    always = liteChecks(always, { drop, mirror: mirrorLines, related })
+    lines.push(`lane: lite${liteWhy.length ? ` — ${liteWhy.length} lite limit problem(s)` : ''} · gate: ${checks.join(' · ')} · ${LITE_FIX_ROUNDS} fix round, then ${PROMOTE}`)
+  }
+  return { nnn, path, lite, askedPaths: approved ? ra.paths : [], readinessByAdvisor: advisorYes, mirror: lite ? [] : mirror, always, own, title: (/^#\s+(.*)$/m.exec(text)?.[1] ?? '').trim(), branch, lines, problems, notes, dropped, checks, start: startTier(text), reviewerMode: opt.reviewerMode, ready: problems.length === 0 }
 }
 
 /**
@@ -1137,6 +1154,9 @@ async function main() {
       // names its kind, and a judgment-tier ESCALATE. A build-tier ESCALATE with no kind still gets the judgment builder.
       const q = b.ok ? builderAsk(result) : null
       const proposal = result?.planChange?.why ? { proposal: String(result.planChange.why).slice(0, 600) } : {}
+      // A lite plan that needs more than it holds (a file outside its scope, a database write, a plan change, any
+      // question) never grows: it parks for the full lane.
+      if (l.lite && b.ok && (q || result?.planChange?.needed === true)) return park(`${PROMOTE} — ${String(result?.blocker ?? result?.planChange?.why ?? 'the builder asked a question').slice(0, 300)}`)
       if (q && isScopeEscalation(result)) return ask(`replan needed: ${String(result.blocker ?? result.planChange?.why ?? '').slice(0, 300) || 'a file outside the scope'}`, q, proposal)
       if (!b.ok) failure = { why: `builder: ${b.error}`, escalate: true }
       else if (result && ctx.tier === 'judgment' && result.planChange?.needed === true) return ask(`replan needed: ${String(result.planChange.why ?? '').slice(0, 240) || '(no reason given)'}`, q ?? { kind: 'unstated', stated: false, question: String(result.planChange.why ?? 'the plan cannot hold as written') }, proposal)
@@ -1162,6 +1182,8 @@ async function main() {
         const onBase = git(ROOT, 'show', `${base}:${l.path}`)
         const planText = onBase.status === 0 ? onBase.out : readFileSync(join(ROOT, l.path), 'utf8')
         const builtins = { [scopeMarker(base, l.path)]: () => scopeCheck({ folder: wt, base, planText, planPath: l.path, hotspots: HOTSPOTS, upstream: UPSTREAM }) }
+        // A lite plan's related tests: the changed source files against the run branch (slow: it runs after build and lint).
+        if (l.lite) builtins[relatedMarker(TEST_RELATED)] = Object.assign(() => relatedTests({ folder: wt, base, pm: PM, script: TEST_RELATED, timeoutMs: GATE_TIMEOUT_MIN * 60_000 }), { slow: true })
         // A promised [auto] Done-when item the builder reports as not done never reaches the merge. A [ui] item it
         // reports as not done is a spec written but not run (its folder has no app and no QA login): a note and an
         // unchecked card for the Human, never a failure, a fix round or a tier change.
@@ -1293,6 +1315,18 @@ async function main() {
       setPlan(nnn, { round: ctx.round, 'round-cause': `round ${ctx.round + 1}: ${String(failure.why).slice(0, 280)}` })
       // The run's own technical questions: the park is recommended, a retry is the other option.
       const evidence = { check: String(failure.check ?? failure.why).slice(0, 200), tail: String(failure.tail ?? failure.why).split(/\r?\n/).slice(-20).join('\n').slice(0, 2000), ...(result?.planChange?.why ? { proposal: String(result.planChange.why).slice(0, 600) } : {}) }
+      // A lite plan: its one fix round on the same tier, then a park for the full lane — never the judgment builder (INV-1
+      // holds: no fresh builder runs below models.judgment, because none runs).
+      if (l.lite) {
+        if (liteAfterFailure({ round: ctx.round }) === 'park') return park(`${PROMOTE} — still failing after ${LITE_FIX_ROUNDS} fix round: ${String(failure.why).slice(0, 300)}`)
+        ctx.lastWhy = why
+        ctx.round += 1
+        ctx.bounced = false
+        ctx.findings = failure.findings ?? []
+        ctx.mode = 'fix'
+        note(`lite lane: fix round ${ctx.round} of ${LITE_FIX_ROUNDS}: ${String(failure.why).slice(0, 200)}`, nnn)
+        continue
+      }
       if (why === ctx.lastWhy) return ask(`same reason twice: ${String(failure.why).slice(0, 300)}`, { kind: 'technical', question: `Plan ${nnn} failed twice for the same reason (${String(failure.why).slice(0, 200)}). Leave it parked, or retry it?` }, evidence)
       ctx.lastWhy = why
       if (ctx.escalated || ctx.round + 1 > MAX_FIX_ROUNDS) return ask(`${failure.why} (fix rounds used: ${ctx.round} of ${MAX_FIX_ROUNDS}) — needs the Human`, { kind: 'technical', question: `Plan ${nnn} used its fix rounds (${ctx.round} of ${MAX_FIX_ROUNDS}) and still fails: ${String(failure.why).slice(0, 200)}. Leave it parked, or retry it?` }, evidence)
