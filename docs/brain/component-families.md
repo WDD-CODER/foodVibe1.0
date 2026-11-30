@@ -37,6 +37,10 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
   add option. It owns the keyboard (rule K: first row highlighted, arrows stop at the ends, Enter picks, Escape closes,
   Tab closes), rule F (contains, prefix first), rule X (an exact name hides the add row) and the add label; the page owns
   what a pick or an add does (`(picked)`, `(addChosen)`: rule W opens the add window, rule M announces it).
+- Plan 781: lists open straight down; `app-scrollable-dropdown` reveals itself with `revealBelow` — the list of every
+  shared picker (this one, `app-custom-select`, `app-custom-multi-select`, `app-chip-search-dropdown`) sits under its
+  field, as wide as it, never above or to the side; on open the nearest scroll area (a popup's scrolling body, else
+  the page) scrolls down just enough to show it, and caps the list's height only when it cannot.
 - Pick one value of a short fixed list instead: `src/app/shared/custom-select/` · `app-custom-select` (CVA;
   `typeToFilter`, `allowTypedAdd`, `addNewValue`, `addNewLabelKey`, `variant`).
 - When: the user types to find an item (or a new one) and picks it — recipe/product/ingredient search, dish and category
@@ -432,6 +436,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - the month and target rules (plan 727): `month-rules` in `shared/schemas/month/month-rules.ts` — `MONTH_KEY_PATTERN`, `monthKeyOf` (the Asia/Jerusalem month), `shiftMonth`, `monthLabel`, `MONTH_TARGET_KEYS`, `MONTH_TARGET_DEFAULTS`, `MONTH_TARGET_BANDS`; no zod; `month-key.util` wraps it so there is one month rule.
 - starter fixed lines and default groups (FIXED_STARTER_KEYS, defaultFixed, defaultLabour, LABOUR_FACTOR_DEFAULT) (plan 729), in the same `month-rules.ts` — `FIXED_STARTER_KEYS`, `FIXED_LINES_MAX`, `LABOUR_FACTOR_DEFAULT`, `defaultFixed()`, `defaultLabour()`; the server's new month and the browser's older month start from the same lines.
 - the monthly plan's draft and hint helpers (plan 749), beside the page in `src/app/pages/monthly-plan/`: `month-draft.ts` — `draftOf` (a stored employer total read back as gross pay), `liveMonthOf` (the month as typed, fed to `monthInputOf` / `monthFigures`); `month-hints.ts` — `missingHint`, `unenteredLinesHint` (the «חלקי» hover texts, also used by `app-month-figures`).
+- Plan 781: floating boxes in `src/app/core/utils/viewport-placement.util.ts` (viewport-placement) — `placeInViewport` takes an `align` option (`'center'` default, `'start'` / `'end'` line the box up with an edge of its button, RTL-aware through `dir`); `revealBelow(panel, list?)` scrolls the nearest scroll area just enough that a list opening straight down shows whole (caps the list when it cannot; leaves a list inside a self-placing fixed popup alone); `followAnchor(anchor, panel, { prefer, align })` places a fixed top-layer box with `placeInViewport` and re-places it on scroll and resize until stopped (the row menu, the cook view's export menu).
 - When: any pure helper (time, number, text). Never page-local.
 - Known copies: time / date / percent / debounce helpers copied page-locally (audit; not recounted).
 - `describePlatformChange` (`src/app/pages/platform-dashboard/components/platform-business-dialog/platform-business-dialog.component.ts`): one stored platform change `{ field, from, to }` as a Hebrew line (plan 638).

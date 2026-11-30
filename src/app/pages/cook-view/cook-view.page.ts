@@ -1,4 +1,17 @@
-import { Component, DestroyRef, ElementRef, inject, signal, computed, effect, OnInit, OnDestroy } from '@angular/core'
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  inject,
+  signal,
+  computed,
+  effect,
+  afterRenderEffect,
+  viewChildren,
+  OnInit,
+  OnDestroy
+} from '@angular/core'
+import { followAnchor } from 'src/app/core/utils/viewport-placement.util'
 import { useSavingState } from 'src/app/core/utils/saving-state.util'
 import { useUnsavedChanges } from 'src/app/core/utils/unsaved-changes'
 import { CounterComponent } from 'src/app/shared/counter/counter.component'
@@ -126,6 +139,19 @@ export class CookViewPage implements OnInit, OnDestroy {
   /** Edit mode on <html> (`cv-editing`): on phones the FAB hides and the stamp lifts above the edit bar. */
   private readonly syncEditingFlag_ = effect(() => {
     this.document.documentElement.classList.toggle('cv-editing', this.isEditMode_())
+  })
+  /** The open export menus, one beside each trigger (phone top bar, desktop header); CSS shows one trigger. */
+  private readonly exportMenus_ = viewChildren<ElementRef<HTMLElement>>('cvMenu')
+  /** Plan 781: an open menu goes to the top layer and follows its button (below it when there is room, else
+   *  above, lined up with its inline-end edge, never cut off) until it closes. */
+  private readonly placeExportMenus_ = afterRenderEffect((onCleanup) => {
+    const stops = this.exportMenus_().map(({ nativeElement: menu }) => {
+      const trigger = menu.closest('.cv-menu-wrap')?.querySelector('button')
+      if (!trigger) return null
+      if (!menu.matches(':popover-open')) menu.showPopover()
+      return followAnchor(trigger, menu, { prefer: 'below', align: 'end' })
+    })
+    onCleanup(() => stops.forEach((stop) => stop?.()))
   })
   /** Snapshot when entering edit mode; restored on Undo. */
   private originalRecipe_ = signal<Recipe | null>(null)

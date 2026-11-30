@@ -160,6 +160,65 @@ describe('RowActionsMenuComponent', () => {
     fixture.detectChanges()
     expect(popover().classList).not.toContain('is-open')
   })
+
+  it('Escape puts the focus back on the ⋮ that opened the menu (plan 781)', () => {
+    host.anchored = false
+    fixture.detectChanges()
+    const trigger = fixture.nativeElement.querySelector('.ram-trigger') as HTMLElement
+    // The ⋮ shows on phones only; make it focusable at the test window's width.
+    trigger.style.display = 'grid'
+    trigger.focus()
+    trigger.click()
+    fixture.detectChanges()
+    ;(fixture.nativeElement.querySelector('.menu-action') as HTMLElement).focus()
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    fixture.detectChanges()
+    expect(popover().matches(':popover-open')).toBeFalse()
+    expect(document.activeElement).toBe(trigger)
+  })
+
+  it('Escape puts the focus back on the host anchor; a click outside does not move the focus (plan 781)', () => {
+    fixture.detectChanges()
+    const a = anchor('.anchor')
+    host.menu().open(a)
+    fixture.detectChanges()
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    fixture.detectChanges()
+    expect(document.activeElement).toBe(a)
+
+    const action = fixture.nativeElement.querySelector('.menu-action') as HTMLElement
+    host.menu().open(a)
+    fixture.detectChanges()
+    action.focus()
+    anchor('.edge-anchor').click()
+    fixture.detectChanges()
+    expect(popover().classList).not.toContain('is-open')
+    expect(document.activeElement).not.toBe(a)
+  })
+
+  it('re-places the open menu when the page scrolls (plan 781)', async () => {
+    fixture.detectChanges()
+    const a = anchor('.anchor')
+    host.menu().open(a)
+    fixture.detectChanges()
+    await fixture.whenStable()
+    const before = popover().getBoundingClientRect().top
+
+    a.style.top = '400px'
+    window.dispatchEvent(new Event('scroll'))
+    const after = popover().getBoundingClientRect()
+    expect(after.top).toBe(before + 100)
+    expect(after.bottom).toBeLessThanOrEqual(a.getBoundingClientRect().top)
+
+    // Closed, it stops following.
+    const placedTop = popover().style.top
+    host.menu().close()
+    fixture.detectChanges()
+    a.style.top = '300px'
+    window.dispatchEvent(new Event('scroll'))
+    expect(popover().style.top).toBe(placedTop)
+  })
 })
 
 // Plan 362: a list row sits inside .table-area (backdrop-filter + overflow: hidden), which would

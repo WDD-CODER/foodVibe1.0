@@ -16,9 +16,7 @@
   popover="manual"
   [class.is-open]="isOpen()"
   [style.visibility]="isPlaced() ? null : 'hidden'"
-  [style.top.px]="popoverPos()?.top"
-  [style.left.px]="popoverPos()?.left"
-  [style.min-height.px]="popoverPos()?.minHeight"
+  [style.min-height.px]="minHeight()"
 >
   <ng-content></ng-content>
 </div>

@@ -146,5 +146,36 @@ describe('CookViewPage', () => {
       user_.set({ _id: 'o1', name: 'o', email: 'o@x', businessId: 'b1', businessRole: 'owner' })
       expect(editPill(render('s1')).length).toBe(1)
     })
+
+    // Plan 781 - the export menu is a top-layer box placed beside its button, never cut off.
+    it('opens the export menu in the top layer, placed on screen, and closes it', async () => {
+      user_.set({ _id: 'o1', name: 'o', email: 'o@x', businessId: 'b1', businessRole: 'owner' })
+      const recipe = { _id: 'r1', nameHebrew: 'x', ingredients: [], steps: [], yieldAmount: 1 } as unknown as Recipe
+      TestBed.overrideProvider(ActivatedRoute, { useValue: { data: of({ recipe }), snapshot: { params: {} } } })
+      const fixture = TestBed.createComponent(CookViewPage)
+      const el = fixture.nativeElement as HTMLElement
+      document.body.appendChild(el)
+      // Attaches the view to ApplicationRef so the render effect that places the menu runs.
+      fixture.autoDetectChanges()
+      const pill = el.querySelector<HTMLButtonElement>('.cv-menu-wrap > button.cv-pill-btn') as HTMLButtonElement
+
+      pill.click()
+      fixture.detectChanges()
+      await fixture.whenStable()
+
+      const menus = Array.from(el.querySelectorAll<HTMLElement>('.cv-menu'))
+      expect(menus.length).toBeGreaterThan(0)
+      for (const menu of menus) {
+        expect(menu.matches(':popover-open')).toBeTrue()
+        expect(parseFloat(menu.style.top)).toBeGreaterThanOrEqual(8)
+        expect(parseFloat(menu.style.left)).toBeGreaterThanOrEqual(8)
+      }
+
+      pill.click()
+      fixture.detectChanges()
+      expect(el.querySelector('.cv-menu')).toBeNull()
+      fixture.destroy()
+      el.remove()
+    })
   })
 })

@@ -473,7 +473,7 @@
   border-color: transparent;
 }
 
-// Export / more-actions menu, anchored to its trigger's physical left edge.
+// Export / more-actions menu: a top-layer box the page places beside its trigger (followAnchor, plan 781).
 .cv-menu-wrap {
   position: relative;
 }
@@ -485,10 +485,8 @@
 }
 
 .cv-menu {
-  position: absolute;
-  inset-block-start: calc(100% + var(--space-2));
-  inset-inline-end: 0; // anchored to the trigger at the inline-end edge (left in RTL)
-  z-index: 40;
+  position: fixed;
+  inset: auto; // undoes the UA [popover] box; top and left are set in px by the page
 
   inline-size: 300px;
   max-inline-size: calc(100vw - 2 * var(--space-4));
@@ -496,6 +494,7 @@
   background: var(--bg-card-solid);
   color: var(--color-text-main);
 
+  margin: 0;
   border: 1px solid var(--border-chrome);
   border-radius: var(--radius-xl);
   padding: var(--space-2);

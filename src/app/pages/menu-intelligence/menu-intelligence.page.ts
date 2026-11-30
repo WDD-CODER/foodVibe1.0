@@ -1,15 +1,19 @@
 import {
   AfterViewInit,
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
   effect,
+  ElementRef,
   inject,
+  Injector,
   OnDestroy,
   OnInit,
   signal,
-  untracked
+  untracked,
+  viewChild
 } from '@angular/core'
 import { DateFieldComponent } from 'src/app/shared/date-field/date-field.component'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
@@ -87,6 +91,7 @@ import { MenuDesignDataService } from '@services/menu-design-data.service'
 import { ModuleService } from '@services/module.service'
 import { TextareaAutoGrowDirective } from '@directives/textarea-auto-grow.directive'
 import { addMenuFontsLink } from '@utils/menu-fonts-link.util'
+import { revealBelow } from 'src/app/core/utils/viewport-placement.util'
 import { MenuDesignSwitcherComponent } from './components/menu-design-switcher/menu-design-switcher.component'
 import {
   dividerMark,
@@ -281,6 +286,9 @@ export class MenuIntelligencePage implements AfterViewInit, OnInit, OnDestroy {
   protected readonly editingDishField_ = signal<string | null>(null)
   /** Event type dropdown open; its query + highlight live in the shared search box. */
   protected readonly isEventTypeDropdownOpen_ = signal(false)
+  /** The event type's list box: it opens straight down under the chip and the page makes room for it (plan 781). */
+  private readonly eventTypePanel_ = viewChild<ElementRef<HTMLElement>>('eventTypePanel')
+  private readonly injector_ = inject(Injector)
   /** Focus order for keyboard navigation */
   protected readonly FOCUS_ORDER = ['name', 'eventType', 'servingType', 'guestCount', 'eventDate'] as const
 
@@ -468,6 +476,13 @@ export class MenuIntelligencePage implements AfterViewInit, OnInit, OnDestroy {
   protected openEventTypeDropdown(): void {
     this.isEventTypeDropdownOpen_.set(true)
     this.startEditField('event_type')
+    afterNextRender(
+      () => {
+        const panel = this.eventTypePanel_()?.nativeElement
+        if (panel) revealBelow(panel)
+      },
+      { injector: this.injector_ }
+    )
     setTimeout(() => document.getElementById('menu-focus-event_type_search')?.focus(), 50)
   }
 
