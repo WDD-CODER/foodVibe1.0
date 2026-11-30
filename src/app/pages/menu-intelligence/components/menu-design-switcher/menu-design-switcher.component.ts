@@ -14,12 +14,13 @@ import {
 import { LucideAngularModule } from 'lucide-angular'
 import { ClickOutSideDirective } from '@directives/click-out-side'
 import type { MenuDesign } from '@models/menu-design.model'
+import { BASE_DESIGN_ID } from '@schemas/menu-design/menu-resolve'
 import { TranslationService } from '@services/translation.service'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { filterOptionsByLabel } from 'src/app/core/utils/option-filter.util'
 import { SearchComboboxComponent } from 'src/app/shared/search-combobox/search-combobox.component'
 
-/** One row of the list: a design (`id` '' = the base design), or the way to the designer. */
+/** One row of the list: a design (`BASE_DESIGN_ID` = the plain look), or the way to the designer (`id` ''). */
 export interface DesignSwitcherOption {
   id: string
   label: string
@@ -49,7 +50,7 @@ export class MenuDesignSwitcherComponent {
   current = input<MenuDesign | null>(null)
 
   // 3. OUTPUTS
-  /** A design was chosen: its id, or '' for the base design. */
+  /** A design was chosen: its id, or `BASE_DESIGN_ID` for the plain look. */
   picked = output<string>()
   editChosen = output<void>()
 
@@ -67,12 +68,11 @@ export class MenuDesignSwitcherComponent {
     () => this.current()?.name ?? this.translation.translate('menu_design_base_name')
   )
 
-  /** The designs that match the search (the base design when there are none), then "edit designs". */
+  /** The plain look and the designs that match the search, then "edit designs". */
   protected readonly options = computed<DesignSwitcherOption[]>(() => {
+    const plain = { id: BASE_DESIGN_ID, label: this.translation.translate('menu_design_base_name'), isEdit: false }
     const stored = this.designs().map((design) => ({ id: design._id, label: design.name, isEdit: false }))
-    const list = stored.length
-      ? stored
-      : [{ id: '', label: this.translation.translate('menu_design_base_name'), isEdit: false }]
+    const list = [plain, ...stored]
     return [
       ...filterOptionsByLabel(list, this.query_(), this.labelOf_),
       { id: '', label: this.translation.translate('menu_design_edit_designs'), isEdit: true }

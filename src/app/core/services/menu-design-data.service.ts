@@ -35,7 +35,8 @@ export class MenuDesignDataService extends BaseEntityDataService<MenuDesign> {
 
   /**
    * The design a menu without its own wears (C-SETTINGS): the business default while it is live, else the first live
-   * design by `createdAt`, else null (the caller then uses the `classic` base design).
+   * design by `createdAt`, else null. Null (also when the default is the plain look, plan 777) = the `classic` base
+   * design.
    */
   readonly defaultDesign_ = computed<MenuDesign | null>(() => {
     const design = resolveMenuDesign(null, this.allDesigns_(), this.business_.business_())

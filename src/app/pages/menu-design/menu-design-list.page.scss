@@ -54,6 +54,23 @@
   font-weight: var(--fw-semibold);
 }
 
+/* The plain look's row (plan 777): its hint takes the free room and is the first to be cut. */
+.design-card--plain .design-card__name {
+  flex: 0 1 auto;
+}
+
+.design-card__hint {
+  overflow: hidden;
+  flex: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  min-inline-size: 0;
+
+  color: var(--color-text-muted);
+  font-size: var(--fs-sm);
+}
+
 .design-card__colors {
   display: flex;
   flex-shrink: 0;

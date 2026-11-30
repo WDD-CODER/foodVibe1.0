@@ -2772,6 +2772,7 @@
     "menu_design_switcher_label": "עיצוב התפריט",
     "menu_design_edit_designs": "עריכת עיצובים",
     "menu_design_base_name": "עיצוב בסיסי",
+    "menu_design_base_hint": "המראה הרגיל, תמיד זמין",
     "menu_subtitle_placeholder": "כותרת משנה",
     "menu_bottom_note_placeholder": "הערה בתחתית התפריט"
   }
