@@ -82,6 +82,9 @@ src/app/pages/cook-view/cook-view.page.spec.ts
 src/app/pages/recipe-builder/components/recipe-ingredients-table/**
 public/assets/data/dictionary.json
 e2e/ui/783-1.spec.ts
+src/app/pages/dashboard/dashboard.page.spec.ts
+src/app/pages/platform-dashboard/platform-dashboard.page.spec.ts
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
