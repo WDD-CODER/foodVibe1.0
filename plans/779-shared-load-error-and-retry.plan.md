@@ -279,6 +279,11 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - A3: the recipe book reads `'failed'`, then `'loading'`, then `'idle'`, else `'ready'` across recipes and dishes.
   Bookings and requests keep their own `isLoading_` chain inside the new `'ready'` branch.
 - Existing list specs got `loadState_` on their data-service mocks (a mock without it cannot render the list).
+- A3: where a list already has a `no-results` block, the error box sits inside that block (one wrapper for failed,
+  empty and no-match). A second wrapper raised `reuse-copy.empty-state` 33 → 40; with one it is back to 0 kinds raised.
+- Open: `kit-checks.mjs` reports `inventory-stale docs/brain/inventory.md` (exit 1). The line missing is the
+  `dropdown-opens-down` default, added on the run branch by `3fca49c1` without regenerating the file; this branch
+  changes no source of the inventory, and the file is outside this scope.
 - behaviour: a reload of a list that is already shown also hides its rows until the answer arrives (`'loading'`
   first, per A1 / A3). Reverse: set `'loading'` in `loadInitialData()` only while the state is not `'ready'`.
 - behaviour: a signed-out answer (401) on the menu-designs load now leaves `'idle'`, not failed, like every other

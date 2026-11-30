@@ -133,26 +133,23 @@
   </ng-container>
 
   <ng-container shell-table-body>
-    @if (loadState() === 'failed') {
+    @if (loadState() === 'failed' || (loadState() === 'ready' && filteredProducts_().length === 0)) {
       <div class="no-results">
-        <app-empty-state messageKey="load_failed" icon="alert-triangle" ctaLabelKey="retry" (ctaClick)="onRetry()" />
+        @if (loadState() === 'failed') {
+          <app-empty-state messageKey="load_failed" icon="alert-triangle" ctaLabelKey="retry" (ctaClick)="onRetry()" />
+        } @else if (isEmptyList_()) {
+          <app-empty-state
+            messageKey="empty_inventory"
+            icon="package"
+            ctaLabelKey="add_first_product"
+            [ctaDisabledWhy]="!isLoggedIn() ? ('sign_in_to_use' | translatePipe) : null"
+            (ctaClick)="onAddProduct()"
+          />
+        } @else {
+          {{ 'no_products_match' | translatePipe }}
+        }
       </div>
     } @else if (loadState() === 'ready') {
-      @if (filteredProducts_().length === 0) {
-        <div class="no-results">
-          @if (isEmptyList_()) {
-            <app-empty-state
-              messageKey="empty_inventory"
-              icon="package"
-              ctaLabelKey="add_first_product"
-              [ctaDisabledWhy]="!isLoggedIn() ? ('sign_in_to_use' | translatePipe) : null"
-              (ctaClick)="onAddProduct()"
-            />
-          } @else {
-            {{ 'no_products_match' | translatePipe }}
-          }
-        </div>
-      }
       @for (row of pagedRows_(); track row.product._id) {
         <div
           class="product-grid-row c-list-row"

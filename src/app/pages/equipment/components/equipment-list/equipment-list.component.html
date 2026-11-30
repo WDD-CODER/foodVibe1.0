@@ -106,16 +106,15 @@
   </ng-container>
 
   <ng-container shell-table-body>
-    @if (loadState() === 'failed') {
+    @if (loadState() === 'failed' || (loadState() === 'ready' && filteredEquipment_().length === 0)) {
       <div class="no-results">
-        <app-empty-state messageKey="load_failed" icon="alert-triangle" ctaLabelKey="retry" (ctaClick)="onRetry()" />
+        @if (loadState() === 'failed') {
+          <app-empty-state messageKey="load_failed" icon="alert-triangle" ctaLabelKey="retry" (ctaClick)="onRetry()" />
+        } @else {
+          {{ 'no_equipment_match' | translatePipe }}
+        }
       </div>
     } @else if (loadState() === 'ready') {
-      @if (filteredEquipment_().length === 0) {
-        <div class="no-results">
-          {{ 'no_equipment_match' | translatePipe }}
-        </div>
-      }
       @for (item of filteredEquipment_(); track item._id) {
         <div
           class="equipment-grid-row c-list-row"

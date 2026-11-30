@@ -79,13 +79,11 @@
   </ng-container>
 
   <ng-container shell-table-body>
-    @if (loadState() === 'failed') {
+    @if (loadState() === 'failed' || (loadState() === 'ready' && groups_().length === 0)) {
     <div class="no-results">
+      @if (loadState() === 'failed') {
       <app-empty-state messageKey="load_failed" icon="alert-triangle" ctaLabelKey="retry" (ctaClick)="onRetry()" />
-    </div>
-    } @else if (loadState() === 'ready') { @if (groups_().length === 0) {
-    <div class="no-results">
-      @if (isEmptyList_()) {
+      } @else if (isEmptyList_()) {
       <app-empty-state
         messageKey="knowledge_empty"
         icon="book-open"
@@ -94,7 +92,7 @@
       />
       } @else { {{ 'knowledge_no_results' | translatePipe }} }
     </div>
-    } @for (group of groups_(); track group.topic) {
+    } @else if (loadState() === 'ready') { @for (group of groups_(); track group.topic) {
     <div class="topic-header c-list-row" role="row" [attr.data-testid]="'knowledge-topic-' + group.topic">
       <lucide-icon name="book-open" [size]="16"></lucide-icon>
       <strong>{{ 'knowledge_topic_' + group.topic | translatePipe }}</strong>

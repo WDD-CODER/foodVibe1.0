@@ -79,14 +79,15 @@
   </ng-container>
 
   <ng-container shell-cards>
-    @if (loadState() === 'failed') {
+    @if (loadState() === 'failed' || (loadState() === 'ready' && filteredVenues_().length === 0)) {
       <div class="no-results">
-        <app-empty-state messageKey="load_failed" icon="alert-triangle" ctaLabelKey="retry" (ctaClick)="onRetry()" />
+        @if (loadState() === 'failed') {
+          <app-empty-state messageKey="load_failed" icon="alert-triangle" ctaLabelKey="retry" (ctaClick)="onRetry()" />
+        } @else {
+          {{ 'no_venues_match' | translatePipe }}
+        }
       </div>
     } @else if (loadState() === 'ready') {
-      @if (filteredVenues_().length === 0) {
-        <div class="no-results">{{ 'no_venues_match' | translatePipe }}</div>
-      }
       @for (item of filteredVenues_(); track item._id) {
         <article
           class="venue-card c-glass-card"
