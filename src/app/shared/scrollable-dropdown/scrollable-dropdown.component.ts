@@ -9,7 +9,7 @@ import {
   viewChild
 } from '@angular/core'
 import { ScrollIndicatorsDirective } from '../../core/directives/scroll-indicators.directive'
-import { revealBelow } from '../../core/utils/viewport-placement.util'
+import { revealBelow } from '@utils/viewport-placement.util'
 import { LucideAngularModule } from 'lucide-angular'
 
 /**

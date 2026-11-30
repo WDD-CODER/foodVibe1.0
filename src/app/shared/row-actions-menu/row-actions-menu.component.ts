@@ -12,7 +12,7 @@ import {
   viewChild
 } from '@angular/core'
 import { LucideAngularModule } from 'lucide-angular'
-import { followAnchor } from '../../core/utils/viewport-placement.util'
+import { followAnchor } from '@utils/viewport-placement.util'
 
 @Component({
   selector: 'app-row-actions-menu',
