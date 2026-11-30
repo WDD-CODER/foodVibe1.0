@@ -1,4 +1,4 @@
-<app-modal-shell size="md" [hasChanges]="hasChanges_()" (dismissed)="close()">
+<app-modal-shell #shell size="md" [hasChanges]="hasChanges_()" (dismissed)="close()">
   <div class="rr-dialog" data-testid="return-reasons-dialog">
     <h2 class="rr-dialog__title">{{ titleText() }}</h2>
 
@@ -52,7 +52,7 @@
     </p>
 
     <div class="c-modal-actions">
-      <button type="button" class="c-btn-ghost" (click)="close()">{{ 'cancel' | translatePipe }}</button>
+      <button type="button" class="c-btn-ghost" (click)="shell.requestClose()">{{ 'cancel' | translatePipe }}</button>
       <button
         type="button"
         class="c-btn-primary"

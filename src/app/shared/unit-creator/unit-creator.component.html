@@ -1,5 +1,6 @@
 @if (isOpen_()) {
   <app-modal-shell
+    #shell
     size="md"
     labelledBy="unit-creator-title"
     [dismissible]="!isSaving_()"
@@ -68,7 +69,7 @@
     }
 
     <div class="c-modal-actions">
-      <button type="button" class="c-btn-ghost" (click)="resetAndClose()">{{ 'cancel' | translatePipe }}</button>
+      <button type="button" class="c-btn-ghost" (click)="shell.requestClose()">{{ 'cancel' | translatePipe }}</button>
       <button
         type="button"
         class="c-btn-primary"

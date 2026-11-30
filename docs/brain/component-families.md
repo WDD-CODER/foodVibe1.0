@@ -83,10 +83,13 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 
 - Status: converged (plan 451) for the engine-based popups; 7 hand-drawn dialogs remain (follow-up plan)
 - Use: `src/app/shared/modal-shell/` · `app-modal-shell` (role=dialog, aria-modal, Escape for the top-most
-  popup only, focus in / trap / restore, `dismissible` while busy, `[hasChanges]` = Escape / backdrop ask before discarding typed edits (plan 498; the popup's own Cancel / X never asks), `titleKey` / `labelledBy` / `labelKey` for the
+  popup only, focus in / trap / restore, `dismissible` while busy, `[hasChanges]` = Escape / backdrop / `requestClose()` ask before discarding typed edits (plans 498, 780), `titleKey` / `labelledBy` / `labelKey` for the
   accessible name). It renders the `.c-modal-overlay` / `.c-modal-card` engines from `src/styles.scss`; put
   `.c-modal-body` / `.c-modal-actions` inside it. Simple yes/no: `src/app/shared/confirm-modal/` · `app-confirm-modal`.
   `ConfirmModalService.open(msg, { typedConfirm })` — confirm waits for an exact typed text (plan 486).
+- Close request (plan 780): ModalShellComponent.requestClose() (a public method on the existing shell). A popup's
+  Cancel / X call `shell.requestClose()` (a child component injects the shell optionally); never the close handler
+  directly.
 - When: any popup. Render the shell inside the owner's `@if (isOpen)`; never draw `.c-modal-overlay` by hand.
 - Stacking: `[zIndex]` takes a `--z-*` token (`src/styles.scss`, plan 538); `[topLayer]` puts a popup in the browser top layer (the confirm popup uses both, so a question is always in front).
 - Phone bottom sheet: `[sheet]="true"` adds the phone-only `.m-sheet` / `.m-sheet-card` helpers (plan 487, pricing meter); wider screens keep the centred popup.

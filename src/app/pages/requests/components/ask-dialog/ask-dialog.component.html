@@ -1,4 +1,11 @@
-<app-modal-shell size="sm" titleKey="rq_ask_title" [sheet]="true" [hasChanges]="dirty_()" (dismissed)="onClose()">
+<app-modal-shell
+  #shell
+  size="sm"
+  titleKey="rq_ask_title"
+  [sheet]="true"
+  [hasChanges]="dirty_()"
+  (dismissed)="onClose()"
+>
   <div class="c-modal-body">
     <div class="c-input-stack">
       <label for="ask-note">{{ 'rq_ask_title' | translatePipe }}</label>
@@ -27,7 +34,7 @@
     }
   </div>
   <div class="c-modal-actions">
-    <button type="button" class="c-btn-ghost" (click)="onClose()">{{ 'cancel' | translatePipe }}</button>
+    <button type="button" class="c-btn-ghost" (click)="shell.requestClose()">{{ 'cancel' | translatePipe }}</button>
     <button type="button" class="c-btn-primary" data-testid="ask-save" (click)="onSave()">
       {{ 'save' | translatePipe }}
     </button>
