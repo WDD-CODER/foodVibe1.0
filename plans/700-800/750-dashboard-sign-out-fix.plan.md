@@ -1,6 +1,6 @@
 # Plan 750 — Signing out works from the dashboard again
 
-Status: draft
+Status: done
 Depends-on: none
 Track: code
 Snapshot: 7c135d5b

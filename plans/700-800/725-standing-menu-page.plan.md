@@ -1,6 +1,6 @@
 # Plan 725 — Standing menu page: the restaurant's dishes with price, net price and cost per portion
 
-Status: draft
+Status: done
 Depends-on: 724
 Track: code
 Snapshot: 33a6c572

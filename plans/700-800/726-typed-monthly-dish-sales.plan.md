@@ -1,6 +1,6 @@
 # Plan 726 — Type a month's dish sales and returns, with a reason for every return
 
-Status: draft
+Status: done
 Depends-on: 725
 Track: code
 Snapshot: 33a6c572

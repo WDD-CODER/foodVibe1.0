@@ -1,6 +1,6 @@
 # Plan 759 — Dish VAT in the shared tooltip, the month picture filled from the forecast, one chip behaviour
 
-Status: draft
+Status: done
 Depends-on: none
 Track: code
 Snapshot: 86e0b119

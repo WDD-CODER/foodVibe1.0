@@ -1,6 +1,6 @@
 # Plan 745 — List columns fall into the carousel one by one as the list gets narrower (mechanism + the product list)
 
-Status: draft
+Status: done
 Depends-on: 744
 Track: code
 Snapshot: 43053fec

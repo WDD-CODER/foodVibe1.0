@@ -1,6 +1,6 @@
 # Plan 762 — A clearer "more" sign, the stock count's name above its controls on phones, tooltips that tap-and-go
 
-Status: draft
+Status: done
 Depends-on: none
 Track: code
 Snapshot: ca7e3b32

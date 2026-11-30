@@ -1,6 +1,6 @@
 # Plan 722 — Record the dish and month research, Dandan's updated decisions and the salary-privacy change to INV-1
 
-Status: draft
+Status: done
 Depends-on: none
 Track: code
 Snapshot: 33a6c572

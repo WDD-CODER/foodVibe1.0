@@ -1,6 +1,6 @@
 # Plan 763 — The stock count's two-line rows only on narrow phones; the leaf's nutrition box always in the same place
 
-Status: draft
+Status: done
 Depends-on: none
 Track: code
 Snapshot: 71e739d9

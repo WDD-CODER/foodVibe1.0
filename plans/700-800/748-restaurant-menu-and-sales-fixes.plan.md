@@ -1,6 +1,6 @@
 # Plan 748 — Restaurant menu and month sales: filters in the panel, clear columns, icons, visible month arrows
 
-Status: draft
+Status: done
 Depends-on: none
 Track: code
 Snapshot: 7c135d5b
