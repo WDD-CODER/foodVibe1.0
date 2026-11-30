@@ -83,6 +83,7 @@ src/app/core/services/trash.service.spec.ts
 src/app/pages/dashboard/dashboard.page.spec.ts
 src/app/pages/recipe-book/recipe-book.page.spec.ts
 docs/workflow-kit/manifest.json
+docs/brain/inventory.md
 ```
 
 ## Read Scope
