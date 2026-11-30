@@ -754,3 +754,47 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A2: Ask the image model for an upright page that fills the whole picture and has no text left — aspect-ratio setting, prompts, tests — server/utils/menu-design-ai.js, server/test/menu-design-from-image.test.js, server/test/menu-design-from-words.test.js
 - [ ] A3: Check each picture and try once more when it is sideways, has text or shows a scene — portrait check, text-model check, one retry, warning — server/routes/ai/menu-design.js, shared/schemas/ai-menu-design.schema.ts, server/test/menu-design-ai-clean.test.js
 - [ ] A4: Tell the chef when a picture may still be imperfect — panel note, Hebrew text — src/app/shared/menu-designer/**, public/assets/data/dictionary.json
+
+### Plan 779 — A failed load says so and offers a retry, on every list
+
+- [ ] A1: Give the shared data base a load state — add a private `state_ = signal<'idle' | 'loading' | 'ready' |
+- [ ] A2: Move the three private copies onto the base state — `menu-design-data.service.ts`: drop `failed_` and the
+- [ ] A3: Lists show the states — in each list below, add `protected readonly loadState = computed(() => …)` from its
+- [ ] A4: Unexpected errors reach the user — `GlobalErrorHandler.handleError` keeps the log and `console.error`, then
+- [ ] A5: Stock count stops hiding two failed loads — at `stock-count.component.ts:807` and `:846`, keep the fallback
+- [ ] A6: Words and the recipe — append `load_failed` and `error_unexpected` to `public/assets/data/dictionary.json`; add
+- [ ] A7: The two [ui] specs — `e2e/ui/779-1.spec.ts` and `e2e/ui/779-2.spec.ts`, signed in with `signInQa`
+
+### Plan 780 — Cancel and X ask before throwing away changes, the same as Escape
+
+- [ ] A1: Give the popup frame one close request that Cancel / X can use — add `requestClose(): Promise<void>` to
+- [ ] A2: Point every Cancel / X of the 14 guarded popups at the frame — in each template add `#shell` on
+- [ ] A3: Record the rule and the card — `docs/brain/component-families.md`, modal-shell family: add `requestClose()`
+
+### Plan 781 — Dropdown lists open straight down and the page makes room; small menus never cut off
+
+- [ ] A1: Line a box up with an edge of its button — add `align?: 'center' | 'start' | 'end'` and `dir?: 'ltr' | 'rtl'`
+- [ ] A2: Scroll until the list shows — add `revealBelow(panel: HTMLElement, list?: HTMLElement): void` to the same
+- [ ] A3: Every dropdown list uses it — `app-scrollable-dropdown`: after its first render, call
+- [ ] A4: The menu editor's two lists use it — on open, call `revealBelow` for the design switcher's
+- [ ] A5: The row menu uses the shared placement and gives the focus back — `row-actions-menu.component.ts`: replace
+- [ ] A6: The cook view's export menu opens with room — `.cv-menu` gets `popover="manual"`, is placed by
+- [ ] A7: The [ui] check and the registry — write `e2e/ui/781-1.spec.ts` (the 781-1 card above, signs in with
+
+### Plan 782 — Come back to where I was (leave-and-return everywhere)
+
+- [ ] A1: Grow the shared helper — `src/app/core/services/return-to.service.ts` (+ its spec). Keep `safeUrl`, `setPending`,
+- [ ] A2: The leave question skips only a kept-work leave — `src/app/core/guards/pending-changes.guard.ts` (+ spec): first
+- [ ] A3: The pages people are sent to honour `returnUrl` (save and cancel/back both go back; fallback = today's target):
+- [ ] A4: Pages with nothing typed pass where they are — use `leaveFor` (no draft):
+- [ ] A5: The recipe builder keeps its work while the chef fixes a product:
+- [ ] A6: The front-desk intake form keeps its work while the chef adds a venue (Q1 = A):
+
+### Plan 783 — Every popup and panel knows when it holds changes, and the last two line removals get an undo
+
+- [ ] A1: Teach the remaining popups that they hold edits —
+- [ ] A2: Replace the quick-edit panel's hand-made question with the app's confirm popup —
+- [ ] A3: Ask before an inline metadata cancel drops a draft — `ai-model-manager.component.html:87`,
+- [ ] A4: Make the client profile's leave guard work — `client-profile.component.ts` implements `hasRealChanges()`:
+- [ ] A5: Give the two bare line removals an undo — `cook-view.page.ts:1158` `removeWorkflowItem`: keep the removed
+- [ ] A6: Write `e2e/ui/783-1.spec.ts` (the [ui] card).
