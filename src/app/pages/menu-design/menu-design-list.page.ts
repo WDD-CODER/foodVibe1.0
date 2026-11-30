@@ -2,8 +2,9 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { Router } from '@angular/router'
 import { LucideAngularModule } from 'lucide-angular'
 import type { MenuDesign } from '@schemas/entities/menu-design.schema'
-import type { MenuBaseTemplate } from '@schemas/menu-design/menu-base-templates'
-import { MENU_FONTS } from '@schemas/menu-design/menu-fonts'
+import { baseDesign } from '@schemas/menu-design/menu-base-templates'
+import { catalogFont } from '@schemas/menu-design/menu-font-catalog'
+import { BASE_DESIGN_ID } from '@schemas/menu-design/menu-resolve'
 import { ConfirmModalService } from '@services/confirm-modal.service'
 import { LoggingService } from '@services/logging.service'
 import { BusinessService } from '@services/business.service'
@@ -22,9 +23,15 @@ import { InputClearComponent } from 'src/app/shared/input-clear/input-clear.comp
 import { ListShellComponent } from 'src/app/shared/list-shell/list-shell.component'
 import { LoaderComponent } from 'src/app/shared/loader/loader.component'
 import { RowActionsMenuComponent } from 'src/app/shared/row-actions-menu/row-actions-menu.component'
-import { BaseTemplatePickerComponent } from './components/base-template-picker/base-template-picker.component'
 
-/** Plan 765: the business's menu designs — start a new one, rename, copy, delete, or make one the default. */
+/** A design's colour dots, in the order of the colour keys. */
+const dotsOf = (colors: MenuDesign['colors']) => MENU_COLOR_KEYS.map((key) => ({ key, value: colors[key] }))
+const titleFontOf = (fonts: MenuDesign['fonts']): string => catalogFont(fonts.title)?.family ?? ''
+
+/**
+ * Plan 765: the business's menu designs — start a new one, rename, copy, delete, or make one the default.
+ * Plan 777: the built-in plain look is the first row; it can only be made the default.
+ */
 @Component({
   selector: 'app-menu-design-list-page',
   standalone: true,
@@ -36,8 +43,7 @@ import { BaseTemplatePickerComponent } from './components/base-template-picker/b
     EmptyStateComponent,
     InlineRenameFieldComponent,
     InputClearComponent,
-    LoaderComponent,
-    BaseTemplatePickerComponent
+    LoaderComponent
   ],
   templateUrl: './menu-design-list.page.html',
   styleUrl: './menu-design-list.page.scss',
@@ -57,16 +63,30 @@ export class MenuDesignListPage {
   protected readonly isOwner_ = inject(UserService).isOwner_
 
   // 4. SIGNALS & CONSTANTS
+  protected readonly baseId = BASE_DESIGN_ID
   protected readonly searchQuery_ = signal('')
   protected readonly listControls = useListControls<never>({ search: this.searchQuery_ })
-  protected readonly isPickerOpen_ = signal(false)
   protected readonly renamingId_ = signal<string | null>(null)
   /** The design whose rename, copy, default or delete is on its way to the server. */
   protected readonly busyId_ = signal<string | null>(null)
 
   // 5. COMPUTED
   protected readonly isLoadFailed = computed(() => this.designs.loadFailed_())
-  protected readonly total = computed(() => this.designs.allDesigns_().length)
+  /** Every row of the list: the plain look and the stored designs. */
+  protected readonly total = computed(() => this.designs.allDesigns_().length + 1)
+  protected readonly resultCount = computed(() => this.cards().length + (this.plainCard() ? 1 : 0))
+
+  /** The built-in plain look's row; null when the search leaves it out. */
+  protected readonly plainCard = computed(() => {
+    if (!matchesSearch(this.searchQuery_(), this.translation.translate('menu_design_base_name'))) return null
+    const look = baseDesign('classic')
+    return {
+      colors: dotsOf(look.colors),
+      titleFont: titleFontOf(look.fonts),
+      // No stored design is the default one: menus wear the plain look.
+      isDefault: this.designs.defaultDesign_() === null
+    }
+  })
 
   protected readonly cards = computed(() => {
     const defaultId = this.designs.defaultDesign_()?._id
@@ -75,8 +95,8 @@ export class MenuDesignListPage {
       .filter((design) => matchesSearch(this.searchQuery_(), design.name))
       .map((design) => ({
         design,
-        colors: MENU_COLOR_KEYS.map((key) => ({ key, value: design.colors[key] })),
-        titleFont: MENU_FONTS.find((font) => font.id === design.fonts.title)?.family ?? '',
+        colors: dotsOf(design.colors),
+        titleFont: titleFontOf(design.fonts),
         isDefault: design._id === defaultId,
         canEdit: this.permission.can('edit', { type: 'menuDesigns', doc: design }),
         canDelete: this.permission.can('delete', { type: 'menuDesigns', doc: design })
@@ -84,9 +104,8 @@ export class MenuDesignListPage {
   })
 
   // 6. METHODS
-  protected onPickBase(base: MenuBaseTemplate): void {
-    this.isPickerOpen_.set(false)
-    void this.router.navigate(['/menu-design/new'], { queryParams: { base } })
+  protected onNew(): void {
+    void this.router.navigate(['/menu-design/new'])
   }
 
   protected onDuplicate(design: MenuDesign): Promise<void> {
@@ -127,13 +146,9 @@ export class MenuDesignListPage {
     )
   }
 
-  protected onSetDefault(design: MenuDesign): Promise<void> {
-    return this.act_(
-      design._id,
-      'set_default',
-      () => this.business.setMenuDesignDefault(design._id),
-      'menu_design_saved'
-    )
+  /** `id`: a design's id, or `BASE_DESIGN_ID` for the plain look. */
+  protected onSetDefault(id: string): Promise<void> {
+    return this.act_(id, 'set_default', () => this.business.setMenuDesignDefault(id), 'menu_design_saved')
   }
 
   /** One action on one card at a time, answered by a message. */

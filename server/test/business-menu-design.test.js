@@ -5,6 +5,7 @@ const request = require('supertest')
 const { buildTestApp, teardownTestApp, signTestToken, testDb } = require('./helpers/app')
 const { menuEventBody, stored } = require('./helpers/v2-docs')
 const { businessSchema } = require('../generated/schemas/entities')
+const { clearModuleCache } = require('../middleware/require-module')
 
 let app
 
@@ -25,6 +26,7 @@ const put = (body, who = OWNER) => request(app).put('/api/v1/business/menu-desig
 const storedBusiness = (id = 'b1') => testDb().collection('businesses').findOne({ _id: id })
 
 beforeEach(async () => {
+  clearModuleCache()
   const db = testDb()
   for (const c of await db.listCollections().toArray()) if (c.type === 'collection') await db.collection(c.name).deleteMany({})
   await db.collection('businesses').insertMany([business('b1', 'own1'), business('b2', 'own2')])
@@ -34,6 +36,18 @@ beforeEach(async () => {
 })
 
 describe('PUT /api/v1/business/menu-design-default', () => {
+  const modules = list => testDb().collection('businesses').updateOne({ _id: 'b1' }, { $set: { modules: list } })
+
+  beforeEach(() => modules(['events', 'menu_design']))
+
+  it('answers 403 MODULE_OFF to a business without menu_design, writing nothing', async () => {
+    await modules(['events'])
+    const res = await put({ designId: 'd1' })
+    expect(res.status).toBe(403)
+    expect(res.body).toEqual({ error: 'MODULE_OFF', module: 'menu_design' })
+    expect((await storedBusiness()).menuDesign).toBeUndefined()
+  })
+
   it('stores the id for the owner and starts hidePoweredBy false; the next GET returns it', async () => {
     const res = await put({ designId: 'd1' })
     expect(res.status).toBe(200)
@@ -44,6 +58,24 @@ describe('PUT /api/v1/business/menu-design-default', () => {
     const get = await request(app).get('/api/v1/business').set(as(OWNER))
     expect(get.body.menuDesign.defaultDesignId).toBe('d1')
     expect((await storedBusiness('b2')).menuDesign).toBeUndefined()
+  })
+
+  it('stores base, the built-in plain look, with no stored design to find', async () => {
+    await testDb().collection('menuDesigns').deleteMany({})
+    const res = await put({ designId: 'base' })
+    expect(res.status).toBe(200)
+    expect(res.body).toEqual({ menuDesign: { hidePoweredBy: false, defaultDesignId: 'base' } })
+    const doc = await storedBusiness()
+    expect(doc.menuDesign.defaultDesignId).toBe('base')
+    expect(businessSchema.safeParse(doc).success).toBe(true)
+  })
+
+  it('refuses base from staff and from a business without menu_design', async () => {
+    expect((await put({ designId: 'base' }, STAFF)).status).toBe(403)
+    await modules(['events'])
+    clearModuleCache()
+    expect((await put({ designId: 'base' })).status).toBe(403)
+    expect((await storedBusiness()).menuDesign).toBeUndefined()
   })
 
   it('replaces the default and keeps the platform admin\'s hidePoweredBy', async () => {
@@ -112,10 +144,6 @@ describe('menuEvents latestExport is server-owned', () => {
 describe('generic /api/v1/data/menuDesigns', () => {
   const url = '/api/v1/data/menuDesigns'
   const { baseDesign } = require('../generated/schemas/menu-design')
-  const { clearModuleCache } = require('../middleware/require-module')
-
-  beforeEach(() => clearModuleCache())
-
   it('answers 403 MODULE_OFF to a business without menu_design', async () => {
     const res = await request(app).get(url).set(as(OWNER))
     expect(res.status).toBe(403)

@@ -2,7 +2,7 @@
   layout="cards"
   cardMin="26rem"
   [isPanelOpen]="false"
-  [resultCount]="isLoadFailed() ? null : cards().length"
+  [resultCount]="isLoadFailed() ? null : resultCount()"
   [resultTotal]="isLoadFailed() ? null : total()"
 >
   <ng-container shell-title>{{ 'menu_designs' | translatePipe }}</ng-container>
@@ -29,7 +29,7 @@
   </ng-container>
 
   <ng-container shell-actions>
-    <button type="button" class="c-btn-primary" data-testid="menu-design-new" (click)="isPickerOpen_.set(true)">
+    <button type="button" class="c-btn-primary" data-testid="menu-design-new" (click)="onNew()">
       <lucide-icon name="plus" [size]="18"></lucide-icon>
       <span class="btn-label">{{ 'menu_design_new' | translatePipe }}</span>
     </button>
@@ -46,17 +46,41 @@
       ctaLabelKey="menu_design_retry"
       (ctaClick)="onRetry()"
     />
-    } @else if (total() === 0) {
-    <app-empty-state
-      class="designs-state"
-      messageKey="menu_designs_empty"
-      icon="palette"
-      ctaLabelKey="menu_design_new"
-      (ctaClick)="isPickerOpen_.set(true)"
-    />
-    } @else if (cards().length === 0) {
+    } @else if (resultCount() === 0) {
     <app-empty-state class="designs-state" messageKey="menu_designs_no_match" icon="search" />
-    } @else { @for (card of cards(); track card.design._id) {
+    } @else { @if (plainCard(); as plain) {
+    <article class="design-card design-card--plain c-list-row c-glass-panel" [attr.data-design]="baseId">
+      <h3 class="design-card__name">{{ 'menu_design_base_name' | translatePipe }}</h3>
+      <span class="design-card__hint">{{ 'menu_design_base_hint' | translatePipe }}</span>
+      <span class="design-card__colors" aria-hidden="true">
+        @for (color of plain.colors; track color.key) {
+        <span class="design-card__dot" [style.background]="color.value"></span>
+        }
+      </span>
+      <span class="design-card__font" dir="ltr">{{ plain.titleFont }}</span>
+      @if (plain.isDefault) {
+      <span class="c-chip c-chip--tag c-chip--teal design-card__default">
+        {{ 'menu_design_default_chip' | translatePipe }}
+      </span>
+      } @if (busyId_() === baseId) {
+      <app-loader size="small" [inline]="true" />
+      } @else if (isOwner_() && !plain.isDefault) {
+      <app-row-actions-menu class="design-card__actions">
+        <button
+          type="button"
+          class="c-icon-btn"
+          data-action="default"
+          [attr.title]="'menu_design_set_default' | translatePipe"
+          [attr.aria-label]="'menu_design_set_default' | translatePipe"
+          [disabled]="busyId_() !== null"
+          (click)="onSetDefault(baseId)"
+        >
+          <lucide-icon name="star" [size]="16"></lucide-icon>
+        </button>
+      </app-row-actions-menu>
+      }
+    </article>
+    } @for (card of cards(); track card.design._id) {
     <article class="design-card c-list-row c-glass-panel" [attr.data-design]="card.design._id">
       @if (renamingId_() === card.design._id) {
       <app-inline-rename-field
@@ -124,7 +148,7 @@
           [attr.title]="'menu_design_set_default' | translatePipe"
           [attr.aria-label]="'menu_design_set_default' | translatePipe"
           [disabled]="busyId_() !== null"
-          (click)="onSetDefault(card.design)"
+          (click)="onSetDefault(card.design._id)"
         >
           <lucide-icon name="star" [size]="16"></lucide-icon>
         </button>
@@ -145,11 +169,5 @@
       } }
     </article>
     } }
-  </ng-container>
-
-  <ng-container shell-modal>
-    @if (isPickerOpen_()) {
-    <app-base-template-picker (picked)="onPickBase($event)" (dismissed)="isPickerOpen_.set(false)" />
-    }
   </ng-container>
 </app-list-shell>

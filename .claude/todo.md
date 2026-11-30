@@ -723,15 +723,6 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [x] G2: The leaf's box opens in the same place every time, like the triangle's — src/app/shared/nutrition-badge/nutrition-badge.component.ts
 - [x] G3: Run every automatic check and paste the outputs under Execution Notes — plans/763-stock-count-narrow-breakpoint-and-leaf-box-placement.plan.md
 
-### Plan 766 — AI in the designer: three variants from a picture, link or description, then refine in words
-- [ ] A1: Describe what the browser may send for a style reference or a refine request — the two request schemas and the image limits, exported from the schemas index; build:schemas — shared/schemas/ai-menu-design.schema.ts, shared/schemas/index.ts
-- [ ] A2: Write the instructions for the AI and the cleaning that keeps only valid designs — menuDesignPrompt, cleanDesignVariant, cleanRefinedDesign (no pictures from the AI, fixed texts kept, base fallback) with their own tests — server/utils/menu-design-ai.js, server/test/menu-design-ai-clean.test.js
-- [ ] A3: Add the two AI routes that turn a picture, link or description into designs and refine one in words — sub-router with module gate, limiter, size checks, isSafeUrl (export it from ai.js) and screenshotUrl, metered callGemini, mount line — server/routes/ai/menu-design.js, server/routes/ai.js, server/test/ai-menu-design.test.js
-- [ ] A4: Let the browser call the two routes with a shrunk image — MenuDesignAiService with the two-step downscale — src/app/core/services/menu-design-ai.service.ts (+ spec), src/app/core/services/http-storage.adapter.ts (only if API.ai needs nothing new, leave it)
-- [ ] A5: Put the AI panel into the designer with the three-variant choice, refine in words and one-step undo — panel component, popup of three previews, style-not-copy line, cap message, dictionary keys, icons — src/app/shared/menu-designer/**, public/assets/data/dictionary.json, src/app/app.config.ts
-- [ ] A6: Prove the panel in the running app with the model answers faked — e2e/ui/766-1.spec.ts, e2e/ui/766-2.spec.ts with page.route answers and module restore
-- [ ] A7: Record the new route, helpers and panel in the folder maps and the family registry — server/breadcrumbs.md, src/app/shared/breadcrumbs.md, src/app/core/services/breadcrumbs.md, docs/brain/component-families.md, docs/brain/inventory.md
-
 ### Plan 767 — PDF proof on the real Render server: headless browser, memory and start-up measured
 - [x] A1: Add the small Chromium and its driver to the server without any install step — puppeteer-core and @sparticuz/chromium pinned exact — server/package.json, server/pnpm-lock.yaml
 - [x] A2: Build the one render service that turns menu HTML into a PDF and a page into a picture — renderPdf, screenshotUrl, one browser, idle close, queue of 3, navigation allow-list, private-address guard, launch-failure log — server/services/menu-pdf.js (helpers in server/services/menu-pdf/ if it grows past ~250 lines)
@@ -753,17 +744,6 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A8: Give the app one client for exporting a menu — MenuPdfService and API.menuDesign — src/app/core/services/menu-pdf.service.ts, src/app/core/services/menu-pdf.service.spec.ts, src/app/core/services/http-storage.adapter.ts
 - [ ] A9: Register the menu engine and the new client so later plans reuse them — menu-engine family, http family line, folder maps — docs/brain/component-families.md, docs/brain/inventory.md, server/breadcrumbs.md, src/app/core/services/breadcrumbs.md
 
-### Plan 769 — Menu intelligence wears the design: design switcher, subtitle and note, export button
-- [ ] A1: Work out which design a menu wears and turn it into the sheet's style values — sheetDesign (thin call to the shared resolveMenuDesign from 764, map E9) and sheetStyle (designCssVars + --paper-*/--font-serif/--color-ink mappings), with specs — src/app/pages/menu-intelligence/menu-design-sheet.util.ts, src/app/pages/menu-intelligence/menu-design-sheet.util.spec.ts
-- [ ] A2: Paint the chosen design onto the existing paper sheet without touching the dish rows — paper--designed and paper--frame-* classes, divider styles, logo / business name / contact line elements, font links, all behind the module check — src/app/pages/menu-intelligence/menu-intelligence.page.ts, src/app/pages/menu-intelligence/menu-intelligence.page.html, src/app/pages/menu-intelligence/_paper-ui.scss, src/app/pages/menu-intelligence/menu-intelligence.page.scss
-- [ ] A3: Let the chef switch a menu to another design and jump to the designer from the toolbar — app-menu-design-switcher pill + shared search box, designId in form_, "edit designs" link — src/app/pages/menu-intelligence/components/menu-design-switcher/, src/app/pages/menu-intelligence/menu-intelligence.page.ts, src/app/pages/menu-intelligence/menu-intelligence.page.html, src/app/pages/menu-intelligence/_toolbar.scss
-- [ ] A4: Add a subtitle and a bottom note to the menu sheet and save them with the menu — form_ controls, loadEvent, buildEventFromForm — src/app/pages/menu-intelligence/menu-intelligence.page.ts, src/app/pages/menu-intelligence/menu-intelligence.page.html, src/app/pages/menu-intelligence/_paper-ui.scss
-- [ ] A5: Give the chef one button that saves the menu and makes its PDF, plus a link to the latest one — export pill, latest-export link with the stale wording, optional hero-FAB action — src/app/pages/menu-intelligence/menu-intelligence.page.ts, src/app/pages/menu-intelligence/menu-intelligence.page.html, src/app/pages/menu-intelligence/_toolbar.scss
-- [ ] A6: Add the Hebrew texts and icons the new controls use — dictionary keys from UI/UX Notes, palette and file-down icons — public/assets/data/dictionary.json, src/app/app.config.ts
-- [ ] A7: Prove the module gate and the new fields in page specs and three short browser checks — page spec cases from Done-when; the three browser checks switch modules through the admin platform route the way plan 620's browser check does — src/app/pages/menu-intelligence/menu-intelligence.page.spec.ts, e2e/ui/769-1.spec.ts, e2e/ui/769-2.spec.ts, e2e/ui/769-3.spec.ts
-- [ ] A8: Update the pages folder map for the new switcher component and sheet helper — src/app/pages/breadcrumbs.md
-- [ ] A9: Only businesses with the menu design module may set a default design, like every other menu-design route — add requireModule('menu_design') to PUT /menu-design-default (left ungated by plan 764, run md-0 note) and a module-off 403 test — server/routes/business.js, server/test/business-menu-design.test.js
-
 ### Plan 770 — Menu from text or voice inside the app: sure matches only, menu-only sections until confirmed
 - [ ] A1: Move the dish-name matcher into the shared package so the server scores dishes exactly like the browser — code moved as is, browser util re-exports, existing spec green — shared/schemas/menu-match/dish-match.ts, src/app/core/utils/recipe-match.util.ts
 - [ ] A2: Move the menu naming rule and the dish book reader where the server engine can use them — uniqueMenuName/dateMenuName to the shared package with re-export; loadDishBook to its own service imported by ai.js — shared/schemas/menu-design/menu-name.ts, src/app/pages/menu-intelligence/menu-form.util.ts, server/services/dish-book.js, server/routes/ai.js
@@ -782,3 +762,26 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] L2: Make the generic routes read clone lineage from the cloneable flag instead of a hand list — server/routes/generic.js
 - [ ] L3: Correct the New Collection Checklist so planners stop asking for the generic route — docs/agent/standards-backend.md
 - [ ] L4: Run every automatic check and paste the outputs under Execution Notes — plans/771-generic-writes-read-lineage-from-cloneable.plan.md
+
+### Plan 772 — Menu designer: a picked title or dish font stays on the sample menu
+- [ ] A1: Reproduce the reverting title and dish font in a spec and the browser test before fixing — failing spec + e2e/ui/772-1.spec.ts — src/app/shared/menu-designer/menu-designer.component.spec.ts, e2e/ui/772-1.spec.ts
+- [ ] A2: Fix the root cause so a picked title or dish font stays on the sample menu — per the cause found — src/app/shared/menu-designer/**, src/app/shared/menu-preview/**, shared/schemas/menu-design/**, src/app/core/utils/menu-fonts-link.util.ts
+- [ ] A3: Lock it with a template test and note the trap for the next builder — server/test/menu-design-template.test.js, docs/brain/gotchas.md
+
+### Plan 773 — Menu design from my own menu picture: the AI strips the text and keeps the look as the background
+- [ ] A1: Try the text removal through our own server on Dandan's menu picture before building the screen — image model in the Gemini client, cleaning prompt, trial script; Dandan replies trial ok — server/services/gemini-client.js, server/constants/ai-prices.js, server/utils/menu-design-ai.js, server/scripts/menu-background-trial.js
+- [x] A2: Read the colors and fonts of the uploaded menu and map them to our font list — the text answer and its cleaner — server/utils/menu-design-ai.js, shared/schemas/ai-menu-design.schema.ts
+- [x] A3: Add the server route that turns a menu picture into a clean background and a design — POST from-image, feature key, limits, tests with the model stubbed — server/routes/ai/menu-design.js, server/constants/ai-features.js, server/test/menu-design-from-image.test.js
+- [x] A4: Let the chef pick their own menu picture in the AI panel and get the design with its background — choice, upload, loading and error states, Hebrew texts, spec — src/app/shared/menu-designer/**, src/app/core/services/menu-design-ai.service.ts, public/assets/data/dictionary.json
+- [x] A5: Prove it in the running app and record the decision — e2e with the route stubbed, map M10 and trial notes, folder maps — e2e/ui/773-1.spec.ts, docs/menu-design/menu-design-map.md, server/breadcrumbs.md, src/app/shared/breadcrumbs.md
+
+### Plan 776 — A PDF button in menu intelligence: export the designed menu and reopen the latest one
+- [ ] A1: Give the chef one button that saves the menu and makes its PDF, plus a link to the latest one — export pill, latest-export link with the stale wording, optional hero-FAB action — src/app/pages/menu-intelligence/menu-intelligence.page.ts, src/app/pages/menu-intelligence/menu-intelligence.page.html, src/app/pages/menu-intelligence/_toolbar.scss
+- [ ] A2: Add the Hebrew texts and the icon the button uses — dictionary keys, file-down icon — public/assets/data/dictionary.json, src/app/app.config.ts
+- [ ] A3: Prove the button in page specs and one short browser check — spec cases from Done-when, e2e 776-1 — src/app/pages/menu-intelligence/menu-intelligence.page.spec.ts, e2e/ui/776-1.spec.ts
+
+### Plan 778 — AI menu pictures come back clean, upright and edge to edge
+- [ ] A1: Try the stricter prompt and the portrait setting on Dandan's menu picture and three descriptions on the real key, and record what came back — trial note in Execution Notes — server/utils/menu-design-ai.js
+- [ ] A2: Ask the image model for an upright page that fills the whole picture and has no text left — aspect-ratio setting, prompts, tests — server/utils/menu-design-ai.js, server/test/menu-design-from-image.test.js, server/test/menu-design-from-words.test.js
+- [ ] A3: Check each picture and try once more when it is sideways, has text or shows a scene — portrait check, text-model check, one retry, warning — server/routes/ai/menu-design.js, shared/schemas/ai-menu-design.schema.ts, server/test/menu-design-ai-clean.test.js
+- [ ] A4: Tell the chef when a picture may still be imperfect — panel note, Hebrew text — src/app/shared/menu-designer/**, public/assets/data/dictionary.json

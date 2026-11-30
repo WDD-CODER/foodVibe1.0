@@ -107,7 +107,7 @@ describe('MenuDesignListPage', () => {
   it('shows the title, the explanation and one card per design with its colours, title font and default chip', () => {
     expect(el('h1').textContent).toContain('menu_designs')
     expect(el('.designs-intro').textContent?.trim()).toBe('menu_designs_intro')
-    expect(cards().length).toBe(2)
+    expect(cards().length).toBe(3)
     expect(card('d1').querySelector('.design-card__name')?.textContent?.trim()).toBe('ערב')
     expect(card('d1').querySelectorAll('.design-card__dot').length).toBe(6)
     expect(card('d1').querySelector('.design-card__font')?.textContent?.trim()).toBe('Frank Ruhl Libre')
@@ -141,13 +141,46 @@ describe('MenuDesignListPage', () => {
     expect(el('app-empty-state').textContent).toContain('menu_designs_no_match')
   })
 
-  it('with no designs says so and offers a new one', () => {
+  it('shows the plain look first, with its hint, colours and font, and no delete, rename, copy or edit', () => {
+    expect(cards().map((c) => c.dataset['design'])).toEqual(['base', 'd1', 'd2'])
+    const plain = card('base')
+    expect(plain.querySelector('.design-card__name')?.textContent?.trim()).toBe('menu_design_base_name')
+    expect(plain.querySelector('.design-card__hint')?.textContent?.trim()).toBe('menu_design_base_hint')
+    expect(plain.querySelectorAll('.design-card__dot').length).toBe(6)
+    expect(plain.querySelector('.design-card__font')?.textContent?.trim()).toBe('Frank Ruhl Libre')
+    expect(plain.querySelector('.design-card__default')).toBeNull()
+    const buttons = Array.from(plain.querySelectorAll<HTMLButtonElement>('.ram-popover button'))
+    expect(buttons.map((b) => b.dataset['action'])).toEqual(['default'])
+    expect(buttons[0].classList).toContain('c-icon-btn')
+    expect(buttons[0].getAttribute('aria-label')).toBe('menu_design_set_default')
+  })
+
+  it('makes the plain look the default and moves the chip to it', async () => {
+    action('base', 'default')!.click()
+    await settle()
+    expect(business.setMenuDesignDefault).toHaveBeenCalledOnceWith('base')
+    expect(card('base').querySelector('.design-card__default')).not.toBeNull()
+    expect(card('d1').querySelector('.design-card__default')).toBeNull()
+    expect(action('base', 'default')).toBeNull()
+    expect(action('d1', 'default')).not.toBeNull()
+  })
+
+  it('a refused default says so and leaves the old default marked', async () => {
+    business.setMenuDesignDefault.and.rejectWith(new Error('down'))
+    action('base', 'default')!.click()
+    await settle()
+    expect(userMsg.onSetErrorMsg).toHaveBeenCalledWith('save_failed')
+    expect(card('d1').querySelector('.design-card__default')).not.toBeNull()
+    expect(card('base').querySelector('.design-card__default')).toBeNull()
+  })
+
+  it('with no designs shows the plain look, marked as the default, and the new-design button', () => {
     designs.set([])
     fixture.detectChanges()
-    expect(el('app-empty-state').textContent).toContain('menu_designs_empty')
-    el('app-empty-state button').click()
-    fixture.detectChanges()
-    expect(el('app-base-template-picker')).not.toBeNull()
+    expect(cards().map((c) => c.dataset['design'])).toEqual(['base'])
+    expect(card('base').querySelector('.design-card__default')).not.toBeNull()
+    expect(el('app-empty-state')).toBeNull()
+    expect(el('[data-testid="menu-design-new"]')).not.toBeNull()
   })
 
   it('a failed load shows the error with a retry', () => {
@@ -159,14 +192,12 @@ describe('MenuDesignListPage', () => {
     expect(data.ensureLoaded).toHaveBeenCalled()
   })
 
-  it('a picked base opens the new design page', () => {
+  it('the new-design button opens the editor with no popup', () => {
     const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true)
     el('[data-testid="menu-design-new"]').click()
     fixture.detectChanges()
-    el('.base-picker__pick[data-base="modern"]').click()
-    fixture.detectChanges()
-    expect(navigate).toHaveBeenCalledWith(['/menu-design/new'], { queryParams: { base: 'modern' } })
-    expect(el('app-base-template-picker')).toBeNull()
+    expect(navigate).toHaveBeenCalledOnceWith(['/menu-design/new'])
+    expect(el('app-modal-shell')).toBeNull()
   })
 
   it('the pencil opens the design', () => {
@@ -256,5 +287,6 @@ describe('MenuDesignListPage', () => {
     expect(action('d2', 'edit')).not.toBeNull()
     expect(action('d2', 'delete')).not.toBeNull()
     expect(action('d2', 'default')).toBeNull()
+    expect(action('base', 'default')).toBeNull()
   })
 })

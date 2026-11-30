@@ -63,7 +63,8 @@ Reusable standalone components, modals, and list/table primitives used across pa
 | `translation-key-modal/` | Hebrew → English key | TranslationKeyModalComponent |
 | `unit-creator/` | Unit registry editor | UnitCreatorModal |
 | `venue-link-chip/` | Venue link chip | VenueLinkChipComponent |
-| `menu-designer/` | Every control that sets a menu's look, beside the sample menu; changes the `design` model and never saves (plan 765) | MenuDesignerComponent |
+| `menu-designer/` | The sample menu, the AI box and one closed fine-tune section (plan 775); changes the `design` model and never saves (plan 765) | MenuDesignerComponent |
+| `menu-designer/ai-panel/` | The designer's AI tools, with the `menu_design` module only (plan 766): a design from a picture of the chef's own menu with its text removed (plan 773), two menu pictures from a few words to pick from (plan 775), and change-in-words with one step back | MenuDesignAiPanelComponent, MenuDesignAiRefineComponent |
 | `menu-preview/` | One design drawn by the shared menu template in a script-free `srcdoc` frame, scaled to its box (plan 765) | MenuPreviewComponent |
 | `version-history-panel/` | Version history UI | VersionHistoryPanelComponent |
 

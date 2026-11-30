@@ -6,7 +6,7 @@
 import type { MenuDesignDraft } from '../entities/menu-design.schema'
 import { baseDesign } from './menu-base-templates'
 import type { MenuDoc, MenuDocSection } from './menu-doc'
-import { MENU_FONTS, type MenuFont, type MenuFontKind } from './menu-fonts'
+import { type CatalogFont, catalogFont, fontStackOf, googleFontsHref } from './menu-font-catalog'
 import { MENU_TEXTURES } from './menu-textures'
 
 export interface MenuRenderOptions {
@@ -19,7 +19,6 @@ export interface MenuRenderOptions {
 const IMAGE_PREFIX = 'https://res.cloudinary.com/'
 const HEX = /^#[0-9a-f]{6}$/i
 
-const FALLBACK_STACK: Record<MenuFontKind, string> = { serif: 'serif', sans: 'sans-serif', display: 'sans-serif', hand: 'cursive' }
 const TITLE_SIZE = { s: '24pt', m: '30pt', l: '38pt' }
 const SECTION_SIZE = { s: '14pt', m: '17pt', l: '21pt' }
 const DISH_SIZE = { s: '11pt', m: '13pt', l: '15pt' }
@@ -35,13 +34,13 @@ function pick<T>(table: Record<string, T>, key: string, fallback: T): T {
   return Object.prototype.hasOwnProperty.call(table, key) ? table[key] : fallback
 }
 
-function fontOf(id: string): MenuFont {
-  return MENU_FONTS.find(font => font.id === id) ?? MENU_FONTS[0]
+/** The font of a stored value; a value the catalog does not hold draws in the default font. */
+function fontOf(value: string): CatalogFont {
+  return catalogFont(value) ?? (catalogFont('Heebo') as CatalogFont)
 }
 
-function fontStack(id: string): string {
-  const font = fontOf(id)
-  return `"${font.family}", ${FALLBACK_STACK[font.kind]}`
+function fontStack(value: string): string {
+  return fontStackOf(fontOf(value))
 }
 
 /** The address when it is a Cloudinary one, with every character that could leave a CSS or HTML string encoded. */
@@ -58,17 +57,32 @@ function rgba(hex: string, alpha: number): string {
   return `rgba(${red}, ${green}, ${blue}, ${alpha})`
 }
 
+export interface PagePicture {
+  /** A Cloudinary address, safe inside a CSS `url()`. */
+  url: string
+  /** The page color layer over the picture, as a CSS color; null when there is none. */
+  veil: string | null
+}
+
+/** The picture of an image background and its veil over `page`; null when the background draws no picture. */
+export function pagePicture(background: MenuDesignDraft['background'], page: string): PagePicture | null {
+  const url = background.kind === 'image' ? safeImageUrl(background.imageUrl) : null
+  if (!url) return null
+  const veil = Math.min(Math.max(Number(background.veil) || 0, 0), 0.8)
+  return { url, veil: veil > 0 ? rgba(page, veil) : null }
+}
+
 /** The CSS `background` value of the page: the layers on top, the page color last. */
 function pageBackground(background: MenuDesignDraft['background'], page: string): string {
   if (background.kind === 'texture') {
     const texture = MENU_TEXTURES.find(entry => entry.id === background.textureId)
     return texture ? `${texture.layers}, ${page}` : page
   }
-  const url = background.kind === 'image' ? safeImageUrl(background.imageUrl) : null
-  if (!url) return page
+  const picture = pagePicture(background, page)
+  if (!picture) return page
+  const { url, veil } = picture
   const layers: string[] = []
-  const veil = Math.min(Math.max(Number(background.veil) || 0, 0), 0.8)
-  if (veil > 0) layers.push(`linear-gradient(${rgba(page, veil)}, ${rgba(page, veil)})`)
+  if (veil) layers.push(`linear-gradient(${veil}, ${veil})`)
   layers.push(background.imageFit === 'tile' ? `url("${url}") repeat` : `url("${url}") center / cover no-repeat`)
   return [...layers, page].join(', ')
 }
@@ -114,9 +128,8 @@ function textElement(tag: string, className: string, text: string | undefined): 
 }
 
 function fontLink(design: MenuDesignDraft): string {
-  const fonts = [...new Set([design.fonts.title, design.fonts.section, design.fonts.dish].map(fontOf))]
-  const families = fonts.map(font => `family=${font.googleName}:wght@${font.weights.join(';')}`).join('&amp;')
-  return `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?${families}&amp;display=swap">`
+  const families = [design.fonts.title, design.fonts.section, design.fonts.dish].map(value => fontOf(value).family)
+  return `<link rel="stylesheet" href="${googleFontsHref(families).replace(/&/g, '&amp;')}">`
 }
 
 function styles(design: MenuDesignDraft): string {

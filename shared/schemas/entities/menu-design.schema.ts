@@ -2,10 +2,11 @@
 import { z } from 'zod'
 import { baseDocShape } from '../base.schema'
 import { MENU_BASE_TEMPLATES } from '../menu-design/menu-base-templates'
-import { MENU_FONT_IDS } from '../menu-design/menu-fonts'
+import { isCatalogFont, legacyFontFamily } from '../menu-design/menu-font-catalog'
 import { MENU_TEXTURE_IDS } from '../menu-design/menu-textures'
 
-const fontId = z.enum(MENU_FONT_IDS)
+/** Plan 774: a Google font family of the catalog; the font id of an older design reads as its family. */
+const fontFamily = z.preprocess(legacyFontFamily, z.string().refine(isCatalogFont, 'not a font of the catalog'))
 const hex = z.string().regex(/^#[0-9a-f]{6}$/i)
 const size = z.enum(['s', 'm', 'l'])
 const cloudinaryHttpsUrl = z.string().url().max(500).startsWith('https://res.cloudinary.com/')
@@ -31,7 +32,7 @@ const backgroundSchema = z
 /** Everything a design looks like; also what the AI must return (D8). */
 const draftShape = {
   baseTemplate: z.enum(MENU_BASE_TEMPLATES),
-  fonts: z.strictObject({ title: fontId, section: fontId, dish: fontId }),
+  fonts: z.strictObject({ title: fontFamily, section: fontFamily, dish: fontFamily }),
   colors: z.strictObject({ page: hex, text: hex, title: hex, section: hex, accent: hex, border: hex }),
   background: backgroundSchema,
   frame: z.strictObject({

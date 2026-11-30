@@ -9,6 +9,7 @@ const { assertCan, can } = require('../utils/permissions')
 const { checkStoredDoc } = require('../middleware/validate')
 const { actorOf } = require('../utils/actor')
 const { frontDeskSetup } = require('../services/front-desk-setup')
+const { BASE_DESIGN_ID } = require('../generated/schemas/menu-design')
 const { frontDeskIntakeSchema } = require('../generated/schemas/front-desk-intake.schema')
 const { templateFor } = require('../generated/schemas/front-desk-templates')
 const { isValidUsername, isValidPasswordHash, releasedUsername } = require('../utils/username')
@@ -134,7 +135,7 @@ router.put('/logistics-hidden', verifyToken, async (req, res) => {
 })
 
 // PUT /api/v1/business/menu-design-default — the owner picks the design menus wear by default (plan 764). Only the caller's own business.
-router.put('/menu-design-default', verifyToken, async (req, res) => {
+router.put('/menu-design-default', verifyToken, requireModule('menu_design'), async (req, res) => {
   try {
     if (!assertCan(req, res, 'editSettings', { type: 'businesses' })) return
     const parsed = menuDesignDefaultInputSchema.safeParse(req.body)
@@ -143,9 +144,12 @@ router.put('/menu-design-default', verifyToken, async (req, res) => {
       return res.status(400).json({ error: 'Validation failed', issues: parsed.error.issues.map(i => ({ path: i.path.join('.'), code: i.code, message: i.message })) })
     }
     const { designId } = parsed.data
-    const design = await mongoose.connection.db.collection('menuDesigns')
-      .findOne({ _id: designId, ...scopeFilter(req), ...LIVE }, { projection: { _id: 1 } })
-    if (!design) return res.status(404).json({ error: 'Design not found' })
+    // Plan 777: the built-in plain look is no stored design, so there is nothing to look up.
+    if (designId !== BASE_DESIGN_ID) {
+      const design = await mongoose.connection.db.collection('menuDesigns')
+        .findOne({ _id: designId, ...scopeFilter(req), ...LIVE }, { projection: { _id: 1 } })
+      if (!design) return res.status(404).json({ error: 'Design not found' })
+    }
     const result = await setMenuDesignDefault(req.user.businessId, designId)
     if (!result.matchedCount) return res.status(404).json({ error: 'Business not found' })
     req.log.info({ event: 'business.menu_design_default.saved', designId })

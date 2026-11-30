@@ -6,7 +6,7 @@
 
 const fs = require('fs')
 const {
-  MENU_BASE_TEMPLATES, MENU_FONTS, MENU_FONT_IDS, MENU_TEXTURES, MENU_TEXTURE_IDS, SAMPLE_MENU_DOC,
+  MENU_BASE_TEMPLATES, MENU_FONTS, MENU_FONT_CATALOG, MENU_TEXTURES, MENU_TEXTURE_IDS, SAMPLE_MENU_DOC,
   baseDesign, designCssVars, menuDocFromEvent, renderMenuDocument, resolveMenuDesign,
 } = require('../generated/schemas/menu-design')
 const { writeSamples } = require('../scripts/menu-sample-html')
@@ -116,6 +116,35 @@ describe('renderMenuDocument page', () => {
     expect(render(baseDesign('classic'), SAMPLE_MENU_DOC, { poweredBy: true, fonts: 'embedded' })).not.toContain('fonts.googleapis.com')
   })
 
+  const linksOf = html => html.match(/<link rel="stylesheet" href="[^"]+">/g)
+  const withFonts = fonts => ({ ...baseDesign('classic'), fonts })
+
+  it('builds one link naming the three families with weights the catalog lists for them', () => {
+    const html = render(withFonts({ title: 'Rubik Dirt', section: 'Gveret Levin', dish: 'IBM Plex Sans Hebrew' }))
+    expect(linksOf(html)).toEqual([
+      '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik+Dirt:wght@400&amp;'
+      + 'family=Gveret+Levin:wght@400&amp;family=IBM+Plex+Sans+Hebrew:wght@300;400;700&amp;display=swap">',
+    ])
+    expect(html).toContain('--md-font-title: "Rubik Dirt", sans-serif;')
+    expect(html).toContain('--md-font-section: "Gveret Levin", cursive;')
+  })
+
+  it('never asks for a weight a family lacks', () => {
+    for (const font of MENU_FONT_CATALOG) {
+      const html = render(withFonts({ title: font.family, section: font.family, dish: font.family }))
+      const asked = html.match(/family=[A-Za-z0-9+]+:wght@[0-9;]+/g)
+      expect(asked, font.family).toHaveLength(1)
+      for (const weight of asked[0].split('@')[1].split(';')) expect(font.weights, font.family).toContain(Number(weight))
+    }
+  })
+
+  it('draws an old design by its font ids, and the default font for a value outside the catalog', () => {
+    const html = render(withFonts({ title: 'karantina', section: 'Comic Sans', dish: 'heebo' }))
+    expect(html).toContain('--md-font-title: "Karantina", sans-serif;')
+    expect(html).toContain('--md-font-section: "Heebo", sans-serif;')
+    expect(html).not.toContain('Comic')
+  })
+
   it('writes no empty element for a missing text', () => {
     const html = render(baseDesign('minimal'), { sections: [] }, { poweredBy: false, fonts: 'link' })
     expect(textNodes(html)).toEqual([])
@@ -157,7 +186,10 @@ describe('designCssVars and the base designs', () => {
       'Heebo', 'Rubik', 'Assistant', 'Alef', 'Varela Round', 'Frank Ruhl Libre', 'David Libre', 'Noto Serif Hebrew', 'Bellefair',
       'Secular One', 'Suez One', 'Karantina', 'Amatic SC', 'Miriam Libre',
     ])
-    expect([...MENU_FONT_IDS]).toEqual(MENU_FONTS.map(f => f.id))
+    const suggested = MENU_FONT_CATALOG.filter(f => f.suggested)
+    expect(MENU_FONT_CATALOG.slice(0, MENU_FONTS.length)).toEqual(suggested)
+    expect(suggested.map(f => f.family)).toEqual(MENU_FONTS.map(f => f.family))
+    expect(MENU_FONT_CATALOG.length).toBeGreaterThan(MENU_FONTS.length)
     expect([...MENU_TEXTURE_IDS]).toEqual(['paper', 'linen', 'kraft', 'slate', 'marble', 'dots'])
     for (const texture of MENU_TEXTURES) {
       expect(texture.layers, texture.id).not.toMatch(/https?:\/\/(?!www\.w3\.org)/)
@@ -220,6 +252,17 @@ describe('resolveMenuDesign', () => {
   it('takes the first live design by createdAt when there is no live default', () => {
     expect(resolveMenuDesign({}, designs, {})).toBe(oldest)
     expect(resolveMenuDesign({ designId: 'nope' }, [own, { ...standard, deletedAt: 5 }, { ...oldest, deletedAt: 5 }], business)).toBe(own)
+  })
+
+  it('takes the classic base template for a menu that wears base, whatever the designs and the default', () => {
+    expect(resolveMenuDesign({ designId: 'base' }, designs, business)).toEqual(baseDesign('classic'))
+  })
+
+  it('takes the classic base template for a business default of base, over the live designs', () => {
+    const plain = { menuDesign: { defaultDesignId: 'base', hidePoweredBy: false } }
+    expect(resolveMenuDesign({}, designs, plain)).toEqual(baseDesign('classic'))
+    expect(resolveMenuDesign({ designId: 'nope' }, designs, plain)).toEqual(baseDesign('classic'))
+    expect(resolveMenuDesign({ designId: 'own' }, designs, plain)).toBe(own)
   })
 
   it('takes the classic base template when there is no live design', () => {

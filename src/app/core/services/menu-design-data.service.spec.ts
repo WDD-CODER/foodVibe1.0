@@ -182,6 +182,12 @@ describe('MenuDesignDataService', () => {
       expect(service.defaultDesign_()?._id).toBe('d2')
     })
 
+    it('is null when the default is the plain look, whatever designs there are', async () => {
+      business.set(withDefault('base'))
+      await service.ensureLoaded()
+      expect(service.defaultDesign_()).toBeNull()
+    })
+
     it('is null when there is no design', async () => {
       storageSpy.query.and.returnValue(Promise.resolve([]))
       await service.ensureLoaded()

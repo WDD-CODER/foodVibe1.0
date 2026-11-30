@@ -405,8 +405,14 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Use: `src/app/core/utils/` (one file per topic, each with a spec); money / quantity / percent rounding and
   formatting only from `src/app/core/engine/rounding.ts`; Hebrew-insensitive matching: `normalizeHebrew` in
   `src/app/core/utils/recipe-match.util.ts`. Import through `@utils/*` (and pipes through `@pipes/*`).
+- Plan 769: `sheetDesign` / `sheetStyle` in `src/app/pages/menu-intelligence/menu-design-sheet.util.ts` (menu-design-sheet) — the design a menu wears on the editor's paper sheet and its style values.
+- Plan 777: nine-slice sheet background (sheetBackground in menu-design-sheet.util.ts), with `sheetPicture` and `measurePictureRatio` (menu-design-sheet) — a design's picture on a sheet of any height as a nine-slice `border-image` (top and bottom bands keep their shape, the calm middle repeats, never `cover`).
+- Plan 773: cleaning prompt and design-from-picture cleaner in server/utils/menu-design-ai.js — `designFromMenuPicture`, beside the prompts and cleaners of plan 766.
 - Plan 765: `designFromForm` / `formFromDesign` in `src/app/core/utils/menu-design-form.util.ts` (menu-design-form) — the menu designer's form to a design the shared schema accepts, and back.
-- Plan 765: `menuFontsHref` in `src/app/core/utils/menu-fonts-link.util.ts` (menu-fonts-link) — one Google Fonts stylesheet address for the curated menu fonts.
+- Plans 765 and 774: `menuFontsHref`, `menuFontFamily`, `addMenuFontsLink` and `queueMenuFont` in `src/app/core/utils/menu-fonts-link.util.ts` (menu-fonts-link) — load catalog fonts into the app, one stylesheet link per batch of families not loaded yet.
+- Plan 774: the Google Hebrew font catalog in `shared/schemas/menu-design/menu-font-catalog.ts` — `MENU_FONT_CATALOG`, `isCatalogFont`, `catalogFont`, `nearestCatalogFont`, `googleFontsHref`; its dated data is written by `scripts/menu-fonts-catalog.mjs` (`--check` validates it). A font name reaches an address or CSS only through the catalog.
+- Plan 766: `menuDesignPrompt`, `cleanRefinedDesign` in `server/utils/menu-design-ai.js` — the prompts of the menu designer's AI and the cleaning that keeps only valid designs.
+- Plan 775: describe-to-picture prompt and its cleaner — `designsFromWords` in `server/utils/menu-design-ai.js`: the fixed picture prompt with the chef's words, two image-model calls side by side and a design on each picture that came back.
 - the unit mapping after a pick (plan 653): `unitForSpoken` in `src/app/pages/inventory/components/stock-count/spoken-unit.ts` — the spoken unit mapped to
   the picked product's own units, same table as the server `resolveUnit`; none fits → flagged, not counted.
 - reading the unit word from the text (plan 654): `unitWordFromText` in `server/utils/stock-extract.js` — when the model
@@ -447,6 +453,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - When: any call to the server API; never a raw `fetch` or a hand-built `/api/v1` URL.
 - `MonthPlanService` (`src/app/pages/monthly-plan/services/month-plan.service.ts`, plan 727): page-scoped client of the server-only `monthPlans` through `API.monthPlans`: `list`, `get`, `create`, `update`; throws the `HttpErrorResponse`.
 - Plan 765: `BusinessService.setMenuDesignDefault` (`src/app/core/services/business.service.ts`) — one owner-only PUT through `API.business('menu-design-default')`; the stored menu settings go into `business_`.
+- Plan 766: `MenuDesignAiService` (`src/app/core/services/menu-design-ai.service.ts`) — POSTs through `API.ai(...)` (menu design refine, from-image of plan 773 and from-words of plan 775); a picture is shrunk to the server's limit first.
 - `PlatformAdminService.updatePlatform` (`src/app/core/services/platform-admin.service.ts`): one PUT of a business's modules, monthly AI cap and private mode with a reason, then reloads the table (plan 620).
 - `PlatformAdminService.eraseLearnedData(businessId, reason)` (same file): one POST that erases what the platform learned from a business, returns the counts; `UserAdminService.deleteUser(userId, eraseLearned)` adds `?eraseLearned=true` (plan 639).
 - `PlatformAdminService.getPlatformHistory(businessId)` (same file): one GET of a business's change history, newest first, read each time the dialog's history panel opens (plan 638).
@@ -529,6 +536,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - plan 727 adds `month-plan.schema.ts` (`monthPlans`, server-only; `null` = not entered, 0 = a real zero) and the pure month and target rules in `shared/schemas/month/month-rules.ts` (`MONTH_KEY_PATTERN`, `monthKeyOf` in Asia/Jerusalem, `shiftMonth`, `monthLabel`, `MONTH_TARGET_KEYS`, `MONTH_TARGET_DEFAULTS`, `MONTH_TARGET_BANDS`); `src/app/core/utils/month-key.util.ts` is a thin wrapper over them, so there is one month rule. The chip flag `TabChip.money` (tab-chips) hides a chip from a role that cannot `editMoney`.
   `SCHEMA_BY_COLLECTION` in `shared/schemas/entities/index.ts`; `shared/schemas/entities/menu-design.schema.ts`
   (plan 764) follows the same shape.
+- Plans 766 and 775: `menuDesignRefineRequestSchema`, `menuDesignFromImageRequestSchema`, `menuDesignFromWordsRequestSchema` in `shared/schemas/ai-menu-design.schema.ts` — the requests of the menu designer's AI routes (nothing of them is stored).
 - When: a new stored collection needs a shape.
 - Known copies: none.
 
@@ -596,11 +604,14 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - When: a business is deleted and everything it owns on the server must go.
 - Known copies: none.
 
-### model-media — `needsMedia` in `callGemini` for audio and PDF input
+### model-media — `needsMedia` and `imageOutput` in `callGemini` for audio, PDF and picture work
 
-- Status: stable — plan 619
+- Status: stable — plans 619, 773
 - Use: needsMedia in callGemini (server/services/gemini-client.js) picks a media-capable model in the chain.
-- When: a model call carries audio or a PDF.
+  `imageOutput` (plan 773) sends the call to the paid picture model (`IMAGE_OUTPUT_MODELS`, outside the chain) and
+  `responseImage` reads the picture from its answer.
+- Plan 773: image output from the model (callGemini returns the image part) — server/services/gemini-client.js.
+- When: a model call carries audio or a PDF, or must answer with a picture.
 - Known copies: none.
 
 ### invoice-trail — `invoiceApplyInputSchema`, `SUPPLIER_KEY_PATTERN`, `changePct`, `invoiceKeptRatio`, `buildInvoiceLines`
@@ -791,13 +802,26 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Use: `shared/schemas/menu-design/menu-template.ts` · `renderMenuDocument(design, doc, { poweredBy, fonts })` (a whole
   A4 HTML document) and `designCssVars(design)` (the `--md-*` properties); the words from
   `shared/schemas/menu-design/menu-doc.ts` (`menuDocFromEvent`, `SAMPLE_MENU_DOC`); which design a menu wears from
-  `shared/schemas/menu-design/menu-resolve.ts` (`resolveMenuDesign`); fonts, textures and the four starting designs from
+  `shared/schemas/menu-design/menu-resolve.ts` (`resolveMenuDesign`; `BASE_DESIGN_ID` = `'base'`, the built-in plain look, plan 777); the font catalog (plan 774), the suggested fonts,
+  textures, the four base designs and the one a new design starts from (`newDesign`, plan 775) from `shared/schemas/menu-design/menu-font-catalog.ts`,
   `shared/schemas/menu-design/menu-fonts.ts`, `shared/schemas/menu-design/menu-textures.ts`,
   `shared/schemas/menu-design/menu-base-templates.ts`. The stored shape is
   `shared/schemas/entities/menu-design.schema.ts`; the browser loads designs with
   `src/app/core/services/menu-design-data.service.ts`.
-- Pieces: renderMenuDocument, designCssVars, menuDocFromEvent, SAMPLE_MENU_DOC, resolveMenuDesign, baseDesign, MENU_FONTS, MENU_TEXTURES, MenuDesignDataService.
+- Pieces: renderMenuDocument, designCssVars, menuDocFromEvent, SAMPLE_MENU_DOC, resolveMenuDesign, baseDesign, newDesign, MENU_FONTS, MENU_FONT_CATALOG, catalogFont, nearestCatalogFont, MENU_TEXTURES, MenuDesignDataService.
 - When: a screen, an export or a server path shows a designed menu; never a second menu template or design fallback rule.
+- Known copies: none.
+
+### menu-font-catalog — every free Google font a menu design may use (plan 774)
+
+- Status: stable — plan 774
+- Use: `shared/schemas/menu-design/menu-font-catalog.ts` · `MENU_FONT_CATALOG` (the curated fonts first, marked
+  `suggested`), `isCatalogFont`, `catalogFont`, `nearestCatalogFont`, `googleFontsHref`, `fontStackOf`. The list is a
+  dated snapshot of Google Fonts' public metadata (families with the `hebrew` subset):
+  `node scripts/menu-fonts-catalog.mjs` refreshes `shared/schemas/menu-design/google-hebrew-fonts.json` and its
+  TypeScript copy `shared/schemas/menu-design/google-hebrew-fonts.generated.ts`; `--check` validates both.
+- Pieces: MENU_FONT_CATALOG, isCatalogFont, catalogFont, nearestCatalogFont, googleFontsHref, menu-fonts-catalog.mjs.
+- When: a design, a page or the AI names a menu font; a font name reaches an address or CSS only through the catalog.
 - Known copies: none.
 
 ### menu-pdf — the server's one headless browser (plan 767)
@@ -818,11 +842,33 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 
 - Status: stable — plan 765
 - Use: `src/app/shared/menu-designer/` · `app-menu-designer` (`[(design)]` a design draft, `sampleDoc`, `(uploading)`).
-  It holds the font, colour, background, frame, logo, layout and fixed-text controls beside the sample menu, and never
-  saves: the host does. The form to design mapping is `src/app/core/utils/menu-design-form.util.ts`; the fonts link is
-  `src/app/core/utils/menu-fonts-link.util.ts`.
-- Pieces: MenuDesignerComponent, designFromForm, formFromDesign, menuFontsHref.
+  It shows the sample menu, the AI box and one closed fine-tune section (plan 775: three fonts, the text, title and
+  section colours, the veil, the logo and its size, the business name and the contact line), takes a ready background
+  picture, and never saves: the host does. Frame, divider, layout and the other colours stay as the design holds them.
+  The form to design mapping is `src/app/core/utils/menu-design-form.util.ts`; the fonts link is
+  `src/app/core/utils/menu-fonts-link.util.ts`. Its AI tools are the family `menu-design-ai`.
+  Plan 774: each of the three fonts is an `app-search-combobox` over the whole font catalog (suggestions first);
+  `appMenuFontRow` (`src/app/shared/menu-designer/menu-font-row.directive.ts`) loads a row's font when the row comes
+  on screen.
+- Pieces: MenuDesignerComponent, MenuFontRowDirective, designFromForm, formFromDesign, menuFontsHref.
 - When: a screen lets someone change how a menu looks; never a second look editor.
+- Known copies: none.
+
+### menu-design-ai — the AI proposes or changes a menu's look (plan 766)
+
+- Status: stable — plan 766
+- Use: `src/app/shared/menu-designer/ai-panel/` · `app-menu-design-ai-panel` (MenuDesignAiPanelComponent: the AI box,
+  `(picked)`; the host's own buttons go inside it) and `app-menu-design-ai-refine` (MenuDesignAiRefineComponent: a
+  change in words, `(refined)`, `(undo)`); both are part of `app-menu-designer`, which shows them with the `menu_design`
+  module (the change box once there is a background picture) and holds the one step of undo. Calls:
+  `src/app/core/services/menu-design-ai.service.ts`; server: `server/routes/ai/menu-design.js` with
+  `server/utils/menu-design-ai.js`.
+  The panel has two choices. Plan 773: a picture of the chef's own menu comes back without its text
+  (`designFromMenuPicture`). Plan 775: a few words give up to two empty menu pictures to pick from (`designsFromWords`).
+  The chosen picture is uploaded and made the background; `BACKGROUND_MAX_EDGE` and `pictureFile` are in
+  `src/app/shared/menu-designer/menu-design-picture.ts`.
+- Pieces: MenuDesignAiPanelComponent, MenuDesignAiRefineComponent, MenuDesignAiService, menuDesignAiErrorKey, menuDesignPrompt, cleanRefinedDesign, designFromMenuPicture, designsFromWords, pictureFile.
+- When: the AI fills a menu design; it only fills the design schema, never HTML or CSS.
 - Known copies: none.
 
 ### menu-preview — a designed menu shown safely on screen (plan 765)
