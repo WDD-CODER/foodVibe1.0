@@ -1,6 +1,6 @@
 # Plan 736 — Every user gets 100 AI calls; after that each AI request says the budget is over and whom to contact
 
-Status: draft
+Status: done
 Depends-on: none
 Track: code
 Snapshot: 84703cef

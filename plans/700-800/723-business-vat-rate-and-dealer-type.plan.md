@@ -1,6 +1,6 @@
 # Plan 723 — One VAT rate and dealer type for the whole business, set by the owner
 
-Status: draft
+Status: done
 Depends-on: none
 Track: code
 Snapshot: 33a6c572

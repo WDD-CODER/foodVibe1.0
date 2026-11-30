@@ -1,6 +1,6 @@
 # Plan 743 — One sideways row container everywhere: a visible frame, edge arrows, grab-and-drag
 
-Status: draft
+Status: done
 Depends-on: 740
 Track: code
 Snapshot: 43053fec

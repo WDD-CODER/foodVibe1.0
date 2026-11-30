@@ -1,6 +1,6 @@
 # Plan 761 — The all-users AI budget bar shows only to the platform admin
 
-Status: draft
+Status: done
 Depends-on: none
 Track: code
 Snapshot: edea0010

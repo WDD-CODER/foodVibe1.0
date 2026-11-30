@@ -1,6 +1,6 @@
 # Plan 724 — Dish analysis store: module, standing menu, monthly dish sales and sales-name aliases
 
-Status: draft
+Status: done
 Depends-on: 723
 Track: code
 Snapshot: 33a6c572

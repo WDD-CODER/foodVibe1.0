@@ -1,6 +1,6 @@
 # Plan 738 — Make the repository look professional to a recruiter
 
-Status: draft
+Status: done
 Depends-on: none
 Track: code
 Snapshot: 84703cef

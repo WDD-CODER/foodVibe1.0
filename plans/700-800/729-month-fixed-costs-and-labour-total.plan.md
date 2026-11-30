@@ -1,6 +1,6 @@
 # Plan 729 — Monthly plan: fixed cost lines or one rough total, the labour total and typed purchases
 
-Status: draft
+Status: done
 Depends-on: 728
 Track: code
 Snapshot: 33a6c572

@@ -1,6 +1,6 @@
 # Plan 746 — The other five lists get falling columns: recipe book, suppliers, equipment, clients, invoices
 
-Status: draft
+Status: done
 Depends-on: 745
 Track: code
 Snapshot: 43053fec

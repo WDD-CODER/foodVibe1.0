@@ -675,21 +675,6 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A3: Record the new typing bubble where the next builder looks for it — the chat-thread and simulator-page family lines and the shared folder map — docs/brain/component-families.md, src/app/shared/breadcrumbs.md
 - [ ] A4: Run every check of this plan and hand Dandan the simulator check — test:ci, build, lint, inventory check, log-query; evidence into Execution Notes
 
-### Plan 737 — Make Dan the platform admin on the live app with a safe one-off script
-- [ ] A1: Add a one-off script that makes one existing user the platform admin, dry run first — argument parsing, the one-user rule, the plan and the guarded write with the history row, the output lines; reuse `parseTarget` and `connect` — server/scripts/set-platform-admin.js
-- [ ] A2: Prove the script on a test database — parse: missing target, missing email, unknown argument, `--db` with Atlas refused; plan: 0, 2 and removed users refused, already-set is "nothing to do", the email is matched lower-cased; apply against the in-memory database: a dry run writes nothing, `--write` sets the flag and one history row, `--off` clears it, a user changed meanwhile is refused — server/test/set-platform-admin.test.js
-- [ ] A3: Write the live runbook for Dandan and list the script in the server map — the section of P0 with the exact commands — docs/security-go-live.md, server/breadcrumbs.md
-- [ ] A4: Run every check and paste the outputs — the `[auto]` items, under Execution Notes — this plan file
-
-### Plan 738 — Make the repository look professional to a recruiter
-- [x] A1: Stop the server test that sometimes fails on main — wait for the usage writes before reading them, in both tests; run `pnpm run test:server` three times — server/test/ai-logistics-extract.test.js, server/test/ai-stock-extract.test.js
-- [x] A2: Count the tests for the README — unit: the `Executed N of N` line of `pnpm run test:ci`; server: the `Tests N passed` line of `pnpm run test:server`; end-to-end: the `Total: N tests` line of `pnpm exec playwright test --list`; paste the three lines under Execution Notes — (no file)
-- [ ] A3: Take the screenshots from the running app — in the slot (`node scripts/slot-serve.mjs`), with gstack `/browse`, signed in as the QA user (the `ORCH_QA_USER` / `QA_USER` login the e2e `signInQa` helper uses; never print it), take the dashboard, the recipe or dish page with costing, an event, inventory, and one AI helper screen; check each image shows no real person's name, phone or email (blur or skip it); if the app cannot be signed into or the data is empty, take none and list the names for the Human's card — docs/images/**
-- [x] A4: Write the new README — the twelve sections of P0 with A2's counts and A3's images — README.md
-- [x] A5: Add the license, the contributing note and the security note — LICENSE, CONTRIBUTING.md, SECURITY.md
-- [x] A6: Tidy the root folder — the moves and removal of P0 with `git mv` / `git rm`, the `.gitignore` additions, the package name — ROUTE_INVENTORY.md, .qa-reports/**, .clone/**, docs/archive/**, .gitignore, package.json
-- [x] A7: Run every automatic check and paste the outputs under Execution Notes — all `[auto]` items
-
 ### Plan 741 — Move the proven house-rules mechanism into the workflow kit so every project gets it
 - [ ] A1: Check that the rules really worked on three new pages before anything moves to the kit — count the Pilot log rows with no fix-up; stop when fewer than three — docs/agent/house-style.md
 - [ ] A2: Sort what the pilot built into what every project needs and what is only FoodVibe's — the mechanism / content list under Execution Notes — this plan file
@@ -706,22 +691,6 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] D4: Let the admin edit each number inline on the settings tab — src/app/pages/frontdesk/assistant/components/settings-table/settings-table.component.ts
 - [ ] D5: Remove the redundant «reads» field from the flow map — src/app/pages/frontdesk/assistant/components/flow-map/flow-map.component.html
 - [ ] D6: Run every automatic check and paste the outputs under Execution Notes — plans/760-assistant-admin-edits-engine-numbers.plan.md
-
-### Plan 761 — The all-users AI budget bar shows only to the platform admin
-- [x] E1: Write the spec for admin and non-admin bars — src/app/shared/ai-recipe-modal/ai-recipe-modal.component.spec.ts
-- [x] E2: Show the all-users bar only to the platform admin — src/app/shared/ai-recipe-modal/ai-recipe-modal.component.html
-- [x] E3: Run every automatic check and paste the outputs under Execution Notes — plans/761-ai-daily-budget-bar-admin-only.plan.md
-
-### Plan 762 — A clearer "more" sign, the stock count's name above its controls on phones, tooltips that tap-and-go
-- [x] F1: Tooltip opens on tap only on phones and closes on any tap or scroll; hover-only elsewhere — src/app/shared/tooltip/tooltip.directive.ts
-- [x] F2: Make the inside "more" sign clearly visible — src/app/shared/scroll-rail/scroll-rail.component.scss
-- [x] F3: Stock count rows: name container above a controls container on phones — src/app/pages/inventory/components/stock-count/stock-count.component.html
-- [x] F4: Run every automatic check and paste the outputs under Execution Notes — plans/762-house-style-grading-round-three.plan.md
-
-### Plan 763 — The stock count's two-line rows only on narrow phones; the leaf's nutrition box always in the same place
-- [x] G1: Add the narrow-phone breakpoint and move the stock count's two-line rule to it — src/app/pages/inventory/components/stock-count/stock-count.component.scss
-- [x] G2: The leaf's box opens in the same place every time, like the triangle's — src/app/shared/nutrition-badge/nutrition-badge.component.ts
-- [x] G3: Run every automatic check and paste the outputs under Execution Notes — plans/763-stock-count-narrow-breakpoint-and-leaf-box-placement.plan.md
 
 ### Plan 767 — PDF proof on the real Render server: headless browser, memory and start-up measured
 - [x] A1: Add the small Chromium and its driver to the server without any install step — puppeteer-core and @sparticuz/chromium pinned exact — server/package.json, server/pnpm-lock.yaml

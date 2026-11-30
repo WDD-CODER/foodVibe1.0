@@ -1,6 +1,6 @@
 # Plan 744 — One tooltip box for every hint: a shared piece, the two hand-made tooltips moved onto it
 
-Status: draft
+Status: done
 Depends-on: 743
 Track: code
 Snapshot: 43053fec

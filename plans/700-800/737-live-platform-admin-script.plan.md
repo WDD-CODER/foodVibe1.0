@@ -1,6 +1,6 @@
 # Plan 737 — Make Dan the platform admin on the live app with a safe one-off script
 
-Status: draft
+Status: done
 Depends-on: none
 Track: code
 Snapshot: 84703cef

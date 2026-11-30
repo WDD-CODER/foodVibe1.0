@@ -1,6 +1,6 @@
 # Plan 727 — Monthly plan: the month record, its module and a page to open a month and type revenue and targets
 
-Status: draft
+Status: done
 Depends-on: 723, 726
 Track: code
 Snapshot: 33a6c572

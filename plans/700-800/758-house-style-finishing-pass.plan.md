@@ -1,6 +1,6 @@
 # Plan 758 — House style: the finishing pass of plan 747 (inactive controls look and read right)
 
-Status: draft
+Status: done
 Depends-on: none
 Track: code
 Snapshot: a5bb9d20

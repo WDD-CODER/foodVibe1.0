@@ -1,6 +1,6 @@
 # Plan 728 — Month engine: profit, prime cost, break-even and an honest missing list on the monthly page
 
-Status: draft
+Status: done
 Depends-on: 727
 Track: code
 Snapshot: 33a6c572

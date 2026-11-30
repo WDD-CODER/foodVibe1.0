@@ -1,6 +1,6 @@
 # Plan 749 — Monthly plan: live figures, forecast/actual chips, a dense page and gross-only staff cost
 
-Status: draft
+Status: done
 Depends-on: none
 Track: code
 Snapshot: 7c135d5b
