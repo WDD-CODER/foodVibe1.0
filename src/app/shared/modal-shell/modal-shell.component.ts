@@ -72,8 +72,8 @@ export class ModalShellComponent {
   /** Plan 487: on a phone the popup opens as a bottom sheet (the `.m-sheet` / `.m-sheet-card` helpers). */
   readonly sheet = input(false)
   /**
-   * Plan 498: true while the popup holds typed edits. Escape or a backdrop click then asks before `dismissed` is
-   * emitted; the popup's own Cancel / X button does not go through the shell and so never asks.
+   * Plan 498: true while the popup holds typed edits. Escape, a backdrop click, or `requestClose()` (the popup's
+   * Cancel / X) then asks before `dismissed` is emitted (plan 780).
    */
   readonly hasChanges = input(false)
   /**
@@ -81,7 +81,7 @@ export class ModalShellComponent {
    * button (save and close); the popup's owner closes itself on a successful save, so `dismissed` is not emitted then.
    */
   readonly saveAndClose = input<(() => Promise<boolean>) | null>(null)
-  /** Escape or a backdrop click, for the top-most dismissible popup (after the discard question, when `hasChanges`). */
+  /** Escape, a backdrop click or `requestClose()`, while dismissible (after the discard question, when `hasChanges`). */
   readonly dismissed = output<void>()
 
   protected readonly titleId = `modal-shell-title-${++nextTitleId}`
@@ -95,6 +95,12 @@ export class ModalShellComponent {
       popModalShell(this.shellId_)
       this.restoreFocus_()
     })
+  }
+
+  /** The popup's own Cancel / X (plan 780): the same discard question as Escape, then `dismissed`. */
+  async requestClose(): Promise<void> {
+    if (!this.dismissible()) return
+    await this.requestDismiss_()
   }
 
   protected onEscape(event: Event): void {
