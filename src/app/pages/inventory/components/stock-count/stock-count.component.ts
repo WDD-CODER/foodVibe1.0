@@ -804,8 +804,9 @@ export class StockCountComponent implements OnInit {
         this.emptySheet_()
         try {
           this.onHand_.set(await this.service_.loadOnHand())
-        } catch {
+        } catch (err) {
           // The count is closed; the below-minimum view simply keeps the previous on-hand list.
+          this.onReloadError_(err)
         }
         this.view_.set('below')
       } else if (!silent) {
@@ -843,11 +844,21 @@ export class StockCountComponent implements OnInit {
       this.emptySheet_()
       try {
         this.applyDraft_(await this.service_.loadOpenDraft())
-      } catch {
+      } catch (reloadErr) {
         // Stay on the empty sheet; a reload of the page looks the draft up again.
+        this.onReloadError_(reloadErr)
       }
     } else {
       this.userMsg_.onSetErrorMsg(this.translation_.translate('stk_save_failed'))
     }
+  }
+
+  private onReloadError_(err: unknown): void {
+    this.logging_.error({
+      event: 'stock_count.reload_error',
+      message: 'Stock count reload failed',
+      context: { status: err instanceof HttpErrorResponse ? err.status : 0 }
+    })
+    this.userMsg_.onSetErrorMsg(this.translation_.translate('load_failed'))
   }
 }

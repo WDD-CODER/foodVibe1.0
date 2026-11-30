@@ -106,79 +106,84 @@
   </ng-container>
 
   <ng-container shell-table-body>
-    @if (filteredEquipment_().length === 0) {
+    @if (loadState() === 'failed' || (loadState() === 'ready' && filteredEquipment_().length === 0)) {
       <div class="no-results">
-        {{ 'no_equipment_match' | translatePipe }}
+        @if (loadState() === 'failed') {
+          <app-empty-state messageKey="load_failed" icon="alert-triangle" ctaLabelKey="retry" (ctaClick)="onRetry()" />
+        } @else {
+          {{ 'no_equipment_match' | translatePipe }}
+        }
       </div>
-    }
-    @for (item of filteredEquipment_(); track item._id) {
-      <div
-        class="equipment-grid-row c-list-row"
-        role="button"
-        tabindex="0"
-        (click)="onRowClick(item, $event)"
-        [class.is-selected]="selection.isSelected(item._id)"
-        (pointerdown)="touchSelect.onPointerDown(item._id, $event)"
-        (pointermove)="touchSelect.onPointerMove($event)"
-        (pointerup)="touchSelect.cancel()"
-        (pointercancel)="touchSelect.cancel()"
-        (pointerleave)="touchSelect.cancel()"
-        (contextmenu)="touchSelect.onContextMenu($event)"
-        (keydown.enter)="toggleRowEdit(item)"
-        (keydown.space)="$event.preventDefault(); toggleRowEdit(item)"
-      >
-        <div class="col-name c-list-body-cell" role="cell">{{ item.nameHebrew }}</div>
-        <app-column-carousel-cell>
-          <div class="col-category c-list-body-cell" *appFallColumn="'category'; label: 'category' | translatePipe">
-            <span class="cell-line" [appTooltip]="item.category | translatePipe">{{
-              item.category | translatePipe
-            }}</span>
-          </div>
-          <div
-            class="col-owned c-list-body-cell cell-nowrap"
-            *appFallColumn="'owned'; label: 'owned_quantity' | translatePipe"
-          >
-            {{ item.ownedQuantity }}
-          </div>
-          <div class="col-scaling c-list-body-cell" *appFallColumn="'scaling'; label: 'scaling_rule' | translatePipe">
-            <span class="cell-line" [appTooltip]="scalingSummary(item)">{{ scalingSummary(item) }}</span>
-          </div>
-          <div
-            class="col-consumable c-list-body-cell"
-            *appFallColumn="'consumable'; label: 'is_consumable' | translatePipe"
-          >
-            <span class="c-chip c-chip--tag c-chip--soft" [class.c-chip--teal]="item.isConsumable">
-              {{ item.isConsumable ? ('approved_yes' | translatePipe) : ('approved_no' | translatePipe) }}
-            </span>
-          </div>
-        </app-column-carousel-cell>
-        <app-row-actions-menu class="c-col-actions c-list-body-cell" role="cell">
-          @if (deletingId_() === item._id) {
-            <app-loader size="small" [inline]="true" />
-          } @else {
-            <button
-              type="button"
-              class="c-icon-btn danger"
-              (click)="onDelete(item); $event.stopPropagation()"
-              [attr.aria-label]="'delete' | translatePipe"
-              [appDisabledWhy]="!isLoggedIn() ? ('sign_in_to_use' | translatePipe) : null"
-            >
-              <lucide-icon name="trash-2" [size]="18"></lucide-icon>
-            </button>
-          }
-        </app-row-actions-menu>
-        <div class="col-select c-list-body-cell" role="cell">
-          <app-list-row-checkbox [checked]="selection.isSelected(item._id)" (toggle)="selection.toggle(item._id)" />
-        </div>
-      </div>
-      @if (isDesktop_() && (editingId_() === item._id || closingId_() === item._id)) {
+    } @else if (loadState() === 'ready') {
+      @for (item of filteredEquipment_(); track item._id) {
         <div
-          class="inline-edit-panel"
-          [class.closing]="closingId_() === item._id"
-          (appClickOutside)="onInlinePanelClickOutside()"
+          class="equipment-grid-row c-list-row"
+          role="button"
+          tabindex="0"
+          (click)="onRowClick(item, $event)"
+          [class.is-selected]="selection.isSelected(item._id)"
+          (pointerdown)="touchSelect.onPointerDown(item._id, $event)"
+          (pointermove)="touchSelect.onPointerMove($event)"
+          (pointerup)="touchSelect.cancel()"
+          (pointercancel)="touchSelect.cancel()"
+          (pointerleave)="touchSelect.cancel()"
+          (contextmenu)="touchSelect.onContextMenu($event)"
+          (keydown.enter)="toggleRowEdit(item)"
+          (keydown.space)="$event.preventDefault(); toggleRowEdit(item)"
         >
-          <ng-container [ngTemplateOutlet]="panelBody" [ngTemplateOutletContext]="{ item }"></ng-container>
+          <div class="col-name c-list-body-cell" role="cell">{{ item.nameHebrew }}</div>
+          <app-column-carousel-cell>
+            <div class="col-category c-list-body-cell" *appFallColumn="'category'; label: 'category' | translatePipe">
+              <span class="cell-line" [appTooltip]="item.category | translatePipe">{{
+                item.category | translatePipe
+              }}</span>
+            </div>
+            <div
+              class="col-owned c-list-body-cell cell-nowrap"
+              *appFallColumn="'owned'; label: 'owned_quantity' | translatePipe"
+            >
+              {{ item.ownedQuantity }}
+            </div>
+            <div class="col-scaling c-list-body-cell" *appFallColumn="'scaling'; label: 'scaling_rule' | translatePipe">
+              <span class="cell-line" [appTooltip]="scalingSummary(item)">{{ scalingSummary(item) }}</span>
+            </div>
+            <div
+              class="col-consumable c-list-body-cell"
+              *appFallColumn="'consumable'; label: 'is_consumable' | translatePipe"
+            >
+              <span class="c-chip c-chip--tag c-chip--soft" [class.c-chip--teal]="item.isConsumable">
+                {{ item.isConsumable ? ('approved_yes' | translatePipe) : ('approved_no' | translatePipe) }}
+              </span>
+            </div>
+          </app-column-carousel-cell>
+          <app-row-actions-menu class="c-col-actions c-list-body-cell" role="cell">
+            @if (deletingId_() === item._id) {
+              <app-loader size="small" [inline]="true" />
+            } @else {
+              <button
+                type="button"
+                class="c-icon-btn danger"
+                (click)="onDelete(item); $event.stopPropagation()"
+                [attr.aria-label]="'delete' | translatePipe"
+                [appDisabledWhy]="!isLoggedIn() ? ('sign_in_to_use' | translatePipe) : null"
+              >
+                <lucide-icon name="trash-2" [size]="18"></lucide-icon>
+              </button>
+            }
+          </app-row-actions-menu>
+          <div class="col-select c-list-body-cell" role="cell">
+            <app-list-row-checkbox [checked]="selection.isSelected(item._id)" (toggle)="selection.toggle(item._id)" />
+          </div>
         </div>
+        @if (isDesktop_() && (editingId_() === item._id || closingId_() === item._id)) {
+          <div
+            class="inline-edit-panel"
+            [class.closing]="closingId_() === item._id"
+            (appClickOutside)="onInlinePanelClickOutside()"
+          >
+            <ng-container [ngTemplateOutlet]="panelBody" [ngTemplateOutletContext]="{ item }"></ng-container>
+          </div>
+        }
       }
     }
   </ng-container>

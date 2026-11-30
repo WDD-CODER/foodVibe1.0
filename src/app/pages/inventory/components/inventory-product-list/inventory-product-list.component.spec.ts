@@ -14,6 +14,7 @@ import { UnitRegistryService } from '@services/unit-registry.service'
 import { ConfirmModalService } from '@services/confirm-modal.service'
 import { RecipeDataService } from '@services/recipe-data.service'
 import { DishDataService } from '@services/dish-data.service'
+import { ProductDataService } from '@services/product-data.service'
 
 // Dictionary text for the in-use confirms (plan 458 moved them to dictionary keys).
 const IN_USE_TEXT: Record<string, string> = {
@@ -84,6 +85,7 @@ describe('InventoryProductListComponent', () => {
           useValue: { ensureLoaded: jasmine.createSpy('recipeEnsureLoaded').and.resolveTo() }
         },
         { provide: DishDataService, useValue: { ensureLoaded: jasmine.createSpy('dishEnsureLoaded').and.resolveTo() } },
+        { provide: ProductDataService, useValue: { loadState_: signal('ready'), allProducts_: mockProductsSignal } },
         {
           provide: ActivatedRoute,
           useValue: { queryParams: of({}), params: of({}), snapshot: { queryParams: {}, params: {} } }

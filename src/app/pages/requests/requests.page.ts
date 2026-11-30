@@ -65,6 +65,8 @@ export class RequestsPage {
   })
 
   protected readonly isLoading_ = signal(true)
+  /** Only a load that worked may show cards or the empty message (plan 779). */
+  protected readonly loadState = computed(() => this.requestData.loadState_())
   protected readonly busyId_ = signal<string | null>(null)
   protected readonly askFor_ = signal<FrontDeskRequest | null>(null)
   protected readonly declineFor_ = signal<FrontDeskRequest | null>(null)
@@ -116,6 +118,10 @@ export class RequestsPage {
         this.loadDay(date)
       }
     })
+  }
+
+  protected onRetry(): void {
+    void this.requestData.retryLoad()
   }
 
   /** Route guard: an open dialog with typed text asks before leaving. */

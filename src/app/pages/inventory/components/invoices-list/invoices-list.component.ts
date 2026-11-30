@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core'
+import { ChangeDetectionStrategy, Component, computed, inject, OnInit } from '@angular/core'
 import { DatePipe } from '@angular/common'
 import { Router } from '@angular/router'
 import { LucideAngularModule } from 'lucide-angular'
@@ -8,7 +8,6 @@ import { COLUMN_CAROUSEL } from 'src/app/shared/column-carousel'
 import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import type { ListColumn } from 'src/app/shared/list-shell/list-columns.util'
 import { ListShellComponent } from 'src/app/shared/list-shell/list-shell.component'
-import { LoaderComponent } from 'src/app/shared/loader/loader.component'
 import { InvoiceDataService } from '@services/invoice-data.service'
 import { PermissionService } from '@services/permission.service'
 import { TranslationService } from '@services/translation.service'
@@ -24,15 +23,7 @@ function newestFirst(a: Invoice, b: Invoice): number {
 @Component({
   selector: 'app-invoices-list',
   standalone: true,
-  imports: [
-    DatePipe,
-    LucideAngularModule,
-    TranslatePipe,
-    EmptyStateComponent,
-    ListShellComponent,
-    LoaderComponent,
-    ...COLUMN_CAROUSEL
-  ],
+  imports: [DatePipe, LucideAngularModule, TranslatePipe, EmptyStateComponent, ListShellComponent, ...COLUMN_CAROUSEL],
   templateUrl: './invoices-list.component.html',
   styleUrl: './invoices-list.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -44,7 +35,8 @@ export class InvoicesListComponent implements OnInit {
   private readonly translation_ = inject(TranslationService)
   private readonly userMsg_ = inject(UserMsgService)
 
-  protected readonly isLoading_ = signal(true)
+  /** Only a load that worked may show rows or the empty message (plan 779). */
+  protected readonly loadState = computed(() => this.data_.loadState_())
   protected readonly isOwner_ = computed(() => this.permission_.can('editMoney', { type: 'products' }))
   protected readonly invoices_ = computed(() => [...this.data_.allInvoices_()].sort(newestFirst))
   /**
@@ -66,13 +58,13 @@ export class InvoicesListComponent implements OnInit {
     ]
   })
 
-  async ngOnInit(): Promise<void> {
+  ngOnInit(): void {
     // An apply writes on the server, so a list cached from an earlier visit is stale.
-    try {
-      await this.data_.reloadFromStorage()
-    } finally {
-      this.isLoading_.set(false)
-    }
+    void this.data_.reloadFromStorage()
+  }
+
+  protected onRetry(): void {
+    void this.data_.retryLoad()
   }
 
   protected scanNew(): void {

@@ -133,9 +133,11 @@
   </ng-container>
 
   <ng-container shell-table-body>
-    @if (filteredProducts_().length === 0) {
+    @if (loadState() === 'failed' || (loadState() === 'ready' && filteredProducts_().length === 0)) {
       <div class="no-results">
-        @if (isEmptyList_()) {
+        @if (loadState() === 'failed') {
+          <app-empty-state messageKey="load_failed" icon="alert-triangle" ctaLabelKey="retry" (ctaClick)="onRetry()" />
+        } @else if (isEmptyList_()) {
           <app-empty-state
             messageKey="empty_inventory"
             icon="package"
@@ -147,139 +149,143 @@
           {{ 'no_products_match' | translatePipe }}
         }
       </div>
-    }
-    @for (row of pagedRows_(); track row.product._id) {
-      <div
-        class="product-grid-row c-list-row"
-        [class.row--invalid]="row.validationStatus === 'invalid'"
-        [class.row--incomplete]="row.validationStatus === 'incomplete'"
-        role="button"
-        tabindex="0"
-        (click)="onRowClick(row.product, $event)"
-        [class.is-selected]="selection.isSelected(row.product._id)"
-        (pointerdown)="touchSelect.onPointerDown(row.product._id, $event)"
-        (pointermove)="touchSelect.onPointerMove($event)"
-        (pointerup)="touchSelect.cancel()"
-        (pointercancel)="touchSelect.cancel()"
-        (pointerleave)="touchSelect.cancel()"
-        (contextmenu)="touchSelect.onContextMenu($event)"
-        (keydown.enter)="onEditProduct(row.product._id)"
-        (keydown.space)="$event.preventDefault(); onEditProduct(row.product._id)"
-      >
-        <div class="col-name c-list-body-cell" role="cell">
-          <!-- A fixed slot on every row: the warning triangle or nothing, so every name starts at the same place. -->
-          <span class="name-status-slot">
-            @if (row.statusKind) {
-              <span class="validation-badge validation-badge--{{ row.statusKind }}">
-                <button
-                  type="button"
-                  class="row-status"
-                  [attr.aria-label]="statusLabel(row.statusFields)"
-                  [appTooltip]="statusTip"
-                  [tooltipOnClick]="true"
-                  tooltipPlacement="below"
-                  (keydown.enter)="$event.stopPropagation()"
-                  (keydown.space)="$event.stopPropagation()"
-                >
-                  <lucide-icon name="alert-triangle" [size]="16"></lucide-icon>
-                </button>
-                <ng-template #statusTip>
-                  @for (field of row.statusFields; track field) {
-                    <span
-                      class="c-chip c-chip--tag c-chip--sm c-chip--square"
-                      [class.c-chip--red]="row.statusKind === 'invalid'"
-                      [class.c-chip--amber]="row.statusKind !== 'invalid'"
-                    >
-                      <lucide-icon [name]="getFieldIcon(field)" [size]="11"></lucide-icon>
-                      {{ field | translatePipe }}
-                    </span>
-                  }
-                </ng-template>
-              </span>
-            }
-          </span>
-          <span class="name-text">
-            @if (isLowStock(row.product)) {
-              <span class="low-stock-badge" [attr.title]="'low_stock' | translatePipe">{{
-                'low_stock' | translatePipe
-              }}</span>
-            }
-            {{ row.product.nameHebrew }}
-          </span>
-          <!-- A fixed slot on every row: the nutrition leaf or nothing, so every leaf sits at the same place. -->
-          <span class="name-status-slot" data-testid="name-nutrition-slot">
-            @if (row.product.nutritionPer100g) {
-              <app-nutrition-badge [nutrition]="row.product.nutritionPer100g"></app-nutrition-badge>
-            }
-          </span>
-        </div>
-        <app-column-carousel-cell>
-          <div class="col-category c-list-body-cell" *appFallColumn="'category'; label: 'category' | translatePipe">
-            <span class="cell-line" [appTooltip]="row.category">{{ row.category || '—' }}</span>
-          </div>
-          <div class="col-allergens c-list-body-cell" *appFallColumn="'allergens'; label: 'allergens' | translatePipe">
-            @if (row.product.allergens.length) {
-              <div
-                class="allergen-btn-wrapper"
-                [class.allergen-expanded-open]="
-                  isAllergenAllExpanded_() || allergenPopoverProductId_() === row.product._id
-                "
-                (appClickOutside)="closeAllergenView($event)"
-              >
-                <button type="button" class="allergen-btn" (click)="toggleAllergenPopover(row.product._id)">
-                  <lucide-icon name="shield-alert" [size]="16"></lucide-icon>
-                  {{ row.product.allergens.length }}
-                </button>
-                @if (isAllergenAllExpanded_() || allergenPopoverProductId_() === row.product._id) {
-                  <div class="allergen-expanded dense-grid">
-                    @for (a of row.product.allergens; track a) {
-                      <span class="c-chip c-chip--tag c-chip--square c-chip--amber">{{ a | translatePipe }}</span>
+    } @else if (loadState() === 'ready') {
+      @for (row of pagedRows_(); track row.product._id) {
+        <div
+          class="product-grid-row c-list-row"
+          [class.row--invalid]="row.validationStatus === 'invalid'"
+          [class.row--incomplete]="row.validationStatus === 'incomplete'"
+          role="button"
+          tabindex="0"
+          (click)="onRowClick(row.product, $event)"
+          [class.is-selected]="selection.isSelected(row.product._id)"
+          (pointerdown)="touchSelect.onPointerDown(row.product._id, $event)"
+          (pointermove)="touchSelect.onPointerMove($event)"
+          (pointerup)="touchSelect.cancel()"
+          (pointercancel)="touchSelect.cancel()"
+          (pointerleave)="touchSelect.cancel()"
+          (contextmenu)="touchSelect.onContextMenu($event)"
+          (keydown.enter)="onEditProduct(row.product._id)"
+          (keydown.space)="$event.preventDefault(); onEditProduct(row.product._id)"
+        >
+          <div class="col-name c-list-body-cell" role="cell">
+            <!-- A fixed slot on every row: the warning triangle or nothing, so every name starts at the same place. -->
+            <span class="name-status-slot">
+              @if (row.statusKind) {
+                <span class="validation-badge validation-badge--{{ row.statusKind }}">
+                  <button
+                    type="button"
+                    class="row-status"
+                    [attr.aria-label]="statusLabel(row.statusFields)"
+                    [appTooltip]="statusTip"
+                    [tooltipOnClick]="true"
+                    tooltipPlacement="below"
+                    (keydown.enter)="$event.stopPropagation()"
+                    (keydown.space)="$event.stopPropagation()"
+                  >
+                    <lucide-icon name="alert-triangle" [size]="16"></lucide-icon>
+                  </button>
+                  <ng-template #statusTip>
+                    @for (field of row.statusFields; track field) {
+                      <span
+                        class="c-chip c-chip--tag c-chip--sm c-chip--square"
+                        [class.c-chip--red]="row.statusKind === 'invalid'"
+                        [class.c-chip--amber]="row.statusKind !== 'invalid'"
+                      >
+                        <lucide-icon [name]="getFieldIcon(field)" [size]="11"></lucide-icon>
+                        {{ field | translatePipe }}
+                      </span>
                     }
-                  </div>
-                }
-              </div>
-            } @else {
-              <span class="placeholder-dash">—</span>
-            }
+                  </ng-template>
+                </span>
+              }
+            </span>
+            <span class="name-text">
+              @if (isLowStock(row.product)) {
+                <span class="low-stock-badge" [attr.title]="'low_stock' | translatePipe">{{
+                  'low_stock' | translatePipe
+                }}</span>
+              }
+              {{ row.product.nameHebrew }}
+            </span>
+            <!-- A fixed slot on every row: the nutrition leaf or nothing, so every leaf sits at the same place. -->
+            <span class="name-status-slot" data-testid="name-nutrition-slot">
+              @if (row.product.nutritionPer100g) {
+                <app-nutrition-badge [nutrition]="row.product.nutritionPer100g"></app-nutrition-badge>
+              }
+            </span>
           </div>
-          <div class="col-supplier c-list-body-cell" *appFallColumn="'supplier'; label: 'supplier' | translatePipe">
-            <span class="cell-line" [appTooltip]="row.supplierNames">{{ row.supplierNames || '—' }}</span>
-          </div>
-          <div class="col-unit c-list-body-cell cell-nowrap" *appFallColumn="'unit'; label: 'unit' | translatePipe">
-            {{ row.product.baseUnit | translatePipe }}
-          </div>
-          <div
-            class="col-price col-price-readonly c-list-body-cell cell-nowrap"
-            *appFallColumn="'price'; label: 'price' | translatePipe"
-            role="cell"
-            [appTooltip]="row.priceTip"
-          >
-            <span class="price-value">{{ row.pricePerUnit | number: '1.2-2' }}</span>
-            <span class="price-suffix">₪</span>
-          </div>
-        </app-column-carousel-cell>
-        <app-row-actions-menu class="c-col-actions c-list-body-cell" role="cell">
-          @if (deletingId_() === row.product._id) {
-            <app-loader size="small" [inline]="true" />
-          } @else if (!isLoggedIn() || canDelete_(row.product)) {
-            <button
-              type="button"
-              class="c-icon-btn danger"
-              (click)="onDeleteProduct(row.product._id); $event.stopPropagation()"
-              [attr.aria-label]="'delete' | translatePipe"
-              [appDisabledWhy]="!isLoggedIn() ? ('sign_in_to_use' | translatePipe) : null"
+          <app-column-carousel-cell>
+            <div class="col-category c-list-body-cell" *appFallColumn="'category'; label: 'category' | translatePipe">
+              <span class="cell-line" [appTooltip]="row.category">{{ row.category || '—' }}</span>
+            </div>
+            <div
+              class="col-allergens c-list-body-cell"
+              *appFallColumn="'allergens'; label: 'allergens' | translatePipe"
             >
-              <lucide-icon name="trash-2" [size]="18"></lucide-icon>
-            </button>
-          }
-        </app-row-actions-menu>
-        <div class="col-select c-list-body-cell" role="cell">
-          <app-list-row-checkbox
-            [checked]="selection.isSelected(row.product._id)"
-            (toggle)="selection.toggle(row.product._id)"
-          />
+              @if (row.product.allergens.length) {
+                <div
+                  class="allergen-btn-wrapper"
+                  [class.allergen-expanded-open]="
+                    isAllergenAllExpanded_() || allergenPopoverProductId_() === row.product._id
+                  "
+                  (appClickOutside)="closeAllergenView($event)"
+                >
+                  <button type="button" class="allergen-btn" (click)="toggleAllergenPopover(row.product._id)">
+                    <lucide-icon name="shield-alert" [size]="16"></lucide-icon>
+                    {{ row.product.allergens.length }}
+                  </button>
+                  @if (isAllergenAllExpanded_() || allergenPopoverProductId_() === row.product._id) {
+                    <div class="allergen-expanded dense-grid">
+                      @for (a of row.product.allergens; track a) {
+                        <span class="c-chip c-chip--tag c-chip--square c-chip--amber">{{ a | translatePipe }}</span>
+                      }
+                    </div>
+                  }
+                </div>
+              } @else {
+                <span class="placeholder-dash">—</span>
+              }
+            </div>
+            <div class="col-supplier c-list-body-cell" *appFallColumn="'supplier'; label: 'supplier' | translatePipe">
+              <span class="cell-line" [appTooltip]="row.supplierNames">{{ row.supplierNames || '—' }}</span>
+            </div>
+            <div class="col-unit c-list-body-cell cell-nowrap" *appFallColumn="'unit'; label: 'unit' | translatePipe">
+              {{ row.product.baseUnit | translatePipe }}
+            </div>
+            <div
+              class="col-price col-price-readonly c-list-body-cell cell-nowrap"
+              *appFallColumn="'price'; label: 'price' | translatePipe"
+              role="cell"
+              [appTooltip]="row.priceTip"
+            >
+              <span class="price-value">{{ row.pricePerUnit | number: '1.2-2' }}</span>
+              <span class="price-suffix">₪</span>
+            </div>
+          </app-column-carousel-cell>
+          <app-row-actions-menu class="c-col-actions c-list-body-cell" role="cell">
+            @if (deletingId_() === row.product._id) {
+              <app-loader size="small" [inline]="true" />
+            } @else if (!isLoggedIn() || canDelete_(row.product)) {
+              <button
+                type="button"
+                class="c-icon-btn danger"
+                (click)="onDeleteProduct(row.product._id); $event.stopPropagation()"
+                [attr.aria-label]="'delete' | translatePipe"
+                [appDisabledWhy]="!isLoggedIn() ? ('sign_in_to_use' | translatePipe) : null"
+              >
+                <lucide-icon name="trash-2" [size]="18"></lucide-icon>
+              </button>
+            }
+          </app-row-actions-menu>
+          <div class="col-select c-list-body-cell" role="cell">
+            <app-list-row-checkbox
+              [checked]="selection.isSelected(row.product._id)"
+              (toggle)="selection.toggle(row.product._id)"
+            />
+          </div>
         </div>
-      </div>
+      }
     }
   </ng-container>
 

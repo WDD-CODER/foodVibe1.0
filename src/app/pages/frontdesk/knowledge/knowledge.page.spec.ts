@@ -47,7 +47,8 @@ describe('KnowledgePage (plan 554)', () => {
         'importDrafts'
       ]),
       {
-        allItems_: items_
+        allItems_: items_,
+        loadState_: signal('ready' as const)
       }
     )
     data.approve.and.resolveTo(2)

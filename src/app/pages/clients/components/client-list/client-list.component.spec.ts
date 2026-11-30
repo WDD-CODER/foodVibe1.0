@@ -58,7 +58,7 @@ describe('ClientListComponent (plan 547)', () => {
       imports: [ClientListComponent, LucideAngularModule.pick({ ...TEST_LUCIDE_ICONS, UserPlus })],
       providers: [
         provideRouter([]),
-        { provide: ClientDataService, useValue: { allClients_: clients_ } },
+        { provide: ClientDataService, useValue: { allClients_: clients_, loadState_: signal('ready') } },
         { provide: PermissionService, useValue: { isOwner_: owner_ } },
         { provide: TranslationService, useValue: translation },
         { provide: UserMsgService, useValue: userMsg }

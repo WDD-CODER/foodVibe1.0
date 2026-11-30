@@ -157,6 +157,13 @@ export class SupplierListComponent implements OnInit, OnDestroy {
 
   protected isEmptyList_ = computed(() => this.supplierData.allSuppliers_().length === 0)
 
+  /** Only a load that worked may show rows or the empty message (plan 779). */
+  protected readonly loadState = computed(() => this.supplierData.loadState_())
+
+  protected onRetry(): void {
+    void this.supplierData.retryLoad()
+  }
+
   protected hasActiveFilters_ = computed(() => {
     const days = this.selectedDays_()
     const linked = this.hasLinkedOnly_()

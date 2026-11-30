@@ -1,4 +1,4 @@
-import { Injectable, Signal, signal } from '@angular/core'
+import { Injectable, Signal } from '@angular/core'
 import { HttpErrorResponse } from '@angular/common/http'
 import { BaseEntityDataService } from './base-entity-data.service'
 import type { MenuDish } from '@models/menu-dish.model'
@@ -11,10 +11,6 @@ export class MenuDishDataService extends BaseEntityDataService<MenuDish> {
   /** Domain alias for the base-class signal. */
   readonly allDishes_: Signal<MenuDish[]> = this.all_
 
-  private readonly loadFailedState_ = signal(false)
-  /** True when the last `load()` failed (the page shows a retry). */
-  readonly loadFailed_ = this.loadFailedState_.asReadonly()
-
   constructor() {
     // Deferred: loaded by the page, which must tell a failed load from an empty menu.
     super(ENTITY, false, { errorEvent: 'crud.menu_dish.hydrate_error', errorMessage: 'Failed to load menu dishes' })
@@ -22,13 +18,17 @@ export class MenuDishDataService extends BaseEntityDataService<MenuDish> {
 
   /** Reads the menu; a failure sets `loadFailed_` instead of showing an empty list as if it were the answer. */
   async load(): Promise<void> {
-    this.loadFailedState_.set(false)
+    this.setLoadState_('loading')
     try {
       const rows = await this.storage.query<MenuDish>(ENTITY)
       this.updateItems(() => (Array.isArray(rows) ? rows : []))
+      this.setLoadState_('ready')
     } catch (err) {
-      if (err instanceof HttpErrorResponse && err.status === 401) return
-      this.loadFailedState_.set(true)
+      if (err instanceof HttpErrorResponse && err.status === 401) {
+        this.setLoadState_('idle')
+        return
+      }
+      this.setLoadState_('failed')
       this.logging.error({
         event: 'crud.menu_dish.hydrate_error',
         message: 'Failed to load menu dishes',
