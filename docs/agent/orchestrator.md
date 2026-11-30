@@ -319,14 +319,15 @@ can kill a run mid-build). It calls no model and decides nothing a plan's tiers 
   (plus one minute), else after `rateLimitWaitMin`; these do not count against the 3, and their waits stop at 6 hours.
 - **Memory.** Before a relaunch, free memory (`os.freemem()`, `freeMemGb` in `lib/orch-run.mjs`; `--free-mem` prints
   it) below `MIN_FREE_MEM_GB` (4) waits, re-checked every 2 minutes up to 60, then stops with `low memory: <n> GB free`.
-- **The session's watch under low memory.** Claude Code stops a background shell when the machine runs low on memory
-  ("stopped because the system is running low on memory … Do not start it again on your own"). That kills the
-  Planner's `orch-state.mjs watch` wait, and the run goes unwatched: no `ASK` card and no end card reach the Human.
-  The run itself lives under the supervisor and goes on. To stop Claude Code from doing this, the Human sets
-  `CLAUDE_CODE_DISABLE_BG_SHELL_PRESSURE_REAP=1` before Claude Code starts: in `~/.claude/settings.json` under `env`
-  (`"env": { "CLAUDE_CODE_DISABLE_BG_SHELL_PRESSURE_REAP": "1" }`) or in the system environment, then restarts
-  Claude Code. The cost: under real memory pressure the system may kill the whole session instead of one shell.
-  Without it, after such a stop, run `watch` once by hand to see the run's state.
+- **How the session learns of a question.** No background shell waits for the run: Claude Code stops one when the
+  machine runs low on memory ("stopped because the system is running low on memory … Do not start it again on your
+  own"), and a run's question then waited unseen. No recurring session check replaces it either: every tick is a
+  model turn that costs tokens while nothing happens (the Human, 2026-11-30). The run itself tells the Human when it
+  asks or ends (the desktop notice; the phone with `ORCH_PUSH_URL`), and the `UserPromptSubmit` hook
+  (`scripts/run-asks-hook.mjs`) puts `RUN QUESTIONS WAITING:` and the cards in front of the session at every message
+  of the Human, in any session of the main folder. `asks` prints one card per open ask of every run whose phase is
+  `running`, nothing when there is none, and reads files only (no git, no network); a run it cannot read is one
+  `SKIPPED` line, which the hook leaves out. The hook never fails a prompt.
 - The two limits are fixed in code, the way `BUILDER_IDLE_MIN` is; no setting. `supervisor.json` beside `status.json`
   holds its pid, every launch, the relaunches and the waits. Every stop stays in `status.json` `stops[]`
   (`{ at, reason, attempt }`); `stopReason` is the latest, and the report lists every stop under `## Stops`.

@@ -29,11 +29,11 @@ the supervisor runs the run outside this session, so closing the session does no
 running, a second one starts only with 4 GB of free memory (`node scripts/run-supervisor.mjs --free-mem`).
 Print the watch line (one line per plan: state, round, tier and model, minutes in it, last `calls.csv` row; the run's
 own log is `.claude/orchestrator-runs/<run>.console.log`, appended):
-`cd "<main folder>"; node scripts/orch-state.mjs watch --run <run>`. To learn when it ends or asks, start this wait as
-a background shell command (`STARTING`: the supervisor is up and the run has not reached its first state yet; one `-e 'ASK <id> '` per card already printed; none yet: `-e '^$'`):
-`until ! node scripts/orch-state.mjs watch --run <run> | grep -qE '^(RUNNING|STARTING)' || node scripts/orch-state.mjs watch --run <run> | grep '^ASK ' | grep -qv -e '^$'; do sleep 60; done`.
-When it exits while the run is still RUNNING, print the new card (3) and start the wait again; else go to 4.
-A low-memory stop of this wait ("Do not start it again on your own") leaves the run going under the supervisor: run `watch` once and tell the Human once that `CLAUDE_CODE_DISABLE_BG_SHELL_PRESSURE_REAP=1` in `~/.claude/settings.json` `env` stops it, at the cost of the whole session under real pressure (`docs/agent/orchestrator.md` → The supervisor).
+`cd "<main folder>"; node scripts/orch-state.mjs watch --run <run>`. Then end the turn: no background shell wait (low
+memory stops those) and no recurring session check (each tick is a model turn that costs tokens while nothing
+happens). The run tells the Human itself (a desktop notice, and the phone with `ORCH_PUSH_URL`) when it asks or ends,
+and each message of the Human puts the open cards in front of the session (the `UserPromptSubmit` hook). At the
+Human's next message, run `watch` once: a run that ended (`STARTING` and `RUNNING` are the live states) goes to 4.
 
 ## 3. Deaths and rate limits
 

@@ -47,6 +47,9 @@
  *                                          or STUCK: plan <NNN> · <state> · no progress for <n> min · last: <note>
  *                                          (exit 1); reads status.json only — no git, no agent, no lock;
  *                                          then one card per open ask (question, options, the answer command)
+ *   node scripts/orch-state.mjs asks                                       one card per open ask of every run whose phase is
+ *                                          running, nothing at all when there is none (exit 0, no ORCH_JSON line); reads
+ *                                          files only; a run it cannot read is one "SKIPPED …" line
  *   node scripts/orch-state.mjs answer     --run <name> --id <NNN-n> --choice <n> | --text "<answer>"
  *                                          writes asks/<id>.answer.json (by: human); the run resumes the plan
  *   node scripts/orch-state.mjs disk       [--min <gb>]                     free disk vs orchestrator.minFreeDiskGb
@@ -76,7 +79,7 @@ import { planNumber, planTitle, mergeSubjectRe } from './lib/plan-deps.mjs'
 import { uiItems } from './lib/done-when.mjs'
 import { copyQaLogin } from './lib/readiness-asks.mjs'
 import { listSlots } from './lib/slot.mjs'
-import { ensureDeps, idleSlot, claimSlot, releaseSlot, releaseRunSlots, retryGit, isWorktree, branchHolder, samePath, removeFolder, dropScopeCommitsOnRef } from './lib/orch-folders.mjs'
+import { ensureDeps, idleSlot, claimSlot, releaseSlot, releaseRunSlots, retryGit, isWorktree, branchHolder, samePath, removeFolder, dropScopeCommitsOnRef, repairWorktree, withStartFailure } from './lib/orch-folders.mjs'
 import { removeMergedBuilder } from './worktree-clean.mjs'
 import { agreementStats, addLesson, lessonParts, ruleLines, LESSON_ROLES } from './decision-log.mjs'
 import { failingLines, planWithoutNotes, triageForce, triageView, decisionsInView, mergePlanFile, decisionType, runNameProblem, PLAN_STATES, planBranch, planBranchProblem, startTier, humanItems, freeGb, formatReport, addedCodeFiles, uiCardProblem, watchLine, planLines, logQueryArgs, lessonFacts, runLogRow, updateRunLog, parseRunLog, parseDecisionRows, trendOf, contextBudget, INJECTED_ROLES, askCard, ASK_ID_RE, scorecard } from './lib/orch-run.mjs'
@@ -276,7 +279,8 @@ function applyDecision(status, a, where = '') {
 function rawGit(cwd, ...a) {
   const r = spawnSync('git', a, { cwd, encoding: 'utf8', maxBuffer: 512 * 1024 * 1024 })
   // truncated: the output hit maxBuffer (ENOBUFS) — a reader must not trust it.
-  return { status: r.status ?? 1, out: (r.stdout ?? '').replace(/\r?\n+$/, ''), err: (r.stderr ?? '').trim(), truncated: r.error?.code === 'ENOBUFS' }
+  const result = withStartFailure({ status: r.status, out: (r.stdout ?? '').replace(/\r?\n+$/, ''), err: (r.stderr ?? '').trim(), error: r.error, signal: r.signal })
+  return { ...result, truncated: r.error?.code === 'ENOBUFS' }
 }
 // git fetch and git push retry on a transient error (incorrect old value, cannot lock ref, a network error): 3 runs, 5 s apart.
 function git(cwd, ...a) {
@@ -749,6 +753,12 @@ const commands = {
       lines.push(`created ${branch} from ${from}`)
     }
     const mf = mergeFolder(run)
+    // A merge folder git no longer lists (a restart after a full disk) is made again, as a builder folder is.
+    if (existsSync(mf)) {
+      const fixed = repairWorktree(root, mf, branch)
+      if (!fixed.ok) fail(`the merge folder ${mf} could not be repaired: ${fixed.error}`, { envFailure: true })
+      if (fixed.repaired) lines.push(fixed.line)
+    }
     if (!existsSync(mf)) {
       const w = git(root, 'worktree', 'add', '--quiet', mf, branch)
       if (w.status !== 0) fail(`git worktree add ${mf} ${branch}: ${w.err}`)
@@ -1734,6 +1744,26 @@ const commands = {
     const asks = openAsks(run, status)
     emit({ ok: !w.stuck, stuck: w.stuck, line: w.line, phase: status.phase ?? 'unknown', updatedAt: status.updatedAt ?? null, asks: asks.map((a) => ({ id: a.id, plan: a.plan, kind: a.kind, humanOnly: a.humanOnly })) },
       [w.line, ...perPlan, ...asks.flatMap((a) => ['', ...askCard(a, run)])])
+  },
+
+  // Every running run's open questions, as the cards `watch` prints, for the session's own check and the
+  // UserPromptSubmit hook (scripts/run-asks-hook.mjs). Files only: no git, no network, no lock. No ORCH_JSON line:
+  // with no open ask the output is empty.
+  asks() {
+    if (!existsSync(runsDir())) return
+    const blocks = []
+    for (const run of readdirSync(runsDir()).sort()) {
+      // Only a run folder with a status.json: the runs folder also holds reports, logs and lock files.
+      if (runNameProblem(run) || !existsSync(statusPath(run))) continue
+      try {
+        const status = JSON.parse(readFileSync(statusPath(run), 'utf8'))
+        if (status?.phase !== 'running') continue
+        blocks.push(...openAsks(run, status).map((a) => askCard(a, run).join('\n')))
+      } catch {
+        blocks.push(`SKIPPED run ${run}: its status.json or an ask file is unreadable`)
+      }
+    }
+    if (blocks.length) console.log(blocks.join('\n\n'))
   },
 
   // The Human's answer to one open ask (docs/agent/orchestrator.md "Asks"):
