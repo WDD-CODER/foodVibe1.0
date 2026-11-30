@@ -79,6 +79,10 @@ public/assets/data/dictionary.json
 docs/agent/house-style.md
 e2e/ui/779-1.spec.ts
 e2e/ui/779-2.spec.ts
+src/app/core/services/trash.service.spec.ts
+src/app/pages/dashboard/dashboard.page.spec.ts
+src/app/pages/recipe-book/recipe-book.page.spec.ts
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
