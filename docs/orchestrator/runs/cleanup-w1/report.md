@@ -1,0 +1,169 @@
+# Orchestrator run cleanup-w1
+
+Run branch: `orch/cleanup-w1` (from `origin/main` at bbad7a4) · started 2026-11-30T17:08:39.598Z · finished 2026-11-30T20:28:26.324Z
+Result: 2 merged, 3 parked, skipped or left out, 5 in the run (counted from git and status.json).
+`main` untouched: NO — origin/main is c688971.
+
+Final gate: ok (attempt 1)
+
+## Decided without you
+
+6 decision(s) the run made itself. Read them before `merge it`; each says how to undo it.
+
+### Questions up front (4)
+
+- plan 779 · advisor · readiness: the question up front (tests and manifest the plan needs) answered: approved: src/app/core/services/trash.service.spec.ts, src/app/pages/dashboard/dashboard.page.spec.ts, src/app/pages/recipe-book/recipe-book.page.spec.ts, docs/workflow-kit/manifest.json
+  - why: scope: 4 named file(s), none sensitive — the same rule as a scope ask
+  - undo: before merge it: on the run branch, drop those lines from the plan's scope block and git checkout origin/main -- src/app/core/services/trash.service.spec.ts src/app/pages/dashboard/dashboard.page.spec.ts src/app/pages/recipe-book/recipe-book.page.spec.ts docs/workflow-kit/manifest.json
+- plan 780 · advisor · readiness: the question up front (tests and manifest the plan needs) answered: approved: docs/workflow-kit/manifest.json
+  - why: scope: 1 named file(s), none sensitive — the same rule as a scope ask
+  - undo: before merge it: on the run branch, drop those lines from the plan's scope block and git checkout origin/main -- docs/workflow-kit/manifest.json
+- plan 781 · advisor · readiness: the question up front (tests and manifest the plan needs) answered: approved: docs/workflow-kit/manifest.json
+  - why: scope: 1 named file(s), none sensitive — the same rule as a scope ask
+  - undo: before merge it: on the run branch, drop those lines from the plan's scope block and git checkout origin/main -- docs/workflow-kit/manifest.json
+- plan 783 · advisor · readiness: the question up front (tests and manifest the plan needs) answered: approved: src/app/pages/dashboard/dashboard.page.spec.ts, src/app/pages/platform-dashboard/platform-dashboard.page.spec.ts, docs/workflow-kit/manifest.json
+  - why: scope: 3 named file(s), none sensitive — the same rule as a scope ask
+  - undo: before merge it: on the run branch, drop those lines from the plan's scope block and git checkout origin/main -- src/app/pages/dashboard/dashboard.page.spec.ts src/app/pages/platform-dashboard/platform-dashboard.page.spec.ts docs/workflow-kit/manifest.json
+
+### Scope (1)
+
+- plan 779 · advisor · scope: ask 779-1 ("May plan 779 regenerate docs/brain/inventory.md with `node scripts/inventory.mjs`, to add the one missing dropdown-opens-down line that makes kit-checks fail?") answered: approved: docs/brain/inventory.md
+  - why: scope: 1 path(s) inside the repo, none sensitive (5 of 5 for this plan)
+  - undo: before merge it: on the run branch, git checkout origin/main -- docs/brain/inventory.md (drops the plan's change to that file), commit, push
+
+### Retry or park (1)
+
+- plan 781 · advisor · technical: ask 781-1 ("Plan 781 used its fix rounds (2 of 2) and still fails: review STOP: major src/app/core/utils/viewport-placement.util.ts:92 P0: a dropdown list in a fixed popup ") answered: park: leave the plan parked for the Human to replan
+  - why: technical: the judgment-tier builder already failed — INV-1: no third builder, parked for the Human
+  - undo: replan it, or answer with a new approach and relaunch the run — the work is kept on park/cleanup-w1-781
+
+## Plans
+
+| Plan | State | Rounds | Builder tier | Merge | Why |
+| --- | --- | --- | --- | --- | --- |
+| 779 A failed load says so and offers a retry, on every list | merged | 0 | build | 53a7cd3 |  |
+| 780 Cancel and X ask before throwing away changes, the same as Escape | merged | 0 | build | ddee067 |  |
+| 781 Dropdown lists open straight down and the page makes room; small menus never cut off | parked | 2 | build → judgment |  | review STOP: major src/app/core/utils/viewport-placement.util.ts:92 P0: a dropdown list in a fixed popup that does not scroll is neither scrolled nor height-capped (fix rounds used: 2 of 2) — needs the Human — ask 781-1 answered: park (by the advisor) |
+| 782  | skipped | 0 |  |  | shares files with parked 781 |
+| 783  | skipped | 0 |  |  | shares files with parked 781 |
+
+## Scorecard
+
+- Wall: 199.7 min · gate passes: 5 · asks raised mid-run: 2
+- Minutes per state (summed over plans): queued 403.1 · building 70.8 · gate 64.1 · fixing 39.4 · checking 11.5 · parked 2.4 · merging 2.4 · asking 1.7
+- Checks left out (cached, skipped, not run, same tree): 0, about 0 min saved
+
+## App errors since the run started
+
+Command (from the main folder): `node scripts/log-query.mjs --since=2026-11-30T17:08:39.598Z --level=error`
+Exit code: 1
+
+```text
+log-query: mongo query failed: connect ECONNREFUSED ::1:27017, connect ECONNREFUSED 127.0.0.1:27017
+```
+
+## Decisions
+
+triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-ups: 0
+
+### Not triaged
+
+- D1 · 779 · none · behaviour: reloading a list that is already shown also hides its rows until the answer arrives, because the load goes to 'loading' first (A1, A3) — reverse: set 'loading' in loadInitialData() only while the state is not 'ready'
+- D2 · 779 · none · behaviour: a signed-out answer (401) on the menu designs load now leaves 'idle' instead of failed, like every other list — reverse: set 'failed' for every error in MenuDesignDataService.fetchDesigns_
+- D3 · 779 · none · seen: .gitignore:1 does not ignore playwright-report/, so `playwright test --list` (HTML reporter, playwright.config.ts) leaves an untracked folder in the repo
+- D4 · 779 · none · behaviour: reloading a list that is already shown hides its rows until the answer arrives ('loading' first, per A1/A3) — reverse: set 'loading' in loadInitialData() only while the state is not 'ready'
+- D5 · 779 · none · behaviour: a signed-out answer (401) on the menu-designs load now leaves 'idle', not 'failed', like every other list — reverse: set 'failed' for every error in MenuDesignDataService.fetchDesigns_
+- D6 · 779 · none · behaviour: the unexpected-error toast is raised inside untracked(), so an error thrown while a computed is read can still show it — reverse: remove the wrapper in global-error.handler.ts
+- D7 · 780 · none · removes: while a popup is busy (AI request, saving or AI fill) its Cancel / X now do nothing and give no reason, where before they closed it at once (AI recipe, AI product, AI menu, quick add product, unit creator, new request), because the plan has requestClose() respect dismissible — reverse: let requestClose() emit dismissed while the popup is not dismissible
+- D8 · 780 · none · behaviour: e2e/ui/780-1.spec.ts opens quick add product from the recipe builder's ingredient search, not the inventory list the plan names, because that list's add button opens the full product page (inventory-product-list.component.ts:591) — reverse: point the test at another opener
+- D9 · 780 · none · seen: src/app/shared/ai-recipe-modal/ai-recipe-modal.component.html:14 — the icon-only X button has no accessible name (same at line 14 of ai-product-modal.component.html and ai-menu-modal.component.html)
+- D10 · 781 · none · behaviour: a list is never scrolled so far that its top leaves the scroll area; in an area shorter than the list, the list is capped instead — reverse: drop `headroom` from the Math.min in revealBelow
+- D11 · 781 · none · behaviour: when the area can show the whole list but not the 8 px margin under it (the list is the last thing there), nothing is capped — reverse: cap whenever the scroll is smaller than the missing amount
+- D12 · 781 · none · behaviour: a dropdown that renders already open (the dev catalog samples) reveals itself too, so that page may scroll on load — reverse: reveal only after a user opens a list
+- D13 · 781 · none · seen: src/app/shared/partial-cost-badge/partial-cost-badge.component.ts:261 revealLinkList also calls scrollIntoView on the same list one frame later, which can replace revealBelow's smooth scroll and drop the 8 px margin (recipe builder, cost chip, link a product)
+- D14 · 781 · none · seen: src/app/core/components/header/header.component.scss:398 the phone bottom bar is fixed (3.5rem, z-index 200) and revealBelow measures to the window's bottom as the plan says, so a list stacked under it could have its last 56 px hidden (phone width, open a list near the bottom; not checked in a browser)
+- D15 · 781 · none · seen: src/app/pages/cook-view/cook-view.page.html:12 Escape closes the export menu only when the focus is inside it, and does not return the focus to its button (cook view, open export, press Escape)
+- D16 · 781 · none · behaviour: only page scrolling stops at the top of the phone's tab bar; while the bar is not shown (wider screens, or the keyboard is open) the whole window counts, and popup scroll areas are unchanged — reverse: remove pageVisibleBottom() in viewport-placement.util.ts and use the window height
+- D17 · 781 · none · behaviour: a list inside a fixed popup with no scrolling area between them is neither scrolled nor capped; the popup's own placement makes room (the missing-prices box re-places itself as it grows) — reverse: have scrollAreaOf return the page instead of null for a fixed ancestor
+- D18 · 781 · none · behaviour: the dropdown reveals itself one animation frame after its first render, so a popup that re-places on resize has done so before the measurement — reverse: call revealBelow directly inside afterNextRender
+- D19 · 781 · none · behaviour: the row menu's gap to its row is now the shared 8 px (PLACEMENT_GAP_PX) instead of its own 4 px — reverse: pass a gap option to placeInViewport for the row menu
+- D20 · 781 · none · behaviour: revealBelow treats the phone's bottom tab bar (.bottom-nav) as the page's visible bottom while it shows, so a revealed list is not left under it — reverse: use the window height only
+
+## Run notes
+
+- 779: decided without the Human: advisor · readiness: the question up front (tests and manifest the plan needs) answered: approved: src/app/core/services/trash.service.spec.ts, src/app/pages/dashboard/dashboard.page.spec.ts, src/app/pages/recipe-book/recipe-book.page.spec.ts, docs/workflow-kit/manifest.json
+- 780: decided without the Human: advisor · readiness: the question up front (tests and manifest the plan needs) answered: approved: docs/workflow-kit/manifest.json
+- 781: decided without the Human: advisor · readiness: the question up front (tests and manifest the plan needs) answered: approved: docs/workflow-kit/manifest.json
+- 783: decided without the Human: advisor · readiness: the question up front (tests and manifest the plan needs) answered: approved: src/app/pages/dashboard/dashboard.page.spec.ts, src/app/pages/platform-dashboard/platform-dashboard.page.spec.ts, docs/workflow-kit/manifest.json
+- 779: the folder foodVibe1.0-orch-cleanup-w1-779 was installed (root, scripts, server)
+- 779: builder left undone (round 0): [auto] `node scripts/kit-checks.mjs` exits 0: not met, inventory-stale on docs/brain/inventory.md (outside scope, already on the run branch); 779-1 failed suppliers load shows the error and retry shows the rows: written, not run; 779-2 failed products load shows the error and not the empty inventory
+- 779: parked: nothing to save (nothing uncommitted)
+- 779: ask 779-1 (scope, the Human or the advisor answers): May plan 779 regenerate docs/brain/inventory.md with `node scripts/inventory.mjs`, to add the one missing dropdown-opens-down line that makes kit-checks fail?
+- 779: decided without the Human: advisor · scope: ask 779-1 ("May plan 779 regenerate docs/brain/inventory.md with `node scripts/inventory.mjs`, to add the one missing dropdown-opens-down line that makes kit-checks fail?") answered: approved: docs/brain/inventory.md
+- plan 779 asks 779-1 — 783 wait on the answer; the rest go on
+- 779: ask 779-1 answered by the advisor: approved: docs/brain/inventory.md
+- 779: scope of plan 779 extended on orch/cleanup-w1 by the answer to 779-1: docs/brain/inventory.md
+- 779: resumed from park/cleanup-w1-779: round 0, tier build, after: asking 779-1: ESCALATE scope: ESCALATE: scope docs/brain/inventory.md — both kit-checks entries exit 1 with `inventory-stale docs/brain/inventory.md:1`, because
+- 779: the folder foodVibe1.0-orch-cleanup-w1-779 was installed (root, scripts, server)
+- 779: builder left undone (round 0): [ui] e2e/ui/779-1.spec.ts: written, not run; [ui] e2e/ui/779-2.spec.ts: written, not run
+- 779: [ui] `e2e/ui/779-1.spec.ts` — `/suppliers/list` with every `/api/v1/data/suppliers` request answered 500: the page: written, not run — checked by the run's [ui] step / the Human
+- 779: [ui] `e2e/ui/779-2.spec.ts` — `/inventory/list` with every `/api/v1/data/products` request answered 500: the same: written, not run — checked by the run's [ui] step / the Human
+- 779: the folder foodVibe1.0-orch-merge-cleanup-w1 was installed (root, scripts, server)
+- 780: the folder foodVibe1.0-orch-cleanup-w1-780 was installed (root, scripts, server)
+- 780: builder left undone (round 0): [ui] e2e/ui/780-1.spec.ts (quick add product: type, Cancel, question, stay keeps the name): written, not run
+- 780: [ui] `e2e/ui/780-1.spec.ts`: inventory list → open quick add product → type a name → press Cancel → the: written, not run — checked by the run's [ui] step / the Human
+- 781: the folder foodVibe1.0-orch-cleanup-w1-781 was installed (root, scripts, server)
+- 781: builder left undone (round 0): 781-1: written, not run
+- 781: builder left undone (round 1): 781-1: written, not run
+- 781: escalated to a fresh judgment-tier builder (round 2): review STOP: major src/app/core/utils/viewport-placement.util.ts:78 wrong result: the link-a-product list in the missing-prices box is capped although the box has room for it
+- 781: builder left undone (round 2): 781-1: written, not run
+- 781: parked: nothing to save (nothing uncommitted)
+- 781: ask 781-1 (technical, the Human or the advisor answers): Plan 781 used its fix rounds (2 of 2) and still fails: review STOP: major src/app/core/utils/viewport-placement.util.ts:92 P0: a dropdown list in a fixed popup that does not scroll is neither scrolled nor height-capped. Leave it parked, or retry it?
+- 781: decided without the Human: advisor · technical: ask 781-1 ("Plan 781 used its fix rounds (2 of 2) and still fails: review STOP: major src/app/core/utils/viewport-placement.util.ts:92 P0: a dropdown list in a fixed popup ") answered: park: leave the plan parked for the Human to replan
+- 781: ask 781-1 answered by the advisor: park: leave the plan parked for the Human to replan
+- 781: ask 781-1 answered: park (by the advisor) — plan 781 parked; the question was: Plan 781 used its fix rounds (2 of 2) and still fails: review STOP: major src/app/core/utils/viewport-placement.util.ts:92 P0: a dropdown list in a fixed popup that does not scroll is neither scrolled nor height-capped. Leave it parked, or retry it?
+- FINAL: same tree as plan 780's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch
+- make this a default? reloading a list that is already shown also hides its rows until the answer arrives, because the load goes to 'loading' first (A1, A3) — reverse: set 'loading' in loadInitialData() only while the stat (trigger: list) — reply: default yes run-list
+- make this a default? the unexpected-error toast is raised inside untracked(), so an error thrown while a computed is read can still show it — reverse: remove the wrapper in global-error.handler.ts (trigger: destructive-action) — reply: default yes run-destructive-action
+
+## Models per agent
+
+- 779 builder: sonnet
+- 779 reviewer: sonnet
+- 780 builder: sonnet
+- 780 reviewer: sonnet
+- 781 builder: sonnet
+- 781 reviewer: sonnet
+- 781 builder fix: sonnet
+- 781 judgment builder: opus
+
+## What only the Human can do
+
+### Removed behaviour — check before merging the PR
+
+1. 780: D7 removes: while a popup is busy (AI request, saving or AI fill) its Cancel / X now do nothing and give no reason, where before they closed it at once (AI recipe, AI product, AI menu, quick add product, unit creator, new request), because the plan has requestClose() respect dismissible — reverse: let requestClose() emit dismissed while the popup is not dismissible — open the screen; accept: decisions: ok · keep it: D7 ✗ restore
+
+### The plans' [human] items (no UI check ran)
+
+2. 779: `e2e/ui/779-1.spec.ts` — `/suppliers/list` with every `/api/v1/data/suppliers` request answered 500: the page — a [ui] card no script could check and the browser step was off; on a page not named
+3. 779: `e2e/ui/779-2.spec.ts` — `/inventory/list` with every `/api/v1/data/products` request answered 500: the same — a [ui] card no script could check and the browser step was off; on a page not named
+4. 780: `e2e/ui/780-1.spec.ts`: inventory list → open quick add product → type a name → press Cancel → the — a [ui] card no script could check and the browser step was off; on a page not named
+5. 779 A failed load says so and offers a retry, on every list: the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page
+6. 779 A failed load says so and offers a retry, on every list: Card: any list page with the server running normally · open it · the list loads as before; no error message
+7. 780 Cancel and X ask before throwing away changes, the same as Escape: Quick add product, AI recipe, new unit · type something, then press Cancel, then try the X · each time a
+8. 780 Cancel and X ask before throwing away changes, the same as Escape: the page with the delete button · press delete, then cancel · a confirmation appears and nothing is removed
+9. 780 Cancel and X ask before throwing away changes, the same as Escape: any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it
+
+- Decide on 781: review STOP: major src/app/core/utils/viewport-placement.util.ts:92 P0: a dropdown list in a fixed popup that does not scroll is neither scrolled nor height-capped (fix rounds used: 2 of 2) — needs the Human — ask 781-1 answered: park (by the advisor)
+- Decide on 782: shares files with parked 781
+- Decide on 783: shares files with parked 781
+- Review and merge the run branch (PowerShell, one line each):
+
+```powershell
+git fetch origin
+gh pr create --base main --head orch/cleanup-w1 --title "Orchestrator run cleanup-w1" --body-file .claude\orchestrator-runs\cleanup-w1.md
+```
+
+Context added by learning: 3.8k chars across 6 roles
+
+Trend (last 3 runs): ✗ per plan 0 → 0 → - · fix rounds per plan 1 → 0 → 0.4 · parked 0 → 0 → 1
