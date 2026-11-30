@@ -18,6 +18,9 @@ import { LucideAngularModule } from 'lucide-angular'
 
 import { KitchenStateService } from '@services/kitchen-state.service'
 import { ProductDataService } from '@services/product-data.service'
+import { RecipeDataService } from '@services/recipe-data.service'
+import { DishDataService } from '@services/dish-data.service'
+import type { EntityLoadState } from '@services/base-entity-data.service'
 import { HeroFabService } from '@services/hero-fab.service'
 import { AiRecipeModalService } from 'src/app/shared/ai-recipe-modal/ai-recipe-modal.service'
 import { RecipeCostService } from '@services/recipe-cost.service'
@@ -130,6 +133,8 @@ export class RecipeBookListComponent implements OnInit, OnDestroy {
   // 1. INJECTED
   protected readonly kitchenState = inject(KitchenStateService)
   private readonly productData = inject(ProductDataService)
+  private readonly recipeData = inject(RecipeDataService)
+  private readonly dishData = inject(DishDataService)
   private readonly router = inject(Router)
   private readonly recipeCostService = inject(RecipeCostService)
   private readonly translationService = inject(TranslationService)
@@ -381,6 +386,17 @@ export class RecipeBookListComponent implements OnInit, OnDestroy {
   )
 
   protected isEmptyList_ = computed(() => this.kitchenState.recipes_().length === 0)
+
+  /** The list holds recipes and dishes, so it is ready only when both loads worked (plan 779). */
+  protected readonly loadState = computed<EntityLoadState>(() => {
+    const states = [this.recipeData.loadState_(), this.dishData.loadState_()]
+    return (['failed', 'loading', 'idle'] as const).find((state) => states.includes(state)) ?? 'ready'
+  })
+
+  protected onRetry(): void {
+    void this.recipeData.retryLoad()
+    void this.dishData.retryLoad()
+  }
 
   protected hasActiveFilters_ = computed(
     () =>

@@ -27,10 +27,14 @@ describe('InvoicesListComponent', () => {
   let openFile: jasmine.Spy
   let onSetErrorMsg: jasmine.Spy
   let isOwner: boolean
+  let loadState: ReturnType<typeof signal<string>>
+  let retryLoad: jasmine.Spy
 
   async function setup(list: Invoice[], owner = true): Promise<void> {
     isOwner = owner
     invoices = signal(list)
+    loadState = signal('ready')
+    retryLoad = jasmine.createSpy('retryLoad').and.resolveTo()
     reloadFromStorage = jasmine.createSpy('reloadFromStorage').and.resolveTo()
     openFile = jasmine.createSpy('openFile').and.resolveTo(true)
     onSetErrorMsg = jasmine.createSpy('onSetErrorMsg')
@@ -38,7 +42,10 @@ describe('InvoicesListComponent', () => {
       imports: [InvoicesListComponent, LucideAngularModule.pick({ ...TEST_LUCIDE_ICONS, FileText })],
       providers: [
         provideRouter([]),
-        { provide: InvoiceDataService, useValue: { allInvoices_: invoices, reloadFromStorage, openFile } },
+        {
+          provide: InvoiceDataService,
+          useValue: { allInvoices_: invoices, loadState_: loadState, retryLoad, reloadFromStorage, openFile }
+        },
         { provide: PermissionService, useValue: { can: () => isOwner } },
         { provide: TranslationService, useValue: { translate: (key: string) => key } },
         { provide: UserMsgService, useValue: { onSetErrorMsg } }
@@ -102,6 +109,24 @@ describe('InvoicesListComponent', () => {
     const navigate = spyOn(TestBed.inject(Router), 'navigateByUrl').and.resolveTo(true)
     el().querySelector<HTMLButtonElement>('app-empty-state button')!.click()
     expect(navigate).toHaveBeenCalledWith('/inventory/import')
+  })
+
+  it('a failed load shows the error with a retry, never the empty message (plan 779)', async () => {
+    await setup([])
+    loadState.set('failed')
+    fixture.detectChanges()
+    expect(byId('invoices-empty')).toBeNull()
+    expect(el().querySelector('app-empty-state')?.textContent).toContain('load_failed')
+    el().querySelector<HTMLButtonElement>('app-empty-state button')!.click()
+    expect(retryLoad).toHaveBeenCalledTimes(1)
+  })
+
+  it('shows neither rows nor a message while loading (plan 779)', async () => {
+    await setup([invoice('a')])
+    loadState.set('loading')
+    fixture.detectChanges()
+    expect(byId('invoice-row')).toBeNull()
+    expect(el().querySelector('app-empty-state')).toBeNull()
   })
 
   it('shows the empty state without a button for staff', async () => {

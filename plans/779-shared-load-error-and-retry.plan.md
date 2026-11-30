@@ -182,19 +182,19 @@ line or file this plan names was removed, renamed or rewritten).
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Give the shared data base a load state — add a private `state_ = signal<'idle' | 'loading' | 'ready' |
+- [x] A1: Give the shared data base a load state — add a private `state_ = signal<'idle' | 'loading' | 'ready' |
   'failed'>('idle')`, public `loadState_ = state_.asReadonly()`, `loadFailed_ = computed(() => state_() === 'failed')`,
   a protected `setLoadState_(s)` for subclasses with their own load, and `retryLoad()` (= `reloadFromStorage()`).
   `loadInitialData()` sets `'loading'` first, `'ready'` after the rows are set, `'failed'` in the catch (after the
   existing `logging.error`), `'idle'` on a 401. Remove the empty `.catch(() => {})` at line 61 (the inner catch already
   handles every error; keep the `.finally`). Write `src/app/core/services/base-entity-data.service.spec.ts` with the three cases in the
   Done-when. — `src/app/core/services/base-entity-data.service.ts`, `src/app/core/services/base-entity-data.service.spec.ts`
-- [ ] A2: Move the three private copies onto the base state — `menu-design-data.service.ts`: drop `failed_` and the
+- [x] A2: Move the three private copies onto the base state — `menu-design-data.service.ts`: drop `failed_` and the
   `loadFailed_` field, call `setLoadState_` where it set `failed_`; keep its `ensureLoaded()` override (it retries until
   one load works, plan 765). `menu-dish-data.service.ts` and `dish-sales-month-data.service.ts`: drop
   `loadFailedState_` / `loadFailed_`, call `setLoadState_('loading' | 'ready' | 'failed')` in their `load()`. Their specs
   beside them keep passing unchanged (they read `loadFailed_`). — the three service files
-- [ ] A3: Lists show the states — in each list below, add `protected readonly loadState = computed(() => …)` from its
+- [x] A3: Lists show the states — in each list below, add `protected readonly loadState = computed(() => …)` from its
   service (`recipe-book-list`: `'failed'` if either `RecipeDataService` or `DishDataService` failed, `'loading'` if
   either is loading; `inventory-product-list`: `ProductDataService`), an `onRetry()` that calls `retryLoad()` on that
   service (both for the recipe book), and in the template wrap the rows area as: `@if (loadState() === 'failed')` →
@@ -205,20 +205,20 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
   `supplier-list`, `venue-list`, `client-list`, `equipment-list`, `knowledge.page`, `requests.page`, `bookings.page`,
   `menu-library-list`, `recipe-book-list`. Update each list's spec beside it only where it asserted the empty message
   after a failed load. — the folders in scope
-- [ ] A4: Unexpected errors reach the user — `GlobalErrorHandler.handleError` keeps the log and `console.error`, then
+- [x] A4: Unexpected errors reach the user — `GlobalErrorHandler.handleError` keeps the log and `console.error`, then
   (browser only, not for an `HttpErrorResponse` 401, and at most once per 10 seconds) calls
   `UserMsgService.onSetErrorMsg(translation.translate('error_unexpected'))`. Get `UserMsgService` and
   `TranslationService` through `inject(Injector).get(...)` inside `handleError`, so creating the handler early does not
   create a dependency cycle. Write `src/app/core/services/global-error.handler.spec.ts` with the three cases in the Done-when.
   — `src/app/core/services/global-error.handler.ts`, `src/app/core/services/global-error.handler.spec.ts`
-- [ ] A5: Stock count stops hiding two failed loads — at `stock-count.component.ts:807` and `:846`, keep the fallback
+- [x] A5: Stock count stops hiding two failed loads — at `stock-count.component.ts:807` and `:846`, keep the fallback
   and add `this.userMsg_.onSetErrorMsg(this.translation_.translate('load_failed'))` plus a `logging.error` line
   (`event: 'stock_count.reload_error'`) in the catch (inject `UserMsgService` / `TranslationService` /
   `LoggingService` if the component lacks them). — `src/app/pages/inventory/components/stock-count/stock-count.component.ts`
-- [ ] A6: Words and the recipe — append `load_failed` and `error_unexpected` to `public/assets/data/dictionary.json`; add
+- [x] A6: Words and the recipe — append `load_failed` and `error_unexpected` to `public/assets/data/dictionary.json`; add
   the load-failed state line to `### recipe-list` in `docs/agent/house-style.md`; add the two new spec files to
   `src/app/core/services/breadcrumbs.md` if it lists specs (else no change). — those files
-- [ ] A7: The two [ui] specs — `e2e/ui/779-1.spec.ts` and `e2e/ui/779-2.spec.ts`, signed in with `signInQa`
+- [x] A7: The two [ui] specs — `e2e/ui/779-1.spec.ts` and `e2e/ui/779-2.spec.ts`, signed in with `signInQa`
   (the shared e2e sign-in helper, read only), failing the data route with `page.route('**/api/v1/data/<type>**', r => r.fulfill({
   status: 500 }))`, asserting the quoted text and button, then `page.unroute` and pressing retry (779-1). Each saves a
   screenshot. — `e2e/ui/779-1.spec.ts`, `e2e/ui/779-2.spec.ts`
@@ -268,3 +268,20 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
   `recipe-data.service.ts:105`), dictionary overrides before sign-in (`translation.service.ts:69`, `:75`), errors already
   shown by the called service (`inventory-product-list.component.ts:647`, `:699`, `recipe-header.component.ts:473`,
   `partial-cost-badge.component.ts:301`). Write-path catches: see Out of Scope.
+
+### Build evidence (orch-builder, 2026-11-30)
+- `node scripts/scope-check.mjs --drift --plan=<this plan>` → exit 0, `REALITY: clean` (Step 0 not needed).
+- `pnpm run build` → exit 0. `pnpm run lint` → exit 0, 0 errors (71 `no-explicit-any` warnings).
+- `pnpm run test:ci` → exit 0, `TOTAL: 3323 SUCCESS` (includes `base-entity-data.service.spec.ts`,
+  `global-error.handler.spec.ts` and the new failed-state cases in the invoices and recipe-book list specs).
+- `playwright test e2e/ui/779-1.spec.ts e2e/ui/779-2.spec.ts --list` → 2 tests listed; written, not run.
+- A6: `src/app/core/services/breadcrumbs.md` does not list spec files, so it is unchanged.
+- A3: the recipe book reads `'failed'`, then `'loading'`, then `'idle'`, else `'ready'` across recipes and dishes.
+  Bookings and requests keep their own `isLoading_` chain inside the new `'ready'` branch.
+- Existing list specs got `loadState_` on their data-service mocks (a mock without it cannot render the list).
+- behaviour: a reload of a list that is already shown also hides its rows until the answer arrives (`'loading'`
+  first, per A1 / A3). Reverse: set `'loading'` in `loadInitialData()` only while the state is not `'ready'`.
+- behaviour: a signed-out answer (401) on the menu-designs load now leaves `'idle'`, not failed, like every other
+  list. Reverse: set `'failed'` for every error in `MenuDesignDataService.fetchDesigns_`.
+- behaviour: the error toast is raised inside `untracked()`, so an error thrown while a computed is read can still
+  show it. Reverse: remove the wrapper in `global-error.handler.ts`.

@@ -26,7 +26,9 @@
     }
   </div>
 
-  @if (!isLoading_()) { @if (shown_().length === 0) {
+  @if (loadState() === 'failed') {
+  <app-empty-state messageKey="load_failed" icon="alert-triangle" ctaLabelKey="retry" (ctaClick)="onRetry()" />
+  } @else if (loadState() === 'ready') { @if (!isLoading_()) { @if (shown_().length === 0) {
   <app-empty-state [messageKey]="'rq_empty_' + tab_()" icon="clipboard-check" />
   } @else {
   <div class="rq-list">
@@ -42,7 +44,7 @@
     />
     }
   </div>
-  } } @if (askFor_(); as r) {
+  } } } @if (askFor_(); as r) {
   <app-ask-dialog
     [phone]="r.guestPhone"
     (saved)="onAsk($event)"

@@ -48,7 +48,7 @@ const req = (id: string, status: string, extra: Partial<FrontDeskRequest> = {}):
 describe('RequestsPage (plan 552)', () => {
   let fixture: ComponentFixture<RequestsPage>
   let items_: WritableSignal<FrontDeskRequest[]>
-  let data: Record<string, jasmine.Spy | WritableSignal<FrontDeskRequest[]>>
+  let data: Record<string, jasmine.Spy | WritableSignal<FrontDeskRequest[]> | WritableSignal<string>>
   let calls: string[]
   let userMsg: jasmine.SpyObj<UserMsgService>
   let badge: { refresh: jasmine.Spy; waitingCount_: WritableSignal<number> }
@@ -73,6 +73,7 @@ describe('RequestsPage (plan 552)', () => {
       })
     data = {
       all_: items_,
+      loadState_: signal('ready'),
       updateWanted: ok('updateWanted'),
       approve: ok('approve'),
       decline: ok('decline'),

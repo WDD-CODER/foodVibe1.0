@@ -79,7 +79,11 @@
   </ng-container>
 
   <ng-container shell-table-body>
-    @if (groups_().length === 0) {
+    @if (loadState() === 'failed') {
+    <div class="no-results">
+      <app-empty-state messageKey="load_failed" icon="alert-triangle" ctaLabelKey="retry" (ctaClick)="onRetry()" />
+    </div>
+    } @else if (loadState() === 'ready') { @if (groups_().length === 0) {
     <div class="no-results">
       @if (isEmptyList_()) {
       <app-empty-state
@@ -137,7 +141,7 @@
       </div>
       }
     </div>
-    } }
+    } } }
   </ng-container>
 
   <ng-container shell-modal>

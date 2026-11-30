@@ -94,6 +94,13 @@ export class KnowledgePage {
   protected readonly isImporting_ = signal(false)
   protected readonly importError_ = signal<string | null>(null)
 
+  /** Only a load that worked may show rows or the empty message (plan 779). */
+  protected readonly loadState = computed(() => this.data.loadState_())
+
+  protected onRetry(): void {
+    void this.data.retryLoad()
+  }
+
   protected readonly allItems_ = computed(() => this.data.allItems_().filter((i) => !i.deletedAt))
   protected readonly isEmptyList_ = computed(() => this.allItems_().length === 0)
 

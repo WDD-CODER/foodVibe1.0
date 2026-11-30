@@ -107,6 +107,13 @@ export class MenuLibraryListComponent {
 
   protected readonly events_ = this.menuEventData.allMenuEvents_
 
+  /** Only a load that worked may show events or the empty message (plan 779). */
+  protected readonly loadState = computed(() => this.menuEventData.loadState_())
+
+  protected onRetry(): void {
+    void this.menuEventData.retryLoad()
+  }
+
   protected readonly servingStyleOptions_: { value: string; label: string }[] = [
     { value: 'all', label: 'all' },
     { value: 'buffet_family', label: 'buffet_family' },

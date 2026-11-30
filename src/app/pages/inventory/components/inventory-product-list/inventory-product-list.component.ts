@@ -332,6 +332,13 @@ export class InventoryProductListComponent implements OnInit, OnDestroy {
 
   protected isEmptyList_ = computed(() => this.kitchenStateService.products_().length === 0)
 
+  /** Only a load that worked may show rows or the empty message (plan 779). */
+  protected readonly loadState = computed(() => this.productData_.loadState_())
+
+  protected onRetry(): void {
+    void this.productData_.retryLoad()
+  }
+
   protected filteredProducts_ = computed(() => {
     let products = this.kitchenStateService.products_()
     const filters = this.activeFilters_()

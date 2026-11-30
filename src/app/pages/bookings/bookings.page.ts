@@ -92,9 +92,15 @@ export class BookingsPage {
     })
   })
   protected readonly isEmpty_ = computed(() => this.sections_().every((s) => s.groups.length === 0))
+  /** Only a load that worked may show bookings or the empty message (plan 779). */
+  protected readonly loadState = computed(() => this.bookingData.loadState_())
 
   constructor() {
     void this.bookingData.ensureLoaded().then(() => this.isLoading_.set(false))
+  }
+
+  protected onRetry(): void {
+    void this.bookingData.retryLoad()
   }
 
   protected today(): string {
