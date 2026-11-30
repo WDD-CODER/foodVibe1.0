@@ -1,0 +1,270 @@
+{
+  "run": "md-sheet",
+  "branch": "orch/md-sheet",
+  "base": "main",
+  "startedAt": "2026-11-29T11:46:00.941Z",
+  "mainShaAtStart": "02bc0febd5a39767fa25869495758368a4e50923",
+  "plans": {
+    "777": {
+      "nnn": "777",
+      "title": "The menu sheet keeps its design: the plain look always on offer, each menu keeps its design, the picture never stretches",
+      "branch": "feat/777-menu-sheet-keeps-design",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-11-29T11:48:11.480Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-11-29T12:44:44.204Z"
+        }
+      },
+      "humanItems": [
+        "On the phone: a menu with a picture design and a few dishes shows the whole picture; add many dishes — the top and bottom decorations keep their size, only the calm middle gets longer, nothing zooms or crops.",
+        "The bottom note and the contact line sit at the bottom edge of the sheet with few dishes and with many.",
+        "In the palette button the plain look «עיצוב בסיסי» is always first; on the designs list you can make it (or any design) the default; a menu saved earlier keeps its look after you change the default.",
+        "the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page — here: with the server stopped, making a design the default shows the existing error toast and the old default stays marked."
+      ],
+      "history": [
+        {
+          "at": "2026-11-29T11:48:11.312Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-11-29T11:48:11.482Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-11-29T12:32:27.225Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-11-29T12:44:32.956Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-11-29T12:44:44.205Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-11-29T12:47:18.804Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-11-29T12:48:40.382Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 5.6,
+      "sha": "23a27bf7e92a995d4487ebc93767eb9d7467c68b",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 2652.4,
+          "tokens": {
+            "input": 7679084,
+            "output": 82845
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 152.6,
+          "tokens": {
+            "input": 1555885,
+            "output": 19098
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "0f4b0468ecefddca2eccfe9f648508eff81dd60a"
+    }
+  },
+  "notes": [
+    {
+      "at": "2026-11-29T11:46:13.645Z",
+      "plan": "777",
+      "text": "decided without the Human: advisor · readiness: the question up front (tests and manifest the plan needs) answered: approved: src/app/core/services/logistics-item-registry.service.spec.ts, src/app/core/services/logistics-visible-items.parity.spec.ts, src/app/core/services/module.service.spec.ts, src/app/core/services/plan-snapshot.service.spec.ts, src/app/core/services/trash.se"
+    },
+    {
+      "at": "2026-11-29T11:48:11.152Z",
+      "plan": "777",
+      "text": "the folder foodVibe1.0-orch-md-sheet-777 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-11-29T12:32:24.139Z",
+      "plan": "777",
+      "text": "builder left undone (round 0): 777-1: written, not run; P1 designer preview: left to plan 768, because the preview uses menu-template.ts's own document CSS (also the PDF's), not CSS shared with the editor's sheet"
+    },
+    {
+      "at": "2026-11-29T12:47:30.514Z",
+      "plan": "777",
+      "text": "the folder foodVibe1.0-orch-merge-md-sheet was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-11-29T12:49:51.758Z",
+      "text": "FINAL: same tree as plan 777's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch"
+    },
+    {
+      "at": "2026-11-29T12:49:52.635Z",
+      "text": "make this a default? the plain-look row on the designs list offers only 'set as default', no copy — reverse: add a duplicate button that saves baseDesign('classic') as a new design. (trigger: list) — reply: default yes run-list"
+    }
+  ],
+  "attempts": 1,
+  "phase": "finished",
+  "freeDiskGb": 5.6,
+  "updatedAt": "2026-11-29T12:49:54.530Z",
+  "selfDecided": [
+    {
+      "plan": "777",
+      "kind": "advisor · readiness",
+      "what": "the question up front (tests and manifest the plan needs) answered: approved: src/app/core/services/logistics-item-registry.service.spec.ts, src/app/core/services/logistics-visible-items.parity.spec.ts, src/app/core/services/module.service.spec.ts, src/app/core/services/plan-snapshot.service.spec.ts, src/app/core/services/trash.service.spec.ts",
+      "why": "scope: 5 named file(s), none sensitive — the same rule as a scope ask",
+      "undo": "before merge it: on the run branch, drop those lines from the plan's scope block and git checkout origin/main -- src/app/core/services/logistics-item-registry.service.spec.ts src/app/core/services/logistics-visible-items.parity.spec.ts src/app/core/services/module.service.spec.ts src/app/core/services/plan-snapshot.service.spec.ts src/app/core/services/trash.service.spec.ts",
+      "at": "2026-11-29T11:46:13.473Z"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "plan": "777",
+      "type": "behaviour",
+      "text": "behaviour: a menu saved before this plan (no designId) keeps following the default until it is saved once, then keeps that design (as the plan states) — reverse: write designId only when the chef picks one.",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D2",
+      "plan": "777",
+      "type": "behaviour",
+      "text": "behaviour: an image background with imageFit 'tile' keeps its repeating tile, which never stretches, instead of the nine-slice — reverse: drop the tile guard in sheetPicture.",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D3",
+      "plan": "777",
+      "type": "behaviour",
+      "text": "behaviour: the editor measures the picture's own shape in the browser to size the top and bottom bands, and assumes A4 until then or if it cannot load — reverse: remove measurePicture_ so A4 is always assumed.",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D4",
+      "plan": "777",
+      "type": "behaviour",
+      "text": "behaviour: the plain-look row on the designs list offers only 'set as default', no copy — reverse: add a duplicate button that saves baseDesign('classic') as a new design.",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D5",
+      "plan": "777",
+      "type": "behaviour",
+      "text": "behaviour: a search filters the plain look by its name like any other row (switcher and list), and the list count includes it — reverse: show it whatever the query.",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D6",
+      "plan": "777",
+      "type": "behaviour",
+      "text": "behaviour: with no stored design the list shows the plain row, marked default, instead of the empty message and its button; the header's new-design button stays and the menu_designs_empty key is now unused — reverse: restore that empty state.",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D7",
+      "plan": "777",
+      "type": "behaviour",
+      "text": "behaviour: the sheet's bottom ornament now sits above the bottom note and contact line so those touch the bottom edge — reverse: move .paper-ornament.bottom after .sheet-footer.",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D8",
+      "plan": "777",
+      "type": "behaviour",
+      "text": "behaviour: added two rows to the plan's Reuse Check naming the new page classes, which kit-checks required — reverse: delete the rows and rename the classes to existing ones.",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D9",
+      "plan": "777",
+      "type": "seen",
+      "text": "seen: e2e/ui/765-4.spec.ts:68 restores the old default only when it is a stored design's id, so a QA business whose default is 'base' does not get it back.",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    }
+  ],
+  "finishedAt": "2026-11-29T12:49:54.527Z",
+  "finalGate": {
+    "ok": true,
+    "command": null,
+    "at": "2026-11-29T12:49:54.529Z",
+    "attempt": 1,
+    "blamed": []
+  }
+}

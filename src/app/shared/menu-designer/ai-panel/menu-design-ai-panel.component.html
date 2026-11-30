@@ -1,0 +1,127 @@
+<section class="ai-panel c-glass-panel">
+  <h2 class="ai-panel__title">
+    <lucide-icon name="sparkles" [size]="18"></lucide-icon>
+    {{ 'menu_design_ai_title' | translatePipe }}
+  </h2>
+
+  <div
+    class="c-chip-group ai-panel__kinds"
+    role="radiogroup"
+    data-picker="reference"
+    [attr.aria-label]="'menu_design_ai_title' | translatePipe"
+  >
+    @for (option of kinds; track option.value) {
+      <label
+        class="c-chip c-chip--toggle"
+        [attr.data-value]="option.value"
+        [attr.title]="option.hintKey | translatePipe"
+      >
+        <input
+          type="radio"
+          [name]="uid + '-reference'"
+          [checked]="kind_() === option.value"
+          [attr.aria-describedby]="option.hintId"
+          (change)="onKindPick(option.value)"
+        />
+        <span>
+          <lucide-icon [name]="option.icon" [size]="16" aria-hidden="true"></lucide-icon>
+          {{ option.labelKey | translatePipe }}
+        </span>
+      </label>
+    }
+  </div>
+  @for (option of kinds; track option.value) {
+    <span class="visually-hidden" [id]="option.hintId">{{ option.hintKey | translatePipe }}</span>
+  }
+
+  @if (kind_() === 'menu') {
+    <p class="ai-panel__note">{{ 'menu_design_ai_from_my_menu_hint' | translatePipe }}</p>
+    <div class="c-chip-group ai-panel__row">
+      <input
+        #ownMenuFile
+        type="file"
+        accept="image/*"
+        hidden
+        data-upload="own-menu"
+        (change)="onOwnMenuPicked($event)"
+      />
+      <button
+        type="button"
+        class="c-btn-primary"
+        data-testid="menu-design-ai-own-menu"
+        [disabled]="isBusy_()"
+        (click)="ownMenuFile.click()"
+      >
+        <lucide-icon name="image-up" [size]="18"></lucide-icon>
+        {{ 'menu_design_upload_image' | translatePipe }}
+      </button>
+    </div>
+    <p class="ai-panel__note">{{ 'menu_design_ai_from_my_menu_note' | translatePipe }}</p>
+  } @else {
+    <textarea
+      class="c-input"
+      dir="auto"
+      rows="2"
+      data-field="words"
+      [attr.maxlength]="wordsMax"
+      [attr.placeholder]="'menu_design_ai_words_placeholder' | translatePipe"
+      [attr.aria-label]="'menu_design_ai_from_words' | translatePipe"
+      [value]="words_()"
+      (input)="onWordsInput($event)"
+    ></textarea>
+
+    <div class="c-chip-group ai-panel__row">
+      <button
+        type="button"
+        class="c-btn-primary"
+        data-testid="menu-design-ai-suggest"
+        [disabled]="!words_().trim() || isBusy_()"
+        (click)="fromWords()"
+      >
+        {{ 'menu_design_ai_suggest' | translatePipe }}
+      </button>
+    </div>
+
+    @if (choices_().length) {
+      <div class="ai-variants">
+        @for (choice of choices_(); track choice) {
+          <div class="ai-variants__card" data-testid="menu-design-ai-choice">
+            <img alt="" [src]="choice.src" />
+            <button
+              type="button"
+              class="c-btn-primary ai-variants__pick"
+              [disabled]="isBusy_()"
+              (click)="onPick(choice)"
+            >
+              @if (picking_() === choice) {
+                <app-loader size="small" [inline]="true" />
+              }
+              {{ 'menu_design_ai_pick' | translatePipe }}
+            </button>
+          </div>
+        }
+      </div>
+    }
+  }
+
+  @if (isCleaning_() || isDrawing_()) {
+    <div class="c-chip-group ai-panel__row" role="status">
+      <app-loader size="small" [inline]="true" />
+      <span class="ai-panel__note">{{
+        (isCleaning_() ? 'menu_design_ai_cleaning' : 'menu_design_ai_making_pictures') | translatePipe
+      }}</span>
+    </div>
+  }
+
+  @if (errorKey_(); as key) {
+    <div class="c-chip-group ai-panel__row ai-panel__error" role="alert">
+      <span>{{ key | translatePipe }}</span>
+      <button type="button" class="c-btn-ghost c-btn-ghost--sm" [disabled]="isBusy_()" (click)="onRetry()">
+        {{ 'menu_design_retry' | translatePipe }}
+      </button>
+    </div>
+  }
+
+  <!-- Plan 775: the host's own way to a background, a ready picture used as it is. -->
+  <ng-content />
+</section>

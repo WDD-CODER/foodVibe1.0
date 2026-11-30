@@ -1,0 +1,143 @@
+/* Menu designer (plans 765, 775): the sample menu above the AI box and the fine-tune section; side by side from the
+   shared desktop width. */
+@use '../../core/styles/breakpoints' as *;
+
+:host {
+  display: block;
+}
+
+.menu-designer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'preview'
+    'controls';
+  gap: var(--space-4);
+
+  @media (min-width: $break-desktop-min) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: 'controls preview';
+    align-items: start;
+    gap: var(--space-6);
+  }
+}
+
+.menu-designer__preview {
+  grid-area: preview;
+
+  min-inline-size: 0;
+  max-block-size: 60vh;
+
+  overflow: auto;
+  scrollbar-width: none;
+
+  @media (min-width: $break-desktop-min) {
+    position: sticky;
+    /* Under the app's top bar. */
+    inset-block-start: calc(3.875rem + var(--space-4));
+
+    max-block-size: calc(100dvh - 3.875rem - var(--space-8));
+  }
+}
+
+.menu-designer__controls {
+  grid-area: controls;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+
+  min-inline-size: 0;
+}
+
+.menu-designer__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+
+  min-inline-size: 0;
+}
+
+/* The fine-tune section: a panel of its own, its opening button as wide as its words. */
+section.menu-designer__group {
+  padding: var(--space-4);
+
+  > button {
+    align-self: flex-start;
+  }
+}
+
+/* The group's own gap spaces the chips: no extra block padding of the toggle chip group. */
+.menu-designer__field .menu-designer__chips {
+  padding-block: 0;
+}
+
+.menu-designer__field {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.menu-designer__label {
+  color: var(--color-text-muted);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  line-height: 1.4;
+}
+
+/* A font search (plan 774) takes the whole width; the chosen name and the rows are read in their own letters. */
+.menu-designer__field[data-font-slot] {
+  align-items: stretch;
+
+  --search-combobox-option-font-size: var(--fs-md);
+}
+
+.menu-designer__label [data-font-chosen] {
+  margin-inline-start: var(--space-2);
+
+  color: var(--color-text-main);
+  font-size: var(--fs-lg);
+}
+
+.menu-designer__colors {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+  gap: var(--space-4);
+}
+
+.menu-designer__color {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+
+  inline-size: 100%;
+}
+
+.menu-designer__hex {
+  flex: 1;
+
+  min-inline-size: 0;
+
+  font-variant-numeric: tabular-nums;
+}
+
+.menu-designer__picker {
+  flex-shrink: 0;
+
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+
+  background: transparent;
+
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+
+  cursor: pointer;
+}
+
+.menu-designer__range {
+  inline-size: 100%;
+  max-inline-size: 20rem;
+
+  accent-color: var(--color-primary);
+}

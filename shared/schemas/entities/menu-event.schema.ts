@@ -120,7 +120,7 @@ export const menuEventSchema = z.strictObject({
   }).optional(),
   cuisineTags: z.array(z.string()).optional(),
   createdFromTemplateId: z.string().optional(),
-  /** Plan 764: the menu design this menu wears; absent = the business default. */
+  /** Plan 764: the menu design this menu wears, `'base'` (plan 777) = the plain look; absent = the business default. */
   designId: z.string().optional(),
   /** Plan 764 (D11): printed on the menu (`notes` stays the internal log). */
   subtitle: z.string().max(120).optional(),

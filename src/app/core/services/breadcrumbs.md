@@ -28,14 +28,17 @@ Singleton services for data, state, modals, HTTP concerns, logging, export, and 
 | `scaling.service.ts` | Scale by yield | ScalingService, ScaledIngredientRow, ScaledPrepRow |
 | `cook-view-state.service.ts` | Cook-view workflow state | CookViewStateService |
 | `menu-event-data.service.ts` | Menu events CRUD (on BaseEntityDataService) | MenuEventDataService |
-| `menu-design-data.service.ts` | Menu designs CRUD (on BaseEntityDataService; loads on `ensureLoaded()` only, plan 764) | MenuDesignDataService |
+| `menu-design-data.service.ts` | Menu designs CRUD (on BaseEntityDataService; loads on `ensureLoaded()` only, plan 764); plan 765: duplicate, the default design, a remembered load failure and the route resolver | MenuDesignDataService, menuDesignsEnsureLoadedResolver |
 | `access.service.ts` | The businesses the user may enter, and the consultant grants of a business: load, create, remove (plan 632; `canSwitch_` drives the header switcher) | AccessService |
 | `client-data.service.ts` | Clients CRUD (on BaseEntityDataService; owner writes, staff read name + phone) | ClientDataService |
+| `menu-dish-data.service.ts` | Standing-menu dishes (`menuDishes`) load / add / update; leaving the menu is `active: false` (plan 725) | MenuDishDataService |
+| `menu-dish-cost.service.ts` | One cost rule of a menu dish: recipe, bought product, typed cost or units only; net price; what is left per dish (plan 725) | MenuDishCostService |
+| `dish-sales-month-data.service.ts` | Typed monthly dish sales (`dishSalesMonths`): load, `monthOf(key)`, `saveMonth` (POST or PUT, one request, retries once on 409 MONTH_EXISTS; plan 726) | DishSalesMonthDataService |
 | `knowledge-item-data.service.ts` | Knowledge items CRUD plus `importDrafts` (AI import) and `approve` (bulk), on BaseEntityDataService (plan 554) | KnowledgeItemDataService |
 | `front-desk-profile-data.service.ts` | Front desk profile CRUD, one per business (owner writes; createFromTemplate) | FrontDeskProfileDataService |
 | `menu-intelligence.service.ts` | Menu intelligence logic | MenuIntelligenceService |
 | `trash.service.ts` | Trash/restore | TrashService |
-| `business.service.ts` | The signed-in user's business (`business_`) | BusinessService |
+| `business.service.ts` | The signed-in user's business (`business_`) and its owner-only writes, the default menu design among them (plan 765) | BusinessService |
 | `module.service.ts` | Which modules the business has (`has`, `hasType`, `ready`); the browser only hides, the server gates (plan 620) | ModuleService |
 | `permission.service.ts` | Client mirror of the server permission checker; UI hides/locks by the same rules | PermissionService, PermissionAction |
 | `activity-log.service.ts` | Activity log | ActivityLogService, ActivityEntry, ACTIVITY_STORAGE_KEY |
@@ -69,9 +72,10 @@ Singleton services for data, state, modals, HTTP concerns, logging, export, and 
 | `equipment-category-registry.service.ts` | Equipment category registry | EquipmentCategoryRegistryService |
 | `excel-workbook.util.ts` | Excel export style constants and the one house-style sheet helper (plan 471) | XLSX_MIME, EXCEL_TEAL, EXCEL_HEADER_GRAY, EXCEL_SUBTITLE_GRAY, EXCEL_BORDER_THIN, EXCEL_BORDER_MEDIUM, addStyledTableSheet, uniqueSheetName, addRecipeInfoSheet, HOUSE_PAGE_SETUP |
 | `gemini.service.ts` | Gemini AI calls (proxied via server/routes/ai.js) | GeminiService |
+| `menu-design-ai.service.ts` | The menu designer's two AI calls (variants and refine); shrinks a reference picture to the server's limit (plan 766) | MenuDesignAiService, MenuDesignImageTooLargeError, MenuDesignAiReference |
 | `product-name-matcher.service.ts` | Links a typed or pasted product name to an existing product: exact + plural/spelling variants in the browser, then one AI call for the rest (plan 463) | ProductNameMatcherService |
 | `gemini-shots.service.ts` | Gemini image/shot capture flow | GeminiShotsService |
-| `http-storage.adapter.ts` | HTTP-backed storage adapter | HttpStorageAdapter |
+| `http-storage.adapter.ts` | HTTP-backed storage adapter; its path map also names the month plan routes (plan 727; client in pages/monthly-plan/services) | HttpStorageAdapter |
 | `master-push.service.ts` | Push local entity to master/global | MasterPushService |
 | `menu-event-type.service.ts` | Menu event type registry | MenuEventTypeService |
 | `event-pipeline.service.ts` | Client of the events API routes (`API` in `http-storage.adapter`): stage moves and notes; writes the returned event into the store (plan 443) | EventPipelineService |
@@ -88,7 +92,7 @@ Singleton services for data, state, modals, HTTP concerns, logging, export, and 
 | `platform-admin.service.ts` | Cross-business counts for the platform admin; the server refuses everyone else (plan 448); plan 600: `getAiShots`, `promoteAiShot`, `removeSharedAiShot` | PlatformAdminService, BusinessRow |
 | `product-import.service.ts` | Supplier price-list import: cleaned rows from the server, then apply (plan 432) | ProductImportService, ImportRow, ApplyRow, ApplyResult |
 | `unlinked-ingredient-link.service.ts` | Turns a free-text ingredient into a product-linked one in the stored recipes and dishes (plan 466) | UnlinkedIngredientLinkService, LinkUnlinkedRequest |
-| `user-admin.service.ts` | User admin management | UserAdminService |
+| `user-admin.service.ts` | User admin management: list, delete, plan 736 `setAiAllowance` | UserAdminService |
 | `loading.service.ts` | Global loading indicator state | LoadingService |
 | `request-data.service.ts` | Customer requests through the server routes (plan 549) | RequestDataService |
 | `terms.service.ts` | Loads the terms file, posts the acceptance (plan 584) | TermsService |

@@ -26,8 +26,22 @@ describe('menuDesignSchema', () => {
     expect(accepts({ colors: { ...baseDesign('classic').colors, page: '#ABCDEF' } })).toBe(true)
   })
 
-  it('rejects an unknown font id', () => {
-    expect(accepts({ fonts: { title: 'comic-sans', section: 'heebo', dish: 'heebo' } })).toBe(false)
+  const fontsOf = title => ({ fonts: { title, section: 'Heebo', dish: 'Heebo' } })
+
+  it.each(['Rubik Dirt', 'Gveret Levin', 'Heebo'])('accepts the catalog family %s', family => {
+    expect(accepts(fontsOf(family))).toBe(true)
+    expect(S.menuDesignSchema.parse(stored(fontsOf(family))).fonts.title).toBe(family)
+  })
+
+  it.each(['Comic Sans', 'comic-sans', 'rubik dirt', 'Heebo&text=x', '', 7])('rejects the font %j', value => {
+    expect(accepts(fontsOf(value))).toBe(false)
+  })
+
+  it('reads a design saved with font ids as the families', () => {
+    const old = { fonts: { title: 'heebo', section: 'frank-ruhl-libre', dish: 'amatic-sc' } }
+    const families = { title: 'Heebo', section: 'Frank Ruhl Libre', dish: 'Amatic SC' }
+    expect(S.menuDesignSchema.parse(stored(old)).fonts).toEqual(families)
+    expect(S.menuDesignDraftSchema.parse({ ...baseDesign('classic'), ...old }).fonts).toEqual(families)
   })
 
   it('an image background needs a Cloudinary imageUrl', () => {

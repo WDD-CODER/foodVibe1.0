@@ -1,10 +1,10 @@
 {
   "kit": {
-    "version": "3.10.2"
+    "version": "3.11.0"
   },
   "source": "github:WDD-CODER/ai-workflow-kit",
-  "ref": "v3.10.2",
-  "commit": "fdf3b03471bd4e0953091600f81865024f390e8c",
+  "ref": "v3.11.0",
+  "commit": "e88b828b067703a7675a3513d34dde8b6c41c041",
   "packs": [
     "angular",
     "node-express"
@@ -112,13 +112,18 @@
       "kind": "managed",
       "source": "core/.claude/commands/kit-feedback.md"
     },
+    ".claude/commands/orchestrate-lite.md": {
+      "sha256": "9d6d300b1e5b27b02a92aa4089bba29194dcc6365db4960860a27cf1f9420c1a",
+      "kind": "managed",
+      "source": "core/.claude/commands/orchestrate-lite.md"
+    },
     ".claude/commands/orchestrate.md": {
       "sha256": "bdd52414149f9e3ce2c9a9ec27c66ba7aafcc223e9eba9837fc99bb3da76898d",
       "kind": "managed",
       "source": "core/.claude/commands/orchestrate.md"
     },
     ".claude/commands/plan.md": {
-      "sha256": "3e8e76b2be22fffbcad4273b3220ee321b03ab8a56542c8eb8ac11c7df15da0f",
+      "sha256": "8da010411913c560b710b4f27cb48c87244bef8702ebf2fdce9326f722b6c2ba",
       "kind": "managed",
       "source": "core/.claude/commands/plan.md"
     },
@@ -191,6 +196,11 @@
       "sha256": "8dd0236690d4e2db843c24e6140e449006cc55894f8817ec9a70abbafe6c4ad7",
       "kind": "managed",
       "source": "core/.claude/references/hld-template.md"
+    },
+    ".claude/references/lite-plan-template.md": {
+      "sha256": "ec9e04c70a093481bf8e5e5d4135766fed6710a5f2a9afc10e2b2ce70693d503",
+      "kind": "managed",
+      "source": "core/.claude/references/lite-plan-template.md"
     },
     ".claude/references/prd-template.md": {
       "sha256": "9437d59ad4f39879ccd9f08a73aff96676e83185ac27fc169a1313e7153bde11",
@@ -648,7 +658,7 @@
       "source": "core/docs/agent/model-routing.md"
     },
     "docs/agent/orchestrator.md": {
-      "sha256": "2636b15ec86d1e250c903c15bf77271374795e7148ee2309e211df1651336a3f",
+      "sha256": "627032b04a387c2056996d0624df0e6d626eff14601981c9b2532487e3477e98",
       "kind": "managed",
       "source": "core/docs/agent/orchestrator.md"
     },
@@ -1112,6 +1122,11 @@
       "kind": "managed",
       "source": "core/scripts/lib/invariants.mjs"
     },
+    "scripts/lib/lite-lane.mjs": {
+      "sha256": "f726a911d2f76ed134bee613a4f1660ef16eb3453436e260d0f66aa4fca24d93",
+      "kind": "managed",
+      "source": "core/scripts/lib/lite-lane.mjs"
+    },
     "scripts/lib/local-ci.mjs": {
       "sha256": "27b23a9778fa8c036f9d6c25afb8feb35ed05284c68b5b5d4d660780c2373c23",
       "kind": "managed",
@@ -1148,7 +1163,7 @@
       "source": "core/scripts/lib/plan-deps.mjs"
     },
     "scripts/lib/plan-gate.mjs": {
-      "sha256": "4dee668e0fb2cbd1a6e6dd9350b6cec54e680edff4de3b7171d040f49c225111",
+      "sha256": "2c9ca5e9aca21af48e40491790a05d27087fc70bedf5c78633b54d34578cd0b7",
       "kind": "managed",
       "source": "core/scripts/lib/plan-gate.mjs"
     },
@@ -1378,7 +1393,7 @@
       "source": "core/scripts/reuse-scan.mjs"
     },
     "scripts/run-plans.mjs": {
-      "sha256": "ec76571be561cba9ee92cd7d62b2d3ba78e50f1dfa92e26a05e04651701ba4cc",
+      "sha256": "26d02543fa3e6448f347cb1f1f04baafe4aadb998dc16d4472ca1ff1c7a3d56a",
       "kind": "managed",
       "source": "core/scripts/run-plans.mjs"
     },
@@ -1555,7 +1570,7 @@
   },
   "kitCopies": {
     ".claude/commands/commands.md": {
-      "sha256": "66ee79291af577a0a9170f7c6f79b2ef357a66d375b29bfd3eed60257d9ea125",
+      "sha256": "18fee39fe29e8a7c528fe2377a33faaabb41eedc9a1d4c88c2a787543fccef2d",
       "base": ".kit/base/.claude/commands/commands.md.base"
     },
     ".claude/commands/fix.md": {

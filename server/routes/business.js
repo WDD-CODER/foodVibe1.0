@@ -9,6 +9,7 @@ const { assertCan, can } = require('../utils/permissions')
 const { checkStoredDoc } = require('../middleware/validate')
 const { actorOf } = require('../utils/actor')
 const { frontDeskSetup } = require('../services/front-desk-setup')
+const { BASE_DESIGN_ID } = require('../generated/schemas/menu-design')
 const { frontDeskIntakeSchema } = require('../generated/schemas/front-desk-intake.schema')
 const { templateFor } = require('../generated/schemas/front-desk-templates')
 const { isValidUsername, isValidPasswordHash, releasedUsername } = require('../utils/username')
@@ -33,6 +34,9 @@ const teamLimiter = createRateLimiter({
   message: 'Too many team requests, please try again later',
 })
 
+/** Plan 723: settings keys older forms do not send; a PUT without one keeps the stored value. */
+const OPTIONAL_SETTINGS_KEYS = ['priceRiseAlertPct', 'vatRatePct', 'dealerType', 'monthTargets']
+
 // GET /api/v1/business — the business document of the signed-in user; `settings` always has the defaults filled in (nothing is written on read). Any member may read it.
 router.get('/', verifyToken, async (req, res) => {
   try {
@@ -55,11 +59,13 @@ router.put('/settings', verifyToken, async (req, res) => {
       req.log.info({ event: 'business.settings.failed', reason: 'validation' })
       return res.status(400).json({ error: 'Validation failed', issues: parsed.error.issues.map(i => ({ path: i.path.join('.'), code: i.code, message: i.message })) })
     }
-    // A body without priceRiseAlertPct keeps the stored one (the three-number form must not wipe it).
+    // A body without an optional key keeps the stored value (an older form must not wipe it).
     let settings = parsed.data
-    if (settings.priceRiseAlertPct === undefined) {
-      const stored = (await getBusiness(req.user.businessId))?.settings?.priceRiseAlertPct
-      if (stored !== undefined) settings = { ...settings, priceRiseAlertPct: stored }
+    if (OPTIONAL_SETTINGS_KEYS.some(key => settings[key] === undefined)) {
+      const storedSettings = (await getBusiness(req.user.businessId))?.settings ?? {}
+      for (const key of OPTIONAL_SETTINGS_KEYS) {
+        if (settings[key] === undefined && storedSettings[key] !== undefined) settings = { ...settings, [key]: storedSettings[key] }
+      }
     }
     const result = await setBusinessSettings(req.user.businessId, settings)
     if (!result.matchedCount) return res.status(404).json({ error: 'Business not found' })
@@ -129,7 +135,7 @@ router.put('/logistics-hidden', verifyToken, async (req, res) => {
 })
 
 // PUT /api/v1/business/menu-design-default — the owner picks the design menus wear by default (plan 764). Only the caller's own business.
-router.put('/menu-design-default', verifyToken, async (req, res) => {
+router.put('/menu-design-default', verifyToken, requireModule('menu_design'), async (req, res) => {
   try {
     if (!assertCan(req, res, 'editSettings', { type: 'businesses' })) return
     const parsed = menuDesignDefaultInputSchema.safeParse(req.body)
@@ -138,9 +144,12 @@ router.put('/menu-design-default', verifyToken, async (req, res) => {
       return res.status(400).json({ error: 'Validation failed', issues: parsed.error.issues.map(i => ({ path: i.path.join('.'), code: i.code, message: i.message })) })
     }
     const { designId } = parsed.data
-    const design = await mongoose.connection.db.collection('menuDesigns')
-      .findOne({ _id: designId, ...scopeFilter(req), ...LIVE }, { projection: { _id: 1 } })
-    if (!design) return res.status(404).json({ error: 'Design not found' })
+    // Plan 777: the built-in plain look is no stored design, so there is nothing to look up.
+    if (designId !== BASE_DESIGN_ID) {
+      const design = await mongoose.connection.db.collection('menuDesigns')
+        .findOne({ _id: designId, ...scopeFilter(req), ...LIVE }, { projection: { _id: 1 } })
+      if (!design) return res.status(404).json({ error: 'Design not found' })
+    }
     const result = await setMenuDesignDefault(req.user.businessId, designId)
     if (!result.matchedCount) return res.status(404).json({ error: 'Business not found' })
     req.log.info({ event: 'business.menu_design_default.saved', designId })

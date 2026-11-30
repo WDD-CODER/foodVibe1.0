@@ -4178,6 +4178,17 @@
       "notes": "Plan 656 (default one-breakpoint-set): the three copies of the breakpoint names stay equal; no typed width in any @media or .ts file."
     },
     {
+      "path": "scripts/test/disabled-why-scss.test.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [
+        "src/styles.scss",
+        "src/app/shared/tooltip/disabled-why.directive.ts"
+      ],
+      "notes": "Plan 758 (default disabled-explains-why): a stylesheet that styles a control carrying appDisabledWhy gives the blocked state the same look as :disabled."
+    },
+    {
       "path": "scripts/test/plan-close.test.mjs",
       "tier": "project",
       "action": "stay",
@@ -4596,6 +4607,28 @@
       "notes": "Tests for the log-query plan-start and no-database fallbacks. Plan 517."
     },
     {
+      "path": "scripts/menu-fonts-catalog.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [
+        "shared/schemas/menu-design/menu-fonts.ts",
+        "shared/schemas/menu-design/google-hebrew-fonts.json",
+        "shared/schemas/menu-design/google-hebrew-fonts.generated.ts"
+      ],
+      "notes": "FoodVibe menu design: refreshes and checks (--check) the dated list of free Google fonts that write Hebrew. Run by hand. Plan 774."
+    },
+    {
+      "path": "scripts/test/menu-fonts-catalog.test.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [
+        "scripts/menu-fonts-catalog.mjs"
+      ],
+      "notes": "Tests for the menu font catalog script and its committed files. Plan 774."
+    },
+    {
       "path": "scripts/qa/evidence-server.mjs",
       "tier": "project",
       "action": "stay",
@@ -4798,6 +4831,30 @@
       "notes": "Installed by kit-sync (.kit/install.json, managed, kit 1.7.1). Classified project/stay here so the kit-owned list stays as is (plan 497 scope); move it to core with kit-owned.json regenerated in a later kit-sync plan."
     },
     {
+      "path": ".claude/commands/orchestrate-lite.md",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "Installed by kit-sync (kit 3.11.0, /orchestrate-lite). Classified project/stay like .claude/commands/orchestrate.md."
+    },
+    {
+      "path": ".claude/references/lite-plan-template.md",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "Installed by kit-sync (kit 3.11.0, /orchestrate-lite). Classified project/stay like .claude/commands/orchestrate.md."
+    },
+    {
+      "path": "scripts/lib/lite-lane.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "Installed by kit-sync (kit 3.11.0, /orchestrate-lite). Classified project/stay like .claude/commands/orchestrate.md."
+    },
+    {
       "path": "docs/agent/agent-evals.md",
       "tier": "project",
       "action": "stay",
@@ -4972,6 +5029,14 @@
       "params": [],
       "refs": [],
       "notes": "FoodVibe ADR 0034 (one menu template in shared/schemas/menu-design for browser and server; one menu engine boundary for outside callers; plan 764)."
+    },
+    {
+      "path": "docs/brain/decisions/0035-salary-lines-owner-only.md",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "FoodVibe ADR 0035 (per-employee pay lines are the owner's alone; everyone else gets server-computed totals; INV-1 amended; plan 722)."
     },
     {
       "path": "scripts/decision-log.mjs",

@@ -18,6 +18,7 @@ writes **ADR 0034**), no new invariant.
 | M7 | WhatsApp (B4 as a channel) and outside access (B5) are the **last stage**, after plans 764–770 are validated and after plan 683 plus the conversations console are on `main`. Everything before that works inside the app only. |
 | M8 | PDF: start with a proof on the real Render service (plan 767) before the export is built. Uploaded backgrounds and logos use the public Cloudinary preset. A4 portrait; a section moves to the next page rather than splitting when it fits there; a reply correction (later, WhatsApp) applies to the sender's last WhatsApp menu. |
 | M9 | B3 has no drag-to-reorder in v1. |
+| M10 | (2026-11-28, reverses brief D9) The AI's schema-only designs (plan 766) are too generic. A design can be made from a picture of the chef's own styled menu: Gemini's image model removes all text and the result becomes the design's background; colors and fonts are read from it. No straightening, no fitting sections into the picture's boxes in v1. Plan 773. |
 
 ## Contracts (frozen 2026-11-27 — copy verbatim into the plans that use them)
 
@@ -204,3 +205,49 @@ run md-3  769, 770   one run, in that order; starts only when 717 (house-style l
   gains dish book, section categories with labels, live menu names, `createMenu`; `uniqueMenuName`/`dateMenuName`
   move to `shared/schemas/menu-design/menu-name.ts`. A text menu gets a hand-made menu's empty-form defaults
   (stage `inquiry`, no client). Quick mode needs `menu_design` + `events`, not `ai_create`.
+- **E11 (773, extends C-AI):** feature key `menu_design_background`; `POST /api/v1/ai/menu-design/from-image`
+  `{ imageBase64, mimeType, model? }` → `{ image: { mimeType, base64 }, draft }`, `502 NO_IMAGE` without a picture. The
+  server stores nothing, so the draft's `background.imageUrl` is the placeholder `MENU_DESIGN_PENDING_IMAGE_URL` until the
+  browser uploads the picture and puts its address there. Two calls per design: the picture model
+  (`gemini-3.1-flash-lite-image`, `IMAGE_OUTPUT_MODELS` in `gemini-client.js`, never in the text chain), then a text model
+  for colors and fonts (not valid or failed → the `classic` values).
+- **E12 (774, changes C-DESIGN, C-TEMPLATE and C-AI):** `fonts.title|section|dish` is a family name of the Hebrew
+  Google Fonts catalog (`menu-font-catalog.ts`; the list `google-hebrew-fonts.json` and its TypeScript copy
+  `google-hebrew-fonts.generated.ts`, both written by `node scripts/menu-fonts-catalog.mjs`), no longer an id. A stored
+  id reads as its family (a preprocess, no migration). The 14 `MENU_FONTS` are the suggestions; weights come from the
+  catalog; `MENU_FONT_IDS` is gone. The AI names a font as `{ family, kind }` (the picture look adds `weight`); the
+  cleaner keeps a catalog family and stores the nearest one of the kind for any other name.
+
+- **E13 (775, changes C-AI, C-PDF's second use and E8):** `POST /api/v1/ai/menu-design/variants` is removed, and with it
+  the picture, link and text references and the page screenshot for designs (`screenshotUrl` has no caller in the app;
+  the feature key `menu_design_variants` stays for the stored usage rows). New: `POST /api/v1/ai/menu-design/from-words`
+  `{ words: 1–300, model? }` → `{ choices: [{ image: { mimeType, base64 }, draft }] }` (1 or 2), `502 NO_IMAGE` without
+  a picture; two picture-model calls side by side, a text-model call per picture for colors and fonts, all recorded as
+  `menu_design_background`. `/refine` and `/from-image` stay.
+- **E14 (775, changes M1 and E6):** the designer is the preview, the AI box (my menu, or words, or a ready background)
+  and one closed fine-tune section: three fonts, the text, title and section colors, the veil, logo and size, business
+  name and contact line. Frame, divider, layout and the other colors stay in the stored design without controls. A new
+  design starts from `newDesign()` (classic, no frame, no divider, normal density, medium sizes) at
+  `/menu-design/new`; the base-look popup and `?base=` are gone.
+
+- **E15 (777, changes C-SETTINGS, C-MENU-FIELDS, E9 and M2; Dandan 2026-11-29):** `'base'` (`BASE_DESIGN_ID`) is the
+  built-in plain look, `baseDesign('classic')`, as a menu's `designId` or as `defaultDesignId`. It is always the first
+  choice in the editor's switcher and the first row of the designs list (default action only). The default route
+  accepts it with no design lookup. A saved menu always carries the `designId` of the design its sheet wears, so a new
+  default reaches only menus saved afterwards; a menu stored without one wears the default until its next save (no
+  migration). In the app a menu is one long sheet: an image background with `imageFit: 'cover'` is drawn as a
+  nine-slice `border-image` (top and bottom 22% keep their shape, sides 8% repeat, only the calm middle grows, at
+  least one A4 page tall); the bottom note and contact line sit at the sheet's bottom edge. A tiled image, a texture
+  and a colour are unchanged.
+- **For plan 768 (PDF):** the document is split into A4 pages with the whole picture on every page and the bottom note
+  at the bottom of the last page. Plan 777 changed neither `renderMenuDocument` nor the designer preview.
+
+## M10 — picture model and trial (plan 773)
+
+- Model and price, read from Google's docs on 2026-11-28: `gemini-3.1-flash-lite-image`, $0.25 per 1M input tokens,
+  $30 per 1M picture output tokens = $0.0336 per 1K picture. The cheapest current model that edits a picture;
+  `gemini-nano-banana-2.1` costs the same per 1K picture, more for input, and also draws 2K.
+- Google lists **no free tier** for any picture model: the key's project needs billing before this choice can work.
+- Trial with the real model: **not run yet** (the build folder had no key). Command:
+  `node server/scripts/menu-background-trial.js <picture>`; it prints the paths of the cleaned picture and the design.
+  Dandan judges the result (plan 773 `[human]` cards).

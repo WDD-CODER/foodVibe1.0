@@ -1,0 +1,33 @@
+/* The pill and the search box take the paper skin from the page (_toolbar.scss, _paper-ui.scss). */
+:host {
+  display: inline-block;
+}
+
+.design-switcher__name {
+  overflow: hidden;
+
+  max-inline-size: 12rem;
+
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Under the page's button row and centred in it, so no screen edge ever cuts the list. */
+.design-switcher__panel {
+  position: absolute;
+  inset-block-start: calc(100% + var(--space-1));
+  inset-inline: 0;
+  z-index: 200;
+
+  inline-size: max-content;
+  min-inline-size: 13.75rem;
+  max-inline-size: min(18rem, calc(100vw - 2rem));
+
+  background: var(--bg-pure);
+
+  margin-inline: auto;
+  border: 1px solid var(--paper-border);
+  border-radius: var(--radius-md);
+
+  box-shadow: var(--shadow-glass);
+}
