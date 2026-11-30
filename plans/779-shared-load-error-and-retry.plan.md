@@ -247,10 +247,8 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - Moving bookings, requests and the menu library into `app-list-shell`.
 
 ## Critical Questions
-- Q: The app-wide catcher will show «משהו השתבש…» for any unexpected error (at most once per 10 seconds). Show it to
-  everyone, or only log as today and show nothing? A: show it to everyone, at most once per 10 seconds (Human 2026-11-30)
-- Q: Run 779 before or after the overlapping style drafts 703–718 and 747? A: before — wave 1 (779–783) runs first;
-  703–718 and 747 rebase after (Human 2026-11-30)
+- Q: Show the app-wide «משהו השתבש…» message to everyone, or only log? A: show it to everyone, at most once per 10 seconds (Human 2026-11-30)
+- Q: Run 779 before or after the overlapping drafts 703–718 and 747? A: before; those rebase after (Human 2026-11-30)
 
 ## Execution Notes
 

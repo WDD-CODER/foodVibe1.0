@@ -51,6 +51,10 @@ src/app/core/services/return-to.service.spec.ts
 src/app/core/services/quick-edit-product-modal.service.ts
 src/app/core/guards/pending-changes.guard.ts
 src/app/core/guards/pending-changes.guard.spec.ts
+src/app/core/guards/pending-changes-routes.spec.ts
+src/app/pages/dashboard/dashboard.page.spec.ts
+src/app/pages/diagnosis/components/diag-invoice-queue/diag-invoice-queue.component.spec.ts
+src/app/pages/frontdesk/frontdesk-onboarding/front-desk-onboarding.component.spec.ts
 src/app/shared/quick-edit-product-modal/quick-edit-product-modal.component.ts
 src/app/pages/inventory/components/product-form/product-form.component.ts
 src/app/pages/inventory/components/product-import/product-import.component.ts
@@ -232,9 +236,7 @@ line or file this plan names was removed, renamed or rewritten).
 - Surviving a page reload mid-trip (drafts are in memory).
 
 ## Critical Questions
-- Q1: The front-desk intake form's venues link: A) it opens the add-venue form and returns to the intake form with the
-  typed answers kept (recommended, needs one new label) · B) it stays a plain link to the venues list and the guard asks
-  as today. A: A (Human 2026-11-30)
+- Q1: Does the front-desk intake's venues link open add-venue and return with the typed answers kept, or stay a plain link? A: it goes to add-venue and comes back with the answers kept (Human 2026-11-30)
 - Q2: The plain "go look" links listed under Out of Scope stay out, and opening-details-banner is an exception. A: agreed (Human 2026-11-30)
 
 ## Execution Notes
