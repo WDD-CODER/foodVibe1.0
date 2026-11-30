@@ -1,6 +1,6 @@
 # Plan 771 — Generic writes add clone lineage only to cloneable collections, so a new collection needs no route edit
 
-Status: draft
+Status: done
 Depends-on: none
 Track: code
 Snapshot: b7b1ed46
