@@ -69,6 +69,7 @@ src/app/pages/restaurant-menu/components/menu-dish-dialog/menu-dish-dialog.compo
 src/app/pages/restaurant-menu/dish-sales/components/return-reasons-dialog/return-reasons-dialog.component.html
 e2e/ui/780-1.spec.ts
 docs/brain/component-families.md
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
