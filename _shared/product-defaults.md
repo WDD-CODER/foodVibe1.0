@@ -241,3 +241,15 @@ Each default is one `### <id>` section with these fields, one `- field: value` l
 - card: a page with a blocked button · at phone width tap it, then tap elsewhere or scroll; on a desktop click it, then hover it · phone: the tooltip shows and then hides; desktop: a click shows nothing and hover shows it
 - exceptions: (say where it does not apply)
 - turned on: the Human, 2026-11-27
+
+### dropdown-opens-down
+
+- status: on
+- rule: A dropdown list always opens straight down under its field, as wide as the field; when there is no room below, the page or the popup scrolls down a little so the whole list shows - it never opens above the field or to its side.
+- applies when: custom
+- plan words: \b(?:dropdowns?|drop-down|select|picker|combobox|multi-select|options? list)\b
+- how: revealBelow in src/app/core/utils/viewport-placement.util.ts, called by app-scrollable-dropdown (src/app/shared/scrollable-dropdown/) when its list opens (plan 781)
+- check: card
+- card: any form with a dropdown on a field near the bottom of the screen · open the dropdown · the page scrolls down a little and the whole list shows right under the field, as wide as the field; nothing opens above the field or to its side
+- exceptions: (say where it does not apply)
+- turned on: the Human, 2026-11-30
