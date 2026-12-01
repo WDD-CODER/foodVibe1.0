@@ -1,6 +1,6 @@
 import { computed, signal } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
-import { Router, provideRouter } from '@angular/router'
+import { ActivatedRoute, ActivatedRouteSnapshot, Router, convertToParamMap, provideRouter } from '@angular/router'
 import { ImageUp, LucideAngularModule, Palette } from 'lucide-angular'
 import { baseDesign } from '@schemas/menu-design/menu-base-templates'
 import { BusinessService } from '@services/business.service'
@@ -44,6 +44,11 @@ describe('MenuDesignListPage', () => {
   const card = (id: string): HTMLElement => el(`article[data-design="${id}"]`)
   const action = (id: string, name: string): HTMLButtonElement | null =>
     card(id).querySelector(`[data-action="${name}"]`)
+  /** The list as another page opened it: with that page's address in the query. */
+  const openedFrom = (returnUrl: string): void => {
+    const route = fixture.debugElement.injector.get(ActivatedRoute)
+    route.snapshot = { queryParamMap: convertToParamMap({ returnUrl }) } as ActivatedRouteSnapshot
+  }
   const settle = async (): Promise<void> => {
     await fixture.whenStable()
     fixture.detectChanges()
@@ -196,14 +201,31 @@ describe('MenuDesignListPage', () => {
     const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true)
     el('[data-testid="menu-design-new"]').click()
     fixture.detectChanges()
-    expect(navigate).toHaveBeenCalledOnceWith(['/menu-design/new'])
+    expect(navigate).toHaveBeenCalledOnceWith(['/menu-design/new'], {})
     expect(el('app-modal-shell')).toBeNull()
   })
 
   it('the pencil opens the design', () => {
     const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true)
     action('d2', 'edit')!.click()
-    expect(navigate).toHaveBeenCalledWith(['/menu-design', 'd2'])
+    expect(navigate).toHaveBeenCalledWith(['/menu-design', 'd2'], {})
+  })
+
+  it('passes the return address on to a new design and to an edited one (plan 782)', () => {
+    openedFrom('/menu-intelligence/m1')
+    const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true)
+    const queryParams = { returnUrl: '/menu-intelligence/m1' }
+    el('[data-testid="menu-design-new"]').click()
+    expect(navigate).toHaveBeenCalledWith(['/menu-design/new'], { queryParams })
+    action('d2', 'edit')!.click()
+    expect(navigate).toHaveBeenCalledWith(['/menu-design', 'd2'], { queryParams })
+  })
+
+  it('never passes on an outside return address (plan 782)', () => {
+    openedFrom('//evil.example')
+    const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true)
+    el('[data-testid="menu-design-new"]').click()
+    expect(navigate).toHaveBeenCalledOnceWith(['/menu-design/new'], {})
   })
 
   it('row actions are icon buttons with no text', () => {
