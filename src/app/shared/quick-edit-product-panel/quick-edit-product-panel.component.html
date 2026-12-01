@@ -77,29 +77,27 @@
     </div>
 
     <!-- Suppliers: the product's own as chips (mark one to price it); the search adds or removes any supplier -->
-    <div class="qep__suppliers">
-      @if (ownSuppliers_().length) {
-        <div class="c-chip-group" role="group" [attr.aria-label]="'supplier' | translatePipe">
-          @for (s of ownSuppliers_(); track s._id) {
-            <label class="c-chip c-chip--toggle">
-              <input type="checkbox" [checked]="focusId_() === s._id" (change)="onMarkSupplier(s._id)" />
-              <span>{{ s.nameHebrew }}</span>
-            </label>
-          }
-        </div>
-      }
-      <app-chip-search-dropdown
-        [options]="supplierIds_()"
-        [displayFn]="supplierLabel_"
-        [placeholder]="'choose_supplier' | translatePipe"
-        [noOptionsLabel]="'no_suppliers' | translatePipe"
-        addNewLabelKey="add_new_supplier"
-        [allowTypedAdd]="true"
-        [showAddNewAlways]="true"
-        (add)="onSupplierPicked($event)"
-        (addNew)="onAddNewSupplier($event)"
-      />
-    </div>
+    @if (ownSuppliers_().length) {
+      <div class="c-chip-group" role="group" [attr.aria-label]="'supplier' | translatePipe">
+        @for (s of ownSuppliers_(); track s._id) {
+          <label class="c-chip c-chip--toggle">
+            <input type="checkbox" [checked]="focusId_() === s._id" (change)="onMarkSupplier(s._id)" />
+            <span>{{ s.nameHebrew }}</span>
+          </label>
+        }
+      </div>
+    }
+    <app-chip-search-dropdown
+      [options]="supplierIds_()"
+      [displayFn]="supplierLabel_"
+      [placeholder]="'choose_supplier' | translatePipe"
+      [noOptionsLabel]="'no_suppliers' | translatePipe"
+      addNewLabelKey="add_new_supplier"
+      [allowTypedAdd]="true"
+      [showAddNewAlways]="true"
+      (add)="onSupplierPicked($event)"
+      (addNew)="onAddNewSupplier($event)"
+    />
   </div>
 
   <!-- Error -->
