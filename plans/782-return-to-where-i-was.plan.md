@@ -270,3 +270,16 @@ line or file this plan names was removed, renamed or rewritten).
   `leaveFor` lets a passed `returnUrl` win over `here()`.
 - note: `docs/brain/component-families.md` (always allowed by the scope check) got the plan-782 line under
   `page-entry-loading`, which `kit-checks` asks for.
+
+### Resume 2026-12-01 (orch-builder, question 782-1)
+- scope extended: `src/app/pages/welcome/welcome.page.ts` — approved by the advisor (782-1) so the grep Done-when passes
+- the page now reads `safeReturnUrl(this.returnTo.backUrl(this.route, ''))`; new cases in `welcome.page.spec.ts`. This
+  closes the `open:` line above.
+- evidence: `git grep -nE "safeUrl\(|queryParamMap.get\('returnUrl'\)" -- 'src/app/**/*.ts' ':!*.spec.ts'` → exit 0,
+  2 lines, both in `src/app/core/services/return-to.service.ts` (32, 45)
+- evidence: `pnpm run build` → exit 0 (bundle budget and CommonJS warnings only)
+- evidence: `pnpm run lint` → exit 0, 0 errors, 71 warnings
+- evidence: `pnpm run test:ci` → exit 0, `TOTAL: 3372 SUCCESS`
+- evidence: `node scripts/log-query.mjs --since=plan-start --level=error` → exit 0, `SKIP: no database configured` (no entries)
+- behaviour: a `returnUrl` on the welcome page that holds `://` or a backslash anywhere now lands on the dashboard (as
+  the 782-1 question stated) — reverse: pass the raw query value to `safeReturnUrl` again.
