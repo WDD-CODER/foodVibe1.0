@@ -10,6 +10,7 @@ import { LoggingService } from '@services/logging.service'
 import { UserMsgService } from '@services/user-msg.service'
 import { TranslationService } from '@services/translation.service'
 import { RequireAuthService } from 'src/app/core/utils/require-auth.util'
+import { ReturnToService } from '@services/return-to.service'
 import { Supplier } from '@models/supplier.model'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { useSavingState } from 'src/app/core/utils/saving-state.util'
@@ -20,6 +21,7 @@ import { useUnsavedChanges } from 'src/app/core/utils/unsaved-changes'
 import type { PendingChangesComponent } from 'src/app/core/guards/pending-changes.guard'
 
 const DAY_KEYS = ['day_sun', 'day_mon', 'day_tue', 'day_wed', 'day_thu', 'day_fri', 'day_sat']
+const LIST_URL = '/suppliers/list'
 
 /** Routed add/edit page for /suppliers/add and /suppliers/edit/:id (edit hydrates from supplierResolver). */
 @Component({
@@ -47,6 +49,7 @@ export class SupplierFormComponent implements OnInit, PendingChangesComponent {
   private readonly userMsg = inject(UserMsgService)
   private readonly translation = inject(TranslationService)
   private readonly requireAuth = inject(RequireAuthService)
+  private readonly returnTo = inject(ReturnToService)
 
   protected supplierForm_!: FormGroup
   /** Set once saved, so the guard does not ask after a successful save. */
@@ -139,14 +142,22 @@ export class SupplierFormComponent implements OnInit, PendingChangesComponent {
   protected async onSubmit(): Promise<void> {
     const payload = await this.persist_()
     if (!payload) return
-    if (this.isEditMode_()) {
-      this.router.navigate(['/suppliers/list'])
+    const isAdd = !this.isEditMode_()
+    if (isAdd) {
+      this.userMsg.onSetSuccessMsg(this.translation.translate('supplier_added').replace('{name}', payload.nameHebrew))
+    }
+    // Plan 782: the page that sent the person here gets them back.
+    if (this.returnTo.backUrl(this.route, LIST_URL) !== LIST_URL) {
+      void this.returnTo.goBack(this.route, LIST_URL)
+      return
+    }
+    if (!isAdd) {
+      this.router.navigate([LIST_URL])
       return
     }
     // The list restores its last filters from sessionStorage, which can hide a brand-new
     // supplier (no delivery days, no linked products). A URL search wins over them.
-    this.userMsg.onSetSuccessMsg(this.translation.translate('supplier_added').replace('{name}', payload.nameHebrew))
-    this.router.navigate(['/suppliers/list'], { queryParams: { q: payload.nameHebrew } })
+    this.router.navigate([LIST_URL], { queryParams: { q: payload.nameHebrew } })
   }
 
   /** The leave question's «שמור ועזוב»: saves, then lets the pending navigation go on (no second navigation here). */
@@ -201,6 +212,6 @@ export class SupplierFormComponent implements OnInit, PendingChangesComponent {
   }
 
   protected onCancel(): void {
-    this.router.navigate(['/suppliers/list'])
+    void this.returnTo.goBack(this.route, LIST_URL)
   }
 }

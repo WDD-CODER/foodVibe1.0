@@ -115,7 +115,7 @@ describe('MenuIntelligencePage — menu design (plan 769)', () => {
       imports: [MenuIntelligencePage, LucideAngularModule.pick({ ...TEST_LUCIDE_ICONS, Palette })],
       providers: [
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({ id: event._id }) } } },
-        { provide: Router, useValue: { events: EMPTY, navigate } },
+        { provide: Router, useValue: { events: EMPTY, navigate, url: '/menu-intelligence/m1' } },
         { provide: KitchenStateService, useValue: { recipes_: signal([]), products_: signal([]) } },
         {
           provide: MenuEventDataService,
@@ -376,7 +376,9 @@ describe('MenuIntelligencePage — menu design (plan 769)', () => {
       await page.openDesigner()
 
       expect(updateMenuEvent).not.toHaveBeenCalled()
-      expect(navigate).toHaveBeenCalledWith(['/menu-design', 'd2'])
+      expect(navigate).toHaveBeenCalledWith(['/menu-design', 'd2'], {
+        queryParams: { returnUrl: '/menu-intelligence/m1' }
+      })
     })
 
     it('saves a changed menu before opening the designer', async () => {
@@ -386,7 +388,9 @@ describe('MenuIntelligencePage — menu design (plan 769)', () => {
       await page.openDesigner()
 
       expect(updateMenuEvent).toHaveBeenCalledBefore(navigate)
-      expect(navigate).toHaveBeenCalledWith(['/menu-design', 'd2'])
+      expect(navigate).toHaveBeenCalledWith(['/menu-design', 'd2'], {
+        queryParams: { returnUrl: '/menu-intelligence/m1' }
+      })
     })
 
     it('lays a picture over a sheet of at least an A4 page, with the bottom note on its bottom edge', async () => {

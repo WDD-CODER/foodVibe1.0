@@ -37,6 +37,7 @@ import {
 import { KitchenStateService } from '@services/kitchen-state.service'
 import { MenuEventDataService } from '@services/menu-event-data.service'
 import { MenuIntelligenceService } from '@services/menu-intelligence.service'
+import { ReturnToService } from '@services/return-to.service'
 import { UserMsgService } from '@services/user-msg.service'
 import { AddItemModalService } from '@services/add-item-modal.service'
 import { MetadataRegistryService } from '@services/metadata-registry.service'
@@ -184,6 +185,7 @@ export class MenuIntelligencePage implements AfterViewInit, OnInit, OnDestroy {
   private readonly business_ = inject(BusinessService)
   private readonly document_ = inject(DOCUMENT)
   private readonly location_ = inject(Location)
+  private readonly returnTo_ = inject(ReturnToService)
   private readonly injector_ = inject(Injector)
   private readonly eventTypePanel_ = viewChild<ElementRef<HTMLElement>>('eventTypePanel')
 
@@ -974,7 +976,8 @@ export class MenuIntelligencePage implements AfterViewInit, OnInit, OnDestroy {
       const id = this.editingId_()
       if (id && !this.route.snapshot.paramMap.get('id')) this.location_.replaceState(`/menu-intelligence/${id}`)
     }
-    await this.router.navigate(design ? ['/menu-design', design._id] : ['/menu-design'])
+    // Plan 782: the designer's save, cancel and back return to this menu; it is saved, so nothing is asked.
+    await this.returnTo_.leaveFor(design ? ['/menu-design', design._id] : ['/menu-design'], {})
   }
 
   protected toggleExportSheet(): void {

@@ -1,5 +1,5 @@
 <div class="design-edit" dir="rtl">
-  <app-page-header backLink="/menu-design">
+  <app-page-header [backLink]="backHasQuery ? null : backUrl" [showBack]="backHasQuery" (back)="onCancel()">
     <ng-container header-title>
       @if (isEditing) { {{ 'menu_design_edit_title' | translatePipe }}: <span dir="auto">{{ existing_()?.name }}</span>
       } @else { {{ 'menu_design_new' | translatePipe }} }

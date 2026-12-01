@@ -2,7 +2,6 @@ import { HttpErrorResponse } from '@angular/common/http'
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core'
 import { NgTemplateOutlet } from '@angular/common'
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms'
-import { RouterLink } from '@angular/router'
 import { LucideAngularModule } from 'lucide-angular'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { PageHeaderComponent } from 'src/app/shared/page-header/page-header.component'
@@ -20,6 +19,7 @@ import { KnowledgeItemDataService } from '@services/knowledge-item-data.service'
 import { MenuEventTypeService } from '@services/menu-event-type.service'
 import { PermissionService } from '@services/permission.service'
 import { RequestDataService } from '@services/request-data.service'
+import { ReturnToService } from '@services/return-to.service'
 import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
 import { useUnsavedChanges } from '@utils/unsaved-changes'
@@ -65,6 +65,16 @@ import {
 
 const SLUG_RE = /^[a-z0-9-]{3,40}$/
 const DAY_MS = 86_400_000
+const KEPT_WORK_KEY = 'frontdesk-onboarding'
+
+/** Plan 782: everything typed on this page (the form and the rows outside it), kept while a venue is added. */
+interface KeptIntake {
+  form: Record<string, unknown>
+  hours: HoursDraftRow[]
+  closedDates: string[]
+  faq: FaqRow[]
+  baselineOpen: boolean
+}
 
 /** Plan 556 (FD-10): the one long, printable intake form Dandan fills with the owner; one save writes profile, knowledge drafts and baseline. */
 @Component({
@@ -74,7 +84,6 @@ const DAY_MS = 86_400_000
     ReactiveFormsModule,
     FormsModule,
     NgTemplateOutlet,
-    RouterLink,
     LucideAngularModule,
     TranslatePipe,
     PageHeaderComponent,
@@ -100,6 +109,7 @@ export class FrontDeskOnboardingComponent {
   private readonly permission = inject(PermissionService)
   private readonly translation = inject(TranslationService)
   private readonly userMsg = inject(UserMsgService)
+  private readonly returnTo = inject(ReturnToService)
 
   protected readonly typeOptions = BUSINESS_TYPES.map((t) => ({ value: t, label: 'fd_type_' + t }))
   protected readonly toneOptions = ASSISTANT_TONES.map((t) => ({ value: t, label: 'fd_tone_' + t }))
@@ -208,6 +218,7 @@ export class FrontDeskOnboardingComponent {
       const profile = this.profile_()
       if (profile && !this.hydrated) this.hydrate(profile)
       else if (!profile) this.unsaved_.markSaved()
+      this.restoreKeptWork()
     } catch {
       this.loadFailed_.set(true)
     } finally {
@@ -280,6 +291,30 @@ export class FrontDeskOnboardingComponent {
 
   private snapshot(): string {
     return JSON.stringify([this.form.getRawValue(), this.hoursRows_(), this.closedDates_(), this.faqRows_()])
+  }
+
+  // --- leave and return (plan 782) ---
+  /** Opens add-venue; the typed answers are kept and put back when the owner returns here. */
+  protected addVenue(): void {
+    const value: KeptIntake = {
+      form: this.form.getRawValue(),
+      hours: this.hoursRows_(),
+      closedDates: this.closedDates_(),
+      faq: this.faqRows_(),
+      baselineOpen: this.baselineOpen_()
+    }
+    void this.returnTo.leaveFor(['/venues/add'], { draft: { key: KEPT_WORK_KEY, value } })
+  }
+
+  /** Puts the kept answers over the stored ones. The saved snapshot stays, so the leave question protects them. */
+  private restoreKeptWork(): void {
+    const kept = this.returnTo.takeDraft<KeptIntake>(KEPT_WORK_KEY)
+    if (!kept) return
+    this.form.patchValue(kept.form)
+    this.hoursRows_.set(kept.hours)
+    this.closedDates_.set(kept.closedDates)
+    this.faqRows_.set(kept.faq)
+    this.baselineOpen_.set(kept.baselineOpen)
   }
 
   // --- sections ---

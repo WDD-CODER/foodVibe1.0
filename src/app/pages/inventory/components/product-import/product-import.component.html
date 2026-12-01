@@ -1,6 +1,12 @@
 <div class="product-import" dir="rtl">
   @if (!embedded()) {
-    <app-page-header titleKey="import_products" backLink="/inventory/list" backLabelKey="import_back_to_inventory" />
+    <app-page-header
+      titleKey="import_products"
+      [backLabelKey]="backLabelKey_"
+      [backLink]="backHasQuery_ ? null : backUrl_"
+      [showBack]="backHasQuery_"
+      (back)="goBack()"
+    />
   }
 
   @if (!allowed_()) {
@@ -10,9 +16,15 @@
       <section class="import-summary c-glass-panel" data-testid="import-summary" role="status">
         <p class="import-summary__text">{{ summaryText_(summary) }}</p>
         @if (!embedded()) {
-          <a class="c-btn-primary" routerLink="/inventory/list" data-testid="import-back">
-            {{ 'import_back_to_inventory' | translatePipe }}
-          </a>
+          @if (backHasQuery_) {
+            <button type="button" class="c-btn-primary" data-testid="import-back" (click)="goBack()">
+              {{ backLabelKey_ | translatePipe }}
+            </button>
+          } @else {
+            <a class="c-btn-primary" [routerLink]="backUrl_" data-testid="import-back">
+              {{ backLabelKey_ | translatePipe }}
+            </a>
+          }
         }
       </section>
     }

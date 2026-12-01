@@ -38,9 +38,12 @@ export class QuickEditProductModalComponent {
   }
 
   protected onOpenFullEdit(): void {
-    const productId = this.config()?.product?._id
+    const config = this.config()
+    const productId = config?.product?._id
     this.modalService.cancel()
-    if (productId) {
+    if (config?.openFullEdit) {
+      config.openFullEdit()
+    } else if (productId) {
       void this.router.navigate(['/inventory/edit', productId])
     }
   }

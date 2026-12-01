@@ -1,7 +1,8 @@
 import { TestBed } from '@angular/core/testing'
-import { ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router'
+import { ActivatedRouteSnapshot, provideRouter, Router, RouterStateSnapshot } from '@angular/router'
 import { FormControl, FormGroup } from '@angular/forms'
 import { ConfirmModalService } from '@services/confirm-modal.service'
+import { ReturnToService } from '@services/return-to.service'
 import { pendingChangesGuard, PendingChangesComponent } from './pending-changes.guard'
 
 describe('pendingChangesGuard', () => {
@@ -23,7 +24,7 @@ describe('pendingChangesGuard', () => {
     open = jasmine.createSpy('open').and.resolveTo(true)
     openTernary = jasmine.createSpy('openTernary').and.resolveTo('confirm')
     TestBed.configureTestingModule({
-      providers: [{ provide: ConfirmModalService, useValue: { open, openTernary } }]
+      providers: [provideRouter([]), { provide: ConfirmModalService, useValue: { open, openTernary } }]
     })
   })
 
@@ -76,6 +77,25 @@ describe('pendingChangesGuard', () => {
   it('stays when the user cancels', async () => {
     open.and.resolveTo(false)
     expect(await run({ recipeForm_: dirtyForm() })).toBeFalse()
+  })
+
+  describe('plan 782: a leave started through leaveFor', () => {
+    it('does not ask for that navigation, and asks again on the next one', async () => {
+      const router = TestBed.inject(Router)
+      const component: PendingChangesComponent = { hasRealChanges: () => true }
+      let leaving: boolean | null = null
+      spyOn(router, 'navigate').and.callFake(async () => {
+        leaving = await run(component)
+        return true
+      })
+      await TestBed.inject(ReturnToService).leaveFor(['/inventory', 'add'], {})
+      expect(leaving as boolean | null).toBeTrue()
+      expect(open).not.toHaveBeenCalled()
+      expect(openTernary).not.toHaveBeenCalled()
+
+      expect(await run(component)).toBeTrue()
+      expect(open).toHaveBeenCalledTimes(1)
+    })
   })
 
   describe('with saveAndWait (three buttons)', () => {
