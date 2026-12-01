@@ -1,9 +1,9 @@
 # Plan 704 — Menu library and trash on the shared list page
 
 Status: draft
-Depends-on: 703
+Depends-on: 703, 785
 Track: code
-Snapshot: d06302a3
+Snapshot: 7ca87c2a
 
 ## Problem Statement
 The event-menu library (`/menu-library`) and the trash (`/trash`) are the two full-page entity lists that do not use
@@ -15,25 +15,30 @@ empty message and a history overlay that has no dialog role and no Escape. This 
 `app-list-shell` with one `.c-list-row` per item, `app-empty-state`, `app-modal-shell` and the engine buttons and
 chips — same data, same actions, same filters.
 
-Verified on `chore/restaurant-staging` (`d06302a3`, 2026-11-23):
-- Reference implementation of the shell: `src/app/pages/clients/components/client-list/client-list.component.html`
-  (`app-list-shell` with `[isPanelOpen]`, `(panelToggle)`, `[gridTemplate]`, `[mobileGridTemplate]`, `[resultCount]`,
-  `[resultTotal]`; slots `shell-title`, `shell-search`, `shell-actions`, `shell-table-header`, `shell-table-body`,
-  `shell-filters`, `shell-filter-clear`). Shell: `src/app/shared/list-shell/list-shell.component.ts:27-49`.
-- `menu-library-list.component.html` today: `app-page-header` with search + "פנייה חדשה" (`c-btn-ghost`) + "אירוע חדש"
-  (`c-btn-primary`) (`:1-30`); `.filters-bar` of five `app-custom-select` (stage, event type, serving style, date,
-  sort) and a sort-order button (`:32-98`); `.events-list` of `article.event-card` (`:113-192`) with `.tag` pills
-  (stage / cost / sale / guests / legacy) and three `.action-btn` (edit, clone, delete); `app-empty-state` already
-  used for empty and no-match; `app-loader` already used. Stylesheet literals: `menu-library-list.component.scss`
-  (rgba at `:166,217`, font sizes `:62,119,182,193,207`, a dead `select {}` block `:57-75`, width `75rem` `:16`).
-- `app-row-actions-menu` (`src/app/shared/row-actions-menu/`) is the shared row menu used by the recipe book.
-- `trash.page.html`: `app-page-header` + `.btn-refresh` (`:3,12`); per type `section.trash-section` (`trash.page.scss:45`,
-  re-declares the glass surface); `ul.trash-list > li.trash-item` (`:35-59`); `.trash-empty` (`:33`) and an error `<p>`
-  (`:11`); history overlay `.history-overlay` → `app-version-history-panel` (`:65-76`, `historyFor_` signal,
-  `trash.page.ts:44,108,112`). Keys that exist: `trash` "אשפה", `trash_empty` "אין פריטים באשפה", `refresh` "רענן",
-  `history` "היסטוריה", `close` "סגור". `trash.page` has no spec.
+Re-checked against main 7ca87c2a and orch/cleanup-w1, 2026-12-01 (the menu-library files are changed by cleanup-w1 — rebase after it; the trash files are not):
+- Reference implementation of the shell: `src/app/pages/clients/components/client-list/client-list.component.html` (`app-list-shell`
+  with `[isPanelOpen]`, `(panelToggle)`, `[gridTemplate]`, `[mobileGridTemplate]`, `[resultCount]`, `[resultTotal]`; slots `shell-title`,
+  `shell-search`, `shell-actions`, `shell-table-header`, `shell-table-body`, `shell-filters`, `shell-filter-clear`; after cleanup-w1 it
+  also has the load-failed branch). Shell inputs: `src/app/shared/list-shell/list-shell.component.ts:32-49` (`isPanelOpen` :32,
+  `gridTemplate` :33, `mobileGridTemplate` :34, `columns` :40, `layout` :43, `resultCount` :48, `resultTotal` :49, `panelToggle` output :60).
+  The `columns` input (`ListColumn[]`, `list-columns.util.ts`) is the house column-carousel way and is what this plan uses.
+- `menu-library-list.component.html` today (after cleanup-w1 where noted): `app-page-header` with search and the two buttons at
+  the top; `.filters-bar` of five `app-custom-select` and a sort-order button (`:39`); the load-failed `app-empty-state`
+  (`messageKey="load_failed"`, `onRetry()`) at `:110` after cleanup-w1; empty and no-match `app-empty-state` already used
+  (`:110`, `:117` on main); `.events-list` of `article.event-card` (`:121`) with `.tag` pills (`:136-156`) and three `.action-btn`
+  (edit `:162`, clone `:174`, delete `:187`); `app-loader` inline at `:170,:183`. Stylesheet literals:
+  `menu-library-list.component.scss` (rgba at `:166,217`, font sizes `:53,62,119,182,193,207`, a dead `select {}` block `:57-75`, width
+  `75rem` `:16`). The component ts gains `ReturnToService` and `onRetry()` on cleanup-w1.
+- `app-row-actions-menu` (`src/app/shared/row-actions-menu/`) is the shared row menu used by the recipe book (cleanup-w1 edits it).
+- `trash.page.html` (unchanged by cleanup-w1): `app-page-header` + `.btn-refresh` (`:3,12`); per type `section.trash-section`
+  (`trash.page.scss:45`); `ul.trash-list > li.trash-item` (`:35-59`); `.trash-empty` (`:33`) and an error `<p class="trash-error">`
+  (`:11`); history overlay `.history-overlay` → `app-scroll-area` → `app-version-history-panel` (`:65-76`, `historyFor_` signal,
+  `trash.page.ts:46,110,114`). Keys that exist: `trash` "אשפה", `trash_empty` "אין פריטים באשפה", `refresh` "רענן", `history`
+  "היסטוריה", `close` "סגור". `trash.page` has no spec. The page is also the dashboard's trash tab
+  (`<app-trash-page>`, `dashboard.page.html:14-15`).
 - `app-modal-shell` inputs: `size` (`'sm' | 'md' | 'fluid'`), `titleKey`, `dismissible`, `sheet`; output `dismissed`
-  (`src/app/shared/modal-shell/modal-shell.component.ts:57-85`).
+  (`src/app/shared/modal-shell/modal-shell.component.ts:57-73`); cleanup-w1 adds `hasChanges` (`:78`), `saveAndClose` (`:83`) and
+  `requestClose()`. The history popup holds no edits, so it leaves `hasChanges` false.
 - From 703 (merged first): `.c-chip--tag` tones, `.c-icon-btn`, `.c-list-row--link`, `.c-row-link`,
   `app-empty-state [compact]`, `scripts/lib/style-guard.mjs` (`styleFindings`).
 
@@ -50,7 +55,7 @@ search, filters in the side panel, one single-line row per item, shared empty st
 - [human] `/trash` with a deleted recipe: press "היסטוריה" on its row — a popup opens over the page, Escape closes it, and the trash list is unchanged behind it.
 
 - [human] the list's page with no items · open the page · a message says the list is empty (`/trash` with nothing deleted: "אין פריטים באשפה"; default `empty-state-on-list`)
-- [human] the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page (`/trash` with the server stopped: the trash load error and the "רענן" button; default `loading-and-error-states`)
+- [human] the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page (`/menu-library` and `/trash` with the server stopped: the "load_failed" message and a retry button; default `loading-and-error-states`)
 
 ## Execution Mode
 - Parallel: yes — after 703; shares no file with 705–717.
@@ -90,7 +95,7 @@ append the path to the scope block above and retry.
 
 - Menu library and trash lists — family: list-page — rung: 1 — why: `app-list-shell` (table layout) with `.c-list-row` / `.c-list-body-cell` / `.c-grid-header-cell`, as the clients list does.
 - Menu library filters — family: list-logic — rung: 1 — why: the same five `app-custom-select` moved into `shell-filters` inside `.c-filter-section` blocks; state signals unchanged.
-- Row actions — family: list-page — rung: 1 — why: `app-row-actions-menu` for edit / clone / delete (three actions, per the inspiration rule "secondary actions in a menu"); trash rows keep two visible `.c-btn-ghost--sm` buttons (restore, delete forever) and one `.c-icon-btn` (history).
+- Row actions — family: list-page — rung: 1 — why: `app-row-actions-menu` for edit / clone / delete (three actions, per the inspiration rule "secondary actions in a menu"); trash rows use three `.c-icon-btn` (restore, delete forever, history), as the row-action-icons default asks.
 - Stage / cost / sale / guests labels — family: chip — rung: 1 — why: `.c-chip c-chip--tag c-chip--sm` with tones teal (active stage, sale), amber (cost warning), red (lost), none (guests, legacy).
 - Empty and error texts — family: empty-state — rung: 1 — why: `app-empty-state`.
 - History popup — family: modal-shell — rung: 1 — why: `app-modal-shell size="md"` around `app-version-history-panel`.
@@ -100,9 +105,15 @@ append the path to the scope block above and retry.
 
 - app-list-container — applies — how: `app-list-shell` with `app-page-header` (inside the shell), one `.c-list-row` per event / deleted item
 - empty-state-on-list — applies — how: `app-empty-state` for an empty library, no match, an empty trash type and an empty trash
-- loading-and-error-states — applies — how: `app-loader` while loading (already present in the library; the trash keeps its loader) and `app-empty-state icon="alert-triangle"` with the existing error key plus the "רענן" button as retry
+- loading-and-error-states — applies — how: `app-loader` while loading (already present in the library; the trash keeps its loader); a failed load shows `app-empty-state messageKey="load_failed" icon="alert-triangle" ctaLabelKey="retry" (ctaClick)="onRetry()"` driven by `loadState()` ('failed' | 'ready'), the pattern plan 779 adds on orch/cleanup-w1 for both pages (the trash's own error `<p>` and "רענן" retry go)
 - confirm-destructive-action — applies — how: the existing `ConfirmModalService` calls of delete and delete-forever are kept unchanged
 - one-breakpoint-set — applies — how: `$break-phone-max` / `$break-tablet-min` only
+- house-column-carousel — applies — how: both lists declare `ListColumn[]` and pass them to `app-list-shell` through `columns`
+- row-action-icons — applies — how: trash rows use the pencil-family `.c-icon-btn` buttons (rotate-ccw, trash-2, history); the library's edit / clone / delete stay in `app-row-actions-menu`
+- house-tooltip — applies — how: every icon-only button gets `[appTooltip]` plus an `aria-label` (translated), never a `title` attribute
+- disabled-explains-why — exception — why: the only disabled control is the refresh button while its own load runs
+- unsaved-changes-on-leave — exception — why: no form is added or changed; the history popup is read-only
+- dropdown-opens-down — applies — how: the five filters keep `app-custom-select` (`app-scrollable-dropdown` opens down since plan 781)
 
 ## Step 0 — Reality Check
 
@@ -128,8 +139,8 @@ line or file this plan names was removed, renamed or rewritten).
   its order button) holding the same `app-custom-select` / `app-date-field`; `shell-filter-clear` shows a
   `.c-filter-clear` button when any filter differs from its default and resets all of them. Filter, sort and search
   logic and their signals do not change.
-- [ ] Columns (desktop `gridTemplate`): name (event name in a `.c-row-link` + the date under it in `--fs-xs` muted) ·
-  stage · food cost % · sale price · guests · actions. Phone `mobileGridTemplate`: name · stage · actions. Each event is
+- [ ] Columns (declared as `ListColumn[]` through the shell's `columns` input, so they fall into the carousel column as the width shrinks): name (event name in a `.c-row-link` + the date under it in `--fs-xs` muted) ·
+  stage · food cost % · sale price · guests · actions. On a phone the name, the stage and the actions are the last columns to fall. Each event is
   one `.c-list-row.c-list-row--link`; pressing the row opens the event as the card did; the actions cell holds
   `app-row-actions-menu` with edit, clone and delete (same handlers).
 - [ ] Every `.tag` becomes `c-chip c-chip--tag c-chip--sm` with the tone mapping above; the `.events-list`,
@@ -144,12 +155,11 @@ line or file this plan names was removed, renamed or rewritten).
   = the "רענן" button as `c-btn-ghost`; `shell-filters` = one `c-chip c-chip--toggle` radio group of the entity types
   that have items plus "הכל" (all), default all.
 - [ ] Columns: name · type (`c-chip--tag c-chip--sm`) · deleted at (`--fs-sm` muted, same date format) · actions
-  (restore `c-btn-ghost--sm`, delete forever `c-btn-ghost--sm` with danger text colour token, history `c-icon-btn`
-  16). Handlers unchanged.
+  (restore `rotate-ccw`, delete forever `trash-2` in the danger tone, history `history`: three `.c-icon-btn` at 16, each with `[appTooltip]` and an `aria-label`). Handlers unchanged.
 - [ ] History: `@if (historyFor_(); as h)` renders `app-modal-shell size="md" titleKey="history"
   (dismissed)="closeHistory()"` around the same `app-version-history-panel`.
 - [ ] Empty trash → `app-empty-state icon="trash-2" messageKey="trash_empty"`; a type filter with no item → the same;
-  load error → `app-empty-state icon="alert-triangle"` with the existing error key.
+  load error → the shared load-failed pattern (`app-empty-state messageKey="load_failed" icon="alert-triangle" ctaLabelKey="retry" (ctaClick)="onRetry()"` driven by `loadState()` ('failed' | 'ready'), the pattern plan 779 adds on orch/cleanup-w1).
 - [ ] The `.trash-page`, `.trash-section`, `.trash-list`, `.trash-item`, `.btn-*`, `.history-overlay*` rules are
   deleted.
 
@@ -205,3 +215,5 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - behaviour: the trash gains a search box (the shared header always has one); it filters by name only.
 - behaviour: menu-library edit / clone / delete move into the row menu (three actions → menu, Polaris rule); pressing the row still opens the event.
 - behaviour: the phone shows name, stage and actions; cost, sale and guests show from the tablet width up, like the other lists hide secondary columns.
+- sequencing: `/trash` is also embedded as `<app-trash-page>` in the dashboard trash tab (`src/app/pages/dashboard/dashboard.page.html:14-15`). Plan 704 turns the trash page root into `app-list-shell`, and plan 709 A4 gives that tab its list host: the two plans run in order 704 then 709 (709 Depends-on 704), and 704 keeps the embedded trash tab working (check the dashboard trash tab on a phone and a desktop).
+- recheck 2026-12-01: menu-library lines re-snapshotted (filters :39, cards :121); list-shell `columns` input replaces the grid templates; trash rows use icon buttons; both error paths use the 779 load-failed pattern; Depends-on 785 added (cleanup-w1 rewrites the menu-library files).

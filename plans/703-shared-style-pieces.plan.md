@@ -1,9 +1,9 @@
 # Plan 703 — Shared style pieces: page widths, in-panel list, stat tile, card head, form page, table tokens and a style guard
 
 Status: draft
-Depends-on: none
+Depends-on: 785
 Track: code
-Snapshot: d06302a3
+Snapshot: 7ca87c2a
 
 ## Problem Statement
 The Human asked for one look across the app: "every list container is a real list container as we use in the app,
@@ -15,30 +15,34 @@ literal values. This plan adds those pieces to `src/styles.scss` **once**, gives
 empties inside cards, adds a style guard that later plans use as their `[auto]` check, and records the rules in the
 registry. Plans 704–717 convert the pages; 718 closes the registry. No page is converted here except the catalog.
 
-Verified on `chore/restaurant-staging` (`d06302a3`, 2026-11-23):
-- Engines live in `src/styles.scss`: `.c-list-row { display: contents }` (`:1085`), `.c-list-body-cell` (`:1089`,
-  centred, `border-block-end: 1px solid var(--border-row)`), `.c-list-row.is-selected` (`:1115`), `.c-grid-header-cell`
-  (`:1066`), `.c-table` (`:1285`, no template uses it; `th` sticky at `top: 3.875rem`, literal paddings and sizes),
-  `.c-col-actions` (`:1351`, `gap: 0.25rem`), `.c-sortable-header` (`:1335`), `.c-glass-panel` (`:484`),
-  `.c-glass-card` (`:466`), `.c-empty-state` (`:1361`, `padding-block: 3rem`, message `font-size: 1rem`).
-  Engines are unlayered; page stylesheets use `@layer`, so a page rule never beats an engine property — a new look
-  must be an engine modifier, not a page override.
+Re-checked against main 7ca87c2a and orch/cleanup-w1, 2026-12-01 (cleanup-w1 changes none of this plan's code files; it changes the registry docs
+`docs/brain/component-families.md`, `docs/brain/inventory.md`, `src/app/shared/breadcrumbs.md` — rebase after cleanup-w1):
+- Engines live in `src/styles.scss`: `.c-list-row { display: contents }` (`:1088`), `.c-list-body-cell` (`:1092`,
+  centred, `border-block-end: 1px solid var(--border-row)`), `.c-list-row.is-selected` (`:1118`), `.c-grid-header-cell`
+  (`:1069`), `.c-table` (`:1297`, no template uses it; `th` sticky, literal paddings and sizes), `.c-col-actions`
+  (`:1363`), `.c-sortable-header` (`:1347`), `.c-glass-panel` (`:487`), `.c-glass-card` (`:469`), `.c-empty-state`
+  (`:1373`; `__icon` `:1384`, `__msg` `:1388`). None of `.c-page`, `.c-list`, `.c-row-link`, `.c-stat-tile`,
+  `.c-card-head`, `.c-form-page`, `--page-max-*` exists yet. Engines are unlayered; page stylesheets use `@layer`, so a
+  page rule never beats an engine property — a new look must be an engine modifier, not a page override.
 - Tokens: `--fs-xs…--fs-3xl`, `--fw-regular…--fw-extrabold`, `--space-0…--space-12` (8-pt scale), `--radius-xs…full`,
   `--shadow-glass|card|modal|glow`, `--bg-glass(-strong|-hover)`, `--bg-muted`, `--border-glass|default|row`,
-  `--color-primary-hover`, `--color-on-bar`. Breakpoints `$break-phone-max` 767 / `$break-tablet-min` 768 /
-  `$break-desktop-min` 1024 (`src/styles.scss:5-8`).
+  `--color-primary-hover`, `--color-on-bar` (all still present). Breakpoints `$break-phone-max` 767 / `$break-tablet-min` 768 /
+  `$break-desktop-min` 1024 (`src/styles.scss:6-10`).
 - `app-page-header` shrinks its title to `--fs-lg` under `@container page-header (max-width: 640px)`
   (`src/app/shared/page-header/page-header.component.scss:128`).
 - `app-empty-state` (`src/app/shared/empty-state/empty-state.component.ts`): inputs `messageKey` (required), `icon`,
-  `ctaLabelKey`, `ctaDisabled`; output `ctaClick`; icon is always `[size]="48"`. It has no spec.
-- The hero KPI look lives in `src/app/pages/dashboard/components/business-performance/business-performance.component.scss:62-85`
-  (`.perf-card--hero`: `color: var(--color-on-bar)`, `background: var(--color-primary-hover)`, `padding-block:
+  `ctaLabelKey`, `ctaDisabled`, `ctaDisabledWhy` (new since the first draft; it uses `DisabledWhyDirective`); output
+  `ctaClick`; icon is always `[size]="48"`. It has no spec.
+- The hero KPI look lives in `src/app/pages/dashboard/components/business-performance/business-performance.component.scss` from `:69`
+  (`.perf-card.perf-card--hero`: `color: var(--color-on-bar)`, `background: var(--color-primary-hover)`, `padding-block:
   var(--space-5)`, `padding-inline: var(--space-6)`, `border-radius: var(--radius-lg)`, `box-shadow: var(--shadow-card)`).
-- The entity form container is the same in `equipment-form.component.scss:9-18` and `supplier-form.component.scss:9-20`
-  (`--bg-glass-strong`, `--border-glass`, `--radius-xl`, `--shadow-glass`, `--blur-glass`).
-- `scripts/styleqa/static-checks.mjs` exports `parseStylesheet(text)` (blocks and declarations with line numbers and
+- The entity form container is the same in `equipment-form.component.scss:9-18` (`.equipment-form-container`, `max-inline-size:
+  35rem`, `padding: 1.5rem`) and `supplier-form.component.scss:9-20` (`.supplier-form-container`): `--bg-glass-strong`,
+  `--border-glass`, `--radius-xl`, `--shadow-glass`, `--blur-glass`. The existing width is 35rem, so `.c-form-page` at 48rem
+  is a deliberate widening (decision below).
+- `scripts/styleqa/static-checks.mjs` exports `parseStylesheet(text)` (`:70`; blocks and declarations with line numbers and
   the prelude stack); `pnpm run test:scripts` runs `node --test scripts/test/*.test.mjs`.
-- `/dev/catalog` (`src/app/pages/dev-catalog/`) shows every UI family (dev builds only).
+- `/dev/catalog` (`src/app/pages/dev-catalog/`) shows every UI family (dev builds only); it already has sections `empty-state` and `engine-classes`.
 
 ## Goals & Success Criteria
 **Primary:** every shared piece the later style plans need exists once, in `src/styles.scss` or in its shared
@@ -47,7 +51,7 @@ the shared pieces and the tokens.
 
 - [auto] `pnpm run test:scripts` passes, including the new `scripts/test/style-guard.test.mjs` (fixtures inline): `styleFindings` reports `colour` for `color: #fff` and `background: rgba(0,0,0,.1)` and `var(--x, #fff)`, but not for `--brand: #fff` or anything inside `@media print`; `font-size` for `font-size: 0.875rem`; `font-weight` for `font-weight: 600`; `radius` for `border-radius: 6px`; `shadow` for `box-shadow: 0 2px 4px var(--x)`; `space-scale` for `padding: 1rem 0.5rem` and `gap: 8px` but not for `padding: 0.625rem` or `gap: var(--space-2)`; `physical` for `margin-left`, `left:`, `width:`, `border-top`, `text-align: right`, but not for `inline-size` or a `max-width` inside an `@media` prelude; `engine-in-component` for a component file whose selector starts with `.c-`; `hand-drawn-dialog` for a template with `class="c-modal-overlay"` or `role="dialog"`; `local-empty` for `class="no-results"` and `class="trash-empty"` but not `class="c-empty-state"`; `local-loading` for `class="fs-loading"`; `bare-input` for `<input type="text">` with no `c-input` class but not for `type="checkbox|radio|hidden|file"`; an `allow` entry `{ rule, file, why }` removes matching findings.
 - [auto] `scripts/test/style-703.test.mjs`: `styleFindings` on `src/app/pages/dev-catalog/dev-catalog.page.scss`, `src/app/pages/dev-catalog/dev-catalog.page.html` and the two empty-state files returns `[]`; `src/styles.scss` contains each of `.c-page`, `.c-page--narrow`, `.c-list`, `.c-list-row--link`, `.c-row-link`, `.c-stat-tile`, `.c-stat-tile--hero`, `.c-card-head`, `.c-form-page`, `.c-empty-state--compact`, `--page-max-content`, `--page-max-narrow` exactly once as a definition; the text of `src/styles.scss` above the line `/* ==== Plan 703 — style unification pieces ==== */` equals, after `trimEnd()`, the base file's text above the same marker (or the whole base file when the base has no marker yet); base = `git show $(git merge-base HEAD origin/main):src/styles.scss` through `execFileSync('git', …)`; the test skips this one assertion with a printed reason when `origin/main` is not available — append-only proof that keeps passing after later plans append below the block.
-- [auto] `pnpm run test:ci` passes, including the new `src/app/shared/empty-state/empty-state.component.spec.ts`: with `compact` false the host renders `.c-empty-state` without `--compact` and a 48 px icon; with `compact` true it adds `.c-empty-state--compact` and a 24 px icon; `ctaLabelKey` renders one `.c-btn-primary` that emits `ctaClick`.
+- [auto] `pnpm run test:ci` passes, including the new `src/app/shared/empty-state/empty-state.component.spec.ts`: with `compact` false the host renders `.c-empty-state` without `--compact` and a 48 px icon; with `compact` true it adds `.c-empty-state--compact` and a 24 px icon; `ctaLabelKey` renders one `.c-btn-primary` that emits `ctaClick`; with `ctaDisabledWhy` set the button stays reachable and shows the reason (existing input, kept).
 - [auto] `pnpm run build` passes; `pnpm run lint` exits 0; `pnpm run lint:icons` exits 0; `pnpm run lint:reuse` exits 0; `node scripts/reuse-lint.mjs --check-registry` exits 0.
 - [auto] `node scripts/log-query.mjs --since=plan-start --level=error` → no entries.
 - [human] `/dev/catalog` on a laptop: the new section "style pieces" shows a narrow page frame, a three-row in-panel list (one row selected), a normal and a dark KPI tile, a card head with a link, a form frame, a small data table and a compact empty state — and they look like parts of the same app as the list pages (`/inventory`, `/clients`).
@@ -68,6 +72,7 @@ hotspots (`src/styles.scss, src/app/app.routes.ts` — add to them, never rewrit
 
 ```scope
 src/styles.scss
+docs/agent/house-style.md
 src/app/shared/empty-state/empty-state.component.ts
 src/app/shared/empty-state/empty-state.component.html
 src/app/shared/empty-state/empty-state.component.spec.ts
@@ -115,9 +120,11 @@ append the path to the scope block above and retry.
 ## Defaults
 
 - one-breakpoint-set — applies — how: the new engines use `$break-desktop-min` from `src/styles.scss`; no other width
-- app-list-container — applies — how: `.c-list` is registered as the in-panel form of the shared list container next to `app-list-shell`; the registry entry says which one a list uses
+- app-list-container — exception — why: `.c-list` is a new in-panel list form for lists inside a card, drawer or panel (no search, no page header); full-page entity lists stay on `app-list-shell`; approved by the Human 2026-12-01 ("approve in-panel list"); A6 records it in `docs/agent/house-style.md` as the in-panel exception to `app-list-container`
 - empty-state-on-list — applies — how: `app-empty-state` gains `compact` so in-card lists can use it
 - loading-and-error-states — exception — why: this plan adds no data read
+- house-column-carousel — exception — why: `.c-list` is a short in-panel list with fixed columns, not a table list on `app-list-shell`
+- house-tooltip — exception — why: this plan adds no hint or explanation; the catalog samples carry no `title` attributes
 
 ## Step 0 — Reality Check
 
@@ -198,7 +205,7 @@ line or file this plan names was removed, renamed or rewritten).
 **Catalog and registry**
 - [ ] `/dev/catalog` gets a section `id="style-pieces"` (heading text is a code label like the other sections) that
   renders every new engine with static sample data held in the page class (signals); its stylesheet's own literals
-  (`var(--bg, #fff)` at `:16`, `rgb(0 0 0 / 10%)` at `:22`, the spacing literals) become tokens.
+  (`var(--bg, #fff)` at `:16`, `rgb(0 0 0 / 10%)` at `:26`, the spacing literals) become tokens.
 - [ ] `docs/brain/component-families.md`: `list-page` gets "In-panel lists: `.c-list` (plan 703) — a list inside a
   card, drawer, tab or panel with no search; full-page entity lists use `app-list-shell`"; `engine-classes` gets one
   bullet per new engine, the page-width rule (full / `.c-page` / `.c-page--narrow`), the icon-size rule (14 meta, 16
@@ -226,7 +233,7 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - [ ] A3: Give the empty state a compact size for cards and drawers — src/app/shared/empty-state/empty-state.component.ts, .html, .spec.ts
 - [ ] A4: Show every new piece on the catalog page and clear its literal values — src/app/pages/dev-catalog/dev-catalog.page.html, .scss, .ts, .spec.ts
 - [ ] A5: Prove the append-only rule and the clean catalog in one test — scripts/test/style-703.test.mjs
-- [ ] A6: Record the pieces, the page-width, icon-size and token-mapping rules in the registry and regenerate the inventory — docs/brain/component-families.md, docs/brain/inventory.md, src/app/shared/breadcrumbs.md
+- [ ] A6: Record the pieces, the page-width, icon-size and token-mapping rules in the registry and regenerate the inventory — also add the in-panel list exception (Human 2026-12-01) to house-style.md's list rule — docs/brain/component-families.md, docs/brain/inventory.md, src/app/shared/breadcrumbs.md, docs/agent/house-style.md
 
 ## Technical Considerations
 - Dependencies: none.
@@ -262,3 +269,4 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - behaviour: `.c-list` rows are 44 px tall (the existing cell padding), not denser — the app is used on kitchen tablets.
 - behaviour: `.c-table` is changed by an appended override instead of a rewrite, because `src/styles.scss` is append-only; it has no user today, so nothing on screen changes.
 - behaviour: the style guard counts `width`/`height`/`top`/`bottom` as physical properties (the project rule is logical properties only); plans convert them in the files they touch.
+- recheck 2026-12-01: line numbers re-snapshotted to main 7ca87c2a; empty-state gained `ctaDisabledWhy`; Depends-on 785 added (cleanup-w1 rewrites the registry docs this plan appends to); plan 786 (browser hints to shared tooltip) may also touch the catalog.
