@@ -807,3 +807,12 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A3: Make the missing-prices box readable and on screen at phone width
 - [ ] A4: Give the toast's undo button an icon and readable colours
 - [ ] A5: Make every metadata section warn before leaving with unsaved changes
+
+### Plan 786 — Every remaining browser hint shows in the app's shared tooltip
+
+- [ ] A1: Move the menu design, designer and preview hints onto the shared tooltip
+- [ ] A2: Move the restaurant menu, sales and monthly plan hints onto the shared tooltip
+- [ ] A3: Move the recipe, recipe book and cook view hints onto the shared tooltip
+- [ ] A4: Move the metadata and platform hints onto the shared tooltip
+- [ ] A5: Move the menu editor, events, menu library and remaining shared hints onto the shared tooltip
+- [ ] A6: Lower the debt baseline and close the gap in the house rule
