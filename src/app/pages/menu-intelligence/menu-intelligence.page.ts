@@ -1,16 +1,21 @@
 import {
+  afterNextRender,
   AfterViewInit,
   ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
   effect,
+  ElementRef,
   inject,
+  Injector,
   OnDestroy,
   OnInit,
   signal,
-  untracked
+  untracked,
+  viewChild
 } from '@angular/core'
+import { revealBelow } from '@utils/viewport-placement.util'
 import { DateFieldComponent } from 'src/app/shared/date-field/date-field.component'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 import { CommonModule, DOCUMENT, Location } from '@angular/common'
@@ -179,6 +184,8 @@ export class MenuIntelligencePage implements AfterViewInit, OnInit, OnDestroy {
   private readonly business_ = inject(BusinessService)
   private readonly document_ = inject(DOCUMENT)
   private readonly location_ = inject(Location)
+  private readonly injector_ = inject(Injector)
+  private readonly eventTypePanel_ = viewChild<ElementRef<HTMLElement>>('eventTypePanel')
 
   /** Bumped when form value changes so footer computeds re-run (form is not a signal). */
   private readonly formValueVersion_ = signal(0)
@@ -469,6 +476,14 @@ export class MenuIntelligencePage implements AfterViewInit, OnInit, OnDestroy {
     this.isEventTypeDropdownOpen_.set(true)
     this.startEditField('event_type')
     setTimeout(() => document.getElementById('menu-focus-event_type_search')?.focus(), 50)
+    afterNextRender(
+      () => {
+        const panel = this.eventTypePanel_()?.nativeElement
+        // The list stays under the chip; the page scrolls so all of it shows.
+        if (panel) revealBelow(panel, panel.querySelector<HTMLElement>('.c-dropdown__list') ?? panel)
+      },
+      { injector: this.injector_ }
+    )
   }
 
   protected closeEventTypeDropdown(): void {

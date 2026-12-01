@@ -14,7 +14,7 @@
     <span class="design-switcher__name" dir="auto">{{ currentName() }}</span>
   </button>
   @if (isOpen_()) {
-    <div class="design-switcher__panel">
+    <div class="design-switcher__panel" #panel>
       <app-search-combobox
         class="design-switcher__search"
         variant="plain"

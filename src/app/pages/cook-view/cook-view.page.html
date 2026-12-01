@@ -5,7 +5,13 @@
          export kind. The transparent scrim behind it closes it on any outside click. -->
     <ng-template #exportMenu let-withEdit="withEdit">
       <div class="cv-menu-scrim" (click)="cookExport.closeAllExportOverlays()"></div>
-      <div class="cv-menu" role="menu" (keydown.escape)="cookExport.closeAllExportOverlays()">
+      <div
+        #exportMenuPanel
+        class="cv-menu"
+        role="menu"
+        popover="manual"
+        (keydown.escape)="cookExport.closeAllExportOverlays()"
+      >
         @if (withEdit && !readOnly_()) {
         <button
           type="button"
