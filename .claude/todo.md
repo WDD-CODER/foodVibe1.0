@@ -799,3 +799,11 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A2: Sign out after a failed token refresh only when the server says the session is over
 - [ ] A3: Prove in the running app that a reload during an outage shows the load error, not the sign-in dialog
 - [ ] A4: Note the trap for future work
+
+### Plan 785 — Wave one validation fixes: add from the count search, cost box on phones, undo icon, metadata asks before leaving
+
+- [ ] A1: Let the stock count add a product the search cannot find, and come back to the count
+- [ ] A2: Stop the quick-edit popup from throwing before its product is set
+- [ ] A3: Make the missing-prices box readable and on screen at phone width
+- [ ] A4: Give the toast's undo button an icon and readable colours
+- [ ] A5: Make every metadata section warn before leaving with unsaved changes
