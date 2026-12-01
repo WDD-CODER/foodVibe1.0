@@ -283,3 +283,10 @@ line or file this plan names was removed, renamed or rewritten).
 - evidence: `node scripts/log-query.mjs --since=plan-start --level=error` → exit 0, `SKIP: no database configured` (no entries)
 - behaviour: a `returnUrl` on the welcome page that holds `://` or a backslash anywhere now lands on the dashboard (as
   the 782-1 question stated) — reverse: pass the raw query value to `safeReturnUrl` again.
+
+### Fix round 1 (orch-builder, finding rev-1)
+- open: rev-1 holds. A menu on the plain look sends the chef to `/menu-design?returnUrl=/menu-intelligence/<id>`, and
+  `menu-design-list.page.ts` `onNew()` / `onEdit()` navigate on without the query, so save and cancel on the edit page
+  fall back to the designs list.
+- stopped: the fix is in `src/app/pages/menu-design/menu-design-list.page.ts`, outside the scope: both methods pass on
+  a safe `returnUrl` (read through `ReturnToService`), with the cases in its spec. No code changed in this round.
