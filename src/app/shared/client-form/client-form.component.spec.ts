@@ -1,4 +1,7 @@
+import { Component } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
+import { By } from '@angular/platform-browser'
+import { ModalShellComponent } from '../modal-shell/modal-shell.component'
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { LucideAngularModule } from 'lucide-angular'
@@ -130,10 +133,82 @@ describe('ClientFormComponent', () => {
     expect(savedClients).toEqual([])
   })
 
-  it('cancel emits cancelled', () => {
+  it('cancel outside a popup shell emits cancelled', () => {
     fixture.detectChanges()
     el.querySelector<HTMLButtonElement>('.c-btn-ghost')!.click()
     expect(cancels).toBe(1)
+  })
+
+  // Plan 783: the popup's discard question, only where the host frames the form directly.
+  describe('inside a popup shell (plan 783)', () => {
+    @Component({
+      standalone: true,
+      imports: [ModalShellComponent, ClientFormComponent],
+      template: `<app-modal-shell [hasChanges]="form.hasChanges()">
+        <app-client-form #form (cancelled)="cancels = cancels + 1" />
+      </app-modal-shell>`
+    })
+    class DirectHost {
+      cancels = 0
+    }
+
+    @Component({
+      selector: 'app-form-embedder',
+      standalone: true,
+      imports: [ClientFormComponent],
+      template: '<app-client-form (cancelled)="cancels = cancels + 1" />'
+    })
+    class Embedder {
+      cancels = 0
+    }
+
+    @Component({
+      standalone: true,
+      imports: [ModalShellComponent, Embedder],
+      template: '<app-modal-shell><app-form-embedder /></app-modal-shell>'
+    })
+    class EmbeddingHost {}
+
+    const cancelButton = (root: HTMLElement) => root.querySelector<HTMLButtonElement>('.c-btn-ghost')!
+
+    it('Cancel calls requestClose() instead of emitting cancelled', () => {
+      const host = TestBed.createComponent(DirectHost)
+      host.detectChanges()
+      const shell = host.debugElement.query(By.directive(ModalShellComponent)).componentInstance as ModalShellComponent
+      const requestClose = spyOn(shell, 'requestClose').and.resolveTo()
+      cancelButton(host.nativeElement).click()
+      expect(requestClose).toHaveBeenCalledTimes(1)
+      expect(host.componentInstance.cancels).toBe(0)
+    })
+
+    it('a component that embeds the form keeps its own Cancel step', () => {
+      const host = TestBed.createComponent(EmbeddingHost)
+      host.detectChanges()
+      const shell = host.debugElement.query(By.directive(ModalShellComponent)).componentInstance as ModalShellComponent
+      const requestClose = spyOn(shell, 'requestClose').and.resolveTo()
+      cancelButton(host.nativeElement).click()
+      expect(requestClose).not.toHaveBeenCalled()
+      expect((host.debugElement.query(By.directive(Embedder)).componentInstance as Embedder).cancels).toBe(1)
+    })
+  })
+
+  it('hasChanges() is false for an untouched new client and true once a field is filled', () => {
+    fixture.detectChanges()
+    expect(fixture.componentInstance.hasChanges()).toBeFalse()
+    type('#client-form-phone', '052')
+    expect(fixture.componentInstance.hasChanges()).toBeTrue()
+    type('#client-form-phone', '')
+    expect(fixture.componentInstance.hasChanges()).toBeFalse()
+  })
+
+  it('hasChanges() compares with the client being edited', () => {
+    fixture.componentRef.setInput('client', { _id: 'c7', name: 'דנה', phone: '0521234567' } as Client)
+    fixture.detectChanges()
+    expect(fixture.componentInstance.hasChanges()).toBeFalse()
+    type('#client-form-name', 'דנה לוי')
+    expect(fixture.componentInstance.hasChanges()).toBeTrue()
+    type('#client-form-name', 'דנה')
+    expect(fixture.componentInstance.hasChanges()).toBeFalse()
   })
 
   it('edit mode pre-fills the client and saves through updateClient (plan 551)', async () => {

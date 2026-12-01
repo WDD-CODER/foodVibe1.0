@@ -71,6 +71,8 @@ const MOBILE_QUICK_EDIT_QUERY = `${PHONE_QUERY}, (hover: none) and (max-height: 
 /** Plan 490: most inventory suggestions shown for one unlinked row (mirrors PRODUCT_MATCH_MAX_OPTIONS). */
 const MAX_ROW_SUGGESTIONS = 5
 
+const POPUP_SELECTOR = 'app-modal-shell, .c-modal-overlay'
+
 @Component({
   selector: 'app-recipe-ingredients-table',
   standalone: true,
@@ -118,6 +120,7 @@ export class RecipeIngredientsTableComponent {
   private readonly nameMatcher_ = inject(ProductNameMatcherService)
   private readonly userMsg_ = inject(UserMsgService)
   private readonly permission_ = inject(PermissionService)
+  private readonly destroyRef_ = inject(DestroyRef)
   private readonly pastedUnitResolver_ = createUnitWordResolver({
     aliases: UNIT_ALIASES,
     translate: (token) => this.translation_.resolveUnit(token),
@@ -145,7 +148,7 @@ export class RecipeIngredientsTableComponent {
       this.addIngredient.emit()
     }
     host.addEventListener('keydown', onEnter, true)
-    inject(DestroyRef).onDestroy(() => host.removeEventListener('keydown', onEnter, true))
+    this.destroyRef_.onDestroy(() => host.removeEventListener('keydown', onEnter, true))
     // OnPush: rows changed from outside (AI patch, history restore) must redraw the table.
     effect((onCleanup) => {
       const sub = this.ingredientsFormArray().valueChanges.subscribe(() => this.cdr.markForCheck())
@@ -429,10 +432,12 @@ export class RecipeIngredientsTableComponent {
   }
 
   /** Called by clickOutside on the accordion div — defers to panel if it has unsaved changes. */
-  protected onAccordionClickOutside(): void {
+  protected onAccordionClickOutside(target: HTMLElement): void {
+    // A click in a popup (the panel's own discard question) is not a click away from the row.
+    if (target.closest(POPUP_SELECTOR)) return
     const quickEditPanel = this.quickEditPanelRef_()
     if (quickEditPanel) {
-      quickEditPanel.requestClose()
+      void quickEditPanel.requestClose()
     } else {
       this.closeQuickEditWithAnimation()
     }
@@ -613,7 +618,10 @@ export class RecipeIngredientsTableComponent {
     }
   }
 
+  /** Clears the line's pick; the undo toast puts its name, amount, unit and supplier back (plan 783). */
   clearIngredient(group: FormGroup): void {
+    const before = group.getRawValue()
+    const options = this.rowOptions_().get(group)
     this.dropRowOptions_(group)
     group.patchValue({
       referenceId: null,
@@ -625,6 +633,16 @@ export class RecipeIngredientsTableComponent {
     })
     group.updateValueAndValidity()
     this.ingredientsFormArray().updateValueAndValidity()
+    this.userMsg_.onLineRemoved(
+      this.translation_.translate('line_removed'),
+      () => {
+        if (options) this.rowOptions_.update((rows) => new Map(rows).set(group, options))
+        group.patchValue(before)
+        group.updateValueAndValidity()
+        this.ingredientsFormArray().updateValueAndValidity()
+      },
+      this.destroyRef_
+    )
   }
 
   protected getDisplayName(group: FormGroup): string {

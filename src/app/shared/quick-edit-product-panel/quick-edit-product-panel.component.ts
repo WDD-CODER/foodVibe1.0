@@ -22,6 +22,7 @@ import { KitchenStateService } from '@services/kitchen-state.service'
 import { UserMsgService } from '@services/user-msg.service'
 import { TranslationService } from '@services/translation.service'
 import { LoggingService } from '@services/logging.service'
+import { ConfirmModalService } from '@services/confirm-modal.service'
 import { Product, ProductSource } from '@models/product.model'
 import { getEffectivePrice, getSupplierIds } from '@utils/product-source.util'
 import { isProductNameTaken } from 'src/app/core/utils/product-name-error.util'
@@ -49,8 +50,9 @@ import { NumberBoxDirective } from '@directives/number-box.directive'
   host: { '(keydown.escape)': 'onEscape($event)' }
 })
 export class QuickEditProductPanelComponent {
-  /** Set when the panel sits inside a popup: the popup shell owns Escape there. */
-  private readonly insideShell_ = inject(ModalShellComponent, { optional: true }) !== null
+  /** Set when the panel sits inside a popup: the popup shell owns Escape and the discard question there. */
+  private readonly shell_ = inject(ModalShellComponent, { optional: true })
+  private readonly confirmModal = inject(ConfirmModalService)
   private readonly productData = inject(ProductDataService)
   private readonly unitRegistry = inject(UnitRegistryService)
   private readonly metadataRegistry = inject(MetadataRegistryService)
@@ -76,9 +78,10 @@ export class QuickEditProductPanelComponent {
   protected selectedSupplierIds_ = signal<string[]>([])
   protected error_ = signal<string | null>(null)
   protected isSubmitting_ = signal(false)
-  protected shouldShowUnsavedConfirm_ = signal(false)
   protected nameError_ = signal('')
   protected unitError_ = signal('')
+  /** True while the inline discard question is open, so a second close does not ask again. */
+  private isAsking_ = false
 
   /** 2+ suppliers each have their own price: the price box follows the supplier chip picked (none = all, the lowest, read-only). */
   protected ownPrices_ = computed(() => (this.product().sources ?? []).filter((s) => s.supplierId).length > 1)
@@ -249,9 +252,10 @@ export class QuickEditProductPanelComponent {
     }
   }
 
-  /** Explicit Cancel closes without asking (plan 498, D2); only an accidental close (Escape, click outside) asks. */
+  /** Plan 783: Cancel asks like Escape does — in a popup through the shell, inline through the panel. */
   protected onCancel(): void {
-    this.cancelled.emit()
+    if (this.shell_) void this.shell_.requestClose()
+    else void this.requestClose()
   }
 
   /** Save from outside (the popup's discard question): true when the product was saved and the panel closed. */
@@ -268,26 +272,29 @@ export class QuickEditProductPanelComponent {
     return this.isDirty_()
   }
 
-  protected onDiscardAndClose(): void {
-    this.shouldShowUnsavedConfirm_.set(false)
-    this.cancelled.emit()
-  }
-
   /** Plan 498: Escape in the inline (recipe) accordion closes it, asking first when a field was changed. */
   protected onEscape(event: Event): void {
-    if (this.insideShell_ || event.defaultPrevented) return
+    if (this.shell_ || event.defaultPrevented) return
     event.preventDefault()
-    this.requestClose()
+    void this.requestClose()
   }
 
-  /** Called by the parent before closing (e.g. clickOutside on the accordion). */
-  requestClose(): void {
-    if (this.shouldShowUnsavedConfirm_()) return
-    if (this.isDirty_()) {
-      this.shouldShowUnsavedConfirm_.set(true)
-    } else {
+  /** Closes the inline panel (Cancel, Escape, the parent's click outside), asking first when a field was changed. */
+  async requestClose(): Promise<void> {
+    if (this.isAsking_) return
+    if (!this.isDirty_()) {
       this.cancelled.emit()
+      return
     }
+    this.isAsking_ = true
+    const answer = await this.confirmModal.openTernary('unsaved_changes_confirm', {
+      variant: 'warning',
+      saveLabel: 'leave_without_saving',
+      saveButtonLabel: 'save_and_leave'
+    })
+    this.isAsking_ = false
+    if (answer === 'confirm') this.cancelled.emit()
+    else if (answer === 'save') await this.onSave()
   }
 
   protected onOpenFullEdit(): void {

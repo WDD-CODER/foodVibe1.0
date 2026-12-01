@@ -333,6 +333,18 @@ export class LogisticsItemManagerComponent {
     form?.querySelector<HTMLInputElement>('#logistics-item-text')?.focus()
   }
 
+  /** «ביטול»: asks before a changed question is dropped (plan 783). */
+  async onCancelEdit(): Promise<void> {
+    if (this.isDirty()) {
+      const leave = await this.confirmModal.open('unsaved_changes_confirm', {
+        variant: 'warning',
+        saveLabel: 'leave_without_saving'
+      })
+      if (!leave) return
+    }
+    this.cancelEdit()
+  }
+
   cancelEdit(): void {
     this.editing_.set(null)
     this.draft_.update((d) => ({ ...d, text: '', environments: [...ENVIRONMENTS] }))

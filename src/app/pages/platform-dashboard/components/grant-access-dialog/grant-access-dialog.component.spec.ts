@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing'
 import { AccessService } from '@services/access.service'
 import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
+import { ConfirmModalService } from '@services/confirm-modal.service'
 import { GrantAccessDialogComponent } from './grant-access-dialog.component'
 import { GrantAccessDialogService } from './grant-access-dialog.service'
 
@@ -76,5 +77,16 @@ describe('GrantAccessDialogComponent (plan 632)', () => {
     ;(el.querySelector('[data-testid="grant-cancel"]') as HTMLButtonElement).click()
     expect(await result).toBeFalse()
     expect(createGrant).not.toHaveBeenCalled()
+  })
+
+  it('cancel after typing a name asks first and stays open on "stay" (plan 783)', async () => {
+    setup()
+    const ask = spyOn(TestBed.inject(ConfirmModalService), 'open').and.resolveTo(false)
+    api().username_.set('cons')
+    detect()
+    ;(el.querySelector('[data-testid="grant-cancel"]') as HTMLButtonElement).click()
+    await Promise.resolve()
+    expect(ask).toHaveBeenCalledOnceWith('unsaved_changes_confirm', jasmine.anything())
+    expect(service.isOpen_()).toBeTrue()
   })
 })

@@ -16,6 +16,8 @@ import { MenuEventDataService } from '@services/menu-event-data.service'
 import { ConfirmModalService } from '@services/confirm-modal.service'
 import { UserService } from '@services/user.service'
 import { UserMsgService } from '@services/user-msg.service'
+import { LogisticsItemManagerComponent } from './components/logistics-item-manager/logistics-item-manager.component'
+import { AiModelManagerComponent } from './components/ai-model-manager/ai-model-manager.component'
 
 describe('MetadataManagerPageComponent', () => {
   let component: MetadataManagerComponent
@@ -317,6 +319,60 @@ describe('MetadataManagerPageComponent', () => {
     it('a system unit never opens the edit dialog', async () => {
       await component.onRenameMetadata('gram', 'unit')
       expect(page().editingUnit_()).toBeNull()
+    })
+  })
+
+  describe('leaving with a card draft (plan 783)', () => {
+    const logistics = (): LogisticsItemManagerComponent =>
+      fixture.debugElement.query(By.directive(LogisticsItemManagerComponent)).componentInstance
+    const aiModels = (): { models_: { set: (v: unknown[]) => void }; onDiscard: () => Promise<void> } =>
+      fixture.debugElement.query(By.directive(AiModelManagerComponent)).componentInstance
+    const draftModel = { name: 'model-a', enabled: true }
+
+    it('hasRealChanges() counts the logistics draft', () => {
+      expect(component.hasRealChanges()).toBeFalse()
+      logistics().setText('שאלה חדשה')
+      expect(component.hasRealChanges()).toBeTrue()
+      logistics().setText('')
+      expect(component.hasRealChanges()).toBeFalse()
+    })
+
+    it('hasRealChanges() counts the AI-model draft', () => {
+      expect(component.hasRealChanges()).toBeFalse()
+      aiModels().models_.set([draftModel])
+      expect(component.hasRealChanges()).toBeTrue()
+    })
+
+    it('confirmLeave() asks about a card draft and stays on "no"', async () => {
+      const ask = spyOn(TestBed.inject(ConfirmModalService), 'open').and.resolveTo(false)
+      expect(await component.confirmLeave()).toBeTrue()
+      expect(ask).not.toHaveBeenCalled()
+      logistics().setText('שאלה חדשה')
+      expect(await component.confirmLeave()).toBeFalse()
+      expect(ask).toHaveBeenCalledOnceWith('unsaved_changes_confirm', {
+        variant: 'warning',
+        saveLabel: 'leave_without_saving'
+      })
+    })
+
+    it('the AI-model Cancel drops the draft only on yes', async () => {
+      const ask = spyOn(TestBed.inject(ConfirmModalService), 'open').and.resolveTo(false)
+      aiModels().models_.set([draftModel])
+      await aiModels().onDiscard()
+      expect(component.hasRealChanges()).toBeTrue()
+      ask.and.resolveTo(true)
+      await aiModels().onDiscard()
+      expect(component.hasRealChanges()).toBeFalse()
+    })
+
+    it('the logistics Cancel drops the draft only on yes', async () => {
+      const ask = spyOn(TestBed.inject(ConfirmModalService), 'open').and.resolveTo(false)
+      logistics().setText('שאלה חדשה')
+      await logistics().onCancelEdit()
+      expect(logistics().draft().text).toBe('שאלה חדשה')
+      ask.and.resolveTo(true)
+      await logistics().onCancelEdit()
+      expect(logistics().draft().text).toBe('')
     })
   })
 

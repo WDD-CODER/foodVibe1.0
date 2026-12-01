@@ -173,6 +173,17 @@ describe('PlatformBusinessDialogComponent (plan 620)', () => {
     expect(update).not.toHaveBeenCalled()
   })
 
+  it('Cancel after a change asks first and stays open on "stay" (plan 783)', async () => {
+    setup()
+    confirmOpen.and.resolveTo(false)
+    api().cap_.set('900')
+    fixture.detectChanges()
+    ;(el.querySelector('[data-testid="biz-cancel"]') as HTMLButtonElement).click()
+    await fixture.whenStable()
+    expect(confirmOpen).toHaveBeenCalledOnceWith('unsaved_changes_confirm', jasmine.anything())
+    expect(service.isOpen_()).toBeTrue()
+  })
+
   describe('tooltips (plan 644)', () => {
     it('shows no hint text; the private label and the erase button carry tooltips', () => {
       setup()

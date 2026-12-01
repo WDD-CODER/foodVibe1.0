@@ -8,6 +8,7 @@ import { GeminiService, type GeminiChainModel } from '@services/gemini.service'
 import { UserService } from '@services/user.service'
 import { UserMsgService } from '@services/user-msg.service'
 import { TranslationService } from '@services/translation.service'
+import { ConfirmModalService } from '@services/confirm-modal.service'
 
 /**
  * Admin-only: the Gemini model chain for all users (plan 395). Order decides which model
@@ -37,6 +38,7 @@ export class AiModelManagerComponent {
   private readonly userService_ = inject(UserService)
   private readonly userMsg_ = inject(UserMsgService)
   private readonly translation_ = inject(TranslationService)
+  private readonly confirmModal_ = inject(ConfirmModalService)
 
   protected readonly isAdmin_ = this.userService_.isAdmin_
   protected readonly isLoading_ = signal(false)
@@ -137,7 +139,20 @@ export class AiModelManagerComponent {
     })
   }
 
-  protected onDiscard(): void {
+  /** True while the card holds an unsaved chain (the metadata page's leave check). */
+  hasChanges(): boolean {
+    return this.isDirty_()
+  }
+
+  /** «ביטול»: asks before the unsaved order and on/off choices are dropped (plan 783). */
+  protected async onDiscard(): Promise<void> {
+    if (this.isDirty_()) {
+      const leave = await this.confirmModal_.open('unsaved_changes_confirm', {
+        variant: 'warning',
+        saveLabel: 'leave_without_saving'
+      })
+      if (!leave) return
+    }
     this.models_.set(this.saved_())
   }
 

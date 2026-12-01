@@ -108,6 +108,17 @@ export class NewInquiryDialogComponent {
   protected readonly valid_ = computed(
     () => this.clientValid_() && this.guestsValid_() && this.noteValid_() && !this.dateInvalid_()
   )
+  /** Something was typed or a client picked: the shell asks before Cancel or Escape drops it (plan 783). */
+  protected readonly hasChanges_ = computed(
+    () =>
+      !!this.pickedClient_() ||
+      !!this.eventName_() ||
+      !!this.date_() ||
+      this.dateInvalid_() ||
+      !!this.guests_() ||
+      !!this.eventType_() ||
+      !!this.note_()
+  )
 
   constructor() {
     afterNextRender(() => this.host_.nativeElement.querySelector<HTMLInputElement>('#inquiry-client')?.focus())

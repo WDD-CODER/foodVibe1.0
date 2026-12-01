@@ -125,4 +125,25 @@ describe('KnowledgePage (plan 554)', () => {
     expect(el().querySelector('[data-testid="knowledge-add"]')).not.toBeNull()
     expect(el().querySelector('[data-testid="knowledge-import"]')).not.toBeNull()
   })
+
+  it('the form popup holds changes only when a field differs from what it opened with (plan 783)', () => {
+    setup([item('1', 'faq', { variations: ['נוסח'] })])
+    const form = fixture.componentInstance as unknown as {
+      openAdd: () => void
+      openEdit: (i: KnowledgeItem) => void
+      addVariation: () => void
+      formQuestion_: WritableSignal<string>
+      isFormDirty_: () => boolean
+    }
+    form.openEdit(items_()[0])
+    expect(form.isFormDirty_()).toBeFalse()
+    form.addVariation()
+    expect(form.isFormDirty_()).toBeFalse()
+    form.formQuestion_.set('אחרת')
+    expect(form.isFormDirty_()).toBeTrue()
+    form.openAdd()
+    expect(form.isFormDirty_()).toBeFalse()
+    form.formQuestion_.set('ש')
+    expect(form.isFormDirty_()).toBeTrue()
+  })
 })
