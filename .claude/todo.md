@@ -816,3 +816,10 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A4: Move the metadata and platform hints onto the shared tooltip
 - [ ] A5: Move the menu editor, events, menu library and remaining shared hints onto the shared tooltip
 - [ ] A6: Lower the debt baseline and close the gap in the house rule
+
+### Plan 787 — Quick edit shows only the product's suppliers and scrolls on phones
+
+- [ ] A1: Make the quick-edit popup scroll on a phone so Save is always reachable
+- [ ] A2: Show only the product's own suppliers as chips, and save the price to the marked one
+- [ ] A3: Let the user search any supplier to add it, or click a selected one to remove it
+- [ ] A4: Check the inline quick edit in a recipe row works the same
