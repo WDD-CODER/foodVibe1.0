@@ -158,11 +158,11 @@ line or file this plan names was removed, renamed or rewritten).
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Let the stock count add a product the search cannot find, and come back to the count — CTA on the no-match empty state; generalise addNewForSpoken to take a name; spec; 785-1 — src/app/pages/inventory/components/stock-count/**, e2e/ui/785-1.spec.ts
-- [ ] A2: Stop the quick-edit popup from throwing before its product is set — modal hasChanges guards the panel; panel hasChanges returns false without a product; spec — src/app/shared/quick-edit-product-modal/**, src/app/shared/quick-edit-product-panel/**
-- [ ] A3: Make the missing-prices box readable and on screen at phone width — phone layout, own scroll; screenshot at 390 px in Execution Notes — src/app/shared/partial-cost-badge/**
-- [ ] A4: Give the toast's undo button an icon and readable colours — lucide undo-2, contrast on every toast kind; spec — src/app/core/components/user-msg/**
-- [ ] A5: Make every metadata section warn before leaving with unsaved changes — each editable manager exposes hasRealChanges/confirmLeave, the page counts them all; spec case per section; 785-2 — src/app/pages/metadata-manager/**, e2e/ui/785-2.spec.ts
+- [x] A1: Let the stock count add a product the search cannot find, and come back to the count — CTA on the no-match empty state; generalise addNewForSpoken to take a name; spec; 785-1 — src/app/pages/inventory/components/stock-count/**, e2e/ui/785-1.spec.ts
+- [x] A2: Stop the quick-edit popup from throwing before its product is set — modal hasChanges guards the panel; panel hasChanges returns false without a product; spec — src/app/shared/quick-edit-product-modal/**, src/app/shared/quick-edit-product-panel/**
+- [x] A3: Make the missing-prices box readable and on screen at phone width — phone layout, own scroll; screenshot at 390 px in Execution Notes — src/app/shared/partial-cost-badge/**
+- [x] A4: Give the toast's undo button an icon and readable colours — lucide undo-2, contrast on every toast kind; spec — src/app/core/components/user-msg/**
+- [x] A5: Make every metadata section warn before leaving with unsaved changes — each editable manager exposes hasRealChanges/confirmLeave, the page counts them all; spec case per section; 785-2 — src/app/pages/metadata-manager/**, e2e/ui/785-2.spec.ts
 
 ## Technical Considerations
 - A2: `viewChild` may be undefined and the panel's `product` input unset on the first change-detection pass; read
@@ -186,3 +186,57 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - review (Architect + PM, Planner 2026-12-01): five findings, one sub-task each, all on the run branch before merge;
   no invariant touched. open: A3 has no screenshot from Dandan — the builder screenshots at 390 px and the [human]
   card confirms.
+
+### Builder run, 2026-12-01
+- A1: the no-match line shows `app-empty-state`'s CTA (`stk_ai_add_new`, no new dictionary key) when the search has
+  text; `addNewForSpoken` and `addNewForSearch` share `addNewProduct_`. Four cases in `stock-count.component.spec.ts`.
+- A2: reproduced first: the new modal spec failed 3/3 on the old panel with `NG0950`. The panel's `hasChanges()` is
+  false until its fields were filled from the product; the modal already guards an absent panel. After: 0 failures. In
+  the built app (mocked API, 390 px) opening the popup from an ingredient's warning button, typing and pressing Escape
+  showed the leave question, no error toast and no NG0950.
+- A3: screenshot at 390 px (builder's machine, not committed: `screens/` is outside the scope):
+  `%TEMP%/785-harness/after.png`; before: `before.png`. Local build, recipe builder, mocked API, two unpriced and two
+  unlinked rows. Box before: x 11, width 368, height 360 (list scrolled inside at 844 high). After: x 16, width 358,
+  height 499, all four rows in view; at 360×480: top 16, height 404, list scrolls (497 in 402). The recipe builder
+  did not show overlapping rows before the change. A one-line host does hand its text rules to the box
+  (`restaurant-menu.page.scss` `.rm-row__cell { white-space: nowrap }`): the box now resets them. Cause of the look
+  Dandan saw is not confirmed; the [human] card decides.
+- A4: cause: `--bg-glass` is `#ffffff` in the light theme, under the toast's white text. Specs: icon present; on each
+  toast kind the button has no background and wears the toast's colour and border.
+- A5: every editable card has `hasRealChanges()` / `confirmLeave()`; the page asks them in turn, coefficients first.
+  Covered: coefficients (rows, add row), AI models, logistics items, stations, section and preparation categories,
+  taxonomy kinds, units (add field, edit dialog), menu types (rename field), user management (AI calls allowance, its
+  only field). Nothing left unsaved: staff stages (each tick saves at once), AI examples sharing (a read-only chip),
+  menu types' field chips (save at once).
+- [ui] `e2e/ui/785-1.spec.ts`, `785-2.spec.ts`: written, not run. 785-2 needs a QA user who is the platform admin.
+- `pnpm run build` -> exit 0. `pnpm run lint` -> exit 0 (0 errors, 71 warnings). `pnpm run test:ci` -> first run 1
+  failed of 3436 (`event-logistics-panel.component.spec.ts:387`, a 1 s wait for a `@defer` block; 20/20 alone), rerun
+  exit 0, 3436 SUCCESS.
+- scope-check: run as `node scripts/scope-check.mjs` in this folder -> `SCOPE: ok`; the main folder's copy started by
+  path reads the main folder, not this branch.
+- decision: behaviour: each metadata card with unsaved work asks its own leave question, one after another
+  (coefficients first); the logistics and AI-model drafts no longer share one question — reverse: ask once in the
+  page's `confirmLeave()`.
+- decision: behaviour: unsaved work includes text left in an add field (also the coefficients' add row), a changed
+  name in an open rename field and a changed unit dialog; an emptied field does not count — reverse: drop that check
+  from the card's `hasRealChanges()`.
+- decision: behaviour: the logistics add form still counts typed text only (plan 783): changing just a list or chip
+  there asks nothing — reverse: compare the whole draft in `isDirty()`.
+- decision: behaviour: a click outside the coefficients card still asks about changed rows only, not the add row —
+  reverse: call `confirmLeave()` from `onClickOutside`.
+- decision: behaviour: the labels' add field is emptied once the label is stored, or leaving would ask about it —
+  reverse: remove the clearing in `onAddMetadata`.
+- decision: behaviour: no new reload / tab-close warning for the other metadata cards — reverse: call
+  `warnBeforeUnload` in the page with its `hasRealChanges()`.
+- decision: behaviour: back from the count's no-match add, the search is empty and the new product sits in its name
+  order (past the first 50 rows it is behind «הצג עוד» or found by search) — reverse: move it to the top in
+  `finishAddedProduct_`.
+- decision: behaviour: the no-match button also shows when the searched product exists but the counted / uncounted
+  filter hides it (the plan says: when the search has text) — reverse: show it only when no name matches.
+- decision: behaviour: the missing-prices box uses the app font and plain text rules in every host, also on the menu
+  paper — reverse: remove the reset lines in `partial-cost-badge.component.scss`.
+- decision: seen: `user-msg.component.scss` `.success` / `.warning` — white toast text on `#10b981` and `#f59e0b` is
+  under 4.5:1 contrast.
+- decision: seen: `partial-cost-badge.component.html` — the box has no way into a product's quick edit; the card step
+  is done from the ingredient row's warning button in the recipe builder.
+- decision: seen: `event-logistics-panel.component.spec.ts:387` — fails now and then in a full run.
