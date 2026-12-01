@@ -177,7 +177,7 @@ line or file this plan names was removed, renamed or rewritten).
 
 ## Atomic Sub-tasks
 
-- [ ] A1: Teach the remaining popups that they hold edits —
+- [x] A1: Teach the remaining popups that they hold edits —
   - `client-form.component.ts`: add public `hasChanges(): boolean` (true when a field differs from the client it
     opened with, or any field is filled for a new client); `inject(ModalShellComponent, { optional: true })`; its
     Cancel (`client-form.component.html:101`) calls `shell ? shell.requestClose() : cancelled.emit()`.
@@ -193,7 +193,7 @@ line or file this plan names was removed, renamed or rewritten).
     `hasChanges_` (a field differs from the values the dialog opened with); `#shell` and `[hasChanges]` on the shell;
     Cancel → `shell.requestClose()` (keep `[disabled]="isSaving_()"`). The business dialog's history close
     (html:132) is a step back, not a discard: leave it.
-- [ ] A2: Replace the quick-edit panel's hand-made question with the app's confirm popup —
+- [x] A2: Replace the quick-edit panel's hand-made question with the app's confirm popup —
   `quick-edit-product-panel.component.ts`: inject the shell optionally (replacing the `insideShell_` check where it
   is used); `onCancel()` → inside a shell `shell.requestClose()`, else `requestClose()`. `requestClose()` (inline, the
   recipe accordion), when dirty, asks with `ConfirmModalService.openTernary('unsaved_changes_confirm', { variant:
@@ -201,23 +201,23 @@ line or file this plan names was removed, renamed or rewritten).
   save → `onSave()`, cancel → stay. Delete `shouldShowUnsavedConfirm_`, `onDiscardAndClose()`, the
   `.qep__unsaved-overlay` block in the template and the `.qep__unsaved-*` rules in the component SCSS. Update the
   spec. Touch `quick-edit-product-modal` only if the panel's `cancelled` wiring needs it.
-- [ ] A3: Ask before an inline metadata cancel drops a draft — `ai-model-manager.component.html:87`,
+- [x] A3: Ask before an inline metadata cancel drops a draft — `ai-model-manager.component.html:87`,
   `coefficient-manager.component.html:125`, `logistics-item-manager.component.html:222`: the cancel handler, when the
   draft is dirty (`isDirty_()` / `isDirty()` / `isDirty()`), awaits `ConfirmModalService.open('unsaved_changes_confirm',
   { variant: 'warning', saveLabel: 'leave_without_saving' })` and drops the draft only on yes.
   `metadata-manager.page.component.ts:147` `hasRealChanges()` also returns true when the AI-model manager or the
   logistics manager is dirty (read them through `viewChild` as the coefficients one is; expose a public
   `hasChanges()` on each where the dirty check is protected). Spec case in `src/app/pages/metadata-manager/metadata-manager.page.component.spec.ts`.
-- [ ] A4: Make the client profile's leave guard work — `client-profile.component.ts` implements `hasRealChanges()`:
+- [x] A4: Make the client profile's leave guard work — `client-profile.component.ts` implements `hasRealChanges()`:
   true while `isEditOpen_()` and the client form (`viewChild(ClientFormComponent)`) `hasChanges()`. The route already
   has `canDeactivate: [pendingChangesGuard]` (`app.routes.ts:180`); routes are not edited. Spec case beside it.
-- [ ] A5: Give the two bare line removals an undo — `cook-view.page.ts:1158` `removeWorkflowItem`: keep the removed
+- [x] A5: Give the two bare line removals an undo — `cook-view.page.ts:1158` `removeWorkflowItem`: keep the removed
   control and its index, renumber, then `userMsg.onLineRemoved(translation.translate('line_removed'), restore,
   destroyRef)`; restore inserts the same control back at the index and renumbers again.
   `recipe-ingredients-table.component.ts:612` `clearIngredient`: snapshot `group.getRawValue()` and the row options
   before clearing; restore patches them back and re-runs `updateValueAndValidity`. Shape as in
   `recipe-builder.page.ts:1143`. Spec cases in `src/app/pages/cook-view/cook-view.page.spec.ts` and the table's spec.
-- [ ] A6: Write `e2e/ui/783-1.spec.ts` (the [ui] card).
+- [x] A6: Write `e2e/ui/783-1.spec.ts` (the [ui] card).
 
 ## Technical Considerations
 - Dependencies: `ModalShellComponent.requestClose()` (plan 780), `ConfirmModalService`, `UserMsgService.onLineRemoved`,
@@ -253,3 +253,30 @@ line or file this plan names was removed, renamed or rewritten).
   other form) — reverse: extend `hasRealChanges()`.
 - decision: behaviour: the platform business dialog's history sub-view close is a step back and does not ask —
   reverse: route it through `requestClose()`.
+- decision: behaviour: the client form reaches the shell only when the host's own template frames it
+  (`inject(…, { host: true })`); inside the client picker its Cancel still steps back at once, because the outer
+  shell's `requestClose()` would close the whole new-request popup — reverse: drop `host: true`.
+- decision: behaviour: the new-inquiry popup does not ask while the add-client view shows (Escape there is a step
+  back) — reverse: bind `[hasChanges]="hasChanges_()"`.
+- decision: behaviour: the metadata page's `confirmLeave()` also asks the plain leave question for a logistics or
+  AI-model draft (the route guard calls `confirmLeave`, so counting in `hasRealChanges()` alone would not ask); with
+  a coefficient draft too, two questions in turn — reverse: return only the coefficients' `confirmLeave()`.
+- decision: behaviour: a click inside any popup no longer counts as a click outside the open quick-edit row, so
+  answering the discard question does not ask again — reverse: remove the `POPUP_SELECTOR` line in
+  `onAccordionClickOutside`.
+- decision: behaviour: the cook-view step undo does nothing once edit mode was entered again (the rebuilt form
+  already holds the saved step) — reverse: drop the `workflowResetTrigger_` check.
+- decision: behaviour: no reload / tab-close warning added to the client profile (not in the plan) — reverse: call
+  `warnBeforeUnload` with `hasRealChanges()`.
+- seen: `src/app/shared/client-picker/client-picker.component.html:2` — the add-client view inside a popup drops a
+  typed name or phone on Cancel or Escape without asking (new inquiry, new request); the picker is outside the scope.
+- evidence (code at 824237c9):
+  - `pnpm run build` → exit 0
+  - `pnpm run lint` → exit 0 (0 errors, 71 warnings)
+  - `pnpm run test:ci` → exit 0, `TOTAL: 3400 SUCCESS`
+  - `orch-state.mjs prepare` → ok; `kit-manifest-check.mjs --root .` → ok, 0 unclassified;
+    `scope-check.mjs --diff=origin/orch/cleanup-w1` → `SCOPE: ok`; `kit-checks.mjs` → `KIT_CHECKS: ok (6 checks)`
+  - `override-check`, `lint:icons`, `lint:no-native-select`, `plan-ledger-check`, `breadcrumbs-check` → exit 0;
+    `ci-scope-check --checkout-branch` → exit 0 (skipped: no branch argument)
+  - `log-query.mjs --since=plan-start --level=error` → exit 0, `SKIP: no database configured`
+  - `e2e/ui/783-1.spec.ts` written, not run
