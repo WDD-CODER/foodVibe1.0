@@ -1148,6 +1148,94 @@
         }
       ],
       "checkedHead": "ea7d564ff685ebc5567e76b43963885e4646abb2"
+    },
+    "787": {
+      "nnn": "787",
+      "title": "Quick edit shows only the product's suppliers and scrolls on phones",
+      "branch": "feat/787-quick-edit-own-suppliers",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-01T15:34:15.257Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-01T15:59:39.595Z"
+        }
+      },
+      "humanItems": [
+        "Phone width: open a product's quick edit (popup and inline in a recipe row) · the body scrolls and Save is",
+        "any form with a dropdown on a field near the bottom of the screen · open the dropdown · the page scrolls down a little and the whole list shows right under the field, as wide as the field; nothing opens above the field or to its side"
+      ],
+      "history": [
+        {
+          "at": "2026-12-01T15:34:15.112Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-01T15:34:15.259Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-01T15:55:46.071Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-01T15:59:29.301Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-01T15:59:39.598Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-01T16:01:24.202Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-01T16:02:08.926Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 13.6,
+      "sha": "29d1f34ad999f07ed8e8968541c8e32432d12620",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 1288.2,
+          "tokens": {
+            "input": 8124116,
+            "output": 72994
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 103.3,
+          "tokens": {
+            "input": 664749,
+            "output": 13041
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "8f4586c458191b0564896133e597ac86caeaa938"
     }
   },
   "notes": [
@@ -1464,12 +1552,31 @@
     {
       "at": "2026-12-01T11:39:08.226Z",
       "text": "make this a default? the labels' add field is emptied once the label is stored, otherwise leaving would ask about it — reverse: remove the clearing in onAddMetadata (trigger: destructive-action) — reply: default yes run-destructive-action"
+    },
+    {
+      "at": "2026-12-01T15:32:31.252Z",
+      "plan": "787",
+      "text": "decided without the Human: plan file copied: plans/787-quick-edit-own-suppliers-and-scroll.plan.md was on main but not on orch/cleanup-w1: the run copied it there (one commit) instead of asking"
+    },
+    {
+      "at": "2026-12-01T15:34:14.963Z",
+      "plan": "787",
+      "text": "the folder foodVibe1.0-orch-cleanup-w1-787 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-01T15:55:43.586Z",
+      "plan": "787",
+      "text": "builder left undone (round 0): 787-1: written, not run; 787-2: written, not run"
+    },
+    {
+      "at": "2026-12-01T16:02:57.000Z",
+      "text": "FINAL: same tree as plan 787's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch"
     }
   ],
-  "attempts": 3,
+  "attempts": 4,
   "phase": "finished",
-  "freeDiskGb": 13.4,
-  "updatedAt": "2026-12-01T11:39:09.940Z",
+  "freeDiskGb": 13.6,
+  "updatedAt": "2026-12-01T16:02:59.261Z",
   "selfDecided": [
     {
       "plan": "779",
@@ -1542,6 +1649,14 @@
       "why": "the plan was saved after the run branch was cut",
       "undo": "nothing to undo: the same file as on main",
       "at": "2026-12-01T10:47:40.796Z"
+    },
+    {
+      "plan": "787",
+      "kind": "plan file copied",
+      "what": "plans/787-quick-edit-own-suppliers-and-scroll.plan.md was on main but not on orch/cleanup-w1: the run copied it there (one commit) instead of asking",
+      "why": "the plan was saved after the run branch was cut",
+      "undo": "nothing to undo: the same file as on main",
+      "at": "2026-12-01T15:32:31.111Z"
     }
   ],
   "decisions": [
@@ -2337,13 +2452,104 @@
       "confidence": null,
       "rec": "",
       "why": ""
+    },
+    {
+      "id": "D62",
+      "plan": "787",
+      "type": "behaviour",
+      "text": "behaviour: with no chip marked, a typed price is saved as the general (no-supplier) price and supplier prices stay; costs still use the cheapest priced supplier, so the general price counts only when no supplier has a price — reverse: lock the price box while the product has suppliers",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D63",
+      "plan": "787",
+      "type": "behaviour",
+      "text": "behaviour: a supplier added in the quick edit starts unpriced (0) unless its chip is marked and priced — reverse: copy the box price to new suppliers in sourcesToSave_",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D64",
+      "plan": "787",
+      "type": "behaviour",
+      "text": "behaviour: a stored general price is kept beside supplier prices, and removing the last priced supplier keeps the product's price as the general price — reverse: drop general sources whenever a supplier is selected",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D65",
+      "plan": "787",
+      "type": "behaviour",
+      "text": "behaviour: the search field shows no chips of its own; its list marks the product's suppliers with ✓ and picking one removes it (typing such a supplier's exact name also offers the add row) — reverse: pass `selected` to the dropdown",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D66",
+      "plan": "787",
+      "type": "removes",
+      "text": "removes: the «all» chip and the locked price box with its 'pick a supplier first' reason on products with 2+ suppliers — reverse: restore priceLocked_ and the radio row",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D67",
+      "plan": "787",
+      "type": "seen",
+      "text": "seen: src/app/pages/inventory/components/product-form/supplier-prices/supplier-prices.util.ts:46 — saving on the product page drops the general price when the product has suppliers, so a general price saved in the quick edit is lost there; if every supplier is unpriced the product ends up with no price",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D68",
+      "plan": "787",
+      "type": "seen",
+      "text": "seen: src/app/shared/chip-search-dropdown/chip-search-dropdown.component.ts:30 — marked deprecated with 'Do not add new users' (ADR 0025), but this plan asked to reuse it, so the quick edit is now a second user; docs/brain/component-families.md still names only the product form",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
     }
   ],
-  "finishedAt": "2026-12-01T11:39:09.938Z",
+  "finishedAt": "2026-12-01T16:02:59.260Z",
   "finalGate": {
     "ok": true,
     "command": null,
-    "at": "2026-12-01T11:39:09.939Z",
+    "at": "2026-12-01T16:02:59.261Z",
     "attempt": 1,
     "blamed": []
   }
