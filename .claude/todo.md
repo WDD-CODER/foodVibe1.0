@@ -792,3 +792,10 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A4: Make the client profile's leave guard work — `client-profile.component.ts` implements `hasRealChanges()`:
 - [ ] A5: Give the two bare line removals an undo — `cook-view.page.ts:1158` `removeWorkflowItem`: keep the removed
 - [ ] A6: Write `e2e/ui/783-1.spec.ts` (the [ui] card).
+
+### Plan 784 — Staying signed in when the server cannot be reached
+
+- [ ] A1: Keep the user signed in when the page-load session check gets no answer
+- [ ] A2: Sign out after a failed token refresh only when the server says the session is over
+- [ ] A3: Prove in the running app that a reload during an outage shows the load error, not the sign-in dialog
+- [ ] A4: Note the trap for future work
