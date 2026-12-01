@@ -18,6 +18,7 @@ import { BASE_DESIGN_ID } from '@schemas/menu-design/menu-resolve'
 import { TranslationService } from '@services/translation.service'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { filterOptionsByLabel } from 'src/app/core/utils/option-filter.util'
+import { revealBelow } from '@utils/viewport-placement.util'
 import { SearchComboboxComponent } from 'src/app/shared/search-combobox/search-combobox.component'
 
 /** One row of the list: a design (`BASE_DESIGN_ID` = the plain look), or the way to the designer (`id` ''). */
@@ -56,6 +57,7 @@ export class MenuDesignSwitcherComponent {
 
   private readonly trigger = viewChild.required<ElementRef<HTMLButtonElement>>('trigger')
   private readonly searchBox = viewChild(SearchComboboxComponent)
+  private readonly panel = viewChild<ElementRef<HTMLElement>>('panel')
 
   // 4. SIGNALS & CONSTANTS
   protected readonly isOpen_ = signal(false)
@@ -93,7 +95,15 @@ export class MenuDesignSwitcherComponent {
     }
     this.query_.set('')
     this.isOpen_.set(true)
-    afterNextRender(() => this.searchBox()?.focus(), { injector: this.injector })
+    afterNextRender(
+      () => {
+        this.searchBox()?.focus()
+        const panel = this.panel()?.nativeElement
+        // The list stays under the pill; the page scrolls so all of it shows.
+        if (panel) revealBelow(panel, panel.querySelector<HTMLElement>('.c-dropdown__list') ?? panel)
+      },
+      { injector: this.injector }
+    )
   }
 
   /** `refocus`: give focus back to the pill (keyboard close, pick); a click elsewhere keeps its own focus. */

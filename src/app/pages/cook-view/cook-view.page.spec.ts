@@ -146,5 +146,38 @@ describe('CookViewPage', () => {
       user_.set({ _id: 'o1', name: 'o', email: 'o@x', businessId: 'b1', businessRole: 'owner' })
       expect(editPill(render('s1')).length).toBe(1)
     })
+
+    // Plan 781 - the export menu is a top-layer popover placed beside its own button, inside the window.
+    it('opens the export menu beside its button, whole inside the window', async () => {
+      user_.set({ _id: 'o1', name: 'o', email: 'o@x', businessId: 'b1', businessRole: 'owner' })
+      const recipe = { _id: 'r1', nameHebrew: 'x', ingredients: [], steps: [], yieldAmount: 1 } as unknown as Recipe
+      TestBed.overrideProvider(ActivatedRoute, { useValue: { data: of({ recipe }), snapshot: { params: {} } } })
+      const fixture = TestBed.createComponent(CookViewPage)
+      const el = fixture.nativeElement as HTMLElement
+      document.body.appendChild(el)
+      fixture.autoDetectChanges()
+      const buttons = Array.from(el.querySelectorAll<HTMLButtonElement>('.cv-menu-wrap > button'))
+      const button = buttons.find((b) => b.getBoundingClientRect().width > 0)!
+
+      button.click()
+      await fixture.whenStable()
+
+      const menus = Array.from(el.querySelectorAll<HTMLElement>('.cv-menu'))
+      const menu = menus.find((m) => m.getBoundingClientRect().width > 0)!
+      expect(menu.matches(':popover-open')).toBeTrue()
+      const box = menu.getBoundingClientRect()
+      expect(menu.style.top).not.toBe('')
+      expect(box.left).toBeGreaterThanOrEqual(8)
+      expect(box.right).toBeLessThanOrEqual(document.documentElement.clientWidth - 8 + 0.5)
+      expect(box.top).toBeGreaterThanOrEqual(8)
+      expect(box.bottom).toBeLessThanOrEqual(document.documentElement.clientHeight - 8 + 0.5)
+
+      button.click()
+      await fixture.whenStable()
+      expect(el.querySelector('.cv-menu')).toBeNull()
+      fixture.destroy()
+      el.remove()
+      document.documentElement.classList.remove('theme-kitchen')
+    })
   })
 })

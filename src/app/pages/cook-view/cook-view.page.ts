@@ -1,4 +1,17 @@
-import { Component, DestroyRef, ElementRef, inject, signal, computed, effect, OnInit, OnDestroy } from '@angular/core'
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  inject,
+  signal,
+  computed,
+  effect,
+  afterRenderEffect,
+  viewChildren,
+  OnInit,
+  OnDestroy
+} from '@angular/core'
+import { followAnchor } from '@utils/viewport-placement.util'
 import { useSavingState } from 'src/app/core/utils/saving-state.util'
 import { useUnsavedChanges } from 'src/app/core/utils/unsaved-changes'
 import { CounterComponent } from 'src/app/shared/counter/counter.component'
@@ -122,6 +135,17 @@ export class CookViewPage implements OnInit, OnDestroy {
   /** Kitchen mode retints the whole viewport: mirror it as `theme-kitchen` on <html> (removed on destroy). */
   private readonly syncViewportTheme_ = effect(() => {
     this.document.documentElement.classList.toggle('theme-kitchen', this.isDarkTheme_())
+  })
+  /** The export menu as rendered: once in the phone bar, once in the header (CSS shows one of them). */
+  private readonly exportMenus_ = viewChildren<ElementRef<HTMLElement>>('exportMenuPanel')
+  /** Each opens beside its own button (below when there is room, else above) and stays there until closed. */
+  private readonly placeExportMenus_ = afterRenderEffect((onCleanup) => {
+    const stops = this.exportMenus_().map(({ nativeElement: menu }) => {
+      const trigger = menu.closest('.cv-menu-wrap')!.querySelector('button')!
+      menu.showPopover()
+      return followAnchor(trigger, menu, { prefer: 'below', align: 'end' })
+    })
+    onCleanup(() => stops.forEach((stop) => stop()))
   })
   /** Edit mode on <html> (`cv-editing`): on phones the FAB hides and the stamp lifts above the edit bar. */
   private readonly syncEditingFlag_ = effect(() => {

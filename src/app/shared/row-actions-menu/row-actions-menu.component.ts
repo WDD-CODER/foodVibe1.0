@@ -12,16 +12,7 @@ import {
   viewChild
 } from '@angular/core'
 import { LucideAngularModule } from 'lucide-angular'
-
-interface PopoverPos {
-  top: number
-  left: number
-  minHeight?: number
-}
-
-/** Gap between the anchor and the popover, and the minimum distance kept from the viewport edge. */
-const ANCHOR_GAP = 4
-const VIEWPORT_MARGIN = 8
+import { followAnchor } from '@utils/viewport-placement.util'
 
 @Component({
   selector: 'app-row-actions-menu',
@@ -44,7 +35,8 @@ export class RowActionsMenuComponent {
   readonly closed = output<void>()
 
   protected readonly isOpen = signal(false)
-  protected readonly popoverPos = signal<PopoverPos | null>(null)
+  /** Row mode: the bar is as tall as its row. */
+  protected readonly minHeight_ = signal<number | null>(null)
   /** Hidden until the anchored popover has been measured and clamped, so it never flashes off-screen. */
   protected readonly isPlaced = signal(true)
 
@@ -53,7 +45,12 @@ export class RowActionsMenuComponent {
    *  don't count as "outside", so the host's own (dblclick) on an anchor still fires. */
   private anchor_: HTMLElement | null = null
   private stopClickAway_: (() => void) | null = null
-  private readonly releaseClickAway_ = this.destroyRef.onDestroy(() => this.stopClickAway_?.())
+  /** Stops re-placing the open popover on scroll and resize. */
+  private stopFollow_: (() => void) | null = null
+  private readonly releaseListeners_ = this.destroyRef.onDestroy(() => {
+    this.stopClickAway_?.()
+    this.stopFollow_?.()
+  })
 
   protected toggle(event: MouseEvent): void {
     event.stopPropagation()
@@ -79,23 +76,27 @@ export class RowActionsMenuComponent {
     if (!this.isOpen()) return
     this.stopClickAway_?.()
     this.stopClickAway_ = null
+    this.stopFollow_?.()
+    this.stopFollow_ = null
     this.anchor_ = null
     const el = this.popoverEl().nativeElement
     if (el.matches(':popover-open')) el.hidePopover()
+    el.style.top = el.style.left = el.style.maxBlockSize = ''
     this.isOpen.set(false)
     this.isPlaced.set(true)
-    this.popoverPos.set(null)
+    this.minHeight_.set(null)
     this.closed.emit()
   }
 
   /** Shared by the ⋮ trigger and open(anchor) (plan 362): measured after render, then placed
    *  and clamped, so a row near a screen edge never opens its menu off-screen. */
   private openNextTo_(anchor: HTMLElement, minHeight?: number): void {
-    const rect = anchor.getBoundingClientRect()
+    this.stopFollow_?.()
+    this.stopFollow_ = null
     this.isPlaced.set(false)
-    this.popoverPos.set({ top: rect.bottom + ANCHOR_GAP, left: rect.left, minHeight })
+    this.minHeight_.set(minHeight ?? null)
     this.show(anchor)
-    afterNextRender(() => this.placeNextTo(anchor, rect, minHeight), { injector: this.injector })
+    afterNextRender(() => this.placeNextTo_(anchor), { injector: this.injector })
   }
 
   /** The popover goes in the browser's top layer (`popover="manual"`), so a backdrop-filter or
@@ -113,20 +114,22 @@ export class RowActionsMenuComponent {
     this.isOpen.set(true)
   }
 
-  private placeNextTo(anchor: HTMLElement, rect: DOMRect, minHeight?: number): void {
-    if (!this.isOpen()) return
-    const pop = this.popoverEl().nativeElement.getBoundingClientRect()
-    const isRtl = getComputedStyle(anchor).direction === 'rtl'
-    const maxLeft = window.innerWidth - pop.width - VIEWPORT_MARGIN
-    const left = Math.max(VIEWPORT_MARGIN, Math.min(isRtl ? rect.right - pop.width : rect.left, maxLeft))
-    const above = rect.top - pop.height - ANCHOR_GAP
-    const top = above >= VIEWPORT_MARGIN ? above : rect.bottom + ANCHOR_GAP
-    this.popoverPos.set({ top, left, minHeight })
+  /** Above the anchor when there is room, else below; lined up with its inline-start edge, and kept
+   *  there while the page scrolls or resizes. */
+  private placeNextTo_(anchor: HTMLElement): void {
+    // Closed, or reopened elsewhere, before this render.
+    if (!this.isOpen() || this.anchor_ !== anchor) return
+    this.stopFollow_?.()
+    this.stopFollow_ = followAnchor(anchor, this.popoverEl().nativeElement, { prefer: 'above', align: 'start' })
     this.isPlaced.set(true)
   }
 
+  /** Escape gives the focus back to what opened the menu; an action or a click outside leaves it alone. */
   protected onEscape(): void {
-    if (this.isOpen()) this.close()
+    if (!this.isOpen()) return
+    const anchor = this.anchor_
+    this.close()
+    anchor?.focus()
   }
 
   /** Click-away: only listening while open, so the many per-row instances in list pages add
