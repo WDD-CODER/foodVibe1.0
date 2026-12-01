@@ -196,6 +196,16 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
   `scroll` (capture) and `resize`, and returns a function that removes the listeners. Tests: a list 100 px below a
   scrolling container's visible bottom scrolls it 108 px; a container at its end caps the list; a list that shows
   scrolls nothing — `src/app/core/utils/viewport-placement.util.ts`, `src/app/core/utils/viewport-placement.util.spec.ts`.
+  **Fixed popup with nothing scrolling (replan 2026-12-01, after run cleanup-w1 parked this plan three times):** when
+  the search for a scroll area meets an ancestor with `position: fixed` before any scrolling ancestor, there is no
+  area to scroll: `revealBelow` scrolls nothing and measures the room against the page's visible bottom (the window's
+  height, or the top of the phone's bottom tab bar while it shows). It caps the list only when the list's bottom +
+  `PLACEMENT_MARGIN_PX` is lower than that bottom, to the room left, never below `PLACEMENT_MIN_HEIGHT_PX`; when the
+  list fits, nothing is capped. It never returns early without one of the two outcomes (scrolled enough, or capped).
+  The measurement runs one animation frame after the list's first render, so a popup that re-places itself as it grows
+  (the missing-prices box) has moved first. Three more tests, all required: a list inside a fixed box whose bottom is
+  within the window shows uncapped and scrolls nothing; a list inside a fixed box that runs 100 px past the window's
+  bottom is capped to the room left; the same with only 40 px of room is capped to 80 px.
 - [ ] A3: Every dropdown list uses it — `app-scrollable-dropdown`: after its first render, call
   `revealBelow(<the .c-dropdown element>, <the .c-dropdown__list element>)`; keep the engine's `top: 100%`,
   `inset-inline: 0` place untouched (no popover, no flip, no side shift); when `revealBelow` caps the list, the cap
@@ -267,3 +277,9 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
   scrolls), the list's height is capped to the room left (at least 80 px) and it scrolls inside itself — the Human
   asked for scrolling the page; this is the fallback when scrolling cannot help. Reverse: let the list run off.
 - decision: behaviour: the scroll is smooth unless the user asked for reduced motion. Reverse: always instant.
+- replan 2026-12-01 (Human: "fix 781 and run 781-783"): run cleanup-w1 parked 781 after 2 fix rounds. Review stops:
+  (1) a list on a phone ended behind the bottom tab bar; (2) the missing-prices box's link-a-product list was capped
+  although the box had room; (3) a list in a fixed popup that does not scroll was neither scrolled nor capped — the
+  judgment builder had chosen "no cap" (run decision D17), against the P0 cap rule above. A2 now spells out the
+  fixed-popup case and its three tests; the other two stops stay fixed by measuring after the popup re-places and
+  against the tab bar's top. Do not reverse the cap rule.
