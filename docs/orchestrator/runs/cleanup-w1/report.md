@@ -1,14 +1,14 @@
 # Orchestrator run cleanup-w1
 
-Run branch: `orch/cleanup-w1` (from `origin/main` at bbad7a4) · started 2026-11-30T17:08:39.598Z · finished 2026-11-30T20:28:26.324Z
-Result: 2 merged, 3 parked, skipped or left out, 5 in the run (counted from git and status.json).
-`main` untouched: NO — origin/main is c688971.
+Run branch: `orch/cleanup-w1` (from `origin/main` at bbad7a4) · started 2026-11-30T17:08:39.598Z · finished 2026-12-01T07:47:28.755Z
+Result: 5 merged, 0 parked, skipped or left out, 5 in the run (counted from git and status.json).
+`main` untouched: NO — origin/main is 8219acd.
 
 Final gate: ok (attempt 1)
 
 ## Decided without you
 
-6 decision(s) the run made itself. Read them before `merge it`; each says how to undo it.
+8 decision(s) the run made itself. Read them before `merge it`; each says how to undo it.
 
 ### Questions up front (4)
 
@@ -25,11 +25,17 @@ Final gate: ok (attempt 1)
   - why: scope: 3 named file(s), none sensitive — the same rule as a scope ask
   - undo: before merge it: on the run branch, drop those lines from the plan's scope block and git checkout origin/main -- src/app/pages/dashboard/dashboard.page.spec.ts src/app/pages/platform-dashboard/platform-dashboard.page.spec.ts docs/workflow-kit/manifest.json
 
-### Scope (1)
+### Scope (3)
 
 - plan 779 · advisor · scope: ask 779-1 ("May plan 779 regenerate docs/brain/inventory.md with `node scripts/inventory.mjs`, to add the one missing dropdown-opens-down line that makes kit-checks fail?") answered: approved: docs/brain/inventory.md
   - why: scope: 1 path(s) inside the repo, none sensitive (5 of 5 for this plan)
   - undo: before merge it: on the run branch, git checkout origin/main -- docs/brain/inventory.md (drops the plan's change to that file), commit, push
+- plan 782 · advisor · scope: ask 782-1 ("May welcome.page.ts read returnUrl through the helper, as safeReturnUrl(returnTo.backUrl(route, '')), so the plan's grep passes? safeReturnUrl and its dashboard") answered: approved: src/app/pages/welcome/welcome.page.ts
+  - why: scope: 1 path(s) inside the repo, none sensitive (1 of 5 for this plan)
+  - undo: before merge it: on the run branch, git checkout origin/main -- src/app/pages/welcome/welcome.page.ts (drops the plan's change to that file), commit, push
+- plan 782 · advisor · scope: ask 782-2 ("May menu-design-list.page.ts pass a safe returnUrl (read through ReturnToService) on to the new-design and edit-design pages, so that a menu on the plain look g") answered: approved: src/app/pages/menu-design/menu-design-list.page.ts
+  - why: scope: 1 path(s) inside the repo, none sensitive (2 of 5 for this plan)
+  - undo: before merge it: on the run branch, git checkout origin/main -- src/app/pages/menu-design/menu-design-list.page.ts (drops the plan's change to that file), commit, push
 
 ### Retry or park (1)
 
@@ -43,23 +49,26 @@ Final gate: ok (attempt 1)
 | --- | --- | --- | --- | --- | --- |
 | 779 A failed load says so and offers a retry, on every list | merged | 0 | build | 53a7cd3 |  |
 | 780 Cancel and X ask before throwing away changes, the same as Escape | merged | 0 | build | ddee067 |  |
-| 781 Dropdown lists open straight down and the page makes room; small menus never cut off | parked | 2 | build → judgment |  | review STOP: major src/app/core/utils/viewport-placement.util.ts:92 P0: a dropdown list in a fixed popup that does not scroll is neither scrolled nor height-capped (fix rounds used: 2 of 2) — needs the Human — ask 781-1 answered: park (by the advisor) |
-| 782  | skipped | 0 |  |  | shares files with parked 781 |
-| 783  | skipped | 0 |  |  | shares files with parked 781 |
+| 781 Dropdown lists open straight down and the page makes room; small menus never cut off | merged | 0 | build | f53c9ff |  |
+| 782 Come back to where I was (leave-and-return everywhere) | merged | 1 | build | 67aed9b |  |
+| 783 Every popup and panel knows when it holds changes, and the last two line removals get an undo | merged | 0 | build | 44f4f5e |  |
 
 ## Scorecard
 
-- Wall: 199.7 min · gate passes: 5 · asks raised mid-run: 2
-- Minutes per state (summed over plans): queued 403.1 · building 70.8 · gate 64.1 · fixing 39.4 · checking 11.5 · parked 2.4 · merging 2.4 · asking 1.7
+- Wall: 878 min · gate passes: 9 · asks raised mid-run: 4
+- Minutes per state (summed over plans): parked 557.2 · queued 438.7 · building 151 · gate 76.7 · fixing 47.2 · checking 24.8 · asking 5.1 · merging 4.2
 - Checks left out (cached, skipped, not run, same tree): 0, about 0 min saved
 
 ## App errors since the run started
 
 Command (from the main folder): `node scripts/log-query.mjs --since=2026-11-30T17:08:39.598Z --level=error`
-Exit code: 1
+Exit code: 0
 
 ```text
-log-query: mongo query failed: connect ECONNREFUSED ::1:27017, connect ECONNREFUSED 127.0.0.1:27017
+2026-12-01T06:29:01.854Z error client crud.products.hydrate_error 3319d75b-29aa-4194-bcdd-bc8bc616eba8 - Failed to load products {"err":{"headers":{"headers":{},"normalizedNames":{},"lazyUpdate":null},"status":500,"statusText":"Internal Server Error","url":"http://localhost:3002/api/v1/data/products","ok":false,"name":"HttpErrorResponse","message":"Http failure response for http://localhost:3002/api/v1/data/products: 500 Inte...
+2026-12-01T06:29:01.849Z error client http.error 3319d75b-29aa-4194-bcdd-bc8bc616eba8 - HTTP 500 {"method":"GET","url":"http://localhost:3002/api/v1/data/products","status":500}
+2026-12-01T06:28:58.500Z error client crud.entity.hydrate_error 3319d75b-29aa-4194-bcdd-bc8bc616eba8 - Failed to load suppliers {"err":{"headers":{"headers":{},"normalizedNames":{},"lazyUpdate":null},"status":500,"statusText":"Internal Server Error","url":"http://localhost:3002/api/v1/data/suppliers","ok":false,"name":"HttpErrorResponse","message":"Http failure response for http://localhost:3002/api/v1/data/suppliers: 500 In...
+2026-12-01T06:28:58.496Z error client http.error 3319d75b-29aa-4194-bcdd-bc8bc616eba8 - HTTP 500 {"method":"GET","url":"http://localhost:3002/api/v1/data/suppliers","status":500}
 ```
 
 ## Decisions
@@ -88,6 +97,35 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - D18 · 781 · none · behaviour: the dropdown reveals itself one animation frame after its first render, so a popup that re-places on resize has done so before the measurement — reverse: call revealBelow directly inside afterNextRender
 - D19 · 781 · none · behaviour: the row menu's gap to its row is now the shared 8 px (PLACEMENT_GAP_PX) instead of its own 4 px — reverse: pass a gap option to placeInViewport for the row menu
 - D20 · 781 · none · behaviour: revealBelow treats the phone's bottom tab bar (.bottom-nav) as the page's visible bottom while it shows, so a revealed list is not left under it — reverse: use the window height only
+- D21 · 781 · none · behaviour: on a phone the page's visible bottom is the top of the fixed bottom tab bar (--bottom-bar-h), so a revealed list is not left under the bar; the plan only said 'never past the window's height'. Reverse: drop bottomBarHeight() in viewport-placement.util.ts.
+- D22 · 781 · none · behaviour: a list that is the last thing in its scroll area ends flush with the area's bottom and is not capped when only some of the 8 px margin is missing. Reverse: cap whenever any of the margin is missing.
+- D23 · 781 · none · behaviour: a list is scrolled into view once, two frames after it opens (so a popup that re-places itself has settled); rows that arrive later, as from a server search, do not scroll again. Reverse: watch the list's size and call revealBelow again.
+- D24 · 781 · none · behaviour: the row menu now sits 8 px from its row (placeInViewport's gap) instead of 4 px. Reverse: add a gap option to placeInViewport.
+- D25 · 782 · none · behaviour: on the import page, the back arrow label and summary link say «חזרה» instead of «חזרה למלאי» when they lead somewhere other than the inventory list — reverse: bind import_back_to_inventory again
+- D26 · 782 · none · behaviour: the front-desk venues button also has c-btn-ghost so it looks pressable without link styling — reverse: drop that class
+- D27 · 782 · none · behaviour: the front-desk kept work includes hours rows, closed dates, FAQ rows and the open baseline group, not only form.getRawValue(), so typed answers are not lost — reverse: keep only the form value
+- D28 · 782 · none · behaviour: the recipe builder also keeps the 'yield typed by hand' flag so a returned preparation yield is not recalculated — reverse: drop the ':yield-manual' draft
+- D29 · 782 · none · behaviour: kept work not collected by save or back stays in memory (also across a sign-out without reload) and is restored the next time that same page opens — reverse: clear drafts on sign-out or on any other navigation
+- D30 · 782 · none · seen: src/app/app.routes.ts:37 — venues need the events module, so a front-desk-only business pressing the new add-venue button is redirected away (the old venues link hit the same guard)
+- D31 · 782 · none · seen: docs/brain/inventory.md:126 — leave-and-return still says the return helper is 'to be added'
+- D32 · 782 · none · seen: src/app/core/services/breadcrumbs.md:20 — the return-to.service.ts description does not mention leaveFor, goBack or drafts
+- D33 · 782 · none · removes: a returnUrl on the welcome page that holds '://' or a backslash anywhere now lands on the dashboard (approved in answer 782-1) — reverse: pass the raw query value to safeReturnUrl again
+- D34 · 782 · none · behaviour: on import, the back arrow label and the summary link read «חזרה» instead of «חזרה למלאי» when they lead somewhere other than the inventory list — reverse: bind import_back_to_inventory again
+- D35 · 782 · none · behaviour: the front-desk venues button also wears c-btn-ghost so it still looks pressable — reverse: drop that class
+- D36 · 782 · none · behaviour: the recipe builder keys its kept work on the page address without ?addedProduct=, so it is found after a product save — reverse: key it on here() unchanged
+- D37 · 782 · none · behaviour: the recipe builder also keeps the 'yield typed by hand' flag and the stored record's master id, type and saved portions across the trip — reverse: keep only buildRecipeFromForm()
+- D38 · 782 · none · behaviour: the front-desk draft also keeps the hours rows, closed dates, FAQ rows and the open state of the baseline group — reverse: keep only form.getRawValue()
+- D39 · 782 · none · behaviour: a menu saved for the first time passes its own returnUrl to the designer, because router.url does not change on replaceState — reverse: drop the passed queryParams.returnUrl in menu-intelligence.page.ts
+- D40 · 782 · none · behaviour: on import, the back arrow's label and the summary link read «חזרה» instead of «חזרה למלאי» when they lead somewhere other than the inventory list — reverse: bind import_back_to_inventory again
+- D41 · 782 · none · behaviour: the front-desk venues button also wears c-btn-ghost, so it still looks pressable without link styling — reverse: drop that class
+- D42 · 782 · none · behaviour: a returnUrl on the welcome page that holds :// or a backslash anywhere now lands on the dashboard (as question 782-1 stated) — reverse: pass the raw query value to safeReturnUrl again
+- D43 · 783 · none · behaviour: the client form uses the popup frame's question only when the host's own template frames it (host: true). Inside the client picker (new inquiry, new request) its Cancel still steps back at once, because the outer frame would close the whole new-request popup — reverse: drop `host: true` in client-form.component.ts
+- D44 · 783 · none · behaviour: the new-inquiry popup does not ask while its add-client view shows, since Escape there is only a step back — reverse: bind [hasChanges]="hasChanges_()" in new-inquiry-dialog.component.html
+- D45 · 783 · none · behaviour: leaving the metadata page also asks the plain leave question for a logistics or AI-model draft, because the route guard calls confirmLeave() and counting in hasRealChanges() alone would not ask; with a coefficient draft too, two questions come in turn — reverse: return only the coefficients' confirmLeave()
+- D46 · 783 · none · behaviour: a click inside any popup no longer counts as a click outside the open quick-edit row, so answering the discard question does not ask again — reverse: remove the POPUP_SELECTOR line in onAccordionClickOutside
+- D47 · 783 · none · behaviour: the cook-view step undo does nothing once edit mode was entered again, because the rebuilt form already holds the saved step — reverse: drop the workflowResetTrigger_ check in removeWorkflowItem
+- D48 · 783 · none · behaviour: no reload or tab-close warning was added to the client profile (not in the plan) — reverse: call warnBeforeUnload with hasRealChanges()
+- D49 · 783 · none · seen: src/app/shared/client-picker/client-picker.component.html:2 — the add-client view inside a popup drops a typed name or phone on Cancel or Escape without asking (new inquiry, new request); the picker is outside this plan's scope
 
 ## Run notes
 
@@ -125,6 +163,31 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - FINAL: same tree as plan 780's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch
 - make this a default? reloading a list that is already shown also hides its rows until the answer arrives, because the load goes to 'loading' first (A1, A3) — reverse: set 'loading' in loadInitialData() only while the stat (trigger: list) — reply: default yes run-list
 - make this a default? the unexpected-error toast is raised inside untracked(), so an error thrown while a computed is read can still show it — reverse: remove the wrapper in global-error.handler.ts (trigger: destructive-action) — reply: default yes run-destructive-action
+- 781: the folder foodVibe1.0-orch-cleanup-w1-781 was installed (root, scripts, server)
+- 781: builder left undone (round 0): 781-1: written, not run
+- 782: the folder foodVibe1.0-orch-cleanup-w1-782 was installed (root, scripts, server)
+- 782: builder left undone (round 0): [auto] single-helper git grep: not met, welcome/welcome.page.ts:37 is outside the scope; [human] items: not checked, they are the Human's
+- 782: parked: nothing to save (nothing uncommitted)
+- 782: ask 782-1 (scope, the Human or the advisor answers): May welcome.page.ts read returnUrl through the helper, as safeReturnUrl(returnTo.backUrl(route, '')), so the plan's grep passes? safeReturnUrl and its dashboard fallback stay, but a returnUrl containing '://' or a backslash anywhere would then land on the dashboard.
+- 782: decided without the Human: advisor · scope: ask 782-1 ("May welcome.page.ts read returnUrl through the helper, as safeReturnUrl(returnTo.backUrl(route, '')), so the plan's grep passes? safeReturnUrl and its dashboard") answered: approved: src/app/pages/welcome/welcome.page.ts
+- 782: ask 782-1 answered by the advisor: approved: src/app/pages/welcome/welcome.page.ts
+- 782: scope of plan 782 extended on orch/cleanup-w1 by the answer to 782-1: src/app/pages/welcome/welcome.page.ts
+- 782: resumed from park/cleanup-w1-782: round 0, tier build, after: asking 782-1: replan needed: ESCALATE: scope — `git grep -nE "safeUrl\(|queryParamMap.get\('returnUrl'\)" -- 'src/app/**/*.ts' ':!*.spec.ts'` also lists src/app
+- 782: the folder foodVibe1.0-orch-cleanup-w1-782 was installed (root, scripts, server)
+- 782: builder left undone (round 1): rev-1: not fixed; it needs src/app/pages/menu-design/menu-design-list.page.ts, which is outside the scope; CHECKS other than plan-ledger-check: not run this round, because no code changed and the round stopped on the scope question
+- 782: parked: nothing to save (nothing uncommitted)
+- 782: ask 782-2 (scope, the Human or the advisor answers): May menu-design-list.page.ts pass a safe returnUrl (read through ReturnToService) on to the new-design and edit-design pages, so that a menu on the plain look gets the chef back after save or cancel?
+- 782: decided without the Human: advisor · scope: ask 782-2 ("May menu-design-list.page.ts pass a safe returnUrl (read through ReturnToService) on to the new-design and edit-design pages, so that a menu on the plain look g") answered: approved: src/app/pages/menu-design/menu-design-list.page.ts
+- 782: ask 782-2 answered by the advisor: approved: src/app/pages/menu-design/menu-design-list.page.ts
+- 782: scope of plan 782 extended on orch/cleanup-w1 by the answer to 782-2: src/app/pages/menu-design/menu-design-list.page.ts
+- 782: resumed from park/cleanup-w1-782: round 1, tier build, after: asking 782-2: ESCALATE scope: ESCALATE: scope src/app/pages/menu-design/menu-design-list.page.ts — the designs list drops returnUrl in onNew() and onEdit(), so
+- 782: the folder foodVibe1.0-orch-cleanup-w1-782 was installed (root, scripts, server)
+- 783: the folder foodVibe1.0-orch-cleanup-w1-783 was installed (root, scripts, server)
+- 783: builder left undone (round 0): [ui] clients list, add client, type a name, Cancel, stay: written, not run
+- FINAL: same tree as plan 783's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch
+- make this a default? on a phone the page's visible bottom is the top of the fixed bottom tab bar (--bottom-bar-h), so a revealed list is not left under the bar; the plan only said 'never past the window's height'. Reverse (trigger: list) — reply: default yes run-list
+- make this a default? the front-desk kept work includes hours rows, closed dates, FAQ rows and the open baseline group, not only form.getRawValue(), so typed answers are not lost — reverse: keep only the form value (trigger: editable-form) — reply: default yes run-editable-form
+- make this a default? kept work not collected by save or back stays in memory (also across a sign-out without reload) and is restored the next time that same page opens — reverse: clear drafts on sign-out or on any other n (trigger: screen) — reply: default yes run-screen
 
 ## Models per agent
 
@@ -134,29 +197,48 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - 780 reviewer: sonnet
 - 781 builder: sonnet
 - 781 reviewer: sonnet
-- 781 builder fix: sonnet
-- 781 judgment builder: opus
+- 782 builder: sonnet
+- 782 reviewer: sonnet
+- 783 builder: sonnet
+- 783 reviewer: sonnet
 
 ## What only the Human can do
 
 ### Removed behaviour — check before merging the PR
 
 1. 780: D7 removes: while a popup is busy (AI request, saving or AI fill) its Cancel / X now do nothing and give no reason, where before they closed it at once (AI recipe, AI product, AI menu, quick add product, unit creator, new request), because the plan has requestClose() respect dismissible — reverse: let requestClose() emit dismissed while the popup is not dismissible — open the screen; accept: decisions: ok · keep it: D7 ✗ restore
+2. 782: D33 removes: a returnUrl on the welcome page that holds '://' or a backslash anywhere now lands on the dashboard (approved in answer 782-1) — reverse: pass the raw query value to safeReturnUrl again — open the screen; accept: decisions: ok · keep it: D33 ✗ restore
 
 ### The plans' [human] items (no UI check ran)
 
-2. 779: `e2e/ui/779-1.spec.ts` — `/suppliers/list` with every `/api/v1/data/suppliers` request answered 500: the page — a [ui] card no script could check and the browser step was off; on a page not named
-3. 779: `e2e/ui/779-2.spec.ts` — `/inventory/list` with every `/api/v1/data/products` request answered 500: the same — a [ui] card no script could check and the browser step was off; on a page not named
-4. 780: `e2e/ui/780-1.spec.ts`: inventory list → open quick add product → type a name → press Cancel → the — a [ui] card no script could check and the browser step was off; on a page not named
-5. 779 A failed load says so and offers a retry, on every list: the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page
-6. 779 A failed load says so and offers a retry, on every list: Card: any list page with the server running normally · open it · the list loads as before; no error message
-7. 780 Cancel and X ask before throwing away changes, the same as Escape: Quick add product, AI recipe, new unit · type something, then press Cancel, then try the X · each time a
-8. 780 Cancel and X ask before throwing away changes, the same as Escape: the page with the delete button · press delete, then cancel · a confirmation appears and nothing is removed
-9. 780 Cancel and X ask before throwing away changes, the same as Escape: any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it
+3. 779: `e2e/ui/779-1.spec.ts` — `/suppliers/list` with every `/api/v1/data/suppliers` request answered 500: the page — a [ui] card no script could check and the browser step was off; on a page not named
+4. 779: `e2e/ui/779-2.spec.ts` — `/inventory/list` with every `/api/v1/data/products` request answered 500: the same — a [ui] card no script could check and the browser step was off; on a page not named
+5. 780: `e2e/ui/780-1.spec.ts`: inventory list → open quick add product → type a name → press Cancel → the — a [ui] card no script could check and the browser step was off; on a page not named
+6. 779 A failed load says so and offers a retry, on every list: the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page
+7. 779 A failed load says so and offers a retry, on every list: Card: any list page with the server running normally · open it · the list loads as before; no error message
+8. 780 Cancel and X ask before throwing away changes, the same as Escape: Quick add product, AI recipe, new unit · type something, then press Cancel, then try the X · each time a
+9. 780 Cancel and X ask before throwing away changes, the same as Escape: the page with the delete button · press delete, then cancel · a confirmation appears and nothing is removed
+10. 780 Cancel and X ask before throwing away changes, the same as Escape: any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it
+11. 781 Dropdown lists open straight down and the page makes room; small menus never cut off: any form with a dropdown on a field near the bottom of the screen · open the dropdown · the page scrolls down a little and the whole list shows right under the field, as wide as the field; nothing opens above the field or to its side
+12. 781 Dropdown lists open straight down and the page makes room; small menus never cut off: The same, concretely: the base unit on the product form, and a unit on the last ingredient row of the
+13. 781 Dropdown lists open straight down and the page makes room; small menus never cut off: The same inside a popup: on the recipe builder, open the missing-prices box (the cost chip) and open its
+14. 781 Dropdown lists open straight down and the page makes room; small menus never cut off: any page with a small floating box · open it on a row near the top and on a row near the bottom of the screen · it is as wide as its text, sits right above or below the row, and is never cut off
+15. 781 Dropdown lists open straight down and the page makes room; small menus never cut off: The same, concretely: the product list's ⋮ on the first and on the last row, and the cook view's export
+16. 781 Dropdown lists open straight down and the page makes room; small menus never cut off: any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it
+17. 781 Dropdown lists open straight down and the page makes room; small menus never cut off: The same, concretely: Tab to a product row's ⋮, press Enter, press Escape — the ring is back on the ⋮.
+18. 782 Come back to where I was (leave-and-return everywhere): the stock count · from a no-match line press add new product · the product form opens with the name filled in, no confirm popup; save or back returns to the count with its numbers kept
+19. 782 Come back to where I was (leave-and-return everywhere): Recipe builder round trip: open a recipe with an incomplete product, change an amount, open the product's
+20. 782 Come back to where I was (leave-and-return everywhere): Dashboard round trips: on the dashboard press add product, then save · you are back on the dashboard. Do the
+21. 782 Come back to where I was (leave-and-return everywhere): Menu → designer: on a saved menu press the designer button, then save the design · you are back on the same menu, not the designs list.
+22. 782 Come back to where I was (leave-and-return everywhere): Venue edit from its page: open a venue's page, press edit, then cancel · you are back on that venue's page, not the venues list.
+23. 782 Come back to where I was (leave-and-return everywhere): Invoices → import: on the invoices list press scan new, then the back arrow · you are back on the invoices list.
+24. 783 Every popup and panel knows when it holds changes, and the last two line removals get an undo: New client, edit client, knowledge answer, new inquiry, a platform dialog · type something, then press
+25. 783 Every popup and panel knows when it holds changes, and the last two line removals get an undo: Recipe builder · open a product's quick edit inside an ingredient row, change the price, press Cancel · the
+26. 783 Every popup and panel knows when it holds changes, and the last two line removals get an undo: Metadata page · change a coefficient (or reorder AI models, or edit a logistics item) and press its
+27. 783 Every popup and panel knows when it holds changes, and the last two line removals get an undo: the page with the delete button · press delete, then cancel · a confirmation appears and nothing is removed
+28. 783 Every popup and panel knows when it holds changes, and the last two line removals get an undo: the form's page · change one field, then follow a link out of the page · a question asks whether to leave or stay
+29. 783 Every popup and panel knows when it holds changes, and the last two line removals get an undo: any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it
 
-- Decide on 781: review STOP: major src/app/core/utils/viewport-placement.util.ts:92 P0: a dropdown list in a fixed popup that does not scroll is neither scrolled nor height-capped (fix rounds used: 2 of 2) — needs the Human — ask 781-1 answered: park (by the advisor)
-- Decide on 782: shares files with parked 781
-- Decide on 783: shares files with parked 781
 - Review and merge the run branch (PowerShell, one line each):
 
 ```powershell
@@ -166,4 +248,4 @@ gh pr create --base main --head orch/cleanup-w1 --title "Orchestrator run cleanu
 
 Context added by learning: 3.8k chars across 6 roles
 
-Trend (last 3 runs): ✗ per plan 0 → 0 → - · fix rounds per plan 1 → 0 → 0.4 · parked 0 → 0 → 1
+Trend (last 3 runs): ✗ per plan 0 → 0 → - · fix rounds per plan 1 → 0 → 0.2 · parked 0 → 0 → 0
