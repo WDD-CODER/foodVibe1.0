@@ -23,13 +23,15 @@ import { UserMsgService } from '@services/user-msg.service'
 import { TranslationService } from '@services/translation.service'
 import { LoggingService } from '@services/logging.service'
 import { ConfirmModalService } from '@services/confirm-modal.service'
+import { AddSupplierFlowService } from '@services/add-supplier-flow.service'
 import { Product, ProductSource } from '@models/product.model'
+import { Supplier } from '@models/supplier.model'
 import { getEffectivePrice, getSupplierIds } from '@utils/product-source.util'
 import { isProductNameTaken } from 'src/app/core/utils/product-name-error.util'
 import { SelectOnFocusDirective } from '@directives/select-on-focus.directive'
 import { ModalShellComponent } from '../modal-shell/modal-shell.component'
-import { DisabledWhyDirective } from '../tooltip/disabled-why.directive'
 import { NumberBoxDirective } from '@directives/number-box.directive'
+import { ChipSearchDropdownComponent } from '../chip-search-dropdown/chip-search-dropdown.component'
 
 @Component({
   selector: 'app-quick-edit-product-panel',
@@ -42,7 +44,7 @@ import { NumberBoxDirective } from '@directives/number-box.directive'
     TranslatePipe,
     CustomSelectComponent,
     SelectOnFocusDirective,
-    DisabledWhyDirective
+    ChipSearchDropdownComponent
   ],
   templateUrl: './quick-edit-product-panel.component.html',
   styleUrl: './quick-edit-product-panel.component.scss',
@@ -60,6 +62,7 @@ export class QuickEditProductPanelComponent {
   private readonly userMsg = inject(UserMsgService)
   private readonly translation = inject(TranslationService)
   private readonly logging = inject(LoggingService)
+  private readonly addSupplierFlow = inject(AddSupplierFlowService)
 
   // INPUTS / OUTPUTS
   product = input.required<Product>()
@@ -74,6 +77,7 @@ export class QuickEditProductPanelComponent {
   protected name = signal('')
   protected baseUnit_ = signal('')
   protected category = signal('')
+  /** What the price box shows: the marked supplier's price, or the general price when no chip is marked. */
   protected price_ = signal(0)
   protected selectedSupplierIds_ = signal<string[]>([])
   protected error_ = signal<string | null>(null)
@@ -85,15 +89,18 @@ export class QuickEditProductPanelComponent {
   /** True once the fields were filled from the product (plan 785): before that the required input must not be read. */
   private readonly isFilled_ = signal(false)
 
-  /** 2+ suppliers each have their own price: the price box follows the supplier chip picked (none = all, the lowest, read-only). */
-  protected ownPrices_ = computed(() => (this.product().sources ?? []).filter((s) => s.supplierId).length > 1)
+  /** The marked supplier chip (plan 787): the price box shows and saves its price; null = the general price. */
   protected focusId_ = signal<string | null>(null)
   /** Prices typed per supplier, only those that differ from the saved one. */
-  protected ownEdits_ = signal<Record<string, number>>({})
-  protected priceLocked_ = computed(() => this.ownPrices_() && this.focusId_() === null)
+  private readonly ownEdits_ = signal<Record<string, number>>({})
+  /** The general price typed with no chip marked; null while it is as loaded. */
+  private readonly generalEdit_ = signal<number | null>(null)
+  /** The product's suppliers (as picked in the panel), shown as chips. */
   protected ownSuppliers_ = computed(() => {
-    const ids = (this.product().sources ?? []).map((s) => s.supplierId).filter(Boolean)
-    return this.suppliers_().filter((s) => ids.includes(s._id))
+    const all = this.suppliers_()
+    return this.selectedSupplierIds_()
+      .map((id) => all.find((s) => s._id === id))
+      .filter((s): s is Supplier => !!s)
   })
 
   protected isDirty_ = computed(() => {
@@ -104,8 +111,10 @@ export class QuickEditProductPanelComponent {
       this.name() !== (p.nameHebrew ?? '') ||
       this.baseUnit_() !== (p.baseUnit ?? '') ||
       this.category() !== (p.categories?.[0] ?? '') ||
-      (this.ownPrices_() ? Object.keys(this.ownEdits_()).length > 0 : this.price_() !== getEffectivePrice(p)) ||
-      suppliersSorted !== originalSuppliersSorted
+      suppliersSorted !== originalSuppliersSorted ||
+      this.focusId_() !== null ||
+      this.generalEdit_() !== null ||
+      this.selectedSupplierIds_().some((id) => id in this.ownEdits_())
     )
   })
 
@@ -122,7 +131,12 @@ export class QuickEditProductPanelComponent {
 
   protected categoryOptions_ = computed(() => this.categories().map((c) => ({ value: c, label: c })))
 
-  protected supplierOptions_ = computed(() => this.suppliers_().map((s) => ({ value: s._id, label: s.nameHebrew })))
+  /** Every supplier is listed in the search field; the product's own ones carry a tick, and picking one removes it. */
+  protected supplierIds_ = computed(() => this.suppliers_().map((s) => s._id))
+  protected readonly supplierLabel_ = (id: string): string => {
+    const name = this.suppliers_().find((s) => s._id === id)?.nameHebrew ?? id
+    return this.selectedSupplierIds_().includes(id) ? `${name} ✓` : name
+  }
 
   constructor() {
     // Pre-fill fields whenever the product input changes
@@ -131,9 +145,10 @@ export class QuickEditProductPanelComponent {
       this.name.set(p.nameHebrew ?? '')
       this.baseUnit_.set(p.baseUnit ?? '')
       this.category.set(p.categories?.[0] ?? '')
-      this.price_.set(getEffectivePrice(p))
+      this.price_.set(this.loadedGeneralPrice_(p))
       this.focusId_.set(null)
       this.ownEdits_.set({})
+      this.generalEdit_.set(null)
       this.selectedSupplierIds_.set([...getSupplierIds(p)])
       this.error_.set(null)
       this.isSubmitting_.set(false)
@@ -156,35 +171,87 @@ export class QuickEditProductPanelComponent {
     })
   }
 
-  /** Pick the supplier whose price the box shows; null = «all» (the default). */
-  protected onFocusSupplier(id: string | null): void {
-    const next = id
-    this.focusId_.set(next)
-    const src = (this.product().sources ?? []).find((x) => x.supplierId === next)
-    this.price_.set(next && src ? (this.ownEdits_()[next] ?? src.price) : getEffectivePrice(this.product()))
+  /** Mark a supplier chip to price it; the marked chip again clears the mark (back to the general price). */
+  protected onMarkSupplier(id: string): void {
+    this.mark_(this.focusId_() === id ? null : id)
   }
 
   protected onPriceInput(value: number): void {
     this.price_.set(value)
+    const price = Math.max(0, Number(value) || 0)
     const id = this.focusId_()
-    if (!id) return
-    const saved = (this.product().sources ?? []).find((x) => x.supplierId === id)?.price
-    const { [id]: _drop, ...rest } = this.ownEdits_()
-    this.ownEdits_.set(Number(value) === saved ? rest : { ...rest, [id]: Math.max(0, Number(value) || 0) })
-  }
-
-  protected onSupplierChange(val: string): void {
-    if (this.focusId_() === val) this.onFocusSupplier(null)
-    const current = this.selectedSupplierIds_()
-    if (current.includes(val)) {
-      this.selectedSupplierIds_.set(current.filter((id) => id !== val))
-    } else {
-      this.selectedSupplierIds_.set([...current, val])
+    if (!id) {
+      this.generalEdit_.set(price === this.loadedGeneralPrice_(this.product()) ? null : price)
+      return
     }
+    const { [id]: _drop, ...rest } = this.ownEdits_()
+    this.ownEdits_.set(price === this.savedSupplierPrice_(id) ? rest : { ...rest, [id]: price })
   }
 
-  protected isSupplierSelected(id: string): boolean {
-    return this.selectedSupplierIds_().includes(id)
+  /** A pick in the search field: a supplier the product has is removed (its mark clears), any other is added. */
+  protected onSupplierPicked(id: string): void {
+    if (!this.selectedSupplierIds_().includes(id)) {
+      this.addSupplier_(id)
+      return
+    }
+    if (this.focusId_() === id) this.mark_(null)
+    this.selectedSupplierIds_.update((ids) => ids.filter((other) => other !== id))
+  }
+
+  /** «Add new supplier», as on the product page: the shared flow, then the new supplier joins the product. */
+  protected async onAddNewSupplier(typedName: string): Promise<void> {
+    const supplier = await this.addSupplierFlow.open(typedName)
+    if (supplier?._id) this.addSupplier_(supplier._id)
+  }
+
+  private addSupplier_(id: string): void {
+    this.selectedSupplierIds_.update((ids) => (ids.includes(id) ? ids : [...ids, id]))
+  }
+
+  private mark_(id: string | null): void {
+    this.focusId_.set(id)
+    this.price_.set(
+      id
+        ? (this.ownEdits_()[id] ?? this.savedSupplierPrice_(id))
+        : (this.generalEdit_() ?? this.loadedGeneralPrice_(this.product()))
+    )
+  }
+
+  private savedSupplierPrice_(id: string): number {
+    return (this.product().sources ?? []).find((s) => s.supplierId === id)?.price ?? 0
+  }
+
+  /** The general (no-supplier) price of the loaded product; without one, the price the app costs it at. */
+  private loadedGeneralPrice_(product: Product): number {
+    return this.generalSource_(product)?.price ?? getEffectivePrice(product)
+  }
+
+  private generalSource_(product: Product): ProductSource | undefined {
+    return (product.sources ?? []).find((s) => !s.supplierId && s.price > 0)
+  }
+
+  /**
+   * Each supplier keeps its own price and gets only what was typed while its chip was marked (a new one starts
+   * unpriced). The price typed with no chip marked is the general price. Removing the last priced supplier keeps
+   * the product's price as the general one.
+   */
+  private sourcesToSave_(): ProductSource[] {
+    const product = this.product()
+    const existing = product.sources ?? []
+    const ids = this.selectedSupplierIds_()
+    const named: ProductSource[] = ids.map((supplierId) => {
+      const was = existing.find((s) => s.supplierId === supplierId)
+      const price = this.ownEdits_()[supplierId] ?? was?.price ?? 0
+      return { supplierId, price, addedBy: was?.addedBy, addedAt: was?.addedAt ?? Date.now() }
+    })
+    const typed = this.generalEdit_()
+    const kept = this.generalSource_(product)
+    if (typed === null && kept) return [...named, kept]
+    const isPriceLost =
+      !named.some((s) => s.price > 0) &&
+      existing.some((s) => s.supplierId && s.price > 0 && !ids.includes(s.supplierId))
+    const general = typed ?? (isPriceLost ? this.loadedGeneralPrice_(product) : 0)
+    return general > 0 ? [...named, { supplierId: '', price: general, addedAt: Date.now() }] : named
   }
 
   protected async onSave(): Promise<void> {
@@ -210,28 +277,13 @@ export class QuickEditProductPanelComponent {
     this.error_.set(null)
 
     const category = this.category().trim()
-    const price = Math.max(0, Number(this.ownPrices_() ? getEffectivePrice(this.product()) : this.price_()) || 0)
-    const supplierIds = this.selectedSupplierIds_()
-    const existingSources = this.product().sources ?? []
-    let sources: ProductSource[]
-    if (supplierIds.length > 0) {
-      // The box is the price of a single supplier: with 2+ saved suppliers each keeps its own, a new one gets the box price.
-      const keepOwn = existingSources.filter((s) => s.supplierId).length > 1
-      sources = supplierIds.map((sid) => {
-        const existing = existingSources.find((s) => s.supplierId === sid)
-        const own = keepOwn && existing ? (this.ownEdits_()[sid] ?? existing.price) : price
-        return { supplierId: sid, price: own, addedBy: existing?.addedBy, addedAt: existing?.addedAt ?? Date.now() }
-      })
-    } else {
-      sources = price > 0 ? [{ supplierId: '', price, addedAt: Date.now() }] : []
-    }
 
     const updated: Product = {
       ...this.product(),
       nameHebrew: name,
       baseUnit: baseUnit,
       categories: category ? [category] : [],
-      sources
+      sources: this.sourcesToSave_()
     }
 
     try {

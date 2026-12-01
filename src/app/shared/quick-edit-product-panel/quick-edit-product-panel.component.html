@@ -1,22 +1,5 @@
 <div class="inline-edit-panel" [class.closing]="closing()" dir="rtl">
-  <div class="qep__title-row">
-    <h3 class="inline-edit-title">{{ product().nameHebrew }}</h3>
-    <!-- Which supplier's price the box shows (2+ priced suppliers); «all» is the default -->
-    @if (ownPrices_()) {
-      <div class="c-chip-group">
-        <label class="c-chip c-chip--toggle">
-          <input type="radio" name="qep-focus" [checked]="focusId_() === null" (change)="onFocusSupplier(null)" />
-          <span>{{ 'all' | translatePipe }}</span>
-        </label>
-        @for (s of ownSuppliers_(); track s._id) {
-          <label class="c-chip c-chip--toggle">
-            <input type="radio" name="qep-focus" [checked]="focusId_() === s._id" (change)="onFocusSupplier(s._id)" />
-            <span>{{ s.nameHebrew }}</span>
-          </label>
-        }
-      </div>
-    }
-  </div>
+  <h3 class="inline-edit-title">{{ product().nameHebrew }}</h3>
 
   <div class="inline-edit-section">
     <div class="inline-edit-grid">
@@ -71,9 +54,7 @@
           [class.input--highlight]="tier() === 'incomplete'"
           min="0"
           step="0.01"
-          [appDisabledWhy]="priceLocked_() ? ('why_shared_pick_supplier_for_price' | translatePipe) : null"
-          [ngModel]="priceLocked_() ? null : price_()"
-          [placeholder]="priceLocked_() ? price_().toString() : ''"
+          [ngModel]="price_()"
           (ngModelChange)="onPriceInput($any($event))"
           (keydown.enter)="$event.preventDefault(); onSave()"
           name="buy_price_global_"
@@ -95,17 +76,28 @@
       </div>
     </div>
 
-    <!-- Suppliers -->
-    <div class="c-chip-group">
-      @for (s of suppliers_(); track s._id) {
-        <label class="c-chip c-chip--toggle">
-          <input type="checkbox" [checked]="isSupplierSelected(s._id)" (change)="onSupplierChange(s._id)" />
-          <span>{{ s.nameHebrew }}</span>
-        </label>
-      } @empty {
-        <span class="qep__no-suppliers">{{ 'no_suppliers' | translatePipe }}</span>
-      }
-    </div>
+    <!-- Suppliers: the product's own as chips (mark one to price it); the search adds or removes any supplier -->
+    @if (ownSuppliers_().length) {
+      <div class="c-chip-group" role="group" [attr.aria-label]="'supplier' | translatePipe">
+        @for (s of ownSuppliers_(); track s._id) {
+          <label class="c-chip c-chip--toggle">
+            <input type="checkbox" [checked]="focusId_() === s._id" (change)="onMarkSupplier(s._id)" />
+            <span>{{ s.nameHebrew }}</span>
+          </label>
+        }
+      </div>
+    }
+    <app-chip-search-dropdown
+      [options]="supplierIds_()"
+      [displayFn]="supplierLabel_"
+      [placeholder]="'choose_supplier' | translatePipe"
+      [noOptionsLabel]="'no_suppliers' | translatePipe"
+      addNewLabelKey="add_new_supplier"
+      [allowTypedAdd]="true"
+      [showAddNewAlways]="true"
+      (add)="onSupplierPicked($event)"
+      (addNew)="onAddNewSupplier($event)"
+    />
   </div>
 
   <!-- Error -->

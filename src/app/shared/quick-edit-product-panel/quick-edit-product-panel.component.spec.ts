@@ -1,4 +1,4 @@
-import { Component } from '@angular/core'
+import { Component, signal } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { By } from '@angular/platform-browser'
 import { provideHttpClient } from '@angular/common/http'
@@ -11,7 +11,11 @@ import { ConfirmModalService, type ConfirmModalResult } from '@services/confirm-
 import { ProductDataService } from '@services/product-data.service'
 import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
-import type { Product } from '@models/product.model'
+import { AddSupplierFlowService } from '@services/add-supplier-flow.service'
+import { KitchenStateService } from '@services/kitchen-state.service'
+import { MetadataRegistryService } from '@services/metadata-registry.service'
+import { UnitRegistryService } from '@services/unit-registry.service'
+import type { Product, ProductSource } from '@models/product.model'
 
 const product = { _id: 'p1', nameHebrew: 'בצל', baseUnit: 'kg', categories: [], sources: [] } as unknown as Product
 
@@ -30,7 +34,8 @@ describe('QuickEditProductPanelComponent (plan 783)', () => {
         { provide: ConfirmModalService, useValue: { openTernary } },
         { provide: ProductDataService, useValue: { updateProduct } },
         { provide: TranslationService, useValue: { translate: (k: string) => k, resolveUnit: (k: string) => k } },
-        { provide: UserMsgService, useValue: { onSetSuccessMsg: () => {} } }
+        { provide: UserMsgService, useValue: { onSetSuccessMsg: () => {} } },
+        { provide: AddSupplierFlowService, useValue: {} }
       ]
     }).compileComponents()
   })
@@ -122,5 +127,234 @@ describe('QuickEditProductPanelComponent (plan 783)', () => {
     ;(host.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('.inline-edit-actions .c-btn-ghost')!.click()
     expect(requestClose).toHaveBeenCalledTimes(1)
     expect(openTernary).not.toHaveBeenCalled()
+  })
+})
+
+describe('QuickEditProductPanelComponent suppliers (plan 787)', () => {
+  const suppliers = signal([
+    { _id: 'a', nameHebrew: 'אבי' },
+    { _id: 'b', nameHebrew: 'בני' },
+    { _id: 'c', nameHebrew: 'גדי' }
+  ])
+  let updateProduct: jasmine.Spy
+  let openAddSupplier: jasmine.Spy
+  let fixture: ComponentFixture<QuickEditProductPanelComponent>
+
+  beforeEach(async () => {
+    updateProduct = jasmine.createSpy('updateProduct').and.resolveTo()
+    openAddSupplier = jasmine.createSpy('open').and.resolveTo(null)
+    await TestBed.configureTestingModule({
+      imports: [QuickEditProductPanelComponent, LucideAngularModule.pick(TEST_LUCIDE_ICONS)],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: ConfirmModalService, useValue: {} },
+        { provide: ProductDataService, useValue: { updateProduct } },
+        { provide: TranslationService, useValue: { translate: (k: string) => k, resolveUnit: (k: string) => k } },
+        { provide: UserMsgService, useValue: { onSetSuccessMsg: () => {} } },
+        { provide: AddSupplierFlowService, useValue: { open: openAddSupplier } },
+        { provide: KitchenStateService, useValue: { suppliers_: suppliers } },
+        { provide: UnitRegistryService, useValue: { allUnitKeys_: signal(['kg']) } },
+        { provide: MetadataRegistryService, useValue: { allCategories_: signal([]) } }
+      ]
+    }).compileComponents()
+  })
+
+  const src = (supplierId: string, price: number): ProductSource => ({ supplierId, price, addedAt: 1 })
+  const root = (): HTMLElement => fixture.nativeElement as HTMLElement
+
+  function open(sources: ProductSource[]): void {
+    fixture = TestBed.createComponent(QuickEditProductPanelComponent)
+    fixture.componentRef.setInput('product', { ...product, sources })
+    fixture.componentRef.setInput('tier', 'incomplete')
+    fixture.detectChanges()
+  }
+
+  const chips = (): HTMLElement[] => Array.from(root().querySelectorAll<HTMLElement>('.c-chip--toggle'))
+  const chipNames = (): string[] => chips().map((c) => c.textContent!.trim())
+  const markedNames = (): string[] =>
+    chips()
+      .filter((c) => c.querySelector('input')!.checked)
+      .map((c) => c.textContent!.trim())
+
+  async function mark(name: string): Promise<void> {
+    chips()
+      .find((c) => c.textContent!.trim() === name)!
+      .querySelector('input')!
+      .click()
+    await settle()
+  }
+
+  async function settle(): Promise<void> {
+    fixture.detectChanges()
+    await fixture.whenStable()
+    fixture.detectChanges()
+  }
+
+  const priceBox = (): HTMLInputElement => root().querySelector<HTMLInputElement>('#qep-price')!
+
+  async function typePrice(value: string): Promise<void> {
+    priceBox().value = value
+    priceBox().dispatchEvent(new Event('input'))
+    await settle()
+  }
+
+  /** Opens the search list, optionally types, and returns its supplier rows (the add row left out). */
+  async function search(query = ''): Promise<HTMLElement[]> {
+    const input = root().querySelector<HTMLInputElement>('.csd-input')!
+    input.dispatchEvent(new Event('focus'))
+    input.value = query
+    input.dispatchEvent(new Event('input'))
+    await settle()
+    return Array.from(root().querySelectorAll<HTMLElement>('.dropdown-item:not(.dropdown-item--add-new)'))
+  }
+
+  async function pick(name: string): Promise<void> {
+    const rows = await search(name)
+    rows[0].click()
+    await settle()
+  }
+
+  async function save(): Promise<ProductSource[]> {
+    root().querySelector<HTMLButtonElement>('.inline-edit-actions .c-btn-primary:not(.qep__link)')!.click()
+    await settle()
+    return (updateProduct.calls.mostRecent().args[0] as Product).sources
+  }
+
+  const prices = (sources: ProductSource[]): [string, number][] => sources.map((s) => [s.supplierId, s.price])
+
+  it('shows chips only for the suppliers the product has, none marked', async () => {
+    open([src('a', 4), src('c', 6)])
+    await settle()
+    expect(chipNames()).toEqual(['אבי', 'גדי'])
+    expect(markedNames()).toEqual([])
+    expect(priceBox().value).toBe('4')
+    expect(fixture.componentInstance.hasChanges()).toBeFalse()
+  })
+
+  it('a product with no supplier shows only the search field', () => {
+    open([])
+    expect(chips().length).toBe(0)
+    expect(root().querySelector('app-chip-search-dropdown .csd-input')).not.toBeNull()
+    expect(root().querySelector('app-chip-search-dropdown .chipe')).toBeNull()
+  })
+
+  it('one chip at a time is marked, the box shows its price, and a second click clears the mark', async () => {
+    open([src('a', 4), src('b', 5)])
+    await mark('בני')
+    expect(markedNames()).toEqual(['בני'])
+    expect(priceBox().value).toBe('5')
+    expect(fixture.componentInstance.hasChanges()).withContext('marking counts as a change').toBeTrue()
+    await mark('אבי')
+    expect(markedNames()).toEqual(['אבי'])
+    expect(priceBox().value).toBe('4')
+    await mark('אבי')
+    expect(markedNames()).toEqual([])
+    expect(fixture.componentInstance.hasChanges()).toBeFalse()
+  })
+
+  it('marking a chip then saving writes the price to that supplier only', async () => {
+    open([src('a', 4), src('b', 5)])
+    await mark('בני')
+    await typePrice('7')
+    expect(prices(await save())).toEqual([
+      ['a', 4],
+      ['b', 7]
+    ])
+  })
+
+  it('saving with no chip marked writes the general price and leaves the supplier prices', async () => {
+    open([src('a', 4)])
+    await typePrice('9')
+    expect(prices(await save())).toEqual([
+      ['a', 4],
+      ['', 9]
+    ])
+  })
+
+  it('a product with no supplier saves the typed price as the general price', async () => {
+    open([src('', 3)])
+    await settle()
+    expect(priceBox().value).toBe('3')
+    await typePrice('8')
+    expect(prices(await save())).toEqual([['', 8]])
+  })
+
+  it('saving without touching the price writes no general price', async () => {
+    open([src('a', 4), src('b', 5)])
+    expect(prices(await save())).toEqual([
+      ['a', 4],
+      ['b', 5]
+    ])
+  })
+
+  it('lists every supplier in the search field, ticking the ones the product has', async () => {
+    open([src('a', 4)])
+    const rows = await search()
+    expect(rows.map((r) => r.textContent!.trim())).toEqual(['אבי ✓', 'בני', 'גדי'])
+    expect(root().querySelector('.dropdown-item--add-new')).not.toBeNull()
+  })
+
+  it('adding a supplier through the search field adds a chip, unpriced until it is marked and priced', async () => {
+    open([src('a', 4)])
+    await pick('בני')
+    expect(chipNames()).toEqual(['אבי', 'בני'])
+    expect(markedNames()).toEqual([])
+    expect(fixture.componentInstance.hasChanges()).toBeTrue()
+    expect(prices(await save())).toEqual([
+      ['a', 4],
+      ['b', 0]
+    ])
+  })
+
+  it('a supplier added to a product with only a general price keeps that price', async () => {
+    open([src('', 10)])
+    await pick('בני')
+    expect(prices(await save())).toEqual([
+      ['b', 0],
+      ['', 10]
+    ])
+  })
+
+  it('picking a selected supplier in the field removes it and clears its mark', async () => {
+    open([src('a', 4), src('b', 5)])
+    await mark('בני')
+    await pick('בני')
+    expect(chipNames()).toEqual(['אבי'])
+    expect(markedNames()).toEqual([])
+    expect(priceBox().value).toBe('4')
+    expect(prices(await save())).toEqual([['a', 4]])
+  })
+
+  it('a removed supplier picked again keeps its saved price', async () => {
+    open([src('a', 4), src('b', 5)])
+    await pick('בני')
+    await pick('בני')
+    expect(fixture.componentInstance.hasChanges()).toBeFalse()
+    expect(prices(await save())).toEqual([
+      ['a', 4],
+      ['b', 5]
+    ])
+  })
+
+  it('removing the only priced supplier keeps the price as the general price', async () => {
+    open([src('a', 4)])
+    await pick('אבי')
+    expect(chips().length).toBe(0)
+    expect(prices(await save())).toEqual([['', 4]])
+  })
+
+  it('"add new supplier" runs the product page flow with the typed name and adds the result', async () => {
+    openAddSupplier.and.callFake(async () => {
+      suppliers.update((list) => [...list, { _id: 'd', nameHebrew: 'דני' }])
+      return { _id: 'd', nameHebrew: 'דני' }
+    })
+    open([src('a', 4)])
+    await search('דני')
+    root().querySelector<HTMLElement>('.dropdown-item--add-new')!.click()
+    await settle()
+    expect(openAddSupplier).toHaveBeenCalledOnceWith('דני')
+    expect(chipNames()).toEqual(['אבי', 'דני'])
+    suppliers.update((list) => list.filter((s) => s._id !== 'd'))
   })
 })
