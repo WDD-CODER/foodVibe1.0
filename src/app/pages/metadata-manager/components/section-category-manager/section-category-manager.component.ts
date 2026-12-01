@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core'
+import { ChangeDetectionStrategy, Component, inject, OnInit, viewChild } from '@angular/core'
 import { MenuSectionCategoriesService } from '@services/menu-section-categories.service'
 import { MenuEventDataService } from '@services/menu-event-data.service'
 import { ConfirmModalService } from '@services/confirm-modal.service'
@@ -28,6 +28,16 @@ export class SectionCategoryManagerComponent implements OnInit {
   private readonly taxonomy = inject(TaxonomyStore)
 
   protected readonly categories = this.sectionCategories.sectionCategories_
+  private readonly card = viewChild(TaxonomyKindManagerComponent)
+
+  /** Plan 785: the card's unsaved add or rename text, for the page's leave check. */
+  hasRealChanges(): boolean {
+    return this.card()?.hasRealChanges() ?? false
+  }
+
+  confirmLeave(): Promise<boolean> {
+    return this.card()?.confirmLeave() ?? Promise.resolve(true)
+  }
 
   ngOnInit(): void {
     void this.sectionCategories.ensureLoaded()

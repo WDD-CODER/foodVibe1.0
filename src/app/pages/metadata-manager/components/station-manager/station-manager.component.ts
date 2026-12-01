@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core'
+import { ChangeDetectionStrategy, Component, inject, viewChild } from '@angular/core'
 import { StationRegistryService } from '@services/station-registry.service'
 import { RecipeDataService } from '@services/recipe-data.service'
 import { DishDataService } from '@services/dish-data.service'
@@ -32,6 +32,16 @@ export class StationManagerComponent {
   private readonly logging = inject(LoggingService)
 
   protected readonly stations = this.stationRegistry.stations_
+  private readonly card = viewChild(TaxonomyKindManagerComponent)
+
+  /** Plan 785: the card's unsaved add or rename text, for the page's leave check. */
+  hasRealChanges(): boolean {
+    return this.card()?.hasRealChanges() ?? false
+  }
+
+  confirmLeave(): Promise<boolean> {
+    return this.card()?.confirmLeave() ?? Promise.resolve(true)
+  }
 
   requireSignIn(): boolean {
     if (this.isLoggedIn()) return true

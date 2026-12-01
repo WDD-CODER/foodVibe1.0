@@ -335,14 +335,22 @@ export class LogisticsItemManagerComponent {
 
   /** «ביטול»: asks before a changed question is dropped (plan 783). */
   async onCancelEdit(): Promise<void> {
-    if (this.isDirty()) {
-      const leave = await this.confirmModal.open('unsaved_changes_confirm', {
-        variant: 'warning',
-        saveLabel: 'leave_without_saving'
-      })
-      if (!leave) return
-    }
+    if (!(await this.confirmLeave())) return
     this.cancelEdit()
+  }
+
+  /** Plan 785: true while the form holds an unsaved question, for the page's leave check. */
+  hasRealChanges(): boolean {
+    return this.isDirty()
+  }
+
+  /** True = leave (or drop the question), false = stay; asks only while the form holds work. */
+  confirmLeave(): Promise<boolean> {
+    if (!this.isDirty()) return Promise.resolve(true)
+    return this.confirmModal.open('unsaved_changes_confirm', {
+      variant: 'warning',
+      saveLabel: 'leave_without_saving'
+    })
   }
 
   cancelEdit(): void {

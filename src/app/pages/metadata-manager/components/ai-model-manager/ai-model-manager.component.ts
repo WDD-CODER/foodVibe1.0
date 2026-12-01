@@ -140,19 +140,22 @@ export class AiModelManagerComponent {
   }
 
   /** True while the card holds an unsaved chain (the metadata page's leave check). */
-  hasChanges(): boolean {
+  hasRealChanges(): boolean {
     return this.isDirty_()
+  }
+
+  /** True = leave (or drop the choices), false = stay; asks only while the chain is unsaved. */
+  confirmLeave(): Promise<boolean> {
+    if (!this.isDirty_()) return Promise.resolve(true)
+    return this.confirmModal_.open('unsaved_changes_confirm', {
+      variant: 'warning',
+      saveLabel: 'leave_without_saving'
+    })
   }
 
   /** «ביטול»: asks before the unsaved order and on/off choices are dropped (plan 783). */
   protected async onDiscard(): Promise<void> {
-    if (this.isDirty_()) {
-      const leave = await this.confirmModal_.open('unsaved_changes_confirm', {
-        variant: 'warning',
-        saveLabel: 'leave_without_saving'
-      })
-      if (!leave) return
-    }
+    if (!(await this.confirmLeave())) return
     this.models_.set(this.saved_())
   }
 

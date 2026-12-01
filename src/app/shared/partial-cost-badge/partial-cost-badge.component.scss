@@ -25,8 +25,18 @@
     overflow: visible;
 
     color: var(--color-text-main);
+    font-family: var(--font-sans);
     font-size: var(--fs-sm);
+    font-style: normal;
+    font-weight: 400;
+    line-height: normal;
     text-align: start;
+    // The badge sits in one-line list cells, centred paper menus and coloured boxes, and the popover inherits
+    // their text rules although it is drawn on top of the page: reset them, or its lines do not wrap (plan 785).
+    white-space: normal;
+    overflow-wrap: break-word;
+    letter-spacing: normal;
+    text-transform: none;
 
     padding: 0;
     background: var(--bg-card-solid);
@@ -49,10 +59,13 @@
       inset-block: auto 100%;
     }
 
+    // Plan 785: the screen's width less a 16px gutter each side, and as tall as the screen allows above the tab
+    // bar (the list scrolls inside). `--space-4` is smaller than 16px on a phone, so the gutter is spelled out.
     @media (max-width: $break-phone-max) {
       inset-block: auto var(--space-4);
-      inset-inline: var(--space-4);
+      inset-inline: 16px;
       inline-size: auto;
+      max-block-size: calc(100dvh - var(--tabbar-h) - var(--space-2) - env(safe-area-inset-bottom, 0px) - 16px);
 
       &::before {
         content: none;
@@ -73,10 +86,13 @@
 
     min-block-size: 0;
     overflow-y: auto;
+    overscroll-behavior: contain;
     padding: var(--space-3);
   }
 
   .partial-title {
+    flex-shrink: 0;
+
     margin: 0;
 
     font-size: var(--fs-base);
@@ -86,6 +102,7 @@
   .partial-list {
     display: flex;
     flex-direction: column;
+    flex-shrink: 0;
     gap: var(--space-3);
 
     margin: 0;
@@ -162,6 +179,8 @@
     flex: 1;
     flex-direction: column;
     gap: var(--space-1);
+
+    min-inline-size: 0;
 
     color: var(--color-text-muted);
     font-size: var(--fs-xs);

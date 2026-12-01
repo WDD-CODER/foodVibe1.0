@@ -1,15 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { UserMsg } from './user-msg.component'
 import { UserMsgService } from '@services/user-msg.service'
+import { TranslationService } from '@services/translation.service'
 import { signal } from '@angular/core'
 import { By } from '@angular/platform-browser'
+import { LucideAngularModule } from 'lucide-angular'
+import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
 
 describe('UserMsg', () => {
   let fixture: ComponentFixture<UserMsg>
   let mockUserMsgService: jasmine.SpyObj<UserMsgService>
 
   // Signal to simulate service state
-  const msgSignal = signal<{ txt: string; type: string } | null>(null)
+  const msgSignal = signal<{ txt: string; type: string; undo?: () => void } | null>(null)
 
   beforeEach(async () => {
     mockUserMsgService = jasmine.createSpyObj('UserMsgService', ['CloseMsg'])
@@ -17,8 +20,11 @@ describe('UserMsg', () => {
     ;(mockUserMsgService as any).msg_ = msgSignal
 
     await TestBed.configureTestingModule({
-      imports: [UserMsg],
-      providers: [{ provide: UserMsgService, useValue: mockUserMsgService }]
+      imports: [UserMsg, LucideAngularModule.pick(TEST_LUCIDE_ICONS)],
+      providers: [
+        { provide: UserMsgService, useValue: mockUserMsgService },
+        { provide: TranslationService, useValue: { translate: (k: string) => k } }
+      ]
     }).compileComponents()
 
     fixture = TestBed.createComponent(UserMsg)
@@ -78,6 +84,31 @@ describe('UserMsg', () => {
     // Now visible
     expect(fixture.debugElement.query(By.css('.user-msg'))).toBeTruthy()
     expect(fixture.debugElement.query(By.css('p')).nativeElement.textContent).toContain('Reactive Update')
+  })
+
+  describe('the undo button (plan 785)', () => {
+    const button = (): HTMLButtonElement => fixture.nativeElement.querySelector('.undo-btn')
+
+    it('shows the undo icon beside its text', () => {
+      msgSignal.set({ txt: 'removed', type: 'success', undo: () => {} })
+      fixture.detectChanges()
+
+      expect(button().querySelector('lucide-icon[name="undo-2"] svg')).not.toBeNull()
+      expect(button().textContent!.trim()).not.toBe('')
+    })
+
+    for (const type of ['success', 'error', 'warning', 'info']) {
+      it(`wears the ${type} toast's own text colour on no background`, () => {
+        msgSignal.set({ txt: 'removed', type, undo: () => {} })
+        fixture.detectChanges()
+
+        const toast: HTMLElement = fixture.nativeElement.querySelector('.user-msg')
+        const style = getComputedStyle(button())
+        expect(style.backgroundColor).toBe('rgba(0, 0, 0, 0)')
+        expect(style.color).toBe(getComputedStyle(toast).color)
+        expect(style.borderTopColor).toBe(style.color)
+      })
+    }
   })
 
   it('wraps a 200-character unbroken message inside the toast', () => {
