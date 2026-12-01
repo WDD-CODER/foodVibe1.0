@@ -291,3 +291,14 @@ line or file this plan names was removed, renamed or rewritten).
   fall back to the designs list.
 - stopped: the fix is in `src/app/pages/menu-design/menu-design-list.page.ts`, outside the scope: both methods pass on
   a safe `returnUrl` (read through `ReturnToService`), with the cases in its spec. No code changed in this round.
+
+### Resume 2026-12-01 (orch-builder, question 782-2)
+- scope extended: `src/app/pages/menu-design/menu-design-list.page.ts` — approved by the advisor (782-2) for finding rev-1
+- `onNew()` / `onEdit()` pass a safe `returnUrl` (`returnTo.backUrl(route, '')`) on to the edit page; without one they
+  navigate as before. Three cases in `menu-design-list.page.spec.ts`. This closes the rev-1 `open:` line above.
+- evidence: `pnpm run build` → exit 0 (bundle budget and CommonJS warnings only)
+- evidence: `pnpm run lint` → exit 0, 0 errors, 71 warnings
+- evidence: `pnpm run test:ci` → exit 0, `TOTAL: 3374 SUCCESS`
+- evidence: `git grep -nE "safeUrl\(|queryParamMap.get\('returnUrl'\)" -- 'src/app/**/*.ts' ':!*.spec.ts'` → exit 0,
+  2 lines, both in `src/app/core/services/return-to.service.ts` (32, 45)
+- evidence: `node scripts/log-query.mjs --since=plan-start --level=error` → exit 0, `SKIP: no database configured` (no entries)
