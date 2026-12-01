@@ -12,6 +12,7 @@ import { ProductDataService } from '@services/product-data.service'
 import { UnitRegistryService } from '@services/unit-registry.service'
 import { MetadataRegistryService } from '@services/metadata-registry.service'
 import { KitchenStateService } from '@services/kitchen-state.service'
+import { AddSupplierFlowService } from '@services/add-supplier-flow.service'
 import { QuickEditProductPanelComponent } from 'src/app/shared/quick-edit-product-panel/quick-edit-product-panel.component'
 import { QuickEditProductModalComponent } from './quick-edit-product-modal.component'
 import type { Product } from '@models/product.model'
@@ -39,7 +40,8 @@ describe('QuickEditProductModalComponent (plan 785)', () => {
         { provide: ProductDataService, useValue: {} },
         { provide: UnitRegistryService, useValue: { allUnitKeys_: signal(['kg']) } },
         { provide: MetadataRegistryService, useValue: { allCategories_: signal([]) } },
-        { provide: KitchenStateService, useValue: { suppliers_: signal([]) } }
+        { provide: KitchenStateService, useValue: { suppliers_: signal([]) } },
+        { provide: AddSupplierFlowService, useValue: {} }
       ]
     }).compileComponents()
   })
@@ -65,6 +67,19 @@ describe('QuickEditProductModalComponent (plan 785)', () => {
     await fixture.whenStable()
     fixture.detectChanges()
     expect(changes(fixture)).toBeFalse()
+  })
+
+  it('the popup card scrolls and stays inside the window, so Save is reachable (plan 787)', async () => {
+    const fixture = TestBed.createComponent(QuickEditProductModalComponent)
+    config.set({ product, tier: 'incomplete' })
+    isOpen.set(true)
+    fixture.detectChanges()
+    await fixture.whenStable()
+
+    const card = fixture.debugElement.query(By.css('.quick-edit-product-modal')).nativeElement as HTMLElement
+    const style = getComputedStyle(card)
+    expect(style.overflowY).toBe('auto')
+    expect(parseFloat(style.maxHeight)).toBeLessThan(window.innerHeight)
   })
 
   it('reports a typed change once the panel has its product', async () => {
