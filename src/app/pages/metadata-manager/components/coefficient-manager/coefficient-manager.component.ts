@@ -212,6 +212,18 @@ export class CoefficientManagerComponent {
     }
   }
 
+  /** «ביטול»: asks before the drafts are dropped (plan 783). */
+  async onCancel(): Promise<void> {
+    if (this.isDirty()) {
+      const leave = await this.confirmModal_.open('unsaved_changes_confirm', {
+        variant: 'warning',
+        saveLabel: 'leave_without_saving'
+      })
+      if (!leave) return
+    }
+    this.onDiscard()
+  }
+
   /** Forgets the drafts and puts the stored values back in the boxes. */
   onDiscard(): void {
     this.drafts_.set({})

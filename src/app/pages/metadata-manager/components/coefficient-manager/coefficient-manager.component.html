@@ -122,7 +122,7 @@
   <div class="coef-actions">
     @if (isDirty()) {
       <span class="coef-unsaved" role="status">{{ 'coefficients_unsaved_hint' | translatePipe }}</span>
-      <button type="button" class="c-btn-ghost" [disabled]="isSaving()" (click)="onDiscard()">
+      <button type="button" class="c-btn-ghost" [disabled]="isSaving()" (click)="onCancel()">
         {{ 'cancel' | translatePipe }}
       </button>
     }

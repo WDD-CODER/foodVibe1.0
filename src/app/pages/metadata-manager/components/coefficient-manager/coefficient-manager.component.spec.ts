@@ -176,6 +176,21 @@ describe('CoefficientManagerComponent', () => {
     expect(component.hasRealChanges()).toBeFalse()
   })
 
+  it('the «ביטול» button asks first and keeps the draft on "no" (plan 783)', async () => {
+    const ask = spyOn(TestBed.inject(ConfirmModalService), 'open').and.resolveTo(false)
+    const box = typeInto(2, '1.9')
+    await component.onCancel()
+    expect(ask).toHaveBeenCalledOnceWith('unsaved_changes_confirm', {
+      variant: 'warning',
+      saveLabel: 'leave_without_saving'
+    })
+    expect(box.value).toBe('1.9')
+    ask.and.resolveTo(true)
+    await component.onCancel()
+    expect(box.value).toBe('1.3')
+    expect(component.hasRealChanges()).toBeFalse()
+  })
+
   it('leaving with changes asks the ternary question; cancel stays and keeps the typed value', async () => {
     const box = typeInto(2, '1.35')
     expect(await component.confirmLeave()).toBeFalse()

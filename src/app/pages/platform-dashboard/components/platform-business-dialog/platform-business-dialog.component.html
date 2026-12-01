@@ -1,4 +1,11 @@
-<app-modal-shell size="sm" titleKey="platform_biz_dialog_title" [dismissible]="!isSaving_()" (dismissed)="cancel()">
+<app-modal-shell
+  #shell
+  size="sm"
+  titleKey="platform_biz_dialog_title"
+  [dismissible]="!isSaving_()"
+  [hasChanges]="hasChanges_()"
+  (dismissed)="cancel()"
+>
   <div class="fda-body" data-testid="biz-dialog">
     <div class="pbd-top">
       <p class="fda-name">{{ target()?.name }}</p>
@@ -165,7 +172,13 @@
     }
   </div>
   <div class="c-modal-actions">
-    <button type="button" class="c-btn-ghost" data-testid="biz-cancel" [disabled]="isSaving_()" (click)="cancel()">
+    <button
+      type="button"
+      class="c-btn-ghost"
+      data-testid="biz-cancel"
+      [disabled]="isSaving_()"
+      (click)="shell.requestClose()"
+    >
       {{ 'cancel' | translatePipe }}
     </button>
     <button

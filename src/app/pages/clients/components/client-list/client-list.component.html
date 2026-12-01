@@ -299,8 +299,14 @@
 
   <ng-container shell-modal>
     @if (isAddOpen_()) {
-      <app-modal-shell size="md" titleKey="client_new" [sheet]="true" (dismissed)="closeAdd()">
-        <app-client-form (saved)="onSaved()" (cancelled)="closeAdd()" />
+      <app-modal-shell
+        size="md"
+        titleKey="client_new"
+        [sheet]="true"
+        [hasChanges]="form.hasChanges()"
+        (dismissed)="closeAdd()"
+      >
+        <app-client-form #form (saved)="onSaved()" (cancelled)="closeAdd()" />
       </app-modal-shell>
     }
   </ng-container>

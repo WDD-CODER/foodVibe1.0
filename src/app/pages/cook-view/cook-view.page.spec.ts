@@ -1,5 +1,6 @@
 import { computed, signal } from '@angular/core'
 import { TestBed, fakeAsync, tick } from '@angular/core/testing'
+import { FormArray, FormControl, FormGroup } from '@angular/forms'
 import { ActivatedRoute, provideRouter } from '@angular/router'
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
@@ -89,6 +90,50 @@ describe('CookViewPage', () => {
       expect(registry.getConversion).not.toHaveBeenCalled()
       expect(chooseUnit).toHaveBeenCalledWith(2, 'jar')
     }))
+  })
+
+  // Plan 783 - removing a prep step keeps an undo.
+  describe('removeWorkflowItem (plan 783)', () => {
+    function setup() {
+      const steps = ['a', 'b', 'c'].map(
+        (instruction, i) => new FormGroup({ order: new FormControl(i + 1), instruction: new FormControl(instruction) })
+      )
+      const arr = new FormArray(steps)
+      let restore: () => void = () => {}
+      const onLineRemoved = jasmine.createSpy('onLineRemoved').and.callFake((_txt: string, fn: () => void) => {
+        restore = fn
+      })
+      const page = Object.create(CookViewPage.prototype) as Record<string, unknown>
+      page['workflowParentForm_'] = new FormGroup({ workflow_items: arr })
+      page['workflowResetTrigger_'] = 1
+      page['isDish_'] = () => false
+      page['userMsg'] = { onLineRemoved }
+      page['translation'] = { translate: (k: string) => k }
+      const remove = (index: number): void =>
+        (CookViewPage.prototype as unknown as { removeWorkflowItem: (i: number) => void }).removeWorkflowItem.call(
+          page,
+          index
+        )
+      const lines = () => arr.getRawValue().map((s) => `${s.order}:${s.instruction}`)
+      return { page, remove, lines, onLineRemoved, restore: () => restore() }
+    }
+
+    it('offers an undo that puts the same step back in its place and renumbers', () => {
+      const t = setup()
+      t.remove(1)
+      expect(t.lines()).toEqual(['1:a', '2:c'])
+      expect(t.onLineRemoved.calls.mostRecent().args[0]).toBe('line_removed')
+      t.restore()
+      expect(t.lines()).toEqual(['1:a', '2:b', '3:c'])
+    })
+
+    it('an undo after the form was rebuilt adds nothing', () => {
+      const t = setup()
+      t.remove(1)
+      t.page['workflowResetTrigger_'] = 2
+      t.restore()
+      expect(t.lines()).toEqual(['1:a', '2:c'])
+    })
   })
 
   // Plan 476 - staff on someone else's recipe get Cook View with no edit buttons.

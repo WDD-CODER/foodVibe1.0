@@ -5,6 +5,7 @@ import { PlatformAdminService } from '@services/platform-admin.service'
 import { LoggingService } from '@services/logging.service'
 import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
+import { ConfirmModalService } from '@services/confirm-modal.service'
 import { FrontDeskAdminDialogComponent } from './front-desk-admin-dialog.component'
 import { FrontDeskAdminDialogService } from './front-desk-admin-dialog.service'
 
@@ -16,6 +17,7 @@ describe('FrontDeskAdminDialogComponent (plan 557)', () => {
   let result: Promise<boolean>
   let el: HTMLElement
   let component: FrontDeskAdminDialogComponent
+  let detect: () => void
 
   function setup(): void {
     success = []
@@ -37,6 +39,7 @@ describe('FrontDeskAdminDialogComponent (plan 557)', () => {
     result = service.open({ businessId: 'b1', name: 'עסק', status: 'draft' })
     const fixture = TestBed.createComponent(FrontDeskAdminDialogComponent)
     fixture.detectChanges()
+    detect = () => fixture.detectChanges()
     el = fixture.nativeElement
     component = fixture.componentInstance
   }
@@ -104,5 +107,16 @@ describe('FrontDeskAdminDialogComponent (plan 557)', () => {
     setup()
     ;(el.querySelector('[data-testid="fd-admin-cancel"]') as HTMLButtonElement).click()
     expect(await result).toBeFalse()
+  })
+
+  it('Cancel after a change asks first and stays open on "stay" (plan 783)', async () => {
+    setup()
+    const ask = spyOn(TestBed.inject(ConfirmModalService), 'open').and.resolveTo(false)
+    api().reason_.set('x')
+    detect()
+    ;(el.querySelector('[data-testid="fd-admin-cancel"]') as HTMLButtonElement).click()
+    await Promise.resolve()
+    expect(ask).toHaveBeenCalledOnceWith('unsaved_changes_confirm', jasmine.anything())
+    expect(service.isOpen_()).toBeTrue()
   })
 })

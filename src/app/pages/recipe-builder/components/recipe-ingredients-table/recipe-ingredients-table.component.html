@@ -214,7 +214,7 @@
           !isMobile_() &&
           getProductForGroup(group)
         ) {
-          <div class="quick-edit-accordion" (appClickOutside)="onAccordionClickOutside()">
+          <div class="quick-edit-accordion" (appClickOutside)="onAccordionClickOutside($event)">
             <app-quick-edit-product-panel
               [product]="getProductForGroup(group)!"
               [tier]="quickEditRowTier_() ?? 'incomplete'"

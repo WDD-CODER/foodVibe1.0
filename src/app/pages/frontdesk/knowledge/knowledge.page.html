@@ -145,9 +145,11 @@
   <ng-container shell-modal>
     @if (isFormOpen_()) {
     <app-modal-shell
+      #shell
       size="md"
       [titleKey]="editing_() ? 'knowledge_edit' : 'knowledge_add'"
       [sheet]="true"
+      [hasChanges]="isFormDirty_()"
       (dismissed)="closeForm()"
     >
       <div class="knowledge-form">
@@ -211,7 +213,9 @@
           }
         </div>
         <div class="c-modal-actions">
-          <button type="button" class="c-btn-ghost" (click)="closeForm()">{{ 'cancel' | translatePipe }}</button>
+          <button type="button" class="c-btn-ghost" (click)="shell.requestClose()">
+            {{ 'cancel' | translatePipe }}
+          </button>
           <button
             type="button"
             class="c-btn-primary"

@@ -198,6 +198,22 @@ describe('ClientProfileComponent (plan 551)', () => {
     expect(el().querySelector('a[href="/clients"]')).not.toBeNull()
   })
 
+  it('hasRealChanges() is true only with the edit popup open and changed (plan 783)', async () => {
+    const cmp = await setup()
+    expect(cmp.hasRealChanges()).toBeFalse()
+    byTestId('client-edit')?.click()
+    harness.detectChanges()
+    expect(cmp.hasRealChanges()).toBeFalse()
+    const phone = el().querySelector<HTMLInputElement>('#client-form-phone')!
+    phone.value = '052-999-9999'
+    phone.dispatchEvent(new Event('input'))
+    harness.detectChanges()
+    expect(cmp.hasRealChanges()).toBeTrue()
+    ;(cmp as unknown as { isEditOpen_: { set: (v: boolean) => void } }).isEditOpen_.set(false)
+    harness.detectChanges()
+    expect(cmp.hasRealChanges()).toBeFalse()
+  })
+
   it('a merged client offers the client it went into', async () => {
     await setup({ client: { ...dana, mergedInto: 'c2' } })
     expect(el().querySelector('a[href="/clients/c2"]')).not.toBeNull()

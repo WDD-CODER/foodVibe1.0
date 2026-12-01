@@ -1181,10 +1181,25 @@ export class CookViewPage implements OnInit, OnDestroy {
 
   protected removeWorkflowItem(index: number): void {
     const arr = this.workflowFormArray
+    const removed = arr.at(index)
     arr.removeAt(index)
-    if (!this.isDish_()) {
-      arr.controls.forEach((group, i) => group.get('order')?.setValue(i + 1))
-    }
+    this.renumberSteps_()
+    const formBuild = this.workflowResetTrigger_
+    this.userMsg.onLineRemoved(
+      this.translation.translate('line_removed'),
+      () => {
+        // A rebuilt form (edit mode entered again) already holds the saved line.
+        if (this.workflowResetTrigger_ !== formBuild) return
+        arr.insert(Math.min(index, arr.length), removed)
+        this.renumberSteps_()
+      },
+      this.destroyRef
+    )
+  }
+
+  private renumberSteps_(): void {
+    if (this.isDish_()) return
+    this.workflowFormArray.controls.forEach((group, i) => group.get('order')?.setValue(i + 1))
   }
 
   protected sortPrepByCategory(): void {

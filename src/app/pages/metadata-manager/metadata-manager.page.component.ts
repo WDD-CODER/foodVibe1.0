@@ -143,13 +143,27 @@ export class MetadataManagerComponent implements OnInit {
   private readonly jumpRail = viewChild(ScrollRailComponent)
   /** Plan 482: the «מקדמים» card keeps unsaved drafts until «שמור»; the dashboard asks through these two. */
   private readonly coefficients = viewChild(CoefficientManagerComponent)
+  /** Plan 783: the logistics and AI-model cards hold drafts too. */
+  private readonly logisticsItems = viewChild(LogisticsItemManagerComponent)
+  private readonly aiModels = viewChild(AiModelManagerComponent)
 
   hasRealChanges(): boolean {
-    return this.coefficients()?.hasRealChanges() ?? false
+    return (this.coefficients()?.hasRealChanges() ?? false) || this.hasCardDraft()
   }
 
-  confirmLeave(): Promise<boolean> {
-    return this.coefficients()?.confirmLeave() ?? Promise.resolve(true)
+  /** The coefficients card asks its own question (it can save); any other card's draft gets the plain one. */
+  async confirmLeave(): Promise<boolean> {
+    const coefficients = this.coefficients()
+    if (coefficients && !(await coefficients.confirmLeave())) return false
+    if (!this.hasCardDraft()) return true
+    return this.confirmModal.open('unsaved_changes_confirm', {
+      variant: 'warning',
+      saveLabel: 'leave_without_saving'
+    })
+  }
+
+  private hasCardDraft(): boolean {
+    return (this.logisticsItems()?.isDirty() ?? false) || (this.aiModels()?.hasChanges() ?? false)
   }
 
   /**

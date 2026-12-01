@@ -219,7 +219,7 @@
 
       <div class="logistics-add-actions">
         @if (editing()) {
-          <button type="button" class="c-btn-ghost" (click)="cancelEdit()">{{ 'cancel' | translatePipe }}</button>
+          <button type="button" class="c-btn-ghost" (click)="onCancelEdit()">{{ 'cancel' | translatePipe }}</button>
         }
         <button type="button" class="c-btn-primary logistics-add-submit" [disabled]="saving()" (click)="onSubmit()">
           {{ (editing() ? 'save' : 'metadata_add') | translatePipe }}
