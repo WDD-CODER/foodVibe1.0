@@ -76,6 +76,7 @@ src/app/pages/recipe-builder/components/recipe-ingredients-table/recipe-ingredie
 src/app/pages/frontdesk/frontdesk-onboarding/frontdesk-onboarding.page.ts
 src/app/pages/frontdesk/frontdesk-onboarding/frontdesk-onboarding.page.html
 public/assets/data/dictionary.json
+src/app/pages/welcome/welcome.page.ts
 ```
 
 (23 code files + the dictionary. Every spec beside a scoped file is covered without a line.)
