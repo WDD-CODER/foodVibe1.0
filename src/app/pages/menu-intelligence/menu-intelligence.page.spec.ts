@@ -1,3 +1,4 @@
+import { Location } from '@angular/common'
 import { Component, NO_ERRORS_SCHEMA, forwardRef, signal } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { ControlValueAccessor, FormGroup, NG_VALUE_ACCESSOR, ReactiveFormsModule } from '@angular/forms'
@@ -100,7 +101,14 @@ describe('MenuIntelligencePage — menu design (plan 769)', () => {
   } as MenuDesign
 
   async function render(
-    options: { modules?: ModuleKey[]; event?: MenuEvent; loadFails?: boolean; defaultDesignId?: string } = {}
+    options: {
+      modules?: ModuleKey[]
+      event?: MenuEvent
+      loadFails?: boolean
+      defaultDesignId?: string
+      /** The address is the new-menu one: no `:id`, as before a first save. */
+      noRouteId?: boolean
+    } = {}
   ): Promise<void> {
     businessDoc.set({ menuDesign: { defaultDesignId: options.defaultDesignId ?? 'd2' } })
     const modules: ModuleKey[] = options.modules ?? ['events', 'menu_design']
@@ -114,12 +122,27 @@ describe('MenuIntelligencePage — menu design (plan 769)', () => {
     await TestBed.configureTestingModule({
       imports: [MenuIntelligencePage, LucideAngularModule.pick({ ...TEST_LUCIDE_ICONS, Palette })],
       providers: [
-        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({ id: event._id }) } } },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            snapshot: {
+              paramMap: convertToParamMap(options.noRouteId ? {} : { id: event._id }),
+              queryParamMap: convertToParamMap({})
+            }
+          }
+        },
+        // The real one would rewrite the test runner's own address.
+        { provide: Location, useValue: { replaceState: () => undefined } },
         { provide: Router, useValue: { events: EMPTY, navigate, url: '/menu-intelligence/m1' } },
         { provide: KitchenStateService, useValue: { recipes_: signal([]), products_: signal([]) } },
         {
           provide: MenuEventDataService,
-          useValue: { allMenuEvents_: signal([]), getMenuEventById: async () => event, updateMenuEvent }
+          useValue: {
+            allMenuEvents_: signal([]),
+            getMenuEventById: async () => event,
+            updateMenuEvent,
+            addMenuEvent: async (added: Omit<MenuEvent, '_id'>) => ({ ...added, _id: 'new1' })
+          }
         },
         { provide: MenuIntelligenceService, useValue: { hydrateDerivedPortions: (e: unknown) => e } },
         { provide: UserMsgService, useValue: userMsg },
@@ -379,6 +402,15 @@ describe('MenuIntelligencePage — menu design (plan 769)', () => {
       expect(navigate).toHaveBeenCalledWith(['/menu-design', 'd2'], {
         queryParams: { returnUrl: '/menu-intelligence/m1' }
       })
+    })
+
+    it('a menu saved here for the first time is the designer return address (plan 782)', async () => {
+      await render({ noRouteId: true })
+      page.form_.patchValue({ subtitle: 'New' })
+
+      await page.openDesigner()
+
+      expect(navigate.calls.mostRecent().args[1]).toEqual({ queryParams: { returnUrl: '/menu-intelligence/new1' } })
     })
 
     it('saves a changed menu before opening the designer', async () => {

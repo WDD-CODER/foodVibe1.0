@@ -74,18 +74,17 @@ export class ReturnToService {
 
   /**
    * Sends the person to another page with `returnUrl` set to this one. The leave question is skipped for this one
-   * navigation only: the page keeps its work (the draft) or has nothing typed.
+   * navigation only: the page keeps its work (the draft) or has nothing typed. A page whose address the router does
+   * not know (rewritten with `Location.replaceState`) passes its own `queryParams.returnUrl`.
    */
   async leaveFor(commands: string | unknown[], opts: LeaveForOptions): Promise<boolean> {
     if (opts.draft) this.keepDraft(opts.draft.key, opts.draft.value)
-    const returnUrl = this.here()
+    const queryParams: Params = { returnUrl: this.here(), ...opts.queryParams }
     this.skipLeaveQuestion_ = true
     try {
-      if (typeof commands !== 'string') {
-        return await this.router_.navigate(commands, { queryParams: { ...opts.queryParams, returnUrl } })
-      }
+      if (typeof commands !== 'string') return await this.router_.navigate(commands, { queryParams })
       const tree = this.router_.parseUrl(commands)
-      tree.queryParams = { ...tree.queryParams, ...opts.queryParams, returnUrl }
+      tree.queryParams = { ...tree.queryParams, ...queryParams }
       return await this.router_.navigateByUrl(tree)
     } finally {
       this.skipLeaveQuestion_ = false

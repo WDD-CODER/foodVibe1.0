@@ -245,7 +245,7 @@ line or file this plan names was removed, renamed or rewritten).
 
 ### Build 2026-12-01 (orch-builder)
 - evidence: `pnpm run build` → exit 0
-- evidence: `pnpm run test:ci` → exit 0, `TOTAL: 3366 SUCCESS` (new cases in `return-to.service.spec.ts` and `pending-changes.guard.spec.ts`)
+- evidence: `pnpm run test:ci` → exit 0, `TOTAL: 3368 SUCCESS` (new cases in `return-to.service.spec.ts` and `pending-changes.guard.spec.ts`)
 - evidence: `pnpm run lint` → exit 0, 0 errors
 - open: the `git grep … safeUrl\(|queryParamMap.get\('returnUrl'\)` Done-when is NOT met. It lists
   `return-to.service.ts` (2 lines) and `src/app/pages/welcome/welcome.page.ts:37`, which is outside the scope and
@@ -264,3 +264,8 @@ line or file this plan names was removed, renamed or rewritten).
   reverse: drop that class.
 - note: `return-to.service.ts` resolves the router through a tolerant `inject`, because
   `stock-count.component.spec.ts` (outside the scope) builds the service with `new`.
+- difference: `router.url` does not change on `Location.replaceState`, so A4's "after the replaceState, `here()` is
+  `/menu-intelligence/<id>`" does not hold. A menu saved for the first time passes its own `queryParams.returnUrl`, and
+  `leaveFor` lets a passed `returnUrl` win over `here()`.
+- note: `docs/brain/component-families.md` (always allowed by the scope check) got the plan-782 line under
+  `page-entry-loading`, which `kit-checks` asks for.

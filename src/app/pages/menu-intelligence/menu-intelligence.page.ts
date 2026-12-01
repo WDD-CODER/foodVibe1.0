@@ -972,12 +972,17 @@ export class MenuIntelligencePage implements AfterViewInit, OnInit, OnDestroy {
         saved = await this.saveAndWait()
       })
       if (!saved) return
-      // A menu saved here for the first time: "back" from the designer returns to it, not to an empty one.
-      const id = this.editingId_()
-      if (id && !this.route.snapshot.paramMap.get('id')) this.location_.replaceState(`/menu-intelligence/${id}`)
     }
+    // A menu saved here for the first time: "back" from the designer returns to it, not to an empty one.
+    const id = this.editingId_()
+    const savedHereUrl = id && !this.route.snapshot.paramMap.get('id') ? `/menu-intelligence/${id}` : null
+    if (savedHereUrl) this.location_.replaceState(savedHereUrl)
     // Plan 782: the designer's save, cancel and back return to this menu; it is saved, so nothing is asked.
-    await this.returnTo_.leaveFor(design ? ['/menu-design', design._id] : ['/menu-design'], {})
+    // The router does not see `replaceState`, so a first save names its own return address.
+    await this.returnTo_.leaveFor(
+      design ? ['/menu-design', design._id] : ['/menu-design'],
+      savedHereUrl ? { queryParams: { returnUrl: savedHereUrl } } : {}
+    )
   }
 
   protected toggleExportSheet(): void {

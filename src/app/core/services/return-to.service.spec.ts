@@ -89,6 +89,12 @@ describe('ReturnToService (plan 782)', () => {
     expect(sentUrl(spy)).toBe('/inventory/import?returnUrl=%2Finventory%2Finvoices')
   })
 
+  it('leaveFor keeps a returnUrl the page passes itself', async () => {
+    const spy = spyOn(router, 'navigate').and.resolveTo(true)
+    await service.leaveFor(['/menu-design'], { queryParams: { returnUrl: '/menu-intelligence/m9' } })
+    expect(spy).toHaveBeenCalledWith(['/menu-design'], { queryParams: { returnUrl: '/menu-intelligence/m9' } })
+  })
+
   it('leaveFor skips the leave question only while its navigation runs (resolved)', async () => {
     let duringNavigation = false
     spyOn(router, 'navigate').and.callFake(async () => {
