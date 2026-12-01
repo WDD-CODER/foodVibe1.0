@@ -34,6 +34,7 @@ import { MetadataRegistryService } from '@services/metadata-registry.service'
 import { UserMsgService } from '@services/user-msg.service'
 import { UnitRegistryService } from '@services/unit-registry.service'
 import { VersionHistoryService, type VersionEntityType } from '@services/version-history.service'
+import { ReturnToService } from '@services/return-to.service'
 import { Recipe } from '@models/recipe.model'
 import { MasterPushService, ScopeEntity } from '@services/master-push.service'
 import { RecipeDataService } from '@services/recipe-data.service'
@@ -111,6 +112,7 @@ export class RecipeBuilderPage implements OnInit, OnDestroy {
   private readonly userService_ = inject(UserService)
   private readonly menuEventData_ = inject(MenuEventDataService)
   private readonly menuIntelligence_ = inject(MenuIntelligenceService)
+  private readonly returnTo_ = inject(ReturnToService)
   private readonly isAdmin_ = this.userService_.isAdmin_
 
   // CHILD REFS
@@ -492,14 +494,7 @@ export class RecipeBuilderPage implements OnInit, OnDestroy {
         afterNextRender(() => this.focusIngredientSearchAtRow_.set(0))
       })
     }
-    if (this.workflowArray.length === 0) {
-      const isDish = this.recipeForm_.get('recipe_type')?.value === 'dish'
-      if (isDish) {
-        this.workflowArray.push(this.recipeFormService_.createPrepItemRow())
-      } else {
-        this.workflowArray.push(this.recipeFormService_.createStepGroup(1))
-      }
-    }
+    this.ensureWorkflowRow_()
     this.recipeForm_.get('nameHebrew')?.setAsyncValidators([(ctrl) => this.duplicateNameValidator_(ctrl)])
     // Prevent stacking on component reuse (Angular reuses the same instance across
     // recipe-builder/:id navigations — destroyRef never fires).
@@ -521,6 +516,7 @@ export class RecipeBuilderPage implements OnInit, OnDestroy {
         afterNextRender(() => {
           this.unsaved_.markSaved()
           this.recipeForm_.markAsPristine()
+          this.restoreKeptWork_()
         })
       })
     }
@@ -607,6 +603,56 @@ export class RecipeBuilderPage implements OnInit, OnDestroy {
     // Record the original type so save gates can detect type-change and prompt the user.
     this.initialRecipeType_ = isDish ? 'dish' : 'preparation'
     this.masterId_ = recipe._masterId ?? null
+  }
+
+  private ensureWorkflowRow_(): void {
+    if (this.workflowArray.length > 0) return
+    const isDish = this.recipeForm_.get('recipe_type')?.value === 'dish'
+    this.workflowArray.push(
+      isDish ? this.recipeFormService_.createPrepItemRow() : this.recipeFormService_.createStepGroup(1)
+    )
+  }
+
+  // ─── Leave and return (plan 782) ─────────────────────────────────
+
+  /** Opens a product's full edit form; the typed work is kept and put back when the chef returns here. */
+  protected onEditProduct(id: string): void {
+    const key = this.keptWorkKey_()
+    // The header's "the chef typed the yield" flag lives outside the form; without it the yield is recalculated.
+    this.returnTo_.keepDraft(key + ':yield-manual', this.recipeHeaderRef_()?.yield.isManualOverride_() ?? false)
+    void this.returnTo_.leaveFor(['/inventory/edit', id], { draft: { key, value: this.buildRecipeFromForm() } })
+  }
+
+  /** One key per recipe page. The product form adds `?addedProduct=` on the way back, which is not part of it. */
+  private keptWorkKey_(): string {
+    const url = this.router_.parseUrl(this.returnTo_.here())
+    delete url.queryParams['addedProduct']
+    return 'recipe-builder:' + this.router_.serializeUrl(url)
+  }
+
+  /** Puts back the work kept before leaving. The saved snapshot stays, so the leave question still protects it. */
+  private restoreKeptWork_(): void {
+    const key = this.keptWorkKey_()
+    const kept = this.returnTo_.takeDraft<Recipe>(key)
+    const isYieldManual = this.returnTo_.takeDraft<boolean>(key + ':yield-manual') === true
+    if (!kept) return
+    this.recipeHeaderRef_()?.yield.isManualOverride_.set(isYieldManual)
+    // These describe the stored record; the kept form copy must not replace them.
+    const initialRecipeType = this.initialRecipeType_
+    const masterId = this.masterId_
+    const savedPortions = this.savedPortions_()
+    // Patching leaves the tools rows alone when there are none, so removed tools would come back.
+    this.logisticsBaselineArray.clear()
+    this.patchFormFromRecipe(kept)
+    this.initialRecipeType_ = initialRecipeType
+    this.masterId_ = masterId
+    this.savedPortions_.set(savedPortions)
+    if (this.ingredientsArray.length === 0) this.addNewIngredientRow()
+    this.ensureWorkflowRow_()
+    this.updateTotalWeightG()
+    this.ingredientsFormVersion_.update((v) => v + 1)
+    this.resetTrigger_.update((v) => v + 1)
+    this.recipeForm_.get('nameHebrew')?.updateValueAndValidity()
   }
 
   //GETTERS

@@ -1,6 +1,6 @@
 import { signal } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
-import { provideRouter, Router } from '@angular/router'
+import { provideRouter, Router, UrlTree } from '@angular/router'
 import { FileText, LucideAngularModule } from 'lucide-angular'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
 import type { Invoice } from '@schemas/entities'
@@ -108,7 +108,9 @@ describe('InvoicesListComponent', () => {
     expect(byId('invoices-empty')?.textContent).toContain('invoices_empty')
     const navigate = spyOn(TestBed.inject(Router), 'navigateByUrl').and.resolveTo(true)
     el().querySelector<HTMLButtonElement>('app-empty-state button')!.click()
-    expect(navigate).toHaveBeenCalledWith('/inventory/import')
+    // Plan 782: the import page gets the way back to this list.
+    const target = navigate.calls.mostRecent().args[0] as UrlTree
+    expect(TestBed.inject(Router).serializeUrl(target)).toBe('/inventory/import?returnUrl=%2F')
   })
 
   it('a failed load shows the error with a retry, never the empty message (plan 779)', async () => {

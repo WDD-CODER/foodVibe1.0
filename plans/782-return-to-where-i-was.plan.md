@@ -151,7 +151,7 @@ line or file this plan names was removed, renamed or rewritten).
 
 ## Atomic Sub-tasks
 
-- [ ] A1: Grow the shared helper — `src/app/core/services/return-to.service.ts` (+ its spec). Keep `safeUrl`, `setPending`,
+- [x] A1: Grow the shared helper — `src/app/core/services/return-to.service.ts` (+ its spec). Keep `safeUrl`, `setPending`,
   `takePending` exactly as they are (the stock count uses them). Add, injecting `Router`:
   - `here(): string` — `this.router.url`.
   - `backUrl(route: ActivatedRoute, fallback: string): string` — `safeUrl(route.snapshot.queryParamMap.get('returnUrl')) ?? fallback`.
@@ -168,10 +168,10 @@ line or file this plan names was removed, renamed or rewritten).
   Spec cases: `backUrl` with `/x`, `//evil.com`, `https://x`, missing → fallback; `goBack` with `/inventory/count?tab=a`
   keeps `?tab=a`; `takeDraft` twice → value then null; `leaveFor` adds `returnUrl` and the flag is false after the
   navigation promise settles (resolved and rejected).
-- [ ] A2: The leave question skips only a kept-work leave — `src/app/core/guards/pending-changes.guard.ts` (+ spec): first
+- [x] A2: The leave question skips only a kept-work leave — `src/app/core/guards/pending-changes.guard.ts` (+ spec): first
   line of the guard body `if (inject(ReturnToService).consumeSkipLeaveQuestion()) return true`. Spec: a component with
   real changes, flag set → `true` with no modal; the next call with the same component → the modal opens.
-- [ ] A3: The pages people are sent to honour `returnUrl` (save and cancel/back both go back; fallback = today's target):
+- [x] A3: The pages people are sent to honour `returnUrl` (save and cancel/back both go back; fallback = today's target):
   - `product-form.component.ts` — `onSubmit` → `this.returnTo_.goBack(this.route, '/inventory/list', this.savedId_ ? { queryParams: { addedProduct: this.savedId_ } } : undefined)`;
     `onCancel` → `goBack(this.route, '/inventory/list')`; delete the private `returnUrl_()` (now the helper's job).
   - `supplier-form.component.ts` — `onSubmit` edit mode and add mode: when `backUrl` differs from the fallback,
@@ -185,7 +185,7 @@ line or file this plan names was removed, renamed or rewritten).
   - `menu-design-edit.page.ts/.html` — save success (ts:120) and `onCancel` (ts:138) → `goBack(route, '/menu-design')`;
     `app-page-header` `backLink` (html:2) bound to `backUrl(route, '/menu-design')`.
   - `venue-form.component.ts` — `onSubmit` (ts:419) and `onCancel` (ts:516), non-embedded branch → `goBack(route, '/venues/list')`.
-- [ ] A4: Pages with nothing typed pass where they are — use `leaveFor` (no draft):
+- [x] A4: Pages with nothing typed pass where they are — use `leaveFor` (no draft):
   - `dashboard-overview.component.ts:170` → `leaveFor(['/inventory', 'add'], {})`.
   - `business-performance.component.ts:154` → `leaveFor(['/menu-library'], { queryParams: { new: 'inquiry' } })`.
   - `setup-checklist-card.component.ts` — the `products` and `supplier` steps get `queryParams: { returnUrl: this.returnTo.here() }`
@@ -194,7 +194,7 @@ line or file this plan names was removed, renamed or rewritten).
   - `menu-intelligence.page.ts:962` — keep the save-first block; the final navigation becomes
     `leaveFor(design ? ['/menu-design', design._id] : ['/menu-design'], {})` (after the `replaceState`, so `here()` is `/menu-intelligence/<id>`).
   - `venue-detail.component.ts:139` → `leaveFor(['/venues/edit', id], {})`.
-- [ ] A5: The recipe builder keeps its work while the chef fixes a product:
+- [x] A5: The recipe builder keeps its work while the chef fixes a product:
   - `quick-edit-product-modal.service.ts` — `QuickEditProductConfig` gains optional `openFullEdit?: () => void`.
   - `quick-edit-product-modal.component.ts` `onOpenFullEdit` — cancel the modal, then call `config.openFullEdit` when
     given, else today's `navigate(['/inventory/edit', id])`.
@@ -207,7 +207,7 @@ line or file this plan names was removed, renamed or rewritten).
     `applyPendingDraft` branch, ts:460), `const kept = this.returnTo_.takeDraft<Recipe>('recipe-builder:' + this.returnTo_.here())`;
     when kept, `patchFormFromRecipe(kept)` and leave the snapshot as it was, so `hasRealChanges()` is true and the
     leave question still protects the restored work.
-- [ ] A6: The front-desk intake form keeps its work while the chef adds a venue (Q1 = A):
+- [x] A6: The front-desk intake form keeps its work while the chef adds a venue (Q1 = A):
   - `frontdesk-onboarding.page.html:244` — the link becomes a button `(click)="addVenue()"` with the new key
     `onboarding_venues_add_link`; keep `class="ob-link ob-no-print"`.
   - `frontdesk-onboarding.page.ts` — `addVenue()` → `leaveFor(['/venues/add'], { draft: { key: 'frontdesk-onboarding', value: this.form.getRawValue() } })`;
@@ -244,3 +244,61 @@ line or file this plan names was removed, renamed or rewritten).
 ## Execution Notes
 - order: wave 1 (779–783) runs before the overlapping drafts 703–718, 747, 770, 772, 776; those rebase onto it afterwards (Human 2026-11-30)
 - decision: Q1 = A — the front-desk intake's venues link opens add-venue and returns with the typed answers kept (Human 2026-11-30)
+
+### Build 2026-12-01 (orch-builder)
+- evidence: `pnpm run build` → exit 0
+- evidence: `pnpm run test:ci` → exit 0, `TOTAL: 3368 SUCCESS` (new cases in `return-to.service.spec.ts` and `pending-changes.guard.spec.ts`)
+- evidence: `pnpm run lint` → exit 0, 0 errors
+- open: the `git grep … safeUrl\(|queryParamMap.get\('returnUrl'\)` Done-when is NOT met. It lists
+  `return-to.service.ts` (2 lines) and `src/app/pages/welcome/welcome.page.ts:37`, which is outside the scope and
+  unchanged by this plan: it reads `returnUrl` for `safeReturnUrl` (the sign-in flow Out of Scope keeps separate).
+- difference: `recipe-builder.page.ts` keys the kept work on `here()` without `?addedProduct=`: the product form adds it
+  on the way back, so the key written as in A5 would never be found after a save.
+- difference: the recipe builder also keeps the header's "yield typed by hand" flag (a second draft key), else the
+  returned preparation yield is recalculated; and it keeps the stored record's master id, type and saved portions.
+- difference: the front-desk draft holds the form plus the hours rows, closed dates, FAQ rows and the open state of the
+  baseline group (all typed outside the form), not only `form.getRawValue()`.
+- difference: `product-import` and `menu-design-edit` bind `backLink` as planned, and switch to the header's
+  `showBack` button only when the back URL carries a query string (a router link would encode the `?`).
+- behaviour: on import, the back arrow's label and the summary link read «חזרה» instead of «חזרה למלאי» when they lead
+  somewhere else than the inventory list — reverse: bind `import_back_to_inventory` again.
+- behaviour: the front-desk venues button also wears `c-btn-ghost`, so it still looks pressable without link styling —
+  reverse: drop that class.
+- note: `return-to.service.ts` resolves the router through a tolerant `inject`, because
+  `stock-count.component.spec.ts` (outside the scope) builds the service with `new`.
+- difference: `router.url` does not change on `Location.replaceState`, so A4's "after the replaceState, `here()` is
+  `/menu-intelligence/<id>`" does not hold. A menu saved for the first time passes its own `queryParams.returnUrl`, and
+  `leaveFor` lets a passed `returnUrl` win over `here()`.
+- note: `docs/brain/component-families.md` (always allowed by the scope check) got the plan-782 line under
+  `page-entry-loading`, which `kit-checks` asks for.
+
+### Resume 2026-12-01 (orch-builder, question 782-1)
+- scope extended: `src/app/pages/welcome/welcome.page.ts` — approved by the advisor (782-1) so the grep Done-when passes
+- the page now reads `safeReturnUrl(this.returnTo.backUrl(this.route, ''))`; new cases in `welcome.page.spec.ts`. This
+  closes the `open:` line above.
+- evidence: `git grep -nE "safeUrl\(|queryParamMap.get\('returnUrl'\)" -- 'src/app/**/*.ts' ':!*.spec.ts'` → exit 0,
+  2 lines, both in `src/app/core/services/return-to.service.ts` (32, 45)
+- evidence: `pnpm run build` → exit 0 (bundle budget and CommonJS warnings only)
+- evidence: `pnpm run lint` → exit 0, 0 errors, 71 warnings
+- evidence: `pnpm run test:ci` → exit 0, `TOTAL: 3372 SUCCESS`
+- evidence: `node scripts/log-query.mjs --since=plan-start --level=error` → exit 0, `SKIP: no database configured` (no entries)
+- behaviour: a `returnUrl` on the welcome page that holds `://` or a backslash anywhere now lands on the dashboard (as
+  the 782-1 question stated) — reverse: pass the raw query value to `safeReturnUrl` again.
+
+### Fix round 1 (orch-builder, finding rev-1)
+- open: rev-1 holds. A menu on the plain look sends the chef to `/menu-design?returnUrl=/menu-intelligence/<id>`, and
+  `menu-design-list.page.ts` `onNew()` / `onEdit()` navigate on without the query, so save and cancel on the edit page
+  fall back to the designs list.
+- stopped: the fix is in `src/app/pages/menu-design/menu-design-list.page.ts`, outside the scope: both methods pass on
+  a safe `returnUrl` (read through `ReturnToService`), with the cases in its spec. No code changed in this round.
+
+### Resume 2026-12-01 (orch-builder, question 782-2)
+- scope extended: `src/app/pages/menu-design/menu-design-list.page.ts` — approved by the advisor (782-2) for finding rev-1
+- `onNew()` / `onEdit()` pass a safe `returnUrl` (`returnTo.backUrl(route, '')`) on to the edit page; without one they
+  navigate as before. Three cases in `menu-design-list.page.spec.ts`. This closes the rev-1 `open:` line above.
+- evidence: `pnpm run build` → exit 0 (bundle budget and CommonJS warnings only)
+- evidence: `pnpm run lint` → exit 0, 0 errors, 71 warnings
+- evidence: `pnpm run test:ci` → exit 0, `TOTAL: 3374 SUCCESS`
+- evidence: `git grep -nE "safeUrl\(|queryParamMap.get\('returnUrl'\)" -- 'src/app/**/*.ts' ':!*.spec.ts'` → exit 0,
+  2 lines, both in `src/app/core/services/return-to.service.ts` (32, 45)
+- evidence: `node scripts/log-query.mjs --since=plan-start --level=error` → exit 0, `SKIP: no database configured` (no entries)

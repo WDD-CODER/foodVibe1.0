@@ -10,13 +10,14 @@ import {
   viewChild
 } from '@angular/core'
 import { FormControl, ReactiveFormsModule } from '@angular/forms'
-import { ActivatedRoute, Router } from '@angular/router'
+import { ActivatedRoute } from '@angular/router'
 import { LucideAngularModule } from 'lucide-angular'
 import { type MenuDesign, type MenuDesignDraft, menuDesignDraftSchema } from '@schemas/entities/menu-design.schema'
 import { newDesign } from '@schemas/menu-design/menu-base-templates'
 import { BusinessService } from '@services/business.service'
 import { LoggingService } from '@services/logging.service'
 import { MENU_DESIGN_NAME_MAX, MenuDesignDataService } from '@services/menu-design-data.service'
+import { ReturnToService } from '@services/return-to.service'
 import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
 import { BUSINESS_NAME_MAX, formFromDesign } from '@utils/menu-design-form.util'
@@ -51,7 +52,7 @@ import { PageHeaderComponent } from 'src/app/shared/page-header/page-header.comp
 export class MenuDesignEditPage {
   // 1. INJECTED
   private readonly route = inject(ActivatedRoute)
-  private readonly router = inject(Router)
+  private readonly returnTo = inject(ReturnToService)
   private readonly designs = inject(MenuDesignDataService)
   private readonly business = inject(BusinessService)
   private readonly userMsg = inject(UserMsgService)
@@ -85,6 +86,10 @@ export class MenuDesignEditPage {
   })
 
   protected readonly isEditing = this.id !== null
+  /** Plan 782: where save, cancel and back lead — the page that sent the person here, else the designs list. */
+  protected readonly backUrl = this.returnTo.backUrl(this.route, '/menu-design')
+  /** A router link would encode the `?` of a back URL with a query, so such a URL goes through `onCancel`. */
+  protected readonly backHasQuery = this.backUrl.includes('?')
 
   constructor() {
     this.load_()
@@ -117,7 +122,7 @@ export class MenuDesignEditPage {
         else await this.designs.addDesign({ ...parsed.data, name })
         this.unsaved.markSaved()
         this.userMsg.onSetSuccessMsg(this.translation.translate('menu_design_saved'))
-        await this.router.navigate(['/menu-design'])
+        await this.returnTo.goBack(this.route, '/menu-design')
       } catch (err) {
         // The data service logged it; the draft stays on screen.
         if (!refusalShownToUser(err)) this.userMsg.onSetErrorMsg(this.translation.translate('save_failed'))
@@ -135,7 +140,7 @@ export class MenuDesignEditPage {
   }
 
   protected onCancel(): void {
-    void this.router.navigate(['/menu-design'])
+    void this.returnTo.goBack(this.route, '/menu-design')
   }
 
   /** Fills the page from the saved design, or from a new one, and takes that as "nothing changed yet". */

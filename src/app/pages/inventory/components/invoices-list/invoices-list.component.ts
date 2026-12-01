@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit } from '@angular/core'
 import { DatePipe } from '@angular/common'
-import { Router } from '@angular/router'
 import { LucideAngularModule } from 'lucide-angular'
 import type { Invoice } from '@schemas/entities'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
@@ -10,6 +9,7 @@ import type { ListColumn } from 'src/app/shared/list-shell/list-columns.util'
 import { ListShellComponent } from 'src/app/shared/list-shell/list-shell.component'
 import { InvoiceDataService } from '@services/invoice-data.service'
 import { PermissionService } from '@services/permission.service'
+import { ReturnToService } from '@services/return-to.service'
 import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
 
@@ -31,7 +31,7 @@ function newestFirst(a: Invoice, b: Invoice): number {
 export class InvoicesListComponent implements OnInit {
   private readonly data_ = inject(InvoiceDataService)
   private readonly permission_ = inject(PermissionService)
-  private readonly router_ = inject(Router)
+  private readonly returnTo_ = inject(ReturnToService)
   private readonly translation_ = inject(TranslationService)
   private readonly userMsg_ = inject(UserMsgService)
 
@@ -68,7 +68,7 @@ export class InvoicesListComponent implements OnInit {
   }
 
   protected scanNew(): void {
-    void this.router_.navigateByUrl('/inventory/import')
+    void this.returnTo_.leaveFor('/inventory/import', {})
   }
 
   protected async openFile(fileId: string): Promise<void> {

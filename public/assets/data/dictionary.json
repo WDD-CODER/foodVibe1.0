@@ -3035,6 +3035,7 @@
     "menu_subtitle_placeholder": "כותרת משנה",
     "menu_bottom_note_placeholder": "הערה בתחתית התפריט",
     "load_failed": "לא הצלחנו לטעון את הנתונים. בדקו את החיבור ונסו שוב.",
-    "error_unexpected": "משהו השתבש. אם זה חוזר, רעננו את הדף."
+    "error_unexpected": "משהו השתבש. אם זה חוזר, רעננו את הדף.",
+    "onboarding_venues_add_link": "הוספת מקום עבודה — אחרי השמירה חוזרים לכאן"
   }
 }

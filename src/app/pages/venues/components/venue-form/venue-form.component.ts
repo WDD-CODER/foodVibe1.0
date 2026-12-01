@@ -12,7 +12,8 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 import { CommonModule } from '@angular/common'
 import { ReactiveFormsModule, FormBuilder, FormGroup, FormArray, Validators } from '@angular/forms'
-import { ActivatedRoute, Router } from '@angular/router'
+import { ActivatedRoute } from '@angular/router'
+import { ReturnToService } from '@services/return-to.service'
 import { LucideAngularModule } from 'lucide-angular'
 import { take } from 'rxjs/operators'
 import { duplicateEntityNameValidator } from 'src/app/core/validators/item.validators'
@@ -86,7 +87,7 @@ export class VenueFormComponent implements OnInit, PendingChangesComponent {
 
   private readonly fb = inject(FormBuilder)
   private readonly route = inject(ActivatedRoute)
-  private readonly router = inject(Router)
+  private readonly returnTo = inject(ReturnToService)
   private readonly venueData = inject(VenueDataService)
   private readonly equipmentData = inject(EquipmentDataService)
   private readonly destroyRef = inject(DestroyRef)
@@ -416,7 +417,7 @@ export class VenueFormComponent implements OnInit, PendingChangesComponent {
     if (this.embeddedInDashboard()) {
       this.saved.emit()
     } else {
-      this.router.navigate(['/venues/list'])
+      void this.returnTo.goBack(this.route, '/venues/list')
     }
   }
 
@@ -513,7 +514,7 @@ export class VenueFormComponent implements OnInit, PendingChangesComponent {
     if (this.embeddedInDashboard()) {
       this.cancel.emit()
     } else {
-      this.router.navigate(['/venues/list'])
+      void this.returnTo.goBack(this.route, '/venues/list')
     }
   }
 }

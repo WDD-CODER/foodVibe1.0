@@ -192,7 +192,9 @@ describe('SetupChecklistCardComponent', () => {
     await setup()
     const href = (key: string) => step(key).querySelector('a')?.getAttribute('href')
     expect(href('staff')).toBe('/settings?tab=team')
-    expect(href('supplier')).toBe('/suppliers/add')
+    // Plan 782: the add pages get the way back to the page the card is on.
+    expect(href('supplier')).toBe('/suppliers/add?returnUrl=%2F')
+    expect(href('products')).toBe('/inventory/add?returnUrl=%2F')
   })
 
   it('owner without a baseline is NOT sent anywhere and the status still loads once (plan 469, replaces the 431 redirect test)', async () => {

@@ -14,7 +14,6 @@ import {
   ElementRef
 } from '@angular/core'
 import { toSignal } from '@angular/core/rxjs-interop'
-import { Router } from '@angular/router'
 import { CommonModule } from '@angular/common'
 import { ReactiveFormsModule, FormArray, FormGroup, FormBuilder } from '@angular/forms'
 import { LucideAngularModule } from 'lucide-angular'
@@ -114,7 +113,6 @@ export class RecipeIngredientsTableComponent {
   private fb = inject(FormBuilder)
   private readonly cdr = inject(ChangeDetectorRef)
   private readonly host_ = inject<ElementRef<HTMLElement>>(ElementRef)
-  private readonly router_ = inject(Router)
   private readonly translation_ = inject(TranslationService)
   private readonly recipeFormService_ = inject(RecipeFormService)
   private readonly nameMatcher_ = inject(ProductNameMatcherService)
@@ -167,6 +165,8 @@ export class RecipeIngredientsTableComponent {
   removeIngredient = output<number>()
   addIngredient = output<void>()
   focusSearchDone = output<void>()
+  /** Plan 782: the id of a product to open in its full edit form; the page leaves and keeps its work. */
+  readonly editProduct = output<string>()
 
   // GETTERS
 
@@ -250,7 +250,11 @@ export class RecipeIngredientsTableComponent {
     const product = this.getProductForGroup(group)
     if (!product) return
     if (this.isMobile_()) {
-      void this.quickEditModalService.open({ product, tier })
+      void this.quickEditModalService.open({
+        product,
+        tier,
+        openFullEdit: () => this.editProduct.emit(product._id)
+      })
     } else {
       const alreadyOpen = this.quickEditRowIndex_() === index
       if (alreadyOpen) {
@@ -684,11 +688,11 @@ export class RecipeIngredientsTableComponent {
     return this.ingredientGroups.some((g) => this.isBlockingRow(g))
   }
 
-  /** Navigate to the full product edit form so the user can complete the product. */
+  /** Ask the page to open the full product edit form, so the user can complete the product (plan 782). */
   navigateToEditProduct(group: FormGroup): void {
     const id = group.get('referenceId')?.value
     if (!id) return
-    void this.router_.navigate(['/inventory/edit', id])
+    this.editProduct.emit(id)
   }
 
   updateLineCalculations(index: number): void {
