@@ -410,11 +410,9 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Use: `src/app/core/utils/` (one file per topic, each with a spec); money / quantity / percent rounding and
   formatting only from `src/app/core/engine/rounding.ts`; Hebrew-insensitive matching: `normalizeHebrew` in
   `src/app/core/utils/recipe-match.util.ts`. Import through `@utils/*` (and pipes through `@pipes/*`).
-- Plan 781: floating boxes, in `src/app/core/utils/viewport-placement.util.ts` — `placeInViewport` (pure placement;
-  `align: 'center' | 'start' | 'end'` with `dir` lines the box up with an edge of its anchor, default centre),
-  `followAnchor` (measures, places a fixed top-layer box with `placeInViewport` and re-places it on scroll and resize;
-  returns the stop function) and `revealBelow` (a list that opens straight down: scrolls the nearest scroll area, else
-  the page, until it shows; caps its height when nothing can scroll).
+- Plan 781: revealBelow in src/app/core/utils/viewport-placement.util.ts — a list that opens straight down: scrolls the nearest scroll area, else the page, until it shows; caps its height when nothing can scroll.
+- Plan 781: followAnchor in src/app/core/utils/viewport-placement.util.ts — measures a fixed top-layer box, places it with `placeInViewport` and re-places it on scroll and resize; returns the stop function.
+- Plan 781: align option on placeInViewport — `align: 'center' | 'start' | 'end'` with `dir` lines the box up with an edge of its anchor; default centre.
 - Plan 769: `sheetDesign` / `sheetStyle` in `src/app/pages/menu-intelligence/menu-design-sheet.util.ts` (menu-design-sheet) — the design a menu wears on the editor's paper sheet and its style values.
 - Plan 777: nine-slice sheet background (sheetBackground in menu-design-sheet.util.ts), with `sheetPicture` and `measurePictureRatio` (menu-design-sheet) — a design's picture on a sheet of any height as a nine-slice `border-image` (top and bottom bands keep their shape, the calm middle repeats, never `cover`).
 - Plan 773: cleaning prompt and design-from-picture cleaner in server/utils/menu-design-ai.js — `designFromMenuPicture`, beside the prompts and cleaners of plan 766.
