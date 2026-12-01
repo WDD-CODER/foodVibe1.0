@@ -46,8 +46,8 @@ export class UnitEditDialogComponent {
   protected readonly key_ = linkedSignal(() => this.unit().key)
   protected readonly gramRate_ = linkedSignal(() => this.unit().gramRate)
 
-  /** Plan 498: a field differs from the unit the dialog opened with (Escape / backdrop then ask). */
-  protected hasChanges(): boolean {
+  /** Plan 498: a field differs from the unit the dialog opened with (Escape / backdrop and the page's leave check ask). */
+  hasChanges(): boolean {
     const unit = this.unit()
     return (
       this.hebrewLabel_() !== unit.hebrewLabel || this.key_() !== unit.key || Number(this.gramRate_()) !== unit.gramRate

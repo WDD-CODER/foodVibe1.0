@@ -82,6 +82,8 @@ export class QuickEditProductPanelComponent {
   protected unitError_ = signal('')
   /** True while the inline discard question is open, so a second close does not ask again. */
   private isAsking_ = false
+  /** True once the fields were filled from the product (plan 785): before that the required input must not be read. */
+  private readonly isFilled_ = signal(false)
 
   /** 2+ suppliers each have their own price: the price box follows the supplier chip picked (none = all, the lowest, read-only). */
   protected ownPrices_ = computed(() => (this.product().sources ?? []).filter((s) => s.supplierId).length > 1)
@@ -137,6 +139,7 @@ export class QuickEditProductPanelComponent {
       this.isSubmitting_.set(false)
       this.nameError_.set('')
       this.unitError_.set('')
+      this.isFilled_.set(true)
     })
 
     // Auto-focus the relevant field based on tier
@@ -267,9 +270,12 @@ export class QuickEditProductPanelComponent {
     return saved
   }
 
-  /** True while a field differs from the product as loaded (the popup shell asks before an Escape discards it). */
+  /**
+   * True while a field differs from the product as loaded (the popup shell asks before an Escape discards it).
+   * False before the product arrived: the popup asks on its first pass, when the panel is not bound yet (plan 785).
+   */
   hasChanges(): boolean {
-    return this.isDirty_()
+    return this.isFilled_() && this.isDirty_()
   }
 
   /** Plan 498: Escape in the inline (recipe) accordion closes it, asking first when a field was changed. */

@@ -3,7 +3,8 @@
     <p>{{ msg.txt }}</p>
     @if (msg.undo) {
       <button type="button" class="undo-btn" (click)="onUndo($event, msg.undo)">
-        {{ 'undo' | translatePipe }}
+        <lucide-icon name="undo-2" [size]="16" aria-hidden="true"></lucide-icon>
+        <span>{{ 'undo' | translatePipe }}</span>
       </button>
     }
   </div>
