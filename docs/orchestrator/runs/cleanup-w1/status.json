@@ -1058,6 +1058,96 @@
         }
       ],
       "checkedHead": "3bcfb6d866e7e6bae8b1524eec26ce9548c03f8f"
+    },
+    "785": {
+      "nnn": "785",
+      "title": "Wave one validation fixes: add from the count search, cost box on phones, undo icon, metadata asks before leaving",
+      "branch": "feat/785-wave-one-validation-fixes",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-01T10:49:50.198Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-01T11:35:24.229Z"
+        }
+      },
+      "humanItems": [
+        "Stock count: search a name that does not exist, press «הוספת מוצר חדש», save the product · you are back on",
+        "Phone width, recipe builder: open the cost chip's missing-prices box · it is fully on screen, readable, rows",
+        "Cook view, edit mode: remove a prep step · the toast's undo button shows an undo icon and readable text.",
+        "Metadata page: in each section (coefficients, AI models, logistics items, staff stages, stations, section"
+      ],
+      "history": [
+        {
+          "at": "2026-12-01T10:49:50.033Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-01T10:49:50.199Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-01T11:31:26.163Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-01T11:35:14.062Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-01T11:35:24.231Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-01T11:37:17.910Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-01T11:37:59.667Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 13.4,
+      "sha": "20663b600ac6d1704a84b79e979d3ad608996eb4",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 2493.2,
+          "tokens": {
+            "input": 30929877,
+            "output": 110507
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 112.2,
+          "tokens": {
+            "input": 1846623,
+            "output": 14444
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "ea7d564ff685ebc5567e76b43963885e4646abb2"
     }
   },
   "notes": [
@@ -1347,12 +1437,39 @@
     {
       "at": "2026-12-01T07:47:26.865Z",
       "text": "make this a default? kept work not collected by save or back stays in memory (also across a sign-out without reload) and is restored the next time that same page opens — reverse: clear drafts on sign-out or on any other n (trigger: screen) — reply: default yes run-screen"
+    },
+    {
+      "at": "2026-12-01T10:47:40.916Z",
+      "plan": "785",
+      "text": "decided without the Human: plan file copied: plans/785-wave-one-validation-fixes.plan.md was on main but not on orch/cleanup-w1: the run copied it there (one commit) instead of asking"
+    },
+    {
+      "at": "2026-12-01T10:49:49.863Z",
+      "plan": "785",
+      "text": "the folder foodVibe1.0-orch-cleanup-w1-785 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-01T11:31:23.522Z",
+      "plan": "785",
+      "text": "builder left undone (round 0): 785-1 stock count no-match opens the filled product form: written, not run; 785-2 metadata AI allowance leave question: written, not run (needs a QA user who is the platform admin)"
+    },
+    {
+      "at": "2026-12-01T11:39:07.485Z",
+      "text": "FINAL: same tree as plan 785's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch"
+    },
+    {
+      "at": "2026-12-01T11:39:08.100Z",
+      "text": "make this a default? each metadata card with unsaved work asks its own leave question, one after another (coefficients first), so the logistics and AI-model drafts no longer share one question — reverse: ask once in the p (trigger: screen) — reply: default yes run-screen"
+    },
+    {
+      "at": "2026-12-01T11:39:08.226Z",
+      "text": "make this a default? the labels' add field is emptied once the label is stored, otherwise leaving would ask about it — reverse: remove the clearing in onAddMetadata (trigger: destructive-action) — reply: default yes run-destructive-action"
     }
   ],
-  "attempts": 2,
+  "attempts": 3,
   "phase": "finished",
-  "freeDiskGb": 14,
-  "updatedAt": "2026-12-01T07:47:28.757Z",
+  "freeDiskGb": 13.4,
+  "updatedAt": "2026-12-01T11:39:09.940Z",
   "selfDecided": [
     {
       "plan": "779",
@@ -1417,6 +1534,14 @@
       "why": "scope: 1 path(s) inside the repo, none sensitive (2 of 5 for this plan)",
       "undo": "before merge it: on the run branch, git checkout origin/main -- src/app/pages/menu-design/menu-design-list.page.ts (drops the plan's change to that file), commit, push",
       "at": "2026-12-01T07:04:04.113Z"
+    },
+    {
+      "plan": "785",
+      "kind": "plan file copied",
+      "what": "plans/785-wave-one-validation-fixes.plan.md was on main but not on orch/cleanup-w1: the run copied it there (one commit) instead of asking",
+      "why": "the plan was saved after the run branch was cut",
+      "undo": "nothing to undo: the same file as on main",
+      "at": "2026-12-01T10:47:40.796Z"
     }
   ],
   "decisions": [
@@ -2056,13 +2181,169 @@
       "confidence": null,
       "rec": "",
       "why": ""
+    },
+    {
+      "id": "D50",
+      "plan": "785",
+      "type": "behaviour",
+      "text": "behaviour: each metadata card with unsaved work asks its own leave question, one after another (coefficients first), so the logistics and AI-model drafts no longer share one question — reverse: ask once in the page's confirmLeave()",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D51",
+      "plan": "785",
+      "type": "behaviour",
+      "text": "behaviour: unsaved work includes text left in an add field (also the coefficients' add row), a changed name in an open rename field and a changed unit dialog; an emptied field does not count — reverse: drop that check from the card's hasRealChanges()",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D52",
+      "plan": "785",
+      "type": "behaviour",
+      "text": "behaviour: the logistics add form still counts typed text only (as in plan 783), so changing just a list or chip there asks nothing — reverse: compare the whole draft in isDirty()",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D53",
+      "plan": "785",
+      "type": "behaviour",
+      "text": "behaviour: a click outside the coefficients card still asks about changed rows only, not the add row — reverse: call confirmLeave() from onClickOutside",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D54",
+      "plan": "785",
+      "type": "behaviour",
+      "text": "behaviour: the labels' add field is emptied once the label is stored, otherwise leaving would ask about it — reverse: remove the clearing in onAddMetadata",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D55",
+      "plan": "785",
+      "type": "behaviour",
+      "text": "behaviour: no new reload or tab-close warning for the other metadata cards — reverse: call warnBeforeUnload in the page with its hasRealChanges()",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D56",
+      "plan": "785",
+      "type": "behaviour",
+      "text": "behaviour: back from the count's no-match add the search is empty and the new product sits in name order (past the first 50 rows it is behind «הצג עוד» or found by search) — reverse: move it to the top in finishAddedProduct_",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D57",
+      "plan": "785",
+      "type": "behaviour",
+      "text": "behaviour: the no-match button also shows when the searched product exists but the counted/uncounted filter hides it (the plan says: when the search has text) — reverse: show it only when no name matches",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D58",
+      "plan": "785",
+      "type": "behaviour",
+      "text": "behaviour: the missing-prices box uses the app font and plain text rules in every host, also on the menu paper — reverse: remove the reset lines in partial-cost-badge.component.scss",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D59",
+      "plan": "785",
+      "type": "seen",
+      "text": "seen: src/app/core/components/user-msg/user-msg.component.scss:48 — white toast text on the success (#10b981) and warning (#f59e0b) backgrounds is under 4.5:1 contrast",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D60",
+      "plan": "785",
+      "type": "seen",
+      "text": "seen: src/app/shared/partial-cost-badge/partial-cost-badge.component.html — the box has no way into a product's quick edit; the card step is done from the ingredient row's warning button in the recipe builder",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D61",
+      "plan": "785",
+      "type": "seen",
+      "text": "seen: src/app/pages/menu-intelligence/components/event-logistics-panel/event-logistics-panel.component.spec.ts:387 — fails now and then in a full test run",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
     }
   ],
-  "finishedAt": "2026-12-01T07:47:28.755Z",
+  "finishedAt": "2026-12-01T11:39:09.938Z",
   "finalGate": {
     "ok": true,
     "command": null,
-    "at": "2026-12-01T07:47:28.756Z",
+    "at": "2026-12-01T11:39:09.939Z",
     "attempt": 1,
     "blamed": []
   }

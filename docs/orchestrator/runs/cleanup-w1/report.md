@@ -1,14 +1,14 @@
 # Orchestrator run cleanup-w1
 
-Run branch: `orch/cleanup-w1` (from `origin/main` at bbad7a4) · started 2026-11-30T17:08:39.598Z · finished 2026-12-01T07:47:28.755Z
-Result: 5 merged, 0 parked, skipped or left out, 5 in the run (counted from git and status.json).
-`main` untouched: NO — origin/main is 8219acd.
+Run branch: `orch/cleanup-w1` (from `origin/main` at bbad7a4) · started 2026-11-30T17:08:39.598Z · finished 2026-12-01T11:39:09.938Z
+Result: 6 merged, 0 parked, skipped or left out, 6 in the run (counted from git and status.json).
+`main` untouched: NO — origin/main is 897e8a8.
 
 Final gate: ok (attempt 1)
 
 ## Decided without you
 
-8 decision(s) the run made itself. Read them before `merge it`; each says how to undo it.
+9 decision(s) the run made itself. Read them before `merge it`; each says how to undo it.
 
 ### Questions up front (4)
 
@@ -43,6 +43,12 @@ Final gate: ok (attempt 1)
   - why: technical: the judgment-tier builder already failed — INV-1: no third builder, parked for the Human
   - undo: replan it, or answer with a new approach and relaunch the run — the work is kept on park/cleanup-w1-781
 
+### Written a different way (1)
+
+- plan 785 · plan file copied: plans/785-wave-one-validation-fixes.plan.md was on main but not on orch/cleanup-w1: the run copied it there (one commit) instead of asking
+  - why: the plan was saved after the run branch was cut
+  - undo: nothing to undo: the same file as on main
+
 ## Plans
 
 | Plan | State | Rounds | Builder tier | Merge | Why |
@@ -52,11 +58,12 @@ Final gate: ok (attempt 1)
 | 781 Dropdown lists open straight down and the page makes room; small menus never cut off | merged | 0 | build | f53c9ff |  |
 | 782 Come back to where I was (leave-and-return everywhere) | merged | 1 | build | 67aed9b |  |
 | 783 Every popup and panel knows when it holds changes, and the last two line removals get an undo | merged | 0 | build | 44f4f5e |  |
+| 785 Wave one validation fixes: add from the count search, cost box on phones, undo icon, metadata asks before leaving | merged | 0 | build | 20663b6 |  |
 
 ## Scorecard
 
-- Wall: 878 min · gate passes: 9 · asks raised mid-run: 4
-- Minutes per state (summed over plans): parked 557.2 · queued 438.7 · building 151 · gate 76.7 · fixing 47.2 · checking 24.8 · asking 5.1 · merging 4.2
+- Wall: 1109.3 min · gate passes: 10 · asks raised mid-run: 4
+- Minutes per state (summed over plans): parked 557.2 · queued 438.7 · building 192.7 · gate 80.5 · fixing 47.2 · checking 26.9 · asking 5.1 · merging 4.9
 - Checks left out (cached, skipped, not run, same tree): 0, about 0 min saved
 
 ## App errors since the run started
@@ -65,10 +72,27 @@ Command (from the main folder): `node scripts/log-query.mjs --since=2026-11-30T1
 Exit code: 0
 
 ```text
+2026-12-01T10:00:23.605Z error client error.unhandled dev-guest - NG0950: Input is required but no value is available yet. Find more at https://angular.dev/errors/NG0950 {"stack":"Error: NG0950: Input is required but no value is available yet. Find more at https://angular.dev/errors/NG0950\n    at _QuickEditProductPanelComponent.inputValueFn [as product] (http://localhost:4202/@fs/C:/coding%20projects/Cursor/foodVibe1.0-wt-2/.angular/cache/19.2.23/foodVibe1.0/vite/d...
+2026-12-01T10:00:23.581Z error client error.unhandled dev-guest - NG0950: Input is required but no value is available yet. Find more at https://angular.dev/errors/NG0950 {"stack":"Error: NG0950: Input is required but no value is available yet. Find more at https://angular.dev/errors/NG0950\n    at _QuickEditProductPanelComponent.inputValueFn [as product] (http://localhost:4202/@fs/C:/coding%20projects/Cursor/foodVibe1.0-wt-2/.angular/cache/19.2.23/foodVibe1.0/vite/d...
+2026-12-01T10:00:21.371Z error client error.unhandled dev-guest - NG0950: Input is required but no value is available yet. Find more at https://angular.dev/errors/NG0950 {"stack":"Error: NG0950: Input is required but no value is available yet. Find more at https://angular.dev/errors/NG0950\n    at _QuickEditProductPanelComponent.inputValueFn [as product] (http://localhost:4202/@fs/C:/coding%20projects/Cursor/foodVibe1.0-wt-2/.angular/cache/19.2.23/foodVibe1.0/vite/d...
+2026-12-01T10:00:19.353Z error client error.unhandled dev-guest - NG0950: Input is required but no value is available yet. Find more at https://angular.dev/errors/NG0950 {"stack":"Error: NG0950: Input is required but no value is available yet. Find more at https://angular.dev/errors/NG0950\n    at _QuickEditProductPanelComponent.inputValueFn [as product] (http://localhost:4202/@fs/C:/coding%20projects/Cursor/foodVibe1.0-wt-2/.angular/cache/19.2.23/foodVibe1.0/vite/d...
+2026-12-01T10:00:19.268Z error client error.unhandled dev-guest - NG0950: Input is required but no value is available yet. Find more at https://angular.dev/errors/NG0950 {"stack":"Error: NG0950: Input is required but no value is available yet. Find more at https://angular.dev/errors/NG0950\n    at _QuickEditProductPanelComponent.inputValueFn [as product] (http://localhost:4202/@fs/C:/coding%20projects/Cursor/foodVibe1.0-wt-2/.angular/cache/19.2.23/foodVibe1.0/vite/d...
+2026-12-01T10:00:18.721Z error client error.unhandled dev-guest - NG0950: Input is required but no value is available yet. Find more at https://angular.dev/errors/NG0950 {"stack":"Error: NG0950: Input is required but no value is available yet. Find more at https://angular.dev/errors/NG0950\n    at _QuickEditProductPanelComponent.inputValueFn [as product] (http://localhost:4202/@fs/C:/coding%20projects/Cursor/foodVibe1.0-wt-2/.angular/cache/19.2.23/foodVibe1.0/vite/d...
+2026-12-01T10:00:18.706Z error client error.unhandled dev-guest - NG0950: Input is required but no value is available yet. Find more at https://angular.dev/errors/NG0950 {"stack":"Error: NG0950: Input is required but no value is available yet. Find more at https://angular.dev/errors/NG0950\n    at _QuickEditProductPanelComponent.inputValueFn [as product] (http://localhost:4202/@fs/C:/coding%20projects/Cursor/foodVibe1.0-wt-2/.angular/cache/19.2.23/foodVibe1.0/vite/d...
+2026-12-01T10:00:17.359Z error client error.unhandled dev-guest - NG0950: Input is required but no value is available yet. Find more at https://angular.dev/errors/NG0950 {"stack":"Error: NG0950: Input is required but no value is available yet. Find more at https://angular.dev/errors/NG0950\n    at _QuickEditProductPanelComponent.inputValueFn [as product] (http://localhost:4202/@fs/C:/coding%20projects/Cursor/foodVibe1.0-wt-2/.angular/cache/19.2.23/foodVibe1.0/vite/d...
+2026-12-01T10:00:12.078Z error client error.unhandled dev-guest - NG0950: Input is required but no value is available yet. Find more at https://angular.dev/errors/NG0950 {"stack":"Error: NG0950: Input is required but no value is available yet. Find more at https://angular.dev/errors/NG0950\n    at _QuickEditProductPanelComponent.inputValueFn [as product] (http://localhost:4202/@fs/C:/coding%20projects/Cursor/foodVibe1.0-wt-2/.angular/cache/19.2.23/foodVibe1.0/vite/d...
+2026-12-01T10:00:11.560Z error client error.unhandled dev-guest - NG0950: Input is required but no value is available yet. Find more at https://angular.dev/errors/NG0950 {"stack":"Error: NG0950: Input is required but no value is available yet. Find more at https://angular.dev/errors/NG0950\n    at _QuickEditProductPanelComponent.inputValueFn [as product] (http://localhost:4202/@fs/C:/coding%20projects/Cursor/foodVibe1.0-wt-2/.angular/cache/19.2.23/foodVibe1.0/vite/d...
+2026-12-01T10:00:10.775Z error client error.unhandled dev-guest - NG0950: Input is required but no value is available yet. Find more at https://angular.dev/errors/NG0950 {"stack":"Error: NG0950: Input is required but no value is available yet. Find more at https://angular.dev/errors/NG0950\n    at _QuickEditProductPanelComponent.inputValueFn [as product] (http://localhost:4202/@fs/C:/coding%20projects/Cursor/foodVibe1.0-wt-2/.angular/cache/19.2.23/foodVibe1.0/vite/d...
+2026-12-01T10:00:07.576Z error client error.unhandled dev-guest - NG0950: Input is required but no value is available yet. Find more at https://angular.dev/errors/NG0950 {"stack":"Error: NG0950: Input is required but no value is available yet. Find more at https://angular.dev/errors/NG0950\n    at _QuickEditProductPanelComponent.inputValueFn [as product] (http://localhost:4202/@fs/C:/coding%20projects/Cursor/foodVibe1.0-wt-2/.angular/cache/19.2.23/foodVibe1.0/vite/d...
+2026-12-01T10:00:07.568Z error client error.unhandled dev-guest - NG0950: Input is required but no value is available yet. Find more at https://angular.dev/errors/NG0950 {"stack":"Error: NG0950: Input is required but no value is available yet. Find more at https://angular.dev/errors/NG0950\n    at _QuickEditProductPanelComponent.inputValueFn [as product] (http://localhost:4202/@fs/C:/coding%20projects/Cursor/foodVibe1.0-wt-2/.angular/cache/19.2.23/foodVibe1.0/vite/d...
+2026-12-01T10:00:07.549Z error client error.unhandled dev-guest - NG0950: Input is required but no value is available yet. Find more at https://angular.dev/errors/NG0950 {"stack":"Error: NG0950: Input is required but no value is available yet. Find more at https://angular.dev/errors/NG0950\n    at _QuickEditProductPanelComponent.inputValueFn [as product] (http://localhost:4202/@fs/C:/coding%20projects/Cursor/foodVibe1.0-wt-2/.angular/cache/19.2.23/foodVibe1.0/vite/d...
+2026-12-01T09:44:17.177Z error client crud.entity.hydrate_error 3319d75b-29aa-4194-bcdd-bc8bc616eba8 - Failed to load suppliers {"err":{"headers":{"headers":{},"normalizedNames":{},"lazyUpdate":null},"status":500,"statusText":"Internal Server Error","url":"http://localhost:3002/api/v1/data/suppliers","ok":false,"name":"HttpErrorResponse","message":"Http failure response for http://localhost:3002/api/v1/data/suppliers: 500 In...
+2026-12-01T09:44:17.173Z error client http.error 3319d75b-29aa-4194-bcdd-bc8bc616eba8 - HTTP 500 {"method":"GET","url":"http://localhost:3002/api/v1/data/suppliers","status":500}
+2026-12-01T09:43:50.275Z error client crud.products.hydrate_error 3319d75b-29aa-4194-bcdd-bc8bc616eba8 - Failed to load products {"err":{"headers":{"headers":{},"normalizedNames":{},"lazyUpdate":null},"status":500,"statusText":"Internal Server Error","url":"http://localhost:3002/api/v1/data/products","ok":false,"name":"HttpErrorResponse","message":"Http failure response for http://localhost:3002/api/v1/data/products: 500 Inte...
+2026-12-01T09:43:50.271Z error client http.error 3319d75b-29aa-4194-bcdd-bc8bc616eba8 - HTTP 500 {"method":"GET","url":"http://localhost:3002/api/v1/data/products","status":500}
 2026-12-01T06:29:01.854Z error client crud.products.hydrate_error 3319d75b-29aa-4194-bcdd-bc8bc616eba8 - Failed to load products {"err":{"headers":{"headers":{},"normalizedNames":{},"lazyUpdate":null},"status":500,"statusText":"Internal Server Error","url":"http://localhost:3002/api/v1/data/products","ok":false,"name":"HttpErrorResponse","message":"Http failure response for http://localhost:3002/api/v1/data/products: 500 Inte...
 2026-12-01T06:29:01.849Z error client http.error 3319d75b-29aa-4194-bcdd-bc8bc616eba8 - HTTP 500 {"method":"GET","url":"http://localhost:3002/api/v1/data/products","status":500}
-2026-12-01T06:28:58.500Z error client crud.entity.hydrate_error 3319d75b-29aa-4194-bcdd-bc8bc616eba8 - Failed to load suppliers {"err":{"headers":{"headers":{},"normalizedNames":{},"lazyUpdate":null},"status":500,"statusText":"Internal Server Error","url":"http://localhost:3002/api/v1/data/suppliers","ok":false,"name":"HttpErrorResponse","message":"Http failure response for http://localhost:3002/api/v1/data/suppliers: 500 In...
-2026-12-01T06:28:58.496Z error client http.error 3319d75b-29aa-4194-bcdd-bc8bc616eba8 - HTTP 500 {"method":"GET","url":"http://localhost:3002/api/v1/data/suppliers","status":500}
+… 2 more line(s)
 ```
 
 ## Decisions
@@ -126,6 +150,18 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - D47 · 783 · none · behaviour: the cook-view step undo does nothing once edit mode was entered again, because the rebuilt form already holds the saved step — reverse: drop the workflowResetTrigger_ check in removeWorkflowItem
 - D48 · 783 · none · behaviour: no reload or tab-close warning was added to the client profile (not in the plan) — reverse: call warnBeforeUnload with hasRealChanges()
 - D49 · 783 · none · seen: src/app/shared/client-picker/client-picker.component.html:2 — the add-client view inside a popup drops a typed name or phone on Cancel or Escape without asking (new inquiry, new request); the picker is outside this plan's scope
+- D50 · 785 · none · behaviour: each metadata card with unsaved work asks its own leave question, one after another (coefficients first), so the logistics and AI-model drafts no longer share one question — reverse: ask once in the page's confirmLeave()
+- D51 · 785 · none · behaviour: unsaved work includes text left in an add field (also the coefficients' add row), a changed name in an open rename field and a changed unit dialog; an emptied field does not count — reverse: drop that check from the card's hasRealChanges()
+- D52 · 785 · none · behaviour: the logistics add form still counts typed text only (as in plan 783), so changing just a list or chip there asks nothing — reverse: compare the whole draft in isDirty()
+- D53 · 785 · none · behaviour: a click outside the coefficients card still asks about changed rows only, not the add row — reverse: call confirmLeave() from onClickOutside
+- D54 · 785 · none · behaviour: the labels' add field is emptied once the label is stored, otherwise leaving would ask about it — reverse: remove the clearing in onAddMetadata
+- D55 · 785 · none · behaviour: no new reload or tab-close warning for the other metadata cards — reverse: call warnBeforeUnload in the page with its hasRealChanges()
+- D56 · 785 · none · behaviour: back from the count's no-match add the search is empty and the new product sits in name order (past the first 50 rows it is behind «הצג עוד» or found by search) — reverse: move it to the top in finishAddedProduct_
+- D57 · 785 · none · behaviour: the no-match button also shows when the searched product exists but the counted/uncounted filter hides it (the plan says: when the search has text) — reverse: show it only when no name matches
+- D58 · 785 · none · behaviour: the missing-prices box uses the app font and plain text rules in every host, also on the menu paper — reverse: remove the reset lines in partial-cost-badge.component.scss
+- D59 · 785 · none · seen: src/app/core/components/user-msg/user-msg.component.scss:48 — white toast text on the success (#10b981) and warning (#f59e0b) backgrounds is under 4.5:1 contrast
+- D60 · 785 · none · seen: src/app/shared/partial-cost-badge/partial-cost-badge.component.html — the box has no way into a product's quick edit; the card step is done from the ingredient row's warning button in the recipe builder
+- D61 · 785 · none · seen: src/app/pages/menu-intelligence/components/event-logistics-panel/event-logistics-panel.component.spec.ts:387 — fails now and then in a full test run
 
 ## Run notes
 
@@ -188,6 +224,12 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - make this a default? on a phone the page's visible bottom is the top of the fixed bottom tab bar (--bottom-bar-h), so a revealed list is not left under the bar; the plan only said 'never past the window's height'. Reverse (trigger: list) — reply: default yes run-list
 - make this a default? the front-desk kept work includes hours rows, closed dates, FAQ rows and the open baseline group, not only form.getRawValue(), so typed answers are not lost — reverse: keep only the form value (trigger: editable-form) — reply: default yes run-editable-form
 - make this a default? kept work not collected by save or back stays in memory (also across a sign-out without reload) and is restored the next time that same page opens — reverse: clear drafts on sign-out or on any other n (trigger: screen) — reply: default yes run-screen
+- 785: decided without the Human: plan file copied: plans/785-wave-one-validation-fixes.plan.md was on main but not on orch/cleanup-w1: the run copied it there (one commit) instead of asking
+- 785: the folder foodVibe1.0-orch-cleanup-w1-785 was installed (root, scripts, server)
+- 785: builder left undone (round 0): 785-1 stock count no-match opens the filled product form: written, not run; 785-2 metadata AI allowance leave question: written, not run (needs a QA user who is the platform admin)
+- FINAL: same tree as plan 785's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch
+- make this a default? each metadata card with unsaved work asks its own leave question, one after another (coefficients first), so the logistics and AI-model drafts no longer share one question — reverse: ask once in the p (trigger: screen) — reply: default yes run-screen
+- make this a default? the labels' add field is emptied once the label is stored, otherwise leaving would ask about it — reverse: remove the clearing in onAddMetadata (trigger: destructive-action) — reply: default yes run-destructive-action
 
 ## Models per agent
 
@@ -201,6 +243,8 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - 782 reviewer: sonnet
 - 783 builder: sonnet
 - 783 reviewer: sonnet
+- 785 builder: sonnet
+- 785 reviewer: sonnet
 
 ## What only the Human can do
 
@@ -238,6 +282,10 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 27. 783 Every popup and panel knows when it holds changes, and the last two line removals get an undo: the page with the delete button · press delete, then cancel · a confirmation appears and nothing is removed
 28. 783 Every popup and panel knows when it holds changes, and the last two line removals get an undo: the form's page · change one field, then follow a link out of the page · a question asks whether to leave or stay
 29. 783 Every popup and panel knows when it holds changes, and the last two line removals get an undo: any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it
+30. 785 Wave one validation fixes: add from the count search, cost box on phones, undo icon, metadata asks before leaving: Stock count: search a name that does not exist, press «הוספת מוצר חדש», save the product · you are back on
+31. 785 Wave one validation fixes: add from the count search, cost box on phones, undo icon, metadata asks before leaving: Phone width, recipe builder: open the cost chip's missing-prices box · it is fully on screen, readable, rows
+32. 785 Wave one validation fixes: add from the count search, cost box on phones, undo icon, metadata asks before leaving: Cook view, edit mode: remove a prep step · the toast's undo button shows an undo icon and readable text.
+33. 785 Wave one validation fixes: add from the count search, cost box on phones, undo icon, metadata asks before leaving: Metadata page: in each section (coefficients, AI models, logistics items, staff stages, stations, section
 
 - Review and merge the run branch (PowerShell, one line each):
 
@@ -248,4 +296,4 @@ gh pr create --base main --head orch/cleanup-w1 --title "Orchestrator run cleanu
 
 Context added by learning: 3.8k chars across 6 roles
 
-Trend (last 3 runs): ✗ per plan 0 → 0 → - · fix rounds per plan 1 → 0 → 0.2 · parked 0 → 0 → 0
+Trend (last 3 runs): ✗ per plan 0 → 0 → - · fix rounds per plan 1 → 0 → 0.17 · parked 0 → 0 → 0
