@@ -23,6 +23,11 @@ export interface LoginCredentials {
   password: string
 }
 
+/** True only when the server answered that the session is over (401). */
+function isSessionOver(err: unknown): boolean {
+  return err instanceof HttpErrorResponse && err.status === 401
+}
+
 @Injectable({ providedIn: 'root' })
 export class UserService {
   private userMsgService = inject(UserMsgService)
@@ -152,10 +157,17 @@ export class UserService {
     // (circular DI), and the error branch below then signed every user out on reload.
     queueMicrotask(() =>
       this.refreshToken().subscribe({
-        error: () => {
-          // Refresh failed (cookie expired or absent) — clear any stale session state.
-          this._saveUserLocal(null)
-          this.clearToken()
+        error: (err: unknown) => {
+          // Only a 401 says the session is over. No answer (status 0, 5xx, timeout) keeps the session.
+          if (isSessionOver(err)) {
+            this._saveUserLocal(null)
+            this.clearToken()
+            return
+          }
+          this.logging.warn({
+            event: 'auth.restore_unreachable',
+            message: 'Session restore got no answer; session kept'
+          })
         }
       })
     )

@@ -46,3 +46,11 @@ See also `docs/brain/how-it-works.md` for the visual tour and `docs/brain/index.
 **Why the obvious fix is wrong:** The component is correct; changing it or the expected values hides a machine difference, and it passes again on a PC without touch.
 
 **What to do instead:** Call `stubFinePointer()` (`src/testing/fine-pointer.ts`) in the spec's `beforeEach`, before the component is created.
+
+## An unreachable server is not an expired session
+
+**What hurt:** Reloading while the server was down signed the user out (`user.service.ts` restore, `auth.interceptor.ts` refresh error): any failed `/auth/refresh` cleared the session, including status 0, 5xx and the 10 s timeout.
+
+**Why the obvious fix is wrong:** Treating every refresh error as "session over" looks safe, but a server restart or a network drop then costs the user their sign-in.
+
+**What to do instead:** Only a 401 on `/auth/refresh` signs out; any other failure keeps the session and lets the page show its own load error.

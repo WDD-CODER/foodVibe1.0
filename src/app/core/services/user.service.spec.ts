@@ -249,3 +249,47 @@ describe('UserService (business model)', () => {
     })
   })
 })
+
+describe('UserService — page-load session restore (plan 784)', () => {
+  let http: HttpTestingController
+  let service: UserService
+  const mutableEnv = environment as { autoLoginGuest: boolean }
+  const savedGuest = mutableEnv.autoLoginGuest
+  const SAVED: User = { _id: 'u1', name: 'u1', email: 'u@x' }
+
+  beforeEach(async () => {
+    sessionStorage.clear()
+    mutableEnv.autoLoginGuest = false
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])]
+    })
+    http = TestBed.inject(HttpTestingController)
+    service = TestBed.inject(UserService)
+    service._saveUserLocal(SAVED)
+    service.storeToken('tok')
+    await Promise.resolve()
+  })
+
+  afterEach(() => {
+    mutableEnv.autoLoginGuest = savedGuest
+    sessionStorage.clear()
+  })
+
+  it('keeps the saved user and token when the refresh gets no answer (status 0)', () => {
+    http.expectOne(REFRESH_URL).error(new ProgressEvent('error'))
+    expect(service.user_()?._id).toBe('u1')
+    expect(service.getToken()).toBe('tok')
+  })
+
+  it('keeps the saved user and token when the refresh answers 503', () => {
+    http.expectOne(REFRESH_URL).flush(null, { status: 503, statusText: 'Service Unavailable' })
+    expect(service.user_()?._id).toBe('u1')
+    expect(service.getToken()).toBe('tok')
+  })
+
+  it('clears the saved user and token when the refresh answers 401', () => {
+    http.expectOne(REFRESH_URL).flush(null, { status: 401, statusText: 'Unauthorized' })
+    expect(service.user_()).toBeNull()
+    expect(service.getToken()).toBeNull()
+  })
+})
