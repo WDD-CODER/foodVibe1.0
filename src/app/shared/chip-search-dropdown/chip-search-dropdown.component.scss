@@ -51,8 +51,8 @@
 
   /* Same box metrics as the custom-select field (custom-select.component.scss), so both fields are the same height. */
   &.no-chips {
-    padding-block: 0.5rem;
-    font-size: 0.875rem;
+    padding-block: var(--space-2);
+    font-size: var(--fs-base);
 
     .csd-input {
       padding-block: 0;
