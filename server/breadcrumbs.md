@@ -40,6 +40,11 @@
 | `utils/redact-url.js` | `redactUrl` (plan 555): masks a guest's token in a logged URL; used by the pino-http `req` serializer |
 | `scripts/set-front-desk-status.js` | `--slug --status [--target]` (plan 555): sets one profile's status until plan 557's admin switch; prints `FRONT_DESK_STATUS: <slug> <old> → <new>` |
 | `scripts/count-legacy-password-hashes.js` | `--target [--confirm-host] [--db]` (plan 788): read-only; prints `LEGACY_PASSWORD_HASHES: <count>` of users still on the unsalted hash; no names, ids or hashes |
+| `scripts/db-backup.js` (encrypted modes) | Plan 793: `--target --encrypt-to=<file>` writes one `.fvbak` (no plain files, log = counts and sizes only; passphrase from `BACKUP_PASSPHRASE`); `--verify=<file>` decrypts and compares counts with the manifest, no database |
+| `scripts/db-restore-business.js` | `--target --file\|--dir --business --db [--write] [--confirm-host] [--allow-live-db]` (plan 793): restores one business's rows from a backup by `_id` upsert; dry run by default; refuses the live database without `--allow-live-db`; prints counts only |
+| `scripts/lib/backup-crypto.js` | `encryptBundle`, `decryptBundle`, `summaryLine` (plan 793): AES-256-GCM + scrypt, `FVBK1` file, gzip of Extended JSON frames |
+| `scripts/lib/business-slice.js` | `sliceBusiness(collections, businessId)` (plan 793): pure; the rows of one business, skipped collections with a reason |
+| `scripts/lib/backup-retention.js` | `selectReleasesToDelete(tags, { daily, weekly })` (plan 793): pure; CLI reads tags on stdin, prints those to delete (14 daily, 8 weekly) |
 | `scripts/set-platform-admin.js` | `--target --email [--off] [--confirm-host] [--db] [--write]` (plan 737): the only way to set or clear one user's `isPlatformAdmin`; dry run by default; prints `PLATFORM_ADMIN: <userId> <from> → <to>` |
 | `services/ai-usage.js` | The AI ledger (plan 566): `recordAiUsage` (one `aiUsage` row per Gemini call, fire-and-forget), `estimateCostUsd`, `aggregateAiUsage`, `trackAiOutcome`, `markAiUsageRejected` (plan 580: marks refused answers) |
 | `services/file-store.js` | The private file store (plan 619, C-FILES): `putPrivateFile`, `keepStoredFile`, `signedFileUrl`, `deleteStoredFile`, `readUploadedFile`, `setFileStoreForTests`, `createMemoryFileStore`; only writer of `storedFiles` |

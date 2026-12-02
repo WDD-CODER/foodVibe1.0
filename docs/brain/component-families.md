@@ -905,3 +905,35 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Pieces: count-legacy-password-hashes.js.
 - When: the Human checks whether the legacy format can be rejected (runbook in `docs/security-go-live.md`); never a build step, never a route.
 - Known copies: none.
+
+### backup-crypto — encrypt and decrypt a backup file (plan 793)
+
+- Status: stable — plan 793
+- Use: `server/scripts/lib/backup-crypto.js` — gzip plus AES-256-GCM with a scrypt key, on `node:crypto` and `node:zlib` only.
+- Pieces: backup-crypto.js.
+- When: a script writes or reads an encrypted database backup file; never client-side hashing (`auth-crypto.ts` is a different job).
+- Known copies: none.
+
+### business-slice — pick one business's rows out of loaded backup data (plan 793)
+
+- Status: stable — plan 793
+- Use: `server/scripts/lib/business-slice.js` — a filter over rows already read from a backup file (not an Express request filter like `business-scope.js`).
+- Pieces: business-slice.js.
+- When: a restore needs only one business's rows.
+- Known copies: none.
+
+### business-restore-script — restore one business from a backup (plan 793)
+
+- Status: stable — plan 793
+- Use: `server/scripts/db-restore-business.js` — an operator script: restores one business's rows into a target database (can top up an existing one), built on `server/utils/db-target.js`; `db-restore.js` stays the whole-collection restore into an empty scratch database.
+- Pieces: db-restore-business.js.
+- When: the Human restores one business after data loss; never a build step, never a route.
+- Known copies: none.
+
+### backup-retention — choose which backup generations to keep (plan 793)
+
+- Status: stable — plan 793
+- Use: `server/scripts/lib/backup-retention.js` — a pure function that picks which release tags to prune (the 14 + 8 rule), tested without GitHub.
+- Pieces: backup-retention.js.
+- When: the backup workflow prunes old backup generations.
+- Known copies: none.
