@@ -88,6 +88,8 @@ src/app/pages/menu-intelligence/menu-intelligence.page.spec.ts
 docs/workflow-kit/manifest.json
 docs/brain/inventory.md
 docs/brain/decisions/**
+src/app/core/engine/portions.spec.ts
+src/app/core/engine/units.spec.ts
 ```
 
 ## Read Scope
