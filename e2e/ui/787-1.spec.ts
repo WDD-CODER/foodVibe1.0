@@ -39,13 +39,15 @@ test('787-1: on a phone the quick-edit popup scrolls to its Save button', async 
   const search = page.getByPlaceholder('חפש מוצר או מתכון').first()
   await search.click()
   await search.fill(PRODUCT.nameHebrew)
-  await page.locator('.search-combobox__option', { hasText: PRODUCT.nameHebrew }).first().click()
+  await page.locator('.search-combobox__option:not(.search-combobox__option--add)', { hasText: PRODUCT.nameHebrew }).first().click()
   await page.locator('.warning-badge').first().click()
 
   const popup = page.locator('.quick-edit-product-modal')
   await expect(popup.locator('.c-chip--toggle')).toHaveCount(SUPPLIERS.length)
   const save = popup.getByRole('button', { name: 'שמור', exact: true })
-  await expect(save).not.toBeInViewport()
+  // The popup is taller than the window (its body has more to scroll); Save may already show when the footer is pinned.
+  // The card itself is the scrolling body (quick-edit-product-modal.component.scss).
+  await expect.poll(() => popup.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true)
 
   // A real wheel scroll: a body that clips instead of scrolling does not move.
   const box = (await popup.boundingBox())!
