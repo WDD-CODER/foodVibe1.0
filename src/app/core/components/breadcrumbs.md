@@ -18,6 +18,7 @@ Global shell UI: header (primary nav), floating hero FAB, auth modal, and global
 | `acting-banner/` | Bar under the header, on every non-bare screen, shown while the user acts in another business: names it and goes back home with one tap (plan 632) | ActingBannerComponent |
 | `notification-bell/` | Header bell with the unread count and the list of the user's alerts; click opens the product (plan 646) | NotificationBellComponent |
 | `update-banner/` | App-update available banner | UpdateBannerComponent |
+| `server-waking-banner/` | Plan 795: persistent "server is waking up" notice, shown while `ServerWakingService.isWaking_()` | ServerWakingBannerComponent |
 
 ## Architecture Context
 
