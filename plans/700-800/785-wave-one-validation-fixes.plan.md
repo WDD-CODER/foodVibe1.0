@@ -1,6 +1,6 @@
 # Plan 785 — Wave one validation fixes: add from the count search, cost box on phones, undo icon, metadata asks before leaving
 
-Status: draft
+Status: done
 Depends-on: 782, 783
 Snapshot: 8219acde
 

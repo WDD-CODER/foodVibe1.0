@@ -1,6 +1,6 @@
 # Plan 781 — Dropdown lists open straight down and the page makes room; small menus never cut off
 
-Status: draft
+Status: done
 Depends-on: none
 Track: code
 Snapshot: 3cbd51f57858f26dd1daac6e7a6e98b29a6b54b7

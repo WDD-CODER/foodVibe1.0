@@ -749,64 +749,12 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A3: Check each picture and try once more when it is sideways, has text or shows a scene — portrait check, text-model check, one retry, warning — server/routes/ai/menu-design.js, shared/schemas/ai-menu-design.schema.ts, server/test/menu-design-ai-clean.test.js
 - [ ] A4: Tell the chef when a picture may still be imperfect — panel note, Hebrew text — src/app/shared/menu-designer/**, public/assets/data/dictionary.json
 
-### Plan 779 — A failed load says so and offers a retry, on every list
-
-- [ ] A1: Give the shared data base a load state — add a private `state_ = signal<'idle' | 'loading' | 'ready' |
-- [ ] A2: Move the three private copies onto the base state — `menu-design-data.service.ts`: drop `failed_` and the
-- [ ] A3: Lists show the states — in each list below, add `protected readonly loadState = computed(() => …)` from its
-- [ ] A4: Unexpected errors reach the user — `GlobalErrorHandler.handleError` keeps the log and `console.error`, then
-- [ ] A5: Stock count stops hiding two failed loads — at `stock-count.component.ts:807` and `:846`, keep the fallback
-- [ ] A6: Words and the recipe — append `load_failed` and `error_unexpected` to `public/assets/data/dictionary.json`; add
-- [ ] A7: The two [ui] specs — `e2e/ui/779-1.spec.ts` and `e2e/ui/779-2.spec.ts`, signed in with `signInQa`
-
-### Plan 780 — Cancel and X ask before throwing away changes, the same as Escape
-
-- [ ] A1: Give the popup frame one close request that Cancel / X can use — add `requestClose(): Promise<void>` to
-- [ ] A2: Point every Cancel / X of the 14 guarded popups at the frame — in each template add `#shell` on
-- [ ] A3: Record the rule and the card — `docs/brain/component-families.md`, modal-shell family: add `requestClose()`
-
-### Plan 781 — Dropdown lists open straight down and the page makes room; small menus never cut off
-
-- [ ] A1: Line a box up with an edge of its button — add `align?: 'center' | 'start' | 'end'` and `dir?: 'ltr' | 'rtl'`
-- [ ] A2: Scroll until the list shows — add `revealBelow(panel: HTMLElement, list?: HTMLElement): void` to the same
-- [ ] A3: Every dropdown list uses it — `app-scrollable-dropdown`: after its first render, call
-- [ ] A4: The menu editor's two lists use it — on open, call `revealBelow` for the design switcher's
-- [ ] A5: The row menu uses the shared placement and gives the focus back — `row-actions-menu.component.ts`: replace
-- [ ] A6: The cook view's export menu opens with room — `.cv-menu` gets `popover="manual"`, is placed by
-- [ ] A7: The [ui] check and the registry — write `e2e/ui/781-1.spec.ts` (the 781-1 card above, signs in with
-
-### Plan 782 — Come back to where I was (leave-and-return everywhere)
-
-- [ ] A1: Grow the shared helper — `src/app/core/services/return-to.service.ts` (+ its spec). Keep `safeUrl`, `setPending`,
-- [ ] A2: The leave question skips only a kept-work leave — `src/app/core/guards/pending-changes.guard.ts` (+ spec): first
-- [ ] A3: The pages people are sent to honour `returnUrl` (save and cancel/back both go back; fallback = today's target):
-- [ ] A4: Pages with nothing typed pass where they are — use `leaveFor` (no draft):
-- [ ] A5: The recipe builder keeps its work while the chef fixes a product:
-- [ ] A6: The front-desk intake form keeps its work while the chef adds a venue (Q1 = A):
-
-### Plan 783 — Every popup and panel knows when it holds changes, and the last two line removals get an undo
-
-- [ ] A1: Teach the remaining popups that they hold edits —
-- [ ] A2: Replace the quick-edit panel's hand-made question with the app's confirm popup —
-- [ ] A3: Ask before an inline metadata cancel drops a draft — `ai-model-manager.component.html:87`,
-- [ ] A4: Make the client profile's leave guard work — `client-profile.component.ts` implements `hasRealChanges()`:
-- [ ] A5: Give the two bare line removals an undo — `cook-view.page.ts:1158` `removeWorkflowItem`: keep the removed
-- [ ] A6: Write `e2e/ui/783-1.spec.ts` (the [ui] card).
-
 ### Plan 784 — Staying signed in when the server cannot be reached
 
 - [ ] A1: Keep the user signed in when the page-load session check gets no answer
 - [ ] A2: Sign out after a failed token refresh only when the server says the session is over
 - [ ] A3: Prove in the running app that a reload during an outage shows the load error, not the sign-in dialog
 - [ ] A4: Note the trap for future work
-
-### Plan 785 — Wave one validation fixes: add from the count search, cost box on phones, undo icon, metadata asks before leaving
-
-- [ ] A1: Let the stock count add a product the search cannot find, and come back to the count
-- [ ] A2: Stop the quick-edit popup from throwing before its product is set
-- [ ] A3: Make the missing-prices box readable and on screen at phone width
-- [ ] A4: Give the toast's undo button an icon and readable colours
-- [ ] A5: Make every metadata section warn before leaving with unsaved changes
 
 ### Plan 786 — Every remaining browser hint shows in the app's shared tooltip
 
@@ -816,13 +764,6 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A4: Move the metadata and platform hints onto the shared tooltip
 - [ ] A5: Move the menu editor, events, menu library and remaining shared hints onto the shared tooltip
 - [ ] A6: Lower the debt baseline and close the gap in the house rule
-
-### Plan 787 — Quick edit shows only the product's suppliers and scrolls on phones
-
-- [ ] A1: Make the quick-edit popup scroll on a phone so Save is always reachable
-- [ ] A2: Show only the product's own suppliers as chips, and save the price to the marked one
-- [ ] A3: Let the user search any supplier to add it, or click a selected one to remove it
-- [ ] A4: Check the inline quick edit in a recipe row works the same
 
 ### Plan 788 — Upgrade old unsalted password hashes at login
 
@@ -950,12 +891,6 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A4: Let the platform admin see scans and their tokens apart from regular calls, per business per month
 - [ ] A5: Prove it with tests
 - [ ] A6: Show three different toasts for the three refusals
-
-### Plan 804 — Dropdowns close on an outside click, and the quick edit prices every marked supplier
-
-- [ ] A1: Make every dropdown close on a click outside it, also inside popups
-- [ ] A2: Let the quick edit mark several suppliers and save the price to all of them
-- [ ] A3: Make the supplier search field as wide as its text
 
 ### Plan 805 — A product's price is the average of its suppliers unless a supplier is chosen, and planning can choose
 
