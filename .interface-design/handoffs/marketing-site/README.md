@@ -18,3 +18,11 @@ What is not part of the site:
 - The publish-time details of the preview host (the `claude:viewport-fit-sides` meta, the safe-area paddings).
 
 Every number, name and dish in the file is invented demo data.
+
+## Two ways to build it
+
+- **Inside this repository:** plans 810-814 under `plans/` build the site in a `site/` folder here.
+- **As its own project:** `standalone/` holds the same five plans rewritten for a project whose root is the site,
+  with the design file and a copy of the terms. Start at `standalone/START-HERE.md`.
+
+Use one set, not both.
