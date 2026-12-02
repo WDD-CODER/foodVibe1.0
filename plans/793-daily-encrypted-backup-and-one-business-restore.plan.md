@@ -47,6 +47,8 @@ server/scripts/lib/backup-retention.js
 server/test/backup-retention.test.js
 server/test/backup-crypto.test.js
 server/test/business-slice.test.js
+docs/brain/component-families.md
+docs/brain/inventory.md
 ```
 
 ## Read Scope
