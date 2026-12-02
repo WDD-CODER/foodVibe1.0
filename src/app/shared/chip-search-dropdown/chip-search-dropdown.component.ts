@@ -25,6 +25,8 @@ import { KeyedPickerSearch, scrollHighlightIntoView } from '../../core/utils/key
 let nextChipSearchDropdownId = 0
 /** KeyedPickerSearch key — one picker per component instance. */
 const PICKER_KEY = 0
+/** One option row: 0.6rem padding twice plus one text line, at the 16px root. */
+const OPTION_ROW_PX = 40
 
 /**
  * @deprecated Plan 452 / ADR 0025: new code uses `app-custom-multi-select`. This stays only for the product form (category,
@@ -67,6 +69,12 @@ export class ChipSearchDropdownComponent {
   /** Id of the search input, for a caller's `<label for>` (plan 807); default a per-instance id. */
   inputId = input<string | null>(null)
   noOptionsLabel = input<string | null>(null)
+  /** Plan 809: the list shows at most this many option rows and scrolls inside; null = the usual 200px. */
+  maxRows = input<number | null>(null)
+  protected listMaxHeight_ = computed(() => {
+    const rows = this.maxRows()
+    return rows === null ? 200 : rows * OPTION_ROW_PX
+  })
 
   // ── Outputs ─────────────────────────────────────────────────────────────────
   add = output<string>()
