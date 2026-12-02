@@ -71,8 +71,8 @@ append the path to the scope block above and retry.
 
 ## Reuse Check
 
-- `ServerWakingService` (a readonly signal `isWaking_`, one health probe at a time) — family: feedback — rung: 3 — why: extends "any wait the user must see" with the one wait the loading overlay cannot cover (a request stuck on a sleeping server); `LoadingService` only tracks initial data hydration.
-- `serverWakingInterceptor` (watches own-backend requests) — family: http — rung: 3 — why: sits beside `authInterceptor`, uses the `API` map (`API.health`, `API.log`) and the same own-backend test.
+- `ServerWakingService` (server-waking, `.server-waking-banner`, `server-waking-banner` component; a readonly signal `isWaking_`, one health probe at a time) — family: feedback — rung: 3 — why: extends "any wait the user must see" with the one wait the loading overlay cannot cover (a request stuck on a sleeping server); `LoadingService` only tracks initial data hydration.
+- `serverWakingInterceptor` (watches own-backend requests; server-waking.interceptor) — family: http — rung: 3 — why: sits beside `authInterceptor`, uses the `API` map (`API.health`, `API.log`) and the same own-backend test.
 - `app-server-waking-banner` — family: feedback — rung: 3 — why: the toast (`UserMsgService`) disappears after 2 to 4 seconds and cannot stay while a request waits; the persistent notices are `app-update-banner` (an update action) and `app-acting-banner` (a business action), neither fits a notice with no action, so it copies only the update banner's look through the same design tokens (no new `.c-*` class).
 
 ## Adopt Check
