@@ -3,12 +3,17 @@ import { ActivatedRoute, RouterLink } from '@angular/router'
 import { LucideAngularModule } from 'lucide-angular'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
+import { LoaderComponent } from 'src/app/shared/loader/loader.component'
 import { ConfirmModalService } from '@services/confirm-modal.service'
 import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
 import { waLink } from 'src/app/core/utils/wa-link.util'
 import { PublicRequestService, type PublicRequestStatus, type StatusResult } from '../services/public-request.service'
 import { PublicBrandComponent } from '../components/public-brand/public-brand.component'
+import { bookingIcs, downloadIcs } from '../services/booking-calendar.util'
+import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
+
+const DEFAULT_MINUTES = 120
 
 type PageState = 'loading' | 'ready' | 'not_found' | 'failed'
 
@@ -21,7 +26,15 @@ const WAITING: readonly string[] = ['new', 'qualified', 'needs_info']
 @Component({
   selector: 'app-public-request-status-page',
   standalone: true,
-  imports: [RouterLink, LucideAngularModule, TranslatePipe, EmptyStateComponent, PublicBrandComponent],
+  imports: [
+    RouterLink,
+    LucideAngularModule,
+    TranslatePipe,
+    EmptyStateComponent,
+    LoaderComponent,
+    PublicBrandComponent,
+    DisabledWhyDirective
+  ],
   providers: [PublicRequestService],
   templateUrl: './public-request-status.page.html',
   styleUrl: '../public-request.page.scss',
@@ -39,6 +52,21 @@ export class PublicRequestStatusPage {
   protected readonly state_ = signal<PageState>('loading')
   protected readonly status_ = signal<PublicRequestStatus | null>(null)
   protected readonly isCancelling_ = signal(false)
+  protected readonly isConfirming_ = signal(false)
+  protected readonly tooLate_ = signal(false)
+  protected readonly arrivalConfirmed_ = signal(false)
+
+  protected readonly isBookingConfirmed_ = computed(() => this.status_()?.booking?.status === 'confirmed')
+  protected readonly canConfirmArrival_ = computed(
+    () => this.isBookingConfirmed_() && this.status_()?.booking?.guestConfirmed === false && !this.arrivalConfirmed_()
+  )
+  protected readonly showArrivalConfirmed_ = computed(
+    () => this.isBookingConfirmed_() && (this.status_()?.booking?.guestConfirmed === true || this.arrivalConfirmed_())
+  )
+  protected readonly canCancelBooking_ = computed(() => this.status_()?.booking?.canCancel === true && !this.tooLate_())
+  protected readonly showTooLate_ = computed(
+    () => this.tooLate_() || (this.isBookingConfirmed_() && this.status_()?.booking?.canCancel === false)
+  )
 
   protected readonly waiting_ = computed(() => WAITING.includes(this.status_()?.status ?? ''))
   protected readonly wantedLine_ = computed(() => {
@@ -95,6 +123,51 @@ export class PublicRequestStatusPage {
     } else {
       this.userMsg.onSetErrorMsg(this.translation.translate('pb_send_failed'))
     }
+  }
+
+  protected async confirmArrival(): Promise<void> {
+    if (this.isConfirming_()) return
+    this.isConfirming_.set(true)
+    const res = await this.api.confirm(this.slug, this.token)
+    this.isConfirming_.set(false)
+    if (res.ok) {
+      this.arrivalConfirmed_.set(true)
+      this.apply(res)
+    } else if (res.code === 'NOT_FOUND') {
+      this.state_.set('not_found')
+    } else {
+      this.userMsg.onSetErrorMsg(this.translation.translate('pb_send_failed'))
+    }
+  }
+
+  protected async cancelBooking(): Promise<void> {
+    if (this.isCancelling_() || !(await this.confirm.open('pb_cancel_booking_confirm'))) return
+    this.isCancelling_.set(true)
+    const res = await this.api.cancel(this.slug, this.token)
+    this.isCancelling_.set(false)
+    if (res.ok) {
+      this.apply(res)
+    } else if (res.code === 'TOO_LATE') {
+      this.tooLate_.set(true)
+    } else if (res.code === 'NOT_FOUND') {
+      this.state_.set('not_found')
+    } else {
+      this.userMsg.onSetErrorMsg(this.translation.translate('pb_send_failed'))
+    }
+  }
+
+  protected async addToCalendar(): Promise<void> {
+    const s = this.status_()
+    const b = s?.booking
+    if (!s || !b) return
+    const text = await bookingIcs({
+      title: this.translation.translate('pb_calendar_title').replace('{name}', s.displayName),
+      date: b.date,
+      time: b.time,
+      minutes: DEFAULT_MINUTES
+    })
+    if (text) downloadIcs(text)
+    else this.userMsg.onSetErrorMsg(this.translation.translate('save_failed'))
   }
 
   private apply(res: StatusResult): void {

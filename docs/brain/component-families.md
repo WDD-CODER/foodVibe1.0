@@ -83,7 +83,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 
 ### modal-shell — the popup frame
 
-- Status: converged (plan 451) for the engine-based popups; 7 hand-drawn dialogs remain (follow-up plan)
+- Status: converged (plans 451, 704, 711, 713)
 - Use: `src/app/shared/modal-shell/` · `app-modal-shell` (role=dialog, aria-modal, Escape for the top-most
   popup only, focus in / trap / restore, `dismissible` while busy, `[hasChanges]` = Escape / backdrop / `requestClose()` ask before discarding typed edits (plans 498, 780), `titleKey` / `labelledBy` / `labelKey` for the
   accessible name). It renders the `.c-modal-overlay` / `.c-modal-card` engines from `src/styles.scss`; put
@@ -98,21 +98,24 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
   keeps its gapped column inside the body. Do not set `overflow` or a `max-block-size` on the card.
 - When: any popup. Render the shell inside the owner's `@if (isOpen)`; never draw `.c-modal-overlay` by hand.
 - Stacking: `[zIndex]` takes a `--z-*` token (`src/styles.scss`, plan 538); `[topLayer]` puts a popup in the browser top layer (the confirm popup uses both, so a question is always in front).
-- Phone bottom sheet: `[sheet]="true"` adds the phone-only `.m-sheet` / `.m-sheet-card` helpers (plan 487, pricing meter); wider screens keep the centred popup.
+- Always centred (plan 720): no bottom sheet at any width — the shell has no `sheet` input. Height: never taller than the window (`--modal-max-block`: `dvh`, safe areas, keyboard). Put the content as title → `.c-modal-body` → `.c-modal-actions` straight inside the shell; the body scrolls and the title and actions stay. Content without a `.c-modal-body` makes the whole card scroll. A card that sizes itself through `cardClass` keeps `max-block-size` ≤ `var(--modal-max-block)` and a scrolling part. Guard: `scripts/lib/modal-guard.mjs` (`bottom-sheet`, `top-sheet`, `sheet-binding`, `modal-no-scroll`), run by `scripts/test/style-720.test.mjs`.
+- Defaults (on, the Human, 2026-11-26): `modal-centered` and `modal-scrollable` in `_shared/product-defaults.md`. The old bottom-sheet rules (`.m-sheet`, `.m-sheet-card`, `.inline-edit-panel.as-modal`) were removed from `src/styles.scss` by plan 757; the guard has no allow entry for them.
 - Users (15): auth, confirm, global-specific, restore-choice, add-equipment, add-item, quick-add-product,
   quick-edit-product, translation-key, label-creation, ai-menu, ai-product, ai-recipe, unit-creator, unit-edit-dialog.
 - Lint: `reuse-lint` rule `hand-drawn-modal-overlay` warns on a new `class="… c-modal-overlay"` in a template; rule `native-browser-dialog` warns on a new `window.confirm` / `alert` / `prompt` (use `ConfirmModalService`).
-- Known copies (hand-drawn `.c-modal-overlay` with their own document Escape listener):
-  `src/app/pages/menu-intelligence/components/event-closing-dialog/`,
-  `src/app/pages/menu-intelligence/components/not-closed-dialog/`,
-  `src/app/pages/menu-intelligence/components/prep-sheets/`,
-  `src/app/pages/menu-intelligence/components/supplier-orders/`,
-  `src/app/shared/new-inquiry-dialog/`,
-  `src/app/pages/recipe-builder/components/paste-ingredients-dialog/`,
-  `src/app/pages/equipment/components/equipment-list/` (side panel).
+- Plans 704, 711 and 713 moved the trash history popup, the equipment phone panel and the six popups that drew `.c-modal-overlay` by hand onto `app-modal-shell`; they are users now.
+- Known copies: none. Kept off the shell on purpose:
   Not engine-based (own `role="dialog"` + Escape, kept off the shell to keep their look):
-  `src/app/pages/menu-intelligence/components/menu-export-sheet/` (bottom sheet), `src/app/shared/export-preview/`.
+  `src/app/pages/menu-intelligence/components/menu-export-sheet/` (centred, its own look, plan 721), `src/app/shared/export-preview/`, the stock-count popover (plan 658).
+- Lint (plan 718): rule `own-dialog-role` warns on a new `role="dialog"` in a template outside those pieces.
 - Recipes: recipe-detail
+
+### modal-guard — the popup rules checked by a script
+
+- Status: stable (plan 720)
+- Use: `scripts/lib/modal-guard.mjs` (`modalFindings`), run by `scripts/test/style-720.test.mjs`; `withoutRetiredSheetRules(text)` — the base text the append-only tests (`style-703`, `style-720`) compare with, minus the rules plan 757 removed.
+- Pieces: modalFindings, withoutRetiredSheetRules (a new export of scripts/lib/modal-guard.mjs).
+- When: changing a popup template or style; it flags bottom sheets, a `sheet` binding and a popup that cannot scroll.
 
 ### modal-controller — open a popup and get its answer
 
@@ -126,11 +129,11 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
   quick-add-product, quick-edit-product, restore-choice and translation-key `*-modal.service.ts`; in `src/app/shared/`
   the ai-menu, ai-product, ai-recipe and label-creation `*-modal/*.service.ts`.
 - Also used by `PlatformLogisticsItemsComponent` (`ConfirmModalService`, plan 532) and `logistics-item-manager` (`open` / `openTernary` choices: remove, hide, unsaved question, plan 581).
-- Known copies: none (the 7 hand-drawn dialogs above are opened by a page-local signal, not a service).
+- Known copies: none.
 
 ### list-page — a list screen (header, search, filters, rows, selection)
 
-- Status: converging — plan 453 adds a cards layout and moves the remaining pages on
+- Status: converged (plans 703–717)
 - Use: `src/app/shared/list-shell/` · `app-list-shell` (named slots) with `src/app/shared/page-header/`
   (`app-page-header`), `src/app/shared/selection-bar/` (`app-selection-bar`), `src/app/shared/row-actions-menu/`
   (`app-row-actions-menu`), `src/app/shared/column-carousel/` (`app-column-carousel-header`,
@@ -142,10 +145,10 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Plan 747: the stock count's base hint now uses the shared tooltip (family `tooltip`: `[appTooltip]` on `.stock-count__base-btn`, hover and keyboard focus above a phone, a tap on touch); the custom `.stock-count__base-pop` box and its placement code are removed.
 - Plan 762: a stock count row holds the name in `.stock-count__name-box` and every control in `.stock-count__controls`. Above a phone both are `display: contents` (one line); on a phone each spans the list, the controls as a subgrid under their headings, and the name sits on top (`.stock-count__head-name` is its heading).
 - Plan 651: the past-counts list on the stock count page reads `GET /api/v1/stock/counts?status=all` through `PastCountsService` (`src/app/pages/inventory/components/stock-count/past-counts.service.ts`).
-- Users today (6): client list, equipment, inventory products, recipe book, suppliers, the knowledge page (`src/app/pages/frontdesk/knowledge/`, plan 554).
-- Known copies (4 list pages not on the shell): `src/app/pages/menu-library/components/menu-library-list/`,
-  `src/app/pages/venues/components/venue-list/`, `src/app/pages/trash/`, `src/app/pages/metadata-manager/`
-  (card grids need a `layout: 'cards'` first).
+- Users: every entity list page on `app-list-shell` (client list, equipment, inventory products, invoices, stock count, recipe book, suppliers, menu library, trash, the knowledge page `src/app/pages/frontdesk/knowledge/`) and every list inside a card, drawer, tab or panel on `.c-list`.
+- Exceptions the style run recorded (own layout on purpose): the requests cards, the bookings agenda, the inbox split view, the platform grid, the recipe-builder drag grids.
+- In-panel lists: `.c-list` (plan 703) — a list inside a card, drawer, tab or panel with no search; full-page entity lists use `app-list-shell`. Container `role="list"`, rows `.c-list-row` with `role="listitem"`, cells `.c-list-body-cell`; `.c-list-row--link` makes a row clickable, `.c-row-link` is the name in it, `.c-list--plain` drops the cell background inside a `.c-glass-panel`; columns come from `--list-cols`.
+- Known copies: `src/app/pages/venues/components/venue-list/` (cards layout, left to after plan 698) and nothing else.
 - Plan 745: `app-list-shell` takes `[columns]` (`ListColumn[]`, `src/app/shared/list-shell/list-columns.util.ts`); it measures its own width with a ResizeObserver and `fitColumns()` decides which columns still fit as their own cell and which fall into the carousel column (two the first time, then one by one, in each column's `fall` order). The column carousel renders a fall column either way through `*appFallColumn` (`fall-column.directive.ts`); `ColumnCarouselGroupDirective.collapsed` carries the fallen ids. Lists without `columns` keep `gridTemplate` / `mobileGridTemplate` and the phone-only carousel.
 - Plan 747: `ListColumn.stay` (the name and the actions never fall; a column with no `fall` falls after the ranked ones, from the end), `fitColumns()` writes a plain `fr` track as `minmax(<min>, <fr>)` so a cell is never narrower than its `min` (one-line cells set it to their content: rating 8.5rem, phone 9rem, cost and price 6rem, date 7rem, count 4.5rem) and reports `dropped` (the checkbox column, dropped when there is no room; the host then gets `.fit-no-select`). Shared cell helpers: `.cell-nowrap` and `.cell-line` (one line with an ellipsis) from `app-list-shell`. The switching cell no longer draws a label above its value.
 - Plan 745 pieces: `.column-carousel--measured`, `.cc-box`, `.cc-box--cell`, `.cc-box--header`, `.cc-fall` (the switching column inside a measured carousel host) and `.dc-resizable` (the dev catalog box the reader resizes).
@@ -173,11 +176,14 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 
 ### empty-state — nothing here / no results
 
-- Status: stable
+- Status: converged (plans 703–717)
 - Use: `src/app/shared/empty-state/` · `app-empty-state` (+ `.c-empty-state` in `src/styles.scss`).
 - When: an empty list or a search with no results.
+- Plan 703: `compact` input (default false) adds `.c-empty-state--compact` and a 24 px icon (48 otherwise) — use it for empties inside cards, drawers and tabs.
 - Also used by `PlatformLogisticsItemsComponent` (plan 532) and `PlatformAiShotsComponent` (plan 600, the two example lists).
-- Known copies: not counted.
+- `compact` users (inside cards, drawers and tabs): platform learning, the metadata manager and its user, taxonomy, logistics-item and AI-model managers, prep sheets, event stage bar, event notes log, diagnosis report, dev catalog, dashboard overview, business performance, front-desk checklist card, cook view, bookings page, waitlist drawer and the unassigned / arriving service lists.
+- Lint (plan 718): rule `page-local-empty-state` warns on a new `class="…empty…"` / `no-results` in a template.
+- Known copies: the venues files only (plan 698's scope).
 - Recipes: recipe-list, recipe-detail, recipe-settings, recipe-board
 
 ### form-field — label, input, error
@@ -217,6 +223,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
   delegation; equipment, supplier and settings (tab switch via `?tab=`) are on it too (plan 498); `src/app/core/validators/item.validators.ts` · `duplicateEntityNameValidator` (`duplicateNameValidator` wraps it for products);
   leave-page guard: `src/app/core/guards/pending-changes.guard.ts`.
 - When: a form edits a named entity, or must warn before leaving with unsaved changes.
+- Form container (plan 703): `.c-form-page` in `src/styles.scss` — the glass frame of an entity form (max 48rem, centred); replaces the copies in the equipment and supplier forms.
 - Known copies: none.
 - Recipes: recipe-form
 
@@ -247,8 +254,10 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
   `src/app/core/services/user-msg.service.ts` (`UserMsgService`), `src/app/core/services/logging.service.ts`
   (`logging.error`). Pattern: `logging.error(...)` + `userMsg.onSet*Msg(translate(key))`.
 - When: any wait, success or error the user must see.
+- Plan 795: `ServerWakingService` (`src/app/core/services/server-waking.service.ts`, a readonly signal `isWaking_`, one health probe at a time) and `app-server-waking-banner` (`src/app/core/components/server-waking-banner/`) tell the user the server is waking up.
 - Also used by `PlatformLogisticsItemsComponent` (`UserMsgService`, plan 532).
 - `app-front-desk-status-banner` (`src/app/shared/front-desk-status-banner/`): the persistent amber notice for a suspended front desk, on the dashboard and `/frontdesk/settings` (plan 557).
+- Plans 705, 706, 708, 710 and 714 added `app-loader` to the bookings page, the front-desk pages (floor plan, simulator, settings, onboarding), the inventory lists and stock count, the platform dashboard panels and the diagnosis pages.
 - Known copies: none (plan 456: no `onSet*Msg` call takes a string literal; the two dead popover folders were deleted).
 - Backend paths: one `API` map in `src/app/core/services/http-storage.adapter.ts` (plan 456).
 
@@ -264,7 +273,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 ### cost-badge — partial / missing cost warning
 
 - Status: stable (MVP)
-- Use: `src/app/shared/partial-cost-badge/` · `app-partial-cost-badge`.
+- Use: `src/app/shared/partial-cost-badge/` · `app-partial-cost-badge`. Placed beside its chip at every width (plan 721).
 - When: a cost is shown that may be missing prices.
 - Known copies: none.
 
@@ -333,11 +342,22 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 
 ### engine-classes — shared `.c-*` CSS engines
 
-- Status: stable (plan 458 sweeps the copies)
+- Status: converged (plans 458, 703–717)
 - Use: `src/styles.scss` — every `.c-*` class is defined there and only there (`docs/agent/conventions.md`).
 - When: a style used by more than one component (buttons, inputs, modals, chips, empty state).
 - Saving state (plan 502): a save button is `[disabled]` and `[attr.aria-busy]` while it runs, shows the `saving` label, and the signal is named `isSaving_` (`.c-btn-primary[aria-busy='true']` in `src/styles.scss`). Older flags (`isLoading_`, `isBusy_`, `isSubmitting_`) stay on their screens until touched.
 - Pass theme (plan 572): `.c-num` gives a number tabular digits (prices, quantities, totals); `.c-pass-line` draws the amber lamp line under what is ready to go out (one per screen area).
+- Floor plan colours (plan 699): Zone and joined colour tokens --color-zone-0, --color-zone-1, --color-zone-2, --color-zone-3, --color-zone-4, --color-zone-5, --color-zone-6, --color-zone-7, --color-floor-joined — an area's palette index n is `var(--color-zone-n)` (family floor-map); the joined-table border is never in the palette.
+- Style pieces (plan 703, appended at the end of `src/styles.scss`; shown on `/dev/catalog` → style-pieces): `.c-page` / `.c-page--narrow` (page frame, `--page-max-content` 72rem, `--page-max-narrow` 48rem, `--page-gutter`), `.c-list` (+ `--plain`, `.c-list-row--link`, `.c-row-link`), `.c-stat-tile` (+ `--hero`; parts `__top`, `__icon`, `__label`, `__value`, `__note`), `.c-card-head` (+ `__icon`, `__title`, `__end`), `.c-form-page`, `.c-table` (token values; `.c-table--compact`), `.c-empty-state--compact`.
+- Layout pieces (merge of restaurant and main, appended at the end of `src/styles.scss`): `.c-stack` (vertical, gap from `--stack-gap`, default `--space-2`) with `.c-stack--start` (items at the start), `.c-cluster` (a row that wraps, gap from `--cluster-gap`), `.c-row-end` (a row aligned at the bottom edge), `.c-ellipsis` (one line cut with an ellipsis), `.c-note` (a muted short note). A page sets only the gap variable locally; it never restyles the engine properties (engines are unlayered and win). Users: floor view, arriving list, table sheet, room, zone and floor-plan panels, table-service card, inbox page, reply box, run detail.
+- Lint: rule `page-local-width` is counted as its own debt kind `reuse-copy.page-frame` (baseline 56 = main's page max widths when it was added); the kind `reuse-copy.engine-classes` stays at main's baseline.
+- Popup height (plan 720): --modal-gap, --modal-max-block (tokens) in `src/styles.scss` cap every `.c-modal-card`; see modal-shell.
+- Page width rule (plan 703): a page inside `app-list-shell` is full width; any other page uses `.c-page` (72rem) or `.c-page--narrow` (48rem, forms and detail pages); a page never sets its own max width.
+- Icon sizes (plan 703): 14 meta, 16 buttons / chips / row actions, 18 header and primary buttons, 24+ only empty states and heroes.
+- Token mapping (plan 703): font-size ≤0.75rem→`--fs-xs`, 0.8–0.8125→`--fs-sm`, 0.84–0.95→`--fs-base`, 1–1.05→`--fs-md`, 1.1–1.3→`--fs-lg`, 1.4–1.6→`--fs-xl`, 1.75→`--fs-2xl`, ≥2→`--fs-3xl`; weight 400→`--fw-regular`, 500→`--fw-medium`, 600→`--fw-semibold`, 700/bold→`--fw-bold`, 800→`--fw-extrabold`; radius ≤4px→`--radius-xs`, 5–7px→`--radius-sm`, 8–16px→`--radius-md`, 17–24px→`--radius-lg`, 25–28px→`--radius-xl`, 50% / 999px→`--radius-full`; a literal shadow→`--shadow-card` (raised) or `--shadow-glass` (flat); a tint with no token→`color-mix(in srgb, var(<nearest colour token>) N%, transparent)` with the same alpha; spacing on the scale→`--space-*`; off-scale spacing (0.375rem, 0.625rem, 0.875rem…) may stay. `scripts/lib/style-guard.mjs` (`styleFindings`) checks a set of files against these rules.
+- Page frame: `.c-page` / `.c-page--narrow` / full width in `app-list-shell` — no page sets its own `max-inline-size`.
+- Lint (plan 718): rule `page-local-width` warns on a new `max-width` / `max-inline-size` in a page `.scss`.
+- Known copies: 6 component `.scss` files start a selector with a `.c-*` class (define or restyle an engine locally): `src/app/pages/venues/components/venue-form/venue-form.component.scss`, `src/app/pages/welcome/welcome.page.scss`, `src/app/shared/ai-recipe-modal/ai-draft-editor/ai-draft-editor.component.scss`, `src/app/shared/client-form/client-form.component.scss`, `src/app/shared/hours-editor/hours-editor.component.scss`, `src/app/shared/unit-creator/unit-creator.component.scss`.
 - Plan 698: `.video-upload-btn`, `.video-progress` (page-local layout in `venue-detail.component.scss`) sit on top of `.c-btn-ghost`; no new `.c-*` class.
 - Plan 725: `.rm-row__notice`, `.rm-row__state`, `.rm-row__cell`, `.rm-row__cell--name`, `.rm-row__num`, `.rm-row__ellipsis`, `.rm-row__wide`, `.rm-row__form`, `.rm-row__pair`, `.rm-row__sources`, `.rm-row__live` (page-local cell spacing and form layout of `restaurant-menu.page.scss` and the menu dish popup) sit on top of `.c-list-row`, `.c-list-body-cell` and `.c-input-wrapper`; no new `.c-*` class.
 - Plan 726: `.ds-row__notice`, `.ds-row__actions` (plan 748: the one wrapper of the header actions), `.ds-row__month`, `.ds-row__intro`, `.ds-row__progress`, `.ds-row__banner`, `.ds-row__state`, `.ds-row__cell`, `.ds-row__cell--name`, `.ds-row__ellipsis`, `.ds-row__removed`, `.ds-row__reasons--over`, `.ds-row__skipped`, `.ds-row__skipped-list`, `.ds-row__wide` (page-local spacing and column rules of `dish-sales.page.scss`, on top of `.c-list-row`; the number column uses `.c-num`) and `.rr-dialog`, `.rr-dialog__title`, `.rr-dialog__list`, `.rr-dialog__row`, `.rr-dialog__label`, `.rr-dialog__note`, `.rr-dialog__error`, `.rr-dialog__given`, `.rr-dialog__given--over` (layout inside the reasons popup); no new `.c-*` class.
@@ -345,7 +365,6 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Plan 749: `.mp-body`, `.mp-inputs`, `.mp-picture`, `.mp-field__row`, `.mp-box`, `.mp-checks` (the dense two-side grid and the short target boxes of `monthly-plan.page.scss`) and `.lc__box` (the labour card's short factor box).
 - Plan 742: `.c-drag-list`, `.c-drag-item`, `.c-drag-handle` (the shared drag look, family `drag-reorder`); `.c-scroll-area`, `.c-scroll-arrow` (family `scroll-area`); plus one zero-specificity `:where(…):focus-visible` keyboard ring for every button, link and `role` / `tabindex` control.
 - Plan 744: `.c-tooltip`, `.c-tooltip--below` (the shared tooltip box, family `tooltip`).
-- Known copies: 15 component `.scss` files start a selector with a `.c-*` class (define or restyle an engine locally).
 
 ### motion-tokens — how long things move and with which curve
 
@@ -410,12 +429,30 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Plan 651 (leave-and-return): `ReturnToService` in `src/app/core/services/return-to.service.ts` — a page that sends the person away passes `?returnUrl=` (an in-app path, checked by `safeUrl`) and keeps the line it came from with `setPending`; the product form returns there with `?addedProduct=<id>`; the stock count takes the line back with `takePending`.
 - Plan 782: ReturnToService gains backUrl, here, leaveFor, keepDraft / takeDraft (and `goBack`) in `src/app/core/services/return-to.service.ts` — the one way to leave a page and come back: send with `leaveFor` (adds `returnUrl`, keeps the draft, skips the leave question for that one navigation), return with `goBack(route, fallback)`, take the kept work once with `takeDraft`.
 
+### table-engine — is there a table, which one, and what else
+
+- Status: stable
+- Use: `shared/schemas/front-desk/table-engine.ts` — `slotsFor`, `turnFor`, `candidates`, `assign`, `alternatives`, `dayAvailability` (and `windowsOf`), with `openRangesOf` in `qualify.ts` and `jerusalemDateTime` in `local-time.ts`; the server reads it from `server/generated/schemas`, the browser through the `@schemas` alias. Test data: `shared/schemas/testing/table-engine-fixtures.ts`.
+- When: any code that offers, confirms or moves a table — never a second calculation.
+- Known copies: none.
+
+### floor-plan — the room: one stored plan, its checks and its browser service
+
+- Status: stable
+- Use: `checkFloorPlan`, `emptyFloorPlan` in `shared/schemas/front-desk/floor-plan-check.ts` (the server route `server/routes/floor-plan.js` and the editor share them), `FloorPlanDataService` in `src/app/core/services/floor-plan-data.service.ts` (`plan_`, `load`, `ensureLoaded`, `save`).
+- Pieces: checkFloorPlan, emptyFloorPlan, FLOOR_PLAN_ISSUE_CODES, FloorPlanDataService.
+- When: any screen that reads or saves the room — never a second copy of the checks.
+- Known copies: none.
+
 ### helpers — pure functions
 
 - Status: stable
 - Use: `src/app/core/utils/` (one file per topic, each with a spec); money / quantity / percent rounding and
   formatting only from `src/app/core/engine/rounding.ts`; Hebrew-insensitive matching: `normalizeHebrew` in
   `src/app/core/utils/recipe-match.util.ts`. Import through `@utils/*` (and pipes through `@pipes/*`).
+- a run of the assistant as labelled lines (plan 752): `verdictOf`, `stepRows`, `STEP_FIELDS`, `outcomeTone` in `src/app/pages/frontdesk/assistant/assistant-run-view.util.ts`.
+- one assistant setting's shown value and why its change button is blocked (plan 756): `settingValue`, `changeBlock`, `engineAmount` in `src/app/pages/frontdesk/assistant/assistant-settings-value.util.ts` (`assistant-settings-value.util.ts`).
+- the state of a table at a moment (plan 671): `tableStatesAt`, `stripTimes` in `src/app/core/utils/table-state.util.ts` (`table-state.util.ts`) — free, reserved soon, seated, over time, late, not active; first match wins; any screen that shows a table's state reads this, never a second copy.
 - Plan 781: revealBelow in src/app/core/utils/viewport-placement.util.ts — a list that opens straight down: scrolls the nearest scroll area, else the page, until it shows; caps its height when nothing can scroll.
 - Plan 781: followAnchor in src/app/core/utils/viewport-placement.util.ts — measures a fixed top-layer box, places it with `placeInViewport` and re-places it on scroll and resize; returns the stop function.
 - Plan 781: align option on placeInViewport — `align: 'center' | 'start' | 'end'` with `dir` lines the box up with an edge of its anchor; default centre.
@@ -443,6 +480,12 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - the month and target rules (plan 727): `month-rules` in `shared/schemas/month/month-rules.ts` — `MONTH_KEY_PATTERN`, `monthKeyOf` (the Asia/Jerusalem month), `shiftMonth`, `monthLabel`, `MONTH_TARGET_KEYS`, `MONTH_TARGET_DEFAULTS`, `MONTH_TARGET_BANDS`; no zod; `month-key.util` wraps it so there is one month rule.
 - starter fixed lines and default groups (FIXED_STARTER_KEYS, defaultFixed, defaultLabour, LABOUR_FACTOR_DEFAULT) (plan 729), in the same `month-rules.ts` — `FIXED_STARTER_KEYS`, `FIXED_LINES_MAX`, `LABOUR_FACTOR_DEFAULT`, `defaultFixed()`, `defaultLabour()`; the server's new month and the browser's older month start from the same lines.
 - the monthly plan's draft and hint helpers (plan 749), beside the page in `src/app/pages/monthly-plan/`: `month-draft.ts` — `draftOf` (a stored employer total read back as gross pay), `liveMonthOf` (the month as typed, fed to `monthInputOf` / `monthFigures`); `month-hints.ts` — `missingHint`, `unenteredLinesHint` (the «חלקי» hover texts, also used by `app-month-figures`).
+- Plan 663: openRangesOf in qualify.ts (`shared/schemas/front-desk/qualify.ts`) — the checkable opening ranges of a date (`hoursCheck` is built on it).
+- Plan 663: jerusalemDateTime in local-time.ts (`shared/schemas/front-desk/local-time.ts`) — the inverse of `jerusalemEpoch`.
+- Plan 675: `sendOut` in `server/services/outbound.js` — every outbound message goes through `sendOut`; never call a transport.
+- Plan 675: `handleInbound` in `server/services/inbound.js` — every inbound message (simulator or phone) goes through it; never a second handler. A `human` conversation goes back to `bot` on the guest's next message after a failed turn or 2 h member idle (plan 719) — never a second handler.
+- Plan 675: `templateMessage` in `shared/schemas/front-desk/message-templates.ts` — the closed list of outbound templates and their one-line parameters; never a template name typed elsewhere.
+- Plan 670: `bookingIcs` / `downloadIcs` in `src/app/pages/public-request/services/booking-calendar.util.ts` — a page-local helper (only the two guest pages use it): one booking as a calendar file, the `ics` package loaded lazily.
 - When: any pure helper (time, number, text). Never page-local.
 - Known copies: time / date / percent / debounce helpers copied page-locally (audit; not recounted).
 - `describePlatformChange` (`src/app/pages/platform-dashboard/components/platform-business-dialog/platform-business-dialog.component.ts`): one stored platform change `{ field, from, to }` as a Hebrew line (plan 638).
@@ -465,6 +508,11 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Status: stable
 - Use: `src/app/core/services/http-storage.adapter.ts`; auth header and errors: `src/app/core/interceptors/auth.interceptor.ts`.
 - When: any call to the server API; never a raw `fetch` or a hand-built `/api/v1` URL.
+- Plan 795: serverWakingInterceptor (watches own-backend requests; server-waking.interceptor, `src/app/core/interceptors/server-waking.interceptor.ts`) feeds `ServerWakingService`, beside `authInterceptor`.
+- `WaitlistDataService` (`src/app/core/services/waitlist-data.service.ts`): the five calls of the waiting list (`list`, `add`, `notify`, `seat`, `left`), each returning its result or the server's error code as a code (plan 673).
+- `ConversationDataService` (`src/app/core/services/conversation-data.service.ts`) and `InboxBadgeService` (`src/app/core/services/inbox-badge.service.ts`): the conversations routes (list, open a thread, reply, template, take over, hand back, close; codes returned as codes) and the one pending-conversations number (plan 677); `suggest` and `fixAnswer` call `/api/v1/ai/frontdesk/suggest` and `/fix` (plan 682).
+- `AssistantRunDataService` (`src/app/core/services/assistant-run-data.service.ts`) and `API.assistantRuns`: the paged, filtered list of the assistant's runs and one run, read only (plan 752).
+- `SimulatorService` (`src/app/pages/frontdesk/simulator/services/simulator.service.ts`) and `API.sim`: the simulator's guest sends, button taps, run-a-job-now and clear-test-data calls, codes returned as codes, no phone, name or text in a log (plan 678).
 - `MonthPlanService` (`src/app/pages/monthly-plan/services/month-plan.service.ts`, plan 727): page-scoped client of the server-only `monthPlans` through `API.monthPlans`: `list`, `get`, `create`, `update`; throws the `HttpErrorResponse`.
 - Plan 765: `BusinessService.setMenuDesignDefault` (`src/app/core/services/business.service.ts`) — one owner-only PUT through `API.business('menu-design-default')`; the stored menu settings go into `business_`.
 - Plan 766: `MenuDesignAiService` (`src/app/core/services/menu-design-ai.service.ts`) — POSTs through `API.ai(...)` (menu design refine, from-image of plan 773 and from-words of plan 775); a picture is shrunk to the server's limit first.
@@ -480,6 +528,8 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Plan 628: `GeminiService.readInvoice`, `ProductImportService.resolve`, the `invoice` argument of `apply`, `API.files` call the invoice read, memory, apply and file routes through the same `API` map (GeminiService.readInvoice, ProductImportService.resolve, the invoice argument of apply, API.files).
 - `PlatformAdminService.getLearningStats`, `PlatformAdminService.getLearningStatus` (`src/app/core/services/platform-admin.service.ts`) read the platform learning numbers through `API.admin(...)` (plan 630).
 - Plan 623: GeminiService.transcribeVoice, extractLogistics, confirmLogisticsDraft call the voice and logistics routes through `API.ai(...)`, the same pattern as the other AI client methods.
+- Plan 667: `FrontDeskProfileDataService.setConfirmMode` (`src/app/core/services/front-desk-profile-data.service.ts`) — one PUT to `API.floorPlan('confirm-mode')`; patches the stored profile on success, returns `false` on a failure. The settings card and the service screen (plan 671) use it.
+- Plan 734: `FrontDeskProfileDataService.setAssistantLevel` (`src/app/core/services/front-desk-profile-data.service.ts`) — one PUT to `API.business('front-desk/assistant-level')`; patches the stored profile's `assistant.level` on success, answers the server's error code on a failure. The settings page's assistant card (the owner's level switch) uses it.
 - Plan 698: `CloudinaryService.uploadVideo(file)` (`src/app/core/services/cloudinary.service.ts`) — the unsigned-preset video upload with progress events, beside the image `upload`; `checkVideoFile` refuses a non-video or one over 100MB before any request.
 - A data-API 400 on a write gets one toast and one `save.refused` log in the interceptor; callers skip their own toast with `refusalShownToUser(err)`.
 - Known copies: `src/app/core/utils/gemini-usage.util.ts` uses a raw `fetch` that bypasses the interceptor;
@@ -525,6 +575,15 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
   same rule.
 - Known copies: none.
 
+### table-service — a front desk profile's table settings
+
+- Status: stable — plan 662
+- Use: `shared/schemas/front-desk/table-service.ts` (pure, no zod; the server and the browser import it) —
+  `tableServiceOf`, `TABLE_SERVICE_DEFAULTS`.
+- When: any code reads a profile's table settings (confirm mode, slots, turn minutes, holds). A stored field wins, a
+  missing one is the default; nothing fills defaults on read.
+- Known copies: none.
+
 ### module-gate — the browser hides and skips what a business's modules turn off
 
 - Status: stable — plan 620
@@ -551,6 +610,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
   `SCHEMA_BY_COLLECTION` in `shared/schemas/entities/index.ts`; `shared/schemas/entities/menu-design.schema.ts`
   (plan 764) follows the same shape.
 - Plans 766 and 775: `menuDesignRefineRequestSchema`, `menuDesignFromImageRequestSchema`, `menuDesignFromWordsRequestSchema` in `shared/schemas/ai-menu-design.schema.ts` — the requests of the menu designer's AI routes (nothing of them is stored).
+- `assistantRunSchema` in `shared/schemas/entities/assistant-run.schema.ts` (plan 752, family assistant-runs): one run of the front-desk assistant.
 - When: a new stored collection needs a shape.
 - Known copies: none.
 
@@ -559,7 +619,8 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Status: stable — plan 617
 - Use: `server/services/ai-cap.js` — `capState`, `monthTokensByBusiness`, `clearCapCache`; checked before the model call
   in `server/services/gemini-client.js`. Plan 736: its per-user twin `server/services/ai-allowance.js` (`reserveAiCall`,
-  `refundAiCall`, `allowanceOf`, `trackAiAllowance`) counts each user's lifetime AI requests at the same point; the
+  `refundAiCall`, `allowanceOf`, `trackAiAllowance`) counts each user's lifetime AI requests at the same point; plan 796 adds the per-business
+  monthly count in the same file (`reserveBusinessCall`, `refundBusinessCall`, `businessAllowanceOf`, `INVOICE_SCAN_FEATURES`); the
   browser reads the 402 `AI_BUDGET_EXHAUSTED` through `aiCapErrorKey` / `isAiBudgetExhausted` (`src/app/core/utils/ai-error.util.ts`).
 - When: a server path calls the model and must refuse once the business has used its monthly cap.
 - Known copies: none.
@@ -589,6 +650,105 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - When: a server path stores, reads, links or deletes a private uploaded file.
 - Known copies: none.
 
+### floor-map — the drawing of the room
+
+- Status: stable — plan 665
+- Use: `src/app/shared/floor-map/` · `app-floor-map` (inputs `plan`, `states`, `selectedKeys`, `draggable`, `dimOtherThanArea`, `warnKeys` (plan 684: overlap mark); outputs
+  `tableTapped`, `tableMoved`, `gridTapped`) with the pure grid arithmetic in `floor-geometry.util.ts` (`footprintFor`, `movedCell`,
+  `stepCell`/`canStep` (plan 666: one cell in the arrow's direction, RTL-aware), `firstFreeCell`, `nextTableNumber`, `newKey`, `chairsFor`, `TABLE_PRESETS`). Cells only; `x` counts from the inline start.
+- Zones (plan 699): every area with a `zone` is drawn under the tables (`.floor-map__zone`, `.floor-map__zone-label`, `data-testid="floor-zone-<key>"`, colour `var(--color-zone-<colorOf>)` in `--fm-zone`). More inputs: `showZones` (default true), `colorTables` (table border in its area's colour; the editor), `joinedKeys` (`.is-joined`, violet `--color-floor-joined` border, `.floor-map__link` mark, "מחובר" in the name), `zoneEditable`, `selectedZoneKey` (four `.floor-map__handle--<corner>` handles), `drawZoneKey` (press-drag-release on the grid, `.floor-map__zone--draft` preview, Escape cancels); outputs `zoneDrawn`, `zoneChanged`, `zoneTapped`. A selected table has an outline ring, not a border change. The zone cell arithmetic is `floor-zones.util.ts` (`ZONE_COLOR_COUNT`, `colorOf`, `rectFromCells`, `cellAtPoint` (RTL), `deltaCells`, `resizedRect`, `movedRect`, `rectsOverlap`, `rectInGrid`, `tableCentreIn`).
+- When: a screen draws the room — the floor plan editor (`src/app/pages/frontdesk/floor-plan/`), the service screen, the booking dialog.
+- Known copies: none.
+
+### floor-view — the service screen's room with live states
+
+- Status: stable — plan 671
+- Use: `src/app/pages/bookings/components/floor-view/` · `app-floor-view` (inputs `date`, `at`; outputs `atChange`, `tableTapped`): the room in `app-floor-map` with one live state per table (the map's `details` input carries the state label, name and time), the 30-minute strip in `app-scroll-rail`, the summary pills, the legend and the owner's confirm-mode toggle; it reloads the day every 45 s on the server's clock. `BookingDataService.dayBoard(date)` reads the day.
+- Classes: `.fv`, `.fv__pills`, `.fv__strip`, `.fv__legend`, `.fv__draw`, `.fv__body`, `.fv__room`, `.fv__side` (scoped to the view's own stylesheet); the map's `.floor-map__name`, `.floor-map__time` put a booking's name and time on a table.
+- When: the host's service screen (`/bookings?view=floor`). Plan 672 adds the two lists (`service-lists`) and the phone-booking and walk-in buttons; plan 673 adds the waiting list.
+- Plan 686: a tap on a table opens `app-table-sheet` (`src/app/pages/bookings/components/table-sheet/`, a centred popup in `app-modal-shell`: the table, what is on it now, the next booking, and seat / finish / no-show / cancel / move for the live moment). "Move" puts the view in move mode: the banner (`.fv__move`) and a tap on another table call `BookingDataService.setTables`; Escape or the banner's cancel leave it. `nextOnTable` in `table-state.util.ts` finds the next booking of a table.
+- Known copies: none.
+
+### booking-dialogs — the phone booking, walk-in and no-table dialogs of the service screen
+
+- Status: stable — plan 672
+- Use: `src/app/pages/bookings/components/new-booking-dialog/` · `app-new-booking-dialog` (input `date`; outputs `saved`, `closed`): the phone booking — client or new guest, date, party, area, time chips from the availability call, the engine's offered table on a small `app-floor-map` (the owner may tap another), the 409 alternatives as chips. `src/app/pages/bookings/components/walk-in-dialog/` · `app-walk-in-dialog` (inputs `tableKey`, `plan`, `states`; outputs `seated`, `closed`): seats a walk-in on the table of the sheet or one tapped free table. `src/app/pages/requests/components/approve-table-dialog/` · `app-approve-table-dialog` (inputs `request`, `alternatives`, `busy`; output `chosen`): shown when approving a table request answers `NO_TABLE`; the page makes the approve call. All three are `app-modal-shell` (centred).
+- Classes: `.fv__actions` (the bar buttons), `.nb-fields`, `.nb-chips`, `.nb-label`, `.nb-line`, `.nb-map`, `.nb-info`, `.wlk-row`, `.wlk-pick`, `.wlk-label`, `.wlk-line`, `.att-chips`, `.att-label`, `.att-line`, `.att-map` (scoped to each dialog's stylesheet; the stacks use the engine `.c-input-stack`); no new `.c-*` class.
+- When: a host creates, seats or rescues a table booking from the service screen or the requests page — never a second copy.
+- Known copies: none.
+
+### service-lists — "arriving next" and "not assigned" beside the room
+
+- Status: stable — plan 672
+- Use: `src/app/pages/bookings/components/service-lists/` · `app-arriving-list` (inputs `rows`, `live`, `busyId`; output `arrived`) and `app-unassigned-list` (inputs `rows`, `live`; output `assign`): single-line `.c-list-row` rows with `app-empty-state`; the rules are `arrivingNext` and `freeTablesFor` in `table-state.util.ts`.
+- Classes: `.sl__title`, `.sl__rows`, `.sl__row`, `.sl__name`, `.sl__party`, `.sl__act` (one stylesheet, `arriving-list.component.scss`, shared by both lists; the stack is the engine `.c-input-stack`).
+- When: a short read-only side panel of the service screen — never a second list shell.
+- Known copies: none.
+
+### waitlist-drawer — the waiting list of the service screen
+
+- Status: stable — plan 673
+- Use: `src/app/pages/bookings/components/waitlist-drawer/` · `app-waitlist-drawer` (inputs `date`, `plan`; outputs `closed`, `seatRequested`, `changed`): the add form, the waiting rows in order with the minutes waited from the server's clock, "table is ready", "seated" and "left"; `app-modal-shell` (centred). The client is `WaitlistDataService` (`src/app/core/services/waitlist-data.service.ts`, the five `/api/v1/waitlist` calls, codes returned as codes); `firstWaitingFit` in `table-state.util.ts` names the party that fits a table (the table sheet's line and the toast after "finished").
+- Classes: `.wl`, `.wl__head`, `.wl__form`, `.wl__list`, `.wl-row`, `.wl-row__*` (the drawer's own stylesheet; no `.c-*` class added).
+- When: any screen that shows or changes the day's waiting parties — never a second list or a second client of the waiting-list routes.
+- Known copies: none.
+
+### chat-thread — the message thread of a guest conversation
+
+- Status: stable — plan 677
+- Use: `src/app/shared/chat-thread/` · `app-chat-thread` (inputs `messages`, `now`, `perspective` `'business' | 'guest'`, `buttonsEnabled`, `fixable` (plan 682: a "fix this answer" button under assistant messages); `typing` (plan 735: the other side's "writing…" bubble with three moving dots, a static text under reduced motion, a polite live region; classes `.ct-typing`, `.ct-dot`); outputs `buttonTapped`, `fixRequested`): read-only bubbles, a template message shown as its dictionary body with its values, the author tag, the delivery state as an icon with a label, buttons on the newest outbound message, a day line between Jerusalem dates. No service inside: the page gives it the messages.
+- Typing row (plan 735): the typing row is drawn inside the one list by the `typing` input; its classes are `.ct-typing`, `.ct-dot`, `.ct-typing-text` (own stylesheet).
+- Classes: `.ct`, `.ct-row`, `.ct-bubble`, `.ct-meta`, `.ct-status` (the component's own stylesheet; no `.c-*` class added).
+- When: any screen that draws a guest conversation (the inbox, the simulator of plan 678) — never a second bubble list.
+- Second user: the simulator (`src/app/pages/frontdesk/simulator/`, plan 678) draws it with `perspective` `'guest'` and `buttonsEnabled` true.
+- Inbox pieces (plan 682, page-local, `src/app/pages/inbox/components/`): `app-suggestion-bar` (a drafted reply with send / edit / dismiss, or the ask button) and `app-fix-answer-dialog` (`app-modal-shell`; the right answer and the issue type of a wrong assistant message).
+- Known copies: none.
+
+### table-sheet — the sheet of one table on the service screen
+
+- Status: stable — plan 686
+- Use: `src/app/pages/bookings/components/table-sheet/` · `app-table-sheet` (inputs `table`, `board`, `plan`, `moment`, `live`, `look`; outputs `closed`, `changed`, `moveRequested`): `app-modal-shell` (centred) with the table header, the "now" and "next" blocks and the actions that fit the booking's status (`BookingDataService.setStatus`, `ConfirmModalService` for a cancel).
+- Classes: `.tsh`, `.tsh__head`, `.tsh__headline`, `.tsh__title`, `.tsh__label`, `.tsh__line`, `.tsh__meta`, `.tsh__block`, `.tsh__notes`, `.tsh__actions` (scoped to the sheet's stylesheet); `.fv__move` is the floor view's move banner.
+- When: a screen shows one table of the room and acts on its booking — never a second copy.
+- Known copies: none.
+
+### floor-plan-joins-sheet — joins of tables, one-cell arrows and the phone sheet of the room editor
+
+- Status: stable — plan 666
+- Use: floor-plan-joins.util (`src/app/pages/frontdesk/floor-plan/floor-plan-joins.util.ts`: joinProblem, newJoin, joinLabel, withJoin, withoutJoin, withJoinChange); stepCell and canStep in `src/app/shared/floor-map/floor-geometry.util.ts` (one cell in the arrow's direction, RTL-aware); `app-floor-joins-list` with .joins-list, .joins-list__row and the page's .floor-plan__join-bar (plan 700: the join tool `fp-tool-join` replaced the multi switch; a join row is one summary line that opens); the phone panel (plan 721): .floor-plan__panel--open shows the inspector in the page under the map; .floor-plan__sheet-head, .floor-plan__room-open.
+- When: a screen of the room editor joins tables, moves one with arrows, or shows its panel on a phone — never a second copy.
+
+### floor-plan-editor — the editing rules, the overlap mark and the scoped classes of the room editor
+
+- Status: stable — plan 684
+- Use: `src/app/pages/frontdesk/floor-plan/floor-plan-edit.util.ts` (`withTable`, `numberError`, `duplicateTable`, `withoutTable`, `overlapping`, `minGrid` (plan 699: tables and zones), `withArea` (plan 699: a new area gets the first free palette colour), `restoreDropped`, and plan 699's `withZone` (set or clear an area's zone; refusals `fp_zone_overlap`, `fp_zone_small`, `fp_zone_outside`; tables whose centre is inside join the area) and `withTableDropped` (a dropped table joins the zone it lands in)) and `floor-plan-joins.util.ts` (plan 666: `joinProblem`, `newJoin`, `joinLabel`, `withJoin`, `withoutJoin`, `withJoinChange`) — pure draft rules; `app-floor-joins-list` (joins rows in the room panel); the arrows row of the table panel; the phone panel (inline under the map, under 768 px, plan 721); the overlap mark on the map (`warnKeys` input, `.is-overlap`, `.floor-map__warn`); the scoped classes of the page and panels (`.floor-plan__body`, `.floor-plan__panel`, `.floor-plan__notice`, `.floor-plan__overlap`, `.table-panel`, `.table-panel__row`, `.table-panel__actions`, `.room-panel`, `.room-panel__area`, `.room-panel__size`) in the page's and the two panels' own stylesheets; `app-floor-table-panel`, `app-floor-room-panel` and plan 700's `app-floor-zone-panel` (`src/app/pages/frontdesk/floor-plan/components/zone-panel/`: name, eight colour swatches, draw / redraw / clear, four position and size counters, order, remove with its `[appTooltip]` reason; inputs in, events out).
+- Zones (plan 699): withZone, withTableDropped and the zone-aware minGrid in floor-plan-edit.util.ts — an area's zone is set or cleared only through `withZone`, a drop goes through `withTableDropped`; the page wires the map's `colorTables` and `joinedKeys`.
+- Compact joins rows (plan 700, `app-floor-joins-list`: one summary line per join, one open row at a time) and newAreaName and the color AreaOp in floor-plan-edit.util.ts (the next free "אזור חדש" name; `withArea` op `color`).
+- Editor layout (plan 700): a toolbar card (tools select / zone / join as `c-chip--tab`, the add-table presets with shape glyphs), a canvas card (zone legend of `c-chip--tab` with `.c-chip__dot`, the map, a status line) and an inspector card choosing table / zone / room; `withArea` op `color` and `newAreaName` in the util; the compact joins list (one open row at a time).
+- When: a screen edits the room draft — rules belong in the util, never in a panel.
+- Known copies: none.
+
+### floor-plan-editor-layout — the editor layout classes of the room editor
+
+- Status: stable — plan 700
+- Use: scoped classes in the floor-plan page and panel stylesheets: `.floor-plan__toolbar`, `.floor-plan__tools`, `.floor-plan__tool`, `.floor-plan__glyph`, `.floor-plan__canvas`, `.floor-plan__legend`, `.floor-plan__legend-chip`, `.floor-plan__status`, `.floor-plan__inspector`, `.zone-panel`, `.zone-panel__swatches`, `.zone-panel__rect`, `.room-panel__section`, `.room-panel__zone-row`, `.joins-list__summary` — built on `.c-glass-card`, `.c-chip--tab` and `.c-chip--toggle`; they only lay out this one screen.
+- When: the room editor page or its panels change layout — never a copy on another screen.
+- Known copies: none.
+
+### qr-code — a QR image of a link
+
+- Status: stable — plan 667
+- Use: `app-qr-code` (`QrCodeComponent`, `src/app/shared/qr-code/`; inputs `value`, `size`, `altKey`): a PNG data URL drawn in the browser, the `qrcode` library loaded lazily on first use.
+- When: any link a person scans — never a second library call.
+- Known copies: none.
+
+### floor-drag — Dragging a table, free drag on the room grid
+
+- Status: stable — plan 665
+- Use: Dragging a table: `cdkDrag` inside `app-floor-map` (`src/app/shared/floor-map/`): the pixel distance is turned into whole cells by `movedCell`, then the drag transform is reset; `Directionality` gives the reading direction.
+- When: a table is moved on the room grid. Lists that sort by dragging keep using `cdkDropList`.
+- Known copies: none.
+
 ### learning-stats — `buildLearningStats`, `weekStart` in `server/utils/learning-stats.js`
 
 - Status: stable — plan 630
@@ -616,6 +776,28 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Status: stable — plan 619
 - Use: deleteBusinessServerData in server/services/business.js (also deletes the business's stored files). Keeps what was learned for every business; `eraseLearnedData` erases it (plan 639).
 - When: a business is deleted and everything it owns on the server must go.
+- Known copies: none.
+
+### table-holds — one unique index decides who has a table
+
+- Status: stable — plan 668
+- Use: claim, move, release, holdsOf in server/services/table-holds.js (one `tableHolds` row per table per 15-minute cell).
+- When: a booking must hold a table for a time span; never read the holds and then trust the read (INV-7).
+- Known copies: none.
+
+### table-bookings — the one service that turns an ask into a held table
+
+- Status: stable — plan 668
+- Use: reserveTable, bookTable, rebookTable, createWalkIn in server/services/table-bookings.js (assign, claim, write, release on failure).
+- Use: moveBookingStatus in server/services/table-bookings.js (plan 676): the one status move of a booking, called by the route, the no-show job and a guest's Cancel tap.
+- When: any route or job that gives a booking its tables; none calls `claim` itself.
+- Known copies: none.
+
+### public-read-limiter — `publicReadLimiter`, the rate limit of public read routes
+
+- Status: stable — plan 669
+- Use: `publicReadLimiter` in server/middleware/rate-limit.js, applied to the public availability read in server/routes/public.js.
+- When: any public, unauthenticated read route that must be capped per caller.
 - Known copies: none.
 
 ### model-media — `needsMedia` and `imageOutput` in `callGemini` for audio, PDF and picture work
@@ -902,10 +1084,284 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - When: any new Excel sheet. Sheet names, headers and fallbacks come from `dictionary.json` through `TranslationService`, never an English literal.
 - Known copies: none (no other file in `src/app` calls `addWorksheet`, checked 2026-11-22).
 
+### conversation-pipeline — `handleInbound`, `sendOut`, `templateMessage`, `findOrCreateConversation`, `channelFor` (plan 675)
+
+- Status: stable — server only; the simulator is the first transport, WhatsApp joins in plan 683
+- Use: every inbound message goes through `handleInbound` (`server/services/inbound.js`), every outbound message through `sendOut` (`server/services/outbound.js`); never call a transport's `send`. Template names and parameters live once in `shared/schemas/front-desk/message-templates.ts` (`templateMessage`). The live-conversation rule is `findOrCreateConversation` (`server/services/conversations.js`); only `server/services/channels/index.js` (`channelFor`) names a channel; a transport's optional `typing` is called only by `showTyping` (plan 754).
+- Pieces: handleInbound, registerButton, setTurnHandler, sendOut, templateMessage, MESSAGE_TEMPLATES, findOrCreateConversation, loadConversation, closeConversation, channelFor, sim-channel, nextStep, waitFor, showTyping.
+- Plan 754: showTyping in server/services/outbound.js and the optional typing member of a transport ask a channel for the typing sign (R-31).
+- Plan 753: nextStep and waitFor in server/services/inbound.js decide what a guest message does next and hold the one wait before a turn (family assistant-run-lease).
+- When: any code that receives or sends a guest message; a new transport is a new file in `server/services/channels/`.
+- Known copies: none.
+
+### demo-restaurant-seed — `seedDemoRestaurant`, `buildDemoRestaurant` (plan 674)
+
+- Status: stable — a local-only script; never run against a shared database
+- Use: `server/scripts/seed-demo-restaurant.js` (`seedDemoRestaurant(db, { write, now, passwordHash })`) fills a scratch database with one demo restaurant; its pure data builder is `buildDemoRestaurant({ now })` in `server/scripts/lib/demo-restaurant-data.js`, which places the 40 bookings with the shared table engine. `parseArgs` comes from `seed-demo-business.js`.
+- Pieces: seedDemoRestaurant, buildDemoRestaurant, parseArgs.
+- When: any demo or test data for a restaurant with table service; a new demo business is a sibling script, not a flag.
+- Known copies: the password hash formula is written again here because `seed-demo-business.js` does not export it.
+
+### setup-checklist-item — Checklist item `floor_plan` of the front desk setup checklist (plan 674)
+
+- Status: stable
+- Use: `checklistFor` in `server/services/front-desk-setup.js` adds `{ key: 'floor_plan', done }` after `request_kinds` when the business has `tables`; the card (`front-desk-checklist-card.component.ts`) maps a key to its link and the label is `frontdesk_setup_<key>` in `dictionary.json`.
+- Pieces: Checklist item floor_plan, checklistFor, frontDeskSetup, FrontDeskChecklistCardComponent.
+- When: any new front desk setup step.
+- Known copies: none.
+
+### scheduled-jobs — `runDue`, `startScheduler`, `stopScheduler`, moveBookingStatus in server/services/table-bookings.js, `registerBookingButtons` (plan 676)
+
+- Status: stable — server only
+- Use: timed work is one job file in `server/jobs/` run by `runDue` in `server/jobs/scheduler.js` (`startScheduler` / `stopScheduler`, one unref'd 60 s tick; each job claims its rows with a conditional update). A booking's status moves only through `moveBookingStatus` in `server/services/table-bookings.js`. The guest's Confirm and Cancel taps are `registerBookingButtons` in `server/services/booking-buttons.js`.
+- Pieces: runDue, startScheduler, stopScheduler, remindOne, markOne, moveBookingStatus, registerBookingButtons.
+- When: anything that must happen by itself at an hour or after a delay; a second timer or a second writer of a booking's status is never added.
+- Known copies: none.
+
+### simulator-page — the owner plays a test guest (plan 678)
+
+- Status: stable — plan 678
+- Use: `src/app/pages/frontdesk/simulator/` · `SimulatorPage` at `/frontdesk/simulator`: a banner that nothing leaves the app, the test guests, a phone-shaped chat (`app-chat-thread` as the guest), the window clock, the reminder / late-mark buttons and clear test data; plan 719 adds the assistant level line, the held-by-staff line with hand back, and the level-0 draft; the typing dots while the assistant works (plan 735).
+- The "assistant is working" rule (plan 735): `typing_` in `SimulatorPage`, from the newest message, the status and the server clock.
+- Pieces: SimulatorPage, SimulatorService.
+- When: any test of the conversation channel from inside the app; a second simulator screen is never added.
+- Known copies: none.
+
+### inbox-assistant-help — `SuggestionBarComponent`, the "fix this answer" action under a message, `knowledge-correction-prompt.js` (plan 682)
+
+- Status: stable
+- Use: `src/app/pages/inbox/components/suggestion-bar/` (`app-suggestion-bar`: a drafted reply with send / edit / dismiss, or the ask button); the "fix this answer" action is `fixable` / `fixRequested` on `app-chat-thread` plus `app-fix-answer-dialog` (`app-modal-shell`); the server side is `POST /api/v1/ai/frontdesk/fix` with the prompt of `server/services/knowledge-correction-prompt.js` (`buildCorrectionBody`).
+- Pieces: SuggestionBarComponent, FixAnswerDialogComponent, fixable, fixRequested, buildCorrectionBody.
+- When: a member asks the assistant for a reply, or turns a wrong assistant answer into a draft knowledge item.
+- Known copies: none.
+
+### assistant-turn — `keyFor`, `fixedText`, `turnAnswerSchema`, `buildTurnBody`, `runTurn`, `applyGuardrails`, `askTurnModel` (plan 679)
+
+- Status: stable — server only
+- Use: the guest-facing assistant. The model key is resolved only by `keyFor` (`server/services/ai-key.js`). A fixed Hebrew sentence leaves the server through `fixedText` / `reasonText` (`server/utils/fixed-text.js`), never written in code. The model's answer shape is `turnAnswerSchema` (`shared/schemas/front-desk/turn-answer.schema.ts`); its request is `buildTurnBody` (`server/services/frontdesk-prompt.js`). The turn is `runTurn` (`server/services/frontdesk-turn.js`); every block lives in `applyGuardrails` (`server/services/frontdesk-guardrails.js`); the one model call is `askTurnModel` in `server/routes/ai/frontdesk.js`. plan 751: between the model's answer and the rules, `runTurn` calls `fillWhen` (`server/services/frontdesk-when.js`, with `currentGuestText`; family date-words). plan 753: `unansweredTail`, the UNANSWERED block. plan 755: the facts are picked by `pickFacts`.
+- Plan 755: publicFacts in server/services/knowledge.js takes the guest's current question and returns what was sent and what was left out (family fact-pick).
+- Plan 753: unansweredTail and the UNANSWERED data block in server/services/frontdesk-prompt.js name the guest messages one reply must answer.
+- Pieces: keyFor, fixedText, reasonText, turnAnswerSchema, TURN_SYSTEM_PROMPT, buildTurnBody, unansweredTail, runTurn, decide, applyGuardrails, askTurnModel.
+- When: any assistant reply, draft or block; a second model call for the assistant or a second place for a block is never added.
+- Known copies: none.
+
+### assistant-table-dialogue — `handleTableIntent`, the OK/ALT/OTHER/BK handlers, `changeWhen`, `cancelByGuest` (plan 680)
+
+- Status: stable — server only
+- Use: the guest's table wish by chat (book, change, cancel). `runTurn` calls `handleTableIntent` (`server/services/frontdesk-tables.js`) when the business has `tables`; the offer comes only from the engine (`assign`), the confirm goes through the booking service; taps are no-model handlers registered with `registerButton` (OK, ALT, OTHER, BK). A guest's move or cancel calls `changeWhen` / `cancelByGuest` (`server/services/table-bookings.js`), the same bodies the member route uses.
+- Pieces: handleTableIntent, tablesFor, offer, confirm, changeWhen, cancelByGuest (server/services/table-bookings.js).
+- When: any table wish in the assistant; a second booking path or a table time written by the model is never added.
+- Known copies: none.
+
+### assistant-eval — `loadDialogues`, `runDialogue`, `scoreDialogue` (plan 681)
+
+- Status: stable — server only
+- Use: the assistant's eval set. The 30 Hebrew dialogues are data files in `server/eval/frontdesk/dialogues/`, checked by `evalDialogueSchema` (`server/eval/frontdesk/dialogue-schema.js`); the restaurant room is `room14For` (`server/eval/frontdesk/room14.js`). `server/scripts/ai-eval-frontdesk.js` loads them (`loadDialogues`), plays each through `handleInbound` on the `sim` channel with a test business (`runDialogue`) and scores it from the stored rows (`scoreDialogue`) — scripted in the test suite, the real model chain only by hand.
+- Pieces: loadDialogues, runDialogue, scoreDialogue, evalDialogueSchema, room14For.
+- When: any new test dialogue or eval of the assistant; a second dialogue runner or an eval dependency is never added.
+- Known copies: none.
+
+### assistant-guardrails — `preCheck`, `applyGuardrails`, `GUARD_WORDS` (plan 689)
+
+- Status: stable — server only
+- Use: every rule that stops a guest conversation or a reply lives in `server/services/frontdesk-guardrails.js`: `preCheck` runs before the model call (removal request, keywords, active hours, turn count), `applyGuardrails` judges the reply. The word lists are data in `server/constants/frontdesk-guard-words.js` (`GUARD_WORDS`). The time check of applyGuardrails — plan 751: a time in a reply is checked against every fact line (R-25).
+- Pieces: preCheck, applyGuardrails, GUARD_WORDS.
+- Plan 755: norm moved unchanged to server/utils/text-norm.js; the guardrails import it and keep no copy.
+- Plan 753: The follow_up_limit stop in preCheck ends a chain of follow-up runs after FOLLOW_UP_MAX.
+- When: any new block, handoff trigger or word list for the assistant; a second place for a block is never added.
+- Known copies: none.
+
+### date-words — `dateFromWords(text, now)`, `clockTimeOf(value)` in `shared/schemas/front-desk/date-words.ts`, `fillWhen` in `server/services/frontdesk-when.js` (plan 751)
+
+- Status: stable — server only
+- Use: `dateFromWords` turns a person's date words (Hebrew, English, day/month) into one `YYYY-MM-DD` in Asia/Jerusalem, or `null`; `clockTimeOf` gives a clock time as `HH:mm`, or `null`; `fillWhen` fills the date the model left out of a turn answer, reading `currentGuestText` (R-24).
+- Pieces: dateFromWords, clockTimeOf, fillWhen, currentGuestText.
+- Plan 755: currentGuestText takes an optional windowMs, so the fact picker reads the same guest messages whatever their age.
+- When: any code that needs a date or a clock time out of a person's words — call it, never a second word table.
+- Known copies: none.
+
+### gemini-fallback — `callGemini({ fallback, deadlineMs })`, `failureReason(kind, status)` in `server/services/frontdesk-turn.js`, `server/test/gemini-fallback.test.js` (plan 701)
+
+- Status: stable — server only
+- Use: an unattended caller (the front desk) passes `fallback: true` (and `deadlineMs`) to `callGemini` in `server/services/gemini-client.js`: on overload the same request tries the next free catalog model. `failureReason(kind, status)` in `server/services/frontdesk-turn.js` maps a failure to `busy`, `timeout`, `quota` or `other`; a failed guest turn stores it as `assistantFailed` on the conversation.
+- Pieces: callGemini({ fallback, deadlineMs }), failureReason(kind, status) in server/services/frontdesk-turn.js, assistantFailed, gemini-fallback.test.js; plan 730: `isGone(result)` and the `goneUntil` map in `server/services/gemini-client.js` (a retired model is skipped), with the new cases in `server/test/gemini-fallback.test.js`; plan 754: `callGemini({ firstLimitMs, onCall })`, `slowTarget`, `FIRST_MODEL_LIMIT_MS` in `server/routes/ai/frontdesk.js`.
+- Plan 754: The options firstLimitMs and onCall of callGemini, with slowTarget in server/services/gemini-client.js and FIRST_MODEL_LIMIT_MS in server/routes/ai/frontdesk.js cut a slow first model and report every call (R-30).
+- When: any new unattended model call or failure reason; a second model-switching loop is never added; a new time limit for a model is an option of `callGemini`, never a timer around it.
+- Known copies: none.
+
+### assistant-failure — `assistantFailureKey(reason)`, `showAssistantFailure(conversation)`, the Reason lines of the suggestion bar, the small map before a time is chosen (plan 702)
+
+- Status: stable — plan 702
+- Use: `src/app/core/utils/assistant-failure.util.ts` — `assistantFailureKey(reason)` and `showAssistantFailure(conversation)`; the reason line of the inbox suggestion bar (input `failKey`); the small map before a time is chosen is the same `app-floor-map` in `src/app/pages/bookings/components/new-booking-dialog/new-booking-dialog.component.html`.
+- When: a page tells the host why a suggestion failed or why a chat was handed over (inbox, simulator).
+- Known copies: none.
+
+### style-guard — `styleFindings(files, { root, allow })` in `scripts/lib/style-guard.mjs` (plan 703)
+
+- Status: stable
+- Use: `scripts/lib/style-guard.mjs` · `styleFindings` returns `[{ file, line, rule, text }]` for `.scss` (colour, font-size, font-weight, radius, shadow, space-scale, physical, engine-in-component) and `.html` (hand-drawn-dialog, local-empty, local-loading, bare-input); an `allow` entry `{ rule, file, line?, why }` removes a finding and needs a `why`.
+- When: a style plan's `[auto]` check that its files use the shared pieces and tokens (`scripts/test/style-703.test.mjs` is the pattern).
+- Known copies: none.
+
+### style-run-guard — the run-wide style regression test (plan 718)
+
+- Status: stable
+- Use: `scripts/test/style-718.test.mjs` runs `styleFindings` over every file plans 704–717 converged (each of their tests exports `FILES` and `ALLOW`) and checks the reuse-lint rules `page-local-empty-state`, `own-dialog-role` and `page-local-width`.
+- When: a later plan converges more pages — export `FILES` and `ALLOW` from its style test and add it to the list in that file.
+- Known copies: none.
+
+### guest-turn-back-to-bot — backToBot(db, conversation, { now, log }) in server/services/inbound.js (plan 719)
+
+- Status: stable
+- Use: `server/services/inbound.js` · `backToBot` is a private step of `handleInbound`; it hands a held or stale chat back to the assistant when the guest writes.
+- When: a rule for returning a conversation to the assistant — add it there, never a second handler.
+- Known copies: none.
+
+### guest-turn-answer-waiting — answerWaiting(db, conversation, { log }) exported from server/services/inbound.js (plan 719)
+
+- Status: stable
+- Use: `server/services/inbound.js` · `answerWaiting` runs the turn for the newest guest message; the release route and `handleInbound` both use it.
+- When: anything that must start a guest turn outside a new inbound message.
+- Known copies: none.
+
+### simulator-level-held-draft — the simulator's level line, held line and draft block (plan 719)
+
+- Status: stable
+- Use: `src/app/pages/frontdesk/simulator/simulator.page.html` and `.scss` · `.sim-level`, `.sim-held` beside `ai-failed-note` (the draft block was removed by plan 733).
+- When: another note about the assistant's state in the simulator — extend these blocks.
+- Known copies: none.
+
+### test-turn-profile — turnProfile(profile, conversation) in server/services/frontdesk-tables.js (plan 733)
+
+- Status: stable
+- Use: `server/services/frontdesk-tables.js` · `turnProfile` answers a test conversation (the simulator) as level 1 whatever the business's level (R-23); `runTurnInner` in `frontdesk-turn.js` wraps the profile once with it, `onTap` checks it.
+- When: any code that decides by the assistant level for a conversation — read the level through it, never a second test-conversation rule.
+- Known copies: none.
+
+### guest-holding-message — The holding message: holdGuest in server/services/frontdesk-turn.js (plan 733)
+
+- Status: stable
+- Use: `server/services/frontdesk-turn.js` · `holdGuest` sends the business's handoff text, else `fd_ai_holding_default`, through `sendOut` (author `server`) after a technical failure, once until the guest writes again (R-22).
+- When: another failure path of the guest turn that should tell the guest someone will answer — call it, never a second sender.
+- Known copies: none.
+
+### owner-assistant-level — PUT /api/v1/business/front-desk/assistant-level in server/routes/business.js (plan 734)
+
+- Status: stable
+- Use: `server/routes/business.js` · the owner switches `assistant.level` between 0 and 1; refused for staff (`editFrontDesk`), a reserved level 2 and a draft or suspended front desk; each switch is a `levelHistory` row. Client: `FrontDeskProfileDataService.setAssistantLevel`.
+- When: another one-field owner write on the front desk profile — add a sibling route beside it, not a generic data PUT.
+- Known copies: none.
+
+### chat-typing-dots — the moving dots of a "writing…" bubble (plan 735)
+
+- Status: stable — plan 735
+- Use: `src/app/shared/chat-thread/chat-thread.component.scss` · the moving dots are three `.ct-dot` inside `.ct-typing`, one keyframe `ct-typing-bounce`; hidden under `prefers-reduced-motion`, where `.ct-typing-text` shows. Not `app-loader` (a page / section spinner).
+- Classes: `.ct-dot`, `.ct-typing`, `.ct-typing-text`.
+- When: only the chat thread's own typing row; one user, so no `.c-*` class.
+- Known copies: none.
+
+### assistant-runs — the step-by-step record of an assistant run and its page (plan 752)
+
+- Status: stable — plan 752
+- Use: the recorder `server/services/frontdesk-runs.js` (`startRun` → `time`, `timeSync`, `step`, `set`, `end`, `discard`, `finish`; `NO_RUN`; the reads `listRuns`, `loadRun`, `markAdminView`), written by `runTurn` (`server/services/frontdesk-turn.js`); the route `server/routes/assistant-runs.js` at `/api/v1/assistant-runs`; the shape `assistantRunSchema` (`shared/schemas/entities/assistant-run.schema.ts`). Browser: `AssistantRunDataService`, `AssistantPage` (`src/app/pages/frontdesk/assistant/`), `app-run-detail` (`run-detail.component.ts`), `assistant-run-view.util.ts` (`verdictOf`, `stepRows`, `STEP_FIELDS`, `outcomeTone`). plan 753: outcomes `dropped` and `superseded`, the follow-up link. plan 754: the field kind `tries`, `tryResultKey`. plan 755: the facts step records what was left out. plan 756: the tabs `app-flow-map` (`flow-map.component.ts`, `FLOW_STEPS`) and `app-assistant-settings-table` (`settings-table.component.ts`, `SETTING_ROWS`, `settingValue`, `changeBlock`), fed by the read `assistantSetup` (`server/services/assistant-setup.js`); the partial `_asr-step.scss` is the one look of the step row.
+- Plan 756: FlowMapComponent (`flow-map.component.ts`), SettingsTableComponent (`settings-table.component.ts`), FLOW_STEPS (`assistant-flow.data.ts`), SETTING_ROWS (`assistant-settings.data.ts`), settingValue, changeBlock, assistantSetup.
+- Plan 756: the step row's classes (`.asr-steps`, `.asr-step`, `.asr-step-panel`, `.asr-fields`, `.asr-field`) live in `_asr-step.scss`; the tabs' own layout classes are `.asr-flow__top` and `.asr-set__table` with their siblings, page-local.
+- Plan 755: three rows of STEP_FIELDS in assistant-run-view.util.ts show how many facts were left out, their titles and how they were picked.
+- Pieces: startRun, NO_RUN, listRuns, loadRun, markAdminView, assistantRunSchema, AssistantRunDataService, AssistantPage, RunDetailComponent, verdictOf, stepRows, STEP_FIELDS, outcomeTone, tryResultKey.
+- Plan 754: tryResultKey and the field kind tries in assistant-run-view.util.ts show each AI try with its time.
+- Plan 760: the platform admin changes an engine number in its row of `app-assistant-settings-table` (family assistant-engine-settings).
+- Classes: page-local `.asr-*` only. The step row that opens and closes is a `button.asr-step` with `aria-expanded` and `aria-controls` over `.asr-step-panel`.
+- When: any new fact about a run is a field of an existing step, registered in `STEP_FIELDS`; a second recorder, a second runs list or a log line with run content is never added. Plan 756: a new step is added to `RUN_STEP_KEYS` AND `FLOW_STEPS` (a test keeps them equal); a new setting that shapes the assistant is one more row of `SETTING_ROWS`; a number of the engine is shown only through the setup read, never typed into a text.
+- Known copies: none.
+
+### assistant-engine-settings — engineSettings, saveEngineSetting, ENGINE_RULES in server/services/assistant-engine-settings.js (plan 760)
+
+- Status: stable — plan 760
+- Origin: New registry family assistant-engine-settings in docs/brain/component-families.md (plan 760).
+- Use: `server/services/assistant-engine-settings.js` · `ENGINE_RULES` is the one table of the assistant's engine numbers with each default, min, max and unit; `engineSettings(db)` gives the numbers in force (saved values over the defaults, cached for a few seconds, dropped on save); `engineRanges` the allowed ranges; `saveEngineSetting` the admin's save with one history entry. The save route is `PUT /api/v1/assistant-runs/engine-settings`, platform admin only; the body is `engineSettingSaveSchema` (`shared/schemas/front-desk/engine-settings.schema.ts`). Browser (`src/app/pages/frontdesk/assistant/`): `AssistantEngineService.save`, `assistant-engine.util.ts` (`toShown`, `fromShown`, `shownRange`, `engineUnitKey`).
+- Pieces: ENGINE_RULES, ENGINE_DEFAULTS, engineSettings, engineRanges, saveEngineSetting, engineSettingSaveSchema, ENGINE_FIELDS, AssistantEngineService, toShown, fromShown, shownRange, engineUnitKey.
+- Classes: page-local, the open number box of the settings table: `.asr-set__editor`, `.asr-set__input`, `.asr-set__range`, `.asr-set__save`.
+- When: a new number of the assistant's engine is a row of `ENGINE_RULES`, a field of `ENGINE_FIELDS` and a row of `SETTING_ROWS`; code that works with it reads it from `engineSettings(db)` — never a new constant, a second settings document or an environment variable for it.
+- Known copies: none.
+
+### assistant-run-lease — takeLease, noteWaiting, leaseCheck, endLease, clearLease in server/services/frontdesk-lease.js, nextStep in server/services/inbound.js (plan 753)
+
+- Status: stable — server only
+- Origin: New registry family assistant-run-lease in docs/brain/component-families.md (plan 753).
+- Use: `server/services/frontdesk-lease.js` · `takeLease` gives one run the conversation (or `null`); `noteWaiting` notes a guest message on a live lease; `leaseCheck` says whether the run may still send and write, and how many noted messages it did not read; `endLease` gives the lease back or keeps it for a follow-up; `clearLease` removes it when a person steps in; `leaseLive` says whether one holds now. `server/services/inbound.js` · `nextStep` decides what a guest message does next: start a run, wait, or leave it to the running run. plan 754: the wait is quiet-based (R-29).
+- Pieces: takeLease, noteWaiting, leaseCheck, endLease, clearLease, leaseLive, nextStep, QUIET_MS, MAX_WAIT_MS, burstAtOf, burstStart.
+- Plan 754: QUIET_MS, MAX_WAIT_MS, burstAtOf, burstStart and the changed rule of nextStep in server/services/inbound.js time the quiet wait before a run (R-29).
+- When: anything that must not run twice for one conversation, or must stop when a person steps in, goes through these; the timing of a guest message is changed in `nextStep` only; a second lock, an in-memory map of running turns or a second wait is never added.
+- Known copies: none.
+
+### fact-pick — pickFacts, scoreItem, factTokens, factQueryOf in server/services/fact-pick.js, norm in server/utils/text-norm.js, publicFacts in server/services/knowledge.js (plan 755)
+
+- Status: stable — server only
+- Origin: New registry family fact-pick in docs/brain/component-families.md (plan 755).
+- Use: `server/utils/text-norm.js` · `norm` lower-cases a text and removes the Hebrew vowel points. `server/services/fact-pick.js` · `factTokens` gives the words of a text that can tell items apart; `formsOf` a word with and without its Hebrew prefix letters; `tokenMatch` how alike two words are; `scoreItem` how well a knowledge item fits the asked words; `pickFacts` builds the facts block inside the budget and says what was left out; `factQueryOf` reads what the guest is asking now from the history. `server/services/knowledge.js` · `publicFacts` loads the business's facts and picks them (R-32).
+- Pieces: norm, factTokens, formsOf, tokenMatch, scoreItem, pickFacts, factQueryOf, publicFacts.
+- When: any text that goes to the assistant as a fact comes from `publicFacts`; any ranking of Hebrew text by shared words on the server starts from `factTokens` — a second stop-word list or a second cut of the facts is never added.
+- Known copies: `tokenize` in `server/services/ai-recipe-helpers.js` (plan 370, recipe examples); the vowel-point strip inside `shared/schemas/front-desk/date-words.ts` (plan 751 — shared code cannot import a server util); `normalizeHebrew` in `src/app/core/utils/recipe-match.util.ts` (browser).
 ### platform-admin-script — the one-off script that sets `isPlatformAdmin` (plan 737)
 
 - Status: stable — plan 737
 - Use: `server/scripts/set-platform-admin.js` — an operator script beside `set-front-desk-status.js`: `--target` required, Atlas only with `--confirm-host`, dry run by default and `--write` to apply; it changes one `users` document by `_id` and `--off` undoes it.
 - Pieces: set-platform-admin.js, parseArgs, planChange, applyChange.
 - When: the Human sets or clears the platform admin on a live database (runbook in `docs/security-go-live.md`); never a build step, never a route.
+- Known copies: none.
+
+### legacy-password-hash-count — the one-off script that counts old-format password hashes (plan 788)
+
+- Status: stable — plan 788
+- Use: `server/scripts/count-legacy-password-hashes.js` — a read-only operator script beside `set-platform-admin.js`: `--target` required, Atlas only with `--confirm-host`; it counts `users` still on the old password format and changes nothing.
+- Pieces: count-legacy-password-hashes.js.
+- When: the Human checks whether the legacy format can be rejected (runbook in `docs/security-go-live.md`); never a build step, never a route.
+- Known copies: none.
+
+### backup-crypto — encrypt and decrypt a backup file (plan 793)
+
+- Status: stable — plan 793
+- Use: `server/scripts/lib/backup-crypto.js` — gzip plus AES-256-GCM with a scrypt key, on `node:crypto` and `node:zlib` only.
+- Pieces: backup-crypto.js.
+- When: a script writes or reads an encrypted database backup file; never client-side hashing (`auth-crypto.ts` is a different job).
+- Known copies: none.
+
+### business-slice — pick one business's rows out of loaded backup data (plan 793)
+
+- Status: stable — plan 793
+- Use: `server/scripts/lib/business-slice.js` — a filter over rows already read from a backup file (not an Express request filter like `business-scope.js`).
+- Pieces: business-slice.js.
+- When: a restore needs only one business's rows.
+- Known copies: none.
+
+### business-restore-script — restore one business from a backup (plan 793)
+
+- Status: stable — plan 793
+- Use: `server/scripts/db-restore-business.js` — an operator script: restores one business's rows into a target database (can top up an existing one), built on `server/utils/db-target.js`; `db-restore.js` stays the whole-collection restore into an empty scratch database.
+- Pieces: db-restore-business.js.
+- When: the Human restores one business after data loss; never a build step, never a route.
+- Known copies: none.
+
+### backup-retention — choose which backup generations to keep (plan 793)
+
+- Status: stable — plan 793
+- Use: `server/scripts/lib/backup-retention.js` — a pure function that picks which release tags to prune (the 14 + 8 rule), tested without GitHub.
+- Pieces: backup-retention.js.
+- When: the backup workflow prunes old backup generations.
+- Known copies: none.
+
+### business-exit — export and fully erase one business (plan 800)
+
+- Status: stable — plan 800
+- Use: operator scripts `server/scripts/export-business.js` and `server/scripts/erase-business.js`, both reading `server/scripts/lib/business-data.js` (`BUSINESS_COLLECTIONS`, `businessFilter`, `userKeyedFilter`, `stripSecrets`, `toCsv`, `confirmationMatches`, `resolveOutRoot`); files go through `getFileStore()` in `server/services/file-store.js`.
+- Pieces: business-data.js, export-business.js, erase-business.js.
+- When: a pilot business leaves and asks for its data (terms 12.2) or for erasure (terms 12.3). Run by the platform admin from a terminal; dry run first.
+- Known copies: none.
+
+### server-monitor — one machine-token count for the uptime workflow (plan 794)
+
+- Status: stable — plan 794
+- Use: `server/routes/monitor.js` — `GET /api/v1/monitor/errors?minutes=` behind `X-Monitor-Token` (`MONITOR_TOKEN`, 32+ characters, else 404); returns only `{ windowMinutes, errors }`.
+- Pieces: monitor.js.
+- When: an operator-only number for a scheduled job (`.github/workflows/uptime.yml`); never user data.
 - Known copies: none.

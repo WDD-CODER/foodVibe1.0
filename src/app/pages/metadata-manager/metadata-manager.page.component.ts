@@ -23,7 +23,7 @@ import { MenuEventDataService } from '@services/menu-event-data.service'
 import { AddItemModalService } from '@services/add-item-modal.service'
 import { LucideAngularModule } from 'lucide-angular'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
-import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
+import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
 import { TranslationKeyModalService, isTranslationKeyResult } from '@services/translation-key-modal.service'
@@ -50,6 +50,7 @@ import { InlineRenameFieldComponent } from 'src/app/shared/inline-rename-field/i
 import { ScrollRailComponent } from 'src/app/shared/scroll-rail/scroll-rail.component'
 import { RowActionsMenuComponent } from 'src/app/shared/row-actions-menu/row-actions-menu.component'
 import { UnitEditDialogComponent, type UnitEditValue } from './components/unit-edit-dialog/unit-edit-dialog.component'
+import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 
 type MetadataType = 'category' | 'allergen' | 'unit' | 'label' | 'course'
 
@@ -76,7 +77,7 @@ const KIND_BY_TYPE: Record<MetadataType | 'menuType', TaxonomyKind> = {
     FormsModule,
     LucideAngularModule,
     TranslatePipe,
-    DisabledWhyDirective,
+    EmptyStateComponent,
     TaxonomyKindManagerComponent,
     PreparationCategoryManagerComponent,
     SectionCategoryManagerComponent,
@@ -90,7 +91,8 @@ const KIND_BY_TYPE: Record<MetadataType | 'menuType', TaxonomyKind> = {
     ScrollRailComponent,
     InlineRenameFieldComponent,
     RowActionsMenuComponent,
-    UnitEditDialogComponent
+    UnitEditDialogComponent,
+    DisabledWhyDirective
   ],
   templateUrl: './metadata-manager.page.component.html',
   styleUrl: './metadata-manager.page.component.scss',

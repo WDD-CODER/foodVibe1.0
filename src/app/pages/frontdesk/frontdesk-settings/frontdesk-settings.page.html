@@ -1,9 +1,9 @@
-<section class="fs-page" dir="rtl">
+<section class="c-page c-page--narrow" dir="rtl">
   <app-page-header titleKey="fd_chip_settings"></app-page-header>
   <app-front-desk-status-banner />
 
   @if (isLoading_()) {
-  <p class="fs-loading" aria-busy="true">{{ 'fd_loading' | translatePipe }}</p>
+  <app-loader label="fd_loading" />
   } @else if (loadFailed_()) {
   <app-empty-state
     messageKey="fd_profile_load_failed"
@@ -15,8 +15,11 @@
   } @else if (!profile_()) { @if (!canEdit_()) {
   <app-empty-state messageKey="fd_no_profile_staff" icon="settings" data-testid="no-profile-staff" />
   } @else {
-  <section class="fs-card c-glass-card" data-testid="type-picker">
-    <h2 class="fs-card-title">{{ 'fd_pick_type' | translatePipe }}</h2>
+  <section class="fs-card c-glass-panel" data-testid="type-picker">
+    <div class="c-card-head">
+      <lucide-icon class="c-card-head__icon" name="settings" [size]="18"></lucide-icon>
+      <h2 class="c-card-head__title">{{ 'fd_pick_type' | translatePipe }}</h2>
+    </div>
     <div class="fs-grid">
       <app-form-field label="fd_business_type" [error]="createTried_() && !newType_() ? 'field_required' : null">
         <app-custom-select
@@ -64,7 +67,7 @@
         type="button"
         class="c-btn-primary"
         data-testid="create-profile"
-        [disabled]="isCreating_()"
+        [appDisabledWhy]="isCreating_() ? ('why_busy' | translatePipe) : null"
         [attr.aria-busy]="isCreating_()"
         (click)="create()"
       >
@@ -83,8 +86,11 @@
   @let lockWhy = !canEdit_() ? ('fd_settings_owner_only' | translatePipe) : null;
   <fieldset class="fs-fieldset">
     <!-- Card 1: business and link -->
-    <section class="fs-card c-glass-card" data-testid="card-business">
-      <h2 class="fs-card-title">{{ 'fd_card_business' | translatePipe }}</h2>
+    <section class="fs-card c-glass-panel" data-testid="card-business">
+      <div class="c-card-head">
+        <lucide-icon class="c-card-head__icon" name="building-2" [size]="18"></lucide-icon>
+        <h2 class="c-card-head__title">{{ 'fd_card_business' | translatePipe }}</h2>
+      </div>
       <p class="fs-type">{{ 'fd_type_label' | translatePipe }}: {{ typeKey_() | translatePipe }}</p>
       <div class="fs-grid">
         <app-form-field
@@ -182,14 +188,39 @@
           <span class="btn-label">{{ 'fd_copy_link' | translatePipe }}</span>
         </button>
       </div>
+      @if (hasTables_()) {
+      <div class="fs-qr" data-testid="booking-qr">
+        @if (slugInvalid_()) {
+        <p class="fs-note">{{ 'fd_qr_after_save' | translatePipe }}</p>
+        } @else {
+        <app-qr-code [value]="publicLink_()" [size]="160" altKey="fd_qr_alt" />
+        <div class="fs-qr-side">
+          <p class="fs-note">
+            <lucide-icon name="qr-code" [size]="16"></lucide-icon>
+            {{ 'fd_qr_note' | translatePipe }}
+          </p>
+          <button type="button" class="c-btn-ghost" data-testid="print-qr" (click)="printQr()">
+            <lucide-icon name="printer" [size]="16"></lucide-icon>
+            <span class="btn-label">{{ 'fd_qr_print' | translatePipe }}</span>
+          </button>
+        </div>
+        }
+      </div>
+      @if (!slugInvalid_()) {
+      <div class="fs-qr-print" data-testid="qr-print-sheet">
+        <h1 class="fs-qr-print-name">{{ d.displayName }}</h1>
+        <app-qr-code [value]="publicLink_()" [size]="240" altKey="fd_qr_alt" />
+        <p class="fs-qr-print-link" dir="ltr">{{ publicLink_() }}</p>
+      </div>
+      } }
     </section>
 
     <!-- Card 2: opening hours -->
-    <section class="fs-card c-glass-card" data-testid="card-hours">
-      <h2 class="fs-card-title">
-        <lucide-icon name="clock" [size]="18"></lucide-icon>
-        {{ 'fd_card_hours' | translatePipe }}
-      </h2>
+    <section class="fs-card c-glass-panel" data-testid="card-hours">
+      <div class="c-card-head">
+        <lucide-icon class="c-card-head__icon" name="clock" [size]="18"></lucide-icon>
+        <h2 class="c-card-head__title">{{ 'fd_card_hours' | translatePipe }}</h2>
+      </div>
       <!-- The hours editor has no reason input: the wrapper says why and the editor inside is inert. -->
       <div class="fs-locked-group" data-testid="hours-lock" [appDisabledWhy]="lockWhy">
         <app-hours-editor
@@ -247,13 +278,56 @@
       [disabledWhy]="lockWhy"
       [showErrors]="showErrors_()"
     />
+    } @if (hasTables_()) {
+    <app-table-service-card
+      [service]="d.tableService"
+      (serviceChange)="patch({ tableService: $event })"
+      [confirmMode]="confirmMode_()"
+      [switching]="switching_()"
+      (confirmModeChange)="setConfirmMode($event)"
+      [disabledWhy]="!canEdit_() ? ('why_not_allowed' | translatePipe) : null"
+      [showErrors]="showErrors_()"
+    />
     }
 
     <!-- Card 7: assistant -->
-    <section class="fs-card c-glass-card" data-testid="card-assistant">
-      <h2 class="fs-card-title">{{ 'fd_card_assistant' | translatePipe }}</h2>
+    <section class="fs-card c-glass-panel" data-testid="card-assistant">
+      <div class="c-card-head">
+        <lucide-icon class="c-card-head__icon" name="sparkles" [size]="18"></lucide-icon>
+        <h2 class="c-card-head__title">{{ 'fd_card_assistant' | translatePipe }}</h2>
+      </div>
+      @if (levelReserved_()) {
       <p class="fs-level">{{ levelKey_() | translatePipe }}</p>
       <p class="fs-note">{{ 'fd_assistant_level_admin' | translatePipe }}</p>
+      } @else {
+      <div
+        class="c-chip-group"
+        role="radiogroup"
+        [attr.aria-label]="'fd_card_assistant' | translatePipe"
+        [attr.aria-busy]="switching_()"
+      >
+        @for (choice of levelChoices; track choice) {
+        <label class="c-chip c-chip--toggle" [attr.data-testid]="'assistant-level-' + choice">
+          <input
+            type="radio"
+            name="assistant-level"
+            [checked]="level_() === choice"
+            [appDisabledWhy]="switching_() ? ('why_busy' | translatePipe) : !canEdit_() ? ('why_not_allowed' | translatePipe) : (choice === 1 && levelLocked_()) ? ('why_level_locked' | translatePipe) : null"
+            (change)="chooseLevel(choice, $event)"
+          />
+          <span>{{ 'fd_assistant_choice_' + choice | translatePipe }}</span>
+        </label>
+        }
+      </div>
+      @for (choice of levelChoices; track choice) {
+      <p class="fs-note" [attr.data-testid]="'assistant-level-hint-' + choice">
+        {{ 'fd_assistant_choice_' + choice + '_hint' | translatePipe }}
+      </p>
+      } @if (levelLocked_()) {
+      <p class="fs-note" data-testid="assistant-level-locked">{{ 'fd_assistant_level_locked' | translatePipe }}</p>
+      }
+      <p class="fs-note">{{ 'fd_assistant_level_owner' | translatePipe }}</p>
+      }
       <div class="fs-grid">
         <app-form-field label="fd_tone">
           <app-custom-select
@@ -308,8 +382,11 @@
     </section>
 
     <!-- Card 8: status -->
-    <section class="fs-card c-glass-card" data-testid="card-status">
-      <h2 class="fs-card-title">{{ 'fd_card_status' | translatePipe }}</h2>
+    <section class="fs-card c-glass-panel" data-testid="card-status">
+      <div class="c-card-head">
+        <lucide-icon class="c-card-head__icon" name="circle-check" [size]="18"></lucide-icon>
+        <h2 class="c-card-head__title">{{ 'fd_card_status' | translatePipe }}</h2>
+      </div>
       <p class="fs-level">{{ statusKey_() | translatePipe }}</p>
       <p class="fs-note">{{ 'fd_status_admin' | translatePipe }}</p>
     </section>
@@ -319,14 +396,20 @@
 
   @if (canEdit_()) {
   <div class="fs-savebar">
-    <button type="button" class="c-btn-ghost" data-testid="discard" [disabled]="isSaving_()" (click)="discard()">
+    <button
+      type="button"
+      class="c-btn-ghost"
+      data-testid="discard"
+      [appDisabledWhy]="isSaving_() ? ('why_busy' | translatePipe) : null"
+      (click)="discard()"
+    >
       {{ 'fd_discard_changes' | translatePipe }}
     </button>
     <button
       type="button"
       class="c-btn-primary"
       data-testid="save"
-      [disabled]="isSaving_()"
+      [appDisabledWhy]="isSaving_() ? ('why_busy' | translatePipe) : null"
       [attr.aria-busy]="isSaving_()"
       (click)="save()"
     >

@@ -15,6 +15,7 @@ export class EmptyStateComponent {
   icon = input<string | null>(null)
   ctaLabelKey = input<string | null>(null)
   ctaDisabled = input<boolean>(false)
+  compact = input<boolean>(false)
   /** Why the button cannot be used (translated); the button stays reachable and says it. `null` = no reason. */
   ctaDisabledWhy = input<string | null>(null)
   ctaClick = output<void>()

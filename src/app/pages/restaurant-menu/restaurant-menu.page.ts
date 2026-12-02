@@ -16,6 +16,8 @@ import { useResponsivePanelState } from 'src/app/core/utils/panel-preference.uti
 import { useCollapsibleCategories } from 'src/app/core/utils/collapsible-categories.util'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { ListShellComponent } from 'src/app/shared/list-shell/list-shell.component'
+import { COLUMN_CAROUSEL } from 'src/app/shared/column-carousel'
+import type { ListColumn } from 'src/app/shared/list-shell/list-columns.util'
 import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import { InputClearComponent } from 'src/app/shared/input-clear/input-clear.component'
 import { LoaderComponent } from 'src/app/shared/loader/loader.component'
@@ -36,6 +38,7 @@ export const NO_COURSE = '__none__'
     LucideAngularModule,
     TranslatePipe,
     ListShellComponent,
+    ...COLUMN_CAROUSEL,
     EmptyStateComponent,
     InputClearComponent,
     LoaderComponent,
@@ -49,6 +52,18 @@ export const NO_COURSE = '__none__'
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class RestaurantMenuPage {
+  /** Declared columns: the profit % falls first, then the profit, the net price and the type. */
+  protected readonly columns: readonly ListColumn[] = [
+    { id: 'name', track: 'minmax(8rem, 2fr)', min: '8rem', phoneMin: '6rem', stay: true },
+    { id: 'type', track: '1fr', min: '6rem', fall: 4 },
+    { id: 'price', track: '1fr', min: '5.5rem', fall: 6 },
+    { id: 'net', track: '1fr', min: '5.5rem', fall: 3 },
+    { id: 'cost', track: '1.2fr', min: '6rem', fall: 5 },
+    { id: 'profit', track: '1fr', min: '5.5rem', fall: 2 },
+    { id: 'profit-pct', track: '1fr', min: '5rem', fall: 1 },
+    { id: 'actions', track: '6.5rem', min: '6.5rem', phoneTrack: '3rem', phoneMin: '3rem', stay: true }
+  ]
+
   private readonly data = inject(MenuDishDataService)
   private readonly cost = inject(MenuDishCostService)
   private readonly permission = inject(PermissionService)

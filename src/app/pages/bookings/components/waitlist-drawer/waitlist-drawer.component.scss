@@ -1,0 +1,76 @@
+@use '../../../../core/styles/breakpoints' as *;
+
+.wl {
+  display: grid;
+  gap: var(--space-3);
+  inline-size: 100%;
+  max-inline-size: min(35rem, 100%);
+}
+
+.wl__close {
+  justify-self: end;
+}
+
+.wl__form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  align-items: end;
+  gap: var(--space-2) var(--space-3);
+}
+
+.wl__add {
+  justify-self: start;
+}
+
+.wl__list {
+  --list-cols: minmax(0, 1.4fr) auto auto minmax(0, 1.6fr);
+}
+
+.wl__ended {
+  --list-cols: minmax(0, 1fr) auto auto;
+}
+
+.wl-who {
+  gap: var(--space-2);
+}
+
+.wl-pos {
+  min-inline-size: var(--space-6);
+  font-weight: var(--fw-semibold);
+  text-align: center;
+}
+
+.wl-name {
+  overflow-wrap: anywhere;
+}
+
+.wl-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--fs-sm);
+}
+
+.wl-over {
+  color: var(--color-danger);
+}
+
+.wl-actions {
+  flex-wrap: wrap;
+}
+
+@media (max-width: $break-phone-max) {
+  .wl__form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .wl-text {
+    display: none;
+  }
+}
+
+@media (min-width: $break-tablet-min) {
+  .wl__form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

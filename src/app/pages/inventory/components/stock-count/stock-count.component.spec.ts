@@ -414,7 +414,7 @@ describe('StockCountComponent', () => {
       ] as never)
       btn('stk-tab-past').click()
       await settle()
-      const listed = Array.from(el().querySelectorAll<HTMLButtonElement>('[data-testid="stk-past-row"]'))
+      const listed = Array.from(el().querySelectorAll<HTMLElement>('.c-list-row[data-testid="stk-past-row"]'))
       expect(listed.length).toBe(2)
       expect(listed[0].textContent).toContain('stk_count_status_draft')
       expect(listed[1].textContent).toContain('stk_count_status_final')

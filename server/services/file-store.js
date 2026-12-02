@@ -196,5 +196,5 @@ async function deleteStoredFile(file) {
 
 module.exports = {
   isFileStoreConfigured, putPrivateFile, keepStoredFile, signedFileUrl, deleteStoredFile, readUploadedFile,
-  setFileStoreForTests, createMemoryFileStore, createCloudinaryStore,
+  setFileStoreForTests, createMemoryFileStore, createCloudinaryStore, getFileStore: currentStore,
 }

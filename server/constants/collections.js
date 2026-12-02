@@ -8,7 +8,8 @@
  *
  * Flags:
  *   userData   — reachable through the generic `/api/v1/data/:type` CRUD pipe
- *   cloneable  — copied into a new user's namespace at signup / kept in sync at login
+ *   cloneable  — copied into a new user's namespace at signup / kept in sync at login; only these carry
+ *                `_masterId` / `_userModified` (the generic routes stamp them from this flag, plan 771)
  *   backup     — was the client localStorage mirror list (removed in Plan 321 P1.3); no runtime consumer today
  *   searchable — has the lean prefix-match `/search` endpoint
  *   softDelete — delete stamps `deletedAt`/`deletedBy` on the doc; Trash lists it (plan 407)
@@ -75,8 +76,19 @@ const COLLECTIONS = [
   { name: 'aiDrafts',                 userData: false, cloneable: false, backup: false, searchable: false, softDelete: false }, // C-AIDRAFT, plan 618
   { name: 'storedFiles',              userData: false, cloneable: false, backup: false, searchable: false, softDelete: false }, // C-FILES, plan 619
   { name: 'businessAccess',           userData: false, cloneable: false, backup: false, searchable: false, softDelete: false }, // C-ACCESS, plan 631
+  { name: 'notifications',             userData: false, cloneable: false, backup: false, searchable: false, softDelete: false }, // C-NOTIFY, plan 646
   { name: 'monthPlans',               userData: false, cloneable: false, backup: false, searchable: false, softDelete: false }, // plan 727, written only by routes/month-plans.js
-  { name: 'notifications',            userData: false, cloneable: false, backup: false, searchable: false, softDelete: false }, // C-NOTIFY, plan 646
+  // Plan 662 (C-REGISTRY-R): the Restaurant program. The two readable types are read through the generic API (gated by
+  // module `tables`); every write goes through their router.
+  { name: 'floorPlans',               userData: true , cloneable: false, backup: true , searchable: false, softDelete: false, routerWrites: true }, // C-FLOOR, filled by plan 664
+  { name: 'waitlistEntries',          userData: true , cloneable: false, backup: true , searchable: false, softDelete: false, routerWrites: true }, // C-WAIT, filled by plan 673
+  // Server-only (no generic API).
+  { name: 'conversations',            userData: false, cloneable: false, backup: false, searchable: false, softDelete: false }, // C-CONV, plan 675
+  { name: 'messages',                 userData: false, cloneable: false, backup: false, searchable: false, softDelete: false }, // C-CONV, plan 675
+  { name: 'tableHolds',               userData: false, cloneable: false, backup: false, searchable: false, softDelete: false }, // C-HOLD, INV-7, plan 667
+  { name: 'assistantRuns',            userData: false, cloneable: false, backup: false, searchable: false, softDelete: false }, // C-RUNS, plan 752: server-only; read through routes/assistant-runs.js
+  // Plan 760: platform-wide settings, no businessId. One document so far (`assistant-engine`), written by the platform admin only.
+  { name: 'platformSettings',         userData: false, cloneable: false, backup: false, searchable: false, softDelete: false },
 ]
 
 const ALL_USER_ENTITY_TYPES = COLLECTIONS.filter(c => c.userData).map(c => c.name)

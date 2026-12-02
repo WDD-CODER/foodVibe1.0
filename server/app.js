@@ -29,8 +29,14 @@ const stockRouter = require('./routes/stock');
 const diagRouter = require('./routes/diag');
 const monthPlansRouter = require('./routes/month-plans');
 const adminLearningRouter = require('./routes/admin-learning');
+const floorPlanRouter = require('./routes/floor-plan');
+const waitlistRouter = require('./routes/waitlist');
+const conversationsRouter = require('./routes/conversations');
+const assistantRunsRouter = require('./routes/assistant-runs');
+const simRouter = require('./routes/sim');
 const menuDesignRouter = require('./routes/menu-design');
 const logRouter = require('./routes/log');
+const monitorRouter = require('./routes/monitor');
 const { redactUrl } = require('./utils/redact-url')
 const publicRouter = require('./routes/public');
 const { logger } = require('./logger');
@@ -235,11 +241,19 @@ app.use('/api/v1/stock', stockRouter);
 // Plan 767: the menu design program's own router (the PDF measurement; plan 768 adds the export).
 app.use('/api/v1/menu-design', menuDesignRouter);
 app.use('/api/v1/diag', diagRouter);
+// Plan 662 (C-REGISTRY-R): empty routers of the Restaurant program, filled by plans 664 and 667, 673, 675, 675.
+app.use('/api/v1/floor-plan', floorPlanRouter);
+app.use('/api/v1/waitlist', waitlistRouter);
+app.use('/api/v1/conversations', conversationsRouter);
+// Plan 752 (C-RUNS): what the assistant did, read only.
+app.use('/api/v1/assistant-runs', assistantRunsRouter);
+app.use('/api/v1/sim', simRouter);
 // Plan 727: the monthly plan (money; owner and consultant only, module monthly_plan).
 app.use('/api/v1/month-plans', monthPlansRouter);
 // Plan 543 (ADR 0030): the public door for non-members — never behind verifyToken, so no usage is recorded.
 app.use('/api/v1/public', publicRouter);
 
+app.use('/api/v1/monitor', monitorRouter);
 app.get('/api/v1/health', (_req, res) => res.json({ ok: true, ts: Date.now() }));
 
 // ---------------------------------------------------------------------------

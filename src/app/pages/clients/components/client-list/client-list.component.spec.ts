@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
-import { signal, WritableSignal } from '@angular/core'
+import { computed, signal, WritableSignal } from '@angular/core'
 import { provideRouter } from '@angular/router'
 import { LucideAngularModule, UserPlus } from 'lucide-angular'
 import { ClientListComponent } from './client-list.component'
@@ -58,7 +58,13 @@ describe('ClientListComponent (plan 547)', () => {
       imports: [ClientListComponent, LucideAngularModule.pick({ ...TEST_LUCIDE_ICONS, UserPlus })],
       providers: [
         provideRouter([]),
-        { provide: ClientDataService, useValue: { allClients_: clients_, loadState_: signal('ready') } },
+        {
+          provide: ClientDataService,
+          useValue: {
+            realClients_: computed(() => clients_().filter((c) => !(c.tags ?? []).includes('test'))),
+            loadState_: signal('ready')
+          }
+        },
         { provide: PermissionService, useValue: { isOwner_: owner_ } },
         { provide: TranslationService, useValue: translation },
         { provide: UserMsgService, useValue: userMsg }
@@ -67,6 +73,12 @@ describe('ClientListComponent (plan 547)', () => {
     fixture = TestBed.createComponent(ClientListComponent)
     fixture.detectChanges()
   }
+
+  it('leaves out a client tagged test, and test is not among the tag filters', () => {
+    setup([client('1', 'דנה', { tags: ['vip'] }), client('2', 'אורח בדיקה', { tags: ['test'] })])
+    expect(names()).toEqual(['דנה'])
+    expect((cmp() as unknown as { allTags_: () => string[] }).allTags_()).not.toContain('test')
+  })
 
   it('shows every client when the search is empty, and hides merged ones', () => {
     setup([client('1', 'דנה'), client('2', 'יוסי'), client('3', 'רון', { mergedInto: '1' })])
@@ -162,13 +174,16 @@ describe('ClientListComponent (plan 547)', () => {
     setup([client('1', 'א')])
     cmp().searchQuery_.set('zzz')
     fixture.detectChanges()
-    expect(el().querySelector('app-empty-state')).toBeNull()
+    const empty = el().querySelector('app-empty-state')
+    expect(empty).not.toBeNull()
     expect(el().textContent).toContain('clients_no_results')
+    expect(el().querySelector('.no-results')).toBeNull()
   })
 
   it('a client name links to the profile (plan 551)', () => {
     setup([client('1', 'דנה')])
     expect(el().querySelector('a.client-name')?.getAttribute('href')).toBe('/clients/1')
+    expect(el().querySelectorAll('a.c-row-link').length).toBe(1)
   })
 
   const fallOrder = (): string[] =>

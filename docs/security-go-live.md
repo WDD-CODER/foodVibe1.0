@@ -94,6 +94,31 @@ Apply locally (`--db=<scratch>` for a copy), then on Atlas after a backup:
 
 It deletes the person's clients (live, in Trash and merged), requests, bookings, conversations and messages, and removes `clientId`, `clientName` and `clientPhone` from their events (the event, its money and history stay). The phone `052-123 4567`, `+972 52 123 4567` and `972521234567` are the same person. Free-text event notes may still name the person: check them by hand.
 
+### Export and erase a whole business (pilot exit)
+
+Terms 12.2: on request, give the business a copy of its data within 30 days of the end. Terms 12.3: erase its identified personal data within 90 days of its request, and only on its request. Both are operator scripts (no screen). Run `pnpm run build:schemas` once first. The `CLOUDINARY_*` values must be in `server/.env` (local) or `server/.env.live` (Atlas); without them the uploaded files are not downloaded and the export is marked incomplete.
+
+Try everything on a scratch copy first (`--target=local --db=<scratch>`), then on Atlas, in this order (one command per line):
+
+    node server/scripts/db-backup.js --target=atlas
+    node server/scripts/export-business.js --target=atlas --confirm-host=<host> --business=<businessId>
+    node server/scripts/erase-business.js --target=atlas --confirm-host=<host> --business=<businessId>
+    node server/scripts/erase-business.js --target=atlas --confirm-host=<host> --business=<businessId> --write
+
+Hand the export folder to the owner by a private channel and wait for confirmation of receipt before the real erase. The export folder (`../foodvibe-business-exports/<businessId>-<time>/`) holds real customer and staff data and no secrets: one JSON file per collection, `csv/clients.csv`, `csv/requests.csv`, `csv/bookings.csv`, the uploaded files and `manifest.json`. `INCOMPLETE: n files missing` (exit 1) means some files were not downloaded; fix the cause and export again.
+
+The erase dry run prints counts only. The real run (`--write`) refuses when: the id is `__master__` or unknown; a user of the business is a platform admin (take the flag away first with `set-platform-admin.js --off`); there is no complete export made in the last 30 days (`--no-export` skips this on purpose and is written in the deletion record); the business name typed at `Type the business name to erase it:` does not match (`--confirm-name=<name>` supplies it without a terminal). `--erase-learned` also removes what the platform learned from the business (promoted examples, drafts, its share of the shared name memory); without it the drafts are reduced to numbers.
+
+It removes: every row of the business in every collection (including Trash, history, notifications, usage and AI ledgers), its stored files (Cloudinary and the rows), its users (also removed staff), the consultant grants into the business and those its users hold elsewhere (the other business and the consultant's own account stay), the log rows of its users and the business row.
+
+`STOPPED: n files could not be deleted; nothing else was removed` means the file store refused: nothing else was deleted. Fix the cause and run it again; it can be re-run safely.
+
+The deletion record is one line per run in `../foodvibe-business-exports/deletions.jsonl`: time, business id, database, status, counts, export folder name. It holds no name, e-mail, phone or content.
+
+NOT erased (also printed at the end of every real run): earlier backups and snapshots (the `foodvibe-db-backups` folders and the export folder are plain files: delete them by hand after the owner confirms receipt; the Atlas free tier keeps no backups of its own); log lines already in the host's log (Render, they age out on its schedule) and `app_logs` rows (user id only, 90 days; those of the business's users are deleted); what the platform learned unless `--erase-learned` (terms 12.3, 7.3); text customers sent that left the system (WhatsApp, e-mail); data the law requires to be kept.
+
+Deleting the owner on `/platform` also removes a business, but leaves rows behind (`aiUsage`, `decisionLog`, `notifications`, `usageDays`, the business's own `GEMINI_SHOTS`, log rows of its users, per-user dictionary overrides, grants its users hold elsewhere) and has no dry run, export or record. The script is the way to leave nothing behind.
+
 ### הפיכת משתמש למנהל מערכת באפליקציה החיה
 Make one existing user the platform admin on the live app (plan 737). Nothing else grants it: no route, sign-up rule or environment setting sets `isPlatformAdmin`. Agents never run this against Atlas; it is the Human's, from the main folder (the only folder with `server/.env.live`).
 
@@ -115,14 +140,74 @@ Make one existing user the platform admin on the live app (plan 737). Nothing el
 
 To take it away, run the same commands with `--off` (dry run, then `--off --write`). Every write adds a row to the user's `platformAdminHistory` (`at`, `on`, `by: 'script'`). The output names the user id only, never the email or the name. A refusal (no user, more than one user, a removed user, a user changed meanwhile) writes nothing and exits 1.
 
+### Old password hashes still in the database
+Since plan 788, a user whose stored password is the old unsalted SHA-256 is upgraded to the salted format at their next successful login. The read-only count script shows how many users still hold the old format (it prints `LEGACY_PASSWORD_HASHES: <count>` and nothing else; it writes nothing):
+
+    node server/scripts/count-legacy-password-hashes.js --target=local
+    node server/scripts/count-legacy-password-hashes.js --target=atlas --confirm-host=<host>
+
+### Backup and restore drill
+The database is on the Atlas free tier, which has no built-in backups. Plan 793 adds a nightly encrypted copy and a way to bring back one business.
+
+**Where backups live.** The workflow `db-backup` (every night 01:17 UTC) writes one encrypted `.fvbak` file and stores it as a release (`daily-<date>`, plus `weekly-<date>` on Sundays) in a separate PRIVATE backups repository. The job keeps 14 daily and 8 weekly releases and deletes older ones. This repository is public, so its Actions artifacts and run logs are readable by anyone: backups are never artifacts, and the log shows only collection names with counts and sizes — nothing from the dump may ever appear in it.
+
+#### A. One-time setup
+1. Create a PRIVATE GitHub repository that holds only backups (no code).
+2. Create a fine-grained personal access token limited to that one repository, with Contents: read and write, and nothing else.
+3. Atlas: create a new database user with the built-in `read` role on the live database only. Its connection string is `BACKUP_MONGO_URI`.
+4. Invent a passphrase of 20+ characters. Save it in the password manager AND one offline place. If it is lost, every backup is unreadable.
+5. In this repository: Settings → Secrets and variables → Actions. Secrets: `BACKUP_REPO_TOKEN`, `BACKUP_MONGO_URI`, `BACKUP_PASSPHRASE`. Variable: `BACKUP_REPO` as `owner/name`.
+6. Settings → Notifications → Actions → "Send notifications for failed workflows only", with a verified email.
+7. Run the workflow by hand (Actions → db-backup → Run workflow): once normally (green; one release `daily-<date>` with one `.fvbak` that is not readable as text), once with one secret removed (it fails at the first step naming the secret; put it back), once with "Simulate a failure" ticked (the failure email arrives within minutes).
+8. To check on the day, and write the numbers here: (a) the size limit for one release asset (GitHub documents 2 GiB per file) against the first run's file size; (b) GitHub switches off scheduled workflows after 60 days without repository activity in a public repository — ordinary pushes and the other scheduled workflows count; check the Actions tab shows the schedule is still on; (c) failure emails go to the account that last edited the workflow's schedule line.
+
+#### B. The drill (PowerShell 5, one command per line)
+1. Download one release asset: `gh release download daily-<date> --repo <owner/name> --dir C:\restore-drill` (or from the releases page).
+2. Set the passphrase for this window only: `$env:BACKUP_PASSPHRASE = '<the passphrase>'`
+3. Dry run, and read it: `node server/scripts/db-restore-business.js --target=local --file=C:\restore-drill\fv-backup.fvbak --business=<businessId> --db=drill_<date>`
+4. Write into the scratch database: `node server/scripts/db-restore-business.js --target=local --file=C:\restore-drill\fv-backup.fvbak --business=<businessId> --db=drill_<date> --write`. Every collection must say `OK`.
+5. Start the app against the scratch database: set `MONGO_LOCAL_URI` to the scratch database and run `ng serve -c local`.
+6. Sign in as the business's owner and check the recipes and events are there.
+7. Drop the scratch database, delete `C:\restore-drill`, and clear the passphrase: `Remove-Item Env:BACKUP_PASSPHRASE`
+
+#### C. Restoring for real
+The same command with `--target=atlas --confirm-host=<cluster host>`. Restore into a scratch database first. Use `--allow-live-db` only after you have read the dry run and taken a fresh manual backup with `node server/scripts/db-backup.js --target=atlas`. A restore replaces a row by `_id`; it never deletes a row and never touches another business. Old unencrypted snapshots work with `--dir=<folder>` instead of `--file`.
+
+#### D. What the restore does NOT bring back
+Rows of other businesses; the shared `__master__` catalog (rebuilt by a master sync); `migrations` and `MASTER_META` (global); uploaded files (the file store keeps those, only their ids are in the database); platform-admin users or consultants from another business.
+
+#### E. What the restore does with each collection
+| Collection | What is restored |
+| --- | --- |
+| `businesses` | the row whose `_id` is the business id |
+| `users` | rows whose `businessId` is the business id |
+| `notifications`, `DICTIONARY_OVERRIDES` | rows of those users (`userId`); the `__global__` override row is not restored |
+| `migrations`, `MASTER_META` | skipped: global, not per business |
+| every other collection with a `businessId` (products, recipes, dishes, suppliers, events, clients, requests, `businessAccess` grants, trash, …) | rows whose `businessId` is the business id; `__master__` rows never |
+| a collection with rows but no `businessId` | skipped: "not business-scoped (unknown collection)" |
+
 ### Logging
 - Phones, names and tokens are never written to logs or to the script's output.
 
 ### Keeping the server awake (D6)
-The free Render tier sleeps after idle time, and a sleeping server misses webhooks and makes the public page slow. An external free uptime monitor keeps it awake; no code is involved.
-1. In Render, set `PUBLIC_BASE_URL` on the live service to its public `https://…onrender.com` address and save.
-2. In a free uptime service, create an HTTP monitor for `GET <PUBLIC_BASE_URL>/api/v1/health`, interval 10 minutes.
-3. Check that it reports "up" (the answer is `{ ok: true, ts }`).
+The free Render tier sleeps after about 15 minutes without a request, and a sleeping server misses webhooks and makes the public page slow. The GitHub workflow `uptime` (plan 794) pings the live server every 5 minutes, and opens an issue (assigned to you) when the server is down or logs many errors. It closes the issue itself when things recover.
+1. In GitHub, Settings, Secrets and variables, Actions, Variables: set `LIVE_HEALTH_URL` to the live health address, for example `https://<live-service>.onrender.com/api/v1/health`. Optional variables: `SLOW_SECONDS` (default 20) and `ERROR_THRESHOLD` (default 10 errors in an hour).
+2. In the Render dashboard, check that only the live service receives the ping and that no older second free service is pinged (two awake free services use more than the 750 free hours a month).
+3. Create a random token of at least 32 characters. Set it as `MONITOR_TOKEN` in Render (live service, Environment) and as a GitHub repository secret of the same name.
+4. In GitHub Settings, Notifications, System, Actions: email on, "Send notifications for failed workflows only". Install the GitHub mobile app for a phone push if you want one.
+5. After the merge to main, run the `uptime` workflow by hand (Actions, uptime, Run workflow). Both jobs finish green; the log shows only lines like `health 200 in 1.4s (attempt 1)` and `errors in last 60 min: 3`.
+6. To test the alerts: remove or break `LIVE_HEALTH_URL` and run by hand (the run fails and the issue "Server alert: health check failing" opens); run with the input `error_threshold` set to `0` (the issue "Server alert: error spike" opens). Restore and run again: the issue closes.
+
+Honest notes:
+- Scheduled runs start late (often 3 to 15 minutes at busy times) and are sometimes skipped. Five minutes absorbs one or two late runs. It is a strong help, not a guarantee.
+- The repository is public, so runner minutes are free. If it becomes private, the 2,000 free minutes a month run out (about 8,600 a month at 5 minutes) and the interval would have to go to 30 minutes, which no longer keeps Render awake.
+- GitHub switches off scheduled workflows in a public repository after 60 days with no repository activity; if work stops for two months the keep-awake silently stops.
+- Scheduled workflows run only from `main`, so nothing happens before the merge.
+- Render's free tier gives 750 instance hours a month per workspace; one service awake all month uses about 744. Ping only the live service.
+- After a deploy or restart one health run is slow or fails (a cold start takes 30 to 60 seconds) and opens an issue that closes itself on the next green run. Expected.
+- The issue is public too, so it holds only the run link, the check name and a status code or count.
+
+The scheduler (plan 676) sends the booking reminders, marks automatic no-shows, clears the old waiting list and frees orphan table holds once a minute. It runs only while the server is awake, so a restaurant needs this ping (or a paid instance) before it relies on reminders. A missed tick is caught by the next one: a reminder is late, never double.
 
 ---
 

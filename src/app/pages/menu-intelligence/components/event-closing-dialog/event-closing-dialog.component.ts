@@ -2,8 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input
 import { firstValueFrom } from 'rxjs'
 import { LucideAngularModule } from 'lucide-angular'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
+import { ModalShellComponent } from 'src/app/shared/modal-shell/modal-shell.component'
 import { CustomSelectComponent } from 'src/app/shared/custom-select/custom-select.component'
-import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 import { BusinessService } from '@services/business.service'
 import { CloudinaryService } from '@services/cloudinary.service'
 import { ConfirmModalService } from '@services/confirm-modal.service'
@@ -23,6 +23,7 @@ import { formatMoney, formatPct1 } from '../../../../core/engine/rounding'
 import { downscaleImage } from '../../../../core/utils/downscale-image.util'
 import { SelectOnFocusDirective } from '@directives/select-on-focus.directive'
 import { NumberBoxDirective } from '@directives/number-box.directive'
+import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 
 /** The key of the "no supplier" row (its `supplierId` is null). */
 const NO_SUPPLIER_KEY = '__none__'
@@ -52,12 +53,12 @@ export interface ClosingRowView {
     TranslatePipe,
     CustomSelectComponent,
     SelectOnFocusDirective,
+    ModalShellComponent,
     DisabledWhyDirective
   ],
   templateUrl: './event-closing-dialog.component.html',
   styleUrl: './event-closing-dialog.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '(document:keydown.escape)': 'closed.emit()' }
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class EventClosingDialogComponent {
   // 1. INJECTED

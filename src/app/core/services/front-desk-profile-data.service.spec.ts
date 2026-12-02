@@ -1,4 +1,6 @@
 import { TestBed, fakeAsync, tick } from '@angular/core/testing'
+import { provideHttpClient } from '@angular/common/http'
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing'
 import { FrontDeskProfileDataService } from './front-desk-profile-data.service'
 import { StorageService } from './async-storage.service'
 import { LoggingService } from './logging.service'
@@ -21,6 +23,8 @@ describe('FrontDeskProfileDataService', () => {
     storageSpy.query.and.returnValue(Promise.resolve([]))
     TestBed.configureTestingModule({
       providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
         FrontDeskProfileDataService,
         { provide: StorageService, useValue: storageSpy },
         {
@@ -60,4 +64,81 @@ describe('FrontDeskProfileDataService', () => {
     expect(saved?._id).toBe('p1')
     expect(service.profile_()?._id).toBe('p1')
   }))
+
+  describe('setConfirmMode', () => {
+    let http: HttpTestingController
+    beforeEach(fakeAsync(() => {
+      http = TestBed.inject(HttpTestingController)
+      storageSpy.query.and.returnValue(Promise.resolve([stored]))
+      void service.ensureLoaded()
+      tick()
+    }))
+
+    it('sends one PUT and puts the mode into profile_', fakeAsync(() => {
+      let ok: boolean | undefined
+      void service.setConfirmMode('auto').then((r) => (ok = r))
+      const req = http.expectOne((r) => r.url.endsWith('/api/v1/floor-plan/confirm-mode'))
+      expect(req.request.method).toBe('PUT')
+      expect(req.request.body).toEqual({ confirmMode: 'auto' })
+      req.flush({ confirmMode: 'auto' })
+      tick()
+      expect(ok).toBeTrue()
+      expect(service.profile_()?.tableService?.confirmMode).toBe('auto')
+      http.verify()
+    }))
+
+    it('a failed call leaves profile_ unchanged and returns false', fakeAsync(() => {
+      let ok: boolean | undefined
+      void service.setConfirmMode('auto').then((r) => (ok = r))
+      http
+        .expectOne((r) => r.url.endsWith('/api/v1/floor-plan/confirm-mode'))
+        .flush({}, { status: 500, statusText: 'x' })
+      tick()
+      expect(ok).toBeFalse()
+      expect(service.profile_()).toEqual(stored)
+    }))
+  })
+
+  describe('setAssistantLevel (plan 734)', () => {
+    let http: HttpTestingController
+    const URL = '/api/v1/business/front-desk/assistant-level'
+    beforeEach(fakeAsync(() => {
+      http = TestBed.inject(HttpTestingController)
+      storageSpy.query.and.returnValue(
+        Promise.resolve([{ ...stored, assistant: { level: 0, tone: 'warm' } } as unknown as FrontDeskProfile])
+      )
+      void service.ensureLoaded()
+      tick()
+    }))
+
+    it('sends one PUT and puts the level into profile_', fakeAsync(() => {
+      let res: { ok: boolean } | undefined
+      void service.setAssistantLevel(1).then((r) => (res = r))
+      const req = http.expectOne((r) => r.url.endsWith(URL))
+      expect(req.request.method).toBe('PUT')
+      expect(req.request.body).toEqual({ level: 1 })
+      req.flush({ level: 1 })
+      tick()
+      expect(res).toEqual({ ok: true })
+      expect(service.profile_()?.assistant.level).toBe(1)
+      http.verify()
+    }))
+
+    it('a failed call leaves profile_ unchanged and answers the server error code', fakeAsync(() => {
+      let res: { ok: boolean; code?: string } | undefined
+      void service.setAssistantLevel(1).then((r) => (res = r))
+      http.expectOne((r) => r.url.endsWith(URL)).flush({ error: 'LEVEL_LOCKED' }, { status: 409, statusText: 'x' })
+      tick()
+      expect(res).toEqual({ ok: false, code: 'LEVEL_LOCKED' })
+      expect(service.profile_()?.assistant.level).toBe(0)
+    }))
+
+    it('answers "error" when the server sends no code', fakeAsync(() => {
+      let res: { ok: boolean; code?: string } | undefined
+      void service.setAssistantLevel(0).then((r) => (res = r))
+      http.expectOne((r) => r.url.endsWith(URL)).flush(null, { status: 500, statusText: 'x' })
+      tick()
+      expect(res).toEqual({ ok: false, code: 'error' })
+    }))
+  })
 })
