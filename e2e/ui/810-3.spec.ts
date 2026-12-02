@@ -45,10 +45,14 @@ for (const width of [390, 768]) {
       .click()
     await page.locator('.warning-badge').first().click()
 
-    const card = page.locator('.c-modal-card.quick-edit-product-modal')
+    // Phone: a popup; wider screens: the panel opens inline under the row. The panel is the same in both.
+    const card = page.locator('app-quick-edit-product-panel')
+    await expect(card.locator('.csd-box')).toBeVisible()
     const supplier = (await card.locator('.csd-box').boundingBox())!
-    const category = (await card.locator('app-custom-select').nth(1).boundingBox())!
+    const category = (await card.locator('app-custom-select:has(#qep-category)').boundingBox())!
     expect(Math.abs(supplier.width - category.width)).toBeLessThanOrEqual(2)
+    // One line like the other fields, not a taller two-line box.
+    expect(Math.abs(supplier.height - category.height)).toBeLessThanOrEqual(4)
     await page.screenshot({ path: `screens/810-3-${width}.png` })
   })
 }

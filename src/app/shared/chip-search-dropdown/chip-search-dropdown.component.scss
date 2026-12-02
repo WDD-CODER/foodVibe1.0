@@ -33,8 +33,8 @@
 
   /* Plan 807: the input fills the rest of the box's row (not a box that grows with what is typed). */
   .csd-input {
-    flex: 1 1 4rem;
-    min-width: 2ch;
+    flex: 1 1 0;
+    min-width: 0;
     padding: 0.2rem 0;
     border: none;
     border-radius: 0;
@@ -43,8 +43,20 @@
     background: transparent;
   }
 
+  /* With no chips the box is one line, like every other field: the clear button never wraps below the input. */
   &.no-chips .csd-chips-and-input {
+    flex-wrap: nowrap;
     min-height: auto;
+  }
+
+  /* Same box metrics as the custom-select field (custom-select.component.scss), so both fields are the same height. */
+  &.no-chips {
+    padding-block: 0.5rem;
+    font-size: 0.875rem;
+
+    .csd-input {
+      padding-block: 0;
+    }
   }
 }
 
