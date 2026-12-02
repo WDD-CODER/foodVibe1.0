@@ -82,10 +82,12 @@ test('the launcher starts the installed server and lists only local read tools',
       method: 'initialize',
       params: { protocolVersion: '2025-03-26', capabilities: {}, clientInfo: { name: 'test', version: '0' } },
     });
-    await waitFor(1, 15000);
+    // The server's cold start under a full CI run's load (Karma, the server suite) takes longer than 15 s on Windows;
+    // alone it answers in a few seconds. 60 s keeps the check without failing on a busy machine.
+    await waitFor(1, 60000);
     send({ method: 'notifications/initialized' });
     send({ id: 2, method: 'tools/list' });
-    const list = await waitFor(2, 15000);
+    const list = await waitFor(2, 30000);
     const names = list.result.tools.map((t) => t.name);
     assert.ok(names.includes('find'), `find missing in ${names.join(',')}`);
     const banned = [

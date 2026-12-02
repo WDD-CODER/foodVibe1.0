@@ -1,9 +1,9 @@
 # Plan 716 — Cook view: keep the ink skin, move it onto tokens, shared empty states and four icon sizes
 
 Status: draft
-Depends-on: 703
+Depends-on: 703, 785, 786
 Track: code
-Snapshot: d06302a3
+Snapshot: 7ca87c2a
 
 ## Problem Statement
 The cook view (`/cook/:id`) has its own "ink" skin, which the registry keeps on purpose, but its 1,851-line stylesheet
@@ -13,16 +13,22 @@ page-local (`night/style-audit.md` P5, P13, P15). This plan keeps every ink clas
 moves their values onto the shared tokens, the empties onto `app-empty-state`, and the icons onto the four-step scale
 — so the cook view reads as the same app without losing its look.
 
-Verified on `chore/restaurant-staging` (`d06302a3`, 2026-11-23):
-- `cook-view/cook-view.page.html` (876 lines): empty page `div.cook-view-empty` with a 48 icon, text
-  `pick_recipe_to_cook`, a `cv-pill-btn--primary` link to `/recipe-book` and recent-recipe chips (`:853-868`);
-  `p.empty-state-text` for `no_preparations_defined` (`:666`) and `no_steps_defined` (`:822`); two hand headers
-  (`.cv-topbar` `:119-140`, `header.cv-ph` `:193-280`, kept); icon `[size]` values 11, 12, 13, 14, 15, 16, 18, 20, 22, 48.
-- `cook-view.page.scss`: radii `:95,756,775,998,1257,1319,1849`; shadows `:1310,1322,1336,1341`; `max-width: 1440px`
-  (`:31`); `.cv-pane` surface (`:838-852`); `.cook-view-empty` (`:47`), `.empty-state-text` (`:1805`).
+Verified on `main` (`7ca87c2a`, 2026-12-01); files `origin/orch/cleanup-w1` also changes are marked "after cleanup-w1":
+- `cook-view/cook-view.page.html` (874 lines): empty page `div.cook-view-empty` with a 48 icon, text
+  `pick_recipe_to_cook`, a `cv-pill-btn--primary` link to `/recipe-book` and recent-recipe chips (`:851-868`);
+  `p.empty-state-text` for `no_preparations_defined` (`:664`) and `no_steps_defined` (`:820`); two hand headers
+  (`.cv-topbar` `:118`, `header.cv-ph` `:192`, kept); icon `[size]` values 11, 12, 13, 14, 15, 16, 18, 20, 22, 48.
+- `cook-view.page.scss` (1865 lines): radii `:95,770,789,1012,1271,1333,1863`; literal shadows `:1324,1336,1350,1355`;
+  `max-width: 1440px` (`:31`); `.cv-pane` surface (`:839-852`); `.cook-view-empty` (`:47`), `.empty-state-text`
+  (`:1819`). After cleanup-w1 (plan 781) `.cv-menu` is a `popover="manual"` with `position: fixed` placed by
+  `followAnchor` (`html:8-15`, `.scss:476-491`) — the token pass must keep those lines as they are; `cook-view.page.ts`
+  and `.spec.ts` also change.
+- House lints on the lines this plan touches: 3 `outline: none|0` (`house-keyboard-focus`), 11 typed transition times
+  (`house-motion`, to `--dur-*` with `--ease-*`), 5 browser `title` hints in the html (`house-tooltip`, converted by
+  plan 786 — covered by 786).
 - Registry `chip` keeps the ink set (`cv-chip*`, `cv-row-pill`, `cv-source-pill`, `cv-pill-btn`, `cv-mult-chip`).
-- From 703: `app-empty-state` (with `ctaLabelKey` / `ctaClick` and `compact`), token mapping in
-  `docs/brain/component-families.md`, `styleFindings`.
+- On main: `app-empty-state` with `ctaLabelKey` / `ctaClick`. From 703 (not on main yet): its `compact` input, the token
+  mapping in `docs/brain/component-families.md`, `styleFindings`.
 
 ## Goals & Success Criteria
 **Primary:** the cook view keeps its look and layout, holds no literal colour, size, weight, radius or shadow, uses
@@ -35,6 +41,7 @@ the shared empty state, and uses only the icon sizes 14, 16, 18 and 24+.
 - [human] a recipe in the cook view on a tablet and on a phone, side by side with yesterday's screenshot (or memory): the screen looks the same — same dark chips, same pill buttons, same layout — only small size and corner differences.
 - [human] `/cook` with no recipe chosen: the empty picture matches the one on `/recipe-book` when it is empty, with the recent recipes under it.
 - [human] the list's page with no items · open the page · a message says the list is empty (`/cook` with no recipe chosen; default `empty-state-on-list`)
+- [human] any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it (a recipe in the cook view → the export menu; default `house-keyboard-focus`)
 
 ## Execution Mode
 - Parallel: yes — after 703.
@@ -81,6 +88,16 @@ append the path to the scope block above and retry.
 
 - empty-state-on-list — applies — how: `app-empty-state`
 - loading-and-error-states — exception — why: the cook view's load path is unchanged
+- leave-and-return — exception — why: the empty state's button keeps today's plain navigation to `/recipe-book`; no page sends the person here with a return address in this plan
+- app-list-container — exception — why: the cook view is not a list page; its recent-recipe chips and steps keep their ink layout
+- anchored-popup — exception — why: no floating box is added or moved; the `.cv-menu` popover keeps plan 781's placement
+- house-tooltip — exception — why: no hint is added or moved; the 5 browser `title` hints are converted by plan 786 (covered by 786)
+- tooltip-tap-dismiss — exception — why: no tooltip is added or moved
+- hints-in-tooltips — exception — why: no hint is added; the 5 browser `title` hints are converted by plan 786 (covered by 786)
+- disabled-explains-why — exception — why: no disabled control is added or changed
+- row-action-icons — exception — why: no list-row action is added or changed
+- dropdown-opens-down — exception — why: the cook view's `.cv-menu` popover is placed by plan 781's `followAnchor`; this plan does not change its placement, only values around it
+- house-keyboard-focus — applies — how: the 3 `outline: none|0` lines in the touched stylesheet get the shared ring (`:focus-visible` with `--border-focus`) or stay only where a custom ring replaces them
 - one-breakpoint-set — applies — how: `$break-*` names only; `max-width: 1440px` → `max-inline-size: 90rem`
 
 ## Step 0 — Reality Check
@@ -102,7 +119,9 @@ line or file this plan names was removed, renamed or rewritten).
 - [ ] `p.empty-state-text` ×2 → `app-empty-state [compact]="true"` with `no_preparations_defined` / `no_steps_defined`.
 - [ ] Every literal in `cook-view.page.scss` becomes a token per the 703 mapping (radii 7→`--radius-sm`, 9/11/14→
   `--radius-md`, 22→`--radius-lg`; shadows → `--shadow-card` / `--shadow-glass`; font sizes and spacings by the table);
-  physical properties → logical; the ink colours that are already tokens stay.
+  physical properties → logical; the ink colours that are already tokens stay; typed transition times → `--dur-fast`
+  / `--dur-base` / `--dur-slow` with `--ease-spring` / `--ease-smooth`; the 3 `outline: none|0` lines → the shared
+  focus ring; the `.cv-menu` popover rules (plan 781) are not touched.
 - [ ] Icon sizes: 11/12/13 → 14, 15 → 16, 20/22 → 18, 48 stays only in an empty state; nothing else changes in the
   template.
 
@@ -126,7 +145,7 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 
 ## Technical Considerations
 - The style test `scripts/test/style-716.test.mjs` exports `FILES` (the checked paths) and `ALLOW` (its allow entries, `[]` when none), so plan 718 re-checks the whole run without editing it.
-- Dependencies: 703.
+- Dependencies: 703 (shared pieces), 785 (shared quick-edit / user-msg pieces change under run `cleanup-w1`), 786 (the `title` hints in `cook-view/**`); this plan rebuilds on main after `cleanup-w1` merges.
 - New files: `scripts/test/style-716.test.mjs`.
 - Model changes: none. Backend / API: none. Auth and validation: none. Security surface: none. Data / migration: none.
 - Project checks: `log-query` item; no dictionary, `app.config.ts` or `src/styles.scss` change.
@@ -136,7 +155,7 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 ## Out of Scope
 - Replacing the cook view headers with `app-page-header`, the ink chips with `.c-chip`, the hand stepper with
   `app-counter`, or the `.cv-menu` popover (each changes the cook view's look or behaviour; a later design plan may
-  decide).
+  decide). The browser `title` hints in the template (plan 786).
 
 ## Critical Questions
 - none
@@ -144,3 +163,5 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 ## Execution Notes
 - behaviour: the ink skin, headers, menu and stepper keep their look and behaviour; only values move to tokens.
 - behaviour: radii and sizes snap to the nearest token (e.g. 14px → 0.875rem `--radius-md` is the same; 11px → `--radius-md` is 3px rounder).
+- old build branch origin/feat/716-cook-view-ink-skin (2026-11-24) is reference only; rebuild from main.
+- recheck 2026-12-01: html/scss line numbers moved (+14 after `scss:~480`, the export menu became a popover in cleanup-w1); 11 typed transition times and 3 `outline: none` lines are house lints on touched lines; the `title` hints are covered by 786; line numbers re-snapshotted to 7ca87c2a; Depends-on gains 785 and 786.
