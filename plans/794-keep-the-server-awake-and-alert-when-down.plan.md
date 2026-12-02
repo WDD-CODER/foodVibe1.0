@@ -51,6 +51,7 @@ server/app.js
 server/test/monitor-route.test.js
 server/test/**
 server/breadcrumbs.md
+docs/brain/component-families.md
 ```
 
 ## Read Scope
