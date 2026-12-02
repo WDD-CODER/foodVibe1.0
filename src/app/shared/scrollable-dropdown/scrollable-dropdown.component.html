@@ -1,11 +1,5 @@
 <div class="c-dropdown" #panel>
-  <div
-    class="c-dropdown__list"
-    #list
-    appScrollIndicators
-    [class.c-dropdown__list--capped]="keepCap()"
-    [style.max-height.px]="maxHeight()"
-  >
+  <div class="c-dropdown__list" #list appScrollIndicators [style.max-height.px]="cap_()">
     <ng-content></ng-content>
   </div>
   <ng-content select="[slot=footer]"></ng-content>

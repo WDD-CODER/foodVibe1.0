@@ -3172,18 +3172,5 @@ input[type='number']::-webkit-outer-spin-button {
   }
 }
 
-/* An open dropdown list lies in the body's flow (product default dropdown-opens-down): it pushes the body taller
-   instead of hanging outside the popup, is as wide as its field, and has no scroll of its own — the body scrolls. */
-.modal-shell-body .c-dropdown {
-  position: relative;
-  inset: auto;
-
-  margin-block-start: 0.25rem;
-}
-
-.modal-shell-body .c-dropdown__list:not(.c-dropdown__list--capped) {
-  max-block-size: none !important;
-  max-height: none !important;
-
-  overflow: visible;
-}
+/* Plan 811: an open dropdown list floats over the content below its field (the engine default: absolute, at most
+   five rows, scrolling inside); the popup body scrolls (revealBelow) so the list stays inside the popup. */

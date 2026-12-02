@@ -69,7 +69,7 @@ export class CustomMultiSelectComponent implements ControlValueAccessor {
   // INPUTS
   options = input.required<CustomMultiSelectOption[]>()
   placeholder = input<string>('')
-  maxHeight = input<number>(240)
+  maxHeight = input<number | null>(null)
   translateLabels = input<boolean>(true)
   triggerId = input<string>('')
   compact = input<boolean>(false)

@@ -184,13 +184,46 @@ describe('SupplierPickerComponent (plan 536)', () => {
     expect(box.classList.contains('c-tooltip')).toBeTrue()
   })
 
-  it('a page scroll keeps the list open (plan 810)', () => {
+  it('a page scroll closes the list (plan 811)', () => {
     setup(onion())
     openList()
-    document.dispatchEvent(new Event('scroll'))
+    expect(rows().length).toBe(4)
     window.dispatchEvent(new Event('scroll'))
     fixture.detectChanges()
+    expect(rows().length).toBe(0)
+  })
+
+  it('scrolling inside the list keeps it open (plan 811)', () => {
+    setup(onion())
+    openList()
+    el().querySelector('.supplier-picker__list')!.dispatchEvent(new Event('scroll'))
+    fixture.detectChanges()
     expect(rows().length).toBe(4)
+  })
+
+  it('the auto row shows the average price (plan 811)', () => {
+    setup(onion())
+    openList()
+    expect(rows()[0].textContent).toContain('₪5')
+  })
+
+  it('opens right at its button: the list edge is within 12 px of it (plan 811)', async () => {
+    document.body.appendChild(fixture.nativeElement)
+    // Attaches the view to ApplicationRef so afterNextRender runs.
+    fixture.autoDetectChanges()
+    setup(onion())
+    openList()
+    await fixture.whenStable()
+    const b = btn().getBoundingClientRect()
+    const box = (el().querySelector('.supplier-picker__box') as HTMLElement).getBoundingClientRect()
+    const nearBelow = Math.abs(box.top - b.bottom) <= 12
+    const nearAbove = Math.abs(b.top - box.bottom) <= 12
+    expect(nearBelow || nearAbove)
+      .withContext(
+        `button ${JSON.stringify(b)} box ${JSON.stringify(box)} popover ${el().querySelector('.supplier-picker__box')?.matches(':popover-open')}`
+      )
+      .toBeTrue()
+    el().remove()
   })
 
   it('closes its list on a pointer-down outside, even when a popup stops the event (plan 804)', () => {

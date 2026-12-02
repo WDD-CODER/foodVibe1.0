@@ -80,7 +80,7 @@ test('807-1: on a phone the supplier list stays inside the quick-edit popup, whi
       .map((el) => ({
         inScrollArea:
           (el.classList.contains('c-scroll-area') && el.parentElement?.tagName === 'APP-SCROLL-AREA') ||
-          el.classList.contains('c-dropdown__list--capped'),
+          el.classList.contains('c-dropdown__list'),
         scrollbarWidth: getComputedStyle(el).scrollbarWidth
       }))
   )

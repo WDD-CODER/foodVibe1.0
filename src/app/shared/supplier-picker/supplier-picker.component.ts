@@ -71,7 +71,7 @@ export class SupplierPickerComponent {
   protected readonly open_ = signal(false)
   private readonly btnRef_ = viewChild<ElementRef<HTMLButtonElement>>('btn')
   private readonly listRef_ = viewChild<ElementRef<HTMLElement>>('list')
-  private readonly scrollRef_ = viewChild<ElementRef<HTMLElement>>('scroll')
+  private readonly scrollRef_ = viewChild('scroll', { read: ElementRef<HTMLElement> })
   private readonly boxRef_ = viewChild<ElementRef<HTMLElement>>('box')
   protected readonly dir_ = document.documentElement.dir || 'rtl'
 
@@ -107,6 +107,12 @@ export class SupplierPickerComponent {
 
   protected readonly visible_ = computed(() => this.rows_().length >= 2)
 
+  /** The average price per base unit the «automatic» row stands for (plan 811), or null without a price. */
+  protected readonly averagePrice_ = computed(() => {
+    const p = this.product()
+    return p ? chooseSupplier(p, null).pricePerBaseUnit : null
+  })
+
   /** The supplier the cost uses now (tooltip). */
   protected readonly title_ = computed(() => {
     const p = this.product()
@@ -117,15 +123,21 @@ export class SupplierPickerComponent {
   })
 
   constructor() {
-    // While open: a resize or a scroll anywhere re-places the list beside its button (a focus never scrolls the page).
+    // Plan 811, like the nutrition box: a resize re-places the list beside its button; a page scroll closes it
+    // (scrolling inside the list itself does not).
     effect((onCleanup) => {
       if (!this.open_()) return
       const replace = (): void => this.place_()
+      const onScroll = (event: Event): void => {
+        const box = this.boxRef_()?.nativeElement
+        if (event.target instanceof Node && box?.contains(event.target)) return
+        this.close()
+      }
       window.addEventListener('resize', replace)
-      window.addEventListener('scroll', replace, true)
+      window.addEventListener('scroll', onScroll, true)
       onCleanup(() => {
         window.removeEventListener('resize', replace)
-        window.removeEventListener('scroll', replace, true)
+        window.removeEventListener('scroll', onScroll, true)
       })
     })
   }
@@ -154,6 +166,10 @@ export class SupplierPickerComponent {
         }
         this.place_()
         this.focusRow_(0, true)
+        // Measure again once the box has painted (a late font or the scroll area may change its size), as nutrition-badge does.
+        requestAnimationFrame(() => {
+          if (this.open_()) this.place_()
+        })
       },
       { injector: this.injector_ }
     )

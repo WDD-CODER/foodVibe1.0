@@ -34,6 +34,9 @@
                   [size]="14"
                 ></lucide-icon>
                 <span class="supplier-picker__name">{{ 'supplier_cheapest_auto' | translatePipe }}</span>
+                @if (averagePrice_() !== null) {
+                  <span class="supplier-picker__price">{{ money(averagePrice_()!) }}</span>
+                }
               </button>
             </li>
             @for (row of rows_(); track row.supplierId) {

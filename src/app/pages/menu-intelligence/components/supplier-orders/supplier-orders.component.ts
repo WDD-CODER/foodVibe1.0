@@ -199,7 +199,7 @@ export class SupplierOrdersComponent {
     const pick = this.stored_()?.supplierMoves?.find(
       (m) => m.productId === line.productId && m.fromSupplierId === PRICE_CHOICE_FROM
     )
-    return pick?.toSupplierId ?? null
+    return pick && pick.toSupplierId !== PRICE_CHOICE_FROM ? pick.toSupplierId : null
   }
 
   protected priceChoiceWhy(): string | null {
@@ -213,11 +213,11 @@ export class SupplierOrdersComponent {
     const rest = (this.stored_()?.supplierMoves ?? []).filter(
       (m) => !(m.productId === line.productId && m.fromSupplierId === PRICE_CHOICE_FROM)
     )
-    await this.saveMoves(
-      supplierId
-        ? [...rest, { productId: line.productId, fromSupplierId: PRICE_CHOICE_FROM, toSupplierId: supplierId }]
-        : rest
-    )
+    // Plan 811: the average is stored as an explicit choice, so a supplier the recipe picked does not win again.
+    await this.saveMoves([
+      ...rest,
+      { productId: line.productId, fromSupplierId: PRICE_CHOICE_FROM, toSupplierId: supplierId ?? PRICE_CHOICE_FROM }
+    ])
   }
 
   private async saveMoves(moves: NonNullable<MenuEvent['supplierMoves']>): Promise<void> {
