@@ -47,6 +47,7 @@ server/breadcrumbs.md
 server/test/mail.test.js
 server/test/password-reset.test.js
 render.yaml
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
