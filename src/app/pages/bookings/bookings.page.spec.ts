@@ -179,7 +179,10 @@ describe('BookingsPage floor view (plan 671)', () => {
         provideRouter([]),
         { provide: ActivatedRoute, useValue: { queryParamMap: of(params), snapshot: { queryParamMap: params } } },
         { provide: ModuleService, useValue: { has: () => tables } },
-        { provide: BookingDataService, useValue: { all_: signal([]), ensureLoaded: () => Promise.resolve() } },
+        {
+          provide: BookingDataService,
+          useValue: { all_: signal([]), loadState_: signal('ready'), ensureLoaded: () => Promise.resolve() }
+        },
         { provide: ConfirmModalService, useValue: { open: () => Promise.resolve(true) } },
         { provide: TranslationService, useValue: translation },
         { provide: UserMsgService, useValue: {} }

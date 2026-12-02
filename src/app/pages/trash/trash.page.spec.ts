@@ -18,7 +18,8 @@ describe('TrashPage', () => {
     venues: [],
     menuEvents: [],
     suppliers: [],
-    clients: []
+    clients: [],
+    menuDesigns: []
   })
   const emptyAll = () =>
     items.set({
@@ -29,7 +30,8 @@ describe('TrashPage', () => {
       venues: [],
       menuEvents: [],
       suppliers: [],
-      clients: []
+      clients: [],
+      menuDesigns: []
     })
 
   const trashStub = {

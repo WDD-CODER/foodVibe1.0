@@ -159,7 +159,10 @@ describe('SupplierListComponent empty state (plan 711)', () => {
     TestBed.configureTestingModule({
       imports: [SupplierListComponent, LucideAngularModule.pick(TEST_LUCIDE_ICONS)],
       providers: [
-        { provide: SupplierDataService, useValue: { allSuppliers_: signal([supplier('s1')]) } },
+        {
+          provide: SupplierDataService,
+          useValue: { allSuppliers_: signal([supplier('s1')]), loadState_: signal('ready') }
+        },
         { provide: ProductDataService, useValue: {} },
         { provide: KitchenStateService, useValue: { products_: signal([]) } },
         { provide: MasterPushService, useValue: {} },

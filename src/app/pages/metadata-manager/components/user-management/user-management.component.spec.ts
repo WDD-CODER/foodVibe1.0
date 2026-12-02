@@ -176,8 +176,7 @@ describe('UserManagementComponent', () => {
   })
 
   describe('the AI allowance on a row (plan 736)', () => {
-    const rowOf = (i: number) =>
-      (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('.list-item.group')[i]
+    const rowOf = (i: number) => (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('.c-list-row')[i]
     const inputOf = (i: number) => rowOf(i).querySelector<HTMLInputElement>('[data-testid="ai-allowance-input"]')!
     const saveOf = (i: number) => rowOf(i).querySelector<HTMLButtonElement>('[data-testid="ai-allowance-save"]')!
     const type = (i: number, value: string) => {

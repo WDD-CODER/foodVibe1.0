@@ -163,6 +163,7 @@
 
   <ng-container shell-table-body>
     @if (loadState() === 'failed' || (loadState() === 'ready' && filteredRecipes_().length === 0)) {
+      <div class="rb-search-miss">
         @if (loadState() === 'failed') {
           <app-empty-state messageKey="load_failed" icon="alert-triangle" ctaLabelKey="retry" (ctaClick)="onRetry()" />
         } @else if (isEmptyList_()) {
@@ -176,6 +177,7 @@
         } @else {
           <app-empty-state messageKey="no_recipes_match" icon="search" />
         }
+      </div>
     } @else if (loadState() === 'ready') {
       @for (row of pagedRows_(); track row.recipe._id) {
         <div
@@ -198,7 +200,7 @@
             @if (!row.recipe.isApproved) {
               <button
                 type="button"
-              class="c-chip c-chip--tag c-chip--sm c-chip--amber approval-pending"
+                class="c-chip c-chip--tag c-chip--sm c-chip--amber approval-pending"
                 [attr.aria-label]="'approve_recipe' | translatePipe"
                 [attr.title]="'recipe_pending_approval' | translatePipe"
                 (click)="rowActions.toggleApproval(row.recipe); $event.stopPropagation()"
@@ -226,11 +228,11 @@
                   (keydown.enter)="labelsExpand.toggleOne(row.recipe._id)"
                   (keydown.space)="$event.preventDefault(); labelsExpand.toggleOne(row.recipe._id)"
                 >
-                <button
-                  type="button"
-                  class="c-chip c-chip--tap"
-                  [attr.aria-expanded]="labelsExpand.isExpanded(row.recipe._id)"
-                >
+                  <button
+                    type="button"
+                    class="c-chip c-chip--tap"
+                    [attr.aria-expanded]="labelsExpand.isExpanded(row.recipe._id)"
+                  >
                     <lucide-icon name="tag" [size]="16"></lucide-icon>
                     {{ row.labels.length }}
                   </button>
@@ -260,12 +262,12 @@
                   [class.allergen-expanded-open]="allergenExpand.isExpanded(row.recipe._id)"
                   (appClickOutside)="closeAllergenView($event)"
                 >
-                <button
-                  type="button"
-                  class="c-chip c-chip--tap"
-                  [attr.aria-expanded]="allergenExpand.isExpanded(row.recipe._id)"
-                  (click)="allergenExpand.toggleOne(row.recipe._id)"
-                >
+                  <button
+                    type="button"
+                    class="c-chip c-chip--tap"
+                    [attr.aria-expanded]="allergenExpand.isExpanded(row.recipe._id)"
+                    (click)="allergenExpand.toggleOne(row.recipe._id)"
+                  >
                     <lucide-icon name="shield-alert" [size]="16"></lucide-icon>
                     {{ row.allergens.length }}
                   </button>

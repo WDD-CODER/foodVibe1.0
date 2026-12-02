@@ -375,6 +375,7 @@ describe('TabChipsComponent monthly plan chip (plan 727)', () => {
         ]),
         { provide: TranslationService, useValue: { translate: (k: string) => k } },
         { provide: FrontDeskBadgeService, useValue: { waitingCount_: signal(0) } },
+        { provide: InboxBadgeService, useValue: { pendingCount_: signal(0) } },
         { provide: KitchenStateService, useValue: { recipesById_: computed(() => new Map()) } },
         { provide: UserService, useValue: { user_, isOwner_: computed(() => user_()?.businessRole === 'owner') } }
       ]

@@ -190,6 +190,15 @@
   .ph-end ::ng-deep > :not([header-leading]) {
     grid-area: 1 / 6;
   }
+
+  // A second and a third action take the next cells instead of lying on the first (the menu library's designs entry).
+  .ph-end ::ng-deep > :not([header-leading]) ~ :not([header-leading]) {
+    grid-area: 1 / 7;
+  }
+
+  .ph-end ::ng-deep > :not([header-leading]) ~ :not([header-leading]) ~ :not([header-leading]) {
+    grid-area: 1 / 8;
+  }
 }
 
 // Phone, right to left: back, filter, title, count, (space), add as a round + button.
@@ -215,6 +224,14 @@
 
     .ph-end ::ng-deep > :not([header-leading]) {
       grid-area: 1 / 6;
+    }
+
+    .ph-end ::ng-deep > :not([header-leading]) ~ :not([header-leading]) {
+      grid-area: 1 / 7;
+    }
+
+    .ph-end ::ng-deep > :not([header-leading]) ~ :not([header-leading]) ~ :not([header-leading]) {
+      grid-area: 1 / 8;
     }
 
     .ph-search {
