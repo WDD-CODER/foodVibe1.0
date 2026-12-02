@@ -7,6 +7,7 @@ workflow kit installed there. Nothing in it depends on the FoodVibe app's reposi
 
 | Path | What it is |
 | --- | --- |
+| `KICKOFF-PROMPT.md` | The two prompts to paste into Claude Code in the new folder. |
 | `plan-drafts/001` … `005` | The five plans, written for a project whose root is the site itself. Run in order. |
 | `design/look-v3.html` | The look the Human approved on 2026-12-02 (Noto Sans Hebrew black + Assistant). The plans copy exact values from it. |
 | `content/legal/terms.he.json` | A copy of the app's pilot terms (version 2026-11-v2). Plan 004 builds the terms page from it. |
@@ -23,29 +24,15 @@ workflow kit installed there. Nothing in it depends on the FoodVibe app's reposi
 
 Each depends on the one before it (`Depends-on:` in each file), so the run order is 001 → 002 → 003 → 004 → 005.
 
-## Setting up the folder (once)
+## How to run it
 
-1. Create an empty folder for the site and make it a git repository with a GitHub remote (plan 005 publishes
-   through GitHub Pages and reads the remote's address). A private repository needs a paid GitHub plan for Pages;
-   a public one does not.
-2. Install the AI workflow kit into that folder from the kit's own folder, the same release FoodVibe runs
-   (`v3.11.1` from `github:WDD-CODER/ai-workflow-kit`). Use the kit README's install command for a new project.
-   Choose **no stack pack**: the site is plain Node, HTML and CSS, not Angular.
-3. In the new project's `kit.config.json`, set the package manager to `pnpm` and the commands to the scripts plan
-   001 creates: build `build`, test `test`. There is no dev server, no database and no lint script.
-4. Copy into the new folder, keeping the paths: `design/look-v3.html`, `content/legal/terms.he.json`, and the
-   `plan-drafts/` folder.
-5. Commit and push that to `main`.
+Open `KICKOFF-PROMPT.md`. It has two prompts to paste into Claude Code in an empty folder:
 
-## Running the plans
-
-1. Open the new folder in Claude Code and say: `save the plans in plan-drafts/, in order, as plans 001 to 005`.
-   The Planner there reviews each draft against that project's own rules, fills each plan's `Snapshot:` and
-   `## Defaults`, saves them under `plans/` and pushes them to `main`. In an empty project the numbers come out as
-   001-005; if they do not, the Planner renumbers the `Depends-on:` lines and tells you.
-2. Start the run: `/orchestrate 001,002,003,004,005 site`.
-3. Answer the cards as they come. Every plan ends with a few `[human]` checks: you run `node serve.mjs`, open
-   `http://localhost:4310/` and look.
+- **Part 1** sets up the folder, creates the GitHub repository, installs the latest release of the AI workflow kit
+  (stack-neutral, no stack pack), and pushes.
+- **Part 2**, after a restart of Claude Code, saves the five plans through the kit's Planner protocol, runs them with
+  `/orchestrate`, switches on GitHub Pages, collects the launch facts and walks you through the checks until the
+  site is live.
 
 ## What you will be asked for
 
