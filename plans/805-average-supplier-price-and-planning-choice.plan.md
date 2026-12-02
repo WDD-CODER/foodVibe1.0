@@ -71,9 +71,25 @@ server/generated/schemas/**
 server/test/supplier-choice-schema.test.js
 public/assets/data/dictionary.json
 e2e/ui/805-1.spec.ts
+src/app/core/engine/testing/event-plan.fixture.ts
+src/app/core/engine/plan-snapshot.spec.ts
+src/app/core/engine/portions-plan.spec.ts
+src/app/core/services/export.service.spec.ts
+src/app/core/services/menu-dish-cost.service.spec.ts
+src/app/core/services/menu-export.service.spec.ts
+src/app/core/services/menu-intelligence.service.spec.ts
+src/app/core/services/plan-snapshot.service.spec.ts
+src/app/core/services/recipe-export.service.spec.ts
+src/app/core/utils/prep-sheet-groups.util.spec.ts
+src/app/core/utils/shopping-list-table.util.spec.ts
+src/app/core/utils/supplier-orders.util.spec.ts
+src/app/pages/menu-intelligence/components/menu-dish-row/menu-dish-row.component.spec.ts
+src/app/pages/menu-intelligence/menu-intelligence.page.spec.ts
 docs/workflow-kit/manifest.json
 docs/brain/inventory.md
 docs/brain/decisions/**
+src/app/core/engine/portions.spec.ts
+src/app/core/engine/units.spec.ts
 ```
 
 ## Read Scope
