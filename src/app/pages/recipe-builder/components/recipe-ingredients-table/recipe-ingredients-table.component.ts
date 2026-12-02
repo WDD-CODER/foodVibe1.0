@@ -32,6 +32,7 @@ import { ProductDataService } from '@services/product-data.service'
 import type { Product } from '@models/product.model'
 import { getProductValidationStatus } from 'src/app/core/utils/product-validation.util'
 import { getEffectivePrice } from '@utils/product-source.util'
+import { chooseSupplier } from 'src/app/core/engine/supplier-choice'
 import { optionRateInBase } from '@utils/purchase-option-rate.util'
 import { UnitRegistryService } from '@services/unit-registry.service'
 import { quantityIncrement, quantityDecrement, QuantityStepOptions } from 'src/app/core/utils/quantity-step.util'
@@ -228,6 +229,13 @@ export class RecipeIngredientsTableComponent {
     const refId = group.get('referenceId')?.value as string | null
     if (!refId) return null
     return this.kitchenStateService.products_().find((p) => p._id === refId) ?? null
+  }
+
+  /** Plan 805: true when the row's price is an average of suppliers (no single supplier chosen on the row). */
+  protected isAveragePrice(group: FormGroup): boolean {
+    if (group.get('item_type')?.value !== 'product') return false
+    const product = this.getProductForGroup(group)
+    return !!product && chooseSupplier(product, group.get('supplierId')?.value as string | null).basis === 'average'
   }
 
   /** Plan 536: only the owner may change which supplier a line is bought from. */

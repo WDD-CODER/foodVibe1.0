@@ -174,7 +174,7 @@ describe('computeEventPlan', () => {
 
     const input = buildFixtureInput()
     const pasta = input.recipes.find((r) => r._id === ID.pasta)
-    if (pasta) pasta.ingredients = [productIng(ID.tomato, 1, 'ארגז', 'עגבנייה')]
+    if (pasta) pasta.ingredients = [{ ...productIng(ID.tomato, 1, 'ארגז', 'עגבנייה'), supplierId: ID.supplierB }]
     const crate = computeEventPlan(input)
     // 50 portions / 5 = factor 10 → 10 crates = 100 kg; plus 5 kg from the salad
     expect(line(crate.rawLines, ID.tomato)[0].netQty).toBeCloseTo(105, 9)
@@ -361,6 +361,43 @@ describe('computeEventPlan supplier choice and moves (plan 536)', () => {
     }
     const p = computeEventPlan(makeInput(event, [onion()], [soup]))
     expect(p.rawLines[0].supplierId).toBe('shuk')
+  })
+
+  describe('the plan price choice (plan 805)', () => {
+    const saladOnly = (supplierMoves?: { productId: string; fromSupplierId: string; toSupplierId: string }[]) =>
+      computeEventPlan(
+        makeInput(
+          { ...makeEvent([{ recipeId: 'salad', derivedPortions: 1 }]), ...(supplierMoves ? { supplierMoves } : {}) },
+          [onion()],
+          [salad]
+        )
+      )
+
+    it('no supplier chosen: costed at the average (5), ordered from the cheapest', () => {
+      const line = saladOnly().rawLines[0]
+      expect(line.lineCost).toBe(5)
+      expect(line.supplierId).toBe('david')
+    })
+
+    it('a supplier chosen in the recipe is costed at its price', () => {
+      expect(plan(makeEvent([{ recipeId: 'soup', derivedPortions: 1 }])).rawLines[0].lineCost).toBe(12)
+    })
+
+    it('an event choice of a supplier costs that supplier price', () => {
+      const p = saladOnly([{ productId: 'onion', fromSupplierId: 'average', toSupplierId: 'shuk' }])
+      expect(p.rawLines[0]).toEqual(jasmine.objectContaining({ supplierId: 'shuk', lineCost: 6, movedFrom: null }))
+      expect(p.eventFoodCost).toBe(6)
+    })
+
+    it('an event choice whose supplier lost its price is ignored (back to the average)', () => {
+      const product = onion()
+      product.sources = product.sources.map((s) => (s.supplierId === 'shuk' ? { ...s, price: 0 } : s))
+      const event = {
+        ...makeEvent([{ recipeId: 'salad', derivedPortions: 1 }]),
+        supplierMoves: [{ productId: 'onion', fromSupplierId: 'average', toSupplierId: 'shuk' }]
+      }
+      expect(computeEventPlan(makeInput(event, [product], [salad])).rawLines[0].lineCost).toBe(4.5)
+    })
   })
 
   it('a prep sub-recipe line keeps its own supplier', () => {
