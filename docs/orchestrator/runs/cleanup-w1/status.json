@@ -2319,6 +2319,95 @@
         }
       ],
       "checkedHead": "b3178a016377998ef13692f271a6cf385f1d5e13"
+    },
+    "811": {
+      "nnn": "811",
+      "title": "The supplier popup opens at its button like the nutrition box, every dropdown shows at most five rows inside its container, and event orders can choose the average",
+      "branch": "feat/811-supplier-popup-at-button",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-02T19:56:33.334Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-02T20:32:34.770Z"
+        }
+      },
+      "humanItems": [
+        "any page with a small floating box · open it on a row near the top and on a row near the bottom of the screen · it is as wide as its text, sits right above or below the row, and is never cut off",
+        "any form with a dropdown on a field near the bottom of the screen · open the dropdown · the page scrolls down a little and the whole list shows right under the field, as wide as the field; nothing opens above the field or to its side",
+        "Event menu → «הזמנות לספקים» → a product's supplier icon → choose «ממוצע (אוטומטי)» · the line's price is"
+      ],
+      "history": [
+        {
+          "at": "2026-12-02T19:56:33.185Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T19:56:33.336Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T20:27:38.521Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T20:32:18.266Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T20:32:34.771Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T20:32:49.487Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T20:33:47.162Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 6.1,
+      "sha": "3fb1daf8e35059a7a5265356ca9a3aedf8a9a28b",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 1862.4,
+          "tokens": {
+            "input": 6203722,
+            "output": 47137
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 13.3,
+          "tokens": {
+            "input": 43058,
+            "output": 1186
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "58e626553f7c1448909812aa61a99b15de502b14"
     }
   },
   "notes": [
@@ -2969,12 +3058,31 @@
     {
       "at": "2026-12-02T18:27:24.055Z",
       "text": "FINAL: same tree as plan 810's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch"
+    },
+    {
+      "at": "2026-12-02T19:54:53.443Z",
+      "plan": "811",
+      "text": "decided without the Human: plan file copied: plans/811-supplier-popup-at-button-five-row-lists-order-average.plan.md was on main but not on orch/cleanup-w1: the run copied it there (one commit) instead of asking"
+    },
+    {
+      "at": "2026-12-02T19:56:33.034Z",
+      "plan": "811",
+      "text": "the folder foodVibe1.0-orch-cleanup-w1-811 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-02T20:27:35.919Z",
+      "plan": "811",
+      "text": "builder left undone (round 0): 811-1: written, not run; 811-2: written, not run; 811-3: written, not run"
+    },
+    {
+      "at": "2026-12-02T20:35:09.939Z",
+      "text": "FINAL: same tree as plan 811's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch"
     }
   ],
-  "attempts": 12,
+  "attempts": 13,
   "phase": "finished",
-  "freeDiskGb": 6.9,
-  "updatedAt": "2026-12-02T18:27:31.866Z",
+  "freeDiskGb": 6.1,
+  "updatedAt": "2026-12-02T20:35:19.427Z",
   "selfDecided": [
     {
       "plan": "779",
@@ -3111,6 +3219,14 @@
       "why": "the plan was saved after the run branch was cut",
       "undo": "nothing to undo: the same file as on main",
       "at": "2026-12-02T17:40:50.856Z"
+    },
+    {
+      "plan": "811",
+      "kind": "plan file copied",
+      "what": "plans/811-supplier-popup-at-button-five-row-lists-order-average.plan.md was on main but not on orch/cleanup-w1: the run copied it there (one commit) instead of asking",
+      "why": "the plan was saved after the run branch was cut",
+      "undo": "nothing to undo: the same file as on main",
+      "at": "2026-12-02T19:54:53.304Z"
     }
   ],
   "decisions": [
@@ -4400,9 +4516,87 @@
       "confidence": null,
       "rec": "",
       "why": ""
+    },
+    {
+      "id": "D100",
+      "plan": "811",
+      "type": "behaviour",
+      "text": "behaviour: the average choice is stored as an explicit {fromSupplierId:'average', toSupplierId:'average'} entry, because deleting the entry would let the recipe's own supplier pick win again — reverse: change choosePrice() in supplier-orders.component.ts to drop the entry and remove the sentinel branch in event-plan.engine.ts",
+      "alsoFrom": [],
+      "attempt": 13,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D101",
+      "plan": "811",
+      "type": "behaviour",
+      "text": "behaviour: orders for an average-priced line still go to the supplier the recipe picked; only the price changes to the average — reverse: set supplierId to the cheapest supplier in the sentinel branch of event-plan.engine.ts",
+      "alsoFrom": [],
+      "attempt": 13,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D102",
+      "plan": "811",
+      "type": "behaviour",
+      "text": "behaviour: the supplier popup closes on a page scroll, but scrolling inside its own list keeps it open — reverse: remove the box.contains check in the scroll listener of supplier-picker.component.ts",
+      "alsoFrom": [],
+      "attempt": 13,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D103",
+      "plan": "811",
+      "type": "behaviour",
+      "text": "behaviour: a dropdown's own maxHeight smaller than 5 rows still wins; larger values are cut to 5 rows — reverse: change cap_ in scrollable-dropdown.component.ts to return the own value",
+      "alsoFrom": [],
+      "attempt": 13,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D104",
+      "plan": "811",
+      "type": "removes",
+      "text": "removes: the modal-shell body no longer grows to hold an open dropdown list, because lists now float and cap at 5 rows (Human decision 2026-12-02) — reverse: restore the .modal-shell-body .c-dropdown rules in styles.scss",
+      "alsoFrom": [],
+      "attempt": 13,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D105",
+      "plan": "811",
+      "type": "seen",
+      "text": "seen: scope-check (kit copy) prints an out-of-scope list of unrelated files (.claude/todo-archive/*, angular.json and others) that are not in my branch diff; only 3 non-src files differ from origin/orch/cleanup-w1: _shared/product-defaults.md, docs/brain/inventory.md and the plan file",
+      "alsoFrom": [],
+      "attempt": 13,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
     }
   ],
-  "finishedAt": "2026-12-02T18:27:31.862Z",
+  "finishedAt": "2026-12-02T20:35:19.420Z",
   "stops": [
     {
       "at": "2026-12-02T08:47:10.595Z",
@@ -4413,7 +4607,7 @@
   "finalGate": {
     "ok": true,
     "command": null,
-    "at": "2026-12-02T18:27:31.865Z",
+    "at": "2026-12-02T20:35:19.427Z",
     "attempt": 1,
     "blamed": []
   }
