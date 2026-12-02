@@ -124,10 +124,10 @@ append the path to the scope block above and retry.
 
 ## Reuse Check
 
-- none — no new component, util, pipe, service or `.c-*` class. Lists: `app-list-shell` (family `list-container`,
-  rung 1). Counter: `src/app/shared/counter/` (family `stepper`, rung 1). Empty state: `app-empty-state` (family
-  `empty-state`, rung 1). Tooltip placement: `placeInViewport` (family `tooltip`, rung 1). Drag: the recipe builder's
-  existing drag handle (family `drag-reorder`, rung 1).
+- No new component, util, pipe, service or `.c-*` class.
+- `.c-list-row` and `.c-list-body-cell` (the requests list, dashboard card rows) — family: list-container — rung: 1 — why: the shared list rows; the requests page only sets the cell width.
+- `.version-history-panel` and `.panel-header` (trash history popup) — family: modal — rung: 1 — why: existing classes of the history panel, selected only to drop its outer container and second title.
+- `app-list-shell` — family: list-container — rung: 1 — why: the shared list container. Counter `src/app/shared/counter/` — family: stepper — rung: 1. `app-empty-state` — family: empty-state — rung: 1. `placeInViewport` — family: tooltip — rung: 1. The recipe builder drag handle — family: drag-reorder — rung: 1.
 
 ## Adopt Check
 - none — why: no rung-4 row and no package.json change.

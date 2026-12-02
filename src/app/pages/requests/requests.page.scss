@@ -13,7 +13,8 @@
   --list-cols: minmax(0, 1fr);
 }
 
-.rq-cell {
+.rq-list > .c-list-row > .c-list-body-cell {
   inline-size: 100%;
+  min-inline-size: 0;
   max-inline-size: none;
 }

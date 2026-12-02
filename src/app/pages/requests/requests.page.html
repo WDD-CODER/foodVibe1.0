@@ -37,7 +37,7 @@
     <ul class="c-list rq-list" role="list" data-testid="request-list">
       @for (r of shown_(); track r._id) {
       <li class="c-list-row" role="listitem">
-        <span class="c-list-body-cell rq-cell">
+        <span class="c-list-body-cell">
           <app-request-card
             [request]="r"
             [dayLoad]="dayOf(r)"

@@ -1,3 +1,4 @@
+@use '../../../../core/styles/breakpoints' as *;
 /* Equipment form — the frame is the shared .c-form-page; this file keeps only the form's own layout */
 
 :host {
@@ -40,11 +41,10 @@
   }
 }
 
-// Plan 812: phone and tablet keep the layout the form had before the shared frame (plan 712); desktop keeps
-// the shared frame. The global .c-form-page is unlayered, so these sit outside any layer.
-@media (max-width: 1023px) {
+// Plan 812: tablet and phone keep the narrow width the form had before the shared frame (plan 712); desktop keeps
+// the shared frame. This file has no layer, so the token reaches the frame's max width.
+@media (max-width: $break-tablet-max) {
   .equipment-form-container {
-    max-inline-size: 35rem;
-    padding: 1.5rem;
+    --page-max-narrow: 35rem;
   }
 }

@@ -580,7 +580,7 @@
 
 // Plan 812: tablet keeps the roomier padding the form had before the shared frame (plan 712); the phone keeps
 // the frame own phone padding, and desktop keeps the shared frame.
-@media (min-width: 768px) and (max-width: 1023px) {
+@media (min-width: $break-tablet-min) and (max-width: $break-tablet-max) {
   .product-form-container {
     padding: var(--space-8);
   }
