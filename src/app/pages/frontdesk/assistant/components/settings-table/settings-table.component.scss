@@ -45,12 +45,6 @@
   white-space: nowrap;
 }
 
-.asr-set__code {
-  color: var(--color-text-muted);
-  font-family: var(--font-mono);
-  font-size: var(--fs-xs);
-}
-
 // A blocked button looks off but keeps hover, focus and tap, so its tooltip can say why.
 .asr-set__change[aria-disabled='true'] {
   cursor: not-allowed;
@@ -59,6 +53,38 @@
   &:hover,
   &:active {
     background: var(--bg-glass-dense);
+    transform: none;
+  }
+}
+
+// The open number box takes a whole line under its row's cells.
+.asr-set__editor {
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  grid-column: 1 / -1;
+
+  margin: 0;
+}
+
+.asr-set__input {
+  inline-size: 7rem;
+  margin-inline-end: var(--space-2);
+}
+
+.asr-set__range {
+  display: flex;
+  gap: var(--space-1);
+
+  color: var(--color-text-muted);
+  font-size: var(--fs-sm);
+}
+
+.asr-set__save[aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.45;
+
+  &:hover,
+  &:active {
     transform: none;
   }
 }
