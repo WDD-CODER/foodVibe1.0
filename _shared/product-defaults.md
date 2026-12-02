@@ -245,12 +245,12 @@ Each default is one `### <id>` section with these fields, one `- field: value` l
 ### dropdown-opens-down
 
 - status: on
-- rule: A dropdown list always opens straight down under its field, as wide as the field; when there is no room below, the page or the popup scrolls down a little so the whole list shows - it never opens above the field or to its side. Inside a popup the popup grows to hold the open list: the list never hangs outside the popup and has no scroll bar of its own (the popup's body scrolls, with the app's arrows). The list is as wide as its field and a long option wraps onto a second line - never cut, never a wider list.
+- rule: A dropdown list always opens straight down under its field, as wide as the field; when there is no room below, the page or the popup scrolls down a little so the whole list shows - it never opens above the field or to its side. A list shows at most 5 rows and scrolls inside with the app's arrows (no scroll bar); it floats over the content of its own container (a popup, a panel) and never leaves that container's box. The list is as wide as its field and a long option wraps onto a second line - never cut, never a wider list.
 - applies when: custom
 - plan words: \b(?:dropdowns?|drop-down|select|picker|combobox|multi-select|options? list)\b
-- how: revealBelow in src/app/core/utils/viewport-placement.util.ts, called by app-scrollable-dropdown (src/app/shared/scrollable-dropdown/) when its list opens (plan 781); inside app-modal-shell the list lies in the body's flow and the body (app-scroll-area) scrolls (plan 807)
+- how: revealBelow in src/app/core/utils/viewport-placement.util.ts, called by app-scrollable-dropdown (src/app/shared/scrollable-dropdown/) when its list opens (plan 781); the list is capped at 5 rows by app-scrollable-dropdown (plan 811); inside app-modal-shell it floats over the body's content and the body (app-scroll-area) scrolls so it stays inside the popup (plan 811)
 - check: card
-- card: any form with a dropdown on a field near the bottom of the screen, and any popup with a dropdown · open the dropdown · the page or the popup scrolls down a little and the whole list shows right under the field, as wide as the field, long names wrapping; in a popup the popup grows to hold it and nothing hangs outside it; nothing opens above the field or to its side
+- card: any form with a dropdown on a field near the bottom of the screen, and any popup with a dropdown · open the dropdown · the page or the popup scrolls down a little and the whole list shows right under the field, as wide as the field, long names wrapping; it shows at most 5 rows and scrolls inside; in a popup it floats over the content below and nothing hangs outside the popup; nothing opens above the field or to its side
 - exceptions: (say where it does not apply)
 - turned on: the Human, 2026-11-30
 

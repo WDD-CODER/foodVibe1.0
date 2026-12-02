@@ -73,7 +73,7 @@ export class ChipSearchDropdownComponent {
   maxRows = input<number | null>(null)
   protected listMaxHeight_ = computed(() => {
     const rows = this.maxRows()
-    return rows === null ? 200 : rows * OPTION_ROW_PX
+    return rows === null ? null : rows * OPTION_ROW_PX
   })
 
   // ── Outputs ─────────────────────────────────────────────────────────────────

@@ -473,7 +473,8 @@ describe('QuickEditProductPanelComponent suppliers (plan 787)', () => {
       open([src('a', 4)])
       await search()
       const list = root().querySelector<HTMLElement>('.c-dropdown__list')!
-      expect(list.style.maxHeight).toBe('200px')
+      expect(parseFloat(list.style.maxHeight)).toBeLessThanOrEqual(200)
+      expect(parseFloat(list.style.maxHeight)).toBeGreaterThan(0)
     })
   })
 

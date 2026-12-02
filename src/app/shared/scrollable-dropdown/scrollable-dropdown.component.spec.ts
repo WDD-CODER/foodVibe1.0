@@ -134,3 +134,35 @@ describe('ScrollableDropdownComponent (plan 781)', () => {
     )
   })
 })
+
+@Component({
+  standalone: true,
+  imports: [ScrollableDropdownComponent],
+  template: `
+    <div class="field" style="position: relative; margin: 20px">
+      <app-scrollable-dropdown>
+        @for (item of items; track item) {
+          <div class="row" style="block-size: 30px">{{ item }}</div>
+        }
+      </app-scrollable-dropdown>
+    </div>
+  `
+})
+class DefaultHostComponent {
+  readonly items = Array.from({ length: 20 }, (_, i) => i + 1)
+}
+
+describe('ScrollableDropdownComponent default cap (plan 811)', () => {
+  it('shows at most five rows when no max height is given', async () => {
+    await TestBed.configureTestingModule({
+      imports: [DefaultHostComponent, LucideAngularModule.pick(TEST_LUCIDE_ICONS)]
+    }).compileComponents()
+    const fixture = TestBed.createComponent(DefaultHostComponent)
+    document.body.appendChild(fixture.nativeElement)
+    fixture.autoDetectChanges()
+    await fixture.whenStable()
+    const list = (fixture.nativeElement as HTMLElement).querySelector('.c-dropdown__list') as HTMLElement
+    expect(list.getBoundingClientRect().height).toBe(150)
+    ;(fixture.nativeElement as HTMLElement).remove()
+  })
+})

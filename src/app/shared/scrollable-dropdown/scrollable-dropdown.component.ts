@@ -4,13 +4,19 @@ import {
   DestroyRef,
   ElementRef,
   afterNextRender,
+  computed,
   inject,
   input,
+  signal,
   viewChild
 } from '@angular/core'
 import { ScrollIndicatorsDirective } from '../../core/directives/scroll-indicators.directive'
 import { LucideAngularModule } from 'lucide-angular'
 import { revealBelow } from '@utils/viewport-placement.util'
+
+/** Plan 811: no list shows more than this many option rows; the rest scrolls inside with the app's arrows. */
+export const DROPDOWN_MAX_ROWS = 5
+const DEFAULT_ROW_PX = 40
 
 @Component({
   selector: 'app-scrollable-dropdown',
@@ -21,10 +27,15 @@ import { revealBelow } from '@utils/viewport-placement.util'
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ScrollableDropdownComponent {
-  /** Max height in px for the scrollable list. Default 240. */
-  maxHeight = input<number>(240)
-  /** Plan 809: keep maxHeight inside a popup too (a popup otherwise lets its lists grow to full length). */
-  keepCap = input(false)
+  /** A max height in px smaller than five rows; null = five rows (every list is capped at five rows). */
+  maxHeight = input<number | null>(null)
+
+  /** Five option rows: five times the measured height of the first option, else 5 x 40 px. */
+  private readonly fiveRows_ = signal(DROPDOWN_MAX_ROWS * DEFAULT_ROW_PX)
+  protected readonly cap_ = computed(() => {
+    const own = this.maxHeight()
+    return own === null ? this.fiveRows_() : Math.min(own, this.fiveRows_())
+  })
 
   private readonly panel_ = viewChild.required<ElementRef<HTMLElement>>('panel')
   private readonly list_ = viewChild.required<ElementRef<HTMLElement>>('list')
@@ -34,8 +45,15 @@ export class ScrollableDropdownComponent {
     inject(DestroyRef).onDestroy(() => cancelAnimationFrame(frame))
     // The list opens straight down; the page or the popup scrolls so all of it shows. Two frames later, so a
     // popup that re-places itself when it grows (a ResizeObserver, after the first frame) has settled.
+    const measure = (): void => {
+      const row = this.list_().nativeElement.firstElementChild
+      const rowPx = row ? row.getBoundingClientRect().height : 0
+      if (rowPx > 0) this.fiveRows_.set(Math.round(rowPx * DROPDOWN_MAX_ROWS))
+    }
     afterNextRender(() => {
+      measure()
       frame = requestAnimationFrame(() => {
+        measure()
         frame = requestAnimationFrame(() => revealBelow(this.panel_().nativeElement, this.list_().nativeElement))
       })
     })

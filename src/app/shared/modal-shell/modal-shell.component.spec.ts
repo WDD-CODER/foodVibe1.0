@@ -341,11 +341,14 @@ describe('ModalShellComponent', () => {
     </app-scrollable-dropdown>
     <app-modal-shell>
       <input id="field" type="text" />
-      <app-scrollable-dropdown class="inside" [maxHeight]="120">
-        @for (n of options_; track n) {
-          <div class="opt">option {{ n }}</div>
-        }
-      </app-scrollable-dropdown>
+      <div style="position: relative">
+        <app-scrollable-dropdown class="inside" [maxHeight]="120">
+          @for (n of options_; track n) {
+            <div class="opt">option {{ n }}</div>
+          }
+        </app-scrollable-dropdown>
+      </div>
+      <div style="block-size: 2000px"></div>
       <button id="save" type="button">save</button>
     </app-modal-shell>
   `
@@ -388,15 +391,21 @@ describe('ModalShellComponent — body and lists (plan 807)', () => {
     expect(area.scrollHeight).toBeGreaterThan(area.clientHeight)
   })
 
-  it('lays an open list in the body flow with no scroll of its own, as wide as its field row', () => {
+  it('caps an open list at five rows and keeps its box inside the body (plan 811)', async () => {
+    const frame = (): Promise<void> => new Promise((resolve) => requestAnimationFrame(() => resolve()))
+    // Attaches the view to ApplicationRef so the list's afterNextRender runs.
+    fixture.autoDetectChanges()
+    for (let i = 0; i < 6; i++) await frame()
+    await new Promise<void>((resolve) => setTimeout(resolve, 800))
     const list = el('.inside .c-dropdown__list')
-    const style = getComputedStyle(list)
-    expect(style.overflowY).toBe('visible')
-    expect(style.maxHeight).toBe('none')
-    expect(getComputedStyle(el('.inside .c-dropdown')).position).toBe('relative')
-    expect(list.getBoundingClientRect().height).toBeGreaterThan(120)
-    // The save button comes after the list in the flow: the list pushed it down, it does not cover it.
-    expect(el('#save').getBoundingClientRect().top).toBeGreaterThanOrEqual(list.getBoundingClientRect().bottom - 1)
+    const rowHeight = el('.inside .opt').getBoundingClientRect().height
+    expect(getComputedStyle(el('.inside .c-dropdown')).position).toBe('absolute')
+    expect(list.getBoundingClientRect().height).toBeLessThanOrEqual(rowHeight * 5 + 1)
+    expect(getComputedStyle(list).overflowY).toBe('auto')
+    const box = el('.inside .c-dropdown').getBoundingClientRect()
+    const area = el('.c-scroll-area').getBoundingClientRect()
+    expect(box.top).toBeGreaterThanOrEqual(area.top - 1)
+    expect(box.bottom).toBeLessThanOrEqual(area.bottom + 1)
   })
 
   it('leaves a list outside a popup as it was: floating, capped and scrolling', () => {

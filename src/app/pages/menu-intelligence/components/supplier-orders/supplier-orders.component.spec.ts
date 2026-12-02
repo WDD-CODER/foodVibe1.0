@@ -286,6 +286,14 @@ describe('SupplierOrdersComponent', () => {
       expect(updateMenuEvent).not.toHaveBeenCalled()
     })
 
+    it('choosing the average (auto row) stores the average choice, replacing a supplier pick (plan 811)', async () => {
+      createWithOnion([{ productId: 'onion', fromSupplierId: 'average', toSupplierId: 'shuk' }])
+      const picker = component as unknown as { choosePrice(line: unknown, id: string | null): Promise<void> }
+      await picker.choosePrice(plan.rawLines[0], null)
+      const saved = updateMenuEvent.calls.mostRecent().args[0] as MenuEvent
+      expect(saved.supplierMoves).toEqual([{ productId: 'onion', fromSupplierId: 'average', toSupplierId: 'average' }])
+    })
+
     it('a save error shows save_failed and writes nothing else', async () => {
       updateMenuEvent = jasmine.createSpy('updateMenuEvent').and.rejectWith(new Error('x'))
       createWithOnion()
