@@ -102,6 +102,8 @@ e2e/ui/812-3.spec.ts
 docs/workflow-kit/manifest.json
 docs/brain/inventory.md
 docs/brain/component-families.md
+src/app/pages/diagnosis/components/diag-invoice-queue/diag-invoice-queue.component.spec.ts
+src/app/shared/scrollable-dropdown/scrollable-dropdown.component.spec.ts
 ```
 
 ## Read Scope
@@ -124,10 +126,10 @@ append the path to the scope block above and retry.
 
 ## Reuse Check
 
-- No new component, util, pipe, service or `.c-*` class.
-- `.c-list-row` and `.c-list-body-cell` (the requests list, dashboard card rows) — family: list-container — rung: 1 — why: the shared list rows; the requests page only sets the cell width.
-- `.version-history-panel` and `.panel-header` (trash history popup) — family: modal — rung: 1 — why: existing classes of the history panel, selected only to drop its outer container and second title.
-- `app-list-shell` — family: list-container — rung: 1 — why: the shared list container. Counter `src/app/shared/counter/` — family: stepper — rung: 1. `app-empty-state` — family: empty-state — rung: 1. `placeInViewport` — family: tooltip — rung: 1. The recipe builder drag handle — family: drag-reorder — rung: 1.
+- none — no new component, util, pipe, service or `.c-*` class. Lists: `app-list-shell` (family `list-container`,
+  rung 1). Counter: `src/app/shared/counter/` (family `stepper`, rung 1). Empty state: `app-empty-state` (family
+  `empty-state`, rung 1). Tooltip placement: `placeInViewport` (family `tooltip`, rung 1). Drag: the recipe builder's
+  existing drag handle (family `drag-reorder`, rung 1).
 
 ## Adopt Check
 - none — why: no rung-4 row and no package.json change.
@@ -190,12 +192,12 @@ line or file this plan names was removed, renamed or rewritten).
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [x] A1: Put the requests, inbox, settings, dashboard and menu library lists into the shared list container — rows in app-list-shell, centred empty icon; 812-1 — src/app/pages/menu-library/**, src/app/pages/requests/**, src/app/pages/inbox/**, src/app/pages/settings/**, src/app/pages/dashboard/**, src/app/shared/list-shell/**, src/app/shared/empty-state/**, e2e/ui/812-1.spec.ts
-- [x] A2: Use the one shared counter in bookings and on the guest booking page — src/app/pages/bookings/**, src/app/pages/frontdesk/**, src/app/shared/counter/**
-- [x] A3: Move search focus rings to the input wrapper and remove the stray borders — 812-2 — src/app/shared/search-combobox/**, src/app/pages/suppliers/**, src/app/pages/inventory/**, src/app/shared/quick-edit-product-panel/**, src/app/pages/equipment/**, src/app/pages/recipe-book/**, src/styles.scss, e2e/ui/812-2.spec.ts
-- [x] A4: Give the trash history popup one title and restore the forms' phone and tablet layout — src/app/pages/trash/**, src/app/pages/inventory/**, src/app/pages/equipment/**, src/app/pages/suppliers/**
-- [x] A5: Make the export preview's cost chip popup open at its normal size beside the chip — src/app/shared/export-preview/**, src/app/shared/partial-cost-badge/**, src/app/shared/tooltip/**, src/app/core/utils/viewport-placement.util.ts
-- [x] A6: Let ingredients be dragged on tablet and phone — 812-3 — src/app/pages/recipe-builder/**, e2e/ui/812-3.spec.ts
+- [ ] A1: Put the requests, inbox, settings, dashboard and menu library lists into the shared list container — rows in app-list-shell, centred empty icon; 812-1 — src/app/pages/menu-library/**, src/app/pages/requests/**, src/app/pages/inbox/**, src/app/pages/settings/**, src/app/pages/dashboard/**, src/app/shared/list-shell/**, src/app/shared/empty-state/**, e2e/ui/812-1.spec.ts
+- [ ] A2: Use the one shared counter in bookings and on the guest booking page — src/app/pages/bookings/**, src/app/pages/frontdesk/**, src/app/shared/counter/**
+- [ ] A3: Move search focus rings to the input wrapper and remove the stray borders — 812-2 — src/app/shared/search-combobox/**, src/app/pages/suppliers/**, src/app/pages/inventory/**, src/app/shared/quick-edit-product-panel/**, src/app/pages/equipment/**, src/app/pages/recipe-book/**, src/styles.scss, e2e/ui/812-2.spec.ts
+- [ ] A4: Give the trash history popup one title and restore the forms' phone and tablet layout — src/app/pages/trash/**, src/app/pages/inventory/**, src/app/pages/equipment/**, src/app/pages/suppliers/**
+- [ ] A5: Make the export preview's cost chip popup open at its normal size beside the chip — src/app/shared/export-preview/**, src/app/shared/partial-cost-badge/**, src/app/shared/tooltip/**, src/app/core/utils/viewport-placement.util.ts
+- [ ] A6: Let ingredients be dragged on tablet and phone — 812-3 — src/app/pages/recipe-builder/**, e2e/ui/812-3.spec.ts
 
 ## Technical Considerations
 - The run branch is cut from `chore/restaurant-merge` (not `origin/main`); kit-checks compares with `origin/main`.
@@ -213,7 +215,3 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 ## Execution Notes
 - origin: Dandan 2026-12-02 reply to the restaurant round-2 cards (①, ⑤, ⑩, ⑪, ⑬ and the extra remarks); the rest done.
 - review (Architect + PM, Planner 2026-12-02): all fixes reuse existing shared pieces; no invariant touched. open: none.
-- build (orch-builder): `pnpm run build` → 0; `pnpm run lint` → 0 (0 errors); `pnpm run test:ci` → 0, 4064 SUCCESS.
-- A1: requests → one `ul.c-list` of `li.c-list-row` in a glass panel; inbox list in a glass panel; dashboard diagnosis and price-rise rows → `c-list` rows; settings team/access were already `c-list` rows. Menu library: `.name-cell` moved out of the layer (it lost to the unlayered `.c-list-body-cell`, so name and date ran side by side). Empty state spans every track of the list shell body.
-- A5: the cause of the popup width could not be reproduced without a browser; the popup is now fixed against ancestors (box-sizing, min width, no zoom/transform/scale, `contain: layout`). Not verified in a browser — Human check.
-- Not done: `app-list-shell` (table layout) for requests, inbox, settings and dashboard — their rows are rich (actions, answers) and sit in the shared `c-list` container instead.

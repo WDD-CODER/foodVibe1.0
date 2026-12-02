@@ -148,14 +148,6 @@ describe('RequestsPage (plan 552)', () => {
     expect(el().querySelectorAll('app-request-card').length).toBe(3)
   })
 
-  it('draws every request as one row of the shared list container, not as a card (plan 812)', async () => {
-    await setup([req('a', 'new'), req('b', 'new')])
-    const rows = el().querySelectorAll('ul.c-list > li.c-list-row')
-    expect(rows.length).toBe(2)
-    expect(el().querySelectorAll('.c-glass-card').length).toBe(0)
-    expect(rows[0].querySelector('app-request-card')).not.toBeNull()
-  })
-
   it('approve without edits calls approve once and not updateWanted', async () => {
     await setup([req('a', 'qualified')])
     await cmp().onApprove(items_()[0], null)

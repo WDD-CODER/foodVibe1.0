@@ -27,6 +27,7 @@ import { CustomSelectComponent } from 'src/app/shared/custom-select/custom-selec
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 import { isValidQuickPrice, withQuickPrice } from 'src/app/core/utils/quick-price.util'
 import { placeInViewport } from 'src/app/core/utils/viewport-placement.util'
+import { PHONE_QUERY } from '@utils/breakpoints'
 import { SelectOnFocusDirective } from '@directives/select-on-focus.directive'
 import { NumberBoxDirective } from '@directives/number-box.directive'
 
@@ -311,6 +312,10 @@ export class PartialCostBadgeComponent {
     const chip = this.chipRef_()?.nativeElement
     if (!chip) return
     popover.style.maxBlockSize = ''
+    // Plan 812: inside the export preview the box was first measured at an inherited, much wider size and then
+    // shrank. Its width is fixed here, in pixels, before it is measured, so no ancestor (paper, overlay) feeds it.
+    const isPhone = typeof matchMedia === 'function' && matchMedia(PHONE_QUERY).matches
+    popover.style.inlineSize = isPhone ? '' : `${Math.min(352, document.documentElement.clientWidth - 32)}px`
     const { width, height } = popover.getBoundingClientRect()
     const placed = placeInViewport({
       anchor: chip.getBoundingClientRect(),

@@ -33,24 +33,18 @@
   } @else { @if (shown_().length === 0) {
   <app-empty-state [messageKey]="'rq_empty_' + tab_()" icon="clipboard-check" />
   } @else {
-  <div class="c-glass-panel rq-panel">
-    <ul class="c-list rq-list" role="list" data-testid="request-list">
-      @for (r of shown_(); track r._id) {
-      <li class="c-list-row" role="listitem">
-        <span class="c-list-body-cell">
-          <app-request-card
-            [request]="r"
-            [dayLoad]="dayOf(r)"
-            [questionLabels]="labels_()[r.kind] ?? {}"
-            [busy]="busyId_() === r._id"
-            (approve)="onApprove(r, $event)"
-            (ask)="askFor_.set(r)"
-            (decline)="declineFor_.set(r)"
-          />
-        </span>
-      </li>
-      }
-    </ul>
+  <div class="rq-list">
+    @for (r of shown_(); track r._id) {
+    <app-request-card
+      [request]="r"
+      [dayLoad]="dayOf(r)"
+      [questionLabels]="labels_()[r.kind] ?? {}"
+      [busy]="busyId_() === r._id"
+      (approve)="onApprove(r, $event)"
+      (ask)="askFor_.set(r)"
+      (decline)="declineFor_.set(r)"
+    />
+    }
   </div>
   } } } @if (askFor_(); as r) {
   <app-ask-dialog

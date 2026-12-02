@@ -163,10 +163,10 @@ export class WaitlistDrawerComponent implements OnInit {
     this.party_.set(Math.min(30, Math.max(1, Math.round(value))))
   }
 
-  /** Quoted minutes from the shared counter: 0–240; 0 leaves it unset. */
-  protected setQuotedMinutes(value: number): void {
-    const n = Math.min(QUOTED_MAX, Math.max(0, Math.round(value)))
-    this.quoted_.set(n > 0 ? n : null)
+  /** Quoted minutes: digits only, 0–240; anything else leaves it unset. */
+  protected setQuoted(value: string | null): void {
+    const digits = (value ?? '').replace(/\D/g, '')
+    this.quoted_.set(digits ? Math.min(QUOTED_MAX, Number(digits)) : null)
   }
 
   protected async add(): Promise<void> {

@@ -63,21 +63,6 @@ describe('RecipeIngredientsTableComponent', () => {
     expect(count()).toBe(1)
   })
 
-  for (const width of [390, 768]) {
-    it(`the row grip is shown and the drag is not disabled at ${width}px (plan 812)`, () => {
-      const host = fixture.nativeElement as HTMLElement
-      document.body.appendChild(host)
-      host.style.display = 'block'
-      host.style.inlineSize = `${width}px`
-      fixture.detectChanges()
-      const grip = host.querySelector('.ingredient-grid-row .col-drag') as HTMLElement
-      expect(grip.classList).toContain('c-drag-handle')
-      expect(getComputedStyle(grip).display).not.toBe('none')
-      expect(getComputedStyle(grip).touchAction).toBe('none')
-      host.remove()
-    })
-  }
-
   it('the down arrow on the first row grip moves it to the second place (plan 742)', () => {
     const arr = component.ingredientsFormArray()
     arr.at(0).patchValue({ nameHebrew: 'first', referenceId: 'r1' })

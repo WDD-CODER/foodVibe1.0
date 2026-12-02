@@ -1,4 +1,3 @@
-@use '../../../../core/styles/breakpoints' as *;
 /* Equipment form — the frame is the shared .c-form-page; this file keeps only the form's own layout */
 
 :host {
@@ -38,13 +37,5 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-4);
-  }
-}
-
-// Plan 812: tablet and phone keep the narrow width the form had before the shared frame (plan 712); desktop keeps
-// the shared frame. This file has no layer, so the token reaches the frame's max width.
-@media (max-width: $break-tablet-max) {
-  .equipment-form-container {
-    --page-max-narrow: 35rem;
   }
 }

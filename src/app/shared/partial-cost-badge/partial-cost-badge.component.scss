@@ -19,15 +19,7 @@
     display: flex;
     flex-direction: column;
 
-    box-sizing: border-box;
     inline-size: min(22rem, calc(100vw - 2rem));
-    // Plan 812: inside the export preview paper (a scaled, clipped, rtl box) the popup opened very wide and then
-    // shrank. Its own size is fixed here, whatever an ancestor sets, and it is never scaled or zoomed.
-    min-inline-size: min(16rem, calc(100vw - 2rem));
-    zoom: 1;
-    transform: none;
-    scale: none;
-    contain: layout;
     max-block-size: min(24rem, 70dvh);
     margin: 0;
     overflow: visible;

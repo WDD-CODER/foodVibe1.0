@@ -51,11 +51,3 @@
     }
   }
 }
-
-// Plan 812: tablet and phone keep the narrow width the form had before the shared frame (plan 712); desktop keeps
-// the shared frame. Outside the layer on purpose: the global .c-form-page is unlayered and would beat a layered rule.
-@media (max-width: $break-tablet-max) {
-  .supplier-form-container {
-    --page-max-narrow: 35rem;
-  }
-}

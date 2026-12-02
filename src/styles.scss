@@ -635,14 +635,17 @@ textarea.c-input {
     &::placeholder {
       color: var(--color-text-muted-light);
     }
-
-    /* The ring shows on the wrapper (:focus-within), never on the bare input (plan 812). */
-    &:focus {
-      background: transparent;
-      border-color: transparent;
-      box-shadow: none;
-    }
   }
+}
+
+/* Plan 812: a search/field input inside a wrapper shows no ring of its own; the wrapper's :focus-within ring is the one ring. */
+.c-input-wrapper input:is(:focus, :focus-visible),
+.c-input-wrapper input.c-input:is(:focus, :focus-visible) {
+  background: transparent;
+  border-color: transparent;
+  outline: none;
+  box-shadow: none;
+  animation: none;
 }
 
 /* ---- Engine: Field-level validation error text ---- */
@@ -1512,7 +1515,6 @@ textarea.c-input {
   gap: 0.75rem;
   padding-block-start: 1rem;
   margin-block-start: 0.25rem;
-
 }
 
 @keyframes inline-edit-expand {

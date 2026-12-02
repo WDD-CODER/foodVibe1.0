@@ -16,15 +16,11 @@
       }}</a>
     </header>
     @if (rows().length) {
-      <ul class="c-list diag-card__list" role="list">
+      <ul class="diag-card__list">
         @for (row of rows(); track row._id) {
-          <li class="c-list-row diag-card__row" role="listitem" data-testid="diagnosis-card-row">
-            <span class="c-list-body-cell">
-              <a class="diag-card__name" [routerLink]="['/diagnosis', row._id]" dir="auto">{{ row.name }}</a>
-            </span>
-            <span class="c-list-body-cell c-list-body-cell--end">
-              <span class="c-num diag-card__date" dir="ltr">{{ row.createdAt | date: 'dd/MM/yyyy' }}</span>
-            </span>
+          <li class="diag-card__row" data-testid="diagnosis-card-row">
+            <a class="diag-card__name" [routerLink]="['/diagnosis', row._id]" dir="auto">{{ row.name }}</a>
+            <span class="c-num diag-card__date" dir="ltr">{{ row.createdAt | date: 'dd/MM/yyyy' }}</span>
           </li>
         }
       </ul>

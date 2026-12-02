@@ -20,8 +20,12 @@
     list-style: none;
   }
 
-  // A row of the shared list (display: contents); the cells carry the layout.
   .pr-card__row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-1) var(--space-4);
+
     font-size: var(--fs-sm);
   }
 

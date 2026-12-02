@@ -102,13 +102,6 @@ describe('WaitlistDrawerComponent (plan 673)', () => {
     flush()
   }))
 
-  it('the quoted minutes use the shared counter (plan 812)', fakeAsync(() => {
-    setup([entry('a')])
-    expect(el().querySelector('[data-testid="wl-quoted"]')?.tagName.toLowerCase()).toBe('app-counter')
-    fixture.destroy()
-    flush()
-  }))
-
   it('flags a wait that passed the quoted minutes', fakeAsync(() => {
     setup([entry('a', { joinedAt: NOW - 20 * MIN, quotedMinutes: 15 }), entry('b', { quotedMinutes: 15 })])
     expect(all('wl-over').length).toBe(1)

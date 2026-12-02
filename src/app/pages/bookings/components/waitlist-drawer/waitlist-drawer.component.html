@@ -59,13 +59,17 @@
             </app-form-field>
           }
           <app-form-field label="wl_quoted" forId="wl-quoted">
-            <app-counter
+            <input
+              id="wl-quoted"
+              class="c-input"
+              type="text"
+              inputmode="numeric"
+              autocomplete="off"
+              dir="ltr"
+              maxlength="3"
               data-testid="wl-quoted"
-              [value]="quoted_() ?? 0"
-              [min]="0"
-              [max]="quotedMax"
-              [stepOptions]="{ integerOnly: true }"
-              (valueChange)="setQuotedMinutes($event)"
+              [ngModel]="quoted_()"
+              (ngModelChange)="setQuoted($event)"
             />
           </app-form-field>
           <button
