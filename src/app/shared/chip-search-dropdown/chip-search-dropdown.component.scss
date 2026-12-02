@@ -1,6 +1,10 @@
-@use '../../core/styles/breakpoints' as *;
 :host {
   display: block;
+  position: relative;
+}
+
+/* The box and its list: the list opens under the box and is as wide as it (plan 807). */
+.csd {
   position: relative;
 }
 
@@ -21,10 +25,10 @@
     min-height: 1.5rem;
   }
 
+  /* Plan 807: the input fills the rest of the box's row (not a box that grows with what is typed). */
   .csd-input {
-    flex: 0 1 auto;
+    flex: 1 1 4rem;
     min-width: 2ch;
-    max-inline-size: 100%;
     padding: 0.2rem 0;
     border: none;
     border-radius: 0;
@@ -36,46 +40,38 @@
   &.no-chips .csd-chips-and-input {
     min-height: auto;
   }
+}
 
-  /* Plan 282 — category dropdown max-height on mobile */
-  @media (max-width: $break-phone-max) {
-    app-scrollable-dropdown {
-      max-block-size: 40dvh;
-      overflow-y: auto;
+.csd app-scrollable-dropdown {
+  ::ng-deep .dropdown-item {
+    padding: 0.6rem 1rem;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: background 0.2s ease;
+
+    &:hover {
+      background: var(--bg-glass);
     }
-  }
 
-  app-scrollable-dropdown {
-    ::ng-deep .dropdown-item {
-      padding: 0.6rem 1rem;
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      transition: background 0.2s ease;
+    &.dropdown-item--highlight {
+      background: var(--border-default);
+    }
 
-      &:hover {
-        background: var(--bg-glass);
-      }
+    &.selected {
+      color: var(--color-primary);
+      font-weight: 600;
+    }
 
-      &.dropdown-item--highlight {
-        background: var(--border-default);
-      }
+    &.dropdown-item--add-new {
+      color: var(--text-success);
+      font-weight: 700;
+    }
 
-      &.selected {
-        color: var(--color-primary);
-        font-weight: 600;
-      }
-
-      &.dropdown-item--add-new {
-        color: var(--text-success);
-        font-weight: 700;
-      }
-
-      &.dropdown-item--empty {
-        color: var(--color-text-muted);
-        font-style: italic;
-      }
+    &.dropdown-item--empty {
+      color: var(--color-text-muted);
+      font-style: italic;
     }
   }
 }

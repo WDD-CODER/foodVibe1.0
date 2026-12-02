@@ -45,7 +45,12 @@
 
       <!-- Price -->
       <div class="inline-edit-field" appNumberBox>
-        <label for="qep-price">{{ 'buy_price' | translatePipe }}</label>
+        <label for="qep-price">
+          {{ 'buy_price' | translatePipe }}
+          @if (isAverageShown_()) {
+            <span class="qep__average">{{ 'price_average' | translatePipe }}</span>
+          }
+        </label>
         <input
           id="qep-price"
           #priceInput
@@ -54,7 +59,6 @@
           [class.input--highlight]="tier() === 'incomplete'"
           min="0"
           step="0.01"
-          [placeholder]="price_() === null ? ('prices_differ' | translatePipe) : ''"
           [ngModel]="price_()"
           (ngModelChange)="onPriceInput($any($event))"
           (keydown.enter)="$event.preventDefault(); onSave()"
@@ -75,9 +79,26 @@
           name="category"
         />
       </div>
+
+      <!-- Supplier search (plan 807): a field like «קטגוריה», beside it; a pick adds or removes any supplier -->
+      <div class="inline-edit-field qep__supplier-field">
+        <label for="qep-supplier">{{ 'supplier' | translatePipe }}</label>
+        <app-chip-search-dropdown
+          inputId="qep-supplier"
+          [options]="supplierIds_()"
+          [displayFn]="supplierLabel_"
+          [placeholder]="'choose_supplier' | translatePipe"
+          [noOptionsLabel]="'no_suppliers' | translatePipe"
+          addNewLabelKey="add_new_supplier"
+          [allowTypedAdd]="true"
+          [showAddNewAlways]="true"
+          (add)="onSupplierPicked($event)"
+          (addNew)="onAddNewSupplier($event)"
+        />
+      </div>
     </div>
 
-    <!-- Suppliers: the product's own as chips (mark one to price it); the search adds or removes any supplier -->
+    <!-- Suppliers: the product's own as chips (mark one or more to price them) -->
     @if (ownSuppliers_().length) {
       <div class="c-chip-group" role="group" [attr.aria-label]="'supplier' | translatePipe">
         @for (s of ownSuppliers_(); track s._id) {
@@ -88,17 +109,6 @@
         }
       </div>
     }
-    <app-chip-search-dropdown
-      [options]="supplierIds_()"
-      [displayFn]="supplierLabel_"
-      [placeholder]="'choose_supplier' | translatePipe"
-      [noOptionsLabel]="'no_suppliers' | translatePipe"
-      addNewLabelKey="add_new_supplier"
-      [allowTypedAdd]="true"
-      [showAddNewAlways]="true"
-      (add)="onSupplierPicked($event)"
-      (addNew)="onAddNewSupplier($event)"
-    />
   </div>
 
   <!-- Error -->

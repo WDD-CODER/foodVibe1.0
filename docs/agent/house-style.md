@@ -84,12 +84,12 @@ enforced: `plan`, `default`, `lint` or `card`), `later check` (optional: a lint 
 
 - kind: behaviour
 - rule: On a phone the whole page scrolls. On a wide screen a list scrolls only its rows, and any area that scrolls on its own shows small arrows when there is more above or below; scrollbars are never drawn.
-- applies to: every page, and every inner area that scrolls (list rows, filter panel, dropdown list, a long card).
+- applies to: every page, and every inner area that scrolls (list rows, filter panel, dropdown list, a long card, a popup's body — `app-modal-shell` renders it in `app-scroll-area`, plan 807).
 - built from: `app-list-shell` (its rows and filter panel already do it); the directive `appScrollIndicators` (`src/app/core/directives/scroll-indicators.directive.ts`, classes `can-scroll-up` / `can-scroll-down`); sideways rows through `app-scroll-rail` (`src/app/shared/scroll-rail/`); `scrollbar-width: none` on the area; any other block that scrolls on its own uses `app-scroll-area` (`src/app/shared/scroll-area/`, family `scroll-area`; the engines `.c-scroll-area` and `.c-scroll-arrow` in `src/styles.scss`; `maxBlockSize` caps its height).
 - reference: `src/app/shared/list-shell/` as used by `src/app/pages/recipe-book/components/recipe-book-list/`; `src/app/pages/trash/` for `app-scroll-area`
-- existing default: none
-- check: lint — files: `src/app/pages/**/*.scss`; pattern: `overflow(-y)?:\s*(auto|scroll)`; hint: a page does not make its own scroll area: use app-list-shell, app-scroll-rail or app-scroll-area
-- gaps today: 9 page files still make their own scroll area (dashboard overview, platform dashboard, menu-intelligence ×5, recipe-builder ×2)
+- existing default: `house-scroll` (plan 807, the Human 2026-12-02: no browser scroll bar anywhere)
+- check: lint — files: `src/app/pages/**/*.scss`; pattern: `overflow(-y)?:\s*(auto|scroll)`; hint: a page does not make its own scroll area: use app-list-shell, app-scroll-rail or app-scroll-area. The default `house-scroll` checks every `src/app/**/*.scss` the same way.
+- gaps today: 22 `.scss` files under `src/app` still make their own scroll area (pages and shared pieces), listed under `default.house-scroll` in `_shared/debt-baseline.json`; converting them is a later plan
 
 ### drag
 

@@ -7,12 +7,14 @@ import {
   inject,
   input,
   output,
+  signal,
   viewChild
 } from '@angular/core'
 import { DOCUMENT } from '@angular/common'
 import { TranslatePipe } from '@pipes/translation-pipe.pipe'
 import { isTopModalShell, popModalShell, pushModalShell } from '@services/modal-controller'
 import { ConfirmModalService } from '@services/confirm-modal.service'
+import { ScrollAreaComponent } from '../scroll-area/scroll-area.component'
 
 export type ModalShellSize = 'sm' | 'md' | 'fluid'
 
@@ -31,12 +33,16 @@ let nextTitleId = 0
  * The one popup shell (plan 451): wraps the `.c-modal-overlay` / `.c-modal-card` engines and adds
  * `role="dialog"`, Escape for the top-most popup only, focus in / restore / trap.
  * Render it inside the owner's `@if (isOpen)`; content is projected into the card.
+ * Plan 807: the content sits in `app-scroll-area` (arrows and a tinted edge, no browser scroll bar). The card grows
+ * up to the screen height, and an open dropdown list lies in the body's flow, so it grows the popup instead of
+ * hanging outside it; past the screen height the body scrolls and the list's `revealBelow` scrolls it into view.
  */
 @Component({
   selector: 'app-modal-shell',
   standalone: true,
-  imports: [TranslatePipe],
+  imports: [TranslatePipe, ScrollAreaComponent],
   templateUrl: './modal-shell.component.html',
+  styleUrl: './modal-shell.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     style: 'display: contents',
@@ -85,11 +91,15 @@ export class ModalShellComponent {
   readonly dismissed = output<void>()
 
   protected readonly titleId = `modal-shell-title-${++nextTitleId}`
+  /** True when the card's own class lays it out with a gap (a column of sections): the body keeps that layout. */
+  protected readonly isColumnBody_ = signal(false)
 
   constructor() {
     afterNextRender(() => {
       this.showTopLayer_()
       this.moveFocusIn_()
+      const gap = getComputedStyle(this.card_().nativeElement).rowGap
+      this.isColumnBody_.set(!!gap && gap !== 'normal' && gap !== '0px')
     })
     this.destroyRef_.onDestroy(() => {
       popModalShell(this.shellId_)

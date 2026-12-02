@@ -31,6 +31,45 @@
   border-radius: var(--radius-sm);
 }
 
+/* Plan 807: «ממוצע» — a small muted note beside the price label while the box shows the marked suppliers' average */
+.qep__average {
+  margin-inline-start: 0.375rem;
+
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+
+/* Plan 807: the supplier search box looks like the category field's box (app-custom-select's trigger). */
+.inline-edit-field.qep__supplier-field ::ng-deep .csd-box {
+  min-height: 2.25rem;
+  padding-inline: 0.75rem;
+  padding-block: 0.25rem;
+
+  font-size: 0.875rem;
+
+  background: var(--bg-glass);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+
+  &:hover {
+    border-color: var(--border-strong);
+  }
+
+  &:focus-within {
+    border-color: var(--border-focus);
+    box-shadow: var(--shadow-focus);
+  }
+
+  .csd-input {
+    font-size: inherit;
+  }
+}
+
 /* "full_edit →" button — visual handled by c-btn-primary; this just positions it */
 .qep__link {
   margin-inline-end: auto;

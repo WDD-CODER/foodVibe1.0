@@ -92,6 +92,10 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Close request (plan 780): ModalShellComponent.requestClose() (a public method on the existing shell). A popup's
   Cancel / X call `shell.requestClose()` (a child component injects the shell optionally); never the close handler
   directly.
+- Body and lists (plan 807): the projected content sits in `app-scroll-area` (arrows, no browser scroll bar); the card
+  grows up to the screen height and never scrolls itself. An open `app-scrollable-dropdown` list lies in the body's
+  flow (no scroll of its own), so it grows the popup instead of hanging outside it. A card class that sets a `gap`
+  keeps its gapped column inside the body. Do not set `overflow` or a `max-block-size` on the card.
 - When: any popup. Render the shell inside the owner's `@if (isOpen)`; never draw `.c-modal-overlay` by hand.
 - Stacking: `[zIndex]` takes a `--z-*` token (`src/styles.scss`, plan 538); `[topLayer]` puts a popup in the browser top layer (the confirm popup uses both, so a question is always in front).
 - Phone bottom sheet: `[sheet]="true"` adds the phone-only `.m-sheet` / `.m-sheet-card` helpers (plan 487, pricing meter); wider screens keep the centred popup.
@@ -303,7 +307,8 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Use: `src/app/shared/scroll-area/` · `app-scroll-area`; engines `.c-scroll-area`, `.c-scroll-arrow` in `src/styles.scss`; the arrows follow `appScrollIndicators` (`src/app/core/directives/scroll-indicators.directive.ts`).
 - When: a block outside the list container scrolls on its own and must show there is more above or below.
 - Inputs / variants: `maxBlockSize` (a CSS length; empty = fills its parent).
-- Known copies: `src/app/shared/list-shell/` keeps its own arrows (same look); 9 page `.scss` files still make their own `overflow: auto` area (see `docs/agent/house-style.md`, rule `scroll`).
+- Plan 807: `app-modal-shell` renders every popup's body in `app-scroll-area` (product default `house-scroll`: no browser scroll bar anywhere); the arrows carry their own icon data (`[img]`), so no icon provider is needed.
+- Known copies: `src/app/shared/list-shell/` keeps its own arrows (same look); the `.scss` files with their own `overflow: auto` area are listed under `default.house-scroll` in `_shared/debt-baseline.json` (see `docs/agent/house-style.md`, rule `scroll`).
 
 ### sideways-row — one framed, draggable row of chips, tabs or buttons that scrolls sideways
 
