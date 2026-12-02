@@ -61,7 +61,10 @@
           step="0.01"
           [ngModel]="price_()"
           (ngModelChange)="onPriceInput($any($event))"
-          (keydown.enter)="$event.preventDefault(); onSave()"
+          (focus)="onPriceFocus()"
+          (blur)="onPriceBlur()"
+          (keydown.enter)="onPriceEnter($event)"
+          [appDisabledWhy]="priceLockedWhy_()"
           name="buy_price_global_"
         />
       </div>
@@ -92,6 +95,7 @@
           addNewLabelKey="add_new_supplier"
           [allowTypedAdd]="true"
           [showAddNewAlways]="true"
+          [maxRows]="5"
           (add)="onSupplierPicked($event)"
           (addNew)="onAddNewSupplier($event)"
         />

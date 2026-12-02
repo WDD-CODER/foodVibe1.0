@@ -8,6 +8,7 @@ import {
   input,
   output,
   signal,
+  untracked,
   viewChild
 } from '@angular/core'
 import { CommonModule } from '@angular/common'
@@ -31,6 +32,7 @@ import { isProductNameTaken } from 'src/app/core/utils/product-name-error.util'
 import { SelectOnFocusDirective } from '@directives/select-on-focus.directive'
 import { ModalShellComponent } from '../modal-shell/modal-shell.component'
 import { NumberBoxDirective } from '@directives/number-box.directive'
+import { DisabledWhyDirective } from '../tooltip/disabled-why.directive'
 import { ChipSearchDropdownComponent } from '../chip-search-dropdown/chip-search-dropdown.component'
 
 @Component({
@@ -44,7 +46,8 @@ import { ChipSearchDropdownComponent } from '../chip-search-dropdown/chip-search
     TranslatePipe,
     CustomSelectComponent,
     SelectOnFocusDirective,
-    ChipSearchDropdownComponent
+    ChipSearchDropdownComponent,
+    DisabledWhyDirective
   ],
   templateUrl: './quick-edit-product-panel.component.html',
   styleUrl: './quick-edit-product-panel.component.scss',
@@ -101,8 +104,10 @@ export class QuickEditProductPanelComponent {
   private readonly generalEdit_ = signal<number | null>(null)
   /** The marked suppliers' typed prices when the average was shown: typing the average again puts them back. */
   private averageBase_: Record<string, number | undefined> = {}
-  /** Plan 807: suppliers that got one typed price together (two or more marked); saving asks first. */
-  private readonly sharedTypedIds_ = signal<string[]>([])
+  /** Plan 809: the typed prices as they were when the price box got focus; leaving the box asks when they differ. */
+  private editsAtFocus_: Record<string, number> = {}
+  /** True while the price question is open, so Save waits for the answer. */
+  private isAskingPrice_ = false
   /** The product's suppliers (as picked in the panel), shown as chips. */
   protected ownSuppliers_ = computed(() => {
     const all = this.suppliers_()
@@ -110,6 +115,18 @@ export class QuickEditProductPanelComponent {
       .map((id) => all.find((s) => s._id === id))
       .filter((s): s is Supplier => !!s)
   })
+
+  /** Plan 809: the product's priced suppliers' prices; with no chip marked the box shows their average, locked. */
+  private readonly pricedSupplierPrices_ = computed(() =>
+    this.selectedSupplierIds_()
+      .map((id) => this.ownEdits_()[id] ?? this.savedSupplierPrice_(id))
+      .filter((price) => price > 0)
+  )
+  protected isPriceLocked_ = computed(() => this.focusIds_().length === 0 && this.pricedSupplierPrices_().length > 0)
+  /** The reason the price box is locked (translated), or null while it can be typed in. */
+  protected priceLockedWhy_ = computed(() =>
+    this.isPriceLocked_() ? this.translation.translate('why_qep_mark_supplier_for_price') : null
+  )
 
   protected isDirty_ = computed(() => {
     const p = this.product()
@@ -159,8 +176,8 @@ export class QuickEditProductPanelComponent {
       this.generalEdit_.set(null)
       this.average_.set(null)
       this.averageBase_ = {}
-      this.sharedTypedIds_.set([])
       this.selectedSupplierIds_.set([...getSupplierIds(p)])
+      untracked(() => this.showPrice_())
       this.error_.set(null)
       this.isSubmitting_.set(false)
       this.nameError_.set('')
@@ -205,8 +222,40 @@ export class QuickEditProductPanelComponent {
       else edits[id] = wanted
     }
     this.ownEdits_.set(edits)
-    const others = this.sharedTypedIds_().filter((id) => !ids.includes(id))
-    this.sharedTypedIds_.set(ids.length > 1 && !isBackToAverage ? [...others, ...ids] : others)
+  }
+
+  protected onPriceFocus(): void {
+    this.editsAtFocus_ = { ...this.ownEdits_() }
+  }
+
+  /** Plan 809: leaving the price box after a change to marked suppliers' prices asks; "no" puts the old prices back. */
+  protected async onPriceBlur(): Promise<boolean> {
+    const count = this.focusIds_().length
+    if (this.isAskingPrice_ || !count) return true
+    const now = this.ownEdits_()
+    const before = this.editsAtFocus_
+    const keys = new Set([...Object.keys(now), ...Object.keys(before)])
+    if ([...keys].every((id) => now[id] === before[id])) return true
+    this.isAskingPrice_ = true
+    const isConfirmed = await this.confirmModal.open(
+      count > 1 ? 'confirm_price_all_marked' : 'confirm_price_one_marked',
+      { variant: 'warning' }
+    )
+    this.isAskingPrice_ = false
+    if (isConfirmed) {
+      this.editsAtFocus_ = { ...now }
+      return true
+    }
+    this.ownEdits_.set({ ...before })
+    this.showPrice_()
+    this.priceRef()?.nativeElement?.focus()
+    return false
+  }
+
+  /** Enter in the price box leaves it (asking when needed), then saves. */
+  protected async onPriceEnter(event: Event): Promise<void> {
+    event.preventDefault()
+    if (await this.onPriceBlur()) await this.onSave()
   }
 
   /** A pick in the search field: a supplier the product has is removed (its mark clears), any other is added. */
@@ -216,10 +265,8 @@ export class QuickEditProductPanelComponent {
       return
     }
     this.selectedSupplierIds_.update((ids) => ids.filter((other) => other !== id))
-    if (this.focusIds_().includes(id)) {
-      this.focusIds_.update((ids) => ids.filter((other) => other !== id))
-      this.showPrice_()
-    }
+    this.focusIds_.update((ids) => ids.filter((other) => other !== id))
+    this.showPrice_()
   }
 
   /** «Add new supplier», as on the product page: the shared flow, then the new supplier joins the product. */
@@ -241,6 +288,14 @@ export class QuickEditProductPanelComponent {
     this.average_.set(null)
     this.averageBase_ = {}
     if (!ids.length) {
+      const priced = this.pricedSupplierPrices_()
+      if (priced.length) {
+        // Plan 809: no chip marked → the average of the priced suppliers, locked.
+        const all = Math.round((priced.reduce((sum, p) => sum + p, 0) / priced.length) * 100) / 100
+        this.average_.set(all)
+        this.price_.set(all)
+        return
+      }
       this.price_.set(this.generalEdit_() ?? this.loadedGeneralPrice_(this.product()))
       return
     }
@@ -253,13 +308,6 @@ export class QuickEditProductPanelComponent {
     this.averageBase_ = Object.fromEntries(ids.map((id) => [id, this.ownEdits_()[id]]))
     this.average_.set(average)
     this.price_.set(average)
-  }
-
-  /** Plan 807: true when one typed price would be saved to two or more suppliers. */
-  private isSharedPriceSave_(): boolean {
-    const edits = this.ownEdits_()
-    const kept = this.selectedSupplierIds_()
-    return this.sharedTypedIds_().filter((id) => kept.includes(id) && id in edits).length > 1
   }
 
   private savedSupplierPrice_(id: string): number {
@@ -300,7 +348,7 @@ export class QuickEditProductPanelComponent {
   }
 
   protected async onSave(): Promise<void> {
-    if (this.isSubmitting_()) return
+    if (this.isSubmitting_() || this.isAskingPrice_) return
 
     this.nameError_.set('')
     this.unitError_.set('')
@@ -316,14 +364,6 @@ export class QuickEditProductPanelComponent {
     if (!baseUnit) {
       this.unitError_.set('field_unit_required')
       return
-    }
-
-    // Plan 807: one price over several suppliers' prices asks first; "no" goes back to the panel, nothing saved.
-    if (this.isSharedPriceSave_()) {
-      this.isSubmitting_.set(true)
-      const isConfirmed = await this.confirmModal.open('confirm_price_all_marked', { variant: 'warning' })
-      this.isSubmitting_.set(false)
-      if (!isConfirmed) return
     }
 
     this.isSubmitting_.set(true)

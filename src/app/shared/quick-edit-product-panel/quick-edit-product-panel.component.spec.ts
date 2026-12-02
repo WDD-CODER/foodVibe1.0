@@ -196,8 +196,15 @@ describe('QuickEditProductPanelComponent suppliers (plan 787)', () => {
   const priceBox = (): HTMLInputElement => root().querySelector<HTMLInputElement>('#qep-price')!
 
   async function typePrice(value: string): Promise<void> {
+    priceBox().dispatchEvent(new Event('focus'))
     priceBox().value = value
     priceBox().dispatchEvent(new Event('input'))
+    await settle()
+  }
+
+  /** Leaves the price box (click outside) and waits for any question. */
+  async function leavePrice(): Promise<void> {
+    priceBox().dispatchEvent(new Event('blur'))
     await settle()
   }
 
@@ -230,7 +237,7 @@ describe('QuickEditProductPanelComponent suppliers (plan 787)', () => {
     await settle()
     expect(chipNames()).toEqual(['אבי', 'גדי'])
     expect(markedNames()).toEqual([])
-    expect(priceBox().value).toBe('4')
+    expect(priceBox().value).withContext('the average of 4 and 6, locked (plan 809)').toBe('5')
     expect(fixture.componentInstance.hasChanges()).toBeFalse()
   })
 
@@ -277,6 +284,7 @@ describe('QuickEditProductPanelComponent suppliers (plan 787)', () => {
     await mark('אבי')
     await mark('בני')
     await typePrice('8')
+    await leavePrice()
     expect(prices(await save())).toEqual([
       ['a', 8],
       ['b', 8],
@@ -336,41 +344,96 @@ describe('QuickEditProductPanelComponent suppliers (plan 787)', () => {
       expect(confirmOpen).not.toHaveBeenCalled()
     })
 
-    it('typing 9 hides the label; saving asks, and yes writes 9 to both marked suppliers', async () => {
+    it('two marked: typing 9 and leaving the box asks; yes keeps 9 for Save, which asks nothing more', async () => {
       await markBoth()
       await typePrice('9')
       expect(averageLabel()).toBeNull()
+      expect(confirmOpen).not.toHaveBeenCalled()
+      await leavePrice()
+      expect(confirmOpen).toHaveBeenCalledOnceWith('confirm_price_all_marked', { variant: 'warning' })
       expect(prices(await save())).toEqual([
         ['a', 9],
         ['b', 9],
         ['c', 6]
       ])
-      expect(confirmOpen).toHaveBeenCalledOnceWith('confirm_price_all_marked', { variant: 'warning' })
-    })
-
-    it('no in the question saves nothing and leaves the panel open with the typed price', async () => {
-      confirmOpen.and.resolveTo(false)
-      let saves = 0
-      await markBoth()
-      fixture.componentInstance.saved.subscribe(() => saves++)
-      await typePrice('9')
-      root().querySelector<HTMLButtonElement>('.inline-edit-actions .c-btn-primary:not(.qep__link)')!.click()
-      await settle()
       expect(confirmOpen).toHaveBeenCalledTimes(1)
-      expect(updateProduct).not.toHaveBeenCalled()
-      expect(saves).toBe(0)
-      expect(priceBox().value).toBe('9')
     })
 
-    it('one marked supplier: a typed price saves with no question', async () => {
+    it('two marked: no restores the average and the old prices; Save writes nothing new', async () => {
+      confirmOpen.and.resolveTo(false)
+      await markBoth()
+      await typePrice('9')
+      await leavePrice()
+      expect(confirmOpen).toHaveBeenCalledTimes(1)
+      expect(priceBox().value).toBe('6')
+      expect(averageLabel()).not.toBeNull()
+      expect(prices(await save())).toEqual([
+        ['a', 7],
+        ['b', 5],
+        ['c', 6]
+      ])
+    })
+
+    it('one marked supplier: leaving the box after a change asks; yes keeps it for Save', async () => {
       open([src('a', 7), src('b', 5)])
       await mark('אבי')
       await typePrice('9')
+      await leavePrice()
+      expect(confirmOpen).toHaveBeenCalledOnceWith('confirm_price_one_marked', { variant: 'warning' })
       expect(prices(await save())).toEqual([
         ['a', 9],
         ['b', 5]
       ])
+      expect(confirmOpen).toHaveBeenCalledTimes(1)
+    })
+
+    it('one marked supplier: no restores the previous price', async () => {
+      confirmOpen.and.resolveTo(false)
+      open([src('a', 7), src('b', 5)])
+      await mark('אבי')
+      await typePrice('9')
+      await leavePrice()
+      expect(priceBox().value).toBe('7')
+      expect(prices(await save())).toEqual([
+        ['a', 7],
+        ['b', 5]
+      ])
+    })
+
+    it('leaving the box with no change opens nothing', async () => {
+      open([src('a', 7), src('b', 5)])
+      await mark('אבי')
+      priceBox().dispatchEvent(new Event('focus'))
+      await leavePrice()
       expect(confirmOpen).not.toHaveBeenCalled()
+    })
+
+    it('no chip marked on a product with suppliers: the box shows the average, locked with a reason', async () => {
+      open([src('a', 7), src('b', 5)])
+      await settle()
+      expect(priceBox().value).toBe('6')
+      expect(averageLabel()?.textContent?.trim()).toBe('price_average')
+      expect(priceBox().readOnly).toBeTrue()
+      expect(priceBox().getAttribute('aria-disabled')).toBe('true')
+      expect(prices(await save())).toEqual([
+        ['a', 7],
+        ['b', 5]
+      ])
+    })
+
+    it('a product with no suppliers keeps an editable price box', async () => {
+      open([src('', 3)])
+      await settle()
+      expect(priceBox().readOnly).toBeFalse()
+      expect(priceBox().getAttribute('aria-disabled')).toBeNull()
+      expect(averageLabel()).toBeNull()
+    })
+
+    it('the supplier list shows at most five option rows', async () => {
+      open([src('a', 4)])
+      await search()
+      const list = root().querySelector<HTMLElement>('.c-dropdown__list')!
+      expect(list.style.maxHeight).toBe('200px')
     })
   })
 
@@ -378,18 +441,10 @@ describe('QuickEditProductPanelComponent suppliers (plan 787)', () => {
     open([src('a', 4), src('b', 5)])
     await mark('בני')
     await typePrice('7')
+    await leavePrice()
     expect(prices(await save())).toEqual([
       ['a', 4],
       ['b', 7]
-    ])
-  })
-
-  it('saving with no chip marked writes the general price and leaves the supplier prices', async () => {
-    open([src('a', 4)])
-    await typePrice('9')
-    expect(prices(await save())).toEqual([
-      ['a', 4],
-      ['', 9]
     ])
   })
 
