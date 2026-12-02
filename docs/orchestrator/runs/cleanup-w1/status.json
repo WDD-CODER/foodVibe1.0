@@ -1403,6 +1403,218 @@
         }
       ],
       "checkedHead": "475e91bc6165e45875ea9d1faa4026d3515fe70c"
+    },
+    "807": {
+      "nnn": "807",
+      "title": "Lists in popups grow the popup and scroll with arrows, and the quick edit averages marked suppliers",
+      "branch": "feat/807-popup-lists-grow-popup",
+      "state": "merged",
+      "round": 2,
+      "tier": "judgment",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-02T09:22:56.588Z"
+        },
+        "builder fix": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-02T10:00:29.732Z"
+        },
+        "judgment builder": {
+          "model": "opus",
+          "tier": "judgment",
+          "at": "2026-12-02T10:00:58.125Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-02T10:53:42.725Z"
+        }
+      },
+      "humanItems": [
+        "Quick edit (popup and inline): «ספק» looks like «קטגוריה», beside it, same width; a long supplier name wraps",
+        "Any popup with a list near its bottom, on a phone: the popup grows, no list hangs outside, scrolling shows",
+        "any form with a dropdown on a field near the bottom of the screen · open the dropdown · the page scrolls down a little and the whole list shows right under the field, as wide as the field; nothing opens above the field or to its side",
+        "the quick edit with two marked suppliers · type a new price, save, then cancel the question · a confirmation appears and no supplier's price is changed"
+      ],
+      "history": [
+        {
+          "at": "2026-12-02T09:22:55.922Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T09:22:56.591Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T09:54:06.191Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T09:54:08.093Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T09:54:10.649Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T10:00:25.127Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T10:00:29.009Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T10:00:29.384Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-02T10:00:29.735Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-02T10:00:51.359Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-02T10:00:57.797Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-02T10:00:58.127Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-02T10:48:57.985Z",
+          "state": "gate",
+          "round": 2
+        },
+        {
+          "at": "2026-12-02T10:48:58.440Z",
+          "state": "gate",
+          "round": 2
+        },
+        {
+          "at": "2026-12-02T10:48:58.827Z",
+          "state": "gate",
+          "round": 2
+        },
+        {
+          "at": "2026-12-02T10:53:30.772Z",
+          "state": "checking",
+          "round": 2
+        },
+        {
+          "at": "2026-12-02T10:53:42.731Z",
+          "state": "checking",
+          "round": 2
+        },
+        {
+          "at": "2026-12-02T10:53:57.544Z",
+          "state": "merging",
+          "round": 2
+        },
+        {
+          "at": "2026-12-02T10:55:20.044Z",
+          "state": "merged",
+          "round": 2
+        }
+      ],
+      "tiers": [
+        "build",
+        "judgment"
+      ],
+      "freeDiskGb": 10.7,
+      "sha": "b52b71628d6e90bc12d60a4cc69ff2ff1ec1f06e",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 1862,
+          "tokens": {
+            "input": 4182235,
+            "output": 35907
+          },
+          "exit": 0
+        },
+        {
+          "stage": "builder fix",
+          "model": "sonnet",
+          "seconds": 21,
+          "tokens": {
+            "input": 53916,
+            "output": 941
+          },
+          "exit": 0
+        },
+        {
+          "stage": "judgment builder",
+          "model": "opus",
+          "seconds": 2876.3,
+          "tokens": {
+            "input": 16995282,
+            "output": 97419
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 11.2,
+          "tokens": {
+            "input": 108901,
+            "output": 704
+          },
+          "exit": 0
+        }
+      ],
+      "uiCards": [
+        {
+          "card": "`e2e/ui/807-1.spec.ts`: phone width 390×700, recipe builder → open an ingredient's quick-edit popup → open",
+          "status": "unchecked",
+          "via": "none",
+          "page": "",
+          "screenshots": [],
+          "round": 2
+        },
+        {
+          "card": "`e2e/ui/807-2.spec.ts`: quick edit with two suppliers priced 7 and 5, both marked → the price box shows 6 and",
+          "status": "unchecked",
+          "via": "none",
+          "page": "",
+          "screenshots": [],
+          "round": 2
+        }
+      ],
+      "roundCauses": [
+        "round 1: origin/feat/807-popup-lists-grow-popup is at 0666056, not the commit the gate ran on (ffb5fd2)",
+        "round 2: builder blocked: MODE: fix, ROUND: 1 was given without a FINDINGS block, so I cannot tell what to fix. Resend the task with the findings."
+      ],
+      "escalations": [
+        {
+          "step": "round 2",
+          "check": "builder blocked: MODE: fix, ROUND: 1 was given without a FINDINGS block, so I cannot tell what to fix. Resend the task with the findings."
+        }
+      ],
+      "replan": "no — The plan is not at fault; the retry task is missing its findings.",
+      "resetToBase": "0666056f6eaffaf9a14bdd825c4817a85791a3d4",
+      "resetFrom": "ffb5fd2b9ad826f07b4e421e4b13ab24c319b589",
+      "checkedHead": "3bec8d418226dff466085eabdf16ece51812245b"
     }
   },
   "notes": [
@@ -1772,12 +1984,70 @@
     {
       "at": "2026-12-02T08:38:43.762Z",
       "text": "FINAL: same tree as plan 804's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch skipped"
+    },
+    {
+      "at": "2026-12-02T09:20:09.945Z",
+      "plan": "807",
+      "text": "decided without the Human: plan file copied: plans/807-popup-lists-grow-popup-arrow-scroll-average.plan.md was on main but not on orch/cleanup-w1: the run copied it there (one commit) instead of asking"
+    },
+    {
+      "at": "2026-12-02T09:22:55.598Z",
+      "plan": "807",
+      "text": "the folder foodVibe1.0-orch-cleanup-w1-807 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-02T09:53:59.224Z",
+      "plan": "807",
+      "text": "builder left undone (round 0): e2e/ui/807-1.spec.ts: written, not run; e2e/ui/807-2.spec.ts: written, not run"
+    },
+    {
+      "at": "2026-12-02T09:54:07.108Z",
+      "plan": "807",
+      "text": "[ui] `e2e/ui/807-1.spec.ts`: phone width 390×700, recipe builder → open an ingredient's quick-edit popup → open: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-02T09:54:09.205Z",
+      "plan": "807",
+      "text": "[ui] `e2e/ui/807-2.spec.ts`: quick edit with two suppliers priced 7 and 5, both marked → the price box shows 6 and: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-02T10:00:51.059Z",
+      "plan": "807",
+      "text": "builder left undone (round 1): Fix the checker findings: none were provided, so there is nothing to fix; Rerun CHECKS, then commit and push: not started because no change was made"
+    },
+    {
+      "at": "2026-12-02T10:00:57.315Z",
+      "plan": "807",
+      "text": "escalated to a fresh judgment-tier builder (round 2): builder blocked: MODE: fix, ROUND: 1 was given without a FINDINGS block, so I cannot tell what to fix. Resend the task with the findings."
+    },
+    {
+      "at": "2026-12-02T10:48:54.580Z",
+      "plan": "807",
+      "text": "builder left undone (round 2): [ui] e2e/ui/807-1.spec.ts (phone popup list inside the popup, no native scroll bar, arrow shows): written, not run; [ui] e2e/ui/807-2.spec.ts (7 and 5 marked -> 6 and «ממוצע»): written, not run"
+    },
+    {
+      "at": "2026-12-02T10:48:58.265Z",
+      "plan": "807",
+      "text": "[ui] `e2e/ui/807-1.spec.ts`: phone width 390×700, recipe builder → open an ingredient's quick-edit popup → open: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-02T10:48:58.611Z",
+      "plan": "807",
+      "text": "[ui] `e2e/ui/807-2.spec.ts`: quick edit with two suppliers priced 7 and 5, both marked → the price box shows 6 and: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-02T10:56:52.746Z",
+      "text": "FINAL: same tree as plan 807's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch"
+    },
+    {
+      "at": "2026-12-02T10:56:53.912Z",
+      "text": "make this a default? app-scroll-area carries its own chevron-up and chevron-down icon provider, so every popup shows the arrows in app and specs — reverse: remove the providers entry in scroll-area.component.ts and provid (trigger: destructive-action) — reply: default yes run-destructive-action"
     }
   ],
-  "attempts": 6,
-  "phase": "stopped",
-  "freeDiskGb": 12.7,
-  "updatedAt": "2026-12-02T08:47:17.980Z",
+  "attempts": 7,
+  "phase": "finished",
+  "freeDiskGb": 10.7,
+  "updatedAt": "2026-12-02T10:56:56.356Z",
   "selfDecided": [
     {
       "plan": "779",
@@ -1866,6 +2136,14 @@
       "why": "the plan was saved after the run branch was cut",
       "undo": "nothing to undo: the same file as on main",
       "at": "2026-12-02T07:36:14.074Z"
+    },
+    {
+      "plan": "807",
+      "kind": "plan file copied",
+      "what": "plans/807-popup-lists-grow-popup-arrow-scroll-average.plan.md was on main but not on orch/cleanup-w1: the run copied it there (one commit) instead of asking",
+      "why": "the plan was saved after the run branch was cut",
+      "undo": "nothing to undo: the same file as on main",
+      "at": "2026-12-02T09:20:09.763Z"
     }
   ],
   "decisions": [
@@ -2817,10 +3095,152 @@
       "confidence": null,
       "rec": "",
       "why": ""
+    },
+    {
+      "id": "D74",
+      "plan": "807",
+      "type": "behaviour",
+      "text": "behaviour: with 2 or more suppliers marked, a typed price is held until Save and written only after the user says yes. Marking or unmarking a chip discards the typed price, and the box returns to the average — reverse: write to ownEdits_ on every keystroke as 804 did",
+      "alsoFrom": [],
+      "attempt": 7,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D75",
+      "plan": "807",
+      "type": "behaviour",
+      "text": "behaviour: app-scroll-area carries its own chevron-up and chevron-down icon provider, so every popup shows the arrows in app and specs — reverse: remove the providers entry in scroll-area.component.ts and provide the icons in each spec",
+      "alsoFrom": [],
+      "attempt": 7,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D76",
+      "plan": "807",
+      "type": "behaviour",
+      "text": "behaviour: the old 40dvh phone cap on the chip-search list was removed; the list's own 200px max height and the popup's growth now bound it — reverse: restore the @media block in chip-search-dropdown.component.scss",
+      "alsoFrom": [],
+      "attempt": 7,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D77",
+      "plan": "807",
+      "type": "behaviour",
+      "text": "behaviour: dictionary key prices_differ replaced by price_average and confirm_price_all_marked — reverse: restore the old key and placeholder",
+      "alsoFrom": [],
+      "attempt": 7,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D78",
+      "plan": "807",
+      "type": "behaviour",
+      "text": "behaviour: docs/brain/inventory.md regenerated with node scripts/inventory.mjs to clear the kit stale-inventory finding — reverse: git restore docs/brain/inventory.md",
+      "alsoFrom": [],
+      "attempt": 7,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D79",
+      "plan": "807",
+      "type": "seen",
+      "text": "seen: scope-check against origin/orch/cleanup-w1 lists out-of-scope files (.claude/todo.md, docs/orchestrator/runs/lineage/*, plans/703…, server/routes/generic.js, and others) that I did not touch. They come from the run branch moving past my base, not from my diff",
+      "alsoFrom": [],
+      "attempt": 7,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D80",
+      "plan": "807",
+      "type": "seen",
+      "text": "seen: worktree C:/coding projects/Cursor/foodVibe1.0-orch-cleanup-w1-807 is on a detached HEAD, not on feat/807-popup-lists-grow-popup — reverse: git switch feat/807-popup-lists-grow-popup",
+      "alsoFrom": [],
+      "attempt": 7,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D81",
+      "plan": "807",
+      "type": "behaviour",
+      "text": "behaviour: the confirm opens whenever one typed price would be saved to 2 or more marked suppliers, also when their prices were already equal (the plan's user story: be asked before one price overwrites several) — reverse: in isSharedPriceSave_ (quick-edit-product-panel.component.ts) also require that the average was showing",
+      "alsoFrom": [],
+      "attempt": 7,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D82",
+      "plan": "807",
+      "type": "behaviour",
+      "text": "behaviour: the chip-search's own .csd-box rule now looks like the custom-select field box (border-default, radius-md, bg-glass, 2.25rem, no focus ring), so the product form's category, supplier and allergen chip fields change look too — reverse: restore the old .csd-box values (border-strong, radius-sm, bg-pure, 2.5rem) in chip-search-dropdown.component.scss",
+      "alsoFrom": [],
+      "attempt": 7,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D83",
+      "plan": "807",
+      "type": "behaviour",
+      "text": "behaviour: a popup card whose class sets a gap (the three AI popups) keeps that gapped column inside the new body (.modal-shell-body--column); other popups keep normal block flow — reverse: remove isColumnBody_ and the .modal-shell-body--column rule",
+      "alsoFrom": [],
+      "attempt": 7,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D84",
+      "plan": "807",
+      "type": "seen",
+      "text": "seen: e2e/ui/787-1.spec.ts:50 checks that the card .quick-edit-product-modal scrolls itself (scrollHeight > clientHeight); after this plan the body (app-scroll-area .c-scroll-area) scrolls instead, so that line will fail; the fix is to evaluate on popup.locator('app-scroll-area .c-scroll-area') (the file is outside this plan's scope)",
+      "alsoFrom": [],
+      "attempt": 7,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
     }
   ],
-  "finishedAt": "2026-12-02T08:47:17.971Z",
-  "stopReason": "final gate failed: pnpm run test:ci — Chrome Headless 158.0.0.0 (Windows 10): Executed 1424 of 3460 (1 FAILED) DISCONNECTED (1 min 31.43 secs / 1 min 4.222 secs) / Chrome Headless 158.0.0.0 (Windows 10) StockCountComponent plan 651 (d) the unit dropdown ends with the add-unit option, which opens the creator and selects the new unit FAILED / Error: Timeout - Async function did not complete within 5000ms (set by jasmine.DEFAULT_TIMEOUT_INTERVAL) — no plan in this run changed the failing files — may be this machine (try the same command on the run's base commit)",
+  "finishedAt": "2026-12-02T10:56:56.352Z",
   "stops": [
     {
       "at": "2026-12-02T08:47:10.595Z",
@@ -2829,16 +3249,10 @@
     }
   ],
   "finalGate": {
-    "ok": false,
-    "command": "pnpm run test:ci",
-    "at": "2026-12-02T08:47:17.980Z",
+    "ok": true,
+    "command": null,
+    "at": "2026-12-02T10:56:56.355Z",
     "attempt": 1,
-    "blamed": [],
-    "failing": [
-      "Chrome Headless 158.0.0.0 (Windows 10): Executed 1424 of 3460 (1 FAILED) DISCONNECTED (1 min 31.43 secs / 1 min 4.222 secs)",
-      "Chrome Headless 158.0.0.0 (Windows 10) StockCountComponent plan 651 (d) the unit dropdown ends with the add-unit option, which opens the creator and selects the new unit FAILED",
-      "Error: Timeout - Async function did not complete within 5000ms (set by jasmine.DEFAULT_TIMEOUT_INTERVAL)"
-    ],
-    "noPlanFile": true
+    "blamed": []
   }
 }

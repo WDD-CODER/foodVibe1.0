@@ -1,21 +1,18 @@
 # Orchestrator run cleanup-w1
 
-Run branch: `orch/cleanup-w1` (from `origin/main` at bbad7a4) · started 2026-11-30T17:08:39.598Z · finished 2026-12-02T08:47:17.971Z
-Result: 8 merged, 0 parked, skipped or left out, 8 in the run (counted from git and status.json).
-`main` untouched: NO — origin/main is 1948edd.
-Stopped: final gate failed: pnpm run test:ci — Chrome Headless 158.0.0.0 (Windows 10): Executed 1424 of 3460 (1 FAILED) DISCONNECTED (1 min 31.43 secs / 1 min 4.222 secs) / Chrome Headless 158.0.0.0 (Windows 10) StockCountComponent plan 651 (d) the unit dropdown ends with the add-unit option, which opens the creator and selects the new unit FAILED / Error: Timeout - Async function did not complete within 5000ms (set by jasmine.DEFAULT_TIMEOUT_INTERVAL) — no plan in this run changed the failing files — may be this machine (try the same command on the run's base commit)
+Run branch: `orch/cleanup-w1` (from `origin/main` at bbad7a4) · started 2026-11-30T17:08:39.598Z · finished 2026-12-02T10:56:56.352Z
+Result: 9 merged, 0 parked, skipped or left out, 9 in the run (counted from git and status.json).
+`main` untouched: NO — origin/main is 74b78a1.
 
 ## Stops
 
 - attempt 6 · 2026-12-02T08:47:10.595Z · final gate failed: pnpm run test:ci — Chrome Headless 158.0.0.0 (Windows 10): Executed 1424 of 3460 (1 FAILED) DISCONNECTED (1 min 31.43 secs / 1 min 4.222 secs) / Chrome Headless 158.0.0.0 (Windows 10) StockCountComponent plan 651 (d) the unit dropdown ends with the add-unit option, which opens the creator and selects the new unit FAILED / Error: Timeout - Async function did not complete within 5000ms (set by jasmine.DEFAULT_TIMEOUT_INTERVAL) — no plan in this run changed the failing files — may be this machine (try the same command on the run's base commit)
 
-Final gate: failed: pnpm run test:ci (attempt 1)
-Failing: Chrome Headless 158.0.0.0 (Windows 10): Executed 1424 of 3460 (1 FAILED) DISCONNECTED (1 min 31.43 secs / 1 min 4.222 secs) / Chrome Headless 158.0.0.0 (Windows 10) StockCountComponent plan 651 (d) the unit dropdown ends with the add-unit option, which opens the creator and selects the new unit FAILED / Error: Timeout - Async function did not complete within 5000ms (set by jasmine.DEFAULT_TIMEOUT_INTERVAL)
-Final gate note: no plan in this run changed the failing files — may be this machine (try the same command on the run's base commit)
+Final gate: ok (attempt 1)
 
 ## Decided without you
 
-11 decision(s) the run made itself. Read them before `merge it`; each says how to undo it.
+12 decision(s) the run made itself. Read them before `merge it`; each says how to undo it.
 
 ### Questions up front (4)
 
@@ -50,7 +47,7 @@ Final gate note: no plan in this run changed the failing files — may be this m
   - why: technical: the judgment-tier builder already failed — INV-1: no third builder, parked for the Human
   - undo: replan it, or answer with a new approach and relaunch the run — the work is kept on park/cleanup-w1-781
 
-### Written a different way (3)
+### Written a different way (4)
 
 - plan 785 · plan file copied: plans/785-wave-one-validation-fixes.plan.md was on main but not on orch/cleanup-w1: the run copied it there (one commit) instead of asking
   - why: the plan was saved after the run branch was cut
@@ -59,6 +56,9 @@ Final gate note: no plan in this run changed the failing files — may be this m
   - why: the plan was saved after the run branch was cut
   - undo: nothing to undo: the same file as on main
 - plan 804 · plan file copied: plans/804-dropdowns-close-outside-quick-edit-multi-mark.plan.md was on main but not on orch/cleanup-w1: the run copied it there (one commit) instead of asking
+  - why: the plan was saved after the run branch was cut
+  - undo: nothing to undo: the same file as on main
+- plan 807 · plan file copied: plans/807-popup-lists-grow-popup-arrow-scroll-average.plan.md was on main but not on orch/cleanup-w1: the run copied it there (one commit) instead of asking
   - why: the plan was saved after the run branch was cut
   - undo: nothing to undo: the same file as on main
 
@@ -74,15 +74,16 @@ Final gate note: no plan in this run changed the failing files — may be this m
 | 785 Wave one validation fixes: add from the count search, cost box on phones, undo icon, metadata asks before leaving | merged | 0 | build | 20663b6 |  |
 | 787 Quick edit shows only the product's suppliers and scrolls on phones | merged | 0 | build | 29d1f34 |  |
 | 804 Dropdowns close on an outside click, and the quick edit prices every marked supplier | merged | 0 | build | 5538774 |  |
+| 807 Lists in popups grow the popup and scroll with arrows, and the quick edit averages marked suppliers | merged | 2 | build → judgment | b52b716 |  |
 
 ## Scorecard
 
-- Wall: 2366.3 min · gate passes: 13 · asks raised mid-run: 4
-- Minutes per state (summed over plans): parked 569.3 · queued 438.7 · building 241.3 · gate 96.3 · fixing 47.2 · checking 30.4 · merging 8.9 · asking 5.1
-- Checks left out (cached, skipped, not run, same tree): 10, about 3.6 min saved
-  - 804: pnpm run test:ci — 154.3 s
+- Wall: 2506.7 min · gate passes: 15 · asks raised mid-run: 4
+- Minutes per state (summed over plans): parked 569.3 · queued 438.7 · building 272.5 · gate 107.1 · fixing 95.7 · checking 30.9 · merging 10.3 · asking 5.1
+- Checks left out (cached, skipped, not run, same tree): 10, about 3.7 min saved
+  - 804: pnpm run test:ci — 155.2 s
   - final: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
-  - final: pnpm run build — 35.8 s
+  - final: pnpm run build — 39.4 s
   - final: pnpm run lint — 25.4 s
   - final: node scripts/override-check.mjs — 0.1 s
   - final: pnpm run lint:icons — 1 s
@@ -199,6 +200,17 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - D71 · 804 · none · behaviour: the supplier search input width is the longer of the typed text and the placeholder, in ch units, capped at the panel width — reverse: restore flex: 1 and min-width: 6rem in chip-search-dropdown.component.scss
 - D72 · 804 · none · seen: the 804-1 and 804-2 selectors (.warning-badge, the base-unit field lookup, app-header click) are unverified because the specs were not run; the browser run may need selector fixes
 - D73 · 804 · none · behaviour: several marked chips with different prices show an empty price box with the placeholder «מחירים שונים», so one price is never silently picked — reverse: show the first marked supplier's price
+- D74 · 807 · none · behaviour: with 2 or more suppliers marked, a typed price is held until Save and written only after the user says yes. Marking or unmarking a chip discards the typed price, and the box returns to the average — reverse: write to ownEdits_ on every keystroke as 804 did
+- D75 · 807 · none · behaviour: app-scroll-area carries its own chevron-up and chevron-down icon provider, so every popup shows the arrows in app and specs — reverse: remove the providers entry in scroll-area.component.ts and provide the icons in each spec
+- D76 · 807 · none · behaviour: the old 40dvh phone cap on the chip-search list was removed; the list's own 200px max height and the popup's growth now bound it — reverse: restore the @media block in chip-search-dropdown.component.scss
+- D77 · 807 · none · behaviour: dictionary key prices_differ replaced by price_average and confirm_price_all_marked — reverse: restore the old key and placeholder
+- D78 · 807 · none · behaviour: docs/brain/inventory.md regenerated with node scripts/inventory.mjs to clear the kit stale-inventory finding — reverse: git restore docs/brain/inventory.md
+- D79 · 807 · none · seen: scope-check against origin/orch/cleanup-w1 lists out-of-scope files (.claude/todo.md, docs/orchestrator/runs/lineage/*, plans/703…, server/routes/generic.js, and others) that I did not touch. They come from the run branch moving past my base, not from my diff
+- D80 · 807 · none · seen: worktree C:/coding projects/Cursor/foodVibe1.0-orch-cleanup-w1-807 is on a detached HEAD, not on feat/807-popup-lists-grow-popup — reverse: git switch feat/807-popup-lists-grow-popup
+- D81 · 807 · none · behaviour: the confirm opens whenever one typed price would be saved to 2 or more marked suppliers, also when their prices were already equal (the plan's user story: be asked before one price overwrites several) — reverse: in isSharedPriceSave_ (quick-edit-product-panel.component.ts) also require that the average was showing
+- D82 · 807 · none · behaviour: the chip-search's own .csd-box rule now looks like the custom-select field box (border-default, radius-md, bg-glass, 2.25rem, no focus ring), so the product form's category, supplier and allergen chip fields change look too — reverse: restore the old .csd-box values (border-strong, radius-sm, bg-pure, 2.5rem) in chip-search-dropdown.component.scss
+- D83 · 807 · none · behaviour: a popup card whose class sets a gap (the three AI popups) keeps that gapped column inside the new body (.modal-shell-body--column); other popups keep normal block flow — reverse: remove isColumnBody_ and the .modal-shell-body--column rule
+- D84 · 807 · none · seen: e2e/ui/787-1.spec.ts:50 checks that the card .quick-edit-product-modal scrolls itself (scrollHeight > clientHeight); after this plan the body (app-scroll-area .c-scroll-area) scrolls instead, so that line will fail; the fix is to evaluate on popup.locator('app-scroll-area .c-scroll-area') (the file is outside this plan's scope)
 
 ## Run notes
 
@@ -278,6 +290,18 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - 804: GATE: cached pnpm run test:ci — passed on the same files in plan 804
 - 804: the folder foodVibe1.0-orch-merge-cleanup-w1 was installed (root, scripts, server)
 - FINAL: same tree as plan 804's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch skipped
+- 807: decided without the Human: plan file copied: plans/807-popup-lists-grow-popup-arrow-scroll-average.plan.md was on main but not on orch/cleanup-w1: the run copied it there (one commit) instead of asking
+- 807: the folder foodVibe1.0-orch-cleanup-w1-807 was installed (root, scripts, server)
+- 807: builder left undone (round 0): e2e/ui/807-1.spec.ts: written, not run; e2e/ui/807-2.spec.ts: written, not run
+- 807: [ui] `e2e/ui/807-1.spec.ts`: phone width 390×700, recipe builder → open an ingredient's quick-edit popup → open: written, not run — checked by the run's [ui] step / the Human
+- 807: [ui] `e2e/ui/807-2.spec.ts`: quick edit with two suppliers priced 7 and 5, both marked → the price box shows 6 and: written, not run — checked by the run's [ui] step / the Human
+- 807: builder left undone (round 1): Fix the checker findings: none were provided, so there is nothing to fix; Rerun CHECKS, then commit and push: not started because no change was made
+- 807: escalated to a fresh judgment-tier builder (round 2): builder blocked: MODE: fix, ROUND: 1 was given without a FINDINGS block, so I cannot tell what to fix. Resend the task with the findings.
+- 807: builder left undone (round 2): [ui] e2e/ui/807-1.spec.ts (phone popup list inside the popup, no native scroll bar, arrow shows): written, not run; [ui] e2e/ui/807-2.spec.ts (7 and 5 marked -> 6 and «ממוצע»): written, not run
+- 807: [ui] `e2e/ui/807-1.spec.ts`: phone width 390×700, recipe builder → open an ingredient's quick-edit popup → open: written, not run — checked by the run's [ui] step / the Human
+- 807: [ui] `e2e/ui/807-2.spec.ts`: quick edit with two suppliers priced 7 and 5, both marked → the price box shows 6 and: written, not run — checked by the run's [ui] step / the Human
+- FINAL: same tree as plan 807's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch
+- make this a default? app-scroll-area carries its own chevron-up and chevron-down icon provider, so every popup shows the arrows in app and specs — reverse: remove the providers entry in scroll-area.component.ts and provid (trigger: destructive-action) — reply: default yes run-destructive-action
 
 ## Models per agent
 
@@ -297,6 +321,10 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - 787 reviewer: sonnet
 - 804 builder: sonnet
 - 804 reviewer: sonnet
+- 807 builder: sonnet
+- 807 builder fix: sonnet
+- 807 judgment builder: opus
+- 807 reviewer: sonnet
 
 ## What only the Human can do
 
@@ -311,38 +339,44 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 4. 779: `e2e/ui/779-1.spec.ts` — `/suppliers/list` with every `/api/v1/data/suppliers` request answered 500: the page — a [ui] card no script could check and the browser step was off; on a page not named
 5. 779: `e2e/ui/779-2.spec.ts` — `/inventory/list` with every `/api/v1/data/products` request answered 500: the same — a [ui] card no script could check and the browser step was off; on a page not named
 6. 780: `e2e/ui/780-1.spec.ts`: inventory list → open quick add product → type a name → press Cancel → the — a [ui] card no script could check and the browser step was off; on a page not named
-7. 779 A failed load says so and offers a retry, on every list: the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page
-8. 779 A failed load says so and offers a retry, on every list: Card: any list page with the server running normally · open it · the list loads as before; no error message
-9. 780 Cancel and X ask before throwing away changes, the same as Escape: Quick add product, AI recipe, new unit · type something, then press Cancel, then try the X · each time a
-10. 780 Cancel and X ask before throwing away changes, the same as Escape: the page with the delete button · press delete, then cancel · a confirmation appears and nothing is removed
-11. 780 Cancel and X ask before throwing away changes, the same as Escape: any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it
-12. 781 Dropdown lists open straight down and the page makes room; small menus never cut off: any form with a dropdown on a field near the bottom of the screen · open the dropdown · the page scrolls down a little and the whole list shows right under the field, as wide as the field; nothing opens above the field or to its side
-13. 781 Dropdown lists open straight down and the page makes room; small menus never cut off: The same, concretely: the base unit on the product form, and a unit on the last ingredient row of the
-14. 781 Dropdown lists open straight down and the page makes room; small menus never cut off: The same inside a popup: on the recipe builder, open the missing-prices box (the cost chip) and open its
-15. 781 Dropdown lists open straight down and the page makes room; small menus never cut off: any page with a small floating box · open it on a row near the top and on a row near the bottom of the screen · it is as wide as its text, sits right above or below the row, and is never cut off
-16. 781 Dropdown lists open straight down and the page makes room; small menus never cut off: The same, concretely: the product list's ⋮ on the first and on the last row, and the cook view's export
-17. 781 Dropdown lists open straight down and the page makes room; small menus never cut off: any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it
-18. 781 Dropdown lists open straight down and the page makes room; small menus never cut off: The same, concretely: Tab to a product row's ⋮, press Enter, press Escape — the ring is back on the ⋮.
-19. 782 Come back to where I was (leave-and-return everywhere): the stock count · from a no-match line press add new product · the product form opens with the name filled in, no confirm popup; save or back returns to the count with its numbers kept
-20. 782 Come back to where I was (leave-and-return everywhere): Recipe builder round trip: open a recipe with an incomplete product, change an amount, open the product's
-21. 782 Come back to where I was (leave-and-return everywhere): Dashboard round trips: on the dashboard press add product, then save · you are back on the dashboard. Do the
-22. 782 Come back to where I was (leave-and-return everywhere): Menu → designer: on a saved menu press the designer button, then save the design · you are back on the same menu, not the designs list.
-23. 782 Come back to where I was (leave-and-return everywhere): Venue edit from its page: open a venue's page, press edit, then cancel · you are back on that venue's page, not the venues list.
-24. 782 Come back to where I was (leave-and-return everywhere): Invoices → import: on the invoices list press scan new, then the back arrow · you are back on the invoices list.
-25. 783 Every popup and panel knows when it holds changes, and the last two line removals get an undo: New client, edit client, knowledge answer, new inquiry, a platform dialog · type something, then press
-26. 783 Every popup and panel knows when it holds changes, and the last two line removals get an undo: Recipe builder · open a product's quick edit inside an ingredient row, change the price, press Cancel · the
-27. 783 Every popup and panel knows when it holds changes, and the last two line removals get an undo: Metadata page · change a coefficient (or reorder AI models, or edit a logistics item) and press its
-28. 783 Every popup and panel knows when it holds changes, and the last two line removals get an undo: the page with the delete button · press delete, then cancel · a confirmation appears and nothing is removed
-29. 783 Every popup and panel knows when it holds changes, and the last two line removals get an undo: the form's page · change one field, then follow a link out of the page · a question asks whether to leave or stay
-30. 783 Every popup and panel knows when it holds changes, and the last two line removals get an undo: any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it
-31. 785 Wave one validation fixes: add from the count search, cost box on phones, undo icon, metadata asks before leaving: Stock count: search a name that does not exist, press «הוספת מוצר חדש», save the product · you are back on
-32. 785 Wave one validation fixes: add from the count search, cost box on phones, undo icon, metadata asks before leaving: Phone width, recipe builder: open the cost chip's missing-prices box · it is fully on screen, readable, rows
-33. 785 Wave one validation fixes: add from the count search, cost box on phones, undo icon, metadata asks before leaving: Cook view, edit mode: remove a prep step · the toast's undo button shows an undo icon and readable text.
-34. 785 Wave one validation fixes: add from the count search, cost box on phones, undo icon, metadata asks before leaving: Metadata page: in each section (coefficients, AI models, logistics items, staff stages, stations, section
-35. 787 Quick edit shows only the product's suppliers and scrolls on phones: Phone width: open a product's quick edit (popup and inline in a recipe row) · the body scrolls and Save is
-36. 787 Quick edit shows only the product's suppliers and scrolls on phones: any form with a dropdown on a field near the bottom of the screen · open the dropdown · the page scrolls down a little and the whole list shows right under the field, as wide as the field; nothing opens above the field or to its side
-37. 804 Dropdowns close on an outside click, and the quick edit prices every marked supplier: Quick edit (popup and inline in a recipe row): add a supplier from the search · its chip turns active
-38. 804 Dropdowns close on an outside click, and the quick edit prices every marked supplier: Open any dropdown in the app (product form, recipe builder, stock count, a popup) and click outside it · it
+7. 807: `e2e/ui/807-1.spec.ts`: phone width 390×700, recipe builder → open an ingredient's quick-edit popup → open — a [ui] card no script could check and the browser step was off; on a page not named
+8. 807: `e2e/ui/807-2.spec.ts`: quick edit with two suppliers priced 7 and 5, both marked → the price box shows 6 and — a [ui] card no script could check and the browser step was off; on a page not named
+9. 779 A failed load says so and offers a retry, on every list: the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page
+10. 779 A failed load says so and offers a retry, on every list: Card: any list page with the server running normally · open it · the list loads as before; no error message
+11. 780 Cancel and X ask before throwing away changes, the same as Escape: Quick add product, AI recipe, new unit · type something, then press Cancel, then try the X · each time a
+12. 780 Cancel and X ask before throwing away changes, the same as Escape: the page with the delete button · press delete, then cancel · a confirmation appears and nothing is removed
+13. 780 Cancel and X ask before throwing away changes, the same as Escape: any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it
+14. 781 Dropdown lists open straight down and the page makes room; small menus never cut off: any form with a dropdown on a field near the bottom of the screen · open the dropdown · the page scrolls down a little and the whole list shows right under the field, as wide as the field; nothing opens above the field or to its side
+15. 781 Dropdown lists open straight down and the page makes room; small menus never cut off: The same, concretely: the base unit on the product form, and a unit on the last ingredient row of the
+16. 781 Dropdown lists open straight down and the page makes room; small menus never cut off: The same inside a popup: on the recipe builder, open the missing-prices box (the cost chip) and open its
+17. 781 Dropdown lists open straight down and the page makes room; small menus never cut off: any page with a small floating box · open it on a row near the top and on a row near the bottom of the screen · it is as wide as its text, sits right above or below the row, and is never cut off
+18. 781 Dropdown lists open straight down and the page makes room; small menus never cut off: The same, concretely: the product list's ⋮ on the first and on the last row, and the cook view's export
+19. 781 Dropdown lists open straight down and the page makes room; small menus never cut off: any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it
+20. 781 Dropdown lists open straight down and the page makes room; small menus never cut off: The same, concretely: Tab to a product row's ⋮, press Enter, press Escape — the ring is back on the ⋮.
+21. 782 Come back to where I was (leave-and-return everywhere): the stock count · from a no-match line press add new product · the product form opens with the name filled in, no confirm popup; save or back returns to the count with its numbers kept
+22. 782 Come back to where I was (leave-and-return everywhere): Recipe builder round trip: open a recipe with an incomplete product, change an amount, open the product's
+23. 782 Come back to where I was (leave-and-return everywhere): Dashboard round trips: on the dashboard press add product, then save · you are back on the dashboard. Do the
+24. 782 Come back to where I was (leave-and-return everywhere): Menu → designer: on a saved menu press the designer button, then save the design · you are back on the same menu, not the designs list.
+25. 782 Come back to where I was (leave-and-return everywhere): Venue edit from its page: open a venue's page, press edit, then cancel · you are back on that venue's page, not the venues list.
+26. 782 Come back to where I was (leave-and-return everywhere): Invoices → import: on the invoices list press scan new, then the back arrow · you are back on the invoices list.
+27. 783 Every popup and panel knows when it holds changes, and the last two line removals get an undo: New client, edit client, knowledge answer, new inquiry, a platform dialog · type something, then press
+28. 783 Every popup and panel knows when it holds changes, and the last two line removals get an undo: Recipe builder · open a product's quick edit inside an ingredient row, change the price, press Cancel · the
+29. 783 Every popup and panel knows when it holds changes, and the last two line removals get an undo: Metadata page · change a coefficient (or reorder AI models, or edit a logistics item) and press its
+30. 783 Every popup and panel knows when it holds changes, and the last two line removals get an undo: the page with the delete button · press delete, then cancel · a confirmation appears and nothing is removed
+31. 783 Every popup and panel knows when it holds changes, and the last two line removals get an undo: the form's page · change one field, then follow a link out of the page · a question asks whether to leave or stay
+32. 783 Every popup and panel knows when it holds changes, and the last two line removals get an undo: any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it
+33. 785 Wave one validation fixes: add from the count search, cost box on phones, undo icon, metadata asks before leaving: Stock count: search a name that does not exist, press «הוספת מוצר חדש», save the product · you are back on
+34. 785 Wave one validation fixes: add from the count search, cost box on phones, undo icon, metadata asks before leaving: Phone width, recipe builder: open the cost chip's missing-prices box · it is fully on screen, readable, rows
+35. 785 Wave one validation fixes: add from the count search, cost box on phones, undo icon, metadata asks before leaving: Cook view, edit mode: remove a prep step · the toast's undo button shows an undo icon and readable text.
+36. 785 Wave one validation fixes: add from the count search, cost box on phones, undo icon, metadata asks before leaving: Metadata page: in each section (coefficients, AI models, logistics items, staff stages, stations, section
+37. 787 Quick edit shows only the product's suppliers and scrolls on phones: Phone width: open a product's quick edit (popup and inline in a recipe row) · the body scrolls and Save is
+38. 787 Quick edit shows only the product's suppliers and scrolls on phones: any form with a dropdown on a field near the bottom of the screen · open the dropdown · the page scrolls down a little and the whole list shows right under the field, as wide as the field; nothing opens above the field or to its side
+39. 804 Dropdowns close on an outside click, and the quick edit prices every marked supplier: Quick edit (popup and inline in a recipe row): add a supplier from the search · its chip turns active
+40. 804 Dropdowns close on an outside click, and the quick edit prices every marked supplier: Open any dropdown in the app (product form, recipe builder, stock count, a popup) and click outside it · it
+41. 807 Lists in popups grow the popup and scroll with arrows, and the quick edit averages marked suppliers: Quick edit (popup and inline): «ספק» looks like «קטגוריה», beside it, same width; a long supplier name wraps
+42. 807 Lists in popups grow the popup and scroll with arrows, and the quick edit averages marked suppliers: Any popup with a list near its bottom, on a phone: the popup grows, no list hangs outside, scrolling shows
+43. 807 Lists in popups grow the popup and scroll with arrows, and the quick edit averages marked suppliers: any form with a dropdown on a field near the bottom of the screen · open the dropdown · the page scrolls down a little and the whole list shows right under the field, as wide as the field; nothing opens above the field or to its side
+44. 807 Lists in popups grow the popup and scroll with arrows, and the quick edit averages marked suppliers: the quick edit with two marked suppliers · type a new price, save, then cancel the question · a confirmation appears and no supplier's price is changed
 
 - Review and merge the run branch (PowerShell, one line each):
 
@@ -353,4 +387,4 @@ gh pr create --base main --head orch/cleanup-w1 --title "Orchestrator run cleanu
 
 Context added by learning: 3.8k chars across 6 roles
 
-Trend (last 3 runs): ✗ per plan 0 → 0 → - · fix rounds per plan 1 → 0 → 0.13 · parked 0 → 0 → 0
+Trend (last 3 runs): ✗ per plan 0 → 0 → - · fix rounds per plan 1 → 0 → 0.33 · parked 0 → 0 → 0
