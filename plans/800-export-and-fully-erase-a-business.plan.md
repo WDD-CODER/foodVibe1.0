@@ -59,6 +59,7 @@ server/test/ai-voice-transcribe.test.js
 server/test/files-route.test.js
 server/test/retention.test.js
 docs/workflow-kit/manifest.json
+docs/brain/component-families.md
 ```
 
 ## Read Scope

@@ -42,7 +42,7 @@ describe('PUT /admin/businesses/:id/platform', () => {
     expect((await request(app).get('/api/v1/data/requests').set(as(OWNER))).status).toBe(200)
     const res = await put({ modules: ['events'], reason: 'pilot scope' })
     expect(res.status).toBe(200)
-    expect(res.body).toEqual({ ok: true, modules: ['events'], aiMonthlyTokenCap: null, aiPrivate: false })
+    expect(res.body).toEqual({ ok: true, modules: ['events'], aiMonthlyTokenCap: null, aiMonthlyCalls: null, aiPrivate: false })
     const doc = await stored()
     expect(doc.modules).toEqual(['events'])
     expect(doc.platformHistory).toHaveLength(1)
@@ -51,6 +51,32 @@ describe('PUT /admin/businesses/:id/platform', () => {
     const next = await request(app).get('/api/v1/data/requests').set(as(OWNER))
     expect(next.status).toBe(403)
     expect(next.body).toEqual({ error: 'MODULE_OFF', module: 'frontdesk' })
+  })
+
+  it('platform write sets aiMonthlyCalls, null clears it, history row written', async () => {
+    const res = await put({ aiMonthlyCalls: 40, reason: 'bigger kitchen' })
+    expect(res.status).toBe(200)
+    expect(res.body.aiMonthlyCalls).toBe(40)
+    expect((await stored()).aiMonthlyCalls).toBe(40)
+    const cleared = await put({ aiMonthlyCalls: null, reason: 'back to default' })
+    expect(cleared.status).toBe(200)
+    expect('aiMonthlyCalls' in (await stored())).toBe(false)
+    const doc = await stored()
+    expect(doc.platformHistory[0].changes).toEqual([{ field: 'aiMonthlyCalls', from: '', to: '40' }])
+    expect(doc.platformHistory[1].changes).toEqual([{ field: 'aiMonthlyCalls', from: '40', to: '' }])
+    expect((await put({ aiMonthlyCalls: 100001, reason: 'too much' })).status).toBe(400)
+    expect((await put({ aiMonthlyCalls: -1, reason: 'negative' })).status).toBe(400)
+  })
+
+  it('GET /businesses rows carry aiMonthlyCalls and aiCallsThisMonth', async () => {
+    const period = jerusalemDate(Date.now()).slice(0, 7)
+    await testDb().collection('businesses').updateOne({ _id: 'bA' }, { $set: { aiMonthlyCalls: 40, aiMonthPeriod: period, aiMonthUsed: 7 } })
+    await testDb().collection('businesses').updateOne({ _id: 'bBoss' }, { $set: { aiMonthPeriod: '2020-01', aiMonthUsed: 9 } })
+    const res = await request(app).get('/api/v1/admin/businesses').set(as(ADMIN))
+    expect(res.status).toBe(200)
+    const a = res.body.rows.find(r => r._id === 'bA')
+    expect(a).toMatchObject({ aiMonthlyCalls: 40, aiCallsThisMonth: 7 })
+    expect(res.body.rows.find(r => r._id === 'bBoss')).toMatchObject({ aiMonthlyCalls: null, aiCallsThisMonth: 0 })
   })
 
   it('stores the cap, removes it on null, and stores aiPrivate', async () => {

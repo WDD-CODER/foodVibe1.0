@@ -90,6 +90,7 @@ server/test/modules-registry.test.js
 server/test/price-list-prompt.test.js
 server/test/product-import-route.test.js
 docs/workflow-kit/manifest.json
+server/test/admin-businesses.test.js
 ```
 
 ## Read Scope
@@ -110,7 +111,7 @@ append the path to the scope block above and retry.
 - INV-1: preserves — the number is written only by `requirePlatformAdmin` routes; an owner or staff member can read the business's own counts but never change them; the platform admin acting in a business is still never counted. No money field or per-employee data is involved.
 
 ## Reuse Check
-- `reserveBusinessCall` / `refundBusinessCall` / `businessAllowanceOf` / `INVOICE_SCAN_FEATURES` in `server/services/ai-allowance.js` — family: ai-cap — rung: 3 — why: the business twin of the existing per-user reserve, in the same file and called at the same point in `callGemini`; no new file.
+- `reserveBusinessCall` — family: ai-cap — rung: 3 — why: with `refundBusinessCall`, `businessAllowanceOf` and `INVOICE_SCAN_FEATURES` in `server/services/ai-allowance.js`; the business twin of the existing per-user reserve, in the same file and called at the same point in `callGemini`; no new file.
 - message keys by scope in `ai-error.util.ts` — family: feedback — rung: 2 — why: extends `aiBudgetMessage` / `aiCapErrorKey`; no second helper.
 
 ## Adopt Check
@@ -169,11 +170,11 @@ line or file this plan names was removed, renamed or rewritten).
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Give every business a monthly AI number with a default of 300 that both sides read — constants and Zod fields — `AI_BUSINESS_DEFAULT_MONTHLY_CALLS`, `aiMonthlyCalls`, `aiMonthPeriod`, `aiMonthUsed` on the business, `aiMonthlyCalls` in the platform body and its "at least one" rule — shared/schemas/ai-allowance.schema.ts, shared/schemas/entities/business.schema.ts, shared/schemas/modules.ts, server/generated/schemas/ai-allowance.schema.js
-- [ ] A2: Count regular AI calls against the business each month and refuse the next one before the model is called, leaving invoice scans out — atomic reserve with month roll-over and refund, the one frozen scan list beside it, the scan mark on usage rows, per-user rule kept for calls with no business, `scope` and `renewsOn` in the 402 — server/services/ai-allowance.js, server/services/gemini-client.js, server/services/ai-usage.js, server/routes/ai.js
-- [ ] A3: Prove the counting, the scan separation and the switch-over with tests — default 300, 301st refused with no fetch, new month restarts at zero (clock passed in), five parallel calls at allowance 2 reach the model twice, 502 refunded, platform admin and database-error cases, old lifetime counter at 100 still works in a business, no-business user keeps the old rule, an owner cannot change the number through business settings, the scan cases named in Done-when; existing per-user tests that call with a business get a no-business user or the new holder — server/test/ai-business-allowance.test.js, server/test/ai-allowance.test.js
-- [ ] A4: Let the platform admin set each business's monthly number and read it back — additive edits to three blocks of admin.js only: the `GET /businesses` row builder (two fields), `platformChangesOf` (one more field) and the `PUT /businesses/:id/platform` handler (destructure, set or unset, history); tests for set, null clears, history row, row fields — server/routes/admin.js, server/test/admin-platform.test.js
-- [ ] A5: Show the right message when the regular calls run out — `mine` with scope business and renewal date on the usage answer, message keys chosen by scope, the two dictionary keys; spec for the util — server/routes/ai.js, src/app/core/utils/ai-error.util.ts, src/app/core/utils/ai-error.util.spec.ts, public/assets/data/dictionary.json
+- [x] A1: Give every business a monthly AI number with a default of 300 that both sides read — constants and Zod fields — `AI_BUSINESS_DEFAULT_MONTHLY_CALLS`, `aiMonthlyCalls`, `aiMonthPeriod`, `aiMonthUsed` on the business, `aiMonthlyCalls` in the platform body and its "at least one" rule — shared/schemas/ai-allowance.schema.ts, shared/schemas/entities/business.schema.ts, shared/schemas/modules.ts, server/generated/schemas/ai-allowance.schema.js
+- [x] A2: Count regular AI calls against the business each month and refuse the next one before the model is called, leaving invoice scans out — atomic reserve with month roll-over and refund, the one frozen scan list beside it, the scan mark on usage rows, per-user rule kept for calls with no business, `scope` and `renewsOn` in the 402 — server/services/ai-allowance.js, server/services/gemini-client.js, server/services/ai-usage.js, server/routes/ai.js
+- [x] A3: Prove the counting, the scan separation and the switch-over with tests — default 300, 301st refused with no fetch, new month restarts at zero (clock passed in), five parallel calls at allowance 2 reach the model twice, 502 refunded, platform admin and database-error cases, old lifetime counter at 100 still works in a business, no-business user keeps the old rule, an owner cannot change the number through business settings, the scan cases named in Done-when; existing per-user tests that call with a business get a no-business user or the new holder — server/test/ai-business-allowance.test.js, server/test/ai-allowance.test.js
+- [x] A4: Let the platform admin set each business's monthly number and read it back — additive edits to three blocks of admin.js only: the `GET /businesses` row builder (two fields), `platformChangesOf` (one more field) and the `PUT /businesses/:id/platform` handler (destructure, set or unset, history); tests for set, null clears, history row, row fields — server/routes/admin.js, server/test/admin-platform.test.js
+- [x] A5: Show the right message when the regular calls run out — `mine` with scope business and renewal date on the usage answer, message keys chosen by scope, the two dictionary keys; spec for the util — server/routes/ai.js, src/app/core/utils/ai-error.util.ts, src/app/core/utils/ai-error.util.spec.ts, public/assets/data/dictionary.json
 
 ## What happens when
 - Two staff members fire AI with one call left: the atomic update lets exactly one through; the other gets the 402 and the message.
@@ -214,3 +215,6 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 
 ## Execution Notes
 - Program: pilot-readiness wave 1, run 1a. Source: audit-P.md P-10. Decisions: Human 2026-12-02.
+- Evidence: pnpm run build -> 0; pnpm run lint -> 0; pnpm run test:ci -> 3321 of 3321 SUCCESS; vitest ai-business-allowance (19), ai-allowance (30), admin-platform (22) -> pass; scope-check --arch ok, --reuse ok; override-check, breadcrumbs-check, lint:icons, lint:no-native-select -> exit 0.
+- pnpm run test:server -> 2353 pass, 1 fail: server/test/admin-businesses.test.js "returns exactly the allowed keys". Approved by the advisor (`approved: server/test/admin-businesses.test.js`); both new keys added to EXPECTED_KEYS; rerun below.
+- Existing per-user tests in ai-allowance.test.js now use businessId '__platform__' (a user with no real business keeps the lifetime rule).
