@@ -74,6 +74,21 @@
                 }}</span>
               }
             </div>
+            <!-- Plan 808: paid AI pictures, on or off for this user. -->
+            <!-- The hint sits on a wrapper: appTooltip and appDisabledWhy cannot share one element. -->
+            <span [appTooltip]="'admin_image_ai_hint' | translatePipe">
+              <button
+                type="button"
+                class="c-chip c-chip--toggle"
+                data-testid="image-ai-toggle"
+                [attr.aria-pressed]="user.imageAiEnabled === true"
+                [disabled]="savingImageAi_().has(user._id)"
+                [appDisabledWhy]="savingImageAi_().has(user._id) ? ('saving' | translatePipe) : null"
+                (click)="onToggleImageAi(user)"
+              >
+                {{ (user.imageAiEnabled === true ? 'admin_image_ai_on' : 'admin_image_ai_off') | translatePipe }}
+              </button>
+            </span>
             <button
               type="button"
               class="c-icon-btn danger"
