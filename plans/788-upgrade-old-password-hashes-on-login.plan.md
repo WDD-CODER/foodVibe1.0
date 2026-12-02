@@ -113,11 +113,11 @@ line or file this plan names was removed, renamed or rewritten).
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Make a legacy login re-store the password in the current salted format so old weak hashes disappear as people sign in — one shared derivation function, upgrade after a successful check only, guarded write, failure logged and ignored — server/routes/auth.js
-- [ ] A2: Prove the upgrade works and never fires on a wrong password — legacy user upgraded, second login uses the new format, wrong password fails and leaves the value alone — server/test/auth-legacy-hash.test.js
-- [ ] A3: Give the operator a read-only count of users still on the old format — one line with a number only, no names or hashes, no write option — server/scripts/count-legacy-password-hashes.js, server/test/count-legacy-password-hashes.test.js
-- [ ] A4: Document the count command and list the script in the server folder map — server/breadcrumbs.md, docs/security-go-live.md
-- [ ] A5: Run the checks and fix what they report within scope — server tests named in Done-when, `pnpm run build`, the security grep, the log query — (no new files)
+- [x] A1: Make a legacy login re-store the password in the current salted format so old weak hashes disappear as people sign in — one shared derivation function, upgrade after a successful check only, guarded write, failure logged and ignored — server/routes/auth.js
+- [x] A2: Prove the upgrade works and never fires on a wrong password — legacy user upgraded, second login uses the new format, wrong password fails and leaves the value alone — server/test/auth-legacy-hash.test.js
+- [x] A3: Give the operator a read-only count of users still on the old format — one line with a number only, no names or hashes, no write option — server/scripts/count-legacy-password-hashes.js, server/test/count-legacy-password-hashes.test.js
+- [x] A4: Document the count command and list the script in the server folder map — server/breadcrumbs.md, docs/security-go-live.md
+- [x] A5: Run the checks and fix what they report within scope — server tests named in Done-when, `pnpm run build`, the security grep, the log query — (no new files)
 
 ## Technical Considerations
 - Dependencies: `server/routes/auth.js` login block and `verifyPbkdf2`; `server/models/user.model.js` (field unchanged). Sign-up, refresh, guest and team-add are not touched (sign-up and team-add keep storing the browser's `salt:hash`; refresh and guest never read a password; guest stores `passwordHash: null`).
@@ -142,3 +142,4 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 ## Execution Notes
 - Program: pilot-readiness wave 1, run 1a. Source: audit-P.md (password storage review). Decisions: Human 2026-12-02.
 - Decision (Human, 2026-12-02): standing rule 17 stays; slim version only (lazy upgrade at login, read-only count script, tests); full scrypt move, server-side sign-up rules and rejecting the legacy format are "after the pilot".
+- Evidence: vitest auth-legacy-hash, count-legacy-password-hashes, auth-business -> 3 files, 18 tests pass.

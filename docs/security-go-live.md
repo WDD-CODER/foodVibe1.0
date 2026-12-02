@@ -115,6 +115,12 @@ Make one existing user the platform admin on the live app (plan 737). Nothing el
 
 To take it away, run the same commands with `--off` (dry run, then `--off --write`). Every write adds a row to the user's `platformAdminHistory` (`at`, `on`, `by: 'script'`). The output names the user id only, never the email or the name. A refusal (no user, more than one user, a removed user, a user changed meanwhile) writes nothing and exits 1.
 
+### Old password hashes still in the database
+Since plan 788, a user whose stored password is the old unsalted SHA-256 is upgraded to the salted format at their next successful login. The read-only count script shows how many users still hold the old format (it prints `LEGACY_PASSWORD_HASHES: <count>` and nothing else; it writes nothing):
+
+    node server/scripts/count-legacy-password-hashes.js --target=local
+    node server/scripts/count-legacy-password-hashes.js --target=atlas --confirm-host=<host>
+
 ### Logging
 - Phones, names and tokens are never written to logs or to the script's output.
 
