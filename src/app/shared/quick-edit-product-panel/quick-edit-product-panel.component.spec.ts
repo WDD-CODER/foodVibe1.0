@@ -239,18 +239,41 @@ describe('QuickEditProductPanelComponent suppliers (plan 787)', () => {
     expect(root().querySelector('app-chip-search-dropdown .chipe')).toBeNull()
   })
 
-  it('one chip at a time is marked, the box shows its price, and a second click clears the mark', async () => {
+  it('several chips can be marked; differing prices leave the box empty, a second click clears a mark', async () => {
     open([src('a', 4), src('b', 5)])
     await mark('בני')
     expect(markedNames()).toEqual(['בני'])
     expect(priceBox().value).toBe('5')
     expect(fixture.componentInstance.hasChanges()).withContext('marking counts as a change').toBeTrue()
     await mark('אבי')
-    expect(markedNames()).toEqual(['אבי'])
-    expect(priceBox().value).toBe('4')
+    expect(markedNames()).toEqual(['אבי', 'בני'])
+    expect(priceBox().value).toBe('')
+    expect(priceBox().placeholder).toBe('prices_differ')
     await mark('אבי')
+    expect(markedNames()).toEqual(['בני'])
+    expect(priceBox().value).toBe('5')
+    await mark('בני')
     expect(markedNames()).toEqual([])
     expect(fixture.componentInstance.hasChanges()).toBeFalse()
+  })
+
+  it('with two chips marked, a typed price is saved to both and unmarked suppliers keep theirs', async () => {
+    open([src('a', 4), src('b', 5), src('c', 6)])
+    await mark('אבי')
+    await mark('בני')
+    await typePrice('8')
+    expect(prices(await save())).toEqual([
+      ['a', 8],
+      ['b', 8],
+      ['c', 6]
+    ])
+  })
+
+  it('marked chips with equal prices show that price', async () => {
+    open([src('a', 4), src('b', 4)])
+    await mark('אבי')
+    await mark('בני')
+    expect(priceBox().value).toBe('4')
   })
 
   it('marking a chip then saving writes the price to that supplier only', async () => {
@@ -299,7 +322,7 @@ describe('QuickEditProductPanelComponent suppliers (plan 787)', () => {
     open([src('a', 4)])
     await pick('בני')
     expect(chipNames()).toEqual(['אבי', 'בני'])
-    expect(markedNames()).toEqual([])
+    expect(markedNames()).withContext('a supplier picked from the search is marked at once').toEqual(['בני'])
     expect(fixture.componentInstance.hasChanges()).toBeTrue()
     expect(prices(await save())).toEqual([
       ['a', 4],
@@ -330,7 +353,7 @@ describe('QuickEditProductPanelComponent suppliers (plan 787)', () => {
     open([src('a', 4), src('b', 5)])
     await pick('בני')
     await pick('בני')
-    expect(fixture.componentInstance.hasChanges()).toBeFalse()
+    expect(markedNames()).withContext('a re-added supplier is marked at once').toEqual(['בני'])
     expect(prices(await save())).toEqual([
       ['a', 4],
       ['b', 5]

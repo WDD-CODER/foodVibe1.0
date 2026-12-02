@@ -42,9 +42,17 @@ describe('ClickOutSideDirective', () => {
 
     // 2. סימולציית לחיצה על אלמנט שמחוץ לדירקטיבה
     const outsideButton = fixture.nativeElement.querySelector('#outside')
-    outsideButton.click()
+    outsideButton.dispatchEvent(new Event('pointerdown', { bubbles: true }))
 
     // 3. וידוא שהאירוע נורה
+    expect(component.onOut).toHaveBeenCalled()
+  })
+
+  it('still emits when a popup stops the event on its way up (modal shell)', () => {
+    spyOn(component, 'onOut')
+    const outsideButton = fixture.nativeElement.querySelector('#outside') as HTMLElement
+    outsideButton.addEventListener('pointerdown', (e) => e.stopPropagation())
+    outsideButton.dispatchEvent(new Event('pointerdown', { bubbles: true }))
     expect(component.onOut).toHaveBeenCalled()
   })
 
@@ -53,7 +61,7 @@ describe('ClickOutSideDirective', () => {
 
     // סימולציית לחיצה בתוך האלמנט שעליו הדירקטיבה
     const insideSpan = fixture.nativeElement.querySelector('#inside')
-    insideSpan.click()
+    insideSpan.dispatchEvent(new Event('pointerdown', { bubbles: true }))
 
     // וידוא שהאירוע לא נורה
     expect(component.onOut).not.toHaveBeenCalled()

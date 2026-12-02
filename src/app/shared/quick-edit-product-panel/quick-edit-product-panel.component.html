@@ -54,6 +54,7 @@
           [class.input--highlight]="tier() === 'incomplete'"
           min="0"
           step="0.01"
+          [placeholder]="price_() === null ? ('prices_differ' | translatePipe) : ''"
           [ngModel]="price_()"
           (ngModelChange)="onPriceInput($any($event))"
           (keydown.enter)="$event.preventDefault(); onSave()"
@@ -80,8 +81,8 @@
     @if (ownSuppliers_().length) {
       <div class="c-chip-group" role="group" [attr.aria-label]="'supplier' | translatePipe">
         @for (s of ownSuppliers_(); track s._id) {
-          <label class="c-chip c-chip--toggle">
-            <input type="checkbox" [checked]="focusId_() === s._id" (change)="onMarkSupplier(s._id)" />
+          <label class="c-chip c-chip--toggle" [class.is-on]="focusIds_().includes(s._id)">
+            <input type="checkbox" [checked]="focusIds_().includes(s._id)" (change)="onMarkSupplier(s._id)" />
             <span>{{ s.nameHebrew }}</span>
           </label>
         }

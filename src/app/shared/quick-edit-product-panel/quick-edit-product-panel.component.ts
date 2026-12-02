@@ -77,8 +77,8 @@ export class QuickEditProductPanelComponent {
   protected name = signal('')
   protected baseUnit_ = signal('')
   protected category = signal('')
-  /** What the price box shows: the marked supplier's price, or the general price when no chip is marked. */
-  protected price_ = signal(0)
+  /** What the price box shows: the marked suppliers' shared price, the general price when none is marked, null (empty) when marked prices differ. */
+  protected price_ = signal<number | null>(0)
   protected selectedSupplierIds_ = signal<string[]>([])
   protected error_ = signal<string | null>(null)
   protected isSubmitting_ = signal(false)
@@ -89,8 +89,8 @@ export class QuickEditProductPanelComponent {
   /** True once the fields were filled from the product (plan 785): before that the required input must not be read. */
   private readonly isFilled_ = signal(false)
 
-  /** The marked supplier chip (plan 787): the price box shows and saves its price; null = the general price. */
-  protected focusId_ = signal<string | null>(null)
+  /** The marked supplier chips (plans 787, 804): the typed price is saved to each of them; none = the general price. */
+  protected focusIds_ = signal<string[]>([])
   /** Prices typed per supplier, only those that differ from the saved one. */
   private readonly ownEdits_ = signal<Record<string, number>>({})
   /** The general price typed with no chip marked; null while it is as loaded. */
@@ -112,7 +112,7 @@ export class QuickEditProductPanelComponent {
       this.baseUnit_() !== (p.baseUnit ?? '') ||
       this.category() !== (p.categories?.[0] ?? '') ||
       suppliersSorted !== originalSuppliersSorted ||
-      this.focusId_() !== null ||
+      this.focusIds_().length > 0 ||
       this.generalEdit_() !== null ||
       this.selectedSupplierIds_().some((id) => id in this.ownEdits_())
     )
@@ -146,7 +146,7 @@ export class QuickEditProductPanelComponent {
       this.baseUnit_.set(p.baseUnit ?? '')
       this.category.set(p.categories?.[0] ?? '')
       this.price_.set(this.loadedGeneralPrice_(p))
-      this.focusId_.set(null)
+      this.focusIds_.set([])
       this.ownEdits_.set({})
       this.generalEdit_.set(null)
       this.selectedSupplierIds_.set([...getSupplierIds(p)])
@@ -171,21 +171,26 @@ export class QuickEditProductPanelComponent {
     })
   }
 
-  /** Mark a supplier chip to price it; the marked chip again clears the mark (back to the general price). */
+  /** Mark or unmark a supplier chip; any number can be marked, none marked = the general price. */
   protected onMarkSupplier(id: string): void {
-    this.mark_(this.focusId_() === id ? null : id)
+    this.focusIds_.update((ids) => (ids.includes(id) ? ids.filter((other) => other !== id) : [...ids, id]))
+    this.showPrice_()
   }
 
-  protected onPriceInput(value: number): void {
-    this.price_.set(value)
+  protected onPriceInput(value: number | null): void {
     const price = Math.max(0, Number(value) || 0)
-    const id = this.focusId_()
-    if (!id) {
+    this.price_.set(value === null ? null : price)
+    const ids = this.focusIds_()
+    if (!ids.length) {
       this.generalEdit_.set(price === this.loadedGeneralPrice_(this.product()) ? null : price)
       return
     }
-    const { [id]: _drop, ...rest } = this.ownEdits_()
-    this.ownEdits_.set(price === this.savedSupplierPrice_(id) ? rest : { ...rest, [id]: price })
+    const edits = { ...this.ownEdits_() }
+    for (const id of ids) {
+      if (price === this.savedSupplierPrice_(id)) delete edits[id]
+      else edits[id] = price
+    }
+    this.ownEdits_.set(edits)
   }
 
   /** A pick in the search field: a supplier the product has is removed (its mark clears), any other is added. */
@@ -194,8 +199,11 @@ export class QuickEditProductPanelComponent {
       this.addSupplier_(id)
       return
     }
-    if (this.focusId_() === id) this.mark_(null)
     this.selectedSupplierIds_.update((ids) => ids.filter((other) => other !== id))
+    if (this.focusIds_().includes(id)) {
+      this.focusIds_.update((ids) => ids.filter((other) => other !== id))
+      this.showPrice_()
+    }
   }
 
   /** «Add new supplier», as on the product page: the shared flow, then the new supplier joins the product. */
@@ -204,17 +212,22 @@ export class QuickEditProductPanelComponent {
     if (supplier?._id) this.addSupplier_(supplier._id)
   }
 
+  /** A supplier joins the product and is marked at once. */
   private addSupplier_(id: string): void {
     this.selectedSupplierIds_.update((ids) => (ids.includes(id) ? ids : [...ids, id]))
+    this.focusIds_.update((ids) => (ids.includes(id) ? ids : [...ids, id]))
+    this.showPrice_()
   }
 
-  private mark_(id: string | null): void {
-    this.focusId_.set(id)
-    this.price_.set(
-      id
-        ? (this.ownEdits_()[id] ?? this.savedSupplierPrice_(id))
-        : (this.generalEdit_() ?? this.loadedGeneralPrice_(this.product()))
-    )
+  /** Price box for the current marks: the shared price, or empty when the marked prices differ. */
+  private showPrice_(): void {
+    const ids = this.focusIds_()
+    if (!ids.length) {
+      this.price_.set(this.generalEdit_() ?? this.loadedGeneralPrice_(this.product()))
+      return
+    }
+    const prices = new Set(ids.map((id) => this.ownEdits_()[id] ?? this.savedSupplierPrice_(id)))
+    this.price_.set(prices.size === 1 ? [...prices][0] : null)
   }
 
   private savedSupplierPrice_(id: string): number {
