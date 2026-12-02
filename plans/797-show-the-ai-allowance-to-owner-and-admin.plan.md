@@ -54,6 +54,8 @@ src/app/core/utils/gemini-usage.util.ts
 src/app/core/utils/gemini-usage.util.spec.ts
 public/assets/data/dictionary.json
 e2e/ui/**
+src/app/pages/settings/settings.page.spec.ts
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
