@@ -1,18 +1,16 @@
 # Orchestrator run cleanup-w1
 
-Run branch: `orch/cleanup-w1` (from `origin/main` at bbad7a4) · started 2026-11-30T17:08:39.598Z · finished 2026-12-02T10:56:56.352Z
-Result: 9 merged, 0 parked, skipped or left out, 9 in the run (counted from git and status.json).
-`main` untouched: NO — origin/main is 74b78a1.
+Run branch: `orch/cleanup-w1` (from `origin/main` at bbad7a4) · started 2026-11-30T17:08:39.598Z · finished 2026-12-02T12:26:19.331Z
+Result: 9 merged, 2 parked, skipped or left out, 11 in the run (counted from git and status.json).
+`main` untouched: NO — origin/main is 2963f0d.
 
 ## Stops
 
 - attempt 6 · 2026-12-02T08:47:10.595Z · final gate failed: pnpm run test:ci — Chrome Headless 158.0.0.0 (Windows 10): Executed 1424 of 3460 (1 FAILED) DISCONNECTED (1 min 31.43 secs / 1 min 4.222 secs) / Chrome Headless 158.0.0.0 (Windows 10) StockCountComponent plan 651 (d) the unit dropdown ends with the add-unit option, which opens the creator and selects the new unit FAILED / Error: Timeout - Async function did not complete within 5000ms (set by jasmine.DEFAULT_TIMEOUT_INTERVAL) — no plan in this run changed the failing files — may be this machine (try the same command on the run's base commit)
 
-Final gate: ok (attempt 1)
-
 ## Decided without you
 
-12 decision(s) the run made itself. Read them before `merge it`; each says how to undo it.
+13 decision(s) the run made itself. Read them before `merge it`; each says how to undo it.
 
 ### Questions up front (4)
 
@@ -47,7 +45,7 @@ Final gate: ok (attempt 1)
   - why: technical: the judgment-tier builder already failed — INV-1: no third builder, parked for the Human
   - undo: replan it, or answer with a new approach and relaunch the run — the work is kept on park/cleanup-w1-781
 
-### Written a different way (4)
+### Written a different way (5)
 
 - plan 785 · plan file copied: plans/785-wave-one-validation-fixes.plan.md was on main but not on orch/cleanup-w1: the run copied it there (one commit) instead of asking
   - why: the plan was saved after the run branch was cut
@@ -59,6 +57,9 @@ Final gate: ok (attempt 1)
   - why: the plan was saved after the run branch was cut
   - undo: nothing to undo: the same file as on main
 - plan 807 · plan file copied: plans/807-popup-lists-grow-popup-arrow-scroll-average.plan.md was on main but not on orch/cleanup-w1: the run copied it there (one commit) instead of asking
+  - why: the plan was saved after the run branch was cut
+  - undo: nothing to undo: the same file as on main
+- plan 809 · plan file copied: plans/809-quick-edit-confirm-on-leave-five-rows-locked-average.plan.md was on main but not on orch/cleanup-w1: the run copied it there (one commit) instead of asking
   - why: the plan was saved after the run branch was cut
   - undo: nothing to undo: the same file as on main
 
@@ -74,16 +75,18 @@ Final gate: ok (attempt 1)
 | 785 Wave one validation fixes: add from the count search, cost box on phones, undo icon, metadata asks before leaving | merged | 0 | build | 20663b6 |  |
 | 787 Quick edit shows only the product's suppliers and scrolls on phones | merged | 0 | build | 29d1f34 |  |
 | 804 Dropdowns close on an outside click, and the quick edit prices every marked supplier | merged | 0 | build | 5538774 |  |
+| 805  | skipped | 0 |  |  | depends on parked 809 |
 | 807 Lists in popups grow the popup and scroll with arrows, and the quick edit averages marked suppliers | merged | 2 | build → judgment | b52b716 |  |
+| 809 Quick edit asks before changing supplier prices when you leave the box, shows five suppliers at a time, and locks the price on the average | parked | 0 | build |  | the plan stopped with an error: EPERM, Permission denied: \\?\C:\coding projects\Cursor\foodvibe1.0-orch-review-cleanup-w1-809 '\\?\C:\coding projects\Cursor\foodvibe1.0-orch-review-cleanup-w1-809' |
 
 ## Scorecard
 
-- Wall: 2506.7 min · gate passes: 15 · asks raised mid-run: 4
-- Minutes per state (summed over plans): parked 569.3 · queued 438.7 · building 272.5 · gate 107.1 · fixing 95.7 · checking 30.9 · merging 10.3 · asking 5.1
+- Wall: 2597.6 min · gate passes: 16 · asks raised mid-run: 4
+- Minutes per state (summed over plans): parked 569.3 · queued 438.7 · building 286.1 · gate 112 · fixing 95.7 · checking 31.8 · merging 10.3 · asking 5.1
 - Checks left out (cached, skipped, not run, same tree): 10, about 3.7 min saved
-  - 804: pnpm run test:ci — 155.2 s
+  - 804: pnpm run test:ci — 155.6 s
   - final: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
-  - final: pnpm run build — 39.4 s
+  - final: pnpm run build — 38.2 s
   - final: pnpm run lint — 25.4 s
   - final: node scripts/override-check.mjs — 0.1 s
   - final: pnpm run lint:icons — 1 s
@@ -211,6 +214,11 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - D82 · 807 · none · behaviour: the chip-search's own .csd-box rule now looks like the custom-select field box (border-default, radius-md, bg-glass, 2.25rem, no focus ring), so the product form's category, supplier and allergen chip fields change look too — reverse: restore the old .csd-box values (border-strong, radius-sm, bg-pure, 2.5rem) in chip-search-dropdown.component.scss
 - D83 · 807 · none · behaviour: a popup card whose class sets a gap (the three AI popups) keeps that gapped column inside the new body (.modal-shell-body--column); other popups keep normal block flow — reverse: remove isColumnBody_ and the .modal-shell-body--column rule
 - D84 · 807 · none · seen: e2e/ui/787-1.spec.ts:50 checks that the card .quick-edit-product-modal scrolls itself (scrollHeight > clientHeight); after this plan the body (app-scroll-area .c-scroll-area) scrolls instead, so that line will fail; the fix is to evaluate on popup.locator('app-scroll-area .c-scroll-area') (the file is outside this plan's scope)
+- D85 · 809 · none · behaviour: Enter in the price box now leaves the box first (asking if the price changed), then saves; if the answer is no, it does not save — reverse: restore the old (keydown.enter) handler that calls onSave() directly
+- D86 · 809 · none · behaviour: the confirm wording is two keys, confirm_price_one_marked and confirm_price_all_marked (the second rewritten from "save" to "change"), because the confirm modal takes no parameters — reverse: restore the old wording and use one key
+- D87 · 809 · none · behaviour: Save does nothing while the price question is open, so a click on Save during the blur question is ignored — reverse: remove the isAskingPrice_ guard in onSave()
+- D88 · 809 · none · behaviour: a product whose suppliers have no price keeps the editable general-price box, and an unpriced supplier counts as no price (the average uses only suppliers with a price above 0) — reverse: drop the pricedSupplierPrices_ filter
+- D89 · 809 · none · behaviour: 5 rows is fixed at 40px per row (200px), so a long wrapped supplier name makes its row taller than 40px and fewer than 5 rows may show — reverse: set maxRows to null or measure the real row height
 
 ## Run notes
 
@@ -302,6 +310,12 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - 807: [ui] `e2e/ui/807-2.spec.ts`: quick edit with two suppliers priced 7 and 5, both marked → the price box shows 6 and: written, not run — checked by the run's [ui] step / the Human
 - FINAL: same tree as plan 807's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch
 - make this a default? app-scroll-area carries its own chevron-up and chevron-down icon provider, so every popup shows the arrows in app and specs — reverse: remove the providers entry in scroll-area.component.ts and provid (trigger: destructive-action) — reply: default yes run-destructive-action
+- 809: decided without the Human: plan file copied: plans/809-quick-edit-confirm-on-leave-five-rows-locked-average.plan.md was on main but not on orch/cleanup-w1: the run copied it there (one commit) instead of asking
+- 809: the folder foodVibe1.0-orch-cleanup-w1-809 was installed (root, scripts, server)
+- 809: builder left undone (round 0): e2e/ui/809-1.spec.ts: written, not run; e2e/ui/809-2.spec.ts: written, not run
+- 809: [ui] `e2e/ui/809-1.spec.ts`: phone 390×700, quick-edit popup with 24 suppliers → open «ספק» → at most 5 options are: written, not run — checked by the run's [ui] step / the Human
+- 809: [ui] `e2e/ui/809-2.spec.ts`: desktop, quick edit for a product with suppliers 7 and 5, no chip marked → the price box: written, not run — checked by the run's [ui] step / the Human
+- wave 1 parked 809 — skipped 805; 0 later plan(s) go on
 
 ## Models per agent
 
@@ -325,6 +339,8 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - 807 builder fix: sonnet
 - 807 judgment builder: opus
 - 807 reviewer: sonnet
+- 809 builder: sonnet
+- 809 reviewer: sonnet
 
 ## What only the Human can do
 
@@ -378,6 +394,8 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 43. 807 Lists in popups grow the popup and scroll with arrows, and the quick edit averages marked suppliers: any form with a dropdown on a field near the bottom of the screen · open the dropdown · the page scrolls down a little and the whole list shows right under the field, as wide as the field; nothing opens above the field or to its side
 44. 807 Lists in popups grow the popup and scroll with arrows, and the quick edit averages marked suppliers: the quick edit with two marked suppliers · type a new price, save, then cancel the question · a confirmation appears and no supplier's price is changed
 
+- Decide on 805: depends on parked 809
+- Decide on 809: the plan stopped with an error: EPERM, Permission denied: \\?\C:\coding projects\Cursor\foodvibe1.0-orch-review-cleanup-w1-809 '\\?\C:\coding projects\Cursor\foodvibe1.0-orch-review-cleanup-w1-809'
 - Review and merge the run branch (PowerShell, one line each):
 
 ```powershell
@@ -387,4 +405,4 @@ gh pr create --base main --head orch/cleanup-w1 --title "Orchestrator run cleanu
 
 Context added by learning: 3.8k chars across 6 roles
 
-Trend (last 3 runs): ✗ per plan 0 → 0 → - · fix rounds per plan 1 → 0 → 0.33 · parked 0 → 0 → 0
+Trend (last 3 runs): ✗ per plan 0 → 0 → - · fix rounds per plan 1 → 0 → 0.27 · parked 0 → 0 → 1
