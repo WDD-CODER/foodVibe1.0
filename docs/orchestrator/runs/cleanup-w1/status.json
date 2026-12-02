@@ -1409,7 +1409,7 @@
       "title": "A product's price is the average of its suppliers unless a supplier is chosen, and planning can choose",
       "branch": "feat/805-average-supplier-price-and",
       "state": "merged",
-      "round": 0,
+      "round": 1,
       "tier": "build",
       "models": {
         "builder": {
@@ -1551,6 +1551,21 @@
           "at": "2026-12-02T14:22:58.671Z",
           "state": "merging",
           "round": 0
+        },
+        {
+          "at": "2026-12-02T14:32:27.822Z",
+          "state": "merged",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T14:43:09.744Z",
+          "state": "merged",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T14:43:13.765Z",
+          "state": "parked",
+          "round": 1
         }
       ],
       "earlier": [
@@ -1704,7 +1719,7 @@
       "tiers": [
         "build"
       ],
-      "freeDiskGb": 9.6,
+      "freeDiskGb": 10.9,
       "checkedHead": "36b4d390743f4312ffba617bec573aaaf8f253e6",
       "calls": [
         {
@@ -1716,9 +1731,28 @@
             "output": 2761
           },
           "exit": 0
+        },
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 2200.7,
+          "tokens": {
+            "input": 401831,
+            "output": 4776
+          },
+          "exit": 0
         }
       ],
-      "sha": "3a8105dd87a258d79491b52ea085adbf43c44c82"
+      "sha": "3a8105dd87a258d79491b52ea085adbf43c44c82",
+      "roundCauses": [
+        "round 1: builder committed nothing"
+      ],
+      "reason": "hand-off file: handoff --reset-base: no common base of feat/805-average-supplier-price-and and origin/orch/cleanup-w1 in C:\\coding projects\\Cursor\\foodVibe1.0-orch-cleanup-w1-805",
+      "park": {
+        "at": "2026-12-02T14:43:32.207Z",
+        "reason": "hand-off file: handoff --reset-base: no common base of feat/805-average-supplier-price-and and origin/orch/cleanup-w1 in C:\\coding projects\\Cursor\\foodVibe1.0-orch-cleanup-w1-805"
+      },
+      "parkBranch": "park/cleanup-w1-805"
     },
     "807": {
       "nnn": "807",
@@ -2155,6 +2189,136 @@
         }
       ],
       "checkedHead": "a13d266b57f60a44b41aaee3f078dcf1ba088ea0"
+    },
+    "810": {
+      "nnn": "810",
+      "title": "The quick edit starts on the row's chosen supplier, the supplier picker opens like the house tooltip and above popups, and the supplier field matches the other fields",
+      "branch": "feat/810-quick-edit-starts-on",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-02T17:42:23.263Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-02T18:21:43.423Z"
+        }
+      },
+      "humanItems": [
+        "any page with a small floating box · open it on a row near the top and on a row near the bottom of the screen · it is as wide as its text, sits right above or below the row, and is never cut off",
+        "any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it",
+        "Event menu → «הזמנות לספקים» → a product's supplier icon · the list opens in front of the popup; switch to a"
+      ],
+      "history": [
+        {
+          "at": "2026-12-02T17:42:23.122Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T17:42:23.264Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T18:15:36.836Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T18:15:37.374Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T18:15:37.865Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T18:15:38.255Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T18:21:27.964Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T18:21:43.425Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T18:22:08.176Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T18:23:44.020Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 6.9,
+      "sha": "64bbdfddcce51b776e9fdac0b9c72bc1768c0f7e",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 1990.5,
+          "tokens": {
+            "input": 3520585,
+            "output": 38375
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 21.4,
+          "tokens": {
+            "input": 80540,
+            "output": 1601
+          },
+          "exit": 0
+        }
+      ],
+      "uiCards": [
+        {
+          "card": "`e2e/ui/810-1.spec.ts`: recipe builder, product with suppliers 7 and 5, row supplier set to the 7 one → open the",
+          "status": "unchecked",
+          "via": "none",
+          "page": "",
+          "screenshots": [],
+          "round": 0
+        },
+        {
+          "card": "`e2e/ui/810-2.spec.ts`: open a popup that contains a supplier picker (supplier orders, or a test host inside",
+          "status": "unchecked",
+          "via": "none",
+          "page": "",
+          "screenshots": [],
+          "round": 0
+        },
+        {
+          "card": "`e2e/ui/810-3.spec.ts`: quick edit at 390 and 768 px wide → the «ספק» box and the «קטגוריה» box have the same",
+          "status": "unchecked",
+          "via": "none",
+          "page": "",
+          "screenshots": [],
+          "round": 0
+        }
+      ],
+      "checkedHead": "b3178a016377998ef13692f271a6cf385f1d5e13"
     }
   },
   "notes": [
@@ -2756,12 +2920,61 @@
       "at": "2026-12-02T13:53:00.388Z",
       "plan": "805",
       "text": "[ui] `e2e/ui/805-1.spec.ts`: recipe builder with a product priced 10 and 20 at two suppliers and no supplier on the: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-02T14:43:09.319Z",
+      "plan": "805",
+      "text": "builder left undone (round 0): e2e/ui/805-1.spec.ts: written, not run"
+    },
+    {
+      "at": "2026-12-02T14:43:31.454Z",
+      "plan": "805",
+      "text": "the folder foodVibe1.0-orch-cleanup-w1-805 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-02T14:43:45.550Z",
+      "plan": "805",
+      "text": "parked: no folder — nothing to save"
+    },
+    {
+      "at": "2026-12-02T17:40:51.032Z",
+      "plan": "810",
+      "text": "decided without the Human: plan file copied: plans/810-quick-edit-starts-on-row-supplier-picker-like-tooltip.plan.md was on main but not on orch/cleanup-w1: the run copied it there (one commit) instead of asking"
+    },
+    {
+      "at": "2026-12-02T17:42:22.964Z",
+      "plan": "810",
+      "text": "the folder foodVibe1.0-orch-cleanup-w1-810 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-02T18:15:33.958Z",
+      "plan": "810",
+      "text": "builder left undone (round 0): e2e/ui/810-1.spec.ts: written, not run; e2e/ui/810-2.spec.ts: written, not run; e2e/ui/810-3.spec.ts: written, not run"
+    },
+    {
+      "at": "2026-12-02T18:15:37.086Z",
+      "plan": "810",
+      "text": "[ui] `e2e/ui/810-1.spec.ts`: recipe builder, product with suppliers 7 and 5, row supplier set to the 7 one → open the: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-02T18:15:37.637Z",
+      "plan": "810",
+      "text": "[ui] `e2e/ui/810-2.spec.ts`: open a popup that contains a supplier picker (supplier orders, or a test host inside: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-02T18:15:38.061Z",
+      "plan": "810",
+      "text": "[ui] `e2e/ui/810-3.spec.ts`: quick edit at 390 and 768 px wide → the «ספק» box and the «קטגוריה» box have the same: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-02T18:27:24.055Z",
+      "text": "FINAL: same tree as plan 810's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch"
     }
   ],
-  "attempts": 11,
+  "attempts": 12,
   "phase": "finished",
-  "freeDiskGb": 9.6,
-  "updatedAt": "2026-12-02T14:30:27.108Z",
+  "freeDiskGb": 6.9,
+  "updatedAt": "2026-12-02T18:27:31.866Z",
   "selfDecided": [
     {
       "plan": "779",
@@ -2890,6 +3103,14 @@
       "why": "scope: 2 named file(s), none sensitive — the same rule as a scope ask",
       "undo": "before merge it: on the run branch, drop those lines from the plan's scope block and git checkout origin/main -- src/app/core/engine/portions.spec.ts src/app/core/engine/units.spec.ts",
       "at": "2026-12-02T13:17:25.610Z"
+    },
+    {
+      "plan": "810",
+      "kind": "plan file copied",
+      "what": "plans/810-quick-edit-starts-on-row-supplier-picker-like-tooltip.plan.md was on main but not on orch/cleanup-w1: the run copied it there (one commit) instead of asking",
+      "why": "the plan was saved after the run branch was cut",
+      "undo": "nothing to undo: the same file as on main",
+      "at": "2026-12-02T17:40:50.856Z"
     }
   ],
   "decisions": [
@@ -4054,7 +4275,7 @@
       "id": "D90",
       "plan": "805",
       "type": "behaviour",
-      "text": "behaviour: the event's per-product price choice is a supplierMoves entry with fromSupplierId 'average' (PRICE_CHOICE_FROM); no schema change, and no entry means «ממוצע» — reverse: remove the entry handling in event-plan.engine.ts and the picker in supplier-orders",
+      "text": "behaviour: an event's per-product price choice is a supplierMoves entry with fromSupplierId 'average' (PRICE_CHOICE_FROM), so the event schema has no new field — reverse: add a dedicated schema field and migrate the entries",
       "alsoFrom": [],
       "attempt": 11,
       "verdict": "none",
@@ -4066,8 +4287,8 @@
     {
       "id": "D91",
       "plan": "805",
-      "type": "behaviour",
-      "text": "behaviour: the picker's auto row now reads «ממוצע (אוטומטי)» (dictionary key supplier_cheapest_auto) — reverse: restore «הזול ביותר (אוטומטי)»",
+      "type": "seen",
+      "text": "seen: src/app/shared/supplier-picker/supplier-picker.component.ts:101 — the tooltip names chooseSupplier().supplierId, which is empty when the price is an average",
       "alsoFrom": [],
       "attempt": 11,
       "verdict": "none",
@@ -4079,8 +4300,8 @@
     {
       "id": "D92",
       "plan": "805",
-      "type": "behaviour",
-      "text": "behaviour: in the event plan the order supplier stays the chosen one, else the cheapest, so costing and ordering can differ unless the planner picks a supplier — reverse: not needed; this is what the plan asks for",
+      "type": "seen",
+      "text": "seen: the worktree C:/coding projects/Cursor/foodVibe1.0-orch-cleanup-w1-805 lost its .git file and its registration under the main repo's .git/worktrees at the end of the session. I did not run git worktree prune or anything that removes a worktree, so the cause is unknown. It may have been a test or another process.",
       "alsoFrom": [],
       "attempt": 11,
       "verdict": "none",
@@ -4127,9 +4348,61 @@
       "confidence": null,
       "rec": "",
       "why": ""
+    },
+    {
+      "id": "D96",
+      "plan": "810",
+      "type": "behaviour",
+      "text": "behaviour: the supplier picker re-places itself on scroll and resize instead of closing, as the plan asks — reverse: restore the close-on-scroll listener",
+      "alsoFrom": [],
+      "attempt": 12,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D97",
+      "plan": "810",
+      "type": "behaviour",
+      "text": "behaviour: 810-2 opens the picker on the recipe row (top layer, elementFromPoint), not inside the supplier-orders popup, which needs event data no spec can set up here — reverse: add a spec that opens the popup",
+      "alsoFrom": [],
+      "attempt": 12,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D98",
+      "plan": "810",
+      "type": "behaviour",
+      "text": "behaviour: the picker button's tooltip is now the shared tooltip and shows «ממוצע (אוטומטי)» when no supplier is chosen — reverse: put the title attribute back",
+      "alsoFrom": [],
+      "attempt": 12,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D99",
+      "plan": "810",
+      "type": "seen",
+      "text": "seen: the cause of the «ספק» width difference at 390 and 768 px could not be found without a browser; I made .csd-box 100% wide and border-box, and 810-3 checks it (src/app/shared/chip-search-dropdown/chip-search-dropdown.component.scss)",
+      "alsoFrom": [],
+      "attempt": 12,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
     }
   ],
-  "finishedAt": "2026-12-02T14:30:27.103Z",
+  "finishedAt": "2026-12-02T18:27:31.862Z",
   "stops": [
     {
       "at": "2026-12-02T08:47:10.595Z",
@@ -4140,7 +4413,7 @@
   "finalGate": {
     "ok": true,
     "command": null,
-    "at": "2026-12-02T14:30:27.107Z",
+    "at": "2026-12-02T18:27:31.865Z",
     "attempt": 1,
     "blamed": []
   }
