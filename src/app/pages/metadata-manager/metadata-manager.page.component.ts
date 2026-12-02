@@ -50,6 +50,7 @@ import { InlineRenameFieldComponent } from 'src/app/shared/inline-rename-field/i
 import { ScrollRailComponent } from 'src/app/shared/scroll-rail/scroll-rail.component'
 import { RowActionsMenuComponent } from 'src/app/shared/row-actions-menu/row-actions-menu.component'
 import { UnitEditDialogComponent, type UnitEditValue } from './components/unit-edit-dialog/unit-edit-dialog.component'
+import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 
 type MetadataType = 'category' | 'allergen' | 'unit' | 'label' | 'course'
 
@@ -90,7 +91,8 @@ const KIND_BY_TYPE: Record<MetadataType | 'menuType', TaxonomyKind> = {
     ScrollRailComponent,
     InlineRenameFieldComponent,
     RowActionsMenuComponent,
-    UnitEditDialogComponent
+    UnitEditDialogComponent,
+    DisabledWhyDirective
   ],
   templateUrl: './metadata-manager.page.component.html',
   styleUrl: './metadata-manager.page.component.scss',

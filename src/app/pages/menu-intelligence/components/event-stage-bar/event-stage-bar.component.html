@@ -2,7 +2,7 @@
   <section class="stage-bar no-print" dir="rtl">
     <app-scroll-rail snap="proximity" arrows="auto">
       <div class="stage-row" role="group" [attr.aria-label]="'stage_filter' | translatePipe">
-        @for (stage of flowStages; track stage) {
+        @for (stage of flowStages; track stage; let i = $index) {
           <button
             type="button"
             class="c-chip c-chip--tab stage-tab"
