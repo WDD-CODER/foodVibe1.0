@@ -113,7 +113,8 @@ append the path to the scope block above and retry.
 
 ## Reuse Check
 
-- none — no new component, util, pipe, service or `.c-*` class. The rule stays in `chooseSupplier()` (family
+- `.cost-average` (recipe-ingredients-table, a local muted note beside the cost, same idea as the «ממוצע» note of plan 807) — family `badges`, rung 3: a one-line local style, no shared class fits.
+- no new component, util, pipe, service or `.c-*` class. The rule stays in `chooseSupplier()` (family
   `helpers`, rung 1: extend the one price rule rather than add a second); the event's per-product choice extends the
   existing `supplierMoves` on the event (same schema entry) — family `helpers`, rung 1; the picker in pricing is the
   existing supplier picker (`src/app/shared/supplier-picker/`) — family `pickers`, rung 1.
