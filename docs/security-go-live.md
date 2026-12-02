@@ -190,10 +190,22 @@ Rows of other businesses; the shared `__master__` catalog (rebuilt by a master s
 - Phones, names and tokens are never written to logs or to the script's output.
 
 ### Keeping the server awake (D6)
-The free Render tier sleeps after idle time, and a sleeping server misses webhooks and makes the public page slow. An external free uptime monitor keeps it awake; no code is involved.
-1. In Render, set `PUBLIC_BASE_URL` on the live service to its public `https://…onrender.com` address and save.
-2. In a free uptime service, create an HTTP monitor for `GET <PUBLIC_BASE_URL>/api/v1/health`, interval 10 minutes.
-3. Check that it reports "up" (the answer is `{ ok: true, ts }`).
+The free Render tier sleeps after about 15 minutes without a request, and a sleeping server misses webhooks and makes the public page slow. The GitHub workflow `uptime` (plan 794) pings the live server every 5 minutes, and opens an issue (assigned to you) when the server is down or logs many errors. It closes the issue itself when things recover.
+1. In GitHub, Settings, Secrets and variables, Actions, Variables: set `LIVE_HEALTH_URL` to the live health address, for example `https://<live-service>.onrender.com/api/v1/health`. Optional variables: `SLOW_SECONDS` (default 20) and `ERROR_THRESHOLD` (default 10 errors in an hour).
+2. In the Render dashboard, check that only the live service receives the ping and that no older second free service is pinged (two awake free services use more than the 750 free hours a month).
+3. Create a random token of at least 32 characters. Set it as `MONITOR_TOKEN` in Render (live service, Environment) and as a GitHub repository secret of the same name.
+4. In GitHub Settings, Notifications, System, Actions: email on, "Send notifications for failed workflows only". Install the GitHub mobile app for a phone push if you want one.
+5. After the merge to main, run the `uptime` workflow by hand (Actions, uptime, Run workflow). Both jobs finish green; the log shows only lines like `health 200 in 1.4s (attempt 1)` and `errors in last 60 min: 3`.
+6. To test the alerts: remove or break `LIVE_HEALTH_URL` and run by hand (the run fails and the issue "Server alert: health check failing" opens); run with the input `error_threshold` set to `0` (the issue "Server alert: error spike" opens). Restore and run again: the issue closes.
+
+Honest notes:
+- Scheduled runs start late (often 3 to 15 minutes at busy times) and are sometimes skipped. Five minutes absorbs one or two late runs. It is a strong help, not a guarantee.
+- The repository is public, so runner minutes are free. If it becomes private, the 2,000 free minutes a month run out (about 8,600 a month at 5 minutes) and the interval would have to go to 30 minutes, which no longer keeps Render awake.
+- GitHub switches off scheduled workflows in a public repository after 60 days with no repository activity; if work stops for two months the keep-awake silently stops.
+- Scheduled workflows run only from `main`, so nothing happens before the merge.
+- Render's free tier gives 750 instance hours a month per workspace; one service awake all month uses about 744. Ping only the live service.
+- After a deploy or restart one health run is slow or fails (a cold start takes 30 to 60 seconds) and opens an issue that closes itself on the next green run. Expected.
+- The issue is public too, so it holds only the run link, the check name and a status code or count.
 
 ---
 
