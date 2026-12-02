@@ -313,4 +313,14 @@ describe('SearchComboboxComponent', () => {
     fixture.detectChanges()
     expect(host.query()).toBe('')
   })
+
+  it('closes its list on a pointer-down outside, even when a popup stops the event (plan 804)', () => {
+    const stop = (e: Event): void => e.stopPropagation()
+    document.body.addEventListener('pointerdown', stop)
+    expect(host.open()).toBeTrue()
+    document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }))
+    fixture.detectChanges()
+    document.body.removeEventListener('pointerdown', stop)
+    expect(host.open()).toBeFalse()
+  })
 })

@@ -29,6 +29,7 @@
         shouldShowDropdown_() && optionCount_() > 0 ? instanceId + '-option-' + highlightIndex_() : null
       "
       [value]="searchQuery_()"
+      [style.inline-size.ch]="inputWidthCh_()"
       (input)="onQueryInput($any($event.target).value)"
       (focus)="openDropdown()"
       (keydown)="onInputKeydown($event)"
