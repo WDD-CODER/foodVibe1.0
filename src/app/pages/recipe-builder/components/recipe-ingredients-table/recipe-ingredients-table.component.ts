@@ -264,6 +264,7 @@ export class RecipeIngredientsTableComponent {
       void this.quickEditModalService.open({
         product,
         tier,
+        supplierId: (group.get('supplierId')?.value as string | null) ?? null,
         openFullEdit: () => this.editProduct.emit(product._id)
       })
     } else {

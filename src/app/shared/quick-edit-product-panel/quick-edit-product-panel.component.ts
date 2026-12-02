@@ -72,6 +72,8 @@ export class QuickEditProductPanelComponent {
   product = input.required<Product>()
   tier = input.required<'invalid' | 'incomplete'>()
   closing = input<boolean>(false)
+  /** Plan 810: the supplier chosen on the recipe row; when the product has it, the panel starts with its chip marked. */
+  startSupplierId = input<string | null>(null)
 
   saved = output<void>()
   cancelled = output<void>()
@@ -100,6 +102,8 @@ export class QuickEditProductPanelComponent {
   /** The marked supplier chips (plans 787, 804): the typed price is saved to each of them; none = the general price. */
   protected focusIds_ = signal<string[]>([])
   /** Prices typed per supplier, only those that differ from the saved one. */
+  /** The chips marked when the panel opened (plan 810): not a change. */
+  private readonly initialFocusIds_ = signal<string[]>([])
   private readonly ownEdits_ = signal<Record<string, number>>({})
   /** The general price typed with no chip marked; null while it is as loaded. */
   private readonly generalEdit_ = signal<number | null>(null)
@@ -138,7 +142,7 @@ export class QuickEditProductPanelComponent {
       this.baseUnit_() !== (p.baseUnit ?? '') ||
       this.category() !== (p.categories?.[0] ?? '') ||
       suppliersSorted !== originalSuppliersSorted ||
-      this.focusIds_().length > 0 ||
+      [...this.focusIds_()].sort().join(',') !== [...this.initialFocusIds_()].sort().join(',') ||
       this.generalEdit_() !== null ||
       this.selectedSupplierIds_().some((id) => id in this.ownEdits_())
     )
@@ -173,12 +177,20 @@ export class QuickEditProductPanelComponent {
       this.category.set(p.categories?.[0] ?? '')
       this.price_.set(this.loadedGeneralPrice_(p))
       this.focusIds_.set([])
+      this.initialFocusIds_.set([])
       this.ownEdits_.set({})
       this.generalEdit_.set(null)
       this.average_.set(null)
       this.averageBase_ = {}
       this.selectedSupplierIds_.set([...getSupplierIds(p)])
-      untracked(() => this.showPrice_())
+      untracked(() => {
+        const start = this.startSupplierId()
+        if (start && this.selectedSupplierIds_().includes(start) && this.savedSupplierPrice_(start) > 0) {
+          this.focusIds_.set([start])
+          this.initialFocusIds_.set([start])
+        }
+        this.showPrice_()
+      })
       this.error_.set(null)
       this.isSubmitting_.set(false)
       this.nameError_.set('')

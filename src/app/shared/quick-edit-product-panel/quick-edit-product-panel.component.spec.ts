@@ -300,6 +300,46 @@ describe('QuickEditProductPanelComponent suppliers (plan 787)', () => {
     expect(averageLabel()).toBeNull()
   })
 
+  describe('starting on the row supplier (plan 810)', () => {
+    function openWith(start: string | null): void {
+      fixture = TestBed.createComponent(QuickEditProductPanelComponent)
+      fixture.componentRef.setInput('product', { ...product, sources: [src('a', 7), src('b', 5)] })
+      fixture.componentRef.setInput('tier', 'incomplete')
+      fixture.componentRef.setInput('startSupplierId', start)
+      fixture.detectChanges()
+    }
+
+    it('marks only the row supplier, shows its price editable, no average, and is not a change', async () => {
+      openWith('a')
+      await settle()
+      expect(markedNames()).toEqual(['אבי'])
+      expect(priceBox().value).toBe('7')
+      expect(priceBox().disabled).toBeFalse()
+      expect(averageLabel()).toBeNull()
+      expect(fixture.componentInstance.hasChanges()).toBeFalse()
+    })
+
+    it('without a row supplier keeps the locked average', async () => {
+      openWith(null)
+      await settle()
+      expect(markedNames()).toEqual([])
+      expect(priceBox().value).toBe('6')
+    })
+
+    it('a row supplier the product does not have is ignored', async () => {
+      openWith('zzz')
+      await settle()
+      expect(markedNames()).toEqual([])
+    })
+  })
+
+  it('the supplier field uses the same wrapper class as «קטגוריה» (plan 810)', () => {
+    open([src('a', 4)])
+    const wrapperClass = (id: string): string =>
+      root().querySelector(`#${id}`)!.closest('.inline-edit-field')!.className.split(' ')[0]
+    expect(wrapperClass('qep-supplier')).toBe(wrapperClass('qep-category'))
+  })
+
   describe('the average of marked suppliers (plan 807)', () => {
     async function markBoth(): Promise<void> {
       open([src('a', 7), src('b', 5), src('c', 6)])

@@ -6,6 +6,10 @@
 /* Plan 807: the box looks like app-custom-select's field box (the category field), so a form's fields match. */
 .csd-box {
   position: relative;
+  /* Plan 810: exactly as wide as its field, like the category field's box. */
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
   border: 1px solid var(--border-default);
   border-radius: var(--radius-md);
   padding: 0.25rem 0.75rem;

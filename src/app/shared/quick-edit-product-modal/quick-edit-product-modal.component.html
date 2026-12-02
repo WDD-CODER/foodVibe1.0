@@ -10,6 +10,7 @@
     <app-quick-edit-product-panel
       [product]="config()!.product"
       [tier]="config()!.tier"
+      [startSupplierId]="config()!.supplierId ?? null"
       (saved)="onSaved()"
       (cancelled)="onCancelled()"
       (openFullEdit)="onOpenFullEdit()"
