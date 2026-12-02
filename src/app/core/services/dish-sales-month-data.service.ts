@@ -1,4 +1,4 @@
-import { Injectable, Signal, computed, signal } from '@angular/core'
+import { Injectable, Signal, computed } from '@angular/core'
 import { HttpErrorResponse } from '@angular/common/http'
 import { BaseEntityDataService } from './base-entity-data.service'
 import type { DishSalesMonth, DishSalesRow } from '@models/dish-sales-month.model'
@@ -9,10 +9,6 @@ const ENTITY = 'dishSalesMonths'
 @Injectable({ providedIn: 'root' })
 export class DishSalesMonthDataService extends BaseEntityDataService<DishSalesMonth> {
   readonly allMonths_: Signal<DishSalesMonth[]> = this.all_
-
-  private readonly loadFailedState_ = signal(false)
-  /** True when the last `load()` failed (the page shows a retry). */
-  readonly loadFailed_ = this.loadFailedState_.asReadonly()
 
   private readonly byKey_ = computed(() => new Map(this.all_().map((m) => [m.month, m] as const)))
 
@@ -27,13 +23,17 @@ export class DishSalesMonthDataService extends BaseEntityDataService<DishSalesMo
   }
 
   async load(): Promise<void> {
-    this.loadFailedState_.set(false)
+    this.setLoadState_('loading')
     try {
       const rows = await this.storage.query<DishSalesMonth>(ENTITY)
       this.updateItems(() => (Array.isArray(rows) ? rows : []))
+      this.setLoadState_('ready')
     } catch (err) {
-      if (err instanceof HttpErrorResponse && err.status === 401) return
-      this.loadFailedState_.set(true)
+      if (err instanceof HttpErrorResponse && err.status === 401) {
+        this.setLoadState_('idle')
+        return
+      }
+      this.setLoadState_('failed')
       this.logging.error({
         event: 'crud.dish_sales_month.hydrate_error',
         message: 'Failed to load months',

@@ -1,0 +1,2707 @@
+{
+  "run": "cleanup-w1",
+  "branch": "orch/cleanup-w1",
+  "base": "main",
+  "startedAt": "2026-11-30T17:08:39.598Z",
+  "mainShaAtStart": "bbad7a4daaac294f3f42ab7860b0f7e14fb51ffd",
+  "plans": {
+    "779": {
+      "nnn": "779",
+      "title": "A failed load says so and offers a retry, on every list",
+      "branch": "feat/779-shared-load-error-and",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-11-30T17:39:30.626Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-11-30T17:50:54.948Z"
+        }
+      },
+      "humanItems": [
+        "the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page",
+        "Card: any list page with the server running normally · open it · the list loads as before; no error message"
+      ],
+      "history": [
+        {
+          "at": "2026-11-30T17:11:41.480Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-11-30T17:11:41.719Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-11-30T17:36:33.505Z",
+          "state": "parked",
+          "round": 0
+        },
+        {
+          "at": "2026-11-30T17:37:48.269Z",
+          "state": "asking",
+          "round": 0
+        },
+        {
+          "at": "2026-11-30T17:39:30.466Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-11-30T17:39:30.627Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-11-30T17:46:56.598Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-11-30T17:46:56.984Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-11-30T17:46:57.369Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-11-30T17:50:40.778Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-11-30T17:50:54.949Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-11-30T17:53:03.606Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-11-30T17:54:37.153Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "779",
+          "title": "A failed load says so and offers a retry, on every list",
+          "branch": "feat/779-shared-load-error-and",
+          "state": "asking",
+          "round": 0,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-11-30T17:11:41.717Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 8.2,
+          "reason": "asking 779-1: ESCALATE scope: ESCALATE: scope docs/brain/inventory.md — both kit-checks entries exit 1 with `inventory-stale docs/brain/inventory.md:1`, because commit 3fca49c1 added the dropdown-opens-down default on orch/cleanup-w1 without regenerating the file; this branch changes no inventory source.",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 1491.4,
+              "tokens": {
+                "input": 15550332,
+                "output": 85960
+              },
+              "exit": 0
+            }
+          ],
+          "park": {
+            "at": "2026-11-30T17:37:37.835Z",
+            "reason": "ESCALATE scope: ESCALATE: scope docs/brain/inventory.md — both kit-checks entries exit 1 with `inventory-stale docs/brain/inventory.md:1`, because commit 3fca49c1 added the dropdown-opens-down default on orch/cleanup-w1 without regenerating the file; this branch changes no inventory source."
+          },
+          "parkBranch": "park/cleanup-w1-779"
+        }
+      ],
+      "escalations": [
+        {
+          "step": "resumed after: asking 779-1: ESCALATE scope: ESCALATE: scope docs/brain/inventory.md — both kit-checks entries exit 1 with `inventory-stale docs/brain/inventory.md:1",
+          "check": "(not given)"
+        }
+      ],
+      "replan": "no — (not given)",
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 7.1,
+      "sha": "53a7cd3ee4a60a13268984102ef006bf0b7bae1e",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 426.8,
+          "tokens": {
+            "input": 737456,
+            "output": 11865
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 127.3,
+          "tokens": {
+            "input": 1065478,
+            "output": 15780
+          },
+          "exit": 0
+        }
+      ],
+      "uiCards": [
+        {
+          "card": "`e2e/ui/779-1.spec.ts` — `/suppliers/list` with every `/api/v1/data/suppliers` request answered 500: the page",
+          "status": "unchecked",
+          "via": "none",
+          "page": "",
+          "screenshots": [],
+          "round": 0
+        },
+        {
+          "card": "`e2e/ui/779-2.spec.ts` — `/inventory/list` with every `/api/v1/data/products` request answered 500: the same",
+          "status": "unchecked",
+          "via": "none",
+          "page": "",
+          "screenshots": [],
+          "round": 0
+        }
+      ],
+      "checkedHead": "17d16b874b6ba0fa77dc40eb2de60bed1a97b5cc"
+    },
+    "780": {
+      "nnn": "780",
+      "title": "Cancel and X ask before throwing away changes, the same as Escape",
+      "branch": "feat/780-dialog-cancel-asks-before",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-11-30T17:57:01.575Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-11-30T18:16:32.605Z"
+        }
+      },
+      "humanItems": [
+        "Quick add product, AI recipe, new unit · type something, then press Cancel, then try the X · each time a",
+        "the page with the delete button · press delete, then cancel · a confirmation appears and nothing is removed",
+        "any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it"
+      ],
+      "history": [
+        {
+          "at": "2026-11-30T17:37:49.364Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-11-30T17:57:01.419Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-11-30T17:57:01.577Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-11-30T18:12:38.713Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-11-30T18:12:39.073Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-11-30T18:16:24.453Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-11-30T18:16:32.606Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-11-30T18:17:52.047Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-11-30T18:18:40.274Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "780",
+          "round": 0,
+          "models": {},
+          "state": "queued",
+          "reason": "waits on the answer to ask 779-1",
+          "freeDiskGb": 8.2
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 7.1,
+      "sha": "ddee067726f9b526339150769c2fc48d1d06db28",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 933.7,
+          "tokens": {
+            "input": 5585296,
+            "output": 42808
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 77.6,
+          "tokens": {
+            "input": 834100,
+            "output": 9407
+          },
+          "exit": 0
+        }
+      ],
+      "uiCards": [
+        {
+          "card": "`e2e/ui/780-1.spec.ts`: inventory list → open quick add product → type a name → press Cancel → the",
+          "status": "unchecked",
+          "via": "none",
+          "page": "",
+          "screenshots": [],
+          "round": 0
+        }
+      ],
+      "checkedHead": "55dce10cf55d3a0b0e8e34e0a4fb2957234a2677"
+    },
+    "781": {
+      "nnn": "781",
+      "title": "Dropdown lists open straight down and the page makes room; small menus never cut off",
+      "branch": "feat/781-dropdowns-open-where-there",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-01T05:41:40.177Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-01T06:10:13.935Z"
+        }
+      },
+      "humanItems": [
+        "any form with a dropdown on a field near the bottom of the screen · open the dropdown · the page scrolls down a little and the whole list shows right under the field, as wide as the field; nothing opens above the field or to its side",
+        "The same, concretely: the base unit on the product form, and a unit on the last ingredient row of the",
+        "The same inside a popup: on the recipe builder, open the missing-prices box (the cost chip) and open its",
+        "any page with a small floating box · open it on a row near the top and on a row near the bottom of the screen · it is as wide as its text, sits right above or below the row, and is never cut off",
+        "The same, concretely: the product list's ⋮ on the first and on the last row, and the cook view's export",
+        "any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it",
+        "The same, concretely: Tab to a product row's ⋮, press Enter, press Escape — the ring is back on the ⋮."
+      ],
+      "history": [
+        {
+          "at": "2026-11-30T17:37:49.528Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-11-30T18:20:45.741Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-11-30T18:20:45.962Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-11-30T18:43:35.979Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-11-30T18:47:26.808Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-11-30T18:47:34.628Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-11-30T18:49:53.683Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-11-30T18:49:53.984Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-11-30T18:49:54.144Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-11-30T19:05:13.213Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-11-30T19:09:09.751Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-11-30T19:09:17.494Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-11-30T19:12:28.675Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-11-30T19:12:38.629Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-11-30T19:12:38.991Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-11-30T19:36:40.419Z",
+          "state": "gate",
+          "round": 2
+        },
+        {
+          "at": "2026-11-30T20:25:28.484Z",
+          "state": "checking",
+          "round": 2
+        },
+        {
+          "at": "2026-11-30T20:25:40.062Z",
+          "state": "checking",
+          "round": 2
+        },
+        {
+          "at": "2026-11-30T20:27:10.594Z",
+          "state": "checking",
+          "round": 2
+        },
+        {
+          "at": "2026-11-30T20:27:10.838Z",
+          "state": "parked",
+          "round": 2
+        },
+        {
+          "at": "2026-11-30T20:28:17.544Z",
+          "state": "asking",
+          "round": 2
+        },
+        {
+          "at": "2026-11-30T20:28:19.405Z",
+          "state": "parked",
+          "round": 2
+        },
+        {
+          "at": "2026-12-01T05:41:39.936Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-01T05:41:40.179Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-01T06:05:37.438Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-01T06:09:56.834Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-01T06:10:13.937Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-01T06:13:46.034Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-01T06:14:24.571Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "781",
+          "round": 0,
+          "models": {},
+          "state": "queued",
+          "reason": "waits on the answer to ask 779-1",
+          "freeDiskGb": 8.2
+        },
+        {
+          "nnn": "781",
+          "title": "Dropdown lists open straight down and the page makes room; small menus never cut off",
+          "branch": "feat/781-dropdowns-open-where-there",
+          "state": "parked",
+          "round": 2,
+          "tier": "judgment",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-11-30T18:20:45.961Z"
+            },
+            "reviewer": {
+              "model": "sonnet",
+              "at": "2026-11-30T20:25:40.060Z"
+            },
+            "builder fix": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-11-30T18:49:54.142Z"
+            },
+            "judgment builder": {
+              "model": "opus",
+              "tier": "judgment",
+              "at": "2026-11-30T19:12:38.989Z"
+            }
+          },
+          "tiers": [
+            "build",
+            "judgment"
+          ],
+          "freeDiskGb": 9,
+          "sha": "5dfd385189d4f1178b45d906a0880cf4844e6e7f",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 1367.2,
+              "tokens": {
+                "input": 8391445,
+                "output": 81332
+              },
+              "exit": 0
+            },
+            {
+              "stage": "reviewer",
+              "model": "sonnet",
+              "seconds": 137.5,
+              "tokens": {
+                "input": 1248522,
+                "output": 17192
+              },
+              "exit": 0
+            },
+            {
+              "stage": "builder fix",
+              "model": "sonnet",
+              "seconds": 916.1,
+              "tokens": {
+                "input": 1366943,
+                "output": 19835
+              },
+              "exit": 0
+            },
+            {
+              "stage": "reviewer",
+              "model": "sonnet",
+              "seconds": 187.6,
+              "tokens": {
+                "input": 1520274,
+                "output": 22476
+              },
+              "exit": 0
+            },
+            {
+              "stage": "judgment builder",
+              "model": "opus",
+              "seconds": 1437.9,
+              "tokens": {
+                "input": 7742766,
+                "output": 64138
+              },
+              "exit": 0
+            },
+            {
+              "stage": "reviewer",
+              "model": "sonnet",
+              "seconds": 88.5,
+              "tokens": {
+                "input": 833092,
+                "output": 10629
+              },
+              "exit": 0
+            }
+          ],
+          "roundCauses": [
+            "round 1: review STOP: major src/app/core/utils/viewport-placement.util.ts:93 P0: a revealed list on a phone ends behind the fixed bottom tab bar, so the whole list does not show",
+            "round 2: review STOP: major src/app/core/utils/viewport-placement.util.ts:78 wrong result: the link-a-product list in the missing-prices box is capped although the box has room for it",
+            "round 3: review STOP: major src/app/core/utils/viewport-placement.util.ts:92 P0: a dropdown list in a fixed popup that does not scroll is neither scrolled nor height-capped"
+          ],
+          "escalations": [
+            {
+              "step": "round 2",
+              "check": "review"
+            }
+          ],
+          "replan": "no — the builder gave no planChange",
+          "resetToBase": "ddee067726f9b526339150769c2fc48d1d06db28",
+          "resetFrom": "1c684ba9b84ac7bfafbb676d943f77c9857f0db2",
+          "reason": "review STOP: major src/app/core/utils/viewport-placement.util.ts:92 P0: a dropdown list in a fixed popup that does not scroll is neither scrolled nor height-capped (fix rounds used: 2 of 2) — needs the Human — ask 781-1 answered: park (by the advisor)",
+          "park": {
+            "at": "2026-11-30T20:28:05.677Z",
+            "reason": "review STOP: major src/app/core/utils/viewport-placement.util.ts:92 P0: a dropdown list in a fixed popup that does not scroll is neither scrolled nor height-capped (fix rounds used: 2 of 2) — needs the Human"
+          },
+          "parkBranch": "park/cleanup-w1-781"
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 14.4,
+      "sha": "f53c9ff0eb25837b8183e77e89c8ea40635955c1",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 1434.8,
+          "tokens": {
+            "input": 11194115,
+            "output": 88623
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 210.7,
+          "tokens": {
+            "input": 2188099,
+            "output": 26079
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "4cc0aee950edb468c79503501ac2b7b72b33cd7c"
+    },
+    "782": {
+      "nnn": "782",
+      "title": "Come back to where I was (leave-and-return everywhere)",
+      "branch": "feat/782-return-to-where-i",
+      "state": "merged",
+      "round": 1,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-01T07:05:44.095Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-01T07:15:12.728Z"
+        }
+      },
+      "humanItems": [
+        "the stock count · from a no-match line press add new product · the product form opens with the name filled in, no confirm popup; save or back returns to the count with its numbers kept",
+        "Recipe builder round trip: open a recipe with an incomplete product, change an amount, open the product's",
+        "Dashboard round trips: on the dashboard press add product, then save · you are back on the dashboard. Do the",
+        "Menu → designer: on a saved menu press the designer button, then save the design · you are back on the same menu, not the designs list.",
+        "Venue edit from its page: open a venue's page, press edit, then cancel · you are back on that venue's page, not the venues list.",
+        "Invoices → import: on the invoices list press scan new, then the back arrow · you are back on the invoices list."
+      ],
+      "history": [
+        {
+          "at": "2026-11-30T17:37:49.714Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-11-30T20:28:18.798Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-11-30T20:28:19.860Z",
+          "state": "skipped",
+          "round": 0
+        },
+        {
+          "at": "2026-12-01T06:16:34.474Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-01T06:16:34.628Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-01T06:44:44.847Z",
+          "state": "parked",
+          "round": 0
+        },
+        {
+          "at": "2026-12-01T06:45:29.021Z",
+          "state": "asking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-01T06:47:08.060Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-01T06:47:08.206Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-01T06:56:05.730Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-01T06:58:50.684Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-01T06:58:58.785Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-01T07:02:05.565Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-01T07:02:05.688Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-01T07:02:05.817Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-01T07:03:20.217Z",
+          "state": "parked",
+          "round": 1
+        },
+        {
+          "at": "2026-12-01T07:04:03.881Z",
+          "state": "asking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-01T07:05:43.965Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-01T07:05:44.097Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-01T07:12:21.053Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-01T07:15:04.256Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-01T07:15:12.729Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-01T07:18:17.596Z",
+          "state": "merging",
+          "round": 1
+        },
+        {
+          "at": "2026-12-01T07:18:54.143Z",
+          "state": "merged",
+          "round": 1
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "782",
+          "round": 0,
+          "models": {},
+          "state": "skipped",
+          "reason": "shares files with parked 781",
+          "freeDiskGb": 9
+        },
+        {
+          "nnn": "782",
+          "title": "Come back to where I was (leave-and-return everywhere)",
+          "branch": "feat/782-return-to-where-i",
+          "state": "asking",
+          "round": 0,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-01T06:16:34.627Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 15.8,
+          "reason": "asking 782-1: replan needed: ESCALATE: scope — `git grep -nE \"safeUrl\\(|queryParamMap.get\\('returnUrl'\\)\" -- 'src/app/**/*.ts' ':!*.spec.ts'` also lists src/app/pages/welcome/welcome.page.ts:37, which is outside the Read-Write Scope.",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 1689.9,
+              "tokens": {
+                "input": 18425403,
+                "output": 107531
+              },
+              "exit": 0
+            }
+          ],
+          "park": {
+            "at": "2026-12-01T06:45:19.976Z",
+            "reason": "replan needed: ESCALATE: scope — `git grep -nE \"safeUrl\\(|queryParamMap.get\\('returnUrl'\\)\" -- 'src/app/**/*.ts' ':!*.spec.ts'` also lists src/app/pages/welcome/welcome.page.ts:37, which is outside the Read-Write Scope."
+          },
+          "parkBranch": "park/cleanup-w1-782"
+        },
+        {
+          "nnn": "782",
+          "title": "Come back to where I was (leave-and-return everywhere)",
+          "branch": "feat/782-return-to-where-i",
+          "state": "asking",
+          "round": 1,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-01T06:47:08.204Z"
+            },
+            "reviewer": {
+              "model": "sonnet",
+              "at": "2026-12-01T06:58:58.784Z"
+            },
+            "builder fix": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-01T07:02:05.816Z"
+            }
+          },
+          "escalations": [
+            {
+              "step": "resumed after: asking 782-1: replan needed: ESCALATE: scope — `git grep -nE \"safeUrl\\(|queryParamMap.get\\('returnUrl'\\)\" -- 'src/app/**/*.ts' ':!*.spec.ts'` also lis",
+              "check": "(not given)"
+            }
+          ],
+          "replan": "no — (not given)",
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 15.8,
+          "sha": "0cdea386e018e62ac8620db05b4685b5b5b1672d",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 535.2,
+              "tokens": {
+                "input": 1044185,
+                "output": 15061
+              },
+              "exit": 0
+            },
+            {
+              "stage": "reviewer",
+              "model": "sonnet",
+              "seconds": 185.4,
+              "tokens": {
+                "input": 2020792,
+                "output": 24829
+              },
+              "exit": 0
+            },
+            {
+              "stage": "builder fix",
+              "model": "sonnet",
+              "seconds": 74.1,
+              "tokens": {
+                "input": 340863,
+                "output": 8224
+              },
+              "exit": 0
+            }
+          ],
+          "roundCauses": [
+            "round 1: review STOP: major src/app/pages/menu-intelligence/menu-intelligence.page.ts:983 done-when: a menu on the plain look does not bring the chef back from the designer"
+          ],
+          "reason": "asking 782-2: ESCALATE scope: ESCALATE: scope src/app/pages/menu-design/menu-design-list.page.ts — the designs list drops returnUrl in onNew() and onEdit(), so a menu on the plain look cannot bring the chef back from the designer, and the file is not in the plan's scope block.",
+          "park": {
+            "at": "2026-12-01T07:03:54.557Z",
+            "reason": "ESCALATE scope: ESCALATE: scope src/app/pages/menu-design/menu-design-list.page.ts — the designs list drops returnUrl in onNew() and onEdit(), so a menu on the plain look cannot bring the chef back from the designer, and the file is not in the plan's scope block."
+          },
+          "parkBranch": "park/cleanup-w1-782"
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 15,
+      "sha": "67aed9b06c11b81bb30adb3e8e80e1ef8caaf2bd",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 394.5,
+          "tokens": {
+            "input": 1464952,
+            "output": 19308
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 183.5,
+          "tokens": {
+            "input": 2172900,
+            "output": 23321
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "609c9e8cc40c2f41b6a6a7f3d4f729719b61a385"
+    },
+    "783": {
+      "nnn": "783",
+      "title": "Every popup and panel knows when it holds changes, and the last two line removals get an undo",
+      "branch": "feat/783-dialogs-learn-their-changes",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-01T07:21:02.239Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-01T07:43:10.207Z"
+        }
+      },
+      "humanItems": [
+        "New client, edit client, knowledge answer, new inquiry, a platform dialog · type something, then press",
+        "Recipe builder · open a product's quick edit inside an ingredient row, change the price, press Cancel · the",
+        "Metadata page · change a coefficient (or reorder AI models, or edit a logistics item) and press its",
+        "the page with the delete button · press delete, then cancel · a confirmation appears and nothing is removed",
+        "the form's page · change one field, then follow a link out of the page · a question asks whether to leave or stay",
+        "any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it"
+      ],
+      "history": [
+        {
+          "at": "2026-11-30T17:37:49.918Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-11-30T20:28:18.998Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-11-30T20:28:20.178Z",
+          "state": "skipped",
+          "round": 0
+        },
+        {
+          "at": "2026-12-01T06:45:29.673Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-01T07:21:02.111Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-01T07:21:02.240Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-01T07:40:13.820Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-01T07:43:01.290Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-01T07:43:10.209Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-01T07:46:02.778Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-01T07:46:40.343Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "783",
+          "round": 0,
+          "models": {},
+          "state": "queued",
+          "reason": "waits on the answer to ask 782-1",
+          "freeDiskGb": 15.8
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 14,
+      "sha": "44f4f5ea9a1126bb966e7040efb0c0960cba781a",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 1149.1,
+          "tokens": {
+            "input": 17357351,
+            "output": 90733
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 171.1,
+          "tokens": {
+            "input": 1851398,
+            "output": 22888
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "3bcfb6d866e7e6bae8b1524eec26ce9548c03f8f"
+    },
+    "785": {
+      "nnn": "785",
+      "title": "Wave one validation fixes: add from the count search, cost box on phones, undo icon, metadata asks before leaving",
+      "branch": "feat/785-wave-one-validation-fixes",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-01T10:49:50.198Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-01T11:35:24.229Z"
+        }
+      },
+      "humanItems": [
+        "Stock count: search a name that does not exist, press «הוספת מוצר חדש», save the product · you are back on",
+        "Phone width, recipe builder: open the cost chip's missing-prices box · it is fully on screen, readable, rows",
+        "Cook view, edit mode: remove a prep step · the toast's undo button shows an undo icon and readable text.",
+        "Metadata page: in each section (coefficients, AI models, logistics items, staff stages, stations, section"
+      ],
+      "history": [
+        {
+          "at": "2026-12-01T10:49:50.033Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-01T10:49:50.199Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-01T11:31:26.163Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-01T11:35:14.062Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-01T11:35:24.231Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-01T11:37:17.910Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-01T11:37:59.667Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 13.4,
+      "sha": "20663b600ac6d1704a84b79e979d3ad608996eb4",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 2493.2,
+          "tokens": {
+            "input": 30929877,
+            "output": 110507
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 112.2,
+          "tokens": {
+            "input": 1846623,
+            "output": 14444
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "ea7d564ff685ebc5567e76b43963885e4646abb2"
+    },
+    "787": {
+      "nnn": "787",
+      "title": "Quick edit shows only the product's suppliers and scrolls on phones",
+      "branch": "feat/787-quick-edit-own-suppliers",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-01T15:34:15.257Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-01T15:59:39.595Z"
+        }
+      },
+      "humanItems": [
+        "Phone width: open a product's quick edit (popup and inline in a recipe row) · the body scrolls and Save is",
+        "any form with a dropdown on a field near the bottom of the screen · open the dropdown · the page scrolls down a little and the whole list shows right under the field, as wide as the field; nothing opens above the field or to its side"
+      ],
+      "history": [
+        {
+          "at": "2026-12-01T15:34:15.112Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-01T15:34:15.259Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-01T15:55:46.071Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-01T15:59:29.301Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-01T15:59:39.598Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-01T16:01:24.202Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-01T16:02:08.926Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 13.6,
+      "sha": "29d1f34ad999f07ed8e8968541c8e32432d12620",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 1288.2,
+          "tokens": {
+            "input": 8124116,
+            "output": 72994
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 103.3,
+          "tokens": {
+            "input": 664749,
+            "output": 13041
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "8f4586c458191b0564896133e597ac86caeaa938"
+    },
+    "804": {
+      "nnn": "804",
+      "title": "Dropdowns close on an outside click, and the quick edit prices every marked supplier",
+      "branch": "feat/804-dropdowns-close-outside-quick",
+      "state": "parked",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-02T07:38:53.173Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-02T08:04:30.101Z"
+        }
+      },
+      "humanItems": [
+        "Quick edit (popup and inline in a recipe row): add a supplier from the search · its chip turns active",
+        "Open any dropdown in the app (product form, recipe builder, stock count, a popup) and click outside it · it"
+      ],
+      "history": [
+        {
+          "at": "2026-12-02T07:38:53.009Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T07:38:53.175Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T07:55:11.758Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T08:04:13.516Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T08:04:30.103Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T08:04:53.263Z",
+          "state": "parked",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 12.4,
+      "sha": "3c09ce297c9be636e908f2081a99600711556326",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 974.7,
+          "tokens": {
+            "input": 2260660,
+            "output": 27656
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 19.6,
+          "tokens": {
+            "input": 74810,
+            "output": 1321
+          },
+          "exit": 0
+        }
+      ],
+      "reason": "the plan stopped with an error: EPERM, Permission denied: \\\\?\\C:\\coding projects\\Cursor\\foodVibe1.0-orch-review-cleanup-w1-804 '\\\\?\\C:\\coding projects\\Cursor\\foodVibe1.0-orch-review-cleanup-w1-804'"
+    }
+  },
+  "notes": [
+    {
+      "at": "2026-11-30T17:09:25.859Z",
+      "plan": "779",
+      "text": "decided without the Human: advisor · readiness: the question up front (tests and manifest the plan needs) answered: approved: src/app/core/services/trash.service.spec.ts, src/app/pages/dashboard/dashboard.page.spec.ts, src/app/pages/recipe-book/recipe-book.page.spec.ts, docs/workflow-kit/manifest.json"
+    },
+    {
+      "at": "2026-11-30T17:09:26.239Z",
+      "plan": "780",
+      "text": "decided without the Human: advisor · readiness: the question up front (tests and manifest the plan needs) answered: approved: docs/workflow-kit/manifest.json"
+    },
+    {
+      "at": "2026-11-30T17:09:26.570Z",
+      "plan": "781",
+      "text": "decided without the Human: advisor · readiness: the question up front (tests and manifest the plan needs) answered: approved: docs/workflow-kit/manifest.json"
+    },
+    {
+      "at": "2026-11-30T17:09:27.019Z",
+      "plan": "783",
+      "text": "decided without the Human: advisor · readiness: the question up front (tests and manifest the plan needs) answered: approved: src/app/pages/dashboard/dashboard.page.spec.ts, src/app/pages/platform-dashboard/platform-dashboard.page.spec.ts, docs/workflow-kit/manifest.json"
+    },
+    {
+      "at": "2026-11-30T17:11:41.223Z",
+      "plan": "779",
+      "text": "the folder foodVibe1.0-orch-cleanup-w1-779 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-11-30T17:36:33.264Z",
+      "plan": "779",
+      "text": "builder left undone (round 0): [auto] `node scripts/kit-checks.mjs` exits 0: not met, inventory-stale on docs/brain/inventory.md (outside scope, already on the run branch); 779-1 failed suppliers load shows the error and retry shows the rows: written, not run; 779-2 failed products load shows the error and not the empty inventory"
+    },
+    {
+      "at": "2026-11-30T17:37:48.101Z",
+      "plan": "779",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-11-30T17:37:48.463Z",
+      "plan": "779",
+      "text": "ask 779-1 (scope, the Human or the advisor answers): May plan 779 regenerate docs/brain/inventory.md with `node scripts/inventory.mjs`, to add the one missing dropdown-opens-down line that makes kit-checks fail?"
+    },
+    {
+      "at": "2026-11-30T17:37:48.887Z",
+      "plan": "779",
+      "text": "decided without the Human: advisor · scope: ask 779-1 (\"May plan 779 regenerate docs/brain/inventory.md with `node scripts/inventory.mjs`, to add the one missing dropdown-opens-down line that makes kit-checks fail?\") answered: approved: docs/brain/inventory.md"
+    },
+    {
+      "at": "2026-11-30T17:37:50.119Z",
+      "text": "plan 779 asks 779-1 — 783 wait on the answer; the rest go on"
+    },
+    {
+      "at": "2026-11-30T17:37:50.389Z",
+      "plan": "779",
+      "text": "ask 779-1 answered by the advisor: approved: docs/brain/inventory.md"
+    },
+    {
+      "at": "2026-11-30T17:38:01.573Z",
+      "plan": "779",
+      "text": "scope of plan 779 extended on orch/cleanup-w1 by the answer to 779-1: docs/brain/inventory.md"
+    },
+    {
+      "at": "2026-11-30T17:39:23.080Z",
+      "plan": "779",
+      "text": "resumed from park/cleanup-w1-779: round 0, tier build, after: asking 779-1: ESCALATE scope: ESCALATE: scope docs/brain/inventory.md — both kit-checks entries exit 1 with `inventory-stale docs/brain/inventory.md:1`, because"
+    },
+    {
+      "at": "2026-11-30T17:39:30.308Z",
+      "plan": "779",
+      "text": "the folder foodVibe1.0-orch-cleanup-w1-779 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-11-30T17:46:37.597Z",
+      "plan": "779",
+      "text": "builder left undone (round 0): [ui] e2e/ui/779-1.spec.ts: written, not run; [ui] e2e/ui/779-2.spec.ts: written, not run"
+    },
+    {
+      "at": "2026-11-30T17:46:56.815Z",
+      "plan": "779",
+      "text": "[ui] `e2e/ui/779-1.spec.ts` — `/suppliers/list` with every `/api/v1/data/suppliers` request answered 500: the page: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-11-30T17:46:57.140Z",
+      "plan": "779",
+      "text": "[ui] `e2e/ui/779-2.spec.ts` — `/inventory/list` with every `/api/v1/data/products` request answered 500: the same: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-11-30T17:53:22.618Z",
+      "plan": "779",
+      "text": "the folder foodVibe1.0-orch-merge-cleanup-w1 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-11-30T17:57:01.257Z",
+      "plan": "780",
+      "text": "the folder foodVibe1.0-orch-cleanup-w1-780 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-11-30T18:12:35.412Z",
+      "plan": "780",
+      "text": "builder left undone (round 0): [ui] e2e/ui/780-1.spec.ts (quick add product: type, Cancel, question, stay keeps the name): written, not run"
+    },
+    {
+      "at": "2026-11-30T18:12:38.920Z",
+      "plan": "780",
+      "text": "[ui] `e2e/ui/780-1.spec.ts`: inventory list → open quick add product → type a name → press Cancel → the: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-11-30T18:20:45.583Z",
+      "plan": "781",
+      "text": "the folder foodVibe1.0-orch-cleanup-w1-781 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-11-30T18:43:33.316Z",
+      "plan": "781",
+      "text": "builder left undone (round 0): 781-1: written, not run"
+    },
+    {
+      "at": "2026-11-30T19:05:10.341Z",
+      "plan": "781",
+      "text": "builder left undone (round 1): 781-1: written, not run"
+    },
+    {
+      "at": "2026-11-30T19:12:38.388Z",
+      "plan": "781",
+      "text": "escalated to a fresh judgment-tier builder (round 2): review STOP: major src/app/core/utils/viewport-placement.util.ts:78 wrong result: the link-a-product list in the missing-prices box is capped although the box has room for it"
+    },
+    {
+      "at": "2026-11-30T19:36:37.060Z",
+      "plan": "781",
+      "text": "builder left undone (round 2): 781-1: written, not run"
+    },
+    {
+      "at": "2026-11-30T20:28:17.361Z",
+      "plan": "781",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-11-30T20:28:17.758Z",
+      "plan": "781",
+      "text": "ask 781-1 (technical, the Human or the advisor answers): Plan 781 used its fix rounds (2 of 2) and still fails: review STOP: major src/app/core/utils/viewport-placement.util.ts:92 P0: a dropdown list in a fixed popup that does not scroll is neither scrolled nor height-capped. Leave it parked, or retry it?"
+    },
+    {
+      "at": "2026-11-30T20:28:18.240Z",
+      "plan": "781",
+      "text": "decided without the Human: advisor · technical: ask 781-1 (\"Plan 781 used its fix rounds (2 of 2) and still fails: review STOP: major src/app/core/utils/viewport-placement.util.ts:92 P0: a dropdown list in a fixed popup \") answered: park: leave the plan parked for the Human to replan"
+    },
+    {
+      "at": "2026-11-30T20:28:19.188Z",
+      "plan": "781",
+      "text": "ask 781-1 answered by the advisor: park: leave the plan parked for the Human to replan"
+    },
+    {
+      "at": "2026-11-30T20:28:19.623Z",
+      "plan": "781",
+      "text": "ask 781-1 answered: park (by the advisor) — plan 781 parked; the question was: Plan 781 used its fix rounds (2 of 2) and still fails: review STOP: major src/app/core/utils/viewport-placement.util.ts:92 P0: a dropdown list in a fixed popup that does not scroll is neither scrolled nor height-capped. Leave it parked, or retry it?"
+    },
+    {
+      "at": "2026-11-30T20:28:22.524Z",
+      "text": "FINAL: same tree as plan 780's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch"
+    },
+    {
+      "at": "2026-11-30T20:28:23.876Z",
+      "text": "make this a default? reloading a list that is already shown also hides its rows until the answer arrives, because the load goes to 'loading' first (A1, A3) — reverse: set 'loading' in loadInitialData() only while the stat (trigger: list) — reply: default yes run-list"
+    },
+    {
+      "at": "2026-11-30T20:28:24.133Z",
+      "text": "make this a default? the unexpected-error toast is raised inside untracked(), so an error thrown while a computed is read can still show it — reverse: remove the wrapper in global-error.handler.ts (trigger: destructive-action) — reply: default yes run-destructive-action"
+    },
+    {
+      "at": "2026-12-01T05:41:39.675Z",
+      "plan": "781",
+      "text": "the folder foodVibe1.0-orch-cleanup-w1-781 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-01T06:05:35.067Z",
+      "plan": "781",
+      "text": "builder left undone (round 0): 781-1: written, not run"
+    },
+    {
+      "at": "2026-12-01T06:16:34.335Z",
+      "plan": "782",
+      "text": "the folder foodVibe1.0-orch-cleanup-w1-782 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-01T06:44:44.630Z",
+      "plan": "782",
+      "text": "builder left undone (round 0): [auto] single-helper git grep: not met, welcome/welcome.page.ts:37 is outside the scope; [human] items: not checked, they are the Human's"
+    },
+    {
+      "at": "2026-12-01T06:45:28.902Z",
+      "plan": "782",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-01T06:45:29.139Z",
+      "plan": "782",
+      "text": "ask 782-1 (scope, the Human or the advisor answers): May welcome.page.ts read returnUrl through the helper, as safeReturnUrl(returnTo.backUrl(route, '')), so the plan's grep passes? safeReturnUrl and its dashboard fallback stay, but a returnUrl containing '://' or a backslash anywhere would then land on the dashboard."
+    },
+    {
+      "at": "2026-12-01T06:45:29.372Z",
+      "plan": "782",
+      "text": "decided without the Human: advisor · scope: ask 782-1 (\"May welcome.page.ts read returnUrl through the helper, as safeReturnUrl(returnTo.backUrl(route, '')), so the plan's grep passes? safeReturnUrl and its dashboard\") answered: approved: src/app/pages/welcome/welcome.page.ts"
+    },
+    {
+      "at": "2026-12-01T06:45:29.823Z",
+      "plan": "782",
+      "text": "ask 782-1 answered by the advisor: approved: src/app/pages/welcome/welcome.page.ts"
+    },
+    {
+      "at": "2026-12-01T06:45:38.726Z",
+      "plan": "782",
+      "text": "scope of plan 782 extended on orch/cleanup-w1 by the answer to 782-1: src/app/pages/welcome/welcome.page.ts"
+    },
+    {
+      "at": "2026-12-01T06:47:02.451Z",
+      "plan": "782",
+      "text": "resumed from park/cleanup-w1-782: round 0, tier build, after: asking 782-1: replan needed: ESCALATE: scope — `git grep -nE \"safeUrl\\(|queryParamMap.get\\('returnUrl'\\)\" -- 'src/app/**/*.ts' ':!*.spec.ts'` also lists src/app"
+    },
+    {
+      "at": "2026-12-01T06:47:07.922Z",
+      "plan": "782",
+      "text": "the folder foodVibe1.0-orch-cleanup-w1-782 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-01T07:03:20.047Z",
+      "plan": "782",
+      "text": "builder left undone (round 1): rev-1: not fixed; it needs src/app/pages/menu-design/menu-design-list.page.ts, which is outside the scope; CHECKS other than plan-ledger-check: not run this round, because no code changed and the round stopped on the scope question"
+    },
+    {
+      "at": "2026-12-01T07:04:03.769Z",
+      "plan": "782",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-01T07:04:03.997Z",
+      "plan": "782",
+      "text": "ask 782-2 (scope, the Human or the advisor answers): May menu-design-list.page.ts pass a safe returnUrl (read through ReturnToService) on to the new-design and edit-design pages, so that a menu on the plain look gets the chef back after save or cancel?"
+    },
+    {
+      "at": "2026-12-01T07:04:04.233Z",
+      "plan": "782",
+      "text": "decided without the Human: advisor · scope: ask 782-2 (\"May menu-design-list.page.ts pass a safe returnUrl (read through ReturnToService) on to the new-design and edit-design pages, so that a menu on the plain look g\") answered: approved: src/app/pages/menu-design/menu-design-list.page.ts"
+    },
+    {
+      "at": "2026-12-01T07:04:04.520Z",
+      "plan": "782",
+      "text": "ask 782-2 answered by the advisor: approved: src/app/pages/menu-design/menu-design-list.page.ts"
+    },
+    {
+      "at": "2026-12-01T07:04:13.395Z",
+      "plan": "782",
+      "text": "scope of plan 782 extended on orch/cleanup-w1 by the answer to 782-2: src/app/pages/menu-design/menu-design-list.page.ts"
+    },
+    {
+      "at": "2026-12-01T07:05:38.282Z",
+      "plan": "782",
+      "text": "resumed from park/cleanup-w1-782: round 1, tier build, after: asking 782-2: ESCALATE scope: ESCALATE: scope src/app/pages/menu-design/menu-design-list.page.ts — the designs list drops returnUrl in onNew() and onEdit(), so"
+    },
+    {
+      "at": "2026-12-01T07:05:43.853Z",
+      "plan": "782",
+      "text": "the folder foodVibe1.0-orch-cleanup-w1-782 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-01T07:21:01.971Z",
+      "plan": "783",
+      "text": "the folder foodVibe1.0-orch-cleanup-w1-783 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-01T07:40:11.408Z",
+      "plan": "783",
+      "text": "builder left undone (round 0): [ui] clients list, add client, type a name, Cancel, stay: written, not run"
+    },
+    {
+      "at": "2026-12-01T07:47:25.996Z",
+      "text": "FINAL: same tree as plan 783's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch"
+    },
+    {
+      "at": "2026-12-01T07:47:26.618Z",
+      "text": "make this a default? on a phone the page's visible bottom is the top of the fixed bottom tab bar (--bottom-bar-h), so a revealed list is not left under the bar; the plan only said 'never past the window's height'. Reverse (trigger: list) — reply: default yes run-list"
+    },
+    {
+      "at": "2026-12-01T07:47:26.740Z",
+      "text": "make this a default? the front-desk kept work includes hours rows, closed dates, FAQ rows and the open baseline group, not only form.getRawValue(), so typed answers are not lost — reverse: keep only the form value (trigger: editable-form) — reply: default yes run-editable-form"
+    },
+    {
+      "at": "2026-12-01T07:47:26.865Z",
+      "text": "make this a default? kept work not collected by save or back stays in memory (also across a sign-out without reload) and is restored the next time that same page opens — reverse: clear drafts on sign-out or on any other n (trigger: screen) — reply: default yes run-screen"
+    },
+    {
+      "at": "2026-12-01T10:47:40.916Z",
+      "plan": "785",
+      "text": "decided without the Human: plan file copied: plans/785-wave-one-validation-fixes.plan.md was on main but not on orch/cleanup-w1: the run copied it there (one commit) instead of asking"
+    },
+    {
+      "at": "2026-12-01T10:49:49.863Z",
+      "plan": "785",
+      "text": "the folder foodVibe1.0-orch-cleanup-w1-785 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-01T11:31:23.522Z",
+      "plan": "785",
+      "text": "builder left undone (round 0): 785-1 stock count no-match opens the filled product form: written, not run; 785-2 metadata AI allowance leave question: written, not run (needs a QA user who is the platform admin)"
+    },
+    {
+      "at": "2026-12-01T11:39:07.485Z",
+      "text": "FINAL: same tree as plan 785's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch"
+    },
+    {
+      "at": "2026-12-01T11:39:08.100Z",
+      "text": "make this a default? each metadata card with unsaved work asks its own leave question, one after another (coefficients first), so the logistics and AI-model drafts no longer share one question — reverse: ask once in the p (trigger: screen) — reply: default yes run-screen"
+    },
+    {
+      "at": "2026-12-01T11:39:08.226Z",
+      "text": "make this a default? the labels' add field is emptied once the label is stored, otherwise leaving would ask about it — reverse: remove the clearing in onAddMetadata (trigger: destructive-action) — reply: default yes run-destructive-action"
+    },
+    {
+      "at": "2026-12-01T15:32:31.252Z",
+      "plan": "787",
+      "text": "decided without the Human: plan file copied: plans/787-quick-edit-own-suppliers-and-scroll.plan.md was on main but not on orch/cleanup-w1: the run copied it there (one commit) instead of asking"
+    },
+    {
+      "at": "2026-12-01T15:34:14.963Z",
+      "plan": "787",
+      "text": "the folder foodVibe1.0-orch-cleanup-w1-787 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-01T15:55:43.586Z",
+      "plan": "787",
+      "text": "builder left undone (round 0): 787-1: written, not run; 787-2: written, not run"
+    },
+    {
+      "at": "2026-12-01T16:02:57.000Z",
+      "text": "FINAL: same tree as plan 787's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch"
+    },
+    {
+      "at": "2026-12-02T07:36:14.303Z",
+      "plan": "804",
+      "text": "decided without the Human: plan file copied: plans/804-dropdowns-close-outside-quick-edit-multi-mark.plan.md was on main but not on orch/cleanup-w1: the run copied it there (one commit) instead of asking"
+    },
+    {
+      "at": "2026-12-02T07:38:52.834Z",
+      "plan": "804",
+      "text": "the folder foodVibe1.0-orch-cleanup-w1-804 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-02T07:55:08.038Z",
+      "plan": "804",
+      "text": "builder left undone (round 0): [ui] 804-1: written, not run; [ui] 804-2: written, not run; [human] quick edit and dropdown checks left for the Human"
+    }
+  ],
+  "attempts": 5,
+  "phase": "finished",
+  "freeDiskGb": 12.4,
+  "updatedAt": "2026-12-02T08:04:56.808Z",
+  "selfDecided": [
+    {
+      "plan": "779",
+      "kind": "advisor · readiness",
+      "what": "the question up front (tests and manifest the plan needs) answered: approved: src/app/core/services/trash.service.spec.ts, src/app/pages/dashboard/dashboard.page.spec.ts, src/app/pages/recipe-book/recipe-book.page.spec.ts, docs/workflow-kit/manifest.json",
+      "why": "scope: 4 named file(s), none sensitive — the same rule as a scope ask",
+      "undo": "before merge it: on the run branch, drop those lines from the plan's scope block and git checkout origin/main -- src/app/core/services/trash.service.spec.ts src/app/pages/dashboard/dashboard.page.spec.ts src/app/pages/recipe-book/recipe-book.page.spec.ts docs/workflow-kit/manifest.json",
+      "at": "2026-11-30T17:09:25.680Z"
+    },
+    {
+      "plan": "780",
+      "kind": "advisor · readiness",
+      "what": "the question up front (tests and manifest the plan needs) answered: approved: docs/workflow-kit/manifest.json",
+      "why": "scope: 1 named file(s), none sensitive — the same rule as a scope ask",
+      "undo": "before merge it: on the run branch, drop those lines from the plan's scope block and git checkout origin/main -- docs/workflow-kit/manifest.json",
+      "at": "2026-11-30T17:09:26.040Z"
+    },
+    {
+      "plan": "781",
+      "kind": "advisor · readiness",
+      "what": "the question up front (tests and manifest the plan needs) answered: approved: docs/workflow-kit/manifest.json",
+      "why": "scope: 1 named file(s), none sensitive — the same rule as a scope ask",
+      "undo": "before merge it: on the run branch, drop those lines from the plan's scope block and git checkout origin/main -- docs/workflow-kit/manifest.json",
+      "at": "2026-11-30T17:09:26.406Z"
+    },
+    {
+      "plan": "783",
+      "kind": "advisor · readiness",
+      "what": "the question up front (tests and manifest the plan needs) answered: approved: src/app/pages/dashboard/dashboard.page.spec.ts, src/app/pages/platform-dashboard/platform-dashboard.page.spec.ts, docs/workflow-kit/manifest.json",
+      "why": "scope: 3 named file(s), none sensitive — the same rule as a scope ask",
+      "undo": "before merge it: on the run branch, drop those lines from the plan's scope block and git checkout origin/main -- src/app/pages/dashboard/dashboard.page.spec.ts src/app/pages/platform-dashboard/platform-dashboard.page.spec.ts docs/workflow-kit/manifest.json",
+      "at": "2026-11-30T17:09:26.732Z"
+    },
+    {
+      "plan": "779",
+      "kind": "advisor · scope",
+      "what": "ask 779-1 (\"May plan 779 regenerate docs/brain/inventory.md with `node scripts/inventory.mjs`, to add the one missing dropdown-opens-down line that makes kit-checks fail?\") answered: approved: docs/brain/inventory.md",
+      "why": "scope: 1 path(s) inside the repo, none sensitive (5 of 5 for this plan)",
+      "undo": "before merge it: on the run branch, git checkout origin/main -- docs/brain/inventory.md (drops the plan's change to that file), commit, push",
+      "at": "2026-11-30T17:37:48.685Z"
+    },
+    {
+      "plan": "781",
+      "kind": "advisor · technical",
+      "what": "ask 781-1 (\"Plan 781 used its fix rounds (2 of 2) and still fails: review STOP: major src/app/core/utils/viewport-placement.util.ts:92 P0: a dropdown list in a fixed popup \") answered: park: leave the plan parked for the Human to replan",
+      "why": "technical: the judgment-tier builder already failed — INV-1: no third builder, parked for the Human",
+      "undo": "replan it, or answer with a new approach and relaunch the run — the work is kept on park/cleanup-w1-781",
+      "at": "2026-11-30T20:28:18.004Z"
+    },
+    {
+      "plan": "782",
+      "kind": "advisor · scope",
+      "what": "ask 782-1 (\"May welcome.page.ts read returnUrl through the helper, as safeReturnUrl(returnTo.backUrl(route, '')), so the plan's grep passes? safeReturnUrl and its dashboard\") answered: approved: src/app/pages/welcome/welcome.page.ts",
+      "why": "scope: 1 path(s) inside the repo, none sensitive (1 of 5 for this plan)",
+      "undo": "before merge it: on the run branch, git checkout origin/main -- src/app/pages/welcome/welcome.page.ts (drops the plan's change to that file), commit, push",
+      "at": "2026-12-01T06:45:29.254Z"
+    },
+    {
+      "plan": "782",
+      "kind": "advisor · scope",
+      "what": "ask 782-2 (\"May menu-design-list.page.ts pass a safe returnUrl (read through ReturnToService) on to the new-design and edit-design pages, so that a menu on the plain look g\") answered: approved: src/app/pages/menu-design/menu-design-list.page.ts",
+      "why": "scope: 1 path(s) inside the repo, none sensitive (2 of 5 for this plan)",
+      "undo": "before merge it: on the run branch, git checkout origin/main -- src/app/pages/menu-design/menu-design-list.page.ts (drops the plan's change to that file), commit, push",
+      "at": "2026-12-01T07:04:04.113Z"
+    },
+    {
+      "plan": "785",
+      "kind": "plan file copied",
+      "what": "plans/785-wave-one-validation-fixes.plan.md was on main but not on orch/cleanup-w1: the run copied it there (one commit) instead of asking",
+      "why": "the plan was saved after the run branch was cut",
+      "undo": "nothing to undo: the same file as on main",
+      "at": "2026-12-01T10:47:40.796Z"
+    },
+    {
+      "plan": "787",
+      "kind": "plan file copied",
+      "what": "plans/787-quick-edit-own-suppliers-and-scroll.plan.md was on main but not on orch/cleanup-w1: the run copied it there (one commit) instead of asking",
+      "why": "the plan was saved after the run branch was cut",
+      "undo": "nothing to undo: the same file as on main",
+      "at": "2026-12-01T15:32:31.111Z"
+    },
+    {
+      "plan": "804",
+      "kind": "plan file copied",
+      "what": "plans/804-dropdowns-close-outside-quick-edit-multi-mark.plan.md was on main but not on orch/cleanup-w1: the run copied it there (one commit) instead of asking",
+      "why": "the plan was saved after the run branch was cut",
+      "undo": "nothing to undo: the same file as on main",
+      "at": "2026-12-02T07:36:14.074Z"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "plan": "779",
+      "type": "behaviour",
+      "text": "behaviour: reloading a list that is already shown also hides its rows until the answer arrives, because the load goes to 'loading' first (A1, A3) — reverse: set 'loading' in loadInitialData() only while the state is not 'ready'",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D2",
+      "plan": "779",
+      "type": "behaviour",
+      "text": "behaviour: a signed-out answer (401) on the menu designs load now leaves 'idle' instead of failed, like every other list — reverse: set 'failed' for every error in MenuDesignDataService.fetchDesigns_",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D3",
+      "plan": "779",
+      "type": "seen",
+      "text": "seen: .gitignore:1 does not ignore playwright-report/, so `playwright test --list` (HTML reporter, playwright.config.ts) leaves an untracked folder in the repo",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D4",
+      "plan": "779",
+      "type": "behaviour",
+      "text": "behaviour: reloading a list that is already shown hides its rows until the answer arrives ('loading' first, per A1/A3) — reverse: set 'loading' in loadInitialData() only while the state is not 'ready'",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D5",
+      "plan": "779",
+      "type": "behaviour",
+      "text": "behaviour: a signed-out answer (401) on the menu-designs load now leaves 'idle', not 'failed', like every other list — reverse: set 'failed' for every error in MenuDesignDataService.fetchDesigns_",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D6",
+      "plan": "779",
+      "type": "behaviour",
+      "text": "behaviour: the unexpected-error toast is raised inside untracked(), so an error thrown while a computed is read can still show it — reverse: remove the wrapper in global-error.handler.ts",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D7",
+      "plan": "780",
+      "type": "removes",
+      "text": "removes: while a popup is busy (AI request, saving or AI fill) its Cancel / X now do nothing and give no reason, where before they closed it at once (AI recipe, AI product, AI menu, quick add product, unit creator, new request), because the plan has requestClose() respect dismissible — reverse: let requestClose() emit dismissed while the popup is not dismissible",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D8",
+      "plan": "780",
+      "type": "behaviour",
+      "text": "behaviour: e2e/ui/780-1.spec.ts opens quick add product from the recipe builder's ingredient search, not the inventory list the plan names, because that list's add button opens the full product page (inventory-product-list.component.ts:591) — reverse: point the test at another opener",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D9",
+      "plan": "780",
+      "type": "seen",
+      "text": "seen: src/app/shared/ai-recipe-modal/ai-recipe-modal.component.html:14 — the icon-only X button has no accessible name (same at line 14 of ai-product-modal.component.html and ai-menu-modal.component.html)",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D10",
+      "plan": "781",
+      "type": "behaviour",
+      "text": "behaviour: a list is never scrolled so far that its top leaves the scroll area; in an area shorter than the list, the list is capped instead — reverse: drop `headroom` from the Math.min in revealBelow",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D11",
+      "plan": "781",
+      "type": "behaviour",
+      "text": "behaviour: when the area can show the whole list but not the 8 px margin under it (the list is the last thing there), nothing is capped — reverse: cap whenever the scroll is smaller than the missing amount",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D12",
+      "plan": "781",
+      "type": "behaviour",
+      "text": "behaviour: a dropdown that renders already open (the dev catalog samples) reveals itself too, so that page may scroll on load — reverse: reveal only after a user opens a list",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D13",
+      "plan": "781",
+      "type": "seen",
+      "text": "seen: src/app/shared/partial-cost-badge/partial-cost-badge.component.ts:261 revealLinkList also calls scrollIntoView on the same list one frame later, which can replace revealBelow's smooth scroll and drop the 8 px margin (recipe builder, cost chip, link a product)",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D14",
+      "plan": "781",
+      "type": "seen",
+      "text": "seen: src/app/core/components/header/header.component.scss:398 the phone bottom bar is fixed (3.5rem, z-index 200) and revealBelow measures to the window's bottom as the plan says, so a list stacked under it could have its last 56 px hidden (phone width, open a list near the bottom; not checked in a browser)",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D15",
+      "plan": "781",
+      "type": "seen",
+      "text": "seen: src/app/pages/cook-view/cook-view.page.html:12 Escape closes the export menu only when the focus is inside it, and does not return the focus to its button (cook view, open export, press Escape)",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D16",
+      "plan": "781",
+      "type": "behaviour",
+      "text": "behaviour: only page scrolling stops at the top of the phone's tab bar; while the bar is not shown (wider screens, or the keyboard is open) the whole window counts, and popup scroll areas are unchanged — reverse: remove pageVisibleBottom() in viewport-placement.util.ts and use the window height",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D17",
+      "plan": "781",
+      "type": "behaviour",
+      "text": "behaviour: a list inside a fixed popup with no scrolling area between them is neither scrolled nor capped; the popup's own placement makes room (the missing-prices box re-places itself as it grows) — reverse: have scrollAreaOf return the page instead of null for a fixed ancestor",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D18",
+      "plan": "781",
+      "type": "behaviour",
+      "text": "behaviour: the dropdown reveals itself one animation frame after its first render, so a popup that re-places on resize has done so before the measurement — reverse: call revealBelow directly inside afterNextRender",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D19",
+      "plan": "781",
+      "type": "behaviour",
+      "text": "behaviour: the row menu's gap to its row is now the shared 8 px (PLACEMENT_GAP_PX) instead of its own 4 px — reverse: pass a gap option to placeInViewport for the row menu",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D20",
+      "plan": "781",
+      "type": "behaviour",
+      "text": "behaviour: revealBelow treats the phone's bottom tab bar (.bottom-nav) as the page's visible bottom while it shows, so a revealed list is not left under it — reverse: use the window height only",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D21",
+      "plan": "781",
+      "type": "behaviour",
+      "text": "behaviour: on a phone the page's visible bottom is the top of the fixed bottom tab bar (--bottom-bar-h), so a revealed list is not left under the bar; the plan only said 'never past the window's height'. Reverse: drop bottomBarHeight() in viewport-placement.util.ts.",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D22",
+      "plan": "781",
+      "type": "behaviour",
+      "text": "behaviour: a list that is the last thing in its scroll area ends flush with the area's bottom and is not capped when only some of the 8 px margin is missing. Reverse: cap whenever any of the margin is missing.",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D23",
+      "plan": "781",
+      "type": "behaviour",
+      "text": "behaviour: a list is scrolled into view once, two frames after it opens (so a popup that re-places itself has settled); rows that arrive later, as from a server search, do not scroll again. Reverse: watch the list's size and call revealBelow again.",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D24",
+      "plan": "781",
+      "type": "behaviour",
+      "text": "behaviour: the row menu now sits 8 px from its row (placeInViewport's gap) instead of 4 px. Reverse: add a gap option to placeInViewport.",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D25",
+      "plan": "782",
+      "type": "behaviour",
+      "text": "behaviour: on the import page, the back arrow label and summary link say «חזרה» instead of «חזרה למלאי» when they lead somewhere other than the inventory list — reverse: bind import_back_to_inventory again",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D26",
+      "plan": "782",
+      "type": "behaviour",
+      "text": "behaviour: the front-desk venues button also has c-btn-ghost so it looks pressable without link styling — reverse: drop that class",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D27",
+      "plan": "782",
+      "type": "behaviour",
+      "text": "behaviour: the front-desk kept work includes hours rows, closed dates, FAQ rows and the open baseline group, not only form.getRawValue(), so typed answers are not lost — reverse: keep only the form value",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D28",
+      "plan": "782",
+      "type": "behaviour",
+      "text": "behaviour: the recipe builder also keeps the 'yield typed by hand' flag so a returned preparation yield is not recalculated — reverse: drop the ':yield-manual' draft",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D29",
+      "plan": "782",
+      "type": "behaviour",
+      "text": "behaviour: kept work not collected by save or back stays in memory (also across a sign-out without reload) and is restored the next time that same page opens — reverse: clear drafts on sign-out or on any other navigation",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D30",
+      "plan": "782",
+      "type": "seen",
+      "text": "seen: src/app/app.routes.ts:37 — venues need the events module, so a front-desk-only business pressing the new add-venue button is redirected away (the old venues link hit the same guard)",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D31",
+      "plan": "782",
+      "type": "seen",
+      "text": "seen: docs/brain/inventory.md:126 — leave-and-return still says the return helper is 'to be added'",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D32",
+      "plan": "782",
+      "type": "seen",
+      "text": "seen: src/app/core/services/breadcrumbs.md:20 — the return-to.service.ts description does not mention leaveFor, goBack or drafts",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D33",
+      "plan": "782",
+      "type": "removes",
+      "text": "removes: a returnUrl on the welcome page that holds '://' or a backslash anywhere now lands on the dashboard (approved in answer 782-1) — reverse: pass the raw query value to safeReturnUrl again",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D34",
+      "plan": "782",
+      "type": "behaviour",
+      "text": "behaviour: on import, the back arrow label and the summary link read «חזרה» instead of «חזרה למלאי» when they lead somewhere other than the inventory list — reverse: bind import_back_to_inventory again",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D35",
+      "plan": "782",
+      "type": "behaviour",
+      "text": "behaviour: the front-desk venues button also wears c-btn-ghost so it still looks pressable — reverse: drop that class",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D36",
+      "plan": "782",
+      "type": "behaviour",
+      "text": "behaviour: the recipe builder keys its kept work on the page address without ?addedProduct=, so it is found after a product save — reverse: key it on here() unchanged",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D37",
+      "plan": "782",
+      "type": "behaviour",
+      "text": "behaviour: the recipe builder also keeps the 'yield typed by hand' flag and the stored record's master id, type and saved portions across the trip — reverse: keep only buildRecipeFromForm()",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D38",
+      "plan": "782",
+      "type": "behaviour",
+      "text": "behaviour: the front-desk draft also keeps the hours rows, closed dates, FAQ rows and the open state of the baseline group — reverse: keep only form.getRawValue()",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D39",
+      "plan": "782",
+      "type": "behaviour",
+      "text": "behaviour: a menu saved for the first time passes its own returnUrl to the designer, because router.url does not change on replaceState — reverse: drop the passed queryParams.returnUrl in menu-intelligence.page.ts",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D40",
+      "plan": "782",
+      "type": "behaviour",
+      "text": "behaviour: on import, the back arrow's label and the summary link read «חזרה» instead of «חזרה למלאי» when they lead somewhere other than the inventory list — reverse: bind import_back_to_inventory again",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D41",
+      "plan": "782",
+      "type": "behaviour",
+      "text": "behaviour: the front-desk venues button also wears c-btn-ghost, so it still looks pressable without link styling — reverse: drop that class",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D42",
+      "plan": "782",
+      "type": "behaviour",
+      "text": "behaviour: a returnUrl on the welcome page that holds :// or a backslash anywhere now lands on the dashboard (as question 782-1 stated) — reverse: pass the raw query value to safeReturnUrl again",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D43",
+      "plan": "783",
+      "type": "behaviour",
+      "text": "behaviour: the client form uses the popup frame's question only when the host's own template frames it (host: true). Inside the client picker (new inquiry, new request) its Cancel still steps back at once, because the outer frame would close the whole new-request popup — reverse: drop `host: true` in client-form.component.ts",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D44",
+      "plan": "783",
+      "type": "behaviour",
+      "text": "behaviour: the new-inquiry popup does not ask while its add-client view shows, since Escape there is only a step back — reverse: bind [hasChanges]=\"hasChanges_()\" in new-inquiry-dialog.component.html",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D45",
+      "plan": "783",
+      "type": "behaviour",
+      "text": "behaviour: leaving the metadata page also asks the plain leave question for a logistics or AI-model draft, because the route guard calls confirmLeave() and counting in hasRealChanges() alone would not ask; with a coefficient draft too, two questions come in turn — reverse: return only the coefficients' confirmLeave()",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D46",
+      "plan": "783",
+      "type": "behaviour",
+      "text": "behaviour: a click inside any popup no longer counts as a click outside the open quick-edit row, so answering the discard question does not ask again — reverse: remove the POPUP_SELECTOR line in onAccordionClickOutside",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D47",
+      "plan": "783",
+      "type": "behaviour",
+      "text": "behaviour: the cook-view step undo does nothing once edit mode was entered again, because the rebuilt form already holds the saved step — reverse: drop the workflowResetTrigger_ check in removeWorkflowItem",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D48",
+      "plan": "783",
+      "type": "behaviour",
+      "text": "behaviour: no reload or tab-close warning was added to the client profile (not in the plan) — reverse: call warnBeforeUnload with hasRealChanges()",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D49",
+      "plan": "783",
+      "type": "seen",
+      "text": "seen: src/app/shared/client-picker/client-picker.component.html:2 — the add-client view inside a popup drops a typed name or phone on Cancel or Escape without asking (new inquiry, new request); the picker is outside this plan's scope",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D50",
+      "plan": "785",
+      "type": "behaviour",
+      "text": "behaviour: each metadata card with unsaved work asks its own leave question, one after another (coefficients first), so the logistics and AI-model drafts no longer share one question — reverse: ask once in the page's confirmLeave()",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D51",
+      "plan": "785",
+      "type": "behaviour",
+      "text": "behaviour: unsaved work includes text left in an add field (also the coefficients' add row), a changed name in an open rename field and a changed unit dialog; an emptied field does not count — reverse: drop that check from the card's hasRealChanges()",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D52",
+      "plan": "785",
+      "type": "behaviour",
+      "text": "behaviour: the logistics add form still counts typed text only (as in plan 783), so changing just a list or chip there asks nothing — reverse: compare the whole draft in isDirty()",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D53",
+      "plan": "785",
+      "type": "behaviour",
+      "text": "behaviour: a click outside the coefficients card still asks about changed rows only, not the add row — reverse: call confirmLeave() from onClickOutside",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D54",
+      "plan": "785",
+      "type": "behaviour",
+      "text": "behaviour: the labels' add field is emptied once the label is stored, otherwise leaving would ask about it — reverse: remove the clearing in onAddMetadata",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D55",
+      "plan": "785",
+      "type": "behaviour",
+      "text": "behaviour: no new reload or tab-close warning for the other metadata cards — reverse: call warnBeforeUnload in the page with its hasRealChanges()",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D56",
+      "plan": "785",
+      "type": "behaviour",
+      "text": "behaviour: back from the count's no-match add the search is empty and the new product sits in name order (past the first 50 rows it is behind «הצג עוד» or found by search) — reverse: move it to the top in finishAddedProduct_",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D57",
+      "plan": "785",
+      "type": "behaviour",
+      "text": "behaviour: the no-match button also shows when the searched product exists but the counted/uncounted filter hides it (the plan says: when the search has text) — reverse: show it only when no name matches",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D58",
+      "plan": "785",
+      "type": "behaviour",
+      "text": "behaviour: the missing-prices box uses the app font and plain text rules in every host, also on the menu paper — reverse: remove the reset lines in partial-cost-badge.component.scss",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D59",
+      "plan": "785",
+      "type": "seen",
+      "text": "seen: src/app/core/components/user-msg/user-msg.component.scss:48 — white toast text on the success (#10b981) and warning (#f59e0b) backgrounds is under 4.5:1 contrast",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D60",
+      "plan": "785",
+      "type": "seen",
+      "text": "seen: src/app/shared/partial-cost-badge/partial-cost-badge.component.html — the box has no way into a product's quick edit; the card step is done from the ingredient row's warning button in the recipe builder",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D61",
+      "plan": "785",
+      "type": "seen",
+      "text": "seen: src/app/pages/menu-intelligence/components/event-logistics-panel/event-logistics-panel.component.spec.ts:387 — fails now and then in a full test run",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D62",
+      "plan": "787",
+      "type": "behaviour",
+      "text": "behaviour: with no chip marked, a typed price is saved as the general (no-supplier) price and supplier prices stay; costs still use the cheapest priced supplier, so the general price counts only when no supplier has a price — reverse: lock the price box while the product has suppliers",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D63",
+      "plan": "787",
+      "type": "behaviour",
+      "text": "behaviour: a supplier added in the quick edit starts unpriced (0) unless its chip is marked and priced — reverse: copy the box price to new suppliers in sourcesToSave_",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D64",
+      "plan": "787",
+      "type": "behaviour",
+      "text": "behaviour: a stored general price is kept beside supplier prices, and removing the last priced supplier keeps the product's price as the general price — reverse: drop general sources whenever a supplier is selected",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D65",
+      "plan": "787",
+      "type": "behaviour",
+      "text": "behaviour: the search field shows no chips of its own; its list marks the product's suppliers with ✓ and picking one removes it (typing such a supplier's exact name also offers the add row) — reverse: pass `selected` to the dropdown",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D66",
+      "plan": "787",
+      "type": "removes",
+      "text": "removes: the «all» chip and the locked price box with its 'pick a supplier first' reason on products with 2+ suppliers — reverse: restore priceLocked_ and the radio row",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D67",
+      "plan": "787",
+      "type": "seen",
+      "text": "seen: src/app/pages/inventory/components/product-form/supplier-prices/supplier-prices.util.ts:46 — saving on the product page drops the general price when the product has suppliers, so a general price saved in the quick edit is lost there; if every supplier is unpriced the product ends up with no price",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D68",
+      "plan": "787",
+      "type": "seen",
+      "text": "seen: src/app/shared/chip-search-dropdown/chip-search-dropdown.component.ts:30 — marked deprecated with 'Do not add new users' (ADR 0025), but this plan asked to reuse it, so the quick edit is now a second user; docs/brain/component-families.md still names only the product form",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D69",
+      "plan": "804",
+      "type": "behaviour",
+      "text": "behaviour: the click-outside directive now fires on pointerdown instead of click, so every page that uses it (about 20 call sites) closes on press, not on release — reverse: switch the listener in click-out-side.ts back to click",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D70",
+      "plan": "804",
+      "type": "behaviour",
+      "text": "behaviour: search-combobox and client-picker closeOnOutsideClick now default to true so every dropdown closes on an outside press — reverse: set the defaults back to false",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D71",
+      "plan": "804",
+      "type": "behaviour",
+      "text": "behaviour: the supplier search input width is the longer of the typed text and the placeholder, in ch units, capped at the panel width — reverse: restore flex: 1 and min-width: 6rem in chip-search-dropdown.component.scss",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D72",
+      "plan": "804",
+      "type": "seen",
+      "text": "seen: the 804-1 and 804-2 selectors (.warning-badge, the base-unit field lookup, app-header click) are unverified because the specs were not run; the browser run may need selector fixes",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    }
+  ],
+  "finishedAt": "2026-12-02T08:04:56.806Z"
+}

@@ -71,6 +71,11 @@ export class FrontDeskAdminDialogComponent {
   })
   protected readonly hasChange_ = computed(() => Object.keys(this.body_()).length > 0)
   protected readonly reasonMissing_ = computed(() => !this.reason_().trim())
+  private readonly openedStatus_ = this.status_()
+  /** A field differs from what the dialog opened with: the shell asks before dropping it (plan 783). */
+  protected readonly hasChanges_ = computed(
+    () => this.status_() !== this.openedStatus_ || !!this.level_() || !!this.plan_() || !!this.reason_()
+  )
 
   protected cancel(): void {
     this.dialog.close(false)

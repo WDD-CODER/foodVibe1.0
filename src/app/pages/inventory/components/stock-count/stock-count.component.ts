@@ -671,18 +671,26 @@ export class StockCountComponent implements OnInit {
   }
 
   /** Plan 650: «הוספת מוצר חדש» — the only way a spoken line leads to a new item; it opens the add-product page. */
-  protected async addNewForSpoken(id: number): Promise<void> {
+  protected addNewForSpoken(id: number): Promise<void> {
     const amount = this.amounts_.get(id)
-    // Plan 651 (leave-and-return): the count is saved first, with no confirm, so the numbers are there on return.
-    if (this.hasRealChanges() && !(await this.run(false, true))) return
-    const spoken = amount?.spoken ?? ''
     const said = amount?.unit ?? amount?.spokenUnit
-    this.returnTo_.setPending({
-      spoken,
+    return this.addNewProduct_(amount?.spoken ?? '', {
       ...(amount?.quantity !== undefined && { quantity: amount.quantity }),
       ...(said && { unit: said })
     })
-    void this.router_.navigate(['/inventory/add'], { queryParams: { name: spoken, returnUrl: '/inventory/count' } })
+  }
+
+  /** Plan 785: the same button on the no-match line — the add page opens with the searched name. */
+  protected addNewForSearch(): Promise<void> {
+    return this.addNewProduct_(this.search_().trim())
+  }
+
+  /** Opens the add-product page for `name`; `heard` is the amount and unit that came with a spoken line. */
+  private async addNewProduct_(name: string, heard: { quantity?: number; unit?: string } = {}): Promise<void> {
+    // Plan 651 (leave-and-return): the count is saved first, with no confirm, so the numbers are there on return.
+    if (this.hasRealChanges() && !(await this.run(false, true))) return
+    this.returnTo_.setPending({ spoken: name, ...heard })
+    void this.router_.navigate(['/inventory/add'], { queryParams: { name, returnUrl: '/inventory/count' } })
   }
 
   /**
@@ -804,8 +812,9 @@ export class StockCountComponent implements OnInit {
         this.emptySheet_()
         try {
           this.onHand_.set(await this.service_.loadOnHand())
-        } catch {
+        } catch (err) {
           // The count is closed; the below-minimum view simply keeps the previous on-hand list.
+          this.onReloadError_(err)
         }
         this.view_.set('below')
       } else if (!silent) {
@@ -843,11 +852,21 @@ export class StockCountComponent implements OnInit {
       this.emptySheet_()
       try {
         this.applyDraft_(await this.service_.loadOpenDraft())
-      } catch {
+      } catch (reloadErr) {
         // Stay on the empty sheet; a reload of the page looks the draft up again.
+        this.onReloadError_(reloadErr)
       }
     } else {
       this.userMsg_.onSetErrorMsg(this.translation_.translate('stk_save_failed'))
     }
+  }
+
+  private onReloadError_(err: unknown): void {
+    this.logging_.error({
+      event: 'stock_count.reload_error',
+      message: 'Stock count reload failed',
+      context: { status: err instanceof HttpErrorResponse ? err.status : 0 }
+    })
+    this.userMsg_.onSetErrorMsg(this.translation_.translate('load_failed'))
   }
 }

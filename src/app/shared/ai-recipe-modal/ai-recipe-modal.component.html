@@ -1,5 +1,6 @@
 @if (modalService.isOpen()) {
   <app-modal-shell
+    #shell
     cardClass="ai-recipe-modal-card"
     labelledBy="ai-recipe-modal-title"
     [dismissible]="status_() !== 'sending'"
@@ -10,7 +11,7 @@
       <h2 id="ai-recipe-modal-title" class="ai-modal-title">
         {{ (modalService.mode() === 'edit' ? 'ai_recipe_edit_title' : 'ai_recipe_modal_title') | translatePipe }}
       </h2>
-      <button type="button" class="c-icon-btn" (click)="onClose()">
+      <button type="button" class="c-icon-btn" (click)="shell.requestClose()">
         <lucide-icon name="x" [size]="20"></lucide-icon>
       </button>
     </div>
@@ -80,7 +81,7 @@
           }
 
           <div class="ai-modal-footer">
-            <button type="button" class="c-btn-ghost" (click)="onClose()">
+            <button type="button" class="c-btn-ghost" (click)="shell.requestClose()">
               {{ 'cancel' | translatePipe }}
             </button>
             @if (status_() === 'error') {

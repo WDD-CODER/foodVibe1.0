@@ -74,6 +74,27 @@ describe('ChipSearchDropdownComponent', () => {
     expect(root.querySelectorAll('.first .dropdown-item[role="option"]').length).toBe(3)
     expect(document.activeElement).toBe(el)
   })
+
+  it('closes its list on a pointer-down outside, even when a popup stops the event (plan 804)', () => {
+    const stop = (e: Event): void => e.stopPropagation()
+    document.body.addEventListener('pointerdown', stop)
+    input('.first').dispatchEvent(new Event('focus'))
+    fixture.detectChanges()
+    expect(root.querySelector('.first app-scrollable-dropdown')).not.toBeNull()
+    document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }))
+    fixture.detectChanges()
+    document.body.removeEventListener('pointerdown', stop)
+    expect(root.querySelector('.first app-scrollable-dropdown')).toBeNull()
+  })
+
+  it('sizes the input to what is typed, never below the placeholder (plan 804)', () => {
+    const el = input('.first')
+    const before = el.style.inlineSize
+    el.value = 'a much longer search text'
+    el.dispatchEvent(new Event('input'))
+    fixture.detectChanges()
+    expect(parseFloat(el.style.inlineSize)).toBeGreaterThan(parseFloat(before))
+  })
 })
 
 describe('ChipSearchDropdownComponent — add option + keyboard (add-option rule)', () => {

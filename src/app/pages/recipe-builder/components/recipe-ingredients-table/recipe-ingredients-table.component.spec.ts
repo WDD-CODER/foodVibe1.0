@@ -501,4 +501,42 @@ describe('RecipeIngredientsTableComponent', () => {
       expect(row().get('supplierId')?.value).toBeNull()
     })
   })
+
+  // Plan 783 - clearing a line keeps an undo, like every other line removal.
+  it('undo after clearIngredient restores the name, amount, unit and supplier', () => {
+    const undo = spyOn(TestBed.inject(UserMsgService), 'onLineRemoved')
+    const group = fb.group({
+      referenceId: ['p9'],
+      nameHebrew: ['בצל'],
+      item_type: ['product'],
+      amount_net: [250],
+      unit: ['kg'],
+      supplierId: ['shuk'],
+      total_cost: [12]
+    })
+    const before = group.getRawValue()
+
+    component.clearIngredient(group)
+    expect(group.get('nameHebrew')?.value).toBe('')
+    expect(group.get('amount_net')?.value).toBeNull()
+    expect(undo).toHaveBeenCalledTimes(1)
+
+    void undo.calls.mostRecent().args[1]()
+    expect(group.getRawValue()).toEqual(before)
+  })
+
+  it('a click in a popup does not close the quick-edit row (plan 783)', () => {
+    const close = spyOn(
+      component as unknown as { closeQuickEditWithAnimation: () => void },
+      'closeQuickEditWithAnimation'
+    )
+    const page = component as unknown as { onAccordionClickOutside: (target: HTMLElement) => void }
+    const shell = document.createElement('app-modal-shell')
+    const button = shell.appendChild(document.createElement('button'))
+
+    page.onAccordionClickOutside(button)
+    expect(close).not.toHaveBeenCalled()
+    page.onAccordionClickOutside(document.createElement('div'))
+    expect(close).toHaveBeenCalledTimes(1)
+  })
 })

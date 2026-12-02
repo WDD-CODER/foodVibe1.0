@@ -283,6 +283,28 @@ describe('PartialCostBadgeComponent', () => {
     })
   })
 
+  it('wraps and reads the same inside a one-line, centred, spaced-out host (plan 785)', async () => {
+    const el = await setup([unpriced])
+    Object.assign(el.style, {
+      whiteSpace: 'nowrap',
+      textAlign: 'center',
+      textTransform: 'uppercase',
+      letterSpacing: '4px',
+      fontFamily: 'serif',
+      fontWeight: '900',
+      lineHeight: '4'
+    })
+    openPopover(el)
+    const style = getComputedStyle(el.querySelector('.partial-popover') as HTMLElement)
+    expect(style.whiteSpace).toBe('normal')
+    expect(style.textAlign).toBe('start')
+    expect(style.textTransform).toBe('none')
+    expect(style.letterSpacing).toBe('normal')
+    expect(style.fontWeight).toBe('400')
+    expect(style.lineHeight).toBe('normal')
+    expect(style.fontFamily).not.toBe('serif')
+  })
+
   it('closes on Escape', async () => {
     const el = await setup([unpriced])
     openPopover(el)

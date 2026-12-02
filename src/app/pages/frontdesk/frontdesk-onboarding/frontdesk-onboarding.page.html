@@ -241,7 +241,14 @@
       } @for (f of ts.items; track f.key) {
       <ng-container *ngTemplateOutlet="field; context: { $implicit: f.key, long: f.long }"></ng-container>
       } @if (type_() === 'catering') {
-      <a class="ob-link ob-no-print" routerLink="/venues">{{ 'onboarding_venues_link' | translatePipe }}</a>
+      <button
+        type="button"
+        class="c-btn-ghost ob-link ob-no-print"
+        data-testid="onboarding-add-venue"
+        (click)="addVenue()"
+      >
+        {{ 'onboarding_venues_add_link' | translatePipe }}
+      </button>
       }
     </section>
     }

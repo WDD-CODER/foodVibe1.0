@@ -1,4 +1,5 @@
 <app-modal-shell
+  #shell
   size="md"
   [titleKey]="dish() ? 'menu_dish_edit' : 'menu_dish_add'"
   [hasChanges]="hasChanges_()"
@@ -160,7 +161,7 @@
     }
 
     <div class="c-modal-actions">
-      <button type="button" class="c-btn-ghost" [disabled]="isBusy_()" (click)="close()">
+      <button type="button" class="c-btn-ghost" [disabled]="isBusy_()" (click)="shell.requestClose()">
         {{ 'cancel' | translatePipe }}
       </button>
       <button

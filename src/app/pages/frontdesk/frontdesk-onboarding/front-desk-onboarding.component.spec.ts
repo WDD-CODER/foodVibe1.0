@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { signal, WritableSignal } from '@angular/core'
-import { provideRouter } from '@angular/router'
+import { provideRouter, Router } from '@angular/router'
 import { LucideAngularModule, Send, Settings } from 'lucide-angular'
 import { FrontDeskOnboardingComponent } from './frontdesk-onboarding.page'
 import { buildIntake, type IntakeState } from './onboarding-fields'
@@ -26,7 +26,7 @@ describe('FrontDeskOnboardingComponent (plan 556)', () => {
   let userMsg: jasmine.SpyObj<UserMsgService>
 
   type Internals = {
-    form: { controls: Record<string, { setValue: (v: unknown) => void }> }
+    form: { controls: Record<string, { value: unknown; setValue: (v: unknown) => void }> }
     save: () => Promise<void>
     sendTestRequest: () => Promise<void>
     hasRealChanges: () => boolean
@@ -157,6 +157,29 @@ describe('FrontDeskOnboardingComponent (plan 556)', () => {
     expect(input.kind).toBe('event')
     expect(input.guestPhone).toBe('0501234567')
     expect(input.wanted.partySize).toBe(30)
+  })
+
+  it('plan 782: the venues button leaves for add-venue and the typed answers come back once', async () => {
+    await setup()
+    const router = TestBed.inject(Router)
+    const navigate = spyOn(router, 'navigate').and.resolveTo(true)
+    await pick('catering')
+    cmp().form.controls['display_name'].setValue('קייטרינג')
+    el().querySelector<HTMLButtonElement>('[data-testid="onboarding-add-venue"]')!.click()
+    expect(navigate).toHaveBeenCalledWith(['/venues/add'], jasmine.anything())
+
+    fixture.destroy()
+    fixture = TestBed.createComponent(FrontDeskOnboardingComponent)
+    await settle()
+    expect(el().querySelector<HTMLInputElement>('[data-testid="sec-basics"] input')).not.toBeNull()
+    expect(cmp().form.controls['display_name'].value).toBe('קייטרינג')
+    expect(cmp().hasRealChanges()).toBeTrue()
+
+    fixture.destroy()
+    fixture = TestBed.createComponent(FrontDeskOnboardingComponent)
+    await settle()
+    expect(cmp().form.controls['display_name'].value).toBe('')
+    expect(cmp().hasRealChanges()).toBeFalse()
   })
 })
 

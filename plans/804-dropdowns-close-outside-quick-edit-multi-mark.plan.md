@@ -150,9 +150,9 @@ line or file this plan names was removed, renamed or rewritten).
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Make every dropdown close on a click outside it, also inside popups — one shared mechanism for all pickers; specs; 804-1, 804-2 — src/app/shared/custom-select/**, src/app/shared/custom-multi-select/**, src/app/shared/search-combobox/**, src/app/shared/chip-search-dropdown/**, src/app/shared/supplier-picker/**, src/app/shared/scrollable-dropdown/**, src/app/shared/client-picker/**, src/app/core/directives/**, e2e/ui/804-1.spec.ts, e2e/ui/804-2.spec.ts
-- [ ] A2: Let the quick edit mark several suppliers and save the price to all of them — multi-mark, active chip look, added supplier marked; spec — src/app/shared/quick-edit-product-panel/**
-- [ ] A3: Make the supplier search field as wide as its text — src/app/shared/quick-edit-product-panel/**, src/app/shared/chip-search-dropdown/**
+- [x] A1: Make every dropdown close on a click outside it, also inside popups — one shared mechanism for all pickers; specs; 804-1, 804-2 — src/app/shared/custom-select/**, src/app/shared/custom-multi-select/**, src/app/shared/search-combobox/**, src/app/shared/chip-search-dropdown/**, src/app/shared/supplier-picker/**, src/app/shared/scrollable-dropdown/**, src/app/shared/client-picker/**, src/app/core/directives/**, e2e/ui/804-1.spec.ts, e2e/ui/804-2.spec.ts
+- [x] A2: Let the quick edit mark several suppliers and save the price to all of them — multi-mark, active chip look, added supplier marked; spec — src/app/shared/quick-edit-product-panel/**
+- [x] A3: Make the supplier search field as wide as its text — src/app/shared/quick-edit-product-panel/**, src/app/shared/chip-search-dropdown/**
 
 ## Technical Considerations
 - A1: find why the outside click is missed inside `app-modal-shell` (event stopped, listener on `document` vs the
@@ -174,3 +174,6 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
   one price is never silently picked. Reverse: show the first marked supplier's price.
 - review (Architect + PM, Planner 2026-12-02): one shared outside-click fix instead of five; quick-edit change follows
   787's panel; no invariant touched. open: none.
+- A1 root cause: `app-modal-shell` stops click propagation on its panel, so the directive's `document:click` never fired. `ClickOutSideDirective` (the one shared mechanism all five pickers use) now listens for `pointerdown` on `document` in the capture phase. `search-combobox` and `client-picker` `closeOnOutsideClick` now default to true.
+- evidence: pnpm run build -> exit 0; pnpm run lint -> 0 errors; pnpm run test:ci -> exit 0, 3460 of 3460 SUCCESS; kit-manifest-check, kit-checks, override-check, lint:icons, lint:no-native-select, plan-ledger-check, breadcrumbs-check -> exit 0.
+- [ui] 804-1 / 804-2: written, not run.

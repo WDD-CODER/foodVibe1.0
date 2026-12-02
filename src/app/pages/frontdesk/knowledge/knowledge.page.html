@@ -79,9 +79,11 @@
   </ng-container>
 
   <ng-container shell-table-body>
-    @if (groups_().length === 0) {
+    @if (loadState() === 'failed' || (loadState() === 'ready' && groups_().length === 0)) {
     <div class="no-results">
-      @if (isEmptyList_()) {
+      @if (loadState() === 'failed') {
+      <app-empty-state messageKey="load_failed" icon="alert-triangle" ctaLabelKey="retry" (ctaClick)="onRetry()" />
+      } @else if (isEmptyList_()) {
       <app-empty-state
         messageKey="knowledge_empty"
         icon="book-open"
@@ -90,7 +92,7 @@
       />
       } @else { {{ 'knowledge_no_results' | translatePipe }} }
     </div>
-    } @for (group of groups_(); track group.topic) {
+    } @else if (loadState() === 'ready') { @for (group of groups_(); track group.topic) {
     <div class="topic-header c-list-row" role="row" [attr.data-testid]="'knowledge-topic-' + group.topic">
       <lucide-icon name="book-open" [size]="16"></lucide-icon>
       <strong>{{ 'knowledge_topic_' + group.topic | translatePipe }}</strong>
@@ -137,15 +139,17 @@
       </div>
       }
     </div>
-    } }
+    } } }
   </ng-container>
 
   <ng-container shell-modal>
     @if (isFormOpen_()) {
     <app-modal-shell
+      #shell
       size="md"
       [titleKey]="editing_() ? 'knowledge_edit' : 'knowledge_add'"
       [sheet]="true"
+      [hasChanges]="isFormDirty_()"
       (dismissed)="closeForm()"
     >
       <div class="knowledge-form">
@@ -209,7 +213,9 @@
           }
         </div>
         <div class="c-modal-actions">
-          <button type="button" class="c-btn-ghost" (click)="closeForm()">{{ 'cancel' | translatePipe }}</button>
+          <button type="button" class="c-btn-ghost" (click)="shell.requestClose()">
+            {{ 'cancel' | translatePipe }}
+          </button>
           <button
             type="button"
             class="c-btn-primary"

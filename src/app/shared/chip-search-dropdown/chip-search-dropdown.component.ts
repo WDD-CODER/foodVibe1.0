@@ -83,6 +83,8 @@ export class ChipSearchDropdownComponent {
   private readonly picker_ = new KeyedPickerSearch()
 
   // ── Computed ─────────────────────────────────────────────────────────────────
+  /** The input is as wide as what is typed, never narrower than its placeholder (in `ch`). */
+  protected inputWidthCh_ = computed(() => Math.max(this.searchQuery_().length, this.placeholder().length, 2) + 1)
   protected highlightIndex_ = computed(() => this.picker_.highlighted(PICKER_KEY))
 
   /** Typed text filters by on-screen label: contains, prefix matches first (rule F); or the caller's filter. */

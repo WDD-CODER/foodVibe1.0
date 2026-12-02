@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core'
-import { Router } from '@angular/router'
+import { ActivatedRoute, Router } from '@angular/router'
 import { LucideAngularModule } from 'lucide-angular'
 import type { MenuDesign } from '@schemas/entities/menu-design.schema'
 import { baseDesign } from '@schemas/menu-design/menu-base-templates'
@@ -10,6 +10,7 @@ import { LoggingService } from '@services/logging.service'
 import { BusinessService } from '@services/business.service'
 import { MENU_DESIGN_NAME_MAX, MenuDesignDataService } from '@services/menu-design-data.service'
 import { PermissionService } from '@services/permission.service'
+import { ReturnToService } from '@services/return-to.service'
 import { TranslationService } from '@services/translation.service'
 import { UserService } from '@services/user.service'
 import { UserMsgService } from '@services/user-msg.service'
@@ -55,6 +56,8 @@ export class MenuDesignListPage {
   private readonly business = inject(BusinessService)
   private readonly permission = inject(PermissionService)
   private readonly router = inject(Router)
+  private readonly route = inject(ActivatedRoute)
+  private readonly returnTo = inject(ReturnToService)
   private readonly confirmModal = inject(ConfirmModalService)
   private readonly userMsg = inject(UserMsgService)
   private readonly translation = inject(TranslationService)
@@ -105,7 +108,7 @@ export class MenuDesignListPage {
 
   // 6. METHODS
   protected onNew(): void {
-    void this.router.navigate(['/menu-design/new'])
+    this.openDesigner_(['/menu-design/new'])
   }
 
   protected onDuplicate(design: MenuDesign): Promise<void> {
@@ -130,7 +133,7 @@ export class MenuDesignListPage {
   }
 
   protected onEdit(design: MenuDesign): void {
-    void this.router.navigate(['/menu-design', design._id])
+    this.openDesigner_(['/menu-design', design._id])
   }
 
   protected async onRename(design: MenuDesign, name: string): Promise<void> {
@@ -149,6 +152,12 @@ export class MenuDesignListPage {
   /** `id`: a design's id, or `BASE_DESIGN_ID` for the plain look. */
   protected onSetDefault(id: string): Promise<void> {
     return this.act_(id, 'set_default', () => this.business.setMenuDesignDefault(id), 'menu_design_saved')
+  }
+
+  /** Plan 782: the page that sent the person to this list is where the designer's save, cancel and back lead. */
+  private openDesigner_(commands: string[]): void {
+    const returnUrl = this.returnTo.backUrl(this.route, '')
+    void this.router.navigate(commands, returnUrl ? { queryParams: { returnUrl } } : {})
   }
 
   /** One action on one card at a time, answered by a message. */

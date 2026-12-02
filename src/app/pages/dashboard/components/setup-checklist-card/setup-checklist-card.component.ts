@@ -7,6 +7,7 @@ import { KitchenStateService } from '@services/kitchen-state.service'
 import { ModuleService } from '@services/module.service'
 import { LoggingService } from '@services/logging.service'
 import { PermissionService } from '@services/permission.service'
+import { ReturnToService } from '@services/return-to.service'
 import { TranslationService } from '@services/translation.service'
 
 /** One line of the checklist: its text, whether the status says it is done, and where it is done. */
@@ -41,6 +42,7 @@ export class SetupChecklistCardComponent {
   private readonly kitchenState = inject(KitchenStateService)
   private readonly translation = inject(TranslationService)
   private readonly modules = inject(ModuleService)
+  private readonly returnTo = inject(ReturnToService)
 
   // 4. SIGNALS & CONSTANTS
   private readonly status_ = signal<SetupStatus | null>(null)
@@ -54,6 +56,8 @@ export class SetupChecklistCardComponent {
   // 5. COMPUTED
   protected readonly steps = computed<SetupStep[]>(() => {
     const status = this.status_()
+    // Plan 782: the add pages these steps open bring the owner back here.
+    const back = { returnUrl: this.returnTo.here() }
     const steps: SetupStep[] = [
       {
         key: 'products',
@@ -64,14 +68,16 @@ export class SetupChecklistCardComponent {
           .translate('setup_products_progress')
           .replace('{{done}}', String(Math.min(status?.pricedProducts ?? 0, PRICED_PRODUCTS_GOAL)))
           .replace('{{goal}}', String(PRICED_PRODUCTS_GOAL)),
-        path: '/inventory/add'
+        path: '/inventory/add',
+        queryParams: back
       },
       {
         key: 'supplier',
         labelKey: 'setup_step_supplier',
         done: (status?.suppliers ?? 0) >= 1,
         optional: false,
-        path: '/suppliers/add'
+        path: '/suppliers/add',
+        queryParams: back
       },
       {
         key: 'recipe',

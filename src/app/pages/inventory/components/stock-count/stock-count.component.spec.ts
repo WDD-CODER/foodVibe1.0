@@ -715,6 +715,63 @@ describe('StockCountComponent', () => {
     })
   })
 
+  describe('plan 785 — add a product the search cannot find', () => {
+    const search = async (text: string) => {
+      const input = el().querySelector<HTMLInputElement>('#stock-count-search')!
+      input.value = text
+      input.dispatchEvent(new Event('input'))
+      await settle()
+    }
+    const noMatch = () => el().querySelector<HTMLElement>('[data-testid="stk-no-match"]')
+    const addButton = () => noMatch()?.querySelector<HTMLButtonElement>('button.c-btn-primary') ?? null
+
+    it('the no-match line offers «הוספת מוצר חדש»: it saves the count, then opens the form with the searched name', async () => {
+      await setup()
+      comp().setAmount(product('a', 'אורז'), 3)
+      await settle()
+      await search('  אבוקדו  ')
+      expect(addButton()!.textContent!.trim()).toBe('stk_ai_add_new')
+      addButton()!.click()
+      await settle()
+      expect(service.saveDraft).toHaveBeenCalledTimes(1)
+      expect(service.saveDraft.calls.argsFor(0)[0].lines).toEqual([{ productId: 'a', quantity: 3, unit: 'kg' }])
+      expect(navigate).toHaveBeenCalledOnceWith(['/inventory/add'], {
+        queryParams: { name: 'אבוקדו', returnUrl: '/inventory/count' }
+      })
+      expect(returnTo.takePending()).toEqual({ spoken: 'אבוקדו' })
+    })
+
+    it('with nothing to save it opens the form at once', async () => {
+      await setup()
+      await search('אבוקדו')
+      addButton()!.click()
+      await settle()
+      expect(service.saveDraft).not.toHaveBeenCalled()
+      expect(navigate).toHaveBeenCalledTimes(1)
+    })
+
+    it('a save that fails keeps the person on the count', async () => {
+      await setup()
+      comp().setAmount(product('a', 'אורז'), 3)
+      await settle()
+      service.saveDraft.and.rejectWith(new HttpErrorResponse({ status: 500 }))
+      await search('אבוקדו')
+      addButton()!.click()
+      await settle()
+      expect(navigate).not.toHaveBeenCalled()
+    })
+
+    it('offers no button when the list is empty only because of the filter (no search text)', async () => {
+      await setup()
+      ;(fixture.componentInstance as unknown as { show_: { set(v: string): void } }).show_.set('counted')
+      await settle()
+      expect(noMatch()).not.toBeNull()
+      expect(addButton()).toBeNull()
+      await search('   ')
+      expect(addButton()).toBeNull()
+    })
+  })
+
   describe('thousands of products (plan 645)', () => {
     const many = Array.from({ length: 3000 }, (_, i) => product(`p${i}`, `מוצר ${String(i).padStart(4, '0')}`))
     const search = async (text: string) => {

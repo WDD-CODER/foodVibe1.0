@@ -161,9 +161,11 @@
   </ng-container>
 
   <ng-container shell-table-body>
-    @if (filteredRecipes_().length === 0) {
+    @if (loadState() === 'failed' || (loadState() === 'ready' && filteredRecipes_().length === 0)) {
       <div class="no-results">
-        @if (isEmptyList_()) {
+        @if (loadState() === 'failed') {
+          <app-empty-state messageKey="load_failed" icon="alert-triangle" ctaLabelKey="retry" (ctaClick)="onRetry()" />
+        } @else if (isEmptyList_()) {
           <app-empty-state
             messageKey="empty_recipe_book"
             icon="book-open"
@@ -175,183 +177,185 @@
           {{ 'no_recipes_match' | translatePipe }}
         }
       </div>
-    }
-    @for (row of pagedRows_(); track row.recipe._id) {
-      <div
-        class="recipe-grid-row c-list-row"
-        (click)="onRowClick(row.recipe, $event)"
-        [class.is-selected]="selection.isSelected(row.recipe._id)"
-        (pointerdown)="touchSelect.onPointerDown(row.recipe._id, $event)"
-        (pointermove)="touchSelect.onPointerMove($event)"
-        (pointerup)="touchSelect.cancel()"
-        (pointercancel)="touchSelect.cancel()"
-        (pointerleave)="touchSelect.cancel()"
-        (contextmenu)="touchSelect.onContextMenu($event)"
-        role="button"
-        tabindex="0"
-        (keydown.enter)="onEditRecipe(row.recipe)"
-        (keydown.space)="$event.preventDefault(); onEditRecipe(row.recipe)"
-      >
-        <div class="col-name c-list-body-cell">
-          {{ row.recipe.nameHebrew }}
-          @if (!row.recipe.isApproved) {
-            <button
-              type="button"
-              class="approval-pending-badge"
-              [attr.aria-label]="'approve_recipe' | translatePipe"
-              [attr.title]="'recipe_pending_approval' | translatePipe"
-              (click)="rowActions.toggleApproval(row.recipe); $event.stopPropagation()"
-            >
-              <lucide-icon name="clock" [size]="12"></lucide-icon>
-            </button>
-          }
-        </div>
-        <app-column-carousel-cell>
-          <div class="col-type c-list-body-cell cell-nowrap" *appFallColumn="'type'; label: 'type' | translatePipe">
-            {{ (isRecipeDish(row.recipe) ? 'dish' : 'preparation') | translatePipe }}
-          </div>
-          <div
-            class="col-labels c-list-body-cell c-dense-chip-col"
-            *appFallColumn="'labels'; label: 'labels' | translatePipe"
-          >
-            @if (row.labels.length) {
-              <div
-                class="labels-btn-wrapper"
-                [class.labels-expanded-open]="labelsExpand.isExpanded(row.recipe._id)"
-                (click)="labelsExpand.toggleOne(row.recipe._id); $event.stopPropagation()"
-                (appClickOutside)="closeLabelsView($event)"
-                role="button"
-                tabindex="0"
-                (keydown.enter)="labelsExpand.toggleOne(row.recipe._id)"
-                (keydown.space)="$event.preventDefault(); labelsExpand.toggleOne(row.recipe._id)"
-              >
-                <button type="button" class="labels-btn">
-                  <lucide-icon name="tag" [size]="16"></lucide-icon>
-                  {{ row.labels.length }}
-                </button>
-                @if (labelsExpand.isExpanded(row.recipe._id)) {
-                  <div class="c-dense-chip-grid">
-                    @for (label of row.labels; track label) {
-                      <span
-                        class="c-chip c-chip--tag c-chip--square c-chip--solid"
-                        [style.background-color]="getLabelColor(label)"
-                        >{{ label | translatePipe }}</span
-                      >
-                    }
-                  </div>
-                }
-              </div>
-            } @else {
-              <span class="placeholder-dash">—</span>
-            }
-          </div>
-          <div
-            class="col-allergens c-list-body-cell c-dense-chip-col"
-            *appFallColumn="'allergens'; label: 'allergens' | translatePipe"
-          >
-            @if (row.allergens.length) {
-              <div
-                class="allergen-btn-wrapper"
-                [class.allergen-expanded-open]="allergenExpand.isExpanded(row.recipe._id)"
-                (appClickOutside)="closeAllergenView($event)"
-              >
-                <button type="button" class="allergen-btn" (click)="allergenExpand.toggleOne(row.recipe._id)">
-                  <lucide-icon name="shield-alert" [size]="16"></lucide-icon>
-                  {{ row.allergens.length }}
-                </button>
-                @if (allergenExpand.isExpanded(row.recipe._id)) {
-                  <div class="c-dense-chip-grid">
-                    @for (a of row.allergens; track a) {
-                      <span class="c-chip c-chip--tag c-chip--square c-chip--allergen">{{ a | translatePipe }}</span>
-                    }
-                  </div>
-                }
-              </div>
-            } @else {
-              <span class="placeholder-dash">—</span>
-            }
-          </div>
-          @if (!shouldHideDateColumn_()) {
-            <div
-              class="col-date c-list-body-cell date-cell-wrap"
-              *appFallColumn="'date'; label: 'date_added' | translatePipe"
-              [appTooltip]="dateTip"
-              tooltipPlacement="below"
-            >
-              {{ formatAddedAt(row.recipe.createdAt) }}
-              <ng-template #dateTip
-                >{{ 'date_updated' | translatePipe }}: {{ formatUpdatedAtWithTime(row.recipe.updatedAt) }}</ng-template
-              >
-            </div>
-          }
-          <div
-            class="col-rating c-list-body-cell cell-nowrap"
-            *appFallColumn="'rating'; label: 'rating' | translatePipe"
-            (click)="$event.stopPropagation()"
-          >
-            <app-rating-stars
-              [value]="row.recipe.rating ?? 0"
-              [readonly]="!isLoggedIn()"
-              size="sm"
-              (ratingChange)="rowActions.rate(row.recipe, $event)"
-            />
-          </div>
-          <div
-            class="col-cost c-list-body-cell cost-cell-wrap cell-nowrap"
-            *appFallColumn="'cost'; label: 'cost' | translatePipe"
-            [appTooltip]="costTip"
-            [tooltipOnClick]="true"
-            tooltipPlacement="below"
-          >
-            ₪{{ row.cost | number: '1.2-2' }}
-            <ng-template #costTip
-              >{{ 'price_for' | translatePipe }}&nbsp;{{ getRecipeYieldDescription(row.recipe) }}</ng-template
-            >
-          </div>
-        </app-column-carousel-cell>
-        <app-row-actions-menu class="c-col-actions c-list-body-cell">
-          <button
-            type="button"
-            class="c-icon-btn favorite-btn"
-            [class.is-favorited]="isFavoritedByCurrentUser_(row.recipe)"
-            (click)="rowActions.toggleFavorite(row.recipe, currentUserId_()); $event.stopPropagation()"
-            [attr.aria-label]="
-              (isFavoritedByCurrentUser_(row.recipe) ? 'remove_from_favorites' : 'add_to_favorites') | translatePipe
-            "
-            [appDisabledWhy]="!isLoggedIn() ? ('sign_in_to_use' | translatePipe) : null"
-          >
-            <lucide-icon name="heart" [size]="18"></lucide-icon>
-          </button>
-          <button
-            type="button"
-            class="c-icon-btn"
-            (click)="onCookRecipe(row.recipe); $event.stopPropagation()"
-            [attr.aria-label]="'cook' | translatePipe"
-          >
-            <lucide-icon name="cooking-pot" [size]="18"></lucide-icon>
-          </button>
-          @if (isLoggedIn() && canDelete_(row.recipe)) {
-            @if (rowActions.removingId() === row.recipe._id) {
-              <app-loader size="small" [inline]="true" />
-            } @else {
+    } @else if (loadState() === 'ready') {
+      @for (row of pagedRows_(); track row.recipe._id) {
+        <div
+          class="recipe-grid-row c-list-row"
+          (click)="onRowClick(row.recipe, $event)"
+          [class.is-selected]="selection.isSelected(row.recipe._id)"
+          (pointerdown)="touchSelect.onPointerDown(row.recipe._id, $event)"
+          (pointermove)="touchSelect.onPointerMove($event)"
+          (pointerup)="touchSelect.cancel()"
+          (pointercancel)="touchSelect.cancel()"
+          (pointerleave)="touchSelect.cancel()"
+          (contextmenu)="touchSelect.onContextMenu($event)"
+          role="button"
+          tabindex="0"
+          (keydown.enter)="onEditRecipe(row.recipe)"
+          (keydown.space)="$event.preventDefault(); onEditRecipe(row.recipe)"
+        >
+          <div class="col-name c-list-body-cell">
+            {{ row.recipe.nameHebrew }}
+            @if (!row.recipe.isApproved) {
               <button
                 type="button"
-                class="c-icon-btn danger"
-                (click)="rowActions.remove(row.recipe); $event.stopPropagation()"
-                [attr.aria-label]="'delete' | translatePipe"
+                class="approval-pending-badge"
+                [attr.aria-label]="'approve_recipe' | translatePipe"
+                [attr.title]="'recipe_pending_approval' | translatePipe"
+                (click)="rowActions.toggleApproval(row.recipe); $event.stopPropagation()"
               >
-                <lucide-icon name="trash-2" [size]="18"></lucide-icon>
+                <lucide-icon name="clock" [size]="12"></lucide-icon>
               </button>
             }
-          }
-        </app-row-actions-menu>
-        <div class="col-select c-list-body-cell" role="cell">
-          <app-list-row-checkbox
-            [checked]="selection.isSelected(row.recipe._id)"
-            (toggle)="selection.toggle(row.recipe._id)"
-          />
+          </div>
+          <app-column-carousel-cell>
+            <div class="col-type c-list-body-cell cell-nowrap" *appFallColumn="'type'; label: 'type' | translatePipe">
+              {{ (isRecipeDish(row.recipe) ? 'dish' : 'preparation') | translatePipe }}
+            </div>
+            <div
+              class="col-labels c-list-body-cell c-dense-chip-col"
+              *appFallColumn="'labels'; label: 'labels' | translatePipe"
+            >
+              @if (row.labels.length) {
+                <div
+                  class="labels-btn-wrapper"
+                  [class.labels-expanded-open]="labelsExpand.isExpanded(row.recipe._id)"
+                  (click)="labelsExpand.toggleOne(row.recipe._id); $event.stopPropagation()"
+                  (appClickOutside)="closeLabelsView($event)"
+                  role="button"
+                  tabindex="0"
+                  (keydown.enter)="labelsExpand.toggleOne(row.recipe._id)"
+                  (keydown.space)="$event.preventDefault(); labelsExpand.toggleOne(row.recipe._id)"
+                >
+                  <button type="button" class="labels-btn">
+                    <lucide-icon name="tag" [size]="16"></lucide-icon>
+                    {{ row.labels.length }}
+                  </button>
+                  @if (labelsExpand.isExpanded(row.recipe._id)) {
+                    <div class="c-dense-chip-grid">
+                      @for (label of row.labels; track label) {
+                        <span
+                          class="c-chip c-chip--tag c-chip--square c-chip--solid"
+                          [style.background-color]="getLabelColor(label)"
+                          >{{ label | translatePipe }}</span
+                        >
+                      }
+                    </div>
+                  }
+                </div>
+              } @else {
+                <span class="placeholder-dash">—</span>
+              }
+            </div>
+            <div
+              class="col-allergens c-list-body-cell c-dense-chip-col"
+              *appFallColumn="'allergens'; label: 'allergens' | translatePipe"
+            >
+              @if (row.allergens.length) {
+                <div
+                  class="allergen-btn-wrapper"
+                  [class.allergen-expanded-open]="allergenExpand.isExpanded(row.recipe._id)"
+                  (appClickOutside)="closeAllergenView($event)"
+                >
+                  <button type="button" class="allergen-btn" (click)="allergenExpand.toggleOne(row.recipe._id)">
+                    <lucide-icon name="shield-alert" [size]="16"></lucide-icon>
+                    {{ row.allergens.length }}
+                  </button>
+                  @if (allergenExpand.isExpanded(row.recipe._id)) {
+                    <div class="c-dense-chip-grid">
+                      @for (a of row.allergens; track a) {
+                        <span class="c-chip c-chip--tag c-chip--square c-chip--allergen">{{ a | translatePipe }}</span>
+                      }
+                    </div>
+                  }
+                </div>
+              } @else {
+                <span class="placeholder-dash">—</span>
+              }
+            </div>
+            @if (!shouldHideDateColumn_()) {
+              <div
+                class="col-date c-list-body-cell date-cell-wrap"
+                *appFallColumn="'date'; label: 'date_added' | translatePipe"
+                [appTooltip]="dateTip"
+                tooltipPlacement="below"
+              >
+                {{ formatAddedAt(row.recipe.createdAt) }}
+                <ng-template #dateTip
+                  >{{ 'date_updated' | translatePipe }}:
+                  {{ formatUpdatedAtWithTime(row.recipe.updatedAt) }}</ng-template
+                >
+              </div>
+            }
+            <div
+              class="col-rating c-list-body-cell cell-nowrap"
+              *appFallColumn="'rating'; label: 'rating' | translatePipe"
+              (click)="$event.stopPropagation()"
+            >
+              <app-rating-stars
+                [value]="row.recipe.rating ?? 0"
+                [readonly]="!isLoggedIn()"
+                size="sm"
+                (ratingChange)="rowActions.rate(row.recipe, $event)"
+              />
+            </div>
+            <div
+              class="col-cost c-list-body-cell cost-cell-wrap cell-nowrap"
+              *appFallColumn="'cost'; label: 'cost' | translatePipe"
+              [appTooltip]="costTip"
+              [tooltipOnClick]="true"
+              tooltipPlacement="below"
+            >
+              ₪{{ row.cost | number: '1.2-2' }}
+              <ng-template #costTip
+                >{{ 'price_for' | translatePipe }}&nbsp;{{ getRecipeYieldDescription(row.recipe) }}</ng-template
+              >
+            </div>
+          </app-column-carousel-cell>
+          <app-row-actions-menu class="c-col-actions c-list-body-cell">
+            <button
+              type="button"
+              class="c-icon-btn favorite-btn"
+              [class.is-favorited]="isFavoritedByCurrentUser_(row.recipe)"
+              (click)="rowActions.toggleFavorite(row.recipe, currentUserId_()); $event.stopPropagation()"
+              [attr.aria-label]="
+                (isFavoritedByCurrentUser_(row.recipe) ? 'remove_from_favorites' : 'add_to_favorites') | translatePipe
+              "
+              [appDisabledWhy]="!isLoggedIn() ? ('sign_in_to_use' | translatePipe) : null"
+            >
+              <lucide-icon name="heart" [size]="18"></lucide-icon>
+            </button>
+            <button
+              type="button"
+              class="c-icon-btn"
+              (click)="onCookRecipe(row.recipe); $event.stopPropagation()"
+              [attr.aria-label]="'cook' | translatePipe"
+            >
+              <lucide-icon name="cooking-pot" [size]="18"></lucide-icon>
+            </button>
+            @if (isLoggedIn() && canDelete_(row.recipe)) {
+              @if (rowActions.removingId() === row.recipe._id) {
+                <app-loader size="small" [inline]="true" />
+              } @else {
+                <button
+                  type="button"
+                  class="c-icon-btn danger"
+                  (click)="rowActions.remove(row.recipe); $event.stopPropagation()"
+                  [attr.aria-label]="'delete' | translatePipe"
+                >
+                  <lucide-icon name="trash-2" [size]="18"></lucide-icon>
+                </button>
+              }
+            }
+          </app-row-actions-menu>
+          <div class="col-select c-list-body-cell" role="cell">
+            <app-list-row-checkbox
+              [checked]="selection.isSelected(row.recipe._id)"
+              (toggle)="selection.toggle(row.recipe._id)"
+            />
+          </div>
         </div>
-      </div>
+      }
     }
   </ng-container>
 

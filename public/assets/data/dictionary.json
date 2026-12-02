@@ -266,6 +266,7 @@
     "add_supplier_translation_key": "הוסף מפתח תרגום לספק",
     "translation_modal_title": "הזן מפתח אנגלי",
     "choose_supplier": "בחר ספק",
+    "prices_differ": "מחירים שונים",
     "product_name": "שם הפריט",
     "buy_price": "מחיר קנייה (₪)",
     "choose_unit": "בחר יחידה",
@@ -3033,6 +3034,9 @@
     "menu_design_base_name": "עיצוב בסיסי",
     "menu_design_base_hint": "המראה הרגיל, תמיד זמין",
     "menu_subtitle_placeholder": "כותרת משנה",
-    "menu_bottom_note_placeholder": "הערה בתחתית התפריט"
+    "menu_bottom_note_placeholder": "הערה בתחתית התפריט",
+    "load_failed": "לא הצלחנו לטעון את הנתונים. בדקו את החיבור ונסו שוב.",
+    "error_unexpected": "משהו השתבש. אם זה חוזר, רעננו את הדף.",
+    "onboarding_venues_add_link": "הוספת מקום עבודה — אחרי השמירה חוזרים לכאן"
   }
 }

@@ -48,6 +48,8 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
   (add-option rule in `docs/agent/standards-domain.md`).
 - Building blocks (use only inside a shared base, never in a page): `src/app/shared/scrollable-dropdown/`
   (`app-scrollable-dropdown`), `src/app/shared/add-option-row/` (`app-add-option-row`).
+- Plan 781: lists open straight down; `app-scrollable-dropdown` reveals itself with `revealBelow` (the page or the
+  popup scrolls so the whole list shows; it never flips above or moves sideways).
 - Known copies: none page-local. Users: `src/app/pages/menu-intelligence/menu-intelligence.page.html` (event type + section
   category), `src/app/pages/menu-intelligence/components/menu-dish-row/menu-dish-row.component.html`,
   `src/app/pages/recipe-book/components/recipe-book-list/recipe-book-list.component.html`,
@@ -83,10 +85,13 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 
 - Status: converged (plan 451) for the engine-based popups; 7 hand-drawn dialogs remain (follow-up plan)
 - Use: `src/app/shared/modal-shell/` · `app-modal-shell` (role=dialog, aria-modal, Escape for the top-most
-  popup only, focus in / trap / restore, `dismissible` while busy, `[hasChanges]` = Escape / backdrop ask before discarding typed edits (plan 498; the popup's own Cancel / X never asks), `titleKey` / `labelledBy` / `labelKey` for the
+  popup only, focus in / trap / restore, `dismissible` while busy, `[hasChanges]` = Escape / backdrop / `requestClose()` ask before discarding typed edits (plans 498, 780), `titleKey` / `labelledBy` / `labelKey` for the
   accessible name). It renders the `.c-modal-overlay` / `.c-modal-card` engines from `src/styles.scss`; put
   `.c-modal-body` / `.c-modal-actions` inside it. Simple yes/no: `src/app/shared/confirm-modal/` · `app-confirm-modal`.
   `ConfirmModalService.open(msg, { typedConfirm })` — confirm waits for an exact typed text (plan 486).
+- Close request (plan 780): ModalShellComponent.requestClose() (a public method on the existing shell). A popup's
+  Cancel / X call `shell.requestClose()` (a child component injects the shell optionally); never the close handler
+  directly.
 - When: any popup. Render the shell inside the owner's `@if (isOpen)`; never draw `.c-modal-overlay` by hand.
 - Stacking: `[zIndex]` takes a `--z-*` token (`src/styles.scss`, plan 538); `[topLayer]` puts a popup in the browser top layer (the confirm popup uses both, so a question is always in front).
 - Phone bottom sheet: `[sheet]="true"` adds the phone-only `.m-sheet` / `.m-sheet-card` helpers (plan 487, pricing meter); wider screens keep the centred popup.
@@ -398,6 +403,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - `monthlyPlanGuard` (`src/app/pages/monthly-plan/monthly-plan.guard.ts`, plan 727): staff go to `/dashboard`, everyone else passes `moduleGuard(['monthly_plan'])`; the server stays the real gate.
 - Recipes: recipe-form
 - Plan 651 (leave-and-return): `ReturnToService` in `src/app/core/services/return-to.service.ts` — a page that sends the person away passes `?returnUrl=` (an in-app path, checked by `safeUrl`) and keeps the line it came from with `setPending`; the product form returns there with `?addedProduct=<id>`; the stock count takes the line back with `takePending`.
+- Plan 782: ReturnToService gains backUrl, here, leaveFor, keepDraft / takeDraft (and `goBack`) in `src/app/core/services/return-to.service.ts` — the one way to leave a page and come back: send with `leaveFor` (adds `returnUrl`, keeps the draft, skips the leave question for that one navigation), return with `goBack(route, fallback)`, take the kept work once with `takeDraft`.
 
 ### helpers — pure functions
 
@@ -405,6 +411,9 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Use: `src/app/core/utils/` (one file per topic, each with a spec); money / quantity / percent rounding and
   formatting only from `src/app/core/engine/rounding.ts`; Hebrew-insensitive matching: `normalizeHebrew` in
   `src/app/core/utils/recipe-match.util.ts`. Import through `@utils/*` (and pipes through `@pipes/*`).
+- Plan 781: revealBelow in src/app/core/utils/viewport-placement.util.ts — a list that opens straight down: scrolls the nearest scroll area, else the page, until it shows; caps its height when nothing can scroll.
+- Plan 781: followAnchor in src/app/core/utils/viewport-placement.util.ts — measures a fixed top-layer box, places it with `placeInViewport` and re-places it on scroll and resize; returns the stop function.
+- Plan 781: align option on placeInViewport — `align: 'center' | 'start' | 'end'` with `dir` lines the box up with an edge of its anchor; default centre.
 - Plan 769: `sheetDesign` / `sheetStyle` in `src/app/pages/menu-intelligence/menu-design-sheet.util.ts` (menu-design-sheet) — the design a menu wears on the editor's paper sheet and its style values.
 - Plan 777: nine-slice sheet background (sheetBackground in menu-design-sheet.util.ts), with `sheetPicture` and `measurePictureRatio` (menu-design-sheet) — a design's picture on a sheet of any height as a nine-slice `border-image` (top and bottom bands keep their shape, the calm middle repeats, never `cover`).
 - Plan 773: cleaning prompt and design-from-picture cleaner in server/utils/menu-design-ai.js — `designFromMenuPicture`, beside the prompts and cleaners of plan 766.

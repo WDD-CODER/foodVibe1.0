@@ -48,6 +48,7 @@ describe('BookingsPage (plan 552)', () => {
   async function setup(list: Booking[]): Promise<void> {
     bookingData = {
       all_: signal(list),
+      loadState_: signal('ready'),
       ensureLoaded: () => Promise.resolve(),
       reloadFromStorage: jasmine.createSpy('reloadFromStorage').and.resolveTo(),
       setStatus: jasmine.createSpy('setStatus').and.resolveTo({ ok: true })

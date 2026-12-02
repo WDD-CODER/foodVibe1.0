@@ -85,6 +85,20 @@ export class KnowledgePage {
   protected readonly isFormValid_ = computed(
     () => this.formQuestion_().trim().length > 0 && this.formAnswer_().trim().length > 0
   )
+  private readonly formState_ = computed(() =>
+    JSON.stringify([
+      this.formTopic_(),
+      this.formQuestion_(),
+      this.formAnswer_(),
+      this.formPublic_(),
+      // An added but still empty variation box holds nothing to lose.
+      this.formVariations_().filter((v) => v.trim())
+    ])
+  )
+  /** `formState_` as the dialog opened. */
+  private readonly formOpened_ = signal('')
+  /** The popup shell asks before Cancel or Escape drops a change (plan 783). */
+  protected readonly isFormDirty_ = computed(() => this.formState_() !== this.formOpened_())
 
   // Import dialog
   protected readonly isImportOpen_ = signal(false)
@@ -93,6 +107,13 @@ export class KnowledgePage {
   protected readonly importUrl_ = signal('')
   protected readonly isImporting_ = signal(false)
   protected readonly importError_ = signal<string | null>(null)
+
+  /** Only a load that worked may show rows or the empty message (plan 779). */
+  protected readonly loadState = computed(() => this.data.loadState_())
+
+  protected onRetry(): void {
+    void this.data.retryLoad()
+  }
 
   protected readonly allItems_ = computed(() => this.data.allItems_().filter((i) => !i.deletedAt))
   protected readonly isEmptyList_ = computed(() => this.allItems_().length === 0)
@@ -172,8 +193,7 @@ export class KnowledgePage {
     this.formAnswer_.set('')
     this.formPublic_.set(true)
     this.formVariations_.set([])
-    this.isFormTouched_.set(false)
-    this.isFormOpen_.set(true)
+    this.showForm_()
   }
 
   protected openEdit(item: KnowledgeItem): void {
@@ -183,6 +203,12 @@ export class KnowledgePage {
     this.formAnswer_.set(item.answer)
     this.formPublic_.set(item.visibility === 'public')
     this.formVariations_.set([...(item.variations ?? [])])
+    this.showForm_()
+  }
+
+  /** Opens the dialog over the values just set; they are what "changed" is measured against. */
+  private showForm_(): void {
+    this.formOpened_.set(this.formState_())
     this.isFormTouched_.set(false)
     this.isFormOpen_.set(true)
   }

@@ -1,5 +1,6 @@
 @if (isOpen_()) {
   <app-modal-shell
+    #shell
     [titleKey]="config()?.title ?? null"
     [zIndex]="'var(--z-modal-nested)'"
     [hasChanges]="hasChanges()"
@@ -24,7 +25,7 @@
       </div>
 
       <div class="c-modal-actions">
-        <button type="button" class="c-btn-ghost" (click)="cancel()">{{ 'cancel' | translatePipe }}</button>
+        <button type="button" class="c-btn-ghost" (click)="shell.requestClose()">{{ 'cancel' | translatePipe }}</button>
         <button
           type="button"
           class="c-btn-primary"

@@ -1,5 +1,6 @@
 @if (isOpen_()) {
   <app-modal-shell
+    #shell
     size="md"
     labelledBy="quick-add-title"
     [dismissible]="!isSubmitting_() && !isAiLoading_()"
@@ -181,7 +182,7 @@
     </form>
 
     <div class="c-modal-actions">
-      <button type="button" class="c-btn-ghost" (click)="onCancel()">
+      <button type="button" class="c-btn-ghost" (click)="shell.requestClose()">
         {{ 'cancel' | translatePipe }}
       </button>
       <button type="button" #saveBtnEl class="c-btn-primary" [disabled]="isSubmitting_()" (click)="onSave()">

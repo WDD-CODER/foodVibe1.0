@@ -48,7 +48,9 @@
     </div>
   </div>
 
-  @if (!isLoading_()) { @if (isEmpty_() && view_() === 'day') {
+  @if (loadState() === 'failed') {
+  <app-empty-state messageKey="load_failed" icon="alert-triangle" ctaLabelKey="retry" (ctaClick)="onRetry()" />
+  } @else if (loadState() === 'ready') { @if (!isLoading_()) { @if (isEmpty_() && view_() === 'day') {
   <app-empty-state messageKey="bk_empty_day" icon="clipboard-check" />
   } @else { @for (section of sections_(); track section.date) {
   <section class="bk-day" [attr.data-date]="section.date">
@@ -122,5 +124,5 @@
     </div>
     }
   </section>
-  } } }
+  } } } }
 </section>

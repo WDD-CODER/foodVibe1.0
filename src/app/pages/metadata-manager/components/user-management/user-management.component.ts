@@ -67,6 +67,22 @@ export class UserManagementComponent {
     })
   }
 
+  /** Plan 785: true while a row holds a typed AI allowance that is not the saved one, for the page's leave check. */
+  hasRealChanges(): boolean {
+    return this.users_().some(
+      (u) => this.allowanceDrafts_().has(u._id) && this.draftNumber(u) !== this.savedAllowance(u)
+    )
+  }
+
+  /** True = leave, false = stay; asks only while a typed allowance is unsaved. */
+  confirmLeave(): Promise<boolean> {
+    if (!this.hasRealChanges()) return Promise.resolve(true)
+    return this.confirmModal.open('unsaved_changes_confirm', {
+      variant: 'warning',
+      saveLabel: 'leave_without_saving'
+    })
+  }
+
   /** Plan 736: the row's saved allowance (the default when the server sent none). */
   protected savedAllowance(user: AdminUser): number {
     return typeof user.aiAllowance === 'number' ? user.aiAllowance : AI_DEFAULT_ALLOWANCE

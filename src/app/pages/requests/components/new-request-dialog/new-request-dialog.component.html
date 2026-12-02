@@ -1,4 +1,5 @@
 <app-modal-shell
+  #shell
   size="md"
   titleKey="rq_new"
   [sheet]="true"
@@ -186,7 +187,7 @@
       }
     </div>
     <div class="c-modal-actions">
-      <button type="button" class="c-btn-ghost" (click)="onClose()">{{ 'cancel' | translatePipe }}</button>
+      <button type="button" class="c-btn-ghost" (click)="shell.requestClose()">{{ 'cancel' | translatePipe }}</button>
       <button
         type="button"
         class="c-btn-primary"

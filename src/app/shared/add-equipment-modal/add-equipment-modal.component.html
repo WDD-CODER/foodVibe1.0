@@ -1,5 +1,5 @@
 @if (isOpen_()) {
-  <app-modal-shell titleKey="add_equipment" [hasChanges]="hasChanges()" (dismissed)="cancel()">
+  <app-modal-shell #shell titleKey="add_equipment" [hasChanges]="hasChanges()" (dismissed)="cancel()">
     <div class="c-modal-body">
       <div class="c-input-stack">
         <label>{{ 'equipment_name' | translatePipe }}</label>
@@ -34,7 +34,7 @@
     </div>
 
     <div class="c-modal-actions">
-      <button type="button" class="c-btn-ghost" (click)="cancel()">{{ 'cancel' | translatePipe }}</button>
+      <button type="button" class="c-btn-ghost" (click)="shell.requestClose()">{{ 'cancel' | translatePipe }}</button>
       <button
         type="button"
         class="c-btn-primary"

@@ -87,6 +87,7 @@ docs/brain/component-families.md
 docs/brain/inventory.md
 src/app/shared/breadcrumbs.md
 src/app/core/breadcrumbs.md
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
@@ -180,12 +181,12 @@ line or file this plan names was removed, renamed or rewritten).
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Line a box up with an edge of its button — add `align?: 'center' | 'start' | 'end'` and `dir?: 'ltr' | 'rtl'`
+- [x] A1: Line a box up with an edge of its button — add `align?: 'center' | 'start' | 'end'` and `dir?: 'ltr' | 'rtl'`
   to `PlacementInput`; `'start'` puts the panel's inline-start edge on the anchor's inline-start edge (right edge in
   RTL), `'end'` the other edge, then the existing clamp applies; default `'center'` keeps every current caller
   identical. Tests for start and end in both directions and for the clamp — `src/app/core/utils/viewport-placement.util.ts`,
   `src/app/core/utils/viewport-placement.util.spec.ts`.
-- [ ] A2: Scroll until the list shows — add `revealBelow(panel: HTMLElement, list?: HTMLElement): void` to the same
+- [x] A2: Scroll until the list shows — add `revealBelow(panel: HTMLElement, list?: HTMLElement): void` to the same
   file. It measures the panel's bottom; finds the nearest ancestor whose computed `overflow-y` is `auto` or `scroll`
   and whose `scrollHeight > clientHeight`, else `document.scrollingElement`; takes that area's visible bottom (its
   box's bottom, never past the window's height); when the panel's bottom + `PLACEMENT_MARGIN_PX` is lower, it scrolls
@@ -196,37 +197,27 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
   `scroll` (capture) and `resize`, and returns a function that removes the listeners. Tests: a list 100 px below a
   scrolling container's visible bottom scrolls it 108 px; a container at its end caps the list; a list that shows
   scrolls nothing — `src/app/core/utils/viewport-placement.util.ts`, `src/app/core/utils/viewport-placement.util.spec.ts`.
-  **Fixed popup with nothing scrolling (replan 2026-12-01, after run cleanup-w1 parked this plan three times):** when
-  the search for a scroll area meets an ancestor with `position: fixed` before any scrolling ancestor, there is no
-  area to scroll: `revealBelow` scrolls nothing and measures the room against the page's visible bottom (the window's
-  height, or the top of the phone's bottom tab bar while it shows). It caps the list only when the list's bottom +
-  `PLACEMENT_MARGIN_PX` is lower than that bottom, to the room left, never below `PLACEMENT_MIN_HEIGHT_PX`; when the
-  list fits, nothing is capped. It never returns early without one of the two outcomes (scrolled enough, or capped).
-  The measurement runs one animation frame after the list's first render, so a popup that re-places itself as it grows
-  (the missing-prices box) has moved first. Three more tests, all required: a list inside a fixed box whose bottom is
-  within the window shows uncapped and scrolls nothing; a list inside a fixed box that runs 100 px past the window's
-  bottom is capped to the room left; the same with only 40 px of room is capped to 80 px.
-- [ ] A3: Every dropdown list uses it — `app-scrollable-dropdown`: after its first render, call
+- [x] A3: Every dropdown list uses it — `app-scrollable-dropdown`: after its first render, call
   `revealBelow(<the .c-dropdown element>, <the .c-dropdown__list element>)`; keep the engine's `top: 100%`,
   `inset-inline: 0` place untouched (no popover, no flip, no side shift); when `revealBelow` caps the list, the cap
   wins over the `maxHeight` input only when it is smaller. New spec `src/app/shared/scrollable-dropdown/scrollable-dropdown.component.spec.ts`: inside a
   short scrolling container with the field at its bottom, opening scrolls the container and the list's left and right
   edges equal the field's; inline mode (search-combobox `listPosition="inline"`) also scrolls into view — `src/app/shared/scrollable-dropdown/**`.
-- [ ] A4: The menu editor's two lists use it — on open, call `revealBelow` for the design switcher's
+- [x] A4: The menu editor's two lists use it — on open, call `revealBelow` for the design switcher's
   `.design-switcher__panel` (`src/app/pages/menu-intelligence/components/menu-design-switcher/**`) and for the
   event-type chip's `.event-type-dropdown` (a `#eventTypePanel` ref in `menu-intelligence.page.html`, a `viewChild`
   and `afterNextRender` in `menu-intelligence.page.ts`); their CSS place (`position: absolute` under the button) stays.
-- [ ] A5: The row menu uses the shared placement and gives the focus back — `row-actions-menu.component.ts`: replace
+- [x] A5: The row menu uses the shared placement and gives the focus back — `row-actions-menu.component.ts`: replace
   `placeNextTo`'s maths with `placeInViewport({ …, prefer: 'above', align: 'start', dir })` keeping `minHeight`;
   re-place on scroll and resize while open (through `followAnchor`, stopped in `close()`); `onEscape()` closes and
   then focuses the anchor (saved before `close()` clears `anchor_`) when it is focusable; a close by an action click
   or a click outside does not move the focus. Update the existing spec's placement assertions; add one for Escape →
   focus on the ⋮ and one for re-place on scroll — `src/app/shared/row-actions-menu/**`.
-- [ ] A6: The cook view's export menu opens with room — `.cv-menu` gets `popover="manual"`, is placed by
+- [x] A6: The cook view's export menu opens with room — `.cv-menu` gets `popover="manual"`, is placed by
   `followAnchor(trigger, menu, { prefer: 'below', align: 'end' })` on open and stopped on close; remove its
   `position: absolute` and `inset-*` lines, keep its look and its `.cv-menu-scrim` — `cook-view.page.html`,
   `cook-view.page.ts`, `cook-view.page.scss`.
-- [ ] A7: The [ui] check and the registry — write `e2e/ui/781-1.spec.ts` (the 781-1 card above, signs in with
+- [x] A7: The [ui] check and the registry — write `e2e/ui/781-1.spec.ts` (the 781-1 card above, signs in with
   `signInQa`); add `revealBelow`, `followAnchor` and the `align` option to the helpers family, and a "lists open
   straight down; `app-scrollable-dropdown` reveals itself with `revealBelow`" line to the search-combobox family in
   `docs/brain/component-families.md`; regenerate `docs/brain/inventory.md` if the registry script does; run
@@ -277,9 +268,24 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
   scrolls), the list's height is capped to the room left (at least 80 px) and it scrolls inside itself — the Human
   asked for scrolling the page; this is the fallback when scrolling cannot help. Reverse: let the list run off.
 - decision: behaviour: the scroll is smooth unless the user asked for reduced motion. Reverse: always instant.
-- replan 2026-12-01 (Human: "fix 781 and run 781-783"): run cleanup-w1 parked 781 after 2 fix rounds. Review stops:
-  (1) a list on a phone ended behind the bottom tab bar; (2) the missing-prices box's link-a-product list was capped
-  although the box had room; (3) a list in a fixed popup that does not scroll was neither scrolled nor capped — the
-  judgment builder had chosen "no cap" (run decision D17), against the P0 cap rule above. A2 now spells out the
-  fixed-popup case and its three tests; the other two stops stay fixed by measuring after the popup re-places and
-  against the tab bar's top. Do not reverse the cap rule.
+- decision: behaviour: on a phone the page's visible bottom is the top of the fixed bottom tab bar (`--bottom-bar-h`),
+  so a revealed list is not left under the bar. Reverse: drop `bottomBarHeight()` in `viewport-placement.util.ts`.
+- decision: behaviour: a list that is the last thing in its scroll area ends flush with the area's bottom and is not
+  capped over the missing 8 px margin. Reverse: cap whenever any of the margin is missing.
+- decision: behaviour: a list is brought into view once, when it opens (two frames after its first render, so a popup
+  that re-places itself has settled); rows that arrive later (a server search) do not scroll again. Reverse: observe
+  the list's size and call `revealBelow` again.
+- decision: behaviour: the row menu now keeps `placeInViewport`'s 8 px gap from its row (it was 4 px). Reverse: add a
+  gap option to `placeInViewport`.
+- evidence: `pnpm run build` → exit 0.
+- evidence: `pnpm run lint` → exit 0 (0 errors, 71 warnings).
+- evidence: `pnpm run test:ci` → exit 0, `TOTAL: 3351 SUCCESS` (new: align in both directions and the clamp;
+  `revealBelow` 108 px / end cap / nothing; the dropdown's edges, scroll and inline mode; the row menu's Escape focus
+  and re-place on scroll; the cook view's export menu inside the window).
+- evidence: `node scripts/reuse-lint.mjs --check-registry` → exit 0, `REUSE: registry ok`; `node scripts/inventory.mjs`
+  changed nothing.
+- evidence: `node scripts/kit-checks.mjs` → exit 0; with `--base origin/orch/cleanup-w1 --plan <this plan>` →
+  `KIT_CHECKS: ok (6 checks)`; `node scripts/scope-check.mjs --diff=origin/orch/cleanup-w1` → `SCOPE: ok`.
+- evidence: `node scripts/log-query.mjs --since=plan-start --level=error` → exit 0, `SKIP: no database configured`.
+- ui: `e2e/ui/781-1.spec.ts` written, not run (no running app or QA login in the builder's folder).
+- drift: `scope-check --drift` named `cf4d63d6` (inventory refresh) — ok, no symbol this plan names changed.

@@ -138,6 +138,16 @@ export class PlatformBusinessDialogComponent {
     return body
   })
   protected readonly hasChange_ = computed(() => Object.keys(this.body_()).length > 0 || this.capInvalid_())
+  private readonly openedCap_ = this.cap_()
+  /** A field differs from what the dialog opened with: the shell asks before dropping it (plan 783). */
+  protected readonly hasChanges_ = computed(
+    () =>
+      this.body_().modules !== undefined ||
+      this.body_().aiPrivate !== undefined ||
+      this.cap_() !== this.openedCap_ ||
+      !!this.reason_() ||
+      !!this.eraseReason_()
+  )
 
   protected isOn(key: ModuleKey): boolean {
     return this.modules_().includes(key)
