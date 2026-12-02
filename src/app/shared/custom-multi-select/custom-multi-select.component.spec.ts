@@ -152,4 +152,16 @@ describe('CustomMultiSelectComponent', () => {
       expect(values).toEqual([['b']])
     }))
   })
+
+  it('closes its list on a pointer-down outside, even when a popup stops the event (plan 804)', () => {
+    const stop = (e: Event): void => e.stopPropagation()
+    document.body.addEventListener('pointerdown', stop)
+    ;(component as unknown as { isOpen: { set: (v: boolean) => void } }).isOpen.set(true)
+    fixture.detectChanges()
+    expect(fixture.nativeElement.querySelector('app-scrollable-dropdown')).not.toBeNull()
+    document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }))
+    fixture.detectChanges()
+    document.body.removeEventListener('pointerdown', stop)
+    expect(fixture.nativeElement.querySelector('app-scrollable-dropdown')).toBeNull()
+  })
 })

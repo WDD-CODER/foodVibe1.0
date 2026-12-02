@@ -1,6 +1,7 @@
 import { CanDeactivateFn } from '@angular/router'
 import { inject } from '@angular/core'
 import { ConfirmModalService } from '@services/confirm-modal.service'
+import { ReturnToService } from '@services/return-to.service'
 import { AbstractControl } from '@angular/forms'
 
 /**
@@ -36,6 +37,8 @@ export interface PendingChangesComponent {
  *   Cancel (stay) | Leave without saving.
  */
 export const pendingChangesGuard: CanDeactivateFn<PendingChangesComponent> = async (component) => {
+  // Plan 782: a leave the page started through `leaveFor` keeps its work, so there is nothing to ask about.
+  if (inject(ReturnToService).consumeSkipLeaveQuestion()) return true
   const confirmModal = inject(ConfirmModalService)
 
   const form = component?.readProductForm_ ?? component?.recipeForm_

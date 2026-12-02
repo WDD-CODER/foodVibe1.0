@@ -27,7 +27,10 @@ Reusable standalone components, modals, and list/table primitives used across pa
 | `form-field/` | Label + projected control + error/hint slot for entity forms (`layout`, `labelStyle`) | FormFieldComponent |
 | `date-field/` | Day/month/year text field; on touch the native date input covers it (no button); `value` is an ISO date, `invalid` flags an impossible one (plan 467) | DateFieldComponent |
 | `time-field/` | HH:mm text field; a click or tap opens the native time picker; `value` is "HH:mm", `invalid` flags an impossible time (plan 537) | TimeFieldComponent |
-| `empty-state/` | Empty list placeholder | EmptyStateComponent |
+| `empty-state/` | Empty list placeholder; `compact` input for empties inside cards and drawers (plan 703) | EmptyStateComponent |
+| `qr-code/` | A QR image of a link, drawn in the browser; the `qrcode` library loads lazily (plan 667) | QrCodeComponent |
+| `floor-map/` | The drawing of the room: tables at grid cells, optional drag (plan 665; plan 671: the `details` input puts a state label, a name and a time on a table; plan 699: area zones under the tables, area-coloured and joined tables, zone draw / move / resize); grid arithmetic in the folder's geometry util, zone arithmetic in its zones util | FloorMapComponent, footprintFor, movedCell, firstFreeCell, nextTableNumber, newKey, chairsFor, TABLE_PRESETS, colorOf, rectFromCells, cellAtPoint, resizedRect, movedRect, rectsOverlap, tableCentreIn |
+| `chat-thread/` | The read-only message thread the inbox and the simulator both draw: bubbles by side (`perspective`), template bodies from the dictionary, author tag, delivery state as icon + label, buttons on the last outbound message, day lines (plan 677), a typing bubble (`typing`, plan 735) | ChatThreadComponent |
 | `export-preview/` | Export preview panel | ExportPreviewComponent |
 | `export-toolbar-overlay/` | Export toolbar overlay | ExportToolbarOverlayComponent |
 | `input-clear/` | Clear (×) button shown inside a text input | InputClearComponent |
@@ -37,9 +40,9 @@ Reusable standalone components, modals, and list/table primitives used across pa
 | `list-shell/` | Reusable list shell: `layout="table"` (default, pinned header grid) or `layout="cards"` (projects `[shell-cards]`, `cardMin`); list search/sort/clear handlers live in `core/utils/list-controls.util.ts`; `[columns]` + `fitColumns` measure the width and decide which columns fall into the carousel | ListShellComponent |
 | `loader/` | Loading indicator | LoaderComponent |
 | `front-desk-status-banner/` | One-line amber notice when the front desk is suspended (plan 557) | FrontDeskStatusBannerComponent |
-| `modal-shell/` | The one popup shell: engines + dialog role, Escape (top-most only), focus trap | ModalShellComponent |
+| `modal-shell/` | The one popup shell: engines + dialog role, Escape (top-most only), focus trap; centred at every width, body scrolls (plan 720) | ModalShellComponent |
 | `nutrition-badge/` | Per-100g nutrition badge/tooltip | NutritionBadgeComponent |
-| `partial-cost-badge/` | "חלקי" badge + missing-prices popover (owner can price in place) | PartialCostBadgeComponent |
+| `partial-cost-badge/` | "חלקי" badge + missing-prices popover, beside its chip on every screen (owner can price in place) | PartialCostBadgeComponent |
 | `page-header/` | Standard page title bar: title, subtitle, result-count pill, back link | PageHeaderComponent |
 | `supplier-picker/` | Truck button + popover: pick which priced supplier a line is bought from (owner only) | SupplierPickerComponent |
 | `search-combobox/` | Search box with a results list, keyboard (rule K) and one add option (family search-combobox) | SearchComboboxComponent, SearchPick, SearchAddPick |
@@ -52,9 +55,9 @@ Reusable standalone components, modals, and list/table primitives used across pa
 | `quick-edit-product-panel/` | Quick edit product inline panel | QuickEditProductPanelComponent |
 | `rating-stars/` | Star rating control | RatingStarsComponent, StarState |
 | `restore-choice-modal/` | Restore from trash | RestoreChoiceModalComponent |
-| `row-actions-menu/` | Per-row actions menu | RowActionsMenuComponent |
+| `row-actions-menu/` | Per-row actions menu (placed by `followAnchor`; Escape returns the focus to its ⋮ or anchor) | RowActionsMenuComponent |
 | `scaling-chip/` | Recipe scaling chip | ScalingChipComponent |
-| `scrollable-dropdown/` | Scrollable dropdown | ScrollableDropdownComponent |
+| `scrollable-dropdown/` | Scrollable dropdown; opens straight down and scrolls into view (`revealBelow`) | ScrollableDropdownComponent |
 | `scroll-rail/` | Horizontal scroll strip with edge fades and arrow buttons; `centerChild(el)` glides a tapped chip to the middle | ScrollRailComponent |
 | `tooltip/` | The one hint box: `[appTooltip]` (hover and focus; a tap on a phone or a no-hover device; placed by `placeInViewport`), box looks from the global c-tooltip class | TooltipDirective, TooltipBoxComponent |
 | `scroll-area/` | A block that scrolls with no scrollbar and shows an arrow while there is more above or below (`maxBlockSize`) | ScrollAreaComponent |

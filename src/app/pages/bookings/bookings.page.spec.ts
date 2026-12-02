@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
-import { signal } from '@angular/core'
-import { provideRouter } from '@angular/router'
+import { Component, input, output, signal } from '@angular/core'
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router'
+import { of } from 'rxjs'
 import {
   Check,
   ChevronLeft,
@@ -18,6 +19,8 @@ import {
   LucideAngularModule
 } from 'lucide-angular'
 import { addDaysIso, BookingsPage, weekStartIso } from './bookings.page'
+import { FloorViewComponent } from './components/floor-view/floor-view.component'
+import { ModuleService } from '@services/module.service'
 import { BookingDataService } from '@services/booking-data.service'
 import { ConfirmModalService } from '@services/confirm-modal.service'
 import { TranslationService } from '@services/translation.service'
@@ -45,10 +48,12 @@ describe('BookingsPage (plan 552)', () => {
   let userMsg: jasmine.SpyObj<UserMsgService>
   const el = (): HTMLElement => fixture.nativeElement
 
-  async function setup(list: Booking[]): Promise<void> {
+  async function setup(list: Booking[], loading = false, view = ''): Promise<void> {
+    const params = convertToParamMap(view ? { view } : {})
     bookingData = {
       all_: signal(list),
-      ensureLoaded: () => Promise.resolve(),
+      loadState_: signal('ready'),
+      ensureLoaded: () => (loading ? new Promise<void>(() => undefined) : Promise.resolve()),
       reloadFromStorage: jasmine.createSpy('reloadFromStorage').and.resolveTo(),
       setStatus: jasmine.createSpy('setStatus').and.resolveTo({ ok: true })
     }
@@ -77,6 +82,10 @@ describe('BookingsPage (plan 552)', () => {
       ],
       providers: [
         provideRouter([]),
+        ...(view
+          ? [{ provide: ActivatedRoute, useValue: { queryParamMap: of(params), snapshot: { queryParamMap: params } } }]
+          : []),
+        { provide: ModuleService, useValue: { has: () => false } },
         { provide: BookingDataService, useValue: bookingData },
         { provide: ConfirmModalService, useValue: { open: () => Promise.resolve(true) } },
         { provide: TranslationService, useValue: translation },
@@ -92,6 +101,26 @@ describe('BookingsPage (plan 552)', () => {
   it('shows the empty state when the day has no bookings', async () => {
     await setup([])
     expect(el().querySelector('app-empty-state')?.textContent).toContain('bk_empty_day')
+  })
+
+  it('renders one loader while the bookings load (plan 705)', async () => {
+    await setup([], true)
+    expect(el().querySelectorAll('app-loader').length).toBe(1)
+    expect(el().querySelector('app-empty-state')).toBeNull()
+  })
+
+  it('draws two bookings at the same time as two shared rows under one time heading (plan 705)', async () => {
+    await setup([booking('a', 'confirmed', Date.now() + 3600_000), booking('b', 'confirmed', Date.now() + 3600_001)])
+    expect(el().querySelectorAll('.c-list-row').length).toBe(2)
+    expect(el().querySelectorAll('.bk-time').length).toBe(1)
+    expect(el().querySelector('article')).toBeNull()
+  })
+
+  it('a week day with no booking shows a compact empty state (plan 705)', async () => {
+    await setup([], false, 'week')
+    expect(el().querySelectorAll('section.bk-day app-empty-state').length).toBe(7)
+    expect(el().querySelector('section.bk-day app-empty-state')?.textContent).toContain('bk_empty_day')
+    expect(el().querySelector('section.bk-day .c-empty-state--compact')).toBeTruthy()
   })
 
   it('offers "seated" on a confirmed booking and calls setStatus', async () => {
@@ -126,5 +155,72 @@ describe('BookingsPage (plan 552)', () => {
   it('works the Sunday-first week out', () => {
     expect(weekStartIso('2026-11-12')).toBe('2026-11-08')
     expect(addDaysIso('2026-11-30', 1)).toBe('2026-12-01')
+  })
+})
+
+@Component({ selector: 'app-floor-view', standalone: true, template: '<p data-testid="floor-stub"></p>' })
+class FloorViewStub {
+  readonly date = input.required<string>()
+  readonly at = input<string | null>(null)
+  readonly atChange = output<string | null>()
+}
+
+describe('BookingsPage floor view (plan 671)', () => {
+  async function open(query: Record<string, string>, tables: boolean): Promise<HTMLElement> {
+    const translation = jasmine.createSpyObj<TranslationService>('TranslationService', ['translate'])
+    translation.translate.and.callFake((k: string | undefined) => k ?? '')
+    const params = convertToParamMap(query)
+    TestBed.configureTestingModule({
+      imports: [
+        BookingsPage,
+        LucideAngularModule.pick({ ...TEST_LUCIDE_ICONS, ChevronLeft, ChevronRight, ClipboardCheck })
+      ],
+      providers: [
+        provideRouter([]),
+        { provide: ActivatedRoute, useValue: { queryParamMap: of(params), snapshot: { queryParamMap: params } } },
+        { provide: ModuleService, useValue: { has: () => tables } },
+        {
+          provide: BookingDataService,
+          useValue: { all_: signal([]), loadState_: signal('ready'), ensureLoaded: () => Promise.resolve() }
+        },
+        { provide: ConfirmModalService, useValue: { open: () => Promise.resolve(true) } },
+        { provide: TranslationService, useValue: translation },
+        { provide: UserMsgService, useValue: {} }
+      ]
+    })
+    TestBed.overrideComponent(BookingsPage, {
+      remove: { imports: [FloorViewComponent] },
+      add: { imports: [FloorViewStub] }
+    })
+    const fixture = TestBed.createComponent(BookingsPage)
+    fixture.detectChanges()
+    await fixture.whenStable()
+    fixture.detectChanges()
+    return fixture.nativeElement
+  }
+
+  it('without the module there is no floor tab and ?view=floor shows the day view', async () => {
+    const el = await open({ view: 'floor' }, false)
+    expect(el.querySelectorAll('[role="tab"]').length).toBe(2)
+    expect(el.textContent).not.toContain('bk_view_floor')
+    expect(el.querySelector('[data-testid="floor-stub"]')).toBeNull()
+    expect(el.querySelector('app-empty-state')?.textContent).toContain('bk_empty_day')
+  })
+
+  it('with the module the floor tab is offered and ?view=floor shows the room', async () => {
+    const el = await open({ view: 'floor' }, true)
+    expect(el.querySelectorAll('[role="tab"]').length).toBe(3)
+    expect(el.querySelector('[data-testid="floor-stub"]')).toBeTruthy()
+  })
+
+  it('the default view is the room with the module and the day without it', async () => {
+    expect((await open({}, true)).querySelector('[data-testid="floor-stub"]')).toBeTruthy()
+    TestBed.resetTestingModule()
+    expect((await open({}, false)).querySelector('[data-testid="floor-stub"]')).toBeNull()
+  })
+
+  it('?view=day still opens the day view for a business with tables', async () => {
+    const el = await open({ view: 'day' }, true)
+    expect(el.querySelector('[data-testid="floor-stub"]')).toBeNull()
   })
 })

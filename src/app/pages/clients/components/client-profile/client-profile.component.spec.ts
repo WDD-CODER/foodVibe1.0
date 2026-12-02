@@ -115,7 +115,7 @@ describe('ClientProfileComponent (plan 551)', () => {
 
   it('lists requests, bookings, events and event notes of this client only, newest first', async () => {
     await setup()
-    const rows = Array.from(el().querySelectorAll('.timeline-row'))
+    const rows = Array.from(el().querySelectorAll('[data-testid="client-timeline"] .c-list-row'))
     expect(rows.map((r) => r.getAttribute('data-kind'))).toEqual(['note', 'booking', 'event', 'request', 'event'])
     expect(rows[2].textContent).toContain('new event')
     expect(rows[4].textContent).toContain('old event')
@@ -196,6 +196,22 @@ describe('ClientProfileComponent (plan 551)', () => {
     await setup({ id: 'nope' })
     expect(el().querySelector('app-empty-state')).not.toBeNull()
     expect(el().querySelector('a[href="/clients"]')).not.toBeNull()
+  })
+
+  it('hasRealChanges() is true only with the edit popup open and changed (plan 783)', async () => {
+    const cmp = await setup()
+    expect(cmp.hasRealChanges()).toBeFalse()
+    byTestId('client-edit')?.click()
+    harness.detectChanges()
+    expect(cmp.hasRealChanges()).toBeFalse()
+    const phone = el().querySelector<HTMLInputElement>('#client-form-phone')!
+    phone.value = '052-999-9999'
+    phone.dispatchEvent(new Event('input'))
+    harness.detectChanges()
+    expect(cmp.hasRealChanges()).toBeTrue()
+    ;(cmp as unknown as { isEditOpen_: { set: (v: boolean) => void } }).isEditOpen_.set(false)
+    harness.detectChanges()
+    expect(cmp.hasRealChanges()).toBeFalse()
   })
 
   it('a merged client offers the client it went into', async () => {

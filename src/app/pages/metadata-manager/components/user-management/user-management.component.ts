@@ -8,6 +8,8 @@ import { LoggingService } from '@services/logging.service'
 import { AdminUser } from '@models/admin-user.model'
 import { LucideAngularModule } from 'lucide-angular'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
+import { LoaderComponent } from 'src/app/shared/loader/loader.component'
+import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 import { NumberBoxDirective } from 'src/app/core/directives/number-box.directive'
@@ -20,6 +22,8 @@ import { AI_ALLOWANCE_MAX, AI_DEFAULT_ALLOWANCE } from '@schemas/ai-allowance.sc
   imports: [
     LucideAngularModule,
     TranslatePipe,
+    LoaderComponent,
+    EmptyStateComponent,
     DisabledWhyDirective,
     TooltipDirective,
     NumberBoxDirective,
@@ -64,6 +68,22 @@ export class UserManagementComponent {
         this.logging.error({ event: 'admin.users.load_error', message: 'Admin user list load error', context: { err } })
         this.isLoading_.set(false)
       }
+    })
+  }
+
+  /** Plan 785: true while a row holds a typed AI allowance that is not the saved one, for the page's leave check. */
+  hasRealChanges(): boolean {
+    return this.users_().some(
+      (u) => this.allowanceDrafts_().has(u._id) && this.draftNumber(u) !== this.savedAllowance(u)
+    )
+  }
+
+  /** True = leave, false = stay; asks only while a typed allowance is unsaved. */
+  confirmLeave(): Promise<boolean> {
+    if (!this.hasRealChanges()) return Promise.resolve(true)
+    return this.confirmModal.open('unsaved_changes_confirm', {
+      variant: 'warning',
+      saveLabel: 'leave_without_saving'
     })
   }
 

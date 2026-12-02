@@ -1,0 +1,66 @@
+@use '../../../../core/styles/breakpoints' as *;
+
+.tsh {
+  display: grid;
+  gap: var(--space-3);
+  inline-size: 100%;
+  max-inline-size: min(26.25rem, 100%);
+}
+
+.tsh__head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--space-1) var(--space-2);
+}
+
+.tsh__title,
+.tsh__label,
+.tsh__line,
+.tsh__meta {
+  margin: 0;
+}
+
+.tsh__meta {
+  grid-column: 1 / -1;
+}
+
+.tsh__label {
+  font-size: var(--fs-sm);
+  opacity: 0.7;
+}
+
+.tsh__block {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.tsh__line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  min-inline-size: 0;
+  gap: var(--space-1) var(--space-2);
+}
+
+.tsh__notes {
+  overflow-wrap: anywhere;
+}
+
+.tsh__actions {
+  display: flex;
+  flex-wrap: wrap;
+  padding-block-start: var(--space-1);
+  gap: var(--space-2);
+}
+
+@media (max-width: $break-phone-max) {
+  .tsh {
+    max-inline-size: none;
+  }
+
+  .tsh__actions > * {
+    flex: 1 1 calc(50% - var(--space-1));
+    justify-content: center;
+  }
+}

@@ -1,0 +1,54 @@
+<app-modal-shell size="md" titleKey="ibx_fix_title" [hasChanges]="hasChanges_()" (dismissed)="closed.emit()">
+  <div class="fx" dir="rtl" data-testid="fix-dialog">
+    <blockquote class="fx-quote" data-testid="fix-quote">{{ quote() }}</blockquote>
+    <app-form-field [label]="'ibx_fix_answer_label' | translatePipe" forId="fx-answer">
+      <textarea
+        id="fx-answer"
+        class="c-input"
+        rows="4"
+        data-testid="fix-answer"
+        [maxLength]="answerMax"
+        [appDisabledWhy]="busy_() ? ('why_busy' | translatePipe) : null"
+        [ngModel]="answer_()"
+        (ngModelChange)="answer_.set($event)"
+      ></textarea>
+      @if (counter_(); as counter) {
+        <span class="fx-counter" data-testid="fix-counter">{{ counter }}</span>
+      }
+    </app-form-field>
+    <app-form-field [label]="'ibx_fix_issue_label' | translatePipe">
+      <div class="fx-issue" role="group" [appTooltip]="hint_()" [attr.aria-description]="hint_()">
+        <app-custom-select
+          [options]="issueOptions"
+          [ngModel]="issue_()"
+          (ngModelChange)="issue_.set($event)"
+          [translateLabels]="true"
+          placeholder="ibx_fix_issue_label"
+        />
+      </div>
+    </app-form-field>
+    @if (failed_()) {
+      <p class="c-field-error" role="alert" data-testid="fix-failed">{{ 'ibx_fix_failed' | translatePipe }}</p>
+    }
+    <div class="c-modal-actions">
+      <button
+        type="button"
+        class="c-btn-ghost"
+        data-testid="fix-cancel"
+        [appDisabledWhy]="busy_() ? ('why_busy' | translatePipe) : null"
+        (click)="closed.emit()"
+      >
+        {{ 'cancel' | translatePipe }}
+      </button>
+      <button
+        type="button"
+        class="c-btn-primary"
+        data-testid="fix-save"
+        [appDisabledWhy]="!canSave_() ? ('why_fill_first' | translatePipe) : null"
+        (click)="save()"
+      >
+        {{ 'ibx_fix_save' | translatePipe }}
+      </button>
+    </div>
+  </div>
+</app-modal-shell>

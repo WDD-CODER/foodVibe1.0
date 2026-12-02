@@ -1,6 +1,9 @@
 import { computed, signal } from '@angular/core'
 import { TestBed, fakeAsync, tick } from '@angular/core/testing'
-import { ActivatedRoute, provideRouter } from '@angular/router'
+import { FormArray, FormControl, FormGroup } from '@angular/forms'
+import { ActivatedRoute, Router, provideRouter } from '@angular/router'
+import { CookViewStateService } from '@services/cook-view-state.service'
+import { KitchenStateService } from '@services/kitchen-state.service'
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { of } from 'rxjs'
@@ -91,6 +94,103 @@ describe('CookViewPage', () => {
     }))
   })
 
+  // Plan 716 - the three empty cases use the shared empty state.
+  describe('empty states (plan 716)', () => {
+    const recent = signal<string[]>([])
+    const setup = async (recipe: Recipe | null) => {
+      await TestBed.configureTestingModule({
+        imports: [CookViewPage, LucideAngularModule.pick({ ...icons, MoreVertical: icons.EllipsisVertical })],
+        providers: [
+          provideRouter([]),
+          provideHttpClient(),
+          provideHttpClientTesting(),
+          { provide: TranslationService, useValue: { translate: (k: string) => k, resolveUnit: (k: string) => k } },
+          { provide: ActivatedRoute, useValue: { data: of({ recipe }), snapshot: { params: {} } } },
+          {
+            provide: CookViewStateService,
+            useValue: { recentIds: recent.asReadonly(), setRecent: () => {}, addRecent: () => {} }
+          },
+          {
+            provide: KitchenStateService,
+            useValue: { recipes_: () => [{ _id: 'a', nameHebrew: 'Soup' }], products_: () => [] }
+          }
+        ]
+      }).compileComponents()
+      const fixture = TestBed.createComponent(CookViewPage)
+      fixture.detectChanges()
+      return fixture
+    }
+
+    it('with no recipe shows the shared empty state whose button opens the recipe book', async () => {
+      recent.set(['a'])
+      const fixture = await setup(null)
+      const router = TestBed.inject(Router)
+      const nav = spyOn(router, 'navigate').and.returnValue(Promise.resolve(true))
+      const el = fixture.nativeElement as HTMLElement
+      const empty = el.querySelector('app-empty-state')
+      expect(empty?.textContent).toContain('pick_recipe_to_cook')
+      ;(empty?.querySelector('button') as HTMLButtonElement).click()
+      expect(nav).toHaveBeenCalledWith(['/recipe-book'])
+      expect(el.querySelectorAll('.cv-recent-chips .cv-chip').length).toBe(1)
+    })
+
+    it('a recipe with no steps shows the compact empty state', async () => {
+      recent.set([])
+      const recipe = { _id: 'r1', nameHebrew: 'x', ingredients: [], steps: [], yieldAmount: 1 } as unknown as Recipe
+      const fixture = await setup(recipe)
+      const el = fixture.nativeElement as HTMLElement
+      const empty = Array.from(el.querySelectorAll('app-empty-state')).find((e) =>
+        e.textContent?.includes('no_steps_defined')
+      )
+      expect(empty).toBeTruthy()
+      expect(empty?.querySelector('.c-empty-state--compact')).toBeTruthy()
+    })
+  })
+
+  // Plan 783 - removing a prep step keeps an undo.
+  describe('removeWorkflowItem (plan 783)', () => {
+    function setup() {
+      const steps = ['a', 'b', 'c'].map(
+        (instruction, i) => new FormGroup({ order: new FormControl(i + 1), instruction: new FormControl(instruction) })
+      )
+      const arr = new FormArray(steps)
+      let restore: () => void = () => {}
+      const onLineRemoved = jasmine.createSpy('onLineRemoved').and.callFake((_txt: string, fn: () => void) => {
+        restore = fn
+      })
+      const page = Object.create(CookViewPage.prototype) as Record<string, unknown>
+      page['workflowParentForm_'] = new FormGroup({ workflow_items: arr })
+      page['workflowResetTrigger_'] = 1
+      page['isDish_'] = () => false
+      page['userMsg'] = { onLineRemoved }
+      page['translation'] = { translate: (k: string) => k }
+      const remove = (index: number): void =>
+        (CookViewPage.prototype as unknown as { removeWorkflowItem: (i: number) => void }).removeWorkflowItem.call(
+          page,
+          index
+        )
+      const lines = () => arr.getRawValue().map((s) => `${s.order}:${s.instruction}`)
+      return { page, remove, lines, onLineRemoved, restore: () => restore() }
+    }
+
+    it('offers an undo that puts the same step back in its place and renumbers', () => {
+      const t = setup()
+      t.remove(1)
+      expect(t.lines()).toEqual(['1:a', '2:c'])
+      expect(t.onLineRemoved.calls.mostRecent().args[0]).toBe('line_removed')
+      t.restore()
+      expect(t.lines()).toEqual(['1:a', '2:b', '3:c'])
+    })
+
+    it('an undo after the form was rebuilt adds nothing', () => {
+      const t = setup()
+      t.remove(1)
+      t.page['workflowResetTrigger_'] = 2
+      t.restore()
+      expect(t.lines()).toEqual(['1:a', '2:c'])
+    })
+  })
+
   // Plan 476 - staff on someone else's recipe get Cook View with no edit buttons.
   describe('edit buttons (plan 476)', () => {
     const user_ = signal<User | null>(null)
@@ -145,6 +245,39 @@ describe('CookViewPage', () => {
     it('shows the edit pill for an owner on any recipe', () => {
       user_.set({ _id: 'o1', name: 'o', email: 'o@x', businessId: 'b1', businessRole: 'owner' })
       expect(editPill(render('s1')).length).toBe(1)
+    })
+
+    // Plan 781 - the export menu is a top-layer popover placed beside its own button, inside the window.
+    it('opens the export menu beside its button, whole inside the window', async () => {
+      user_.set({ _id: 'o1', name: 'o', email: 'o@x', businessId: 'b1', businessRole: 'owner' })
+      const recipe = { _id: 'r1', nameHebrew: 'x', ingredients: [], steps: [], yieldAmount: 1 } as unknown as Recipe
+      TestBed.overrideProvider(ActivatedRoute, { useValue: { data: of({ recipe }), snapshot: { params: {} } } })
+      const fixture = TestBed.createComponent(CookViewPage)
+      const el = fixture.nativeElement as HTMLElement
+      document.body.appendChild(el)
+      fixture.autoDetectChanges()
+      const buttons = Array.from(el.querySelectorAll<HTMLButtonElement>('.cv-menu-wrap > button'))
+      const button = buttons.find((b) => b.getBoundingClientRect().width > 0)!
+
+      button.click()
+      await fixture.whenStable()
+
+      const menus = Array.from(el.querySelectorAll<HTMLElement>('.cv-menu'))
+      const menu = menus.find((m) => m.getBoundingClientRect().width > 0)!
+      expect(menu.matches(':popover-open')).toBeTrue()
+      const box = menu.getBoundingClientRect()
+      expect(menu.style.top).not.toBe('')
+      expect(box.left).toBeGreaterThanOrEqual(8)
+      expect(box.right).toBeLessThanOrEqual(document.documentElement.clientWidth - 8 + 0.5)
+      expect(box.top).toBeGreaterThanOrEqual(8)
+      expect(box.bottom).toBeLessThanOrEqual(document.documentElement.clientHeight - 8 + 0.5)
+
+      button.click()
+      await fixture.whenStable()
+      expect(el.querySelector('.cv-menu')).toBeNull()
+      fixture.destroy()
+      el.remove()
+      document.documentElement.classList.remove('theme-kitchen')
     })
   })
 })

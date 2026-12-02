@@ -17,6 +17,7 @@ import { MenuEventDataService } from '@services/menu-event-data.service'
 import { MenuEventTypeService } from '@services/menu-event-type.service'
 import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
+import { ConfirmModalService } from '@services/confirm-modal.service'
 import type { MenuEvent } from '@models/menu-event.model'
 
 describe('NewInquiryDialogComponent', () => {
@@ -376,6 +377,20 @@ describe('NewInquiryDialogComponent', () => {
   it('cancels on Escape', () => {
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
     expect(cancels).toBe(1)
+  })
+
+  it('Cancel with nothing typed closes at once; with a typed field it asks and "stay" keeps it (plan 783)', async () => {
+    const ask = spyOn(TestBed.inject(ConfirmModalService), 'open').and.resolveTo(false)
+    const cancel = () => el.querySelector<HTMLButtonElement>('.c-modal-actions .c-btn-ghost')!.click()
+    cancel()
+    expect(ask).not.toHaveBeenCalled()
+    expect(cancels).toBe(1)
+    type('#inquiry-event-name', 'חתונת הקיץ')
+    cancel()
+    await fixture.whenStable()
+    expect(ask).toHaveBeenCalledOnceWith('unsaved_changes_confirm', jasmine.anything())
+    expect(cancels).toBe(1)
+    expect(el.querySelector<HTMLInputElement>('#inquiry-event-name')!.value).toBe('חתונת הקיץ')
   })
 
   it('opens with the initial client already picked and saves the event for it (plan 551)', async () => {

@@ -22,8 +22,9 @@
   }
 
   .csd-input {
-    flex: 1;
-    min-width: 6rem;
+    flex: 0 1 auto;
+    min-width: 2ch;
+    max-inline-size: 100%;
     padding: 0.2rem 0;
     border: none;
     border-radius: 0;

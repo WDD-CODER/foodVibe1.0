@@ -207,6 +207,8 @@ Honest notes:
 - After a deploy or restart one health run is slow or fails (a cold start takes 30 to 60 seconds) and opens an issue that closes itself on the next green run. Expected.
 - The issue is public too, so it holds only the run link, the check name and a status code or count.
 
+The scheduler (plan 676) sends the booking reminders, marks automatic no-shows, clears the old waiting list and frees orphan table holds once a minute. It runs only while the server is awake, so a restaurant needs this ping (or a paid instance) before it relies on reminders. A missed tick is caught by the next one: a reminder is late, never double.
+
 ---
 
 ## References

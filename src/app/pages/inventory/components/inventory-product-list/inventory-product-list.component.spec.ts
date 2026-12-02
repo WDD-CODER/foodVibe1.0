@@ -14,6 +14,7 @@ import { UnitRegistryService } from '@services/unit-registry.service'
 import { ConfirmModalService } from '@services/confirm-modal.service'
 import { RecipeDataService } from '@services/recipe-data.service'
 import { DishDataService } from '@services/dish-data.service'
+import { ProductDataService } from '@services/product-data.service'
 
 // Dictionary text for the in-use confirms (plan 458 moved them to dictionary keys).
 const IN_USE_TEXT: Record<string, string> = {
@@ -84,6 +85,7 @@ describe('InventoryProductListComponent', () => {
           useValue: { ensureLoaded: jasmine.createSpy('recipeEnsureLoaded').and.resolveTo() }
         },
         { provide: DishDataService, useValue: { ensureLoaded: jasmine.createSpy('dishEnsureLoaded').and.resolveTo() } },
+        { provide: ProductDataService, useValue: { loadState_: signal('ready'), allProducts_: mockProductsSignal } },
         {
           provide: ActivatedRoute,
           useValue: { queryParams: of({}), params: of({}), snapshot: { queryParams: {}, params: {} } }
@@ -227,6 +229,21 @@ describe('InventoryProductListComponent', () => {
       await (component as any).onDeleteProduct('1')
       await (component as any).onBulkDeleteSelected(['1'])
       expect(confirmOpen).not.toHaveBeenCalled()
+    })
+  })
+  describe('no match (plan 711)', () => {
+    afterEach(() => {
+      // The list keeps its search in sessionStorage: put it back so the next test sees a clean list.
+      ;(component as any).searchQuery_.set('')
+      fixture.detectChanges()
+      sessionStorage.clear()
+    })
+    it('a search with no match shows one shared empty state', () => {
+      ;(component as any).searchQuery_.set('zzzzzz')
+      fixture.detectChanges()
+      const root = fixture.nativeElement as HTMLElement
+      expect(root.querySelectorAll('app-empty-state').length).toBe(1)
+      expect(root.querySelector('.no-results')).toBeNull()
     })
   })
   describe('unknown supplier (plan 649)', () => {

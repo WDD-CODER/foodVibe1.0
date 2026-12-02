@@ -4,6 +4,7 @@ import { LucideAngularModule } from 'lucide-angular'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { CustomSelectComponent } from 'src/app/shared/custom-select/custom-select.component'
 import { FormFieldComponent } from 'src/app/shared/form-field/form-field.component'
+import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 import { TaxonomyStore } from '@services/taxonomy-store.service'
 import { LogisticsItemRegistryService, type LogisticsItemTerm } from '@services/logistics-item-registry.service'
@@ -74,6 +75,7 @@ const PHASE_TAB_KEY: Record<LogisticsPhase, string> = {
     TranslatePipe,
     CustomSelectComponent,
     FormFieldComponent,
+    EmptyStateComponent,
     DisabledWhyDirective
   ],
   templateUrl: './logistics-item-manager.component.html',
@@ -331,6 +333,26 @@ export class LogisticsItemManagerComponent {
     const form = this.formRef()?.nativeElement
     form?.scrollIntoView?.({ behavior: 'smooth', block: 'center' })
     form?.querySelector<HTMLInputElement>('#logistics-item-text')?.focus()
+  }
+
+  /** «ביטול»: asks before a changed question is dropped (plan 783). */
+  async onCancelEdit(): Promise<void> {
+    if (!(await this.confirmLeave())) return
+    this.cancelEdit()
+  }
+
+  /** Plan 785: true while the form holds an unsaved question, for the page's leave check. */
+  hasRealChanges(): boolean {
+    return this.isDirty()
+  }
+
+  /** True = leave (or drop the question), false = stay; asks only while the form holds work. */
+  confirmLeave(): Promise<boolean> {
+    if (!this.isDirty()) return Promise.resolve(true)
+    return this.confirmModal.open('unsaved_changes_confirm', {
+      variant: 'warning',
+      saveLabel: 'leave_without_saving'
+    })
   }
 
   cancelEdit(): void {

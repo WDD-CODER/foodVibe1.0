@@ -16,6 +16,8 @@ import { HeroFabService } from '@services/hero-fab.service'
 import { AiRecipeModalService } from 'src/app/shared/ai-recipe-modal/ai-recipe-modal.service'
 import { MetadataRegistryService } from '@services/metadata-registry.service'
 import { ConfirmModalService } from '@services/confirm-modal.service'
+import { RecipeDataService } from '@services/recipe-data.service'
+import { DishDataService } from '@services/dish-data.service'
 
 describe('RecipeBookListComponent', () => {
   let component: RecipeBookListComponent
@@ -37,9 +39,17 @@ describe('RecipeBookListComponent', () => {
 
   const mockUserSignal = signal<Record<string, unknown>>({ _id: 'u1', role: 'admin' })
   const mockProductsSignal = signal([{ _id: 'p1', allergens: ['gluten'] }])
+  const dataService = () => ({
+    loadState_: signal('ready'),
+    retryLoad: jasmine.createSpy('retryLoad').and.resolveTo()
+  })
+  let recipeData: ReturnType<typeof dataService>
+  let dishData: ReturnType<typeof dataService>
 
   beforeEach(async () => {
     sessionStorage.removeItem('list-state:recipe-book')
+    recipeData = dataService()
+    dishData = dataService()
     mockUserSignal.set({ _id: 'u1', role: 'admin' })
     const mockKitchenState = {
       recipes_: mockRecipesSignal,
@@ -53,6 +63,8 @@ describe('RecipeBookListComponent', () => {
       imports: [RecipeBookListComponent, LucideAngularModule.pick(TEST_LUCIDE_ICONS)],
       providers: [
         { provide: KitchenStateService, useValue: mockKitchenState },
+        { provide: RecipeDataService, useValue: recipeData },
+        { provide: DishDataService, useValue: dishData },
         { provide: RecipeCostService, useValue: { computeRecipeCost: () => 10 } },
         { provide: Router, useValue: jasmine.createSpyObj('Router', ['navigate']) },
         {
@@ -92,6 +104,17 @@ describe('RecipeBookListComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy()
+  })
+
+  it('a failed dish load shows the error instead of the rows, and retry reloads both (plan 779)', () => {
+    const el = fixture.nativeElement as HTMLElement
+    dishData.loadState_.set('failed')
+    fixture.detectChanges()
+    expect(el.querySelector('.recipe-grid-row')).toBeNull()
+    expect(el.querySelector('app-empty-state')?.textContent).toContain('load_failed')
+    el.querySelector<HTMLButtonElement>('app-empty-state button')!.click()
+    expect(recipeData.retryLoad).toHaveBeenCalledTimes(1)
+    expect(dishData.retryLoad).toHaveBeenCalledTimes(1)
   })
 
   it('offers one add-recipe action (AI window) and no separate paste entry (plan 474)', () => {
@@ -153,6 +176,15 @@ describe('RecipeBookListComponent', () => {
     fixture.detectChanges()
     filtered = (component as any).filteredRecipes_()
     expect(filtered.length).toBe(0)
+  })
+
+  it('shows the shared empty state when a search matches no recipe (plan 715)', () => {
+    const el = fixture.nativeElement as HTMLElement
+    ;(component as any).searchQuery_.set('zzzz')
+    fixture.detectChanges()
+
+    expect(el.querySelector('.rb-search-miss app-empty-state')).not.toBeNull()
+    expect(el.querySelector('.no-results')).toBeNull()
   })
 
   it('should call deleteRecipe when delete is confirmed', async () => {

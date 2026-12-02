@@ -5,12 +5,14 @@ import { LucideAngularModule } from 'lucide-angular'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { BusinessStatsService } from '@services/business-stats.service'
 import { LoggingService } from '@services/logging.service'
+import { ReturnToService } from '@services/return-to.service'
 import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
 import { UserService } from '@services/user.service'
 import type { BusinessStats, FunnelStage, StatsPeriod } from '@models/business-stats.model'
 import { formatDecimal1, formatMoney, formatPct1, formatPctInt } from 'src/app/core/engine/rounding'
 import { stageLabelKey } from 'src/app/core/utils/event-stage-ui.util'
+import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 
 /** One card as the template draws it: every text is ready to show. */
 interface StatCard {
@@ -34,7 +36,7 @@ const EMPTY = '—'
 @Component({
   selector: 'app-business-performance',
   standalone: true,
-  imports: [DatePipe, LucideAngularModule, RouterLink, TranslatePipe],
+  imports: [DatePipe, LucideAngularModule, RouterLink, TranslatePipe, EmptyStateComponent],
   templateUrl: './business-performance.component.html',
   styleUrl: './business-performance.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -43,6 +45,7 @@ export class BusinessPerformanceComponent {
   // 1. INJECTED
   private readonly stats = inject(BusinessStatsService)
   private readonly router = inject(Router)
+  private readonly returnTo = inject(ReturnToService)
   private readonly translation = inject(TranslationService)
   private readonly logging = inject(LoggingService)
   private readonly userMsg = inject(UserMsgService)
@@ -151,7 +154,7 @@ export class BusinessPerformanceComponent {
   }
 
   protected createFirstInquiry(): void {
-    void this.router.navigate(['/menu-library'], { queryParams: { new: 'inquiry' } })
+    void this.returnTo.leaveFor(['/menu-library'], { queryParams: { new: 'inquiry' } })
   }
 
   protected stageKey(stage: string | null): string {

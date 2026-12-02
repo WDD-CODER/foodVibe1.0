@@ -1,4 +1,11 @@
-<app-modal-shell size="sm" titleKey="platform_fd_dialog_title" [dismissible]="!isSaving_()" (dismissed)="cancel()">
+<app-modal-shell
+  #shell
+  size="sm"
+  titleKey="platform_fd_dialog_title"
+  [dismissible]="!isSaving_()"
+  [hasChanges]="hasChanges_()"
+  (dismissed)="cancel()"
+>
   <div class="fda-body" data-testid="fd-admin-dialog">
     <p class="fda-name">{{ target()?.name }}</p>
     <app-form-field label="platform_fd_status">
@@ -41,7 +48,13 @@
     </app-form-field>
   </div>
   <div class="c-modal-actions">
-    <button type="button" class="c-btn-ghost" data-testid="fd-admin-cancel" [disabled]="isSaving_()" (click)="cancel()">
+    <button
+      type="button"
+      class="c-btn-ghost"
+      data-testid="fd-admin-cancel"
+      [disabled]="isSaving_()"
+      (click)="shell.requestClose()"
+    >
       {{ 'cancel' | translatePipe }}
     </button>
     <button

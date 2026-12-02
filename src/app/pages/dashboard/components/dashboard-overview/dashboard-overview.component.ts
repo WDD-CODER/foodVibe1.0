@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core'
 import { CommonModule } from '@angular/common'
 import { Router } from '@angular/router'
+import { ReturnToService } from '@services/return-to.service'
 import { LucideAngularModule } from 'lucide-angular'
 
 import { KitchenStateService } from '@services/kitchen-state.service'
@@ -12,7 +13,13 @@ import { ModuleService } from '@services/module.service'
 import { PermissionService } from '@services/permission.service'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
-import { ActivityLogService, ActivityEntry, ActivityChange, ActivityEntityType } from '@services/activity-log.service'
+import {
+  ActivityLogService,
+  ActivityEntry,
+  ActivityChange,
+  ActivityEntityType,
+  ActivityAction
+} from '@services/activity-log.service'
 import { TranslationService } from '@services/translation.service'
 import { ScrollIndicatorsDirective } from '@directives/scroll-indicators.directive'
 import { ActivityValuePipe } from 'src/app/core/pipes/activity-value.pipe'
@@ -25,12 +32,19 @@ import { FrontDeskChecklistCardComponent } from '../front-desk-checklist-card/fr
 import { BusinessPerformanceComponent } from '../business-performance/business-performance.component'
 import { FrontDeskStatusBannerComponent } from 'src/app/shared/front-desk-status-banner/front-desk-status-banner.component'
 import { DiagnosisCardComponent } from '../diagnosis-card/diagnosis-card.component'
+import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import { OpeningDetailsBannerComponent } from '../opening-details-banner/opening-details-banner.component'
 
-const ENTITY_ICONS: Record<ActivityEntityType, string> = {
-  product: 'package',
-  recipe: 'chef-hat',
-  dish: 'utensils'
+const ENTITY_TONES: Record<ActivityEntityType, string> = {
+  product: 'c-chip--teal',
+  recipe: 'c-chip--amber',
+  dish: 'c-chip--green'
+}
+
+const ACTION_TONES: Record<ActivityAction, string> = {
+  created: 'c-chip--green',
+  updated: 'c-chip--amber',
+  deleted: 'c-chip--red'
 }
 
 interface ActivityDayGroup {
@@ -50,6 +64,7 @@ interface ActivityDayGroup {
     ActivityValuePipe,
     ScrollIndicatorsDirective,
     PageHeaderComponent,
+    EmptyStateComponent,
     SetupChecklistCardComponent,
     FrontDeskChecklistCardComponent,
     BusinessPerformanceComponent,
@@ -72,6 +87,7 @@ export class DashboardOverviewComponent {
   private readonly recipeData = inject(RecipeDataService)
   private readonly dishData = inject(DishDataService)
   private readonly router = inject(Router)
+  private readonly returnTo = inject(ReturnToService)
   private readonly activityLog = inject(ActivityLogService)
   private readonly translation = inject(TranslationService)
   private readonly businessService = inject(BusinessService)
@@ -130,8 +146,12 @@ export class DashboardOverviewComponent {
     return groups
   }
 
-  protected entityIcon(type: ActivityEntityType): string {
-    return ENTITY_ICONS[type] ?? 'package'
+  protected entityTone(type: ActivityEntityType): string {
+    return ENTITY_TONES[type] ?? 'c-chip--teal'
+  }
+
+  protected actionTone(action: ActivityAction): string {
+    return ACTION_TONES[action] ?? 'c-chip--glass'
   }
 
   /** Changes worth showing — drops entries recorded with identical before/after (no real change). */
@@ -167,7 +187,7 @@ export class DashboardOverviewComponent {
   }
 
   protected goToAddProduct(): void {
-    void this.router.navigate(['/inventory', 'add'])
+    void this.returnTo.leaveFor(['/inventory', 'add'], {})
   }
 
   protected goToRecipeBook(): void {

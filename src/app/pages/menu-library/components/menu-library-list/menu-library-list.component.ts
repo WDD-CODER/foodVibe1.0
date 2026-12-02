@@ -1,8 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core'
+import { ChangeDetectionStrategy, Component, computed, inject, signal, WritableSignal } from '@angular/core'
 import { CommonModule } from '@angular/common'
 import { FormsModule } from '@angular/forms'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 import { ActivatedRoute, Router } from '@angular/router'
+import { ReturnToService } from '@services/return-to.service'
+import { RouterLink } from '@angular/router'
 import { LucideAngularModule } from 'lucide-angular'
 import { DateFieldComponent } from 'src/app/shared/date-field/date-field.component'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
@@ -22,7 +24,11 @@ import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.comp
 import { useListState, StringParam, ParamSerializer } from 'src/app/core/utils/list-state.util'
 import { EVENT_STAGE_ORDER, isActiveStage, stageLabelKey } from 'src/app/core/utils/event-stage-ui.util'
 import { InputClearComponent } from 'src/app/shared/input-clear/input-clear.component'
-import { PageHeaderComponent } from 'src/app/shared/page-header/page-header.component'
+import { ListShellComponent } from 'src/app/shared/list-shell/list-shell.component'
+import { RowActionsMenuComponent } from 'src/app/shared/row-actions-menu/row-actions-menu.component'
+import { COLUMN_CAROUSEL } from 'src/app/shared/column-carousel'
+import type { ListColumn } from 'src/app/shared/list-shell/list-columns.util'
+import { useResponsivePanelState } from 'src/app/core/utils/panel-preference.util'
 import { NewInquiryDialogComponent } from 'src/app/shared/new-inquiry-dialog/new-inquiry-dialog.component'
 import { useListControls, matchesSearch } from 'src/app/core/utils/list-controls.util'
 
@@ -51,7 +57,10 @@ const StageFilterParam: ParamSerializer<string> = {
     CustomSelectComponent,
     EmptyStateComponent,
     InputClearComponent,
-    PageHeaderComponent,
+    ListShellComponent,
+    RowActionsMenuComponent,
+    ...COLUMN_CAROUSEL,
+    RouterLink,
     NewInquiryDialogComponent
   ],
   templateUrl: './menu-library-list.component.html',
@@ -59,8 +68,19 @@ const StageFilterParam: ParamSerializer<string> = {
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class MenuLibraryListComponent {
+  /** Declared columns: guests fall first, then the total revenue, the food cost and the stage. */
+  protected readonly columns: readonly ListColumn[] = [
+    { id: 'name', track: '2fr', min: '10rem', phoneMin: '8rem', stay: true },
+    { id: 'stage', track: '1fr', min: '6rem', fall: 4 },
+    { id: 'cost', track: '1fr', min: '6rem', fall: 2 },
+    { id: 'sale', track: '1fr', min: '6rem', fall: 3 },
+    { id: 'guests', track: '0.7fr', min: '4.5rem', fall: 1 },
+    { id: 'actions', track: '80px', min: '80px', phoneTrack: '40px', phoneMin: '40px', stay: true }
+  ]
+
   private readonly router = inject(Router)
   private readonly route = inject(ActivatedRoute)
+  private readonly returnTo = inject(ReturnToService)
   private readonly menuEventData = inject(MenuEventDataService)
   private readonly confirmModal = inject(ConfirmModalService)
   protected readonly isLoggedIn = inject(UserService).isLoggedIn
@@ -89,8 +109,24 @@ export class MenuLibraryListComponent {
   /** The "פנייה חדשה" form is open while the URL carries `?new=inquiry` (the FAB action and the header button both set it). */
   protected readonly isInquiryOpen_ = signal(false)
   protected readonly stageLabelKey = stageLabelKey
+  protected readonly isActiveStage = isActiveStage
+  protected readonly isPanelOpen_: WritableSignal<boolean>
+  private readonly togglePanelState_: () => void
+
+  protected readonly hasActiveFilters_ = computed(
+    () =>
+      this.stageFilter_() !== 'active' ||
+      this.eventTypeFilter_() !== 'all' ||
+      this.servingStyleFilter_() !== 'all' ||
+      this.dateFrom_() !== '' ||
+      this.sortBy_() !== 'date' ||
+      this.sortOrder_() !== 'desc'
+  )
 
   constructor() {
+    const panel = useResponsivePanelState('menu-library')
+    this.isPanelOpen_ = panel.isPanelOpen_
+    this.togglePanelState_ = panel.togglePanel
     useListState('menu-library', [
       { urlParam: 'q', signal: this.searchQuery_, serializer: StringParam },
       { urlParam: 'sort', signal: this.sortBy_, serializer: StringParam },
@@ -106,6 +142,13 @@ export class MenuLibraryListComponent {
   }
 
   protected readonly events_ = this.menuEventData.allMenuEvents_
+
+  /** Only a load that worked may show events or the empty message (plan 779). */
+  protected readonly loadState = computed(() => this.menuEventData.loadState_())
+
+  protected onRetry(): void {
+    void this.menuEventData.retryLoad()
+  }
 
   protected readonly servingStyleOptions_: { value: string; label: string }[] = [
     { value: 'all', label: 'all' },
@@ -196,6 +239,21 @@ export class MenuLibraryListComponent {
     }
   }
 
+  protected togglePanel(): void {
+    this.togglePanelState_()
+  }
+
+  protected resetFilters(): void {
+    this.listControls.clearAll(
+      () => this.stageFilter_.set('active'),
+      () => this.eventTypeFilter_.set('all'),
+      () => this.servingStyleFilter_.set('all'),
+      () => this.dateFrom_.set(''),
+      () => this.sortBy_.set('date'),
+      () => this.sortOrder_.set('desc')
+    )
+  }
+
   protected setSort(field: SortField): void {
     this.listControls.setSort(field)
   }
@@ -217,6 +275,11 @@ export class MenuLibraryListComponent {
   }
 
   protected closeInquiry(): void {
+    // Plan 782: an inquiry opened from another page returns there.
+    if (this.returnTo.backUrl(this.route, '')) {
+      void this.returnTo.goBack(this.route, '/menu-library')
+      return
+    }
     void this.router.navigate([], { relativeTo: this.route, queryParams: { new: null }, queryParamsHandling: 'merge' })
   }
 

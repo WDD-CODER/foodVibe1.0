@@ -133,8 +133,8 @@ export class SearchComboboxComponent<T> {
   openOnFocus = input(true)
   /** Select the text when the field gets focus. */
   selectOnFocus = input(false)
-  /** A click outside the box closes the list (and emits `outsideClick`). */
-  closeOnOutsideClick = input(false)
+  /** A pointer press outside the box closes the list (and emits `outsideClick`); on by default (plan 804). */
+  closeOnOutsideClick = input(true)
 
   // 3. OUTPUTS
   picked = output<SearchPick<T>>()

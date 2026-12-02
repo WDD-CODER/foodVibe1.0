@@ -1,4 +1,10 @@
-<div class="c-scroll-area scroll-area" appScrollIndicators [style.max-block-size]="maxBlockSize() || null">
+<div
+  #scroller
+  class="c-scroll-area scroll-area"
+  appScrollIndicators
+  (scroll)="scrolled.emit()"
+  [style.max-block-size]="maxBlockSize() || null"
+>
   <ng-content></ng-content>
 </div>
 <div class="c-scroll-arrow c-scroll-arrow--top scroll-arrow scroll-arrow--top" aria-hidden="true">

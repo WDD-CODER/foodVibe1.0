@@ -99,100 +99,107 @@
   </ng-container>
 
   <ng-container shell-table-body>
-    @if (filteredSuppliers_().length === 0) {
-      <div class="no-results">
-        @if (isEmptyList_()) {
-          <app-empty-state
-            messageKey="empty_suppliers"
-            icon="truck"
-            ctaLabelKey="add_supplier"
-            [ctaDisabledWhy]="!isLoggedIn() ? ('sign_in_to_use' | translatePipe) : null"
-            (ctaClick)="onAdd()"
-          />
-        } @else {
-          {{ 'no_suppliers_match' | translatePipe }}
-        }
-      </div>
-    }
-    @for (item of filteredSuppliers_(); track item._id) {
-      <div
-        class="supplier-grid-row c-list-row"
-        role="button"
-        tabindex="0"
-        (click)="onRowClick(item, $event)"
-        [class.is-selected]="selection.isSelected(item._id)"
-        (pointerdown)="touchSelect.onPointerDown(item._id, $event)"
-        (pointermove)="touchSelect.onPointerMove($event)"
-        (pointerup)="touchSelect.cancel()"
-        (pointercancel)="touchSelect.cancel()"
-        (pointerleave)="touchSelect.cancel()"
-        (contextmenu)="touchSelect.onContextMenu($event)"
-        (keydown.enter)="onEdit(item)"
-        (keydown.space)="$event.preventDefault(); onEdit(item)"
-      >
-        <div class="col-name c-list-body-cell" role="cell">{{ item.nameHebrew }}</div>
-        <app-column-carousel-cell>
-          <div
-            class="col-min-order c-list-body-cell cell-nowrap"
-            *appFallColumn="'min-order'; label: 'min_order' | translatePipe"
-          >
-            {{ minOrderDisplay(item.minOrderMov) }}
-          </div>
-          <div class="col-contact c-list-body-cell" *appFallColumn="'contact'; label: 'contact_person' | translatePipe">
-            <span class="cell-line" [appTooltip]="item.contactPerson ?? ''">{{ item.contactPerson ?? '—' }}</span>
-          </div>
-          <div class="col-phone c-list-body-cell cell-nowrap" *appFallColumn="'phone'; label: 'phone' | translatePipe">
-            {{ item.phone ?? '—' }}
-          </div>
-          <div
-            class="col-delivery c-list-body-cell"
-            *appFallColumn="'delivery'; label: 'delivery_days' | translatePipe"
-          >
-            <span class="cell-line" [appTooltip]="deliveryDaysDisplay(item.deliveryDays)">{{
-              deliveryDaysDisplay(item.deliveryDays)
-            }}</span>
-          </div>
-          <div
-            class="col-lead c-list-body-cell cell-nowrap"
-            *appFallColumn="'lead'; label: 'lead_time' | translatePipe"
-          >
-            {{ item.leadTimeDays }}
-          </div>
-          <div
-            class="col-linked c-list-body-cell cell-nowrap"
-            *appFallColumn="'linked'; label: 'linked_products' | translatePipe"
-          >
-            {{ linkedProductCount_(item._id) }}
-          </div>
-        </app-column-carousel-cell>
-        <app-row-actions-menu class="c-col-actions c-list-body-cell" role="cell">
-          <button
-            type="button"
-            class="c-icon-btn"
-            (click)="onEdit(item); $event.stopPropagation()"
-            [attr.aria-label]="'edit' | translatePipe"
-            [appDisabledWhy]="!isLoggedIn() ? ('sign_in_to_use' | translatePipe) : null"
-          >
-            <lucide-icon name="pencil" [size]="18"></lucide-icon>
-          </button>
-          @if (deletingId_() === item._id) {
-            <app-loader size="small" [inline]="true" />
-          } @else {
+    @if (loadState() === 'failed' || (loadState() === 'ready' && filteredSuppliers_().length === 0)) {
+      @if (loadState() === 'failed') {
+        <app-empty-state messageKey="load_failed" icon="alert-triangle" ctaLabelKey="retry" (ctaClick)="onRetry()" />
+      } @else if (isEmptyList_()) {
+        <app-empty-state
+          messageKey="empty_suppliers"
+          icon="truck"
+          ctaLabelKey="add_supplier"
+          [ctaDisabledWhy]="!isLoggedIn() ? ('sign_in_to_use' | translatePipe) : null"
+          (ctaClick)="onAdd()"
+        />
+      } @else {
+        <app-empty-state messageKey="no_suppliers_match" icon="search" />
+      }
+    } @else if (loadState() === 'ready') {
+      @for (item of filteredSuppliers_(); track item._id) {
+        <div
+          class="c-list-row c-list-row--link"
+          role="button"
+          tabindex="0"
+          (click)="onRowClick(item, $event)"
+          [class.is-selected]="selection.isSelected(item._id)"
+          (pointerdown)="touchSelect.onPointerDown(item._id, $event)"
+          (pointermove)="touchSelect.onPointerMove($event)"
+          (pointerup)="touchSelect.cancel()"
+          (pointercancel)="touchSelect.cancel()"
+          (pointerleave)="touchSelect.cancel()"
+          (contextmenu)="touchSelect.onContextMenu($event)"
+          (keydown.enter)="onEdit(item)"
+          (keydown.space)="$event.preventDefault(); onEdit(item)"
+        >
+          <div class="col-name c-list-body-cell" role="cell">{{ item.nameHebrew }}</div>
+          <app-column-carousel-cell>
+            <div
+              class="col-min-order c-list-body-cell cell-nowrap"
+              *appFallColumn="'min-order'; label: 'min_order' | translatePipe"
+            >
+              {{ minOrderDisplay(item.minOrderMov) }}
+            </div>
+            <div
+              class="col-contact c-list-body-cell"
+              *appFallColumn="'contact'; label: 'contact_person' | translatePipe"
+            >
+              <span class="cell-line" [appTooltip]="item.contactPerson ?? ''">{{ item.contactPerson ?? '—' }}</span>
+            </div>
+            <div
+              class="col-phone c-list-body-cell cell-nowrap"
+              *appFallColumn="'phone'; label: 'phone' | translatePipe"
+            >
+              {{ item.phone ?? '—' }}
+            </div>
+            <div
+              class="col-delivery c-list-body-cell"
+              *appFallColumn="'delivery'; label: 'delivery_days' | translatePipe"
+            >
+              <span class="cell-line" [appTooltip]="deliveryDaysDisplay(item.deliveryDays)">{{
+                deliveryDaysDisplay(item.deliveryDays)
+              }}</span>
+            </div>
+            <div
+              class="col-lead c-list-body-cell cell-nowrap"
+              *appFallColumn="'lead'; label: 'lead_time' | translatePipe"
+            >
+              {{ item.leadTimeDays }}
+            </div>
+            <div
+              class="col-linked c-list-body-cell cell-nowrap"
+              *appFallColumn="'linked'; label: 'linked_products' | translatePipe"
+            >
+              {{ linkedProductCount_(item._id) }}
+            </div>
+          </app-column-carousel-cell>
+          <app-row-actions-menu class="c-col-actions c-list-body-cell" role="cell">
             <button
               type="button"
-              class="c-icon-btn danger"
-              (click)="onDelete(item); $event.stopPropagation()"
-              [attr.aria-label]="'delete' | translatePipe"
+              class="c-icon-btn"
+              (click)="onEdit(item); $event.stopPropagation()"
+              [attr.aria-label]="'edit' | translatePipe"
               [appDisabledWhy]="!isLoggedIn() ? ('sign_in_to_use' | translatePipe) : null"
             >
-              <lucide-icon name="trash-2" [size]="18"></lucide-icon>
+              <lucide-icon name="pencil" [size]="16"></lucide-icon>
             </button>
-          }
-        </app-row-actions-menu>
-        <div class="col-select c-list-body-cell" role="cell">
-          <app-list-row-checkbox [checked]="selection.isSelected(item._id)" (toggle)="selection.toggle(item._id)" />
+            @if (deletingId_() === item._id) {
+              <app-loader size="small" [inline]="true" />
+            } @else {
+              <button
+                type="button"
+                class="c-icon-btn danger"
+                (click)="onDelete(item); $event.stopPropagation()"
+                [attr.aria-label]="'delete' | translatePipe"
+                [appDisabledWhy]="!isLoggedIn() ? ('sign_in_to_use' | translatePipe) : null"
+              >
+                <lucide-icon name="trash-2" [size]="16"></lucide-icon>
+              </button>
+            }
+          </app-row-actions-menu>
+          <div class="col-select c-list-body-cell" role="cell">
+            <app-list-row-checkbox [checked]="selection.isSelected(item._id)" (toggle)="selection.toggle(item._id)" />
+          </div>
         </div>
-      </div>
+      }
     }
   </ng-container>
 

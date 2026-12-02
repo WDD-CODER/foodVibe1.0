@@ -1,11 +1,24 @@
-import { ChangeDetectionStrategy, Component, inject, input, output, signal, viewChild } from '@angular/core'
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  input,
+  output,
+  signal,
+  viewChild
+} from '@angular/core'
+import { TranslationService } from '@services/translation.service'
+import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import { LucideAngularModule } from 'lucide-angular'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
-import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 import { UserService } from '@services/user.service'
-import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
+import { ConfirmModalService } from '@services/confirm-modal.service'
 import { InlineRenameFieldComponent } from 'src/app/shared/inline-rename-field/inline-rename-field.component'
 import { RowActionsMenuComponent } from 'src/app/shared/row-actions-menu/row-actions-menu.component'
+import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 
 /** What an add asks for: the typed text and the input, so the owner can clear it on success. */
 export interface TaxonomyAddEvent {
@@ -32,8 +45,9 @@ export interface TaxonomyRenameEvent {
     TranslatePipe,
     RowActionsMenuComponent,
     InlineRenameFieldComponent,
-    TooltipDirective,
-    DisabledWhyDirective
+    EmptyStateComponent,
+    DisabledWhyDirective,
+    TooltipDirective
   ],
   templateUrl: './taxonomy-kind-manager.component.html',
   styleUrl: './taxonomy-kind-manager.component.scss',
@@ -42,6 +56,8 @@ export interface TaxonomyRenameEvent {
 export class TaxonomyKindManagerComponent {
   //INJECTED
   protected readonly isLoggedIn = inject(UserService).isLoggedIn
+  private readonly confirmModal = inject(ConfirmModalService)
+  private readonly translation = inject(TranslationService)
 
   //INPUTS
   readonly items = input.required<string[]>()
@@ -75,10 +91,38 @@ export class TaxonomyKindManagerComponent {
   //SIGNALS
   /** Chip whose tap menu is open. */
   protected readonly menuItem_ = signal<string | null>(null)
+  /** The empty text: the given key, or "<prefix> <title> <suffix>" already translated (the pipe leaves it as is). */
+  protected readonly emptyMessage_ = computed(
+    () =>
+      this.emptyKey() ??
+      `${this.translation.translate('metadata_no_items_prefix')} ${this.translation.translate(this.titleKey())} ${this.translation.translate('metadata_no_items_suffix')}`
+  )
   /** Chip being renamed in place. */
   protected readonly editingItem_ = signal<string | null>(null)
 
   private readonly itemMenu = viewChild.required(RowActionsMenuComponent)
+  private readonly newInput_ = viewChild<ElementRef<HTMLInputElement>>('newInput')
+  private readonly renameField_ = viewChild(InlineRenameFieldComponent, { read: ElementRef })
+
+  //LEAVING (plan 785)
+  /** True while the add field holds text that was not added, or the open rename field holds a new name. */
+  hasRealChanges(): boolean {
+    if (this.newInput_()?.nativeElement.value.trim()) return true
+    const item = this.editingItem_()
+    const field = (this.renameField_()?.nativeElement as HTMLElement | undefined)?.querySelector('input')
+    if (item === null || !field) return false
+    const text = field.value.trim()
+    return text !== '' && text !== this.renameValue()(item)
+  }
+
+  /** True = leave, false = stay; asks only while the card holds unsaved text. */
+  confirmLeave(): Promise<boolean> {
+    if (!this.hasRealChanges()) return Promise.resolve(true)
+    return this.confirmModal.open('unsaved_changes_confirm', {
+      variant: 'warning',
+      saveLabel: 'leave_without_saving'
+    })
+  }
 
   //CREATE
   protected onAdd(inputEl: HTMLInputElement): void {

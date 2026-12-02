@@ -171,4 +171,16 @@ describe('SupplierPickerComponent (plan 536)', () => {
     )
     expect(tall.maxHeight).not.toBeNull()
   })
+
+  it('closes its list on a pointer-down outside, even when a popup stops the event (plan 804)', () => {
+    const stop = (e: Event): void => e.stopPropagation()
+    document.body.addEventListener('pointerdown', stop)
+    setup(onion())
+    openList()
+    expect(rows().length).toBe(4)
+    document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }))
+    fixture.detectChanges()
+    document.body.removeEventListener('pointerdown', stop)
+    expect(rows().length).toBe(0)
+  })
 })

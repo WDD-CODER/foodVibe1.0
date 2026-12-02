@@ -5,6 +5,7 @@ import { LucideAngularModule } from 'lucide-angular'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { PageHeaderComponent } from 'src/app/shared/page-header/page-header.component'
 import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
+import { LoaderComponent } from 'src/app/shared/loader/loader.component'
 import { BookingDataService } from '@services/booking-data.service'
 import { FrontDeskBadgeService } from '@services/front-desk-badge.service'
 import { FrontDeskProfileDataService } from '@services/front-desk-profile-data.service'
@@ -12,7 +13,12 @@ import { RequestDataService } from '@services/request-data.service'
 import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
 import { warnBeforeUnload } from '@utils/leave-warning.util'
+import type { BookingAlternative } from '@models/booking.model'
 import type { DeclineReason, FrontDeskRequest } from '@models/request.model'
+import {
+  ApproveTableDialogComponent,
+  type ApproveChoice
+} from './components/approve-table-dialog/approve-table-dialog.component'
 import { RequestCardComponent, type ApproveEdit } from './components/request-card/request-card.component'
 import type { DayLoadState } from './components/day-load-strip/day-load-strip.component'
 import { AskDialogComponent } from './components/ask-dialog/ask-dialog.component'
@@ -38,10 +44,12 @@ const decidedAt = (r: FrontDeskRequest): number => r.statusHistory[r.statusHisto
     TranslatePipe,
     PageHeaderComponent,
     EmptyStateComponent,
+    LoaderComponent,
     RequestCardComponent,
     AskDialogComponent,
     DeclineDialogComponent,
-    NewRequestDialogComponent
+    NewRequestDialogComponent,
+    ApproveTableDialogComponent
   ],
   templateUrl: './requests.page.html',
   styleUrl: './requests.page.scss',
@@ -65,10 +73,14 @@ export class RequestsPage {
   })
 
   protected readonly isLoading_ = signal(true)
+  /** Only a load that worked may show cards or the empty message (plan 779). */
+  protected readonly loadState = computed(() => this.requestData.loadState_())
   protected readonly busyId_ = signal<string | null>(null)
   protected readonly askFor_ = signal<FrontDeskRequest | null>(null)
   protected readonly declineFor_ = signal<FrontDeskRequest | null>(null)
   protected readonly newOpen_ = signal(false)
+  /** Plan 672: a table request the server refused with NO_TABLE, and the alternatives it answered. */
+  protected readonly noTable_ = signal<{ request: FrontDeskRequest; alternatives: BookingAlternative[] } | null>(null)
   private readonly dialogDirty_ = signal(false)
   private readonly days_ = signal<Record<string, DayLoadState>>({})
   private readonly requestedDays_ = new Set<string>()
@@ -118,6 +130,10 @@ export class RequestsPage {
     })
   }
 
+  protected onRetry(): void {
+    void this.requestData.retryLoad()
+  }
+
   /** Route guard: an open dialog with typed text asks before leaving. */
   hasRealChanges(): boolean {
     return this.dialogDirty_()
@@ -151,6 +167,7 @@ export class RequestsPage {
     this.newOpen_.set(false)
     this.askFor_.set(null)
     this.declineFor_.set(null)
+    this.noTable_.set(null)
     this.dialogDirty_.set(false)
   }
 
@@ -168,8 +185,38 @@ export class RequestsPage {
         if (!updated.ok) return this.onDecisionFailed(updated.code)
       }
       const res = await this.requestData.approve(r._id)
-      if (!res.ok) return this.onDecisionFailed(res.code)
+      if (!res.ok) {
+        if (res.code === 'NO_TABLE' && r.kind === 'table') {
+          this.noTable_.set({ request: r, alternatives: res.alternatives ?? [] })
+          return
+        }
+        return this.onDecisionFailed(res.code)
+      }
       this.userMsg.onSetSuccessMsg(this.translation.translate('rq_approved'))
+    } finally {
+      this.busyId_.set(null)
+    }
+  }
+
+  /** Plan 672: the host chose another hour or a table in the no-table dialog; approve again with it. */
+  protected async onApproveAgain(choice: ApproveChoice): Promise<void> {
+    const open = this.noTable_()
+    if (!open || this.busyId_()) return
+    const r = open.request
+    this.busyId_.set(r._id)
+    try {
+      const wanted = 'date' in choice ? { ...r.wanted, date: choice.date, time: choice.time } : undefined
+      const tableKeys = 'tableKeys' in choice ? choice.tableKeys : undefined
+      const res = await this.requestData.approve(r._id, wanted, undefined, tableKeys)
+      if (res.ok) {
+        this.noTable_.set(null)
+        this.userMsg.onSetSuccessMsg(this.translation.translate('rq_approved'))
+      } else if (res.code === 'NO_TABLE') {
+        this.noTable_.set({ request: r, alternatives: res.alternatives ?? [] })
+      } else {
+        this.noTable_.set(null)
+        this.onDecisionFailed(res.code)
+      }
     } finally {
       this.busyId_.set(null)
     }

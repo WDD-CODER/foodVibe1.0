@@ -10,7 +10,7 @@ import { MetadataRegistryService } from '@services/metadata-registry.service'
 import { UnitRegistryService } from '@services/unit-registry.service'
 import { UtilService } from '@services/util.service'
 import { UserMsgService } from '@services/user-msg.service'
-import { ActivatedRoute, convertToParamMap, Router } from '@angular/router'
+import { ActivatedRoute, convertToParamMap, DefaultUrlSerializer, Router, UrlTree } from '@angular/router'
 import { firstValueFrom, of, Subject, take, takeUntil } from 'rxjs'
 import { signal, computed } from '@angular/core'
 import { LucideAngularModule } from 'lucide-angular'
@@ -39,7 +39,8 @@ describe('ProductFormComponent', () => {
   const mockIsCreatorOpen = signal(false) // Add this signal mock
   const mockSuppliersSignal = signal<{ _id: string; nameHebrew: string }[]>([])
   beforeEach(async () => {
-    mockRouter = jasmine.createSpyObj('Router', ['navigate'])
+    mockRouter = jasmine.createSpyObj('Router', ['navigate', 'navigateByUrl', 'parseUrl'])
+    mockRouter.parseUrl.and.callFake((url: string) => new DefaultUrlSerializer().parse(url))
     mockConversionService = jasmine.createSpyObj('ConversionService', [
       'handleWasteChange',
       'handleYieldChange',
@@ -132,6 +133,25 @@ describe('ProductFormComponent', () => {
         '.form-section--mandatory .product-field > label lucide-icon svg'
       )
       expect(svg?.getAttribute('width')).toBe('16')
+    })
+  })
+
+  describe('plan 712: shared frame and action row', () => {
+    it('renders the title in the page header on the shared frame', () => {
+      const el = fixture.nativeElement as HTMLElement
+      expect(el.querySelector('.c-form-page')).not.toBeNull()
+      expect(el.querySelector('app-page-header h1.ph-title')?.textContent).toContain('add_product_inventory_title')
+    })
+
+    it('Cancel is a light button and still calls the cancel handler', () => {
+      const cancel = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(
+        '.c-form-actions button[type="button"]'
+      )
+      expect(cancel?.classList).toContain('c-btn-ghost')
+      expect(cancel?.classList).not.toContain('c-btn-primary')
+      const spy = spyOn(component as unknown as { onCancel(): void }, 'onCancel')
+      cancel!.click()
+      expect(spy).toHaveBeenCalled()
     })
   })
 
@@ -297,6 +317,12 @@ describe('ProductFormComponent', () => {
       return next.componentInstance
     }
 
+    /** The URL the form went to last, as text. */
+    const wentTo = (): string => {
+      const target = mockRouter.navigateByUrl.calls.mostRecent().args[0] as string | UrlTree
+      return typeof target === 'string' ? target : new DefaultUrlSerializer().serialize(target)
+    }
+
     it('?name= fills the name', () => {
       const next = withQuery({ name: 'אבוקדו' })
       expect(next['productForm_'].getRawValue().productName).toBe('אבוקדו')
@@ -310,15 +336,19 @@ describe('ProductFormComponent', () => {
       next['onSubmit']()
       await fixture.whenStable()
       await Promise.resolve()
-      expect(mockRouter.navigate).toHaveBeenCalledWith(['/inventory/count'], { queryParams: { addedProduct: 'new1' } })
+      expect(wentTo()).toBe('/inventory/count?addedProduct=new1')
     })
 
     it('with returnUrl, back goes to it; an outside address is ignored', () => {
       withQuery({ returnUrl: '/inventory/count' })['onCancel']()
-      expect(mockRouter.navigate).toHaveBeenCalledWith(['/inventory/count'])
-      mockRouter.navigate.calls.reset()
+      expect(wentTo()).toBe('/inventory/count')
       withQuery({ returnUrl: 'https://evil.example' })['onCancel']()
-      expect(mockRouter.navigate).toHaveBeenCalledWith(['/inventory/list'])
+      expect(wentTo()).toBe('/inventory/list')
+    })
+
+    it('plan 782: a returnUrl with a query string goes back intact', () => {
+      withQuery({ returnUrl: '/recipe-book?q=a' })['onCancel']()
+      expect(wentTo()).toBe('/recipe-book?q=a')
     })
   })
 

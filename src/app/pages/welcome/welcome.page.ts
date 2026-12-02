@@ -4,6 +4,7 @@ import { LucideAngularModule } from 'lucide-angular'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { UserService } from '@services/user.service'
 import { AuthModalService } from '@services/auth-modal.service'
+import { ReturnToService } from '@services/return-to.service'
 import { safeReturnUrl } from './home-redirect'
 
 @Component({
@@ -19,6 +20,7 @@ export class WelcomePage {
   private readonly authModal = inject(AuthModalService)
   private readonly router = inject(Router)
   private readonly route = inject(ActivatedRoute)
+  private readonly returnTo = inject(ReturnToService)
 
   protected readonly rooms = [
     { icon: 'coins', titleKey: 'welcome_room_office_title', textKey: 'welcome_room_office_text' },
@@ -34,7 +36,7 @@ export class WelcomePage {
   }
 
   private returnUrl(): string {
-    return safeReturnUrl(this.route.snapshot.queryParamMap.get('returnUrl'))
+    return safeReturnUrl(this.returnTo.backUrl(this.route, ''))
   }
 
   protected signIn(): void {

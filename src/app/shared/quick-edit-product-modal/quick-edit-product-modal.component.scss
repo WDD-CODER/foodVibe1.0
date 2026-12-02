@@ -1,7 +1,12 @@
 /* Uses engine: .c-modal-overlay, .c-modal-card */
 
-/* The card lives in app-modal-shell (its own view), so reach it through :host */
+/* The card lives in app-modal-shell (its own view), so reach it through :host.
+   The card is the popup's scrolling body (plan 787): never taller than the window, so Save stays reachable. */
 :host ::ng-deep .quick-edit-product-modal {
+  max-block-size: calc(100dvh - 4rem - var(--kb-inset, 0px));
+
   padding: 0;
-  overflow: hidden;
+
+  overflow: hidden auto;
+  overscroll-behavior: contain;
 }

@@ -21,6 +21,7 @@ import { Equipment, EquipmentCategory } from '@models/equipment.model'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 import { LoaderComponent } from 'src/app/shared/loader/loader.component'
+import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import { UserService } from '@services/user.service'
 import { UserMsgService } from '@services/user-msg.service'
 import { TranslationService } from '@services/translation.service'
@@ -46,6 +47,8 @@ import { RowActionsMenuComponent } from 'src/app/shared/row-actions-menu/row-act
 import { COLUMN_CAROUSEL } from 'src/app/shared/column-carousel'
 import type { ListColumn } from 'src/app/shared/list-shell/list-columns.util'
 import { InputClearComponent } from 'src/app/shared/input-clear/input-clear.component'
+import { ModalShellComponent } from 'src/app/shared/modal-shell/modal-shell.component'
+import { FormFieldComponent } from 'src/app/shared/form-field/form-field.component'
 import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 import { useListControls, matchesSearch } from 'src/app/core/utils/list-controls.util'
 import { SelectOnFocusDirective } from '@directives/select-on-focus.directive'
@@ -72,6 +75,7 @@ type EquipmentBulkField = 'category' | 'isConsumable'
     TranslatePipe,
     DisabledWhyDirective,
     LoaderComponent,
+    EmptyStateComponent,
     ListShellComponent,
     CustomSelectComponent,
     ListRowCheckboxComponent,
@@ -80,6 +84,8 @@ type EquipmentBulkField = 'category' | 'isConsumable'
     RowActionsMenuComponent,
     ...COLUMN_CAROUSEL,
     InputClearComponent,
+    ModalShellComponent,
+    FormFieldComponent,
     TooltipDirective
   ],
   templateUrl: './equipment-list.component.html',
@@ -220,6 +226,13 @@ export class EquipmentListComponent implements OnInit, OnDestroy, PendingChanges
     const cons = this.consumableFilter_()
     return cats.size > 0 || cons !== null
   })
+
+  /** Only a load that worked may show rows or the no-equipment message (plan 779). */
+  protected readonly loadState = computed(() => this.equipmentData.loadState_())
+
+  protected onRetry(): void {
+    void this.equipmentData.retryLoad()
+  }
 
   protected filteredEquipment_ = computed(() => {
     let list = this.equipmentData.allEquipment_()

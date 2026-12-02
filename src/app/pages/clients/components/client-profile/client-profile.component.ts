@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core'
+import { ChangeDetectionStrategy, Component, computed, inject, signal, viewChild } from '@angular/core'
 import { toSignal } from '@angular/core/rxjs-interop'
 import { DatePipe } from '@angular/common'
 import { ActivatedRoute, Router, RouterLink } from '@angular/router'
@@ -16,6 +16,7 @@ import { ConfirmModalService } from '@services/confirm-modal.service'
 import { RESERVED_CLIENT_TAGS, type Client } from '@models/client.model'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { PageHeaderComponent } from 'src/app/shared/page-header/page-header.component'
+import { FormFieldComponent } from 'src/app/shared/form-field/form-field.component'
 import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import { ModalShellComponent } from 'src/app/shared/modal-shell/modal-shell.component'
 import { ClientFormComponent } from 'src/app/shared/client-form/client-form.component'
@@ -51,6 +52,7 @@ const REASON_MAX = 200
     TranslatePipe,
     PageHeaderComponent,
     EmptyStateComponent,
+    FormFieldComponent,
     ModalShellComponent,
     ClientFormComponent,
     ClientPickerComponent,
@@ -81,6 +83,7 @@ export class ClientProfileComponent {
   private readonly id_ = toSignal(this.route.paramMap.pipe(map((p) => p.get('id') ?? '')), { initialValue: '' })
 
   protected readonly isEditOpen_ = signal(false)
+  private readonly editForm_ = viewChild(ClientFormComponent)
   protected readonly isInquiryOpen_ = signal(false)
   protected readonly isMergeOpen_ = signal(false)
   protected readonly isReasonOpen_ = signal(false)
@@ -138,6 +141,11 @@ export class ClientProfileComponent {
   }
 
   // --- edit details
+  /** For `pendingChangesGuard` on the route: the open edit popup holds a change. */
+  hasRealChanges(): boolean {
+    return this.isEditOpen_() && (this.editForm_()?.hasChanges() ?? false)
+  }
+
   protected onEdited(): void {
     this.isEditOpen_.set(false)
     this.userMsg.onSetSuccessMsg(this.translation.translate('client_saved'))

@@ -1,4 +1,4 @@
-import { Injectable, Injector, Signal, computed, inject, signal } from '@angular/core'
+import { Injectable, Injector, Signal, computed, inject } from '@angular/core'
 import { HttpErrorResponse } from '@angular/common/http'
 import { ResolveFn } from '@angular/router'
 import { resolveMenuDesign } from '@schemas/menu-design/menu-resolve'
@@ -15,8 +15,8 @@ export const MENU_DESIGN_NAME_MAX = 60
 
 /**
  * Plan 764: the business's menu designs. Loads on `ensureLoaded()` only (the module may be off).
- * Plan 765: a failed load is remembered (`loadFailed_`) and tried again by the next `ensureLoaded()`, so a screen
- * can show the failure with a retry instead of an empty list.
+ * Plan 765: a failed load is remembered (the base `loadFailed_`) and tried again by the next `ensureLoaded()`, so a
+ * screen can show the failure with a retry instead of an empty list.
  */
 @Injectable({ providedIn: 'root' })
 export class MenuDesignDataService extends BaseEntityDataService<MenuDesign> {
@@ -24,14 +24,11 @@ export class MenuDesignDataService extends BaseEntityDataService<MenuDesign> {
   private readonly busy_ = inject(LoadingService)
   private readonly injector_ = inject(Injector)
 
-  private readonly failed_ = signal(false)
   private isReady_ = false
   private pending_: Promise<void> | null = null
 
   /** Domain alias for the base-class signal. */
   readonly allDesigns_: Signal<MenuDesign[]> = this.all_
-  /** True while the last try to load the list failed. */
-  readonly loadFailed_ = this.failed_.asReadonly()
 
   /**
    * The design a menu without its own wears (C-SETTINGS): the business default while it is live, else the first live
@@ -130,13 +127,15 @@ export class MenuDesignDataService extends BaseEntityDataService<MenuDesign> {
   }
 
   private async fetchDesigns_(): Promise<void> {
-    this.failed_.set(false)
+    this.setLoadState_('loading')
     try {
       const rows = await this.busy_.track(this.storage.query<MenuDesign>(ENTITY))
       this.updateItems(() => (Array.isArray(rows) ? rows : []))
       this.isReady_ = true
+      this.setLoadState_('ready')
     } catch (err) {
-      this.failed_.set(true)
+      const isSignedOut = err instanceof HttpErrorResponse && err.status === 401
+      this.setLoadState_(isSignedOut ? 'idle' : 'failed')
       this.logFailure('crud.menu_design.load_error', 'Failed to load menu designs', err)
     }
   }

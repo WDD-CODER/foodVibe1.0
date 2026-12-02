@@ -3,11 +3,14 @@ import { CdkDrag, CdkDragDrop, CdkDragHandle, CdkDropList, moveItemInArray } fro
 import { LucideAngularModule } from 'lucide-angular'
 import { ReorderKeysDirective } from 'src/app/core/directives/reorder-keys.directive'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
+import { LoaderComponent } from 'src/app/shared/loader/loader.component'
+import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 import { GeminiService, type GeminiChainModel } from '@services/gemini.service'
 import { UserService } from '@services/user.service'
 import { UserMsgService } from '@services/user-msg.service'
 import { TranslationService } from '@services/translation.service'
+import { ConfirmModalService } from '@services/confirm-modal.service'
 
 /**
  * Admin-only: the Gemini model chain for all users (plan 395). Order decides which model
@@ -26,6 +29,8 @@ import { TranslationService } from '@services/translation.service'
     ReorderKeysDirective,
     LucideAngularModule,
     TranslatePipe,
+    LoaderComponent,
+    EmptyStateComponent,
     DisabledWhyDirective
   ],
   templateUrl: './ai-model-manager.component.html',
@@ -37,6 +42,7 @@ export class AiModelManagerComponent {
   private readonly userService_ = inject(UserService)
   private readonly userMsg_ = inject(UserMsgService)
   private readonly translation_ = inject(TranslationService)
+  private readonly confirmModal_ = inject(ConfirmModalService)
 
   protected readonly isAdmin_ = this.userService_.isAdmin_
   protected readonly isLoading_ = signal(false)
@@ -137,7 +143,23 @@ export class AiModelManagerComponent {
     })
   }
 
-  protected onDiscard(): void {
+  /** True while the card holds an unsaved chain (the metadata page's leave check). */
+  hasRealChanges(): boolean {
+    return this.isDirty_()
+  }
+
+  /** True = leave (or drop the choices), false = stay; asks only while the chain is unsaved. */
+  confirmLeave(): Promise<boolean> {
+    if (!this.isDirty_()) return Promise.resolve(true)
+    return this.confirmModal_.open('unsaved_changes_confirm', {
+      variant: 'warning',
+      saveLabel: 'leave_without_saving'
+    })
+  }
+
+  /** «ביטול»: asks before the unsaved order and on/off choices are dropped (plan 783). */
+  protected async onDiscard(): Promise<void> {
+    if (!(await this.confirmLeave())) return
     this.models_.set(this.saved_())
   }
 

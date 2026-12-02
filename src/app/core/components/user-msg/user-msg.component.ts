@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core'
 import { CommonModule } from '@angular/common'
+import { LucideAngularModule } from 'lucide-angular'
 import { UserMsgService } from '@services/user-msg.service'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 
@@ -8,7 +9,7 @@ import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
   standalone: true,
   templateUrl: './user-msg.component.html',
   styleUrl: './user-msg.component.scss',
-  imports: [CommonModule, TranslatePipe],
+  imports: [CommonModule, LucideAngularModule, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class UserMsg {

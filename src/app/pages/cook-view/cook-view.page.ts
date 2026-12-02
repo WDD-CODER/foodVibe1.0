@@ -1,4 +1,17 @@
-import { Component, DestroyRef, ElementRef, inject, signal, computed, effect, OnInit, OnDestroy } from '@angular/core'
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  inject,
+  signal,
+  computed,
+  effect,
+  afterRenderEffect,
+  viewChildren,
+  OnInit,
+  OnDestroy
+} from '@angular/core'
+import { followAnchor } from '@utils/viewport-placement.util'
 import { useSavingState } from 'src/app/core/utils/saving-state.util'
 import { useUnsavedChanges } from 'src/app/core/utils/unsaved-changes'
 import { CounterComponent } from 'src/app/shared/counter/counter.component'
@@ -29,6 +42,7 @@ import { FormsModule } from '@angular/forms'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 import { RecipeWorkflowComponent } from '@pages/recipe-builder/components/recipe-workflow/recipe-workflow.component'
+import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import { LoaderComponent } from 'src/app/shared/loader/loader.component'
 import { CustomSelectComponent } from 'src/app/shared/custom-select/custom-select.component'
 import { FormatQuantityPipe } from 'src/app/core/pipes/format-quantity.pipe'
@@ -69,6 +83,7 @@ const MULTIPLIER_CHIPS = [
     DisabledWhyDirective,
     RecipeWorkflowComponent,
     LoaderComponent,
+    EmptyStateComponent,
     CustomSelectComponent,
     FormatQuantityPipe,
     ExportPreviewComponent,
@@ -122,6 +137,17 @@ export class CookViewPage implements OnInit, OnDestroy {
   /** Kitchen mode retints the whole viewport: mirror it as `theme-kitchen` on <html> (removed on destroy). */
   private readonly syncViewportTheme_ = effect(() => {
     this.document.documentElement.classList.toggle('theme-kitchen', this.isDarkTheme_())
+  })
+  /** The export menu as rendered: once in the phone bar, once in the header (CSS shows one of them). */
+  private readonly exportMenus_ = viewChildren<ElementRef<HTMLElement>>('exportMenuPanel')
+  /** Each opens beside its own button (below when there is room, else above) and stays there until closed. */
+  private readonly placeExportMenus_ = afterRenderEffect((onCleanup) => {
+    const stops = this.exportMenus_().map(({ nativeElement: menu }) => {
+      const trigger = menu.closest('.cv-menu-wrap')!.querySelector('button')!
+      menu.showPopover()
+      return followAnchor(trigger, menu, { prefer: 'below', align: 'end' })
+    })
+    onCleanup(() => stops.forEach((stop) => stop()))
   })
   /** Edit mode on <html> (`cv-editing`): on phones the FAB hides and the stamp lifts above the edit bar. */
   private readonly syncEditingFlag_ = effect(() => {
@@ -646,6 +672,10 @@ export class CookViewPage implements OnInit, OnDestroy {
     }
   }
 
+  protected goToRecipeBook(): void {
+    void this.router.navigate(['/recipe-book'])
+  }
+
   protected onApproveStamp(): void {
     if (!this.isLoggedIn()) {
       this.userMsg.onSetWarningMsg(this.translation.translate('sign_in_to_use'))
@@ -1157,10 +1187,25 @@ export class CookViewPage implements OnInit, OnDestroy {
 
   protected removeWorkflowItem(index: number): void {
     const arr = this.workflowFormArray
+    const removed = arr.at(index)
     arr.removeAt(index)
-    if (!this.isDish_()) {
-      arr.controls.forEach((group, i) => group.get('order')?.setValue(i + 1))
-    }
+    this.renumberSteps_()
+    const formBuild = this.workflowResetTrigger_
+    this.userMsg.onLineRemoved(
+      this.translation.translate('line_removed'),
+      () => {
+        // A rebuilt form (edit mode entered again) already holds the saved line.
+        if (this.workflowResetTrigger_ !== formBuild) return
+        arr.insert(Math.min(index, arr.length), removed)
+        this.renumberSteps_()
+      },
+      this.destroyRef
+    )
+  }
+
+  private renumberSteps_(): void {
+    if (this.isDish_()) return
+    this.workflowFormArray.controls.forEach((group, i) => group.get('order')?.setValue(i + 1))
   }
 
   protected sortPrepByCategory(): void {

@@ -1,7 +1,7 @@
 # Plan 805 — A product's price is the average of its suppliers unless a supplier is chosen, and planning can choose
 
 Status: draft
-Depends-on: 804
+Depends-on: 809
 Snapshot: c8218190
 
 ## Problem Statement
@@ -71,6 +71,20 @@ server/generated/schemas/**
 server/test/supplier-choice-schema.test.js
 public/assets/data/dictionary.json
 e2e/ui/805-1.spec.ts
+src/app/core/engine/testing/event-plan.fixture.ts
+src/app/core/engine/plan-snapshot.spec.ts
+src/app/core/engine/portions-plan.spec.ts
+src/app/core/services/export.service.spec.ts
+src/app/core/services/menu-dish-cost.service.spec.ts
+src/app/core/services/menu-export.service.spec.ts
+src/app/core/services/menu-intelligence.service.spec.ts
+src/app/core/services/plan-snapshot.service.spec.ts
+src/app/core/services/recipe-export.service.spec.ts
+src/app/core/utils/prep-sheet-groups.util.spec.ts
+src/app/core/utils/shopping-list-table.util.spec.ts
+src/app/core/utils/supplier-orders.util.spec.ts
+src/app/pages/menu-intelligence/components/menu-dish-row/menu-dish-row.component.spec.ts
+src/app/pages/menu-intelligence/menu-intelligence.page.spec.ts
 docs/workflow-kit/manifest.json
 docs/brain/inventory.md
 docs/brain/decisions/**
@@ -142,9 +156,10 @@ line or file this plan names was removed, renamed or rewritten).
 - [ ] Recipe cost, the recipe row, the product list/form price, the quick edit and the event plan use the new rule.
 - [ ] Wherever a price shows with `basis: 'average'`, the label «ממוצע» shows beside it (recipe row, quick edit
   popup and inline, pricing meter).
-- [ ] Quick edit: no chip marked → the box shows the average of all suppliers, labelled; several marked → the average
-  of the marked ones, labelled (replaces 804's empty «מחירים שונים» box); typing a price still writes it to every
-  marked supplier.
+- [ ] Quick edit: already shows the averages (plan 807: marked chips; plan 809: none marked → average of all, locked);
+  only switch its local averaging onto `chooseSupplier()` so there is one rule. Reuse the `price_average` key.
+- [ ] Recipe builder (Dandan 2026-12-02): a row whose product has no supplier chosen in the recipe costs the average,
+  not the cheapest, in the row and the recipe total.
 - [ ] Event planning: per product, a choice «ממוצע» (default) or a specific supplier, stored on the event (extend
   `supplierMoves` / the event schema; old events without it read as «ממוצע»); the planned cost follows it.
 - [ ] An ADR in `docs/brain/decisions/` records the price rule change (cheapest → average for costing; cheapest kept for orders).

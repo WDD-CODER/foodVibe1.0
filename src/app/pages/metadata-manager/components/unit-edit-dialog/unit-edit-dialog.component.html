@@ -1,10 +1,11 @@
-<app-modal-shell size="md" titleKey="unit_edit" [hasChanges]="hasChanges()" (dismissed)="cancelled.emit()">
+<app-modal-shell #shell size="md" titleKey="unit_edit" [hasChanges]="hasChanges()" (dismissed)="cancelled.emit()">
   <div class="c-modal-body">
     <div class="c-input-stack">
       <label for="unit-edit-hebrew">{{ 'unit_name' | translatePipe }}</label>
       <input
         id="unit-edit-hebrew"
         type="text"
+        class="c-input"
         [ngModel]="hebrewLabel_()"
         (ngModelChange)="hebrewLabel_.set($event)"
         autocomplete="off"
@@ -19,6 +20,7 @@
       <input
         id="unit-edit-key"
         type="text"
+        class="c-input"
         dir="ltr"
         [ngModel]="key_()"
         (ngModelChange)="key_.set($event)"
@@ -35,6 +37,7 @@
         id="unit-edit-rate"
         appSelectOnFocus
         type="number"
+        class="c-input"
         min="0.0001"
         [ngModel]="gramRate_()"
         (ngModelChange)="gramRate_.set($event)"
@@ -44,7 +47,7 @@
   </div>
 
   <div class="c-modal-actions">
-    <button type="button" class="c-btn-ghost" (click)="cancelled.emit()">{{ 'cancel' | translatePipe }}</button>
+    <button type="button" class="c-btn-ghost" (click)="shell.requestClose()">{{ 'cancel' | translatePipe }}</button>
     <button
       type="button"
       class="c-btn-primary"

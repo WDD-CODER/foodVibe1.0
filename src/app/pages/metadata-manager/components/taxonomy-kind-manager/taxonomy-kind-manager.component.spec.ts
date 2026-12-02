@@ -5,6 +5,7 @@ import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
 import { TaxonomyKindManagerComponent, type TaxonomyRenameEvent } from './taxonomy-kind-manager.component'
 import { TranslationService } from '@services/translation.service'
 import { UserService } from '@services/user.service'
+import { ConfirmModalService } from '@services/confirm-modal.service'
 
 // Plan 468 - the inline rename has Save and Cancel; leaving the field does nothing.
 describe('TaxonomyKindManagerComponent inline rename', () => {
@@ -67,5 +68,76 @@ describe('TaxonomyKindManagerComponent inline rename', () => {
     fixture.detectChanges()
     expect(renamed).toEqual([])
     expect(field()).not.toBeNull()
+  })
+})
+
+describe('TaxonomyKindManagerComponent unsaved text (plan 785)', () => {
+  let fixture: ComponentFixture<TaxonomyKindManagerComponent>
+  let ask: jasmine.Spy
+
+  beforeEach(async () => {
+    ask = jasmine.createSpy('open').and.resolveTo(false)
+    await TestBed.configureTestingModule({
+      imports: [TaxonomyKindManagerComponent, LucideAngularModule.pick(TEST_LUCIDE_ICONS)],
+      providers: [
+        { provide: TranslationService, useValue: { translate: (k: string) => k } },
+        { provide: UserService, useValue: { isLoggedIn: signal(true) } },
+        { provide: ConfirmModalService, useValue: { open: ask } }
+      ]
+    }).compileComponents()
+    fixture = TestBed.createComponent(TaxonomyKindManagerComponent)
+    fixture.componentRef.setInput('items', ['grill'])
+    fixture.componentRef.setInput('titleKey', 'metadata_stations_title')
+    fixture.componentRef.setInput('icon', 'tag')
+    fixture.componentRef.setInput('inlineRename', true)
+    fixture.componentRef.setInput('renameValue', (item: string) => `${item}-label`)
+    fixture.detectChanges()
+  })
+
+  const card = (): TaxonomyKindManagerComponent => fixture.componentInstance
+  const type = (selector: string, value: string): void => {
+    const input = (fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>(selector)!
+    input.value = value
+    input.dispatchEvent(new Event('input'))
+    fixture.detectChanges()
+  }
+  const openRename = (): void => {
+    ;(card() as unknown as { onMenuEdit(item: string): void }).onMenuEdit('grill')
+    fixture.detectChanges()
+  }
+
+  it('has nothing unsaved as it opens, and leaving asks nothing', async () => {
+    expect(card().hasRealChanges()).toBeFalse()
+    expect(await card().confirmLeave()).toBeTrue()
+    expect(ask).not.toHaveBeenCalled()
+  })
+
+  it('counts text left in the add field and asks before leaving', async () => {
+    type('.input-group input', 'oven')
+    expect(card().hasRealChanges()).toBeTrue()
+    expect(await card().confirmLeave()).toBeFalse()
+    expect(ask).toHaveBeenCalledOnceWith('unsaved_changes_confirm', {
+      variant: 'warning',
+      saveLabel: 'leave_without_saving'
+    })
+  })
+
+  it('counts a changed name in the open rename field, not the name it opened with and not an empty one', () => {
+    openRename()
+    expect(card().hasRealChanges()).toBeFalse()
+    type('app-inline-rename-field input', 'oven')
+    expect(card().hasRealChanges()).toBeTrue()
+    type('app-inline-rename-field input', '  ')
+    expect(card().hasRealChanges()).toBeFalse()
+  })
+
+  it('forgets the rename once it is cancelled', () => {
+    openRename()
+    type('app-inline-rename-field input', 'oven')
+    ;(fixture.nativeElement as HTMLElement)
+      .querySelectorAll<HTMLButtonElement>('app-inline-rename-field button')[1]
+      .click()
+    fixture.detectChanges()
+    expect(card().hasRealChanges()).toBeFalse()
   })
 })

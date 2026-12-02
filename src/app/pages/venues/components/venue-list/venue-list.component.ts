@@ -23,6 +23,7 @@ import { VenueProfile, EnvironmentType } from '@models/venue.model'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 import { LoaderComponent } from 'src/app/shared/loader/loader.component'
+import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import { ListSelectionState } from 'src/app/shared/list-selection/list-selection.state'
 import { TouchRowSelection } from 'src/app/shared/list-selection/touch-row-selection'
 import { ListRowCheckboxComponent } from 'src/app/shared/list-selection/list-row-checkbox.component'
@@ -54,6 +55,7 @@ const KEEP_SELECTION_TARGETS = '.venue-card, app-selection-bar, .select-all-pill
     TranslatePipe,
     DisabledWhyDirective,
     LoaderComponent,
+    EmptyStateComponent,
     ListRowCheckboxComponent,
     SelectionBarComponent,
     InputClearComponent,
@@ -103,6 +105,13 @@ export class VenueListComponent implements OnInit, OnDestroy {
   ])
 
   protected totalVenues_ = computed(() => this.venueData.allVenues_().length)
+
+  /** Only a load that worked may show cards or the no-venues message (plan 779). */
+  protected readonly loadState = computed(() => this.venueData.loadState_())
+
+  protected onRetry(): void {
+    void this.venueData.retryLoad()
+  }
 
   protected readonly isPanelOpen_: WritableSignal<boolean>
   private readonly togglePanelState_: () => void

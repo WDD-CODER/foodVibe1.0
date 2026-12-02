@@ -1,6 +1,6 @@
 import { signal } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
-import { Router, provideRouter } from '@angular/router'
+import { ActivatedRoute, Router, provideRouter } from '@angular/router'
 import { LucideAngularModule } from 'lucide-angular'
 import { UserService } from '@services/user.service'
 import { AuthModalService } from '@services/auth-modal.service'
@@ -61,5 +61,19 @@ describe('WelcomePage', () => {
     user_.set({ _id: 'u', name: 'u', email: 'u@x' } as User)
     fixture.detectChanges()
     expect(router.navigateByUrl).toHaveBeenCalledWith('/dashboard', { replaceUrl: true })
+  })
+
+  const returnUrlCases: [string, string][] = [
+    ['/inventory/list?q=oil', '/inventory/list?q=oil'],
+    ['//evil.example', '/dashboard'],
+    ['https://evil.example', '/dashboard'],
+    ['/inventory?next=https://evil.example', '/dashboard']
+  ]
+  returnUrlCases.forEach(([raw, target]) => {
+    it(`reads the returnUrl "${raw}" through the shared helper and goes to ${target}`, () => {
+      spyOn(TestBed.inject(ActivatedRoute).snapshot.queryParamMap, 'get').and.returnValue(raw)
+      ;(el.querySelector('[data-testid="welcome-sign-in"]') as HTMLButtonElement).click()
+      expect(open).toHaveBeenCalledWith('sign-in', target)
+    })
   })
 })

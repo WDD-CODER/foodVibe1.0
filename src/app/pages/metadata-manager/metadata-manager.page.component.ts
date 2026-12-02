@@ -1,4 +1,14 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit, signal, computed, viewChild } from '@angular/core'
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  inject,
+  OnInit,
+  signal,
+  computed,
+  viewChild,
+  viewChildren
+} from '@angular/core'
 import { CommonModule, DOCUMENT } from '@angular/common'
 import { FormsModule } from '@angular/forms'
 import { UnitRegistryService, SYSTEM_UNITS } from '@services/unit-registry.service'
@@ -13,7 +23,7 @@ import { MenuEventDataService } from '@services/menu-event-data.service'
 import { AddItemModalService } from '@services/add-item-modal.service'
 import { LucideAngularModule } from 'lucide-angular'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
-import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
+import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
 import { TranslationKeyModalService, isTranslationKeyResult } from '@services/translation-key-modal.service'
@@ -40,8 +50,15 @@ import { InlineRenameFieldComponent } from 'src/app/shared/inline-rename-field/i
 import { ScrollRailComponent } from 'src/app/shared/scroll-rail/scroll-rail.component'
 import { RowActionsMenuComponent } from 'src/app/shared/row-actions-menu/row-actions-menu.component'
 import { UnitEditDialogComponent, type UnitEditValue } from './components/unit-edit-dialog/unit-edit-dialog.component'
+import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 
 type MetadataType = 'category' | 'allergen' | 'unit' | 'label' | 'course'
+
+/** What a card on this page offers the leave check: does it hold unsaved work, and may we leave. */
+interface LeaveCheck {
+  hasRealChanges(): boolean
+  confirmLeave(): Promise<boolean>
+}
 
 /** Taxonomy kind behind each Metadata Manager card (Plan 321 Phase 3). */
 const KIND_BY_TYPE: Record<MetadataType | 'menuType', TaxonomyKind> = {
@@ -60,7 +77,7 @@ const KIND_BY_TYPE: Record<MetadataType | 'menuType', TaxonomyKind> = {
     FormsModule,
     LucideAngularModule,
     TranslatePipe,
-    DisabledWhyDirective,
+    EmptyStateComponent,
     TaxonomyKindManagerComponent,
     PreparationCategoryManagerComponent,
     SectionCategoryManagerComponent,
@@ -74,7 +91,8 @@ const KIND_BY_TYPE: Record<MetadataType | 'menuType', TaxonomyKind> = {
     ScrollRailComponent,
     InlineRenameFieldComponent,
     RowActionsMenuComponent,
-    UnitEditDialogComponent
+    UnitEditDialogComponent,
+    DisabledWhyDirective
   ],
   templateUrl: './metadata-manager.page.component.html',
   styleUrl: './metadata-manager.page.component.scss',
@@ -143,13 +161,66 @@ export class MetadataManagerComponent implements OnInit {
   private readonly jumpRail = viewChild(ScrollRailComponent)
   /** Plan 482: the «מקדמים» card keeps unsaved drafts until «שמור»; the dashboard asks through these two. */
   private readonly coefficients = viewChild(CoefficientManagerComponent)
+  /** Plans 783, 785: every other card that holds unsaved work. Staff stages and AI sharing hold none. */
+  private readonly kindCards = viewChildren(TaxonomyKindManagerComponent)
+  private readonly menuTypeRename = viewChild(InlineRenameFieldComponent, { read: ElementRef })
+  private readonly unitDialog = viewChild(UnitEditDialogComponent)
+  private readonly prepCategories = viewChild(PreparationCategoryManagerComponent)
+  private readonly sectionCategories = viewChild(SectionCategoryManagerComponent)
+  private readonly stations = viewChild(StationManagerComponent)
+  private readonly logisticsItems = viewChild(LogisticsItemManagerComponent)
+  private readonly users = viewChild(UserManagementComponent)
+  private readonly aiModels = viewChild(AiModelManagerComponent)
 
-  hasRealChanges(): boolean {
-    return this.coefficients()?.hasRealChanges() ?? false
+  /** The units edit dialog and the menu types' rename field live in this page's own template. */
+  private readonly ownCards: LeaveCheck = {
+    hasRealChanges: () => this.hasOwnDraft(),
+    confirmLeave: () =>
+      this.hasOwnDraft()
+        ? this.confirmModal.open('unsaved_changes_confirm', {
+            variant: 'warning',
+            saveLabel: 'leave_without_saving'
+          })
+        : Promise.resolve(true)
   }
 
-  confirmLeave(): Promise<boolean> {
-    return this.coefficients()?.confirmLeave() ?? Promise.resolve(true)
+  hasRealChanges(): boolean {
+    return this.leaveChecks().some((card) => card.hasRealChanges())
+  }
+
+  /** Each card with unsaved work asks in turn; the first «stay» ends it. */
+  async confirmLeave(): Promise<boolean> {
+    for (const card of this.leaveChecks()) {
+      if (!(await card.confirmLeave())) return false
+    }
+    return true
+  }
+
+  /**
+   * The coefficients card comes first: its question can save, and it must be asked at once so that it shares the
+   * popup its own click-outside opened. The rest follow in page order.
+   */
+  private leaveChecks(): LeaveCheck[] {
+    return [
+      this.coefficients(),
+      ...this.kindCards(),
+      this.ownCards,
+      this.prepCategories(),
+      this.sectionCategories(),
+      this.stations(),
+      this.logisticsItems(),
+      this.users(),
+      this.aiModels()
+    ].filter((card): card is LeaveCheck => !!card)
+  }
+
+  private hasOwnDraft(): boolean {
+    if (this.unitDialog()?.hasChanges()) return true
+    const oldName = this.renamingMenuTypeKey_()
+    const field = (this.menuTypeRename()?.nativeElement as HTMLElement | undefined)?.querySelector('input')
+    if (oldName === null || !field) return false
+    const text = field.value.trim()
+    return text !== '' && text !== oldName
   }
 
   /**
@@ -250,11 +321,12 @@ export class MetadataManagerComponent implements OnInit {
   //   this.unitRegistry.registerUnit(name.trim(), 1)
   // }
 
-  async onAddLabel(prefillHebrew?: string): Promise<void> {
+  /** True once the label is stored, so the add field can be emptied. */
+  async onAddLabel(prefillHebrew?: string): Promise<boolean> {
     const result = await this.labelCreationModal.open(prefillHebrew)
-    if (!result?.key || !result?.hebrewLabel) return
+    if (!result?.key || !result?.hebrewLabel) return false
     const scope = await this.resolvePushScope('label', 'create')
-    if (!scope) return
+    if (!scope) return false
     try {
       this.translationService.updateDictionary(result.key, result.hebrewLabel, scope)
       await this.metadataRegistry.registerLabel(result.key, result.color, result.autoTriggers)
@@ -279,16 +351,19 @@ export class MetadataManagerComponent implements OnInit {
       } else {
         this.userMsgService.onSetSuccessMsg(this.msg('metadata_saved_success'))
       }
+      return true
     } catch (err) {
       this.logging.error({ event: 'metadata.sync_error', message: 'Metadata sync error (add label)', context: { err } })
       this.userMsgService.onSetErrorMsg(this.msg('metadata_sync_error'))
+      return false
     }
   }
 
   async onAddMetadata(hebrewLabel: string, type: MetadataType, inputElement: HTMLInputElement) {
     if (!this.requireSignIn()) return
     if (type === 'label') {
-      await this.onAddLabel(hebrewLabel)
+      // A stored label leaves no text behind, or leaving the page would ask about it (plan 785).
+      if (await this.onAddLabel(hebrewLabel)) inputElement.value = ''
       return
     }
     const sanitizedHebrew = hebrewLabel.trim()

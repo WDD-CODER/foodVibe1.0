@@ -1,4 +1,11 @@
-<app-modal-shell size="sm" titleKey="platform_grant_access" [dismissible]="!isSaving_()" (dismissed)="cancel()">
+<app-modal-shell
+  #shell
+  size="sm"
+  titleKey="platform_grant_access"
+  [dismissible]="!isSaving_()"
+  [hasChanges]="hasChanges_()"
+  (dismissed)="cancel()"
+>
   <div class="ga-body" data-testid="grant-access-dialog">
     <p class="ga-name">{{ target()?.name }}</p>
     <app-form-field label="platform_grant_username" forId="ga-username" [error]="errorKey_()">
@@ -18,7 +25,13 @@
     </app-form-field>
   </div>
   <div class="c-modal-actions">
-    <button type="button" class="c-btn-ghost" data-testid="grant-cancel" [disabled]="isSaving_()" (click)="cancel()">
+    <button
+      type="button"
+      class="c-btn-ghost"
+      data-testid="grant-cancel"
+      [disabled]="isSaving_()"
+      (click)="shell.requestClose()"
+    >
       {{ 'cancel' | translatePipe }}
     </button>
     <button

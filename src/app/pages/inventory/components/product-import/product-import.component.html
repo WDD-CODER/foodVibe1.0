@@ -1,6 +1,12 @@
 <div class="product-import" dir="rtl">
   @if (!embedded()) {
-    <app-page-header titleKey="import_products" backLink="/inventory/list" backLabelKey="import_back_to_inventory" />
+    <app-page-header
+      titleKey="import_products"
+      [backLabelKey]="backLabelKey_"
+      [backLink]="backHasQuery_ ? null : backUrl_"
+      [showBack]="backHasQuery_"
+      (back)="goBack()"
+    />
   }
 
   @if (!allowed_()) {
@@ -10,9 +16,15 @@
       <section class="import-summary c-glass-panel" data-testid="import-summary" role="status">
         <p class="import-summary__text">{{ summaryText_(summary) }}</p>
         @if (!embedded()) {
-          <a class="c-btn-primary" routerLink="/inventory/list" data-testid="import-back">
-            {{ 'import_back_to_inventory' | translatePipe }}
-          </a>
+          @if (backHasQuery_) {
+            <button type="button" class="c-btn-primary" data-testid="import-back" (click)="goBack()">
+              {{ backLabelKey_ | translatePipe }}
+            </button>
+          } @else {
+            <a class="c-btn-primary" [routerLink]="backUrl_" data-testid="import-back">
+              {{ backLabelKey_ | translatePipe }}
+            </a>
+          }
         }
       </section>
     }
@@ -23,8 +35,7 @@
     @if (!embedded() || errorKey_()) {
       <section class="import-paste c-glass-panel" [class.import-paste--compact]="rows_().length > 0">
         @if (!embedded()) {
-          <label class="import-field" for="import-text">
-            <span class="import-field__label">{{ 'import_paste_hint' | translatePipe }}</span>
+          <app-form-field label="import_paste_hint" forId="import-text">
             <textarea
               appTextareaAutoGrow
               id="import-text"
@@ -36,12 +47,11 @@
               (ngModelChange)="text_.set($event)"
               [disabled]="isParsing_() || isSaving_()"
             ></textarea>
-          </label>
+          </app-form-field>
 
           <div class="import-paste__row">
             @if (!showStrip_()) {
-              <div class="import-field import-field--supplier">
-                <span class="import-field__label">{{ 'import_supplier_optional' | translatePipe }}</span>
+              <app-form-field class="import-field--supplier" label="import_supplier_optional">
                 <app-custom-select
                   [ngModel]="supplierId_()"
                   (ngModelChange)="supplierId_.set($event)"
@@ -50,7 +60,7 @@
                   [typeToFilter]="true"
                   data-testid="import-supplier"
                 />
-              </div>
+              </app-form-field>
             }
             <input
               #cameraInput
@@ -150,7 +160,7 @@
           </p>
         }
         <div class="import-table-wrap">
-          <table class="import-table">
+          <table class="c-table c-table--compact import-table">
             <thead>
               <tr>
                 <th scope="col" class="import-table__name">{{ 'name' | translatePipe }}</th>

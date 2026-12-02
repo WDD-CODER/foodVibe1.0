@@ -12,13 +12,14 @@ import {
 } from '@angular/core'
 import { HttpErrorResponse } from '@angular/common/http'
 import { FormsModule } from '@angular/forms'
-import { RouterLink } from '@angular/router'
+import { ActivatedRoute, RouterLink } from '@angular/router'
 import { firstValueFrom } from 'rxjs'
 import { LucideAngularModule } from 'lucide-angular'
 
 import { Product } from '@models/product.model'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { CustomSelectComponent } from 'src/app/shared/custom-select/custom-select.component'
+import { FormFieldComponent } from 'src/app/shared/form-field/form-field.component'
 import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import { PageHeaderComponent } from 'src/app/shared/page-header/page-header.component'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
@@ -35,6 +36,7 @@ import { UserMsgService } from '@services/user-msg.service'
 import { formatMoney, roundMoney } from 'src/app/core/engine/rounding'
 import { BusinessService } from '@services/business.service'
 import { RecipeCostService } from '@services/recipe-cost.service'
+import { ReturnToService } from '@services/return-to.service'
 import { BUSINESS_SETTINGS_DEFAULTS } from '@schemas/entities'
 import { warnBeforeUnload } from '@utils/leave-warning.util'
 import { incrementGeminiUsage } from '@utils/gemini-usage.util'
@@ -81,6 +83,7 @@ const BASE_UNITS = ['gram', 'ml', 'kg', 'liter', 'unit']
     LucideAngularModule,
     TranslatePipe,
     CustomSelectComponent,
+    FormFieldComponent,
     EmptyStateComponent,
     PageHeaderComponent,
     TextareaAutoGrowDirective,
@@ -108,6 +111,8 @@ export class ProductImportComponent {
   private readonly business_ = inject(BusinessService)
   private readonly recipeCost_ = inject(RecipeCostService)
   private readonly confirmModal_ = inject(ConfirmModalService)
+  private readonly route_ = inject(ActivatedRoute)
+  private readonly returnTo_ = inject(ReturnToService)
 
   // 3. INPUTS & OUTPUTS (plan 634: a second host, the diagnosis queue, hands over one file and hears about the apply)
   /** Hides the page header, the back link and the paste box; nothing else changes. */
@@ -118,6 +123,12 @@ export class ProductImportComponent {
   readonly applied = output<{ invoiceId: string | null }>()
 
   // 4. SIGNALS & CONSTANTS
+  /** Plan 782: where the back arrow and the summary's back link go — the page that sent the person here. */
+  protected readonly backUrl_ = this.returnTo_.backUrl(this.route_, '/inventory/list')
+  /** A router link would encode the `?` of a back URL with a query, so such a URL goes through `goBack`. */
+  protected readonly backHasQuery_ = this.backUrl_.includes('?')
+  /** "Back to inventory" only when that is where it leads; a plain "back" when it returns somewhere else. */
+  protected readonly backLabelKey_ = this.backUrl_ === '/inventory/list' ? 'import_back_to_inventory' : 'back'
   private lastFile_: File | null = null
   protected readonly text_ = signal('')
   protected readonly supplierId_ = signal('')
@@ -271,6 +282,10 @@ export class ProductImportComponent {
   /** True when there is text in the box or a preview that a save has not cleared (plan 464, leave guard). */
   hasRealChanges(): boolean {
     return this.text_().trim() !== '' || this.rows_().length > 0
+  }
+
+  protected goBack(): void {
+    void this.returnTo_.goBack(this.route_, '/inventory/list')
   }
 
   /** Reads the pasted list with one AI call; the text stays in the box whatever happens. */

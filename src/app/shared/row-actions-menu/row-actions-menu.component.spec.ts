@@ -69,7 +69,81 @@ describe('RowActionsMenuComponent', () => {
     const popRect = pop.getBoundingClientRect()
     const aRect = a.getBoundingClientRect()
     expect(Math.round(popRect.right)).toBe(Math.round(aRect.right))
-    expect(popRect.bottom).toBeLessThanOrEqual(aRect.top)
+    // Placed by placeInViewport: its 8px gap above the anchor.
+    expect(Math.round(aRect.top - popRect.bottom)).toBe(8)
+  })
+
+  it('re-places on scroll and resize while open, and stops once closed', async () => {
+    fixture.detectChanges()
+    const a = anchor('.anchor')
+    host.menu().open(a)
+    fixture.detectChanges()
+    await fixture.whenStable()
+    const topBefore = popover().getBoundingClientRect().top
+
+    a.style.top = '340px'
+    document.dispatchEvent(new Event('scroll'))
+    expect(Math.round(popover().getBoundingClientRect().top - topBefore)).toBe(40)
+
+    a.style.left = '150px'
+    window.dispatchEvent(new Event('resize'))
+    expect(Math.round(popover().getBoundingClientRect().right)).toBe(Math.round(a.getBoundingClientRect().right))
+
+    host.menu().close()
+    a.style.top = '300px'
+    document.dispatchEvent(new Event('scroll'))
+    expect(popover().style.top).toBe('')
+  })
+
+  it('row mode: Escape closes the menu and puts the focus back on the ⋮', async () => {
+    host.anchored = false
+    fixture.detectChanges()
+    const trigger = fixture.nativeElement.querySelector('.ram-trigger') as HTMLElement
+    // The ⋮ shows only on a phone; the test window is wider.
+    trigger.style.display = 'grid'
+    trigger.click()
+    fixture.detectChanges()
+    await fixture.whenStable()
+    const action = fixture.nativeElement.querySelector('.menu-action') as HTMLElement
+    action.focus()
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    fixture.detectChanges()
+
+    expect(popover().classList).not.toContain('is-open')
+    expect(document.activeElement).toBe(trigger)
+  })
+
+  it('anchored mode: Escape puts the focus back on the anchor', async () => {
+    fixture.detectChanges()
+    const a = anchor('.anchor')
+    host.menu().open(a)
+    fixture.detectChanges()
+    await fixture.whenStable()
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    expect(document.activeElement).toBe(a)
+  })
+
+  it('a click outside or on an action does not move the focus to the anchor', async () => {
+    fixture.detectChanges()
+    const a = anchor('.anchor')
+    const outside = anchor('.edge-anchor')
+    host.menu().open(a)
+    fixture.detectChanges()
+    outside.focus()
+    outside.click()
+    expect(document.activeElement).toBe(outside)
+
+    host.menu().open(a)
+    fixture.detectChanges()
+    const action = fixture.nativeElement.querySelector('.menu-action') as HTMLElement
+    action.focus()
+    action.click()
+    await new Promise((resolve) => setTimeout(resolve))
+    fixture.detectChanges()
+    expect(popover().classList).not.toContain('is-open')
+    expect(document.activeElement).not.toBe(a)
   })
 
   it('open(anchor) clamps inside the viewport and drops below when there is no room above', async () => {

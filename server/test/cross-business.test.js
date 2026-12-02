@@ -65,6 +65,9 @@ const BODY = {
   invoices: () => ({}),
   diagnoses: () => ({}),
   stockCounts: () => ({}),
+  // floorPlans / waitlistEntries: written only by their routers (plan 662, C-REGISTRY-R).
+  floorPlans: () => ({}),
+  waitlistEntries: () => ({}),
   // Plan 724: the dish analysis store (generic API).
   menuDishes: () => menuDishBody({ name: 'מנה X' }),
   dishSalesMonths: () => dishMonthBody(),

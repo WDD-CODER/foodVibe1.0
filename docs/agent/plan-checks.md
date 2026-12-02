@@ -22,6 +22,10 @@ manages.
   `docs/brain/component-families.md`, `docs/agent/standards-reuse.md`. Gate:
   `node scripts/scope-check.mjs --reuse --plan=<path>` exits 0. A plan that renames or removes a registered piece
   updates the registry (`node scripts/reuse-lint.mjs --check-registry` exits 0).
+- A plan whose Reuse Check lists any new piece (a line that is not `- none`) lists `docs/brain/component-families.md`
+  and `docs/brain/inventory.md` in its Read-Write Scope: `kit-checks` asks for a family heading for each new
+  piece, and without those lines a run stops on an `approved:` (Dandan, 2026-12-02: run pilot-w1 stopped on this
+  ask in plans 788, 794, 796 and 800).
 
 ## Page recipe
 - Every plan that adds a page or a route, or changes the frame of one (header, list, sections, scroll area), has under

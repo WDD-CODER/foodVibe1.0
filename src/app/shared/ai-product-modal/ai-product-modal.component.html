@@ -1,5 +1,6 @@
 @if (modalService.isOpen()) {
   <app-modal-shell
+    #shell
     cardClass="ai-product-modal-card"
     labelledBy="ai-product-modal-title"
     [dismissible]="status_() !== 'sending'"
@@ -10,7 +11,7 @@
       <h2 id="ai-product-modal-title" class="ai-product-title">
         {{ (modalService.mode() === 'edit' ? 'ai_product_title_edit' : 'ai_product_title_create') | translatePipe }}
       </h2>
-      <button type="button" class="c-icon-btn" (click)="onClose()">
+      <button type="button" class="c-icon-btn" (click)="shell.requestClose()">
         <lucide-icon name="x" [size]="20"></lucide-icon>
       </button>
     </div>
@@ -70,7 +71,9 @@
           }
 
           <div class="ai-product-footer">
-            <button type="button" class="c-btn-ghost" (click)="onClose()">{{ 'cancel' | translatePipe }}</button>
+            <button type="button" class="c-btn-ghost" (click)="shell.requestClose()">
+              {{ 'cancel' | translatePipe }}
+            </button>
             <button
               type="button"
               class="c-btn-primary"
@@ -222,7 +225,9 @@
           }
 
           <div class="ai-product-footer">
-            <button type="button" class="c-btn-ghost" (click)="onClose()">{{ 'cancel' | translatePipe }}</button>
+            <button type="button" class="c-btn-ghost" (click)="shell.requestClose()">
+              {{ 'cancel' | translatePipe }}
+            </button>
             <button
               type="button"
               class="c-btn-primary"
