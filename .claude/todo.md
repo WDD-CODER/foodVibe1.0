@@ -433,3 +433,9 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A1: Ask about supplier price changes when the user leaves the price box, not on Save
 - [ ] A2: Lock the price on the average of all suppliers when none is marked, with a reason
 - [ ] A3: Keep the quick-edit supplier list to five rows that scroll with the app's arrows
+
+### Plan 810 — The quick edit starts on the row's chosen supplier, the supplier picker opens like the house tooltip and above popups, and the supplier field matches the other fields
+
+- [ ] A1: Start the quick edit on the supplier chosen on the recipe row
+- [ ] A2: Make the supplier picker a tooltip-style floating box that always opens in front of popups
+- [ ] A3: Make the supplier field the same kind of field as the category field at every width
