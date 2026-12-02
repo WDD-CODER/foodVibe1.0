@@ -94,6 +94,31 @@ Apply locally (`--db=<scratch>` for a copy), then on Atlas after a backup:
 
 It deletes the person's clients (live, in Trash and merged), requests, bookings, conversations and messages, and removes `clientId`, `clientName` and `clientPhone` from their events (the event, its money and history stay). The phone `052-123 4567`, `+972 52 123 4567` and `972521234567` are the same person. Free-text event notes may still name the person: check them by hand.
 
+### Export and erase a whole business (pilot exit)
+
+Terms 12.2: on request, give the business a copy of its data within 30 days of the end. Terms 12.3: erase its identified personal data within 90 days of its request, and only on its request. Both are operator scripts (no screen). Run `pnpm run build:schemas` once first. The `CLOUDINARY_*` values must be in `server/.env` (local) or `server/.env.live` (Atlas); without them the uploaded files are not downloaded and the export is marked incomplete.
+
+Try everything on a scratch copy first (`--target=local --db=<scratch>`), then on Atlas, in this order (one command per line):
+
+    node server/scripts/db-backup.js --target=atlas
+    node server/scripts/export-business.js --target=atlas --confirm-host=<host> --business=<businessId>
+    node server/scripts/erase-business.js --target=atlas --confirm-host=<host> --business=<businessId>
+    node server/scripts/erase-business.js --target=atlas --confirm-host=<host> --business=<businessId> --write
+
+Hand the export folder to the owner by a private channel and wait for confirmation of receipt before the real erase. The export folder (`../foodvibe-business-exports/<businessId>-<time>/`) holds real customer and staff data and no secrets: one JSON file per collection, `csv/clients.csv`, `csv/requests.csv`, `csv/bookings.csv`, the uploaded files and `manifest.json`. `INCOMPLETE: n files missing` (exit 1) means some files were not downloaded; fix the cause and export again.
+
+The erase dry run prints counts only. The real run (`--write`) refuses when: the id is `__master__` or unknown; a user of the business is a platform admin (take the flag away first with `set-platform-admin.js --off`); there is no complete export made in the last 30 days (`--no-export` skips this on purpose and is written in the deletion record); the business name typed at `Type the business name to erase it:` does not match (`--confirm-name=<name>` supplies it without a terminal). `--erase-learned` also removes what the platform learned from the business (promoted examples, drafts, its share of the shared name memory); without it the drafts are reduced to numbers.
+
+It removes: every row of the business in every collection (including Trash, history, notifications, usage and AI ledgers), its stored files (Cloudinary and the rows), its users (also removed staff), the consultant grants into the business and those its users hold elsewhere (the other business and the consultant's own account stay), the log rows of its users and the business row.
+
+`STOPPED: n files could not be deleted; nothing else was removed` means the file store refused: nothing else was deleted. Fix the cause and run it again; it can be re-run safely.
+
+The deletion record is one line per run in `../foodvibe-business-exports/deletions.jsonl`: time, business id, database, status, counts, export folder name. It holds no name, e-mail, phone or content.
+
+NOT erased (also printed at the end of every real run): earlier backups and snapshots (the `foodvibe-db-backups` folders and the export folder are plain files: delete them by hand after the owner confirms receipt; the Atlas free tier keeps no backups of its own); log lines already in the host's log (Render, they age out on its schedule) and `app_logs` rows (user id only, 90 days; those of the business's users are deleted); what the platform learned unless `--erase-learned` (terms 12.3, 7.3); text customers sent that left the system (WhatsApp, e-mail); data the law requires to be kept.
+
+Deleting the owner on `/platform` also removes a business, but leaves rows behind (`aiUsage`, `decisionLog`, `notifications`, `usageDays`, the business's own `GEMINI_SHOTS`, log rows of its users, per-user dictionary overrides, grants its users hold elsewhere) and has no dry run, export or record. The script is the way to leave nothing behind.
+
 ### הפיכת משתמש למנהל מערכת באפליקציה החיה
 Make one existing user the platform admin on the live app (plan 737). Nothing else grants it: no route, sign-up rule or environment setting sets `isPlatformAdmin`. Agents never run this against Atlas; it is the Human's, from the main folder (the only folder with `server/.env.live`).
 

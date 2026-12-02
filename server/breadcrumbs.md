@@ -65,6 +65,9 @@
 | `constants/report.js` | `REPORT_METRICS`, `REPORT_MIN_EVENTS`, finding thresholds (plan 568) |
 | `jobs/retention.js` | `purgeRetained(db, businessId, now)` — lazy 24-month delete of final requests and bookings, stored files (voice recordings, abandoned invoice reads) past their `deleteAfter`, 12 months of messages; throttled to once a day per business; run from the generic GET (plan 558) |
 | `scripts/erase-client.js` | Operator script: erase one customer of one business by phone (`planErase`, `runErase`); dry run by default, `--target` required (plan 558) |
+| `scripts/export-business.js` | Operator script: writes one business's data (JSON per collection, clients/requests/bookings CSV, uploaded files, manifest) without secrets to a folder outside the repo (`runExport`; plan 800) |
+| `scripts/erase-business.js` | Operator script: erases a whole business (`planErase`, `runErase`); dry run by default, needs a recent complete export or `--no-export`, typed name, writes `deletions.jsonl` (plan 800) |
+| `scripts/lib/business-data.js` | `BUSINESS_COLLECTIONS`, `filterFor`, `stripSecrets`, `toCsv`, `confirmationMatches`, `resolveOutRoot` (plan 800): the one place that says which rows are one business's and which fields are secret |
 | `scripts/repair-supplier-refs.js` | Plan 649: lists (dry run) or repairs (`--write`) product sources whose supplier is foreign, unknown or empty — map by `_masterId`, by trimmed name, or clear; prices never change; `--target` other than `local` needs `--confirm-remote` |
 | `scripts/seed-demo-business.js` | Fills a local database with one demo catering business (dry run by default; `--write`; local only) |
 | `scripts/menu-sample-html.js` | Plan 764: writes the sample menu in the four base designs to the OS temp folder and prints the paths; no database |
