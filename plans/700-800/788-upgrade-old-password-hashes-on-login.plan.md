@@ -1,6 +1,6 @@
 # Plan 788 — Upgrade old unsalted password hashes at login
 
-Status: draft
+Status: done
 Depends-on: none
 Snapshot: ea667c91
 

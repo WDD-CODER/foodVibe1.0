@@ -1,6 +1,6 @@
 # Plan 795 — Tell the user when the server is waking up
 
-Status: draft
+Status: done
 Depends-on: none
 Snapshot: 10f1788c
 

@@ -1,6 +1,6 @@
 # Plan 796 — A monthly AI allowance per business that renews, set by the platform admin
 
-Status: draft
+Status: done
 Depends-on: none
 Snapshot: 10f1788c
 

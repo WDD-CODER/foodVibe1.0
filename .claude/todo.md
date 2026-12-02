@@ -278,24 +278,6 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A5: Move the menu editor, events, menu library and remaining shared hints onto the shared tooltip
 - [ ] A6: Lower the debt baseline and close the gap in the house rule
 
-### Plan 788 — Upgrade old unsalted password hashes at login
-
-- [ ] A1: Make a legacy login re-store the password in the current salted format so old weak hashes disappear as people sign in
-- [ ] A2: Prove the upgrade works and never fires on a wrong password
-- [ ] A3: Give the operator a read-only count of users still on the old format
-- [ ] A4: Document the count command and list the script in the server folder map
-- [ ] A5: Run the checks and fix what they report within scope
-
-### Plan 800 — Export all of a business's data, and erase a whole business when a pilot ends
-
-- [ ] A1: One shared place decides which rows belong to one business and which fields are secret
-- [ ] A2: Let the scripts reach the private file store without the web server's database connection
-- [ ] A3: Add the export script that writes one business's data and files to a folder outside the repo
-- [ ] A4: Add the erase script that removes a whole business, safely, with a record
-- [ ] A5: Prove the filter, the secret stripping and the helpers with tests that need no database
-- [ ] A6: Prove both scripts end to end on the in-memory database, including the refusals
-- [ ] A7: Write the operator section, list the new scripts and keep the folder maps right
-
 ### Plan 789 — Email sending and password reset (server)
 
 - [ ] A1: One mail service so every email the product sends goes through the same code
@@ -305,36 +287,6 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A5: Let a user ask for a reset link without revealing whether the email exists, and set the new password from it
 - [ ] A6: Let the owner set a new password for a staff member, and the platform admin send an owner a reset link
 - [ ] A7: Tell the Human which settings to add and keep the folder map true
-
-### Plan 793 — Daily encrypted backup and a proven single-business restore
-
-- [ ] A1: Add a helper that locks and unlocks a backup file with a passphrase, so customer data is never stored in the open
-- [ ] A2: Add the encrypted backup mode to the existing backup script
-- [ ] A3: Add the rule that decides which rows belong to one business, so a restore can bring back one business and nothing else
-- [ ] A4: Add the restore-one-business script
-- [ ] A5: Write the nightly backup workflow that stores the encrypted file in a private repository
-- [ ] A6: Write the restore drill and the one-time setup in the go-live doc, so the Human can do both without help
-- [ ] A7: Add tests for the lock/unlock round trip and the one-business filter, runnable with no database
-
-### Plan 794 — Keep the server awake and alert when it is down or throwing errors
-
-- [ ] A1: Let the monitor ask the server how many errors were logged in the last hour, without exposing any customer data
-- [ ] A2: Add the scheduled workflow that keeps the live server awake and raises the alerts
-- [ ] A3: Replace the manual monitor step with the real setup, in plain words
-
-### Plan 795 — Tell the user when the server is waking up
-
-- [ ] A1: Make the app notice when a request is stuck on a sleeping server
-- [ ] A2: Show the waking message to the user
-- [ ] A3: Prove in the running app that the message appears and goes away
-
-### Plan 796 — A monthly AI allowance per business that renews, set by the platform admin
-
-- [ ] A1: Give every business a monthly AI number with a default of 300 that both sides read
-- [ ] A2: Count regular AI calls against the business each month and refuse the next one before the model is called, leaving invoice scans out
-- [ ] A3: Prove the counting, the scan separation and the switch-over with tests
-- [ ] A4: Let the platform admin set each business's monthly number and read it back
-- [ ] A5: Show the right message when the regular calls run out
 
 ### Plan 797 — The owner sees what is left of the AI month and the scans, the platform admin sets both per business
 
