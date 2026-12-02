@@ -111,6 +111,13 @@ export class ClientListComponent {
 
   protected readonly isEmptyList_ = computed(() => this.baseClients_().length === 0)
 
+  /** Only a load that worked may show rows or the empty message (plan 779). */
+  protected readonly loadState = computed(() => this.clientData.loadState_())
+
+  protected onRetry(): void {
+    void this.clientData.retryLoad()
+  }
+
   /** Every tag in use, reserved tags first (in their fixed order), then the others A–Z. */
   protected readonly allTags_ = computed(() => {
     const used = new Set<string>()

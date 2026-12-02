@@ -8,7 +8,7 @@ import { MetadataRegistryService } from '@services/metadata-registry.service'
 import { ProductDataService } from '@services/product-data.service'
 import { LucideAngularModule, ListChecks } from 'lucide-angular'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
-import { signal } from '@angular/core'
+import { signal, type Type } from '@angular/core'
 import { TranslationService } from '@services/translation.service'
 import { RecipeDataService } from '@services/recipe-data.service'
 import { DishDataService } from '@services/dish-data.service'
@@ -16,6 +16,12 @@ import { MenuEventDataService } from '@services/menu-event-data.service'
 import { ConfirmModalService } from '@services/confirm-modal.service'
 import { UserService } from '@services/user.service'
 import { UserMsgService } from '@services/user-msg.service'
+import { LogisticsItemManagerComponent } from './components/logistics-item-manager/logistics-item-manager.component'
+import { AiModelManagerComponent } from './components/ai-model-manager/ai-model-manager.component'
+import { CoefficientManagerComponent } from './components/coefficient-manager/coefficient-manager.component'
+import { UserManagementComponent } from './components/user-management/user-management.component'
+import { BusinessService } from '@services/business.service'
+import { TaxonomyStore } from '@services/taxonomy-store.service'
 
 describe('MetadataManagerPageComponent', () => {
   let component: MetadataManagerComponent
@@ -317,6 +323,203 @@ describe('MetadataManagerPageComponent', () => {
     it('a system unit never opens the edit dialog', async () => {
       await component.onRenameMetadata('gram', 'unit')
       expect(page().editingUnit_()).toBeNull()
+    })
+  })
+
+  describe('leaving with a card draft (plan 783)', () => {
+    const logistics = (): LogisticsItemManagerComponent =>
+      fixture.debugElement.query(By.directive(LogisticsItemManagerComponent)).componentInstance
+    const aiModels = (): { models_: { set: (v: unknown[]) => void }; onDiscard: () => Promise<void> } =>
+      fixture.debugElement.query(By.directive(AiModelManagerComponent)).componentInstance
+    const draftModel = { name: 'model-a', enabled: true }
+
+    it('hasRealChanges() counts the logistics draft', () => {
+      expect(component.hasRealChanges()).toBeFalse()
+      logistics().setText('שאלה חדשה')
+      expect(component.hasRealChanges()).toBeTrue()
+      logistics().setText('')
+      expect(component.hasRealChanges()).toBeFalse()
+    })
+
+    it('hasRealChanges() counts the AI-model draft', () => {
+      expect(component.hasRealChanges()).toBeFalse()
+      aiModels().models_.set([draftModel])
+      expect(component.hasRealChanges()).toBeTrue()
+    })
+
+    it('confirmLeave() asks about a card draft and stays on "no"', async () => {
+      const ask = spyOn(TestBed.inject(ConfirmModalService), 'open').and.resolveTo(false)
+      expect(await component.confirmLeave()).toBeTrue()
+      expect(ask).not.toHaveBeenCalled()
+      logistics().setText('שאלה חדשה')
+      expect(await component.confirmLeave()).toBeFalse()
+      expect(ask).toHaveBeenCalledOnceWith('unsaved_changes_confirm', {
+        variant: 'warning',
+        saveLabel: 'leave_without_saving'
+      })
+    })
+
+    it('the AI-model Cancel drops the draft only on yes', async () => {
+      const ask = spyOn(TestBed.inject(ConfirmModalService), 'open').and.resolveTo(false)
+      aiModels().models_.set([draftModel])
+      await aiModels().onDiscard()
+      expect(component.hasRealChanges()).toBeTrue()
+      ask.and.resolveTo(true)
+      await aiModels().onDiscard()
+      expect(component.hasRealChanges()).toBeFalse()
+    })
+
+    it('the logistics Cancel drops the draft only on yes', async () => {
+      const ask = spyOn(TestBed.inject(ConfirmModalService), 'open').and.resolveTo(false)
+      logistics().setText('שאלה חדשה')
+      await logistics().onCancelEdit()
+      expect(logistics().draft().text).toBe('שאלה חדשה')
+      ask.and.resolveTo(true)
+      await logistics().onCancelEdit()
+      expect(logistics().draft().text).toBe('')
+    })
+  })
+
+  describe('leaving with unsaved changes in any section (plan 785)', () => {
+    const host = (): HTMLElement => fixture.nativeElement
+    const instance = <T>(type: Type<T>): T => fixture.debugElement.query(By.directive(type)).componentInstance
+    const typeIn = (selector: string, value: string): void => {
+      const input = host().querySelector<HTMLInputElement>(selector)!
+      expect(input).withContext(selector).not.toBeNull()
+      input.value = value
+      input.dispatchEvent(new Event('input'))
+      fixture.detectChanges()
+    }
+    /** Nothing is unsaved, then `selector` holds typed text, then it is emptied again. */
+    const addFieldCounts = (selector: string): void => {
+      expect(component.hasRealChanges()).toBeFalse()
+      typeIn(selector, 'ערך חדש')
+      expect(component.hasRealChanges()).toBeTrue()
+      typeIn(selector, '  ')
+      expect(component.hasRealChanges()).toBeFalse()
+    }
+
+    for (const [section, id] of [
+      ['units', 'mm-sec-unit'],
+      ['product categories (taxonomy kind)', 'mm-sec-category'],
+      ['allergens (taxonomy kind)', 'mm-sec-allergen'],
+      ['recipe labels (taxonomy kind)', 'mm-sec-label'],
+      ['courses (taxonomy kind)', 'mm-sec-course'],
+      ['preparation categories', 'mm-sec-preparation'],
+      ['section categories', 'mm-sec-section'],
+      ['stations', 'mm-sec-station']
+    ]) {
+      it(`${section}: text typed in the add field counts`, () => {
+        addFieldCounts(`#${id} .input-group input`)
+      })
+    }
+
+    it('menu types: a changed name in the open rename field counts', () => {
+      mockMenuTypes.set([{ key: 'buffet', fields: [] }])
+      const page = component as unknown as { renamingMenuTypeKey_: { set: (v: string) => void } }
+      page.renamingMenuTypeKey_.set('buffet')
+      fixture.detectChanges()
+      expect(component.hasRealChanges()).toBeFalse()
+      typeIn('.menu-type-row app-inline-rename-field input', 'banquet')
+      expect(component.hasRealChanges()).toBeTrue()
+      mockMenuTypes.set([])
+    })
+
+    it('units: a changed field in the open unit dialog counts', () => {
+      const page = component as unknown as { editingUnit_: { set: (v: unknown) => void } }
+      page.editingUnit_.set({ key: 'jar', hebrewLabel: 'צנצנת', gramRate: 250 })
+      fixture.detectChanges()
+      expect(component.hasRealChanges()).toBeFalse()
+      typeIn('#unit-edit-hebrew', 'צנצנת גדולה')
+      expect(component.hasRealChanges()).toBeTrue()
+    })
+
+    it('coefficients: a changed row counts', () => {
+      spyOn(TestBed.inject(TaxonomyStore), 'find').and.returnValue({ key: 'wedding', coefficient: 1 } as never)
+      expect(component.hasRealChanges()).toBeFalse()
+      instance(CoefficientManagerComponent).onDraftInput('eventType', { key: 'wedding' } as never, '1.5')
+      expect(component.hasRealChanges()).toBeTrue()
+    })
+
+    it('coefficients: a name or an amount left in the add row counts', () => {
+      addFieldCounts('#mm-sec-coefficients .coef-add-name')
+      typeIn('#mm-sec-coefficients .coef-add .coef-input', '1.5')
+      expect(component.hasRealChanges()).toBeTrue()
+      typeIn('#mm-sec-coefficients .coef-add .coef-input', '1')
+      expect(component.hasRealChanges()).toBeFalse()
+    })
+
+    it('logistics items: a typed question counts', () => {
+      expect(component.hasRealChanges()).toBeFalse()
+      instance(LogisticsItemManagerComponent).setText('שאלה חדשה')
+      expect(component.hasRealChanges()).toBeTrue()
+    })
+
+    it('AI models: an unsaved chain counts', () => {
+      expect(component.hasRealChanges()).toBeFalse()
+      const models = instance(AiModelManagerComponent) as unknown as { models_: { set: (v: unknown[]) => void } }
+      models.models_.set([{ name: 'model-a', enabled: true }])
+      expect(component.hasRealChanges()).toBeTrue()
+    })
+
+    it('user management: a typed AI allowance that differs from the saved one counts', () => {
+      const users = instance(UserManagementComponent) as unknown as {
+        users_: { set: (v: unknown[]) => void }
+        isLoading_: { set: (v: boolean) => void }
+      }
+      users.isLoading_.set(false)
+      users.users_.set([{ _id: 'u2', name: 'n', email: 'n@x', aiAllowance: 50 }])
+      fixture.detectChanges()
+      const field = '[data-testid="ai-allowance-input"]'
+      expect(component.hasRealChanges()).toBeFalse()
+      typeIn(field, '80')
+      expect(component.hasRealChanges()).toBeTrue()
+      typeIn(field, '50')
+      expect(component.hasRealChanges()).toBeFalse()
+      // An emptied field is not the saved number either.
+      typeIn(field, '')
+      expect(component.hasRealChanges()).toBeTrue()
+    })
+
+    it('staff stages: a tick saves at once, so nothing is left unsaved', async () => {
+      const save = spyOn(TestBed.inject(BusinessService), 'updateStaffVisibleStages').and.resolveTo()
+      host().querySelector<HTMLInputElement>('#mm-sec-staff-stages input[type="checkbox"]')!.click()
+      await fixture.whenStable()
+      expect(save).toHaveBeenCalledTimes(1)
+      expect(component.hasRealChanges()).toBeFalse()
+    })
+
+    it('AI examples sharing: the card has nothing to edit', () => {
+      const card = host().querySelector('#mm-sec-ai-share')!
+      expect(card).not.toBeNull()
+      expect(card.querySelector('input, textarea, select, button')).toBeNull()
+    })
+
+    it('asks once per card with unsaved work, one after the other, and stops at the first "stay"', async () => {
+      const ask = spyOn(TestBed.inject(ConfirmModalService), 'open').and.resolveTo(true)
+      typeIn('#mm-sec-station .input-group input', 'גריל')
+      instance(LogisticsItemManagerComponent).setText('שאלה חדשה')
+      expect(await component.confirmLeave()).toBeTrue()
+      expect(ask).toHaveBeenCalledTimes(2)
+
+      ask.calls.reset()
+      ask.and.resolveTo(false)
+      expect(await component.confirmLeave()).toBeFalse()
+      expect(ask).toHaveBeenCalledOnceWith('unsaved_changes_confirm', {
+        variant: 'warning',
+        saveLabel: 'leave_without_saving'
+      })
+    })
+
+    it('empties the label add field once the label is stored, and keeps it when it is not', async () => {
+      const add = spyOn(component, 'onAddLabel').and.resolveTo(false)
+      const input = document.createElement('input')
+      input.value = 'תווית'
+      await component.onAddMetadata('תווית', 'label', input)
+      expect(input.value).toBe('תווית')
+      add.and.resolveTo(true)
+      await component.onAddMetadata('תווית', 'label', input)
+      expect(input.value).toBe('')
     })
   })
 

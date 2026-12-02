@@ -18,12 +18,14 @@ import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
 import { CLIENT_TYPES, type Client, type ClientType } from '@models/client.model'
 import { isValidClientPhone } from 'src/app/core/utils/event-stage-ui.util'
+import { ModalShellComponent } from '../modal-shell/modal-shell.component'
 
 const NAME_MAX = 200
 
 /**
  * Plan 546: the add-client fields (name, phone, "עוד פרטים"), shared by the client picker and any other "add client".
  * It holds no modal shell: the host frames it. Saving goes through ClientDataService.addClient().
+ * Plan 783: framed by a popup shell in the host's own template, Cancel goes through the shell's discard question.
  */
 @Component({
   selector: 'app-client-form',
@@ -40,6 +42,8 @@ export class ClientFormComponent {
   private readonly clientData = inject(ClientDataService)
   private readonly userMsg = inject(UserMsgService)
   private readonly translation = inject(TranslationService)
+  /** `host`: only a shell in the template that declares the form, never one around a component that embeds it. */
+  private readonly shell_ = inject(ModalShellComponent, { optional: true, host: true })
 
   // 2. INPUTS
   readonly initialName = input('')
@@ -88,6 +92,25 @@ export class ClientFormComponent {
   }
 
   // 6. METHODS
+  /** True when a field differs from the client the form opened with; for a new client, when any field is filled. */
+  hasChanges(): boolean {
+    const c = this.client()
+    return (
+      this.name_() !== (c?.name ?? '') ||
+      this.phone_() !== (c?.phone ?? '') ||
+      this.clientType_() !== (c?.clientType ?? 'private') ||
+      this.companyName_() !== (c?.companyName ?? '') ||
+      this.email_() !== (c?.email ?? '') ||
+      this.source_() !== (c?.source ?? '') ||
+      this.notes_() !== (c?.notes ?? '')
+    )
+  }
+
+  protected onCancel(): void {
+    if (this.shell_) void this.shell_.requestClose()
+    else this.cancelled.emit()
+  }
+
   protected onNameEnter(e: Event): void {
     e.preventDefault()
     this.host_.nativeElement.querySelector<HTMLInputElement>('#client-form-phone')?.focus()

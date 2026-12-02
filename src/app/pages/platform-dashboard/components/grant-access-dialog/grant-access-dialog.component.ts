@@ -29,6 +29,8 @@ export class GrantAccessDialogComponent {
   protected readonly isSaving_ = signal(false)
   protected readonly errorKey_ = signal<string | null>(null)
   protected readonly canSave_ = computed(() => this.username_().trim().length > 0 && !this.isSaving_())
+  /** The dialog opens empty; a typed name makes the shell ask before dropping it (plan 783). */
+  protected readonly hasChanges_ = computed(() => !!this.username_())
 
   private readonly usernameInput_ = viewChild<ElementRef<HTMLInputElement>>('usernameInput')
 

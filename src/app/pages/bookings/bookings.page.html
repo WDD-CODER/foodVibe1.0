@@ -50,6 +50,8 @@
 
   @if (view_() === 'floor') {
   <app-floor-view [date]="date_()" [at]="at_()" (atChange)="setAt($event)" />
+  } @else if (loadState() === 'failed') {
+  <app-empty-state messageKey="load_failed" icon="alert-triangle" ctaLabelKey="retry" (ctaClick)="onRetry()" />
   } @else if (isLoading_()) {
   <app-loader />
   } @else { @if (isEmpty_() && view_() === 'day') {

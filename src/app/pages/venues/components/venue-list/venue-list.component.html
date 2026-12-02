@@ -79,101 +79,108 @@
   </ng-container>
 
   <ng-container shell-cards>
-    @if (filteredVenues_().length === 0) {
-      <div class="no-results">{{ 'no_venues_match' | translatePipe }}</div>
-    }
-    @for (item of filteredVenues_(); track item._id) {
-      <article
-        class="venue-card c-glass-card"
-        [class.is-selected]="selection.isSelected(item._id)"
-        [class.is-selecting]="selection.selectionMode()"
-        role="button"
-        tabindex="0"
-        (click)="onRowClick(item, $event)"
-        (pointerdown)="touchSelect.onPointerDown(item._id, $event)"
-        (pointermove)="touchSelect.onPointerMove($event)"
-        (pointerup)="touchSelect.cancel()"
-        (pointercancel)="touchSelect.cancel()"
-        (pointerleave)="touchSelect.cancel()"
-        (contextmenu)="touchSelect.onContextMenu($event)"
-        (keydown.enter)="onCardActivate(item, $event)"
-        (keydown.space)="$event.preventDefault(); onCardActivate(item, $event)"
-      >
-        <div class="venue-card-select">
-          <app-list-row-checkbox [checked]="selection.isSelected(item._id)" (toggle)="selection.toggle(item._id)" />
-        </div>
+    @if (loadState() === 'failed' || (loadState() === 'ready' && filteredVenues_().length === 0)) {
+      <div class="no-results">
+        @if (loadState() === 'failed') {
+          <app-empty-state messageKey="load_failed" icon="alert-triangle" ctaLabelKey="retry" (ctaClick)="onRetry()" />
+        } @else {
+          {{ 'no_venues_match' | translatePipe }}
+        }
+      </div>
+    } @else if (loadState() === 'ready') {
+      @for (item of filteredVenues_(); track item._id) {
+        <article
+          class="venue-card c-glass-card"
+          [class.is-selected]="selection.isSelected(item._id)"
+          [class.is-selecting]="selection.selectionMode()"
+          role="button"
+          tabindex="0"
+          (click)="onRowClick(item, $event)"
+          (pointerdown)="touchSelect.onPointerDown(item._id, $event)"
+          (pointermove)="touchSelect.onPointerMove($event)"
+          (pointerup)="touchSelect.cancel()"
+          (pointercancel)="touchSelect.cancel()"
+          (pointerleave)="touchSelect.cancel()"
+          (contextmenu)="touchSelect.onContextMenu($event)"
+          (keydown.enter)="onCardActivate(item, $event)"
+          (keydown.space)="$event.preventDefault(); onCardActivate(item, $event)"
+        >
+          <div class="venue-card-select">
+            <app-list-row-checkbox [checked]="selection.isSelected(item._id)" (toggle)="selection.toggle(item._id)" />
+          </div>
 
-        <div class="venue-card-media" [attr.data-env]="item.environmentType">
-          @if (item.photoUrl) {
-            <img [src]="item.photoUrl" class="venue-card-photo" alt="" loading="lazy" />
-          } @else {
-            <lucide-icon name="map-pin" [size]="28"></lucide-icon>
-          }
-          <span class="venue-status-pill" [class.venue-status-pill--inactive]="item.active === false">
-            <span class="venue-status-dot"></span>
-            {{ (item.active === false ? 'venue_inactive' : 'venue_active') | translatePipe }}
-          </span>
-        </div>
-
-        <div class="venue-card-body">
-          <h3 class="venue-card-name">{{ item.nameHebrew }}</h3>
-          @if (item.address) {
-            <p class="venue-card-address">
-              <lucide-icon name="map-pin" [size]="14"></lucide-icon>
-              {{ item.address }}
-            </p>
-          }
-          @let hoursLines = venueHoursLines(item);
-          @if (hoursLines.length) {
-            <div class="venue-card-hours">
-              <lucide-icon name="clock" [size]="14"></lucide-icon>
-              <ul class="venue-card-hours-list">
-                @for (line of hoursLines; track $index) {
-                  <li class="venue-card-hours-text">{{ line }}</li>
-                }
-              </ul>
-            </div>
-          }
-          <div class="venue-card-meta">
-            <span class="c-chip c-chip--tag c-chip--glass">{{ item.environmentType | translatePipe }}</span>
-            @if (item.capacity) {
-              <span class="venue-capacity">
-                <lucide-icon name="users" [size]="14"></lucide-icon>
-                {{ item.capacity }}
-              </span>
+          <div class="venue-card-media" [attr.data-env]="item.environmentType">
+            @if (item.photoUrl) {
+              <img [src]="item.photoUrl" class="venue-card-photo" alt="" loading="lazy" />
+            } @else {
+              <lucide-icon name="map-pin" [size]="28"></lucide-icon>
             }
-            <span class="venue-infra-count">
-              <lucide-icon name="package" [size]="14"></lucide-icon>
-              {{ item.availableInfrastructure.length }}
+            <span class="venue-status-pill" [class.venue-status-pill--inactive]="item.active === false">
+              <span class="venue-status-dot"></span>
+              {{ (item.active === false ? 'venue_inactive' : 'venue_active') | translatePipe }}
             </span>
           </div>
-        </div>
 
-        <div class="venue-card-actions">
-          <button
-            type="button"
-            class="c-icon-btn"
-            (click)="onEdit(item._id); $event.stopPropagation()"
-            [attr.aria-label]="'edit' | translatePipe"
-            [appDisabledWhy]="!isLoggedIn() ? ('sign_in_to_use' | translatePipe) : null"
-          >
-            <lucide-icon name="pencil" [size]="16"></lucide-icon>
-          </button>
-          @if (deletingId_() === item._id) {
-            <app-loader size="small" [inline]="true" />
-          } @else {
+          <div class="venue-card-body">
+            <h3 class="venue-card-name">{{ item.nameHebrew }}</h3>
+            @if (item.address) {
+              <p class="venue-card-address">
+                <lucide-icon name="map-pin" [size]="14"></lucide-icon>
+                {{ item.address }}
+              </p>
+            }
+            @let hoursLines = venueHoursLines(item);
+            @if (hoursLines.length) {
+              <div class="venue-card-hours">
+                <lucide-icon name="clock" [size]="14"></lucide-icon>
+                <ul class="venue-card-hours-list">
+                  @for (line of hoursLines; track $index) {
+                    <li class="venue-card-hours-text">{{ line }}</li>
+                  }
+                </ul>
+              </div>
+            }
+            <div class="venue-card-meta">
+              <span class="c-chip c-chip--tag c-chip--glass">{{ item.environmentType | translatePipe }}</span>
+              @if (item.capacity) {
+                <span class="venue-capacity">
+                  <lucide-icon name="users" [size]="14"></lucide-icon>
+                  {{ item.capacity }}
+                </span>
+              }
+              <span class="venue-infra-count">
+                <lucide-icon name="package" [size]="14"></lucide-icon>
+                {{ item.availableInfrastructure.length }}
+              </span>
+            </div>
+          </div>
+
+          <div class="venue-card-actions">
             <button
               type="button"
-              class="c-icon-btn danger"
-              (click)="onDelete(item); $event.stopPropagation()"
-              [attr.aria-label]="'delete' | translatePipe"
+              class="c-icon-btn"
+              (click)="onEdit(item._id); $event.stopPropagation()"
+              [attr.aria-label]="'edit' | translatePipe"
               [appDisabledWhy]="!isLoggedIn() ? ('sign_in_to_use' | translatePipe) : null"
             >
-              <lucide-icon name="trash-2" [size]="16"></lucide-icon>
+              <lucide-icon name="pencil" [size]="16"></lucide-icon>
             </button>
-          }
-        </div>
-      </article>
+            @if (deletingId_() === item._id) {
+              <app-loader size="small" [inline]="true" />
+            } @else {
+              <button
+                type="button"
+                class="c-icon-btn danger"
+                (click)="onDelete(item); $event.stopPropagation()"
+                [attr.aria-label]="'delete' | translatePipe"
+                [appDisabledWhy]="!isLoggedIn() ? ('sign_in_to_use' | translatePipe) : null"
+              >
+                <lucide-icon name="trash-2" [size]="16"></lucide-icon>
+              </button>
+            }
+          </div>
+        </article>
+      }
     }
   </ng-container>
 </app-list-shell>

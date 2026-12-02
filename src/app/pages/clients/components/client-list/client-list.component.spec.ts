@@ -60,7 +60,10 @@ describe('ClientListComponent (plan 547)', () => {
         provideRouter([]),
         {
           provide: ClientDataService,
-          useValue: { realClients_: computed(() => clients_().filter((c) => !(c.tags ?? []).includes('test'))) }
+          useValue: {
+            realClients_: computed(() => clients_().filter((c) => !(c.tags ?? []).includes('test'))),
+            loadState_: signal('ready')
+          }
         },
         { provide: PermissionService, useValue: { isOwner_: owner_ } },
         { provide: TranslationService, useValue: translation },

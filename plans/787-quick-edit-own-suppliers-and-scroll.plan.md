@@ -144,10 +144,10 @@ line or file this plan names was removed, renamed or rewritten).
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Make the quick-edit popup scroll on a phone so Save is always reachable — modal shell body scrolls; 787-1 — src/app/shared/quick-edit-product-modal/**, e2e/ui/787-1.spec.ts
-- [ ] A2: Show only the product's own suppliers as chips, and save the price to the marked one — replace the all-suppliers toggles and the radio row; spec — src/app/shared/quick-edit-product-panel/**
-- [ ] A3: Let the user search any supplier to add it, or click a selected one to remove it — app-chip-search-dropdown in the panel; spec; 787-2 — src/app/shared/quick-edit-product-panel/**, e2e/ui/787-2.spec.ts
-- [ ] A4: Check the inline quick edit in a recipe row works the same — only host wiring if needed — src/app/pages/recipe-builder/components/recipe-ingredients-table/**
+- [x] A1: Make the quick-edit popup scroll on a phone so Save is always reachable — modal shell body scrolls; 787-1 — src/app/shared/quick-edit-product-modal/**, e2e/ui/787-1.spec.ts
+- [x] A2: Show only the product's own suppliers as chips, and save the price to the marked one — replace the all-suppliers toggles and the radio row; spec — src/app/shared/quick-edit-product-panel/**
+- [x] A3: Let the user search any supplier to add it, or click a selected one to remove it — app-chip-search-dropdown in the panel; spec; 787-2 — src/app/shared/quick-edit-product-panel/**, e2e/ui/787-2.spec.ts
+- [x] A4: Check the inline quick edit in a recipe row works the same — only host wiring if needed — src/app/pages/recipe-builder/components/recipe-ingredients-table/**
 
 ## Technical Considerations
 - Keep the panel's save contract (`saveAndClose`, `hasChanges`, the NG0950 guard from 785).
@@ -167,3 +167,22 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
   way the suppliers show in this container and in the inline one"); confirmed reading, `run it`.
 - review (Architect + PM, Planner 2026-12-01): one panel serves both hosts, so one change; reuses the product form's
   picker; no invariant touched. open: none.
+- builder (2026-12-01): A1 — `.quick-edit-product-modal` was `overflow: hidden`, which beat the shell's phone
+  scrolling; the card now has a window-bound `max-block-size` and `overflow: hidden auto`.
+- A4: no host wiring needed — the recipe row renders the same `app-quick-edit-product-panel`; the search list stops its
+  click from reaching the row's click-outside, and popups are already excluded (`POPUP_SELECTOR`).
+- evidence: `pnpm run build` → exit 0; `pnpm run lint` → exit 0 (0 errors, 71 warnings); `pnpm run test:ci` → exit 0,
+  `TOTAL: 3451 SUCCESS`; focused run (panel, popup, ingredients table specs) → exit 0, `TOTAL: 53 SUCCESS`.
+- `e2e/ui/787-1.spec.ts`, `e2e/ui/787-2.spec.ts`: written, not run (they answer the product and supplier reads
+  themselves and save nothing).
+- behaviour: with no chip marked, a typed price is saved as the general (no-supplier) price and supplier prices stay;
+  costs still use the cheapest priced supplier, so the general price counts only when no supplier has a price —
+  reverse: lock the box while the product has suppliers.
+- behaviour: a supplier added in the quick edit starts unpriced (0) unless its chip is marked and priced — reverse: copy
+  the box price to new suppliers in `sourcesToSave_`.
+- behaviour: a stored general price is kept beside supplier prices; removing the last priced supplier keeps the price as
+  the general price — reverse: drop general sources whenever a supplier is selected.
+- behaviour: the search field shows no chips of its own; its list marks the product's suppliers with ✓ and picking one
+  removes it (typing such a supplier's exact name also offers "add") — reverse: pass `selected` to the dropdown.
+- removes: the «all» radio chip and the locked price box with its "pick a supplier first" reason on products with 2+
+  suppliers — reverse: restore `priceLocked_` and the radio row.

@@ -87,7 +87,9 @@
   </ng-container>
 
   <ng-container shell-table-body>
-    @if (groups_().length === 0) { @if (isEmptyList_()) {
+    @if (loadState() === 'failed') {
+    <app-empty-state messageKey="load_failed" icon="alert-triangle" ctaLabelKey="retry" (ctaClick)="onRetry()" />
+    } @else if (loadState() === 'ready') { @if (groups_().length === 0) { @if (isEmptyList_()) {
     <app-empty-state
       messageKey="knowledge_empty"
       icon="book-open"
@@ -147,12 +149,18 @@
         }
       </div>
     </div>
-    } }
+    } } }
   </ng-container>
 
   <ng-container shell-modal>
     @if (isFormOpen_()) {
-    <app-modal-shell size="md" [titleKey]="editing_() ? 'knowledge_edit' : 'knowledge_add'" (dismissed)="closeForm()">
+    <app-modal-shell
+      #shell
+      size="md"
+      [titleKey]="editing_() ? 'knowledge_edit' : 'knowledge_add'"
+      [hasChanges]="isFormDirty_()"
+      (dismissed)="closeForm()"
+    >
       <div class="c-modal-body knowledge-form">
         <app-form-field label="knowledge_topic">
           <app-custom-select
@@ -218,7 +226,7 @@
         </div>
       </div>
       <div class="c-modal-actions">
-        <button type="button" class="c-btn-ghost" (click)="closeForm()">{{ 'cancel' | translatePipe }}</button>
+        <button type="button" class="c-btn-ghost" (click)="shell.requestClose()">{{ 'cancel' | translatePipe }}</button>
         <button
           type="button"
           class="c-btn-primary"

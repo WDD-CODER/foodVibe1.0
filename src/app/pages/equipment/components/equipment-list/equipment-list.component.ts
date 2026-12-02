@@ -21,6 +21,7 @@ import { Equipment, EquipmentCategory } from '@models/equipment.model'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 import { LoaderComponent } from 'src/app/shared/loader/loader.component'
+import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import { UserService } from '@services/user.service'
 import { UserMsgService } from '@services/user-msg.service'
 import { TranslationService } from '@services/translation.service'
@@ -75,6 +76,7 @@ type EquipmentBulkField = 'category' | 'isConsumable'
     TranslatePipe,
     DisabledWhyDirective,
     LoaderComponent,
+    EmptyStateComponent,
     ListShellComponent,
     CustomSelectComponent,
     ListRowCheckboxComponent,
@@ -226,6 +228,13 @@ export class EquipmentListComponent implements OnInit, OnDestroy, PendingChanges
     const cons = this.consumableFilter_()
     return cats.size > 0 || cons !== null
   })
+
+  /** Only a load that worked may show rows or the no-equipment message (plan 779). */
+  protected readonly loadState = computed(() => this.equipmentData.loadState_())
+
+  protected onRetry(): void {
+    void this.equipmentData.retryLoad()
+  }
 
   protected filteredEquipment_ = computed(() => {
     let list = this.equipmentData.allEquipment_()

@@ -312,7 +312,12 @@
         </div>
       } @empty {
         <div class="stock-count__state" data-testid="stk-no-match">
-          <app-empty-state messageKey="no_products_match" icon="search" />
+          <app-empty-state
+            messageKey="no_products_match"
+            icon="search"
+            [ctaLabelKey]="search_().trim() ? 'stk_ai_add_new' : null"
+            (ctaClick)="addNewForSearch()"
+          />
         </div>
       }
       @if (hiddenCount_() > 0) {

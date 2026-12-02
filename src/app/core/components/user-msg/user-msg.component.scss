@@ -26,22 +26,29 @@
     color: inherit;
   }
 
+  // The button wears the toast's own text colour on no background: a light background hid the white text of a
+  // coloured toast (plan 785).
   .undo-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1);
+
     max-inline-size: 100%;
 
     font-size: 0.875rem;
     font-weight: 600;
     color: inherit;
-    background: var(--bg-glass);
+    background: transparent;
 
     padding: 0.25rem 0.75rem;
-    border: thin solid var(--border-glass);
+    border: thin solid currentColor;
     border-radius: var(--radius-sm);
 
     cursor: pointer;
 
     &:hover {
-      background: var(--bg-glass-hover);
+      background: color-mix(in srgb, currentColor 15%, transparent);
     }
   }
 

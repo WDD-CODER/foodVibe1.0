@@ -52,6 +52,7 @@ describe('BookingsPage (plan 552)', () => {
     const params = convertToParamMap(view ? { view } : {})
     bookingData = {
       all_: signal(list),
+      loadState_: signal('ready'),
       ensureLoaded: () => (loading ? new Promise<void>(() => undefined) : Promise.resolve()),
       reloadFromStorage: jasmine.createSpy('reloadFromStorage').and.resolveTo(),
       setStatus: jasmine.createSpy('setStatus').and.resolveTo({ ok: true })

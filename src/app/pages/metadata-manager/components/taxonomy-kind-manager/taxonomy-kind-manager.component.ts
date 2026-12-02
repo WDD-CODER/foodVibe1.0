@@ -1,9 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal, viewChild } from '@angular/core'
+import { ChangeDetectionStrategy, Component, computed, ElementRef, inject, input, output, signal, viewChild } from '@angular/core'
 import { TranslationService } from '@services/translation.service'
 import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import { LucideAngularModule } from 'lucide-angular'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { UserService } from '@services/user.service'
+import { ConfirmModalService } from '@services/confirm-modal.service'
 import { InlineRenameFieldComponent } from 'src/app/shared/inline-rename-field/inline-rename-field.component'
 import { RowActionsMenuComponent } from 'src/app/shared/row-actions-menu/row-actions-menu.component'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
@@ -45,6 +46,7 @@ export interface TaxonomyRenameEvent {
 export class TaxonomyKindManagerComponent {
   //INJECTED
   protected readonly isLoggedIn = inject(UserService).isLoggedIn
+  private readonly confirmModal = inject(ConfirmModalService)
   private readonly translation = inject(TranslationService)
 
   //INPUTS
@@ -89,6 +91,28 @@ export class TaxonomyKindManagerComponent {
   protected readonly editingItem_ = signal<string | null>(null)
 
   private readonly itemMenu = viewChild.required(RowActionsMenuComponent)
+  private readonly newInput_ = viewChild<ElementRef<HTMLInputElement>>('newInput')
+  private readonly renameField_ = viewChild(InlineRenameFieldComponent, { read: ElementRef })
+
+  //LEAVING (plan 785)
+  /** True while the add field holds text that was not added, or the open rename field holds a new name. */
+  hasRealChanges(): boolean {
+    if (this.newInput_()?.nativeElement.value.trim()) return true
+    const item = this.editingItem_()
+    const field = (this.renameField_()?.nativeElement as HTMLElement | undefined)?.querySelector('input')
+    if (item === null || !field) return false
+    const text = field.value.trim()
+    return text !== '' && text !== this.renameValue()(item)
+  }
+
+  /** True = leave, false = stay; asks only while the card holds unsaved text. */
+  confirmLeave(): Promise<boolean> {
+    if (!this.hasRealChanges()) return Promise.resolve(true)
+    return this.confirmModal.open('unsaved_changes_confirm', {
+      variant: 'warning',
+      saveLabel: 'leave_without_saving'
+    })
+  }
 
   //CREATE
   protected onAdd(inputEl: HTMLInputElement): void {

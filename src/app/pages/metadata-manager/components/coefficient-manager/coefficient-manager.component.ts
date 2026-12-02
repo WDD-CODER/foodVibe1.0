@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, ElementRef, inject, signal } from '@angular/core'
+import { ChangeDetectionStrategy, Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core'
 import { LucideAngularModule } from 'lucide-angular'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
@@ -67,6 +67,10 @@ export class CoefficientManagerComponent {
   private readonly translation_ = inject(TranslationService)
   private readonly logging_ = inject(LoggingService)
   private readonly host_ = inject<ElementRef<HTMLElement>>(ElementRef)
+
+  // 2. VIEW CHILDREN
+  private readonly newName_ = viewChild<ElementRef<HTMLInputElement>>('newName')
+  private readonly newCoefficient_ = viewChild<ElementRef<HTMLInputElement>>('newCoef')
 
   // 4. SIGNALS & CONSTANTS
   protected readonly eventTypes_ = this.taxonomy_.terms('eventType')
@@ -163,7 +167,14 @@ export class CoefficientManagerComponent {
 
   /** For `pendingChangesGuard` (via the metadata page and the dashboard). */
   hasRealChanges(): boolean {
-    return this.isDirty()
+    return this.isDirty() || this.hasNewRowDraft()
+  }
+
+  /** Plan 785: the add row holds a name or an amount that was not added. */
+  private hasNewRowDraft(): boolean {
+    const name = this.newName_()?.nativeElement.value.trim() ?? ''
+    const amount = this.newCoefficient_()?.nativeElement.value.trim() ?? ''
+    return name !== '' || (amount !== '' && parseCoefficient(amount) !== 1)
   }
 
   // Delete
@@ -212,6 +223,18 @@ export class CoefficientManagerComponent {
     }
   }
 
+  /** «ביטול»: asks before the drafts are dropped (plan 783). */
+  async onCancel(): Promise<void> {
+    if (this.isDirty()) {
+      const leave = await this.confirmModal_.open('unsaved_changes_confirm', {
+        variant: 'warning',
+        saveLabel: 'leave_without_saving'
+      })
+      if (!leave) return
+    }
+    this.onDiscard()
+  }
+
   /** Forgets the drafts and puts the stored values back in the boxes. */
   onDiscard(): void {
     this.drafts_.set({})
@@ -224,22 +247,32 @@ export class CoefficientManagerComponent {
   }
 
   /**
-   * Asks before leaving with unsaved drafts: true = go on (saved or dropped), false = stay.
-   * The card's click-outside and the route guard can both ask for one click; they share one popup.
+   * Asks before leaving with unsaved work: true = go on (saved or dropped), false = stay. Changed rows are asked
+   * about first (they can be saved), then text left in the add row (plan 785).
    */
-  confirmLeave(): Promise<boolean> {
-    if (!this.isDirty()) return Promise.resolve(true)
+  async confirmLeave(): Promise<boolean> {
+    if (this.isDirty() && !(await this.confirmDrafts())) return false
+    if (!this.hasNewRowDraft()) return true
+    return this.confirmModal_.open('unsaved_changes_confirm', {
+      variant: 'warning',
+      saveLabel: 'leave_without_saving'
+    })
+  }
+
+  // UI handlers
+  /** Leaving the card asks about changed rows only; the add row waits for a real leave. */
+  onClickOutside(target: HTMLElement): void {
+    if (!this.isDirty() || this.isSaving_()) return
+    if (target.closest(POPUP_SELECTOR)) return
+    void this.confirmDrafts()
+  }
+
+  /** The card's click-outside and the route guard can both ask for one click; they share one popup. */
+  private confirmDrafts(): Promise<boolean> {
     this.leavePrompt_ ??= this.askLeave().finally(() => {
       this.leavePrompt_ = null
     })
     return this.leavePrompt_
-  }
-
-  // UI handlers
-  onClickOutside(target: HTMLElement): void {
-    if (!this.isDirty() || this.isSaving_()) return
-    if (target.closest(POPUP_SELECTOR)) return
-    void this.confirmLeave()
   }
 
   private async askLeave(): Promise<boolean> {

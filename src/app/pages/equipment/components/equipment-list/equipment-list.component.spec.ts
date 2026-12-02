@@ -63,6 +63,7 @@ describe('EquipmentListComponent', () => {
           provide: EquipmentDataService,
           useValue: {
             allEquipment_: mockEquipment,
+            loadState_: signal('ready'),
             saveEquipment: jasmine
               .createSpy('saveEquipment')
               .and.returnValue({ subscribe: (fn: () => void) => fn?.() }),

@@ -27,7 +27,7 @@ import {
   AbstractControl
 } from '@angular/forms'
 import { LucideAngularModule } from 'lucide-angular'
-import { ActivatedRoute, Router } from '@angular/router'
+import { ActivatedRoute } from '@angular/router'
 import { serverFieldErrors } from '@utils/server-refusal.util'
 
 import { ConversionService } from '@services/conversion.service'
@@ -139,7 +139,6 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
 
   private readonly fb_ = inject(FormBuilder)
   private readonly conversionService = inject(ConversionService)
-  private readonly router = inject(Router)
   private readonly route = inject(ActivatedRoute)
   private readonly returnTo_ = inject(ReturnToService)
   /** Plan 651: the id of the product this form just saved, handed back to the page that asked for it. */
@@ -909,18 +908,16 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
     return Object.keys(errors).length === 0
   }
 
+  /** Save and back return to the page that sent the person here, else to the product list (plans 651, 782). */
   protected onSubmit(): void {
     this.saveAndWait().then((saved) => {
       if (!saved) return
-      const back = this.returnUrl_()
-      if (back) this.router.navigate([back], this.savedId_ ? { queryParams: { addedProduct: this.savedId_ } } : {})
-      else this.router.navigate(['/inventory/list'])
+      void this.returnTo_.goBack(
+        this.route,
+        '/inventory/list',
+        this.savedId_ ? { queryParams: { addedProduct: this.savedId_ } } : undefined
+      )
     })
-  }
-
-  /** Plan 651: where to go after save or back — the page that sent the person here, else the product list. */
-  private returnUrl_(): string | null {
-    return this.returnTo_.safeUrl(this.route.snapshot?.queryParamMap?.get('returnUrl'))
   }
 
   /** For pendingChangesGuard: save and resolve true on success, false on failure. */
@@ -993,7 +990,7 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
   }
 
   protected onCancel(): void {
-    this.router.navigate([this.returnUrl_() ?? '/inventory/list'])
+    void this.returnTo_.goBack(this.route, '/inventory/list')
   }
 
   //DELETE

@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common'
 import { FormsModule } from '@angular/forms'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 import { ActivatedRoute, Router } from '@angular/router'
+import { ReturnToService } from '@services/return-to.service'
 import { RouterLink } from '@angular/router'
 import { LucideAngularModule } from 'lucide-angular'
 import { DateFieldComponent } from 'src/app/shared/date-field/date-field.component'
@@ -66,6 +67,7 @@ const StageFilterParam: ParamSerializer<string> = {
 export class MenuLibraryListComponent {
   private readonly router = inject(Router)
   private readonly route = inject(ActivatedRoute)
+  private readonly returnTo = inject(ReturnToService)
   private readonly menuEventData = inject(MenuEventDataService)
   private readonly confirmModal = inject(ConfirmModalService)
   protected readonly isLoggedIn = inject(UserService).isLoggedIn
@@ -127,6 +129,13 @@ export class MenuLibraryListComponent {
   }
 
   protected readonly events_ = this.menuEventData.allMenuEvents_
+
+  /** Only a load that worked may show events or the empty message (plan 779). */
+  protected readonly loadState = computed(() => this.menuEventData.loadState_())
+
+  protected onRetry(): void {
+    void this.menuEventData.retryLoad()
+  }
 
   protected readonly servingStyleOptions_: { value: string; label: string }[] = [
     { value: 'all', label: 'all' },
@@ -253,6 +262,11 @@ export class MenuLibraryListComponent {
   }
 
   protected closeInquiry(): void {
+    // Plan 782: an inquiry opened from another page returns there.
+    if (this.returnTo.backUrl(this.route, '')) {
+      void this.returnTo.goBack(this.route, '/menu-library')
+      return
+    }
     void this.router.navigate([], { relativeTo: this.route, queryParams: { new: null }, queryParamsHandling: 'merge' })
   }
 

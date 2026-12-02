@@ -54,7 +54,10 @@ describe('MenuLibraryListComponent stage filter', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideRouter([]),
-        { provide: MenuEventDataService, useValue: { allMenuEvents_: store.asReadonly() } },
+        {
+          provide: MenuEventDataService,
+          useValue: { allMenuEvents_: store.asReadonly(), loadState_: signal('ready') }
+        },
         { provide: UserService, useValue: { isLoggedIn: () => true, user_: signal(null), isOwner_: () => false } }
       ]
     }).compileComponents()

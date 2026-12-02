@@ -56,9 +56,9 @@ Reusable standalone components, modals, and list/table primitives used across pa
 | `quick-edit-product-panel/` | Quick edit product inline panel | QuickEditProductPanelComponent |
 | `rating-stars/` | Star rating control | RatingStarsComponent, StarState |
 | `restore-choice-modal/` | Restore from trash | RestoreChoiceModalComponent |
-| `row-actions-menu/` | Per-row actions menu | RowActionsMenuComponent |
+| `row-actions-menu/` | Per-row actions menu (placed by `followAnchor`; Escape returns the focus to its ⋮ or anchor) | RowActionsMenuComponent |
 | `scaling-chip/` | Recipe scaling chip | ScalingChipComponent |
-| `scrollable-dropdown/` | Scrollable dropdown | ScrollableDropdownComponent |
+| `scrollable-dropdown/` | Scrollable dropdown; opens straight down and scrolls into view (`revealBelow`) | ScrollableDropdownComponent |
 | `scroll-rail/` | Horizontal scroll strip with edge fades and arrow buttons; `centerChild(el)` glides a tapped chip to the middle | ScrollRailComponent |
 | `tooltip/` | The one hint box: `[appTooltip]` (hover and focus; a tap on a phone or a no-hover device; placed by `placeInViewport`), box looks from the global c-tooltip class | TooltipDirective, TooltipBoxComponent |
 | `scroll-area/` | A block that scrolls with no scrollbar and shows an arrow while there is more above or below (`maxBlockSize`) | ScrollAreaComponent |

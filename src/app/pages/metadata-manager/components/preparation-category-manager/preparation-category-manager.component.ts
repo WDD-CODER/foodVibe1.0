@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core'
+import { ChangeDetectionStrategy, Component, inject, OnInit, viewChild } from '@angular/core'
 import { PreparationRegistryService } from '@services/preparation-registry.service'
 import { KitchenStateService } from '@services/kitchen-state.service'
 import { RecipeDataService } from '@services/recipe-data.service'
@@ -38,6 +38,16 @@ export class PreparationCategoryManagerComponent implements OnInit {
   protected readonly translateKey = (key: string): string => this.translation.translate(key)
   protected readonly lockReason = (key: string): string | null =>
     this.canEdit(key) ? null : 'taxonomy_shared_admin_only'
+  private readonly card = viewChild(TaxonomyKindManagerComponent)
+
+  /** Plan 785: the card's unsaved add or rename text, for the page's leave check. */
+  hasRealChanges(): boolean {
+    return this.card()?.hasRealChanges() ?? false
+  }
+
+  confirmLeave(): Promise<boolean> {
+    return this.card()?.confirmLeave() ?? Promise.resolve(true)
+  }
 
   ngOnInit(): void {
     void this.prepRegistry.ensureLoaded()

@@ -69,6 +69,7 @@ src/app/pages/restaurant-menu/components/menu-dish-dialog/menu-dish-dialog.compo
 src/app/pages/restaurant-menu/dish-sales/components/return-reasons-dialog/return-reasons-dialog.component.html
 e2e/ui/780-1.spec.ts
 docs/brain/component-families.md
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
@@ -147,13 +148,13 @@ line or file this plan names was removed, renamed or rewritten).
 
 ## Atomic Sub-tasks
 
-- [ ] A1: Give the popup frame one close request that Cancel / X can use — add `requestClose(): Promise<void>` to
+- [x] A1: Give the popup frame one close request that Cancel / X can use — add `requestClose(): Promise<void>` to
   `ModalShellComponent` (public). It returns when `!dismissible()`; otherwise calls the existing private
   `requestDismiss_()`. `onEscape` / `onBackdropClick` keep their top-most check. Update the `hasChanges` doc comment:
   "Escape, a backdrop click, or `requestClose()` (the popup's Cancel / X) then asks …" and remove the sentence that
   Cancel never asks. Add the four spec cases from Done-when. —
   `src/app/shared/modal-shell/modal-shell.component.ts`, `src/app/shared/modal-shell/modal-shell.component.spec.ts`
-- [ ] A2: Point every Cancel / X of the 14 guarded popups at the frame — in each template add `#shell` on
+- [x] A2: Point every Cancel / X of the 14 guarded popups at the frame — in each template add `#shell` on
   `<app-modal-shell>` and change the Cancel / X `(click)` to `shell.requestClose()`. Keep `(dismissed)` as the one
   place that closes. Lines: `ai-recipe-modal.component.html` 13, 83 · `ai-product-modal.component.html` 13, 73, 225 ·
   `ai-menu-modal.component.html` 13, 69, 149 · `quick-add-product-modal.component.html` 184 ·
@@ -162,7 +163,7 @@ line or file this plan names was removed, renamed or rewritten).
   `decline-dialog.component.html` 32 · `new-request-dialog.component.html` 189 (not line 13: that link leaves for
   another page on purpose) · `menu-dish-dialog.component.html` 163 · `return-reasons-dialog.component.html` 55.
   A button that stays `[disabled]` while busy keeps it.
-- [ ] A3: Record the rule and the card — `docs/brain/component-families.md`, modal-shell family: add `requestClose()`
+- [x] A3: Record the rule and the card — `docs/brain/component-families.md`, modal-shell family: add `requestClose()`
   and "a popup's Cancel / X call `shell.requestClose()` (a child component injects the shell optionally); never the
   close handler directly — plan 780". Write `e2e/ui/780-1.spec.ts` (the [ui] card).
 
@@ -195,3 +196,17 @@ line or file this plan names was removed, renamed or rewritten).
 - split: Milestone 2 of the first draft moved to plan 783 (Human 2026-11-30).
 - decision: behaviour: the new-request dialog's "go to settings" link (html:13) leaves on purpose and does not ask —
   reverse: route it through `requestClose()` before navigating.
+- decision: removes: while a popup is busy (AI request, saving, AI fill) its Cancel / X now do nothing, where before
+  they closed it at once (ai-recipe, ai-product, ai-menu, quick-add product, unit creator, new request), because
+  `requestClose()` respects `dismissible` — reverse: let `requestClose()` emit `dismissed` while not dismissible.
+- decision: behaviour: `e2e/ui/780-1.spec.ts` opens quick add product from the recipe builder's ingredient search, not
+  the inventory list, whose add button opens the full product page (inventory-product-list.component.ts:591) —
+  reverse: point the test at another opener.
+- evidence: `scope-check.mjs --drift` → exit 0, `REALITY: clean`.
+- evidence: `pnpm run build` → exit 0 (budget and template warnings only).
+- evidence: `pnpm run lint` → exit 0, 0 errors, 71 warnings.
+- evidence: `pnpm run test:ci` → exit 0, `TOTAL: 3327 SUCCESS` (includes the four new `requestClose` cases).
+- evidence: `kit-checks.mjs` → first run exit 1 (`reuse-registry-missing-piece`), fixed in component-families.md,
+  then `KIT_CHECKS: ok (6 checks)`.
+- evidence: `log-query.mjs --since=plan-start --level=error` → exit 0, `SKIP: no database configured`.
+- `[ui]` `e2e/ui/780-1.spec.ts` written, not run (no running app or QA login in this folder).

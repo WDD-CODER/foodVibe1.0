@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core'
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop'
 import { ActivatedRoute, Router } from '@angular/router'
+import { ReturnToService } from '@services/return-to.service'
 import { LucideAngularModule } from 'lucide-angular'
 import { UserService } from '@services/user.service'
 import { EquipmentDataService } from '@services/equipment-data.service'
@@ -28,6 +29,7 @@ import { isoToLocalEpoch, todayIso } from 'src/app/core/utils/date-input.util'
 export class VenueDetailComponent implements OnInit {
   private readonly route = inject(ActivatedRoute)
   private readonly router = inject(Router)
+  private readonly returnTo = inject(ReturnToService)
   private readonly menuEventData = inject(MenuEventDataService)
   private readonly equipmentData = inject(EquipmentDataService)
   private readonly cloudinary = inject(CloudinaryService)
@@ -136,7 +138,7 @@ export class VenueDetailComponent implements OnInit {
 
   protected onEdit(): void {
     const id = this.venue_()?._id
-    if (id) this.router.navigate(['/venues/edit', id])
+    if (id) void this.returnTo.leaveFor(['/venues/edit', id], {})
   }
 
   /** Plan 698: uploads the picked video, then saves the venue with it first in the list. */

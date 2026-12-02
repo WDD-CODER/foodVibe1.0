@@ -214,7 +214,8 @@ describe('BusinessPerformanceComponent', () => {
     })
     await setup(stats({ cards: zero, funnel: STAGES.map((stage) => ({ stage, count: 0 })), upcoming: [] }))
     byId('create-first-inquiry')!.click()
-    expect(navigate).toHaveBeenCalledWith(['/menu-library'], { queryParams: { new: 'inquiry' } })
+    // Plan 782: the new-inquiry dialog gets the way back to the page the cards are on.
+    expect(navigate).toHaveBeenCalledWith(['/menu-library'], { queryParams: { new: 'inquiry', returnUrl: '/' } })
   })
 
   it('does not offer the first inquiry when there are events', async () => {

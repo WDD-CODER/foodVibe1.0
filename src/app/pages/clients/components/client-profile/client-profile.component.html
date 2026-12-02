@@ -231,8 +231,13 @@
 }
 
 @if (isEditOpen_()) {
-  <app-modal-shell size="md" titleKey="client_edit" (dismissed)="isEditOpen_.set(false)">
-    <app-client-form [client]="client_()" (saved)="onEdited()" (cancelled)="isEditOpen_.set(false)" />
+  <app-modal-shell
+    size="md"
+    titleKey="client_edit"
+    [hasChanges]="form.hasChanges()"
+    (dismissed)="isEditOpen_.set(false)"
+  >
+    <app-client-form #form [client]="client_()" (saved)="onEdited()" (cancelled)="isEditOpen_.set(false)" />
   </app-modal-shell>
 }
 

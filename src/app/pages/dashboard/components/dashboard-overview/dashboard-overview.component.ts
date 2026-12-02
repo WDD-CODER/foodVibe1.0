@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core'
 import { CommonModule } from '@angular/common'
 import { Router } from '@angular/router'
+import { ReturnToService } from '@services/return-to.service'
 import { LucideAngularModule } from 'lucide-angular'
 
 import { KitchenStateService } from '@services/kitchen-state.service'
@@ -86,6 +87,7 @@ export class DashboardOverviewComponent {
   private readonly recipeData = inject(RecipeDataService)
   private readonly dishData = inject(DishDataService)
   private readonly router = inject(Router)
+  private readonly returnTo = inject(ReturnToService)
   private readonly activityLog = inject(ActivityLogService)
   private readonly translation = inject(TranslationService)
   private readonly businessService = inject(BusinessService)
@@ -185,7 +187,7 @@ export class DashboardOverviewComponent {
   }
 
   protected goToAddProduct(): void {
-    void this.router.navigate(['/inventory', 'add'])
+    void this.returnTo.leaveFor(['/inventory', 'add'], {})
   }
 
   protected goToRecipeBook(): void {

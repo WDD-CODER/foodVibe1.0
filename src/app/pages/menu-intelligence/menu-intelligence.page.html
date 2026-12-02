@@ -57,7 +57,7 @@
                 {{ ((form_.value.eventType ?? '') | translatePipe) || ('menu_event_type' | translatePipe) }}
               </button>
               @if (isEventTypeDropdownOpen_()) {
-              <div class="event-type-dropdown">
+              <div class="event-type-dropdown" #eventTypePanel>
                 <app-search-combobox
                   class="event-type-search"
                   variant="plain"

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core'
+import { ChangeDetectionStrategy, Component, computed, inject, signal, viewChild } from '@angular/core'
 import { toSignal } from '@angular/core/rxjs-interop'
 import { DatePipe } from '@angular/common'
 import { ActivatedRoute, Router, RouterLink } from '@angular/router'
@@ -83,6 +83,7 @@ export class ClientProfileComponent {
   private readonly id_ = toSignal(this.route.paramMap.pipe(map((p) => p.get('id') ?? '')), { initialValue: '' })
 
   protected readonly isEditOpen_ = signal(false)
+  private readonly editForm_ = viewChild(ClientFormComponent)
   protected readonly isInquiryOpen_ = signal(false)
   protected readonly isMergeOpen_ = signal(false)
   protected readonly isReasonOpen_ = signal(false)
@@ -140,6 +141,11 @@ export class ClientProfileComponent {
   }
 
   // --- edit details
+  /** For `pendingChangesGuard` on the route: the open edit popup holds a change. */
+  hasRealChanges(): boolean {
+    return this.isEditOpen_() && (this.editForm_()?.hasChanges() ?? false)
+  }
+
   protected onEdited(): void {
     this.isEditOpen_.set(false)
     this.userMsg.onSetSuccessMsg(this.translation.translate('client_saved'))

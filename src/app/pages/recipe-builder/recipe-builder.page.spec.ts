@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { ApplicationRef, WritableSignal } from '@angular/core'
-import { ActivatedRoute } from '@angular/router'
+import { ActivatedRoute, Router } from '@angular/router'
+import { ReturnToService } from '@services/return-to.service'
 import { FormGroup } from '@angular/forms'
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
@@ -114,6 +115,42 @@ describe('RecipeBuilderComponent', () => {
       })
       await createPage()
       expect(component.hasRealChanges()).toBeTrue()
+    })
+  })
+
+  describe('plan 782: the work is kept while a product is edited', () => {
+    type Leaving = { onEditProduct(id: string): void }
+
+    /** Types a name, leaves for the product edit, and closes the page. */
+    async function typeAndLeave(): Promise<void> {
+      await createPage()
+      component.ingredientsArray.at(0).get('nameHebrew')?.setValue('מלח ים')
+      ;(component as unknown as Leaving).onEditProduct('p1')
+      fixture.destroy()
+    }
+
+    it('leaves for the full edit with the way back', async () => {
+      const leaveFor = spyOn(TestBed.inject(ReturnToService), 'leaveFor').and.resolveTo(true)
+      await typeAndLeave()
+      expect(leaveFor).toHaveBeenCalledWith(['/inventory/edit', 'p1'], jasmine.anything())
+    })
+
+    it('puts the typed work back once, as an unsaved change', async () => {
+      const router = TestBed.inject(Router)
+      spyOn(router, 'navigate').and.resolveTo(true)
+      const url = spyOnProperty(router, 'url').and.returnValue('/recipe-builder')
+      await typeAndLeave()
+
+      // The product form comes back with the saved product's id in the URL.
+      url.and.returnValue('/recipe-builder?addedProduct=p1')
+      await createPage()
+      expect(component.ingredientsArray.at(0).get('nameHebrew')?.value).toBe('מלח ים')
+      expect(component.hasRealChanges()).toBeTrue()
+      fixture.destroy()
+
+      await createPage()
+      expect(component.ingredientsArray.at(0).get('nameHebrew')?.value).toBe('')
+      expect(component.hasRealChanges()).toBeFalse()
     })
   })
 

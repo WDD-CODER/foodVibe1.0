@@ -68,7 +68,7 @@ describe('DashboardOverviewComponent', () => {
     mockIsOwner = signal(false)
     mockBusiness = signal<Business | null>(null)
 
-    mockRouter = jasmine.createSpyObj('Router', ['navigate'])
+    mockRouter = jasmine.createSpyObj('Router', ['navigate'], { url: '/dashboard' })
     mockLoadSetupStatus = jasmine
       .createSpy('loadSetupStatus')
       .and.returnValue(Promise.resolve({ pricedProducts: 0, suppliers: 0, recipes: 0, events: 0, staff: 0 }))
@@ -242,7 +242,10 @@ describe('DashboardOverviewComponent', () => {
   it('should navigate to /inventory/add on goToAddProduct', () => {
     fixture.detectChanges()
     fixture.debugElement.query(By.css('[data-testid="btn-add-product"]')).nativeElement.click()
-    expect(mockRouter.navigate).toHaveBeenCalledWith(['/inventory', 'add'])
+    // Plan 782: the product form gets the way back to the dashboard.
+    expect(mockRouter.navigate).toHaveBeenCalledWith(['/inventory', 'add'], {
+      queryParams: { returnUrl: '/dashboard' }
+    })
   })
 
   it('should navigate to /recipe-book on goToRecipeBook', () => {

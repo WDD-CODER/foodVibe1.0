@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
+import { By } from '@angular/platform-browser'
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { ModalShellComponent, ModalShellSize } from './modal-shell.component'
@@ -17,6 +18,7 @@ import { ConfirmModalService } from '@services/confirm-modal.service'
         [titleKey]="'cancel'"
         [dismissible]="dismissible_()"
         [hasChanges]="hasChanges_()"
+        [saveAndClose]="saveAndClose_()"
         [zIndex]="zIndex_()"
         [topLayer]="topLayer_()"
         (dismissed)="onDismissed()"
@@ -59,6 +61,7 @@ class HostComponent {
   readonly size_ = signal<ModalShellSize>('sm')
   readonly dismissible_ = signal(true)
   readonly hasChanges_ = signal(false)
+  readonly saveAndClose_ = signal<(() => Promise<boolean>) | null>(null)
   readonly zIndex_ = signal<number | string | null>(null)
   readonly topLayer_ = signal(false)
   readonly dismissed_ = signal(0)
@@ -221,6 +224,66 @@ describe('ModalShellComponent', () => {
       await settle()
       expect(askSpy).not.toHaveBeenCalled()
       expect(host.dismissed_()).toBe(1)
+    })
+  })
+
+  describe('requestClose (plan 780: the popup Cancel / X)', () => {
+    let askSpy: jasmine.Spy
+    let askThreeSpy: jasmine.Spy
+
+    const shell = () =>
+      fixture.debugElement.query(By.directive(ModalShellComponent)).componentInstance as ModalShellComponent
+
+    beforeEach(() => {
+      const confirmModal = TestBed.inject(ConfirmModalService)
+      askSpy = spyOn(confirmModal, 'open').and.resolveTo(false)
+      askThreeSpy = spyOn(confirmModal, 'openTernary').and.resolveTo('cancel')
+    })
+
+    it('without edits emits dismissed at once and never asks', () => {
+      void shell().requestClose()
+      expect(askSpy).not.toHaveBeenCalled()
+      expect(host.dismissed_()).toBe(1)
+    })
+
+    it('with edits asks, stays open on "stay" and emits dismissed on "leave"', async () => {
+      host.hasChanges_.set(true)
+      fixture.detectChanges()
+      await shell().requestClose()
+      expect(askSpy).toHaveBeenCalledOnceWith('unsaved_changes_confirm', {
+        variant: 'warning',
+        saveLabel: 'leave_without_saving'
+      })
+      expect(host.dismissed_()).toBe(0)
+      askSpy.and.resolveTo(true)
+      await shell().requestClose()
+      expect(host.dismissed_()).toBe(1)
+    })
+
+    it('does nothing while not dismissible', async () => {
+      host.hasChanges_.set(true)
+      host.dismissible_.set(false)
+      fixture.detectChanges()
+      await shell().requestClose()
+      expect(askSpy).not.toHaveBeenCalled()
+      expect(host.dismissed_()).toBe(0)
+    })
+
+    it('with saveAndClose offers the third button and saves instead of emitting dismissed', async () => {
+      const save = jasmine.createSpy('save').and.resolveTo(true)
+      askThreeSpy.and.resolveTo('save')
+      host.hasChanges_.set(true)
+      host.saveAndClose_.set(save)
+      fixture.detectChanges()
+      await shell().requestClose()
+      expect(askThreeSpy).toHaveBeenCalledOnceWith('unsaved_changes_confirm', {
+        variant: 'warning',
+        saveLabel: 'leave_without_saving',
+        saveButtonLabel: 'save_and_leave'
+      })
+      expect(askSpy).not.toHaveBeenCalled()
+      expect(save).toHaveBeenCalledTimes(1)
+      expect(host.dismissed_()).toBe(0)
     })
   })
 

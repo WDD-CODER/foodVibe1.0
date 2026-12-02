@@ -1,7 +1,9 @@
 <app-modal-shell
+  #shell
   size="md"
   [titleKey]="adding_() ? 'client_new' : 'new_inquiry'"
   [dismissible]="!isSaving_()"
+  [hasChanges]="!adding_() && hasChanges_()"
   (dismissed)="onDismissed()"
 >
   <div class="c-modal-body">
@@ -81,7 +83,7 @@
   </div>
   @if (!adding_()) {
     <div class="c-modal-actions">
-      <button type="button" class="c-btn-ghost" (click)="cancelled.emit()">{{ 'cancel' | translatePipe }}</button>
+      <button type="button" class="c-btn-ghost" (click)="shell.requestClose()">{{ 'cancel' | translatePipe }}</button>
       <button type="button" class="c-btn-primary" [disabled]="isSaving_()" (click)="onSave()">
         {{ 'save' | translatePipe }}
       </button>

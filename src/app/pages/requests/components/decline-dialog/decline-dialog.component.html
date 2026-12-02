@@ -1,4 +1,4 @@
-<app-modal-shell size="sm" titleKey="rq_decline" [hasChanges]="dirty_()" (dismissed)="onClose()">
+<app-modal-shell #shell size="sm" titleKey="rq_decline" [hasChanges]="dirty_()" (dismissed)="onClose()">
   <div class="c-modal-body">
     <app-form-field
       label="rq_decline_reason"
@@ -29,7 +29,7 @@
     </app-form-field>
   </div>
   <div class="c-modal-actions">
-    <button type="button" class="c-btn-ghost" (click)="onClose()">{{ 'cancel' | translatePipe }}</button>
+    <button type="button" class="c-btn-ghost" (click)="shell.requestClose()">{{ 'cancel' | translatePipe }}</button>
     <button type="button" class="c-btn-primary" data-testid="decline-submit" (click)="onSubmit()">
       {{ 'rq_decline' | translatePipe }}
     </button>

@@ -453,7 +453,7 @@
   border-color: transparent;
 }
 
-// Export / more-actions menu, anchored to its trigger's physical left edge.
+// Export / more-actions menu: a top-layer popover beside its trigger, placed in viewport px by `followAnchor`.
 .cv-menu-wrap {
   position: relative;
 }
@@ -465,10 +465,10 @@
 }
 
 .cv-menu {
-  position: absolute;
-  inset-block-start: calc(100% + var(--space-2));
-  inset-inline-end: 0; // anchored to the trigger at the inline-end edge (left in RTL)
+  position: fixed;
+  inset: auto; // with `margin: 0` below, undoes the user-agent popover box
   z-index: 40;
+  margin: 0;
 
   inline-size: 300px;
   max-inline-size: calc(100vw - 2 * var(--space-4));

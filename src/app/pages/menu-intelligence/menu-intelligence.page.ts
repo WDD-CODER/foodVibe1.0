@@ -1,16 +1,21 @@
 import {
+  afterNextRender,
   AfterViewInit,
   ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
   effect,
+  ElementRef,
   inject,
+  Injector,
   OnDestroy,
   OnInit,
   signal,
-  untracked
+  untracked,
+  viewChild
 } from '@angular/core'
+import { revealBelow } from '@utils/viewport-placement.util'
 import { DateFieldComponent } from 'src/app/shared/date-field/date-field.component'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 import { CommonModule, DOCUMENT, Location } from '@angular/common'
@@ -32,6 +37,7 @@ import {
 import { KitchenStateService } from '@services/kitchen-state.service'
 import { MenuEventDataService } from '@services/menu-event-data.service'
 import { MenuIntelligenceService } from '@services/menu-intelligence.service'
+import { ReturnToService } from '@services/return-to.service'
 import { UserMsgService } from '@services/user-msg.service'
 import { AddItemModalService } from '@services/add-item-modal.service'
 import { MetadataRegistryService } from '@services/metadata-registry.service'
@@ -179,6 +185,9 @@ export class MenuIntelligencePage implements AfterViewInit, OnInit, OnDestroy {
   private readonly business_ = inject(BusinessService)
   private readonly document_ = inject(DOCUMENT)
   private readonly location_ = inject(Location)
+  private readonly returnTo_ = inject(ReturnToService)
+  private readonly injector_ = inject(Injector)
+  private readonly eventTypePanel_ = viewChild<ElementRef<HTMLElement>>('eventTypePanel')
 
   /** Bumped when form value changes so footer computeds re-run (form is not a signal). */
   private readonly formValueVersion_ = signal(0)
@@ -469,6 +478,14 @@ export class MenuIntelligencePage implements AfterViewInit, OnInit, OnDestroy {
     this.isEventTypeDropdownOpen_.set(true)
     this.startEditField('event_type')
     setTimeout(() => document.getElementById('menu-focus-event_type_search')?.focus(), 50)
+    afterNextRender(
+      () => {
+        const panel = this.eventTypePanel_()?.nativeElement
+        // The list stays under the chip; the page scrolls so all of it shows.
+        if (panel) revealBelow(panel, panel.querySelector<HTMLElement>('.c-dropdown__list') ?? panel)
+      },
+      { injector: this.injector_ }
+    )
   }
 
   protected closeEventTypeDropdown(): void {
@@ -955,11 +972,17 @@ export class MenuIntelligencePage implements AfterViewInit, OnInit, OnDestroy {
         saved = await this.saveAndWait()
       })
       if (!saved) return
-      // A menu saved here for the first time: "back" from the designer returns to it, not to an empty one.
-      const id = this.editingId_()
-      if (id && !this.route.snapshot.paramMap.get('id')) this.location_.replaceState(`/menu-intelligence/${id}`)
     }
-    await this.router.navigate(design ? ['/menu-design', design._id] : ['/menu-design'])
+    // A menu saved here for the first time: "back" from the designer returns to it, not to an empty one.
+    const id = this.editingId_()
+    const savedHereUrl = id && !this.route.snapshot.paramMap.get('id') ? `/menu-intelligence/${id}` : null
+    if (savedHereUrl) this.location_.replaceState(savedHereUrl)
+    // Plan 782: the designer's save, cancel and back return to this menu; it is saved, so nothing is asked.
+    // The router does not see `replaceState`, so a first save names its own return address.
+    await this.returnTo_.leaveFor(
+      design ? ['/menu-design', design._id] : ['/menu-design'],
+      savedHereUrl ? { queryParams: { returnUrl: savedHereUrl } } : {}
+    )
   }
 
   protected toggleExportSheet(): void {

@@ -5,6 +5,7 @@ import { LucideAngularModule } from 'lucide-angular'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { BusinessStatsService } from '@services/business-stats.service'
 import { LoggingService } from '@services/logging.service'
+import { ReturnToService } from '@services/return-to.service'
 import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
 import { UserService } from '@services/user.service'
@@ -44,6 +45,7 @@ export class BusinessPerformanceComponent {
   // 1. INJECTED
   private readonly stats = inject(BusinessStatsService)
   private readonly router = inject(Router)
+  private readonly returnTo = inject(ReturnToService)
   private readonly translation = inject(TranslationService)
   private readonly logging = inject(LoggingService)
   private readonly userMsg = inject(UserMsgService)
@@ -152,7 +154,7 @@ export class BusinessPerformanceComponent {
   }
 
   protected createFirstInquiry(): void {
-    void this.router.navigate(['/menu-library'], { queryParams: { new: 'inquiry' } })
+    void this.returnTo.leaveFor(['/menu-library'], { queryParams: { new: 'inquiry' } })
   }
 
   protected stageKey(stage: string | null): string {

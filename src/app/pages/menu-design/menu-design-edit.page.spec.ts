@@ -74,7 +74,7 @@ describe('MenuDesignEditPage', () => {
         }
       ]
     }).compileComponents()
-    navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true)
+    navigate = spyOn(TestBed.inject(Router), 'navigateByUrl').and.resolveTo(true)
     fixture = TestBed.createComponent(MenuDesignEditPage)
     page = fixture.componentInstance
     fixture.detectChanges()
@@ -143,7 +143,7 @@ describe('MenuDesignEditPage', () => {
     )
     expect(data.updateDesign).not.toHaveBeenCalled()
     expect(userMsg.onSetSuccessMsg).toHaveBeenCalledWith('menu_design_saved')
-    expect(navigate).toHaveBeenCalledWith(['/menu-design'])
+    expect(navigate).toHaveBeenCalledWith('/menu-design', {})
     expect(page.hasRealChanges()).toBeFalse()
   })
 
@@ -196,7 +196,13 @@ describe('MenuDesignEditPage', () => {
   it('cancel goes back to the list', async () => {
     await open({ id: 'd1' })
     el('[data-testid="menu-design-cancel"]').click()
-    expect(navigate).toHaveBeenCalledWith(['/menu-design'])
+    expect(navigate).toHaveBeenCalledWith('/menu-design', {})
+  })
+
+  it('cancel goes back to the menu that opened the designer (plan 782)', async () => {
+    await open({ id: 'd1' }, { returnUrl: '/menu-intelligence/m1' })
+    el('[data-testid="menu-design-cancel"]').click()
+    expect(navigate).toHaveBeenCalledWith('/menu-intelligence/m1', {})
   })
 
   it('a failed load shows the error with a retry that fills the page', async () => {
