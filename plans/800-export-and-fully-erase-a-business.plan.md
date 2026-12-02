@@ -53,6 +53,12 @@ server/test/file-store.test.js
 server/test/erase-client.test.js
 server/breadcrumbs.md
 docs/security-go-live.md
+server/test/admin-business-delete.test.js
+server/test/ai-invoice-read.test.js
+server/test/ai-voice-transcribe.test.js
+server/test/files-route.test.js
+server/test/retention.test.js
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
