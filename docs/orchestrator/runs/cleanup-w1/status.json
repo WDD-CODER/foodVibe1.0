@@ -1236,6 +1236,89 @@
         }
       ],
       "checkedHead": "8f4586c458191b0564896133e597ac86caeaa938"
+    },
+    "804": {
+      "nnn": "804",
+      "title": "Dropdowns close on an outside click, and the quick edit prices every marked supplier",
+      "branch": "feat/804-dropdowns-close-outside-quick",
+      "state": "parked",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-02T07:38:53.173Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-02T08:04:30.101Z"
+        }
+      },
+      "humanItems": [
+        "Quick edit (popup and inline in a recipe row): add a supplier from the search · its chip turns active",
+        "Open any dropdown in the app (product form, recipe builder, stock count, a popup) and click outside it · it"
+      ],
+      "history": [
+        {
+          "at": "2026-12-02T07:38:53.009Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T07:38:53.175Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T07:55:11.758Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T08:04:13.516Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T08:04:30.103Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T08:04:53.263Z",
+          "state": "parked",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 12.4,
+      "sha": "3c09ce297c9be636e908f2081a99600711556326",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 974.7,
+          "tokens": {
+            "input": 2260660,
+            "output": 27656
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 19.6,
+          "tokens": {
+            "input": 74810,
+            "output": 1321
+          },
+          "exit": 0
+        }
+      ],
+      "reason": "the plan stopped with an error: EPERM, Permission denied: \\\\?\\C:\\coding projects\\Cursor\\foodVibe1.0-orch-review-cleanup-w1-804 '\\\\?\\C:\\coding projects\\Cursor\\foodVibe1.0-orch-review-cleanup-w1-804'"
     }
   },
   "notes": [
@@ -1571,12 +1654,27 @@
     {
       "at": "2026-12-01T16:02:57.000Z",
       "text": "FINAL: same tree as plan 787's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch"
+    },
+    {
+      "at": "2026-12-02T07:36:14.303Z",
+      "plan": "804",
+      "text": "decided without the Human: plan file copied: plans/804-dropdowns-close-outside-quick-edit-multi-mark.plan.md was on main but not on orch/cleanup-w1: the run copied it there (one commit) instead of asking"
+    },
+    {
+      "at": "2026-12-02T07:38:52.834Z",
+      "plan": "804",
+      "text": "the folder foodVibe1.0-orch-cleanup-w1-804 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-02T07:55:08.038Z",
+      "plan": "804",
+      "text": "builder left undone (round 0): [ui] 804-1: written, not run; [ui] 804-2: written, not run; [human] quick edit and dropdown checks left for the Human"
     }
   ],
-  "attempts": 4,
+  "attempts": 5,
   "phase": "finished",
-  "freeDiskGb": 13.6,
-  "updatedAt": "2026-12-01T16:02:59.261Z",
+  "freeDiskGb": 12.4,
+  "updatedAt": "2026-12-02T08:04:56.808Z",
   "selfDecided": [
     {
       "plan": "779",
@@ -1657,6 +1755,14 @@
       "why": "the plan was saved after the run branch was cut",
       "undo": "nothing to undo: the same file as on main",
       "at": "2026-12-01T15:32:31.111Z"
+    },
+    {
+      "plan": "804",
+      "kind": "plan file copied",
+      "what": "plans/804-dropdowns-close-outside-quick-edit-multi-mark.plan.md was on main but not on orch/cleanup-w1: the run copied it there (one commit) instead of asking",
+      "why": "the plan was saved after the run branch was cut",
+      "undo": "nothing to undo: the same file as on main",
+      "at": "2026-12-02T07:36:14.074Z"
     }
   ],
   "decisions": [
@@ -2543,14 +2649,59 @@
       "confidence": null,
       "rec": "",
       "why": ""
+    },
+    {
+      "id": "D69",
+      "plan": "804",
+      "type": "behaviour",
+      "text": "behaviour: the click-outside directive now fires on pointerdown instead of click, so every page that uses it (about 20 call sites) closes on press, not on release — reverse: switch the listener in click-out-side.ts back to click",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D70",
+      "plan": "804",
+      "type": "behaviour",
+      "text": "behaviour: search-combobox and client-picker closeOnOutsideClick now default to true so every dropdown closes on an outside press — reverse: set the defaults back to false",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D71",
+      "plan": "804",
+      "type": "behaviour",
+      "text": "behaviour: the supplier search input width is the longer of the typed text and the placeholder, in ch units, capped at the panel width — reverse: restore flex: 1 and min-width: 6rem in chip-search-dropdown.component.scss",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D72",
+      "plan": "804",
+      "type": "seen",
+      "text": "seen: the 804-1 and 804-2 selectors (.warning-badge, the base-unit field lookup, app-header click) are unverified because the specs were not run; the browser run may need selector fixes",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
     }
   ],
-  "finishedAt": "2026-12-01T16:02:59.260Z",
-  "finalGate": {
-    "ok": true,
-    "command": null,
-    "at": "2026-12-01T16:02:59.261Z",
-    "attempt": 1,
-    "blamed": []
-  }
+  "finishedAt": "2026-12-02T08:04:56.806Z"
 }
