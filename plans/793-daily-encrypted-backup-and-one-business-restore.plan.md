@@ -47,6 +47,8 @@ server/scripts/lib/backup-retention.js
 server/test/backup-retention.test.js
 server/test/backup-crypto.test.js
 server/test/business-slice.test.js
+docs/brain/component-families.md
+docs/brain/inventory.md
 ```
 
 ## Read Scope
@@ -170,3 +172,4 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - bson and mongodb are not direct dependencies of server/ (pnpm strict), so plain node cannot require them; the scripts take EJSON and MongoClient from the driver mongoose carries (`mongoose.mongo`). This also fixes the existing db-backup.js plain mode under pnpm.
 - behaviour: a collection with rows but no businessId is skipped as unknown; empty collections are not reported — reverse: edit business-slice.js
 - Evidence: vitest 3 files, 15 tests pass; db-backup --verify round trip OK, wrong passphrase refused; kit-manifest-check ok; breadcrumbs-check clean; pnpm run build exit 0.
+- scope extended: docs/brain/component-families.md, docs/brain/inventory.md — the four rung-4 reuse rows need family headings; inventory regenerated (kit-checks finding gate-1). kit-checks now passes.
