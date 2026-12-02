@@ -15,7 +15,9 @@
         <li class="c-list-row" role="listitem">
           <div class="c-list-body-cell user-info">
             <span class="user-name">{{ user.name }}</span>
-            <span class="user-email">{{ user.email }}</span>
+            @if (shownEmail(user)) {
+              <span class="user-email">{{ shownEmail(user) }}</span>
+            }
             @if (user.businessName) {
               <span class="user-business">{{ user.businessName }}</span>
             }

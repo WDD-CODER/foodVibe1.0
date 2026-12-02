@@ -300,4 +300,21 @@ describe('UserManagementComponent', () => {
     fixture.detectChanges()
     expect((fixture.nativeElement as HTMLElement).querySelector('app-empty-state')).not.toBeNull()
   })
+
+  // Plan 813
+  it('a staff address ending in @staff.foodvibe.invalid is not shown', () => {
+    component['users_'].set([{ ...STAFF, email: 'abc123@staff.foodvibe.invalid' }])
+    fixture.detectChanges()
+    const info = (fixture.nativeElement as HTMLElement).querySelector('.c-list-row .user-info')!
+    expect(info.querySelector('.user-email')).toBeNull()
+    expect(info.textContent).not.toContain('staff.foodvibe.invalid')
+    expect(info.querySelector('.user-name')?.textContent).toContain('sam')
+    expect(info.querySelector('.user-business')?.textContent).toContain('מטבח בדיקה')
+  })
+
+  it('a real email is still shown', () => {
+    component['users_'].set([STAFF])
+    fixture.detectChanges()
+    expect((fixture.nativeElement as HTMLElement).querySelector('.user-info .user-email')?.textContent).toContain('s@x')
+  })
 })
