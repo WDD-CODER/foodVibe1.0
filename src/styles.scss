@@ -1485,6 +1485,11 @@ textarea.c-input {
   grid-template-columns: repeat(3, 1fr);
 
   gap: 1rem 1.25rem;
+
+  /* On a phone three columns leave each field about 90px: two columns keep names and lists readable. */
+  @media (max-width: $break-phone-max) {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 
 .inline-edit-field {

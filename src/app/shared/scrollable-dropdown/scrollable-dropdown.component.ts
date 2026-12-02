@@ -46,8 +46,12 @@ export class ScrollableDropdownComponent {
     // The list opens straight down; the page or the popup scrolls so all of it shows. Two frames later, so a
     // popup that re-places itself when it grows (a ResizeObserver, after the first frame) has settled.
     const measure = (): void => {
-      const row = this.list_().nativeElement.firstElementChild
-      const rowPx = row ? row.getBoundingClientRect().height : 0
+      // The shortest of the first rows is one line: a long name that wraps must not make "five rows" taller.
+      const heights = Array.from(this.list_().nativeElement.children)
+        .slice(0, 10)
+        .map((el) => el.getBoundingClientRect().height)
+        .filter((h) => h > 0)
+      const rowPx = heights.length ? Math.min(...heights) : 0
       if (rowPx > 0) this.fiveRows_.set(Math.round(rowPx * DROPDOWN_MAX_ROWS))
     }
     afterNextRender(() => {
