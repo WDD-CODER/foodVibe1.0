@@ -950,3 +950,9 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A4: Let the platform admin see scans and their tokens apart from regular calls, per business per month
 - [ ] A5: Prove it with tests
 - [ ] A6: Show three different toasts for the three refusals
+
+### Plan 804 — Dropdowns close on an outside click, and the quick edit prices every marked supplier
+
+- [ ] A1: Make every dropdown close on a click outside it, also inside popups
+- [ ] A2: Let the quick edit mark several suppliers and save the price to all of them
+- [ ] A3: Make the supplier search field as wide as its text
