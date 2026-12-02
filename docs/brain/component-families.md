@@ -946,3 +946,11 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Pieces: business-data.js, export-business.js, erase-business.js.
 - When: a pilot business leaves and asks for its data (terms 12.2) or for erasure (terms 12.3). Run by the platform admin from a terminal; dry run first.
 - Known copies: none.
+
+### server-monitor — one machine-token count for the uptime workflow (plan 794)
+
+- Status: stable — plan 794
+- Use: `server/routes/monitor.js` — `GET /api/v1/monitor/errors?minutes=` behind `X-Monitor-Token` (`MONITOR_TOKEN`, 32+ characters, else 404); returns only `{ windowMinutes, errors }`.
+- Pieces: monitor.js.
+- When: an operator-only number for a scheduled job (`.github/workflows/uptime.yml`); never user data.
+- Known copies: none.
