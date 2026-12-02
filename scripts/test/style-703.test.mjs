@@ -36,9 +36,11 @@ test('src/styles.scss above the marker is the base file minus the sheet rules pl
   // right before origin/main. origin/main is the fallback.
   let base
   let lastError = 'no base ref'
-  for (const ref of ['origin/orch/rs-modals', 'origin/orch/rs-style', 'origin/chore/restaurant-staging', 'origin/main']) {
+  // After the merge of main into this branch (plan 757 follow-up) the base is the merge result itself: the part above the marker
+  // must not change from the commit 37efe564 on. The older refs stay as the fallback when that commit is not in the clone.
+  for (const ref of ['pin:37efe564', 'origin/orch/rs-modals', 'origin/orch/rs-style', 'origin/chore/restaurant-staging', 'origin/main']) {
     try {
-      const mb = execFileSync('git', ['merge-base', 'HEAD', ref], { encoding: 'utf8' }).trim()
+      const mb = ref.startsWith('pin:') ? ref.slice(4) : execFileSync('git', ['merge-base', 'HEAD', ref], { encoding: 'utf8' }).trim()
       base = execFileSync('git', ['show', `${mb}:src/styles.scss`], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
       break
     } catch (e) {
