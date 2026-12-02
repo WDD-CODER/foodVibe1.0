@@ -159,7 +159,7 @@ These are the plan's milestones. A Worker does them in order and ticks each one 
   - Tests:
     - `server/test/require-image-ai.test.js` covers off, missing, on and a DB error;
     - `server/test/gemini-client-image-off.test.js` covers no `fetch` without `imageAllowed`;
-    - extend `menu-design-from-image.test.js` and `menu-design-from-words.test.js`: the existing success cases set `imageAiEnabled: true` on the test user; the new off case asserts 403, no fetch and `aiCallsUsed` unchanged.
+    - extend `server/test/menu-design-from-image.test.js` and `server/test/menu-design-from-words.test.js`: the existing success cases set `imageAiEnabled: true` on the test user; the new off case asserts 403, no fetch and `aiCallsUsed` unchanged.
   - Add the middleware to `server/breadcrumbs.md`.
   - Files: `server/middleware/require-image-ai.js`, `server/routes/ai/menu-design.js`, `server/services/gemini-client.js`, `server/scripts/menu-background-trial.js`, `server/models/user.model.js`, `server/test/**` (the four files in scope), `server/breadcrumbs.md`.
 - [ ] A2: Let the platform admin turn pictures on or off for one user.
