@@ -121,6 +121,46 @@ Since plan 788, a user whose stored password is the old unsalted SHA-256 is upgr
     node server/scripts/count-legacy-password-hashes.js --target=local
     node server/scripts/count-legacy-password-hashes.js --target=atlas --confirm-host=<host>
 
+### Backup and restore drill
+The database is on the Atlas free tier, which has no built-in backups. Plan 793 adds a nightly encrypted copy and a way to bring back one business.
+
+**Where backups live.** The workflow `db-backup` (every night 01:17 UTC) writes one encrypted `.fvbak` file and stores it as a release (`daily-<date>`, plus `weekly-<date>` on Sundays) in a separate PRIVATE backups repository. The job keeps 14 daily and 8 weekly releases and deletes older ones. This repository is public, so its Actions artifacts and run logs are readable by anyone: backups are never artifacts, and the log shows only collection names with counts and sizes — nothing from the dump may ever appear in it.
+
+#### A. One-time setup
+1. Create a PRIVATE GitHub repository that holds only backups (no code).
+2. Create a fine-grained personal access token limited to that one repository, with Contents: read and write, and nothing else.
+3. Atlas: create a new database user with the built-in `read` role on the live database only. Its connection string is `BACKUP_MONGO_URI`.
+4. Invent a passphrase of 20+ characters. Save it in the password manager AND one offline place. If it is lost, every backup is unreadable.
+5. In this repository: Settings → Secrets and variables → Actions. Secrets: `BACKUP_REPO_TOKEN`, `BACKUP_MONGO_URI`, `BACKUP_PASSPHRASE`. Variable: `BACKUP_REPO` as `owner/name`.
+6. Settings → Notifications → Actions → "Send notifications for failed workflows only", with a verified email.
+7. Run the workflow by hand (Actions → db-backup → Run workflow): once normally (green; one release `daily-<date>` with one `.fvbak` that is not readable as text), once with one secret removed (it fails at the first step naming the secret; put it back), once with "Simulate a failure" ticked (the failure email arrives within minutes).
+8. To check on the day, and write the numbers here: (a) the size limit for one release asset (GitHub documents 2 GiB per file) against the first run's file size; (b) GitHub switches off scheduled workflows after 60 days without repository activity in a public repository — ordinary pushes and the other scheduled workflows count; check the Actions tab shows the schedule is still on; (c) failure emails go to the account that last edited the workflow's schedule line.
+
+#### B. The drill (PowerShell 5, one command per line)
+1. Download one release asset: `gh release download daily-<date> --repo <owner/name> --dir C:\restore-drill` (or from the releases page).
+2. Set the passphrase for this window only: `$env:BACKUP_PASSPHRASE = '<the passphrase>'`
+3. Dry run, and read it: `node server/scripts/db-restore-business.js --target=local --file=C:\restore-drill\fv-backup.fvbak --business=<businessId> --db=drill_<date>`
+4. Write into the scratch database: `node server/scripts/db-restore-business.js --target=local --file=C:\restore-drill\fv-backup.fvbak --business=<businessId> --db=drill_<date> --write`. Every collection must say `OK`.
+5. Start the app against the scratch database: set `MONGO_LOCAL_URI` to the scratch database and run `ng serve -c local`.
+6. Sign in as the business's owner and check the recipes and events are there.
+7. Drop the scratch database, delete `C:\restore-drill`, and clear the passphrase: `Remove-Item Env:BACKUP_PASSPHRASE`
+
+#### C. Restoring for real
+The same command with `--target=atlas --confirm-host=<cluster host>`. Restore into a scratch database first. Use `--allow-live-db` only after you have read the dry run and taken a fresh manual backup with `node server/scripts/db-backup.js --target=atlas`. A restore replaces a row by `_id`; it never deletes a row and never touches another business. Old unencrypted snapshots work with `--dir=<folder>` instead of `--file`.
+
+#### D. What the restore does NOT bring back
+Rows of other businesses; the shared `__master__` catalog (rebuilt by a master sync); `migrations` and `MASTER_META` (global); uploaded files (the file store keeps those, only their ids are in the database); platform-admin users or consultants from another business.
+
+#### E. What the restore does with each collection
+| Collection | What is restored |
+| --- | --- |
+| `businesses` | the row whose `_id` is the business id |
+| `users` | rows whose `businessId` is the business id |
+| `notifications`, `DICTIONARY_OVERRIDES` | rows of those users (`userId`); the `__global__` override row is not restored |
+| `migrations`, `MASTER_META` | skipped: global, not per business |
+| every other collection with a `businessId` (products, recipes, dishes, suppliers, events, clients, requests, `businessAccess` grants, trash, …) | rows whose `businessId` is the business id; `__master__` rows never |
+| a collection with rows but no `businessId` | skipped: "not business-scoped (unknown collection)" |
+
 ### Logging
 - Phones, names and tokens are never written to logs or to the script's output.
 
