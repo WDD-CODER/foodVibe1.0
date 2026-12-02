@@ -51,6 +51,7 @@ src/app/appRoot/app.component.ts
 src/app/app.config.ts
 public/assets/data/dictionary.json
 e2e/ui/795-*.spec.ts
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
