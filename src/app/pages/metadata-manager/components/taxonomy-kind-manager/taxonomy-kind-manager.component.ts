@@ -1,4 +1,14 @@
-import { ChangeDetectionStrategy, Component, computed, ElementRef, inject, input, output, signal, viewChild } from '@angular/core'
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  input,
+  output,
+  signal,
+  viewChild
+} from '@angular/core'
 import { TranslationService } from '@services/translation.service'
 import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import { LucideAngularModule } from 'lucide-angular'

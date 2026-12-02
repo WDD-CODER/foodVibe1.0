@@ -53,6 +53,13 @@ server/test/file-store.test.js
 server/test/erase-client.test.js
 server/breadcrumbs.md
 docs/security-go-live.md
+server/test/admin-business-delete.test.js
+server/test/ai-invoice-read.test.js
+server/test/ai-voice-transcribe.test.js
+server/test/files-route.test.js
+server/test/retention.test.js
+docs/workflow-kit/manifest.json
+docs/brain/component-families.md
 ```
 
 ## Read Scope
@@ -127,7 +134,7 @@ Also check by symbol: `COLLECTIONS` in `server/constants/collections.js`; `delet
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: One shared place decides which rows belong to one business and which fields are secret — collection list built from the registry plus the extras, one filter per collection, secret-field stripping, CSV writer, export-folder rule — server/scripts/lib/business-data.js (new)
+- [x] A1: One shared place decides which rows belong to one business and which fields are secret — collection list built from the registry plus the extras, one filter per collection, secret-field stripping, CSV writer, export-folder rule — server/scripts/lib/business-data.js (new)
   - `BUSINESS_COLLECTIONS`: every name in `COLLECTIONS` plus the extras `GEMINI_SHOTS`, `usageDays`, `conversations`, `messages`, de-duplicated. `supplierProfiles` and the master rows of `invoiceAliases` are shared (no `businessId` of the business) and are never matched; they are handled only by `--erase-learned`.
   - `businessFilter(businessId)` returns `{ businessId }`. It throws for anything that is not a non-empty string, for whitespace, and for `__master__` (use `MASTER_BUSINESS_ID` from `server/utils/business-scope.js`). It never returns `$in`, `$or` or `$exists`.
   - `userKeyedFilter(name, userIds)`: for `DICTIONARY_OVERRIDES`, `notifications`, `usageDays` and `aiUsage` the rows of that business's users are matched as `{ $or: [{ businessId }, { userId: { $in: userIds } }] }`; `app_logs` as `{ userId: { $in: userIds } }`; an empty id list matches nothing. `__global__` and `__master__` are never in the id list (drop them).
@@ -137,10 +144,10 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
   - `confirmationMatches(businessName, typed)`: exact match after trimming both ends; empty never matches.
   - `resolveOutRoot(out)`: default `../foodvibe-business-exports` beside the repo (same idea as `db-backup.js`); throws when the path is inside the repo folder.
 
-- [ ] A2: Let the scripts reach the private file store without the web server's database connection — one exported getter, nothing else changes — server/services/file-store.js
+- [x] A2: Let the scripts reach the private file store without the web server's database connection — one exported getter, nothing else changes — server/services/file-store.js
   - Add `currentStore` to `module.exports` as `getFileStore` (returns the store with `url(file, expiresAtSec)` and `destroy(file)`, or `null` when the three `CLOUDINARY_*` values are not set). No other line changes. The existing `server/test/file-store.test.js` must still pass.
 
-- [ ] A3: Add the export script that writes one business's data and files to a folder outside the repo — server/scripts/export-business.js (new)
+- [x] A3: Add the export script that writes one business's data and files to a folder outside the repo — server/scripts/export-business.js (new)
   - Command: `node server/scripts/export-business.js --target=local|atlas --business=<businessId> [--out=<folder>] [--db=<scratch>] [--confirm-host=<host>]`. Same flag rules as `erase-client.js` (`--target` required, Atlas needs `--confirm-host`, `--db` local only, unknown flag is an error). It only reads the database; it writes only files.
   - Refuses (exit 1, writes nothing) for `__master__`, an unknown business id, or an `--out` inside the repo.
   - Folder: `<out>/<businessId>-<UTC time as YYYYMMDD-HHmmss>/` containing `data/<collection>.json` (a JSON array in relaxed Extended JSON, one file per collection of `BUSINESS_COLLECTIONS` plus `businesses.json` (the one business row) and `users.json` (its users, including removed staff), `businessAccess.json` (grants into the business), `csv/clients.csv`, `csv/requests.csv`, `csv/bookings.csv` (what terms 12.2 promises), `files/<fileId>.<ext>` and `files.json` (one row per stored file: id, kind, mime type, bytes, created time, and the file name written or the reason it was not).
@@ -150,7 +157,7 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
   - Output lines: one per collection with the count, a files line, the folder path, and `INCOMPLETE: n files missing` when relevant (exit 1 then, folder kept). Never prints a customer name, phone, email or token.
   - Exports `parseArgs`, `runExport(db, options)` (returns the manifest) and `main`; `main` runs only when called directly.
 
-- [ ] A4: Add the erase script that removes a whole business, safely, with a record — server/scripts/erase-business.js (new)
+- [x] A4: Add the erase script that removes a whole business, safely, with a record — server/scripts/erase-business.js (new)
   - Command: `node server/scripts/erase-business.js --target=local|atlas --business=<businessId> [--erase-learned] [--no-export] [--out=<folder>] [--db=<scratch>] [--confirm-host=<host>] [--confirm-name=<name>] [--write]`. Dry run by default: counts per collection, nothing written. The Atlas help text says to take a backup first (`node server/scripts/db-backup.js --target=atlas`) and to run the export.
   - Refuses (exit 1, nothing written), with a one-line reason: `__master__` or an empty id; an unknown id; any user of the business with `isPlatformAdmin: true` (take the flag away first with `set-platform-admin.js --off`); a missing, stale (over 30 days) or incomplete export, unless `--no-export` (decided by the Human, 2026-12-02).
   - Dry run output, counts only: per collection how many rows would be deleted (by the filters of A1), users (live and removed), grants into the business, grants its users hold elsewhere, files and their total bytes, `app_logs` rows by its users. Also a line per thing that is kept (see the keep list below) with its count where it is cheap to count.
@@ -161,13 +168,13 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
   - What is NOT erased, printed at the end of every real run and written in the operator doc: backups and snapshots made earlier (the `foodvibe-db-backups` folders on the operator's machine, and any export folder, are plain files: delete them by hand when the owner has confirmed receipt; the Atlas free tier keeps no backups of its own); log lines already written to the host's log (Render) and `app_logs` rows (they hold a user id only and expire after 90 days; the rows of the business's users are deleted by this script, the host's own logs are not); what the platform learned unless `--erase-learned` (promoted shared examples with no business name, the shared invoice name memory and supplier profiles, the numbers-only draft rows; terms 12.3 and 7.3); text the business's customers sent that left the system (WhatsApp, e-mail); data the law requires to be kept.
   - Exports `parseArgs`, `planErase(db, businessId)` (counts only, reads nothing but counts), `runErase(db, options)` and `main`.
 
-- [ ] A5: Prove the filter, the secret stripping and the helpers with tests that need no database — server/test/business-data.test.js (new)
+- [x] A5: Prove the filter, the secret stripping and the helpers with tests that need no database — server/test/business-data.test.js (new)
   - Filter: for `b1` the result is exactly `{ businessId: 'b1' }`; `__master__`, `''`, `' '`, `null`, a number and an object all throw; for every name in `BUSINESS_COLLECTIONS` no filter built by A1 contains `__master__` or any id other than the one given or the given user ids; a user id list never contains `__global__`.
   - The collection list contains every name in `COLLECTIONS` and the extras, with no duplicates.
   - `stripSecrets`: a users row loses exactly the listed fields; a requests row loses `publicToken`; a nested object with `apiKey` and `refreshToken` loses both; `aiMonthlyTokenCap`, `totalTokens` and ordinary fields stay; the input is not changed; the dropped names are reported.
   - `toCsv`: Hebrew text, a comma, a double quote and a line break inside a field, nested JSON, the byte-order mark. `confirmationMatches`: exact, trimmed, case sensitive, empty never matches. `resolveOutRoot`: a path inside the repo throws, the default is outside it.
 
-- [ ] A6: Prove both scripts end to end on the in-memory database, including the refusals — server/test/business-exit.test.js (new)
+- [x] A6: Prove both scripts end to end on the in-memory database, including the refusals — server/test/business-exit.test.js (new)
   - Use `MongoMemoryServer` and the native client like `server/test/erase-client.test.js`, a temporary output folder, and `createMemoryFileStore` with `setFileStoreForTests`. Seed business `bA` (owner, staff, a removed staff user, one row in every collection of the list, two stored files, a consultant grant held by a `bA` user in `bB`, a grant held by a `bB` user into `bA`), business `bB`, and master rows (`__master__` catalog row, shared name memory with `contributors: ['bA', 'bB']`, a promoted example `promotedFrom.businessId: 'bA'`).
   - Export: the folder has one JSON file per collection, the three CSV files and both files; `manifest.json` counts match what was seeded; no `bB` row and no master row appear in any file; no file text contains the seeded password hash, the seeded `publicToken` values or the seeded IP; `omittedFields` names them; `__master__`, an unknown id and an `--out` inside the repo exit 1 and write nothing; with the store off the manifest says `incomplete: true` and the exit is 1.
   - Dry run: every database count is the same before and after; the output has a count per collection; it contains no seeded name, email, phone or token.
@@ -177,7 +184,7 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
   - Files fail: with `failNextDestroy` the run stops with the `STOPPED` line, exit 1, no other row is deleted, the record says `stopped-files`; running again completes (idempotent).
   - The tests call the exported functions with the in-memory database directly (no `connect`, no network, no Atlas).
 
-- [ ] A7: Write the operator section, list the new scripts and keep the folder maps right — docs/security-go-live.md, server/breadcrumbs.md
+- [x] A7: Write the operator section, list the new scripts and keep the folder maps right — docs/security-go-live.md, server/breadcrumbs.md
   - `docs/security-go-live.md`: new section "Export and erase a whole business (pilot exit)" after "Erase a customer by phone" (append; no existing text changes). Contents: when to use it (terms 12.2: export within 30 days of the end on request; 12.3: erase identified personal data within 90 days of the request, and only on the business's request); run `pnpm run build:schemas` once; the `CLOUDINARY_*` values must be in `server/.env` (local) or `server/.env.live` (Atlas) or files are not downloaded and the export is incomplete; the commands, one per line, in order for a PowerShell terminal: back up (`node server/scripts/db-backup.js --target=atlas`), export, hand the folder to the owner and wait for confirmation of receipt, erase dry run, erase `--write`; the same on a scratch copy first (`--target=local --db=<scratch>`); the list of removed things; the NOT-erased list from A4 with the manual steps (delete the backup folder and the export folder after the owner confirms receipt; hosting logs age out on the host's schedule); the platform-admin and typed-name refusals; what a stopped run means and that it can be re-run; where the deletion record lives (`deletions.jsonl` next to the exports) and that it holds no customer data; a note that deleting the owner on `/platform` also removes a business but leaves the rows listed in the Problem Statement, so the script is the way to leave nothing behind.
   - `server/breadcrumbs.md`: two rows in the scripts table (same shape as the `erase-client.js` row) for `scripts/export-business.js` and `scripts/erase-business.js`, and one for `scripts/lib/business-data.js`.
 
@@ -208,3 +215,6 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 ## Execution Notes
 - Program: pilot-readiness wave 1, run 1a. Source: audit-P.md P-11. Decisions: Human 2026-12-02.
 [Written while the plan runs.]
+- A1-A7 built. Checks: pnpm run build exit 0; pnpm run lint 0 errors; server vitest business-data (17) and business-exit (13) pass.
+- Decision: a dry run of erase-business prints "A real run would refuse: ..." for a missing export or a platform admin instead of refusing (so counts stay visible); the real run refuses.
+- Decision: erase-business and export-business refuse `--target=atlas` without `--confirm-host` already in parseArgs (before connecting).

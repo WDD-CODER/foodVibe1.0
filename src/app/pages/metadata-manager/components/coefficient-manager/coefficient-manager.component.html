@@ -33,7 +33,7 @@
             [attr.data-coef-row]="rowId('eventType', term)"
             [attr.aria-invalid]="isRowInvalid(rowId('eventType', term)) ? 'true' : null"
             [value]="formatCoefficient(term.coefficient ?? 1)"
-          [appDisabledWhy]="!canEdit(term) ? ('taxonomy_shared_admin_only' | translatePipe) : null"
+            [appDisabledWhy]="!canEdit(term) ? ('taxonomy_shared_admin_only' | translatePipe) : null"
             (input)="onDraftInput('eventType', term, coefInput.value)"
             (keyup.enter)="onSave()"
           />
@@ -117,7 +117,7 @@
             [attr.data-coef-row]="rowId('menuType', term)"
             [attr.aria-invalid]="isRowInvalid(rowId('menuType', term)) ? 'true' : null"
             [value]="formatCoefficient(term.coefficient ?? 1)"
-          [appDisabledWhy]="!canEdit(term) ? ('taxonomy_shared_admin_only' | translatePipe) : null"
+            [appDisabledWhy]="!canEdit(term) ? ('taxonomy_shared_admin_only' | translatePipe) : null"
             (input)="onDraftInput('menuType', term, servingInput.value)"
             (keyup.enter)="onSave()"
           />

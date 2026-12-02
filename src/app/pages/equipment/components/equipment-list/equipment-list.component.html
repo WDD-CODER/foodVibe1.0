@@ -107,11 +107,11 @@
 
   <ng-container shell-table-body>
     @if (loadState() === 'failed' || (loadState() === 'ready' && filteredEquipment_().length === 0)) {
-        @if (loadState() === 'failed') {
-          <app-empty-state messageKey="load_failed" icon="alert-triangle" ctaLabelKey="retry" (ctaClick)="onRetry()" />
-        } @else {
-          <app-empty-state messageKey="no_equipment_match" icon="search" />
-        }
+      @if (loadState() === 'failed') {
+        <app-empty-state messageKey="load_failed" icon="alert-triangle" ctaLabelKey="retry" (ctaClick)="onRetry()" />
+      } @else {
+        <app-empty-state messageKey="no_equipment_match" icon="search" />
+      }
     } @else if (loadState() === 'ready') {
       @for (item of filteredEquipment_(); track item._id) {
         <div
@@ -165,7 +165,7 @@
                 [attr.aria-label]="'delete' | translatePipe"
                 [appDisabledWhy]="!isLoggedIn() ? ('sign_in_to_use' | translatePipe) : null"
               >
-              <lucide-icon name="trash-2" [size]="16"></lucide-icon>
+                <lucide-icon name="trash-2" [size]="16"></lucide-icon>
               </button>
             }
           </app-row-actions-menu>

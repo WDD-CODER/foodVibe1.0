@@ -53,7 +53,8 @@ async function addUser(fields = {}) {
   return _id;
 }
 const userDoc = id => testDb().collection('users').findOne({ _id: id });
-const as = (userId, extra = {}) => ({ Authorization: `Bearer ${signTestToken({ userId, name: userId, ...extra })}` });
+// Plan 796: these per-user tests run for a user with no business (the lifetime rule); a business is passed explicitly.
+const as = (userId, extra = {}) => ({ Authorization: `Bearer ${signTestToken({ userId, name: userId, businessId: '__platform__', ...extra })}` });
 const parseText = (userId, extra) => request(app).post('/api/v1/ai/parse-text').set(as(userId, extra)).send({ rawText: 'מרק' });
 /** Waits for the refund a 4xx/5xx answer starts on `finish`. */
 async function settled() {
@@ -90,7 +91,7 @@ describe('reserveAiCall / refundAiCall', () => {
 
 describe('callGemini', () => {
   const call = (usage, log = fakeLog()) =>
-    callGemini({ body: { contents: [] }, timeoutMs: 1000, log, eventPrefix: 'ai.test', usage: { businessId: 'bA', feature: 'parse_text', ...usage } });
+    callGemini({ body: { contents: [] }, timeoutMs: 1000, log, eventPrefix: 'ai.test', usage: { businessId: '__platform__', feature: 'parse_text', ...usage } });
 
   it('throws under the test runner when a signed-in call has no allowance holder', async () => {
     await expect(call({ userId: 'u1' })).rejects.toThrow('callGemini: usage.allowance required');
@@ -161,7 +162,7 @@ describe('the AI routes', () => {
     const id = await addUser({ aiCallsUsed: 100 });
     const res = await parseText(id);
     expect(res.status).toBe(402);
-    expect(res.body).toEqual({ error: 'AI_BUDGET_EXHAUSTED', code: 'AI_BUDGET_EXHAUSTED', contactEmail: 'dan.weibren@gmail.com' });
+    expect(res.body).toEqual({ error: 'AI_BUDGET_EXHAUSTED', code: 'AI_BUDGET_EXHAUSTED', scope: 'user', contactEmail: 'dan.weibren@gmail.com' });
     expect(fetchMock).not.toHaveBeenCalled();
     await settled();
     expect((await userDoc(id)).aiCallsUsed).toBe(100);
@@ -183,7 +184,7 @@ describe('the AI routes', () => {
   });
   it('a sub-router route (stock) is gated too', async () => {
     const id = await addUser({ aiAllowance: 0 });
-    await testDb().collection('products').insertOne({ _id: `p_${id}`, businessId: `b_${id}`, nameHebrew: 'קמח', baseUnit: 'kg' });
+    await testDb().collection('products').insertOne({ _id: `p_${id}`, businessId: '__platform__', nameHebrew: 'קמח', baseUnit: 'kg' });
     const res = await request(app).post('/api/v1/ai/stock/extract').set(as(id)).send({ text: 'קמח 2 קילו' });
     expect(res.status).toBe(402);
     expect(res.body.code).toBe('AI_BUDGET_EXHAUSTED');

@@ -50,7 +50,14 @@ import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.direct
 @Component({
   selector: 'app-supplier-orders',
   standalone: true,
-  imports: [LucideAngularModule, TranslatePipe, EmptyStateComponent, PartialCostBadgeComponent, ModalShellComponent, DisabledWhyDirective],
+  imports: [
+    LucideAngularModule,
+    TranslatePipe,
+    EmptyStateComponent,
+    PartialCostBadgeComponent,
+    ModalShellComponent,
+    DisabledWhyDirective
+  ],
   templateUrl: './supplier-orders.component.html',
   styleUrl: './supplier-orders.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

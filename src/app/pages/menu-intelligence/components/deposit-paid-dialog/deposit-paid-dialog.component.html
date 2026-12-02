@@ -38,8 +38,8 @@
     <button
       type="button"
       class="c-btn-primary"
-        [disabled]="isSaving_()"
-        [appDisabledWhy]="!valid_() ? ('why_deposit_need_date_amount' | translatePipe) : null"
+      [disabled]="isSaving_()"
+      [appDisabledWhy]="!valid_() ? ('why_deposit_need_date_amount' | translatePipe) : null"
       [attr.aria-busy]="isSaving_() || null"
       (click)="onSave()"
     >

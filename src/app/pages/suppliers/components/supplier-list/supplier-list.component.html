@@ -100,19 +100,19 @@
 
   <ng-container shell-table-body>
     @if (loadState() === 'failed' || (loadState() === 'ready' && filteredSuppliers_().length === 0)) {
-        @if (loadState() === 'failed') {
-          <app-empty-state messageKey="load_failed" icon="alert-triangle" ctaLabelKey="retry" (ctaClick)="onRetry()" />
-        } @else if (isEmptyList_()) {
-          <app-empty-state
-            messageKey="empty_suppliers"
-            icon="truck"
-            ctaLabelKey="add_supplier"
-            [ctaDisabledWhy]="!isLoggedIn() ? ('sign_in_to_use' | translatePipe) : null"
-            (ctaClick)="onAdd()"
-          />
-        } @else {
-          <app-empty-state messageKey="no_suppliers_match" icon="search" />
-        }
+      @if (loadState() === 'failed') {
+        <app-empty-state messageKey="load_failed" icon="alert-triangle" ctaLabelKey="retry" (ctaClick)="onRetry()" />
+      } @else if (isEmptyList_()) {
+        <app-empty-state
+          messageKey="empty_suppliers"
+          icon="truck"
+          ctaLabelKey="add_supplier"
+          [ctaDisabledWhy]="!isLoggedIn() ? ('sign_in_to_use' | translatePipe) : null"
+          (ctaClick)="onAdd()"
+        />
+      } @else {
+        <app-empty-state messageKey="no_suppliers_match" icon="search" />
+      }
     } @else if (loadState() === 'ready') {
       @for (item of filteredSuppliers_(); track item._id) {
         <div
@@ -179,7 +179,7 @@
               [attr.aria-label]="'edit' | translatePipe"
               [appDisabledWhy]="!isLoggedIn() ? ('sign_in_to_use' | translatePipe) : null"
             >
-            <lucide-icon name="pencil" [size]="16"></lucide-icon>
+              <lucide-icon name="pencil" [size]="16"></lucide-icon>
             </button>
             @if (deletingId_() === item._id) {
               <app-loader size="small" [inline]="true" />
@@ -191,7 +191,7 @@
                 [attr.aria-label]="'delete' | translatePipe"
                 [appDisabledWhy]="!isLoggedIn() ? ('sign_in_to_use' | translatePipe) : null"
               >
-              <lucide-icon name="trash-2" [size]="16"></lucide-icon>
+                <lucide-icon name="trash-2" [size]="16"></lucide-icon>
               </button>
             }
           </app-row-actions-menu>

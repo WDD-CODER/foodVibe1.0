@@ -32,7 +32,14 @@ export interface DepositPaidAnswer {
 @Component({
   selector: 'app-deposit-paid-dialog',
   standalone: true,
-  imports: [NumberBoxDirective, TranslatePipe, DateFieldComponent, SelectOnFocusDirective, ModalShellComponent, DisabledWhyDirective],
+  imports: [
+    NumberBoxDirective,
+    TranslatePipe,
+    DateFieldComponent,
+    SelectOnFocusDirective,
+    ModalShellComponent,
+    DisabledWhyDirective
+  ],
   templateUrl: './deposit-paid-dialog.component.html',
   styleUrl: './deposit-paid-dialog.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
