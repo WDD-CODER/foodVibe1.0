@@ -1,6 +1,6 @@
 # Plan 800 — Export all of a business's data, and erase a whole business when a pilot ends
 
-Status: draft
+Status: done
 Depends-on: none
 Snapshot: ea667c91
 

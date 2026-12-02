@@ -1,6 +1,6 @@
 # Plan 794 — Keep the server awake and alert when it is down or throwing errors
 
-Status: draft
+Status: done
 Depends-on: none
 Snapshot: 10f1788c
 

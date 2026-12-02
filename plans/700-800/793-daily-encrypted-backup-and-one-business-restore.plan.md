@@ -1,6 +1,6 @@
 # Plan 793 — Daily encrypted backup and a proven single-business restore
 
-Status: draft
+Status: done
 Depends-on: none
 Snapshot: 10f1788c
 
