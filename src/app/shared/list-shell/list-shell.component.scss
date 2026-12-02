@@ -203,6 +203,13 @@
     min-width: 0;
   }
 
+  // Plan 812: an empty state is one item of the column grid; without this it sat in the first track only, so its
+  // icon was off-centre. It spans every track, and its content is centred by the empty state itself.
+  :host ::ng-deep .table-body > app-empty-state {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+  }
+
   :host ::ng-deep .table-body .col-name {
     display: block;
 

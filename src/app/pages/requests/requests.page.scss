@@ -8,9 +8,12 @@
   gap: var(--space-2);
 }
 
+// Plan 812: the requests sit as rows of one list container (one row per request), not a card per request.
 .rq-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
-  align-items: start;
-  gap: var(--space-3);
+  --list-cols: minmax(0, 1fr);
+}
+
+.rq-cell {
+  inline-size: 100%;
+  max-inline-size: none;
 }

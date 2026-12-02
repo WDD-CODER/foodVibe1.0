@@ -635,6 +635,13 @@ textarea.c-input {
     &::placeholder {
       color: var(--color-text-muted-light);
     }
+
+    /* The ring shows on the wrapper (:focus-within), never on the bare input (plan 812). */
+    &:focus {
+      background: transparent;
+      border-color: transparent;
+      box-shadow: none;
+    }
   }
 }
 
@@ -1427,8 +1434,6 @@ textarea.c-input {
   font-weight: 700;
   color: var(--color-text-main);
   line-height: 1.3;
-
-  border-block-end: 2px solid var(--border-default);
 }
 
 .inline-edit-section {
@@ -1508,7 +1513,6 @@ textarea.c-input {
   padding-block-start: 1rem;
   margin-block-start: 0.25rem;
 
-  border-block-start: 1px solid var(--border-default);
 }
 
 @keyframes inline-edit-expand {

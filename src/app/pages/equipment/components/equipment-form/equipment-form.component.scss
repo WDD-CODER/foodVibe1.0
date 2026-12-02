@@ -39,3 +39,12 @@
     gap: var(--space-4);
   }
 }
+
+// Plan 812: phone and tablet keep the layout the form had before the shared frame (plan 712); desktop keeps
+// the shared frame. The global .c-form-page is unlayered, so these sit outside any layer.
+@media (max-width: 1023px) {
+  .equipment-form-container {
+    max-inline-size: 35rem;
+    padding: 1.5rem;
+  }
+}

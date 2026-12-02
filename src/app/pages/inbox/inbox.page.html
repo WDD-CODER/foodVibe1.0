@@ -43,39 +43,41 @@
       } @else if (rows_().length === 0) {
       <app-empty-state [messageKey]="filter_() === 'all' ? 'ibx_empty' : 'ibx_empty_filter'" icon="message-circle" />
       } @else {
-      <ul class="c-list" role="list">
-        @for (row of rows_(); track row._id) {
-        <li
-          class="c-list-row c-list-row--link"
-          role="listitem"
-          [class.is-selected]="row._id === id_()"
-          data-testid="inbox-row"
-        >
-          <span class="c-list-body-cell">
-            <a
-              class="c-row-link ibx-name c-ellipsis"
-              [routerLink]="['/inbox', row._id]"
-              [attr.aria-current]="row._id === id_() ? 'true' : null"
-              >{{ nameOf(row) }}</a
-            >
-            <span class="ibx-preview">{{ previewOf(row) }}</span>
-          </span>
-          <span class="c-list-body-cell c-list-body-cell--end">
-            <span class="ibx-time">{{ timeOf(row.lastMessageAt) }}</span>
-            <span class="c-chip c-chip--tag c-chip--sm" data-testid="holder-tag"
-              >{{ holderKey(row) | translatePipe }}</span
-            >
-            @if (row.test) {
-            <span class="c-chip c-chip--tag c-chip--sm" data-testid="test-tag"
-              >{{ 'rq_test_tag' | translatePipe }}</span
-            >
-            } @if (row.unread > 0) {
-            <span class="c-chip__count" data-testid="unread-count">{{ row.unread }}</span>
-            }
-          </span>
-        </li>
-        }
-      </ul>
+      <div class="c-glass-panel ibx-list-panel">
+        <ul class="c-list" role="list">
+          @for (row of rows_(); track row._id) {
+          <li
+            class="c-list-row c-list-row--link"
+            role="listitem"
+            [class.is-selected]="row._id === id_()"
+            data-testid="inbox-row"
+          >
+            <span class="c-list-body-cell">
+              <a
+                class="c-row-link ibx-name c-ellipsis"
+                [routerLink]="['/inbox', row._id]"
+                [attr.aria-current]="row._id === id_() ? 'true' : null"
+                >{{ nameOf(row) }}</a
+              >
+              <span class="ibx-preview">{{ previewOf(row) }}</span>
+            </span>
+            <span class="c-list-body-cell c-list-body-cell--end">
+              <span class="ibx-time">{{ timeOf(row.lastMessageAt) }}</span>
+              <span class="c-chip c-chip--tag c-chip--sm" data-testid="holder-tag"
+                >{{ holderKey(row) | translatePipe }}</span
+              >
+              @if (row.test) {
+              <span class="c-chip c-chip--tag c-chip--sm" data-testid="test-tag"
+                >{{ 'rq_test_tag' | translatePipe }}</span
+              >
+              } @if (row.unread > 0) {
+              <span class="c-chip__count" data-testid="unread-count">{{ row.unread }}</span>
+              }
+            </span>
+          </li>
+          }
+        </ul>
+      </div>
       }
     </aside>
 

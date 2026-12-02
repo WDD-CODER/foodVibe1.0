@@ -283,9 +283,16 @@ $ingredients-grid-template: 1.5rem minmax(0, 2.5fr) minmax(0, 1fr) minmax(0, 1.5
     border-radius: var(--radius-md);
     background: var(--bg-glass);
 
-    .col-drag,
     .col-percent {
       display: none;
+    }
+
+    // Plan 812: the grip stays on tablet and phone (touch drag, touch-action none comes from .c-drag-handle).
+    .col-drag {
+      grid-column: 4;
+      grid-row: 2;
+      inline-size: 2.75rem;
+      block-size: 2.75rem;
     }
 
     .col-name {
@@ -321,7 +328,7 @@ $ingredients-grid-template: 1.5rem minmax(0, 2.5fr) minmax(0, 1fr) minmax(0, 1.5
     }
 
     .col-cost {
-      grid-column: 3 / -1;
+      grid-column: 3;
       grid-row: 2;
       min-inline-size: 0;
       justify-content: flex-end;

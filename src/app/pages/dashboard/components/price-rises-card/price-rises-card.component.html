@@ -12,14 +12,14 @@
         'price_rises_card_all' | translatePipe
       }}</a>
     </header>
-    <ul class="pr-card__list">
+    <ul class="c-list pr-card__list" role="list">
       @for (row of rows(); track row.key) {
-        <li class="pr-card__row" data-testid="price-rise-row">
-          <span class="pr-card__who">
+        <li class="c-list-row pr-card__row" role="listitem" data-testid="price-rise-row">
+          <span class="c-list-body-cell pr-card__who">
             <span class="pr-card__name">{{ row.name }}</span>
             <span class="pr-card__supplier">{{ row.supplier }}</span>
           </span>
-          <span class="pr-card__nums">
+          <span class="c-list-body-cell c-list-body-cell--end pr-card__nums">
             <span class="c-num" dir="ltr">{{ formatMoney(row.from) }}</span>
             <span aria-hidden="true">←</span>
             <span class="c-num" dir="ltr">{{ formatMoney(row.to) }}</span>

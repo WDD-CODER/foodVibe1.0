@@ -75,6 +75,11 @@
       border-block-start: 1px solid var(--border-default);
       padding-block-start: var(--space-6);
     }
+
+    // The optional-fields section has no top rule.
+    &.form-section--optional.border-top {
+      border-block-start: 0;
+    }
   }
 
   // Wrapper blocks that hold a custom label or content (collapsible fields, scaling rows); plain label + input fields use app-form-field
@@ -570,5 +575,13 @@
     > .product-field:last-child:nth-child(odd) {
       grid-column: 1 / -1;
     }
+  }
+}
+
+// Plan 812: tablet keeps the roomier padding the form had before the shared frame (plan 712); the phone keeps
+// the frame own phone padding, and desktop keeps the shared frame.
+@media (min-width: 768px) and (max-width: 1023px) {
+  .product-form-container {
+    padding: var(--space-8);
   }
 }

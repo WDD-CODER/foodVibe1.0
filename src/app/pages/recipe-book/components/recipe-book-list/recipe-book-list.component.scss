@@ -41,8 +41,6 @@
   /* Search miss: layout only; the picture is app-empty-state. */
   .rb-search-miss {
     grid-column: 1 / -1;
-
-    border-block-end: 1px solid var(--border-default);
   }
 
   /* Labels & allergens columns (header + body) */
