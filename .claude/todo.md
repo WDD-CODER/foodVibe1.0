@@ -823,3 +823,119 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A2: Show only the product's own suppliers as chips, and save the price to the marked one
 - [ ] A3: Let the user search any supplier to add it, or click a selected one to remove it
 - [ ] A4: Check the inline quick edit in a recipe row works the same
+
+### Plan 788 — Upgrade old unsalted password hashes at login
+
+- [ ] A1: Make a legacy login re-store the password in the current salted format so old weak hashes disappear as people sign in
+- [ ] A2: Prove the upgrade works and never fires on a wrong password
+- [ ] A3: Give the operator a read-only count of users still on the old format
+- [ ] A4: Document the count command and list the script in the server folder map
+- [ ] A5: Run the checks and fix what they report within scope
+
+### Plan 800 — Export all of a business's data, and erase a whole business when a pilot ends
+
+- [ ] A1: One shared place decides which rows belong to one business and which fields are secret
+- [ ] A2: Let the scripts reach the private file store without the web server's database connection
+- [ ] A3: Add the export script that writes one business's data and files to a folder outside the repo
+- [ ] A4: Add the erase script that removes a whole business, safely, with a record
+- [ ] A5: Prove the filter, the secret stripping and the helpers with tests that need no database
+- [ ] A6: Prove both scripts end to end on the in-memory database, including the refusals
+- [ ] A7: Write the operator section, list the new scripts and keep the folder maps right
+
+### Plan 789 — Email sending and password reset (server)
+
+- [ ] A1: One mail service so every email the product sends goes through the same code
+- [ ] A2: Tell a real email address from the placeholder given to staff
+- [ ] A3: One place that ends a user's sessions
+- [ ] A4: Store a hashed, expiring, single-use reset token on the user
+- [ ] A5: Let a user ask for a reset link without revealing whether the email exists, and set the new password from it
+- [ ] A6: Let the owner set a new password for a staff member, and the platform admin send an owner a reset link
+- [ ] A7: Tell the Human which settings to add and keep the folder map true
+
+### Plan 793 — Daily encrypted backup and a proven single-business restore
+
+- [ ] A1: Add a helper that locks and unlocks a backup file with a passphrase, so customer data is never stored in the open
+- [ ] A2: Add the encrypted backup mode to the existing backup script
+- [ ] A3: Add the rule that decides which rows belong to one business, so a restore can bring back one business and nothing else
+- [ ] A4: Add the restore-one-business script
+- [ ] A5: Write the nightly backup workflow that stores the encrypted file in a private repository
+- [ ] A6: Write the restore drill and the one-time setup in the go-live doc, so the Human can do both without help
+- [ ] A7: Add tests for the lock/unlock round trip and the one-business filter, runnable with no database
+
+### Plan 794 — Keep the server awake and alert when it is down or throwing errors
+
+- [ ] A1: Let the monitor ask the server how many errors were logged in the last hour, without exposing any customer data
+- [ ] A2: Add the scheduled workflow that keeps the live server awake and raises the alerts
+- [ ] A3: Replace the manual monitor step with the real setup, in plain words
+
+### Plan 795 — Tell the user when the server is waking up
+
+- [ ] A1: Make the app notice when a request is stuck on a sleeping server
+- [ ] A2: Show the waking message to the user
+- [ ] A3: Prove in the running app that the message appears and goes away
+
+### Plan 796 — A monthly AI allowance per business that renews, set by the platform admin
+
+- [ ] A1: Give every business a monthly AI number with a default of 300 that both sides read
+- [ ] A2: Count AI calls against the business each month and refuse the next one before the model is called
+- [ ] A3: Prove the counting and the switch-over with tests
+- [ ] A4: Let the platform admin set each business's monthly number and read it back
+- [ ] A5: Tell everybody in the business how many calls are left and show the right message when they run out
+
+### Plan 797 — The owner sees what is left of the AI month, the platform admin sets it per business
+
+- [ ] A1: Show the owner this month's AI use and renewal date in Settings
+- [ ] A2: Add the monthly AI number to the platform business dialog
+- [ ] A3: Add the Hebrew words
+- [ ] A4: Write the two short browser checks and run every check
+
+### Plan 790 — Forgot-password and set-new-password screens
+
+- [ ] A1: One browser service for the two public reset calls
+- [ ] A2: Add "forgot password" to the login screen so a locked-out owner can ask for the link
+- [ ] A3: A page where the emailed link lets the owner choose a new password
+- [ ] A4: Add the new words and the browser check
+
+### Plan 798 — Business type field and module sets on the server
+
+- [ ] A1: Define the four business types and the module set each one has
+- [ ] A2: Store the chosen type when an account is created, and never grant modules by it
+- [ ] A3: Let the owner change the type without touching modules
+- [ ] A4: Let the admin see and set the type, with the change in the history
+- [ ] A5: Test it all, including that removal stays removed
+
+### Plan 799 — Business type screens: sign-up choice, settings field, admin set button
+
+- [ ] A6: Offer the type when a new account is created
+- [ ] A7: Let the owner see and change the type in business settings
+- [ ] A8: Let the admin set the type and add its tools in one click
+- [ ] A9: Add the Hebrew texts and the two browser checks
+
+### Plan 801 — Owner and admin password reset actions
+
+- [ ] A1: Let the owner give a staff member a new password from the team screen
+- [ ] A2: Let the platform admin send an owner a reset link from the users list
+- [ ] A3: Add the new words and the browser check
+
+### Plan 791 — Invite staff by email, and end a removed person's sessions
+
+- [ ] A1: Store invitations safely so a leaked database never leaks a working link
+- [ ] A2: One service owns the invite rules so routes stay thin
+- [ ] A3: Let the owner invite, list, resend and cancel from the server
+- [ ] A4: Let the invited person set their own username and password
+- [ ] A5: End a removed person's sessions at once
+- [ ] A6: Let any signed-in person end all their sessions on the server
+- [ ] A7: Prove the server rules with tests on a throwaway database
+- [ ] A8: Give `UserService` the two session calls the screens need
+- [ ] A9: Give the team tab an email invitation flow with an "invited, not yet joined" list
+
+### Plan 802 — The join page an invited staff member opens from the email
+
+- [ ] A1: Record the page pattern for public single-form pages so the next ones look the same
+- [ ] A2: Open the join page from the emailed link
+- [ ] A3: Show the invitation and let the person choose a username and password
+- [ ] A4: Prove the page states with tests and add the Hebrew texts
+
+### Plan 792 — A "sign out of all devices" button for every signed-in person
+
+- [ ] A1: Add a sign out of all devices button to the header and the phone profile menu
