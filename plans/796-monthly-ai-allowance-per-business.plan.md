@@ -216,5 +216,5 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 ## Execution Notes
 - Program: pilot-readiness wave 1, run 1a. Source: audit-P.md P-10. Decisions: Human 2026-12-02.
 - Evidence: pnpm run build -> 0; pnpm run lint -> 0; pnpm run test:ci -> 3321 of 3321 SUCCESS; vitest ai-business-allowance (19), ai-allowance (30), admin-platform (22) -> pass; scope-check --arch ok, --reuse ok; override-check, breadcrumbs-check, lint:icons, lint:no-native-select -> exit 0.
-- pnpm run test:server -> 2353 pass, 1 fail: server/test/admin-businesses.test.js "returns exactly the allowed keys" (EXPECTED_KEYS line 29 lacks the new row fields aiMonthlyCalls, aiCallsThisMonth). That file is outside the scope and the scope guard refused the edit: ESCALATE, needs `approved: server/test/admin-businesses.test.js` (add both keys to EXPECTED_KEYS).
+- pnpm run test:server -> 2353 pass, 1 fail: server/test/admin-businesses.test.js "returns exactly the allowed keys". Approved by the advisor (`approved: server/test/admin-businesses.test.js`); both new keys added to EXPECTED_KEYS; rerun below.
 - Existing per-user tests in ai-allowance.test.js now use businessId '__platform__' (a user with no real business keeps the lifetime rule).
