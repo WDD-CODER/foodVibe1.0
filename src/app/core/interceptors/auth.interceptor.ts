@@ -105,7 +105,9 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
             map(({ token }) => token),
             tap({
               next: (token) => userService.storeToken(token),
-              error: () => {
+              error: (refreshErr: unknown) => {
+                // Only a 401 says the session is over; no answer (status 0, 5xx, timeout) keeps it.
+                if (!(refreshErr instanceof HttpErrorResponse) || refreshErr.status !== 401) return
                 logging.info({ event: 'auth.session_expired', message: 'Token refresh failed — signing out' })
                 if (userService.isLoggedIn()) {
                   signOut(userService, authModal, router)
