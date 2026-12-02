@@ -20,14 +20,14 @@ describe('the tables module', () => {
     expect(S.modulesOf({ modules: ['events', 'tables'] })).toEqual(['events'])
   })
 
-  it('modulesFieldSchema accepts all six keys and refuses a repeated key', () => {
-    const all = ['events', 'event_logistics', 'frontdesk', 'ai_create', 'consultant_diag', 'tables']
+  it('modulesFieldSchema accepts all nine keys and refuses a repeated key', () => {
+    const all = ['events', 'event_logistics', 'frontdesk', 'ai_create', 'consultant_diag', 'dish_analysis', 'monthly_plan', 'menu_design', 'tables']
     expect(S.MODULE_KEYS).toEqual(all)
     expect(S.modulesFieldSchema.safeParse(all).success).toBe(true)
     expect(S.modulesFieldSchema.safeParse(['tables', 'tables']).success).toBe(false)
   })
 
-  it('MODULE_OF_TYPE has the seven types of today plus floorPlans and waitlistEntries', () => {
+  it('MODULE_OF_TYPE has the types of today plus floorPlans and waitlistEntries', () => {
     expect(S.MODULE_OF_TYPE).toEqual({
       menuEvents: ['events'],
       venues: ['events'],
@@ -36,6 +36,10 @@ describe('the tables module', () => {
       frontDeskProfiles: ['frontdesk'],
       knowledgeItems: ['frontdesk'],
       clients: ['events', 'frontdesk'],
+      menuDishes: ['dish_analysis'],
+      dishSalesMonths: ['dish_analysis'],
+      dishSalesAliases: ['dish_analysis'],
+      menuDesigns: ['menu_design'],
       floorPlans: ['tables'],
       waitlistEntries: ['tables'],
     })

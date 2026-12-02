@@ -151,7 +151,8 @@ router.post('/fix', verifyToken, requireModule('frontdesk'), fixLimiter, async (
       const body = buildCorrectionBody({ guestText, wrongText: message.text, answer, issue });
       const call = await callGemini({
         body, timeoutMs: 20000, deadlineMs: 35000, fallback: true, log: req.log, eventPrefix: 'frontdesk.fix',
-        usage: { businessId: req.user.businessId, userId: req.user.userId, feature: 'knowledge_correction' },
+        // Plan 736: the allowance holder rides with usageOf (read lazily: ai.js sets its exports after it mounts this router).
+        usage: { ...require('../ai').usageOf(req), feature: 'knowledge_correction' },
       });
       if (call.kind === 'ok') {
         const payload = extractJsonPayload(responseText(call.data));

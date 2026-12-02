@@ -467,7 +467,8 @@ async function callGemini({
     meter = false;
   }
   // Plan 736: a signed-in call must carry the request's allowance holder (usageOf in routes/ai.js adds it).
-  if (process.env.VITEST && typeof usage?.userId === 'string' && usage.userId && !usage.allowance) {
+  // The simulator's test conversations run as the user 'sim': nobody is signed in, so there is no allowance to carry.
+  if (process.env.VITEST && typeof usage?.userId === 'string' && usage.userId && usage.userId !== 'sim' && !usage.allowance) {
     throw new Error('callGemini: usage.allowance required for a signed-in call');
   }
   let medium = needsVision ? 'image' : null;
