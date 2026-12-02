@@ -8,24 +8,11 @@
     cursor: pointer;
   }
 
-  .no-results {
-    grid-column: 1 / -1;
-
-    padding: 2rem 1rem;
-
-    text-align: center;
-    color: var(--color-text-muted);
-    font-size: 0.875rem;
-
-    border-block-end: 1px solid var(--border-default);
-    background: var(--bg-glass-strong);
-  }
-
   .chip-cell {
     // One line: chips that do not fit are cut off; the cell's tooltip lists them all (plan 747).
     display: flex;
     flex-wrap: nowrap;
-    gap: 0.25rem;
+    gap: var(--space-1);
     align-items: center;
     overflow: hidden;
   }

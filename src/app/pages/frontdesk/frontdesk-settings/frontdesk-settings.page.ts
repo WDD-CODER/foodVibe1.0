@@ -5,6 +5,7 @@ import { LucideAngularModule } from 'lucide-angular'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { PageHeaderComponent } from 'src/app/shared/page-header/page-header.component'
 import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
+import { LoaderComponent } from 'src/app/shared/loader/loader.component'
 import { FormFieldComponent } from 'src/app/shared/form-field/form-field.component'
 import { CustomSelectComponent } from 'src/app/shared/custom-select/custom-select.component'
 import { DateFieldComponent } from 'src/app/shared/date-field/date-field.component'
@@ -13,6 +14,7 @@ import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.direct
 import { TextareaAutoGrowDirective } from 'src/app/core/directives/textarea-auto-grow.directive'
 import { ConfirmModalService } from '@services/confirm-modal.service'
 import { FrontDeskProfileDataService } from '@services/front-desk-profile-data.service'
+import { ModuleService } from '@services/module.service'
 import { PermissionService } from '@services/permission.service'
 import { StorageService } from '@services/async-storage.service'
 import { TranslationService } from '@services/translation.service'
@@ -35,6 +37,13 @@ import {
   type RequestKindConfig
 } from '@models/front-desk-profile.model'
 import type { FrontDeskRequestKind } from '@schemas/entities/front-desk-profile.schema'
+import { tableServiceOf } from '@schemas/front-desk/table-service'
+import { QrCodeComponent } from 'src/app/shared/qr-code/qr-code.component'
+import {
+  TableServiceCardComponent,
+  tableServiceErrors,
+  type TableServiceDraft
+} from './components/table-service-card/table-service-card.component'
 import { DataExportCardComponent } from './components/data-export-card/data-export-card.component'
 import { FrontDeskStatusBannerComponent } from 'src/app/shared/front-desk-status-banner/front-desk-status-banner.component'
 import {
@@ -65,6 +74,7 @@ export interface SettingsDraft {
   hoursRows: HoursDraftRow[]
   closedDates: string[]
   kinds: Record<FrontDeskRequestKind, RequestKindConfig>
+  tableService: TableServiceDraft
   tone: (typeof ASSISTANT_TONES)[number]
   greeting: string
   handoffText: string
@@ -84,12 +94,15 @@ const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T
     TranslatePipe,
     PageHeaderComponent,
     EmptyStateComponent,
+    LoaderComponent,
     FormFieldComponent,
     CustomSelectComponent,
     DateFieldComponent,
     HoursEditorComponent,
     TextareaAutoGrowDirective,
     RequestKindCardComponent,
+    TableServiceCardComponent,
+    QrCodeComponent,
     DataExportCardComponent,
     FrontDeskStatusBannerComponent,
     DisabledWhyDirective
@@ -105,6 +118,7 @@ export class FrontdeskSettingsPage {
   private readonly translation = inject(TranslationService)
   private readonly userMsg = inject(UserMsgService)
   private readonly confirm = inject(ConfirmModalService)
+  private readonly modules = inject(ModuleService)
 
   protected readonly kinds = FRONT_DESK_REQUEST_KINDS
   protected readonly tones = ASSISTANT_TONES
@@ -116,6 +130,10 @@ export class FrontdeskSettingsPage {
   protected readonly profile_ = this.profiles.profile_
   protected readonly canEdit_ = computed(() => this.permission.can('editFrontDesk'))
   protected readonly draft_ = signal<SettingsDraft | null>(null)
+  /** Plan 667: the table settings card and the QR block exist only for a business with the `tables` module. */
+  protected readonly hasTables_ = computed(() => this.modules.has('tables'))
+  protected readonly switching_ = signal(false)
+  protected readonly confirmMode_ = computed(() => tableServiceOf(this.profile_()).confirmMode)
 
   // first visit
   protected readonly newType_ = signal<BusinessType | ''>('')
@@ -149,6 +167,7 @@ export class FrontdeskSettingsPage {
     const d = this.draft_()
     if (!d) return false
     if (this.slugInvalid_() || !d.displayName.trim()) return true
+    if (this.hasTables_() && Object.keys(tableServiceErrors(d.tableService)).length) return true
     if (d.hoursRows.some((r) => isBrokenHours(checkHoursRow(r)))) return true
     if (!d.activeSame && d.activeRows.some((r) => isBrokenHours(checkHoursRow(r)))) return true
     return this.kinds.some((k) => {
@@ -194,6 +213,7 @@ export class FrontdeskSettingsPage {
   private toDraft(p: FrontDeskProfile): SettingsDraft {
     const kinds = {} as Record<FrontDeskRequestKind, RequestKindConfig>
     for (const k of FRONT_DESK_REQUEST_KINDS) kinds[k] = clone(p.requestKinds[k] ?? emptyKindConfig())
+    const { confirmMode: _mode, ...tableService } = tableServiceOf(p)
     return {
       displayName: p.displayName,
       slug: p.slug,
@@ -204,6 +224,7 @@ export class FrontdeskSettingsPage {
       hoursRows: (p.hours ?? []).map((h) => hoursToDraft(h as never)),
       closedDates: [...(p.closedDates ?? [])],
       kinds,
+      tableService,
       tone: p.assistant.tone,
       greeting: p.assistant.greeting ?? '',
       handoffText: p.assistant.handoffText ?? '',
@@ -264,6 +285,61 @@ export class FrontdeskSettingsPage {
     }
   }
 
+  // --- confirm mode (saved by its own call, not part of the draft) ---
+  protected async setConfirmMode(mode: 'auto' | 'manual'): Promise<void> {
+    if (this.switching_() || !this.canEdit_()) return
+    this.switching_.set(true)
+    try {
+      if (await this.profiles.setConfirmMode(mode)) {
+        this.userMsg.onSetSuccessMsg(this.translation.translate('fd_ts_mode_saved'))
+      } else {
+        this.userMsg.onSetErrorMsg(this.translation.translate('save_failed'))
+      }
+    } finally {
+      this.switching_.set(false)
+    }
+  }
+
+  // --- assistant level (plan 734; saved by its own call, not part of the draft) ---
+  protected readonly levelChoices: readonly (0 | 1)[] = [0, 1]
+  protected readonly level_ = computed(() => this.profile_()?.assistant.level ?? 0)
+  /** Level 2 is the admin's reserved level: the owner sees it read-only and gets no choices. */
+  protected readonly levelReserved_ = computed(() => this.level_() === 2)
+  /** Answering guests alone is open only for a front desk in pilot or active. */
+  protected readonly levelLocked_ = computed(() => {
+    const status = this.profile_()?.status
+    return status !== 'pilot' && status !== 'active'
+  })
+
+  protected async chooseLevel(level: 0 | 1, event: Event): Promise<void> {
+    const group = (event.target as HTMLElement | null)?.closest('[role="radiogroup"]') ?? null
+    try {
+      if (this.switching_() || !this.canEdit_() || level === this.level_()) return
+      if (level === 1 && (this.levelLocked_() || !(await this.confirm.open('fd_assistant_level_confirm')))) return
+      this.switching_.set(true)
+      try {
+        const res = await this.profiles.setAssistantLevel(level)
+        if (res.ok) {
+          this.userMsg.onSetSuccessMsg(this.translation.translate('fd_assistant_level_saved'))
+        } else {
+          const key = res.code === 'LEVEL_LOCKED' ? 'fd_assistant_level_locked' : 'save_failed'
+          this.userMsg.onSetErrorMsg(this.translation.translate(key))
+        }
+      } finally {
+        this.switching_.set(false)
+      }
+    } finally {
+      // The radio the user clicked is checked in the DOM; put the checked state back to the stored level.
+      group?.querySelectorAll<HTMLInputElement>('input[type="radio"]').forEach((input, i) => {
+        input.checked = this.levelChoices[i] === this.level_()
+      })
+    }
+  }
+
+  protected printQr(): void {
+    window.print()
+  }
+
   // --- closed dates ---
   protected readonly newClosed_ = signal('')
 
@@ -290,7 +366,7 @@ export class FrontdeskSettingsPage {
         })
         .map(draftToHours)
     const text = (v: string) => v.trim() || undefined
-    const { status: _status, whatsapp: _whatsapp, adminHistory: _history, ...base } = p
+    const { status: _status, whatsapp: _whatsapp, adminHistory: _history, levelHistory: _levels, ...base } = p
     const assistant: FrontDeskProfile['assistant'] = {
       level: p.assistant.level,
       tone: d.tone,
@@ -315,7 +391,10 @@ export class FrontdeskSettingsPage {
       hours: rows(d.hoursRows) as never,
       closedDates: d.closedDates,
       requestKinds: kinds,
-      assistant
+      assistant,
+      ...(this.hasTables_() && {
+        tableService: { ...d.tableService, confirmMode: tableServiceOf(p).confirmMode }
+      })
     } as unknown as FrontDeskProfile
   }
 

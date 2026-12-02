@@ -47,6 +47,8 @@ import { RowActionsMenuComponent } from 'src/app/shared/row-actions-menu/row-act
 import { COLUMN_CAROUSEL } from 'src/app/shared/column-carousel'
 import type { ListColumn } from 'src/app/shared/list-shell/list-columns.util'
 import { InputClearComponent } from 'src/app/shared/input-clear/input-clear.component'
+import { ModalShellComponent } from 'src/app/shared/modal-shell/modal-shell.component'
+import { FormFieldComponent } from 'src/app/shared/form-field/form-field.component'
 import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 import { useListControls, matchesSearch } from 'src/app/core/utils/list-controls.util'
 import { SelectOnFocusDirective } from '@directives/select-on-focus.directive'
@@ -82,6 +84,8 @@ type EquipmentBulkField = 'category' | 'isConsumable'
     RowActionsMenuComponent,
     ...COLUMN_CAROUSEL,
     InputClearComponent,
+    ModalShellComponent,
+    FormFieldComponent,
     TooltipDirective
   ],
   templateUrl: './equipment-list.component.html',

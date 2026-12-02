@@ -1,58 +1,48 @@
 # Plan 713 — Menu and recipe popups on the shared popup frame
 
 Status: draft
-Depends-on: 703, 786
+Depends-on: 703
 Track: code
-Snapshot: 7ca87c2a
+Snapshot: d06302a3
 
 ## Problem Statement
 Six popups still draw `.c-modal-overlay` by hand, each with its own `role="dialog"` and a document-wide Escape
 listener: five in the event-menu editor (deposit paid, not closed, event closing, supplier orders, prep sheets) and
 the recipe builder's "paste ingredients" (`night/style-audit.md` P7; registry `modal-shell` "Known copies"). They miss
 what the shared frame gives every other popup — focus trap and restore, Escape only for the top-most popup, the
-discard question, the phone sheet — and the prep sheets hand-build two empty states. This plan moves all six onto
+discard question, the phone sheet — and three of them hand-build an empty state. This plan moves all six onto
 `app-modal-shell` with the same inputs and outputs, so the parent pages do not change.
 
-Verified on `main` (`7ca87c2a`, 2026-12-01); none of the six popups is changed by `origin/orch/cleanup-w1`:
+Verified on `chore/restaurant-staging` (`d06302a3`, 2026-11-23):
 - `menu-intelligence/components/deposit-paid-dialog/deposit-paid-dialog.component.html:1-6` overlay + `c-modal-card
-  c-modal-card--md` + `role="dialog"`; `.ts:38` `host: { '(document:keydown.escape)': 'cancelled.emit()' }`; outputs
+  c-modal-card--md` + `role="dialog"`; `.ts:37` `host: { '(document:keydown.escape)': 'cancelled.emit()' }`; outputs
   `cancelled` / a save output.
-- `not-closed-dialog` same shape (`.ts:25`); `event-closing-dialog` (`.html:2-6`, `.closing-card`, own
-  `.closing-header` with an X on `c-btn-ghost` at `:20`; `.ts:60` Escape → `closed`); `supplier-orders` (`.html:1-6`,
-  `.so-sheet`, `onOverlayClick` `.ts:226`, `.ts:56` Escape → `close`; `.so-card` surface `.scss:43`; it already shows
-  its nothing-to-order case with `app-empty-state` at `html:33`); `prep-sheets` (`.html:1-6`, `.prep-overlay`, `.ts:67`,
-  `onOverlayClick` `.ts:191`; printable; `.prep-nothing` `html:51`, `.prep-empty` `:71`; raw
-  `<table class="prep-table">` `:73`). Opened from `menu-intelligence.page.html:328,330` and siblings by page signals.
+- `not-closed-dialog` same shape (`.ts:24`); `event-closing-dialog` (`.html:1-6`, `.closing-card`, own
+  `.closing-header` with an X on `c-btn-ghost` at `:20`; `.ts:52` Escape → `closed`); `supplier-orders` (`.html:1-6`,
+  `.so-sheet`, `onOverlayClick`, `.ts:55` Escape → `close`; `.so-card` surface `.scss:43`); `prep-sheets`
+  (`.html:1-6`, `.prep-overlay`, `.ts:66`; printable; `.prep-nothing` / `.prep-empty` `html:46,66`; raw
+  `<table class="prep-table">` `:68`). Opened from `menu-intelligence.page.html:278,280` and siblings by page signals.
 - `recipe-builder/components/paste-ingredients-dialog/paste-ingredients-dialog.component.html:2-6` overlay with
   `popover` + `role="dialog"`.
-- `app-modal-shell` (`src/app/shared/modal-shell/modal-shell.component.ts:57-90`): `size` `'sm'|'md'|'fluid'`,
+- `app-modal-shell` (`src/app/shared/modal-shell/modal-shell.component.ts:57-85`): `size` `'sm'|'md'|'fluid'`,
   `titleKey`, `labelledBy`, `labelKey`, `cardClass`, `dismissible`, `zIndex`, `topLayer`, `sheet`, `hasChanges`,
   `saveAndClose`; output `dismissed`. It renders `.c-modal-overlay` / `.c-modal-card`; content goes in
-  `.c-modal-body` / `.c-modal-actions`. After cleanup-w1 (plan 780) it also has `requestClose()`: a popup's own
-  Cancel / X call `shell.requestClose()` (the same discard question as Escape when `[hasChanges]`), never the close
-  handler directly.
-- `shared/new-inquiry-dialog` is no longer hand-drawn; the registry's known-copies line for it is stale (plan 718 fixes
-  the registry).
+  `.c-modal-body` / `.c-modal-actions`.
 - Kept off the shell on purpose by the registry: `menu-export-sheet`, `shared/export-preview` (not touched).
-- From 703 (not on main yet): `app-empty-state [compact]`, `styleFindings`; `.c-table` is on main (`src/styles.scss:1297`).
-- House lint `house-scroll`: `overflow-y: auto` in `supplier-orders.scss:11`, `prep-sheets.scss:17` and
-  `event-closing-dialog.scss:67` are page-level scroll areas; when the shell body takes over the scroll they go,
-  otherwise the card body uses `app-scroll-area`.
+- From 703: `.c-table(--compact)`, `app-empty-state [compact]`, `styleFindings`.
 
 ## Goals & Success Criteria
 **Primary:** no popup in the menu editor or the recipe builder draws its own overlay; each opens and closes exactly as
 before, through `app-modal-shell`.
 
 - [auto] `pnpm run test:scripts` passes, including the new `scripts/test/style-713.test.mjs`: `styleFindings` on every `.html`/`.scss` under the six component folders returns `[]` (no `hand-drawn-dialog`, no `local-empty`); none of the six `.ts` files contains `document:keydown.escape`; each template contains `<app-modal-shell`.
-- [auto] `pnpm run test:ci` passes; each of the six existing specs gains a case: Escape (dispatched on the shell) emits the same output the old listener emitted; a backdrop click emits it too; each popup's Cancel / X goes through `shell.requestClose()` (with typed edits it asks first, plan 780); the paste dialog with text typed asks before Escape closes it; `src/app/pages/menu-intelligence/components/prep-sheets/prep-sheets.component.spec.ts`: a menu with nothing to prep renders `app-empty-state`, and the prep table has `.c-table`.
+- [auto] `pnpm run test:ci` passes; each of the six existing specs gains a case: Escape (dispatched on the shell) emits the same output the old listener emitted; a backdrop click emits it too; `src/app/pages/menu-intelligence/components/prep-sheets/prep-sheets.component.spec.ts`: a menu with nothing to prep renders `app-empty-state`, and the prep table has `.c-table`.
 - [auto] `pnpm run build` passes; `pnpm run lint` exits 0; `pnpm run lint:icons` exits 0; `pnpm run lint:reuse` exits 0 (rule `hand-drawn-modal-overlay` reports none of these six files).
 - [auto] `node scripts/log-query.mjs --since=plan-start --level=error` → no entries.
 - [human] an event menu → "סגירת אירוע": the popup opens, Tab stays inside it, Escape closes it and the focus returns to the button you pressed.
 - [human] an event menu → prep sheets → print preview (Ctrl+P): the printed sheet looks as before (no dark backdrop, no popup frame on paper).
 - [human] a recipe → "הדבקת רכיבים": paste two lines and press Escape — the popup asks before throwing away the text.
 - [human] the list's page with no items · open the page · a message says the list is empty (an event menu with no dishes → prep sheets; default `empty-state-on-list`)
-- [human] any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it (an event menu → "סגירת אירוע"; default `house-keyboard-focus`)
-- [human] any list page with row actions · look at a row's edit and remove actions · they are the pencil and trash icon buttons used on the products list, with no text buttons (the event-closing popup's close is an icon button; default `row-action-icons`)
 
 ## Execution Mode
 - Parallel: yes — after 703. Plan 717 (menu-intelligence paper skin) runs after this one.
@@ -74,6 +64,8 @@ src/app/pages/menu-intelligence/components/prep-sheets/**
 src/app/pages/recipe-builder/components/paste-ingredients-dialog/**
 scripts/test/style-713.test.mjs
 src/app/pages/menu-intelligence/components/prep-sheets/prep-sheets.component.spec.ts
+src/app/pages/menu-intelligence/components/event-stage-bar/event-stage-bar.component.spec.ts
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
@@ -98,21 +90,14 @@ append the path to the scope block above and retry.
 - Prep empty texts — family: empty-state — rung: 1 — why: `app-empty-state [compact]`.
 - Prep table — family: engine-classes — rung: 1 — why: `.c-table.c-table--compact` (print keeps its own `@media print` rules).
 - `.so-card` surface — family: engine-classes — rung: 1 — why: `.c-glass-panel`.
+- .c-modal-overlay — family: modal-shell — rung: 1 — why: the existing engine class, reset for prep sheets inside `@media print` only (no new class).
 - none new.
 
 ## Defaults
 
-- unsaved-changes-on-leave — applies — how: paste-ingredients and deposit-paid pass `[hasChanges]` (text typed / amount typed), so Escape, backdrop and the popup's own Cancel / X (`#shell`, `shell.requestClose()`, plan 780) ask before discarding
+- unsaved-changes-on-leave — applies — how: paste-ingredients and deposit-paid pass `[hasChanges]` (text typed / amount typed), so Escape and backdrop ask before discarding (the shell's rule); their own Cancel still closes at once
 - confirm-destructive-action — exception — why: no destructive action changes
 - empty-state-on-list — applies — how: `app-empty-state` in prep sheets
-- app-list-container — exception — why: popups, not list pages
-- anchored-popup — exception — why: the six are modal popups on the shared frame, not small floating boxes
-- hints-in-tooltips — exception — why: no hint text is added; the browser `title` hints in `menu-intelligence/**` are plan 786
-- disabled-explains-why — exception — why: the popups' save buttons are disabled only while their own save runs
-- row-action-icons — applies — how: the closing popup's X becomes a `.c-icon-btn`; no text button replaces an icon button
-- dropdown-opens-down — exception — why: no dropdown is added or changed; the shell body keeps the list-opening behaviour of plan 781
-- house-keyboard-focus — applies — how: `app-modal-shell` owns Escape (top-most only), the Tab trap and the return of focus; the document-wide Escape listeners go
-- loading-and-error-states — exception — why: no load path changes
 - one-breakpoint-set — applies — how: `$break-*` names only
 
 ## Step 0 — Reality Check
@@ -135,10 +120,7 @@ line or file this plan names was removed, renamed or rewritten).
 - [ ] Each `.ts` drops its `host: { '(document:keydown.escape)': … }` and any `onOverlayClick` handler; inputs and
   outputs keep their names, so `menu-intelligence.page.html` and the recipe builder need no change.
 - [ ] `event-closing-dialog`: its `.closing-header` X button becomes `.c-icon-btn` (16) with the `close` label.
-- [ ] Every popup's own Cancel / X calls `shell.requestClose()` (template ref `#shell` on `app-modal-shell`); the
-  deposit-paid and paste-ingredients popups pass `[hasChanges]`.
-- [ ] `supplier-orders`: `.so-card` → `.c-glass-panel` (its empty state is already `app-empty-state`, nothing to do);
-  `prep-sheets`: `.prep-nothing` / `.prep-empty` →
+- [ ] `supplier-orders`: `.so-card` → `.c-glass-panel`; `prep-sheets`: `.prep-nothing` / `.prep-empty` →
   `app-empty-state [compact]="true"` with their existing keys, `.prep-table` → `.c-table.c-table--compact`, the
   `.prep-overlay` rules go, and its `@media print` rules hide `.c-modal-overlay` chrome (backdrop, card shadow and
   border) so only the sheet prints.
@@ -159,15 +141,15 @@ line or file this plan names was removed, renamed or rewritten).
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Move the deposit-paid and not-closed popups onto the shared frame with the same outputs — src/app/pages/menu-intelligence/components/deposit-paid-dialog/**, src/app/pages/menu-intelligence/components/not-closed-dialog/**
-- [ ] A2: Move the event-closing popup onto the shared frame with an icon close — src/app/pages/menu-intelligence/components/event-closing-dialog/**
-- [ ] A3: Move supplier orders and prep sheets onto the shared frame, keep printing clean, and use the shared table and empty state — src/app/pages/menu-intelligence/components/supplier-orders/**, src/app/pages/menu-intelligence/components/prep-sheets/**
-- [ ] A4: Move the paste-ingredients popup onto the shared frame with the discard question — src/app/pages/recipe-builder/components/paste-ingredients-dialog/**
-- [ ] A5: Lock the six popups on the shared frame with the style guard — scripts/test/style-713.test.mjs
+- [x] A1: Move the deposit-paid and not-closed popups onto the shared frame with the same outputs — src/app/pages/menu-intelligence/components/deposit-paid-dialog/**, src/app/pages/menu-intelligence/components/not-closed-dialog/**
+- [x] A2: Move the event-closing popup onto the shared frame with an icon close — src/app/pages/menu-intelligence/components/event-closing-dialog/**
+- [x] A3: Move supplier orders and prep sheets onto the shared frame, keep printing clean, and use the shared table and empty state — src/app/pages/menu-intelligence/components/supplier-orders/**, src/app/pages/menu-intelligence/components/prep-sheets/**
+- [x] A4: Move the paste-ingredients popup onto the shared frame with the discard question — src/app/pages/recipe-builder/components/paste-ingredients-dialog/**
+- [x] A5: Lock the six popups on the shared frame with the style guard — scripts/test/style-713.test.mjs
 
 ## Technical Considerations
 - The style test `scripts/test/style-713.test.mjs` exports `FILES` (the checked paths) and `ALLOW` (its allow entries, `[]` when none), so plan 718 re-checks the whole run without editing it.
-- Dependencies: 703; 786 (it converts the `title` hints in `menu-intelligence/**` and `recipe-builder/**`, so this plan leaves them alone); `requestClose()` arrives with cleanup-w1.
+- Dependencies: 703.
 - New files: `scripts/test/style-713.test.mjs`.
 - Model changes: none. Backend / API: none. Auth and validation: none. Security surface: none. Data / migration: none.
 - Project checks: `log-query` item; no dictionary, `app.config.ts` or `src/styles.scss` change.
@@ -183,7 +165,9 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - none
 
 ## Execution Notes
-- behaviour: Escape and a backdrop tap on the paste and deposit popups now ask before discarding typed text (the shared frame's rule, plan 498); their Cancel button asks the same question through `shell.requestClose()` (plan 780).
+- behaviour: Escape and a backdrop tap on the paste and deposit popups now ask before discarding typed text (the shared frame's rule, plan 498); their Cancel button still closes at once.
 - behaviour: supplier orders and prep sheets open as bottom sheets on phones (`[sheet]="true"`), centred popups from the tablet width up.
-- old build branch origin/feat/713-menu-recipe-popups-modal (2026-11-24) is reference only; rebuild from main.
-- recheck 2026-12-01: `new-inquiry-dialog` is already on the shell; supplier-orders already uses `app-empty-state`; Cancel / X now go through `requestClose()` (plan 780); Escape-host and empty-state line numbers re-snapshotted to 7ca87c2a; Depends-on gains 786.
+- behaviour: the paste popup keeps `[topLayer]="true"` (it sits inside the recipe page's backdrop-filter card, which would otherwise shrink the overlay to that card; the existing spec guards it) — reverse: drop the input.
+- card layout rules (`:host ::ng-deep`) sit outside `@layer` in the six stylesheets: the engine `.c-modal-card` is unlayered and would beat a layered rule.
+- seen: src/styles.scss:2122 `body.prep-sheets-open .prep-overlay` print reset is now dead (class removed); styles.scss is append-only, so left for plan 718 / a cleanup.
+- evidence: pnpm run build → 0; pnpm run lint → 0 (0 errors); pnpm run test:ci → 0, 3191 SUCCESS; node --test scripts/test/style-713.test.mjs → 3 pass.

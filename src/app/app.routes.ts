@@ -187,9 +187,30 @@ export const routes: Routes = [
     canDeactivate: [pendingChangesGuard],
   },
   {
+    path: 'inbox',
+    loadComponent: () => import('./pages/inbox/inbox.page').then(m => m.InboxPage),
+    canActivate: [authGuard, moduleGuard(['frontdesk'])],
+  },
+  {
+    path: 'inbox/:id',
+    loadComponent: () => import('./pages/inbox/inbox.page').then(m => m.InboxPage),
+    canActivate: [authGuard, moduleGuard(['frontdesk'])],
+  },
+  {
     path: 'frontdesk/settings',
     loadComponent: () => import('./pages/frontdesk/frontdesk-settings/frontdesk-settings.page').then(m => m.FrontdeskSettingsPage),
     canActivate: [authGuard, moduleGuard(['frontdesk'])],
+    canDeactivate: [pendingChangesGuard],
+  },
+  {
+    path: 'frontdesk/simulator',
+    loadComponent: () => import('./pages/frontdesk/simulator/simulator.page').then(m => m.SimulatorPage),
+    canActivate: [authGuard, moduleGuard(['frontdesk'])],
+  },
+  {
+    path: 'frontdesk/floor-plan',
+    loadComponent: () => import('./pages/frontdesk/floor-plan/floor-plan.page').then(m => m.FloorPlanPage),
+    canActivate: [authGuard, moduleGuard(['tables'])],
     canDeactivate: [pendingChangesGuard],
   },
   {
@@ -203,6 +224,16 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/frontdesk/knowledge/knowledge.page').then(m => m.KnowledgePage),
     canActivate: [authGuard, moduleGuard(['frontdesk'])],
     resolve: { knowledgeLoaded: () => inject(KnowledgeItemDataService).ensureLoaded().then(() => true) },
+  },
+  {
+    path: 'frontdesk/assistant',
+    loadComponent: () => import('./pages/frontdesk/assistant/assistant.page').then(m => m.AssistantPage),
+    canActivate: [authGuard, moduleGuard(['frontdesk'])],
+  },
+  {
+    path: 'frontdesk/assistant/runs/:id',
+    loadComponent: () => import('./pages/frontdesk/assistant/assistant.page').then(m => m.AssistantPage),
+    canActivate: [authGuard, moduleGuard(['frontdesk'])],
   },
   {
     path: 'bookings',

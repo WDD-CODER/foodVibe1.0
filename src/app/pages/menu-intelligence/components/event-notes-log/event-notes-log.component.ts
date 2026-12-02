@@ -3,15 +3,16 @@ import { DatePipe } from '@angular/common'
 import { FormsModule } from '@angular/forms'
 import { LucideAngularModule } from 'lucide-angular'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
-import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
 import { EventPipelineService } from '@services/event-pipeline.service'
 import { MenuEventDataService } from '@services/menu-event-data.service'
 import { PermissionService } from '@services/permission.service'
 import { UserService } from '@services/user.service'
+import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import { NOTE_MAX_LENGTH } from '@schemas/entities'
 import type { EventNote } from '@models/menu-event.model'
+import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 
 /**
  * Plan 443: the notes log of one event. Newest first, with the author and the date; add in any stage,
@@ -20,7 +21,7 @@ import type { EventNote } from '@models/menu-event.model'
 @Component({
   selector: 'app-event-notes-log',
   standalone: true,
-  imports: [DatePipe, FormsModule, LucideAngularModule, TranslatePipe, DisabledWhyDirective],
+  imports: [DatePipe, FormsModule, LucideAngularModule, TranslatePipe, EmptyStateComponent, DisabledWhyDirective],
   templateUrl: './event-notes-log.component.html',
   styleUrl: './event-notes-log.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

@@ -134,7 +134,6 @@
 
   <ng-container shell-table-body>
     @if (loadState() === 'failed' || (loadState() === 'ready' && filteredProducts_().length === 0)) {
-      <div class="no-results">
         @if (loadState() === 'failed') {
           <app-empty-state messageKey="load_failed" icon="alert-triangle" ctaLabelKey="retry" (ctaClick)="onRetry()" />
         } @else if (isEmptyList_()) {
@@ -146,13 +145,12 @@
             (ctaClick)="onAddProduct()"
           />
         } @else {
-          {{ 'no_products_match' | translatePipe }}
+          <app-empty-state messageKey="no_products_match" icon="search" />
         }
-      </div>
     } @else if (loadState() === 'ready') {
       @for (row of pagedRows_(); track row.product._id) {
         <div
-          class="product-grid-row c-list-row"
+          class="product-grid-row c-list-row c-list-row--link"
           [class.row--invalid]="row.validationStatus === 'invalid'"
           [class.row--incomplete]="row.validationStatus === 'incomplete'"
           role="button"
@@ -231,7 +229,12 @@
                   "
                   (appClickOutside)="closeAllergenView($event)"
                 >
-                  <button type="button" class="allergen-btn" (click)="toggleAllergenPopover(row.product._id)">
+                <button
+                  type="button"
+                  class="c-chip c-chip--tap c-chip--amber"
+                  [class.visually-hidden]="isAllergenAllExpanded_() || allergenPopoverProductId_() === row.product._id"
+                  (click)="toggleAllergenPopover(row.product._id)"
+                >
                     <lucide-icon name="shield-alert" [size]="16"></lucide-icon>
                     {{ row.product.allergens.length }}
                   </button>
@@ -274,7 +277,7 @@
                 [attr.aria-label]="'delete' | translatePipe"
                 [appDisabledWhy]="!isLoggedIn() ? ('sign_in_to_use' | translatePipe) : null"
               >
-                <lucide-icon name="trash-2" [size]="18"></lucide-icon>
+              <lucide-icon name="trash-2" [size]="16"></lucide-icon>
               </button>
             }
           </app-row-actions-menu>

@@ -3,6 +3,8 @@ import { CdkDrag, CdkDragDrop, CdkDragHandle, CdkDropList, moveItemInArray } fro
 import { LucideAngularModule } from 'lucide-angular'
 import { ReorderKeysDirective } from 'src/app/core/directives/reorder-keys.directive'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
+import { LoaderComponent } from 'src/app/shared/loader/loader.component'
+import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 import { GeminiService, type GeminiChainModel } from '@services/gemini.service'
 import { UserService } from '@services/user.service'
@@ -27,6 +29,8 @@ import { ConfirmModalService } from '@services/confirm-modal.service'
     ReorderKeysDirective,
     LucideAngularModule,
     TranslatePipe,
+    LoaderComponent,
+    EmptyStateComponent,
     DisabledWhyDirective
   ],
   templateUrl: './ai-model-manager.component.html',

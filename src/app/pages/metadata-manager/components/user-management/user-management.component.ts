@@ -8,6 +8,8 @@ import { LoggingService } from '@services/logging.service'
 import { AdminUser } from '@models/admin-user.model'
 import { LucideAngularModule } from 'lucide-angular'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
+import { LoaderComponent } from 'src/app/shared/loader/loader.component'
+import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 import { NumberBoxDirective } from 'src/app/core/directives/number-box.directive'
@@ -20,6 +22,8 @@ import { AI_ALLOWANCE_MAX, AI_DEFAULT_ALLOWANCE } from '@schemas/ai-allowance.sc
   imports: [
     LucideAngularModule,
     TranslatePipe,
+    LoaderComponent,
+    EmptyStateComponent,
     DisabledWhyDirective,
     TooltipDirective,
     NumberBoxDirective,

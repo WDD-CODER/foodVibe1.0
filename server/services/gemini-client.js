@@ -7,7 +7,8 @@
  * user's chosen model or the chain's first. When that model is out of its daily quota
  * (until midnight America/Los_Angeles) the caller gets 'model_exhausted' plus the next
  * usable model, and the user decides whether to switch — the server never retries on
- * another model by itself (Human decision, 2026-10-09: no unattended spend).
+ * another model by itself (Human decision, 2026-10-09: no unattended spend) (the front desk is the exception:
+ * plan 701 `fallback`, plan 754 `firstLimitMs`).
  * Default order and per-model budgets: MODEL_DAILY_BUDGETS below.
  *
  * Exhausted state lives in memory and is mirrored on today's quota doc in GEMINI_USAGE
@@ -19,6 +20,7 @@ const mongoose = require('mongoose');
 const { isAiFeature } = require('../constants/ai-features');
 const { recordAiUsage } = require('./ai-usage');
 const { capState } = require('./ai-cap');
+const { keyFor } = require('./ai-key');
 const { reserveAiCall } = require('./ai-allowance');
 
 const GEMINI_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta/models';
@@ -33,8 +35,6 @@ const GEMINI_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta/models
 const MODEL_DAILY_BUDGETS = {
   'gemini-3.1-flash-lite': 500,
   'gemini-3.5-flash-lite': 500,
-  'gemini-2.5-flash-lite': 20,
-  'gemini-2.5-flash': 20,
   'gemini-3.6-flash': 20,
   'gemini-3.8-flash': 20,
   'gemini-3-flash-preview': 20,
@@ -51,12 +51,12 @@ const MODEL_DAILY_BUDGETS = {
  *
  * Dropped 2026-10-19 (plan 412): the 3.5 and 3.7 flash models — deprecated 2026-10-08,
  * Google answers them with gemini-3.6-flash / gemini-3.8-flash. Paid-only models never belong here.
+ * Dropped 2026-11-24 (plan 730): gemini-2.5-flash-lite (Google answers 404 'no longer available') and gemini-2.5-flash
+ * (shutdown 2026-12-01, aistudio.google.com/docs/deprecations).
  */
 const DEFAULT_MODELS = [
   'gemini-3.1-flash-lite',
   'gemini-3.5-flash-lite',
-  'gemini-2.5-flash-lite',
-  'gemini-2.5-flash',
   'gemini-3.6-flash',
   'gemini-3.8-flash',
   'gemini-3-flash-preview',
@@ -79,6 +79,8 @@ const SETTINGS_DOC_ID = 'chain-settings';
 
 /** model -> Date it becomes usable again */
 const exhaustedUntil = new Map();
+/** Plan 730: model -> Date Google's quota day resets; a model that answered 404 / "no longer available". Read only by the fallback. */
+const goneUntil = new Map();
 /** The admin's saved chain ([{ name, enabled }] in order), or null when none is saved. */
 let adminSettings = null;
 let loadPromise = null;
@@ -148,15 +150,13 @@ function isVisionModel(model) {
 /**
  * Plan 619: the media each default model takes as input. Source: the model pages under
  * https://aistudio.google.com/docs/models/ read on 2026-11-17 (inputs listed: text, image, video, audio, PDF;
- * gemini-2.5-flash lists no PDF and is deprecated), https://aistudio.google.com/docs/audio and
+ * every catalog model takes all three since plan 730 dropped gemini-2.5-flash), https://aistudio.google.com/docs/audio and
  * https://aistudio.google.com/docs/document-processing.
  */
 const ALL_MEDIA = ['image', 'audio', 'pdf'];
 const MODEL_MEDIA = Object.freeze({
   'gemini-3.1-flash-lite': ALL_MEDIA,
   'gemini-3.5-flash-lite': ALL_MEDIA,
-  'gemini-2.5-flash-lite': ALL_MEDIA,
-  'gemini-2.5-flash': ['image', 'audio'],
   'gemini-3.6-flash': ALL_MEDIA,
   'gemini-3.8-flash': ALL_MEDIA,
   'gemini-3-flash-preview': ALL_MEDIA,
@@ -313,6 +313,21 @@ function exhaustedResetAt(model, now) {
   return resetAt;
 }
 
+function goneResetAt(model, now) {
+  const resetAt = goneUntil.get(model);
+  if (!resetAt) return null;
+  if (resetAt <= now) {
+    goneUntil.delete(model);
+    return null;
+  }
+  return resetAt;
+}
+
+/** Plan 730: usable by the fallback loop = neither out of its daily quota nor gone. */
+function usableForFallback(model, now) {
+  return exhaustedResetAt(model, now) === null && goneResetAt(model, now) === null;
+}
+
 function markExhausted(model, now) {
   const resetAt = nextResetAt(now);
   exhaustedUntil.set(model, resetAt);
@@ -416,9 +431,17 @@ function allExhausted(candidates) {
 
 /**
  * Every real HTTP call writes one ledger row (plan 566); `usage: { businessId, userId?, feature }`
- * is required (a call without it throws under vitest). Sends `body` to ONE model — never a second model per request (plan 395, Human
- * 2026-10-09: switching models is the user's decision, not the server's). Plan 614: the same model is tried
- * again, up to 4 calls in all, when a failure goes away by itself (network drop, 429 not daily, 5xx). The model is
+ * is required (a call without it throws under vitest). Sends `body` to ONE model — the server never switches models by
+ * itself (plan 395, Human 2026-10-09: switching models is the user's decision) EXCEPT for a caller that passes
+ * `fallback: true` — the unattended front desk (plan 701), which has no user to ask — and then only among the
+ * free-tier catalog models on the shared key. Plan 614: the same model is tried
+ * again, up to 4 calls in all, when a failure goes away by itself (network drop, 429 not daily, 5xx). With
+ * `fallback` an overloaded answer (network, timeout, 429 not daily, 500/502/503/504) moves the next attempt to the next
+ * usable model of the chain (wrapping; one usable model = the same model); `deadlineMs` ends the request when less
+ * than 2000 ms would be left for the next call. Plan 754 (R-30): with `fallback`, `firstLimitMs` cuts the FIRST
+ * HTTP call of the request after that many milliseconds when a next model with a large free bucket is usable, and
+ * moves to it; the cut marks nothing and is recorded as `slow`. `onCall` is told about every HTTP call. Only the
+ * front desk passes them. The model is
  * `model` when the user picked one (it must be an enabled chain model), else the first in
  * the chain. If that model is out of its daily quota — known already, or learned from this
  * call's 429 — the result is 'model_exhausted' naming the next usable model, and the user
@@ -434,7 +457,8 @@ function allExhausted(candidates) {
  *   { kind: 'timeout' | 'network', model }
  */
 async function callGemini({
-  body, timeoutMs, log, eventPrefix, needsVision = false, needsMedia, imageOutput = false, model: requested, usage,
+  body, timeoutMs, log, eventPrefix, needsVision = false, needsMedia, imageOutput = false, model: requested, usage, fallback = false, deadlineMs,
+  firstLimitMs, onCall,
 }) {
   let meter = true;
   if (!usage || !isAiFeature(usage.feature)) {
@@ -443,7 +467,8 @@ async function callGemini({
     meter = false;
   }
   // Plan 736: a signed-in call must carry the request's allowance holder (usageOf in routes/ai.js adds it).
-  if (process.env.VITEST && typeof usage?.userId === 'string' && usage.userId && !usage.allowance) {
+  // The simulator's test conversations run as the user 'sim': nobody is signed in, so there is no allowance to carry.
+  if (process.env.VITEST && typeof usage?.userId === 'string' && usage.userId && usage.userId !== 'sim' && !usage.allowance) {
     throw new Error('callGemini: usage.allowance required for a signed-in call');
   }
   let medium = needsVision ? 'image' : null;
@@ -457,7 +482,7 @@ async function callGemini({
     log.warn({ event: `${eventPrefix}.model_removed`, model: requested });
     return { kind: 'model_removed', model: requested };
   }
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = keyFor(usage?.businessId);
   const candidates = imageOutput
     ? [...IMAGE_OUTPUT_MODELS]
     : modelChain().filter(m => !medium || modelTakes(m, medium));
@@ -483,6 +508,14 @@ async function callGemini({
     }
   }
   const knownReset = exhaustedResetAt(model, now);
+  if (knownReset && fallback) {
+    // Plan 701: nobody is there to choose the next model; start on the first usable one (one exists: checked above).
+    const start = candidates.find(m => usableForFallback(m, now));
+    if (!start) return allExhausted(candidates);
+    return callWithFallback({
+      model: start, body, timeoutMs, deadlineMs, log, eventPrefix, apiKey, usage, meter, candidates, now, firstLimitMs, onCall,
+    });
+  }
   if (knownReset) {
     return { kind: 'model_exhausted', model, nextModel: firstUsable(candidates, now), resetAt: knownReset.toISOString() };
   }
@@ -495,9 +528,17 @@ async function callGemini({
 
   // Plan 614: a failure that goes away by itself (Google overloaded or unavailable, a dropped connection) is
   // tried again, up to MAX_ATTEMPTS calls in all. Every attempt is a real call and is counted and logged on its own.
+  if (fallback) {
+    // Plan 730: a model that answered "gone" earlier today is skipped; none usable -> all_exhausted as today.
+    const start = usableForFallback(model, now) ? model : candidates.find(m => usableForFallback(m, now));
+    if (!start) return allExhausted(candidates);
+    return callWithFallback({
+      model: start, body, timeoutMs, deadlineMs, log, eventPrefix, apiKey, usage, meter, candidates, now, firstLimitMs, onCall,
+    });
+  }
   let result;
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
-    result = await callOnce({ model, body, timeoutMs, log, eventPrefix, apiKey, usage, meter, candidates, now });
+    result = await callOnce({ model, body, timeoutMs, log, eventPrefix, apiKey, usage, meter, candidates, now, onCall });
     if (!isTransient(result) || attempt === MAX_ATTEMPTS) break;
     log.warn({ event: `${eventPrefix}.retry`, model, attempt, kind: result.kind, status: result.status });
     await sleep(retryDelayMs(attempt));
@@ -525,6 +566,103 @@ async function reserveAllowance(usage, log) {
 }
 
 const MAX_ATTEMPTS = 4;
+const MIN_CALL_MS = 2000;
+// Plan 754 (R-30): a call cut for slowness may move only to a model with at least 100 free requests a day, and only
+// while that model has used less than half of them today (decisions D80, D81: free tier only; the small buckets are
+// not spent early).
+const SLOW_SWITCH_MIN_BUDGET = 100;
+const SLOW_SWITCH_BUDGET_SHARE = 0.5;
+const FALLBACK_STATUSES = new Set([429, 500, 502, 503, 504]);
+
+/** Plan 701: with `fallback`, a call worth moving to another model: network, timeout, 429 (not daily) or 5xx. */
+function isOverloaded(result) {
+  if (result.kind === 'network' || result.kind === 'timeout') return true;
+  return result.kind === 'gemini_error' && FALLBACK_STATUSES.has(result.status);
+}
+
+/** Plan 730: with `fallback`, a model Google no longer serves: a 404, or a message saying "no longer available". Not a retry case. */
+function isGone(result) {
+  return result.kind === 'gemini_error' && (result.status === 404 || /no longer available/i.test(result.message ?? ''));
+}
+
+/** The next usable model after `current` in chain order, wrapping around; `current` itself when it is the only one. */
+function nextUsableAfter(candidates, current, now) {
+  const at = candidates.indexOf(current);
+  for (let i = 1; i <= candidates.length; i++) {
+    const m = candidates[(at + i) % candidates.length];
+    if (usableForFallback(m, now)) return m;
+  }
+  return null;
+}
+
+/** Plan 754 (R-30): the model a call cut for slowness may move to from `current`, or null (then nothing is cut). */
+async function slowTarget(candidates, current, now) {
+  const next = nextUsableAfter(candidates, current, now);
+  if (!next || next === current) return null;
+  const budget = MODEL_DAILY_BUDGETS[next] ?? 0;
+  if (budget < SLOW_SWITCH_MIN_BUDGET) return null;
+  const used = (await readQuotaDoc(now)).calls?.[encodeModelKey(next)] ?? 0;
+  return used >= budget * SLOW_SWITCH_BUDGET_SHARE ? null : next;
+}
+
+/** Plan 701: the retry loop of a caller that passes `fallback` (the front desk). At most MAX_ATTEMPTS calls in all. */
+async function callWithFallback({
+  model, body, timeoutMs, deadlineMs, log, eventPrefix, apiKey, usage, meter, candidates, now, firstLimitMs, onCall,
+}) {
+  const startedAt = Date.now();
+  const hasDeadline = typeof deadlineMs === 'number';
+  let current = model;
+  let result;
+  const mayCut = typeof firstLimitMs === 'number' && firstLimitMs > 0 && firstLimitMs < timeoutMs;
+  const slowTo = mayCut ? await slowTarget(candidates, current, new Date()) : null;
+  let slowed = false;
+  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+    const remaining = hasDeadline ? deadlineMs - (Date.now() - startedAt) : Infinity;
+    const cuts = attempt === 1 && !!slowTo;
+    const limit = Math.min(cuts ? firstLimitMs : timeoutMs, remaining);
+    result = await callOnce({
+      model: current, body, timeoutMs: limit, log, eventPrefix, apiKey, usage, meter, candidates, now, onCall,
+      slowLimit: cuts && limit === firstLimitMs,
+    });
+    if (attempt === MAX_ATTEMPTS) break;
+    let next;
+    let wait;
+    if (result.slow) {
+      // The next model is another model: no pause.
+      next = slowTo;
+      wait = 0;
+      slowed = true;
+    } else if (result.kind === 'model_exhausted') {
+      next = result.nextModel;
+      wait = 0;
+    } else if (isGone(result)) {
+      const resetAt = nextResetAt(new Date());
+      goneUntil.set(current, resetAt);
+      log.warn({ event: 'ai.model.gone', model: current, resetAt: resetAt.toISOString() });
+      next = nextUsableAfter(candidates, current, new Date());
+      if (next === current) next = null;
+      wait = 0;
+    } else if (isOverloaded(result)) {
+      next = nextUsableAfter(candidates, current, new Date());
+      wait = retryDelayMs(attempt);
+    } else {
+      break;
+    }
+    // A request whose first call was cut never reaches a small bucket: back to its first model, which was only slow.
+    if (slowed && next && (MODEL_DAILY_BUDGETS[next] ?? 0) < SLOW_SWITCH_MIN_BUDGET) next = model;
+    if (!next) break;
+    if (hasDeadline && deadlineMs - (Date.now() - startedAt) - wait < MIN_CALL_MS) break;
+    let kind = result.kind;
+    if (isGone(result)) kind = 'gone';
+    if (result.slow) kind = 'slow';
+    const fields = { from: current, to: next, attempt, kind, status: result.status };
+    if (next !== current) log.warn({ event: `${eventPrefix}.fallback`, ...fields });
+    else log.warn({ event: `${eventPrefix}.retry`, model: current, attempt, kind: result.kind, status: result.status });
+    if (wait > 0) await sleep(wait);
+    current = next;
+  }
+  return result;
+}
 const TRANSIENT_STATUSES = new Set([429, 500, 502, 503, 504]);
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 /** 0.5 s, 1 s, 2 s between attempts; no wait under the test runner. */
@@ -537,11 +675,27 @@ function isTransient(result) {
 }
 
 /** One real HTTP call: one usage count and one ledger row (plan 566), whatever the outcome. */
-async function callOnce({ model, body, timeoutMs, log, eventPrefix, apiKey, usage, meter, candidates, now }) {
+async function callOnce({
+  model, body, timeoutMs, log, eventPrefix, apiKey, usage, meter, candidates, now, slowLimit = false, onCall,
+}) {
   const startedAt = Date.now();
   const record = (ok, errorCode, data) => {
     if (!meter) return;
     recordAiUsage({ usage, model, ok, errorCode, data, body, latencyMs: Date.now() - startedAt, log });
+  };
+  /** Plan 754: every way out tells `onCall` about this call. */
+  const done = result => {
+    if (typeof onCall !== 'function') return result;
+    const ok = result.kind === 'ok';
+    try {
+      onCall({
+        model, ms: Date.now() - startedAt, ok, ...(!ok && { reason: result.slow ? 'slow' : result.kind }),
+        ...(result.status !== undefined && { status: result.status }), ...(slowLimit && { limitMs: timeoutMs }),
+      });
+    } catch {
+      // A caller's callback never changes the result.
+    }
+    return result;
   };
 
   await incrementUsage(model);
@@ -557,13 +711,19 @@ async function callOnce({ model, body, timeoutMs, log, eventPrefix, apiKey, usag
     });
   } catch (err) {
     if (err?.name === 'TimeoutError' || err?.name === 'AbortError') {
+      if (slowLimit) {
+        // Cut by our own limit: nothing is marked exhausted or gone.
+        record(false, 'slow');
+        log.warn({ event: `${eventPrefix}.slow`, model, limitMs: timeoutMs });
+        return done({ kind: 'timeout', model, slow: true });
+      }
       record(false, 'timeout');
       log.warn({ event: `${eventPrefix}.timeout`, model });
-      return { kind: 'timeout', model };
+      return done({ kind: 'timeout', model });
     }
     record(false, 'network');
     log.error({ err, event: `${eventPrefix}.failed`, model });
-    return { kind: 'network', model };
+    return done({ kind: 'network', model });
   }
 
   if (!res.ok) {
@@ -573,13 +733,13 @@ async function callOnce({ model, body, timeoutMs, log, eventPrefix, apiKey, usag
       const resetAt = markExhausted(model, now);
       const nextModel = firstUsable(candidates, now);
       log.warn({ event: 'ai.model.exhausted', model, nextModel, resetAt: resetAt.toISOString() });
-      if (!nextModel) return allExhausted(candidates);
-      return { kind: 'model_exhausted', model, nextModel, resetAt: resetAt.toISOString() };
+      if (!nextModel) return done(allExhausted(candidates));
+      return done({ kind: 'model_exhausted', model, nextModel, resetAt: resetAt.toISOString() });
     }
     record(false, `http_${res.status}`);
     const message = errBody?.error?.message ?? '';
     log.error({ event: `${eventPrefix}.gemini_failed`, model, status: res.status, geminiMessage: message });
-    return { kind: 'gemini_error', model, status: res.status, message };
+    return done({ kind: 'gemini_error', model, status: res.status, message });
   }
 
   let data;
@@ -588,10 +748,10 @@ async function callOnce({ model, body, timeoutMs, log, eventPrefix, apiKey, usag
   } catch {
     record(false, 'unreadable');
     log.error({ event: `${eventPrefix}.gemini_failed`, model, status: res.status, geminiMessage: 'unreadable response body' });
-    return { kind: 'gemini_error', model, status: res.status, message: 'unreadable response body' };
+    return done({ kind: 'gemini_error', model, status: res.status, message: 'unreadable response body' });
   }
   record(true, undefined, data);
-  return { kind: 'ok', model, data };
+  return done({ kind: 'ok', model, data });
 }
 
 /** The text of the first candidate's first part, or '' — what every route parses. */
@@ -615,6 +775,7 @@ function responseImage(data) {
 /** Test-only: forget all exhausted state and reload from Mongo on the next call. */
 function resetForTests() {
   exhaustedUntil.clear();
+  goneUntil.clear();
   adminSettings = null;
   loadPromise = null;
 }

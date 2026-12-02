@@ -12,9 +12,10 @@ import {
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { todayIso } from 'src/app/core/utils/date-input.util'
 import { DateFieldComponent } from 'src/app/shared/date-field/date-field.component'
-import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 import { SelectOnFocusDirective } from '@directives/select-on-focus.directive'
+import { ModalShellComponent } from 'src/app/shared/modal-shell/modal-shell.component'
 import { NumberBoxDirective } from '@directives/number-box.directive'
+import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 
 export interface DepositPaidAnswer {
   /** ISO date (`yyyy-mm-dd`) the deposit was paid. */
@@ -31,11 +32,10 @@ export interface DepositPaidAnswer {
 @Component({
   selector: 'app-deposit-paid-dialog',
   standalone: true,
-  imports: [NumberBoxDirective, TranslatePipe, DateFieldComponent, SelectOnFocusDirective, DisabledWhyDirective],
+  imports: [NumberBoxDirective, TranslatePipe, DateFieldComponent, SelectOnFocusDirective, ModalShellComponent, DisabledWhyDirective],
   templateUrl: './deposit-paid-dialog.component.html',
   styleUrl: './deposit-paid-dialog.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '(document:keydown.escape)': 'cancelled.emit()' }
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class DepositPaidDialogComponent {
   /** Plan 502: true from the first click until the dialog is closed by its parent; a second click does nothing. */

@@ -100,7 +100,6 @@
 
   <ng-container shell-table-body>
     @if (loadState() === 'failed' || (loadState() === 'ready' && filteredSuppliers_().length === 0)) {
-      <div class="no-results">
         @if (loadState() === 'failed') {
           <app-empty-state messageKey="load_failed" icon="alert-triangle" ctaLabelKey="retry" (ctaClick)="onRetry()" />
         } @else if (isEmptyList_()) {
@@ -112,13 +111,12 @@
             (ctaClick)="onAdd()"
           />
         } @else {
-          {{ 'no_suppliers_match' | translatePipe }}
+          <app-empty-state messageKey="no_suppliers_match" icon="search" />
         }
-      </div>
     } @else if (loadState() === 'ready') {
       @for (item of filteredSuppliers_(); track item._id) {
         <div
-          class="supplier-grid-row c-list-row"
+          class="c-list-row c-list-row--link"
           role="button"
           tabindex="0"
           (click)="onRowClick(item, $event)"
@@ -181,7 +179,7 @@
               [attr.aria-label]="'edit' | translatePipe"
               [appDisabledWhy]="!isLoggedIn() ? ('sign_in_to_use' | translatePipe) : null"
             >
-              <lucide-icon name="pencil" [size]="18"></lucide-icon>
+            <lucide-icon name="pencil" [size]="16"></lucide-icon>
             </button>
             @if (deletingId_() === item._id) {
               <app-loader size="small" [inline]="true" />
@@ -193,7 +191,7 @@
                 [attr.aria-label]="'delete' | translatePipe"
                 [appDisabledWhy]="!isLoggedIn() ? ('sign_in_to_use' | translatePipe) : null"
               >
-                <lucide-icon name="trash-2" [size]="18"></lucide-icon>
+              <lucide-icon name="trash-2" [size]="16"></lucide-icon>
               </button>
             }
           </app-row-actions-menu>

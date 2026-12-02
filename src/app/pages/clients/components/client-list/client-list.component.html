@@ -78,7 +78,6 @@
 
   <ng-container shell-table-body>
     @if (loadState() === 'failed' || (loadState() === 'ready' && filteredClients_().length === 0)) {
-      <div class="no-results">
         @if (loadState() === 'failed') {
           <app-empty-state messageKey="load_failed" icon="alert-triangle" ctaLabelKey="retry" (ctaClick)="onRetry()" />
         } @else if (isEmptyList_()) {
@@ -89,14 +88,13 @@
             (ctaClick)="openAdd()"
           />
         } @else {
-          {{ 'clients_no_results' | translatePipe }}
+          <app-empty-state messageKey="clients_no_results" icon="search" />
         }
-      </div>
     } @else if (loadState() === 'ready') {
       @for (item of filteredClients_(); track item._id) {
         <div class="client-grid-row c-list-row" role="row" (click)="openClient(item)">
           <div class="col-name c-list-body-cell" role="cell">
-            <a class="client-name" [routerLink]="['/clients', item._id]" (click)="$event.stopPropagation()">{{
+            <a class="client-name c-row-link" [routerLink]="['/clients', item._id]" (click)="$event.stopPropagation()">{{
               item.name
             }}</a>
           </div>
@@ -302,7 +300,6 @@
       <app-modal-shell
         size="md"
         titleKey="client_new"
-        [sheet]="true"
         [hasChanges]="form.hasChanges()"
         (dismissed)="closeAdd()"
       >

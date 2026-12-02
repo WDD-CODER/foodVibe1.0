@@ -35,7 +35,7 @@ Singleton services for data, state, modals, HTTP concerns, logging, export, and 
 | `menu-dish-cost.service.ts` | One cost rule of a menu dish: recipe, bought product, typed cost or units only; net price; what is left per dish (plan 725) | MenuDishCostService |
 | `dish-sales-month-data.service.ts` | Typed monthly dish sales (`dishSalesMonths`): load, `monthOf(key)`, `saveMonth` (POST or PUT, one request, retries once on 409 MONTH_EXISTS; plan 726) | DishSalesMonthDataService |
 | `knowledge-item-data.service.ts` | Knowledge items CRUD plus `importDrafts` (AI import) and `approve` (bulk), on BaseEntityDataService (plan 554) | KnowledgeItemDataService |
-| `front-desk-profile-data.service.ts` | Front desk profile CRUD, one per business (owner writes; createFromTemplate) | FrontDeskProfileDataService |
+| `front-desk-profile-data.service.ts` | Front desk profile CRUD, one per business (owner writes; createFromTemplate; setConfirmMode, the one-button confirm-mode switch, plan 667) | FrontDeskProfileDataService |
 | `menu-intelligence.service.ts` | Menu intelligence logic | MenuIntelligenceService |
 | `trash.service.ts` | Trash/restore | TrashService |
 | `business.service.ts` | The signed-in user's business (`business_`) and its owner-only writes, the default menu design among them (plan 765) | BusinessService |
@@ -96,7 +96,12 @@ Singleton services for data, state, modals, HTTP concerns, logging, export, and 
 | `loading.service.ts` | Global loading indicator state | LoadingService |
 | `request-data.service.ts` | Customer requests through the server routes (plan 549) | RequestDataService |
 | `terms.service.ts` | Loads the terms file, posts the acceptance (plan 584) | TermsService |
-| `booking-data.service.ts` | Booking status moves through the server routes (plan 549) | BookingDataService |
+| `booking-data.service.ts` | Booking status moves through the server routes (plan 549); table calls `availability`, `create`, `walkIn`, `setTables`, `setWhen` (plan 685) | BookingDataService |
+| `waitlist-data.service.ts` | The waiting list's five calls `list`, `add`, `notify`, `seat`, `left` through `/api/v1/waitlist`; each returns its result or the server's code (plan 673) | WaitlistDataService |
+| `conversation-data.service.ts` | The conversations routes through `/api/v1/conversations`: `list`, `open`, `reply`, `sendTemplate`, `takeOver`, `handBack`, `close`, `suggest`, `fixAnswer` (plan 682); the list, the open thread and their failures are signals; a refused write comes back as `{ ok: false, code }` (plan 677) | ConversationDataService |
+| `assistant-run-data.service.ts` | The assistant's run records through `/api/v1/assistant-runs` (plan 752): `list`, `loadMore`, `open`, `closeRun`; the list, the open run and their failures are signals; plan 756: the setup read (`loadSetup`, `setup_`), kept for the signed-in user and business only | AssistantRunDataService |
+| `inbox-badge.service.ts` | The one root signal for conversations a person must answer (`status: human`, unread, not test); loads when signed in, reloads on focus (60 s gap) (plan 677) | InboxBadgeService |
+| `floor-plan-data.service.ts` | The business's one floor plan: load, ensureLoaded, save with the server's refusals (plan 664) | FloorPlanDataService |
 | `front-desk-badge.service.ts` | Waiting-requests count for the header and tab chips; reloads on focus (plan 552) | FrontDeskBadgeService |
 
 ## Architecture Context

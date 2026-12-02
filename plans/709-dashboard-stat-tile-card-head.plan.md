@@ -1,9 +1,9 @@
 # Plan 709 — Dashboard cards on one stat tile and one card head
 
 Status: draft
-Depends-on: 703, 704, 785
+Depends-on: 703, 704
 Track: code
-Snapshot: 7ca87c2a
+Snapshot: d06302a3
 
 ## Problem Statement
 The dashboard draws the same number tile twice with different classes (`.kpi-card` in the overview, `.perf-card` in
@@ -15,20 +15,20 @@ page-local (`night/style-audit.md` P5, P8, P9, P11; `shots/dashboard.png`). This
 `.c-chip--tag` tones, the links on `.c-btn-ghost--sm`, the empties on `app-empty-state [compact]`, and the dashboard
 stylesheets on tokens. Same numbers, same links.
 
-Re-checked against main 7ca87c2a and orch/cleanup-w1, 2026-12-01 (cleanup-w1 changes `dashboard-overview.component.ts`, `business-performance.component.ts`, `setup-checklist-card.component.ts` and their specs: `ReturnToService`, `returnUrl` on the add links — rebase after it):
-- `dashboard/components/dashboard-overview/dashboard-overview.component.html:22,48,65,82` `article.kpi-card` (with
-  `warning` / `info` modifiers), `.kpi-top/.kpi-icon/.kpi-label/.kpi-value`, `button.link-btn` (`:31,37,57,74,91`); activity feed
-  `.activity-item` (`:115`) inside `div.activity-list[appScrollIndicators]` (`:107`) with its own scroll arrows (`.scss:301-305`
-  `.activity-scroll-indicator*`, physical top/bottom); `.activity-type` (`.scss:402`), `.entity-type-tag` (`:447`), `.act-chip` (`:489`,
-  rgba at `:502-503`); `.activity-empty` (`html:192`); rgba at `.scss:130,317,502,503`.
-- `dashboard/components/business-performance/business-performance.component.scss:69` `.perf-card.perf-card--hero` (the
+Verified on `chore/restaurant-staging` (`d06302a3`, 2026-11-23):
+- `dashboard/components/dashboard-overview/dashboard-overview.component.html:22,49,66,83` `article.kpi-card` (with
+  `warning` / `info` modifiers), `.kpi-top/.kpi-icon/.kpi-label/.kpi-value`, `button.link-btn` (`:31,37,58,75,92`);
+  activity feed `.activity-item` with its own scroll arrows (`.scss:246-296`, physical top/bottom); `.activity-type`
+  four tones (`.scss:393-424`), `.entity-type-tag` (`:438`), `.act-chip` (`:480-495`, rgba); `.activity-empty`
+  (`html:181`); rgba at `.scss:130,308,493,494`; `.kpi-card` surface `.scss:36-52`, `.activity-section` `:204-209`.
+- `dashboard/components/business-performance/business-performance.component.scss:62-85` `.perf-card--hero` (the
   values 703 copied into `.c-stat-tile--hero`); `.perf-card__top/__icon/__label/__value`; `.perf__empty` (`html:71`),
-  `.perf-panel__empty` (`html:127`); `.funnel__row` (`.scss:232`) and `.upcoming__row` (`.scss:289`) bare reset buttons.
-- Small card heads, each a `<header>` at `:8` of its template: `.fd-card__head` (front-desk-checklist-card), `.fd-week__head`
-  (frontdesk-week-card), `.pr-card__head` (price-rises-card), `.setup-card__head` (setup-checklist-card), `.diag-card__head`
-  (diagnosis-card); these cards already use `.c-glass-panel`. `.fd-card__none` (`front-desk-checklist-card.component.html:16`).
-- `opening-details-banner.component.scss` bare reset button `.opening-banner__main` and weight 700 at `:51`; `dashboard.page.scss:13,24` `1.5rem`
-  spacing. The trash tab renders `<app-trash-page>` (`dashboard.page.html:14-15`).
+  `.perf-panel__empty` (`html:127`); `.funnel__row`, `.upcoming__row` bare reset buttons (`.scss:247`).
+- Small card heads: `.fd-card__head` (front-desk-checklist-card), `.fd-week__head` (frontdesk-week-card),
+  `.pr-card__head` (price-rises-card), `.setup-card__head` (setup-checklist-card), `.diag-card__head` (diagnosis-card);
+  these cards already use `.c-glass-panel`. `.fd-card__none` (`front-desk-checklist-card.component.html:16`).
+- `opening-details-banner.component.scss:16-25` bare reset button `.opening-banner__main`, `:51` weight 700;
+  `dashboard.page.scss:13,24` `1.5rem` spacing.
 - From 703: `.c-stat-tile` (+ `__top`, `__icon`, `__label`, `__value`, `__note`, `--hero`), `.c-card-head`, `.c-list`,
   `.c-list--plain`, `app-empty-state [compact]`, `styleFindings`.
 
@@ -60,6 +60,7 @@ src/app/pages/dashboard/**
 src/app/pages/dashboard/components/dashboard-overview/dashboard-overview.component.spec.ts
 src/app/pages/dashboard/components/business-performance/business-performance.component.spec.ts
 scripts/test/style-709.test.mjs
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
@@ -82,22 +83,34 @@ append the path to the scope block above and retry.
 
 - KPI and performance tiles — family: engine-classes — rung: 1 — why: `.c-stat-tile` / `.c-stat-tile--hero` (703).
 - Small card heads — family: engine-classes — rung: 1 — why: `.c-card-head` (703); `price-rises-card` and `diagnosis-card` keep their registry families, only their head markup changes.
-- Activity feed — family: list-page — rung: 1 — why: `.c-list.c-list--plain` inside the existing panel, scrolled by `app-scroll-area` (family scroll-area) instead of its own arrows.
+- Activity feed — family: list-page — rung: 1 — why: `.c-list.c-list--plain` inside the existing panel; its scroll arrows stay as they are.
 - Status labels — family: chip — rung: 1 — why: `.c-chip--tag` with tones teal / amber / red / green / glass.
 - View links and row buttons — family: engine-classes — rung: 1 — why: `.c-btn-ghost--sm`; the funnel / upcoming rows become `.c-list-row--link` rows.
 - Empties — family: empty-state — rung: 1 — why: `app-empty-state [compact]="true"`.
 - none new.
+- New class `.perf__bar` (business-performance.component.scss) — the title row of the performance section (renamed from the old head class).
+- New class `.perf__lead` (business-performance.component.scss) — the hero tile's place in the grid (span 2, first).
+- New class `.perf__change` (business-performance.component.scss) — the change line under a tile number.
+- New class `.perf__start` (business-performance.component.scss) — the panel holding the "create first inquiry" button.
+- New class `.upcoming__meta` (business-performance.component.scss) — the guests and stage chips cell of an upcoming row.
+- New class `.kpi-icon--warning` (dashboard-overview.component.scss) — icon colour only, on `.c-stat-tile__icon`.
+- New class `.kpi-icon--info` (dashboard-overview.component.scss) — icon colour only, on `.c-stat-tile__icon`.
+- New class `.c-stat-tile__icon` (dashboard-overview.component.scss) — the shared tile icon, referenced only to set its colour for the two tones above.
+- New class `.kpi-link` (dashboard-overview.component.scss) — layout of the tile links (icon beside the text, disabled look).
+- New class `.act-text` (dashboard-overview.component.scss) — the name and action chip cell of a feed row.
+- New class `.act-changes-cell` (dashboard-overview.component.scss) — the full-width cell under a feed row holding the change chips.
+- New class `.act-change` (dashboard-overview.component.scss) — layout of one change chip (on the shared `c-chip--tag`).
+- New class `.act-change-label` (dashboard-overview.component.scss) — the label inside a change chip.
+- New class `.act-change-values` (dashboard-overview.component.scss) — the old and new values inside a change chip.
+- New class `.c-btn-ghost` (opening-details-banner.component.scss) — the shared ghost button, its layout set outside the layer on `.opening-banner__main`.
+- New class `.setup-step__mark--open` (setup-checklist-card.component.scss) — renamed from `--empty` so the template holds no local empty class.
 
 ## Defaults
 
 - empty-state-on-list — applies — how: compact `app-empty-state` in the activity feed, performance panels and front-desk checklist
 - app-list-container — exception — why: the dashboard's lists are short feeds inside cards; they use `.c-list` (703's in-panel form)
-- loading-and-error-states — applies — how: the dashboard cards keep their loads; a failed load in the overview, performance and setup cards is cleanup-w1's state (`app-empty-state messageKey="load_failed" icon="alert-triangle" ctaLabelKey="retry" (ctaClick)="onRetry()"` driven by `loadState()` ('failed' | 'ready'), the pattern plan 779 adds on orch/cleanup-w1) and is kept as it lands
+- loading-and-error-states — exception — why: the dashboard's loads are unchanged
 - one-breakpoint-set — applies — how: `$break-*` names only
-- house-column-carousel — exception — why: the dashboard lists are short in-card feeds on `.c-list`, not table lists on `app-list-shell`
-- house-tooltip — applies — how: the icon-only view links and row buttons keep an `aria-label` and gain `[appTooltip]`; no browser `title`
-- leave-and-return — applies — how: the add links keep cleanup-w1's `ReturnToService.leaveFor` / `returnUrl` calls when their markup changes
-- scroll (house-style rule) — applies — how: the activity feed uses `app-scroll-area`; no new `overflow: auto` in a page stylesheet
 
 ## Step 0 — Reality Check
 
@@ -124,7 +137,8 @@ line or file this plan names was removed, renamed or rewritten).
 - [ ] The five small cards' heads → `header.c-card-head` with `__icon` (18), `__title` (`h3`, existing key), `__end`
   (the existing link as `.c-btn-ghost--sm`).
 - [ ] Activity feed → `ul.c-list.c-list--plain[role=list]` (`--list-cols: auto minmax(0, 1fr) auto`: type chip ·
-  text · time); the `.activity-item*` rules go; the feed sits in `app-scroll-area` (`src/app/shared/scroll-area/`, house-style scroll rule); the feed's own scroll arrows (`appScrollIndicators` on `.activity-list`, `.activity-scroll-indicator*` rules) go.
+  text · time); the `.activity-item*` rules go; the feed's existing scroll arrows and their logic stay, with their
+  physical `top`/`bottom` turned into `inset-block-start`/`inset-block-end` and tokens.
 - [ ] `.activity-type` tones, `.entity-type-tag`, `.act-chip` → `c-chip c-chip--tag c-chip--sm` + tone.
 - [ ] Empties: `.activity-empty`, `.perf__empty`, `.perf-panel__empty`, `.fd-card__none` → `app-empty-state
   [compact]="true"` with each text's existing key and icon `inbox`.
@@ -148,11 +162,11 @@ line or file this plan names was removed, renamed or rewritten).
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Draw the overview's number tiles, view links, status labels and activity feed with the shared tile, button, chip and list — src/app/pages/dashboard/components/dashboard-overview/*
-- [ ] A2: Draw the performance tiles, the dark lead tile and the funnel and upcoming rows with the shared tile and list — src/app/pages/dashboard/components/business-performance/*
-- [ ] A3: Give the five small cards one shared head and the shared small empty state — src/app/pages/dashboard/components/{front-desk-checklist-card,frontdesk-week-card,price-rises-card,setup-checklist-card,diagnosis-card}/*
-- [ ] A4: Put the opening banner button and the dashboard page spacing on shared buttons and tokens, and give the trash tab the list host — src/app/pages/dashboard/components/opening-details-banner/*, src/app/pages/dashboard/dashboard.page.html, src/app/pages/dashboard/dashboard.page.scss
-- [ ] A5: Lock the dashboard on the shared pieces and tokens — scripts/test/style-709.test.mjs
+- [x] A1: Draw the overview's number tiles, view links, status labels and activity feed with the shared tile, button, chip and list — src/app/pages/dashboard/components/dashboard-overview/*
+- [x] A2: Draw the performance tiles, the dark lead tile and the funnel and upcoming rows with the shared tile and list — src/app/pages/dashboard/components/business-performance/*
+- [x] A3: Give the five small cards one shared head and the shared small empty state — src/app/pages/dashboard/components/{front-desk-checklist-card,frontdesk-week-card,price-rises-card,setup-checklist-card,diagnosis-card}/*
+- [x] A4: Put the opening banner button and the dashboard page spacing on shared buttons and tokens, and give the trash tab the list host — src/app/pages/dashboard/components/opening-details-banner/*, src/app/pages/dashboard/dashboard.page.html, src/app/pages/dashboard/dashboard.page.scss
+- [x] A5: Lock the dashboard on the shared pieces and tokens — scripts/test/style-709.test.mjs
 
 ## Technical Considerations
 - The style test `scripts/test/style-709.test.mjs` exports `FILES` (the checked paths) and `ALLOW` (its allow entries, `[]` when none), so plan 718 re-checks the whole run without editing it.
@@ -172,5 +186,9 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 ## Execution Notes
 - behaviour: the warning / info KPI tiles differ by icon colour only (the tile surface is the same for all), as one tile shape.
 - behaviour: funnel and upcoming rows become list rows with a button in the name cell (keyboard reachable), not bare reset buttons.
-- sequencing: `/trash` is also embedded as `<app-trash-page>` in the dashboard trash tab (`src/app/pages/dashboard/dashboard.page.html:14-15`). Plan 704 turns the trash page root into `app-list-shell`; this plan (A4) gives that tab its list host, so it runs after 704 (Depends-on 704) and checks the embedded trash tab on a phone and a desktop.
-- recheck 2026-12-01: activity feed moves to `app-scroll-area` (house-style scroll gap lists the dashboard overview); line numbers re-snapshotted; Depends-on 785 added (cleanup-w1 edits three dashboard components and their specs).
+- behaviour: the old `.perf__empty` block held only the "create first inquiry" button (no text), so it stays a button panel under the new class `perf__start` (testids `perf-empty`, `create-first-inquiry` kept); the `upcoming_empty` text, the activity feed and the front-desk checklist use `app-empty-state [compact]` — reverse: add a message key and use `app-empty-state` with `ctaLabelKey`.
+- removes: the KPI tiles' hover lift and the compact phone layout (number beside the title) — they are the shared tile now — reverse: restore the two local rules on a `kpi-grid > .c-stat-tile` selector.
+- removes: the activity rows' type avatar icon (the entity type is the chip) — reverse: add an icon cell back to the row.
+- Evidence: node --test scripts/test/style-709.test.mjs -> exit 0, pass 5; pnpm run build -> exit 0; pnpm run lint -> exit 0 (0 errors); pnpm run test:ci -> exit 0, 3204 SUCCESS; lint:icons exit 0; lint:no-native-select exit 0; lint:reuse "REUSE: ok".
+- The dashboard, overview, performance and front-desk checklist specs got `Inbox` in their local icon providers because `app-empty-state` draws `inbox`.
+- The opening banner button rule sits outside the `@layer` on purpose (the unlayered `.c-btn-ghost` would win).

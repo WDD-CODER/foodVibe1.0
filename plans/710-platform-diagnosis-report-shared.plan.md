@@ -3,7 +3,7 @@
 Status: draft
 Depends-on: 703, 709
 Track: code
-Snapshot: 7ca87c2a
+Snapshot: d06302a3
 
 ## Problem Statement
 The three admin and consultant screens draw their own tables, tiles and headers (`night/style-audit.md` P1, P4, P6,
@@ -15,26 +15,26 @@ shows, reads a token that does not exist (`--color-border`) and draws its own ti
 `.c-sortable-header`, `.c-table`, `.c-stat-tile`, `app-loader`, `app-empty-state`, `app-page-header` and tokens. The
 report keeps its own header because it is an A4 print document.
 
-Re-checked against main 7ca87c2a and orch/cleanup-w1, 2026-12-01 (cleanup-w1 touches only the three platform dialogs, which are out of scope here; no file of this plan changes):
-- `platform-dashboard/platform-dashboard.page.html:40-226` `div.platform-grid-scroll.c-glass-panel` (`:40`) around `div.platform-grid[role=table]`
-  (`:42`), header row of `.c-grid-header-cell` + `.c-sortable-header` each holding a local `button.sort-btn` (`:53,67`;
-  `.scss:140`, icon 12); rows `.platform-row.c-list-row` with `app-column-carousel-cell` (`:114-171`); raw checkbox
-  `.internal-toggle` (`:154`); `<p class="platform-empty">` (`:7`); `<table class="platform-table ai-table">` (`:242`);
-  total tiles `.total-tile` (`:10-26`) with the hero copied in `.scss:66-85`; `.pbd-*` dialog styles through `::ng-deep` (left as is).
-  `.platform-grid-scroll` sets `overflow-x: auto` (`.scss:88,92`).
+Verified on `chore/restaurant-staging` (`d06302a3`, 2026-11-23):
+- `platform-dashboard/platform-dashboard.page.html:40-226` `div.platform-grid[role=table]` in `.c-glass-panel`, header
+  row of `.c-grid-header-cell` + `.c-sortable-header` each holding a local `button.sort-btn` (`:53,67`;
+  `.scss:140-152`, icon 12); rows `.platform-row.c-list-row` with `app-column-carousel-cell`; raw checkbox
+  `.internal-toggle` (`:152`); `<p class="platform-empty">` (`:7`); `<table class="platform-table ai-table">` (`:242`,
+  `.scss:105-138`); total tiles `.total-tile` with the hero copied in `.scss:66-85`; `.pbd-*` dialog styles through
+  `::ng-deep` (`.scss:252-335`, left as is).
 - `platform-dashboard/components/platform-ai-shots`, `platform-logistics-items`, `platform-learning`: `@if
-  (!isLoading_())` with nothing while loading (`:5`, `:4`, `:5`); `platform-logistics-items` has `<li class="c-chip--tag">` without
-  `c-chip` (`html:27`); `platform-learning.component.scss:46-54` `.learning__cards`/`.learning__card` surfaces (weights `:19,79,100,144` from
-  the first draft, re-grep); `.learning__empty` (`html:14`).
-- `diagnosis/diagnosis.page.html:36-48` `.diagnosis-list` (`:39`; `.scss:40`, `1fr auto auto`) of `a.c-list-row` (`:41`);
+  (!isLoading_())` with nothing while loading; `platform-logistics-items` has `<li class="c-chip--tag">` without
+  `c-chip`; `platform-learning.component.scss:54-65` `.learning__card`/`.learning__tile` surfaces, weights `:19,79,100,144`;
+  `.learning__empty` (`html:14`).
+- `diagnosis/diagnosis.page.html:36-48` `.diagnosis-list` (`.scss:38`, `1fr auto auto`) of `a.c-list-row`;
   `:17` hand field label; `.scss:11` `48rem`.
-- `diagnosis/components/diagnosis-workspace/diagnosis-workspace.component.html:6-21` `app-page-header` (back only, `:7`) +
-  `h1.diagnosis-workspace__title` (`:10`) + status chip + toggle; tabs `c-chip--tab` in `app-scroll-rail` (kept).
+- `diagnosis/components/diagnosis-workspace/diagnosis-workspace.component.html:6-21` `app-page-header` (back only) +
+  `h1.diagnosis-workspace__title` + status chip + toggle; tabs `c-chip--tab` in `app-scroll-rail` (kept).
 - `diagnosis/components/diag-report/diag-report.component.html:17,75` raw `<table class="diag-report__table">`
-  (`.scss:46-65`), `:72` empty `<p class="diag-report__note">`; `diag-menu.component.html:34` hand field label.
+  (`.scss:46-65`), `:86` empty `<p>`; `diag-menu.component.html:33` hand field label.
 - `report/report.page.html:1-29` hand header (kept), `:32` notice `<p class="report__notice c-glass-panel">`, `:88`
-  raw `<table class="trend">` (`.scss:129-147`, rgba at `:146` and `999px` at `:147`); `.tile` (`.scss:76-82`) with
-  `var(--color-border, rgba(…))` (`:81`); `report.page.ts:98` `loading_`; print rules `.scss:171-206`.
+  raw `<table class="trend">` (`.scss:129-147`, rgba and `999px`); `.tile` (`.scss:76-82`) with
+  `var(--color-border, rgba(…))`; `report.page.ts:98` `loading_`; print rules `.scss:171-206`.
 - From 703: `.c-table`, `.c-table--compact`, `.c-stat-tile(--hero)`, `.c-list`, `.c-row-link`, `.c-page`,
   `styleFindings`. From 709: the dashboard's tiles on `.c-stat-tile` (same markup pattern used here).
 
@@ -81,6 +81,7 @@ src/app/pages/report/**
 src/app/pages/report/report.page.spec.ts
 scripts/test/style-710.test.mjs
 src/app/pages/diagnosis/components/diagnosis-workspace/diagnosis-workspace.component.spec.ts
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
@@ -109,18 +110,15 @@ append the path to the scope block above and retry.
 - Loading — family: feedback — rung: 1 — why: `app-loader`.
 - Empty — family: empty-state — rung: 1 — why: `app-empty-state`.
 - Hand field labels — family: form-field — rung: 1 — why: `app-form-field`.
+- Classes named in the stylesheets: `.c-stat-tile`, `.c-stat-tile--hero` (the shared tile, only placed in a grid), `.report__tiles`, `.tile__values` (existing report tile hooks kept for the print rules), `.ai-num` (a number cell of the AI table), `.diagnosis-workspace__toggle` and `.ph-back` (print hide of the header's own button and back link).
 - none new.
 
 ## Defaults
 
-- loading-and-error-states — applies — how: `app-loader` in the three platform panels and the report; their existing error texts (e.g. `platform_logistics_load_failed`) keep showing through `app-empty-state icon="alert-triangle"`; a retry button follows plan 779's `load_failed` + `retry` pattern where the panel has a reload path
+- loading-and-error-states — applies — how: `app-loader` in the three platform panels and the report; their existing error texts (e.g. `platform_logistics_load_failed`) show through `app-empty-state icon="alert-triangle"`
 - empty-state-on-list — applies — how: `app-empty-state` for no businesses, no learning data, no volatility rows
 - app-list-container — exception — why: the platform grid keeps its own scroll container with a sticky name column and column carousel (a 20-column admin table); it uses the shared row, header and sort pieces but not `app-list-shell`; the diagnosis list is a short in-page list on `.c-list`
 - one-breakpoint-set — applies — how: `$break-*` names only
-- house-column-carousel — exception — why: the platform grid is a 20-column admin table with its own `app-column-carousel-cell` and a sticky name column, not an `app-list-shell` list; the diagnosis list is a short `.c-list`
-- scroll (house-style rule) — exception — why: `.platform-grid-scroll` is a data table wider than the screen that scrolls sideways (`overflow-x`; the sideways-row rule excludes data tables); no new `overflow: auto` and no vertical scroll area is added
-- house-tooltip — applies — how: the sortable heads and icon-only buttons keep an `aria-label` and gain `[appTooltip]` where they show a hint; no browser `title`
-- row-action-icons — exception — why: no row edit / remove action is added or changed
 
 ## Step 0 — Reality Check
 
@@ -173,12 +171,12 @@ line or file this plan names was removed, renamed or rewritten).
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Put the platform business grid on the shared sort heads, the totals on the shared tile and the AI usage on the shared table — src/app/pages/platform-dashboard/platform-dashboard.page.html, .scss, .ts, .spec.ts
-- [ ] A2: Show a loader in the three platform panels and fix the chip without its base class — src/app/pages/platform-dashboard/components/{platform-ai-shots,platform-logistics-items,platform-learning}/*
-- [ ] A3: Give the diagnosis list header cells and row links, and put the workspace title in the shared header — src/app/pages/diagnosis/diagnosis.page.*, src/app/pages/diagnosis/components/diagnosis-workspace/*
-- [ ] A4: Draw the diagnosis report tables as shared tables and its fields as shared fields — src/app/pages/diagnosis/components/diag-report/*, src/app/pages/diagnosis/components/diag-menu/*
-- [ ] A5: Show the report's loader, shared tiles and shared trend table without breaking the A4 print — src/app/pages/report/*
-- [ ] A6: Lock the three areas on the shared pieces and tokens — scripts/test/style-710.test.mjs
+- [x] A1: Put the platform business grid on the shared sort heads, the totals on the shared tile and the AI usage on the shared table — src/app/pages/platform-dashboard/platform-dashboard.page.html, .scss, .ts, .spec.ts
+- [x] A2: Show a loader in the three platform panels and fix the chip without its base class — src/app/pages/platform-dashboard/components/{platform-ai-shots,platform-logistics-items,platform-learning}/*
+- [x] A3: Give the diagnosis list header cells and row links, and put the workspace title in the shared header — src/app/pages/diagnosis/diagnosis.page.*, src/app/pages/diagnosis/components/diagnosis-workspace/*
+- [x] A4: Draw the diagnosis report tables as shared tables and its fields as shared fields — src/app/pages/diagnosis/components/diag-report/*, src/app/pages/diagnosis/components/diag-menu/*
+- [x] A5: Show the report's loader, shared tiles and shared trend table without breaking the A4 print — src/app/pages/report/*
+- [x] A6: Lock the three areas on the shared pieces and tokens — scripts/test/style-710.test.mjs
 
 ## Technical Considerations
 - The style test `scripts/test/style-710.test.mjs` exports `FILES` (the checked paths) and `ALLOW` (its allow entries, `[]` when none), so plan 718 re-checks the whole run without editing it.
@@ -201,4 +199,8 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - behaviour: the report keeps its hand header (print document, `report_print` button) — the one page header exception besides the editors.
 - behaviour: the CSV export button moves into the platform page header (one place for page actions).
 - behaviour: the idle-row tint stays an unlayered rule (it must beat the cell engine), scoped under the page's row class.
-- recheck 2026-12-01: line numbers re-snapshotted to main 7ca87c2a; no file of this plan is changed by cleanup-w1 (it touches only the platform dialogs, out of scope); Depends-on stays 703, 709 (709 carries 785).
+- behaviour: the diagnosis list status header uses the existing key `fd_card_status` because no neutral status key exists and the plan adds no key — reverse: add a `diag_col_status` key and swap it in `diagnosis.page.html`.
+- behaviour: the report shows its loader only while there is no report yet (`loading() && !report()`), so a month switch keeps the old report on screen — reverse: drop `&& !report()`.
+- behaviour: the platform CSV export button shows in the page header only while there are businesses (as before) — reverse: remove the `@if (rows_().length)` around it.
+- evidence: `pnpm run build` exit 0; `pnpm run lint` exit 0 (0 errors); `pnpm run test:ci` exit 0, 3213 of 3213 SUCCESS; `node --test scripts/test/style-710.test.mjs` 4 pass, 0 fail.
+- fix round 1: the three platform panels (logistics, learning, AI examples) now show app-empty-state icon=alert-triangle with a retry button on a failed load; logistics spec covers it. build/lint/test:ci (3214) exit 0.

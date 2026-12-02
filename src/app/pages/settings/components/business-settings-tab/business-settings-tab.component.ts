@@ -46,10 +46,12 @@ interface FieldDef {
   errorKey: string
 }
 
+import { FormFieldComponent } from 'src/app/shared/form-field/form-field.component'
 @Component({
   selector: 'app-business-settings-tab',
   standalone: true,
   imports: [
+    FormFieldComponent,
     NumberBoxDirective,
     ReactiveFormsModule,
     TranslatePipe,

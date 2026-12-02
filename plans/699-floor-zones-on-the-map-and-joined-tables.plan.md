@@ -176,11 +176,11 @@ append the path to the scope block above and retry.
 ## Reuse Check
 
 - `floor-zones.util.ts` (`ZONE_COLOR_COUNT`, `colorOf`, `rectFromCells`, `cellAtPoint`, `resizedRect`, `movedRect`, `rectsOverlap`, `rectInGrid`, `tableCentreIn`) — family: floor-map — rung: 3 — why: zone cell arithmetic of the map, beside `floor-geometry.util.ts` in the same family; the family's registry entry is updated.
-- Zone layer, `colorTables`, `joinedKeys`, `showZones`, `zoneEditable`, `drawZoneKey`, `selectedZoneKey` inputs and `zoneDrawn`, `zoneChanged`, `zoneTapped` outputs of `app-floor-map` (`.floor-map__zone`, `.floor-map__zone-label`, `.floor-map__handle`, `.floor-map__link`, `.is-joined`) — family: floor-map — rung: 3 — why: extends the shared map; no page-local copy of the room drawing.
+- Zone layer, `colorTables`, `joinedKeys`, `showZones`, `zoneEditable`, `drawZoneKey`, `selectedZoneKey` inputs and `zoneDrawn`, `zoneChanged`, `zoneTapped` outputs of `app-floor-map` (`.floor-map__zone`, `.floor-map__zone-label`, `.floor-map__handle`, `.floor-map__link`, `.is-joined`, `.is-zoned`, `.floor-map__zone--selected`, `.floor-map__zone--draft`, `.is-drawing`) — family: floor-map — rung: 3 — why: extends the shared map; no page-local copy of the room drawing.
 - `withZone`, `withTableDropped` and the zone-aware `minGrid` in `floor-plan-edit.util.ts` — family: floor-plan-editor — rung: 3 — why: more pure draft rules of the editor beside the existing ones.
 - `TipDirective` (`[appTip]`, `src/app/shared/tip/tip.directive.ts`) with its bubble look `.c-tip` in `src/styles.scss` — family: none — rung: 4 — why: no tooltip piece exists (the registry has none and `hints-in-tooltips` used the native `title`, which card ④ proved invisible); one shared directive any control can wear, placed by the existing `placeInViewport`; new family `tooltip` added to the registry.
 - `.c-icon-btn[aria-disabled='true']` in `src/styles.scss` — family: engine-classes — rung: 3 — why: the existing icon-button engine gains the disabled look for a button that must still take hover and tap.
-- Zone and joined colour tokens `--color-zone-0` … `--color-zone-7`, `--color-floor-joined` — family: engine-classes — rung: 3 — why: design tokens appended to `src/styles.scss`, the only place a raw colour may live.
+- Zone and joined colour tokens `--color-zone-0`, `--color-zone-1`, `--color-zone-2`, `--color-zone-3`, `--color-zone-4`, `--color-zone-5`, `--color-zone-6`, `--color-zone-7`, `--color-floor-joined` — family: engine-classes — rung: 3 — why: design tokens appended to `src/styles.scss`, the only place a raw colour may live.
 
 ## Adopt Check
 - `TipDirective` (`[appTip]`, `src/app/shared/tip/tip.directive.ts`) with its bubble look `.c-tip` in `src/styles.scss` — candidate: @angular/material (MatTooltip) — considered: @angular/cdk overlay — verdict: build — license: MIT — why: a ~60-line directive on the app's own `placeInViewport` and the popover top layer covers hover, focus and tap; Material would bring its theme and a new runtime dependency for one behaviour (facts not checked with `adopt-facts.mjs` in this draft — the Planner runs it at save).
@@ -315,18 +315,18 @@ except for the zone shapes)
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Let an area carry a colour and a rectangle in the stored plan, and have the server refuse a zone outside the room or on top of another — the two optional fields, the two issue codes, starting colours — shared/schemas/entities/floor-plan.schema.ts, shared/schemas/front-desk/floor-plan-check.ts, server/test/floor-plan-check.test.js
-- [ ] A2: Write the zone cell arithmetic as pure tested functions — colorOf, rectFromCells, cellAtPoint (RTL), resizedRect, movedRect, rectsOverlap, rectInGrid, tableCentreIn — src/app/shared/floor-map/floor-zones.util.ts, src/app/shared/floor-map/floor-zones.util.spec.ts
-- [ ] A3: Add the zone and joined colours and the tooltip look to the shared styles — eight zone tokens and the joined token, the `.c-tip` bubble, the aria-disabled look of `.c-icon-btn` — src/styles.scss
-- [ ] A3b: Build the shared tooltip that shows at once on hover, focus and tap and never leaves the screen — TipDirective on placeInViewport and the popover top layer — src/app/shared/tip/tip.directive.ts, src/app/shared/tip/tip.directive.spec.ts
-- [ ] A4: Draw the zones on the shared map and colour the tables — zones layer with labels, colorTables, outline selection, joinedKeys with the link mark — src/app/shared/floor-map/floor-map.component.ts, .html, .scss, .spec.ts
-- [ ] A5: Let a page draw, move and resize a zone on the map — zoneEditable, selectedZoneKey with four handles, drawZoneKey with the preview and Escape, zoneDrawn / zoneChanged / zoneTapped — src/app/shared/floor-map/floor-map.component.ts, .html, .scss, .spec.ts
-- [ ] A6: Write the editor rules for zones — withZone (refusals, tables inside join the area), withTableDropped, minGrid with zones, a free colour for a new area — src/app/pages/frontdesk/floor-plan/floor-plan-edit.util.ts, src/app/pages/frontdesk/floor-plan/floor-plan-edit.util.spec.ts
-- [ ] A7: Wire the editor to the new map — area colours on tables, joined tables marked, no more fading, a dropped table joins the zone it lands in — src/app/pages/frontdesk/floor-plan/floor-plan.page.ts, .html, .spec.ts
-- [ ] A8: Make the reason a blocked area cannot be removed visible at once — appTip on the bin, title removed — src/app/pages/frontdesk/floor-plan/components/room-panel/room-panel.component.ts, .html, .spec.ts
-- [ ] A9: Add the Hebrew texts — the four keys of the UI notes — public/assets/data/dictionary.json
-- [ ] A10: Record the new pieces so later plans find them — the floor-map family entry (new inputs, outputs, the zones util), the new `tooltip` family, the shared folder map, the inventory — docs/brain/component-families.md, src/app/shared/breadcrumbs.md, docs/brain/inventory.md (regenerated with `node scripts/inventory.mjs`)
-- [ ] A11: Prove the three screen checks with short scripts — each spec signs in with `signInQa`, answers `GET /api/v1/business` with the `tables` module and `GET /api/v1/floor-plan` with its own plan (same shape as plan 684's add-area screen spec), saves a screenshot — e2e/ui/699-1.spec.ts, e2e/ui/699-2.spec.ts, e2e/ui/699-3.spec.ts
+- [x] A1: Let an area carry a colour and a rectangle in the stored plan, and have the server refuse a zone outside the room or on top of another — the two optional fields, the two issue codes, starting colours — shared/schemas/entities/floor-plan.schema.ts, shared/schemas/front-desk/floor-plan-check.ts, server/test/floor-plan-check.test.js
+- [x] A2: Write the zone cell arithmetic as pure tested functions — colorOf, rectFromCells, cellAtPoint (RTL), resizedRect, movedRect, rectsOverlap, rectInGrid, tableCentreIn — src/app/shared/floor-map/floor-zones.util.ts, src/app/shared/floor-map/floor-zones.util.spec.ts
+- [x] A3: Add the zone and joined colours and the tooltip look to the shared styles — eight zone tokens and the joined token, the `.c-tip` bubble, the aria-disabled look of `.c-icon-btn` — src/styles.scss
+- [x] A3b: Build the shared tooltip that shows at once on hover, focus and tap and never leaves the screen — TipDirective on placeInViewport and the popover top layer — src/app/shared/tip/tip.directive.ts, src/app/shared/tip/tip.directive.spec.ts
+- [x] A4: Draw the zones on the shared map and colour the tables — zones layer with labels, colorTables, outline selection, joinedKeys with the link mark — src/app/shared/floor-map/floor-map.component.ts, .html, .scss, .spec.ts
+- [x] A5: Let a page draw, move and resize a zone on the map — zoneEditable, selectedZoneKey with four handles, drawZoneKey with the preview and Escape, zoneDrawn / zoneChanged / zoneTapped — src/app/shared/floor-map/floor-map.component.ts, .html, .scss, .spec.ts
+- [x] A6: Write the editor rules for zones — withZone (refusals, tables inside join the area), withTableDropped, minGrid with zones, a free colour for a new area — src/app/pages/frontdesk/floor-plan/floor-plan-edit.util.ts, src/app/pages/frontdesk/floor-plan/floor-plan-edit.util.spec.ts
+- [x] A7: Wire the editor to the new map — area colours on tables, joined tables marked, no more fading, a dropped table joins the zone it lands in — src/app/pages/frontdesk/floor-plan/floor-plan.page.ts, .html, .spec.ts
+- [x] A8: Make the reason a blocked area cannot be removed visible at once — appTip on the bin, title removed — src/app/pages/frontdesk/floor-plan/components/room-panel/room-panel.component.ts, .html, .spec.ts
+- [x] A9: Add the Hebrew texts — the four keys of the UI notes — public/assets/data/dictionary.json
+- [x] A10: Record the new pieces so later plans find them — the floor-map family entry (new inputs, outputs, the zones util), the new `tooltip` family, the shared folder map, the inventory — docs/brain/component-families.md, src/app/shared/breadcrumbs.md, docs/brain/inventory.md (regenerated with `node scripts/inventory.mjs`)
+- [x] A11: Prove the three screen checks with short scripts — each spec signs in with `signInQa`, answers `GET /api/v1/business` with the `tables` module and `GET /api/v1/floor-plan` with its own plan (same shape as plan 684's add-area screen spec), saves a screenshot — e2e/ui/699-1.spec.ts, e2e/ui/699-2.spec.ts, e2e/ui/699-3.spec.ts
 
 ## Technical Considerations
 - Dependencies: plans 665, 684, 666 (merged on `chore/restaurant-staging`).
@@ -369,3 +369,14 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - behaviour: joined tables have a violet border and a link mark in every screen that passes `joinedKeys`; only the editor passes it in this plan.
 - behaviour: tooltips show at once on hover and keyboard focus and for 3 s after a tap, below the control unless there is no room; the native `title` is not used, so no second, late tooltip appears.
 - behaviour: the default `hints-in-tooltips` keeps its rule; its `how` line (native title, "no new tooltip piece") is now out of date — the Human updates `_shared/product-defaults.md` to name `[appTip]` (`default` skill), the builder does not.
+
+### Builder evidence (run rs-zones, round 1, handoff builder)
+- plan file: not on `orch/rs-zones` (ANSWER 699-1 not applied yet); taken from main commit 7eb538ad into this branch as the first commit, so the run branch receives it with the merge.
+- A1: `pnpm run build:schemas` → exit 0; `npx jest test/floor-plan-check.test.js test/floor-plan.test.js` (server) → exit 0, 49 passed.
+- A2/A3b: `ng test --include floor-zones.util.spec.ts --include tip.directive.spec.ts` → 17 of 17 SUCCESS.
+- A4/A5: `ng test --include floor-map.component.spec.ts` → 15 of 15 SUCCESS.
+- A6–A8: `ng test --include src/app/pages/frontdesk/floor-plan/**/*.spec.ts …` → TOTAL 117 SUCCESS.
+- A10: `node scripts/inventory.mjs` → wrote docs/brain/inventory.md; `node scripts/reuse-lint.mjs --check-registry` → exit 0.
+- kit-checks first run → 13 findings (undeclared `.is-zoned`/`.is-selected`/`.is-drawing` and tokens 1–6, registry lines, raw radius, a duplicate class name `.is-selected`); fixed: Reuse Check rows list every class and token, registry lines under floor-plan-editor and engine-classes, `--radius-xs`, zone modifier renamed `.floor-map__zone--selected` → `KIT_CHECKS: ok (6 checks)`.
+- behaviour: `emptyFloorPlan` gives `color: order % 8` (0, 1, 2 … as the plan says) so a 9th or 10th starting area stays inside the schema's 0–7 — reverse: `color: order` and widen the schema.
+- behaviour: `withArea` add counts an area with no stored colour as using `order % 8` when it looks for a free colour.

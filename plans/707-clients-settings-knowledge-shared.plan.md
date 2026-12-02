@@ -1,9 +1,9 @@
 # Plan 707 — Clients, settings and knowledge: shared rows, fields and empty states
 
 Status: draft
-Depends-on: 703, 785
+Depends-on: 703
 Track: code
-Snapshot: 7ca87c2a
+Snapshot: d06302a3
 
 ## Problem Statement
 Three screens that already use most shared pieces still have visible odd bits (`night/style-audit.md` P2, P3, P5,
@@ -14,26 +14,21 @@ and the Team tab shows the owner row and "עדיין אין חברי צוות" a
 without `c-input` (they render bare), passes already-translated labels to `app-form-field` (translated twice), shows
 "no match" as text and has modal bodies without `.c-modal-body`. This plan fixes those with the 703 pieces.
 
-Re-checked against main 7ca87c2a and orch/cleanup-w1, 2026-12-01 (client list, client profile and knowledge html / ts / spec are changed by cleanup-w1 — rebase after it; settings is not):
-- `clients/components/client-list/client-list.component.html:81` `div.no-results` (`.scss:11-22`, own background,
-  `font-size: 0.875rem`) already wraps an `app-empty-state` (`:83`, empty-list state with its key); the no-match text is the
-  other branch. After cleanup-w1 the same wrapper also holds the load-failed state (`:81-99`). Name cells are
-  `<a class="client-name" [routerLink]>` (`:97`; `:99` after cleanup-w1).
-- `clients/components/client-profile/client-profile.component.html:157-204` `ul.timeline-list` (`:157`) `> li.timeline-row` (`:159`)
-  (`.scss:75-102`); `:249` an `<input>` with no `c-input`; `.scss:99` `min-width`. After cleanup-w1 the edit modal also carries
-  `[hasChanges]="form.hasChanges()"`.
+Verified on `chore/restaurant-staging` (`d06302a3`, 2026-11-23):
+- `clients/components/client-list/client-list.component.html:79` `div.no-results` (`.scss:11-22`, own background,
+  `font-size: 0.875rem`); name cells are `<a [routerLink]>` with no class.
+- `clients/components/client-profile/client-profile.component.html:157-204` `ul.timeline-list > li.timeline-row`
+  (`.scss:75-95`); `:249` an `<input>` with no `c-input`; `.scss:99` `min-width`.
 - `settings/settings.page.scss:14` and `settings/components/team-tab/team-tab.component.scss:15` `max-inline-size:
-  36rem`; `team-tab.component.html:50-81` `ul.team-list.c-glass-panel > li.team-row` (`:50-52`) and `app-empty-state` at `:83-84`
-  under `@if (!hasStaff_())` (the empty message hides only when a staff member exists, not for the owner alone); `access-tab.component.html:9-27`
-  `ul.access-list` / `li.access-row` (`:9-11`); local field wrappers `label.team-field` (`team-tab.component.html:13,26`),
-  `label.baseline-field` (`baseline-tab.component.html:5,44`), `label.business-field` (`business-settings-tab.component.html:5,36`, and a
-  `div.business-field` at `:28`); the remove buttons use `c-icon-btn danger` (still works).
-- `frontdesk/knowledge/knowledge.page.html`: `app-list-shell` with `gridTemplate='1fr'` (`:3`) and free `div.row-*` cells
-  (`:101-125`); tab chips and bulk actions inside one `c-grid-header-cell` (`:42-78`); `div.no-results` (`:83`) holding the empty state and, in
-  the other branch, the no-match text (`:91`); inputs without `c-input` (`:165,195,257`; `:188` is a checkbox); translated labels passed to
-  `app-form-field` (`:152,160,174`); popup actions already use `.c-modal-actions` (`:211,269`) but the contents have no `.c-modal-body`.
-  `app-selection-bar` exists (`src/app/shared/selection-bar/`) and the template does not use it yet. After cleanup-w1 the template also has a
-  `loadState()` branch (`load_failed`), `#shell`, `[hasChanges]="isFormDirty_()"` and Cancel calling `shell.requestClose()`.
+  36rem`; `team-tab.component.html:50-81` `ul.team-list.c-glass-panel > li.team-row` (`.scss:55-74`) and
+  `app-empty-state` at `:83` shown even when the list has the owner; `access-tab.component.html:9-27`
+  `ul.access-list > li.access-row`; local field wrappers `label.team-field` (`team-tab.component.html:13,26`),
+  `label.baseline-field` (`baseline-tab.component.html:5,44`), `label.business-field`
+  (`business-settings-tab.component.html:5`); legacy chip modifiers `c-chip teal`, `c-icon-btn danger` still work.
+- `frontdesk/knowledge/knowledge.page.html`: `app-list-shell` with `gridTemplate='1fr'` and free `div.row-*` cells
+  (`:97-137`); tab chips and bulk actions inside one `c-grid-header-cell` (`:42-76`); no-match text (`:89`); inputs
+  without `c-input` (`:163,177,193,246,255`); translated labels passed to `app-form-field` (`:150,159,173`); modal
+  contents without `.c-modal-body` (`:149,225`). `app-selection-bar` exists (`src/app/shared/selection-bar/`).
 - From 703: `.c-page--narrow`, `.c-list`, `.c-row-link`, `app-empty-state [compact]`, `styleFindings`.
 
 ## Goals & Success Criteria
@@ -73,6 +68,7 @@ src/app/pages/settings/components/access-tab/access-tab.component.spec.ts
 src/app/pages/frontdesk/knowledge/**
 src/app/pages/frontdesk/knowledge/knowledge.page.spec.ts
 scripts/test/style-707.test.mjs
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
@@ -98,20 +94,16 @@ append the path to the scope block above and retry.
 - Team / baseline / business fields, profile reason input, knowledge inputs — family: form-field — rung: 1 — why: `app-form-field` + `.c-input`.
 - Knowledge bulk actions — family: list-page — rung: 1 — why: `app-selection-bar` in `shell-selection-bar`.
 - Settings width — family: engine-classes — rung: 1 — why: `.c-page--narrow`.
-- none new.
+- Cell text classes in the new rows (`.timeline-main`, `.timeline-note`, `.timeline-meta`, `.team-name`, `.team-last`, `.access-name`, `.access-since`, `.baseline-field__suffix`, `.business-field__suffix`, `.knowledge-selection`, `.knowledge-selection__count`, `.knowledge-selection__label`) — family: list-page — rung: 2 — why: one-off text styles inside a `.c-list-body-cell`; no shared class carries them.
 
 ## Defaults
 
 - app-list-container — applies — how: the client list and knowledge list stay on `app-list-shell`; the timeline, team and access lists are in-panel lists on `.c-list` (703's registered in-panel form)
 - empty-state-on-list — applies — how: `app-empty-state`; the Team tab shows it only when no row exists at all
-- loading-and-error-states — applies — how: no load path is added; the failed-load state on the client list and knowledge page is cleanup-w1's (`app-empty-state messageKey="load_failed" icon="alert-triangle" ctaLabelKey="retry" (ctaClick)="onRetry()"` driven by `loadState()` ('failed' | 'ready'), the pattern plan 779 adds on orch/cleanup-w1) and is kept as it lands
-- unsaved-changes-on-leave — applies — how: settings tab forms keep their guard (`useUnsavedChanges`, plan 498); the client edit and knowledge popups keep the `app-modal-shell` with `#shell`, `[hasChanges]` bound to the popup's dirty signal and Cancel calling `shell.requestClose()` (plan 780 / 783 on orch/cleanup-w1); wrapping fields in `app-form-field` and `.c-modal-body` must not drop `#shell` or `requestClose()`
+- loading-and-error-states — exception — why: no load path changes; the existing loaders stay
+- unsaved-changes-on-leave — exception — why: settings tab forms keep their current guard (`useUnsavedChanges`, plan 498); only the field wrappers change
 - confirm-destructive-action — applies — how: removing a member or an access grant keeps its existing confirmation
 - one-breakpoint-set — applies — how: `$break-*` names only
-- house-column-carousel — exception — why: the knowledge list's rows are one free-form cell (`gridTemplate='1fr'`), not a set of columns that can fall; the client list keeps its existing `columns`
-- row-action-icons — applies — how: team and access remove stay `.c-icon-btn danger` (trash); knowledge row actions stay icon buttons
-- house-tooltip — applies — how: icon-only buttons keep an `aria-label` and gain `[appTooltip]`; no browser `title`
-- disabled-explains-why — applies — how: the knowledge bulk-action buttons keep `appDisabledWhy` when moved into the selection bar
 
 ## Step 0 — Reality Check
 
@@ -127,7 +119,8 @@ line or file this plan names was removed, renamed or rewritten).
 ## Functional Requirements
 
 ### Must Have (P0)
-- [ ] Client list: every name link gets `.c-row-link`; the `div.no-results` wrapper and its `.no-results` rule go — the empty-list `app-empty-state` is already there; the no-match case gets its own `app-empty-state icon="search"` (keeping cleanup-w1's load-failed state).
+- [ ] Client list: every name link gets `.c-row-link`; `div.no-results` becomes `app-empty-state icon="search"` with
+  its existing key (inside the shell body, full row); the `.no-results` rule goes.
 - [ ] Client profile: the timeline becomes `ul.c-list[role=list]` (`--list-cols: auto minmax(0, 1fr) auto`: icon ·
   text · date); the do-not-contact reason field becomes `app-form-field` + `input.c-input`; `min-width` →
   `min-inline-size`; stylesheet on tokens.
@@ -145,7 +138,7 @@ line or file this plan names was removed, renamed or rewritten).
   no-match text becomes `app-empty-state icon="search"`; the bulk actions move from the header cell into
   `app-selection-bar` in the `shell-selection-bar` slot (same buttons, shown while items are selected); the topic
   header row uses `--bg-muted` and `--fs-sm` `--fw-semibold`; cells get `.c-list-body-cell` with `--list`-style start
-  alignment; the one-column `gridTemplate` stays because each row is one free-form cell, not a column set (recorded as a carousel exception).
+  alignment through the existing `gridTemplate`.
 - [ ] Every literal in the touched stylesheets becomes a token (703 mapping).
 
 ### Should Have (P1)
@@ -161,12 +154,12 @@ line or file this plan names was removed, renamed or rewritten).
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Show client names as row names and the no-match case as the shared empty state — src/app/pages/clients/components/client-list/*
-- [ ] A2: Draw the client timeline as shared rows and the reason field as a shared field — src/app/pages/clients/components/client-profile/*
-- [ ] A3: Put settings at the narrow page width and draw the team and access lists as shared rows, with the empty message only when there is no row — src/app/pages/settings/settings.page.scss, src/app/pages/settings/components/team-tab/*, src/app/pages/settings/components/access-tab/*
-- [ ] A4: Replace the local field wrappers of the baseline and business tabs with the shared field — src/app/pages/settings/components/baseline-tab/*, src/app/pages/settings/components/business-settings-tab/*
-- [ ] A5: Give the knowledge popups real input boxes and single-translated labels, the no-match empty state and the bulk actions in the selection bar — src/app/pages/frontdesk/knowledge/*
-- [ ] A6: Lock the three areas on the shared pieces and tokens — scripts/test/style-707.test.mjs
+- [x] A1: Show client names as row names and the no-match case as the shared empty state — src/app/pages/clients/components/client-list/*
+- [x] A2: Draw the client timeline as shared rows and the reason field as a shared field — src/app/pages/clients/components/client-profile/*
+- [x] A3: Put settings at the narrow page width and draw the team and access lists as shared rows, with the empty message only when there is no row — src/app/pages/settings/settings.page.scss, src/app/pages/settings/components/team-tab/*, src/app/pages/settings/components/access-tab/*
+- [x] A4: Replace the local field wrappers of the baseline and business tabs with the shared field — src/app/pages/settings/components/baseline-tab/*, src/app/pages/settings/components/business-settings-tab/*
+- [x] A5: Give the knowledge popups real input boxes and single-translated labels, the no-match empty state and the bulk actions in the selection bar — src/app/pages/frontdesk/knowledge/*
+- [x] A6: Lock the three areas on the shared pieces and tokens — scripts/test/style-707.test.mjs
 
 ## Technical Considerations
 - The style test `scripts/test/style-707.test.mjs` exports `FILES` (the checked paths) and `ALLOW` (its allow entries, `[]` when none), so plan 718 re-checks the whole run without editing it.
@@ -188,4 +181,7 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - behaviour: the Team tab's empty message counts the owner as a member — with only the owner it shows the owner row and no message.
 - behaviour: knowledge bulk actions appear in the selection bar only while rows are selected (Polaris rule: bulk actions replace filters while selecting).
 - behaviour: settings width 48rem (narrow page) instead of 36rem.
-- recheck 2026-12-01: the client-list no-match case already uses `app-empty-state` (only the wrapper and rule go — A1 shrinks); knowledge has a third branch (load failed) from cleanup-w1; line numbers re-snapshotted; Depends-on 785 added (cleanup-w1 edits client-list, client-profile and knowledge, and the shared popup shell).
+- behaviour: knowledge bulk actions — `app-selection-bar` has no slot for an "approve" action and would add a bulk delete, so the page keeps its own approve-selected button in the `shell-selection-bar` slot (shown while rows are selected); "approve all drafts" stays in the header row — reverse: swap the slot content for `app-selection-bar`.
+- Checks: build 0, lint 0, test:ci 3176 pass, test:scripts 172 pass, lint:reuse ok, lint:icons 0, kit-checks ok, kit-manifest ok.
+- team-tab spec "centred in a wide page (plan 469)" now asserts the tab sets no width limit and fills the narrow page (the page frame centres it).
+- style-707 ALLOW: inputs inside `c-input-wrapper` are allowed as bare-input (the wrapper draws the box).
