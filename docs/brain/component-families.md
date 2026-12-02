@@ -938,3 +938,11 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Pieces: backup-retention.js.
 - When: the backup workflow prunes old backup generations.
 - Known copies: none.
+
+### business-exit — export and fully erase one business (plan 800)
+
+- Status: stable — plan 800
+- Use: operator scripts `server/scripts/export-business.js` and `server/scripts/erase-business.js`, both reading `server/scripts/lib/business-data.js` (`BUSINESS_COLLECTIONS`, `businessFilter`, `userKeyedFilter`, `stripSecrets`, `toCsv`, `confirmationMatches`, `resolveOutRoot`); files go through `getFileStore()` in `server/services/file-store.js`.
+- Pieces: business-data.js, export-business.js, erase-business.js.
+- When: a pilot business leaves and asks for its data (terms 12.2) or for erasure (terms 12.3). Run by the platform admin from a terminal; dry run first.
+- Known copies: none.
