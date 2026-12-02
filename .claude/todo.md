@@ -916,3 +916,26 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A1: Let the owner give a staff member a new password from the team screen
 - [ ] A2: Let the platform admin send an owner a reset link from the users list
 - [ ] A3: Add the new words and the browser check
+
+### Plan 791 — Invite staff by email, and end a removed person's sessions
+
+- [ ] A1: Store invitations safely so a leaked database never leaks a working link
+- [ ] A2: One service owns the invite rules so routes stay thin
+- [ ] A3: Let the owner invite, list, resend and cancel from the server
+- [ ] A4: Let the invited person set their own username and password
+- [ ] A5: End a removed person's sessions at once
+- [ ] A6: Let any signed-in person end all their sessions on the server
+- [ ] A7: Prove the server rules with tests on a throwaway database
+- [ ] A8: Give `UserService` the two session calls the screens need
+- [ ] A9: Give the team tab an email invitation flow with an "invited, not yet joined" list
+
+### Plan 802 — The join page an invited staff member opens from the email
+
+- [ ] A1: Record the page pattern for public single-form pages so the next ones look the same
+- [ ] A2: Open the join page from the emailed link
+- [ ] A3: Show the invitation and let the person choose a username and password
+- [ ] A4: Prove the page states with tests and add the Hebrew texts
+
+### Plan 792 — A "sign out of all devices" button for every signed-in person
+
+- [ ] A1: Add a sign out of all devices button to the header and the phone profile menu
