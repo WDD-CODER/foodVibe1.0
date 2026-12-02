@@ -397,3 +397,12 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A1: Open the supplier popup right at its button and close it on scroll or outside click, with the average amount
 - [ ] A2: Cap every dropdown at five rows that float inside their own container
 - [ ] A3: Let event supplier orders set a product back to the average price
+
+### Plan 812 — Restaurant style wave fixes: real list containers, one shared counter, search focus rings, borders, popovers and drag on every screen
+
+- [ ] A1: Put the requests, inbox, settings, dashboard and menu library lists into the shared list container
+- [ ] A2: Use the one shared counter in bookings and on the guest booking page
+- [ ] A3: Move search focus rings to the input wrapper and remove the stray borders
+- [ ] A4: Give the trash history popup one title and restore the forms' phone and tablet layout
+- [ ] A5: Make the export preview's cost chip popup open at its normal size beside the chip
+- [ ] A6: Let ingredients be dragged on tablet and phone
