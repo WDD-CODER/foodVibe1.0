@@ -90,6 +90,7 @@ server/test/modules-registry.test.js
 server/test/price-list-prompt.test.js
 server/test/product-import-route.test.js
 docs/workflow-kit/manifest.json
+server/test/admin-businesses.test.js
 ```
 
 ## Read Scope
