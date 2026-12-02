@@ -1,7 +1,7 @@
 # Orchestrator run pilot-w1
 
-Run branch: `orch/pilot-w1` (from `origin/main` at 1948edd) · started 2026-12-02T08:48:54.842Z · finished 2026-12-02T13:32:24.851Z
-Result: 5 merged, 1 parked, skipped or left out, 6 in the run (counted from git and status.json).
+Run branch: `orch/pilot-w1` (from `origin/main` at 1948edd) · started 2026-12-02T08:48:54.842Z · finished 2026-12-02T15:06:39.790Z
+Result: 6 merged, 0 parked, skipped or left out, 6 in the run (counted from git and status.json).
 `main` untouched: NO — origin/main is df07c93.
 
 Final gate: ok (attempt 1)
@@ -40,45 +40,46 @@ Final gate: ok (attempt 1)
 | --- | --- | --- | --- | --- | --- |
 | 788 Upgrade old unsalted password hashes at login | merged | 1 | build | 40d90b4 |  |
 | 793 Daily encrypted backup and a proven single-business restore | merged | 0 | build | 77636be |  |
-| 794 Keep the server awake and alert when it is down or throwing errors | parked | 1 | build → judgment |  | same reason twice: builder: claude exited 1: Failed to authenticate: this login reached its time limit and cannot be renewed. Run `claude auth login` to sign in again, or use `claude setup-token` and set CLAUDE_CODE_OAUTH_TOKEN for unattended jobs — ask 794-2 answered: park (by the advisor) |
+| 794 Keep the server awake and alert when it is down or throwing errors | merged | 0 | build | ea66590 |  |
 | 795 Tell the user when the server is waking up | merged | 0 | build | 548a45d |  |
 | 796 A monthly AI allowance per business that renews, set by the platform admin | merged | 0 | build | 3d82b30 |  |
 | 800 Export all of a business's data, and erase a whole business when a pilot ends | merged | 0 | build | 2452423 |  |
 
 ## Scorecard
 
-- Wall: 272.4 min · gate passes: 9 · asks raised mid-run: 6
-- Minutes per state (summed over plans): queued 366.4 · building 154.4 · asking 137.5 · gate 42.5 · fixing 12.4 · parked 11.8 · merging 9.8 · checking 2.8
-- Checks left out (cached, skipped, not run, same tree): 29, about 63.7 min saved
-  - 795: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 2.3 s
-  - 795: pnpm run build — 54.9 s
-  - 795: pnpm run lint — 41.8 s
-  - 795: pnpm run test:ci — 270.7 s
+- Wall: 373 min · gate passes: 10 · asks raised mid-run: 6
+- Minutes per state (summed over plans): queued 366.4 · building 165.4 · asking 137.5 · parked 98.1 · gate 44.1 · fixing 12.4 · merging 11.1 · checking 3.2
+- Checks left out (cached, skipped, not run, same tree): 30, about 63.7 min saved
+  - 795: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 1 s
+  - 795: pnpm run build — 49.1 s
+  - 795: pnpm run lint — 40.4 s
+  - 795: pnpm run test:ci — 241.2 s
   - 795: pnpm run lint:icons — 1.2 s
   - 795: pnpm run lint:no-native-select — 1.4 s
-  - 788: pnpm run test:ci — 270.7 s
-  - 793: pnpm run test:ci — 270.7 s
-  - 793: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 2.3 s
-  - 793: pnpm run build — 54.9 s
-  - 793: pnpm run lint — 41.8 s
+  - 788: pnpm run test:ci — 241.2 s
+  - 793: pnpm run test:ci — 241.2 s
+  - 793: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 1 s
+  - 793: pnpm run build — 49.1 s
+  - 793: pnpm run lint — 40.4 s
   - 793: pnpm run lint:icons — 1.2 s
   - 793: pnpm run lint:no-native-select — 1.4 s
-  - 793: pnpm run test:ci — 270.7 s
-  - 796: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 2.3 s
-  - 796: pnpm run build — 54.9 s
-  - 796: pnpm run lint — 41.8 s
-  - 796: pnpm run test:ci — 270.7 s
+  - 793: pnpm run test:ci — 241.2 s
+  - 796: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 1 s
+  - 796: pnpm run build — 49.1 s
+  - 796: pnpm run lint — 40.4 s
+  - 796: pnpm run test:ci — 241.2 s
   - 796: pnpm run lint:icons — 1.2 s
   - 796: pnpm run lint:no-native-select — 1.4 s
   - 796: pnpm run test:server — 760.2 s
-  - 800: pnpm run test:ci — 270.7 s
-  - 800: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 2.3 s
-  - 800: pnpm run build — 54.9 s
-  - 800: pnpm run lint — 41.8 s
+  - 800: pnpm run test:ci — 241.2 s
+  - 800: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 1 s
+  - 800: pnpm run build — 49.1 s
+  - 800: pnpm run lint — 40.4 s
   - 800: pnpm run lint:icons — 1.2 s
   - 800: pnpm run lint:no-native-select — 1.4 s
   - 800: pnpm run test:server — 760.2 s
-  - 800: pnpm run test:ci — 270.7 s
+  - 800: pnpm run test:ci — 241.2 s
+  - 794: pnpm run test:ci — 241.2 s
 
 ## App errors since the run started
 
@@ -118,6 +119,8 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - D21 · 800 · none · behaviour: both scripts refuse --target=atlas without --confirm-host already in parseArgs, before connecting. — reverse: move the check after connect
 - D22 · 794 · none · behaviour: the monitor route answers 500 { error: 'Count failed' } when the database count throws; the plan did not name this case — reverse: remove the try/catch in server/routes/monitor.js
 - D23 · 794 · none · behaviour: the health job also opens an issue when LIVE_HEALTH_URL is missing, as the [human] check requires — reverse: add an if guard on the issue step
+- D24 · 794 · none · behaviour: a failing or slow health check opens or comments on one issue, and the next green run closes it, as the plan says. I chose no retry beyond the 3 attempts — reverse: change the loop count in uptime.yml
+- D25 · 794 · none · behaviour: errors job treats a non-numeric or non-200 monitor answer as a failure, with only the status code in the issue — reverse: relax the check in uptime.yml
 
 ## Run notes
 
@@ -215,6 +218,10 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - 794: ask 794-2 answered: park (by the advisor) — plan 794 parked; the question was: Plan 794 failed twice for the same reason (builder: claude exited 1: Failed to authenticate: this login reached its time limit and cannot be renewed. Run `claude auth login` to sign in again, or use `claude setup-token` and set CLAUDE_CODE_OAU). Leave it parked, or retry it?
 - make this a default? the restore refuses `--write` into the live database name, or into any database on an atlas target whose URI names none, unless `--allow-live-db` is given — reverse: remove the check in db-restore-bus (trigger: destructive-action) — reply: default yes run-destructive-action
 - make this a default? stripSecrets(doc, collection) returns { doc, dropped }, and the collection-specific field lists apply only when the collection name is passed — reverse: change the signature in business-data.js and th (trigger: list) — reply: default yes run-list
+- 794: the folder foodVibe1.0-orch-pilot-w1-794 was installed (root, scripts, server)
+- 794: builder left undone (round 0): [human] LIVE_HEALTH_URL, MONITOR_TOKEN, manual workflow runs and alert tests: after merge; The workflow itself was not run: it needs GitHub and the live service.
+- 794: GATE: skip pnpm run test:ci — no change under src/**, public/**, shared/**, angular.json, tsconfig*.json, karma.conf.*
+- FINAL: same tree as plan 794's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, node scripts/kit-manifest-check.mjs, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs
 
 ## Models per agent
 
@@ -224,7 +231,7 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - 793 builder: sonnet
 - 793 reviewer: sonnet
 - 794 builder: sonnet
-- 794 judgment builder: opus
+- 794 reviewer: sonnet
 - 795 builder: sonnet
 - 795 builder fix: sonnet
 - 795 reviewer: sonnet
@@ -245,14 +252,19 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 4. 793 Daily encrypted backup and a proven single-business restore: With one secret removed (for example `BACKUP_PASSPHRASE`), the Human runs the workflow by hand and sees it fail at the first step with a message naming the missing secret; then puts the secret back.
 5. 793 Daily encrypted backup and a proven single-business restore: The Human switches on GitHub's failure emails (Settings → Notifications → Actions → "Send notifications for failed workflows only"), runs the workflow by hand once with "simulate a failure" ticked, and receives the failure email within a few minutes.
 6. 793 Daily encrypted backup and a proven single-business restore: The Human runs the restore drill in `docs/security-go-live.md` ("Backup and restore drill") once against a scratch database: the dry run lists the business's rows, the `--write` run restores them, the counts match, and the Human can sign in to a local app pointed at the scratch database as that business's owner and see the business's recipes.
-7. 795 Tell the user when the server is waking up: the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page (default loading-and-error-states; with the server held, the waking banner shows first, and the load error with retry belongs to plan 779)
-8. 795 Tell the user when the server is waking up: On the live app after the server has slept (disable the uptime workflow for 20 minutes first), open the app: within about 12 seconds the waking banner shows in Hebrew, is readable on a phone (360 px wide) and does not cover the header buttons, and goes away when the page loads.
-9. 796 A monthly AI allowance per business that renews, set by the platform admin: As staff of a business whose platform number was set to 2 (use the platform route or the database; the dialog field arrives in plan 797): make two AI recipes, both work; the third shows the toast «נגמרו קריאות ה-AI של החודש. הן מתחדשות ב-… . אפשר להמשיך להזין ידנית…» and the recipe window shows «נגמרו קריאות ה-AI של החודש — אפשר להמשיך ידנית»; the add-recipe button of the page still works by hand.
-10. 796 A monthly AI allowance per business that renews, set by the platform admin: With that same business at 2 of 2 used, read one invoice photo or PDF on the price-list import page: it is read as normal and the calls-left count in the AI window does not change.
-11. 796 A monthly AI allowance per business that renews, set by the platform admin: A user who had used up the old 100 lifetime calls signs in as staff of a business with calls left and makes an AI recipe: it works (no «מכסת השימוש שלך ב-AI הסתיימה»).
-12. 800 Export all of a business's data, and erase a whole business when a pilot ends: Dandan restores a copy of the pilot data into a scratch database, runs the export for one business, opens the folder and checks the manifest, the three CSV files and a few uploaded files; then runs the erase dry run, the wrong-name refusal and the real run against the scratch copy, and confirms the business is gone from `/platform` while another business is intact.
+7. 794 Keep the server awake and alert when it is down or throwing errors: Set the repository variable `LIVE_HEALTH_URL` (GitHub, Settings, Secrets and variables, Actions, Variables) to the live service's health address, for example `https://<live-service>.onrender.com/api/v1/health`. In the Render dashboard, confirm that this is the only free web service of the workspace that receives the ping and that any older second service is not pinged (two awake free services use more than the 750 free hours a month).
+8. 794 Keep the server awake and alert when it is down or throwing errors: Create a random token of at least 32 characters. Set it as `MONITOR_TOKEN` in the Render dashboard (live service, Environment) and as a GitHub repository secret of the same name. Then in GitHub Settings, Notifications, System, Actions: email on, "Send notifications for failed workflows only" (and install the GitHub mobile app if you want a phone push).
+9. 794 Keep the server awake and alert when it is down or throwing errors: After merge, in GitHub Actions run the `uptime` workflow by hand: both jobs finish green, and the log shows only lines like `health 200 in 1.4s (attempt 1)` and `errors in last 60 min: 3`.
+10. 794 Keep the server awake and alert when it is down or throwing errors: Missing setting is loud: remove the variable `LIVE_HEALTH_URL`, run the workflow by hand; the run fails with the line `LIVE_HEALTH_URL is not set (repository variable)` and the issue "Server alert: health check failing" is opened. Put the variable back and run again; the issue closes itself with a "recovered" comment.
+11. 794 Keep the server awake and alert when it is down or throwing errors: Down alert: set `LIVE_HEALTH_URL` to a wrong address, run by hand; the run fails, the issue appears and an email arrives. Restore the value, run again; the issue closes.
+12. 794 Keep the server awake and alert when it is down or throwing errors: Error-spike alert: run by hand with the input `error_threshold` set to `0`; the error check fails and the issue "Server alert: error spike" appears; run again with the default and it closes.
+13. 795 Tell the user when the server is waking up: the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page (default loading-and-error-states; with the server held, the waking banner shows first, and the load error with retry belongs to plan 779)
+14. 795 Tell the user when the server is waking up: On the live app after the server has slept (disable the uptime workflow for 20 minutes first), open the app: within about 12 seconds the waking banner shows in Hebrew, is readable on a phone (360 px wide) and does not cover the header buttons, and goes away when the page loads.
+15. 796 A monthly AI allowance per business that renews, set by the platform admin: As staff of a business whose platform number was set to 2 (use the platform route or the database; the dialog field arrives in plan 797): make two AI recipes, both work; the third shows the toast «נגמרו קריאות ה-AI של החודש. הן מתחדשות ב-… . אפשר להמשיך להזין ידנית…» and the recipe window shows «נגמרו קריאות ה-AI של החודש — אפשר להמשיך ידנית»; the add-recipe button of the page still works by hand.
+16. 796 A monthly AI allowance per business that renews, set by the platform admin: With that same business at 2 of 2 used, read one invoice photo or PDF on the price-list import page: it is read as normal and the calls-left count in the AI window does not change.
+17. 796 A monthly AI allowance per business that renews, set by the platform admin: A user who had used up the old 100 lifetime calls signs in as staff of a business with calls left and makes an AI recipe: it works (no «מכסת השימוש שלך ב-AI הסתיימה»).
+18. 800 Export all of a business's data, and erase a whole business when a pilot ends: Dandan restores a copy of the pilot data into a scratch database, runs the export for one business, opens the folder and checks the manifest, the three CSV files and a few uploaded files; then runs the erase dry run, the wrong-name refusal and the real run against the scratch copy, and confirms the business is gone from `/platform` while another business is intact.
 
-- Decide on 794: same reason twice: builder: claude exited 1: Failed to authenticate: this login reached its time limit and cannot be renewed. Run `claude auth login` to sign in again, or use `claude setup-token` and set CLAUDE_CODE_OAUTH_TOKEN for unattended jobs — ask 794-2 answered: park (by the advisor)
 - Review and merge the run branch (PowerShell, one line each):
 
 ```powershell
@@ -262,4 +274,4 @@ gh pr create --base main --head orch/pilot-w1 --title "Orchestrator run pilot-w1
 
 Context added by learning: 3.8k chars across 6 roles
 
-Trend (last 3 runs): ✗ per plan 0 → 0 → - · fix rounds per plan 1 → 0 → 0.33 · parked 0 → 0 → 1
+Trend (last 3 runs): ✗ per plan 0 → 0 → - · fix rounds per plan 1 → 0 → 0.17 · parked 0 → 0 → 0

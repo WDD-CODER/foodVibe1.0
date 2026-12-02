@@ -409,19 +409,18 @@
       "nnn": "794",
       "title": "Keep the server awake and alert when it is down or throwing errors",
       "branch": "feat/794-keep-the-server-awake",
-      "state": "parked",
-      "round": 1,
-      "tier": "judgment",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
       "models": {
         "builder": {
           "model": "sonnet",
           "tier": "build",
-          "at": "2026-12-02T13:06:22.148Z"
+          "at": "2026-12-02T14:47:33.183Z"
         },
-        "judgment builder": {
-          "model": "opus",
-          "tier": "judgment",
-          "at": "2026-12-02T13:17:31.903Z"
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-02T15:00:26.250Z"
         }
       },
       "humanItems": [
@@ -517,6 +516,41 @@
           "at": "2026-12-02T13:21:16.668Z",
           "state": "parked",
           "round": 1
+        },
+        {
+          "at": "2026-12-02T14:47:32.961Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T14:47:33.185Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T14:58:33.533Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T15:00:11.485Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T15:00:26.253Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T15:00:40.351Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T15:01:55.876Z",
+          "state": "merged",
+          "round": 0
         }
       ],
       "earlier": [
@@ -564,60 +598,108 @@
             "reason": "replan needed: ESCALATE: scope docs/brain/component-families.md — kit-checks.mjs exits fail with reuse-registry-missing-piece for server/routes/monitor.js (rung 4); it needs a new family heading in that file, which is outside the plan's scope."
           },
           "parkBranch": "park/pilot-w1-794"
-        }
-      ],
-      "escalations": [
-        {
-          "step": "resumed after: asking 794-1: replan needed: ESCALATE: scope docs/brain/component-families.md — kit-checks.mjs exits fail with reuse-registry-missing-piece for server",
-          "check": "(not given)"
         },
         {
-          "step": "round 1",
-          "check": "builder: claude exited 1: Failed to authenticate: this login reached its time limit and cannot be renewed. Run `claude auth login` to sign in again, or use `claude setup-token` and set CLAUDE_CODE_OAU"
+          "nnn": "794",
+          "title": "Keep the server awake and alert when it is down or throwing errors",
+          "branch": "feat/794-keep-the-server-awake",
+          "state": "parked",
+          "round": 1,
+          "tier": "judgment",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-02T13:06:22.148Z"
+            },
+            "judgment builder": {
+              "model": "opus",
+              "tier": "judgment",
+              "at": "2026-12-02T13:17:31.903Z"
+            }
+          },
+          "escalations": [
+            {
+              "step": "resumed after: asking 794-1: replan needed: ESCALATE: scope docs/brain/component-families.md — kit-checks.mjs exits fail with reuse-registry-missing-piece for server",
+              "check": "(not given)"
+            },
+            {
+              "step": "round 1",
+              "check": "builder: claude exited 1: Failed to authenticate: this login reached its time limit and cannot be renewed. Run `claude auth login` to sign in again, or use `claude setup-token` and set CLAUDE_CODE_OAU"
+            }
+          ],
+          "replan": "no — the builder gave no planChange",
+          "tiers": [
+            "build",
+            "judgment"
+          ],
+          "freeDiskGb": 11.7,
+          "roundCauses": [
+            "round 1: builder: claude exited 1: Failed to authenticate: this login reached its time limit and cannot be renewed. Run `claude auth login` to sign in again, or use `claude setup-token` and set CLAUDE_CODE_OAUTH_TOKEN for unattended jobs",
+            "round 2: builder: claude exited 1: Failed to authenticate: this login reached its time limit and cannot be renewed. Run `claude auth login` to sign in again, or use `claude setup-token` and set CLAUDE_CODE_OAUTH_TOKEN for unattended jobs"
+          ],
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 664.4,
+              "tokens": {
+                "input": 223887,
+                "output": 2805
+              },
+              "exit": 1,
+              "error": "claude exited 1: Failed to authenticate: this login reached its time limit and cannot be renewed. Run `claude auth login` to sign in again, or use `claude setup-token` and set CLAUDE_CODE_OAUTH_TOKEN "
+            },
+            {
+              "stage": "judgment builder",
+              "model": "opus",
+              "seconds": 2.2,
+              "tokens": {
+                "input": 0,
+                "output": 0
+              },
+              "exit": 1,
+              "error": "claude exited 1: Failed to authenticate: this login reached its time limit and cannot be renewed. Run `claude auth login` to sign in again, or use `claude setup-token` and set CLAUDE_CODE_OAUTH_TOKEN "
+            }
+          ],
+          "resetToBase": "64bfd2523146f7c9eb29f69b8095922ba08656eb",
+          "resetFrom": "bec92d15003246915fd1e40f8f5453fbd97ad255",
+          "reason": "same reason twice: builder: claude exited 1: Failed to authenticate: this login reached its time limit and cannot be renewed. Run `claude auth login` to sign in again, or use `claude setup-token` and set CLAUDE_CODE_OAUTH_TOKEN for unattended jobs — ask 794-2 answered: park (by the advisor)",
+          "park": {
+            "at": "2026-12-02T13:20:50.100Z",
+            "reason": "same reason twice: builder: claude exited 1: Failed to authenticate: this login reached its time limit and cannot be renewed. Run `claude auth login` to sign in again, or use `claude setup-token` and set CLAUDE_CODE_OAUTH_TOKEN for unattended jobs"
+          },
+          "parkBranch": "park/pilot-w1-794"
         }
       ],
-      "replan": "no — the builder gave no planChange",
       "tiers": [
-        "build",
-        "judgment"
+        "build"
       ],
-      "freeDiskGb": 11.7,
-      "roundCauses": [
-        "round 1: builder: claude exited 1: Failed to authenticate: this login reached its time limit and cannot be renewed. Run `claude auth login` to sign in again, or use `claude setup-token` and set CLAUDE_CODE_OAUTH_TOKEN for unattended jobs",
-        "round 2: builder: claude exited 1: Failed to authenticate: this login reached its time limit and cannot be renewed. Run `claude auth login` to sign in again, or use `claude setup-token` and set CLAUDE_CODE_OAUTH_TOKEN for unattended jobs"
-      ],
+      "freeDiskGb": 10.1,
+      "sha": "ea6659067e716c9570c6ceef14e7f46a05cf87ca",
       "calls": [
         {
           "stage": "builder",
           "model": "sonnet",
-          "seconds": 664.4,
+          "seconds": 657.1,
           "tokens": {
-            "input": 223887,
-            "output": 2805
+            "input": 1007109,
+            "output": 18618
           },
-          "exit": 1,
-          "error": "claude exited 1: Failed to authenticate: this login reached its time limit and cannot be renewed. Run `claude auth login` to sign in again, or use `claude setup-token` and set CLAUDE_CODE_OAUTH_TOKEN "
+          "exit": 0
         },
         {
-          "stage": "judgment builder",
-          "model": "opus",
-          "seconds": 2.2,
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 11.2,
           "tokens": {
-            "input": 0,
-            "output": 0
+            "input": 38419,
+            "output": 923
           },
-          "exit": 1,
-          "error": "claude exited 1: Failed to authenticate: this login reached its time limit and cannot be renewed. Run `claude auth login` to sign in again, or use `claude setup-token` and set CLAUDE_CODE_OAUTH_TOKEN "
+          "exit": 0
         }
       ],
-      "resetToBase": "64bfd2523146f7c9eb29f69b8095922ba08656eb",
-      "resetFrom": "bec92d15003246915fd1e40f8f5453fbd97ad255",
-      "reason": "same reason twice: builder: claude exited 1: Failed to authenticate: this login reached its time limit and cannot be renewed. Run `claude auth login` to sign in again, or use `claude setup-token` and set CLAUDE_CODE_OAUTH_TOKEN for unattended jobs — ask 794-2 answered: park (by the advisor)",
-      "park": {
-        "at": "2026-12-02T13:20:50.100Z",
-        "reason": "same reason twice: builder: claude exited 1: Failed to authenticate: this login reached its time limit and cannot be renewed. Run `claude auth login` to sign in again, or use `claude setup-token` and set CLAUDE_CODE_OAUTH_TOKEN for unattended jobs"
-      },
-      "parkBranch": "park/pilot-w1-794"
+      "checkedHead": "a45f69b8c8db9a261568349c92c95c0eb9cb2705"
     },
     "795": {
       "nnn": "795",
@@ -1629,12 +1711,31 @@
     {
       "at": "2026-12-02T13:32:20.895Z",
       "text": "make this a default? stripSecrets(doc, collection) returns { doc, dropped }, and the collection-specific field lists apply only when the collection name is passed — reverse: change the signature in business-data.js and th (trigger: list) — reply: default yes run-list"
+    },
+    {
+      "at": "2026-12-02T14:47:32.762Z",
+      "plan": "794",
+      "text": "the folder foodVibe1.0-orch-pilot-w1-794 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-02T14:58:30.558Z",
+      "plan": "794",
+      "text": "builder left undone (round 0): [human] LIVE_HEALTH_URL, MONITOR_TOKEN, manual workflow runs and alert tests: after merge; The workflow itself was not run: it needs GitHub and the live service."
+    },
+    {
+      "at": "2026-12-02T14:58:34.144Z",
+      "plan": "794",
+      "text": "GATE: skip pnpm run test:ci — no change under src/**, public/**, shared/**, angular.json, tsconfig*.json, karma.conf.*"
+    },
+    {
+      "at": "2026-12-02T15:03:05.256Z",
+      "text": "FINAL: same tree as plan 794's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, node scripts/kit-manifest-check.mjs, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs"
     }
   ],
-  "attempts": 1,
+  "attempts": 2,
   "phase": "finished",
-  "freeDiskGb": 11.7,
-  "updatedAt": "2026-12-02T13:32:24.855Z",
+  "freeDiskGb": 10.1,
+  "updatedAt": "2026-12-02T15:06:39.793Z",
   "selfDecided": [
     {
       "plan": "788",
@@ -1984,13 +2085,39 @@
       "confidence": null,
       "rec": "",
       "why": ""
+    },
+    {
+      "id": "D24",
+      "plan": "794",
+      "type": "behaviour",
+      "text": "behaviour: a failing or slow health check opens or comments on one issue, and the next green run closes it, as the plan says. I chose no retry beyond the 3 attempts — reverse: change the loop count in uptime.yml",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D25",
+      "plan": "794",
+      "type": "behaviour",
+      "text": "behaviour: errors job treats a non-numeric or non-200 monitor answer as a failure, with only the status code in the issue — reverse: relax the check in uptime.yml",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
     }
   ],
-  "finishedAt": "2026-12-02T13:32:24.851Z",
+  "finishedAt": "2026-12-02T15:06:39.790Z",
   "finalGate": {
     "ok": true,
     "command": null,
-    "at": "2026-12-02T13:32:24.854Z",
+    "at": "2026-12-02T15:06:39.792Z",
     "attempt": 1,
     "blamed": []
   }
