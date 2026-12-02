@@ -18,6 +18,10 @@ import { SettingsTableComponent } from './settings-table.component'
 async function hoverTip(target: HTMLElement): Promise<string> {
   target.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }))
   await new Promise((resolve) => setTimeout(resolve, TOOLTIP_HOVER_DELAY_MS + 50))
+  // A slow CI machine can show the tooltip later than the delay: wait for it, up to 2 seconds.
+  for (let waited = 0; !document.body.querySelector('.c-tooltip')?.textContent && waited < 2000; waited += 50) {
+    await new Promise((resolve) => setTimeout(resolve, 50))
+  }
   const text = document.body.querySelector('.c-tooltip')?.textContent ?? ''
   target.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }))
   return text
