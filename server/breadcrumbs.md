@@ -9,6 +9,11 @@
 | `routes/generic.js` | Full CRUD at `/api/v1/data/:type` — mirrors Angular's `StorageService`; plan 724: dish month (`MONTH_CLOSED`, `MONTH_EXISTS`) and alias (`nameKey`, `ALIAS_EXISTS`) rules |
 | `routes/business.js` | The caller's business at `/api/v1/business` (plan 425; owner-only sub-routes arrive with plans 427-431; plan 579: `PUT /logistics-hidden`, the business's hidden logistics questions with their dates; plan 723: the business settings hold the VAT rate `vatRatePct` and the dealer type `dealerType`, kept when an older form saves without them) |
 | `routes/monitor.js` | `GET /api/v1/monitor/errors?minutes=` (plan 794): header `X-Monitor-Token` = `MONITOR_TOKEN` (32+ chars, else 404); returns only `{ windowMinutes, errors }` counted from `app_logs`; read by `.github/workflows/uptime.yml` |
+| `services/mail.js` | `sendMail({ to, subject, html, text })` (plan 789): one HTTPS call to Brevo or Resend (`MAIL_PROVIDER`, `MAIL_API_KEY`, `MAIL_FROM`); never throws; no key outside production only logs |
+| `services/password-reset.js` | `issueResetToken`, `consumeResetToken`, `sendResetMail` (plan 789): 60-minute single-use token, only its SHA-256 stored; link `<PUBLIC_BASE_URL>/reset-password#token=…` |
+| `services/sessions.js` | `revokeAllSessions`, `sessionsCutoff`, `isSessionEnded` (plan 789): refresh cookies signed before `sessionsValidFrom` get 401 `SESSION_ENDED` |
+| `utils/user-email.js` | `STAFF_EMAIL_DOMAIN`, `hasRealEmail(user)` (plan 789): tells a real address from the staff placeholder |
+| `routes/auth.js` (reset) | `POST /forgot-password` (always `{ ok: true }`), `POST /reset-password` `{ token, password }` (plan 789); `PUT /business/team/:userId/password` (owner), `POST /admin/users/:userId/reset-link` (platform admin) |
 | `routes/auth.js` | Login, signup, refresh, logout, accept-terms at `/api/v1/auth` — JWT + rate limiting; signup needs the current terms version (plan 584); plan 631: `signAccess` signs the active business from `resolveSession`, `POST /switch-business` |
 | `routes/clients.js` | Client actions at `/api/v1/clients` (plan 551): merge a duplicate into another client, set or clear do-not-contact; the only writer of `mergedInto` and `doNotContact` |
 | `routes/knowledge.js` | `PUT /api/v1/knowledge/approve` (plan 554): bulk-approve the caller business's draft knowledge items in one `updateMany` |
