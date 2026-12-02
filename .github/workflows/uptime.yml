@@ -1,0 +1,161 @@
+# Plan 794. Pings the live server every 5 minutes so Render's free tier does not put it to sleep,
+# opens a GitHub issue when it stops answering, and once an hour checks the error count.
+# Settings the owner must make: repository variable LIVE_HEALTH_URL (the live /api/v1/health address),
+# repository secret MONITOR_TOKEN (same value as in Render); optional variables SLOW_SECONDS, ERROR_THRESHOLD.
+# The repository is public: print only status codes, timings and counts, never a body or a token.
+name: uptime
+
+on:
+  schedule:
+    - cron: '2-57/5 * * * *'
+    - cron: '17 * * * *'
+  workflow_dispatch:
+    inputs:
+      error_threshold:
+        description: 'Fail when errors in the last 60 minutes are above this (empty = variable ERROR_THRESHOLD, default 10)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  health:
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '2-57/5 * * * *'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      LIVE_HEALTH_URL: ${{ vars.LIVE_HEALTH_URL }}
+      SLOW_SECONDS: ${{ vars.SLOW_SECONDS }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      OWNER: ${{ github.repository_owner }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Health check
+        id: check
+        run: |
+          set +x
+          if [ -z "$LIVE_HEALTH_URL" ]; then
+            echo "LIVE_HEALTH_URL is not set (repository variable)"
+            echo "code=not-set" >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
+          slow="${SLOW_SECONDS:-20}"
+          tmp="$(mktemp)"
+          for attempt in 1 2 3; do
+            out="$(curl --max-time 60 --silent --output "$tmp" --write-out '%{http_code} %{time_total}' "$LIVE_HEALTH_URL" || true)"
+            code="${out%% *}"
+            secs="${out#* }"
+            echo "health ${code} in ${secs}s (attempt ${attempt})"
+            if [ "$code" = "200" ] && [ "$(jq -r '.ok // false' "$tmp" 2>/dev/null)" = "true" ]; then
+              if awk -v t="$secs" -v s="$slow" 'BEGIN { exit !(t > s) }'; then
+                echo "answer slower than ${slow}s"
+                echo "code=slow" >> "$GITHUB_OUTPUT"
+                exit 1
+              fi
+              exit 0
+            fi
+            echo "code=${code}" >> "$GITHUB_OUTPUT"
+            [ "$attempt" -lt 3 ] && sleep 20
+          done
+          exit 1
+      - name: Open or update the alert issue
+        if: failure()
+        run: |
+          set +x
+          title="Server alert: health check failing"
+          body="Check: health. Status: ${{ steps.check.outputs.code }}. Run: ${RUN_URL}"
+          num="$(gh issue list --state open --search "\"$title\" in:title" --json number,title --jq "[.[] | select(.title == \"$title\")][0].number // empty")"
+          if [ -n "$num" ]; then
+            gh issue comment "$num" --body "$body" > /dev/null
+          else
+            gh issue create --title "$title" --body "$body" --assignee "$OWNER" > /dev/null
+          fi
+      - name: Close the alert issue when recovered
+        if: success()
+        run: |
+          set +x
+          title="Server alert: health check failing"
+          num="$(gh issue list --state open --search "\"$title\" in:title" --json number,title --jq "[.[] | select(.title == \"$title\")][0].number // empty")"
+          if [ -n "$num" ]; then
+            gh issue close "$num" --comment "Recovered. Run: ${RUN_URL}" > /dev/null
+          fi
+
+  errors:
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '17 * * * *'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      LIVE_HEALTH_URL: ${{ vars.LIVE_HEALTH_URL }}
+      MONITOR_TOKEN: ${{ secrets.MONITOR_TOKEN }}
+      ERROR_THRESHOLD: ${{ github.event.inputs.error_threshold || vars.ERROR_THRESHOLD }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      OWNER: ${{ github.repository_owner }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Error count check
+        id: check
+        run: |
+          set +x
+          if [ -z "$LIVE_HEALTH_URL" ]; then
+            echo "LIVE_HEALTH_URL is not set (repository variable)"
+            echo "code=not-set" >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
+          if [ -z "$MONITOR_TOKEN" ]; then
+            echo "MONITOR_TOKEN is not set (repository secret)"
+            echo "code=no-token" >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
+          threshold="${ERROR_THRESHOLD:-10}"
+          base="${LIVE_HEALTH_URL%/api/v1/health}"
+          tmp="$(mktemp)"
+          out="$(curl --max-time 60 --silent --output "$tmp" --write-out '%{http_code} %{time_total}' -H "X-Monitor-Token: $MONITOR_TOKEN" "$base/api/v1/monitor/errors?minutes=60" || true)"
+          code="${out%% *}"
+          secs="${out#* }"
+          echo "monitor ${code} in ${secs}s"
+          echo "code=${code}" >> "$GITHUB_OUTPUT"
+          if [ "$code" = "401" ]; then
+            echo "MONITOR_TOKEN was rejected by the server (check that Render has the same value)"
+            exit 1
+          fi
+          if [ "$code" = "404" ]; then
+            echo "MONITOR_TOKEN is not set on the server (Render environment)"
+            exit 1
+          fi
+          if [ "$code" != "200" ]; then
+            echo "monitor endpoint did not answer 200"
+            exit 1
+          fi
+          count="$(jq -r '.errors // empty' "$tmp" 2>/dev/null)"
+          case "$count" in ''|*[!0-9]*) echo "monitor answer had no numeric errors count"; exit 1 ;; esac
+          echo "errors in last 60 min: ${count}"
+          echo "code=errors-${count}" >> "$GITHUB_OUTPUT"
+          if [ "$count" -gt "$threshold" ]; then
+            echo "errors above threshold ${threshold}"
+            exit 1
+          fi
+      - name: Open or update the alert issue
+        if: failure()
+        run: |
+          set +x
+          title="Server alert: error spike"
+          body="Check: errors. Status: ${{ steps.check.outputs.code }}. Run: ${RUN_URL}"
+          num="$(gh issue list --state open --search "\"$title\" in:title" --json number,title --jq "[.[] | select(.title == \"$title\")][0].number // empty")"
+          if [ -n "$num" ]; then
+            gh issue comment "$num" --body "$body" > /dev/null
+          else
+            gh issue create --title "$title" --body "$body" --assignee "$OWNER" > /dev/null
+          fi
+      - name: Close the alert issue when recovered
+        if: success()
+        run: |
+          set +x
+          title="Server alert: error spike"
+          num="$(gh issue list --state open --search "\"$title\" in:title" --json number,title --jq "[.[] | select(.title == \"$title\")][0].number // empty")"
+          if [ -n "$num" ]; then
+            gh issue close "$num" --comment "Recovered. Run: ${RUN_URL}" > /dev/null
+          fi

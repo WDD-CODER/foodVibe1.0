@@ -31,6 +31,7 @@ const monthPlansRouter = require('./routes/month-plans');
 const adminLearningRouter = require('./routes/admin-learning');
 const menuDesignRouter = require('./routes/menu-design');
 const logRouter = require('./routes/log');
+const monitorRouter = require('./routes/monitor');
 const { redactUrl } = require('./utils/redact-url')
 const publicRouter = require('./routes/public');
 const { logger } = require('./logger');
@@ -239,6 +240,9 @@ app.use('/api/v1/diag', diagRouter);
 app.use('/api/v1/month-plans', monthPlansRouter);
 // Plan 543 (ADR 0030): the public door for non-members — never behind verifyToken, so no usage is recorded.
 app.use('/api/v1/public', publicRouter);
+
+// Plan 794: error count for the uptime workflow (machine token; 404 until MONITOR_TOKEN is set).
+app.use('/api/v1/monitor', monitorRouter);
 
 app.get('/api/v1/health', (_req, res) => res.json({ ok: true, ts: Date.now() }));
 

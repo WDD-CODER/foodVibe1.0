@@ -38,6 +38,9 @@ services:
       - key: PUBLIC_BASE_URL
         sync: false
       # WhatsApp (Wave 1b, plan 560).
+      # Plan 794: set by hand in the dashboard, same value as the GitHub secret MONITOR_TOKEN (32+ characters).
+      - key: MONITOR_TOKEN
+        sync: false
       - key: WHATSAPP_TOKEN
         sync: false
       - key: WHATSAPP_APP_SECRET
