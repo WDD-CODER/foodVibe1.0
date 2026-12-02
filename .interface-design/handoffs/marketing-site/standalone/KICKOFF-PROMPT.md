@@ -35,7 +35,7 @@ Run commands yourself; never hand me commands to type unless a step needs my Git
      git -C <temp folder> sparse-checkout set .interface-design/handoffs/marketing-site/standalone
    Copy everything inside `<temp folder>/.interface-design/handoffs/marketing-site/standalone/` to this folder, keeping
    the paths. You should then have `START-HERE.md`, `KICKOFF-PROMPT.md`, `plan-drafts/001…005-*.plan.md`,
-   `design/look-v3.html` and `content/legal/terms.he.json` here. If the branch is gone, ask me for the zip file
+   `design/look-v4.html` and `content/legal/terms.he.json` here. If the branch is gone, ask me for the zip file
    `foodco-site-standalone.zip` and unzip it here instead (its top folder is `foodco-site/`; move its contents up).
 
 4. Create the GitHub repository. Ask me one question first: public or private. Recommend public: the site's content

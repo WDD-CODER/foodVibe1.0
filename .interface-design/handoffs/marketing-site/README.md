@@ -1,23 +1,12 @@
 # Marketing site — design handoff
 
-`look-v3.html` is the look the Human approved on 2026-12-02 for the public marketing site (plans 810-814). Open it
-in a browser. It is one self-contained file: the page markup, its CSS and its behaviour script.
+`standalone/design/look-v4.html` is the current look of the public marketing site (preview v4, 2026-12-02). It was
+built phone first after the Human found v3 too crowded and too large on a phone. Open it in a browser and use the
+switcher at the top to see it at phone (390px), tablet (820px), desktop (1280px) and large-screen (1600px) widths.
 
-What it fixes:
-
-- **Palette and type:** the `:root` tokens at the top of its `<style>` (deep green-black, sage, one brass accent,
-  one stone section) and the font pairing the Human chose: the third one ("נוטו שחור"), Noto Sans Hebrew black for headings and
-  Assistant for text. The file opens with that pairing selected.
-- **Sections, in order:** top bar and hero with the live costing card, moving ticker, before/after slider, feature
-  carousel, three-rooms switcher, facts grid, closing call, footer.
-- **Behaviour:** the script at the bottom (costing maths, slider, carousel focus, room switcher, pointer effects).
-
-What is not part of the site:
-
-- The review bar at the top (`.review`, the three font buttons) and the other two font pairings.
-- The publish-time details of the preview host (the `claude:viewport-fit-sides` meta, the safe-area paddings).
-
-Every number, name and dish in the file is invented demo data.
+It uses the app's screen sizes (phone up to 767px, tablet 768-1023px, desktop from 1024px, narrow phones up to 419px)
+plus one site-only step for large screens from 1440px. In the preview they are container queries so the switcher
+works; the site writes them as media queries. Every number, name and dish in it is invented demo data.
 
 ## Where it is built
 

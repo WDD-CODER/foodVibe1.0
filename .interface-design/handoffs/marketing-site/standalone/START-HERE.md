@@ -9,7 +9,7 @@ workflow kit installed there. Nothing in it depends on the FoodVibe app's reposi
 | --- | --- |
 | `KICKOFF-PROMPT.md` | The two prompts to paste into Claude Code in the new folder. |
 | `plan-drafts/001` … `005` | The five plans, written for a project whose root is the site itself. Run in order. |
-| `design/look-v3.html` | The look the Human approved on 2026-12-02 (Noto Sans Hebrew black + Assistant). The plans copy exact values from it. |
+| `design/look-v4.html` | The look, built phone first, with a switcher for phone, tablet, desktop and large-screen widths. The plans follow its look at each width; sizes may be adjusted to fit. |
 | `content/legal/terms.he.json` | A copy of the app's pilot terms (version 2026-11-v2). Plan 004 builds the terms page from it. |
 
 ## The five plans
