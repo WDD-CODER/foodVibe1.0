@@ -1,8 +1,17 @@
 # Orchestrator run cleanup-w1
 
-Run branch: `orch/cleanup-w1` (from `origin/main` at bbad7a4) · started 2026-11-30T17:08:39.598Z · finished 2026-12-02T08:04:56.806Z
-Result: 7 merged, 1 parked, skipped or left out, 8 in the run (counted from git and status.json).
-`main` untouched: NO — origin/main is 79ce694.
+Run branch: `orch/cleanup-w1` (from `origin/main` at bbad7a4) · started 2026-11-30T17:08:39.598Z · finished 2026-12-02T08:47:17.971Z
+Result: 8 merged, 0 parked, skipped or left out, 8 in the run (counted from git and status.json).
+`main` untouched: NO — origin/main is 1948edd.
+Stopped: final gate failed: pnpm run test:ci — Chrome Headless 158.0.0.0 (Windows 10): Executed 1424 of 3460 (1 FAILED) DISCONNECTED (1 min 31.43 secs / 1 min 4.222 secs) / Chrome Headless 158.0.0.0 (Windows 10) StockCountComponent plan 651 (d) the unit dropdown ends with the add-unit option, which opens the creator and selects the new unit FAILED / Error: Timeout - Async function did not complete within 5000ms (set by jasmine.DEFAULT_TIMEOUT_INTERVAL) — no plan in this run changed the failing files — may be this machine (try the same command on the run's base commit)
+
+## Stops
+
+- attempt 6 · 2026-12-02T08:47:10.595Z · final gate failed: pnpm run test:ci — Chrome Headless 158.0.0.0 (Windows 10): Executed 1424 of 3460 (1 FAILED) DISCONNECTED (1 min 31.43 secs / 1 min 4.222 secs) / Chrome Headless 158.0.0.0 (Windows 10) StockCountComponent plan 651 (d) the unit dropdown ends with the add-unit option, which opens the creator and selects the new unit FAILED / Error: Timeout - Async function did not complete within 5000ms (set by jasmine.DEFAULT_TIMEOUT_INTERVAL) — no plan in this run changed the failing files — may be this machine (try the same command on the run's base commit)
+
+Final gate: failed: pnpm run test:ci (attempt 1)
+Failing: Chrome Headless 158.0.0.0 (Windows 10): Executed 1424 of 3460 (1 FAILED) DISCONNECTED (1 min 31.43 secs / 1 min 4.222 secs) / Chrome Headless 158.0.0.0 (Windows 10) StockCountComponent plan 651 (d) the unit dropdown ends with the add-unit option, which opens the creator and selects the new unit FAILED / Error: Timeout - Async function did not complete within 5000ms (set by jasmine.DEFAULT_TIMEOUT_INTERVAL)
+Final gate note: no plan in this run changed the failing files — may be this machine (try the same command on the run's base commit)
 
 ## Decided without you
 
@@ -64,13 +73,23 @@ Result: 7 merged, 1 parked, skipped or left out, 8 in the run (counted from git 
 | 783 Every popup and panel knows when it holds changes, and the last two line removals get an undo | merged | 0 | build | 44f4f5e |  |
 | 785 Wave one validation fixes: add from the count search, cost box on phones, undo icon, metadata asks before leaving | merged | 0 | build | 20663b6 |  |
 | 787 Quick edit shows only the product's suppliers and scrolls on phones | merged | 0 | build | 29d1f34 |  |
-| 804 Dropdowns close on an outside click, and the quick edit prices every marked supplier | parked | 0 | build |  | the plan stopped with an error: EPERM, Permission denied: \\?\C:\coding projects\Cursor\foodVibe1.0-orch-review-cleanup-w1-804 '\\?\C:\coding projects\Cursor\foodVibe1.0-orch-review-cleanup-w1-804' |
+| 804 Dropdowns close on an outside click, and the quick edit prices every marked supplier | merged | 0 | build | 5538774 |  |
 
 ## Scorecard
 
-- Wall: 2336.2 min · gate passes: 12 · asks raised mid-run: 4
-- Minutes per state (summed over plans): parked 557.2 · queued 438.7 · building 230.5 · gate 93.2 · fixing 47.2 · checking 29.4 · merging 5.7 · asking 5.1
-- Checks left out (cached, skipped, not run, same tree): 0, about 0 min saved
+- Wall: 2366.3 min · gate passes: 13 · asks raised mid-run: 4
+- Minutes per state (summed over plans): parked 569.3 · queued 438.7 · building 241.3 · gate 96.3 · fixing 47.2 · checking 30.4 · merging 8.9 · asking 5.1
+- Checks left out (cached, skipped, not run, same tree): 10, about 3.6 min saved
+  - 804: pnpm run test:ci — 154.3 s
+  - final: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
+  - final: pnpm run build — 35.8 s
+  - final: pnpm run lint — 25.4 s
+  - final: node scripts/override-check.mjs — 0.1 s
+  - final: pnpm run lint:icons — 1 s
+  - final: pnpm run lint:no-native-select — 0.9 s
+  - final: node scripts/plan-ledger-check.mjs — 0.2 s
+  - final: node scripts/breadcrumbs-check.mjs — 0.2 s
+  - final: node scripts/ci-scope-check.mjs --checkout-branch — 0.1 s
 
 ## App errors since the run started
 
@@ -179,6 +198,7 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - D70 · 804 · none · behaviour: search-combobox and client-picker closeOnOutsideClick now default to true so every dropdown closes on an outside press — reverse: set the defaults back to false
 - D71 · 804 · none · behaviour: the supplier search input width is the longer of the typed text and the placeholder, in ch units, capped at the panel width — reverse: restore flex: 1 and min-width: 6rem in chip-search-dropdown.component.scss
 - D72 · 804 · none · seen: the 804-1 and 804-2 selectors (.warning-badge, the base-unit field lookup, app-header click) are unverified because the specs were not run; the browser run may need selector fixes
+- D73 · 804 · none · behaviour: several marked chips with different prices show an empty price box with the placeholder «מחירים שונים», so one price is never silently picked — reverse: show the first marked supplier's price
 
 ## Run notes
 
@@ -254,6 +274,10 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - 804: decided without the Human: plan file copied: plans/804-dropdowns-close-outside-quick-edit-multi-mark.plan.md was on main but not on orch/cleanup-w1: the run copied it there (one commit) instead of asking
 - 804: the folder foodVibe1.0-orch-cleanup-w1-804 was installed (root, scripts, server)
 - 804: builder left undone (round 0): [ui] 804-1: written, not run; [ui] 804-2: written, not run; [human] quick edit and dropdown checks left for the Human
+- 804: builder left undone (round 0): [ui] 804-1: written, not run; [ui] 804-2: written, not run
+- 804: GATE: cached pnpm run test:ci — passed on the same files in plan 804
+- 804: the folder foodVibe1.0-orch-merge-cleanup-w1 was installed (root, scripts, server)
+- FINAL: same tree as plan 804's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch skipped
 
 ## Models per agent
 
@@ -317,8 +341,9 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 34. 785 Wave one validation fixes: add from the count search, cost box on phones, undo icon, metadata asks before leaving: Metadata page: in each section (coefficients, AI models, logistics items, staff stages, stations, section
 35. 787 Quick edit shows only the product's suppliers and scrolls on phones: Phone width: open a product's quick edit (popup and inline in a recipe row) · the body scrolls and Save is
 36. 787 Quick edit shows only the product's suppliers and scrolls on phones: any form with a dropdown on a field near the bottom of the screen · open the dropdown · the page scrolls down a little and the whole list shows right under the field, as wide as the field; nothing opens above the field or to its side
+37. 804 Dropdowns close on an outside click, and the quick edit prices every marked supplier: Quick edit (popup and inline in a recipe row): add a supplier from the search · its chip turns active
+38. 804 Dropdowns close on an outside click, and the quick edit prices every marked supplier: Open any dropdown in the app (product form, recipe builder, stock count, a popup) and click outside it · it
 
-- Decide on 804: the plan stopped with an error: EPERM, Permission denied: \\?\C:\coding projects\Cursor\foodVibe1.0-orch-review-cleanup-w1-804 '\\?\C:\coding projects\Cursor\foodVibe1.0-orch-review-cleanup-w1-804'
 - Review and merge the run branch (PowerShell, one line each):
 
 ```powershell
@@ -328,4 +353,4 @@ gh pr create --base main --head orch/cleanup-w1 --title "Orchestrator run cleanu
 
 Context added by learning: 3.8k chars across 6 roles
 
-Trend (last 3 runs): ✗ per plan 0 → 0 → - · fix rounds per plan 1 → 0 → 0.13 · parked 0 → 0 → 1
+Trend (last 3 runs): ✗ per plan 0 → 0 → - · fix rounds per plan 1 → 0 → 0.13 · parked 0 → 0 → 0
