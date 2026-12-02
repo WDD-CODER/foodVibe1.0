@@ -102,7 +102,7 @@ const {
   todayKey,
 } = require('../services/gemini-client');
 const { trackAiOutcome } = require('../services/ai-usage');
-const { trackAiAllowance, allowanceOf } = require('../services/ai-allowance');
+const { trackAiAllowance, allowanceOf, businessAllowanceOf, isRealBusiness } = require('../services/ai-allowance');
 
 const router = Router();
 router.use(trackAiOutcome);
@@ -156,6 +156,12 @@ async function myAllowance(req) {
   if (!req.user?.userId) return null;
   const unlimited = req.user.isPlatformAdmin === true;
   try {
+    // Plan 796: a user with a real business sees the business's regular calls for this month (scans never included).
+    if (isRealBusiness(req.user.businessId) && mongoose.connection.readyState === 1) {
+      const business = await mongoose.connection.db.collection('businesses').findOne(
+        { _id: req.user.businessId }, { projection: { aiMonthlyCalls: 1, aiMonthPeriod: 1, aiMonthUsed: 1 } });
+      if (business) return { ...businessAllowanceOf(business), unlimited, scope: 'business' };
+    }
     const user = mongoose.connection.readyState === 1
       ? await mongoose.connection.db.collection('users').findOne(
         { _id: req.user.userId }, { projection: { aiAllowance: 1, aiCallsUsed: 1 } })
@@ -382,7 +388,14 @@ function respondFromGeminiFailure(res, result) {
       return res.status(429).json({ error: 'ai_monthly_cap_reached', code: 'ai_monthly_cap_reached' });
     case 'ai_budget_exhausted':
       // Plan 736: 402, not 429, so the screens that read every 429 as the daily model limit do not show that message.
-      return res.status(402).json({ error: 'AI_BUDGET_EXHAUSTED', code: 'AI_BUDGET_EXHAUSTED', contactEmail: aiBudgetContactEmail() });
+      // Plan 796: `scope` says whose number is spent; for a business `renewsOn` is the 1st of the next Israel month.
+      return res.status(402).json({
+        error: 'AI_BUDGET_EXHAUSTED',
+        code: 'AI_BUDGET_EXHAUSTED',
+        scope: result.scope === 'business' ? 'business' : 'user',
+        ...(result.scope === 'business' && result.renewsOn ? { renewsOn: result.renewsOn } : {}),
+        contactEmail: aiBudgetContactEmail(),
+      });
     case 'model_removed':
       return badRequest(res, 'model_removed', { model: result.model });
     case 'gemini_error':

@@ -4,6 +4,11 @@
  * `aiAllowance` counted AI requests in all (missing = AI_DEFAULT_ALLOWANCE); `aiCallsUsed` counts them
  * (missing = 0). Both live on the `users` record, so a restart loses nothing.
  *
+ * Plan 796: a call with a real business is counted on the BUSINESS instead, per Israel calendar month
+ * (`aiMonthlyCalls`, missing = 300; `aiMonthPeriod` + `aiMonthUsed` count it and roll over on the first call of a
+ * new month). The per-user lifetime rule applies only to a call with no real business. Invoice scans
+ * (INVOICE_SCAN_FEATURES) are never counted here.
+ *
  * One counted call per user request that reaches the model and ends with a status below 400:
  * - `trackAiAllowance` (mounted on the AI router) gives each request one holder `req.aiAllowance`.
  * - `callGemini` reserves through the holder right before it calls Google, at most once per request
@@ -11,9 +16,41 @@
  * - On `finish` a reserved request that answered 400 or more is refunded.
  * The check and the count are one atomic update, so parallel requests never spend more than the allowance.
  */
-const { AI_DEFAULT_ALLOWANCE } = require('../generated/schemas/ai-allowance.schema');
+const { AI_DEFAULT_ALLOWANCE, AI_BUSINESS_DEFAULT_MONTHLY_CALLS } = require('../generated/schemas/ai-allowance.schema');
+const { jerusalemDate } = require('../middleware/usage');
 
 const users = db => db.collection('users');
+const businesses = db => db.collection('businesses');
+
+/**
+ * Plan 796: the invoice scans (a photo or PDF of a supplier invoice, delivery note or receipt). They are NOT regular
+ * calls: the regular allowance never counts or refuses them. Matched on `usage.feature`, which each route sets from a
+ * constant — never from the request. Plan 803 reads the same list.
+ */
+const INVOICE_SCAN_FEATURES = Object.freeze(['invoice_read', 'receipt_photo']);
+
+/** True when `feature` is an invoice scan. */
+const isScanFeature = feature => INVOICE_SCAN_FEATURES.includes(feature);
+
+/** True for a business id that names a real business (not missing, not the platform or master pseudo-ids). */
+const isRealBusiness = id => typeof id === 'string' && id !== '' && id !== '__platform__' && id !== '__master__';
+
+/** The Israel calendar month `YYYY-MM` of an epoch-ms instant. */
+const monthOf = now => jerusalemDate(now).slice(0, 7);
+
+/** `YYYY-MM-01` of the Israel month after `now`. */
+function renewsOn(now = Date.now()) {
+  const [y, m] = monthOf(now).split('-').map(Number);
+  return m === 12 ? `${y + 1}-01-01` : `${y}-${String(m + 1).padStart(2, '0')}-01`;
+}
+
+/** `{ allowance, used, remaining, renewsOn }` of one business record this month (missing fields = the defaults). */
+function businessAllowanceOf(business, now = Date.now()) {
+  const allowance = Number.isInteger(business?.aiMonthlyCalls) ? business.aiMonthlyCalls : AI_BUSINESS_DEFAULT_MONTHLY_CALLS;
+  const sameMonth = business?.aiMonthPeriod === monthOf(now);
+  const used = sameMonth && Number.isInteger(business?.aiMonthUsed) ? business.aiMonthUsed : 0;
+  return { allowance, used, remaining: Math.max(0, allowance - used), renewsOn: renewsOn(now) };
+}
 
 /** `{ allowance, used, remaining }` of one user record (or of a missing one: the defaults). */
 function allowanceOf(user) {
@@ -23,12 +60,49 @@ function allowanceOf(user) {
 }
 
 /**
- * Takes one call from `userId`'s allowance and marks `holder.reserved`. Returns `'reserved'`, `'over'` (the user
- * has used the whole allowance; nothing changed) or `'no_user'` (no such user record: nothing to count against;
- * the caller lets the call go on). Throws on a database error.
+ * Takes one call from the business's month: one atomic update, rolling the month over on the first call of a new
+ * month. Returns `'reserved'`, `'over'` or `'no_business'`.
  */
-async function reserveAiCall(db, holder, userId) {
+async function reserveBusinessCall(db, holder, businessId, now) {
+  const period = monthOf(now);
+  const allowance = { $ifNull: ['$aiMonthlyCalls', AI_BUSINESS_DEFAULT_MONTHLY_CALLS] };
+  const sameMonth = { _id: businessId, aiMonthPeriod: period, $expr: { $lt: [{ $ifNull: ['$aiMonthUsed', 0] }, allowance] } };
+  const take = (filter, update) => businesses(db).findOneAndUpdate(filter, update, { projection: { _id: 1 } });
+  const done = () => {
+    holder.reserved = true;
+    holder.scope = 'business';
+    holder.businessId = businessId;
+    holder.period = period;
+    return 'reserved';
+  };
+  if (await take(sameMonth, { $inc: { aiMonthUsed: 1 } })) return done();
+  const roll = { _id: businessId, aiMonthPeriod: { $ne: period }, $expr: { $gt: [allowance, 0] } };
+  if (await take(roll, { $set: { aiMonthPeriod: period, aiMonthUsed: 1 } })) return done();
+  if (await take(sameMonth, { $inc: { aiMonthUsed: 1 } })) return done();
+  const exists = await businesses(db).findOne({ _id: businessId }, { projection: { _id: 1 } });
+  if (!exists) return 'no_business';
+  holder.overScope = 'business';
+  holder.renewsOn = renewsOn(now);
+  return 'over';
+}
+
+/** Gives one business call back, only inside the period it was taken in and never below 0. */
+async function refundBusinessCall(db, businessId, period) {
+  await businesses(db).updateOne({ _id: businessId, aiMonthPeriod: period, aiMonthUsed: { $gt: 0 } }, { $inc: { aiMonthUsed: -1 } });
+}
+
+/**
+ * Takes one regular call and marks `holder.reserved`. `opts.businessId` (a real business) reserves on the business
+ * month; otherwise the per-user lifetime rule (plan 736) applies. `opts.feature` in INVOICE_SCAN_FEATURES returns
+ * `'scan'` with nothing reserved. Returns `'reserved'`, `'scan'`, `'over'` (nothing changed; `holder.overScope` is
+ * 'business' or 'user'), `'no_business'` or `'no_user'` (nothing to count against: the caller lets the call go on).
+ * Throws on a database error. `opts.now` is the clock (tests pass it).
+ */
+async function reserveAiCall(db, holder, userId, opts = {}) {
   if (holder.reserved) return 'reserved';
+  if (isScanFeature(opts.feature)) return 'scan';
+  if (isRealBusiness(opts.businessId)) return reserveBusinessCall(db, holder, opts.businessId, opts.now ?? Date.now());
+  holder.overScope = 'user';
   const filter = {
     _id: userId,
     $expr: { $lt: [{ $ifNull: ['$aiCallsUsed', 0] }, { $ifNull: ['$aiAllowance', AI_DEFAULT_ALLOWANCE] }] },
@@ -37,6 +111,7 @@ async function reserveAiCall(db, holder, userId) {
   const doc = await users(db).findOneAndUpdate(filter, { $inc: { aiCallsUsed: 1 } }, { projection: { _id: 1 } });
   if (doc) {
     holder.reserved = true;
+    holder.scope = 'user';
     holder.userId = userId;
     return 'reserved';
   }
@@ -62,8 +137,12 @@ function trackAiAllowance(req, res, next) {
     holder.reserved = false;
     const mongoose = require('mongoose');
     if (mongoose.connection.readyState !== 1) return;
-    const done = refundAiCall(mongoose.connection.db, holder.userId).catch(() => {
-      req.log?.warn({ event: 'ai.allowance.refund_failed', userId: holder.userId });
+    const db = mongoose.connection.db;
+    const refund = holder.scope === 'business'
+      ? refundBusinessCall(db, holder.businessId, holder.period)
+      : refundAiCall(db, holder.userId);
+    const done = refund.catch(() => {
+      req.log?.warn({ event: 'ai.allowance.refund_failed', userId: holder.userId, businessId: holder.businessId });
     });
     pending.add(done);
     done.finally(() => pending.delete(done));
@@ -77,4 +156,7 @@ async function _waitForRefundsForTests() {
   while (pending.size > 0) await Promise.all([...pending]);
 }
 
-module.exports = { allowanceOf, reserveAiCall, refundAiCall, trackAiAllowance, _waitForRefundsForTests };
+module.exports = {
+  allowanceOf, businessAllowanceOf, renewsOn, monthOf, isRealBusiness, INVOICE_SCAN_FEATURES, isScanFeature,
+  reserveAiCall, refundAiCall, refundBusinessCall, trackAiAllowance, _waitForRefundsForTests,
+};

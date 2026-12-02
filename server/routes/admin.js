@@ -15,7 +15,7 @@ const { frontDeskAdminUpdateSchema } = require('../generated/schemas/front-desk-
 const { aggregateAiUsage } = require('../services/ai-usage')
 const { PRICES_AS_OF } = require('../constants/ai-prices')
 const { aiAllowanceUpdateSchema } = require('../generated/schemas/ai-allowance.schema')
-const { allowanceOf } = require('../services/ai-allowance')
+const { allowanceOf, businessAllowanceOf } = require('../services/ai-allowance')
 
 const { frontDeskStats, parseRange } = require('../services/frontdesk-stats')
 
@@ -142,7 +142,7 @@ router.get('/businesses', verifyToken, requirePlatformAdmin, async (req, res) =>
   try {
     const now = Date.now()
     const [businesses, members, usage, activeDays, events, profiles, tokens] = await Promise.all([
-      col('businesses').find({ _id: { $ne: '__master__' } }, { projection: { name: 1, ownerId: 1, createdAt: 1, internal: 1, modules: 1, aiPrivate: 1, aiMonthlyTokenCap: 1 } }).toArray(),
+      col('businesses').find({ _id: { $ne: '__master__' } }, { projection: { name: 1, ownerId: 1, createdAt: 1, internal: 1, modules: 1, aiPrivate: 1, aiMonthlyTokenCap: 1, aiMonthlyCalls: 1, aiMonthPeriod: 1, aiMonthUsed: 1 } }).toArray(),
       col('users').aggregate([
         { $match: { businessId: { $type: 'string' } } },
         { $group: {
@@ -196,6 +196,8 @@ router.get('/businesses', verifyToken, requirePlatformAdmin, async (req, res) =>
         aiPrivate: b.aiPrivate === true,
         aiMonthlyTokenCap: b.aiMonthlyTokenCap ?? null,
         aiTokensThisMonth: tokens.get(b._id) ?? 0,
+        aiMonthlyCalls: b.aiMonthlyCalls ?? null,
+        aiCallsThisMonth: businessAllowanceOf(b, now).used,
         lastActivityAt: usageBy.get(b._id) ?? null,
         activeDays7: activeDays.get(b._id) ?? 0,
         events: { total: e?.total ?? 0, active: e?.active ?? 0, closed, finished: e?.finished ?? 0 },
@@ -301,7 +303,7 @@ router.put('/businesses/:id/front-desk', verifyToken, requirePlatformAdmin, asyn
 })
 
 // Plan 638: the entries of a history row — only the fields that were sent and differ from the stored value (strings).
-function platformChangesOf(before, { modules, aiMonthlyTokenCap, aiPrivate, hidePoweredBy }) {
+function platformChangesOf(before, { modules, aiMonthlyTokenCap, aiMonthlyCalls, aiPrivate, hidePoweredBy }) {
   const changes = []
   if (modules !== undefined) {
     const from = modulesOf(before).join(',')
@@ -312,6 +314,11 @@ function platformChangesOf(before, { modules, aiMonthlyTokenCap, aiPrivate, hide
     const from = before.aiMonthlyTokenCap == null ? '' : String(before.aiMonthlyTokenCap)
     const to = aiMonthlyTokenCap === null ? '' : String(aiMonthlyTokenCap)
     if (from !== to) changes.push({ field: 'aiMonthlyTokenCap', from, to })
+  }
+  if (aiMonthlyCalls !== undefined) {
+    const from = before.aiMonthlyCalls == null ? '' : String(before.aiMonthlyCalls)
+    const to = aiMonthlyCalls === null ? '' : String(aiMonthlyCalls)
+    if (from !== to) changes.push({ field: 'aiMonthlyCalls', from, to })
   }
   if (aiPrivate !== undefined) {
     const from = String(before.aiPrivate === true)
@@ -348,7 +355,7 @@ router.put('/businesses/:id/platform', verifyToken, requirePlatformAdmin, async 
       issues: parsed.error.issues.map(i => ({ path: i.path.join('.'), code: i.code, message: i.message }))
     })
   }
-  const { modules, aiMonthlyTokenCap, aiPrivate, hidePoweredBy, reason } = parsed.data
+  const { modules, aiMonthlyTokenCap, aiMonthlyCalls, aiPrivate, hidePoweredBy, reason } = parsed.data
   try {
     const before = await col('businesses').findOne({ _id: req.params.id })
     if (!before) return res.status(404).json({ error: 'Business not found' })
@@ -362,6 +369,11 @@ router.put('/businesses/:id/platform', verifyToken, requirePlatformAdmin, async 
       else $set.aiMonthlyTokenCap = aiMonthlyTokenCap
       changed.push('aiMonthlyTokenCap')
     }
+    if (aiMonthlyCalls !== undefined) {
+      if (aiMonthlyCalls === null) $unset.aiMonthlyCalls = ''
+      else $set.aiMonthlyCalls = aiMonthlyCalls
+      changed.push('aiMonthlyCalls')
+    }
     // Plan 639 (C-LEARN): private only stops learning from now on; erasing what was learned is POST .../erase-learned.
     if (aiPrivate !== undefined) {
       const priv = await setAiPrivate(req.params.id, aiPrivate)
@@ -369,7 +381,7 @@ router.put('/businesses/:id/platform', verifyToken, requirePlatformAdmin, async 
       changed.push('aiPrivate')
     }
     if (hidePoweredBy !== undefined) { $set['menuDesign.hidePoweredBy'] = hidePoweredBy; changed.push('hidePoweredBy') }
-    const row = { at: Date.now(), by: actor.userId, byName: String(actor.name).slice(0, 80), reason, changed, changes: platformChangesOf(before, { modules, aiMonthlyTokenCap, aiPrivate, hidePoweredBy }) }
+    const row = { at: Date.now(), by: actor.userId, byName: String(actor.name).slice(0, 80), reason, changed, changes: platformChangesOf(before, { modules, aiMonthlyTokenCap, aiMonthlyCalls, aiPrivate, hidePoweredBy }) }
     const update = { $push: { platformHistory: { $each: [row], $slice: -50 } } }
     if (Object.keys($set).length) update.$set = $set
     if (Object.keys($unset).length) update.$unset = $unset
@@ -382,6 +394,7 @@ router.put('/businesses/:id/platform', verifyToken, requirePlatformAdmin, async 
       ok: true,
       modules: modulesOf(after),
       aiMonthlyTokenCap: after.aiMonthlyTokenCap ?? null,
+      aiMonthlyCalls: after.aiMonthlyCalls ?? null,
       aiPrivate: after.aiPrivate === true
     })
   } catch (err) {

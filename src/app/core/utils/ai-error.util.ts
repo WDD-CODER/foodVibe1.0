@@ -1,3 +1,5 @@
+import { isoToDmy } from './date-input.util'
+
 /** The dictionary key shown when the business reached its monthly AI cap (plan 617 answers 429 `ai_monthly_cap_reached`). */
 export const AI_MONTHLY_CAP_KEY = 'ai_monthly_cap_reached'
 
@@ -28,9 +30,25 @@ export function aiBudgetContactEmail(err: unknown): string {
   return typeof email === 'string' && email.trim() ? email.trim() : AI_BUDGET_CONTACT_EMAIL
 }
 
-/** The toast text for the budget answer: the dictionary line with `{{email}}` filled in. */
+/** Plan 796: the toast's key when the business's monthly AI calls are spent (`{{date}}` and `{{email}}`). */
+export const AI_BUDGET_BUSINESS_TOAST_KEY = 'ai_budget_business_exhausted'
+/** Plan 796: the short inline line for that refusal. */
+export const AI_BUDGET_BUSINESS_SHORT_KEY = 'ai_budget_business_exhausted_short'
+
+/** Plan 796: true when the 402 says the business's calls (not the user's own) are spent. */
+export function isBusinessBudget(err: unknown): boolean {
+  return isAiBudgetExhausted(err) && bodyOf(err)?.['scope'] === 'business'
+}
+
+/** The toast text for the budget answer: the dictionary line with `{{email}}` (and `{{date}}`) filled in. */
 export function aiBudgetMessage(err: unknown, translator: { translate(key: string): string }): string {
-  return translator.translate(AI_BUDGET_TOAST_KEY).replace('{{email}}', aiBudgetContactEmail(err))
+  const email = aiBudgetContactEmail(err)
+  if (isBusinessBudget(err)) {
+    const renewsOn = bodyOf(err)?.['renewsOn']
+    const date = isoToDmy(typeof renewsOn === 'string' ? renewsOn : '')
+    return translator.translate(AI_BUDGET_BUSINESS_TOAST_KEY).replace('{{date}}', date).replace('{{email}}', email)
+  }
+  return translator.translate(AI_BUDGET_TOAST_KEY).replace('{{email}}', email)
 }
 
 /**
@@ -38,6 +56,7 @@ export function aiBudgetMessage(err: unknown, translator: { translate(key: strin
  * AI allowance being over (plan 736), else null (any other error, a 429 included).
  */
 export function aiCapErrorKey(err: unknown): string | null {
+  if (isBusinessBudget(err)) return AI_BUDGET_BUSINESS_SHORT_KEY
   if (isAiBudgetExhausted(err)) return AI_BUDGET_SHORT_KEY
   const body = bodyOf(err)
   if (!body) return null
