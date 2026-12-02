@@ -46,6 +46,29 @@ src/app/pages/settings/components/business-settings-tab/**
 src/app/pages/platform-dashboard/components/platform-business-dialog/**
 public/assets/data/dictionary.json
 e2e/ui/**
+src/app/core/components/terms-gate/terms-gate.component.spec.ts
+src/app/core/services/access.service.spec.ts
+src/app/core/services/assistant-run-data.service.spec.ts
+src/app/core/services/front-desk-badge.service.spec.ts
+src/app/core/services/inbox-badge.service.spec.ts
+src/app/core/services/logistics-item-registry.service.spec.ts
+src/app/core/services/logistics-visible-items.parity.spec.ts
+src/app/core/services/master-push.service.spec.ts
+src/app/core/services/menu-design-data.service.spec.ts
+src/app/core/services/menu-dish-cost.service.spec.ts
+src/app/core/services/metadata-registry.service.spec.ts
+src/app/core/services/module.service.spec.ts
+src/app/core/services/permission.service.spec.ts
+src/app/core/services/plan-snapshot.service.spec.ts
+src/app/core/services/preparation-registry.service.spec.ts
+src/app/core/services/signed-out-redirect.service.spec.ts
+src/app/core/services/station-registry.service.spec.ts
+src/app/core/services/taxonomy-store.service.spec.ts
+src/app/core/services/terms.service.spec.ts
+src/app/core/services/unit-registry.service.spec.ts
+src/app/pages/platform-dashboard/platform-dashboard.page.spec.ts
+src/app/pages/settings/settings.page.spec.ts
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
