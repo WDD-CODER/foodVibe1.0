@@ -10,10 +10,11 @@ test('804-2: the product form base-unit list closes on a click outside it', asyn
   const trigger = page.locator('app-form-field', { hasText: 'יחידת בסיס' }).locator('app-custom-select').first()
   const field = (await trigger.count()) ? trigger : unit
   await field.click()
-  const list = field.locator('app-scrollable-dropdown')
-  await expect(list).toBeVisible()
+  // The list host has no box of its own; its options are what the user sees.
+  const option = field.getByRole('option').first()
+  await expect(option).toBeVisible()
 
-  await page.locator('app-header').first().click({ position: { x: 5, y: 5 } })
-  await expect(list).toHaveCount(0)
+  await page.locator('h1, h2').first().click()
+  await expect(option).toBeHidden()
   await page.screenshot({ path: 'screens/804-2.png' })
 })

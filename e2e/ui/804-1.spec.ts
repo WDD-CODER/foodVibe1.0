@@ -42,10 +42,11 @@ test('804-1: the quick-edit supplier list closes on a click outside it', async (
 
   const panel = page.locator('app-quick-edit-product-panel')
   await panel.getByPlaceholder('בחר ספק').click()
-  const list = panel.locator('app-chip-search-dropdown app-scrollable-dropdown')
-  await expect(list).toBeVisible()
+  // The list host has no box of its own; its options are what the user sees.
+  const option = panel.getByRole('option', { name: SUPPLIERS[1].nameHebrew })
+  await expect(option).toBeVisible()
 
   await panel.locator('.inline-edit-title').click()
-  await expect(list).toHaveCount(0)
+  await expect(option).toBeHidden()
   await page.screenshot({ path: 'screens/804-1.png' })
 })
