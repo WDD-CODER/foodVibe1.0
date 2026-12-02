@@ -26,6 +26,8 @@ import { EVENT_STAGE_ORDER, isActiveStage, stageLabelKey } from 'src/app/core/ut
 import { InputClearComponent } from 'src/app/shared/input-clear/input-clear.component'
 import { ListShellComponent } from 'src/app/shared/list-shell/list-shell.component'
 import { RowActionsMenuComponent } from 'src/app/shared/row-actions-menu/row-actions-menu.component'
+import { COLUMN_CAROUSEL } from 'src/app/shared/column-carousel'
+import type { ListColumn } from 'src/app/shared/list-shell/list-columns.util'
 import { useResponsivePanelState } from 'src/app/core/utils/panel-preference.util'
 import { NewInquiryDialogComponent } from 'src/app/shared/new-inquiry-dialog/new-inquiry-dialog.component'
 import { useListControls, matchesSearch } from 'src/app/core/utils/list-controls.util'
@@ -57,6 +59,7 @@ const StageFilterParam: ParamSerializer<string> = {
     InputClearComponent,
     ListShellComponent,
     RowActionsMenuComponent,
+    ...COLUMN_CAROUSEL,
     RouterLink,
     NewInquiryDialogComponent
   ],
@@ -65,6 +68,16 @@ const StageFilterParam: ParamSerializer<string> = {
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class MenuLibraryListComponent {
+  /** Declared columns: guests fall first, then the total revenue, the food cost and the stage. */
+  protected readonly columns: readonly ListColumn[] = [
+    { id: 'name', track: '2fr', min: '10rem', phoneMin: '8rem', stay: true },
+    { id: 'stage', track: '1fr', min: '6rem', fall: 4 },
+    { id: 'cost', track: '1fr', min: '6rem', fall: 2 },
+    { id: 'sale', track: '1fr', min: '6rem', fall: 3 },
+    { id: 'guests', track: '0.7fr', min: '4.5rem', fall: 1 },
+    { id: 'actions', track: '80px', min: '80px', phoneTrack: '40px', phoneMin: '40px', stay: true }
+  ]
+
   private readonly router = inject(Router)
   private readonly route = inject(ActivatedRoute)
   private readonly returnTo = inject(ReturnToService)

@@ -91,10 +91,6 @@
   }
 
   @media (max-width: $break-phone-max) {
-    .ds-row__wide {
-      display: none;
-    }
-
     /* Wider text (another font) must not push «שמירה» off the screen: the two buttons wrap instead. */
     .ds-row__actions {
       flex-wrap: wrap;

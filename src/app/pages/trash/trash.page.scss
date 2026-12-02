@@ -1,5 +1,3 @@
-@use '../../core/styles/breakpoints' as *;
-
 @layer components.trash-page {
   :host {
     display: block;
@@ -31,12 +29,5 @@
     font-weight: var(--fw-medium);
     display: block;
     margin-block-end: var(--space-1);
-  }
-
-  @media (max-width: $break-phone-max) {
-    .col-type,
-    .col-date {
-      display: none;
-    }
   }
 }

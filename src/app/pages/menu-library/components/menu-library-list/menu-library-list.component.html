@@ -1,8 +1,8 @@
 <app-list-shell
+  appColumnCarouselGroup
   [isPanelOpen]="isPanelOpen_()"
   (panelToggle)="togglePanel()"
-  [gridTemplate]="'minmax(10rem, 2fr) 1fr 1fr 1fr 0.7fr 3rem'"
-  [mobileGridTemplate]="'1fr auto 3rem'"
+  [columns]="columns"
   [resultCount]="filteredEvents_().length"
   [resultTotal]="events_().length"
 >
@@ -48,19 +48,29 @@
   </ng-container>
 
   <ng-container shell-table-header>
-    <div class="c-grid-header-cell" role="columnheader">{{ 'name' | translatePipe }}</div>
-    <div class="c-grid-header-cell" role="columnheader">{{ 'stage_filter' | translatePipe }}</div>
-    <div class="col-cost c-grid-header-cell" role="columnheader">{{ 'menu_food_cost' | translatePipe }}</div>
-    <div class="col-sale c-grid-header-cell" role="columnheader">{{ 'menu_total_revenue' | translatePipe }}</div>
-    <div class="col-guests c-grid-header-cell" role="columnheader">{{ 'menu_guests' | translatePipe }}</div>
-    <div class="c-grid-header-cell" role="columnheader"></div>
+    <div class="col-name c-grid-header-cell" role="columnheader">{{ 'name' | translatePipe }}</div>
+    <app-column-carousel-header>
+      <div class="c-grid-header-cell" *appFallColumn="'stage'; label: 'stage_filter'" role="presentation">
+        {{ 'stage_filter' | translatePipe }}
+      </div>
+      <div class="col-cost c-grid-header-cell" *appFallColumn="'cost'; label: 'menu_food_cost'" role="presentation">
+        {{ 'menu_food_cost' | translatePipe }}
+      </div>
+      <div class="col-sale c-grid-header-cell" *appFallColumn="'sale'; label: 'menu_total_revenue'" role="presentation">
+        {{ 'menu_total_revenue' | translatePipe }}
+      </div>
+      <div class="col-guests c-grid-header-cell" *appFallColumn="'guests'; label: 'menu_guests'" role="presentation">
+        {{ 'menu_guests' | translatePipe }}
+      </div>
+    </app-column-carousel-header>
+    <div class="c-col-actions c-grid-header-cell" role="columnheader"></div>
   </ng-container>
 
   <ng-container shell-table-body>
     @if (loadState() === 'failed') {
       <app-empty-state messageKey="load_failed" icon="alert-triangle" ctaLabelKey="retry" (ctaClick)="onRetry()" />
     } @else if (loadState() === 'ready') {
-    @if (events_().length === 0) {
+      @if (events_().length === 0) {
         <app-empty-state
           messageKey="menu_empty_library"
           icon="book-open"
@@ -72,40 +82,45 @@
       }
       @for (event of filteredEvents_(); track event._id) {
         <div class="c-list-row c-list-row--link" role="row" (click)="onOpen(event)">
-          <div class="c-list-body-cell name-cell" role="cell">
+          <div class="col-name c-list-body-cell name-cell" role="cell">
             <a class="c-row-link" [routerLink]="['/menu-intelligence', event._id]" (click)="$event.stopPropagation()">{{
               event.name
             }}</a>
             <span class="event-date">{{ event.eventDate || ('menu_no_date' | translatePipe) }}</span>
           </div>
-          <div class="c-list-body-cell c-chip-group c-chip-group--tight" role="cell">
-            <span
-              class="c-chip c-chip--tag c-chip--sm"
-              [class.c-chip--teal]="isActiveStage(event.stage)"
-              [class.c-chip--red]="event.stage === 'not_closed'"
-              >{{ stageLabelKey(event.stage ?? 'inquiry') | translatePipe }}</span
+          <app-column-carousel-cell>
+            <div
+              class="c-list-body-cell c-chip-group c-chip-group--tight"
+              *appFallColumn="'stage'; label: 'stage_filter' | translatePipe"
             >
-            @if (event.legacy) {
-              <span class="c-chip c-chip--tag c-chip--sm">{{ 'event_legacy' | translatePipe }}</span>
-            }
-          </div>
-          <div class="col-cost c-list-body-cell" role="cell">
-            <span class="c-chip c-chip--tag c-chip--sm" [class.c-chip--amber]="event.pricing?.partial">
-              {{ getFoodCostPctDisplay(event) }}
-              @if (event.pricing?.partial) {
-                {{ 'partial_total' | translatePipe }}
+              <span
+                class="c-chip c-chip--tag c-chip--sm"
+                [class.c-chip--teal]="isActiveStage(event.stage)"
+                [class.c-chip--red]="event.stage === 'not_closed'"
+                >{{ stageLabelKey(event.stage ?? 'inquiry') | translatePipe }}</span
+              >
+              @if (event.legacy) {
+                <span class="c-chip c-chip--tag c-chip--sm">{{ 'event_legacy' | translatePipe }}</span>
               }
-            </span>
-          </div>
-          <div class="col-sale c-list-body-cell" role="cell">
-            <span class="c-chip c-chip--tag c-chip--sm c-chip--teal" dir="ltr">{{
-              getTotalSalePriceDisplay(event)
-            }}</span>
-          </div>
-          <div class="col-guests c-list-body-cell" role="cell">
-            <span class="c-chip c-chip--tag c-chip--sm" dir="ltr">{{ getGuestCountDisplay(event) }}</span>
-          </div>
-          <app-row-actions-menu class="c-list-body-cell" role="cell">
+            </div>
+            <div class="col-cost c-list-body-cell" *appFallColumn="'cost'; label: 'menu_food_cost' | translatePipe">
+              <span class="c-chip c-chip--tag c-chip--sm" [class.c-chip--amber]="event.pricing?.partial">
+                {{ getFoodCostPctDisplay(event) }}
+                @if (event.pricing?.partial) {
+                  {{ 'partial_total' | translatePipe }}
+                }
+              </span>
+            </div>
+            <div class="col-sale c-list-body-cell" *appFallColumn="'sale'; label: 'menu_total_revenue' | translatePipe">
+              <span class="c-chip c-chip--tag c-chip--sm c-chip--teal" dir="ltr">{{
+                getTotalSalePriceDisplay(event)
+              }}</span>
+            </div>
+            <div class="col-guests c-list-body-cell" *appFallColumn="'guests'; label: 'menu_guests' | translatePipe">
+              <span class="c-chip c-chip--tag c-chip--sm" dir="ltr">{{ getGuestCountDisplay(event) }}</span>
+            </div>
+          </app-column-carousel-cell>
+          <app-row-actions-menu class="c-col-actions c-list-body-cell" role="cell">
             <button
               type="button"
               class="c-icon-btn"

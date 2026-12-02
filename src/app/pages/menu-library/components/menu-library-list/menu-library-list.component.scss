@@ -1,5 +1,3 @@
-@use '../../../../core/styles/breakpoints' as *;
-
 @layer components.menu-library-list {
   :host {
     display: block;
@@ -24,13 +22,5 @@
     font-size: var(--fs-sm);
     font-weight: var(--fw-medium);
     display: block;
-  }
-
-  @media (max-width: $break-phone-max) {
-    .col-cost,
-    .col-sale,
-    .col-guests {
-      display: none;
-    }
   }
 }

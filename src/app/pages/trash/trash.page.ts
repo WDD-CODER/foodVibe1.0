@@ -9,6 +9,8 @@ import { LoggingService } from '@services/logging.service'
 import { VersionHistoryPanelComponent } from 'src/app/shared/version-history-panel/version-history-panel.component'
 import { LoaderComponent } from 'src/app/shared/loader/loader.component'
 import { ListShellComponent } from 'src/app/shared/list-shell/list-shell.component'
+import { COLUMN_CAROUSEL } from 'src/app/shared/column-carousel'
+import type { ListColumn } from 'src/app/shared/list-shell/list-columns.util'
 import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import { ModalShellComponent } from 'src/app/shared/modal-shell/modal-shell.component'
 import { useResponsivePanelState } from 'src/app/core/utils/panel-preference.util'
@@ -30,6 +32,7 @@ import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.direct
     LoaderComponent,
     FormsModule,
     ListShellComponent,
+    ...COLUMN_CAROUSEL,
     EmptyStateComponent,
     ModalShellComponent,
     TooltipDirective,
@@ -41,6 +44,14 @@ import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.direct
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class TrashPage implements OnInit {
+  /** Declared columns: the deleted-at date falls first, then the type. */
+  protected readonly columns: readonly ListColumn[] = [
+    { id: 'name', track: 'minmax(8rem, 2fr)', min: '8rem', stay: true },
+    { id: 'type', track: '1fr', min: '6rem', fall: 2 },
+    { id: 'date', track: '1fr', min: '8rem', fall: 1 },
+    { id: 'actions', track: 'minmax(12rem, 1.6fr)', min: '12rem', phoneTrack: 'auto', phoneMin: '9rem', stay: true }
+  ]
+
   private readonly trash = inject(TrashService)
   private readonly confirmModal = inject(ConfirmModalService)
   private readonly logging = inject(LoggingService)

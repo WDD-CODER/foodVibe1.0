@@ -1,8 +1,8 @@
 <app-list-shell
+  appColumnCarouselGroup
   [isPanelOpen]="isPanelOpen_()"
   (panelToggle)="togglePanel()"
-  [gridTemplate]="'minmax(8rem, 2fr) 1fr 1fr minmax(12rem, 1.6fr)'"
-  [mobileGridTemplate]="'1fr auto'"
+  [columns]="columns"
   [resultCount]="rows_().length"
   [resultTotal]="totalCount_()"
 >
@@ -50,9 +50,15 @@
   </ng-container>
 
   <ng-container shell-table-header>
-    <div class="c-grid-header-cell" role="columnheader">{{ 'name' | translatePipe }}</div>
-    <div class="col-type c-grid-header-cell" role="columnheader">{{ 'type' | translatePipe }}</div>
-    <div class="col-date c-grid-header-cell" role="columnheader">{{ 'trash_deleted_at' | translatePipe }}</div>
+    <div class="col-name c-grid-header-cell" role="columnheader">{{ 'name' | translatePipe }}</div>
+    <app-column-carousel-header>
+      <div class="col-type c-grid-header-cell" *appFallColumn="'type'; label: 'type'" role="presentation">
+        {{ 'type' | translatePipe }}
+      </div>
+      <div class="col-date c-grid-header-cell" *appFallColumn="'date'; label: 'trash_deleted_at'" role="presentation">
+        {{ 'trash_deleted_at' | translatePipe }}
+      </div>
+    </app-column-carousel-header>
     <div class="c-grid-header-cell" role="columnheader"></div>
   </ng-container>
 
@@ -65,11 +71,18 @@
     <app-empty-state messageKey="trash_empty" icon="trash-2" />
     } @if (!isLoading() && !loadError()) { @for (row of rows_(); track row.type + row.item._id) {
     <div class="c-list-row" role="row">
-      <div class="c-list-body-cell" role="cell">{{ row.item.name }}</div>
-      <div class="col-type c-list-body-cell" role="cell">
-        <span class="c-chip c-chip--tag c-chip--sm">{{ row.titleKey | translatePipe }}</span>
-      </div>
-      <div class="col-date c-list-body-cell muted-cell" role="cell">{{ formatDeletedAt(row.item.deletedAt) }}</div>
+      <div class="col-name c-list-body-cell" role="cell">{{ row.item.name }}</div>
+      <app-column-carousel-cell>
+        <div class="col-type c-list-body-cell" *appFallColumn="'type'; label: 'type' | translatePipe">
+          <span class="c-chip c-chip--tag c-chip--sm">{{ row.titleKey | translatePipe }}</span>
+        </div>
+        <div
+          class="col-date c-list-body-cell muted-cell"
+          *appFallColumn="'date'; label: 'trash_deleted_at' | translatePipe"
+        >
+          {{ formatDeletedAt(row.item.deletedAt) }}
+        </div>
+      </app-column-carousel-cell>
       <div class="c-list-body-cell actions-cell" role="cell">
         <button type="button" class="c-btn-ghost--sm" (click)="onRestore(row.type, row.item._id)">
           <lucide-icon name="rotate-ccw" [size]="16"></lucide-icon>
