@@ -186,6 +186,13 @@ $prep-grid-template: 1.5rem minmax(0, 2.5fr) minmax(0, 1fr) minmax(0, 1.5fr) min
     .col-prep-actions .c-icon-btn:focus {
       opacity: 1;
     }
+
+    // Blocked with a reason (appDisabledWhy): it keeps the dimmed look of the global .is-disabled on hover and focus too.
+    &:hover .col-prep-actions .c-icon-btn.is-disabled,
+    .col-prep-actions .c-icon-btn.is-disabled:focus,
+    .col-prep-actions .c-icon-btn.is-disabled {
+      opacity: 0.3;
+    }
   }
 
   .selected-item-display {
@@ -399,6 +406,10 @@ $prep-grid-template: 1.5rem minmax(0, 2.5fr) minmax(0, 1fr) minmax(0, 1.5fr) min
       block-size: 1.75rem;
 
       opacity: 1;
+    }
+
+    .col-prep-actions .c-icon-btn.is-disabled {
+      opacity: 0.3;
     }
 
     .grid-select {

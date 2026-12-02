@@ -54,6 +54,12 @@ $ingredients-grid-template: 1.5rem minmax(0, 2.5fr) minmax(0, 1fr) minmax(0, 1.5
   .ingredient-grid-row .col-actions .c-icon-btn:focus {
     opacity: 1;
   }
+
+  // Blocked with a reason (appDisabledWhy): it keeps the dimmed look of the global .is-disabled on hover and focus too.
+  .ingredient-grid-row:hover .col-actions .c-icon-btn.is-disabled,
+  .ingredient-grid-row .col-actions .c-icon-btn.is-disabled:focus {
+    opacity: 0.3;
+  }
 }
 
 .ingredients-grid-header {
