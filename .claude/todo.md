@@ -956,3 +956,13 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A1: Make every dropdown close on a click outside it, also inside popups
 - [ ] A2: Let the quick edit mark several suppliers and save the price to all of them
 - [ ] A3: Make the supplier search field as wide as its text
+
+### Plan 805 — A product's price is the average of its suppliers unless a supplier is chosen, and planning can choose
+
+- [ ] A1: Change the one price rule to average the suppliers unless some are chosen, and keep cheapest for orders
+- [ ] A2: Show the average label wherever a price is an average
+- [ ] A3: Let event planning choose average or a specific supplier per product
+
+### Plan 806 — Orders go to the few suppliers a kitchen actually uses, not the cheapest per product
+
+- [ ] A1: Hold a short design round with Dandan and rewrite this plan with its real sub-tasks
