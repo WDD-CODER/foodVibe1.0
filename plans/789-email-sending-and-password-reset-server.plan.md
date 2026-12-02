@@ -16,8 +16,8 @@ Verified in the code (audit entry P-03 is accurate): auth routes are signup, log
 
 **Primary:** the server can send an email through a free-tier provider; a reset request never reveals whether an email is registered; a single-use, one-hour link sets a new password; after any reset every older refresh cookie of that user stops working; an owner can set a staff member's password; the platform admin can send an owner a link.
 
-- [auto] `cd server && npx vitest run test/mail.test.js` → `Test Files  1 passed (1)`
-- [auto] `cd server && npx vitest run test/password-reset.test.js` → `Test Files  1 passed (1)`
+- [auto] `cd server && npx vitest run server/test/mail.test.js` → `Test Files  1 passed (1)`
+- [auto] `cd server && npx vitest run server/test/password-reset.test.js` → `Test Files  1 passed (1)`
 - [auto] `pnpm run test:server` → exit 0 (the invariants test and the existing auth and team tests still pass)
 - [auto] `pnpm run build` → exit 0
 - [auto] `node scripts/log-query.mjs --since=plan-start --level=error` → no entries
