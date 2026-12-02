@@ -184,6 +184,33 @@ describe('SupplierPickerComponent (plan 536)', () => {
     expect(box.classList.contains('c-tooltip')).toBeTrue()
   })
 
+  it('placement prefers above and falls back below when there is no room (plan 815)', () => {
+    setup(onion())
+    const viewport = { width: 390, height: 844 }
+    const panel = { width: 224, height: 200 }
+    const mid = fixture.componentInstance.placement({ top: 400, bottom: 424, left: 20, width: 24 }, panel, viewport)
+    expect(mid.top + panel.height).toBeLessThanOrEqual(400)
+    const top = fixture.componentInstance.placement({ top: 20, bottom: 44, left: 20, width: 24 }, panel, viewport)
+    expect(top.top).toBeGreaterThanOrEqual(44)
+  })
+
+  it('the button tooltip is off while the list is open (plan 815)', fakeAsync(() => {
+    setup(onion())
+    openList()
+    btn().dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }))
+    tick(400)
+    expect(document.body.querySelector('.c-tooltip[role="tooltip"]')).toBeNull()
+    btn().dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }))
+  }))
+
+  it('showAuto false lists only the real suppliers (plan 815)', () => {
+    fixture.componentRef.setInput('showAuto', false)
+    setup(onion())
+    openList()
+    expect(rows().length).toBe(3)
+    expect(rows()[0].textContent).toContain('₪4')
+  })
+
   it('a page scroll closes the list (plan 811)', () => {
     setup(onion())
     openList()

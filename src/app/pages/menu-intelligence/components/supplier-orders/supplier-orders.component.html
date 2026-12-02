@@ -56,6 +56,7 @@
                     <app-supplier-picker
                       [product]="product"
                       [value]="priceChoice(line)"
+                      [showAuto]="false"
                       [canEdit]="canMove_() && canSaveMove_()"
                       [disabledWhy]="priceChoiceWhy()"
                       (picked)="choosePrice(line, $event)"

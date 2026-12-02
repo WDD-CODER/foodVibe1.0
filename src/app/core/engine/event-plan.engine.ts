@@ -131,12 +131,12 @@ export function computeEventPlan(input: EventPlanInput): EventPlan {
         ? (product.sources ?? []).find((src) => src.supplierId === pick.toSupplierId && src.price > 0)
         : null
       if (pick && pick.toSupplierId === PRICE_CHOICE_FROM) {
-        // Plan 811: «ממוצע (אוטומטי)» chosen on the event: the average price, even when the recipe picked a supplier.
-        const average = chooseSupplier(product, null).pricePerBaseUnit
-        if (average != null) {
+        // Plan 815: a stored average choice (from 811) reads as no pick: the line orders at the cheapest supplier's price.
+        const cheapest = cheapestSupplier(product)
+        if (cheapest) {
           price = {
-            supplierId: orderSupplierId,
-            perBase: average,
+            supplierId: cheapest.supplierId,
+            perBase: cheapest.price,
             recipeSupplierId: price.recipeSupplierId,
             movedFrom: null
           }

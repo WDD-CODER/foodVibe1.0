@@ -389,15 +389,14 @@ describe('computeEventPlan supplier choice and moves (plan 536)', () => {
       expect(p.eventFoodCost).toBe(6)
     })
 
-    it('an event choice of the average overrides the supplier the recipe picked (plan 811)', () => {
+    it('a stored average choice from 811 now orders at the cheapest supplier price (plan 815)', () => {
       const event = {
         ...makeEvent([{ recipeId: 'soup', derivedPortions: 1 }]),
         supplierMoves: [{ productId: 'onion', fromSupplierId: 'average', toSupplierId: 'average' }]
       }
       const line = computeEventPlan(makeInput(event, [onion()], [soup])).rawLines[0]
-      expect(line.lineCost).not.toBe(12)
-      expect(line.lineCost).toBeGreaterThan(0)
-      expect(line.supplierId).toBe('shuk')
+      expect(line.lineCost).toBe(8)
+      expect(line.supplierId).toBe('david')
     })
 
     it('an event choice whose supplier lost its price is ignored (back to the average)', () => {
