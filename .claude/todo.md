@@ -439,3 +439,9 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A1: Start the quick edit on the supplier chosen on the recipe row
 - [ ] A2: Make the supplier picker a tooltip-style floating box that always opens in front of popups
 - [ ] A3: Make the supplier field the same kind of field as the category field at every width
+
+### Plan 811 — The supplier popup opens at its button like the nutrition box, every dropdown shows at most five rows inside its container, and event orders can choose the average
+
+- [ ] A1: Open the supplier popup right at its button and close it on scroll or outside click, with the average amount
+- [ ] A2: Cap every dropdown at five rows that float inside their own container
+- [ ] A3: Let event supplier orders set a product back to the average price
