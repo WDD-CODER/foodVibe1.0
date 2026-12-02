@@ -47,6 +47,7 @@ server/test/business-kind.test.js
 server/test/modules-schema.test.js
 server/test/**
 server/breadcrumbs.md
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
