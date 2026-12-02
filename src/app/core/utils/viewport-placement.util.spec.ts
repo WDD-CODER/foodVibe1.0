@@ -223,6 +223,8 @@ describe('revealBelow (plan 781)', () => {
   })
 
   it('scrolls the page when no scroll area is around it, far enough to clear the bottom bar', () => {
+    // Plan 807: start from an unscrolled page, whatever an earlier spec (random order) left behind.
+    document.scrollingElement!.scrollTop = 0
     const page = mount('position: relative; block-size: 3000px', div('position: absolute; block-size: 100px', 'panel'))
     const panel = panelIn(page)
     panel.style.top = `${windowBottom()}px`

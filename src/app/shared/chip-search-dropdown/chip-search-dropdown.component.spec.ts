@@ -87,13 +87,31 @@ describe('ChipSearchDropdownComponent', () => {
     expect(root.querySelector('.first app-scrollable-dropdown')).toBeNull()
   })
 
-  it('sizes the input to what is typed, never below the placeholder (plan 804)', () => {
+  it('keeps one input width while typing: it fills its box, it does not grow with the text (plan 807)', () => {
+    document.body.appendChild(root)
     const el = input('.first')
-    const before = el.style.inlineSize
-    el.value = 'a much longer search text'
+    const before = el.getBoundingClientRect().width
+    el.value = 'a much longer search text than the placeholder'
     el.dispatchEvent(new Event('input'))
     fixture.detectChanges()
-    expect(parseFloat(el.style.inlineSize)).toBeGreaterThan(parseFloat(before))
+    expect(el.style.inlineSize).toBe('')
+    expect(el.getBoundingClientRect().width).toBe(before)
+    expect(before).toBeGreaterThan(0)
+    root.remove()
+  })
+
+  it('opens its list under the box, as wide as the box, with long options wrapping (plan 807)', () => {
+    document.body.appendChild(root)
+    input('.first').dispatchEvent(new Event('focus'))
+    fixture.detectChanges()
+    const box = root.querySelector('.first .csd-box') as HTMLElement
+    const panel = root.querySelector('.first .c-dropdown') as HTMLElement
+    expect(box.contains(panel)).toBeFalse()
+    expect(Math.abs(panel.getBoundingClientRect().width - box.getBoundingClientRect().width)).toBeLessThan(1)
+    expect(panel.getBoundingClientRect().top).toBeGreaterThanOrEqual(box.getBoundingClientRect().bottom)
+    expect(getComputedStyle(root.querySelector('.first .dropdown-item') as HTMLElement).overflowWrap).toBe('anywhere')
+    expect(panel.getBoundingClientRect().width).toBeGreaterThan(0)
+    root.remove()
   })
 })
 

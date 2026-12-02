@@ -77,8 +77,12 @@ export class QuickEditProductPanelComponent {
   protected name = signal('')
   protected baseUnit_ = signal('')
   protected category = signal('')
-  /** What the price box shows: the marked suppliers' shared price, the general price when none is marked, null (empty) when marked prices differ. */
+  /** What the price box shows: the marked suppliers' shared price or their average, the general price when none is marked. */
   protected price_ = signal<number | null>(0)
+  /** Plan 807: the average of the marked suppliers' different prices, as last shown in the box; null when they agree. */
+  protected average_ = signal<number | null>(null)
+  /** True while the box shows that average (the «ממוצע» label); typing another price hides it. */
+  protected isAverageShown_ = computed(() => this.average_() !== null && this.price_() === this.average_())
   protected selectedSupplierIds_ = signal<string[]>([])
   protected error_ = signal<string | null>(null)
   protected isSubmitting_ = signal(false)
@@ -95,6 +99,10 @@ export class QuickEditProductPanelComponent {
   private readonly ownEdits_ = signal<Record<string, number>>({})
   /** The general price typed with no chip marked; null while it is as loaded. */
   private readonly generalEdit_ = signal<number | null>(null)
+  /** The marked suppliers' typed prices when the average was shown: typing the average again puts them back. */
+  private averageBase_: Record<string, number | undefined> = {}
+  /** Plan 807: suppliers that got one typed price together (two or more marked); saving asks first. */
+  private readonly sharedTypedIds_ = signal<string[]>([])
   /** The product's suppliers (as picked in the panel), shown as chips. */
   protected ownSuppliers_ = computed(() => {
     const all = this.suppliers_()
@@ -149,6 +157,9 @@ export class QuickEditProductPanelComponent {
       this.focusIds_.set([])
       this.ownEdits_.set({})
       this.generalEdit_.set(null)
+      this.average_.set(null)
+      this.averageBase_ = {}
+      this.sharedTypedIds_.set([])
       this.selectedSupplierIds_.set([...getSupplierIds(p)])
       this.error_.set(null)
       this.isSubmitting_.set(false)
@@ -186,11 +197,16 @@ export class QuickEditProductPanelComponent {
       return
     }
     const edits = { ...this.ownEdits_() }
+    const isBackToAverage = value !== null && price === this.average_()
     for (const id of ids) {
-      if (price === this.savedSupplierPrice_(id)) delete edits[id]
-      else edits[id] = price
+      // Typing the shown average again (plan 807): each marked supplier keeps its own price, nothing is written.
+      const wanted = isBackToAverage ? this.averageBase_[id] : price
+      if (wanted === undefined || wanted === this.savedSupplierPrice_(id)) delete edits[id]
+      else edits[id] = wanted
     }
     this.ownEdits_.set(edits)
+    const others = this.sharedTypedIds_().filter((id) => !ids.includes(id))
+    this.sharedTypedIds_.set(ids.length > 1 && !isBackToAverage ? [...others, ...ids] : others)
   }
 
   /** A pick in the search field: a supplier the product has is removed (its mark clears), any other is added. */
@@ -219,15 +235,31 @@ export class QuickEditProductPanelComponent {
     this.showPrice_()
   }
 
-  /** Price box for the current marks: the shared price, or empty when the marked prices differ. */
+  /** Price box for the current marks: the shared price, or the average (rounded to 2 decimals) when they differ. */
   private showPrice_(): void {
     const ids = this.focusIds_()
+    this.average_.set(null)
+    this.averageBase_ = {}
     if (!ids.length) {
       this.price_.set(this.generalEdit_() ?? this.loadedGeneralPrice_(this.product()))
       return
     }
-    const prices = new Set(ids.map((id) => this.ownEdits_()[id] ?? this.savedSupplierPrice_(id)))
-    this.price_.set(prices.size === 1 ? [...prices][0] : null)
+    const prices = ids.map((id) => this.ownEdits_()[id] ?? this.savedSupplierPrice_(id))
+    if (prices.every((p) => p === prices[0])) {
+      this.price_.set(prices[0])
+      return
+    }
+    const average = Math.round((prices.reduce((sum, p) => sum + p, 0) / prices.length) * 100) / 100
+    this.averageBase_ = Object.fromEntries(ids.map((id) => [id, this.ownEdits_()[id]]))
+    this.average_.set(average)
+    this.price_.set(average)
+  }
+
+  /** Plan 807: true when one typed price would be saved to two or more suppliers. */
+  private isSharedPriceSave_(): boolean {
+    const edits = this.ownEdits_()
+    const kept = this.selectedSupplierIds_()
+    return this.sharedTypedIds_().filter((id) => kept.includes(id) && id in edits).length > 1
   }
 
   private savedSupplierPrice_(id: string): number {
@@ -284,6 +316,14 @@ export class QuickEditProductPanelComponent {
     if (!baseUnit) {
       this.unitError_.set('field_unit_required')
       return
+    }
+
+    // Plan 807: one price over several suppliers' prices asks first; "no" goes back to the panel, nothing saved.
+    if (this.isSharedPriceSave_()) {
+      this.isSubmitting_.set(true)
+      const isConfirmed = await this.confirmModal.open('confirm_price_all_marked', { variant: 'warning' })
+      this.isSubmitting_.set(false)
+      if (!isConfirmed) return
     }
 
     this.isSubmitting_.set(true)

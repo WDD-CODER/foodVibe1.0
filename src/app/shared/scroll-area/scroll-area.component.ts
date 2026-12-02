@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core'
-import { LucideAngularModule } from 'lucide-angular'
+import { ChevronDown, ChevronUp, LucideAngularModule } from 'lucide-angular'
 import { ScrollIndicatorsDirective } from 'src/app/core/directives/scroll-indicators.directive'
 
 /**
@@ -16,4 +16,8 @@ import { ScrollIndicatorsDirective } from 'src/app/core/directives/scroll-indica
 })
 export class ScrollAreaComponent {
   readonly maxBlockSize = input<string>('')
+  /** Plan 807: the arrows carry their own icon data, so every popup (app-modal-shell) can use this block without
+   *  an icon provider of its own. */
+  protected readonly chevronUp = ChevronUp
+  protected readonly chevronDown = ChevronDown
 }

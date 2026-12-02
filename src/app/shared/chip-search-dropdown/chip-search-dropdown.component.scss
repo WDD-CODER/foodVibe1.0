@@ -1,17 +1,23 @@
-@use '../../core/styles/breakpoints' as *;
 :host {
   display: block;
   position: relative;
 }
 
+/* Plan 807: the box looks like app-custom-select's field box (the category field), so a form's fields match. */
 .csd-box {
   position: relative;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
   padding: 0.25rem 0.75rem;
-  min-height: 2.5rem;
-  background: var(--bg-pure);
+  min-height: 2.25rem;
+  background: var(--bg-glass);
+  font-size: var(--fs-base);
   cursor: text;
+  transition: border-color 0.2s ease;
+
+  &:hover {
+    border-color: var(--border-strong);
+  }
 
   .csd-chips-and-input {
     display: flex;
@@ -21,14 +27,14 @@
     min-height: 1.5rem;
   }
 
+  /* Plan 807: the input fills the rest of the box's row (not a box that grows with what is typed). */
   .csd-input {
-    flex: 0 1 auto;
+    flex: 1 1 4rem;
     min-width: 2ch;
-    max-inline-size: 100%;
     padding: 0.2rem 0;
     border: none;
     border-radius: 0;
-    font-size: 0.9rem;
+    font-size: inherit;
     outline: none;
     background: transparent;
   }
@@ -36,15 +42,10 @@
   &.no-chips .csd-chips-and-input {
     min-height: auto;
   }
+}
 
-  /* Plan 282 — category dropdown max-height on mobile */
-  @media (max-width: $break-phone-max) {
-    app-scrollable-dropdown {
-      max-block-size: 40dvh;
-      overflow-y: auto;
-    }
-  }
-
+/* Plan 807: the list sits under the box (not inside its border), so its options are styled from the host. */
+:host {
   app-scrollable-dropdown {
     ::ng-deep .dropdown-item {
       padding: 0.6rem 1rem;
