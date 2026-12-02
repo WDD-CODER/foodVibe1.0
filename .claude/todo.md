@@ -823,3 +823,21 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A2: Show only the product's own suppliers as chips, and save the price to the marked one
 - [ ] A3: Let the user search any supplier to add it, or click a selected one to remove it
 - [ ] A4: Check the inline quick edit in a recipe row works the same
+
+### Plan 788 — Upgrade old unsalted password hashes at login
+
+- [ ] A1: Make a legacy login re-store the password in the current salted format so old weak hashes disappear as people sign in
+- [ ] A2: Prove the upgrade works and never fires on a wrong password
+- [ ] A3: Give the operator a read-only count of users still on the old format
+- [ ] A4: Document the count command and list the script in the server folder map
+- [ ] A5: Run the checks and fix what they report within scope
+
+### Plan 800 — Export all of a business's data, and erase a whole business when a pilot ends
+
+- [ ] A1: One shared place decides which rows belong to one business and which fields are secret
+- [ ] A2: Let the scripts reach the private file store without the web server's database connection
+- [ ] A3: Add the export script that writes one business's data and files to a folder outside the repo
+- [ ] A4: Add the erase script that removes a whole business, safely, with a record
+- [ ] A5: Prove the filter, the secret stripping and the helpers with tests that need no database
+- [ ] A6: Prove both scripts end to end on the in-memory database, including the refusals
+- [ ] A7: Write the operator section, list the new scripts and keep the folder maps right
