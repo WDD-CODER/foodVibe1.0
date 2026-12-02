@@ -42,7 +42,6 @@ let nextTitleId = 0
   standalone: true,
   imports: [TranslatePipe, ScrollAreaComponent],
   templateUrl: './modal-shell.component.html',
-  styleUrl: './modal-shell.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     style: 'display: contents',

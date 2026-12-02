@@ -1,10 +1,8 @@
-:host {
-  display: block;
-}
-
 /* Plan 807: the list is as wide as its field; a long option wraps onto another line instead of being cut or
    widening the list (product default dropdown-opens-down). Inherited by the projected options. */
-.c-dropdown__list {
+:host {
+  display: block;
+
   white-space: normal;
   overflow-wrap: anywhere;
 }
