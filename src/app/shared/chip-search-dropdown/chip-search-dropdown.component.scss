@@ -13,17 +13,10 @@
   background: var(--bg-glass);
   font-size: var(--fs-base);
   cursor: text;
-  transition:
-    border-color 0.2s ease,
-    box-shadow 0.2s ease;
+  transition: border-color 0.2s ease;
 
   &:hover {
     border-color: var(--border-strong);
-  }
-
-  &:focus-within {
-    border-color: var(--border-focus);
-    box-shadow: var(--shadow-focus);
   }
 
   .csd-chips-and-input {
