@@ -406,3 +406,8 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A4: Give the trash history popup one title and restore the forms' phone and tablet layout
 - [ ] A5: Make the export preview's cost chip popup open at its normal size beside the chip
 - [ ] A6: Let ingredients be dragged on tablet and phone
+
+### Plan 815 — The supplier popup opens above its button without its tooltip, and menu orders use real supplier prices only
+
+- [ ] A1: Open the supplier popup above its button and hide its tooltip while the list is open
+- [ ] A2: Price menu orders at real supplier prices only, with no average option
