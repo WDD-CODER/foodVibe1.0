@@ -92,6 +92,93 @@
         }
       ],
       "checkedHead": "1aee6c7f84a096919f8c75939107259211d34c45"
+    },
+    "813": {
+      "nnn": "813",
+      "title": "The users list keeps the name on hover and stops showing staff ids",
+      "branch": "feat/813-users-list-hover-keeps",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-02T21:32:26.367Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-02T22:05:38.898Z"
+        }
+      },
+      "humanItems": [
+        "Users list: hovering any user row, the name, email and business stay visible, and staff added without an"
+      ],
+      "history": [
+        {
+          "at": "2026-12-02T21:32:26.009Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T21:32:26.370Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T21:51:59.386Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T22:05:18.140Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T22:05:38.900Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T22:05:50.879Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T22:22:41.338Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 3.7,
+      "sha": "ba24f569bc623f54ff88e7e0b05d435a8f3f75cc",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 1168.1,
+          "tokens": {
+            "input": 472807,
+            "output": 7278
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 8,
+          "tokens": {
+            "input": 22478,
+            "output": 283
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "f73095f452700d17ac2cdb6fdb6434de6aa05d8f"
     }
   },
   "notes": [
@@ -113,12 +200,31 @@
     {
       "at": "2026-12-02T19:10:22.947Z",
       "text": "FINAL: same tree as plan 808's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch"
+    },
+    {
+      "at": "2026-12-02T21:29:33.086Z",
+      "plan": "813",
+      "text": "decided without the Human: plan file copied: plans/813-users-list-hover-keeps-the-name-and-hides-staff-ids.plan.md was on main but not on orch/img-off: the run copied it there (one commit) instead of asking"
+    },
+    {
+      "at": "2026-12-02T21:32:25.543Z",
+      "plan": "813",
+      "text": "the folder foodVibe1.0-orch-img-off-813 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-02T21:51:54.854Z",
+      "plan": "813",
+      "text": "builder left undone (round 0): [human] hover check: not verified in a browser"
+    },
+    {
+      "at": "2026-12-02T22:24:54.142Z",
+      "text": "FINAL: same tree as plan 813's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch"
     }
   ],
-  "attempts": 1,
+  "attempts": 2,
   "phase": "finished",
-  "freeDiskGb": 6.3,
-  "updatedAt": "2026-12-02T19:10:25.679Z",
+  "freeDiskGb": 3.7,
+  "updatedAt": "2026-12-02T22:24:58.355Z",
   "decisions": [
     {
       "id": "D1",
@@ -158,13 +264,49 @@
       "confidence": null,
       "rec": "",
       "why": ""
+    },
+    {
+      "id": "D4",
+      "plan": "813",
+      "type": "behaviour",
+      "text": "behaviour: the info column floor is 10rem (the plan left the width open) — reverse: set --list-cols back to minmax(0, 1fr) auto auto",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D5",
+      "plan": "813",
+      "type": "seen",
+      "text": "seen: src/app/core/services/export.service.spec.ts — 2 ExportService tests (getRecipeInfoPreviewPayload and exportShoppingList) failed in the full test:ci run and passed when that spec ran alone; possibly flaky",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
     }
   ],
-  "finishedAt": "2026-12-02T19:10:25.677Z",
+  "finishedAt": "2026-12-02T22:24:58.352Z",
+  "selfDecided": [
+    {
+      "plan": "813",
+      "kind": "plan file copied",
+      "what": "plans/813-users-list-hover-keeps-the-name-and-hides-staff-ids.plan.md was on main but not on orch/img-off: the run copied it there (one commit) instead of asking",
+      "why": "the plan was saved after the run branch was cut",
+      "undo": "nothing to undo: the same file as on main",
+      "at": "2026-12-02T21:29:32.585Z"
+    }
+  ],
   "finalGate": {
     "ok": true,
     "command": null,
-    "at": "2026-12-02T19:10:25.678Z",
+    "at": "2026-12-02T22:24:58.354Z",
     "attempt": 1,
     "blamed": []
   }
