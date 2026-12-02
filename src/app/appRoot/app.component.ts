@@ -49,6 +49,7 @@ import { ConfirmModalService } from '@services/confirm-modal.service'
 import { UserMsgService } from '@services/user-msg.service'
 import { AppUpdateService } from '@services/app-update.service'
 import { UpdateBannerComponent } from '../core/components/update-banner/update-banner.component'
+import { ServerWakingBannerComponent } from '../core/components/server-waking-banner/server-waking-banner.component'
 import { KeyboardInsetService } from '@services/keyboard-inset.service'
 import { SignedOutRedirectService } from '../core/services/signed-out-redirect.service'
 import { LayoutModeService } from '@services/layout-mode.service'
@@ -78,7 +79,8 @@ import { LayoutModeService } from '@services/layout-mode.service'
     AiRecipeModalComponent,
     AiMenuModalComponent,
     AiProductModalComponent,
-    UpdateBannerComponent
+    UpdateBannerComponent,
+    ServerWakingBannerComponent
   ],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',

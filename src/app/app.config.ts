@@ -124,6 +124,7 @@ import {
 import { KitchenStateService } from '@services/kitchen-state.service'
 import { provideHttpClient, withInterceptors } from '@angular/common/http'
 import { authInterceptor } from './core/interceptors/auth.interceptor'
+import { serverWakingInterceptor } from './core/interceptors/server-waking.interceptor'
 import { TranslationService } from '@services/translation.service'
 import { UserService } from '@services/user.service'
 import { environment } from '../environments/environment'
@@ -145,7 +146,7 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
     { provide: ErrorHandler, useClass: GlobalErrorHandler },
     KitchenStateService,
-    provideHttpClient(withInterceptors([authInterceptor])),
+    provideHttpClient(withInterceptors([serverWakingInterceptor, authInterceptor])),
     {
       provide: APP_INITIALIZER,
       useFactory: (transService: TranslationService) => () => transService.loadGlobalDictionary(),
