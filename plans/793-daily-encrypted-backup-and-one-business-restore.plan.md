@@ -10,9 +10,9 @@ The database is MongoDB Atlas free tier, which has no built-in backups. Today th
 ## Goals & Success Criteria
 **Primary:** every night a fresh, encrypted copy of the whole live database is stored away from Render and Atlas, the Human is emailed if a night fails, and the Human has proven once that one business can be brought back from such a copy into a scratch database. The copies live in a private repository, never in this public one.
 
-- [auto] `cd server && npx vitest run test/backup-crypto.test.js` → all tests pass (encrypt then decrypt returns the same bytes; a wrong passphrase, a changed byte and a truncated file are each refused; two encryptions of the same bytes differ).
-- [auto] `cd server && npx vitest run test/business-slice.test.js` → all tests pass (one business's rows only; the shared `__master__` rows, other businesses' rows and global collections are left out; a collection with no business link is reported and skipped; an empty or `__master__` business id throws).
-- [auto] `cd server && npx vitest run test/backup-retention.test.js` → all tests pass (of a list of release tags, only the newest 14 `daily-` and newest 8 `weekly-` are kept; other tags are never selected; an empty list or a list under the limits selects nothing).
+- [auto] `cd server && npx vitest run server/test/backup-crypto.test.js` → all tests pass (encrypt then decrypt returns the same bytes; a wrong passphrase, a changed byte and a truncated file are each refused; two encryptions of the same bytes differ).
+- [auto] `cd server && npx vitest run server/test/business-slice.test.js` → all tests pass (one business's rows only; the shared `__master__` rows, other businesses' rows and global collections are left out; a collection with no business link is reported and skipped; an empty or `__master__` business id throws).
+- [auto] `cd server && npx vitest run server/test/backup-retention.test.js` → all tests pass (of a list of release tags, only the newest 14 `daily-` and newest 8 `weekly-` are kept; other tags are never selected; an empty list or a list under the limits selects nothing).
 - [auto] `node scripts/kit-manifest-check.mjs` → exit 0 (the new workflow file is classified in the manifest).
 - [auto] `node scripts/breadcrumbs-check.mjs` → exit 0.
 - [auto] `pnpm run build` → exit 0.

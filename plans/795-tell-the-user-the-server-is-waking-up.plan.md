@@ -19,7 +19,7 @@ How this differs from the open plans nearby:
 
 **Primary:** a person waiting on a sleeping server reads "the server is waking up, about a minute" instead of a frozen screen, and the message goes away by itself when the server answers.
 
-- [auto] `pnpm run test:ci` → passes, including the new `server-waking.service.spec.ts`, `server-waking.interceptor.spec.ts` and `server-waking-banner.component.spec.ts` (a request pending past 8 seconds with a health probe pending past 3 more seconds sets `isWaking_()` true; the probe answering sets it false; a quick probe answer never sets it; a status 0 probe error never sets it; the log ingest URL and the probe itself are never watched; the banner shows the text only while `isWaking_()` is true).
+- [auto] `pnpm run test:ci` → passes, including the new src/app/core/services/server-waking.service.spec.ts, src/app/core/interceptors/server-waking.interceptor.spec.ts and src/app/core/components/server-waking-banner/server-waking-banner.component.spec.ts (a request pending past 8 seconds with a health probe pending past 3 more seconds sets `isWaking_()` true; the probe answering sets it false; a quick probe answer never sets it; a status 0 probe error never sets it; the log ingest URL and the probe itself are never watched; the banner shows the text only while `isWaking_()` is true).
 - [auto] `pnpm run build` → exits 0.
 - [auto] `node scripts/breadcrumbs-check.mjs` → exits 0.
 - [auto] `node scripts/log-query.mjs --since=plan-start --level=error` → no entries.

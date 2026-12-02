@@ -19,7 +19,7 @@ How this differs from the nearby open plans: plan 784 (stay signed in when the s
 
 **Primary:** the live free server stays awake around the clock without anyone opening the app; the Human gets an email and an issue within about 15 minutes of the server being down, and within an hour of an unusual number of errors.
 
-- [auto] `cd server && npx vitest run test/monitor-route.test.js` → all tests pass (no token → 401; wrong token → 401; right token → 200 with `windowMinutes` and `errors`; token env unset or under 32 characters → 404; the response has no `message`, `context`, `userId`, `url`, `event` fields).
+- [auto] `cd server && npx vitest run server/test/monitor-route.test.js` → all tests pass (no token → 401; wrong token → 401; right token → 200 with `windowMinutes` and `errors`; token env unset or under 32 characters → 404; the response has no `message`, `context`, `userId`, `url`, `event` fields).
 - [auto] `node scripts/kit-manifest-check.mjs` → exits 0 (the new workflow file is classified in `docs/workflow-kit/manifest.json`).
 - [auto] `node scripts/breadcrumbs-check.mjs` → exits 0.
 - [auto] `node scripts/log-query.mjs --since=plan-start --level=error` → no entries.
@@ -155,7 +155,7 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 
 ## Critical Questions
 - Q: Add an outside uptime monitor besides the GitHub job? (a) GitHub job only (recommended) (b) GitHub job plus UptimeRobot free (c) UptimeRobot only. A: (a) GitHub job only; the outside monitor is a later option (Human, 2026-12-02)
-- Q: Keep the server awake all 24 hours? (a) Yes, around the clock, live service only (recommended) (b) only 06:00 to midnight Israel time. A: (a), and only the live service is pinged: the workflow reads `LIVE_HEALTH_URL` instead of a hard-coded address, and the Human confirms in the hosting dashboard that no older second free service receives the ping (Human, 2026-12-02)
+- Q: Keep the server awake all 24 hours? (a) Yes, around the clock, live service only (recommended) (b) only 06:00 to midnight Israel time. A: (Human, 2026-12-02) (a), and only the live service is pinged: the workflow reads `LIVE_HEALTH_URL` instead of a hard-coded address, and the Human confirms in the hosting dashboard that no older second free service receives the ping
 
 ## Execution Notes
 - Program: pilot-readiness wave 1, run 1a. Source: audit-P.md P-05. Decisions: Human 2026-12-02.
