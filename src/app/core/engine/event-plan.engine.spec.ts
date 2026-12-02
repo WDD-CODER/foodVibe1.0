@@ -174,7 +174,7 @@ describe('computeEventPlan', () => {
 
     const input = buildFixtureInput()
     const pasta = input.recipes.find((r) => r._id === ID.pasta)
-    if (pasta) pasta.ingredients = [productIng(ID.tomato, 1, 'ארגז', 'עגבנייה')]
+    if (pasta) pasta.ingredients = [{ ...productIng(ID.tomato, 1, 'ארגז', 'עגבנייה'), supplierId: ID.supplierB }]
     const crate = computeEventPlan(input)
     // 50 portions / 5 = factor 10 → 10 crates = 100 kg; plus 5 kg from the salad
     expect(line(crate.rawLines, ID.tomato)[0].netQty).toBeCloseTo(105, 9)
