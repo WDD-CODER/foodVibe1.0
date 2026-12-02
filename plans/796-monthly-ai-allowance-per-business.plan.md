@@ -111,7 +111,7 @@ append the path to the scope block above and retry.
 - INV-1: preserves — the number is written only by `requirePlatformAdmin` routes; an owner or staff member can read the business's own counts but never change them; the platform admin acting in a business is still never counted. No money field or per-employee data is involved.
 
 ## Reuse Check
-- `reserveBusinessCall` / `refundBusinessCall` / `businessAllowanceOf` / `INVOICE_SCAN_FEATURES` in `server/services/ai-allowance.js` — family: ai-cap — rung: 3 — why: the business twin of the existing per-user reserve, in the same file and called at the same point in `callGemini`; no new file.
+- `reserveBusinessCall` — family: ai-cap — rung: 3 — why: with `refundBusinessCall`, `businessAllowanceOf` and `INVOICE_SCAN_FEATURES` in `server/services/ai-allowance.js`; the business twin of the existing per-user reserve, in the same file and called at the same point in `callGemini`; no new file.
 - message keys by scope in `ai-error.util.ts` — family: feedback — rung: 2 — why: extends `aiBudgetMessage` / `aiCapErrorKey`; no second helper.
 
 ## Adopt Check
