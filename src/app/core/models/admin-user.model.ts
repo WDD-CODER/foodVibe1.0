@@ -10,6 +10,14 @@ export interface AdminUser {
   aiAllowance?: number
   /** Plan 736: counted AI requests so far. */
   aiCallsUsed?: number
+  /** Plan 808: the platform admin turned paid AI pictures on for this user (missing = off). */
+  imageAiEnabled?: boolean
+}
+
+/** Plan 808: the answer of `PUT /api/v1/admin/users/:userId/image-ai`. */
+export interface ImageAiSaved {
+  ok: boolean
+  imageAiEnabled: boolean
 }
 
 /** Plan 736: the answer of `PUT /api/v1/admin/users/:userId/ai-allowance`. */

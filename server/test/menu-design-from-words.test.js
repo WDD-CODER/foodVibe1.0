@@ -59,7 +59,7 @@ beforeEach(async () => {
   fetchMock = vi.fn()
   vi.stubGlobal('fetch', fetchMock)
   const db = testDb()
-  for (const name of ['businesses', 'aiUsage', 'GEMINI_USAGE']) await db.collection(name).deleteMany({})
+  for (const name of ['businesses', 'aiUsage', 'GEMINI_USAGE', 'users']) await db.collection(name).deleteMany({})
   await seedBusiness(['events', 'menu_design'])
 })
 
@@ -93,8 +93,14 @@ const lookCalls = () => fetchMock.mock.calls.filter(call => modelOf(call) !== IM
 let userSeq = 0
 const token = () =>
   signTestToken({ userId: `words${++userSeq}`, name: 'owner', businessId: BUSINESS, businessRole: 'owner' })
-const send = (payload = { words: 'כפרי, חם, עץ' }) =>
-  request(app).post('/api/v1/ai/menu-design/from-words').set('Authorization', `Bearer ${token()}`).send(payload)
+/** Plan 808: the picture routes need the platform admin's switch; `on` is the user's `imageAiEnabled`. */
+const send = async (payload = { words: 'כפרי, חם, עץ' }, on = true) => {
+  const auth = token()
+  const _id = `words${userSeq}`
+  const fields = { name: _id, email: `${_id}@t.test` }
+  await testDb().collection('users').updateOne({ _id }, { $set: { imageAiEnabled: on }, $setOnInsert: fields }, { upsert: true })
+  return request(app).post('/api/v1/ai/menu-design/from-words').set('Authorization', `Bearer ${auth}`).send(payload)
+}
 const rows = async () => {
   await _waitForUsageWritesForTests()
   return testDb().collection('aiUsage').find({}).toArray()
@@ -102,6 +108,15 @@ const rows = async () => {
 const outcomes = async () => (await rows()).map(r => [r.model === IMAGE_OUTPUT_MODELS[0], r.outcome, r.rejectCode])
 
 describe('POST /from-words', () => {
+  it('plan 808: a user whose pictures are off gets 403 IMAGE_AI_OFF, no model call and no allowance used', async () => {
+    const res = await send({ words: 'כפרי, חם, עץ' }, false)
+    expect(res.status).toBe(403)
+    expect(res.body).toEqual({ error: 'IMAGE_AI_OFF', code: 'IMAGE_AI_OFF' })
+    expect(fetchMock).not.toHaveBeenCalled()
+    const user = await testDb().collection('users').findOne({ _id: `words${userSeq}` })
+    expect(user?.aiCallsUsed ?? 0).toBe(0)
+  })
+
   it('answers two pictures, each with a design on it that passes the schema', async () => {
     models()
     const res = await send()

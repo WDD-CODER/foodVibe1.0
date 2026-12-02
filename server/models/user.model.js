@@ -34,6 +34,9 @@ const userSchema = new Schema(
     aiCallsUsed: { type: Number },
     // The platform admin's changes to `aiAllowance`, newest last, last 20 kept: { at, by, byName, from, to }.
     aiAllowanceHistory: { type: [Schema.Types.Mixed], default: undefined },
+    // Plan 808: paid AI pictures. No default on purpose: missing = off. Only the platform admin sets it.
+    imageAiEnabled: { type: Boolean },
+    imageAiHistory: { type: [Schema.Types.Mixed], default: undefined },
   },
   { timestamps: false }
 );
