@@ -21,7 +21,7 @@
           class="c-icon-btn"
           [attr.data-testid]="'tp-move-' + a.arrow"
           [attr.aria-label]="a.labelKey | translatePipe"
-          [disabled]="!canMove(a.arrow)"
+          [appDisabledWhy]="!canMove(a.arrow) ? ('why_cannot_move' | translatePipe) : null"
           (click)="move.emit(a.arrow)"
         >
           <lucide-icon [name]="a.icon" [size]="18"></lucide-icon>
@@ -122,7 +122,7 @@
         role="switch"
         data-testid="tp-online"
         [checked]="table().online && table().active"
-        [disabled]="!table().active"
+        [appDisabledWhy]="!table().active ? ('why_table_off' | translatePipe) : null"
         (change)="setFlag('online', $event)"
       />
       <span>{{ 'fp_online' | translatePipe }}</span>
@@ -134,7 +134,7 @@
       type="button"
       class="c-btn-ghost"
       data-testid="tp-duplicate"
-      [disabled]="atLimit_()"
+      [appDisabledWhy]="atLimit_() ? ('why_limit_reached' | translatePipe) : null"
       (click)="duplicate.emit()"
     >
       <lucide-icon name="copy" [size]="16"></lucide-icon>

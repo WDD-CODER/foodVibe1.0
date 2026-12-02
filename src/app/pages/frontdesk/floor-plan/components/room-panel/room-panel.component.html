@@ -20,7 +20,7 @@
             class="c-icon-btn"
             data-testid="room-area-up"
             [attr.aria-label]="'fp_area_up' | translatePipe"
-            [disabled]="row.index === 0"
+            [appDisabledWhy]="row.index === 0 ? ('why_first_in_list' | translatePipe) : null"
             (click)="areaMoved.emit({ key: row.key, dir: 'up' })"
           >
             <lucide-icon name="chevron-up" [size]="16"></lucide-icon>
@@ -30,7 +30,7 @@
             class="c-icon-btn"
             data-testid="room-area-down"
             [attr.aria-label]="'fp_area_down' | translatePipe"
-            [disabled]="row.isLast"
+            [appDisabledWhy]="row.isLast ? ('why_last_in_list' | translatePipe) : null"
             (click)="areaMoved.emit({ key: row.key, dir: 'down' })"
           >
             <lucide-icon name="chevron-down" [size]="16"></lucide-icon>
@@ -42,7 +42,7 @@
       type="button"
       class="c-btn-ghost room-panel__add"
       data-testid="room-area-add"
-      [disabled]="!canAdd_()"
+      [appDisabledWhy]="!canAdd_() ? ('why_fill_first' | translatePipe) : null"
       (click)="areaAddRequested.emit()"
     >
       <lucide-icon name="plus" [size]="16"></lucide-icon>

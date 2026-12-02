@@ -8,7 +8,7 @@
         rows="4"
         data-testid="fix-answer"
         [maxLength]="answerMax"
-        [disabled]="busy_()"
+        [appDisabledWhy]="busy_() ? ('why_busy' | translatePipe) : null"
         [ngModel]="answer_()"
         (ngModelChange)="answer_.set($event)"
       ></textarea>
@@ -31,10 +31,22 @@
       <p class="c-field-error" role="alert" data-testid="fix-failed">{{ 'ibx_fix_failed' | translatePipe }}</p>
     }
     <div class="c-modal-actions">
-      <button type="button" class="c-btn-ghost" data-testid="fix-cancel" [disabled]="busy_()" (click)="closed.emit()">
+      <button
+        type="button"
+        class="c-btn-ghost"
+        data-testid="fix-cancel"
+        [appDisabledWhy]="busy_() ? ('why_busy' | translatePipe) : null"
+        (click)="closed.emit()"
+      >
         {{ 'cancel' | translatePipe }}
       </button>
-      <button type="button" class="c-btn-primary" data-testid="fix-save" [disabled]="!canSave_()" (click)="save()">
+      <button
+        type="button"
+        class="c-btn-primary"
+        data-testid="fix-save"
+        [appDisabledWhy]="!canSave_() ? ('why_fill_first' | translatePipe) : null"
+        (click)="save()"
+      >
         {{ 'ibx_fix_save' | translatePipe }}
       </button>
     </div>

@@ -203,15 +203,15 @@ describe('SimulatorPage (plan 678)', () => {
     byId('sim-new')!.click()
     await settle()
     const start = byId<HTMLButtonElement>('sim-start')!
-    expect(start.disabled).toBeTrue()
+    expect(start.disabled || start.getAttribute('aria-disabled') === 'true').toBeTrue()
     await type('sim-name', 'אורח')
-    expect(start.disabled).toBeTrue()
+    expect(start.disabled || start.getAttribute('aria-disabled') === 'true').toBeTrue()
     await type('sim-phone', '050-123')
-    expect(start.disabled).toBeTrue()
+    expect(start.disabled || start.getAttribute('aria-disabled') === 'true').toBeTrue()
     await type('sim-phone', '050-1234567')
-    expect(start.disabled).toBeFalse()
+    expect(start.disabled || start.getAttribute('aria-disabled') === 'true').toBeFalse()
     await type('sim-phone', 'abcdefghijk')
-    expect(start.disabled).toBeTrue()
+    expect(start.disabled || start.getAttribute('aria-disabled') === 'true').toBeTrue()
   })
 
   it('sending "שלום" calls send once, empties the box and shows the guest bubble at the guest side', async () => {
@@ -350,12 +350,21 @@ describe('SimulatorPage (plan 678)', () => {
     conversations.set([row('a', 'אורח בדיקה', '0500000001')])
     await create()
     await pickGuest()
-    expect(byId<HTMLButtonElement>('sim-job-reminder')!.disabled).toBeTrue()
-    expect(byId<HTMLButtonElement>('sim-job-late')!.disabled).toBeTrue()
+    expect(
+      byId<HTMLButtonElement>('sim-job-reminder')!.disabled ||
+        byId<HTMLButtonElement>('sim-job-reminder')!.getAttribute('aria-disabled') === 'true'
+    ).toBeTrue()
+    expect(
+      byId<HTMLButtonElement>('sim-job-late')!.disabled ||
+        byId<HTMLButtonElement>('sim-job-late')!.getAttribute('aria-disabled') === 'true'
+    ).toBeTrue()
     expect(byId('sim-clock-hint')).not.toBeNull()
     conversations.set([row('a', 'אורח בדיקה', '0500000001', { bookingId: 'bk' })])
     await pickGuest()
-    expect(byId<HTMLButtonElement>('sim-job-reminder')!.disabled).toBeFalse()
+    expect(
+      byId<HTMLButtonElement>('sim-job-reminder')!.disabled ||
+        byId<HTMLButtonElement>('sim-job-reminder')!.getAttribute('aria-disabled') === 'true'
+    ).toBeFalse()
     sim['runJob'].and.resolveTo({ ok: true, job: 'reminder', done: false, reason: 'ALREADY' })
     byId('sim-job-reminder')!.click()
     await settle()

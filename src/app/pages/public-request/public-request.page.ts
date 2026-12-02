@@ -30,6 +30,7 @@ import type { PublicRequestInput } from '@schemas/public/public-request.schema'
 import { PublicRequestService, type PublicKindView, type PublicProfileView } from './services/public-request.service'
 import { bookingIcs, downloadIcs } from './services/booking-calendar.util'
 import { PublicBrandComponent } from './components/public-brand/public-brand.component'
+import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 
 type TimesState = 'idle' | 'loading' | 'ready' | 'failed' | 'too_many'
 
@@ -64,7 +65,8 @@ const dayMonth = (date: string): string => date.slice(8, 10) + '/' + date.slice(
     EmptyStateComponent,
     LoaderComponent,
     FormFieldComponent,
-    PublicBrandComponent
+    PublicBrandComponent,
+    DisabledWhyDirective
   ],
   providers: [PublicRequestService],
   templateUrl: './public-request.page.html',

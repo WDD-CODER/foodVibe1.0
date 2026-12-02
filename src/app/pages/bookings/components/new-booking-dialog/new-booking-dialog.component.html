@@ -93,7 +93,13 @@
                   [attr.data-testid]="'nb-time-' + s.time"
                   [class.active]="time_() === s.time"
                   [attr.aria-pressed]="time_() === s.time"
-                  [disabled]="!s.available || isSaving_()"
+                  [appDisabledWhy]="
+                    isSaving_()
+                      ? ('why_busy' | translatePipe)
+                      : !s.available
+                        ? ('why_slot_taken' | translatePipe)
+                        : null
+                  "
                   (click)="setTime(s.time)"
                 >
                   {{ s.time }}
@@ -143,7 +149,7 @@
               class="c-chip c-chip--tab"
               dir="ltr"
               [attr.data-testid]="'nb-alt-' + a.date + '-' + a.time"
-              [disabled]="isSaving_()"
+              [appDisabledWhy]="isSaving_() ? ('why_busy' | translatePipe) : null"
               (click)="pickAlternative(a)"
             >
               {{ a.label }}
@@ -171,14 +177,22 @@
     }
   </div>
   <div class="c-modal-actions">
-    <button type="button" class="c-btn-ghost" data-testid="nb-cancel" [disabled]="isSaving_()" (click)="onClose()">
+    <button
+      type="button"
+      class="c-btn-ghost"
+      data-testid="nb-cancel"
+      [appDisabledWhy]="isSaving_() ? ('why_busy' | translatePipe) : null"
+      (click)="onClose()"
+    >
       {{ 'cancel' | translatePipe }}
     </button>
     <button
       type="button"
       class="c-btn-primary"
       data-testid="nb-save"
-      [disabled]="!valid_() || isSaving_()"
+      [appDisabledWhy]="
+        isSaving_() ? ('why_busy' | translatePipe) : !valid_() ? ('why_fill_first' | translatePipe) : null
+      "
       (click)="onSave()"
     >
       {{ (isSaving_() ? 'saving' : 'save') | translatePipe }}

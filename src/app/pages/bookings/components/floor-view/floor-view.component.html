@@ -37,7 +37,7 @@
               data-testid="fv-mode"
               [class.active]="mode_() === 'auto'"
               [attr.aria-pressed]="mode_() === 'auto'"
-              [disabled]="modeBusy_()"
+              [appDisabledWhy]="modeBusy_() ? ('why_busy' | translatePipe) : null"
               (click)="toggleMode()"
             >
               {{ (mode_() === 'auto' ? 'fv_mode_auto' : 'fv_mode_manual') | translatePipe }}

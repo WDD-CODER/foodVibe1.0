@@ -17,6 +17,7 @@ import type { VersionEntityType } from '@services/version-history.service'
 import { TranslationService } from '@services/translation.service'
 import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 import { ScrollAreaComponent } from 'src/app/shared/scroll-area/scroll-area.component'
+import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 
 @Component({
   selector: 'app-trash-page',
@@ -32,7 +33,8 @@ import { ScrollAreaComponent } from 'src/app/shared/scroll-area/scroll-area.comp
     EmptyStateComponent,
     ModalShellComponent,
     TooltipDirective,
-    ScrollAreaComponent
+    ScrollAreaComponent,
+    DisabledWhyDirective
   ],
   templateUrl: './trash.page.html',
   styleUrl: './trash.page.scss',

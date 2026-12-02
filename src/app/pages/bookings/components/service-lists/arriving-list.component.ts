@@ -4,6 +4,7 @@ import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import type { Booking } from '@models/booking.model'
 import type { ArrivingRow } from 'src/app/core/utils/table-state.util'
+import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 
 export interface ArrivingView {
   row: ArrivingRow<Booking>
@@ -16,7 +17,7 @@ export interface ArrivingView {
 @Component({
   selector: 'app-arriving-list',
   standalone: true,
-  imports: [LucideAngularModule, TranslatePipe, EmptyStateComponent],
+  imports: [LucideAngularModule, TranslatePipe, EmptyStateComponent, DisabledWhyDirective],
   templateUrl: './arriving-list.component.html',
   styleUrl: './arriving-list.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

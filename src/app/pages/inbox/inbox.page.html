@@ -107,7 +107,7 @@
             type="button"
             class="c-btn-ghost"
             data-testid="hand-back"
-            [disabled]="actionBusy_()"
+            [appDisabledWhy]="actionBusy_() ? ('why_busy' | translatePipe) : null"
             (click)="handBack()"
           >
             <lucide-icon name="bot" [size]="18"></lucide-icon>
@@ -117,7 +117,7 @@
             type="button"
             class="c-btn-ghost"
             data-testid="close-conversation"
-            [disabled]="actionBusy_()"
+            [appDisabledWhy]="actionBusy_() ? ('why_busy' | translatePipe) : null"
             (click)="closeConversation()"
           >
             <span class="btn-label">{{ 'ibx_close' | translatePipe }}</span>
@@ -149,7 +149,7 @@
       </div>
       }
 
-      <div #scroller class="ibx-messages" data-testid="thread-scroll" (scroll)="onScroll()">
+      <app-scroll-area #scroller class="ibx-messages" data-testid="thread-scroll" (scrolled)="onScroll()">
         <app-chat-thread
           [messages]="t.messages"
           [now]="threadNow_()"
@@ -158,7 +158,7 @@
           [fixable]="true"
           (fixRequested)="openFix($event)"
         />
-      </div>
+      </app-scroll-area>
 
       @if (failNoteKey_(); as noteKey) {
       <p class="ibx-ai-failed-note" role="status" data-testid="ai-failed-note">

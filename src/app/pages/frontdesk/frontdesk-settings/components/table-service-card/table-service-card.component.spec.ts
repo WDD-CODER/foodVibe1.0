@@ -114,16 +114,24 @@ describe('TableServiceCardComponent (plan 667)', () => {
     setup({}, 'auto', true)
     const controls = Array.from(el().querySelectorAll('input, button')) as (HTMLInputElement | HTMLButtonElement)[]
     expect(controls.length).toBeGreaterThan(5)
-    const enabled = controls.filter((c) => !(c.disabled || !!c.closest('fieldset[disabled]')))
+    const enabled = controls.filter(
+      (c) => !(c.disabled || c.getAttribute('aria-disabled') === 'true' || !!c.closest('fieldset[disabled]'))
+    )
     expect(enabled.map((c) => c.outerHTML)).toEqual([])
-    expect(q<HTMLInputElement>('confirm-mode-switch').disabled).toBeTrue()
+    expect(
+      q<HTMLInputElement>('confirm-mode-switch').disabled ||
+        q<HTMLInputElement>('confirm-mode-switch').getAttribute('aria-disabled') === 'true'
+    ).toBeTrue()
   })
 
   it('shows the switch busy and disabled while switching', () => {
     setup()
     fixture.componentRef.setInput('switching', true)
     fixture.detectChanges()
-    expect(q<HTMLInputElement>('confirm-mode-switch').disabled).toBeTrue()
+    expect(
+      q<HTMLInputElement>('confirm-mode-switch').disabled ||
+        q<HTMLInputElement>('confirm-mode-switch').getAttribute('aria-disabled') === 'true'
+    ).toBeTrue()
     expect(q('confirm-mode-switch').getAttribute('aria-busy')).toBe('true')
   })
 })

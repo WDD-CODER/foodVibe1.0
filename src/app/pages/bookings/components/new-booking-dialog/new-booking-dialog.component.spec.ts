@@ -98,21 +98,27 @@ describe('NewBookingDialogComponent (plan 672)', () => {
 
   it('Save is disabled until a guest name and phone, a date, a party and a time are set', fakeAsync(() => {
     setup(true)
-    expect(save().disabled).toBeTrue()
+    expect(save().disabled || save().getAttribute('aria-disabled') === 'true').toBeTrue()
     fillGuest()
-    expect(save().disabled).toBeTrue()
+    expect(save().disabled || save().getAttribute('aria-disabled') === 'true').toBeTrue()
     chooseTime('20:00')
-    expect(save().disabled).toBeFalse()
+    expect(save().disabled || save().getAttribute('aria-disabled') === 'true').toBeFalse()
     type('nb-phone', '12')
-    expect(save().disabled).toBeTrue()
+    expect(save().disabled || save().getAttribute('aria-disabled') === 'true').toBeTrue()
     flush()
   }))
 
   it('the time chips come from the availability call and a taken time is disabled', fakeAsync(() => {
     setup(true)
     expect(availability).toHaveBeenCalledWith(DATE, 2, undefined)
-    expect((byId('nb-time-19:00') as HTMLButtonElement).disabled).toBeFalse()
-    expect((byId('nb-time-19:30') as HTMLButtonElement).disabled).toBeTrue()
+    expect(
+      (byId('nb-time-19:00') as HTMLButtonElement).disabled ||
+        (byId('nb-time-19:00') as HTMLButtonElement).getAttribute('aria-disabled') === 'true'
+    ).toBeFalse()
+    expect(
+      (byId('nb-time-19:30') as HTMLButtonElement).disabled ||
+        (byId('nb-time-19:30') as HTMLButtonElement).getAttribute('aria-disabled') === 'true'
+    ).toBeTrue()
     flush()
   }))
 

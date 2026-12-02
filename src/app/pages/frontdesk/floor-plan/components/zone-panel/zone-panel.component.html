@@ -127,7 +127,7 @@
         class="c-icon-btn"
         data-testid="zone-up"
         [attr.aria-label]="'fp_area_up' | translatePipe"
-        [disabled]="index_() <= 0"
+        [appDisabledWhy]="index_() <= 0 ? ('why_first_in_list' | translatePipe) : null"
         (click)="moved.emit({ key: area.key, dir: 'up' })"
       >
         <lucide-icon name="chevron-up" [size]="16"></lucide-icon>
@@ -137,7 +137,7 @@
         class="c-icon-btn"
         data-testid="zone-down"
         [attr.aria-label]="'fp_area_down' | translatePipe"
-        [disabled]="index_() === sorted_().length - 1"
+        [appDisabledWhy]="index_() === sorted_().length - 1 ? ('why_last_in_list' | translatePipe) : null"
         (click)="moved.emit({ key: area.key, dir: 'down' })"
       >
         <lucide-icon name="chevron-down" [size]="16"></lucide-icon>

@@ -22,6 +22,8 @@ import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
 import type { WalkInInput } from '@models/booking.model'
 import { freeTablesFor, type TableLook } from 'src/app/core/utils/table-state.util'
+import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
+import { ScrollAreaComponent } from 'src/app/shared/scroll-area/scroll-area.component'
 
 const NAME_MAX = 200
 const MIN_PHONE_DIGITS = 7
@@ -41,7 +43,9 @@ const PHONE_CHARS = /^[0-9+\-\s]+$/
     ModalShellComponent,
     FormFieldComponent,
     CounterComponent,
-    FloorMapComponent
+    FloorMapComponent,
+    DisabledWhyDirective,
+    ScrollAreaComponent
   ],
   templateUrl: './walk-in-dialog.component.html',
   styleUrl: './walk-in-dialog.component.scss',

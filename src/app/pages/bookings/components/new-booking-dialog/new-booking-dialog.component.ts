@@ -30,6 +30,7 @@ import { assign } from '@schemas/front-desk/table-engine'
 import type { Client } from '@models/client.model'
 import type { BookingAlternative, BookingSlot, NewBookingInput } from '@models/booking.model'
 import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
+import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 
 const NAME_MAX = 200
 const NOTES_MAX = 1000
@@ -64,7 +65,8 @@ const dmy = (date: string): string => `${date.slice(8, 10)}/${date.slice(5, 7)}`
     CustomSelectComponent,
     LoaderComponent,
     FloorMapComponent,
-    TooltipDirective
+    TooltipDirective,
+    DisabledWhyDirective
   ],
   templateUrl: './new-booking-dialog.component.html',
   styleUrl: './new-booking-dialog.component.scss',

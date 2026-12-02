@@ -15,6 +15,7 @@ import { outcomeTone } from './assistant-run-view.util'
 import { FlowMapComponent } from './components/flow-map/flow-map.component'
 import { RunDetailComponent } from './components/run-detail/run-detail.component'
 import { SettingsTableComponent } from './components/settings-table/settings-table.component'
+import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 
 export type AssistantTab = 'flow' | 'runs' | 'settings'
 
@@ -58,7 +59,8 @@ const seconds = (ms: number): string => (ms / 1000).toFixed(1)
     ScrollRailComponent,
     RunDetailComponent,
     FlowMapComponent,
-    SettingsTableComponent
+    SettingsTableComponent,
+    DisabledWhyDirective
   ],
   templateUrl: './assistant.page.html',
   styleUrl: './assistant.page.scss',

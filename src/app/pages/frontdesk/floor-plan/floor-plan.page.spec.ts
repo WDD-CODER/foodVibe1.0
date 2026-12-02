@@ -559,7 +559,12 @@ describe('FloorPlanPage (plan 665)', () => {
       it('"חיבור השולחנות" adds one join and leaves multi-select', async () => {
         await setup({ saved: THREE })
         await tap('fp-tool-join')
-        expect((el().querySelector('[data-testid="fp-join-action"]') as HTMLButtonElement).disabled).toBeTrue()
+        expect(
+          (el().querySelector('[data-testid="fp-join-action"]') as HTMLButtonElement).disabled ||
+            (el().querySelector('[data-testid="fp-join-action"]') as HTMLButtonElement).getAttribute(
+              'aria-disabled'
+            ) === 'true'
+        ).toBeTrue()
         await click('floor-table-1')
         await click('floor-table-2')
         await click('fp-join-action')

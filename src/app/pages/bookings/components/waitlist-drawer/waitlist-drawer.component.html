@@ -76,7 +76,7 @@
             type="button"
             class="c-btn-primary wl__add"
             data-testid="wl-add"
-            [disabled]="!canAdd_()"
+            [appDisabledWhy]="!canAdd_() ? ('why_fill_first' | translatePipe) : null"
             (click)="add()"
           >
             <lucide-icon name="plus" [size]="18" aria-hidden="true"></lucide-icon>
@@ -121,8 +121,8 @@
                       type="button"
                       class="c-chip c-chip--tap"
                       data-testid="wl-notify"
-                      [disabled]="busy_() !== null"
-                      [appTooltip]="'wl_notify_hint_sends' | translatePipe"
+                      [appDisabledWhy]="busy_() !== null ? ('why_busy' | translatePipe) : null"
+                      [disabledWhyTip]="'wl_notify_hint_sends' | translatePipe"
                       [attr.aria-label]="'wl_notify' | translatePipe"
                       (click)="notify(r.entry)"
                     >
@@ -134,7 +134,7 @@
                     type="button"
                     class="c-chip c-chip--tap"
                     data-testid="wl-seat"
-                    [disabled]="busy_() !== null"
+                    [appDisabledWhy]="busy_() !== null ? ('why_busy' | translatePipe) : null"
                     [attr.aria-label]="'wl_seat' | translatePipe"
                     (click)="seat(r.entry)"
                   >
@@ -145,7 +145,7 @@
                     type="button"
                     class="c-chip c-chip--tap"
                     data-testid="wl-left"
-                    [disabled]="busy_() !== null"
+                    [appDisabledWhy]="busy_() !== null ? ('why_busy' | translatePipe) : null"
                     [attr.aria-label]="'wl_left' | translatePipe"
                     (click)="left(r.entry)"
                   >

@@ -5,6 +5,7 @@ import { TranslationService } from '@services/translation.service'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import type { Message, MessageStatus } from '@models/conversation.model'
 import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
+import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 
 const TIME_ZONE = 'Asia/Jerusalem'
 const dayKey = (ms: number): string => new Intl.DateTimeFormat('en-CA', { timeZone: TIME_ZONE }).format(new Date(ms))
@@ -47,7 +48,7 @@ export interface ChatItem {
 @Component({
   selector: 'app-chat-thread',
   standalone: true,
-  imports: [LucideAngularModule, TranslatePipe, TooltipDirective],
+  imports: [LucideAngularModule, TranslatePipe, TooltipDirective, DisabledWhyDirective],
   templateUrl: './chat-thread.component.html',
   styleUrl: './chat-thread.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

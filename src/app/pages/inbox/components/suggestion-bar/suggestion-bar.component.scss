@@ -21,12 +21,13 @@
   grid-column: 1;
 }
 
-.sg-text {
+.sg-text-box {
   grid-column: 1;
   grid-row: 2;
+}
+
+.sg-text {
   margin: 0;
-  max-block-size: 9em;
-  overflow-y: auto;
   white-space: pre-wrap;
   line-height: 1.5;
 }

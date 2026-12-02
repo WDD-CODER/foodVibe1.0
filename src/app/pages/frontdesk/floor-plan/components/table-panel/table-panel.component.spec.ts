@@ -112,15 +112,18 @@ describe('TablePanelComponent (plan 684)', () => {
   it('disables online while the table is not active', () => {
     fixture.componentRef.setInput('table', table({ active: false, online: false }))
     fixture.detectChanges()
-    expect((el().querySelector('[data-testid="tp-online"]') as HTMLInputElement).disabled).toBeTrue()
+    expect(
+      (el().querySelector('[data-testid="tp-online"]') as HTMLInputElement).disabled ||
+        (el().querySelector('[data-testid="tp-online"]') as HTMLInputElement).getAttribute('aria-disabled') === 'true'
+    ).toBeTrue()
   })
 
   it('shows four arrow buttons, disables the ones that would leave the room, and emits the arrow pressed', () => {
     const moves: string[] = []
     fixture.componentInstance.move.subscribe((a) => moves.push(a))
     const btn = (a: string) => el().querySelector(`[data-testid="tp-move-${a}"]`) as HTMLButtonElement
-    expect(btn('up').disabled).toBeTrue()
-    expect(btn('down').disabled).toBeFalse()
+    expect(btn('up').disabled || btn('up').getAttribute('aria-disabled') === 'true').toBeTrue()
+    expect(btn('down').disabled || btn('down').getAttribute('aria-disabled') === 'true').toBeFalse()
     btn('down').click()
     expect(moves).toEqual(['down'])
     expect(btn('up').getAttribute('aria-label')).toBe('fp_move_up')

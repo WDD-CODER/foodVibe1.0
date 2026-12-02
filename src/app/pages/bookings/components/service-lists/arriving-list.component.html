@@ -29,7 +29,7 @@
                 type="button"
                 class="c-chip c-chip--tap"
                 data-testid="arriving-arrived"
-                [disabled]="busyId() !== null"
+                [appDisabledWhy]="busyId() !== null ? ('why_busy' | translatePipe) : null"
                 (click)="arrived.emit(r.row.booking._id)"
               >
                 <lucide-icon name="user-check" [size]="16" aria-hidden="true"></lucide-icon>

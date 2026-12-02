@@ -6,6 +6,7 @@ import { colorOf } from 'src/app/shared/floor-map/floor-zones.util'
 import type { FloorPlanBody } from '@models/floor-plan.model'
 import { MAX_AREAS, MAX_GRID, minGrid } from '../../floor-plan-edit.util'
 import { JoinsListComponent, type JoinPatch } from '../joins-list/joins-list.component'
+import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 
 interface AreaRow {
   key: string
@@ -23,7 +24,7 @@ interface AreaRow {
 @Component({
   selector: 'app-floor-room-panel',
   standalone: true,
-  imports: [LucideAngularModule, TranslatePipe, CounterComponent, JoinsListComponent],
+  imports: [LucideAngularModule, TranslatePipe, CounterComponent, JoinsListComponent, DisabledWhyDirective],
   templateUrl: './room-panel.component.html',
   styleUrl: './room-panel.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

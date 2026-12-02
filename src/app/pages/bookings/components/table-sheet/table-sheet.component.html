@@ -71,8 +71,7 @@
             type="button"
             class="c-chip c-chip--tap"
             data-testid="tsh-walk-in"
-            [disabled]="busy_()"
-            [appDisabledWhy]="live() ? null : ('tsh_not_live' | translatePipe)"
+            [appDisabledWhy]="busy_() ? ('why_busy' | translatePipe) : live() ? null : ('tsh_not_live' | translatePipe)"
             (click)="walkIn()"
           >
             <lucide-icon name="user-plus" [size]="16" aria-hidden="true"></lucide-icon>
@@ -88,8 +87,7 @@
             type="button"
             class="c-chip c-chip--tap"
             data-testid="tsh-fit-seat"
-            [disabled]="busy_()"
-            [appDisabledWhy]="live() ? null : ('tsh_not_live' | translatePipe)"
+            [appDisabledWhy]="busy_() ? ('why_busy' | translatePipe) : live() ? null : ('tsh_not_live' | translatePipe)"
             (click)="seatWaiting()"
           >
             <lucide-icon name="user-check" [size]="16" aria-hidden="true"></lucide-icon>
@@ -105,7 +103,7 @@
               type="button"
               class="c-chip c-chip--tap"
               data-testid="tsh-seat"
-              [disabled]="busy_()"
+              [appDisabledWhy]="busy_() ? ('why_busy' | translatePipe) : null"
               (click)="act('seated')"
             >
               <lucide-icon name="user-check" [size]="16" aria-hidden="true"></lucide-icon>
@@ -117,7 +115,7 @@
               type="button"
               class="c-chip c-chip--tap"
               data-testid="tsh-finish"
-              [disabled]="busy_()"
+              [appDisabledWhy]="busy_() ? ('why_busy' | translatePipe) : null"
               (click)="act('finished')"
             >
               <lucide-icon name="circle-check" [size]="16" aria-hidden="true"></lucide-icon>
@@ -129,7 +127,7 @@
               type="button"
               class="c-chip c-chip--tap"
               data-testid="tsh-no-show"
-              [disabled]="busy_()"
+              [appDisabledWhy]="busy_() ? ('why_busy' | translatePipe) : null"
               (click)="act('no_show')"
             >
               <lucide-icon name="circle-slash" [size]="16" aria-hidden="true"></lucide-icon>
@@ -141,7 +139,7 @@
               type="button"
               class="c-chip c-chip--tap"
               data-testid="tsh-cancel"
-              [disabled]="busy_()"
+              [appDisabledWhy]="busy_() ? ('why_busy' | translatePipe) : null"
               (click)="act('cancelled')"
             >
               <lucide-icon name="circle-x" [size]="16" aria-hidden="true"></lucide-icon>
@@ -151,7 +149,7 @@
               type="button"
               class="c-chip c-chip--tap"
               data-testid="tsh-move"
-              [disabled]="busy_()"
+              [appDisabledWhy]="busy_() ? ('why_busy' | translatePipe) : null"
               (click)="move()"
             >
               <lucide-icon name="arrow-left-right" [size]="16" aria-hidden="true"></lucide-icon>

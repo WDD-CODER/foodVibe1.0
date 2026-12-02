@@ -16,7 +16,7 @@
         data-testid="reply-text"
         [rows]="rows_()"
         [maxLength]="textMax"
-        [disabled]="busy_()"
+        [appDisabledWhy]="busy_() ? ('why_busy' | translatePipe) : null"
         [ngModel]="draft()"
         [placeholder]="'ibx_reply_placeholder' | translatePipe"
         [attr.aria-label]="'ibx_reply_placeholder' | translatePipe"
@@ -27,7 +27,7 @@
         type="button"
         class="c-btn-primary rb-send"
         data-testid="reply-send"
-        [disabled]="!canSend_()"
+        [appDisabledWhy]="!canSend_() ? ('why_fill_first' | translatePipe) : null"
         [attr.aria-label]="'ibx_send' | translatePipe"
         (click)="send()"
       >
@@ -53,7 +53,7 @@
           class="c-input"
           data-testid="template-text"
           [maxLength]="templateMax"
-          [disabled]="busy_()"
+          [appDisabledWhy]="busy_() ? ('why_busy' | translatePipe) : null"
           [ngModel]="templateValue_()"
           (ngModelChange)="onTemplateText($event)"
           (keydown.enter)="sendTemplate()"
@@ -63,7 +63,7 @@
         type="button"
         class="c-btn-primary rb-send"
         data-testid="template-send"
-        [disabled]="!canSendTemplate_()"
+        [appDisabledWhy]="!canSendTemplate_() ? ('why_fill_first' | translatePipe) : null"
         (click)="sendTemplate()"
       >
         <lucide-icon name="send" [size]="18"></lucide-icon>

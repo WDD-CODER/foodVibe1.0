@@ -159,7 +159,10 @@ describe('ZonePanelComponent (plan 700)', () => {
     const moved: { key: string; dir: string }[] = []
     fixture.componentInstance.removed.subscribe((k) => removed.push(k))
     fixture.componentInstance.moved.subscribe((m) => moved.push(m))
-    expect((q('[data-testid="zone-down"]')[0] as HTMLButtonElement).disabled).toBeTrue()
+    expect(
+      (q('[data-testid="zone-down"]')[0] as HTMLButtonElement).disabled ||
+        (q('[data-testid="zone-down"]')[0] as HTMLButtonElement).getAttribute('aria-disabled') === 'true'
+    ).toBeTrue()
     q<HTMLButtonElement>('[data-testid="zone-up"]')[0].click()
     q<HTMLButtonElement>('[data-testid="zone-remove"]')[0].click()
     expect(moved).toEqual([{ key: 'areab2', dir: 'up' }])

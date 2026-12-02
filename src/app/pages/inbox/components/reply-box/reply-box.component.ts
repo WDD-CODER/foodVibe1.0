@@ -17,6 +17,7 @@ import { FormFieldComponent } from 'src/app/shared/form-field/form-field.compone
 import { ConversationDataService } from '@services/conversation-data.service'
 import type { Conversation } from '@models/conversation.model'
 import { PHONE_QUERY } from '@utils/breakpoints'
+import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 
 const TEXT_MAX = 4000
 const TEMPLATE_MAX = 200
@@ -30,7 +31,14 @@ const oneLine = (v: string): string => v.replace(/[\r\n\t]+/g, ' ').replace(/ {2
 @Component({
   selector: 'app-reply-box',
   standalone: true,
-  imports: [FormsModule, LucideAngularModule, TranslatePipe, CustomSelectComponent, FormFieldComponent],
+  imports: [
+    FormsModule,
+    LucideAngularModule,
+    TranslatePipe,
+    CustomSelectComponent,
+    FormFieldComponent,
+    DisabledWhyDirective
+  ],
   templateUrl: './reply-box.component.html',
   styleUrl: './reply-box.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

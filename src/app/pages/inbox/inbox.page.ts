@@ -2,7 +2,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
-  ElementRef,
   NgZone,
   computed,
   effect,
@@ -37,6 +36,8 @@ import { assistantFailureKey, showAssistantFailure } from 'src/app/core/utils/as
 import { ReplyBoxComponent } from './components/reply-box/reply-box.component'
 import { SuggestionBarComponent, type SuggestionState } from './components/suggestion-bar/suggestion-bar.component'
 import { FixAnswerDialogComponent } from './components/fix-answer-dialog/fix-answer-dialog.component'
+import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
+import { ScrollAreaComponent } from 'src/app/shared/scroll-area/scroll-area.component'
 
 export type InboxFilter = 'all' | 'mine' | 'bot' | 'test'
 const FILTERS: readonly InboxFilter[] = ['all', 'mine', 'bot', 'test']
@@ -68,7 +69,9 @@ const WAITING: readonly string[] = ['new', 'qualified', 'needs_info']
     ChatThreadComponent,
     ReplyBoxComponent,
     SuggestionBarComponent,
-    FixAnswerDialogComponent
+    FixAnswerDialogComponent,
+    DisabledWhyDirective,
+    ScrollAreaComponent
   ],
   templateUrl: './inbox.page.html',
   styleUrl: './inbox.page.scss',
@@ -103,7 +106,7 @@ export class InboxPage {
   protected readonly actionBusy_ = signal(false)
   private readonly drafts_ = signal<Record<string, string>>({})
   private readonly booking_ = signal<Booking | null>(null)
-  private readonly scroller = viewChild<ElementRef<HTMLElement>>('scroller')
+  private readonly scroller = viewChild<ScrollAreaComponent>('scroller')
   private readonly replyBox = viewChild(ReplyBoxComponent)
   private stickToBottom = true
 
@@ -352,7 +355,7 @@ export class InboxPage {
   }
 
   protected onScroll(): void {
-    const el = this.scroller()?.nativeElement
+    const el = this.scroller()?.scrollElement
     if (el) this.stickToBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 40
   }
 
@@ -403,7 +406,7 @@ export class InboxPage {
   }
 
   private scrollDown(): void {
-    const el = this.scroller()?.nativeElement
+    const el = this.scroller()?.scrollElement
     if (el && this.stickToBottom) el.scrollTop = el.scrollHeight
   }
 

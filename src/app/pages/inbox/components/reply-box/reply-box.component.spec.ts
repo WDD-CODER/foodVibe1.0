@@ -61,13 +61,22 @@ describe('ReplyBoxComponent (plan 677)', () => {
   }
 
   it('disables send for empty or spaces-only text', () => {
-    expect(q<HTMLButtonElement>('reply-send')!.disabled).toBeTrue()
+    expect(
+      q<HTMLButtonElement>('reply-send')!.disabled ||
+        q<HTMLButtonElement>('reply-send')!.getAttribute('aria-disabled') === 'true'
+    ).toBeTrue()
     host.draft.set('   ')
     fixture.detectChanges()
-    expect(q<HTMLButtonElement>('reply-send')!.disabled).toBeTrue()
+    expect(
+      q<HTMLButtonElement>('reply-send')!.disabled ||
+        q<HTMLButtonElement>('reply-send')!.getAttribute('aria-disabled') === 'true'
+    ).toBeTrue()
     host.draft.set('שלום')
     fixture.detectChanges()
-    expect(q<HTMLButtonElement>('reply-send')!.disabled).toBeFalse()
+    expect(
+      q<HTMLButtonElement>('reply-send')!.disabled ||
+        q<HTMLButtonElement>('reply-send')!.getAttribute('aria-disabled') === 'true'
+    ).toBeFalse()
   })
 
   it('sends on Enter and empties the box; Shift+Enter does not send', async () => {

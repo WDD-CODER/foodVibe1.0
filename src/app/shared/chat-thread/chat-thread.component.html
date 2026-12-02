@@ -13,7 +13,7 @@
                 type="button"
                 class="c-chip c-chip--tap"
                 data-testid="chat-button"
-                [disabled]="!buttonsEnabled()"
+                [appDisabledWhy]="!buttonsEnabled() ? ('why_first_pick' | translatePipe) : null"
                 (click)="tap(b.id)"
               >
                 {{ b.title }}

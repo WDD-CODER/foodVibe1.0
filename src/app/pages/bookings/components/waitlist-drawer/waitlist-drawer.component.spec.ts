@@ -6,7 +6,7 @@ import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
 import { By } from '@angular/platform-browser'
-import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
+import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 
 const NOW = 1_800_000_000_000
 const MIN = 60000
@@ -112,9 +112,9 @@ describe('WaitlistDrawerComponent (plan 673)', () => {
   it('Add is disabled without a name and enabled with one; a successful add appends the row and empties the form', fakeAsync(() => {
     setup([])
     const addButton = byId('wl-add') as HTMLButtonElement
-    expect(addButton.disabled).toBeTrue()
+    expect(addButton.disabled || addButton.getAttribute('aria-disabled') === 'true').toBeTrue()
     type('wl-name', 'לוי')
-    expect(addButton.disabled).toBeFalse()
+    expect(addButton.disabled || addButton.getAttribute('aria-disabled') === 'true').toBeFalse()
     addButton.click()
     flushView()
     flushView() // ngModel writes the emptied value one microtask after the render
@@ -143,7 +143,10 @@ describe('WaitlistDrawerComponent (plan 673)', () => {
     setup([])
     type('wl-name', 'לוי')
     type('wl-phone', 'abcdefgh')
-    expect((byId('wl-add') as HTMLButtonElement).disabled).toBeTrue()
+    expect(
+      (byId('wl-add') as HTMLButtonElement).disabled ||
+        (byId('wl-add') as HTMLButtonElement).getAttribute('aria-disabled') === 'true'
+    ).toBeTrue()
     fixture.destroy()
     flush()
   }))
@@ -183,10 +186,10 @@ describe('WaitlistDrawerComponent (plan 673)', () => {
     setup([entry('a')])
     expect(
       fixture.debugElement
-        .queryAll(By.directive(TooltipDirective))
+        .queryAll(By.directive(DisabledWhyDirective))
         .find((d) => d.nativeElement === byId('wl-notify'))
-        ?.injector.get(TooltipDirective)
-        .appTooltip()
+        ?.injector.get(DisabledWhyDirective)
+        .disabledWhyTip()
     ).toBe('wl_notify_hint_sends')
     notify.and.resolveTo({ ok: true, entry: entry('a', { status: 'notified' }), sent: true })
     ;(byId('wl-notify') as HTMLButtonElement).click()

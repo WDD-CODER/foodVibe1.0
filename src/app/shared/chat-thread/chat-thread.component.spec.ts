@@ -108,7 +108,9 @@ describe('ChatThreadComponent (plan 677)', () => {
     const btns = () => fixture.debugElement.queryAll(By.css('[data-testid="chat-button"]'))
     expect(btns().length).toBe(2)
     expect(btns()[0].nativeElement.textContent.trim()).toBe('מגיעים')
-    expect(btns()[0].nativeElement.disabled).toBeTrue()
+    expect(
+      btns()[0].nativeElement.disabled || btns()[0].nativeElement.getAttribute('aria-disabled') === 'true'
+    ).toBeTrue()
     host.enabled.set(true)
     fixture.detectChanges()
     btns()[1].nativeElement.click()

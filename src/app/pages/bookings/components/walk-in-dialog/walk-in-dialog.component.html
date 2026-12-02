@@ -13,17 +13,19 @@
     @if (fixedTable_()) {
       <p class="wlk-line" data-testid="wlk-table">{{ tableLine_() }}</p>
     } @else {
-      <div class="c-input-stack wlk-pick">
+      <div class="c-input-stack">
         <span class="wlk-label">{{ 'wlk_pick_table' | translatePipe }}</span>
         @if (noFree_()) {
           <p class="wlk-line" role="status" data-testid="wlk-no-free">{{ 'wlk_no_free_table' | translatePipe }}</p>
         } @else {
-          <app-floor-map
-            [plan]="plan()"
-            [states]="mapStates_()"
-            [selectedKeys]="selectedKeys_()"
-            (tableTapped)="onMapTap($event)"
-          />
+          <app-scroll-area maxBlockSize="16rem">
+            <app-floor-map
+              [plan]="plan()"
+              [states]="mapStates_()"
+              [selectedKeys]="selectedKeys_()"
+              (tableTapped)="onMapTap($event)"
+            />
+          </app-scroll-area>
         }
       </div>
     }
@@ -75,14 +77,22 @@
     }
   </div>
   <div class="c-modal-actions">
-    <button type="button" class="c-btn-ghost" data-testid="wlk-cancel" [disabled]="isSaving_()" (click)="onClose()">
+    <button
+      type="button"
+      class="c-btn-ghost"
+      data-testid="wlk-cancel"
+      [appDisabledWhy]="isSaving_() ? ('why_busy' | translatePipe) : null"
+      (click)="onClose()"
+    >
       {{ 'cancel' | translatePipe }}
     </button>
     <button
       type="button"
       class="c-btn-primary"
       data-testid="wlk-seat"
-      [disabled]="!valid_() || isSaving_()"
+      [appDisabledWhy]="
+        isSaving_() ? ('why_busy' | translatePipe) : !valid_() ? ('why_fill_first' | translatePipe) : null
+      "
       (click)="onSeat()"
     >
       {{ 'wlk_seat' | translatePipe }}

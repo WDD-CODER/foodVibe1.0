@@ -43,11 +43,20 @@ describe('FixAnswerDialogComponent (plan 682)', () => {
 
   it('quotes the wrong message and disables save until both fields are valid', () => {
     expect(q('fix-quote')?.textContent).toContain('כן, יש חניה')
-    expect(q<HTMLButtonElement>('fix-save')!.disabled).toBeTrue()
+    expect(
+      q<HTMLButtonElement>('fix-save')!.disabled ||
+        q<HTMLButtonElement>('fix-save')!.getAttribute('aria-disabled') === 'true'
+    ).toBeTrue()
     type('אין חניה')
-    expect(q<HTMLButtonElement>('fix-save')!.disabled).toBeTrue()
+    expect(
+      q<HTMLButtonElement>('fix-save')!.disabled ||
+        q<HTMLButtonElement>('fix-save')!.getAttribute('aria-disabled') === 'true'
+    ).toBeTrue()
     pick('wrong_info')
-    expect(q<HTMLButtonElement>('fix-save')!.disabled).toBeFalse()
+    expect(
+      q<HTMLButtonElement>('fix-save')!.disabled ||
+        q<HTMLButtonElement>('fix-save')!.getAttribute('aria-disabled') === 'true'
+    ).toBeFalse()
   })
 
   it('puts the explanation of the issue choice in a tooltip, not as text', () => {

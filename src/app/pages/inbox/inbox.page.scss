@@ -139,7 +139,6 @@ span:has(> .ibx-time) {
 .ibx-messages {
   flex: 1 1 auto;
   min-block-size: 0;
-  overflow-y: auto;
 }
 
 @media (max-width: $break-tablet-max) {

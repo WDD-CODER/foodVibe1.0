@@ -4,18 +4,26 @@
       <lucide-icon name="sparkles" [size]="16"></lucide-icon>
       <strong>{{ 'ibx_sg_title' | translatePipe }}</strong>
     </div>
-    <p class="sg-text" data-testid="suggestion-text">{{ suggestion() }}</p>
+    <app-scroll-area class="sg-text-box" maxBlockSize="9em">
+      <p class="sg-text" data-testid="suggestion-text">{{ suggestion() }}</p>
+    </app-scroll-area>
     <div class="sg-actions">
       <button
         type="button"
         class="c-btn-primary"
         data-testid="suggestion-send"
-        [disabled]="busy()"
+        [appDisabledWhy]="busy() ? ('why_busy' | translatePipe) : null"
         (click)="send.emit()"
       >
         <span class="btn-label">{{ 'ibx_sg_send' | translatePipe }}</span>
       </button>
-      <button type="button" class="c-btn-ghost" data-testid="suggestion-edit" [disabled]="busy()" (click)="edit.emit()">
+      <button
+        type="button"
+        class="c-btn-ghost"
+        data-testid="suggestion-edit"
+        [appDisabledWhy]="busy() ? ('why_busy' | translatePipe) : null"
+        (click)="edit.emit()"
+      >
         <span class="btn-label">{{ 'ibx_sg_edit' | translatePipe }}</span>
       </button>
       <button

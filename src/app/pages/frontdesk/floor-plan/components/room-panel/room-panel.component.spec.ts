@@ -68,8 +68,14 @@ describe('RoomPanelComponent (plan 684, 700)', () => {
   it('up / down emit areaMoved, disabled on the first and the last', () => {
     const moved: { key: string; dir: string }[] = []
     fixture.componentInstance.areaMoved.subscribe((m) => moved.push(m))
-    expect((q('[data-testid="room-area-up"]')[0] as HTMLButtonElement).disabled).toBeTrue()
-    expect((q('[data-testid="room-area-down"]')[1] as HTMLButtonElement).disabled).toBeTrue()
+    expect(
+      (q('[data-testid="room-area-up"]')[0] as HTMLButtonElement).disabled ||
+        (q('[data-testid="room-area-up"]')[0] as HTMLButtonElement).getAttribute('aria-disabled') === 'true'
+    ).toBeTrue()
+    expect(
+      (q('[data-testid="room-area-down"]')[1] as HTMLButtonElement).disabled ||
+        (q('[data-testid="room-area-down"]')[1] as HTMLButtonElement).getAttribute('aria-disabled') === 'true'
+    ).toBeTrue()
     q<HTMLButtonElement>('[data-testid="room-area-up"]')[1].click()
     expect(moved).toEqual([{ key: 'areab2', dir: 'up' }])
   })
@@ -96,6 +102,9 @@ describe('RoomPanelComponent (plan 684, 700)', () => {
     const areas = Array.from({ length: 10 }, (_, i) => ({ key: `area${i}aa`, name: `א${i}`, order: i }))
     fixture.componentRef.setInput('plan', { ...PLAN, areas, tables: [] })
     fixture.detectChanges()
-    expect((q('[data-testid="room-area-add"]')[0] as HTMLButtonElement).disabled).toBeTrue()
+    expect(
+      (q('[data-testid="room-area-add"]')[0] as HTMLButtonElement).disabled ||
+        (q('[data-testid="room-area-add"]')[0] as HTMLButtonElement).getAttribute('aria-disabled') === 'true'
+    ).toBeTrue()
   })
 })

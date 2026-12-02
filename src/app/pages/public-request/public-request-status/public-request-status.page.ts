@@ -11,6 +11,7 @@ import { waLink } from 'src/app/core/utils/wa-link.util'
 import { PublicRequestService, type PublicRequestStatus, type StatusResult } from '../services/public-request.service'
 import { PublicBrandComponent } from '../components/public-brand/public-brand.component'
 import { bookingIcs, downloadIcs } from '../services/booking-calendar.util'
+import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 
 const DEFAULT_MINUTES = 120
 
@@ -25,7 +26,15 @@ const WAITING: readonly string[] = ['new', 'qualified', 'needs_info']
 @Component({
   selector: 'app-public-request-status-page',
   standalone: true,
-  imports: [RouterLink, LucideAngularModule, TranslatePipe, EmptyStateComponent, LoaderComponent, PublicBrandComponent],
+  imports: [
+    RouterLink,
+    LucideAngularModule,
+    TranslatePipe,
+    EmptyStateComponent,
+    LoaderComponent,
+    PublicBrandComponent,
+    DisabledWhyDirective
+  ],
   providers: [PublicRequestService],
   templateUrl: './public-request-status.page.html',
   styleUrl: '../public-request.page.scss',

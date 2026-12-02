@@ -21,6 +21,7 @@ import { Directionality } from '@angular/cdk/bidi'
 import { canStep, footprintFor, MAX_TABLES, type StepArrow } from 'src/app/shared/floor-map/floor-geometry.util'
 import type { FloorPlanBody, FloorTable } from '@models/floor-plan.model'
 import { MAX_SEATS, NUMBER_MAX_LENGTH, numberError, type TablePatch } from '../../floor-plan-edit.util'
+import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 
 /** Plan 684: the panel for the selected table. Inputs in, events out: every rule lives in `floor-plan-edit.util`. */
 @Component({
@@ -32,7 +33,8 @@ import { MAX_SEATS, NUMBER_MAX_LENGTH, numberError, type TablePatch } from '../.
     TranslatePipe,
     FormFieldComponent,
     CounterComponent,
-    CustomSelectComponent
+    CustomSelectComponent,
+    DisabledWhyDirective
   ],
   templateUrl: './table-panel.component.html',
   styleUrl: './table-panel.component.scss',

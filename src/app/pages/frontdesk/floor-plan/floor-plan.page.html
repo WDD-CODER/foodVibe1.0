@@ -11,7 +11,7 @@
       type="button"
       class="c-btn-primary"
       data-testid="fp-save"
-      [disabled]="!canSave_()"
+      [appDisabledWhy]="!canSave_() ? ('why_fill_first' | translatePipe) : null"
       [attr.aria-busy]="isSaving_()"
       (click)="save()"
     >
@@ -83,7 +83,7 @@
         type="button"
         class="c-btn-primary"
         data-testid="fp-join-action"
-        [disabled]="joinReason_() !== ''"
+        [appDisabledWhy]="joinReason_() !== '' ? ('why_join_blocked' | translatePipe) : null"
         (click)="addJoin()"
       >
         <lucide-icon name="link" [size]="16"></lucide-icon>
@@ -101,7 +101,7 @@
         type="button"
         class="c-chip c-chip--tap"
         [attr.data-testid]="'fp-preset-' + preset.id"
-        [disabled]="atLimit_()"
+        [appDisabledWhy]="atLimit_() ? ('why_limit_reached' | translatePipe) : null"
         (click)="addTable(preset)"
       >
         <span
@@ -129,7 +129,7 @@
           [attr.data-testid]="'fp-legend-' + item.area.key"
           [class.active]="canEdit_() && zoneKey_() === item.area.key"
           [attr.aria-pressed]="canEdit_() && zoneKey_() === item.area.key"
-          [disabled]="!canEdit_()"
+          [appDisabledWhy]="!canEdit_() ? ('why_not_allowed' | translatePipe) : null"
           (click)="selectZone(item.area.key)"
         >
           <span class="c-chip__dot" [style.background]="'var(--color-zone-' + item.color + ')'"></span>
@@ -141,7 +141,7 @@
           type="button"
           class="c-chip c-chip--tap floor-plan__legend-chip"
           data-testid="fp-area-add"
-          [disabled]="areas_().length >= maxAreas"
+          [appDisabledWhy]="areas_().length >= maxAreas ? ('why_limit_reached' | translatePipe) : null"
           (click)="onAreaAdd()"
         >
           <lucide-icon name="plus" [size]="14"></lucide-icon>

@@ -474,7 +474,7 @@ describe('FloorViewComponent lists (plan 672)', () => {
     setup([], [])
     expect(byId('fv-new-booking')).toBeTruthy()
     const walkIn = byId('fv-walk-in-open') as HTMLButtonElement
-    expect(walkIn.disabled).toBe(false)
+    expect(walkIn.disabled || walkIn.getAttribute('aria-disabled') === 'true').toBe(false)
     walkIn.click()
     fixture.detectChanges()
     expect(byId('walk-in-dialog')).toBeTruthy()

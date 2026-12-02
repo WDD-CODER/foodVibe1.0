@@ -12,7 +12,7 @@
               class="c-chip c-chip--tab"
               dir="ltr"
               [attr.data-testid]="'att-alt-' + a.time"
-              [disabled]="busy()"
+              [appDisabledWhy]="busy() ? ('why_busy' | translatePipe) : null"
               (click)="pickTime(a)"
             >
               {{ a.label }}
@@ -25,9 +25,9 @@
     @if (showMap_()) {
       <div data-testid="att-tables">
         <span class="att-label">{{ 'rq_no_table_pick_table' | translatePipe }}</span>
-        <div class="att-map">
+        <app-scroll-area maxBlockSize="18rem">
           <app-floor-map [plan]="plan_()!" [states]="mapStates_()" (tableTapped)="onMapTap($event)" />
-        </div>
+        </app-scroll-area>
       </div>
     }
 
@@ -36,7 +36,13 @@
     }
   </div>
   <div class="c-modal-actions">
-    <button type="button" class="c-btn-ghost" data-testid="att-cancel" [disabled]="busy()" (click)="closed.emit()">
+    <button
+      type="button"
+      class="c-btn-ghost"
+      data-testid="att-cancel"
+      [appDisabledWhy]="busy() ? ('why_busy' | translatePipe) : null"
+      (click)="closed.emit()"
+    >
       {{ 'cancel' | translatePipe }}
     </button>
   </div>

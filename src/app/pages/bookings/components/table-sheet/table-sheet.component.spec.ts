@@ -228,8 +228,14 @@ describe('TableSheetComponent (plan 686)', () => {
     setStatus.and.returnValue(new Promise((r) => (release = r)))
     click('tsh-seat')
     fixture.detectChanges()
-    expect((byId('tsh-cancel') as HTMLButtonElement).disabled).toBeTrue()
-    expect((byId('tsh-move') as HTMLButtonElement).disabled).toBeTrue()
+    expect(
+      (byId('tsh-cancel') as HTMLButtonElement).disabled ||
+        (byId('tsh-cancel') as HTMLButtonElement).getAttribute('aria-disabled') === 'true'
+    ).toBeTrue()
+    expect(
+      (byId('tsh-move') as HTMLButtonElement).disabled ||
+        (byId('tsh-move') as HTMLButtonElement).getAttribute('aria-disabled') === 'true'
+    ).toBeTrue()
     release({ ok: true, booking: {} })
     tick()
     flush()

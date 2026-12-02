@@ -29,6 +29,8 @@ import { UserService } from '@services/user.service'
 import type { ConversationRow } from '@models/conversation.model'
 import { PHONE_QUERY } from '@utils/breakpoints'
 import { SimulatorService, type SimJob } from './services/simulator.service'
+import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
+import { ScrollAreaComponent } from 'src/app/shared/scroll-area/scroll-area.component'
 
 const TEXT_MAX = 4000
 const NAME_MAX = 80
@@ -61,7 +63,9 @@ interface Guest {
     EmptyStateComponent,
     LoaderComponent,
     FormFieldComponent,
-    ChatThreadComponent
+    ChatThreadComponent,
+    DisabledWhyDirective,
+    ScrollAreaComponent
   ],
   templateUrl: './simulator.page.html',
   styleUrl: './simulator.page.scss',

@@ -38,7 +38,12 @@
       <span class="btn-label">{{ 'trash_dispose_all' | translatePipe }}</span>
     </button>
     }
-    <button type="button" class="c-btn-ghost" (click)="refresh()" [disabled]="isLoading()">
+    <button
+      type="button"
+      class="c-btn-ghost"
+      (click)="refresh()"
+      [appDisabledWhy]="isLoading() ? ('why_busy' | translatePipe) : null"
+    >
       <lucide-icon name="refresh-cw" [size]="18"></lucide-icon>
       <span class="btn-label">{{ isLoading() ? ('pending' | translatePipe) : ('refresh' | translatePipe) }}</span>
     </button>

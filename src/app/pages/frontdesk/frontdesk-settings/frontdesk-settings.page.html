@@ -67,7 +67,7 @@
         type="button"
         class="c-btn-primary"
         data-testid="create-profile"
-        [disabled]="isCreating_()"
+        [appDisabledWhy]="isCreating_() ? ('why_busy' | translatePipe) : null"
         [attr.aria-busy]="isCreating_()"
         (click)="create()"
       >
@@ -285,7 +285,7 @@
       [confirmMode]="confirmMode_()"
       [switching]="switching_()"
       (confirmModeChange)="setConfirmMode($event)"
-      [disabled]="!canEdit_()"
+      [disabledWhy]="!canEdit_() ? ('why_not_allowed' | translatePipe) : null"
       [showErrors]="showErrors_()"
     />
     }
@@ -312,7 +312,7 @@
             type="radio"
             name="assistant-level"
             [checked]="level_() === choice"
-            [disabled]="!canEdit_() || switching_() || (choice === 1 && levelLocked_())"
+            [appDisabledWhy]="switching_() ? ('why_busy' | translatePipe) : !canEdit_() ? ('why_not_allowed' | translatePipe) : (choice === 1 && levelLocked_()) ? ('why_level_locked' | translatePipe) : null"
             (change)="chooseLevel(choice, $event)"
           />
           <span>{{ 'fd_assistant_choice_' + choice | translatePipe }}</span>
@@ -396,14 +396,20 @@
 
   @if (canEdit_()) {
   <div class="fs-savebar">
-    <button type="button" class="c-btn-ghost" data-testid="discard" [disabled]="isSaving_()" (click)="discard()">
+    <button
+      type="button"
+      class="c-btn-ghost"
+      data-testid="discard"
+      [appDisabledWhy]="isSaving_() ? ('why_busy' | translatePipe) : null"
+      (click)="discard()"
+    >
       {{ 'fd_discard_changes' | translatePipe }}
     </button>
     <button
       type="button"
       class="c-btn-primary"
       data-testid="save"
-      [disabled]="isSaving_()"
+      [appDisabledWhy]="isSaving_() ? ('why_busy' | translatePipe) : null"
       [attr.aria-busy]="isSaving_()"
       (click)="save()"
     >

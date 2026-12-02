@@ -11,7 +11,7 @@
         role="switch"
         data-testid="confirm-mode-switch"
         [checked]="isAuto_()"
-        [disabled]="disabled() || switching()"
+        [appDisabledWhy]="switching() ? ('why_busy' | translatePipe) : lockWhy_()"
         [attr.aria-busy]="switching() ? 'true' : null"
         (change)="toggleMode_($any($event.target).checked)"
       />
@@ -20,7 +20,7 @@
     <p class="ts-note">{{ (isAuto_() ? 'fd_ts_mode_auto_note' : 'fd_ts_mode_manual_note') | translatePipe }}</p>
   </div>
 
-  <fieldset class="ts-body" [disabled]="disabled()">
+  <fieldset class="ts-body" [disabled]="!!lockWhy_()">
     <div class="ts-grid">
       @if (isAuto_()) {
         <app-form-field label="fd_ts_auto_max_party" [error]="errors_()['autoMaxParty'] ?? null">
@@ -29,7 +29,7 @@
             [value]="s.autoMaxParty"
             [min]="1"
             [max]="30"
-            [disabled]="disabled()"
+            [disabledWhy]="lockWhy_()"
             (valueChange)="setAutoMaxParty_($event)"
           />
         </app-form-field>
@@ -58,7 +58,7 @@
                   [min]="f.min"
                   [max]="f.max"
                   [stepOptions]="f.step"
-                  [disabled]="disabled()"
+                  [disabledWhy]="lockWhy_()"
                   (valueChange)="setStep_(i, f.key, $event)"
                 />
               </span>
@@ -93,7 +93,7 @@
             [value]="s[f.key]"
             [min]="f.min"
             [max]="f.max"
-            [disabled]="disabled()"
+            [disabledWhy]="lockWhy_()"
             (valueChange)="setNumber_(f.key, $event)"
           />
         </app-form-field>
@@ -103,7 +103,7 @@
           inputId="ts-reminder"
           data-testid="ts-reminderHour"
           [value]="s.reminderHour"
-          [disabled]="disabled()"
+          [disabledWhy]="lockWhy_()"
           (valueChange)="setReminder_($event)"
         />
       </app-form-field>

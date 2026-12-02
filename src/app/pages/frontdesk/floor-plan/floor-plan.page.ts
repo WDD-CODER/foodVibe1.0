@@ -58,6 +58,7 @@ import { PHONE_QUERY } from '@utils/breakpoints'
 import { useUnsavedChanges } from '@utils/unsaved-changes'
 import { emptyFloorPlan } from '@schemas/front-desk/floor-plan-check'
 import type { FloorJoin, FloorPlanBody, FloorTable } from '@models/floor-plan.model'
+import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 
 const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T
 /** Plan 700: the three tools of the toolbar. */
@@ -84,7 +85,8 @@ type InUseJoin = { join: FloorJoin; count: number }
     RoomPanelComponent,
     ZonePanelComponent,
     TooltipDirective,
-    LucideAngularModule
+    LucideAngularModule,
+    DisabledWhyDirective
   ],
   host: { '(document:keydown.escape)': 'onEscape()', '(document:keydown)': 'onKey($event)' },
   templateUrl: './floor-plan.page.html',

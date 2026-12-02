@@ -24,7 +24,7 @@
       type="button"
       class="c-btn-primary"
       data-testid="pb-confirm"
-      [disabled]="isConfirming_()"
+      [appDisabledWhy]="isConfirming_() ? ('why_busy' | translatePipe) : null"
       [attr.aria-busy]="isConfirming_()"
       (click)="confirmArrival()"
     >
@@ -42,7 +42,7 @@
       type="button"
       class="c-btn-ghost"
       data-testid="pb-cancel-booking"
-      [disabled]="isCancelling_()"
+      [appDisabledWhy]="isCancelling_() ? ('why_busy' | translatePipe) : null"
       [attr.aria-busy]="isCancelling_()"
       (click)="cancelBooking()"
     >
@@ -80,7 +80,7 @@
       type="button"
       class="c-btn-ghost"
       data-testid="pb-cancel"
-      [disabled]="isCancelling_()"
+      [appDisabledWhy]="isCancelling_() ? ('why_busy' | translatePipe) : null"
       [attr.aria-busy]="isCancelling_()"
       (click)="cancel()"
     >

@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, input, model, output } from '@angular/core'
+import { ChangeDetectionStrategy, Component, computed, inject, input, model, output } from '@angular/core'
+import { TranslationService } from '@services/translation.service'
 import { FormsModule } from '@angular/forms'
 import { LucideAngularModule } from 'lucide-angular'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
@@ -7,6 +8,7 @@ import { CustomSelectComponent } from 'src/app/shared/custom-select/custom-selec
 import { CounterComponent } from 'src/app/shared/counter/counter.component'
 import { TimeFieldComponent } from 'src/app/shared/time-field/time-field.component'
 import type { TableServiceSettings, TurnMinutesStep } from '@schemas/front-desk/table-service'
+import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 
 export type TableConfirmModeValue = 'auto' | 'manual'
 
@@ -65,7 +67,8 @@ export function tableServiceErrors(d: TableServiceDraft): Record<string, string>
     FormFieldComponent,
     CustomSelectComponent,
     CounterComponent,
-    TimeFieldComponent
+    TimeFieldComponent,
+    DisabledWhyDirective
   ],
   templateUrl: './table-service-card.component.html',
   styleUrl: './table-service-card.component.scss',
@@ -76,6 +79,12 @@ export class TableServiceCardComponent {
   readonly confirmMode = input.required<TableConfirmModeValue>()
   readonly switching = input(false)
   readonly disabled = input(false)
+  /** Why the whole card is locked (translated); null = it works. The page passes the reason of the missing permission. */
+  readonly disabledWhy = input<string | null>(null)
+  private readonly translation = inject(TranslationService)
+  protected readonly lockWhy_ = computed<string | null>(
+    () => this.disabledWhy() || (this.disabled() ? this.translation.translate('why_setup_locked') : null)
+  )
   readonly showErrors = input(false)
   readonly confirmModeChange = output<TableConfirmModeValue>()
 

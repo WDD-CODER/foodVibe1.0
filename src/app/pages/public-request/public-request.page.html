@@ -136,7 +136,7 @@
             <input
               type="radio"
               name="pb-time"
-              [disabled]="!s.available"
+              [appDisabledWhy]="!s.available ? ('why_slot_taken' | translatePipe) : null"
               [checked]="time_() === s.time"
               (change)="pickTime(s.time)"
             />
@@ -298,7 +298,7 @@
       type="submit"
       class="c-btn-primary pb-next"
       data-testid="pb-submit"
-      [disabled]="isSaving_()"
+      [appDisabledWhy]="isSaving_() ? ('why_busy' | translatePipe) : null"
       [attr.aria-busy]="isSaving_()"
     >
       {{ 'pb_submit' | translatePipe }}

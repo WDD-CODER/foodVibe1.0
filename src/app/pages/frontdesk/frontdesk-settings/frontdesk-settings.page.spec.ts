@@ -276,7 +276,12 @@ describe('FrontdeskSettingsPage (plan 553)', () => {
 
     it('staff see the switch disabled', async () => {
       await setup(profile(), false, true)
-      expect((el().querySelector('[data-testid="confirm-mode-switch"]') as HTMLInputElement).disabled).toBeTrue()
+      expect(
+        (el().querySelector('[data-testid="confirm-mode-switch"]') as HTMLInputElement).disabled ||
+          (el().querySelector('[data-testid="confirm-mode-switch"]') as HTMLInputElement).getAttribute(
+            'aria-disabled'
+          ) === 'true'
+      ).toBeTrue()
     })
   })
 
@@ -291,7 +296,7 @@ describe('FrontdeskSettingsPage (plan 553)', () => {
     it('shows two choices with a hint each; level 1 asks first, then saves', async () => {
       await setup(withLevel(0))
       expect(choice(0).checked).toBeTrue()
-      expect(choice(1).disabled).toBeFalse()
+      expect(choice(1).disabled || choice(1).getAttribute('aria-disabled') === 'true').toBeFalse()
       expect(text('assistant-level-hint-0')).toBe('fd_assistant_choice_0_hint')
       expect(text('assistant-level-hint-1')).toBe('fd_assistant_choice_1_hint')
       choice(1).click()
@@ -329,14 +334,14 @@ describe('FrontdeskSettingsPage (plan 553)', () => {
 
     it('a suspended front desk cannot be raised and says why', async () => {
       await setup(withLevel(0, 'suspended'))
-      expect(choice(1).disabled).toBeTrue()
+      expect(choice(1).disabled || choice(1).getAttribute('aria-disabled') === 'true').toBeTrue()
       expect(text('assistant-level-locked')).toBe('fd_assistant_level_locked')
     })
 
     it('staff see both choices disabled', async () => {
       await setup(withLevel(0), false)
-      expect(choice(0).disabled).toBeTrue()
-      expect(choice(1).disabled).toBeTrue()
+      expect(choice(0).disabled || choice(0).getAttribute('aria-disabled') === 'true').toBeTrue()
+      expect(choice(1).disabled || choice(1).getAttribute('aria-disabled') === 'true').toBeTrue()
     })
 
     it('a reserved level 2 shows read-only with no choices', async () => {

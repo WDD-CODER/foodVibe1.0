@@ -3,6 +3,8 @@ import { LucideAngularModule } from 'lucide-angular'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { LoaderComponent } from 'src/app/shared/loader/loader.component'
 import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
+import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
+import { ScrollAreaComponent } from 'src/app/shared/scroll-area/scroll-area.component'
 
 export type SuggestionState = 'idle' | 'loading' | 'failed'
 
@@ -13,7 +15,14 @@ export type SuggestionState = 'idle' | 'loading' | 'failed'
 @Component({
   selector: 'app-suggestion-bar',
   standalone: true,
-  imports: [LucideAngularModule, TranslatePipe, LoaderComponent, TooltipDirective],
+  imports: [
+    LucideAngularModule,
+    TranslatePipe,
+    LoaderComponent,
+    TooltipDirective,
+    DisabledWhyDirective,
+    ScrollAreaComponent
+  ],
   templateUrl: './suggestion-bar.component.html',
   styleUrl: './suggestion-bar.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

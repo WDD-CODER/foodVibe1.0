@@ -115,7 +115,7 @@
         type="button"
         class="c-btn-ghost asr-more"
         data-testid="asr-more"
-        [disabled]="loadingMore_()"
+        [appDisabledWhy]="loadingMore_() ? ('why_busy' | translatePipe) : null"
         (click)="loadMore()"
       >
         @if (loadingMore_()) {

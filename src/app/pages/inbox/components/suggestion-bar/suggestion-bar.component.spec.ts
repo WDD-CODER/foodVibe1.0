@@ -65,7 +65,10 @@ describe('SuggestionBarComponent (plan 682)', () => {
     host.text.set('')
     host.state.set('loading')
     fixture.detectChanges()
-    expect((q('suggestion-ask') as HTMLButtonElement).disabled).toBeTrue()
+    expect(
+      (q('suggestion-ask') as HTMLButtonElement).disabled ||
+        (q('suggestion-ask') as HTMLButtonElement).getAttribute('aria-disabled') === 'true'
+    ).toBeTrue()
   })
 
   it('on failure shows the message and a retry that asks again', () => {

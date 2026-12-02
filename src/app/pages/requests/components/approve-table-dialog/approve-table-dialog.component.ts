@@ -22,6 +22,8 @@ import { tableServiceOf } from '@schemas/front-desk/table-service'
 import type { BookingAlternative } from '@models/booking.model'
 import type { FrontDeskRequest } from '@models/request.model'
 import { freeTablesFor, tableStatesAt } from 'src/app/core/utils/table-state.util'
+import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
+import { ScrollAreaComponent } from 'src/app/shared/scroll-area/scroll-area.component'
 
 /** What the host chose to approve with: another date and time, or one table (owner only). */
 export type ApproveChoice = { date: string; time: string } | { tableKeys: string[] }
@@ -35,7 +37,7 @@ const dmy = (date: string): string => `${date.slice(8, 10)}/${date.slice(5, 7)}/
 @Component({
   selector: 'app-approve-table-dialog',
   standalone: true,
-  imports: [TranslatePipe, ModalShellComponent, FloorMapComponent],
+  imports: [TranslatePipe, ModalShellComponent, FloorMapComponent, DisabledWhyDirective, ScrollAreaComponent],
   templateUrl: './approve-table-dialog.component.html',
   styleUrl: './approve-table-dialog.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

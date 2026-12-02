@@ -146,7 +146,11 @@ describe('RequestCardComponent (plan 552)', () => {
     setup(request({ status: 'needs_info' }))
     fixture.componentRef.setInput('busy', true)
     fixture.detectChanges()
-    expect((el().querySelector('[data-testid="request-approve"]') as HTMLButtonElement).disabled).toBeTrue()
+    expect(
+      (el().querySelector('[data-testid="request-approve"]') as HTMLButtonElement).disabled ||
+        (el().querySelector('[data-testid="request-approve"]') as HTMLButtonElement).getAttribute('aria-disabled') ===
+          'true'
+    ).toBeTrue()
     expect(el().querySelector('[data-testid="request-ask"]')).toBeNull()
   })
 

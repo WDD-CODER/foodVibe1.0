@@ -26,6 +26,7 @@ import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
 import type { WaitlistEntry } from '@models/waitlist-entry.model'
 import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
+import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 
 const CLOCK_MS = 30000
 const MINUTE_MS = 60000
@@ -62,7 +63,8 @@ type ActResult = WaitlistResult<{ entry: WaitlistEntry; sent?: boolean }>
     CustomSelectComponent,
     EmptyStateComponent,
     LoaderComponent,
-    TooltipDirective
+    TooltipDirective,
+    DisabledWhyDirective
   ],
   templateUrl: './waitlist-drawer.component.html',
   styleUrl: './waitlist-drawer.component.scss',
