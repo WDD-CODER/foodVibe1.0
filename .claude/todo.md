@@ -877,10 +877,10 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 ### Plan 796 — A monthly AI allowance per business that renews, set by the platform admin
 
 - [ ] A1: Give every business a monthly AI number with a default of 300 that both sides read
-- [ ] A2: Count AI calls against the business each month and refuse the next one before the model is called
+- [ ] A2: Count AI calls against the business each month and refuse the next one before the model is called, except invoice scans
 - [ ] A3: Prove the counting and the switch-over with tests
 - [ ] A4: Let the platform admin set each business's monthly number and read it back
-- [ ] A5: Tell everybody in the business how many calls are left and show the right message when they run out
+- [ ] A5: Show the right message when counted calls run out and when the daily ceiling stops an invoice scan
 
 ### Plan 797 — The owner sees what is left of the AI month, the platform admin sets it per business
 

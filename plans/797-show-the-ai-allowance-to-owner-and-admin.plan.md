@@ -17,8 +17,8 @@ Verified in the code (main, 2026-12-02):
 **Primary:** the owner sees «נוצלו N מתוך 300 קריאות AI · מתחדש ב-…» in Settings; the platform admin sets or clears a business's monthly number in its dialog.
 
 - [auto] `pnpm run build` exits 0; `pnpm run lint` exits 0.
-- [auto] `pnpm run test:ci` exits 0, including `src/app/pages/settings/components/business-settings-tab/business-settings-tab.component.spec.ts` and `src/app/pages/platform-dashboard/components/platform-business-dialog/platform-business-dialog.component.spec.ts`.
-- [ui] Signed in as the owner (`signInQa`), open `/settings`, choose the business tab: the text «שימוש ב-AI החודש» and a line containing «קריאות AI» show (`e2e/ui/797-1.spec.ts`, saves a screenshot).
+- [auto] `pnpm run test:ci` exits 0, including `src/app/core/utils/gemini-usage.util.spec.ts` (scope business gives «נשארו לעסק …», no scope keeps the old line), `src/app/pages/settings/components/business-settings-tab/business-settings-tab.component.spec.ts` and `src/app/pages/platform-dashboard/components/platform-business-dialog/platform-business-dialog.component.spec.ts`.
+- [ui] Signed in as the owner (`signInQa`), open `/settings`, choose the business tab: the text «שימוש ב-AI החודש», a line containing «קריאות AI» and «סריקות חשבוניות אינן נספרות במכסה» show (`e2e/ui/797-1.spec.ts`, saves a screenshot).
 - [ui] Signed in as the owner, open `/settings` with the usage request failing (route blocked): the text «לא ניתן לטעון את שימוש ה-AI» shows and the rest of the business tab still shows (`e2e/ui/797-2.spec.ts`).
 - [auto] `node scripts/scope-check.mjs --arch --plan=plans/797-show-the-ai-allowance-to-owner-and-admin.plan.md` prints `ARCH: ok`; `node scripts/scope-check.mjs --reuse --plan=plans/797-show-the-ai-allowance-to-owner-and-admin.plan.md` exits 0.
 - [auto] `node scripts/log-query.mjs --since=plan-start --level=error` → no entries (or `SKIP: no database configured`).
@@ -46,6 +46,8 @@ hotspots (`src/styles.scss`, `public/assets/data/dictionary.json`, `src/app/app.
 src/app/pages/settings/components/business-settings-tab/**
 src/app/pages/platform-dashboard/components/platform-business-dialog/**
 src/app/core/services/platform-admin.service.ts
+src/app/core/utils/gemini-usage.util.ts
+src/app/core/utils/gemini-usage.util.spec.ts
 public/assets/data/dictionary.json
 e2e/ui/**
 ```
@@ -103,6 +105,7 @@ line or file this plan names was removed, renamed or rewritten).
 
 ### Must Have (P0)
 - [ ] **The owner's card:** in the business tab (owner only, existing), a short block «שימוש ב-AI החודש» reads `GeminiService.fetchUsage()` once when the tab opens and shows «נוצלו {{used}} מתוך {{total}} קריאות AI · מתחדש ב-{{date}}» from `mine` (used, allowance, renewsOn; the date short, day and month, with the app's existing date formatter). While loading nothing shows; if the answer has no `mine`, nothing shows; if the read fails, «לא ניתן לטעון את שימוש ה-AI» shows and the rest of the tab is unaffected. Staff and consultants cannot open the tab (existing rule); they see the same numbers in the AI windows (plan 796).
+- [ ] **Scans are not counted, said once:** under the owner's line, one short sentence from the key `settings_ai_scans_free` («סריקות חשבוניות אינן נספרות במכסה») in the same block, no new piece. The AI windows' calls-left line (`aiCallsLeftLine` in `gemini-usage.util.ts`) shows «נשארו לעסק {{left}} מתוך {{total}} קריאות AI החודש» (key `ai_calls_left_business`) when `mine.scope` is `business`, and the existing line otherwise; `GeminiUserAllowance` and `readMine` carry `scope` and `renewsOn`.
 - [ ] **The admin field:** in the platform business dialog, one number field «קריאות AI בחודש» (`.c-input`, `appNumberBox`) next to the token-cap field, prefilled with the stored `aiMonthlyCalls` (empty = default 300), with the hint as a tooltip-style hint and the line «נוצלו {{used}} החודש» from `aiCallsThisMonth`. A whole number from 0 to 100000 or empty is valid; anything else shows «מספר שלם בין 0 ל-100000» and nothing is sent. Save sends `aiMonthlyCalls` only when it changed (empty sends `null`), through the existing platform write; the table reloads as today. A failed save keeps the old number and shows the existing server-error toast.
 - [ ] `PlatformAdminService` types: the business row gains `aiMonthlyCalls: number | null` and `aiCallsThisMonth: number`; the platform write body gains optional `aiMonthlyCalls?: number | null`; the row mapper fills the defaults (`null`, `0`) when the server omits them.
 
@@ -115,7 +118,7 @@ line or file this plan names was removed, renamed or rewritten).
 ## UI/UX Notes
 - Page recipe: none — the card is a block inside the existing Settings business tab and the field is one more row in the existing platform dialog; no new page or frame.
 - RTL; logical properties only; no new CSS class (the block reuses the tab's existing card styling).
-- Dictionary keys to append in `public/assets/data/dictionary.json` (section `general`): `settings_ai_title` («שימוש ב-AI החודש»), `settings_ai_line` («נוצלו {{used}} מתוך {{total}} קריאות AI · מתחדש ב-{{date}}»), `settings_ai_load_failed` («לא ניתן לטעון את שימוש ה-AI»), `platform_ai_calls` («קריאות AI בחודש»), `platform_ai_calls_hint` («ריק = ברירת המחדל (300). נספרת קריאה על כל בקשה שהצליחה. מתחדש ב-1 בכל חודש.»), `platform_ai_calls_used` («נוצלו {{used}} החודש»), `platform_ai_calls_invalid` («מספר שלם בין 0 ל-100000»).
+- Dictionary keys to append in `public/assets/data/dictionary.json` (section `general`): `settings_ai_title` («שימוש ב-AI החודש»), `settings_ai_line` («נוצלו {{used}} מתוך {{total}} קריאות AI · מתחדש ב-{{date}}»), `settings_ai_load_failed` («לא ניתן לטעון את שימוש ה-AI»), `settings_ai_scans_free` («סריקות חשבוניות אינן נספרות במכסה»), `ai_calls_left_business` («נשארו לעסק {{left}} מתוך {{total}} קריאות AI החודש»), `platform_ai_calls` («קריאות AI בחודש»), `platform_ai_calls_hint` («ריק = ברירת המחדל (300). נספרת קריאה על כל בקשה שהצליחה. מתחדש ב-1 בכל חודש.»), `platform_ai_calls_used` («נוצלו {{used}} החודש»), `platform_ai_calls_invalid` («מספר שלם בין 0 ל-100000»).
 
 ## Atomic Sub-tasks
 
@@ -123,6 +126,7 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 
 - [ ] A1: Show the owner this month's AI use and renewal date in Settings — a block in the business tab, nothing while loading, a short error line when the read fails; spec for used, none used, no `mine` and failed read — src/app/pages/settings/components/business-settings-tab/**
 - [ ] A2: Add the monthly AI number to the platform business dialog — empty means default, whole number 0 to 100000, shows this month's calls, sent only when changed; row and body types; spec for valid, invalid, cleared, unchanged and failed save — src/app/pages/platform-dashboard/components/platform-business-dialog/**, src/app/core/services/platform-admin.service.ts
+- [ ] A2b: Word the calls-left line of the AI windows for the whole business — the business wording when the answer's scope is business, keeping the old line otherwise; spec for both — src/app/core/utils/gemini-usage.util.ts, src/app/core/utils/gemini-usage.util.spec.ts
 - [ ] A3: Add the Hebrew words — the keys of UI/UX Notes — public/assets/data/dictionary.json
 - [ ] A4: Write the two short browser checks and run every check — `e2e/ui/797-1.spec.ts` (card shows) and `e2e/ui/797-2.spec.ts` (failed read shows the error line, tab still shows), both with `signInQa` and a screenshot; paste outputs under Execution Notes — e2e/ui/797-1.spec.ts, e2e/ui/797-2.spec.ts
 
@@ -144,7 +148,7 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - Project checks: log-query item; dictionary keys named above; no new Lucide icon, collection or `.c-*` class; no new file in a folder with a `breadcrumbs.md`.
 
 ## Out of Scope
-- Plan 796: the allowance rule, the counters, the platform route, the messages and the usage answer.
+- Plan 796: the allowance rule, the exempt invoice-scan list, the counters, the platform route, the messages and the usage answer.
 - The invoice import page works only through AI (a real dead end when the allowance is spent) — follow-up: manual invoice entry, pilot-readiness wave 2 (C-03).
 - Follow-ups A–E of plan 796 (import-page manual button, knowledge import message, retry button in the AI windows, per-day consumption view for the admin, relabelling the per-user number).
 - A warning before the allowance is spent, an e-mail to the owner, a progress bar.
