@@ -1404,6 +1404,21 @@
       ],
       "checkedHead": "475e91bc6165e45875ea9d1faa4026d3515fe70c"
     },
+    "805": {
+      "nnn": "805",
+      "round": 0,
+      "models": {},
+      "state": "skipped",
+      "reason": "depends on parked 809",
+      "freeDiskGb": 11,
+      "history": [
+        {
+          "at": "2026-12-02T12:26:14.331Z",
+          "state": "skipped",
+          "round": 0
+        }
+      ]
+    },
     "807": {
       "nnn": "807",
       "title": "Lists in popups grow the popup and scroll with arrows, and the quick edit averages marked suppliers",
@@ -1615,6 +1630,118 @@
       "resetToBase": "0666056f6eaffaf9a14bdd825c4817a85791a3d4",
       "resetFrom": "ffb5fd2b9ad826f07b4e421e4b13ab24c319b589",
       "checkedHead": "3bec8d418226dff466085eabdf16ece51812245b"
+    },
+    "809": {
+      "nnn": "809",
+      "title": "Quick edit asks before changing supplier prices when you leave the box, shows five suppliers at a time, and locks the price on the average",
+      "branch": "feat/809-quick-edit-confirm-on",
+      "state": "parked",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-02T12:06:48.998Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-02T12:25:44.463Z"
+        }
+      },
+      "humanItems": [
+        "any page with a disabled button · hover it, or tap it on a phone · a tooltip says why it cannot be used —",
+        "any form with a dropdown on a field near the bottom of the screen · open the dropdown · the page scrolls down a little and the whole list shows right under the field, as wide as the field; nothing opens above the field or to its side",
+        "Quick edit: mark one supplier, change its price, click outside the box · asked right away; mark two, same ·"
+      ],
+      "history": [
+        {
+          "at": "2026-12-02T12:06:48.742Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T12:06:49.000Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T12:20:26.806Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T12:20:27.095Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T12:20:27.348Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T12:25:18.384Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T12:25:44.468Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T12:26:13.244Z",
+          "state": "parked",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 11,
+      "sha": "1c7a984747013656089b7833913329efbc83186f",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 814.9,
+          "tokens": {
+            "input": 1815484,
+            "output": 26020
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 25.1,
+          "tokens": {
+            "input": 72150,
+            "output": 1977
+          },
+          "exit": 0
+        }
+      ],
+      "uiCards": [
+        {
+          "card": "`e2e/ui/809-1.spec.ts`: phone 390×700, quick-edit popup with 24 suppliers → open «ספק» → at most 5 options are",
+          "status": "unchecked",
+          "via": "none",
+          "page": "",
+          "screenshots": [],
+          "round": 0
+        },
+        {
+          "card": "`e2e/ui/809-2.spec.ts`: desktop, quick edit for a product with suppliers 7 and 5, no chip marked → the price box",
+          "status": "unchecked",
+          "via": "none",
+          "page": "",
+          "screenshots": [],
+          "round": 0
+        }
+      ],
+      "reason": "the plan stopped with an error: EPERM, Permission denied: \\\\?\\C:\\coding projects\\Cursor\\foodvibe1.0-orch-review-cleanup-w1-809 '\\\\?\\C:\\coding projects\\Cursor\\foodvibe1.0-orch-review-cleanup-w1-809'"
     }
   },
   "notes": [
@@ -2042,12 +2169,41 @@
     {
       "at": "2026-12-02T10:56:53.912Z",
       "text": "make this a default? app-scroll-area carries its own chevron-up and chevron-down icon provider, so every popup shows the arrows in app and specs — reverse: remove the providers entry in scroll-area.component.ts and provid (trigger: destructive-action) — reply: default yes run-destructive-action"
+    },
+    {
+      "at": "2026-12-02T12:04:07.429Z",
+      "plan": "809",
+      "text": "decided without the Human: plan file copied: plans/809-quick-edit-confirm-on-leave-five-rows-locked-average.plan.md was on main but not on orch/cleanup-w1: the run copied it there (one commit) instead of asking"
+    },
+    {
+      "at": "2026-12-02T12:06:48.498Z",
+      "plan": "809",
+      "text": "the folder foodVibe1.0-orch-cleanup-w1-809 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-02T12:20:23.995Z",
+      "plan": "809",
+      "text": "builder left undone (round 0): e2e/ui/809-1.spec.ts: written, not run; e2e/ui/809-2.spec.ts: written, not run"
+    },
+    {
+      "at": "2026-12-02T12:20:26.972Z",
+      "plan": "809",
+      "text": "[ui] `e2e/ui/809-1.spec.ts`: phone 390×700, quick-edit popup with 24 suppliers → open «ספק» → at most 5 options are: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-02T12:20:27.218Z",
+      "plan": "809",
+      "text": "[ui] `e2e/ui/809-2.spec.ts`: desktop, quick edit for a product with suppliers 7 and 5, no chip marked → the price box: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-02T12:26:14.671Z",
+      "text": "wave 1 parked 809 — skipped 805; 0 later plan(s) go on"
     }
   ],
-  "attempts": 7,
+  "attempts": 8,
   "phase": "finished",
-  "freeDiskGb": 10.7,
-  "updatedAt": "2026-12-02T10:56:56.356Z",
+  "freeDiskGb": 11,
+  "updatedAt": "2026-12-02T12:26:19.341Z",
   "selfDecided": [
     {
       "plan": "779",
@@ -2144,6 +2300,14 @@
       "why": "the plan was saved after the run branch was cut",
       "undo": "nothing to undo: the same file as on main",
       "at": "2026-12-02T09:20:09.763Z"
+    },
+    {
+      "plan": "809",
+      "kind": "plan file copied",
+      "what": "plans/809-quick-edit-confirm-on-leave-five-rows-locked-average.plan.md was on main but not on orch/cleanup-w1: the run copied it there (one commit) instead of asking",
+      "why": "the plan was saved after the run branch was cut",
+      "undo": "nothing to undo: the same file as on main",
+      "at": "2026-12-02T12:04:06.947Z"
     }
   ],
   "decisions": [
@@ -3238,21 +3402,79 @@
       "confidence": null,
       "rec": "",
       "why": ""
+    },
+    {
+      "id": "D85",
+      "plan": "809",
+      "type": "behaviour",
+      "text": "behaviour: Enter in the price box now leaves the box first (asking if the price changed), then saves; if the answer is no, it does not save — reverse: restore the old (keydown.enter) handler that calls onSave() directly",
+      "alsoFrom": [],
+      "attempt": 8,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D86",
+      "plan": "809",
+      "type": "behaviour",
+      "text": "behaviour: the confirm wording is two keys, confirm_price_one_marked and confirm_price_all_marked (the second rewritten from \"save\" to \"change\"), because the confirm modal takes no parameters — reverse: restore the old wording and use one key",
+      "alsoFrom": [],
+      "attempt": 8,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D87",
+      "plan": "809",
+      "type": "behaviour",
+      "text": "behaviour: Save does nothing while the price question is open, so a click on Save during the blur question is ignored — reverse: remove the isAskingPrice_ guard in onSave()",
+      "alsoFrom": [],
+      "attempt": 8,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D88",
+      "plan": "809",
+      "type": "behaviour",
+      "text": "behaviour: a product whose suppliers have no price keeps the editable general-price box, and an unpriced supplier counts as no price (the average uses only suppliers with a price above 0) — reverse: drop the pricedSupplierPrices_ filter",
+      "alsoFrom": [],
+      "attempt": 8,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D89",
+      "plan": "809",
+      "type": "behaviour",
+      "text": "behaviour: 5 rows is fixed at 40px per row (200px), so a long wrapped supplier name makes its row taller than 40px and fewer than 5 rows may show — reverse: set maxRows to null or measure the real row height",
+      "alsoFrom": [],
+      "attempt": 8,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
     }
   ],
-  "finishedAt": "2026-12-02T10:56:56.352Z",
+  "finishedAt": "2026-12-02T12:26:19.331Z",
   "stops": [
     {
       "at": "2026-12-02T08:47:10.595Z",
       "reason": "final gate failed: pnpm run test:ci — Chrome Headless 158.0.0.0 (Windows 10): Executed 1424 of 3460 (1 FAILED) DISCONNECTED (1 min 31.43 secs / 1 min 4.222 secs) / Chrome Headless 158.0.0.0 (Windows 10) StockCountComponent plan 651 (d) the unit dropdown ends with the add-unit option, which opens the creator and selects the new unit FAILED / Error: Timeout - Async function did not complete within 5000ms (set by jasmine.DEFAULT_TIMEOUT_INTERVAL) — no plan in this run changed the failing files — may be this machine (try the same command on the run's base commit)",
       "attempt": 6
     }
-  ],
-  "finalGate": {
-    "ok": true,
-    "command": null,
-    "at": "2026-12-02T10:56:56.355Z",
-    "attempt": 1,
-    "blamed": []
-  }
+  ]
 }
