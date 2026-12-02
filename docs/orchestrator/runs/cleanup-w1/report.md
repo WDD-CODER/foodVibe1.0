@@ -1,14 +1,12 @@
 # Orchestrator run cleanup-w1
 
-Run branch: `orch/cleanup-w1` (from `origin/main` at bbad7a4) · started 2026-11-30T17:08:39.598Z · finished 2026-12-01T16:02:59.260Z
-Result: 7 merged, 0 parked, skipped or left out, 7 in the run (counted from git and status.json).
-`main` untouched: NO — origin/main is ea667c9.
-
-Final gate: ok (attempt 1)
+Run branch: `orch/cleanup-w1` (from `origin/main` at bbad7a4) · started 2026-11-30T17:08:39.598Z · finished 2026-12-02T08:04:56.806Z
+Result: 7 merged, 1 parked, skipped or left out, 8 in the run (counted from git and status.json).
+`main` untouched: NO — origin/main is 79ce694.
 
 ## Decided without you
 
-10 decision(s) the run made itself. Read them before `merge it`; each says how to undo it.
+11 decision(s) the run made itself. Read them before `merge it`; each says how to undo it.
 
 ### Questions up front (4)
 
@@ -43,12 +41,15 @@ Final gate: ok (attempt 1)
   - why: technical: the judgment-tier builder already failed — INV-1: no third builder, parked for the Human
   - undo: replan it, or answer with a new approach and relaunch the run — the work is kept on park/cleanup-w1-781
 
-### Written a different way (2)
+### Written a different way (3)
 
 - plan 785 · plan file copied: plans/785-wave-one-validation-fixes.plan.md was on main but not on orch/cleanup-w1: the run copied it there (one commit) instead of asking
   - why: the plan was saved after the run branch was cut
   - undo: nothing to undo: the same file as on main
 - plan 787 · plan file copied: plans/787-quick-edit-own-suppliers-and-scroll.plan.md was on main but not on orch/cleanup-w1: the run copied it there (one commit) instead of asking
+  - why: the plan was saved after the run branch was cut
+  - undo: nothing to undo: the same file as on main
+- plan 804 · plan file copied: plans/804-dropdowns-close-outside-quick-edit-multi-mark.plan.md was on main but not on orch/cleanup-w1: the run copied it there (one commit) instead of asking
   - why: the plan was saved after the run branch was cut
   - undo: nothing to undo: the same file as on main
 
@@ -63,11 +64,12 @@ Final gate: ok (attempt 1)
 | 783 Every popup and panel knows when it holds changes, and the last two line removals get an undo | merged | 0 | build | 44f4f5e |  |
 | 785 Wave one validation fixes: add from the count search, cost box on phones, undo icon, metadata asks before leaving | merged | 0 | build | 20663b6 |  |
 | 787 Quick edit shows only the product's suppliers and scrolls on phones | merged | 0 | build | 29d1f34 |  |
+| 804 Dropdowns close on an outside click, and the quick edit prices every marked supplier | parked | 0 | build |  | the plan stopped with an error: EPERM, Permission denied: \\?\C:\coding projects\Cursor\foodVibe1.0-orch-review-cleanup-w1-804 '\\?\C:\coding projects\Cursor\foodVibe1.0-orch-review-cleanup-w1-804' |
 
 ## Scorecard
 
-- Wall: 1373.5 min · gate passes: 11 · asks raised mid-run: 4
-- Minutes per state (summed over plans): parked 557.2 · queued 438.7 · building 214.2 · gate 84.2 · fixing 47.2 · checking 28.8 · merging 5.7 · asking 5.1
+- Wall: 2336.2 min · gate passes: 12 · asks raised mid-run: 4
+- Minutes per state (summed over plans): parked 557.2 · queued 438.7 · building 230.5 · gate 93.2 · fixing 47.2 · checking 29.4 · merging 5.7 · asking 5.1
 - Checks left out (cached, skipped, not run, same tree): 0, about 0 min saved
 
 ## App errors since the run started
@@ -76,6 +78,12 @@ Command (from the main folder): `node scripts/log-query.mjs --since=2026-11-30T1
 Exit code: 0
 
 ```text
+2026-12-02T04:37:52.967Z error client crud.products.hydrate_error 3319d75b-29aa-4194-bcdd-bc8bc616eba8 - Failed to load products {"err":{"headers":{"headers":{},"normalizedNames":{},"lazyUpdate":null},"status":500,"statusText":"Internal Server Error","url":"http://localhost:3002/api/v1/data/products","ok":false,"name":"HttpErrorResponse","message":"Http failure response for http://localhost:3002/api/v1/data/products: 500 Inte...
+2026-12-02T04:37:52.964Z error client http.error 3319d75b-29aa-4194-bcdd-bc8bc616eba8 - HTTP 500 {"method":"GET","url":"http://localhost:3002/api/v1/data/products","status":500}
+2026-12-02T04:37:49.954Z error client crud.entity.hydrate_error 3319d75b-29aa-4194-bcdd-bc8bc616eba8 - Failed to load suppliers {"err":{"headers":{"headers":{},"normalizedNames":{},"lazyUpdate":null},"status":500,"statusText":"Internal Server Error","url":"http://localhost:3002/api/v1/data/suppliers","ok":false,"name":"HttpErrorResponse","message":"Http failure response for http://localhost:3002/api/v1/data/suppliers: 500 In...
+2026-12-02T04:37:49.942Z error client http.error 3319d75b-29aa-4194-bcdd-bc8bc616eba8 - HTTP 500 {"method":"GET","url":"http://localhost:3002/api/v1/data/suppliers","status":500}
+2026-12-02T04:37:33.144Z error client crud.recipes.hydrate_error dev-guest - Failed to load recipes {"err":{"headers":{"headers":{},"normalizedNames":{},"lazyUpdate":null},"status":0,"statusText":"Unknown Error","url":"http://localhost:3002/api/v1/data/recipes","ok":false,"name":"HttpErrorResponse","message":"Http failure response for http://localhost:3002/api/v1/data/recipes: 0 Unknown Error","er...
+2026-12-02T04:37:33.101Z error client crud.products.hydrate_error dev-guest - Failed to load products {"err":{"headers":{"headers":{},"normalizedNames":{},"lazyUpdate":null},"status":0,"statusText":"Unknown Error","url":"http://localhost:3002/api/v1/data/products","ok":false,"name":"HttpErrorResponse","message":"Http failure response for http://localhost:3002/api/v1/data/products: 0 Unknown Error","...
 2026-12-01T14:27:59.839Z error client crud.products.hydrate_error 3319d75b-29aa-4194-bcdd-bc8bc616eba8 - Failed to load products {"err":{"headers":{"headers":{},"normalizedNames":{},"lazyUpdate":null},"status":500,"statusText":"Internal Server Error","url":"http://localhost:3002/api/v1/data/products","ok":false,"name":"HttpErrorResponse","message":"Http failure response for http://localhost:3002/api/v1/data/products: 500 Inte...
 2026-12-01T14:27:59.836Z error client http.error 3319d75b-29aa-4194-bcdd-bc8bc616eba8 - HTTP 500 {"method":"GET","url":"http://localhost:3002/api/v1/data/products","status":500}
 2026-12-01T14:27:29.976Z error client crud.products.hydrate_error 3319d75b-29aa-4194-bcdd-bc8bc616eba8 - Failed to load products {"err":{"headers":{"headers":{},"normalizedNames":{},"lazyUpdate":null},"status":500,"statusText":"Internal Server Error","url":"http://localhost:3002/api/v1/data/products","ok":false,"name":"HttpErrorResponse","message":"Http failure response for http://localhost:3002/api/v1/data/products: 500 Inte...
@@ -90,13 +98,7 @@ Exit code: 0
 2026-12-01T10:00:19.353Z error client error.unhandled dev-guest - NG0950: Input is required but no value is available yet. Find more at https://angular.dev/errors/NG0950 {"stack":"Error: NG0950: Input is required but no value is available yet. Find more at https://angular.dev/errors/NG0950\n    at _QuickEditProductPanelComponent.inputValueFn [as product] (http://localhost:4202/@fs/C:/coding%20projects/Cursor/foodVibe1.0-wt-2/.angular/cache/19.2.23/foodVibe1.0/vite/d...
 2026-12-01T10:00:19.268Z error client error.unhandled dev-guest - NG0950: Input is required but no value is available yet. Find more at https://angular.dev/errors/NG0950 {"stack":"Error: NG0950: Input is required but no value is available yet. Find more at https://angular.dev/errors/NG0950\n    at _QuickEditProductPanelComponent.inputValueFn [as product] (http://localhost:4202/@fs/C:/coding%20projects/Cursor/foodVibe1.0-wt-2/.angular/cache/19.2.23/foodVibe1.0/vite/d...
 2026-12-01T10:00:18.721Z error client error.unhandled dev-guest - NG0950: Input is required but no value is available yet. Find more at https://angular.dev/errors/NG0950 {"stack":"Error: NG0950: Input is required but no value is available yet. Find more at https://angular.dev/errors/NG0950\n    at _QuickEditProductPanelComponent.inputValueFn [as product] (http://localhost:4202/@fs/C:/coding%20projects/Cursor/foodVibe1.0-wt-2/.angular/cache/19.2.23/foodVibe1.0/vite/d...
-2026-12-01T10:00:18.706Z error client error.unhandled dev-guest - NG0950: Input is required but no value is available yet. Find more at https://angular.dev/errors/NG0950 {"stack":"Error: NG0950: Input is required but no value is available yet. Find more at https://angular.dev/errors/NG0950\n    at _QuickEditProductPanelComponent.inputValueFn [as product] (http://localhost:4202/@fs/C:/coding%20projects/Cursor/foodVibe1.0-wt-2/.angular/cache/19.2.23/foodVibe1.0/vite/d...
-2026-12-01T10:00:17.359Z error client error.unhandled dev-guest - NG0950: Input is required but no value is available yet. Find more at https://angular.dev/errors/NG0950 {"stack":"Error: NG0950: Input is required but no value is available yet. Find more at https://angular.dev/errors/NG0950\n    at _QuickEditProductPanelComponent.inputValueFn [as product] (http://localhost:4202/@fs/C:/coding%20projects/Cursor/foodVibe1.0-wt-2/.angular/cache/19.2.23/foodVibe1.0/vite/d...
-2026-12-01T10:00:12.078Z error client error.unhandled dev-guest - NG0950: Input is required but no value is available yet. Find more at https://angular.dev/errors/NG0950 {"stack":"Error: NG0950: Input is required but no value is available yet. Find more at https://angular.dev/errors/NG0950\n    at _QuickEditProductPanelComponent.inputValueFn [as product] (http://localhost:4202/@fs/C:/coding%20projects/Cursor/foodVibe1.0-wt-2/.angular/cache/19.2.23/foodVibe1.0/vite/d...
-2026-12-01T10:00:11.560Z error client error.unhandled dev-guest - NG0950: Input is required but no value is available yet. Find more at https://angular.dev/errors/NG0950 {"stack":"Error: NG0950: Input is required but no value is available yet. Find more at https://angular.dev/errors/NG0950\n    at _QuickEditProductPanelComponent.inputValueFn [as product] (http://localhost:4202/@fs/C:/coding%20projects/Cursor/foodVibe1.0-wt-2/.angular/cache/19.2.23/foodVibe1.0/vite/d...
-2026-12-01T10:00:10.775Z error client error.unhandled dev-guest - NG0950: Input is required but no value is available yet. Find more at https://angular.dev/errors/NG0950 {"stack":"Error: NG0950: Input is required but no value is available yet. Find more at https://angular.dev/errors/NG0950\n    at _QuickEditProductPanelComponent.inputValueFn [as product] (http://localhost:4202/@fs/C:/coding%20projects/Cursor/foodVibe1.0-wt-2/.angular/cache/19.2.23/foodVibe1.0/vite/d...
-2026-12-01T10:00:07.576Z error client error.unhandled dev-guest - NG0950: Input is required but no value is available yet. Find more at https://angular.dev/errors/NG0950 {"stack":"Error: NG0950: Input is required but no value is available yet. Find more at https://angular.dev/errors/NG0950\n    at _QuickEditProductPanelComponent.inputValueFn [as product] (http://localhost:4202/@fs/C:/coding%20projects/Cursor/foodVibe1.0-wt-2/.angular/cache/19.2.23/foodVibe1.0/vite/d...
-… 10 more line(s)
+… 16 more line(s)
 ```
 
 ## Decisions
@@ -173,6 +175,10 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - D66 · 787 · none · removes: the «all» chip and the locked price box with its 'pick a supplier first' reason on products with 2+ suppliers — reverse: restore priceLocked_ and the radio row
 - D67 · 787 · none · seen: src/app/pages/inventory/components/product-form/supplier-prices/supplier-prices.util.ts:46 — saving on the product page drops the general price when the product has suppliers, so a general price saved in the quick edit is lost there; if every supplier is unpriced the product ends up with no price
 - D68 · 787 · none · seen: src/app/shared/chip-search-dropdown/chip-search-dropdown.component.ts:30 — marked deprecated with 'Do not add new users' (ADR 0025), but this plan asked to reuse it, so the quick edit is now a second user; docs/brain/component-families.md still names only the product form
+- D69 · 804 · none · behaviour: the click-outside directive now fires on pointerdown instead of click, so every page that uses it (about 20 call sites) closes on press, not on release — reverse: switch the listener in click-out-side.ts back to click
+- D70 · 804 · none · behaviour: search-combobox and client-picker closeOnOutsideClick now default to true so every dropdown closes on an outside press — reverse: set the defaults back to false
+- D71 · 804 · none · behaviour: the supplier search input width is the longer of the typed text and the placeholder, in ch units, capped at the panel width — reverse: restore flex: 1 and min-width: 6rem in chip-search-dropdown.component.scss
+- D72 · 804 · none · seen: the 804-1 and 804-2 selectors (.warning-badge, the base-unit field lookup, app-header click) are unverified because the specs were not run; the browser run may need selector fixes
 
 ## Run notes
 
@@ -245,6 +251,9 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - 787: the folder foodVibe1.0-orch-cleanup-w1-787 was installed (root, scripts, server)
 - 787: builder left undone (round 0): 787-1: written, not run; 787-2: written, not run
 - FINAL: same tree as plan 787's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch
+- 804: decided without the Human: plan file copied: plans/804-dropdowns-close-outside-quick-edit-multi-mark.plan.md was on main but not on orch/cleanup-w1: the run copied it there (one commit) instead of asking
+- 804: the folder foodVibe1.0-orch-cleanup-w1-804 was installed (root, scripts, server)
+- 804: builder left undone (round 0): [ui] 804-1: written, not run; [ui] 804-2: written, not run; [human] quick edit and dropdown checks left for the Human
 
 ## Models per agent
 
@@ -262,6 +271,8 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - 785 reviewer: sonnet
 - 787 builder: sonnet
 - 787 reviewer: sonnet
+- 804 builder: sonnet
+- 804 reviewer: sonnet
 
 ## What only the Human can do
 
@@ -307,6 +318,7 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 35. 787 Quick edit shows only the product's suppliers and scrolls on phones: Phone width: open a product's quick edit (popup and inline in a recipe row) · the body scrolls and Save is
 36. 787 Quick edit shows only the product's suppliers and scrolls on phones: any form with a dropdown on a field near the bottom of the screen · open the dropdown · the page scrolls down a little and the whole list shows right under the field, as wide as the field; nothing opens above the field or to its side
 
+- Decide on 804: the plan stopped with an error: EPERM, Permission denied: \\?\C:\coding projects\Cursor\foodVibe1.0-orch-review-cleanup-w1-804 '\\?\C:\coding projects\Cursor\foodVibe1.0-orch-review-cleanup-w1-804'
 - Review and merge the run branch (PowerShell, one line each):
 
 ```powershell
@@ -316,4 +328,4 @@ gh pr create --base main --head orch/cleanup-w1 --title "Orchestrator run cleanu
 
 Context added by learning: 3.8k chars across 6 roles
 
-Trend (last 3 runs): ✗ per plan 0 → 0 → - · fix rounds per plan 1 → 0 → 0.14 · parked 0 → 0 → 0
+Trend (last 3 runs): ✗ per plan 0 → 0 → - · fix rounds per plan 1 → 0 → 0.13 · parked 0 → 0 → 1

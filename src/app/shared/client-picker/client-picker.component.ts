@@ -54,7 +54,7 @@ export class ClientPickerComponent {
   readonly inputId = input('client-pick')
   readonly variant = input<'box' | 'plain'>('box')
   /** A click outside the search box closes its list and emits `outsideClick` (a page-owned popover). */
-  readonly closeOnOutsideClick = input(false)
+  readonly closeOnOutsideClick = input(true)
   /** Plan 551: false hides the add row (a merge target is always an existing client). */
   readonly allowAdd = input(true)
   /** Plan 551: client ids left out of the list (the client being merged). */

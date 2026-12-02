@@ -877,17 +877,19 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 ### Plan 796 — A monthly AI allowance per business that renews, set by the platform admin
 
 - [ ] A1: Give every business a monthly AI number with a default of 300 that both sides read
-- [ ] A2: Count AI calls against the business each month and refuse the next one before the model is called
-- [ ] A3: Prove the counting and the switch-over with tests
+- [ ] A2: Count regular AI calls against the business each month and refuse the next one before the model is called, leaving invoice scans out
+- [ ] A3: Prove the counting, the scan separation and the switch-over with tests
 - [ ] A4: Let the platform admin set each business's monthly number and read it back
-- [ ] A5: Tell everybody in the business how many calls are left and show the right message when they run out
+- [ ] A5: Show the right message when the regular calls run out
 
-### Plan 797 — The owner sees what is left of the AI month, the platform admin sets it per business
+### Plan 797 — The owner sees what is left of the AI month and the scans, the platform admin sets both per business
 
-- [ ] A1: Show the owner this month's AI use and renewal date in Settings
-- [ ] A2: Add the monthly AI number to the platform business dialog
-- [ ] A3: Add the Hebrew words
-- [ ] A4: Write the two short browser checks and run every check
+- [ ] A1: Show the owner this month's AI calls and invoice scans in Settings
+- [ ] A2: Word the calls-left line of the AI windows for the whole business
+- [ ] A3: Add the monthly AI calls number and the invoice-scan allowance (tick for unlimited, or a number) to the platform business dialog
+- [ ] A4: Let the platform admin download scans and their tokens per month
+- [ ] A5: Add the Hebrew words
+- [ ] A6: Write the short browser check and run every check
 
 ### Plan 790 — Forgot-password and set-new-password screens
 
@@ -939,3 +941,35 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 ### Plan 792 — A "sign out of all devices" button for every signed-in person
 
 - [ ] A1: Add a sign out of all devices button to the header and the phone profile menu
+
+### Plan 803 — Invoice scans get their own monthly allowance per business, counted apart for pricing
+
+- [ ] A1: Give every business an optional monthly invoice-scan number where "no number" means unlimited
+- [ ] A2: Count every invoice scan per business per month and refuse one only when a number is set and used up
+- [ ] A3: Let the platform admin set the scan number and read this month's scans and scan tokens
+- [ ] A4: Let the platform admin see scans and their tokens apart from regular calls, per business per month
+- [ ] A5: Prove it with tests
+- [ ] A6: Show three different toasts for the three refusals
+
+### Plan 804 — Dropdowns close on an outside click, and the quick edit prices every marked supplier
+
+- [ ] A1: Make every dropdown close on a click outside it, also inside popups
+- [ ] A2: Let the quick edit mark several suppliers and save the price to all of them
+- [ ] A3: Make the supplier search field as wide as its text
+
+### Plan 805 — A product's price is the average of its suppliers unless a supplier is chosen, and planning can choose
+
+- [ ] A1: Change the one price rule to average the suppliers unless some are chosen, and keep cheapest for orders
+- [ ] A2: Show the average label wherever a price is an average
+- [ ] A3: Let event planning choose average or a specific supplier per product
+
+### Plan 806 — Orders go to the few suppliers a kitchen actually uses, not the cheapest per product
+
+- [ ] A1: Hold a short design round with Dandan and rewrite this plan with its real sub-tasks
+
+### Plan 807 — Lists in popups grow the popup and scroll with arrows, and the quick edit averages marked suppliers
+
+- [ ] A1: Make popups grow to hold an open list and scroll with the app's arrows instead of a scroll bar
+- [ ] A2: Show the average of marked suppliers and ask before one price overwrites several
+- [ ] A3: Make the supplier field look and sit like the category field
+- [ ] A4: Record the no-scroll-bar rule as a default and extend the dropdown default for popups
