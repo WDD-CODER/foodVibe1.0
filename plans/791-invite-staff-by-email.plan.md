@@ -39,7 +39,7 @@ at once.
 - [auto] `node scripts/log-query.mjs --since=plan-start --level=error` → no entries
 - [ui] Open `/settings?tab=team` as the QA owner, press the invite button → the text "שלח הזמנה" is on the page (`e2e/ui/791-1.spec.ts`)
 - [human] The owner invites a real email address from the team tab: the toast says "ההזמנה נשלחה", a row with the email and the text "הוזמן, עדיין לא הצטרף" appears, and the email arrives with a link (opening the link needs plan 802; sending needs the mail key from plan 789 set on the host)
-- [human] The owner presses resend on that row, then cancel and confirms; the row disappears and the earlier link no longer works (checked once plan 802 is merged)
+- [human] The owner presses resend on that row, then cancel and confirms; the row disappears and the earlier link no longer works (checked together with the join page, which is the later plan 802)
 - [human] The owner removes a staff member added with "add without email"; the member's other signed-in browser asks for a sign-in again within 15 minutes; the team list no longer shows them
 - [human] the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page (the team tab's invite list when the invite request fails)
 - [human] the page with the delete button · press delete, then cancel · a confirmation appears and nothing is removed (cancel on an invite row in the team tab)
@@ -186,7 +186,7 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - Project checks: log-query check included; `breadcrumbs.md` listed for `server/`; dictionary append-only; no new Lucide icon (`send`, `x` are registered); reuse check filled; page recipe named; Hebrew RTL and logical CSS only.
 
 ## Out of Scope
-- Plan 802: the `/join/:token` page the email link opens, its route and the public-form page recipe. Until 802 is merged the emailed link has no page to open.
+- Plan 802: the `/join/:token` page the email link opens, its route and the public-form page recipe. It is built after this plan; before it exists the emailed link has no page to open.
 - Plan 792: the "sign out of all devices" button in the header and mobile profile menu (this plan only builds its server route and `signOutEverywhere`).
 - Follow-up: copy-the-link button for the owner; a purge job for old invites; choosing the person's access level at invite time.
 - Follow-up: ending an access token before its 15 minutes run out (the Human accepted the tail).
