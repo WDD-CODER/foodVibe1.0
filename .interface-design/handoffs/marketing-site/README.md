@@ -19,10 +19,7 @@ What is not part of the site:
 
 Every number, name and dish in the file is invented demo data.
 
-## Two ways to build it
+## Where it is built
 
-- **Inside this repository:** plans 810-814 under `plans/` build the site in a `site/` folder here.
-- **As its own project:** `standalone/` holds the same five plans rewritten for a project whose root is the site,
-  with the design file and a copy of the terms. Start at `standalone/START-HERE.md`.
-
-Use one set, not both.
+The site is its own project, not a folder of this repository (Human, 2026-12-02). `standalone/` holds the five
+plans written for that project, with this design file and a copy of the terms; start at `standalone/START-HERE.md`.

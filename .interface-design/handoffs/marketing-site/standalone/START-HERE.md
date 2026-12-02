@@ -63,5 +63,3 @@ Each depends on the one before it (`Depends-on:` in each file), so the run order
   `content/legal/terms.he.json` and rebuild. The terms page shows the version, so an old copy is visible.
 - The colours and fonts are a copy of the approved look. If the app's brand changes, `src/styles/tokens.css` in
   the site is updated by hand.
-- Plans 810-814 in the FoodVibe repository are the same work written for a `site/` folder inside the app's
-  repository. Use one set, not both.
