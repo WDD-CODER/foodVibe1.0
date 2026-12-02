@@ -42,7 +42,8 @@ test('807-2: two marked suppliers priced 7 and 5 show 6 and «ממוצע»', asy
     .click()
   await page.locator('.warning-badge').first().click()
 
-  const card = page.locator('.c-modal-card.quick-edit-product-modal')
+  // Desktop: the quick edit opens inline under the row (the popup is the phone form); the panel is the same.
+  const card = page.locator('app-quick-edit-product-panel')
   for (const s of SUPPLIERS) await card.locator('.c-chip--toggle', { hasText: s.nameHebrew }).click()
 
   await expect(card.locator('#qep-price')).toHaveValue('6')
