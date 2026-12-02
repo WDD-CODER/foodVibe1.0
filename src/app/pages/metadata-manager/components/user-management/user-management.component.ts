@@ -34,6 +34,12 @@ import { AI_ALLOWANCE_MAX, AI_DEFAULT_ALLOWANCE } from '@schemas/ai-allowance.sc
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class UserManagementComponent {
+  /** The made-up address of a staff member added without an email (server STAFF_EMAIL_DOMAIN) is never shown. */
+  shownEmail(user: AdminUser): string {
+    const email = user.email ?? ''
+    return email.endsWith('@staff.foodvibe.invalid') ? '' : email
+  }
+
   private userAdmin = inject(UserAdminService)
   private confirmModal = inject(ConfirmModalService)
   private userMsg = inject(UserMsgService)
