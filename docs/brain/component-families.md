@@ -897,3 +897,11 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Pieces: set-platform-admin.js, parseArgs, planChange, applyChange.
 - When: the Human sets or clears the platform admin on a live database (runbook in `docs/security-go-live.md`); never a build step, never a route.
 - Known copies: none.
+
+### legacy-password-hash-count — the one-off script that counts old-format password hashes (plan 788)
+
+- Status: stable — plan 788
+- Use: `server/scripts/count-legacy-password-hashes.js` — a read-only operator script beside `set-platform-admin.js`: `--target` required, Atlas only with `--confirm-host`; it counts `users` still on the old password format and changes nothing.
+- Pieces: count-legacy-password-hashes.js.
+- When: the Human checks whether the legacy format can be rejected (runbook in `docs/security-go-live.md`); never a build step, never a route.
+- Known copies: none.
