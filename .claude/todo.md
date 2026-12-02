@@ -1117,3 +1117,9 @@ These are the plan's milestones. A Worker does them in order and ticks each one 
 - behaviour: the switch is per user (the Human said "a user's settings"), in the platform admin's users list beside the AI allowance; the default for everyone, the admin included, is off.
 - behaviour: the designer buttons stay visible and the server refuses with the toast (simplest; no flag sent to the browser).
 - behaviour: `callGemini` also refuses `imageOutput` without an explicit `imageAllowed: true`, as a second lock for any future caller.
+
+### Plan 809 — Quick edit asks before changing supplier prices when you leave the box, shows five suppliers at a time, and locks the price on the average
+
+- [ ] A1: Ask about supplier price changes when the user leaves the price box, not on Save
+- [ ] A2: Lock the price on the average of all suppliers when none is marked, with a reason
+- [ ] A3: Keep the quick-edit supplier list to five rows that scroll with the app's arrows
