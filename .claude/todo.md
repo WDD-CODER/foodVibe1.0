@@ -966,3 +966,10 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 ### Plan 806 — Orders go to the few suppliers a kitchen actually uses, not the cheapest per product
 
 - [ ] A1: Hold a short design round with Dandan and rewrite this plan with its real sub-tasks
+
+### Plan 807 — Lists in popups grow the popup and scroll with arrows, and the quick edit averages marked suppliers
+
+- [ ] A1: Make popups grow to hold an open list and scroll with the app's arrows instead of a scroll bar
+- [ ] A2: Show the average of marked suppliers and ask before one price overwrites several
+- [ ] A3: Make the supplier field look and sit like the category field
+- [ ] A4: Record the no-scroll-bar rule as a default and extend the dropdown default for popups

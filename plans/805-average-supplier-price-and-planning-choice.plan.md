@@ -1,7 +1,7 @@
 # Plan 805 — A product's price is the average of its suppliers unless a supplier is chosen, and planning can choose
 
 Status: draft
-Depends-on: 804
+Depends-on: 807
 Snapshot: c8218190
 
 ## Problem Statement
@@ -142,9 +142,8 @@ line or file this plan names was removed, renamed or rewritten).
 - [ ] Recipe cost, the recipe row, the product list/form price, the quick edit and the event plan use the new rule.
 - [ ] Wherever a price shows with `basis: 'average'`, the label «ממוצע» shows beside it (recipe row, quick edit
   popup and inline, pricing meter).
-- [ ] Quick edit: no chip marked → the box shows the average of all suppliers, labelled; several marked → the average
-  of the marked ones, labelled (replaces 804's empty «מחירים שונים» box); typing a price still writes it to every
-  marked supplier.
+- [ ] Quick edit: no chip marked → the box shows the average of all suppliers, labelled. (Several marked → average of
+  the marked ones with a confirm before overwriting is done by plan 807; reuse its `price_average` key.)
 - [ ] Event planning: per product, a choice «ממוצע» (default) or a specific supplier, stored on the event (extend
   `supplierMoves` / the event schema; old events without it read as «ממוצע»); the planned cost follows it.
 - [ ] An ADR in `docs/brain/decisions/` records the price rule change (cheapest → average for costing; cheapest kept for orders).
