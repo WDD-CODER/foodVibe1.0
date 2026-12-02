@@ -95,4 +95,12 @@ describe('AiModelManagerComponent (plan 714)', () => {
     expect(onDrop).toHaveBeenCalledOnceWith(event)
     expect(names()).toEqual(['model-b', 'model-c', 'model-a'])
   })
+
+  it('the down arrow on the first model grip moves it to the second place (plan 742)', () => {
+    expect(names()).toEqual(['model-a', 'model-b', 'model-c'])
+    const grip = host().querySelector('.mm-model-row .model-grip') as HTMLElement
+    grip.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }))
+    fixture.detectChanges()
+    expect(names()).toEqual(['model-b', 'model-a', 'model-c'])
+  })
 })

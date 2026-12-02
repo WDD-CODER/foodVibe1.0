@@ -11,6 +11,7 @@ import { BusinessService } from '@services/business.service'
 import { ModuleService } from '@services/module.service'
 import { PermissionService } from '@services/permission.service'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
+import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 import {
   ActivityLogService,
   ActivityEntry,
@@ -58,6 +59,7 @@ interface ActivityDayGroup {
     CommonModule,
     LucideAngularModule,
     TranslatePipe,
+    DisabledWhyDirective,
     ActivityValuePipe,
     ScrollIndicatorsDirective,
     PageHeaderComponent,

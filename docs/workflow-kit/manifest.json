@@ -4166,219 +4166,6 @@
       "notes": "Unit tests for the Style QA sign-in wrapper (bearer header on API requests only)."
     },
     {
-      "path": "scripts/lib/style-guard.mjs",
-      "tier": "project",
-      "action": "stay",
-      "params": [],
-      "refs": [
-        "scripts/styleqa/static-checks.mjs"
-      ],
-      "notes": "Plan 703: styleFindings — the style guard later style plans use as their [auto] check (stylesheet and template rules)."
-    },
-    {
-      "path": "scripts/test/style-guard.test.mjs",
-      "tier": "project",
-      "action": "stay",
-      "params": [],
-      "refs": [
-        "scripts/lib/style-guard.mjs"
-      ],
-      "notes": "Plan 703: fixture tests of the style guard."
-    },
-    {
-      "path": "scripts/test/style-703.test.mjs",
-      "tier": "project",
-      "action": "stay",
-      "params": [],
-      "refs": [
-        "scripts/lib/style-guard.mjs",
-        "src/styles.scss"
-      ],
-      "notes": "Plan 703: the catalog is clean, each new engine is defined once, and src/styles.scss is append-only above the plan marker."
-    },
-    {
-      "path": "scripts/lib/modal-guard.mjs",
-      "tier": "project",
-      "action": "stay",
-      "params": [],
-      "refs": [
-        "scripts/styleqa/static-checks.mjs"
-      ],
-      "notes": "Plan 720: modalFindings — finds bottom sheets, top sheets, [sheet] bindings and popup cards that turn scrolling off."
-    },
-    {
-      "path": "scripts/test/modal-guard.test.mjs",
-      "tier": "project",
-      "action": "stay",
-      "params": [],
-      "refs": [
-        "scripts/lib/modal-guard.mjs"
-      ],
-      "notes": "Plan 720: fixture tests of the modal guard."
-    },
-    {
-      "path": "scripts/test/style-720.test.mjs",
-      "tier": "project",
-      "action": "stay",
-      "params": [],
-      "refs": [
-        "scripts/lib/modal-guard.mjs",
-        "src/styles.scss"
-      ],
-      "notes": "Plan 720: the repo has no unlisted bottom sheet, the popup engines centre and scroll, and src/styles.scss is append-only above the plan marker."
-    },
-    {
-      "path": "scripts/test/style-704.test.mjs",
-      "tier": "project",
-      "action": "stay",
-      "params": [],
-      "refs": [
-        "scripts/lib/style-guard.mjs"
-      ],
-      "notes": "Plan 704: the menu library and the trash sit on the shared list page and pass the style guard."
-    },
-    {
-      "path": "scripts/test/style-705.test.mjs",
-      "tier": "project",
-      "action": "stay",
-      "params": [],
-      "refs": [
-        "scripts/lib/style-guard.mjs"
-      ],
-      "notes": "Plan 705: the bookings agenda, waiting list, table sheet and service lists sit on the shared rows and pass the style guard."
-    },
-    {
-      "path": "scripts/test/style-706.test.mjs",
-      "tier": "project",
-      "action": "stay",
-      "params": [],
-      "refs": [
-        "scripts/lib/style-guard.mjs"
-      ],
-      "notes": "Plan 706: the requests queue, its dialogs and the inbox sit on the shared frame, rows and fields and pass the style guard."
-    },
-    {
-      "path": "scripts/test/style-707.test.mjs",
-      "tier": "project",
-      "action": "stay",
-      "params": [],
-      "refs": [
-        "scripts/lib/style-guard.mjs"
-      ],
-      "notes": "Plan 707: clients, settings and knowledge sit on the shared rows, fields and empty states and pass the style guard."
-    },
-    {
-      "path": "scripts/test/style-708.test.mjs",
-      "tier": "project",
-      "action": "stay",
-      "params": [],
-      "refs": [
-        "scripts/lib/style-guard.mjs"
-      ],
-      "notes": "Plan 708: front desk settings, onboarding and the guest booking pages sit on the shared loader, empty state, card head and chips and pass the style guard."
-    },
-    {
-      "path": "scripts/test/style-709.test.mjs",
-      "tier": "project",
-      "action": "stay",
-      "params": [],
-      "refs": [
-        "scripts/lib/style-guard.mjs"
-      ],
-      "notes": "Plan 709: the dashboard tiles, card heads, activity feed, chips and empty states sit on the shared pieces and pass the style guard."
-    },
-    {
-      "path": "scripts/test/style-710.test.mjs",
-      "tier": "project",
-      "action": "stay",
-      "params": [],
-      "refs": [
-        "scripts/lib/style-guard.mjs"
-      ],
-      "notes": "Plan 710: the platform page, the diagnosis screens and the report sit on the shared tables, tiles, loader, empty state and header and pass the style guard."
-    },
-    {
-      "path": "scripts/test/style-712.test.mjs",
-      "tier": "project",
-      "action": "stay",
-      "params": [],
-      "refs": [
-        "scripts/lib/style-guard.mjs"
-      ],
-      "notes": "Plan 712: the product, equipment and supplier forms, the product import and the suppliers sub-nav sit on the shared frame, header, table and chips and pass the style guard."
-    },
-    {
-      "path": "scripts/test/style-711.test.mjs",
-      "tier": "project",
-      "action": "stay",
-      "params": [],
-      "refs": [
-        "scripts/lib/style-guard.mjs"
-      ],
-      "notes": "Plan 711: the product, equipment, supplier and stock-count lists sit on the shared rows, empty state, chips and popup sheet and pass the style guard."
-    },
-    {
-      "path": "scripts/test/style-715.test.mjs",
-      "tier": "project",
-      "action": "stay",
-      "params": [],
-      "refs": [
-        "scripts/lib/style-guard.mjs"
-      ],
-      "notes": "Plan 715: the recipe book and recipe builder sit on the shared empty state, panel, chips, buttons and tokens and pass the style guard."
-    },
-    {
-      "path": "scripts/test/style-716.test.mjs",
-      "tier": "project",
-      "action": "stay",
-      "params": [],
-      "refs": [
-        "scripts/lib/style-guard.mjs"
-      ],
-      "notes": "Plan 716: the cook view keeps its ink skin on tokens, the shared empty state and the four icon sizes, and passes the style guard."
-    },
-    {
-      "path": "scripts/test/style-718.test.mjs",
-      "tier": "project",
-      "action": "stay",
-      "params": [],
-      "refs": [
-        "scripts/lib/style-guard.mjs",
-        "scripts/lib/registry-families.mjs"
-      ],
-      "notes": "Plan 718: runs the style guard over every file plans 704–717 converged and checks the three new reuse-lint rules."
-    },
-    {
-      "path": "scripts/test/style-717.test.mjs",
-      "tier": "project",
-      "action": "stay",
-      "params": [],
-      "refs": [
-        "scripts/lib/style-guard.mjs"
-      ],
-      "notes": "Plan 717: the event-menu editor keeps its paper skin on tokens and uses the shared tab chips, panel, empty state and table, and passes the style guard."
-    },
-    {
-      "path": "scripts/test/style-714.test.mjs",
-      "tier": "project",
-      "action": "stay",
-      "params": [],
-      "refs": [
-        "scripts/lib/style-guard.mjs"
-      ],
-      "notes": "Plan 714: the metadata manager cards sit on the shared panel, head, rows, empty state and loader and pass the style guard."
-    },
-    {
-      "path": "scripts/test/style-713.test.mjs",
-      "tier": "project",
-      "action": "stay",
-      "params": [],
-      "refs": [
-        "scripts/lib/style-guard.mjs"
-      ],
-      "notes": "Plan 713: the menu and recipe popups sit on the shared popup frame, empty state and table and pass the style guard."
-    },
-    {
       "path": "scripts/test/breakpoints-no-literals.test.mjs",
       "tier": "project",
       "action": "stay",
@@ -4389,6 +4176,17 @@
         "src/app/core/utils/breakpoints.ts"
       ],
       "notes": "Plan 656 (default one-breakpoint-set): the three copies of the breakpoint names stay equal; no typed width in any @media or .ts file."
+    },
+    {
+      "path": "scripts/test/disabled-why-scss.test.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [
+        "src/styles.scss",
+        "src/app/shared/tooltip/disabled-why.directive.ts"
+      ],
+      "notes": "Plan 758 (default disabled-explains-why): a stylesheet that styles a control carrying appDisabledWhy gives the blocked state the same look as :disabled."
     },
     {
       "path": "scripts/test/plan-close.test.mjs",
@@ -4809,6 +4607,28 @@
       "notes": "Tests for the log-query plan-start and no-database fallbacks. Plan 517."
     },
     {
+      "path": "scripts/menu-fonts-catalog.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [
+        "shared/schemas/menu-design/menu-fonts.ts",
+        "shared/schemas/menu-design/google-hebrew-fonts.json",
+        "shared/schemas/menu-design/google-hebrew-fonts.generated.ts"
+      ],
+      "notes": "FoodVibe menu design: refreshes and checks (--check) the dated list of free Google fonts that write Hebrew. Run by hand. Plan 774."
+    },
+    {
+      "path": "scripts/test/menu-fonts-catalog.test.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [
+        "scripts/menu-fonts-catalog.mjs"
+      ],
+      "notes": "Tests for the menu font catalog script and its committed files. Plan 774."
+    },
+    {
       "path": "scripts/qa/evidence-server.mjs",
       "tier": "project",
       "action": "stay",
@@ -4897,6 +4717,14 @@
       "tier": "project",
       "action": "stay",
       "notes": "FoodVibe planning checks (kit paths.planChecks) that /plan's Architect + PM review adds; the FoodVibe-only lines of the PRD/HLD templates moved here at the kit 1.2.0 sync."
+    },
+    {
+      "path": "docs/agent/house-style.md",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "FoodVibe house rules (plan 739): page recipes and behaviour rules every page is built to. Project-owned content; the mechanism moves to the kit with plan 741."
     },
     {
       "params": [],
@@ -5001,6 +4829,30 @@
       "params": [],
       "refs": [],
       "notes": "Installed by kit-sync (.kit/install.json, managed, kit 1.7.1). Classified project/stay here so the kit-owned list stays as is (plan 497 scope); move it to core with kit-owned.json regenerated in a later kit-sync plan."
+    },
+    {
+      "path": ".claude/commands/orchestrate-lite.md",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "Installed by kit-sync (kit 3.11.0, /orchestrate-lite). Classified project/stay like .claude/commands/orchestrate.md."
+    },
+    {
+      "path": ".claude/references/lite-plan-template.md",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "Installed by kit-sync (kit 3.11.0, /orchestrate-lite). Classified project/stay like .claude/commands/orchestrate.md."
+    },
+    {
+      "path": "scripts/lib/lite-lane.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "Installed by kit-sync (kit 3.11.0, /orchestrate-lite). Classified project/stay like .claude/commands/orchestrate.md."
     },
     {
       "path": "docs/agent/agent-evals.md",
@@ -5171,12 +5023,20 @@
       "notes": "FoodVibe ADR 0032 (one user, more than one business: access grants, an active business, the consultant role; INV-1 amended; plan 631)."
     },
     {
-      "path": "docs/brain/decisions/0033-the-table-engine-decides.md",
+      "path": "docs/brain/decisions/0034-one-menu-template-and-engine-boundary.md",
       "tier": "project",
       "action": "stay",
       "params": [],
       "refs": [],
-      "notes": "FoodVibe ADR 0033 (the table engine decides: availability and table assignment are code, one unique index on tableHolds guards a table; INV-7; plan 662)."
+      "notes": "FoodVibe ADR 0034 (one menu template in shared/schemas/menu-design for browser and server; one menu engine boundary for outside callers; plan 764)."
+    },
+    {
+      "path": "docs/brain/decisions/0035-salary-lines-owner-only.md",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "FoodVibe ADR 0035 (per-employee pay lines are the owner's alone; everyone else gets server-computed totals; INV-1 amended; plan 722)."
     },
     {
       "path": "scripts/decision-log.mjs",
@@ -5281,38 +5141,6 @@
       "params": [],
       "refs": [],
       "notes": "Installed by kit-sync (.kit/install.json, managed, kit 3.9.0): the Adopt Check behind scope-check --adopt. Classified project/stay like the other kit-synced files."
-    },
-    {
-      "path": "scripts/lib/ask-advisor.mjs",
-      "tier": "project",
-      "action": "stay",
-      "params": [],
-      "refs": [],
-      "notes": "Installed by kit-sync (.kit/install.json, managed, kit 3.10.0): the advisor that answers a run's non-human asks. Classified project/stay like the other kit-synced files."
-    },
-    {
-      "path": "scripts/lib/builder-tests.mjs",
-      "tier": "project",
-      "action": "stay",
-      "params": [],
-      "refs": [],
-      "notes": "Installed by kit-sync (.kit/install.json, managed, kit 3.10.0): the builder's test-run helper. Classified project/stay like the other kit-synced files."
-    },
-    {
-      "path": "scripts/lib/heavy-lock.mjs",
-      "tier": "project",
-      "action": "stay",
-      "params": [],
-      "refs": [],
-      "notes": "Installed by kit-sync (.kit/install.json, managed, kit 3.10.0): the heavy-job lock helper. Classified project/stay like the other kit-synced files."
-    },
-    {
-      "path": "scripts/lib/staged-claude.mjs",
-      "tier": "project",
-      "action": "stay",
-      "params": [],
-      "refs": [],
-      "notes": "Installed by kit-sync (.kit/install.json, managed, kit 3.10.0): staged Claude settings for the run's headless calls. Classified project/stay like the other kit-synced files."
     },
     {
       "path": "scripts/local-ci.mjs",
@@ -6247,6 +6075,38 @@
       "notes": "Installed by kit-sync (.kit/install.json, managed, kit 2.1.0). Classified project/stay here so the kit-owned list stays as is."
     },
     {
+      "path": "scripts/lib/ask-advisor.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "Installed by kit-sync (.kit/install.json, managed, kit 3.10.1). Classified project/stay here so the kit-owned list stays as is."
+    },
+    {
+      "path": "scripts/lib/builder-tests.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "Installed by kit-sync (.kit/install.json, managed, kit 3.10.1). Classified project/stay here so the kit-owned list stays as is."
+    },
+    {
+      "path": "scripts/lib/heavy-lock.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "Installed by kit-sync (.kit/install.json, managed, kit 3.10.1). Classified project/stay here so the kit-owned list stays as is."
+    },
+    {
+      "path": "scripts/lib/staged-claude.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "Installed by kit-sync (.kit/install.json, managed, kit 3.10.1). Classified project/stay here so the kit-owned list stays as is."
+    },
+    {
       "path": "scripts/lib/run-live.mjs",
       "tier": "project",
       "action": "stay",
@@ -6285,6 +6145,14 @@
       "params": [],
       "refs": [],
       "notes": "Installed by kit-sync (.kit/install.json, managed, kit 2.1.0). Classified project/stay here so the kit-owned list stays as is."
+    },
+    {
+      "path": "scripts/run-asks-hook.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "Installed by kit-sync (.kit/install.json, managed, kit 3.11.1). Classified project/stay here so the kit-owned list stays as is."
     },
     {
       "path": "scripts/run-plans.mjs",
@@ -6661,6 +6529,227 @@
       "params": [],
       "refs": [],
       "notes": "Installed by kit-sync (.kit/install.json, kit 3.4.0). Classified project/stay here so the kit-owned list stays as is."
+    },
+    {
+      "path": "scripts/lib/style-guard.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [
+        "scripts/styleqa/static-checks.mjs"
+      ],
+      "notes": "Plan 703: styleFindings — the style guard later style plans use as their [auto] check (stylesheet and template rules)."
+    },
+    {
+      "path": "scripts/test/style-guard.test.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [
+        "scripts/lib/style-guard.mjs"
+      ],
+      "notes": "Plan 703: fixture tests of the style guard."
+    },
+    {
+      "path": "scripts/test/style-703.test.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [
+        "scripts/lib/style-guard.mjs",
+        "src/styles.scss"
+      ],
+      "notes": "Plan 703: the catalog is clean, each new engine is defined once, and src/styles.scss is append-only above the plan marker."
+    },
+    {
+      "path": "scripts/lib/modal-guard.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [
+        "scripts/styleqa/static-checks.mjs"
+      ],
+      "notes": "Plan 720: modalFindings — finds bottom sheets, top sheets, [sheet] bindings and popup cards that turn scrolling off."
+    },
+    {
+      "path": "scripts/test/modal-guard.test.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [
+        "scripts/lib/modal-guard.mjs"
+      ],
+      "notes": "Plan 720: fixture tests of the modal guard."
+    },
+    {
+      "path": "scripts/test/style-720.test.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [
+        "scripts/lib/modal-guard.mjs",
+        "src/styles.scss"
+      ],
+      "notes": "Plan 720: the repo has no unlisted bottom sheet, the popup engines centre and scroll, and src/styles.scss is append-only above the plan marker."
+    },
+    {
+      "path": "scripts/test/style-704.test.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [
+        "scripts/lib/style-guard.mjs"
+      ],
+      "notes": "Plan 704: the menu library and the trash sit on the shared list page and pass the style guard."
+    },
+    {
+      "path": "scripts/test/style-705.test.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [
+        "scripts/lib/style-guard.mjs"
+      ],
+      "notes": "Plan 705: the bookings agenda, waiting list, table sheet and service lists sit on the shared rows and pass the style guard."
+    },
+    {
+      "path": "scripts/test/style-706.test.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [
+        "scripts/lib/style-guard.mjs"
+      ],
+      "notes": "Plan 706: the requests queue, its dialogs and the inbox sit on the shared frame, rows and fields and pass the style guard."
+    },
+    {
+      "path": "scripts/test/style-707.test.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [
+        "scripts/lib/style-guard.mjs"
+      ],
+      "notes": "Plan 707: clients, settings and knowledge sit on the shared rows, fields and empty states and pass the style guard."
+    },
+    {
+      "path": "scripts/test/style-708.test.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [
+        "scripts/lib/style-guard.mjs"
+      ],
+      "notes": "Plan 708: front desk settings, onboarding and the guest booking pages sit on the shared loader, empty state, card head and chips and pass the style guard."
+    },
+    {
+      "path": "scripts/test/style-709.test.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [
+        "scripts/lib/style-guard.mjs"
+      ],
+      "notes": "Plan 709: the dashboard tiles, card heads, activity feed, chips and empty states sit on the shared pieces and pass the style guard."
+    },
+    {
+      "path": "scripts/test/style-710.test.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [
+        "scripts/lib/style-guard.mjs"
+      ],
+      "notes": "Plan 710: the platform page, the diagnosis screens and the report sit on the shared tables, tiles, loader, empty state and header and pass the style guard."
+    },
+    {
+      "path": "scripts/test/style-712.test.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [
+        "scripts/lib/style-guard.mjs"
+      ],
+      "notes": "Plan 712: the product, equipment and supplier forms, the product import and the suppliers sub-nav sit on the shared frame, header, table and chips and pass the style guard."
+    },
+    {
+      "path": "scripts/test/style-711.test.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [
+        "scripts/lib/style-guard.mjs"
+      ],
+      "notes": "Plan 711: the product, equipment, supplier and stock-count lists sit on the shared rows, empty state, chips and popup sheet and pass the style guard."
+    },
+    {
+      "path": "scripts/test/style-715.test.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [
+        "scripts/lib/style-guard.mjs"
+      ],
+      "notes": "Plan 715: the recipe book and recipe builder sit on the shared empty state, panel, chips, buttons and tokens and pass the style guard."
+    },
+    {
+      "path": "scripts/test/style-716.test.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [
+        "scripts/lib/style-guard.mjs"
+      ],
+      "notes": "Plan 716: the cook view keeps its ink skin on tokens, the shared empty state and the four icon sizes, and passes the style guard."
+    },
+    {
+      "path": "scripts/test/style-718.test.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [
+        "scripts/lib/style-guard.mjs",
+        "scripts/lib/registry-families.mjs"
+      ],
+      "notes": "Plan 718: runs the style guard over every file plans 704–717 converged and checks the three new reuse-lint rules."
+    },
+    {
+      "path": "scripts/test/style-717.test.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [
+        "scripts/lib/style-guard.mjs"
+      ],
+      "notes": "Plan 717: the event-menu editor keeps its paper skin on tokens and uses the shared tab chips, panel, empty state and table, and passes the style guard."
+    },
+    {
+      "path": "scripts/test/style-714.test.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [
+        "scripts/lib/style-guard.mjs"
+      ],
+      "notes": "Plan 714: the metadata manager cards sit on the shared panel, head, rows, empty state and loader and pass the style guard."
+    },
+    {
+      "path": "scripts/test/style-713.test.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [
+        "scripts/lib/style-guard.mjs"
+      ],
+      "notes": "Plan 713: the menu and recipe popups sit on the shared popup frame, empty state and table and pass the style guard."
+    },
+    {
+      "path": "docs/brain/decisions/0033-the-table-engine-decides.md",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "FoodVibe ADR 0033 (the table engine decides: availability and table assignment are code, one unique index on tableHolds guards a table; INV-7; plan 662)."
     }
   ]
 }

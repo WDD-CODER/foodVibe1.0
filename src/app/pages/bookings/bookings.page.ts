@@ -7,6 +7,7 @@ import { PageHeaderComponent } from 'src/app/shared/page-header/page-header.comp
 import { LoaderComponent } from 'src/app/shared/loader/loader.component'
 import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import { FloorViewComponent } from './components/floor-view/floor-view.component'
+import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 import { BookingDataService } from '@services/booking-data.service'
 import { ConfirmModalService } from '@services/confirm-modal.service'
 import { ModuleService } from '@services/module.service'
@@ -53,7 +54,8 @@ export function weekStartIso(iso: string): string {
     PageHeaderComponent,
     EmptyStateComponent,
     LoaderComponent,
-    FloorViewComponent
+    FloorViewComponent,
+    DisabledWhyDirective
   ],
   templateUrl: './bookings.page.html',
   styleUrl: './bookings.page.scss',

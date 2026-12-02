@@ -233,7 +233,8 @@ describe('EventStageBarComponent', () => {
     stageLink('deposit_details').click()
     fixture.detectChanges()
     const amount = el.querySelector<HTMLInputElement>('#stage-deposit-amount')!
-    expect(amount.disabled).toBeTrue()
+    expect(amount.getAttribute('aria-disabled')).toBe('true')
+    expect(amount.readOnly).toBeTrue()
     expect(amount.value).toBe('2000')
   })
 
@@ -434,6 +435,7 @@ describe('EventStageBarComponent', () => {
     it('puts the stage pills in the shared scroll rail', async () => {
       await setup()
       expect(el.querySelectorAll('app-scroll-rail .stage-tab').length).toBe(8)
+      expect(el.querySelectorAll('app-scroll-rail .c-chip--red').length).toBe(1)
     })
 
     it('brings the current stage into view when the screen opens', async () => {

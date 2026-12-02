@@ -34,7 +34,7 @@ beforeEach(async () => {
   ])
   for (const type of ALL_USER_ENTITY_TYPES) {
     // kind + key keep the taxonomy unique index (kind, key, businessId) happy for the raw fixtures.
-    const doc = (suffix, userId, businessId) => ({ _id: `${type}-${suffix}`, kind: 'k', key: suffix, userId, businessId, createdBy: userId })
+    const doc = (suffix, userId, businessId) => ({ _id: `${type}-${suffix}`, kind: 'k', key: suffix, month: suffix, nameKey: suffix, userId, businessId, createdBy: userId })
     await db.collection(type).insertMany([
       doc('A-owner', 'ownerA', 'bA'),
       doc('A-staff', 'staffA', 'bA'),
@@ -106,5 +106,33 @@ describe('DELETE /api/v1/admin/users/:userId', () => {
     expect((await request(app).delete('/api/v1/admin/users/ownerB').set(as({ userId: 'ownerA', businessId: 'bA' }))).status).toBe(403)
     expect((await request(app).delete('/api/v1/admin/users/nobody').set(as(ADMIN))).status).toBe(404)
     expect(await count('bB')).toBe(ALL_USER_ENTITY_TYPES.length)
+  })
+})
+
+describe('PUT /api/v1/admin/businesses/:id/platform hidePoweredBy (plan 764)', () => {
+  const put = (body, who = ADMIN) => request(app).put('/api/v1/admin/businesses/bA/platform').set(as(who)).send(body)
+  const stored = () => testDb().collection('businesses').findOne({ _id: 'bA' })
+
+  it('the platform admin sets it, with one history change row', async () => {
+    const res = await put({ hidePoweredBy: true, reason: 'paid plan' })
+    expect(res.status).toBe(200)
+    const doc = await stored()
+    expect(doc.menuDesign).toEqual({ hidePoweredBy: true })
+    expect(doc.platformHistory).toHaveLength(1)
+    expect(doc.platformHistory[0]).toMatchObject({
+      reason: 'paid plan', changed: ['hidePoweredBy'], changes: [{ field: 'hidePoweredBy', from: 'false', to: 'true' }],
+    })
+  })
+
+  it('keeps the owner\'s default design', async () => {
+    await testDb().collection('businesses').updateOne({ _id: 'bA' }, { $set: { menuDesign: { defaultDesignId: 'd1', hidePoweredBy: true } } })
+    expect((await put({ hidePoweredBy: false, reason: 'back again' })).status).toBe(200)
+    expect((await stored()).menuDesign).toEqual({ defaultDesignId: 'd1', hidePoweredBy: false })
+  })
+
+  it('403 for the owner of the business, writing nothing', async () => {
+    const res = await put({ hidePoweredBy: true, reason: 'let me' }, { userId: 'ownerA', businessId: 'bA', businessRole: 'owner' })
+    expect(res.status).toBe(403)
+    expect((await stored()).menuDesign).toBeUndefined()
   })
 })

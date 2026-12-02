@@ -21,6 +21,7 @@ const { isAiFeature } = require('../constants/ai-features');
 const { recordAiUsage } = require('./ai-usage');
 const { capState } = require('./ai-cap');
 const { keyFor } = require('./ai-key');
+const { reserveAiCall } = require('./ai-allowance');
 
 const GEMINI_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta/models';
 
@@ -60,6 +61,13 @@ const DEFAULT_MODELS = [
   'gemini-3.8-flash',
   'gemini-3-flash-preview',
 ];
+
+/**
+ * Plan 773: the models that edit an input picture and answer with a picture, asked only with `imageOutput`. Google gives
+ * them no free tier (paid per picture), so they are not in the catalog above: never in the text chain and never picked
+ * by a user. Sources, read on 2026-11-28: https://ai.google.dev/gemini-api/docs/pricing and .../docs/deprecations.
+ */
+const IMAGE_OUTPUT_MODELS = Object.freeze(['gemini-3.1-flash-lite-image']);
 
 /** Models that accept inline images — every gemini-*-flash* model today (3-flash-preview included). */
 const VISION_MODEL_PATTERN = /^gemini-[\d.]+-flash/;
@@ -277,7 +285,7 @@ function ensureLoaded() {
         usageCol().findOne({ _id: quotaDocId(now) }),
       ]);
       adminSettings = Array.isArray(settings?.models) ? settings.models : null;
-      const byKey = new Map(modelCatalog().map(m => [encodeModelKey(m), m]));
+      const byKey = new Map([...modelCatalog(), ...IMAGE_OUTPUT_MODELS].map(m => [encodeModelKey(m), m]));
       for (const [key, iso] of Object.entries(doc?.exhausted ?? {})) {
         const model = byKey.get(key);
         const resetAt = new Date(iso);
@@ -438,7 +446,8 @@ function allExhausted(candidates) {
  * the chain. If that model is out of its daily quota — known already, or learned from this
  * call's 429 — the result is 'model_exhausted' naming the next usable model, and the user
  * decides whether to send again on it. A requested model no longer in the catalog is refused
- * without a call (plan 412). Never throws. Returns:
+ * without a call (plan 412). `imageOutput` (plan 773) asks for a picture back: the call goes to IMAGE_OUTPUT_MODELS
+ * instead of the chain. Never throws. Returns:
  *   { kind: 'ok', model, data }
  *   { kind: 'business_cap', model, cap, used }  (plan 617: monthly cap reached; no call made)
  *   { kind: 'model_removed', model }
@@ -448,7 +457,7 @@ function allExhausted(candidates) {
  *   { kind: 'timeout' | 'network', model }
  */
 async function callGemini({
-  body, timeoutMs, log, eventPrefix, needsVision = false, needsMedia, model: requested, usage, fallback = false, deadlineMs,
+  body, timeoutMs, log, eventPrefix, needsVision = false, needsMedia, imageOutput = false, model: requested, usage, fallback = false, deadlineMs,
   firstLimitMs, onCall,
 }) {
   let meter = true;
@@ -456,6 +465,10 @@ async function callGemini({
     if (process.env.VITEST) throw new Error('callGemini: usage.feature required');
     log.error({ event: 'ai.usage.missing', eventPrefix });
     meter = false;
+  }
+  // Plan 736: a signed-in call must carry the request's allowance holder (usageOf in routes/ai.js adds it).
+  if (process.env.VITEST && typeof usage?.userId === 'string' && usage.userId && !usage.allowance) {
+    throw new Error('callGemini: usage.allowance required for a signed-in call');
   }
   let medium = needsVision ? 'image' : null;
   if (needsMedia !== undefined) {
@@ -469,7 +482,9 @@ async function callGemini({
     return { kind: 'model_removed', model: requested };
   }
   const apiKey = keyFor(usage?.businessId);
-  const candidates = modelChain().filter(m => !medium || modelTakes(m, medium));
+  const candidates = imageOutput
+    ? [...IMAGE_OUTPUT_MODELS]
+    : modelChain().filter(m => !medium || modelTakes(m, medium));
   const now = new Date();
   if (!firstUsable(candidates, now)) {
     if (medium && candidates.length === 0) log.warn({ event: 'ai.media.no_model', medium });
@@ -503,6 +518,12 @@ async function callGemini({
   if (knownReset) {
     return { kind: 'model_exhausted', model, nextModel: firstUsable(candidates, now), resetAt: knownReset.toISOString() };
   }
+  const overBudget = await reserveAllowance(usage, log);
+  if (overBudget) {
+    if (meter) recordAiUsage({ usage, model, ok: false, errorCode: 'ai_budget_exhausted', latencyMs: 0, log });
+    log.info({ event: 'ai.allowance.refused', feature: usage.feature });
+    return { kind: 'ai_budget_exhausted', model };
+  }
 
   // Plan 614: a failure that goes away by itself (Google overloaded or unavailable, a dropped connection) is
   // tried again, up to MAX_ATTEMPTS calls in all. Every attempt is a real call and is counted and logged on its own.
@@ -522,6 +543,25 @@ async function callGemini({
     await sleep(retryDelayMs(attempt));
   }
   return result;
+}
+
+/**
+ * Plan 736: takes one call from the signed-in user's lifetime AI allowance, once per request (`usage.allowance` is
+ * the request's holder from trackAiAllowance). True only when the user has used it all. A platform admin
+ * (`usage.unlimited`) is never counted; a database error or Mongo not connected never blocks AI.
+ */
+async function reserveAllowance(usage, log) {
+  const userId = usage?.userId;
+  if (typeof userId !== 'string' || !userId) return false;
+  if (!usage.allowance) return false;
+  if (usage.unlimited === true || usage.allowance.reserved) return false;
+  if (mongoose.connection.readyState !== 1) return false;
+  try {
+    return (await reserveAiCall(mongoose.connection.db, usage.allowance, userId)) === 'over';
+  } catch {
+    log.warn({ event: 'ai.allowance.check_failed', userId });
+    return false;
+  }
 }
 
 const MAX_ATTEMPTS = 4;
@@ -718,6 +758,19 @@ function responseText(data) {
   return data?.candidates?.[0]?.content?.parts?.[0]?.text ?? '';
 }
 
+/** The picture types a model's picture answer may have. */
+const ANSWER_IMAGE_TYPES = ['image/png', 'image/jpeg'];
+
+/** The first candidate's last picture as `{ mimeType, base64 }`, or null; a "thought" draft picture is not the answer. */
+function responseImage(data) {
+  const parts = data?.candidates?.[0]?.content?.parts;
+  if (!Array.isArray(parts)) return null;
+  const part = parts.findLast(
+    p => !p?.thought && p?.inlineData?.data && ANSWER_IMAGE_TYPES.includes(p.inlineData.mimeType)
+  );
+  return part ? { mimeType: part.inlineData.mimeType, base64: part.inlineData.data } : null;
+}
+
 /** Test-only: forget all exhausted state and reload from Mongo on the next call. */
 function resetForTests() {
   exhaustedUntil.clear();
@@ -733,6 +786,7 @@ function setChainSettingsForTests(models) {
 
 module.exports = {
   DEFAULT_MODELS,
+  IMAGE_OUTPUT_MODELS,
   MODEL_DAILY_BUDGETS,
   callGemini,
   getChainSettings,
@@ -752,6 +806,7 @@ module.exports = {
   removedModels,
   quotaDayKey,
   summarizeBudget,
+  responseImage,
   responseText,
   todayKey,
   resetForTests,

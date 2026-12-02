@@ -55,8 +55,10 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] R1: Fix e2e/ui/584-1.spec.ts — on a local/slot app the dev guest auto-login moves /welcome to /dashboard before the sign-up click; sign out first or open the auth modal another way
 - [ ] R2: Fix e2e/ui/584-2.spec.ts — waits only 5 s for app-header while the QA login shows "רגע, מכינים הכל..."; wait for the loading screen to end
 - [ ] R4: Fix e2e/ui/581-1…4 and 523-1…3 with R2 — all 7 stop on the QA sign-in loading screen before the logistics card (Planner 2026-11-22, plan 581 close-out)
-- [ ] R6: Check private mode on the invoice AI read — server/routes/ai/invoices.js:103-109 stores the invoice_read draft's extracted rows whatever business.aiPrivate says (run fin-audit-3 D2, plan 661 report sections 5 and 8); confirm against plan 639's rule "private mode only stops learning" and fix if learning data is kept (Human 2026-11-22: add todo)
-- [ ] R5: Adding a logistics question whose text already exists as a shared question shows "server error" — POST server/routes/generic.js:633 sends no messageKey and the card's duplicate check misses it; show a clear Hebrew message and catch it before sending (Human 2026-11-22, card 4 of the 581 close-out)
+- [x] V1: Venue tour video upload from the phone — one tap on the venue page records or picks a video and attaches it (today plan 373 stores links only; uploads were out of scope for size, storage cost and the CSP `media-src` gap in server/app.js). Needs its own plan: where the file lives (Cloudinary video on the free tier, or Drive), size limit, CSP change (Human 2026-11-23, PR #638 grading: "not important for now, but must be saved to do later") — → plan 698 (Planner 2026-11-23; the CSP already allows Cloudinary video, so no CSP change)
+- [x] V2: (done in plan 373, PR #638) Venue address from the saved location (reverse geocoding) — "use my current location" fills the address field; needs a server route to a free geocoder (OpenStreetMap Nominatim, 1 request/second, server-side so no CSP change) and a privacy line (coordinates leave our server); plan to write after PR #638 merges (Human 2026-11-23, PR #638 grading D7b)
+- [x] R6: (Planner 2026-11-23: no leak, already tested — a private business keeps its own drafts by rule (server/utils/ai-learning.js:6), the shared invoice memory skips it (server/services/invoice-memory.js:48, test server/test/invoice-memory.test.js:106) and the admin learning stats drop it (server/routes/admin-learning.js:34-45, test server/test/admin-learning-stats.test.js:28); no plan needed) Check private mode on the invoice AI read — server/routes/ai/invoices.js:103-109 stores the invoice_read draft's extracted rows whatever business.aiPrivate says (run fin-audit-3 D2, plan 661 report sections 5 and 8); confirm against plan 639's rule "private mode only stops learning" and fix if learning data is kept (Human 2026-11-22: add todo)
+- [x] R5: Adding a logistics question whose text already exists as a shared question shows "server error" — POST server/routes/generic.js:633 sends no messageKey and the card's duplicate check misses it; show a clear Hebrew message and catch it before sending (Human 2026-11-22, card 4 of the 581 close-out) — → plan 697, merged #636 (30626b01) 2026-11-22; open: the Human's card (shared question text in another stage shows "השאלה הזאת כבר קיימת ברשימה המשותפת")
 - [ ] R3: After run-546 merges, add the note line to docs/frontdesk/pilot-terms-draft.md (the app shows public/assets/legal/terms.he.json; change both and bump version) — run-584 D1
 
 ### Chain finished 2026-11-13 — merges and hand checks left (report: Planner scratch chain-report-2026-11-13.md)
@@ -151,12 +153,6 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] Update all remaining `TranslationService` injection sites to `VocabularyService`
 - [ ] Delete `translation-pipe.pipe.ts` and `translation.service.ts`
 - [ ] Verify `ng build` passes and `{{ 'cup' | transloco }}` renders `כוס` in the app
-
-### Plan 373 — Venues C: tour videos (links with a visit date) and "save my current location" (`plans/design/373-venues-c-tour-videos-current-location.plan.md`)
-- [ ] A1: Let a venue store tour video links and a saved location — Schema and model; `build:schemas`; server test (`venue.schema.ts`, `venue.model.ts`, `server/test/**`).
-- [ ] A2: Add tour videos with a visit date to the venue form and detail page — Videos FormArray, plus the detail list (`venue-form/**`, `venue-detail/**`).
-- [ ] A3: Add a "save my current location" button and navigation links — Geolocation button and state, plus the detail navigate links.
-- [ ] A4: Build, test and try it on a phone over HTTPS — Build, specs. Phone test over HTTPS (geolocation needs a secure context; localhost is fine).
 
 ### Follow-ups — Planner 2026-11-15
 
@@ -455,3 +451,375 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A7: Hold the new door to the ownership rule — the webhook file in the rule's file list, the two guest-door tests — docs/brain/invariants.md, server/test/invariants.test.js
 - [ ] A8: Write down how to switch it on safely — the go-live section with gate G-WA's list, the deployment variables comment, the folder map, the map's extension line — docs/security-go-live.md, render.yaml, server/breadcrumbs.md, docs/restaurant/restaurant-map.md
 - [ ] A9: Run every check of this plan and hand Dandan the two phone checks — test:server, test:ci, build, server lint, the channel-name grep, the architecture gate, log-query; evidence into Execution Notes
+
+### Plan 699 — Zones on the room map: every area has a colour and a shape, tables wear their area's colour, joined tables stand out
+- [ ] A1: Let an area carry a colour and a rectangle in the stored plan, and have the server refuse a zone outside the room or on top of another — the two optional fields, the two issue codes, starting colours — shared/schemas/entities/floor-plan.schema.ts, shared/schemas/front-desk/floor-plan-check.ts, server/test/floor-plan-check.test.js
+- [ ] A2: Write the zone cell arithmetic as pure tested functions — colorOf, rectFromCells, cellAtPoint (RTL), resizedRect, movedRect, rectsOverlap, rectInGrid, tableCentreIn — src/app/shared/floor-map/floor-zones.util.ts, src/app/shared/floor-map/floor-zones.util.spec.ts
+- [ ] A3: Add the zone and joined colours and the tooltip look to the shared styles — eight zone tokens and the joined token, the `.c-tip` bubble, the aria-disabled look of `.c-icon-btn` — src/styles.scss
+- [ ] A3b: Build the shared tooltip that shows at once on hover, focus and tap and never leaves the screen — TipDirective on placeInViewport and the popover top layer — src/app/shared/tip/tip.directive.ts, src/app/shared/tip/tip.directive.spec.ts
+- [ ] A4: Draw the zones on the shared map and colour the tables — zones layer with labels, colorTables, outline selection, joinedKeys with the link mark — src/app/shared/floor-map/floor-map.component.ts, .html, .scss, .spec.ts
+- [ ] A5: Let a page draw, move and resize a zone on the map — zoneEditable, selectedZoneKey with four handles, drawZoneKey with the preview and Escape, zoneDrawn / zoneChanged / zoneTapped — src/app/shared/floor-map/floor-map.component.ts, .html, .scss, .spec.ts
+- [ ] A6: Write the editor rules for zones — withZone (refusals, tables inside join the area), withTableDropped, minGrid with zones, a free colour for a new area — src/app/pages/frontdesk/floor-plan/floor-plan-edit.util.ts, src/app/pages/frontdesk/floor-plan/floor-plan-edit.util.spec.ts
+- [ ] A7: Wire the editor to the new map — area colours on tables, joined tables marked, no more fading, a dropped table joins the zone it lands in — src/app/pages/frontdesk/floor-plan/floor-plan.page.ts, .html, .spec.ts
+- [ ] A8: Make the reason a blocked area cannot be removed visible at once — appTip on the bin, title removed — src/app/pages/frontdesk/floor-plan/components/room-panel/room-panel.component.ts, .html, .spec.ts
+- [ ] A9: Add the Hebrew texts — the four keys of the UI notes — public/assets/data/dictionary.json
+- [ ] A10: Record the new pieces so later plans find them — the floor-map family entry (new inputs, outputs, the zones util), the new `tooltip` family, the shared folder map, the inventory — docs/brain/component-families.md, src/app/shared/breadcrumbs.md, docs/brain/inventory.md (regenerated with `node scripts/inventory.mjs`)
+- [ ] A11: Prove the three screen checks with short scripts — each spec signs in with `signInQa`, answers `GET /api/v1/business` with the `tables` module and `GET /api/v1/floor-plan` with its own plan (same shape as plan 684's add-area screen spec), saves a screenshot — e2e/ui/699-1.spec.ts, e2e/ui/699-2.spec.ts, e2e/ui/699-3.spec.ts
+
+### Plan 700 — Floor plan editor redesign: a toolbar, a canvas with a zone legend, an inspector that edits zones
+- [ ] A1: Add the two small draft rules the new screen needs — the colour change of an area and the next "אזור חדש" name — src/app/pages/frontdesk/floor-plan/floor-plan-edit.util.ts, src/app/pages/frontdesk/floor-plan/floor-plan-edit.util.spec.ts
+- [ ] A2: Build the zone card — name, eight colour swatches, draw / redraw / clear, the four position and size counters, order, remove with its tooltip reason, the drawing state — src/app/pages/frontdesk/floor-plan/components/zone-panel/zone-panel.component.ts, .html, .scss, .spec.ts
+- [ ] A3: Turn the room card into three titled sections — zone rows that open the zone card, add area, compact joins, room size — src/app/pages/frontdesk/floor-plan/components/room-panel/room-panel.component.ts, .html, .scss, .spec.ts
+- [ ] A4: Make each join one short line that opens to edit — summary row, one open row, switch instead of the full-width button — src/app/pages/frontdesk/floor-plan/components/joins-list/joins-list.component.ts, .html, .scss, .spec.ts
+- [ ] A5: Lay the page out as an editor — header with the unsaved dot, toolbar card with tools and shape glyphs, canvas card with legend, notices, map, status line and empty state, the inspector card choosing table / zone / room — src/app/pages/frontdesk/floor-plan/floor-plan.page.html, src/app/pages/frontdesk/floor-plan/floor-plan.page.scss
+- [ ] A6: Wire the tools and the zone editing into the draft — tool and zone signals, draw / change / tap of a zone through withZone with refusals and undo messages, add / remove area, Escape, keyboard keys — src/app/pages/frontdesk/floor-plan/floor-plan.page.ts, src/app/pages/frontdesk/floor-plan/floor-plan.page.spec.ts
+- [ ] A7: Register the two tool icons and add the Hebrew texts — src/app/app.config.ts, public/assets/data/dictionary.json
+- [ ] A8: Record the new card and the changed pieces — the zone panel in the pages map, the floor-plan-editor family entry (zone panel, compact joins, tools), the inventory — src/app/pages/breadcrumbs.md, docs/brain/component-families.md, docs/brain/inventory.md (regenerated with `node scripts/inventory.mjs`)
+- [ ] A9: Prove the screen checks with short scripts — each spec signs in with `signInQa`, answers `GET /api/v1/business` with the `tables` module and `GET /api/v1/floor-plan` with its own plan, saves a screenshot; rewrite 684-4 to the new add-area flow — e2e/ui/700-1.spec.ts, e2e/ui/700-2.spec.ts, e2e/ui/700-3.spec.ts, e2e/ui/684-4.spec.ts
+
+### Plan 701 — The assistant answers when Google is busy: a second model on overload, a reason the staff can read, and a steady voice test
+- [ ] A1: Stop the flaky voice test by waiting for the last test's ledger writes before clearing them — await the pending writes in beforeEach and afterEach, read only this request's rows — server/test/ai-voice-transcribe.test.js
+- [ ] A2: Let the front desk switch to the next free model when Google is overloaded — fallback and deadlineMs options, next-model order, quota skip, attempt cap, fallback log, comment updated; tests for every case and for the unchanged default — server/services/gemini-client.js, server/test/gemini-fallback.test.js, server/test/gemini-client.test.js
+- [ ] A3: Give every assistant failure a reason the staff can read — failureReason, assistantFailed on a failed guest turn and removed on the next good one, the schema field — server/services/frontdesk-turn.js, shared/schemas/entities/conversation.schema.ts, server/test/frontdesk-turn.test.js
+- [ ] A4: Use the fallback in the front-desk calls and send the reason with a failed suggestion — askTurnModel options and status, fix route options, 502 with reason — server/routes/ai/frontdesk.js, server/test/ai-frontdesk-suggest.test.js
+- [ ] A5: Note the opt-in fallback where the next plan looks — server/breadcrumbs.md, docs/brain/inventory.md (only if it lists gemini-client options)
+- [ ] A6: Run every check of this plan and hand Dandan the hand check — test:server, the voice test five times, server lint, log-query; evidence into Execution Notes
+
+### Plan 702 — The new-booking map shows before a time is picked, the staff read why the assistant stopped, and sign-out works from the dashboard
+- [ ] A1: Show the room and the info icon as soon as the booking window opens — map under plan_ only, choose-a-time line, taps ignored before a time, the whole room without an inner scroll — src/app/pages/bookings/components/new-booking-dialog/new-booking-dialog.component.ts, .html, .scss, .spec.ts
+- [ ] A2: Make sign-out work from the dashboard itself — skip the same-page navigation that Angular ignores, keep the unsaved-changes question elsewhere — src/app/core/components/header/header.component.ts, src/app/core/components/header/header.component.spec.ts
+- [ ] A3: Read the assistant's failure reason in the browser — suggest returns the reason, the shared util for keys and for when the note shows — src/app/core/services/conversation-data.service.ts, .spec.ts, src/app/core/utils/assistant-failure.util.ts, .spec.ts
+- [ ] A4: Tell the staff in Hebrew why the assistant stopped — the reason line in the suggestion bar, the note in the inbox thread and in the simulator — src/app/pages/inbox/components/suggestion-bar/*, src/app/pages/inbox/inbox.page.*, src/app/pages/frontdesk/simulator/simulator.page.*
+- [ ] A5: Add the nine Hebrew texts — public/assets/data/dictionary.json
+- [ ] A6: Record the new util where the next plan looks — src/app/core/breadcrumbs.md, docs/brain/inventory.md (src/app/pages/breadcrumbs.md and docs/brain/component-families.md only if a line there names a changed piece)
+- [ ] A7: Prove the three screen checks with short scripts — each signs in with signInQa and answers the calls itself, saves a screenshot — e2e/ui/702-1.spec.ts, e2e/ui/702-2.spec.ts, e2e/ui/702-3.spec.ts
+- [ ] A8: Run every check of this plan and hand Dandan the hand checks — test:ci, build, lint, lint:icons, lint:reuse, log-query; evidence into Execution Notes; then the human cards
+
+### Plan 703 — Shared style pieces: page widths, in-panel list, stat tile, card head, form page, table tokens and a style guard
+- [ ] A1: Write the style guard that later plans use as their check — styleFindings with the stylesheet and template rules and the allow list, and its fixture test — scripts/lib/style-guard.mjs, scripts/test/style-guard.test.mjs
+- [ ] A2: Add the shared frame, list, tile, card head, form page, table and compact empty engines at the end of the global stylesheet — src/styles.scss
+- [ ] A3: Give the empty state a compact size for cards and drawers — src/app/shared/empty-state/empty-state.component.ts, .html, .spec.ts
+- [ ] A4: Show every new piece on the catalog page and clear its literal values — src/app/pages/dev-catalog/dev-catalog.page.html, .scss, .ts, .spec.ts
+- [ ] A5: Prove the append-only rule and the clean catalog in one test — scripts/test/style-703.test.mjs
+- [ ] A6: Record the pieces, the page-width, icon-size and token-mapping rules in the registry and regenerate the inventory — docs/brain/component-families.md, docs/brain/inventory.md, src/app/shared/breadcrumbs.md
+
+### Plan 704 — Menu library and trash on the shared list page
+- [ ] A1: Put the event-menu list on the shared list page with one line per event and the filters in the side panel — src/app/pages/menu-library/components/menu-library-list/menu-library-list.component.html, .ts, .scss
+- [ ] A2: Prove the menu list keeps its rows, filters, search and row menu — src/app/pages/menu-library/components/menu-library-list/menu-library-list.component.spec.ts
+- [ ] A3: Turn the trash into one searchable list with type filters, shared buttons and a real popup for history — src/app/pages/trash/trash.page.html, .ts, .scss
+- [ ] A4: Prove the trash rows, empty state and history popup — src/app/pages/trash/trash.page.spec.ts
+- [ ] A5: Lock both pages on the shared pieces and tokens with the style guard — scripts/test/style-704.test.mjs
+
+### Plan 705 — Bookings agenda, waiting list and service lists as shared rows
+- [ ] A1: Draw the day and week agenda as one-line rows in the in-panel list, with a loader while it loads and a small empty state for an empty day — src/app/pages/bookings/bookings.page.html, .scss, .ts
+- [ ] A2: Prove the agenda rows, loader, empty day and seated action — src/app/pages/bookings/bookings.page.spec.ts
+- [ ] A3: Give the waiting list and the table sheet the shell's title and an icon close, and draw the waiting rows as shared rows — src/app/pages/bookings/components/waitlist-drawer/*, src/app/pages/bookings/components/table-sheet/*
+- [ ] A4: Give the arriving and not-assigned lists real list cells and a small empty state — src/app/pages/bookings/components/service-lists/*
+- [ ] A5: Lock the bookings screen on the shared pieces and tokens — scripts/test/style-705.test.mjs
+
+### Plan 706 — Requests and inbox on the shared frame, rows and fields
+- [ ] A1: Put the requests queue in the shared page frame and show the loader while it loads — src/app/pages/requests/requests.page.html, .scss, .ts, .spec.ts
+- [ ] A2: Give every field of the three request popups the shared field piece — src/app/pages/requests/components/new-request-dialog/*, src/app/pages/requests/components/ask-dialog/*, src/app/pages/requests/components/decline-dialog/*
+- [ ] A3: Move the request card and the approve-table popup stylesheets onto tokens — src/app/pages/requests/components/request-card/request-card.component.scss, src/app/pages/requests/components/approve-table-dialog/approve-table-dialog.component.scss, src/app/pages/requests/components/day-load-strip/day-load-strip.component.scss
+- [ ] A4: Draw the inbox conversations as shared rows with the shared selected look, and the thread as a glass panel — src/app/pages/inbox/inbox.page.html, .scss, .ts, .spec.ts, src/app/pages/inbox/components/reply-box/reply-box.component.scss
+- [ ] A5: Lock both pages on the shared pieces and tokens — scripts/test/style-706.test.mjs
+
+### Plan 707 — Clients, settings and knowledge: shared rows, fields and empty states
+- [ ] A1: Show client names as row names and the no-match case as the shared empty state — src/app/pages/clients/components/client-list/*
+- [ ] A2: Draw the client timeline as shared rows and the reason field as a shared field — src/app/pages/clients/components/client-profile/*
+- [ ] A3: Put settings at the narrow page width and draw the team and access lists as shared rows, with the empty message only when there is no row — src/app/pages/settings/settings.page.scss, src/app/pages/settings/components/team-tab/*, src/app/pages/settings/components/access-tab/*
+- [ ] A4: Replace the local field wrappers of the baseline and business tabs with the shared field — src/app/pages/settings/components/baseline-tab/*, src/app/pages/settings/components/business-settings-tab/*
+- [ ] A5: Give the knowledge popups real input boxes and single-translated labels, the no-match empty state and the bulk actions in the selection bar — src/app/pages/frontdesk/knowledge/*
+- [ ] A6: Lock the three areas on the shared pieces and tokens — scripts/test/style-707.test.mjs
+
+### Plan 708 — Front desk settings, onboarding and the public booking page on shared states and cards
+- [ ] A1: Give the front-desk settings page the shared loader, card heads and a token save bar — src/app/pages/frontdesk/frontdesk-settings/frontdesk-settings.page.html, .scss, .ts, .spec.ts
+- [ ] A2: Put the three settings cards on the shared card head and icon buttons — src/app/pages/frontdesk/frontdesk-settings/components/request-kind-card/*, table-service-card/*, data-export-card/*
+- [ ] A3: Fix the unstyled onboarding buttons and draw closed dates and the flag as shared chips — src/app/pages/frontdesk/frontdesk-onboarding/*
+- [ ] A4: Give the guest booking and status pages the shared loader, empty state, card and chips — src/app/pages/public-request/**
+- [ ] A5: Lock the three areas on the shared pieces and tokens — scripts/test/style-708.test.mjs
+
+### Plan 709 — Dashboard cards on one stat tile and one card head
+- [ ] A1: Draw the overview's number tiles, view links, status labels and activity feed with the shared tile, button, chip and list — src/app/pages/dashboard/components/dashboard-overview/*
+- [ ] A2: Draw the performance tiles, the dark lead tile and the funnel and upcoming rows with the shared tile and list — src/app/pages/dashboard/components/business-performance/*
+- [ ] A3: Give the five small cards one shared head and the shared small empty state — src/app/pages/dashboard/components/{front-desk-checklist-card,frontdesk-week-card,price-rises-card,setup-checklist-card,diagnosis-card}/*
+- [ ] A4: Put the opening banner button and the dashboard page spacing on shared buttons and tokens, and give the trash tab the list host — src/app/pages/dashboard/components/opening-details-banner/*, src/app/pages/dashboard/dashboard.page.html, src/app/pages/dashboard/dashboard.page.scss
+- [ ] A5: Lock the dashboard on the shared pieces and tokens — scripts/test/style-709.test.mjs
+
+### Plan 710 — Platform, diagnosis and report: shared tables, tiles, loaders and headers
+- [ ] A1: Put the platform business grid on the shared sort heads, the totals on the shared tile and the AI usage on the shared table — src/app/pages/platform-dashboard/platform-dashboard.page.html, .scss, .ts, .spec.ts
+- [ ] A2: Show a loader in the three platform panels and fix the chip without its base class — src/app/pages/platform-dashboard/components/{platform-ai-shots,platform-logistics-items,platform-learning}/*
+- [ ] A3: Give the diagnosis list header cells and row links, and put the workspace title in the shared header — src/app/pages/diagnosis/diagnosis.page.*, src/app/pages/diagnosis/components/diagnosis-workspace/*
+- [ ] A4: Draw the diagnosis report tables as shared tables and its fields as shared fields — src/app/pages/diagnosis/components/diag-report/*, src/app/pages/diagnosis/components/diag-menu/*
+- [ ] A5: Show the report's loader, shared tiles and shared trend table without breaking the A4 print — src/app/pages/report/*
+- [ ] A6: Lock the three areas on the shared pieces and tokens — scripts/test/style-710.test.mjs
+
+### Plan 711 — Inventory, equipment and supplier lists: drop engine copies, shared empty state and popup
+- [ ] A1: Remove the copied engine rules from the three model lists and show their no-match case as the shared empty state — src/app/pages/inventory/components/inventory-product-list/*, src/app/pages/equipment/components/equipment-list/*, src/app/pages/suppliers/components/supplier-list/*, src/app/pages/inventory/components/invoices-list/*
+- [ ] A2: Turn the inventory badges into shared chips — src/app/pages/inventory/components/inventory-product-list/*
+- [ ] A3: Open the equipment edit panel on phones in the shared popup sheet with shared fields — src/app/pages/equipment/components/equipment-list/*
+- [ ] A4: Draw past counts and the below-minimum list as shared rows so they stay on one line — src/app/pages/inventory/components/stock-count/stock-count.component.*, src/app/pages/inventory/components/stock-count/stock-below-minimum/*
+- [ ] A5: Lock the lists on the shared pieces and tokens — scripts/test/style-711.test.mjs
+
+### Plan 712 — Product, equipment and supplier forms on one frame
+- [ ] A1: Put the equipment and supplier forms on the shared form frame and header — src/app/pages/equipment/components/equipment-form/*, src/app/pages/suppliers/components/supplier-form/*
+- [ ] A2: Put the product form on the shared frame, header and action row with one main button, and size its icons one way — src/app/pages/inventory/components/product-form/**
+- [ ] A3: Draw the import preview as the shared table and its labels as shared fields — src/app/pages/inventory/components/product-import/product-import.component.*
+- [ ] A4: Draw the suppliers sub-navigation with the shared tab chips — src/app/pages/suppliers/suppliers.page.*
+- [ ] A5: Lock the forms on the shared pieces and tokens — scripts/test/style-712.test.mjs
+
+### Plan 713 — Menu and recipe popups on the shared popup frame
+- [ ] A1: Move the deposit-paid and not-closed popups onto the shared frame with the same outputs — src/app/pages/menu-intelligence/components/deposit-paid-dialog/**, src/app/pages/menu-intelligence/components/not-closed-dialog/**
+- [ ] A2: Move the event-closing popup onto the shared frame with an icon close — src/app/pages/menu-intelligence/components/event-closing-dialog/**
+- [ ] A3: Move supplier orders and prep sheets onto the shared frame, keep printing clean, and use the shared table and empty state — src/app/pages/menu-intelligence/components/supplier-orders/**, src/app/pages/menu-intelligence/components/prep-sheets/**
+- [ ] A4: Move the paste-ingredients popup onto the shared frame with the discard question — src/app/pages/recipe-builder/components/paste-ingredients-dialog/**
+- [ ] A5: Lock the six popups on the shared frame with the style guard — scripts/test/style-713.test.mjs
+
+### Plan 714 — Metadata manager: one panel, shared rows, empty states and loaders
+- [ ] A1: Give every metadata card the shared panel and head, and the menu types the shared rows — src/app/pages/metadata-manager/metadata-manager.page.component.*
+- [ ] A2: Draw the users list as shared rows with a loader, small empty state and tone chips — src/app/pages/metadata-manager/components/user-management/*
+- [ ] A3: Draw the logistics items and coefficients as shared rows — src/app/pages/metadata-manager/components/logistics-item-manager/*, src/app/pages/metadata-manager/components/coefficient-manager/*
+- [ ] A4: Draw the AI models as shared rows that can still be dragged, with a loader and small empty state — src/app/pages/metadata-manager/components/ai-model-manager/*
+- [ ] A5: Fix the bare taxonomy input and move the remaining cards' stylesheets onto tokens — src/app/pages/metadata-manager/components/{taxonomy-kind-manager,staff-stages-manager,ai-examples-share,station-manager,section-category-manager,preparation-category-manager,unit-edit-dialog}/*
+- [ ] A6: Lock the folder on the shared pieces and tokens — scripts/test/style-714.test.mjs
+
+### Plan 715 — Recipe book and recipe builder: empty state, panels, chips, buttons and tokens
+- [ ] A1: Show the recipe book's no-match case as the shared empty state and its buttons and badges as shared ones — src/app/pages/recipe-book/**
+- [ ] A2: Draw the builder's sections as shared panels with shared buttons — src/app/pages/recipe-builder/recipe-builder.page.html, .scss
+- [ ] A3: Turn the ingredient table's badges, buttons and inputs into shared chips, icon buttons and inputs without touching drag or steppers — src/app/pages/recipe-builder/components/recipe-ingredients-table/**
+- [ ] A4: Do the same for the workflow steps and the recipe header — src/app/pages/recipe-builder/components/recipe-workflow/**, src/app/pages/recipe-builder/components/recipe-header/**
+- [ ] A5: Move the two search pickers' stylesheets onto tokens — src/app/pages/recipe-builder/components/ingredient-search/**, src/app/pages/recipe-builder/components/preparation-search/**
+- [ ] A6: Lock both pages on the shared pieces and tokens — scripts/test/style-715.test.mjs
+
+### Plan 716 — Cook view: keep the ink skin, move it onto tokens, shared empty states and four icon sizes
+- [ ] A1: Show the cook view's three empty cases with the shared empty state, keeping the recent recipes — src/app/pages/cook-view/cook-view.page.html, .ts, .spec.ts
+- [ ] A2: Move every value of the ink stylesheet onto the shared tokens and logical properties without changing the layout — src/app/pages/cook-view/cook-view.page.scss
+- [ ] A3: Bring the icons onto the four shared sizes — src/app/pages/cook-view/cook-view.page.html
+- [ ] A4: Lock the page with the style guard — scripts/test/style-716.test.mjs
+
+### Plan 717 — Event-menu editor: paper skin on tokens, shared empty states, panels and table
+- [ ] A1: Move the paper skin, toolbar and editor layout values onto tokens and logical properties without changing their look — src/app/pages/menu-intelligence/_paper-ui.scss, _toolbar.scss, _layout.scss, menu-intelligence.page.scss, menu-intelligence.page.html
+- [ ] A2: Draw the stage bar with shared tab chips, fix the client chip's base class and use the small empty state — src/app/pages/menu-intelligence/components/event-stage-bar/**
+- [ ] A3: Put the notes log and logistics panel on the shared panel with shared icon buttons and empty state — src/app/pages/menu-intelligence/components/event-notes-log/**, src/app/pages/menu-intelligence/components/event-logistics-panel/**
+- [ ] A4: Move the dish row and pricing meter onto tokens and the shared tap chip — src/app/pages/menu-intelligence/components/menu-dish-row/**, src/app/pages/menu-intelligence/components/pricing-meter/**
+- [ ] A5: Draw the loading list as the shared table — src/app/pages/menu-intelligence/components/loading-list/**
+- [ ] A6: Lock the editor on the shared pieces and tokens — scripts/test/style-717.test.mjs
+
+### Plan 718 — Style run close-out: registry, inventory and reuse-lint rules that keep pages unified
+- [ ] A1: Add the run-wide regression test and the lint-rule samples — scripts/test/style-718.test.mjs
+- [ ] A2: Add the three lint rules that stop new page-local empties, overlays and widths — scripts/lib/registry-families.mjs
+- [ ] A3: Record the converged families, users, exceptions and remaining copies in the registry and regenerate the inventory — docs/brain/component-families.md, docs/brain/inventory.md
+
+### Plan 719 — The assistant answers the guest by itself: the demo restaurant answers, a stuck conversation goes back to the assistant, and the simulator says who answers
+- [ ] A1: Make the demo restaurant's assistant answer guests by itself — level 1 in the demo data, the seed raises a stored level-0 demo profile once, tests — server/scripts/lib/demo-restaurant-data.js, server/scripts/seed-demo-restaurant.js, server/test/seed-demo-restaurant.test.js
+- [ ] A2: Record when a member took the chat, so an idle one can be told apart — heldAt in the schema, set on reply and take over, removed on hand back, tests — shared/schemas/entities/conversation.schema.ts, server/routes/conversations.js, server/test/conversations-router.test.js
+- [ ] A3: Give a stuck chat back to the assistant on the guest's next message — after a failed turn with no member, or 2 h member idle; guardrail handoffs and do-not-contact stay with a person; tests for every case — server/services/inbound.js, server/test/inbound.test.js
+- [ ] A4: Answer the waiting guest when a member hands the chat back — answerWaiting in inbound, called by the release route, tests — server/services/inbound.js, server/routes/conversations.js, server/test/conversations-router.test.js
+- [ ] A5: Show in the simulator who answers — the level line, the held line with hand back, the level-0 draft, dictionary keys, spec cases — src/app/pages/frontdesk/simulator/simulator.page.ts, src/app/pages/frontdesk/simulator/simulator.page.html, src/app/pages/frontdesk/simulator/simulator.page.scss, src/app/pages/frontdesk/simulator/simulator.page.spec.ts, public/assets/data/dictionary.json
+- [ ] A6: Update the maps the next plan reads — server/breadcrumbs.md, src/app/pages/breadcrumbs.md, docs/brain/component-families.md, docs/brain/inventory.md (only if it lists these parts)
+- [ ] A7: Run every check of this plan and record the evidence — test:server, test:ci, build, both lints, log-query; evidence into Execution Notes. The builder does not run the seed against any database: the Planner runs the demo seed with --write in slot wt-2 after the merge, so `demo_rest_profile` is at level 1 before the Human's cards
+
+### Plan 720 — Every popup centred on every screen, with a body that scrolls
+- [ ] A1: Write the guard that finds bottom sheets, top sheets, sheet bindings and popup cards that stop scrolling, with its fixture test — scripts/lib/modal-guard.mjs, scripts/test/modal-guard.test.mjs
+- [ ] A2: Append the centred, height-limited, scrolling popup rules under their own marker — src/styles.scss
+- [ ] A3: Take the bottom-sheet switch out of the shared popup frame and prove a tall popup fits the window — src/app/shared/modal-shell/modal-shell.component.ts, .html, .spec.ts
+- [ ] A4: Remove the switch from the 19 popups that asked for it and update the pricing spec — the 17 templates in the scope, src/app/pages/menu-intelligence/components/pricing-meter/pricing-meter.component.spec.ts
+- [ ] A5: Lock it with the repo scan, the engine values and the append-only check — scripts/test/style-720.test.mjs
+- [ ] A6: Record the rule in the registry and the folder maps, regenerate the inventory, register the new scripts — docs/brain/component-families.md, src/app/shared/breadcrumbs.md, src/app/pages/breadcrumbs.md, docs/brain/inventory.md, docs/workflow-kit/manifest.json
+
+### Plan 721 — The pieces that draw their own panel: no sheet from the bottom or the top
+- [ ] A1: Show the floor editor's phone panel in the page under the map and scroll to it when it opens — src/app/pages/frontdesk/floor-plan/floor-plan.page.html, .scss, .ts, .spec.ts
+- [ ] A2: Place the missing-prices box beside its chip on a phone too — src/app/shared/partial-cost-badge/partial-cost-badge.component.scss, .ts, .spec.ts
+- [ ] A3: Centre the menu export sheet with a header that stays — src/app/pages/menu-intelligence/components/menu-export-sheet/menu-export-sheet.component.scss, .spec.ts
+- [ ] A4: Size the export preview by the visible screen — src/app/shared/export-preview/export-preview.component.scss, .spec.ts
+- [ ] A5: Let the guard cover these files: drop their allow entries — scripts/test/style-720.test.mjs
+- [ ] A6: Update the registry and the folder maps, regenerate the inventory — docs/brain/component-families.md, src/app/pages/breadcrumbs.md, src/app/shared/breadcrumbs.md, docs/brain/inventory.md
+
+### Plan 730 — The assistant skips AI models Google has retired and moves on when a model is gone
+- [ ] A1: Stop calling the two Gemini models Google has retired, so they show as removed — drop gemini-2.5-flash-lite and gemini-2.5-flash from the catalog, budgets, media and price maps, update comments, rewrite the media and removed-model cases — server/services/gemini-client.js, server/constants/ai-prices.js, server/test/gemini-client.test.js
+- [ ] A2: Let the front desk move to the next model when one is gone, and skip it for the rest of the day — isGone, goneUntil, fallback start and loop, gone log; new cases plus the unchanged default path — server/services/gemini-client.js, server/test/gemini-fallback.test.js
+- [ ] A3: Note the gone-model rule where the next plan looks — server/breadcrumbs.md
+- [ ] A4: Confirm every model left in the list still has a price, so cost estimates stay right — run only, no edit expected — server/test/ai-usage.test.js
+- [ ] A5: Run every check of this plan and hand Dandan the hand check — test:server, server lint, log-query; evidence into Execution Notes
+
+### Plan 731 — The assistant tries once more when its answer comes back malformed, and hands a guest who asks for a person to the staff
+- [ ] A1: Hand a guest who asks for a person straight to the staff, before any model call — person-request fragments in HANDOFF, the prompt's handoff line, guardrail and turn tests — server/constants/frontdesk-guard-words.js, server/services/frontdesk-prompt.js, server/test/frontdesk-guardrails.test.js, server/test/frontdesk-turn.test.js, server/test/frontdesk-prompt.test.js
+- [ ] A2: Give the model one more try when its answer comes back malformed, inside the same time budget — SHAPE_RETRY_LINE and withShapeReminder, the retry in askTurnModel with the 2000 ms floor, the bad_answer log line with zod paths only, turn and prompt tests — server/routes/ai/frontdesk.js, server/services/frontdesk-prompt.js, server/test/frontdesk-turn.test.js, server/test/frontdesk-prompt.test.js
+- [ ] A3: Prove the morning's table question still gets a table offer, also after one malformed answer — two cases beside "offers with OK:1 / OTHER" — server/test/frontdesk-tables.test.js
+- [ ] A4: Run every check of this plan and hand Dandan the simulator check — test:server, server lint, log-query; evidence into Execution Notes
+
+### Plan 732 — The assistant's table answers stop failing when the model writes a number as a number
+- [ ] A1: Let the assistant's collected answers hold a number or a yes/no the way the model writes them — catch-all accepts string, number, boolean and keeps them as text — shared/schemas/front-desk/turn-answer.schema.ts, server/generated/schemas/front-desk/turn-answer.schema.js (rebuilt by build:schemas)
+- [ ] A2: Prove a table question with a numeric party size is answered, and that bad values are still refused — the cases of Goals in server/test/frontdesk-turn.test.js — server/test/frontdesk-turn.test.js
+- [ ] A3: Run every check of this plan and record the evidence — test:server, build, log-query; evidence into Execution Notes
+
+### Plan 733 — The simulator's assistant always answers the test guest, and a real guest gets a holding message when the assistant fails
+- [ ] A1: Let the simulator's assistant answer the test guest as at level 1 whatever the business's level — turnProfile helper, runTurnInner and onTap use it, turn and table tests — server/services/frontdesk-tables.js, server/services/frontdesk-turn.js, server/test/frontdesk-turn.test.js, server/test/frontdesk-tables.test.js
+- [ ] A2: Send the guest one holding message when the assistant fails for a technical reason — holdGuest after both silent handoffs, one per guest message, not for a real level-0 guest, fd_ai_holding_default key, R-04 tests rewritten — server/services/frontdesk-turn.js, server/test/frontdesk-turn.test.js, public/assets/data/dictionary.json
+- [ ] A3: Make the simulator's level line tell the truth and drop the staff-draft note from its chat — sim_level_0_sim key, draft_ block and .sim-draft rule removed, spec cases — src/app/pages/frontdesk/simulator/simulator.page.ts, src/app/pages/frontdesk/simulator/simulator.page.html, src/app/pages/frontdesk/simulator/simulator.page.scss, src/app/pages/frontdesk/simulator/simulator.page.spec.ts, public/assets/data/dictionary.json
+- [ ] A4: Write down that rule R-04 changed and where the new behaviour lives — R-04 note, R-22 and R-23, the map's Contract line, breadcrumbs, the family entry and the inventory — docs/frontdesk/assistant-behaviour-rules.md, docs/restaurant/restaurant-map.md, server/breadcrumbs.md, src/app/pages/breadcrumbs.md, docs/brain/component-families.md, docs/brain/inventory.md
+- [ ] A5: Run every check of this plan and hand Dandan the two simulator checks — test:server, test:ci, build, both lints, inventory check, log-query; evidence into Execution Notes
+
+### Plan 734 — The business owner switches the assistant between drafts only and answering guests alone
+- [ ] A1: Keep a server-owned record of the owner's level switches on the profile — levelHistory in the profile schema and PROFILE_SERVER_FIELDS — shared/schemas/entities/front-desk-profile.schema.ts
+- [ ] A2: Let the owner switch the assistant level on the server, refused for staff, a reserved level and a closed front desk — PUT /business/front-desk/assistant-level, history row, log line, route tests — server/routes/business.js, server/test/front-desk-owner-level.test.js
+- [ ] A3: Stop the demo seed from overriding a level the owner chose — levelHistory guard in the raise filter and its test — server/scripts/seed-demo-restaurant.js, server/test/seed-demo-restaurant.test.js
+- [ ] A4: Give the browser one call that saves the level and updates the shown profile — setAssistantLevel and its spec — src/app/core/services/front-desk-profile-data.service.ts, src/app/core/services/front-desk-profile-data.service.spec.ts
+- [ ] A5: Show the owner two plain choices with a one-line explanation on the settings page — chip radiogroup, confirm for answering alone, lock line, new dictionary keys, page spec — src/app/pages/frontdesk/frontdesk-settings/frontdesk-settings.page.ts, src/app/pages/frontdesk/frontdesk-settings/frontdesk-settings.page.html, src/app/pages/frontdesk/frontdesk-settings/frontdesk-settings.page.scss, src/app/pages/frontdesk/frontdesk-settings/frontdesk-settings.page.spec.ts, public/assets/data/dictionary.json
+- [ ] A6: Record the new call and the owner switch in the project maps — http family line and the frontdesk breadcrumbs row — docs/brain/component-families.md, src/app/pages/breadcrumbs.md
+- [ ] A7: Run every check of this plan and hand Dandan the settings page check — test:server, test:ci, ng build, server lint, log-query; evidence into Execution Notes
+
+### Plan 735 — The simulator shows three moving dots while the assistant is still writing its answer
+- [ ] A1: Let the chat thread draw a writing bubble with three moving dots on the other side — typing input, the row after the last message, the polite live region, the keyframe and the reduced-motion text, chat_typing key, spec cases — src/app/shared/chat-thread/chat-thread.component.ts, src/app/shared/chat-thread/chat-thread.component.html, src/app/shared/chat-thread/chat-thread.component.scss, src/app/shared/chat-thread/chat-thread.component.spec.ts, public/assets/data/dictionary.json
+- [ ] A2: Show the dots in the simulator while the assistant is still working on the guest's message — typing_ computed with the 45 s cap, the input on app-chat-thread, fast reads while typing, spec cases — src/app/pages/frontdesk/simulator/simulator.page.ts, src/app/pages/frontdesk/simulator/simulator.page.html, src/app/pages/frontdesk/simulator/simulator.page.spec.ts
+- [ ] A3: Record the new typing bubble where the next builder looks for it — the chat-thread and simulator-page family lines and the shared folder map — docs/brain/component-families.md, src/app/shared/breadcrumbs.md
+- [ ] A4: Run every check of this plan and hand Dandan the simulator check — test:ci, build, lint, inventory check, log-query; evidence into Execution Notes
+
+### Plan 741 — Move the proven house-rules mechanism into the workflow kit so every project gets it
+- [ ] A1: Check that the rules really worked on three new pages before anything moves to the kit — count the Pilot log rows with no fix-up; stop when fewer than three — docs/agent/house-style.md
+- [ ] A2: Sort what the pilot built into what every project needs and what is only FoodVibe's — the mechanism / content list under Execution Notes — this plan file
+- [ ] A3: Write the kit's own plan for the mechanism in the kit repository — the seven items of P0, through a kit branch and pull request — ../ai-workflow-kit/plans (the kit's next number)
+- [ ] A4: Get Dandan's approval of the kit plan, then build and release it the kit's way — the kit plan card; the release tag under Execution Notes — this plan file
+- [ ] A5: Bring the released kit version into FoodVibe and drop the pilot text the kit now owns — kit-sync with the release tag, the plan-checks pointer line, the config key — docs/agent/plan-checks.md, kit.config.json, docs/workflow-kit/**
+- [ ] A6: Record the decision so the next project knows how the rules got into the kit — the ADR and its index line — docs/brain/decisions/**, docs/brain/index.md
+- [ ] A7: Run every check and hand Dandan the gate card — outputs under Execution Notes — this plan file
+
+### Plan 760 — The platform admin changes every assistant number; a longer quiet wait; one field less on the flow map
+- [ ] D1: Write the server test for defaults, admin save, ranges, refusals and history — server/test/assistant-engine-settings.test.js
+- [ ] D2: Add the engine settings service with defaults (quiet wait 3 s) and history — server/services/assistant-engine-settings.js
+- [ ] D3: Read every engine number through the service — server/services/inbound.js
+- [ ] D4: Let the admin edit each number inline on the settings tab — src/app/pages/frontdesk/assistant/components/settings-table/settings-table.component.ts
+- [ ] D5: Remove the redundant «reads» field from the flow map — src/app/pages/frontdesk/assistant/components/flow-map/flow-map.component.html
+- [ ] D6: Run every automatic check and paste the outputs under Execution Notes — plans/760-assistant-admin-edits-engine-numbers.plan.md
+
+### Plan 767 — PDF proof on the real Render server: headless browser, memory and start-up measured
+- [x] A1: Add the small Chromium and its driver to the server without any install step — puppeteer-core and @sparticuz/chromium pinned exact — server/package.json, server/pnpm-lock.yaml
+- [x] A2: Build the one render service that turns menu HTML into a PDF and a page into a picture — renderPdf, screenshotUrl, one browser, idle close, queue of 3, navigation allow-list, private-address guard, launch-failure log — server/services/menu-pdf.js (helpers in server/services/menu-pdf/ if it grows past ~250 lines)
+- [x] A3: Prove the guards and the queue with the browser faked — server/test/menu-pdf.test.js
+- [x] A4: Render the sample menu for real when a browser exists, and skip cleanly when not — server/test/menu-pdf-real.test.js
+- [x] A5: Give the platform admin one address that renders the sample menu and reports time and memory — pdf-smoke route, mount — server/routes/menu-design.js, server/app.js, server/test/menu-design-route.test.js
+- [x] A6: Keep two fonts on the server to compare against loading them from Google — fetch script, woff2 files — server/scripts/menu-fonts-fetch.js, server/assets/menu-fonts/**
+- [x] A7: Register the new render service so later plans reuse it — family `menu-pdf` entry, inventory line, server folder map, render.yaml comment — docs/brain/component-families.md, docs/brain/inventory.md, server/breadcrumbs.md, render.yaml
+- [ ] A8: Measure on a real free Render instance and write the numbers and the decision — the human step in Done-when; the builder writes the decision line template in Execution Notes — this plan file
+
+### Plan 768 — Customer menu PDF export: one complete A4 file, powered-by line, latest export kept
+- [ ] A1: Let the file store keep a menu PDF — new kind menu_pdf with application/pdf, no delete date — shared/schemas/entities/stored-file.schema.ts
+- [ ] A2: Give the menu engine one doorway to the rest of FoodVibe — load menu with staff visibility, design with default fallback, settings, dish names, Hebrew section labels, store/delete file, set latest export — server/services/menu-engine/host.js
+- [ ] A3: Turn a saved menu into one designed PDF and keep it as the menu's latest — exportMenuPdf, previous file deleted after the new one is kept — server/services/menu-engine/export.js, server/services/menu-engine/index.js
+- [ ] A4: Open the export to the app with the module checks and a per-business limit — POST export/:eventId, GET export/:eventId/latest — server/routes/menu-design.js
+- [ ] A5: Prove who may export, the latest-only rule, the powered-by switch and no prices with the render faked — server/test/menu-export.test.js, server/test/menu-design-route.test.js, server/test/fixtures/menu-export/**
+- [ ] A6: Prove real paging when a browser exists: one page, many pages, a section not cut — server/test/menu-export-real.test.js, server/scripts/menu-export-sample.js
+- [ ] A7: Let the platform admin hide the powered-by line for a business — checkbox in the business dialog, list field, dictionary key, test — src/app/pages/platform-dashboard/components/platform-business-dialog/**, src/app/core/services/platform-admin.service.ts, server/routes/admin.js, server/test/admin-business.test.js, public/assets/data/dictionary.json
+- [ ] A8: Give the app one client for exporting a menu — MenuPdfService and API.menuDesign — src/app/core/services/menu-pdf.service.ts, src/app/core/services/menu-pdf.service.spec.ts, src/app/core/services/http-storage.adapter.ts
+- [ ] A9: Register the menu engine and the new client so later plans reuse them — menu-engine family, http family line, folder maps — docs/brain/component-families.md, docs/brain/inventory.md, server/breadcrumbs.md, src/app/core/services/breadcrumbs.md
+
+### Plan 770 — Menu from text or voice inside the app: sure matches only, menu-only sections until confirmed
+- [ ] A1: Move the dish-name matcher into the shared package so the server scores dishes exactly like the browser — code moved as is, browser util re-exports, existing spec green — shared/schemas/menu-match/dish-match.ts, src/app/core/utils/recipe-match.util.ts
+- [ ] A2: Move the menu naming rule and the dish book reader where the server engine can use them — uniqueMenuName/dateMenuName to the shared package with re-export; loadDishBook to its own service imported by ai.js — shared/schemas/menu-design/menu-name.ts, src/app/pages/menu-intelligence/menu-form.util.ts, server/services/dish-book.js, server/routes/ai.js
+- [ ] A3: Build the engine's door to the rest of the app — host.js: dish book, section categories with labels, live menu names, create a menu like a hand-made one, modules — server/services/menu-engine/host.js
+- [ ] A4: Turn a plain list of dishes into a stored menu with sure links only and menu-only sections — menuFromText: English prompt, answer schema, 0.95 rule, section mapping, naming, no_dishes — server/services/menu-engine/menu-from-text.js
+- [ ] A5: Open the engine to the app through one AI route that checks the modules and the text — POST /api/v1/ai/menu-from-text mounted beside /voice — server/routes/ai/menu-from-text.js, server/routes/ai.js
+- [ ] A6: Prove the 95% rule, the sections and the refusals on the server — stubbed Gemini cases from Done-when — server/test/ai-menu-from-text.test.js
+- [ ] A7: Let the chef type or record the dish list in the AI menu window and open the new menu — GeminiService.menuFromText, quick mode with app-voice-note, result line, open button, hero action on the menu library — src/app/core/services/gemini.service.ts, src/app/shared/ai-menu-modal/, src/app/pages/menu-library/menu-library.page.ts
+- [ ] A8: Show menu-only sections on the sheet and let the chef turn one into a real category with one click — unlinkedName in the section form, validator, mark + tooltip, confirm through the existing add path — src/app/pages/menu-intelligence/menu-form.util.ts, src/app/pages/menu-intelligence/menu-intelligence.page.ts, src/app/pages/menu-intelligence/menu-intelligence.page.html, src/app/pages/menu-intelligence/_paper-ui.scss
+- [ ] A9: Add the Hebrew texts and the icon — dictionary keys from UI/UX Notes, file-text icon — public/assets/data/dictionary.json, src/app/app.config.ts
+- [ ] A10: Prove the window and the section confirm in specs and one browser check — modal spec, page spec, e2e with the AI route stubbed — src/app/shared/ai-menu-modal/ai-menu-modal.component.spec.ts, src/app/pages/menu-intelligence/menu-intelligence.page.spec.ts, e2e/ui/770-1.spec.ts
+- [ ] A11: Update the folder maps for the moved matcher, the engine files, the route and the quick mode — server/breadcrumbs.md, src/app/core/services/breadcrumbs.md, src/app/shared/breadcrumbs.md
+
+### Plan 772 — Menu designer: a picked title or dish font stays on the sample menu
+- [ ] A1: Reproduce the reverting title and dish font in a spec and the browser test before fixing — failing spec + e2e/ui/772-1.spec.ts — src/app/shared/menu-designer/menu-designer.component.spec.ts, e2e/ui/772-1.spec.ts
+- [ ] A2: Fix the root cause so a picked title or dish font stays on the sample menu — per the cause found — src/app/shared/menu-designer/**, src/app/shared/menu-preview/**, shared/schemas/menu-design/**, src/app/core/utils/menu-fonts-link.util.ts
+- [ ] A3: Lock it with a template test and note the trap for the next builder — server/test/menu-design-template.test.js, docs/brain/gotchas.md
+
+### Plan 773 — Menu design from my own menu picture: the AI strips the text and keeps the look as the background
+- [ ] A1: Try the text removal through our own server on Dandan's menu picture before building the screen — image model in the Gemini client, cleaning prompt, trial script; Dandan replies trial ok — server/services/gemini-client.js, server/constants/ai-prices.js, server/utils/menu-design-ai.js, server/scripts/menu-background-trial.js
+- [x] A2: Read the colors and fonts of the uploaded menu and map them to our font list — the text answer and its cleaner — server/utils/menu-design-ai.js, shared/schemas/ai-menu-design.schema.ts
+- [x] A3: Add the server route that turns a menu picture into a clean background and a design — POST from-image, feature key, limits, tests with the model stubbed — server/routes/ai/menu-design.js, server/constants/ai-features.js, server/test/menu-design-from-image.test.js
+- [x] A4: Let the chef pick their own menu picture in the AI panel and get the design with its background — choice, upload, loading and error states, Hebrew texts, spec — src/app/shared/menu-designer/**, src/app/core/services/menu-design-ai.service.ts, public/assets/data/dictionary.json
+- [x] A5: Prove it in the running app and record the decision — e2e with the route stubbed, map M10 and trial notes, folder maps — e2e/ui/773-1.spec.ts, docs/menu-design/menu-design-map.md, server/breadcrumbs.md, src/app/shared/breadcrumbs.md
+
+### Plan 776 — A PDF button in menu intelligence: export the designed menu and reopen the latest one
+- [ ] A1: Give the chef one button that saves the menu and makes its PDF, plus a link to the latest one — export pill, latest-export link with the stale wording, optional hero-FAB action — src/app/pages/menu-intelligence/menu-intelligence.page.ts, src/app/pages/menu-intelligence/menu-intelligence.page.html, src/app/pages/menu-intelligence/_toolbar.scss
+- [ ] A2: Add the Hebrew texts and the icon the button uses — dictionary keys, file-down icon — public/assets/data/dictionary.json, src/app/app.config.ts
+- [ ] A3: Prove the button in page specs and one short browser check — spec cases from Done-when, e2e 776-1 — src/app/pages/menu-intelligence/menu-intelligence.page.spec.ts, e2e/ui/776-1.spec.ts
+
+### Plan 778 — AI menu pictures come back clean, upright and edge to edge
+- [ ] A1: Try the stricter prompt and the portrait setting on Dandan's menu picture and three descriptions on the real key, and record what came back — trial note in Execution Notes — server/utils/menu-design-ai.js
+- [ ] A2: Ask the image model for an upright page that fills the whole picture and has no text left — aspect-ratio setting, prompts, tests — server/utils/menu-design-ai.js, server/test/menu-design-from-image.test.js, server/test/menu-design-from-words.test.js
+- [ ] A3: Check each picture and try once more when it is sideways, has text or shows a scene — portrait check, text-model check, one retry, warning — server/routes/ai/menu-design.js, shared/schemas/ai-menu-design.schema.ts, server/test/menu-design-ai-clean.test.js
+- [ ] A4: Tell the chef when a picture may still be imperfect — panel note, Hebrew text — src/app/shared/menu-designer/**, public/assets/data/dictionary.json
+
+### Plan 779 — A failed load says so and offers a retry, on every list
+
+- [ ] A1: Give the shared data base a load state — add a private `state_ = signal<'idle' | 'loading' | 'ready' |
+- [ ] A2: Move the three private copies onto the base state — `menu-design-data.service.ts`: drop `failed_` and the
+- [ ] A3: Lists show the states — in each list below, add `protected readonly loadState = computed(() => …)` from its
+- [ ] A4: Unexpected errors reach the user — `GlobalErrorHandler.handleError` keeps the log and `console.error`, then
+- [ ] A5: Stock count stops hiding two failed loads — at `stock-count.component.ts:807` and `:846`, keep the fallback
+- [ ] A6: Words and the recipe — append `load_failed` and `error_unexpected` to `public/assets/data/dictionary.json`; add
+- [ ] A7: The two [ui] specs — `e2e/ui/779-1.spec.ts` and `e2e/ui/779-2.spec.ts`, signed in with `signInQa`
+
+### Plan 780 — Cancel and X ask before throwing away changes, the same as Escape
+
+- [ ] A1: Give the popup frame one close request that Cancel / X can use — add `requestClose(): Promise<void>` to
+- [ ] A2: Point every Cancel / X of the 14 guarded popups at the frame — in each template add `#shell` on
+- [ ] A3: Record the rule and the card — `docs/brain/component-families.md`, modal-shell family: add `requestClose()`
+
+### Plan 781 — Dropdown lists open straight down and the page makes room; small menus never cut off
+
+- [ ] A1: Line a box up with an edge of its button — add `align?: 'center' | 'start' | 'end'` and `dir?: 'ltr' | 'rtl'`
+- [ ] A2: Scroll until the list shows — add `revealBelow(panel: HTMLElement, list?: HTMLElement): void` to the same
+- [ ] A3: Every dropdown list uses it — `app-scrollable-dropdown`: after its first render, call
+- [ ] A4: The menu editor's two lists use it — on open, call `revealBelow` for the design switcher's
+- [ ] A5: The row menu uses the shared placement and gives the focus back — `row-actions-menu.component.ts`: replace
+- [ ] A6: The cook view's export menu opens with room — `.cv-menu` gets `popover="manual"`, is placed by
+- [ ] A7: The [ui] check and the registry — write `e2e/ui/781-1.spec.ts` (the 781-1 card above, signs in with
+
+### Plan 782 — Come back to where I was (leave-and-return everywhere)
+
+- [ ] A1: Grow the shared helper — `src/app/core/services/return-to.service.ts` (+ its spec). Keep `safeUrl`, `setPending`,
+- [ ] A2: The leave question skips only a kept-work leave — `src/app/core/guards/pending-changes.guard.ts` (+ spec): first
+- [ ] A3: The pages people are sent to honour `returnUrl` (save and cancel/back both go back; fallback = today's target):
+- [ ] A4: Pages with nothing typed pass where they are — use `leaveFor` (no draft):
+- [ ] A5: The recipe builder keeps its work while the chef fixes a product:
+- [ ] A6: The front-desk intake form keeps its work while the chef adds a venue (Q1 = A):
+
+### Plan 783 — Every popup and panel knows when it holds changes, and the last two line removals get an undo
+
+- [ ] A1: Teach the remaining popups that they hold edits —
+- [ ] A2: Replace the quick-edit panel's hand-made question with the app's confirm popup —
+- [ ] A3: Ask before an inline metadata cancel drops a draft — `ai-model-manager.component.html:87`,
+- [ ] A4: Make the client profile's leave guard work — `client-profile.component.ts` implements `hasRealChanges()`:
+- [ ] A5: Give the two bare line removals an undo — `cook-view.page.ts:1158` `removeWorkflowItem`: keep the removed
+- [ ] A6: Write `e2e/ui/783-1.spec.ts` (the [ui] card).
+
+### Plan 784 — Staying signed in when the server cannot be reached
+
+- [ ] A1: Keep the user signed in when the page-load session check gets no answer
+- [ ] A2: Sign out after a failed token refresh only when the server says the session is over
+- [ ] A3: Prove in the running app that a reload during an outage shows the load error, not the sign-in dialog
+- [ ] A4: Note the trap for future work
+
+### Plan 785 — Wave one validation fixes: add from the count search, cost box on phones, undo icon, metadata asks before leaving
+
+- [ ] A1: Let the stock count add a product the search cannot find, and come back to the count
+- [ ] A2: Stop the quick-edit popup from throwing before its product is set
+- [ ] A3: Make the missing-prices box readable and on screen at phone width
+- [ ] A4: Give the toast's undo button an icon and readable colours
+- [ ] A5: Make every metadata section warn before leaving with unsaved changes
+
+### Plan 786 — Every remaining browser hint shows in the app's shared tooltip
+
+- [ ] A1: Move the menu design, designer and preview hints onto the shared tooltip
+- [ ] A2: Move the restaurant menu, sales and monthly plan hints onto the shared tooltip
+- [ ] A3: Move the recipe, recipe book and cook view hints onto the shared tooltip
+- [ ] A4: Move the metadata and platform hints onto the shared tooltip
+- [ ] A5: Move the menu editor, events, menu library and remaining shared hints onto the shared tooltip
+- [ ] A6: Lower the debt baseline and close the gap in the house rule
+
+### Plan 787 — Quick edit shows only the product's suppliers and scrolls on phones
+
+- [ ] A1: Make the quick-edit popup scroll on a phone so Save is always reachable
+- [ ] A2: Show only the product's own suppliers as chips, and save the price to the marked one
+- [ ] A3: Let the user search any supplier to add it, or click a selected one to remove it
+- [ ] A4: Check the inline quick edit in a recipe row works the same

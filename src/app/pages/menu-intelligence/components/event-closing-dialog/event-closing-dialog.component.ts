@@ -23,6 +23,7 @@ import { formatMoney, formatPct1 } from '../../../../core/engine/rounding'
 import { downscaleImage } from '../../../../core/utils/downscale-image.util'
 import { SelectOnFocusDirective } from '@directives/select-on-focus.directive'
 import { NumberBoxDirective } from '@directives/number-box.directive'
+import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 
 /** The key of the "no supplier" row (its `supplierId` is null). */
 const NO_SUPPLIER_KEY = '__none__'
@@ -52,7 +53,8 @@ export interface ClosingRowView {
     TranslatePipe,
     CustomSelectComponent,
     SelectOnFocusDirective,
-    ModalShellComponent
+    ModalShellComponent,
+    DisabledWhyDirective
   ],
   templateUrl: './event-closing-dialog.component.html',
   styleUrl: './event-closing-dialog.component.scss',
@@ -101,6 +103,11 @@ export class EventClosingDialogComponent {
   })
   protected readonly canMoney_ = computed(() => this.can('editMoney'))
   protected readonly canArrival_ = computed(() => this.can('markArrival'))
+  /** Why the arrival and invoice ticks cannot be changed (a translation key), or null when they can. */
+  protected readonly arrivalWhy_ = computed<string | null>(() => {
+    if (this.locked_()) return 'why_menu_event_finished'
+    return this.canArrival_() ? null : 'no_permission'
+  })
   protected readonly closing_ = computed<EventClosing | null>(() => {
     const snapshot = this.snapshot_()
     return this.draft_() ?? this.event_()?.closing ?? (snapshot ? initClosing(snapshot) : null)

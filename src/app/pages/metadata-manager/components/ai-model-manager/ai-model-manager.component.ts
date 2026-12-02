@@ -1,9 +1,11 @@
 import { Component, inject, signal, computed, effect, ChangeDetectionStrategy } from '@angular/core'
 import { CdkDrag, CdkDragDrop, CdkDragHandle, CdkDropList, moveItemInArray } from '@angular/cdk/drag-drop'
 import { LucideAngularModule } from 'lucide-angular'
+import { ReorderKeysDirective } from 'src/app/core/directives/reorder-keys.directive'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { LoaderComponent } from 'src/app/shared/loader/loader.component'
 import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
+import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 import { GeminiService, type GeminiChainModel } from '@services/gemini.service'
 import { UserService } from '@services/user.service'
 import { UserMsgService } from '@services/user-msg.service'
@@ -23,10 +25,12 @@ import { TranslationService } from '@services/translation.service'
     CdkDropList,
     CdkDrag,
     CdkDragHandle,
+    ReorderKeysDirective,
     LucideAngularModule,
     TranslatePipe,
     LoaderComponent,
-    EmptyStateComponent
+    EmptyStateComponent,
+    DisabledWhyDirective
   ],
   templateUrl: './ai-model-manager.component.html',
   styleUrl: './ai-model-manager.component.scss',
@@ -100,13 +104,24 @@ export class AiModelManagerComponent {
   }
 
   protected onDrop(event: CdkDragDrop<GeminiChainModel[]>): void {
-    if (event.previousIndex === event.currentIndex) return
+    this.moveModel_(event.previousIndex, event.currentIndex)
+  }
+
+  /** The arrow keys on a row's grip: one step up (-1) or down (1), the same move a drop makes. */
+  protected onReorder(index: number, step: -1 | 1): void {
+    this.moveModel_(index, index + step)
+  }
+
+  private moveModel_(from: number, to: number): void {
+    if (from === to) return
+    const name = this.models_()[from]?.name
+    if (name === undefined) return
     this.models_.update((list) => {
       const copy = [...list]
-      moveItemInArray(copy, event.previousIndex, event.currentIndex)
+      moveItemInArray(copy, from, to)
       return copy
     })
-    this.flashMoved_(event.item.data as string)
+    this.flashMoved_(name)
   }
 
   protected onSave(): void {

@@ -15,6 +15,7 @@ import { DateFieldComponent } from 'src/app/shared/date-field/date-field.compone
 import { SelectOnFocusDirective } from '@directives/select-on-focus.directive'
 import { ModalShellComponent } from 'src/app/shared/modal-shell/modal-shell.component'
 import { NumberBoxDirective } from '@directives/number-box.directive'
+import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 
 export interface DepositPaidAnswer {
   /** ISO date (`yyyy-mm-dd`) the deposit was paid. */
@@ -31,7 +32,7 @@ export interface DepositPaidAnswer {
 @Component({
   selector: 'app-deposit-paid-dialog',
   standalone: true,
-  imports: [NumberBoxDirective, TranslatePipe, DateFieldComponent, SelectOnFocusDirective, ModalShellComponent],
+  imports: [NumberBoxDirective, TranslatePipe, DateFieldComponent, SelectOnFocusDirective, ModalShellComponent, DisabledWhyDirective],
   templateUrl: './deposit-paid-dialog.component.html',
   styleUrl: './deposit-paid-dialog.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

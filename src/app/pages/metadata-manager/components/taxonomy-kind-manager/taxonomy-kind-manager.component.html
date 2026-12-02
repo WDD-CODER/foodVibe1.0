@@ -27,8 +27,7 @@
       type="button"
       class="c-btn-primary"
       (click)="onAdd(newInput)"
-      [disabled]="!isLoggedIn()"
-      [attr.title]="!isLoggedIn() ? ('sign_in_to_use' | translatePipe) : null"
+      [appDisabledWhy]="!isLoggedIn() ? ('sign_in_to_use' | translatePipe) : null"
     >
       {{ addLabelKey() | translatePipe }}
     </button>
@@ -89,7 +88,7 @@
         class="c-icon-btn"
         (click)="onMenuEdit(item)"
         [attr.aria-label]="'edit' | translatePipe"
-        [attr.title]="'edit' | translatePipe"
+        [appTooltip]="'edit' | translatePipe"
       >
         <lucide-icon name="pencil" [size]="18"></lucide-icon>
       </button>
@@ -99,7 +98,7 @@
       class="c-icon-btn danger"
       (click)="onMenuDelete(item)"
       [attr.aria-label]="'delete' | translatePipe"
-      [attr.title]="'delete' | translatePipe"
+      [appTooltip]="'delete' | translatePipe"
     >
       <lucide-icon name="trash-2" [size]="18"></lucide-icon>
     </button>

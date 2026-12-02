@@ -30,6 +30,7 @@ import { KitchenStateService } from '@services/kitchen-state.service'
 import { LoggingService } from '@services/logging.service'
 import { StationRegistryService } from '@services/station-registry.service'
 import { TranslationService } from '@services/translation.service'
+import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 
 export type PrepSheetsMode = 'by_dish' | 'by_category' | 'by_station' | 'by_supplier'
 
@@ -61,7 +62,7 @@ function cssString(text: string): string {
 @Component({
   selector: 'app-prep-sheets',
   standalone: true,
-  imports: [LucideAngularModule, TranslatePipe, ModalShellComponent, EmptyStateComponent],
+  imports: [LucideAngularModule, TranslatePipe, ModalShellComponent, EmptyStateComponent, DisabledWhyDirective],
   templateUrl: './prep-sheets.component.html',
   styleUrl: './prep-sheets.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

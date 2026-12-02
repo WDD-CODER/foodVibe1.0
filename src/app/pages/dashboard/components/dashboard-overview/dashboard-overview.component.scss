@@ -67,6 +67,15 @@
     opacity: 0.5;
     cursor: not-allowed;
   }
+
+  // Blocked with a reason (appDisabledWhy): the dimmed look comes from the global .is-disabled.
+  &[aria-disabled='true'] {
+    cursor: not-allowed;
+
+    &:hover {
+      text-decoration: none;
+    }
+  }
 }
 
 @media (max-width: $break-phone-max) {

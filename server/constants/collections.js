@@ -8,7 +8,8 @@
  *
  * Flags:
  *   userData   — reachable through the generic `/api/v1/data/:type` CRUD pipe
- *   cloneable  — copied into a new user's namespace at signup / kept in sync at login
+ *   cloneable  — copied into a new user's namespace at signup / kept in sync at login; only these carry
+ *                `_masterId` / `_userModified` (the generic routes stamp them from this flag, plan 771)
  *   backup     — was the client localStorage mirror list (removed in Plan 321 P1.3); no runtime consumer today
  *   searchable — has the lean prefix-match `/search` endpoint
  *   softDelete — delete stamps `deletedAt`/`deletedBy` on the doc; Trash lists it (plan 407)
@@ -30,6 +31,8 @@ const COLLECTIONS = [
   { name: 'equipment',           userData: true,  cloneable: true,  backup: true,  searchable: false, softDelete: true },
   { name: 'venues',           userData: true,  cloneable: true,  backup: true,  searchable: false, softDelete: true },
   { name: 'menuEvents',          userData: true,  cloneable: true,  backup: true,  searchable: false, softDelete: true },
+  // Plan 764 (C-DESIGN): the stored looks of a business's menus; not cloneable (no _masterId), soft delete (Trash).
+  { name: 'menuDesigns',              userData: true,  cloneable: false, backup: true,  searchable: false, softDelete: true },
   { name: 'VERSION_HISTORY',          userData: true,  cloneable: false, backup: true,  searchable: false },
   { name: 'activity_log',             userData: true,  cloneable: false, backup: true,  searchable: false },
   // The v1 single-doc registries (KITCHEN_UNITS/PREPARATIONS/CATEGORIES/ALLERGENS/LABELS/
@@ -62,6 +65,10 @@ const COLLECTIONS = [
   { name: 'invoices',                 userData: true , cloneable: false, backup: true , searchable: false, softDelete: false, routerWrites: true }, // C-INVOICE, filled by plan 625
   { name: 'diagnoses',                userData: true , cloneable: false, backup: true , searchable: false, softDelete: false, routerWrites: true }, // C-DIAG, filled by plan 633
   { name: 'stockCounts',              userData: true , cloneable: false, backup: true , searchable: false, softDelete: false, routerWrites: true }, // C-STOCK, filled by plan 635
+  // Plan 724: the dish analysis store, written through the generic API (owner and consultant).
+  { name: 'menuDishes',               userData: true , cloneable: false, backup: true , searchable: false, softDelete: false },
+  { name: 'dishSalesMonths',          userData: true , cloneable: false, backup: true , searchable: false, softDelete: false },
+  { name: 'dishSalesAliases',         userData: true , cloneable: false, backup: true , searchable: false, softDelete: false },
   // Server-only (no generic API).
   { name: 'priceHistory',             userData: false, cloneable: false, backup: false, searchable: false, softDelete: false }, // C-INVOICE, plan 625
   { name: 'invoiceAliases',           userData: false, cloneable: false, backup: false, searchable: false, softDelete: false }, // C-ALIAS, plan 627
@@ -70,6 +77,7 @@ const COLLECTIONS = [
   { name: 'storedFiles',              userData: false, cloneable: false, backup: false, searchable: false, softDelete: false }, // C-FILES, plan 619
   { name: 'businessAccess',           userData: false, cloneable: false, backup: false, searchable: false, softDelete: false }, // C-ACCESS, plan 631
   { name: 'notifications',             userData: false, cloneable: false, backup: false, searchable: false, softDelete: false }, // C-NOTIFY, plan 646
+  { name: 'monthPlans',               userData: false, cloneable: false, backup: false, searchable: false, softDelete: false }, // plan 727, written only by routes/month-plans.js
   // Plan 662 (C-REGISTRY-R): the Restaurant program. The two readable types are read through the generic API (gated by
   // module `tables`); every write goes through their router.
   { name: 'floorPlans',               userData: true , cloneable: false, backup: true , searchable: false, softDelete: false, routerWrites: true }, // C-FLOOR, filled by plan 664

@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { NOT_CLOSED_REASONS } from '@schemas/entities'
 import type { NotClosedReason } from '@models/menu-event.model'
+import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 
 export interface NotClosedAnswer {
   reason: NotClosedReason
@@ -18,7 +19,7 @@ export interface NotClosedAnswer {
 @Component({
   selector: 'app-not-closed-dialog',
   standalone: true,
-  imports: [TextareaAutoGrowDirective, FormsModule, TranslatePipe, ModalShellComponent],
+  imports: [TextareaAutoGrowDirective, FormsModule, TranslatePipe, ModalShellComponent, DisabledWhyDirective],
   templateUrl: './not-closed-dialog.component.html',
   styleUrl: './not-closed-dialog.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

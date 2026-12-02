@@ -31,6 +31,12 @@
   </ng-container>
 
   <ng-container shell-actions>
+    @if (showDesigns_()) {
+      <button type="button" class="c-btn-ghost header-designs-btn" (click)="openDesigns()">
+        <lucide-icon name="palette" [size]="18"></lucide-icon>
+        <span class="btn-label">{{ 'menu_designs' | translatePipe }}</span>
+      </button>
+    }
     <button type="button" class="c-btn-ghost" (click)="openInquiry()">
       <lucide-icon name="phone-incoming" [size]="18"></lucide-icon>
       <span class="btn-label">{{ 'new_inquiry' | translatePipe }}</span>
@@ -102,8 +108,7 @@
             class="c-icon-btn"
             (click)="onOpen(event); $event.stopPropagation()"
             [attr.aria-label]="'edit' | translatePipe"
-            [disabled]="!isLoggedIn()"
-            [attr.title]="!isLoggedIn() ? ('sign_in_to_use' | translatePipe) : null"
+            [appDisabledWhy]="!isLoggedIn() ? ('sign_in_to_use' | translatePipe) : null"
           >
             <lucide-icon name="pencil" [size]="16"></lucide-icon>
           </button>
@@ -115,8 +120,7 @@
               class="c-icon-btn"
               (click)="onClone(event); $event.stopPropagation()"
               [attr.aria-label]="'menu_clone' | translatePipe"
-              [disabled]="!isLoggedIn()"
-              [attr.title]="!isLoggedIn() ? ('sign_in_to_use' | translatePipe) : null"
+              [appDisabledWhy]="!isLoggedIn() ? ('sign_in_to_use' | translatePipe) : null"
             >
               <lucide-icon name="copy" [size]="16"></lucide-icon>
             </button>
@@ -129,8 +133,7 @@
               class="c-icon-btn danger"
               (click)="onDelete(event); $event.stopPropagation()"
               [attr.aria-label]="'delete' | translatePipe"
-              [disabled]="!isLoggedIn()"
-              [attr.title]="!isLoggedIn() ? ('sign_in_to_use' | translatePipe) : null"
+              [appDisabledWhy]="!isLoggedIn() ? ('sign_in_to_use' | translatePipe) : null"
             >
               <lucide-icon name="trash-2" [size]="16"></lucide-icon>
             </button>

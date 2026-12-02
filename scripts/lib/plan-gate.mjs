@@ -58,6 +58,27 @@ export function scopeCheck({ folder, base, planText, planPath, hotspots = [], up
     : { exit: 0, out: `SCOPE: ok — ${files.length} changed file(s) inside the scope` }
 }
 
+/** The gate line of a lite plan's related-tests check (the lite lane), run in this process with the changed files. */
+export const relatedMarker = (script) => `related tests (${script || 'no commands.testRelated'})`
+/** A changed file the related-tests command is given: source and templates, never docs, config data or deletions. */
+const RELATED_FILE_RE = /\.(?:[cm]?[jt]sx?|vue|svelte|html|s?css)$/i
+
+/**
+ * The tests related to what the folder changed against `base`: `<pm> run <script> -- <files>` (the project's
+ * commands.testRelated runs its test runner's related-files mode, e.g. `vitest related --run`). No script → a pass with
+ * a note (the run's final gate still runs the full suites); no changed source file → a pass. Returns { exit, out }.
+ */
+export async function relatedTests({ folder, base, pm = 'npm', script = '', timeoutMs = 15 * 60_000 }) {
+  if (!script) return { exit: 0, out: 'GATE: related tests — no commands.testRelated, skipped (the final gate runs the full suites)' }
+  const r = spawnSync('git', ['diff', '--name-only', '--no-renames', '--diff-filter=d', `${base}...HEAD`], { cwd: folder, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
+  // A path with a shell character is never passed (Windows runs npm through the shell); `--` keeps a name like -x a file.
+  const files = String(r.stdout ?? '').split('\n').map((f) => f.trim().replace(/\\/g, '/')).filter((f) => f && RELATED_FILE_RE.test(f) && /^[\w./@+ -]+$/.test(f))
+  if (!files.length) return { exit: 0, out: 'GATE: related tests — no changed source file, nothing to run' }
+  if (!/^[A-Za-z0-9:_-]+$/.test(script)) return { exit: 1, out: `GATE: related tests — commands.testRelated "${script}" is not a script name` }
+  const res = await runCommand(`${pm} run ${script}`, folder, timeoutMs, process.env, ['--', ...files])
+  return { exit: res.exit ?? 1, out: `GATE: related tests — ${files.length} changed file(s): ${files.join(' ')}\n${res.out}` }
+}
+
 /** Output that names an environment problem, not a code problem. */
 export const ENV_FAIL_RE = /\b(EBUSY|EPERM|EACCES|ENOSPC|EADDRINUSE|ECONNRESET|ECONNREFUSED|EAI_AGAIN|ENOTFOUND|EMFILE)\b|socket hang up|getaddrinfo|is not recognized as an internal or external command|command not found/
 export const RECEIPT_REL = '.claude/gate-receipt.json'
@@ -111,10 +132,16 @@ export function commandArgv(cmd, pm = 'npm') {
   return null
 }
 
-/** Run one command in `cwd` with a time limit; resolves { exit, seconds, out, timedOut, startError }. */
-export function runCommand(cmd, cwd, timeoutMs, env = process.env) {
+/**
+ * Run one command in `cwd` with a time limit; resolves { exit, seconds, out, timedOut, startError }. `extra` = words
+ * added after the command (the related-tests file list), each quoted on Windows; the caller allows only safe words.
+ */
+export function runCommand(cmd, cwd, timeoutMs, env = process.env, extra = []) {
   return new Promise((done) => {
-    const argv = commandArgv(cmd)
+    const base = commandArgv(cmd)
+    const argv = base && extra.length
+      ? (base.shell ? { ...base, file: `${base.file} ${extra.map((w) => `"${w}"`).join(' ')}` } : { ...base, args: [...base.args, ...extra] })
+      : base
     const started = Date.now()
     const secs = () => Math.round((Date.now() - started) / 100) / 10
     if (!argv) {
@@ -233,7 +260,8 @@ export function sameTreeSplit(commands, tree, passes) {
  */
 export function isCheapCheck(command, builtins = {}) {
   const c = String(command ?? '').trim()
-  if (typeof builtins[c] === 'function') return true
+  // A builtin is cheap unless it says it runs tests (`.slow`, the lite lane's related tests).
+  if (typeof builtins[c] === 'function') return builtins[c].slow !== true
   return /^node\s/.test(c) && !/\borch-state\.mjs"?\s+prepare\b/.test(c)
 }
 

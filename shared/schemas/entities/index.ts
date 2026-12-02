@@ -5,6 +5,7 @@ import { decisionLogSchema } from './decision-log.schema'
 import { equipmentSchema } from './equipment.schema'
 import { frontDeskProfileSchema } from './front-desk-profile.schema'
 import { knowledgeItemSchema } from './knowledge-item.schema'
+import { menuDesignSchema } from './menu-design.schema'
 import { menuEventSchema } from './menu-event.schema'
 import { productSchema } from './product.schema'
 import { recipeSchema } from './recipe.schema'
@@ -28,6 +29,10 @@ import { waitlistEntrySchema } from './waitlist-entry.schema'
 import { conversationSchema } from './conversation.schema'
 import { messageSchema } from './message.schema'
 import { assistantRunSchema } from './assistant-run.schema'
+import { menuDishSchema } from './menu-dish.schema'
+import { dishSalesMonthSchema } from './dish-sales-month.schema'
+import { dishSalesAliasSchema } from './dish-sales-alias.schema'
+import { monthPlanSchema } from './month-plan.schema'
 
 export * from './invoice.schema'
 export * from './price-history.schema'
@@ -39,6 +44,10 @@ export * from './business-access.schema'
 export * from './diagnosis.schema'
 export * from './stock-count.schema'
 export * from './notification.schema'
+export * from './menu-dish.schema'
+export * from './dish-sales-month.schema'
+export * from './dish-sales-alias.schema'
+export * from './month-plan.schema'
 export * from './booking.schema'
 export * from './business.schema'
 export * from './client.schema'
@@ -48,6 +57,7 @@ export * from './event-logistics'
 export * from './event-stage'
 export * from './front-desk-profile.schema'
 export * from './knowledge-item.schema'
+export * from './menu-design.schema'
 export * from './request.schema'
 export * from './taxonomy-term.schema'
 // Plan 662 (C-REGISTRY-R): the Restaurant program.
@@ -68,6 +78,7 @@ export const SCHEMA_BY_COLLECTION = {
   equipment: equipmentSchema,
   venues: venueSchema,
   menuEvents: menuEventSchema,
+  menuDesigns: menuDesignSchema,
   taxonomyTerms: taxonomyTermSchema,
   clients: clientSchema,
   frontDeskProfiles: frontDeskProfileSchema,
@@ -92,7 +103,11 @@ export const SCHEMA_BY_COLLECTION = {
   conversations: conversationSchema,
   messages: messageSchema,
   // Plan 752 (C-RUNS)
-  assistantRuns: assistantRunSchema
+  assistantRuns: assistantRunSchema,
+  menuDishes: menuDishSchema,
+  dishSalesMonths: dishSalesMonthSchema,
+  dishSalesAliases: dishSalesAliasSchema,
+  monthPlans: monthPlanSchema
 } as const
 
 export type SchemaCollection = keyof typeof SCHEMA_BY_COLLECTION

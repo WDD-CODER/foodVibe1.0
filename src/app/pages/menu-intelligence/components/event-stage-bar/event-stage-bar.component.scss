@@ -12,8 +12,8 @@
     min-inline-size: 0;
   }
 
-  /* Plan 467: the pills sit in the shared scroll rail (edge fade + arrows). The row is as wide as its pills and
-     at least as wide as the rail, so on desktop «לא נסגר» keeps its place at the far end. */
+  /* Plans 467, 747: the stages are the app's chips (`c-chip--tab`, the metadata row's look) in the shared scroll
+     rail (container, arrows outside). The group is as wide as its chips; «לא נסגר» is the red chip at the end. */
   .stage-row {
     display: flex;
     align-items: center;
@@ -22,10 +22,6 @@
     flex: 0 0 auto;
 
     inline-size: max-content;
-    min-inline-size: 100%;
-    padding-block: var(--space-1);
-
-    /* The wrapper is wider than the rail: only the pills are snap targets, like the metadata chips. */
     scroll-snap-align: none;
   }
 }

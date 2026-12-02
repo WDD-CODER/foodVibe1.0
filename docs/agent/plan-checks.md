@@ -23,6 +23,17 @@ manages.
   `node scripts/scope-check.mjs --reuse --plan=<path>` exits 0. A plan that renames or removes a registered piece
   updates the registry (`node scripts/reuse-lint.mjs --check-registry` exits 0).
 
+## Page recipe
+- Every plan that adds a page or a route, or changes the frame of one (header, list, sections, scroll area), has under
+  `## UI/UX Notes` one line per page: `Page recipe: <recipe id> — <page>`, where the id is a `### recipe-…` heading of
+  `docs/agent/house-style.md`. The plan's steps build the page from that recipe's `built from` pieces and its `states`.
+- `Page recipe: none — <why>` is allowed only for a page with no screen of its own (a print sheet, a redirect).
+- A page no recipe fits is `Page recipe: new — <why>`: the review raises an `open:` line, the Human decides, and a yes
+  adds the recipe to `docs/agent/house-style.md` in the same plan.
+- A plan that builds a drag, an inner scroll area or an animation names the behaviour rule it follows
+  (`Behaviour: <id>`, an id from the behaviour rules of `docs/agent/house-style.md`).
+- Gate today: the Planner's review reads this section. A script gate is a kit need (`docs/agent/house-style.md`, "Kit needs").
+
 ## User stories
 - Write stories from the chef's side: "As a chef, I want [goal] so that [benefit]".
 
@@ -43,10 +54,29 @@ manages.
   `breadcrumbs.md` in its Read-Write Scope, so the breadcrumbs check never stops a run for an `approved:` (Dandan,
   2026-11-20: plans 646 and 651 each waited on this ask).
 
+## Model option (Dandan, 2026-11-28)
+A step triggers this check when its input is messy or made by people (free text, PDFs, pictures, voice, emails,
+menus, invoices), when its output needs understanding (summarise, extract, classify, match, translate, design,
+rewrite, judge), or when a script would need many special cases. For such a step the plan:
+- shows two options side by side in plain words — a script / code, and an AI model doing the job (whole or as one
+  part) — each with result quality, cost per use and per month on Dandan's key, speed, and what happens when it is wrong;
+- tries the AI option on one real example before the plan is saved when that is cheap (one prompt, one real input,
+  look at the result); when the Planner cannot run it, it gives Dandan the exact prompt to paste into the model's app;
+- recommends one, usually a mix: the model does the understanding, code checks its answer (a Zod shape, numbers,
+  permissions).
+Code wins when the result must be identical every time (money, prices, costs, stock, permissions), at volumes where
+model cost adds up, for private data that must not leave the server, or when the rule is short and clear.
+A closed decision in a brief that blocks a clearly better model option is raised once, with its cost, never followed
+silently. Why: the menu designer was built as "AI fills a form only" (brief D8/D9); five minutes in the Gemini app
+showed an image model does the real job for about $0.05 a picture (plans 766 → 773).
+
 ## Data and API
 - New persisted data uses the generic entity contract (`/api/v1/data/:type`, `docs/agent/standards-backend.md`
   §3 "New Collection Checklist"); a dedicated endpoint is named and justified.
 - Entity shapes are Zod schemas in `shared/schemas/`.
+- A plan that adds a new collection lists `server/routes/generic.js` in its Read-Write Scope from the start. A
+  non-cloneable type joins `NO_LINEAGE` there, and the run's advisor never approves that file because it is
+  sensitive, so leaving it out stops the run on a question (Dandan, 2026-11-27: plan 764 waited 87 min on ask 764-1).
 
 ## HLD
 - Data Flow: describe the Signal flow — source → `computed()` → template binding.

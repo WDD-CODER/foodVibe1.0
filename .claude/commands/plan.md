@@ -6,8 +6,8 @@ Claude.ai or another tool may draft a plan; the Planner still runs the review be
 
 ## Loads
 
-- `.claude/references/prd-template.md` — product requirements / Plan Contract template
-- `.claude/references/hld-template.md` — high-level design template
+- `.claude/references/prd-template.md` — Plan Contract template; `hld-template.md` — high-level design template
+- `.claude/references/lite-plan-template.md` — a small task (≤ 8 files, one each, none sensitive, `INV-none`): offer `Lane: lite` and `/orchestrate-lite`
 - `_shared/tech-stack.md` + `_shared/current-state.md` — stack + capsule
 - `docs/brain/invariants.md` — architecture invariants (Architecture Impact)
 - `docs/agent/plan-checks.md` — this project's own planning checks (when the file exists)

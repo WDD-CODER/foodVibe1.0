@@ -6,6 +6,8 @@ import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { UserService } from '@services/user.service'
 import { InlineRenameFieldComponent } from 'src/app/shared/inline-rename-field/inline-rename-field.component'
 import { RowActionsMenuComponent } from 'src/app/shared/row-actions-menu/row-actions-menu.component'
+import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 
 /** What an add asks for: the typed text and the input, so the owner can clear it on success. */
 export interface TaxonomyAddEvent {
@@ -32,7 +34,9 @@ export interface TaxonomyRenameEvent {
     TranslatePipe,
     RowActionsMenuComponent,
     InlineRenameFieldComponent,
-    EmptyStateComponent
+    EmptyStateComponent,
+    DisabledWhyDirective,
+    TooltipDirective
   ],
   templateUrl: './taxonomy-kind-manager.component.html',
   styleUrl: './taxonomy-kind-manager.component.scss',

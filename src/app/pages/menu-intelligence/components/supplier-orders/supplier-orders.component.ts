@@ -41,6 +41,7 @@ import { UserService } from '@services/user.service'
 import { MenuEventDataService } from '@services/menu-event-data.service'
 import { PermissionService } from '@services/permission.service'
 import { useSavingState } from 'src/app/core/utils/saving-state.util'
+import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 
 /**
  * "הזמנות לספקים" (plan 435) — one order card per supplier for a menu, ready to copy or to send to the
@@ -49,7 +50,7 @@ import { useSavingState } from 'src/app/core/utils/saving-state.util'
 @Component({
   selector: 'app-supplier-orders',
   standalone: true,
-  imports: [LucideAngularModule, TranslatePipe, EmptyStateComponent, PartialCostBadgeComponent, ModalShellComponent],
+  imports: [LucideAngularModule, TranslatePipe, EmptyStateComponent, PartialCostBadgeComponent, ModalShellComponent, DisabledWhyDirective],
   templateUrl: './supplier-orders.component.html',
   styleUrl: './supplier-orders.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

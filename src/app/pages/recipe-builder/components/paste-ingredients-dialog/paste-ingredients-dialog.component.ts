@@ -2,11 +2,12 @@ import { ChangeDetectionStrategy, Component, effect, input, output, signal, view
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { ModalShellComponent } from 'src/app/shared/modal-shell/modal-shell.component'
 import { TextareaAutoGrowDirective } from '@directives/textarea-auto-grow.directive'
+import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 
 @Component({
   selector: 'app-paste-ingredients-dialog',
   standalone: true,
-  imports: [TranslatePipe, TextareaAutoGrowDirective, ModalShellComponent],
+  imports: [TranslatePipe, TextareaAutoGrowDirective, ModalShellComponent, DisabledWhyDirective],
   templateUrl: './paste-ingredients-dialog.component.html',
   styleUrl: './paste-ingredients-dialog.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

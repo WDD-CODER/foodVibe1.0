@@ -7,6 +7,8 @@ find its family here and follow the decision ladder in `docs/agent/standards-reu
 
 See every UI family live at `/dev/catalog` (dev builds only, plan 535).
 
+Which pieces make a whole page, and how pages behave: `docs/agent/house-style.md` (page recipes and behaviour rules).
+
 Reuse enforced from plan: 459
 
 How this file is checked:
@@ -97,6 +99,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
   Not engine-based (own `role="dialog"` + Escape, kept off the shell to keep their look):
   `src/app/pages/menu-intelligence/components/menu-export-sheet/` (centred, its own look, plan 721), `src/app/shared/export-preview/`, the stock-count popover (plan 658).
 - Lint (plan 718): rule `own-dialog-role` warns on a new `role="dialog"` in a template outside those pieces.
+- Recipes: recipe-detail
 
 ### modal-guard — the popup rules checked by a script
 
@@ -130,11 +133,19 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Plan 651 page-local pieces of the stock count page: the move-counted button row (`.stock-count__toolbar`), the one-line name cut (`.stock-count__name`), the unit warning line (`.stock-count__unit-note`), the phone base-column head (`.stock-count__base-head`), the past-counts row (`.stock-count__past`).
 - Plan 655 page-local pieces of the stock count page: the draft line's question row (`.stock-ai__question`), the base-amount control (`.stock-count__base-btn`) and its popover (`.stock-count__base-pop`).
 - Plan 658: the stock count shows a unit by its saved Hebrew name (`unitName_` → `TranslationService.translate`, the key when none). `.stock-count__base-pop` is one measured `popover="manual"` box at every width: `max-content` wide, placed by `placeInViewport` below its control (above when no room), re-placed on resize, closed by an outside tap, a scroll or a second tap. `app-modal-shell [light]` (plan 657) is removed. `app-list-row-checkbox` reads `--row-checkbox-size` (default unchanged); the count page sets it per breakpoint.
+- Plan 747: the stock count's base hint now uses the shared tooltip (family `tooltip`: `[appTooltip]` on `.stock-count__base-btn`, hover and keyboard focus above a phone, a tap on touch); the custom `.stock-count__base-pop` box and its placement code are removed.
+- Plan 762: a stock count row holds the name in `.stock-count__name-box` and every control in `.stock-count__controls`. Above a phone both are `display: contents` (one line); on a phone each spans the list, the controls as a subgrid under their headings, and the name sits on top (`.stock-count__head-name` is its heading).
 - Plan 651: the past-counts list on the stock count page reads `GET /api/v1/stock/counts?status=all` through `PastCountsService` (`src/app/pages/inventory/components/stock-count/past-counts.service.ts`).
 - Users: every entity list page on `app-list-shell` (client list, equipment, inventory products, invoices, stock count, recipe book, suppliers, menu library, trash, the knowledge page `src/app/pages/frontdesk/knowledge/`) and every list inside a card, drawer, tab or panel on `.c-list`.
 - Exceptions the style run recorded (own layout on purpose): the requests cards, the bookings agenda, the inbox split view, the platform grid, the recipe-builder drag grids.
 - In-panel lists: `.c-list` (plan 703) — a list inside a card, drawer, tab or panel with no search; full-page entity lists use `app-list-shell`. Container `role="list"`, rows `.c-list-row` with `role="listitem"`, cells `.c-list-body-cell`; `.c-list-row--link` makes a row clickable, `.c-row-link` is the name in it, `.c-list--plain` drops the cell background inside a `.c-glass-panel`; columns come from `--list-cols`.
 - Known copies: `src/app/pages/venues/components/venue-list/` (cards layout, left to after plan 698) and nothing else.
+- Plan 745: `app-list-shell` takes `[columns]` (`ListColumn[]`, `src/app/shared/list-shell/list-columns.util.ts`); it measures its own width with a ResizeObserver and `fitColumns()` decides which columns still fit as their own cell and which fall into the carousel column (two the first time, then one by one, in each column's `fall` order). The column carousel renders a fall column either way through `*appFallColumn` (`fall-column.directive.ts`); `ColumnCarouselGroupDirective.collapsed` carries the fallen ids. Lists without `columns` keep `gridTemplate` / `mobileGridTemplate` and the phone-only carousel.
+- Plan 747: `ListColumn.stay` (the name and the actions never fall; a column with no `fall` falls after the ranked ones, from the end), `fitColumns()` writes a plain `fr` track as `minmax(<min>, <fr>)` so a cell is never narrower than its `min` (one-line cells set it to their content: rating 8.5rem, phone 9rem, cost and price 6rem, date 7rem, count 4.5rem) and reports `dropped` (the checkbox column, dropped when there is no room; the host then gets `.fit-no-select`). Shared cell helpers: `.cell-nowrap` and `.cell-line` (one line with an ellipsis) from `app-list-shell`. The switching cell no longer draws a label above its value.
+- Plan 745 pieces: `.column-carousel--measured`, `.cc-box`, `.cc-box--cell`, `.cc-box--header`, `.cc-fall` (the switching column inside a measured carousel host) and `.dc-resizable` (the dev catalog box the reader resizes).
+- Design changes: 2026-11-25 plan 745 — columns fall into the carousel by measured width — base — re-checked: products (the other lists keep the old mode)
+- Design changes: 2026-11-26 plan 746 — the five other lists declare columns that fall — base — re-checked: recipe book, suppliers, equipment, clients, invoices
+- Recipes: recipe-list, recipe-detail, recipe-form, recipe-settings, recipe-board
 
 ### list-logic — search / sort / filter state of a list
 
@@ -152,6 +163,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
   `src/app/pages/recipe-builder/components/preparation-search/preparation-search.component.ts`,
   `src/app/pages/suppliers/components/supplier-list/supplier-list.component.ts`,
   `src/app/pages/venues/components/venue-list/venue-list.component.ts`.
+- Recipes: recipe-list
 
 ### empty-state — nothing here / no results
 
@@ -163,6 +175,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - `compact` users (inside cards, drawers and tabs): platform learning, the metadata manager and its user, taxonomy, logistics-item and AI-model managers, prep sheets, event stage bar, event notes log, diagnosis report, dev catalog, dashboard overview, business performance, front-desk checklist card, cook view, bookings page, waitlist drawer and the unassigned / arriving service lists.
 - Lint (plan 718): rule `page-local-empty-state` warns on a new `class="…empty…"` / `no-results` in a template.
 - Known copies: the venues files only (plan 698's scope).
+- Recipes: recipe-list, recipe-detail, recipe-settings, recipe-board
 
 ### form-field — label, input, error
 
@@ -177,12 +190,14 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Dates (plan 502): every date is `app-date-field` (`src/app/shared/date-field/`); the only `type="date"` left is its hidden picker. List filters use one field per end (from / to). reuse-lint warns on a new native date input. Styled only from inside its component; reuse-lint `family-styled-from-outside` warns on outside rules.
 - Times (plan 537): every time of day is `app-time-field` (`src/app/shared/time-field/`); the only `type="time"` left is its hidden picker. Styled only from inside its component; reuse-lint `family-styled-from-outside` warns on outside rules.
 - Multi-line boxes (plan 502): `TextareaAutoGrowDirective` has the selector `textarea`; import it in the component and every box grows. Fixed on purpose: equipment form / list, venue form, event notes log, supplier-orders (read-only), search-combobox.
+- Recipes: recipe-form, recipe-settings
 
 ### number-box — tap anywhere on a number box to edit the number
 
 - Status: stable — plan 499 built `appNumberBox`; pricing meter, counter, product form, recipe quantity, cook view, settings, event dialogs and the AI / quick-add / unit modals are on it
 - Use: `src/app/core/directives/number-box.directive.ts` · `appNumberBox` on the container of ONE `input[type=number]` (label, suffix, padding); it focuses the number and `SelectOnFocusDirective` selects all. Buttons, chips, other fields, disabled / read-only numbers and an already-focused number are left alone.
 - When: a box whose only content is an editable number. Not for rows that mix free text and numbers.
+- Plan 749: `app-month-pair` (`src/app/pages/monthly-plan/components/month-pair/`, page-local) is a user: a forecast / actual pair as `.c-chip--tap` chips (`.teal` when filled) that each open one short `appNumberBox` box, closed again on blur, Enter or Escape (plan 759); classes `.mpp`, `.mpp__side`, `.mpp__chip`, `.mpp__box`, `.mpp__suffix` are layout only. The seven-digit width of its box, the labour factor box and the target boxes is one mixin, `seven-digit-box` (`src/app/pages/monthly-plan/_seven-digit-box.scss`).
 - Known copies: none for boxes. Left without it on purpose (outside plan 499 scope): `event-stage-bar` deposit amount, `menu-dish-row` inline prices, equipment / supplier / venue forms (`app-form-field` rows), `product-import` purchase qty (shares a row with a text field), `ai-draft-editor` ingredient rows.
 
 ### stepper — the + / − buttons around a number
@@ -201,6 +216,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - When: a form edits a named entity, or must warn before leaving with unsaved changes.
 - Form container (plan 703): `.c-form-page` in `src/styles.scss` — the glass frame of an entity form (max 48rem, centred); replaces the copies in the equipment and supplier forms.
 - Known copies: none.
+- Recipes: recipe-form
 
 ### chip — chips, badges, pills
 
@@ -216,6 +232,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Tight group (plan 579): `.c-chip-group.c-chip-group--tight` — no block padding, `--space-1` gap, small chips; user: `event-logistics-panel` (one "נדרש" toggle + the two provider radios); plan 581 uses it too.
 - Users (plan 600): `ai-examples-share` — one toggle chip in the owner's settings card (same card shape as `staff-stages-manager`).
 - Users (plans 523, 581): `logistics-item-manager` — phase tabs (`--tab`), every question row a `--tag` (shared + lock), environment chips and the admin's scope radios (`--toggle` in `--tight` groups).
+- Recipes: recipe-board
 - Known copies: none that are plain pills. Kept on purpose (bespoke, reasons in `docs/mvp/runs/457.md`): menu-intelligence paper skin
   (`event-chip*`, `counter-pill*`, toolbar `.pill`), cook-view ink set (`cv-chip*`, `cv-row-pill`, `cv-source-pill`, `cv-pill-btn`, `cv-mult-chip`),
   header `nav-pill` / `user-chip`, recipe-builder `logistics-chip`, `scaling-chip` shell, `venue-status-pill`, `select-all-pill`, `act-chip`.
@@ -241,6 +258,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
   (`PermissionService`). The server still decides every write (`server/utils/permissions.js`).
 - When: a page offers save/edit on a business item.
 - Known copies: none.
+- Recipes: recipe-settings
 
 ### cost-badge — partial / missing cost warning
 
@@ -249,12 +267,67 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - When: a cost is shown that may be missing prices.
 - Known copies: none.
 
+### month-figures — a month's plan versus actual figures
+
+- Status: stable (plan 728)
+- Use: `src/app/shared/month-figures/` · `app-month-figures` (inputs `figures` from `monthFigures`, `targets`, optional `fixedHint`): «לא הוזן», «חלקי», «לפי היעד», band tags and the completeness badge.
+- Plan 749: the monthly plan page feeds it the month as typed (`liveMonthOf`, unsaved values included); each «חלקי» tag and the badge carry what is missing as a hover hint.
+- Plan 759: once any actual is typed, `monthFigures` fills each empty actual (each fixed line on its own) from its forecast and lists those figures in the actual column's `fromForecast`; the table fades them (`.mf__money--forecast`, the placeholder colour) and explains with `[appTooltip]`. «חלקי» stays only for an input with neither number; the badge counts typed actuals.
+- When: any month or dish screen that shows plan against actual money; never rebuild the table.
+- Known copies: none.
+
+### menu-dish-cost — the cost of a standing-menu dish
+
+- Status: stable (plan 725)
+- Use: `src/app/core/services/menu-dish-cost.service.ts` · `MenuDishCostService` (`costOf`, `netPrice`, `leftPerDish`).
+- When: any screen that shows what a menu dish costs or leaves (the menu page, the sales page, the later analysis). Never compute a menu dish's cost twice.
+- Plan 748: the month sales page no longer shows a cost, so today only the menu page and the dish popup show one.
+- Known copies: none.
+
 ### supplier-picker — pick one of a product's suppliers for a line
 
 - Status: stable (plan 536)
 - Use: `src/app/shared/supplier-picker/` · `app-supplier-picker` (inputs `product`, `value`, `canEdit`; output `picked`). Fixed popover placed with `placeInViewport`.
 - When: a line may be bought from one of several priced suppliers and the owner chooses.
 - Known copies: none.
+
+### drag-reorder — drag a row to reorder, or move it with the arrow keys
+
+- Status: stable (plan 742)
+- Use: engines `.c-drag-list` (on `cdkDropList`), `.c-drag-item` (on `cdkDrag`), `.c-drag-handle` (on `cdkDragHandle`) in `src/styles.scss`; keyboard: `src/app/core/directives/reorder-keys.directive.ts` · `appReorderKeys` on the grip. Users: `src/app/pages/recipe-builder/components/recipe-ingredients-table/`, `src/app/pages/recipe-builder/components/recipe-workflow/`, `src/app/shared/ai-recipe-modal/ai-draft-editor/`, `src/app/pages/metadata-manager/components/ai-model-manager/`.
+- When: a list whose rows the user can put in another order.
+- Inputs / variants: `appReorderKeys` — `reorderIndex`, `reorderCount`, `reorderKey` (the row's track value); output `reorder` = `-1 | 1`. The list has one move method that both its drop handler and `(reorder)` call. The grip's label is the key `drag_reorder_hint`.
+- Design changes: 2026-11-25 plan 742 — AI model row takes the shared drag look — base — re-checked: metadata manager
+- Known copies: none.
+
+### scroll-area — a block that scrolls with arrows and no scrollbar
+
+- Status: stable (plan 742)
+- Use: `src/app/shared/scroll-area/` · `app-scroll-area`; engines `.c-scroll-area`, `.c-scroll-arrow` in `src/styles.scss`; the arrows follow `appScrollIndicators` (`src/app/core/directives/scroll-indicators.directive.ts`).
+- When: a block outside the list container scrolls on its own and must show there is more above or below.
+- Inputs / variants: `maxBlockSize` (a CSS length; empty = fills its parent).
+- Known copies: `src/app/shared/list-shell/` keeps its own arrows (same look); 9 page `.scss` files still make their own `overflow: auto` area (see `docs/agent/house-style.md`, rule `scroll`).
+
+### sideways-row — one framed, draggable row of chips, tabs or buttons that scrolls sideways
+
+- Status: stable (plan 743)
+- Use: `src/app/shared/scroll-rail/` · `app-scroll-rail` (the visible frame as wide as its items, round arrow buttons outside it, grab and drag; `centerChild(el, { instant? })` slides a child to the middle). Users: `src/app/core/components/header/header.component.html` (the top bar), `src/app/core/components/tab-chips/tab-chips.component.html`, `src/app/pages/settings/settings.page.html`, `src/app/pages/diagnosis/components/diagnosis-workspace/diagnosis-workspace.component.html`, `src/app/pages/menu-intelligence/components/event-stage-bar/event-stage-bar.component.html`, `src/app/pages/menu-intelligence/components/menu-dish-row/menu-dish-row.component.html`, `src/app/pages/metadata-manager/metadata-manager.page.component.html`, `src/app/pages/dev-catalog/dev-catalog.page.html`.
+- When: a row of several chips, tabs or buttons that can outgrow its width. Not a data table that scrolls sideways.
+- Inputs / variants: `frame` (`'box'` default draws the container, `'none'` draws no surface), `snap` (`none` / `proximity` / `mandatory`), `arrows` (`auto` / `always` / `never`), `step` (px or `'page'`). Arrows are round buttons outside the container on a computer; on a phone (≤767px) or with `arrows="never"` they are not rendered and the sign of more inside the container shows instead (plan 747 round two, stronger since plan 762): a fade and a solid round chevron (`.sr-more__badge`, primary colour) over the edge of the side that has more, not pressable, hidden from assistive tech. Every user of the rail gets it with no change of its own.
+- Page-local state classes (plans 743, 747): `.is-dragging` is a host class of `app-scroll-rail`, beside `is-overflowing`; `.sr-frame` (with `.has-frame`, `.has-prev`, `.has-next`) is the container inside it; `.sr-more` (`.sr-more--prev`, `.sr-more--next`, shown with `.is-shown`, each with its `.sr-more__badge`) is the sign of more inside the frame; `.dc-rail-box` is the dev catalog's 20rem demo box.
+- Known copies: none.
+
+### tooltip — one small box for every hint
+
+- Status: stable (plan 744)
+- Use: `src/app/shared/tooltip/` · `[appTooltip]` (`TooltipDirective`; the box is `TooltipBoxComponent`); engine `.c-tooltip` in `src/styles.scss`; placed by `placeInViewport`. Users: the product list's warning badge, the recipe book list's cost and date, the notification bell, the page header's count, the taxonomy kind manager's icon buttons, the user list's platform-admin chip (plan 763), the dev catalog, the restaurant menu's net-price title and cells and the month picture's from-forecast figures (plan 759).
+- When: a short explanation of a control, shown on hover, keyboard focus or tap — never the browser's `title`.
+- Inputs / variants: `appTooltip` (an already translated string, or a template for rich content; empty = no tooltip), `tooltipPlacement` (`'above'` default / `'below'`), `tooltipOnClick` (no effect since plan 762; still declared because templates bind it). Plan 762: above a phone it opens on hover and keyboard focus only — a click or a tap never opens or pins it; on a phone or a device with no hover (`TOOLTIP_TAP_QUERY`) a tap opens it, and the next press anywhere (the same control too) or any scroll closes it; a finger never hovers. The box is clamped inside the viewport with a margin on both sides. Put no `[appTooltip]` on a natively disabled control (it gets no hover or focus): a control that is disabled for a reason uses `[appDisabledWhy]` below. Users added in plan 747: the product list's price and cut-off text cells, the stage row's lock reasons, the six lists' one-line cells.
+- A disabled control says why (plan 747 round two, default `disabled-explains-why`): `src/app/shared/tooltip/disabled-why.directive.ts` · `[appDisabledWhy]="reason"` (`DisabledWhyDirective`; it composes `TooltipDirective` through `hostDirectives`, so the host must not also carry `[appTooltip]`). The reason is an already translated string; `null` or empty = the control works. With a reason: `aria-disabled="true"` and the class `.is-disabled` (the disabled look, in `src/styles.scss`), never the native `disabled`; the control stays focusable; `click` and Enter / Space are swallowed in the capture phase, so its action never runs; the reason shows on hover and keyboard focus, and by tap where the tooltip works by tap (plan 762). On an `<input>` / `<textarea>` it also sets `readOnly` and swallows every key but Tab / Escape (copy stays); on a `<select>`, a checkbox, a radio, a range, a colour or a file input it swallows `mousedown` and the keys. Other inputs: `disabledWhyTip` (the control's ordinary hint, shown while it works), `tooltipPlacement`. Keep `[disabled]` only for "its own action is running" (saving, loading), next to `[appDisabledWhy]` when both apply. Reason keys: `sign_in_to_use`, `no_permission`, `money_locked_hint`, `fill_required_fields`, and the generic `why_*` keys in `public/assets/data/dictionary.json` (`why_nothing_to_save`, `why_write_first`, `why_choose_first`, `why_first_in_list`, `why_last_in_list`, `why_at_min`, `why_at_max`, `why_nothing_counted`, `why_list_empty`, `why_demo_only`).
+- Shared controls that are disabled by their caller take the reason as `disabledWhy` (a translated string or `null`) and hand it to their inner control; a non-empty `disabledWhy` blocks the control by itself, `disabled` with no reason stays native: `app-counter` (both buttons and the value field), `app-date-field`, `app-time-field`, `app-custom-select`, `app-custom-multi-select`, `app-approve-stamp`, `app-rating-stars`, `app-list-row-checkbox`, `app-voice-note`, `app-supplier-picker`; `app-empty-state` takes it as `ctaDisabledWhy` for its call-to-action button. A shared control's own inner limit gives its own reason when the caller gave none: `app-counter` minus at the minimum (`why_at_min`) and plus at the maximum (`why_at_max`), `app-voice-note` send with nothing recorded or written (`why_voice_note_empty`).
+- A blocked checkbox or radio inside a `<label>` (a `.c-chip--toggle` chip hides the input): the directive also opens the reason when the label is hovered and places the box against the label (`TooltipDirective.anchorTo`); the chip's dimmed look is the engine rule `.c-chip--toggle:has(> input.is-disabled)` in `src/styles.scss`. A component stylesheet that styles its own blocked control keys on `[aria-disabled='true']` next to `:disabled`, never on a second `.is-disabled` definition.
+- Users of `[appDisabledWhy]` (plan 747): the signed-out actions of the product, recipe, supplier, equipment, venue and menu lists, the dashboard's add-product link, the metadata manager's add buttons, the venue page's edit and upload buttons, the cook view's edit and approve controls, the pricing meter's locked money fields (on their wrapper: the fields themselves stay disabled by the form), the dev catalog's sample.
+- Known copies: the browser `title` hints that remain (51 in 27 templates, the `house-tooltip` lint) and the `[disabled]` bindings that stay (151 in 72 templates, the `house-disabled-why` lint: own-action ones and the shared controls' `disabled() && !disabledWhy()` pass-through) — both counted by the `reuse-copy.tooltip` debt baseline (202); the nutrition box (`src/app/shared/nutrition-badge/`) keeps its own look.
 
 ### engine-classes — shared `.c-*` CSS engines
 
@@ -273,6 +346,20 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Page frame: `.c-page` / `.c-page--narrow` / full width in `app-list-shell` — no page sets its own `max-inline-size`.
 - Lint (plan 718): rule `page-local-width` warns on a new `max-width` / `max-inline-size` in a page `.scss`.
 - Known copies: 6 component `.scss` files start a selector with a `.c-*` class (define or restyle an engine locally): `src/app/pages/venues/components/venue-form/venue-form.component.scss`, `src/app/pages/welcome/welcome.page.scss`, `src/app/shared/ai-recipe-modal/ai-draft-editor/ai-draft-editor.component.scss`, `src/app/shared/client-form/client-form.component.scss`, `src/app/shared/hours-editor/hours-editor.component.scss`, `src/app/shared/unit-creator/unit-creator.component.scss`.
+- Plan 698: `.video-upload-btn`, `.video-progress` (page-local layout in `venue-detail.component.scss`) sit on top of `.c-btn-ghost`; no new `.c-*` class.
+- Plan 725: `.rm-row__notice`, `.rm-row__state`, `.rm-row__cell`, `.rm-row__cell--name`, `.rm-row__num`, `.rm-row__ellipsis`, `.rm-row__wide`, `.rm-row__form`, `.rm-row__pair`, `.rm-row__sources`, `.rm-row__live` (page-local cell spacing and form layout of `restaurant-menu.page.scss` and the menu dish popup) sit on top of `.c-list-row`, `.c-list-body-cell` and `.c-input-wrapper`; no new `.c-*` class.
+- Plan 726: `.ds-row__notice`, `.ds-row__actions` (plan 748: the one wrapper of the header actions), `.ds-row__month`, `.ds-row__intro`, `.ds-row__progress`, `.ds-row__banner`, `.ds-row__state`, `.ds-row__cell`, `.ds-row__cell--name`, `.ds-row__ellipsis`, `.ds-row__removed`, `.ds-row__reasons--over`, `.ds-row__skipped`, `.ds-row__skipped-list`, `.ds-row__wide` (page-local spacing and column rules of `dish-sales.page.scss`, on top of `.c-list-row`; the number column uses `.c-num`) and `.rr-dialog`, `.rr-dialog__title`, `.rr-dialog__list`, `.rr-dialog__row`, `.rr-dialog__label`, `.rr-dialog__note`, `.rr-dialog__error`, `.rr-dialog__given`, `.rr-dialog__given--over` (layout inside the reasons popup); no new `.c-*` class.
+- Plan 727: `.monthly-plan-page`, `.mp-page`, `.mp-new`, `.mp-picker`, `.mp-card`, `.mp-error`, `.mp-card__title`, `.mp-grid`, `.mp-field`, `.mp-field__label`, `.mp-muted`, `.mp-suffix`, `.mp-check` (page-local layout of `monthly-plan.page.scss`, on top of `.c-glass-panel`, `.c-input-wrapper` and `.c-chip`) and `.business-group`, `.business-group__title` (the month targets group of the business settings tab); no new `.c-*` class.
+- Plan 749: `.mp-body`, `.mp-inputs`, `.mp-picture`, `.mp-field__row`, `.mp-box`, `.mp-checks` (the dense two-side grid and the short target boxes of `monthly-plan.page.scss`) and `.lc__box` (the labour card's short factor box).
+- Plan 742: `.c-drag-list`, `.c-drag-item`, `.c-drag-handle` (the shared drag look, family `drag-reorder`); `.c-scroll-area`, `.c-scroll-arrow` (family `scroll-area`); plus one zero-specificity `:where(…):focus-visible` keyboard ring for every button, link and `role` / `tabindex` control.
+- Plan 744: `.c-tooltip`, `.c-tooltip--below` (the shared tooltip box, family `tooltip`).
+
+### motion-tokens — how long things move and with which curve
+
+- Status: converging — plan 740 added the lint; the alignment plans move the typed times onto the tokens
+- Use: the tokens in `src/styles.scss` `:root` — `--dur-fast` (0.15s), `--dur-base` (0.2s), `--dur-slow` (0.25s), `--ease-spring`, `--ease-smooth` (house rule `motion` in `docs/agent/house-style.md`).
+- When: any `transition` or `animation`.
+- Known copies: a typed time in a component stylesheet (counted in `_shared/debt-baseline.json` as `reuse-copy.motion-tokens`).
 
 ### voice-note — record or type a spoken note
 
@@ -293,6 +380,8 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
   `src/app/core/services/dish-data.service.ts`, `src/app/core/services/product-data.service.ts`,
   `src/app/core/services/menu-event-data.service.ts`). A service's own log event and "empty the list on
   reload" go in `EntityLoadOptions`; a legacy-field migration goes in a `normalizeRow` override.
+- Plan 765: MenuDesignDataService (created by plan 764) overrides `ensureLoaded` so a failed load is remembered
+  (`loadFailed_`) and tried again; it adds `duplicateDesign`, `defaultDesign_` and `menuDesignsEnsureLoadedResolver`.
 - When: a new entity type needs a client data service.
 - Known copies: none.
 
@@ -323,6 +412,8 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Use: route resolvers `src/app/core/resolvers/*-ensure-loaded.resolver.ts`; the consultant's entry check `diagnosisGuard` in `src/app/pages/diagnosis/diagnosis.guard.ts` (plan 634: home modules while acting, `moduleGuard` at home).
 - When: a route needs its collection loaded first, or a screen opens only for the consultant's own module.
 - Known copies: none.
+- `monthlyPlanGuard` (`src/app/pages/monthly-plan/monthly-plan.guard.ts`, plan 727): staff go to `/dashboard`, everyone else passes `moduleGuard(['monthly_plan'])`; the server stays the real gate.
+- Recipes: recipe-form
 - Plan 651 (leave-and-return): `ReturnToService` in `src/app/core/services/return-to.service.ts` — a page that sends the person away passes `?returnUrl=` (an in-app path, checked by `safeUrl`) and keeps the line it came from with `setPending`; the product form returns there with `?addedProduct=<id>`; the stock count takes the line back with `takePending`.
 
 ### table-engine — is there a table, which one, and what else
@@ -349,6 +440,14 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - a run of the assistant as labelled lines (plan 752): `verdictOf`, `stepRows`, `STEP_FIELDS`, `outcomeTone` in `src/app/pages/frontdesk/assistant/assistant-run-view.util.ts`.
 - one assistant setting's shown value and why its change button is blocked (plan 756): `settingValue`, `changeBlock`, `engineAmount` in `src/app/pages/frontdesk/assistant/assistant-settings-value.util.ts` (`assistant-settings-value.util.ts`).
 - the state of a table at a moment (plan 671): `tableStatesAt`, `stripTimes` in `src/app/core/utils/table-state.util.ts` (`table-state.util.ts`) — free, reserved soon, seated, over time, late, not active; first match wins; any screen that shows a table's state reads this, never a second copy.
+- Plan 769: `sheetDesign` / `sheetStyle` in `src/app/pages/menu-intelligence/menu-design-sheet.util.ts` (menu-design-sheet) — the design a menu wears on the editor's paper sheet and its style values.
+- Plan 777: nine-slice sheet background (sheetBackground in menu-design-sheet.util.ts), with `sheetPicture` and `measurePictureRatio` (menu-design-sheet) — a design's picture on a sheet of any height as a nine-slice `border-image` (top and bottom bands keep their shape, the calm middle repeats, never `cover`).
+- Plan 773: cleaning prompt and design-from-picture cleaner in server/utils/menu-design-ai.js — `designFromMenuPicture`, beside the prompts and cleaners of plan 766.
+- Plan 765: `designFromForm` / `formFromDesign` in `src/app/core/utils/menu-design-form.util.ts` (menu-design-form) — the menu designer's form to a design the shared schema accepts, and back.
+- Plans 765 and 774: `menuFontsHref`, `menuFontFamily`, `addMenuFontsLink` and `queueMenuFont` in `src/app/core/utils/menu-fonts-link.util.ts` (menu-fonts-link) — load catalog fonts into the app, one stylesheet link per batch of families not loaded yet.
+- Plan 774: the Google Hebrew font catalog in `shared/schemas/menu-design/menu-font-catalog.ts` — `MENU_FONT_CATALOG`, `isCatalogFont`, `catalogFont`, `nearestCatalogFont`, `googleFontsHref`; its dated data is written by `scripts/menu-fonts-catalog.mjs` (`--check` validates it). A font name reaches an address or CSS only through the catalog.
+- Plan 766: `menuDesignPrompt`, `cleanRefinedDesign` in `server/utils/menu-design-ai.js` — the prompts of the menu designer's AI and the cleaning that keeps only valid designs.
+- Plan 775: describe-to-picture prompt and its cleaner — `designsFromWords` in `server/utils/menu-design-ai.js`: the fixed picture prompt with the chef's words, two image-model calls side by side and a design on each picture that came back.
 - the unit mapping after a pick (plan 653): `unitForSpoken` in `src/app/pages/inventory/components/stock-count/spoken-unit.ts` — the spoken unit mapped to
   the picked product's own units, same table as the server `resolveUnit`; none fits → flagged, not counted.
 - reading the unit word from the text (plan 654): `unitWordFromText` in `server/utils/stock-extract.js` — when the model
@@ -357,6 +456,14 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - the browser breakpoint constants (plan 656): `breakpoints` in `src/app/core/utils/breakpoints.ts` — `PHONE_MAX`,
   `TABLET_MAX`, `PHONE_QUERY`, `TABLET_DOWN_QUERY`, `DESKTOP_QUERY` (phone ≤767, tablet ≤1023, desktop ≥1024); the
   only `.ts` file that types a media width. Styles use the same names from `src/app/core/styles/_breakpoints.scss`.
+  Plan 763 adds one narrow step inside the phone range: `PHONE_NARROW_MAX` / `PHONE_NARROW_QUERY` in the browser code,
+  `$break-phone-narrow-max` (≤419) in the styles — the stock count's two-line rows.
+- the net price of a dish (plan 724): `netPriceOf` in `shared/schemas/dish-analysis/net-price.ts` — the price without VAT
+  by the business VAT rate and dealer type (`patur` = unchanged); the menu page, the month close and the analysis use it.
+- the month key (plan 726): `month-key.util` in `src/app/core/utils/month-key.util.ts` — `currentMonthKey`, `shiftMonthKey`, `isMonthKey`, `monthKeyLabel` for a `YYYY-MM` month; the monthly plan page (727) uses it too.
+- the month and target rules (plan 727): `month-rules` in `shared/schemas/month/month-rules.ts` — `MONTH_KEY_PATTERN`, `monthKeyOf` (the Asia/Jerusalem month), `shiftMonth`, `monthLabel`, `MONTH_TARGET_KEYS`, `MONTH_TARGET_DEFAULTS`, `MONTH_TARGET_BANDS`; no zod; `month-key.util` wraps it so there is one month rule.
+- starter fixed lines and default groups (FIXED_STARTER_KEYS, defaultFixed, defaultLabour, LABOUR_FACTOR_DEFAULT) (plan 729), in the same `month-rules.ts` — `FIXED_STARTER_KEYS`, `FIXED_LINES_MAX`, `LABOUR_FACTOR_DEFAULT`, `defaultFixed()`, `defaultLabour()`; the server's new month and the browser's older month start from the same lines.
+- the monthly plan's draft and hint helpers (plan 749), beside the page in `src/app/pages/monthly-plan/`: `month-draft.ts` — `draftOf` (a stored employer total read back as gross pay), `liveMonthOf` (the month as typed, fed to `monthInputOf` / `monthFigures`); `month-hints.ts` — `missingHint`, `unenteredLinesHint` (the «חלקי» hover texts, also used by `app-month-figures`).
 - Plan 663: openRangesOf in qualify.ts (`shared/schemas/front-desk/qualify.ts`) — the checkable opening ranges of a date (`hoursCheck` is built on it).
 - Plan 663: jerusalemDateTime in local-time.ts (`shared/schemas/front-desk/local-time.ts`) — the inverse of `jerusalemEpoch`.
 - Plan 675: `sendOut` in `server/services/outbound.js` — every outbound message goes through `sendOut`; never call a transport.
@@ -369,6 +476,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Plan 628: `priceChangePct` in `src/app/core/utils/price-change.util.ts` is the one browser rule for the percent a price moved (two decimals, null with no old price); `buildInvoiceLines` in `src/app/core/utils/invoice-lines.util.ts` maps kept preview rows to the `invoice.lines` of the apply body (the server has its own `buildInvoiceLines` in `invoice-trail`).
 - Plan 648: matching spoken names to products — `matchSpoken` in `server/utils/stock-extract.js`, on the server, so the model never gets the catalog. Plan 650: the Hebrew name folding (`foldWord`: ־ות / ־ים / ־ה endings dropped) and the score (exact > starts-with > contains > shared words; counted-before and minimum break ties) answer `matched`, `choose` (up to 5, best first) or `unmatched` (up to 5 nearest).
 - Plan 641: previousPriceOf(product, supplierId) in src/app/core/utils/price-change.util.ts is the one browser rule for the price an invoice line is compared with (the invoice supplier's own price, else the lowest other source's; null with none).
+- Plan 373: `isoToLocalEpoch` in `src/app/core/utils/date-input.util.ts` turns a `yyyy-mm-dd` into local midnight in epoch ms (the inverse of `todayIso(new Date(ms))`); `video-link.util` (`videoSourceKey` in `src/app/core/utils/video-link.util.ts`) maps a video link's hostname to a translation key (YouTube, Drive, WhatsApp, else a plain link).
 - Plan 632: `APP_RELOAD` in `src/app/core/utils/app-reload.util.ts` is the one way to reload the whole application at a path (`UserService.switchBusiness` and a refresh that moves the business call it); specs replace the token, no page calls `window.location` itself.
 - `toCsv(columns, rows)` / `downloadCsv(text, fileName)` in `src/app/core/utils/csv.util.ts`: RFC 4180 CSV with a UTF-8 BOM and formula-injection guard, plus the Blob download (plan 557; the owner's front desk data export).
 - `waLink(phone, text?)` in `src/app/core/utils/wa-link.util.ts`: a WhatsApp link from a stored phone (plan 552; plan 555 reuses it).
@@ -388,6 +496,9 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - `ConversationDataService` (`src/app/core/services/conversation-data.service.ts`) and `InboxBadgeService` (`src/app/core/services/inbox-badge.service.ts`): the conversations routes (list, open a thread, reply, template, take over, hand back, close; codes returned as codes) and the one pending-conversations number (plan 677); `suggest` and `fixAnswer` call `/api/v1/ai/frontdesk/suggest` and `/fix` (plan 682).
 - `AssistantRunDataService` (`src/app/core/services/assistant-run-data.service.ts`) and `API.assistantRuns`: the paged, filtered list of the assistant's runs and one run, read only (plan 752).
 - `SimulatorService` (`src/app/pages/frontdesk/simulator/services/simulator.service.ts`) and `API.sim`: the simulator's guest sends, button taps, run-a-job-now and clear-test-data calls, codes returned as codes, no phone, name or text in a log (plan 678).
+- `MonthPlanService` (`src/app/pages/monthly-plan/services/month-plan.service.ts`, plan 727): page-scoped client of the server-only `monthPlans` through `API.monthPlans`: `list`, `get`, `create`, `update`; throws the `HttpErrorResponse`.
+- Plan 765: `BusinessService.setMenuDesignDefault` (`src/app/core/services/business.service.ts`) — one owner-only PUT through `API.business('menu-design-default')`; the stored menu settings go into `business_`.
+- Plan 766: `MenuDesignAiService` (`src/app/core/services/menu-design-ai.service.ts`) — POSTs through `API.ai(...)` (menu design refine, from-image of plan 773 and from-words of plan 775); a picture is shrunk to the server's limit first.
 - `PlatformAdminService.updatePlatform` (`src/app/core/services/platform-admin.service.ts`): one PUT of a business's modules, monthly AI cap and private mode with a reason, then reloads the table (plan 620).
 - `PlatformAdminService.eraseLearnedData(businessId, reason)` (same file): one POST that erases what the platform learned from a business, returns the counts; `UserAdminService.deleteUser(userId, eraseLearned)` adds `?eraseLearned=true` (plan 639).
 - `PlatformAdminService.getPlatformHistory(businessId)` (same file): one GET of a business's change history, newest first, read each time the dialog's history panel opens (plan 638).
@@ -402,6 +513,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Plan 623: GeminiService.transcribeVoice, extractLogistics, confirmLogisticsDraft call the voice and logistics routes through `API.ai(...)`, the same pattern as the other AI client methods.
 - Plan 667: `FrontDeskProfileDataService.setConfirmMode` (`src/app/core/services/front-desk-profile-data.service.ts`) — one PUT to `API.floorPlan('confirm-mode')`; patches the stored profile on success, returns `false` on a failure. The settings card and the service screen (plan 671) use it.
 - Plan 734: `FrontDeskProfileDataService.setAssistantLevel` (`src/app/core/services/front-desk-profile-data.service.ts`) — one PUT to `API.business('front-desk/assistant-level')`; patches the stored profile's `assistant.level` on success, answers the server's error code on a failure. The settings page's assistant card (the owner's level switch) uses it.
+- Plan 698: `CloudinaryService.uploadVideo(file)` (`src/app/core/services/cloudinary.service.ts`) — the unsigned-preset video upload with progress events, beside the image `upload`; `checkVideoFile` refuses a non-video or one over 100MB before any request.
 - A data-API 400 on a write gets one toast and one `save.refused` log in the interceptor; callers skip their own toast with `refusalShownToUser(err)`.
 - Known copies: `src/app/core/utils/gemini-usage.util.ts` uses a raw `fetch` that bypasses the interceptor;
   `/api/v1` literals in `src/app/core/services/logging.service.ts` and the interceptor.
@@ -418,7 +530,8 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 
 - Status: stable (MVP)
 - Use: `src/app/core/engine/event-plan.engine.ts` with `src/app/core/engine/event-plan.service.ts`; units:
-  `src/app/core/engine/units.ts` (plan 635: re-exports the one rule in `shared/schemas/units/to-base.ts` — `toBase`, `normalizeUnit`, `unitFamily`, `convertWithinFamily`, `optionRateInBase`, the unit constants, `unitRatesFrom`); portions: `src/app/core/engine/portions.ts`.
+  `src/app/core/engine/units.ts` (plan 635: re-exports the one rule in `shared/schemas/units/to-base.ts` — `toBase`, `normalizeUnit`, `unitFamily`, `convertWithinFamily`, `optionRateInBase`, the unit constants, `unitRatesFrom`); portions: `src/app/core/engine/portions.ts`; the month engine `src/app/core/engine/month-plan.ts` (plan 728: `monthFigures`, `breakEven`, `dishPrice`, `bandOf`) is the monthly counterpart of C-PRICING.
+- monthInputOf fixed, labour and purchases mapping (plan 729): `fixedInputOf`, lines vs rough, gross × factor as an estimate, purchases as actual food cost; it lives in `month-plan.ts`.
 - When: anything that computes quantities, costs or prices for an event.
 - Known copies: none.
 
@@ -440,6 +553,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Use: `shared/schemas/modules-pure.ts` (the helpers, no zod; the browser imports this) and `shared/schemas/modules.ts`
   (re-exports them and adds the zod schemas) — `MODULE_KEYS`, `DEFAULT_MODULES`, `modulesOf`, `hasModule`, `MODULE_OF_TYPE`,
   `platformUpdateSchema`.
+- Plan 764 added the menu_design module key and MODULE_OF_TYPE.menuDesigns: off by default, it gates the designs type.
 - When: the server gate or the browser service asks whether a business has a module. One shared file, so both use the
   same rule.
 - Known copies: none.
@@ -463,6 +577,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
   the first bundle).
 - When: a link, chip, screen, button or request belongs to a module. The server is the gate; the browser only hides.
 - Known copies: none.
+- The TabChip.money flag (`src/app/core/components/tab-chips/tab-chips.component.ts`, plan 727): a chip with `money: true` shows only when `PermissionService.can('editMoney')` (owner, consultant), beside `modules`.
 
 ### entity-schemas — one stored shape per file
 
@@ -470,7 +585,14 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Use: the nine new entity schema files under `shared/schemas/entities/` (`invoice.schema.ts`, `price-history.schema.ts`,
   `invoice-alias.schema.ts`, `supplier-profile.schema.ts`, `ai-draft.schema.ts`, `stored-file.schema.ts`,
   `business-access.schema.ts`, `diagnosis.schema.ts`, `stock-count.schema.ts`), each one `z.strictObject` registered in
-  `SCHEMA_BY_COLLECTION` in `shared/schemas/entities/index.ts`.
+  `SCHEMA_BY_COLLECTION` in `shared/schemas/entities/index.ts`. A request body that is not an entity sits beside them
+  in `shared/schemas/` — e.g. plan 736's `shared/schemas/ai-allowance.schema.ts` (`aiAllowanceUpdateSchema`,
+  `AI_DEFAULT_ALLOWANCE`, `AI_ALLOWANCE_MAX`), read by the admin route and the user list.
+- plan 724 adds `menu-dish.schema.ts`, `dish-sales-month.schema.ts` and `dish-sales-alias.schema.ts` (dish analysis store).
+- plan 727 adds `month-plan.schema.ts` (`monthPlans`, server-only; `null` = not entered, 0 = a real zero) and the pure month and target rules in `shared/schemas/month/month-rules.ts` (`MONTH_KEY_PATTERN`, `monthKeyOf` in Asia/Jerusalem, `shiftMonth`, `monthLabel`, `MONTH_TARGET_KEYS`, `MONTH_TARGET_DEFAULTS`, `MONTH_TARGET_BANDS`); `src/app/core/utils/month-key.util.ts` is a thin wrapper over them, so there is one month rule. The chip flag `TabChip.money` (tab-chips) hides a chip from a role that cannot `editMoney`.
+  `SCHEMA_BY_COLLECTION` in `shared/schemas/entities/index.ts`; `shared/schemas/entities/menu-design.schema.ts`
+  (plan 764) follows the same shape.
+- Plans 766 and 775: `menuDesignRefineRequestSchema`, `menuDesignFromImageRequestSchema`, `menuDesignFromWordsRequestSchema` in `shared/schemas/ai-menu-design.schema.ts` — the requests of the menu designer's AI routes (nothing of them is stored).
 - `assistantRunSchema` in `shared/schemas/entities/assistant-run.schema.ts` (plan 752, family assistant-runs): one run of the front-desk assistant.
 - When: a new stored collection needs a shape.
 - Known copies: none.
@@ -479,7 +601,9 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 
 - Status: stable — plan 617
 - Use: `server/services/ai-cap.js` — `capState`, `monthTokensByBusiness`, `clearCapCache`; checked before the model call
-  in `server/services/gemini-client.js`.
+  in `server/services/gemini-client.js`. Plan 736: its per-user twin `server/services/ai-allowance.js` (`reserveAiCall`,
+  `refundAiCall`, `allowanceOf`, `trackAiAllowance`) counts each user's lifetime AI requests at the same point; the
+  browser reads the 402 `AI_BUDGET_EXHAUSTED` through `aiCapErrorKey` / `isAiBudgetExhausted` (`src/app/core/utils/ai-error.util.ts`).
 - When: a server path calls the model and must refuse once the business has used its monthly cap.
 - Known copies: none.
 
@@ -665,11 +789,14 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - When: any public, unauthenticated read route that must be capped per caller.
 - Known copies: none.
 
-### model-media — `needsMedia` in `callGemini` for audio and PDF input
+### model-media — `needsMedia` and `imageOutput` in `callGemini` for audio, PDF and picture work
 
-- Status: stable — plan 619
+- Status: stable — plans 619, 773
 - Use: needsMedia in callGemini (server/services/gemini-client.js) picks a media-capable model in the chain.
-- When: a model call carries audio or a PDF.
+  `imageOutput` (plan 773) sends the call to the paid picture model (`IMAGE_OUTPUT_MODELS`, outside the chain) and
+  `responseImage` reads the picture from its answer.
+- Plan 773: image output from the model (callGemini returns the image part) — server/services/gemini-client.js.
+- When: a model call carries audio or a PDF, or must answer with a picture.
 - Known copies: none.
 
 ### invoice-trail — `invoiceApplyInputSchema`, `SUPPLIER_KEY_PATTERN`, `changePct`, `invoiceKeptRatio`, `buildInvoiceLines`
@@ -852,6 +979,90 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Use: `server/scripts/repair-supplier-refs.js` — a one-off data repair beside `dedupe-business-products.js`, with the same dry-run default, `--write` and `--confirm-remote` rules; it never touches prices.
 - Pieces: repair-supplier-refs.js, planProductRepair, repairBusiness.
 - When: product sources already point at a foreign, unknown or empty supplier; the Human runs it (dry run first), never a build step.
+- Known copies: none.
+
+### menu-template — one drawing of a designed menu for browser and server (plan 764, ADR 0034)
+
+- Status: stable — plan 764
+- Use: `shared/schemas/menu-design/menu-template.ts` · `renderMenuDocument(design, doc, { poweredBy, fonts })` (a whole
+  A4 HTML document) and `designCssVars(design)` (the `--md-*` properties); the words from
+  `shared/schemas/menu-design/menu-doc.ts` (`menuDocFromEvent`, `SAMPLE_MENU_DOC`); which design a menu wears from
+  `shared/schemas/menu-design/menu-resolve.ts` (`resolveMenuDesign`; `BASE_DESIGN_ID` = `'base'`, the built-in plain look, plan 777); the font catalog (plan 774), the suggested fonts,
+  textures, the four base designs and the one a new design starts from (`newDesign`, plan 775) from `shared/schemas/menu-design/menu-font-catalog.ts`,
+  `shared/schemas/menu-design/menu-fonts.ts`, `shared/schemas/menu-design/menu-textures.ts`,
+  `shared/schemas/menu-design/menu-base-templates.ts`. The stored shape is
+  `shared/schemas/entities/menu-design.schema.ts`; the browser loads designs with
+  `src/app/core/services/menu-design-data.service.ts`.
+- Pieces: renderMenuDocument, designCssVars, menuDocFromEvent, SAMPLE_MENU_DOC, resolveMenuDesign, baseDesign, newDesign, MENU_FONTS, MENU_FONT_CATALOG, catalogFont, nearestCatalogFont, MENU_TEXTURES, MenuDesignDataService.
+- When: a screen, an export or a server path shows a designed menu; never a second menu template or design fallback rule.
+- Known copies: none.
+
+### menu-font-catalog — every free Google font a menu design may use (plan 774)
+
+- Status: stable — plan 774
+- Use: `shared/schemas/menu-design/menu-font-catalog.ts` · `MENU_FONT_CATALOG` (the curated fonts first, marked
+  `suggested`), `isCatalogFont`, `catalogFont`, `nearestCatalogFont`, `googleFontsHref`, `fontStackOf`. The list is a
+  dated snapshot of Google Fonts' public metadata (families with the `hebrew` subset):
+  `node scripts/menu-fonts-catalog.mjs` refreshes `shared/schemas/menu-design/google-hebrew-fonts.json` and its
+  TypeScript copy `shared/schemas/menu-design/google-hebrew-fonts.generated.ts`; `--check` validates both.
+- Pieces: MENU_FONT_CATALOG, isCatalogFont, catalogFont, nearestCatalogFont, googleFontsHref, menu-fonts-catalog.mjs.
+- When: a design, a page or the AI names a menu font; a font name reaches an address or CSS only through the catalog.
+- Known copies: none.
+
+### menu-pdf — the server's one headless browser (plan 767)
+
+- Status: pilot — plan 767; adopted for good only after the measurement on a free Render instance
+- Use: `server/services/menu-pdf.js` · `renderPdf(html)` (A4, JavaScript off, loads only `data:`, Google Fonts and
+  Cloudinary), `renderPdfMeasured(html)` (the same with time and memory), `screenshotUrl(url, { width })` (public https
+  pages only) and `embedFonts(html)` (the two kept fonts of `server/assets/menu-fonts/`, fetched by
+  `server/scripts/menu-fonts-fetch.js`). One browser at a time, closed after 60 s idle, three jobs may wait; failures are
+  the coded errors of `server/services/menu-pdf/errors.js` (`PDF_BUSY`, `PDF_UNAVAILABLE`, …). The helpers in
+  `server/services/menu-pdf/` are private to it. `GET /api/v1/menu-design/pdf-smoke` (`server/routes/menu-design.js`,
+  platform admin) measures it.
+- Pieces: renderPdf, renderPdfMeasured, screenshotUrl, embedFonts, isMenuPdfError, setBrowserLauncherForTests.
+- When: a server path makes a PDF from HTML or takes a picture of a web page; never a second import of a browser driver.
+- Known copies: none.
+
+### menu-designer — every control that sets a menu's look (plan 765)
+
+- Status: stable — plan 765
+- Use: `src/app/shared/menu-designer/` · `app-menu-designer` (`[(design)]` a design draft, `sampleDoc`, `(uploading)`).
+  It shows the sample menu, the AI box and one closed fine-tune section (plan 775: three fonts, the text, title and
+  section colours, the veil, the logo and its size, the business name and the contact line), takes a ready background
+  picture, and never saves: the host does. Frame, divider, layout and the other colours stay as the design holds them.
+  The form to design mapping is `src/app/core/utils/menu-design-form.util.ts`; the fonts link is
+  `src/app/core/utils/menu-fonts-link.util.ts`. Its AI tools are the family `menu-design-ai`.
+  Plan 774: each of the three fonts is an `app-search-combobox` over the whole font catalog (suggestions first);
+  `appMenuFontRow` (`src/app/shared/menu-designer/menu-font-row.directive.ts`) loads a row's font when the row comes
+  on screen.
+- Pieces: MenuDesignerComponent, MenuFontRowDirective, designFromForm, formFromDesign, menuFontsHref.
+- When: a screen lets someone change how a menu looks; never a second look editor.
+- Known copies: none.
+
+### menu-design-ai — the AI proposes or changes a menu's look (plan 766)
+
+- Status: stable — plan 766
+- Use: `src/app/shared/menu-designer/ai-panel/` · `app-menu-design-ai-panel` (MenuDesignAiPanelComponent: the AI box,
+  `(picked)`; the host's own buttons go inside it) and `app-menu-design-ai-refine` (MenuDesignAiRefineComponent: a
+  change in words, `(refined)`, `(undo)`); both are part of `app-menu-designer`, which shows them with the `menu_design`
+  module (the change box once there is a background picture) and holds the one step of undo. Calls:
+  `src/app/core/services/menu-design-ai.service.ts`; server: `server/routes/ai/menu-design.js` with
+  `server/utils/menu-design-ai.js`.
+  The panel has two choices. Plan 773: a picture of the chef's own menu comes back without its text
+  (`designFromMenuPicture`). Plan 775: a few words give up to two empty menu pictures to pick from (`designsFromWords`).
+  The chosen picture is uploaded and made the background; `BACKGROUND_MAX_EDGE` and `pictureFile` are in
+  `src/app/shared/menu-designer/menu-design-picture.ts`.
+- Pieces: MenuDesignAiPanelComponent, MenuDesignAiRefineComponent, MenuDesignAiService, menuDesignAiErrorKey, menuDesignPrompt, cleanRefinedDesign, designFromMenuPicture, designsFromWords, pictureFile.
+- When: the AI fills a menu design; it only fills the design schema, never HTML or CSS.
+- Known copies: none.
+
+### menu-preview — a designed menu shown safely on screen (plan 765)
+
+- Status: stable — plan 765
+- Use: `src/app/shared/menu-preview/` · `app-menu-preview` (`design`, `doc`, `poweredBy`): an `<iframe sandbox="">`
+  whose `srcdoc` is `renderMenuDocument`, scaled from the A4 width to the host's width.
+- Pieces: MenuPreviewComponent.
+- When: a screen shows a whole designed menu; never another way to put the template's HTML on a page.
 - Known copies: none.
 
 ### excel-export — one house style for every Excel sheet
@@ -1069,3 +1280,10 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Pieces: norm, factTokens, formsOf, tokenMatch, scoreItem, pickFacts, factQueryOf, publicFacts.
 - When: any text that goes to the assistant as a fact comes from `publicFacts`; any ranking of Hebrew text by shared words on the server starts from `factTokens` — a second stop-word list or a second cut of the facts is never added.
 - Known copies: `tokenize` in `server/services/ai-recipe-helpers.js` (plan 370, recipe examples); the vowel-point strip inside `shared/schemas/front-desk/date-words.ts` (plan 751 — shared code cannot import a server util); `normalizeHebrew` in `src/app/core/utils/recipe-match.util.ts` (browser).
+### platform-admin-script — the one-off script that sets `isPlatformAdmin` (plan 737)
+
+- Status: stable — plan 737
+- Use: `server/scripts/set-platform-admin.js` — an operator script beside `set-front-desk-status.js`: `--target` required, Atlas only with `--confirm-host`, dry run by default and `--write` to apply; it changes one `users` document by `_id` and `--off` undoes it.
+- Pieces: set-platform-admin.js, parseArgs, planChange, applyChange.
+- When: the Human sets or clears the platform admin on a live database (runbook in `docs/security-go-live.md`); never a build step, never a route.
+- Known copies: none.

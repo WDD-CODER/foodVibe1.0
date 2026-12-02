@@ -1,0 +1,527 @@
+{
+  "run": "md-lean",
+  "branch": "orch/md-lean",
+  "base": "main",
+  "startedAt": "2026-11-28T20:27:52.697Z",
+  "mainShaAtStart": "23f2601720ecf175396b790d31db047756e106bd",
+  "plans": {
+    "774": {
+      "nnn": "774",
+      "title": "Menu designs may use any free Google font that writes Hebrew, not only our 14",
+      "branch": "feat/774-menu-design-any-google",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-11-28T20:29:37.456Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-11-28T21:24:48.492Z"
+        }
+      },
+      "humanItems": [
+        "In the designer, search for a Hebrew Google font outside the 14 (for example «Rubik Dirt» or «Gveret Levin»),"
+      ],
+      "history": [
+        {
+          "at": "2026-11-28T20:29:37.220Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-11-28T20:29:37.460Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-11-28T21:13:17.138Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-11-28T21:24:39.368Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-11-28T21:24:48.493Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-11-28T21:26:33.104Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-11-28T21:27:44.979Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 7.9,
+      "sha": "dbbcb913cbd78087ac18d548e13b4f546da53186",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 2617.1,
+          "tokens": {
+            "input": 12115067,
+            "output": 101813
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 103.2,
+          "tokens": {
+            "input": 921193,
+            "output": 12124
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "5f9ea1b88ea80dfa519498c864db7ac41d2fee68"
+    },
+    "775": {
+      "nnn": "775",
+      "title": "A lean menu designer: the AI makes the picture, the chef only fine-tunes",
+      "branch": "feat/775-lean-menu-designer",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-11-28T21:30:44.251Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-11-28T22:23:05.958Z"
+        }
+      },
+      "humanItems": [
+        "the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page — here: with the server stopped, «תיארו במילים» shows «לא הצלחנו ליצור עיצובים» with «נסו שוב» and the current design stays.",
+        "On the phone: the designer fits without long scrolling; describe a look in a few words and pick one of the"
+      ],
+      "history": [
+        {
+          "at": "2026-11-28T21:30:44.100Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-11-28T21:30:44.253Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-11-28T22:11:47.761Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-11-28T22:11:48.097Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-11-28T22:22:57.166Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-11-28T22:23:05.959Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-11-28T22:25:02.480Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-11-28T22:25:51.934Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 9.1,
+      "sha": "cc9fb003d20020c81b7b3f2a24f87777bb426787",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 2460.4,
+          "tokens": {
+            "input": 13945765,
+            "output": 125699
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 115.1,
+          "tokens": {
+            "input": 1346754,
+            "output": 14729
+          },
+          "exit": 0
+        }
+      ],
+      "uiCards": [
+        {
+          "card": "`e2e/ui/775-1.spec.ts` (AI routes stubbed): `/menu-design/new` shows «מהתפריט שלי» and «תיארו במילים», no",
+          "status": "unchecked",
+          "via": "none",
+          "page": "",
+          "screenshots": [],
+          "round": 0
+        }
+      ],
+      "checkedHead": "c4a1d3fbcc33ebaca977690ddf7a0b1380f45408"
+    }
+  },
+  "notes": [
+    {
+      "at": "2026-11-28T20:28:04.519Z",
+      "plan": "775",
+      "text": "decided without the Human: advisor · readiness: the question up front (tests and manifest the plan needs) answered: approved: server/test/menu-design-ai-clean.test.js"
+    },
+    {
+      "at": "2026-11-28T20:29:37.000Z",
+      "plan": "774",
+      "text": "the folder foodVibe1.0-orch-md-lean-774 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-11-28T21:26:44.381Z",
+      "plan": "774",
+      "text": "the folder foodVibe1.0-orch-merge-md-lean was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-11-28T21:27:46.060Z",
+      "plan": "774",
+      "text": "decided without the Human: test changed — fewer checks?: src/app/shared/menu-designer/menu-designer.component.spec.ts: 46 → 40 checks"
+    },
+    {
+      "at": "2026-11-28T21:30:43.944Z",
+      "plan": "775",
+      "text": "the folder foodVibe1.0-orch-md-lean-775 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-11-28T22:11:44.842Z",
+      "plan": "775",
+      "text": "builder left undone (round 0): [ui] e2e/ui/775-1.spec.ts: written, not run; [human] items: left for the Human"
+    },
+    {
+      "at": "2026-11-28T22:11:47.944Z",
+      "plan": "775",
+      "text": "[ui] `e2e/ui/775-1.spec.ts` (AI routes stubbed): `/menu-design/new` shows «מהתפריט שלי» and «תיארו במילים», no: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-11-28T22:25:52.855Z",
+      "plan": "775",
+      "text": "decided without the Human: test changed — fewer checks?: server/test/ai-menu-design.test.js: 68 → 31 checks"
+    },
+    {
+      "at": "2026-11-28T22:25:53.340Z",
+      "plan": "775",
+      "text": "decided without the Human: test changed — fewer checks?: server/test/menu-design-ai-clean.test.js: 38 → 26 checks"
+    },
+    {
+      "at": "2026-11-28T22:25:53.909Z",
+      "plan": "775",
+      "text": "decided without the Human: test changed — fewer checks?: src/app/core/services/menu-design-ai.service.spec.ts: 13 → 11 checks"
+    },
+    {
+      "at": "2026-11-28T22:27:31.392Z",
+      "text": "FINAL: same tree as plan 775's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch"
+    },
+    {
+      "at": "2026-11-28T22:27:32.383Z",
+      "text": "make this a default? the font list has a second header «כל שאר הגופנים» under «מומלצים» and a no-match row «לא נמצא גופן בשם הזה» (two dictionary keys the plan did not name) — reverse: change or remove menu_design_font_mo (trigger: list) — reply: default yes run-list"
+    },
+    {
+      "at": "2026-11-28T22:27:32.541Z",
+      "text": "make this a default? the two pictures show inside the AI box; only the picked one is uploaded, and both leave the screen after the pick (a failed upload keeps them) — reverse: keep choices_ after a pick. (trigger: screen) — reply: default yes run-screen"
+    }
+  ],
+  "attempts": 1,
+  "phase": "finished",
+  "freeDiskGb": 9.1,
+  "updatedAt": "2026-11-28T22:27:34.310Z",
+  "selfDecided": [
+    {
+      "plan": "775",
+      "kind": "advisor · readiness",
+      "what": "the question up front (tests and manifest the plan needs) answered: approved: server/test/menu-design-ai-clean.test.js",
+      "why": "scope: 1 named file(s), none sensitive — the same rule as a scope ask",
+      "undo": "before merge it: on the run branch, drop those lines from the plan's scope block and git checkout origin/main -- server/test/menu-design-ai-clean.test.js",
+      "at": "2026-11-28T20:28:04.385Z"
+    },
+    {
+      "plan": "774",
+      "kind": "test changed — fewer checks?",
+      "what": "src/app/shared/menu-designer/menu-designer.component.spec.ts: 46 → 40 checks",
+      "why": "an existing test the plan changed now checks less; it may be right (an old check removed on purpose) or a test bent to pass",
+      "undo": "read the diff: git diff dbbcb913^1 dbbcb913 -- src/app/shared/menu-designer/menu-designer.component.spec.ts",
+      "at": "2026-11-28T21:27:45.929Z"
+    },
+    {
+      "plan": "775",
+      "kind": "test changed — fewer checks?",
+      "what": "server/test/ai-menu-design.test.js: 68 → 31 checks",
+      "why": "an existing test the plan changed now checks less; it may be right (an old check removed on purpose) or a test bent to pass",
+      "undo": "read the diff: git diff cc9fb003^1 cc9fb003 -- server/test/ai-menu-design.test.js",
+      "at": "2026-11-28T22:25:52.652Z"
+    },
+    {
+      "plan": "775",
+      "kind": "test changed — fewer checks?",
+      "what": "server/test/menu-design-ai-clean.test.js: 38 → 26 checks",
+      "why": "an existing test the plan changed now checks less; it may be right (an old check removed on purpose) or a test bent to pass",
+      "undo": "read the diff: git diff cc9fb003^1 cc9fb003 -- server/test/menu-design-ai-clean.test.js",
+      "at": "2026-11-28T22:25:53.165Z"
+    },
+    {
+      "plan": "775",
+      "kind": "test changed — fewer checks?",
+      "what": "src/app/core/services/menu-design-ai.service.spec.ts: 13 → 11 checks",
+      "why": "an existing test the plan changed now checks less; it may be right (an old check removed on purpose) or a test bent to pass",
+      "undo": "read the diff: git diff cc9fb003^1 cc9fb003 -- src/app/core/services/menu-design-ai.service.spec.ts",
+      "at": "2026-11-28T22:25:53.641Z"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "plan": "774",
+      "type": "behaviour",
+      "text": "behaviour: the refresh script also writes google-hebrew-fonts.generated.ts beside the JSON, because importing the JSON needs a tsconfig change outside the scope; --check fails when the two differ — reverse: set resolveJsonModule in both tsconfigs, import the JSON and delete the generated file",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D2",
+      "plan": "774",
+      "type": "behaviour",
+      "text": "behaviour: the font list has a second header «כל שאר הגופנים» under «מומלצים» and a no-match row «לא נמצא גופן בשם הזה» (two dictionary keys the plan did not name) — reverse: change or remove menu_design_font_more and menu_design_font_no_match",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D3",
+      "plan": "774",
+      "type": "behaviour",
+      "text": "behaviour: the chosen family is written in its own font beside each slot label, and the search empties after a pick — reverse: drop the data-font-chosen span and the query reset in onFontPick",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D4",
+      "plan": "774",
+      "type": "behaviour",
+      "text": "behaviour: a tap on a font search that already has the focus opens its list again — reverse: remove onFontSearchClick from menu-designer.component",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D5",
+      "plan": "774",
+      "type": "behaviour",
+      "text": "behaviour: a font link asks for weights 300, 400 and 700 where the family has them (else its first weight), not every catalog weight — reverse: change MENU_WEIGHTS and familyQuery in menu-font-catalog.ts",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D6",
+      "plan": "774",
+      "type": "behaviour",
+      "text": "behaviour: the AI is asked for {family, kind}; an unknown name without a kind takes the kind of the slot it replaces (also for a picture's design), and the nearest family is chosen by shared name words, then weight, then suggested order — reverse: change answeredFamily in server/utils/menu-design-ai.js and nearestCatalogFont",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D7",
+      "plan": "774",
+      "type": "seen",
+      "text": "seen: server/services/menu-pdf/fonts.js:15 — the 'embedded' font mode carries only Heebo and Frank Ruhl Libre, so a PDF made in that mode would not draw any other font; today only the pdf-smoke route and its tests use it",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D8",
+      "plan": "775",
+      "type": "behaviour",
+      "text": "behaviour: the veil slider is always in the fine-tune section and is disabled while the background is not a picture — reverse: show it only for a picture background.",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D9",
+      "plan": "775",
+      "type": "removes",
+      "text": "removes: change in words on a design with no background picture (the box now shows only with a picture background, or while there is an AI change to undo) — reverse: drop showsRefine in menu-designer.component.ts.",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D10",
+      "plan": "775",
+      "type": "behaviour",
+      "text": "behaviour: the two pictures show inside the AI box; only the picked one is uploaded, and both leave the screen after the pick (a failed upload keeps them) — reverse: keep choices_ after a pick.",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D11",
+      "plan": "775",
+      "type": "behaviour",
+      "text": "behaviour: a ready background is set to fill the page (not tiled) and leaves frame, divider and veil as they were — reverse: drop imageFit 'cover' in uploadImage.",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D12",
+      "plan": "775",
+      "type": "behaviour",
+      "text": "behaviour: uploading a logo also sets it to show at the top, as there is no placement control any more — reverse: keep the stored placement in uploadImage.",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D13",
+      "plan": "775",
+      "type": "behaviour",
+      "text": "behaviour: the designs list intro no longer names a frame — reverse: restore the word in menu_designs_intro.",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D14",
+      "plan": "775",
+      "type": "seen",
+      "text": "seen: e2e/ui/765-3.spec.ts:30 fills the business name without opening «כוונון», so it needs a click on menu-design-fine-tune first (outside the scope).",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D15",
+      "plan": "775",
+      "type": "seen",
+      "text": "seen: src/app/core/services/breadcrumbs.md:72 still says the AI service makes variants and refine calls (outside the scope).",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D16",
+      "plan": "775",
+      "type": "seen",
+      "text": "seen: server/services/menu-pdf.js:141 screenshotUrl and the isSafeUrl export at server/routes/ai.js:1897 no longer have a caller in the app (outside the scope).",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    }
+  ],
+  "finishedAt": "2026-11-28T22:27:34.309Z",
+  "finalGate": {
+    "ok": true,
+    "command": null,
+    "at": "2026-11-28T22:27:34.310Z",
+    "attempt": 1,
+    "blamed": []
+  }
+}

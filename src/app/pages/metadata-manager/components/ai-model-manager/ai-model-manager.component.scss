@@ -48,58 +48,7 @@
   }
 }
 
-.model-grip {
-  display: grid;
-  place-content: center;
-
-  color: var(--color-text-muted);
-
-  touch-action: none;
-  cursor: grab;
-
-  &:active {
-    cursor: grabbing;
-  }
-}
-
-/* Drag & drop (CDK): the lifted row, the slot it will land in, and the rows sliding aside. */
-.mm-model-row.cdk-drag-preview {
-  // The preview lives in <body>, outside the list's grid, so it brings its own columns.
-  grid-template-columns: auto auto minmax(0, 1fr) auto;
-
-  background: var(--bg-glass-strong);
-
-  border: 1px solid var(--color-primary);
-  box-shadow: var(--shadow-hover);
-
-  transform-origin: center;
-  rotate: -1deg;
-  scale: 1.03;
-  cursor: grabbing;
-}
-
-.model-placeholder {
-  grid-column: 1 / -1;
-  min-block-size: 3rem;
-
-  background: var(--color-primary-soft);
-
-  border: 2px dashed var(--color-primary);
-  border-radius: var(--radius-md);
-}
-
-.mm-model-row.cdk-drag-placeholder {
-  border-style: none;
-  background: none;
-}
-
-.cdk-drag-animating {
-  transition: transform 300ms var(--ease-spring);
-}
-
-.mm-model-list.cdk-drop-list-dragging .mm-model-row:not(.cdk-drag-placeholder) {
-  transition: transform 250ms var(--ease-smooth);
-}
+/* Drag & drop: the look of the lifted row, its slot and the settle is the shared .c-drag-* engines. */
 
 @keyframes model-landed {
   0%,

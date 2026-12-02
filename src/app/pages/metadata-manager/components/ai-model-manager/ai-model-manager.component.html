@@ -11,28 +11,32 @@
     <app-loader size="small" />
   } @else {
     <ol
-      class="c-list c-list--plain mm-model-list"
+      class="c-list c-list--plain mm-model-list c-drag-list"
       role="list"
       cdkDropList
       cdkDropListLockAxis="y"
       (cdkDropListDropped)="onDrop($event)"
     >
-      @for (model of models_(); track model.name) {
+      @for (model of models_(); track model.name; let i = $index) {
         <li
-          class="c-list-row mm-model-row"
+          class="c-list-row mm-model-row c-drag-item"
           role="listitem"
           [class.is-off]="!model.enabled"
           [class.is-just-moved]="justMoved_() === model.name"
           cdkDrag
           [cdkDragData]="model.name"
         >
-          <div class="model-placeholder" *cdkDragPlaceholder></div>
           <span class="c-list-body-cell">
             <span
-              class="model-grip"
+              class="model-grip c-drag-handle"
               cdkDragHandle
-              [attr.aria-label]="'ai_model_drag' | translatePipe"
-              [attr.title]="'ai_model_drag' | translatePipe"
+              appReorderKeys
+              [reorderIndex]="i"
+              [reorderCount]="models_().length"
+              [reorderKey]="model.name"
+              (reorder)="onReorder(i, $event)"
+              [attr.aria-label]="'drag_reorder_hint' | translatePipe"
+              [attr.title]="'drag_reorder_hint' | translatePipe"
             >
               <lucide-icon name="grip-vertical" [size]="16"></lucide-icon>
             </span>
@@ -81,7 +85,13 @@
     }
 
     <div class="model-actions">
-      <button type="button" class="c-btn-primary" [disabled]="!isDirty_() || isSaving_()" (click)="onSave()">
+      <button
+        type="button"
+        class="c-btn-primary"
+        [disabled]="isSaving_()"
+        [appDisabledWhy]="!isDirty_() ? ('why_nothing_to_save' | translatePipe) : null"
+        (click)="onSave()"
+      >
         {{ 'save' | translatePipe }}
       </button>
       @if (isDirty_()) {

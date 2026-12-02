@@ -26,6 +26,12 @@ const AI_FEATURES = Object.freeze([
   'invoice_read',
   'menu_prices_parse',
   'stock_extract',
+  // Menu design program (plan 764, C-AI).
+  'menu_design_variants',
+  'menu_design_refine',
+  'menu_from_text',
+  // Plan 773: a design from a picture of the chef's own menu (the picture without its text, then its colours and fonts).
+  'menu_design_background',
 ]);
 
 function isAiFeature(key) {

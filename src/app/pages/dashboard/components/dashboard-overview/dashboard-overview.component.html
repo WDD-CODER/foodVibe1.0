@@ -42,8 +42,7 @@
             class="c-btn-ghost--sm kpi-link"
             data-testid="btn-add-product"
             (click)="goToAddProduct()"
-            [disabled]="!isLoggedIn()"
-            [attr.title]="!isLoggedIn() ? ('sign_in_to_use' | translatePipe) : null"
+            [appDisabledWhy]="!isLoggedIn() ? ('sign_in_to_use' | translatePipe) : null"
           >
             {{ 'add_product' | translatePipe }}
           </button>
