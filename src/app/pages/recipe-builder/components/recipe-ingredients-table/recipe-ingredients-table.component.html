@@ -222,6 +222,7 @@
               [product]="getProductForGroup(group)!"
               [tier]="quickEditRowTier_() ?? 'incomplete'"
               [closing]="quickEditRowClosingIndex_() === $index"
+              [startSupplierId]="group.get('supplierId')?.value ?? null"
               (saved)="onQuickEditSaved($index)"
               (cancelled)="closeQuickEditWithAnimation()"
               (openFullEdit)="navigateToEditProduct(group)"

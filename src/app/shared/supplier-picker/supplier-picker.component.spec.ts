@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing'
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing'
 import { signal } from '@angular/core'
 import { LucideAngularModule } from 'lucide-angular'
 import { KitchenStateService } from '@services/kitchen-state.service'
@@ -104,14 +104,18 @@ describe('SupplierPickerComponent (plan 536)', () => {
     expect(rows().map((r) => r.getAttribute('aria-selected'))).toEqual(['true', 'false', 'false', 'false'])
   })
 
-  it('shows the current supplier to staff, disables the rows and emits nothing', () => {
+  it('shows the current supplier to staff, disables the rows and emits nothing', fakeAsync(() => {
     setup(onion(), 'shuk', false)
-    expect(btn().getAttribute('title')).toContain('שוק')
+    btn().dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }))
+    tick(400)
+    expect(document.body.querySelector('.c-tooltip[role="tooltip"]')?.textContent).toContain('שוק')
+    btn().dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }))
+    document.body.querySelectorAll('.c-tooltip').forEach((n) => n.remove())
     openList()
     expect(rows().every((r) => r.disabled)).toBeTrue()
     rows()[2].click()
     expect(picked).toEqual([])
-  })
+  }))
 
   it('with a reason the rows stay reachable, say they are off, and a click emits nothing (plan 747)', () => {
     setup(onion(), 'shuk', false)
@@ -170,6 +174,23 @@ describe('SupplierPickerComponent (plan 536)', () => {
       viewport
     )
     expect(tall.maxHeight).not.toBeNull()
+  })
+
+  it('the list is a top-layer popover with the tooltip surface class (plan 810)', () => {
+    setup(onion())
+    openList()
+    const box = el().querySelector('.supplier-picker__box') as HTMLElement
+    expect(box.getAttribute('popover')).toBe('manual')
+    expect(box.classList.contains('c-tooltip')).toBeTrue()
+  })
+
+  it('a page scroll keeps the list open (plan 810)', () => {
+    setup(onion())
+    openList()
+    document.dispatchEvent(new Event('scroll'))
+    window.dispatchEvent(new Event('scroll'))
+    fixture.detectChanges()
+    expect(rows().length).toBe(4)
   })
 
   it('closes its list on a pointer-down outside, even when a popup stops the event (plan 804)', () => {

@@ -15,7 +15,9 @@ import {
 import { LucideAngularModule } from 'lucide-angular'
 import { ClickOutSideDirective } from '@directives/click-out-side'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
+import { ScrollAreaComponent } from 'src/app/shared/scroll-area/scroll-area.component'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 import { cheapestSupplier, chooseSupplier } from 'src/app/core/engine/supplier-choice'
 import { formatMoney } from 'src/app/core/engine/rounding'
 import { placeInViewport, type PlacementAnchor, type PlacementResult } from 'src/app/core/utils/viewport-placement.util'
@@ -40,7 +42,14 @@ export interface SupplierPickerRow {
 @Component({
   selector: 'app-supplier-picker',
   standalone: true,
-  imports: [LucideAngularModule, ClickOutSideDirective, TranslatePipe, DisabledWhyDirective],
+  imports: [
+    LucideAngularModule,
+    ClickOutSideDirective,
+    TranslatePipe,
+    DisabledWhyDirective,
+    TooltipDirective,
+    ScrollAreaComponent
+  ],
   templateUrl: './supplier-picker.component.html',
   styleUrl: './supplier-picker.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -62,6 +71,9 @@ export class SupplierPickerComponent {
   protected readonly open_ = signal(false)
   private readonly btnRef_ = viewChild<ElementRef<HTMLButtonElement>>('btn')
   private readonly listRef_ = viewChild<ElementRef<HTMLElement>>('list')
+  private readonly scrollRef_ = viewChild<ElementRef<HTMLElement>>('scroll')
+  private readonly boxRef_ = viewChild<ElementRef<HTMLElement>>('box')
+  protected readonly dir_ = document.documentElement.dir || 'rtl'
 
   /** True when `value` names a supplier that still has a positive price on the product. */
   private readonly hasValidChoice_ = computed(() => {
@@ -100,24 +112,20 @@ export class SupplierPickerComponent {
     const p = this.product()
     const id = p ? chooseSupplier(p, this.value()).supplierId : null
     const name = id ? (this.kitchenState_.suppliersById_().get(id)?.nameHebrew ?? '') : ''
-    return `${this.translation_.translate('pick_supplier')}: ${name}`
+    const shown = name || this.translation_.translate('supplier_cheapest_auto')
+    return `${this.translation_.translate('pick_supplier')}: ${shown}`
   })
 
   constructor() {
-    // While open: a resize or a page scroll (outside the list itself) closes the list.
+    // While open: a resize or a scroll anywhere re-places the list beside its button (a focus never scrolls the page).
     effect((onCleanup) => {
       if (!this.open_()) return
-      const onResize = (): void => this.close()
-      const onScroll = (ev: Event): void => {
-        const list = this.listRef_()?.nativeElement
-        if (list && ev.target instanceof Node && list.contains(ev.target)) return
-        this.close()
-      }
-      window.addEventListener('resize', onResize)
-      window.addEventListener('scroll', onScroll, true)
+      const replace = (): void => this.place_()
+      window.addEventListener('resize', replace)
+      window.addEventListener('scroll', replace, true)
       onCleanup(() => {
-        window.removeEventListener('resize', onResize)
-        window.removeEventListener('scroll', onScroll, true)
+        window.removeEventListener('resize', replace)
+        window.removeEventListener('scroll', replace, true)
       })
     })
   }
@@ -139,6 +147,11 @@ export class SupplierPickerComponent {
     this.open_.set(true)
     afterNextRender(
       () => {
+        try {
+          this.boxRef_()?.nativeElement.showPopover()
+        } catch {
+          // No popover support: the fixed box still shows, just not in the top layer.
+        }
         this.place_()
         this.focusRow_(0, true)
       },
@@ -192,19 +205,26 @@ export class SupplierPickerComponent {
 
   /** Measure the rendered list, then fix it inside the viewport. */
   private place_(): void {
-    const list = this.listRef_()?.nativeElement
+    const box = this.boxRef_()?.nativeElement
+    const list = this.scrollRef_()?.nativeElement
     const btn = this.btnRef_()?.nativeElement
-    if (!list || !btn) return
+    if (!box || !list || !btn) return
     list.style.maxBlockSize = ''
-    const { width, height } = list.getBoundingClientRect()
+    box.style.top = '0px'
+    box.style.left = '0px'
+    const { width, height } = box.getBoundingClientRect()
     const placed = this.placement(
       btn.getBoundingClientRect(),
       { width, height },
       { width: document.documentElement.clientWidth, height: document.documentElement.clientHeight }
     )
-    list.style.maxBlockSize = placed.maxHeight === null ? '' : `${placed.maxHeight}px`
-    list.style.top = `${placed.top}px`
-    list.style.left = `${placed.left}px`
+    // The box's own padding and border (about 10px) stay outside the scrolling list.
+    list.style.maxBlockSize = placed.maxHeight === null ? '' : `${Math.max(40, placed.maxHeight - 10)}px`
+    box.style.top = `${placed.top}px`
+    box.style.left = `${placed.left}px`
+    const arrowX = Math.max(10, Math.min(width - 10, placed.anchorCenterX - placed.left))
+    box.style.setProperty('--tip-arrow-x', `${arrowX}px`)
+    box.classList.toggle('c-tooltip--below', placed.below)
   }
 
   protected money(n: number): string {
