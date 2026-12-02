@@ -168,3 +168,4 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - Step 0: drift reported; symbols STAFF_EMAIL_DOMAIN, ownerOnly, teamLimiter, loginLimiter, skipInDevelopment, /refresh, verifyPbkdf2 all present: ok.
 - node --test equivalents: vitest server/test/mail.test.js + password-reset.test.js -> 23 passed (twice). pnpm run build -> exit 0; pnpm run lint -> 0 errors; lint:icons ok; override-check ok; plan-ledger ok; breadcrumbs clean; kit-manifest-check ok (0 unclassified).
 - Test note: forgot-password answers before it works, so tests wait for the sendMail stub; refresh cookies in tests are signed with a past iat (a same-second cookie passes by design).
+- scope extended (approved 789-1): docs/brain/component-families.md — four Reuse Check rows (mail, password-reset, sessions, user-email).

@@ -553,11 +553,21 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Use: `server/middleware/auth.js` (token check), `server/utils/business-scope.js` (the only tenant-scoping path,
   ADR 0023), `server/utils/permissions.js` (the only write-permission path), `server/middleware/write-limit.js`,
   `server/middleware/require-module.js` (`requireModule`, `requireHomeModule`, `requireModuleForType`, `businessModules`, `clearModuleCache`: the module gate on a route),
-  `server/services/access.js` (`resolveSession`, `canEnter`, `stillActing`, `liveGrant`: which business a session is in, plan 631).
+  `server/services/access.js` (`resolveSession`, `canEnter`, `stillActing`, `liveGrant`: which business a session is in, plan 631),
+  `server/services/password-reset.js` (`issueResetToken`, `consumeResetToken`, `sendResetMail`: the one password-reset path, plan 789),
+  `server/services/sessions.js` (`revokeAllSessions`, `sessionsCutoff`, `isSessionEnded`: the one place that ends a user's sessions, plan 789),
+  `server/utils/user-email.js` (`hasRealEmail`, `STAFF_EMAIL_DOMAIN`: real address versus the staff placeholder, plan 789).
 - When: a server route checks who is calling, scopes data to a business, checks a write permission or limits a rate.
 - Known copies: `jwt.verify` also in `server/routes/auth.js` and `server/routes/log.js`; `isAdmin` re-declared in
   `server/routes/generic.js`; rate limiters built per file in `server/routes/ai.js`, `server/routes/auth.js`,
   `server/routes/business.js`, `server/routes/log.js`, `server/routes/product-import.js`.
+
+### mail — send an email from the server
+
+- Status: stable — plan 789
+- Use: `server/services/mail.js` `sendMail({ to, subject, html, text })` (one adapter per provider, chosen by `MAIL_PROVIDER`; never throws; with no key outside production it logs the message instead).
+- When: the server sends any email (reset links, invitations, notifications). Plans 791 and 792 reuse it.
+- Known copies: none.
 
 ### modules-registry — which program modules a business has
 
