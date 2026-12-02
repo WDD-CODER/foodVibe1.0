@@ -1,6 +1,6 @@
 # Plan 782 — Come back to where I was (leave-and-return everywhere)
 
-Status: draft
+Status: done
 Depends-on: none
 Snapshot: 3cbd51f5
 

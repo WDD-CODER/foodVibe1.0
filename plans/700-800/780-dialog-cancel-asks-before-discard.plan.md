@@ -1,6 +1,6 @@
 # Plan 780 — Cancel and X ask before throwing away changes, the same as Escape
 
-Status: draft
+Status: done
 Depends-on: none
 Snapshot: 3cbd51f5
 

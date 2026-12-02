@@ -1,6 +1,6 @@
 # Plan 787 — Quick edit shows only the product's suppliers and scrolls on phones
 
-Status: draft
+Status: done
 Depends-on: 785
 Snapshot: 897e8a87
 

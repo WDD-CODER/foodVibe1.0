@@ -1,6 +1,6 @@
 # Plan 779 — A failed load says so and offers a retry, on every list
 
-Status: draft
+Status: done
 Depends-on: none
 Snapshot: 3cbd51f5
 

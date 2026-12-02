@@ -1,6 +1,6 @@
 # Plan 783 — Every popup and panel knows when it holds changes, and the last two line removals get an undo
 
-Status: draft
+Status: done
 Depends-on: 780
 Snapshot: 3cbd51f5
 

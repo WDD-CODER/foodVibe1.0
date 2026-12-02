@@ -1,6 +1,6 @@
 # Plan 804 — Dropdowns close on an outside click, and the quick edit prices every marked supplier
 
-Status: draft
+Status: done
 Depends-on: 787
 Snapshot: 2ee6a58a
 
