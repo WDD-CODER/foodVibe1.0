@@ -48,6 +48,7 @@ server/test/mail.test.js
 server/test/password-reset.test.js
 render.yaml
 docs/workflow-kit/manifest.json
+docs/brain/component-families.md
 ```
 
 ## Read Scope
