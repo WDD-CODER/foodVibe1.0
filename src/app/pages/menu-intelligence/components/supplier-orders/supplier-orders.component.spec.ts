@@ -286,12 +286,12 @@ describe('SupplierOrdersComponent', () => {
       expect(updateMenuEvent).not.toHaveBeenCalled()
     })
 
-    it('choosing the average (auto row) stores the average choice, replacing a supplier pick (plan 811)', async () => {
+    it('choosing no supplier drops the stored choice; no average entry is written (plan 815)', async () => {
       createWithOnion([{ productId: 'onion', fromSupplierId: 'average', toSupplierId: 'shuk' }])
       const picker = component as unknown as { choosePrice(line: unknown, id: string | null): Promise<void> }
       await picker.choosePrice(plan.rawLines[0], null)
       const saved = updateMenuEvent.calls.mostRecent().args[0] as MenuEvent
-      expect(saved.supplierMoves).toEqual([{ productId: 'onion', fromSupplierId: 'average', toSupplierId: 'average' }])
+      expect(saved.supplierMoves).toEqual([])
     })
 
     it('a save error shows save_failed and writes nothing else', async () => {

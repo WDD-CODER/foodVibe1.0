@@ -63,6 +63,8 @@ export class SupplierPickerComponent {
   /** The line's chosen supplier id; null = automatic (cheapest). */
   readonly value = input<string | null>(null)
   readonly canEdit = input(false)
+  /** Plan 815: false hides the automatic (average) row, so only real suppliers with their prices are listed. */
+  readonly showAuto = input(true)
   /** Why the supplier cannot be changed (translated); with it the rows stay reachable and say it. */
   readonly disabledWhy = input<string | null>(null)
   /** The picked supplier id, or null for «cheapest (automatic)». */
@@ -142,13 +144,13 @@ export class SupplierPickerComponent {
     })
   }
 
-  /** Where the list goes so it stays fully inside the viewport (below the button when it fits). */
+  /** Where the list goes so it stays fully inside the viewport (above the button when it fits, else below). */
   placement(
     anchor: PlacementAnchor,
     panel: { width: number; height: number },
     viewport: { width: number; height: number }
   ): PlacementResult {
-    return placeInViewport({ anchor, panel, viewport, prefer: 'below' })
+    return placeInViewport({ anchor, panel, viewport, prefer: 'above' })
   }
 
   protected toggle(): void {

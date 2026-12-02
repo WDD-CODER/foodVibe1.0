@@ -8,7 +8,7 @@
       aria-haspopup="listbox"
       [attr.aria-expanded]="open_()"
       [attr.aria-label]="'pick_supplier' | translatePipe"
-      [appTooltip]="title_()"
+      [appTooltip]="open_() ? null : title_()"
       (click)="toggle()"
     >
       <lucide-icon name="truck" [size]="16"></lucide-icon>
@@ -17,28 +17,30 @@
       <div #box class="c-tooltip supplier-picker__box" popover="manual" [attr.dir]="dir_">
         <app-scroll-area #scroll>
           <ul #list class="supplier-picker__list" role="listbox" [attr.aria-label]="'pick_supplier' | translatePipe">
-            <li>
-              <button
-                type="button"
-                class="supplier-picker__row"
-                role="option"
-                [attr.aria-selected]="auto_()"
-                [disabled]="!canEdit() && !disabledWhy()"
-                [appDisabledWhy]="canEdit() ? null : disabledWhy()"
-                (click)="pick(null)"
-              >
-                <lucide-icon
-                  class="supplier-picker__check"
-                  [class.is-off]="!auto_()"
-                  name="check"
-                  [size]="14"
-                ></lucide-icon>
-                <span class="supplier-picker__name">{{ 'supplier_cheapest_auto' | translatePipe }}</span>
-                @if (averagePrice_() !== null) {
-                  <span class="supplier-picker__price">{{ money(averagePrice_()!) }}</span>
-                }
-              </button>
-            </li>
+            @if (showAuto()) {
+              <li>
+                <button
+                  type="button"
+                  class="supplier-picker__row"
+                  role="option"
+                  [attr.aria-selected]="auto_()"
+                  [disabled]="!canEdit() && !disabledWhy()"
+                  [appDisabledWhy]="canEdit() ? null : disabledWhy()"
+                  (click)="pick(null)"
+                >
+                  <lucide-icon
+                    class="supplier-picker__check"
+                    [class.is-off]="!auto_()"
+                    name="check"
+                    [size]="14"
+                  ></lucide-icon>
+                  <span class="supplier-picker__name">{{ 'supplier_cheapest_auto' | translatePipe }}</span>
+                  @if (averagePrice_() !== null) {
+                    <span class="supplier-picker__price">{{ money(averagePrice_()!) }}</span>
+                  }
+                </button>
+              </li>
+            }
             @for (row of rows_(); track row.supplierId) {
               <li>
                 <button
