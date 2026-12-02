@@ -176,6 +176,12 @@ describe('InboxPage (plan 677)', () => {
     expect(text(runs)).toBe('asr_link')
   })
 
+  it('the conversation rows sit inside the list container (plan 812)', async () => {
+    conversations.set([row('1', 'ישן'), row('2', 'חדש')])
+    await create()
+    expect(el().querySelectorAll('.c-list > .c-list-row[data-testid="inbox-row"]').length).toBe(2)
+  })
+
   it('orders rows unread first, then newest first, with the holder tag of each', async () => {
     conversations.set([
       row('1', 'ישן', { lastMessageAt: NOW - 5000, status: 'human', assignedTo: 'other' }),

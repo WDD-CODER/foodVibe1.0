@@ -572,3 +572,16 @@
     }
   }
 }
+
+/* Plan 812: phone and tablet keep the form padding they had before the shared frame (desktop keeps the frame). */
+@media (max-width: $break-tablet-max) {
+  .product-form-container {
+    padding: var(--space-8);
+  }
+}
+
+@media (max-width: $break-phone-max) {
+  .product-form-container {
+    padding: var(--space-4);
+  }
+}
