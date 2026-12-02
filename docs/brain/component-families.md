@@ -238,6 +238,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
   `src/app/core/services/user-msg.service.ts` (`UserMsgService`), `src/app/core/services/logging.service.ts`
   (`logging.error`). Pattern: `logging.error(...)` + `userMsg.onSet*Msg(translate(key))`.
 - When: any wait, success or error the user must see.
+- Plan 795: `ServerWakingService` (`src/app/core/services/server-waking.service.ts`, a readonly signal `isWaking_`, one health probe at a time) and `app-server-waking-banner` (`src/app/core/components/server-waking-banner/`) tell the user the server is waking up.
 - Also used by `PlatformLogisticsItemsComponent` (`UserMsgService`, plan 532).
 - `app-front-desk-status-banner` (`src/app/shared/front-desk-status-banner/`): the persistent amber notice for a suspended front desk, on the dashboard and `/frontdesk/settings` (plan 557).
 - Known copies: none (plan 456: no `onSet*Msg` call takes a string literal; the two dead popover folders were deleted).
@@ -451,6 +452,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Status: stable
 - Use: `src/app/core/services/http-storage.adapter.ts`; auth header and errors: `src/app/core/interceptors/auth.interceptor.ts`.
 - When: any call to the server API; never a raw `fetch` or a hand-built `/api/v1` URL.
+- Plan 795: serverWakingInterceptor (watches own-backend requests; server-waking.interceptor, `src/app/core/interceptors/server-waking.interceptor.ts`) feeds `ServerWakingService`, beside `authInterceptor`.
 - `MonthPlanService` (`src/app/pages/monthly-plan/services/month-plan.service.ts`, plan 727): page-scoped client of the server-only `monthPlans` through `API.monthPlans`: `list`, `get`, `create`, `update`; throws the `HttpErrorResponse`.
 - Plan 765: `BusinessService.setMenuDesignDefault` (`src/app/core/services/business.service.ts`) — one owner-only PUT through `API.business('menu-design-default')`; the stored menu settings go into `business_`.
 - Plan 766: `MenuDesignAiService` (`src/app/core/services/menu-design-ai.service.ts`) — POSTs through `API.ai(...)` (menu design refine, from-image of plan 773 and from-words of plan 775); a picture is shrunk to the server's limit first.
