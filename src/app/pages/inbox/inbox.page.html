@@ -15,7 +15,7 @@
   </app-page-header>
 
   <div class="ibx-body">
-    <aside class="ibx-list" data-testid="inbox-list">
+    <aside class="ibx-list c-stack" data-testid="inbox-list">
       <div class="c-chip-group ibx-filters" role="radiogroup">
         @for (f of filters; track f) {
         <label class="c-chip c-chip--toggle">
@@ -53,7 +53,7 @@
         >
           <span class="c-list-body-cell">
             <a
-              class="c-row-link ibx-name"
+              class="c-row-link ibx-name c-ellipsis"
               [routerLink]="['/inbox', row._id]"
               [attr.aria-current]="row._id === id_() ? 'true' : null"
               >{{ nameOf(row) }}</a
@@ -91,7 +91,7 @@
           <lucide-icon name="arrow-right" [size]="18"></lucide-icon>
           <span class="btn-label">{{ 'back' | translatePipe }}</span>
         </a>
-        <div class="ibx-who">
+        <div class="ibx-who c-cluster">
           <strong data-testid="thread-name">{{ nameOf({ client: row_()?.client, waId: t.conversation.waId }) }}</strong>
           @if (row_()?.client?.phone) {
           <span class="ibx-phone" dir="ltr">{{ row_()!.client.phone }}</span>

@@ -1,6 +1,6 @@
 <div class="rb" dir="rtl" data-testid="reply-box">
   @if (isBot_()) {
-    <div class="rb-bot">
+    <div class="rb-bot c-row-end">
       <p class="rb-line" data-testid="bot-line">{{ 'ibx_bot_answers' | translatePipe }}</p>
       <button type="button" class="c-btn-primary" data-testid="take-over" (click)="takeOver()">
         <lucide-icon name="hand" [size]="18"></lucide-icon>
@@ -9,7 +9,7 @@
     </div>
   }
   @if (windowOpen_()) {
-    <div class="rb-row">
+    <div class="rb-row c-row-end">
       <textarea
         #textBox
         class="c-input rb-text"

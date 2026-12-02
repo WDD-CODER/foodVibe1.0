@@ -12,7 +12,7 @@
       @for (r of rows(); track r.booking._id) {
         <li class="c-list-row" role="listitem" data-testid="unassigned-row">
           <span class="c-list-body-cell sl__time" dir="ltr">{{ r.booking.time }}</span>
-          <span class="c-list-body-cell sl__name">{{ r.name }}</span>
+          <span class="c-list-body-cell sl__name c-ellipsis">{{ r.name }}</span>
           <span class="c-list-body-cell sl__party">
             <lucide-icon name="users" [size]="14" aria-hidden="true"></lucide-icon>
             {{ r.booking.partySize }}

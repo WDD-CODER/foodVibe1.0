@@ -32,7 +32,7 @@
     data-testid="fp-load-failed"
   />
   } @else if (draft_()) { @if (!canEdit_()) {
-  <p class="floor-plan__note" data-testid="fp-read-only-note">{{ 'fp_read_only_note' | translatePipe }}</p>
+  <p class="floor-plan__note c-note" data-testid="fp-read-only-note">{{ 'fp_read_only_note' | translatePipe }}</p>
   } @else {
   <div class="floor-plan__toolbar c-glass-card" data-testid="fp-toolbar">
     <div class="floor-plan__tools" role="group" [attr.aria-label]="'fp_tools_label' | translatePipe">
@@ -78,7 +78,7 @@
     </div>
 
     @if (tool_() === 'join') {
-    <div class="floor-plan__join-bar" data-testid="fp-join-bar">
+    <div class="floor-plan__join-bar c-cluster" data-testid="fp-join-bar">
       <button
         type="button"
         class="c-btn-primary"
@@ -90,11 +90,13 @@
         {{ 'fp_join_action' | translatePipe }}
       </button>
       @if (joinReason_()) {
-      <span class="floor-plan__join-reason" data-testid="fp-join-reason">{{ joinReason_() | translatePipe }}</span>
+      <span class="floor-plan__join-reason c-note" data-testid="fp-join-reason"
+        >{{ joinReason_() | translatePipe }}</span
+      >
       }
     </div>
     } @else {
-    <div class="floor-plan__presets" role="group" [attr.aria-label]="'fp_add_label' | translatePipe">
+    <div class="floor-plan__presets c-cluster" role="group" [attr.aria-label]="'fp_add_label' | translatePipe">
       <span class="floor-plan__label">{{ 'fp_add_label' | translatePipe }}</span>
       @for (preset of presets; track preset.id) {
       <button
@@ -119,9 +121,9 @@
   </div>
   }
 
-  <div class="floor-plan__body">
+  <div class="floor-plan__body c-stack">
     <div class="floor-plan__canvas c-glass-card" data-testid="fp-canvas">
-      <div class="floor-plan__areas floor-plan__legend" role="group" data-testid="fp-legend">
+      <div class="floor-plan__areas floor-plan__legend c-cluster" role="group" data-testid="fp-legend">
         @for (item of legend_(); track item.area.key) {
         <button
           type="button"

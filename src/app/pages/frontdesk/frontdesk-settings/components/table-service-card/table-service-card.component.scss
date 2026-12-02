@@ -3,8 +3,8 @@
 }
 
 .ts-card {
-  display: grid;
-  gap: var(--space-3);
+  --stack-gap: var(--space-3);
+
   padding: var(--space-4);
 }
 

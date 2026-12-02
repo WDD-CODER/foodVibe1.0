@@ -51,10 +51,7 @@
 }
 
 .fv__side {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  min-inline-size: 0;
+  --stack-gap: var(--space-4);
 }
 
 .fv__actions {

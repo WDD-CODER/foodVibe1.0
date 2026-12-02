@@ -1,7 +1,7 @@
 <app-modal-shell [labelledBy]="'tsh-title'" (dismissed)="closed.emit()">
   <div class="tsh" data-testid="table-sheet">
     <header class="tsh__head">
-      <div class="tsh__headline">
+      <div class="tsh__headline c-cluster">
         <p id="tsh-title" class="tsh__title" data-testid="tsh-title">{{ title_() }}</p>
         <span class="c-chip--tag c-chip--sm" data-testid="tsh-state">{{ stateLabel_() }}</span>
       </div>

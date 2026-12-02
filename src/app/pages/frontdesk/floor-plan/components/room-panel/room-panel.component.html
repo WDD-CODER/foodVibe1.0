@@ -63,7 +63,7 @@
   <section class="room-panel__section">
     <h3 class="room-panel__subtitle">{{ 'fp_room_size' | translatePipe }}</h3>
     <div class="room-panel__size">
-      <div class="room-panel__row">
+      <div class="room-panel__row c-stack">
         <span class="room-panel__label">{{ 'fp_room_cols' | translatePipe }}</span>
         <app-counter
           data-testid="room-cols"
@@ -73,7 +73,7 @@
           (valueChange)="gridChange.emit({ cols: $event })"
         />
       </div>
-      <div class="room-panel__row">
+      <div class="room-panel__row c-stack">
         <span class="room-panel__label">{{ 'fp_room_rows' | translatePipe }}</span>
         <app-counter
           data-testid="room-rows"

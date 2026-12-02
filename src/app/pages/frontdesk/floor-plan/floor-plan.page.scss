@@ -15,10 +15,7 @@
 
 .floor-plan__presets,
 .floor-plan__areas {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2) var(--space-3);
+  --cluster-gap: var(--space-2) var(--space-3);
 }
 
 .floor-plan__label {
@@ -30,26 +27,21 @@
 
 .floor-plan__note {
   margin: 0;
-
-  color: var(--color-text-muted);
-  font-size: var(--fs-base);
 }
 
 .floor-plan__body {
-  display: flex;
+  --stack-gap: var(--space-4);
+
   inline-size: 100%;
-  flex-direction: column;
-  gap: var(--space-4);
 }
 
-.floor-plan__map {
+.floor-plan__map,
+.floor-plan__panel {
   min-inline-size: 0;
 }
 
 .floor-plan__panel {
-  box-sizing: border-box;
   inline-size: 100%;
-  min-inline-size: 0;
 }
 
 .floor-plan__notice {
@@ -116,15 +108,7 @@
 }
 
 .floor-plan__join-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2) var(--space-3);
-}
-
-.floor-plan__join-reason {
-  color: var(--color-text-muted);
-  font-size: var(--fs-base);
+  --cluster-gap: var(--space-2) var(--space-3);
 }
 
 .floor-plan__sheet-head,

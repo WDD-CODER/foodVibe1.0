@@ -49,7 +49,7 @@
       } @else if (counters_()) {
         @let c = counters_()!;
         <div class="zone-panel__rect">
-          <div class="zone-panel__field">
+          <div class="zone-panel__field c-stack">
             <span class="zone-panel__label">{{ 'fp_zone_col' | translatePipe }}</span>
             <app-counter
               data-testid="zone-col"
@@ -59,7 +59,7 @@
               (valueChange)="onRect('x', $event - 1)"
             />
           </div>
-          <div class="zone-panel__field">
+          <div class="zone-panel__field c-stack">
             <span class="zone-panel__label">{{ 'fp_zone_row' | translatePipe }}</span>
             <app-counter
               data-testid="zone-row"
@@ -69,7 +69,7 @@
               (valueChange)="onRect('y', $event - 1)"
             />
           </div>
-          <div class="zone-panel__field">
+          <div class="zone-panel__field c-stack">
             <span class="zone-panel__label">{{ 'fp_zone_w' | translatePipe }}</span>
             <app-counter
               data-testid="zone-w"
@@ -79,7 +79,7 @@
               (valueChange)="onRect('w', $event)"
             />
           </div>
-          <div class="zone-panel__field">
+          <div class="zone-panel__field c-stack">
             <span class="zone-panel__label">{{ 'fp_zone_d' | translatePipe }}</span>
             <app-counter
               data-testid="zone-d"

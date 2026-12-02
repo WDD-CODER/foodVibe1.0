@@ -123,7 +123,7 @@ export const REUSE_RULES = [
   },
   {
     id: 'page-local-width',
-    family: 'engine-classes',
+    family: 'page-frame',
     files: ['src/app/pages/**/*.scss'],
     pattern: /max-(?:inline-size|width):\s*\d/,
     skip: /@media/,

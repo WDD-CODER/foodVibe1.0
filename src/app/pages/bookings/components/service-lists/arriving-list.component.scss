@@ -14,13 +14,6 @@
   --list-cols: auto minmax(0, 1fr) auto auto auto;
 }
 
-.sl__name {
-  min-inline-size: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .sl__party {
   gap: var(--space-1);
 }

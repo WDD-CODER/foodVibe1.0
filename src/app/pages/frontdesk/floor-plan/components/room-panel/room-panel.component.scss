@@ -90,10 +90,7 @@
 }
 
 .room-panel__row {
-  display: flex;
-  min-inline-size: 0;
-  flex-direction: column;
-  gap: var(--space-1);
+  --stack-gap: var(--space-1);
 }
 
 .room-panel__label {
