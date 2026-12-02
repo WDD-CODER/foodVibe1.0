@@ -19,8 +19,8 @@ function walk(dir, out = []) {
 }
 
 const ALLOW = [
+  { rule: 'bottom-sheet', file: 'src/app/shared/partial-cost-badge/partial-cost-badge.component.scss', selector: '.partial-popover', why: 'a small anchored popover (plan 785) docked above the tab bar on a phone, not a modal' },
   { rule: 'modal-no-scroll', file: 'src/app/pages/menu-intelligence/components/event-closing-dialog/event-closing-dialog.component.scss', selector: ':host ::ng-deep .closing-card', why: 'the card is a column whose list scrolls (scss line 69)' },
-  { rule: 'modal-no-scroll', file: 'src/app/shared/quick-edit-product-modal/quick-edit-product-modal.component.scss', selector: ':host ::ng-deep .quick-edit-product-modal', why: 'its panel scrolls (quick-edit-product-panel.component.scss:17-20)' }
 ]
 
 function scanFiles() {

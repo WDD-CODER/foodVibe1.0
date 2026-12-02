@@ -6,6 +6,7 @@ import { FormFieldComponent } from 'src/app/shared/form-field/form-field.compone
 import { ModalShellComponent } from 'src/app/shared/modal-shell/modal-shell.component'
 import { ConversationDataService } from '@services/conversation-data.service'
 import { TranslationService } from '@services/translation.service'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 
 const ANSWER_MAX = 1200
 const COUNTER_FROM = 1000
@@ -17,7 +18,14 @@ const COUNTER_FROM = 1000
 @Component({
   selector: 'app-fix-answer-dialog',
   standalone: true,
-  imports: [FormsModule, TranslatePipe, ModalShellComponent, FormFieldComponent, CustomSelectComponent],
+  imports: [
+    FormsModule,
+    TranslatePipe,
+    ModalShellComponent,
+    FormFieldComponent,
+    CustomSelectComponent,
+    TooltipDirective
+  ],
   templateUrl: './fix-answer-dialog.component.html',
   styleUrl: './fix-answer-dialog.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

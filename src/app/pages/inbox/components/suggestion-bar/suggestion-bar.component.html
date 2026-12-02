@@ -23,7 +23,7 @@
         class="c-btn-ghost sg-dismiss"
         data-testid="suggestion-dismiss"
         [attr.aria-label]="'ibx_sg_dismiss' | translatePipe"
-        [attr.title]="'ibx_sg_dismiss' | translatePipe"
+        [appTooltip]="'ibx_sg_dismiss' | translatePipe"
         (click)="dismiss.emit()"
       >
         <lucide-icon name="x" [size]="16"></lucide-icon>

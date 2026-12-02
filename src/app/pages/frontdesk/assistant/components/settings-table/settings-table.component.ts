@@ -4,7 +4,8 @@ import { LucideAngularModule } from 'lucide-angular'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import { LoaderComponent } from 'src/app/shared/loader/loader.component'
-import { TipDirective } from 'src/app/shared/tip/tip.directive'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
+import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 import { AssistantRunDataService } from '@services/assistant-run-data.service'
 import { ModuleService } from '@services/module.service'
 import { TranslationService } from '@services/translation.service'
@@ -28,7 +29,14 @@ const WHO: Record<Exclude<SettingWho, 'fixed'>, { tone: string; key: string }> =
 @Component({
   selector: 'app-assistant-settings-table',
   standalone: true,
-  imports: [LucideAngularModule, TranslatePipe, EmptyStateComponent, LoaderComponent, TipDirective],
+  imports: [
+    LucideAngularModule,
+    TranslatePipe,
+    EmptyStateComponent,
+    LoaderComponent,
+    TooltipDirective,
+    DisabledWhyDirective
+  ],
   templateUrl: './settings-table.component.html',
   styleUrl: './settings-table.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

@@ -4,7 +4,7 @@ import { ChevronDown, ChevronUp, LucideAngularModule, SquareDashed, Trash2 } fro
 import { TranslationService } from '@services/translation.service'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
 import { CounterComponent } from 'src/app/shared/counter/counter.component'
-import { TipDirective } from 'src/app/shared/tip/tip.directive'
+import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 import type { FloorPlanBody, FloorTable } from '@models/floor-plan.model'
 import { ZonePanelComponent } from './zone-panel.component'
 
@@ -141,12 +141,12 @@ describe('ZonePanelComponent (plan 700)', () => {
     expect(cancelled).toEqual([1])
   })
 
-  it('the remove button of an area with tables carries appTip with the reason and emits nothing', () => {
+  it('the remove button of an area with tables carries appDisabledWhy with the reason and emits nothing', () => {
     open(PLAN, 'areaa1')
     const removed: string[] = []
     fixture.componentInstance.removed.subscribe((k) => removed.push(k))
     const btn = fixture.debugElement.query(By.css('[data-testid="zone-remove"]'))
-    expect(btn.injector.get(TipDirective).appTip()).toBe('יש שולחנות באזור הזה')
+    expect(btn.injector.get(DisabledWhyDirective).appDisabledWhy()).toBe('יש שולחנות באזור הזה')
     expect(btn.nativeElement.getAttribute('aria-disabled')).toBe('true')
     btn.nativeElement.click()
     expect(removed).toEqual([])

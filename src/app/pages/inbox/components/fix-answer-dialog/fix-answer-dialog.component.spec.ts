@@ -4,6 +4,8 @@ import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
 import { ConversationDataService } from '@services/conversation-data.service'
 import { TranslationService } from '@services/translation.service'
 import { FixAnswerDialogComponent } from './fix-answer-dialog.component'
+import { By } from '@angular/platform-browser'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 
 describe('FixAnswerDialogComponent (plan 682)', () => {
   let fixture: ComponentFixture<FixAnswerDialogComponent>
@@ -50,7 +52,13 @@ describe('FixAnswerDialogComponent (plan 682)', () => {
 
   it('puts the explanation of the issue choice in a tooltip, not as text', () => {
     const wrap = fixture.nativeElement.querySelector('.fx-issue') as HTMLElement
-    expect(wrap.getAttribute('title')).toBe('ibx_fix_issue_hint')
+    expect(
+      fixture.debugElement
+        .queryAll(By.directive(TooltipDirective))
+        .find((d) => d.nativeElement === wrap)
+        ?.injector.get(TooltipDirective)
+        .appTooltip()
+    ).toBe('ibx_fix_issue_hint')
     expect(fixture.nativeElement.textContent).not.toContain('ibx_fix_issue_hint')
   })
 

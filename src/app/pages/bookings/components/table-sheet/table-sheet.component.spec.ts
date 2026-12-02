@@ -8,6 +8,8 @@ import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
 import type { TableLook } from 'src/app/core/utils/table-state.util'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
+import { By } from '@angular/platform-browser'
+import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 
 const NOW = 1_800_000_000_000
 const MIN = 60000
@@ -250,8 +252,14 @@ describe('TableSheetComponent (plan 686)', () => {
   it('the walk-in button is disabled with the not-live title when the view is not live (plan 672)', () => {
     setup({ bookings: [], live: false })
     const button = byId('tsh-walk-in') as HTMLButtonElement
-    expect(button.disabled).toBeTrue()
-    expect(button.getAttribute('title')).toBe('tsh_not_live')
+    expect(button.getAttribute('aria-disabled')).toBe('true')
+    expect(
+      fixture.debugElement
+        .queryAll(By.directive(DisabledWhyDirective))
+        .find((d) => d.nativeElement === button)
+        ?.injector.get(DisabledWhyDirective)
+        .appDisabledWhy()
+    ).toBe('tsh_not_live')
   })
 
   it('a table with a booking has no walk-in button (plan 672)', () => {

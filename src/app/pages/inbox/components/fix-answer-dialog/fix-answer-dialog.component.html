@@ -17,7 +17,7 @@
       }
     </app-form-field>
     <app-form-field [label]="'ibx_fix_issue_label' | translatePipe">
-      <div class="fx-issue" role="group" [attr.title]="hint_()" [attr.aria-description]="hint_()">
+      <div class="fx-issue" role="group" [appTooltip]="hint_()" [attr.aria-description]="hint_()">
         <app-custom-select
           [options]="issueOptions"
           [ngModel]="issue_()"

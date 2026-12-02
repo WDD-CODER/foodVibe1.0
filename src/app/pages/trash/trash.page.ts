@@ -15,6 +15,8 @@ import { useResponsivePanelState } from 'src/app/core/utils/panel-preference.uti
 import { normalizeHebrew } from 'src/app/core/utils/recipe-match.util'
 import type { VersionEntityType } from '@services/version-history.service'
 import { TranslationService } from '@services/translation.service'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
+import { ScrollAreaComponent } from 'src/app/shared/scroll-area/scroll-area.component'
 
 @Component({
   selector: 'app-trash-page',
@@ -28,7 +30,9 @@ import { TranslationService } from '@services/translation.service'
     FormsModule,
     ListShellComponent,
     EmptyStateComponent,
-    ModalShellComponent
+    ModalShellComponent,
+    TooltipDirective,
+    ScrollAreaComponent
   ],
   templateUrl: './trash.page.html',
   styleUrl: './trash.page.scss',

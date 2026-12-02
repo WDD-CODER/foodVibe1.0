@@ -17,7 +17,7 @@ import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.comp
 import { LoaderComponent } from 'src/app/shared/loader/loader.component'
 import { FloorMapComponent, type FloorZoneEvent } from 'src/app/shared/floor-map/floor-map.component'
 import { colorOf, type ZoneRect } from 'src/app/shared/floor-map/floor-zones.util'
-import { TipDirective } from 'src/app/shared/tip/tip.directive'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 import { TablePanelComponent } from './components/table-panel/table-panel.component'
 import { RoomPanelComponent } from './components/room-panel/room-panel.component'
 import { ZonePanelComponent } from './components/zone-panel/zone-panel.component'
@@ -83,7 +83,7 @@ type InUseJoin = { join: FloorJoin; count: number }
     TablePanelComponent,
     RoomPanelComponent,
     ZonePanelComponent,
-    TipDirective,
+    TooltipDirective,
     LucideAngularModule
   ],
   host: { '(document:keydown.escape)': 'onEscape()', '(document:keydown)': 'onKey($event)' },

@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 import { LucideAngularModule } from 'lucide-angular'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { LoaderComponent } from 'src/app/shared/loader/loader.component'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 
 export type SuggestionState = 'idle' | 'loading' | 'failed'
 
@@ -12,7 +13,7 @@ export type SuggestionState = 'idle' | 'loading' | 'failed'
 @Component({
   selector: 'app-suggestion-bar',
   standalone: true,
-  imports: [LucideAngularModule, TranslatePipe, LoaderComponent],
+  imports: [LucideAngularModule, TranslatePipe, LoaderComponent, TooltipDirective],
   templateUrl: './suggestion-bar.component.html',
   styleUrl: './suggestion-bar.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

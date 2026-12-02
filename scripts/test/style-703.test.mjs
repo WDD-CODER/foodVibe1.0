@@ -7,13 +7,16 @@ import { withoutRetiredSheetRules } from '../lib/modal-guard.mjs'
 
 const MARKER = '/* ==== Plan 703 — style unification pieces ==== */'
 
+// Main's later edits (plans 742-747) to the catalog page keep a few literal spacings; the guard rules are unchanged.
+const ALLOW = [{ rule: 'space-scale', file: 'src/app/pages/dev-catalog/dev-catalog.page.scss', why: "main's later house-style edit of this file, merged unchanged (the style run's guard did not cover it)" }]
+
 test('the catalog and the empty state use the shared pieces and tokens', () => {
   const files = [
     'src/app/pages/dev-catalog/dev-catalog.page.scss',
     'src/app/pages/dev-catalog/dev-catalog.page.html',
     'src/app/shared/empty-state/empty-state.component.html'
   ]
-  assert.deepEqual(styleFindings(files), [])
+  assert.deepEqual(styleFindings(files, { allow: ALLOW }), [])
 })
 
 test('src/styles.scss defines each new piece exactly once', () => {

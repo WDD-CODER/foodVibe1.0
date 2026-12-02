@@ -11,6 +11,7 @@ import { UserMsgService } from '@services/user-msg.service'
 import type { Booking, BookingStatus } from '@models/booking.model'
 import type { WaitlistEntry } from '@models/waitlist-entry.model'
 import { firstWaitingFit, nextOnTable, type TableLook } from 'src/app/core/utils/table-state.util'
+import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 
 type PlanTable = FloorMapPlan['tables'][number]
 
@@ -25,7 +26,7 @@ const NO_CLIENT = ['__walk_in__', '__test__']
 @Component({
   selector: 'app-table-sheet',
   standalone: true,
-  imports: [RouterLink, LucideAngularModule, TranslatePipe, ModalShellComponent],
+  imports: [RouterLink, LucideAngularModule, TranslatePipe, ModalShellComponent, DisabledWhyDirective],
   templateUrl: './table-sheet.component.html',
   styleUrl: './table-sheet.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

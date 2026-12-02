@@ -5,6 +5,8 @@ import { WaitlistDataService } from '@services/waitlist-data.service'
 import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
+import { By } from '@angular/platform-browser'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 
 const NOW = 1_800_000_000_000
 const MIN = 60000
@@ -179,7 +181,13 @@ describe('WaitlistDrawerComponent (plan 673)', () => {
 
   it('"table is ready" says whether the message was sent, with the new hint', fakeAsync(() => {
     setup([entry('a')])
-    expect(byId('wl-notify')?.getAttribute('title')).toBe('wl_notify_hint_sends')
+    expect(
+      fixture.debugElement
+        .queryAll(By.directive(TooltipDirective))
+        .find((d) => d.nativeElement === byId('wl-notify'))
+        ?.injector.get(TooltipDirective)
+        .appTooltip()
+    ).toBe('wl_notify_hint_sends')
     notify.and.resolveTo({ ok: true, entry: entry('a', { status: 'notified' }), sent: true })
     ;(byId('wl-notify') as HTMLButtonElement).click()
     flushView()

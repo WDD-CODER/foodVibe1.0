@@ -43,7 +43,7 @@
         [class.active]="tool_() === 'select'"
         [attr.aria-pressed]="tool_() === 'select'"
         [attr.aria-label]="'fp_tool_select' | translatePipe"
-        [appTip]="'fp_tool_select_tip' | translatePipe"
+        [appTooltip]="'fp_tool_select_tip' | translatePipe"
         (click)="pressTool('select')"
       >
         <lucide-icon name="mouse-pointer-2" [size]="16"></lucide-icon>
@@ -56,7 +56,7 @@
         [class.active]="tool_() === 'zone'"
         [attr.aria-pressed]="tool_() === 'zone'"
         [attr.aria-label]="'fp_tool_zone' | translatePipe"
-        [appTip]="'fp_tool_zone_tip' | translatePipe"
+        [appTooltip]="'fp_tool_zone_tip' | translatePipe"
         (click)="pressTool('zone')"
       >
         <lucide-icon name="square-dashed" [size]="16"></lucide-icon>
@@ -69,7 +69,7 @@
         [class.active]="tool_() === 'join'"
         [attr.aria-pressed]="tool_() === 'join'"
         [attr.aria-label]="'fp_tool_join' | translatePipe"
-        [appTip]="'fp_tool_join_tip' | translatePipe"
+        [appTooltip]="'fp_tool_join_tip' | translatePipe"
         (click)="pressTool('join')"
       >
         <lucide-icon name="link" [size]="16"></lucide-icon>

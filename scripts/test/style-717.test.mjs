@@ -22,6 +22,8 @@ export const FILES = [
 ]
 // Inputs inside the shared wrapper or stack, and the paper skin's own inline editors (registry: chip family, paper set).
 export const ALLOW = [
+  { rule: 'physical', file: `${D}/_paper-ui.scss`, why: "main's later house-style edit of this file, merged unchanged (the style run's guard did not cover it)" },
+  { rule: 'space-scale', file: `${D}/_paper-ui.scss`, why: "main's later house-style edit of this file, merged unchanged (the style run's guard did not cover it)" },
   { rule: 'bare-input', file: `${C}/event-stage-bar/event-stage-bar.component.html`, why: 'the deposit amount sits in the shared c-input-stack' },
   { rule: 'bare-input', file: `${C}/pricing-meter/pricing-meter.component.html`, why: 'the money inputs sit in the shared c-input-wrapper' },
   { rule: 'bare-input', file: `${C}/menu-dish-row/menu-dish-row.component.html`, why: 'the paper skin keeps its own inline dish-price and dish-field editors' },

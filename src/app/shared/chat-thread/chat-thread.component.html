@@ -34,7 +34,7 @@
               data-testid="chat-status"
               [attr.data-status]="item.status"
               [attr.aria-label]="item.statusKey | translatePipe"
-              [attr.title]="item.statusKey | translatePipe"
+              [appTooltip]="item.statusKey | translatePipe"
             >
               <lucide-icon [name]="item.statusIcon" [size]="14"></lucide-icon>
               <span class="ct-status-label">{{ item.statusKey | translatePipe }}</span>

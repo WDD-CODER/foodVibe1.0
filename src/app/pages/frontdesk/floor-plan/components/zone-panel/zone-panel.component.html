@@ -148,8 +148,7 @@
       type="button"
       class="c-btn-ghost zone-panel__remove"
       data-testid="zone-remove"
-      [attr.aria-disabled]="blockedKey_() ? 'true' : null"
-      [appTip]="reason_() || null"
+      [appDisabledWhy]="reason_() || null"
       [attr.aria-describedby]="blockedKey_() ? 'zp-why' : null"
       (click)="remove()"
     >

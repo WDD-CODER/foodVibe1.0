@@ -79,7 +79,7 @@
           type="button"
           class="c-icon-btn"
           [attr.aria-label]="'history' | translatePipe"
-          [attr.title]="'history' | translatePipe"
+          [appTooltip]="'history' | translatePipe"
           (click)="openHistory(historyType, row.item._id, row.item.name)"
         >
           <lucide-icon name="history" [size]="16"></lucide-icon>
@@ -125,14 +125,16 @@
   <ng-container shell-modal>
     @if (historyFor_(); as h) {
     <app-modal-shell size="md" titleKey="history" (dismissed)="closeHistory()">
-      <app-version-history-panel
-        [entityType]="h.entityType"
-        [entityId]="h.entityId"
-        [entityName]="h.entityName"
-        [recoverBeforeRestore]="getRecoverBeforeRestore(h)"
-        (closed)="closeHistory()"
-        (restored)="closeHistory(); refresh()"
-      />
+      <app-scroll-area maxBlockSize="90dvh">
+        <app-version-history-panel
+          [entityType]="h.entityType"
+          [entityId]="h.entityId"
+          [entityName]="h.entityName"
+          [recoverBeforeRestore]="getRecoverBeforeRestore(h)"
+          (closed)="closeHistory()"
+          (restored)="closeHistory(); refresh()"
+        />
+      </app-scroll-area>
     </app-modal-shell>
     }
   </ng-container>

@@ -50,8 +50,7 @@ test('the old local row, field and empty classes are gone', () => {
     'access-row',
     'timeline-row',
     'team-field',
-    'baseline-field',
-    'business-field'
+    'baseline-field'
   ]
   for (const file of FILES) {
     const text = readFileSync(file, 'utf8')

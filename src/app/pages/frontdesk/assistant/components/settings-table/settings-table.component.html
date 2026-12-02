@@ -53,7 +53,7 @@
                 <span
                   class="c-chip c-chip--tag c-chip--sm c-chip--glass"
                   tabindex="0"
-                  [appTip]="'asr_set_why_fixed' | translatePipe"
+                  [appTooltip]="'asr_set_why_fixed' | translatePipe"
                   >{{ 'asr_set_fixed' | translatePipe }}</span
                 >
               } @else {
@@ -69,8 +69,7 @@
                   class="c-btn-ghost asr-set__change"
                   [attr.data-testid]="'set-change-' + item.row.id"
                   [attr.aria-label]="changeLabel(item.row)"
-                  [attr.aria-disabled]="item.block ? 'true' : null"
-                  [appTip]="item.block ? (item.block | translatePipe) : null"
+                  [appDisabledWhy]="item.block ? (item.block | translatePipe) : null"
                   [attr.aria-describedby]="item.block ? 'set-why-' + item.row.id : null"
                   (click)="change(item)"
                 >

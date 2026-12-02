@@ -44,6 +44,7 @@ import {
   tableStatesAt,
   type StripTime
 } from 'src/app/core/utils/table-state.util'
+import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 
 const DAY_MS = 86400000
 const POLL_MS = 45000
@@ -80,7 +81,8 @@ const LEGEND: readonly { state: FloorTableState; icon: string }[] = [
     WalkInDialogComponent,
     WaitlistDrawerComponent,
     ArrivingListComponent,
-    UnassignedListComponent
+    UnassignedListComponent,
+    DisabledWhyDirective
   ],
   templateUrl: './floor-view.component.html',
   styleUrl: './floor-view.component.scss',

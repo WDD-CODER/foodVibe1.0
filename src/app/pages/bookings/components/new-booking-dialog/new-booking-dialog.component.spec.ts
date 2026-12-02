@@ -13,6 +13,8 @@ import { UserMsgService } from '@services/user-msg.service'
 import { jerusalemEpoch } from '@schemas/front-desk/local-time'
 import { ROOM, profileWith, tableKeyOf } from '@schemas/testing/table-engine-fixtures'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
+import { By } from '@angular/platform-browser'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 
 const DATE = '2026-06-02'
 const SLOTS = [
@@ -203,7 +205,13 @@ describe('NewBookingDialogComponent (plan 672)', () => {
     setup(true)
     chooseTime('20:00')
     const hint = byId('nb-pick-other') as HTMLElement
-    expect(hint.getAttribute('title')).toBe('nb_pick_other')
+    expect(
+      fixture.debugElement
+        .queryAll(By.directive(TooltipDirective))
+        .find((d) => d.nativeElement === hint)
+        ?.injector.get(TooltipDirective)
+        .appTooltip()
+    ).toBe('nb_pick_other')
     expect(hint.textContent).not.toContain('nb_pick_other')
     flush()
   }))

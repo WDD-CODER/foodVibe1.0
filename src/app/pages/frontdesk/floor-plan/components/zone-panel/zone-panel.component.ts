@@ -14,7 +14,7 @@ import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { TranslationService } from '@services/translation.service'
 import { FormFieldComponent } from 'src/app/shared/form-field/form-field.component'
 import { CounterComponent } from 'src/app/shared/counter/counter.component'
-import { TipDirective } from 'src/app/shared/tip/tip.directive'
+import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 import { colorOf, ZONE_COLOR_COUNT, type ZoneRect } from 'src/app/shared/floor-map/floor-zones.util'
 import type { FloorPlanBody } from '@models/floor-plan.model'
 import { areaNameError } from '../../floor-plan-edit.util'
@@ -23,7 +23,7 @@ import { areaNameError } from '../../floor-plan-edit.util'
 @Component({
   selector: 'app-floor-zone-panel',
   standalone: true,
-  imports: [LucideAngularModule, TranslatePipe, FormFieldComponent, CounterComponent, TipDirective],
+  imports: [LucideAngularModule, TranslatePipe, FormFieldComponent, CounterComponent, DisabledWhyDirective],
   templateUrl: './zone-panel.component.html',
   styleUrl: './zone-panel.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
