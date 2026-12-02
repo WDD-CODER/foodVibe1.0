@@ -2,10 +2,10 @@ import { Product } from '@models/product.model'
 import { chooseSupplier } from '../engine/supplier-choice'
 
 /**
- * Effective base price per base_unit: the one price rule (`chooseSupplier`) — the cheapest priced supplier,
- * else the no-supplier price — then the deprecated buy_price_global_.
+ * Effective base price per base_unit: the one price rule (`chooseSupplier`) — the chosen supplier(s), else the average of
+ * the priced suppliers, else the no-supplier price — then the deprecated buy_price_global_.
  */
-export function getEffectivePrice(product: Product, chosenSupplierId?: string | null): number {
+export function getEffectivePrice(product: Product, chosenSupplierId?: string | readonly string[] | null): number {
   return chooseSupplier(product, chosenSupplierId).pricePerBaseUnit ?? product.buy_price_global_ ?? 0
 }
 

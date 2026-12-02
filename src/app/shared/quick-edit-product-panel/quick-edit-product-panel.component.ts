@@ -28,6 +28,7 @@ import { AddSupplierFlowService } from '@services/add-supplier-flow.service'
 import { Product, ProductSource } from '@models/product.model'
 import { Supplier } from '@models/supplier.model'
 import { getEffectivePrice, getSupplierIds } from '@utils/product-source.util'
+import { chooseSupplier } from 'src/app/core/engine/supplier-choice'
 import { isProductNameTaken } from 'src/app/core/utils/product-name-error.util'
 import { SelectOnFocusDirective } from '@directives/select-on-focus.directive'
 import { ModalShellComponent } from '../modal-shell/modal-shell.component'
@@ -291,7 +292,7 @@ export class QuickEditProductPanelComponent {
       const priced = this.pricedSupplierPrices_()
       if (priced.length) {
         // Plan 809: no chip marked → the average of the priced suppliers, locked.
-        const all = Math.round((priced.reduce((sum, p) => sum + p, 0) / priced.length) * 100) / 100
+        const all = this.ruleAverage_(priced.map((price, i) => ({ supplierId: 'p' + i, price })))
         this.average_.set(all)
         this.price_.set(all)
         return
@@ -304,10 +305,16 @@ export class QuickEditProductPanelComponent {
       this.price_.set(prices[0])
       return
     }
-    const average = Math.round((prices.reduce((sum, p) => sum + p, 0) / prices.length) * 100) / 100
+    const average = this.ruleAverage_(ids.map((id, i) => ({ supplierId: id || 'p' + i, price: prices[i] })))
     this.averageBase_ = Object.fromEntries(ids.map((id) => [id, this.ownEdits_()[id]]))
     this.average_.set(average)
     this.price_.set(average)
+  }
+
+  /** The one price rule (plan 805) over these supplier prices, rounded to 2 decimals. */
+  private ruleAverage_(sources: { supplierId: string; price: number }[]): number {
+    const price = chooseSupplier({ sources: sources.map((s) => ({ ...s, addedAt: 0 })) }).pricePerBaseUnit ?? 0
+    return Math.round(price * 100) / 100
   }
 
   private savedSupplierPrice_(id: string): number {
