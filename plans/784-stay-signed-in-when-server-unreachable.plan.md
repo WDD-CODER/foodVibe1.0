@@ -56,6 +56,19 @@ src/app/core/interceptors/auth.interceptor.spec.ts
 e2e/ui/784-1.spec.ts
 docs/workflow-kit/manifest.json
 docs/brain/gotchas.md
+src/app/core/components/terms-gate/terms-gate.component.spec.ts
+src/app/core/services/access.service.spec.ts
+src/app/core/services/business.service.spec.ts
+src/app/core/services/front-desk-badge.service.spec.ts
+src/app/core/services/master-push.service.spec.ts
+src/app/core/services/metadata-registry.service.spec.ts
+src/app/core/services/permission.service.spec.ts
+src/app/core/services/preparation-registry.service.spec.ts
+src/app/core/services/signed-out-redirect.service.spec.ts
+src/app/core/services/station-registry.service.spec.ts
+src/app/core/services/taxonomy-store.service.spec.ts
+src/app/core/services/terms.service.spec.ts
+src/app/core/services/unit-registry.service.spec.ts
 ```
 
 ## Read Scope
