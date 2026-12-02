@@ -882,7 +882,7 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A4: Let the platform admin set each business's monthly number and read it back
 - [ ] A5: Show the right message when the regular calls run out
 
-### Plan 797 — The owner sees what is left of the AI month, the platform admin sets it per business
+### Plan 797 — The owner sees what is left of the AI month and the scans, the platform admin sets both per business
 
 - [ ] A1: Show the owner this month's AI calls and invoice scans in Settings
 - [ ] A2: Word the calls-left line of the AI windows for the whole business
