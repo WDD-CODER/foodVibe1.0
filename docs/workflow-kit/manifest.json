@@ -5718,14 +5718,6 @@
       "notes": "Plan 497: weekly report-only issue \"Stale branches\" (unmerged, no commit for 30+ days); deletes nothing."
     },
     {
-      "path": ".github/workflows/uptime.yml",
-      "tier": "project",
-      "action": "stay",
-      "params": [],
-      "refs": [],
-      "notes": "Plan 794: every 5 minutes pings the live health address (keeps Render awake), hourly checks the error count; opens or closes the issues \"Server alert: health check failing\" and \"Server alert: error spike\". FoodVibe-only."
-    },
-    {
       "path": ".github/workflows/db-backup.yml",
       "tier": "project",
       "action": "stay",
