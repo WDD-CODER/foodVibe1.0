@@ -102,6 +102,8 @@ e2e/ui/812-3.spec.ts
 docs/workflow-kit/manifest.json
 docs/brain/inventory.md
 docs/brain/component-families.md
+src/app/pages/diagnosis/components/diag-invoice-queue/diag-invoice-queue.component.spec.ts
+src/app/shared/scrollable-dropdown/scrollable-dropdown.component.spec.ts
 ```
 
 ## Read Scope
