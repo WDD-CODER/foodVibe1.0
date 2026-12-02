@@ -1406,18 +1406,319 @@
     },
     "805": {
       "nnn": "805",
+      "title": "A product's price is the average of its suppliers unless a supplier is chosen, and planning can choose",
+      "branch": "feat/805-average-supplier-price-and",
+      "state": "merged",
       "round": 0,
-      "models": {},
-      "state": "skipped",
-      "reason": "depends on parked 809",
-      "freeDiskGb": 11,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-02T14:06:28.365Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-02T14:22:04.757Z"
+        }
+      },
+      "humanItems": [
+        "Recipe builder, quick edit (popup and inline): a product with several suppliers shows the average labelled",
+        "Menu/event pricing: for one product switch between «ממוצע» and a specific supplier · the planned cost"
+      ],
       "history": [
         {
           "at": "2026-12-02T12:26:14.331Z",
           "state": "skipped",
           "round": 0
+        },
+        {
+          "at": "2026-12-02T12:49:22.230Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T12:49:22.466Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T13:14:11.709Z",
+          "state": "parked",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T13:17:22.817Z",
+          "state": "asking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T13:21:38.436Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T13:21:39.441Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T13:21:57.805Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T13:21:58.650Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T13:51:44.158Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T13:51:44.479Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T13:51:54.275Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T13:51:54.658Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T13:51:55.008Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T13:52:46.111Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T13:53:00.070Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T13:53:00.602Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T14:04:28.399Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T14:04:42.335Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T14:05:00.420Z",
+          "state": "parked",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T14:06:28.093Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T14:06:28.367Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T14:21:46.652Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T14:22:04.760Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T14:22:58.671Z",
+          "state": "merging",
+          "round": 0
         }
-      ]
+      ],
+      "earlier": [
+        {
+          "nnn": "805",
+          "round": 0,
+          "models": {},
+          "state": "skipped",
+          "reason": "depends on parked 809",
+          "freeDiskGb": 11
+        },
+        {
+          "nnn": "805",
+          "title": "A product's price is the average of its suppliers unless a supplier is chosen, and planning can choose",
+          "branch": "feat/805-average-supplier-price-and",
+          "state": "asking",
+          "round": 0,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-02T12:49:22.464Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 11,
+          "reason": "asking 805-1: ESCALATE scope: ESCALATE: scope src/app/core/engine/testing/event-plan.fixture.ts — pnpm run test:ci exit 1, 11 failures from the average price rule on the 04.1 fixture's tomato (A 6 / B 5, no supplier chosen).",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 1488.7,
+              "tokens": {
+                "input": 4640726,
+                "output": 37354
+              },
+              "exit": 0
+            }
+          ],
+          "park": {
+            "at": "2026-12-02T13:17:09.437Z",
+            "reason": "ESCALATE scope: ESCALATE: scope src/app/core/engine/testing/event-plan.fixture.ts — pnpm run test:ci exit 1, 11 failures from the average price rule on the 04.1 fixture's tomato (A 6 / B 5, no supplier chosen)."
+          },
+          "parkBranch": "park/cleanup-w1-805"
+        },
+        {
+          "nnn": "805",
+          "title": "A product's price is the average of its suppliers unless a supplier is chosen, and planning can choose",
+          "branch": "feat/805-average-supplier-price-and",
+          "state": "queued",
+          "round": 0,
+          "tier": "build",
+          "models": {}
+        },
+        {
+          "nnn": "805",
+          "title": "A product's price is the average of its suppliers unless a supplier is chosen, and planning can choose",
+          "branch": "feat/805-average-supplier-price-and",
+          "state": "parked",
+          "round": 0,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-02T13:21:58.644Z"
+            },
+            "builder fix": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-02T13:51:55.004Z"
+            },
+            "reviewer": {
+              "model": "sonnet",
+              "at": "2026-12-02T14:04:42.333Z"
+            }
+          },
+          "escalations": [
+            {
+              "step": "resumed after: asking 805-1: ESCALATE scope: ESCALATE: scope src/app/core/engine/testing/event-plan.fixture.ts — pnpm run test:ci exit 1, 11 failures from the averag",
+              "check": "(not given)"
+            }
+          ],
+          "replan": "no — (not given)",
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 10.1,
+          "sha": "36b4d390743f4312ffba617bec573aaaf8f253e6",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 1801.9,
+              "tokens": {
+                "input": 615372,
+                "output": 5806
+              },
+              "exit": 0
+            },
+            {
+              "stage": "builder fix",
+              "model": "sonnet",
+              "seconds": 48.6,
+              "tokens": {
+                "input": 105477,
+                "output": 2222
+              },
+              "exit": 0
+            },
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 1858,
+              "tokens": {
+                "input": 1171923,
+                "output": 8057
+              },
+              "exit": 0
+            },
+            {
+              "stage": "reviewer",
+              "model": "sonnet",
+              "seconds": 14.1,
+              "tokens": {
+                "input": 47488,
+                "output": 1330
+              },
+              "exit": 0
+            }
+          ],
+          "uiCards": [
+            {
+              "card": "`e2e/ui/805-1.spec.ts`: recipe builder with a product priced 10 and 20 at two suppliers and no supplier on the",
+              "status": "unchecked",
+              "via": "none",
+              "page": "",
+              "screenshots": [],
+              "round": 0
+            }
+          ],
+          "roundCauses": [
+            "round 1: gate: node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/cleanup-w1 --plan plans/805-average-supplier-price-and-planning-choice.plan.md"
+          ],
+          "reason": "the plan stopped with an error: EPERM, Permission denied: \\\\?\\C:\\coding projects\\Cursor\\foodvibe1.0-orch-review-cleanup-w1-805 '\\\\?\\C:\\coding projects\\Cursor\\foodvibe1.0-orch-review-cleanup-w1-805'"
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 9.6,
+      "checkedHead": "36b4d390743f4312ffba617bec573aaaf8f253e6",
+      "calls": [
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 49.5,
+          "tokens": {
+            "input": 300545,
+            "output": 2761
+          },
+          "exit": 0
+        }
+      ],
+      "sha": "3a8105dd87a258d79491b52ea085adbf43c44c82"
     },
     "807": {
       "nnn": "807",
@@ -1635,18 +1936,18 @@
       "nnn": "809",
       "title": "Quick edit asks before changing supplier prices when you leave the box, shows five suppliers at a time, and locks the price on the average",
       "branch": "feat/809-quick-edit-confirm-on",
-      "state": "parked",
+      "state": "merged",
       "round": 0,
       "tier": "build",
       "models": {
         "builder": {
           "model": "sonnet",
           "tier": "build",
-          "at": "2026-12-02T12:06:48.998Z"
+          "at": "2026-12-02T12:28:09.295Z"
         },
         "reviewer": {
           "model": "sonnet",
-          "at": "2026-12-02T12:25:44.463Z"
+          "at": "2026-12-02T12:41:12.703Z"
         }
       },
       "humanItems": [
@@ -1694,31 +1995,143 @@
           "at": "2026-12-02T12:26:13.244Z",
           "state": "parked",
           "round": 0
+        },
+        {
+          "at": "2026-12-02T12:28:09.083Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T12:28:09.296Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T12:34:47.445Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T12:34:47.918Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T12:34:48.387Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T12:41:01.277Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T12:41:12.704Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T12:41:28.404Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T12:43:19.993Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "809",
+          "title": "Quick edit asks before changing supplier prices when you leave the box, shows five suppliers at a time, and locks the price on the average",
+          "branch": "feat/809-quick-edit-confirm-on",
+          "state": "parked",
+          "round": 0,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-02T12:06:48.998Z"
+            },
+            "reviewer": {
+              "model": "sonnet",
+              "at": "2026-12-02T12:25:44.463Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 11,
+          "sha": "1c7a984747013656089b7833913329efbc83186f",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 814.9,
+              "tokens": {
+                "input": 1815484,
+                "output": 26020
+              },
+              "exit": 0
+            },
+            {
+              "stage": "reviewer",
+              "model": "sonnet",
+              "seconds": 25.1,
+              "tokens": {
+                "input": 72150,
+                "output": 1977
+              },
+              "exit": 0
+            }
+          ],
+          "uiCards": [
+            {
+              "card": "`e2e/ui/809-1.spec.ts`: phone 390×700, quick-edit popup with 24 suppliers → open «ספק» → at most 5 options are",
+              "status": "unchecked",
+              "via": "none",
+              "page": "",
+              "screenshots": [],
+              "round": 0
+            },
+            {
+              "card": "`e2e/ui/809-2.spec.ts`: desktop, quick edit for a product with suppliers 7 and 5, no chip marked → the price box",
+              "status": "unchecked",
+              "via": "none",
+              "page": "",
+              "screenshots": [],
+              "round": 0
+            }
+          ],
+          "reason": "the plan stopped with an error: EPERM, Permission denied: \\\\?\\C:\\coding projects\\Cursor\\foodvibe1.0-orch-review-cleanup-w1-809 '\\\\?\\C:\\coding projects\\Cursor\\foodvibe1.0-orch-review-cleanup-w1-809'"
         }
       ],
       "tiers": [
         "build"
       ],
       "freeDiskGb": 11,
-      "sha": "1c7a984747013656089b7833913329efbc83186f",
+      "sha": "6f86cb8d78edbb9bab102006a4ae1650bf85b841",
       "calls": [
         {
           "stage": "builder",
           "model": "sonnet",
-          "seconds": 814.9,
+          "seconds": 394.2,
           "tokens": {
-            "input": 1815484,
-            "output": 26020
+            "input": 87360,
+            "output": 1956
           },
           "exit": 0
         },
         {
           "stage": "reviewer",
           "model": "sonnet",
-          "seconds": 25.1,
+          "seconds": 12.5,
           "tokens": {
-            "input": 72150,
-            "output": 1977
+            "input": 33534,
+            "output": 893
           },
           "exit": 0
         }
@@ -1741,7 +2154,7 @@
           "round": 0
         }
       ],
-      "reason": "the plan stopped with an error: EPERM, Permission denied: \\\\?\\C:\\coding projects\\Cursor\\foodvibe1.0-orch-review-cleanup-w1-809 '\\\\?\\C:\\coding projects\\Cursor\\foodvibe1.0-orch-review-cleanup-w1-809'"
+      "checkedHead": "a13d266b57f60a44b41aaee3f078dcf1ba088ea0"
     }
   },
   "notes": [
@@ -2198,12 +2611,157 @@
     {
       "at": "2026-12-02T12:26:14.671Z",
       "text": "wave 1 parked 809 — skipped 805; 0 later plan(s) go on"
+    },
+    {
+      "at": "2026-12-02T12:34:43.719Z",
+      "plan": "809",
+      "text": "builder left undone (round 0): e2e/ui/809-1.spec.ts: written, not run; e2e/ui/809-2.spec.ts: written, not run"
+    },
+    {
+      "at": "2026-12-02T12:34:47.714Z",
+      "plan": "809",
+      "text": "[ui] `e2e/ui/809-1.spec.ts`: phone 390×700, quick-edit popup with 24 suppliers → open «ספק» → at most 5 options are: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-02T12:34:48.137Z",
+      "plan": "809",
+      "text": "[ui] `e2e/ui/809-2.spec.ts`: desktop, quick edit for a product with suppliers 7 and 5, no chip marked → the price box: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-02T12:34:50.722Z",
+      "plan": "809",
+      "text": "GATE: cached pnpm run test:ci — passed on the same files in plan 809"
+    },
+    {
+      "at": "2026-12-02T12:45:37.998Z",
+      "plan": "805",
+      "text": "decided without the Human: plan file copied: plans/805-average-supplier-price-and-planning-choice.plan.md was on main but not on orch/cleanup-w1: the run copied it there (one commit) instead of asking"
+    },
+    {
+      "at": "2026-12-02T12:49:22.016Z",
+      "plan": "805",
+      "text": "the folder foodVibe1.0-orch-cleanup-w1-805 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-02T13:14:11.392Z",
+      "plan": "805",
+      "text": "builder left undone (round 0): A3: built (engine, supplier-orders picker, engine and schema specs) but not ticked, because the suite is not green until the fixture is pinned; A [ui] item: 805-1: written, not run; test:ci green, test:server and the other CHECKS after it"
+    },
+    {
+      "at": "2026-12-02T13:17:22.630Z",
+      "plan": "805",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-02T13:17:22.996Z",
+      "plan": "805",
+      "text": "ask 805-1 (scope, the Human or the advisor answers): Allow editing src/app/core/engine/testing/event-plan.fixture.ts to pin the fixture's tomato ingredient lines to supplierB, so the golden numbers of the seven dependent specs hold?"
+    },
+    {
+      "at": "2026-12-02T13:17:23.390Z",
+      "plan": "805",
+      "text": "decided without the Human: advisor · scope: ask 805-1 (\"Allow editing src/app/core/engine/testing/event-plan.fixture.ts to pin the fixture's tomato ingredient lines to supplierB, so the golden numbers of the seven de\") answered: approved: src/app/core/engine/testing/event-plan.fixture.ts"
+    },
+    {
+      "at": "2026-12-02T13:17:24.010Z",
+      "plan": "805",
+      "text": "ask 805-1 answered by the advisor: approved: src/app/core/engine/testing/event-plan.fixture.ts"
+    },
+    {
+      "at": "2026-12-02T13:17:25.794Z",
+      "plan": "805",
+      "text": "decided without the Human: advisor · readiness: the question up front (tests and manifest the plan needs) answered: approved: src/app/core/engine/portions.spec.ts, src/app/core/engine/units.spec.ts"
+    },
+    {
+      "at": "2026-12-02T13:17:26.230Z",
+      "plan": "805",
+      "text": "ask 805-1 answered by the advisor: approved: src/app/core/engine/testing/event-plan.fixture.ts"
+    },
+    {
+      "at": "2026-12-02T13:19:13.798Z",
+      "plan": "805",
+      "text": "resumed from park/cleanup-w1-805: round 0, tier build, after: asking 805-1: ESCALATE scope: ESCALATE: scope src/app/core/engine/testing/event-plan.fixture.ts — pnpm run test:ci exit 1, 11 failures from the average price ru"
+    },
+    {
+      "at": "2026-12-02T13:20:56.059Z",
+      "plan": "805",
+      "text": "resumed from park/cleanup-w1-805: round 0, tier build, after: asking 805-1: ESCALATE scope: ESCALATE: scope src/app/core/engine/testing/event-plan.fixture.ts — pnpm run test:ci exit 1, 11 failures from the average price ru"
+    },
+    {
+      "at": "2026-12-02T13:21:37.250Z",
+      "plan": "805",
+      "text": "the folder foodVibe1.0-orch-cleanup-w1-805 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-02T13:21:57.388Z",
+      "plan": "805",
+      "text": "the folder foodVibe1.0-orch-cleanup-w1-805 was installed (root)"
+    },
+    {
+      "at": "2026-12-02T13:51:41.600Z",
+      "plan": "805",
+      "text": "builder left undone (round 0): e2e/ui/805-1.spec.ts (the [ui] item): written, not run; kit-checks.mjs and the kit copy of scope-check: not run by me. The gate runs them."
+    },
+    {
+      "at": "2026-12-02T13:51:44.329Z",
+      "plan": "805",
+      "text": "[ui] `e2e/ui/805-1.spec.ts`: recipe builder with a product priced 10 and 20 at two suppliers and no supplier on the: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-02T13:51:52.852Z",
+      "plan": "805",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/cleanup-w1 --plan plans/805-average-supplier-price-and-planning-choice.plan.md failed first; runs after the fix: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm"
+    },
+    {
+      "at": "2026-12-02T13:51:53.068Z",
+      "plan": "805",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/cleanup-w1 --plan plans/805-average-supplier-price-and-planning-choice.plan.md failed first; runs after the fix: pnpm run build"
+    },
+    {
+      "at": "2026-12-02T13:51:53.318Z",
+      "plan": "805",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/cleanup-w1 --plan plans/805-average-supplier-price-and-planning-choice.plan.md failed first; runs after the fix: pnpm run lint"
+    },
+    {
+      "at": "2026-12-02T13:51:53.594Z",
+      "plan": "805",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/cleanup-w1 --plan plans/805-average-supplier-price-and-planning-choice.plan.md failed first; runs after the fix: pnpm run test:ci"
+    },
+    {
+      "at": "2026-12-02T13:51:53.800Z",
+      "plan": "805",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/cleanup-w1 --plan plans/805-average-supplier-price-and-planning-choice.plan.md failed first; runs after the fix: pnpm run lint:icons"
+    },
+    {
+      "at": "2026-12-02T13:51:53.967Z",
+      "plan": "805",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/cleanup-w1 --plan plans/805-average-supplier-price-and-planning-choice.plan.md failed first; runs after the fix: pnpm run lint:no-native-select"
+    },
+    {
+      "at": "2026-12-02T13:51:54.127Z",
+      "plan": "805",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/cleanup-w1 --plan plans/805-average-supplier-price-and-planning-choice.plan.md failed first; runs after the fix: pnpm run test:server"
+    },
+    {
+      "at": "2026-12-02T13:51:54.437Z",
+      "plan": "805",
+      "text": "node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/cleanup-w1 --plan plans/805-average-supplier-price-and-planning-choice.plan.md failed before the slow checks: back to the builder (a bounce, not counted in maxFixRounds); the next gate runs every check"
+    },
+    {
+      "at": "2026-12-02T13:52:56.908Z",
+      "plan": "805",
+      "text": "builder left undone (round 0): e2e/ui/805-1.spec.ts: written, not run"
+    },
+    {
+      "at": "2026-12-02T13:53:00.388Z",
+      "plan": "805",
+      "text": "[ui] `e2e/ui/805-1.spec.ts`: recipe builder with a product priced 10 and 20 at two suppliers and no supplier on the: written, not run — checked by the run's [ui] step / the Human"
     }
   ],
-  "attempts": 8,
+  "attempts": 11,
   "phase": "finished",
-  "freeDiskGb": 11,
-  "updatedAt": "2026-12-02T12:26:19.341Z",
+  "freeDiskGb": 9.6,
+  "updatedAt": "2026-12-02T14:30:27.108Z",
   "selfDecided": [
     {
       "plan": "779",
@@ -2308,6 +2866,30 @@
       "why": "the plan was saved after the run branch was cut",
       "undo": "nothing to undo: the same file as on main",
       "at": "2026-12-02T12:04:06.947Z"
+    },
+    {
+      "plan": "805",
+      "kind": "plan file copied",
+      "what": "plans/805-average-supplier-price-and-planning-choice.plan.md was on main but not on orch/cleanup-w1: the run copied it there (one commit) instead of asking",
+      "why": "the plan was saved after the run branch was cut",
+      "undo": "nothing to undo: the same file as on main",
+      "at": "2026-12-02T12:45:36.368Z"
+    },
+    {
+      "plan": "805",
+      "kind": "advisor · scope",
+      "what": "ask 805-1 (\"Allow editing src/app/core/engine/testing/event-plan.fixture.ts to pin the fixture's tomato ingredient lines to supplierB, so the golden numbers of the seven de\") answered: approved: src/app/core/engine/testing/event-plan.fixture.ts",
+      "why": "scope: 1 path(s) inside the repo, none sensitive (1 of 5 for this plan)",
+      "undo": "before merge it: on the run branch, git checkout origin/main -- src/app/core/engine/testing/event-plan.fixture.ts (drops the plan's change to that file), commit, push",
+      "at": "2026-12-02T13:17:23.198Z"
+    },
+    {
+      "plan": "805",
+      "kind": "advisor · readiness",
+      "what": "the question up front (tests and manifest the plan needs) answered: approved: src/app/core/engine/portions.spec.ts, src/app/core/engine/units.spec.ts",
+      "why": "scope: 2 named file(s), none sensitive — the same rule as a scope ask",
+      "undo": "before merge it: on the run branch, drop those lines from the plan's scope block and git checkout origin/main -- src/app/core/engine/portions.spec.ts src/app/core/engine/units.spec.ts",
+      "at": "2026-12-02T13:17:25.610Z"
     }
   ],
   "decisions": [
@@ -3467,14 +4049,99 @@
       "confidence": null,
       "rec": "",
       "why": ""
+    },
+    {
+      "id": "D90",
+      "plan": "805",
+      "type": "behaviour",
+      "text": "behaviour: the event's per-product price choice is a supplierMoves entry with fromSupplierId 'average' (PRICE_CHOICE_FROM); no schema change, and no entry means «ממוצע» — reverse: remove the entry handling in event-plan.engine.ts and the picker in supplier-orders",
+      "alsoFrom": [],
+      "attempt": 11,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D91",
+      "plan": "805",
+      "type": "behaviour",
+      "text": "behaviour: the picker's auto row now reads «ממוצע (אוטומטי)» (dictionary key supplier_cheapest_auto) — reverse: restore «הזול ביותר (אוטומטי)»",
+      "alsoFrom": [],
+      "attempt": 11,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D92",
+      "plan": "805",
+      "type": "behaviour",
+      "text": "behaviour: in the event plan the order supplier stays the chosen one, else the cheapest, so costing and ordering can differ unless the planner picks a supplier — reverse: not needed; this is what the plan asks for",
+      "alsoFrom": [],
+      "attempt": 11,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D93",
+      "plan": "805",
+      "type": "seen",
+      "text": "seen: src/app/shared/supplier-picker/supplier-picker.component.ts:101 — the tooltip takes the supplier name from chooseSupplier().supplierId, which is null for an average, so the name is empty",
+      "alsoFrom": [],
+      "attempt": 11,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D94",
+      "plan": "805",
+      "type": "behaviour",
+      "text": "behaviour: the event's per-product price choice is a supplierMoves entry with fromSupplierId 'average', so the event schema is unchanged. Old events read as average. Reverse: add a dedicated schema field.",
+      "alsoFrom": [],
+      "attempt": 11,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D95",
+      "plan": "805",
+      "type": "seen",
+      "text": "seen: src/app/shared/supplier-picker/supplier-picker.component.ts:101 — the tooltip names chooseSupplier().supplierId, which is empty when the price is an average",
+      "alsoFrom": [],
+      "attempt": 11,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
     }
   ],
-  "finishedAt": "2026-12-02T12:26:19.331Z",
+  "finishedAt": "2026-12-02T14:30:27.103Z",
   "stops": [
     {
       "at": "2026-12-02T08:47:10.595Z",
       "reason": "final gate failed: pnpm run test:ci — Chrome Headless 158.0.0.0 (Windows 10): Executed 1424 of 3460 (1 FAILED) DISCONNECTED (1 min 31.43 secs / 1 min 4.222 secs) / Chrome Headless 158.0.0.0 (Windows 10) StockCountComponent plan 651 (d) the unit dropdown ends with the add-unit option, which opens the creator and selects the new unit FAILED / Error: Timeout - Async function did not complete within 5000ms (set by jasmine.DEFAULT_TIMEOUT_INTERVAL) — no plan in this run changed the failing files — may be this machine (try the same command on the run's base commit)",
       "attempt": 6
     }
-  ]
+  ],
+  "finalGate": {
+    "ok": true,
+    "command": null,
+    "at": "2026-12-02T14:30:27.107Z",
+    "attempt": 1,
+    "blamed": []
+  }
 }
