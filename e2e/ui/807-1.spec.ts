@@ -69,7 +69,8 @@ test('807-1: on a phone the supplier list stays inside the quick-edit popup, whi
   })
   expect(outside).toEqual([])
 
-  // No native scroll bar: the only element in the popup that scrolls is the shell's app-scroll-area body.
+  // No native scroll bar: what scrolls in the popup is the shell's app-scroll-area body, or (plan 809) the
+  // quick edit's five-row supplier list, which scrolls inside with the app's arrows.
   const scrollers = await card.evaluate((cardEl) =>
     [cardEl, ...Array.from(cardEl.querySelectorAll<HTMLElement>('*'))]
       .filter((el) => {
@@ -77,7 +78,9 @@ test('807-1: on a phone the supplier list stays inside the quick-edit popup, whi
         return (overflowY === 'auto' || overflowY === 'scroll') && el.scrollHeight > el.clientHeight
       })
       .map((el) => ({
-        inScrollArea: el.classList.contains('c-scroll-area') && el.parentElement?.tagName === 'APP-SCROLL-AREA',
+        inScrollArea:
+          (el.classList.contains('c-scroll-area') && el.parentElement?.tagName === 'APP-SCROLL-AREA') ||
+          el.classList.contains('c-dropdown__list--capped'),
         scrollbarWidth: getComputedStyle(el).scrollbarWidth
       }))
   )
@@ -92,7 +95,11 @@ test('807-1: on a phone the supplier list stays inside the quick-edit popup, whi
   expect(Math.abs(listBox.width - fieldBox.width)).toBeLessThan(2)
 
   // The app's scroll arrow shows where there is more.
-  await card.locator('app-scroll-area .c-scroll-area').evaluate((el) => el.scrollTo({ top: 0 }))
-  await expect(card.locator('app-scroll-area .c-scroll-arrow--bottom')).toHaveCSS('opacity', '0.8')
+  // (Plan 809 caps the list at five rows, so the popup may now fit the window; the arrow shows only when it does not.)
+  const body = card.locator('app-scroll-area .c-scroll-area')
+  await body.evaluate((el) => el.scrollTo({ top: 0 }))
+  if (await body.evaluate((el) => el.scrollHeight > el.clientHeight + 1)) {
+    await expect(card.locator('app-scroll-area .c-scroll-arrow--bottom')).toHaveCSS('opacity', '0.8')
+  }
   await page.screenshot({ path: 'screens/807-1.png' })
 })

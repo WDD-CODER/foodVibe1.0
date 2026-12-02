@@ -23,6 +23,8 @@ import { revealBelow } from '@utils/viewport-placement.util'
 export class ScrollableDropdownComponent {
   /** Max height in px for the scrollable list. Default 240. */
   maxHeight = input<number>(240)
+  /** Plan 809: keep maxHeight inside a popup too (a popup otherwise lets its lists grow to full length). */
+  keepCap = input(false)
 
   private readonly panel_ = viewChild.required<ElementRef<HTMLElement>>('panel')
   private readonly list_ = viewChild.required<ElementRef<HTMLElement>>('list')

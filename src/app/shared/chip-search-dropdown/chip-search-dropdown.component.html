@@ -36,7 +36,12 @@
   </div>
 
   @if (shouldShowDropdown_()) {
-    <app-scrollable-dropdown [maxHeight]="listMaxHeight_()" [id]="instanceId + '-listbox'" role="listbox">
+    <app-scrollable-dropdown
+      [maxHeight]="listMaxHeight_()"
+      [keepCap]="maxRows() !== null"
+      [id]="instanceId + '-listbox'"
+      role="listbox"
+    >
       @for (opt of filteredOptions_(); track opt; let i = $index) {
         <div
           class="dropdown-item"

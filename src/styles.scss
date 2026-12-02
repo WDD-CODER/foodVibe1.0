@@ -3181,7 +3181,7 @@ input[type='number']::-webkit-outer-spin-button {
   margin-block-start: 0.25rem;
 }
 
-.modal-shell-body .c-dropdown__list {
+.modal-shell-body .c-dropdown__list:not(.c-dropdown__list--capped) {
   max-block-size: none !important;
   max-height: none !important;
 

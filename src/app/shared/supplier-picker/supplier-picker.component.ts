@@ -182,11 +182,12 @@ export class SupplierPickerComponent {
     if (!rows.length) return
     if (absolute) {
       const checked = rows.findIndex((r) => r.getAttribute('aria-selected') === 'true')
-      rows[Math.max(0, checked)].focus()
+      // preventScroll: the list is placed in the viewport; a focus scroll would close it (the scroll listener above).
+      rows[Math.max(0, checked)].focus({ preventScroll: true })
       return
     }
     const at = rows.indexOf(document.activeElement as HTMLButtonElement)
-    rows[(at + step + rows.length) % rows.length].focus()
+    rows[(at + step + rows.length) % rows.length].focus({ preventScroll: true })
   }
 
   /** Measure the rendered list, then fix it inside the viewport. */
