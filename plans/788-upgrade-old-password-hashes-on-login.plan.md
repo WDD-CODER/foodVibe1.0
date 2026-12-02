@@ -43,6 +43,7 @@ test/count-legacy-password-hashes.test.js
 test/auth-business.test.js
 server/breadcrumbs.md
 docs/security-go-live.md
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
