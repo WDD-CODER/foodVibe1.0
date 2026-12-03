@@ -524,3 +524,15 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A8: Write the one browser check
 - [ ] A9: Update the maps and registries
 - [ ] A10: Run the checks and record them
+
+### Plan 841 — Setup from a menu photo: bulk recipe import with an approval queue
+
+- [ ] A1: Define the menu-reading request and answer shapes
+- [ ] A2: Add the menu-reading route
+- [ ] A3: Register the route and the usage feature
+- [ ] A4: Test the route against a faked model
+- [ ] A5: Add the client call
+- [ ] A6: Build the pure import helpers with specs
+- [ ] A7: Build the import page
+- [ ] A8: Add the route and the entry button
+- [ ] A9: Add the Hebrew texts, the folder maps and the registry lines
