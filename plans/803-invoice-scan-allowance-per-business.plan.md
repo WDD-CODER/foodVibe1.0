@@ -217,3 +217,4 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - pnpm run test:server -> exit 1: 2 failed of 3337, both the two files above (not in scope). pnpm run test:ci -> 4096 pass, 1 fail: the first test (MenuExportService cover) timed out at 5000 ms on browser cold start, unrelated; the new specs passed.
 - behaviour: GET /ai/usage `scans` is a top-level key beside `mine` (the plan says `mine` never includes scans) — reverse: move it under `mine`.
 - behaviour: with no contactEmail the scan-spent toast uses the default contact address (the same as plan 736), not the "first full stop" cut, because that cut would drop the renewal date — reverse: use the cut for it too.
+- scope extension approved (advisor, 803-1): edited the two admin tests; pnpm run test:server -> exit 0, 3337 passed.
