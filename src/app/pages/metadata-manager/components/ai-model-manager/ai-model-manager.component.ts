@@ -11,6 +11,7 @@ import { UserService } from '@services/user.service'
 import { UserMsgService } from '@services/user-msg.service'
 import { TranslationService } from '@services/translation.service'
 import { ConfirmModalService } from '@services/confirm-modal.service'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 
 /**
  * Admin-only: the Gemini model chain for all users (plan 395). Order decides which model
@@ -23,6 +24,7 @@ import { ConfirmModalService } from '@services/confirm-modal.service'
   selector: 'app-ai-model-manager',
   standalone: true,
   imports: [
+    TooltipDirective,
     CdkDropList,
     CdkDrag,
     CdkDragHandle,

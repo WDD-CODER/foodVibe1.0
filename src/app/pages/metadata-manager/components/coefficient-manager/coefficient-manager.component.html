@@ -15,7 +15,7 @@
             <lucide-icon
               name="lock"
               [size]="14"
-              [attr.title]="'taxonomy_shared_admin_only' | translatePipe"
+              [appTooltip]="'taxonomy_shared_admin_only' | translatePipe"
               [attr.aria-label]="'taxonomy_shared_admin_only' | translatePipe"
             ></lucide-icon>
           }
@@ -33,7 +33,7 @@
             [attr.data-coef-row]="rowId('eventType', term)"
             [attr.aria-invalid]="isRowInvalid(rowId('eventType', term)) ? 'true' : null"
             [value]="formatCoefficient(term.coefficient ?? 1)"
-          [appDisabledWhy]="!canEdit(term) ? ('taxonomy_shared_admin_only' | translatePipe) : null"
+            [appDisabledWhy]="!canEdit(term) ? ('taxonomy_shared_admin_only' | translatePipe) : null"
             (input)="onDraftInput('eventType', term, coefInput.value)"
             (keyup.enter)="onSave()"
           />
@@ -44,7 +44,7 @@
               type="button"
               class="c-icon-btn danger"
               [attr.aria-label]="'delete' | translatePipe"
-              [attr.title]="'delete' | translatePipe"
+              [appTooltip]="'delete' | translatePipe"
               (click)="onDeleteEventType(term)"
             >
               <lucide-icon name="trash-2" [size]="16"></lucide-icon>
@@ -99,7 +99,7 @@
             <lucide-icon
               name="lock"
               [size]="14"
-              [attr.title]="'taxonomy_shared_admin_only' | translatePipe"
+              [appTooltip]="'taxonomy_shared_admin_only' | translatePipe"
               [attr.aria-label]="'taxonomy_shared_admin_only' | translatePipe"
             ></lucide-icon>
           }
@@ -117,7 +117,7 @@
             [attr.data-coef-row]="rowId('menuType', term)"
             [attr.aria-invalid]="isRowInvalid(rowId('menuType', term)) ? 'true' : null"
             [value]="formatCoefficient(term.coefficient ?? 1)"
-          [appDisabledWhy]="!canEdit(term) ? ('taxonomy_shared_admin_only' | translatePipe) : null"
+            [appDisabledWhy]="!canEdit(term) ? ('taxonomy_shared_admin_only' | translatePipe) : null"
             (input)="onDraftInput('menuType', term, servingInput.value)"
             (keyup.enter)="onSave()"
           />

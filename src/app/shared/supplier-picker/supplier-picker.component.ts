@@ -22,6 +22,7 @@ import { placeInViewport, type PlacementAnchor, type PlacementResult } from 'src
 import { KitchenStateService } from '@services/kitchen-state.service'
 import { TranslationService } from '@services/translation.service'
 import type { Product } from '@models/product.model'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 
 export interface SupplierPickerRow {
   supplierId: string
@@ -40,7 +41,7 @@ export interface SupplierPickerRow {
 @Component({
   selector: 'app-supplier-picker',
   standalone: true,
-  imports: [LucideAngularModule, ClickOutSideDirective, TranslatePipe, DisabledWhyDirective],
+  imports: [TooltipDirective, LucideAngularModule, ClickOutSideDirective, TranslatePipe, DisabledWhyDirective],
   templateUrl: './supplier-picker.component.html',
   styleUrl: './supplier-picker.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

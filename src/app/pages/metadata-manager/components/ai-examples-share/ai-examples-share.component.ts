@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { LucideAngularModule } from 'lucide-angular'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { BusinessService } from '@services/business.service'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 
 /**
  * Plan 600 — the owner's «שיתוף דוגמאות AI» card. Plan 618: every business shares unless the platform admin marked
@@ -11,7 +12,7 @@ import { BusinessService } from '@services/business.service'
 @Component({
   selector: 'app-ai-examples-share',
   standalone: true,
-  imports: [LucideAngularModule, TranslatePipe],
+  imports: [TooltipDirective, LucideAngularModule, TranslatePipe],
   templateUrl: './ai-examples-share.component.html',
   styleUrl: './ai-examples-share.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

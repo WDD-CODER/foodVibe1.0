@@ -89,7 +89,7 @@
             type="button"
             class="c-btn-primary"
             (click)="onAddMenuType()"
-        [appDisabledWhy]="!isLoggedIn() ? ('sign_in_to_use' | translatePipe) : null"
+            [appDisabledWhy]="!isLoggedIn() ? ('sign_in_to_use' | translatePipe) : null"
           >
             {{ 'metadata_add_menu_type' | translatePipe }}
           </button>
@@ -122,7 +122,7 @@
                     <lucide-icon
                       name="lock"
                       [size]="14"
-                      [attr.title]="'taxonomy_shared_admin_only' | translatePipe"
+                      [appTooltip]="'taxonomy_shared_admin_only' | translatePipe"
                       [attr.aria-label]="'taxonomy_shared_admin_only' | translatePipe"
                     ></lucide-icon>
                   </span>
@@ -185,7 +185,7 @@
         class="c-icon-btn"
         (click)="onMenuTypeMenuEdit(key)"
         [attr.aria-label]="'edit' | translatePipe"
-        [attr.title]="'edit' | translatePipe"
+        [appTooltip]="'edit' | translatePipe"
       >
         <lucide-icon name="pencil" [size]="18"></lucide-icon>
       </button>
@@ -194,7 +194,7 @@
         class="c-icon-btn danger"
         (click)="onMenuTypeMenuDelete(key)"
         [attr.aria-label]="'delete' | translatePipe"
-        [attr.title]="'delete' | translatePipe"
+        [appTooltip]="'delete' | translatePipe"
       >
         <lucide-icon name="trash-2" [size]="18"></lucide-icon>
       </button>

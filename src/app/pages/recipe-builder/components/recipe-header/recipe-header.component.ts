@@ -39,6 +39,7 @@ import { PartialCostBadgeComponent } from 'src/app/shared/partial-cost-badge/par
 import { RecipeCostService } from '@services/recipe-cost.service'
 import type { Product } from '@models/product.model'
 import type { Ingredient } from '@models/ingredient.model'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 
 /**
  * Inline stand-in for the 120x120 image thumbnail before a photo is uploaded.
@@ -62,6 +63,7 @@ const IMAGE_PLACEHOLDER_SVG =
   selector: 'app-recipe-header',
   standalone: true,
   imports: [
+    TooltipDirective,
     CommonModule,
     ReactiveFormsModule,
     LucideAngularModule,

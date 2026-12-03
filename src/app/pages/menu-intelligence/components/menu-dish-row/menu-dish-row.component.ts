@@ -21,6 +21,7 @@ import { PartialCostBadgeComponent } from 'src/app/shared/partial-cost-badge/par
 import { ALL_DISH_FIELDS, type DishFieldKey } from '@models/menu-event.model'
 import { Recipe } from '@models/recipe.model'
 import { ScrollRailComponent } from 'src/app/shared/scroll-rail/scroll-rail.component'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 
 /** Detail fields that show money (plan 487: hidden from staff). */
 const MONEY_DISH_FIELDS: readonly DishFieldKey[] = ['sell_price', 'food_cost_money', 'food_cost_pct']
@@ -29,6 +30,7 @@ const MONEY_DISH_FIELDS: readonly DishFieldKey[] = ['sell_price', 'food_cost_mon
   selector: 'app-menu-dish-row',
   standalone: true,
   imports: [
+    TooltipDirective,
     CommonModule,
     ReactiveFormsModule,
     LucideAngularModule,

@@ -9,6 +9,7 @@ import { UserMsgService } from '@services/user-msg.service'
 import { LoggingService } from '@services/logging.service'
 import { TranslationService } from '@services/translation.service'
 import { formatPctInt } from 'src/app/core/engine/rounding'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 
 /** Plan 642: fewer saves than this and the accuracy is greyed out. */
 const LOW_SAMPLE = 5
@@ -20,7 +21,7 @@ const LOW_SAMPLE = 5
 @Component({
   selector: 'app-platform-learning',
   standalone: true,
-  imports: [DatePipe, LucideAngularModule, TranslatePipe, EmptyStateComponent, LoaderComponent],
+  imports: [TooltipDirective, DatePipe, LucideAngularModule, TranslatePipe, EmptyStateComponent, LoaderComponent],
   templateUrl: './platform-learning.component.html',
   styleUrl: './platform-learning.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

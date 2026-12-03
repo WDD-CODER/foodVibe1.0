@@ -74,7 +74,7 @@
             [reorderKey]="ing.id"
             (reorder)="onReorderIngredient(i, $event)"
             [attr.aria-label]="'drag_reorder_hint' | translatePipe"
-            [attr.title]="'drag_reorder_hint' | translatePipe"
+            [appTooltip]="'drag_reorder_hint' | translatePipe"
           >
             <lucide-icon name="grip-vertical" [size]="14" class="drag-handle-icon" />
           </div>
@@ -140,7 +140,7 @@
               [reorderKey]="item.id"
               (reorder)="onReorderWorkflow(i, $event)"
               [attr.aria-label]="'drag_reorder_hint' | translatePipe"
-              [attr.title]="'drag_reorder_hint' | translatePipe"
+              [appTooltip]="'drag_reorder_hint' | translatePipe"
             >
               <lucide-icon name="grip-vertical" [size]="14" class="drag-handle-icon" />
             </div>
@@ -188,7 +188,7 @@
               [reorderKey]="item.id"
               (reorder)="onReorderWorkflow(i, $event)"
               [attr.aria-label]="'drag_reorder_hint' | translatePipe"
-              [attr.title]="'drag_reorder_hint' | translatePipe"
+              [appTooltip]="'drag_reorder_hint' | translatePipe"
             >
               <lucide-icon name="grip-vertical" [size]="14" class="drag-handle-icon" />
             </div>

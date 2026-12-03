@@ -10,7 +10,7 @@
       class="c-chip c-chip--tap is-locked"
       tabindex="0"
       data-testid="ai-examples-share-state"
-      [attr.title]="'metadata_ai_private_tooltip' | translatePipe"
+      [appTooltip]="'metadata_ai_private_tooltip' | translatePipe"
       [attr.aria-label]="(stateKey_() | translatePipe) + ' — ' + ('metadata_ai_private_tooltip' | translatePipe)"
     >
       <lucide-icon name="lock" [size]="14"></lucide-icon>

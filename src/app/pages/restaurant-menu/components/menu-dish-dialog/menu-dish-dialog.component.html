@@ -41,7 +41,7 @@
       <legend>{{ 'menu_dish_source' | translatePipe }}</legend>
       <div class="c-chip-group" role="radiogroup">
         @for (source of sources; track source) {
-          <label class="c-chip c-chip--toggle" [attr.title]="hintText(source)">
+          <label class="c-chip c-chip--toggle" [appTooltip]="hintText(source)">
             <input
               type="radio"
               name="menu-dish-source"

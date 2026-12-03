@@ -21,7 +21,7 @@
           [reorderKey]="$index"
           (reorder)="onReorderIngredient($index, $event)"
           [attr.aria-label]="'drag_reorder_hint' | translatePipe"
-          [attr.title]="'drag_reorder_hint' | translatePipe"
+          [appTooltip]="'drag_reorder_hint' | translatePipe"
         >
           <lucide-icon name="grip-vertical" [size]="16" class="drag-handle-icon"></lucide-icon>
         </div>
@@ -77,7 +77,7 @@
                       ? onQuickEditBadgeClick(group, $index, 'invalid')
                       : editingNameAtRow_.set($index)
                   "
-                  [title]="'product_incomplete_hint' | translatePipe"
+                  [appTooltip]="'product_incomplete_hint' | translatePipe"
                 >
                   <lucide-icon name="alert-circle" [size]="14"></lucide-icon>
                   <span>{{ 'fix' | translatePipe }}</span>
@@ -87,7 +87,8 @@
                   type="button"
                   class="c-chip c-chip--tag c-chip--sm c-chip--amber rb-pulse"
                   (click)="$event.stopPropagation(); onQuickEditBadgeClick(group, $index, 'incomplete')"
-                  [title]="'product_warning_hint' | translatePipe"
+                  [attr.aria-label]="'product_warning_hint' | translatePipe"
+                  [appTooltip]="'product_warning_hint' | translatePipe"
                 >
                   <lucide-icon name="alert-triangle" [size]="14"></lucide-icon>
                 </button>
@@ -96,7 +97,7 @@
                   type="button"
                   class="c-chip c-chip--tag c-chip--sm c-chip--red"
                   (click)="$event.stopPropagation(); onUnlinkedBadgeClick(group, $index)"
-                  [title]="'unlinked_ingredient_hint' | translatePipe"
+                  [appTooltip]="'unlinked_ingredient_hint' | translatePipe"
                   [attr.aria-busy]="matchingRows_().has(group) || null"
                 >
                   <lucide-icon name="link" [size]="14"></lucide-icon>

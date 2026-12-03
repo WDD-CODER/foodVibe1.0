@@ -202,7 +202,7 @@
                 type="button"
                 class="c-chip c-chip--tag c-chip--sm c-chip--amber approval-pending"
                 [attr.aria-label]="'approve_recipe' | translatePipe"
-                [attr.title]="'recipe_pending_approval' | translatePipe"
+                [appTooltip]="'recipe_pending_approval' | translatePipe"
                 (click)="rowActions.toggleApproval(row.recipe); $event.stopPropagation()"
               >
                 <lucide-icon name="clock" [size]="12"></lucide-icon>

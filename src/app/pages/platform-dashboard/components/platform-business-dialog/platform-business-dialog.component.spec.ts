@@ -9,6 +9,15 @@ import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
 import { describePlatformChange, PlatformBusinessDialogComponent } from './platform-business-dialog.component'
 import { PlatformBusinessDialogService } from './platform-business-dialog.service'
+import { By } from '@angular/platform-browser'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
+
+/** The text the shared tooltip on this element carries (what the browser `title` used to hold). */
+function tipOf(fixture: ComponentFixture<unknown>, el: Element | null | undefined): string | null {
+  const found = fixture.debugElement.queryAll(By.directive(TooltipDirective)).find((d) => d.nativeElement === el)
+  const value = found?.injector.get(TooltipDirective).appTooltip()
+  return typeof value === 'string' ? value : null
+}
 
 describe('PlatformBusinessDialogComponent (plan 620)', () => {
   let update: jasmine.Spy
@@ -197,12 +206,12 @@ describe('PlatformBusinessDialogComponent (plan 620)', () => {
       )
       expect(shown.length).toBe(0)
       const label = el.querySelector('[data-testid="biz-private-label"]') as HTMLElement
-      expect(label.getAttribute('title')).toBe('platform_ai_private_hint')
+      expect(tipOf(fixture, label)).toBe('platform_ai_private_hint')
       const box = el.querySelector('[data-testid="biz-private"]') as HTMLElement
       const tipId = box.getAttribute('aria-describedby')!
       expect(el.querySelector(`#${tipId}`)?.textContent?.trim()).toBe('platform_ai_private_hint')
       const eraseBtn = el.querySelector('[data-testid="biz-erase-learned"]') as HTMLElement
-      expect(eraseBtn.getAttribute('title')).toBe('platform_erase_learned_tip')
+      expect(tipOf(fixture, eraseBtn)).toBe('platform_erase_learned_tip')
       const eraseTip = eraseBtn.getAttribute('aria-describedby')!
       expect(el.querySelector(`#${eraseTip}`)?.textContent?.trim()).toBe('platform_erase_learned_tip')
     })
@@ -244,7 +253,7 @@ describe('PlatformBusinessDialogComponent (plan 620)', () => {
       expect(q('biz-history')).toBeNull()
       expect(history).not.toHaveBeenCalled()
       const btn = q('biz-history-open') as HTMLButtonElement
-      expect(btn.getAttribute('title')).toBe('platform_history_tip')
+      expect(tipOf(fixture, btn)).toBe('platform_history_tip')
       expect(btn.getAttribute('aria-label')).toBe('platform_history_tip')
     })
 

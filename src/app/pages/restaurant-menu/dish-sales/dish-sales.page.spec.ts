@@ -17,6 +17,15 @@ import type { MenuDish } from '@models/menu-dish.model'
 import type { DishSalesMonth, DishSalesRow, DishReturnReasonLine } from '@models/dish-sales-month.model'
 import { currentMonthKey } from 'src/app/core/utils/month-key.util'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
+import { By } from '@angular/platform-browser'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
+
+/** The text the shared tooltip on this element carries (what the browser `title` used to hold). */
+function tipOf(fixture: ComponentFixture<unknown>, el: Element | null | undefined): string | null {
+  const found = fixture.debugElement.queryAll(By.directive(TooltipDirective)).find((d) => d.nativeElement === el)
+  const value = found?.injector.get(TooltipDirective).appTooltip()
+  return typeof value === 'string' ? value : null
+}
 
 @Component({
   selector: 'app-return-reasons-dialog',
@@ -366,8 +375,8 @@ describe('DishSalesPage (plan 726)', () => {
     expect(pager()?.classList).toContain('c-pagination-controls')
     const prev = el().querySelector('[data-testid="dish-sales-prev"]') as HTMLButtonElement
     const next = el().querySelector('[data-testid="dish-sales-next"]') as HTMLButtonElement
-    expect(prev.getAttribute('title')).toBe('dish_sales_prev_month')
-    expect(next.getAttribute('title')).toBe('dish_sales_next_month')
+    expect(tipOf(fixture, prev)).toBe('dish_sales_prev_month')
+    expect(tipOf(fixture, next)).toBe('dish_sales_next_month')
     loadFailed_.set(true)
     fixture.detectChanges()
     expect(el().querySelector('[data-testid="dish-sales-error"]')).not.toBeNull()

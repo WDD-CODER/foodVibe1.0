@@ -56,6 +56,7 @@ import { SelectOnFocusDirective } from '@directives/select-on-focus.directive'
 import { NumberBoxDirective } from '@directives/number-box.directive'
 import { StepHoldDirective } from 'src/app/shared/counter/step-hold.directive'
 import { PHONE_QUERY } from '@utils/breakpoints'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 
 /** Multiplier chip definitions — factor is the multiplier applied to `convertedYieldAmount_()`. */
 const MULTIPLIER_CHIPS = [
@@ -71,6 +72,7 @@ const MULTIPLIER_CHIPS = [
   host: { '(window:scroll)': 'onWindowScroll()', '(document:pointerdown)': 'onDocumentPointerDown($event)' },
   standalone: true,
   imports: [
+    TooltipDirective,
     NumberBoxDirective,
     StepHoldDirective,
     SelectOnFocusDirective,

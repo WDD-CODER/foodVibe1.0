@@ -68,7 +68,7 @@
               [disabled]="isLocating_()"
               [attr.aria-busy]="isLocating_() ? true : null"
               [attr.aria-label]="'use_current_location' | translatePipe"
-              [title]="'use_current_location' | translatePipe"
+              [appTooltip]="'use_current_location' | translatePipe"
             >
               @if (isLocating_()) {
                 <app-loader size="small" [inline]="true" />

@@ -8,7 +8,7 @@
       aria-haspopup="listbox"
       [attr.aria-expanded]="open_()"
       [attr.aria-label]="'pick_supplier' | translatePipe"
-      [title]="title_()"
+      [appTooltip]="title_()"
       (click)="toggle()"
     >
       <lucide-icon name="truck" [size]="16"></lucide-icon>
