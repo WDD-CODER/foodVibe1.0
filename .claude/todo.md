@@ -344,3 +344,10 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 ### Plan 806 — Orders go to the few suppliers a kitchen actually uses, not the cheapest per product
 
 - [ ] A1: Hold a short design round with Dandan and rewrite this plan with its real sub-tasks
+
+### Plan 821 — Style wave two: one font scale and real tap targets in the top bar, add button and scroll rail, readable contrast, and a fresh screenshot review
+
+- [ ] A1: Put the top bar, the scroll rail and the add button on the shared font scale
+- [ ] A2: Give every small control a tap area of at least 24 by 24
+- [ ] A3: Make light and muted text readable on its background
+- [ ] A4: Re-measure and lower the debt baseline
