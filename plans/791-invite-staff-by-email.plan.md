@@ -92,6 +92,7 @@ src/app/core/services/terms.service.spec.ts
 src/app/core/services/unit-registry.service.spec.ts
 src/app/pages/settings/settings.page.spec.ts
 docs/workflow-kit/manifest.json
+docs/brain/component-families.md
 ```
 
 (16 lines, 15 real files — `test/team-invites.test.js` is the same test file as `server/test/team-invites.test.js`, listed
