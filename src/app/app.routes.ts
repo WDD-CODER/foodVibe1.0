@@ -418,6 +418,12 @@ export const routes: Routes = [
       import('./pages/public-request/public-request-status/public-request-status.page').then(m => m.PublicRequestStatusPage),
     data: { bare: true },
   },
+  // Plan 790: the page the emailed password-reset link opens; public, bare.
+  {
+    path: 'reset-password',
+    loadComponent: () => import('./pages/reset-password/reset-password.page').then(m => m.ResetPasswordPage),
+    data: { bare: true },
+  },
   { path: '', redirectTo: homeRedirect, pathMatch: 'full' },
   { path: '**', redirectTo: 'dashboard' },
 ]

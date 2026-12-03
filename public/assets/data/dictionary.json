@@ -3769,6 +3769,16 @@
     "server_waking_msg": "השרת מתעורר, זה לוקח בערך דקה. אפשר להמתין, והמסך ייטען מעצמו.",
     "load_failed": "לא הצלחנו לטעון את הנתונים. בדקו את החיבור ונסו שוב.",
     "error_unexpected": "משהו השתבש. אם זה חוזר, רעננו את הדף.",
-    "onboarding_venues_add_link": "הוספת מקום עבודה — אחרי השמירה חוזרים לכאן"
+    "onboarding_venues_add_link": "הוספת מקום עבודה — אחרי השמירה חוזרים לכאן",
+    "forgot_password": "שכחתי סיסמה",
+    "forgot_password_intro": "נשלח קישור לאיפוס הסיסמה לכתובת האימייל שנרשמה בהרשמה",
+    "forgot_password_send": "שלח קישור",
+    "forgot_password_sent": "אם הכתובת רשומה אצלנו, נשלח אליה קישור לאיפוס הסיסמה. הקישור תקף לשעה.",
+    "back_to_sign_in": "חזרה להתחברות",
+    "reset_password_title": "בחירת סיסמה חדשה",
+    "new_password": "סיסמה חדשה",
+    "reset_password_save": "שמור סיסמה",
+    "reset_password_done": "הסיסמה עודכנה. אפשר להתחבר עם הסיסמה החדשה.",
+    "reset_link_invalid": "הקישור אינו תקף או שפג תוקפו"
   }
 }

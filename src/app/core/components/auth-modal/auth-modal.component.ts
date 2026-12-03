@@ -14,6 +14,7 @@ import { LucideAngularModule } from 'lucide-angular'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { AuthModalService } from '@services/auth-modal.service'
 import { UserService } from '@services/user.service'
+import { PasswordResetService } from '@services/password-reset.service'
 import { TranslationService } from '@services/translation.service'
 import { CloudinaryService } from '@services/cloudinary.service'
 import { environment } from '../../../../environments/environment'
@@ -34,12 +35,14 @@ import { TermsModalComponent } from '../terms-modal/terms-modal.component'
 export class AuthModalComponent {
   protected readonly modalService = inject(AuthModalService)
   private readonly userService = inject(UserService)
+  private readonly passwordReset = inject(PasswordResetService)
   private readonly router = inject(Router)
   private readonly cloudinary = inject(CloudinaryService)
   private readonly cdr = inject(ChangeDetectorRef)
   private readonly translation = inject(TranslationService)
 
   protected nameInput = viewChild<ElementRef>('nameInput')
+  protected forgotInput = viewChild<ElementRef>('forgotInput')
 
   constructor() {
     effect(() => {
@@ -58,6 +61,9 @@ export class AuthModalComponent {
   protected isUploadingImage_ = signal(false)
   protected errorKey = signal<string | null>(null)
   protected isSubmitting = signal(false)
+  /** Plan 790: the body shows the forgot-password form / its fixed "link sent" message. */
+  protected isForgot_ = signal(false)
+  protected isForgotSent_ = signal(false)
   protected shouldShowPassword_ = signal(false)
   protected shouldShowConfirmPassword_ = signal(false)
   protected isNameTouched_ = signal(false)
@@ -82,7 +88,42 @@ export class AuthModalComponent {
     return this.modalService.mode() === 'sign-up'
   }
 
+  protected openForgot(): void {
+    this.errorKey.set(null)
+    this.isForgotSent_.set(false)
+    this.isForgot_.set(true)
+    setTimeout(() => this.forgotInput()?.nativeElement.focus(), 0)
+  }
+
+  protected backToSignIn(): void {
+    this.isForgot_.set(false)
+    this.isForgotSent_.set(false)
+    this._reset(true)
+  }
+
+  protected async onForgotSubmit(): Promise<void> {
+    if (this.isSubmitting()) return
+    const emailErr = validateEmail(this.email)
+    if (emailErr) {
+      this.errorKey.set(emailErr)
+      return
+    }
+    this.errorKey.set(null)
+    this.isSubmitting.set(true)
+    try {
+      await this.passwordReset.requestLink(this.email)
+      this.isForgotSent_.set(true)
+    } catch (err) {
+      this.errorKey.set(err instanceof Error && err.message === 'RATE_LIMITED' ? 'rate_limited' : 'server_error')
+    } finally {
+      this.isSubmitting.set(false)
+      this.cdr.markForCheck()
+    }
+  }
+
   protected switchMode(mode: 'sign-in' | 'sign-up'): void {
+    this.isForgot_.set(false)
+    this.isForgotSent_.set(false)
     this.modalService.mode.set(mode)
     this._reset(true)
   }
@@ -287,6 +328,10 @@ export class AuthModalComponent {
   }
 
   private _reset(keepTerms = false): void {
+    if (!keepTerms) {
+      this.isForgot_.set(false)
+      this.isForgotSent_.set(false)
+    }
     if (!keepTerms) {
       this.termsVersion_.set(null)
       this.isTermsOpen_.set(false)
