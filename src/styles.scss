@@ -3579,3 +3579,10 @@ a[class*='c-chip--'] {
 :root.theme-kitchen .c-btn-primary:not(.c-btn-primary--danger, .c-btn-primary--warning) {
   color: var(--color-on-primary-strong);
 }
+
+/* Plan 824: a link styled as a button never shows the browser underline, also on hover and focus. */
+a[class*='c-btn'],
+a[class*='c-btn']:hover,
+a[class*='c-btn']:focus-visible {
+  text-decoration: none;
+}

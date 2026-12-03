@@ -144,9 +144,9 @@ line or file this plan names was removed, renamed or rewritten).
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Take the browser underline off every link that looks like a button — src/styles.scss (append)
-- [ ] A2: Pack the request cards with no empty blocks — 824-1 — src/app/pages/requests/**, e2e/ui/824-1.spec.ts
-- [ ] A3: Keep list names on one line with "…" and the full name in the tooltip — src/app/shared/list-shell/**, src/app/shared/column-carousel/**, src/app/pages/inventory/components/inventory-product-list/**
+- [x] A1: Take the browser underline off every link that looks like a button — src/styles.scss (append)
+- [x] A2: Pack the request cards with no empty blocks — 824-1 — src/app/pages/requests/**, e2e/ui/824-1.spec.ts
+- [x] A3: Keep list names on one line with "…" and the full name in the tooltip — src/app/shared/list-shell/**, src/app/shared/column-carousel/**, src/app/pages/inventory/components/inventory-product-list/**
 
 ## Technical Considerations
 - Run the UI spec against a slot seeded with `pnpm run seed:qa` (plan 823); no read mocks needed.
