@@ -1376,3 +1376,11 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Pieces: monitor.js.
 - When: an operator-only number for a scheduled job (`.github/workflows/uptime.yml`); never user data.
 - Known copies: none.
+
+### mm-user-card — one card per user in a width-following grid (plan 818)
+
+- Status: stable — plan 818
+- Use: `src/app/pages/metadata-manager/components/user-management/` — `.mm-users-grid` (auto-fill columns) of `.c-glass-card.mm-user-card`, each with blocks `.mm-user-who`, `.mm-user-line`, `.mm-user-ai`, `.mm-user-ai-row`, `.mm-user-actions`.
+- Pieces: user-management.component.html, user-management.component.scss.
+- When: an admin list where each item holds several details and controls and must read as one card.
+- Known copies: none.

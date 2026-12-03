@@ -67,7 +67,7 @@ src/app/pages/metadata-manager/metadata-manager.page.component.spec.ts
 
 ## Atomic Sub-tasks
 
-- [ ] A1: Markup — replace the `<ul class="c-list c-list--plain mm-users-list">` and its `.c-list-row`s by
+- [x] A1: Markup — replace the `<ul class="c-list c-list--plain mm-users-list">` and its `.c-list-row`s by
   `<ul class="mm-users-grid" role="list">` with one `<li class="c-glass-card mm-user-card" data-testid="user-card"
   role="listitem">` per user, in this order:
   1. **who** (one block): the name (bold) with the platform-admin crown; the business name; the person's place in
@@ -83,18 +83,18 @@ src/app/pages/metadata-manager/metadata-manager.page.component.spec.ts
   The three old cells (`user-info`, `user-chips`, `c-col-actions`) are gone: everything of one user sits inside its
   one card. Keep every `data-testid` (but `ai-allowance-save` exists only while dirty), `aria-*`, tooltip and
   disabled-why. No new translation key unless a label is missing (then add it through `dictionary.json`).
-- [ ] A2: Layout in `user-management.component.scss` only: `.mm-users-grid` is a CSS grid,
+- [x] A2: Layout in `user-management.component.scss` only: `.mm-users-grid` is a CSS grid,
   `grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr))`, gap from the spacing tokens, no list
   markers or padding; `.mm-user-card` is a flex column with padding and gap from tokens, `min-inline-size: 0`, long
   names and emails wrap (`overflow-wrap: anywhere`); the AI row is `display: flex; flex-wrap: wrap; align-items:
   center`; the footer pushes to the end (`margin-block-start: auto`, `justify-content: flex-end`). Logical properties
   only. Drop the old `--list-cols`. Turn off the card's hover lift for this page only if it moves the controls under
   the pointer (a `transform: none` on `.mm-user-card:hover`), so clicking the chip does not chase the card.
-- [ ] A3: Spec — update the selectors in the component's spec from rows/cells to the card; add the cases
+- [x] A3: Spec — update the selectors in the component's spec from rows/cells to the card; add the cases
   "renders one user-card per user with the name, business and controls inside it", "the allowance save button is
   absent until the number changes, and gone again after a save or when typed back" (file
   `src/app/pages/metadata-manager/components/user-management/user-management.component.spec.ts`).
-- [ ] A4: Record the card layout in `src/app/pages/metadata-manager/breadcrumbs.md` (one line) and, if the reuse
+- [x] A4: Record the card layout in `src/app/pages/metadata-manager/breadcrumbs.md` (one line) and, if the reuse
   check asks, under the cards family in `docs/brain/component-families.md`.
 
 ## Architecture Impact
@@ -103,7 +103,13 @@ src/app/pages/metadata-manager/metadata-manager.page.component.spec.ts
 
 ## Reuse Check
 
-- `.mm-users-grid` / `.mm-user-card` (page-local grid of `.c-glass-card` cards) — family: none — rung: 4 — why: the existing engine card `.c-glass-card` is used as is; the grid is page-local with one user, so no new `.c-*` class; `.c-chip`, `.c-icon-btn`, `appNumberBox`, `appTooltip`, `appDisabledWhy` stay as today.
+- `.mm-users-grid` / `.mm-user-card` (page-local grid of `.c-glass-card` cards) — family: none — rung: 4 — why: the existing engine card `.c-glass-card` is used as is; the grid is page-local with one user, so no new `.c-*` class; its page-local parts `.mm-user-who`, `.mm-user-line`, `.mm-user-ai`, `.mm-user-ai-row`, `.mm-user-actions` are the card's three blocks and their rows; `.c-chip`, `.c-icon-btn`, `appNumberBox`, `appTooltip`, `appDisabledWhy` stay as today.
+
+- `.mm-user-who` (the card's name / business / email block) — family: mm-user-card — rung: 4 — why: a page-local part of the one user card.
+- `.mm-user-line` (name, crown and role chip in one wrapping row) — family: mm-user-card — rung: 4 — why: page-local row inside the who block.
+- `.mm-user-ai` (the AI allowance block) — family: mm-user-card — rung: 4 — why: page-local part of the one user card.
+- `.mm-user-ai-row` (number box, used text, save in one wrapping row) — family: mm-user-card — rung: 4 — why: page-local row inside the AI block.
+- `.mm-user-actions` (reset-link and delete at the card's end) — family: mm-user-card — rung: 4 — why: page-local footer of the one user card.
 
 ## Defaults
 

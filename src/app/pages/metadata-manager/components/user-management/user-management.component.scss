@@ -1,18 +1,54 @@
-// The card surface is .c-glass-panel; padding and placement only here.
+// The card surface is .c-glass-card; grid, padding and placement only here.
 :host {
   display: block;
 }
 
-.mm-users-list {
-  --list-cols: minmax(0, 1fr) auto auto;
+.mm-users-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.user-info {
+.mm-user-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+
+  // Keep the controls still under the pointer.
+  &:hover {
+    transform: none;
+  }
+}
+
+.mm-user-who,
+.mm-user-ai {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  justify-content: center;
-  min-inline-size: 0;
+  gap: var(--space-1);
+}
+
+.mm-user-line,
+.mm-user-ai-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.mm-user-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-1);
+  margin-block-start: auto;
 }
 
 .user-name {
@@ -29,8 +65,4 @@
   font-size: var(--fs-sm);
   font-weight: var(--fw-semibold);
   color: var(--color-text-main);
-}
-
-.user-chips {
-  gap: var(--space-1);
 }
