@@ -616,3 +616,16 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A6: Add the screen to the app and a way in from the inventory list
 - [ ] A7: Add the Hebrew texts and the folder maps
 - [ ] A8: Write the one UI check
+
+### Plan 850 — Merge events into one purchase and prep
+
+- [ ] A1: Let the app store a production unit
+- [ ] A2: Prove the server accepts it
+- [ ] A3: Write the merging once as pure functions
+- [ ] A4: Add the data service
+- [ ] A5: Build the page's form and list
+- [ ] A6: Build the unit view
+- [ ] A7: Test the page
+- [ ] A8: Wire the routes and the entry point
+- [ ] A9: Add the keys, the maps and the registry rows
+- [ ] A10: Write the UI spec against the seeded QA account
