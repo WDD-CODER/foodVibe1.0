@@ -170,7 +170,7 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - [x] A1: Make the colour check honest and map the missing pages — token-value compare, test, page map — scripts/styleqa/**, scripts/test/styleqa-colour-token.test.mjs, docs/qa/styleqa-pages.json
 - [x] A2: Remove link underlines from tabs and give every form one field look — 817-1 — src/app/core/components/tab-chips/**, src/app/shared/form-field/**, src/app/shared/custom-select/**, src/app/pages/equipment/**, src/app/pages/inventory/**, e2e/ui/817-1.spec.ts
 - [x] A3: Stop lists clipping, cut text without ellipsis and too-small tap targets — src/app/shared/list-shell/**, src/app/shared/page-header/**, src/app/shared/list-selection/**, src/app/shared/rating-stars/**
-- [ ] A4: Fix the back button, the recipe header gap and the cook view's light footer — src/app/core/components/header/**, src/app/pages/recipe-builder/components/recipe-header/**, src/app/pages/cook-view/**
+- [x] A4: Fix the back button, the recipe header gap and the cook view's light footer — src/app/core/components/header/**, src/app/pages/recipe-builder/components/recipe-header/**, src/app/pages/cook-view/**
 
 ## Spots (from the style QA report — no browser needed)
 
@@ -241,3 +241,10 @@ the old small size (e.g. `list-row-checkbox.component.spec.ts:36`) to the new �
   Not done, outside the scope: the back button (V7) is `venue-detail.component.html:4` (`c-btn-ghost--sm`), and the
   blank pill (V1) is the empty `.logistics-chips-wrap` in `recipe-builder.page.html:393` (recipe-builder screenshots,
   not the equipment/inventory list headers). Asked for `approved:` on both.
+- resume (answer 817-1, advisor: approved recipe-builder.page.scss and venue-detail.component.html).
+  V7: venue detail back button `c-btn-ghost--sm` → `c-btn-ghost` (same padding, radius and font as the
+  `c-btn-primary` edit button beside it). V1: `.logistics-chips-wrap:not(:has(.logistics-chip-wrap))` is hidden, so
+  the recipe builder shows no blank pill box until a tool is added. The measured blank pill was this box, not the
+  equipment/inventory list headers (their header has no empty field in the code). A3's ellipsis and icon overlap
+  (L3/L4) were false findings of the check (hidden 1px labels, the two paths inside one Lucide icon), fixed in the probe
+  under A1; no page change was needed. A4 done.
