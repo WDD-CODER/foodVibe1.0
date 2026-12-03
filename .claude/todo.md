@@ -682,3 +682,15 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A3: Write history for hand-typed prices
 - [ ] A4: Net VAT and show the invoice unit in the import preview
 - [ ] A5: Add the texts, the server tests and the maps
+
+### Plan 855 — Supplier email address, order cutoff time, and sending an order by email
+
+- [ ] A1: Give a supplier an email and a last-order hour that the server checks
+- [ ] A2: Let an order record that it went by email
+- [ ] A3: Add the two fields to the supplier form
+- [ ] A4: Let the mail service set a reply address
+- [ ] A5: Build the email-send endpoint
+- [ ] A6: Test the endpoint and the reply-to against a real test database with the mail call stubbed
+- [ ] A7: Give the client the send call
+- [ ] A8: Add «שליחה במייל» to the order cards
+- [ ] A9: Add the new on-screen texts
