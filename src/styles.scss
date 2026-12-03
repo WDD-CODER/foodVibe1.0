@@ -3524,3 +3524,11 @@ body.kb-open .c-modal-card {
 .trash-history .version-history-panel .panel-header {
   display: none;
 }
+
+/* ── Plan 817: chip and tab labels are never underlined ──
+   A chip rendered as a link (the tab chips, the requests filters, mode switch chips) kept the browser's link
+   underline, which also showed the space before the icon as a stray underscore. */
+a.c-chip,
+a[class*='c-chip--'] {
+  text-decoration: none;
+}

@@ -36,4 +36,20 @@ describe('ListRowCheckboxComponent (plan 658)', () => {
     expect(width).toBeLessThan(1 * rem)
     expect(width).toBeGreaterThan(0)
   })
+
+  it('gives the control a tap area of at least 24×24 with the small box inside it (plan 817)', () => {
+    fixture.detectChanges()
+    const control: HTMLElement = fixture.nativeElement.querySelector('.list-row-checkbox')
+    const area = control.getBoundingClientRect()
+    expect(area.width).toBeGreaterThanOrEqual(23.5)
+    expect(area.height).toBeGreaterThanOrEqual(23.5)
+    // The drawn box keeps its size and lies inside the tap area.
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize)
+    const drawn = box().getBoundingClientRect()
+    expect(drawn.width).toBeLessThan(1 * rem)
+    expect(drawn.left).toBeGreaterThanOrEqual(area.left)
+    expect(drawn.right).toBeLessThanOrEqual(area.right)
+    expect(drawn.top).toBeGreaterThanOrEqual(area.top)
+    expect(drawn.bottom).toBeLessThanOrEqual(area.bottom)
+  })
 })

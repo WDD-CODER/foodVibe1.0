@@ -1,7 +1,7 @@
 <div class="venue-detail" dir="rtl">
   @if (venue_(); as venue) {
     <div class="detail-topbar">
-      <button type="button" class="c-btn-ghost--sm" (click)="backToList()">
+      <button type="button" class="c-btn-ghost" (click)="backToList()">
         <lucide-icon name="arrow-right" [size]="18"></lucide-icon>
         {{ 'venue_list' | translatePipe }}
       </button>
