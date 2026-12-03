@@ -1,0 +1,804 @@
+{
+  "run": "pilot-w2",
+  "branch": "orch/pilot-w2",
+  "base": "main",
+  "startedAt": "2026-12-02T21:01:13.966Z",
+  "mainShaAtStart": "ad4869c782b883cc6d001d0f408c1c85fbd8efcb",
+  "plans": {
+    "789": {
+      "nnn": "789",
+      "title": "Email sending and password reset (server)",
+      "branch": "feat/789-email-sending-and-password",
+      "state": "parked",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-02T22:14:35.714Z"
+        },
+        "builder fix": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-02T22:40:37.544Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-02T23:10:46.760Z"
+        }
+      },
+      "humanItems": [
+        "Brevo is set up (free account, one verified sender address, no domain needed) and the Human has set `MAIL_PROVIDER=brevo`, `MAIL_API_KEY`, `MAIL_FROM` and `PUBLIC_BASE_URL` on the Render service and in `server/.env` for the slot. Until this is done the code is safe: outside production a missing key only logs the message, in production it sends nothing and logs no body. The real email is checked end to end in plan 790."
+      ],
+      "history": [
+        {
+          "at": "2026-12-02T21:07:38.526Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T21:07:38.760Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T22:09:23.087Z",
+          "state": "parked",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T22:12:33.743Z",
+          "state": "asking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T22:14:35.515Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T22:14:35.716Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T22:35:24.410Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T22:40:36.865Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T22:40:37.316Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T22:40:37.547Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T22:41:39.771Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T23:10:33.162Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T23:10:46.762Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T23:11:00.795Z",
+          "state": "parked",
+          "round": 0
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "789",
+          "title": "Email sending and password reset (server)",
+          "branch": "feat/789-email-sending-and-password",
+          "state": "asking",
+          "round": 0,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-02T21:07:38.758Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 3.3,
+          "reason": "asking 789-1: replan needed: ESCALATE: scope docs/brain/component-families.md — `node kit-checks.mjs --base origin/orch/pilot-w2 --plan plans/789-...` fails with 4 reuse-registry-missing-piece findings. It wants a new family heading for `server/services/mail.js` sendMail, and lines under `### server-auth` (line 550) for passwor",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 3703.8,
+              "tokens": {
+                "input": 3344671,
+                "output": 33853
+              },
+              "exit": 0
+            }
+          ],
+          "park": {
+            "at": "2026-12-02T22:12:20.832Z",
+            "reason": "replan needed: ESCALATE: scope docs/brain/component-families.md — `node kit-checks.mjs --base origin/orch/pilot-w2 --plan plans/789-...` fails with 4 reuse-registry-missing-piece findings. It wants a new family heading for `server/services/mail.js` sendMail, and lines under `### server-auth` (line 550) for passwor"
+          },
+          "parkBranch": "park/pilot-w2-789"
+        }
+      ],
+      "escalations": [
+        {
+          "step": "resumed after: asking 789-1: replan needed: ESCALATE: scope docs/brain/component-families.md — `node kit-checks.mjs --base origin/orch/pilot-w2 --plan plans/789-...`",
+          "check": "(not given)"
+        }
+      ],
+      "replan": "no — (not given)",
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 2.4,
+      "sha": "2540e6ba2ff78e9c2c474eba749ed30641883b50",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 1243.9,
+          "tokens": {
+            "input": 79888,
+            "output": 294
+          },
+          "exit": 0
+        },
+        {
+          "stage": "builder fix",
+          "model": "sonnet",
+          "seconds": 57.1,
+          "tokens": {
+            "input": 77811,
+            "output": 1010
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 11.4,
+          "tokens": {
+            "input": 56040,
+            "output": 1077
+          },
+          "exit": 0
+        }
+      ],
+      "roundCauses": [
+        "round 1: gate: node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w2 --plan plans/789-email-sending-and-password-reset-server.plan.md"
+      ],
+      "reason": "the plan stopped with an error: EPERM, Permission denied: \\\\?\\C:\\coding projects\\Cursor\\foodvibe1.0-orch-review-pilot-w2-789 '\\\\?\\C:\\coding projects\\Cursor\\foodvibe1.0-orch-review-pilot-w2-789'"
+    },
+    "790": {
+      "nnn": "790",
+      "round": 0,
+      "models": {},
+      "state": "skipped",
+      "reason": "depends on parked 789",
+      "freeDiskGb": 2.4,
+      "history": [
+        {
+          "at": "2026-12-02T22:12:35.243Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T23:11:01.675Z",
+          "state": "skipped",
+          "round": 0
+        }
+      ]
+    },
+    "791": {
+      "nnn": "791",
+      "round": 0,
+      "models": {},
+      "state": "skipped",
+      "reason": "depends on parked 789",
+      "freeDiskGb": 2.4,
+      "history": [
+        {
+          "at": "2026-12-02T22:12:35.638Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T23:11:02.067Z",
+          "state": "skipped",
+          "round": 0
+        }
+      ]
+    },
+    "797": {
+      "nnn": "797",
+      "title": "The owner sees what is left of the AI month and the scans, the platform admin sets both per business",
+      "branch": "feat/797-show-the-ai-allowance",
+      "state": "parked",
+      "round": 2,
+      "tier": "judgment",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-02T23:12:55.162Z"
+        },
+        "builder fix": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-02T23:34:42.486Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-02T23:46:39.361Z"
+        },
+        "judgment builder": {
+          "model": "opus",
+          "tier": "judgment",
+          "at": "2026-12-02T23:47:08.638Z"
+        }
+      },
+      "humanItems": [
+        "the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page — here: as the owner, open Settings, business tab with the server stopped after the page loaded, or the network off: «לא ניתן לטעון את שימוש ה-AI» shows and the rest of the tab stays usable.",
+        "a dialog with an explained control · hover the control · its explanation shows as a tooltip and no explanation text sits on the modal — here: platform business dialog, the «קריאות AI בחודש» and «סריקות חשבוניות בחודש» fields.",
+        "any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it — here: the platform business dialog.",
+        "any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it — here: the two hints.",
+        "a page with a blocked button · at phone width tap it, then tap elsewhere or scroll; on a desktop click it, then hover it · phone: the tooltip shows and then hides; desktop: a click shows nothing and hover shows it — here: the dialog's save button while a number is invalid.",
+        "As the owner, open Settings, business tab: «שימוש ב-AI החודש» shows «נוצלו 0 מתוך 300 קריאות AI» with a renewal date, and «סריקות חשבוניות החודש: 0 (ללא הגבלה)». Make one AI recipe and read one invoice, reload: «נוצלו 1 מתוך 300» and «סריקות חשבוניות החודש: 1».",
+        "As the platform admin, open a business's dialog: type 2 in «קריאות AI בחודש», untick «ללא הגבלה» for scans and type 1, save. As staff: two AI recipes work and the third toasts «נגמרו קריאות ה-AI של החודש…»; one invoice scan works and the second toasts «נגמרו סריקות החשבוניות של החודש…» (a different text). The owner's lines now say «מתוך 1» for scans. Tick «ללא הגבלה» again, save: scans work again at once.",
+        "As the platform admin, press «ייצוא סריקות לפי חודש» on the AI usage card: a CSV downloads with one row per business per month, with scan calls and tokens, and no regular calls in it."
+      ],
+      "history": [
+        {
+          "at": "2026-12-02T23:12:54.891Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T23:12:55.164Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T23:28:14.000Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T23:34:41.505Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T23:34:42.218Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-02T23:34:42.488Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-02T23:40:48.374Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-02T23:46:27.035Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-02T23:46:39.363Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-02T23:46:57.112Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-02T23:47:08.330Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-02T23:47:08.641Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-03T00:01:55.305Z",
+          "state": "gate",
+          "round": 2
+        },
+        {
+          "at": "2026-12-03T00:10:05.350Z",
+          "state": "gate",
+          "round": 2
+        },
+        {
+          "at": "2026-12-03T00:10:05.629Z",
+          "state": "parked",
+          "round": 2
+        },
+        {
+          "at": "2026-12-03T00:11:45.805Z",
+          "state": "asking",
+          "round": 2
+        },
+        {
+          "at": "2026-12-03T00:11:47.214Z",
+          "state": "parked",
+          "round": 2
+        }
+      ],
+      "tiers": [
+        "build",
+        "judgment"
+      ],
+      "freeDiskGb": 5.5,
+      "sha": "a591f60e91986a3f58958742f93af32da75f8048",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 914.3,
+          "tokens": {
+            "input": 3367450,
+            "output": 36114
+          },
+          "exit": 0
+        },
+        {
+          "stage": "builder fix",
+          "model": "sonnet",
+          "seconds": 362.6,
+          "tokens": {
+            "input": 192055,
+            "output": 2587
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 14.9,
+          "tokens": {
+            "input": 101776,
+            "output": 1271
+          },
+          "exit": 0
+        },
+        {
+          "stage": "judgment builder",
+          "model": "opus",
+          "seconds": 883.6,
+          "tokens": {
+            "input": 2532813,
+            "output": 18072
+          },
+          "exit": 0
+        }
+      ],
+      "roundCauses": [
+        "round 1: gate: pnpm run test:ci",
+        "round 2: review STOP: major src/app/pages/settings/components/business-settings-tab/business-settings-tab.component.ts:195 P0: the owner's error line can never show when the read fails",
+        "round 3: gate: pnpm run test:ci"
+      ],
+      "escalations": [
+        {
+          "step": "round 2",
+          "check": "review"
+        }
+      ],
+      "replan": "no — the builder gave no planChange",
+      "resetToBase": "624b2a7580e7c1dda4c13b574f3ab8a0cbaebe18",
+      "resetFrom": "1709c385e0739c7d3fa0c03df0ad9fef4fbd0389",
+      "reason": "gate: pnpm run test:ci (fix rounds used: 2 of 2) — needs the Human — ask 797-1 answered: park (by the advisor)",
+      "park": {
+        "at": "2026-12-03T00:11:33.887Z",
+        "reason": "gate: pnpm run test:ci (fix rounds used: 2 of 2) — needs the Human"
+      },
+      "parkBranch": "park/pilot-w2-797"
+    },
+    "798": {
+      "nnn": "798",
+      "round": 0,
+      "models": {},
+      "state": "skipped",
+      "reason": "shares files with parked 789",
+      "freeDiskGb": 2.4,
+      "history": [
+        {
+          "at": "2026-12-02T22:12:34.864Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T23:11:01.315Z",
+          "state": "skipped",
+          "round": 0
+        }
+      ]
+    },
+    "799": {
+      "nnn": "799",
+      "round": 0,
+      "models": {},
+      "state": "skipped",
+      "reason": "shares files with parked 797",
+      "freeDiskGb": 5.5,
+      "history": [
+        {
+          "at": "2026-12-03T00:11:46.790Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T00:11:47.558Z",
+          "state": "skipped",
+          "round": 0
+        }
+      ]
+    },
+    "801": {
+      "nnn": "801",
+      "round": 0,
+      "models": {},
+      "state": "skipped",
+      "reason": "depends on parked 789",
+      "freeDiskGb": 2.4,
+      "history": [
+        {
+          "at": "2026-12-02T22:12:35.434Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T23:11:01.869Z",
+          "state": "skipped",
+          "round": 0
+        }
+      ]
+    },
+    "802": {
+      "nnn": "802",
+      "round": 0,
+      "models": {},
+      "state": "skipped",
+      "reason": "depends on parked 789",
+      "freeDiskGb": 2.4,
+      "history": [
+        {
+          "at": "2026-12-02T22:12:35.844Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T23:11:02.318Z",
+          "state": "skipped",
+          "round": 0
+        }
+      ]
+    },
+    "803": {
+      "nnn": "803",
+      "round": 0,
+      "models": {},
+      "state": "skipped",
+      "reason": "shares files with parked 789",
+      "freeDiskGb": 2.4,
+      "history": [
+        {
+          "at": "2026-12-02T22:12:35.054Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T23:11:01.493Z",
+          "state": "skipped",
+          "round": 0
+        }
+      ]
+    }
+  },
+  "notes": [
+    {
+      "at": "2026-12-02T21:07:38.312Z",
+      "plan": "789",
+      "text": "the folder foodVibe1.0-orch-pilot-w2-789 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-02T22:09:22.790Z",
+      "plan": "789",
+      "text": "builder left undone (round 0): kit-checks reuse-registry entries in docs/brain/component-families.md (outside scope, needs approved:)"
+    },
+    {
+      "at": "2026-12-02T22:12:33.558Z",
+      "plan": "789",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-02T22:12:33.933Z",
+      "plan": "789",
+      "text": "ask 789-1 (scope, the Human or the advisor answers): May I add the four Reuse Check rows (a new mail family, plus password-reset, sessions and user-email under server-auth) to docs/brain/component-families.md?"
+    },
+    {
+      "at": "2026-12-02T22:12:34.309Z",
+      "plan": "789",
+      "text": "decided without the Human: advisor · scope: ask 789-1 (\"May I add the four Reuse Check rows (a new mail family, plus password-reset, sessions and user-email under server-auth) to docs/brain/component-families.md?\") answered: approved: docs/brain/component-families.md"
+    },
+    {
+      "at": "2026-12-02T22:12:36.060Z",
+      "text": "plan 789 asks 789-1 — 790, 801, 791, 802 wait on the answer; the rest go on"
+    },
+    {
+      "at": "2026-12-02T22:12:36.273Z",
+      "plan": "789",
+      "text": "ask 789-1 answered by the advisor: approved: docs/brain/component-families.md"
+    },
+    {
+      "at": "2026-12-02T22:12:51.138Z",
+      "plan": "789",
+      "text": "scope of plan 789 extended on orch/pilot-w2 by the answer to 789-1: docs/brain/component-families.md"
+    },
+    {
+      "at": "2026-12-02T22:14:26.436Z",
+      "plan": "789",
+      "text": "resumed from park/pilot-w2-789: round 0, tier build, after: asking 789-1: replan needed: ESCALATE: scope docs/brain/component-families.md — `node kit-checks.mjs --base origin/orch/pilot-w2 --plan plans/789-...` fails wit"
+    },
+    {
+      "at": "2026-12-02T22:14:35.325Z",
+      "plan": "789",
+      "text": "the folder foodVibe1.0-orch-pilot-w2-789 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-02T22:35:29.342Z",
+      "plan": "789",
+      "text": "GATE: skip pnpm run test:ci — no change under src/**, public/**, shared/**, angular.json, tsconfig*.json, karma.conf.*"
+    },
+    {
+      "at": "2026-12-02T22:40:35.251Z",
+      "plan": "789",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w2 --plan plans/789-email-sending-and-password-reset-server.plan.md failed first; runs after the fix: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm"
+    },
+    {
+      "at": "2026-12-02T22:40:35.573Z",
+      "plan": "789",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w2 --plan plans/789-email-sending-and-password-reset-server.plan.md failed first; runs after the fix: pnpm run build"
+    },
+    {
+      "at": "2026-12-02T22:40:35.934Z",
+      "plan": "789",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w2 --plan plans/789-email-sending-and-password-reset-server.plan.md failed first; runs after the fix: pnpm run lint"
+    },
+    {
+      "at": "2026-12-02T22:40:36.193Z",
+      "plan": "789",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w2 --plan plans/789-email-sending-and-password-reset-server.plan.md failed first; runs after the fix: pnpm run lint:icons"
+    },
+    {
+      "at": "2026-12-02T22:40:36.433Z",
+      "plan": "789",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w2 --plan plans/789-email-sending-and-password-reset-server.plan.md failed first; runs after the fix: pnpm run lint:no-native-select"
+    },
+    {
+      "at": "2026-12-02T22:40:36.659Z",
+      "plan": "789",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w2 --plan plans/789-email-sending-and-password-reset-server.plan.md failed first; runs after the fix: pnpm run test:server"
+    },
+    {
+      "at": "2026-12-02T22:40:37.102Z",
+      "plan": "789",
+      "text": "node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w2 --plan plans/789-email-sending-and-password-reset-server.plan.md failed before the slow checks: back to the builder (a bounce, not counted in maxFixRounds); the next gate runs every check"
+    },
+    {
+      "at": "2026-12-02T22:41:42.665Z",
+      "plan": "789",
+      "text": "GATE: skip pnpm run test:ci — no change under src/**, public/**, shared/**, angular.json, tsconfig*.json, karma.conf.*"
+    },
+    {
+      "at": "2026-12-02T23:12:54.691Z",
+      "plan": "797",
+      "text": "the folder foodVibe1.0-orch-pilot-w2-797 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-02T23:28:09.724Z",
+      "plan": "797",
+      "text": "builder left undone (round 0): [ui] 797-1: written, not run"
+    },
+    {
+      "at": "2026-12-02T23:40:45.465Z",
+      "plan": "797",
+      "text": "builder left undone (round 1): The other CHECKS entries (kit-manifest-check, scope-check, kit-checks, override-check, lint:icons, lint:no-native-select, ci-scope-check, scope-check --arch and --reuse, log-query) were not rerun; they were not in the finding and no code changed."
+    },
+    {
+      "at": "2026-12-02T23:47:08.003Z",
+      "plan": "797",
+      "text": "escalated to a fresh judgment-tier builder (round 2): review STOP: major src/app/pages/settings/components/business-settings-tab/business-settings-tab.component.ts:195 P0: the owner's error line can never show when the read fails"
+    },
+    {
+      "at": "2026-12-03T00:01:52.462Z",
+      "plan": "797",
+      "text": "builder left undone (round 2): 797-1 (owner sees the AI lines in Settings): written, not run"
+    },
+    {
+      "at": "2026-12-03T00:11:45.636Z",
+      "plan": "797",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-03T00:11:45.971Z",
+      "plan": "797",
+      "text": "ask 797-1 (technical, the Human or the advisor answers): Plan 797 used its fix rounds (2 of 2) and still fails: gate: pnpm run test:ci. Leave it parked, or retry it?"
+    },
+    {
+      "at": "2026-12-03T00:11:46.327Z",
+      "plan": "797",
+      "text": "decided without the Human: advisor · technical: ask 797-1 (\"Plan 797 used its fix rounds (2 of 2) and still fails: gate: pnpm run test:ci. Leave it parked, or retry it?\") answered: park: leave the plan parked for the Human to replan"
+    },
+    {
+      "at": "2026-12-03T00:11:46.996Z",
+      "plan": "797",
+      "text": "ask 797-1 answered by the advisor: park: leave the plan parked for the Human to replan"
+    },
+    {
+      "at": "2026-12-03T00:11:47.390Z",
+      "plan": "797",
+      "text": "ask 797-1 answered: park (by the advisor) — plan 797 parked; the question was: Plan 797 used its fix rounds (2 of 2) and still fails: gate: pnpm run test:ci. Leave it parked, or retry it?"
+    }
+  ],
+  "attempts": 1,
+  "phase": "finished",
+  "freeDiskGb": 5.5,
+  "updatedAt": "2026-12-03T00:11:50.247Z",
+  "selfDecided": [
+    {
+      "plan": "789",
+      "kind": "advisor · scope",
+      "what": "ask 789-1 (\"May I add the four Reuse Check rows (a new mail family, plus password-reset, sessions and user-email under server-auth) to docs/brain/component-families.md?\") answered: approved: docs/brain/component-families.md",
+      "why": "scope: 1 path(s) inside the repo, none sensitive (1 of 5 for this plan)",
+      "undo": "before merge it: on the run branch, git checkout origin/main -- docs/brain/component-families.md (drops the plan's change to that file), commit, push",
+      "at": "2026-12-02T22:12:34.125Z"
+    },
+    {
+      "plan": "797",
+      "kind": "advisor · technical",
+      "what": "ask 797-1 (\"Plan 797 used its fix rounds (2 of 2) and still fails: gate: pnpm run test:ci. Leave it parked, or retry it?\") answered: park: leave the plan parked for the Human to replan",
+      "why": "technical: the judgment-tier builder already failed — INV-1: no third builder, parked for the Human",
+      "undo": "replan it, or answer with a new approach and relaunch the run — the work is kept on park/pilot-w2-797",
+      "at": "2026-12-03T00:11:46.162Z"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "plan": "789",
+      "type": "behaviour",
+      "text": "behaviour: forgot-password also ignores an email longer than 254 characters and answers the same 200 — reverse: remove the length test in the route",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D2",
+      "plan": "789",
+      "type": "behaviour",
+      "text": "behaviour: a mail failure inside the forgot route is only logged as auth.forgot.failed, as the plan says — reverse: none needed",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D3",
+      "plan": "789",
+      "type": "behaviour",
+      "text": "behaviour: reset-password with a bad password format answers INVALID_PASSWORD_FORMAT before the token is checked — reverse: swap the two checks",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D4",
+      "plan": "797",
+      "type": "behaviour",
+      "text": "behaviour: the new CSV options (groupBy 'month', kind) are typed as AiUsageCsvParams in platform-admin.service.ts because ai-usage.model.ts is outside the scope — reverse: move the type into ai-usage.model.ts once that file is in scope",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D5",
+      "plan": "797",
+      "type": "behaviour",
+      "text": "behaviour: unticking 'unlimited' for scans shows the range error at once while the number is empty, before the user presses save — reverse: gate the error on tried_()",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D6",
+      "plan": "797",
+      "type": "seen",
+      "text": "seen: src/app/core/services/gemini.service.ts:424 — fetchUsage() swallows read errors and returns the cache, so the owner's «לא ניתן לטעון את שימוש ה-AI» line only shows if it throws; today a failed read shows nothing",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D7",
+      "plan": "797",
+      "type": "seen",
+      "text": "seen: test:ci failed once in the gate (1 of 4086) and passed in two later runs; the failing test's name was cut off in the finding, so the flaky test is unidentified. Look at the next gate failure's full log.",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D8",
+      "plan": "797",
+      "type": "seen",
+      "text": "seen: src/app/pages/frontdesk/assistant/components/settings-table/settings-table.component.spec.ts:337 ('plan 760: the engine numbers does not send a value outside the range') failed once with Expected '' to contain 'הערך מחוץ לטווח' and passed on the clean rerun. It looks flaky and is not touched by this diff.",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    }
+  ],
+  "finishedAt": "2026-12-03T00:11:50.245Z"
+}
