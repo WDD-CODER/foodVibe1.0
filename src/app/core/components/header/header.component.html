@@ -43,6 +43,15 @@
             }
           }
         </div>
+        <button
+          type="button"
+          class="c-icon-btn"
+          (click)="signOutEverywhere()"
+          [attr.aria-label]="'sign_out_everywhere' | translatePipe"
+          [attr.title]="'sign_out_everywhere' | translatePipe"
+        >
+          <lucide-icon name="log-out" [size]="14"></lucide-icon>
+        </button>
       </div>
       <app-notification-bell />
     } @else {
@@ -175,6 +184,10 @@
               {{ 'platform_dashboard' | translatePipe }}
             </a>
           }
+          <button type="button" class="profile-menu__item" role="menuitem" (click)="signOutEverywhere()">
+            <lucide-icon name="log-out" size="16"></lucide-icon>
+            {{ 'sign_out_everywhere' | translatePipe }}
+          </button>
           <button type="button" class="profile-menu__logout" role="menuitem" (click)="logout()">
             <lucide-icon name="log-out" [size]="16"></lucide-icon>
             {{ 'log_out' | translatePipe }}

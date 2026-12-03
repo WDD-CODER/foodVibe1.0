@@ -27,6 +27,7 @@ import { InboxBadgeService } from '@services/inbox-badge.service'
 import { TranslationService } from '@services/translation.service'
 import { AccessService } from '@services/access.service'
 import { UserMsgService } from '@services/user-msg.service'
+import { ConfirmModalService } from '@services/confirm-modal.service'
 import { CustomSelectComponent } from '../../../shared/custom-select/custom-select.component'
 import { NotificationBellComponent } from '../notification-bell/notification-bell.component'
 import { authGuard } from '../../guards/auth.guard'
@@ -75,6 +76,7 @@ export class HeaderComponent {
   private readonly translation = inject(TranslationService)
   private readonly access = inject(AccessService)
   private readonly userMsg = inject(UserMsgService)
+  private readonly confirmModal = inject(ConfirmModalService)
   private readonly navRail = viewChild(ScrollRailComponent)
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef)
 
@@ -207,12 +209,30 @@ export class HeaderComponent {
   protected async logout(): Promise<void> {
     this.isMobileAvatarOpen.set(false)
     this.closeMobileMenu()
-    if (this._isCurrentRouteProtected() && this.router.url !== '/dashboard') {
-      // Navigating lets unsaved-changes guards ask (false = stay signed in); a same-URL navigation resolves false without running any guard, so it is skipped.
-      const navigated = await this.router.navigate(['/dashboard'])
-      if (navigated === false) return
-    }
+    if (!(await this._leaveProtectedPage())) return
     this.userService.logout().subscribe()
+  }
+
+  /** Plan 792: asks first, then ends every session of this person (this device at once, the others within 15 minutes). */
+  protected async signOutEverywhere(): Promise<void> {
+    this.isMobileAvatarOpen.set(false)
+    this.closeMobileMenu()
+    const ok = await this.confirmModal.open('sign_out_everywhere_confirm', { saveLabel: 'sign_out_everywhere' })
+    if (!ok) return
+    if (!(await this._leaveProtectedPage())) return
+    this.userService.signOutEverywhere().subscribe({
+      next: () => this.userMsg.onSetSuccessMsg(this.translation.translate('sign_out_everywhere_done')),
+      error: () => this.userMsg.onSetErrorMsg(this.translation.translate('server_error'))
+    })
+  }
+
+  /** Navigating lets unsaved-changes guards ask (false = stay); a same-URL navigation resolves false without running any guard, so it is skipped. */
+  private async _leaveProtectedPage(): Promise<boolean> {
+    if (this._isCurrentRouteProtected() && this.router.url !== '/dashboard') {
+      const navigated = await this.router.navigate(['/dashboard'])
+      if (navigated === false) return false
+    }
+    return true
   }
 
   private _isCurrentRouteProtected(): boolean {

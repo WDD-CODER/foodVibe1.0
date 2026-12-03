@@ -3840,6 +3840,9 @@
     "join_submit": "הצטרף",
     "join_invalid": "הקישור אינו תקין או שכבר נעשה בו שימוש",
     "join_expired": "פג תוקף ההזמנה. בקש מבעל העסק לשלוח הזמנה חדשה",
-    "platform_biz_kind_apply":"החילו את סט הכלים של {type}"
+    "platform_biz_kind_apply":"החילו את סט הכלים של {type}",
+    "sign_out_everywhere": "יציאה מכל המכשירים",
+    "sign_out_everywhere_confirm": "לצאת מכל המכשירים? תצטרך להיכנס מחדש בכל מכשיר. מכשירים אחרים יצאו תוך עד 15 דקות",
+    "sign_out_everywhere_done": "יצאת מכל המכשירים"
   }
 }

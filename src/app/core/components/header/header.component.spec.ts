@@ -10,7 +10,8 @@ import { PermissionService } from '@services/permission.service'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
 import { Component, signal } from '@angular/core'
 import { LoaderComponent } from 'src/app/shared/loader/loader.component'
-import { of } from 'rxjs'
+import { of, throwError } from 'rxjs'
+import { ConfirmModalService } from '@services/confirm-modal.service'
 import { UserService } from '@services/user.service'
 import { BusinessService } from '@services/business.service'
 import { AccessService } from '@services/access.service'
@@ -517,7 +518,7 @@ describe('HeaderComponent business switcher (plan 632)', () => {
     const rows = Array.from(host.querySelectorAll('.profile-menu button.profile-menu__item')).map((e) =>
       e.textContent?.trim()
     )
-    expect(rows).toEqual(['Client'])
+    expect(rows).toEqual(['Client', 'sign_out_everywhere'])
   })
 
   it('shows the access-ended toast once when the notice was set', async () => {
@@ -680,5 +681,76 @@ describe('HeaderComponent sign-out on a protected page (plan 750)', () => {
     await pressSignOut()
     expect(logout).not.toHaveBeenCalled()
     expect(router.url).toBe('/dashboard?tab=metadata')
+  })
+})
+
+describe('HeaderComponent sign out of all devices (plan 792)', () => {
+  let fixture: ComponentFixture<HeaderComponent>
+  const signOutEverywhere = jasmine.createSpy('signOutEverywhere')
+  const confirmOpen = jasmine.createSpy('open')
+  const userMsg = { onSetSuccessMsg: jasmine.createSpy('ok'), onSetErrorMsg: jasmine.createSpy('err') }
+
+  beforeEach(async () => {
+    signOutEverywhere.calls.reset()
+    signOutEverywhere.and.returnValue(of({ ok: true }))
+    confirmOpen.calls.reset()
+    userMsg.onSetSuccessMsg.calls.reset()
+    userMsg.onSetErrorMsg.calls.reset()
+    await TestBed.configureTestingModule({
+      imports: [HeaderComponent, HttpClientTestingModule, LucideAngularModule.pick(HEADER_ICONS)],
+      providers: [
+        moduleStub,
+        inboxStub,
+        permissionStub,
+        provideRouter([{ path: 'dashboard', component: StubPageComponent }]),
+        { provide: ConfirmModalService, useValue: { open: confirmOpen } },
+        { provide: UserMsgService, useValue: userMsg },
+        {
+          provide: UserService,
+          useValue: {
+            isLoggedIn: () => true,
+            user_: signal({ _id: 'u1', name: 'dana' }),
+            isPlatformAdmin_: signal(false),
+            isOwner_: signal(false),
+            acting_: signal(null),
+            homeBusinessId_: signal(null),
+            consumeAccessEndedNotice: () => false,
+            logout: () => of(null),
+            signOutEverywhere
+          }
+        }
+      ]
+    }).compileComponents()
+    fixture = TestBed.createComponent(HeaderComponent)
+    fixture.detectChanges()
+  })
+
+  const press = async () => {
+    ;(fixture.nativeElement as HTMLElement)
+      .querySelector<HTMLButtonElement>('.user-chip button[aria-label="sign_out_everywhere"]')!
+      .click()
+    await new Promise<void>((resolve) => setTimeout(resolve, 20))
+  }
+
+  it('asks first and does nothing on cancel', async () => {
+    confirmOpen.and.resolveTo(false)
+    await press()
+    expect(confirmOpen).toHaveBeenCalledWith('sign_out_everywhere_confirm', jasmine.anything())
+    expect(signOutEverywhere).not.toHaveBeenCalled()
+  })
+
+  it('signs out everywhere on confirm', async () => {
+    confirmOpen.and.resolveTo(true)
+    await press()
+    expect(signOutEverywhere).toHaveBeenCalledTimes(1)
+    expect(userMsg.onSetErrorMsg).not.toHaveBeenCalled()
+  })
+
+  it('shows the error toast when the server call fails', async () => {
+    confirmOpen.and.resolveTo(true)
+    signOutEverywhere.and.returnValue(throwError(() => new Error('boom')))
+    await press()
+    expect(userMsg.onSetErrorMsg).toHaveBeenCalledTimes(1)
+    expect(userMsg.onSetSuccessMsg).not.toHaveBeenCalled()
   })
 })
