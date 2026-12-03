@@ -1,3 +1,4 @@
+import { ScrollIndicatorsDirective } from 'src/app/core/directives/scroll-indicators.directive'
 import { Component, input, output, effect, ChangeDetectionStrategy, DestroyRef, inject } from '@angular/core'
 import { CommonModule } from '@angular/common'
 import { LucideAngularModule } from 'lucide-angular'
@@ -11,7 +12,7 @@ const BODY_PRINT_CLASS = 'export-preview-visible'
   selector: 'app-export-preview',
   host: { '(document:keydown.escape)': 'onEscape()' },
   standalone: true,
-  imports: [CommonModule, LucideAngularModule, TranslatePipe, PartialCostBadgeComponent],
+  imports: [ScrollIndicatorsDirective, CommonModule, LucideAngularModule, TranslatePipe, PartialCostBadgeComponent],
   templateUrl: './export-preview.component.html',
   styleUrl: './export-preview.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

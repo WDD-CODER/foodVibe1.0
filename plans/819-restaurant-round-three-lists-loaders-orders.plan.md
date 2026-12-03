@@ -108,6 +108,9 @@ scripts/test/style-*.test.mjs
 docs/workflow-kit/manifest.json
 docs/brain/inventory.md
 docs/brain/component-families.md
+src/app/shared/supplier-picker/supplier-picker.component.ts
+src/app/shared/supplier-picker/supplier-picker.component.html
+src/app/shared/supplier-picker/supplier-picker.component.spec.ts
 ```
 
 ## Read Scope
@@ -133,7 +136,11 @@ append the path to the scope block above and retry.
 
 ## Reuse Check
 
-- none — no new component, util, pipe, service or `.c-*` class. Lists use the list container (family
+- .ibx-frame — family: list-container — rung: 1 — why: the list container frame (clip) around the shared list
+- .team-frame — family: list-container — rung: 1 — why: the list container frame (clip) around the shared list
+- .rb-wait — family: loader — rung: 1 — why: the area the shared app-loader centres in
+- .so-line-slot — family: list-container — rung: 1 — why: the kept button slot of the order row grid
+- No new component, util, pipe, service or `.c-*` class. Lists use the list container (family
   `list-container`, rung 1); request cards keep `request-card` (family `card`, rung 1); the loader is the shared
   `app-loader` (family `loader`, rung 1); the search box is the shared `c-input-wrapper` search (family `form-field`,
   rung 1).
@@ -198,10 +205,10 @@ line or file this plan names was removed, renamed or rewritten).
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Put the inbox, the team list and the dashboard activity in real lists, and give requests their cards back — 819-1 — src/app/pages/inbox/**, src/app/pages/settings/components/team-tab/**, src/app/pages/dashboard/components/dashboard-overview/**, src/app/pages/requests/**, e2e/ui/819-1.spec.ts
-- [ ] A2: Centre every loader in the area that is loading and give the recipe book the inventory search box — 819-2 — src/app/shared/loader/**, src/app/shared/list-shell/**, src/app/pages/recipe-book/components/recipe-book-list/**, e2e/ui/819-2.spec.ts
-- [ ] A3: Make each business's booking link open its own page that takes bookings — src/app/pages/frontdesk/frontdesk-settings/**, src/app/pages/public-request/**, server/routes/public.js, server/scripts/**
-- [ ] A4: Price each supplier order by its own supplier and keep its rows and supplier button steady — 819-3 — src/app/pages/menu-intelligence/components/supplier-orders/**, src/app/core/utils/supplier-orders.util.ts, public/assets/data/dictionary.json, e2e/ui/819-3.spec.ts
+- [x] A1: Put the inbox, the team list and the dashboard activity in real lists, and give requests their cards back — 819-1 — src/app/pages/inbox/**, src/app/pages/settings/components/team-tab/**, src/app/pages/dashboard/components/dashboard-overview/**, src/app/pages/requests/**, e2e/ui/819-1.spec.ts
+- [x] A2: Centre every loader in the area that is loading and give the recipe book the inventory search box — 819-2 — src/app/shared/loader/**, src/app/shared/list-shell/**, src/app/pages/recipe-book/components/recipe-book-list/**, e2e/ui/819-2.spec.ts
+- [x] A3: Make each business's booking link open its own page that takes bookings — src/app/pages/frontdesk/frontdesk-settings/**, src/app/pages/public-request/**, server/routes/public.js, server/scripts/**
+- [x] A4: Price each supplier order by its own supplier and keep its rows and supplier button steady — 819-3 — src/app/pages/menu-intelligence/components/supplier-orders/**, src/app/core/utils/supplier-orders.util.ts, public/assets/data/dictionary.json, e2e/ui/819-3.spec.ts
 
 ## Technical Considerations
 - Runs on `orch/rs-polish` after 816 (816 also touches `dashboard-overview` and `list-shell` scss).
@@ -219,3 +226,4 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - origin: Dandan 2026-12-03, round-three validation of rs-polish; summary confirmed with "confirmed". Loader rule: "make it a rule and a default … the loader needs to be centered in that loading container". Order rows: "not hard coded … flexible and reactive to the screen's width".
 - default `loader-centered`: the Planner turns it on in `orch/rs-polish` with `product-defaults.mjs add` before this plan starts (Dandan's words above); it is not on main yet, so it is not in `## Defaults`.
 - review (Architect + PM, Planner 2026-12-03): shared pieces (loader, list container, search box) fixed once; requests are a declared exception to app-list-container. open: none.
+- A4: added plainTitle input to supplier-picker (scope approved 819-1 by advisor); supplier orders sets it.

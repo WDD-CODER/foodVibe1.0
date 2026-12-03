@@ -14,6 +14,7 @@ import { UserMsgService } from '@services/user-msg.service'
 import { warnBeforeUnload } from '@utils/leave-warning.util'
 import type { TaxonomyTermOf } from '@models/v2'
 import { NumberBoxDirective } from '@directives/number-box.directive'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 
 type CoefficientKind = 'eventType' | 'menuType'
 
@@ -47,6 +48,7 @@ const parseCoefficient = (text: string): number => Number(text.trim().replace(',
   selector: 'app-coefficient-manager',
   standalone: true,
   imports: [
+    TooltipDirective,
     NumberBoxDirective,
     LucideAngularModule,
     TranslatePipe,

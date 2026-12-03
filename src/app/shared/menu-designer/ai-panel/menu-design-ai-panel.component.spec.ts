@@ -15,6 +15,15 @@ import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
 import { MenuDesignerComponent } from '../menu-designer.component'
+import { By } from '@angular/platform-browser'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
+
+/** The text the shared tooltip on this element carries (what the browser `title` used to hold). */
+function tipOf(fixture: ComponentFixture<unknown>, el: Element | null | undefined): string | null {
+  const found = fixture.debugElement.queryAll(By.directive(TooltipDirective)).find((d) => d.nativeElement === el)
+  const value = found?.injector.get(TooltipDirective).appTooltip()
+  return typeof value === 'string' ? value : null
+}
 
 const LOGO = 'https://res.cloudinary.com/demo/image/upload/logo.png'
 const CLEANED = 'https://res.cloudinary.com/demo/image/upload/cleaned.png'
@@ -150,7 +159,7 @@ describe('MenuDesignAiPanelComponent in the designer', () => {
       const input = el(`[data-picker="reference"] [data-value="${kind}"] input`)
       const hintId = input.getAttribute('aria-describedby')!
       expect(input.closest('label')!.textContent!.trim()).toBe(key)
-      expect(input.closest('label')!.getAttribute('title')).toBe(`${key}_hint`)
+      expect(tipOf(fixture, input.closest('label')!)).toBe(`${key}_hint`)
       expect(el(`[id="${hintId}"]`).classList).toContain('visually-hidden')
     }
     expect(el('input[type="url"]')).toBeNull()

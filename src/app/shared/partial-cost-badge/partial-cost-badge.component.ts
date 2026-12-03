@@ -1,3 +1,4 @@
+import { ScrollIndicatorsDirective } from 'src/app/core/directives/scroll-indicators.directive'
 import {
   ChangeDetectionStrategy,
   Component,
@@ -60,6 +61,7 @@ const ROW_ICONS: Record<MissingItem['kind'], string> = { deleted: 'circle-x', un
   selector: 'app-partial-cost-badge',
   standalone: true,
   imports: [
+    ScrollIndicatorsDirective,
     NumberBoxDirective,
     LucideAngularModule,
     TranslatePipe,
@@ -310,7 +312,11 @@ export class PartialCostBadgeComponent {
   private place_(popover: HTMLElement): void {
     const chip = this.chipRef_()?.nativeElement
     if (!chip) return
+    // Measured uncapped and from the corner (like followAnchor), so neither an old cap nor the screen edge, nor
+    // the paper it sits in, changes its natural size: it opens at its normal tooltip size next to the chip.
     popover.style.maxBlockSize = ''
+    popover.style.top = '0px'
+    popover.style.left = '0px'
     const { width, height } = popover.getBoundingClientRect()
     const placed = placeInViewport({
       anchor: chip.getBoundingClientRect(),

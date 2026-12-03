@@ -36,7 +36,7 @@
                 <span class="c-list-body-cell">
                   <span
                     class="c-chip c-chip--tag"
-                    [attr.title]="row.shared ? ('taxonomy_shared_admin_only' | translatePipe) : null"
+                    [appTooltip]="row.shared ? ('taxonomy_shared_admin_only' | translatePipe) : null"
                   >
                     {{ row.term.key | translatePipe }}
                     @if (row.shared) {
@@ -64,7 +64,7 @@
                         type="button"
                         class="c-icon-btn"
                         [attr.aria-label]="'edit' | translatePipe"
-                        [attr.title]="'edit' | translatePipe"
+                        [appTooltip]="'edit' | translatePipe"
                         (click)="onEdit(row.term)"
                       >
                         <lucide-icon name="pencil" [size]="16"></lucide-icon>
@@ -75,7 +75,7 @@
                         type="button"
                         class="c-icon-btn danger"
                         [attr.aria-label]="'delete' | translatePipe"
-                        [attr.title]="'delete' | translatePipe"
+                        [appTooltip]="'delete' | translatePipe"
                         (click)="onRemove(row.term)"
                       >
                         <lucide-icon name="trash-2" [size]="16"></lucide-icon>

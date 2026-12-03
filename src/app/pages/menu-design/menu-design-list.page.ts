@@ -24,6 +24,7 @@ import { InputClearComponent } from 'src/app/shared/input-clear/input-clear.comp
 import { ListShellComponent } from 'src/app/shared/list-shell/list-shell.component'
 import { LoaderComponent } from 'src/app/shared/loader/loader.component'
 import { RowActionsMenuComponent } from 'src/app/shared/row-actions-menu/row-actions-menu.component'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 
 /** A design's colour dots, in the order of the colour keys. */
 const dotsOf = (colors: MenuDesign['colors']) => MENU_COLOR_KEYS.map((key) => ({ key, value: colors[key] }))
@@ -37,6 +38,7 @@ const titleFontOf = (fonts: MenuDesign['fonts']): string => catalogFont(fonts.ti
   selector: 'app-menu-design-list-page',
   standalone: true,
   imports: [
+    TooltipDirective,
     LucideAngularModule,
     TranslatePipe,
     ListShellComponent,

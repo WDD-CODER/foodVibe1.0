@@ -100,7 +100,7 @@
     </div>
     } @else { @for (row of rows_(); track row.dish._id) {
     <div class="c-list-row" role="row" data-testid="menu-dish-row">
-      <div class="col-name c-list-body-cell rm-row__cell rm-row__cell--name" role="cell" [attr.title]="row.dish.name">
+      <div class="col-name c-list-body-cell rm-row__cell rm-row__cell--name" role="cell" [appTooltip]="row.dish.name">
         <span class="rm-row__ellipsis">{{ row.dish.name }}</span>
       </div>
       <app-column-carousel-cell>
@@ -178,7 +178,7 @@
           class="c-icon-btn danger"
           data-testid="menu-dish-remove"
           [attr.aria-label]="'menu_dish_remove' | translatePipe"
-          [attr.title]="'menu_dish_remove' | translatePipe"
+          [appTooltip]="'menu_dish_remove' | translatePipe"
           (click)="remove(row.dish); $event.stopPropagation()"
         >
           <lucide-icon name="trash-2" [size]="18"></lucide-icon>
@@ -189,7 +189,7 @@
           class="c-icon-btn"
           data-testid="menu-dish-restore"
           [attr.aria-label]="'menu_dish_restore' | translatePipe"
-          [attr.title]="'menu_dish_restore' | translatePipe"
+          [appTooltip]="'menu_dish_restore' | translatePipe"
           (click)="restore(row.dish); $event.stopPropagation()"
         >
           <lucide-icon name="rotate-ccw" [size]="18"></lucide-icon>

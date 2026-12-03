@@ -286,3 +286,15 @@ Each default is one `### <id>` section with these fields, one `- field: value` l
 - check: files: src/app/**/*.scss; trigger: overflow(?:-y|-block)?\s*:\s*(?:auto|scroll)\b; evidence: (?!x)x
 - exceptions: (say where it does not apply)
 - turned on: the Human, 2026-12-02
+
+### loader-centered
+
+- status: on
+- rule: Whenever a section, list, panel, popup or card is loading, its loader sits in the middle of that loading area on both axes, never at its edge or in a box of its own.
+- applies when: custom
+- plan words: \bload(?:s|ing|er)?\b|\bspinner\b
+- how: the shared app-loader (src/app/shared/loader/, family loader): its default variant has no own box and fills and centres in its container; a screen shows that loader, never its own spinner
+- check: card
+- card: any list or panel while it loads · watch the loader · it sits in the middle of the loading area, not at its edge or in a small box of its own
+- exceptions: (say where it does not apply)
+- turned on: the Human, 2026-12-03

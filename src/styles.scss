@@ -632,6 +632,10 @@ textarea.c-input {
     font-size: 0.875rem;
     color: var(--color-text-main);
 
+    &:focus-visible {
+      outline: none;
+    }
+
     &::placeholder {
       color: var(--color-text-muted-light);
     }
@@ -1427,8 +1431,6 @@ textarea.c-input {
   font-weight: 700;
   color: var(--color-text-main);
   line-height: 1.3;
-
-  border-block-end: 2px solid var(--border-default);
 }
 
 .inline-edit-section {
@@ -1512,8 +1514,6 @@ textarea.c-input {
   gap: 0.75rem;
   padding-block-start: 1rem;
   margin-block-start: 0.25rem;
-
-  border-block-start: 1px solid var(--border-default);
 }
 
 @keyframes inline-edit-expand {
@@ -2061,6 +2061,13 @@ body.kb-open {
   > app-input-clear {
     flex-shrink: 0;
   }
+}
+
+/* Plan 812: the ring belongs to the box around a search input, never to the bare input. */
+.c-picker-search-row:focus-within {
+  border-radius: var(--radius-md);
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
 }
 
 /* Plan 437: while prep sheets are open, print only them */
@@ -3156,6 +3163,20 @@ input[type='number']::-webkit-outer-spin-button {
   }
 }
 
+/* A block that carries .c-scroll-area + appScrollIndicators itself (no app-scroll-area wrapper, so no arrow):
+   its edge fades out while there is more to see in that direction (plan 816). */
+.c-scroll-area:not(.scroll-area).can-scroll-down:not(.can-scroll-up) {
+  mask-image: linear-gradient(to bottom, black calc(100% - 1.5rem), transparent);
+}
+
+.c-scroll-area:not(.scroll-area).can-scroll-up:not(.can-scroll-down) {
+  mask-image: linear-gradient(to top, black calc(100% - 1.5rem), transparent);
+}
+
+.c-scroll-area:not(.scroll-area).can-scroll-up.can-scroll-down {
+  mask-image: linear-gradient(to bottom, transparent, black 1.5rem, black calc(100% - 1.5rem), transparent);
+}
+
 /* The user of this engine sets `opacity: 0.8` when its scroll area can scroll in that direction. */
 .c-scroll-arrow {
   position: relative;
@@ -3483,4 +3504,23 @@ body.kb-open .c-modal-card {
 .c-note {
   color: var(--color-text-muted);
   font-size: var(--fs-base);
+}
+
+/* ── Trash history popup (plan 812) ──
+   The popup (app-modal-shell) already carries the «היסטוריה» title and the box, so the shared history panel drops its
+   own title row and outer container there: one title, the version cards directly. */
+.trash-history .version-history-panel {
+  min-inline-size: 0;
+  max-inline-size: none;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.trash-history .version-history-panel .panel-header {
+  display: none;
 }

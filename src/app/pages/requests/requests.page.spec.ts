@@ -148,6 +148,12 @@ describe('RequestsPage (plan 552)', () => {
     expect(el().querySelectorAll('app-request-card').length).toBe(3)
   })
 
+  it('renders each request as its own card in a grid, not a list container', async () => {
+    await setup([req('a', 'new'), req('b', 'qualified')])
+    expect(el().querySelectorAll('.rq-list > app-request-card').length).toBe(2)
+    expect(el().querySelector('.c-list')).toBeNull()
+  })
+
   it('approve without edits calls approve once and not updateWanted', async () => {
     await setup([req('a', 'qualified')])
     await cmp().onApprove(items_()[0], null)

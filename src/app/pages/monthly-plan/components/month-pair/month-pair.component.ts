@@ -14,6 +14,7 @@ import { NumberBoxDirective } from '@directives/number-box.directive'
 import { SelectOnFocusDirective } from '@directives/select-on-focus.directive'
 import { TranslationService } from '@services/translation.service'
 import { formatMoney, roundMoney } from '../../../../core/engine/rounding'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 
 export type PairSide = 'plan' | 'actual'
 
@@ -39,7 +40,7 @@ const SIDE_KEY: Record<PairSide, string> = { plan: 'mp_chip_plan', actual: 'mp_a
 @Component({
   selector: 'app-month-pair',
   standalone: true,
-  imports: [FormsModule, NumberBoxDirective, SelectOnFocusDirective],
+  imports: [TooltipDirective, FormsModule, NumberBoxDirective, SelectOnFocusDirective],
   templateUrl: './month-pair.component.html',
   styleUrl: './month-pair.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

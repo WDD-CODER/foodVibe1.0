@@ -19,8 +19,8 @@ const { buildDemoData } = require('./lib/demo-data');
 const OWNER_ID = 'demo_owner';
 const BUSINESS_ID = 'demo_business';
 const DAY = 86400000;
-const COLLECTIONS = ['suppliers', 'products', 'recipes', 'dishes', 'venues', 'clients', 'menuEvents', 'usageDays'];
-const VALIDATED = new Set(['suppliers', 'products', 'recipes', 'dishes', 'venues', 'clients', 'menuEvents']);
+const COLLECTIONS = ['suppliers', 'products', 'recipes', 'dishes', 'venues', 'clients', 'menuEvents', 'usageDays', 'frontDeskProfiles'];
+const VALIDATED = new Set(['suppliers', 'products', 'recipes', 'dishes', 'venues', 'clients', 'menuEvents', 'frontDeskProfiles']);
 
 function parseArgs(argv) {
   const args = { write: false };

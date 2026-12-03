@@ -6,6 +6,15 @@ import { TranslationService } from '@services/translation.service'
 import type { Product } from '@models/product.model'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
 import { SupplierPickerComponent } from './supplier-picker.component'
+import { By } from '@angular/platform-browser'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
+
+/** The text the shared tooltip on this element carries (what the browser `title` used to hold). */
+function tipOf(fixture: ComponentFixture<unknown>, el: Element | null | undefined): string | null {
+  const found = fixture.debugElement.queryAll(By.directive(TooltipDirective)).find((d) => d.nativeElement === el)
+  const value = found?.injector.get(TooltipDirective).appTooltip()
+  return typeof value === 'string' ? value : null
+}
 
 const onion = (sources?: { supplierId: string; price: number }[]): Product =>
   ({
@@ -106,11 +115,7 @@ describe('SupplierPickerComponent (plan 536)', () => {
 
   it('shows the current supplier to staff, disables the rows and emits nothing', fakeAsync(() => {
     setup(onion(), 'shuk', false)
-    btn().dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }))
-    tick(400)
-    expect(document.body.querySelector('.c-tooltip[role="tooltip"]')?.textContent).toContain('שוק')
-    btn().dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }))
-    document.body.querySelectorAll('.c-tooltip').forEach((n) => n.remove())
+    expect(tipOf(fixture, btn())).toContain('שוק')
     openList()
     expect(rows().every((r) => r.disabled)).toBeTrue()
     rows()[2].click()
@@ -209,6 +214,12 @@ describe('SupplierPickerComponent (plan 536)', () => {
     openList()
     expect(rows().length).toBe(3)
     expect(rows()[0].textContent).toContain('₪4')
+  })
+
+  it('plainTitle makes the button tooltip just the pick-supplier text (plan 819)', () => {
+    fixture.componentRef.setInput('plainTitle', true)
+    setup(onion())
+    expect(tipOf(fixture, btn())).not.toContain(':')
   })
 
   it('a page scroll closes the list (plan 811)', () => {

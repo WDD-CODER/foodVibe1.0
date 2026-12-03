@@ -61,7 +61,7 @@
             [disabled]="disabled() && !disabledWhy()"
             [appDisabledWhy]="disabledWhy()"
             [attr.aria-label]="'voice_note_discard' | translatePipe"
-            [attr.title]="'voice_note_discard' | translatePipe"
+            [disabledWhyTip]="'voice_note_discard' | translatePipe"
             (click)="discard()"
           >
             <lucide-icon name="trash-2" [size]="16"></lucide-icon>

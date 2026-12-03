@@ -24,6 +24,7 @@ import type { ListColumn } from 'src/app/shared/list-shell/list-columns.util'
 import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import { LoaderComponent } from 'src/app/shared/loader/loader.component'
 import { ReturnReasonsDialogComponent } from './components/return-reasons-dialog/return-reasons-dialog.component'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 
 /** What the owner typed for one dish: `null` = not entered, 0 = a real zero (N-M2). */
 interface Draft {
@@ -39,6 +40,7 @@ const EMPTY_DRAFT: Draft = { sold: null, returned: null, reasons: [] }
   selector: 'app-dish-sales-page',
   standalone: true,
   imports: [
+    TooltipDirective,
     FormsModule,
     RouterLink,
     LucideAngularModule,

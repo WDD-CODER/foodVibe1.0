@@ -80,7 +80,7 @@
             type="button"
             class="c-icon-btn"
             [attr.aria-label]="'remove' | translatePipe"
-            [attr.title]="'remove' | translatePipe"
+            [appTooltip]="'remove' | translatePipe"
             (click)="dismiss.emit(u.id)"
           >
             <lucide-icon name="x" [size]="16"></lucide-icon>

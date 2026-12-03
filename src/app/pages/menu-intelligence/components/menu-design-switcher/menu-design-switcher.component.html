@@ -5,7 +5,7 @@
     class="pill design-switcher__pill"
     data-testid="menu-design-switcher"
     [attr.aria-expanded]="isOpen_()"
-    [attr.title]="'menu_design_switcher_label' | translatePipe"
+    [appTooltip]="'menu_design_switcher_label' | translatePipe"
     [attr.aria-label]="('menu_design_switcher_label' | translatePipe) + ': ' + currentName()"
     (click)="toggle()"
     (keydown.escape)="close(true)"

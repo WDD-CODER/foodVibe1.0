@@ -2,6 +2,15 @@ import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { TranslationService } from '@services/translation.service'
 import { monthFigures, type MonthInput } from '../../core/engine/month-plan'
 import { MonthFiguresComponent } from './month-figures.component'
+import { By } from '@angular/platform-browser'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
+
+/** The text the shared tooltip on this element carries (what the browser `title` used to hold). */
+function tipOf(fixture: ComponentFixture<unknown>, el: Element | null | undefined): string | null {
+  const found = fixture.debugElement.queryAll(By.directive(TooltipDirective)).find((d) => d.nativeElement === el)
+  const value = found?.injector.get(TooltipDirective).appTooltip()
+  return typeof value === 'string' ? value : null
+}
 
 const targets = { foodPct: 32, labourPct: 33, primePct: 65, fixedPct: 25, profitPct: 10 }
 const input = (over: Partial<MonthInput> = {}): MonthInput => ({
@@ -61,9 +70,9 @@ describe('MonthFiguresComponent (plan 728)', () => {
 
     it('a partial cell lists the missing inputs of its own column', () => {
       render(partly, { mp_missing: 'חסר: {{list}}' })
-      expect(partial('mf-plan-profit').title).toBe('חסר: mp_missing_plan_labour, mp_missing_plan_fixed')
+      expect(tipOf(fixture, partial('mf-plan-profit'))).toBe('חסר: mp_missing_plan_labour, mp_missing_plan_fixed')
       // The actual food cost is filled from the forecast (plan 759), so only labour is missing.
-      expect(partial('mf-actual-profit').title).toBe('חסר: mp_missing_labour')
+      expect(tipOf(fixture, partial('mf-actual-profit'))).toBe('חסר: mp_missing_labour')
     })
 
     it('adds the fixed lines hint and describes the tag with the same text', () => {
@@ -71,15 +80,15 @@ describe('MonthFiguresComponent (plan 728)', () => {
       fixture.componentRef.setInput('fixedHint', 'לא הוזנו בפועל: חשמל, מים')
       fixture.detectChanges()
       const tag = partial('mf-actual-profit')
-      expect(tag.title).toContain('לא הוזנו בפועל: חשמל, מים')
+      expect(tipOf(fixture, tag)).toContain('לא הוזנו בפועל: חשמל, מים')
       const described = el().querySelector('#' + tag.getAttribute('aria-describedby'))!
-      expect(described.textContent).toBe(tag.title)
+      expect(described.textContent).toBe(tipOf(fixture, tag))
     })
 
     it('the completeness badge carries what the actual column is missing', () => {
       render(partly)
       const badge = el().querySelector<HTMLElement>('[data-testid="mf-badge"]')!
-      expect(badge.title).toBe('mp_missing')
+      expect(tipOf(fixture, badge)).toBe('mp_missing')
       expect(el().querySelector('#' + badge.getAttribute('aria-describedby'))!.textContent).toContain('mp_missing')
     })
   })

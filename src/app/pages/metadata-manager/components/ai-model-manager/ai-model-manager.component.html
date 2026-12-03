@@ -36,7 +36,7 @@
               [reorderKey]="model.name"
               (reorder)="onReorder(i, $event)"
               [attr.aria-label]="'drag_reorder_hint' | translatePipe"
-              [attr.title]="'drag_reorder_hint' | translatePipe"
+              [appTooltip]="'drag_reorder_hint' | translatePipe"
             >
               <lucide-icon name="grip-vertical" [size]="16"></lucide-icon>
             </span>

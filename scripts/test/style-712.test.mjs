@@ -23,7 +23,10 @@ export const FILES = [
   'src/app/pages/suppliers/suppliers.page.html',
   'src/app/pages/suppliers/suppliers.page.scss'
 ]
-export const ALLOW = []
+export const ALLOW = [
+  { rule: 'space-scale', file: 'src/app/pages/equipment/components/equipment-form/equipment-form.component.scss', line: 47, why: 'plan 812: phone and tablet keep the frame padding they had before the shared frame' },
+  { rule: 'space-scale', file: 'src/app/pages/suppliers/components/supplier-form/supplier-form.component.scss', line: 59, why: 'plan 812: phone and tablet keep the frame padding they had before the shared frame' }
+]
 
 const read = (p) => readFileSync(p, 'utf8')
 

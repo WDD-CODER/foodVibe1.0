@@ -114,7 +114,7 @@
         class="cv-icon-btn"
         (click)="toggleTheme()"
         [attr.aria-label]="(isDarkTheme_() ? 'kitchen_dark_mode_on' : 'kitchen_dark_mode_off') | translatePipe"
-        [attr.title]="(isDarkTheme_() ? 'kitchen_dark_mode_on' : 'kitchen_dark_mode_off') | translatePipe"
+        [appTooltip]="(isDarkTheme_() ? 'kitchen_dark_mode_on' : 'kitchen_dark_mode_off') | translatePipe"
       >
         <lucide-icon [name]="isDarkTheme_() ? 'sun' : 'moon'" [size]="18"></lucide-icon>
       </button>
@@ -475,7 +475,7 @@
                   <span
                     class="cv-ing-name"
                     [class.is-unlinked]="row.isUnlinked"
-                    [attr.title]="row.isUnlinked ? ('unlinked_ingredient' | translatePipe) : null"
+                    [appTooltip]="row.isUnlinked ? ('unlinked_ingredient' | translatePipe) : null"
                   >
                     {{ row.name }} @if (scaleByIngredientIndex_() === i) {
                     <span class="cv-source-pill">
@@ -496,7 +496,7 @@
                     (click)="$event.stopPropagation(); toggleIngredientExpander(i)"
                     [attr.aria-expanded]="openIngredientIndex_() === i"
                     [attr.aria-label]="'more_actions' | translatePipe"
-                    [attr.title]="'more_actions' | translatePipe"
+                    [appTooltip]="'more_actions' | translatePipe"
                   >
                     <lucide-icon name="chevron-down" [size]="18"></lucide-icon>
                   </button>
@@ -687,7 +687,7 @@
                     class="cv-clk-btn"
                     (click)="startStepCountdown(si, step)"
                     [attr.aria-label]="'timer_start' | translatePipe"
-                    [attr.title]="'timer_start' | translatePipe"
+                    [appTooltip]="'timer_start' | translatePipe"
                   >
                     <lucide-icon name="timer" [size]="18"></lucide-icon>
                   </button>
@@ -697,7 +697,7 @@
                     class="cv-clk-btn"
                     (click)="cookTimer.startStopwatch(si)"
                     [attr.aria-label]="'stopwatch' | translatePipe"
-                    [attr.title]="'stopwatch' | translatePipe"
+                    [appTooltip]="'stopwatch' | translatePipe"
                   >
                     <lucide-icon name="watch" [size]="18"></lucide-icon>
                   </button>

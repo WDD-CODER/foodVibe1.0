@@ -197,7 +197,9 @@ export class FrontdeskSettingsPage {
   protected async load(): Promise<void> {
     this.isLoading_.set(true)
     this.loadFailed_.set(false)
-    await this.profiles.ensureLoaded()
+    // Plan 819: read the profile again on every visit, so a second account in the same browser never shows the
+    // first account's slug (the service keeps its list for the whole session).
+    await this.profiles.reloadFromStorage()
     if (!this.profile_()) {
       // The service keeps a failed load quiet; one direct read tells "no profile yet" from "could not load".
       try {

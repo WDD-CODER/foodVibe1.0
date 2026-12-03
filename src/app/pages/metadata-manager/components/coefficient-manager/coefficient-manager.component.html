@@ -15,7 +15,7 @@
             <lucide-icon
               name="lock"
               [size]="14"
-              [attr.title]="'taxonomy_shared_admin_only' | translatePipe"
+              [appTooltip]="'taxonomy_shared_admin_only' | translatePipe"
               [attr.aria-label]="'taxonomy_shared_admin_only' | translatePipe"
             ></lucide-icon>
           }
@@ -44,7 +44,7 @@
               type="button"
               class="c-icon-btn danger"
               [attr.aria-label]="'delete' | translatePipe"
-              [attr.title]="'delete' | translatePipe"
+              [appTooltip]="'delete' | translatePipe"
               (click)="onDeleteEventType(term)"
             >
               <lucide-icon name="trash-2" [size]="16"></lucide-icon>
@@ -99,7 +99,7 @@
             <lucide-icon
               name="lock"
               [size]="14"
-              [attr.title]="'taxonomy_shared_admin_only' | translatePipe"
+              [appTooltip]="'taxonomy_shared_admin_only' | translatePipe"
               [attr.aria-label]="'taxonomy_shared_admin_only' | translatePipe"
             ></lucide-icon>
           }

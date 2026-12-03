@@ -1,3 +1,4 @@
+import { ScrollIndicatorsDirective } from 'src/app/core/directives/scroll-indicators.directive'
 import {
   ChangeDetectionStrategy,
   Component,
@@ -76,6 +77,7 @@ let nextDesignerId = 0
   selector: 'app-menu-designer',
   standalone: true,
   imports: [
+    ScrollIndicatorsDirective,
     NgTemplateOutlet,
     LucideAngularModule,
     TranslatePipe,
