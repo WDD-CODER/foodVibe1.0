@@ -3835,6 +3835,11 @@
     "business_kind_missing_modules": "הסוג הזה יוסיף את הכלים: {list}. מפעילים אותם ב-FoodVibe, לבקשתכם.",
     "business_kind_why_saving": "שומרים את הסוג…",
     "platform_biz_kind": "סוג העסק",
-    "platform_biz_kind_apply": "החילו את סט הכלים של {type}"
+    "join_title": "הצטרפות לצוות",
+    "join_invited_to": "הוזמנת להצטרף אל",
+    "join_submit": "הצטרף",
+    "join_invalid": "הקישור אינו תקין או שכבר נעשה בו שימוש",
+    "join_expired": "פג תוקף ההזמנה. בקש מבעל העסק לשלוח הזמנה חדשה",
+    "platform_biz_kind_apply":"החילו את סט הכלים של {type}"
   }
 }

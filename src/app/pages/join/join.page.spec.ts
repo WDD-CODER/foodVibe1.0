@@ -1,0 +1,119 @@
+import { TestBed } from '@angular/core/testing'
+import { provideHttpClient } from '@angular/common/http'
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing'
+import { ActivatedRoute, Router, provideRouter } from '@angular/router'
+import { of, throwError } from 'rxjs'
+import { JoinPage } from './join.page'
+import { UserService } from '@services/user.service'
+import { TranslationService } from '@services/translation.service'
+
+type Internals = {
+  name: string
+  password: string
+  confirmPassword: string
+  onSubmit: () => Promise<void>
+  state_: () => string
+  businessName_: () => string
+  nameErrorKey_: () => string | null
+  confirmErrorKey_: () => string | null
+  termsErrorKey_: () => string | null
+  formErrorKey_: () => string | null
+  termsVersion_: { set: (v: string | null) => void }
+}
+
+async function setup(preview: { status: number; body: object }, userService: Partial<UserService> = {}) {
+  TestBed.configureTestingModule({
+    imports: [JoinPage],
+    providers: [
+      provideHttpClient(),
+      provideHttpClientTesting(),
+      provideRouter([]),
+      { provide: ActivatedRoute, useValue: { snapshot: { paramMap: new Map([['token', 'tok123']]) } } },
+      { provide: UserService, useValue: userService },
+      { provide: TranslationService, useValue: { translate: (k: string) => k } }
+    ]
+  })
+  const fixture = TestBed.createComponent(JoinPage)
+  const http = TestBed.inject(HttpTestingController)
+  const req = http.expectOne((r) => r.url.endsWith('/auth/invite/tok123'))
+  if (preview.status === 200) req.flush(preview.body)
+  else req.flush(preview.body, { status: preview.status, statusText: 'x' })
+  await fixture.whenStable()
+  fixture.detectChanges()
+  return { fixture, c: fixture.componentInstance as unknown as Internals }
+}
+
+const OK = { status: 200, body: { businessName: 'Cafe', email: 'a@b.co' } }
+
+function fill(c: Internals): void {
+  c.name = 'newcook'
+  c.password = 'Password1'
+  c.confirmPassword = 'Password1'
+  c.termsVersion_.set('v1')
+}
+
+describe('JoinPage', () => {
+  it('shows the form with the business name for a valid link', async () => {
+    const { c } = await setup(OK)
+    expect(c.state_()).toBe('ready')
+    expect(c.businessName_()).toBe('Cafe')
+  })
+
+  it('shows the invalid message for an unknown link', async () => {
+    const { c, fixture } = await setup({ status: 404, body: { error: 'INVITE_INVALID' } })
+    expect(c.state_()).toBe('invalid')
+    expect((fixture.nativeElement as HTMLElement).querySelector('[data-testid="join-invalid"]')).not.toBeNull()
+  })
+
+  it('shows the expired message for an expired link', async () => {
+    const { c } = await setup({ status: 410, body: { error: 'INVITE_EXPIRED' } })
+    expect(c.state_()).toBe('expired')
+  })
+
+  it('shows a retry when the server cannot be reached', async () => {
+    const { c, fixture } = await setup({ status: 500, body: {} })
+    expect(c.state_()).toBe('failed')
+    expect((fixture.nativeElement as HTMLElement).querySelector('[data-testid="join-retry"]')).not.toBeNull()
+  })
+
+  it('sends nothing when the two passwords differ', async () => {
+    const acceptInvite = jasmine.createSpy('acceptInvite').and.returnValue(of({}))
+    const { c } = await setup(OK, { acceptInvite })
+    fill(c)
+    c.confirmPassword = 'Different1'
+    await c.onSubmit()
+    expect(c.confirmErrorKey_()).toBe('passwords_do_not_match')
+    expect(acceptInvite).not.toHaveBeenCalled()
+  })
+
+  it('sends nothing without the terms', async () => {
+    const acceptInvite = jasmine.createSpy('acceptInvite').and.returnValue(of({}))
+    const { c } = await setup(OK, { acceptInvite })
+    fill(c)
+    c.termsVersion_.set(null)
+    await c.onSubmit()
+    expect(c.termsErrorKey_()).toBe('terms_required')
+    expect(acceptInvite).not.toHaveBeenCalled()
+  })
+
+  it('a taken username keeps the form open', async () => {
+    const acceptInvite = jasmine
+      .createSpy('acceptInvite')
+      .and.returnValue(throwError(() => new Error('USERNAME_TAKEN')))
+    const { c } = await setup(OK, { acceptInvite })
+    fill(c)
+    await c.onSubmit()
+    expect(c.nameErrorKey_()).toBe('username_taken')
+    expect(c.state_()).toBe('ready')
+  })
+
+  it('success calls acceptInvite and goes to the dashboard', async () => {
+    const acceptInvite = jasmine.createSpy('acceptInvite').and.returnValue(of({}))
+    const { c } = await setup(OK, { acceptInvite })
+    const navigate = spyOn(TestBed.inject(Router), 'navigateByUrl').and.resolveTo(true)
+    fill(c)
+    await c.onSubmit()
+    expect(acceptInvite).toHaveBeenCalledWith('tok123', 'newcook', 'Password1', 'v1')
+    expect(navigate).toHaveBeenCalledWith('/dashboard')
+  })
+})

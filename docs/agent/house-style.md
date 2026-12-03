@@ -78,6 +78,17 @@ enforced: `plan`, `default`, `lint` or `card`), `later check` (optional: a lint 
 - check: plan
 - gaps today: 2 pages (dashboard: hand-made KPI and activity cards; report: its own header)
 
+### recipe-public-form
+
+- kind: recipe
+- rule: A public page reached by an emailed or shared link has no app header, one centred `.c-glass-panel` with a title, a short line saying who or what it is for, the form fields through `app-form-field`, one primary button.
+- applies to: bare public single-form pages for a signed-out visitor (the join page; later the like).
+- built from: route with `data: { bare: true }`; `app-form-field`; `.c-input`; `.c-btn-primary`; `.c-field-error`.
+- states: loading — the app loader; invalid or expired link — one message and a link home; submitting — the button disabled; success — go into the app.
+- reference: `src/app/pages/join/`
+- existing default: `loading-and-error-states`
+- check: plan
+
 ## Behaviour rules
 
 ### scroll

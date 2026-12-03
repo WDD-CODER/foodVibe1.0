@@ -424,6 +424,12 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/reset-password/reset-password.page').then(m => m.ResetPasswordPage),
     data: { bare: true },
   },
+  // Plan 802: the page the emailed staff invitation opens; public, bare, no guard.
+  {
+    path: 'join/:token',
+    loadComponent: () => import('./pages/join/join.page').then(m => m.JoinPage),
+    data: { bare: true },
+  },
   { path: '', redirectTo: homeRedirect, pathMatch: 'full' },
   { path: '**', redirectTo: 'dashboard' },
 ]

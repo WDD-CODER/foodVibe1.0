@@ -1,0 +1,92 @@
+<main class="c-glass-panel" dir="rtl">
+  <h1>{{ 'join_title' | translatePipe }}</h1>
+
+  @switch (state_()) { @case ('loading') {
+  <app-loader size="large" />
+  } @case ('invalid') {
+  <p class="c-field-error" role="alert" data-testid="join-invalid">{{ 'join_invalid' | translatePipe }}</p>
+  <a class="c-btn-ghost" routerLink="/">{{ 'back_to_dashboard' | translatePipe }}</a>
+  } @case ('expired') {
+  <p class="c-field-error" role="alert" data-testid="join-expired">{{ 'join_expired' | translatePipe }}</p>
+  <a class="c-btn-ghost" routerLink="/">{{ 'back_to_dashboard' | translatePipe }}</a>
+  } @case ('failed') {
+  <p class="c-field-error" role="alert" data-testid="join-failed">{{ 'server_error' | translatePipe }}</p>
+  <button type="button" class="c-btn-primary" data-testid="join-retry" (click)="loadPreview()">
+    {{ 'retry' | translatePipe }}
+  </button>
+  } @default {
+  <p>{{ 'join_invited_to' | translatePipe }} <strong data-testid="join-business">{{ businessName_() }}</strong></p>
+  <form (ngSubmit)="onSubmit()">
+    <app-form-field label="email" forId="join-email">
+      <input id="join-email" class="c-input" type="email" name="email" [value]="email_()" readonly />
+    </app-form-field>
+
+    <app-form-field label="username" forId="join-name" [error]="nameErrorKey_()">
+      <input
+        id="join-name"
+        class="c-input"
+        type="text"
+        name="name"
+        [(ngModel)]="name"
+        (input)="nameErrorKey_.set(null)"
+        autocomplete="username"
+        [class.c-input--invalid]="nameErrorKey_()"
+        [attr.aria-invalid]="nameErrorKey_() ? true : null"
+      />
+    </app-form-field>
+
+    <app-form-field label="password" forId="join-password" [error]="passwordErrorKey_()">
+      <input
+        id="join-password"
+        class="c-input"
+        type="password"
+        name="password"
+        [(ngModel)]="password"
+        (input)="passwordErrorKey_.set(null)"
+        autocomplete="new-password"
+        [class.c-input--invalid]="passwordErrorKey_()"
+        [attr.aria-invalid]="passwordErrorKey_() ? true : null"
+      />
+    </app-form-field>
+
+    <app-form-field label="confirm_password" forId="join-confirm" [error]="confirmErrorKey_()">
+      <input
+        id="join-confirm"
+        class="c-input"
+        type="password"
+        name="confirmPassword"
+        [(ngModel)]="confirmPassword"
+        (input)="confirmErrorKey_.set(null)"
+        autocomplete="new-password"
+        [class.c-input--invalid]="confirmErrorKey_()"
+        [attr.aria-invalid]="confirmErrorKey_() ? true : null"
+      />
+    </app-form-field>
+
+    <div class="c-input-stack" data-testid="join-terms-row">
+      <input id="join-terms-box" type="checkbox" disabled [checked]="termsVersion_() !== null" />
+      <span>{{ 'terms_accept_row' | translatePipe }}</span>
+      <button type="button" class="c-btn-ghost" data-testid="join-terms-link" (click)="openTerms()">
+        {{ 'terms_link' | translatePipe }}
+      </button>
+      @if (termsErrorKey_(); as termsKey) {
+      <p class="c-field-error">{{ termsKey | translatePipe }}</p>
+      }
+    </div>
+
+    @if (formErrorKey_(); as errorKey) {
+    <p class="c-field-error" role="alert">{{ errorKey | translatePipe }}</p>
+    }
+
+    <div class="c-form-actions">
+      <button type="submit" class="c-btn-primary" [appDisabledWhy]="isSaving_() ? ('why_busy' | translatePipe) : null">
+        {{ 'join_submit' | translatePipe }}
+      </button>
+    </div>
+  </form>
+  } }
+</main>
+
+@if (isTermsOpen_()) {
+<app-terms-modal (accepted)="onTermsAccepted($event)" (closed)="onTermsClosed()" />
+}
