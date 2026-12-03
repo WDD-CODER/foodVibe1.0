@@ -382,3 +382,13 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A6: Route and entry point
 - [ ] A7: Add Hebrew texts and map entries
 - [ ] A8: Write the UI spec
+
+### Plan 833 — Event time and events calendar
+
+- [ ] A1: An event can store a start time and a serve time
+- [ ] A2: The editor shows the two times next to the date
+- [ ] A3: The calendar's date logic lives in one tested helper
+- [ ] A4: A page shows the month or week of events
+- [ ] A5: The calendar has a route and a tab chip
+- [ ] A6: Hebrew strings and the folder map
+- [ ] A7: Two browser checks
