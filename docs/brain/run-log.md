@@ -13,10 +13,10 @@ Earlier (121 runs): plans 304 · merged 276 · parked 24 · fix rounds 127 · es
 | 2026-11-27 | biz-house2 | 762 | 1 | 0 | - | 0 | 0 | 0 | ok | 0 | 0 | 0 |
 | 2026-11-26 | repo-polish | 738 | 1 | 0 | - | 0 | 0 | 0 | ok | 0 | 0 | 0 |
 Earlier (116 runs): plans 271 · merged 247 · parked 21 · fix rounds 130 · escalations 58 · gate fails 50 · ✗ 14 · checker misses 0 — per run: plans 2.34 · parked 0.18 · fix rounds 1.12 · ✗ per plan 0.05
+Earlier (117 runs): plans 272 · merged 248 · parked 21 · fix rounds 130 · escalations 58 · gate fails 50 · ✗ 14 · checker misses 0 — per run: plans 2.32 · parked 0.18 · fix rounds 1.11 · ✗ per plan 0.05
 
 | Date | Run | Plans | Merged | Parked | Parked reasons | Fix rounds | Escalations | Gate fails | Final gate | ✗ | Checker misses | ✗ per plan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 2026-11-25 | biz-722 | 722 | 1 | 0 | - | 0 | 0 | 0 | ok | 0 | 0 | 0 |
 | 2026-11-25 | live-ready | 736,737,738 | 2 | 1 | fix-rounds | 6 | 3 | 2 | ok | 0 | 0 | 0 |
 | 2026-11-27 | live-fix | 761 | 1 | 0 | - | 0 | 0 | 0 | ok | 0 | 0 | 0 |
 | 2026-11-27 | biz-final | 763 | 1 | 0 | - | 0 | 1 | 0 | ok | 0 | 0 | 0 |
@@ -39,4 +39,5 @@ Earlier (116 runs): plans 271 · merged 247 · parked 21 · fix rounds 130 · es
 | 2026-12-02 | img-off | 808,813 | 2 | 0 | - | 0 | 0 | 0 | ok | 0 | 0 | 0 |
 | 2026-11-27 | rs-console | 751,752,753,754,755,756,757 | 7 | 0 | - | 1 | 0 | 0 | ok | 0 | 0 | 0 |
 | 2026-12-03 | style-qa | 817 | 1 | 0 | - | 2 | 0 | 0 | ok | 0 | 0 | 0 |
-| 2026-12-03 | sched-gh | 822 | 1 | 0 | - | 0 | 0 | 0 | ok | - | - | - |
+| 2026-12-03 | sched-gh | 822 | 1 | 0 | - | 0 | 0 | 0 | ok | 0 | 0 | 0 |
+| 2026-12-03 | qa-seed | 823 | 1 | 0 | - | 0 | 0 | 0 | ok | - | - | - |

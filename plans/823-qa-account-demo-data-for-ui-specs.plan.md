@@ -131,8 +131,8 @@ line or file this plan names was removed, renamed or rewritten).
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Seed the QA user's own business with the demo data and the missing requests, inbox and notifications — server/scripts/seed-qa-business.js, server/scripts/lib/demo-qa-extras.js, server/test/seed-qa-business.test.js
-- [ ] A2: Let UI checks seed the QA data before they run and write down how specs should use it — 823-1 — package.json, e2e/helpers/qa-seed.ts, playwright.config.ts, e2e/ui/823-1.spec.ts, docs/agent/ui-specs.md
+- [x] A1: Seed the QA user's own business with the demo data and the missing requests, inbox and notifications — server/scripts/seed-qa-business.js, server/scripts/lib/demo-qa-extras.js, server/test/seed-qa-business.test.js
+- [x] A2: Let UI checks seed the QA data before they run and write down how specs should use it — 823-1 — package.json, e2e/helpers/qa-seed.ts, playwright.config.ts, e2e/ui/823-1.spec.ts, docs/agent/ui-specs.md
 
 ## Technical Considerations
 - The QA login helper: `e2e/helpers/qa-session.ts` / `scripts/qa/lib/qa-login.mjs`.
@@ -150,3 +150,6 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 ## Execution Notes
 - origin: Dandan 2026-12-03, `do all 5` (item 1: seed the test account so UI tests run on real data).
 - review (Architect + PM, Planner 2026-12-03): reuse the plan-575 seed, local only, idempotent. open: none.
+- scope note: seed uses mongoose.mongo.MongoClient (server has no direct mongodb dependency); notification kind is only price_change, so the 5 bell alerts are price changes.
+- evidence: node --test server/test/seed-qa-business.test.js -> exit 0, 4 pass; vitest run of same file -> 4 pass; build/lint/test:ci (second run; first run had 1 flaky QrCodeComponent canvas failure) -> exit 0; test:scripts 298 pass.
+- [ui] 823-1: written, not run.
