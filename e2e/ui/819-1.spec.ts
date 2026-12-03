@@ -29,6 +29,8 @@ const REQUESTS = ['1', '2', '3'].map((id) => ({
   answers: {},
   wanted: { date: '2026-12-20', time: '20:00', partySize: 2 },
   source: 'public',
+  statusHistory: [{ status: 'new', at: NOW, by: 'guest', byName: 'אורח', via: 'public' }],
+  publicToken: `qa819-token-${id}-0123456789`,
   createdAt: NOW,
   updatedAt: NOW
 }))

@@ -60,17 +60,18 @@ test('819-3: supplier orders price the item at its supplier and keep the supplie
   await signInQa(context)
   const answer = (pattern: string, json: unknown) =>
     page.route(pattern, (route) => (route.request().method() === 'GET' ? route.fulfill({ json }) : route.abort()))
-  await answer('**/api/v1/data/products**', [PRODUCT])
-  await answer('**/api/v1/data/suppliers**', SUPPLIERS)
-  await answer('**/api/v1/data/dishes**', [DISH])
-  await answer('**/api/v1/data/menuEvents**', [EVENT])
+  await answer('**/api/v1/data/products', [PRODUCT])
+  await answer('**/api/v1/data/suppliers', SUPPLIERS)
+  await answer('**/api/v1/data/dishes', [DISH])
+  await answer('**/api/v1/data/menuEvents', [EVENT])
+  await answer(`**/api/v1/data/menuEvents/${EVENT._id}`, EVENT)
   await page.goto(`/menu-intelligence/${EVENT._id}`)
   await page.getByRole('button', { name: 'הזמנות לספקים' }).first().click()
 
   const cards = page.locator('.so-card:not(.so-card--review)')
   await expect(cards.first()).toBeVisible()
-  // The default card is the cheapest supplier's, with that supplier's price (2 kg × 5).
-  await expect(cards.filter({ hasText: SUPPLIERS[1].nameHebrew })).toContainText('10')
+  // The default card is the cheapest supplier's, with that supplier's price: 2 kg per portion × 20 portions = 40 kg × ₪5.
+  await expect(cards.filter({ hasText: SUPPLIERS[1].nameHebrew })).toContainText('₪200.00')
   const button = page.locator('.supplier-picker__btn').first()
   await expect(button).toBeVisible()
   await button.hover()
