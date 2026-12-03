@@ -439,3 +439,13 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A7: Wire the events list
 - [ ] A8: Add the keys, the icon, the maps and the registry rows
 - [ ] A9: Write the two UI specs against the seeded QA account
+
+### Plan 828 — Event price with VAT, and a marker when the saved prices are out of date
+
+- [ ] A1: Make the pricing engine count VAT
+- [ ] A2: Let the saved event carry the gross income
+- [ ] A3: Fix specs that read the old revenue
+- [ ] A4: Show VAT in the price bar
+- [ ] A5: Mark out-of-date figures on the menu library list
+- [ ] A6: Add the Hebrew texts
+- [ ] A7: Write the UI spec
