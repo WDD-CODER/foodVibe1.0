@@ -547,3 +547,14 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A6: Add the tab to Settings, owner only
 - [ ] A7: Add the Hebrew words and the maps
 - [ ] A8: Write the short browser check and run every check
+
+### Plan 843 — Packaging and price per supplier (and a carton price never overwrites a per-kg price)
+
+- [ ] A1: Let each supplier offer carry its pack and code
+- [ ] A2: Stop a carton price overwriting a per-kg price on import
+- [ ] A3: Add the pack maths to the supplier price helpers
+- [ ] A4: Show the pack fields under each supplier price
+- [ ] A5: Keep the packs on the product form
+- [ ] A6: Round supplier orders to whole packs
+- [ ] A7: Tell the owner a held import row will not be saved
+- [ ] A8: Add the texts and the UI spec
