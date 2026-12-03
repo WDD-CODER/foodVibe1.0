@@ -1,0 +1,163 @@
+{
+  "run": "pin-fix",
+  "branch": "orch/pin-fix",
+  "base": "main",
+  "startedAt": "2026-12-03T05:48:29.722Z",
+  "mainShaAtStart": "6b8f8b576640a6aa36d970c2297e210053674483",
+  "plans": {
+    "814": {
+      "nnn": "814",
+      "title": "The backup workflow sets up pnpm without a third-party action",
+      "branch": "feat/814-backup-workflow-without-a",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-03T05:50:58.876Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-03T06:01:44.697Z"
+        }
+      },
+      "humanItems": [
+        "After merge, once the backup secrets are set (plan 793's setup): GitHub → Actions → db-backup → Run workflow"
+      ],
+      "history": [
+        {
+          "at": "2026-12-03T05:50:58.632Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T05:50:58.878Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T05:59:35.320Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T06:01:25.942Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T06:01:44.700Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T06:01:54.940Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T06:03:37.794Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 4.2,
+      "sha": "c9a0fe3eadb3fd24b42ff9aca5cb43b1af9cb36c",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 514,
+          "tokens": {
+            "input": 396804,
+            "output": 7674
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 5,
+          "tokens": {
+            "input": 22838,
+            "output": 79
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "93d4cfb04d58f3c1996c500a874d00d5cd3a9349"
+    }
+  },
+  "notes": [
+    {
+      "at": "2026-12-03T05:50:58.441Z",
+      "plan": "814",
+      "text": "the folder foodVibe1.0-orch-pin-fix-814 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-03T05:59:32.995Z",
+      "plan": "814",
+      "text": "builder left undone (round 0): [human] After merge, run db-backup by hand once the backup secrets are set: the run should be green, the Install server step should show pnpm 10.34.6, and a new daily-<date> release should appear in the backups repo"
+    },
+    {
+      "at": "2026-12-03T05:59:35.679Z",
+      "plan": "814",
+      "text": "GATE: skip pnpm run test:ci — no change under src/**, public/**, shared/**, angular.json, tsconfig*.json, karma.conf.*"
+    },
+    {
+      "at": "2026-12-03T06:02:18.952Z",
+      "plan": "814",
+      "text": "the folder foodVibe1.0-orch-merge-pin-fix was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-03T06:04:39.231Z",
+      "text": "FINAL: same tree as plan 814's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch skipped"
+    }
+  ],
+  "attempts": 1,
+  "phase": "stopped",
+  "freeDiskGb": 4.2,
+  "updatedAt": "2026-12-03T06:10:38.145Z",
+  "stopReason": "final gate failed: pnpm run test:ci — ✔ Browser application bundle generation complete. / ✔ Browser application bundle generation complete. / ELIFECYCLE  Command failed with exit code 1. — no plan in this run changed the failing files — may be this machine (try the same command on the run's base commit)",
+  "stops": [
+    {
+      "at": "2026-12-03T06:10:34.138Z",
+      "reason": "final gate failed: pnpm run test:ci — ✔ Browser application bundle generation complete. / ✔ Browser application bundle generation complete. / ELIFECYCLE  Command failed with exit code 1. — no plan in this run changed the failing files — may be this machine (try the same command on the run's base commit)",
+      "attempt": 1
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "plan": "814",
+      "type": "seen",
+      "text": "seen: docs/workflow-kit/manifest.json needed an entry for scripts/test/db-backup-actions.test.mjs; I added it inside the plan's own scope",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    }
+  ],
+  "finishedAt": "2026-12-03T06:10:38.140Z",
+  "finalGate": {
+    "ok": false,
+    "command": "pnpm run test:ci",
+    "at": "2026-12-03T06:10:38.145Z",
+    "attempt": 1,
+    "blamed": [],
+    "failing": [
+      "✔ Browser application bundle generation complete.",
+      "✔ Browser application bundle generation complete.",
+      "ELIFECYCLE  Command failed with exit code 1."
+    ],
+    "noPlanFile": true
+  }
+}
