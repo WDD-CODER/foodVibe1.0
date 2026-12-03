@@ -26,14 +26,17 @@
   width: 100%;
   min-height: 2.25rem;
   padding-inline: 0.75rem;
-  padding-block: 0.5rem;
+  padding-block: var(--field-pad-block, 0.5rem);
 
-  background: var(--bg-glass);
+  // Plan 817: one field look per form. A form field sets --field-fill / --field-edge / --field-pad-block (the
+  // .c-input look: muted fill, no border at rest), so a select sits like the text boxes beside it; elsewhere (filter
+  // rows, table cells) the outlined look stays.
+  background: var(--field-fill, var(--bg-glass));
   color: var(--color-text-main);
   font-size: var(--fs-base);
   text-align: start;
 
-  border: 1px solid var(--border-default);
+  border: 1px solid var(--field-edge, var(--border-default));
   border-radius: var(--radius-md);
 
   cursor: pointer;
@@ -77,27 +80,6 @@
     padding-block: 0.25rem;
     border-radius: var(--radius-md);
     font-size: var(--fs-sm);
-  }
-}
-
-/* Plan 817: one field look per form. Inside a form field (app-form-field) the trigger takes the .c-input look at rest
-   (muted fill, no border) like the text boxes beside it; it keeps its own hover border and focus ring. Filter rows
-   and table cells keep the outlined trigger. */
-:host-context(app-form-field) {
-  .custom-select-trigger:not(.custom-select-trigger--compact):not(.custom-select-trigger--chip) {
-    padding-block: 0.625rem;
-
-    background: var(--bg-muted);
-    border-color: transparent;
-
-    &:hover:not(:disabled):not([aria-disabled='true']):not(:has(> [aria-disabled='true'])) {
-      border-color: var(--border-strong);
-    }
-
-    &:focus,
-    &:focus-within {
-      border-color: var(--border-focus);
-    }
   }
 }
 

@@ -5,6 +5,11 @@
     gap: 0.25rem;
 
     min-inline-size: 0;
+
+    // Plan 817: one field look per form — the .c-input look at rest, read by the custom select inside the field.
+    --field-fill: var(--bg-muted);
+    --field-edge: transparent;
+    --field-pad-block: 0.625rem;
   }
 
   label {
