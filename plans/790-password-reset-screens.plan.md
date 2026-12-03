@@ -66,6 +66,7 @@ append the path to the scope block above and retry.
 
 - `src/app/core/services/password-reset.service.ts` — family: http — rung: 3 — why: the two public calls (request a link, set the new password) built on `API.auth(...)` like `UserService`; kept out of `UserService` so that large service does not grow.
 - `src/app/pages/reset-password/` page — family: form-field — rung: 1 — why: uses `app-form-field`, `.c-input`, `.c-btn-primary`, `.c-form-actions`; no new shared piece; the page carries its own new class `.reset-page` (title, form column, password eye) because no page frame fits a bare one-form page.
+- `.reset-page` — new class in `src/app/pages/reset-password/reset-password.page.scss` — family: page-entry-loading — rung: 3 — why: a bare one-form page frame (title, form column, password eye); no existing page frame fits.
 - Forgot-password form inside the auth modal — family: modal-shell — rung: 1 — why: swaps the body of the existing modal; no new modal.
 
 ## Adopt Check
