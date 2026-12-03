@@ -1,11 +1,20 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { signal } from '@angular/core'
-import { KeyRound, LucideAngularModule } from 'lucide-angular'
+import { KeyRound, LucideAngularModule, Send } from 'lucide-angular'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
 import { ConfirmModalService } from '@services/confirm-modal.service'
 import { TranslationService } from '@services/translation.service'
-import { TeamMember, TeamService } from '../../services/team.service'
+import { TeamInvite, TeamMember, TeamService } from '../../services/team.service'
 import { TeamTabComponent } from './team-tab.component'
+
+const INVITE: TeamInvite = {
+  _id: 'i1',
+  email: 'new@x.com',
+  createdAt: 1,
+  expiresAt: Date.now() + 1e9,
+  lastSentAt: 1,
+  status: 'pending'
+}
 
 const TEAM: TeamMember[] = [
   { _id: 'o1', name: 'owner', businessRole: 'owner', createdAt: 1, lastActiveAt: null },
@@ -14,24 +23,41 @@ const TEAM: TeamMember[] = [
 
 describe('TeamTabComponent', () => {
   let fixture: ComponentFixture<TeamTabComponent>
-  let team: jasmine.SpyObj<TeamService> & { teamList_: ReturnType<typeof signal<TeamMember[]>> }
+  let team: jasmine.SpyObj<TeamService> & {
+    teamList_: ReturnType<typeof signal<TeamMember[]>>
+    invites_: ReturnType<typeof signal<TeamInvite[]>>
+  }
   let confirm: jasmine.SpyObj<ConfirmModalService>
 
   beforeEach(() => {
     team = Object.assign(
-      jasmine.createSpyObj<TeamService>('TeamService', ['loadTeam', 'addStaff', 'removeStaff', 'resetStaffPassword']),
+      jasmine.createSpyObj<TeamService>('TeamService', [
+        'loadTeam',
+        'addStaff',
+        'removeStaff',
+        'resetStaffPassword',
+        'loadInvites',
+        'inviteStaff',
+        'resendInvite',
+        'cancelInvite'
+      ]),
       {
-        teamList_: signal<TeamMember[]>(TEAM)
+        teamList_: signal<TeamMember[]>(TEAM),
+        invites_: signal<TeamInvite[]>([])
       }
     )
     team.loadTeam.and.resolveTo()
+    team.loadInvites.and.resolveTo(true)
+    team.inviteStaff.and.resolveTo({ ok: true })
+    team.resendInvite.and.resolveTo({ ok: true })
+    team.cancelInvite.and.resolveTo(true)
     team.addStaff.and.resolveTo({ ok: true })
     team.removeStaff.and.resolveTo(true)
     team.resetStaffPassword.and.resolveTo({ ok: true })
     confirm = jasmine.createSpyObj<ConfirmModalService>('ConfirmModalService', ['open'])
     confirm.open.and.resolveTo(true)
     TestBed.configureTestingModule({
-      imports: [TeamTabComponent, LucideAngularModule.pick({ ...TEST_LUCIDE_ICONS, KeyRound })],
+      imports: [TeamTabComponent, LucideAngularModule.pick({ ...TEST_LUCIDE_ICONS, KeyRound, Send })],
       providers: [
         { provide: TeamService, useValue: team },
         { provide: ConfirmModalService, useValue: confirm },
@@ -158,6 +184,73 @@ describe('TeamTabComponent', () => {
     await cmp.saveReset(TEAM[1])
     expect(team.resetStaffPassword).toHaveBeenCalledWith('s1', 'abcdefg1')
     expect(cmp['resetId_']()).toBeNull()
+  })
+
+  it('plan 791: loads the invites; the invite button opens the email form and the add-without-email button the old one', () => {
+    expect(team.loadInvites).toHaveBeenCalled()
+    ;(el().querySelector('[data-testid="team-invite-open"]') as HTMLButtonElement).click()
+    fixture.detectChanges()
+    expect(el().querySelector('[data-testid="team-invite-form"]')).not.toBeNull()
+    ;(el().querySelector('[data-testid="team-add-open"]') as HTMLButtonElement).click()
+    fixture.detectChanges()
+    expect(el().querySelector('[data-testid="team-add-form"]')).not.toBeNull()
+    expect(el().querySelector('[data-testid="team-invite-form"]')).toBeNull()
+  })
+
+  it('plan 791: a bad email shows its error and sends nothing; a good one is sent and the form closes', async () => {
+    const cmp = fixture.componentInstance
+    cmp.openInvite()
+    cmp['inviteEmail_'].set('nope')
+    await cmp.sendInvite()
+    expect(cmp['inviteErrorKey_']()).toBe('email_invalid')
+    expect(team.inviteStaff).not.toHaveBeenCalled()
+    cmp['inviteEmail_'].set('cook@x.com')
+    await cmp.sendInvite()
+    expect(team.inviteStaff).toHaveBeenCalledWith('cook@x.com')
+    expect(cmp['isInviteOpen_']()).toBeFalse()
+  })
+
+  it('plan 791: a refused invite keeps the form open with the server key', async () => {
+    team.inviteStaff.and.resolveTo({ ok: false, errorKey: 'team_invite_email_taken' })
+    const cmp = fixture.componentInstance
+    cmp.openInvite()
+    cmp['inviteEmail_'].set('cook@x.com')
+    await cmp.sendInvite()
+    expect(cmp['inviteErrorKey_']()).toBe('team_invite_email_taken')
+    expect(cmp['isInviteOpen_']()).toBeTrue()
+  })
+
+  it('plan 791: invite rows show the email and chip with icon buttons; the empty state hides with only invites', () => {
+    team.teamList_.set([])
+    team.invites_.set([INVITE, { ...INVITE, _id: 'i2', email: 'old@x.com', status: 'expired' }])
+    fixture.detectChanges()
+    expect(el().querySelector('app-empty-state')).toBeNull()
+    const rows = el().querySelectorAll('[data-testid="team-invite-row"]')
+    expect(rows.length).toBe(2)
+    expect(rows[0].textContent).toContain('new@x.com')
+    expect(rows[0].textContent).toContain('team_invite_pending')
+    expect(rows[1].textContent).toContain('team_invite_expired')
+    expect(rows[0].querySelector('[data-testid="team-invite-resend"]')?.getAttribute('aria-label')).toBe(
+      'team_invite_resend'
+    )
+    expect(rows[0].querySelector('[data-testid="team-invite-cancel"]')?.getAttribute('aria-label')).toBe(
+      'team_invite_cancel'
+    )
+  })
+
+  it('plan 791: resend calls the service; cancel asks first and does nothing on no', async () => {
+    team.invites_.set([INVITE])
+    fixture.detectChanges()
+    ;(el().querySelector('[data-testid="team-invite-resend"]') as HTMLButtonElement).click()
+    await fixture.whenStable()
+    expect(team.resendInvite).toHaveBeenCalledWith('i1')
+    confirm.open.and.resolveTo(false)
+    await fixture.componentInstance.cancelInvite(INVITE)
+    expect(confirm.open).toHaveBeenCalled()
+    expect(team.cancelInvite).not.toHaveBeenCalled()
+    confirm.open.and.resolveTo(true)
+    await fixture.componentInstance.cancelInvite(INVITE)
+    expect(team.cancelInvite).toHaveBeenCalledWith('i1')
   })
 
   it('plan 801: a failure keeps the form open with the error', async () => {

@@ -3,10 +3,10 @@ import { DatePipe } from '@angular/common'
 import { FormsModule } from '@angular/forms'
 import { LucideAngularModule } from 'lucide-angular'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
-import { TeamService, TeamMember } from '../../services/team.service'
+import { TeamService, TeamMember, TeamInvite } from '../../services/team.service'
 import { ConfirmModalService } from '@services/confirm-modal.service'
 import { TranslationService } from '@services/translation.service'
-import { validatePassword, validateUsername } from 'src/app/core/utils/auth-validation.util'
+import { validateEmail, validatePassword, validateUsername } from 'src/app/core/utils/auth-validation.util'
 import { FormFieldComponent } from 'src/app/shared/form-field/form-field.component'
 import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
@@ -35,6 +35,12 @@ export class TeamTabComponent implements OnInit {
 
   // 4. SIGNALS & CONSTANTS
   readonly team_ = this.teamService.teamList_
+  readonly invites_ = this.teamService.invites_
+  /** Plan 791: the one-field email invitation form. */
+  protected readonly isInviteOpen_ = signal(false)
+  protected readonly inviteEmail_ = signal('')
+  protected readonly isInviting_ = signal(false)
+  protected readonly inviteErrorKey_ = signal<string | null>(null)
   protected readonly name_ = signal('')
   protected readonly password_ = signal('')
   protected readonly isFormOpen_ = signal(false)
@@ -49,10 +55,11 @@ export class TeamTabComponent implements OnInit {
   protected readonly resetErrorKey_ = signal<string | null>(null)
 
   // 5. COMPUTED
-  readonly hasMembers_ = computed(() => this.team_().length > 0)
+  readonly hasMembers_ = computed(() => this.team_().length > 0 || this.invites_().length > 0)
 
   ngOnInit(): void {
     void this.teamService.loadTeam()
+    void this.teamService.loadInvites()
   }
 
   // 6. METHODS in CRDUL order
@@ -114,7 +121,49 @@ export class TeamTabComponent implements OnInit {
     this.closeReset()
   }
 
+  async sendInvite(): Promise<void> {
+    if (this.isInviting_()) return
+    const error = validateEmail(this.inviteEmail_())
+    if (error) {
+      this.inviteErrorKey_.set(error)
+      return
+    }
+    this.isInviting_.set(true)
+    this.inviteErrorKey_.set(null)
+    const result = await this.teamService.inviteStaff(this.inviteEmail_())
+    this.isInviting_.set(false)
+    if (!result.ok) {
+      this.inviteErrorKey_.set(result.errorKey)
+      return
+    }
+    this.closeInvite()
+  }
+
+  async resendInvite(invite: TeamInvite): Promise<void> {
+    await this.teamService.resendInvite(invite._id)
+  }
+
+  async cancelInvite(invite: TeamInvite): Promise<void> {
+    const confirmed = await this.confirmModal.open(this.translation.translate('team_invite_cancel_confirm'), {
+      variant: 'danger',
+      title: 'team_invite_cancel'
+    })
+    if (confirmed) await this.teamService.cancelInvite(invite._id)
+  }
+
+  openInvite(): void {
+    this.closeForm()
+    this.isInviteOpen_.set(true)
+  }
+
+  closeInvite(): void {
+    this.isInviteOpen_.set(false)
+    this.inviteEmail_.set('')
+    this.inviteErrorKey_.set(null)
+  }
+
   openForm(): void {
+    this.closeInvite()
     this.isFormOpen_.set(true)
   }
 

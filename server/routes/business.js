@@ -17,6 +17,7 @@ const { newId } = require('../utils/id')
 const User = require('../models/user.model')
 const { STAFF_EMAIL_DOMAIN } = require('../utils/user-email')
 const { revokeAllSessions } = require('../services/sessions')
+const invites = require('../services/team-invites')
 const { modulesOf, modulesForKind } = require('../generated/schemas/modules')
 const { businessSettingsSchema, businessNameInputSchema, businessKindInputSchema, staffVisibleStagesInputSchema, logisticsHiddenInputSchema, baselineInputSchema, menuDesignDefaultInputSchema,BUSINESS_SETTINGS_DEFAULTS } = require('../generated/schemas/entities')
 const mongoose = require('mongoose')
@@ -466,6 +467,64 @@ router.put('/team/:userId/password', verifyToken, ownerOnly, teamLimiter, async 
   }
 })
 
+// Plan 791: invite staff by email. The business always comes from the owner's token; the link's token is never logged or returned.
+const INVITE_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const sendInviteError = (req, res, err, action) => {
+  if (err && err.code && err.status) return res.status(err.status).json({ error: err.code })
+  req.log.error({ err, event: 'business.team.failed', action })
+  return res.status(500).json({ error: 'Server error' })
+}
+
+// GET /api/v1/business/team/invites — open invites (pending and expired), newest first.
+router.get('/team/invites', verifyToken, ownerOnly, async (req, res) => {
+  try {
+    res.json(await invites.listOpenInvites(req.user.businessId))
+  } catch (err) {
+    sendInviteError(req, res, err, 'invites_list')
+  }
+})
+
+// POST /api/v1/business/team/invites { email } — creates the invite and mails a single-use link (valid 7 days).
+router.post('/team/invites', verifyToken, ownerOnly, teamLimiter, async (req, res) => {
+  try {
+    const email = typeof req.body?.email === 'string' ? req.body.email.trim() : ''
+    if (!INVITE_EMAIL.test(email)) return res.status(400).json({ error: 'INVALID_EMAIL' })
+    const business = await getBusiness(req.user.businessId)
+    if (!business) return res.status(404).json({ error: 'NOT_FOUND' })
+    const { invite, token } = await invites.createInvite(business, req.user.userId, email)
+    const emailSent = await invites.sendInviteEmail(invite, token, business.name)
+    req.log.info({ event: 'business.team.invited', inviteId: invite._id, emailSent })
+    res.status(201).json(invites.toInviteRow(invite, emailSent))
+  } catch (err) {
+    sendInviteError(req, res, err, 'invite')
+  }
+})
+
+// POST /api/v1/business/team/invites/:id/resend — a new token (the old link stops working), mailed again.
+router.post('/team/invites/:id/resend', verifyToken, ownerOnly, teamLimiter, async (req, res) => {
+  try {
+    const business = await getBusiness(req.user.businessId)
+    if (!business) return res.status(404).json({ error: 'NOT_FOUND' })
+    const { invite, token } = await invites.resendInvite(req.user.businessId, req.params.id)
+    const emailSent = await invites.sendInviteEmail(invite, token, business.name)
+    req.log.info({ event: 'business.team.invite_resent', inviteId: invite._id, emailSent })
+    res.json(invites.toInviteRow(invite, emailSent))
+  } catch (err) {
+    sendInviteError(req, res, err, 'invite_resend')
+  }
+})
+
+// DELETE /api/v1/business/team/invites/:id — cancels; the emailed link stops working.
+router.delete('/team/invites/:id', verifyToken, ownerOnly, async (req, res) => {
+  try {
+    if (!(await invites.cancelInvite(req.user.businessId, req.params.id))) return res.status(404).json({ error: 'NOT_FOUND' })
+    req.log.info({ event: 'business.team.invite_canceled', inviteId: String(req.params.id) })
+    res.json({ ok: true })
+  } catch (err) {
+    sendInviteError(req, res, err, 'invite_cancel')
+  }
+})
+
 // DELETE /api/v1/business/team/:userId — block a staff member's login and free his username (plan 492:
 // the name moves to `removedName`, `name` becomes a tombstone). Never deletes the user or their items.
 router.delete('/team/:userId', verifyToken, ownerOnly, async (req, res) => {
@@ -479,7 +538,9 @@ router.delete('/team/:userId', verifyToken, ownerOnly, async (req, res) => {
       const $set = { removedName: target.name, name: releasedUsername(target.name, targetId) }
       if (!target.removedAt) $set.removedAt = Date.now()
       await User.updateOne({ _id: targetId }, { $set })
+      await revokeAllSessions(targetId)
       req.log.info({ event: 'business.team.removed', staffId: targetId })
+      req.log.info({ event: 'business.team.sessions_revoked', staffId: targetId })
     }
     res.json({ ok: true })
   } catch (err) {

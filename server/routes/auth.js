@@ -15,7 +15,9 @@ const { BUSINESS_KINDS } = require('../generated/schemas/modules');
 const { createBusinessFor, ensureBusinessForUser, getBusiness, setBusinessSyncedVersion } = require('../services/business');
 const { resolveSession, canEnter } = require('../services/access');
 const { modulesOf } = require('../generated/schemas/modules');
-const { isSessionEnded } = require('../services/sessions');
+const { isSessionEnded, revokeAllSessions } = require('../services/sessions');
+const teamInvites = require('../services/team-invites');
+const { isPublicTokenShape } = require('../utils/public-token');
 const { issueResetToken, consumeResetToken, sendResetMail, isTooSoon } = require('../services/password-reset');
 const { hasRealEmail } = require('../utils/user-email');
 
@@ -553,6 +555,104 @@ router.post('/switch-business', refreshLimiter, verifyToken, async (req, res) =>
   } catch (err) {
     req.log.error({ err, event: 'auth.switch_business.failed' });
     if (isDbUnavailableError(err)) return res.status(503).json({ error: 'DB_UNAVAILABLE' });
+    return res.status(500).json({ error: 'Server error' });
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Plan 791: staff invitations. The unguessable token in the link is the credential; only its hash is stored.
+// ---------------------------------------------------------------------------
+
+router.get('/invite/:token', refreshLimiter, async (req, res) => {
+  try {
+    if (!isPublicTokenShape(req.params.token)) return res.status(404).json({ error: 'INVITE_INVALID' });
+    return res.json(await teamInvites.previewInvite(req.params.token, getBusiness));
+  } catch (err) {
+    if (err && err.code && err.status) return res.status(err.status).json({ error: err.code });
+    req.log.error({ err, event: 'auth.invite.preview_failed' });
+    return res.status(500).json({ error: 'Server error' });
+  }
+});
+
+router.post('/accept-invite', refreshLimiter, async (req, res) => {
+  let claimed = null;
+  try {
+    const { token, name, password, termsVersion } = req.body || {};
+    if (termsVersion !== currentTermsVersion()) return res.status(400).json({ error: 'TERMS_NOT_ACCEPTED' });
+    if (!isPublicTokenShape(token)) return res.status(404).json({ error: 'INVITE_INVALID' });
+    if (!isValidUsername(name)) return res.status(400).json({ error: 'INVALID_USERNAME' });
+    if (!isValidPasswordHash(password)) return res.status(400).json({ error: 'INVALID_PASSWORD_FORMAT' });
+    const trimmed = name.trim();
+    if (await User.findOne({ name: trimmed }).lean()) return res.status(409).json({ error: 'USERNAME_TAKEN' });
+
+    claimed = await teamInvites.claimInvite(token);
+    if (!claimed) {
+      // Unknown, used, cancelled and replaced answer the same; a token that was valid but ran out is told apart.
+      try {
+        await teamInvites.previewInvite(token, getBusiness);
+      } catch (previewErr) {
+        if (previewErr && previewErr.status) return res.status(previewErr.status).json({ error: previewErr.code });
+      }
+      return res.status(404).json({ error: 'INVITE_INVALID' });
+    }
+    const business = await getBusiness(claimed.businessId);
+    if (!business) {
+      await teamInvites.releaseClaim(claimed._id);
+      claimed = null;
+      return res.status(404).json({ error: 'INVITE_INVALID' });
+    }
+
+    const _id = newId();
+    let created;
+    try {
+      created = await User.create({
+        _id, name: trimmed, email: claimed.email, imgUrl: '', role: 'user', passwordHash: password,
+        businessId: claimed.businessId, businessRole: 'staff', isPlatformAdmin: false, createdAt: Date.now(),
+        lastSyncedMasterVersion: business.lastSyncedMasterVersion ?? 0,
+        termsAcceptedVersion: termsVersion, termsAcceptedAt: Date.now(), termsAcceptedIp: req.ip || null,
+      });
+    } catch (createErr) {
+      await teamInvites.releaseClaim(claimed._id);
+      claimed = null;
+      if (createErr.code === 11000) {
+        const field = Object.keys(createErr.keyPattern || createErr.keyValue || {})[0];
+        return res.status(409).json({ error: field === 'email' ? 'EMAIL_TAKEN' : 'USERNAME_TAKEN' });
+      }
+      throw createErr;
+    }
+    const inviteId = claimed._id;
+    claimed = null; // the user exists: the claim stays used
+    const user = created.toObject();
+    const { token: accessToken, session } = await signAccess(user);
+    const refreshToken = jwt.sign({ userId: user._id }, REFRESH_SECRET, { expiresIn: REFRESH_TOKEN_EXPIRY });
+    res.cookie(REFRESH_COOKIE, refreshToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'strict',
+      maxAge: 30 * 24 * 60 * 60 * 1000,
+    });
+    req.log.info({ event: 'auth.invite.accepted', userId: String(user._id), inviteId });
+    return res.status(201).json({ token: accessToken, user: await toPublicUser(user, session) });
+  } catch (err) {
+    req.log.error({ err, event: 'auth.invite.accept_failed' });
+    if (claimed) await teamInvites.releaseClaim(claimed._id).catch(() => {});
+    if (isDbUnavailableError(err)) return res.status(503).json({ error: 'DB_UNAVAILABLE' });
+    return res.status(500).json({ error: 'Server error' });
+  }
+});
+
+// ---------------------------------------------------------------------------
+// POST /logout-all (plan 791) — ends every refresh session of the caller and clears this device's cookie.
+// ---------------------------------------------------------------------------
+
+router.post('/logout-all', refreshLimiter, verifyToken, async (req, res) => {
+  try {
+    await revokeAllSessions(req.user.userId);
+    res.clearCookie(REFRESH_COOKIE, { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'strict' });
+    req.log.info({ event: 'auth.logout_all', userId: String(req.user.userId) });
+    return res.json({ ok: true });
+  } catch (err) {
+    req.log.error({ err, event: 'auth.logout_all.failed' });
     return res.status(500).json({ error: 'Server error' });
   }
 });
