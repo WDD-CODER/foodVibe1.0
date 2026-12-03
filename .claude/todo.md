@@ -629,3 +629,14 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A8: Wire the routes and the entry point
 - [ ] A9: Add the keys, the maps and the registry rows
 - [ ] A10: Write the UI spec against the seeded QA account
+
+### Plan 851 — Event timeline and day schedule
+
+- [ ] A1: An event can store a day timeline
+- [ ] A2: The timeline logic lives in one tested helper
+- [ ] A3: The editor has a card for the day schedule
+- [ ] A4: The editor saves the timeline with the event
+- [ ] A5: A page shows one day's schedule
+- [ ] A6: The day page has a route and a tab chip
+- [ ] A7: Hebrew strings, folder map and registries
+- [ ] A8: Two browser checks
