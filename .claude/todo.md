@@ -783,3 +783,11 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A9: Add the Hebrew texts
 - [ ] A10: Register the new pieces
 - [ ] A11: One browser check
+
+### Plan 865 — Accounting export: the scanned invoices as journal entries in a file the bookkeeper can load
+
+- [ ] A1: Build the journal from saved invoices
+- [ ] A2: Test the journal rules
+- [ ] A3: Add the export dialog to the invoices page
+- [ ] A4: Test the dialog and the one-page UI check
+- [ ] A5: Add the texts, the format document and the maps
