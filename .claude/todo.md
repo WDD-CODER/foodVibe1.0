@@ -356,3 +356,9 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 
 - [ ] A1: Seed the QA user's own business with the demo data and the missing requests, inbox and notifications
 - [ ] A2: Let UI checks seed the QA data before they run and write down how specs should use it
+
+### Plan 824 — Link buttons lose their underline, request cards pack without gaps, and list names stay on one line on a phone
+
+- [ ] A1: Take the browser underline off every link that looks like a button
+- [ ] A2: Pack the request cards with no empty blocks
+- [ ] A3: Keep list names on one line with "…" and the full name in the tooltip
