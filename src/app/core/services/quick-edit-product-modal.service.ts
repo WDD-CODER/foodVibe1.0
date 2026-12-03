@@ -5,6 +5,8 @@ import { ModalController } from './modal-controller'
 export interface QuickEditProductConfig {
   product: Product
   tier: 'invalid' | 'incomplete'
+  /** Plan 810: the supplier chosen on the recipe row; the quick edit starts on it. */
+  supplierId?: string | null
   /** Plan 782: how the opening page goes to the full edit (keeping its work); without it the modal navigates. */
   openFullEdit?: () => void
 }

@@ -69,7 +69,7 @@ describe('QuickEditProductModalComponent (plan 785)', () => {
     expect(changes(fixture)).toBeFalse()
   })
 
-  it('the popup card scrolls and stays inside the window, so Save is reachable (plan 787)', async () => {
+  it('the popup body scrolls with the app arrows and the card stays inside the window, so Save is reachable (plans 787, 807)', async () => {
     const fixture = TestBed.createComponent(QuickEditProductModalComponent)
     config.set({ product, tier: 'incomplete' })
     isOpen.set(true)
@@ -78,8 +78,11 @@ describe('QuickEditProductModalComponent (plan 785)', () => {
 
     const card = fixture.debugElement.query(By.css('.quick-edit-product-modal')).nativeElement as HTMLElement
     const style = getComputedStyle(card)
-    expect(style.overflowY).toBe('auto')
+    expect(style.overflowY).toBe('visible')
     expect(parseFloat(style.maxHeight)).toBeLessThan(window.innerHeight)
+    const body = card.querySelector('app-scroll-area .c-scroll-area') as HTMLElement
+    expect(body.querySelector('app-quick-edit-product-panel')).not.toBeNull()
+    expect(getComputedStyle(body).overflowY).toBe('auto')
   })
 
   it('reports a typed change once the panel has its product', async () => {

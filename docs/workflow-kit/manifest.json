@@ -5039,6 +5039,14 @@
       "notes": "FoodVibe ADR 0035 (per-employee pay lines are the owner's alone; everyone else gets server-computed totals; INV-1 amended; plan 722)."
     },
     {
+      "path": "docs/brain/decisions/0036-price-is-the-average-unless-a-supplier-is-chosen.md",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "FoodVibe ADR 0036 (costing uses the average of the suppliers unless one is chosen; orders keep the cheapest; plan 805)."
+    },
+    {
       "path": "scripts/decision-log.mjs",
       "tier": "project",
       "action": "stay",

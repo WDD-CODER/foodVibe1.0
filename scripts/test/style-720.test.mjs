@@ -21,6 +21,7 @@ function walk(dir, out = []) {
 const ALLOW = [
   { rule: 'bottom-sheet', file: 'src/app/shared/partial-cost-badge/partial-cost-badge.component.scss', selector: '.partial-popover', why: 'a small anchored popover (plan 785) docked above the tab bar on a phone, not a modal' },
   { rule: 'modal-no-scroll', file: 'src/app/pages/menu-intelligence/components/event-closing-dialog/event-closing-dialog.component.scss', selector: ':host ::ng-deep .closing-card', why: 'the card is a column whose list scrolls (scss line 69)' },
+  { rule: 'modal-no-scroll', file: 'src/styles.scss', selector: '.c-modal-card:has(> .modal-shell-body)', why: 'plan 807: the shell card is a column and its body scrolls through app-scroll-area with the app arrows (default house-scroll)' },
 ]
 
 function scanFiles() {
