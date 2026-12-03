@@ -4,7 +4,7 @@ name: db-backup
 # This repository is public, so its run logs are public: print only collection names, counts and sizes.
 on:
   schedule:
-    - cron: '17 1 * * *'
+    - cron: '23 1 * * *'
   workflow_dispatch:
     inputs:
       simulate_failure:
@@ -37,25 +37,45 @@ jobs:
             fi
           done
           exit $missing
+      - name: Check if today is already backed up
+        id: today
+        env:
+          GH_TOKEN: ${{ secrets.BACKUP_REPO_TOKEN }}
+          BACKUP_REPO: ${{ vars.BACKUP_REPO }}
+        run: |
+          day=$(date -u +%Y-%m-%d)
+          if gh release view "daily-$day" --repo "$BACKUP_REPO" > /dev/null 2>&1; then
+            echo "already backed up today (daily-$day)"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/checkout@v4
+        if: steps.today.outputs.skip != 'true'
       - uses: actions/setup-node@v4
+        if: steps.today.outputs.skip != 'true'
         with:
           node-version: '22'
       - name: Enable pnpm (Corepack, version from package.json)
+        if: steps.today.outputs.skip != 'true'
         run: corepack enable
       - name: Install server
+        if: steps.today.outputs.skip != 'true'
         working-directory: server
         run: pnpm install --frozen-lockfile
       - name: Dump and encrypt
+        if: steps.today.outputs.skip != 'true'
         env:
           MONGO_URI: ${{ secrets.BACKUP_MONGO_URI }}
           BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
         run: node server/scripts/db-backup.js --target=atlas --encrypt-to="$RUNNER_TEMP/fv-backup.fvbak"
       - name: Verify the file
+        if: steps.today.outputs.skip != 'true'
         env:
           BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
         run: node server/scripts/db-backup.js --verify="$RUNNER_TEMP/fv-backup.fvbak"
       - name: Upload to the private backups repo
+        if: steps.today.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ secrets.BACKUP_REPO_TOKEN }}
           BACKUP_REPO: ${{ vars.BACKUP_REPO }}
@@ -68,6 +88,7 @@ jobs:
             echo "uploaded weekly-$day"
           fi
       - name: Prune old backups
+        if: steps.today.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ secrets.BACKUP_REPO_TOKEN }}
           BACKUP_REPO: ${{ vars.BACKUP_REPO }}

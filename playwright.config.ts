@@ -2,6 +2,8 @@ import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
   testDir: './e2e',
+  // Plan 823: seeds the QA user's business first, only when E2E_SEED_QA=1.
+  globalSetup: './e2e/helpers/qa-seed.ts',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,

@@ -1,0 +1,164 @@
+{
+  "run": "sched-gh",
+  "branch": "orch/sched-gh",
+  "base": "main",
+  "startedAt": "2026-12-03T14:38:26.358Z",
+  "mainShaAtStart": "7ca74f205f03b9cc8714d00d7f4629efa54efd28",
+  "plans": {
+    "822": {
+      "nnn": "822",
+      "title": "GitHub's own schedule starts the backup and the hourly checks again, and a missing backup opens an alert",
+      "branch": "feat/822-github-schedule-again-and",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-03T14:41:40.595Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-03T14:50:39.166Z"
+        }
+      },
+      "humanItems": [
+        "Actions → db-backup → Run workflow twice on the same day: the second run is green and its log says",
+        "Actions → uptime → Run workflow: three jobs, `health`, `errors` and `backup-age`, all green; the",
+        "The day after the merge: the Actions list shows `uptime` runs about once an hour marked \"scheduled\", and a"
+      ],
+      "history": [
+        {
+          "at": "2026-12-03T14:41:39.740Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T14:41:40.597Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T14:45:30.488Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T14:49:56.130Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T14:50:39.168Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T14:50:52.525Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T14:54:11.238Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 2.6,
+      "sha": "a5851d85e9783617c9046f4460177f39ef3aef8d",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 225.7,
+          "tokens": {
+            "input": 591827,
+            "output": 13409
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 8.7,
+          "tokens": {
+            "input": 31233,
+            "output": 600
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "4467e775e19ad8ec62bd02a73b355797ef58b36d"
+    }
+  },
+  "notes": [
+    {
+      "at": "2026-12-03T14:41:38.614Z",
+      "plan": "822",
+      "text": "the folder foodVibe1.0-orch-sched-gh-822 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-03T14:45:26.528Z",
+      "plan": "822",
+      "text": "builder left undone (round 0): [human] db-backup run twice on the same day: second run green with 'already backed up today'; [human] uptime run by hand: three green jobs; [human] the day after the merge: scheduled runs appear in the Actions list"
+    },
+    {
+      "at": "2026-12-03T14:45:30.837Z",
+      "plan": "822",
+      "text": "GATE: skip pnpm run test:ci — no change under src/**, public/**, shared/**, angular.json, tsconfig*.json, karma.conf.*"
+    },
+    {
+      "at": "2026-12-03T14:51:18.257Z",
+      "plan": "822",
+      "text": "the folder foodVibe1.0-orch-merge-sched-gh was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-03T14:58:31.890Z",
+      "text": "FINAL: same tree as plan 822's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch skipped"
+    }
+  ],
+  "attempts": 1,
+  "phase": "finished",
+  "freeDiskGb": 2.6,
+  "updatedAt": "2026-12-03T15:06:35.959Z",
+  "decisions": [
+    {
+      "id": "D1",
+      "plan": "822",
+      "type": "behaviour",
+      "text": "behaviour: backup-age fails with detail 'could not list the backups' when `gh release list` errors — reverse: remove that branch in the Check backup age step",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D2",
+      "plan": "822",
+      "type": "behaviour",
+      "text": "behaviour: the doc's honest note on runner minutes now says one hourly run is small enough for a private repository too — reverse: delete that sentence in docs/security-go-live.md",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    }
+  ],
+  "finishedAt": "2026-12-03T15:06:35.956Z",
+  "finalGate": {
+    "ok": true,
+    "command": null,
+    "at": "2026-12-03T15:06:35.958Z",
+    "attempt": 1,
+    "blamed": []
+  }
+}
