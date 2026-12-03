@@ -222,6 +222,8 @@ describe('cheaperElsewhere / cardSavings / moves (plan 536)', () => {
       supplierId: 'david',
       supplierName: 'david',
       price: 4,
+      cost: 40,
+      currentCost: 60,
       saving: 20
     })
   })

@@ -121,8 +121,8 @@
         <h2>{{ 'recent_activity' | translatePipe }}</h2>
       </header>
 
-      @let groups = activityGroups();
-      @if (groups.length) {
+      @let entries = getRecentActivity();
+      @if (entries.length) {
         <div class="activity-list-scroll-wrap">
           <ul
             class="c-list c-list--plain activity-list c-scroll-area"
@@ -130,80 +130,70 @@
             data-testid="activity-list"
             appScrollIndicators
           >
-            @for (group of groups; track group.key) {
-              @if (groups.length > 1) {
-                <li class="act-day" role="presentation">{{ group.label }}</li>
-              }
-              @for (item of group.items; track item.id) {
-                @let changes = realChanges(item);
-                <li
-                  class="c-list-row"
-                  role="listitem"
-                  data-testid="activity-item"
-                  [class.c-list-row--link]="changes.length"
-                  [class.has-changes]="changes.length"
-                  [class.is-expanded]="expandedActivityId_() === item.id"
-                  (click)="changes.length && toggleActivity(item.id, $event)"
-                  (keydown.enter)="changes.length && toggleActivity(item.id, $event)"
+            @for (item of entries; track item.id) {
+              @let changes = realChanges(item);
+              <li
+                class="c-list-row"
+                role="listitem"
+                data-testid="activity-item"
+                [class.c-list-row--link]="changes.length"
+                [class.has-changes]="changes.length"
+                [class.is-expanded]="expandedActivityId_() === item.id"
+                (click)="changes.length && toggleActivity(item.id, $event)"
+                (keydown.enter)="changes.length && toggleActivity(item.id, $event)"
+                (keydown.space)="changes.length && toggleActivity(item.id, $event)"
+              >
+                <span class="c-list-body-cell act-when">
+                  <time class="act-time" data-testid="act-time" [attr.datetime]="isoTime(item.timestamp)">{{
+                    item.timestamp | date: 'dd/MM HH:mm'
+                  }}</time>
+                </span>
+                <span class="c-list-body-cell act-text">
+                  <lucide-icon
+                    class="act-kind-icon"
+                    [name]="entityIcon(item.entityType)"
+                    [size]="16"
+                    aria-hidden="true"
+                  />
+                  <span>{{ entityLabelKey(item.entityType) | translatePipe }}</span>
+                </span>
+                <span
+                  class="c-list-body-cell act-text"
+                  [attr.role]="changes.length ? 'button' : null"
+                  [attr.tabindex]="changes.length ? 0 : null"
+                  [attr.aria-expanded]="changes.length ? expandedActivityId_() === item.id : null"
                 >
-                  <span class="c-list-body-cell">
-                    <span class="c-chip c-chip--tag c-chip--sm" [ngClass]="entityTone(item.entityType)">
-                      {{
-                        (item.entityType === 'product'
-                          ? 'product'
-                          : item.entityType === 'dish'
-                            ? 'dish'
-                            : 'preparation'
-                        ) | translatePipe
-                      }}
-                    </span>
+                  <span class="activity-name">{{ item.entityName }}</span>
+                </span>
+                <span class="c-list-body-cell c-list-body-cell--end">
+                  <span class="c-chip c-chip--tag c-chip--sm" [ngClass]="actionTone(item.action)">
+                    {{ 'activity_' + item.action | translatePipe }}
                   </span>
-                  <span
-                    class="c-list-body-cell act-text"
-                    [attr.role]="changes.length ? 'button' : null"
-                    [attr.tabindex]="changes.length ? 0 : null"
-                    [attr.aria-expanded]="changes.length ? expandedActivityId_() === item.id : null"
-                  >
-                    <span class="activity-name">{{ item.entityName }}</span>
-                    <span class="c-chip c-chip--tag c-chip--sm" [ngClass]="actionTone(item.action)">
-                      {{ 'activity_' + item.action | translatePipe }}
-                    </span>
-                  </span>
-                  <span class="c-list-body-cell c-list-body-cell--end">
-                    <time class="act-time" [attr.datetime]="isoTime(item.timestamp)">{{
-                      relativeTime(item.timestamp)
-                    }}</time>
-                  </span>
+                </span>
 
-                  @if (changes.length) {
-                    <span class="c-list-body-cell act-changes-cell">
-                      <ul class="act-changes" role="list">
-                        @for (change of changes; track change.field) {
-                          <li class="c-chip c-chip--tag c-chip--soft act-change" data-testid="act-chip">
-                            <span class="act-change-label">{{ change.label | translatePipe }}</span>
-                            <span class="act-change-values">
-                              @if (change.from) {
-                                <del class="act-old">{{ change.from | activityValue: change.field }}</del>
-                              }
-                              @if (change.from && change.to) {
-                                <lucide-icon
-                                  class="act-arrow"
-                                  name="arrow-left"
-                                  [size]="16"
-                                  aria-hidden="true"
-                                ></lucide-icon>
-                              }
-                              @if (change.to) {
-                                <ins class="act-new">{{ change.to | activityValue: change.field }}</ins>
-                              }
-                            </span>
-                          </li>
-                        }
-                      </ul>
-                    </span>
-                  }
-                </li>
-              }
+                @if (changes.length && expandedActivityId_() === item.id) {
+                  <span class="c-list-body-cell act-changes-cell">
+                    <ul class="act-changes" role="list">
+                      @for (change of changes; track change.field) {
+                        <li class="act-change" data-testid="act-chip">
+                          <span class="act-change-label">{{ change.label | translatePipe }}</span>
+                          <span class="act-change-values">
+                            @if (change.from) {
+                              <del class="act-old">{{ change.from | activityValue: change.field }}</del>
+                            }
+                            @if (change.from && change.to) {
+                              <lucide-icon class="act-arrow" name="arrow-left" [size]="16" aria-hidden="true" />
+                            }
+                            @if (change.to) {
+                              <ins class="act-new">{{ change.to | activityValue: change.field }}</ins>
+                            }
+                          </span>
+                        </li>
+                      }
+                    </ul>
+                  </span>
+                }
+              </li>
             }
           </ul>
           <div class="activity-scroll-zone activity-scroll-zone--top" aria-hidden="true"></div>

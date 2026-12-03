@@ -35,8 +35,15 @@
     overflow: clip;
   }
 
+  // Plan 820: one default row height — the icon button (2.25rem) plus the cell padding — so a row without the
+  // delete button is as tall as one with it.
   .team-list {
     --list-cols: minmax(0, 1fr) auto auto auto;
+    --team-row-h: 3.5rem;
+
+    > li > span {
+      min-block-size: var(--team-row-h);
+    }
   }
 
   .team-name {

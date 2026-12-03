@@ -31,13 +31,12 @@
     color: var(--color-text-main);
   }
 
+  /* Plan 820: from tablet width up the cards flow in two equal columns (CSS columns): each card is as tall as its own
+     content, all share one width, and a short card leaves no empty block beside a tall one. A card never splits. */
   .so-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-3);
-
     @media (min-width: $break-tablet-min) {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-count: 2;
+      column-gap: var(--space-3);
     }
   }
 
@@ -46,7 +45,10 @@
     flex-direction: column;
     gap: var(--space-2);
 
+    margin-block-end: var(--space-3);
     padding: var(--space-3);
+
+    break-inside: avoid;
   }
 
   .so-card--review {
@@ -146,10 +148,13 @@
     margin-inline-start: var(--space-1);
   }
 
+  /* The buttons sit at the bottom of their card. */
   .so-actions {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2);
+
+    margin-block-start: auto;
   }
 
   .so-manual {

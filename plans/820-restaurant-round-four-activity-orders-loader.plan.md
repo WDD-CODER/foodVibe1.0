@@ -184,10 +184,10 @@ line or file this plan names was removed, renamed or rewritten).
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Give every team row one height and rebuild the recent activity as a clear list with styled change details — 820-1 — src/app/pages/settings/components/team-tab/**, src/app/pages/dashboard/components/dashboard-overview/**, e2e/ui/820-1.spec.ts
-- [ ] A2: Show two clear prices in the cheaper-supplier hint and pack the order cards with their buttons at the bottom — 820-2 — src/app/pages/menu-intelligence/components/supplier-orders/**, src/app/core/utils/supplier-orders.util.ts, public/assets/data/dictionary.json, e2e/ui/820-2.spec.ts
-- [ ] A3: Keep the header while a page loads and put the loader only in the area that is loading — 820-3 — src/app/appRoot/**, src/app/shared/loader/**, src/app/pages/recipe-book/**, src/app/pages/inventory/components/inventory-product-list/**, e2e/ui/820-3.spec.ts
-- [ ] A4: Make the booking page counter look and work like the shared counter — src/app/pages/public-request/**, src/app/shared/counter/**
+- [x] A1: Give every team row one height and rebuild the recent activity as a clear list with styled change details — 820-1 — src/app/pages/settings/components/team-tab/**, src/app/pages/dashboard/components/dashboard-overview/**, e2e/ui/820-1.spec.ts
+- [x] A2: Show two clear prices in the cheaper-supplier hint and pack the order cards with their buttons at the bottom — 820-2 — src/app/pages/menu-intelligence/components/supplier-orders/**, src/app/core/utils/supplier-orders.util.ts, public/assets/data/dictionary.json, e2e/ui/820-2.spec.ts
+- [x] A3: Keep the header while a page loads and put the loader only in the area that is loading — 820-3 — src/app/appRoot/**, src/app/shared/loader/**, src/app/pages/recipe-book/**, src/app/pages/inventory/components/inventory-product-list/**, e2e/ui/820-3.spec.ts
+- [x] A4: Make the booking page counter look and work like the shared counter — src/app/pages/public-request/**, src/app/shared/counter/**
 
 ## Technical Considerations
 - Specs mock data with `page.route` (qa-bot has no data); exact URL mocks, not wildcards that also catch `/:id` reads
@@ -207,3 +207,5 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - review (Architect + PM, Planner 2026-12-03): shared pieces (list container, loader, counter) fixed once. open: none.
 - `loader-centered` is on in `orch/rs-polish` (e324844b), not on main yet: main's defaults gate reports it unknown;
   the run branch's contract has it.
+- builder: A3 — the navigation overlay is now absolute inside .app-content (sized to the window under the header while loading). Not done: a list page opening before its resolver ends — that needs the app.routes.ts resolve entry rewritten, which the plan forbids; the overlay fix covers it.
+- builder: A4 — cause: .c-input-stack input (styles.scss) restyled the counter's inner input; the page now uses app-form-field like /bookings.
