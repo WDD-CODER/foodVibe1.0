@@ -65,6 +65,10 @@ src/app/shared/page-header/**
 src/app/shared/form-field/**
 src/app/shared/custom-select/**
 src/app/shared/list-selection/**
+src/app/shared/list-selection/list-row-checkbox.component.spec.ts
+src/app/shared/list-shell/list-shell.component.spec.ts
+src/app/shared/page-header/page-header.component.spec.ts
+src/app/shared/rating-stars/rating-stars.component.spec.ts
 src/app/shared/rating-stars/**
 src/app/pages/equipment/**
 src/app/pages/inventory/**
@@ -162,6 +166,26 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - [ ] A2: Remove link underlines from tabs and give every form one field look — 817-1 — src/app/core/components/tab-chips/**, src/app/shared/form-field/**, src/app/shared/custom-select/**, src/app/pages/equipment/**, src/app/pages/inventory/**, e2e/ui/817-1.spec.ts
 - [ ] A3: Stop lists clipping, cut text without ellipsis and too-small tap targets — src/app/shared/list-shell/**, src/app/shared/page-header/**, src/app/shared/list-selection/**, src/app/shared/rating-stars/**
 - [ ] A4: Fix the back button, the recipe header gap and the cook view's light footer — src/app/core/components/header/**, src/app/pages/recipe-builder/components/recipe-header/**, src/app/pages/cook-view/**
+
+## Spots (from the style QA report — no browser needed)
+
+The builder has no running app; these are the measured findings to fix from the code. Changing a unit spec that pins
+the old small size (e.g. `list-row-checkbox.component.spec.ts:36`) to the new ≥24px size is part of the fix.
+- G5 row checkbox (`app-list-row-checkbox`, equipment / inventory / recipe-book / stock-count / suppliers / venues):
+  hit area under 24×24 → give the control a ≥24×24 hit area (padding or a pseudo-element) while the box look stays.
+- G5 rating stars (`app-rating-stars`, recipe-book / recipe-builder): each star under 24×24 → same.
+- L2 `app-list-shell > div.list-container > section.table-area` at 375 px (clients and other list pages): the last
+  column is cut at the inline-end and cannot scroll → the table area must not clip (scroll sideways inside the frame,
+  or let the column fall into the column carousel).
+- L3 `app-page-header` text cut with no ellipsis (39–89 px of text in 1 px; menu-library, stock-count, clients at 375)
+  → the title/subtitle gets `min-inline-size: 0`, `overflow: hidden`, `text-overflow: ellipsis`, `white-space: nowrap`
+  and its flex item may shrink.
+- L4 the `tags` lucide icon overlaps the next icon by 4×7 px in list rows → give the icon slot its own size/gap.
+- V7 back button (venue-view at 375): a square white box with a thin border next to pill buttons → use the shared
+  pill/ghost button class like its neighbours.
+- V8 recipe header card (recipe-builder at 1366): quantity and tags at the right, cost box at the far left, a wide
+  blank middle → group the fields (grid with `auto-fit` tracks) so no big hole stays.
+- V2 cook view (dark kitchen mode): the page ends in a light footer → the dark background runs to the page end.
 
 ## Technical Considerations
 - Build on main after #724 and the restaurant merge; the findings were measured on the restaurant branch.
