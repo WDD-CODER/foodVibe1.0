@@ -1,8 +1,8 @@
 # Orchestrator run rs-polish
 
-Run branch: `orch/rs-polish` (from `origin/main` at ad4869c) · started 2026-12-02T21:00:11.429Z · finished 2026-12-03T02:09:41.287Z
-Result: 2 merged, 0 parked, skipped or left out, 2 in the run (counted from git and status.json).
-`main` untouched: yes (5 plan/todo file(s) changed on main) — origin/main is 42214f5.
+Run branch: `orch/rs-polish` (from `origin/main` at ad4869c) · started 2026-12-02T21:00:11.429Z · finished 2026-12-03T07:42:56.784Z
+Result: 3 merged, 0 parked, skipped or left out, 3 in the run (counted from git and status.json).
+`main` untouched: NO — origin/main is fd520ab.
 
 Final gate: ok (attempt 1)
 
@@ -37,19 +37,30 @@ Final gate: ok (attempt 1)
 | --- | --- | --- | --- | --- | --- |
 | 786 Every remaining browser hint shows in the app's shared tooltip | merged | 1 | build | 0a7a41b |  |
 | 812 Restaurant style wave fixes: real list containers, one shared counter, search focus rings, borders, popovers and drag on every screen | merged | 1 | build → judgment | a934ffe |  |
+| 816 Every scrolling block uses the app arrows instead of the browser scroll bar | merged | 1 | build | 5c73038 |  |
 
 ## Scorecard
 
-- Wall: 308.4 min · gate passes: 14 · asks raised mid-run: 3
-- Minutes per state (summed over plans): fixing 104.3 · building 100.9 · gate 70.2 · parked 12.1 · asking 8.9 · checking 3.3 · merging 1.9
-- Checks left out (cached, skipped, not run, same tree): 7, about 7.1 min saved
-  - 812: pnpm run test:ci — 161.9 s
+- Wall: 635.2 min · gate passes: 16 · asks raised mid-run: 3
+- Minutes per state (summed over plans): building 125.7 · fixing 106.3 · gate 86.7 · parked 12.1 · asking 8.9 · checking 4.6 · merging 3.5
+- Checks left out (cached, skipped, not run, same tree): 17, about 13.3 min saved
+  - 812: pnpm run test:ci — 197.7 s
   - 786: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.3 s
-  - 786: pnpm run build — 60.1 s
-  - 786: pnpm run lint — 36.6 s
-  - 786: pnpm run test:ci — 161.9 s
+  - 786: pnpm run build — 61.6 s
+  - 786: pnpm run lint — 38.6 s
+  - 786: pnpm run test:ci — 197.7 s
   - 786: pnpm run lint:icons — 1.3 s
-  - 786: pnpm run lint:no-native-select — 1.1 s
+  - 786: pnpm run lint:no-native-select — 1.2 s
+  - 816: pnpm run test:ci — 197.7 s
+  - final: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.3 s
+  - final: pnpm run build — 61.6 s
+  - final: pnpm run lint — 38.6 s
+  - final: node scripts/override-check.mjs — 0.2 s
+  - final: pnpm run lint:icons — 1.3 s
+  - final: pnpm run lint:no-native-select — 1.2 s
+  - final: node scripts/plan-ledger-check.mjs — 0.3 s
+  - final: node scripts/breadcrumbs-check.mjs — 0.3 s
+  - final: node scripts/ci-scope-check.mjs --checkout-branch — 0.2 s
 
 ## App errors since the run started
 
@@ -91,6 +102,9 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - D22 · 786 · none · behaviour: made no change this round (the simplest option) — reverse: not needed
 - D23 · 786 · none · behaviour: followed the replan's Out of Scope over the advisor's earlier answer to 786-1, so _shared/product-defaults.md is not edited — reverse: re-add menu-dish-row/** and recipe-header/** to the unsaved-changes-on-leave exclude and re-lower the baseline
 - D24 · 786 · none · seen: 74 lint warnings (0 errors) across the repo, not touched by this plan
+- D25 · 816 · none · behaviour: scrollers that cannot take an app-scroll-area wrapper without layout changes carry c-scroll-area + appScrollIndicators and get a mask fade at the edge instead of the arrow (arrows need markup) — reverse: remove the three mask-image rules in src/styles.scss and wrap those blocks in app-scroll-area
+- D26 · 816 · none · behaviour: export preview paper and menu designer preview keep overflow-x: auto so sideways content still scrolls — reverse: drop the overflow-x line
+- D27 · 816 · none · behaviour: only the business dialog's fda-body (the one with the history panel) gets the scroll class; the front-desk dialog's body is unchanged — reverse: add c-scroll-area to that fda-body
 
 ## Run notes
 
@@ -153,6 +167,12 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - 786: builder left undone (round 0): 786-1: written, not run; 786-2: written, not run; human hover check on the menu designs list, cook view, recipe builder and metadata page
 - 786: builder left undone (round 1): scope-check kit copy: the diff run printed file paths and I did not read its exit code, so its result is unconfirmed; lint:no-native-select: its tail showed only the script name, so its result is unconfirmed; ci-scope-check --checkout-branch: skipped, it reports 'branch is not feat/NNN-*' in this wo
 - FINAL: same tree as plan 786's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch
+- 816: the folder foodVibe1.0-orch-rs-polish-816 was installed (root, scripts, server)
+- 816: builder left undone (round 0): [ui] 816-1: written, not run (3 tests in e2e/ui/816-1.spec.ts); the bell, AI recipe popup and prep sheets selectors are untested and the AI-popup open button selector is a guess
+- 816: [ui] `e2e/ui/816-1.spec.ts`: open the notification bell list, the AI recipe popup and the prep sheets with enough: written, not run — checked by the run's [ui] step / the Human
+- 816: builder left undone (round 1): [ui] 816-1: written, not run; build, test:ci, the kit checks and the other gate checks were not rerun after this spec-only change
+- 816: GATE: cached pnpm run test:ci — passed on the same files in plan 816
+- FINAL: same tree as plan 816's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch skipped
 
 ## Models per agent
 
@@ -161,17 +181,22 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - 786 builder fix: sonnet
 - 812 builder: opus
 - 812 reviewer: sonnet
+- 816 builder: sonnet
+- 816 reviewer: sonnet
+- 816 builder fix: sonnet
 
 ## What only the Human can do
 
 ### The plans' [human] items (no UI check ran)
 
-1. 786 Every remaining browser hint shows in the app's shared tooltip: Hover a few icon buttons on the menu designs list, the cook view, the recipe builder and the metadata page · every hint opens in the same dark box with the arrow, never the browser's small grey label.
-2. 812 Restaurant style wave fixes: real list containers, one shared counter, search focus rings, borders, popovers and drag on every screen: any list page on a phone and on a desktop · look at the rows · the page header matches the other list pages and every row stays on one line
-3. 812 Restaurant style wave fixes: real list containers, one shared counter, search focus rings, borders, popovers and drag on every screen: any page with a small floating box · open it on a row near the top and on a row near the bottom of the screen · it is as wide as its text, sits right above or below the row, and is never cut off — here: the export preview's amber partial-cost chip
-4. 812 Restaurant style wave fixes: real list containers, one shared counter, search focus rings, borders, popovers and drag on every screen: the list's page with no items · open the page · a message says the list is empty — here: the empty-state icon is centred in the list area
-5. 812 Restaurant style wave fixes: real list containers, one shared counter, search focus rings, borders, popovers and drag on every screen: any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it — here: the recipe search shows the ring on its box, not on the bare input
-6. 812 Restaurant style wave fixes: real list containers, one shared counter, search focus rings, borders, popovers and drag on every screen: `/trash` → «היסטוריה»: one title, the cards directly; product/equipment/supplier forms on phone and tablet
+1. 816: `e2e/ui/816-1.spec.ts`: open the notification bell list, the AI recipe popup and the prep sheets with enough — a [ui] card no script could check and the browser step was off; on a page not named
+2. 786 Every remaining browser hint shows in the app's shared tooltip: Hover a few icon buttons on the menu designs list, the cook view, the recipe builder and the metadata page · every hint opens in the same dark box with the arrow, never the browser's small grey label.
+3. 812 Restaurant style wave fixes: real list containers, one shared counter, search focus rings, borders, popovers and drag on every screen: any list page on a phone and on a desktop · look at the rows · the page header matches the other list pages and every row stays on one line
+4. 812 Restaurant style wave fixes: real list containers, one shared counter, search focus rings, borders, popovers and drag on every screen: any page with a small floating box · open it on a row near the top and on a row near the bottom of the screen · it is as wide as its text, sits right above or below the row, and is never cut off — here: the export preview's amber partial-cost chip
+5. 812 Restaurant style wave fixes: real list containers, one shared counter, search focus rings, borders, popovers and drag on every screen: the list's page with no items · open the page · a message says the list is empty — here: the empty-state icon is centred in the list area
+6. 812 Restaurant style wave fixes: real list containers, one shared counter, search focus rings, borders, popovers and drag on every screen: any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it — here: the recipe search shows the ring on its box, not on the bare input
+7. 812 Restaurant style wave fixes: real list containers, one shared counter, search focus rings, borders, popovers and drag on every screen: `/trash` → «היסטוריה»: one title, the cards directly; product/equipment/supplier forms on phone and tablet
+8. 816 Every scrolling block uses the app arrows instead of the browser scroll bar: Open the notification list, an AI popup, the prep sheets and the platform page with long content · each
 
 - Review and merge the run branch (PowerShell, one line each):
 
@@ -182,4 +207,4 @@ gh pr create --base main --head orch/rs-polish --title "Orchestrator run rs-poli
 
 Context added by learning: 3.8k chars across 6 roles
 
-Trend (last 3 runs): ✗ per plan 0 → 0 → - · fix rounds per plan 0.13 → 0 → 1 · parked 1 → 0 → 0
+Trend (last 3 runs): ✗ per plan 0 → 0 → - · fix rounds per plan 0 → 0.17 → 1 · parked 0 → 0 → 0
