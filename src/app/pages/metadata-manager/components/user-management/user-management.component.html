@@ -10,40 +10,42 @@
   } @else if (users_().length === 0) {
     <app-empty-state [compact]="true" messageKey="no_users_registered" />
   } @else {
-    <ul class="c-list c-list--plain mm-users-list" role="list">
+    <ul class="mm-users-grid" role="list">
       @for (user of users_(); track user._id) {
-        <li class="c-list-row" role="listitem">
-          <div class="c-list-body-cell user-info">
-            <span class="user-name">{{ user.name }}</span>
-            <span class="user-email">{{ user.email }}</span>
+        <li class="c-glass-card mm-user-card" role="listitem" data-testid="user-card">
+          <div class="mm-user-who">
+            <div class="mm-user-line">
+              <span class="user-name">{{ user.name }}</span>
+              @if (user.isPlatformAdmin) {
+                <span
+                  class="c-chip c-chip--tag c-chip--sm c-chip--amber"
+                  role="img"
+                  data-testid="platform-admin-chip"
+                  [attr.aria-label]="'platform_admin' | translatePipe"
+                  [appTooltip]="'platform_admin' | translatePipe"
+                >
+                  <lucide-icon name="crown" [size]="12"></lucide-icon>
+                </span>
+              }
+              @if (user.businessRole) {
+                <span class="c-chip c-chip--tag c-chip--sm c-chip--teal">{{
+                  'business_role_' + user.businessRole | translatePipe
+                }}</span>
+              }
+            </div>
             @if (user.businessName) {
               <span class="user-business">{{ user.businessName }}</span>
             }
-          </div>
-          <div class="c-list-body-cell user-chips">
-            @if (user.businessRole) {
-              <span class="c-chip c-chip--tag c-chip--sm c-chip--teal">{{
-                'business_role_' + user.businessRole | translatePipe
-              }}</span>
-            }
-            @if (user.isPlatformAdmin) {
-              <span
-                class="c-chip c-chip--tag c-chip--sm c-chip--amber"
-                role="img"
-                data-testid="platform-admin-chip"
-                [attr.aria-label]="'platform_admin' | translatePipe"
-                [appTooltip]="'platform_admin' | translatePipe"
-              >
-                <lucide-icon name="crown" [size]="12"></lucide-icon>
-              </span>
+            @if (shownEmail(user)) {
+              <span class="user-email">{{ shownEmail(user) }}</span>
             }
           </div>
-          <div class="c-list-body-cell c-col-actions">
-            <!-- Plan 736: the user's AI allowance, before the delete button. -->
-            <div class="user-chips" data-testid="ai-allowance">
-              <label class="user-email" [attr.for]="'ai-allowance-' + user._id">{{
-                'admin_ai_allowance' | translatePipe
-              }}</label>
+          <!-- Plan 736: the user's AI allowance. -->
+          <div class="mm-user-ai" data-testid="ai-allowance">
+            <label class="user-email" [attr.for]="'ai-allowance-' + user._id">{{
+              'admin_ai_allowance' | translatePipe
+            }}</label>
+            <div class="mm-user-ai-row">
               <!-- prettier-ignore -->
               <div appNumberBox [style.inline-size.rem]="6"><input type="number"
                   class="c-input"
@@ -58,22 +60,26 @@
                   (input)="onAllowanceInput(user, $any($event.target).value)"
                 /></div>
               <span class="user-email">{{ usedText(user) }}</span>
-              <button
-                type="button"
-                class="c-btn-ghost"
-                data-testid="ai-allowance-save"
-                [disabled]="!canSaveAllowance(user)"
-                [appDisabledWhy]="allowanceWhy(user) ? (allowanceWhy(user)! | translatePipe) : null"
-                (click)="onSaveAllowance(user)"
-              >
-                {{ 'save' | translatePipe }}
-              </button>
-              @if (allowanceInvalid(user)) {
-                <span class="c-field-error" data-testid="ai-allowance-error">{{
-                  'admin_ai_allowance_invalid' | translatePipe
-                }}</span>
+              @if (allowanceDirty(user)) {
+                <button
+                  type="button"
+                  class="c-btn-ghost"
+                  data-testid="ai-allowance-save"
+                  [disabled]="!canSaveAllowance(user)"
+                  [appDisabledWhy]="allowanceWhy(user) ? (allowanceWhy(user)! | translatePipe) : null"
+                  (click)="onSaveAllowance(user)"
+                >
+                  {{ 'save' | translatePipe }}
+                </button>
               }
             </div>
+            @if (allowanceInvalid(user)) {
+              <span class="c-field-error" data-testid="ai-allowance-error">{{
+                'admin_ai_allowance_invalid' | translatePipe
+              }}</span>
+            }
+          </div>
+          <div class="mm-user-actions">
             @if (canSendResetLink(user)) {
               <button
                 type="button"

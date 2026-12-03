@@ -117,6 +117,17 @@ export class UserManagementComponent {
     return this.allowanceDrafts_().has(user._id) && this.draftNumber(user) === null
   }
 
+  /** A draft is typed and differs from the saved number (invalid text counts): the save button shows only then. */
+  protected allowanceDirty(user: AdminUser): boolean {
+    const draft = this.allowanceDrafts_().get(user._id)
+    return draft !== undefined && draft.trim() !== String(this.savedAllowance(user))
+  }
+
+  /** The email to show: none for a staff placeholder address. */
+  protected shownEmail(user: AdminUser): string {
+    return user.email && !user.email.endsWith('@staff.foodvibe.invalid') ? user.email : ''
+  }
+
   /** Save is on only for a valid number that differs from the saved one, and not while a save runs. */
   protected canSaveAllowance(user: AdminUser): boolean {
     const n = this.draftNumber(user)
