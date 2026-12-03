@@ -357,46 +357,15 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A5: Prove it with tests
 - [ ] A6: Show three different toasts for the three refusals
 
-### Plan 805 — A product's price is the average of its suppliers unless a supplier is chosen, and planning can choose
-
-- [ ] A1: Change the one price rule to average the suppliers unless some are chosen, and keep cheapest for orders
-- [ ] A2: Show the average label wherever a price is an average
-- [ ] A3: Let event planning choose average or a specific supplier per product
-
 ### Plan 806 — Orders go to the few suppliers a kitchen actually uses, not the cheapest per product
 
 - [ ] A1: Hold a short design round with Dandan and rewrite this plan with its real sub-tasks
-
-### Plan 807 — Lists in popups grow the popup and scroll with arrows, and the quick edit averages marked suppliers
-
-- [ ] A1: Make popups grow to hold an open list and scroll with the app's arrows instead of a scroll bar
-- [ ] A2: Show the average of marked suppliers and ask before one price overwrites several
-- [ ] A3: Make the supplier field look and sit like the category field
-- [ ] A4: Record the no-scroll-bar rule as a default and extend the dropdown default for popups
 
 ### Plan 808 — AI pictures are off for everyone unless the platform admin turns them on for a user (`plans/808-ai-pictures-off-unless-the-admin-turns-them-on.plan.md`)
 
 - [ ] A1: Let only users the admin allowed reach the picture model on the server
 - [ ] A2: Let the platform admin turn pictures on or off for one user
 - [ ] A3: Show the toggle to the admin and the toast to the user
-
-### Plan 809 — Quick edit asks before changing supplier prices when you leave the box, shows five suppliers at a time, and locks the price on the average
-
-- [ ] A1: Ask about supplier price changes when the user leaves the price box, not on Save
-- [ ] A2: Lock the price on the average of all suppliers when none is marked, with a reason
-- [ ] A3: Keep the quick-edit supplier list to five rows that scroll with the app's arrows
-
-### Plan 810 — The quick edit starts on the row's chosen supplier, the supplier picker opens like the house tooltip and above popups, and the supplier field matches the other fields
-
-- [ ] A1: Start the quick edit on the supplier chosen on the recipe row
-- [ ] A2: Make the supplier picker a tooltip-style floating box that always opens in front of popups
-- [ ] A3: Make the supplier field the same kind of field as the category field at every width
-
-### Plan 811 — The supplier popup opens at its button like the nutrition box, every dropdown shows at most five rows inside its container, and event orders can choose the average
-
-- [ ] A1: Open the supplier popup right at its button and close it on scroll or outside click, with the average amount
-- [ ] A2: Cap every dropdown at five rows that float inside their own container
-- [ ] A3: Let event supplier orders set a product back to the average price
 
 ### Plan 812 — Restaurant style wave fixes: real list containers, one shared counter, search focus rings, borders, popovers and drag on every screen
 
@@ -407,7 +376,15 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A5: Make the export preview's cost chip popup open at its normal size beside the chip
 - [ ] A6: Let ingredients be dragged on tablet and phone
 
-### Plan 815 — The supplier popup opens above its button without its tooltip, and menu orders use real supplier prices only
+### Plan 816 — Every scrolling block uses the app arrows instead of the browser scroll bar
 
-- [ ] A1: Open the supplier popup above its button and hide its tooltip while the list is open
-- [ ] A2: Price menu orders at real supplier prices only, with no average option
+- [ ] A1: Move the popups' inner scrollers onto the app arrows
+- [ ] A2: Move the page and panel scrollers onto the app arrows
+- [ ] A3: Prove it and lower the debt count
+
+### Plan 817 — Style QA wave: underlined tab labels, mixed field looks, clipped lists, small tap targets and an honest colour check
+
+- [ ] A1: Make the colour check honest and map the missing pages
+- [ ] A2: Remove link underlines from tabs and give every form one field look
+- [ ] A3: Stop lists clipping, cut text without ellipsis and too-small tap targets
+- [ ] A4: Fix the back button, the recipe header gap and the cook view's light footer

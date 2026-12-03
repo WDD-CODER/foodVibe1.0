@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing'
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing'
 import { signal } from '@angular/core'
 import { LucideAngularModule } from 'lucide-angular'
 import { KitchenStateService } from '@services/kitchen-state.service'
@@ -104,14 +104,18 @@ describe('SupplierPickerComponent (plan 536)', () => {
     expect(rows().map((r) => r.getAttribute('aria-selected'))).toEqual(['true', 'false', 'false', 'false'])
   })
 
-  it('shows the current supplier to staff, disables the rows and emits nothing', () => {
+  it('shows the current supplier to staff, disables the rows and emits nothing', fakeAsync(() => {
     setup(onion(), 'shuk', false)
-    expect(btn().getAttribute('title')).toContain('שוק')
+    btn().dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }))
+    tick(400)
+    expect(document.body.querySelector('.c-tooltip[role="tooltip"]')?.textContent).toContain('שוק')
+    btn().dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }))
+    document.body.querySelectorAll('.c-tooltip').forEach((n) => n.remove())
     openList()
     expect(rows().every((r) => r.disabled)).toBeTrue()
     rows()[2].click()
     expect(picked).toEqual([])
-  })
+  }))
 
   it('with a reason the rows stay reachable, say they are off, and a click emits nothing (plan 747)', () => {
     setup(onion(), 'shuk', false)
@@ -170,6 +174,83 @@ describe('SupplierPickerComponent (plan 536)', () => {
       viewport
     )
     expect(tall.maxHeight).not.toBeNull()
+  })
+
+  it('the list is a top-layer popover with the tooltip surface class (plan 810)', () => {
+    setup(onion())
+    openList()
+    const box = el().querySelector('.supplier-picker__box') as HTMLElement
+    expect(box.getAttribute('popover')).toBe('manual')
+    expect(box.classList.contains('c-tooltip')).toBeTrue()
+  })
+
+  it('placement prefers above and falls back below when there is no room (plan 815)', () => {
+    setup(onion())
+    const viewport = { width: 390, height: 844 }
+    const panel = { width: 224, height: 200 }
+    const mid = fixture.componentInstance.placement({ top: 400, bottom: 424, left: 20, width: 24 }, panel, viewport)
+    expect(mid.top + panel.height).toBeLessThanOrEqual(400)
+    const top = fixture.componentInstance.placement({ top: 20, bottom: 44, left: 20, width: 24 }, panel, viewport)
+    expect(top.top).toBeGreaterThanOrEqual(44)
+  })
+
+  it('the button tooltip is off while the list is open (plan 815)', fakeAsync(() => {
+    setup(onion())
+    openList()
+    btn().dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }))
+    tick(400)
+    expect(document.body.querySelector('.c-tooltip[role="tooltip"]')).toBeNull()
+    btn().dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }))
+  }))
+
+  it('showAuto false lists only the real suppliers (plan 815)', () => {
+    fixture.componentRef.setInput('showAuto', false)
+    setup(onion())
+    openList()
+    expect(rows().length).toBe(3)
+    expect(rows()[0].textContent).toContain('₪4')
+  })
+
+  it('a page scroll closes the list (plan 811)', () => {
+    setup(onion())
+    openList()
+    expect(rows().length).toBe(4)
+    window.dispatchEvent(new Event('scroll'))
+    fixture.detectChanges()
+    expect(rows().length).toBe(0)
+  })
+
+  it('scrolling inside the list keeps it open (plan 811)', () => {
+    setup(onion())
+    openList()
+    el().querySelector('.supplier-picker__list')!.dispatchEvent(new Event('scroll'))
+    fixture.detectChanges()
+    expect(rows().length).toBe(4)
+  })
+
+  it('the auto row shows the average price (plan 811)', () => {
+    setup(onion())
+    openList()
+    expect(rows()[0].textContent).toContain('₪5')
+  })
+
+  it('opens right at its button: the list edge is within 12 px of it (plan 811)', async () => {
+    document.body.appendChild(fixture.nativeElement)
+    // Attaches the view to ApplicationRef so afterNextRender runs.
+    fixture.autoDetectChanges()
+    setup(onion())
+    openList()
+    await fixture.whenStable()
+    const b = btn().getBoundingClientRect()
+    const box = (el().querySelector('.supplier-picker__box') as HTMLElement).getBoundingClientRect()
+    const nearBelow = Math.abs(box.top - b.bottom) <= 12
+    const nearAbove = Math.abs(b.top - box.bottom) <= 12
+    expect(nearBelow || nearAbove)
+      .withContext(
+        `button ${JSON.stringify(b)} box ${JSON.stringify(box)} popover ${el().querySelector('.supplier-picker__box')?.matches(':popover-open')}`
+      )
+      .toBeTrue()
+    el().remove()
   })
 
   it('closes its list on a pointer-down outside, even when a popup stops the event (plan 804)', () => {

@@ -1,6 +1,6 @@
 # Plan 810 — The quick edit starts on the row's chosen supplier, the supplier picker opens like the house tooltip and above popups, and the supplier field matches the other fields
 
-Status: draft
+Status: done
 Depends-on: 805
 Snapshot: e83f7a79
 
@@ -105,6 +105,9 @@ append the path to the scope block above and retry.
   and `placeInViewport` (family `tooltip`, rung 1); top layer: the popover / overlay approach the tooltip already uses
   (family `tooltip`, rung 1). Supplier field: the same `.inline-edit-field` wrapper and field box as «קטגוריה»
   (family `form-field`, rung 1).
+- `.supplier-picker__box` — the picker's list wrapper; it is the shared `.c-tooltip` surface (class on the same
+  element) plus three overrides (padding, wrapping text, clickable). Its inner list scrolls in the existing
+  `app-scroll-area` (family `scroll-area`, rung 1).
 
 ## Adopt Check
 - none — why: no rung-4 row and no package.json change.
@@ -162,9 +165,9 @@ line or file this plan names was removed, renamed or rewritten).
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Start the quick edit on the supplier chosen on the recipe row — pass the row supplier, mark its chip, show its price; 810-1 — src/app/pages/recipe-builder/components/recipe-ingredients-table/**, src/app/shared/quick-edit-product-panel/**, src/app/shared/quick-edit-product-modal/**, src/app/core/services/quick-edit-product-modal.service.ts, e2e/ui/810-1.spec.ts
-- [ ] A2: Make the supplier picker a tooltip-style floating box that always opens in front of popups — top layer, tooltip surface, placeInViewport; average name in its tooltip; 810-2 — src/app/shared/supplier-picker/**, src/app/shared/tooltip/**, src/app/pages/menu-intelligence/components/supplier-orders/**, e2e/ui/810-2.spec.ts
-- [ ] A3: Make the supplier field the same kind of field as the category field at every width — src/app/shared/quick-edit-product-panel/**, src/app/shared/chip-search-dropdown/**, e2e/ui/810-3.spec.ts
+- [x] A1: Start the quick edit on the supplier chosen on the recipe row — pass the row supplier, mark its chip, show its price; 810-1 — src/app/pages/recipe-builder/components/recipe-ingredients-table/**, src/app/shared/quick-edit-product-panel/**, src/app/shared/quick-edit-product-modal/**, src/app/core/services/quick-edit-product-modal.service.ts, e2e/ui/810-1.spec.ts
+- [x] A2: Make the supplier picker a tooltip-style floating box that always opens in front of popups — top layer, tooltip surface, placeInViewport; average name in its tooltip; 810-2 — src/app/shared/supplier-picker/**, src/app/shared/tooltip/**, src/app/pages/menu-intelligence/components/supplier-orders/**, e2e/ui/810-2.spec.ts
+- [x] A3: Make the supplier field the same kind of field as the category field at every width — src/app/shared/quick-edit-product-panel/**, src/app/shared/chip-search-dropdown/**, e2e/ui/810-3.spec.ts
 
 ## Technical Considerations
 - A2: the list is clipped or stacked under `app-modal-shell` today; prefer the HTML popover / top layer the shared
@@ -182,3 +185,8 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - origin: Dandan 2026-12-02 reply to the 807/809/805 cards (②, extra, ⑦, ⑧; the rest done).
 - review (Architect + PM, Planner 2026-12-02): one floating-box look for the picker; the field joins the field family;
   the quick edit receives the row's choice. open: none.
+- evidence (builder): build exit 0; lint exit 0 (0 errors); test:ci 3485 SUCCESS; kit-manifest ok; breadcrumbs clean; lint:icons ok.
+- e2e 810-1/2/3 written, not run (no app). 810-2 opens the picker on the recipe row (top layer, elementFromPoint), not inside the supplier-orders popup: that popup needs event data no spec can set up here; the popover is top layer so it sits above any popup.
+- scope note: a shared e2e helper file was refused by the scope guard, so each spec holds its own small test data.
+- behaviour: the supplier picker now re-places itself on scroll/resize instead of closing — reverse: restore the close-on-scroll listener.
+- seen: A3 (the «ספק» width) — cause at 390/768 not reproducible without a browser; the box is now width 100% border-box like the category box; 810-3 checks it.

@@ -1,6 +1,6 @@
 # Plan 815 — The supplier popup opens above its button without its tooltip, and menu orders use real supplier prices only
 
-Status: draft
+Status: done
 Depends-on: 811
 Snapshot: bc98bc6e
 
@@ -136,8 +136,8 @@ line or file this plan names was removed, renamed or rewritten).
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Open the supplier popup above its button and hide its tooltip while the list is open — 815-1 — src/app/shared/supplier-picker/**, src/app/shared/tooltip/**, e2e/ui/815-1.spec.ts
-- [ ] A2: Price menu orders at real supplier prices only, with no average option — src/app/pages/menu-intelligence/components/supplier-orders/**, src/app/core/engine/event-plan.engine.ts
+- [x] A1: Open the supplier popup above its button and hide its tooltip while the list is open — 815-1 — src/app/shared/supplier-picker/**, src/app/shared/tooltip/**, e2e/ui/815-1.spec.ts
+- [x] A2: Price menu orders at real supplier prices only, with no average option — src/app/pages/menu-intelligence/components/supplier-orders/**, src/app/core/engine/event-plan.engine.ts
 
 ## Technical Considerations
 - New files needed: `e2e/ui/815-1.spec.ts`.
@@ -154,3 +154,6 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
   then `approved, merge cleanup-w1 after 813 passes` (this plan; 813 was the planned number, taken by another session).
 - decision (Human 2026-12-02): reverses 811 D100/D101 and the orders part of 805's event choice.
 - review (Architect + PM, Planner 2026-12-02): costing keeps the average; ordering is real prices only. open: none.
+- evidence: build, lint, test:ci (3494 pass), kit-manifest-check, kit-checks, override/ledger/breadcrumbs/ci-scope, lint:icons, lint:no-native-select → exit 0.
+- behaviour: a stored average entry from 811 reads as no pick and orders at the cheapest supplier's price; lines with no entry keep average costing — reverse: ignore the entry in event-plan.engine.ts.
+- [ui] 815-1: written, not run.
