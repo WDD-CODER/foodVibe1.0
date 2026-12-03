@@ -25,7 +25,7 @@ Done when:
 - [auto] `pnpm run build`, `pnpm run lint`, `pnpm run test:ci`, `pnpm run test:scripts` pass; `server` tests pass
   (`node --test server/test/seed-qa-business.test.js` covers: idempotent, local only, refuses Atlas, gives the QA
   user's business suppliers, products, recipes, dishes, events, requests and one notification).
-- [auto] `node server/scripts/seed-qa-business.js --target=local` (dry run) prints the counts it would insert and
+- [auto] `node --test server/test/seed-qa-business.test.js` also proves: a dry run prints the counts it would insert and
   writes nothing; with `--write` a second run inserts 0.
 - [ui] `e2e/ui/823-1.spec.ts`: signed in as the QA user on a seeded slot → `/inventory`, `/recipe-book`, `/suppliers`,
   `/requests` each show at least 3 rows/cards and the bell shows at least one notification — with no `page.route` mock.
