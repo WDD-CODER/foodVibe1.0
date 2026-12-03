@@ -13,18 +13,6 @@
       {{ 'settings_ai_load_failed' | translatePipe }}
     </p>
   }
-  <div class="business-kind c-glass-panel" data-testid="business-kind-row">
-    <span class="business-field__label">{{ 'business_kind' | translatePipe }}</span>
-    <app-custom-select
-      [formControl]="kindControl"
-      [options]="kindOptions_()"
-      [disabledWhy]="kindWhy_()"
-      (valueChange)="changeKind($event)"
-    />
-    @if (kindMissing_(); as missing) {
-      <span class="business-field__help" role="status" data-testid="business-kind-missing">{{ missing }}</span>
-    }
-  </div>
   <form class="business-form c-glass-panel" data-testid="business-settings-form" [formGroup]="form" (ngSubmit)="save()">
     @for (field of fields; track field.key) {
       <app-form-field appNumberBox [label]="field.labelKey" [forId]="'business-' + field.key">
@@ -54,6 +42,18 @@
       <span class="business-field__label">{{ 'dealer_type' | translatePipe }}</span>
       <app-custom-select formControlName="dealerType" [options]="dealerOptions" />
       <span class="business-field__help">{{ 'dealer_type_help' | translatePipe }}</span>
+    </div>
+    <div class="business-field" data-testid="business-kind-row">
+      <span class="business-field__label">{{ 'business_kind' | translatePipe }}</span>
+      <app-custom-select
+        [formControl]="kindControl"
+        [options]="kindOptions_()"
+        [disabledWhy]="kindWhy_()"
+        (valueChange)="changeKind($event)"
+      />
+      @if (kindMissing_(); as missing) {
+        <span class="business-field__help" role="status" data-testid="business-kind-missing">{{ missing }}</span>
+      }
     </div>
     <div class="business-group" formGroupName="monthTargets" data-testid="business-month-targets">
       <h3 class="business-group__title">{{ 'mp_settings_targets_title' | translatePipe }}</h3>

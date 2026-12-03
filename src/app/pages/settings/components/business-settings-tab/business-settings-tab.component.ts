@@ -15,7 +15,7 @@ import { firstValueFrom } from 'rxjs'
 import { environment } from '../../../../../environments/environment'
 import { API } from '@services/http-storage.adapter'
 import { cacheServerGeminiUsage, type GeminiUsage } from '@utils/gemini-usage.util'
-import { FormControl, NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms'
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms'
 import { BUSINESS_KINDS, type BusinessKind } from '@schemas/modules-pure'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
@@ -157,7 +157,7 @@ export class BusinessSettingsTabComponent {
   ]
   protected readonly isSaving_ = signal(false)
   /** Plan 799: the business type saves the moment it changes; its own control, outside the form that needs «שמור». */
-  protected readonly kindControl = new FormControl<string>('', { nonNullable: true })
+  protected readonly kindControl = this.fb.control<string>('')
   protected readonly kindSaving_ = signal(false)
   protected readonly kindMissing_ = signal<string | null>(null)
   private readonly storedKind_ = computed(() => this.businessService.business_()?.businessKind ?? null)

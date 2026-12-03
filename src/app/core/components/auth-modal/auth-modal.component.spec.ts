@@ -121,18 +121,19 @@ describe('AuthModalComponent (business name and block messages)', () => {
 
   it('plan 799: four unselected type chips; the choice reaches signup; pressing it again clears it', () => {
     const host: HTMLElement = fixture.nativeElement
-    const chip = (kind: string) => host.querySelector(`[data-testid="auth-kind-${kind}"]`) as HTMLButtonElement
+    const chip = (kind: string) => host.querySelector(`[data-testid="auth-kind-${kind}"]`) as HTMLInputElement
     for (const kind of ['private_chef', 'catering', 'restaurant', 'combined']) {
-      expect(chip(kind).getAttribute('aria-pressed')).toBe('false')
+      expect(chip(kind).checked).toBeFalse()
     }
     userService.signup.and.returnValue(of({ name: 'neo', email: 'neo@x.com' }))
     chip('restaurant').click()
     fixture.detectChanges()
-    expect(chip('restaurant').getAttribute('aria-pressed')).toBe('true')
+    expect(chip('restaurant').checked).toBeTrue()
     chip('restaurant').click()
     fixture.detectChanges()
-    expect(chip('restaurant').getAttribute('aria-pressed')).toBe('false')
+    expect(chip('restaurant').checked).toBeFalse()
     chip('restaurant').click()
+    fixture.detectChanges()
     c.onSubmit()
     expect(userService.signup).toHaveBeenCalledWith(
       jasmine.objectContaining({ name: 'neo' }),

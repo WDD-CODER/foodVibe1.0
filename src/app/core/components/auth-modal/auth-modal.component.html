@@ -145,15 +145,15 @@
               <span id="auth-kind-label">{{ 'business_kind' | translatePipe }}</span>
               <div class="c-chip-group" role="group" aria-labelledby="auth-kind-label">
                 @for (kind of businessKinds; track kind) {
-                  <button
-                    type="button"
-                    class="c-chip c-chip--tap auth-kind-chip"
-                    [attr.data-testid]="'auth-kind-' + kind"
-                    [attr.aria-pressed]="businessKind_() === kind"
-                    (click)="toggleKind(kind)"
-                  >
-                    {{ 'business_kind_' + kind | translatePipe }}
-                  </button>
+                  <label class="c-chip c-chip--toggle">
+                    <input
+                      type="checkbox"
+                      [attr.data-testid]="'auth-kind-' + kind"
+                      [checked]="businessKind_() === kind"
+                      (change)="toggleKind(kind)"
+                    />
+                    <span>{{ 'business_kind_' + kind | translatePipe }}</span>
+                  </label>
                 }
               </div>
               <p class="auth-hint">{{ 'business_kind_optional_hint' | translatePipe }}</p>
