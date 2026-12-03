@@ -80,10 +80,9 @@
   }
 }
 
-/* Plan 817: one field look per form. Inside a form (the shared .c-form-page frame or an app-form-field) the trigger
-   takes the .c-input / .c-select look (muted fill, no border until focus) like the text boxes beside it; filter rows
+/* Plan 817: one field look per form. Inside a form field (app-form-field) the trigger takes the .c-input look at rest
+   (muted fill, no border) like the text boxes beside it; it keeps its own hover border and focus ring. Filter rows
    and table cells keep the outlined trigger. */
-:host-context(.c-form-page),
 :host-context(app-form-field) {
   .custom-select-trigger:not(.custom-select-trigger--compact):not(.custom-select-trigger--chip) {
     padding-block: 0.625rem;
@@ -97,9 +96,7 @@
 
     &:focus,
     &:focus-within {
-      background: var(--bg-pure);
-      border-color: var(--color-primary);
-      box-shadow: var(--shadow-focus);
+      border-color: var(--border-focus);
     }
   }
 }

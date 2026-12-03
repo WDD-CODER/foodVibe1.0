@@ -35,10 +35,15 @@
 }
 
 // Plan 817 (G5): the control (the role="button" box that takes the tap; the checkbox inside is tabindex -1 and only
-// draws the box) is at least 24×24, in px so the phone's smaller root size does not shrink it. The drawn box keeps
-// its size (--row-checkbox-size) and sits centred in it. Outside the layer, like every rule here that must not lose
-// to an unlayered reset in styles.scss.
+// draws the box) is at least 24×24: padding around the drawn box makes up the rest, in px so the phone's smaller root
+// size does not shrink it. The drawn box keeps its size (--row-checkbox-size). Outside the layer, so no unlayered
+// reset in styles.scss can beat it.
 .list-row-checkbox {
-  min-inline-size: 24px;
-  min-block-size: 24px;
+  padding: max(0px, calc((24px - var(--row-checkbox-size, 0.75rem)) / 2));
+}
+
+@media (max-width: $break-phone-max) {
+  .list-row-checkbox {
+    padding: max(0px, calc((24px - var(--row-checkbox-size, 0.875rem)) / 2));
+  }
 }
