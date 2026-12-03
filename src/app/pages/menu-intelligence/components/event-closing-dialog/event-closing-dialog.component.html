@@ -54,7 +54,7 @@
                   step="0.01"
                   dir="ltr"
                   [value]="view.row.actualPaid ?? ''"
-                    [appDisabledWhy]="locked_() ? ('why_menu_event_finished' | translatePipe) : null"
+                  [appDisabledWhy]="locked_() ? ('why_menu_event_finished' | translatePipe) : null"
                   (change)="onPaidChange(view.key, $any($event.target).value)"
                 />
                 @if (view.remark) {
@@ -74,7 +74,7 @@
                 <input
                   type="checkbox"
                   [checked]="view.row.arrived"
-                    [appDisabledWhy]="arrivalWhy_() ? (arrivalWhy_()! | translatePipe) : null"
+                  [appDisabledWhy]="arrivalWhy_() ? (arrivalWhy_()! | translatePipe) : null"
                   (change)="onArrivedChange(view.key, $any($event.target).checked)"
                 />
                 <span>{{ 'closing_arrived' | translatePipe }}</span>
@@ -83,7 +83,7 @@
                 <input
                   type="checkbox"
                   [checked]="view.row.hasInvoice"
-                    [appDisabledWhy]="arrivalWhy_() ? (arrivalWhy_()! | translatePipe) : null"
+                  [appDisabledWhy]="arrivalWhy_() ? (arrivalWhy_()! | translatePipe) : null"
                   (change)="onInvoiceChange(view.key, $any($event.target).checked)"
                 />
                 <span>{{ 'closing_has_invoice' | translatePipe }}</span>
@@ -165,7 +165,7 @@
                 step="0.01"
                 dir="ltr"
                 [value]="closing.actualExtraCosts ?? snapshot_()?.extraCosts ?? ''"
-                  [appDisabledWhy]="locked_() ? ('why_menu_event_finished' | translatePipe) : null"
+                [appDisabledWhy]="locked_() ? ('why_menu_event_finished' | translatePipe) : null"
                 (change)="onExtraChange($any($event.target).value)"
               />
             </div>
@@ -179,7 +179,7 @@
                 step="0.01"
                 dir="ltr"
                 [value]="closing.actualRevenue ?? snapshot_()?.plannedRevenue ?? ''"
-                  [appDisabledWhy]="locked_() ? ('why_menu_event_finished' | translatePipe) : null"
+                [appDisabledWhy]="locked_() ? ('why_menu_event_finished' | translatePipe) : null"
                 (change)="onRevenueChange($any($event.target).value)"
               />
             </div>

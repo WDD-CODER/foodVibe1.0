@@ -51,6 +51,16 @@ describe('the AI budget answer (plan 736)', () => {
     expect(AI_BUDGET_CONTACT_EMAIL).toBe('dan.weibren@gmail.com')
   })
 
+  it('plan 796: a business-scope 402 uses the business wording with the renewal date', () => {
+    const err = budget({ code: 'AI_BUDGET_EXHAUSTED', scope: 'business', renewsOn: '2026-01-01' })
+    expect(aiCapErrorKey(err)).toBe('ai_budget_business_exhausted_short')
+    const tr = {
+      translate: (k: string) => (k === 'ai_budget_business_exhausted' ? 'מתחדש ב-{{date}} ל-{{email}}' : k)
+    }
+    expect(aiBudgetMessage(err, tr)).toBe('מתחדש ב-01/01/2026 ל-dan.weibren@gmail.com')
+    expect(aiCapErrorKey(budget({ code: 'AI_BUDGET_EXHAUSTED', scope: 'user' }))).toBe('ai_budget_exhausted_short')
+  })
+
   it('fills {{email}} in the toast line', () => {
     const tr = { translate: (k: string) => (k === 'ai_budget_exhausted' ? 'פנו אל {{email}}' : k) }
     expect(aiBudgetMessage(budget(), tr)).toBe('פנו אל dan.weibren@gmail.com')

@@ -165,6 +165,17 @@ function verifyPbkdf2(plain, stored) {
   });
 }
 
+/** Plan 788: derives the stored value `saltHex:hashHex` from a plain password (fresh 16-byte salt; same format sign-up stores). */
+function derivePasswordHash(plain) {
+  return new Promise((resolve, reject) => {
+    const salt = crypto.randomBytes(16);
+    crypto.pbkdf2(plain, salt, 100_000, 32, 'sha256', (err, derivedKey) => {
+      if (err) return reject(err);
+      resolve(`${salt.toString('hex')}:${derivedKey.toString('hex')}`);
+    });
+  });
+}
+
 // ---------------------------------------------------------------------------
 // POST /signup
 // ---------------------------------------------------------------------------
@@ -296,6 +307,16 @@ router.post('/login', loginLimiter, async (req, res) => {
       const lockedUntil = failedAttempts >= 5 ? Date.now() + 15 * 60 * 1000 : null;
       await User.updateOne({ _id: user._id }, { failedAttempts, lockedUntil });
       return res.status(401).json({ error: 'USER_NOT_FOUND' });
+    }
+
+    // Plan 788: a legacy unsalted value is re-stored in the salted format after a verified login.
+    if (!user.passwordHash.includes(':')) {
+      try {
+        const upgraded = await derivePasswordHash(password);
+        await User.updateOne({ _id: user._id, passwordHash: user.passwordHash }, { passwordHash: upgraded });
+      } catch (upErr) {
+        req.log.warn({ err: { message: upErr?.message }, userId: String(user._id), event: 'auth.login.hash_upgrade_failed' });
+      }
     }
 
     // Reset failed attempts on success

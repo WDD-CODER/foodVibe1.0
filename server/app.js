@@ -36,6 +36,7 @@ const assistantRunsRouter = require('./routes/assistant-runs');
 const simRouter = require('./routes/sim');
 const menuDesignRouter = require('./routes/menu-design');
 const logRouter = require('./routes/log');
+const monitorRouter = require('./routes/monitor');
 const { redactUrl } = require('./utils/redact-url')
 const publicRouter = require('./routes/public');
 const { logger } = require('./logger');
@@ -252,6 +253,7 @@ app.use('/api/v1/month-plans', monthPlansRouter);
 // Plan 543 (ADR 0030): the public door for non-members — never behind verifyToken, so no usage is recorded.
 app.use('/api/v1/public', publicRouter);
 
+app.use('/api/v1/monitor', monitorRouter);
 app.get('/api/v1/health', (_req, res) => res.json({ ok: true, ts: Date.now() }));
 
 // ---------------------------------------------------------------------------

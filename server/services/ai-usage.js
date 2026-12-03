@@ -7,6 +7,7 @@
 const mongoose = require('mongoose');
 const { AI_PRICES } = require('../constants/ai-prices');
 const { jerusalemDate } = require('../middleware/usage');
+const { isScanFeature } = require('./ai-allowance');
 
 const COLLECTION = 'aiUsage';
 const pending = new Set();
@@ -74,6 +75,8 @@ function buildRow({ usage, model, ok, errorCode, data, body, latencyMs, log }) {
     at,
     day: jerusalemDate(at),
   };
+  // Plan 796: an invoice scan is told apart from a regular call (plan 803 splits on it).
+  if (isScanFeature(usage.feature)) row.kind = 'scan';
   if (ok) row.outcome = 'accepted';
   if (usage.userId) row.userId = usage.userId;
   if (errorCode) row.errorCode = errorCode;

@@ -35,8 +35,8 @@
     <button
       type="button"
       class="c-btn-primary"
-        [disabled]="isSaving_()"
-        [appDisabledWhy]="!reason_() ? ('why_choose_first' | translatePipe) : null"
+      [disabled]="isSaving_()"
+      [appDisabledWhy]="!reason_() ? ('why_choose_first' | translatePipe) : null"
       [attr.aria-busy]="isSaving_() || null"
       (click)="onSave()"
     >

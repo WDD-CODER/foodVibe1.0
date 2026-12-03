@@ -52,8 +52,8 @@
                       <button
                         type="button"
                         class="c-chip c-chip--tap so-move-btn"
-                          [disabled]="isSaving_()"
-                          [appDisabledWhy]="canSaveMove_() ? null : ('supplier_move_save_first' | translatePipe)"
+                        [disabled]="isSaving_()"
+                        [appDisabledWhy]="canSaveMove_() ? null : ('supplier_move_save_first' | translatePipe)"
                         [attr.aria-busy]="isSaving_()"
                         (click)="undoMove(line)"
                       >
@@ -70,8 +70,8 @@
                         <button
                           type="button"
                           class="c-chip c-chip--tap so-move-btn"
-                            [disabled]="isSaving_()"
-                            [appDisabledWhy]="canSaveMove_() ? null : ('supplier_move_save_first' | translatePipe)"
+                          [disabled]="isSaving_()"
+                          [appDisabledWhy]="canSaveMove_() ? null : ('supplier_move_save_first' | translatePipe)"
                           [attr.aria-busy]="isSaving_()"
                           (click)="moveLine(line, hint)"
                         >

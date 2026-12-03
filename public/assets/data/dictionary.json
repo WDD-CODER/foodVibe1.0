@@ -2534,6 +2534,8 @@
     "ai_monthly_cap_reached": "הגעתם לתקרת השימוש החודשית ב-AI. לפרטים פנו ל-FoodVibe.",
     "ai_budget_exhausted": "מכסת השימוש שלך ב-AI הסתיימה. כדי לקבל עוד, פנו אל {{email}}",
     "ai_budget_exhausted_short": "מכסת ה-AI שלך הסתיימה",
+    "ai_budget_business_exhausted": "נגמרו קריאות ה-AI של החודש. הן מתחדשות ב-{{date}}. אפשר להמשיך להזין ידנית. לתוספת פנו אל {{email}}",
+    "ai_budget_business_exhausted_short": "נגמרו קריאות ה-AI של החודש — אפשר להמשיך ידנית",
     "ai_calls_left": "נשארו לך {{left}} מתוך {{total}} קריאות AI",
     "ai_calls_unlimited": "קריאות AI ללא הגבלה (מנהל מערכת)",
     "admin_ai_allowance": "מכסת AI",
@@ -3768,6 +3770,7 @@
     "menu_design_base_hint": "המראה הרגיל, תמיד זמין",
     "menu_subtitle_placeholder": "כותרת משנה",
     "menu_bottom_note_placeholder": "הערה בתחתית התפריט",
+    "server_waking_msg": "השרת מתעורר, זה לוקח בערך דקה. אפשר להמתין, והמסך ייטען מעצמו.",
     "load_failed": "לא הצלחנו לטעון את הנתונים. בדקו את החיבור ונסו שוב.",
     "error_unexpected": "משהו השתבש. אם זה חוזר, רעננו את הדף.",
     "onboarding_venues_add_link": "הוספת מקום עבודה — אחרי השמירה חוזרים לכאן"

@@ -89,7 +89,7 @@
             type="button"
             class="c-btn-primary"
             (click)="onAddMenuType()"
-        [appDisabledWhy]="!isLoggedIn() ? ('sign_in_to_use' | translatePipe) : null"
+            [appDisabledWhy]="!isLoggedIn() ? ('sign_in_to_use' | translatePipe) : null"
           >
             {{ 'metadata_add_menu_type' | translatePipe }}
           </button>

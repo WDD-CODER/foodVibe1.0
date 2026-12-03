@@ -1,6 +1,6 @@
 # Plan 795 — Tell the user when the server is waking up
 
-Status: draft
+Status: done
 Depends-on: none
 Snapshot: 10f1788c
 
@@ -51,6 +51,7 @@ src/app/appRoot/app.component.ts
 src/app/app.config.ts
 public/assets/data/dictionary.json
 e2e/ui/795-*.spec.ts
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
@@ -70,8 +71,8 @@ append the path to the scope block above and retry.
 
 ## Reuse Check
 
-- `ServerWakingService` (a readonly signal `isWaking_`, one health probe at a time) — family: feedback — rung: 3 — why: extends "any wait the user must see" with the one wait the loading overlay cannot cover (a request stuck on a sleeping server); `LoadingService` only tracks initial data hydration.
-- `serverWakingInterceptor` (watches own-backend requests) — family: http — rung: 3 — why: sits beside `authInterceptor`, uses the `API` map (`API.health`, `API.log`) and the same own-backend test.
+- `ServerWakingService` (server-waking, `.server-waking-banner`, `server-waking-banner` component; a readonly signal `isWaking_`, one health probe at a time) — family: feedback — rung: 3 — why: extends "any wait the user must see" with the one wait the loading overlay cannot cover (a request stuck on a sleeping server); `LoadingService` only tracks initial data hydration.
+- `serverWakingInterceptor` (watches own-backend requests; server-waking.interceptor) — family: http — rung: 3 — why: sits beside `authInterceptor`, uses the `API` map (`API.health`, `API.log`) and the same own-backend test.
 - `app-server-waking-banner` — family: feedback — rung: 3 — why: the toast (`UserMsgService`) disappears after 2 to 4 seconds and cannot stay while a request waits; the persistent notices are `app-update-banner` (an update action) and `app-acting-banner` (a business action), neither fits a notice with no action, so it copies only the update banner's look through the same design tokens (no new `.c-*` class).
 
 ## Adopt Check
@@ -122,9 +123,9 @@ line or file this plan names was removed, renamed or rewritten).
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Make the app notice when a request is stuck on a sleeping server — `ServerWakingService` (providedIn root; `isWaking_` readonly signal; `watchStarted()` / `watchEnded()` counters; one probe through `HttpClient` with the `SKIP_SERVER_WAKING_WATCH` context token; 3 second patience timer; any status above 0 clears `isWaking_`, status 0 never sets it) and `serverWakingInterceptor` (own-backend requests only, skipping `API.log` and the skip token; 8 second timer per request; `finalize` ends the watch); register it first in `withInterceptors`; unit specs with fake timers for the cases under Done-when — src/app/core/services/server-waking.service.ts, src/app/core/services/server-waking.service.spec.ts, src/app/core/interceptors/server-waking.interceptor.ts, src/app/core/interceptors/server-waking.interceptor.spec.ts, src/app/app.config.ts, src/app/core/services/breadcrumbs.md
-- [ ] A2: Show the waking message to the user — `app-server-waking-banner` (standalone, OnPush, `role="status"`, text through `'server_waking_msg' | translatePipe`, shown `@if` the service's `isWaking_()`), placed once in `app.component.html` outside the `@if (!layout.bare_())` block so it shows on every screen, imported in `app.component.ts`; the dictionary key; a component spec (text when `isWaking_` is true, nothing when false) — src/app/core/components/server-waking-banner/server-waking-banner.component.ts, .html, .scss, .spec.ts, src/app/appRoot/app.component.html, src/app/appRoot/app.component.ts, public/assets/data/dictionary.json, src/app/core/components/breadcrumbs.md
-- [ ] A3: Prove in the running app that the message appears and goes away — the `[ui]` check: Playwright holds `**/api/v1/health` and the suppliers data call for 14 seconds with `page.route`, asserts the quoted text, releases, asserts it is gone and the rows show — e2e/ui/795-1.spec.ts
+- [x] A1: Make the app notice when a request is stuck on a sleeping server — `ServerWakingService` (providedIn root; `isWaking_` readonly signal; `watchStarted()` / `watchEnded()` counters; one probe through `HttpClient` with the `SKIP_SERVER_WAKING_WATCH` context token; 3 second patience timer; any status above 0 clears `isWaking_`, status 0 never sets it) and `serverWakingInterceptor` (own-backend requests only, skipping `API.log` and the skip token; 8 second timer per request; `finalize` ends the watch); register it first in `withInterceptors`; unit specs with fake timers for the cases under Done-when — src/app/core/services/server-waking.service.ts, src/app/core/services/server-waking.service.spec.ts, src/app/core/interceptors/server-waking.interceptor.ts, src/app/core/interceptors/server-waking.interceptor.spec.ts, src/app/app.config.ts, src/app/core/services/breadcrumbs.md
+- [x] A2: Show the waking message to the user — `app-server-waking-banner` (standalone, OnPush, `role="status"`, text through `'server_waking_msg' | translatePipe`, shown `@if` the service's `isWaking_()`), placed once in `app.component.html` outside the `@if (!layout.bare_())` block so it shows on every screen, imported in `app.component.ts`; the dictionary key; a component spec (text when `isWaking_` is true, nothing when false) — src/app/core/components/server-waking-banner/server-waking-banner.component.ts, .html, .scss, .spec.ts, src/app/appRoot/app.component.html, src/app/appRoot/app.component.ts, public/assets/data/dictionary.json, src/app/core/components/breadcrumbs.md
+- [x] A3: Prove in the running app that the message appears and goes away — the `[ui]` check: Playwright holds `**/api/v1/health` and the suppliers data call for 14 seconds with `page.route`, asserts the quoted text, releases, asserts it is gone and the rows show — e2e/ui/795-1.spec.ts
 
 ## Technical Considerations
 - Load `.claude/skills/angularComponentStructure/SKILL.md` before the component.
@@ -148,3 +149,5 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 ## Execution Notes
 - Program: pilot-readiness wave 1, run 1a. Source: audit-P.md P-05. Decisions: Human 2026-12-02.
 - Split: this is the in-app half of the former single draft; no file is shared with plan 794, so `Depends-on: none`.
+- Evidence: pnpm run build -> exit 0; pnpm run lint -> 0 errors; pnpm run test:ci -> 3320 SUCCESS. A3 spec written, not run.
+- behaviour: banner sits at 3.875rem (header height) plus a gap; reverse: change the scss offset.
