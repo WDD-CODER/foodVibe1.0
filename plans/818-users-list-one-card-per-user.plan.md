@@ -34,6 +34,8 @@ shows as many columns as fit (one column on a phone), each card the same width i
   the width); inside a card the name and role are on top, the email and business under them, the AI controls
   together, and the delete button at the card's end. Narrow the window to phone width: one card per row, nothing
   cut off or overlapping, no sideways scroll.
+- [human] On a card the save button is not there; change the AI allowance number and it appears; save and it goes
+  away; change the number and type the old one back and it goes away.
 - [human] On a card: hovering it or moving through its controls with Tab keeps everything visible (the plan 813
   bug does not come back); saving an AI allowance, switching AI pictures and the delete confirmation still work.
 - [human] the page with the delete button · press delete, then cancel · a confirmation appears and nothing is removed (default confirm-destructive-action: a user card's trash button)
@@ -67,15 +69,19 @@ docs/brain/inventory.md
 - [ ] A1: Markup — replace the `<ul class="c-list c-list--plain mm-users-list">` and its `.c-list-row`s by
   `<ul class="mm-users-grid" role="list">` with one `<li class="c-glass-card mm-user-card" data-testid="user-card"
   role="listitem">` per user, in this order:
-  1. head: the name (bold), then on the same line the role chip and the platform-admin crown (as today);
-  2. details: the shown email (`shownEmail(user)`, plan 813) and the business name, each on its own line;
-  3. AI block, with a small label line from the existing key `admin_ai_allowance`: the allowance number box, the used
-     text, the save button and its error, then the AI pictures chip with its tooltip wrapper (plan 808), all in one
-     wrapping row;
-  4. footer at the card's inline end: plan 801's reset-link button (if present) and the delete button
+  1. **who** (one block): the name (bold) with the platform-admin crown; the business name; the person's place in
+     the team as a chip — owner or team member (`businessRole`, existing `business_role_*` keys); the shown email
+     (`shownEmail(user)`, plan 813) when there is one;
+  2. **AI** (one block, a small heading from the existing key `admin_ai_allowance`): the monthly allowance number box
+     with the used text beside it ("used X of Y"), and the AI pictures chip with its tooltip wrapper (plan 808). The
+     allowance save button **shows only while the typed number differs from the saved one** (`@if` on a dirty
+     check — Dandan, 2026-12-03: "the save button should show only if there is a change"); after a save, or when the
+     number is typed back to the saved value, it is gone. The invalid-number error shows under the box as today;
+  3. **actions** at the card's end: plan 801's reset-link button (if present) and the delete button
      (`.c-icon-btn danger`, trash icon, `appDisabledWhy` as today).
-  Keep every binding, `data-testid`, `aria-*`, tooltip and disabled-why exactly as it is today; only the containers
-  change. No new translation key unless a label is missing (then add it through `dictionary.json`).
+  The three old cells (`user-info`, `user-chips`, `c-col-actions`) are gone: everything of one user sits inside its
+  one card. Keep every `data-testid` (but `ai-allowance-save` exists only while dirty), `aria-*`, tooltip and
+  disabled-why. No new translation key unless a label is missing (then add it through `dictionary.json`).
 - [ ] A2: Layout in `user-management.component.scss` only: `.mm-users-grid` is a CSS grid,
   `grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr))`, gap from the spacing tokens, no list
   markers or padding; `.mm-user-card` is a flex column with padding and gap from tokens, `min-inline-size: 0`, long
@@ -83,8 +89,9 @@ docs/brain/inventory.md
   center`; the footer pushes to the end (`margin-block-start: auto`, `justify-content: flex-end`). Logical properties
   only. Drop the old `--list-cols`. Turn off the card's hover lift for this page only if it moves the controls under
   the pointer (a `transform: none` on `.mm-user-card:hover`), so clicking the chip does not chase the card.
-- [ ] A3: Spec — update the selectors in the component's spec from rows/cells to the card; add a case
-  "renders one user-card per user with the name, business and controls inside it" (file
+- [ ] A3: Spec — update the selectors in the component's spec from rows/cells to the card; add the cases
+  "renders one user-card per user with the name, business and controls inside it", "the allowance save button is
+  absent until the number changes, and gone again after a save or when typed back" (file
   `src/app/pages/metadata-manager/components/user-management/user-management.component.spec.ts`).
 - [ ] A4: Record the card layout in `src/app/pages/metadata-manager/breadcrumbs.md` (one line) and, if the reuse
   check asks, under the cards family in `docs/brain/component-families.md`.
