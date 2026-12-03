@@ -56,7 +56,7 @@
             class="dish-name dish-name-btn"
             [id]="'dish-name-' + sectionIndex() + '-' + itemIndex()"
             [attr.aria-label]="'menu_dish_unlinked_build' | translatePipe"
-            [appTooltip]="'menu_dish_unlinked_build' | translatePipe"
+            [title]="'menu_dish_unlinked_build' | translatePipe"
             (click)="buildUnlinked.emit(); $event.stopPropagation()"
           >
             {{ itemGroup().get('unlinkedName')?.value }}
