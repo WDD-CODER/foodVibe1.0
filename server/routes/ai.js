@@ -102,7 +102,7 @@ const {
   todayKey,
 } = require('../services/gemini-client');
 const { trackAiOutcome } = require('../services/ai-usage');
-const { trackAiAllowance, allowanceOf, businessAllowanceOf, isRealBusiness } = require('../services/ai-allowance');
+const { trackAiAllowance, allowanceOf, businessAllowanceOf, scanAllowanceOf, isRealBusiness } = require('../services/ai-allowance');
 
 const router = Router();
 router.use(trackAiOutcome);
@@ -148,8 +148,13 @@ const RAW_LOG_CHARS = 2000;
 // Plan 736: with a token it adds `mine: { allowance, used, remaining, unlimited }`, the user's lifetime AI allowance.
 // ---------------------------------------------------------------------------
 router.get('/usage', optionalToken, async (req, res) => {
-  const [count, models, mine] = await Promise.all([getUsageCount(), getModelStatus(), myAllowance(req)]);
-  res.json({ date: todayKey(), count, ...summarizeBudget(models), models, ...(mine ? { mine } : {}) });
+  const [count, models, mineRaw] = await Promise.all([getUsageCount(), getModelStatus(), myAllowance(req)]);
+  const { _scans: scans, ...mine } = mineRaw ?? {};
+  res.json({
+    date: todayKey(), count, ...summarizeBudget(models), models,
+    ...(mineRaw ? { mine } : {}),
+    ...(scans ? { scans } : {}),
+  });
 });
 
 /** Plan 736: the signed-in user's allowance for GET /usage, or null (no token, or the read failed). */
@@ -160,8 +165,9 @@ async function myAllowance(req) {
     // Plan 796: a user with a real business sees the business's regular calls for this month (scans never included).
     if (isRealBusiness(req.user.businessId) && mongoose.connection.readyState === 1) {
       const business = await mongoose.connection.db.collection('businesses').findOne(
-        { _id: req.user.businessId }, { projection: { aiMonthlyCalls: 1, aiMonthPeriod: 1, aiMonthUsed: 1 } });
-      if (business) return { ...businessAllowanceOf(business), unlimited, scope: 'business' };
+        { _id: req.user.businessId }, { projection: { aiMonthlyCalls: 1, aiMonthPeriod: 1, aiMonthUsed: 1, aiMonthlyScans: 1, aiScanPeriod: 1, aiScanUsed: 1 } });
+      // Plan 803: the scans block is kept out of `mine`; the route adds it beside it.
+      if (business) return { ...businessAllowanceOf(business), unlimited, scope: 'business', _scans: scanAllowanceOf(business) };
     }
     const user = mongoose.connection.readyState === 1
       ? await mongoose.connection.db.collection('users').findOne(
@@ -382,9 +388,25 @@ function respondFromGeminiFailure(res, result) {
         model: result.model,
         nextModel: result.nextModel,
         resetAt: result.resetAt,
+        scan: result.scan === true,
       });
     case 'all_exhausted':
-      return res.status(429).json({ error: 'daily_limit_reached', code: 'daily_limit_reached', resetAt: result.resetAt });
+      // Plan 803: `scan` picks the busy-today toast of an invoice scan; `contactEmail` is who the toast names.
+      return res.status(429).json({
+        error: 'daily_limit_reached',
+        code: 'daily_limit_reached',
+        resetAt: result.resetAt,
+        scan: result.scan === true,
+        contactEmail: aiBudgetContactEmail(),
+      });
+    case 'scan_allowance_exhausted':
+      // Plan 803: the business's invoice-scan number is spent (its own code, never the regular AI_BUDGET_EXHAUSTED).
+      return res.status(402).json({
+        error: 'AI_SCAN_ALLOWANCE_EXHAUSTED',
+        code: 'AI_SCAN_ALLOWANCE_EXHAUSTED',
+        ...(result.renewsOn ? { renewsOn: result.renewsOn } : {}),
+        contactEmail: aiBudgetContactEmail(),
+      });
     case 'business_cap':
       return res.status(429).json({ error: 'ai_monthly_cap_reached', code: 'ai_monthly_cap_reached' });
     case 'ai_budget_exhausted':

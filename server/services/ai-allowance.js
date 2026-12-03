@@ -92,15 +92,72 @@ async function refundBusinessCall(db, businessId, period) {
 }
 
 /**
+ * Plan 803: `{ allowance (null = unlimited), used, remaining (null = unlimited), renewsOn }` of one business's invoice
+ * scans this month. Missing `aiMonthlyScans` = unlimited.
+ */
+function scanAllowanceOf(business, now = Date.now()) {
+  const allowance = Number.isInteger(business?.aiMonthlyScans) ? business.aiMonthlyScans : null;
+  const sameMonth = business?.aiScanPeriod === monthOf(now);
+  const used = sameMonth && Number.isInteger(business?.aiScanUsed) ? business.aiScanUsed : 0;
+  return { allowance, used, remaining: allowance === null ? null : Math.max(0, allowance - used), renewsOn: renewsOn(now) };
+}
+
+/**
+ * Plan 803: takes one invoice scan from the business's month, counted even when unlimited. One atomic update each
+ * (same-month increment, or the roll-over of a new month); the number is read from the document on every call.
+ * Returns `'reserved'`, `'scan_over'` or `'no_business'`.
+ */
+async function reserveScanCall(db, holder, businessId, now) {
+  const period = monthOf(now);
+  const unlimited = { $eq: [{ $ifNull: ['$aiMonthlyScans', null] }, null] };
+  const sameMonth = {
+    _id: businessId,
+    aiScanPeriod: period,
+    $expr: { $or: [unlimited, { $lt: [{ $ifNull: ['$aiScanUsed', 0] }, '$aiMonthlyScans'] }] },
+  };
+  const take = (filter, update) => businesses(db).findOneAndUpdate(filter, update, { projection: { _id: 1 } });
+  const done = () => {
+    holder.reserved = true;
+    holder.scope = 'scan';
+    holder.businessId = businessId;
+    holder.period = period;
+    return 'reserved';
+  };
+  if (await take(sameMonth, { $inc: { aiScanUsed: 1 } })) return done();
+  const roll = {
+    _id: businessId,
+    aiScanPeriod: { $ne: period },
+    $expr: { $or: [unlimited, { $gt: ['$aiMonthlyScans', 0] }] },
+  };
+  if (await take(roll, { $set: { aiScanPeriod: period, aiScanUsed: 1 } })) return done();
+  if (await take(sameMonth, { $inc: { aiScanUsed: 1 } })) return done();
+  const exists = await businesses(db).findOne({ _id: businessId }, { projection: { _id: 1 } });
+  if (!exists) return 'no_business';
+  holder.overScope = 'scan';
+  holder.renewsOn = renewsOn(now);
+  return 'scan_over';
+}
+
+/** Gives one invoice scan back, only inside the period it was taken in and never below 0. */
+async function refundScanCall(db, businessId, period) {
+  await businesses(db).updateOne({ _id: businessId, aiScanPeriod: period, aiScanUsed: { $gt: 0 } }, { $inc: { aiScanUsed: -1 } });
+}
+
+/**
  * Takes one regular call and marks `holder.reserved`. `opts.businessId` (a real business) reserves on the business
- * month; otherwise the per-user lifetime rule (plan 736) applies. `opts.feature` in INVOICE_SCAN_FEATURES returns
- * `'scan'` with nothing reserved. Returns `'reserved'`, `'scan'`, `'over'` (nothing changed; `holder.overScope` is
- * 'business' or 'user'), `'no_business'` or `'no_user'` (nothing to count against: the caller lets the call go on).
+ * month; otherwise the per-user lifetime rule (plan 736) applies. `opts.feature` in INVOICE_SCAN_FEATURES (plan 803)
+ * reserves one scan on the business's scan month instead (`'scan_over'` when a number is set and used up).
+ * Returns `'reserved'`, `'scan_over'`, `'over'` (nothing changed; `holder.overScope` is
+ * 'business', 'user' or 'scan'), `'no_business'` or `'no_user'` (nothing to count against: the caller lets the call go on).
  * Throws on a database error. `opts.now` is the clock (tests pass it).
  */
 async function reserveAiCall(db, holder, userId, opts = {}) {
   if (holder.reserved) return 'reserved';
-  if (isScanFeature(opts.feature)) return 'scan';
+  if (isScanFeature(opts.feature)) {
+    // Plan 803: a scan is counted on the business's own scan month, never against the regular calls.
+    if (!isRealBusiness(opts.businessId)) return 'no_business';
+    return reserveScanCall(db, holder, opts.businessId, opts.now ?? Date.now());
+  }
   if (isRealBusiness(opts.businessId)) return reserveBusinessCall(db, holder, opts.businessId, opts.now ?? Date.now());
   holder.overScope = 'user';
   const filter = {
@@ -138,9 +195,10 @@ function trackAiAllowance(req, res, next) {
     const mongoose = require('mongoose');
     if (mongoose.connection.readyState !== 1) return;
     const db = mongoose.connection.db;
-    const refund = holder.scope === 'business'
-      ? refundBusinessCall(db, holder.businessId, holder.period)
-      : refundAiCall(db, holder.userId);
+    let refund;
+    if (holder.scope === 'scan') refund = refundScanCall(db, holder.businessId, holder.period);
+    else if (holder.scope === 'business') refund = refundBusinessCall(db, holder.businessId, holder.period);
+    else refund = refundAiCall(db, holder.userId);
     const done = refund.catch(() => {
       req.log?.warn({ event: 'ai.allowance.refund_failed', userId: holder.userId, businessId: holder.businessId });
     });
@@ -158,5 +216,5 @@ async function _waitForRefundsForTests() {
 
 module.exports = {
   allowanceOf, businessAllowanceOf, renewsOn, monthOf, isRealBusiness, INVOICE_SCAN_FEATURES, isScanFeature,
-  reserveAiCall, refundAiCall, refundBusinessCall, trackAiAllowance, _waitForRefundsForTests,
+  scanAllowanceOf, reserveAiCall, refundAiCall, refundBusinessCall, refundScanCall, trackAiAllowance, _waitForRefundsForTests,
 };

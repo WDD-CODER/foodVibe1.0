@@ -10,7 +10,14 @@ import { TranslationService } from '@services/translation.service'
 import { environment } from '../../../environments/environment'
 import { API } from '@services/http-storage.adapter'
 import { readServerRefusal, saveRefusalMessage } from '@utils/server-refusal.util'
-import { aiBudgetMessage, isAiBudgetExhausted } from '@utils/ai-error.util'
+import {
+  aiBudgetMessage,
+  aiBusyTodayMessage,
+  aiScanMessage,
+  isAiBudgetExhausted,
+  isDailyLimitReached,
+  isScanAllowanceExhausted
+} from '@utils/ai-error.util'
 
 const REFRESH_URL = API.auth('refresh')
 const LOGIN_URL = API.auth('login')
@@ -137,6 +144,20 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
       if (isAiBudgetExhausted(err)) {
         injector.get(UserMsgService).onSetErrorMsg(aiBudgetMessage(err, injector.get(TranslationService)))
         logging.info({ event: 'ai.budget_exhausted', message: req.url.split('?')[0] })
+        return throwError(() => err)
+      }
+
+      // Plan 803: the invoice scans of the month are spent: its own toast, never the regular AI-calls text.
+      if (isScanAllowanceExhausted(err)) {
+        injector.get(UserMsgService).onSetErrorMsg(aiScanMessage(err, injector.get(TranslationService)))
+        logging.info({ event: 'ai.scan_allowance_exhausted', message: req.url.split('?')[0] })
+        return throwError(() => err)
+      }
+
+      // Plan 803: the free daily model ceiling (all models out): "busy right now, contact us", a scan with its own text.
+      if (isDailyLimitReached(err)) {
+        injector.get(UserMsgService).onSetErrorMsg(aiBusyTodayMessage(err, injector.get(TranslationService)))
+        logging.info({ event: 'ai.busy_today', message: req.url.split('?')[0] })
         return throwError(() => err)
       }
 
