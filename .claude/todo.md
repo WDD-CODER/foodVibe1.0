@@ -640,3 +640,14 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A6: The day page has a route and a tab chip
 - [ ] A7: Hebrew strings, folder map and registries
 - [ ] A8: Two browser checks
+
+### Plan 852 — Staff assignment per event: who works the event, and when to show up
+
+- [ ] A1: The shared shapes know a crew list and treat it as an owner-only field
+- [ ] A2: The crew maths and the schedule text live in one tested helper
+- [ ] A3: The editor's money form carries the crew
+- [ ] A4: The crew panel lets the owner add, edit and remove people
+- [ ] A5: The panel shows planned versus assigned and feeds the labour lines
+- [ ] A6: The panel sends each person their schedule
+- [ ] A7: The editor shows the panel to the owner only
+- [ ] A8: The server test, dictionary keys and the UI spec
