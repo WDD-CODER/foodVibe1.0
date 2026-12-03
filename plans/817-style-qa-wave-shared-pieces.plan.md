@@ -221,12 +221,15 @@ the old small size (e.g. `list-row-checkbox.component.spec.ts:36`) to the new �
   Real literals left in the in-scope shared pieces: rating-stars `#a0833f` fallbacks removed (the token exists);
   custom-select / form-field font sizes 0.875rem / 0.8125rem → `--fs-base` / `--fs-sm` (same values).
 - A2: `a.c-chip, a[class*='c-chip--'] { text-decoration: none }` appended to styles.scss (tab chips, cook mode chips,
-  requests filters are all `<a class="c-chip c-chip--tab">`). Custom select inside `.c-form-page` or `app-form-field`
-  takes the `.c-input` look (muted fill, no border until hover/focus) — equipment/product/supplier forms and the
-  equipment inline edit. `e2e/ui/817-1.spec.ts` written, not run (no app here).
+  requests filters are all `<a class="c-chip c-chip--tab">`). One field look: `app-form-field` sets `--field-fill`,
+  `--field-edge`, `--field-pad-block` (the `.c-input` look at rest) and the custom select trigger reads them, falling
+  back to its outlined look elsewhere (no page or component reaches into another's styles; kit-checks ok). Covers the
+  equipment form, the equipment inline edit and every other form built from `app-form-field`.
+  `e2e/ui/817-1.spec.ts` written, not run (no app here).
 - A3: list shell at phone width — `.table-area` scrolls sideways inside the card (`overflow-x: auto`) and its pinned
-  top pins to the card; desktop/tablet unchanged (plan 346 spec still passes). Row checkbox control ≥24×24 px (in px:
-  the phone root is 15px; outside the layer); a native checkbox ignores padding, so the drawn box stays small inside it.
+  top pins to the card; desktop/tablet unchanged (plan 346 spec still passes). Row checkbox: the `role="button"` control
+  gets padding around the drawn box so it is ≥24×24 px (in px: the phone root is 15px; outside the layer); the box
+  keeps its size (a native checkbox ignores its own padding in Chrome — measured 13.125px).
   Rating stars you can press ≥24×24 px; read-only stars stay compact. Specs: list-row-checkbox (new case), new
   rating-stars spec → focused karma run 36 SUCCESS.
 - A4 (not ticked): recipe header — desktop `.center-controls` is two equal tracks; yield dock + labels share row 2,
