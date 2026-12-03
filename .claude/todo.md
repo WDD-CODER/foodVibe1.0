@@ -491,3 +491,15 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A4: Let the allergen resolver work on a list of ingredient lines
 - [ ] A5: Show the rolled-up allergens in the builder
 - [ ] A6: Add the Hebrew texts and the map entry
+
+### Plan 838 — Guests' dietary needs on an event: allergies, vegetarian, vegan, kosher
+
+- [ ] A1: One stored shape for the guests' needs so server and browser agree
+- [ ] A2: A route that saves the whole list
+- [ ] A3: The route's tests
+- [ ] A4: The browser call
+- [ ] A5: The pure helpers
+- [ ] A6: The card on the event page
+- [ ] A7: Mount the card
+- [ ] A8: Print the needs on the prep sheets
+- [ ] A9: The words and one browser check
