@@ -581,3 +581,15 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A8: Add the Hebrew texts
 - [ ] A9: Register the new pieces
 - [ ] A10: One browser check
+
+### Plan 847 — Supplier terms in ordering: minimum order, next delivery day and "order by" date
+
+- [ ] A1: Compute a supplier's delivery and order-by dates in one pure file
+- [ ] A2: Check a card against the supplier's minimum
+- [ ] A3: Test the date and minimum rules
+- [ ] A4: Show the terms on each supplier card
+- [ ] A5: Draw the hints
+- [ ] A6: Test the sheet
+- [ ] A7: Add the Hebrew texts
+- [ ] A8: Register the new util
+- [ ] A9: One browser check
