@@ -16,7 +16,7 @@ Facts found in the code (`origin/orch/pilot-w2`): `eventDate` is an ISO `yyyy-mm
 
 **Primary:** the chef sets a start and a serve time on an event, and opens one page that shows the month or the week of events in time order and flags days with two live events.
 
-- [auto] `cd server && npx vitest run test/event-time-schema.test.js` → all tests pass (the schema accepts `19:30` and an empty string, refuses `25:00` and `7:30`, and a saved event reads its times back).
+- [auto] `pnpm run test:server` → exit 0, and every test in `server/test/event-time-schema.test.js` passes (the schema accepts `19:30` and an empty string, refuses `25:00` and `7:30`, and a saved event reads its times back).
 - [auto] `pnpm run test:ci` → exit 0, including the new `src/app/pages/events-calendar/event-calendar.util.spec.ts`.
 - [auto] `pnpm run build` → exit 0
 - [auto] `pnpm run lint:icons` → exit 0
