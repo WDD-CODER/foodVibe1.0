@@ -674,3 +674,11 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A6: Add the Hebrew texts
 - [ ] A7: Register the new util
 - [ ] A8: One browser check
+
+### Plan 844 — Price update from an invoice: VAT netting, invoice unit shown, and a trace for hand-typed prices
+
+- [ ] A1: Add the VAT rule
+- [ ] A2: Allow a hand-typed source in the history
+- [ ] A3: Write history for hand-typed prices
+- [ ] A4: Net VAT and show the invoice unit in the import preview
+- [ ] A5: Add the texts, the server tests and the maps
