@@ -88,6 +88,7 @@ docs/brain/component-families.md
 scripts/test/styleqa-colour-token.test.mjs
 src/app/appRoot/app.component.spec.ts
 src/app/pages/dashboard/dashboard.page.spec.ts
+src/app/pages/inventory/components/inventory-prod
 ```
 
 ## Read Scope
