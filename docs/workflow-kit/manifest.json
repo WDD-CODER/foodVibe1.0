@@ -5776,6 +5776,16 @@
       "notes": "Plan 814: the backup workflow runs only actions/* steps and enables Corepack after setup-node."
     },
     {
+      "path": "scripts/test/uptime-workflow.test.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [
+        ".github/workflows/uptime.yml"
+      ],
+      "notes": "Plan 822: the uptime workflow has one hourly schedule, three jobs, a 26-hour backup-age check and only actions/* steps."
+    },
+    {
       "path": ".claude/agents/skill-judge.md",
       "tier": "project",
       "action": "stay",
