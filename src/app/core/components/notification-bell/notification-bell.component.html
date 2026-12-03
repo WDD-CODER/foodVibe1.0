@@ -38,7 +38,7 @@
       @if (rows_().length === 0) {
         <p class="bell__empty" data-testid="notification-empty">{{ 'alerts_empty' | translatePipe }}</p>
       } @else {
-        <ul class="bell__list">
+        <ul class="bell__list c-scroll-area" appScrollIndicators>
           @for (row of rows_(); track row._id) {
             <li>
               <button

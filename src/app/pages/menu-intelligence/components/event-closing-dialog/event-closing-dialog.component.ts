@@ -1,3 +1,4 @@
+import { ScrollIndicatorsDirective } from 'src/app/core/directives/scroll-indicators.directive'
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input, output, signal } from '@angular/core'
 import { firstValueFrom } from 'rxjs'
 import { LucideAngularModule } from 'lucide-angular'
@@ -49,6 +50,7 @@ export interface ClosingRowView {
   selector: 'app-event-closing-dialog',
   standalone: true,
   imports: [
+    ScrollIndicatorsDirective,
     TooltipDirective,
     NumberBoxDirective,
     LucideAngularModule,

@@ -28,7 +28,7 @@
   min-inline-size: 0;
   max-block-size: 60vh;
 
-  overflow: auto;
+  overflow-x: auto;
   scrollbar-width: none;
 
   @media (min-width: $break-desktop-min) {

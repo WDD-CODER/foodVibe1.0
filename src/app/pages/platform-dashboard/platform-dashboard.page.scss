@@ -178,7 +178,6 @@
     .fda-body:has(> .pbd-top) {
       block-size: min(60dvh, 34rem);
       min-inline-size: 0;
-      overflow-y: auto;
       scrollbar-gutter: stable;
     }
 
@@ -221,7 +220,6 @@
 
     .pbd-history__body {
       max-block-size: 40vh;
-      overflow-y: auto;
     }
 
     .pbd-history__list {

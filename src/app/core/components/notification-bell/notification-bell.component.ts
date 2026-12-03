@@ -1,3 +1,4 @@
+import { ScrollIndicatorsDirective } from 'src/app/core/directives/scroll-indicators.directive'
 import {
   ChangeDetectionStrategy,
   Component,
@@ -28,7 +29,7 @@ import { UserService } from '@services/user.service'
 @Component({
   selector: 'app-notification-bell',
   standalone: true,
-  imports: [LucideAngularModule, TranslatePipe, DatePipe, TooltipDirective],
+  imports: [ScrollIndicatorsDirective, LucideAngularModule, TranslatePipe, DatePipe, TooltipDirective],
   templateUrl: './notification-bell.component.html',
   styleUrl: './notification-bell.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

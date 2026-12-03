@@ -3163,6 +3163,20 @@ input[type='number']::-webkit-outer-spin-button {
   }
 }
 
+/* A block that carries .c-scroll-area + appScrollIndicators itself (no app-scroll-area wrapper, so no arrow):
+   its edge fades out while there is more to see in that direction (plan 816). */
+.c-scroll-area:not(.scroll-area).can-scroll-down:not(.can-scroll-up) {
+  mask-image: linear-gradient(to bottom, black calc(100% - 1.5rem), transparent);
+}
+
+.c-scroll-area:not(.scroll-area).can-scroll-up:not(.can-scroll-down) {
+  mask-image: linear-gradient(to top, black calc(100% - 1.5rem), transparent);
+}
+
+.c-scroll-area:not(.scroll-area).can-scroll-up.can-scroll-down {
+  mask-image: linear-gradient(to bottom, transparent, black 1.5rem, black calc(100% - 1.5rem), transparent);
+}
+
 /* The user of this engine sets `opacity: 0.8` when its scroll area can scroll in that direction. */
 .c-scroll-arrow {
   position: relative;

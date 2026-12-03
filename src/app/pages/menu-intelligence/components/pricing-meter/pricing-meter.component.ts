@@ -1,3 +1,4 @@
+import { ScrollIndicatorsDirective } from 'src/app/core/directives/scroll-indicators.directive'
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core'
 import { NgTemplateOutlet } from '@angular/common'
 import { ReactiveFormsModule } from '@angular/forms'
@@ -28,6 +29,7 @@ import { NumberBoxDirective } from '@directives/number-box.directive'
   selector: 'app-pricing-meter',
   standalone: true,
   imports: [
+    ScrollIndicatorsDirective,
     NumberBoxDirective,
     SelectOnFocusDirective,
     NgTemplateOutlet,

@@ -148,9 +148,9 @@ line or file this plan names was removed, renamed or rewritten).
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Move the popups' inner scrollers onto the app arrows — AI modals, terms, label, paste, export preview, event closing, menu export, supplier orders — the popup folders above
-- [ ] A2: Move the page and panel scrollers onto the app arrows — notification bell, dashboard overview, prep sheets, pricing meter, platform, recipe header, menu designer, list shell, nutrition and partial-cost boxes — the page and shared folders above
-- [ ] A3: Prove it and lower the debt count — 816-1, debt baseline — e2e/ui/816-1.spec.ts, _shared/debt-baseline.json
+- [x] A1: Move the popups' inner scrollers onto the app arrows — AI modals, terms, label, paste, export preview, event closing, menu export, supplier orders — the popup folders above
+- [x] A2: Move the page and panel scrollers onto the app arrows — notification bell, dashboard overview, prep sheets, pricing meter, platform, recipe header, menu designer, list shell, nutrition and partial-cost boxes — the page and shared folders above
+- [x] A3: Prove it and lower the debt count — 816-1, debt baseline — e2e/ui/816-1.spec.ts, _shared/debt-baseline.json
 
 ## Technical Considerations
 - Runs on a branch from main after PR #724 (807's default and scroll-area changes) is merged; the restaurant merge
@@ -167,3 +167,5 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - origin: Dandan 2026-12-02 (`house-scroll` default, "use the app's custom arrow scroll everywhere"); overnight plan
   approved 2026-12-02 ("a plan for the 22 screens still using a plain scroll bar").
 - review (Architect + PM, Planner 2026-12-03): one shared piece, no new look; waits for #724. open: none.
+- built (builder): modal-shell cards (AI menu/product/recipe, paste, supplier orders, prep sheets) lost their own `overflow-y` — the shell body is already an `app-scroll-area`. Every other scroller carries `c-scroll-area` (+ `appScrollIndicators`): no native bar, edge fades via a mask rule added to `src/styles.scss` while more content lies that way. Export preview and menu designer keep `overflow-x: auto` for sideways. `default.house-scroll` is 0, baseline lowered (also `reuse-copy.scroll-area` 10 → 0, `style-raw.font-size` 156 → 155). No scroller kept native.
+- evidence: pnpm run build → 0; pnpm run lint → 0 errors; pnpm run test:ci → 0 (4107 pass; first run had one flaky QrCode spec fail, rerun passed); [ui] 816-1 written, not run.

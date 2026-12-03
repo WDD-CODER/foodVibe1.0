@@ -27,7 +27,7 @@
         role="dialog"
         [attr.aria-label]="'missing_prices_title' | translatePipe"
       >
-        <div #body class="partial-body">
+        <div #body class="partial-body c-scroll-area" appScrollIndicators>
           <h4 class="partial-title">{{ 'missing_prices_title' | translatePipe }}</h4>
           <ul class="partial-list">
             @for (row of rows_(); track row.key) {
