@@ -10,22 +10,27 @@
       "title": "Restaurant style wave fixes: real list containers, one shared counter, search focus rings, borders, popovers and drag on every screen",
       "branch": "feat/812-restaurant-style-wave-validation",
       "state": "parked",
-      "round": 1,
-      "tier": "judgment",
+      "round": 2,
+      "tier": "build",
       "models": {
         "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-02T23:19:15.383Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-02T23:25:55.692Z"
+        },
+        "judgment builder": {
           "model": "opus",
           "tier": "judgment",
-          "at": "2026-12-02T22:23:54.037Z"
+          "at": "2026-12-02T23:24:18.627Z"
         },
         "builder fix": {
           "model": "sonnet",
           "tier": "build",
-          "at": "2026-12-02T22:49:47.570Z"
-        },
-        "reviewer": {
-          "model": "sonnet",
-          "at": "2026-12-02T23:17:04.385Z"
+          "at": "2026-12-02T23:26:09.535Z"
         }
       },
       "humanItems": [
@@ -165,6 +170,86 @@
           "at": "2026-12-02T23:17:25.446Z",
           "state": "parked",
           "round": 1
+        },
+        {
+          "at": "2026-12-02T23:19:14.942Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T23:19:15.386Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T23:19:57.679Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T23:23:29.912Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-02T23:23:45.139Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-02T23:24:07.249Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-02T23:24:18.316Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-02T23:24:18.630Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-02T23:25:43.349Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T23:25:55.695Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T23:26:09.037Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T23:26:09.293Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-02T23:26:09.540Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-02T23:29:25.051Z",
+          "state": "parked",
+          "round": 2
+        },
+        {
+          "at": "2026-12-02T23:31:15.988Z",
+          "state": "parked",
+          "round": 1
+        },
+        {
+          "at": "2026-12-02T23:31:18.868Z",
+          "state": "parked",
+          "round": 2
         }
       ],
       "earlier": [
@@ -233,95 +318,201 @@
           "round": 0,
           "tier": "build",
           "models": {}
-        }
-      ],
-      "escalations": [
+        },
         {
-          "step": "resumed after: asking 812-1: same reason twice: gate: pnpm run test:ci",
-          "check": "(not given)"
+          "nnn": "812",
+          "title": "Restaurant style wave fixes: real list containers, one shared counter, search focus rings, borders, popovers and drag on every screen",
+          "branch": "feat/812-restaurant-style-wave-validation",
+          "state": "parked",
+          "round": 1,
+          "tier": "judgment",
+          "models": {
+            "builder": {
+              "model": "opus",
+              "tier": "judgment",
+              "at": "2026-12-02T22:23:54.037Z"
+            },
+            "builder fix": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-02T22:49:47.570Z"
+            },
+            "reviewer": {
+              "model": "sonnet",
+              "at": "2026-12-02T23:17:04.385Z"
+            }
+          },
+          "escalations": [
+            {
+              "step": "resumed after: asking 812-1: same reason twice: gate: pnpm run test:ci",
+              "check": "(not given)"
+            }
+          ],
+          "replan": "no — (not given)",
+          "tiers": [
+            "build",
+            "judgment",
+            "build",
+            "judgment"
+          ],
+          "freeDiskGb": 2.6,
+          "sha": "623e8e0d3f56df4c86e0f12e111a574b8c2a4cd0",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 984.9,
+              "tokens": {
+                "input": 147725,
+                "output": 3376
+              },
+              "exit": 0
+            },
+            {
+              "stage": "builder fix",
+              "model": "sonnet",
+              "seconds": 929.1,
+              "tokens": {
+                "input": 538460,
+                "output": 7120
+              },
+              "exit": 0
+            },
+            {
+              "stage": "builder",
+              "model": "opus",
+              "seconds": 2881.4,
+              "tokens": {
+                "input": 4457276,
+                "output": 22503
+              },
+              "exit": 0
+            },
+            {
+              "stage": "reviewer",
+              "model": "sonnet",
+              "seconds": 16.4,
+              "tokens": {
+                "input": 41858,
+                "output": 1677
+              },
+              "exit": 0
+            }
+          ],
+          "roundCauses": [
+            "round 1: gate: pnpm run test:ci"
+          ],
+          "uiCards": [
+            {
+              "card": "`e2e/ui/812-1.spec.ts`: `/requests`, `/inbox`, `/settings` (team), `/menu-library` → each list's rows are inside",
+              "status": "unchecked",
+              "via": "none",
+              "page": "",
+              "screenshots": [],
+              "round": 1
+            },
+            {
+              "card": "`e2e/ui/812-2.spec.ts`: recipe search input focused → the input's computed `outline-style` is `none` and its",
+              "status": "unchecked",
+              "via": "none",
+              "page": "",
+              "screenshots": [],
+              "round": 1
+            },
+            {
+              "card": "`e2e/ui/812-3.spec.ts`: a recipe with two ingredients at 768 px → drag the second row above the first with the",
+              "status": "unchecked",
+              "via": "none",
+              "page": "",
+              "screenshots": [],
+              "round": 1
+            }
+          ],
+          "reason": "the plan stopped with an error: EPERM, Permission denied: \\\\?\\C:\\coding projects\\Cursor\\foodvibe1.0-orch-review-rs-polish-812 '\\\\?\\C:\\coding projects\\Cursor\\foodvibe1.0-orch-review-rs-polish-812'"
         }
       ],
-      "replan": "no — (not given)",
       "tiers": [
         "build",
         "judgment",
         "build",
-        "judgment"
+        "judgment",
+        "build"
       ],
-      "freeDiskGb": 2.6,
-      "sha": "623e8e0d3f56df4c86e0f12e111a574b8c2a4cd0",
+      "freeDiskGb": 3,
+      "sha": "d0b2b89c9e63c1c4222609bbfeb96b9b754ea8df",
       "calls": [
         {
           "stage": "builder",
           "model": "sonnet",
-          "seconds": 984.9,
+          "seconds": 38.5,
           "tokens": {
-            "input": 147725,
-            "output": 3376
-          },
-          "exit": 0
-        },
-        {
-          "stage": "builder fix",
-          "model": "sonnet",
-          "seconds": 929.1,
-          "tokens": {
-            "input": 538460,
-            "output": 7120
-          },
-          "exit": 0
-        },
-        {
-          "stage": "builder",
-          "model": "opus",
-          "seconds": 2881.4,
-          "tokens": {
-            "input": 4457276,
-            "output": 22503
+            "input": 93700,
+            "output": 1729
           },
           "exit": 0
         },
         {
           "stage": "reviewer",
           "model": "sonnet",
-          "seconds": 16.4,
+          "seconds": 18.8,
           "tokens": {
-            "input": 41858,
-            "output": 1677
+            "input": 86534,
+            "output": 2056
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 10.4,
+          "tokens": {
+            "input": 46953,
+            "output": 596
+          },
+          "exit": 0
+        },
+        {
+          "stage": "judgment builder",
+          "model": "opus",
+          "seconds": 305.9,
+          "tokens": {
+            "input": 2487423,
+            "output": 19825
+          },
+          "exit": 0
+        },
+        {
+          "stage": "builder fix",
+          "model": "sonnet",
+          "seconds": 306,
+          "tokens": {
+            "input": 2766109,
+            "output": 19209
           },
           "exit": 0
         }
       ],
       "roundCauses": [
-        "round 1: gate: pnpm run test:ci"
+        "round 2: review STOP: major src/app/pages/frontdesk/assistant/components/settings-table/settings-table.component.spec.ts:19 weakened test: hoverTip now retries up to 4 times and polls up to 2 s more; major src/app/shared/partial-cost-badge/partial-cost-badge.component.spec.ts:18 weakened",
+        "round 1: review STOP: major plan.md:1 done-when: the diff contains no change at all",
+        "round 2: builder blocked: The worktree C:/coding projects/Cursor/foodVibe1.0-orch-rs-polish-812 is no longer a git repository (git status -> fatal: not a git repository). The plan branch was parked by park/rs-polish-812 and origin/feat/812-restaurant-style-wave-validation advanced to 313c"
       ],
-      "uiCards": [
+      "escalations": [
         {
-          "card": "`e2e/ui/812-1.spec.ts`: `/requests`, `/inbox`, `/settings` (team), `/menu-library` → each list's rows are inside",
-          "status": "unchecked",
-          "via": "none",
-          "page": "",
-          "screenshots": [],
-          "round": 1
-        },
-        {
-          "card": "`e2e/ui/812-2.spec.ts`: recipe search input focused → the input's computed `outline-style` is `none` and its",
-          "status": "unchecked",
-          "via": "none",
-          "page": "",
-          "screenshots": [],
-          "round": 1
-        },
-        {
-          "card": "`e2e/ui/812-3.spec.ts`: a recipe with two ingredients at 768 px → drag the second row above the first with the",
-          "status": "unchecked",
-          "via": "none",
-          "page": "",
-          "screenshots": [],
-          "round": 1
+          "step": "round 2",
+          "check": "review"
         }
       ],
-      "reason": "the plan stopped with an error: EPERM, Permission denied: \\\\?\\C:\\coding projects\\Cursor\\foodvibe1.0-orch-review-rs-polish-812 '\\\\?\\C:\\coding projects\\Cursor\\foodvibe1.0-orch-review-rs-polish-812'"
+      "replan": "no — the builder gave no planChange",
+      "resetToBase": "aca9dc3658014fa2b096e1f4b5719fb01ababd7a",
+      "resetFrom": "d0b2b89c9e63c1c4222609bbfeb96b9b754ea8df",
+      "reason": "hand-off file: handoff --reset-base: no common base of feat/812-restaurant-style-wave-validation and origin/orch/rs-polish in C:\\coding projects\\Cursor\\foodVibe1.0-orch-rs-polish-812",
+      "parkBranch": "park/rs-polish-812",
+      "park": {
+        "at": "2026-12-02T23:31:31.156Z",
+        "reason": "hand-off file: handoff --reset-base: no common base of feat/812-restaurant-style-wave-validation and origin/orch/rs-polish in C:\\coding projects\\Cursor\\foodVibe1.0-orch-rs-polish-812",
+        "branch": "park/rs-polish-812"
+      }
     }
   },
   "notes": [
@@ -414,12 +605,47 @@
       "at": "2026-12-02T23:12:03.984Z",
       "plan": "812",
       "text": "[ui] `e2e/ui/812-3.spec.ts`: a recipe with two ingredients at 768 px → drag the second row above the first with the: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-02T23:19:54.141Z",
+      "plan": "812",
+      "text": "builder left undone (round 0): requests, inbox, settings and dashboard lists sit in the shared c-list container, not in app-list-shell as the plan's Done-when asks; their rows have actions and answers; The export-preview chip popup width fix could not be reproduced without a browser; the Human checks it; e2e/ui/812-1, 812-2 and 8"
+    },
+    {
+      "at": "2026-12-02T23:20:00.663Z",
+      "plan": "812",
+      "text": "GATE: cached pnpm run test:ci — passed on the same files in plan 812"
+    },
+    {
+      "at": "2026-12-02T23:24:17.985Z",
+      "plan": "812",
+      "text": "escalated to a fresh judgment-tier builder (round 2): review STOP: major src/app/pages/frontdesk/assistant/components/settings-table/settings-table.component.spec.ts:19 weakened test: hoverTip now retries up to 4 times and polls up to 2 s more; major src/app/shared/partial-cost-badge/partial-cost-badge.component.spec.ts:18 weakened test: flush wait widened from one"
+    },
+    {
+      "at": "2026-12-02T23:29:24.743Z",
+      "plan": "812",
+      "text": "builder left undone (round 2): A1–A6: none committed. Two builders are working in one worktree.; A2 (re-done, then reverted to leave the folder to the other process): the waitlist's quoted-minutes text input becomes app-counter (min 0, max quotedMax, integerOnly; 0 = no quote). The spec emits the counter's valueChange(15) and exp"
+    },
+    {
+      "at": "2026-12-02T23:31:15.750Z",
+      "plan": "812",
+      "text": "builder left undone (round 1): A1: requests, inbox, settings and dashboard lists into app-list-shell, plus the empty-state centring (list-shell .table-body empty-state rule written, unverified). The row redesign was not started: the request card holds the edit form, the day strip and the actions, so turning it into one list row n"
+    },
+    {
+      "at": "2026-12-02T23:31:29.293Z",
+      "plan": "812",
+      "text": "the folder foodVibe1.0-orch-rs-polish-812 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-02T23:31:45.979Z",
+      "plan": "812",
+      "text": "parked: no folder — nothing to save"
     }
   ],
-  "attempts": 2,
+  "attempts": 3,
   "phase": "finished",
-  "freeDiskGb": 2.6,
-  "updatedAt": "2026-12-02T23:17:31.015Z",
+  "freeDiskGb": 3,
+  "updatedAt": "2026-12-02T23:31:48.800Z",
   "selfDecided": [
     {
       "plan": "812",
@@ -477,7 +703,46 @@
       "confidence": null,
       "rec": "",
       "why": ""
+    },
+    {
+      "id": "D4",
+      "plan": "812",
+      "type": "behaviour",
+      "text": "behaviour: requests, inbox, settings and dashboard rows use the shared c-list container (c-list-row) instead of the app-list-shell table layout, because their rows hold actions and answers — reverse: move those rows into app-list-shell",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D5",
+      "plan": "812",
+      "type": "behaviour",
+      "text": "behaviour: pinned the partial-cost popup width to min(352px, viewport − 32px) on non-phone screens before measuring it (the root cause was not reproduced) — reverse: remove the inlineSize line in place_()",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D6",
+      "plan": "812",
+      "type": "seen",
+      "text": "seen: src/app/shared/version-history-panel/version-history-panel.component.html:3 — the panel carries its own «היסטוריה» title and glass box inside the modal shell, which causes the double title on /trash; the fix would belong in the shared panel (out of scope)",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
     }
   ],
-  "finishedAt": "2026-12-02T23:17:31.012Z"
+  "finishedAt": "2026-12-02T23:31:48.799Z"
 }

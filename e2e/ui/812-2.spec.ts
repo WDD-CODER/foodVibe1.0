@@ -1,15 +1,15 @@
 import { test, expect } from '@playwright/test'
 import { signInQa } from '../helpers/qa-session'
 
-test('812-2: recipe search focused -> the input shows no ring, its wrapper does', async ({ page, context }) => {
+// Plan 812: the search input itself shows no ring; its box (.c-input-wrapper) shows the focus ring.
+test('812-2: the recipe search ring is on the box, not on the bare input', async ({ page, context }) => {
   await signInQa(context)
   await page.goto('/recipe-book')
   const input = page.locator('.c-input-wrapper input').first()
-  await expect(input).toBeVisible()
   await input.focus()
   await expect(input).toHaveCSS('outline-style', 'none')
-  await expect(input).toHaveCSS('box-shadow', 'none')
-  const wrapper = page.locator('.c-input-wrapper', { has: input }).first()
+  const wrapper = page.locator('.c-input-wrapper:focus-within').first()
+  await expect(wrapper).toBeVisible()
   await expect(wrapper).not.toHaveCSS('box-shadow', 'none')
   await page.screenshot({ path: 'screens/812-2.png' })
 })

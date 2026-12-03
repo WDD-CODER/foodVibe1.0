@@ -30,21 +30,4 @@
     display: block;
     margin-block-end: var(--space-1);
   }
-
-  /* Plan 812: the history popup shows the modal's one title and the cards directly — the panel's own
-     outer container (glass box, border, shadow) and its second title are dropped. */
-  :host ::ng-deep .version-history-panel {
-    min-inline-size: 0;
-    max-inline-size: none;
-    padding: 0;
-    background: transparent;
-    border: none;
-    border-radius: 0;
-    box-shadow: none;
-    backdrop-filter: none;
-  }
-
-  :host ::ng-deep .version-history-panel .panel-header h3 {
-    display: none;
-  }
 }

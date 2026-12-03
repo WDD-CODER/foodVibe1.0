@@ -632,20 +632,14 @@ textarea.c-input {
     font-size: 0.875rem;
     color: var(--color-text-main);
 
+    &:focus-visible {
+      outline: none;
+    }
+
     &::placeholder {
       color: var(--color-text-muted-light);
     }
   }
-}
-
-/* Plan 812: a search/field input inside a wrapper shows no ring of its own; the wrapper's :focus-within ring is the one ring. */
-.c-input-wrapper input:is(:focus, :focus-visible),
-.c-input-wrapper input.c-input:is(:focus, :focus-visible) {
-  background: transparent;
-  border-color: transparent;
-  outline: none;
-  box-shadow: none;
-  animation: none;
 }
 
 /* ---- Engine: Field-level validation error text ---- */
@@ -2064,6 +2058,13 @@ body.kb-open {
   }
 }
 
+/* Plan 812: the ring belongs to the box around a search input, never to the bare input. */
+.c-picker-search-row:focus-within {
+  border-radius: var(--radius-md);
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
 /* Plan 437: while prep sheets are open, print only them */
 @media print {
   body.prep-sheets-open *:not(:has(app-prep-sheets)):not(app-prep-sheets):not(app-prep-sheets *) {
@@ -3454,4 +3455,23 @@ body.kb-open .c-modal-card {
 .c-note {
   color: var(--color-text-muted);
   font-size: var(--fs-base);
+}
+
+/* ── Trash history popup (plan 812) ──
+   The popup (app-modal-shell) already carries the «היסטוריה» title and the box, so the shared history panel drops its
+   own title row and outer container there: one title, the version cards directly. */
+.trash-history .version-history-panel {
+  min-inline-size: 0;
+  max-inline-size: none;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.trash-history .version-history-panel .panel-header {
+  display: none;
 }

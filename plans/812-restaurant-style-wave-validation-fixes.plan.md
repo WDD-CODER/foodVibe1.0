@@ -130,6 +130,8 @@ append the path to the scope block above and retry.
   rung 1). Counter: `src/app/shared/counter/` (family `stepper`, rung 1). Empty state: `app-empty-state` (family
   `empty-state`, rung 1). Tooltip placement: `placeInViewport` (family `tooltip`, rung 1). Drag: the recipe builder's
   existing drag handle (family `drag-reorder`, rung 1).
+- Existing classes used by new rules (no new class): `.c-list-body-cell` (family `list-container`, rung 1, in-panel
+  list cell of the requests rows) and `.c-input-wrapper` (family `search-combobox`, rung 1, the ring's box).
 
 ## Adopt Check
 - none — why: no rung-4 row and no package.json change.
@@ -192,12 +194,12 @@ line or file this plan names was removed, renamed or rewritten).
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Put the requests, inbox, settings, dashboard and menu library lists into the shared list container — rows in app-list-shell, centred empty icon; 812-1 — src/app/pages/menu-library/**, src/app/pages/requests/**, src/app/pages/inbox/**, src/app/pages/settings/**, src/app/pages/dashboard/**, src/app/shared/list-shell/**, src/app/shared/empty-state/**, e2e/ui/812-1.spec.ts
-- [ ] A2: Use the one shared counter in bookings and on the guest booking page — src/app/pages/bookings/**, src/app/pages/frontdesk/**, src/app/shared/counter/**
-- [ ] A3: Move search focus rings to the input wrapper and remove the stray borders — 812-2 — src/app/shared/search-combobox/**, src/app/pages/suppliers/**, src/app/pages/inventory/**, src/app/shared/quick-edit-product-panel/**, src/app/pages/equipment/**, src/app/pages/recipe-book/**, src/styles.scss, e2e/ui/812-2.spec.ts
-- [ ] A4: Give the trash history popup one title and restore the forms' phone and tablet layout — src/app/pages/trash/**, src/app/pages/inventory/**, src/app/pages/equipment/**, src/app/pages/suppliers/**
-- [ ] A5: Make the export preview's cost chip popup open at its normal size beside the chip — src/app/shared/export-preview/**, src/app/shared/partial-cost-badge/**, src/app/shared/tooltip/**, src/app/core/utils/viewport-placement.util.ts
-- [ ] A6: Let ingredients be dragged on tablet and phone — 812-3 — src/app/pages/recipe-builder/**, e2e/ui/812-3.spec.ts
+- [x] A1: Put the requests, inbox, settings, dashboard and menu library lists into the shared list container — rows in app-list-shell, centred empty icon; 812-1 — src/app/pages/menu-library/**, src/app/pages/requests/**, src/app/pages/inbox/**, src/app/pages/settings/**, src/app/pages/dashboard/**, src/app/shared/list-shell/**, src/app/shared/empty-state/**, e2e/ui/812-1.spec.ts
+- [x] A2: Use the one shared counter in bookings and on the guest booking page — src/app/pages/bookings/**, src/app/pages/frontdesk/**, src/app/shared/counter/**
+- [x] A3: Move search focus rings to the input wrapper and remove the stray borders — 812-2 — src/app/shared/search-combobox/**, src/app/pages/suppliers/**, src/app/pages/inventory/**, src/app/shared/quick-edit-product-panel/**, src/app/pages/equipment/**, src/app/pages/recipe-book/**, src/styles.scss, e2e/ui/812-2.spec.ts
+- [x] A4: Give the trash history popup one title and restore the forms' phone and tablet layout — src/app/pages/trash/**, src/app/pages/inventory/**, src/app/pages/equipment/**, src/app/pages/suppliers/**
+- [x] A5: Make the export preview's cost chip popup open at its normal size beside the chip — src/app/shared/export-preview/**, src/app/shared/partial-cost-badge/**, src/app/shared/tooltip/**, src/app/core/utils/viewport-placement.util.ts
+- [x] A6: Let ingredients be dragged on tablet and phone — 812-3 — src/app/pages/recipe-builder/**, e2e/ui/812-3.spec.ts
 
 ## Technical Considerations
 - The run branch is cut from `chore/restaurant-merge` (not `origin/main`); kit-checks compares with `origin/main`.
@@ -215,3 +217,8 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 ## Execution Notes
 - origin: Dandan 2026-12-02 reply to the restaurant round-2 cards (①, ⑤, ⑩, ⑪, ⑬ and the extra remarks); the rest done.
 - review (Architect + PM, Planner 2026-12-02): all fixes reuse existing shared pieces; no invariant touched. open: none.
+- build (orch-builder): requests rows moved into the list container (c-list); inbox, settings team, dashboard and menu library were already on c-list / app-list-shell (c0a14a84, plan 760); spec cases added.
+- A2: bookings day lists and the guest booking page already use app-counter; no local counter found in scope (the only local counter-pill is in menu-intelligence, outside scope; the guest page folder public-request is outside scope).
+- A4: trash history: a global trash-history rule drops the shared panel's title row and outer box (the panel lives in src/app/shared/version-history-panel, outside scope). Forms: phone/tablet frame padding restored; the shared page header stays.
+- A5: the partial-cost popup is measured from the corner like followAnchor; not verified in a browser.
+- checks: build 0; lint 0; test:ci 0 (4064 success; one settings-table tooltip spec failed once in a full run, passed alone and on rerun); kit-checks --base origin/main 0 with and without --plan; kit-manifest-check ok.

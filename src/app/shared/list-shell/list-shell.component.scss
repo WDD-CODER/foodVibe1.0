@@ -235,13 +235,6 @@
     grid-column: 1 / -1;
   }
 
-  // Plan 812: an empty or failed list shows its message across every column, so the icon sits in the middle
-  // of the list area instead of inside the first column's cell.
-  :host ::ng-deep .table-body > app-empty-state,
-  :host ::ng-deep .table-body > .no-results {
-    grid-column: 1 / -1;
-  }
-
   // ─── FILTER PANEL — always in-flow, matches Inventory.dc.html's sticky
   // aside (no overlay/drawer at any width — dc.html:210-211,45-65) ───────
   .filter-panel {

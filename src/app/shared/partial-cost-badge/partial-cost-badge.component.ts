@@ -27,7 +27,6 @@ import { CustomSelectComponent } from 'src/app/shared/custom-select/custom-selec
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 import { isValidQuickPrice, withQuickPrice } from 'src/app/core/utils/quick-price.util'
 import { placeInViewport } from 'src/app/core/utils/viewport-placement.util'
-import { PHONE_QUERY } from '@utils/breakpoints'
 import { SelectOnFocusDirective } from '@directives/select-on-focus.directive'
 import { NumberBoxDirective } from '@directives/number-box.directive'
 
@@ -311,11 +310,11 @@ export class PartialCostBadgeComponent {
   private place_(popover: HTMLElement): void {
     const chip = this.chipRef_()?.nativeElement
     if (!chip) return
+    // Measured uncapped and from the corner (like followAnchor), so neither an old cap nor the screen edge, nor
+    // the paper it sits in, changes its natural size: it opens at its normal tooltip size next to the chip.
     popover.style.maxBlockSize = ''
-    // Plan 812: inside the export preview the box was first measured at an inherited, much wider size and then
-    // shrank. Its width is fixed here, in pixels, before it is measured, so no ancestor (paper, overlay) feeds it.
-    const isPhone = typeof matchMedia === 'function' && matchMedia(PHONE_QUERY).matches
-    popover.style.inlineSize = isPhone ? '' : `${Math.min(352, document.documentElement.clientWidth - 32)}px`
+    popover.style.top = '0px'
+    popover.style.left = '0px'
     const { width, height } = popover.getBoundingClientRect()
     const placed = placeInViewport({
       anchor: chip.getBoundingClientRect(),
