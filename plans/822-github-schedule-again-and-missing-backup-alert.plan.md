@@ -58,6 +58,7 @@ Always allowed regardless of the list below: this plan file itself, its own `.cl
 scripts/test/db-backup-actions.test.mjs
 scripts/test/uptime-workflow.test.mjs
 docs/security-go-live.md
+docs/workflow-kit/manifest.json
 ```
 
 ## Atomic Sub-tasks
