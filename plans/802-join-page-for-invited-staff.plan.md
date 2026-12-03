@@ -120,10 +120,10 @@ Also confirm plan 791 left `GET /api/v1/auth/invite/:token` (answers `{ business
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Record the page pattern for public single-form pages so the next ones look the same — add the `recipe-public-form` section to `docs/agent/house-style.md` with the text in UI/UX Notes — `docs/agent/house-style.md`
-- [ ] A2: Open the join page from the emailed link — append the bare route `join/:token` (lazy-loaded, `data: { bare: true }`, no guard) and list the new page in the folder map — `src/app/app.routes.ts`, `src/app/pages/breadcrumbs.md`
-- [ ] A3: Show the invitation and let the person choose a username and password — `JoinPage` reads the token from the route, loads the preview, shows the states in UI/UX Notes, validates with `validateUsername` / `validatePassword`, checks the two passwords match, hashes with `hashPassword` from `auth-crypto.ts` exactly as sign-up does, calls `UserService.acceptInvite`, and navigates to `/dashboard`; a failure maps `USERNAME_TAKEN` → `username_taken`, `TERMS_NOT_ACCEPTED` → the terms message, `INVITE_INVALID` / `INVITE_EXPIRED` → the matching state, anything else → `server_error`; the page never logs the token — `src/app/pages/join/join.page.ts`, `src/app/pages/join/join.page.html`
-- [ ] A4: Prove the page states with tests and add the Hebrew texts — spec for invalid, expired, mismatch, taken username, success; the dictionary keys in UI/UX Notes (append only); the `[ui]` spec that opens an invalid link signed out and asserts the quoted text — `src/app/pages/join/join.page.spec.ts`, `public/assets/data/dictionary.json`, `e2e/ui/802-1.spec.ts`
+- [x] A1: Record the page pattern for public single-form pages so the next ones look the same — add the `recipe-public-form` section to `docs/agent/house-style.md` with the text in UI/UX Notes — `docs/agent/house-style.md`
+- [x] A2: Open the join page from the emailed link — append the bare route `join/:token` (lazy-loaded, `data: { bare: true }`, no guard) and list the new page in the folder map — `src/app/app.routes.ts`, `src/app/pages/breadcrumbs.md`
+- [x] A3: Show the invitation and let the person choose a username and password — `JoinPage` reads the token from the route, loads the preview, shows the states in UI/UX Notes, validates with `validateUsername` / `validatePassword`, checks the two passwords match, hashes with `hashPassword` from `auth-crypto.ts` exactly as sign-up does, calls `UserService.acceptInvite`, and navigates to `/dashboard`; a failure maps `USERNAME_TAKEN` → `username_taken`, `TERMS_NOT_ACCEPTED` → the terms message, `INVITE_INVALID` / `INVITE_EXPIRED` → the matching state, anything else → `server_error`; the page never logs the token — `src/app/pages/join/join.page.ts`, `src/app/pages/join/join.page.html`
+- [x] A4: Prove the page states with tests and add the Hebrew texts — spec for invalid, expired, mismatch, taken username, success; the dictionary keys in UI/UX Notes (append only); the `[ui]` spec that opens an invalid link signed out and asserts the quoted text — `src/app/pages/join/join.page.spec.ts`, `public/assets/data/dictionary.json`, `e2e/ui/802-1.spec.ts`
 
 ## Technical Considerations
 - Dependencies: plan 791 (routes, `UserService.acceptInvite`); `src/app/core/utils/auth-validation.util.ts`, `src/app/core/utils/auth-crypto.ts`, the sign-up form's terms control in `auth-modal`.
@@ -146,3 +146,6 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 
 ## Execution Notes
 - Program: pilot-readiness wave 1, run 1a. Source: audit-P.md "Gaps the report missed" (no invite flow). Decisions: Human 2026-12-02.
+- Built: pnpm run build → 0; pnpm run lint → 0 errors; pnpm run test:ci → 0, TOTAL 4138 SUCCESS; kit-checks ok; kit-manifest-check ok; breadcrumbs-check clean.
+- `UserService.acceptInvite` hashes the password itself, so the page passes the plain password (same hash as sign-up). The preview call (`GET auth/invite/:token`) is made from the page with HttpClient (UserService is out of scope). No reusable password+confirm piece found from plan 790 (its page hand-rolls both fields), so the two fields are repeated.
+- Submit uses `[appDisabledWhy]` (why_busy) instead of `[disabled]` to avoid new kit tooltip debt.
