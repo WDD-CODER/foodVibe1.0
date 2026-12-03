@@ -663,3 +663,14 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A7: The sheet reads the menu and shows the rent block
 - [ ] A8: The return view
 - [ ] A9: The words and one browser check
+
+### Plan 854 — Take the stock you already have off the order
+
+- [ ] A1: Work out the stock offset in one pure function
+- [ ] A2: Keep zero lines out of the supplier message
+- [ ] A3: Load the stock and adjust the sheet's cards
+- [ ] A4: Show the numbers and the switches on the sheet
+- [ ] A5: Use the same offset in the merged list and the saved order
+- [ ] A6: Add the Hebrew texts
+- [ ] A7: Register the new util
+- [ ] A8: One browser check
