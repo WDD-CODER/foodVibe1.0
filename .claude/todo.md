@@ -351,3 +351,8 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A2: Give every small control a tap area of at least 24 by 24
 - [ ] A3: Make light and muted text readable on its background
 - [ ] A4: Re-measure and lower the debt baseline
+
+### Plan 823 — The QA test account gets the demo business's data, so every UI check runs on real lists, events and suppliers
+
+- [ ] A1: Seed the QA user's own business with the demo data and the missing requests, inbox and notifications
+- [ ] A2: Let UI checks seed the QA data before they run and write down how specs should use it
