@@ -8,6 +8,7 @@ import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.direct
   standalone: true,
   imports: [LucideAngularModule, TranslatePipe, DisabledWhyDirective],
   templateUrl: './empty-state.component.html',
+  styleUrl: './empty-state.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class EmptyStateComponent {

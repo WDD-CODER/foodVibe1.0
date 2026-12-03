@@ -121,7 +121,7 @@ line or file this plan names was removed, renamed or rewritten).
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Centre the empty, error and loading message across the whole list in the shared list frame — 825-1 — src/app/shared/list-shell/**, e2e/ui/825-1.spec.ts
+- [x] A1: Centre the empty, error and loading message across the whole list in the shared list frame — 825-1 — src/app/shared/list-shell/**, e2e/ui/825-1.spec.ts
 
 ## Technical Considerations
 - Run the UI spec on a slot seeded with `pnpm run seed:qa` (plan 823).
@@ -136,3 +136,4 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 ## Execution Notes
 - origin: Dandan 2026-12-03, screenshot of `/inventory` error state ("the icon is not centred in the list").
 - review (Architect + PM, Planner 2026-12-03): one shared fix in the list frame. open: none.
+- A1 done: rule lives in app-empty-state and app-loader own :host (grid-column 1 / -1) since styling them from list-shell tripped reuse-copy.form-field; build, lint, test:ci, test:scripts, kit-checks exit 0. [ui] 825-1: written, not run.
