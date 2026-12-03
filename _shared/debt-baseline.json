@@ -254,7 +254,7 @@
       }
     },
     "reuse-copy.tooltip": {
-      "total": 191,
+      "total": 192,
       "files": {
         "src/app/core/components/acting-banner/acting-banner.component.html": 1,
         "src/app/core/components/auth-modal/auth-modal.component.html": 2,
@@ -294,7 +294,7 @@
         "src/app/pages/metadata-manager/components/logistics-item-manager/logistics-item-manager.component.html": 1,
         "src/app/pages/metadata-manager/components/staff-stages-manager/staff-stages-manager.component.html": 1,
         "src/app/pages/metadata-manager/components/unit-edit-dialog/unit-edit-dialog.component.html": 1,
-        "src/app/pages/metadata-manager/components/user-management/user-management.component.html": 1,
+        "src/app/pages/metadata-manager/components/user-management/user-management.component.html": 2,
         "src/app/pages/monthly-plan/components/fixed-costs-card/fixed-costs-card.component.html": 5,
         "src/app/pages/monthly-plan/components/labour-card/labour-card.component.html": 2,
         "src/app/pages/monthly-plan/components/month-pair/month-pair.component.html": 1,
