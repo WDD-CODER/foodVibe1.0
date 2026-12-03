@@ -8,6 +8,11 @@ test('799-2: the platform admin unticks one module, saves with a reason, and it 
 }) => {
   await signInQa(context)
   await page.goto('/platform')
+  await page.waitForLoadState('networkidle')
+  test.skip(
+    !page.url().includes('/platform'),
+    'QA user is not a platform admin: /platform redirected; run this as the platform admin (set-platform-admin.js on the slot database)'
+  )
   await page.locator('[data-testid="biz-edit"]').first().click({ force: true })
   const dialog = page.locator('[data-testid="biz-dialog"]')
   await expect(dialog).toBeVisible()
