@@ -92,6 +92,10 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Close request (plan 780): ModalShellComponent.requestClose() (a public method on the existing shell). A popup's
   Cancel / X call `shell.requestClose()` (a child component injects the shell optionally); never the close handler
   directly.
+- Body and lists (plan 807): the projected content sits in `app-scroll-area` (arrows, no browser scroll bar); the card
+  grows up to the screen height and never scrolls itself. An open `app-scrollable-dropdown` list lies in the body's
+  flow (no scroll of its own), so it grows the popup instead of hanging outside it. A card class that sets a `gap`
+  keeps its gapped column inside the body. Do not set `overflow` or a `max-block-size` on the card.
 - When: any popup. Render the shell inside the owner's `@if (isOpen)`; never draw `.c-modal-overlay` by hand.
 - Stacking: `[zIndex]` takes a `--z-*` token (`src/styles.scss`, plan 538); `[topLayer]` puts a popup in the browser top layer (the confirm popup uses both, so a question is always in front).
 - Always centred (plan 720): no bottom sheet at any width — the shell has no `sheet` input. Height: never taller than the window (`--modal-max-block`: `dvh`, safe areas, keyboard). Put the content as title → `.c-modal-body` → `.c-modal-actions` straight inside the shell; the body scrolls and the title and actions stay. Content without a `.c-modal-body` makes the whole card scroll. A card that sizes itself through `cardClass` keeps `max-block-size` ≤ `var(--modal-max-block)` and a scrolling part. Guard: `scripts/lib/modal-guard.mjs` (`bottom-sheet`, `top-sheet`, `sheet-binding`, `modal-no-scroll`), run by `scripts/test/style-720.test.mjs`.
@@ -250,6 +254,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
   `src/app/core/services/user-msg.service.ts` (`UserMsgService`), `src/app/core/services/logging.service.ts`
   (`logging.error`). Pattern: `logging.error(...)` + `userMsg.onSet*Msg(translate(key))`.
 - When: any wait, success or error the user must see.
+- Plan 795: `ServerWakingService` (`src/app/core/services/server-waking.service.ts`, a readonly signal `isWaking_`, one health probe at a time) and `app-server-waking-banner` (`src/app/core/components/server-waking-banner/`) tell the user the server is waking up.
 - Also used by `PlatformLogisticsItemsComponent` (`UserMsgService`, plan 532).
 - `app-front-desk-status-banner` (`src/app/shared/front-desk-status-banner/`): the persistent amber notice for a suspended front desk, on the dashboard and `/frontdesk/settings` (plan 557).
 - Plans 705, 706, 708, 710 and 714 added `app-loader` to the bookings page, the front-desk pages (floor plan, simulator, settings, onboarding), the inventory lists and stock count, the platform dashboard panels and the diagnosis pages.
@@ -311,7 +316,8 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Use: `src/app/shared/scroll-area/` · `app-scroll-area`; engines `.c-scroll-area`, `.c-scroll-arrow` in `src/styles.scss`; the arrows follow `appScrollIndicators` (`src/app/core/directives/scroll-indicators.directive.ts`).
 - When: a block outside the list container scrolls on its own and must show there is more above or below.
 - Inputs / variants: `maxBlockSize` (a CSS length; empty = fills its parent).
-- Known copies: `src/app/shared/list-shell/` keeps its own arrows (same look); 9 page `.scss` files still make their own `overflow: auto` area (see `docs/agent/house-style.md`, rule `scroll`).
+- Plan 807: `app-modal-shell` renders every popup's body in `app-scroll-area` (product default `house-scroll`: no browser scroll bar anywhere); the arrows carry their own icon data (`[img]`), so no icon provider is needed.
+- Known copies: `src/app/shared/list-shell/` keeps its own arrows (same look); the `.scss` files with their own `overflow: auto` area are listed under `default.house-scroll` in `_shared/debt-baseline.json` (see `docs/agent/house-style.md`, rule `scroll`).
 
 ### sideways-row — one framed, draggable row of chips, tabs or buttons that scrolls sideways
 
@@ -502,6 +508,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Status: stable
 - Use: `src/app/core/services/http-storage.adapter.ts`; auth header and errors: `src/app/core/interceptors/auth.interceptor.ts`.
 - When: any call to the server API; never a raw `fetch` or a hand-built `/api/v1` URL.
+- Plan 795: serverWakingInterceptor (watches own-backend requests; server-waking.interceptor, `src/app/core/interceptors/server-waking.interceptor.ts`) feeds `ServerWakingService`, beside `authInterceptor`.
 - `WaitlistDataService` (`src/app/core/services/waitlist-data.service.ts`): the five calls of the waiting list (`list`, `add`, `notify`, `seat`, `left`), each returning its result or the server's error code as a code (plan 673).
 - `ConversationDataService` (`src/app/core/services/conversation-data.service.ts`) and `InboxBadgeService` (`src/app/core/services/inbox-badge.service.ts`): the conversations routes (list, open a thread, reply, template, take over, hand back, close; codes returned as codes) and the one pending-conversations number (plan 677); `suggest` and `fixAnswer` call `/api/v1/ai/frontdesk/suggest` and `/fix` (plan 682).
 - `AssistantRunDataService` (`src/app/core/services/assistant-run-data.service.ts`) and `API.assistantRuns`: the paged, filtered list of the assistant's runs and one run, read only (plan 752).
@@ -612,7 +619,8 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Status: stable — plan 617
 - Use: `server/services/ai-cap.js` — `capState`, `monthTokensByBusiness`, `clearCapCache`; checked before the model call
   in `server/services/gemini-client.js`. Plan 736: its per-user twin `server/services/ai-allowance.js` (`reserveAiCall`,
-  `refundAiCall`, `allowanceOf`, `trackAiAllowance`) counts each user's lifetime AI requests at the same point; the
+  `refundAiCall`, `allowanceOf`, `trackAiAllowance`) counts each user's lifetime AI requests at the same point; plan 796 adds the per-business
+  monthly count in the same file (`reserveBusinessCall`, `refundBusinessCall`, `businessAllowanceOf`, `INVOICE_SCAN_FEATURES`); the
   browser reads the 402 `AI_BUDGET_EXHAUSTED` through `aiCapErrorKey` / `isAiBudgetExhausted` (`src/app/core/utils/ai-error.util.ts`).
 - When: a server path calls the model and must refuse once the business has used its monthly cap.
 - Known copies: none.
@@ -1300,4 +1308,60 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Use: `server/scripts/set-platform-admin.js` — an operator script beside `set-front-desk-status.js`: `--target` required, Atlas only with `--confirm-host`, dry run by default and `--write` to apply; it changes one `users` document by `_id` and `--off` undoes it.
 - Pieces: set-platform-admin.js, parseArgs, planChange, applyChange.
 - When: the Human sets or clears the platform admin on a live database (runbook in `docs/security-go-live.md`); never a build step, never a route.
+- Known copies: none.
+
+### legacy-password-hash-count — the one-off script that counts old-format password hashes (plan 788)
+
+- Status: stable — plan 788
+- Use: `server/scripts/count-legacy-password-hashes.js` — a read-only operator script beside `set-platform-admin.js`: `--target` required, Atlas only with `--confirm-host`; it counts `users` still on the old password format and changes nothing.
+- Pieces: count-legacy-password-hashes.js.
+- When: the Human checks whether the legacy format can be rejected (runbook in `docs/security-go-live.md`); never a build step, never a route.
+- Known copies: none.
+
+### backup-crypto — encrypt and decrypt a backup file (plan 793)
+
+- Status: stable — plan 793
+- Use: `server/scripts/lib/backup-crypto.js` — gzip plus AES-256-GCM with a scrypt key, on `node:crypto` and `node:zlib` only.
+- Pieces: backup-crypto.js.
+- When: a script writes or reads an encrypted database backup file; never client-side hashing (`auth-crypto.ts` is a different job).
+- Known copies: none.
+
+### business-slice — pick one business's rows out of loaded backup data (plan 793)
+
+- Status: stable — plan 793
+- Use: `server/scripts/lib/business-slice.js` — a filter over rows already read from a backup file (not an Express request filter like `business-scope.js`).
+- Pieces: business-slice.js.
+- When: a restore needs only one business's rows.
+- Known copies: none.
+
+### business-restore-script — restore one business from a backup (plan 793)
+
+- Status: stable — plan 793
+- Use: `server/scripts/db-restore-business.js` — an operator script: restores one business's rows into a target database (can top up an existing one), built on `server/utils/db-target.js`; `db-restore.js` stays the whole-collection restore into an empty scratch database.
+- Pieces: db-restore-business.js.
+- When: the Human restores one business after data loss; never a build step, never a route.
+- Known copies: none.
+
+### backup-retention — choose which backup generations to keep (plan 793)
+
+- Status: stable — plan 793
+- Use: `server/scripts/lib/backup-retention.js` — a pure function that picks which release tags to prune (the 14 + 8 rule), tested without GitHub.
+- Pieces: backup-retention.js.
+- When: the backup workflow prunes old backup generations.
+- Known copies: none.
+
+### business-exit — export and fully erase one business (plan 800)
+
+- Status: stable — plan 800
+- Use: operator scripts `server/scripts/export-business.js` and `server/scripts/erase-business.js`, both reading `server/scripts/lib/business-data.js` (`BUSINESS_COLLECTIONS`, `businessFilter`, `userKeyedFilter`, `stripSecrets`, `toCsv`, `confirmationMatches`, `resolveOutRoot`); files go through `getFileStore()` in `server/services/file-store.js`.
+- Pieces: business-data.js, export-business.js, erase-business.js.
+- When: a pilot business leaves and asks for its data (terms 12.2) or for erasure (terms 12.3). Run by the platform admin from a terminal; dry run first.
+- Known copies: none.
+
+### server-monitor — one machine-token count for the uptime workflow (plan 794)
+
+- Status: stable — plan 794
+- Use: `server/routes/monitor.js` — `GET /api/v1/monitor/errors?minutes=` behind `X-Monitor-Token` (`MONITOR_TOKEN`, 32+ characters, else 404); returns only `{ windowMinutes, errors }`.
+- Pieces: monitor.js.
+- When: an operator-only number for a scheduled job (`.github/workflows/uptime.yml`); never user data.
 - Known copies: none.

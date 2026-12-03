@@ -5039,6 +5039,14 @@
       "notes": "FoodVibe ADR 0035 (per-employee pay lines are the owner's alone; everyone else gets server-computed totals; INV-1 amended; plan 722)."
     },
     {
+      "path": "docs/brain/decisions/0036-price-is-the-average-unless-a-supplier-is-chosen.md",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "FoodVibe ADR 0036 (costing uses the average of the suppliers unless one is chosen; orders keep the cheapest; plan 805)."
+    },
+    {
       "path": "scripts/decision-log.mjs",
       "tier": "project",
       "action": "stay",
@@ -5716,6 +5724,25 @@
       "params": [],
       "refs": [],
       "notes": "Plan 497: weekly report-only issue \"Stale branches\" (unmerged, no commit for 30+ days); deletes nothing."
+    },
+    {
+      "path": ".github/workflows/uptime.yml",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "Plan 794: pings the live health address every 5 minutes (keeps Render awake), hourly error count; opens or closes a server-alert issue."
+    },
+    {
+      "path": ".github/workflows/db-backup.yml",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [
+        "server/scripts/db-backup.js",
+        "server/scripts/lib/backup-retention.js"
+      ],
+      "notes": "Plan 793: nightly encrypted database backup stored as a release asset in a private backups repo (14 daily + 8 weekly); fails loudly on a missing secret."
     },
     {
       "path": "scripts/ci-scope-check.mjs",

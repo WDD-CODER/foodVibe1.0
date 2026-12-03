@@ -23,6 +23,9 @@
     @if (titleKey(); as key) {
       <h3 [id]="titleId">{{ key | translatePipe }}</h3>
     }
-    <ng-content />
+    <!-- Plan 807: the body scrolls with the app's arrows, never the browser scroll bar; an open list grows it. -->
+    <app-scroll-area class="modal-shell-body" [class.modal-shell-body--column]="isColumnBody_()">
+      <ng-content />
+    </app-scroll-area>
   </div>
 </div>

@@ -8,6 +8,9 @@ export const AI_DEFAULT_ALLOWANCE = 100
 /** The highest allowance a platform admin can give one user. */
 export const AI_ALLOWANCE_MAX = 100000
 
+/** Plan 796: calls per Israel calendar month for a business with no `aiMonthlyCalls` of its own. */
+export const AI_BUSINESS_DEFAULT_MONTHLY_CALLS = 300
+
 /** Body of `PUT /api/v1/admin/users/:userId/ai-allowance` (platform admin only). */
 export const aiAllowanceUpdateSchema = z.object({
   aiAllowance: z.number().int().min(0).max(AI_ALLOWANCE_MAX)

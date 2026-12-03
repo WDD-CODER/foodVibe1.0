@@ -11,7 +11,7 @@ import type { AssistantSetup } from '@models/assistant-run.model'
 import { AssistantEngineService } from '../../assistant-engine.service'
 import type { AdminAssistantSetup } from '../../assistant-engine.util'
 import { SETTING_ROWS } from '../../assistant-settings.data'
-import { TOOLTIP_HOVER_DELAY_MS } from 'src/app/shared/tooltip/tooltip.directive'
+import { TOOLTIP_HOVER_DELAY_MS, TOOLTIP_TAP_QUERY } from 'src/app/shared/tooltip/tooltip.directive'
 import { SettingsTableComponent } from './settings-table.component'
 
 /**
@@ -24,8 +24,19 @@ import { SettingsTableComponent } from './settings-table.component'
 async function hoverTip(target: HTMLElement): Promise<string> {
   target.getBoundingClientRect()
   await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+  // Headless Chrome on Linux can report a touch-only screen; the tooltip then waits for a tap, not a hover.
+  if (!jasmine.isSpy(window.matchMedia)) {
+    const real = window.matchMedia.bind(window)
+    spyOn(window, 'matchMedia').and.callFake((query: string) =>
+      query === TOOLTIP_TAP_QUERY ? ({ matches: false } as MediaQueryList) : real(query)
+    )
+  }
   target.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }))
   await new Promise((resolve) => setTimeout(resolve, TOOLTIP_HOVER_DELAY_MS + 50))
+  // A slow CI machine can show the tooltip later than the delay: wait for it, up to 2 seconds.
+  for (let waited = 0; !document.body.querySelector('.c-tooltip')?.textContent && waited < 2000; waited += 50) {
+    await new Promise((resolve) => setTimeout(resolve, 50))
+  }
   const text = document.body.querySelector('.c-tooltip')?.textContent ?? ''
   target.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }))
   return text

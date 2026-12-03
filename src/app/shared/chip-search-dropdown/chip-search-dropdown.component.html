@@ -1,45 +1,42 @@
-<div
-  class="csd-box"
-  [class.no-chips]="selected().length === 0"
-  (appClickOutside)="onBlurred()"
-  (click)="onBoxClick($event)"
->
-  <div class="csd-chips-and-input">
-    @for (item of selected(); track item) {
-      <span [class]="chipClass()" (click)="remove.emit(item); $event.stopPropagation()">
-        {{ displayFn()(item) }}
-        <lucide-icon name="x" class="icon"></lucide-icon>
-      </span>
-    }
-    <input
-      #searchInput
-      type="text"
-      class="csd-input form-input--no-focus-ring"
-      [id]="instanceId + '-input'"
-      [name]="instanceId"
-      autocomplete="off"
-      autocorrect="off"
-      autocapitalize="off"
-      spellcheck="false"
-      role="combobox"
-      aria-autocomplete="list"
-      [attr.aria-expanded]="shouldShowDropdown_()"
-      [attr.aria-controls]="instanceId + '-listbox'"
-      [attr.aria-activedescendant]="
-        shouldShowDropdown_() && optionCount_() > 0 ? instanceId + '-option-' + highlightIndex_() : null
-      "
-      [value]="searchQuery_()"
-      [style.inline-size.ch]="inputWidthCh_()"
-      (input)="onQueryInput($any($event.target).value)"
-      (focus)="openDropdown()"
-      (keydown)="onInputKeydown($event)"
-      [placeholder]="placeholder()"
-    />
-    <app-input-clear [visible]="!!searchQuery_()" (clear)="onClearSearch()" (click)="$event.stopPropagation()" />
+<!-- Plan 807: the list sits under the box, not inside its border, so it is exactly as wide as the field. -->
+<div (appClickOutside)="onBlurred()">
+  <div class="csd-box" [class.no-chips]="selected().length === 0" (click)="onBoxClick($event)">
+    <div class="csd-chips-and-input">
+      @for (item of selected(); track item) {
+        <span [class]="chipClass()" (click)="remove.emit(item); $event.stopPropagation()">
+          {{ displayFn()(item) }}
+          <lucide-icon name="x" class="icon"></lucide-icon>
+        </span>
+      }
+      <input
+        #searchInput
+        type="text"
+        class="csd-input form-input--no-focus-ring"
+        [id]="inputId() ?? instanceId + '-input'"
+        [name]="instanceId"
+        autocomplete="off"
+        autocorrect="off"
+        autocapitalize="off"
+        spellcheck="false"
+        role="combobox"
+        aria-autocomplete="list"
+        [attr.aria-expanded]="shouldShowDropdown_()"
+        [attr.aria-controls]="instanceId + '-listbox'"
+        [attr.aria-activedescendant]="
+          shouldShowDropdown_() && optionCount_() > 0 ? instanceId + '-option-' + highlightIndex_() : null
+        "
+        [value]="searchQuery_()"
+        (input)="onQueryInput($any($event.target).value)"
+        (focus)="openDropdown()"
+        (keydown)="onInputKeydown($event)"
+        [placeholder]="placeholder()"
+      />
+      <app-input-clear [visible]="!!searchQuery_()" (clear)="onClearSearch()" (click)="$event.stopPropagation()" />
+    </div>
   </div>
 
   @if (shouldShowDropdown_()) {
-    <app-scrollable-dropdown [maxHeight]="200" [id]="instanceId + '-listbox'" role="listbox">
+    <app-scrollable-dropdown [maxHeight]="listMaxHeight_()" [id]="instanceId + '-listbox'" role="listbox">
       @for (opt of filteredOptions_(); track opt; let i = $index) {
         <div
           class="dropdown-item"

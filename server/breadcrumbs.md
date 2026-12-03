@@ -8,6 +8,7 @@
 | `models/entity.model.js` | Generic entity schema: `_id` (string), `entityType`, `data` (Mixed) |
 | `routes/generic.js` | Full CRUD at `/api/v1/data/:type` — mirrors Angular's `StorageService`; plan 724: dish month (`MONTH_CLOSED`, `MONTH_EXISTS`) and alias (`nameKey`, `ALIAS_EXISTS`) rules |
 | `routes/business.js` | The caller's business at `/api/v1/business` (plan 425; owner-only sub-routes arrive with plans 427-431; plan 579: `PUT /logistics-hidden`, the business's hidden logistics questions with their dates; plan 723: the business settings hold the VAT rate `vatRatePct` and the dealer type `dealerType`, kept when an older form saves without them) |
+| `routes/monitor.js` | `GET /api/v1/monitor/errors?minutes=` (plan 794): header `X-Monitor-Token` = `MONITOR_TOKEN` (32+ chars, else 404); returns only `{ windowMinutes, errors }` counted from `app_logs`; read by `.github/workflows/uptime.yml` |
 | `routes/auth.js` | Login, signup, refresh, logout, accept-terms at `/api/v1/auth` — JWT + rate limiting; signup needs the current terms version (plan 584); plan 631: `signAccess` signs the active business from `resolveSession`, `POST /switch-business` |
 | `routes/clients.js` | Client actions at `/api/v1/clients` (plan 551): merge a duplicate into another client, set or clear do-not-contact; the only writer of `mergedInto` and `doNotContact` |
 | `routes/knowledge.js` | `PUT /api/v1/knowledge/approve` (plan 554): bulk-approve the caller business's draft knowledge items in one `updateMany` |
@@ -67,6 +68,12 @@
 | `utils/request-create.js` | `createRequest`, `runQualify` (plan 555): the one request-creation path of the manual route and the public route |
 | `utils/redact-url.js` | `redactUrl` (plan 555): masks a guest's token in a logged URL; used by the pino-http `req` serializer |
 | `scripts/set-front-desk-status.js` | `--slug --status [--target]` (plan 555): sets one profile's status until plan 557's admin switch; prints `FRONT_DESK_STATUS: <slug> <old> → <new>` |
+| `scripts/count-legacy-password-hashes.js` | `--target [--confirm-host] [--db]` (plan 788): read-only; prints `LEGACY_PASSWORD_HASHES: <count>` of users still on the unsalted hash; no names, ids or hashes |
+| `scripts/db-backup.js` (encrypted modes) | Plan 793: `--target --encrypt-to=<file>` writes one `.fvbak` (no plain files, log = counts and sizes only; passphrase from `BACKUP_PASSPHRASE`); `--verify=<file>` decrypts and compares counts with the manifest, no database |
+| `scripts/db-restore-business.js` | `--target --file\|--dir --business --db [--write] [--confirm-host] [--allow-live-db]` (plan 793): restores one business's rows from a backup by `_id` upsert; dry run by default; refuses the live database without `--allow-live-db`; prints counts only |
+| `scripts/lib/backup-crypto.js` | `encryptBundle`, `decryptBundle`, `summaryLine` (plan 793): AES-256-GCM + scrypt, `FVBK1` file, gzip of Extended JSON frames |
+| `scripts/lib/business-slice.js` | `sliceBusiness(collections, businessId)` (plan 793): pure; the rows of one business, skipped collections with a reason |
+| `scripts/lib/backup-retention.js` | `selectReleasesToDelete(tags, { daily, weekly })` (plan 793): pure; CLI reads tags on stdin, prints those to delete (14 daily, 8 weekly) |
 | `scripts/set-platform-admin.js` | `--target --email [--off] [--confirm-host] [--db] [--write]` (plan 737): the only way to set or clear one user's `isPlatformAdmin`; dry run by default; prints `PLATFORM_ADMIN: <userId> <from> → <to>` |
 | `services/ai-usage.js` | The AI ledger (plan 566): `recordAiUsage` (one `aiUsage` row per Gemini call, fire-and-forget), `estimateCostUsd`, `aggregateAiUsage`, `trackAiOutcome`, `markAiUsageRejected` (plan 580: marks refused answers) |
 | `services/file-store.js` | The private file store (plan 619, C-FILES): `putPrivateFile`, `keepStoredFile`, `signedFileUrl`, `deleteStoredFile`, `readUploadedFile`, `setFileStoreForTests`, `createMemoryFileStore`; only writer of `storedFiles` |
@@ -91,6 +98,9 @@
 | `services/booking-buttons.js` | `registerBookingButtons` (plan 676): the `CONFIRM` and `CANCEL` taps of the reminder, bound to the conversation's own client; registered by `inbound.js` |
 | `jobs/retention.js` | `purgeRetained(db, businessId, now)` — lazy 24-month delete of final requests and bookings, stored files (voice recordings, abandoned invoice reads) past their `deleteAfter`, 12 months of messages; throttled to once a day per business; run from the generic GET (plan 558) |
 | `scripts/erase-client.js` | Operator script: erase one customer of one business by phone (`planErase`, `runErase`); dry run by default, `--target` required (plan 558) |
+| `scripts/export-business.js` | Operator script: writes one business's data (JSON per collection, clients/requests/bookings CSV, uploaded files, manifest) without secrets to a folder outside the repo (`runExport`; plan 800) |
+| `scripts/erase-business.js` | Operator script: erases a whole business (`planErase`, `runErase`); dry run by default, needs a recent complete export or `--no-export`, typed name, writes `deletions.jsonl` (plan 800) |
+| `scripts/lib/business-data.js` | `BUSINESS_COLLECTIONS`, `filterFor`, `stripSecrets`, `toCsv`, `confirmationMatches`, `resolveOutRoot` (plan 800): the one place that says which rows are one business's and which fields are secret |
 | `scripts/repair-supplier-refs.js` | Plan 649: lists (dry run) or repairs (`--write`) product sources whose supplier is foreign, unknown or empty — map by `_masterId`, by trimmed name, or clear; prices never change; `--target` other than `local` needs `--confirm-remote` |
 | `scripts/seed-demo-business.js` | Fills a local database with one demo catering business (dry run by default; `--write`; local only) |
 | `scripts/ai-eval-frontdesk.js` | Plan 681: the assistant's eval — plays the 30 dialogues of `eval/frontdesk/dialogues/` through `handleInbound` on the `sim` channel and scores what the server wrote; `--dry` validates the files; without it a live run on the real model chain against an in-memory database (`GEMINI_API_KEY`, exit 0 at 26/30, 1 below, 2 no key, 3 daily quota); never in CI |

@@ -22,4 +22,12 @@ describe('plan 536 supplier fields', () => {
     expect(menuEventSchema.safeParse(ev(Array.from({ length: 501 }, (_, i) => move(i)))).success).toBe(false)
     expect(menuEventSchema.safeParse(ev([{ ...move(), extra: 1 }])).success).toBe(false)
   })
+
+  it('accepts the plan 805 price choice (a move from "average")', () => {
+    const ev = stored(menuEventBody({ supplierMoves: [{ productId: 'p1', fromSupplierId: 'average', toSupplierId: 's2' }] }), {
+      _id: 'e1',
+      userId: 'u1'
+    })
+    expect(menuEventSchema.safeParse(ev).success).toBe(true)
+  })
 })

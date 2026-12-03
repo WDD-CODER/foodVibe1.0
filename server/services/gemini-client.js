@@ -21,7 +21,7 @@ const { isAiFeature } = require('../constants/ai-features');
 const { recordAiUsage } = require('./ai-usage');
 const { capState } = require('./ai-cap');
 const { keyFor } = require('./ai-key');
-const { reserveAiCall } = require('./ai-allowance');
+const { reserveAiCall, isRealBusiness } = require('./ai-allowance');
 
 const GEMINI_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta/models';
 
@@ -519,11 +519,14 @@ async function callGemini({
   if (knownReset) {
     return { kind: 'model_exhausted', model, nextModel: firstUsable(candidates, now), resetAt: knownReset.toISOString() };
   }
-  const overBudget = await reserveAllowance(usage, log);
+  const overBudget = await reserveAllowance(usage, log, now);
   if (overBudget) {
     if (meter) recordAiUsage({ usage, model, ok: false, errorCode: 'ai_budget_exhausted', latencyMs: 0, log });
     log.info({ event: 'ai.allowance.refused', feature: usage.feature });
-    return { kind: 'ai_budget_exhausted', model };
+    const scope = usage.allowance?.overScope === 'business' ? 'business' : 'user';
+    return scope === 'business'
+      ? { kind: 'ai_budget_exhausted', model, scope, renewsOn: usage.allowance.renewsOn }
+      : { kind: 'ai_budget_exhausted', model, scope };
   }
 
   // Plan 614: a failure that goes away by itself (Google overloaded or unavailable, a dropped connection) is
@@ -551,16 +554,20 @@ async function callGemini({
  * the request's holder from trackAiAllowance). True only when the user has used it all. A platform admin
  * (`usage.unlimited`) is never counted; a database error or Mongo not connected never blocks AI.
  */
-async function reserveAllowance(usage, log) {
+async function reserveAllowance(usage, log, clock) {
   const userId = usage?.userId;
   if (typeof userId !== 'string' || !userId) return false;
   if (!usage.allowance) return false;
   if (usage.unlimited === true || usage.allowance.reserved) return false;
   if (mongoose.connection.readyState !== 1) return false;
   try {
-    return (await reserveAiCall(mongoose.connection.db, usage.allowance, userId)) === 'over';
+    // Plan 796: a real business is counted per month on the business; an invoice scan is never counted here.
+    const opts = { businessId: usage.businessId, feature: usage.feature, now: clock instanceof Date ? clock.getTime() : Date.now() };
+    return (await reserveAiCall(mongoose.connection.db, usage.allowance, userId, opts)) === 'over';
   } catch {
-    log.warn({ event: 'ai.allowance.check_failed', userId });
+    log.warn(isRealBusiness(usage.businessId)
+      ? { event: 'ai.allowance.check_failed', businessId: usage.businessId }
+      : { event: 'ai.allowance.check_failed', userId });
     return false;
   }
 }

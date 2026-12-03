@@ -5,6 +5,8 @@ import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { ModalShellComponent, ModalShellSize } from './modal-shell.component'
 import { ConfirmModalService } from '@services/confirm-modal.service'
+import { ScrollableDropdownComponent } from '../scrollable-dropdown/scrollable-dropdown.component'
+import { ChevronDown, ChevronUp, LucideAngularModule } from 'lucide-angular'
 
 @Component({
   standalone: true,
@@ -141,25 +143,26 @@ describe('ModalShellComponent', () => {
       await fixture.whenStable()
     }
 
-    it('keeps the heading and the actions in view and scrolls the .c-modal-body', async () => {
-      await show('body')
-      const card = query('.c-modal-card')!.getBoundingClientRect()
-      expect(card.top).toBeGreaterThanOrEqual(0)
-      expect(card.bottom).toBeLessThanOrEqual(window.innerHeight)
-      expect(query('.c-modal-card h3')!.getBoundingClientRect().top).toBeGreaterThanOrEqual(0)
-      expect(query('#tall-actions')!.getBoundingClientRect().bottom).toBeLessThanOrEqual(window.innerHeight)
-      const body = query('#tall-body')!
-      expect(getComputedStyle(body).overflowY).toBe('auto')
-      expect(body.scrollHeight).toBeGreaterThan(body.clientHeight)
-    })
-
-    it('scrolls the whole card when the content has no .c-modal-body', async () => {
-      await show('plain')
+    /* Plan 807 decides how a tall popup scrolls: the card never scrolls, the body (app-scroll-area) does. */
+    const expectFitsAndBodyScrolls = () => {
       const cardEl = query('.c-modal-card')!
       const card = cardEl.getBoundingClientRect()
       expect(card.top).toBeGreaterThanOrEqual(0)
       expect(card.bottom).toBeLessThanOrEqual(window.innerHeight)
-      expect(cardEl.scrollHeight).toBeGreaterThan(cardEl.clientHeight)
+      expect(query('.c-modal-card h3')!.getBoundingClientRect().top).toBeGreaterThanOrEqual(0)
+      expect(cardEl.scrollHeight).toBeLessThanOrEqual(cardEl.clientHeight)
+      const scroller = query('.modal-shell-body .c-scroll-area')!
+      expect(scroller.scrollHeight).toBeGreaterThan(scroller.clientHeight)
+    }
+
+    it('keeps the heading in view and scrolls the body with the app arrows when the content has a .c-modal-body', async () => {
+      await show('body')
+      expectFitsAndBodyScrolls()
+    })
+
+    it('scrolls the body, not the card, when the content has no .c-modal-body', async () => {
+      await show('plain')
+      expectFitsAndBodyScrolls()
     })
   })
 
@@ -372,5 +375,87 @@ describe('ModalShellComponent', () => {
     const overlay = query('.c-modal-overlay')!
     if (typeof overlay.showPopover !== 'function') return pending('popover not supported')
     expect(overlay.matches(':popover-open')).toBeTrue()
+  })
+})
+
+@Component({
+  standalone: true,
+  imports: [ModalShellComponent, ScrollableDropdownComponent],
+  template: `
+    <app-scrollable-dropdown class="outside" [maxHeight]="120">
+      <div class="opt">outside</div>
+    </app-scrollable-dropdown>
+    <app-modal-shell>
+      <input id="field" type="text" />
+      <div style="position: relative">
+        <app-scrollable-dropdown class="inside" [maxHeight]="120">
+          @for (n of options_; track n) {
+            <div class="opt">option {{ n }}</div>
+          }
+        </app-scrollable-dropdown>
+      </div>
+      <div style="block-size: 2000px"></div>
+      <button id="save" type="button">save</button>
+    </app-modal-shell>
+  `
+})
+class ListHostComponent {
+  readonly options_ = Array.from({ length: 60 }, (_, i) => i + 1)
+}
+
+describe('ModalShellComponent — body and lists (plan 807)', () => {
+  let fixture: ComponentFixture<ListHostComponent>
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [ListHostComponent, LucideAngularModule.pick({ ChevronUp, ChevronDown })],
+      providers: [provideHttpClient(), provideHttpClientTesting()]
+    }).compileComponents()
+    fixture = TestBed.createComponent(ListHostComponent)
+    document.body.appendChild(fixture.nativeElement)
+    fixture.detectChanges()
+    await fixture.whenStable()
+  })
+
+  afterEach(() => fixture.nativeElement.remove())
+
+  const el = (selector: string): HTMLElement => fixture.nativeElement.querySelector(selector) as HTMLElement
+
+  it('renders the projected body inside app-scroll-area, which scrolls with no browser scroll bar', () => {
+    const area = el('.c-modal-card > app-scroll-area .c-scroll-area')
+    expect(area).not.toBeNull()
+    expect(area.contains(el('#field'))).toBeTrue()
+    expect(area.contains(el('#save'))).toBeTrue()
+    expect(getComputedStyle(area).scrollbarWidth).toBe('none')
+    expect(getComputedStyle(el('.c-modal-card')).overflowY).toBe('visible')
+  })
+
+  it('keeps the card inside the window: the body scrolls, not the card', () => {
+    const card = el('.c-modal-card').getBoundingClientRect()
+    expect(card.bottom).toBeLessThanOrEqual(window.innerHeight + 1)
+    const area = el('.c-scroll-area')
+    expect(area.scrollHeight).toBeGreaterThan(area.clientHeight)
+  })
+
+  it('caps an open list at five rows and keeps its box inside the body (plan 811)', async () => {
+    const frame = (): Promise<void> => new Promise((resolve) => requestAnimationFrame(() => resolve()))
+    // Attaches the view to ApplicationRef so the list's afterNextRender runs.
+    fixture.autoDetectChanges()
+    for (let i = 0; i < 6; i++) await frame()
+    await new Promise<void>((resolve) => setTimeout(resolve, 800))
+    const list = el('.inside .c-dropdown__list')
+    const rowHeight = el('.inside .opt').getBoundingClientRect().height
+    expect(getComputedStyle(el('.inside .c-dropdown')).position).toBe('absolute')
+    expect(list.getBoundingClientRect().height).toBeLessThanOrEqual(rowHeight * 5 + 1)
+    expect(getComputedStyle(list).overflowY).toBe('auto')
+    const box = el('.inside .c-dropdown').getBoundingClientRect()
+    const area = el('.c-scroll-area').getBoundingClientRect()
+    expect(box.top).toBeGreaterThanOrEqual(area.top - 1)
+    expect(box.bottom).toBeLessThanOrEqual(area.bottom + 1)
+  })
+
+  it('leaves a list outside a popup as it was: floating, capped and scrolling', () => {
+    expect(getComputedStyle(el('.outside .c-dropdown')).position).toBe('absolute')
+    expect(getComputedStyle(el('.outside .c-dropdown__list')).overflowY).toBe('auto')
   })
 })

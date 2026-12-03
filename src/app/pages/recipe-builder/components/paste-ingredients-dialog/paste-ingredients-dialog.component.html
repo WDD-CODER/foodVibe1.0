@@ -27,8 +27,8 @@
       <button
         type="button"
         class="c-btn-primary"
-          [disabled]="isSaving_()"
-          [appDisabledWhy]="!text_().trim() ? ('why_write_first' | translatePipe) : null"
+        [disabled]="isSaving_()"
+        [appDisabledWhy]="!text_().trim() ? ('why_write_first' | translatePipe) : null"
         [attr.aria-busy]="isSaving_() || null"
         (click)="onSubmit()"
       >

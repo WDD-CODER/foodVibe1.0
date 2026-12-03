@@ -137,6 +137,15 @@ $ingredients-grid-template: 1.5rem minmax(0, 2.5fr) minmax(0, 1fr) minmax(0, 1.5
   }
 }
 
+/* Plan 805: «ממוצע» — a small muted note beside a price that is an average of suppliers */
+.cost-average {
+  margin-inline-start: var(--space-1);
+
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-regular);
+  color: var(--color-text-muted);
+}
+
 .grid-select {
   inline-size: 100%;
   padding: var(--space-2);
