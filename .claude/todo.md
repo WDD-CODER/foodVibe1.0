@@ -823,3 +823,13 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A7: Add the close bar with its history and reopen box
 - [ ] A8: Wire the bar and the invoice button into the monthly page
 - [ ] A9: Add the texts and the maps
+
+### Plan 869 — Working on a weak connection: tick the prep sheet and keep a stock count without signal
+
+- [ ] A1: Let a tick keep its real time
+- [ ] A2: Build the small helper that keeps unsent work and the last read
+- [ ] A3: Keep prep ticks and the last read when the signal is gone
+- [ ] A4: Show what has not been sent on the prep page
+- [ ] A5: Keep the stock count on the phone when saving fails for lack of signal
+- [ ] A6: Add the Hebrew words and the maps
+- [ ] A7: Write the short browser check and run every check
