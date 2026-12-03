@@ -24,6 +24,7 @@
     gap: var(--space-3);
 
     padding: var(--space-4);
+    grid-column: 1 / -1;
   }
 
   .team-form__buttons {
@@ -33,15 +34,6 @@
 
   .team-list {
     --list-cols: minmax(0, 1fr) auto auto auto;
-  }
-
-  .c-list-row > .team-form {
-    grid-column: 1 / -1;
-  }
-
-  .team-hint {
-    color: var(--color-text-muted);
-    font-size: var(--fs-sm);
   }
 
   .team-name {

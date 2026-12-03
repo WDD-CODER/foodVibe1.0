@@ -95,7 +95,11 @@
             </span>
             @if (resetId_() === member._id) {
               <form class="team-form" data-testid="team-reset-form" (ngSubmit)="saveReset(member)">
-                <app-form-field label="new_password" [forId]="'team-reset-' + member._id">
+                <app-form-field
+                  label="new_password"
+                  hint="team_reset_password_hint"
+                  [forId]="'team-reset-' + member._id"
+                >
                   <input
                     [id]="'team-reset-' + member._id"
                     class="c-input"
@@ -107,7 +111,6 @@
                     [attr.aria-invalid]="resetErrorKey_() !== null"
                   />
                 </app-form-field>
-                <span class="team-hint">{{ 'team_reset_password_hint' | translatePipe }}</span>
                 @if (resetErrorKey_(); as key) {
                   <span class="c-field-error" role="alert" data-testid="team-reset-error">{{
                     key | translatePipe
