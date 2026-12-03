@@ -1,0 +1,640 @@
+{
+  "run": "style-qa",
+  "branch": "orch/style-qa",
+  "base": "main",
+  "startedAt": "2026-12-03T11:07:41.163Z",
+  "mainShaAtStart": "53c0d1491de67dfd871c7125f53efb6ed21cbe5a",
+  "plans": {
+    "817": {
+      "nnn": "817",
+      "title": "Style QA wave: underlined tab labels, mixed field looks, clipped lists, small tap targets and an honest colour check",
+      "branch": "feat/817-style-qa-wave-shared",
+      "state": "merged",
+      "round": 2,
+      "tier": "judgment",
+      "models": {
+        "builder": {
+          "model": "opus",
+          "tier": "judgment",
+          "at": "2026-12-03T12:33:43.077Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-03T12:50:24.774Z"
+        }
+      },
+      "humanItems": [
+        "any list page on a phone and on a desktop · look at the rows · the page header matches the other list pages and every row stays on one line",
+        "Inventory, equipment, recipe builder and cook view: no underlined tabs, one field look per form, no empty"
+      ],
+      "history": [
+        {
+          "at": "2026-12-03T11:10:45.469Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T11:10:45.705Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T11:22:28.983Z",
+          "state": "parked",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T11:27:55.461Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T11:27:55.663Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T11:36:58.446Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T11:36:58.779Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T11:36:58.991Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T11:36:59.173Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T11:45:42.053Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T11:45:42.344Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T11:45:51.743Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T11:45:52.090Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T11:45:52.257Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T11:46:25.369Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T11:52:44.756Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T11:53:02.292Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T11:53:22.483Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T11:53:33.372Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-03T11:53:33.546Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-03T12:28:23.303Z",
+          "state": "parked",
+          "round": 2
+        },
+        {
+          "at": "2026-12-03T12:30:15.891Z",
+          "state": "asking",
+          "round": 2
+        },
+        {
+          "at": "2026-12-03T12:33:42.897Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-03T12:33:43.080Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-03T12:44:23.745Z",
+          "state": "gate",
+          "round": 2
+        },
+        {
+          "at": "2026-12-03T12:50:09.717Z",
+          "state": "checking",
+          "round": 2
+        },
+        {
+          "at": "2026-12-03T12:50:24.776Z",
+          "state": "checking",
+          "round": 2
+        },
+        {
+          "at": "2026-12-03T12:50:40.338Z",
+          "state": "merging",
+          "round": 2
+        },
+        {
+          "at": "2026-12-03T12:52:11.651Z",
+          "state": "merged",
+          "round": 2
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "817",
+          "title": "Style QA wave: underlined tab labels, mixed field looks, clipped lists, small tap targets and an honest colour check",
+          "branch": "feat/817-style-qa-wave-shared",
+          "state": "parked",
+          "round": 0,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-03T11:10:45.702Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 4,
+          "reason": "replan needed: pnpm run test:ci exited 1: ListRowCheckboxComponent spec (list-row-checkbox.component.spec.ts:36) pins the row checkbox's small default size, which conflicts with this plan's 24px tap target; the spec is outside the plan's scope. A3 and A4 also need a browser to measure their spots.",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 702.8,
+              "tokens": {
+                "input": 1406091,
+                "output": 16040
+              },
+              "exit": 0
+            }
+          ]
+        },
+        {
+          "nnn": "817",
+          "title": "Style QA wave: underlined tab labels, mixed field looks, clipped lists, small tap targets and an honest colour check",
+          "branch": "feat/817-style-qa-wave-shared",
+          "state": "asking",
+          "round": 2,
+          "tier": "judgment",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-03T11:27:55.661Z"
+            },
+            "builder fix": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-03T11:45:52.256Z"
+            },
+            "reviewer": {
+              "model": "sonnet",
+              "at": "2026-12-03T11:53:02.289Z"
+            },
+            "judgment builder": {
+              "model": "opus",
+              "tier": "judgment",
+              "at": "2026-12-03T11:53:33.544Z"
+            }
+          },
+          "tiers": [
+            "build",
+            "judgment"
+          ],
+          "freeDiskGb": 5.1,
+          "sha": "6e1049d998ba8b8f1ea2082051795eabaa8a276a",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 539.6,
+              "tokens": {
+                "input": 271161,
+                "output": 3877
+              },
+              "exit": 0
+            },
+            {
+              "stage": "builder fix",
+              "model": "sonnet",
+              "seconds": 520.4,
+              "tokens": {
+                "input": 210314,
+                "output": 3323
+              },
+              "exit": 0
+            },
+            {
+              "stage": "builder fix",
+              "model": "sonnet",
+              "seconds": 30.1,
+              "tokens": {
+                "input": 102527,
+                "output": 1664
+              },
+              "exit": 0
+            },
+            {
+              "stage": "reviewer",
+              "model": "sonnet",
+              "seconds": 17.3,
+              "tokens": {
+                "input": 35369,
+                "output": 1834
+              },
+              "exit": 0
+            },
+            {
+              "stage": "judgment builder",
+              "model": "opus",
+              "seconds": 2089.2,
+              "tokens": {
+                "input": 26294720,
+                "output": 108482
+              },
+              "exit": 0
+            }
+          ],
+          "roundCauses": [
+            "round 1: Done-when item left undone: [auto] `pnpm run build`, `pnpm run lint`, `pnpm run test:ci`, `pnpm run test:scripts` pass; a new",
+            "round 2: gate: node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-manifest-check.mjs\" --root .",
+            "round 2: review STOP: major plans/817-style-qa-wave-shared-pieces.plan.md:170 P0: ellipsis on cut text and no icon/text overlap are not in the diff, but A3 is ticked [x]; major plans/817-style-qa-wave-shared-pieces.plan.md:169 P0: the empty pill field in the equipment and inventory header"
+          ],
+          "uiCards": [
+            {
+              "card": "`e2e/ui/817-1.spec.ts`: inventory tabs and the requests filters → each tab label's computed",
+              "status": "unchecked",
+              "via": "none",
+              "page": "",
+              "screenshots": [],
+              "round": 1
+            }
+          ],
+          "escalations": [
+            {
+              "step": "round 2",
+              "check": "review"
+            }
+          ],
+          "replan": "no — the builder gave no planChange",
+          "resetToBase": "148af9a3c40e19ea76cb4c3c4d8a7671322d75b0",
+          "resetFrom": "6e1049d998ba8b8f1ea2082051795eabaa8a276a",
+          "reason": "asking 817-1: ESCALATE scope: ESCALATE: scope — P0 'remove or label the empty pill field' needs src/app/pages/recipe-builder/recipe-builder.page.scss (the empty .logistics-chips-wrap at recipe-builder.page.html:393, seen in the measured report's recipe-builder-*-375-2 / -1366-2 screenshots) and V7 back button needs src/app/pages",
+          "park": {
+            "at": "2026-12-03T12:30:02.813Z",
+            "reason": "ESCALATE scope: ESCALATE: scope — P0 'remove or label the empty pill field' needs src/app/pages/recipe-builder/recipe-builder.page.scss (the empty .logistics-chips-wrap at recipe-builder.page.html:393, seen in the measured report's recipe-builder-*-375-2 / -1366-2 screenshots) and V7 back button needs src/app/pages"
+          },
+          "parkBranch": "park/style-qa-817"
+        }
+      ],
+      "tiers": [
+        "build",
+        "judgment"
+      ],
+      "freeDiskGb": 4.1,
+      "sha": "e80ad69a2fc2a4f2dd1f2f66f62114d11ab112bf",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "opus",
+          "seconds": 637,
+          "tokens": {
+            "input": 556018,
+            "output": 8313
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 14,
+          "tokens": {
+            "input": 89759,
+            "output": 1307
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "755eaa93eeb7a1538c124e07be0580a03d02a533"
+    }
+  },
+  "notes": [
+    {
+      "at": "2026-12-03T11:10:45.276Z",
+      "plan": "817",
+      "text": "the folder foodVibe1.0-orch-style-qa-817 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-03T11:22:28.706Z",
+      "plan": "817",
+      "text": "builder left undone (round 0): A3: the row-checkbox tap size is not changed; a plan 658 spec pins its 0.75rem default and the spec is outside the scope. Ellipsis on cut text and icon/text overlap are not done.; A3: I made no change to how the list shell's frame clips its last column beyond the table-body overflow-x (not measured)"
+    },
+    {
+      "at": "2026-12-03T11:27:55.255Z",
+      "plan": "817",
+      "text": "the folder foodVibe1.0-orch-style-qa-817 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-03T11:36:55.488Z",
+      "plan": "817",
+      "text": "builder left undone (round 0): Empty pill field on the equipment and inventory headers: needs a measured page; L4 icon/text overlap in list rows: needs a measured page; V7 back button: .ph-back in page-header is already a round bordered button, and I couldn't tell what differs without a measured page; V8 and V2 need a visual chec"
+    },
+    {
+      "at": "2026-12-03T11:45:39.670Z",
+      "plan": "817",
+      "text": "builder left undone (round 1): e2e/ui/817-1.spec.ts: written, not run; The earlier notes still say these are not done and need a measured page: empty pill field, ellipsis/overlap (L4), back button (V7). I did not touch them."
+    },
+    {
+      "at": "2026-12-03T11:45:42.224Z",
+      "plan": "817",
+      "text": "[ui] `e2e/ui/817-1.spec.ts`: inventory tabs and the requests filters → each tab label's computed: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-03T11:45:50.580Z",
+      "plan": "817",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-manifest-check.mjs\" --root . failed first; runs after the fix: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm"
+    },
+    {
+      "at": "2026-12-03T11:45:50.726Z",
+      "plan": "817",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-manifest-check.mjs\" --root . failed first; runs after the fix: pnpm run build"
+    },
+    {
+      "at": "2026-12-03T11:45:50.872Z",
+      "plan": "817",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-manifest-check.mjs\" --root . failed first; runs after the fix: pnpm run lint"
+    },
+    {
+      "at": "2026-12-03T11:45:51.018Z",
+      "plan": "817",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-manifest-check.mjs\" --root . failed first; runs after the fix: pnpm run test:ci"
+    },
+    {
+      "at": "2026-12-03T11:45:51.198Z",
+      "plan": "817",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-manifest-check.mjs\" --root . failed first; runs after the fix: pnpm run lint:icons"
+    },
+    {
+      "at": "2026-12-03T11:45:51.387Z",
+      "plan": "817",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-manifest-check.mjs\" --root . failed first; runs after the fix: pnpm run lint:no-native-select"
+    },
+    {
+      "at": "2026-12-03T11:45:51.569Z",
+      "plan": "817",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-manifest-check.mjs\" --root . failed first; runs after the fix: pnpm run test:scripts"
+    },
+    {
+      "at": "2026-12-03T11:45:51.914Z",
+      "plan": "817",
+      "text": "node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-manifest-check.mjs\" --root . failed before the slow checks: back to the builder (a bounce, not counted in maxFixRounds); the next gate runs every check"
+    },
+    {
+      "at": "2026-12-03T11:53:33.185Z",
+      "plan": "817",
+      "text": "escalated to a fresh judgment-tier builder (round 2): review STOP: major plans/817-style-qa-wave-shared-pieces.plan.md:170 P0: ellipsis on cut text and no icon/text overlap are not in the diff, but A3 is ticked [x]; major plans/817-style-qa-wave-shared-pieces.plan.md:169 P0: the empty pill field in the equipment and inventory headers is neither removed nor labelled"
+    },
+    {
+      "at": "2026-12-03T12:28:22.949Z",
+      "plan": "817",
+      "text": "builder left undone (round 2): Empty pill field (V1): it is the empty .logistics-chips-wrap at recipe-builder.page.html:393. Needs src/app/pages/recipe-builder/recipe-builder.page.scss (hide the wrap when it has no chip) — outside the scope; Back button (V7): venue-detail.component.html:4 uses c-btn-ghost--sm (square). Needs src/"
+    },
+    {
+      "at": "2026-12-03T12:30:15.689Z",
+      "plan": "817",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-03T12:30:16.095Z",
+      "plan": "817",
+      "text": "ask 817-1 (scope, the Human or the advisor answers): The blank pill is the empty equipment chip list in the recipe builder (recipe-builder.page.html:393) and the square back button is in venue detail (venue-detail.component.html:4); may plan 817 change those two files to hide the empty list and give the back button the pill ghost look?"
+    },
+    {
+      "at": "2026-12-03T12:30:16.523Z",
+      "plan": "817",
+      "text": "decided without the Human: advisor · scope: ask 817-1 (\"The blank pill is the empty equipment chip list in the recipe builder (recipe-builder.page.html:393) and the square back button is in venue detail (venue-detail\") answered: approved: src/app/pages/recipe-builder/recipe-builder.page.scss, src/app/pages/venues/components/venue-detail/venue-detail.component.html"
+    },
+    {
+      "at": "2026-12-03T12:30:17.120Z",
+      "plan": "817",
+      "text": "ask 817-1 answered by the advisor: approved: src/app/pages/recipe-builder/recipe-builder.page.scss, src/app/pages/venues/components/venue-detail/venue-detail.component.html"
+    },
+    {
+      "at": "2026-12-03T12:30:37.370Z",
+      "plan": "817",
+      "text": "scope of plan 817 extended on orch/style-qa by the answer to 817-1: src/app/pages/recipe-builder/recipe-builder.page.scss, src/app/pages/venues/components/venue-detail/venue-detail.component.html"
+    },
+    {
+      "at": "2026-12-03T12:33:32.370Z",
+      "plan": "817",
+      "text": "resumed from park/style-qa-817: round 2, tier judgment, after: asking 817-1: ESCALATE scope: ESCALATE: scope — P0 'remove or label the empty pill field' needs src/app/pages/recipe-builder/recipe-builder.page.scss (the empty"
+    },
+    {
+      "at": "2026-12-03T12:33:32.589Z",
+      "plan": "817",
+      "text": "starts on the judgment tier: resumed on the tier the stopped attempt ran on"
+    },
+    {
+      "at": "2026-12-03T12:33:42.709Z",
+      "plan": "817",
+      "text": "the folder foodVibe1.0-orch-style-qa-817 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-03T12:44:20.271Z",
+      "plan": "817",
+      "text": "builder left undone (round 2): 817-1 [ui]: written, not run (no running app in the worktree)"
+    },
+    {
+      "at": "2026-12-03T12:50:55.784Z",
+      "plan": "817",
+      "text": "the folder foodVibe1.0-orch-merge-style-qa was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-03T12:54:10.466Z",
+      "text": "FINAL: same tree as plan 817's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch"
+    },
+    {
+      "at": "2026-12-03T12:54:12.194Z",
+      "text": "make this a default? cook view :host gets min-block-size 100dvh and the body background so the dark kitchen mode runs to the page end — reverse: remove those two lines in cook-view.page.scss (trigger: destructive-action) — reply: default yes run-destructive-action"
+    }
+  ],
+  "attempts": 2,
+  "phase": "finished",
+  "freeDiskGb": 4.1,
+  "updatedAt": "2026-12-03T12:54:14.642Z",
+  "selfDecided": [
+    {
+      "plan": "817",
+      "kind": "advisor · scope",
+      "what": "ask 817-1 (\"The blank pill is the empty equipment chip list in the recipe builder (recipe-builder.page.html:393) and the square back button is in venue detail (venue-detail\") answered: approved: src/app/pages/recipe-builder/recipe-builder.page.scss, src/app/pages/venues/components/venue-detail/venue-detail.component.html",
+      "why": "scope: 2 path(s) inside the repo, none sensitive (2 of 5 for this plan)",
+      "undo": "before merge it: on the run branch, git checkout origin/main -- src/app/pages/recipe-builder/recipe-builder.page.scss src/app/pages/venues/components/venue-detail/venue-detail.component.html (drops the plan's change to those files), commit, push",
+      "at": "2026-12-03T12:30:16.317Z"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "plan": "817",
+      "type": "behaviour",
+      "text": "behaviour: cook view :host gets min-block-size 100dvh and the body background so the dark kitchen mode runs to the page end — reverse: remove those two lines in cook-view.page.scss",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D2",
+      "plan": "817",
+      "type": "behaviour",
+      "text": "behaviour: recipe header grid is now `auto repeat(auto-fit, minmax(min(100%, 12rem), 1fr))`, which may change column placement — reverse: restore `auto minmax(0, 1fr) auto` in recipe-header.component.scss",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D3",
+      "plan": "817",
+      "type": "behaviour",
+      "text": "behaviour: style check G5 no longer reports a 1px visually-hidden control or a small box inside an interactive ancestor of at least 24x24 (scripts/styleqa/probe.mjs insideTapTarget) — reverse: drop the srOnly / insideTapTarget skips in g5()",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D4",
+      "plan": "817",
+      "type": "behaviour",
+      "text": "behaviour: inside a form field the custom select takes the .c-input rest look (muted fill, no border) but keeps its own hover border and focus ring instead of turning white on focus — reverse: remove the --field-* properties from form-field.component.scss",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D5",
+      "plan": "817",
+      "type": "removes",
+      "text": "removes: on phones the list's column header no longer sticks to the top of the screen while the page scrolls past the card; it stays pinned inside the one-screen card, which now scrolls sideways — reverse: drop overflow-x/overflow-y and the .table-top inset in the phone block of list-shell.component.scss",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D6",
+      "plan": "817",
+      "type": "seen",
+      "text": "seen: the style QA screenshot slice cook-default-375-2.png / cook-empty-375-2.png shows /welcome (tagline welcome_for), so the sweep captured another page after the cook view; the V2 'light footer' finding is not a cook-view defect",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D7",
+      "plan": "817",
+      "type": "seen",
+      "text": "seen: scope-check kit copy run from a worktree reads the main folder's git and reports its untracked server/assets/menu-fonts/Untitled (C:/coding projects/Cursor/foodvibe1.0/scripts/scope-check.mjs:174, cwd repoRoot)",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D8",
+      "plan": "817",
+      "type": "behaviour",
+      "text": "behaviour: the recipe builder's equipment chip box is hidden while it has no chips, instead of showing an empty bordered pill — reverse: remove the :not(:has(.logistics-chip-wrap)) rule in recipe-builder.page.scss",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D9",
+      "plan": "817",
+      "type": "seen",
+      "text": "seen: the measured 'blank pill' (V1) is the recipe builder's empty .logistics-chips-wrap (recipe-builder.page.html:393), not a field in the equipment/inventory list headers as the plan says; the code of those headers has no empty field, so they are unchanged",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    }
+  ],
+  "finishedAt": "2026-12-03T12:54:14.639Z",
+  "finalGate": {
+    "ok": true,
+    "command": null,
+    "at": "2026-12-03T12:54:14.642Z",
+    "attempt": 1,
+    "blamed": []
+  }
+}

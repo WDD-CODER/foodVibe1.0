@@ -37,13 +37,42 @@ export function inline(rect, ref, direction) {
     : { start: rect.left - ref.left, end: rect.right - ref.left }
 }
 
-/** Normalises a CSS colour to `rgb(r, g, b)` / `rgba(r, g, b, a)`; '' for transparent or unreadable. */
+/**
+ * Normalises a CSS colour (`rgb()` / `rgba()`, or `#rgb` / `#rgba` / `#rrggbb` / `#rrggbbaa`) to `rgb(r, g, b)` /
+ * `rgba(r, g, b, a)`, the alpha rounded to 2 decimals as browsers print it; '' for transparent or unreadable.
+ */
 export function normColor(v) {
-  const m = /^rgba?\(\s*(\d+)[ ,]+(\d+)[ ,]+(\d+)(?:[ ,/]+([\d.]+%?))?\s*\)$/.exec(String(v ?? '').trim())
-  if (!m) return ''
-  let a = m[4] === undefined ? 1 : m[4].endsWith('%') ? parseFloat(m[4]) / 100 : parseFloat(m[4])
+  const t = String(v ?? '').trim()
+  let rgb
+  let a
+  const hex = /^#([\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i.exec(t)
+  if (hex) {
+    const d = hex[1].length <= 4 ? [...hex[1]].map((c) => c + c) : hex[1].match(/../g)
+    rgb = d.slice(0, 3).map((x) => parseInt(x, 16))
+    a = d[3] === undefined ? 1 : parseInt(d[3], 16) / 255
+  } else {
+    const m = /^rgba?\(\s*(\d+)[ ,]+(\d+)[ ,]+(\d+)(?:[ ,/]+([\d.]+%?))?\s*\)$/.exec(t)
+    if (!m) return ''
+    rgb = [m[1], m[2], m[3]].map(Number)
+    a = m[4] === undefined ? 1 : m[4].endsWith('%') ? parseFloat(m[4]) / 100 : parseFloat(m[4])
+  }
+  a = Math.round(a * 100) / 100
   if (!(a > 0)) return ''
-  return a >= 1 ? `rgb(${m[1]}, ${m[2]}, ${m[3]})` : `rgba(${m[1]}, ${m[2]}, ${m[3]}, ${a})`
+  return a >= 1 ? `rgb(${rgb.join(', ')})` : `rgba(${rgb.join(', ')}, ${a})`
+}
+
+/**
+ * The token sets `measure` compares against, built from a record's `tokens` (collectPage). Colours go through
+ * `normColor`, so a computed colour equal to a token's resolved value (alpha included) matches it, whatever the token
+ * is called. → { color: Set<string>, fontSize: Set<number>, radius: Set<number> }.
+ */
+export function tokenSets(tokens) {
+  const t = tokens ?? {}
+  return {
+    color: new Set((t.color ?? []).map(normColor).filter(Boolean)),
+    fontSize: new Set(t.fontSize ?? []),
+    radius: new Set(t.radius ?? []),
+  }
 }
 
 const px = (v) => {
@@ -139,10 +168,16 @@ function l2(rec, direction, out) {
   }
 }
 
-/** L3 — text cut by overflow:hidden with no ellipsis. */
+/** True for a screen-reader-only box (the 1px visually-hidden pattern): its text is never meant to show. */
+const srOnly = (e) => w(e.rect) <= 1 + TOL && h(e.rect) <= 1 + TOL
+
+/** SVG drawing parts: the shapes of one icon overlap by design, so L4 never compares them. */
+const SVG_PARTS = new Set(['path', 'circle', 'ellipse', 'line', 'polyline', 'polygon', 'rect', 'g', 'use', 'text', 'tspan'])
+
+/** L3 — text cut by overflow:hidden with no ellipsis (a screen-reader-only label is not cut text). */
 function l3(rec, _direction, out) {
   for (const e of rec.elements) {
-    if (!visible(e) || !e.hasText) continue
+    if (!visible(e) || !e.hasText || srOnly(e)) continue
     if (clips(e.overflowX) && e.scrollWidth > e.clientWidth + TOL && e.textOverflow !== 'ellipsis') {
       out.push(finding('L3', e, '', `its text is cut off (${e.scrollWidth}px of text in ${e.clientWidth}px) and shows no ellipsis`))
     }
@@ -153,7 +188,7 @@ function l3(rec, _direction, out) {
 function l4(rec, _direction, out) {
   const contains = (a, b) => a.left <= b.left + TOL && a.top <= b.top + TOL && a.right >= b.right - TOL && a.bottom >= b.bottom - TOL
   for (const sibs of children(rec.elements).values()) {
-    const flow = sibs.filter((e) => visible(e) && e.position !== 'absolute' && e.position !== 'fixed')
+    const flow = sibs.filter((e) => visible(e) && e.position !== 'absolute' && e.position !== 'fixed' && !SVG_PARTS.has(e.tag))
     for (let a = 0; a < flow.length; a++) {
       for (let b = a + 1; b < flow.length; b++) {
         const A = flow[a].rect
@@ -240,11 +275,24 @@ function tokenChecks(rec, _direction, out, opts) {
   return notes
 }
 
+/** True when an interactive ancestor of `e` is itself at least 24×24: the tap lands on that control, not on `e`. */
+function insideTapTarget(rec, e) {
+  for (let p = e.parent; p !== -1 && rec.elements[p]; p = rec.elements[p].parent) {
+    const a = rec.elements[p]
+    if (a.interactive && w(a.rect) >= MIN_TAP && h(a.rect) >= MIN_TAP) return true
+  }
+  return false
+}
+
 /** G5 — a tap target under 24×24, or a primary action under 44px tall on touch. */
 function g5(rec, _direction, out, opts) {
   for (const e of rec.elements) {
-    if (!visible(e) || !e.interactive) continue
+    // A 1px visually-hidden control (a toggle chip's input) is tapped through its visible label, not itself.
+    if (!visible(e) || !e.interactive || srOnly(e)) continue
     const [W, H] = [w(e.rect), h(e.rect)]
+    // A small box drawn inside a big-enough control (a row checkbox inside its role="button" area) is not its own
+    // tap target.
+    if ((W < MIN_TAP || H < MIN_TAP) && insideTapTarget(rec, e)) continue
     if (W < MIN_TAP || H < MIN_TAP) out.push(finding('G5', e, 'size', `tap target ${Math.round(W)}×${Math.round(H)}px is under ${MIN_TAP}×${MIN_TAP}`))
     else if (opts.touch && e.primary && H < MIN_PRIMARY_TAP) out.push(finding('G5', e, 'primary', `primary action is ${Math.round(H)}px tall, under ${MIN_PRIMARY_TAP}px`))
   }
@@ -344,24 +392,32 @@ export function collectPage(opts) {
     while (p !== -1 && !pos.has(p)) p = index.has(all[p]?.parentElement) ? index.get(all[p].parentElement) : -1
     return { ...el, i: k, parent: p === -1 ? -1 : pos.get(p) }
   })
-  // Resolved design tokens: every custom property with a configured prefix, read through computed style.
+  // Resolved design tokens, read through computed style on the root (the active theme's values). Colours: every
+  // custom property whose resolved value is a colour, whatever its name (--border-default, --bg-*, --text-* are
+  // colour tokens too), as long as a colour prefix is configured. Sizes and radii: the custom properties with their
+  // prefix. Rules inside @layer / @media / @supports blocks are read too.
+  const KEYWORDS = new Set(['inherit', 'initial', 'unset', 'revert', 'revert-layer', 'currentcolor', 'transparent'])
   const tokens = { color: [], fontSize: [], radius: [] }
   const names = new Set()
+  const readRules = (rules) => {
+    for (const r of rules ?? []) {
+      if (r.style) for (const n of r.style) if (n.startsWith('--')) names.add(n)
+      if (r.cssRules) readRules(r.cssRules)
+    }
+  }
   for (const sheet of document.styleSheets) {
     let rules
     try { rules = sheet.cssRules } catch { continue }
-    for (const r of rules ?? []) {
-      if (r.style) for (const n of r.style) if (n.startsWith('--')) names.add(n)
-    }
+    readRules(rules)
   }
   const probe = document.createElement('span')
   probe.style.cssText = 'position:absolute;visibility:hidden'
   document.body.appendChild(probe)
   for (const n of names) {
     for (const [kind, prefix] of Object.entries(opts.tokenPrefixes ?? {})) {
-      if (!prefix || !n.startsWith(prefix)) continue
+      if (!prefix || (kind !== 'color' && !n.startsWith(prefix))) continue
       const v = getComputedStyle(document.documentElement).getPropertyValue(n).trim()
-      if (!v) continue
+      if (!v || (kind === 'color' && KEYWORDS.has(v.toLowerCase()))) continue
       if (kind === 'color') {
         probe.style.color = ''
         probe.style.color = v

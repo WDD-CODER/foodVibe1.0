@@ -6619,6 +6619,16 @@
       "notes": "Plan 720: fixture tests of the modal guard."
     },
     {
+      "path": "scripts/test/styleqa-colour-token.test.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [
+        "scripts/styleqa/probe.mjs"
+      ],
+      "notes": "Plan 817: the style QA probe compares computed colours with every resolved colour token (alpha included), and skips screen-reader-only text and the shapes inside one icon."
+    },
+    {
       "path": "scripts/test/style-720.test.mjs",
       "tier": "project",
       "action": "stay",
