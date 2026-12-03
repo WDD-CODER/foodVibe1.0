@@ -3779,6 +3779,12 @@
     "new_password": "סיסמה חדשה",
     "reset_password_save": "שמור סיסמה",
     "reset_password_done": "הסיסמה עודכנה. אפשר להתחבר עם הסיסמה החדשה.",
-    "reset_link_invalid": "הקישור אינו תקף או שפג תוקפו"
+    "reset_link_invalid": "הקישור אינו תקף או שפג תוקפו",
+    "team_reset_password": "איפוס סיסמה",
+    "team_reset_password_done": "הסיסמה של חבר הצוות עודכנה",
+    "team_reset_password_hint": "חבר הצוות יתנתק מכל המכשירים וייכנס עם הסיסמה החדשה",
+    "admin_send_reset_link": "שלח קישור לאיפוס סיסמה",
+    "admin_reset_link_sent": "הקישור נשלח לאימייל של הבעלים",
+    "admin_reset_link_failed": "שליחת האימייל נכשלה, נסו שוב"
   }
 }

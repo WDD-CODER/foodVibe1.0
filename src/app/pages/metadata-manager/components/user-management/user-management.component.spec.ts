@@ -46,8 +46,14 @@ describe('UserManagementComponent', () => {
   let msg: jasmine.SpyObj<UserMsgService>
 
   beforeEach(async () => {
-    admin = jasmine.createSpyObj<UserAdminService>('UserAdminService', ['getUsers', 'deleteUser', 'setAiAllowance'])
+    admin = jasmine.createSpyObj<UserAdminService>('UserAdminService', [
+      'getUsers',
+      'deleteUser',
+      'setAiAllowance',
+      'sendResetLink'
+    ])
     admin.getUsers.and.returnValue(of([MINE, OWNER, STAFF]))
+    admin.sendResetLink.and.returnValue(of({ ok: true }))
     admin.deleteUser.and.returnValue(of({ ok: true, deletedBusiness: true, usersDeleted: 2 }))
     confirm = jasmine.createSpyObj<ConfirmModalService>('ConfirmModalService', ['open', 'openTernary'])
     confirm.open.and.resolveTo(true)
@@ -267,5 +273,25 @@ describe('UserManagementComponent', () => {
     component['users_'].set([])
     fixture.detectChanges()
     expect((fixture.nativeElement as HTMLElement).querySelector('app-empty-state')).not.toBeNull()
+  })
+
+  it('plan 801: the reset-link button shows on owner rows with a real email only', () => {
+    const host = fixture.nativeElement as HTMLElement
+    expect(host.querySelectorAll('[data-testid="admin-reset-link"]').length).toBe(2)
+    component['users_'].set([{ ...OWNER, email: 'o1@staff.foodvibe.invalid' }, STAFF])
+    fixture.detectChanges()
+    expect(host.querySelector('[data-testid="admin-reset-link"]')).toBeNull()
+  })
+
+  it('plan 801: pressing it sends the link and shows the success toast', () => {
+    component.onSendResetLink(OWNER)
+    expect(admin.sendResetLink).toHaveBeenCalledOnceWith('o1')
+    expect(msg.onSetSuccessMsg).toHaveBeenCalledWith('admin_reset_link_sent')
+  })
+
+  it('plan 801: a 429 or 502 shows the failed toast', () => {
+    admin.sendResetLink.and.returnValue(throwError(() => ({ status: 502 })))
+    component.onSendResetLink(OWNER)
+    expect(msg.onSetErrorMsg).toHaveBeenCalledWith('admin_reset_link_failed')
   })
 })

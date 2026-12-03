@@ -67,6 +67,20 @@ export class TeamService {
     }
   }
 
+  /** Sets a staff member's new password (owner only); hashed here like `addStaff`, never sent or logged in plain text. */
+  async resetStaffPassword(userId: string, plainPassword: string): Promise<{ ok: boolean; errorKey?: string }> {
+    try {
+      const password = await hashPassword(plainPassword)
+      await firstValueFrom(this.http.put(`${TEAM_URL}/${userId}/password`, { password }))
+      this.userMsg.onSetSuccessMsg(this.translation.translate('team_reset_password_done'))
+      return { ok: true }
+    } catch (err) {
+      const status = (err as { status?: number }).status
+      this.logRefusal('Team member password could not be reset', 'team.reset_password_refused', status, err)
+      return { ok: false, errorKey: 'server_error' }
+    }
+  }
+
   /** Removes a staff member's access (their items stay). Returns true when the server accepted it. */
   async removeStaff(userId: string): Promise<boolean> {
     try {

@@ -35,6 +35,15 @@
     --list-cols: minmax(0, 1fr) auto auto auto;
   }
 
+  .c-list-row > .team-form {
+    grid-column: 1 / -1;
+  }
+
+  .team-hint {
+    color: var(--color-text-muted);
+    font-size: var(--fs-sm);
+  }
+
   .team-name {
     color: var(--color-text-main);
     font-weight: var(--fw-semibold);

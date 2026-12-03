@@ -49,6 +49,8 @@ export class UserManagementComponent {
   protected allowanceDrafts_ = signal<ReadonlyMap<string, string>>(new Map())
   /** Plan 736: rows whose allowance PUT is running. */
   protected savingAllowance_ = signal<ReadonlySet<string>>(new Set())
+  /** Plan 801: rows whose reset-link request is running. */
+  protected sendingLink_ = signal<ReadonlySet<string>>(new Set())
   protected readonly allowanceMax = AI_ALLOWANCE_MAX
 
   constructor() {
@@ -166,6 +168,39 @@ export class UserManagementComponent {
           context: { err }
         })
         this.userMsg.onSetErrorMsg(this.translation.translate('server_error'))
+      }
+    })
+  }
+
+  /** Plan 801: only an owner with a real email gets the reset-link button (staff carry a placeholder email). */
+  protected canSendResetLink(user: AdminUser): boolean {
+    return user.businessRole === 'owner' && !!user.email && !user.email.endsWith('@staff.foodvibe.invalid')
+  }
+
+  onSendResetLink(user: AdminUser): void {
+    if (this.sendingLink_().has(user._id)) return
+    this.sendingLink_.update((s) => new Set(s).add(user._id))
+    const done = () =>
+      this.sendingLink_.update((s) => {
+        const next = new Set(s)
+        next.delete(user._id)
+        return next
+      })
+    this.userAdmin.sendResetLink(user._id).subscribe({
+      next: () => {
+        done()
+        this.userMsg.onSetSuccessMsg(this.translation.translate('admin_reset_link_sent'))
+      },
+      error: (err: unknown) => {
+        done()
+        const status = (err as { status?: number }).status
+        const key = status === 429 || status === 502 ? 'admin_reset_link_failed' : 'server_error'
+        this.logging.warn({
+          event: 'admin.users.reset_link_error',
+          message: 'Reset link could not be sent',
+          context: { status: String(status) }
+        })
+        this.userMsg.onSetErrorMsg(this.translation.translate(key))
       }
     })
   }

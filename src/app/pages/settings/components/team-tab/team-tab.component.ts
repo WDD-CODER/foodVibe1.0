@@ -9,11 +9,20 @@ import { TranslationService } from '@services/translation.service'
 import { validatePassword, validateUsername } from 'src/app/core/utils/auth-validation.util'
 import { FormFieldComponent } from 'src/app/shared/form-field/form-field.component'
 import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 
 @Component({
   selector: 'app-team-tab',
   standalone: true,
-  imports: [FormsModule, DatePipe, LucideAngularModule, TranslatePipe, EmptyStateComponent, FormFieldComponent],
+  imports: [
+    FormsModule,
+    DatePipe,
+    LucideAngularModule,
+    TranslatePipe,
+    EmptyStateComponent,
+    FormFieldComponent,
+    TooltipDirective
+  ],
   templateUrl: './team-tab.component.html',
   styleUrl: './team-tab.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -32,6 +41,12 @@ export class TeamTabComponent implements OnInit {
   protected readonly isSaving_ = signal(false)
   /** Dictionary key of the last failed check, or null. */
   protected readonly errorKey_ = signal<string | null>(null)
+
+  /** Plan 801: the staff row whose new-password form is open (one at a time), its text, state and error. */
+  protected readonly resetId_ = signal<string | null>(null)
+  protected readonly resetPassword_ = signal('')
+  protected readonly isResetSaving_ = signal(false)
+  protected readonly resetErrorKey_ = signal<string | null>(null)
 
   // 5. COMPUTED
   readonly hasMembers_ = computed(() => this.team_().length > 0)
@@ -66,6 +81,37 @@ export class TeamTabComponent implements OnInit {
       title: 'remove'
     })
     if (confirmed) await this.teamService.removeStaff(member._id)
+  }
+
+  /** Opens the new-password form of one staff row; any other row's form closes. */
+  openReset(member: TeamMember): void {
+    this.resetPassword_.set('')
+    this.resetErrorKey_.set(null)
+    this.resetId_.set(member._id)
+  }
+
+  closeReset(): void {
+    this.resetId_.set(null)
+    this.resetPassword_.set('')
+    this.resetErrorKey_.set(null)
+  }
+
+  async saveReset(member: TeamMember): Promise<void> {
+    if (this.isResetSaving_()) return
+    const error = validatePassword(this.resetPassword_(), member.name, '')
+    if (error) {
+      this.resetErrorKey_.set(error)
+      return
+    }
+    this.isResetSaving_.set(true)
+    this.resetErrorKey_.set(null)
+    const result = await this.teamService.resetStaffPassword(member._id, this.resetPassword_())
+    this.isResetSaving_.set(false)
+    if (!result.ok) {
+      this.resetErrorKey_.set(result.errorKey ?? 'server_error')
+      return
+    }
+    this.closeReset()
   }
 
   openForm(): void {
