@@ -1,6 +1,6 @@
 # Plan 811 — The supplier popup opens at its button like the nutrition box, every dropdown shows at most five rows inside its container, and event orders can choose the average
 
-Status: draft
+Status: done
 Depends-on: 810
 Snapshot: a5f0e525
 

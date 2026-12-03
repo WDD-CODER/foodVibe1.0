@@ -1,6 +1,6 @@
 # Plan 805 — A product's price is the average of its suppliers unless a supplier is chosen, and planning can choose
 
-Status: draft
+Status: done
 Depends-on: 809
 Snapshot: c8218190
 

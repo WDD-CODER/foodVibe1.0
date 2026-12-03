@@ -1,6 +1,6 @@
 # Plan 815 — The supplier popup opens above its button without its tooltip, and menu orders use real supplier prices only
 
-Status: draft
+Status: done
 Depends-on: 811
 Snapshot: bc98bc6e
 
