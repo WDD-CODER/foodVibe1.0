@@ -733,3 +733,16 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A7: Put the page on the map
 - [ ] A8: Add the Hebrew words and the maps
 - [ ] A9: Write the short browser check and run every check
+
+### Plan 860 — Reorder from the shelf: a supplier order suggested from par levels and the last stock count
+
+- [ ] A0: Run the reality check
+- [ ] A1: Let a saved order come from stock instead of an event
+- [ ] A2: Test the widened order on a real test database
+- [ ] A3: Let the client read the orders that are still on the way
+- [ ] A4: Write the suggestion logic and its tests
+- [ ] A5: Build the reorder screen
+- [ ] A6: Test the screen
+- [ ] A7: Make the screen reachable
+- [ ] A8: Add the on-screen texts
+- [ ] A9: One browser check
