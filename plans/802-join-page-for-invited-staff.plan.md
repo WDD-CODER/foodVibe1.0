@@ -44,6 +44,8 @@ src/app/app.routes.ts
 docs/agent/house-style.md
 public/assets/data/dictionary.json
 e2e/ui/802-1.spec.ts
+docs/brain/component-families.md
+docs/brain/inventory.md
 ```
 
 ## Read Scope

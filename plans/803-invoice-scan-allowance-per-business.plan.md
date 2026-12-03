@@ -54,6 +54,8 @@ src/app/core/utils/ai-error.util.spec.ts
 src/app/core/interceptors/auth.interceptor.ts
 src/app/core/interceptors/auth.interceptor.spec.ts
 public/assets/data/dictionary.json
+docs/brain/component-families.md
+docs/brain/inventory.md
 ```
 
 ## Read Scope

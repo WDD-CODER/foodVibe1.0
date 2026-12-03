@@ -75,6 +75,8 @@ src/app/core/services/user.service.ts
 src/app/core/services/user.service.spec.ts
 public/assets/data/dictionary.json
 e2e/ui/791-1.spec.ts
+docs/brain/component-families.md
+docs/brain/inventory.md
 ```
 
 (16 lines, 15 real files — `test/team-invites.test.js` is the same test file as `server/test/team-invites.test.js`, listed

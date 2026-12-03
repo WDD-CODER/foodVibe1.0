@@ -29,6 +29,8 @@ src/app/core/components/header/header.component.html
 src/app/core/components/header/header.component.spec.ts
 public/assets/data/dictionary.json
 e2e/ui/792-1.spec.ts
+docs/brain/component-families.md
+docs/brain/inventory.md
 ```
 
 ## Architecture Impact
