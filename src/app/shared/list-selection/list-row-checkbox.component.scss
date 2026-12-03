@@ -10,7 +10,7 @@
     justify-content: center;
 
     min-width: 0;
-    padding: 0.25rem;
+    padding: 0;
 
     cursor: pointer;
 
@@ -26,12 +26,19 @@
 
   @media (max-width: $break-phone-max) {
     .list-row-checkbox {
-      padding: 0.25rem;
-
       input[type='checkbox'] {
         width: var(--row-checkbox-size, 0.875rem);
         height: var(--row-checkbox-size, 0.875rem);
       }
     }
   }
+}
+
+// Plan 817 (G5): the control (the role="button" box that takes the tap; the checkbox inside is tabindex -1 and only
+// draws the box) is at least 24×24, in px so the phone's smaller root size does not shrink it. The drawn box keeps
+// its size (--row-checkbox-size) and sits centred in it. Outside the layer, like every rule here that must not lose
+// to an unlayered reset in styles.scss.
+.list-row-checkbox {
+  min-inline-size: 24px;
+  min-block-size: 24px;
 }

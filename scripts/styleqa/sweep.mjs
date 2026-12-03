@@ -12,7 +12,7 @@ import { createRequire } from 'module'
 import { join, resolve, isAbsolute, relative } from 'path'
 import { pathToFileURL } from 'url'
 import { mkdirSync } from 'fs'
-import { collectPage, measure, PHONE_MAX } from './probe.mjs'
+import { collectPage, measure, tokenSets, PHONE_MAX } from './probe.mjs'
 import { sweepStatesOf, tabStates, baseRoute } from './pages.mjs'
 
 export const INSTALL_LINE = 'npm i --no-save @playwright/test @axe-core/playwright && npx playwright install chromium'
@@ -232,7 +232,7 @@ export async function sweep(opts) {
             await waitLoaded(pg, settings.loaderText ?? [])
             if (declared.has(name)) await runSteps(pg, declared.get(name).steps)
             const rec = await pg.evaluate(collectPage, { tokenPrefixes: settings.tokenPrefixes })
-            const tokens = tokensOn ? { color: new Set(rec.tokens.color), fontSize: new Set(rec.tokens.fontSize), radius: new Set(rec.tokens.radius) } : null
+            const tokens = tokensOn ? tokenSets(rec.tokens) : null
             const m = measure(rec, { direction: settings.uiDirection, oneRow: !!page.oneRow, touch: vp.width <= PHONE_MAX, tokens })
             for (const n of m.notes) if (!notes.includes(n)) notes.push(n)
             const sub = { layer: 'sweep', page: page.slug, state: name, widths: [vp.width] }

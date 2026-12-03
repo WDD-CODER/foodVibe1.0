@@ -38,12 +38,19 @@
     transform 100ms ease;
 
   &--full {
-    color: var(--color-accent-gold, #a0833f);
+    color: var(--color-accent-gold);
   }
 
   &--half {
-    color: var(--color-accent-gold, #a0833f);
+    color: var(--color-accent-gold);
     opacity: 0.5;
+  }
+
+  // Plan 817 (G5): a star you can press is at least 24×24 to tap; the drawn star keeps its size. A read-only
+  // (disabled) star is not a tap target and keeps the compact row. In px: the phone's smaller root must not shrink it.
+  &:not(:disabled) {
+    min-inline-size: 24px;
+    min-block-size: 24px;
   }
 
   &--interactive {
