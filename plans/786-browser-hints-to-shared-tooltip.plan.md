@@ -183,3 +183,4 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - evidence (builder): git grep with the lint pattern -> exit 1 (no match); pnpm run build -> 0; pnpm run lint -> 0 (0 errors); pnpm run test:ci -> 0 (4064 SUCCESS); debt-baseline --lower: reuse-copy.tooltip 265 -> 187 (this branch's counts; other kinds lowered too); kit-manifest-check ok.
 - menu-preview iframe: title became aria-label (an iframe takes no hover); approve-stamp and voice-note discard use [disabledWhyTip] (they already have appDisabledWhy).
 - kit-checks.mjs: 2 findings (default unsaved-changes-on-leave) on menu-dish-row.component.ts:3 and recipe-header.component.ts:15 — pre-existing baselined debt in files the diff touches only to import TooltipDirective.
+- ask 786-1 answered (advisor): approved _shared/product-defaults.md — menu-dish-row and recipe-header added to the exclude of unsaved-changes-on-leave; kit-checks -> ok (6 checks).
