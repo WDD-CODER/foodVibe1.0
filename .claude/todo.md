@@ -791,3 +791,12 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A3: Add the export dialog to the invoices page
 - [ ] A4: Test the dialog and the one-page UI check
 - [ ] A5: Add the texts, the format document and the maps
+
+### Plan 866 — Delivery-platform commission (Wolt, 10bis) in the profit of a menu dish
+
+- [ ] A1: Store the commission of each delivery platform in the business settings
+- [ ] A2: Give the dish cost service the commission, the profit after it and the platform price
+- [ ] A3: Let the owner type the commissions in the settings
+- [ ] A4: Show the profit as sold on a platform on the restaurant menu
+- [ ] A5: Add the Hebrew texts
+- [ ] A6: Write the one UI check
