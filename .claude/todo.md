@@ -651,3 +651,15 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A6: The panel sends each person their schedule
 - [ ] A7: The editor shows the panel to the owner only
 - [ ] A8: The server test, dictionary keys and the UI spec
+
+### Plan 853 — Serving equipment from the menu, and returns
+
+- [ ] A1: The loading list counts equipment named by the menu's dishes
+- [ ] A2: The pure rules are tested
+- [ ] A3: One stored shape for returns
+- [ ] A4: A route that saves one row's return
+- [ ] A5: The route's tests
+- [ ] A6: The browser call
+- [ ] A7: The sheet reads the menu and shows the rent block
+- [ ] A8: The return view
+- [ ] A9: The words and one browser check
