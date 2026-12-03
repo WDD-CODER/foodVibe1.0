@@ -35,7 +35,9 @@ test('812-3: at 768 px dragging the second ingredient above the first changes th
   )
   await page.goto('/recipe-builder')
 
-  for (const product of PRODUCTS) {
+  for (const [index, product] of PRODUCTS.entries()) {
+    // A filled row leaves no empty search row behind: the second product needs a new row first.
+    if (index > 0) await page.getByRole('button', { name: 'הוסף שורה' }).click()
     const search = page.getByPlaceholder('חפש מוצר או מתכון').last()
     await search.click()
     await search.fill(product.nameHebrew)
