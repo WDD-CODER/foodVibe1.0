@@ -77,7 +77,7 @@ e2e/ui/786-1.spec.ts
 e2e/ui/786-2.spec.ts
 docs/workflow-kit/manifest.json
 docs/brain/inventory.md
-src/app/pages/dashboard/dashboard.page.spec.ts
+_shared/product-defaults.md
 ```
 
 ## Read Scope
@@ -166,6 +166,10 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 ## Out of Scope
 - The 151 `[disabled]` bindings that are "its own action is running" (the default's exception).
 - Restyling the tooltip box.
+- `menu-dish-row` and `recipe-header` (replan 2026-12-03): touching them trips kit-checks on their pre-existing
+  `unsaved-changes-on-leave` debt, and clearing that needs a change to the Human-owned defaults contract. Their 4 hints
+  stay as they are for now and move with the plan that gives those two forms the leave question. Undo any change this
+  run already made to those two files.
 
 ## Critical Questions
 - none
@@ -174,6 +178,8 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - origin: Dandan 2026-12-01, "the tooltips still have the old style!"; reply `plan tooltips + recheck 703-718`.
 - review (Architect + PM, Planner 2026-12-01): one rule, one shared piece, split by area so a failure parks one area's
   change; overlaps run cleanup-w1 heavily, so Depends-on 785 (which itself waits on 782, 783). open: none.
+- replan (Planner 2026-12-03, overnight, after ESCALATE scope on `_shared/product-defaults.md`): menu-dish-row and
+  recipe-header moved to Out of Scope instead of editing the Human-owned contract; reported to Dandan in the morning.
 - evidence (builder): git grep with the lint pattern -> exit 1 (no match); pnpm run build -> 0; pnpm run lint -> 0 (0 errors); pnpm run test:ci -> 0 (4064 SUCCESS); debt-baseline --lower: reuse-copy.tooltip 265 -> 187 (this branch's counts; other kinds lowered too); kit-manifest-check ok.
 - menu-preview iframe: title became aria-label (an iframe takes no hover); approve-stamp and voice-note discard use [disabledWhyTip] (they already have appDisabledWhy).
 - kit-checks.mjs: 2 findings (default unsaved-changes-on-leave) on menu-dish-row.component.ts:3 and recipe-header.component.ts:15 — pre-existing baselined debt in files the diff touches only to import TooltipDirective.
