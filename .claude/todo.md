@@ -503,3 +503,11 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A7: Mount the card
 - [ ] A8: Print the needs on the prep sheets
 - [ ] A9: The words and one browser check
+
+### Plan 839 — Clean up half-built features
+
+- [ ] A1: Explain when an auto-tag is applied
+- [ ] A2: Show the hint on the auto-tag heading
+- [ ] A3: Say why the checklist is empty
+- [ ] A4: Component tests
+- [ ] A5: One browser check
