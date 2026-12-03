@@ -469,6 +469,49 @@ export class UserService {
     )
   }
 
+  /** Plan 791: the invited person picks a name and password; the server signs them in as staff. */
+  public acceptInvite(token: string, name: string, password: string, termsVersion: string) {
+    return from(hashPassword(password)).pipe(
+      switchMap((hashedPassword) =>
+        this.http.post<{ token: string; user: User }>(
+          `${this.authBase}${API.auth('accept-invite')}`,
+          { token, name, password: hashedPassword, termsVersion },
+          { withCredentials: true }
+        )
+      ),
+      tap(({ token: accessToken, user }) => {
+        this.storeToken(accessToken)
+        this._saveUserLocal(user)
+        this._startRefreshTimer()
+        this._reloadDataServices()
+        this.logging.info({ event: 'auth.invite_accepted', message: 'Invite accepted', context: { userId: user._id } })
+      }),
+      map(({ user }) => user)
+    )
+  }
+
+  /** Plan 791: ends every session of this person on the server, then signs out here. On failure nothing changes locally. */
+  public signOutEverywhere() {
+    const userId = this._user_()?._id
+    return this.http
+      .post<{ ok: boolean }>(`${this.authBase}${API.auth('logout-all')}`, {}, { withCredentials: true })
+      .pipe(
+        tap(() => {
+          this._stopRefreshTimer()
+          this._saveUserLocal(null)
+          this.clearToken()
+          clearReturningVisitor()
+          this._reloadDataServices()
+          this.logging.info({
+            event: 'auth.logout_all',
+            message: 'Signed out everywhere',
+            context: userId ? { userId } : undefined
+          })
+        }),
+        map(() => undefined)
+      )
+  }
+
   _saveUserLocal(user: User | null): void {
     this._user_.set(user && { ...user })
     this._saveUserToSession(user)

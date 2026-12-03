@@ -3789,6 +3789,24 @@
     "team_reset_password_hint": "חבר הצוות יתנתק מכל המכשירים וייכנס עם הסיסמה החדשה",
     "admin_send_reset_link": "שלח קישור לאיפוס סיסמה",
     "admin_reset_link_sent": "הקישור נשלח לאימייל של הבעלים",
-    "admin_reset_link_failed": "שליחת האימייל נכשלה, נסו שוב"
+    "admin_reset_link_failed": "שליחת האימייל נכשלה, נסו שוב",
+    "team_invite_by_email": "הזמן באימייל",
+    "team_add_without_email": "הוסף בלי אימייל",
+    "team_invite_hint": "חבר הצוות יקבל קישור לאימייל ויבחר בעצמו שם משתמש וסיסמה",
+    "team_invite_send": "שלח הזמנה",
+    "team_invite_sent": "ההזמנה נשלחה",
+    "team_invite_sent_failed": "ההזמנה נשמרה אך שליחת האימייל נכשלה. נסה לשלוח שוב",
+    "team_invite_resend": "שלח שוב",
+    "team_invite_resent": "ההזמנה נשלחה שוב",
+    "team_invite_cancel": "בטל הזמנה",
+    "team_invite_cancel_confirm": "לבטל את ההזמנה? הקישור שנשלח יפסיק לעבוד",
+    "team_invite_canceled": "ההזמנה בוטלה",
+    "team_invite_pending": "הוזמן, עדיין לא הצטרף",
+    "team_invite_expired": "ההזמנה פגה",
+    "team_invite_expires": "בתוקף עד",
+    "team_invite_email_taken": "האימייל הזה כבר רשום במערכת",
+    "team_invite_too_many": "יש יותר מדי הזמנות פתוחות. בטל הזמנה ישנה ונסה שוב",
+    "team_invite_too_soon": "ההזמנה נשלחה הרגע. נסה שוב בעוד דקה",
+    "team_remove_signed_out": "חבר הצוות הוסר ויצא מכל המכשירים. מכשיר פתוח יכול לעבוד עד 15 דקות"
   }
 }

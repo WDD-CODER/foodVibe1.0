@@ -1,12 +1,44 @@
 <section class="team-tab" dir="rtl">
   <div class="team-actions">
-    @if (!isFormOpen_()) {
-      <button type="button" class="c-btn-primary" data-testid="team-add-open" (click)="openForm()">
+    @if (!isInviteOpen_()) {
+      <button type="button" class="c-btn-primary" data-testid="team-invite-open" (click)="openInvite()">
         <lucide-icon name="plus" [size]="16" />
-        {{ 'team_add_member' | translatePipe }}
+        {{ 'team_invite_by_email' | translatePipe }}
+      </button>
+    }
+    @if (!isFormOpen_()) {
+      <button type="button" class="c-btn-ghost" data-testid="team-add-open" (click)="openForm()">
+        {{ 'team_add_without_email' | translatePipe }}
       </button>
     }
   </div>
+
+  @if (isInviteOpen_()) {
+    <form class="team-form c-glass-panel" data-testid="team-invite-form" (ngSubmit)="sendInvite()">
+      <app-form-field label="email" hint="team_invite_hint" forId="team-invite-email">
+        <input
+          id="team-invite-email"
+          class="c-input"
+          name="inviteEmail"
+          type="email"
+          dir="ltr"
+          autocomplete="off"
+          [ngModel]="inviteEmail_()"
+          (ngModelChange)="inviteEmail_.set($event)"
+          [attr.aria-invalid]="inviteErrorKey_() !== null"
+        />
+      </app-form-field>
+      @if (inviteErrorKey_(); as key) {
+        <span class="c-field-error" role="alert" data-testid="team-invite-error">{{ key | translatePipe }}</span>
+      }
+      <div class="team-form__buttons">
+        <button type="submit" class="c-btn-primary" [disabled]="isInviting_()" data-testid="team-invite-send">
+          {{ 'team_invite_send' | translatePipe }}
+        </button>
+        <button type="button" class="c-btn-ghost" (click)="closeInvite()">{{ 'cancel' | translatePipe }}</button>
+      </div>
+    </form>
+  }
 
   @if (isFormOpen_()) {
     <form class="team-form c-glass-panel" data-testid="team-add-form" (ngSubmit)="addMember()">
@@ -131,6 +163,45 @@
                 </div>
               </form>
             }
+          </li>
+        }
+        @for (invite of invites_(); track invite._id) {
+          <li class="c-list-row" data-testid="team-invite-row">
+            <span class="c-list-body-cell team-name" dir="ltr">{{ invite.email }}</span>
+            <span class="c-list-body-cell">
+              <span
+                class="c-chip c-chip--tag c-chip--sm"
+                [class.c-chip--amber]="invite.status === 'pending'"
+                [class.c-chip--red]="invite.status === 'expired'"
+              >
+                {{ (invite.status === 'expired' ? 'team_invite_expired' : 'team_invite_pending') | translatePipe }}
+              </span>
+            </span>
+            <span class="c-list-body-cell team-last">
+              {{ 'team_invite_expires' | translatePipe }} {{ invite.expiresAt | date: 'dd/MM/yyyy' }}
+            </span>
+            <span class="c-list-body-cell c-col-actions">
+              <button
+                type="button"
+                class="c-icon-btn"
+                data-testid="team-invite-resend"
+                [appTooltip]="'team_invite_resend' | translatePipe"
+                [attr.aria-label]="'team_invite_resend' | translatePipe"
+                (click)="resendInvite(invite)"
+              >
+                <lucide-icon name="send" [size]="16" />
+              </button>
+              <button
+                type="button"
+                class="c-icon-btn danger"
+                data-testid="team-invite-cancel"
+                [appTooltip]="'team_invite_cancel' | translatePipe"
+                [attr.aria-label]="'team_invite_cancel' | translatePipe"
+                (click)="cancelInvite(invite)"
+              >
+                <lucide-icon name="x" [size]="16" />
+              </button>
+            </span>
           </li>
         }
       </ul>

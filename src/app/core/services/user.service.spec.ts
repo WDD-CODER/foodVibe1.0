@@ -79,6 +79,56 @@ describe('UserService (business model)', () => {
     )
   })
 
+  describe('invite and sign out everywhere (plan 791)', () => {
+    const ACCEPT_URL = `${environment.authApiUrl}/api/v1/auth/accept-invite`
+    const LOGOUT_ALL_URL = `${environment.authApiUrl}/api/v1/auth/logout-all`
+    const STAFF: User = { _id: 's1', name: 'cook1', email: 'c@x.com', businessId: 'b1', businessRole: 'staff' }
+    const nextRequest = async (url: string) => {
+      for (let i = 0; i < 100; i++) {
+        const [req] = http.match(url)
+        if (req) return req
+        await new Promise((resolve) => setTimeout(resolve, 10))
+      }
+      throw new Error('no request to ' + url)
+    }
+
+    it('acceptInvite posts the hashed password with the token, then stores the session', async () => {
+      const done = new Promise<User>((resolve) =>
+        service.acceptInvite('t'.repeat(32), 'cook1', 'abcdefg1', 'v1').subscribe(resolve)
+      )
+      const req = await nextRequest(ACCEPT_URL)
+      expect(req.request.method).toBe('POST')
+      expect(req.request.withCredentials).toBeTrue()
+      expect(req.request.body.token).toBe('t'.repeat(32))
+      expect(req.request.body.name).toBe('cook1')
+      expect(req.request.body.termsVersion).toBe('v1')
+      expect(req.request.body.password).toMatch(/^[0-9a-f]+:[0-9a-f]+$/)
+      expect(req.request.body.password).not.toContain('abcdefg1')
+      req.flush({ token: 'tok', user: STAFF })
+      expect(await done).toEqual(STAFF)
+      expect(service.user_()?._id).toBe('s1')
+      expect(service.businessRole_()).toBe('staff')
+    })
+
+    it('signOutEverywhere calls logout-all and clears the local user', () => {
+      service._saveUserLocal(STAFF)
+      service.signOutEverywhere().subscribe()
+      const req = http.expectOne(LOGOUT_ALL_URL)
+      expect(req.request.method).toBe('POST')
+      req.flush({ ok: true })
+      expect(service.user_()).toBeNull()
+    })
+
+    it('signOutEverywhere keeps the person signed in and passes the error on when the server fails', () => {
+      service._saveUserLocal(STAFF)
+      let failed = false
+      service.signOutEverywhere().subscribe({ error: () => (failed = true) })
+      http.expectOne(LOGOUT_ALL_URL).flush({ error: 'Server error' }, { status: 500, statusText: 'Server Error' })
+      expect(failed).toBeTrue()
+      expect(service.user_()?._id).toBe('s1')
+    })
+  })
+
   describe('acting and switching (plan 632)', () => {
     const HOME: User = {
       _id: 'u1',
