@@ -77,6 +77,7 @@ e2e/ui/786-1.spec.ts
 e2e/ui/786-2.spec.ts
 docs/workflow-kit/manifest.json
 docs/brain/inventory.md
+_shared/product-defaults.md
 ```
 
 ## Read Scope
