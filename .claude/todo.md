@@ -800,3 +800,14 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A4: Show the profit as sold on a platform on the restaurant menu
 - [ ] A5: Add the Hebrew texts
 - [ ] A6: Write the one UI check
+
+### Plan 867 — Theoretical vs actual stock
+
+- [ ] A1: Work out expected stock and the difference in one pure function
+- [ ] A2: Let the client list final counts
+- [ ] A3: Build the variance screen
+- [ ] A4: Lay out the screen and its checks
+- [ ] A5: Reach the screen
+- [ ] A6: Add the Hebrew texts
+- [ ] A7: Register the new files
+- [ ] A8: One browser check
