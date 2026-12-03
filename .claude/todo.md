@@ -366,3 +366,8 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 ### Plan 825 — A list's empty, error and loading message sits in the middle of the list, not in its first column
 
 - [ ] A1: Centre the empty, error and loading message across the whole list in the shared list frame
+
+### Plan 826 — Every list shows the centred loader inside its own body while its rows load
+
+- [ ] A1: Let the shared list frame show the centred loader while its rows load
+- [ ] A2: Pass the loading state from every list so its body is never empty while loading
