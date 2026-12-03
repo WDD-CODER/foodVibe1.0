@@ -74,6 +74,9 @@ src/app/pages/equipment/**
 src/app/pages/inventory/**
 src/app/pages/recipe-builder/components/recipe-header/**
 src/app/pages/cook-view/**
+src/app/pages/recipe-builder/recipe-builder.page.scss
+src/app/pages/recipe-builder/recipe-builder.page.html
+src/app/pages/venues/components/venue-detail/**
 scripts/styleqa/**
 scripts/test/styleqa-colour-token.test.mjs
 docs/qa/styleqa-pages.json
@@ -192,6 +195,26 @@ the old small size (e.g. `list-row-checkbox.component.spec.ts:36`) to the new �
   blank middle → group the fields (grid with `auto-fit` tracks) so no big hole stays.
 - V2 cook view (dark kitchen mode): the page ends in a light footer → the dark background runs to the page end.
 
+## Spots (from the style QA report — no browser needed)
+
+The builder has no running app; these are the measured findings to fix from the code. Changing a unit spec that pins
+the old small size (e.g. `list-row-checkbox.component.spec.ts:36`) to the new ≥24px size is part of the fix.
+- G5 row checkbox (`app-list-row-checkbox`, equipment / inventory / recipe-book / stock-count / suppliers / venues):
+  hit area under 24×24 → give the control a ≥24×24 hit area (padding or a pseudo-element) while the box look stays.
+- G5 rating stars (`app-rating-stars`, recipe-book / recipe-builder): each star under 24×24 → same.
+- L2 `app-list-shell > div.list-container > section.table-area` at 375 px (clients and other list pages): the last
+  column is cut at the inline-end and cannot scroll → the table area must not clip (scroll sideways inside the frame,
+  or let the column fall into the column carousel).
+- L3 `app-page-header` text cut with no ellipsis (39–89 px of text in 1 px; menu-library, stock-count, clients at 375)
+  → the title/subtitle gets `min-inline-size: 0`, `overflow: hidden`, `text-overflow: ellipsis`, `white-space: nowrap`
+  and its flex item may shrink.
+- L4 the `tags` lucide icon overlaps the next icon by 4×7 px in list rows → give the icon slot its own size/gap.
+- V7 back button (venue-view at 375): a square white box with a thin border next to pill buttons → use the shared
+  pill/ghost button class like its neighbours.
+- V8 recipe header card (recipe-builder at 1366): quantity and tags at the right, cost box at the far left, a wide
+  blank middle → group the fields (grid with `auto-fit` tracks) so no big hole stays.
+- V2 cook view (dark kitchen mode): the page ends in a light footer → the dark background runs to the page end.
+
 ## Technical Considerations
 - Build on main after #724 and the restaurant merge; the findings were measured on the restaurant branch.
 - New files needed: `scripts/test/styleqa-colour-token.test.mjs`, `e2e/ui/817-1.spec.ts`.
@@ -204,6 +227,13 @@ the old small size (e.g. `list-row-checkbox.component.spec.ts:36`) to the new �
 
 ## Execution Notes
 - origin: overnight style QA (approved 2026-12-02: "a full style check, and its findings become the next wave").
+- replan 2 (Planner 2026-12-03, after the round-2 ESCALATE scope): the empty pill field is the empty
+  `.logistics-chips-wrap` (`recipe-builder.page.html:393`), not the equipment/inventory header — hide it when it has no
+  chips; the V7 back button is `venue-detail.component.html:4` (`c-btn-ghost--sm`) — give it the pill look of its
+  neighbours. Both paths added to the scope. The L3 (page-header) and L4 (tags icon) hits were measured on a 1 px
+  visually-hidden label and on SVG paths inside a ≥24 px control: false findings — fixing the probe so it skips them
+  (sr-only text, SVG shapes, small boxes inside a ≥24 px control) counts as done for those two P0 items; say so in the
+  sub-task note.
 - review (Architect + PM, Planner 2026-12-03): shared pieces first; the check is fixed before trusting its 559 colour
   findings. open: none.
 - round 2 (fresh builder, from base 148af9a3). Step 0: `scope-check --drift` said drift; commits c5409134, b6388e7f,
