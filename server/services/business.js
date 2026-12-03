@@ -15,14 +15,16 @@ const col = () => mongoose.connection.db.collection('businesses')
 const defaultBusinessName = name => `העסק של ${name}`
 
 /** Creates the business for `user` and makes them its owner. Returns the business document. */
-async function createBusinessFor(user, { name, now = Date.now(), masterVersion } = {}) {
+async function createBusinessFor(user, { name, businessKind, now = Date.now(), masterVersion } = {}) {
   const doc = businessSchema.parse({
     _id: newId(),
     name: name ?? defaultBusinessName(user.name),
     ownerId: String(user._id),
     createdAt: now,
     internal: false,
-    lastSyncedMasterVersion: masterVersion ?? await getMasterVersion()
+    lastSyncedMasterVersion: masterVersion ?? await getMasterVersion(),
+    // Plan 798: the type is stored only when given; no `modules` is written, so the business reads as the defaults.
+    ...(businessKind ? { businessKind } : {})
   })
   await col().insertOne(doc)
   const set = { businessId: doc._id, businessRole: 'owner' }
@@ -65,6 +67,18 @@ async function setBusinessSettings(id, settings) {
 /** Plan 472: renames the business (already validated by the route). Returns the update result. */
 async function setBusinessName(id, name) {
   return col().updateOne({ _id: String(id) }, { $set: { name } })
+}
+
+/**
+ * Plan 798: stores the business type (already validated by the route). Writes only `businessKind`, never `modules`.
+ * Returns the business as it is after the write (with its `modules`), or null when there is no such business.
+ */
+async function setBusinessKind(id, kind) {
+  return col().findOneAndUpdate(
+    { _id: String(id) },
+    { $set: { businessKind: kind } },
+    { returnDocument: 'after', projection: { businessKind: 1, modules: 1 } }
+  )
 }
 
 /** Plan 431: replaces the business's opening baseline (already validated by the route). */
@@ -154,4 +168,4 @@ async function setHiddenLogisticsKeys(id, keys, now = Date.now()) {
   return { matchedCount: result.matchedCount, hiddenLogisticsKeys }
 }
 
-module.exports = { setMenuDesignDefault, deleteBusinessServerData,eraseLearnedData, setAiPrivate,setHiddenLogisticsKeys, setStaffVisibleStages, setBusinessName, setBusinessSettings, setBusinessBaseline, createBusinessFor, ensureBusinessForUser, defaultBusinessName, getBusiness, setBusinessSyncedVersion }
+module.exports = { setMenuDesignDefault, deleteBusinessServerData,eraseLearnedData, setAiPrivate,setHiddenLogisticsKeys, setStaffVisibleStages, setBusinessName, setBusinessKind, setBusinessSettings, setBusinessBaseline, createBusinessFor, ensureBusinessForUser, defaultBusinessName, getBusiness, setBusinessSyncedVersion }

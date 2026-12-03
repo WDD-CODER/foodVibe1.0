@@ -13,7 +13,7 @@ const { currentTermsVersion } = require('../utils/terms-version');
 const { verifyToken } = require('../middleware/auth');
 const { createBusinessFor, ensureBusinessForUser, getBusiness, setBusinessSyncedVersion } = require('../services/business');
 const { resolveSession, canEnter } = require('../services/access');
-const { modulesOf } = require('../generated/schemas/modules');
+const { modulesOf, BUSINESS_KINDS } = require('../generated/schemas/modules');
 const { isSessionEnded } = require('../services/sessions');
 const { issueResetToken, consumeResetToken, sendResetMail, isTooSoon } = require('../services/password-reset');
 const { hasRealEmail } = require('../utils/user-email');
@@ -202,7 +202,7 @@ function derivePasswordHash(plain) {
 
 router.post('/signup', signupLimiter, async (req, res) => {
   try {
-    const { name, email, imgUrl, password, businessName, termsVersion } = req.body;
+    const { name, email, imgUrl, password, businessName, termsVersion, businessKind } = req.body;
 
     // Plan 584: no account without accepting the current terms; checked before any write.
     if (termsVersion !== currentTermsVersion()) return res.status(400).json({ error: 'TERMS_NOT_ACCEPTED' });
@@ -225,6 +225,10 @@ router.post('/signup', signupLimiter, async (req, res) => {
     // Plan 426/472: the business name is optional (max 200 chars after trim); empty falls back to the default name.
     const trimmedBusinessName = typeof businessName === 'string' ? businessName.trim() : '';
     if (trimmedBusinessName.length > NAME_MAX_LENGTH) return res.status(400).json({ error: 'BUSINESS_NAME_TOO_LONG' });
+
+    // Plan 798: the business type is optional and stored only; it never grants modules (Human, 2026-12-02).
+    const kindChosen = businessKind !== undefined && businessKind !== null && businessKind !== '';
+    if (kindChosen && !BUSINESS_KINDS.includes(businessKind)) return res.status(400).json({ error: 'INVALID_BUSINESS_KIND' });
 
     // Note: password strength (min length, letter+digit, username/email check) is enforced
     // client-side only. The password arrives pre-hashed (saltHex:hashHex) from the Angular
@@ -254,7 +258,7 @@ router.post('/signup', signupLimiter, async (req, res) => {
     const user = created.toObject();
 
     // Plan 424: every new user starts as the owner of their own business.
-    const business = await createBusinessFor(user, { name: trimmedBusinessName || undefined, masterVersion });
+    const business = await createBusinessFor(user, { name: trimmedBusinessName || undefined, businessKind: kindChosen ? businessKind : undefined, masterVersion });
     await cloneMasterDataToBusiness(business._id, { createdBy: String(_id) });
 
     const { token, session } = await signAccess(user);

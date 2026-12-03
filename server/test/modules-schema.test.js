@@ -182,3 +182,68 @@ describe('the nine new schemas', () => {
     expect([...S.DIAGNOSIS_STATUSES]).toEqual(['open', 'done'])
   })
 })
+
+describe('plan 798: business types and their module sets', () => {
+  const kinds = ['private_chef', 'catering', 'restaurant', 'combined']
+
+  it('has the four types', () => {
+    expect([...S.BUSINESS_KINDS]).toEqual(kinds)
+  })
+
+  it('holds the confirmed table, every list made of real module keys in MODULE_KEYS order', () => {
+    expect(S.MODULES_OF_KIND.private_chef).toEqual(['events', 'event_logistics', 'frontdesk', 'ai_create'])
+    expect(S.MODULES_OF_KIND.catering).toEqual(['events', 'event_logistics', 'frontdesk', 'ai_create', 'monthly_plan', 'menu_design'])
+    expect(S.MODULES_OF_KIND.restaurant).toEqual(['frontdesk', 'ai_create', 'dish_analysis', 'monthly_plan'])
+    for (const kind of kinds) {
+      const list = S.MODULES_OF_KIND[kind]
+      for (const key of list) expect(S.MODULE_KEYS).toContain(key)
+      expect(list).toEqual(S.MODULE_KEYS.filter(key => list.includes(key)))
+    }
+  })
+
+  it('combined is the union of the other three', () => {
+    const union = new Set([...S.MODULES_OF_KIND.private_chef, ...S.MODULES_OF_KIND.catering, ...S.MODULES_OF_KIND.restaurant])
+    expect(S.MODULES_OF_KIND.combined).toEqual(S.MODULE_KEYS.filter(key => union.has(key)))
+  })
+
+  it('no list holds consultant_diag', () => {
+    for (const kind of kinds) expect(S.MODULES_OF_KIND[kind]).not.toContain('consultant_diag')
+  })
+
+  it('the private chef list equals DEFAULT_MODULES', () => {
+    expect(S.MODULES_OF_KIND.private_chef).toEqual([...S.DEFAULT_MODULES])
+  })
+
+  it('modulesForKind returns a copy, and [] for an unknown or missing type', () => {
+    const list = S.modulesForKind('restaurant')
+    expect(list).toEqual([...S.MODULES_OF_KIND.restaurant])
+    list.push('events')
+    expect(S.MODULES_OF_KIND.restaurant).not.toContain('events')
+    expect(S.modulesForKind('bakery')).toEqual([])
+    expect(S.modulesForKind(null)).toEqual([])
+    expect(S.modulesForKind(undefined)).toEqual([])
+  })
+
+  it('businessKindOf reads a stored type, else null', () => {
+    expect(S.businessKindOf({ businessKind: 'catering' })).toBe('catering')
+    expect(S.businessKindOf({})).toBeNull()
+    expect(S.businessKindOf({ businessKind: 'bakery' })).toBeNull()
+    expect(S.businessKindOf(null)).toBeNull()
+  })
+
+  it('businessSchema takes an optional businessKind of the four only', () => {
+    expect(S.businessSchema.safeParse({ ...biz, businessKind: 'restaurant' }).success).toBe(true)
+    expect(S.businessSchema.safeParse({ ...biz, businessKind: 'bakery' }).success).toBe(false)
+  })
+
+  it('businessKindInputSchema takes { kind } only', () => {
+    expect(S.businessKindInputSchema.safeParse({ kind: 'combined' }).success).toBe(true)
+    expect(S.businessKindInputSchema.safeParse({ kind: 'bakery' }).success).toBe(false)
+    expect(S.businessKindInputSchema.safeParse({ kind: 'combined', modules: ['events'] }).success).toBe(false)
+  })
+
+  it('platformUpdateSchema accepts businessKind alone as the one change', () => {
+    expect(S.platformUpdateSchema.safeParse({ businessKind: 'catering', reason: 'pilot' }).success).toBe(true)
+    expect(S.platformUpdateSchema.safeParse({ businessKind: 'bakery', reason: 'pilot' }).success).toBe(false)
+  })
+})

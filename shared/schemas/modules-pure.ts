@@ -45,3 +45,37 @@ export const MODULE_OF_TYPE: Record<string, readonly ModuleKey[]> = {
   dishSalesMonths: ['dish_analysis'],
   dishSalesAliases: ['dish_analysis']
 }
+
+/** Plan 798 (P-07): the type of a business. Stored only; it never grants or removes modules by itself. */
+export const BUSINESS_KINDS = ['private_chef', 'catering', 'restaurant', 'combined'] as const
+export type BusinessKind = (typeof BUSINESS_KINDS)[number]
+
+const PRIVATE_CHEF_MODULES: readonly ModuleKey[] = ['events', 'event_logistics', 'frontdesk', 'ai_create']
+const CATERING_MODULES: readonly ModuleKey[] = ['events', 'event_logistics', 'frontdesk', 'ai_create', 'monthly_plan', 'menu_design']
+const RESTAURANT_MODULES: readonly ModuleKey[] = ['frontdesk', 'ai_create', 'dish_analysis', 'monthly_plan']
+
+/**
+ * Plan 798: the module set each business type fits (confirmed by the Human, 2026-12-02), in MODULE_KEYS order.
+ * `combined` is the union of the other three; no type holds `consultant_diag`.
+ */
+export const MODULES_OF_KIND: Record<BusinessKind, readonly ModuleKey[]> = {
+  private_chef: MODULE_KEYS.filter(key => PRIVATE_CHEF_MODULES.includes(key)),
+  catering: MODULE_KEYS.filter(key => CATERING_MODULES.includes(key)),
+  restaurant: MODULE_KEYS.filter(key => RESTAURANT_MODULES.includes(key)),
+  combined: MODULE_KEYS.filter(key => [PRIVATE_CHEF_MODULES, CATERING_MODULES, RESTAURANT_MODULES].some(list => list.includes(key)))
+}
+
+function isBusinessKind(value: unknown): value is BusinessKind {
+  return typeof value === 'string' && (BUSINESS_KINDS as readonly string[]).includes(value)
+}
+
+/** The modules a business type fits (a copy); an empty list for an unknown or missing type. */
+export function modulesForKind(kind: string | null | undefined): ModuleKey[] {
+  return isBusinessKind(kind) ? [...MODULES_OF_KIND[kind]] : []
+}
+
+/** The stored type of a business when it is one of the four, else `null` (not chosen). */
+export function businessKindOf(business: { businessKind?: string | null } | null | undefined): BusinessKind | null {
+  const stored = business?.businessKind
+  return isBusinessKind(stored) ? stored : null
+}

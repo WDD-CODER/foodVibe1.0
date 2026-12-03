@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { nameField } from '../base.schema'
-import { modulesFieldSchema, platformHistoryRowSchema } from '../modules'
+import { businessKindSchema, modulesFieldSchema, platformHistoryRowSchema } from '../modules'
 import { EVENT_STAGES } from './event-stage'
 import { LOGISTICS_LABEL_MAX } from './event-logistics'
 import { MONTH_TARGET_DEFAULTS } from '../month/month-rules'
@@ -45,6 +45,10 @@ export type BusinessSettings = z.infer<typeof businessSettingsSchema>
 export const businessNameInputSchema = z.strictObject({ name: nameField.trim().min(1) })
 
 export type BusinessNameInput = z.infer<typeof businessNameInputSchema>
+
+/** Plan 798: the owner sets the business type. Stored only; never changes `modules`. */
+export const businessKindInputSchema = z.strictObject({ kind: businessKindSchema })
+export type BusinessKindInput = z.infer<typeof businessKindInputSchema>
 
 /** Plan 431: how the business ran before FoodVibe (monthly averages of the last 3 months). Every number is optional. */
 export const baselineInputSchema = z.strictObject({
@@ -134,6 +138,8 @@ export const businessSchema = z.strictObject({
   frontDeskPlan: z.enum(['pilot', 'basic', 'pro']).optional(),
   /** Plan 615 (C-MODULES): modules switched on; absent = the defaults. Written only by the platform admin. */
   modules: modulesFieldSchema.optional(),
+  /** Plan 798: the business type; absent = not chosen. Stored only; never grants or removes modules. */
+  businessKind: businessKindSchema.optional(),
   platformHistory: z.array(platformHistoryRowSchema).max(50).optional(),
   /** Plan 796: regular AI calls per Israel month; absent = 300. Written only by the platform admin. */
   aiMonthlyCalls: z.number().int().min(0).max(100000).optional(),
