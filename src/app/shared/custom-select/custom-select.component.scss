@@ -104,6 +104,11 @@
     color: inherit;
     outline: none;
     padding: 0;
+
+    // Plan 821: a 24px-tall tap target; the negative margin gives back what it adds over one line, so the field
+    // keeps its height.
+    min-block-size: 24px;
+    margin-block: min(0px, calc((1lh - 24px) / 2));
   }
 
   &.custom-select-trigger--chip .custom-select-input {

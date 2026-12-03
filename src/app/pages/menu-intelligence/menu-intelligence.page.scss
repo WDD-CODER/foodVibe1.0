@@ -8,6 +8,42 @@
   text-align: center;
 }
 
+/* Plan 821 (G5): every small control on the paper is a 24×24 tap target and keeps its drawn size. A button gets a
+   centred ::after hit area that grows only where the button is under 24px (inset = min(0, 50% − 12px) per side); an
+   input gets the height, given back by a negative margin where one line is shorter than 24px. --hit-min is a fixed
+   24px, not a --space-* step: the phone scale shrinks those, and a tap target must not shrink. */
+.event-chip,
+.section-title-plain,
+.add-dish-btn,
+.counter-pill-btn {
+  position: relative;
+}
+
+.event-chip,
+.section-title-plain,
+.add-dish-btn,
+.counter-pill-btn,
+.section-remove {
+  --hit-min: 24px;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: min(0px, calc(50% - var(--hit-min) / 2));
+  }
+}
+
+.menu-title-input,
+.guest-chip-input {
+  --hit-min: 24px;
+
+  min-block-size: var(--hit-min);
+}
+
+.guest-chip-input {
+  margin-block: min(0px, calc((1lh - var(--hit-min)) / 2));
+}
+
 /* Plan 443: stage bar above the paper, notes log beside it (desktop) or below it (phone and tablet). */
 
 app-event-stage-bar,
