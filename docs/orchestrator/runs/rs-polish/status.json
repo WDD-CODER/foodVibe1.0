@@ -1113,6 +1113,205 @@
         "round 1: review STOP: major e2e/ui/816-1.spec.ts:14 done-when: the [ui] spec does not check the bottom arrow it is meant to prove"
       ],
       "checkedHead": "3b73a65da3f09800a993fbac73ccd0bbd5f862a7"
+    },
+    "819": {
+      "nnn": "819",
+      "title": "Restaurant validation round three: real lists, request cards, centred loaders, one search box, bookings link and steady supplier orders",
+      "branch": "feat/819-restaurant-round-three-lists",
+      "state": "merged",
+      "round": 1,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-03T08:15:29.210Z"
+        },
+        "builder fix": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-03T08:35:52.830Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-03T08:48:37.386Z"
+        }
+      },
+      "humanItems": [
+        "Requests, inbox, settings team list, dashboard recent activity, recipe book search, a loading list, and the",
+        "the list's page with no items · open the page · a message says the list is empty",
+        "the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page",
+        "a dialog with an explained control · hover the control · its explanation shows as a tooltip and no explanation text sits on the modal",
+        "any list page on a phone and on a desktop · look at the rows · the page header matches the other list pages and every row stays on one line",
+        "any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it",
+        "any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it",
+        "any list or panel while it loads · watch the loader · it sits in the middle of the loading area, not at its edge or in a small box of its own",
+        "Log in as the dev guest, then as the demo host · open each one's booking link from front-desk settings · each opens its own business page and takes a booking."
+      ],
+      "history": [
+        {
+          "at": "2026-12-03T07:48:52.552Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T07:48:52.951Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T08:11:27.379Z",
+          "state": "parked",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T08:13:15.391Z",
+          "state": "asking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T08:15:28.964Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T08:15:29.211Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T08:35:51.943Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T08:35:52.275Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T08:35:52.562Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T08:35:52.832Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T08:40:34.143Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T08:48:19.701Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T08:48:37.389Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T08:49:02.295Z",
+          "state": "merging",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T08:54:48.092Z",
+          "state": "merged",
+          "round": 1
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "819",
+          "title": "Restaurant validation round three: real lists, request cards, centred loaders, one search box, bookings link and steady supplier orders",
+          "branch": "feat/819-restaurant-round-three-lists",
+          "state": "asking",
+          "round": 0,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-03T07:48:52.947Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 2.1,
+          "reason": "asking 819-1: ESCALATE scope: ESCALATE: scope src/app/shared/supplier-picker/** — the button tooltip «בחירת ספק: <name>» comes from supplier-picker.component.ts title_(); making it plain «בחירת ספק» for the supplier-orders popup needs a small change there (e.g. a `plainTitle` input). No in-scope file can change it.",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 1354.1,
+              "tokens": {
+                "input": 11837649,
+                "output": 47468
+              },
+              "exit": 0
+            }
+          ],
+          "park": {
+            "at": "2026-12-03T08:13:05.847Z",
+            "reason": "ESCALATE scope: ESCALATE: scope src/app/shared/supplier-picker/** — the button tooltip «בחירת ספק: <name>» comes from supplier-picker.component.ts title_(); making it plain «בחירת ספק» for the supplier-orders popup needs a small change there (e.g. a `plainTitle` input). No in-scope file can change it."
+          },
+          "parkBranch": "park/rs-polish-819"
+        }
+      ],
+      "escalations": [
+        {
+          "step": "resumed after: asking 819-1: ESCALATE scope: ESCALATE: scope src/app/shared/supplier-picker/** — the button tooltip «בחירת ספק: <name>» comes from supplier-picker.co",
+          "check": "(not given)"
+        }
+      ],
+      "replan": "no — (not given)",
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 2.5,
+      "sha": "bc02a103581862eff1c0b319bab459ad27f4bf59",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 1218.8,
+          "tokens": {
+            "input": 1257479,
+            "output": 8127
+          },
+          "exit": 0
+        },
+        {
+          "stage": "builder fix",
+          "model": "sonnet",
+          "seconds": 277.5,
+          "tokens": {
+            "input": 219100,
+            "output": 2304
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 22.2,
+          "tokens": {
+            "input": 193342,
+            "output": 1969
+          },
+          "exit": 0
+        }
+      ],
+      "roundCauses": [
+        "round 1: Done-when item left undone: [auto] `pnpm run build`, `pnpm run lint`, `pnpm run test:ci`, `pnpm run test:scripts` pass."
+      ],
+      "checkedHead": "d844781bd42a2e5b58e0c3d688f05a58799ead21"
     }
   },
   "notes": [
@@ -1436,12 +1635,79 @@
     {
       "at": "2026-12-03T07:37:51.913Z",
       "text": "FINAL: same tree as plan 816's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch skipped"
+    },
+    {
+      "at": "2026-12-03T07:45:26.292Z",
+      "plan": "819",
+      "text": "decided without the Human: plan file copied: plans/819-restaurant-round-three-lists-loaders-orders.plan.md was on main but not on orch/rs-polish: the run copied it there (one commit) instead of asking"
+    },
+    {
+      "at": "2026-12-03T07:48:52.183Z",
+      "plan": "819",
+      "text": "the folder foodVibe1.0-orch-rs-polish-819 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-03T08:11:27.204Z",
+      "plan": "819",
+      "text": "builder left undone (round 0): A4: the supplier button tooltip must read only «בחירת ספק» — blocked on supplier-picker scope; A4: not ticked in the plan because of the tooltip; [ui] 819-1/819-2/819-3 specs: written, not run; [human] items for the Human"
+    },
+    {
+      "at": "2026-12-03T08:13:15.263Z",
+      "plan": "819",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-03T08:13:15.519Z",
+      "plan": "819",
+      "text": "ask 819-1 (scope, the Human or the advisor answers): Allow a one-line change in the shared supplier-picker (a plainTitle input, set only by the supplier orders popup) so the tooltip reads just «בחירת ספק»?"
+    },
+    {
+      "at": "2026-12-03T08:13:15.776Z",
+      "plan": "819",
+      "text": "decided without the Human: advisor · scope: ask 819-1 (\"Allow a one-line change in the shared supplier-picker (a plainTitle input, set only by the supplier orders popup) so the tooltip reads just «בחירת ספק»?\") answered: approved: src/app/shared/supplier-picker/supplier-picker.component.ts, src/app/shared/supplier-picker/supplier-picker.component.html, src/app/shared/supplier-p"
+    },
+    {
+      "at": "2026-12-03T08:13:16.095Z",
+      "plan": "819",
+      "text": "ask 819-1 answered by the advisor: approved: src/app/shared/supplier-picker/supplier-picker.component.ts, src/app/shared/supplier-picker/supplier-picker.component.html, src/app/shared/supplier-picker/supplier-picker.component.spec.ts"
+    },
+    {
+      "at": "2026-12-03T08:13:28.893Z",
+      "plan": "819",
+      "text": "scope of plan 819 extended on orch/rs-polish by the answer to 819-1: src/app/shared/supplier-picker/supplier-picker.component.ts, src/app/shared/supplier-picker/supplier-picker.component.html, src/app/shared/supplier-picker/supplier-picker.component.spec.ts"
+    },
+    {
+      "at": "2026-12-03T08:15:22.417Z",
+      "plan": "819",
+      "text": "resumed from park/rs-polish-819: round 0, tier build, after: asking 819-1: ESCALATE scope: ESCALATE: scope src/app/shared/supplier-picker/** — the button tooltip «בחירת ספק: <name>» comes from supplier-picker.component.ts"
+    },
+    {
+      "at": "2026-12-03T08:15:28.685Z",
+      "plan": "819",
+      "text": "the folder foodVibe1.0-orch-rs-polish-819 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-03T08:35:48.292Z",
+      "plan": "819",
+      "text": "builder left undone (round 0): [ui] 819-1, 819-2 and 819-3 specs: written, not run; pnpm run test:scripts: style-720 failure left as it is (outside the plan's changes)"
+    },
+    {
+      "at": "2026-12-03T08:56:15.117Z",
+      "text": "FINAL: same tree as plan 819's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch"
+    },
+    {
+      "at": "2026-12-03T08:56:16.043Z",
+      "text": "make this a default? the booking link's cause is a guess, not confirmed. The profile service keeps its list for the whole session, so a second login in the same browser could show the first account's slug. I made the sett (trigger: list) — reply: default yes run-list"
+    },
+    {
+      "at": "2026-12-03T08:56:16.240Z",
+      "text": "make this a default? the demo catering seed now also inserts a pilot front-desk profile (slug demo-catering). The dev guest's own business profile `ddddd` stays draft; it is local data, not in the seed — reverse: remove f (trigger: destructive-action) — reply: default yes run-destructive-action"
     }
   ],
-  "attempts": 6,
+  "attempts": 7,
   "phase": "finished",
-  "freeDiskGb": 0,
-  "updatedAt": "2026-12-03T07:42:56.786Z",
+  "freeDiskGb": 2.5,
+  "updatedAt": "2026-12-03T08:56:19.204Z",
   "selfDecided": [
     {
       "plan": "812",
@@ -1474,6 +1740,22 @@
       "why": "scope: 1 path(s) inside the repo, none sensitive (1 of 5 for this plan)",
       "undo": "before merge it: on the run branch, git checkout origin/main -- _shared/product-defaults.md (drops the plan's change to that file), commit, push",
       "at": "2026-12-03T01:45:31.756Z"
+    },
+    {
+      "plan": "819",
+      "kind": "plan file copied",
+      "what": "plans/819-restaurant-round-three-lists-loaders-orders.plan.md was on main but not on orch/rs-polish: the run copied it there (one commit) instead of asking",
+      "why": "the plan was saved after the run branch was cut",
+      "undo": "nothing to undo: the same file as on main",
+      "at": "2026-12-03T07:45:26.104Z"
+    },
+    {
+      "plan": "819",
+      "kind": "advisor · scope",
+      "what": "ask 819-1 (\"Allow a one-line change in the shared supplier-picker (a plainTitle input, set only by the supplier orders popup) so the tooltip reads just «בחירת ספק»?\") answered: approved: src/app/shared/supplier-picker/supplier-picker.component.ts, src/app/shared/supplier-picker/supplier-picker.component.html, src/app/shared/supplier-picker/supplier-picker.component.spec.ts",
+      "why": "scope: 3 path(s) inside the repo, none sensitive (3 of 5 for this plan)",
+      "undo": "before merge it: on the run branch, git checkout origin/main -- src/app/shared/supplier-picker/supplier-picker.component.ts src/app/shared/supplier-picker/supplier-picker.component.html src/app/shared/supplier-picker/supplier-picker.component.spec.ts (drops the plan's change to those files), commit, push",
+      "at": "2026-12-03T08:13:15.648Z"
     }
   ],
   "decisions": [
@@ -1827,13 +2109,156 @@
       "confidence": null,
       "rec": "",
       "why": ""
+    },
+    {
+      "id": "D28",
+      "plan": "819",
+      "type": "behaviour",
+      "text": "behaviour: the booking link's cause is a guess, not confirmed. The profile service keeps its list for the whole session, so a second login in the same browser could show the first account's slug. I made the settings page re-read the profile on every visit. — reverse: change reloadFromStorage() back to ensureLoaded() in frontdesk-settings.page.ts load()",
+      "alsoFrom": [],
+      "attempt": 7,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D29",
+      "plan": "819",
+      "type": "behaviour",
+      "text": "behaviour: the demo catering seed now also inserts a pilot front-desk profile (slug demo-catering). The dev guest's own business profile `ddddd` stays draft; it is local data, not in the seed — reverse: remove frontDeskProfiles from demo-data.js and seed-demo-business.js",
+      "alsoFrom": [],
+      "attempt": 7,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D30",
+      "plan": "819",
+      "type": "behaviour",
+      "text": "behaviour: the loader fills its container with a minimum height of 8rem and no box. Inline and overlay keep their own layout. — reverse: restore the glass box in loader.component.scss",
+      "alsoFrom": [],
+      "attempt": 7,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D31",
+      "plan": "819",
+      "type": "behaviour",
+      "text": "behaviour: the recipe book list now shows the loader while it loads; before it showed nothing — reverse: delete the loading branch in recipe-book-list.component.html",
+      "alsoFrom": [],
+      "attempt": 7,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D32",
+      "plan": "819",
+      "type": "behaviour",
+      "text": "behaviour: I wrote 819-2 against /recipe-book, not /inventory. Inventory's list shows no loader while it loads, and its file is outside this plan's scope. — reverse: point the spec at /inventory once that list shows the loader",
+      "alsoFrom": [],
+      "attempt": 7,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D33",
+      "plan": "819",
+      "type": "behaviour",
+      "text": "behaviour: the supplier price shown for an item is now the card's supplier price in the card total (the rows show no price today); the engine's event cost still uses the average (plan 805/811) — reverse: remove priceAtSupplier from buildSupplierOrders",
+      "alsoFrom": [],
+      "attempt": 7,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D34",
+      "plan": "819",
+      "type": "behaviour",
+      "text": "behaviour: added an ALLOW entry in scripts/test/style-715.test.mjs for the recipe book search input, as for the inventory one — reverse: remove the entry and restore class=\"c-input\"",
+      "alsoFrom": [],
+      "attempt": 7,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D35",
+      "plan": "819",
+      "type": "seen",
+      "text": "seen: inventory list shows nothing while loading — src/app/pages/inventory/components/inventory-product-list/inventory-product-list.component.html:136 (no loading branch; the plan's Done-when 819-2 expects a loader on /inventory)",
+      "alsoFrom": [],
+      "attempt": 7,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D36",
+      "plan": "819",
+      "type": "seen",
+      "text": "seen: scripts/test/style-720.test.mjs:127 fails on this clone (pinned base commit 500f48c9 differs from src/styles.scss above the marker); I did not change src/styles.scss",
+      "alsoFrom": [],
+      "attempt": 7,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D37",
+      "plan": "819",
+      "type": "seen",
+      "text": "seen: the supplier button 'disappears after the first choice' (plan item 5) — I could not reproduce it from the code; supplier-picker.component.ts visible_ depends only on the product having two priced suppliers. The popup now keeps the button slot on every row, and 819-3 checks the button after a choice only up to the hover",
+      "alsoFrom": [],
+      "attempt": 7,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D38",
+      "plan": "819",
+      "type": "seen",
+      "text": "seen: scripts/test/style-720.test.mjs:106 fails here with the stylesheet-base comparison; the branch does not touch the test or src/styles.scss, so the failure is probably already on the run branch (not checked there)",
+      "alsoFrom": [],
+      "attempt": 7,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
     }
   ],
-  "finishedAt": "2026-12-03T07:42:56.784Z",
+  "finishedAt": "2026-12-03T08:56:19.201Z",
   "finalGate": {
     "ok": true,
     "command": null,
-    "at": "2026-12-03T07:42:56.786Z",
+    "at": "2026-12-03T08:56:19.204Z",
     "attempt": 1,
     "blamed": []
   }

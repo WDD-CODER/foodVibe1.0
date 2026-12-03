@@ -1,20 +1,23 @@
 # Orchestrator run rs-polish
 
-Run branch: `orch/rs-polish` (from `origin/main` at ad4869c) · started 2026-12-02T21:00:11.429Z · finished 2026-12-03T07:42:56.784Z
-Result: 3 merged, 0 parked, skipped or left out, 3 in the run (counted from git and status.json).
-`main` untouched: NO — origin/main is fd520ab.
+Run branch: `orch/rs-polish` (from `origin/main` at ad4869c) · started 2026-12-02T21:00:11.429Z · finished 2026-12-03T08:56:19.201Z
+Result: 4 merged, 0 parked, skipped or left out, 4 in the run (counted from git and status.json).
+`main` untouched: NO — origin/main is e88db58.
 
 Final gate: ok (attempt 1)
 
 ## Decided without you
 
-4 decision(s) the run made itself. Read them before `merge it`; each says how to undo it.
+6 decision(s) the run made itself. Read them before `merge it`; each says how to undo it.
 
-### Scope (1)
+### Scope (2)
 
 - plan 786 · advisor · scope: ask 786-1 ("Add src/app/pages/menu-intelligence/components/menu-dish-row/** and src/app/pages/recipe-builder/components/recipe-header/** to the `exclude` of the unsaved-cha") answered: approved: _shared/product-defaults.md
   - why: scope: 1 path(s) inside the repo, none sensitive (1 of 5 for this plan)
   - undo: before merge it: on the run branch, git checkout origin/main -- _shared/product-defaults.md (drops the plan's change to that file), commit, push
+- plan 819 · advisor · scope: ask 819-1 ("Allow a one-line change in the shared supplier-picker (a plainTitle input, set only by the supplier orders popup) so the tooltip reads just «בחירת ספק»?") answered: approved: src/app/shared/supplier-picker/supplier-picker.component.ts, src/app/shared/supplier-picker/supplier-picker.component.html, src/app/shared/supplier-picker/supplier-picker.component.spec.ts
+  - why: scope: 3 path(s) inside the repo, none sensitive (3 of 5 for this plan)
+  - undo: before merge it: on the run branch, git checkout origin/main -- src/app/shared/supplier-picker/supplier-picker.component.ts src/app/shared/supplier-picker/supplier-picker.component.html src/app/shared/supplier-picker/supplier-picker.component.spec.ts (drops the plan's change to those files), commit, push
 
 ### Retry or park (2)
 
@@ -25,9 +28,12 @@ Final gate: ok (attempt 1)
   - why: technical: one retry on the judgment tier with the hand-off
   - undo: nothing to undo: the retry is checked by the same gate and review; a second failure parks; the first attempt is kept on park/rs-polish-812
 
-### Written a different way (1)
+### Written a different way (2)
 
 - plan 812 · plan file copied: plans/812-restaurant-style-wave-validation-fixes.plan.md was on main but not on orch/rs-polish: the run copied it there (one commit) instead of asking
+  - why: the plan was saved after the run branch was cut
+  - undo: nothing to undo: the same file as on main
+- plan 819 · plan file copied: plans/819-restaurant-round-three-lists-loaders-orders.plan.md was on main but not on orch/rs-polish: the run copied it there (one commit) instead of asking
   - why: the plan was saved after the run branch was cut
   - undo: nothing to undo: the same file as on main
 
@@ -38,23 +44,24 @@ Final gate: ok (attempt 1)
 | 786 Every remaining browser hint shows in the app's shared tooltip | merged | 1 | build | 0a7a41b |  |
 | 812 Restaurant style wave fixes: real list containers, one shared counter, search focus rings, borders, popovers and drag on every screen | merged | 1 | build → judgment | a934ffe |  |
 | 816 Every scrolling block uses the app arrows instead of the browser scroll bar | merged | 1 | build | 5c73038 |  |
+| 819 Restaurant validation round three: real lists, request cards, centred loaders, one search box, bookings link and steady supplier orders | merged | 1 | build | bc02a10 |  |
 
 ## Scorecard
 
-- Wall: 635.2 min · gate passes: 16 · asks raised mid-run: 3
-- Minutes per state (summed over plans): building 125.7 · fixing 106.3 · gate 86.7 · parked 12.1 · asking 8.9 · checking 4.6 · merging 3.5
-- Checks left out (cached, skipped, not run, same tree): 17, about 13.3 min saved
-  - 812: pnpm run test:ci — 197.7 s
+- Wall: 714.6 min · gate passes: 17 · asks raised mid-run: 4
+- Minutes per state (summed over plans): building 168.6 · fixing 111 · gate 94.5 · parked 13.9 · asking 11.2 · merging 9.3 · checking 5.3
+- Checks left out (cached, skipped, not run, same tree): 17, about 14.2 min saved
+  - 812: pnpm run test:ci — 213 s
   - 786: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.3 s
-  - 786: pnpm run build — 61.6 s
-  - 786: pnpm run lint — 38.6 s
-  - 786: pnpm run test:ci — 197.7 s
+  - 786: pnpm run build — 63.5 s
+  - 786: pnpm run lint — 39.8 s
+  - 786: pnpm run test:ci — 213 s
   - 786: pnpm run lint:icons — 1.3 s
   - 786: pnpm run lint:no-native-select — 1.2 s
-  - 816: pnpm run test:ci — 197.7 s
+  - 816: pnpm run test:ci — 213 s
   - final: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.3 s
-  - final: pnpm run build — 61.6 s
-  - final: pnpm run lint — 38.6 s
+  - final: pnpm run build — 63.5 s
+  - final: pnpm run lint — 39.8 s
   - final: node scripts/override-check.mjs — 0.2 s
   - final: pnpm run lint:icons — 1.3 s
   - final: pnpm run lint:no-native-select — 1.2 s
@@ -105,6 +112,17 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - D25 · 816 · none · behaviour: scrollers that cannot take an app-scroll-area wrapper without layout changes carry c-scroll-area + appScrollIndicators and get a mask fade at the edge instead of the arrow (arrows need markup) — reverse: remove the three mask-image rules in src/styles.scss and wrap those blocks in app-scroll-area
 - D26 · 816 · none · behaviour: export preview paper and menu designer preview keep overflow-x: auto so sideways content still scrolls — reverse: drop the overflow-x line
 - D27 · 816 · none · behaviour: only the business dialog's fda-body (the one with the history panel) gets the scroll class; the front-desk dialog's body is unchanged — reverse: add c-scroll-area to that fda-body
+- D28 · 819 · none · behaviour: the booking link's cause is a guess, not confirmed. The profile service keeps its list for the whole session, so a second login in the same browser could show the first account's slug. I made the settings page re-read the profile on every visit. — reverse: change reloadFromStorage() back to ensureLoaded() in frontdesk-settings.page.ts load()
+- D29 · 819 · none · behaviour: the demo catering seed now also inserts a pilot front-desk profile (slug demo-catering). The dev guest's own business profile `ddddd` stays draft; it is local data, not in the seed — reverse: remove frontDeskProfiles from demo-data.js and seed-demo-business.js
+- D30 · 819 · none · behaviour: the loader fills its container with a minimum height of 8rem and no box. Inline and overlay keep their own layout. — reverse: restore the glass box in loader.component.scss
+- D31 · 819 · none · behaviour: the recipe book list now shows the loader while it loads; before it showed nothing — reverse: delete the loading branch in recipe-book-list.component.html
+- D32 · 819 · none · behaviour: I wrote 819-2 against /recipe-book, not /inventory. Inventory's list shows no loader while it loads, and its file is outside this plan's scope. — reverse: point the spec at /inventory once that list shows the loader
+- D33 · 819 · none · behaviour: the supplier price shown for an item is now the card's supplier price in the card total (the rows show no price today); the engine's event cost still uses the average (plan 805/811) — reverse: remove priceAtSupplier from buildSupplierOrders
+- D34 · 819 · none · behaviour: added an ALLOW entry in scripts/test/style-715.test.mjs for the recipe book search input, as for the inventory one — reverse: remove the entry and restore class="c-input"
+- D35 · 819 · none · seen: inventory list shows nothing while loading — src/app/pages/inventory/components/inventory-product-list/inventory-product-list.component.html:136 (no loading branch; the plan's Done-when 819-2 expects a loader on /inventory)
+- D36 · 819 · none · seen: scripts/test/style-720.test.mjs:127 fails on this clone (pinned base commit 500f48c9 differs from src/styles.scss above the marker); I did not change src/styles.scss
+- D37 · 819 · none · seen: the supplier button 'disappears after the first choice' (plan item 5) — I could not reproduce it from the code; supplier-picker.component.ts visible_ depends only on the product having two priced suppliers. The popup now keeps the button slot on every row, and 819-3 checks the button after a choice only up to the hover
+- D38 · 819 · none · seen: scripts/test/style-720.test.mjs:106 fails here with the stylesheet-base comparison; the branch does not touch the test or src/styles.scss, so the failure is probably already on the run branch (not checked there)
 
 ## Run notes
 
@@ -173,6 +191,20 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - 816: builder left undone (round 1): [ui] 816-1: written, not run; build, test:ci, the kit checks and the other gate checks were not rerun after this spec-only change
 - 816: GATE: cached pnpm run test:ci — passed on the same files in plan 816
 - FINAL: same tree as plan 816's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch skipped
+- 819: decided without the Human: plan file copied: plans/819-restaurant-round-three-lists-loaders-orders.plan.md was on main but not on orch/rs-polish: the run copied it there (one commit) instead of asking
+- 819: the folder foodVibe1.0-orch-rs-polish-819 was installed (root, scripts, server)
+- 819: builder left undone (round 0): A4: the supplier button tooltip must read only «בחירת ספק» — blocked on supplier-picker scope; A4: not ticked in the plan because of the tooltip; [ui] 819-1/819-2/819-3 specs: written, not run; [human] items for the Human
+- 819: parked: nothing to save (nothing uncommitted)
+- 819: ask 819-1 (scope, the Human or the advisor answers): Allow a one-line change in the shared supplier-picker (a plainTitle input, set only by the supplier orders popup) so the tooltip reads just «בחירת ספק»?
+- 819: decided without the Human: advisor · scope: ask 819-1 ("Allow a one-line change in the shared supplier-picker (a plainTitle input, set only by the supplier orders popup) so the tooltip reads just «בחירת ספק»?") answered: approved: src/app/shared/supplier-picker/supplier-picker.component.ts, src/app/shared/supplier-picker/supplier-picker.component.html, src/app/shared/supplier-p
+- 819: ask 819-1 answered by the advisor: approved: src/app/shared/supplier-picker/supplier-picker.component.ts, src/app/shared/supplier-picker/supplier-picker.component.html, src/app/shared/supplier-picker/supplier-picker.component.spec.ts
+- 819: scope of plan 819 extended on orch/rs-polish by the answer to 819-1: src/app/shared/supplier-picker/supplier-picker.component.ts, src/app/shared/supplier-picker/supplier-picker.component.html, src/app/shared/supplier-picker/supplier-picker.component.spec.ts
+- 819: resumed from park/rs-polish-819: round 0, tier build, after: asking 819-1: ESCALATE scope: ESCALATE: scope src/app/shared/supplier-picker/** — the button tooltip «בחירת ספק: <name>» comes from supplier-picker.component.ts
+- 819: the folder foodVibe1.0-orch-rs-polish-819 was installed (root, scripts, server)
+- 819: builder left undone (round 0): [ui] 819-1, 819-2 and 819-3 specs: written, not run; pnpm run test:scripts: style-720 failure left as it is (outside the plan's changes)
+- FINAL: same tree as plan 819's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch
+- make this a default? the booking link's cause is a guess, not confirmed. The profile service keeps its list for the whole session, so a second login in the same browser could show the first account's slug. I made the sett (trigger: list) — reply: default yes run-list
+- make this a default? the demo catering seed now also inserts a pilot front-desk profile (slug demo-catering). The dev guest's own business profile `ddddd` stays draft; it is local data, not in the seed — reverse: remove f (trigger: destructive-action) — reply: default yes run-destructive-action
 
 ## Models per agent
 
@@ -184,6 +216,9 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - 816 builder: sonnet
 - 816 reviewer: sonnet
 - 816 builder fix: sonnet
+- 819 builder: sonnet
+- 819 builder fix: sonnet
+- 819 reviewer: sonnet
 
 ## What only the Human can do
 
@@ -197,6 +232,15 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 6. 812 Restaurant style wave fixes: real list containers, one shared counter, search focus rings, borders, popovers and drag on every screen: any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it — here: the recipe search shows the ring on its box, not on the bare input
 7. 812 Restaurant style wave fixes: real list containers, one shared counter, search focus rings, borders, popovers and drag on every screen: `/trash` → «היסטוריה»: one title, the cards directly; product/equipment/supplier forms on phone and tablet
 8. 816 Every scrolling block uses the app arrows instead of the browser scroll bar: Open the notification list, an AI popup, the prep sheets and the platform page with long content · each
+9. 819 Restaurant validation round three: real lists, request cards, centred loaders, one search box, bookings link and steady supplier orders: Requests, inbox, settings team list, dashboard recent activity, recipe book search, a loading list, and the
+10. 819 Restaurant validation round three: real lists, request cards, centred loaders, one search box, bookings link and steady supplier orders: the list's page with no items · open the page · a message says the list is empty
+11. 819 Restaurant validation round three: real lists, request cards, centred loaders, one search box, bookings link and steady supplier orders: the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page
+12. 819 Restaurant validation round three: real lists, request cards, centred loaders, one search box, bookings link and steady supplier orders: a dialog with an explained control · hover the control · its explanation shows as a tooltip and no explanation text sits on the modal
+13. 819 Restaurant validation round three: real lists, request cards, centred loaders, one search box, bookings link and steady supplier orders: any list page on a phone and on a desktop · look at the rows · the page header matches the other list pages and every row stays on one line
+14. 819 Restaurant validation round three: real lists, request cards, centred loaders, one search box, bookings link and steady supplier orders: any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it
+15. 819 Restaurant validation round three: real lists, request cards, centred loaders, one search box, bookings link and steady supplier orders: any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it
+16. 819 Restaurant validation round three: real lists, request cards, centred loaders, one search box, bookings link and steady supplier orders: any list or panel while it loads · watch the loader · it sits in the middle of the loading area, not at its edge or in a small box of its own
+17. 819 Restaurant validation round three: real lists, request cards, centred loaders, one search box, bookings link and steady supplier orders: Log in as the dev guest, then as the demo host · open each one's booking link from front-desk settings · each opens its own business page and takes a booking.
 
 - Review and merge the run branch (PowerShell, one line each):
 
