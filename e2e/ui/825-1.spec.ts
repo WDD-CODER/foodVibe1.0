@@ -39,7 +39,7 @@ for (const width of [375, 1366]) {
     await centred(page, 'app-empty-state, .no-results', false)
   })
 
-  test.fixme(`825-1: loader is centred at ${width}px — app gap, plan 826: the inventory list body shows no loader while loading`, async ({ page, context }) => {
+  test(`825-1: loader is centred at ${width}px`, async ({ page, context }) => {
     await signInQa(context)
     await page.setViewportSize({ width, height: 800 })
     await page.route(PRODUCTS_READ, async (route) => {
