@@ -361,12 +361,6 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 
 - [ ] A1: Hold a short design round with Dandan and rewrite this plan with its real sub-tasks
 
-### Plan 808 — AI pictures are off for everyone unless the platform admin turns them on for a user (`plans/808-ai-pictures-off-unless-the-admin-turns-them-on.plan.md`)
-
-- [ ] A1: Let only users the admin allowed reach the picture model on the server
-- [ ] A2: Let the platform admin turn pictures on or off for one user
-- [ ] A3: Show the toggle to the admin and the toast to the user
-
 ### Plan 812 — Restaurant style wave fixes: real list containers, one shared counter, search focus rings, borders, popovers and drag on every screen
 
 - [ ] A1: Put the requests, inbox, settings, dashboard and menu library lists into the shared list container

@@ -1,6 +1,6 @@
 # Plan 808 — AI pictures are off for everyone unless the platform admin turns them on for a user
 
-Status: draft
+Status: done
 Depends-on: none
 Snapshot: 1ed22216
 
