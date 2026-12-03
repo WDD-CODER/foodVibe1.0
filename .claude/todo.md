@@ -449,3 +449,11 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A5: Mark out-of-date figures on the menu library list
 - [ ] A6: Add the Hebrew texts
 - [ ] A7: Write the UI spec
+
+### Plan 834 — Restaurant menu food-cost target, and a suggested price when an ingredient rises
+
+- [ ] A1: Give the dish cost service the target, the flag and the suggested price
+- [ ] A2: Flag over-target dishes on the restaurant menu
+- [ ] A3: Show the suggested price under the impact list
+- [ ] A4: Fill the suggestions when the import is saved
+- [ ] A5: Add the Hebrew texts
