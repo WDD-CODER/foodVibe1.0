@@ -1,6 +1,6 @@
 # Plan 814 — The backup workflow sets up pnpm without a third-party action
 
-Status: draft
+Status: done
 Depends-on: none
 Snapshot: ad4869c7
 
