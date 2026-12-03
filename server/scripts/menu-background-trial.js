@@ -34,7 +34,7 @@ const ask = (step, body) => callGemini({
   timeoutMs: step === 'clean' ? 90000 : 45000,
   log,
   eventPrefix: 'ai.menu_design_background',
-  ...(step === 'clean' ? { imageOutput: true } : { needsMedia: 'image' }),
+  ...(step === 'clean' ? { imageOutput: true, imageAllowed: true /* run by hand on purpose */ } : { needsMedia: 'image' }),
   usage: { businessId: '__platform__', feature: 'menu_design_background' },
 })
 

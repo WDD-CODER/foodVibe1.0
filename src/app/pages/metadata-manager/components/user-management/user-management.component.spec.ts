@@ -46,7 +46,12 @@ describe('UserManagementComponent', () => {
   let msg: jasmine.SpyObj<UserMsgService>
 
   beforeEach(async () => {
-    admin = jasmine.createSpyObj<UserAdminService>('UserAdminService', ['getUsers', 'deleteUser', 'setAiAllowance'])
+    admin = jasmine.createSpyObj<UserAdminService>('UserAdminService', [
+      'getUsers',
+      'deleteUser',
+      'setAiAllowance',
+      'setImageAi'
+    ])
     admin.getUsers.and.returnValue(of([MINE, OWNER, STAFF]))
     admin.deleteUser.and.returnValue(of({ ok: true, deletedBusiness: true, usersDeleted: 2 }))
     confirm = jasmine.createSpyObj<ConfirmModalService>('ConfirmModalService', ['open', 'openTernary'])
@@ -231,6 +236,33 @@ describe('UserManagementComponent', () => {
     })
   })
 
+  describe('the picture switch on a row (plan 808)', () => {
+    const chipOf = (i: number) => {
+      const rows = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('.c-list-row')
+      return rows[i].querySelector<HTMLButtonElement>('[data-testid="image-ai-toggle"]')!
+    }
+
+    it('shows off, flips to on when pressed and shows the saved toast', () => {
+      admin.setImageAi.and.returnValue(of({ ok: true, imageAiEnabled: true }))
+      expect(chipOf(1).textContent).toContain('admin_image_ai_off')
+      expect(chipOf(1).getAttribute('aria-pressed')).toBe('false')
+      chipOf(1).click()
+      fixture.detectChanges()
+      expect(admin.setImageAi).toHaveBeenCalledOnceWith('o1', true)
+      expect(chipOf(1).textContent).toContain('admin_image_ai_on')
+      expect(chipOf(1).getAttribute('aria-pressed')).toBe('true')
+      expect(msg.onSetSuccessMsg).toHaveBeenCalledWith('settings_saved')
+    })
+
+    it('goes back and shows the server error when the save fails', () => {
+      admin.setImageAi.and.returnValue(throwError(() => new Error('down')))
+      chipOf(1).click()
+      fixture.detectChanges()
+      expect(msg.onSetErrorMsg).toHaveBeenCalledWith('server_error')
+      expect(chipOf(1).textContent).toContain('admin_image_ai_off')
+    })
+  })
+
   // Plan 468 - the trash icon never floats over the email: it has its own cell, last in the row.
   it('puts the email and the remove button in separate cells, the button last in the row', () => {
     const items = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('.c-list-row'))
@@ -267,5 +299,22 @@ describe('UserManagementComponent', () => {
     component['users_'].set([])
     fixture.detectChanges()
     expect((fixture.nativeElement as HTMLElement).querySelector('app-empty-state')).not.toBeNull()
+  })
+
+  // Plan 813
+  it('a staff address ending in @staff.foodvibe.invalid is not shown', () => {
+    component['users_'].set([{ ...STAFF, email: 'abc123@staff.foodvibe.invalid' }])
+    fixture.detectChanges()
+    const info = (fixture.nativeElement as HTMLElement).querySelector('.c-list-row .user-info')!
+    expect(info.querySelector('.user-email')).toBeNull()
+    expect(info.textContent).not.toContain('staff.foodvibe.invalid')
+    expect(info.querySelector('.user-name')?.textContent).toContain('sam')
+    expect(info.querySelector('.user-business')?.textContent).toContain('מטבח בדיקה')
+  })
+
+  it('a real email is still shown', () => {
+    component['users_'].set([STAFF])
+    fixture.detectChanges()
+    expect((fixture.nativeElement as HTMLElement).querySelector('.user-info .user-email')?.textContent).toContain('s@x')
   })
 })

@@ -61,6 +61,39 @@ src/app/shared/menu-designer/ai-panel/menu-design-ai-error.ts
 src/app/shared/menu-designer/ai-panel/menu-design-ai-error.spec.ts
 public/assets/data/dictionary.json
 docs/brain/inventory.md
+server/test/ai-allowance.test.js
+server/test/ai-cap.test.js
+server/test/ai-diag-menu.test.js
+server/test/ai-frontdesk-fix.test.js
+server/test/ai-frontdesk-suggest.test.js
+server/test/ai-invoice-read.test.js
+server/test/ai-key.test.js
+server/test/ai-logistics-extract.test.js
+server/test/ai-match-product-names.test.js
+server/test/ai-menu-design.test.js
+server/test/ai-menu.test.js
+server/test/ai-receipt-photo.test.js
+server/test/ai-shots-saved.test.js
+server/test/ai-shots-shared.test.js
+server/test/ai-shots.test.js
+server/test/ai-stock-extract.test.js
+server/test/ai-usage.test.js
+server/test/ai-voice-transcribe.test.js
+server/test/assistant-runs-router.test.js
+server/test/frontdesk-eval.test.js
+server/test/frontdesk-guardrails.test.js
+server/test/frontdesk-one-run.test.js
+server/test/frontdesk-suggested.test.js
+server/test/frontdesk-tables.test.js
+server/test/frontdesk-turn.test.js
+server/test/gemini-client.test.js
+server/test/gemini-fallback.test.js
+server/test/generate-from-url.test.js
+server/test/knowledge-import.test.js
+server/test/price-list-prompt.test.js
+server/test/product-import-route.test.js
+src/app/pages/metadata-manager/metadata-manager.page.component.spec.ts
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
@@ -142,7 +175,7 @@ line or file this plan names was removed, renamed or rewritten). Symbols to chec
 
 These are the plan's milestones. A Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Let only users the admin allowed reach the picture model on the server.
+- [x] A1: Let only users the admin allowed reach the picture model on the server.
   - New `server/middleware/require-image-ai.js`, exporting `requireImageAi(req, res, next)`:
     - reads `col('users').findOne({ _id: req.user.userId }, { projection: { imageAiEnabled: 1 } })` fresh on every request (not from the token, so a change works at once);
     - when `imageAiEnabled === true`: sets `req.imageAiAllowed = true` and calls `next()`;
@@ -162,14 +195,14 @@ These are the plan's milestones. A Worker does them in order and ticks each one 
     - extend `server/test/menu-design-from-image.test.js` and `server/test/menu-design-from-words.test.js`: the existing success cases set `imageAiEnabled: true` on the test user; the new off case asserts 403, no fetch and `aiCallsUsed` unchanged.
   - Add the middleware to `server/breadcrumbs.md`.
   - Files: `server/middleware/require-image-ai.js`, `server/routes/ai/menu-design.js`, `server/services/gemini-client.js`, `server/scripts/menu-background-trial.js`, `server/models/user.model.js`, `server/test/**` (the four files in scope), `server/breadcrumbs.md`.
-- [ ] A2: Let the platform admin turn pictures on or off for one user.
+- [x] A2: Let the platform admin turn pictures on or off for one user.
   - In `shared/schemas/ai-allowance.schema.ts`, add `imageAiUpdateSchema = z.object({ imageAiEnabled: z.boolean() }).strict()` and its type. Run `pnpm run build:schemas` so the server's generated copy exists.
   - In `server/routes/admin.js`:
     - `GET /users` adds `imageAiEnabled` to the projection and `imageAiEnabled: u.imageAiEnabled === true` to each row;
     - new `PUT /users/:userId/image-ai` (`verifyToken, requirePlatformAdmin`) is copied in shape from the ai-allowance handler. It validates, gives 404 for no user, and `$set`s the flag. It `$push`es `{ at, by, byName, from, to }` into `imageAiHistory` with `$slice: -20`, logs `info` `admin.image_ai.updated` with userId, from and to, and answers `{ ok: true, imageAiEnabled }`.
   - Tests in `server/test/admin-image-ai.test.js`: set, clear, history row, 403 for a non-admin, 400 for a bad body, 404, and the list field.
   - Files: `shared/schemas/ai-allowance.schema.ts`, `server/routes/admin.js`, `server/test/admin-image-ai.test.js`.
-- [ ] A3: Show the toggle to the admin and the toast to the user.
+- [x] A3: Show the toggle to the admin and the toast to the user.
   - In `admin-user.model.ts`, `AdminUser` gets `imageAiEnabled: boolean` (and the raw row type `imageAiEnabled?: boolean`).
   - `UserAdminService.setImageAi(userId, imageAiEnabled): Observable<{ ok: boolean; imageAiEnabled: boolean }>` calls `PUT API.admin('users/<id>/image-ai')`.
   - In user-management, each row gets the chip described under UI/UX Notes:
@@ -206,3 +239,9 @@ These are the plan's milestones. A Worker does them in order and ticks each one 
 - behaviour: the switch is per user (the Human said "a user's settings"), in the platform admin's users list beside the AI allowance; the default for everyone, the admin included, is off.
 - behaviour: the designer buttons stay visible and the server refuses with the toast (simplest; no flag sent to the browser).
 - behaviour: `callGemini` also refuses `imageOutput` without an explicit `imageAllowed: true`, as a second lock for any future caller.
+- behaviour: `callGemini` answers the refusal as `{ kind: 'image_off', code: 'IMAGE_AI_OFF' }` (no `error` kind exists); `respondFromGeminiFailure` is untouched — reverse: add an `image_off` case there.
+- behaviour: `AdminUser.imageAiEnabled` is optional like the other allowance fields, so existing fixtures stay valid — reverse: make it required.
+- behaviour: the chip's tooltip sits on a wrapping span, since `appTooltip` and `appDisabledWhy` cannot share one element (NG0309) — reverse: drop the span.
+- `server/test/ai-menu-design.test.js` (in scope): its `post` helper now sets `imageAiEnabled` on the test user, so the from-words cap test still reaches the cap.
+- Evidence: `pnpm run build` → 0; `pnpm run lint` → 0 errors; `pnpm run test:server` → 209 files, 3219 passed; `pnpm run test:ci` → 4065 SUCCESS (two earlier runs each had one unrelated failure, QrCode then SettingsTable, and passed on rerun); kit-manifest-check, kit-checks, override-check, plan-ledger-check, breadcrumbs-check, lint:icons, lint:no-native-select → ok.
+- The two `[human]` Done-when items are left for the Human; no `[ui]` items.
