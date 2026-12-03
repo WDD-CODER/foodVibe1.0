@@ -470,3 +470,15 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A8: Show the balance on the events list
 - [ ] A9: Add the keys and the registry rows
 - [ ] A10: Write the UI spec against the seeded QA account
+
+### Plan 836 — Shopping list for self-shopping: by aisle, tick as you go, add your own items
+
+- [ ] A1: Let an event hold shopping ticks and manual items
+- [ ] A2: Add the server door for shopping changes
+- [ ] A3: Add the client call
+- [ ] A4: Build the shopping rows in one pure function
+- [ ] A5: Build the shopping sheet
+- [ ] A6: Open the sheet from the supplier orders
+- [ ] A7: Add the Hebrew texts
+- [ ] A8: Register the new pieces
+- [ ] A9: One browser check
