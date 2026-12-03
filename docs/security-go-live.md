@@ -151,6 +151,8 @@ The database is on the Atlas free tier, which has no built-in backups. Plan 793 
 
 **Where backups live.** The workflow `db-backup` (every night 01:17 UTC) writes one encrypted `.fvbak` file and stores it as a release (`daily-<date>`, plus `weekly-<date>` on Sundays) in a separate PRIVATE backups repository. The job keeps 14 daily and 8 weekly releases and deletes older ones. This repository is public, so its Actions artifacts and run logs are readable by anyone: backups are never artifacts, and the log shows only collection names with counts and sizes — nothing from the dump may ever appear in it.
 
+**No third-party code next to the secrets.** The backup job uses only GitHub's own actions (`actions/*`); pnpm comes from Corepack at the version in `package.json`, so no third-party code runs next to the backup secrets.
+
 #### A. One-time setup
 1. Create a PRIVATE GitHub repository that holds only backups (no code).
 2. Create a fine-grained personal access token limited to that one repository, with Contents: read and write, and nothing else.
