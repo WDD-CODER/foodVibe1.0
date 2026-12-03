@@ -482,3 +482,12 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A7: Add the Hebrew texts
 - [ ] A8: Register the new pieces
 - [ ] A9: One browser check
+
+### Plan 837 — Recipe fixes: no loops in the recipe builder, and the allergens in one line
+
+- [ ] A1: Add a check that finds a loop between recipes
+- [ ] A2: Refuse a looping pick in the ingredients table
+- [ ] A3: Pass the edited recipe's id and guard the save
+- [ ] A4: Let the allergen resolver work on a list of ingredient lines
+- [ ] A5: Show the rolled-up allergens in the builder
+- [ ] A6: Add the Hebrew texts and the map entry
