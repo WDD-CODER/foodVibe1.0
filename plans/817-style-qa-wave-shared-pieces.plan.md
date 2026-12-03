@@ -82,6 +82,9 @@ e2e/ui/817-1.spec.ts
 docs/workflow-kit/manifest.json
 docs/brain/inventory.md
 docs/brain/component-families.md
+scripts/test/style-720.test.mjs
+src/app/appRoot/app.component.spec.ts
+src/app/pages/diagnosis/components/diag-invoice-queue/diag-invoice-queue.component.spec.ts
 ```
 
 ## Read Scope
