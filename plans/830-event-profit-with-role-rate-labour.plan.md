@@ -1,7 +1,7 @@
 # Plan 830 — Event profit with role-rate labour cost
 
 Status: draft
-Depends-on: none
+Depends-on: 828
 Snapshot: cfce062a
 
 ## Problem Statement
