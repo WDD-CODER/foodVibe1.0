@@ -58,18 +58,19 @@ Always allowed regardless of the list below: this plan file itself, its own `.cl
 scripts/test/db-backup-actions.test.mjs
 scripts/test/uptime-workflow.test.mjs
 docs/security-go-live.md
+docs/workflow-kit/manifest.json
 ```
 
 ## Atomic Sub-tasks
 
-- [ ] A1: `.github/workflows/db-backup.yml` — the schedule becomes `- cron: '23 1 * * *'`. A new step right after
+- [x] A1: `.github/workflows/db-backup.yml` — the schedule becomes `- cron: '23 1 * * *'`. A new step right after
   "Check secrets", `id: today`, env `GH_TOKEN: ${{ secrets.BACKUP_REPO_TOKEN }}` and
   `BACKUP_REPO: ${{ vars.BACKUP_REPO }}`: `day=$(date -u +%Y-%m-%d)`; when
   `gh release view "daily-$day" --repo "$BACKUP_REPO" > /dev/null 2>&1` succeeds, print
   `already backed up today (daily-$day)` and write `skip=true` to `$GITHUB_OUTPUT`, else `skip=false`. Every later
   step (checkout, setup-node, corepack, install, dump, verify, upload, prune) gets
   `if: steps.today.outputs.skip != 'true'`; "Simulated failure" keeps its own condition. Nothing else changes.
-- [ ] A2: `.github/workflows/uptime.yml` — `schedule:` has one line, `- cron: '11 * * * *'`. The `if:` lines on
+- [x] A2: `.github/workflows/uptime.yml` — `schedule:` has one line, `- cron: '11 * * * *'`. The `if:` lines on
   `health` and `errors` are removed (every run, scheduled or by hand, runs all jobs). A third job `backup-age`,
   `timeout-minutes: 5`, env `BACKUP_REPO: ${{ vars.BACKUP_REPO }}`, `ISSUE_TITLE: 'Server alert: backup missing'`.
   Step "Check backup age" (`id: check`, `set +x`, env `GH_TOKEN: ${{ secrets.BACKUP_REPO_TOKEN }}`): fail with a
@@ -81,13 +82,13 @@ docs/security-go-live.md
   on those two steps (the issue lives in this repository; the backup token reaches only the backups repository).
   Rewrite the header comment: the keep-awake ping is Dandan's outside cron service (no GitHub token); this workflow
   runs once an hour: health, error count, backup age.
-- [ ] A3: `scripts/test/db-backup-actions.test.mjs` — add: "the schedule is 23 1 * * *", "a today step runs before
+- [x] A3: `scripts/test/db-backup-actions.test.mjs` — add: "the schedule is 23 1 * * *", "a today step runs before
   the dump", "every step after it is skipped when today's backup exists" (each later step other than "Simulated
   failure" carries `steps.today.outputs.skip != 'true'`). New `scripts/test/uptime-workflow.test.mjs`, same style
   (read the file as lines, no YAML package): exactly one `cron:` line and it is `'11 * * * *'`; no
   `github.event.schedule` anywhere; jobs `health`, `errors`, `backup-age` exist; `backup-age` reads
   `secrets.BACKUP_REPO_TOKEN` and `vars.BACKUP_REPO`; the threshold is 26; no `uses:` line outside `actions/`.
-- [ ] A4: `docs/security-go-live.md` — "Keeping the server awake (D6)": the keep-awake ping is an outside cron service
+- [x] A4: `docs/security-go-live.md` — "Keeping the server awake (D6)": the keep-awake ping is an outside cron service
   that calls the health address every 5–10 minutes (no token, no secret); the `uptime` workflow runs hourly and
   alerts (health, error spike, backup older than 26 hours). Replace the 5-minute and runner-minutes notes to match.
   Under "Where backups live": nightly at 01:23 UTC; what was seen on 2026-12-02/03 (new schedules not started until
