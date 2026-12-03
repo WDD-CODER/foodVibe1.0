@@ -1,14 +1,20 @@
 # Orchestrator run rs-polish
 
-Run branch: `orch/rs-polish` (from `origin/main` at ad4869c) · started 2026-12-02T21:00:11.429Z · finished 2026-12-03T01:13:36.030Z
-Result: 1 merged, 0 parked, skipped or left out, 1 in the run (counted from git and status.json).
-`main` untouched: yes (4 plan/todo file(s) changed on main) — origin/main is e63d920.
+Run branch: `orch/rs-polish` (from `origin/main` at ad4869c) · started 2026-12-02T21:00:11.429Z · finished 2026-12-03T02:09:41.287Z
+Result: 2 merged, 0 parked, skipped or left out, 2 in the run (counted from git and status.json).
+`main` untouched: yes (5 plan/todo file(s) changed on main) — origin/main is 42214f5.
 
 Final gate: ok (attempt 1)
 
 ## Decided without you
 
-3 decision(s) the run made itself. Read them before `merge it`; each says how to undo it.
+4 decision(s) the run made itself. Read them before `merge it`; each says how to undo it.
+
+### Scope (1)
+
+- plan 786 · advisor · scope: ask 786-1 ("Add src/app/pages/menu-intelligence/components/menu-dish-row/** and src/app/pages/recipe-builder/components/recipe-header/** to the `exclude` of the unsaved-cha") answered: approved: _shared/product-defaults.md
+  - why: scope: 1 path(s) inside the repo, none sensitive (1 of 5 for this plan)
+  - undo: before merge it: on the run branch, git checkout origin/main -- _shared/product-defaults.md (drops the plan's change to that file), commit, push
 
 ### Retry or park (2)
 
@@ -29,14 +35,21 @@ Final gate: ok (attempt 1)
 
 | Plan | State | Rounds | Builder tier | Merge | Why |
 | --- | --- | --- | --- | --- | --- |
+| 786 Every remaining browser hint shows in the app's shared tooltip | merged | 1 | build | 0a7a41b |  |
 | 812 Restaurant style wave fixes: real list containers, one shared counter, search focus rings, borders, popovers and drag on every screen | merged | 1 | build → judgment | a934ffe |  |
 
 ## Scorecard
 
-- Wall: 252.4 min · gate passes: 11 · asks raised mid-run: 2
-- Minutes per state (summed over plans): fixing 98.7 · building 67.6 · gate 62.5 · parked 10.7 · asking 6 · checking 2.5 · merging 1.1
-- Checks left out (cached, skipped, not run, same tree): 1, about 3.3 min saved
-  - 812: pnpm run test:ci — 197.7 s
+- Wall: 308.4 min · gate passes: 14 · asks raised mid-run: 3
+- Minutes per state (summed over plans): fixing 104.3 · building 100.9 · gate 70.2 · parked 12.1 · asking 8.9 · checking 3.3 · merging 1.9
+- Checks left out (cached, skipped, not run, same tree): 7, about 7.1 min saved
+  - 812: pnpm run test:ci — 161.9 s
+  - 786: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.3 s
+  - 786: pnpm run build — 60.1 s
+  - 786: pnpm run lint — 36.6 s
+  - 786: pnpm run test:ci — 161.9 s
+  - 786: pnpm run lint:icons — 1.3 s
+  - 786: pnpm run lint:no-native-select — 1.1 s
 
 ## App errors since the run started
 
@@ -67,6 +80,17 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - D11 · 812 · none · seen: src/app/pages/menu-intelligence/_paper-ui.scss:112 — a local `.counter-pill` copy of the shared counter, outside this plan's scope
 - D12 · 812 · none · seen: src/app/pages/frontdesk/assistant/components/settings-table/settings-table.component.spec.ts:326 — a tooltip-timing spec that fails once in the full test:ci run and passes alone and on rerun
 - D13 · 812 · none · seen: pnpm run test:ci failed once at the gate (1 of 4064) and passed on rerun here. The failing spec name was not in the finding, so the flaky test is unidentified. Run it with the Karma reporter that prints failure names.
+- D14 · 786 · none · behaviour: the menu preview iframe's title became an aria-label with no tooltip, because pointer events inside an iframe never reach the page — reverse: restore a tooltip on the wrapping div
+- D15 · 786 · none · behaviour: approve-stamp and voice-note discard keep their appDisabledWhy and carry their ordinary hint through [disabledWhyTip] (the documented way), not [appTooltip] — reverse: n/a, it follows the shared directive's contract
+- D16 · 786 · none · behaviour: icon-only buttons that relied on title for a name got [attr.aria-label] with the same text (recipe-header yield-sync, dish-reset and metrics-notice icon; recipe-ingredients-table warning chip) — reverse: remove the aria-label
+- D17 · 786 · none · behaviour: specs that read the title attribute now read the shared directive's appTooltip input through a small tipOf() helper inside each spec — reverse: revert those spec edits
+- D18 · 786 · none · seen: src/app/shared/tooltip/tooltip.directive.ts:272 — a tooltip that opens on focus saves the control's aria-describedby and restores it on close, so a describedby the component removed while the tooltip was open comes back stale (month-pair.component.html:22, forecast hint switched off while the box is focused)
+- D19 · 786 · none · seen: kit-checks reports default unsaved-changes-on-leave on menu-dish-row.component.ts:3 and recipe-header.component.ts:15 whenever the diff touches those files; they are already in the debt baseline and my change is only the TooltipDirective import. Adding a plan Defaults exception line did not clear it, so I removed that line — the run gate decides
+- D20 · 786 · none · seen: the scope-check kit copy was not run, because its path is not in my command list
+- D21 · 786 · none · seen: _shared/debt-baseline.json --lower also lowered other kinds (default.unsaved-changes-on-leave, reuse-copy.empty-state, style-raw.*) because this branch's counts were already lower than the baseline
+- D22 · 786 · none · behaviour: made no change this round (the simplest option) — reverse: not needed
+- D23 · 786 · none · behaviour: followed the replan's Out of Scope over the advisor's earlier answer to 786-1, so _shared/product-defaults.md is not edited — reverse: re-add menu-dish-row/** and recipe-header/** to the unsaved-changes-on-leave exclude and re-lower the baseline
+- D24 · 786 · none · seen: 74 lint warnings (0 errors) across the repo, not touched by this plan
 
 ## Run notes
 
@@ -109,9 +133,32 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - 812: the folder foodVibe1.0-orch-merge-rs-polish was installed (root, scripts, server)
 - FINAL: same tree as plan 812's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch
 - make this a default? a request card is a row inside `.c-list` and no longer has its own glass box (the `c-glass-card` class is gone) — reverse: restore the `rq-card c-glass-card` class and the old `.rq-list` grid (trigger: list) — reply: default yes run-list
+- 786: the folder foodVibe1.0-orch-rs-polish-786 was installed (root, scripts, server)
+- 786: builder left undone (round 0): 786-1 [ui]: written, not run; 786-2 [ui]: written, not run; [human] hover check of the tooltip look on the menu designs list, cook view, recipe builder and metadata page
+- 786: GATE: not run — node "C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs" --base origin/orch/rs-polish --plan plans/786-browser-hints-to-shared-tooltip.plan.md failed first; runs after the fix: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm
+- 786: GATE: not run — node "C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs" --base origin/orch/rs-polish --plan plans/786-browser-hints-to-shared-tooltip.plan.md failed first; runs after the fix: pnpm run build
+- 786: GATE: not run — node "C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs" --base origin/orch/rs-polish --plan plans/786-browser-hints-to-shared-tooltip.plan.md failed first; runs after the fix: pnpm run lint
+- 786: GATE: not run — node "C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs" --base origin/orch/rs-polish --plan plans/786-browser-hints-to-shared-tooltip.plan.md failed first; runs after the fix: pnpm run test:ci
+- 786: GATE: not run — node "C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs" --base origin/orch/rs-polish --plan plans/786-browser-hints-to-shared-tooltip.plan.md failed first; runs after the fix: pnpm run lint:icons
+- 786: GATE: not run — node "C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs" --base origin/orch/rs-polish --plan plans/786-browser-hints-to-shared-tooltip.plan.md failed first; runs after the fix: pnpm run lint:no-native-select
+- 786: node "C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs" --base origin/orch/rs-polish --plan plans/786-browser-hints-to-shared-tooltip.plan.md failed before the slow checks: back to the builder (a bounce, not counted in maxFixRounds); the next gate runs every check
+- 786: builder left undone (round 0): Clear gate-1: both components are parts of pages whose routes already have the guard, and need to go in the rule's `exclude` list
+- 786: parked: nothing to save (nothing uncommitted)
+- 786: ask 786-1 (scope, the Human or the advisor answers): Add src/app/pages/menu-intelligence/components/menu-dish-row/** and src/app/pages/recipe-builder/components/recipe-header/** to the `exclude` of the unsaved-changes-on-leave rule in _shared/product-defaults.md, so that adding `TooltipDirective` does not fail kit-checks?
+- 786: decided without the Human: advisor · scope: ask 786-1 ("Add src/app/pages/menu-intelligence/components/menu-dish-row/** and src/app/pages/recipe-builder/components/recipe-header/** to the `exclude` of the unsaved-cha") answered: approved: _shared/product-defaults.md
+- 786: ask 786-1 answered by the advisor: approved: _shared/product-defaults.md
+- 786: scope of plan 786 extended on orch/rs-polish by the answer to 786-1: _shared/product-defaults.md
+- 786: resumed from park/rs-polish-786: round 0, tier build, after: asking 786-1: replan needed: ESCALATE: scope kit-checks.mjs fails on 2 files; the fix is to add them to the `exclude` of `unsaved-changes-on-leave` in `_shared/
+- 786: the folder foodVibe1.0-orch-rs-polish-786 was installed (root, scripts, server)
+- 786: builder left undone (round 0): 786-1: written, not run; 786-2: written, not run; human hover check on the menu designs list, cook view, recipe builder and metadata page
+- 786: builder left undone (round 1): scope-check kit copy: the diff run printed file paths and I did not read its exit code, so its result is unconfirmed; lint:no-native-select: its tail showed only the script name, so its result is unconfirmed; ci-scope-check --checkout-branch: skipped, it reports 'branch is not feat/NNN-*' in this wo
+- FINAL: same tree as plan 786's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch
 
 ## Models per agent
 
+- 786 builder: sonnet
+- 786 reviewer: sonnet
+- 786 builder fix: sonnet
 - 812 builder: opus
 - 812 reviewer: sonnet
 
@@ -119,11 +166,12 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 
 ### The plans' [human] items (no UI check ran)
 
-1. 812 Restaurant style wave fixes: real list containers, one shared counter, search focus rings, borders, popovers and drag on every screen: any list page on a phone and on a desktop · look at the rows · the page header matches the other list pages and every row stays on one line
-2. 812 Restaurant style wave fixes: real list containers, one shared counter, search focus rings, borders, popovers and drag on every screen: any page with a small floating box · open it on a row near the top and on a row near the bottom of the screen · it is as wide as its text, sits right above or below the row, and is never cut off — here: the export preview's amber partial-cost chip
-3. 812 Restaurant style wave fixes: real list containers, one shared counter, search focus rings, borders, popovers and drag on every screen: the list's page with no items · open the page · a message says the list is empty — here: the empty-state icon is centred in the list area
-4. 812 Restaurant style wave fixes: real list containers, one shared counter, search focus rings, borders, popovers and drag on every screen: any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it — here: the recipe search shows the ring on its box, not on the bare input
-5. 812 Restaurant style wave fixes: real list containers, one shared counter, search focus rings, borders, popovers and drag on every screen: `/trash` → «היסטוריה»: one title, the cards directly; product/equipment/supplier forms on phone and tablet
+1. 786 Every remaining browser hint shows in the app's shared tooltip: Hover a few icon buttons on the menu designs list, the cook view, the recipe builder and the metadata page · every hint opens in the same dark box with the arrow, never the browser's small grey label.
+2. 812 Restaurant style wave fixes: real list containers, one shared counter, search focus rings, borders, popovers and drag on every screen: any list page on a phone and on a desktop · look at the rows · the page header matches the other list pages and every row stays on one line
+3. 812 Restaurant style wave fixes: real list containers, one shared counter, search focus rings, borders, popovers and drag on every screen: any page with a small floating box · open it on a row near the top and on a row near the bottom of the screen · it is as wide as its text, sits right above or below the row, and is never cut off — here: the export preview's amber partial-cost chip
+4. 812 Restaurant style wave fixes: real list containers, one shared counter, search focus rings, borders, popovers and drag on every screen: the list's page with no items · open the page · a message says the list is empty — here: the empty-state icon is centred in the list area
+5. 812 Restaurant style wave fixes: real list containers, one shared counter, search focus rings, borders, popovers and drag on every screen: any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it — here: the recipe search shows the ring on its box, not on the bare input
+6. 812 Restaurant style wave fixes: real list containers, one shared counter, search focus rings, borders, popovers and drag on every screen: `/trash` → «היסטוריה»: one title, the cards directly; product/equipment/supplier forms on phone and tablet
 
 - Review and merge the run branch (PowerShell, one line each):
 

@@ -5,6 +5,256 @@
   "startedAt": "2026-12-02T21:00:11.429Z",
   "mainShaAtStart": "ad4869c782b883cc6d001d0f408c1c85fbd8efcb",
   "plans": {
+    "786": {
+      "nnn": "786",
+      "title": "Every remaining browser hint shows in the app's shared tooltip",
+      "branch": "feat/786-browser-hints-to-shared",
+      "state": "merged",
+      "round": 1,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-03T01:48:26.010Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-03T02:07:34.050Z"
+        },
+        "builder fix": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-03T01:57:59.441Z"
+        }
+      },
+      "humanItems": [
+        "Hover a few icon buttons on the menu designs list, the cook view, the recipe builder and the metadata page · every hint opens in the same dark box with the arrow, never the browser's small grey label."
+      ],
+      "history": [
+        {
+          "at": "2026-12-03T01:15:56.859Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T01:15:56.987Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T01:40:15.327Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T01:40:25.222Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T01:40:25.472Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T01:40:25.606Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T01:44:04.024Z",
+          "state": "parked",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T01:45:31.495Z",
+          "state": "asking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T01:48:25.888Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T01:48:26.011Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T01:53:44.104Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T01:57:31.790Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T01:57:41.600Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T01:57:59.198Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T01:57:59.327Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T01:57:59.442Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T02:03:36.182Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T02:07:23.981Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T02:07:34.051Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T02:07:46.644Z",
+          "state": "merging",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T02:08:36.019Z",
+          "state": "merged",
+          "round": 1
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "786",
+          "title": "Every remaining browser hint shows in the app's shared tooltip",
+          "branch": "feat/786-browser-hints-to-shared",
+          "state": "asking",
+          "round": 0,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-03T01:15:56.985Z"
+            },
+            "builder fix": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-03T01:40:25.605Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 4.1,
+          "sha": "5cc55cd7a7ce042afeeef7e24cbc1a467f8e07df",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 1455.8,
+              "tokens": {
+                "input": 4722755,
+                "output": 28939
+              },
+              "exit": 0
+            },
+            {
+              "stage": "builder fix",
+              "model": "sonnet",
+              "seconds": 218.1,
+              "tokens": {
+                "input": 688058,
+                "output": 5834
+              },
+              "exit": 0
+            }
+          ],
+          "roundCauses": [
+            "round 1: gate: node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/rs-polish --plan plans/786-browser-hints-to-shared-tooltip.plan.md"
+          ],
+          "reason": "asking 786-1: replan needed: ESCALATE: scope kit-checks.mjs fails on 2 files; the fix is to add them to the `exclude` of `unsaved-changes-on-leave` in `_shared/product-defaults.md:34`, which is outside the plan's scope and is a Human-owned contract.",
+          "park": {
+            "at": "2026-12-03T01:45:19.834Z",
+            "reason": "replan needed: ESCALATE: scope kit-checks.mjs fails on 2 files; the fix is to add them to the `exclude` of `unsaved-changes-on-leave` in `_shared/product-defaults.md:34`, which is outside the plan's scope and is a Human-owned contract."
+          },
+          "parkBranch": "park/rs-polish-786"
+        }
+      ],
+      "escalations": [
+        {
+          "step": "resumed after: asking 786-1: replan needed: ESCALATE: scope kit-checks.mjs fails on 2 files; the fix is to add them to the `exclude` of `unsaved-changes-on-leave` in",
+          "check": "(not given)"
+        }
+      ],
+      "replan": "no — (not given)",
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 2.3,
+      "sha": "0a7a41b898da012b45632869b7b94ed9cabc527c",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 315.6,
+          "tokens": {
+            "input": 185334,
+            "output": 3079
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 16.1,
+          "tokens": {
+            "input": 151364,
+            "output": 1678
+          },
+          "exit": 0
+        },
+        {
+          "stage": "builder fix",
+          "model": "sonnet",
+          "seconds": 334.2,
+          "tokens": {
+            "input": 415530,
+            "output": 7222
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 11.1,
+          "tokens": {
+            "input": 99985,
+            "output": 1005
+          },
+          "exit": 0
+        }
+      ],
+      "roundCauses": [
+        "round 1: review STOP: major src/app/pages/recipe-builder/components/recipe-header/recipe-header.component.html:96 out of scope: recipe-header hints were changed; major src/app/pages/menu-intelligence/components/menu-dish-row/menu-dish-row.component.html:56 out of scope: menu-dish-row hint"
+      ],
+      "checkedHead": "e05f866802afed45aa04b2f923485a467720d2b7"
+    },
     "812": {
       "nnn": "812",
       "title": "Restaurant style wave fixes: real list containers, one shared counter, search focus rings, borders, popovers and drag on every screen",
@@ -898,12 +1148,111 @@
     {
       "at": "2026-12-03T01:13:34.348Z",
       "text": "make this a default? a request card is a row inside `.c-list` and no longer has its own glass box (the `c-glass-card` class is gone) — reverse: restore the `rq-card c-glass-card` class and the old `.rq-list` grid (trigger: list) — reply: default yes run-list"
+    },
+    {
+      "at": "2026-12-03T01:15:56.734Z",
+      "plan": "786",
+      "text": "the folder foodVibe1.0-orch-rs-polish-786 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-03T01:40:12.941Z",
+      "plan": "786",
+      "text": "builder left undone (round 0): 786-1 [ui]: written, not run; 786-2 [ui]: written, not run; [human] hover check of the tooltip look on the menu designs list, cook view, recipe builder and metadata page"
+    },
+    {
+      "at": "2026-12-03T01:40:24.473Z",
+      "plan": "786",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/rs-polish --plan plans/786-browser-hints-to-shared-tooltip.plan.md failed first; runs after the fix: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm"
+    },
+    {
+      "at": "2026-12-03T01:40:24.596Z",
+      "plan": "786",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/rs-polish --plan plans/786-browser-hints-to-shared-tooltip.plan.md failed first; runs after the fix: pnpm run build"
+    },
+    {
+      "at": "2026-12-03T01:40:24.718Z",
+      "plan": "786",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/rs-polish --plan plans/786-browser-hints-to-shared-tooltip.plan.md failed first; runs after the fix: pnpm run lint"
+    },
+    {
+      "at": "2026-12-03T01:40:24.842Z",
+      "plan": "786",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/rs-polish --plan plans/786-browser-hints-to-shared-tooltip.plan.md failed first; runs after the fix: pnpm run test:ci"
+    },
+    {
+      "at": "2026-12-03T01:40:24.966Z",
+      "plan": "786",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/rs-polish --plan plans/786-browser-hints-to-shared-tooltip.plan.md failed first; runs after the fix: pnpm run lint:icons"
+    },
+    {
+      "at": "2026-12-03T01:40:25.095Z",
+      "plan": "786",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/rs-polish --plan plans/786-browser-hints-to-shared-tooltip.plan.md failed first; runs after the fix: pnpm run lint:no-native-select"
+    },
+    {
+      "at": "2026-12-03T01:40:25.345Z",
+      "plan": "786",
+      "text": "node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/rs-polish --plan plans/786-browser-hints-to-shared-tooltip.plan.md failed before the slow checks: back to the builder (a bounce, not counted in maxFixRounds); the next gate runs every check"
+    },
+    {
+      "at": "2026-12-03T01:44:03.803Z",
+      "plan": "786",
+      "text": "builder left undone (round 0): Clear gate-1: both components are parts of pages whose routes already have the guard, and need to go in the rule's `exclude` list"
+    },
+    {
+      "at": "2026-12-03T01:45:31.360Z",
+      "plan": "786",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-03T01:45:31.625Z",
+      "plan": "786",
+      "text": "ask 786-1 (scope, the Human or the advisor answers): Add src/app/pages/menu-intelligence/components/menu-dish-row/** and src/app/pages/recipe-builder/components/recipe-header/** to the `exclude` of the unsaved-changes-on-leave rule in _shared/product-defaults.md, so that adding `TooltipDirective` does not fail kit-checks?"
+    },
+    {
+      "at": "2026-12-03T01:45:31.893Z",
+      "plan": "786",
+      "text": "decided without the Human: advisor · scope: ask 786-1 (\"Add src/app/pages/menu-intelligence/components/menu-dish-row/** and src/app/pages/recipe-builder/components/recipe-header/** to the `exclude` of the unsaved-cha\") answered: approved: _shared/product-defaults.md"
+    },
+    {
+      "at": "2026-12-03T01:45:32.238Z",
+      "plan": "786",
+      "text": "ask 786-1 answered by the advisor: approved: _shared/product-defaults.md"
+    },
+    {
+      "at": "2026-12-03T01:45:51.012Z",
+      "plan": "786",
+      "text": "scope of plan 786 extended on orch/rs-polish by the answer to 786-1: _shared/product-defaults.md"
+    },
+    {
+      "at": "2026-12-03T01:48:19.605Z",
+      "plan": "786",
+      "text": "resumed from park/rs-polish-786: round 0, tier build, after: asking 786-1: replan needed: ESCALATE: scope kit-checks.mjs fails on 2 files; the fix is to add them to the `exclude` of `unsaved-changes-on-leave` in `_shared/"
+    },
+    {
+      "at": "2026-12-03T01:48:25.767Z",
+      "plan": "786",
+      "text": "the folder foodVibe1.0-orch-rs-polish-786 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-03T01:53:41.709Z",
+      "plan": "786",
+      "text": "builder left undone (round 0): 786-1: written, not run; 786-2: written, not run; human hover check on the menu designs list, cook view, recipe builder and metadata page"
+    },
+    {
+      "at": "2026-12-03T02:03:33.745Z",
+      "plan": "786",
+      "text": "builder left undone (round 1): scope-check kit copy: the diff run printed file paths and I did not read its exit code, so its result is unconfirmed; lint:no-native-select: its tail showed only the script name, so its result is unconfirmed; ci-scope-check --checkout-branch: skipped, it reports 'branch is not feat/NNN-*' in this wo"
+    },
+    {
+      "at": "2026-12-03T02:09:38.170Z",
+      "text": "FINAL: same tree as plan 786's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch"
     }
   ],
-  "attempts": 4,
+  "attempts": 5,
   "phase": "finished",
-  "freeDiskGb": 5.3,
-  "updatedAt": "2026-12-03T01:13:36.032Z",
+  "freeDiskGb": 2.3,
+  "updatedAt": "2026-12-03T02:09:41.290Z",
   "selfDecided": [
     {
       "plan": "812",
@@ -928,6 +1277,14 @@
       "why": "technical: one retry on the judgment tier with the hand-off",
       "undo": "nothing to undo: the retry is checked by the same gate and review; a second failure parks; the first attempt is kept on park/rs-polish-812",
       "at": "2026-12-03T00:16:13.733Z"
+    },
+    {
+      "plan": "786",
+      "kind": "advisor · scope",
+      "what": "ask 786-1 (\"Add src/app/pages/menu-intelligence/components/menu-dish-row/** and src/app/pages/recipe-builder/components/recipe-header/** to the `exclude` of the unsaved-cha\") answered: approved: _shared/product-defaults.md",
+      "why": "scope: 1 path(s) inside the repo, none sensitive (1 of 5 for this plan)",
+      "undo": "before merge it: on the run branch, git checkout origin/main -- _shared/product-defaults.md (drops the plan's change to that file), commit, push",
+      "at": "2026-12-03T01:45:31.756Z"
     }
   ],
   "decisions": [
@@ -1099,13 +1456,156 @@
       "confidence": null,
       "rec": "",
       "why": ""
+    },
+    {
+      "id": "D14",
+      "plan": "786",
+      "type": "behaviour",
+      "text": "behaviour: the menu preview iframe's title became an aria-label with no tooltip, because pointer events inside an iframe never reach the page — reverse: restore a tooltip on the wrapping div",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D15",
+      "plan": "786",
+      "type": "behaviour",
+      "text": "behaviour: approve-stamp and voice-note discard keep their appDisabledWhy and carry their ordinary hint through [disabledWhyTip] (the documented way), not [appTooltip] — reverse: n/a, it follows the shared directive's contract",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D16",
+      "plan": "786",
+      "type": "behaviour",
+      "text": "behaviour: icon-only buttons that relied on title for a name got [attr.aria-label] with the same text (recipe-header yield-sync, dish-reset and metrics-notice icon; recipe-ingredients-table warning chip) — reverse: remove the aria-label",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D17",
+      "plan": "786",
+      "type": "behaviour",
+      "text": "behaviour: specs that read the title attribute now read the shared directive's appTooltip input through a small tipOf() helper inside each spec — reverse: revert those spec edits",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D18",
+      "plan": "786",
+      "type": "seen",
+      "text": "seen: src/app/shared/tooltip/tooltip.directive.ts:272 — a tooltip that opens on focus saves the control's aria-describedby and restores it on close, so a describedby the component removed while the tooltip was open comes back stale (month-pair.component.html:22, forecast hint switched off while the box is focused)",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D19",
+      "plan": "786",
+      "type": "seen",
+      "text": "seen: kit-checks reports default unsaved-changes-on-leave on menu-dish-row.component.ts:3 and recipe-header.component.ts:15 whenever the diff touches those files; they are already in the debt baseline and my change is only the TooltipDirective import. Adding a plan Defaults exception line did not clear it, so I removed that line — the run gate decides",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D20",
+      "plan": "786",
+      "type": "seen",
+      "text": "seen: the scope-check kit copy was not run, because its path is not in my command list",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D21",
+      "plan": "786",
+      "type": "seen",
+      "text": "seen: _shared/debt-baseline.json --lower also lowered other kinds (default.unsaved-changes-on-leave, reuse-copy.empty-state, style-raw.*) because this branch's counts were already lower than the baseline",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D22",
+      "plan": "786",
+      "type": "behaviour",
+      "text": "behaviour: made no change this round (the simplest option) — reverse: not needed",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D23",
+      "plan": "786",
+      "type": "behaviour",
+      "text": "behaviour: followed the replan's Out of Scope over the advisor's earlier answer to 786-1, so _shared/product-defaults.md is not edited — reverse: re-add menu-dish-row/** and recipe-header/** to the unsaved-changes-on-leave exclude and re-lower the baseline",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D24",
+      "plan": "786",
+      "type": "seen",
+      "text": "seen: 74 lint warnings (0 errors) across the repo, not touched by this plan",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
     }
   ],
-  "finishedAt": "2026-12-03T01:13:36.030Z",
+  "finishedAt": "2026-12-03T02:09:41.287Z",
   "finalGate": {
     "ok": true,
     "command": null,
-    "at": "2026-12-03T01:13:36.032Z",
+    "at": "2026-12-03T02:09:41.290Z",
     "attempt": 1,
     "blamed": []
   }
