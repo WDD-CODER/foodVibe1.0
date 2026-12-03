@@ -85,6 +85,8 @@ docs/brain/component-families.md
 scripts/test/style-720.test.mjs
 src/app/appRoot/app.component.spec.ts
 src/app/pages/diagnosis/components/diag-invoice-queue/diag-invoice-queue.component.spec.ts
+src/app/pages/recipe-builder/recipe-builder.page.scss
+src/app/pages/venues/components/venue-detail/venue-detail.component.html
 ```
 
 ## Read Scope
