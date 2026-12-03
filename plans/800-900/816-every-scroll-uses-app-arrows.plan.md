@@ -1,6 +1,6 @@
 # Plan 816 — Every scrolling block uses the app arrows instead of the browser scroll bar
 
-Status: draft
+Status: done
 Depends-on: 807
 Snapshot: be3eea25
 

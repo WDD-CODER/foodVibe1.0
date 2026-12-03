@@ -1,6 +1,6 @@
 # Plan 812 — Restaurant style wave fixes: real list containers, one shared counter, search focus rings, borders, popovers and drag on every screen
 
-Status: draft
+Status: done
 Depends-on: none
 Snapshot: f969ac5d
 

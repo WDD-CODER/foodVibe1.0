@@ -1,6 +1,6 @@
 # Plan 820 — Restaurant validation round four: a clear activity list, packed order cards, clear supplier hints and the page loader inside the page
 
-Status: draft
+Status: done
 Depends-on: 819
 Snapshot: e88db580
 
