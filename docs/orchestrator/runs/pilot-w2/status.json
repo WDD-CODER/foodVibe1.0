@@ -721,6 +721,93 @@
       ],
       "checkedHead": "15d5f32d3055243482341a2a059152ad496199f1"
     },
+    "792": {
+      "nnn": "792",
+      "title": "A \"sign out of all devices\" button for every signed-in person",
+      "branch": "feat/792-sign-out-of-all",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-03T18:01:06.912Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-03T18:22:54.515Z"
+        }
+      },
+      "humanItems": [
+        "Sign in on two browsers with the same user; in one press the button and confirm; the first browser is at the sign-in screen at once and the second asks for a sign-in within 15 minutes."
+      ],
+      "history": [
+        {
+          "at": "2026-12-03T18:01:06.590Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T18:01:06.916Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T18:16:01.598Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T18:22:33.807Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T18:22:54.518Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T18:23:05.378Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T18:24:35.356Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 12.6,
+      "sha": "2cc2d23a11479bd5f340448ac2d58d7ec671cebe",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 891,
+          "tokens": {
+            "input": 873719,
+            "output": 10777
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 7.6,
+          "tokens": {
+            "input": 25261,
+            "output": 425
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "85df9d7b1436c2d1e97651d0fb69e9a41e128819"
+    },
     "797": {
       "nnn": "797",
       "title": "The owner sees what is left of the AI month and the scans, the platform admin sets both per business",
@@ -2199,18 +2286,18 @@
       "nnn": "818",
       "title": "The users list shows one card per user, laid out in a grid that follows the screen width",
       "branch": "feat/818-users-list-one-card",
-      "state": "parked",
+      "state": "merged",
       "round": 0,
       "tier": "build",
       "models": {
         "builder": {
           "model": "sonnet",
           "tier": "build",
-          "at": "2026-12-03T17:32:49.714Z"
+          "at": "2026-12-03T17:43:51.724Z"
         },
         "reviewer": {
           "model": "sonnet",
-          "at": "2026-12-03T17:42:32.203Z"
+          "at": "2026-12-03T17:49:47.495Z"
         }
       },
       "humanItems": [
@@ -2301,6 +2388,41 @@
           "at": "2026-12-03T17:42:41.582Z",
           "state": "parked",
           "round": 0
+        },
+        {
+          "at": "2026-12-03T17:43:51.596Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T17:43:51.726Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T17:48:12.513Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T17:49:36.115Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T17:49:47.496Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T17:49:56.400Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T17:51:12.329Z",
+          "state": "merged",
+          "round": 0
         }
       ],
       "earlier": [
@@ -2358,36 +2480,83 @@
             }
           ],
           "reason": "the plan stopped with an error: EPERM, Permission denied: \\\\?\\C:\\coding projects\\Cursor\\foodvibe1.0-orch-review-pilot-w2-818 '\\\\?\\C:\\coding projects\\Cursor\\foodvibe1.0-orch-review-pilot-w2-818'"
+        },
+        {
+          "nnn": "818",
+          "title": "The users list shows one card per user, laid out in a grid that follows the screen width",
+          "branch": "feat/818-users-list-one-card",
+          "state": "parked",
+          "round": 0,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-03T17:32:49.714Z"
+            },
+            "reviewer": {
+              "model": "sonnet",
+              "at": "2026-12-03T17:42:32.203Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 13.8,
+          "sha": "9787d7a8387e39e3be602d9733131ff59c66eb9e",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 318.1,
+              "tokens": {
+                "input": 213186,
+                "output": 3116
+              },
+              "exit": 0
+            },
+            {
+              "stage": "reviewer",
+              "model": "sonnet",
+              "seconds": 7,
+              "tokens": {
+                "input": 31994,
+                "output": 601
+              },
+              "exit": 0
+            }
+          ],
+          "reason": "the plan stopped with an error: EPERM, Permission denied: \\\\?\\C:\\coding projects\\Cursor\\foodvibe1.0-orch-review-pilot-w2-818 '\\\\?\\C:\\coding projects\\Cursor\\foodvibe1.0-orch-review-pilot-w2-818'"
         }
       ],
       "tiers": [
         "build"
       ],
       "freeDiskGb": 13.8,
-      "sha": "9787d7a8387e39e3be602d9733131ff59c66eb9e",
+      "sha": "326a0b93762bc555ee012558eb2b59b73f8aa38d",
       "calls": [
         {
           "stage": "builder",
           "model": "sonnet",
-          "seconds": 318.1,
+          "seconds": 258.3,
           "tokens": {
-            "input": 213186,
-            "output": 3116
+            "input": 201313,
+            "output": 2497
           },
           "exit": 0
         },
         {
           "stage": "reviewer",
           "model": "sonnet",
-          "seconds": 7,
+          "seconds": 7.2,
           "tokens": {
-            "input": 31994,
-            "output": 601
+            "input": 30397,
+            "output": 608
           },
           "exit": 0
         }
       ],
-      "reason": "the plan stopped with an error: EPERM, Permission denied: \\\\?\\C:\\coding projects\\Cursor\\foodvibe1.0-orch-review-pilot-w2-818 '\\\\?\\C:\\coding projects\\Cursor\\foodvibe1.0-orch-review-pilot-w2-818'"
+      "checkedHead": "63a3ab2a7bbe09486d45c53c6aa1ef8e987fe4d6"
     }
   },
   "notes": [
@@ -3053,12 +3222,35 @@
     {
       "at": "2026-12-03T17:42:44.435Z",
       "text": "FINAL: same tree as plan 802's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch"
+    },
+    {
+      "at": "2026-12-03T17:48:13.971Z",
+      "plan": "818",
+      "text": "GATE: cached pnpm run test:ci — passed on the same files in plan 818"
+    },
+    {
+      "at": "2026-12-03T17:52:49.551Z",
+      "text": "FINAL: same tree as plan 818's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch skipped"
+    },
+    {
+      "at": "2026-12-03T18:01:06.326Z",
+      "plan": "792",
+      "text": "the folder foodVibe1.0-orch-pilot-w2-792 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-03T18:15:58.071Z",
+      "plan": "792",
+      "text": "builder left undone (round 0): [ui] 792-1: written, not run; [human] two-browser check left for the Human; Full test:ci was not rerun after the plan-632 spec fix; scope-check (kit copy) --diff was not run"
+    },
+    {
+      "at": "2026-12-03T18:27:16.275Z",
+      "text": "FINAL: same tree as plan 792's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci skipped"
     }
   ],
-  "attempts": 4,
+  "attempts": 6,
   "phase": "finished",
-  "freeDiskGb": 13.8,
-  "updatedAt": "2026-12-03T17:42:47.055Z",
+  "freeDiskGb": 12.6,
+  "updatedAt": "2026-12-03T18:27:27.292Z",
   "selfDecided": [
     {
       "plan": "789",
@@ -3853,13 +4045,78 @@
       "confidence": null,
       "rec": "",
       "why": ""
+    },
+    {
+      "id": "D57",
+      "plan": "818",
+      "type": "behaviour",
+      "text": "behaviour: no breadcrumbs.md line for the card layout, because src/app/pages/metadata-manager/breadcrumbs.md does not exist and breadcrumbs.md files live only at the major seams. The layout is recorded in docs/brain/component-families.md instead. Reverse: add the file at that path with one line.",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D58",
+      "plan": "792",
+      "type": "behaviour",
+      "text": "behaviour: the desktop icon button sits beside the user-meta block inside .user-chip, with no new CSS, because header.component.scss is outside the plan's scope — reverse: add a scss rule and move the button next to the name",
+      "alsoFrom": [],
+      "attempt": 6,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D59",
+      "plan": "792",
+      "type": "behaviour",
+      "text": "behaviour: no title tooltip on the icon button, only aria-label (a title adds a reuse-copy.tooltip debt) — reverse: add [attr.title]",
+      "alsoFrom": [],
+      "attempt": 6,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D60",
+      "plan": "792",
+      "type": "behaviour",
+      "text": "behaviour: success toast 'sign_out_everywhere_done' is shown after confirming (the key is in the plan) — reverse: remove the next handler in signOutEverywhere()",
+      "alsoFrom": [],
+      "attempt": 6,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D61",
+      "plan": "792",
+      "type": "behaviour",
+      "text": "behaviour: the confirm button is labelled with the new sign_out_everywhere key (saveLabel) and uses the default variant — reverse: drop saveLabel or set variant 'danger'",
+      "alsoFrom": [],
+      "attempt": 6,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
     }
   ],
-  "finishedAt": "2026-12-03T17:42:47.053Z",
+  "finishedAt": "2026-12-03T18:27:27.290Z",
   "finalGate": {
     "ok": true,
     "command": null,
-    "at": "2026-12-03T17:42:47.055Z",
+    "at": "2026-12-03T18:27:27.292Z",
     "attempt": 1,
     "blamed": []
   }

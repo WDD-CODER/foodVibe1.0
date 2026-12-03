@@ -1,8 +1,8 @@
 # Orchestrator run pilot-w2
 
-Run branch: `orch/pilot-w2` (from `origin/main` at ad4869c) · started 2026-12-02T21:01:13.966Z · finished 2026-12-03T17:42:47.053Z
-Result: 9 merged, 1 parked, skipped or left out, 10 in the run (counted from git and status.json).
-`main` untouched: NO — origin/main is 2044472.
+Run branch: `orch/pilot-w2` (from `origin/main` at ad4869c) · started 2026-12-02T21:01:13.966Z · finished 2026-12-03T18:27:27.290Z
+Result: 11 merged, 0 parked, skipped or left out, 11 in the run (counted from git and status.json).
+`main` untouched: NO — origin/main is c896de4.
 
 Final gate: ok (attempt 1)
 
@@ -50,28 +50,29 @@ Final gate: ok (attempt 1)
 | 789 Email sending and password reset (server) | merged | 0 | build | 05b5146 |  |
 | 790 Forgot-password and set-new-password screens | merged | 0 | build | 6d5e818 |  |
 | 791 Invite staff by email, and end a removed person's sessions | merged | 0 | build | f8c7b63 |  |
+| 792 A "sign out of all devices" button for every signed-in person | merged | 0 | build | 2cc2d23 |  |
 | 797 The owner sees what is left of the AI month and the scans, the platform admin sets both per business | merged | 2 | build → judgment | f2152aa |  |
 | 798 Business type field and module sets on the server | merged | 0 | build | 22ae1f7 |  |
 | 799 Business type screens: sign-up choice, settings field, admin set button | merged | 0 | build | 070b691 |  |
 | 801 Owner and admin password reset actions | merged | 0 | build | 5d08833 |  |
 | 802 The join page an invited staff member opens from the email | merged | 0 | build | 21c15e1 |  |
 | 803 Invoice scans get their own monthly allowance per business, counted apart for pricing | merged | 0 | build | 0313c72 |  |
-| 818 The users list shows one card per user, laid out in a grid that follows the screen width | parked | 0 | build |  | the plan stopped with an error: EPERM, Permission denied: \\?\C:\coding projects\Cursor\foodvibe1.0-orch-review-pilot-w2-818 '\\?\C:\coding projects\Cursor\foodvibe1.0-orch-review-pilot-w2-818' |
+| 818 The users list shows one card per user, laid out in a grid that follows the screen width | merged | 0 | build | 326a0b9 |  |
 
 ## Scorecard
 
-- Wall: 1241.5 min · gate passes: 25 · asks raised mid-run: 7
-- Minutes per state (summed over plans): queued 1974.8 · parked 1050.5 · building 404.2 · gate 201.3 · fixing 131.5 · merging 20.3 · asking 13.2 · checking 7.8
-- Checks left out (cached, skipped, not run, same tree): 45, about 81.8 min saved
-  - 789: pnpm run test:ci — 247.8 s
+- Wall: 1283.4 min · gate passes: 27 · asks raised mid-run: 7
+- Minutes per state (summed over plans): queued 1974.8 · parked 1051.7 · building 423.5 · gate 209.2 · fixing 131.5 · merging 23.1 · asking 13.2 · checking 8.7
+- Checks left out (cached, skipped, not run, same tree): 59, about 94.7 min saved
+  - 789: pnpm run test:ci — 256.5 s
   - 789: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
   - 789: pnpm run build — 51.6 s
   - 789: pnpm run lint — 39.6 s
   - 789: pnpm run lint:icons — 1.2 s
   - 789: pnpm run lint:no-native-select — 1.1 s
   - 789: pnpm run test:server — 788.3 s
-  - 789: pnpm run test:ci — 247.8 s
-  - 789: pnpm run test:ci — 247.8 s
+  - 789: pnpm run test:ci — 256.5 s
+  - 789: pnpm run test:ci — 256.5 s
   - 789: pnpm run test:server — 788.3 s
   - final: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
   - final: pnpm run build — 51.6 s
@@ -85,29 +86,43 @@ Final gate: ok (attempt 1)
   - 803: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
   - 803: pnpm run build — 51.6 s
   - 803: pnpm run lint — 39.6 s
-  - 803: pnpm run test:ci — 247.8 s
+  - 803: pnpm run test:ci — 256.5 s
   - 803: pnpm run lint:icons — 1.2 s
   - 803: pnpm run lint:no-native-select — 1.1 s
   - 803: pnpm run test:server — 788.3 s
   - 791: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
   - 791: pnpm run build — 51.6 s
   - 791: pnpm run lint — 39.6 s
-  - 791: pnpm run test:ci — 247.8 s
+  - 791: pnpm run test:ci — 256.5 s
   - 791: pnpm run lint:icons — 1.2 s
   - 791: pnpm run lint:no-native-select — 1.1 s
   - 797: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
   - 797: pnpm run build — 51.6 s
   - 797: pnpm run lint — 39.6 s
-  - 797: pnpm run test:ci — 247.8 s
+  - 797: pnpm run test:ci — 256.5 s
   - 797: pnpm run lint:icons — 1.2 s
   - 797: pnpm run lint:no-native-select — 1.1 s
   - 797: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
   - 797: pnpm run build — 51.6 s
   - 797: pnpm run lint — 39.6 s
-  - 797: pnpm run test:ci — 247.8 s
+  - 797: pnpm run test:ci — 256.5 s
   - 797: pnpm run lint:icons — 1.2 s
   - 797: pnpm run lint:no-native-select — 1.1 s
-  - 797: pnpm run test:ci — 247.8 s
+  - 797: pnpm run test:ci — 256.5 s
+  - 818: pnpm run test:ci — 256.5 s
+  - final: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
+  - final: pnpm run build — 51.6 s
+  - final: pnpm run lint — 39.6 s
+  - final: node scripts/override-check.mjs — 0.1 s
+  - final: pnpm run lint:icons — 1.2 s
+  - final: pnpm run lint:no-native-select — 1.1 s
+  - final: node scripts/plan-ledger-check.mjs — 0.2 s
+  - final: node scripts/breadcrumbs-check.mjs — 0.3 s
+  - final: node scripts/ci-scope-check.mjs --checkout-branch — 0.1 s
+  - final: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
+  - final: pnpm run build — 51.6 s
+  - final: pnpm run lint — 39.6 s
+  - final: pnpm run test:ci — 256.5 s
 
 ## App errors since the run started
 
@@ -194,6 +209,11 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - D54 · 802 · none · seen: src/app/core/services/user.service.ts:485 acceptInvite has no catchError, so the raw HttpErrorResponse reaches callers; JoinPage maps err.error.error itself.
 - D55 · 802 · none · seen: scope-check.mjs --diff=origin/orch/pilot-w2 reports SCOPE: out for .claude/todo.md, .github/workflows/*.yml and similar files that are not in my branch diff; re-run it from the run branch.
 - D56 · 818 · none · seen: src/app/pages/metadata-manager/breadcrumbs.md does not exist, though the plan's scope and A4 name it — reverse: create the file if a breadcrumb line is wanted
+- D57 · 818 · none · behaviour: no breadcrumbs.md line for the card layout, because src/app/pages/metadata-manager/breadcrumbs.md does not exist and breadcrumbs.md files live only at the major seams. The layout is recorded in docs/brain/component-families.md instead. Reverse: add the file at that path with one line.
+- D58 · 792 · none · behaviour: the desktop icon button sits beside the user-meta block inside .user-chip, with no new CSS, because header.component.scss is outside the plan's scope — reverse: add a scss rule and move the button next to the name
+- D59 · 792 · none · behaviour: no title tooltip on the icon button, only aria-label (a title adds a reuse-copy.tooltip debt) — reverse: add [attr.title]
+- D60 · 792 · none · behaviour: success toast 'sign_out_everywhere_done' is shown after confirming (the key is in the plan) — reverse: remove the next handler in signOutEverywhere()
+- D61 · 792 · none · behaviour: the confirm button is labelled with the new sign_out_everywhere key (saveLabel) and uses the default variant — reverse: drop saveLabel or set variant 'danger'
 
 ## Run notes
 
@@ -331,6 +351,11 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - 802: builder left undone (round 0): Done-when item 4 ([ui] 802-1): written, not run; Human items 5, 6 and 7 (the end-to-end invite flow, the reused link, and the server-unreachable retry): not run
 - 818: builder left undone (round 0): A4: the one-line note in src/app/pages/metadata-manager/breadcrumbs.md was not written because that file does not exist, so I recorded the card layout only in component-families.md; [human] checks (desktop and phone layout, save-button show/hide, tooltips, delete confirm): not run
 - FINAL: same tree as plan 802's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch
+- 818: GATE: cached pnpm run test:ci — passed on the same files in plan 818
+- FINAL: same tree as plan 818's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch skipped
+- 792: the folder foodVibe1.0-orch-pilot-w2-792 was installed (root, scripts, server)
+- 792: builder left undone (round 0): [ui] 792-1: written, not run; [human] two-browser check left for the Human; Full test:ci was not rerun after the plan-632 spec fix; scope-check (kit copy) --diff was not run
+- FINAL: same tree as plan 792's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci skipped
 
 ## Models per agent
 
@@ -341,6 +366,8 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - 791 builder: sonnet
 - 791 builder fix: sonnet
 - 791 reviewer: sonnet
+- 792 builder: sonnet
+- 792 reviewer: sonnet
 - 797 builder: opus
 - 797 judgment builder: opus
 - 797 reviewer: sonnet
@@ -376,28 +403,34 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 12. 791 Invite staff by email, and end a removed person's sessions: the list's page with no items · open the page · a message says the list is empty (a business with no staff and no invites)
 13. 791 Invite staff by email, and end a removed person's sessions: any list page with row actions · look at a row's edit and remove actions · they are the pencil and trash icon buttons used on the products list, with no text buttons (the invite rows' resend and cancel are icon buttons too)
 14. 791 Invite staff by email, and end a removed person's sessions: On the host, the app base-URL env var that plan 789 uses for its reset links is set to the live app address (the Human sets it; this plan never holds a value)
-15. 797 The owner sees what is left of the AI month and the scans, the platform admin sets both per business: the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page — here: as the owner, open Settings, business tab with the server stopped after the page loaded, or the network off: «לא ניתן לטעון את שימוש ה-AI» shows and the rest of the tab stays usable.
-16. 797 The owner sees what is left of the AI month and the scans, the platform admin sets both per business: a dialog with an explained control · hover the control · its explanation shows as a tooltip and no explanation text sits on the modal — here: platform business dialog, the «קריאות AI בחודש» and «סריקות חשבוניות בחודש» fields.
-17. 797 The owner sees what is left of the AI month and the scans, the platform admin sets both per business: any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it — here: the platform business dialog.
-18. 797 The owner sees what is left of the AI month and the scans, the platform admin sets both per business: any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it — here: the two hints.
-19. 797 The owner sees what is left of the AI month and the scans, the platform admin sets both per business: a page with a blocked button · at phone width tap it, then tap elsewhere or scroll; on a desktop click it, then hover it · phone: the tooltip shows and then hides; desktop: a click shows nothing and hover shows it — here: the dialog's save button while a number is invalid.
-20. 797 The owner sees what is left of the AI month and the scans, the platform admin sets both per business: As the owner, open Settings, business tab: «שימוש ב-AI החודש» shows «נוצלו 0 מתוך 300 קריאות AI» with a renewal date, and «סריקות חשבוניות החודש: 0 (ללא הגבלה)». Make one AI recipe and read one invoice, reload: «נוצלו 1 מתוך 300» and «סריקות חשבוניות החודש: 1».
-21. 797 The owner sees what is left of the AI month and the scans, the platform admin sets both per business: As the platform admin, open a business's dialog: type 2 in «קריאות AI בחודש», untick «ללא הגבלה» for scans and type 1, save. As staff: two AI recipes work and the third toasts «נגמרו קריאות ה-AI של החודש…»; one invoice scan works and the second toasts «נגמרו סריקות החשבוניות של החודש…» (a different text). The owner's lines now say «מתוך 1» for scans. Tick «ללא הגבלה» again, save: scans work again at once.
-22. 797 The owner sees what is left of the AI month and the scans, the platform admin sets both per business: As the platform admin, press «ייצוא סריקות לפי חודש» on the AI usage card: a CSV downloads with one row per business per month, with scan calls and tokens, and no regular calls in it.
-23. 799 Business type screens: sign-up choice, settings field, admin set button: Sign up a new account choosing "מסעדה": the top menu still shows today's default entries (the type grants nothing). In the platform dialog press the button for the restaurant set, save with a reason, then reload that account: the restaurant menu entry and monthly plan now show.
-24. 799 Business type screens: sign-up choice, settings field, admin set button: the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page
-25. 799 Business type screens: sign-up choice, settings field, admin set button: any page with a disabled button · hover it, or tap it on a phone · a tooltip says why it cannot be used
-26. 799 Business type screens: sign-up choice, settings field, admin set button: a page with a blocked button · at phone width tap it, then tap elsewhere or scroll; on a desktop click it, then hover it · phone: the tooltip shows and then hides; desktop: a click shows nothing and hover shows it
-27. 799 Business type screens: sign-up choice, settings field, admin set button: any form with a dropdown on a field near the bottom of the screen · open the dropdown · the page scrolls down a little and the whole list shows right under the field, as wide as the field; nothing opens above the field or to its side
-28. 801 Owner and admin password reset actions: The platform admin presses "שלח קישור לאיפוס סיסמה" on an owner row (needs plan 789's Brevo setup done): the toast "הקישור נשלח לאימייל של הבעלים" shows, the owner receives the email, and the admin never sees the link.
-29. 801 Owner and admin password reset actions: Look (defaults `house-tooltip`, `tooltip-tap-dismiss`): hover the key icon on a staff row and the "איפוס סיסמה" tooltip appears in the shared tooltip box, fully inside the screen, also when reached with Tab; on a touch screen a tap shows it and a tap elsewhere hides it. The same for the admin button. A cook whose password was reset can sign in with it, and his old session in another browser is signed out within 15 minutes.
-30. 802 The join page an invited staff member opens from the email: The owner invites a real email (plan 791), the person opens the email link, sees "הוזמנת להצטרף אל" and the business name, picks a username and password, accepts the terms, lands signed in as staff on the dashboard and sees the same business data as the owner
-31. 802 The join page an invited staff member opens from the email: The same link opened a second time shows "הקישור אינו תקין או שכבר נעשה בו שימוש"; a link the owner cancelled or replaced by a resend shows the same text
-32. 802 The join page an invited staff member opens from the email: the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page (the join page when the server cannot be reached shows a readable error)
-33. 803 Invoice scans get their own monthly allowance per business, counted apart for pricing: (after plan 797 gives the dialog fields) Set a business's invoice scans to 1, read one invoice photo on the price-list import page (works), read a second: the toast says «נגמרו סריקות החשבוניות של החודש…» and it is not the AI-calls message; an AI recipe by the same user still works.
-34. 803 Invoice scans get their own monthly allowance per business, counted apart for pricing: With the daily model budget used up (platform admin turns off all models in the model chain, or the free quota is really spent), an invoice scan toasts «סריקת החשבוניות עמוסה כרגע. פנו אל … ונחדש אותה עבורכם.» and an AI recipe toasts «שירות ה-AI עמוס כרגע. פנו אל … ונחדש אותו עבורכם.» — two different texts, each naming the contact address, neither saying "tomorrow".
+15. 792 A "sign out of all devices" button for every signed-in person: Sign in on two browsers with the same user; in one press the button and confirm; the first browser is at the sign-in screen at once and the second asks for a sign-in within 15 minutes.
+16. 797 The owner sees what is left of the AI month and the scans, the platform admin sets both per business: the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page — here: as the owner, open Settings, business tab with the server stopped after the page loaded, or the network off: «לא ניתן לטעון את שימוש ה-AI» shows and the rest of the tab stays usable.
+17. 797 The owner sees what is left of the AI month and the scans, the platform admin sets both per business: a dialog with an explained control · hover the control · its explanation shows as a tooltip and no explanation text sits on the modal — here: platform business dialog, the «קריאות AI בחודש» and «סריקות חשבוניות בחודש» fields.
+18. 797 The owner sees what is left of the AI month and the scans, the platform admin sets both per business: any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it — here: the platform business dialog.
+19. 797 The owner sees what is left of the AI month and the scans, the platform admin sets both per business: any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it — here: the two hints.
+20. 797 The owner sees what is left of the AI month and the scans, the platform admin sets both per business: a page with a blocked button · at phone width tap it, then tap elsewhere or scroll; on a desktop click it, then hover it · phone: the tooltip shows and then hides; desktop: a click shows nothing and hover shows it — here: the dialog's save button while a number is invalid.
+21. 797 The owner sees what is left of the AI month and the scans, the platform admin sets both per business: As the owner, open Settings, business tab: «שימוש ב-AI החודש» shows «נוצלו 0 מתוך 300 קריאות AI» with a renewal date, and «סריקות חשבוניות החודש: 0 (ללא הגבלה)». Make one AI recipe and read one invoice, reload: «נוצלו 1 מתוך 300» and «סריקות חשבוניות החודש: 1».
+22. 797 The owner sees what is left of the AI month and the scans, the platform admin sets both per business: As the platform admin, open a business's dialog: type 2 in «קריאות AI בחודש», untick «ללא הגבלה» for scans and type 1, save. As staff: two AI recipes work and the third toasts «נגמרו קריאות ה-AI של החודש…»; one invoice scan works and the second toasts «נגמרו סריקות החשבוניות של החודש…» (a different text). The owner's lines now say «מתוך 1» for scans. Tick «ללא הגבלה» again, save: scans work again at once.
+23. 797 The owner sees what is left of the AI month and the scans, the platform admin sets both per business: As the platform admin, press «ייצוא סריקות לפי חודש» on the AI usage card: a CSV downloads with one row per business per month, with scan calls and tokens, and no regular calls in it.
+24. 799 Business type screens: sign-up choice, settings field, admin set button: Sign up a new account choosing "מסעדה": the top menu still shows today's default entries (the type grants nothing). In the platform dialog press the button for the restaurant set, save with a reason, then reload that account: the restaurant menu entry and monthly plan now show.
+25. 799 Business type screens: sign-up choice, settings field, admin set button: the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page
+26. 799 Business type screens: sign-up choice, settings field, admin set button: any page with a disabled button · hover it, or tap it on a phone · a tooltip says why it cannot be used
+27. 799 Business type screens: sign-up choice, settings field, admin set button: a page with a blocked button · at phone width tap it, then tap elsewhere or scroll; on a desktop click it, then hover it · phone: the tooltip shows and then hides; desktop: a click shows nothing and hover shows it
+28. 799 Business type screens: sign-up choice, settings field, admin set button: any form with a dropdown on a field near the bottom of the screen · open the dropdown · the page scrolls down a little and the whole list shows right under the field, as wide as the field; nothing opens above the field or to its side
+29. 801 Owner and admin password reset actions: The platform admin presses "שלח קישור לאיפוס סיסמה" on an owner row (needs plan 789's Brevo setup done): the toast "הקישור נשלח לאימייל של הבעלים" shows, the owner receives the email, and the admin never sees the link.
+30. 801 Owner and admin password reset actions: Look (defaults `house-tooltip`, `tooltip-tap-dismiss`): hover the key icon on a staff row and the "איפוס סיסמה" tooltip appears in the shared tooltip box, fully inside the screen, also when reached with Tab; on a touch screen a tap shows it and a tap elsewhere hides it. The same for the admin button. A cook whose password was reset can sign in with it, and his old session in another browser is signed out within 15 minutes.
+31. 802 The join page an invited staff member opens from the email: The owner invites a real email (plan 791), the person opens the email link, sees "הוזמנת להצטרף אל" and the business name, picks a username and password, accepts the terms, lands signed in as staff on the dashboard and sees the same business data as the owner
+32. 802 The join page an invited staff member opens from the email: The same link opened a second time shows "הקישור אינו תקין או שכבר נעשה בו שימוש"; a link the owner cancelled or replaced by a resend shows the same text
+33. 802 The join page an invited staff member opens from the email: the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page (the join page when the server cannot be reached shows a readable error)
+34. 803 Invoice scans get their own monthly allowance per business, counted apart for pricing: (after plan 797 gives the dialog fields) Set a business's invoice scans to 1, read one invoice photo on the price-list import page (works), read a second: the toast says «נגמרו סריקות החשבוניות של החודש…» and it is not the AI-calls message; an AI recipe by the same user still works.
+35. 803 Invoice scans get their own monthly allowance per business, counted apart for pricing: With the daily model budget used up (platform admin turns off all models in the model chain, or the free quota is really spent), an invoice scan toasts «סריקת החשבוניות עמוסה כרגע. פנו אל … ונחדש אותה עבורכם.» and an AI recipe toasts «שירות ה-AI עמוס כרגע. פנו אל … ונחדש אותו עבורכם.» — two different texts, each naming the contact address, neither saying "tomorrow".
+36. 818 The users list shows one card per user, laid out in a grid that follows the screen width: Users list on a desktop window: each user is one card; the cards line up in even columns (2–4 depending on
+37. 818 The users list shows one card per user, laid out in a grid that follows the screen width: On a card the save button is not there; change the AI allowance number and it appears; save and it goes
+38. 818 The users list shows one card per user, laid out in a grid that follows the screen width: On a card: hovering it or moving through its controls with Tab keeps everything visible (the plan 813
+39. 818 The users list shows one card per user, laid out in a grid that follows the screen width: the page with the delete button · press delete, then cancel · a confirmation appears and nothing is removed (default confirm-destructive-action: a user card's trash button)
+40. 818 The users list shows one card per user, laid out in a grid that follows the screen width: any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it (default house-tooltip: the pictures chip and the delete button on a user card)
+41. 818 The users list shows one card per user, laid out in a grid that follows the screen width: any list page with row actions · look at a row's edit and remove actions · they are the pencil and trash icon buttons used on the products list, with no text buttons (default row-action-icons: on each user card the delete is the trash icon button)
 
-- Decide on 818: the plan stopped with an error: EPERM, Permission denied: \\?\C:\coding projects\Cursor\foodvibe1.0-orch-review-pilot-w2-818 '\\?\C:\coding projects\Cursor\foodvibe1.0-orch-review-pilot-w2-818'
 - Review and merge the run branch (PowerShell, one line each):
 
 ```powershell
@@ -407,4 +440,4 @@ gh pr create --base main --head orch/pilot-w2 --title "Orchestrator run pilot-w2
 
 Context added by learning: 3.8k chars across 6 roles
 
-Trend (last 3 runs): ✗ per plan 0 → 0 → - · fix rounds per plan 0.13 → 0 → 0.2 · parked 1 → 0 → 1
+Trend (last 3 runs): ✗ per plan 0 → 0 → - · fix rounds per plan 0.13 → 0 → 0.18 · parked 1 → 0 → 0
