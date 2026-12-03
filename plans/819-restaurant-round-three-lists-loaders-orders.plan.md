@@ -66,6 +66,7 @@ Done when:
 - [human] any list page on a phone and on a desktop · look at the rows · the page header matches the other list pages and every row stays on one line
 - [human] any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it
 - [human] any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it
+- [human] any list or panel while it loads · watch the loader · it sits in the middle of the loading area, not at its edge or in a small box of its own
 - [human] Log in as the dev guest, then as the demo host · open each one's booking link from front-desk settings · each opens its own business page and takes a booking.
 
 ## Execution Mode
@@ -144,6 +145,7 @@ append the path to the scope block above and retry.
 
 - app-list-container — applies — how: inbox, settings team list and dashboard recent activity sit in the list container; requests are an exception (cards in a grid, Dandan 2026-12-03)
 - loading-and-error-states — applies — how: the shared loader is centred in its loading area
+- loader-centered — applies — how: the shared app-loader (src/app/shared/loader/) loses its own box and centres in its container
 - house-keyboard-focus — applies — how: the recipe book search shows the wrapper's ring only, like inventory
 - empty-state-on-list — applies — how: the empty state stays centred in each list
 - hints-in-tooltips — applies — how: the supplier button hint is the shared tooltip «בחירת ספק»
