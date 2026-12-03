@@ -156,4 +156,4 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - Program: pilot-readiness wave 1, run 1a. Source: audit-P.md P-03. Decisions: Human 2026-12-02.
 - Build: build, lint (0 errors), test:ci (4083 pass), kit-manifest-check ok.
 - [ui] 790-1: written, not run.
-- scope: core/components/breadcrumbs.md (auth-modal row) left unchanged, outside scope; pending-changes-routes.spec and assistant-settings spec needed no change.
+- scope: approved (790-1): docs/brain/component-families.md and core/components/breadcrumbs.md updated; pending-changes-routes.spec and assistant-settings spec needed no change.
