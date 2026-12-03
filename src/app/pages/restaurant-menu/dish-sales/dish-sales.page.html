@@ -45,7 +45,7 @@
         class="c-btn-ghost c-btn-ghost--sm"
         data-testid="dish-sales-prev"
         [attr.aria-label]="'dish_sales_prev_month' | translatePipe"
-        [attr.title]="'dish_sales_prev_month' | translatePipe"
+        [appTooltip]="'dish_sales_prev_month' | translatePipe"
         (click)="goMonth(-1)"
       >
         <lucide-icon name="chevron-right" [size]="18"></lucide-icon>
@@ -57,7 +57,7 @@
         data-testid="dish-sales-next"
         [disabled]="isCurrentMonth_()"
         [attr.aria-label]="'dish_sales_next_month' | translatePipe"
-        [attr.title]="'dish_sales_next_month' | translatePipe"
+        [appTooltip]="'dish_sales_next_month' | translatePipe"
         (click)="goMonth(1)"
       >
         <lucide-icon name="chevron-left" [size]="18"></lucide-icon>
@@ -106,7 +106,7 @@
     </div>
     } @else { @for (row of rows_(); track row.dish._id) {
     <div class="c-list-row" role="row" data-testid="dish-sales-row">
-      <div class="col-name c-list-body-cell ds-row__cell ds-row__cell--name" role="cell" [attr.title]="row.dish.name">
+      <div class="col-name c-list-body-cell ds-row__cell ds-row__cell--name" role="cell" [appTooltip]="row.dish.name">
         <span class="ds-row__ellipsis">{{ row.dish.name }}</span>
         @if (row.removed) {
         <small class="ds-row__removed">{{ 'dish_sales_removed_dish' | translatePipe }}</small>
@@ -118,14 +118,14 @@
         </div>
         <div class="c-list-body-cell ds-row__cell" *appFallColumn="'sold'; label: 'dish_sales_sold' | translatePipe">
           <!-- prettier-ignore -->
-          <div class="c-input-wrapper" appNumberBox><input type="number" inputmode="numeric" min="0" step="1" data-testid="dish-sales-sold" [attr.aria-label]="'dish_sales_sold' | translatePipe" [placeholder]="'dish_sales_not_entered' | translatePipe" [attr.title]="'dish_sales_not_entered_hint' | translatePipe" [disabled]="isClosed_()" [ngModel]="draftOf(row.dish._id).sold" (ngModelChange)="setNumber(row.dish._id, 'sold', $event)" /></div>
+          <div class="c-input-wrapper" appNumberBox><input type="number" inputmode="numeric" min="0" step="1" data-testid="dish-sales-sold" [attr.aria-label]="'dish_sales_sold' | translatePipe" [placeholder]="'dish_sales_not_entered' | translatePipe" [appTooltip]="'dish_sales_not_entered_hint' | translatePipe" [disabled]="isClosed_()" [ngModel]="draftOf(row.dish._id).sold" (ngModelChange)="setNumber(row.dish._id, 'sold', $event)" /></div>
         </div>
         <div
           class="c-list-body-cell ds-row__cell"
           *appFallColumn="'returned'; label: 'dish_sales_returned' | translatePipe"
         >
           <!-- prettier-ignore -->
-          <div class="c-input-wrapper" appNumberBox><input type="number" inputmode="numeric" min="0" step="1" data-testid="dish-sales-returned" [attr.aria-label]="'dish_sales_returned' | translatePipe" [placeholder]="'dish_sales_not_entered' | translatePipe" [attr.title]="'dish_sales_not_entered_hint' | translatePipe" [disabled]="isClosed_()" [ngModel]="draftOf(row.dish._id).returned" (ngModelChange)="setNumber(row.dish._id, 'returned', $event)" /></div>
+          <div class="c-input-wrapper" appNumberBox><input type="number" inputmode="numeric" min="0" step="1" data-testid="dish-sales-returned" [attr.aria-label]="'dish_sales_returned' | translatePipe" [placeholder]="'dish_sales_not_entered' | translatePipe" [appTooltip]="'dish_sales_not_entered_hint' | translatePipe" [disabled]="isClosed_()" [ngModel]="draftOf(row.dish._id).returned" (ngModelChange)="setNumber(row.dish._id, 'returned', $event)" /></div>
         </div>
         <div
           class="c-list-body-cell ds-row__cell"

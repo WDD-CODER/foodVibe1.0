@@ -10,6 +10,15 @@ import { LoggingService } from '@services/logging.service'
 import { ConfirmModalService } from '@services/confirm-modal.service'
 import { MonthlyPlanPage } from './monthly-plan.page'
 import { MonthPlanService } from './services/month-plan.service'
+import { By } from '@angular/platform-browser'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
+
+/** The text the shared tooltip on this element carries (what the browser `title` used to hold). */
+function tipOf(fixture: ComponentFixture<unknown>, el: Element | null | undefined): string | null {
+  const found = fixture.debugElement.queryAll(By.directive(TooltipDirective)).find((d) => d.nativeElement === el)
+  const value = found?.injector.get(TooltipDirective).appTooltip()
+  return typeof value === 'string' ? value : null
+}
 
 const month = (key: string, over: Partial<MonthPlan> = {}): MonthPlan =>
   ({
@@ -126,7 +135,7 @@ describe('MonthlyPlanPage (plan 727)', () => {
       ['primePct', 'mp_band_max']
     ]) {
       const input = byId<HTMLInputElement>('mp-target-' + key)!
-      expect(input.closest('.c-input-wrapper')!.getAttribute('title')).toBe(band)
+      expect(tipOf(fixture, input.closest('.c-input-wrapper')!)).toBe(band)
       const described = el().querySelector('#' + input.getAttribute('aria-describedby'))!
       expect(described.textContent).toBe(band)
       expect(described.classList).toContain('visually-hidden')
@@ -293,10 +302,10 @@ describe('MonthlyPlanPage (plan 727)', () => {
     it('the fixed «חלקי» flag carries the lines without an actual and describes itself', async () => {
       await setup([month('2026-11')])
       const flag = byId('mp-flag-fixed-partial')!
-      expect(flag.title).toBe('mp_fixed_missing_lines')
-      expect(el().querySelector('#' + flag.getAttribute('aria-describedby'))!.textContent).toBe(flag.title)
+      expect(tipOf(fixture, flag)).toBe('mp_fixed_missing_lines')
+      expect(el().querySelector('#' + flag.getAttribute('aria-describedby'))!.textContent).toBe(tipOf(fixture, flag))
       press('fc-mode-rough')
-      expect(byId('mp-flag-fixed-partial')!.title).toBe('mp_missing')
+      expect(tipOf(fixture, byId('mp-flag-fixed-partial')!)).toBe('mp_missing')
     })
   })
 

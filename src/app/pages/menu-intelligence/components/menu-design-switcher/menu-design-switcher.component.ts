@@ -20,6 +20,7 @@ import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { filterOptionsByLabel } from 'src/app/core/utils/option-filter.util'
 import { revealBelow } from '@utils/viewport-placement.util'
 import { SearchComboboxComponent } from 'src/app/shared/search-combobox/search-combobox.component'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 
 /** One row of the list: a design (`BASE_DESIGN_ID` = the plain look), or the way to the designer (`id` ''). */
 export interface DesignSwitcherOption {
@@ -35,7 +36,7 @@ export interface DesignSwitcherOption {
 @Component({
   selector: 'app-menu-design-switcher',
   standalone: true,
-  imports: [LucideAngularModule, TranslatePipe, ClickOutSideDirective, SearchComboboxComponent],
+  imports: [TooltipDirective, LucideAngularModule, TranslatePipe, ClickOutSideDirective, SearchComboboxComponent],
   templateUrl: './menu-design-switcher.component.html',
   styleUrl: './menu-design-switcher.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

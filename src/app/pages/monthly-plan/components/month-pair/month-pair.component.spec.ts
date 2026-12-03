@@ -1,6 +1,15 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { TranslationService } from '@services/translation.service'
 import { MonthPairComponent, type PairSide } from './month-pair.component'
+import { By } from '@angular/platform-browser'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
+
+/** The text the shared tooltip on this element carries (what the browser `title` used to hold). */
+function tipOf(fixture: ComponentFixture<unknown>, el: Element | null | undefined): string | null {
+  const found = fixture.debugElement.queryAll(By.directive(TooltipDirective)).find((d) => d.nativeElement === el)
+  const value = found?.injector.get(TooltipDirective).appTooltip()
+  return typeof value === 'string' ? value : null
+}
 
 const HINT = 'מולא אוטומטית מהתחזית. הקלידו כדי לשנות.'
 
@@ -200,8 +209,8 @@ describe('MonthPairComponent (plan 749)', () => {
     const input = box('actual')!
     expect(input.value).toBe('')
     expect(input.placeholder).toBe('12,000')
-    expect(input.title).toBe(HINT)
-    expect(el().querySelector('#' + input.getAttribute('aria-describedby'))!.textContent).toContain(HINT)
+    expect(tipOf(fixture, input)).toBe(HINT)
+    expect(el().querySelector('#' + input.id + '-hint')!.textContent).toContain(HINT)
     input.dispatchEvent(new Event('blur'))
     expect(actuals).toEqual([])
     expect(chip('actual').classList).not.toContain('teal')
@@ -217,8 +226,8 @@ describe('MonthPairComponent (plan 749)', () => {
     fixture.componentRef.setInput('plan', null)
     fixture.detectChanges()
     expect(box('actual')!.placeholder).toBe('mp_not_entered')
-    expect(box('actual')!.getAttribute('title')).toBeNull()
-    expect(box('actual')!.getAttribute('aria-describedby')).toBeNull()
+    expect(tipOf(fixture, box('actual')!)).toBeNull()
+    expect(el().querySelector('#' + box('actual')!.id + '-hint')).toBeNull()
   })
 
   it('a filled actual box carries no forecast hint', async () => {
@@ -226,7 +235,7 @@ describe('MonthPairComponent (plan 749)', () => {
     press('actual')
     await settle()
     expect(box('actual')!.value).toBe('9000')
-    expect(box('actual')!.getAttribute('title')).toBeNull()
+    expect(tipOf(fixture, box('actual')!)).toBeNull()
   })
 
   it('sides "actual" has no forecast chip and no faded value', () => {

@@ -51,6 +51,7 @@ import { ScrollRailComponent } from 'src/app/shared/scroll-rail/scroll-rail.comp
 import { RowActionsMenuComponent } from 'src/app/shared/row-actions-menu/row-actions-menu.component'
 import { UnitEditDialogComponent, type UnitEditValue } from './components/unit-edit-dialog/unit-edit-dialog.component'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 
 type MetadataType = 'category' | 'allergen' | 'unit' | 'label' | 'course'
 
@@ -73,6 +74,7 @@ const KIND_BY_TYPE: Record<MetadataType | 'menuType', TaxonomyKind> = {
   selector: 'app-metadata-manager',
   standalone: true,
   imports: [
+    TooltipDirective,
     CommonModule,
     FormsModule,
     LucideAngularModule,

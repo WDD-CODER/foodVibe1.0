@@ -109,7 +109,7 @@
                         type="button"
                         class="c-icon-btn logistics-show"
                         [attr.aria-label]="'logistics_show_item' | translatePipe"
-                        [attr.title]="'logistics_show_item' | translatePipe"
+                        [appTooltip]="'logistics_show_item' | translatePipe"
                         (click)="showRow(row)"
                       >
                         <lucide-icon name="undo-2" [size]="16"></lucide-icon>
@@ -119,7 +119,7 @@
                         type="button"
                         class="c-icon-btn logistics-hide"
                         [attr.aria-label]="'logistics_hide_item' | translatePipe"
-                        [attr.title]="'logistics_hide_item' | translatePipe"
+                        [appTooltip]="'logistics_hide_item' | translatePipe"
                         (click)="hideRow(row)"
                       >
                         <lucide-icon name="eye-off" [size]="16"></lucide-icon>

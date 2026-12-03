@@ -134,19 +134,19 @@
 
   <ng-container shell-table-body>
     @if (loadState() === 'failed' || (loadState() === 'ready' && filteredProducts_().length === 0)) {
-        @if (loadState() === 'failed') {
-          <app-empty-state messageKey="load_failed" icon="alert-triangle" ctaLabelKey="retry" (ctaClick)="onRetry()" />
-        } @else if (isEmptyList_()) {
-          <app-empty-state
-            messageKey="empty_inventory"
-            icon="package"
-            ctaLabelKey="add_first_product"
-            [ctaDisabledWhy]="!isLoggedIn() ? ('sign_in_to_use' | translatePipe) : null"
-            (ctaClick)="onAddProduct()"
-          />
-        } @else {
-          <app-empty-state messageKey="no_products_match" icon="search" />
-        }
+      @if (loadState() === 'failed') {
+        <app-empty-state messageKey="load_failed" icon="alert-triangle" ctaLabelKey="retry" (ctaClick)="onRetry()" />
+      } @else if (isEmptyList_()) {
+        <app-empty-state
+          messageKey="empty_inventory"
+          icon="package"
+          ctaLabelKey="add_first_product"
+          [ctaDisabledWhy]="!isLoggedIn() ? ('sign_in_to_use' | translatePipe) : null"
+          (ctaClick)="onAddProduct()"
+        />
+      } @else {
+        <app-empty-state messageKey="no_products_match" icon="search" />
+      }
     } @else if (loadState() === 'ready') {
       @for (row of pagedRows_(); track row.product._id) {
         <div
@@ -200,7 +200,7 @@
             </span>
             <span class="name-text">
               @if (isLowStock(row.product)) {
-                <span class="low-stock-badge" [attr.title]="'low_stock' | translatePipe">{{
+                <span class="low-stock-badge" [appTooltip]="'low_stock' | translatePipe">{{
                   'low_stock' | translatePipe
                 }}</span>
               }
@@ -229,12 +229,14 @@
                   "
                   (appClickOutside)="closeAllergenView($event)"
                 >
-                <button
-                  type="button"
-                  class="c-chip c-chip--tap c-chip--amber"
-                  [class.visually-hidden]="isAllergenAllExpanded_() || allergenPopoverProductId_() === row.product._id"
-                  (click)="toggleAllergenPopover(row.product._id)"
-                >
+                  <button
+                    type="button"
+                    class="c-chip c-chip--tap c-chip--amber"
+                    [class.visually-hidden]="
+                      isAllergenAllExpanded_() || allergenPopoverProductId_() === row.product._id
+                    "
+                    (click)="toggleAllergenPopover(row.product._id)"
+                  >
                     <lucide-icon name="shield-alert" [size]="16"></lucide-icon>
                     {{ row.product.allergens.length }}
                   </button>
@@ -277,7 +279,7 @@
                 [attr.aria-label]="'delete' | translatePipe"
                 [appDisabledWhy]="!isLoggedIn() ? ('sign_in_to_use' | translatePipe) : null"
               >
-              <lucide-icon name="trash-2" [size]="16"></lucide-icon>
+                <lucide-icon name="trash-2" [size]="16"></lucide-icon>
               </button>
             }
           </app-row-actions-menu>

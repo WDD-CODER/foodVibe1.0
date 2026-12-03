@@ -24,7 +24,7 @@ describe('MenuPreviewComponent', () => {
 
   it('draws the sample menu in a frame that allows nothing (no allow-scripts)', () => {
     expect(frame().getAttribute('sandbox')).toBe('')
-    expect(frame().getAttribute('title')).toBe('menu_design_preview_title')
+    expect(frame().getAttribute('aria-label')).toBe('menu_design_preview_title')
     expect(frame().srcdoc).toBe(
       renderMenuDocument(baseDesign('classic'), SAMPLE_MENU_DOC, { poweredBy: true, fonts: 'link' })
     )

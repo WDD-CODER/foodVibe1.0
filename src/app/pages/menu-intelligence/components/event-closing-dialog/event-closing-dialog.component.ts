@@ -24,6 +24,7 @@ import { downscaleImage } from '../../../../core/utils/downscale-image.util'
 import { SelectOnFocusDirective } from '@directives/select-on-focus.directive'
 import { NumberBoxDirective } from '@directives/number-box.directive'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 
 /** The key of the "no supplier" row (its `supplierId` is null). */
 const NO_SUPPLIER_KEY = '__none__'
@@ -48,6 +49,7 @@ export interface ClosingRowView {
   selector: 'app-event-closing-dialog',
   standalone: true,
   imports: [
+    TooltipDirective,
     NumberBoxDirective,
     LucideAngularModule,
     TranslatePipe,

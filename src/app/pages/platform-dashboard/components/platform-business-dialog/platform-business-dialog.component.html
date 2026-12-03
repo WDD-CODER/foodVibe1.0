@@ -13,7 +13,7 @@
         type="button"
         class="c-icon-btn"
         data-testid="biz-history-open"
-        [attr.title]="'platform_history_tip' | translatePipe"
+        [appTooltip]="'platform_history_tip' | translatePipe"
         [attr.aria-label]="'platform_history_tip' | translatePipe"
         [attr.aria-expanded]="isHistoryOpen_()"
         (click)="toggleHistory()"
@@ -54,7 +54,7 @@
       <label
         class="c-chip c-chip--toggle"
         data-testid="biz-private-label"
-        [attr.title]="'platform_ai_private_hint' | translatePipe"
+        [appTooltip]="'platform_ai_private_hint' | translatePipe"
       >
         <input
           type="checkbox"
@@ -72,7 +72,7 @@
       type="button"
       class="c-btn-ghost c-btn-ghost--sm pbd-erase"
       data-testid="biz-erase-learned"
-      [attr.title]="'platform_erase_learned_tip' | translatePipe"
+      [appTooltip]="'platform_erase_learned_tip' | translatePipe"
       aria-describedby="biz-erase-tip"
       [attr.aria-expanded]="isEraseOpen_()"
       [disabled]="isSaving_() || isErasing_()"

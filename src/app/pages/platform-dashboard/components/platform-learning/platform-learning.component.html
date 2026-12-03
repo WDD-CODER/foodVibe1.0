@@ -48,7 +48,7 @@
                 dir="ltr"
                 class="learning__value c-num"
                 data-testid="learning-saved"
-                [attr.title]="'platform_learning_saved_meaning' | translatePipe"
+                [appTooltip]="'platform_learning_saved_meaning' | translatePipe"
                 [attr.aria-label]="'platform_learning_saved_meaning' | translatePipe"
               >
                 {{ savedOf(flow) }}
@@ -61,7 +61,7 @@
                 class="learning__value c-num"
                 data-testid="learning-accuracy"
                 [class.learning__low]="isLowSample(flow)"
-                [attr.title]="
+                [appTooltip]="
                   isLowSample(flow)
                     ? ('platform_learning_low_sample' | translatePipe)
                     : ('platform_learning_kept_meaning' | translatePipe)
@@ -95,7 +95,7 @@
                       dir="ltr"
                       class="c-num"
                       [class.learning__low]="isLowSample(w)"
-                      [attr.title]="isLowSample(w) ? ('platform_learning_low_sample' | translatePipe) : null"
+                      [appTooltip]="isLowSample(w) ? ('platform_learning_low_sample' | translatePipe) : null"
                     >
                       {{ accuracy(w) }}
                     </span>
