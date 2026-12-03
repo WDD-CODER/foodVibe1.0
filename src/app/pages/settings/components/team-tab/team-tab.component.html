@@ -185,7 +185,6 @@
                 type="button"
                 class="c-icon-btn"
                 data-testid="team-invite-resend"
-                [appTooltip]="'team_invite_resend' | translatePipe"
                 [attr.aria-label]="'team_invite_resend' | translatePipe"
                 (click)="resendInvite(invite)"
               >
@@ -195,7 +194,6 @@
                 type="button"
                 class="c-icon-btn danger"
                 data-testid="team-invite-cancel"
-                [appTooltip]="'team_invite_cancel' | translatePipe"
                 [attr.aria-label]="'team_invite_cancel' | translatePipe"
                 (click)="cancelInvite(invite)"
               >
