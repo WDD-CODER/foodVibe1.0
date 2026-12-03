@@ -49,4 +49,6 @@ docs/workflow-kit/manifest.json
 New keys (append only): `sign_out_everywhere` "יציאה מכל המכשירים" · `sign_out_everywhere_confirm` "לצאת מכל המכשירים? תצטרך להיכנס מחדש בכל מכשיר. מכשירים אחרים יצאו תוך עד 15 דקות" · `sign_out_everywhere_done` "יצאת מכל המכשירים". Existing keys reused: `log_out`, `server_error`. The icon `log-out` is already registered. The confirm uses `ConfirmModalService` (default confirm-destructive-action); desktop: icon button with aria-label `sign_out_everywhere` beside the username, logical CSS only; phone: a menu item above `log_out` in the profile menu. After confirming, do the same unsaved-changes navigation step `logout()` does before signing out.
 
 ## Execution Notes
+- Built: header icon button (desktop, in `.user-chip`; no scss change, header.component.scss is outside scope) + phone profile-menu item, `signOutEverywhere()` with confirm, nav step shared with `logout()`, 3 dictionary keys, header specs, `e2e/ui/792-1.spec.ts` (written, not run). The plan-632 phone-menu spec now expects the new item.
+- pnpm run build -> 0; pnpm run lint -> 0 errors; test:ci first run 1 failed (plan-632 menu rows, fixed); header specs rerun 30 SUCCESS.
 - Program: pilot-readiness wave 1, run 1a. Source: audit-P.md "Gaps the report missed" (no "sign out of all devices"). Decisions: Human 2026-12-02.
