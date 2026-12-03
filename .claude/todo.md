@@ -712,3 +712,12 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A3: Show the strip after an invoice is saved
 - [ ] A4: Add the button to past receipts
 - [ ] A5: Add the texts and register the new pieces
+
+### Plan 858 — Par levels: how much must be on the shelf each day, what is missing, and how much to make (with batch size and shelf life)
+
+- [ ] A1: Add the target and shelf-life fields to products and recipes
+- [ ] A2: Prove the server keeps and guards the new fields
+- [ ] A3: Write the par arithmetic as one tested helper
+- [ ] A4: Build the targets page with weekday chips, two tabs and number boxes
+- [ ] A5: Make the page reachable from the inventory chips
+- [ ] A6: Record the new page in the maps and write the one screenshot test
