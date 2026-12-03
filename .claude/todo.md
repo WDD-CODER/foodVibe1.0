@@ -415,3 +415,15 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A6: The chef adds role lines to an event and sees the profit move
 - [ ] A7: The closing dialog shows planned and actual labour
 - [ ] A8: All new texts are in the dictionary and the three UI specs pass
+
+### Plan 831 — Ad-hoc purchases and receipts on an event
+
+- [ ] A1: An event's closing can store additional purchases
+- [ ] A2: The server treats a purchase change as a money change
+- [ ] A3: The dashboard and the report count purchases as costs
+- [ ] A4: The server test proves the rules
+- [ ] A5: The closing figures include purchases
+- [ ] A6: The dialog lists and edits purchases
+- [ ] A7: The dialog shows the purchases section
+- [ ] A8: Dialog tests
+- [ ] A9: One browser check
