@@ -371,3 +371,14 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 
 - [ ] A1: Let the shared list frame show the centred loader while its rows load
 - [ ] A2: Pass the loading state from every list so its body is never empty while loading
+
+### Plan 827 — Unit correctness + data quality screen
+
+- [ ] A1: Add one shared check for "is this unit known"
+- [ ] A2: Stop recipe cost counting an unknown unit as 1
+- [ ] A3: Show "unit not recognised" in the partial-cost badge
+- [ ] A4: Build the data-quality report as one pure function
+- [ ] A5: Add the data-quality screen
+- [ ] A6: Route and entry point
+- [ ] A7: Add Hebrew texts and map entries
+- [ ] A8: Write the UI spec
