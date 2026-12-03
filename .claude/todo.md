@@ -389,3 +389,10 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A2: Centre every loader in the area that is loading and give the recipe book the inventory search box
 - [ ] A3: Make each business's booking link open its own page that takes bookings
 - [ ] A4: Price each supplier order by its own supplier and keep its rows and supplier button steady
+
+### Plan 820 — Restaurant validation round four: a clear activity list, packed order cards, clear supplier hints and the page loader inside the page
+
+- [ ] A1: Give every team row one height and rebuild the recent activity as a clear list with styled change details
+- [ ] A2: Show two clear prices in the cheaper-supplier hint and pack the order cards with their buttons at the bottom
+- [ ] A3: Keep the header while a page loads and put the loader only in the area that is loading
+- [ ] A4: Make the booking page counter look and work like the shared counter
