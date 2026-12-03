@@ -392,3 +392,15 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A5: The calendar has a route and a tab chip
 - [ ] A6: Hebrew strings and the folder map
 - [ ] A7: Two browser checks
+
+### Plan 829 — Client price quote: document, share link, PDF, email
+
+- [ ] A1: One stored shape for a quote so the server can check what the browser sends
+- [ ] A2: A server-only collection with the right indexes and cleanup
+- [ ] A3: One service that checks a quote, numbers it and draws the document
+- [ ] A4: The chef's routes: create a version, list versions, send, mark sent, withdraw
+- [ ] A5: The client's page and PDF, public and safe
+- [ ] A6: A browser service for the quote calls
+- [ ] A7: The quote card on the event page
+- [ ] A8: Mount the card, add the words, record the pieces
+- [ ] A9: Two short browser checks
