@@ -41,7 +41,7 @@
     --list-cols: minmax(0, 1fr) auto auto auto;
     --team-row-h: 3.5rem;
 
-    > .c-list-row > .c-list-body-cell {
+    > li > span {
       min-block-size: var(--team-row-h);
     }
   }

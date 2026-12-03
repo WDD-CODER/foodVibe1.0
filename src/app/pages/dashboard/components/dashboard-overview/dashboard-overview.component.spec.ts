@@ -341,7 +341,7 @@ describe('DashboardOverviewComponent', () => {
     fixture.detectChanges()
     const row = fixture.debugElement.query(By.css('[data-testid="activity-item"]')).nativeElement as HTMLElement
     expect(row.querySelector('[data-testid="act-time"]')?.textContent?.trim()).toBe('03/12 14:05')
-    expect(row.querySelector('.act-kind lucide-icon')).not.toBeNull()
+    expect(row.querySelector('.act-text lucide-icon')).not.toBeNull()
     expect(row.querySelector('.activity-name')?.textContent?.trim()).toBeTruthy()
     expect(row.querySelector('.c-chip--tag')).not.toBeNull()
   })

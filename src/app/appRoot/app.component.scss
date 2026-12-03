@@ -9,7 +9,7 @@
 
   // Plan 820: while a page loads, the content area is exactly the window under the header, so the loader
   // overlay (absolute inside it) sits in the middle of what the user sees and the header stays visible.
-  .app-content.is-loading {
+  .app-content[aria-busy='true'] {
     block-size: calc(100dvh - var(--header-h, 3.875rem));
     overflow: clip;
   }
@@ -19,7 +19,7 @@
   // round-button lane above it. Same breakpoint as the bottom bar, so a tablet
   // doesn't reserve space for a bar that isn't shown. Top: safe area only.
   @media (max-width: $break-phone-max) {
-    .app-content.is-loading {
+    .app-content[aria-busy='true'] {
       block-size: 100dvh;
     }
 

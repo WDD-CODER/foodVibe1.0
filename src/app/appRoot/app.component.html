@@ -4,7 +4,7 @@
   <app-tab-chips />
 }
 @let pageLoading = isRouteLoading() || isDataReloading_() || loading_.isLoading_();
-<div class="app-content" [class.is-loading]="pageLoading">
+<div class="app-content" [attr.aria-busy]="pageLoading">
   @if (pageLoading) {
     <app-loader size="large" label="loader_please_wait" [overlay]="true" />
   }

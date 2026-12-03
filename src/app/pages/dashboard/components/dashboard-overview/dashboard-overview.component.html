@@ -148,14 +148,14 @@
                     item.timestamp | date: 'dd/MM HH:mm'
                   }}</time>
                 </span>
-                <span class="c-list-body-cell act-kind">
+                <span class="c-list-body-cell act-text">
                   <lucide-icon
                     class="act-kind-icon"
                     [name]="entityIcon(item.entityType)"
                     [size]="16"
                     aria-hidden="true"
                   />
-                  <span class="act-kind-label">{{ entityLabelKey(item.entityType) | translatePipe }}</span>
+                  <span>{{ entityLabelKey(item.entityType) | translatePipe }}</span>
                 </span>
                 <span
                   class="c-list-body-cell act-text"
