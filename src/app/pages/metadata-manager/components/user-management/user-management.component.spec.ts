@@ -270,6 +270,23 @@ describe('UserManagementComponent', () => {
     expect(cards[1].textContent).toContain('d@x')
   })
 
+  // Plan 813
+  it('a staff address ending in @staff.foodvibe.invalid is not shown', () => {
+    component['users_'].set([{ ...STAFF, email: 's1@staff.foodvibe.invalid' }])
+    fixture.detectChanges()
+    const card = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('[data-testid="user-card"]')!
+    const texts = Array.from(card.querySelectorAll('.user-email')).map((e) => e.textContent)
+    expect(texts.some((t) => t?.includes('staff.foodvibe.invalid'))).toBe(false)
+    expect(card.querySelector('.user-name')).not.toBeNull()
+  })
+
+  it('a real email is still shown', () => {
+    component['users_'].set([{ ...OWNER, email: 'real@x.com' }])
+    fixture.detectChanges()
+    const who = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.mm-user-who')!
+    expect(who.querySelector('.user-email')?.textContent).toContain('real@x.com')
+  })
+
   // Plan 714
   it('shows the shared loader while the users load, and no rows', () => {
     component['isLoading_'].set(true)
