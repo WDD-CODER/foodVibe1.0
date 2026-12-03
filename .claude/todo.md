@@ -262,13 +262,6 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A3: Check each picture and try once more when it is sideways, has text or shows a scene — portrait check, text-model check, one retry, warning — server/routes/ai/menu-design.js, shared/schemas/ai-menu-design.schema.ts, server/test/menu-design-ai-clean.test.js
 - [ ] A4: Tell the chef when a picture may still be imperfect — panel note, Hebrew text — src/app/shared/menu-designer/**, public/assets/data/dictionary.json
 
-### Plan 784 — Staying signed in when the server cannot be reached
-
-- [ ] A1: Keep the user signed in when the page-load session check gets no answer
-- [ ] A2: Sign out after a failed token refresh only when the server says the session is over
-- [ ] A3: Prove in the running app that a reload during an outage shows the load error, not the sign-in dialog
-- [ ] A4: Note the trap for future work
-
 ### Plan 789 — Email sending and password reset (server)
 
 - [ ] A1: One mail service so every email the product sends goes through the same code
