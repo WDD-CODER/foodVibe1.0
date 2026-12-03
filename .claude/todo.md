@@ -404,3 +404,14 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A7: The quote card on the event page
 - [ ] A8: Mount the card, add the words, record the pieces
 - [ ] A9: Two short browser checks
+
+### Plan 830 — Event profit with role-rate labour cost
+
+- [ ] A1: The shared shapes know labour lines, role rates and the new actual number
+- [ ] A2: The profit engine counts labour
+- [ ] A3: The closing result counts planned and actual labour
+- [ ] A4: The server counts labour the same way and treats it as money
+- [ ] A5: The owner keeps role rates in the business settings
+- [ ] A6: The chef adds role lines to an event and sees the profit move
+- [ ] A7: The closing dialog shows planned and actual labour
+- [ ] A8: All new texts are in the dictionary and the three UI specs pass
