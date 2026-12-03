@@ -69,7 +69,7 @@ describe('RecipeCostService', () => {
   })
 
   describe('computeRecipeCost and getCostForIngredient', () => {
-    it('costs each recipe line at its own supplier (plan 536)', () => {
+    it('costs each recipe line at its own supplier, the average when none (plan 536, 805)', () => {
       productsSignal.set([
         createProduct({
           _id: 'onion',
@@ -91,9 +91,9 @@ describe('RecipeCostService', () => {
       const auto = createRecipe({ _id: 'r1', ingredients: [line()] })
       const shuk = createRecipe({ _id: 'r2', ingredients: [line('shuk')] })
       const stale = createRecipe({ _id: 'r3', ingredients: [line('gone')] })
-      expect(service.computeRecipeCost(auto)).toBe(8)
+      expect(service.computeRecipeCost(auto)).toBe(10)
       expect(service.computeRecipeCost(shuk)).toBe(12)
-      expect(service.computeRecipeCost(stale)).toBe(8)
+      expect(service.computeRecipeCost(stale)).toBe(10)
     })
 
     it('should return 0 for recipe with no ingredients', () => {

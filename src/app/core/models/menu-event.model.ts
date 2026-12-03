@@ -126,6 +126,12 @@ export interface ClosingSupplier {
 
 /** Plan 446 (C-SNAPSHOT): what was really paid. Written only through the events route `:id/closing` (`API.events`). */
 /** Plan 536: one item moved from the supplier its recipes use to another, for one event. */
+/**
+ * Plan 805: a move whose `fromSupplierId` is this value is the event's price choice for a product («plan on this
+ * supplier's price instead of the average»). No entry = the average (the default).
+ */
+export const PRICE_CHOICE_FROM = 'average'
+
 export interface SupplierMove {
   productId: string
   fromSupplierId: string

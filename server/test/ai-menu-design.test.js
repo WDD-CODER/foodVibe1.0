@@ -65,8 +65,19 @@ const sent = () => JSON.parse(fetchMock.mock.calls[0][1].body)
 
 let userSeq = 0
 const token = () => signTestToken({ userId: `design${++userSeq}`, name: 'owner', businessId: BUSINESS, businessRole: 'owner' })
-const post = (route, body, auth = token()) =>
-  request(app).post(`/api/v1/ai/menu-design/${route}`).set('Authorization', `Bearer ${auth}`).send(body)
+/** Plan 808: the picture routes need the platform admin's switch, so the caller's user record has it on. */
+const allowPictures = auth => {
+  const _id = JSON.parse(Buffer.from(auth.split('.')[1], 'base64url').toString()).userId
+  return testDb().collection('users').updateOne(
+    { _id },
+    { $set: { imageAiEnabled: true }, $setOnInsert: { name: _id, email: `${_id}@t.test` } },
+    { upsert: true },
+  )
+}
+const post = async (route, body, auth = token()) => {
+  await allowPictures(auth)
+  return request(app).post(`/api/v1/ai/menu-design/${route}`).set('Authorization', `Bearer ${auth}`).send(body)
+}
 const usage = async () => {
   await _waitForUsageWritesForTests()
   return testDb().collection('aiUsage').find({}).toArray()

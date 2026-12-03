@@ -1,0 +1,313 @@
+{
+  "run": "img-off",
+  "branch": "orch/img-off",
+  "base": "main",
+  "startedAt": "2026-12-02T17:47:20.079Z",
+  "mainShaAtStart": "a5f0e525e85dab0fdc69d6e741a2e672207658e7",
+  "plans": {
+    "808": {
+      "nnn": "808",
+      "title": "AI pictures are off for everyone unless the platform admin turns them on for a user",
+      "branch": "feat/808-ai-pictures-off-unless",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-02T17:49:30.248Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-02T18:59:30.008Z"
+        }
+      },
+      "humanItems": [
+        "On a business with the menu design module on, signed in as a user whose pictures are off: Menu designer → \"עיצוב בעזרת AI\" → \"תיארו במילים\" → type words → \"הצעת עיצובים\". The toast \"יצירת תמונות ב-AI כבויה כרגע בכוונה. לפרטים פנו למנהל המערכת.\" shows and no picture appears. The same happens for \"מהתפריט שלי\" with a photo. \"שינוי במילים\" still works.",
+        "As platform admin: Dashboard → מטא-דאטה → \"ניהול משתמשים\". Each user row shows the chip \"תמונות AI: כבוי\". Pressing it shows \"תמונות AI: פעיל\" and the existing settings-saved toast. That user's \"תיארו במילים\" now returns pictures. Pressing the chip again turns it off. After a refresh the state is kept."
+      ],
+      "history": [
+        {
+          "at": "2026-12-02T17:49:30.076Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T17:49:30.250Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T18:33:32.460Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T18:59:12.938Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T18:59:30.011Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T18:59:45.167Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T19:07:34.324Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 6.3,
+      "sha": "2234657257264eadda64de78c6791c2234f0927a",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 2636.9,
+          "tokens": {
+            "input": 3484158,
+            "output": 37159
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 12.4,
+          "tokens": {
+            "input": 101355,
+            "output": 489
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "1aee6c7f84a096919f8c75939107259211d34c45"
+    },
+    "813": {
+      "nnn": "813",
+      "title": "The users list keeps the name on hover and stops showing staff ids",
+      "branch": "feat/813-users-list-hover-keeps",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-02T21:32:26.367Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-02T22:05:38.898Z"
+        }
+      },
+      "humanItems": [
+        "Users list: hovering any user row, the name, email and business stay visible, and staff added without an"
+      ],
+      "history": [
+        {
+          "at": "2026-12-02T21:32:26.009Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T21:32:26.370Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T21:51:59.386Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T22:05:18.140Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T22:05:38.900Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T22:05:50.879Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T22:22:41.338Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 3.7,
+      "sha": "ba24f569bc623f54ff88e7e0b05d435a8f3f75cc",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 1168.1,
+          "tokens": {
+            "input": 472807,
+            "output": 7278
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 8,
+          "tokens": {
+            "input": 22478,
+            "output": 283
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "f73095f452700d17ac2cdb6fdb6434de6aa05d8f"
+    }
+  },
+  "notes": [
+    {
+      "at": "2026-12-02T17:49:29.898Z",
+      "plan": "808",
+      "text": "the folder foodVibe1.0-orch-img-off-808 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-02T18:33:27.583Z",
+      "plan": "808",
+      "text": "builder left undone (round 0): [human] Done-when items (toast in designer; admin chip in users list): left for the Human"
+    },
+    {
+      "at": "2026-12-02T19:00:11.350Z",
+      "plan": "808",
+      "text": "the folder foodVibe1.0-orch-merge-img-off was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-02T19:10:22.947Z",
+      "text": "FINAL: same tree as plan 808's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch"
+    },
+    {
+      "at": "2026-12-02T21:29:33.086Z",
+      "plan": "813",
+      "text": "decided without the Human: plan file copied: plans/813-users-list-hover-keeps-the-name-and-hides-staff-ids.plan.md was on main but not on orch/img-off: the run copied it there (one commit) instead of asking"
+    },
+    {
+      "at": "2026-12-02T21:32:25.543Z",
+      "plan": "813",
+      "text": "the folder foodVibe1.0-orch-img-off-813 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-02T21:51:54.854Z",
+      "plan": "813",
+      "text": "builder left undone (round 0): [human] hover check: not verified in a browser"
+    },
+    {
+      "at": "2026-12-02T22:24:54.142Z",
+      "text": "FINAL: same tree as plan 813's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch"
+    }
+  ],
+  "attempts": 2,
+  "phase": "finished",
+  "freeDiskGb": 3.7,
+  "updatedAt": "2026-12-02T22:24:58.355Z",
+  "decisions": [
+    {
+      "id": "D1",
+      "plan": "808",
+      "type": "behaviour",
+      "text": "behaviour: callGemini returns { kind: 'image_off', code: 'IMAGE_AI_OFF' } because no 'error' kind exists; respondFromGeminiFailure is untouched, so users see only the route's 403 — reverse: add an image_off case in respondFromGeminiFailure",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D2",
+      "plan": "808",
+      "type": "behaviour",
+      "text": "behaviour: AdminUser.imageAiEnabled is optional like the other allowance fields, so existing fixtures stay valid — reverse: make it required and update fixtures",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D3",
+      "plan": "808",
+      "type": "behaviour",
+      "text": "behaviour: the chip's tooltip sits on a wrapping span, because appTooltip and appDisabledWhy cannot share one element (NG0309) — reverse: drop the span and the hint",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D4",
+      "plan": "813",
+      "type": "behaviour",
+      "text": "behaviour: the info column floor is 10rem (the plan left the width open) — reverse: set --list-cols back to minmax(0, 1fr) auto auto",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D5",
+      "plan": "813",
+      "type": "seen",
+      "text": "seen: src/app/core/services/export.service.spec.ts — 2 ExportService tests (getRecipeInfoPreviewPayload and exportShoppingList) failed in the full test:ci run and passed when that spec ran alone; possibly flaky",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    }
+  ],
+  "finishedAt": "2026-12-02T22:24:58.352Z",
+  "selfDecided": [
+    {
+      "plan": "813",
+      "kind": "plan file copied",
+      "what": "plans/813-users-list-hover-keeps-the-name-and-hides-staff-ids.plan.md was on main but not on orch/img-off: the run copied it there (one commit) instead of asking",
+      "why": "the plan was saved after the run branch was cut",
+      "undo": "nothing to undo: the same file as on main",
+      "at": "2026-12-02T21:29:32.585Z"
+    }
+  ],
+  "finalGate": {
+    "ok": true,
+    "command": null,
+    "at": "2026-12-02T22:24:58.354Z",
+    "attempt": 1,
+    "blamed": []
+  }
+}

@@ -195,6 +195,9 @@
             <span class="pending-text">{{ 'pending' | translatePipe }}</span>
           } @else {
             <span class="cost-value">₪{{ group.get('total_cost')?.value | number: '1.2-2' }}</span>
+            @if (isAveragePrice(group)) {
+              <span class="cost-average">{{ 'price_average' | translatePipe }}</span>
+            }
           }
           @if (group.get('item_type')?.value === 'product') {
             <app-supplier-picker
@@ -223,6 +226,7 @@
               [product]="getProductForGroup(group)!"
               [tier]="quickEditRowTier_() ?? 'incomplete'"
               [closing]="quickEditRowClosingIndex_() === $index"
+              [startSupplierId]="group.get('supplierId')?.value ?? null"
               (saved)="onQuickEditSaved($index)"
               (cancelled)="closeQuickEditWithAnimation()"
               (openFullEdit)="navigateToEditProduct(group)"

@@ -1,6 +1,6 @@
 # Plan 811 — The supplier popup opens at its button like the nutrition box, every dropdown shows at most five rows inside its container, and event orders can choose the average
 
-Status: draft
+Status: done
 Depends-on: 810
 Snapshot: a5f0e525
 
@@ -183,9 +183,9 @@ line or file this plan names was removed, renamed or rewritten).
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Open the supplier popup right at its button and close it on scroll or outside click, with the average amount — placeInViewport like nutrition-badge; 811-1 — src/app/shared/supplier-picker/**, e2e/ui/811-1.spec.ts
-- [ ] A2: Cap every dropdown at five rows that float inside their own container — scrollable-dropdown default, modal-shell rules, default text; 811-2, 811-3 — src/app/shared/scrollable-dropdown/**, src/app/shared/chip-search-dropdown/**, src/app/shared/custom-select/**, src/app/shared/modal-shell/**, src/styles.scss, _shared/product-defaults.md, e2e/ui/811-2.spec.ts, e2e/ui/811-3.spec.ts
-- [ ] A3: Let event supplier orders set a product back to the average price — auto row in the picker, stored choice, planned cost; spec — src/app/pages/menu-intelligence/components/supplier-orders/**, src/app/core/engine/event-plan.engine.ts
+- [x] A1: Open the supplier popup right at its button and close it on scroll or outside click, with the average amount — placeInViewport like nutrition-badge; 811-1 — src/app/shared/supplier-picker/**, e2e/ui/811-1.spec.ts
+- [x] A2: Cap every dropdown at five rows that float inside their own container — scrollable-dropdown default, modal-shell rules, default text; 811-2, 811-3 — src/app/shared/scrollable-dropdown/**, src/app/shared/chip-search-dropdown/**, src/app/shared/custom-select/**, src/app/shared/modal-shell/**, src/styles.scss, _shared/product-defaults.md, e2e/ui/811-2.spec.ts, e2e/ui/811-3.spec.ts
+- [x] A3: Let event supplier orders set a product back to the average price — auto row in the picker, stored choice, planned cost; spec — src/app/pages/menu-intelligence/components/supplier-orders/**, src/app/core/engine/event-plan.engine.ts
 
 ## Technical Considerations
 - A1: 810 moved the list to the top layer; a fixed/top-layer element needs viewport coordinates from
@@ -207,3 +207,14 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
   list" (lists are capped at 5 rows inside their container).
 - review (Architect + PM, Planner 2026-12-02): one placement path (nutrition-badge), one list cap in the shared
   dropdown; the event average reuses 805's stored choice. open: none.
+- evidence (builder): `pnpm run build` → exit 0; `pnpm run lint` → exit 0 (0 errors); `pnpm run test:ci` → exit 0
+  (twice); kit-manifest-check ok; kit-checks ok (after `node scripts/inventory.mjs`); override-check, lint:icons,
+  lint:no-native-select, plan-ledger-check, breadcrumbs-check ok.
+- root cause (A1): supplier-picker's `viewChild('scroll')` sat on `<app-scroll-area>`, so it returned the component,
+  not an element; `place_()` threw on `list.style` and never set top/left, leaving the box at the window's top. Fixed
+  with `read: ElementRef`. The list now closes on a page scroll (not on its own scroll) and re-places on resize.
+- A2: `app-scrollable-dropdown` caps every list at 5 measured rows (a smaller own `maxHeight` still wins); `keepCap`
+  and the modal-shell lifts removed; the list floats (engine default) over the popup body, which scrolls via `revealBelow`.
+- A3: the average is stored as an explicit event entry (`average` → `average`); the engine then costs the line at the
+  average even when the recipe picked a supplier; orders still go to the line's supplier.
+- [ui] 811-1/-2/-3: written, not run.

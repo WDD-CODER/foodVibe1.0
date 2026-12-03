@@ -34,6 +34,12 @@ import { AI_ALLOWANCE_MAX, AI_DEFAULT_ALLOWANCE } from '@schemas/ai-allowance.sc
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class UserManagementComponent {
+  /** The made-up address of a staff member added without an email (server STAFF_EMAIL_DOMAIN) is never shown. */
+  shownEmail(user: AdminUser): string {
+    const email = user.email ?? ''
+    return email.endsWith('@staff.foodvibe.invalid') ? '' : email
+  }
+
   private userAdmin = inject(UserAdminService)
   private confirmModal = inject(ConfirmModalService)
   private userMsg = inject(UserMsgService)
@@ -49,6 +55,8 @@ export class UserManagementComponent {
   protected allowanceDrafts_ = signal<ReadonlyMap<string, string>>(new Map())
   /** Plan 736: rows whose allowance PUT is running. */
   protected savingAllowance_ = signal<ReadonlySet<string>>(new Set())
+  /** Plan 808: rows whose picture-switch PUT is running. */
+  protected savingImageAi_ = signal<ReadonlySet<string>>(new Set())
   protected readonly allowanceMax = AI_ALLOWANCE_MAX
 
   constructor() {
@@ -163,6 +171,39 @@ export class UserManagementComponent {
         this.logging.error({
           event: 'admin.users.ai_allowance_error',
           message: 'AI allowance save error',
+          context: { err }
+        })
+        this.userMsg.onSetErrorMsg(this.translation.translate('server_error'))
+      }
+    })
+  }
+
+  /** Plan 808: flips one user's paid-picture switch at once; a failed save puts the chip back. */
+  onToggleImageAi(user: AdminUser): void {
+    if (this.savingImageAi_().has(user._id)) return
+    const to = user.imageAiEnabled !== true
+    const set = (value: boolean) =>
+      this.users_.update((list) => list.map((u) => (u._id === user._id ? { ...u, imageAiEnabled: value } : u)))
+    const done = () =>
+      this.savingImageAi_.update((s) => {
+        const next = new Set(s)
+        next.delete(user._id)
+        return next
+      })
+    this.savingImageAi_.update((s) => new Set(s).add(user._id))
+    set(to)
+    this.userAdmin.setImageAi(user._id, to).subscribe({
+      next: (res) => {
+        set(res.imageAiEnabled)
+        done()
+        this.userMsg.onSetSuccessMsg(this.translation.translate('settings_saved'))
+      },
+      error: (err: unknown) => {
+        set(!to)
+        done()
+        this.logging.error({
+          event: 'admin.users.image_ai_error',
+          message: 'Image AI switch save error',
           context: { err }
         })
         this.userMsg.onSetErrorMsg(this.translation.translate('server_error'))

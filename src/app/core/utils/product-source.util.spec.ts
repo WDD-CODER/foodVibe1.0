@@ -5,18 +5,18 @@ const product = (sources: { supplierId: string; price: number }[], global?: numb
   ({ sources: sources.map((s) => ({ ...s, addedAt: 0 })), buy_price_global_: global }) as unknown as Product
 
 describe('getEffectivePrice', () => {
-  it('is the cheapest priced supplier', () => {
+  it('is the average of the priced suppliers (plan 805)', () => {
     expect(
       getEffectivePrice(
         product([
           { supplierId: 'david', price: 4 },
-          { supplierId: 'grocery', price: 5 }
+          { supplierId: 'grocery', price: 6 }
         ])
       )
-    ).toBe(4)
+    ).toBe(5)
   })
 
-  it('keeps the earlier supplier price on a tie', () => {
+  it('is the same price when suppliers tie', () => {
     expect(
       getEffectivePrice(
         product([
@@ -58,14 +58,15 @@ describe('getEffectivePrice', () => {
     expect(getEffectivePrice(product([]))).toBe(0)
   })
 
-  it('uses the chosen supplier when given, the cheapest when it is stale (plan 536)', () => {
+  it('uses the chosen supplier when given, the average when it is stale (plan 536, 805)', () => {
     const p = product([
       { supplierId: 'a', price: 4 },
       { supplierId: 'b', price: 5 },
       { supplierId: 'c', price: 6 }
     ])
     expect(getEffectivePrice(p, 'c')).toBe(6)
-    expect(getEffectivePrice(p, 'gone')).toBe(4)
-    expect(getEffectivePrice(p, null)).toBe(4)
+    expect(getEffectivePrice(p, ['b', 'c'])).toBe(5.5)
+    expect(getEffectivePrice(p, 'gone')).toBe(5)
+    expect(getEffectivePrice(p, null)).toBe(5)
   })
 })

@@ -52,7 +52,7 @@ beforeEach(async () => {
   fetchMock = vi.fn()
   vi.stubGlobal('fetch', fetchMock)
   const db = testDb()
-  for (const name of ['businesses', 'aiUsage', 'GEMINI_USAGE']) await db.collection(name).deleteMany({})
+  for (const name of ['businesses', 'aiUsage', 'GEMINI_USAGE', 'users']) await db.collection(name).deleteMany({})
   await seedBusiness(['events', 'menu_design'])
 })
 
@@ -83,8 +83,14 @@ let userSeq = 0
 const token = () =>
   signTestToken({ userId: `picture${++userSeq}`, name: 'owner', businessId: BUSINESS, businessRole: 'owner' })
 const body = (extra = {}) => ({ imageBase64: 'aGVsbG8=', mimeType: 'image/jpeg', ...extra })
-const send = (payload = body()) =>
-  request(app).post('/api/v1/ai/menu-design/from-image').set('Authorization', `Bearer ${token()}`).send(payload)
+/** Plan 808: the picture routes need the platform admin's switch; `on` is the user's `imageAiEnabled`. */
+const send = async (payload = body(), on = true) => {
+  const auth = token()
+  const _id = `picture${userSeq}`
+  const fields = { name: _id, email: `${_id}@t.test` }
+  await testDb().collection('users').updateOne({ _id }, { $set: { imageAiEnabled: on }, $setOnInsert: fields }, { upsert: true })
+  return request(app).post('/api/v1/ai/menu-design/from-image').set('Authorization', `Bearer ${auth}`).send(payload)
+}
 const rows = async () => {
   await _waitForUsageWritesForTests()
   return testDb().collection('aiUsage').find({}).sort({ at: 1, _id: 1 }).toArray()
@@ -171,6 +177,15 @@ describe('POST /from-image', () => {
       ['menu_design_background', 'rejected', 'NO_IMAGE'],
     ])
     expect(await testDb().collection('menuDesigns').countDocuments()).toBe(0)
+  })
+
+  it('plan 808: a user whose pictures are off gets 403 IMAGE_AI_OFF, no model call and no allowance used', async () => {
+    const res = await send(body(), false)
+    expect(res.status).toBe(403)
+    expect(res.body).toEqual({ error: 'IMAGE_AI_OFF', code: 'IMAGE_AI_OFF' })
+    expect(fetchMock).not.toHaveBeenCalled()
+    const user = await testDb().collection('users').findOne({ _id: `picture${userSeq}` })
+    expect(user?.aiCallsUsed ?? 0).toBe(0)
   })
 
   it('refuses a picture over the size limit without a model call', async () => {

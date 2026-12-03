@@ -25,6 +25,8 @@ import { KeyedPickerSearch, scrollHighlightIntoView } from '../../core/utils/key
 let nextChipSearchDropdownId = 0
 /** KeyedPickerSearch key — one picker per component instance. */
 const PICKER_KEY = 0
+/** One option row: 0.6rem padding twice plus one text line, at the 16px root. */
+const OPTION_ROW_PX = 40
 
 /**
  * @deprecated Plan 452 / ADR 0025: new code uses `app-custom-multi-select`. This stays only for the product form (category,
@@ -64,7 +66,15 @@ export class ChipSearchDropdownComponent {
   /** Opt in when the caller's add flow takes the typed name (via addNew): shows `הוסף "<typed>"`. */
   allowTypedAdd = input<boolean>(false)
   chipClass = input<string>('chipe')
+  /** Id of the search input, for a caller's `<label for>` (plan 807); default a per-instance id. */
+  inputId = input<string | null>(null)
   noOptionsLabel = input<string | null>(null)
+  /** Plan 809: the list shows at most this many option rows and scrolls inside; null = the usual 200px. */
+  maxRows = input<number | null>(null)
+  protected listMaxHeight_ = computed(() => {
+    const rows = this.maxRows()
+    return rows === null ? null : rows * OPTION_ROW_PX
+  })
 
   // ── Outputs ─────────────────────────────────────────────────────────────────
   add = output<string>()
@@ -83,8 +93,6 @@ export class ChipSearchDropdownComponent {
   private readonly picker_ = new KeyedPickerSearch()
 
   // ── Computed ─────────────────────────────────────────────────────────────────
-  /** The input is as wide as what is typed, never narrower than its placeholder (in `ch`). */
-  protected inputWidthCh_ = computed(() => Math.max(this.searchQuery_().length, this.placeholder().length, 2) + 1)
   protected highlightIndex_ = computed(() => this.picker_.highlighted(PICKER_KEY))
 
   /** Typed text filters by on-screen label: contains, prefix matches first (rule F); or the caller's filter. */

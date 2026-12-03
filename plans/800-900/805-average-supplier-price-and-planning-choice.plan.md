@@ -1,6 +1,6 @@
 # Plan 805 — A product's price is the average of its suppliers unless a supplier is chosen, and planning can choose
 
-Status: draft
+Status: done
 Depends-on: 809
 Snapshot: c8218190
 
@@ -88,6 +88,8 @@ src/app/pages/menu-intelligence/menu-intelligence.page.spec.ts
 docs/workflow-kit/manifest.json
 docs/brain/inventory.md
 docs/brain/decisions/**
+src/app/core/engine/portions.spec.ts
+src/app/core/engine/units.spec.ts
 ```
 
 ## Read Scope
@@ -111,7 +113,8 @@ append the path to the scope block above and retry.
 
 ## Reuse Check
 
-- none — no new component, util, pipe, service or `.c-*` class. The rule stays in `chooseSupplier()` (family
+- `.cost-average` (recipe-ingredients-table, a local muted note beside the cost, same idea as the «ממוצע» note of plan 807) — family `badges`, rung 3: a one-line local style, no shared class fits.
+- no new component, util, pipe, service or `.c-*` class. The rule stays in `chooseSupplier()` (family
   `helpers`, rung 1: extend the one price rule rather than add a second); the event's per-product choice extends the
   existing `supplierMoves` on the event (same schema entry) — family `helpers`, rung 1; the picker in pricing is the
   existing supplier picker (`src/app/shared/supplier-picker/`) — family `pickers`, rung 1.
@@ -178,9 +181,9 @@ line or file this plan names was removed, renamed or rewritten).
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Change the one price rule to average the suppliers unless some are chosen, and keep cheapest for orders — chooseSupplier basis and list of ids; getEffectivePrice; specs; ADR — src/app/core/engine/supplier-choice.ts, src/app/core/utils/product-source.util.ts, docs/brain/decisions/**
-- [ ] A2: Show the average label wherever a price is an average — recipe row, recipe cost, quick edit popup and inline; 805-1 — src/app/pages/recipe-builder/components/recipe-ingredients-table/**, src/app/core/services/recipe-cost.service.ts, src/app/shared/quick-edit-product-panel/**, e2e/ui/805-1.spec.ts
-- [ ] A3: Let event planning choose average or a specific supplier per product — event schema field, engine, pricing UI; server schema test — src/app/core/engine/event-plan.engine.ts, src/app/core/models/menu-event.model.ts, shared/schemas/entities/menu-event.schema.ts, src/app/pages/menu-intelligence/components/pricing-meter/**, src/app/pages/menu-intelligence/components/supplier-orders/**
+- [x] A1: Change the one price rule to average the suppliers unless some are chosen, and keep cheapest for orders — chooseSupplier basis and list of ids; getEffectivePrice; specs; ADR — src/app/core/engine/supplier-choice.ts, src/app/core/utils/product-source.util.ts, docs/brain/decisions/**
+- [x] A2: Show the average label wherever a price is an average — recipe row, recipe cost, quick edit popup and inline; 805-1 — src/app/pages/recipe-builder/components/recipe-ingredients-table/**, src/app/core/services/recipe-cost.service.ts, src/app/shared/quick-edit-product-panel/**, e2e/ui/805-1.spec.ts
+- [x] A3: Let event planning choose average or a specific supplier per product — event schema field, engine, pricing UI; server schema test — src/app/core/engine/event-plan.engine.ts, src/app/core/models/menu-event.model.ts, shared/schemas/entities/menu-event.schema.ts, src/app/pages/menu-intelligence/components/pricing-meter/**, src/app/pages/menu-intelligence/components/supplier-orders/**
 
 ## Technical Considerations
 - Regenerate `server/generated/schemas/**` with the project's schema build after editing `shared/schemas`.
@@ -199,3 +202,8 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
   average or a specific supplier per product; orders keep cheapest for now).
 - review (Architect + PM, Planner 2026-12-02): one rule stays one function; ordering split out so plan and order can
   differ only by the user's choice; event choice reuses supplierMoves. open: none.
+- builder (round 0): A1, A2 done; A3 built (engine, per-product picker in supplier orders, specs) but not green. `pnpm run test:ci`: 11 FAILED, all golden numbers of `src/app/core/engine/testing/event-plan.fixture.ts` (tomato A 6 / B 5, no supplier on the lines → now costed at the average 5.5, was the cheapest 5): plan-snapshot, shopping-list-table, supplier-orders.util, event-plan.service, export.service, menu-intelligence.service specs (out of scope). Needs `approved: src/app/core/engine/testing/event-plan.fixture.ts` (pin the tomato ingredient lines to supplierB so the golden numbers hold). build + lint pass.
+- decision: the event's per-product price choice is a `supplierMoves` entry with `fromSupplierId: 'average'` (`PRICE_CHOICE_FROM`); no schema change.
+- builder (resume): fixture pinned to supplierB (approved 805-1); event-plan.engine.spec crate case pinned to supplierB; test:ci all green.
+- seen: src/app/shared/supplier-picker/supplier-picker.component.ts:101 — the tooltip names `chooseSupplier().supplierId`, empty when the price is an average.
+- builder (round 1, ask 805-1 approved): pinned the fixture's tomato ingredient lines (and the crate spec's replaced pasta line) to supplierB; build, lint, test:ci (3479 pass), test:server (2316 pass), override/icons/native-select/ledger/breadcrumbs/ci-scope/manifest checks all exit 0.

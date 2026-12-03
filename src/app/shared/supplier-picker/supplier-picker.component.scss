@@ -11,21 +11,11 @@
     color: var(--color-primary);
   }
 
-  /* Fixed, so a scrolling table cannot clip it; top/left are set from the button's rect after render. */
   .supplier-picker__list {
-    position: fixed;
-    z-index: 1000;
-    min-inline-size: 14rem;
-    max-inline-size: calc(100vw - 16px);
-    overflow-y: auto;
+    min-inline-size: 12rem;
     margin: 0;
-    padding: 0.25rem;
+    padding: 0;
     list-style: none;
-
-    background: var(--bg-card-solid);
-    border: 1px solid var(--border-default);
-    border-radius: var(--radius-md);
-    box-shadow: var(--shadow-modal);
   }
 
   .supplier-picker__row {
@@ -69,4 +59,13 @@
     color: var(--color-text-muted);
     white-space: nowrap;
   }
+}
+
+/* The box is the shared `.c-tooltip` surface (top layer, arrow); these undo what a clickable list must not inherit.
+   Unlayered, so they win over the layered component rules like the global tooltip does. */
+.supplier-picker__box {
+  padding: 0.25rem;
+  font-size: var(--fs-sm);
+  white-space: normal;
+  pointer-events: auto;
 }

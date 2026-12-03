@@ -1,6 +1,6 @@
 # Plan 809 — Quick edit asks before changing supplier prices when you leave the box, shows five suppliers at a time, and locks the price on the average
 
-Status: draft
+Status: done
 Depends-on: 807
 Snapshot: 6dbb3ffb
 
@@ -147,9 +147,9 @@ line or file this plan names was removed, renamed or rewritten).
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Ask about supplier price changes when the user leaves the price box, not on Save — blur confirm for 1+ marked, restore on no; specs — src/app/shared/quick-edit-product-panel/**, public/assets/data/dictionary.json
-- [ ] A2: Lock the price on the average of all suppliers when none is marked, with a reason — appDisabledWhy; 809-2 — src/app/shared/quick-edit-product-panel/**, e2e/ui/809-2.spec.ts
-- [ ] A3: Keep the quick-edit supplier list to five rows that scroll with the app's arrows — dropdown max-rows input; 809-1 — src/app/shared/chip-search-dropdown/**, src/app/shared/scrollable-dropdown/**, e2e/ui/809-1.spec.ts
+- [x] A1: Ask about supplier price changes when the user leaves the price box, not on Save — blur confirm for 1+ marked, restore on no; specs — src/app/shared/quick-edit-product-panel/**, public/assets/data/dictionary.json
+- [x] A2: Lock the price on the average of all suppliers when none is marked, with a reason — appDisabledWhy; 809-2 — src/app/shared/quick-edit-product-panel/**, e2e/ui/809-2.spec.ts
+- [x] A3: Keep the quick-edit supplier list to five rows that scroll with the app's arrows — dropdown max-rows input; 809-1 — src/app/shared/chip-search-dropdown/**, src/app/shared/scrollable-dropdown/**, e2e/ui/809-1.spec.ts
 
 ## Technical Considerations
 - Default `house-scroll` (added by plan 807 on the run branch, not yet on main): the capped list scrolls inside with
@@ -169,3 +169,5 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
   the input disabled with a tooltip why". Cards ①②⑤⑥ of 807 done.
 - decision (Human 2026-12-02): reverses 787 D62 — with suppliers and none marked, no typed general price.
 - review (Architect + PM, Planner 2026-12-02): stays inside the quick-edit panel and its dropdown; 805 follows. open: none.
+- evidence (builder): build, lint, test:ci (3477 SUCCESS) exit 0; kit-manifest-check, kit-checks, override, ledger, breadcrumbs, icons, native-select exit 0. [ui] 809-1, 809-2 written, not run.
+- 807-1/807-2 steps still hold unchanged (807-2 marks both chips and still shows 6 and ממוצע), so not edited.

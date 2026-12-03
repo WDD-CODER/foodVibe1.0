@@ -32,7 +32,9 @@ import {
   type OrderLineView,
   type SupplierOrderCard
 } from 'src/app/core/utils/supplier-orders.util'
-import type { MenuEvent } from '@models/menu-event.model'
+import { PRICE_CHOICE_FROM, type MenuEvent } from '@models/menu-event.model'
+import type { Product } from '@models/product.model'
+import { SupplierPickerComponent } from 'src/app/shared/supplier-picker/supplier-picker.component'
 import { KitchenStateService } from '@services/kitchen-state.service'
 import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
@@ -56,7 +58,8 @@ import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.direct
     EmptyStateComponent,
     PartialCostBadgeComponent,
     ModalShellComponent,
-    DisabledWhyDirective
+    DisabledWhyDirective,
+    SupplierPickerComponent
   ],
   templateUrl: './supplier-orders.component.html',
   styleUrl: './supplier-orders.component.scss',
@@ -185,6 +188,37 @@ export class SupplierOrdersComponent {
     if (!line.productId || !line.movedFrom) return
     await this.saveMoves(
       withoutMove(this.stored_()?.supplierMoves, line.productId, line.movedFrom, this.kitchenState_.productsById_())
+    )
+  }
+
+  protected productOf(line: RawLine): Product | null {
+    return (line.productId && this.kitchenState_.productsById_().get(line.productId)) || null
+  }
+
+  /** Plan 805: the supplier this event plans the line's product on; null = the average (the default). */
+  protected priceChoice(line: RawLine): string | null {
+    const pick = this.stored_()?.supplierMoves?.find(
+      (m) => m.productId === line.productId && m.fromSupplierId === PRICE_CHOICE_FROM
+    )
+    return pick && pick.toSupplierId !== PRICE_CHOICE_FROM ? pick.toSupplierId : null
+  }
+
+  protected priceChoiceWhy(): string | null {
+    if (!this.canMove_()) return this.t_('money_locked_hint')
+    return this.canSaveMove_() ? null : this.t_('supplier_move_save_first')
+  }
+
+  /** Plan the product on a supplier's price (id) or on the average (null); saved on the event. */
+  protected async choosePrice(line: RawLine, supplierId: string | null): Promise<void> {
+    if (!line.productId) return
+    const rest = (this.stored_()?.supplierMoves ?? []).filter(
+      (m) => !(m.productId === line.productId && m.fromSupplierId === PRICE_CHOICE_FROM)
+    )
+    // Plan 815: no average choice is stored any more; null (no pick) just drops the entry.
+    await this.saveMoves(
+      supplierId
+        ? [...rest, { productId: line.productId, fromSupplierId: PRICE_CHOICE_FROM, toSupplierId: supplierId }]
+        : rest
     )
   }
 

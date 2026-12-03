@@ -481,14 +481,14 @@ describe('RecipeIngredientsTableComponent', () => {
       expect(component.ingredientsFormArray().dirty).toBeTrue()
       expect(row().get('total_cost')?.value).toBe(12)
       pick(null)
-      expect(row().get('total_cost')?.value).toBe(8)
+      expect(row().get('total_cost')?.value).toBe(10)
     })
 
     it('staff cannot set it', () => {
       spyOn(TestBed.inject(PermissionService), 'can').and.returnValue(false)
       pick('shuk')
       expect(row().get('supplierId')?.value).toBeNull()
-      expect(row().get('total_cost')?.value).toBe(8)
+      expect(row().get('total_cost')?.value).toBe(10)
     })
 
     it('picking another product or clearing the row resets the supplier', () => {

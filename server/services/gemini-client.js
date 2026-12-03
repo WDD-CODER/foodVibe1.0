@@ -449,6 +449,7 @@ function allExhausted(candidates) {
  * without a call (plan 412). `imageOutput` (plan 773) asks for a picture back: the call goes to IMAGE_OUTPUT_MODELS
  * instead of the chain. Never throws. Returns:
  *   { kind: 'ok', model, data }
+ *   { kind: 'image_off', code: 'IMAGE_AI_OFF' }  (plan 808: `imageOutput` without `imageAllowed`; no call made)
  *   { kind: 'business_cap', model, cap, used }  (plan 617: monthly cap reached; no call made)
  *   { kind: 'model_removed', model }
  *   { kind: 'model_exhausted', model, nextModel, resetAt }
@@ -457,7 +458,7 @@ function allExhausted(candidates) {
  *   { kind: 'timeout' | 'network', model }
  */
 async function callGemini({
-  body, timeoutMs, log, eventPrefix, needsVision = false, needsMedia, imageOutput = false, model: requested, usage, fallback = false, deadlineMs,
+  body, timeoutMs, log, eventPrefix, needsVision = false, needsMedia, imageOutput = false, imageAllowed = false, model: requested, usage, fallback = false, deadlineMs,
   firstLimitMs, onCall,
 }) {
   let meter = true;
@@ -470,6 +471,11 @@ async function callGemini({
   // The simulator's test conversations run as the user 'sim': nobody is signed in, so there is no allowance to carry.
   if (process.env.VITEST && typeof usage?.userId === 'string' && usage.userId && usage.userId !== 'sim' && !usage.allowance) {
     throw new Error('callGemini: usage.allowance required for a signed-in call');
+  }
+  // Plan 808: the paid picture model is never reached unless the caller says the user may (second lock after requireImageAi).
+  if (imageOutput && !imageAllowed) {
+    log.warn({ event: `${eventPrefix}.image_off` });
+    return { kind: 'image_off', code: 'IMAGE_AI_OFF' };
   }
   let medium = needsVision ? 'image' : null;
   if (needsMedia !== undefined) {

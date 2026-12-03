@@ -4,7 +4,8 @@
 }
 
 .mm-users-list {
-  --list-cols: minmax(0, 1fr) auto auto;
+  // The info column keeps a floor so a wider actions cell never squeezes the name away.
+  --list-cols: minmax(10rem, 1fr) auto auto;
 }
 
 .user-info {

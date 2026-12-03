@@ -31,6 +31,15 @@
   border-radius: var(--radius-sm);
 }
 
+/* Plan 807: «ממוצע» — a small muted note beside the price label while the box shows the marked suppliers' average */
+label small {
+  margin-inline-start: 0.375rem;
+
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+
 /* "full_edit →" button — visual handled by c-btn-primary; this just positions it */
 .qep__link {
   margin-inline-end: auto;
