@@ -362,3 +362,7 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A1: Take the browser underline off every link that looks like a button
 - [ ] A2: Pack the request cards with no empty blocks
 - [ ] A3: Keep list names on one line with "…" and the full name in the tooltip
+
+### Plan 825 — A list's empty, error and loading message sits in the middle of the list, not in its first column
+
+- [ ] A1: Centre the empty, error and loading message across the whole list in the shared list frame
