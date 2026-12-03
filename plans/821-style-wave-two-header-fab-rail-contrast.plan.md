@@ -75,6 +75,9 @@ src/app/pages/equipment/components/equipment-form/**
 src/app/pages/frontdesk/assistant/**
 src/app/pages/suppliers/**
 scripts/styleqa/**
+src/app/pages/venues/components/venue-list/venue-list.component.scss
+src/app/pages/menu-intelligence/components/pricing-meter/pricing-meter.component.scss
+src/app/pages/recipe-builder/components/recipe-header/recipe-header.component.scss
 _shared/debt-baseline.json
 e2e/ui/821-1.spec.ts
 e2e/ui/821-2.spec.ts
@@ -85,6 +88,7 @@ docs/brain/component-families.md
 scripts/test/styleqa-colour-token.test.mjs
 src/app/appRoot/app.component.spec.ts
 src/app/pages/dashboard/dashboard.page.spec.ts
+src/app/pages/inventory/components/inventory-prod
 ```
 
 ## Read Scope
@@ -192,6 +196,11 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
   for the text instead), `--paper-gold`, `--paper-gold-mute`, `--color-success` — darkening them just enough to reach
   4.5:1 (same hue). No token is removed or renamed.
 - review (Architect + PM, Planner 2026-12-03): fix in the shared pieces, not per page. open: none.
+- replan (Planner 2026-12-03, after the round-2 ESCALATE scope): the 3 remaining contrast pairs live in
+  `venue-list.component.scss:160` (`.venue-status-pill`, white on #37c3b3), `pricing-meter.component.scss:123`
+  (`.computed-tag` / `.partial-tag`, #92400e on #8fae95) and `recipe-header.component.scss:206` (metric `.label` at
+  opacity .8, #cfe4e2 on #0f766e) — those three stylesheets are added to the scope. The 821-2 spec must FAIL when a
+  probed element is missing (no silent skip).
 - Round 2 (fresh builder from base f8d7ff4; review of round 1: A3 pairs left unfixed, 821-2 skipped missing probes).
   Sources of every open A1/T2/G5 finding read from the 2026-12-03 report store (wt-1 `.claude/styleqa/known.json`).
 - A1 done: header (8 sizes), hero-fab, venue-detail (2), venue-form (2) on `--fs-*`; the header/rail/fab `git grep`
