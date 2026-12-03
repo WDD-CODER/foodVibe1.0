@@ -14,10 +14,10 @@ const { platformUpdateSchema, modulesOf, businessKindOf, MODULE_KEYS } = require
 const { clearModuleCache } = require('../middleware/require-module')
 const { monthTokensByBusiness, clearCapCache } = require('../services/ai-cap')
 const { frontDeskAdminUpdateSchema } = require('../generated/schemas/front-desk-admin.schema')
-const { aggregateAiUsage } = require('../services/ai-usage')
+const { aggregateAiUsage, scanTokensByBusiness } = require('../services/ai-usage')
 const { PRICES_AS_OF } = require('../constants/ai-prices')
 const { aiAllowanceUpdateSchema } = require('../generated/schemas/ai-allowance.schema')
-const { allowanceOf, businessAllowanceOf } = require('../services/ai-allowance')
+const { allowanceOf, businessAllowanceOf, scanAllowanceOf, monthOf } = require('../services/ai-allowance')
 
 const { frontDeskStats, parseRange } = require('../services/frontdesk-stats')
 
@@ -163,8 +163,9 @@ const DAY_MS = 86400000
 router.get('/businesses', verifyToken, requirePlatformAdmin, async (req, res) => {
   try {
     const now = Date.now()
+    const scanTokens = await scanTokensByBusiness(mongoose.connection.db, monthOf(now)).catch(() => new Map())
     const [businesses, members, usage, activeDays, events, profiles, tokens] = await Promise.all([
-      col('businesses').find({ _id: { $ne: '__master__' } }, { projection: { name: 1, ownerId: 1, createdAt: 1, internal: 1, modules: 1, businessKind: 1, aiPrivate: 1, aiMonthlyTokenCap: 1, aiMonthlyCalls: 1, aiMonthPeriod: 1, aiMonthUsed: 1 } }).toArray(),
+      col('businesses').find({ _id: { $ne: '__master__' } }, { projection: { name: 1, ownerId: 1, createdAt: 1, internal: 1, modules: 1, businessKind: 1, aiPrivate: 1, aiMonthlyTokenCap: 1, aiMonthlyCalls: 1, aiMonthPeriod: 1, aiMonthUsed: 1, aiMonthlyScans: 1, aiScanPeriod: 1, aiScanUsed: 1 } }).toArray(),
       col('users').aggregate([
         { $match: { businessId: { $type: 'string' } } },
         { $group: {
@@ -221,6 +222,9 @@ router.get('/businesses', verifyToken, requirePlatformAdmin, async (req, res) =>
         aiTokensThisMonth: tokens.get(b._id) ?? 0,
         aiMonthlyCalls: b.aiMonthlyCalls ?? null,
         aiCallsThisMonth: businessAllowanceOf(b, now).used,
+        aiMonthlyScans: b.aiMonthlyScans ?? null,
+        aiScansThisMonth: scanAllowanceOf(b, now).used,
+        aiScanTokensThisMonth: scanTokens.get(b._id)?.totalTokens ?? 0,
         lastActivityAt: usageBy.get(b._id) ?? null,
         activeDays7: activeDays.get(b._id) ?? 0,
         events: { total: e?.total ?? 0, active: e?.active ?? 0, closed, finished: e?.finished ?? 0 },
@@ -326,7 +330,7 @@ router.put('/businesses/:id/front-desk', verifyToken, requirePlatformAdmin, asyn
 })
 
 // Plan 638: the entries of a history row — only the fields that were sent and differ from the stored value (strings).
-function platformChangesOf(before, { modules, businessKind, aiMonthlyTokenCap, aiMonthlyCalls, aiPrivate, hidePoweredBy }) {
+function platformChangesOf(before, { modules, businessKind, aiMonthlyTokenCap, aiMonthlyCalls, aiMonthlyScans, aiPrivate, hidePoweredBy }) {
   const changes = []
   if (modules !== undefined) {
     const from = modulesOf(before).join(',')
@@ -346,6 +350,11 @@ function platformChangesOf(before, { modules, businessKind, aiMonthlyTokenCap, a
     const from = before.aiMonthlyCalls == null ? '' : String(before.aiMonthlyCalls)
     const to = aiMonthlyCalls === null ? '' : String(aiMonthlyCalls)
     if (from !== to) changes.push({ field: 'aiMonthlyCalls', from, to })
+  }
+  if (aiMonthlyScans !== undefined) {
+    const from = before.aiMonthlyScans == null ? 'unlimited' : String(before.aiMonthlyScans)
+    const to = aiMonthlyScans === null ? 'unlimited' : String(aiMonthlyScans)
+    if (from !== to) changes.push({ field: 'aiMonthlyScans', from, to })
   }
   if (aiPrivate !== undefined) {
     const from = String(before.aiPrivate === true)
@@ -382,7 +391,7 @@ router.put('/businesses/:id/platform', verifyToken, requirePlatformAdmin, async 
       issues: parsed.error.issues.map(i => ({ path: i.path.join('.'), code: i.code, message: i.message }))
     })
   }
-  const { modules, businessKind, aiMonthlyTokenCap, aiMonthlyCalls, aiPrivate, hidePoweredBy, reason } = parsed.data
+  const { modules, businessKind, aiMonthlyTokenCap, aiMonthlyCalls, aiMonthlyScans, aiPrivate, hidePoweredBy, reason } = parsed.data
   try {
     const before = await col('businesses').findOne({ _id: req.params.id })
     if (!before) return res.status(404).json({ error: 'Business not found' })
@@ -402,6 +411,11 @@ router.put('/businesses/:id/platform', verifyToken, requirePlatformAdmin, async 
       else $set.aiMonthlyCalls = aiMonthlyCalls
       changed.push('aiMonthlyCalls')
     }
+    if (aiMonthlyScans !== undefined) {
+      if (aiMonthlyScans === null) $unset.aiMonthlyScans = ''
+      else $set.aiMonthlyScans = aiMonthlyScans
+      changed.push('aiMonthlyScans')
+    }
     // Plan 639 (C-LEARN): private only stops learning from now on; erasing what was learned is POST .../erase-learned.
     if (aiPrivate !== undefined) {
       const priv = await setAiPrivate(req.params.id, aiPrivate)
@@ -409,7 +423,7 @@ router.put('/businesses/:id/platform', verifyToken, requirePlatformAdmin, async 
       changed.push('aiPrivate')
     }
     if (hidePoweredBy !== undefined) { $set['menuDesign.hidePoweredBy'] = hidePoweredBy; changed.push('hidePoweredBy') }
-    const row = { at: Date.now(), by: actor.userId, byName: String(actor.name).slice(0, 80), reason, changed, changes: platformChangesOf(before, { modules, businessKind, aiMonthlyTokenCap, aiMonthlyCalls, aiPrivate, hidePoweredBy }) }
+    const row = { at: Date.now(), by: actor.userId, byName: String(actor.name).slice(0, 80), reason, changed, changes: platformChangesOf(before, { modules, businessKind, aiMonthlyTokenCap, aiMonthlyCalls, aiMonthlyScans, aiPrivate, hidePoweredBy }) }
     const update = { $push: { platformHistory: { $each: [row], $slice: -50 } } }
     if (Object.keys($set).length) update.$set = $set
     if (Object.keys($unset).length) update.$unset = $unset
@@ -423,6 +437,7 @@ router.put('/businesses/:id/platform', verifyToken, requirePlatformAdmin, async 
       modules: modulesOf(after),
       aiMonthlyTokenCap: after.aiMonthlyTokenCap ?? null,
       aiMonthlyCalls: after.aiMonthlyCalls ?? null,
+      aiMonthlyScans: after.aiMonthlyScans ?? null,
       aiPrivate: after.aiPrivate === true
     })
   } catch (err) {
@@ -496,7 +511,8 @@ router.get('/taxonomy', verifyToken, requirePlatformAdmin, async (req, res) => {
  * Plan 566: AI usage ledger totals for the platform admin. Never returns prompts or replies —
  * the ledger holds none. Default range: the current Asia/Jerusalem month.
  */
-const AI_GROUP_BY = ['business', 'feature', 'model', 'day']
+const AI_GROUP_BY = ['business', 'feature', 'model', 'day', 'month']
+const AI_KINDS = ['scan', 'regular']
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/
 const AI_CSV_COLUMNS = ['key', 'label', 'calls', 'failedCalls', 'inputTokens', 'outputTokens', 'totalTokens', 'estCostUsd']
 
@@ -524,6 +540,8 @@ router.get('/ai-usage', verifyToken, requirePlatformAdmin, async (req, res) => {
     const q = req.query
     const groupBy = q.groupBy === undefined ? 'business' : q.groupBy
     if (!AI_GROUP_BY.includes(groupBy)) return res.status(400).json({ error: 'Bad groupBy', code: 'BAD_GROUP_BY' })
+    const kind = q.kind === undefined ? undefined : q.kind
+    if (kind !== undefined && !AI_KINDS.includes(kind)) return res.status(400).json({ error: 'Bad kind', code: 'BAD_KIND' })
     const month = monthRange(jerusalemDate(Date.now()))
     const from = q.from === undefined ? month.from : q.from
     const to = q.to === undefined ? month.to : q.to
@@ -532,7 +550,7 @@ router.get('/ai-usage', verifyToken, requirePlatformAdmin, async (req, res) => {
       return res.status(400).json({ error: 'Bad range', code: 'BAD_RANGE' })
     }
     const businessId = typeof q.businessId === 'string' && q.businessId ? q.businessId : undefined
-    const { rows, totals } = await aggregateAiUsage(mongoose.connection.db, { from, to, groupBy, businessId })
+    const { rows, totals } = await aggregateAiUsage(mongoose.connection.db, { from, to, groupBy, businessId, kind })
     if (q.format === 'csv') {
       const lines = [AI_CSV_COLUMNS.join(',')]
       for (const r of rows) lines.push(AI_CSV_COLUMNS.map(c => csvCell(r[c])).join(','))

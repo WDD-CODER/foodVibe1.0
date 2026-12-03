@@ -32,12 +32,14 @@ export const platformUpdateSchema = z
     businessKind: businessKindSchema.optional(),
     aiMonthlyTokenCap: z.number().int().min(0).nullable().optional(),
     aiMonthlyCalls: z.number().int().min(0).max(100000).nullable().optional(),
+    /** Plan 803: invoice scans per month; null = unlimited. */
+    aiMonthlyScans: z.number().int().min(0).max(1000000).nullable().optional(),
     aiPrivate: z.boolean().optional(),
     /** Plan 764 (D15): leaves the "Powered by FoodVibe" line off the business's menus. */
     hidePoweredBy: z.boolean().optional(),
     reason: z.string().trim().min(3).max(200)
   })
-  .refine(body => [body.modules, body.businessKind, body.aiMonthlyTokenCap, body.aiMonthlyCalls, body.aiPrivate, body.hidePoweredBy].some(value => value !== undefined), {
-    message: 'at least one of modules, businessKind, aiMonthlyTokenCap, aiMonthlyCalls, aiPrivate, hidePoweredBy'
+  .refine(body => [body.modules, body.businessKind, body.aiMonthlyTokenCap, body.aiMonthlyCalls, body.aiMonthlyScans, body.aiPrivate, body.hidePoweredBy].some(value => value !== undefined), {
+    message: 'at least one of modules, businessKind, aiMonthlyTokenCap, aiMonthlyCalls, aiMonthlyScans, aiPrivate, hidePoweredBy'
   })
 export type PlatformUpdate = z.infer<typeof platformUpdateSchema>

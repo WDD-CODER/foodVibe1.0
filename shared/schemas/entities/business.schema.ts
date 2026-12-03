@@ -146,6 +146,12 @@ export const businessSchema = z.strictObject({
   aiMonthPeriod: z.string().regex(/^\d{4}-\d{2}$/).optional(),
   /** Plan 796: regular AI calls used in `aiMonthPeriod`. Server-written. */
   aiMonthUsed: z.number().int().min(0).optional(),
+  /** Plan 803: invoice scans per Israel month; absent = unlimited. Written only by the platform admin. */
+  aiMonthlyScans: z.number().int().min(0).max(1000000).optional(),
+  /** Plan 803: the Israel month (YYYY-MM) `aiScanUsed` belongs to. Server-written. */
+  aiScanPeriod: z.string().regex(/^\d{4}-\d{2}$/).optional(),
+  /** Plan 803: invoice scans used in `aiScanPeriod`. Server-written. */
+  aiScanUsed: z.number().int().min(0).optional(),
   /** Plan 615 (C-AICAP): integer >= 0; absent = no cap. */
   aiMonthlyTokenCap: z.number().int().min(0).optional(),
   /** Plan 615 (C-LEARN): platform admin only; absent = shared. */

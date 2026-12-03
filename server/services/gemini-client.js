@@ -21,7 +21,7 @@ const { isAiFeature } = require('../constants/ai-features');
 const { recordAiUsage } = require('./ai-usage');
 const { capState } = require('./ai-cap');
 const { keyFor } = require('./ai-key');
-const { reserveAiCall, isRealBusiness } = require('./ai-allowance');
+const { reserveAiCall, isRealBusiness, isScanFeature } = require('./ai-allowance');
 
 const GEMINI_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta/models';
 
@@ -456,7 +456,7 @@ function allExhausted(candidates) {
  *   { kind: 'gemini_error', model, status, message }
  *   { kind: 'timeout' | 'network', model }
  */
-async function callGemini({
+async function callGeminiInner({
   body, timeoutMs, log, eventPrefix, needsVision = false, needsMedia, imageOutput = false, model: requested, usage, fallback = false, deadlineMs,
   firstLimitMs, onCall,
 }) {
@@ -519,8 +519,14 @@ async function callGemini({
   if (knownReset) {
     return { kind: 'model_exhausted', model, nextModel: firstUsable(candidates, now), resetAt: knownReset.toISOString() };
   }
-  const overBudget = await reserveAllowance(usage, log, now);
-  if (overBudget) {
+  const reserved = await reserveAllowance(usage, log, now);
+  if (reserved === 'scan_over') {
+    // Plan 803: the business's invoice-scan number is spent; no request to Google, nothing counted.
+    if (meter) recordAiUsage({ usage, model, ok: false, errorCode: 'ai_scan_allowance_exhausted', latencyMs: 0, log });
+    log.info({ event: 'ai.scan_allowance.refused', feature: usage.feature });
+    return { kind: 'scan_allowance_exhausted', model, renewsOn: usage.allowance.renewsOn };
+  }
+  if (reserved === 'over') {
     if (meter) recordAiUsage({ usage, model, ok: false, errorCode: 'ai_budget_exhausted', latencyMs: 0, log });
     log.info({ event: 'ai.allowance.refused', feature: usage.feature });
     const scope = usage.allowance?.overScope === 'business' ? 'business' : 'user';
@@ -550,8 +556,23 @@ async function callGemini({
 }
 
 /**
+ * The public entry. Plan 803: every 429 that means "the free daily model quota" (`model_exhausted`, `all_exhausted`)
+ * says whether the call was an invoice scan, so the screen can show the scan's own busy-today message. Set here once,
+ * so no result path (early, fallback, retry loop) misses it. See callGeminiInner for the result kinds; also
+ * `{ kind: 'scan_allowance_exhausted', model, renewsOn }` (plan 803: the business's scan number is spent; no call made).
+ */
+async function callGemini(options) {
+  const result = await callGeminiInner(options);
+  if (result && (result.kind === 'model_exhausted' || result.kind === 'all_exhausted')) {
+    return { ...result, scan: isScanFeature(options?.usage?.feature) };
+  }
+  return result;
+}
+
+/**
  * Plan 736: takes one call from the signed-in user's lifetime AI allowance, once per request (`usage.allowance` is
- * the request's holder from trackAiAllowance). True only when the user has used it all. A platform admin
+ * the request's holder from trackAiAllowance). Returns 'over' when the user has used it all, 'scan_over' (plan 803)
+ * when an invoice scan's number is spent, else false. A platform admin
  * (`usage.unlimited`) is never counted; a database error or Mongo not connected never blocks AI.
  */
 async function reserveAllowance(usage, log, clock) {
@@ -563,9 +584,12 @@ async function reserveAllowance(usage, log, clock) {
   try {
     // Plan 796: a real business is counted per month on the business; an invoice scan is never counted here.
     const opts = { businessId: usage.businessId, feature: usage.feature, now: clock instanceof Date ? clock.getTime() : Date.now() };
-    return (await reserveAiCall(mongoose.connection.db, usage.allowance, userId, opts)) === 'over';
+    const state = await reserveAiCall(mongoose.connection.db, usage.allowance, userId, opts);
+    return state === 'over' || state === 'scan_over' ? state : false;
   } catch {
-    log.warn(isRealBusiness(usage.businessId)
+    log.warn(isScanFeature(usage.feature)
+      ? { event: 'ai.scan_allowance.check_failed', businessId: usage.businessId }
+      : isRealBusiness(usage.businessId)
       ? { event: 'ai.allowance.check_failed', businessId: usage.businessId }
       : { event: 'ai.allowance.check_failed', userId });
     return false;
