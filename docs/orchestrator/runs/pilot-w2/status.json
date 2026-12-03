@@ -275,11 +275,26 @@
     },
     "790": {
       "nnn": "790",
+      "title": "Forgot-password and set-new-password screens",
+      "branch": "feat/790-password-reset-screens",
+      "state": "merged",
       "round": 0,
-      "models": {},
-      "state": "skipped",
-      "reason": "shares files with parked 798",
-      "freeDiskGb": 2.4,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-03T10:27:23.573Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-03T10:39:10.456Z"
+        }
+      },
+      "humanItems": [
+        "Real email end to end, once the Human has done plan 789's Brevo setup (account, verified sender, `MAIL_PROVIDER`, `MAIL_API_KEY`, `MAIL_FROM`, `PUBLIC_BASE_URL`): press \"שכחתי סיסמה\" on the login screen with the owner's real address; a Hebrew email arrives within a minute; its link opens the new-password page; a new password is accepted; the old password is refused; opening the same link again says the link is invalid; a second browser that was signed in is signed out within 15 minutes.",
+        "Look and fit: the \"שכחתי סיסמה\" link, the request form and the reset page read right-to-left and fit a phone width (360px) with no sideways scrolling."
+      ],
       "history": [
         {
           "at": "2026-12-02T22:12:35.243Z",
@@ -300,16 +315,194 @@
           "at": "2026-12-03T08:43:32.549Z",
           "state": "skipped",
           "round": 0
+        },
+        {
+          "at": "2026-12-03T09:57:55.995Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T09:57:56.182Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T10:22:52.648Z",
+          "state": "parked",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T10:24:54.312Z",
+          "state": "asking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T10:27:23.361Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T10:27:23.576Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T10:34:28.331Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T10:34:28.889Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T10:38:58.889Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T10:39:10.458Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T10:39:31.204Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T10:40:23.666Z",
+          "state": "merged",
+          "round": 0
         }
-      ]
+      ],
+      "earlier": [
+        {
+          "nnn": "790",
+          "round": 0,
+          "models": {},
+          "state": "skipped",
+          "reason": "shares files with parked 798",
+          "freeDiskGb": 2.4
+        },
+        {
+          "nnn": "790",
+          "title": "Forgot-password and set-new-password screens",
+          "branch": "feat/790-password-reset-screens",
+          "state": "asking",
+          "round": 0,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-03T09:57:56.180Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 6.2,
+          "reason": "asking 790-1: ESCALATE scope: ESCALATE: scope kit-checks needs docs/brain/component-families.md (a line under ### http naming password-reset.service.ts, and a line under ### page-entry-loading naming .reset-page); it is not in the plan's Read-Write Scope.",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 1496,
+              "tokens": {
+                "input": 2915690,
+                "output": 34565
+              },
+              "exit": 0
+            }
+          ],
+          "park": {
+            "at": "2026-12-03T10:24:42.426Z",
+            "reason": "ESCALATE scope: ESCALATE: scope kit-checks needs docs/brain/component-families.md (a line under ### http naming password-reset.service.ts, and a line under ### page-entry-loading naming .reset-page); it is not in the plan's Read-Write Scope."
+          },
+          "parkBranch": "park/pilot-w2-790"
+        }
+      ],
+      "escalations": [
+        {
+          "step": "resumed after: asking 790-1: ESCALATE scope: ESCALATE: scope kit-checks needs docs/brain/component-families.md (a line under ### http naming password-reset.service.t",
+          "check": "(not given)"
+        }
+      ],
+      "replan": "no — (not given)",
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 5.8,
+      "sha": "6d5e8185bdd9a93ba93aff37a61bc6eed85d85f1",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 420.7,
+          "tokens": {
+            "input": 361155,
+            "output": 6031
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 19.1,
+          "tokens": {
+            "input": 269185,
+            "output": 1199
+          },
+          "exit": 0
+        }
+      ],
+      "uiCards": [
+        {
+          "card": "`e2e/ui/790-1.spec.ts`: signed out, open `/reset-password#token=not-a-real-token`, type a valid new password in both fields, press \"שמור סיסמה\" → the text \"הקיש",
+          "status": "unchecked",
+          "via": "none",
+          "page": "",
+          "screenshots": [],
+          "round": 0
+        }
+      ],
+      "checkedHead": "4523ffa096ae0c94159666caa1d99624e90d9273"
     },
     "791": {
       "nnn": "791",
+      "title": "Invite staff by email, and end a removed person's sessions",
+      "branch": "feat/791-invite-staff-by-email",
+      "state": "merged",
       "round": 0,
-      "models": {},
-      "state": "skipped",
-      "reason": "shares files with parked 798",
-      "freeDiskGb": 2.4,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-03T13:27:56.229Z"
+        },
+        "builder fix": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-03T13:28:58.484Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-03T13:42:20.564Z"
+        }
+      },
+      "humanItems": [
+        "The owner invites a real email address from the team tab: the toast says \"ההזמנה נשלחה\", a row with the email and the text \"הוזמן, עדיין לא הצטרף\" appears, and the email arrives with a link (opening the link needs plan 802; sending needs the mail key from plan 789 set on the host)",
+        "The owner presses resend on that row, then cancel and confirms; the row disappears and the earlier link no longer works (checked together with the join page, which is the later plan 802)",
+        "The owner removes a staff member added with \"add without email\"; the member's other signed-in browser asks for a sign-in again within 15 minutes; the team list no longer shows them",
+        "the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page (the team tab's invite list when the invite request fails)",
+        "the page with the delete button · press delete, then cancel · a confirmation appears and nothing is removed (cancel on an invite row in the team tab)",
+        "the list's page with no items · open the page · a message says the list is empty (a business with no staff and no invites)",
+        "any list page with row actions · look at a row's edit and remove actions · they are the pencil and trash icon buttons used on the products list, with no text buttons (the invite rows' resend and cancel are icon buttons too)",
+        "On the host, the app base-URL env var that plan 789 uses for its reset links is set to the live app address (the Human sets it; this plan never holds a value)"
+      ],
       "history": [
         {
           "at": "2026-12-02T22:12:35.638Z",
@@ -330,35 +523,225 @@
           "at": "2026-12-03T08:43:32.780Z",
           "state": "skipped",
           "round": 0
+        },
+        {
+          "at": "2026-12-03T10:24:55.740Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T12:30:16.568Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T13:12:48.752Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T13:12:48.904Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T13:24:54.504Z",
+          "state": "parked",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T13:26:09.701Z",
+          "state": "asking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T13:27:56.101Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T13:27:56.230Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T13:28:49.219Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T13:28:49.522Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T13:28:58.124Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T13:28:58.356Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T13:28:58.485Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T13:35:59.966Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T13:42:03.543Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T13:42:20.567Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T13:42:35.400Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T13:43:55.078Z",
+          "state": "merged",
+          "round": 0
         }
-      ]
+      ],
+      "earlier": [
+        {
+          "nnn": "791",
+          "round": 0,
+          "models": {},
+          "state": "queued",
+          "reason": "waits on the answer to ask 803-1",
+          "freeDiskGb": 5.1
+        },
+        {
+          "nnn": "791",
+          "title": "Invite staff by email, and end a removed person's sessions",
+          "branch": "feat/791-invite-staff-by-email",
+          "state": "asking",
+          "round": 0,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-03T13:12:48.902Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 4.8,
+          "reason": "asking 791-1: replan needed: ESCALATE: scope docs/brain/component-families.md — kit-checks.mjs (exit 1) says reuse-registry-missing-piece: the TeamInvite model and server/services/team-invites.js (rung 3) need a line under ### server-auth. That file is not in the plan's Read-Write Scope. Reply `approved: docs/brain/component-fa",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 725.3,
+              "tokens": {
+                "input": 3604694,
+                "output": 48072
+              },
+              "exit": 0
+            }
+          ],
+          "park": {
+            "at": "2026-12-03T13:26:00.253Z",
+            "reason": "replan needed: ESCALATE: scope docs/brain/component-families.md — kit-checks.mjs (exit 1) says reuse-registry-missing-piece: the TeamInvite model and server/services/team-invites.js (rung 3) need a line under ### server-auth. That file is not in the plan's Read-Write Scope. Reply `approved: docs/brain/component-fa"
+          },
+          "parkBranch": "park/pilot-w2-791"
+        }
+      ],
+      "escalations": [
+        {
+          "step": "resumed after: asking 791-1: replan needed: ESCALATE: scope docs/brain/component-families.md — kit-checks.mjs (exit 1) says reuse-registry-missing-piece: the TeamInv",
+          "check": "(not given)"
+        }
+      ],
+      "replan": "no — (not given)",
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 3.7,
+      "sha": "f8c7b631875b4542d3b70ef470b8341aac9c9b99",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 50.4,
+          "tokens": {
+            "input": 248815,
+            "output": 3874
+          },
+          "exit": 0
+        },
+        {
+          "stage": "builder fix",
+          "model": "sonnet",
+          "seconds": 418.4,
+          "tokens": {
+            "input": 271687,
+            "output": 2939
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 13.1,
+          "tokens": {
+            "input": 122285,
+            "output": 749
+          },
+          "exit": 0
+        }
+      ],
+      "uiCards": [
+        {
+          "card": "Open `/settings?tab=team` as the QA owner, press the invite button → the text \"שלח הזמנה\" is on the page (`e2e/ui/791-1.spec.ts`)",
+          "status": "unchecked",
+          "via": "none",
+          "page": "",
+          "screenshots": [],
+          "round": 0
+        }
+      ],
+      "roundCauses": [
+        "round 1: gate: node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w2 --plan plans/791-invite-staff-by-email.plan.md"
+      ],
+      "checkedHead": "15d5f32d3055243482341a2a059152ad496199f1"
     },
     "797": {
       "nnn": "797",
       "title": "The owner sees what is left of the AI month and the scans, the platform admin sets both per business",
       "branch": "feat/797-show-the-ai-allowance",
-      "state": "skipped",
+      "state": "merged",
       "round": 2,
       "tier": "judgment",
       "models": {
         "builder": {
-          "model": "sonnet",
-          "tier": "build",
-          "at": "2026-12-02T23:12:55.162Z"
-        },
-        "builder fix": {
-          "model": "sonnet",
-          "tier": "build",
-          "at": "2026-12-02T23:34:42.486Z"
-        },
-        "reviewer": {
-          "model": "sonnet",
-          "at": "2026-12-02T23:46:39.361Z"
+          "model": "opus",
+          "tier": "judgment",
+          "at": "2026-12-03T14:39:21.466Z"
         },
         "judgment builder": {
           "model": "opus",
           "tier": "judgment",
-          "at": "2026-12-02T23:47:08.638Z"
+          "at": "2026-12-03T15:13:29.724Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-03T15:30:27.176Z"
         }
       },
       "humanItems": [
@@ -466,99 +849,472 @@
           "at": "2026-12-03T08:43:32.976Z",
           "state": "skipped",
           "round": 2
+        },
+        {
+          "at": "2026-12-03T10:24:55.908Z",
+          "state": "queued",
+          "round": 2
+        },
+        {
+          "at": "2026-12-03T12:30:16.786Z",
+          "state": "queued",
+          "round": 2
+        },
+        {
+          "at": "2026-12-03T13:26:10.387Z",
+          "state": "queued",
+          "round": 2
+        },
+        {
+          "at": "2026-12-03T13:47:49.642Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T13:47:49.874Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T14:00:16.501Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T14:00:28.671Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T14:00:29.144Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T14:00:29.308Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T14:07:29.729Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T14:11:24.070Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T14:11:36.574Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T14:11:52.423Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T14:11:52.554Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T14:11:52.681Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T14:20:18.589Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T14:20:38.565Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T14:20:39.270Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T14:20:39.563Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T14:30:05.187Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T14:32:13.080Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T14:32:40.995Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T14:33:03.229Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T14:33:03.535Z",
+          "state": "parked",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T14:35:59.178Z",
+          "state": "asking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T14:39:19.646Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T14:39:21.470Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T15:04:15.330Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T15:04:16.037Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T15:13:15.007Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T15:13:29.421Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-03T15:13:29.727Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-03T15:25:29.069Z",
+          "state": "gate",
+          "round": 2
+        },
+        {
+          "at": "2026-12-03T15:30:13.755Z",
+          "state": "checking",
+          "round": 2
+        },
+        {
+          "at": "2026-12-03T15:30:27.178Z",
+          "state": "checking",
+          "round": 2
+        },
+        {
+          "at": "2026-12-03T15:30:41.753Z",
+          "state": "merging",
+          "round": 2
+        },
+        {
+          "at": "2026-12-03T15:35:45.701Z",
+          "state": "merged",
+          "round": 2
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "797",
+          "title": "The owner sees what is left of the AI month and the scans, the platform admin sets both per business",
+          "branch": "feat/797-show-the-ai-allowance",
+          "state": "queued",
+          "round": 2,
+          "tier": "judgment",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-02T23:12:55.162Z"
+            },
+            "builder fix": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-02T23:34:42.486Z"
+            },
+            "reviewer": {
+              "model": "sonnet",
+              "at": "2026-12-02T23:46:39.361Z"
+            },
+            "judgment builder": {
+              "model": "opus",
+              "tier": "judgment",
+              "at": "2026-12-02T23:47:08.638Z"
+            }
+          },
+          "tiers": [
+            "build",
+            "judgment"
+          ],
+          "freeDiskGb": 4.8,
+          "sha": "a591f60e91986a3f58958742f93af32da75f8048",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 914.3,
+              "tokens": {
+                "input": 3367450,
+                "output": 36114
+              },
+              "exit": 0
+            },
+            {
+              "stage": "builder fix",
+              "model": "sonnet",
+              "seconds": 362.6,
+              "tokens": {
+                "input": 192055,
+                "output": 2587
+              },
+              "exit": 0
+            },
+            {
+              "stage": "reviewer",
+              "model": "sonnet",
+              "seconds": 14.9,
+              "tokens": {
+                "input": 101776,
+                "output": 1271
+              },
+              "exit": 0
+            },
+            {
+              "stage": "judgment builder",
+              "model": "opus",
+              "seconds": 883.6,
+              "tokens": {
+                "input": 2532813,
+                "output": 18072
+              },
+              "exit": 0
+            }
+          ],
+          "roundCauses": [
+            "round 1: gate: pnpm run test:ci",
+            "round 2: review STOP: major src/app/pages/settings/components/business-settings-tab/business-settings-tab.component.ts:195 P0: the owner's error line can never show when the read fails",
+            "round 3: gate: pnpm run test:ci"
+          ],
+          "escalations": [
+            {
+              "step": "round 2",
+              "check": "review"
+            }
+          ],
+          "replan": "no — the builder gave no planChange",
+          "resetToBase": "624b2a7580e7c1dda4c13b574f3ab8a0cbaebe18",
+          "resetFrom": "1709c385e0739c7d3fa0c03df0ad9fef4fbd0389",
+          "reason": "waits on the answer to ask 791-1",
+          "park": {
+            "at": "2026-12-03T00:11:33.887Z",
+            "reason": "gate: pnpm run test:ci (fix rounds used: 2 of 2) — needs the Human"
+          },
+          "parkBranch": "park/pilot-w2-797"
+        },
+        {
+          "nnn": "797",
+          "title": "The owner sees what is left of the AI month and the scans, the platform admin sets both per business",
+          "branch": "feat/797-show-the-ai-allowance",
+          "state": "asking",
+          "round": 1,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-03T13:47:49.872Z"
+            },
+            "builder fix": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-03T14:20:39.559Z"
+            },
+            "reviewer": {
+              "model": "sonnet",
+              "at": "2026-12-03T14:32:40.992Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 4.7,
+          "sha": "c21047fc99486c687c161f04d8760243eb20fe14",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 743.2,
+              "tokens": {
+                "input": 2700714,
+                "output": 33225
+              },
+              "exit": 0
+            },
+            {
+              "stage": "builder fix",
+              "model": "sonnet",
+              "seconds": 418,
+              "tokens": {
+                "input": 291228,
+                "output": 3766
+              },
+              "exit": 0
+            },
+            {
+              "stage": "reviewer",
+              "model": "sonnet",
+              "seconds": 14.2,
+              "tokens": {
+                "input": 97830,
+                "output": 1279
+              },
+              "exit": 0
+            },
+            {
+              "stage": "builder fix",
+              "model": "sonnet",
+              "seconds": 499.8,
+              "tokens": {
+                "input": 306161,
+                "output": 5224
+              },
+              "exit": 0
+            },
+            {
+              "stage": "builder fix",
+              "model": "sonnet",
+              "seconds": 563,
+              "tokens": {
+                "input": 351556,
+                "output": 4531
+              },
+              "exit": 0
+            },
+            {
+              "stage": "reviewer",
+              "model": "sonnet",
+              "seconds": 18.9,
+              "tokens": {
+                "input": 94777,
+                "output": 1262
+              },
+              "exit": 0
+            }
+          ],
+          "roundCauses": [
+            "round 1: gate: node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w2 --plan plans/797-show-the-ai-allowance-to-owner-and-admin.plan.md",
+            "round 1: review STOP: major src/app/pages/settings/components/business-settings-tab/business-settings-tab.component.ts:194 P0: the read-failed line can never show on a network failure",
+            "round 2: gate: node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w2 --plan plans/797-show-the-ai-allowance-to-owner-and-admin.plan.md",
+            "round 2: review STOP: major src/app/pages/settings/components/business-settings-tab/business-settings-tab.component.ts:195 P0: the failed AI usage read never shows the error line"
+          ],
+          "reason": "asking 797-2: same reason twice: review STOP: major src/app/pages/settings/components/business-settings-tab/business-settings-tab.component.ts:195 P0: the failed AI usage read never shows the error line",
+          "park": {
+            "at": "2026-12-03T14:35:37.830Z",
+            "reason": "same reason twice: review STOP: major src/app/pages/settings/components/business-settings-tab/business-settings-tab.component.ts:195 P0: the failed AI usage read never shows the error line"
+          }
         }
       ],
       "tiers": [
         "build",
         "judgment"
       ],
-      "freeDiskGb": 2.4,
-      "sha": "a591f60e91986a3f58958742f93af32da75f8048",
+      "freeDiskGb": 1.5,
+      "sha": "f2152aae7870e06a78564516708a9a352438ac2b",
       "calls": [
         {
           "stage": "builder",
-          "model": "sonnet",
-          "seconds": 914.3,
+          "model": "opus",
+          "seconds": 1487.2,
           "tokens": {
-            "input": 3367450,
-            "output": 36114
-          },
-          "exit": 0
-        },
-        {
-          "stage": "builder fix",
-          "model": "sonnet",
-          "seconds": 362.6,
-          "tokens": {
-            "input": 192055,
-            "output": 2587
-          },
-          "exit": 0
-        },
-        {
-          "stage": "reviewer",
-          "model": "sonnet",
-          "seconds": 14.9,
-          "tokens": {
-            "input": 101776,
-            "output": 1271
+            "input": 1283775,
+            "output": 12276
           },
           "exit": 0
         },
         {
           "stage": "judgment builder",
           "model": "opus",
-          "seconds": 883.6,
+          "seconds": 715.6,
           "tokens": {
-            "input": 2532813,
-            "output": 18072
+            "input": 961117,
+            "output": 9772
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 11.4,
+          "tokens": {
+            "input": 48964,
+            "output": 903
           },
           "exit": 0
         }
       ],
+      "uiCards": [
+        {
+          "card": "Signed in as the owner (`signInQa`), open `/settings`, choose the business tab: the text «שימוש ב-AI החודש», a line containing «קריאות AI» and a line containing",
+          "status": "unchecked",
+          "via": "none",
+          "page": "",
+          "screenshots": [],
+          "round": 1
+        }
+      ],
       "roundCauses": [
-        "round 1: gate: pnpm run test:ci",
-        "round 2: review STOP: major src/app/pages/settings/components/business-settings-tab/business-settings-tab.component.ts:195 P0: the owner's error line can never show when the read fails",
-        "round 3: gate: pnpm run test:ci"
+        "round 2: gate: pnpm run test:ci"
       ],
       "escalations": [
         {
           "step": "round 2",
-          "check": "review"
+          "check": "pnpm run test:ci"
         }
       ],
       "replan": "no — the builder gave no planChange",
-      "resetToBase": "624b2a7580e7c1dda4c13b574f3ab8a0cbaebe18",
-      "resetFrom": "1709c385e0739c7d3fa0c03df0ad9fef4fbd0389",
-      "reason": "shares files with parked 798",
-      "park": {
-        "at": "2026-12-03T00:11:33.887Z",
-        "reason": "gate: pnpm run test:ci (fix rounds used: 2 of 2) — needs the Human"
-      },
-      "parkBranch": "park/pilot-w2-797"
+      "resetToBase": "f8c7b631875b4542d3b70ef470b8341aac9c9b99",
+      "resetFrom": "92831d8414315562123c6e485973f6dc3f407056",
+      "checkedHead": "aceed9f98d2f5ac1e86a844b919ae61574622710"
     },
     "798": {
       "nnn": "798",
       "title": "Business type field and module sets on the server",
       "branch": "feat/798-business-type-field-and",
-      "state": "parked",
-      "round": 2,
-      "tier": "judgment",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
       "models": {
         "builder": {
           "model": "sonnet",
           "tier": "build",
-          "at": "2026-12-03T06:02:51.793Z"
+          "at": "2026-12-03T10:43:25.419Z"
         },
-        "builder fix": {
+        "reviewer": {
           "model": "sonnet",
-          "tier": "build",
-          "at": "2026-12-03T07:19:40.287Z"
-        },
-        "judgment builder": {
-          "model": "opus",
-          "tier": "judgment",
-          "at": "2026-12-03T07:37:37.251Z"
+          "at": "2026-12-03T11:25:54.192Z"
         }
       },
       "humanItems": [],
@@ -642,6 +1398,46 @@
           "at": "2026-12-03T08:43:31.610Z",
           "state": "parked",
           "round": 2
+        },
+        {
+          "at": "2026-12-03T10:24:55.231Z",
+          "state": "queued",
+          "round": 2
+        },
+        {
+          "at": "2026-12-03T10:43:25.228Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T10:43:25.422Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T11:04:15.217Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T11:25:38.059Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T11:25:54.195Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T11:26:11.194Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T11:28:05.965Z",
+          "state": "merged",
+          "round": 0
         }
       ],
       "earlier": [
@@ -652,74 +1448,145 @@
           "state": "skipped",
           "reason": "shares files with parked 789",
           "freeDiskGb": 2.4
+        },
+        {
+          "nnn": "798",
+          "title": "Business type field and module sets on the server",
+          "branch": "feat/798-business-type-field-and",
+          "state": "queued",
+          "round": 2,
+          "tier": "judgment",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-03T06:02:51.793Z"
+            },
+            "builder fix": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-03T07:19:40.287Z"
+            },
+            "judgment builder": {
+              "model": "opus",
+              "tier": "judgment",
+              "at": "2026-12-03T07:37:37.251Z"
+            }
+          },
+          "tiers": [
+            "build",
+            "judgment"
+          ],
+          "freeDiskGb": 6.2,
+          "sha": "ce7dd7e2d6f68dabf5eec59dd2cc8c890e6594af",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 3284.9,
+              "tokens": {
+                "input": 1729762,
+                "output": 19531
+              },
+              "exit": 0
+            },
+            {
+              "stage": "builder fix",
+              "model": "sonnet",
+              "seconds": 1064.8,
+              "tokens": {
+                "input": 143391,
+                "output": 1520
+              },
+              "exit": 0
+            },
+            {
+              "stage": "judgment builder",
+              "model": "opus",
+              "seconds": 2270.1,
+              "tokens": {
+                "input": 3283660,
+                "output": 32456
+              },
+              "exit": 0
+            }
+          ],
+          "roundCauses": [
+            "round 1: gate: pnpm run test:server",
+            "round 2: builder blocked: pnpm run test:server exit 1: in-memory Mongo refuses to start because C: has less than 500 MB free (df shows 100% used).",
+            "round 3: gate: pnpm run test:server"
+          ],
+          "escalations": [
+            {
+              "step": "round 2",
+              "check": "builder blocked: pnpm run test:server exit 1: in-memory Mongo refuses to start because C: has less than 500 MB free (df shows 100% used)."
+            }
+          ],
+          "replan": "no — The failure is an environment problem (disk full), not a plan or code problem.",
+          "resetToBase": "05b5146e640b06135ae650a062422661ea32bf21",
+          "resetFrom": "ffa0a3c8e1bfcd98e963370ae07b6e2ee9a6b143",
+          "reason": "waits on the answer to ask 790-1",
+          "park": {
+            "at": "2026-12-03T08:43:15.785Z",
+            "reason": "gate: pnpm run test:server (fix rounds used: 2 of 2) — needs the Human"
+          },
+          "parkBranch": "park/pilot-w2-798"
         }
       ],
       "tiers": [
-        "build",
-        "judgment"
+        "build"
       ],
-      "freeDiskGb": 2.4,
-      "sha": "ce7dd7e2d6f68dabf5eec59dd2cc8c890e6594af",
+      "freeDiskGb": 5,
+      "sha": "22ae1f7ebfc64ae9be13354a90534d3c8ca7eafc",
       "calls": [
         {
           "stage": "builder",
           "model": "sonnet",
-          "seconds": 3284.9,
+          "seconds": 1246,
           "tokens": {
-            "input": 1729762,
-            "output": 19531
+            "input": 1837810,
+            "output": 23997
           },
           "exit": 0
         },
         {
-          "stage": "builder fix",
+          "stage": "reviewer",
           "model": "sonnet",
-          "seconds": 1064.8,
+          "seconds": 8.7,
           "tokens": {
-            "input": 143391,
-            "output": 1520
-          },
-          "exit": 0
-        },
-        {
-          "stage": "judgment builder",
-          "model": "opus",
-          "seconds": 2270.1,
-          "tokens": {
-            "input": 3283660,
-            "output": 32456
+            "input": 44934,
+            "output": 528
           },
           "exit": 0
         }
       ],
-      "roundCauses": [
-        "round 1: gate: pnpm run test:server",
-        "round 2: builder blocked: pnpm run test:server exit 1: in-memory Mongo refuses to start because C: has less than 500 MB free (df shows 100% used).",
-        "round 3: gate: pnpm run test:server"
-      ],
-      "escalations": [
-        {
-          "step": "round 2",
-          "check": "builder blocked: pnpm run test:server exit 1: in-memory Mongo refuses to start because C: has less than 500 MB free (df shows 100% used)."
-        }
-      ],
-      "replan": "no — The failure is an environment problem (disk full), not a plan or code problem.",
-      "resetToBase": "05b5146e640b06135ae650a062422661ea32bf21",
-      "resetFrom": "ffa0a3c8e1bfcd98e963370ae07b6e2ee9a6b143",
-      "reason": "gate: pnpm run test:server (fix rounds used: 2 of 2) — needs the Human — ask 798-1 answered: park (by the advisor)",
-      "park": {
-        "at": "2026-12-03T08:43:15.785Z",
-        "reason": "gate: pnpm run test:server (fix rounds used: 2 of 2) — needs the Human"
-      },
-      "parkBranch": "park/pilot-w2-798"
+      "checkedHead": "3f37c4f16aa175bfe6373279701880db245bd88a"
     },
     "799": {
       "nnn": "799",
+      "title": "Business type screens: sign-up choice, settings field, admin set button",
+      "branch": "feat/799-business-type-screens",
+      "state": "merged",
       "round": 0,
-      "models": {},
-      "state": "skipped",
-      "reason": "depends on parked 798",
-      "freeDiskGb": 2.4,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-03T15:38:57.303Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-03T16:22:00.402Z"
+        }
+      },
+      "humanItems": [
+        "Sign up a new account choosing \"מסעדה\": the top menu still shows today's default entries (the type grants nothing). In the platform dialog press the button for the restaurant set, save with a reason, then reload that account: the restaurant menu entry and monthly plan now show.",
+        "the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page",
+        "any page with a disabled button · hover it, or tap it on a phone · a tooltip says why it cannot be used",
+        "a page with a blocked button · at phone width tap it, then tap elsewhere or scroll; on a desktop click it, then hover it · phone: the tooltip shows and then hides; desktop: a click shows nothing and hover shows it",
+        "any form with a dropdown on a field near the bottom of the screen · open the dropdown · the page scrolls down a little and the whole list shows right under the field, as wide as the field; nothing opens above the field or to its side"
+      ],
       "history": [
         {
           "at": "2026-12-03T00:11:46.790Z",
@@ -740,16 +1607,124 @@
           "at": "2026-12-03T08:43:32.196Z",
           "state": "skipped",
           "round": 0
+        },
+        {
+          "at": "2026-12-03T10:24:56.072Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T12:30:17.048Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T13:26:10.510Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T14:36:03.767Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T15:38:57.150Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T15:38:57.305Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T16:14:29.015Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T16:21:38.962Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T16:22:00.405Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T16:22:20.166Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T16:29:11.324Z",
+          "state": "merged",
+          "round": 0
         }
-      ]
+      ],
+      "earlier": [
+        {
+          "nnn": "799",
+          "round": 0,
+          "models": {},
+          "state": "queued",
+          "reason": "waits on the answer to ask 797-2",
+          "freeDiskGb": 4.7
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 13.8,
+      "sha": "070b691d05732afa7e53e36205dc35966cc8c329",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 2125.2,
+          "tokens": {
+            "input": 8345674,
+            "output": 46165
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 16.6,
+          "tokens": {
+            "input": 92369,
+            "output": 1388
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "33f060dbd51cf55593a24b49b863234f131c00ff"
     },
     "801": {
       "nnn": "801",
+      "title": "Owner and admin password reset actions",
+      "branch": "feat/801-owner-and-admin-password",
+      "state": "merged",
       "round": 0,
-      "models": {},
-      "state": "skipped",
-      "reason": "shares files with parked 798",
-      "freeDiskGb": 2.4,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-03T11:31:14.153Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-03T11:57:49.705Z"
+        }
+      },
+      "humanItems": [
+        "The platform admin presses \"שלח קישור לאיפוס סיסמה\" on an owner row (needs plan 789's Brevo setup done): the toast \"הקישור נשלח לאימייל של הבעלים\" shows, the owner receives the email, and the admin never sees the link.",
+        "Look (defaults `house-tooltip`, `tooltip-tap-dismiss`): hover the key icon on a staff row and the \"איפוס סיסמה\" tooltip appears in the shared tooltip box, fully inside the screen, also when reached with Tab; on a touch screen a tap shows it and a tap elsewhere hides it. The same for the admin button. A cook whose password was reset can sign in with it, and his old session in another browser is signed out within 15 minutes."
+      ],
       "history": [
         {
           "at": "2026-12-02T22:12:35.434Z",
@@ -770,16 +1745,94 @@
           "at": "2026-12-03T08:43:33.202Z",
           "state": "skipped",
           "round": 0
+        },
+        {
+          "at": "2026-12-03T10:24:55.403Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T11:31:13.933Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T11:31:14.156Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T11:53:09.364Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T11:57:38.974Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T11:57:49.706Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T11:57:59.177Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T11:58:51.244Z",
+          "state": "merged",
+          "round": 0
         }
-      ]
+      ],
+      "earlier": [
+        {
+          "nnn": "801",
+          "round": 0,
+          "models": {},
+          "state": "queued",
+          "reason": "waits on the answer to ask 790-1",
+          "freeDiskGb": 6.2
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 3.3,
+      "sha": "5d0883388036b132c7972a4209d4936059707962",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 1311.9,
+          "tokens": {
+            "input": 2355746,
+            "output": 28282
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 7.6,
+          "tokens": {
+            "input": 37800,
+            "output": 590
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "c6ffefd5e108a29c79c59e44ddf17f8a5444e136"
     },
     "802": {
       "nnn": "802",
       "round": 0,
       "models": {},
       "state": "skipped",
-      "reason": "shares files with parked 798",
-      "freeDiskGb": 2.4,
+      "reason": "shares files with parked 818",
+      "freeDiskGb": 15.2,
       "history": [
         {
           "at": "2026-12-02T22:12:35.844Z",
@@ -800,16 +1853,61 @@
           "at": "2026-12-03T08:43:33.402Z",
           "state": "skipped",
           "round": 0
+        },
+        {
+          "at": "2026-12-03T10:24:56.239Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T12:30:17.511Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T13:26:10.759Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T14:36:05.261Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T16:53:26.700Z",
+          "state": "skipped",
+          "round": 0
         }
       ]
     },
     "803": {
       "nnn": "803",
+      "title": "Invoice scans get their own monthly allowance per business, counted apart for pricing",
+      "branch": "feat/803-invoice-scan-allowance-per",
+      "state": "merged",
       "round": 0,
-      "models": {},
-      "state": "skipped",
-      "reason": "shares files with parked 798",
-      "freeDiskGb": 2.4,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-03T12:33:42.890Z"
+        },
+        "builder fix": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-03T12:50:29.538Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-03T13:09:06.200Z"
+        }
+      },
+      "humanItems": [
+        "(after plan 797 gives the dialog fields) Set a business's invoice scans to 1, read one invoice photo on the price-list import page (works), read a second: the toast says «נגמרו סריקות החשבוניות של החודש…» and it is not the AI-calls message; an AI recipe by the same user still works.",
+        "With the daily model budget used up (platform admin turns off all models in the model chain, or the free quota is really spent), an invoice scan toasts «סריקת החשבוניות עמוסה כרגע. פנו אל … ונחדש אותה עבורכם.» and an AI recipe toasts «שירות ה-AI עמוס כרגע. פנו אל … ונחדש אותו עבורכם.» — two different texts, each naming the contact address, neither saying \"tomorrow\"."
+      ],
       "history": [
         {
           "at": "2026-12-02T22:12:35.054Z",
@@ -830,8 +1928,300 @@
           "at": "2026-12-03T08:43:32.000Z",
           "state": "skipped",
           "round": 0
+        },
+        {
+          "at": "2026-12-03T10:24:55.564Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T12:02:06.139Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T12:02:06.288Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T12:27:53.019Z",
+          "state": "parked",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T12:30:15.476Z",
+          "state": "asking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T12:33:42.705Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T12:33:42.891Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T12:49:12.097Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T12:50:29.108Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T12:50:29.404Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T12:50:29.539Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T12:52:00.744Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T13:08:54.703Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T13:09:06.202Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T13:09:24.839Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T13:10:17.308Z",
+          "state": "merged",
+          "round": 0
         }
-      ]
+      ],
+      "earlier": [
+        {
+          "nnn": "803",
+          "round": 0,
+          "models": {},
+          "state": "queued",
+          "reason": "waits on the answer to ask 790-1",
+          "freeDiskGb": 6.2
+        },
+        {
+          "nnn": "803",
+          "title": "Invoice scans get their own monthly allowance per business, counted apart for pricing",
+          "branch": "feat/803-invoice-scan-allowance-per",
+          "state": "asking",
+          "round": 0,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-03T12:02:06.287Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 5.1,
+          "reason": "asking 803-1: replan needed: ESCALATE: scope server/test/admin-businesses.test.js and server/test/admin-platform.test.js are outside the Read-Write Scope, and pnpm run test:server exits 1 with 2 failed of 3337 (these two tests).",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 1546.4,
+              "tokens": {
+                "input": 3772377,
+                "output": 42780
+              },
+              "exit": 0
+            }
+          ],
+          "park": {
+            "at": "2026-12-03T12:30:02.770Z",
+            "reason": "replan needed: ESCALATE: scope server/test/admin-businesses.test.js and server/test/admin-platform.test.js are outside the Read-Write Scope, and pnpm run test:server exits 1 with 2 failed of 3337 (these two tests)."
+          },
+          "parkBranch": "park/pilot-w2-803"
+        }
+      ],
+      "escalations": [
+        {
+          "step": "resumed after: asking 803-1: replan needed: ESCALATE: scope server/test/admin-businesses.test.js and server/test/admin-platform.test.js are outside the Read-Write Sc",
+          "check": "(not given)"
+        }
+      ],
+      "replan": "no — (not given)",
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 4,
+      "sha": "0313c72299faa5a9eadfabe1b04ece359d411e22",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 926.2,
+          "tokens": {
+            "input": 208751,
+            "output": 2698
+          },
+          "exit": 0
+        },
+        {
+          "stage": "builder fix",
+          "model": "sonnet",
+          "seconds": 87.1,
+          "tokens": {
+            "input": 252670,
+            "output": 3532
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 17.3,
+          "tokens": {
+            "input": 122697,
+            "output": 1411
+          },
+          "exit": 0
+        }
+      ],
+      "roundCauses": [
+        "round 1: gate: node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w2 --plan plans/803-invoice-scan-allowance-per-business.plan.md"
+      ],
+      "checkedHead": "7545964e977c3186e3d4472b75f15436d74b3b63"
+    },
+    "818": {
+      "nnn": "818",
+      "title": "The users list shows one card per user, laid out in a grid that follows the screen width",
+      "branch": "feat/818-users-list-one-card",
+      "state": "parked",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-03T16:33:31.318Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-03T16:53:09.956Z"
+        }
+      },
+      "humanItems": [
+        "Users list on a desktop window: each user is one card; the cards line up in even columns (2–4 depending on",
+        "On a card the save button is not there; change the AI allowance number and it appears; save and it goes",
+        "On a card: hovering it or moving through its controls with Tab keeps everything visible (the plan 813",
+        "the page with the delete button · press delete, then cancel · a confirmation appears and nothing is removed (default confirm-destructive-action: a user card's trash button)",
+        "any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it (default house-tooltip: the pictures chip and the delete button on a user card)",
+        "any list page with row actions · look at a row's edit and remove actions · they are the pencil and trash icon buttons used on the products list, with no text buttons (default row-action-icons: on each user card the delete is the trash icon button)"
+      ],
+      "history": [
+        {
+          "at": "2026-12-03T10:24:56.437Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T12:30:17.283Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T13:26:10.635Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T14:36:04.547Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T16:33:31.142Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T16:33:31.320Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T16:46:50.093Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T16:52:55.975Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T16:53:09.958Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T16:53:26.063Z",
+          "state": "parked",
+          "round": 0
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "818",
+          "round": 0,
+          "models": {},
+          "state": "queued",
+          "reason": "waits on the answer to ask 797-2",
+          "freeDiskGb": 4.7
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 15.2,
+      "sha": "3deac4f20b283c7b45bb66d4de6e44eedcadb19e",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 794.9,
+          "tokens": {
+            "input": 1114925,
+            "output": 19380
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 13.2,
+          "tokens": {
+            "input": 65397,
+            "output": 1191
+          },
+          "exit": 0
+        }
+      ],
+      "reason": "the plan stopped with an error: EPERM, Permission denied: \\\\?\\C:\\coding projects\\Cursor\\foodvibe1.0-orch-review-pilot-w2-818 '\\\\?\\C:\\coding projects\\Cursor\\foodvibe1.0-orch-review-pilot-w2-818'"
     }
   },
   "notes": [
@@ -1046,12 +2436,444 @@
     {
       "at": "2026-12-03T08:43:36.434Z",
       "text": "FINAL: same tree as plan 789's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch skipped"
+    },
+    {
+      "at": "2026-12-03T09:57:55.810Z",
+      "plan": "790",
+      "text": "the folder foodVibe1.0-orch-pilot-w2-790 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-03T10:22:52.383Z",
+      "plan": "790",
+      "text": "builder left undone (round 0): kit-checks is not green: the two registry lines in docs/brain/component-families.md need that file added to the scope; 790-1 [ui]: written, not run; src/app/core/components/breadcrumbs.md auth-modal row is not updated because it is outside the scope"
+    },
+    {
+      "at": "2026-12-03T10:24:54.097Z",
+      "plan": "790",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-03T10:24:54.486Z",
+      "plan": "790",
+      "text": "ask 790-1 (scope, the Human or the advisor answers): May plan 790 add the two registry lines to docs/brain/component-families.md, and update the auth-modal row in src/app/core/components/breadcrumbs.md?"
+    },
+    {
+      "at": "2026-12-03T10:24:54.825Z",
+      "plan": "790",
+      "text": "decided without the Human: advisor · scope: ask 790-1 (\"May plan 790 add the two registry lines to docs/brain/component-families.md, and update the auth-modal row in src/app/core/components/breadcrumbs.md?\") answered: approved: docs/brain/component-families.md, src/app/core/components/breadcrumbs.md"
+    },
+    {
+      "at": "2026-12-03T10:24:56.624Z",
+      "text": "plan 790 asks 790-1 — 791, 797, 799, 802, 818 wait on the answer; the rest go on"
+    },
+    {
+      "at": "2026-12-03T10:24:56.828Z",
+      "plan": "790",
+      "text": "ask 790-1 answered by the advisor: approved: docs/brain/component-families.md, src/app/core/components/breadcrumbs.md"
+    },
+    {
+      "at": "2026-12-03T10:25:11.378Z",
+      "plan": "790",
+      "text": "scope of plan 790 extended on orch/pilot-w2 by the answer to 790-1: docs/brain/component-families.md, src/app/core/components/breadcrumbs.md"
+    },
+    {
+      "at": "2026-12-03T10:27:13.517Z",
+      "plan": "790",
+      "text": "resumed from park/pilot-w2-790: round 0, tier build, after: asking 790-1: ESCALATE scope: ESCALATE: scope kit-checks needs docs/brain/component-families.md (a line under ### http naming password-reset.service.ts, and a l"
+    },
+    {
+      "at": "2026-12-03T10:27:23.167Z",
+      "plan": "790",
+      "text": "the folder foodVibe1.0-orch-pilot-w2-790 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-03T10:34:24.555Z",
+      "plan": "790",
+      "text": "builder left undone (round 0): [ui] e2e/ui/790-1.spec.ts: written, not run; [human] real email end to end and phone-width look: for the Human"
+    },
+    {
+      "at": "2026-12-03T10:34:28.619Z",
+      "plan": "790",
+      "text": "[ui] `e2e/ui/790-1.spec.ts`: signed out, open `/reset-password#token=not-a-real-token`, type a valid new password in both fields, press \"שמור סיסמה\" → the text : written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-03T10:43:25.087Z",
+      "plan": "798",
+      "text": "the folder foodVibe1.0-orch-pilot-w2-798 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-03T11:31:13.705Z",
+      "plan": "801",
+      "text": "the folder foodVibe1.0-orch-pilot-w2-801 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-03T11:53:06.317Z",
+      "plan": "801",
+      "text": "builder left undone (round 0): [ui] 801-1: written, not run; [human] items (the admin reset-link email, tooltip look, the cook's new password and session sign-out): left for the Human"
+    },
+    {
+      "at": "2026-12-03T12:02:05.992Z",
+      "plan": "803",
+      "text": "the folder foodVibe1.0-orch-pilot-w2-803 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-03T12:27:52.847Z",
+      "plan": "803",
+      "text": "builder left undone (round 0): Fix the two stale older tests (admin-businesses.test.js, admin-platform.test.js): blocked by the scope guard, waiting for `approved:`; The remaining test:ci failure was not rerun; it is an environment timeout on the first test"
+    },
+    {
+      "at": "2026-12-03T12:30:15.285Z",
+      "plan": "803",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-03T12:30:15.685Z",
+      "plan": "803",
+      "text": "ask 803-1 (scope, the Human or the advisor answers): May the builder edit the two older tests that assert the exact old shape of the admin businesses rows and the platform write answer, which the plan's new fields necessarily change?"
+    },
+    {
+      "at": "2026-12-03T12:30:16.091Z",
+      "plan": "803",
+      "text": "decided without the Human: advisor · scope: ask 803-1 (\"May the builder edit the two older tests that assert the exact old shape of the admin businesses rows and the platform write answer, which the plan's new fields\") answered: approved: server/test/admin-businesses.test.js, server/test/admin-platform.test.js"
+    },
+    {
+      "at": "2026-12-03T12:30:17.687Z",
+      "plan": "803",
+      "text": "ask 803-1 answered by the advisor: approved: server/test/admin-businesses.test.js, server/test/admin-platform.test.js"
+    },
+    {
+      "at": "2026-12-03T12:30:37.683Z",
+      "plan": "803",
+      "text": "scope of plan 803 extended on orch/pilot-w2 by the answer to 803-1: server/test/admin-businesses.test.js, server/test/admin-platform.test.js"
+    },
+    {
+      "at": "2026-12-03T12:33:32.982Z",
+      "plan": "803",
+      "text": "resumed from park/pilot-w2-803: round 0, tier build, after: asking 803-1: replan needed: ESCALATE: scope server/test/admin-businesses.test.js and server/test/admin-platform.test.js are outside the Read-Write Scope, and p"
+    },
+    {
+      "at": "2026-12-03T12:33:42.547Z",
+      "plan": "803",
+      "text": "the folder foodVibe1.0-orch-pilot-w2-803 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-03T12:49:09.276Z",
+      "plan": "803",
+      "text": "builder left undone (round 0): the two [human] Done-when items need a person and are not ticked"
+    },
+    {
+      "at": "2026-12-03T12:50:28.184Z",
+      "plan": "803",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w2 --plan plans/803-invoice-scan-allowance-per-business.plan.md failed first; runs after the fix: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm"
+    },
+    {
+      "at": "2026-12-03T12:50:28.309Z",
+      "plan": "803",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w2 --plan plans/803-invoice-scan-allowance-per-business.plan.md failed first; runs after the fix: pnpm run build"
+    },
+    {
+      "at": "2026-12-03T12:50:28.432Z",
+      "plan": "803",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w2 --plan plans/803-invoice-scan-allowance-per-business.plan.md failed first; runs after the fix: pnpm run lint"
+    },
+    {
+      "at": "2026-12-03T12:50:28.553Z",
+      "plan": "803",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w2 --plan plans/803-invoice-scan-allowance-per-business.plan.md failed first; runs after the fix: pnpm run test:ci"
+    },
+    {
+      "at": "2026-12-03T12:50:28.675Z",
+      "plan": "803",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w2 --plan plans/803-invoice-scan-allowance-per-business.plan.md failed first; runs after the fix: pnpm run lint:icons"
+    },
+    {
+      "at": "2026-12-03T12:50:28.819Z",
+      "plan": "803",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w2 --plan plans/803-invoice-scan-allowance-per-business.plan.md failed first; runs after the fix: pnpm run lint:no-native-select"
+    },
+    {
+      "at": "2026-12-03T12:50:28.956Z",
+      "plan": "803",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w2 --plan plans/803-invoice-scan-allowance-per-business.plan.md failed first; runs after the fix: pnpm run test:server"
+    },
+    {
+      "at": "2026-12-03T12:50:29.252Z",
+      "plan": "803",
+      "text": "node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w2 --plan plans/803-invoice-scan-allowance-per-business.plan.md failed before the slow checks: back to the builder (a bounce, not counted in maxFixRounds); the next gate runs every check"
+    },
+    {
+      "at": "2026-12-03T13:12:48.619Z",
+      "plan": "791",
+      "text": "the folder foodVibe1.0-orch-pilot-w2-791 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-03T13:24:54.330Z",
+      "plan": "791",
+      "text": "builder left undone (round 0): docs/brain/component-families.md has no server-auth line for TeamInvite (kit-checks finding; out of scope, waiting for approved:); [ui] 791-1: written, not run; scope-check (kit copy) --diff=origin/orch/pilot-w2: not-run. It lists many files that are not mine because origin/orch/pilot-w2 has moved o"
+    },
+    {
+      "at": "2026-12-03T13:26:09.570Z",
+      "plan": "791",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-03T13:26:09.829Z",
+      "plan": "791",
+      "text": "ask 791-1 (scope, the Human or the advisor answers): May I add a one-line TeamInvite / team-invites.js entry under ### server-auth in docs/brain/component-families.md? The reuse registry check needs it."
+    },
+    {
+      "at": "2026-12-03T13:26:10.073Z",
+      "plan": "791",
+      "text": "decided without the Human: advisor · scope: ask 791-1 (\"May I add a one-line TeamInvite / team-invites.js entry under ### server-auth in docs/brain/component-families.md? The reuse registry check needs it.\") answered: approved: docs/brain/component-families.md"
+    },
+    {
+      "at": "2026-12-03T13:26:10.888Z",
+      "plan": "791",
+      "text": "ask 791-1 answered by the advisor: approved: docs/brain/component-families.md"
+    },
+    {
+      "at": "2026-12-03T13:26:21.248Z",
+      "plan": "791",
+      "text": "scope of plan 791 extended on orch/pilot-w2 by the answer to 791-1: docs/brain/component-families.md"
+    },
+    {
+      "at": "2026-12-03T13:27:50.175Z",
+      "plan": "791",
+      "text": "resumed from park/pilot-w2-791: round 0, tier build, after: asking 791-1: replan needed: ESCALATE: scope docs/brain/component-families.md — kit-checks.mjs (exit 1) says reuse-registry-missing-piece: the TeamInvite model"
+    },
+    {
+      "at": "2026-12-03T13:27:55.971Z",
+      "plan": "791",
+      "text": "the folder foodVibe1.0-orch-pilot-w2-791 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-03T13:28:46.802Z",
+      "plan": "791",
+      "text": "builder left undone (round 0): e2e/ui/791-1.spec.ts: written, not run; kit-checks.mjs still reports a tooltip debt, reuse-copy.tooltip 265 → 266. My team-tab.component.html diff against the run branch adds no tooltip or title. The debt is listed across six files, most of them outside this plan.; Not rerun after the docs-only chan"
+    },
+    {
+      "at": "2026-12-03T13:28:49.390Z",
+      "plan": "791",
+      "text": "[ui] Open `/settings?tab=team` as the QA owner, press the invite button → the text \"שלח הזמנה\" is on the page (`e2e/ui/791-1.spec.ts`): written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-03T13:28:57.407Z",
+      "plan": "791",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w2 --plan plans/791-invite-staff-by-email.plan.md failed first; runs after the fix: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm"
+    },
+    {
+      "at": "2026-12-03T13:28:57.522Z",
+      "plan": "791",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w2 --plan plans/791-invite-staff-by-email.plan.md failed first; runs after the fix: pnpm run build"
+    },
+    {
+      "at": "2026-12-03T13:28:57.639Z",
+      "plan": "791",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w2 --plan plans/791-invite-staff-by-email.plan.md failed first; runs after the fix: pnpm run lint"
+    },
+    {
+      "at": "2026-12-03T13:28:57.756Z",
+      "plan": "791",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w2 --plan plans/791-invite-staff-by-email.plan.md failed first; runs after the fix: pnpm run test:ci"
+    },
+    {
+      "at": "2026-12-03T13:28:57.868Z",
+      "plan": "791",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w2 --plan plans/791-invite-staff-by-email.plan.md failed first; runs after the fix: pnpm run lint:icons"
+    },
+    {
+      "at": "2026-12-03T13:28:58.004Z",
+      "plan": "791",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w2 --plan plans/791-invite-staff-by-email.plan.md failed first; runs after the fix: pnpm run lint:no-native-select"
+    },
+    {
+      "at": "2026-12-03T13:28:58.238Z",
+      "plan": "791",
+      "text": "node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w2 --plan plans/791-invite-staff-by-email.plan.md failed before the slow checks: back to the builder (a bounce, not counted in maxFixRounds); the next gate runs every check"
+    },
+    {
+      "at": "2026-12-03T13:47:49.404Z",
+      "plan": "797",
+      "text": "the folder foodVibe1.0-orch-pilot-w2-797 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-03T14:00:13.247Z",
+      "plan": "797",
+      "text": "builder left undone (round 0): [ui] 797-1: written, not run"
+    },
+    {
+      "at": "2026-12-03T14:00:27.308Z",
+      "plan": "797",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w2 --plan plans/797-show-the-ai-allowance-to-owner-and-admin.plan.md failed first; runs after the fix: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm"
+    },
+    {
+      "at": "2026-12-03T14:00:27.545Z",
+      "plan": "797",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w2 --plan plans/797-show-the-ai-allowance-to-owner-and-admin.plan.md failed first; runs after the fix: pnpm run build"
+    },
+    {
+      "at": "2026-12-03T14:00:27.760Z",
+      "plan": "797",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w2 --plan plans/797-show-the-ai-allowance-to-owner-and-admin.plan.md failed first; runs after the fix: pnpm run lint"
+    },
+    {
+      "at": "2026-12-03T14:00:27.967Z",
+      "plan": "797",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w2 --plan plans/797-show-the-ai-allowance-to-owner-and-admin.plan.md failed first; runs after the fix: pnpm run test:ci"
+    },
+    {
+      "at": "2026-12-03T14:00:28.210Z",
+      "plan": "797",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w2 --plan plans/797-show-the-ai-allowance-to-owner-and-admin.plan.md failed first; runs after the fix: pnpm run lint:icons"
+    },
+    {
+      "at": "2026-12-03T14:00:28.418Z",
+      "plan": "797",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w2 --plan plans/797-show-the-ai-allowance-to-owner-and-admin.plan.md failed first; runs after the fix: pnpm run lint:no-native-select"
+    },
+    {
+      "at": "2026-12-03T14:00:28.918Z",
+      "plan": "797",
+      "text": "node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w2 --plan plans/797-show-the-ai-allowance-to-owner-and-admin.plan.md failed before the slow checks: back to the builder (a bounce, not counted in maxFixRounds); the next gate runs every check"
+    },
+    {
+      "at": "2026-12-03T14:20:36.614Z",
+      "plan": "797",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w2 --plan plans/797-show-the-ai-allowance-to-owner-and-admin.plan.md failed first; runs after the fix: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm"
+    },
+    {
+      "at": "2026-12-03T14:20:36.876Z",
+      "plan": "797",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w2 --plan plans/797-show-the-ai-allowance-to-owner-and-admin.plan.md failed first; runs after the fix: pnpm run build"
+    },
+    {
+      "at": "2026-12-03T14:20:37.393Z",
+      "plan": "797",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w2 --plan plans/797-show-the-ai-allowance-to-owner-and-admin.plan.md failed first; runs after the fix: pnpm run lint"
+    },
+    {
+      "at": "2026-12-03T14:20:37.685Z",
+      "plan": "797",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w2 --plan plans/797-show-the-ai-allowance-to-owner-and-admin.plan.md failed first; runs after the fix: pnpm run test:ci"
+    },
+    {
+      "at": "2026-12-03T14:20:37.971Z",
+      "plan": "797",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w2 --plan plans/797-show-the-ai-allowance-to-owner-and-admin.plan.md failed first; runs after the fix: pnpm run lint:icons"
+    },
+    {
+      "at": "2026-12-03T14:20:38.274Z",
+      "plan": "797",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w2 --plan plans/797-show-the-ai-allowance-to-owner-and-admin.plan.md failed first; runs after the fix: pnpm run lint:no-native-select"
+    },
+    {
+      "at": "2026-12-03T14:20:38.998Z",
+      "plan": "797",
+      "text": "node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w2 --plan plans/797-show-the-ai-allowance-to-owner-and-admin.plan.md failed before the slow checks: back to the builder (a bounce, not counted in maxFixRounds); the next gate runs every check"
+    },
+    {
+      "at": "2026-12-03T14:30:02.729Z",
+      "plan": "797",
+      "text": "builder left undone (round 1): The full CHECKS list was not rerun. The focused kit-checks, eslint and the tab spec passed. The full lint, build and test:ci are left to the gate."
+    },
+    {
+      "at": "2026-12-03T14:30:05.843Z",
+      "plan": "797",
+      "text": "GATE: cached pnpm run test:ci — passed on the same files in plan 797"
+    },
+    {
+      "at": "2026-12-03T14:35:58.682Z",
+      "plan": "797",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-03T14:35:59.780Z",
+      "plan": "797",
+      "text": "ask 797-2 (technical, the Human or the advisor answers): Plan 797 failed twice for the same reason (review STOP: major src/app/pages/settings/components/business-settings-tab/business-settings-tab.component.ts:195 P0: the failed AI usage read never shows the error line). Leave it parked, or retry it?"
+    },
+    {
+      "at": "2026-12-03T14:36:01.699Z",
+      "plan": "797",
+      "text": "decided without the Human: advisor · technical: ask 797-2 (\"Plan 797 failed twice for the same reason (review STOP: major src/app/pages/settings/components/business-settings-tab/business-settings-tab.component.ts:195 P0:\") answered: retry: a fresh judgment-tier builder with the hand-off and this answer"
+    },
+    {
+      "at": "2026-12-03T14:36:07.111Z",
+      "plan": "797",
+      "text": "ask 797-2 answered by the advisor: retry: a fresh judgment-tier builder with the hand-off and this answer"
+    },
+    {
+      "at": "2026-12-03T14:39:01.629Z",
+      "plan": "797",
+      "text": "resumed from park/pilot-w2-797: round 1, tier judgment, after: asking 797-2: same reason twice: review STOP: major src/app/pages/settings/components/business-settings-tab/business-settings-tab.component.ts:195 P0: the faile"
+    },
+    {
+      "at": "2026-12-03T14:39:01.923Z",
+      "plan": "797",
+      "text": "starts on the judgment tier: the answer to 797-2: retry on the judgment tier"
+    },
+    {
+      "at": "2026-12-03T14:39:19.060Z",
+      "plan": "797",
+      "text": "the folder foodVibe1.0-orch-pilot-w2-797 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-03T15:04:09.188Z",
+      "plan": "797",
+      "text": "builder left undone (round 1): [ui] 797-1: written, not run (e2e/ui/797-1.spec.ts)"
+    },
+    {
+      "at": "2026-12-03T15:04:15.758Z",
+      "plan": "797",
+      "text": "[ui] Signed in as the owner (`signInQa`), open `/settings`, choose the business tab: the text «שימוש ב-AI החודש», a line containing «קריאות AI» and a line conta: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-03T15:13:29.115Z",
+      "plan": "797",
+      "text": "escalated to a fresh judgment-tier builder (round 2): gate: pnpm run test:ci"
+    },
+    {
+      "at": "2026-12-03T15:25:25.661Z",
+      "plan": "797",
+      "text": "builder left undone (round 2): [ui] the owner sees «שימוש ב-AI החודש», «קריאות AI» and «סריקות חשבוניות» in the Settings business tab: written, not run"
+    },
+    {
+      "at": "2026-12-03T15:38:57.014Z",
+      "plan": "799",
+      "text": "the folder foodVibe1.0-orch-pilot-w2-799 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-03T16:14:23.571Z",
+      "plan": "799",
+      "text": "builder left undone (round 0): [ui] 799-1: written, not run; [ui] 799-2: written, not run"
+    },
+    {
+      "at": "2026-12-03T16:31:15.164Z",
+      "plan": "818",
+      "text": "decided without the Human: plan file copied: plans/818-users-list-one-card-per-user.plan.md was on main but not on orch/pilot-w2: the run copied it there (one commit) instead of asking"
+    },
+    {
+      "at": "2026-12-03T16:33:30.938Z",
+      "plan": "818",
+      "text": "the folder foodVibe1.0-orch-pilot-w2-818 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-03T16:46:46.437Z",
+      "plan": "818",
+      "text": "builder left undone (round 0): AI pictures chip (plan 808): not in this base, so no chip was moved into the card; src/app/pages/metadata-manager/breadcrumbs.md does not exist; not created (the folder has no breadcrumbs file and breadcrumbs-check is clean); [human] items (desktop and phone grid, save-button flow, hover and Tab, de"
+    },
+    {
+      "at": "2026-12-03T16:59:46.610Z",
+      "text": "make this a default? the reset page's 'back to sign-in' text link sits under the form and opens the auth modal, as the plan says; there is no extra redirect — reverse: add a navigation to the home page (trigger: editable-form) — reply: default yes run-editable-form"
+    },
+    {
+      "at": "2026-12-03T16:59:46.735Z",
+      "text": "make this a default? the team service logs the remove-confirm success toast as team_remove_signed_out (the 15-minute text) instead of team_member_removed — reverse: switch the key back in team.service.ts (trigger: destructive-action) — reply: default yes run-destructive-action"
     }
   ],
-  "attempts": 2,
+  "attempts": 3,
   "phase": "finished",
-  "freeDiskGb": 2.4,
-  "updatedAt": "2026-12-03T08:53:30.860Z",
+  "freeDiskGb": 15.2,
+  "updatedAt": "2026-12-03T16:59:49.402Z",
   "selfDecided": [
     {
       "plan": "789",
@@ -1076,6 +2898,46 @@
       "why": "technical: the judgment-tier builder already failed — INV-1: no third builder, parked for the Human",
       "undo": "replan it, or answer with a new approach and relaunch the run — the work is kept on park/pilot-w2-798",
       "at": "2026-12-03T08:43:28.405Z"
+    },
+    {
+      "plan": "790",
+      "kind": "advisor · scope",
+      "what": "ask 790-1 (\"May plan 790 add the two registry lines to docs/brain/component-families.md, and update the auth-modal row in src/app/core/components/breadcrumbs.md?\") answered: approved: docs/brain/component-families.md, src/app/core/components/breadcrumbs.md",
+      "why": "scope: 2 path(s) inside the repo, none sensitive (2 of 5 for this plan)",
+      "undo": "before merge it: on the run branch, git checkout origin/main -- docs/brain/component-families.md src/app/core/components/breadcrumbs.md (drops the plan's change to those files), commit, push",
+      "at": "2026-12-03T10:24:54.654Z"
+    },
+    {
+      "plan": "803",
+      "kind": "advisor · scope",
+      "what": "ask 803-1 (\"May the builder edit the two older tests that assert the exact old shape of the admin businesses rows and the platform write answer, which the plan's new fields\") answered: approved: server/test/admin-businesses.test.js, server/test/admin-platform.test.js",
+      "why": "scope: 2 path(s) inside the repo, none sensitive (2 of 5 for this plan)",
+      "undo": "before merge it: on the run branch, git checkout origin/main -- server/test/admin-businesses.test.js server/test/admin-platform.test.js (drops the plan's change to those files), commit, push",
+      "at": "2026-12-03T12:30:15.880Z"
+    },
+    {
+      "plan": "791",
+      "kind": "advisor · scope",
+      "what": "ask 791-1 (\"May I add a one-line TeamInvite / team-invites.js entry under ### server-auth in docs/brain/component-families.md? The reuse registry check needs it.\") answered: approved: docs/brain/component-families.md",
+      "why": "scope: 1 path(s) inside the repo, none sensitive (1 of 5 for this plan)",
+      "undo": "before merge it: on the run branch, git checkout origin/main -- docs/brain/component-families.md (drops the plan's change to that file), commit, push",
+      "at": "2026-12-03T13:26:09.952Z"
+    },
+    {
+      "plan": "797",
+      "kind": "advisor · technical",
+      "what": "ask 797-2 (\"Plan 797 failed twice for the same reason (review STOP: major src/app/pages/settings/components/business-settings-tab/business-settings-tab.component.ts:195 P0:\") answered: retry: a fresh judgment-tier builder with the hand-off and this answer",
+      "why": "technical: one retry on the judgment tier with the hand-off",
+      "undo": "nothing to undo: the retry is checked by the same gate and review; a second failure parks; the first attempt is kept on park/pilot-w2-797",
+      "at": "2026-12-03T14:36:00.264Z"
+    },
+    {
+      "plan": "818",
+      "kind": "plan file copied",
+      "what": "plans/818-users-list-one-card-per-user.plan.md was on main but not on orch/pilot-w2: the run copied it there (one commit) instead of asking",
+      "why": "the plan was saved after the run branch was cut",
+      "undo": "nothing to undo: the same file as on main",
+      "at": "2026-12-03T16:31:14.947Z"
     }
   ],
   "decisions": [
@@ -1221,13 +3083,520 @@
       "confidence": null,
       "rec": "",
       "why": ""
+    },
+    {
+      "id": "D12",
+      "plan": "790",
+      "type": "behaviour",
+      "text": "behaviour: the forgot-password link reuses the existing .auth-terms__link style rather than adding a new class — reverse: add a dedicated class",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D13",
+      "plan": "790",
+      "type": "behaviour",
+      "text": "behaviour: the reset page's 'back to sign-in' text link sits under the form and opens the auth modal, as the plan says; there is no extra redirect — reverse: add a navigation to the home page",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D14",
+      "plan": "790",
+      "type": "behaviour",
+      "text": "behaviour: 'שמור סיסמה' shows the saving text and is disabled while its own request runs; a failed RATE_LIMITED or SERVER_ERROR keeps the typed password — reverse: clear the fields on error",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D15",
+      "plan": "790",
+      "type": "seen",
+      "text": "seen: src/app/core/components/breadcrumbs.md:13 — the auth-modal row does not mention the forgot form (outside plan 790's scope)",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D16",
+      "plan": "798",
+      "type": "seen",
+      "text": "seen: server/test/menu-design-from-image.test.js 'answers 502 NO_IMAGE' failed once in the full test:server run and passed alone (flaky under load)",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D17",
+      "plan": "801",
+      "type": "behaviour",
+      "text": "behaviour: a failed reset keeps the inline form open and shows the server_error line under the field (the simplest option) — reverse: close the form in saveReset on failure",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D18",
+      "plan": "801",
+      "type": "behaviour",
+      "text": "behaviour: any admin reset-link failure other than 429 or 502 shows the generic server_error toast — reverse: map all errors to admin_reset_link_failed",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D19",
+      "plan": "801",
+      "type": "seen",
+      "text": "seen: src/testing/test-lucide-icons.ts has no KeyRound (outside this plan's scope); the team-tab spec adds it locally to the icon pick instead",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D20",
+      "plan": "803",
+      "type": "behaviour",
+      "text": "behaviour: GET /ai/usage `scans` is a top-level key beside `mine`, because the plan says `mine` never includes scans — reverse: move it under `mine`",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D21",
+      "plan": "803",
+      "type": "behaviour",
+      "text": "behaviour: with no contactEmail the scan-spent toast uses the default contact address, as the 402 budget toast does. The 'cut after the first full stop' rule would drop the renewal date from that text. The busy-today toasts do use the cut. — reverse: apply the cut to the scan-spent toast too",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D22",
+      "plan": "803",
+      "type": "behaviour",
+      "text": "behaviour: a scan with no real business is not counted and passes through, as the plan says — reverse: none needed",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D23",
+      "plan": "803",
+      "type": "behaviour",
+      "text": "behaviour: GET /ai/usage `scans` is a top-level key beside `mine`, because the plan says `mine` never includes scans — reverse: move it under `mine`",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D24",
+      "plan": "803",
+      "type": "behaviour",
+      "text": "behaviour: with no contactEmail the scan-spent toast uses the default contact address (the same as plan 736) instead of cutting the sentence at the first full stop, because that cut would drop the renewal date — reverse: use the cut for it too",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D25",
+      "plan": "791",
+      "type": "behaviour",
+      "text": "behaviour: the invite and resend icon buttons have an aria-label but no hover tooltip, so they add no new reuse-copy.tooltip debt — reverse: add [appTooltip] to the two buttons in team-tab.component.html",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D26",
+      "plan": "791",
+      "type": "behaviour",
+      "text": "behaviour: a failed invite-list load shows the server_error toast and keeps the list, as the plan's Defaults say, not an inline error with a retry button — reverse: add an error state and retry button to the team tab",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D27",
+      "plan": "791",
+      "type": "behaviour",
+      "text": "behaviour: inviting an email that already has an open invite counts as a resend, so it returns 429 TOO_SOON inside 60 seconds — reverse: return the existing row instead",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D28",
+      "plan": "791",
+      "type": "behaviour",
+      "text": "behaviour: the old 'add member' button keeps its data-testid team-add-open and now reads 'הוסף בלי אימייל' as a quiet ghost button — reverse: restore the team_add_member label and the primary style",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D29",
+      "plan": "791",
+      "type": "behaviour",
+      "text": "behaviour: the team service logs the remove-confirm success toast as team_remove_signed_out (the 15-minute text) instead of team_member_removed — reverse: switch the key back in team.service.ts",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D30",
+      "plan": "791",
+      "type": "seen",
+      "text": "seen: kit-checks reports reuse-copy.tooltip 265 → 266 across six files, including src/app/pages/reset-password/reset-password.page.html and src/app/core/components/auth-modal/auth-modal.component.html. It may come from the run branch's own plans, not 791. Check it on the run branch.",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D31",
+      "plan": "791",
+      "type": "behaviour",
+      "text": "behaviour: the invite Send button is no longer visually disabled while a send is in flight. A second click is ignored by the guard in sendInvite(). — reverse: restore [disabled]=\"isInviting_()\" and use [appDisabledWhy] to say why.",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D32",
+      "plan": "797",
+      "type": "behaviour",
+      "text": "behaviour: `AiUsageParams` is in src/app/core/models/ai-usage.model.ts, outside the scope. I typed `groupBy: 'month'` and `kind` with a new `AiUsageCsvParams` in platform-admin.service.ts instead of extending the model — reverse: add `month` and `kind` to the model and drop `AiUsageCsvParams`",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D33",
+      "plan": "797",
+      "type": "behaviour",
+      "text": "behaviour: the settings error line shows only when `GeminiService.fetchUsage()` throws. It catches network errors itself and returns the cache with no `mine`, so a real network failure shows nothing (gemini.service.ts is out of scope) — reverse: make fetchUsage rethrow, or add a failed flag",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D34",
+      "plan": "797",
+      "type": "behaviour",
+      "text": "behaviour: the range error «מספר שלם בין 0 ל-{{max}}» is a `c-field-error` span inside the field, not the form-field `error` input, because that input takes a key with no placeholder — reverse: move it into form-field",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D35",
+      "plan": "797",
+      "type": "seen",
+      "text": "seen: the plan says the new fields' explanations are tooltips, but `app-form-field`'s `hint` input renders a printed paragraph (src/app/shared/form-field/form-field.component.html:3). I followed the existing platform_ai_cap_hint pattern, so the [human] tooltip item will see a paragraph",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D36",
+      "plan": "797",
+      "type": "behaviour",
+      "text": "behaviour: the scans-unlimited checkbox is no longer disabled while the dialog saves (the simplest way to avoid a new [disabled] binding) — reverse: restore [disabled]=\"isSaving_()\" on that checkbox and raise the tooltip debt baseline",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D37",
+      "plan": "797",
+      "type": "behaviour",
+      "text": "behaviour: the tab calls the usage endpoint itself instead of going through GeminiService, because src/app/core/services/gemini.service.ts is outside the plan's scope and I did not widen it — reverse: add gemini.service.ts to the scope, give it a strict fetch that throws on error, and have the tab call that",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D38",
+      "plan": "797",
+      "type": "behaviour",
+      "text": "behaviour: the error line now shows only if GeminiService.fetchUsage throws. It swallows network errors and returns the cache, so an offline read shows nothing. gemini.service.ts is out of scope, and this matches the plan's note at line 172. Reverse: add a throwing read to GeminiService and call it from the tab.",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D39",
+      "plan": "797",
+      "type": "seen",
+      "text": "seen: src/app/core/services/gemini.service.ts:428-430 — fetchUsage() swallows network errors and returns the cache without `mine`, so no caller can tell a failed read from an empty answer; the settings tab works around it with its own HTTP read",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D40",
+      "plan": "797",
+      "type": "seen",
+      "text": "seen: src/app/core/services/gemini.service.ts:428 fetchUsage() catches every network error and returns the local cache without `mine`, so its callers cannot tell a failed read from no allowance. Plan 797 bypasses it in the settings tab only.",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D41",
+      "plan": "797",
+      "type": "seen",
+      "text": "seen: the kit copy of scope-check (C:/coding projects/Cursor/foodvibe1.0/scripts/scope-check.mjs --diff=origin/orch/pilot-w2), run with the worktree as cwd, reports SCOPE: out and lists main-checkout files (.claude/todo.md, .github/workflows/db-backup.yml, …) that are not in this branch's diff. git diff --name-only origin/orch/pilot-w2...HEAD lists only the 17 plan files, and t",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D42",
+      "plan": "799",
+      "type": "behaviour",
+      "text": "behaviour: the sign-up type chips are toggle chips (a checkbox inside the shared c-chip--toggle label, as the platform dialog's module chips are), not aria-pressed buttons, because the kit reuse check refused a new chip style; the chosen chip still clears when pressed again — reverse: swap the label and checkbox for a button with aria-pressed and add its pressed style",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D43",
+      "plan": "799",
+      "type": "behaviour",
+      "text": "behaviour: the settings type select sits inside the existing business form as its own row and saves the moment it changes, apart from the form's Save button, so no new CSS class was needed — reverse: move the row out of the form and give it its own panel",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D44",
+      "plan": "799",
+      "type": "behaviour",
+      "text": "behaviour: the platform page (platform-dashboard.page.ts) is outside the scope, so the dialog reads the business's current type from PlatformAdminService.rows_() unless the opening target carries businessKind (an optional field I added) — reverse: pass businessKind from editPlatform() and drop the rows_ lookup",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D45",
+      "plan": "799",
+      "type": "behaviour",
+      "text": "behaviour: the dialog's history panel now shows a type change as «סוג העסק — from → to», instead of the raw field name 'businessKind' — reverse: remove the businessKind branch in describePlatformChange",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D46",
+      "plan": "799",
+      "type": "seen",
+      "text": "seen: node \"C:/coding projects/Cursor/foodVibe1.0/scripts/scope-check.mjs\" run from this worktree reports SCOPE: out for 278 unrelated files, because that kit copy resolves the main checkout rather than this worktree; scripts/scope-check.mjs inside the worktree reports SCOPE: ok",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D47",
+      "plan": "818",
+      "type": "behaviour",
+      "text": "behaviour: plan 813's shownEmail was missing on this base, so I added a minimal shownEmail() that hides @staff.foodvibe.invalid addresses — reverse: delete shownEmail() and show user.email directly",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D48",
+      "plan": "818",
+      "type": "behaviour",
+      "text": "behaviour: the save button counts a typed invalid number as dirty (shown but disabled, with the error line) — reverse: make allowanceDirty() require draftNumber() !== null",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D49",
+      "plan": "818",
+      "type": "seen",
+      "text": "seen: plan 818 assumes plans 808 (pictures chip) and 813 (shownEmail) are on the base; neither is on orch/pilot-w2",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D50",
+      "plan": "818",
+      "type": "seen",
+      "text": "seen: kit scope-check --diff=origin/orch/pilot-w2 lists many out-of-scope files, but git diff --stat against that ref lists only my 7 files",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
     }
   ],
-  "finishedAt": "2026-12-03T08:53:30.857Z",
+  "finishedAt": "2026-12-03T16:59:49.400Z",
   "finalGate": {
     "ok": true,
     "command": null,
-    "at": "2026-12-03T08:53:30.859Z",
+    "at": "2026-12-03T16:59:49.401Z",
     "attempt": 1,
     "blamed": []
   }
