@@ -202,6 +202,11 @@
     min-width: 0;
   }
 
+  // Plan 825: a lone message (empty, error, loading) sits in the middle of the list area on both axes.
+  :host ::ng-deep .table-body:not(.table-body--cards):has(> [data-list-message]:only-child) {
+    place-content: center stretch;
+  }
+
   // Plan 824: a name cell is one line with an ellipsis (the cell's tooltip carries the full name).
   :host ::ng-deep .table-body .col-name {
     display: block;
