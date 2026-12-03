@@ -411,3 +411,16 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 
 - [ ] A1: Open the supplier popup above its button and hide its tooltip while the list is open
 - [ ] A2: Price menu orders at real supplier prices only, with no average option
+
+### Plan 816 — Every scrolling block uses the app arrows instead of the browser scroll bar
+
+- [ ] A1: Move the popups' inner scrollers onto the app arrows
+- [ ] A2: Move the page and panel scrollers onto the app arrows
+- [ ] A3: Prove it and lower the debt count
+
+### Plan 817 — Style QA wave: underlined tab labels, mixed field looks, clipped lists, small tap targets and an honest colour check
+
+- [ ] A1: Make the colour check honest and map the missing pages
+- [ ] A2: Remove link underlines from tabs and give every form one field look
+- [ ] A3: Stop lists clipping, cut text without ellipsis and too-small tap targets
+- [ ] A4: Fix the back button, the recipe header gap and the cook view's light footer
