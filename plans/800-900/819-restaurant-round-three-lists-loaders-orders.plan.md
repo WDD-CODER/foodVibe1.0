@@ -1,6 +1,6 @@
 # Plan 819 — Restaurant validation round three: real lists, request cards, centred loaders, one search box, bookings link and steady supplier orders
 
-Status: draft
+Status: done
 Depends-on: 812, 816
 Snapshot: 342d3dc4
 

@@ -269,15 +269,6 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A3: Prove in the running app that a reload during an outage shows the load error, not the sign-in dialog
 - [ ] A4: Note the trap for future work
 
-### Plan 786 — Every remaining browser hint shows in the app's shared tooltip
-
-- [ ] A1: Move the menu design, designer and preview hints onto the shared tooltip
-- [ ] A2: Move the restaurant menu, sales and monthly plan hints onto the shared tooltip
-- [ ] A3: Move the recipe, recipe book and cook view hints onto the shared tooltip
-- [ ] A4: Move the metadata and platform hints onto the shared tooltip
-- [ ] A5: Move the menu editor, events, menu library and remaining shared hints onto the shared tooltip
-- [ ] A6: Lower the debt baseline and close the gap in the house rule
-
 ### Plan 789 — Email sending and password reset (server)
 
 - [ ] A1: One mail service so every email the product sends goes through the same code
@@ -361,38 +352,9 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 
 - [ ] A1: Hold a short design round with Dandan and rewrite this plan with its real sub-tasks
 
-### Plan 812 — Restaurant style wave fixes: real list containers, one shared counter, search focus rings, borders, popovers and drag on every screen
-
-- [ ] A1: Put the requests, inbox, settings, dashboard and menu library lists into the shared list container
-- [ ] A2: Use the one shared counter in bookings and on the guest booking page
-- [ ] A3: Move search focus rings to the input wrapper and remove the stray borders
-- [ ] A4: Give the trash history popup one title and restore the forms' phone and tablet layout
-- [ ] A5: Make the export preview's cost chip popup open at its normal size beside the chip
-- [ ] A6: Let ingredients be dragged on tablet and phone
-
-### Plan 816 — Every scrolling block uses the app arrows instead of the browser scroll bar
-
-- [ ] A1: Move the popups' inner scrollers onto the app arrows
-- [ ] A2: Move the page and panel scrollers onto the app arrows
-- [ ] A3: Prove it and lower the debt count
-
 ### Plan 817 — Style QA wave: underlined tab labels, mixed field looks, clipped lists, small tap targets and an honest colour check
 
 - [ ] A1: Make the colour check honest and map the missing pages
 - [ ] A2: Remove link underlines from tabs and give every form one field look
 - [ ] A3: Stop lists clipping, cut text without ellipsis and too-small tap targets
 - [ ] A4: Fix the back button, the recipe header gap and the cook view's light footer
-
-### Plan 819 — Restaurant validation round three: real lists, request cards, centred loaders, one search box, bookings link and steady supplier orders
-
-- [ ] A1: Put the inbox, the team list and the dashboard activity in real lists, and give requests their cards back
-- [ ] A2: Centre every loader in the area that is loading and give the recipe book the inventory search box
-- [ ] A3: Make each business's booking link open its own page that takes bookings
-- [ ] A4: Price each supplier order by its own supplier and keep its rows and supplier button steady
-
-### Plan 820 — Restaurant validation round four: a clear activity list, packed order cards, clear supplier hints and the page loader inside the page
-
-- [ ] A1: Give every team row one height and rebuild the recent activity as a clear list with styled change details
-- [ ] A2: Show two clear prices in the cheaper-supplier hint and pack the order cards with their buttons at the bottom
-- [ ] A3: Keep the header while a page loads and put the loader only in the area that is loading
-- [ ] A4: Make the booking page counter look and work like the shared counter

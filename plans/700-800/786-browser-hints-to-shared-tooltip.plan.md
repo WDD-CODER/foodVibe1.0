@@ -1,6 +1,6 @@
 # Plan 786 — Every remaining browser hint shows in the app's shared tooltip
 
-Status: draft
+Status: done
 Depends-on: 785
 Snapshot: b5e486f0
 
