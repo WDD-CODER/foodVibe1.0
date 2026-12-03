@@ -74,6 +74,9 @@ src/app/pages/equipment/**
 src/app/pages/inventory/**
 src/app/pages/recipe-builder/components/recipe-header/**
 src/app/pages/cook-view/**
+src/app/pages/recipe-builder/recipe-builder.page.scss
+src/app/pages/recipe-builder/recipe-builder.page.html
+src/app/pages/venues/components/venue-detail/**
 scripts/styleqa/**
 scripts/test/styleqa-colour-token.test.mjs
 docs/qa/styleqa-pages.json
@@ -199,5 +202,12 @@ the old small size (e.g. `list-row-checkbox.component.spec.ts:36`) to the new �
 
 ## Execution Notes
 - origin: overnight style QA (approved 2026-12-02: "a full style check, and its findings become the next wave").
+- replan 2 (Planner 2026-12-03, after the round-2 ESCALATE scope): the empty pill field is the empty
+  `.logistics-chips-wrap` (`recipe-builder.page.html:393`), not the equipment/inventory header — hide it when it has no
+  chips; the V7 back button is `venue-detail.component.html:4` (`c-btn-ghost--sm`) — give it the pill look of its
+  neighbours. Both paths added to the scope. The L3 (page-header) and L4 (tags icon) hits were measured on a 1 px
+  visually-hidden label and on SVG paths inside a ≥24 px control: false findings — fixing the probe so it skips them
+  (sr-only text, SVG shapes, small boxes inside a ≥24 px control) counts as done for those two P0 items; say so in the
+  sub-task note.
 - review (Architect + PM, Planner 2026-12-03): shared pieces first; the check is fixed before trusting its 559 colour
   findings. open: none.
