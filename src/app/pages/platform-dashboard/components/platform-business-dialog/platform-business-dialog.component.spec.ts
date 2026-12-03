@@ -64,7 +64,12 @@ describe('PlatformBusinessDialogComponent (plan 620)', () => {
       modules: ['events', 'event_logistics', 'frontdesk', 'ai_create'],
       aiPrivate: false,
       aiMonthlyTokenCap: 500,
-      aiTokensThisMonth: 40
+      aiTokensThisMonth: 40,
+      aiMonthlyCalls: null,
+      aiCallsThisMonth: 7,
+      aiMonthlyScans: null,
+      aiScansThisMonth: 3,
+      aiScanTokensThisMonth: 120
     })
     fixture = TestBed.createComponent(PlatformBusinessDialogComponent)
     fixture.detectChanges()
@@ -75,6 +80,11 @@ describe('PlatformBusinessDialogComponent (plan 620)', () => {
   const api = (): {
     toggleModule(key: string, on: boolean): void
     cap_: { set(v: string): void }
+    calls_: { set(v: string): void }
+    scans_: { set(v: string): void }
+    scansUnlimited_: { set(v: boolean): void }
+    callsInvalid_(): boolean
+    scansInvalid_(): boolean
     private_: { set(v: boolean): void }
     reason_: { set(v: string): void }
     reasonError_(): string | null
@@ -143,6 +153,83 @@ describe('PlatformBusinessDialogComponent (plan 620)', () => {
     await api().save()
     expect(api().capInvalid_()).toBeTrue()
     expect(update).not.toHaveBeenCalled()
+  })
+
+  describe('monthly AI calls and invoice scans (plan 797)', () => {
+    it("shows this month's use and starts with scans unlimited and calls empty", () => {
+      setup()
+      expect((el.querySelector('[data-testid="biz-scans-unlimited"]') as HTMLInputElement).checked).toBeTrue()
+      expect((el.querySelector('[data-testid="biz-scans"]') as HTMLInputElement).disabled).toBeTrue()
+      expect((el.querySelector('[data-testid="biz-calls"]') as HTMLInputElement).value).toBe('')
+      expect(el.querySelector('[data-testid="biz-calls-used"]')?.textContent).toContain('platform_ai_calls_used')
+      expect(el.querySelector('[data-testid="biz-scans-used"]')?.textContent).toContain('platform_ai_scans_used')
+    })
+
+    it('sends a valid number of calls', async () => {
+      setup()
+      api().calls_.set('2')
+      api().reason_.set('pilot')
+      await api().save()
+      expect(update).toHaveBeenCalledOnceWith('b1', { aiMonthlyCalls: 2, reason: 'pilot' })
+    })
+
+    it('rejects a negative, fractional, text or too large number of calls and sends nothing', async () => {
+      setup()
+      api().reason_.set('pilot')
+      for (const bad of ['-1', '1.5', 'abc', '100001']) {
+        api().calls_.set(bad)
+        await api().save()
+        expect(api().callsInvalid_()).toBeTrue()
+      }
+      expect(update).not.toHaveBeenCalled()
+    })
+
+    it('sends a limited scan number, then unlimited again as null', async () => {
+      setup()
+      api().scansUnlimited_.set(false)
+      api().scans_.set('1')
+      api().reason_.set('limit')
+      await api().save()
+      expect(update).toHaveBeenCalledOnceWith('b1', { aiMonthlyScans: 1, reason: 'limit' })
+    })
+
+    it('unlimited to a number and back to unlimited changes nothing to send', async () => {
+      setup()
+      api().scansUnlimited_.set(false)
+      api().scans_.set('5')
+      api().scansUnlimited_.set(true)
+      api().reason_.set('back')
+      await api().save()
+      expect(update).not.toHaveBeenCalled()
+    })
+
+    it('unticking unlimited with an empty number is invalid', async () => {
+      setup()
+      api().scansUnlimited_.set(false)
+      api().reason_.set('x')
+      await api().save()
+      expect(api().scansInvalid_()).toBeTrue()
+      expect(update).not.toHaveBeenCalled()
+    })
+
+    it('a scan number above 1000000 is invalid', async () => {
+      setup()
+      api().scansUnlimited_.set(false)
+      api().scans_.set('1000001')
+      api().reason_.set('x')
+      await api().save()
+      expect(update).not.toHaveBeenCalled()
+    })
+
+    it('a failed save keeps the dialog open with a toast', async () => {
+      setup()
+      update.and.rejectWith(new HttpErrorResponse({ status: 500 }))
+      api().calls_.set('3')
+      api().reason_.set('xyz')
+      await api().save()
+      expect(errors).toEqual(['save_failed'])
+      expect(service.isOpen_()).toBeTrue()
+    })
   })
 
   it('marks the reason field on a 400 and stays open', async () => {

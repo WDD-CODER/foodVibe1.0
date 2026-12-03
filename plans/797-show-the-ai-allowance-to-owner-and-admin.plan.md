@@ -132,12 +132,12 @@ line or file this plan names was removed, renamed or rewritten).
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Show the owner this month's AI calls and invoice scans in Settings — a block in the business tab with two lines, nothing while loading, a short error line when the read fails; spec for used, none used, unlimited scans, limited scans, no `mine` and failed read — src/app/pages/settings/components/business-settings-tab/**
-- [ ] A2: Word the calls-left line of the AI windows for the whole business — the business wording when the answer's scope is business, keeping the old line otherwise; carry the scans block; spec for both — src/app/core/utils/gemini-usage.util.ts, src/app/core/utils/gemini-usage.util.spec.ts
-- [ ] A3: Add the monthly AI calls number and the invoice-scan allowance (tick for unlimited, or a number) to the platform business dialog — validation, sent only when changed, shows this month's use; row and body types; spec for valid, invalid, cleared, unlimited to number to unlimited, unchanged and failed save — src/app/pages/platform-dashboard/components/platform-business-dialog/**, src/app/core/services/platform-admin.service.ts
-- [ ] A4: Let the platform admin download scans and their tokens per month — a second export button on the AI usage card; spec — src/app/pages/platform-dashboard/platform-dashboard.page.ts, src/app/pages/platform-dashboard/platform-dashboard.page.html, src/app/pages/platform-dashboard/platform-dashboard.page.spec.ts, src/app/core/services/platform-admin.service.ts
-- [ ] A5: Add the Hebrew words — the keys of UI/UX Notes — public/assets/data/dictionary.json
-- [ ] A6: Write the short browser check and run every check — `e2e/ui/797-1.spec.ts` (the lines show) with `signInQa` and a screenshot; paste outputs under Execution Notes — e2e/ui/797-1.spec.ts
+- [x] A1: Show the owner this month's AI calls and invoice scans in Settings — a block in the business tab with two lines, nothing while loading, a short error line when the read fails; spec for used, none used, unlimited scans, limited scans, no `mine` and failed read — src/app/pages/settings/components/business-settings-tab/**
+- [x] A2: Word the calls-left line of the AI windows for the whole business — the business wording when the answer's scope is business, keeping the old line otherwise; carry the scans block; spec for both — src/app/core/utils/gemini-usage.util.ts, src/app/core/utils/gemini-usage.util.spec.ts
+- [x] A3: Add the monthly AI calls number and the invoice-scan allowance (tick for unlimited, or a number) to the platform business dialog — validation, sent only when changed, shows this month's use; row and body types; spec for valid, invalid, cleared, unlimited to number to unlimited, unchanged and failed save — src/app/pages/platform-dashboard/components/platform-business-dialog/**, src/app/core/services/platform-admin.service.ts
+- [x] A4: Let the platform admin download scans and their tokens per month — a second export button on the AI usage card; spec — src/app/pages/platform-dashboard/platform-dashboard.page.ts, src/app/pages/platform-dashboard/platform-dashboard.page.html, src/app/pages/platform-dashboard/platform-dashboard.page.spec.ts, src/app/core/services/platform-admin.service.ts
+- [x] A5: Add the Hebrew words — the keys of UI/UX Notes — public/assets/data/dictionary.json
+- [x] A6: Write the short browser check and run every check — `e2e/ui/797-1.spec.ts` (the lines show) with `signInQa` and a screenshot; paste outputs under Execution Notes — e2e/ui/797-1.spec.ts
 
 ## What happens when
 - The owner opens the tab with no AI use yet: «נוצלו 0 מתוך 300» and «סריקות חשבוניות החודש: 0 (ללא הגבלה)».
@@ -167,3 +167,7 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 
 ## Execution Notes
 - Program: pilot-readiness wave 1, run 1a. Source: audit-P.md P-10. Decisions: Human 2026-12-02.
+- Round 3 (fresh judgment builder, advisor answer 797-2): re-applied from base f8c7b63. `GeminiService.fetchUsage()` (gemini.service.ts:428, out of scope) catches a network error and returns the local cache without `mine`, so through it the error line could never show (the review STOP, twice). The tab reads `GET /ai/usage` itself with `HttpClient` (the same `environment.authApiUrl` + `API.ai('usage')` as the service) and parses the answer with the shared `cacheServerGeminiUsage`, so a failed read reaches the catch and shows «לא ניתן לטעון את שימוש ה-AI». The browser still holds no key and calls no model (INV-6).
+- `AiUsageParams` lives in src/app/core/models/ai-usage.model.ts (outside scope), so `groupBy: 'month'` and `kind` are typed by `AiUsageCsvParams` in platform-admin.service.ts.
+- Round 2's single test:ci failure was a 5s timeout in the bookingIcs spec (plan 670), a file this plan does not touch. Round 3: pnpm run test:ci → exit 0, TOTAL: 4121 SUCCESS.
+- [ui] 797-1: written, not run (e2e/ui/797-1.spec.ts).

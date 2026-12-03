@@ -27,6 +27,18 @@ export interface GeminiUserAllowance {
   used: number
   remaining: number
   unlimited: boolean
+  /** Plan 796: `business` when the numbers are the whole business's month; absent = the user's own lifetime. */
+  scope?: 'business'
+  /** Plan 796: first day of the next month (`YYYY-MM-DD`), for a business allowance. */
+  renewsOn?: string
+}
+
+/** Plan 803: this month's invoice scans of the business; `null` allowance / remaining = unlimited. */
+export interface GeminiScanAllowance {
+  used: number
+  allowance: number | null
+  remaining: number | null
+  renewsOn?: string
 }
 
 export interface GeminiUsage {
@@ -38,6 +50,8 @@ export interface GeminiUsage {
   models: GeminiModelStatus[]
   /** Plan 736: only with a token; never written to the shared local cache. */
   mine?: GeminiUserAllowance
+  /** Plan 803: the business's invoice-scan month, beside `mine`. */
+  scans?: GeminiScanAllowance
 }
 
 export type GeminiUsageStatus = 'ok' | 'warning' | 'danger'
@@ -127,14 +141,34 @@ export function cacheServerGeminiUsage(data: Partial<GeminiUsage>): GeminiUsage 
   }
   setGeminiUsageCache(usage) // update local cache with server truth
   const mine = readMine(data.mine)
-  return mine ? { ...usage, mine } : usage
+  const scans = readScans(data.scans)
+  return { ...usage, ...(mine ? { mine } : {}), ...(scans ? { scans } : {}) }
+}
+
+function readScans(raw: unknown): GeminiScanAllowance | null {
+  if (typeof raw !== 'object' || raw === null) return null
+  const s = raw as Record<string, unknown>
+  if (typeof s['used'] !== 'number') return null
+  return {
+    used: s['used'],
+    allowance: typeof s['allowance'] === 'number' ? s['allowance'] : null,
+    remaining: typeof s['remaining'] === 'number' ? s['remaining'] : null,
+    ...(typeof s['renewsOn'] === 'string' ? { renewsOn: s['renewsOn'] } : {})
+  }
 }
 
 function readMine(raw: unknown): GeminiUserAllowance | null {
   if (typeof raw !== 'object' || raw === null) return null
   const m = raw as Partial<Record<keyof GeminiUserAllowance, unknown>>
   if (typeof m.allowance !== 'number' || typeof m.used !== 'number' || typeof m.remaining !== 'number') return null
-  return { allowance: m.allowance, used: m.used, remaining: m.remaining, unlimited: m.unlimited === true }
+  return {
+    allowance: m.allowance,
+    used: m.used,
+    remaining: m.remaining,
+    unlimited: m.unlimited === true,
+    ...(m.scope === 'business' ? { scope: 'business' as const } : {}),
+    ...(typeof m.renewsOn === 'string' ? { renewsOn: m.renewsOn } : {})
+  }
 }
 
 /**
@@ -146,7 +180,7 @@ export function aiCallsLeftLine(usage: GeminiUsage, translator: { translate(key:
   if (!mine) return ''
   if (mine.unlimited) return translator.translate('ai_calls_unlimited')
   return translator
-    .translate('ai_calls_left')
+    .translate(mine.scope === 'business' ? 'ai_calls_left_business' : 'ai_calls_left')
     .replace('{{left}}', String(mine.remaining))
     .replace('{{total}}', String(mine.allowance))
 }

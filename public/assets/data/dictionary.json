@@ -3807,6 +3807,21 @@
     "team_invite_email_taken": "האימייל הזה כבר רשום במערכת",
     "team_invite_too_many": "יש יותר מדי הזמנות פתוחות. בטל הזמנה ישנה ונסה שוב",
     "team_invite_too_soon": "ההזמנה נשלחה הרגע. נסה שוב בעוד דקה",
-    "team_remove_signed_out": "חבר הצוות הוסר ויצא מכל המכשירים. מכשיר פתוח יכול לעבוד עד 15 דקות"
+    "team_remove_signed_out": "חבר הצוות הוסר ויצא מכל המכשירים. מכשיר פתוח יכול לעבוד עד 15 דקות",
+    "settings_ai_title": "שימוש ב-AI החודש",
+    "settings_ai_line": "נוצלו {{used}} מתוך {{total}} קריאות AI · מתחדש ב-{{date}}",
+    "settings_ai_scans_unlimited": "סריקות חשבוניות החודש: {{used}} (ללא הגבלה)",
+    "settings_ai_scans_limited": "סריקות חשבוניות החודש: {{used}} מתוך {{total}}",
+    "settings_ai_load_failed": "לא ניתן לטעון את שימוש ה-AI",
+    "ai_calls_left_business": "נשארו לעסק {{left}} מתוך {{total}} קריאות AI החודש",
+    "platform_ai_calls": "קריאות AI בחודש",
+    "platform_ai_calls_hint": "ריק = ברירת המחדל (300). נספרת קריאה על כל בקשה שהצליחה. מתחדש ב-1 בכל חודש. סריקות חשבוניות לא נספרות כאן.",
+    "platform_ai_calls_used": "נוצלו {{used}} החודש",
+    "platform_ai_scans": "סריקות חשבוניות בחודש",
+    "platform_ai_scans_unlimited": "ללא הגבלה",
+    "platform_ai_scans_hint": "ללא הגבלה = בלי תקרה. מספר = מכסה חודשית נפרדת מקריאות ה-AI. אפשר לשנות בכל עת.",
+    "platform_ai_scans_used": "נסרקו {{used}} החודש · {{tokens}} טוקנים",
+    "platform_ai_range_invalid": "מספר שלם בין 0 ל-{{max}}",
+    "platform_ai_export_scans": "ייצוא סריקות לפי חודש"
   }
 }

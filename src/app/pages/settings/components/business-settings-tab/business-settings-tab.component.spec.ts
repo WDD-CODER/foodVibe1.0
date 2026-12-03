@@ -3,6 +3,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { LucideAngularModule } from 'lucide-angular'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
 import { BusinessService } from '@services/business.service'
+import { HttpClient } from '@angular/common/http'
+import { from } from 'rxjs'
 import { LoggingService } from '@services/logging.service'
 import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
@@ -33,8 +35,27 @@ describe('BusinessSettingsTabComponent', () => {
   let business_: ReturnType<typeof signal<Business | null>>
   let updateSettings: jasmine.Spy
   let userMsg: jasmine.SpyObj<UserMsgService>
+  let fetchUsage: jasmine.Spy
+  const AI_TEXTS: Record<string, string> = {
+    settings_ai_line: 'נוצלו {{used}} מתוך {{total}} קריאות AI · מתחדש ב-{{date}}',
+    settings_ai_scans_unlimited: 'סריקות חשבוניות החודש: {{used}} (ללא הגבלה)',
+    settings_ai_scans_limited: 'סריקות חשבוניות החודש: {{used}} מתוך {{total}}'
+  }
+  const MINE = { allowance: 300, used: 0, remaining: 300, unlimited: false, scope: 'business', renewsOn: '2026-12-01' }
+  const usage = (extra: object) => ({
+    date: '2026-11-20',
+    count: 0,
+    budget: 0,
+    used: 0,
+    remaining: 0,
+    models: [],
+    ...extra
+  })
 
   beforeEach(() => {
+    fetchUsage = jasmine
+      .createSpy('fetchUsage')
+      .and.resolveTo(usage({ mine: MINE, scans: { used: 0, allowance: null, remaining: null } }))
     business_ = signal<Business | null>(BUSINESS)
     updateSettings = jasmine.createSpy('updateSettings').and.callFake(async (settings: Business['settings']) => {
       business_.update((business) => (business ? { ...business, settings } : business))
@@ -46,11 +67,66 @@ describe('BusinessSettingsTabComponent', () => {
         { provide: BusinessService, useValue: { business_: business_.asReadonly(), updateSettings } },
         { provide: UserMsgService, useValue: userMsg },
         { provide: LoggingService, useValue: jasmine.createSpyObj<LoggingService>('LoggingService', ['warn']) },
-        { provide: TranslationService, useValue: { translate: (key: string) => key } }
+        { provide: HttpClient, useValue: { get: () => from(fetchUsage()) } },
+        { provide: TranslationService, useValue: { translate: (key: string) => AI_TEXTS[key] ?? key } }
       ]
     })
+  })
+
+  /** Creates the tab and waits for the AI usage read. Most tests call this through `create()`. */
+  async function create(): Promise<void> {
     fixture = TestBed.createComponent(BusinessSettingsTabComponent)
     fixture.detectChanges()
+    await fixture.whenStable()
+    fixture.detectChanges()
+  }
+  beforeEach(async () => create())
+
+  const text = (id: string) => el().querySelector(`[data-testid="${id}"]`)?.textContent?.trim()
+
+  describe("this month's AI use (plan 797)", () => {
+    async function recreate(): Promise<void> {
+      fixture.destroy()
+      await create()
+    }
+
+    it('shows used, total and the renewal date, and unlimited scans', () => {
+      expect(text('settings-ai-calls')).toBe('נוצלו 0 מתוך 300 קריאות AI · מתחדש ב-01/12')
+      expect(text('settings-ai-scans')).toBe('סריקות חשבוניות החודש: 0 (ללא הגבלה)')
+    })
+
+    it('shows a used count', async () => {
+      fetchUsage.and.resolveTo(
+        usage({ mine: { ...MINE, used: 1, remaining: 299 }, scans: { used: 1, allowance: null, remaining: null } })
+      )
+      await recreate()
+      expect(text('settings-ai-calls')).toContain('נוצלו 1 מתוך 300')
+      expect(text('settings-ai-scans')).toBe('סריקות חשבוניות החודש: 1 (ללא הגבלה)')
+    })
+
+    it('shows limited scans as used of total', async () => {
+      fetchUsage.and.resolveTo(usage({ mine: MINE, scans: { used: 0, allowance: 1, remaining: 1 } }))
+      await recreate()
+      expect(text('settings-ai-scans')).toBe('סריקות חשבוניות החודש: 0 מתוך 1')
+    })
+
+    it('shows nothing without mine and nothing before the read ends', async () => {
+      fetchUsage.and.resolveTo(usage({}))
+      await recreate()
+      expect(el().querySelector('[data-testid="settings-ai-usage"]')).toBeNull()
+      expect(el().querySelector('[data-testid="settings-ai-failed"]')).toBeNull()
+      fixture.destroy()
+      fixture = TestBed.createComponent(BusinessSettingsTabComponent)
+      fixture.detectChanges()
+      expect(el().querySelector('[data-testid="settings-ai-usage"]')).toBeNull()
+    })
+
+    it('shows a short error line when the read fails and the form stays usable', async () => {
+      fetchUsage.and.rejectWith(new Error('offline'))
+      await recreate()
+      expect(text('settings-ai-failed')).toBe('settings_ai_load_failed')
+      expect(input('profitTargetPct').value).toBe('25')
+    })
   })
 
   const el = () => fixture.nativeElement as HTMLElement

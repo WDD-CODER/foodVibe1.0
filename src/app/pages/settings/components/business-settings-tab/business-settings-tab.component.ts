@@ -8,7 +8,13 @@ import {
   untracked,
   viewChild
 } from '@angular/core'
+import { formatDate } from '@angular/common'
 import { toSignal } from '@angular/core/rxjs-interop'
+import { HttpClient } from '@angular/common/http'
+import { firstValueFrom } from 'rxjs'
+import { environment } from '../../../../../environments/environment'
+import { API } from '@services/http-storage.adapter'
+import { cacheServerGeminiUsage, type GeminiUsage } from '@utils/gemini-usage.util'
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
@@ -71,6 +77,7 @@ export class BusinessSettingsTabComponent {
   private readonly userMsg = inject(UserMsgService)
   private readonly translation = inject(TranslationService)
   private readonly logging = inject(LoggingService)
+  private readonly http = inject(HttpClient)
 
   // 4. SIGNALS & CONSTANTS
   /** Client ranges are a little stricter than the server schema: one-decimal inputs cannot express open bounds. */
@@ -148,6 +155,9 @@ export class BusinessSettingsTabComponent {
     }
   ]
   protected readonly isSaving_ = signal(false)
+  /** Plan 797: the two lines of «שימוש ב-AI החודש»; `null` while loading or when the answer has no `mine`. */
+  protected readonly aiUsage_ = signal<{ calls: string; scans: string | null } | null>(null)
+  protected readonly aiUsageFailed_ = signal(false)
   private readonly nameForm_ = viewChild(BusinessNameFormComponent)
   private readonly value_ = toSignal(this.form.valueChanges, { initialValue: this.form.getRawValue() })
 
@@ -173,6 +183,7 @@ export class BusinessSettingsTabComponent {
   })
 
   constructor() {
+    void this.loadAiUsage()
     // Show the stored numbers once the business is loaded, unless the owner has already started typing.
     effect(() => {
       const stored = this.stored()
@@ -183,6 +194,36 @@ export class BusinessSettingsTabComponent {
   }
 
   // 6. METHODS (UI handlers)
+  /** Plan 797: reads this month's AI calls and invoice scans once; nothing shows while loading or without `mine`. */
+  private async loadAiUsage(): Promise<void> {
+    try {
+      // The HTTP call itself: GeminiService.fetchUsage() hides a failure behind its cache (no `mine`), so the error line could never show.
+      const data = await firstValueFrom(
+        this.http.get<Partial<GeminiUsage>>(`${environment.authApiUrl}${API.ai('usage')}`)
+      )
+      const usage = cacheServerGeminiUsage(data ?? {})
+      const mine = usage.mine
+      if (!mine) return
+      const date = mine.renewsOn ? formatDate(mine.renewsOn, 'dd/MM', 'en-US') : ''
+      const calls = this.translation
+        .translate('settings_ai_line')
+        .replace('{{used}}', String(mine.used))
+        .replace('{{total}}', String(mine.allowance))
+        .replace('{{date}}', date)
+      const scans = usage.scans
+      const scansLine = scans
+        ? this.translation
+            .translate(scans.allowance === null ? 'settings_ai_scans_unlimited' : 'settings_ai_scans_limited')
+            .replace('{{used}}', String(scans.used))
+            .replace('{{total}}', String(scans.allowance ?? ''))
+        : null
+      this.aiUsage_.set({ calls, scans: scansLine })
+    } catch (err) {
+      this.logging.warn('AI usage could not be loaded for the settings tab', { err: String(err) })
+      this.aiUsageFailed_.set(true)
+    }
+  }
+
   /** True when a number differs from the stored one, or the business-name box holds an unsaved name. */
   hasRealChanges(): boolean {
     const value = this.value_()
