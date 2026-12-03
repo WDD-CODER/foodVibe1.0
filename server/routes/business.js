@@ -4,7 +4,7 @@ const { Router } = require('express')
 const { createRateLimiter } = require('../middleware/rate-limit')
 const { verifyToken } = require('../middleware/auth')
 const { requireModule } = require('../middleware/require-module')
-const { getBusiness, setHiddenLogisticsKeys, setStaffVisibleStages, setBusinessName, setBusinessSettings, setBusinessBaseline, setMenuDesignDefault } = require('../services/business')
+const { getBusiness, setHiddenLogisticsKeys, setStaffVisibleStages, setBusinessName, setBusinessKind, setBusinessSettings, setBusinessBaseline, setMenuDesignDefault } = require('../services/business')
 const { assertCan, can } = require('../utils/permissions')
 const { checkStoredDoc } = require('../middleware/validate')
 const { actorOf } = require('../utils/actor')
@@ -17,7 +17,8 @@ const { newId } = require('../utils/id')
 const User = require('../models/user.model')
 const { STAFF_EMAIL_DOMAIN } = require('../utils/user-email')
 const { revokeAllSessions } = require('../services/sessions')
-const { businessSettingsSchema, businessNameInputSchema, staffVisibleStagesInputSchema, logisticsHiddenInputSchema, baselineInputSchema, menuDesignDefaultInputSchema,BUSINESS_SETTINGS_DEFAULTS } = require('../generated/schemas/entities')
+const { modulesOf, modulesForKind } = require('../generated/schemas/modules')
+const { businessSettingsSchema, businessNameInputSchema, businessKindInputSchema, staffVisibleStagesInputSchema, logisticsHiddenInputSchema, baselineInputSchema, menuDesignDefaultInputSchema,BUSINESS_SETTINGS_DEFAULTS } = require('../generated/schemas/entities')
 const mongoose = require('mongoose')
 const { lastActiveByUser } = require('../utils/usage-stats')
 const { scopeFilter } = require('../utils/business-scope')
@@ -93,6 +94,26 @@ router.put('/name', verifyToken, async (req, res) => {
     res.json({ name: parsed.data.name })
   } catch (err) {
     req.log.error({ err, event: 'business.name.failed' })
+    res.status(500).json({ error: 'Server error' })
+  }
+})
+
+// PUT /api/v1/business/kind — the owner sets the kind of business (plan 798). Stores only the kind; never writes `modules`.
+router.put('/kind', verifyToken, async (req, res) => {
+  try {
+    if (!assertCan(req, res, 'editSettings', { type: 'businesses' })) return
+    const parsed = businessKindInputSchema.safeParse(req.body)
+    if (!parsed.success) {
+      req.log.info({ event: 'business.kind.failed', reason: 'validation' })
+      return res.status(400).json({ error: 'Validation failed', issues: parsed.error.issues.map(i => ({ path: i.path.join('.'), code: i.code, message: i.message })) })
+    }
+    const business = await setBusinessKind(req.user.businessId, parsed.data.kind)
+    if (!business) return res.status(404).json({ error: 'Business not found' })
+    const have = modulesOf(business)
+    req.log.info({ event: 'business.kind.saved' })
+    res.json({ businessKind: parsed.data.kind, missingModules: modulesForKind(parsed.data.kind).filter(key => !have.includes(key)) })
+  } catch (err) {
+    req.log.error({ err, event: 'business.kind.failed' })
     res.status(500).json({ error: 'Server error' })
   }
 })
