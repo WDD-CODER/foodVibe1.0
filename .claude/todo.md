@@ -593,3 +593,15 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A7: Add the Hebrew texts
 - [ ] A8: Register the new util
 - [ ] A9: One browser check
+
+### Plan 848 — Live prep sheets: save the sheet, tick it off with who and when, see the day across events
+
+- [ ] A1: Define the saved prep sheet and register its collection
+- [ ] A2: Let members save, read, tick and delete sheets
+- [ ] A3: Test the routes against a real test database
+- [ ] A4: Give the app a small client for the sheets
+- [ ] A5: Add «שמירה כדף הכנה חי» / «עדכון הדף החי» to the prep-sheets window
+- [ ] A6: Build the day page
+- [ ] A7: Put the page on the map
+- [ ] A8: Add the Hebrew words and the maps
+- [ ] A9: Write the short browser check and run every check
