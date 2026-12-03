@@ -76,7 +76,7 @@
     flex: 1;
     min-block-size: 0;
 
-    overflow: auto;
+    overflow-x: auto;
     scrollbar-width: none;
 
     &::-webkit-scrollbar {

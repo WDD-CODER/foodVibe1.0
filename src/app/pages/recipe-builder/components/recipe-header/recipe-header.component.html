@@ -236,7 +236,7 @@
           >
             <p class="metrics-notice-title">{{ 'not_convertible' | translatePipe }}</p>
             <div class="metrics-notice-list-wrap">
-              <div class="metrics-notice-list" appScrollIndicators>
+              <div class="metrics-notice-list c-scroll-area" appScrollIndicators>
                 @for (name of unconvertibleNamesFiltered_(); track name) {
                   <div class="metrics-notice-item">{{ name }}</div>
                 }

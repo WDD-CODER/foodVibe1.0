@@ -6,7 +6,7 @@
   [hasChanges]="hasChanges_()"
   (dismissed)="cancel()"
 >
-  <div class="fda-body" data-testid="biz-dialog">
+  <div class="fda-body c-scroll-area" appScrollIndicators data-testid="biz-dialog">
     <div class="pbd-top">
       <p class="fda-name">{{ target()?.name }}</p>
       <button
@@ -141,7 +141,7 @@
             <lucide-icon name="x" [size]="16" />
           </button>
         </div>
-        <div class="pbd-history__body">
+        <div class="pbd-history__body c-scroll-area" appScrollIndicators>
           @if (historyFailed_()) {
             <p data-testid="biz-history-failed">{{ 'platform_history_failed' | translatePipe }}</p>
           } @else if (history_() === null) {

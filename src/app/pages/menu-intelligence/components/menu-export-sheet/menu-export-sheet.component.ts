@@ -1,3 +1,4 @@
+import { ScrollIndicatorsDirective } from 'src/app/core/directives/scroll-indicators.directive'
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core'
 import { LucideAngularModule } from 'lucide-angular'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
@@ -14,7 +15,7 @@ export type ChecklistMode = 'by_dish' | 'by_category' | 'by_station' | 'by_suppl
   selector: 'app-menu-export-sheet',
   host: { '(document:keydown.escape)': 'onEscape()' },
   standalone: true,
-  imports: [LucideAngularModule, TranslatePipe],
+  imports: [ScrollIndicatorsDirective, LucideAngularModule, TranslatePipe],
   templateUrl: './menu-export-sheet.component.html',
   styleUrl: './menu-export-sheet.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

@@ -1,3 +1,4 @@
+import { ScrollIndicatorsDirective } from 'src/app/core/directives/scroll-indicators.directive'
 import {
   afterNextRender,
   ChangeDetectionStrategy,
@@ -66,6 +67,7 @@ export function describePlatformChange(change: PlatformChange, translate: (key: 
   selector: 'app-platform-business-dialog',
   standalone: true,
   imports: [
+    ScrollIndicatorsDirective,
     TooltipDirective,
     FormsModule,
     DatePipe,

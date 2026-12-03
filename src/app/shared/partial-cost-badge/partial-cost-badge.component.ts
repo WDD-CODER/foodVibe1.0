@@ -1,3 +1,4 @@
+import { ScrollIndicatorsDirective } from 'src/app/core/directives/scroll-indicators.directive'
 import {
   ChangeDetectionStrategy,
   Component,
@@ -60,6 +61,7 @@ const ROW_ICONS: Record<MissingItem['kind'], string> = { deleted: 'circle-x', un
   selector: 'app-partial-cost-badge',
   standalone: true,
   imports: [
+    ScrollIndicatorsDirective,
     NumberBoxDirective,
     LucideAngularModule,
     TranslatePipe,
