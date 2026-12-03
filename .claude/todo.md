@@ -605,3 +605,14 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A7: Put the page on the map
 - [ ] A8: Add the Hebrew words and the maps
 - [ ] A9: Write the short browser check and run every check
+
+### Plan 849 — Import an existing customer's data from their files
+
+- [ ] A1: Let the server add many suppliers and clients from one request, safely
+- [ ] A2: Prove the server rules with tests so a bad import can never touch another business
+- [ ] A3: Teach the app to read a customer's CSV or Excel file and to guess what each column means
+- [ ] A4: Give the screen a small service for the two new routes
+- [ ] A5: Build the import-from-file screen with the three steps (file, columns, check before saving) and the export buttons
+- [ ] A6: Add the screen to the app and a way in from the inventory list
+- [ ] A7: Add the Hebrew texts and the folder maps
+- [ ] A8: Write the one UI check
