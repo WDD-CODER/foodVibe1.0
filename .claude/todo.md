@@ -756,3 +756,16 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A5: Make receiving raise the stock
 - [ ] A6: Test the ledger
 - [ ] A7: Write down the decision and the folder map
+
+### Plan 862 — Waste logging: a thirty-second form for what was thrown away, and where the loss comes from
+
+- [ ] A1: Define what a waste entry is and what the form may send
+- [ ] A2: Register the collection and index it
+- [ ] A3: Build the waste router
+- [ ] A4: Test the server door
+- [ ] A5: Add the browser's client and the report maths
+- [ ] A6: Build the page
+- [ ] A7: Reach the page
+- [ ] A8: Add the Hebrew texts
+- [ ] A9: Register the new pieces
+- [ ] A10: One browser check
