@@ -206,7 +206,9 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
   and the `.c-input-wrapper` input (the page-header searches, form fields) 24px tall with a negative margin, so the
   field keeps its height; `.c-filter-category-header` 24px; the fallen carousel sort header 24px; ingredients-table drag
   column and row delete button `max(1.5rem, 24px)`; the menu paper buttons get a centred `::after` hit area and its
-  inputs 24px. Column-carousel arrows already had a 32px `::before` hit area that the probe did not see: the probe now
+  inputs 24px — keyed on a `data-hit` mark in menu-intelligence.page.html, because their looks live in
+  `_paper-ui.scss` (outside the scope) and restating those classes in the page stylesheet is a duplicate class
+  (kit-checks `reuse-undeclared` / `style-duplicate-class`). Column-carousel arrows already had a 32px `::before` hit area that the probe did not see: the probe now
   counts an absolute `::before` / `::after` hit area for G5 (`scripts/styleqa/probe.mjs`, test in
   `scripts/test/styleqa-colour-token.test.mjs`). The row checkbox: 817's padding hit area landed (no open G5 on it in
   the report). Rating stars: no open G5 in the report.
