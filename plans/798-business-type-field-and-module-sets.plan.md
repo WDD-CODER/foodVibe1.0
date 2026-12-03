@@ -110,7 +110,10 @@ by symbol (do not re-run the whole reality check from scratch) and print one lin
 | `menu_design` | designed printable menus | no | yes | no | yes |
 | `dish_analysis` | the standing menu and monthly dish sales | no | no | yes | yes |
 | `monthly_plan` | monthly plan against targets | no | yes | yes | yes |
+| `tables` | floor plan, tables and table bookings | no | no | yes | yes |
 | `consultant_diag` | consultant diagnosis | never | never | never | never |
+
+The `tables` row was added by the Human, 2026-12-03 ("tables: restaurant, combined"): the module arrived with the restaurant merge (#720) after the table was confirmed.
 
 - [ ] Signup stores the type only. A new account always gets the default modules (no `modules` field is written), whatever type it picks. An invalid type is 400 `INVALID_BUSINESS_KIND` before any write.
 - [ ] Owner: `PUT /api/v1/business/kind` stores the type for the caller's own business; owner only (consultant and staff 403); never writes `modules`; the reply lists `missingModules`, the modules of the type the business does not have.

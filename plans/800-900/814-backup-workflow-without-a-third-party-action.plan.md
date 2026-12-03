@@ -1,6 +1,6 @@
 # Plan 814 — The backup workflow sets up pnpm without a third-party action
 
-Status: draft
+Status: done
 Depends-on: none
 Snapshot: ad4869c7
 
@@ -43,21 +43,22 @@ Always allowed regardless of the list below: this plan file itself, its own `.cl
 .github/workflows/db-backup.yml
 docs/security-go-live.md
 scripts/test/db-backup-actions.test.mjs
+docs/workflow-kit/manifest.json
 ```
 
 ## Atomic Sub-tasks
 
-- [ ] A1: In `.github/workflows/db-backup.yml`, replace the two steps `- uses: pnpm/action-setup@v4` and
+- [x] A1: In `.github/workflows/db-backup.yml`, replace the two steps `- uses: pnpm/action-setup@v4` and
   `- uses: actions/setup-node@v4` (with `cache: pnpm`) by, in this order:
   1. `- uses: actions/setup-node@v4` with `node-version: '22'` and no `cache` line;
   2. `- name: Enable pnpm (Corepack, version from package.json)` with `run: corepack enable`;
   3. the existing "Install server" step unchanged (`working-directory: server`, `pnpm install --frozen-lockfile`).
   Leave every other step, the `permissions`, the schedule and the secret checks as they are. The lost dependency cache
   costs well under a minute once a day.
-- [ ] A1b: New `scripts/test/db-backup-actions.test.mjs` (node:test, reads the workflow file as text, no YAML
+- [x] A1b: New `scripts/test/db-backup-actions.test.mjs` (node:test, reads the workflow file as text, no YAML
   library): fails when any `uses:` value does not start with `actions/`, or when no `corepack enable` step follows the
   `actions/setup-node` step.
-- [ ] A2: In `docs/security-go-live.md`, under the backup section of plan 793, add one line: the backup job uses only
+- [x] A2: In `docs/security-go-live.md`, under the backup section of plan 793, add one line: the backup job uses only
   GitHub's own actions; pnpm comes from Corepack at the version in `package.json`, so no third-party code runs next to
   the backup secrets.
 
@@ -86,3 +87,6 @@ scripts/test/db-backup-actions.test.mjs
 - `corepack enable` must run after `actions/setup-node` so the shim belongs to Node 22.
 
 ## Execution Notes
+
+- node --test scripts/test/db-backup-actions.test.mjs -> exit 0 (2 pass)
+- manifest entry added for the new test file (scripts/test/db-backup-actions.test.mjs).
