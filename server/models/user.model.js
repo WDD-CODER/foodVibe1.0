@@ -10,6 +10,11 @@ const userSchema = new Schema(
     passwordHash: { type: String, default: null },
     failedAttempts: { type: Number, default: 0 },
     lockedUntil: { type: Number, default: null },
+    // Plan 789: password reset (only the SHA-256 of the emailed token is kept) and the time before which refresh cookies are dead.
+    resetTokenHash: { type: String, default: null },
+    resetTokenExpiresAt: { type: Number, default: null },
+    resetRequestedAt: { type: Number, default: null },
+    sessionsValidFrom: { type: Number, default: null },
     // Master version (server/services/master-version.js) this user was last synced against.
     // POST /refresh skips syncMasterToUser when this already matches the current version.
     lastSyncedMasterVersion: { type: Number, default: 0 },

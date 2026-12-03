@@ -15,6 +15,8 @@ const { templateFor } = require('../generated/schemas/front-desk-templates')
 const { isValidUsername, isValidPasswordHash, releasedUsername } = require('../utils/username')
 const { newId } = require('../utils/id')
 const User = require('../models/user.model')
+const { STAFF_EMAIL_DOMAIN } = require('../utils/user-email')
+const { revokeAllSessions } = require('../services/sessions')
 const { businessSettingsSchema, businessNameInputSchema, staffVisibleStagesInputSchema, logisticsHiddenInputSchema, baselineInputSchema, menuDesignDefaultInputSchema,BUSINESS_SETTINGS_DEFAULTS } = require('../generated/schemas/entities')
 const mongoose = require('mongoose')
 const { lastActiveByUser } = require('../utils/usage-stats')
@@ -23,7 +25,6 @@ const { LIVE, NOT_MASTER_CLONE } = require('../jobs/purge-deleted')
 
 const router = Router()
 
-const STAFF_EMAIL_DOMAIN = '@staff.foodvibe.invalid'
 
 // Team routes are not under the /api/v1/data write limiter, and POST creates accounts, so POST is rate limited.
 const teamLimiter = createRateLimiter({
@@ -420,6 +421,26 @@ router.post('/team', verifyToken, ownerOnly, teamLimiter, async (req, res) => {
       return res.status(409).json({ error: 'USERNAME_TAKEN' })
     }
     req.log.error({ err, event: 'business.team.failed', action: 'add' })
+    res.status(500).json({ error: 'Server error' })
+  }
+})
+
+// PUT /api/v1/business/team/:userId/password (plan 789) — the owner sets a staff member's password (client-hashed, as in add).
+// The target is looked up inside the token's business only; the password stays as set (no forced change).
+router.put('/team/:userId/password', verifyToken, ownerOnly, teamLimiter, async (req, res) => {
+  try {
+    const { password } = req.body || {}
+    if (!isValidPasswordHash(password)) return res.status(400).json({ error: 'INVALID_PASSWORD_FORMAT' })
+    const targetId = String(req.params.userId)
+    const target = await User.findOne({ _id: targetId, businessId: req.user.businessId }).lean()
+    if (!target || target.removedAt) return res.status(404).json({ error: 'NOT_FOUND' })
+    if (target.businessRole === 'owner') return res.status(403).json({ error: 'CANNOT_RESET_OWNER' })
+    await User.updateOne({ _id: targetId }, { $set: { passwordHash: password, failedAttempts: 0, lockedUntil: null } })
+    await revokeAllSessions(targetId)
+    req.log.info({ event: 'business.team.password_reset', staffId: targetId })
+    res.json({ ok: true })
+  } catch (err) {
+    req.log.error({ err, event: 'business.team.failed', action: 'password' })
     res.status(500).json({ error: 'Server error' })
   }
 })

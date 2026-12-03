@@ -57,3 +57,10 @@ services:
       # Menu PDF (plan 767): MENU_PDF_CHROME_PATH is optional and local only (the path of a local Chrome). Do not set it here: the live service needs no build-command change (the browser packages have no install script).
       - key: ALLOWED_ORIGIN
         value: https://foodvibe1-0-1-frankfurt.onrender.com,https://wdd-coder.github.io,http://localhost:4200
+      # Email (plan 789): set by hand in the Render dashboard, never commit a value.
+      - key: MAIL_PROVIDER
+        sync: false
+      - key: MAIL_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        sync: false

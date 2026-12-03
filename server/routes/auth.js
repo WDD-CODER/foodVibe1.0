@@ -14,6 +14,9 @@ const { verifyToken } = require('../middleware/auth');
 const { createBusinessFor, ensureBusinessForUser, getBusiness, setBusinessSyncedVersion } = require('../services/business');
 const { resolveSession, canEnter } = require('../services/access');
 const { modulesOf } = require('../generated/schemas/modules');
+const { isSessionEnded } = require('../services/sessions');
+const { issueResetToken, consumeResetToken, sendResetMail, isTooSoon } = require('../services/password-reset');
+const { hasRealEmail } = require('../utils/user-email');
 
 const router = Router();
 const ACCESS_TOKEN_EXPIRY = '15m';
@@ -48,6 +51,23 @@ const signupLimiter = createRateLimiter({
   max: 5,
   skip: skipInDevelopment,
   message: 'Too many signup attempts, please try again later',
+});
+
+// Plan 789: password reset.
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const forgotLimiter = createRateLimiter({
+  windowMs: 60 * 60 * 1000, // 1 hour
+  max: 5,
+  skip: skipInDevelopment,
+  message: 'Too many reset requests, please try again later',
+});
+
+const resetLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 10,
+  skip: skipInDevelopment,
+  message: 'Too many reset attempts, please try again later',
 });
 
 const refreshLimiter = createRateLimiter({
@@ -378,6 +398,12 @@ router.post('/refresh', refreshLimiter, async (req, res) => {
       return res.status(401).json({ error: blocked });
     }
 
+    // Plan 789: a password reset ends every older refresh cookie.
+    if (isSessionEnded(user, payload)) {
+      res.clearCookie(REFRESH_COOKIE, { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'strict' });
+      return res.status(401).json({ error: 'SESSION_ENDED' });
+    }
+
     // Plan 631: re-resolved on every refresh, so a removed grant lands the session at home.
     const { token, session } = await signAccess(user);
 
@@ -410,6 +436,53 @@ router.post('/refresh', refreshLimiter, async (req, res) => {
     return res.json({ token, user: await toPublicUser(user, session) });
   } catch (err) {
     req.log.error({ err, event: 'auth.refresh.failed' });
+    if (isDbUnavailableError(err)) return res.status(503).json({ error: 'DB_UNAVAILABLE' });
+    return res.status(500).json({ error: 'Server error' });
+  }
+});
+
+// ---------------------------------------------------------------------------
+// POST /forgot-password (plan 789)
+// Always answers the same; the lookup, token and mail happen after the answer, so a known and an unknown
+// address look alike. Log lines carry the user id only.
+// ---------------------------------------------------------------------------
+
+async function sendResetLinkFor(email, log) {
+  try {
+    const user = await User.findOne({ email: email.trim().toLowerCase() }).lean();
+    if (!user || !hasRealEmail(user) || user.removedAt || !user.businessId || isTooSoon(user)) return;
+    await User.updateOne({ _id: user._id }, { $set: { resetRequestedAt: Date.now() } });
+    const token = await issueResetToken(user);
+    await sendResetMail(user, token);
+    log.info({ event: 'auth.forgot.sent', userId: String(user._id) });
+  } catch (err) {
+    log.error({ err, event: 'auth.forgot.failed' });
+  }
+}
+
+router.post('/forgot-password', forgotLimiter, (req, res) => {
+  const email = req.body && req.body.email;
+  res.json({ ok: true });
+  if (typeof email !== 'string' || email.length > 254 || !EMAIL_REGEX.test(email.trim())) return;
+  void sendResetLinkFor(email, req.log);
+});
+
+// ---------------------------------------------------------------------------
+// POST /reset-password (plan 789)
+// Sets the browser-hashed password from a single-use token. Opens no session.
+// ---------------------------------------------------------------------------
+
+router.post('/reset-password', resetLimiter, async (req, res) => {
+  try {
+    const { token, password } = req.body || {};
+    if (!isValidPasswordHash(password)) return res.status(400).json({ error: 'INVALID_PASSWORD_FORMAT' });
+    if (typeof token !== 'string' || !token) return res.status(400).json({ error: 'RESET_LINK_INVALID' });
+    const userId = await consumeResetToken(token, password);
+    if (!userId) return res.status(400).json({ error: 'RESET_LINK_INVALID' });
+    req.log.info({ event: 'auth.reset.done', userId: String(userId) });
+    return res.json({ ok: true });
+  } catch (err) {
+    req.log.error({ err, event: 'auth.reset.failed' });
     if (isDbUnavailableError(err)) return res.status(503).json({ error: 'DB_UNAVAILABLE' });
     return res.status(500).json({ error: 'Server error' });
   }

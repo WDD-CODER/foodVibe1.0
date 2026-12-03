@@ -8,6 +8,8 @@ const { jerusalemDate } = require('../middleware/usage')
 const { activeDaysByBusiness } = require('../utils/usage-stats')
 const { frontDeskSetup } = require('../services/front-desk-setup')
 const { actorOf } = require('../utils/actor')
+const { hasRealEmail } = require('../utils/user-email')
+const { issueResetToken, sendResetMail, isTooSoon } = require('../services/password-reset')
 const { platformUpdateSchema, modulesOf, MODULE_KEYS } = require('../generated/schemas/modules')
 const { clearModuleCache } = require('../middleware/require-module')
 const { monthTokensByBusiness, clearCapCache } = require('../services/ai-cap')
@@ -89,6 +91,26 @@ router.put('/users/:userId/ai-allowance', verifyToken, requirePlatformAdmin, asy
 })
 
 // Deleting an owner deletes the whole business (its data, its users, the business); a staff user only themselves.
+// POST /api/v1/admin/users/:userId/reset-link (plan 789) — mails an owner a password reset link, to the owner's own address.
+// The link is never returned to the admin.
+router.post('/users/:userId/reset-link', verifyToken, requirePlatformAdmin, async (req, res) => {
+  try {
+    const target = await User.findById(String(req.params.userId)).lean()
+    if (!target || target.removedAt || target.businessRole !== 'owner') return res.status(404).json({ error: 'NOT_FOUND' })
+    if (!hasRealEmail(target)) return res.status(400).json({ error: 'NO_EMAIL' })
+    if (isTooSoon(target)) return res.status(429).json({ error: 'TOO_SOON' })
+    await User.updateOne({ _id: target._id }, { $set: { resetRequestedAt: Date.now() } })
+    const token = await issueResetToken(target)
+    const sent = await sendResetMail(target, token)
+    if (!sent.ok) return res.status(502).json({ error: 'MAIL_FAILED' })
+    req.log.info({ event: 'auth.reset.admin_sent', adminId: String(req.user.userId), targetId: String(target._id) })
+    res.json({ ok: true })
+  } catch (err) {
+    req.log.error({ err, event: 'admin.reset_link.failed' })
+    res.status(500).json({ error: 'Server error' })
+  }
+})
+
 router.delete('/users/:userId', verifyToken, requirePlatformAdmin, async (req, res) => {
   const { userId } = req.params
   try {
