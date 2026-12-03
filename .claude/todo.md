@@ -568,3 +568,16 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A5: Write the pure order logic and its tests
 - [ ] A6: Show status and "changed since sent" on each supplier card, and save on send
 - [ ] A7: Add the new on-screen texts
+
+### Plan 846 — Goods receiving against an order: what arrived, what was short, what is owed
+
+- [ ] A1: Define what a receipt is and how a line's outcome is worked out
+- [ ] A2: Mark the receipt's prices as money, register the collection and index it
+- [ ] A3: Build the receiving router
+- [ ] A4: Test the server door
+- [ ] A5: Add the browser's client
+- [ ] A6: Build the receiving page
+- [ ] A7: Open the page from the supplier card
+- [ ] A8: Add the Hebrew texts
+- [ ] A9: Register the new pieces
+- [ ] A10: One browser check
