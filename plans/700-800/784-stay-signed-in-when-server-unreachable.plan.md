@@ -1,6 +1,6 @@
 # Plan 784 — Staying signed in when the server cannot be reached
 
-Status: draft
+Status: done
 Depends-on: 779
 Snapshot: 7a849772
 
