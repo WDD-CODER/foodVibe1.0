@@ -811,3 +811,15 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A6: Add the Hebrew texts
 - [ ] A7: Register the new files
 - [ ] A8: One browser check
+
+### Plan 868 — Close a month: lock the numbers, fill purchases from invoices, reopen with a reason
+
+- [ ] A1: Let a month remember it was closed and why it was reopened
+- [ ] A2: Add up a month's invoices on the server
+- [ ] A3: Close, reopen and read invoice purchases on the server
+- [ ] A4: Test the close, the reopen and the invoice sum
+- [ ] A5: Call the new routes from the browser
+- [ ] A6: Build the frozen dish costs for a close
+- [ ] A7: Add the close bar with its history and reopen box
+- [ ] A8: Wire the bar and the invoice button into the monthly page
+- [ ] A9: Add the texts and the maps
