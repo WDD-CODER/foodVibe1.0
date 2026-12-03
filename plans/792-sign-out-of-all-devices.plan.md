@@ -29,6 +29,8 @@ src/app/core/components/header/header.component.html
 src/app/core/components/header/header.component.spec.ts
 public/assets/data/dictionary.json
 e2e/ui/792-1.spec.ts
+src/app/appRoot/app.component.spec.ts
+docs/workflow-kit/manifest.json
 ```
 
 ## Architecture Impact
