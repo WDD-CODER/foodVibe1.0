@@ -50,6 +50,11 @@ function row(id: string, extra: Partial<BusinessRow> = {}, events: Partial<Busin
     aiPrivate: false,
     aiMonthlyTokenCap: null,
     aiTokensThisMonth: 0,
+    aiMonthlyCalls: null,
+    aiCallsThisMonth: 0,
+    aiMonthlyScans: null,
+    aiScansThisMonth: 0,
+    aiScanTokensThisMonth: 0,
     ...extra
   }
 }
@@ -337,7 +342,12 @@ describe('PlatformDashboardPage', () => {
         modules: ['events'],
         aiPrivate: true,
         aiMonthlyTokenCap: 5,
-        aiTokensThisMonth: 2
+        aiTokensThisMonth: 2,
+        aiMonthlyCalls: null,
+        aiCallsThisMonth: 0,
+        aiMonthlyScans: null,
+        aiScansThisMonth: 0,
+        aiScanTokensThisMonth: 0
       })
     })
 
@@ -449,6 +459,15 @@ describe('PlatformDashboardPage', () => {
       const failedCell = (i: number): HTMLElement => aiTrs()[i].children[2] as HTMLElement
       expect(failedCell(0).getAttribute('title')).toBe('לא נמצאו מנות: 2 · ה-AI לא ענה בזמן: 1')
       expect(failedCell(1).hasAttribute('title')).toBe(false)
+    })
+
+    it('the scans export asks for scan calls grouped by month (plan 797)', async () => {
+      await setup([row('a')], [aiRow('b1', { label: 'Alpha' })])
+      const download = TestBed.inject(PlatformAdminService).downloadAiUsageCsv as jasmine.Spy
+      ;(
+        (fixture.nativeElement as HTMLElement).querySelector('[data-testid="ai-export-scans"]') as HTMLButtonElement
+      ).click()
+      expect(download).toHaveBeenCalledOnceWith({ groupBy: 'month', kind: 'scan' })
     })
 
     it('shows the empty state when there are no calls', async () => {

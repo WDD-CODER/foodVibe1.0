@@ -36,6 +36,19 @@ export interface BusinessRow {
   aiPrivate: boolean
   aiMonthlyTokenCap: number | null
   aiTokensThisMonth: number
+  /** Plan 796: the business's regular AI calls a month (null = the default 300) and this month's use. */
+  aiMonthlyCalls: number | null
+  aiCallsThisMonth: number
+  /** Plan 803: the invoice-scan allowance (null = unlimited), this month's scans and their tokens. */
+  aiMonthlyScans: number | null
+  aiScansThisMonth: number
+  aiScanTokensThisMonth: number
+}
+
+/** Plan 797: the usage-report options the scan export needs (`month` grouping, scan or regular calls only). */
+export type AiUsageCsvParams = Omit<AiUsageParams, 'groupBy'> & {
+  groupBy?: AiUsageParams['groupBy'] | 'month'
+  kind?: 'scan' | 'regular'
 }
 
 /** Plan 630: one week of one AI flow and model. */
@@ -72,6 +85,9 @@ export interface LearningStats {
 export interface PlatformUpdateBody {
   modules?: ModuleKey[]
   aiMonthlyTokenCap?: number | null
+  aiMonthlyCalls?: number | null
+  /** `null` = unlimited invoice scans. */
+  aiMonthlyScans?: number | null
   aiPrivate?: boolean
   reason: string
 }
@@ -115,7 +131,12 @@ function withPlatformFields(row: BusinessRow): BusinessRow {
     modules: row.modules ?? [...DEFAULT_MODULES],
     aiPrivate: row.aiPrivate ?? false,
     aiMonthlyTokenCap: row.aiMonthlyTokenCap ?? null,
-    aiTokensThisMonth: row.aiTokensThisMonth ?? 0
+    aiTokensThisMonth: row.aiTokensThisMonth ?? 0,
+    aiMonthlyCalls: row.aiMonthlyCalls ?? null,
+    aiCallsThisMonth: row.aiCallsThisMonth ?? 0,
+    aiMonthlyScans: row.aiMonthlyScans ?? null,
+    aiScansThisMonth: row.aiScansThisMonth ?? 0,
+    aiScanTokensThisMonth: row.aiScanTokensThisMonth ?? 0
   }
 }
 
@@ -184,7 +205,7 @@ export class PlatformAdminService {
   }
 
   /** Plan 566: the same report as a CSV file (fetched with the session, then saved by the browser). */
-  async downloadAiUsageCsv(params: AiUsageParams = {}): Promise<void> {
+  async downloadAiUsageCsv(params: AiUsageCsvParams = {}): Promise<void> {
     const query: Record<string, string> = { format: 'csv' }
     for (const [key, value] of Object.entries(params)) if (value) query[key] = value
     const blob = await firstValueFrom(

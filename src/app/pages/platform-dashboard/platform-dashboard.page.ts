@@ -9,7 +9,7 @@ import { LoaderComponent } from 'src/app/shared/loader/loader.component'
 import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import type { FrontDeskAdminRow } from 'src/app/core/models/frontdesk-stats.model'
 import type { AiUsageReport, AiUsageRow } from 'src/app/core/models/ai-usage.model'
-import { PlatformAdminService, type BusinessRow } from '@services/platform-admin.service'
+import { PlatformAdminService, type AiUsageCsvParams, type BusinessRow } from '@services/platform-admin.service'
 import { BusinessService } from '@services/business.service'
 import { LoggingService } from '@services/logging.service'
 import { UserMsgService } from '@services/user-msg.service'
@@ -250,8 +250,17 @@ export class PlatformDashboardPage implements OnInit {
   }
 
   protected async exportAiCsv(): Promise<void> {
+    await this.downloadCsv({ groupBy: 'business' })
+  }
+
+  /** Plan 797: scans and their tokens per business per month, for pricing. */
+  protected async exportScansCsv(): Promise<void> {
+    await this.downloadCsv({ groupBy: 'month', kind: 'scan' })
+  }
+
+  private async downloadCsv(params: AiUsageCsvParams): Promise<void> {
     try {
-      await this.platformAdmin.downloadAiUsageCsv({ groupBy: 'business' })
+      await this.platformAdmin.downloadAiUsageCsv(params)
     } catch (err) {
       this.logging.error({
         event: 'platform.ai_usage_csv_failed',
@@ -376,7 +385,12 @@ export class PlatformDashboardPage implements OnInit {
       modules: row.modules,
       aiPrivate: row.aiPrivate,
       aiMonthlyTokenCap: row.aiMonthlyTokenCap,
-      aiTokensThisMonth: row.aiTokensThisMonth
+      aiTokensThisMonth: row.aiTokensThisMonth,
+      aiMonthlyCalls: row.aiMonthlyCalls,
+      aiCallsThisMonth: row.aiCallsThisMonth,
+      aiMonthlyScans: row.aiMonthlyScans,
+      aiScansThisMonth: row.aiScansThisMonth,
+      aiScanTokensThisMonth: row.aiScanTokensThisMonth
     })
     // A change to the business this session works in shows at once: the header, the chips and the screens read the
     // modules from the business document, so reading it again is enough. No page refresh.
