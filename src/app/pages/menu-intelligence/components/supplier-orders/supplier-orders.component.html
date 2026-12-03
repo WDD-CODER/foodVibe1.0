@@ -51,6 +51,7 @@
                       [product]="product"
                       [value]="priceChoice(line)"
                       [showAuto]="false"
+                      [plainTitle]="true"
                       [canEdit]="canMove_() && canSaveMove_()"
                       [disabledWhy]="priceChoiceWhy()"
                       (picked)="choosePrice(line, $event)"

@@ -216,6 +216,12 @@ describe('SupplierPickerComponent (plan 536)', () => {
     expect(rows()[0].textContent).toContain('₪4')
   })
 
+  it('plainTitle makes the button tooltip just the pick-supplier text (plan 819)', () => {
+    fixture.componentRef.setInput('plainTitle', true)
+    setup(onion())
+    expect(tipOf(fixture, btn())).not.toContain(':')
+  })
+
   it('a page scroll closes the list (plan 811)', () => {
     setup(onion())
     openList()
