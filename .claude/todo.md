@@ -694,3 +694,13 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A7: Give the client the send call
 - [ ] A8: Add «שליחה במייל» to the order cards
 - [ ] A9: Add the new on-screen texts
+
+### Plan 856 — Price history of one product: read route and screen
+
+- [ ] A1: Add the price-history read route
+- [ ] A2: Test the route
+- [ ] A3: Add the client address and the service
+- [ ] A4: Build the screen
+- [ ] A5: Route and entry point
+- [ ] A6: Maps and registry
+- [ ] A7: Write the UI spec
