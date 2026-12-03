@@ -218,12 +218,7 @@
           </div>
 
           @if (!isSignUp) {
-            <button
-              type="button"
-              class="auth-terms__link auth-forgot-link"
-              data-testid="forgot-link"
-              (click)="openForgot()"
-            >
+            <button type="button" class="auth-terms__link" data-testid="forgot-link" (click)="openForgot()">
               {{ 'forgot_password' | translatePipe }}
             </button>
           }
