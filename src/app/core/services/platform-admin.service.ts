@@ -1,7 +1,7 @@
 import { inject, Injectable, signal } from '@angular/core'
 import { HttpClient } from '@angular/common/http'
 import { firstValueFrom } from 'rxjs'
-import { DEFAULT_MODULES, type ModuleKey } from '@schemas/modules-pure'
+import { DEFAULT_MODULES, type BusinessKind, type ModuleKey } from '@schemas/modules-pure'
 import type { PlatformHistoryRow } from '@schemas/modules'
 import { environment } from '../../../environments/environment'
 import { API } from './http-storage.adapter'
@@ -33,6 +33,8 @@ export interface BusinessRow {
   } | null
   /** Plan 620: the resolved modules, the private-mode flag, the monthly token cap (null = none) and this month's tokens. */
   modules: ModuleKey[]
+  /** Plan 799: the business type; null = not chosen. */
+  businessKind?: BusinessKind | null
   aiPrivate: boolean
   aiMonthlyTokenCap: number | null
   aiTokensThisMonth: number
@@ -84,6 +86,7 @@ export interface LearningStats {
 /** Plan 620: body of the platform admin's modules, AI cap and private-mode change; `reason` is required. */
 export interface PlatformUpdateBody {
   modules?: ModuleKey[]
+  businessKind?: BusinessKind
   aiMonthlyTokenCap?: number | null
   aiMonthlyCalls?: number | null
   /** `null` = unlimited invoice scans. */
@@ -129,6 +132,7 @@ function withPlatformFields(row: BusinessRow): BusinessRow {
   return {
     ...row,
     modules: row.modules ?? [...DEFAULT_MODULES],
+    businessKind: row.businessKind ?? null,
     aiPrivate: row.aiPrivate ?? false,
     aiMonthlyTokenCap: row.aiMonthlyTokenCap ?? null,
     aiTokensThisMonth: row.aiTokensThisMonth ?? 0,

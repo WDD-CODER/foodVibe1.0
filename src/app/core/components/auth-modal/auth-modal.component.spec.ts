@@ -119,6 +119,36 @@ describe('AuthModalComponent (business name and block messages)', () => {
     )
   })
 
+  it('plan 799: four unselected type chips; the choice reaches signup; pressing it again clears it', () => {
+    const host: HTMLElement = fixture.nativeElement
+    const chip = (kind: string) => host.querySelector(`[data-testid="auth-kind-${kind}"]`) as HTMLButtonElement
+    for (const kind of ['private_chef', 'catering', 'restaurant', 'combined']) {
+      expect(chip(kind).getAttribute('aria-pressed')).toBe('false')
+    }
+    userService.signup.and.returnValue(of({ name: 'neo', email: 'neo@x.com' }))
+    chip('restaurant').click()
+    fixture.detectChanges()
+    expect(chip('restaurant').getAttribute('aria-pressed')).toBe('true')
+    chip('restaurant').click()
+    fixture.detectChanges()
+    expect(chip('restaurant').getAttribute('aria-pressed')).toBe('false')
+    chip('restaurant').click()
+    c.onSubmit()
+    expect(userService.signup).toHaveBeenCalledWith(
+      jasmine.objectContaining({ name: 'neo' }),
+      'Password1',
+      '',
+      'v-test',
+      'restaurant'
+    )
+  })
+
+  it('plan 799: no type chosen sends no type field', () => {
+    userService.signup.and.returnValue(of({ name: 'neo', email: 'neo@x.com' }))
+    c.onSubmit()
+    expect(userService.signup.calls.mostRecent().args.length).toBe(4)
+  })
+
   it('sign-up submit without accepting the terms shows terms_required and calls no signup', () => {
     c.termsVersion_.set(null)
     c.onSubmit()

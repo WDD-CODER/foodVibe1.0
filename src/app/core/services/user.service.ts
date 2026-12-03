@@ -2,6 +2,7 @@ import { computed, inject, Injector, Injectable, signal } from '@angular/core'
 import { HttpClient, HttpErrorResponse } from '@angular/common/http'
 import { Router } from '@angular/router'
 import { User } from '../models/user.model'
+import type { BusinessKind } from '@schemas/modules-pure'
 import { catchError, firstValueFrom, from, map, Observable, of, switchMap, tap, throwError } from 'rxjs'
 import { UserMsgService } from './user-msg.service'
 import { LoggingService } from './logging.service'
@@ -205,7 +206,8 @@ export class UserService {
     newUser: User,
     hashedPassword: string,
     businessName: string,
-    termsVersion: string
+    termsVersion: string,
+    businessKind?: BusinessKind
   ): Observable<{ token: string; user: User }> {
     return this.http.post<{ token: string; user: User }>(
       `${this.authBase}${API.auth('signup')}`,
@@ -215,6 +217,7 @@ export class UserService {
         imgUrl: newUser.imgUrl,
         password: hashedPassword,
         businessName,
+        ...(businessKind ? { businessKind } : {}),
         termsVersion
       },
       { withCredentials: true }
@@ -399,9 +402,17 @@ export class UserService {
   // Public auth methods
   // -------------------------------------------------------------------------
 
-  public signup(newUser: User, password: string, businessName: string, termsVersion: string) {
+  public signup(
+    newUser: User,
+    password: string,
+    businessName: string,
+    termsVersion: string,
+    businessKind?: BusinessKind
+  ) {
     return from(hashPassword(password)).pipe(
-      switchMap((hashedPassword) => this.callBackendSignup(newUser, hashedPassword, businessName, termsVersion)),
+      switchMap((hashedPassword) =>
+        this.callBackendSignup(newUser, hashedPassword, businessName, termsVersion, businessKind)
+      ),
       tap(({ token, user }) => {
         this.storeToken(token)
         this._saveUserLocal(user)
@@ -418,6 +429,7 @@ export class UserService {
         if (body === 'INVALID_EMAIL') return throwError(() => new Error('INVALID_EMAIL'))
         if (body === 'BUSINESS_NAME_REQUIRED') return throwError(() => new Error('BUSINESS_NAME_REQUIRED'))
         if (body === 'BUSINESS_NAME_TOO_LONG') return throwError(() => new Error('BUSINESS_NAME_TOO_LONG'))
+        if (body === 'INVALID_BUSINESS_KIND') return throwError(() => new Error('INVALID_BUSINESS_KIND'))
         if (body === 'TERMS_NOT_ACCEPTED') return throwError(() => new Error('TERMS_NOT_ACCEPTED'))
         // Anything unrecognized (DB_UNAVAILABLE, network failure, etc.) is a real server
         // problem — never assume it means the username is taken.

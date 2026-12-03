@@ -262,6 +262,21 @@ describe('UserService (business model)', () => {
     })
   })
 
+  it('plan 799: signup posts businessKind only when chosen', async () => {
+    service
+      .signup({ name: 'neo', email: 'n@x.com' }, 'Password1', 'x', 'v-test', 'restaurant')
+      .subscribe({ error: () => undefined })
+    await new Promise((r) => setTimeout(r, 500))
+    const withKind = http.expectOne(SIGNUP_URL)
+    expect(withKind.request.body.businessKind).toBe('restaurant')
+    withKind.flush({ error: 'x' }, { status: 400, statusText: 'Bad Request' })
+    service.signup({ name: 'neo', email: 'n@x.com' }, 'Password1', 'x', 'v-test').subscribe({ error: () => undefined })
+    await new Promise((r) => setTimeout(r, 500))
+    const without = http.expectOne(SIGNUP_URL)
+    expect('businessKind' in without.request.body).toBeFalse()
+    without.flush({ error: 'INVALID_BUSINESS_KIND' }, { status: 400, statusText: 'Bad Request' })
+  })
+
   it('signup maps BUSINESS_NAME_REQUIRED and BUSINESS_NAME_TOO_LONG', async () => {
     const run = async (code: string): Promise<string> => {
       let message = ''

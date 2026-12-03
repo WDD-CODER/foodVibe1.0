@@ -12,6 +12,7 @@ import type {
 } from '@schemas/entities'
 import type { BusinessType } from '@schemas/entities/front-desk-profile.schema'
 import type { FrontDeskIntake } from '@schemas/front-desk-intake.schema'
+import type { BusinessKind, ModuleKey } from '@schemas/modules-pure'
 import { environment } from '../../../environments/environment'
 import { API } from './http-storage.adapter'
 import { LoggingService } from './logging.service'
@@ -77,6 +78,21 @@ export class BusinessService {
   /** Owner only: renames the business and puts the stored (trimmed) name into `business_`. Throws on any refusal. */
   updateName(name: string): Promise<void> {
     return this._put('name', { name })
+  }
+
+  /**
+   * Owner only (plan 799): stores the business type; puts it into `business_` and returns the modules the type would
+   * add (they stay off: only the platform admin switches modules). Throws on any refusal.
+   */
+  async updateKind(kind: BusinessKind): Promise<ModuleKey[]> {
+    const res = await firstValueFrom(
+      this.http.put<{ businessKind: BusinessKind; missingModules?: ModuleKey[] }>(
+        `${environment.apiUrl}${API.business('kind')}`,
+        { kind }
+      )
+    )
+    this._business_.update((business) => (business ? { ...business, businessKind: res.businessKind } : business))
+    return res.missingModules ?? []
   }
 
   /** Owner only: saves the three business numbers and puts the stored result into `business_`. Throws on any refusal. */
