@@ -159,3 +159,4 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 ## Execution Notes
 - Program: pilot-readiness wave 1, run 1a. Source: audit-P.md P-07. Decisions: Human 2026-12-02.
 - A1-A5 built; tests: business-kind.test.js and modules-schema.test.js pass (50 tests).
+- admin-businesses.test.js allowed-keys list gets businessKind (in server/test/**); menu-design-from-image.test.js failed once in the full run, passed alone (flaky under load).
