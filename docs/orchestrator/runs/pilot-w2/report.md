@@ -1,7 +1,7 @@
 # Orchestrator run pilot-w2
 
-Run branch: `orch/pilot-w2` (from `origin/main` at ad4869c) · started 2026-12-02T21:01:13.966Z · finished 2026-12-03T16:59:49.400Z
-Result: 8 merged, 2 parked, skipped or left out, 10 in the run (counted from git and status.json).
+Run branch: `orch/pilot-w2` (from `origin/main` at ad4869c) · started 2026-12-02T21:01:13.966Z · finished 2026-12-03T17:42:47.053Z
+Result: 9 merged, 1 parked, skipped or left out, 10 in the run (counted from git and status.json).
 `main` untouched: NO — origin/main is 2044472.
 
 Final gate: ok (attempt 1)
@@ -54,60 +54,60 @@ Final gate: ok (attempt 1)
 | 798 Business type field and module sets on the server | merged | 0 | build | 22ae1f7 |  |
 | 799 Business type screens: sign-up choice, settings field, admin set button | merged | 0 | build | 070b691 |  |
 | 801 Owner and admin password reset actions | merged | 0 | build | 5d08833 |  |
-| 802  | skipped | 0 |  |  | shares files with parked 818 |
+| 802 The join page an invited staff member opens from the email | merged | 0 | build | 21c15e1 |  |
 | 803 Invoice scans get their own monthly allowance per business, counted apart for pricing | merged | 0 | build | 0313c72 |  |
 | 818 The users list shows one card per user, laid out in a grid that follows the screen width | parked | 0 | build |  | the plan stopped with an error: EPERM, Permission denied: \\?\C:\coding projects\Cursor\foodvibe1.0-orch-review-pilot-w2-818 '\\?\C:\coding projects\Cursor\foodvibe1.0-orch-review-pilot-w2-818' |
 
 ## Scorecard
 
-- Wall: 1192.2 min · gate passes: 23 · asks raised mid-run: 7
-- Minutes per state (summed over plans): queued 1974.8 · parked 1011.2 · building 381.6 · gate 193 · fixing 131.5 · merging 19.3 · asking 13.2 · checking 7
-- Checks left out (cached, skipped, not run, same tree): 45, about 83.3 min saved
-  - 789: pnpm run test:ci — 256.5 s
+- Wall: 1241.5 min · gate passes: 25 · asks raised mid-run: 7
+- Minutes per state (summed over plans): queued 1974.8 · parked 1050.5 · building 404.2 · gate 201.3 · fixing 131.5 · merging 20.3 · asking 13.2 · checking 7.8
+- Checks left out (cached, skipped, not run, same tree): 45, about 81.8 min saved
+  - 789: pnpm run test:ci — 247.8 s
   - 789: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
-  - 789: pnpm run build — 53.1 s
-  - 789: pnpm run lint — 40.6 s
-  - 789: pnpm run lint:icons — 1.3 s
+  - 789: pnpm run build — 51.6 s
+  - 789: pnpm run lint — 39.6 s
+  - 789: pnpm run lint:icons — 1.2 s
   - 789: pnpm run lint:no-native-select — 1.1 s
   - 789: pnpm run test:server — 788.3 s
-  - 789: pnpm run test:ci — 256.5 s
-  - 789: pnpm run test:ci — 256.5 s
+  - 789: pnpm run test:ci — 247.8 s
+  - 789: pnpm run test:ci — 247.8 s
   - 789: pnpm run test:server — 788.3 s
   - final: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
-  - final: pnpm run build — 53.1 s
-  - final: pnpm run lint — 40.6 s
+  - final: pnpm run build — 51.6 s
+  - final: pnpm run lint — 39.6 s
   - final: node scripts/override-check.mjs — 0.1 s
-  - final: pnpm run lint:icons — 1.3 s
+  - final: pnpm run lint:icons — 1.2 s
   - final: pnpm run lint:no-native-select — 1.1 s
   - final: node scripts/plan-ledger-check.mjs — 0.2 s
   - final: node scripts/breadcrumbs-check.mjs — 0.3 s
   - final: node scripts/ci-scope-check.mjs --checkout-branch — 0.1 s
   - 803: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
-  - 803: pnpm run build — 53.1 s
-  - 803: pnpm run lint — 40.6 s
-  - 803: pnpm run test:ci — 256.5 s
-  - 803: pnpm run lint:icons — 1.3 s
+  - 803: pnpm run build — 51.6 s
+  - 803: pnpm run lint — 39.6 s
+  - 803: pnpm run test:ci — 247.8 s
+  - 803: pnpm run lint:icons — 1.2 s
   - 803: pnpm run lint:no-native-select — 1.1 s
   - 803: pnpm run test:server — 788.3 s
   - 791: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
-  - 791: pnpm run build — 53.1 s
-  - 791: pnpm run lint — 40.6 s
-  - 791: pnpm run test:ci — 256.5 s
-  - 791: pnpm run lint:icons — 1.3 s
+  - 791: pnpm run build — 51.6 s
+  - 791: pnpm run lint — 39.6 s
+  - 791: pnpm run test:ci — 247.8 s
+  - 791: pnpm run lint:icons — 1.2 s
   - 791: pnpm run lint:no-native-select — 1.1 s
   - 797: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
-  - 797: pnpm run build — 53.1 s
-  - 797: pnpm run lint — 40.6 s
-  - 797: pnpm run test:ci — 256.5 s
-  - 797: pnpm run lint:icons — 1.3 s
+  - 797: pnpm run build — 51.6 s
+  - 797: pnpm run lint — 39.6 s
+  - 797: pnpm run test:ci — 247.8 s
+  - 797: pnpm run lint:icons — 1.2 s
   - 797: pnpm run lint:no-native-select — 1.1 s
   - 797: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
-  - 797: pnpm run build — 53.1 s
-  - 797: pnpm run lint — 40.6 s
-  - 797: pnpm run test:ci — 256.5 s
-  - 797: pnpm run lint:icons — 1.3 s
+  - 797: pnpm run build — 51.6 s
+  - 797: pnpm run lint — 39.6 s
+  - 797: pnpm run test:ci — 247.8 s
+  - 797: pnpm run lint:icons — 1.2 s
   - 797: pnpm run lint:no-native-select — 1.1 s
-  - 797: pnpm run test:ci — 256.5 s
+  - 797: pnpm run test:ci — 247.8 s
 
 ## App errors since the run started
 
@@ -188,6 +188,12 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - D48 · 818 · none · behaviour: the save button counts a typed invalid number as dirty (shown but disabled, with the error line) — reverse: make allowanceDirty() require draftNumber() !== null
 - D49 · 818 · none · seen: plan 818 assumes plans 808 (pictures chip) and 813 (shownEmail) are on the base; neither is on orch/pilot-w2
 - D50 · 818 · none · seen: kit scope-check --diff=origin/orch/pilot-w2 lists many out-of-scope files, but git diff --stat against that ref lists only my 7 files
+- D51 · 802 · none · behaviour: the join page has no padding or width styling of its own (engine classes only, as the plan says); it uses .c-glass-panel as is. Reverse: add a scoped scss file to the page.
+- D52 · 802 · none · behaviour: the link home on the invalid and expired states points to '/' and reuses the existing back_to_dashboard text, because no home-link key exists. Reverse: add a dedicated key and point it elsewhere.
+- D53 · 802 · none · behaviour: the submit button uses [appDisabledWhy] with why_busy while the request runs, instead of a native [disabled], so it adds no new tooltip debt in the kit checks. Reverse: use [disabled].
+- D54 · 802 · none · seen: src/app/core/services/user.service.ts:485 acceptInvite has no catchError, so the raw HttpErrorResponse reaches callers; JoinPage maps err.error.error itself.
+- D55 · 802 · none · seen: scope-check.mjs --diff=origin/orch/pilot-w2 reports SCOPE: out for .claude/todo.md, .github/workflows/*.yml and similar files that are not in my branch diff; re-run it from the run branch.
+- D56 · 818 · none · seen: src/app/pages/metadata-manager/breadcrumbs.md does not exist, though the plan's scope and A4 name it — reverse: create the file if a breadcrumb line is wanted
 
 ## Run notes
 
@@ -321,6 +327,10 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - 818: builder left undone (round 0): AI pictures chip (plan 808): not in this base, so no chip was moved into the card; src/app/pages/metadata-manager/breadcrumbs.md does not exist; not created (the folder has no breadcrumbs file and breadcrumbs-check is clean); [human] items (desktop and phone grid, save-button flow, hover and Tab, de
 - make this a default? the reset page's 'back to sign-in' text link sits under the form and opens the auth modal, as the plan says; there is no extra redirect — reverse: add a navigation to the home page (trigger: editable-form) — reply: default yes run-editable-form
 - make this a default? the team service logs the remove-confirm success toast as team_remove_signed_out (the 15-minute text) instead of team_member_removed — reverse: switch the key back in team.service.ts (trigger: destructive-action) — reply: default yes run-destructive-action
+- 802: the folder foodVibe1.0-orch-pilot-w2-802 was installed (root, scripts, server)
+- 802: builder left undone (round 0): Done-when item 4 ([ui] 802-1): written, not run; Human items 5, 6 and 7 (the end-to-end invite flow, the reused link, and the server-unreachable retry): not run
+- 818: builder left undone (round 0): A4: the one-line note in src/app/pages/metadata-manager/breadcrumbs.md was not written because that file does not exist, so I recorded the card layout only in component-families.md; [human] checks (desktop and phone layout, save-button show/hide, tooltips, delete confirm): not run
+- FINAL: same tree as plan 802's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch
 
 ## Models per agent
 
@@ -340,6 +350,8 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - 799 reviewer: sonnet
 - 801 builder: sonnet
 - 801 reviewer: sonnet
+- 802 builder: sonnet
+- 802 reviewer: sonnet
 - 803 builder: sonnet
 - 803 builder fix: sonnet
 - 803 reviewer: sonnet
@@ -379,10 +391,12 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 27. 799 Business type screens: sign-up choice, settings field, admin set button: any form with a dropdown on a field near the bottom of the screen · open the dropdown · the page scrolls down a little and the whole list shows right under the field, as wide as the field; nothing opens above the field or to its side
 28. 801 Owner and admin password reset actions: The platform admin presses "שלח קישור לאיפוס סיסמה" on an owner row (needs plan 789's Brevo setup done): the toast "הקישור נשלח לאימייל של הבעלים" shows, the owner receives the email, and the admin never sees the link.
 29. 801 Owner and admin password reset actions: Look (defaults `house-tooltip`, `tooltip-tap-dismiss`): hover the key icon on a staff row and the "איפוס סיסמה" tooltip appears in the shared tooltip box, fully inside the screen, also when reached with Tab; on a touch screen a tap shows it and a tap elsewhere hides it. The same for the admin button. A cook whose password was reset can sign in with it, and his old session in another browser is signed out within 15 minutes.
-30. 803 Invoice scans get their own monthly allowance per business, counted apart for pricing: (after plan 797 gives the dialog fields) Set a business's invoice scans to 1, read one invoice photo on the price-list import page (works), read a second: the toast says «נגמרו סריקות החשבוניות של החודש…» and it is not the AI-calls message; an AI recipe by the same user still works.
-31. 803 Invoice scans get their own monthly allowance per business, counted apart for pricing: With the daily model budget used up (platform admin turns off all models in the model chain, or the free quota is really spent), an invoice scan toasts «סריקת החשבוניות עמוסה כרגע. פנו אל … ונחדש אותה עבורכם.» and an AI recipe toasts «שירות ה-AI עמוס כרגע. פנו אל … ונחדש אותו עבורכם.» — two different texts, each naming the contact address, neither saying "tomorrow".
+30. 802 The join page an invited staff member opens from the email: The owner invites a real email (plan 791), the person opens the email link, sees "הוזמנת להצטרף אל" and the business name, picks a username and password, accepts the terms, lands signed in as staff on the dashboard and sees the same business data as the owner
+31. 802 The join page an invited staff member opens from the email: The same link opened a second time shows "הקישור אינו תקין או שכבר נעשה בו שימוש"; a link the owner cancelled or replaced by a resend shows the same text
+32. 802 The join page an invited staff member opens from the email: the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page (the join page when the server cannot be reached shows a readable error)
+33. 803 Invoice scans get their own monthly allowance per business, counted apart for pricing: (after plan 797 gives the dialog fields) Set a business's invoice scans to 1, read one invoice photo on the price-list import page (works), read a second: the toast says «נגמרו סריקות החשבוניות של החודש…» and it is not the AI-calls message; an AI recipe by the same user still works.
+34. 803 Invoice scans get their own monthly allowance per business, counted apart for pricing: With the daily model budget used up (platform admin turns off all models in the model chain, or the free quota is really spent), an invoice scan toasts «סריקת החשבוניות עמוסה כרגע. פנו אל … ונחדש אותה עבורכם.» and an AI recipe toasts «שירות ה-AI עמוס כרגע. פנו אל … ונחדש אותו עבורכם.» — two different texts, each naming the contact address, neither saying "tomorrow".
 
-- Decide on 802: shares files with parked 818
 - Decide on 818: the plan stopped with an error: EPERM, Permission denied: \\?\C:\coding projects\Cursor\foodvibe1.0-orch-review-pilot-w2-818 '\\?\C:\coding projects\Cursor\foodvibe1.0-orch-review-pilot-w2-818'
 - Review and merge the run branch (PowerShell, one line each):
 

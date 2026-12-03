@@ -1828,11 +1828,27 @@
     },
     "802": {
       "nnn": "802",
+      "title": "The join page an invited staff member opens from the email",
+      "branch": "feat/802-join-page-for-invited",
+      "state": "merged",
       "round": 0,
-      "models": {},
-      "state": "skipped",
-      "reason": "shares files with parked 818",
-      "freeDiskGb": 15.2,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-03T17:08:30.429Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-03T17:30:06.788Z"
+        }
+      },
+      "humanItems": [
+        "The owner invites a real email (plan 791), the person opens the email link, sees \"הוזמנת להצטרף אל\" and the business name, picks a username and password, accepts the terms, lands signed in as staff on the dashboard and sees the same business data as the owner",
+        "The same link opened a second time shows \"הקישור אינו תקין או שכבר נעשה בו שימוש\"; a link the owner cancelled or replaced by a resend shows the same text",
+        "the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page (the join page when the server cannot be reached shows a readable error)"
+      ],
       "history": [
         {
           "at": "2026-12-02T22:12:35.844Z",
@@ -1878,8 +1894,81 @@
           "at": "2026-12-03T16:53:26.700Z",
           "state": "skipped",
           "round": 0
+        },
+        {
+          "at": "2026-12-03T17:08:30.218Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T17:08:30.431Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T17:25:46.034Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T17:29:54.653Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T17:30:06.789Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T17:30:20.545Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T17:31:19.689Z",
+          "state": "merged",
+          "round": 0
         }
-      ]
+      ],
+      "earlier": [
+        {
+          "nnn": "802",
+          "round": 0,
+          "models": {},
+          "state": "skipped",
+          "reason": "shares files with parked 818",
+          "freeDiskGb": 15.2
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 13.7,
+      "sha": "21c15e1e686d60b4b2cdc5730ec358869ce95fd0",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 1032.9,
+          "tokens": {
+            "input": 1636242,
+            "output": 23096
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 12.1,
+          "tokens": {
+            "input": 105544,
+            "output": 1368
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "8917999fa436f154f46edf649daee910e99f6f03"
     },
     "803": {
       "nnn": "803",
@@ -2117,11 +2206,11 @@
         "builder": {
           "model": "sonnet",
           "tier": "build",
-          "at": "2026-12-03T16:33:31.318Z"
+          "at": "2026-12-03T17:32:49.714Z"
         },
         "reviewer": {
           "model": "sonnet",
-          "at": "2026-12-03T16:53:09.956Z"
+          "at": "2026-12-03T17:42:32.203Z"
         }
       },
       "humanItems": [
@@ -2182,6 +2271,36 @@
           "at": "2026-12-03T16:53:26.063Z",
           "state": "parked",
           "round": 0
+        },
+        {
+          "at": "2026-12-03T17:32:49.545Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T17:32:49.716Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T17:38:10.481Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T17:42:22.554Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T17:42:32.205Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T17:42:41.582Z",
+          "state": "parked",
+          "round": 0
         }
       ],
       "earlier": [
@@ -2192,31 +2311,78 @@
           "state": "queued",
           "reason": "waits on the answer to ask 797-2",
           "freeDiskGb": 4.7
+        },
+        {
+          "nnn": "818",
+          "title": "The users list shows one card per user, laid out in a grid that follows the screen width",
+          "branch": "feat/818-users-list-one-card",
+          "state": "parked",
+          "round": 0,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-03T16:33:31.318Z"
+            },
+            "reviewer": {
+              "model": "sonnet",
+              "at": "2026-12-03T16:53:09.956Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 15.2,
+          "sha": "3deac4f20b283c7b45bb66d4de6e44eedcadb19e",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 794.9,
+              "tokens": {
+                "input": 1114925,
+                "output": 19380
+              },
+              "exit": 0
+            },
+            {
+              "stage": "reviewer",
+              "model": "sonnet",
+              "seconds": 13.2,
+              "tokens": {
+                "input": 65397,
+                "output": 1191
+              },
+              "exit": 0
+            }
+          ],
+          "reason": "the plan stopped with an error: EPERM, Permission denied: \\\\?\\C:\\coding projects\\Cursor\\foodvibe1.0-orch-review-pilot-w2-818 '\\\\?\\C:\\coding projects\\Cursor\\foodvibe1.0-orch-review-pilot-w2-818'"
         }
       ],
       "tiers": [
         "build"
       ],
-      "freeDiskGb": 15.2,
-      "sha": "3deac4f20b283c7b45bb66d4de6e44eedcadb19e",
+      "freeDiskGb": 13.8,
+      "sha": "9787d7a8387e39e3be602d9733131ff59c66eb9e",
       "calls": [
         {
           "stage": "builder",
           "model": "sonnet",
-          "seconds": 794.9,
+          "seconds": 318.1,
           "tokens": {
-            "input": 1114925,
-            "output": 19380
+            "input": 213186,
+            "output": 3116
           },
           "exit": 0
         },
         {
           "stage": "reviewer",
           "model": "sonnet",
-          "seconds": 13.2,
+          "seconds": 7,
           "tokens": {
-            "input": 65397,
-            "output": 1191
+            "input": 31994,
+            "output": 601
           },
           "exit": 0
         }
@@ -2868,12 +3034,31 @@
     {
       "at": "2026-12-03T16:59:46.735Z",
       "text": "make this a default? the team service logs the remove-confirm success toast as team_remove_signed_out (the 15-minute text) instead of team_member_removed — reverse: switch the key back in team.service.ts (trigger: destructive-action) — reply: default yes run-destructive-action"
+    },
+    {
+      "at": "2026-12-03T17:08:29.960Z",
+      "plan": "802",
+      "text": "the folder foodVibe1.0-orch-pilot-w2-802 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-03T17:25:43.462Z",
+      "plan": "802",
+      "text": "builder left undone (round 0): Done-when item 4 ([ui] 802-1): written, not run; Human items 5, 6 and 7 (the end-to-end invite flow, the reused link, and the server-unreachable retry): not run"
+    },
+    {
+      "at": "2026-12-03T17:38:07.975Z",
+      "plan": "818",
+      "text": "builder left undone (round 0): A4: the one-line note in src/app/pages/metadata-manager/breadcrumbs.md was not written because that file does not exist, so I recorded the card layout only in component-families.md; [human] checks (desktop and phone layout, save-button show/hide, tooltips, delete confirm): not run"
+    },
+    {
+      "at": "2026-12-03T17:42:44.435Z",
+      "text": "FINAL: same tree as plan 802's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch"
     }
   ],
-  "attempts": 3,
+  "attempts": 4,
   "phase": "finished",
-  "freeDiskGb": 15.2,
-  "updatedAt": "2026-12-03T16:59:49.402Z",
+  "freeDiskGb": 13.8,
+  "updatedAt": "2026-12-03T17:42:47.055Z",
   "selfDecided": [
     {
       "plan": "789",
@@ -3590,13 +3775,91 @@
       "confidence": null,
       "rec": "",
       "why": ""
+    },
+    {
+      "id": "D51",
+      "plan": "802",
+      "type": "behaviour",
+      "text": "behaviour: the join page has no padding or width styling of its own (engine classes only, as the plan says); it uses .c-glass-panel as is. Reverse: add a scoped scss file to the page.",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D52",
+      "plan": "802",
+      "type": "behaviour",
+      "text": "behaviour: the link home on the invalid and expired states points to '/' and reuses the existing back_to_dashboard text, because no home-link key exists. Reverse: add a dedicated key and point it elsewhere.",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D53",
+      "plan": "802",
+      "type": "behaviour",
+      "text": "behaviour: the submit button uses [appDisabledWhy] with why_busy while the request runs, instead of a native [disabled], so it adds no new tooltip debt in the kit checks. Reverse: use [disabled].",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D54",
+      "plan": "802",
+      "type": "seen",
+      "text": "seen: src/app/core/services/user.service.ts:485 acceptInvite has no catchError, so the raw HttpErrorResponse reaches callers; JoinPage maps err.error.error itself.",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D55",
+      "plan": "802",
+      "type": "seen",
+      "text": "seen: scope-check.mjs --diff=origin/orch/pilot-w2 reports SCOPE: out for .claude/todo.md, .github/workflows/*.yml and similar files that are not in my branch diff; re-run it from the run branch.",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D56",
+      "plan": "818",
+      "type": "seen",
+      "text": "seen: src/app/pages/metadata-manager/breadcrumbs.md does not exist, though the plan's scope and A4 name it — reverse: create the file if a breadcrumb line is wanted",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
     }
   ],
-  "finishedAt": "2026-12-03T16:59:49.400Z",
+  "finishedAt": "2026-12-03T17:42:47.053Z",
   "finalGate": {
     "ok": true,
     "command": null,
-    "at": "2026-12-03T16:59:49.401Z",
+    "at": "2026-12-03T17:42:47.055Z",
     "attempt": 1,
     "blamed": []
   }
