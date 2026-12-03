@@ -143,7 +143,7 @@
   <ng-container shell-modal>
     @if (historyFor_(); as h) {
     <app-modal-shell size="md" titleKey="history" (dismissed)="closeHistory()">
-      <app-scroll-area maxBlockSize="90dvh">
+      <app-scroll-area maxBlockSize="90dvh" class="trash-history">
         <app-version-history-panel
           [entityType]="h.entityType"
           [entityId]="h.entityId"

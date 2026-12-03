@@ -51,6 +51,20 @@ describe('RecipeIngredientsTableComponent', () => {
     expect(component).toBeTruthy()
   })
 
+  it('the drag handle is shown at phone (390px) and tablet (768px) widths (plan 812)', () => {
+    const host = fixture.nativeElement as HTMLElement
+    document.body.appendChild(host)
+    for (const width of [390, 768]) {
+      host.style.display = 'block'
+      host.style.inlineSize = width + 'px'
+      fixture.detectChanges()
+      const handle = host.querySelector<HTMLElement>('.col-drag')
+      expect(handle).not.toBeNull()
+      expect(getComputedStyle(handle!).display).not.toBe('none')
+    }
+    host.remove()
+  })
+
   it('a row re-inserted from outside is rendered without another user action (plan 511)', () => {
     const arr = component.ingredientsFormArray()
     const count = (): number => fixture.nativeElement.querySelectorAll('.col-unit app-custom-select').length

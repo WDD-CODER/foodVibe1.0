@@ -9,8 +9,11 @@
 }
 
 .rq-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
-  align-items: start;
-  gap: var(--space-3);
+  --list-cols: minmax(0, 1fr);
+}
+
+.rq-list .c-list-body-cell {
+  display: block;
+  min-inline-size: 0;
+  text-align: start;
 }
