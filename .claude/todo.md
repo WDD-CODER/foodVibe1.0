@@ -427,3 +427,15 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A7: The dialog shows the purchases section
 - [ ] A8: Dialog tests
 - [ ] A9: One browser check
+
+### Plan 832 — Event duplication that starts clean, and menu templates
+
+- [ ] A1: Store event templates in their own collection
+- [ ] A2: Prove the template store is safe on the server
+- [ ] A3: Write the one copy rule as pure functions
+- [ ] A4: Add the client model and data service for templates
+- [ ] A5: Make duplicate use the clean copy
+- [ ] A6: Build the one popup for duplicate, save-as-template and from-template
+- [ ] A7: Wire the events list
+- [ ] A8: Add the keys, the icon, the maps and the registry rows
+- [ ] A9: Write the two UI specs against the seeded QA account
