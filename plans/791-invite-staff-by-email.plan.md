@@ -221,3 +221,4 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 ## Execution Notes
 - Program: pilot-readiness wave 1, run 1a. Source: audit-P.md "Gaps the report missed" (no invite flow; no session revocation on removal). Decisions: Human 2026-12-02.
 - Built A1-A9. The kit check wants a server-auth line for TeamInvite in docs/brain/component-families.md (out of scope; asked as approved: path). Tooltips left off the two invite icon buttons (aria-label only) to avoid a new reuse-copy.tooltip debt. Tests: team-invites 18 pass, business-team pass, test:ci 4105 SUCCESS, build and lint exit 0.
+- Added the TeamInvite line under server-auth in docs/brain/component-families.md (approved by advisor, 791-1).
