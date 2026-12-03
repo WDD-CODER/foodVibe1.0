@@ -16,7 +16,6 @@
         #searchInput
         id="recipe-search"
         type="text"
-        class="c-input"
         [ngModel]="searchQuery_()"
         (ngModelChange)="searchQuery_.set($event)"
         [placeholder]="'search' | translatePipe"
@@ -178,6 +177,8 @@
           <app-empty-state messageKey="no_recipes_match" icon="search" />
         }
       </div>
+    } @else if (loadState() === 'loading') {
+      <div class="rb-search-miss rb-wait"><app-loader /></div>
     } @else if (loadState() === 'ready') {
       @for (row of pagedRows_(); track row.recipe._id) {
         <div

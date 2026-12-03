@@ -82,7 +82,7 @@ describe('FrontdeskSettingsPage (plan 553)', () => {
           useValue: {
             profile_,
             ensureLoaded: () => (loadPending ? new Promise<void>(() => undefined) : Promise.resolve()),
-            reloadFromStorage: () => Promise.resolve(),
+            reloadFromStorage: () => (loadPending ? new Promise<void>(() => undefined) : Promise.resolve()),
             ...data
           }
         },

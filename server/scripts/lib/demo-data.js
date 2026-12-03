@@ -6,6 +6,7 @@
  */
 
 const { initClosing } = require('../../utils/closing-rules');
+const { templateFor } = require('../../generated/schemas/front-desk-templates');
 const { jerusalemDate } = require('../../middleware/usage');
 
 const DAY = 86400000;
@@ -300,7 +301,14 @@ function buildDemoData({ now, ownerId, businessId, ownerName = 'demo_chef' }) {
   }
 
   const baseline = { inquiriesPerMonth: 5, eventsClosedPerMonth: 2, avgRevenuePerEvent: 28000, estProfitPct: 22 };
-  return { suppliers, products, recipes, dishes, venues, clients, menuEvents, usageDays, baseline };
+  // Plan 819: the demo business has a public page that takes requests (status pilot), like the demo restaurant.
+  const template = templateFor('catering');
+  const frontDeskProfiles = [{
+    _id: 'demo_cat_profile', ...base, createdAt: created, updatedAt: now - 7 * DAY, ...template,
+    businessType: 'catering', slug: 'demo-catering', displayName: 'קייטרינג הדגמה', phone: '03-5550200', serviceArea: 'מרכז הארץ',
+    status: 'pilot',
+  }];
+  return { suppliers, products, recipes, dishes, venues, clients, menuEvents, usageDays, frontDeskProfiles, baseline };
 }
 
 module.exports = { buildDemoData, demoPricing };

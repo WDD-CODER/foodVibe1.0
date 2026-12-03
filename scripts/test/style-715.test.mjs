@@ -19,7 +19,9 @@ export const FILES = [
     walk(`${B}/components/${d}`),
   ),
 ]
+const WRAPPER = 'the input sits in a c-input-wrapper, which draws the box (plan 819: one search box, the inventory one)'
 export const ALLOW = [
+  { rule: 'bare-input', file: 'src/app/pages/recipe-book/components/recipe-book-list/recipe-book-list.component.html', why: WRAPPER },
   { rule: 'space-scale', file: 'src/app/pages/recipe-book/components/recipe-book-list/recipe-book-list.component.scss', why: "main's later house-style edit of this file, merged unchanged (the style run's guard did not cover it)" },
   { rule: 'font-size', file: 'src/app/pages/recipe-book/components/recipe-book-list/recipe-book-list.component.scss', why: "main's later house-style edit of this file, merged unchanged (the style run's guard did not cover it)" }
 ]

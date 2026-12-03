@@ -67,6 +67,8 @@ export class SupplierPickerComponent {
   readonly showAuto = input(true)
   /** Why the supplier cannot be changed (translated); with it the rows stay reachable and say it. */
   readonly disabledWhy = input<string | null>(null)
+  /** Plan 819: true shows only «בחירת ספק» as the button tooltip (the supplier orders popup). */
+  readonly plainTitle = input(false)
   /** The picked supplier id, or null for «cheapest (automatic)». */
   readonly picked = output<string | null>()
 
@@ -117,6 +119,7 @@ export class SupplierPickerComponent {
 
   /** The supplier the cost uses now (tooltip). */
   protected readonly title_ = computed(() => {
+    if (this.plainTitle()) return this.translation_.translate('pick_supplier')
     const p = this.product()
     const id = p ? chooseSupplier(p, this.value()).supplierId : null
     const name = id ? (this.kitchenState_.suppliersById_().get(id)?.nameHebrew ?? '') : ''
