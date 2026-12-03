@@ -1,14 +1,14 @@
 # Orchestrator run rs-polish
 
-Run branch: `orch/rs-polish` (from `origin/main` at ad4869c) · started 2026-12-02T21:00:11.429Z · finished 2026-12-03T08:56:19.201Z
-Result: 4 merged, 0 parked, skipped or left out, 4 in the run (counted from git and status.json).
-`main` untouched: NO — origin/main is e88db58.
+Run branch: `orch/rs-polish` (from `origin/main` at ad4869c) · started 2026-12-02T21:00:11.429Z · finished 2026-12-03T10:27:45.122Z
+Result: 5 merged, 0 parked, skipped or left out, 5 in the run (counted from git and status.json).
+`main` untouched: NO — origin/main is 9a67ade.
 
 Final gate: ok (attempt 1)
 
 ## Decided without you
 
-6 decision(s) the run made itself. Read them before `merge it`; each says how to undo it.
+8 decision(s) the run made itself. Read them before `merge it`; each says how to undo it.
 
 ### Scope (2)
 
@@ -28,7 +28,7 @@ Final gate: ok (attempt 1)
   - why: technical: one retry on the judgment tier with the hand-off
   - undo: nothing to undo: the retry is checked by the same gate and review; a second failure parks; the first attempt is kept on park/rs-polish-812
 
-### Written a different way (2)
+### Written a different way (3)
 
 - plan 812 · plan file copied: plans/812-restaurant-style-wave-validation-fixes.plan.md was on main but not on orch/rs-polish: the run copied it there (one commit) instead of asking
   - why: the plan was saved after the run branch was cut
@@ -36,6 +36,15 @@ Final gate: ok (attempt 1)
 - plan 819 · plan file copied: plans/819-restaurant-round-three-lists-loaders-orders.plan.md was on main but not on orch/rs-polish: the run copied it there (one commit) instead of asking
   - why: the plan was saved after the run branch was cut
   - undo: nothing to undo: the same file as on main
+- plan 820 · plan file copied: plans/820-restaurant-round-four-activity-orders-loader.plan.md was on main but not on orch/rs-polish: the run copied it there (one commit) instead of asking
+  - why: the plan was saved after the run branch was cut
+  - undo: nothing to undo: the same file as on main
+
+### Tests that check less (1)
+
+- plan 820 · test changed — fewer checks?: src/app/pages/dashboard/components/dashboard-overview/dashboard-overview.component.spec.ts: 59 → 58 checks
+  - why: an existing test the plan changed now checks less; it may be right (an old check removed on purpose) or a test bent to pass
+  - undo: read the diff: git diff 34aac579^1 34aac579 -- src/app/pages/dashboard/components/dashboard-overview/dashboard-overview.component.spec.ts
 
 ## Plans
 
@@ -45,26 +54,27 @@ Final gate: ok (attempt 1)
 | 812 Restaurant style wave fixes: real list containers, one shared counter, search focus rings, borders, popovers and drag on every screen | merged | 1 | build → judgment | a934ffe |  |
 | 816 Every scrolling block uses the app arrows instead of the browser scroll bar | merged | 1 | build | 5c73038 |  |
 | 819 Restaurant validation round three: real lists, request cards, centred loaders, one search box, bookings link and steady supplier orders | merged | 1 | build | bc02a10 |  |
+| 820 Restaurant validation round four: a clear activity list, packed order cards, clear supplier hints and the page loader inside the page | merged | 0 | build | 34aac57 |  |
 
 ## Scorecard
 
-- Wall: 714.6 min · gate passes: 17 · asks raised mid-run: 4
-- Minutes per state (summed over plans): building 168.6 · fixing 111 · gate 94.5 · parked 13.9 · asking 11.2 · merging 9.3 · checking 5.3
-- Checks left out (cached, skipped, not run, same tree): 17, about 14.2 min saved
-  - 812: pnpm run test:ci — 213 s
+- Wall: 806 min · gate passes: 18 · asks raised mid-run: 4
+- Minutes per state (summed over plans): building 191.3 · fixing 111 · gate 100.3 · parked 13.9 · asking 11.2 · merging 10.9 · checking 6
+- Checks left out (cached, skipped, not run, same tree): 17, about 14.9 min saved
+  - 812: pnpm run test:ci — 228.2 s
   - 786: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.3 s
-  - 786: pnpm run build — 63.5 s
-  - 786: pnpm run lint — 39.8 s
-  - 786: pnpm run test:ci — 213 s
+  - 786: pnpm run build — 61.6 s
+  - 786: pnpm run lint — 38.6 s
+  - 786: pnpm run test:ci — 228.2 s
   - 786: pnpm run lint:icons — 1.3 s
-  - 786: pnpm run lint:no-native-select — 1.2 s
-  - 816: pnpm run test:ci — 213 s
+  - 786: pnpm run lint:no-native-select — 1.1 s
+  - 816: pnpm run test:ci — 228.2 s
   - final: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.3 s
-  - final: pnpm run build — 63.5 s
-  - final: pnpm run lint — 39.8 s
+  - final: pnpm run build — 61.6 s
+  - final: pnpm run lint — 38.6 s
   - final: node scripts/override-check.mjs — 0.2 s
   - final: pnpm run lint:icons — 1.3 s
-  - final: pnpm run lint:no-native-select — 1.2 s
+  - final: pnpm run lint:no-native-select — 1.1 s
   - final: node scripts/plan-ledger-check.mjs — 0.3 s
   - final: node scripts/breadcrumbs-check.mjs — 0.3 s
   - final: node scripts/ci-scope-check.mjs --checkout-branch — 0.2 s
@@ -75,6 +85,15 @@ Command (from the main folder): `node scripts/log-query.mjs --since=2026-12-02T2
 Exit code: 0
 
 ```text
+2026-12-03T09:04:26.767Z error client crud.recipes.hydrate_error 3319d75b-29aa-4194-bcdd-bc8bc616eba8 - Failed to load recipes {"err":{"headers":{"headers":{},"normalizedNames":{},"lazyInit":null,"lazyUpdate":null},"status":500,"statusText":"Internal Server Error","url":"http://localhost:3001/api/v1/data/recipes","ok":false,"name":"HttpErrorResponse","message":"Http failure response for http://localhost:3001/api/v1/data/rec...
+2026-12-03T09:04:26.764Z error client http.error 3319d75b-29aa-4194-bcdd-bc8bc616eba8 - HTTP 500 {"method":"GET","url":"http://localhost:3001/api/v1/data/recipes","status":500}
+2026-12-03T09:03:53.073Z error client crud.recipes.hydrate_error 3319d75b-29aa-4194-bcdd-bc8bc616eba8 - Failed to load recipes {"err":{"headers":{"headers":{},"normalizedNames":{},"lazyInit":null,"lazyUpdate":null},"status":500,"statusText":"Internal Server Error","url":"http://localhost:3001/api/v1/data/recipes","ok":false,"name":"HttpErrorResponse","message":"Http failure response for http://localhost:3001/api/v1/data/rec...
+2026-12-03T09:03:53.070Z error client http.error 3319d75b-29aa-4194-bcdd-bc8bc616eba8 - HTTP 500 {"method":"GET","url":"http://localhost:3001/api/v1/data/recipes","status":500}
+2026-12-03T09:03:01.015Z error client crud.recipes.hydrate_error 3319d75b-29aa-4194-bcdd-bc8bc616eba8 - Failed to load recipes {"err":{"headers":{"headers":{},"normalizedNames":{},"lazyInit":null,"lazyUpdate":null},"status":500,"statusText":"Internal Server Error","url":"http://localhost:3001/api/v1/data/recipes","ok":false,"name":"HttpErrorResponse","message":"Http failure response for http://localhost:3001/api/v1/data/rec...
+2026-12-03T09:03:01.011Z error client http.error 3319d75b-29aa-4194-bcdd-bc8bc616eba8 - HTTP 500 {"method":"GET","url":"http://localhost:3001/api/v1/data/recipes","status":500}
+2026-12-03T09:00:36.688Z error client error.unhandled 3319d75b-29aa-4194-bcdd-bc8bc616eba8 - Cannot read properties of undefined (reading '0') {"stack":"TypeError: Cannot read properties of undefined (reading '0')\n    at receivedAt (http://localhost:4201/chunk-G45WHXB2.js:2610:40)\n    at http://localhost:4201/chunk-G45WHXB2.js:2641:99\n    at Array.sort (<anonymous>)\n    at Object.computation (http://localhost:4201/chunk-G45WHXB2.js:264...
+2026-12-03T08:58:33.534Z error client error.unhandled 3319d75b-29aa-4194-bcdd-bc8bc616eba8 - Cannot read properties of undefined (reading 'forEach') {"stack":"TypeError: Cannot read properties of undefined (reading 'forEach')\n    at _MenuIntelligencePage.<anonymous> (http://localhost:4201/chunk-ZXSOJWHO.js:11585:22)\n    at Generator.next (<anonymous>)\n    at fulfilled (http://localhost:4201/chunk-R7K7AJGO.js:41:24)\n    at _ZoneDelegate.invok...
+2026-12-03T08:58:14.448Z error client error.unhandled 3319d75b-29aa-4194-bcdd-bc8bc616eba8 - Cannot read properties of undefined (reading '0') {"stack":"TypeError: Cannot read properties of undefined (reading '0')\n    at receivedAt (http://localhost:4201/chunk-G45WHXB2.js:2610:40)\n    at http://localhost:4201/chunk-G45WHXB2.js:2641:99\n    at Array.sort (<anonymous>)\n    at Object.computation (http://localhost:4201/chunk-G45WHXB2.js:264...
 2026-12-02T21:17:22.390Z error client http.error d7b55b34-c222-488d-8458-a4bff02b9182 c647dbb1-8f30-428d-a50e-4fdbfda6dd79 HTTP 403 {"method":"POST","url":"http://localhost:3003/api/v1/ai/menu-design/from-words","status":403}
 2026-12-02T21:17:17.320Z error client http.error d7b55b34-c222-488d-8458-a4bff02b9182 6101b0b7-c44d-42cb-a4cc-c929f01eed6e HTTP 403 {"method":"POST","url":"http://localhost:3003/api/v1/ai/menu-design/from-words","status":403}
 ```
@@ -123,6 +142,13 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - D36 · 819 · none · seen: scripts/test/style-720.test.mjs:127 fails on this clone (pinned base commit 500f48c9 differs from src/styles.scss above the marker); I did not change src/styles.scss
 - D37 · 819 · none · seen: the supplier button 'disappears after the first choice' (plan item 5) — I could not reproduce it from the code; supplier-picker.component.ts visible_ depends only on the product having two priced suppliers. The popup now keeps the button slot on every row, and 819-3 checks the button after a choice only up to the hover
 - D38 · 819 · none · seen: scripts/test/style-720.test.mjs:106 fails here with the stylesheet-base comparison; the branch does not touch the test or src/styles.scss, so the failure is probably already on the run branch (not checked there)
+- D39 · 820 · none · behaviour: the activity day headers and the relative time ("before a minute") are gone; each row now shows the real date and time (dd/MM HH:mm) — reverse: restore activityGroups() and relativeTime() from the previous commit
+- D40 · 820 · none · behaviour: change details open only on a click, Enter or Space at every width; before, desktop always showed them — reverse: show .act-changes-cell unconditionally
+- D41 · 820 · none · behaviour: the cheaper-supplier hint now reads «אצל {name}: {cost} במקום {currentCost}» by rewriting the value of the existing key cheaper_at_supplier; the card's total «can save» line is kept — reverse: restore the old dictionary value and the {price}/{saving} replacements
+- D42 · 820 · none · behaviour: order cards are packed with CSS columns (two columns from tablet width, read down each column), not a dense grid with a JS-measured row span — reverse: set .so-grid back to a two-column grid
+- D43 · 820 · none · behaviour: while a page loads, .app-content is sized to the window under the header (block-size 100dvh minus the header height) and clipped, so the overlay centres in what the user sees — reverse: remove the aria-busy rule in app.component.scss
+- D44 · 820 · none · removes: the activity change tags are no longer always visible on desktop — reverse: show .act-changes-cell unconditionally
+- D45 · 820 · none · seen: scope-check --diff=origin/orch/rs-polish lists unrelated files (.claude/todo.md, docs/orchestrator/runs/*, other plans) as out of scope because the run branch moved after this branch was cut; none of them are in this branch's diff
 
 ## Run notes
 
@@ -205,6 +231,11 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - FINAL: same tree as plan 819's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch
 - make this a default? the booking link's cause is a guess, not confirmed. The profile service keeps its list for the whole session, so a second login in the same browser could show the first account's slug. I made the sett (trigger: list) — reply: default yes run-list
 - make this a default? the demo catering seed now also inserts a pilot front-desk profile (slug demo-catering). The dev guest's own business profile `ddddd` stays draft; it is local data, not in the seed — reverse: remove f (trigger: destructive-action) — reply: default yes run-destructive-action
+- 820: decided without the Human: plan file copied: plans/820-restaurant-round-four-activity-orders-loader.plan.md was on main but not on orch/rs-polish: the run copied it there (one commit) instead of asking
+- 820: the folder foodVibe1.0-orch-rs-polish-820 was installed (root, scripts, server)
+- 820: builder left undone (round 0): e2e/ui/820-1: written, not run; e2e/ui/820-2: written, not run; e2e/ui/820-3: written, not run; Opening a list page before its resolver finishes: not done, it needs the app.routes.ts resolve entry rewritten, which the plan only allows if no rewrite is needed
+- 820: decided without the Human: test changed — fewer checks?: src/app/pages/dashboard/components/dashboard-overview/dashboard-overview.component.spec.ts: 59 → 58 checks
+- FINAL: same tree as plan 820's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch
 
 ## Models per agent
 
@@ -219,28 +250,44 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - 819 builder: sonnet
 - 819 builder fix: sonnet
 - 819 reviewer: sonnet
+- 820 builder: sonnet
+- 820 reviewer: sonnet
 
 ## What only the Human can do
 
+### Removed behaviour — check before merging the PR
+
+1. 820: D44 removes: the activity change tags are no longer always visible on desktop — reverse: show .act-changes-cell unconditionally — open the screen; accept: decisions: ok · keep it: D44 ✗ restore
+
 ### The plans' [human] items (no UI check ran)
 
-1. 816: `e2e/ui/816-1.spec.ts`: open the notification bell list, the AI recipe popup and the prep sheets with enough — a [ui] card no script could check and the browser step was off; on a page not named
-2. 786 Every remaining browser hint shows in the app's shared tooltip: Hover a few icon buttons on the menu designs list, the cook view, the recipe builder and the metadata page · every hint opens in the same dark box with the arrow, never the browser's small grey label.
-3. 812 Restaurant style wave fixes: real list containers, one shared counter, search focus rings, borders, popovers and drag on every screen: any list page on a phone and on a desktop · look at the rows · the page header matches the other list pages and every row stays on one line
-4. 812 Restaurant style wave fixes: real list containers, one shared counter, search focus rings, borders, popovers and drag on every screen: any page with a small floating box · open it on a row near the top and on a row near the bottom of the screen · it is as wide as its text, sits right above or below the row, and is never cut off — here: the export preview's amber partial-cost chip
-5. 812 Restaurant style wave fixes: real list containers, one shared counter, search focus rings, borders, popovers and drag on every screen: the list's page with no items · open the page · a message says the list is empty — here: the empty-state icon is centred in the list area
-6. 812 Restaurant style wave fixes: real list containers, one shared counter, search focus rings, borders, popovers and drag on every screen: any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it — here: the recipe search shows the ring on its box, not on the bare input
-7. 812 Restaurant style wave fixes: real list containers, one shared counter, search focus rings, borders, popovers and drag on every screen: `/trash` → «היסטוריה»: one title, the cards directly; product/equipment/supplier forms on phone and tablet
-8. 816 Every scrolling block uses the app arrows instead of the browser scroll bar: Open the notification list, an AI popup, the prep sheets and the platform page with long content · each
-9. 819 Restaurant validation round three: real lists, request cards, centred loaders, one search box, bookings link and steady supplier orders: Requests, inbox, settings team list, dashboard recent activity, recipe book search, a loading list, and the
-10. 819 Restaurant validation round three: real lists, request cards, centred loaders, one search box, bookings link and steady supplier orders: the list's page with no items · open the page · a message says the list is empty
-11. 819 Restaurant validation round three: real lists, request cards, centred loaders, one search box, bookings link and steady supplier orders: the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page
-12. 819 Restaurant validation round three: real lists, request cards, centred loaders, one search box, bookings link and steady supplier orders: a dialog with an explained control · hover the control · its explanation shows as a tooltip and no explanation text sits on the modal
-13. 819 Restaurant validation round three: real lists, request cards, centred loaders, one search box, bookings link and steady supplier orders: any list page on a phone and on a desktop · look at the rows · the page header matches the other list pages and every row stays on one line
-14. 819 Restaurant validation round three: real lists, request cards, centred loaders, one search box, bookings link and steady supplier orders: any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it
-15. 819 Restaurant validation round three: real lists, request cards, centred loaders, one search box, bookings link and steady supplier orders: any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it
-16. 819 Restaurant validation round three: real lists, request cards, centred loaders, one search box, bookings link and steady supplier orders: any list or panel while it loads · watch the loader · it sits in the middle of the loading area, not at its edge or in a small box of its own
-17. 819 Restaurant validation round three: real lists, request cards, centred loaders, one search box, bookings link and steady supplier orders: Log in as the dev guest, then as the demo host · open each one's booking link from front-desk settings · each opens its own business page and takes a booking.
+2. 816: `e2e/ui/816-1.spec.ts`: open the notification bell list, the AI recipe popup and the prep sheets with enough — a [ui] card no script could check and the browser step was off; on a page not named
+3. 786 Every remaining browser hint shows in the app's shared tooltip: Hover a few icon buttons on the menu designs list, the cook view, the recipe builder and the metadata page · every hint opens in the same dark box with the arrow, never the browser's small grey label.
+4. 812 Restaurant style wave fixes: real list containers, one shared counter, search focus rings, borders, popovers and drag on every screen: any list page on a phone and on a desktop · look at the rows · the page header matches the other list pages and every row stays on one line
+5. 812 Restaurant style wave fixes: real list containers, one shared counter, search focus rings, borders, popovers and drag on every screen: any page with a small floating box · open it on a row near the top and on a row near the bottom of the screen · it is as wide as its text, sits right above or below the row, and is never cut off — here: the export preview's amber partial-cost chip
+6. 812 Restaurant style wave fixes: real list containers, one shared counter, search focus rings, borders, popovers and drag on every screen: the list's page with no items · open the page · a message says the list is empty — here: the empty-state icon is centred in the list area
+7. 812 Restaurant style wave fixes: real list containers, one shared counter, search focus rings, borders, popovers and drag on every screen: any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it — here: the recipe search shows the ring on its box, not on the bare input
+8. 812 Restaurant style wave fixes: real list containers, one shared counter, search focus rings, borders, popovers and drag on every screen: `/trash` → «היסטוריה»: one title, the cards directly; product/equipment/supplier forms on phone and tablet
+9. 816 Every scrolling block uses the app arrows instead of the browser scroll bar: Open the notification list, an AI popup, the prep sheets and the platform page with long content · each
+10. 819 Restaurant validation round three: real lists, request cards, centred loaders, one search box, bookings link and steady supplier orders: Requests, inbox, settings team list, dashboard recent activity, recipe book search, a loading list, and the
+11. 819 Restaurant validation round three: real lists, request cards, centred loaders, one search box, bookings link and steady supplier orders: the list's page with no items · open the page · a message says the list is empty
+12. 819 Restaurant validation round three: real lists, request cards, centred loaders, one search box, bookings link and steady supplier orders: the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page
+13. 819 Restaurant validation round three: real lists, request cards, centred loaders, one search box, bookings link and steady supplier orders: a dialog with an explained control · hover the control · its explanation shows as a tooltip and no explanation text sits on the modal
+14. 819 Restaurant validation round three: real lists, request cards, centred loaders, one search box, bookings link and steady supplier orders: any list page on a phone and on a desktop · look at the rows · the page header matches the other list pages and every row stays on one line
+15. 819 Restaurant validation round three: real lists, request cards, centred loaders, one search box, bookings link and steady supplier orders: any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it
+16. 819 Restaurant validation round three: real lists, request cards, centred loaders, one search box, bookings link and steady supplier orders: any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it
+17. 819 Restaurant validation round three: real lists, request cards, centred loaders, one search box, bookings link and steady supplier orders: any list or panel while it loads · watch the loader · it sits in the middle of the loading area, not at its edge or in a small box of its own
+18. 819 Restaurant validation round three: real lists, request cards, centred loaders, one search box, bookings link and steady supplier orders: Log in as the dev guest, then as the demo host · open each one's booking link from front-desk settings · each opens its own business page and takes a booking.
+19. 820 Restaurant validation round four: a clear activity list, packed order cards, clear supplier hints and the page loader inside the page: Dashboard recent activity · read a few rows and open one · you can tell at a glance when, what kind, which item and what happened, and the change details look clean.
+20. 820 Restaurant validation round four: a clear activity list, packed order cards, clear supplier hints and the page loader inside the page: Supplier orders on desktop and phone · the cards pack without empty blocks, buttons at each card's bottom, the hint shows two clear prices.
+21. 820 Restaurant validation round four: a clear activity list, packed order cards, clear supplier hints and the page loader inside the page: the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page
+22. 820 Restaurant validation round four: a clear activity list, packed order cards, clear supplier hints and the page loader inside the page: any list page on a phone and on a desktop · look at the rows · the page header matches the other list pages and every row stays on one line
+23. 820 Restaurant validation round four: a clear activity list, packed order cards, clear supplier hints and the page loader inside the page: any list or panel while it loads · watch the loader · it sits in the middle of the loading area, not at its edge or in a small box of its own
+24. 820 Restaurant validation round four: a clear activity list, packed order cards, clear supplier hints and the page loader inside the page: the list's page with no items · open the page · a message says the list is empty
+25. 820 Restaurant validation round four: a clear activity list, packed order cards, clear supplier hints and the page loader inside the page: any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it
+26. 820 Restaurant validation round four: a clear activity list, packed order cards, clear supplier hints and the page loader inside the page: any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it
+27. 820 Restaurant validation round four: a clear activity list, packed order cards, clear supplier hints and the page loader inside the page: a dialog with an explained control · hover the control · its explanation shows as a tooltip and no explanation text sits on the modal
+28. 820 Restaurant validation round four: a clear activity list, packed order cards, clear supplier hints and the page loader inside the page: The booking page party-size counter looks and works like the one in /bookings.
 
 - Review and merge the run branch (PowerShell, one line each):
 
@@ -251,4 +298,4 @@ gh pr create --base main --head orch/rs-polish --title "Orchestrator run rs-poli
 
 Context added by learning: 3.8k chars across 6 roles
 
-Trend (last 3 runs): ✗ per plan 0 → 0 → - · fix rounds per plan 0 → 0.17 → 1 · parked 0 → 0 → 0
+Trend (last 3 runs): ✗ per plan 0 → 0 → - · fix rounds per plan 0 → 0.17 → 0.8 · parked 0 → 0 → 0

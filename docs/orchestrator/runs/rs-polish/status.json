@@ -1312,6 +1312,102 @@
         "round 1: Done-when item left undone: [auto] `pnpm run build`, `pnpm run lint`, `pnpm run test:ci`, `pnpm run test:scripts` pass."
       ],
       "checkedHead": "d844781bd42a2e5b58e0c3d688f05a58799ead21"
+    },
+    "820": {
+      "nnn": "820",
+      "title": "Restaurant validation round four: a clear activity list, packed order cards, clear supplier hints and the page loader inside the page",
+      "branch": "feat/820-restaurant-round-four-activity",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-03T09:55:34.399Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-03T10:24:20.086Z"
+        }
+      },
+      "humanItems": [
+        "Dashboard recent activity · read a few rows and open one · you can tell at a glance when, what kind, which item and what happened, and the change details look clean.",
+        "Supplier orders on desktop and phone · the cards pack without empty blocks, buttons at each card's bottom, the hint shows two clear prices.",
+        "the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page",
+        "any list page on a phone and on a desktop · look at the rows · the page header matches the other list pages and every row stays on one line",
+        "any list or panel while it loads · watch the loader · it sits in the middle of the loading area, not at its edge or in a small box of its own",
+        "the list's page with no items · open the page · a message says the list is empty",
+        "any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it",
+        "any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it",
+        "a dialog with an explained control · hover the control · its explanation shows as a tooltip and no explanation text sits on the modal",
+        "The booking page party-size counter looks and works like the one in /bookings."
+      ],
+      "history": [
+        {
+          "at": "2026-12-03T09:55:34.051Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T09:55:34.401Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T10:18:13.387Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T10:24:03.680Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T10:24:20.088Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T10:24:40.522Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T10:26:13.524Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 6.2,
+      "sha": "34aac579c9f2fa37f0b5d32b4323b935d1d6eed9",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 1355.9,
+          "tokens": {
+            "input": 4344659,
+            "output": 34237
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 17.4,
+          "tokens": {
+            "input": 132980,
+            "output": 1161
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "3585124ebf7674759c42b0861f0b2058d661a739"
     }
   },
   "notes": [
@@ -1702,12 +1798,36 @@
     {
       "at": "2026-12-03T08:56:16.240Z",
       "text": "make this a default? the demo catering seed now also inserts a pilot front-desk profile (slug demo-catering). The dev guest's own business profile `ddddd` stays draft; it is local data, not in the seed — reverse: remove f (trigger: destructive-action) — reply: default yes run-destructive-action"
+    },
+    {
+      "at": "2026-12-03T09:53:16.466Z",
+      "plan": "820",
+      "text": "decided without the Human: plan file copied: plans/820-restaurant-round-four-activity-orders-loader.plan.md was on main but not on orch/rs-polish: the run copied it there (one commit) instead of asking"
+    },
+    {
+      "at": "2026-12-03T09:55:33.793Z",
+      "plan": "820",
+      "text": "the folder foodVibe1.0-orch-rs-polish-820 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-03T10:18:10.461Z",
+      "plan": "820",
+      "text": "builder left undone (round 0): e2e/ui/820-1: written, not run; e2e/ui/820-2: written, not run; e2e/ui/820-3: written, not run; Opening a list page before its resolver finishes: not done, it needs the app.routes.ts resolve entry rewritten, which the plan only allows if no rewrite is needed"
+    },
+    {
+      "at": "2026-12-03T10:26:15.099Z",
+      "plan": "820",
+      "text": "decided without the Human: test changed — fewer checks?: src/app/pages/dashboard/components/dashboard-overview/dashboard-overview.component.spec.ts: 59 → 58 checks"
+    },
+    {
+      "at": "2026-12-03T10:27:42.599Z",
+      "text": "FINAL: same tree as plan 820's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch"
     }
   ],
-  "attempts": 7,
+  "attempts": 8,
   "phase": "finished",
-  "freeDiskGb": 2.5,
-  "updatedAt": "2026-12-03T08:56:19.204Z",
+  "freeDiskGb": 6.2,
+  "updatedAt": "2026-12-03T10:27:45.124Z",
   "selfDecided": [
     {
       "plan": "812",
@@ -1756,6 +1876,22 @@
       "why": "scope: 3 path(s) inside the repo, none sensitive (3 of 5 for this plan)",
       "undo": "before merge it: on the run branch, git checkout origin/main -- src/app/shared/supplier-picker/supplier-picker.component.ts src/app/shared/supplier-picker/supplier-picker.component.html src/app/shared/supplier-picker/supplier-picker.component.spec.ts (drops the plan's change to those files), commit, push",
       "at": "2026-12-03T08:13:15.648Z"
+    },
+    {
+      "plan": "820",
+      "kind": "plan file copied",
+      "what": "plans/820-restaurant-round-four-activity-orders-loader.plan.md was on main but not on orch/rs-polish: the run copied it there (one commit) instead of asking",
+      "why": "the plan was saved after the run branch was cut",
+      "undo": "nothing to undo: the same file as on main",
+      "at": "2026-12-03T09:53:16.310Z"
+    },
+    {
+      "plan": "820",
+      "kind": "test changed — fewer checks?",
+      "what": "src/app/pages/dashboard/components/dashboard-overview/dashboard-overview.component.spec.ts: 59 → 58 checks",
+      "why": "an existing test the plan changed now checks less; it may be right (an old check removed on purpose) or a test bent to pass",
+      "undo": "read the diff: git diff 34aac579^1 34aac579 -- src/app/pages/dashboard/components/dashboard-overview/dashboard-overview.component.spec.ts",
+      "at": "2026-12-03T10:26:14.861Z"
     }
   ],
   "decisions": [
@@ -2252,13 +2388,104 @@
       "confidence": null,
       "rec": "",
       "why": ""
+    },
+    {
+      "id": "D39",
+      "plan": "820",
+      "type": "behaviour",
+      "text": "behaviour: the activity day headers and the relative time (\"before a minute\") are gone; each row now shows the real date and time (dd/MM HH:mm) — reverse: restore activityGroups() and relativeTime() from the previous commit",
+      "alsoFrom": [],
+      "attempt": 8,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D40",
+      "plan": "820",
+      "type": "behaviour",
+      "text": "behaviour: change details open only on a click, Enter or Space at every width; before, desktop always showed them — reverse: show .act-changes-cell unconditionally",
+      "alsoFrom": [],
+      "attempt": 8,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D41",
+      "plan": "820",
+      "type": "behaviour",
+      "text": "behaviour: the cheaper-supplier hint now reads «אצל {name}: {cost} במקום {currentCost}» by rewriting the value of the existing key cheaper_at_supplier; the card's total «can save» line is kept — reverse: restore the old dictionary value and the {price}/{saving} replacements",
+      "alsoFrom": [],
+      "attempt": 8,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D42",
+      "plan": "820",
+      "type": "behaviour",
+      "text": "behaviour: order cards are packed with CSS columns (two columns from tablet width, read down each column), not a dense grid with a JS-measured row span — reverse: set .so-grid back to a two-column grid",
+      "alsoFrom": [],
+      "attempt": 8,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D43",
+      "plan": "820",
+      "type": "behaviour",
+      "text": "behaviour: while a page loads, .app-content is sized to the window under the header (block-size 100dvh minus the header height) and clipped, so the overlay centres in what the user sees — reverse: remove the aria-busy rule in app.component.scss",
+      "alsoFrom": [],
+      "attempt": 8,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D44",
+      "plan": "820",
+      "type": "removes",
+      "text": "removes: the activity change tags are no longer always visible on desktop — reverse: show .act-changes-cell unconditionally",
+      "alsoFrom": [],
+      "attempt": 8,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D45",
+      "plan": "820",
+      "type": "seen",
+      "text": "seen: scope-check --diff=origin/orch/rs-polish lists unrelated files (.claude/todo.md, docs/orchestrator/runs/*, other plans) as out of scope because the run branch moved after this branch was cut; none of them are in this branch's diff",
+      "alsoFrom": [],
+      "attempt": 8,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
     }
   ],
-  "finishedAt": "2026-12-03T08:56:19.201Z",
+  "finishedAt": "2026-12-03T10:27:45.122Z",
   "finalGate": {
     "ok": true,
     "command": null,
-    "at": "2026-12-03T08:56:19.204Z",
+    "at": "2026-12-03T10:27:45.124Z",
     "attempt": 1,
     "blamed": []
   }
