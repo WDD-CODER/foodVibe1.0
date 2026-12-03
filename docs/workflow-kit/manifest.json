@@ -5766,6 +5766,16 @@
       "notes": "Plan 497: node tests for scripts/ci-scope-check.mjs (in scope, out of scope, skipped branch)."
     },
     {
+      "path": "scripts/test/db-backup-actions.test.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [
+        ".github/workflows/db-backup.yml"
+      ],
+      "notes": "Plan 814: the backup workflow runs only actions/* steps and enables Corepack after setup-node."
+    },
+    {
       "path": ".claude/agents/skill-judge.md",
       "tier": "project",
       "action": "stay",
