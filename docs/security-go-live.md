@@ -149,7 +149,7 @@ Since plan 788, a user whose stored password is the old unsalted SHA-256 is upgr
 ### Backup and restore drill
 The database is on the Atlas free tier, which has no built-in backups. Plan 793 adds a nightly encrypted copy and a way to bring back one business.
 
-**Where backups live.** The workflow `db-backup` (every night 01:17 UTC) writes one encrypted `.fvbak` file and stores it as a release (`daily-<date>`, plus `weekly-<date>` on Sundays) in a separate PRIVATE backups repository. The job keeps 14 daily and 8 weekly releases and deletes older ones. This repository is public, so its Actions artifacts and run logs are readable by anyone: backups are never artifacts, and the log shows only collection names with counts and sizes — nothing from the dump may ever appear in it.
+**Where backups live.** The workflow `db-backup` (every night at 01:23 UTC; a second run on the same day skips itself) writes one encrypted `.fvbak` file and stores it as a release (`daily-<date>`, plus `weekly-<date>` on Sundays) in a separate PRIVATE backups repository. The job keeps 14 daily and 8 weekly releases and deletes older ones. This repository is public, so its Actions artifacts and run logs are readable by anyone: backups are never artifacts, and the log shows only collection names with counts and sizes — nothing from the dump may ever appear in it. On 2026-12-02/03 GitHub did not start the new `uptime` and `db-backup` schedules until their `cron:` lines were changed on `main`; the hourly `backup-age` job of `uptime` now opens the issue "Server alert: backup missing" when the newest backup is older than 26 hours, so a missed night is reported.
 
 **No third-party code next to the secrets.** The backup job uses only GitHub's own actions (`actions/*`); pnpm comes from Corepack at the version in `package.json`, so no third-party code runs next to the backup secrets.
 
@@ -192,17 +192,17 @@ Rows of other businesses; the shared `__master__` catalog (rebuilt by a master s
 - Phones, names and tokens are never written to logs or to the script's output.
 
 ### Keeping the server awake (D6)
-The free Render tier sleeps after about 15 minutes without a request, and a sleeping server misses webhooks and makes the public page slow. The GitHub workflow `uptime` (plan 794) pings the live server every 5 minutes, and opens an issue (assigned to you) when the server is down or logs many errors. It closes the issue itself when things recover.
+The free Render tier sleeps after about 15 minutes without a request, and a sleeping server misses webhooks and makes the public page slow. The keep-awake ping is an outside cron service that calls the health address every 5–10 minutes (no token, no secret). The GitHub workflow `uptime` (plan 794, plan 822) runs once an hour and opens an issue (assigned to you) when the server is down, logs many errors, or the newest backup is older than 26 hours. It closes the issue itself when things recover.
 1. In GitHub, Settings, Secrets and variables, Actions, Variables: set `LIVE_HEALTH_URL` to the live health address, for example `https://<live-service>.onrender.com/api/v1/health`. Optional variables: `SLOW_SECONDS` (default 20) and `ERROR_THRESHOLD` (default 10 errors in an hour).
 2. In the Render dashboard, check that only the live service receives the ping and that no older second free service is pinged (two awake free services use more than the 750 free hours a month).
 3. Create a random token of at least 32 characters. Set it as `MONITOR_TOKEN` in Render (live service, Environment) and as a GitHub repository secret of the same name.
 4. In GitHub Settings, Notifications, System, Actions: email on, "Send notifications for failed workflows only". Install the GitHub mobile app for a phone push if you want one.
-5. After the merge to main, run the `uptime` workflow by hand (Actions, uptime, Run workflow). Both jobs finish green; the log shows only lines like `health 200 in 1.4s (attempt 1)` and `errors in last 60 min: 3`.
+5. After the merge to main, run the `uptime` workflow by hand (Actions, uptime, Run workflow). All three jobs (`health`, `errors`, `backup-age`) finish green; the log shows only lines like `health 200 in 1.4s (attempt 1)`, `errors in last 60 min: 3` and `newest backup daily-2026-12-04, 5 hours old`.
 6. To test the alerts: remove or break `LIVE_HEALTH_URL` and run by hand (the run fails and the issue "Server alert: health check failing" opens); run with the input `error_threshold` set to `0` (the issue "Server alert: error spike" opens). Restore and run again: the issue closes.
 
 Honest notes:
-- Scheduled runs start late (often 3 to 15 minutes at busy times) and are sometimes skipped. Five minutes absorbs one or two late runs. It is a strong help, not a guarantee.
-- The repository is public, so runner minutes are free. If it becomes private, the 2,000 free minutes a month run out (about 8,600 a month at 5 minutes) and the interval would have to go to 30 minutes, which no longer keeps Render awake.
+- Scheduled runs start late (often 3 to 15 minutes at busy times) and are sometimes skipped. The hourly run is only the alert, not the keep-awake; the outside cron service keeps the server awake.
+- The repository is public, so runner minutes are free. One run an hour is also small enough for a private repository's free minutes.
 - GitHub switches off scheduled workflows in a public repository after 60 days with no repository activity; if work stops for two months the keep-awake silently stops.
 - Scheduled workflows run only from `main`, so nothing happens before the merge.
 - Render's free tier gives 750 instance hours a month per workspace; one service awake all month uses about 744. Ping only the live service.
