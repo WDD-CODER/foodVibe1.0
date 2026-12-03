@@ -23,6 +23,32 @@ export function modulesOf(business: { modules?: readonly string[] | null } | nul
   return withEvents.includes('frontdesk') ? withEvents : withEvents.filter(key => key !== 'tables')
 }
 
+/** Plan 798: the kind of business. Stored only; it never grants or removes a module by itself. */
+export const BUSINESS_KINDS = ['private_chef', 'catering', 'restaurant', 'combined'] as const
+export type BusinessKind = (typeof BUSINESS_KINDS)[number]
+
+const KIND_BASE: Record<Exclude<BusinessKind, 'combined'>, readonly ModuleKey[]> = {
+  private_chef: ['events', 'event_logistics', 'frontdesk', 'ai_create'],
+  catering: ['events', 'event_logistics', 'frontdesk', 'ai_create', 'menu_design', 'monthly_plan'],
+  restaurant: ['frontdesk', 'ai_create', 'dish_analysis', 'monthly_plan']
+}
+
+/** The modules each kind starts with (`consultant_diag` is never in a list; `combined` is the union in MODULE_KEYS order). */
+export const MODULES_OF_KIND: Record<BusinessKind, readonly ModuleKey[]> = {
+  ...KIND_BASE,
+  combined: MODULE_KEYS.filter(key => Object.values(KIND_BASE).some(list => list.includes(key)))
+}
+
+export function modulesForKind(kind: BusinessKind): ModuleKey[] {
+  return [...MODULES_OF_KIND[kind]]
+}
+
+/** The stored kind when it is one of the four, else null. */
+export function businessKindOf(business: { businessKind?: unknown } | null | undefined): BusinessKind | null {
+  const kind = business?.businessKind
+  return typeof kind === 'string' && (BUSINESS_KINDS as readonly string[]).includes(kind) ? (kind as BusinessKind) : null
+}
+
 export function hasModule(business: { modules?: readonly string[] | null } | null | undefined, key: ModuleKey): boolean {
   return modulesOf(business).includes(key)
 }

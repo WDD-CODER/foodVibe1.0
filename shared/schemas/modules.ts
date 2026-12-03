@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { MODULE_KEYS } from './modules-pure'
+import { BUSINESS_KINDS, MODULE_KEYS } from './modules-pure'
 
 export * from './modules-pure'
 
@@ -7,6 +7,9 @@ export const modulesFieldSchema = z
   .array(z.enum(MODULE_KEYS))
   .max(MODULE_KEYS.length)
   .refine(list => new Set(list).size === list.length, { message: 'modules must not repeat' })
+
+/** Plan 798: the kind of business. */
+export const businessKindSchema = z.enum(BUSINESS_KINDS)
 
 export const platformHistoryRowSchema = z.strictObject({
   at: z.number(),
@@ -25,6 +28,8 @@ export type PlatformHistoryRow = z.infer<typeof platformHistoryRowSchema>
 export const platformUpdateSchema = z
   .strictObject({
     modules: modulesFieldSchema.optional(),
+    /** Plan 798: stored only; never changes `modules`. */
+    businessKind: businessKindSchema.optional(),
     aiMonthlyTokenCap: z.number().int().min(0).nullable().optional(),
     aiMonthlyCalls: z.number().int().min(0).max(100000).nullable().optional(),
     aiPrivate: z.boolean().optional(),
@@ -32,7 +37,7 @@ export const platformUpdateSchema = z
     hidePoweredBy: z.boolean().optional(),
     reason: z.string().trim().min(3).max(200)
   })
-  .refine(body => [body.modules, body.aiMonthlyTokenCap, body.aiMonthlyCalls, body.aiPrivate, body.hidePoweredBy].some(value => value !== undefined), {
-    message: 'at least one of modules, aiMonthlyTokenCap, aiMonthlyCalls, aiPrivate, hidePoweredBy'
+  .refine(body => [body.modules, body.businessKind, body.aiMonthlyTokenCap, body.aiMonthlyCalls, body.aiPrivate, body.hidePoweredBy].some(value => value !== undefined), {
+    message: 'at least one of modules, businessKind, aiMonthlyTokenCap, aiMonthlyCalls, aiPrivate, hidePoweredBy'
   })
 export type PlatformUpdate = z.infer<typeof platformUpdateSchema>

@@ -10,7 +10,7 @@ const { frontDeskSetup } = require('../services/front-desk-setup')
 const { actorOf } = require('../utils/actor')
 const { hasRealEmail } = require('../utils/user-email')
 const { issueResetToken, sendResetMail, isTooSoon } = require('../services/password-reset')
-const { platformUpdateSchema, modulesOf, MODULE_KEYS } = require('../generated/schemas/modules')
+const { platformUpdateSchema, modulesOf, businessKindOf, MODULE_KEYS } = require('../generated/schemas/modules')
 const { clearModuleCache } = require('../middleware/require-module')
 const { monthTokensByBusiness, clearCapCache } = require('../services/ai-cap')
 const { frontDeskAdminUpdateSchema } = require('../generated/schemas/front-desk-admin.schema')
@@ -164,7 +164,7 @@ router.get('/businesses', verifyToken, requirePlatformAdmin, async (req, res) =>
   try {
     const now = Date.now()
     const [businesses, members, usage, activeDays, events, profiles, tokens] = await Promise.all([
-      col('businesses').find({ _id: { $ne: '__master__' } }, { projection: { name: 1, ownerId: 1, createdAt: 1, internal: 1, modules: 1, aiPrivate: 1, aiMonthlyTokenCap: 1, aiMonthlyCalls: 1, aiMonthPeriod: 1, aiMonthUsed: 1 } }).toArray(),
+      col('businesses').find({ _id: { $ne: '__master__' } }, { projection: { name: 1, ownerId: 1, createdAt: 1, internal: 1, modules: 1, businessKind: 1, aiPrivate: 1, aiMonthlyTokenCap: 1, aiMonthlyCalls: 1, aiMonthPeriod: 1, aiMonthUsed: 1 } }).toArray(),
       col('users').aggregate([
         { $match: { businessId: { $type: 'string' } } },
         { $group: {
@@ -215,6 +215,7 @@ router.get('/businesses', verifyToken, requirePlatformAdmin, async (req, res) =>
         createdAt: b.createdAt ?? null,
         internal: b.internal === true,
         modules: modulesOf(b),
+        businessKind: businessKindOf(b),
         aiPrivate: b.aiPrivate === true,
         aiMonthlyTokenCap: b.aiMonthlyTokenCap ?? null,
         aiTokensThisMonth: tokens.get(b._id) ?? 0,
@@ -325,12 +326,16 @@ router.put('/businesses/:id/front-desk', verifyToken, requirePlatformAdmin, asyn
 })
 
 // Plan 638: the entries of a history row — only the fields that were sent and differ from the stored value (strings).
-function platformChangesOf(before, { modules, aiMonthlyTokenCap, aiMonthlyCalls, aiPrivate, hidePoweredBy }) {
+function platformChangesOf(before, { modules, businessKind, aiMonthlyTokenCap, aiMonthlyCalls, aiPrivate, hidePoweredBy }) {
   const changes = []
   if (modules !== undefined) {
     const from = modulesOf(before).join(',')
     const to = MODULE_KEYS.filter(k => modules.includes(k)).join(',')
     if (from !== to) changes.push({ field: 'modules', from, to })
+  }
+  if (businessKind !== undefined) {
+    const from = businessKindOf(before) ?? ''
+    if (from !== businessKind) changes.push({ field: 'businessKind', from, to: businessKind })
   }
   if (aiMonthlyTokenCap !== undefined) {
     const from = before.aiMonthlyTokenCap == null ? '' : String(before.aiMonthlyTokenCap)
@@ -377,7 +382,7 @@ router.put('/businesses/:id/platform', verifyToken, requirePlatformAdmin, async 
       issues: parsed.error.issues.map(i => ({ path: i.path.join('.'), code: i.code, message: i.message }))
     })
   }
-  const { modules, aiMonthlyTokenCap, aiMonthlyCalls, aiPrivate, hidePoweredBy, reason } = parsed.data
+  const { modules, businessKind, aiMonthlyTokenCap, aiMonthlyCalls, aiPrivate, hidePoweredBy, reason } = parsed.data
   try {
     const before = await col('businesses').findOne({ _id: req.params.id })
     if (!before) return res.status(404).json({ error: 'Business not found' })
@@ -386,6 +391,7 @@ router.put('/businesses/:id/platform', verifyToken, requirePlatformAdmin, async 
     const $unset = {}
     const changed = []
     if (modules !== undefined) { $set.modules = MODULE_KEYS.filter(k => modules.includes(k)); changed.push('modules') }
+    if (businessKind !== undefined) { $set.businessKind = businessKind; changed.push('businessKind') }
     if (aiMonthlyTokenCap !== undefined) {
       if (aiMonthlyTokenCap === null) $unset.aiMonthlyTokenCap = ''
       else $set.aiMonthlyTokenCap = aiMonthlyTokenCap
@@ -403,7 +409,7 @@ router.put('/businesses/:id/platform', verifyToken, requirePlatformAdmin, async 
       changed.push('aiPrivate')
     }
     if (hidePoweredBy !== undefined) { $set['menuDesign.hidePoweredBy'] = hidePoweredBy; changed.push('hidePoweredBy') }
-    const row = { at: Date.now(), by: actor.userId, byName: String(actor.name).slice(0, 80), reason, changed, changes: platformChangesOf(before, { modules, aiMonthlyTokenCap, aiMonthlyCalls, aiPrivate, hidePoweredBy }) }
+    const row = { at: Date.now(), by: actor.userId, byName: String(actor.name).slice(0, 80), reason, changed, changes: platformChangesOf(before, { modules, businessKind, aiMonthlyTokenCap, aiMonthlyCalls, aiPrivate, hidePoweredBy }) }
     const update = { $push: { platformHistory: { $each: [row], $slice: -50 } } }
     if (Object.keys($set).length) update.$set = $set
     if (Object.keys($unset).length) update.$unset = $unset
