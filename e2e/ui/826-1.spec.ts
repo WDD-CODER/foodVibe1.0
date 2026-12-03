@@ -4,7 +4,9 @@ import { signInQa } from '../helpers/qa-session'
 // Plan 826: a list body shows the centred loader while its rows load. Needs a slot seeded with `pnpm run seed:qa`.
 const LISTS = [
   { path: '/suppliers', read: /\/api\/v1\/data\/suppliers(\?.*)?$/ },
-  { path: '/inventory/equipment', read: /\/api\/v1\/data\/equipment(\?.*)?$/ },
+  // Equipment and clients hold the route on a resolver until loaded, so their list never mounts while loading;
+  // invoices has no resolver, so its list shows the loader.
+  { path: '/inventory/invoices', read: /\/api\/v1\/data\/invoices(\?.*)?$/ },
 ]
 
 for (const list of LISTS) {
