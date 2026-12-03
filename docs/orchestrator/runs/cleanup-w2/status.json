@@ -1,0 +1,177 @@
+{
+  "run": "cleanup-w2",
+  "branch": "orch/cleanup-w2",
+  "base": "main",
+  "startedAt": "2026-12-02T16:00:01.478Z",
+  "mainShaAtStart": "df07c93c765a3fac0b8157cad06ed7efc005aebd",
+  "plans": {
+    "784": {
+      "nnn": "784",
+      "title": "Staying signed in when the server cannot be reached",
+      "branch": "feat/784-stay-signed-in-when",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-02T16:01:42.993Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-02T16:11:41.774Z"
+        }
+      },
+      "humanItems": [
+        "Signed in on a slot app, stop the slot's server, reload the page, start the server, press «נסה שוב»: you are"
+      ],
+      "history": [
+        {
+          "at": "2026-12-02T16:01:42.851Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T16:01:42.994Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T16:08:14.342Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T16:08:14.644Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T16:11:31.283Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T16:11:41.775Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T16:11:50.212Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T16:12:50.452Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 8.2,
+      "sha": "5eada28a825c9b917dbf051d8cb5065a1cc008d0",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 388.8,
+          "tokens": {
+            "input": 559702,
+            "output": 10889
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 7.1,
+          "tokens": {
+            "input": 27789,
+            "output": 570
+          },
+          "exit": 0
+        }
+      ],
+      "uiCards": [
+        {
+          "card": "`e2e/ui/784-1.spec.ts`: signed in as the QA user, with `/auth/refresh` aborted (network failure) and the",
+          "status": "unchecked",
+          "via": "none",
+          "page": "",
+          "screenshots": [],
+          "round": 0
+        }
+      ],
+      "checkedHead": "f26ea5ff9efa98062fd0a818e4966fe321e4dcd8"
+    }
+  },
+  "notes": [
+    {
+      "at": "2026-12-02T16:01:42.721Z",
+      "plan": "784",
+      "text": "the folder foodVibe1.0-orch-cleanup-w2-784 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-02T16:08:11.932Z",
+      "plan": "784",
+      "text": "builder left undone (round 0): [ui] e2e/ui/784-1.spec.ts: written, not run; [human] check on a slot app (stop the server, reload, restart, press «נסה שוב»)"
+    },
+    {
+      "at": "2026-12-02T16:08:14.523Z",
+      "plan": "784",
+      "text": "[ui] `e2e/ui/784-1.spec.ts`: signed in as the QA user, with `/auth/refresh` aborted (network failure) and the: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-02T16:12:00.416Z",
+      "plan": "784",
+      "text": "the folder foodVibe1.0-orch-merge-cleanup-w2 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-02T16:13:35.347Z",
+      "text": "FINAL: same tree as plan 784's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch"
+    }
+  ],
+  "attempts": 1,
+  "phase": "finished",
+  "freeDiskGb": 8.2,
+  "updatedAt": "2026-12-02T16:13:37.661Z",
+  "decisions": [
+    {
+      "id": "D1",
+      "plan": "784",
+      "type": "behaviour",
+      "text": "behaviour: the gotchas entry went into docs/brain/gotchas.md (the file the plan's scope names), not the domain file docs/brain/gotchas/angular.md — reverse: move the entry into the domain file",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D2",
+      "plan": "784",
+      "type": "behaviour",
+      "text": "behaviour: the existing interceptor spec 'fails every queued request and signs out once when the refresh fails' used a 403 refresh error; it now uses 401, because only a 401 signs out — reverse: restore 403 and sign out on any error",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    }
+  ],
+  "finishedAt": "2026-12-02T16:13:37.659Z",
+  "finalGate": {
+    "ok": true,
+    "command": null,
+    "at": "2026-12-02T16:13:37.661Z",
+    "attempt": 1,
+    "blamed": []
+  }
+}
