@@ -704,3 +704,11 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A5: Route and entry point
 - [ ] A6: Maps and registry
 - [ ] A7: Write the UI spec
+
+### Plan 857 — Price above the agreed price: an alert and a ready credit-request message to the supplier
+
+- [ ] A1: Write the gap rule and the message text
+- [ ] A2: Build the popup
+- [ ] A3: Show the strip after an invoice is saved
+- [ ] A4: Add the button to past receipts
+- [ ] A5: Add the texts and register the new pieces
