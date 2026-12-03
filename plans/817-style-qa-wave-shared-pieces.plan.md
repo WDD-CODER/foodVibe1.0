@@ -85,6 +85,11 @@ e2e/ui/817-1.spec.ts
 docs/workflow-kit/manifest.json
 docs/brain/inventory.md
 docs/brain/component-families.md
+scripts/test/style-720.test.mjs
+src/app/appRoot/app.component.spec.ts
+src/app/pages/diagnosis/components/diag-invoice-queue/diag-invoice-queue.component.spec.ts
+src/app/pages/recipe-builder/recipe-builder.page.scss
+src/app/pages/venues/components/venue-detail/venue-detail.component.html
 ```
 
 ## Read Scope
@@ -165,10 +170,30 @@ line or file this plan names was removed, renamed or rewritten).
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Make the colour check honest and map the missing pages — token-value compare, test, page map — scripts/styleqa/**, scripts/test/styleqa-colour-token.test.mjs, docs/qa/styleqa-pages.json
-- [ ] A2: Remove link underlines from tabs and give every form one field look — 817-1 — src/app/core/components/tab-chips/**, src/app/shared/form-field/**, src/app/shared/custom-select/**, src/app/pages/equipment/**, src/app/pages/inventory/**, e2e/ui/817-1.spec.ts
-- [ ] A3: Stop lists clipping, cut text without ellipsis and too-small tap targets — src/app/shared/list-shell/**, src/app/shared/page-header/**, src/app/shared/list-selection/**, src/app/shared/rating-stars/**
-- [ ] A4: Fix the back button, the recipe header gap and the cook view's light footer — src/app/core/components/header/**, src/app/pages/recipe-builder/components/recipe-header/**, src/app/pages/cook-view/**
+- [x] A1: Make the colour check honest and map the missing pages — token-value compare, test, page map — scripts/styleqa/**, scripts/test/styleqa-colour-token.test.mjs, docs/qa/styleqa-pages.json
+- [x] A2: Remove link underlines from tabs and give every form one field look — 817-1 — src/app/core/components/tab-chips/**, src/app/shared/form-field/**, src/app/shared/custom-select/**, src/app/pages/equipment/**, src/app/pages/inventory/**, e2e/ui/817-1.spec.ts
+- [x] A3: Stop lists clipping, cut text without ellipsis and too-small tap targets — src/app/shared/list-shell/**, src/app/shared/page-header/**, src/app/shared/list-selection/**, src/app/shared/rating-stars/**
+- [x] A4: Fix the back button, the recipe header gap and the cook view's light footer — src/app/core/components/header/**, src/app/pages/recipe-builder/components/recipe-header/**, src/app/pages/cook-view/**
+
+## Spots (from the style QA report — no browser needed)
+
+The builder has no running app; these are the measured findings to fix from the code. Changing a unit spec that pins
+the old small size (e.g. `list-row-checkbox.component.spec.ts:36`) to the new ≥24px size is part of the fix.
+- G5 row checkbox (`app-list-row-checkbox`, equipment / inventory / recipe-book / stock-count / suppliers / venues):
+  hit area under 24×24 → give the control a ≥24×24 hit area (padding or a pseudo-element) while the box look stays.
+- G5 rating stars (`app-rating-stars`, recipe-book / recipe-builder): each star under 24×24 → same.
+- L2 `app-list-shell > div.list-container > section.table-area` at 375 px (clients and other list pages): the last
+  column is cut at the inline-end and cannot scroll → the table area must not clip (scroll sideways inside the frame,
+  or let the column fall into the column carousel).
+- L3 `app-page-header` text cut with no ellipsis (39–89 px of text in 1 px; menu-library, stock-count, clients at 375)
+  → the title/subtitle gets `min-inline-size: 0`, `overflow: hidden`, `text-overflow: ellipsis`, `white-space: nowrap`
+  and its flex item may shrink.
+- L4 the `tags` lucide icon overlaps the next icon by 4×7 px in list rows → give the icon slot its own size/gap.
+- V7 back button (venue-view at 375): a square white box with a thin border next to pill buttons → use the shared
+  pill/ghost button class like its neighbours.
+- V8 recipe header card (recipe-builder at 1366): quantity and tags at the right, cost box at the far left, a wide
+  blank middle → group the fields (grid with `auto-fit` tracks) so no big hole stays.
+- V2 cook view (dark kitchen mode): the page ends in a light footer → the dark background runs to the page end.
 
 ## Spots (from the style QA report — no browser needed)
 
@@ -211,3 +236,45 @@ the old small size (e.g. `list-row-checkbox.component.spec.ts:36`) to the new �
   sub-task note.
 - review (Architect + PM, Planner 2026-12-03): shared pieces first; the check is fixed before trusting its 559 colour
   findings. open: none.
+- round 2 (fresh builder, from base 148af9a3). Step 0: `scope-check --drift` said drift; commits c5409134, b6388e7f,
+  58e62655, b3178a01, bf2b2085 checked by file — ok (only docs/brain/inventory.md and a one-line custom-select.ts
+  change touch this plan's files; no symbol it names was removed or renamed).
+- Source of the spots: the measured report of 2026-12-03 in `foodVibe1.0-wt-1/.claude/styleqa/report.md` and its
+  screenshots (read-only).
+- A1: `probe.mjs` — T1 now reads every custom property whose resolved value is a colour (the colour prefix only switches
+  T1 on), also inside @layer/@media blocks; `normColor` reads hex and rounds alpha to 2 decimals; new `tokenSets()` used
+  by `sweep.mjs`. Same measured-report reading showed three more false findings of the check, fixed in the probe too:
+  L3 hits in `app-page-header` are the 1px screen-reader-only labels (the visually-hidden search label "חיפוש" = 39px,
+  the hidden add label at phone = 29px), now skipped; the L4 "tags" overlap is the two `<path>` shapes inside the Lucide
+  icon (`svg.lucide-tags > path`), SVG shapes no longer compared; G5 skips a 1px hidden control and a small box inside a
+  ≥24×24 control. `node --test scripts/test/styleqa-colour-token.test.mjs` → exit 0, 8 pass.
+  Page map: 9 pages added for the 12 routes (3 `:id` routes with an `idType` list URL); `run.mjs --pages=inbox` →
+  `STYLEQA: map check ok — 53 routes all in pages or excluded`.
+  Real literals left in the in-scope shared pieces: rating-stars `#a0833f` fallbacks removed (the token exists);
+  custom-select / form-field font sizes 0.875rem / 0.8125rem → `--fs-base` / `--fs-sm` (same values).
+- A2: `a.c-chip, a[class*='c-chip--'] { text-decoration: none }` appended to styles.scss (tab chips, cook mode chips,
+  requests filters are all `<a class="c-chip c-chip--tab">`). One field look: `app-form-field` sets `--field-fill`,
+  `--field-edge`, `--field-pad-block` (the `.c-input` look at rest) and the custom select trigger reads them, falling
+  back to its outlined look elsewhere (no page or component reaches into another's styles; kit-checks ok). Covers the
+  equipment form, the equipment inline edit and every other form built from `app-form-field`.
+  `e2e/ui/817-1.spec.ts` written, not run (no app here).
+- A3: list shell at phone width — `.table-area` scrolls sideways inside the card (`overflow-x: auto`) and its pinned
+  top pins to the card; desktop/tablet unchanged (plan 346 spec still passes). Row checkbox: the `role="button"` control
+  gets padding around the drawn box so it is ≥24×24 px (in px: the phone root is 15px; outside the layer); the box
+  keeps its size (a native checkbox ignores its own padding in Chrome — measured 13.125px).
+  Rating stars you can press ≥24×24 px; read-only stars stay compact. Specs: list-row-checkbox (new case), new
+  rating-stars spec → focused karma run 36 SUCCESS.
+- A4 (not ticked): recipe header — desktop `.center-controls` is two equal tracks; yield dock + labels share row 2,
+  course + station row 3 (no wide hole). Cook view "light footer": the slice `cook-default-375-2.png` shows the welcome
+  page's tagline (`welcome_for`, only in `welcome.page.html`) — the capture was on /welcome after the app left the cook
+  view; in kitchen mode the body is `--bg-body: #0a1614` (styles.scss:242) to the page end, so no cook-view change.
+  Not done, outside the scope: the back button (V7) is `venue-detail.component.html:4` (`c-btn-ghost--sm`), and the
+  blank pill (V1) is the empty `.logistics-chips-wrap` in `recipe-builder.page.html:393` (recipe-builder screenshots,
+  not the equipment/inventory list headers). Asked for `approved:` on both.
+- resume (answer 817-1, advisor: approved recipe-builder.page.scss and venue-detail.component.html).
+  V7: venue detail back button `c-btn-ghost--sm` → `c-btn-ghost` (same padding, radius and font as the
+  `c-btn-primary` edit button beside it). V1: `.logistics-chips-wrap:not(:has(.logistics-chip-wrap))` is hidden, so
+  the recipe builder shows no blank pill box until a tool is added. The measured blank pill was this box, not the
+  equipment/inventory list headers (their header has no empty field in the code). A3's ellipsis and icon overlap
+  (L3/L4) were false findings of the check (hidden 1px labels, the two paths inside one Lucide icon), fixed in the probe
+  under A1; no page change was needed. A4 done.
