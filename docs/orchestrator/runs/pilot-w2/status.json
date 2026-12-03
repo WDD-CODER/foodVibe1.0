@@ -9,23 +9,18 @@
       "nnn": "789",
       "title": "Email sending and password reset (server)",
       "branch": "feat/789-email-sending-and-password",
-      "state": "parked",
+      "state": "merged",
       "round": 0,
       "tier": "build",
       "models": {
         "builder": {
           "model": "sonnet",
           "tier": "build",
-          "at": "2026-12-02T22:14:35.714Z"
-        },
-        "builder fix": {
-          "model": "sonnet",
-          "tier": "build",
-          "at": "2026-12-02T22:40:37.544Z"
+          "at": "2026-12-03T05:33:53.600Z"
         },
         "reviewer": {
           "model": "sonnet",
-          "at": "2026-12-02T23:10:46.760Z"
+          "at": "2026-12-03T05:57:48.983Z"
         }
       },
       "humanItems": [
@@ -101,6 +96,41 @@
           "at": "2026-12-02T23:11:00.795Z",
           "state": "parked",
           "round": 0
+        },
+        {
+          "at": "2026-12-03T05:33:53.307Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T05:33:53.602Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T05:55:50.776Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T05:57:35.502Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T05:57:48.985Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T05:58:03.206Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T05:59:34.834Z",
+          "state": "merged",
+          "round": 0
         }
       ],
       "earlier": [
@@ -140,63 +170,115 @@
             "reason": "replan needed: ESCALATE: scope docs/brain/component-families.md — `node kit-checks.mjs --base origin/orch/pilot-w2 --plan plans/789-...` fails with 4 reuse-registry-missing-piece findings. It wants a new family heading for `server/services/mail.js` sendMail, and lines under `### server-auth` (line 550) for passwor"
           },
           "parkBranch": "park/pilot-w2-789"
-        }
-      ],
-      "escalations": [
+        },
         {
-          "step": "resumed after: asking 789-1: replan needed: ESCALATE: scope docs/brain/component-families.md — `node kit-checks.mjs --base origin/orch/pilot-w2 --plan plans/789-...`",
-          "check": "(not given)"
+          "nnn": "789",
+          "title": "Email sending and password reset (server)",
+          "branch": "feat/789-email-sending-and-password",
+          "state": "parked",
+          "round": 0,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-02T22:14:35.714Z"
+            },
+            "builder fix": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-02T22:40:37.544Z"
+            },
+            "reviewer": {
+              "model": "sonnet",
+              "at": "2026-12-02T23:10:46.760Z"
+            }
+          },
+          "escalations": [
+            {
+              "step": "resumed after: asking 789-1: replan needed: ESCALATE: scope docs/brain/component-families.md — `node kit-checks.mjs --base origin/orch/pilot-w2 --plan plans/789-...`",
+              "check": "(not given)"
+            }
+          ],
+          "replan": "no — (not given)",
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 2.4,
+          "sha": "2540e6ba2ff78e9c2c474eba749ed30641883b50",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 1243.9,
+              "tokens": {
+                "input": 79888,
+                "output": 294
+              },
+              "exit": 0
+            },
+            {
+              "stage": "builder fix",
+              "model": "sonnet",
+              "seconds": 57.1,
+              "tokens": {
+                "input": 77811,
+                "output": 1010
+              },
+              "exit": 0
+            },
+            {
+              "stage": "reviewer",
+              "model": "sonnet",
+              "seconds": 11.4,
+              "tokens": {
+                "input": 56040,
+                "output": 1077
+              },
+              "exit": 0
+            }
+          ],
+          "roundCauses": [
+            "round 1: gate: node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w2 --plan plans/789-email-sending-and-password-reset-server.plan.md"
+          ],
+          "reason": "the plan stopped with an error: EPERM, Permission denied: \\\\?\\C:\\coding projects\\Cursor\\foodvibe1.0-orch-review-pilot-w2-789 '\\\\?\\C:\\coding projects\\Cursor\\foodvibe1.0-orch-review-pilot-w2-789'"
         }
       ],
-      "replan": "no — (not given)",
       "tiers": [
         "build"
       ],
-      "freeDiskGb": 2.4,
-      "sha": "2540e6ba2ff78e9c2c474eba749ed30641883b50",
+      "freeDiskGb": 3.4,
+      "sha": "05b5146e640b06135ae650a062422661ea32bf21",
       "calls": [
         {
           "stage": "builder",
           "model": "sonnet",
-          "seconds": 1243.9,
+          "seconds": 1310.7,
           "tokens": {
-            "input": 79888,
-            "output": 294
-          },
-          "exit": 0
-        },
-        {
-          "stage": "builder fix",
-          "model": "sonnet",
-          "seconds": 57.1,
-          "tokens": {
-            "input": 77811,
-            "output": 1010
+            "input": 356903,
+            "output": 3882
           },
           "exit": 0
         },
         {
           "stage": "reviewer",
           "model": "sonnet",
-          "seconds": 11.4,
+          "seconds": 10.9,
           "tokens": {
-            "input": 56040,
-            "output": 1077
+            "input": 107686,
+            "output": 788
           },
           "exit": 0
         }
       ],
-      "roundCauses": [
-        "round 1: gate: node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w2 --plan plans/789-email-sending-and-password-reset-server.plan.md"
-      ],
-      "reason": "the plan stopped with an error: EPERM, Permission denied: \\\\?\\C:\\coding projects\\Cursor\\foodvibe1.0-orch-review-pilot-w2-789 '\\\\?\\C:\\coding projects\\Cursor\\foodvibe1.0-orch-review-pilot-w2-789'"
+      "checkedHead": "4100ce280317f8e33fd5ccaadd1f981e02b6eb24"
     },
     "790": {
       "nnn": "790",
       "round": 0,
       "models": {},
       "state": "skipped",
-      "reason": "depends on parked 789",
+      "reason": "shares files with parked 798",
       "freeDiskGb": 2.4,
       "history": [
         {
@@ -208,6 +290,16 @@
           "at": "2026-12-02T23:11:01.675Z",
           "state": "skipped",
           "round": 0
+        },
+        {
+          "at": "2026-12-03T08:43:29.666Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T08:43:32.549Z",
+          "state": "skipped",
+          "round": 0
         }
       ]
     },
@@ -216,7 +308,7 @@
       "round": 0,
       "models": {},
       "state": "skipped",
-      "reason": "depends on parked 789",
+      "reason": "shares files with parked 798",
       "freeDiskGb": 2.4,
       "history": [
         {
@@ -228,6 +320,16 @@
           "at": "2026-12-02T23:11:02.067Z",
           "state": "skipped",
           "round": 0
+        },
+        {
+          "at": "2026-12-03T08:43:29.912Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T08:43:32.780Z",
+          "state": "skipped",
+          "round": 0
         }
       ]
     },
@@ -235,7 +337,7 @@
       "nnn": "797",
       "title": "The owner sees what is left of the AI month and the scans, the platform admin sets both per business",
       "branch": "feat/797-show-the-ai-allowance",
-      "state": "parked",
+      "state": "skipped",
       "round": 2,
       "tier": "judgment",
       "models": {
@@ -354,13 +456,23 @@
           "at": "2026-12-03T00:11:47.214Z",
           "state": "parked",
           "round": 2
+        },
+        {
+          "at": "2026-12-03T08:43:30.119Z",
+          "state": "queued",
+          "round": 2
+        },
+        {
+          "at": "2026-12-03T08:43:32.976Z",
+          "state": "skipped",
+          "round": 2
         }
       ],
       "tiers": [
         "build",
         "judgment"
       ],
-      "freeDiskGb": 5.5,
+      "freeDiskGb": 2.4,
       "sha": "a591f60e91986a3f58958742f93af32da75f8048",
       "calls": [
         {
@@ -418,7 +530,7 @@
       "replan": "no — the builder gave no planChange",
       "resetToBase": "624b2a7580e7c1dda4c13b574f3ab8a0cbaebe18",
       "resetFrom": "1709c385e0739c7d3fa0c03df0ad9fef4fbd0389",
-      "reason": "gate: pnpm run test:ci (fix rounds used: 2 of 2) — needs the Human — ask 797-1 answered: park (by the advisor)",
+      "reason": "shares files with parked 798",
       "park": {
         "at": "2026-12-03T00:11:33.887Z",
         "reason": "gate: pnpm run test:ci (fix rounds used: 2 of 2) — needs the Human"
@@ -427,11 +539,29 @@
     },
     "798": {
       "nnn": "798",
-      "round": 0,
-      "models": {},
-      "state": "skipped",
-      "reason": "shares files with parked 789",
-      "freeDiskGb": 2.4,
+      "title": "Business type field and module sets on the server",
+      "branch": "feat/798-business-type-field-and",
+      "state": "parked",
+      "round": 2,
+      "tier": "judgment",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-03T06:02:51.793Z"
+        },
+        "builder fix": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-03T07:19:40.287Z"
+        },
+        "judgment builder": {
+          "model": "opus",
+          "tier": "judgment",
+          "at": "2026-12-03T07:37:37.251Z"
+        }
+      },
+      "humanItems": [],
       "history": [
         {
           "at": "2026-12-02T22:12:34.864Z",
@@ -442,16 +572,154 @@
           "at": "2026-12-02T23:11:01.315Z",
           "state": "skipped",
           "round": 0
+        },
+        {
+          "at": "2026-12-03T06:02:51.580Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T06:02:51.795Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T06:57:40.726Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T07:19:39.832Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T07:19:40.018Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T07:19:40.289Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T07:37:25.542Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T07:37:37.074Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-03T07:37:37.254Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-03T08:15:30.997Z",
+          "state": "gate",
+          "round": 2
+        },
+        {
+          "at": "2026-12-03T08:41:43.655Z",
+          "state": "gate",
+          "round": 2
+        },
+        {
+          "at": "2026-12-03T08:41:43.888Z",
+          "state": "parked",
+          "round": 2
+        },
+        {
+          "at": "2026-12-03T08:43:27.998Z",
+          "state": "asking",
+          "round": 2
+        },
+        {
+          "at": "2026-12-03T08:43:31.610Z",
+          "state": "parked",
+          "round": 2
         }
-      ]
+      ],
+      "earlier": [
+        {
+          "nnn": "798",
+          "round": 0,
+          "models": {},
+          "state": "skipped",
+          "reason": "shares files with parked 789",
+          "freeDiskGb": 2.4
+        }
+      ],
+      "tiers": [
+        "build",
+        "judgment"
+      ],
+      "freeDiskGb": 2.4,
+      "sha": "ce7dd7e2d6f68dabf5eec59dd2cc8c890e6594af",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 3284.9,
+          "tokens": {
+            "input": 1729762,
+            "output": 19531
+          },
+          "exit": 0
+        },
+        {
+          "stage": "builder fix",
+          "model": "sonnet",
+          "seconds": 1064.8,
+          "tokens": {
+            "input": 143391,
+            "output": 1520
+          },
+          "exit": 0
+        },
+        {
+          "stage": "judgment builder",
+          "model": "opus",
+          "seconds": 2270.1,
+          "tokens": {
+            "input": 3283660,
+            "output": 32456
+          },
+          "exit": 0
+        }
+      ],
+      "roundCauses": [
+        "round 1: gate: pnpm run test:server",
+        "round 2: builder blocked: pnpm run test:server exit 1: in-memory Mongo refuses to start because C: has less than 500 MB free (df shows 100% used).",
+        "round 3: gate: pnpm run test:server"
+      ],
+      "escalations": [
+        {
+          "step": "round 2",
+          "check": "builder blocked: pnpm run test:server exit 1: in-memory Mongo refuses to start because C: has less than 500 MB free (df shows 100% used)."
+        }
+      ],
+      "replan": "no — The failure is an environment problem (disk full), not a plan or code problem.",
+      "resetToBase": "05b5146e640b06135ae650a062422661ea32bf21",
+      "resetFrom": "ffa0a3c8e1bfcd98e963370ae07b6e2ee9a6b143",
+      "reason": "gate: pnpm run test:server (fix rounds used: 2 of 2) — needs the Human — ask 798-1 answered: park (by the advisor)",
+      "park": {
+        "at": "2026-12-03T08:43:15.785Z",
+        "reason": "gate: pnpm run test:server (fix rounds used: 2 of 2) — needs the Human"
+      },
+      "parkBranch": "park/pilot-w2-798"
     },
     "799": {
       "nnn": "799",
       "round": 0,
       "models": {},
       "state": "skipped",
-      "reason": "shares files with parked 797",
-      "freeDiskGb": 5.5,
+      "reason": "depends on parked 798",
+      "freeDiskGb": 2.4,
       "history": [
         {
           "at": "2026-12-03T00:11:46.790Z",
@@ -462,6 +730,16 @@
           "at": "2026-12-03T00:11:47.558Z",
           "state": "skipped",
           "round": 0
+        },
+        {
+          "at": "2026-12-03T08:43:29.437Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T08:43:32.196Z",
+          "state": "skipped",
+          "round": 0
         }
       ]
     },
@@ -470,7 +748,7 @@
       "round": 0,
       "models": {},
       "state": "skipped",
-      "reason": "depends on parked 789",
+      "reason": "shares files with parked 798",
       "freeDiskGb": 2.4,
       "history": [
         {
@@ -482,6 +760,16 @@
           "at": "2026-12-02T23:11:01.869Z",
           "state": "skipped",
           "round": 0
+        },
+        {
+          "at": "2026-12-03T08:43:30.790Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T08:43:33.202Z",
+          "state": "skipped",
+          "round": 0
         }
       ]
     },
@@ -490,7 +778,7 @@
       "round": 0,
       "models": {},
       "state": "skipped",
-      "reason": "depends on parked 789",
+      "reason": "shares files with parked 798",
       "freeDiskGb": 2.4,
       "history": [
         {
@@ -502,6 +790,16 @@
           "at": "2026-12-02T23:11:02.318Z",
           "state": "skipped",
           "round": 0
+        },
+        {
+          "at": "2026-12-03T08:43:30.983Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T08:43:33.402Z",
+          "state": "skipped",
+          "round": 0
         }
       ]
     },
@@ -510,7 +808,7 @@
       "round": 0,
       "models": {},
       "state": "skipped",
-      "reason": "shares files with parked 789",
+      "reason": "shares files with parked 798",
       "freeDiskGb": 2.4,
       "history": [
         {
@@ -520,6 +818,16 @@
         },
         {
           "at": "2026-12-02T23:11:01.493Z",
+          "state": "skipped",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T08:43:29.203Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T08:43:32.000Z",
           "state": "skipped",
           "round": 0
         }
@@ -670,12 +978,80 @@
       "at": "2026-12-03T00:11:47.390Z",
       "plan": "797",
       "text": "ask 797-1 answered: park (by the advisor) — plan 797 parked; the question was: Plan 797 used its fix rounds (2 of 2) and still fails: gate: pnpm run test:ci. Leave it parked, or retry it?"
+    },
+    {
+      "at": "2026-12-03T05:55:44.460Z",
+      "plan": "789",
+      "text": "builder left undone (round 0): [human] Brevo account, MAIL_PROVIDER, MAIL_API_KEY, MAIL_FROM and PUBLIC_BASE_URL set on Render and in server/.env: Human step"
+    },
+    {
+      "at": "2026-12-03T05:55:53.807Z",
+      "plan": "789",
+      "text": "GATE: skip pnpm run test:ci — no change under src/**, public/**, shared/**, angular.json, tsconfig*.json, karma.conf.*"
+    },
+    {
+      "at": "2026-12-03T05:55:54.163Z",
+      "plan": "789",
+      "text": "GATE: cached pnpm run test:server — passed on the same files in plan 789"
+    },
+    {
+      "at": "2026-12-03T05:58:16.432Z",
+      "plan": "789",
+      "text": "the folder foodVibe1.0-orch-merge-pilot-w2 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-03T06:02:51.353Z",
+      "plan": "798",
+      "text": "the folder foodVibe1.0-orch-pilot-w2-798 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-03T07:37:25.315Z",
+      "plan": "798",
+      "text": "builder left undone (round 1): test:server could not run to a result: the machine has under 500 MB free disk, so Mongo will not start. Free disk space, then rerun the check."
+    },
+    {
+      "at": "2026-12-03T07:37:36.877Z",
+      "plan": "798",
+      "text": "escalated to a fresh judgment-tier builder (round 2): builder blocked: pnpm run test:server exit 1: in-memory Mongo refuses to start because C: has less than 500 MB free (df shows 100% used)."
+    },
+    {
+      "at": "2026-12-03T08:43:27.816Z",
+      "plan": "798",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-03T08:43:28.202Z",
+      "plan": "798",
+      "text": "ask 798-1 (technical, the Human or the advisor answers): Plan 798 used its fix rounds (2 of 2) and still fails: gate: pnpm run test:server. Leave it parked, or retry it?"
+    },
+    {
+      "at": "2026-12-03T08:43:28.697Z",
+      "plan": "798",
+      "text": "decided without the Human: advisor · technical: ask 798-1 (\"Plan 798 used its fix rounds (2 of 2) and still fails: gate: pnpm run test:server. Leave it parked, or retry it?\") answered: park: leave the plan parked for the Human to replan"
+    },
+    {
+      "at": "2026-12-03T08:43:31.180Z",
+      "text": "plan 798 asks 798-1 — 799, 790, 791, 797, 801, 802 wait on the answer; the rest go on"
+    },
+    {
+      "at": "2026-12-03T08:43:31.402Z",
+      "plan": "798",
+      "text": "ask 798-1 answered by the advisor: park: leave the plan parked for the Human to replan"
+    },
+    {
+      "at": "2026-12-03T08:43:31.818Z",
+      "plan": "798",
+      "text": "ask 798-1 answered: park (by the advisor) — plan 798 parked; the question was: Plan 798 used its fix rounds (2 of 2) and still fails: gate: pnpm run test:server. Leave it parked, or retry it?"
+    },
+    {
+      "at": "2026-12-03T08:43:36.434Z",
+      "text": "FINAL: same tree as plan 789's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch skipped"
     }
   ],
-  "attempts": 1,
+  "attempts": 2,
   "phase": "finished",
-  "freeDiskGb": 5.5,
-  "updatedAt": "2026-12-03T00:11:50.247Z",
+  "freeDiskGb": 2.4,
+  "updatedAt": "2026-12-03T08:53:30.860Z",
   "selfDecided": [
     {
       "plan": "789",
@@ -692,6 +1068,14 @@
       "why": "technical: the judgment-tier builder already failed — INV-1: no third builder, parked for the Human",
       "undo": "replan it, or answer with a new approach and relaunch the run — the work is kept on park/pilot-w2-797",
       "at": "2026-12-03T00:11:46.162Z"
+    },
+    {
+      "plan": "798",
+      "kind": "advisor · technical",
+      "what": "ask 798-1 (\"Plan 798 used its fix rounds (2 of 2) and still fails: gate: pnpm run test:server. Leave it parked, or retry it?\") answered: park: leave the plan parked for the Human to replan",
+      "why": "technical: the judgment-tier builder already failed — INV-1: no third builder, parked for the Human",
+      "undo": "replan it, or answer with a new approach and relaunch the run — the work is kept on park/pilot-w2-798",
+      "at": "2026-12-03T08:43:28.405Z"
     }
   ],
   "decisions": [
@@ -798,7 +1182,53 @@
       "confidence": null,
       "rec": "",
       "why": ""
+    },
+    {
+      "id": "D9",
+      "plan": "798",
+      "type": "behaviour",
+      "text": "behaviour: signup treats a businessKind of null or '' as not chosen and stores nothing; any other value outside the four types gets 400 INVALID_BUSINESS_KIND — reverse: remove the null/'' exception in the signup handler of server/routes/auth.js",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D10",
+      "plan": "798",
+      "type": "seen",
+      "text": "seen: plans/798-business-type-field-and-module-sets.plan.md Done-when items 1–2 say `cd server && npx vitest run server/test/...`. From inside server/ that path doesn't exist, so vitest exits 1 with 'No test files found'. The working path is test/business-kind.test.js.",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D11",
+      "plan": "798",
+      "type": "seen",
+      "text": "seen: C:/coding projects/Cursor/foodvibe1.0/scripts/scope-check.mjs:71 sets repoRoot = resolve(__dirname, '..'). Run from the main checkout, the kit copy diffs the main checkout instead of the worktree and reports SCOPE: out with files from other plans. The worktree's own scope-check reports SCOPE: ok.",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
     }
   ],
-  "finishedAt": "2026-12-03T00:11:50.245Z"
+  "finishedAt": "2026-12-03T08:53:30.857Z",
+  "finalGate": {
+    "ok": true,
+    "command": null,
+    "at": "2026-12-03T08:53:30.859Z",
+    "attempt": 1,
+    "blamed": []
+  }
 }

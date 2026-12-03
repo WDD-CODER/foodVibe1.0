@@ -1,12 +1,14 @@
 # Orchestrator run pilot-w2
 
-Run branch: `orch/pilot-w2` (from `origin/main` at ad4869c) · started 2026-12-02T21:01:13.966Z · finished 2026-12-03T00:11:50.245Z
-Result: 0 merged, 9 parked, skipped or left out, 9 in the run (counted from git and status.json).
-`main` untouched: yes (4 plan/todo file(s) changed on main) — origin/main is e63d920.
+Run branch: `orch/pilot-w2` (from `origin/main` at ad4869c) · started 2026-12-02T21:01:13.966Z · finished 2026-12-03T08:53:30.857Z
+Result: 1 merged, 8 parked, skipped or left out, 9 in the run (counted from git and status.json).
+`main` untouched: NO — origin/main is e88db58.
+
+Final gate: ok (attempt 1)
 
 ## Decided without you
 
-2 decision(s) the run made itself. Read them before `merge it`; each says how to undo it.
+3 decision(s) the run made itself. Read them before `merge it`; each says how to undo it.
 
 ### Scope (1)
 
@@ -14,39 +16,53 @@ Result: 0 merged, 9 parked, skipped or left out, 9 in the run (counted from git 
   - why: scope: 1 path(s) inside the repo, none sensitive (1 of 5 for this plan)
   - undo: before merge it: on the run branch, git checkout origin/main -- docs/brain/component-families.md (drops the plan's change to that file), commit, push
 
-### Retry or park (1)
+### Retry or park (2)
 
 - plan 797 · advisor · technical: ask 797-1 ("Plan 797 used its fix rounds (2 of 2) and still fails: gate: pnpm run test:ci. Leave it parked, or retry it?") answered: park: leave the plan parked for the Human to replan
   - why: technical: the judgment-tier builder already failed — INV-1: no third builder, parked for the Human
   - undo: replan it, or answer with a new approach and relaunch the run — the work is kept on park/pilot-w2-797
+- plan 798 · advisor · technical: ask 798-1 ("Plan 798 used its fix rounds (2 of 2) and still fails: gate: pnpm run test:server. Leave it parked, or retry it?") answered: park: leave the plan parked for the Human to replan
+  - why: technical: the judgment-tier builder already failed — INV-1: no third builder, parked for the Human
+  - undo: replan it, or answer with a new approach and relaunch the run — the work is kept on park/pilot-w2-798
 
 ## Plans
 
 | Plan | State | Rounds | Builder tier | Merge | Why |
 | --- | --- | --- | --- | --- | --- |
-| 789 Email sending and password reset (server) | parked | 0 | build |  | the plan stopped with an error: EPERM, Permission denied: \\?\C:\coding projects\Cursor\foodvibe1.0-orch-review-pilot-w2-789 '\\?\C:\coding projects\Cursor\foodvibe1.0-orch-review-pilot-w2-789' |
-| 790  | skipped | 0 |  |  | depends on parked 789 |
-| 791  | skipped | 0 |  |  | depends on parked 789 |
-| 797 The owner sees what is left of the AI month and the scans, the platform admin sets both per business | parked | 2 | build → judgment |  | gate: pnpm run test:ci (fix rounds used: 2 of 2) — needs the Human — ask 797-1 answered: park (by the advisor) |
-| 798  | skipped | 0 |  |  | shares files with parked 789 |
-| 799  | skipped | 0 |  |  | shares files with parked 797 |
-| 801  | skipped | 0 |  |  | depends on parked 789 |
-| 802  | skipped | 0 |  |  | depends on parked 789 |
-| 803  | skipped | 0 |  |  | shares files with parked 789 |
+| 789 Email sending and password reset (server) | merged | 0 | build | 05b5146 |  |
+| 790  | skipped | 0 |  |  | shares files with parked 798 |
+| 791  | skipped | 0 |  |  | shares files with parked 798 |
+| 797 The owner sees what is left of the AI month and the scans, the platform admin sets both per business | skipped | 2 | build → judgment |  | shares files with parked 798 |
+| 798 Business type field and module sets on the server | parked | 2 | build → judgment |  | gate: pnpm run test:server (fix rounds used: 2 of 2) — needs the Human — ask 798-1 answered: park (by the advisor) |
+| 799  | skipped | 0 |  |  | depends on parked 798 |
+| 801  | skipped | 0 |  |  | shares files with parked 798 |
+| 802  | skipped | 0 |  |  | shares files with parked 798 |
+| 803  | skipped | 0 |  |  | shares files with parked 798 |
 
 ## Scorecard
 
-- Wall: 190.6 min · gate passes: 5 · asks raised mid-run: 2
-- Minutes per state (summed over plans): queued 350.7 · building 98.9 · parked 65.6 · gate 54.4 · fixing 20.9 · asking 2.1 · checking 1.1
-- Checks left out (cached, skipped, not run, same tree): 8, about 23.1 min saved
-  - 789: pnpm run test:ci — 252.7 s
+- Wall: 702.3 min · gate passes: 8 · asks raised mid-run: 3
+- Minutes per state (summed over plans): parked 901.2 · queued 351 · building 175.7 · gate 104.3 · fixing 76.7 · asking 2.1 · checking 1.6 · merging 1.5
+- Checks left out (cached, skipped, not run, same tree): 19, about 45.1 min saved
+  - 789: pnpm run test:ci — 308.1 s
   - 789: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
-  - 789: pnpm run build — 45.1 s
-  - 789: pnpm run lint — 41.9 s
-  - 789: pnpm run lint:icons — 1.9 s
-  - 789: pnpm run lint:no-native-select — 1.4 s
+  - 789: pnpm run build — 53.1 s
+  - 789: pnpm run lint — 44.3 s
+  - 789: pnpm run lint:icons — 2.2 s
+  - 789: pnpm run lint:no-native-select — 1.5 s
   - 789: pnpm run test:server — 788.3 s
-  - 789: pnpm run test:ci — 252.7 s
+  - 789: pnpm run test:ci — 308.1 s
+  - 789: pnpm run test:ci — 308.1 s
+  - 789: pnpm run test:server — 788.3 s
+  - final: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.2 s
+  - final: pnpm run build — 53.1 s
+  - final: pnpm run lint — 44.3 s
+  - final: node scripts/override-check.mjs — 0.1 s
+  - final: pnpm run lint:icons — 2.2 s
+  - final: pnpm run lint:no-native-select — 1.5 s
+  - final: node scripts/plan-ledger-check.mjs — 0.2 s
+  - final: node scripts/breadcrumbs-check.mjs — 0.3 s
+  - final: node scripts/ci-scope-check.mjs --checkout-branch — 0.1 s
 
 ## App errors since the run started
 
@@ -72,6 +88,9 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - D6 · 797 · none · seen: src/app/core/services/gemini.service.ts:424 — fetchUsage() swallows read errors and returns the cache, so the owner's «לא ניתן לטעון את שימוש ה-AI» line only shows if it throws; today a failed read shows nothing
 - D7 · 797 · none · seen: test:ci failed once in the gate (1 of 4086) and passed in two later runs; the failing test's name was cut off in the finding, so the flaky test is unidentified. Look at the next gate failure's full log.
 - D8 · 797 · none · seen: src/app/pages/frontdesk/assistant/components/settings-table/settings-table.component.spec.ts:337 ('plan 760: the engine numbers does not send a value outside the range') failed once with Expected '' to contain 'הערך מחוץ לטווח' and passed on the clean rerun. It looks flaky and is not touched by this diff.
+- D9 · 798 · none · behaviour: signup treats a businessKind of null or '' as not chosen and stores nothing; any other value outside the four types gets 400 INVALID_BUSINESS_KIND — reverse: remove the null/'' exception in the signup handler of server/routes/auth.js
+- D10 · 798 · none · seen: plans/798-business-type-field-and-module-sets.plan.md Done-when items 1–2 say `cd server && npx vitest run server/test/...`. From inside server/ that path doesn't exist, so vitest exits 1 with 'No test files found'. The working path is test/business-kind.test.js.
+- D11 · 798 · none · seen: C:/coding projects/Cursor/foodvibe1.0/scripts/scope-check.mjs:71 sets repoRoot = resolve(__dirname, '..'). Run from the main checkout, the kit copy diffs the main checkout instead of the worktree and reports SCOPE: out with files from other plans. The worktree's own scope-check reports SCOPE: ok.
 
 ## Run notes
 
@@ -104,30 +123,47 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - 797: decided without the Human: advisor · technical: ask 797-1 ("Plan 797 used its fix rounds (2 of 2) and still fails: gate: pnpm run test:ci. Leave it parked, or retry it?") answered: park: leave the plan parked for the Human to replan
 - 797: ask 797-1 answered by the advisor: park: leave the plan parked for the Human to replan
 - 797: ask 797-1 answered: park (by the advisor) — plan 797 parked; the question was: Plan 797 used its fix rounds (2 of 2) and still fails: gate: pnpm run test:ci. Leave it parked, or retry it?
+- 789: builder left undone (round 0): [human] Brevo account, MAIL_PROVIDER, MAIL_API_KEY, MAIL_FROM and PUBLIC_BASE_URL set on Render and in server/.env: Human step
+- 789: GATE: skip pnpm run test:ci — no change under src/**, public/**, shared/**, angular.json, tsconfig*.json, karma.conf.*
+- 789: GATE: cached pnpm run test:server — passed on the same files in plan 789
+- 789: the folder foodVibe1.0-orch-merge-pilot-w2 was installed (root, scripts, server)
+- 798: the folder foodVibe1.0-orch-pilot-w2-798 was installed (root, scripts, server)
+- 798: builder left undone (round 1): test:server could not run to a result: the machine has under 500 MB free disk, so Mongo will not start. Free disk space, then rerun the check.
+- 798: escalated to a fresh judgment-tier builder (round 2): builder blocked: pnpm run test:server exit 1: in-memory Mongo refuses to start because C: has less than 500 MB free (df shows 100% used).
+- 798: parked: nothing to save (nothing uncommitted)
+- 798: ask 798-1 (technical, the Human or the advisor answers): Plan 798 used its fix rounds (2 of 2) and still fails: gate: pnpm run test:server. Leave it parked, or retry it?
+- 798: decided without the Human: advisor · technical: ask 798-1 ("Plan 798 used its fix rounds (2 of 2) and still fails: gate: pnpm run test:server. Leave it parked, or retry it?") answered: park: leave the plan parked for the Human to replan
+- plan 798 asks 798-1 — 799, 790, 791, 797, 801, 802 wait on the answer; the rest go on
+- 798: ask 798-1 answered by the advisor: park: leave the plan parked for the Human to replan
+- 798: ask 798-1 answered: park (by the advisor) — plan 798 parked; the question was: Plan 798 used its fix rounds (2 of 2) and still fails: gate: pnpm run test:server. Leave it parked, or retry it?
+- FINAL: same tree as plan 789's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch skipped
 
 ## Models per agent
 
 - 789 builder: sonnet
-- 789 builder fix: sonnet
 - 789 reviewer: sonnet
 - 797 builder: sonnet
 - 797 builder fix: sonnet
 - 797 reviewer: sonnet
 - 797 judgment builder: opus
+- 798 builder: sonnet
+- 798 builder fix: sonnet
+- 798 judgment builder: opus
 
 ## What only the Human can do
 
-- nothing to validate
+### The plans' [human] items (no UI check ran)
 
-- Decide on 789: the plan stopped with an error: EPERM, Permission denied: \\?\C:\coding projects\Cursor\foodvibe1.0-orch-review-pilot-w2-789 '\\?\C:\coding projects\Cursor\foodvibe1.0-orch-review-pilot-w2-789'
-- Decide on 790: depends on parked 789
-- Decide on 791: depends on parked 789
-- Decide on 797: gate: pnpm run test:ci (fix rounds used: 2 of 2) — needs the Human — ask 797-1 answered: park (by the advisor)
-- Decide on 798: shares files with parked 789
-- Decide on 799: shares files with parked 797
-- Decide on 801: depends on parked 789
-- Decide on 802: depends on parked 789
-- Decide on 803: shares files with parked 789
+1. 789 Email sending and password reset (server): Brevo is set up (free account, one verified sender address, no domain needed) and the Human has set `MAIL_PROVIDER=brevo`, `MAIL_API_KEY`, `MAIL_FROM` and `PUBLIC_BASE_URL` on the Render service and in `server/.env` for the slot. Until this is done the code is safe: outside production a missing key only logs the message, in production it sends nothing and logs no body. The real email is checked end to end in plan 790.
+
+- Decide on 790: shares files with parked 798
+- Decide on 791: shares files with parked 798
+- Decide on 797: shares files with parked 798
+- Decide on 798: gate: pnpm run test:server (fix rounds used: 2 of 2) — needs the Human — ask 798-1 answered: park (by the advisor)
+- Decide on 799: depends on parked 798
+- Decide on 801: shares files with parked 798
+- Decide on 802: shares files with parked 798
+- Decide on 803: shares files with parked 798
 - Review and merge the run branch (PowerShell, one line each):
 
 ```powershell
@@ -137,4 +173,4 @@ gh pr create --base main --head orch/pilot-w2 --title "Orchestrator run pilot-w2
 
 Context added by learning: 3.8k chars across 6 roles
 
-Trend (last 3 runs): ✗ per plan 0 → 0 → - · fix rounds per plan 0.13 → 0 → 0.22 · parked 1 → 0 → 2
+Trend (last 3 runs): ✗ per plan 0 → 0 → - · fix rounds per plan 0.13 → 0 → 0.44 · parked 1 → 0 → 1
