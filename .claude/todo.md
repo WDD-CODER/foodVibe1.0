@@ -382,3 +382,10 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A2: Remove link underlines from tabs and give every form one field look
 - [ ] A3: Stop lists clipping, cut text without ellipsis and too-small tap targets
 - [ ] A4: Fix the back button, the recipe header gap and the cook view's light footer
+
+### Plan 819 — Restaurant validation round three: real lists, request cards, centred loaders, one search box, bookings link and steady supplier orders
+
+- [ ] A1: Put the inbox, the team list and the dashboard activity in real lists, and give requests their cards back
+- [ ] A2: Centre every loader in the area that is loading and give the recipe book the inventory search box
+- [ ] A3: Make each business's booking link open its own page that takes bookings
+- [ ] A4: Price each supplier order by its own supplier and keep its rows and supplier button steady
