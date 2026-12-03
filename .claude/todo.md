@@ -769,3 +769,17 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A8: Add the Hebrew texts
 - [ ] A9: Register the new pieces
 - [ ] A10: One browser check
+
+### Plan 863 — Stock count by storage area: shelf order, area counts, a count rhythm with a reminder, and the count's value
+
+- [ ] A1: Define what an area is and what a count now remembers
+- [ ] A2: Register the collection and mark the count's value as money
+- [ ] A3: Teach the stock router areas and value
+- [ ] A4: Test the server door
+- [ ] A5: Write the area rules as plain functions
+- [ ] A6: Add the browser's client for areas
+- [ ] A7: Build the areas dialog
+- [ ] A8: Put areas on the count page
+- [ ] A9: Add the Hebrew texts
+- [ ] A10: Register the new pieces
+- [ ] A11: One browser check
