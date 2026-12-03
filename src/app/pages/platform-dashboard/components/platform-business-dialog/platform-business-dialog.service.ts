@@ -1,5 +1,5 @@
 import { Injectable, signal } from '@angular/core'
-import type { ModuleKey } from '@schemas/modules-pure'
+import type { BusinessKind, ModuleKey } from '@schemas/modules-pure'
 import { ModalController } from '@services/modal-controller'
 
 /** What the dialog opens on: one row of the platform table. */
@@ -7,6 +7,8 @@ export interface PlatformBusinessTarget {
   businessId: string
   name: string
   modules: ModuleKey[]
+  /** Plan 799: the business type; when absent the dialog reads it from the platform table row. */
+  businessKind?: BusinessKind | null
   aiPrivate: boolean
   aiMonthlyTokenCap: number | null
   aiTokensThisMonth: number

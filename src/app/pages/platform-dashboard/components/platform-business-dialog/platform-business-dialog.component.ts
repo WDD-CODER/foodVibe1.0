@@ -11,7 +11,8 @@ import {
 import { DatePipe } from '@angular/common'
 import { HttpErrorResponse } from '@angular/common/http'
 import { FormsModule } from '@angular/forms'
-import { MODULE_KEYS, type ModuleKey } from '@schemas/modules-pure'
+import { BUSINESS_KINDS, MODULE_KEYS, modulesForKind, type BusinessKind, type ModuleKey } from '@schemas/modules-pure'
+import { CustomSelectComponent } from 'src/app/shared/custom-select/custom-select.component'
 import type { PlatformHistoryRow } from '@schemas/modules'
 import { TranslatePipe } from '@pipes/translation-pipe.pipe'
 import { ModalShellComponent } from 'src/app/shared/modal-shell/modal-shell.component'
@@ -63,6 +64,10 @@ export function describePlatformChange(change: PlatformChange, translate: (key: 
       .replace('{from}', show(change.from))
       .replace('{to}', show(change.to))
   }
+  if (change.field === 'businessKind') {
+    const show = (v: string): string => (v === '' ? translate('business_kind_unset') : translate('business_kind_' + v))
+    return `${translate('platform_biz_kind')} — ${show(change.from)} → ${show(change.to)}`
+  }
   if (change.field === 'learnedData') return translate('platform_history_learned_erased')
   if (change.field === 'aiPrivate') {
     return translate(change.to === 'true' ? 'platform_history_private_on' : 'platform_history_private_off')
@@ -84,7 +89,8 @@ export function describePlatformChange(change: PlatformChange, translate: (key: 
     LoaderComponent,
     EmptyStateComponent,
     LucideAngularModule,
-    DisabledWhyDirective
+    DisabledWhyDirective,
+    CustomSelectComponent
   ],
   templateUrl: './platform-business-dialog.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -105,6 +111,25 @@ export class PlatformBusinessDialogComponent {
   protected readonly reasonMax = REASON_MAX
 
   protected readonly modules_ = signal<ModuleKey[]>([...(this.dialog.current_()?.modules ?? [])])
+  /** Plan 799: the business type as stored when the dialog opened ('' = not chosen) and as chosen now. */
+  private readonly openedKind_: BusinessKind | '' =
+    this.dialog.current_()?.businessKind ??
+    this.admin.rows_().find((row) => row._id === this.dialog.current_()?.businessId)?.businessKind ??
+    ''
+  protected readonly kind_ = signal<BusinessKind | ''>(this.openedKind_)
+  protected readonly kindOptions = [
+    ...(this.openedKind_ ? [] : [{ value: '', label: 'business_kind_unset' }]),
+    ...BUSINESS_KINDS.map((kind) => ({ value: kind, label: 'business_kind_' + kind }))
+  ]
+  /** The modules of the chosen type that are not ticked yet (events first when logistics or menu design need it). */
+  protected readonly missingKindModules_ = computed<ModuleKey[]>(() => {
+    const kind = this.kind_()
+    if (!kind) return []
+    const have = this.modules_()
+    const missing = modulesForKind(kind).filter((key) => !have.includes(key))
+    const needsEvents = missing.some((key) => key === 'event_logistics' || key === 'menu_design')
+    return needsEvents && !have.includes('events') && !missing.includes('events') ? ['events', ...missing] : missing
+  })
   protected readonly cap_ = signal<string>(String(this.dialog.current_()?.aiMonthlyTokenCap ?? ''))
   protected readonly calls_ = signal<string>(String(this.dialog.current_()?.aiMonthlyCalls ?? ''))
   /** Plan 797: invoice scans are unlimited while this is on (the default: no stored number). */
@@ -156,6 +181,7 @@ export class PlatformBusinessDialogComponent {
     const chosen = MODULE_KEYS.filter((key) => this.modules_().includes(key))
     const before = MODULE_KEYS.filter((key) => t.modules.includes(key))
     if (chosen.join() !== before.join()) body.modules = chosen
+    if (this.kind_() && this.kind_() !== this.openedKind_) body.businessKind = this.kind_() as BusinessKind
     const cap = this.capValue_()
     if (cap === null ? t.aiMonthlyTokenCap !== null : !Number.isNaN(cap) && cap !== t.aiMonthlyTokenCap) {
       body.aiMonthlyTokenCap = cap
@@ -183,6 +209,7 @@ export class PlatformBusinessDialogComponent {
     () =>
       this.body_().modules !== undefined ||
       this.body_().aiPrivate !== undefined ||
+      this.body_().businessKind !== undefined ||
       this.cap_() !== this.openedCap_ ||
       this.calls_() !== this.openedCalls_ ||
       this.scans_() !== this.openedScans_ ||
@@ -226,6 +253,20 @@ export class PlatformBusinessDialogComponent {
       const next = on ? [...list, key] : list.filter((k) => k !== key)
       return key === 'events' && !on ? next.filter((k) => k !== 'event_logistics') : next
     })
+  }
+
+  /** Plan 799: «החילו את סט הכלים של {type}» — the button text. */
+  protected applyKindText(): string {
+    const kind = this.kind_()
+    const type = kind ? this.translation.translate('business_kind_' + kind) : ''
+    return this.translation.translate('platform_biz_kind_apply').replace('{type}', type)
+  }
+
+  /** Plan 799: only ADDS the type's missing modules (nothing is saved until the admin saves with a reason); never unticks. */
+  protected applyKindSet(): void {
+    const add = this.missingKindModules_()
+    if (!add.length) return
+    this.modules_.update((list) => [...list, ...add.filter((key) => !list.includes(key))])
   }
 
   protected toggleHistory(): void {

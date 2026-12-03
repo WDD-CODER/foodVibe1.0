@@ -21,6 +21,7 @@ import { environment } from '../../../../environments/environment'
 import { validateUsername, validateEmail, validatePassword } from '../../utils/auth-validation.util'
 import { take } from 'rxjs/operators'
 import { NAME_MAX_LENGTH } from '@schemas/base.schema'
+import { BUSINESS_KINDS, type BusinessKind } from '@schemas/modules-pure'
 import { ModalShellComponent } from 'src/app/shared/modal-shell/modal-shell.component'
 import { TermsModalComponent } from '../terms-modal/terms-modal.component'
 
@@ -73,6 +74,9 @@ export class AuthModalComponent {
   /** Plan 584: the terms popup is open / the version the user read to the end and confirmed (null = not accepted). */
   protected isTermsOpen_ = signal(false)
   protected termsVersion_ = signal<string | null>(null)
+  /** Plan 799: the optional business type chosen at sign-up (null = none; it grants nothing). */
+  protected readonly businessKind_ = signal<BusinessKind | null>(null)
+  protected readonly businessKinds = BUSINESS_KINDS
 
   protected readonly isDev = environment.localDev
 
@@ -126,6 +130,11 @@ export class AuthModalComponent {
     this.isForgotSent_.set(false)
     this.modalService.mode.set(mode)
     this._reset(true)
+  }
+
+  /** Pressing the chosen chip again clears the choice. */
+  protected toggleKind(kind: BusinessKind): void {
+    this.businessKind_.update((current) => (current === kind ? null : kind))
   }
 
   protected openTerms(): void {
@@ -243,6 +252,7 @@ export class AuthModalComponent {
     this.isSubmitting.set(true)
 
     if (this.isSignUp) {
+      const kind = this.businessKind_()
       this.userService
         .signup(
           {
@@ -252,7 +262,8 @@ export class AuthModalComponent {
           },
           this.password.trim(),
           this.businessName.trim(),
-          this.termsVersion_()!
+          this.termsVersion_()!,
+          ...(kind ? [kind] : [])
         )
         .subscribe({
           next: () => this._onSuccess(),
@@ -345,6 +356,7 @@ export class AuthModalComponent {
     this.shouldShowConfirmPassword_.set(false)
     this.imgCloudinaryUrl = null
     this.imgPreview.set(null)
+    this.businessKind_.set(null)
     this.errorKey.set(null)
     this.isNameTouched_.set(false)
     this.isEmailTouched_.set(false)

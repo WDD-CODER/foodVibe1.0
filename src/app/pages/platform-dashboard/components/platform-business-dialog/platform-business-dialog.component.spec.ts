@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
-import { History, LucideAngularModule, X } from 'lucide-angular'
+import { History, LucideAngularModule } from 'lucide-angular'
+import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
 import { BusinessService } from '@services/business.service'
 import { ConfirmModalService } from '@services/confirm-modal.service'
 import { PlatformAdminService } from '@services/platform-admin.service'
@@ -41,11 +42,11 @@ describe('PlatformBusinessDialogComponent (plan 620)', () => {
     confirmOpen = jasmine.createSpy('open').and.resolveTo(true)
     reload = jasmine.createSpy('reload')
     TestBed.configureTestingModule({
-      imports: [PlatformBusinessDialogComponent, LucideAngularModule.pick({ History, X })],
+      imports: [PlatformBusinessDialogComponent, LucideAngularModule.pick({ ...TEST_LUCIDE_ICONS, History })],
       providers: [
         {
           provide: PlatformAdminService,
-          useValue: { updatePlatform: update, getPlatformHistory: history, eraseLearnedData: erase }
+          useValue: { updatePlatform: update, getPlatformHistory: history, eraseLearnedData: erase, rows_: () => [] }
         },
         { provide: BusinessService, useValue: { business_: () => ({ _id: activeBusinessId }), reload } },
         { provide: ConfirmModalService, useValue: { open: confirmOpen } },
@@ -91,6 +92,40 @@ describe('PlatformBusinessDialogComponent (plan 620)', () => {
     capInvalid_(): boolean
     save(): Promise<void>
   } => component as never
+
+  it("plan 799: the apply button ticks the type's missing modules, unticks none, and saves the type", async () => {
+    setup()
+    const kindApi = component as unknown as {
+      kind_: { set(v: string): void }
+      toggleModule(key: string, on: boolean): void
+      modules_(): string[]
+    }
+    expect(el.querySelector('[data-testid="biz-kind-apply"]')).toBeNull()
+    kindApi.toggleModule('ai_create', false)
+    kindApi.kind_.set('restaurant')
+    fixture.detectChanges()
+    const button = el.querySelector('[data-testid="biz-kind-apply"]') as HTMLButtonElement
+    expect(button).not.toBeNull()
+    button.click()
+    fixture.detectChanges()
+    // restaurant: frontdesk, ai_create, dish_analysis, monthly_plan — the ticked events and logistics stay on
+    expect(kindApi.modules_()).toEqual(
+      jasmine.arrayContaining(['events', 'event_logistics', 'frontdesk', 'ai_create', 'dish_analysis', 'monthly_plan'])
+    )
+    expect(el.querySelector('[data-testid="biz-kind-apply"]')).toBeNull()
+    api().reason_.set('pilot')
+    await api().save()
+    const body = update.calls.mostRecent().args[1]
+    expect(body.businessKind).toBe('restaurant')
+    expect(body.modules).toEqual(jasmine.arrayContaining(['dish_analysis', 'monthly_plan', 'events']))
+  })
+
+  it('plan 799: the history line names a type change', () => {
+    const t = (k: string): string => k
+    expect(describePlatformChange({ field: 'businessKind', from: '', to: 'catering' }, t)).toBe(
+      'platform_biz_kind — business_kind_unset → business_kind_catering'
+    )
+  })
 
   it('reloads the business after a save for the business the admin is in (plan 646)', async () => {
     activeBusinessId = 'b1'

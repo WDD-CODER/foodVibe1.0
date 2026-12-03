@@ -3822,6 +3822,19 @@
     "platform_ai_scans_hint": "ללא הגבלה = בלי תקרה. מספר = מכסה חודשית נפרדת מקריאות ה-AI. אפשר לשנות בכל עת.",
     "platform_ai_scans_used": "נסרקו {{used}} החודש · {{tokens}} טוקנים",
     "platform_ai_range_invalid": "מספר שלם בין 0 ל-{{max}}",
-    "platform_ai_export_scans": "ייצוא סריקות לפי חודש"
+    "platform_ai_export_scans": "ייצוא סריקות לפי חודש",
+    "business_kind": "סוג העסק",
+    "business_kind_optional_hint": "לא חובה. אפשר לשנות אחר כך בהגדרות.",
+    "business_kind_private_chef": "שף פרטי",
+    "business_kind_catering": "קייטרינג",
+    "business_kind_restaurant": "מסעדה",
+    "business_kind_combined": "משולב (שף, קייטרינג ומסעדה)",
+    "business_kind_unset": "לא נבחר",
+    "business_kind_saved": "סוג העסק נשמר",
+    "business_kind_save_failed": "לא הצלחנו לשמור את סוג העסק",
+    "business_kind_missing_modules": "הסוג הזה יוסיף את הכלים: {list}. מפעילים אותם ב-FoodVibe, לבקשתכם.",
+    "business_kind_why_saving": "שומרים את הסוג…",
+    "platform_biz_kind": "סוג העסק",
+    "platform_biz_kind_apply": "החילו את סט הכלים של {type}"
   }
 }

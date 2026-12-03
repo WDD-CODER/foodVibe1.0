@@ -16,6 +16,7 @@ import { environment } from '../../../../../environments/environment'
 import { API } from '@services/http-storage.adapter'
 import { cacheServerGeminiUsage, type GeminiUsage } from '@utils/gemini-usage.util'
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms'
+import { BUSINESS_KINDS, type BusinessKind } from '@schemas/modules-pure'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 import { BusinessNameFormComponent } from '../business-name-form/business-name-form.component'
@@ -155,6 +156,18 @@ export class BusinessSettingsTabComponent {
     }
   ]
   protected readonly isSaving_ = signal(false)
+  /** Plan 799: the business type saves the moment it changes; its own control, outside the form that needs «שמור». */
+  protected readonly kindControl = this.fb.control<string>('')
+  protected readonly kindSaving_ = signal(false)
+  protected readonly kindMissing_ = signal<string | null>(null)
+  private readonly storedKind_ = computed(() => this.businessService.business_()?.businessKind ?? null)
+  protected readonly kindOptions_ = computed(() => [
+    ...(this.storedKind_() ? [] : [{ value: '', label: 'business_kind_unset' }]),
+    ...BUSINESS_KINDS.map((kind) => ({ value: kind, label: 'business_kind_' + kind }))
+  ])
+  protected readonly kindWhy_ = computed(() =>
+    this.kindSaving_() ? this.translation.translate('business_kind_why_saving') : null
+  )
   /** Plan 797: the two lines of «שימוש ב-AI החודש»; `null` while loading or when the answer has no `mine`. */
   protected readonly aiUsage_ = signal<{ calls: string; scans: string | null } | null>(null)
   protected readonly aiUsageFailed_ = signal(false)
@@ -184,6 +197,11 @@ export class BusinessSettingsTabComponent {
 
   constructor() {
     void this.loadAiUsage()
+    // Plan 799: the select shows the stored type («לא נבחר» while none).
+    effect(() => {
+      const kind = this.storedKind_()
+      untracked(() => this.kindControl.setValue(kind ?? '', { emitEvent: false }))
+    })
     // Show the stored numbers once the business is loaded, unless the owner has already started typing.
     effect(() => {
       const stored = this.stored()
@@ -194,6 +212,31 @@ export class BusinessSettingsTabComponent {
   }
 
   // 6. METHODS (UI handlers)
+  /** Plan 799: saves the chosen type; on failure an error toast and the previous value back. Modules never change here. */
+  protected async changeKind(value: string): Promise<void> {
+    if (this.kindSaving_() || !(BUSINESS_KINDS as readonly string[]).includes(value)) return
+    this.kindSaving_.set(true)
+    try {
+      const missing = await this.businessService.updateKind(value as BusinessKind)
+      this.userMsg.onSetSuccessMsg(this.translation.translate('business_kind_saved'))
+      this.kindMissing_.set(
+        missing.length
+          ? this.translation
+              .translate('business_kind_missing_modules')
+              .replace('{list}', missing.map((key) => this.translation.translate('module_' + key)).join(', '))
+          : null
+      )
+    } catch (err) {
+      this.kindControl.setValue(this.storedKind_() ?? '', { emitEvent: false })
+      const status = (err as { status?: number }).status
+      this.logging.warn('Business type could not be saved', { status })
+      // A 403 already got the "no permission" toast from the interceptor.
+      if (status !== 403) this.userMsg.onSetErrorMsg(this.translation.translate('business_kind_save_failed'))
+    } finally {
+      this.kindSaving_.set(false)
+    }
+  }
+
   /** Plan 797: reads this month's AI calls and invoice scans once; nothing shows while loading or without `mine`. */
   private async loadAiUsage(): Promise<void> {
     try {

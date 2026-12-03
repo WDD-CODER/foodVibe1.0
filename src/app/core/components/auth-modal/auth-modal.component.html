@@ -140,6 +140,25 @@
               }
             </div>
 
+            <!-- Business type (sign-up only, optional; plan 799) -->
+            <div class="c-input-stack" data-testid="auth-kind-row">
+              <span id="auth-kind-label">{{ 'business_kind' | translatePipe }}</span>
+              <div class="c-chip-group" role="group" aria-labelledby="auth-kind-label">
+                @for (kind of businessKinds; track kind) {
+                  <label class="c-chip c-chip--toggle">
+                    <input
+                      type="checkbox"
+                      [attr.data-testid]="'auth-kind-' + kind"
+                      [checked]="businessKind_() === kind"
+                      (change)="toggleKind(kind)"
+                    />
+                    <span>{{ 'business_kind_' + kind | translatePipe }}</span>
+                  </label>
+                }
+              </div>
+              <p class="auth-hint">{{ 'business_kind_optional_hint' | translatePipe }}</p>
+            </div>
+
             <!-- Email (sign-up only) -->
             <div class="c-input-stack">
               <label for="auth-email">{{ 'email' | translatePipe }}</label>

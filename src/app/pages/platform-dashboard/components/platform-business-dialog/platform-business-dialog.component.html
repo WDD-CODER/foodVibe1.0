@@ -38,6 +38,27 @@
         }
       </div>
     </app-form-field>
+    <app-form-field label="platform_biz_kind">
+      <div data-testid="biz-kind-block">
+        <app-custom-select
+          [ngModel]="kind_()"
+          (ngModelChange)="kind_.set($event)"
+          [options]="kindOptions"
+          [disabledWhy]="isSaving_() ? ('business_kind_why_saving' | translatePipe) : null"
+        />
+        @if (missingKindModules_().length) {
+          <button
+            type="button"
+            class="c-btn-ghost c-btn-ghost--sm"
+            data-testid="biz-kind-apply"
+            [appDisabledWhy]="isSaving_() ? ('business_kind_why_saving' | translatePipe) : null"
+            (click)="applyKindSet()"
+          >
+            {{ applyKindText() }}
+          </button>
+        }
+      </div>
+    </app-form-field>
     <app-form-field
       label="platform_ai_cap"
       forId="biz-cap"

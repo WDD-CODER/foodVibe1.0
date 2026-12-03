@@ -9,6 +9,7 @@ import { LoggingService } from '@services/logging.service'
 import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
 import type { Business } from '@schemas/entities'
+import type { BusinessKind } from '@schemas/modules-pure'
 import { BusinessSettingsTabComponent } from './business-settings-tab.component'
 
 const MONTH_TARGETS = { foodPct: 32, labourPct: 33, primePct: 65, fixedPct: 25, profitPct: 10 }
@@ -34,6 +35,7 @@ describe('BusinessSettingsTabComponent', () => {
   let fixture: ComponentFixture<BusinessSettingsTabComponent>
   let business_: ReturnType<typeof signal<Business | null>>
   let updateSettings: jasmine.Spy
+  let updateKind: jasmine.Spy
   let userMsg: jasmine.SpyObj<UserMsgService>
   let fetchUsage: jasmine.Spy
   const AI_TEXTS: Record<string, string> = {
@@ -60,11 +62,15 @@ describe('BusinessSettingsTabComponent', () => {
     updateSettings = jasmine.createSpy('updateSettings').and.callFake(async (settings: Business['settings']) => {
       business_.update((business) => (business ? { ...business, settings } : business))
     })
+    updateKind = jasmine.createSpy('updateKind').and.callFake(async (kind: BusinessKind) => {
+      business_.update((business) => (business ? { ...business, businessKind: kind } : business))
+      return ['monthly_plan']
+    })
     userMsg = jasmine.createSpyObj<UserMsgService>('UserMsgService', ['onSetSuccessMsg', 'onSetErrorMsg'])
     TestBed.configureTestingModule({
       imports: [BusinessSettingsTabComponent, LucideAngularModule.pick(TEST_LUCIDE_ICONS)],
       providers: [
-        { provide: BusinessService, useValue: { business_: business_.asReadonly(), updateSettings } },
+        { provide: BusinessService, useValue: { business_: business_.asReadonly(), updateSettings, updateKind } },
         { provide: UserMsgService, useValue: userMsg },
         { provide: LoggingService, useValue: jasmine.createSpyObj<LoggingService>('LoggingService', ['warn']) },
         { provide: HttpClient, useValue: { get: () => from(fetchUsage()) } },
@@ -290,6 +296,35 @@ describe('BusinessSettingsTabComponent', () => {
     type('profitTargetPct', '30')
     await fixture.componentInstance.save()
     expect(userMsg.onSetErrorMsg).not.toHaveBeenCalled()
+  })
+
+  describe('business type (plan 799)', () => {
+    const change = (value: string) =>
+      (fixture.componentInstance as unknown as { changeKind(v: string): Promise<void> }).changeKind(value)
+
+    it('an existing business with no type offers «לא נבחר» and four types', () => {
+      const select = el().querySelector('[data-testid="business-kind-row"] app-custom-select')
+      expect(select).not.toBeNull()
+      const options = (fixture.componentInstance as unknown as { kindOptions_(): { value: string }[] }).kindOptions_()
+      expect(options.map((o) => o.value)).toEqual(['', 'private_chef', 'catering', 'restaurant', 'combined'])
+      expect(updateKind).not.toHaveBeenCalled()
+    })
+
+    it('saves on change, toasts and lists the modules the type would add, changing no module', async () => {
+      await change('restaurant')
+      fixture.detectChanges()
+      expect(updateKind).toHaveBeenCalledOnceWith('restaurant')
+      expect(userMsg.onSetSuccessMsg).toHaveBeenCalledWith('business_kind_saved')
+      expect(text('business-kind-missing')).toBe('business_kind_missing_modules')
+    })
+
+    it('a failed save shows an error toast and puts the previous value back', async () => {
+      updateKind.and.rejectWith({ status: 500 })
+      await change('catering')
+      expect(userMsg.onSetErrorMsg).toHaveBeenCalledWith('business_kind_save_failed')
+      const control = (fixture.componentInstance as unknown as { kindControl: { value: string } }).kindControl
+      expect(control.value).toBe('')
+    })
   })
 
   it('the form is centred in a wide page: equal, positive inline margins (plan 469 H1)', () => {

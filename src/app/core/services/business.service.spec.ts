@@ -110,6 +110,19 @@ describe('BusinessService', () => {
     expect(service.business_()?.name).toBe('new name')
   })
 
+  it('updateKind PUTs the kind, stores it and returns the missing modules', async () => {
+    user.set({ _id: 'u1', name: 'u', email: 'u@x' })
+    TestBed.flushEffects()
+    http.expectOne(URL).flush({ _id: 'b1', name: 'old' })
+    const done = service.updateKind('restaurant')
+    const req = http.expectOne(`${URL}/kind`)
+    expect(req.request.method).toBe('PUT')
+    expect(req.request.body).toEqual({ kind: 'restaurant' })
+    req.flush({ businessKind: 'restaurant', missingModules: ['monthly_plan'] })
+    expect(await done).toEqual(['monthly_plan'])
+    expect(service.business_()?.businessKind).toBe('restaurant')
+  })
+
   it('updateSettings PUTs the numbers and puts the stored settings into business_', async () => {
     user.set({ _id: 'u1', name: 'u', email: 'u@x' })
     TestBed.flushEffects()
