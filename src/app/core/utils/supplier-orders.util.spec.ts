@@ -9,6 +9,7 @@ import {
   buildSupplierOrders,
   cardSavings,
   cheaperElsewhere,
+  priceAtSupplier,
   toWhatsAppPhone,
   withMove,
   withoutMove,
@@ -272,5 +273,27 @@ describe('cheaperElsewhere / cardSavings / moves (plan 536)', () => {
     ]
     expect(withoutMove(moves, 'onion', 'shuk', productsById)).toEqual([])
     expect(withoutMove(moves, 'onion', 'nobody', productsById)).toEqual([moves[0]])
+  })
+})
+
+describe('priceAtSupplier (plan 819)', () => {
+  const product = {
+    _id: 'p1',
+    sources: [
+      { supplierId: 's1', price: 10 },
+      { supplierId: 's2', price: 4 }
+    ]
+  } as unknown as Product
+  const byId = new Map([['p1', product]])
+
+  it('prices a line at its card supplier, not at the average', () => {
+    const line = rawLine({ productId: 'p1', supplierId: 's2', buyQty: 3, lineCost: 21 })
+    expect(priceAtSupplier(line, byId).lineCost).toBe(12)
+    expect(priceAtSupplier({ ...line, supplierId: 's1' }, byId).lineCost).toBe(30)
+  })
+
+  it('keeps the engine cost when the supplier has no price on the product', () => {
+    const line = rawLine({ productId: 'p1', supplierId: 's9', buyQty: 3, lineCost: 21 })
+    expect(priceAtSupplier(line, byId)).toBe(line)
   })
 })

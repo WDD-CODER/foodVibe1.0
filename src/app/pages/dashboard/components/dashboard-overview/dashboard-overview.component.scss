@@ -107,6 +107,10 @@
 }
 
 .activity-list-scroll-wrap {
+  overflow: clip;
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-lg);
+  background: var(--bg-glass-strong);
   position: relative;
   flex: 1;
   min-block-size: 0;

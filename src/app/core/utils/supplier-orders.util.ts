@@ -59,9 +59,21 @@ function makeCard(supplierId: string | null, name: string, phone: string | null,
   }
 }
 
+/**
+ * Plan 819: a line inside a supplier's card is priced at that supplier's own price (never the average the event
+ * cost uses). A line whose product has no positive price at its card's supplier keeps the engine's cost.
+ */
+export function priceAtSupplier(line: RawLine, productsById: Map<string, Product>): RawLine {
+  if (!line.supplierId || !line.productId) return line
+  const source = (productsById.get(line.productId)?.sources ?? []).find(
+    (s) => s.supplierId === line.supplierId && s.price > 0
+  )
+  return source ? { ...line, lineCost: line.buyQty * source.price } : line
+}
+
 export function buildSupplierOrders(
   plan: EventPlan,
-  _productsById: Map<string, Product>, // reserved for the plan contract signature; unused
+  productsById: Map<string, Product>,
   suppliersById: Map<string, Supplier>,
   t: Translate = (key) => key
 ): SupplierOrders {
@@ -74,7 +86,7 @@ export function buildSupplierOrders(
       review.push(line)
     } else if (line.supplierId && suppliersById.has(line.supplierId)) {
       const group = bySupplier.get(line.supplierId) ?? []
-      group.push(line)
+      group.push(priceAtSupplier(line, productsById))
       bySupplier.set(line.supplierId, group)
     } else {
       noSupplier.push(line)

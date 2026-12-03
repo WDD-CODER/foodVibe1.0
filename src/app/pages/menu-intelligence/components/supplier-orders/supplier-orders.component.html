@@ -45,16 +45,18 @@
                     ({{ v.purchase }})
                   }
                 </span>
-                @if (productOf(line); as product) {
-                  <app-supplier-picker
-                    [product]="product"
-                    [value]="priceChoice(line)"
-                    [showAuto]="false"
-                    [canEdit]="canMove_() && canSaveMove_()"
-                    [disabledWhy]="priceChoiceWhy()"
-                    (picked)="choosePrice(line, $event)"
-                  />
-                }
+                <span class="so-line-slot">
+                  @if (productOf(line); as product) {
+                    <app-supplier-picker
+                      [product]="product"
+                      [value]="priceChoice(line)"
+                      [showAuto]="false"
+                      [canEdit]="canMove_() && canSaveMove_()"
+                      [disabledWhy]="priceChoiceWhy()"
+                      (picked)="choosePrice(line, $event)"
+                    />
+                  }
+                </span>
                 @if (line.movedFrom) {
                   <span class="so-line-hint">
                     {{ movedFromText(line) }}

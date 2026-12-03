@@ -73,10 +73,13 @@
     color: var(--color-text-muted);
   }
 
+  /* Plan 819: one grid per card: name | amount | button slot. The rows share its columns (subgrid), so the amounts
+     line up and the button slot is kept (empty) on a row without a button. Tracks flex; no fixed widths. */
   .so-lines {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto var(--tap);
+    column-gap: var(--space-2);
+    row-gap: var(--space-1);
 
     margin: 0;
     padding: 0;
@@ -85,13 +88,20 @@
   }
 
   .so-line {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: var(--space-2);
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
+
+    /* The name may wrap on a narrow screen (inherited by the name; the columns flex). */
+    overflow-wrap: anywhere;
 
     font-size: var(--fs-sm);
     color: var(--color-text-main);
+  }
+
+  .so-line > bdi {
+    min-inline-size: 0;
   }
 
   .so-line-qty {
@@ -99,12 +109,19 @@
     white-space: nowrap;
   }
 
+  .so-line-slot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: var(--tap);
+  }
+
   .so-line-hint {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-2);
-    flex-basis: 100%;
+    grid-column: 1 / -1;
 
     font-size: var(--fs-xs);
     color: var(--color-text-muted);
