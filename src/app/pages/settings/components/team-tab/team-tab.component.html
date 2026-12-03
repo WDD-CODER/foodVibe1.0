@@ -74,6 +74,16 @@
               @if (member.businessRole === 'staff') {
                 <button
                   type="button"
+                  class="c-icon-btn"
+                  data-testid="team-reset-open"
+                  [appTooltip]="'team_reset_password' | translatePipe"
+                  [attr.aria-label]="'team_reset_password' | translatePipe"
+                  (click)="openReset(member)"
+                >
+                  <lucide-icon name="key-round" [size]="16" />
+                </button>
+                <button
+                  type="button"
                   class="c-icon-btn danger"
                   data-testid="team-remove"
                   [attr.aria-label]="'remove' | translatePipe"
@@ -83,6 +93,44 @@
                 </button>
               }
             </span>
+            @if (resetId_() === member._id) {
+              <form class="team-form" data-testid="team-reset-form" (ngSubmit)="saveReset(member)">
+                <app-form-field
+                  label="new_password"
+                  hint="team_reset_password_hint"
+                  [forId]="'team-reset-' + member._id"
+                >
+                  <input
+                    [id]="'team-reset-' + member._id"
+                    class="c-input"
+                    name="resetPassword"
+                    type="password"
+                    autocomplete="new-password"
+                    [ngModel]="resetPassword_()"
+                    (ngModelChange)="resetPassword_.set($event)"
+                    [attr.aria-invalid]="resetErrorKey_() !== null"
+                  />
+                </app-form-field>
+                @if (resetErrorKey_(); as key) {
+                  <span class="c-field-error" role="alert" data-testid="team-reset-error">{{
+                    key | translatePipe
+                  }}</span>
+                }
+                <div class="team-form__buttons">
+                  <button
+                    type="submit"
+                    class="c-btn-primary"
+                    [disabled]="isResetSaving_()"
+                    data-testid="team-reset-save"
+                  >
+                    {{ (isResetSaving_() ? 'saving' : 'save') | translatePipe }}
+                  </button>
+                  <button type="button" class="c-btn-ghost" (click)="closeReset()">
+                    {{ 'cancel' | translatePipe }}
+                  </button>
+                </div>
+              </form>
+            }
           </li>
         }
       </ul>

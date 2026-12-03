@@ -42,4 +42,13 @@ describe('UserAdminService.deleteUser (plan 639)', () => {
     await second
     http.verify()
   })
+
+  it('plan 801: sendResetLink sends one POST to the user reset-link route', async () => {
+    const done = firstValueFrom(service.sendResetLink('u1'))
+    const req = http.expectOne((r) => r.url.endsWith('/admin/users/u1/reset-link'))
+    expect(req.request.method).toBe('POST')
+    req.flush({ ok: true })
+    expect(await done).toEqual({ ok: true })
+    http.verify()
+  })
 })

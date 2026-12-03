@@ -74,6 +74,19 @@
                 }}</span>
               }
             </div>
+            @if (canSendResetLink(user)) {
+              <button
+                type="button"
+                class="c-btn-ghost"
+                data-testid="admin-reset-link"
+                [disabled]="sendingLink_().has(user._id)"
+                [appTooltip]="'admin_send_reset_link' | translatePipe"
+                [attr.aria-label]="'admin_send_reset_link' | translatePipe"
+                (click)="onSendResetLink(user)"
+              >
+                {{ 'admin_send_reset_link' | translatePipe }}
+              </button>
+            }
             <button
               type="button"
               class="c-icon-btn danger"

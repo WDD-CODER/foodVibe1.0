@@ -31,4 +31,9 @@ export class UserAdminService {
       aiAllowance
     })
   }
+
+  /** Plan 801: the server emails the owner a reset link; the admin never receives it. */
+  sendResetLink(userId: string): Observable<{ ok: boolean }> {
+    return this.http.post<{ ok: boolean }>(`${this.base}${API.admin(`users/${userId}/reset-link`)}`, {})
+  }
 }

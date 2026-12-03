@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { signal } from '@angular/core'
-import { LucideAngularModule } from 'lucide-angular'
+import { KeyRound, LucideAngularModule } from 'lucide-angular'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
 import { ConfirmModalService } from '@services/confirm-modal.service'
 import { TranslationService } from '@services/translation.service'
@@ -18,16 +18,20 @@ describe('TeamTabComponent', () => {
   let confirm: jasmine.SpyObj<ConfirmModalService>
 
   beforeEach(() => {
-    team = Object.assign(jasmine.createSpyObj<TeamService>('TeamService', ['loadTeam', 'addStaff', 'removeStaff']), {
-      teamList_: signal<TeamMember[]>(TEAM)
-    })
+    team = Object.assign(
+      jasmine.createSpyObj<TeamService>('TeamService', ['loadTeam', 'addStaff', 'removeStaff', 'resetStaffPassword']),
+      {
+        teamList_: signal<TeamMember[]>(TEAM)
+      }
+    )
     team.loadTeam.and.resolveTo()
     team.addStaff.and.resolveTo({ ok: true })
     team.removeStaff.and.resolveTo(true)
+    team.resetStaffPassword.and.resolveTo({ ok: true })
     confirm = jasmine.createSpyObj<ConfirmModalService>('ConfirmModalService', ['open'])
     confirm.open.and.resolveTo(true)
     TestBed.configureTestingModule({
-      imports: [TeamTabComponent, LucideAngularModule.pick(TEST_LUCIDE_ICONS)],
+      imports: [TeamTabComponent, LucideAngularModule.pick({ ...TEST_LUCIDE_ICONS, KeyRound })],
       providers: [
         { provide: TeamService, useValue: team },
         { provide: ConfirmModalService, useValue: confirm },
@@ -125,5 +129,44 @@ describe('TeamTabComponent', () => {
     } finally {
       host.remove()
     }
+  })
+
+  it('plan 801: only staff rows have the key button; it opens one form at a time', () => {
+    const rows = el().querySelectorAll('[data-testid="team-row"]')
+    expect(rows[0].querySelector('[data-testid="team-reset-open"]')).toBeNull()
+    ;(rows[1].querySelector('[data-testid="team-reset-open"]') as HTMLButtonElement).click()
+    fixture.detectChanges()
+    expect(el().querySelectorAll('[data-testid="team-reset-form"]').length).toBe(1)
+  })
+
+  it('plan 801: a weak password shows its error and sends nothing', async () => {
+    const cmp = fixture.componentInstance
+    cmp.openReset(TEAM[1])
+    cmp['resetPassword_'].set('abc')
+    await cmp.saveReset(TEAM[1])
+    expect(cmp['resetErrorKey_']()).toBe('password_too_short')
+    expect(team.resetStaffPassword).not.toHaveBeenCalled()
+  })
+
+  it('plan 801: a valid password is sent and the form closes; cancel sends nothing', async () => {
+    const cmp = fixture.componentInstance
+    cmp.openReset(TEAM[1])
+    cmp.closeReset()
+    expect(team.resetStaffPassword).not.toHaveBeenCalled()
+    cmp.openReset(TEAM[1])
+    cmp['resetPassword_'].set('abcdefg1')
+    await cmp.saveReset(TEAM[1])
+    expect(team.resetStaffPassword).toHaveBeenCalledWith('s1', 'abcdefg1')
+    expect(cmp['resetId_']()).toBeNull()
+  })
+
+  it('plan 801: a failure keeps the form open with the error', async () => {
+    team.resetStaffPassword.and.resolveTo({ ok: false, errorKey: 'server_error' })
+    const cmp = fixture.componentInstance
+    cmp.openReset(TEAM[1])
+    cmp['resetPassword_'].set('abcdefg1')
+    await cmp.saveReset(TEAM[1])
+    expect(cmp['resetErrorKey_']()).toBe('server_error')
+    expect(cmp['resetId_']()).toBe('s1')
   })
 })
