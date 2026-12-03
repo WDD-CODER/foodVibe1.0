@@ -6,6 +6,7 @@ import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
 import { AuthModalComponent } from './auth-modal.component'
 import { AuthModalService } from '@services/auth-modal.service'
 import { UserService } from '@services/user.service'
+import { PasswordResetService } from '@services/password-reset.service'
 import { CloudinaryService } from '@services/cloudinary.service'
 import { TranslationService } from '@services/translation.service'
 
@@ -34,6 +35,7 @@ describe('AuthModalComponent (business name and block messages)', () => {
         provideRouter([]),
         { provide: UserService, useValue: userService },
         { provide: CloudinaryService, useValue: {} },
+        { provide: PasswordResetService, useValue: {} },
         {
           provide: TranslationService,
           useValue: { translate: (k: string) => (k === 'business_name_default' ? 'Biz of {{name}}' : k) }
@@ -176,5 +178,60 @@ describe('AuthModalComponent (business name and block messages)', () => {
     TestBed.inject(AuthModalService).mode.set('sign-in')
     fixture.detectChanges()
     expect(brand().querySelector('h2')?.textContent?.trim()).toBe('welcome_back')
+  })
+
+  it('shows the forgot link in sign-in mode only', () => {
+    const host: HTMLElement = fixture.nativeElement
+    expect(host.querySelector('[data-testid="forgot-link"]')).toBeNull()
+    TestBed.inject(AuthModalService).mode.set('sign-in')
+    fixture.detectChanges()
+    expect(host.querySelector('[data-testid="forgot-link"]')).not.toBeNull()
+  })
+
+  describe('forgot form', () => {
+    type Forgot = Internals & { openForgot: () => void; backToSignIn: () => void; onForgotSubmit: () => Promise<void> }
+    let reset: jasmine.SpyObj<PasswordResetService>
+    let f: Forgot
+    beforeEach(() => {
+      reset = jasmine.createSpyObj<PasswordResetService>('PasswordResetService', ['requestLink'])
+      TestBed.inject(AuthModalService).mode.set('sign-in')
+      f = fixture.componentInstance as unknown as Forgot
+      ;(f as unknown as { passwordReset: unknown }).passwordReset = reset
+      f.openForgot()
+      fixture.detectChanges()
+    })
+
+    it('sends nothing for an invalid email', async () => {
+      f.email = 'nope'
+      await f.onForgotSubmit()
+      expect(reset.requestLink).not.toHaveBeenCalled()
+      expect(f.errorKey()).toBe('email_invalid')
+    })
+
+    it('shows the fixed message after sending', async () => {
+      reset.requestLink.and.resolveTo()
+      f.email = 'a@b.co'
+      await f.onForgotSubmit()
+      fixture.detectChanges()
+      expect(
+        (fixture.nativeElement as HTMLElement).querySelector('[data-testid="forgot-sent"]')?.textContent
+      ).toContain('forgot_password_sent')
+    })
+
+    it('maps a 429 to rate_limited and another failure to server_error', async () => {
+      f.email = 'a@b.co'
+      reset.requestLink.and.rejectWith(new Error('RATE_LIMITED'))
+      await f.onForgotSubmit()
+      expect(f.errorKey()).toBe('rate_limited')
+      reset.requestLink.and.rejectWith(new Error('SERVER_ERROR'))
+      await f.onForgotSubmit()
+      expect(f.errorKey()).toBe('server_error')
+    })
+
+    it('back to sign-in returns to the normal form', () => {
+      f.backToSignIn()
+      fixture.detectChanges()
+      expect((fixture.nativeElement as HTMLElement).querySelector('[data-testid="forgot-form"]')).toBeNull()
+    })
   })
 })

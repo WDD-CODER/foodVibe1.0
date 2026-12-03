@@ -20,273 +20,318 @@
       </button>
     </div>
 
-    <form (ngSubmit)="onSubmit()" (keydown.enter)="onSubmit()" class="c-modal-body">
-      <div class="auth-form-fields">
-        @if (isSignUp) {
-          <p class="auth-hint" data-testid="signup-staff-hint">{{ 'signup_staff_hint' | translatePipe }}</p>
+    @if (isForgot_()) {
+      <form (ngSubmit)="onForgotSubmit()" class="c-modal-body" data-testid="forgot-form">
+        @if (isForgotSent_()) {
+          <p class="auth-hint" role="status" data-testid="forgot-sent">{{ 'forgot_password_sent' | translatePipe }}</p>
+        } @else {
+          <div class="auth-form-fields">
+            <p class="auth-hint">{{ 'forgot_password_intro' | translatePipe }}</p>
+            <div class="c-input-stack">
+              <label for="auth-forgot-email">{{ 'email' | translatePipe }}</label>
+              <input
+                id="auth-forgot-email"
+                #forgotInput
+                type="email"
+                [(ngModel)]="email"
+                (input)="errorKey.set(null)"
+                name="forgotEmail"
+                autocomplete="email"
+                [class.c-input--invalid]="errorKey() === 'email_required' || errorKey() === 'email_invalid'"
+                [attr.aria-invalid]="errorKey() === 'email_required' || errorKey() === 'email_invalid' ? true : null"
+              />
+              @if (errorKey(); as key) {
+                <p class="auth-error">{{ key | translatePipe }}</p>
+              }
+            </div>
+          </div>
         }
-
-        <!-- Username -->
-        <div class="c-input-stack">
-          <label for="auth-name">{{ 'username' | translatePipe }}</label>
-          <input
-            id="auth-name"
-            #nameInput
-            type="text"
-            [(ngModel)]="name"
-            (input)="errorKey.set(null)"
-            (blur)="onNameBlur()"
-            name="name"
-            autocomplete="username"
-            required
-            [class.c-input--invalid]="
-              errorKey() === 'name_required' ||
-              errorKey() === 'username_taken' ||
-              errorKey() === 'username_too_short' ||
-              errorKey() === 'username_too_long' ||
-              errorKey() === 'username_invalid_chars'
-            "
-            [attr.aria-invalid]="
-              errorKey() === 'name_required' ||
-              errorKey() === 'username_taken' ||
-              errorKey() === 'username_too_short' ||
-              errorKey() === 'username_too_long' ||
-              errorKey() === 'username_invalid_chars'
-                ? true
-                : null
-            "
-          />
-          @if (
-            errorKey() === 'user_not_found' ||
-            errorKey() === 'name_required' ||
-            errorKey() === 'username_taken' ||
-            errorKey() === 'username_too_short' ||
-            errorKey() === 'username_too_long' ||
-            errorKey() === 'username_invalid_chars' ||
-            errorKey() === 'account_locked' ||
-            errorKey() === 'no_business' ||
-            errorKey() === 'user_removed' ||
-            errorKey() === 'rate_limited' ||
-            errorKey() === 'server_error'
-          ) {
-            <p class="auth-error">{{ errorKey()! | translatePipe }}</p>
+      </form>
+      <div class="c-modal-actions">
+        <button type="button" class="c-btn-ghost" (click)="backToSignIn()">
+          {{ 'back_to_sign_in' | translatePipe }}
+        </button>
+        @if (!isForgotSent_()) {
+          <button type="button" class="c-btn-primary" [disabled]="isSubmitting()" (click)="onForgotSubmit()">
+            {{ (isSubmitting() ? 'saving' : 'forgot_password_send') | translatePipe }}
+          </button>
+        }
+      </div>
+    } @else {
+      <form (ngSubmit)="onSubmit()" (keydown.enter)="onSubmit()" class="c-modal-body">
+        <div class="auth-form-fields">
+          @if (isSignUp) {
+            <p class="auth-hint" data-testid="signup-staff-hint">{{ 'signup_staff_hint' | translatePipe }}</p>
           }
-        </div>
 
-        @if (isSignUp) {
-          <!-- Business name (sign-up only) -->
+          <!-- Username -->
           <div class="c-input-stack">
-            <label for="auth-business-name">{{ 'business_name' | translatePipe }}</label>
+            <label for="auth-name">{{ 'username' | translatePipe }}</label>
             <input
-              id="auth-business-name"
+              id="auth-name"
+              #nameInput
               type="text"
-              [(ngModel)]="businessName"
+              [(ngModel)]="name"
               (input)="errorKey.set(null)"
-              name="businessName"
-              autocomplete="organization"
-              maxlength="200"
-              [placeholder]="businessNamePlaceholder"
-              [class.c-input--invalid]="
-                errorKey() === 'business_name_required' || errorKey() === 'business_name_too_long'
-              "
-              [attr.aria-invalid]="
-                errorKey() === 'business_name_required' || errorKey() === 'business_name_too_long' ? true : null
-              "
-            />
-            @if (errorKey() === 'business_name_required' || errorKey() === 'business_name_too_long') {
-              <p class="auth-error">{{ errorKey()! | translatePipe }}</p>
-            } @else {
-              <p class="auth-hint" data-testid="business-name-hint">
-                {{ 'business_name_default_hint' | translatePipe }}
-              </p>
-            }
-          </div>
-
-          <!-- Email (sign-up only) -->
-          <div class="c-input-stack">
-            <label for="auth-email">{{ 'email' | translatePipe }}</label>
-            <input
-              id="auth-email"
-              type="email"
-              [(ngModel)]="email"
-              (input)="errorKey.set(null)"
-              (blur)="onEmailBlur()"
-              name="email"
-              autocomplete="email"
+              (blur)="onNameBlur()"
+              name="name"
+              autocomplete="username"
               required
               [class.c-input--invalid]="
-                errorKey() === 'email_required' || errorKey() === 'email_invalid' || errorKey() === 'email_taken'
+                errorKey() === 'name_required' ||
+                errorKey() === 'username_taken' ||
+                errorKey() === 'username_too_short' ||
+                errorKey() === 'username_too_long' ||
+                errorKey() === 'username_invalid_chars'
               "
               [attr.aria-invalid]="
-                errorKey() === 'email_required' || errorKey() === 'email_invalid' || errorKey() === 'email_taken'
+                errorKey() === 'name_required' ||
+                errorKey() === 'username_taken' ||
+                errorKey() === 'username_too_short' ||
+                errorKey() === 'username_too_long' ||
+                errorKey() === 'username_invalid_chars'
                   ? true
                   : null
               "
             />
-            @if (errorKey() === 'email_required' || errorKey() === 'email_invalid' || errorKey() === 'email_taken') {
+            @if (
+              errorKey() === 'user_not_found' ||
+              errorKey() === 'name_required' ||
+              errorKey() === 'username_taken' ||
+              errorKey() === 'username_too_short' ||
+              errorKey() === 'username_too_long' ||
+              errorKey() === 'username_invalid_chars' ||
+              errorKey() === 'account_locked' ||
+              errorKey() === 'no_business' ||
+              errorKey() === 'user_removed' ||
+              errorKey() === 'rate_limited' ||
+              errorKey() === 'server_error'
+            ) {
               <p class="auth-error">{{ errorKey()! | translatePipe }}</p>
             }
           </div>
-        }
 
-        <!-- Password -->
-        <div class="c-input-stack">
-          <label for="auth-password">{{ 'password' | translatePipe }}</label>
-          <div class="password-field-wrap">
-            <input
-              id="auth-password"
-              [type]="shouldShowPassword_() ? 'text' : 'password'"
-              [(ngModel)]="password"
-              (input)="errorKey.set(null)"
-              (blur)="onPasswordBlur()"
-              name="password"
-              [autocomplete]="isSignUp ? 'new-password' : 'current-password'"
-              required
-              [class.c-input--invalid]="
-                errorKey() === 'password_required' ||
-                errorKey() === 'password_too_short' ||
-                errorKey() === 'password_needs_letter_and_number' ||
-                errorKey() === 'password_matches_username' ||
-                errorKey() === 'password_contains_email'
-              "
-              [attr.aria-invalid]="
-                errorKey() === 'password_required' ||
-                errorKey() === 'password_too_short' ||
-                errorKey() === 'password_needs_letter_and_number' ||
-                errorKey() === 'password_matches_username' ||
-                errorKey() === 'password_contains_email'
-                  ? true
-                  : null
-              "
-            />
-            <button
-              type="button"
-              class="password-toggle"
-              (click)="shouldShowPassword_.set(!shouldShowPassword_())"
-              [attr.aria-label]="(shouldShowPassword_() ? 'hide_password' : 'show_password') | translatePipe"
-            >
-              <lucide-icon [name]="shouldShowPassword_() ? 'eye-off' : 'eye'" [size]="16"></lucide-icon>
-            </button>
-          </div>
-          @if (
-            errorKey() === 'password_required' ||
-            errorKey() === 'password_too_short' ||
-            errorKey() === 'password_needs_letter_and_number' ||
-            errorKey() === 'password_matches_username' ||
-            errorKey() === 'password_contains_email'
-          ) {
-            <p class="auth-error">{{ errorKey()! | translatePipe }}</p>
+          @if (isSignUp) {
+            <!-- Business name (sign-up only) -->
+            <div class="c-input-stack">
+              <label for="auth-business-name">{{ 'business_name' | translatePipe }}</label>
+              <input
+                id="auth-business-name"
+                type="text"
+                [(ngModel)]="businessName"
+                (input)="errorKey.set(null)"
+                name="businessName"
+                autocomplete="organization"
+                maxlength="200"
+                [placeholder]="businessNamePlaceholder"
+                [class.c-input--invalid]="
+                  errorKey() === 'business_name_required' || errorKey() === 'business_name_too_long'
+                "
+                [attr.aria-invalid]="
+                  errorKey() === 'business_name_required' || errorKey() === 'business_name_too_long' ? true : null
+                "
+              />
+              @if (errorKey() === 'business_name_required' || errorKey() === 'business_name_too_long') {
+                <p class="auth-error">{{ errorKey()! | translatePipe }}</p>
+              } @else {
+                <p class="auth-hint" data-testid="business-name-hint">
+                  {{ 'business_name_default_hint' | translatePipe }}
+                </p>
+              }
+            </div>
+
+            <!-- Email (sign-up only) -->
+            <div class="c-input-stack">
+              <label for="auth-email">{{ 'email' | translatePipe }}</label>
+              <input
+                id="auth-email"
+                type="email"
+                [(ngModel)]="email"
+                (input)="errorKey.set(null)"
+                (blur)="onEmailBlur()"
+                name="email"
+                autocomplete="email"
+                required
+                [class.c-input--invalid]="
+                  errorKey() === 'email_required' || errorKey() === 'email_invalid' || errorKey() === 'email_taken'
+                "
+                [attr.aria-invalid]="
+                  errorKey() === 'email_required' || errorKey() === 'email_invalid' || errorKey() === 'email_taken'
+                    ? true
+                    : null
+                "
+              />
+              @if (errorKey() === 'email_required' || errorKey() === 'email_invalid' || errorKey() === 'email_taken') {
+                <p class="auth-error">{{ errorKey()! | translatePipe }}</p>
+              }
+            </div>
           }
-        </div>
 
-        @if (isSignUp) {
-          <!-- Confirm Password -->
+          <!-- Password -->
           <div class="c-input-stack">
-            <label for="auth-confirm-password">{{ 'confirm_password' | translatePipe }}</label>
+            <label for="auth-password">{{ 'password' | translatePipe }}</label>
             <div class="password-field-wrap">
               <input
-                id="auth-confirm-password"
-                [type]="shouldShowConfirmPassword_() ? 'text' : 'password'"
-                [(ngModel)]="confirmPassword"
+                id="auth-password"
+                [type]="shouldShowPassword_() ? 'text' : 'password'"
+                [(ngModel)]="password"
                 (input)="errorKey.set(null)"
-                (blur)="onConfirmBlur()"
-                name="confirmPassword"
-                autocomplete="new-password"
+                (blur)="onPasswordBlur()"
+                name="password"
+                [autocomplete]="isSignUp ? 'new-password' : 'current-password'"
                 required
-                [class.c-input--invalid]="errorKey() === 'passwords_do_not_match'"
-                [attr.aria-invalid]="errorKey() === 'passwords_do_not_match' ? true : null"
+                [class.c-input--invalid]="
+                  errorKey() === 'password_required' ||
+                  errorKey() === 'password_too_short' ||
+                  errorKey() === 'password_needs_letter_and_number' ||
+                  errorKey() === 'password_matches_username' ||
+                  errorKey() === 'password_contains_email'
+                "
+                [attr.aria-invalid]="
+                  errorKey() === 'password_required' ||
+                  errorKey() === 'password_too_short' ||
+                  errorKey() === 'password_needs_letter_and_number' ||
+                  errorKey() === 'password_matches_username' ||
+                  errorKey() === 'password_contains_email'
+                    ? true
+                    : null
+                "
               />
               <button
                 type="button"
                 class="password-toggle"
-                (click)="shouldShowConfirmPassword_.set(!shouldShowConfirmPassword_())"
-                [attr.aria-label]="(shouldShowConfirmPassword_() ? 'hide_password' : 'show_password') | translatePipe"
+                (click)="shouldShowPassword_.set(!shouldShowPassword_())"
+                [attr.aria-label]="(shouldShowPassword_() ? 'hide_password' : 'show_password') | translatePipe"
               >
-                <lucide-icon [name]="shouldShowConfirmPassword_() ? 'eye-off' : 'eye'" [size]="16"></lucide-icon>
+                <lucide-icon [name]="shouldShowPassword_() ? 'eye-off' : 'eye'" [size]="16"></lucide-icon>
               </button>
             </div>
-            @if (errorKey() === 'passwords_do_not_match') {
+            @if (
+              errorKey() === 'password_required' ||
+              errorKey() === 'password_too_short' ||
+              errorKey() === 'password_needs_letter_and_number' ||
+              errorKey() === 'password_matches_username' ||
+              errorKey() === 'password_contains_email'
+            ) {
               <p class="auth-error">{{ errorKey()! | translatePipe }}</p>
             }
           </div>
 
-          <!-- Profile Image -->
-          <div class="c-input-stack">
-            <label>{{ 'profile_image' | translatePipe }}</label>
-            <div class="image-upload-area">
-              @if (isUploadingImage_()) {
-                <div class="image-placeholder image-placeholder--loading">
-                  <lucide-icon name="refresh-cw" [size]="24"></lucide-icon>
-                </div>
-              } @else if (imgPreview()) {
-                <img [src]="imgPreview()" alt="" class="image-preview" />
-              } @else {
-                <div class="image-placeholder">
-                  <lucide-icon name="image" [size]="24"></lucide-icon>
-                </div>
+          @if (!isSignUp) {
+            <button type="button" class="auth-terms__link" data-testid="forgot-link" (click)="openForgot()">
+              {{ 'forgot_password' | translatePipe }}
+            </button>
+          }
+
+          @if (isSignUp) {
+            <!-- Confirm Password -->
+            <div class="c-input-stack">
+              <label for="auth-confirm-password">{{ 'confirm_password' | translatePipe }}</label>
+              <div class="password-field-wrap">
+                <input
+                  id="auth-confirm-password"
+                  [type]="shouldShowConfirmPassword_() ? 'text' : 'password'"
+                  [(ngModel)]="confirmPassword"
+                  (input)="errorKey.set(null)"
+                  (blur)="onConfirmBlur()"
+                  name="confirmPassword"
+                  autocomplete="new-password"
+                  required
+                  [class.c-input--invalid]="errorKey() === 'passwords_do_not_match'"
+                  [attr.aria-invalid]="errorKey() === 'passwords_do_not_match' ? true : null"
+                />
+                <button
+                  type="button"
+                  class="password-toggle"
+                  (click)="shouldShowConfirmPassword_.set(!shouldShowConfirmPassword_())"
+                  [attr.aria-label]="(shouldShowConfirmPassword_() ? 'hide_password' : 'show_password') | translatePipe"
+                >
+                  <lucide-icon [name]="shouldShowConfirmPassword_() ? 'eye-off' : 'eye'" [size]="16"></lucide-icon>
+                </button>
+              </div>
+              @if (errorKey() === 'passwords_do_not_match') {
+                <p class="auth-error">{{ errorKey()! | translatePipe }}</p>
               }
-              <label class="image-upload-btn" for="auth-img" [class.disabled]="isUploadingImage_()">
-                {{ 'choose_image' | translatePipe }}
-              </label>
-              <input
-                id="auth-img"
-                type="file"
-                accept="image/*"
-                (change)="onFileSelected($event)"
-                [disabled]="isUploadingImage_()"
-                class="visually-hidden"
-              />
             </div>
-            @if (errorKey() === 'image_upload_failed') {
-              <p class="auth-warn">{{ errorKey()! | translatePipe }}</p>
-            }
-          </div>
 
-          <!-- Terms acceptance (plan 584): the box is filled only by the popup's confirm button -->
-          <div class="c-input-stack auth-terms" data-testid="auth-terms-row">
-            <div class="auth-terms__row">
-              <input
-                id="auth-terms-box"
-                type="checkbox"
-                disabled
-                [checked]="termsVersion_() !== null"
-                [attr.aria-invalid]="errorKey() === 'terms_required' ? true : null"
-              />
-              <span>{{ 'terms_accept_row' | translatePipe }}</span>
-              <button type="button" class="auth-terms__link" data-testid="auth-terms-link" (click)="openTerms()">
-                {{ 'terms_link' | translatePipe }}
-              </button>
+            <!-- Profile Image -->
+            <div class="c-input-stack">
+              <label>{{ 'profile_image' | translatePipe }}</label>
+              <div class="image-upload-area">
+                @if (isUploadingImage_()) {
+                  <div class="image-placeholder image-placeholder--loading">
+                    <lucide-icon name="refresh-cw" [size]="24"></lucide-icon>
+                  </div>
+                } @else if (imgPreview()) {
+                  <img [src]="imgPreview()" alt="" class="image-preview" />
+                } @else {
+                  <div class="image-placeholder">
+                    <lucide-icon name="image" [size]="24"></lucide-icon>
+                  </div>
+                }
+                <label class="image-upload-btn" for="auth-img" [class.disabled]="isUploadingImage_()">
+                  {{ 'choose_image' | translatePipe }}
+                </label>
+                <input
+                  id="auth-img"
+                  type="file"
+                  accept="image/*"
+                  (change)="onFileSelected($event)"
+                  [disabled]="isUploadingImage_()"
+                  class="visually-hidden"
+                />
+              </div>
+              @if (errorKey() === 'image_upload_failed') {
+                <p class="auth-warn">{{ errorKey()! | translatePipe }}</p>
+              }
             </div>
-            @if (errorKey() === 'terms_required') {
-              <p class="auth-error">{{ errorKey()! | translatePipe }}</p>
-            }
-          </div>
+
+            <!-- Terms acceptance (plan 584): the box is filled only by the popup's confirm button -->
+            <div class="c-input-stack auth-terms" data-testid="auth-terms-row">
+              <div class="auth-terms__row">
+                <input
+                  id="auth-terms-box"
+                  type="checkbox"
+                  disabled
+                  [checked]="termsVersion_() !== null"
+                  [attr.aria-invalid]="errorKey() === 'terms_required' ? true : null"
+                />
+                <span>{{ 'terms_accept_row' | translatePipe }}</span>
+                <button type="button" class="auth-terms__link" data-testid="auth-terms-link" (click)="openTerms()">
+                  {{ 'terms_link' | translatePipe }}
+                </button>
+              </div>
+              @if (errorKey() === 'terms_required') {
+                <p class="auth-error">{{ errorKey()! | translatePipe }}</p>
+              }
+            </div>
+          }
+        </div>
+      </form>
+
+      <div class="c-modal-actions">
+        @if (isDev) {
+          <button type="button" class="c-btn-ghost dev-guest-btn" (click)="loginAsGuest()">Guest (Dev)</button>
         }
+        <button type="button" class="c-btn-ghost" (click)="onClose()">
+          {{ 'cancel' | translatePipe }}
+        </button>
+        <button
+          type="button"
+          class="c-btn-primary"
+          [disabled]="isSubmitting() || isUploadingImage_()"
+          (click)="onSubmit()"
+        >
+          @if (isSubmitting()) {
+            {{ 'saving' | translatePipe }}
+          } @else if (isSignUp) {
+            {{ 'sign_up' | translatePipe }}
+          } @else {
+            {{ 'sign_in' | translatePipe }}
+          }
+        </button>
       </div>
-    </form>
-
-    <div class="c-modal-actions">
-      @if (isDev) {
-        <button type="button" class="c-btn-ghost dev-guest-btn" (click)="loginAsGuest()">Guest (Dev)</button>
-      }
-      <button type="button" class="c-btn-ghost" (click)="onClose()">
-        {{ 'cancel' | translatePipe }}
-      </button>
-      <button
-        type="button"
-        class="c-btn-primary"
-        [disabled]="isSubmitting() || isUploadingImage_()"
-        (click)="onSubmit()"
-      >
-        @if (isSubmitting()) {
-          {{ 'saving' | translatePipe }}
-        } @else if (isSignUp) {
-          {{ 'sign_up' | translatePipe }}
-        } @else {
-          {{ 'sign_in' | translatePipe }}
-        }
-      </button>
-    </div>
+    }
   </app-modal-shell>
   @if (isTermsOpen_()) {
     <app-terms-modal (accepted)="onTermsAccepted($event)" (closed)="onTermsClosed()" />
