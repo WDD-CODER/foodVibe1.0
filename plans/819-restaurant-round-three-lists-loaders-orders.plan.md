@@ -108,6 +108,9 @@ scripts/test/style-*.test.mjs
 docs/workflow-kit/manifest.json
 docs/brain/inventory.md
 docs/brain/component-families.md
+src/app/shared/supplier-picker/supplier-picker.component.ts
+src/app/shared/supplier-picker/supplier-picker.component.html
+src/app/shared/supplier-picker/supplier-picker.component.spec.ts
 ```
 
 ## Read Scope
