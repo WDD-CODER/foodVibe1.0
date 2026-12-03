@@ -21,7 +21,7 @@ afterAll(async () => {
 const NOW = Date.UTC(2026, 10, 12, 9, 0, 0)
 const data = buildDemoData({ now: NOW, ownerId: 'demo_owner', businessId: 'demo_business' })
 const round2 = n => Math.round(n * 100) / 100
-const COLLECTIONS = ['suppliers', 'products', 'recipes', 'dishes', 'venues', 'clients', 'menuEvents']
+const COLLECTIONS = ['suppliers', 'products', 'recipes', 'dishes', 'venues', 'clients', 'menuEvents', 'frontDeskProfiles']
 const HASH = 'a'.repeat(32) + ':' + 'b'.repeat(64)
 
 describe('buildDemoData', () => {
@@ -36,7 +36,7 @@ describe('buildDemoData', () => {
 
   it('returns the planned counts and every document passes its schema', () => {
     expect(Object.fromEntries(Object.entries(data).filter(([k]) => k !== 'baseline').map(([k, v]) => [k, v.length]))).toEqual({
-      suppliers: 4, products: 30, recipes: 6, dishes: 10, venues: 2, clients: 6, menuEvents: 7, usageDays: 21,
+      suppliers: 4, products: 30, recipes: 6, dishes: 10, venues: 2, clients: 6, menuEvents: 7, usageDays: 21, frontDeskProfiles: 1,
     })
     for (const name of COLLECTIONS) {
       for (const doc of data[name]) {
@@ -126,7 +126,7 @@ describe('seedDemoBusiness', () => {
   it('inserts the business once, feeds the dashboard, and a second run adds nothing', async () => {
     const log = quiet()
     const first = await seedDemoBusiness(testDb(), { write: true, now: Date.now(), passwordHash: HASH })
-    expect(first.inserted).toBe(4 + 30 + 6 + 10 + 2 + 6 + 7 + 21 + 2)
+    expect(first.inserted).toBe(4 + 30 + 6 + 10 + 2 + 6 + 7 + 21 + 1 + 2)
     expect((await testDb().collection('businesses').findOne({ _id: 'demo_business' })).internal).toBe(true)
     const owner = await testDb().collection('users').findOne({ _id: 'demo_owner' })
     expect(owner).toMatchObject({ name: 'demo_chef', email: 'demo@foodco.invalid', businessId: 'demo_business', businessRole: 'owner' })

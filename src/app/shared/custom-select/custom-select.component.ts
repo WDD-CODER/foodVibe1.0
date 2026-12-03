@@ -52,7 +52,7 @@ const PICKER_KEY = 0
 export class CustomSelectComponent implements ControlValueAccessor {
   options = input.required<{ value: string; label: string }[]>()
   placeholder = input<string>('')
-  maxHeight = input<number>(240)
+  maxHeight = input<number | null>(null)
   translateLabels = input<boolean>(true)
   /** When true, trigger is an input and options are filtered by typing ("starts with" + script). Default false to preserve existing layout. */
   typeToFilter = input<boolean>(false)

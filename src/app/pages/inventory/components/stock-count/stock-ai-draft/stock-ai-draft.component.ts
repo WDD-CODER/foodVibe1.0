@@ -13,6 +13,7 @@ import { LoggingService } from '@services/logging.service'
 import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
 import type { StockExtractMissing, StockExtractResponse } from '@schemas/ai-stock-extract.schema'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 
 /** A suggestion for a row the person already counted differently: both amounts are shown as text. */
 export interface StockAiConflict {
@@ -69,6 +70,7 @@ export interface StockAiExtracted {
   selector: 'app-stock-ai-draft',
   standalone: true,
   imports: [
+    TooltipDirective,
     LucideAngularModule,
     TranslatePipe,
     CounterComponent,

@@ -42,6 +42,7 @@ import { FormsModule } from '@angular/forms'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 import { RecipeWorkflowComponent } from '@pages/recipe-builder/components/recipe-workflow/recipe-workflow.component'
+import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import { LoaderComponent } from 'src/app/shared/loader/loader.component'
 import { CustomSelectComponent } from 'src/app/shared/custom-select/custom-select.component'
 import { FormatQuantityPipe } from 'src/app/core/pipes/format-quantity.pipe'
@@ -55,6 +56,7 @@ import { SelectOnFocusDirective } from '@directives/select-on-focus.directive'
 import { NumberBoxDirective } from '@directives/number-box.directive'
 import { StepHoldDirective } from 'src/app/shared/counter/step-hold.directive'
 import { PHONE_QUERY } from '@utils/breakpoints'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 
 /** Multiplier chip definitions — factor is the multiplier applied to `convertedYieldAmount_()`. */
 const MULTIPLIER_CHIPS = [
@@ -70,6 +72,7 @@ const MULTIPLIER_CHIPS = [
   host: { '(window:scroll)': 'onWindowScroll()', '(document:pointerdown)': 'onDocumentPointerDown($event)' },
   standalone: true,
   imports: [
+    TooltipDirective,
     NumberBoxDirective,
     StepHoldDirective,
     SelectOnFocusDirective,
@@ -82,6 +85,7 @@ const MULTIPLIER_CHIPS = [
     DisabledWhyDirective,
     RecipeWorkflowComponent,
     LoaderComponent,
+    EmptyStateComponent,
     CustomSelectComponent,
     FormatQuantityPipe,
     ExportPreviewComponent,
@@ -668,6 +672,10 @@ export class CookViewPage implements OnInit, OnDestroy {
       this.isEditMode_.set(false)
       this.unitOverrides_.set({})
     }
+  }
+
+  protected goToRecipeBook(): void {
+    void this.router.navigate(['/recipe-book'])
   }
 
   protected onApproveStamp(): void {

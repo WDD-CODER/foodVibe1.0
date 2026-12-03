@@ -1,3 +1,4 @@
+import { ScrollIndicatorsDirective } from 'src/app/core/directives/scroll-indicators.directive'
 import {
   afterNextRender,
   ChangeDetectionStrategy,
@@ -28,6 +29,7 @@ import { LoggingService } from '@services/logging.service'
 import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
 import { PlatformBusinessDialogService } from './platform-business-dialog.service'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 
 const REASON_MIN = 3
 const REASON_MAX = 200
@@ -65,6 +67,8 @@ export function describePlatformChange(change: PlatformChange, translate: (key: 
   selector: 'app-platform-business-dialog',
   standalone: true,
   imports: [
+    ScrollIndicatorsDirective,
+    TooltipDirective,
     FormsModule,
     DatePipe,
     TranslatePipe,

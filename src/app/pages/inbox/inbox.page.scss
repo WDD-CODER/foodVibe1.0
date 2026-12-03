@@ -1,0 +1,162 @@
+@use '../../core/styles/breakpoints' as *;
+
+:host {
+  display: block;
+}
+
+.ibx-body {
+  display: grid;
+  grid-template-columns: 22rem minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+  min-block-size: 30rem;
+}
+
+.ibx-list {
+  --stack-gap: var(--space-2);
+}
+
+.ibx-frame {
+  overflow: clip;
+}
+
+.ibx-filters {
+  flex-wrap: wrap;
+}
+
+span:has(> .ibx-name) {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+
+.ibx-name {
+  max-inline-size: 100%;
+}
+
+.ibx-preview {
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-text-muted);
+  font-size: var(--fs-sm);
+}
+
+span:has(> .ibx-time) {
+  gap: var(--space-2);
+  white-space: nowrap;
+}
+
+.ibx-time {
+  flex: none;
+  color: var(--color-text-muted);
+  font-size: var(--fs-sm);
+}
+
+.ibx-thread {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  min-block-size: 24rem;
+  max-block-size: calc(100dvh - 12rem);
+  overflow: hidden;
+}
+
+.ibx-thread-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-2) var(--space-3);
+  border-block-end: 1px solid var(--border-default);
+}
+
+.ibx-who {
+  --cluster-gap: var(--space-1) var(--space-2);
+}
+
+.ibx-phone {
+  color: var(--color-text-muted);
+  font-size: var(--fs-base);
+  white-space: nowrap;
+}
+
+.ibx-window {
+  flex: 1 1 12rem;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--fs-base);
+  line-height: var(--lh-snug);
+}
+
+.ibx-actions {
+  display: flex;
+  gap: var(--space-2);
+  margin-inline-start: auto;
+}
+
+.ibx-back {
+  display: none;
+  align-items: center;
+  gap: var(--space-1);
+  text-decoration: none;
+}
+
+.ibx-card {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-block-end: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-muted);
+}
+
+.ibx-card-link {
+  margin-inline-start: auto;
+  text-decoration: none;
+}
+
+.ibx-ai-failed-note {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-2);
+  border-block-start: 1px solid var(--border-default);
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+}
+
+.ibx-messages {
+  flex: 1 1 auto;
+  min-block-size: 0;
+}
+
+@media (max-width: $break-tablet-max) {
+  .ibx-body {
+    grid-template-columns: 18rem minmax(0, 1fr);
+  }
+}
+
+@media (max-width: $break-phone-max) {
+  .ibx-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ibx--thread .ibx-list,
+  .ibx:not(.ibx--thread) .ibx-thread,
+  .ibx--thread .ibx-header {
+    display: none;
+  }
+
+  .ibx-thread {
+    max-block-size: calc(100dvh - 9rem);
+  }
+
+  .ibx-back {
+    display: inline-flex;
+  }
+}

@@ -17,6 +17,15 @@ import { PlatformLearningComponent } from './components/platform-learning/platfo
 import { PlatformBusinessDialogService } from './components/platform-business-dialog/platform-business-dialog.service'
 import { FrontDeskAdminDialogService } from './components/front-desk-admin-dialog/front-desk-admin-dialog.service'
 import { PlatformDashboardPage } from './platform-dashboard.page'
+import { By } from '@angular/platform-browser'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
+
+/** The text the shared tooltip on this element carries (what the browser `title` used to hold). */
+function tipOf(fixture: ComponentFixture<unknown>, el: Element | null | undefined): string | null {
+  const found = fixture.debugElement.queryAll(By.directive(TooltipDirective)).find((d) => d.nativeElement === el)
+  const value = found?.injector.get(TooltipDirective).appTooltip()
+  return typeof value === 'string' ? value : null
+}
 
 @Component({ selector: 'app-platform-logistics-items', standalone: true, template: '' })
 class StubLogisticsItemsComponent {}
@@ -157,7 +166,9 @@ describe('PlatformDashboardPage', () => {
       (el) => (el.textContent ?? '').trim().split(/\s+/)[0]
     )
   const header = (index: number): HTMLButtonElement =>
-    (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('.platform-grid .sort-btn')[index]
+    (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>(
+      '.platform-grid button.c-sortable-header'
+    )[index]
 
   it('sorts by last activity, newest first, never-active last', async () => {
     await setup([
@@ -176,6 +187,12 @@ describe('PlatformDashboardPage', () => {
     header(6).click()
     fixture.detectChanges()
     expect(names()).toEqual(['a', 'c', 'b'])
+  })
+
+  it('shows the shared empty state when there are no businesses', async () => {
+    await setup([])
+    expect((fixture.nativeElement as HTMLElement).querySelector('app-empty-state')).not.toBeNull()
+    expect((fixture.nativeElement as HTMLElement).querySelector('.platform-grid')).toBeNull()
   })
 
   it('colours idle rows', async () => {
@@ -439,8 +456,8 @@ describe('PlatformDashboardPage', () => {
         [aiRow('b1', { label: 'Alpha', failures: { timeout: 1, no_sections: 2 } }), aiRow('b2', { label: 'Beta' })]
       )
       const failedCell = (i: number): HTMLElement => aiTrs()[i].children[2] as HTMLElement
-      expect(failedCell(0).getAttribute('title')).toBe('לא נמצאו מנות: 2 · ה-AI לא ענה בזמן: 1')
-      expect(failedCell(1).hasAttribute('title')).toBe(false)
+      expect(tipOf(fixture, failedCell(0))).toBe('לא נמצאו מנות: 2 · ה-AI לא ענה בזמן: 1')
+      expect(tipOf(fixture, failedCell(1))).toBeNull()
     })
 
     it('shows the empty state when there are no calls', async () => {

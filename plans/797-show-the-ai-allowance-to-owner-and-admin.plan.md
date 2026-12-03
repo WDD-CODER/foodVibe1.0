@@ -54,6 +54,8 @@ src/app/core/utils/gemini-usage.util.ts
 src/app/core/utils/gemini-usage.util.spec.ts
 public/assets/data/dictionary.json
 e2e/ui/**
+docs/brain/component-families.md
+docs/brain/inventory.md
 ```
 
 ## Read Scope

@@ -1,3 +1,4 @@
+import { ScrollIndicatorsDirective } from 'src/app/core/directives/scroll-indicators.directive'
 import {
   ChangeDetectionStrategy,
   Component,
@@ -29,10 +30,6 @@ import { isValidQuickPrice, withQuickPrice } from 'src/app/core/utils/quick-pric
 import { placeInViewport } from 'src/app/core/utils/viewport-placement.util'
 import { SelectOnFocusDirective } from '@directives/select-on-focus.directive'
 import { NumberBoxDirective } from '@directives/number-box.directive'
-import { PHONE_QUERY } from '@utils/breakpoints'
-
-/** On a phone the popover is a full-width bottom sheet (`$break-phone-max` in the scss). */
-const MOBILE_QUERY = PHONE_QUERY
 
 /** The «add new» option of the link field; `addNewChosen` carries the typed name, the value itself is ignored. */
 const ADD_PRODUCT_VALUE = '__add_product__'
@@ -64,6 +61,7 @@ const ROW_ICONS: Record<MissingItem['kind'], string> = { deleted: 'circle-x', un
   selector: 'app-partial-cost-badge',
   standalone: true,
   imports: [
+    ScrollIndicatorsDirective,
     NumberBoxDirective,
     LucideAngularModule,
     TranslatePipe,
@@ -314,15 +312,11 @@ export class PartialCostBadgeComponent {
   private place_(popover: HTMLElement): void {
     const chip = this.chipRef_()?.nativeElement
     if (!chip) return
-    if (this.isMobile_()) {
-      // Full-width bottom sheet: the scss pins it to the viewport, so no inline position.
-      popover.style.top = ''
-      popover.style.left = ''
-      popover.style.maxBlockSize = ''
-      this.isBelow_.set(false)
-      return
-    }
+    // Measured uncapped and from the corner (like followAnchor), so neither an old cap nor the screen edge, nor
+    // the paper it sits in, changes its natural size: it opens at its normal tooltip size next to the chip.
     popover.style.maxBlockSize = ''
+    popover.style.top = '0px'
+    popover.style.left = '0px'
     const { width, height } = popover.getBoundingClientRect()
     const placed = placeInViewport({
       anchor: chip.getBoundingClientRect(),
@@ -334,13 +328,5 @@ export class PartialCostBadgeComponent {
     popover.style.maxBlockSize = placed.maxHeight === null ? '' : `${placed.maxHeight}px`
     popover.style.top = `${placed.top}px`
     popover.style.left = `${placed.left}px`
-  }
-
-  private isMobile_(): boolean {
-    try {
-      return typeof matchMedia === 'function' && matchMedia(MOBILE_QUERY).matches
-    } catch {
-      return false
-    }
   }
 }

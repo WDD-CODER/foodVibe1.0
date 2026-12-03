@@ -21,6 +21,7 @@ describe('routes: unsaved-work guards', () => {
     'suppliers/add',
     'suppliers/edit/:id',
     'settings',
+    'frontdesk/floor-plan',
     'restaurant-menu/sales'
   ]) {
     it(`${path} has the pending-changes guard`, () => {

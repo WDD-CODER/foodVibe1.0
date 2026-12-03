@@ -19,9 +19,12 @@ import { currentMonthKey, isMonthKey, monthKeyLabel, shiftMonthKey } from 'src/a
 import { useUnsavedChanges } from 'src/app/core/utils/unsaved-changes'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { ListShellComponent } from 'src/app/shared/list-shell/list-shell.component'
+import { COLUMN_CAROUSEL } from 'src/app/shared/column-carousel'
+import type { ListColumn } from 'src/app/shared/list-shell/list-columns.util'
 import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import { LoaderComponent } from 'src/app/shared/loader/loader.component'
 import { ReturnReasonsDialogComponent } from './components/return-reasons-dialog/return-reasons-dialog.component'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 
 /** What the owner typed for one dish: `null` = not entered, 0 = a real zero (N-M2). */
 interface Draft {
@@ -37,12 +40,14 @@ const EMPTY_DRAFT: Draft = { sold: null, returned: null, reasons: [] }
   selector: 'app-dish-sales-page',
   standalone: true,
   imports: [
+    TooltipDirective,
     FormsModule,
     RouterLink,
     LucideAngularModule,
     NumberBoxDirective,
     TranslatePipe,
     ListShellComponent,
+    ...COLUMN_CAROUSEL,
     EmptyStateComponent,
     LoaderComponent,
     ReturnReasonsDialogComponent
@@ -52,6 +57,15 @@ const EMPTY_DRAFT: Draft = { sold: null, returned: null, reasons: [] }
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class DishSalesPage {
+  /** Declared columns: the type falls first, then the reasons button; the name and the two number boxes stay. */
+  protected readonly columns: readonly ListColumn[] = [
+    { id: 'name', track: 'minmax(8rem, 2fr)', min: '8rem', phoneMin: '4rem', stay: true },
+    { id: 'type', track: '1fr', min: '6rem', fall: 1 },
+    { id: 'sold', track: '7rem', min: '7rem', phoneTrack: '4.5rem', phoneMin: '4.5rem', stay: true },
+    { id: 'returned', track: '7rem', min: '7rem', phoneTrack: '4.5rem', phoneMin: '4.5rem', stay: true },
+    { id: 'reasons', track: '9rem', min: '9rem', phoneTrack: '5.5rem', phoneMin: '5.5rem', fall: 2 }
+  ]
+
   private readonly dishData = inject(MenuDishDataService)
   private readonly months = inject(DishSalesMonthDataService)
   private readonly permission = inject(PermissionService)

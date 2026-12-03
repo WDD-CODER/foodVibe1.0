@@ -147,6 +147,28 @@ Each default is one `### <id>` section with these fields, one `- field: value` l
 - exceptions: (say where it does not apply)
 - turned on: the Human, 2026-11-22
 
+### modal-centered
+
+- status: on
+- rule: Every popup opens in the middle of the screen at every screen size; no popup slides up from the bottom or drops from the top.
+- applies when: custom
+- plan words: \b(?:modals?|popups?|pop-ups?|dialogs?|bottom[- ]sheets?)\b
+- how: app-modal-shell (src/app/shared/modal-shell/, family modal-shell): it has no sheet input and the engine keeps .c-modal-overlay at align-items: center (the plan 720 block in src/styles.scss); the full proof is scripts/lib/modal-guard.mjs (bottom-sheet, top-sheet, sheet-binding) run by scripts/test/style-720.test.mjs
+- check: files: src/**/*.html, src/**/*.scss; trigger: \[sheet\]|\bm-sheet(?:-card)?\b|\bas-modal\b|^[ \t]*[^\n/*{}]*(?:overlay|backdrop)[^\n{}]*\{[^{}]*align-items:\s*(?:flex-)?end; evidence: (?!x)x
+- exceptions: a working panel that must leave the page visible is shown inside the page, not as a popup (the floor editor phone panel, plan 721); a small box beside a control follows anchored-popup; declare exception — why: one line
+- turned on: the Human, 2026-11-26
+
+### modal-scrollable
+
+- status: on
+- rule: Every popup is never taller than the screen and its content scrolls inside it, so the title and the buttons can always be reached on a phone, a tablet and a desktop.
+- applies when: custom
+- plan words: \b(?:modals?|popups?|pop-ups?|dialogs?|bottom[- ]sheets?)\b
+- how: app-modal-shell (src/app/shared/modal-shell/, family modal-shell) with the engine height limit --modal-max-block on .c-modal-card (dvh, safe areas, keyboard; the plan 720 block in src/styles.scss): put the title, .c-modal-body and .c-modal-actions straight inside the shell and the body scrolls; a card sized through cardClass keeps max-block-size at or under var(--modal-max-block) and a part that scrolls; the full proof is scripts/lib/modal-guard.mjs (modal-no-scroll) and the engine values, both in scripts/test/style-720.test.mjs
+- check: files: src/app/**/*.scss; trigger: ^[ \t]*[^\n/*{}]*\.c-modal-(?:card|body)\b[^\n{}]*\{[^{}]*(?:overflow(?:-y)?:\s*(?:hidden|visible)|max-(?:block-size|height):\s*none); evidence: (?!x)x
+- exceptions: a popup card whose own inner part scrolls is listed with its reason in the allow list of scripts/test/style-720.test.mjs; declare exception — why: one line
+- turned on: the Human, 2026-11-26
+
 ### disabled-explains-why
 
 - status: on
@@ -245,11 +267,34 @@ Each default is one `### <id>` section with these fields, one `- field: value` l
 ### dropdown-opens-down
 
 - status: on
-- rule: A dropdown list always opens straight down under its field, as wide as the field; when there is no room below, the page or the popup scrolls down a little so the whole list shows - it never opens above the field or to its side.
+- rule: A dropdown list always opens straight down under its field, as wide as the field; when there is no room below, the page or the popup scrolls down a little so the whole list shows - it never opens above the field or to its side. A list shows at most 5 rows and scrolls inside with the app's arrows (no scroll bar); it floats over the content of its own container (a popup, a panel) and never leaves that container's box. The list is as wide as its field and a long option wraps onto a second line - never cut, never a wider list.
 - applies when: custom
 - plan words: \b(?:dropdowns?|drop-down|select|picker|combobox|multi-select|options? list)\b
-- how: revealBelow in src/app/core/utils/viewport-placement.util.ts, called by app-scrollable-dropdown (src/app/shared/scrollable-dropdown/) when its list opens (plan 781)
+- how: revealBelow in src/app/core/utils/viewport-placement.util.ts, called by app-scrollable-dropdown (src/app/shared/scrollable-dropdown/) when its list opens (plan 781); the list is capped at 5 rows by app-scrollable-dropdown (plan 811); inside app-modal-shell it floats over the body's content and the body (app-scroll-area) scrolls so it stays inside the popup (plan 811)
 - check: card
-- card: any form with a dropdown on a field near the bottom of the screen · open the dropdown · the page scrolls down a little and the whole list shows right under the field, as wide as the field; nothing opens above the field or to its side
+- card: any form with a dropdown on a field near the bottom of the screen, and any popup with a dropdown · open the dropdown · the page or the popup scrolls down a little and the whole list shows right under the field, as wide as the field, long names wrapping; it shows at most 5 rows and scrolls inside; in a popup it floats over the content below and nothing hangs outside the popup; nothing opens above the field or to its side
 - exceptions: (say where it does not apply)
 - turned on: the Human, 2026-11-30
+
+### house-scroll
+
+- status: on
+- rule: Nothing in the app shows the browser scroll bar: every block that scrolls up or down uses the app's arrow scroll (an arrow and a tinted edge wherever there is more)
+- applies when: custom
+- plan words: \bscroll(?:s|ing|able)?\b|\boverflow\b|\bpopup\b|\bmodal\b
+- how: family scroll-area — app-scroll-area (src/app/shared/scroll-area/), used by app-modal-shell
+- check: files: src/app/**/*.scss; trigger: overflow(?:-y|-block)?\s*:\s*(?:auto|scroll)\b; evidence: (?!x)x
+- exceptions: (say where it does not apply)
+- turned on: the Human, 2026-12-02
+
+### loader-centered
+
+- status: on
+- rule: Whenever a section, list, panel, popup or card is loading, its loader sits in the middle of that loading area on both axes, never at its edge or in a box of its own.
+- applies when: custom
+- plan words: \bload(?:s|ing|er)?\b|\bspinner\b
+- how: the shared app-loader (src/app/shared/loader/, family loader): its default variant has no own box and fills and centres in its container; a screen shows that loader, never its own spinner
+- check: card
+- card: any list or panel while it loads · watch the loader · it sits in the middle of the loading area, not at its edge or in a small box of its own
+- exceptions: (say where it does not apply)
+- turned on: the Human, 2026-12-03

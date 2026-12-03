@@ -8,6 +8,7 @@
 const { Router } = require('express')
 const { verifyToken } = require('../../middleware/auth')
 const { requireModule } = require('../../middleware/require-module')
+const { requireImageAi } = require('../../middleware/require-image-ai')
 const { createRateLimiter, userOrIpKey } = require('../../middleware/rate-limit')
 const { badRequest } = require('../../middleware/validate')
 const { callGemini, responseText } = require('../../services/gemini-client')
@@ -41,6 +42,8 @@ function configured(req, res, next) {
 }
 
 const gate = [verifyToken, requireModule('menu_design'), menuDesignLimiter, configured]
+// Plan 808: the two picture routes also need the platform admin's switch for this user; a refusal uses no rate-limit slot.
+const pictureGate = [verifyToken, requireModule('menu_design'), requireImageAi, menuDesignLimiter, configured]
 
 /** The error code of a picture the routes do not take, or null; a missing value is left to the schema. */
 function pictureRefusal(mimeType, imageBase64) {
@@ -109,12 +112,12 @@ function askAboutPicture(req, step, body, ids) {
     timeoutMs: isLook ? TIMEOUT_MS : IMAGE_TIMEOUT_MS,
     log: req.log,
     eventPrefix: 'ai.menu_design_background',
-    ...(isLook ? { needsMedia: 'image', model: ai.requestedModel(req) } : { imageOutput: true }),
+    ...(isLook ? { needsMedia: 'image', model: ai.requestedModel(req) } : { imageOutput: true, imageAllowed: req.imageAiAllowed === true }),
     usage: { ...ai.usageOf(req), feature: 'menu_design_background', ids },
   })
 }
 
-router.post('/from-image', ...gate, async (req, res) => {
+router.post('/from-image', ...pictureGate, async (req, res) => {
   const refusal = pictureRefusal(req.body?.mimeType, req.body?.imageBase64)
   if (refusal) return refusePicture(res, refusal)
   const body = menuDesignFromImageRequestSchema.safeParse(req.body)
@@ -138,7 +141,7 @@ router.post('/from-image', ...gate, async (req, res) => {
   }
 })
 
-router.post('/from-words', ...gate, async (req, res) => {
+router.post('/from-words', ...pictureGate, async (req, res) => {
   const body = menuDesignFromWordsRequestSchema.safeParse(req.body)
   if (!body.success) return badRequest(res, 'INVALID_REQUEST')
   const { words } = body.data

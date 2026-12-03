@@ -70,7 +70,7 @@
           type="button"
           class="c-icon-btn"
           data-action="default"
-          [attr.title]="'menu_design_set_default' | translatePipe"
+          [appTooltip]="'menu_design_set_default' | translatePipe"
           [attr.aria-label]="'menu_design_set_default' | translatePipe"
           [disabled]="busyId_() !== null"
           (click)="onSetDefault(baseId)"
@@ -92,7 +92,7 @@
         (cancelled)="renamingId_.set(null)"
       />
       } @else {
-      <h3 class="design-card__name" dir="auto" [attr.title]="card.design.name">{{ card.design.name }}</h3>
+      <h3 class="design-card__name" dir="auto" [appTooltip]="card.design.name">{{ card.design.name }}</h3>
       <span class="design-card__colors" aria-hidden="true">
         @for (color of card.colors; track color.key) {
         <span class="design-card__dot" [style.background]="color.value"></span>
@@ -112,7 +112,7 @@
           type="button"
           class="c-icon-btn"
           data-action="edit"
-          [attr.title]="'edit' | translatePipe"
+          [appTooltip]="'edit' | translatePipe"
           [attr.aria-label]="'edit' | translatePipe"
           (click)="onEdit(card.design)"
         >
@@ -122,7 +122,7 @@
           type="button"
           class="c-icon-btn"
           data-action="rename"
-          [attr.title]="'menu_design_rename' | translatePipe"
+          [appTooltip]="'menu_design_rename' | translatePipe"
           [attr.aria-label]="'menu_design_rename' | translatePipe"
           (click)="renamingId_.set(card.design._id)"
         >
@@ -133,7 +133,7 @@
           type="button"
           class="c-icon-btn"
           data-action="duplicate"
-          [attr.title]="'menu_design_duplicate' | translatePipe"
+          [appTooltip]="'menu_design_duplicate' | translatePipe"
           [attr.aria-label]="'menu_design_duplicate' | translatePipe"
           [disabled]="busyId_() !== null"
           (click)="onDuplicate(card.design)"
@@ -145,7 +145,7 @@
           type="button"
           class="c-icon-btn"
           data-action="default"
-          [attr.title]="'menu_design_set_default' | translatePipe"
+          [appTooltip]="'menu_design_set_default' | translatePipe"
           [attr.aria-label]="'menu_design_set_default' | translatePipe"
           [disabled]="busyId_() !== null"
           (click)="onSetDefault(card.design._id)"
@@ -157,7 +157,7 @@
           type="button"
           class="c-icon-btn danger"
           data-action="delete"
-          [attr.title]="'delete' | translatePipe"
+          [appTooltip]="'delete' | translatePipe"
           [attr.aria-label]="'delete' | translatePipe"
           [disabled]="busyId_() !== null"
           (click)="onDelete(card.design)"

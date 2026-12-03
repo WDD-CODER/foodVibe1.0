@@ -43,6 +43,8 @@ src/app/pages/metadata-manager/components/user-management/**
 src/app/app.config.ts
 public/assets/data/dictionary.json
 e2e/ui/801-1.spec.ts
+docs/brain/component-families.md
+docs/brain/inventory.md
 ```
 
 ## Read Scope

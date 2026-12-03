@@ -124,7 +124,7 @@
             <label class="mp-field__label" [for]="'mp-target-' + field.key">{{ field.labelKey | translatePipe }}</label>
             <div class="mp-field__row">
               <!-- prettier-ignore -->
-              <div class="c-input-wrapper mp-box" appNumberBox [attr.title]="band(field.key)"><input type="number" inputmode="decimal" min="0" max="100" step="any" dir="ltr" [id]="'mp-target-' + field.key" [attr.data-testid]="'mp-target-' + field.key" [attr.aria-describedby]="'mp-band-' + field.key" [disabled]="isClosed_()" [ngModel]="draft_().targets[field.key]" (ngModelChange)="setTarget(field.key, $event)" /><span class="mp-suffix" aria-hidden="true">%</span></div>
+              <div class="c-input-wrapper mp-box" appNumberBox [appTooltip]="band(field.key)"><input type="number" inputmode="decimal" min="0" max="100" step="any" dir="ltr" [id]="'mp-target-' + field.key" [attr.data-testid]="'mp-target-' + field.key" [attr.aria-describedby]="'mp-band-' + field.key" [disabled]="isClosed_()" [ngModel]="draft_().targets[field.key]" (ngModelChange)="setTarget(field.key, $event)" /><span class="mp-suffix" aria-hidden="true">%</span></div>
               @if (outOfBand(field.key)) {
               <span class="c-chip c-chip--tag c-chip--amber" [attr.data-testid]="'mp-out-' + field.key"
                 >{{ 'mp_out_of_band' | translatePipe }}</span
@@ -164,7 +164,7 @@
         <span
           class="c-chip c-chip--tag c-chip--amber"
           data-testid="mp-flag-fixed-partial"
-          [attr.title]="fixedFlagHint_()"
+          [appTooltip]="fixedFlagHint_()"
           aria-describedby="mp-flag-fixed-hint"
           >{{ 'mp_fixed_title' | translatePipe }}: {{ 'mp_partial' | translatePipe }}</span
         >

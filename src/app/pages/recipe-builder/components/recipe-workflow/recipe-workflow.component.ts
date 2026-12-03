@@ -32,11 +32,13 @@ import { ReorderKeysDirective } from 'src/app/core/directives/reorder-keys.direc
 import { CounterComponent } from 'src/app/shared/counter/counter.component'
 import { StepHoldDirective } from 'src/app/shared/counter/step-hold.directive'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 
 @Component({
   selector: 'app-recipe-workflow',
   standalone: true,
   imports: [
+    TooltipDirective,
     CommonModule,
     StepHoldDirective,
     ReactiveFormsModule,

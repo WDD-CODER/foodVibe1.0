@@ -4,6 +4,7 @@ import { LucideAngularModule } from 'lucide-angular'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { CustomSelectComponent } from 'src/app/shared/custom-select/custom-select.component'
 import { FormFieldComponent } from 'src/app/shared/form-field/form-field.component'
+import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 import { TaxonomyStore } from '@services/taxonomy-store.service'
 import { LogisticsItemRegistryService, type LogisticsItemTerm } from '@services/logistics-item-registry.service'
@@ -24,6 +25,7 @@ import {
   type LogisticsPhase
 } from '@schemas/entities'
 import type { EnvironmentType } from '@models/venue.model'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 
 /** What the add form holds until it is submitted. */
 export interface LogisticsItemDraft {
@@ -69,11 +71,13 @@ const PHASE_TAB_KEY: Record<LogisticsPhase, string> = {
   selector: 'app-logistics-item-manager',
   standalone: true,
   imports: [
+    TooltipDirective,
     FormsModule,
     LucideAngularModule,
     TranslatePipe,
     CustomSelectComponent,
     FormFieldComponent,
+    EmptyStateComponent,
     DisabledWhyDirective
   ],
   templateUrl: './logistics-item-manager.component.html',

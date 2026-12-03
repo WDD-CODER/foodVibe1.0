@@ -9,7 +9,7 @@ import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 
 import { DashboardOverviewComponent } from './dashboard-overview.component'
-import { LucideAngularModule } from 'lucide-angular'
+import { Inbox, LucideAngularModule } from 'lucide-angular'
 import { DiagnosisCardComponent } from '../diagnosis-card/diagnosis-card.component'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
 import { KitchenStateService } from '@services/kitchen-state.service'
@@ -104,7 +104,7 @@ describe('DashboardOverviewComponent', () => {
     mockTranslation.translate.and.callFake((k: string) => k)
 
     await TestBed.configureTestingModule({
-      imports: [DashboardOverviewComponent, LucideAngularModule.pick(TEST_LUCIDE_ICONS)],
+      imports: [DashboardOverviewComponent, LucideAngularModule.pick({ ...TEST_LUCIDE_ICONS, Inbox })],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
@@ -166,7 +166,7 @@ describe('DashboardOverviewComponent', () => {
     fixture.detectChanges()
     mockProducts.set([{} as Product, {} as Product, {} as Product])
     fixture.detectChanges()
-    const kpiVal = fixture.debugElement.query(By.css('[data-testid="kpi-total-products"] .kpi-value'))
+    const kpiVal = fixture.debugElement.query(By.css('[data-testid="kpi-total-products"] .c-stat-tile__value'))
     expect(kpiVal.nativeElement.textContent.trim()).toBe('3')
   })
 
@@ -180,7 +180,7 @@ describe('DashboardOverviewComponent', () => {
     freshFixture.detectChanges()
     await freshFixture.whenStable()
     freshFixture.detectChanges()
-    const kpiVal = freshFixture.debugElement.query(By.css('[data-testid="kpi-total-recipes"] .kpi-value'))
+    const kpiVal = freshFixture.debugElement.query(By.css('[data-testid="kpi-total-recipes"] .c-stat-tile__value'))
     expect(kpiVal.nativeElement.textContent.trim()).toBe('2')
   })
 
@@ -188,7 +188,7 @@ describe('DashboardOverviewComponent', () => {
     fixture.detectChanges()
     mockLowStock.set([{} as Product])
     fixture.detectChanges()
-    const kpiVal = fixture.debugElement.query(By.css('[data-testid="kpi-low-stock"] .kpi-value'))
+    const kpiVal = fixture.debugElement.query(By.css('[data-testid="kpi-low-stock"] .c-stat-tile__value'))
     expect(kpiVal.nativeElement.textContent.trim()).toBe('1')
   })
 
@@ -200,7 +200,7 @@ describe('DashboardOverviewComponent', () => {
     freshFixture.detectChanges()
     await freshFixture.whenStable()
     freshFixture.detectChanges()
-    const kpiVal = freshFixture.debugElement.query(By.css('[data-testid="kpi-unapproved"] .kpi-value'))
+    const kpiVal = freshFixture.debugElement.query(By.css('[data-testid="kpi-unapproved"] .c-stat-tile__value'))
     expect(kpiVal.nativeElement.textContent.trim()).toBe('2')
   })
 
@@ -209,6 +209,13 @@ describe('DashboardOverviewComponent', () => {
   it('should show empty state when no activity', () => {
     fixture.detectChanges()
     expect(fixture.debugElement.query(By.css('[data-testid="activity-empty"]'))).not.toBeNull()
+  })
+
+  it('draws the empty feed as one compact empty state', () => {
+    fixture.detectChanges()
+    const empties = fixture.debugElement.queryAll(By.css('.activity-section app-empty-state'))
+    expect(empties.length).toBe(1)
+    expect((empties[0].nativeElement as HTMLElement).querySelector('.c-empty-state--compact')).not.toBeNull()
   })
 
   it('should render activity items when entries exist', () => {
@@ -274,10 +281,13 @@ describe('DashboardOverviewComponent', () => {
     { field: 'unit', label: 'activity_field_unit', from: 'kg', to: 'gram' }
   ]
 
-  it('renders one chip per change with old/new values resolved', () => {
+  it('renders one line per change after a click with old/new values resolved', () => {
     mockActivityLog.getRecentEntriesFromStorage.and.returnValue([makeEntry({ changes: fourChanges })])
     fixture.detectChanges()
-    const chips = fixture.debugElement.queryAll(By.css('.act-chip'))
+    expect(fixture.debugElement.queryAll(By.css('[data-testid="act-chip"]')).length).toBe(0)
+    ;(fixture.debugElement.query(By.css('[data-testid="activity-item"]')).nativeElement as HTMLElement).click()
+    fixture.detectChanges()
+    const chips = fixture.debugElement.queryAll(By.css('[data-testid="act-chip"]'))
     expect(chips.length).toBe(4)
     const supplierChip = chips[1].nativeElement as HTMLElement
     expect(supplierChip.querySelector('.act-old')?.textContent?.trim()).toBe('ירקות כהן')
@@ -297,7 +307,9 @@ describe('DashboardOverviewComponent', () => {
       })
     ])
     fixture.detectChanges()
-    expect(fixture.debugElement.queryAll(By.css('.act-chip')).length).toBe(1)
+    ;(fixture.debugElement.query(By.css('[data-testid="activity-item"]')).nativeElement as HTMLElement).click()
+    fixture.detectChanges()
+    expect(fixture.debugElement.queryAll(By.css('[data-testid="act-chip"]')).length).toBe(1)
   })
 
   it('shows no chips for an update without changes', () => {
@@ -309,7 +321,7 @@ describe('DashboardOverviewComponent', () => {
   it('expands an entry on click and collapses it on a second click or an outside click', () => {
     mockActivityLog.getRecentEntriesFromStorage.and.returnValue([makeEntry({ changes: fourChanges })])
     fixture.detectChanges()
-    const item = fixture.debugElement.query(By.css('.activity-item')).nativeElement as HTMLElement
+    const item = fixture.debugElement.query(By.css('[data-testid="activity-item"]')).nativeElement as HTMLElement
     item.click()
     fixture.detectChanges()
     expect(item.classList.contains('is-expanded')).toBeTrue()
@@ -322,34 +334,16 @@ describe('DashboardOverviewComponent', () => {
     expect(item.classList.contains('is-expanded')).toBeFalse()
   })
 
-  it('formats relative time', () => {
-    const c = component as unknown as { relativeTime: (ts: number, now?: number) => string }
-    const now = 1_700_000_000_000
-    expect(c.relativeTime(now - 10_000, now)).toBe('activity_just_now')
-    expect(c.relativeTime(now - 5 * 60_000, now)).toContain('5')
-    expect(c.relativeTime(now - 3 * 3_600_000, now)).toContain('3')
-  })
-
-  it('adds no day headers when all entries are from the same day', () => {
-    const now = Date.now()
+  it('shows the time, kind icon, name and action tag of a row', () => {
     mockActivityLog.getRecentEntriesFromStorage.and.returnValue([
-      makeEntry({ id: 'a', timestamp: now }),
-      makeEntry({ id: 'b', timestamp: now - 1000 })
+      makeEntry({ timestamp: new Date(2026, 11, 3, 14, 5).getTime() })
     ])
     fixture.detectChanges()
-    expect(fixture.debugElement.queryAll(By.css('.act-day')).length).toBe(0)
-  })
-
-  it('groups entries under day headers when they span more than one day', () => {
-    const now = Date.now()
-    mockActivityLog.getRecentEntriesFromStorage.and.returnValue([
-      makeEntry({ id: 'a', timestamp: now }),
-      makeEntry({ id: 'b', timestamp: now - 3 * 86_400_000 })
-    ])
-    fixture.detectChanges()
-    const headers = fixture.debugElement.queryAll(By.css('.act-day'))
-    expect(headers.length).toBe(2)
-    expect((headers[0].nativeElement as HTMLElement).textContent?.trim()).toBe('activity_today')
+    const row = fixture.debugElement.query(By.css('[data-testid="activity-item"]')).nativeElement as HTMLElement
+    expect(row.querySelector('[data-testid="act-time"]')?.textContent?.trim()).toBe('03/12 14:05')
+    expect(row.querySelector('.act-text lucide-icon')).not.toBeNull()
+    expect(row.querySelector('.activity-name')?.textContent?.trim()).toBeTruthy()
+    expect(row.querySelector('.c-chip--tag')).not.toBeNull()
   })
 
   // --- Auth ---

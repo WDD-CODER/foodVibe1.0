@@ -1,0 +1,86 @@
+name: db-backup
+
+# Plan 793: nightly encrypted copy of the live database, stored as a release asset in a PRIVATE backups repo.
+# This repository is public, so its run logs are public: print only collection names, counts and sizes.
+on:
+  schedule:
+    - cron: '17 1 * * *'
+  workflow_dispatch:
+    inputs:
+      simulate_failure:
+        description: 'Simulate a failure (to test the failure email)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency: db-backup
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check secrets
+        env:
+          BACKUP_MONGO_URI: ${{ secrets.BACKUP_MONGO_URI }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+          BACKUP_REPO_TOKEN: ${{ secrets.BACKUP_REPO_TOKEN }}
+          BACKUP_REPO: ${{ vars.BACKUP_REPO }}
+        run: |
+          missing=0
+          for name in BACKUP_MONGO_URI BACKUP_PASSPHRASE BACKUP_REPO_TOKEN BACKUP_REPO; do
+            if [ -z "${!name}" ]; then
+              echo "Missing $name"
+              missing=1
+            fi
+          done
+          exit $missing
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Enable pnpm (Corepack, version from package.json)
+        run: corepack enable
+      - name: Install server
+        working-directory: server
+        run: pnpm install --frozen-lockfile
+      - name: Dump and encrypt
+        env:
+          MONGO_URI: ${{ secrets.BACKUP_MONGO_URI }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: node server/scripts/db-backup.js --target=atlas --encrypt-to="$RUNNER_TEMP/fv-backup.fvbak"
+      - name: Verify the file
+        env:
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: node server/scripts/db-backup.js --verify="$RUNNER_TEMP/fv-backup.fvbak"
+      - name: Upload to the private backups repo
+        env:
+          GH_TOKEN: ${{ secrets.BACKUP_REPO_TOKEN }}
+          BACKUP_REPO: ${{ vars.BACKUP_REPO }}
+        run: |
+          day=$(date -u +%Y-%m-%d)
+          gh release create "daily-$day" "$RUNNER_TEMP/fv-backup.fvbak" --repo "$BACKUP_REPO" --title "daily-$day" --notes "" > /dev/null
+          echo "uploaded daily-$day"
+          if [ "$(date -u +%u)" = "7" ]; then
+            gh release create "weekly-$day" "$RUNNER_TEMP/fv-backup.fvbak" --repo "$BACKUP_REPO" --title "weekly-$day" --notes "" > /dev/null
+            echo "uploaded weekly-$day"
+          fi
+      - name: Prune old backups
+        env:
+          GH_TOKEN: ${{ secrets.BACKUP_REPO_TOKEN }}
+          BACKUP_REPO: ${{ vars.BACKUP_REPO }}
+        run: |
+          gh release list --repo "$BACKUP_REPO" --limit 200 --json tagName --jq '.[].tagName' > "$RUNNER_TEMP/tags.txt"
+          node server/scripts/lib/backup-retention.js < "$RUNNER_TEMP/tags.txt" > "$RUNNER_TEMP/delete.txt"
+          while IFS= read -r tag; do
+            [ -z "$tag" ] && continue
+            gh release delete "$tag" --repo "$BACKUP_REPO" --cleanup-tag --yes
+            echo "deleted $tag"
+          done < "$RUNNER_TEMP/delete.txt"
+      - name: Simulated failure
+        if: ${{ inputs.simulate_failure }}
+        run: |
+          echo "simulated failure"
+          exit 1

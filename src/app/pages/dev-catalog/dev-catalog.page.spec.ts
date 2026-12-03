@@ -25,10 +25,10 @@ describe('DevCatalogPage', () => {
     fixture.detectChanges()
   })
 
-  it('renders 18 sections whose headings are the family ids in order', () => {
+  it('renders 19 sections whose headings are the family ids in order', () => {
     const el = fixture.nativeElement as HTMLElement
     const sections = el.querySelectorAll('main > section')
-    expect(sections.length).toBe(18)
+    expect(sections.length).toBe(19)
     const ids = Array.from(sections).map((s) => s.querySelector('h2')?.textContent?.trim())
     expect(ids).toEqual([
       'search-combobox',
@@ -48,14 +48,15 @@ describe('DevCatalogPage', () => {
       'sideways-row',
       'drag-list',
       'tooltip',
-      'engine-classes'
+      'engine-classes',
+      'style-pieces'
     ])
   })
 
   it('has an app-search-combobox in the first section and a chip per section that is a button, not a link', () => {
     const el = fixture.nativeElement as HTMLElement
     expect(el.querySelector('main > section app-search-combobox')).toBeTruthy()
-    expect(el.querySelectorAll('nav button.c-chip[data-jump]').length).toBe(18)
+    expect(el.querySelectorAll('nav button.c-chip[data-jump]').length).toBe(19)
     expect(el.querySelectorAll('nav a').length).toBe(0)
   })
 

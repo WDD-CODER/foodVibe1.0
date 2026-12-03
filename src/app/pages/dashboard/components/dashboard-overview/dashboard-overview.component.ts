@@ -13,8 +13,13 @@ import { ModuleService } from '@services/module.service'
 import { PermissionService } from '@services/permission.service'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
-import { ActivityLogService, ActivityEntry, ActivityChange, ActivityEntityType } from '@services/activity-log.service'
-import { TranslationService } from '@services/translation.service'
+import {
+  ActivityLogService,
+  ActivityEntry,
+  ActivityChange,
+  ActivityEntityType,
+  ActivityAction
+} from '@services/activity-log.service'
 import { ScrollIndicatorsDirective } from '@directives/scroll-indicators.directive'
 import { ActivityValuePipe } from 'src/app/core/pipes/activity-value.pipe'
 import { PageHeaderComponent } from 'src/app/shared/page-header/page-header.component'
@@ -26,18 +31,25 @@ import { FrontDeskChecklistCardComponent } from '../front-desk-checklist-card/fr
 import { BusinessPerformanceComponent } from '../business-performance/business-performance.component'
 import { FrontDeskStatusBannerComponent } from 'src/app/shared/front-desk-status-banner/front-desk-status-banner.component'
 import { DiagnosisCardComponent } from '../diagnosis-card/diagnosis-card.component'
+import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import { OpeningDetailsBannerComponent } from '../opening-details-banner/opening-details-banner.component'
 
 const ENTITY_ICONS: Record<ActivityEntityType, string> = {
   product: 'package',
-  recipe: 'chef-hat',
+  recipe: 'book-open',
   dish: 'utensils'
 }
 
-interface ActivityDayGroup {
-  key: string
-  label: string
-  items: ActivityEntry[]
+const ENTITY_LABELS: Record<ActivityEntityType, string> = {
+  product: 'product',
+  recipe: 'preparation',
+  dish: 'dish'
+}
+
+const ACTION_TONES: Record<ActivityAction, string> = {
+  created: 'c-chip--green',
+  updated: 'c-chip--amber',
+  deleted: 'c-chip--red'
 }
 
 @Component({
@@ -51,6 +63,7 @@ interface ActivityDayGroup {
     ActivityValuePipe,
     ScrollIndicatorsDirective,
     PageHeaderComponent,
+    EmptyStateComponent,
     SetupChecklistCardComponent,
     FrontDeskChecklistCardComponent,
     BusinessPerformanceComponent,
@@ -75,14 +88,12 @@ export class DashboardOverviewComponent {
   private readonly router = inject(Router)
   private readonly returnTo = inject(ReturnToService)
   private readonly activityLog = inject(ActivityLogService)
-  private readonly translation = inject(TranslationService)
   private readonly businessService = inject(BusinessService)
   private readonly permission = inject(PermissionService)
   /** Plan 620: the events and front desk cards belong to modules the business may not have. */
   protected readonly modules = inject(ModuleService)
-  private readonly relativeTimeFormat = new Intl.RelativeTimeFormat('he', { numeric: 'auto', style: 'short' })
   protected readonly isLoggedIn = inject(UserService).isLoggedIn
-  /** Activity entry whose change chips are open (mobile only — desktop always shows them). */
+  /** Activity entry whose change lines are open (a click opens and closes them, at every width). */
   protected readonly expandedActivityId_ = signal<string | null>(null)
 
   // Recipe/dish counts via the lightweight /count endpoint (plan 301 M3 / 304 M2) — RecipeDataService
@@ -120,20 +131,16 @@ export class DashboardOverviewComponent {
     return this.activityLog.getRecentEntriesFromStorage(10)
   }
 
-  /** Recent activity grouped by calendar day, newest first. Day headers render only when there are 2+ groups. */
-  protected activityGroups(): ActivityDayGroup[] {
-    const groups: ActivityDayGroup[] = []
-    for (const entry of this.getRecentActivity()) {
-      const key = this.dayKey(entry.timestamp)
-      const last = groups[groups.length - 1]
-      if (last && last.key === key) last.items.push(entry)
-      else groups.push({ key, label: this.dayLabel(entry.timestamp), items: [entry] })
-    }
-    return groups
-  }
-
   protected entityIcon(type: ActivityEntityType): string {
     return ENTITY_ICONS[type] ?? 'package'
+  }
+
+  protected entityLabelKey(type: ActivityEntityType): string {
+    return ENTITY_LABELS[type] ?? 'preparation'
+  }
+
+  protected actionTone(action: ActivityAction): string {
+    return ACTION_TONES[action] ?? 'c-chip--glass'
   }
 
   /** Changes worth showing — drops entries recorded with identical before/after (no real change). */
@@ -145,18 +152,9 @@ export class DashboardOverviewComponent {
     return new Date(timestamp).toISOString()
   }
 
-  /** "לפני רגע" under a minute, then minutes / hours / days via Intl.RelativeTimeFormat('he'). */
-  protected relativeTime(timestamp: number, now = Date.now()): string {
-    const diffSec = Math.round((timestamp - now) / 1000)
-    const abs = Math.abs(diffSec)
-    if (abs < 60) return this.translation.translate('activity_just_now')
-    if (abs < 3600) return this.relativeTimeFormat.format(Math.round(diffSec / 60), 'minute')
-    if (abs < 86400) return this.relativeTimeFormat.format(Math.round(diffSec / 3600), 'hour')
-    return this.relativeTimeFormat.format(Math.round(diffSec / 86400), 'day')
-  }
-
   protected toggleActivity(id: string, event: Event): void {
     event.stopPropagation()
+    event.preventDefault()
     this.expandedActivityId_.update((current) => (current === id ? null : id))
   }
 
@@ -188,19 +186,5 @@ export class DashboardOverviewComponent {
       queryParams: { lowStock: '1' },
       queryParamsHandling: 'merge'
     })
-  }
-
-  private dayKey(timestamp: number): string {
-    const d = new Date(timestamp)
-    return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`
-  }
-
-  private dayLabel(timestamp: number): string {
-    const today = new Date()
-    const yesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1)
-    const key = this.dayKey(timestamp)
-    if (key === this.dayKey(today.getTime())) return this.translation.translate('activity_today')
-    if (key === this.dayKey(yesterday.getTime())) return this.translation.translate('activity_yesterday')
-    return new Date(timestamp).toLocaleDateString('he-IL', { day: 'numeric', month: 'long' })
   }
 }

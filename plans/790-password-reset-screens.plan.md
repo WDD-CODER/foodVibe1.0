@@ -42,6 +42,8 @@ src/app/pages/breadcrumbs.md
 src/app/app.routes.ts
 public/assets/data/dictionary.json
 e2e/ui/790-1.spec.ts
+docs/brain/component-families.md
+docs/brain/inventory.md
 ```
 
 ## Read Scope

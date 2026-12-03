@@ -1,5 +1,3 @@
-@use '../../core/styles/breakpoints' as *;
-
 @layer components {
   :host {
     display: block;
@@ -42,11 +40,5 @@
     overflow: hidden;
     min-inline-size: 0;
     text-overflow: ellipsis;
-  }
-
-  @media (max-width: $break-phone-max) {
-    .rm-row__wide {
-      display: none;
-    }
   }
 }

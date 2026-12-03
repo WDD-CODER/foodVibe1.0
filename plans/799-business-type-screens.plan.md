@@ -46,6 +46,8 @@ src/app/pages/settings/components/business-settings-tab/**
 src/app/pages/platform-dashboard/components/platform-business-dialog/**
 public/assets/data/dictionary.json
 e2e/ui/**
+docs/brain/component-families.md
+docs/brain/inventory.md
 ```
 
 ## Read Scope

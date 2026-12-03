@@ -1,7 +1,7 @@
 import { signal } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { provideRouter } from '@angular/router'
-import { Circle, CircleCheck, ClipboardCheck, LucideAngularModule } from 'lucide-angular'
+import { Circle, CircleCheck, ClipboardCheck, Inbox, LucideAngularModule } from 'lucide-angular'
 import { BusinessService, type FrontDeskSetup } from '@services/business.service'
 import { LoggingService } from '@services/logging.service'
 import { PermissionService } from '@services/permission.service'
@@ -34,7 +34,10 @@ describe('FrontDeskChecklistCardComponent (plan 556)', () => {
 
   async function setup(frontDesk: FrontDeskSetup | undefined, owner = true): Promise<void> {
     TestBed.configureTestingModule({
-      imports: [FrontDeskChecklistCardComponent, LucideAngularModule.pick({ ClipboardCheck, Circle, CircleCheck })],
+      imports: [
+        FrontDeskChecklistCardComponent,
+        LucideAngularModule.pick({ ClipboardCheck, Circle, CircleCheck, Inbox })
+      ],
       providers: [
         {
           provide: BusinessService,
@@ -68,6 +71,24 @@ describe('FrontDeskChecklistCardComponent (plan 556)', () => {
     )
     expect(el().querySelector('[data-testid="frontdesk-row-test_request"] a')!.getAttribute('href')).toBe('/requests')
     expect(el().querySelector('[data-testid="frontdesk-row-profile_basics"] a')).toBeNull()
+  })
+
+  it('links the floor_plan row to the floor plan editor and leaves the hours row on the form (plan 674)', async () => {
+    await setup({
+      businessType: 'restaurant',
+      items: [
+        { key: 'hours', done: false },
+        { key: 'floor_plan', done: false }
+      ],
+      done: 0,
+      total: 2
+    })
+    expect(el().querySelector('[data-testid="frontdesk-row-floor_plan"] a')!.getAttribute('href')).toBe(
+      '/frontdesk/floor-plan'
+    )
+    expect(el().querySelector('[data-testid="frontdesk-row-hours"] a')!.getAttribute('href')).toBe(
+      '/frontdesk/onboarding'
+    )
   })
 
   it('offers a start button when the business has no profile', async () => {

@@ -34,6 +34,7 @@ import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
 import { DateFieldComponent } from 'src/app/shared/date-field/date-field.component'
 import { ScrollRailComponent } from 'src/app/shared/scroll-rail/scroll-rail.component'
+import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 import type { EventStage, MenuEvent } from '@models/menu-event.model'
@@ -56,6 +57,7 @@ import { SelectOnFocusDirective } from '@directives/select-on-focus.directive'
   standalone: true,
   imports: [
     SelectOnFocusDirective,
+    EmptyStateComponent,
     DatePipe,
     LucideAngularModule,
     RouterLink,
@@ -153,7 +155,7 @@ export class EventStageBarComponent {
       if (!rail) return
       afterNextRender(
         () => {
-          const pill = this.host_.nativeElement.querySelector<HTMLElement>('.c-chip--tab.active')
+          const pill = this.host_.nativeElement.querySelector<HTMLElement>('.stage-tab.active')
           if (pill) rail.centerChild(pill)
         },
         { injector: this.injector }

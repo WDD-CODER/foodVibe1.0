@@ -135,6 +135,12 @@ export const businessSchema = z.strictObject({
   /** Plan 615 (C-MODULES): modules switched on; absent = the defaults. Written only by the platform admin. */
   modules: modulesFieldSchema.optional(),
   platformHistory: z.array(platformHistoryRowSchema).max(50).optional(),
+  /** Plan 796: regular AI calls per Israel month; absent = 300. Written only by the platform admin. */
+  aiMonthlyCalls: z.number().int().min(0).max(100000).optional(),
+  /** Plan 796: the Israel month (YYYY-MM) `aiMonthUsed` belongs to. Server-written. */
+  aiMonthPeriod: z.string().regex(/^\d{4}-\d{2}$/).optional(),
+  /** Plan 796: regular AI calls used in `aiMonthPeriod`. Server-written. */
+  aiMonthUsed: z.number().int().min(0).optional(),
   /** Plan 615 (C-AICAP): integer >= 0; absent = no cap. */
   aiMonthlyTokenCap: z.number().int().min(0).optional(),
   /** Plan 615 (C-LEARN): platform admin only; absent = shared. */

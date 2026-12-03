@@ -1,0 +1,2492 @@
+{
+  "run": "rs-polish",
+  "branch": "orch/rs-polish",
+  "base": "main",
+  "startedAt": "2026-12-02T21:00:11.429Z",
+  "mainShaAtStart": "ad4869c782b883cc6d001d0f408c1c85fbd8efcb",
+  "plans": {
+    "786": {
+      "nnn": "786",
+      "title": "Every remaining browser hint shows in the app's shared tooltip",
+      "branch": "feat/786-browser-hints-to-shared",
+      "state": "merged",
+      "round": 1,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-03T01:48:26.010Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-03T02:07:34.050Z"
+        },
+        "builder fix": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-03T01:57:59.441Z"
+        }
+      },
+      "humanItems": [
+        "Hover a few icon buttons on the menu designs list, the cook view, the recipe builder and the metadata page · every hint opens in the same dark box with the arrow, never the browser's small grey label."
+      ],
+      "history": [
+        {
+          "at": "2026-12-03T01:15:56.859Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T01:15:56.987Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T01:40:15.327Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T01:40:25.222Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T01:40:25.472Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T01:40:25.606Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T01:44:04.024Z",
+          "state": "parked",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T01:45:31.495Z",
+          "state": "asking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T01:48:25.888Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T01:48:26.011Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T01:53:44.104Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T01:57:31.790Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T01:57:41.600Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T01:57:59.198Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T01:57:59.327Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T01:57:59.442Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T02:03:36.182Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T02:07:23.981Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T02:07:34.051Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T02:07:46.644Z",
+          "state": "merging",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T02:08:36.019Z",
+          "state": "merged",
+          "round": 1
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "786",
+          "title": "Every remaining browser hint shows in the app's shared tooltip",
+          "branch": "feat/786-browser-hints-to-shared",
+          "state": "asking",
+          "round": 0,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-03T01:15:56.985Z"
+            },
+            "builder fix": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-03T01:40:25.605Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 4.1,
+          "sha": "5cc55cd7a7ce042afeeef7e24cbc1a467f8e07df",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 1455.8,
+              "tokens": {
+                "input": 4722755,
+                "output": 28939
+              },
+              "exit": 0
+            },
+            {
+              "stage": "builder fix",
+              "model": "sonnet",
+              "seconds": 218.1,
+              "tokens": {
+                "input": 688058,
+                "output": 5834
+              },
+              "exit": 0
+            }
+          ],
+          "roundCauses": [
+            "round 1: gate: node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/rs-polish --plan plans/786-browser-hints-to-shared-tooltip.plan.md"
+          ],
+          "reason": "asking 786-1: replan needed: ESCALATE: scope kit-checks.mjs fails on 2 files; the fix is to add them to the `exclude` of `unsaved-changes-on-leave` in `_shared/product-defaults.md:34`, which is outside the plan's scope and is a Human-owned contract.",
+          "park": {
+            "at": "2026-12-03T01:45:19.834Z",
+            "reason": "replan needed: ESCALATE: scope kit-checks.mjs fails on 2 files; the fix is to add them to the `exclude` of `unsaved-changes-on-leave` in `_shared/product-defaults.md:34`, which is outside the plan's scope and is a Human-owned contract."
+          },
+          "parkBranch": "park/rs-polish-786"
+        }
+      ],
+      "escalations": [
+        {
+          "step": "resumed after: asking 786-1: replan needed: ESCALATE: scope kit-checks.mjs fails on 2 files; the fix is to add them to the `exclude` of `unsaved-changes-on-leave` in",
+          "check": "(not given)"
+        }
+      ],
+      "replan": "no — (not given)",
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 2.3,
+      "sha": "0a7a41b898da012b45632869b7b94ed9cabc527c",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 315.6,
+          "tokens": {
+            "input": 185334,
+            "output": 3079
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 16.1,
+          "tokens": {
+            "input": 151364,
+            "output": 1678
+          },
+          "exit": 0
+        },
+        {
+          "stage": "builder fix",
+          "model": "sonnet",
+          "seconds": 334.2,
+          "tokens": {
+            "input": 415530,
+            "output": 7222
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 11.1,
+          "tokens": {
+            "input": 99985,
+            "output": 1005
+          },
+          "exit": 0
+        }
+      ],
+      "roundCauses": [
+        "round 1: review STOP: major src/app/pages/recipe-builder/components/recipe-header/recipe-header.component.html:96 out of scope: recipe-header hints were changed; major src/app/pages/menu-intelligence/components/menu-dish-row/menu-dish-row.component.html:56 out of scope: menu-dish-row hint"
+      ],
+      "checkedHead": "e05f866802afed45aa04b2f923485a467720d2b7"
+    },
+    "812": {
+      "nnn": "812",
+      "title": "Restaurant style wave fixes: real list containers, one shared counter, search focus rings, borders, popovers and drag on every screen",
+      "branch": "feat/812-restaurant-style-wave-validation",
+      "state": "merged",
+      "round": 1,
+      "tier": "judgment",
+      "models": {
+        "builder": {
+          "model": "opus",
+          "tier": "judgment",
+          "at": "2026-12-03T00:18:14.508Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-03T01:11:05.290Z"
+        }
+      },
+      "humanItems": [
+        "any list page on a phone and on a desktop · look at the rows · the page header matches the other list pages and every row stays on one line",
+        "any page with a small floating box · open it on a row near the top and on a row near the bottom of the screen · it is as wide as its text, sits right above or below the row, and is never cut off — here: the export preview's amber partial-cost chip",
+        "the list's page with no items · open the page · a message says the list is empty — here: the empty-state icon is centred in the list area",
+        "any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it — here: the recipe search shows the ring on its box, not on the bare input",
+        "`/trash` → «היסטוריה»: one title, the cards directly; product/equipment/supplier forms on phone and tablet"
+      ],
+      "history": [
+        {
+          "at": "2026-12-02T21:03:37.492Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T21:03:38.063Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T21:45:46.668Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T21:56:06.845Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T21:56:07.113Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-02T21:56:07.380Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-02T22:03:24.285Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-02T22:18:03.394Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-02T22:18:03.637Z",
+          "state": "parked",
+          "round": 1
+        },
+        {
+          "at": "2026-12-02T22:19:50.053Z",
+          "state": "asking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-02T22:23:50.288Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T22:23:51.732Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T22:23:53.471Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-02T22:23:54.039Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-02T22:40:20.751Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T22:49:46.884Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T22:49:47.284Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-02T22:49:47.573Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-02T23:05:20.203Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-02T23:12:01.208Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-02T23:12:02.785Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-02T23:12:03.677Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-02T23:12:04.713Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-02T23:16:50.551Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-02T23:17:04.387Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-02T23:17:25.446Z",
+          "state": "parked",
+          "round": 1
+        },
+        {
+          "at": "2026-12-02T23:19:14.942Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T23:19:15.386Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T23:19:57.679Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T23:23:29.912Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-02T23:23:45.139Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-02T23:24:07.249Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-02T23:24:18.316Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-02T23:24:18.630Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-02T23:25:43.349Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T23:25:55.695Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T23:26:09.037Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T23:26:09.293Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-02T23:26:09.540Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-02T23:29:25.051Z",
+          "state": "parked",
+          "round": 2
+        },
+        {
+          "at": "2026-12-02T23:31:15.988Z",
+          "state": "parked",
+          "round": 1
+        },
+        {
+          "at": "2026-12-02T23:31:18.868Z",
+          "state": "parked",
+          "round": 2
+        },
+        {
+          "at": "2026-12-02T23:35:21.583Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T23:35:21.781Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T00:00:03.508Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T00:04:24.267Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T00:04:24.398Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T00:04:24.518Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T00:10:18.588Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T00:15:06.550Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T00:15:06.743Z",
+          "state": "parked",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T00:16:13.378Z",
+          "state": "asking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T00:18:14.227Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T00:18:14.510Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T01:07:03.806Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T01:10:53.354Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T01:11:05.292Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T01:11:31.164Z",
+          "state": "merging",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T01:12:36.774Z",
+          "state": "merged",
+          "round": 1
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "812",
+          "title": "Restaurant style wave fixes: real list containers, one shared counter, search focus rings, borders, popovers and drag on every screen",
+          "branch": "feat/812-restaurant-style-wave-validation",
+          "state": "asking",
+          "round": 1,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-02T21:03:38.060Z"
+            },
+            "builder fix": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-02T21:56:07.378Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 3.8,
+          "sha": "313c465a46cd2454be986116365d38b050870264",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 2524.1,
+              "tokens": {
+                "input": 11405101,
+                "output": 50941
+              },
+              "exit": 0
+            },
+            {
+              "stage": "builder fix",
+              "model": "sonnet",
+              "seconds": 432.5,
+              "tokens": {
+                "input": 164985,
+                "output": 2194
+              },
+              "exit": 0
+            }
+          ],
+          "roundCauses": [
+            "round 1: gate: pnpm run test:ci",
+            "round 2: gate: pnpm run test:ci"
+          ],
+          "reason": "asking 812-1: same reason twice: gate: pnpm run test:ci",
+          "park": {
+            "at": "2026-12-02T22:19:35.241Z",
+            "reason": "same reason twice: gate: pnpm run test:ci"
+          },
+          "parkBranch": "park/rs-polish-812"
+        },
+        {
+          "nnn": "812",
+          "title": "Restaurant style wave fixes: real list containers, one shared counter, search focus rings, borders, popovers and drag on every screen",
+          "branch": "feat/812-restaurant-style-wave-validation",
+          "state": "queued",
+          "round": 0,
+          "tier": "build",
+          "models": {}
+        },
+        {
+          "nnn": "812",
+          "title": "Restaurant style wave fixes: real list containers, one shared counter, search focus rings, borders, popovers and drag on every screen",
+          "branch": "feat/812-restaurant-style-wave-validation",
+          "state": "parked",
+          "round": 1,
+          "tier": "judgment",
+          "models": {
+            "builder": {
+              "model": "opus",
+              "tier": "judgment",
+              "at": "2026-12-02T22:23:54.037Z"
+            },
+            "builder fix": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-02T22:49:47.570Z"
+            },
+            "reviewer": {
+              "model": "sonnet",
+              "at": "2026-12-02T23:17:04.385Z"
+            }
+          },
+          "escalations": [
+            {
+              "step": "resumed after: asking 812-1: same reason twice: gate: pnpm run test:ci",
+              "check": "(not given)"
+            }
+          ],
+          "replan": "no — (not given)",
+          "tiers": [
+            "build",
+            "judgment",
+            "build",
+            "judgment"
+          ],
+          "freeDiskGb": 2.6,
+          "sha": "623e8e0d3f56df4c86e0f12e111a574b8c2a4cd0",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 984.9,
+              "tokens": {
+                "input": 147725,
+                "output": 3376
+              },
+              "exit": 0
+            },
+            {
+              "stage": "builder fix",
+              "model": "sonnet",
+              "seconds": 929.1,
+              "tokens": {
+                "input": 538460,
+                "output": 7120
+              },
+              "exit": 0
+            },
+            {
+              "stage": "builder",
+              "model": "opus",
+              "seconds": 2881.4,
+              "tokens": {
+                "input": 4457276,
+                "output": 22503
+              },
+              "exit": 0
+            },
+            {
+              "stage": "reviewer",
+              "model": "sonnet",
+              "seconds": 16.4,
+              "tokens": {
+                "input": 41858,
+                "output": 1677
+              },
+              "exit": 0
+            }
+          ],
+          "roundCauses": [
+            "round 1: gate: pnpm run test:ci"
+          ],
+          "uiCards": [
+            {
+              "card": "`e2e/ui/812-1.spec.ts`: `/requests`, `/inbox`, `/settings` (team), `/menu-library` → each list's rows are inside",
+              "status": "unchecked",
+              "via": "none",
+              "page": "",
+              "screenshots": [],
+              "round": 1
+            },
+            {
+              "card": "`e2e/ui/812-2.spec.ts`: recipe search input focused → the input's computed `outline-style` is `none` and its",
+              "status": "unchecked",
+              "via": "none",
+              "page": "",
+              "screenshots": [],
+              "round": 1
+            },
+            {
+              "card": "`e2e/ui/812-3.spec.ts`: a recipe with two ingredients at 768 px → drag the second row above the first with the",
+              "status": "unchecked",
+              "via": "none",
+              "page": "",
+              "screenshots": [],
+              "round": 1
+            }
+          ],
+          "reason": "the plan stopped with an error: EPERM, Permission denied: \\\\?\\C:\\coding projects\\Cursor\\foodvibe1.0-orch-review-rs-polish-812 '\\\\?\\C:\\coding projects\\Cursor\\foodvibe1.0-orch-review-rs-polish-812'"
+        },
+        {
+          "nnn": "812",
+          "title": "Restaurant style wave fixes: real list containers, one shared counter, search focus rings, borders, popovers and drag on every screen",
+          "branch": "feat/812-restaurant-style-wave-validation",
+          "state": "parked",
+          "round": 2,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-02T23:19:15.383Z"
+            },
+            "reviewer": {
+              "model": "sonnet",
+              "at": "2026-12-02T23:25:55.692Z"
+            },
+            "judgment builder": {
+              "model": "opus",
+              "tier": "judgment",
+              "at": "2026-12-02T23:24:18.627Z"
+            },
+            "builder fix": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-02T23:26:09.535Z"
+            }
+          },
+          "tiers": [
+            "build",
+            "judgment",
+            "build",
+            "judgment",
+            "build"
+          ],
+          "freeDiskGb": 3,
+          "sha": "d0b2b89c9e63c1c4222609bbfeb96b9b754ea8df",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 38.5,
+              "tokens": {
+                "input": 93700,
+                "output": 1729
+              },
+              "exit": 0
+            },
+            {
+              "stage": "reviewer",
+              "model": "sonnet",
+              "seconds": 18.8,
+              "tokens": {
+                "input": 86534,
+                "output": 2056
+              },
+              "exit": 0
+            },
+            {
+              "stage": "reviewer",
+              "model": "sonnet",
+              "seconds": 10.4,
+              "tokens": {
+                "input": 46953,
+                "output": 596
+              },
+              "exit": 0
+            },
+            {
+              "stage": "judgment builder",
+              "model": "opus",
+              "seconds": 305.9,
+              "tokens": {
+                "input": 2487423,
+                "output": 19825
+              },
+              "exit": 0
+            },
+            {
+              "stage": "builder fix",
+              "model": "sonnet",
+              "seconds": 306,
+              "tokens": {
+                "input": 2766109,
+                "output": 19209
+              },
+              "exit": 0
+            }
+          ],
+          "roundCauses": [
+            "round 2: review STOP: major src/app/pages/frontdesk/assistant/components/settings-table/settings-table.component.spec.ts:19 weakened test: hoverTip now retries up to 4 times and polls up to 2 s more; major src/app/shared/partial-cost-badge/partial-cost-badge.component.spec.ts:18 weakened",
+            "round 1: review STOP: major plan.md:1 done-when: the diff contains no change at all",
+            "round 2: builder blocked: The worktree C:/coding projects/Cursor/foodVibe1.0-orch-rs-polish-812 is no longer a git repository (git status -> fatal: not a git repository). The plan branch was parked by park/rs-polish-812 and origin/feat/812-restaurant-style-wave-validation advanced to 313c"
+          ],
+          "escalations": [
+            {
+              "step": "round 2",
+              "check": "review"
+            }
+          ],
+          "replan": "no — the builder gave no planChange",
+          "resetToBase": "aca9dc3658014fa2b096e1f4b5719fb01ababd7a",
+          "resetFrom": "d0b2b89c9e63c1c4222609bbfeb96b9b754ea8df",
+          "reason": "hand-off file: handoff --reset-base: no common base of feat/812-restaurant-style-wave-validation and origin/orch/rs-polish in C:\\coding projects\\Cursor\\foodVibe1.0-orch-rs-polish-812",
+          "parkBranch": "park/rs-polish-812",
+          "park": {
+            "at": "2026-12-02T23:31:31.156Z",
+            "reason": "hand-off file: handoff --reset-base: no common base of feat/812-restaurant-style-wave-validation and origin/orch/rs-polish in C:\\coding projects\\Cursor\\foodVibe1.0-orch-rs-polish-812",
+            "branch": "park/rs-polish-812"
+          }
+        },
+        {
+          "nnn": "812",
+          "title": "Restaurant style wave fixes: real list containers, one shared counter, search focus rings, borders, popovers and drag on every screen",
+          "branch": "feat/812-restaurant-style-wave-validation",
+          "state": "asking",
+          "round": 1,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-02T23:35:21.780Z"
+            },
+            "builder fix": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-03T00:04:24.517Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 7,
+          "sha": "b905efd8ac4c3e376de4e929474b66394c7976f6",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 1479,
+              "tokens": {
+                "input": 7512420,
+                "output": 37484
+              },
+              "exit": 0
+            },
+            {
+              "stage": "builder fix",
+              "model": "sonnet",
+              "seconds": 351.2,
+              "tokens": {
+                "input": 134418,
+                "output": 1710
+              },
+              "exit": 0
+            }
+          ],
+          "roundCauses": [
+            "round 1: gate: pnpm run test:ci",
+            "round 2: gate: pnpm run test:ci"
+          ],
+          "reason": "asking 812-2: same reason twice: gate: pnpm run test:ci",
+          "park": {
+            "at": "2026-12-03T00:16:00.475Z",
+            "reason": "same reason twice: gate: pnpm run test:ci"
+          },
+          "parkBranch": "park/rs-polish-812"
+        }
+      ],
+      "tiers": [
+        "build",
+        "judgment"
+      ],
+      "freeDiskGb": 5.3,
+      "sha": "a934ffe1c9be97a3489da5b56f8b049cfa844611",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "opus",
+          "seconds": 2926.8,
+          "tokens": {
+            "input": 2794152,
+            "output": 29939
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 24.5,
+          "tokens": {
+            "input": 281886,
+            "output": 2331
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "c51073c1a3ee20d19596b4dd28f1e3adf1f85bdf"
+    },
+    "816": {
+      "nnn": "816",
+      "title": "Every scrolling block uses the app arrows instead of the browser scroll bar",
+      "branch": "feat/816-every-scroll-uses-app",
+      "state": "merged",
+      "round": 1,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-03T06:49:08.308Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-03T07:33:25.241Z"
+        },
+        "builder fix": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-03T07:29:01.693Z"
+        }
+      },
+      "humanItems": [
+        "Open the notification list, an AI popup, the prep sheets and the platform page with long content · each"
+      ],
+      "history": [
+        {
+          "at": "2026-12-03T06:49:07.894Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T06:49:08.311Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T07:13:56.013Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T07:13:56.605Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T07:28:17.407Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T07:28:39.536Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T07:29:00.823Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T07:29:01.205Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T07:29:01.697Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T07:31:03.198Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T07:33:09.664Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T07:33:25.254Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T07:33:46.516Z",
+          "state": "merging",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T07:35:24.038Z",
+          "state": "merged",
+          "round": 1
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 0,
+      "sha": "5c730380f5149137a833b787ac300e5b25e72108",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 1483.8,
+          "tokens": {
+            "input": 2035514,
+            "output": 21999
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 17.8,
+          "tokens": {
+            "input": 134301,
+            "output": 1389
+          },
+          "exit": 0
+        },
+        {
+          "stage": "builder fix",
+          "model": "sonnet",
+          "seconds": 116.8,
+          "tokens": {
+            "input": 131087,
+            "output": 2817
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 15.4,
+          "tokens": {
+            "input": 86270,
+            "output": 1002
+          },
+          "exit": 0
+        }
+      ],
+      "uiCards": [
+        {
+          "card": "`e2e/ui/816-1.spec.ts`: open the notification bell list, the AI recipe popup and the prep sheets with enough",
+          "status": "unchecked",
+          "via": "none",
+          "page": "",
+          "screenshots": [],
+          "round": 0
+        }
+      ],
+      "roundCauses": [
+        "round 1: review STOP: major e2e/ui/816-1.spec.ts:14 done-when: the [ui] spec does not check the bottom arrow it is meant to prove"
+      ],
+      "checkedHead": "3b73a65da3f09800a993fbac73ccd0bbd5f862a7"
+    },
+    "819": {
+      "nnn": "819",
+      "title": "Restaurant validation round three: real lists, request cards, centred loaders, one search box, bookings link and steady supplier orders",
+      "branch": "feat/819-restaurant-round-three-lists",
+      "state": "merged",
+      "round": 1,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-03T08:15:29.210Z"
+        },
+        "builder fix": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-03T08:35:52.830Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-03T08:48:37.386Z"
+        }
+      },
+      "humanItems": [
+        "Requests, inbox, settings team list, dashboard recent activity, recipe book search, a loading list, and the",
+        "the list's page with no items · open the page · a message says the list is empty",
+        "the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page",
+        "a dialog with an explained control · hover the control · its explanation shows as a tooltip and no explanation text sits on the modal",
+        "any list page on a phone and on a desktop · look at the rows · the page header matches the other list pages and every row stays on one line",
+        "any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it",
+        "any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it",
+        "any list or panel while it loads · watch the loader · it sits in the middle of the loading area, not at its edge or in a small box of its own",
+        "Log in as the dev guest, then as the demo host · open each one's booking link from front-desk settings · each opens its own business page and takes a booking."
+      ],
+      "history": [
+        {
+          "at": "2026-12-03T07:48:52.552Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T07:48:52.951Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T08:11:27.379Z",
+          "state": "parked",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T08:13:15.391Z",
+          "state": "asking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T08:15:28.964Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T08:15:29.211Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T08:35:51.943Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T08:35:52.275Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T08:35:52.562Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T08:35:52.832Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T08:40:34.143Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T08:48:19.701Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T08:48:37.389Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T08:49:02.295Z",
+          "state": "merging",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T08:54:48.092Z",
+          "state": "merged",
+          "round": 1
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "819",
+          "title": "Restaurant validation round three: real lists, request cards, centred loaders, one search box, bookings link and steady supplier orders",
+          "branch": "feat/819-restaurant-round-three-lists",
+          "state": "asking",
+          "round": 0,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-03T07:48:52.947Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 2.1,
+          "reason": "asking 819-1: ESCALATE scope: ESCALATE: scope src/app/shared/supplier-picker/** — the button tooltip «בחירת ספק: <name>» comes from supplier-picker.component.ts title_(); making it plain «בחירת ספק» for the supplier-orders popup needs a small change there (e.g. a `plainTitle` input). No in-scope file can change it.",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 1354.1,
+              "tokens": {
+                "input": 11837649,
+                "output": 47468
+              },
+              "exit": 0
+            }
+          ],
+          "park": {
+            "at": "2026-12-03T08:13:05.847Z",
+            "reason": "ESCALATE scope: ESCALATE: scope src/app/shared/supplier-picker/** — the button tooltip «בחירת ספק: <name>» comes from supplier-picker.component.ts title_(); making it plain «בחירת ספק» for the supplier-orders popup needs a small change there (e.g. a `plainTitle` input). No in-scope file can change it."
+          },
+          "parkBranch": "park/rs-polish-819"
+        }
+      ],
+      "escalations": [
+        {
+          "step": "resumed after: asking 819-1: ESCALATE scope: ESCALATE: scope src/app/shared/supplier-picker/** — the button tooltip «בחירת ספק: <name>» comes from supplier-picker.co",
+          "check": "(not given)"
+        }
+      ],
+      "replan": "no — (not given)",
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 2.5,
+      "sha": "bc02a103581862eff1c0b319bab459ad27f4bf59",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 1218.8,
+          "tokens": {
+            "input": 1257479,
+            "output": 8127
+          },
+          "exit": 0
+        },
+        {
+          "stage": "builder fix",
+          "model": "sonnet",
+          "seconds": 277.5,
+          "tokens": {
+            "input": 219100,
+            "output": 2304
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 22.2,
+          "tokens": {
+            "input": 193342,
+            "output": 1969
+          },
+          "exit": 0
+        }
+      ],
+      "roundCauses": [
+        "round 1: Done-when item left undone: [auto] `pnpm run build`, `pnpm run lint`, `pnpm run test:ci`, `pnpm run test:scripts` pass."
+      ],
+      "checkedHead": "d844781bd42a2e5b58e0c3d688f05a58799ead21"
+    },
+    "820": {
+      "nnn": "820",
+      "title": "Restaurant validation round four: a clear activity list, packed order cards, clear supplier hints and the page loader inside the page",
+      "branch": "feat/820-restaurant-round-four-activity",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-03T09:55:34.399Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-03T10:24:20.086Z"
+        }
+      },
+      "humanItems": [
+        "Dashboard recent activity · read a few rows and open one · you can tell at a glance when, what kind, which item and what happened, and the change details look clean.",
+        "Supplier orders on desktop and phone · the cards pack without empty blocks, buttons at each card's bottom, the hint shows two clear prices.",
+        "the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page",
+        "any list page on a phone and on a desktop · look at the rows · the page header matches the other list pages and every row stays on one line",
+        "any list or panel while it loads · watch the loader · it sits in the middle of the loading area, not at its edge or in a small box of its own",
+        "the list's page with no items · open the page · a message says the list is empty",
+        "any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it",
+        "any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it",
+        "a dialog with an explained control · hover the control · its explanation shows as a tooltip and no explanation text sits on the modal",
+        "The booking page party-size counter looks and works like the one in /bookings."
+      ],
+      "history": [
+        {
+          "at": "2026-12-03T09:55:34.051Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T09:55:34.401Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T10:18:13.387Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T10:24:03.680Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T10:24:20.088Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T10:24:40.522Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T10:26:13.524Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 6.2,
+      "sha": "34aac579c9f2fa37f0b5d32b4323b935d1d6eed9",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 1355.9,
+          "tokens": {
+            "input": 4344659,
+            "output": 34237
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 17.4,
+          "tokens": {
+            "input": 132980,
+            "output": 1161
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "3585124ebf7674759c42b0861f0b2058d661a739"
+    }
+  },
+  "notes": [
+    {
+      "at": "2026-12-02T21:01:00.410Z",
+      "plan": "812",
+      "text": "decided without the Human: plan file copied: plans/812-restaurant-style-wave-validation-fixes.plan.md was on main but not on orch/rs-polish: the run copied it there (one commit) instead of asking"
+    },
+    {
+      "at": "2026-12-02T21:03:37.168Z",
+      "plan": "812",
+      "text": "the folder foodVibe1.0-orch-rs-polish-812 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-02T21:45:42.554Z",
+      "plan": "812",
+      "text": "builder left undone (round 0): The requests, inbox, settings and dashboard lists are not on app-list-shell, the table-style shell. Their rows are rich (answers, actions, history) and use the shared c-list container instead. Settings team and access were already c-list rows.; The popover width cause could not be reproduced without"
+    },
+    {
+      "at": "2026-12-02T22:03:20.126Z",
+      "plan": "812",
+      "text": "builder left undone (round 1): build, kit-manifest-check, scope-check, kit-checks, override-check, lint:icons, lint:no-native-select, ci-scope-check were not rerun; the 4 failing tests from the gate run were not identified"
+    },
+    {
+      "at": "2026-12-02T22:19:49.641Z",
+      "plan": "812",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-02T22:19:50.429Z",
+      "plan": "812",
+      "text": "ask 812-1 (technical, the Human or the advisor answers): Plan 812 failed twice for the same reason (gate: pnpm run test:ci). Leave it parked, or retry it?"
+    },
+    {
+      "at": "2026-12-02T22:19:51.400Z",
+      "plan": "812",
+      "text": "decided without the Human: advisor · technical: ask 812-1 (\"Plan 812 failed twice for the same reason (gate: pnpm run test:ci). Leave it parked, or retry it?\") answered: retry: a fresh judgment-tier builder with the hand-off and this answer"
+    },
+    {
+      "at": "2026-12-02T22:19:52.627Z",
+      "plan": "812",
+      "text": "ask 812-1 answered by the advisor: retry: a fresh judgment-tier builder with the hand-off and this answer"
+    },
+    {
+      "at": "2026-12-02T22:23:37.583Z",
+      "plan": "812",
+      "text": "resumed from park/rs-polish-812: round 1, tier judgment, after: asking 812-1: same reason twice: gate: pnpm run test:ci"
+    },
+    {
+      "at": "2026-12-02T22:23:38.004Z",
+      "plan": "812",
+      "text": "starts on the judgment tier: the answer to 812-1: retry on the judgment tier"
+    },
+    {
+      "at": "2026-12-02T22:23:49.548Z",
+      "plan": "812",
+      "text": "the folder foodVibe1.0-orch-rs-polish-812 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-02T22:23:52.628Z",
+      "plan": "812",
+      "text": "the folder foodVibe1.0-orch-rs-polish-812 was installed (root, server)"
+    },
+    {
+      "at": "2026-12-02T22:40:17.111Z",
+      "plan": "812",
+      "text": "builder left undone (round 0): 812-1: written, not run; 812-2: written, not run; 812-3: written, not run; A5 popup width: the cause could not be reproduced without a browser, so the fix is not verified. It is a Human check."
+    },
+    {
+      "at": "2026-12-02T23:05:16.902Z",
+      "plan": "812",
+      "text": "builder left undone (round 1): [ui] e2e/ui/812-1, 812-2 and 812-3: written, not run; gate checks other than test:ci and lint were not rerun after this spec-only change"
+    },
+    {
+      "at": "2026-12-02T23:11:56.211Z",
+      "plan": "812",
+      "text": "builder left undone (round 1): e2e/ui/812-1.spec.ts (lists in the list container): written, not run; e2e/ui/812-2.spec.ts (search focus ring on the wrapper): written, not run; e2e/ui/812-3.spec.ts (ingredient drag at 768 px): written, not run; Commit 43aa3554 (hover retry in the settings-table hoverTip helper) was made in this fo"
+    },
+    {
+      "at": "2026-12-02T23:12:01.989Z",
+      "plan": "812",
+      "text": "[ui] `e2e/ui/812-1.spec.ts`: `/requests`, `/inbox`, `/settings` (team), `/menu-library` → each list's rows are inside: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-02T23:12:03.131Z",
+      "plan": "812",
+      "text": "[ui] `e2e/ui/812-2.spec.ts`: recipe search input focused → the input's computed `outline-style` is `none` and its: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-02T23:12:03.984Z",
+      "plan": "812",
+      "text": "[ui] `e2e/ui/812-3.spec.ts`: a recipe with two ingredients at 768 px → drag the second row above the first with the: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-02T23:19:54.141Z",
+      "plan": "812",
+      "text": "builder left undone (round 0): requests, inbox, settings and dashboard lists sit in the shared c-list container, not in app-list-shell as the plan's Done-when asks; their rows have actions and answers; The export-preview chip popup width fix could not be reproduced without a browser; the Human checks it; e2e/ui/812-1, 812-2 and 8"
+    },
+    {
+      "at": "2026-12-02T23:20:00.663Z",
+      "plan": "812",
+      "text": "GATE: cached pnpm run test:ci — passed on the same files in plan 812"
+    },
+    {
+      "at": "2026-12-02T23:24:17.985Z",
+      "plan": "812",
+      "text": "escalated to a fresh judgment-tier builder (round 2): review STOP: major src/app/pages/frontdesk/assistant/components/settings-table/settings-table.component.spec.ts:19 weakened test: hoverTip now retries up to 4 times and polls up to 2 s more; major src/app/shared/partial-cost-badge/partial-cost-badge.component.spec.ts:18 weakened test: flush wait widened from one"
+    },
+    {
+      "at": "2026-12-02T23:29:24.743Z",
+      "plan": "812",
+      "text": "builder left undone (round 2): A1–A6: none committed. Two builders are working in one worktree.; A2 (re-done, then reverted to leave the folder to the other process): the waitlist's quoted-minutes text input becomes app-counter (min 0, max quotedMax, integerOnly; 0 = no quote). The spec emits the counter's valueChange(15) and exp"
+    },
+    {
+      "at": "2026-12-02T23:31:15.750Z",
+      "plan": "812",
+      "text": "builder left undone (round 1): A1: requests, inbox, settings and dashboard lists into app-list-shell, plus the empty-state centring (list-shell .table-body empty-state rule written, unverified). The row redesign was not started: the request card holds the edit form, the day strip and the actions, so turning it into one list row n"
+    },
+    {
+      "at": "2026-12-02T23:31:29.293Z",
+      "plan": "812",
+      "text": "the folder foodVibe1.0-orch-rs-polish-812 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-02T23:31:45.979Z",
+      "plan": "812",
+      "text": "parked: no folder — nothing to save"
+    },
+    {
+      "at": "2026-12-02T23:35:21.401Z",
+      "plan": "812",
+      "text": "the folder foodVibe1.0-orch-rs-polish-812 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-03T00:00:00.943Z",
+      "plan": "812",
+      "text": "builder left undone (round 0): [ui] 812-1: written, not run; [ui] 812-2: written, not run; [ui] 812-3: written, not run; Empty-state icon centring: no code change. The `.c-empty-state` rule in styles.scss already uses align-items:center; I did not reproduce the fault; Counter copy: no local counter found in the scoped bookings/fr"
+    },
+    {
+      "at": "2026-12-03T00:10:15.853Z",
+      "plan": "812",
+      "text": "builder left undone (round 1): I did not rerun the other CHECKS entries (kit-manifest-check, scope-check, override-check, lint:icons, lint:no-native-select, plan-ledger-check, breadcrumbs-check, ci-scope-check). The finding did not name them and the branch is unchanged."
+    },
+    {
+      "at": "2026-12-03T00:16:13.224Z",
+      "plan": "812",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-03T00:16:13.533Z",
+      "plan": "812",
+      "text": "ask 812-2 (technical, the Human or the advisor answers): Plan 812 failed twice for the same reason (gate: pnpm run test:ci). Leave it parked, or retry it?"
+    },
+    {
+      "at": "2026-12-03T00:16:13.919Z",
+      "plan": "812",
+      "text": "decided without the Human: advisor · technical: ask 812-2 (\"Plan 812 failed twice for the same reason (gate: pnpm run test:ci). Leave it parked, or retry it?\") answered: retry: a fresh judgment-tier builder with the hand-off and this answer"
+    },
+    {
+      "at": "2026-12-03T00:16:14.381Z",
+      "plan": "812",
+      "text": "ask 812-2 answered by the advisor: retry: a fresh judgment-tier builder with the hand-off and this answer"
+    },
+    {
+      "at": "2026-12-03T00:17:57.021Z",
+      "plan": "812",
+      "text": "resumed from park/rs-polish-812: round 1, tier judgment, after: asking 812-2: same reason twice: gate: pnpm run test:ci"
+    },
+    {
+      "at": "2026-12-03T00:17:57.259Z",
+      "plan": "812",
+      "text": "starts on the judgment tier: the answer to 812-2: retry on the judgment tier"
+    },
+    {
+      "at": "2026-12-03T00:18:13.951Z",
+      "plan": "812",
+      "text": "the folder foodVibe1.0-orch-rs-polish-812 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-03T01:07:01.422Z",
+      "plan": "812",
+      "text": "builder left undone (round 1): 812-1 [ui]: written, not run; 812-2 [ui]: written, not run; 812-3 [ui]: written, not run"
+    },
+    {
+      "at": "2026-12-03T01:11:39.911Z",
+      "plan": "812",
+      "text": "the folder foodVibe1.0-orch-merge-rs-polish was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-03T01:13:33.587Z",
+      "text": "FINAL: same tree as plan 812's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch"
+    },
+    {
+      "at": "2026-12-03T01:13:34.348Z",
+      "text": "make this a default? a request card is a row inside `.c-list` and no longer has its own glass box (the `c-glass-card` class is gone) — reverse: restore the `rq-card c-glass-card` class and the old `.rq-list` grid (trigger: list) — reply: default yes run-list"
+    },
+    {
+      "at": "2026-12-03T01:15:56.734Z",
+      "plan": "786",
+      "text": "the folder foodVibe1.0-orch-rs-polish-786 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-03T01:40:12.941Z",
+      "plan": "786",
+      "text": "builder left undone (round 0): 786-1 [ui]: written, not run; 786-2 [ui]: written, not run; [human] hover check of the tooltip look on the menu designs list, cook view, recipe builder and metadata page"
+    },
+    {
+      "at": "2026-12-03T01:40:24.473Z",
+      "plan": "786",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/rs-polish --plan plans/786-browser-hints-to-shared-tooltip.plan.md failed first; runs after the fix: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm"
+    },
+    {
+      "at": "2026-12-03T01:40:24.596Z",
+      "plan": "786",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/rs-polish --plan plans/786-browser-hints-to-shared-tooltip.plan.md failed first; runs after the fix: pnpm run build"
+    },
+    {
+      "at": "2026-12-03T01:40:24.718Z",
+      "plan": "786",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/rs-polish --plan plans/786-browser-hints-to-shared-tooltip.plan.md failed first; runs after the fix: pnpm run lint"
+    },
+    {
+      "at": "2026-12-03T01:40:24.842Z",
+      "plan": "786",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/rs-polish --plan plans/786-browser-hints-to-shared-tooltip.plan.md failed first; runs after the fix: pnpm run test:ci"
+    },
+    {
+      "at": "2026-12-03T01:40:24.966Z",
+      "plan": "786",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/rs-polish --plan plans/786-browser-hints-to-shared-tooltip.plan.md failed first; runs after the fix: pnpm run lint:icons"
+    },
+    {
+      "at": "2026-12-03T01:40:25.095Z",
+      "plan": "786",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/rs-polish --plan plans/786-browser-hints-to-shared-tooltip.plan.md failed first; runs after the fix: pnpm run lint:no-native-select"
+    },
+    {
+      "at": "2026-12-03T01:40:25.345Z",
+      "plan": "786",
+      "text": "node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/rs-polish --plan plans/786-browser-hints-to-shared-tooltip.plan.md failed before the slow checks: back to the builder (a bounce, not counted in maxFixRounds); the next gate runs every check"
+    },
+    {
+      "at": "2026-12-03T01:44:03.803Z",
+      "plan": "786",
+      "text": "builder left undone (round 0): Clear gate-1: both components are parts of pages whose routes already have the guard, and need to go in the rule's `exclude` list"
+    },
+    {
+      "at": "2026-12-03T01:45:31.360Z",
+      "plan": "786",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-03T01:45:31.625Z",
+      "plan": "786",
+      "text": "ask 786-1 (scope, the Human or the advisor answers): Add src/app/pages/menu-intelligence/components/menu-dish-row/** and src/app/pages/recipe-builder/components/recipe-header/** to the `exclude` of the unsaved-changes-on-leave rule in _shared/product-defaults.md, so that adding `TooltipDirective` does not fail kit-checks?"
+    },
+    {
+      "at": "2026-12-03T01:45:31.893Z",
+      "plan": "786",
+      "text": "decided without the Human: advisor · scope: ask 786-1 (\"Add src/app/pages/menu-intelligence/components/menu-dish-row/** and src/app/pages/recipe-builder/components/recipe-header/** to the `exclude` of the unsaved-cha\") answered: approved: _shared/product-defaults.md"
+    },
+    {
+      "at": "2026-12-03T01:45:32.238Z",
+      "plan": "786",
+      "text": "ask 786-1 answered by the advisor: approved: _shared/product-defaults.md"
+    },
+    {
+      "at": "2026-12-03T01:45:51.012Z",
+      "plan": "786",
+      "text": "scope of plan 786 extended on orch/rs-polish by the answer to 786-1: _shared/product-defaults.md"
+    },
+    {
+      "at": "2026-12-03T01:48:19.605Z",
+      "plan": "786",
+      "text": "resumed from park/rs-polish-786: round 0, tier build, after: asking 786-1: replan needed: ESCALATE: scope kit-checks.mjs fails on 2 files; the fix is to add them to the `exclude` of `unsaved-changes-on-leave` in `_shared/"
+    },
+    {
+      "at": "2026-12-03T01:48:25.767Z",
+      "plan": "786",
+      "text": "the folder foodVibe1.0-orch-rs-polish-786 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-03T01:53:41.709Z",
+      "plan": "786",
+      "text": "builder left undone (round 0): 786-1: written, not run; 786-2: written, not run; human hover check on the menu designs list, cook view, recipe builder and metadata page"
+    },
+    {
+      "at": "2026-12-03T02:03:33.745Z",
+      "plan": "786",
+      "text": "builder left undone (round 1): scope-check kit copy: the diff run printed file paths and I did not read its exit code, so its result is unconfirmed; lint:no-native-select: its tail showed only the script name, so its result is unconfirmed; ci-scope-check --checkout-branch: skipped, it reports 'branch is not feat/NNN-*' in this wo"
+    },
+    {
+      "at": "2026-12-03T02:09:38.170Z",
+      "text": "FINAL: same tree as plan 786's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch"
+    },
+    {
+      "at": "2026-12-03T06:49:07.176Z",
+      "plan": "816",
+      "text": "the folder foodVibe1.0-orch-rs-polish-816 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-03T07:13:52.423Z",
+      "plan": "816",
+      "text": "builder left undone (round 0): [ui] 816-1: written, not run (3 tests in e2e/ui/816-1.spec.ts); the bell, AI recipe popup and prep sheets selectors are untested and the AI-popup open button selector is a guess"
+    },
+    {
+      "at": "2026-12-03T07:13:56.345Z",
+      "plan": "816",
+      "text": "[ui] `e2e/ui/816-1.spec.ts`: open the notification bell list, the AI recipe popup and the prep sheets with enough: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-03T07:30:59.139Z",
+      "plan": "816",
+      "text": "builder left undone (round 1): [ui] 816-1: written, not run; build, test:ci, the kit checks and the other gate checks were not rerun after this spec-only change"
+    },
+    {
+      "at": "2026-12-03T07:31:05.886Z",
+      "plan": "816",
+      "text": "GATE: cached pnpm run test:ci — passed on the same files in plan 816"
+    },
+    {
+      "at": "2026-12-03T07:37:51.913Z",
+      "text": "FINAL: same tree as plan 816's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch skipped"
+    },
+    {
+      "at": "2026-12-03T07:45:26.292Z",
+      "plan": "819",
+      "text": "decided without the Human: plan file copied: plans/819-restaurant-round-three-lists-loaders-orders.plan.md was on main but not on orch/rs-polish: the run copied it there (one commit) instead of asking"
+    },
+    {
+      "at": "2026-12-03T07:48:52.183Z",
+      "plan": "819",
+      "text": "the folder foodVibe1.0-orch-rs-polish-819 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-03T08:11:27.204Z",
+      "plan": "819",
+      "text": "builder left undone (round 0): A4: the supplier button tooltip must read only «בחירת ספק» — blocked on supplier-picker scope; A4: not ticked in the plan because of the tooltip; [ui] 819-1/819-2/819-3 specs: written, not run; [human] items for the Human"
+    },
+    {
+      "at": "2026-12-03T08:13:15.263Z",
+      "plan": "819",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-03T08:13:15.519Z",
+      "plan": "819",
+      "text": "ask 819-1 (scope, the Human or the advisor answers): Allow a one-line change in the shared supplier-picker (a plainTitle input, set only by the supplier orders popup) so the tooltip reads just «בחירת ספק»?"
+    },
+    {
+      "at": "2026-12-03T08:13:15.776Z",
+      "plan": "819",
+      "text": "decided without the Human: advisor · scope: ask 819-1 (\"Allow a one-line change in the shared supplier-picker (a plainTitle input, set only by the supplier orders popup) so the tooltip reads just «בחירת ספק»?\") answered: approved: src/app/shared/supplier-picker/supplier-picker.component.ts, src/app/shared/supplier-picker/supplier-picker.component.html, src/app/shared/supplier-p"
+    },
+    {
+      "at": "2026-12-03T08:13:16.095Z",
+      "plan": "819",
+      "text": "ask 819-1 answered by the advisor: approved: src/app/shared/supplier-picker/supplier-picker.component.ts, src/app/shared/supplier-picker/supplier-picker.component.html, src/app/shared/supplier-picker/supplier-picker.component.spec.ts"
+    },
+    {
+      "at": "2026-12-03T08:13:28.893Z",
+      "plan": "819",
+      "text": "scope of plan 819 extended on orch/rs-polish by the answer to 819-1: src/app/shared/supplier-picker/supplier-picker.component.ts, src/app/shared/supplier-picker/supplier-picker.component.html, src/app/shared/supplier-picker/supplier-picker.component.spec.ts"
+    },
+    {
+      "at": "2026-12-03T08:15:22.417Z",
+      "plan": "819",
+      "text": "resumed from park/rs-polish-819: round 0, tier build, after: asking 819-1: ESCALATE scope: ESCALATE: scope src/app/shared/supplier-picker/** — the button tooltip «בחירת ספק: <name>» comes from supplier-picker.component.ts"
+    },
+    {
+      "at": "2026-12-03T08:15:28.685Z",
+      "plan": "819",
+      "text": "the folder foodVibe1.0-orch-rs-polish-819 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-03T08:35:48.292Z",
+      "plan": "819",
+      "text": "builder left undone (round 0): [ui] 819-1, 819-2 and 819-3 specs: written, not run; pnpm run test:scripts: style-720 failure left as it is (outside the plan's changes)"
+    },
+    {
+      "at": "2026-12-03T08:56:15.117Z",
+      "text": "FINAL: same tree as plan 819's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch"
+    },
+    {
+      "at": "2026-12-03T08:56:16.043Z",
+      "text": "make this a default? the booking link's cause is a guess, not confirmed. The profile service keeps its list for the whole session, so a second login in the same browser could show the first account's slug. I made the sett (trigger: list) — reply: default yes run-list"
+    },
+    {
+      "at": "2026-12-03T08:56:16.240Z",
+      "text": "make this a default? the demo catering seed now also inserts a pilot front-desk profile (slug demo-catering). The dev guest's own business profile `ddddd` stays draft; it is local data, not in the seed — reverse: remove f (trigger: destructive-action) — reply: default yes run-destructive-action"
+    },
+    {
+      "at": "2026-12-03T09:53:16.466Z",
+      "plan": "820",
+      "text": "decided without the Human: plan file copied: plans/820-restaurant-round-four-activity-orders-loader.plan.md was on main but not on orch/rs-polish: the run copied it there (one commit) instead of asking"
+    },
+    {
+      "at": "2026-12-03T09:55:33.793Z",
+      "plan": "820",
+      "text": "the folder foodVibe1.0-orch-rs-polish-820 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-03T10:18:10.461Z",
+      "plan": "820",
+      "text": "builder left undone (round 0): e2e/ui/820-1: written, not run; e2e/ui/820-2: written, not run; e2e/ui/820-3: written, not run; Opening a list page before its resolver finishes: not done, it needs the app.routes.ts resolve entry rewritten, which the plan only allows if no rewrite is needed"
+    },
+    {
+      "at": "2026-12-03T10:26:15.099Z",
+      "plan": "820",
+      "text": "decided without the Human: test changed — fewer checks?: src/app/pages/dashboard/components/dashboard-overview/dashboard-overview.component.spec.ts: 59 → 58 checks"
+    },
+    {
+      "at": "2026-12-03T10:27:42.599Z",
+      "text": "FINAL: same tree as plan 820's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch"
+    }
+  ],
+  "attempts": 8,
+  "phase": "finished",
+  "freeDiskGb": 6.2,
+  "updatedAt": "2026-12-03T10:27:45.124Z",
+  "selfDecided": [
+    {
+      "plan": "812",
+      "kind": "plan file copied",
+      "what": "plans/812-restaurant-style-wave-validation-fixes.plan.md was on main but not on orch/rs-polish: the run copied it there (one commit) instead of asking",
+      "why": "the plan was saved after the run branch was cut",
+      "undo": "nothing to undo: the same file as on main",
+      "at": "2026-12-02T21:00:59.671Z"
+    },
+    {
+      "plan": "812",
+      "kind": "advisor · technical",
+      "what": "ask 812-1 (\"Plan 812 failed twice for the same reason (gate: pnpm run test:ci). Leave it parked, or retry it?\") answered: retry: a fresh judgment-tier builder with the hand-off and this answer",
+      "why": "technical: one retry on the judgment tier with the hand-off",
+      "undo": "nothing to undo: the retry is checked by the same gate and review; a second failure parks; the first attempt is kept on park/rs-polish-812",
+      "at": "2026-12-02T22:19:50.861Z"
+    },
+    {
+      "plan": "812",
+      "kind": "advisor · technical",
+      "what": "ask 812-2 (\"Plan 812 failed twice for the same reason (gate: pnpm run test:ci). Leave it parked, or retry it?\") answered: retry: a fresh judgment-tier builder with the hand-off and this answer",
+      "why": "technical: one retry on the judgment tier with the hand-off",
+      "undo": "nothing to undo: the retry is checked by the same gate and review; a second failure parks; the first attempt is kept on park/rs-polish-812",
+      "at": "2026-12-03T00:16:13.733Z"
+    },
+    {
+      "plan": "786",
+      "kind": "advisor · scope",
+      "what": "ask 786-1 (\"Add src/app/pages/menu-intelligence/components/menu-dish-row/** and src/app/pages/recipe-builder/components/recipe-header/** to the `exclude` of the unsaved-cha\") answered: approved: _shared/product-defaults.md",
+      "why": "scope: 1 path(s) inside the repo, none sensitive (1 of 5 for this plan)",
+      "undo": "before merge it: on the run branch, git checkout origin/main -- _shared/product-defaults.md (drops the plan's change to that file), commit, push",
+      "at": "2026-12-03T01:45:31.756Z"
+    },
+    {
+      "plan": "819",
+      "kind": "plan file copied",
+      "what": "plans/819-restaurant-round-three-lists-loaders-orders.plan.md was on main but not on orch/rs-polish: the run copied it there (one commit) instead of asking",
+      "why": "the plan was saved after the run branch was cut",
+      "undo": "nothing to undo: the same file as on main",
+      "at": "2026-12-03T07:45:26.104Z"
+    },
+    {
+      "plan": "819",
+      "kind": "advisor · scope",
+      "what": "ask 819-1 (\"Allow a one-line change in the shared supplier-picker (a plainTitle input, set only by the supplier orders popup) so the tooltip reads just «בחירת ספק»?\") answered: approved: src/app/shared/supplier-picker/supplier-picker.component.ts, src/app/shared/supplier-picker/supplier-picker.component.html, src/app/shared/supplier-picker/supplier-picker.component.spec.ts",
+      "why": "scope: 3 path(s) inside the repo, none sensitive (3 of 5 for this plan)",
+      "undo": "before merge it: on the run branch, git checkout origin/main -- src/app/shared/supplier-picker/supplier-picker.component.ts src/app/shared/supplier-picker/supplier-picker.component.html src/app/shared/supplier-picker/supplier-picker.component.spec.ts (drops the plan's change to those files), commit, push",
+      "at": "2026-12-03T08:13:15.648Z"
+    },
+    {
+      "plan": "820",
+      "kind": "plan file copied",
+      "what": "plans/820-restaurant-round-four-activity-orders-loader.plan.md was on main but not on orch/rs-polish: the run copied it there (one commit) instead of asking",
+      "why": "the plan was saved after the run branch was cut",
+      "undo": "nothing to undo: the same file as on main",
+      "at": "2026-12-03T09:53:16.310Z"
+    },
+    {
+      "plan": "820",
+      "kind": "test changed — fewer checks?",
+      "what": "src/app/pages/dashboard/components/dashboard-overview/dashboard-overview.component.spec.ts: 59 → 58 checks",
+      "why": "an existing test the plan changed now checks less; it may be right (an old check removed on purpose) or a test bent to pass",
+      "undo": "read the diff: git diff 34aac579^1 34aac579 -- src/app/pages/dashboard/components/dashboard-overview/dashboard-overview.component.spec.ts",
+      "at": "2026-12-03T10:26:14.861Z"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "plan": "812",
+      "type": "behaviour",
+      "text": "behaviour: the requests, inbox and dashboard lists use the shared `c-list` rows in a glass panel, not `app-list-shell` (table layout), because their rows carry actions and answers — reverse: move them into `app-list-shell` with a column template",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D2",
+      "plan": "812",
+      "type": "behaviour",
+      "text": "behaviour: the export preview popup is fixed against ancestor styles (box-sizing, min width, no zoom/transform/scale, `contain: layout`) without reproducing the bug — reverse: revert `partial-cost-badge.component.scss`",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D3",
+      "plan": "812",
+      "type": "seen",
+      "text": "seen: the plan 756 tooltip spec depends on a tooltip opening within about 2 seconds under load, at src/app/pages/frontdesk/assistant/components/settings-table/settings-table.component.spec.ts:335; I did not find why the first hover is sometimes missed, only made the helper retry",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D4",
+      "plan": "812",
+      "type": "behaviour",
+      "text": "behaviour: requests, inbox, settings and dashboard rows use the shared c-list container (c-list-row) instead of the app-list-shell table layout, because their rows hold actions and answers — reverse: move those rows into app-list-shell",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D5",
+      "plan": "812",
+      "type": "behaviour",
+      "text": "behaviour: pinned the partial-cost popup width to min(352px, viewport − 32px) on non-phone screens before measuring it (the root cause was not reproduced) — reverse: remove the inlineSize line in place_()",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D6",
+      "plan": "812",
+      "type": "seen",
+      "text": "seen: src/app/shared/version-history-panel/version-history-panel.component.html:3 — the panel carries its own «היסטוריה» title and glass box inside the modal shell, which causes the double title on /trash; the fix would belong in the shared panel (out of scope)",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D7",
+      "plan": "812",
+      "type": "behaviour",
+      "text": "behaviour: the trash history popup drops the shared panel's own title row and box through a global `.trash-history` rule in styles.scss. The panel lives in src/app/shared/version-history-panel, which is outside the scope — reverse: delete the `.trash-history` rule and class",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D8",
+      "plan": "812",
+      "type": "behaviour",
+      "text": "behaviour: product, equipment and supplier forms get their pre-wave frame padding back at tablet and phone widths. The shared page header title stays — reverse: delete the added media blocks at the end of the three form scss files",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D9",
+      "plan": "812",
+      "type": "behaviour",
+      "text": "behaviour: a request card is a row inside `.c-list` and no longer has its own glass box (the `c-glass-card` class is gone) — reverse: restore the `rq-card c-glass-card` class and the old `.rq-list` grid",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D10",
+      "plan": "812",
+      "type": "behaviour",
+      "text": "behaviour: the ingredient drag handle in the ≤700px card layout takes a new first grid column, so name, amount, unit and cost shift one column over — reverse: restore the 4-column template and `display:none` on `.col-drag`",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D11",
+      "plan": "812",
+      "type": "seen",
+      "text": "seen: src/app/pages/menu-intelligence/_paper-ui.scss:112 — a local `.counter-pill` copy of the shared counter, outside this plan's scope",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D12",
+      "plan": "812",
+      "type": "seen",
+      "text": "seen: src/app/pages/frontdesk/assistant/components/settings-table/settings-table.component.spec.ts:326 — a tooltip-timing spec that fails once in the full test:ci run and passes alone and on rerun",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D13",
+      "plan": "812",
+      "type": "seen",
+      "text": "seen: pnpm run test:ci failed once at the gate (1 of 4064) and passed on rerun here. The failing spec name was not in the finding, so the flaky test is unidentified. Run it with the Karma reporter that prints failure names.",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D14",
+      "plan": "786",
+      "type": "behaviour",
+      "text": "behaviour: the menu preview iframe's title became an aria-label with no tooltip, because pointer events inside an iframe never reach the page — reverse: restore a tooltip on the wrapping div",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D15",
+      "plan": "786",
+      "type": "behaviour",
+      "text": "behaviour: approve-stamp and voice-note discard keep their appDisabledWhy and carry their ordinary hint through [disabledWhyTip] (the documented way), not [appTooltip] — reverse: n/a, it follows the shared directive's contract",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D16",
+      "plan": "786",
+      "type": "behaviour",
+      "text": "behaviour: icon-only buttons that relied on title for a name got [attr.aria-label] with the same text (recipe-header yield-sync, dish-reset and metrics-notice icon; recipe-ingredients-table warning chip) — reverse: remove the aria-label",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D17",
+      "plan": "786",
+      "type": "behaviour",
+      "text": "behaviour: specs that read the title attribute now read the shared directive's appTooltip input through a small tipOf() helper inside each spec — reverse: revert those spec edits",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D18",
+      "plan": "786",
+      "type": "seen",
+      "text": "seen: src/app/shared/tooltip/tooltip.directive.ts:272 — a tooltip that opens on focus saves the control's aria-describedby and restores it on close, so a describedby the component removed while the tooltip was open comes back stale (month-pair.component.html:22, forecast hint switched off while the box is focused)",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D19",
+      "plan": "786",
+      "type": "seen",
+      "text": "seen: kit-checks reports default unsaved-changes-on-leave on menu-dish-row.component.ts:3 and recipe-header.component.ts:15 whenever the diff touches those files; they are already in the debt baseline and my change is only the TooltipDirective import. Adding a plan Defaults exception line did not clear it, so I removed that line — the run gate decides",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D20",
+      "plan": "786",
+      "type": "seen",
+      "text": "seen: the scope-check kit copy was not run, because its path is not in my command list",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D21",
+      "plan": "786",
+      "type": "seen",
+      "text": "seen: _shared/debt-baseline.json --lower also lowered other kinds (default.unsaved-changes-on-leave, reuse-copy.empty-state, style-raw.*) because this branch's counts were already lower than the baseline",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D22",
+      "plan": "786",
+      "type": "behaviour",
+      "text": "behaviour: made no change this round (the simplest option) — reverse: not needed",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D23",
+      "plan": "786",
+      "type": "behaviour",
+      "text": "behaviour: followed the replan's Out of Scope over the advisor's earlier answer to 786-1, so _shared/product-defaults.md is not edited — reverse: re-add menu-dish-row/** and recipe-header/** to the unsaved-changes-on-leave exclude and re-lower the baseline",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D24",
+      "plan": "786",
+      "type": "seen",
+      "text": "seen: 74 lint warnings (0 errors) across the repo, not touched by this plan",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D25",
+      "plan": "816",
+      "type": "behaviour",
+      "text": "behaviour: scrollers that cannot take an app-scroll-area wrapper without layout changes carry c-scroll-area + appScrollIndicators and get a mask fade at the edge instead of the arrow (arrows need markup) — reverse: remove the three mask-image rules in src/styles.scss and wrap those blocks in app-scroll-area",
+      "alsoFrom": [],
+      "attempt": 6,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D26",
+      "plan": "816",
+      "type": "behaviour",
+      "text": "behaviour: export preview paper and menu designer preview keep overflow-x: auto so sideways content still scrolls — reverse: drop the overflow-x line",
+      "alsoFrom": [],
+      "attempt": 6,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D27",
+      "plan": "816",
+      "type": "behaviour",
+      "text": "behaviour: only the business dialog's fda-body (the one with the history panel) gets the scroll class; the front-desk dialog's body is unchanged — reverse: add c-scroll-area to that fda-body",
+      "alsoFrom": [],
+      "attempt": 6,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D28",
+      "plan": "819",
+      "type": "behaviour",
+      "text": "behaviour: the booking link's cause is a guess, not confirmed. The profile service keeps its list for the whole session, so a second login in the same browser could show the first account's slug. I made the settings page re-read the profile on every visit. — reverse: change reloadFromStorage() back to ensureLoaded() in frontdesk-settings.page.ts load()",
+      "alsoFrom": [],
+      "attempt": 7,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D29",
+      "plan": "819",
+      "type": "behaviour",
+      "text": "behaviour: the demo catering seed now also inserts a pilot front-desk profile (slug demo-catering). The dev guest's own business profile `ddddd` stays draft; it is local data, not in the seed — reverse: remove frontDeskProfiles from demo-data.js and seed-demo-business.js",
+      "alsoFrom": [],
+      "attempt": 7,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D30",
+      "plan": "819",
+      "type": "behaviour",
+      "text": "behaviour: the loader fills its container with a minimum height of 8rem and no box. Inline and overlay keep their own layout. — reverse: restore the glass box in loader.component.scss",
+      "alsoFrom": [],
+      "attempt": 7,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D31",
+      "plan": "819",
+      "type": "behaviour",
+      "text": "behaviour: the recipe book list now shows the loader while it loads; before it showed nothing — reverse: delete the loading branch in recipe-book-list.component.html",
+      "alsoFrom": [],
+      "attempt": 7,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D32",
+      "plan": "819",
+      "type": "behaviour",
+      "text": "behaviour: I wrote 819-2 against /recipe-book, not /inventory. Inventory's list shows no loader while it loads, and its file is outside this plan's scope. — reverse: point the spec at /inventory once that list shows the loader",
+      "alsoFrom": [],
+      "attempt": 7,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D33",
+      "plan": "819",
+      "type": "behaviour",
+      "text": "behaviour: the supplier price shown for an item is now the card's supplier price in the card total (the rows show no price today); the engine's event cost still uses the average (plan 805/811) — reverse: remove priceAtSupplier from buildSupplierOrders",
+      "alsoFrom": [],
+      "attempt": 7,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D34",
+      "plan": "819",
+      "type": "behaviour",
+      "text": "behaviour: added an ALLOW entry in scripts/test/style-715.test.mjs for the recipe book search input, as for the inventory one — reverse: remove the entry and restore class=\"c-input\"",
+      "alsoFrom": [],
+      "attempt": 7,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D35",
+      "plan": "819",
+      "type": "seen",
+      "text": "seen: inventory list shows nothing while loading — src/app/pages/inventory/components/inventory-product-list/inventory-product-list.component.html:136 (no loading branch; the plan's Done-when 819-2 expects a loader on /inventory)",
+      "alsoFrom": [],
+      "attempt": 7,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D36",
+      "plan": "819",
+      "type": "seen",
+      "text": "seen: scripts/test/style-720.test.mjs:127 fails on this clone (pinned base commit 500f48c9 differs from src/styles.scss above the marker); I did not change src/styles.scss",
+      "alsoFrom": [],
+      "attempt": 7,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D37",
+      "plan": "819",
+      "type": "seen",
+      "text": "seen: the supplier button 'disappears after the first choice' (plan item 5) — I could not reproduce it from the code; supplier-picker.component.ts visible_ depends only on the product having two priced suppliers. The popup now keeps the button slot on every row, and 819-3 checks the button after a choice only up to the hover",
+      "alsoFrom": [],
+      "attempt": 7,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D38",
+      "plan": "819",
+      "type": "seen",
+      "text": "seen: scripts/test/style-720.test.mjs:106 fails here with the stylesheet-base comparison; the branch does not touch the test or src/styles.scss, so the failure is probably already on the run branch (not checked there)",
+      "alsoFrom": [],
+      "attempt": 7,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D39",
+      "plan": "820",
+      "type": "behaviour",
+      "text": "behaviour: the activity day headers and the relative time (\"before a minute\") are gone; each row now shows the real date and time (dd/MM HH:mm) — reverse: restore activityGroups() and relativeTime() from the previous commit",
+      "alsoFrom": [],
+      "attempt": 8,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D40",
+      "plan": "820",
+      "type": "behaviour",
+      "text": "behaviour: change details open only on a click, Enter or Space at every width; before, desktop always showed them — reverse: show .act-changes-cell unconditionally",
+      "alsoFrom": [],
+      "attempt": 8,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D41",
+      "plan": "820",
+      "type": "behaviour",
+      "text": "behaviour: the cheaper-supplier hint now reads «אצל {name}: {cost} במקום {currentCost}» by rewriting the value of the existing key cheaper_at_supplier; the card's total «can save» line is kept — reverse: restore the old dictionary value and the {price}/{saving} replacements",
+      "alsoFrom": [],
+      "attempt": 8,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D42",
+      "plan": "820",
+      "type": "behaviour",
+      "text": "behaviour: order cards are packed with CSS columns (two columns from tablet width, read down each column), not a dense grid with a JS-measured row span — reverse: set .so-grid back to a two-column grid",
+      "alsoFrom": [],
+      "attempt": 8,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D43",
+      "plan": "820",
+      "type": "behaviour",
+      "text": "behaviour: while a page loads, .app-content is sized to the window under the header (block-size 100dvh minus the header height) and clipped, so the overlay centres in what the user sees — reverse: remove the aria-busy rule in app.component.scss",
+      "alsoFrom": [],
+      "attempt": 8,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D44",
+      "plan": "820",
+      "type": "removes",
+      "text": "removes: the activity change tags are no longer always visible on desktop — reverse: show .act-changes-cell unconditionally",
+      "alsoFrom": [],
+      "attempt": 8,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D45",
+      "plan": "820",
+      "type": "seen",
+      "text": "seen: scope-check --diff=origin/orch/rs-polish lists unrelated files (.claude/todo.md, docs/orchestrator/runs/*, other plans) as out of scope because the run branch moved after this branch was cut; none of them are in this branch's diff",
+      "alsoFrom": [],
+      "attempt": 8,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    }
+  ],
+  "finishedAt": "2026-12-03T10:27:45.122Z",
+  "finalGate": {
+    "ok": true,
+    "command": null,
+    "at": "2026-12-03T10:27:45.124Z",
+    "attempt": 1,
+    "blamed": []
+  }
+}

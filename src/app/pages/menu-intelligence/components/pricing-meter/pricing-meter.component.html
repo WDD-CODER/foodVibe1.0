@@ -18,7 +18,7 @@
   </button>
 
   @if (isSheetOpen()) {
-    <app-modal-shell [sheet]="true" labelledBy="pricing-sheet-title" (dismissed)="closeSheet()">
+    <app-modal-shell labelledBy="pricing-sheet-title" (dismissed)="closeSheet()">
       <div class="sheet-head">
         <h3 id="pricing-sheet-title">{{ 'pricing_meter_open' | translatePipe }}</h3>
         <button
@@ -47,7 +47,7 @@
           }
         }
       </div>
-      <div class="sheet-body">
+      <div class="sheet-body c-scroll-area" appScrollIndicators>
         <ng-container [ngTemplateOutlet]="meterBody" />
       </div>
     </app-modal-shell>
@@ -65,7 +65,7 @@
           }
         </span>
         <span
-          class="c-input-wrapper"
+          class="c-input-wrapper meter-input"
           [class.invalid]="moneyForm().controls.pricePerGuest.invalid && moneyForm().controls.pricePerGuest.touched"
           [appDisabledWhy]="canEditMoney_() ? null : ('money_locked_hint' | translatePipe)"
         >
@@ -87,7 +87,7 @@
       <label class="meter-field" appNumberBox>
         <span class="fin-label">{{ 'extra_costs' | translatePipe }}</span>
         <span
-          class="c-input-wrapper"
+          class="c-input-wrapper meter-input"
           [class.invalid]="moneyForm().controls.extraCostAmount.invalid && moneyForm().controls.extraCostAmount.touched"
           [appDisabledWhy]="canEditMoney_() ? null : ('money_locked_hint' | translatePipe)"
         >
@@ -110,7 +110,7 @@
 
       <label class="meter-field">
         <span class="fin-label">{{ 'extra_costs_note' | translatePipe }}</span>
-        <span class="c-input-wrapper">
+        <span class="c-input-wrapper meter-input">
           <input type="text" maxlength="200" [formControl]="moneyForm().controls.extraCostNote" name="extraCostNote" />
         </span>
       </label>
@@ -118,7 +118,7 @@
       <div class="meter-field meter-field--chip">
         <button
           type="button"
-          class="c-chip targets-toggle"
+          class="c-chip c-chip--tap targets-chip"
           [class.teal]="targetsHaveData_()"
           [attr.aria-expanded]="targetsOpen_()"
           (click)="toggleTargets()"
@@ -131,7 +131,7 @@
         <label class="meter-field" appNumberBox>
           <span class="fin-label">{{ 'profit_target_pct' | translatePipe }}</span>
           <span
-            class="c-input-wrapper"
+            class="c-input-wrapper meter-input"
             [class.invalid]="
               moneyForm().controls.profitTargetPct.invalid && moneyForm().controls.profitTargetPct.touched
             "
@@ -153,7 +153,7 @@
         <label class="meter-field" appNumberBox>
           <span class="fin-label">{{ 'safety_margin_pct' | translatePipe }}</span>
           <span
-            class="c-input-wrapper"
+            class="c-input-wrapper meter-input"
             [class.invalid]="
               moneyForm().controls.safetyMarginPct.invalid && moneyForm().controls.safetyMarginPct.touched
             "

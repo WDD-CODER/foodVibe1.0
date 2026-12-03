@@ -2,11 +2,12 @@ import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { HttpErrorResponse } from '@angular/common/http'
 import { Component, signal, WritableSignal } from '@angular/core'
 import { provideRouter } from '@angular/router'
-import { LucideAngularModule, Settings } from 'lucide-angular'
+import { CirclePause, LucideAngularModule, QrCode, Settings } from 'lucide-angular'
 import { FrontdeskSettingsPage } from './frontdesk-settings.page'
 import { DataExportCardComponent } from './components/data-export-card/data-export-card.component'
 import { ConfirmModalService } from '@services/confirm-modal.service'
 import { FrontDeskProfileDataService } from '@services/front-desk-profile-data.service'
+import { ModuleService } from '@services/module.service'
 import { PermissionService } from '@services/permission.service'
 import { StorageService } from '@services/async-storage.service'
 import { TranslationService } from '@services/translation.service'
@@ -29,8 +30,15 @@ const profile = (): FrontDeskProfile =>
 describe('FrontdeskSettingsPage (plan 553)', () => {
   let fixture: ComponentFixture<FrontdeskSettingsPage>
   let profile_: WritableSignal<FrontDeskProfile | null>
-  let data: { createFromTemplate: jasmine.Spy; save: jasmine.Spy }
+  let data: {
+    createFromTemplate: jasmine.Spy
+    save: jasmine.Spy
+    setConfirmMode: jasmine.Spy
+    setAssistantLevel: jasmine.Spy
+  }
+  let confirmOpen: jasmine.Spy
   let userMsg: jasmine.SpyObj<UserMsgService>
+  let loadPending = false
 
   type Internals = {
     hasRealChanges: () => boolean
@@ -52,31 +60,38 @@ describe('FrontdeskSettingsPage (plan 553)', () => {
     fixture.detectChanges()
   }
 
-  async function setup(initial: FrontDeskProfile | null, owner = true): Promise<void> {
+  async function setup(initial: FrontDeskProfile | null, owner = true, tables = false): Promise<void> {
     profile_ = signal(initial)
     data = {
+      setConfirmMode: jasmine.createSpy('setConfirmMode').and.resolveTo(true),
+      setAssistantLevel: jasmine.createSpy('setAssistantLevel').and.resolveTo({ ok: true }),
       createFromTemplate: jasmine.createSpy('create').and.resolveTo(profile()),
       save: jasmine.createSpy('save').and.callFake(async (p: FrontDeskProfile) => p)
     }
+    confirmOpen = jasmine.createSpy('open').and.resolveTo(true)
     userMsg = jasmine.createSpyObj<UserMsgService>('UserMsgService', ['onSetSuccessMsg', 'onSetErrorMsg'])
     TestBed.configureTestingModule({
-      imports: [FrontdeskSettingsPage, LucideAngularModule.pick({ ...TEST_LUCIDE_ICONS, Settings })],
+      imports: [
+        FrontdeskSettingsPage,
+        LucideAngularModule.pick({ ...TEST_LUCIDE_ICONS, Settings, QrCode, CirclePause })
+      ],
       providers: [
         provideRouter([]),
         {
           provide: FrontDeskProfileDataService,
           useValue: {
             profile_,
-            ensureLoaded: () => Promise.resolve(),
-            reloadFromStorage: () => Promise.resolve(),
+            ensureLoaded: () => (loadPending ? new Promise<void>(() => undefined) : Promise.resolve()),
+            reloadFromStorage: () => (loadPending ? new Promise<void>(() => undefined) : Promise.resolve()),
             ...data
           }
         },
+        { provide: ModuleService, useValue: { has: (k: string) => tables || k !== 'tables' } },
         { provide: PermissionService, useValue: { can: () => owner } },
         { provide: StorageService, useValue: { query: () => Promise.resolve([]) } },
         { provide: TranslationService, useValue: { translate: (k: string | undefined) => k ?? '' } },
         { provide: UserMsgService, useValue: userMsg },
-        { provide: ConfirmModalService, useValue: { open: () => Promise.resolve(true) } }
+        { provide: ConfirmModalService, useValue: { open: confirmOpen } }
       ]
     })
     TestBed.overrideComponent(FrontdeskSettingsPage, {
@@ -86,6 +101,16 @@ describe('FrontdeskSettingsPage (plan 553)', () => {
     fixture = TestBed.createComponent(FrontdeskSettingsPage)
     await settle()
   }
+
+  it('shows one app-loader while the profile loads (plan 708)', async () => {
+    loadPending = true
+    try {
+      await setup(null)
+      expect(el().querySelectorAll('app-loader').length).toBe(1)
+    } finally {
+      loadPending = false
+    }
+  })
 
   it('shows the type picker when there is no profile', async () => {
     await setup(null)
@@ -189,6 +214,142 @@ describe('FrontdeskSettingsPage (plan 553)', () => {
     expect(el().querySelector('#fd-name')?.getAttribute('aria-disabled')).toBeNull()
     expect(el().querySelector('[data-testid="copy-link"]')?.getAttribute('aria-disabled')).toBeNull()
     expect(el().querySelector('app-hours-editor')?.hasAttribute('inert')).toBeFalse()
+  })
+
+  describe('table service (plan 667)', () => {
+    const withService = (): FrontDeskProfile =>
+      ({ ...profile(), tableService: { confirmMode: 'auto', holdMinutes: 20 } }) as unknown as FrontDeskProfile
+
+    it('without the tables module renders no card and no QR block, and saves no tableService', async () => {
+      await setup(profile())
+      expect(el().querySelector('[data-testid="table-service-card"]')).toBeNull()
+      expect(el().querySelector('[data-testid="booking-qr"]')).toBeNull()
+      cmp().patch({ displayName: 'שם חדש' })
+      await cmp().save()
+      expect('tableService' in data.save.calls.mostRecent().args[0]).toBeFalse()
+    })
+
+    it('with the tables module renders the card and the QR block', async () => {
+      await setup(profile(), true, true)
+      expect(el().querySelector('[data-testid="table-service-card"]')).not.toBeNull()
+      expect(el().querySelector('[data-testid="booking-qr"]')).not.toBeNull()
+      expect(el().querySelector('[data-testid="print-qr"]')).not.toBeNull()
+    })
+
+    it('saves the edited fields with the profile current confirmMode', async () => {
+      await setup(withService(), true, true)
+      const d = (cmp() as unknown as { draft_: () => { tableService: object } }).draft_()
+      cmp().patch({ tableService: { ...d.tableService, bufferMinutes: 10 } })
+      await cmp().save()
+      const body = data.save.calls.mostRecent().args[0]
+      expect(body.tableService.bufferMinutes).toBe(10)
+      expect(body.tableService.holdMinutes).toBe(20)
+      expect(body.tableService.confirmMode).toBe('auto')
+    })
+
+    it('blocks the save on an invalid table setting', async () => {
+      await setup(profile(), true, true)
+      const d = (cmp() as unknown as { draft_: () => { tableService: object } }).draft_()
+      cmp().patch({ tableService: { ...d.tableService, holdMinutes: 4 } })
+      await cmp().save()
+      expect(data.save).not.toHaveBeenCalled()
+    })
+
+    it('the switch is saved by its own call and is not an unsaved change', async () => {
+      await setup(profile(), true, true)
+      const sw = el().querySelector('[data-testid="confirm-mode-switch"]') as HTMLInputElement
+      sw.click()
+      await settle()
+      expect(data.setConfirmMode).toHaveBeenCalledOnceWith('auto')
+      expect(data.save).not.toHaveBeenCalled()
+      expect(cmp().hasRealChanges()).toBeFalse()
+      expect(userMsg.onSetSuccessMsg).toHaveBeenCalledWith('fd_ts_mode_saved')
+    })
+
+    it('a failed switch shows the error toast', async () => {
+      await setup(profile(), true, true)
+      data.setConfirmMode.and.resolveTo(false)
+      ;(el().querySelector('[data-testid="confirm-mode-switch"]') as HTMLInputElement).click()
+      await settle()
+      expect(userMsg.onSetErrorMsg).toHaveBeenCalledWith('save_failed')
+    })
+
+    it('staff see the switch disabled', async () => {
+      await setup(profile(), false, true)
+      expect(
+        (el().querySelector('[data-testid="confirm-mode-switch"]') as HTMLInputElement).disabled ||
+          (el().querySelector('[data-testid="confirm-mode-switch"]') as HTMLInputElement).getAttribute(
+            'aria-disabled'
+          ) === 'true'
+      ).toBeTrue()
+    })
+  })
+
+  describe('assistant level (plan 734)', () => {
+    const withLevel = (level: 0 | 1 | 2, status = 'pilot'): FrontDeskProfile => {
+      const p = profile()
+      return { ...p, status, assistant: { ...p.assistant, level } } as unknown as FrontDeskProfile
+    }
+    const choice = (n: number) => el().querySelector(`[data-testid="assistant-level-${n}"] input`) as HTMLInputElement
+    const text = (id: string) => el().querySelector(`[data-testid="${id}"]`)?.textContent?.trim()
+
+    it('shows two choices with a hint each; level 1 asks first, then saves', async () => {
+      await setup(withLevel(0))
+      expect(choice(0).checked).toBeTrue()
+      expect(choice(1).disabled || choice(1).getAttribute('aria-disabled') === 'true').toBeFalse()
+      expect(text('assistant-level-hint-0')).toBe('fd_assistant_choice_0_hint')
+      expect(text('assistant-level-hint-1')).toBe('fd_assistant_choice_1_hint')
+      choice(1).click()
+      await settle()
+      expect(confirmOpen).toHaveBeenCalledOnceWith('fd_assistant_level_confirm')
+      expect(data.setAssistantLevel).toHaveBeenCalledOnceWith(1)
+      expect(userMsg.onSetSuccessMsg).toHaveBeenCalledWith('fd_assistant_level_saved')
+    })
+
+    it('a declined confirm saves nothing and keeps the stored choice selected', async () => {
+      await setup(withLevel(0))
+      confirmOpen.and.resolveTo(false)
+      choice(1).click()
+      await settle()
+      expect(data.setAssistantLevel).not.toHaveBeenCalled()
+      expect(choice(0).checked).toBeTrue()
+      expect(choice(1).checked).toBeFalse()
+    })
+
+    it('lowering saves at once with no confirm', async () => {
+      await setup(withLevel(1))
+      choice(0).click()
+      await settle()
+      expect(confirmOpen).not.toHaveBeenCalled()
+      expect(data.setAssistantLevel).toHaveBeenCalledOnceWith(0)
+    })
+
+    it('a refusal shows the error toast', async () => {
+      await setup(withLevel(0))
+      data.setAssistantLevel.and.resolveTo({ ok: false, code: 'LEVEL_LOCKED' })
+      choice(1).click()
+      await settle()
+      expect(userMsg.onSetErrorMsg).toHaveBeenCalledWith('fd_assistant_level_locked')
+    })
+
+    it('a suspended front desk cannot be raised and says why', async () => {
+      await setup(withLevel(0, 'suspended'))
+      expect(choice(1).disabled || choice(1).getAttribute('aria-disabled') === 'true').toBeTrue()
+      expect(text('assistant-level-locked')).toBe('fd_assistant_level_locked')
+    })
+
+    it('staff see both choices disabled', async () => {
+      await setup(withLevel(0), false)
+      expect(choice(0).disabled || choice(0).getAttribute('aria-disabled') === 'true').toBeTrue()
+      expect(choice(1).disabled || choice(1).getAttribute('aria-disabled') === 'true').toBeTrue()
+    })
+
+    it('a reserved level 2 shows read-only with no choices', async () => {
+      await setup(withLevel(2))
+      expect(choice(0)).toBeNull()
+      expect(el().querySelector('[data-testid="card-assistant"]')?.textContent).toContain('fd_assistant_level_2')
+      expect(el().querySelector('[data-testid="card-assistant"]')?.textContent).toContain('fd_assistant_level_admin')
+    })
   })
 
   it('a staff member without a profile sees the empty state', async () => {

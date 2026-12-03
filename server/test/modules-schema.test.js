@@ -34,8 +34,8 @@ describe('modulesOf / hasModule / MODULE_OF_TYPE', () => {
     expect(S.hasModule({ modules: ['consultant_diag'] }, 'consultant_diag')).toBe(true)
   })
 
-  it('MODULE_OF_TYPE has exactly the eleven types of the C-MODULES table', () => {
-    expect(Object.keys(S.MODULE_OF_TYPE).sort()).toEqual(['bookings', 'clients', 'dishSalesAliases', 'dishSalesMonths', 'frontDeskProfiles', 'knowledgeItems', 'menuDesigns', 'menuDishes', 'menuEvents', 'requests', 'venues'])
+  it('MODULE_OF_TYPE has exactly the thirteen types of the C-MODULES and C-REGISTRY-R tables', () => {
+    expect(Object.keys(S.MODULE_OF_TYPE).sort()).toEqual(['bookings', 'clients', 'dishSalesAliases', 'dishSalesMonths', 'floorPlans', 'frontDeskProfiles', 'knowledgeItems', 'menuDesigns', 'menuDishes', 'menuEvents', 'requests', 'venues', 'waitlistEntries'])
     expect(S.MODULE_OF_TYPE.clients).toEqual(['events', 'frontdesk'])
   })
 
@@ -48,7 +48,7 @@ describe('modulesOf / hasModule / MODULE_OF_TYPE', () => {
 
   it('plan 727: monthly_plan is the seventh key, off by default, gates no generic type and the max follows the key count', () => {
     expect(S.MODULE_KEYS[6]).toBe('monthly_plan')
-    expect(S.MODULE_KEYS).toHaveLength(8)
+    expect(S.MODULE_KEYS).toHaveLength(9)
     expect(S.DEFAULT_MODULES).not.toContain('monthly_plan')
     expect(S.MODULE_OF_TYPE.monthPlans).toBeUndefined()
     expect(S.modulesFieldSchema.safeParse(S.MODULE_KEYS).success).toBe(true)
@@ -84,7 +84,7 @@ describe('businessSchema new optional fields', () => {
   })
 
   it.each([
-    ['a ninth module', { modules: ['events', 'event_logistics', 'frontdesk', 'ai_create', 'consultant_diag', 'dish_analysis', 'monthly_plan', 'menu_design', 'events'] }],
+    ['a tenth module', { modules: ['events', 'event_logistics', 'frontdesk', 'ai_create', 'consultant_diag', 'dish_analysis', 'monthly_plan', 'menu_design', 'tables', 'events'] }],
     ['a repeated module', { modules: ['events', 'events'] }],
     ['a 51st history row', { platformHistory: Array.from({ length: 51 }, (_, i) => row(i)) }],
     ['a cap of -1', { aiMonthlyTokenCap: -1 }],

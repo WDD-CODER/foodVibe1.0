@@ -6,6 +6,15 @@ import { UserMsgService } from '@services/user-msg.service'
 import { LoggingService } from '@services/logging.service'
 import { TranslationService } from '@services/translation.service'
 import { PlatformLearningComponent } from './platform-learning.component'
+import { By } from '@angular/platform-browser'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
+
+/** The text the shared tooltip on this element carries (what the browser `title` used to hold). */
+function tipOf(fixture: ComponentFixture<unknown>, el: Element | null | undefined): string | null {
+  const found = fixture.debugElement.queryAll(By.directive(TooltipDirective)).find((d) => d.nativeElement === el)
+  const value = found?.injector.get(TooltipDirective).appTooltip()
+  return typeof value === 'string' ? value : null
+}
 
 const DICT: Record<string, string> = {
   ai_feature_invoice_read: 'קריאת חשבונית',
@@ -87,10 +96,10 @@ describe('PlatformLearningComponent (plans 630, 647)', () => {
     expect(saved[0].textContent).toContain('1 מתוך 9 (11%)')
     expect(acc[0].textContent).toContain('100% (1)')
     expect(acc[0].classList).toContain('learning__low')
-    expect(acc[0].getAttribute('title')).toBe('מעט')
+    expect(tipOf(fixture, acc[0])).toBe('מעט')
     expect(acc[1].textContent).toContain('80% (5)')
     expect(acc[1].classList).not.toContain('learning__low')
-    expect(acc[1].getAttribute('title')).toBe('platform_learning_kept_meaning')
+    expect(tipOf(fixture, acc[1])).toBe('platform_learning_kept_meaning')
   })
 
   it('plan 642: a null average shows a dash and no low-sample style', async () => {
@@ -194,7 +203,7 @@ describe('PlatformLearningComponent (plans 630, 647)', () => {
     dict['platform_learning_empty_private'] = '{count} פרטיים ואין נתונים'
     await setup(() => Promise.resolve(stats({ flows: [], privateBusinesses: 2 })))
     expect(el().querySelector('[data-testid="learning-empty-private"]')?.textContent).toContain('2 פרטיים')
-    expect(el().querySelector('app-empty-state')).toBeNull()
+    expect(el().querySelector('app-empty-state[data-testid="learning-empty-private"]')).not.toBeNull()
     delete dict['platform_learning_empty_private']
   })
 
@@ -213,7 +222,7 @@ describe('PlatformLearningComponent (plans 630, 647)', () => {
     expect(warn.classList).toContain('learning__warn')
     expect(warn.getAttribute('role')).toBe('status')
     const saved = el().querySelector('[data-testid="learning-saved"]') as HTMLElement
-    expect(saved.getAttribute('title')).toBe('platform_learning_saved_meaning')
+    expect(tipOf(fixture, saved)).toBe('platform_learning_saved_meaning')
     expect(saved.getAttribute('aria-label')).toBe('platform_learning_saved_meaning')
   })
 

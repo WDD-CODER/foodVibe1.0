@@ -1,0 +1,23 @@
+:host {
+  display: block;
+}
+
+.sl__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--fs-md);
+}
+
+.sl__rows {
+  --list-cols: auto minmax(0, 1fr) auto auto auto;
+}
+
+.sl__party {
+  gap: var(--space-1);
+}
+
+.sl__rows--short {
+  --list-cols: auto minmax(0, 1fr) auto auto;
+}

@@ -1,3 +1,4 @@
+import { ScrollIndicatorsDirective } from 'src/app/core/directives/scroll-indicators.directive'
 import {
   ChangeDetectionStrategy,
   Component,
@@ -28,7 +29,7 @@ const END_TOLERANCE_PX = 8
 @Component({
   selector: 'app-terms-modal',
   standalone: true,
-  imports: [TranslatePipe, ModalShellComponent, DisabledWhyDirective],
+  imports: [ScrollIndicatorsDirective, TranslatePipe, ModalShellComponent, DisabledWhyDirective],
   templateUrl: './terms-modal.component.html',
   styleUrl: './terms-modal.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

@@ -27,6 +27,7 @@ import {
 } from '@schemas/entities'
 import type { LogisticsAnswer } from '@models/menu-event.model'
 import type { EnvironmentType } from '@models/venue.model'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 
 /** What one save carries per answer (the server stamps `at`, `by`, `byName`). */
 export type DraftAnswer = Omit<LogisticsAnswer, 'at' | 'by' | 'byName'>
@@ -64,6 +65,7 @@ const ENVIRONMENTS: EnvironmentType[] = ['professional_kitchen', 'outdoor_field'
   selector: 'app-event-logistics-panel',
   standalone: true,
   imports: [
+    TooltipDirective,
     DatePipe,
     FormsModule,
     LucideAngularModule,

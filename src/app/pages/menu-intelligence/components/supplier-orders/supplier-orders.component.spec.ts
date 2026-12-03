@@ -208,6 +208,7 @@ describe('SupplierOrdersComponent', () => {
     expect(spy).toHaveBeenCalledTimes(1)
     click('.c-modal-overlay')
     expect(spy).toHaveBeenCalledTimes(2)
+    expect((fixture.nativeElement as HTMLElement).querySelector('[role="dialog"]')).toBeTruthy()
   })
 
   describe('cheaper elsewhere and per-event move (plan 536)', () => {
@@ -284,6 +285,14 @@ describe('SupplierOrdersComponent', () => {
       expect(buttons()[0].getAttribute('aria-disabled')).toBe('true')
       buttons()[0].click()
       expect(updateMenuEvent).not.toHaveBeenCalled()
+    })
+
+    it('choosing no supplier drops the stored choice; no average entry is written (plan 815)', async () => {
+      createWithOnion([{ productId: 'onion', fromSupplierId: 'average', toSupplierId: 'shuk' }])
+      const picker = component as unknown as { choosePrice(line: unknown, id: string | null): Promise<void> }
+      await picker.choosePrice(plan.rawLines[0], null)
+      const saved = updateMenuEvent.calls.mostRecent().args[0] as MenuEvent
+      expect(saved.supplierMoves).toEqual([])
     })
 
     it('a save error shows save_failed and writes nothing else', async () => {

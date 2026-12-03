@@ -51,6 +51,7 @@ import {
   isBrokenHours,
   type HoursDraftRow
 } from 'src/app/core/utils/venue-hours.util'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 
 /** Plan 373 (Q1 = a): any https:// link is accepted as a tour video. */
 const HTTPS_URL = /^\s*https:\/\/\S+\s*$/i
@@ -65,6 +66,7 @@ const ENV_TYPES: EnvironmentType[] = ['professional_kitchen', 'outdoor_field', '
   selector: 'app-venue-form',
   standalone: true,
   imports: [
+    TooltipDirective,
     SelectOnFocusDirective,
     CommonModule,
     ReactiveFormsModule,

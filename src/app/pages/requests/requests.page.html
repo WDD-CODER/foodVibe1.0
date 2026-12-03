@@ -1,4 +1,4 @@
-<section class="rq-page" dir="rtl">
+<section class="c-page rq-page" dir="rtl">
   <app-page-header titleKey="fd_chip_requests">
     <ng-container header-actions>
       <button type="button" class="c-btn-primary" data-testid="new-request" (click)="openNew()">
@@ -28,7 +28,9 @@
 
   @if (loadState() === 'failed') {
   <app-empty-state messageKey="load_failed" icon="alert-triangle" ctaLabelKey="retry" (ctaClick)="onRetry()" />
-  } @else if (loadState() === 'ready') { @if (!isLoading_()) { @if (shown_().length === 0) {
+  } @else if (loadState() === 'ready') { @if (isLoading_()) {
+  <app-loader size="medium" />
+  } @else { @if (shown_().length === 0) {
   <app-empty-state [messageKey]="'rq_empty_' + tab_()" icon="clipboard-check" />
   } @else {
   <div class="rq-list">
@@ -53,6 +55,14 @@
   />
   } @if (declineFor_()) {
   <app-decline-dialog (declined)="onDecline($event)" (closed)="closeDialogs()" (dirtyChange)="setDialogDirty($event)" />
+  } @if (noTable_(); as nt) {
+  <app-approve-table-dialog
+    [request]="nt.request"
+    [alternatives]="nt.alternatives"
+    [busy]="busyId_() !== null"
+    (chosen)="onApproveAgain($event)"
+    (closed)="closeDialogs()"
+  />
   } @if (newOpen_()) {
   <app-new-request-dialog
     (created)="onCreated()"

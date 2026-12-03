@@ -21,7 +21,7 @@
           [reorderKey]="$index"
           (reorder)="onReorderIngredient($index, $event)"
           [attr.aria-label]="'drag_reorder_hint' | translatePipe"
-          [attr.title]="'drag_reorder_hint' | translatePipe"
+          [appTooltip]="'drag_reorder_hint' | translatePipe"
         >
           <lucide-icon name="grip-vertical" [size]="16" class="drag-handle-icon"></lucide-icon>
         </div>
@@ -70,44 +70,45 @@
               @if (isBlockingRow(group)) {
                 <button
                   type="button"
-                  class="incomplete-badge"
+                  class="c-chip c-chip--tag c-chip--sm c-chip--red rb-pulse rb-pulse--strong"
                   (click)="
                     $event.stopPropagation();
                     getProductForGroup(group)
                       ? onQuickEditBadgeClick(group, $index, 'invalid')
                       : editingNameAtRow_.set($index)
                   "
-                  [title]="'product_incomplete_hint' | translatePipe"
+                  [appTooltip]="'product_incomplete_hint' | translatePipe"
                 >
                   <lucide-icon name="alert-circle" [size]="14"></lucide-icon>
-                  <span class="badge-label">{{ 'fix' | translatePipe }}</span>
+                  <span>{{ 'fix' | translatePipe }}</span>
                 </button>
               } @else if (isWarningRow(group)) {
                 <button
                   type="button"
-                  class="warning-badge"
+                  class="c-chip c-chip--tag c-chip--sm c-chip--amber rb-pulse"
                   (click)="$event.stopPropagation(); onQuickEditBadgeClick(group, $index, 'incomplete')"
-                  [title]="'product_warning_hint' | translatePipe"
+                  [attr.aria-label]="'product_warning_hint' | translatePipe"
+                  [appTooltip]="'product_warning_hint' | translatePipe"
                 >
                   <lucide-icon name="alert-triangle" [size]="14"></lucide-icon>
                 </button>
               } @else if (isUnlinkedRow(group)) {
                 <button
                   type="button"
-                  class="unlinked-badge"
+                  class="c-chip c-chip--tag c-chip--sm c-chip--red"
                   (click)="$event.stopPropagation(); onUnlinkedBadgeClick(group, $index)"
-                  [title]="'unlinked_ingredient_hint' | translatePipe"
+                  [appTooltip]="'unlinked_ingredient_hint' | translatePipe"
                   [attr.aria-busy]="matchingRows_().has(group) || null"
                 >
                   <lucide-icon name="link" [size]="14"></lucide-icon>
-                  <span class="badge-label">{{
+                  <span>{{
                     (matchingRows_().has(group) ? 'ingredient_matching' : 'ingredient_not_ready') | translatePipe
                   }}</span>
                 </button>
               } @else if (group.get('referenceId')?.value) {
                 <button
                   type="button"
-                  class="edit-badge"
+                  class="c-chip c-chip--tag c-chip--sm c-chip--teal rb-reveal"
                   (click)="$event.stopPropagation(); onQuickEditBadgeClick(group, $index, 'incomplete')"
                 >
                   <lucide-icon name="pencil" [size]="14"></lucide-icon>
@@ -116,7 +117,11 @@
               @if (group.get('item_type')?.value === 'product' && getProductForGroup(group)?.nutritionPer100g) {
                 <app-nutrition-badge [nutrition]="getProductForGroup(group)!.nutritionPer100g"></app-nutrition-badge>
               }
-              <button type="button" class="clear-btn" (click)="$event.stopPropagation(); clearIngredient(group)">
+              <button
+                type="button"
+                class="c-icon-btn rb-mini-btn"
+                (click)="$event.stopPropagation(); clearIngredient(group)"
+              >
                 <lucide-icon name="x" [size]="14"></lucide-icon>
               </button>
             </div>
@@ -146,7 +151,7 @@
           <div class="quantity-controls">
             <button
               type="button"
-              class="qty-btn minus"
+              class="c-icon-btn rb-step-btn"
               tabindex="-1"
               [appDisabledWhy]="(group.get('amount_net')?.value ?? 0) <= 0 ? ('why_at_min' | translatePipe) : null"
               appStepHold
@@ -164,15 +169,15 @@
               appFocusByRow
               [rowIndex]="$index"
               kind="qty"
-              class="grid-input qty-input"
+              class="c-input c-input--outline qty-input"
               placeholder="0"
               step="0.001"
               min="0"
-              [class.has-error]="group.invalid && group.touched"
+              [class.c-input--invalid]="group.invalid && group.touched"
             />
             <button
               type="button"
-              class="qty-btn plus"
+              class="c-icon-btn rb-step-btn"
               tabindex="-1"
               appStepHold
               (stepHold)="incrementAmount(group, $index, $event)"
@@ -191,6 +196,9 @@
             <span class="pending-text">{{ 'pending' | translatePipe }}</span>
           } @else {
             <span class="cost-value">₪{{ group.get('total_cost')?.value | number: '1.2-2' }}</span>
+            @if (isAveragePrice(group)) {
+              <span class="cost-average">{{ 'price_average' | translatePipe }}</span>
+            }
           }
           @if (group.get('item_type')?.value === 'product') {
             <app-supplier-picker
@@ -219,6 +227,7 @@
               [product]="getProductForGroup(group)!"
               [tier]="quickEditRowTier_() ?? 'incomplete'"
               [closing]="quickEditRowClosingIndex_() === $index"
+              [startSupplierId]="group.get('supplierId')?.value ?? null"
               (saved)="onQuickEditSaved($index)"
               (cancelled)="closeQuickEditWithAnimation()"
               (openFullEdit)="navigateToEditProduct(group)"

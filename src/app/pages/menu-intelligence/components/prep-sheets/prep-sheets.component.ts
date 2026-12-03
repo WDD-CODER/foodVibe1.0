@@ -13,7 +13,8 @@ import {
 } from '@angular/core'
 import { LucideAngularModule } from 'lucide-angular'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
-import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
+import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
+import { ModalShellComponent } from 'src/app/shared/modal-shell/modal-shell.component'
 import { EventPlanService } from 'src/app/core/engine/event-plan.service'
 import {
   buildPrepSheetGroups,
@@ -29,6 +30,7 @@ import { KitchenStateService } from '@services/kitchen-state.service'
 import { LoggingService } from '@services/logging.service'
 import { StationRegistryService } from '@services/station-registry.service'
 import { TranslationService } from '@services/translation.service'
+import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 
 export type PrepSheetsMode = 'by_dish' | 'by_category' | 'by_station' | 'by_supplier'
 
@@ -60,11 +62,10 @@ function cssString(text: string): string {
 @Component({
   selector: 'app-prep-sheets',
   standalone: true,
-  imports: [LucideAngularModule, TranslatePipe, DisabledWhyDirective],
+  imports: [LucideAngularModule, TranslatePipe, ModalShellComponent, EmptyStateComponent, DisabledWhyDirective],
   templateUrl: './prep-sheets.component.html',
   styleUrl: './prep-sheets.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '(document:keydown.escape)': 'close.emit()' }
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class PrepSheetsComponent {
   // 1. INJECTED
@@ -186,10 +187,6 @@ export class PrepSheetsComponent {
         context: { err }
       })
     }
-  }
-
-  protected onOverlayClick(ev: MouseEvent): void {
-    if (ev.target === ev.currentTarget) this.close.emit()
   }
 
   /** One named `@page` per printed group, its footer "page X of Y · group" from the dictionary text. */

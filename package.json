@@ -50,7 +50,9 @@
     "@angular/router": "^19.2.21",
     "@angular/service-worker": "^19.2.21",
     "exceljs": "^4.4.0",
+    "ics": "3.12.1",
     "lucide-angular": "^0.563.0",
+    "qrcode": "1.5.4",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0",
     "zod": "4.6.5",
@@ -81,6 +83,7 @@
     "knip": "^6.35.1",
     "lint-staged": "^17.0.8",
     "mongodb-mcp-server": "3.2.2",
+    "picomatch": "4.0.7",
     "prettier": "^3.9.5",
     "typescript": "~5.7.2",
     "typescript-eslint": "^8.63.0"

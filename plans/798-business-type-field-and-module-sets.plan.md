@@ -18,8 +18,8 @@ What the code already does (checked):
 ## Goals & Success Criteria
 **Primary:** a business can carry a type (private chef, catering, restaurant, combined); the type is stored at signup, changeable by the owner and the admin, and never changes modules by itself; the admin can still remove any module at any time.
 
-- [auto] `cd server && npx vitest run test/business-kind.test.js` → all tests pass: signup with a type stores the type and NO `modules` (the business reads as the default four); signup with no type stores neither; an invalid type is 400 `INVALID_BUSINESS_KIND` and creates no user; the owner PUT stores the type, leaves `modules` untouched and lists the modules the type would add; a hand-switched business keeps its modules after the PUT; a consultant and staff get 403; the admin PUT stores the type, writes a history row, and leaves `modules` untouched; the admin removes `frontdesk` from a business, then a later owner type change and a later admin type-only change leave `frontdesk` off; a business with no type reads as before.
-- [auto] `cd server && npx vitest run test/modules-schema.test.js` → all tests pass, including the type table (every list holds real module keys, `combined` is the union of the other three, no list holds `consultant_diag`, the private chef list equals `DEFAULT_MODULES`).
+- [auto] `cd server && npx vitest run server/test/business-kind.test.js` → all tests pass: signup with a type stores the type and NO `modules` (the business reads as the default four); signup with no type stores neither; an invalid type is 400 `INVALID_BUSINESS_KIND` and creates no user; the owner PUT stores the type, leaves `modules` untouched and lists the modules the type would add; a hand-switched business keeps its modules after the PUT; a consultant and staff get 403; the admin PUT stores the type, writes a history row, and leaves `modules` untouched; the admin removes `frontdesk` from a business, then a later owner type change and a later admin type-only change leave `frontdesk` off; a business with no type reads as before.
+- [auto] `cd server && npx vitest run server/test/modules-schema.test.js` → all tests pass, including the type table (every list holds real module keys, `combined` is the union of the other three, no list holds `consultant_diag`, the private chef list equals `DEFAULT_MODULES`).
 - [auto] `pnpm run test:server` → exit 0.
 - [auto] `pnpm run build` → exit 0.
 - [auto] `node scripts/log-query.mjs --since=plan-start --level=error` → no entries.
@@ -47,6 +47,8 @@ server/test/business-kind.test.js
 server/test/modules-schema.test.js
 server/test/**
 server/breadcrumbs.md
+docs/brain/component-families.md
+docs/brain/inventory.md
 ```
 
 ## Read Scope
@@ -108,7 +110,10 @@ by symbol (do not re-run the whole reality check from scratch) and print one lin
 | `menu_design` | designed printable menus | no | yes | no | yes |
 | `dish_analysis` | the standing menu and monthly dish sales | no | no | yes | yes |
 | `monthly_plan` | monthly plan against targets | no | yes | yes | yes |
+| `tables` | floor plan, tables and table bookings | no | no | yes | yes |
 | `consultant_diag` | consultant diagnosis | never | never | never | never |
+
+The `tables` row was added by the Human, 2026-12-03 ("tables: restaurant, combined"): the module arrived with the restaurant merge (#720) after the table was confirmed.
 
 - [ ] Signup stores the type only. A new account always gets the default modules (no `modules` field is written), whatever type it picks. An invalid type is 400 `INVALID_BUSINESS_KIND` before any write.
 - [ ] Owner: `PUT /api/v1/business/kind` stores the type for the caller's own business; owner only (consultant and staff 403); never writes `modules`; the reply lists `missingModules`, the modules of the type the business does not have.
@@ -128,7 +133,7 @@ by symbol (do not re-run the whole reality check from scratch) and print one lin
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Define the four business types and the module set each one has — in `modules-pure.ts` add `BUSINESS_KINDS`, `BusinessKind`, `MODULES_OF_KIND` (table above; `combined` is the union in `MODULE_KEYS` order), `modulesForKind(kind)` and `businessKindOf(business)` (the stored value if it is one of the four, else `null`). In `modules.ts` add `businessKindSchema` and an optional `businessKind` on `platformUpdateSchema` and its "at least one" refine. In `business.schema.ts` add `businessKind: businessKindSchema.optional()` and `businessKindInputSchema = z.strictObject({ kind: businessKindSchema })`. Extend `modules-schema.test.js` with the table checks — `shared/schemas/modules-pure.ts`, `shared/schemas/modules.ts`, `shared/schemas/entities/business.schema.ts`, `server/test/modules-schema.test.js`
+- [ ] A1: Define the four business types and the module set each one has — in `modules-pure.ts` add `BUSINESS_KINDS`, `BusinessKind`, `MODULES_OF_KIND` (table above; `combined` is the union in `MODULE_KEYS` order), `modulesForKind(kind)` and `businessKindOf(business)` (the stored value if it is one of the four, else `null`). In `modules.ts` add `businessKindSchema` and an optional `businessKind` on `platformUpdateSchema` and its "at least one" refine. In `business.schema.ts` add `businessKind: businessKindSchema.optional()` and `businessKindInputSchema = z.strictObject({ kind: businessKindSchema })`. Extend `server/test/modules-schema.test.js` with the table checks — `shared/schemas/modules-pure.ts`, `shared/schemas/modules.ts`, `shared/schemas/entities/business.schema.ts`, `server/test/modules-schema.test.js`
 - [ ] A2: Store the chosen type when an account is created, and never grant modules by it — `createBusinessFor(user, { name, businessKind, masterVersion })` adds `businessKind` to the document only when given and writes no `modules`. In `auth.js` touch only the `POST /signup` handler (its body read and its `createBusinessFor` call; plan 788 edits the login block and plan 789 another block, so leave those alone): read `businessKind`, answer 400 `INVALID_BUSINESS_KIND` for a value outside the four before any write, pass it on. — `server/services/business.js`, `server/routes/auth.js`
 - [ ] A3: Let the owner change the type without touching modules — add `setBusinessKind(id, kind)` to the service and `PUT /api/v1/business/kind`: `verifyToken`, `assertCan(req, res, 'editSettings', { type: 'businesses' })`, body checked with `businessKindInputSchema` (400 with issues), writes only `businessKind` on `req.user.businessId`, 404 when the business is missing, replies `{ businessKind, missingModules }` (`modulesForKind(kind)` minus `modulesOf(business)`). Logs `business.kind.saved` / `business.kind.failed`. — `server/services/business.js`, `server/routes/business.js`
 - [ ] A4: Let the admin see and set the type, with the change in the history — add `businessKind: 1` to the list projection and `businessKind: businessKindOf(b)` to each row in `admin.js`; the platform PUT accepts `businessKind`, `$set`s it, adds `'businessKind'` to `changed` and to `platformChangesOf` (strings, empty for none) and does not touch `modules`; leave the `modules` handling as it is. — `server/routes/admin.js`

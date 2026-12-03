@@ -32,8 +32,8 @@ This plan is the server side and the team screen. The page the emailed link open
 cancel), the server can accept the invitation and sign the person in, and removing a person ends every refresh session
 at once.
 
-- [auto] `cd server && npx vitest run test/team-invites.test.js` → all tests pass (invite create/resend/cancel, accept, single use, expiry, wrong role 403, removal ends refresh, logout-all ends refresh)
-- [auto] `cd server && npx vitest run test/business-team.test.js` → all tests pass (the owner-sets-password path is unchanged)
+- [auto] `cd server && npx vitest run server/test/team-invites.test.js` → all tests pass (invite create/resend/cancel, accept, single use, expiry, wrong role 403, removal ends refresh, logout-all ends refresh)
+- [auto] `cd server && npx vitest run server/test/business-team.test.js` → all tests pass (the owner-sets-password path is unchanged)
 - [auto] `pnpm run test:ci` → exits 0, no `FAILED` line
 - [auto] `pnpm run build` → exits 0
 - [auto] `node scripts/log-query.mjs --since=plan-start --level=error` → no entries
@@ -64,6 +64,7 @@ server/services/team-invites.js
 server/routes/business.js
 server/routes/auth.js
 server/test/team-invites.test.js
+server/test/business-team.test.js
 test/team-invites.test.js
 server/breadcrumbs.md
 src/app/pages/settings/services/team.service.ts
@@ -74,6 +75,8 @@ src/app/core/services/user.service.ts
 src/app/core/services/user.service.spec.ts
 public/assets/data/dictionary.json
 e2e/ui/791-1.spec.ts
+docs/brain/component-families.md
+docs/brain/inventory.md
 ```
 
 (16 lines, 15 real files — `test/team-invites.test.js` is the same test file as `server/test/team-invites.test.js`, listed

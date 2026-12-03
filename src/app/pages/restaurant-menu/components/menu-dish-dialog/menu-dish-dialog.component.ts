@@ -18,6 +18,7 @@ import { ModalShellComponent } from 'src/app/shared/modal-shell/modal-shell.comp
 import { FormFieldComponent } from 'src/app/shared/form-field/form-field.component'
 import { CustomSelectComponent } from 'src/app/shared/custom-select/custom-select.component'
 import { SearchComboboxComponent, type SearchPick } from 'src/app/shared/search-combobox/search-combobox.component'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 
 const NAME_MAX = 120
 const NOTE_MAX = 200
@@ -28,6 +29,7 @@ const NO_COURSE_VALUE = ''
   selector: 'app-menu-dish-dialog',
   standalone: true,
   imports: [
+    TooltipDirective,
     FormsModule,
     LucideAngularModule,
     NumberBoxDirective,

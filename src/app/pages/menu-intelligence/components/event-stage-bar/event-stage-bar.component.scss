@@ -23,17 +23,27 @@
 
     inline-size: max-content;
     scroll-snap-align: none;
+  }
+}
 
-    /* Only the chips are snap targets, like the metadata chips. */
-    > button {
-      scroll-snap-align: center;
-    }
+/* The stage tabs are shared tab chips (plan 717); these state rules sit outside the layer so they beat the
+   unlayered chip engine. */
+.stage-tab {
+  scroll-snap-align: center;
 
-    /* A locked stage keeps its click (it says why) but reads as unavailable. */
-    > button.is-locked:not(.active) {
-      opacity: 0.6;
-      cursor: default;
-    }
+  &.is-past:not([aria-current]) {
+    background: var(--color-primary-soft);
+  }
+
+  &.is-locked:not([aria-current]) {
+    border-color: var(--border-strong);
+
+    color: var(--color-text-muted);
+    cursor: default;
+  }
+
+  &.stage-lost {
+    margin-inline-start: auto;
   }
 }
 
@@ -58,12 +68,6 @@
     gap: var(--space-2);
   }
 
-  .client-row-empty {
-    color: var(--color-text-muted);
-    font-size: var(--fs-sm);
-    opacity: 0.6;
-  }
-
   .client-picker {
     min-inline-size: 0;
     padding: var(--space-2) var(--space-3);
@@ -78,15 +82,6 @@
     display: inline-flex;
     align-items: center;
     gap: var(--space-1);
-
-    padding: 0;
-
-    border: 0;
-
-    background: transparent;
-    color: var(--color-text-secondary);
-    font-size: var(--fs-sm);
-    cursor: pointer;
   }
 
   .stage-link-icon {

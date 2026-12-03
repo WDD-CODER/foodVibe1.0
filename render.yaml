@@ -25,6 +25,9 @@ services:
         sync: false
       - key: MONGO_URI
         sync: false
+      # Plan 794: set by hand in the dashboard, same value as the GitHub secret MONITOR_TOKEN (32+ characters).
+      - key: MONITOR_TOKEN
+        sync: false
       # Server logs are one JSON line each (pino, Plan 383); level defaults to `info` in
       # production. The `data.query.perf` doc-count/byte-count/Mongo-timing event in
       # server/routes/generic.js is `debug` — it costs real CPU on this 0.1-shared-CPU tier,

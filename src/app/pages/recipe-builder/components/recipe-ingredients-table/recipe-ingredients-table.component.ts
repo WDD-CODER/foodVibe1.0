@@ -32,6 +32,7 @@ import { ProductDataService } from '@services/product-data.service'
 import type { Product } from '@models/product.model'
 import { getProductValidationStatus } from 'src/app/core/utils/product-validation.util'
 import { getEffectivePrice } from '@utils/product-source.util'
+import { chooseSupplier } from 'src/app/core/engine/supplier-choice'
 import { optionRateInBase } from '@utils/purchase-option-rate.util'
 import { UnitRegistryService } from '@services/unit-registry.service'
 import { quantityIncrement, quantityDecrement, QuantityStepOptions } from 'src/app/core/utils/quantity-step.util'
@@ -61,6 +62,7 @@ import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.direct
 import { PermissionService } from '@services/permission.service'
 import { SupplierPickerComponent } from 'src/app/shared/supplier-picker/supplier-picker.component'
 import { PHONE_QUERY } from '@utils/breakpoints'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 
 /**
  * Phones get the modal quick-edit instead of the inline accordion — portrait (≤767px) and,
@@ -77,6 +79,7 @@ const POPUP_SELECTOR = 'app-modal-shell, .c-modal-overlay'
   selector: 'app-recipe-ingredients-table',
   standalone: true,
   imports: [
+    TooltipDirective,
     NumberBoxDirective,
     StepHoldDirective,
     CommonModule,
@@ -230,6 +233,13 @@ export class RecipeIngredientsTableComponent {
     return this.kitchenStateService.products_().find((p) => p._id === refId) ?? null
   }
 
+  /** Plan 805: true when the row's price is an average of suppliers (no single supplier chosen on the row). */
+  protected isAveragePrice(group: FormGroup): boolean {
+    if (group.get('item_type')?.value !== 'product') return false
+    const product = this.getProductForGroup(group)
+    return !!product && chooseSupplier(product, group.get('supplierId')?.value as string | null).basis === 'average'
+  }
+
   /** Plan 536: only the owner may change which supplier a line is bought from. */
   protected canPickSupplier_(): boolean {
     return this.permission_.can('editMoney', { type: 'recipes' })
@@ -256,6 +266,7 @@ export class RecipeIngredientsTableComponent {
       void this.quickEditModalService.open({
         product,
         tier,
+        supplierId: (group.get('supplierId')?.value as string | null) ?? null,
         openFullEdit: () => this.editProduct.emit(product._id)
       })
     } else {

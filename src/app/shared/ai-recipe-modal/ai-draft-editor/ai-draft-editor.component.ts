@@ -1,3 +1,4 @@
+import { ScrollIndicatorsDirective } from 'src/app/core/directives/scroll-indicators.directive'
 // src/app/shared/ai-recipe-modal/ai-draft-editor/ai-draft-editor.component.ts
 import { TextareaAutoGrowDirective } from 'src/app/core/directives/textarea-auto-grow.directive'
 import {
@@ -24,6 +25,7 @@ import { CdkDragDrop, moveItemInArray, CdkDrag, CdkDropList, CdkDragHandle } fro
 import { SelectOnFocusDirective } from '@directives/select-on-focus.directive'
 import { NumberBoxDirective } from '@directives/number-box.directive'
 import { ReorderKeysDirective } from 'src/app/core/directives/reorder-keys.directive'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 
 export interface DraftIngredient {
   id: number
@@ -44,6 +46,8 @@ export interface DraftWorkflowItem {
   selector: 'app-ai-draft-editor',
   standalone: true,
   imports: [
+    ScrollIndicatorsDirective,
+    TooltipDirective,
     TextareaAutoGrowDirective,
     NumberBoxDirective,
     SelectOnFocusDirective,

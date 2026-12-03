@@ -12,8 +12,9 @@ import type {
   RawLine,
   RawLineStatus
 } from './event-plan.types'
+import { PRICE_CHOICE_FROM } from '@models/menu-event.model'
 import { roundPortions } from './rounding'
-import { chooseSupplier } from './supplier-choice'
+import { cheapestSupplier, chooseSupplier } from './supplier-choice'
 import { normalizeUnit, toBase, toYield } from './units'
 
 /** One ingredient row's amount, before it is merged into a raw line. */
@@ -27,7 +28,7 @@ interface Contribution {
   status: RawLineStatus
   /** The recipe whose ingredient row this came from. */
   recipeId: string
-  /** Plan 536: the supplier the recipes buy this from (the line's choice, else the cheapest); null = none. */
+  /** Plan 536/805: the supplier the recipe line picked; null = none picked (the average). */
   recipeSupplierId: string | null
 }
 
@@ -51,6 +52,8 @@ interface Price {
   recipeSupplierId: string | null
   /** Plan 536: set when the event moved this item from that supplier. */
   movedFrom: string | null
+  /** Plan 805: the supplier the recipe line picked (null = none, so the average); never the cheapest order supplier. */
+  chosen?: string | null
 }
 
 interface ItemContext {
@@ -85,11 +88,14 @@ export function computeEventPlan(input: EventPlanInput): EventPlan {
     const cacheKey = `${product._id}|${chosenSupplierId ?? ''}`
     const cached = priceCache.get(cacheKey)
     if (cached) return cached
+    // Plan 805: the cost is the one price rule (the average unless a supplier is chosen); the order still goes to
+    // the chosen supplier, else the cheapest one (orders keep ordering from the cheapest).
     const choice = chooseSupplier(product, chosenSupplierId)
+    const orderSupplierId = choice.supplierId ?? cheapestSupplier(product)?.supplierId ?? null
     let price: Price = {
-      supplierId: choice.supplierId,
+      supplierId: orderSupplierId,
       perBase: choice.pricePerBaseUnit,
-      recipeSupplierId: choice.supplierId,
+      recipeSupplierId: orderSupplierId,
       movedFrom: null
     }
     if (price.perBase == null) {
@@ -118,8 +124,36 @@ export function computeEventPlan(input: EventPlanInput): EventPlan {
         }
       }
     }
-    priceCache.set(cacheKey, price)
-    return price
+    // Plan 805: the event's price choice for this product («ממוצע» is the default = no entry). A regular move above wins.
+    if (!price.movedFrom) {
+      const pick = moves.find((m) => m.productId === product._id && m.fromSupplierId === PRICE_CHOICE_FROM)
+      const target = pick
+        ? (product.sources ?? []).find((src) => src.supplierId === pick.toSupplierId && src.price > 0)
+        : null
+      if (pick && pick.toSupplierId === PRICE_CHOICE_FROM) {
+        // Plan 815: a stored average choice (from 811) reads as no pick: the line orders at the cheapest supplier's price.
+        const cheapest = cheapestSupplier(product)
+        if (cheapest) {
+          price = {
+            supplierId: cheapest.supplierId,
+            perBase: cheapest.price,
+            recipeSupplierId: price.recipeSupplierId,
+            movedFrom: null
+          }
+        }
+      } else if (pick && target) {
+        price = {
+          supplierId: pick.toSupplierId,
+          perBase: target.price,
+          recipeSupplierId: price.recipeSupplierId,
+          movedFrom: null
+        }
+      }
+    }
+    // `chosen` is what the recipes pick (a supplier id, or null for the average); it is what a line is merged by.
+    const result: Price = { ...price, chosen: choice.basis === 'supplier' ? choice.supplierId : null }
+    priceCache.set(cacheKey, result)
+    return result
   }
 
   const wasteDivisor = (product: Product): number => (product.yieldFactor > 0 ? product.yieldFactor : 1)
@@ -196,7 +230,7 @@ export function computeEventPlan(input: EventPlanInput): EventPlan {
           recipeSupplierId: null
         })
       } else {
-        const recipeSupplierId = priceOf(product, ing.supplierId).recipeSupplierId
+        const recipeSupplierId = priceOf(product, ing.supplierId).chosen ?? null
         ctx.contributions.push({
           key: `${product._id}|${recipeSupplierId ?? ''}`,
           productId: product._id,

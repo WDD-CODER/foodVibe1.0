@@ -117,8 +117,8 @@ async function eraseLearnedData(db, businessId) {
 
 /**
  * Plan 619/639 (C-LEARN): removes the server-only records of a business that is being deleted. `business` is the
- * `businesses` document read before the delete. Always: its stored files, price history, own name memory and access
- * grants. Every business alike: the shared supplier brain and promoted examples stay, drafts are reduced to numbers.
+ * `businesses` document read before the delete. Always: its stored files, price history, own name memory, access
+ * grants, table holds, conversations and messages (plan 662), assistant runs (plan 752). Every business alike: the shared supplier brain and promoted examples stay, drafts are reduced to numbers.
  * To erase what was learned, call `eraseLearnedData` first. Returns counts; never logs content.
  */
 async function deleteBusinessServerData(db, business, log) {
@@ -129,7 +129,12 @@ async function deleteBusinessServerData(db, business, log) {
     if (!(await deleteStoredFile(file))) filesLeft += 1
   }
   const counts = { files: files.length, filesLeft }
-  for (const name of ['storedFiles', 'priceHistory', 'invoiceAliases', 'businessAccess', 'monthPlans']) {
+  // Plan 662 (C-REGISTRY-R): the Restaurant program's server-only collections. Its two readable types are in
+  // ALL_USER_ENTITY_TYPES, which the admin delete route clears.
+  const serverOnly = [
+    'storedFiles', 'priceHistory', 'invoiceAliases', 'businessAccess', 'tableHolds', 'conversations', 'messages', 'assistantRuns', 'monthPlans',
+  ]
+  for (const name of serverOnly) {
     counts[name] = (await db.collection(name).deleteMany({ businessId })).deletedCount
   }
   if (filesLeft > 0) log?.warn?.({ event: 'business.delete.files_left', businessId, count: filesLeft })

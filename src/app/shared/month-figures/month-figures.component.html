@@ -4,7 +4,7 @@
     <span
       class="c-chip c-chip--tag"
       data-testid="mf-badge"
-      [attr.title]="missingLine_() || null"
+      [appTooltip]="missingLine_() || null"
       [attr.aria-describedby]="missingLine_() ? idPrefix + '-missing' : null"
       >{{ badge_() }}</span
     >
@@ -23,7 +23,7 @@
         <span
           class="mf__label"
           role="rowheader"
-          [attr.title]="row.ruleKey ? (row.ruleKey | translatePipe) : null"
+          [appTooltip]="row.ruleKey ? (row.ruleKey | translatePipe) : null"
           [attr.aria-label]="row.ruleKey ? (row.labelKey | translatePipe) + ': ' + (row.ruleKey | translatePipe) : null"
           >{{ row.labelKey | translatePipe }}</span
         >
@@ -50,7 +50,7 @@
               <span
                 class="c-chip c-chip--tag c-chip--amber"
                 data-testid="mf-partial"
-                [attr.title]="c.hint"
+                [appTooltip]="c.hint"
                 [attr.aria-describedby]="idPrefix + '-' + side + '-' + row.key"
                 >{{ 'mp_partial' | translatePipe }}</span
               >

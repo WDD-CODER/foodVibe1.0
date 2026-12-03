@@ -2,7 +2,6 @@
 :host ::ng-deep .ai-menu-modal-card {
   inline-size: min(640px, 94vw);
   max-block-size: 88dvh;
-  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 1rem;

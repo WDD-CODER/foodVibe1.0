@@ -4,9 +4,9 @@
 </p>
 } @else {
 <app-list-shell
+  appColumnCarouselGroup
   [isPanelOpen]="false"
-  [gridTemplate]="'minmax(8rem, 2fr) 1fr 7rem 7rem 9rem'"
-  [mobileGridTemplate]="'minmax(4rem, 2fr) 4.5rem 4.5rem 5.5rem'"
+  [columns]="columns"
   [dir]="'rtl'"
   [resultCount]="rows_().length"
 >
@@ -45,7 +45,7 @@
         class="c-btn-ghost c-btn-ghost--sm"
         data-testid="dish-sales-prev"
         [attr.aria-label]="'dish_sales_prev_month' | translatePipe"
-        [attr.title]="'dish_sales_prev_month' | translatePipe"
+        [appTooltip]="'dish_sales_prev_month' | translatePipe"
         (click)="goMonth(-1)"
       >
         <lucide-icon name="chevron-right" [size]="18"></lucide-icon>
@@ -57,7 +57,7 @@
         data-testid="dish-sales-next"
         [disabled]="isCurrentMonth_()"
         [attr.aria-label]="'dish_sales_next_month' | translatePipe"
-        [attr.title]="'dish_sales_next_month' | translatePipe"
+        [appTooltip]="'dish_sales_next_month' | translatePipe"
         (click)="goMonth(1)"
       >
         <lucide-icon name="chevron-left" [size]="18"></lucide-icon>
@@ -72,11 +72,19 @@
       <p class="ds-row__banner" data-testid="dish-sales-closed">{{ bannerText() }}</p>
       }
     </div>
-    <div class="c-grid-header-cell">{{ 'menu_dish_name' | translatePipe }}</div>
-    <div class="c-grid-header-cell ds-row__wide">{{ 'menu_dish_col_type' | translatePipe }}</div>
-    <div class="c-grid-header-cell">{{ 'dish_sales_sold' | translatePipe }}</div>
-    <div class="c-grid-header-cell">{{ 'dish_sales_returned' | translatePipe }}</div>
-    <div class="c-grid-header-cell"></div>
+    <div class="col-name c-grid-header-cell">{{ 'menu_dish_name' | translatePipe }}</div>
+    <app-column-carousel-header>
+      <div class="c-grid-header-cell" *appFallColumn="'type'; label: 'menu_dish_col_type'" role="presentation">
+        {{ 'menu_dish_col_type' | translatePipe }}
+      </div>
+      <div class="c-grid-header-cell" *appFallColumn="'sold'; label: 'dish_sales_sold'" role="presentation">
+        {{ 'dish_sales_sold' | translatePipe }}
+      </div>
+      <div class="c-grid-header-cell" *appFallColumn="'returned'; label: 'dish_sales_returned'" role="presentation">
+        {{ 'dish_sales_returned' | translatePipe }}
+      </div>
+      <div class="c-grid-header-cell" *appFallColumn="'reasons'; label: 'dish_sales_reasons'" role="presentation"></div>
+    </app-column-carousel-header>
   </ng-container>
 
   <ng-container shell-table-body>
@@ -98,36 +106,44 @@
     </div>
     } @else { @for (row of rows_(); track row.dish._id) {
     <div class="c-list-row" role="row" data-testid="dish-sales-row">
-      <div class="c-list-body-cell ds-row__cell ds-row__cell--name" role="cell" [attr.title]="row.dish.name">
+      <div class="col-name c-list-body-cell ds-row__cell ds-row__cell--name" role="cell" [appTooltip]="row.dish.name">
         <span class="ds-row__ellipsis">{{ row.dish.name }}</span>
         @if (row.removed) {
         <small class="ds-row__removed">{{ 'dish_sales_removed_dish' | translatePipe }}</small>
         }
       </div>
-      <div class="c-list-body-cell ds-row__cell ds-row__wide" role="cell">
-        <span class="ds-row__ellipsis">{{ courseLabel(row.dish) || '—' }}</span>
-      </div>
-      <div class="c-list-body-cell ds-row__cell" role="cell">
-        <!-- prettier-ignore -->
-        <div class="c-input-wrapper" appNumberBox><input type="number" inputmode="numeric" min="0" step="1" data-testid="dish-sales-sold" [attr.aria-label]="'dish_sales_sold' | translatePipe" [placeholder]="'dish_sales_not_entered' | translatePipe" [attr.title]="'dish_sales_not_entered_hint' | translatePipe" [disabled]="isClosed_()" [ngModel]="draftOf(row.dish._id).sold" (ngModelChange)="setNumber(row.dish._id, 'sold', $event)" /></div>
-      </div>
-      <div class="c-list-body-cell ds-row__cell" role="cell">
-        <!-- prettier-ignore -->
-        <div class="c-input-wrapper" appNumberBox><input type="number" inputmode="numeric" min="0" step="1" data-testid="dish-sales-returned" [attr.aria-label]="'dish_sales_returned' | translatePipe" [placeholder]="'dish_sales_not_entered' | translatePipe" [attr.title]="'dish_sales_not_entered_hint' | translatePipe" [disabled]="isClosed_()" [ngModel]="draftOf(row.dish._id).returned" (ngModelChange)="setNumber(row.dish._id, 'returned', $event)" /></div>
-      </div>
-      <div class="c-list-body-cell ds-row__cell" role="cell">
-        @if (canOpenReasons(row.dish._id)) {
-        <button
-          type="button"
-          class="c-btn-ghost--sm ds-row__reasons"
-          [class.ds-row__reasons--over]="given(row.dish._id) > (draftOf(row.dish._id).returned ?? 0)"
-          data-testid="dish-sales-reasons"
-          (click)="openReasons(row.dish._id)"
+      <app-column-carousel-cell>
+        <div class="c-list-body-cell ds-row__cell" *appFallColumn="'type'; label: 'menu_dish_col_type' | translatePipe">
+          <span class="ds-row__ellipsis">{{ courseLabel(row.dish) || '—' }}</span>
+        </div>
+        <div class="c-list-body-cell ds-row__cell" *appFallColumn="'sold'; label: 'dish_sales_sold' | translatePipe">
+          <!-- prettier-ignore -->
+          <div class="c-input-wrapper" appNumberBox><input type="number" inputmode="numeric" min="0" step="1" data-testid="dish-sales-sold" [attr.aria-label]="'dish_sales_sold' | translatePipe" [placeholder]="'dish_sales_not_entered' | translatePipe" [appTooltip]="'dish_sales_not_entered_hint' | translatePipe" [disabled]="isClosed_()" [ngModel]="draftOf(row.dish._id).sold" (ngModelChange)="setNumber(row.dish._id, 'sold', $event)" /></div>
+        </div>
+        <div
+          class="c-list-body-cell ds-row__cell"
+          *appFallColumn="'returned'; label: 'dish_sales_returned' | translatePipe"
         >
-          {{ reasonsText(row.dish._id) }}
-        </button>
-        }
-      </div>
+          <!-- prettier-ignore -->
+          <div class="c-input-wrapper" appNumberBox><input type="number" inputmode="numeric" min="0" step="1" data-testid="dish-sales-returned" [attr.aria-label]="'dish_sales_returned' | translatePipe" [placeholder]="'dish_sales_not_entered' | translatePipe" [appTooltip]="'dish_sales_not_entered_hint' | translatePipe" [disabled]="isClosed_()" [ngModel]="draftOf(row.dish._id).returned" (ngModelChange)="setNumber(row.dish._id, 'returned', $event)" /></div>
+        </div>
+        <div
+          class="c-list-body-cell ds-row__cell"
+          *appFallColumn="'reasons'; label: 'dish_sales_reasons' | translatePipe"
+        >
+          @if (canOpenReasons(row.dish._id)) {
+          <button
+            type="button"
+            class="c-btn-ghost--sm ds-row__reasons"
+            [class.ds-row__reasons--over]="given(row.dish._id) > (draftOf(row.dish._id).returned ?? 0)"
+            data-testid="dish-sales-reasons"
+            (click)="openReasons(row.dish._id)"
+          >
+            {{ reasonsText(row.dish._id) }}
+          </button>
+          }
+        </div>
+      </app-column-carousel-cell>
     </div>
     } @if (skipped_().length > 0) {
     <div class="ds-row__skipped" data-testid="dish-sales-skipped">

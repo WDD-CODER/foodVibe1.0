@@ -15,6 +15,7 @@ import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { LoaderComponent } from '../../loader/loader.component'
 import { BACKGROUND_MAX_EDGE, pictureFile } from '../menu-design-picture'
 import { menuDesignAiErrorKey } from './menu-design-ai-error'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 
 /** `menu`: the chef's own menu picture, whose look is kept (plan 773). `words`: a described look (plan 775). */
 type ChoiceKind = 'menu' | 'words'
@@ -39,7 +40,7 @@ let nextPanelId = 0
 @Component({
   selector: 'app-menu-design-ai-panel',
   standalone: true,
-  imports: [LucideAngularModule, TranslatePipe, TextareaAutoGrowDirective, LoaderComponent],
+  imports: [TooltipDirective, LucideAngularModule, TranslatePipe, TextareaAutoGrowDirective, LoaderComponent],
   templateUrl: './menu-design-ai-panel.component.html',
   styleUrl: './menu-design-ai-panel.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
