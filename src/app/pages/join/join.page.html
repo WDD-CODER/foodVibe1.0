@@ -79,7 +79,9 @@
     }
 
     <div class="c-form-actions">
-      <button type="submit" class="c-btn-primary" [disabled]="isSaving_()">{{ 'join_submit' | translatePipe }}</button>
+      <button type="submit" class="c-btn-primary" [appDisabledWhy]="isSaving_() ? ('why_busy' | translatePipe) : null">
+        {{ 'join_submit' | translatePipe }}
+      </button>
     </div>
   </form>
   } }

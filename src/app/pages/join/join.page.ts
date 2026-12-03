@@ -5,6 +5,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router'
 import { firstValueFrom } from 'rxjs'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { FormFieldComponent } from 'src/app/shared/form-field/form-field.component'
+import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 import { LoaderComponent } from 'src/app/shared/loader/loader.component'
 import { TermsModalComponent } from 'src/app/core/components/terms-modal/terms-modal.component'
 import { UserService } from '@services/user.service'
@@ -18,7 +19,15 @@ type JoinState = 'loading' | 'ready' | 'invalid' | 'expired' | 'failed'
 @Component({
   selector: 'app-join-page',
   standalone: true,
-  imports: [FormsModule, RouterLink, TranslatePipe, FormFieldComponent, LoaderComponent, TermsModalComponent],
+  imports: [
+    FormsModule,
+    RouterLink,
+    TranslatePipe,
+    FormFieldComponent,
+    LoaderComponent,
+    TermsModalComponent,
+    DisabledWhyDirective
+  ],
   templateUrl: './join.page.html',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
