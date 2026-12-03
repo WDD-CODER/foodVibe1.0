@@ -202,10 +202,13 @@
     min-width: 0;
   }
 
+  // Plan 824: a name cell is one line with an ellipsis (the cell's tooltip carries the full name).
   :host ::ng-deep .table-body .col-name {
     display: block;
 
-    overflow-wrap: break-word;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   // ─── CARDS LAYOUT (plan 453) — no pinned top; the body lays the projected cards out as a grid.
