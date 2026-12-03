@@ -14,8 +14,16 @@ import { SETTING_ROWS } from '../../assistant-settings.data'
 import { TOOLTIP_HOVER_DELAY_MS } from 'src/app/shared/tooltip/tooltip.directive'
 import { SettingsTableComponent } from './settings-table.component'
 
-/** Hovers a control as a mouse does and returns the text of the shared tooltip box once it has opened. */
+/**
+ * Hovers a control as a mouse does and returns the text of the shared tooltip box once it has opened.
+ * Every tooltip closes on a page scroll. The test window is phone-wide, so a press just before this has already
+ * opened the box by tap, and a page whose height changed sends its scroll event at the next frame. Let that frame pass
+ * first, so the scroll cannot close the box after the hover began (a hover opens nothing while a box is open). The
+ * layout is read first, so the new height is applied now and its scroll event goes out before the frame's callbacks.
+ */
 async function hoverTip(target: HTMLElement): Promise<string> {
+  target.getBoundingClientRect()
+  await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
   target.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }))
   await new Promise((resolve) => setTimeout(resolve, TOOLTIP_HOVER_DELAY_MS + 50))
   const text = document.body.querySelector('.c-tooltip')?.textContent ?? ''
