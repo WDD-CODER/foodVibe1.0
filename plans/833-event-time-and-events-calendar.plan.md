@@ -17,7 +17,7 @@ Facts found in the code (`origin/orch/pilot-w2`): `eventDate` is an ISO `yyyy-mm
 **Primary:** the chef sets a start and a serve time on an event, and opens one page that shows the month or the week of events in time order and flags days with two live events.
 
 - [auto] `cd server && npx vitest run test/event-time-schema.test.js` → all tests pass (the schema accepts `19:30` and an empty string, refuses `25:00` and `7:30`, and a saved event reads its times back).
-- [auto] `pnpm run test:ci` → exit 0, including the new `event-calendar.util.spec.ts`.
+- [auto] `pnpm run test:ci` → exit 0, including the new `src/app/pages/events-calendar/event-calendar.util.spec.ts`.
 - [auto] `pnpm run build` → exit 0
 - [auto] `pnpm run lint:icons` → exit 0
 - [auto] `node scripts/log-query.mjs --since=plan-start --level=error` → no entries
@@ -151,7 +151,7 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 
 ## Technical Considerations
 - Dependencies: `app-time-field`, `app-date-field` neighbours in the editor, `MenuEventDataService`, `menuEventsEnsureLoadedResolver`, `isActiveStage` and `stageLabelKey` (`event-stage-ui.util.ts`), `app-page-header`, `app-empty-state`, `app-loader`, the shared tooltip.
-- New files needed: `src/app/pages/events-calendar/events-calendar.page.{ts,html,scss}`, `event-calendar.util.ts`, `event-calendar.util.spec.ts`, `server/test/event-time-schema.test.js`, `e2e/ui/833-1.spec.ts`, `e2e/ui/833-2.spec.ts`.
+- New files needed: `src/app/pages/events-calendar/events-calendar.page.{ts,html,scss}`, `src/app/pages/events-calendar/event-calendar.util.ts`, `src/app/pages/events-calendar/event-calendar.util.spec.ts`, `server/test/event-time-schema.test.js`, `e2e/ui/833-1.spec.ts`, `e2e/ui/833-2.spec.ts`.
 - Model changes: `startTime?` and `serveTime?` on `MenuEvent` and the schema.
 - Backend / API: none new. The generic data API validates the two fields through the schema. `server/generated/schemas` is rebuilt by `pnpm run build:schemas` (done by `test:server`), never edited by hand.
 - Auth and validation: the calendar route needs login and the `events` module; the schema regex is the only validation; who may change an event's fields is unchanged (staff change only events they created).
