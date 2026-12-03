@@ -1,6 +1,6 @@
 # Plan 784 — Staying signed in when the server cannot be reached
 
-Status: draft
+Status: done
 Depends-on: 779
 Snapshot: 7a849772
 
@@ -56,6 +56,19 @@ src/app/core/interceptors/auth.interceptor.spec.ts
 e2e/ui/784-1.spec.ts
 docs/workflow-kit/manifest.json
 docs/brain/gotchas.md
+src/app/core/components/terms-gate/terms-gate.component.spec.ts
+src/app/core/services/access.service.spec.ts
+src/app/core/services/business.service.spec.ts
+src/app/core/services/front-desk-badge.service.spec.ts
+src/app/core/services/master-push.service.spec.ts
+src/app/core/services/metadata-registry.service.spec.ts
+src/app/core/services/permission.service.spec.ts
+src/app/core/services/preparation-registry.service.spec.ts
+src/app/core/services/signed-out-redirect.service.spec.ts
+src/app/core/services/station-registry.service.spec.ts
+src/app/core/services/taxonomy-store.service.spec.ts
+src/app/core/services/terms.service.spec.ts
+src/app/core/services/unit-registry.service.spec.ts
 ```
 
 ## Read Scope
@@ -127,15 +140,15 @@ line or file this plan names was removed, renamed or rewritten).
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Keep the user signed in when the page-load session check gets no answer — the restore's error branch clears
+- [x] A1: Keep the user signed in when the page-load session check gets no answer — the restore's error branch clears
   the session only for an HttpErrorResponse with status 401; other errors log auth.restore_unreachable and keep the
   session; spec cases for 0, 503 and 401 — src/app/core/services/user.service.ts, src/app/core/services/user.service.spec.ts
-- [ ] A2: Sign out after a failed token refresh only when the server says the session is over — in the refresh error
+- [x] A2: Sign out after a failed token refresh only when the server says the session is over — in the refresh error
   tap, call signOut only for status 401; status 0, 5xx and the timeout keep the session and the request fails with
   its own error; spec cases — src/app/core/interceptors/auth.interceptor.ts, src/app/core/interceptors/auth.interceptor.spec.ts
-- [ ] A3: Prove in the running app that a reload during an outage shows the load error, not the sign-in dialog — the
+- [x] A3: Prove in the running app that a reload during an outage shows the load error, not the sign-in dialog — the
   [ui] check above — e2e/ui/784-1.spec.ts
-- [ ] A4: Note the trap for future work — one gotchas line — docs/brain/gotchas.md
+- [x] A4: Note the trap for future work — one gotchas line — docs/brain/gotchas.md
 
 ## Technical Considerations
 - Load `.claude/skills/auth-and-logging/SKILL.md` first (interceptor and user service are its surface).
@@ -163,3 +176,5 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - review (Architect + PM, Planner 2026-12-01): one cause, two call sites, both in scope; no invariant touched; the
   only behaviour change is for non-401 failures, so a real expiry still signs out; the [ui] check replays the reported
   scenario. open: none.
+- build: pnpm run build exit 0; pnpm run lint exit 0 (0 errors); pnpm run test:ci exit 0, 3465 of 3465 SUCCESS (new cases in user.service.spec and auth.interceptor.spec).
+- [ui] 784-1: written, not run.

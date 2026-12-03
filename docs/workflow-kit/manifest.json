@@ -5039,6 +5039,14 @@
       "notes": "FoodVibe ADR 0035 (per-employee pay lines are the owner's alone; everyone else gets server-computed totals; INV-1 amended; plan 722)."
     },
     {
+      "path": "docs/brain/decisions/0036-price-is-the-average-unless-a-supplier-is-chosen.md",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "FoodVibe ADR 0036 (costing uses the average of the suppliers unless one is chosen; orders keep the cheapest; plan 805)."
+    },
+    {
       "path": "scripts/decision-log.mjs",
       "tier": "project",
       "action": "stay",
@@ -5756,6 +5764,26 @@
         "scripts/ci-scope-check.mjs"
       ],
       "notes": "Plan 497: node tests for scripts/ci-scope-check.mjs (in scope, out of scope, skipped branch)."
+    },
+    {
+      "path": "scripts/test/db-backup-actions.test.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [
+        ".github/workflows/db-backup.yml"
+      ],
+      "notes": "Plan 814: the backup workflow runs only actions/* steps and enables Corepack after setup-node."
+    },
+    {
+      "path": "scripts/test/uptime-workflow.test.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [
+        ".github/workflows/uptime.yml"
+      ],
+      "notes": "Plan 822: the uptime workflow has one hourly schedule, three jobs, a 26-hour backup-age check and only actions/* steps."
     },
     {
       "path": ".claude/agents/skill-judge.md",
@@ -6599,6 +6627,16 @@
         "scripts/lib/modal-guard.mjs"
       ],
       "notes": "Plan 720: fixture tests of the modal guard."
+    },
+    {
+      "path": "scripts/test/styleqa-colour-token.test.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [
+        "scripts/styleqa/probe.mjs"
+      ],
+      "notes": "Plan 817: the style QA probe compares computed colours with every resolved colour token (alpha included), and skips screen-reader-only text and the shapes inside one icon."
     },
     {
       "path": "scripts/test/style-720.test.mjs",

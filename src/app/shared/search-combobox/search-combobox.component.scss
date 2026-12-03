@@ -33,9 +33,11 @@
       color: var(--search-combobox-placeholder-color, var(--color-text-muted-light));
     }
 
-    &:focus {
+    &:focus,
+    &:focus-visible {
       border-color: var(--search-combobox-input-focus-border-color, transparent);
       box-shadow: var(--search-combobox-input-focus-shadow, none);
+      outline: none;
     }
   }
 

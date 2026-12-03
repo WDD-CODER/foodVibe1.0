@@ -6,6 +6,15 @@ import type { Business } from '@schemas/entities'
 import { BusinessService } from '@services/business.service'
 import { TranslationService } from '@services/translation.service'
 import { AiExamplesShareComponent } from './ai-examples-share.component'
+import { By } from '@angular/platform-browser'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
+
+/** The text the shared tooltip on this element carries (what the browser `title` used to hold). */
+function tipOf(fixture: ComponentFixture<unknown>, el: Element | null | undefined): string | null {
+  const found = fixture.debugElement.queryAll(By.directive(TooltipDirective)).find((d) => d.nativeElement === el)
+  const value = found?.injector.get(TooltipDirective).appTooltip()
+  return typeof value === 'string' ? value : null
+}
 
 describe('AiExamplesShareComponent (plan 618, 620)', () => {
   let fixture: ComponentFixture<AiExamplesShareComponent>
@@ -46,7 +55,7 @@ describe('AiExamplesShareComponent (plan 618, 620)', () => {
   })
 
   it('carries the tooltip as its title and has no input', () => {
-    expect(chip().getAttribute('title')).toBe('metadata_ai_private_tooltip')
+    expect(tipOf(fixture, chip())).toBe('metadata_ai_private_tooltip')
     expect(fixture.nativeElement.querySelector('input')).toBeNull()
   })
 })

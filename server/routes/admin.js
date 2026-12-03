@@ -16,7 +16,7 @@ const { monthTokensByBusiness, clearCapCache } = require('../services/ai-cap')
 const { frontDeskAdminUpdateSchema } = require('../generated/schemas/front-desk-admin.schema')
 const { aggregateAiUsage, scanTokensByBusiness } = require('../services/ai-usage')
 const { PRICES_AS_OF } = require('../constants/ai-prices')
-const { aiAllowanceUpdateSchema } = require('../generated/schemas/ai-allowance.schema')
+const { aiAllowanceUpdateSchema, imageAiUpdateSchema } = require('../generated/schemas/ai-allowance.schema')
 const { allowanceOf, businessAllowanceOf, scanAllowanceOf, monthOf } = require('../services/ai-allowance')
 
 const { frontDeskStats, parseRange } = require('../services/frontdesk-stats')
@@ -36,7 +36,7 @@ router.get('/users', verifyToken, requirePlatformAdmin, async (req, res) => {
   try {
     const users = await User.find(
       { _id: { $ne: '__master__' } },
-      '_id name email role businessId businessRole isPlatformAdmin aiAllowance aiCallsUsed'
+      '_id name email role businessId businessRole isPlatformAdmin aiAllowance aiCallsUsed imageAiEnabled'
     ).lean()
     const businessIds = [...new Set(users.map(u => u.businessId).filter(Boolean))]
     const businesses = businessIds.length
@@ -51,6 +51,7 @@ router.get('/users', verifyToken, requirePlatformAdmin, async (req, res) => {
       businessName: nameById.get(u.businessId) ?? null,
       aiAllowance: allowanceOf(u).allowance,
       aiCallsUsed: allowanceOf(u).used,
+      imageAiEnabled: u.imageAiEnabled === true,
     })))
   } catch (err) {
     req.log.error({ err, event: 'admin.users_list.failed' })
@@ -86,6 +87,37 @@ router.put('/users/:userId/ai-allowance', verifyToken, requirePlatformAdmin, asy
     return res.json({ ok: true, aiAllowance: now.allowance, aiCallsUsed: now.used })
   } catch (err) {
     req.log.error({ err, event: 'admin.ai_allowance.failed', userId })
+    return res.status(500).json({ error: 'Server error' })
+  }
+})
+
+// Plan 808: the platform admin turns paid AI pictures on or off for one user (missing = off).
+router.put('/users/:userId/image-ai', verifyToken, requirePlatformAdmin, async (req, res) => {
+  const parsed = imageAiUpdateSchema.safeParse(req.body ?? {})
+  if (!parsed.success) {
+    return res.status(400).json({
+      error: 'Validation failed',
+      issues: parsed.error.issues.map(i => ({ path: i.path.join('.'), code: i.code, message: i.message }))
+    })
+  }
+  const { userId } = req.params
+  const to = parsed.data.imageAiEnabled
+  try {
+    const target = await col('users').findOne({ _id: userId }, { projection: { imageAiEnabled: 1 } })
+    if (!target) return res.status(404).json({ error: 'User not found' })
+    const from = target.imageAiEnabled === true
+    const actor = actorOf(req)
+    const row = { at: Date.now(), by: actor.userId, byName: String(actor.name).slice(0, 80), from, to }
+    const updated = await col('users').findOneAndUpdate(
+      { _id: userId },
+      { $set: { imageAiEnabled: to }, $push: { imageAiHistory: { $each: [row], $slice: -20 } } },
+      { returnDocument: 'after', projection: { imageAiEnabled: 1 } }
+    )
+    if (!updated) return res.status(404).json({ error: 'User not found' })
+    req.log.info({ event: 'admin.image_ai.updated', userId, from, to })
+    return res.json({ ok: true, imageAiEnabled: updated.imageAiEnabled === true })
+  } catch (err) {
+    req.log.error({ err, event: 'admin.image_ai.failed', userId })
     return res.status(500).json({ error: 'Server error' })
   }
 })

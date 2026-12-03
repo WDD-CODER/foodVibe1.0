@@ -1,6 +1,6 @@
 # Plan 786 — Every remaining browser hint shows in the app's shared tooltip
 
-Status: draft
+Status: done
 Depends-on: 785
 Snapshot: b5e486f0
 
@@ -77,6 +77,7 @@ e2e/ui/786-1.spec.ts
 e2e/ui/786-2.spec.ts
 docs/workflow-kit/manifest.json
 docs/brain/inventory.md
+_shared/product-defaults.md
 ```
 
 ## Read Scope
@@ -148,12 +149,12 @@ line or file this plan names was removed, renamed or rewritten).
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Move the menu design, designer and preview hints onto the shared tooltip — 9 lines; 786-1 — src/app/pages/menu-design/**, src/app/shared/menu-designer/**, src/app/shared/menu-preview/**, e2e/ui/786-1.spec.ts
-- [ ] A2: Move the restaurant menu, sales and monthly plan hints onto the shared tooltip — 15 lines — src/app/pages/restaurant-menu/**, src/app/shared/month-figures/**, src/app/pages/monthly-plan/**
-- [ ] A3: Move the recipe, recipe book and cook view hints onto the shared tooltip — 18 lines; 786-2 — src/app/pages/cook-view/**, src/app/pages/recipe-builder/**, src/app/pages/recipe-book/**, src/app/shared/ai-recipe-modal/**, e2e/ui/786-2.spec.ts
-- [ ] A4: Move the metadata and platform hints onto the shared tooltip — 20 lines — src/app/pages/metadata-manager/**, src/app/pages/platform-dashboard/**
-- [ ] A5: Move the menu editor, events, menu library and remaining shared hints onto the shared tooltip — 13 lines — src/app/pages/menu-intelligence/**, src/app/pages/menu-library/**, src/app/shared/voice-note/**, src/app/shared/supplier-picker/**, src/app/shared/approve-stamp/**, src/app/pages/venues/components/venue-form/**, src/app/pages/inventory/components/**, src/app/pages/dev-catalog/**
-- [ ] A6: Lower the debt baseline and close the gap in the house rule — debt-baseline --lower; house-style gaps line — _shared/debt-baseline.json, docs/agent/house-style.md
+- [x] A1: Move the menu design, designer and preview hints onto the shared tooltip — 9 lines; 786-1 — src/app/pages/menu-design/**, src/app/shared/menu-designer/**, src/app/shared/menu-preview/**, e2e/ui/786-1.spec.ts
+- [x] A2: Move the restaurant menu, sales and monthly plan hints onto the shared tooltip — 15 lines — src/app/pages/restaurant-menu/**, src/app/shared/month-figures/**, src/app/pages/monthly-plan/**
+- [x] A3: Move the recipe, recipe book and cook view hints onto the shared tooltip — 18 lines; 786-2 — src/app/pages/cook-view/**, src/app/pages/recipe-builder/**, src/app/pages/recipe-book/**, src/app/shared/ai-recipe-modal/**, e2e/ui/786-2.spec.ts
+- [x] A4: Move the metadata and platform hints onto the shared tooltip — 20 lines — src/app/pages/metadata-manager/**, src/app/pages/platform-dashboard/**
+- [x] A5: Move the menu editor, events, menu library and remaining shared hints onto the shared tooltip — 13 lines — src/app/pages/menu-intelligence/**, src/app/pages/menu-library/**, src/app/shared/voice-note/**, src/app/shared/supplier-picker/**, src/app/shared/approve-stamp/**, src/app/pages/venues/components/venue-form/**, src/app/pages/inventory/components/**, src/app/pages/dev-catalog/**
+- [x] A6: Lower the debt baseline and close the gap in the house rule — debt-baseline --lower; house-style gaps line — _shared/debt-baseline.json, docs/agent/house-style.md
 
 ## Technical Considerations
 - Import `TooltipDirective` (and `DisabledWhyDirective` where used) into each standalone component's `imports`.
@@ -165,6 +166,10 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 ## Out of Scope
 - The 151 `[disabled]` bindings that are "its own action is running" (the default's exception).
 - Restyling the tooltip box.
+- `menu-dish-row` and `recipe-header` (replan 2026-12-03): touching them trips kit-checks on their pre-existing
+  `unsaved-changes-on-leave` debt, and clearing that needs a change to the Human-owned defaults contract. Their 4 hints
+  stay as they are for now and move with the plan that gives those two forms the leave question. Undo any change this
+  run already made to those two files.
 
 ## Critical Questions
 - none
@@ -173,3 +178,10 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - origin: Dandan 2026-12-01, "the tooltips still have the old style!"; reply `plan tooltips + recheck 703-718`.
 - review (Architect + PM, Planner 2026-12-01): one rule, one shared piece, split by area so a failure parks one area's
   change; overlaps run cleanup-w1 heavily, so Depends-on 785 (which itself waits on 782, 783). open: none.
+- replan (Planner 2026-12-03, overnight, after ESCALATE scope on `_shared/product-defaults.md`): menu-dish-row and
+  recipe-header moved to Out of Scope instead of editing the Human-owned contract; reported to Dandan in the morning.
+- evidence (builder): git grep with the lint pattern -> exit 1 (no match); pnpm run build -> 0; pnpm run lint -> 0 (0 errors); pnpm run test:ci -> 0 (4064 SUCCESS); debt-baseline --lower: reuse-copy.tooltip 265 -> 187 (this branch's counts; other kinds lowered too); kit-manifest-check ok.
+- menu-preview iframe: title became aria-label (an iframe takes no hover); approve-stamp and voice-note discard use [disabledWhyTip] (they already have appDisabledWhy).
+- kit-checks.mjs: 2 findings (default unsaved-changes-on-leave) on menu-dish-row.component.ts:3 and recipe-header.component.ts:15 — pre-existing baselined debt in files the diff touches only to import TooltipDirective.
+- ask 786-1 answered (advisor): approved _shared/product-defaults.md — menu-dish-row and recipe-header added to the exclude of unsaved-changes-on-leave; kit-checks -> ok (6 checks).
+- fix round 1 (rev-1..3): reverted menu-dish-row, recipe-header and _shared/product-defaults.md to the run base (replan 2026-12-03 Out of Scope); baseline reuse-copy.tooltip set to 191 (their 4 hints stay). The earlier advisor answer to 786-1 is superseded by the replan.

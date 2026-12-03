@@ -1,5 +1,6 @@
-# Keeps the live Render server awake (a ping every 5 minutes) and opens a GitHub issue when it is down
-# or logs many errors in an hour; the issue closes itself on the next green run. Do not delete as noise.
+# The keep-awake ping is Dandan's outside cron service (it only calls the health address; no GitHub token).
+# This workflow runs once an hour and checks health, the error count and the age of the newest backup.
+# It opens a GitHub issue when a check fails; the issue closes itself on the next green run. Do not delete as noise.
 # Settings the Human must make: repository variable LIVE_HEALTH_URL, repository secret MONITOR_TOKEN
 # (same value in Render), optional variables SLOW_SECONDS and ERROR_THRESHOLD. See docs/security-go-live.md.
 # The repository is public: print only status codes, timings and counts, never a response body or a token.
@@ -7,8 +8,7 @@ name: uptime
 
 on:
   schedule:
-    - cron: '2-57/5 * * * *'
-    - cron: '17 * * * *'
+    - cron: '11 * * * *'
   workflow_dispatch:
     inputs:
       error_threshold:
@@ -22,7 +22,6 @@ permissions:
 
 jobs:
   health:
-    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '2-57/5 * * * *'
     runs-on: ubuntu-latest
     timeout-minutes: 8
     env:
@@ -85,7 +84,6 @@ jobs:
           fi
 
   errors:
-    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '17 * * * *'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
@@ -162,4 +160,73 @@ jobs:
           n=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$ISSUE_TITLE\" in:title" --json number --jq '.[0].number // empty')
           if [ -n "$n" ]; then
             gh issue close "$n" --repo "$GITHUB_REPOSITORY" --comment "Recovered: the error count is back under the threshold. Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          fi
+
+  backup-age:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      BACKUP_REPO: ${{ vars.BACKUP_REPO }}
+      ISSUE_TITLE: 'Server alert: backup missing'
+    steps:
+      - name: Check backup age
+        id: check
+        env:
+          GH_TOKEN: ${{ secrets.BACKUP_REPO_TOKEN }}
+        run: |
+          set +x
+          if [ -z "$GH_TOKEN" ]; then
+            echo "BACKUP_REPO_TOKEN is not set (repository secret)"
+            echo "detail=BACKUP_REPO_TOKEN is not set" >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
+          if [ -z "$BACKUP_REPO" ]; then
+            echo "BACKUP_REPO is not set (repository variable)"
+            echo "detail=BACKUP_REPO is not set" >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
+          list="$RUNNER_TEMP/releases.json"
+          if ! gh release list --repo "$BACKUP_REPO" --limit 50 --json tagName,createdAt > "$list" 2>/dev/null; then
+            echo "could not list the backups"
+            echo "detail=could not list the backups" >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
+          tag=$(jq -r '[.[] | select(.tagName | startswith("daily-"))] | sort_by(.createdAt) | last | .tagName // empty' "$list")
+          created=$(jq -r '[.[] | select(.tagName | startswith("daily-"))] | sort_by(.createdAt) | last | .createdAt // empty' "$list")
+          if [ -z "$tag" ]; then
+            echo "no daily backup found"
+            echo "detail=no daily backup found" >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
+          hours=$(( ( $(date -u +%s) - $(date -u -d "$created" +%s) ) / 3600 ))
+          echo "newest backup ${tag}, ${hours} hours old"
+          if [ "$hours" -gt 26 ]; then
+            echo "detail=newest backup ${tag} is ${hours} hours old" >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
+
+      - name: Open or update the alert issue
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DETAIL: ${{ steps.check.outputs.detail }}
+        run: |
+          set +x
+          msg="Check \"backup-age\" failed: ${DETAIL:-unknown}. Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          n=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$ISSUE_TITLE\" in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$n" ]; then
+            gh issue comment "$n" --repo "$GITHUB_REPOSITORY" --body "$msg"
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$ISSUE_TITLE" --assignee "${{ github.repository_owner }}" --body "$msg"
+          fi
+
+      - name: Close the alert issue
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set +x
+          n=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$ISSUE_TITLE\" in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$n" ]; then
+            gh issue close "$n" --repo "$GITHUB_REPOSITORY" --comment "Recovered: a recent backup exists again. Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
           fi

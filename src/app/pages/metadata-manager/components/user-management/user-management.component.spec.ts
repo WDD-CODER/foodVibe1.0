@@ -50,7 +50,8 @@ describe('UserManagementComponent', () => {
       'getUsers',
       'deleteUser',
       'setAiAllowance',
-      'sendResetLink'
+      'sendResetLink',
+      'setImageAi'
     ])
     admin.getUsers.and.returnValue(of([MINE, OWNER, STAFF]))
     admin.sendResetLink.and.returnValue(of({ ok: true }))
@@ -239,6 +240,33 @@ describe('UserManagementComponent', () => {
       expect(saveOf(1).disabled).toBeFalse()
       saveOf(1).click()
       expect(admin.setAiAllowance).toHaveBeenCalledTimes(2)
+    })
+  })
+
+  describe('the picture switch on a row (plan 808)', () => {
+    const chipOf = (i: number) => {
+      const rows = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('[data-testid="user-card"]')
+      return rows[i].querySelector<HTMLButtonElement>('[data-testid="image-ai-toggle"]')!
+    }
+
+    it('shows off, flips to on when pressed and shows the saved toast', () => {
+      admin.setImageAi.and.returnValue(of({ ok: true, imageAiEnabled: true }))
+      expect(chipOf(1).textContent).toContain('admin_image_ai_off')
+      expect(chipOf(1).getAttribute('aria-pressed')).toBe('false')
+      chipOf(1).click()
+      fixture.detectChanges()
+      expect(admin.setImageAi).toHaveBeenCalledOnceWith('o1', true)
+      expect(chipOf(1).textContent).toContain('admin_image_ai_on')
+      expect(chipOf(1).getAttribute('aria-pressed')).toBe('true')
+      expect(msg.onSetSuccessMsg).toHaveBeenCalledWith('settings_saved')
+    })
+
+    it('goes back and shows the server error when the save fails', () => {
+      admin.setImageAi.and.returnValue(throwError(() => new Error('down')))
+      chipOf(1).click()
+      fixture.detectChanges()
+      expect(msg.onSetErrorMsg).toHaveBeenCalledWith('server_error')
+      expect(chipOf(1).textContent).toContain('admin_image_ai_off')
     })
   })
 

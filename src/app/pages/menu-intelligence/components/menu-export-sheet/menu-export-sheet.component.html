@@ -1,7 +1,8 @@
 <div class="mes-backdrop" [class.is-open]="open()" (click)="close.emit()" aria-hidden="true"></div>
 
 <section
-  class="mes-sheet"
+  class="mes-sheet c-scroll-area"
+  appScrollIndicators
   [class.is-open]="open()"
   [attr.aria-hidden]="open() ? null : 'true'"
   [attr.inert]="open() ? null : ''"

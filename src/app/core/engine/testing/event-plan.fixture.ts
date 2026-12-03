@@ -150,7 +150,7 @@ export function buildFixtureInput(): EventPlanInput {
     yieldAmount: 10,
     yieldUnit: 'portion',
     ingredients: [
-      productIng(FIXTURE_IDS.tomato, 500, 'gram', 'עגבנייה'),
+      { ...productIng(FIXTURE_IDS.tomato, 500, 'gram', 'עגבנייה'), supplierId: FIXTURE_IDS.supplierB },
       recipeIng(FIXTURE_IDS.sauce, 200, 'gram', 'רוטב')
     ]
   })
@@ -171,7 +171,7 @@ export function buildFixtureInput(): EventPlanInput {
     recipeType: 'dish',
     yieldAmount: 5,
     yieldUnit: 'portion',
-    ingredients: [productIng(FIXTURE_IDS.tomato, 1, 'kg', 'עגבנייה')]
+    ingredients: [{ ...productIng(FIXTURE_IDS.tomato, 1, 'kg', 'עגבנייה'), supplierId: FIXTURE_IDS.supplierB }]
   })
 
   const event = makeEvent([

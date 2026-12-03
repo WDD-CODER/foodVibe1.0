@@ -25,6 +25,7 @@ import {
   type LogisticsPhase
 } from '@schemas/entities'
 import type { EnvironmentType } from '@models/venue.model'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 
 /** What the add form holds until it is submitted. */
 export interface LogisticsItemDraft {
@@ -70,6 +71,7 @@ const PHASE_TAB_KEY: Record<LogisticsPhase, string> = {
   selector: 'app-logistics-item-manager',
   standalone: true,
   imports: [
+    TooltipDirective,
     FormsModule,
     LucideAngularModule,
     TranslatePipe,

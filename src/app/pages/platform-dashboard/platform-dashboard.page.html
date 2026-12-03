@@ -286,7 +286,7 @@
           >
             <th scope="row">{{ row.label ?? row.key }}</th>
             <td class="ai-num">{{ row.calls }}</td>
-            <td class="ai-num" [attr.title]="failureTitle(row)">{{ row.failedCalls }}</td>
+            <td class="ai-num" [appTooltip]="failureTitle(row)">{{ row.failedCalls }}</td>
             <td class="ai-num">{{ row.totalTokens }}</td>
             <td class="ai-num">{{ cost(row.estCostUsd) }}</td>
           </tr>
@@ -294,7 +294,7 @@
           <tr class="ai-drill-row">
             <th scope="row">{{ "ai_feature_" + feature.key | translatePipe }}</th>
             <td class="ai-num">{{ feature.calls }}</td>
-            <td class="ai-num" [attr.title]="failureTitle(feature)">{{ feature.failedCalls }}</td>
+            <td class="ai-num" [appTooltip]="failureTitle(feature)">{{ feature.failedCalls }}</td>
             <td class="ai-num">{{ feature.totalTokens }}</td>
             <td class="ai-num">{{ cost(feature.estCostUsd) }}</td>
           </tr>

@@ -200,7 +200,7 @@
             </span>
             <span class="name-text">
               @if (isLowStock(row.product)) {
-                <span class="low-stock-badge" [attr.title]="'low_stock' | translatePipe">{{
+                <span class="low-stock-badge" [appTooltip]="'low_stock' | translatePipe">{{
                   'low_stock' | translatePipe
                 }}</span>
               }

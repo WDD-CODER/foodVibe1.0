@@ -23,7 +23,7 @@
     }
 
     @if (closing_(); as closing) {
-      <div class="closing-body" [class.no-money]="!canMoney_()">
+      <div class="closing-body c-scroll-area" appScrollIndicators [class.no-money]="!canMoney_()">
         <div class="rows-head" aria-hidden="true">
           <span>{{ 'supplier' | translatePipe }}</span>
           @if (canMoney_()) {
@@ -118,7 +118,7 @@
                   class="photo-add c-icon-btn"
                   [class.is-busy]="isUploading(view.key)"
                   [attr.aria-label]="'closing_add_photo' | translatePipe"
-                  [attr.title]="'closing_add_photo' | translatePipe"
+                  [appTooltip]="'closing_add_photo' | translatePipe"
                 >
                   <lucide-icon name="camera" [size]="18"></lucide-icon>
                   <input
@@ -241,7 +241,7 @@
         </footer>
       }
     } @else {
-      <div class="closing-body">
+      <div class="closing-body c-scroll-area" appScrollIndicators>
         <p class="no-plan">{{ 'closing_no_plan' | translatePipe }}</p>
         @if (canMoney_() && !locked_()) {
           <button type="button" class="c-btn-primary" [disabled]="isBusy_()" (click)="refreshPlan()">

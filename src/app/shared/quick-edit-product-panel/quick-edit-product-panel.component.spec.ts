@@ -138,17 +138,19 @@ describe('QuickEditProductPanelComponent suppliers (plan 787)', () => {
   ])
   let updateProduct: jasmine.Spy
   let openAddSupplier: jasmine.Spy
+  let confirmOpen: jasmine.Spy
   let fixture: ComponentFixture<QuickEditProductPanelComponent>
 
   beforeEach(async () => {
     updateProduct = jasmine.createSpy('updateProduct').and.resolveTo()
     openAddSupplier = jasmine.createSpy('open').and.resolveTo(null)
+    confirmOpen = jasmine.createSpy('confirmOpen').and.resolveTo(true)
     await TestBed.configureTestingModule({
       imports: [QuickEditProductPanelComponent, LucideAngularModule.pick(TEST_LUCIDE_ICONS)],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        { provide: ConfirmModalService, useValue: {} },
+        { provide: ConfirmModalService, useValue: { open: confirmOpen } },
         { provide: ProductDataService, useValue: { updateProduct } },
         { provide: TranslationService, useValue: { translate: (k: string) => k, resolveUnit: (k: string) => k } },
         { provide: UserMsgService, useValue: { onSetSuccessMsg: () => {} } },
@@ -194,8 +196,15 @@ describe('QuickEditProductPanelComponent suppliers (plan 787)', () => {
   const priceBox = (): HTMLInputElement => root().querySelector<HTMLInputElement>('#qep-price')!
 
   async function typePrice(value: string): Promise<void> {
+    priceBox().dispatchEvent(new Event('focus'))
     priceBox().value = value
     priceBox().dispatchEvent(new Event('input'))
+    await settle()
+  }
+
+  /** Leaves the price box (click outside) and waits for any question. */
+  async function leavePrice(): Promise<void> {
+    priceBox().dispatchEvent(new Event('blur'))
     await settle()
   }
 
@@ -228,8 +237,18 @@ describe('QuickEditProductPanelComponent suppliers (plan 787)', () => {
     await settle()
     expect(chipNames()).toEqual(['אבי', 'גדי'])
     expect(markedNames()).toEqual([])
-    expect(priceBox().value).toBe('4')
+    expect(priceBox().value).withContext('the average of 4 and 6, locked (plan 809)').toBe('5')
     expect(fixture.componentInstance.hasChanges()).toBeFalse()
+  })
+
+  it('the supplier search is a labelled field in the grid, right after «קטגוריה» (plan 807)', () => {
+    open([src('a', 4)])
+    const fields = Array.from(root().querySelectorAll<HTMLElement>('.inline-edit-grid > .inline-edit-field'))
+    const supplier = fields[fields.length - 1]
+    expect(supplier.querySelector('app-chip-search-dropdown')).not.toBeNull()
+    expect(fields[fields.length - 2].querySelector('#qep-category')).not.toBeNull()
+    expect(supplier.querySelector('label')!.getAttribute('for')).toBe('qep-supplier')
+    expect(supplier.querySelector('.csd-input')!.id).toBe('qep-supplier')
   })
 
   it('a product with no supplier shows only the search field', () => {
@@ -239,16 +258,19 @@ describe('QuickEditProductPanelComponent suppliers (plan 787)', () => {
     expect(root().querySelector('app-chip-search-dropdown .chipe')).toBeNull()
   })
 
-  it('several chips can be marked; differing prices leave the box empty, a second click clears a mark', async () => {
+  const averageLabel = (): HTMLElement | null => root().querySelector('.qep__average')
+
+  it('several chips can be marked; differing prices show their average, a second click clears a mark', async () => {
     open([src('a', 4), src('b', 5)])
     await mark('בני')
     expect(markedNames()).toEqual(['בני'])
     expect(priceBox().value).toBe('5')
+    expect(averageLabel()).toBeNull()
     expect(fixture.componentInstance.hasChanges()).withContext('marking counts as a change').toBeTrue()
     await mark('אבי')
     expect(markedNames()).toEqual(['אבי', 'בני'])
-    expect(priceBox().value).toBe('')
-    expect(priceBox().placeholder).toBe('prices_differ')
+    expect(priceBox().value).toBe('4.5')
+    expect(averageLabel()?.textContent?.trim()).toBe('price_average')
     await mark('אבי')
     expect(markedNames()).toEqual(['בני'])
     expect(priceBox().value).toBe('5')
@@ -262,6 +284,7 @@ describe('QuickEditProductPanelComponent suppliers (plan 787)', () => {
     await mark('אבי')
     await mark('בני')
     await typePrice('8')
+    await leavePrice()
     expect(prices(await save())).toEqual([
       ['a', 8],
       ['b', 8],
@@ -274,24 +297,195 @@ describe('QuickEditProductPanelComponent suppliers (plan 787)', () => {
     await mark('אבי')
     await mark('בני')
     expect(priceBox().value).toBe('4')
+    expect(averageLabel()).toBeNull()
+  })
+
+  describe('starting on the row supplier (plan 810)', () => {
+    function openWith(start: string | null): void {
+      fixture = TestBed.createComponent(QuickEditProductPanelComponent)
+      fixture.componentRef.setInput('product', { ...product, sources: [src('a', 7), src('b', 5)] })
+      fixture.componentRef.setInput('tier', 'incomplete')
+      fixture.componentRef.setInput('startSupplierId', start)
+      fixture.detectChanges()
+    }
+
+    it('marks only the row supplier, shows its price editable, no average, and is not a change', async () => {
+      openWith('a')
+      await settle()
+      expect(markedNames()).toEqual(['אבי'])
+      expect(priceBox().value).toBe('7')
+      expect(priceBox().disabled).toBeFalse()
+      expect(averageLabel()).toBeNull()
+      expect(fixture.componentInstance.hasChanges()).toBeFalse()
+    })
+
+    it('without a row supplier keeps the locked average', async () => {
+      openWith(null)
+      await settle()
+      expect(markedNames()).toEqual([])
+      expect(priceBox().value).toBe('6')
+    })
+
+    it('a row supplier the product does not have is ignored', async () => {
+      openWith('zzz')
+      await settle()
+      expect(markedNames()).toEqual([])
+    })
+  })
+
+  it('the supplier field uses the same wrapper class as «קטגוריה» (plan 810)', () => {
+    open([src('a', 4)])
+    const wrapperClass = (id: string): string =>
+      root().querySelector(`#${id}`)!.closest('.inline-edit-field')!.className.split(' ')[0]
+    expect(wrapperClass('qep-supplier')).toBe(wrapperClass('qep-category'))
+  })
+
+  describe('the average of marked suppliers (plan 807)', () => {
+    async function markBoth(): Promise<void> {
+      open([src('a', 7), src('b', 5), src('c', 6)])
+      await mark('אבי')
+      await mark('בני')
+    }
+
+    it('prices 7 and 5 show 6 with the «ממוצע» label', async () => {
+      await markBoth()
+      expect(priceBox().value).toBe('6')
+      expect(averageLabel()?.textContent?.trim()).toBe('price_average')
+    })
+
+    it('rounds the average to 2 decimals', async () => {
+      open([src('a', 1), src('b', 1), src('c', 2)])
+      await mark('אבי')
+      await mark('בני')
+      await mark('גדי')
+      expect(priceBox().value).toBe('1.33')
+    })
+
+    it('saving with the average untouched asks nothing and writes no new price', async () => {
+      await markBoth()
+      expect(prices(await save())).toEqual([
+        ['a', 7],
+        ['b', 5],
+        ['c', 6]
+      ])
+      expect(confirmOpen).not.toHaveBeenCalled()
+    })
+
+    it('typing the average again after another price writes nothing new and asks nothing', async () => {
+      await markBoth()
+      await typePrice('9')
+      await typePrice('6')
+      expect(averageLabel()).not.toBeNull()
+      expect(prices(await save())).toEqual([
+        ['a', 7],
+        ['b', 5],
+        ['c', 6]
+      ])
+      expect(confirmOpen).not.toHaveBeenCalled()
+    })
+
+    it('two marked: typing 9 and leaving the box asks; yes keeps 9 for Save, which asks nothing more', async () => {
+      await markBoth()
+      await typePrice('9')
+      expect(averageLabel()).toBeNull()
+      expect(confirmOpen).not.toHaveBeenCalled()
+      await leavePrice()
+      expect(confirmOpen).toHaveBeenCalledOnceWith('confirm_price_all_marked', { variant: 'warning' })
+      expect(prices(await save())).toEqual([
+        ['a', 9],
+        ['b', 9],
+        ['c', 6]
+      ])
+      expect(confirmOpen).toHaveBeenCalledTimes(1)
+    })
+
+    it('two marked: no restores the average and the old prices; Save writes nothing new', async () => {
+      confirmOpen.and.resolveTo(false)
+      await markBoth()
+      await typePrice('9')
+      await leavePrice()
+      expect(confirmOpen).toHaveBeenCalledTimes(1)
+      expect(priceBox().value).toBe('6')
+      expect(averageLabel()).not.toBeNull()
+      expect(prices(await save())).toEqual([
+        ['a', 7],
+        ['b', 5],
+        ['c', 6]
+      ])
+    })
+
+    it('one marked supplier: leaving the box after a change asks; yes keeps it for Save', async () => {
+      open([src('a', 7), src('b', 5)])
+      await mark('אבי')
+      await typePrice('9')
+      await leavePrice()
+      expect(confirmOpen).toHaveBeenCalledOnceWith('confirm_price_one_marked', { variant: 'warning' })
+      expect(prices(await save())).toEqual([
+        ['a', 9],
+        ['b', 5]
+      ])
+      expect(confirmOpen).toHaveBeenCalledTimes(1)
+    })
+
+    it('one marked supplier: no restores the previous price', async () => {
+      confirmOpen.and.resolveTo(false)
+      open([src('a', 7), src('b', 5)])
+      await mark('אבי')
+      await typePrice('9')
+      await leavePrice()
+      expect(priceBox().value).toBe('7')
+      expect(prices(await save())).toEqual([
+        ['a', 7],
+        ['b', 5]
+      ])
+    })
+
+    it('leaving the box with no change opens nothing', async () => {
+      open([src('a', 7), src('b', 5)])
+      await mark('אבי')
+      priceBox().dispatchEvent(new Event('focus'))
+      await leavePrice()
+      expect(confirmOpen).not.toHaveBeenCalled()
+    })
+
+    it('no chip marked on a product with suppliers: the box shows the average, locked with a reason', async () => {
+      open([src('a', 7), src('b', 5)])
+      await settle()
+      expect(priceBox().value).toBe('6')
+      expect(averageLabel()?.textContent?.trim()).toBe('price_average')
+      expect(priceBox().readOnly).toBeTrue()
+      expect(priceBox().getAttribute('aria-disabled')).toBe('true')
+      expect(prices(await save())).toEqual([
+        ['a', 7],
+        ['b', 5]
+      ])
+    })
+
+    it('a product with no suppliers keeps an editable price box', async () => {
+      open([src('', 3)])
+      await settle()
+      expect(priceBox().readOnly).toBeFalse()
+      expect(priceBox().getAttribute('aria-disabled')).toBeNull()
+      expect(averageLabel()).toBeNull()
+    })
+
+    it('the supplier list shows at most five option rows', async () => {
+      open([src('a', 4)])
+      await search()
+      const list = root().querySelector<HTMLElement>('.c-dropdown__list')!
+      expect(parseFloat(list.style.maxHeight)).toBeLessThanOrEqual(200)
+      expect(parseFloat(list.style.maxHeight)).toBeGreaterThan(0)
+    })
   })
 
   it('marking a chip then saving writes the price to that supplier only', async () => {
     open([src('a', 4), src('b', 5)])
     await mark('בני')
     await typePrice('7')
+    await leavePrice()
     expect(prices(await save())).toEqual([
       ['a', 4],
       ['b', 7]
-    ])
-  })
-
-  it('saving with no chip marked writes the general price and leaves the supplier prices', async () => {
-    open([src('a', 4)])
-    await typePrice('9')
-    expect(prices(await save())).toEqual([
-      ['a', 4],
-      ['', 9]
     ])
   })
 

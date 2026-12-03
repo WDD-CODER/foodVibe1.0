@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core'
 import { HttpClient } from '@angular/common/http'
 import { Observable } from 'rxjs'
-import { AdminUser, AiAllowanceSaved } from '../models/admin-user.model'
+import { AdminUser, AiAllowanceSaved, ImageAiSaved } from '../models/admin-user.model'
 import { environment } from '../../../environments/environment'
 import { API } from './http-storage.adapter'
 
@@ -35,5 +35,12 @@ export class UserAdminService {
   /** Plan 801: the server emails the owner a reset link; the admin never receives it. */
   sendResetLink(userId: string): Observable<{ ok: boolean }> {
     return this.http.post<{ ok: boolean }>(`${this.base}${API.admin(`users/${userId}/reset-link`)}`, {})
+  }
+
+  /** Plan 808: turns paid AI pictures on or off for one user (platform admin only). */
+  setImageAi(userId: string, imageAiEnabled: boolean): Observable<ImageAiSaved> {
+    return this.http.put<ImageAiSaved>(`${this.base}${API.admin(`users/${userId}/image-ai`)}`, {
+      imageAiEnabled
+    })
   }
 }

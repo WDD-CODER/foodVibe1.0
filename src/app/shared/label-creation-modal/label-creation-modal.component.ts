@@ -1,3 +1,4 @@
+import { ScrollIndicatorsDirective } from 'src/app/core/directives/scroll-indicators.directive'
 import { ChangeDetectionStrategy, Component, inject, computed, signal, effect, untracked } from '@angular/core'
 import { CommonModule } from '@angular/common'
 import { FormsModule } from '@angular/forms'
@@ -14,6 +15,7 @@ import { DisabledWhyDirective } from '../tooltip/disabled-why.directive'
   selector: 'app-label-creation-modal',
   standalone: true,
   imports: [
+    ScrollIndicatorsDirective,
     CommonModule,
     FormsModule,
     EnglishKeyInputDirective,

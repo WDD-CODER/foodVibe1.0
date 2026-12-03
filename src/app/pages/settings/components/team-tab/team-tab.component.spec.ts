@@ -78,6 +78,10 @@ describe('TeamTabComponent', () => {
     expect(rows[1].textContent).toContain('—')
   })
 
+  it('the team rows sit inside the list container (plan 812)', () => {
+    expect(el().querySelectorAll('.c-list > .c-list-row[data-testid="team-row"]').length).toBe(2)
+  })
+
   it('with only the owner it shows one row and no empty message; with a member, two rows', () => {
     team.teamList_.set([TEAM[0]])
     fixture.detectChanges()

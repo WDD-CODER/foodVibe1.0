@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing'
+import { fakeAsync, TestBed, tick } from '@angular/core/testing'
 import { HttpClient, HttpErrorResponse, provideHttpClient, withInterceptors } from '@angular/common/http'
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing'
 import { Router } from '@angular/router'
@@ -87,10 +87,31 @@ describe('authInterceptor — concurrent 401 refresh gate', () => {
     backend.expectOne('/a').flush(null, unauthorized)
     backend.expectOne('/b').flush(null, unauthorized)
 
-    refresh$.error(new HttpErrorResponse({ status: 403 }))
-    expect(errors).toEqual(jasmine.arrayWithExactContents([403, 401]))
+    refresh$.error(new HttpErrorResponse({ status: 401 }))
+    expect(errors).toEqual(jasmine.arrayWithExactContents([401, 401]))
     expect(logoutCalls).toBe(1)
   })
+
+  it('does not sign out when the refresh gets no answer (status 0) or answers 503', () => {
+    for (const status of [0, 503]) {
+      const errors: number[] = []
+      http.get('/a').subscribe({ error: (e: HttpErrorResponse) => errors.push(e.status) })
+      backend.expectOne('/a').flush(null, unauthorized)
+      refresh$.error(new HttpErrorResponse({ status }))
+      expect(errors).toEqual([status])
+      refresh$ = new Subject<{ token: string }>()
+    }
+    expect(logoutCalls).toBe(0)
+  })
+
+  it('does not sign out when the refresh times out', fakeAsync(() => {
+    const errors: unknown[] = []
+    http.get('/a').subscribe({ error: (e) => errors.push(e) })
+    backend.expectOne('/a').flush(null, unauthorized)
+    tick(60_000)
+    expect(errors.length).toBe(1)
+    expect(logoutCalls).toBe(0)
+  }))
 
   it('keeps the refresh alive for queued requests when the first caller unsubscribes', () => {
     const results: string[] = []

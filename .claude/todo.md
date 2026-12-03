@@ -262,22 +262,6 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A3: Check each picture and try once more when it is sideways, has text or shows a scene — portrait check, text-model check, one retry, warning — server/routes/ai/menu-design.js, shared/schemas/ai-menu-design.schema.ts, server/test/menu-design-ai-clean.test.js
 - [ ] A4: Tell the chef when a picture may still be imperfect — panel note, Hebrew text — src/app/shared/menu-designer/**, public/assets/data/dictionary.json
 
-### Plan 784 — Staying signed in when the server cannot be reached
-
-- [ ] A1: Keep the user signed in when the page-load session check gets no answer
-- [ ] A2: Sign out after a failed token refresh only when the server says the session is over
-- [ ] A3: Prove in the running app that a reload during an outage shows the load error, not the sign-in dialog
-- [ ] A4: Note the trap for future work
-
-### Plan 786 — Every remaining browser hint shows in the app's shared tooltip
-
-- [ ] A1: Move the menu design, designer and preview hints onto the shared tooltip
-- [ ] A2: Move the restaurant menu, sales and monthly plan hints onto the shared tooltip
-- [ ] A3: Move the recipe, recipe book and cook view hints onto the shared tooltip
-- [ ] A4: Move the metadata and platform hints onto the shared tooltip
-- [ ] A5: Move the menu editor, events, menu library and remaining shared hints onto the shared tooltip
-- [ ] A6: Lower the debt baseline and close the gap in the house rule
-
 ### Plan 789 — Email sending and password reset (server)
 
 - [ ] A1: One mail service so every email the product sends goes through the same code
@@ -357,52 +341,33 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A5: Prove it with tests
 - [ ] A6: Show three different toasts for the three refusals
 
-### Plan 805 — A product's price is the average of its suppliers unless a supplier is chosen, and planning can choose
-
-- [ ] A1: Change the one price rule to average the suppliers unless some are chosen, and keep cheapest for orders
-- [ ] A2: Show the average label wherever a price is an average
-- [ ] A3: Let event planning choose average or a specific supplier per product
-
 ### Plan 806 — Orders go to the few suppliers a kitchen actually uses, not the cheapest per product
 
 - [ ] A1: Hold a short design round with Dandan and rewrite this plan with its real sub-tasks
 
-### Plan 807 — Lists in popups grow the popup and scroll with arrows, and the quick edit averages marked suppliers
+### Plan 821 — Style wave two: one font scale and real tap targets in the top bar, add button and scroll rail, readable contrast, and a fresh screenshot review
 
-- [ ] A1: Make popups grow to hold an open list and scroll with the app's arrows instead of a scroll bar
-- [ ] A2: Show the average of marked suppliers and ask before one price overwrites several
-- [ ] A3: Make the supplier field look and sit like the category field
-- [ ] A4: Record the no-scroll-bar rule as a default and extend the dropdown default for popups
+- [ ] A1: Put the top bar, the scroll rail and the add button on the shared font scale
+- [ ] A2: Give every small control a tap area of at least 24 by 24
+- [ ] A3: Make light and muted text readable on its background
+- [ ] A4: Re-measure and lower the debt baseline
 
-### Plan 808 — AI pictures are off for everyone unless the platform admin turns them on for a user (`plans/808-ai-pictures-off-unless-the-admin-turns-them-on.plan.md`)
+### Plan 823 — The QA test account gets the demo business's data, so every UI check runs on real lists, events and suppliers
 
-- [ ] A1: Let only users the admin allowed reach the picture model on the server
-- [ ] A2: Let the platform admin turn pictures on or off for one user
-- [ ] A3: Show the toggle to the admin and the toast to the user
+- [ ] A1: Seed the QA user's own business with the demo data and the missing requests, inbox and notifications
+- [ ] A2: Let UI checks seed the QA data before they run and write down how specs should use it
 
-### Plan 809 — Quick edit asks before changing supplier prices when you leave the box, shows five suppliers at a time, and locks the price on the average
+### Plan 824 — Link buttons lose their underline, request cards pack without gaps, and list names stay on one line on a phone
 
-- [ ] A1: Ask about supplier price changes when the user leaves the price box, not on Save
-- [ ] A2: Lock the price on the average of all suppliers when none is marked, with a reason
-- [ ] A3: Keep the quick-edit supplier list to five rows that scroll with the app's arrows
+- [ ] A1: Take the browser underline off every link that looks like a button
+- [ ] A2: Pack the request cards with no empty blocks
+- [ ] A3: Keep list names on one line with "…" and the full name in the tooltip
 
-### Plan 810 — The quick edit starts on the row's chosen supplier, the supplier picker opens like the house tooltip and above popups, and the supplier field matches the other fields
+### Plan 825 — A list's empty, error and loading message sits in the middle of the list, not in its first column
 
-- [ ] A1: Start the quick edit on the supplier chosen on the recipe row
-- [ ] A2: Make the supplier picker a tooltip-style floating box that always opens in front of popups
-- [ ] A3: Make the supplier field the same kind of field as the category field at every width
+- [ ] A1: Centre the empty, error and loading message across the whole list in the shared list frame
 
-### Plan 811 — The supplier popup opens at its button like the nutrition box, every dropdown shows at most five rows inside its container, and event orders can choose the average
+### Plan 826 — Every list shows the centred loader inside its own body while its rows load
 
-- [ ] A1: Open the supplier popup right at its button and close it on scroll or outside click, with the average amount
-- [ ] A2: Cap every dropdown at five rows that float inside their own container
-- [ ] A3: Let event supplier orders set a product back to the average price
-
-### Plan 812 — Restaurant style wave fixes: real list containers, one shared counter, search focus rings, borders, popovers and drag on every screen
-
-- [ ] A1: Put the requests, inbox, settings, dashboard and menu library lists into the shared list container
-- [ ] A2: Use the one shared counter in bookings and on the guest booking page
-- [ ] A3: Move search focus rings to the input wrapper and remove the stray borders
-- [ ] A4: Give the trash history popup one title and restore the forms' phone and tablet layout
-- [ ] A5: Make the export preview's cost chip popup open at its normal size beside the chip
-- [ ] A6: Let ingredients be dragged on tablet and phone
+- [ ] A1: Let the shared list frame show the centred loader while its rows load
+- [ ] A2: Pass the loading state from every list so its body is never empty while loading

@@ -23,6 +23,15 @@ describe('UserAdminService.deleteUser (plan 639)', () => {
     http.verify()
   })
 
+  it('plan 808: setImageAi sends one PUT with the flag', async () => {
+    const done = firstValueFrom(service.setImageAi('u1', true))
+    const req = http.expectOne((r) => r.url.endsWith('/admin/users/u1/image-ai'))
+    expect(req.request.method).toBe('PUT')
+    expect(req.request.body).toEqual({ imageAiEnabled: true })
+    req.flush({ ok: true, imageAiEnabled: true })
+    expect(await done).toEqual({ ok: true, imageAiEnabled: true })
+  })
+
   it('plan 736: setAiAllowance sends one PUT with the number', async () => {
     const done = firstValueFrom(service.setAiAllowance('u1', 7))
     const req = http.expectOne((r) => r.url.endsWith('/admin/users/u1/ai-allowance'))

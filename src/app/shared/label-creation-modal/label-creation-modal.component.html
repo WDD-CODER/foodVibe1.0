@@ -48,7 +48,7 @@
       </div>
       <div class="input-stack full-width">
         <label>{{ 'auto_trigger_sources' | translatePipe }}</label>
-        <div class="c-chip-group trigger-checklist">
+        <div class="c-chip-group trigger-checklist c-scroll-area" appScrollIndicators>
           @for (opt of triggerOptions_(); track opt.value) {
             <label class="c-chip c-chip--toggle">
               <input type="checkbox" [checked]="isTriggerSelected(opt.value)" (change)="toggleTrigger(opt.value)" />

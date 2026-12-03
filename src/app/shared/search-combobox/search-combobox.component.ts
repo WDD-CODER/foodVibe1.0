@@ -124,7 +124,7 @@ export class SearchComboboxComponent<T> {
   variant = input<'box' | 'plain'>('box')
   /** 'inline' lays the list under the field in normal flow (inside a page-owned panel). */
   listPosition = input<'overlay' | 'inline'>('overlay')
-  maxHeight = input(240)
+  maxHeight = input<number | null>(null)
   /** Space picks like Enter (dish search only). */
   selectOnSpace = input(false)
   /** The page moves focus on Tab / Shift+Tab: the box closes the list, blocks the default and emits `tab`. */

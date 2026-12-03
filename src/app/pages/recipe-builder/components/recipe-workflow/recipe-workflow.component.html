@@ -28,7 +28,7 @@
               [reorderKey]="i"
               (reorder)="onReorderStep(i, $event)"
               [attr.aria-label]="'drag_reorder_hint' | translatePipe"
-              [attr.title]="'drag_reorder_hint' | translatePipe"
+              [appTooltip]="'drag_reorder_hint' | translatePipe"
             >
               <lucide-icon name="grip-vertical" [size]="16" class="drag-handle-icon"></lucide-icon>
               <span class="c-chip c-chip--tag c-chip--soft c-chip--teal rb-step-num">{{ i + 1 }}</span>
@@ -225,7 +225,7 @@
               [reorderKey]="i"
               (reorder)="onReorderStep(i, $event)"
               [attr.aria-label]="'drag_reorder_hint' | translatePipe"
-              [attr.title]="'drag_reorder_hint' | translatePipe"
+              [appTooltip]="'drag_reorder_hint' | translatePipe"
             >
               <lucide-icon name="grip-vertical" [size]="16" class="drag-handle-icon"></lucide-icon>
             </div>

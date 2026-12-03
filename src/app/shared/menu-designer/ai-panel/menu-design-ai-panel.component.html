@@ -14,7 +14,7 @@
       <label
         class="c-chip c-chip--toggle"
         [attr.data-value]="option.value"
-        [attr.title]="option.hintKey | translatePipe"
+        [appTooltip]="option.hintKey | translatePipe"
       >
         <input
           type="radio"

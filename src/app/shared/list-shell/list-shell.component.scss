@@ -189,7 +189,6 @@
 
     min-height: 0;
 
-    overflow-y: auto;
     scrollbar-width: none;
     -ms-overflow-style: none;
 
@@ -252,7 +251,6 @@
     box-shadow: var(--shadow-glass);
     backdrop-filter: var(--blur-glass);
     -webkit-backdrop-filter: var(--blur-glass);
-    overflow-y: auto;
     scrollbar-width: none;
     -ms-overflow-style: none;
 
@@ -381,6 +379,17 @@
       grid-template-rows: auto minmax(0, 1fr);
 
       block-size: calc(100dvh - 2 * var(--space-3));
+
+      // Plan 817 (L2): a row wider than the phone (columns that still do not fit after falling into the switching
+      // column) scrolls sideways inside the card instead of being cut at the inline-end edge. The card is one
+      // screen tall and the rows scroll inside it, so the pinned top now pins to the card itself.
+      overflow-x: auto;
+      overflow-y: hidden;
+      overscroll-behavior-x: contain;
+    }
+
+    .table-top {
+      inset-block-start: 0;
     }
 
     .table-area.table-area--cards {

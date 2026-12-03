@@ -36,6 +36,7 @@ import { LoaderComponent } from 'src/app/shared/loader/loader.component'
 import { PageHeaderComponent } from 'src/app/shared/page-header/page-header.component'
 import { MONTH_TARGET_FIELDS, bandLine, isOutOfBand } from './month-target-fields'
 import { MonthPlanService } from './services/month-plan.service'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 
 /** One typed box → a number, or `null` when empty / not a number (N-M2: 0 is a real value). */
 const toNumber = (value: number | string | null): number | null => {
@@ -53,6 +54,7 @@ const toNumber = (value: number | string | null): number | null => {
   selector: 'app-monthly-plan-page',
   standalone: true,
   imports: [
+    TooltipDirective,
     FormsModule,
     NumberBoxDirective,
     TranslatePipe,

@@ -331,6 +331,115 @@
         "/diagnosis"
       ],
       "auth": true
+    },
+    {
+      "slug": "inbox",
+      "aliases": [
+        "תיבת-הודעות",
+        "conversations"
+      ],
+      "title": "תיבת הודעות",
+      "routes": [
+        "/inbox",
+        "/inbox/:id"
+      ],
+      "auth": true,
+      "idType": "/api/v1/conversations?limit=1"
+    },
+    {
+      "slug": "frontdesk-simulator",
+      "aliases": [
+        "simulator"
+      ],
+      "title": "סימולטור דלפק",
+      "routes": [
+        "/frontdesk/simulator"
+      ],
+      "auth": true
+    },
+    {
+      "slug": "floor-plan",
+      "aliases": [
+        "tables",
+        "מפת-שולחנות"
+      ],
+      "title": "מפת שולחנות",
+      "routes": [
+        "/frontdesk/floor-plan"
+      ],
+      "auth": true
+    },
+    {
+      "slug": "frontdesk-assistant",
+      "aliases": [
+        "assistant"
+      ],
+      "title": "עוזר דלפק",
+      "routes": [
+        "/frontdesk/assistant",
+        "/frontdesk/assistant/runs/:id"
+      ],
+      "auth": true,
+      "idType": "/api/v1/assistant-runs?limit=1"
+    },
+    {
+      "slug": "menu-design",
+      "aliases": [
+        "designs",
+        "עיצוב-תפריט"
+      ],
+      "title": "עיצוב תפריט",
+      "routes": [
+        "/menu-design"
+      ],
+      "auth": true
+    },
+    {
+      "slug": "menu-design-edit",
+      "aliases": [
+        "design-editor"
+      ],
+      "title": "עורך עיצוב תפריט",
+      "routes": [
+        "/menu-design/new",
+        "/menu-design/:id"
+      ],
+      "auth": true,
+      "idType": "/api/v1/data/menuDesigns?limit=1"
+    },
+    {
+      "slug": "restaurant-menu",
+      "aliases": [
+        "תפריט-מסעדה"
+      ],
+      "title": "תפריט המסעדה",
+      "routes": [
+        "/restaurant-menu"
+      ],
+      "auth": true
+    },
+    {
+      "slug": "dish-sales",
+      "aliases": [
+        "sales",
+        "מכירות"
+      ],
+      "title": "מכירות מנות",
+      "routes": [
+        "/restaurant-menu/sales"
+      ],
+      "auth": true
+    },
+    {
+      "slug": "monthly-plan",
+      "aliases": [
+        "תוכנית-חודשית"
+      ],
+      "title": "תוכנית חודשית",
+      "routes": [
+        "/monthly-plan"
+      ],
+      "auth": true
     }
   ],
   "excluded": [

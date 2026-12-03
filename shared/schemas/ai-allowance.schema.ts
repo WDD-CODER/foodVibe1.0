@@ -20,3 +20,10 @@ export const aiAllowanceUpdateSchema = z.object({
 }).strict()
 
 export type AiAllowanceUpdate = z.infer<typeof aiAllowanceUpdateSchema>
+
+/** Plan 808: body of `PUT /api/v1/admin/users/:userId/image-ai` (platform admin only): paid AI pictures on or off for one user. */
+export const imageAiUpdateSchema = z.object({
+  imageAiEnabled: z.boolean()
+}).strict()
+
+export type ImageAiUpdate = z.infer<typeof imageAiUpdateSchema>

@@ -27,6 +27,7 @@ import { PlatformLogisticsItemsComponent } from './components/platform-logistics
 import { COLUMN_CAROUSEL } from 'src/app/shared/column-carousel'
 import { RowActionsMenuComponent } from 'src/app/shared/row-actions-menu/row-actions-menu.component'
 import { formatPctInt } from 'src/app/core/engine/rounding'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 
 export type SortKey =
   | 'name'
@@ -71,6 +72,7 @@ function sortValue(row: BusinessRow, key: SortKey): string | number | null {
   selector: 'app-platform-dashboard-page',
   standalone: true,
   imports: [
+    TooltipDirective,
     DatePipe,
     RouterLink,
     LucideAngularModule,
