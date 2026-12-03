@@ -176,7 +176,7 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 
 - [x] A1: Put the top bar, the scroll rail and the add button on the shared font scale — header, scroll-rail, hero-fab, list-shell, column-carousel, venue/equipment forms, assistant — src/app/core/components/header/**, src/app/shared/scroll-rail/**, src/app/core/components/hero-fab/**, src/app/shared/list-shell/**, src/app/shared/column-carousel/**
 - [x] A2: Give every small control a tap area of at least 24 by 24 — 821-1 — hero-fab, header, list-shell, custom-select, menu-intelligence page, row checkbox, page-header, column arrows, rating stars, ingredients table — e2e/ui/821-1.spec.ts
-- [ ] A3: Make light and muted text readable on its background — 821-2 — src/styles.scss token values, e2e/ui/821-2.spec.ts
+- [x] A3: Make light and muted text readable on its background — 821-2 — src/styles.scss token values, e2e/ui/821-2.spec.ts
 - [ ] A4: Re-measure and lower the debt baseline — scripts/styleqa/**, _shared/debt-baseline.json
 
 ## Technical Considerations
@@ -231,6 +231,12 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
   (venue-list.component.scss:160, rgba(20,184,166,.85) fill); #92400e on #8fae95 = `.computed-tag` / `.partial-tag` on
   the dark pricing bar (pricing-meter.component.scss:123, a 50% warning tint over `--bg-bar`); #cfe4e2 on #0f766e =
   the recipe header metric `.label` (recipe-header.component.scss:206, white at opacity .8).
+- A3 done (round 2 resume, after ask 821-1 approved the 3 stylesheets): `.venue-status-pill` fill is the existing AA `--color-primary-strong` with
+  `--color-on-primary-strong` text (white on #0f766e 5.5:1; the dark theme pair too); the pricing bar `.computed-tag` /
+  `.partial-tag` on the bar are `--color-on-bar` on `--bg-warning-tint` (about 5.8:1; the phone sheet on a light
+  surface keeps #92400e on the light tint); the recipe header metric `.label` lost its opacity .8 (white on #0f766e 5.5:1).
+- List buttons: the approved path in the answer to 821-1 arrived cut off
+  (`src/app/pages/inventory/components/inventory-prod`, and only one of the two list stylesheets), so no list stylesheet outside the shared pieces was changed.
 - A4 not done: no app slot in this worktree to run `scripts/styleqa/run.mjs`; the baseline is not lowered (the plan
   lets the Planner run it after merge).
 - checks: prepare 0; build 0; lint 0 (0 errors); lint:icons 0; lint:no-native-select 0; override-check 0;
