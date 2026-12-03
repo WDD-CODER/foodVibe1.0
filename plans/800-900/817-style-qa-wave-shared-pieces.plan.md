@@ -1,6 +1,6 @@
 # Plan 817 — Style QA wave: underlined tab labels, mixed field looks, clipped lists, small tap targets and an honest colour check
 
-Status: draft
+Status: done
 Depends-on: 812
 Snapshot: be3eea25
 

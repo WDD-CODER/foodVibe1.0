@@ -351,10 +351,3 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 ### Plan 806 — Orders go to the few suppliers a kitchen actually uses, not the cheapest per product
 
 - [ ] A1: Hold a short design round with Dandan and rewrite this plan with its real sub-tasks
-
-### Plan 817 — Style QA wave: underlined tab labels, mixed field looks, clipped lists, small tap targets and an honest colour check
-
-- [ ] A1: Make the colour check honest and map the missing pages
-- [ ] A2: Remove link underlines from tabs and give every form one field look
-- [ ] A3: Stop lists clipping, cut text without ellipsis and too-small tap targets
-- [ ] A4: Fix the back button, the recipe header gap and the cook view's light footer
