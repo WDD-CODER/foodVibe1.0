@@ -62,6 +62,7 @@ src/app/pages/metadata-manager/components/user-management/user-management.compon
 src/app/pages/metadata-manager/breadcrumbs.md
 docs/brain/component-families.md
 docs/brain/inventory.md
+src/app/pages/metadata-manager/metadata-manager.page.component.spec.ts
 ```
 
 ## Atomic Sub-tasks
