@@ -72,6 +72,7 @@ e2e/ui/816-1.spec.ts
 docs/workflow-kit/manifest.json
 docs/brain/inventory.md
 docs/brain/component-families.md
+src/app/pages/menu-intelligence/components/event-stage-bar/event-stage-bar.component.spec.ts
 ```
 
 ## Read Scope
