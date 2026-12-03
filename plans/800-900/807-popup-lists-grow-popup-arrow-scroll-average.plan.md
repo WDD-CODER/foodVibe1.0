@@ -1,6 +1,6 @@
 # Plan 807 — Lists in popups grow the popup and scroll with arrows, and the quick edit averages marked suppliers
 
-Status: draft
+Status: done
 Depends-on: 804
 Snapshot: 1948edda
 

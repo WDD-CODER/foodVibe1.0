@@ -1,6 +1,6 @@
 # Plan 809 — Quick edit asks before changing supplier prices when you leave the box, shows five suppliers at a time, and locks the price on the average
 
-Status: draft
+Status: done
 Depends-on: 807
 Snapshot: 6dbb3ffb
 

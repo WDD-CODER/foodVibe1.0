@@ -1,6 +1,6 @@
 # Plan 810 — The quick edit starts on the row's chosen supplier, the supplier picker opens like the house tooltip and above popups, and the supplier field matches the other fields
 
-Status: draft
+Status: done
 Depends-on: 805
 Snapshot: e83f7a79
 
