@@ -152,8 +152,8 @@ export class SupplierOrdersComponent {
   protected hintText(h: CheaperElsewhere): string {
     return this.t_('cheaper_at_supplier')
       .replace('{name}', h.supplierName)
-      .replace('{price}', formatMoney(h.price))
-      .replace('{saving}', formatMoney(h.saving))
+      .replace('{cost}', formatMoney(h.cost))
+      .replace('{currentCost}', formatMoney(h.currentCost))
   }
 
   protected canSaveText(total: number): string {

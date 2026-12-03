@@ -42,8 +42,10 @@
     padding: 0;
   }
 
+  // Plan 820: the overlay fills its nearest positioned ancestor (the page content area under the header and
+  // tabs), not the whole window; the pot is centred there.
   &.overlay {
-    position: fixed;
+    position: absolute;
     inset: 0;
     z-index: 150;
 

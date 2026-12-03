@@ -3,8 +3,9 @@
   <app-acting-banner />
   <app-tab-chips />
 }
-<div class="app-content">
-  @if (isRouteLoading() || isDataReloading_() || loading_.isLoading_()) {
+@let pageLoading = isRouteLoading() || isDataReloading_() || loading_.isLoading_();
+<div class="app-content" [class.is-loading]="pageLoading">
+  @if (pageLoading) {
     <app-loader size="large" label="loader_please_wait" [overlay]="true" />
   }
   <router-outlet></router-outlet>

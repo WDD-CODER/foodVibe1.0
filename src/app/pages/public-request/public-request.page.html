@@ -98,8 +98,7 @@
         <app-time-field inputId="pb-time" [value]="time_()" (valueChange)="time_.set($event)" />
       </app-form-field>
       } @if (hasParty_()) {
-      <div class="c-input-stack">
-        <label for="pb-party">{{ 'fd_q_party_size' | translatePipe }}</label>
+      <app-form-field label="fd_q_party_size" forId="pb-party">
         <app-counter
           [value]="party_()"
           [min]="partyMin_()"
@@ -107,7 +106,7 @@
           [stepOptions]="{ integerOnly: true }"
           (valueChange)="party_.set($event)"
         />
-      </div>
+      </app-form-field>
       } @if (tableMode_()) { @if (date_()) {
       <fieldset class="pb-kinds" data-testid="pb-times-box">
         <legend>{{ 'fd_q_time' | translatePipe }}</legend>

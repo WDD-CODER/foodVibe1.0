@@ -111,6 +111,10 @@ export interface CheaperElsewhere {
   supplierName: string
   /** Price per base unit at the cheaper supplier. */
   price: number
+  /** Plan 820: what this line's exact order amount costs at the cheaper supplier. */
+  cost: number
+  /** Plan 820: what this line's exact order amount costs at the supplier it is on now. */
+  currentCost: number
   /** (this supplier's price − the cheaper price) × the line's base-unit quantity. */
   saving: number
 }
@@ -134,7 +138,14 @@ export function cheaperElsewhere(
   if (!supplier) return null
   const saving = (current.price - cheapest.price) * line.buyQty
   if (!(saving > 0)) return null
-  return { supplierId: cheapest.supplierId, supplierName: supplier.nameHebrew, price: cheapest.price, saving }
+  return {
+    supplierId: cheapest.supplierId,
+    supplierName: supplier.nameHebrew,
+    price: cheapest.price,
+    cost: cheapest.price * line.buyQty,
+    currentCost: current.price * line.buyQty,
+    saving
+  }
 }
 
 /** Per line of the card its hint (or null), and the card's total possible saving (unmoved lines only). */

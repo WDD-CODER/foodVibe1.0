@@ -281,8 +281,11 @@ describe('DashboardOverviewComponent', () => {
     { field: 'unit', label: 'activity_field_unit', from: 'kg', to: 'gram' }
   ]
 
-  it('renders one chip per change with old/new values resolved', () => {
+  it('renders one line per change after a click with old/new values resolved', () => {
     mockActivityLog.getRecentEntriesFromStorage.and.returnValue([makeEntry({ changes: fourChanges })])
+    fixture.detectChanges()
+    expect(fixture.debugElement.queryAll(By.css('[data-testid="act-chip"]')).length).toBe(0)
+    ;(fixture.debugElement.query(By.css('[data-testid="activity-item"]')).nativeElement as HTMLElement).click()
     fixture.detectChanges()
     const chips = fixture.debugElement.queryAll(By.css('[data-testid="act-chip"]'))
     expect(chips.length).toBe(4)
@@ -303,6 +306,8 @@ describe('DashboardOverviewComponent', () => {
         ]
       })
     ])
+    fixture.detectChanges()
+    ;(fixture.debugElement.query(By.css('[data-testid="activity-item"]')).nativeElement as HTMLElement).click()
     fixture.detectChanges()
     expect(fixture.debugElement.queryAll(By.css('[data-testid="act-chip"]')).length).toBe(1)
   })
@@ -329,34 +334,16 @@ describe('DashboardOverviewComponent', () => {
     expect(item.classList.contains('is-expanded')).toBeFalse()
   })
 
-  it('formats relative time', () => {
-    const c = component as unknown as { relativeTime: (ts: number, now?: number) => string }
-    const now = 1_700_000_000_000
-    expect(c.relativeTime(now - 10_000, now)).toBe('activity_just_now')
-    expect(c.relativeTime(now - 5 * 60_000, now)).toContain('5')
-    expect(c.relativeTime(now - 3 * 3_600_000, now)).toContain('3')
-  })
-
-  it('adds no day headers when all entries are from the same day', () => {
-    const now = Date.now()
+  it('shows the time, kind icon, name and action tag of a row', () => {
     mockActivityLog.getRecentEntriesFromStorage.and.returnValue([
-      makeEntry({ id: 'a', timestamp: now }),
-      makeEntry({ id: 'b', timestamp: now - 1000 })
+      makeEntry({ timestamp: new Date(2026, 11, 3, 14, 5).getTime() })
     ])
     fixture.detectChanges()
-    expect(fixture.debugElement.queryAll(By.css('.act-day')).length).toBe(0)
-  })
-
-  it('groups entries under day headers when they span more than one day', () => {
-    const now = Date.now()
-    mockActivityLog.getRecentEntriesFromStorage.and.returnValue([
-      makeEntry({ id: 'a', timestamp: now }),
-      makeEntry({ id: 'b', timestamp: now - 3 * 86_400_000 })
-    ])
-    fixture.detectChanges()
-    const headers = fixture.debugElement.queryAll(By.css('.act-day'))
-    expect(headers.length).toBe(2)
-    expect((headers[0].nativeElement as HTMLElement).textContent?.trim()).toBe('activity_today')
+    const row = fixture.debugElement.query(By.css('[data-testid="activity-item"]')).nativeElement as HTMLElement
+    expect(row.querySelector('[data-testid="act-time"]')?.textContent?.trim()).toBe('03/12 14:05')
+    expect(row.querySelector('.act-kind lucide-icon')).not.toBeNull()
+    expect(row.querySelector('.activity-name')?.textContent?.trim()).toBeTruthy()
+    expect(row.querySelector('.c-chip--tag')).not.toBeNull()
   })
 
   // --- Auth ---

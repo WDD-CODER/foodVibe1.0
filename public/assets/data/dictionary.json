@@ -1707,7 +1707,7 @@
     "equipment_infrastructure_hint": "תשתית = ציוד קבוע של המקום (כיריים, תנורים, מקררים, כיורים). מופיע בנפרד בהגדרות מקום האירוע.",
     "pick_supplier": "בחירת ספק",
     "supplier_cheapest_auto": "ממוצע (אוטומטי)",
-    "cheaper_at_supplier": "זול יותר אצל {name}: {price} (חיסכון {saving})",
+    "cheaper_at_supplier": "אצל {name}: {cost} במקום {currentCost}",
     "supplier_orders_can_save": "אפשר לחסוך {amount} אצל ספקים אחרים",
     "supplier_move_to": "העבר ל{name}",
     "supplier_moved_from": "הועבר מ{name} לאירוע הזה",
