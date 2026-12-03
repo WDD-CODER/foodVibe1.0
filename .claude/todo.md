@@ -457,3 +457,16 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A3: Show the suggested price under the impact list
 - [ ] A4: Fill the suggestions when the import is saved
 - [ ] A5: Add the Hebrew texts
+
+### Plan 835 — Event payments and open balance
+
+- [ ] A1: Let an event store its payments
+- [ ] A2: Prove the server side
+- [ ] A3: Write the balance rule once as pure functions
+- [ ] A4: Make duplicating an event leave payments behind
+- [ ] A5: Build the payments panel
+- [ ] A6: Open the panel from the stage bar
+- [ ] A7: Offer the received money at closing
+- [ ] A8: Show the balance on the events list
+- [ ] A9: Add the keys and the registry rows
+- [ ] A10: Write the UI spec against the seeded QA account
