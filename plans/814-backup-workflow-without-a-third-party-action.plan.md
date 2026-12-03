@@ -43,6 +43,7 @@ Always allowed regardless of the list below: this plan file itself, its own `.cl
 .github/workflows/db-backup.yml
 docs/security-go-live.md
 scripts/test/db-backup-actions.test.mjs
+docs/workflow-kit/manifest.json
 ```
 
 ## Atomic Sub-tasks
