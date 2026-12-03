@@ -558,3 +558,13 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A6: Round supplier orders to whole packs
 - [ ] A7: Tell the owner a held import row will not be saved
 - [ ] A8: Add the texts and the UI spec
+
+### Plan 845 — Supplier orders are saved: a draft, a sent mark, and a warning when the menu changed after sending
+
+- [ ] A1: Add the saved order as a new kind of record the server validates
+- [ ] A2: Index orders by supplier and event so reopening the dialog is one cheap read
+- [ ] A3: Test the new record against a real test database
+- [ ] A4: Give the client the order type and a small service that lists, creates and updates orders
+- [ ] A5: Write the pure order logic and its tests
+- [ ] A6: Show status and "changed since sent" on each supplier card, and save on send
+- [ ] A7: Add the new on-screen texts
