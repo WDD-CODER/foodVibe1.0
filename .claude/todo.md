@@ -746,3 +746,13 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A7: Make the screen reachable
 - [ ] A8: Add the on-screen texts
 - [ ] A9: One browser check
+
+### Plan 861 — Stock ledger: stock goes up when goods are received
+
+- [ ] A1: Define what a stock movement is
+- [ ] A2: Register the collection and index it
+- [ ] A3: Write the ledger module
+- [ ] A4: Use the ledger in the stock router
+- [ ] A5: Make receiving raise the stock
+- [ ] A6: Test the ledger
+- [ ] A7: Write down the decision and the folder map
