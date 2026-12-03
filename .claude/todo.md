@@ -536,3 +536,14 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A7: Build the import page
 - [ ] A8: Add the route and the entry button
 - [ ] A9: Add the Hebrew texts, the folder maps and the registry lines
+
+### Plan 842 — The owner's usage report: what the business did in a period, so it can see it really uses the app
+
+- [ ] A1: Add the usage numbers of one business for a period
+- [ ] A2: Let the owner read the report and nobody else
+- [ ] A3: Test the report against a real test database
+- [ ] A4: Give the page a small service that reads the report for a period and keeps loading and error state
+- [ ] A5: Build the «שימוש» tab with period buttons, the numbers, the monthly list, the empty and error states and the CSV download
+- [ ] A6: Add the tab to Settings, owner only
+- [ ] A7: Add the Hebrew words and the maps
+- [ ] A8: Write the short browser check and run every check
