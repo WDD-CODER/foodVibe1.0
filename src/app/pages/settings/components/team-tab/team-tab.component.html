@@ -32,7 +32,7 @@
         <span class="c-field-error" role="alert" data-testid="team-invite-error">{{ key | translatePipe }}</span>
       }
       <div class="team-form__buttons">
-        <button type="submit" class="c-btn-primary" [disabled]="isInviting_()" data-testid="team-invite-send">
+        <button type="submit" class="c-btn-primary" data-testid="team-invite-send">
           {{ 'team_invite_send' | translatePipe }}
         </button>
         <button type="button" class="c-btn-ghost" (click)="closeInvite()">{{ 'cancel' | translatePipe }}</button>
