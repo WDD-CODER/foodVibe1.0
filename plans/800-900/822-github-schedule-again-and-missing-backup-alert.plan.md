@@ -1,6 +1,6 @@
 # Plan 822 — GitHub's own schedule starts the backup and the hourly checks again, and a missing backup opens an alert
 
-Status: draft
+Status: done
 Depends-on: none
 Snapshot: dd85863c
 
