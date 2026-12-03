@@ -721,3 +721,15 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A4: Build the targets page with weekday chips, two tabs and number boxes
 - [ ] A5: Make the page reachable from the inventory chips
 - [ ] A6: Record the new page in the maps and write the one screenshot test
+
+### Plan 859 — Daily prep sheet by station: what to make today from the par levels
+
+- [ ] A1: Define the daily sheet and register its collection
+- [ ] A2: Let members create, read, fill in, tick and delete the day's sheet
+- [ ] A3: Test the routes against a real test database
+- [ ] A4: Give the app the pure pieces
+- [ ] A5: Give the app a small client
+- [ ] A6: Build the page
+- [ ] A7: Put the page on the map
+- [ ] A8: Add the Hebrew words and the maps
+- [ ] A9: Write the short browser check and run every check
