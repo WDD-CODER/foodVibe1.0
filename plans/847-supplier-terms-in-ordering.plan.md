@@ -1,7 +1,7 @@
 # Plan 847 — Supplier terms in ordering: minimum order, next delivery day and "order by" date
 
 Status: draft
-Depends-on: 845
+Depends-on: 845, 855
 Snapshot: 8ba74b49
 
 ## Problem Statement
