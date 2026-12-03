@@ -51,7 +51,7 @@
             type="button"
             class="c-btn-ghost c-btn-ghost--sm"
             data-testid="biz-kind-apply"
-            [disabled]="isSaving_()"
+            [appDisabledWhy]="isSaving_() ? ('business_kind_why_saving' | translatePipe) : null"
             (click)="applyKindSet()"
           >
             {{ applyKindText() }}
