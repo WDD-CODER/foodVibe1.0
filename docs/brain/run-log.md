@@ -2,11 +2,10 @@
 
 One row per orchestrator run, written by `node scripts/orch-state.mjs finish` from the run's `status.json` — never by hand. `orch-readiness` reads the last three rows (a reason that parked a plan in two of them is asked about before the run starts), and the run report ends with a trend line from them (`node scripts/orch-state.mjs trend`). The `✗` columns of a run are filled by the next `finish`, from `decision-log.md` (a log row belongs to the run whose plan list holds its plan number); the newest run's stay `-` until then. The table keeps the 20 newest rows; older ones are rolled into one `Earlier (N runs): …` line above it.
 
-Earlier (116 runs): plans 271 · merged 247 · parked 21 · fix rounds 130 · escalations 58 · gate fails 50 · ✗ 14 · checker misses 0 — per run: plans 2.34 · parked 0.18 · fix rounds 1.12 · ✗ per plan 0.05
+Earlier (117 runs): plans 272 · merged 248 · parked 21 · fix rounds 130 · escalations 58 · gate fails 50 · ✗ 14 · checker misses 0 — per run: plans 2.32 · parked 0.18 · fix rounds 1.11 · ✗ per plan 0.05
 
 | Date | Run | Plans | Merged | Parked | Parked reasons | Fix rounds | Escalations | Gate fails | Final gate | ✗ | Checker misses | ✗ per plan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 2026-11-25 | biz-722 | 722 | 1 | 0 | - | 0 | 0 | 0 | ok | 0 | 0 | 0 |
 | 2026-11-25 | live-ready | 736,737,738 | 2 | 1 | fix-rounds | 6 | 3 | 2 | ok | 0 | 0 | 0 |
 | 2026-11-27 | live-fix | 761 | 1 | 0 | - | 0 | 0 | 0 | ok | 0 | 0 | 0 |
 | 2026-11-27 | biz-final | 763 | 1 | 0 | - | 0 | 1 | 0 | ok | 0 | 0 | 0 |
@@ -25,4 +24,5 @@ Earlier (116 runs): plans 271 · merged 247 · parked 21 · fix rounds 130 · es
 | 2026-12-02 | img-off | 808,813 | 2 | 0 | - | 0 | 0 | 0 | ok | 0 | 0 | 0 |
 | 2026-11-27 | rs-console | 751,752,753,754,755,756,757 | 7 | 0 | - | 1 | 0 | 0 | ok | 0 | 0 | 0 |
 | 2026-12-03 | style-qa | 817 | 1 | 0 | - | 2 | 0 | 0 | ok | 0 | 0 | 0 |
-| 2026-12-03 | sched-gh | 822 | 1 | 0 | - | 0 | 0 | 0 | ok | - | - | - |
+| 2026-12-03 | sched-gh | 822 | 1 | 0 | - | 0 | 0 | 0 | ok | 0 | 0 | 0 |
+| 2026-12-03 | style-w2 | 821,824 | 1 | 1 | other | 2 | 0 | 0 | - | - | - | - |
