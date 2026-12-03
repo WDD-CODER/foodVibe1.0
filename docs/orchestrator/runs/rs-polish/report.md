@@ -1,16 +1,21 @@
 # Orchestrator run rs-polish
 
-Run branch: `orch/rs-polish` (from `origin/main` at ad4869c) · started 2026-12-02T21:00:11.429Z · finished 2026-12-02T23:31:48.799Z
-Result: 0 merged, 1 parked, skipped or left out, 1 in the run (counted from git and status.json).
+Run branch: `orch/rs-polish` (from `origin/main` at ad4869c) · started 2026-12-02T21:00:11.429Z · finished 2026-12-03T01:13:36.030Z
+Result: 1 merged, 0 parked, skipped or left out, 1 in the run (counted from git and status.json).
 `main` untouched: yes (4 plan/todo file(s) changed on main) — origin/main is e63d920.
+
+Final gate: ok (attempt 1)
 
 ## Decided without you
 
-2 decision(s) the run made itself. Read them before `merge it`; each says how to undo it.
+3 decision(s) the run made itself. Read them before `merge it`; each says how to undo it.
 
-### Retry or park (1)
+### Retry or park (2)
 
 - plan 812 · advisor · technical: ask 812-1 ("Plan 812 failed twice for the same reason (gate: pnpm run test:ci). Leave it parked, or retry it?") answered: retry: a fresh judgment-tier builder with the hand-off and this answer
+  - why: technical: one retry on the judgment tier with the hand-off
+  - undo: nothing to undo: the retry is checked by the same gate and review; a second failure parks; the first attempt is kept on park/rs-polish-812
+- plan 812 · advisor · technical: ask 812-2 ("Plan 812 failed twice for the same reason (gate: pnpm run test:ci). Leave it parked, or retry it?") answered: retry: a fresh judgment-tier builder with the hand-off and this answer
   - why: technical: one retry on the judgment tier with the hand-off
   - undo: nothing to undo: the retry is checked by the same gate and review; a second failure parks; the first attempt is kept on park/rs-polish-812
 
@@ -24,14 +29,14 @@ Result: 0 merged, 1 parked, skipped or left out, 1 in the run (counted from git 
 
 | Plan | State | Rounds | Builder tier | Merge | Why |
 | --- | --- | --- | --- | --- | --- |
-| 812 Restaurant style wave fixes: real list containers, one shared counter, search focus rings, borders, popovers and drag on every screen | parked | 2 | build → judgment → build → judgment → build |  | hand-off file: handoff --reset-base: no common base of feat/812-restaurant-style-wave-validation and origin/orch/rs-polish in C:\coding projects\Cursor\foodVibe1.0-orch-rs-polish-812 |
+| 812 Restaurant style wave fixes: real list containers, one shared counter, search focus rings, borders, popovers and drag on every screen | merged | 1 | build → judgment | a934ffe |  |
 
 ## Scorecard
 
-- Wall: 151.1 min · gate passes: 8 · asks raised mid-run: 1
-- Minutes per state (summed over plans): gate 49.5 · fixing 44 · building 42.9 · parked 5.5 · asking 4 · checking 1.8
-- Checks left out (cached, skipped, not run, same tree): 1, about 3.5 min saved
-  - 812: pnpm run test:ci — 213 s
+- Wall: 252.4 min · gate passes: 11 · asks raised mid-run: 2
+- Minutes per state (summed over plans): fixing 98.7 · building 67.6 · gate 62.5 · parked 10.7 · asking 6 · checking 2.5 · merging 1.1
+- Checks left out (cached, skipped, not run, same tree): 1, about 3.3 min saved
+  - 812: pnpm run test:ci — 197.7 s
 
 ## App errors since the run started
 
@@ -55,6 +60,13 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - D4 · 812 · none · behaviour: requests, inbox, settings and dashboard rows use the shared c-list container (c-list-row) instead of the app-list-shell table layout, because their rows hold actions and answers — reverse: move those rows into app-list-shell
 - D5 · 812 · none · behaviour: pinned the partial-cost popup width to min(352px, viewport − 32px) on non-phone screens before measuring it (the root cause was not reproduced) — reverse: remove the inlineSize line in place_()
 - D6 · 812 · none · seen: src/app/shared/version-history-panel/version-history-panel.component.html:3 — the panel carries its own «היסטוריה» title and glass box inside the modal shell, which causes the double title on /trash; the fix would belong in the shared panel (out of scope)
+- D7 · 812 · none · behaviour: the trash history popup drops the shared panel's own title row and box through a global `.trash-history` rule in styles.scss. The panel lives in src/app/shared/version-history-panel, which is outside the scope — reverse: delete the `.trash-history` rule and class
+- D8 · 812 · none · behaviour: product, equipment and supplier forms get their pre-wave frame padding back at tablet and phone widths. The shared page header title stays — reverse: delete the added media blocks at the end of the three form scss files
+- D9 · 812 · none · behaviour: a request card is a row inside `.c-list` and no longer has its own glass box (the `c-glass-card` class is gone) — reverse: restore the `rq-card c-glass-card` class and the old `.rq-list` grid
+- D10 · 812 · none · behaviour: the ingredient drag handle in the ≤700px card layout takes a new first grid column, so name, amount, unit and cost shift one column over — reverse: restore the 4-column template and `display:none` on `.col-drag`
+- D11 · 812 · none · seen: src/app/pages/menu-intelligence/_paper-ui.scss:112 — a local `.counter-pill` copy of the shared counter, outside this plan's scope
+- D12 · 812 · none · seen: src/app/pages/frontdesk/assistant/components/settings-table/settings-table.component.spec.ts:326 — a tooltip-timing spec that fails once in the full test:ci run and passes alone and on rerun
+- D13 · 812 · none · seen: pnpm run test:ci failed once at the gate (1 of 4064) and passed on rerun here. The failing spec name was not in the finding, so the flaky test is unidentified. Run it with the Karma reporter that prints failure names.
 
 ## Run notes
 
@@ -83,19 +95,36 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - 812: builder left undone (round 1): A1: requests, inbox, settings and dashboard lists into app-list-shell, plus the empty-state centring (list-shell .table-body empty-state rule written, unverified). The row redesign was not started: the request card holds the edit form, the day strip and the actions, so turning it into one list row n
 - 812: the folder foodVibe1.0-orch-rs-polish-812 was installed (root, scripts, server)
 - 812: parked: no folder — nothing to save
+- 812: the folder foodVibe1.0-orch-rs-polish-812 was installed (root, scripts, server)
+- 812: builder left undone (round 0): [ui] 812-1: written, not run; [ui] 812-2: written, not run; [ui] 812-3: written, not run; Empty-state icon centring: no code change. The `.c-empty-state` rule in styles.scss already uses align-items:center; I did not reproduce the fault; Counter copy: no local counter found in the scoped bookings/fr
+- 812: builder left undone (round 1): I did not rerun the other CHECKS entries (kit-manifest-check, scope-check, override-check, lint:icons, lint:no-native-select, plan-ledger-check, breadcrumbs-check, ci-scope-check). The finding did not name them and the branch is unchanged.
+- 812: parked: nothing to save (nothing uncommitted)
+- 812: ask 812-2 (technical, the Human or the advisor answers): Plan 812 failed twice for the same reason (gate: pnpm run test:ci). Leave it parked, or retry it?
+- 812: decided without the Human: advisor · technical: ask 812-2 ("Plan 812 failed twice for the same reason (gate: pnpm run test:ci). Leave it parked, or retry it?") answered: retry: a fresh judgment-tier builder with the hand-off and this answer
+- 812: ask 812-2 answered by the advisor: retry: a fresh judgment-tier builder with the hand-off and this answer
+- 812: resumed from park/rs-polish-812: round 1, tier judgment, after: asking 812-2: same reason twice: gate: pnpm run test:ci
+- 812: starts on the judgment tier: the answer to 812-2: retry on the judgment tier
+- 812: the folder foodVibe1.0-orch-rs-polish-812 was installed (root, scripts, server)
+- 812: builder left undone (round 1): 812-1 [ui]: written, not run; 812-2 [ui]: written, not run; 812-3 [ui]: written, not run
+- 812: the folder foodVibe1.0-orch-merge-rs-polish was installed (root, scripts, server)
+- FINAL: same tree as plan 812's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch
+- make this a default? a request card is a row inside `.c-list` and no longer has its own glass box (the `c-glass-card` class is gone) — reverse: restore the `rq-card c-glass-card` class and the old `.rq-list` grid (trigger: list) — reply: default yes run-list
 
 ## Models per agent
 
-- 812 builder: sonnet
+- 812 builder: opus
 - 812 reviewer: sonnet
-- 812 judgment builder: opus
-- 812 builder fix: sonnet
 
 ## What only the Human can do
 
-- nothing to validate
+### The plans' [human] items (no UI check ran)
 
-- Decide on 812: hand-off file: handoff --reset-base: no common base of feat/812-restaurant-style-wave-validation and origin/orch/rs-polish in C:\coding projects\Cursor\foodVibe1.0-orch-rs-polish-812
+1. 812 Restaurant style wave fixes: real list containers, one shared counter, search focus rings, borders, popovers and drag on every screen: any list page on a phone and on a desktop · look at the rows · the page header matches the other list pages and every row stays on one line
+2. 812 Restaurant style wave fixes: real list containers, one shared counter, search focus rings, borders, popovers and drag on every screen: any page with a small floating box · open it on a row near the top and on a row near the bottom of the screen · it is as wide as its text, sits right above or below the row, and is never cut off — here: the export preview's amber partial-cost chip
+3. 812 Restaurant style wave fixes: real list containers, one shared counter, search focus rings, borders, popovers and drag on every screen: the list's page with no items · open the page · a message says the list is empty — here: the empty-state icon is centred in the list area
+4. 812 Restaurant style wave fixes: real list containers, one shared counter, search focus rings, borders, popovers and drag on every screen: any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it — here: the recipe search shows the ring on its box, not on the bare input
+5. 812 Restaurant style wave fixes: real list containers, one shared counter, search focus rings, borders, popovers and drag on every screen: `/trash` → «היסטוריה»: one title, the cards directly; product/equipment/supplier forms on phone and tablet
+
 - Review and merge the run branch (PowerShell, one line each):
 
 ```powershell
@@ -105,4 +134,4 @@ gh pr create --base main --head orch/rs-polish --title "Orchestrator run rs-poli
 
 Context added by learning: 3.8k chars across 6 roles
 
-Trend (last 3 runs): ✗ per plan 0 → 0 → - · fix rounds per plan 0.13 → 0 → 2 · parked 1 → 0 → 1
+Trend (last 3 runs): ✗ per plan 0 → 0 → - · fix rounds per plan 0.13 → 0 → 1 · parked 1 → 0 → 0

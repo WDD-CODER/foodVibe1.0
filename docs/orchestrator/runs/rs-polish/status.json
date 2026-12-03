@@ -9,28 +9,18 @@
       "nnn": "812",
       "title": "Restaurant style wave fixes: real list containers, one shared counter, search focus rings, borders, popovers and drag on every screen",
       "branch": "feat/812-restaurant-style-wave-validation",
-      "state": "parked",
-      "round": 2,
-      "tier": "build",
+      "state": "merged",
+      "round": 1,
+      "tier": "judgment",
       "models": {
         "builder": {
-          "model": "sonnet",
-          "tier": "build",
-          "at": "2026-12-02T23:19:15.383Z"
+          "model": "opus",
+          "tier": "judgment",
+          "at": "2026-12-03T00:18:14.508Z"
         },
         "reviewer": {
           "model": "sonnet",
-          "at": "2026-12-02T23:25:55.692Z"
-        },
-        "judgment builder": {
-          "model": "opus",
-          "tier": "judgment",
-          "at": "2026-12-02T23:24:18.627Z"
-        },
-        "builder fix": {
-          "model": "sonnet",
-          "tier": "build",
-          "at": "2026-12-02T23:26:09.535Z"
+          "at": "2026-12-03T01:11:05.290Z"
         }
       },
       "humanItems": [
@@ -250,6 +240,91 @@
           "at": "2026-12-02T23:31:18.868Z",
           "state": "parked",
           "round": 2
+        },
+        {
+          "at": "2026-12-02T23:35:21.583Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-02T23:35:21.781Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T00:00:03.508Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T00:04:24.267Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T00:04:24.398Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T00:04:24.518Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T00:10:18.588Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T00:15:06.550Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T00:15:06.743Z",
+          "state": "parked",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T00:16:13.378Z",
+          "state": "asking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T00:18:14.227Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T00:18:14.510Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T01:07:03.806Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T01:10:53.354Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T01:11:05.292Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T01:11:31.164Z",
+          "state": "merging",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T01:12:36.774Z",
+          "state": "merged",
+          "round": 1
         }
       ],
       "earlier": [
@@ -429,90 +504,205 @@
             }
           ],
           "reason": "the plan stopped with an error: EPERM, Permission denied: \\\\?\\C:\\coding projects\\Cursor\\foodvibe1.0-orch-review-rs-polish-812 '\\\\?\\C:\\coding projects\\Cursor\\foodvibe1.0-orch-review-rs-polish-812'"
+        },
+        {
+          "nnn": "812",
+          "title": "Restaurant style wave fixes: real list containers, one shared counter, search focus rings, borders, popovers and drag on every screen",
+          "branch": "feat/812-restaurant-style-wave-validation",
+          "state": "parked",
+          "round": 2,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-02T23:19:15.383Z"
+            },
+            "reviewer": {
+              "model": "sonnet",
+              "at": "2026-12-02T23:25:55.692Z"
+            },
+            "judgment builder": {
+              "model": "opus",
+              "tier": "judgment",
+              "at": "2026-12-02T23:24:18.627Z"
+            },
+            "builder fix": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-02T23:26:09.535Z"
+            }
+          },
+          "tiers": [
+            "build",
+            "judgment",
+            "build",
+            "judgment",
+            "build"
+          ],
+          "freeDiskGb": 3,
+          "sha": "d0b2b89c9e63c1c4222609bbfeb96b9b754ea8df",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 38.5,
+              "tokens": {
+                "input": 93700,
+                "output": 1729
+              },
+              "exit": 0
+            },
+            {
+              "stage": "reviewer",
+              "model": "sonnet",
+              "seconds": 18.8,
+              "tokens": {
+                "input": 86534,
+                "output": 2056
+              },
+              "exit": 0
+            },
+            {
+              "stage": "reviewer",
+              "model": "sonnet",
+              "seconds": 10.4,
+              "tokens": {
+                "input": 46953,
+                "output": 596
+              },
+              "exit": 0
+            },
+            {
+              "stage": "judgment builder",
+              "model": "opus",
+              "seconds": 305.9,
+              "tokens": {
+                "input": 2487423,
+                "output": 19825
+              },
+              "exit": 0
+            },
+            {
+              "stage": "builder fix",
+              "model": "sonnet",
+              "seconds": 306,
+              "tokens": {
+                "input": 2766109,
+                "output": 19209
+              },
+              "exit": 0
+            }
+          ],
+          "roundCauses": [
+            "round 2: review STOP: major src/app/pages/frontdesk/assistant/components/settings-table/settings-table.component.spec.ts:19 weakened test: hoverTip now retries up to 4 times and polls up to 2 s more; major src/app/shared/partial-cost-badge/partial-cost-badge.component.spec.ts:18 weakened",
+            "round 1: review STOP: major plan.md:1 done-when: the diff contains no change at all",
+            "round 2: builder blocked: The worktree C:/coding projects/Cursor/foodVibe1.0-orch-rs-polish-812 is no longer a git repository (git status -> fatal: not a git repository). The plan branch was parked by park/rs-polish-812 and origin/feat/812-restaurant-style-wave-validation advanced to 313c"
+          ],
+          "escalations": [
+            {
+              "step": "round 2",
+              "check": "review"
+            }
+          ],
+          "replan": "no — the builder gave no planChange",
+          "resetToBase": "aca9dc3658014fa2b096e1f4b5719fb01ababd7a",
+          "resetFrom": "d0b2b89c9e63c1c4222609bbfeb96b9b754ea8df",
+          "reason": "hand-off file: handoff --reset-base: no common base of feat/812-restaurant-style-wave-validation and origin/orch/rs-polish in C:\\coding projects\\Cursor\\foodVibe1.0-orch-rs-polish-812",
+          "parkBranch": "park/rs-polish-812",
+          "park": {
+            "at": "2026-12-02T23:31:31.156Z",
+            "reason": "hand-off file: handoff --reset-base: no common base of feat/812-restaurant-style-wave-validation and origin/orch/rs-polish in C:\\coding projects\\Cursor\\foodVibe1.0-orch-rs-polish-812",
+            "branch": "park/rs-polish-812"
+          }
+        },
+        {
+          "nnn": "812",
+          "title": "Restaurant style wave fixes: real list containers, one shared counter, search focus rings, borders, popovers and drag on every screen",
+          "branch": "feat/812-restaurant-style-wave-validation",
+          "state": "asking",
+          "round": 1,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-02T23:35:21.780Z"
+            },
+            "builder fix": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-03T00:04:24.517Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 7,
+          "sha": "b905efd8ac4c3e376de4e929474b66394c7976f6",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 1479,
+              "tokens": {
+                "input": 7512420,
+                "output": 37484
+              },
+              "exit": 0
+            },
+            {
+              "stage": "builder fix",
+              "model": "sonnet",
+              "seconds": 351.2,
+              "tokens": {
+                "input": 134418,
+                "output": 1710
+              },
+              "exit": 0
+            }
+          ],
+          "roundCauses": [
+            "round 1: gate: pnpm run test:ci",
+            "round 2: gate: pnpm run test:ci"
+          ],
+          "reason": "asking 812-2: same reason twice: gate: pnpm run test:ci",
+          "park": {
+            "at": "2026-12-03T00:16:00.475Z",
+            "reason": "same reason twice: gate: pnpm run test:ci"
+          },
+          "parkBranch": "park/rs-polish-812"
         }
       ],
       "tiers": [
         "build",
-        "judgment",
-        "build",
-        "judgment",
-        "build"
+        "judgment"
       ],
-      "freeDiskGb": 3,
-      "sha": "d0b2b89c9e63c1c4222609bbfeb96b9b754ea8df",
+      "freeDiskGb": 5.3,
+      "sha": "a934ffe1c9be97a3489da5b56f8b049cfa844611",
       "calls": [
         {
           "stage": "builder",
-          "model": "sonnet",
-          "seconds": 38.5,
-          "tokens": {
-            "input": 93700,
-            "output": 1729
-          },
-          "exit": 0
-        },
-        {
-          "stage": "reviewer",
-          "model": "sonnet",
-          "seconds": 18.8,
-          "tokens": {
-            "input": 86534,
-            "output": 2056
-          },
-          "exit": 0
-        },
-        {
-          "stage": "reviewer",
-          "model": "sonnet",
-          "seconds": 10.4,
-          "tokens": {
-            "input": 46953,
-            "output": 596
-          },
-          "exit": 0
-        },
-        {
-          "stage": "judgment builder",
           "model": "opus",
-          "seconds": 305.9,
+          "seconds": 2926.8,
           "tokens": {
-            "input": 2487423,
-            "output": 19825
+            "input": 2794152,
+            "output": 29939
           },
           "exit": 0
         },
         {
-          "stage": "builder fix",
+          "stage": "reviewer",
           "model": "sonnet",
-          "seconds": 306,
+          "seconds": 24.5,
           "tokens": {
-            "input": 2766109,
-            "output": 19209
+            "input": 281886,
+            "output": 2331
           },
           "exit": 0
         }
       ],
-      "roundCauses": [
-        "round 2: review STOP: major src/app/pages/frontdesk/assistant/components/settings-table/settings-table.component.spec.ts:19 weakened test: hoverTip now retries up to 4 times and polls up to 2 s more; major src/app/shared/partial-cost-badge/partial-cost-badge.component.spec.ts:18 weakened",
-        "round 1: review STOP: major plan.md:1 done-when: the diff contains no change at all",
-        "round 2: builder blocked: The worktree C:/coding projects/Cursor/foodVibe1.0-orch-rs-polish-812 is no longer a git repository (git status -> fatal: not a git repository). The plan branch was parked by park/rs-polish-812 and origin/feat/812-restaurant-style-wave-validation advanced to 313c"
-      ],
-      "escalations": [
-        {
-          "step": "round 2",
-          "check": "review"
-        }
-      ],
-      "replan": "no — the builder gave no planChange",
-      "resetToBase": "aca9dc3658014fa2b096e1f4b5719fb01ababd7a",
-      "resetFrom": "d0b2b89c9e63c1c4222609bbfeb96b9b754ea8df",
-      "reason": "hand-off file: handoff --reset-base: no common base of feat/812-restaurant-style-wave-validation and origin/orch/rs-polish in C:\\coding projects\\Cursor\\foodVibe1.0-orch-rs-polish-812",
-      "parkBranch": "park/rs-polish-812",
-      "park": {
-        "at": "2026-12-02T23:31:31.156Z",
-        "reason": "hand-off file: handoff --reset-base: no common base of feat/812-restaurant-style-wave-validation and origin/orch/rs-polish in C:\\coding projects\\Cursor\\foodVibe1.0-orch-rs-polish-812",
-        "branch": "park/rs-polish-812"
-      }
+      "checkedHead": "c51073c1a3ee20d19596b4dd28f1e3adf1f85bdf"
     }
   },
   "notes": [
@@ -640,12 +830,80 @@
       "at": "2026-12-02T23:31:45.979Z",
       "plan": "812",
       "text": "parked: no folder — nothing to save"
+    },
+    {
+      "at": "2026-12-02T23:35:21.401Z",
+      "plan": "812",
+      "text": "the folder foodVibe1.0-orch-rs-polish-812 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-03T00:00:00.943Z",
+      "plan": "812",
+      "text": "builder left undone (round 0): [ui] 812-1: written, not run; [ui] 812-2: written, not run; [ui] 812-3: written, not run; Empty-state icon centring: no code change. The `.c-empty-state` rule in styles.scss already uses align-items:center; I did not reproduce the fault; Counter copy: no local counter found in the scoped bookings/fr"
+    },
+    {
+      "at": "2026-12-03T00:10:15.853Z",
+      "plan": "812",
+      "text": "builder left undone (round 1): I did not rerun the other CHECKS entries (kit-manifest-check, scope-check, override-check, lint:icons, lint:no-native-select, plan-ledger-check, breadcrumbs-check, ci-scope-check). The finding did not name them and the branch is unchanged."
+    },
+    {
+      "at": "2026-12-03T00:16:13.224Z",
+      "plan": "812",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-03T00:16:13.533Z",
+      "plan": "812",
+      "text": "ask 812-2 (technical, the Human or the advisor answers): Plan 812 failed twice for the same reason (gate: pnpm run test:ci). Leave it parked, or retry it?"
+    },
+    {
+      "at": "2026-12-03T00:16:13.919Z",
+      "plan": "812",
+      "text": "decided without the Human: advisor · technical: ask 812-2 (\"Plan 812 failed twice for the same reason (gate: pnpm run test:ci). Leave it parked, or retry it?\") answered: retry: a fresh judgment-tier builder with the hand-off and this answer"
+    },
+    {
+      "at": "2026-12-03T00:16:14.381Z",
+      "plan": "812",
+      "text": "ask 812-2 answered by the advisor: retry: a fresh judgment-tier builder with the hand-off and this answer"
+    },
+    {
+      "at": "2026-12-03T00:17:57.021Z",
+      "plan": "812",
+      "text": "resumed from park/rs-polish-812: round 1, tier judgment, after: asking 812-2: same reason twice: gate: pnpm run test:ci"
+    },
+    {
+      "at": "2026-12-03T00:17:57.259Z",
+      "plan": "812",
+      "text": "starts on the judgment tier: the answer to 812-2: retry on the judgment tier"
+    },
+    {
+      "at": "2026-12-03T00:18:13.951Z",
+      "plan": "812",
+      "text": "the folder foodVibe1.0-orch-rs-polish-812 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-03T01:07:01.422Z",
+      "plan": "812",
+      "text": "builder left undone (round 1): 812-1 [ui]: written, not run; 812-2 [ui]: written, not run; 812-3 [ui]: written, not run"
+    },
+    {
+      "at": "2026-12-03T01:11:39.911Z",
+      "plan": "812",
+      "text": "the folder foodVibe1.0-orch-merge-rs-polish was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-03T01:13:33.587Z",
+      "text": "FINAL: same tree as plan 812's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch"
+    },
+    {
+      "at": "2026-12-03T01:13:34.348Z",
+      "text": "make this a default? a request card is a row inside `.c-list` and no longer has its own glass box (the `c-glass-card` class is gone) — reverse: restore the `rq-card c-glass-card` class and the old `.rq-list` grid (trigger: list) — reply: default yes run-list"
     }
   ],
-  "attempts": 3,
+  "attempts": 4,
   "phase": "finished",
-  "freeDiskGb": 3,
-  "updatedAt": "2026-12-02T23:31:48.800Z",
+  "freeDiskGb": 5.3,
+  "updatedAt": "2026-12-03T01:13:36.032Z",
   "selfDecided": [
     {
       "plan": "812",
@@ -662,6 +920,14 @@
       "why": "technical: one retry on the judgment tier with the hand-off",
       "undo": "nothing to undo: the retry is checked by the same gate and review; a second failure parks; the first attempt is kept on park/rs-polish-812",
       "at": "2026-12-02T22:19:50.861Z"
+    },
+    {
+      "plan": "812",
+      "kind": "advisor · technical",
+      "what": "ask 812-2 (\"Plan 812 failed twice for the same reason (gate: pnpm run test:ci). Leave it parked, or retry it?\") answered: retry: a fresh judgment-tier builder with the hand-off and this answer",
+      "why": "technical: one retry on the judgment tier with the hand-off",
+      "undo": "nothing to undo: the retry is checked by the same gate and review; a second failure parks; the first attempt is kept on park/rs-polish-812",
+      "at": "2026-12-03T00:16:13.733Z"
     }
   ],
   "decisions": [
@@ -742,7 +1008,105 @@
       "confidence": null,
       "rec": "",
       "why": ""
+    },
+    {
+      "id": "D7",
+      "plan": "812",
+      "type": "behaviour",
+      "text": "behaviour: the trash history popup drops the shared panel's own title row and box through a global `.trash-history` rule in styles.scss. The panel lives in src/app/shared/version-history-panel, which is outside the scope — reverse: delete the `.trash-history` rule and class",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D8",
+      "plan": "812",
+      "type": "behaviour",
+      "text": "behaviour: product, equipment and supplier forms get their pre-wave frame padding back at tablet and phone widths. The shared page header title stays — reverse: delete the added media blocks at the end of the three form scss files",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D9",
+      "plan": "812",
+      "type": "behaviour",
+      "text": "behaviour: a request card is a row inside `.c-list` and no longer has its own glass box (the `c-glass-card` class is gone) — reverse: restore the `rq-card c-glass-card` class and the old `.rq-list` grid",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D10",
+      "plan": "812",
+      "type": "behaviour",
+      "text": "behaviour: the ingredient drag handle in the ≤700px card layout takes a new first grid column, so name, amount, unit and cost shift one column over — reverse: restore the 4-column template and `display:none` on `.col-drag`",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D11",
+      "plan": "812",
+      "type": "seen",
+      "text": "seen: src/app/pages/menu-intelligence/_paper-ui.scss:112 — a local `.counter-pill` copy of the shared counter, outside this plan's scope",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D12",
+      "plan": "812",
+      "type": "seen",
+      "text": "seen: src/app/pages/frontdesk/assistant/components/settings-table/settings-table.component.spec.ts:326 — a tooltip-timing spec that fails once in the full test:ci run and passes alone and on rerun",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D13",
+      "plan": "812",
+      "type": "seen",
+      "text": "seen: pnpm run test:ci failed once at the gate (1 of 4064) and passed on rerun here. The failing spec name was not in the finding, so the flaky test is unidentified. Run it with the Karma reporter that prints failure names.",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
     }
   ],
-  "finishedAt": "2026-12-02T23:31:48.799Z"
+  "finishedAt": "2026-12-03T01:13:36.030Z",
+  "finalGate": {
+    "ok": true,
+    "command": null,
+    "at": "2026-12-03T01:13:36.032Z",
+    "attempt": 1,
+    "blamed": []
+  }
 }
