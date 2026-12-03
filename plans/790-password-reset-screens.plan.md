@@ -45,6 +45,8 @@ e2e/ui/790-1.spec.ts
 src/app/core/guards/pending-changes-routes.spec.ts
 src/app/pages/frontdesk/assistant/assistant-settings.data.spec.ts
 docs/workflow-kit/manifest.json
+docs/brain/component-families.md
+src/app/core/components/breadcrumbs.md
 ```
 
 ## Read Scope
