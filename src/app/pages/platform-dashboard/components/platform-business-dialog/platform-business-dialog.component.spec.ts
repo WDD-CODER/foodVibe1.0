@@ -8,7 +8,7 @@ import { LoggingService } from '@services/logging.service'
 import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
 import { describePlatformChange, PlatformBusinessDialogComponent } from './platform-business-dialog.component'
-import { PlatformBusinessDialogService } from './platform-business-dialog.service'
+import { PlatformBusinessDialogService, type PlatformBusinessTarget } from './platform-business-dialog.service'
 
 describe('PlatformBusinessDialogComponent (plan 620)', () => {
   let update: jasmine.Spy
@@ -25,7 +25,7 @@ describe('PlatformBusinessDialogComponent (plan 620)', () => {
   let component: PlatformBusinessDialogComponent
   let fixture: ComponentFixture<PlatformBusinessDialogComponent>
 
-  function setup(): void {
+  function setup(target: Partial<PlatformBusinessTarget> = {}): void {
     success = []
     errors = []
     update = jasmine.createSpy('updatePlatform').and.resolveTo()
@@ -64,7 +64,13 @@ describe('PlatformBusinessDialogComponent (plan 620)', () => {
       modules: ['events', 'event_logistics', 'frontdesk', 'ai_create'],
       aiPrivate: false,
       aiMonthlyTokenCap: 500,
-      aiTokensThisMonth: 40
+      aiTokensThisMonth: 40,
+      aiMonthlyCalls: null,
+      aiCallsThisMonth: 12,
+      aiMonthlyScans: null,
+      aiScansThisMonth: 3,
+      aiScanTokensThisMonth: 4500,
+      ...target
     })
     fixture = TestBed.createComponent(PlatformBusinessDialogComponent)
     fixture.detectChanges()
@@ -79,8 +85,97 @@ describe('PlatformBusinessDialogComponent (plan 620)', () => {
     reason_: { set(v: string): void }
     reasonError_(): string | null
     capInvalid_(): boolean
+    calls_: { set(v: string): void }
+    scans_: { set(v: string): void }
+    scansUnlimited_: { set(v: boolean): void }
+    callsInvalid_(): boolean
+    scansInvalid_(): boolean
     save(): Promise<void>
   } => component as never
+
+  describe('AI calls and invoice scans (plan 797)', () => {
+    const q = (id: string): HTMLElement | null => el.querySelector(`[data-testid="${id}"]`)
+
+    it('shows this month use and opens with unlimited ticked and the scan number disabled', () => {
+      setup()
+      expect(q('biz-calls-used')?.textContent).toContain('platform_ai_calls_used')
+      expect(q('biz-scans-used')?.textContent).toContain('platform_ai_scans_used')
+      expect((q('biz-scans-unlimited') as HTMLInputElement).checked).toBeTrue()
+      expect((q('biz-scans') as HTMLInputElement).disabled).toBeTrue()
+    })
+
+    it('prefills the stored numbers', () => {
+      setup({ aiMonthlyCalls: 50, aiMonthlyScans: 8 })
+      expect((q('biz-calls') as HTMLInputElement).value).toBe('50')
+      expect((q('biz-scans') as HTMLInputElement).value).toBe('8')
+      expect((q('biz-scans-unlimited') as HTMLInputElement).checked).toBeFalse()
+    })
+
+    it('sends a valid calls number and a scan number after unticking unlimited', async () => {
+      setup()
+      api().calls_.set('2')
+      api().scansUnlimited_.set(false)
+      api().scans_.set('1')
+      api().reason_.set('pilot')
+      await api().save()
+      expect(update).toHaveBeenCalledOnceWith('b1', { aiMonthlyCalls: 2, aiMonthlyScans: 1, reason: 'pilot' })
+    })
+
+    it('sends null for an emptied calls number', async () => {
+      setup({ aiMonthlyCalls: 40 })
+      api().calls_.set('')
+      api().reason_.set('default')
+      await api().save()
+      expect(update).toHaveBeenCalledOnceWith('b1', { aiMonthlyCalls: null, reason: 'default' })
+    })
+
+    it('unlimited to number to unlimited sends nothing', async () => {
+      setup()
+      api().scansUnlimited_.set(false)
+      api().scans_.set('4')
+      api().scansUnlimited_.set(true)
+      api().reason_.set('same')
+      await api().save()
+      expect(update).not.toHaveBeenCalled()
+    })
+
+    it('ticking unlimited again sends null when a number was stored', async () => {
+      setup({ aiMonthlyScans: 3 })
+      api().scansUnlimited_.set(true)
+      api().reason_.set('open up')
+      await api().save()
+      expect(update).toHaveBeenCalledOnceWith('b1', { aiMonthlyScans: null, reason: 'open up' })
+    })
+
+    it('invalid numbers show the range error and send nothing', async () => {
+      setup()
+      api().calls_.set('100001')
+      api().scansUnlimited_.set(false)
+      api().scans_.set('')
+      api().reason_.set('bad')
+      await api().save()
+      fixture.detectChanges()
+      expect(api().callsInvalid_()).toBeTrue()
+      expect(api().scansInvalid_()).toBeTrue()
+      expect(q('biz-calls-error')).not.toBeNull()
+      expect(q('biz-scans-error')).not.toBeNull()
+      expect(update).not.toHaveBeenCalled()
+      api().calls_.set('-1')
+      expect(api().callsInvalid_()).toBeTrue()
+      api().calls_.set('1.5')
+      expect(api().callsInvalid_()).toBeTrue()
+    })
+
+    it('a failed save keeps the dialog open with a toast', async () => {
+      setup()
+      update.and.rejectWith(new HttpErrorResponse({ status: 500 }))
+      api().calls_.set('5')
+      api().reason_.set('xyz')
+      await api().save()
+      expect(errors).toEqual(['save_failed'])
+      expect(service.isOpen_()).toBeTrue()
+    })
+  })
 
   it('reloads the business after a save for the business the admin is in (plan 646)', async () => {
     activeBusinessId = 'b1'

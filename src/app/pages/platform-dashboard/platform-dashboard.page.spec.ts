@@ -50,6 +50,11 @@ function row(id: string, extra: Partial<BusinessRow> = {}, events: Partial<Busin
     aiPrivate: false,
     aiMonthlyTokenCap: null,
     aiTokensThisMonth: 0,
+    aiMonthlyCalls: null,
+    aiCallsThisMonth: 0,
+    aiMonthlyScans: null,
+    aiScansThisMonth: 0,
+    aiScanTokensThisMonth: 0,
     ...extra
   }
 }
@@ -77,6 +82,7 @@ describe('PlatformDashboardPage', () => {
     totals: { calls: 0, failedCalls: 0, inputTokens: 0, outputTokens: 0, totalTokens: 0, estCostUsd: 0 }
   })
   const downloadFrontDeskCsv = jasmine.createSpy('downloadFrontDeskCsv').and.resolveTo()
+  let downloadAiUsageCsv: jasmine.Spy
   let getAiUsage: jasmine.Spy<(params?: AiUsageParams) => Promise<AiUsageReport>>
   /** The signed-in session works in business 'a'. */
   const reloadBusiness = jasmine.createSpy('reload')
@@ -85,6 +91,7 @@ describe('PlatformDashboardPage', () => {
 
   async function setup(rows: BusinessRow[], aiRows: AiUsageRow[] = []): Promise<void> {
     rows_ = signal(rows)
+    downloadAiUsageCsv = jasmine.createSpy('downloadAiUsageCsv').and.resolveTo()
     getAiUsage = jasmine
       .createSpy('getAiUsage')
       .and.callFake((params?: AiUsageParams) =>
@@ -122,7 +129,7 @@ describe('PlatformDashboardPage', () => {
                 ]
               }),
             downloadFrontDeskCsv: downloadFrontDeskCsv,
-            downloadAiUsageCsv: jasmine.createSpy('downloadAiUsageCsv').and.resolveTo(),
+            downloadAiUsageCsv,
             setInternal: jasmine.createSpy('setInternal').and.resolveTo()
           }
         },
@@ -337,7 +344,12 @@ describe('PlatformDashboardPage', () => {
         modules: ['events'],
         aiPrivate: true,
         aiMonthlyTokenCap: 5,
-        aiTokensThisMonth: 2
+        aiTokensThisMonth: 2,
+        aiMonthlyCalls: null,
+        aiCallsThisMonth: 0,
+        aiMonthlyScans: null,
+        aiScansThisMonth: 0,
+        aiScanTokensThisMonth: 0
       })
     })
 
@@ -449,6 +461,21 @@ describe('PlatformDashboardPage', () => {
       const failedCell = (i: number): HTMLElement => aiTrs()[i].children[2] as HTMLElement
       expect(failedCell(0).getAttribute('title')).toBe('לא נמצאו מנות: 2 · ה-AI לא ענה בזמן: 1')
       expect(failedCell(1).hasAttribute('title')).toBe(false)
+    })
+
+    it('the scans export asks for one row per month of scan calls only (plan 797)', async () => {
+      await setup([row('a')], [aiRow('b1', { label: 'Alpha' })])
+      const host = fixture.nativeElement as HTMLElement
+      ;(host.querySelector('[data-testid="ai-export-scans"]') as HTMLButtonElement).click()
+      await fixture.whenStable()
+      expect(downloadAiUsageCsv).toHaveBeenCalledOnceWith({ groupBy: 'month', kind: 'scan' })
+    })
+
+    it('the existing export still asks for the business grouping', async () => {
+      await setup([row('a')], [aiRow('b1', { label: 'Alpha' })])
+      ;(fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('.ai-export')!.click()
+      await fixture.whenStable()
+      expect(downloadAiUsageCsv).toHaveBeenCalledOnceWith({ groupBy: 'business' })
     })
 
     it('shows the empty state when there are no calls', async () => {

@@ -5,9 +5,17 @@ import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
 import { BusinessService } from '@services/business.service'
 import { LoggingService } from '@services/logging.service'
 import { TranslationService } from '@services/translation.service'
+import { GeminiService } from '@services/gemini.service'
+import { cacheServerGeminiUsage, getGeminiUsage, type GeminiUsage } from 'src/app/core/utils/gemini-usage.util'
 import { UserMsgService } from '@services/user-msg.service'
 import type { Business } from '@schemas/entities'
 import { BusinessSettingsTabComponent } from './business-settings-tab.component'
+
+const AI_TEXT: Record<string, string> = {
+  settings_ai_line: 'נוצלו {{used}} מתוך {{total}} קריאות AI · מתחדש ב-{{date}}',
+  settings_ai_scans_unlimited: 'סריקות חשבוניות החודש: {{used}} (ללא הגבלה)',
+  settings_ai_scans_limited: 'סריקות חשבוניות החודש: {{used}} מתוך {{total}}'
+}
 
 const MONTH_TARGETS = { foodPct: 32, labourPct: 33, primePct: 65, fixedPct: 25, profitPct: 10 }
 
@@ -33,8 +41,14 @@ describe('BusinessSettingsTabComponent', () => {
   let business_: ReturnType<typeof signal<Business | null>>
   let updateSettings: jasmine.Spy
   let userMsg: jasmine.SpyObj<UserMsgService>
+  let fetchUsage: jasmine.Spy<() => Promise<GeminiUsage>>
+  let translate: jasmine.Spy<(key: string) => string>
 
   beforeEach(() => {
+    fetchUsage = jasmine
+      .createSpy('fetchUsage')
+      .and.callFake(async () => cacheServerGeminiUsage({ date: '2026-12-01' }))
+    translate = jasmine.createSpy('translate').and.callFake((key: string) => key)
     business_ = signal<Business | null>(BUSINESS)
     updateSettings = jasmine.createSpy('updateSettings').and.callFake(async (settings: Business['settings']) => {
       business_.update((business) => (business ? { ...business, settings } : business))
@@ -46,7 +60,8 @@ describe('BusinessSettingsTabComponent', () => {
         { provide: BusinessService, useValue: { business_: business_.asReadonly(), updateSettings } },
         { provide: UserMsgService, useValue: userMsg },
         { provide: LoggingService, useValue: jasmine.createSpyObj<LoggingService>('LoggingService', ['warn']) },
-        { provide: TranslationService, useValue: { translate: (key: string) => key } }
+        { provide: TranslationService, useValue: { translate } },
+        { provide: GeminiService, useValue: { fetchUsage } }
       ]
     })
     fixture = TestBed.createComponent(BusinessSettingsTabComponent)
@@ -214,6 +229,75 @@ describe('BusinessSettingsTabComponent', () => {
     type('profitTargetPct', '30')
     await fixture.componentInstance.save()
     expect(userMsg.onSetErrorMsg).not.toHaveBeenCalled()
+  })
+
+  describe('the AI month block (plan 797)', () => {
+    const base = { date: '2026-12-01', count: 0, budget: 0, used: 0, remaining: 0, models: [] }
+    const mine = (used: number) => ({
+      allowance: 300,
+      used,
+      remaining: 300 - used,
+      unlimited: false,
+      scope: 'business' as const,
+      renewsOn: '2027-01-01'
+    })
+    /** `read` is the server's answer; it goes through the same mapper as `GeminiService.fetchUsage()`. */
+    async function open(read: () => Promise<Partial<GeminiUsage>>): Promise<void> {
+      fetchUsage.and.callFake(async () => cacheServerGeminiUsage(await read()))
+      await render()
+    }
+    async function render(): Promise<void> {
+      fixture = TestBed.createComponent(BusinessSettingsTabComponent)
+      fixture.detectChanges()
+      await fixture.whenStable()
+      fixture.detectChanges()
+    }
+    const text = (id: string) => el().querySelector(`[data-testid="${id}"]`)?.textContent?.trim()
+
+    it('reads usage once and shows the used and total calls with the renewal date, scans unlimited', async () => {
+      fetchUsage.calls.reset()
+      await open(async () => ({ ...base, mine: mine(0), scans: { used: 0, allowance: null, remaining: null } }))
+      expect(fetchUsage).toHaveBeenCalledTimes(1)
+      expect(text('business-ai-calls')).toBe('settings_ai_line')
+      expect(text('business-ai-scans')).toBe('settings_ai_scans_unlimited')
+    })
+
+    it('fills the numbers: used 7 of 300, renews 01/01', async () => {
+      translate.and.callFake((key: string) => AI_TEXT[key] ?? key)
+      await open(async () => ({ ...base, mine: mine(7), scans: { used: 2, allowance: 5, remaining: 3 } }))
+      expect(text('business-ai-calls')).toBe('נוצלו 7 מתוך 300 קריאות AI · מתחדש ב-01/01')
+      expect(text('business-ai-scans')).toBe('סריקות חשבוניות החודש: 2 מתוך 5')
+    })
+
+    it('shows none used and unlimited scans', async () => {
+      translate.and.callFake((key: string) => AI_TEXT[key] ?? key)
+      await open(async () => ({ ...base, mine: mine(0), scans: { used: 0, allowance: null, remaining: null } }))
+      expect(text('business-ai-calls')).toContain('נוצלו 0 מתוך 300')
+      expect(text('business-ai-scans')).toBe('סריקות חשבוניות החודש: 0 (ללא הגבלה)')
+    })
+
+    it('shows nothing without mine', async () => {
+      await open(async () => base)
+      expect(el().querySelector('[data-testid="business-ai-usage"]')).toBeNull()
+      expect(el().querySelector('[data-testid="business-ai-failed"]')).toBeNull()
+    })
+
+    it('shows the error line when the read fails and the rest of the tab stays', async () => {
+      await open(async () => {
+        throw new Error('offline')
+      })
+      expect(text('business-ai-failed')).toBe('settings_ai_load_failed')
+      expect(input('profitTargetPct')).not.toBeNull()
+    })
+
+    it('shows the error line when fetchUsage falls back to the local cache (a failed read that does not throw)', async () => {
+      // GeminiService.fetchUsage() catches the HTTP error and answers getGeminiUsage(): no throw, no `mine`.
+      fetchUsage.and.callFake(async () => getGeminiUsage())
+      await render()
+      expect(text('business-ai-failed')).toBe('settings_ai_load_failed')
+      expect(el().querySelector('[data-testid="business-ai-usage"]')).toBeNull()
+      expect(input('profitTargetPct')).not.toBeNull()
+    })
   })
 
   it('the form is centred in a wide page: equal, positive inline margins (plan 469 H1)', () => {

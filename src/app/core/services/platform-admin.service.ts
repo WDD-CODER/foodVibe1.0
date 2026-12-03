@@ -7,7 +7,13 @@ import { environment } from '../../../environments/environment'
 import { API } from './http-storage.adapter'
 import type { FrontDeskAdminStats } from '../models/frontdesk-stats.model'
 import type { AiShotRow, AiShotsReport } from '../models/ai-shot.model'
-import type { AiUsageParams, AiUsageReport } from '../models/ai-usage.model'
+import type { AiUsageGroupBy, AiUsageParams, AiUsageReport } from '../models/ai-usage.model'
+
+/** Plan 797: the CSV export also groups by month and can keep only invoice scans (or only regular calls). */
+export type AiUsageCsvParams = Omit<AiUsageParams, 'groupBy'> & {
+  groupBy?: AiUsageGroupBy | 'month'
+  kind?: 'scan' | 'regular'
+}
 
 /** One line of the platform admin's table (plan 448): counts and dates only, never a business's content. */
 export interface BusinessRow {
@@ -36,6 +42,12 @@ export interface BusinessRow {
   aiPrivate: boolean
   aiMonthlyTokenCap: number | null
   aiTokensThisMonth: number
+  /** Plan 797: monthly regular AI calls (null = default), this month's calls, monthly invoice scans (null = unlimited), this month's scans and their tokens. */
+  aiMonthlyCalls: number | null
+  aiCallsThisMonth: number
+  aiMonthlyScans: number | null
+  aiScansThisMonth: number
+  aiScanTokensThisMonth: number
 }
 
 /** Plan 630: one week of one AI flow and model. */
@@ -73,6 +85,8 @@ export interface PlatformUpdateBody {
   modules?: ModuleKey[]
   aiMonthlyTokenCap?: number | null
   aiPrivate?: boolean
+  aiMonthlyCalls?: number | null
+  aiMonthlyScans?: number | null
   reason: string
 }
 
@@ -115,7 +129,12 @@ function withPlatformFields(row: BusinessRow): BusinessRow {
     modules: row.modules ?? [...DEFAULT_MODULES],
     aiPrivate: row.aiPrivate ?? false,
     aiMonthlyTokenCap: row.aiMonthlyTokenCap ?? null,
-    aiTokensThisMonth: row.aiTokensThisMonth ?? 0
+    aiTokensThisMonth: row.aiTokensThisMonth ?? 0,
+    aiMonthlyCalls: row.aiMonthlyCalls ?? null,
+    aiCallsThisMonth: row.aiCallsThisMonth ?? 0,
+    aiMonthlyScans: row.aiMonthlyScans ?? null,
+    aiScansThisMonth: row.aiScansThisMonth ?? 0,
+    aiScanTokensThisMonth: row.aiScanTokensThisMonth ?? 0
   }
 }
 
@@ -184,7 +203,7 @@ export class PlatformAdminService {
   }
 
   /** Plan 566: the same report as a CSV file (fetched with the session, then saved by the browser). */
-  async downloadAiUsageCsv(params: AiUsageParams = {}): Promise<void> {
+  async downloadAiUsageCsv(params: AiUsageCsvParams = {}): Promise<void> {
     const query: Record<string, string> = { format: 'csv' }
     for (const [key, value] of Object.entries(params)) if (value) query[key] = value
     const blob = await firstValueFrom(

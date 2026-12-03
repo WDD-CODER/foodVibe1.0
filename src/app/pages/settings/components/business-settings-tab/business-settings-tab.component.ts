@@ -16,6 +16,9 @@ import { BusinessNameFormComponent } from '../business-name-form/business-name-f
 import { BusinessService } from '@services/business.service'
 import { LoggingService } from '@services/logging.service'
 import { TranslationService } from '@services/translation.service'
+import { GeminiService } from '@services/gemini.service'
+import { isoToDmy } from 'src/app/core/utils/date-input.util'
+import { isServerGeminiUsage } from 'src/app/core/utils/gemini-usage.util'
 import { UserMsgService } from '@services/user-msg.service'
 import { BUSINESS_SETTINGS_DEFAULTS, type BusinessSettings, type DealerType } from '@schemas/entities'
 import { SelectOnFocusDirective } from '@directives/select-on-focus.directive'
@@ -71,8 +74,12 @@ export class BusinessSettingsTabComponent {
   private readonly userMsg = inject(UserMsgService)
   private readonly translation = inject(TranslationService)
   private readonly logging = inject(LoggingService)
+  private readonly gemini = inject(GeminiService)
 
   // 4. SIGNALS & CONSTANTS
+  /** Plan 797: the AI month block. `null` = still loading or nothing to show. */
+  protected readonly aiLines_ = signal<{ calls: string; scans: string | null } | null>(null)
+  protected readonly aiFailed_ = signal(false)
   /** Client ranges are a little stricter than the server schema: one-decimal inputs cannot express open bounds. */
   readonly form = this.fb.group({
     profitTargetPct: this.fb.control<number>(BUSINESS_SETTINGS_DEFAULTS.profitTargetPct, [
@@ -173,6 +180,7 @@ export class BusinessSettingsTabComponent {
   })
 
   constructor() {
+    void this.loadAiUsage()
     // Show the stored numbers once the business is loaded, unless the owner has already started typing.
     effect(() => {
       const stored = this.stored()
@@ -180,6 +188,35 @@ export class BusinessSettingsTabComponent {
         if (!this.form.dirty) this.form.reset(stored)
       })
     })
+  }
+
+  /** Plan 797: reads this month's AI use once; no `mine` shows nothing, a failed read shows the error line. */
+  private async loadAiUsage(): Promise<void> {
+    try {
+      const usage = await this.gemini.fetchUsage()
+      // fetchUsage() answers a failed read with the local cache instead of throwing: here that is a failed read.
+      if (!isServerGeminiUsage(usage)) throw new Error('AI usage read failed (local cache answer)')
+      const mine = usage.mine
+      if (!mine) return
+      const t = (key: string): string => this.translation.translate(key)
+      const dmy = isoToDmy(mine.renewsOn).slice(0, 5)
+      const calls = t('settings_ai_line')
+        .replace('{{used}}', String(mine.used))
+        .replace('{{total}}', String(mine.allowance))
+        .replace('{{date}}', dmy)
+      const scans = usage.scans
+      const scanLine = !scans
+        ? null
+        : scans.allowance === null
+          ? t('settings_ai_scans_unlimited').replace('{{used}}', String(scans.used))
+          : t('settings_ai_scans_limited')
+              .replace('{{used}}', String(scans.used))
+              .replace('{{total}}', String(scans.allowance))
+      this.aiLines_.set({ calls, scans: scanLine })
+    } catch (err) {
+      this.aiFailed_.set(true)
+      this.logging.warn('AI usage could not be read for the settings tab', { err: String(err) })
+    }
   }
 
   // 6. METHODS (UI handlers)

@@ -31,6 +31,16 @@ import { PlatformBusinessDialogService } from './platform-business-dialog.servic
 
 const REASON_MIN = 3
 const REASON_MAX = 200
+/** Plan 797: the largest monthly regular calls and invoice scans the platform admin can set. */
+const CALLS_MAX = 100000
+const SCANS_MAX = 1000000
+
+/** A typed whole number from 0 to `max`; `null` when empty, `NaN` when it is anything else. */
+function wholeNumber(text: string, max: number): number | null {
+  const t = text.trim()
+  if (t === '') return null
+  return /^\d+$/.test(t) && Number(t) <= max ? Number(t) : Number.NaN
+}
 
 type PlatformChange = { field: string; from: string; to: string }
 
@@ -97,6 +107,12 @@ export class PlatformBusinessDialogComponent {
   protected readonly modules_ = signal<ModuleKey[]>([...(this.dialog.current_()?.modules ?? [])])
   protected readonly cap_ = signal<string>(String(this.dialog.current_()?.aiMonthlyTokenCap ?? ''))
   protected readonly private_ = signal<boolean>(this.dialog.current_()?.aiPrivate ?? false)
+  /** Plan 797: monthly regular calls as typed (empty = the default), and the scan allowance (tick = unlimited, else a number). */
+  protected readonly calls_ = signal<string>(String(this.dialog.current_()?.aiMonthlyCalls ?? ''))
+  protected readonly scansUnlimited_ = signal<boolean>((this.dialog.current_()?.aiMonthlyScans ?? null) === null)
+  protected readonly scans_ = signal<string>(String(this.dialog.current_()?.aiMonthlyScans ?? ''))
+  protected readonly callsMax = CALLS_MAX
+  protected readonly scansMax = SCANS_MAX
   protected readonly reason_ = signal('')
   protected readonly isSaving_ = signal(false)
   protected readonly reasonError_ = signal<string | null>(null)
@@ -120,6 +136,16 @@ export class PlatformBusinessDialogComponent {
     return /^\d+$/.test(text) ? Number(text) : Number.NaN
   })
   protected readonly capInvalid_ = computed(() => Number.isNaN(this.capValue_()))
+  private readonly callsValue_ = computed(() => wholeNumber(this.calls_(), CALLS_MAX))
+  protected readonly callsInvalid_ = computed(() => Number.isNaN(this.callsValue_()))
+  /** The scan number: `null` = empty. Unticking "unlimited" with an empty number is invalid too. */
+  private readonly scansValue_ = computed(() => wholeNumber(this.scans_(), SCANS_MAX))
+  protected readonly scansInvalid_ = computed(
+    () => !this.scansUnlimited_() && (this.scansValue_() === null || Number.isNaN(this.scansValue_()))
+  )
+  protected readonly aiNumbersInvalid_ = computed(
+    () => this.capInvalid_() || this.callsInvalid_() || this.scansInvalid_()
+  )
   protected readonly reasonMissing_ = computed(() => this.reason_().trim().length < REASON_MIN)
 
   /** Only what differs from the row is sent. */
@@ -135,19 +161,56 @@ export class PlatformBusinessDialogComponent {
       body.aiMonthlyTokenCap = cap
     }
     if (this.private_() !== t.aiPrivate) body.aiPrivate = this.private_()
+    const calls = this.callsValue_()
+    if (calls === null ? t.aiMonthlyCalls !== null : !Number.isNaN(calls) && calls !== t.aiMonthlyCalls) {
+      body.aiMonthlyCalls = calls
+    }
+    if (!this.scansInvalid_()) {
+      const scans = this.scansUnlimited_() ? null : this.scansValue_()
+      if (scans !== t.aiMonthlyScans) body.aiMonthlyScans = scans
+    }
     return body
   })
-  protected readonly hasChange_ = computed(() => Object.keys(this.body_()).length > 0 || this.capInvalid_())
+  protected readonly hasChange_ = computed(() => Object.keys(this.body_()).length > 0 || this.aiNumbersInvalid_())
   private readonly openedCap_ = this.cap_()
+  private readonly openedCalls_ = this.calls_()
+  private readonly openedScans_ = this.scans_()
+  private readonly openedUnlimited_ = this.scansUnlimited_()
   /** A field differs from what the dialog opened with: the shell asks before dropping it (plan 783). */
   protected readonly hasChanges_ = computed(
     () =>
       this.body_().modules !== undefined ||
       this.body_().aiPrivate !== undefined ||
+      this.body_().aiMonthlyCalls !== undefined ||
+      this.body_().aiMonthlyScans !== undefined ||
+      this.calls_() !== this.openedCalls_ ||
+      this.scans_() !== this.openedScans_ ||
+      this.scansUnlimited_() !== this.openedUnlimited_ ||
       this.cap_() !== this.openedCap_ ||
       !!this.reason_() ||
       !!this.eraseReason_()
   )
+
+  /** Plan 797: «מספר שלם בין 0 ל-{{max}}». */
+  protected rangeError(max: number): string {
+    return this.translation.translate('platform_ai_range_invalid').replace('{{max}}', String(max))
+  }
+
+  /** Plan 797: «נוצלו {{used}} החודש». */
+  protected callsUsedText(): string {
+    return this.translation
+      .translate('platform_ai_calls_used')
+      .replace('{{used}}', String(this.dialog.current_()?.aiCallsThisMonth ?? 0))
+  }
+
+  /** Plan 797: «נסרקו {{used}} החודש · {{tokens}} טוקנים». */
+  protected scansUsedText(): string {
+    const t = this.dialog.current_()
+    return this.translation
+      .translate('platform_ai_scans_used')
+      .replace('{{used}}', String(t?.aiScansThisMonth ?? 0))
+      .replace('{{tokens}}', String(t?.aiScanTokensThisMonth ?? 0))
+  }
 
   protected isOn(key: ModuleKey): boolean {
     return this.modules_().includes(key)
@@ -261,7 +324,7 @@ export class PlatformBusinessDialogComponent {
     const t = this.dialog.current_()
     if (!t || this.isSaving_()) return
     this.tried_.set(true)
-    if (this.reasonMissing_() || this.capInvalid_() || !this.hasChange_()) return
+    if (this.reasonMissing_() || this.aiNumbersInvalid_() || !this.hasChange_()) return
     this.isSaving_.set(true)
     this.reasonError_.set(null)
     try {

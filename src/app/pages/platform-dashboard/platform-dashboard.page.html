@@ -307,6 +307,10 @@
       <lucide-icon name="download" [size]="14"></lucide-icon>
       {{ "platform_ai_export_csv" | translatePipe }}
     </button>
+    <button type="button" class="ai-export c-btn-ghost--sm" data-testid="ai-export-scans" (click)="exportScansCsv()">
+      <lucide-icon name="download" [size]="14"></lucide-icon>
+      {{ "platform_ai_export_scans" | translatePipe }}
+    </button>
     }
   </section>
 

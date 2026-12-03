@@ -1,5 +1,19 @@
 <section class="business-tab" dir="rtl">
   <app-business-name-form />
+  @if (aiFailed_()) {
+    <p class="business-field__help" role="alert" data-testid="business-ai-failed">
+      {{ 'settings_ai_load_failed' | translatePipe }}
+    </p>
+  }
+  @if (!aiFailed_() && aiLines_(); as ai) {
+    <div class="business-form c-glass-panel" data-testid="business-ai-usage">
+      <h3 class="business-group__title">{{ 'settings_ai_title' | translatePipe }}</h3>
+      <p data-testid="business-ai-calls">{{ ai.calls }}</p>
+      @if (ai.scans) {
+        <p data-testid="business-ai-scans">{{ ai.scans }}</p>
+      }
+    </div>
+  }
   <form class="business-form c-glass-panel" data-testid="business-settings-form" [formGroup]="form" (ngSubmit)="save()">
     @for (field of fields; track field.key) {
       <app-form-field appNumberBox [label]="field.labelKey" [forId]="'business-' + field.key">

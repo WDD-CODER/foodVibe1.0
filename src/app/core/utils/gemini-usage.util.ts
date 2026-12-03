@@ -27,6 +27,18 @@ export interface GeminiUserAllowance {
   used: number
   remaining: number
   unlimited: boolean
+  /** Plan 797: 'business' when the allowance is the whole business's (plan 796). */
+  scope?: 'business'
+  /** Plan 797: ISO date the allowance renews on. */
+  renewsOn?: string
+}
+
+/** Plan 797: this month's invoice scans (plan 803); allowance and remaining are null when unlimited. */
+export interface GeminiScanAllowance {
+  used: number
+  allowance: number | null
+  remaining: number | null
+  renewsOn?: string
 }
 
 export interface GeminiUsage {
@@ -38,6 +50,8 @@ export interface GeminiUsage {
   models: GeminiModelStatus[]
   /** Plan 736: only with a token; never written to the shared local cache. */
   mine?: GeminiUserAllowance
+  /** Plan 797: the invoice-scan allowance, with a token; never cached. */
+  scans?: GeminiScanAllowance
 }
 
 export type GeminiUsageStatus = 'ok' | 'warning' | 'danger'
@@ -115,6 +129,9 @@ export function geminiUsageStatus(usage: GeminiUsage): GeminiUsageStatus {
 // Server reply — GeminiService.fetchUsage() gets the real global state from MongoDB
 // ---------------------------------------------------------------------------
 
+/** Plan 797: the answers built from a real server reply (not the local-cache fallback of a failed read). */
+const readFromServer = new WeakSet<GeminiUsage>()
+
 /** Fills the gaps in the server's `/ai/usage` reply and stores it as the local cache. */
 export function cacheServerGeminiUsage(data: Partial<GeminiUsage>): GeminiUsage {
   const usage: GeminiUsage = {
@@ -127,14 +144,45 @@ export function cacheServerGeminiUsage(data: Partial<GeminiUsage>): GeminiUsage 
   }
   setGeminiUsageCache(usage) // update local cache with server truth
   const mine = readMine(data.mine)
-  return mine ? { ...usage, mine } : usage
+  const scans = readScans(data.scans)
+  const result: GeminiUsage = { ...usage, ...(mine ? { mine } : {}), ...(scans ? { scans } : {}) }
+  readFromServer.add(result)
+  return result
+}
+
+/**
+ * Plan 797: true when `usage` came from the server's `/ai/usage` reply. `GeminiService.fetchUsage()` answers a
+ * failed read with the local cache, so this is how a caller tells "the read failed" from "no `mine` in the answer".
+ */
+export function isServerGeminiUsage(usage: GeminiUsage): boolean {
+  return readFromServer.has(usage)
+}
+
+function readScans(raw: unknown): GeminiScanAllowance | null {
+  if (typeof raw !== 'object' || raw === null) return null
+  const s = raw as Partial<Record<keyof GeminiScanAllowance, unknown>>
+  if (typeof s.used !== 'number') return null
+  const num = (v: unknown): number | null => (typeof v === 'number' ? v : null)
+  return {
+    used: s.used,
+    allowance: num(s.allowance),
+    remaining: num(s.remaining),
+    ...(typeof s.renewsOn === 'string' ? { renewsOn: s.renewsOn } : {})
+  }
 }
 
 function readMine(raw: unknown): GeminiUserAllowance | null {
   if (typeof raw !== 'object' || raw === null) return null
   const m = raw as Partial<Record<keyof GeminiUserAllowance, unknown>>
   if (typeof m.allowance !== 'number' || typeof m.used !== 'number' || typeof m.remaining !== 'number') return null
-  return { allowance: m.allowance, used: m.used, remaining: m.remaining, unlimited: m.unlimited === true }
+  return {
+    allowance: m.allowance,
+    used: m.used,
+    remaining: m.remaining,
+    unlimited: m.unlimited === true,
+    ...(m.scope === 'business' ? { scope: 'business' as const } : {}),
+    ...(typeof m.renewsOn === 'string' ? { renewsOn: m.renewsOn } : {})
+  }
 }
 
 /**
@@ -146,7 +194,7 @@ export function aiCallsLeftLine(usage: GeminiUsage, translator: { translate(key:
   if (!mine) return ''
   if (mine.unlimited) return translator.translate('ai_calls_unlimited')
   return translator
-    .translate('ai_calls_left')
+    .translate(mine.scope === 'business' ? 'ai_calls_left_business' : 'ai_calls_left')
     .replace('{{left}}', String(mine.remaining))
     .replace('{{total}}', String(mine.allowance))
 }

@@ -10,6 +10,11 @@ export interface PlatformBusinessTarget {
   aiPrivate: boolean
   aiMonthlyTokenCap: number | null
   aiTokensThisMonth: number
+  aiMonthlyCalls: number | null
+  aiCallsThisMonth: number
+  aiMonthlyScans: number | null
+  aiScansThisMonth: number
+  aiScanTokensThisMonth: number
 }
 
 /** Plan 620: opens the platform admin's modules, AI cap and private-mode dialog; resolves `true` when a change was saved. */
