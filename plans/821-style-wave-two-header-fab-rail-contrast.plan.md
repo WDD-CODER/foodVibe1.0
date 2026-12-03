@@ -85,6 +85,9 @@ scripts/test/style-*.test.mjs
 docs/workflow-kit/manifest.json
 docs/brain/inventory.md
 docs/brain/component-families.md
+scripts/test/styleqa-colour-token.test.mjs
+src/app/appRoot/app.component.spec.ts
+src/app/pages/dashboard/dashboard.page.spec.ts
 ```
 
 ## Read Scope
