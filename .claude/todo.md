@@ -511,3 +511,16 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A3: Say why the checklist is empty
 - [ ] A4: Component tests
 - [ ] A5: One browser check
+
+### Plan 840 — Support and feedback channel
+
+- [ ] A1: Define what a support report is, once for browser and server
+- [ ] A2: Add the support routes on the server
+- [ ] A3: Test the server side
+- [ ] A4: Add the browser service for reports
+- [ ] A5: Build the report dialog
+- [ ] A6: Put the button in the top bar
+- [ ] A7: Add the Hebrew texts
+- [ ] A8: Write the one browser check
+- [ ] A9: Update the maps and registries
+- [ ] A10: Run the checks and record them
