@@ -1,16 +1,16 @@
 # Orchestrator run pilot-auth
 
-Run branch: `orch/pilot-auth` (from `origin/main` at 7f1f706) · started 2026-12-04T08:29:58.277Z · finished 2026-12-04T14:36:26.496Z
-Result: 3 merged, 0 parked, skipped or left out, 3 in the run (counted from git and status.json).
-`main` untouched: NO — origin/main is 352c555.
+Run branch: `orch/pilot-auth` (from `origin/main` at 7f1f706) · started 2026-12-04T08:29:58.277Z · finished 2026-12-04T17:17:23.265Z
+Result: 4 merged, 0 parked, skipped or left out, 4 in the run (counted from git and status.json).
+`main` untouched: NO — origin/main is 0bfb237.
 
 Final gate: ok (attempt 1)
 
 ## Decided without you
 
-6 decision(s) the run made itself. Read them before `merge it`; each says how to undo it.
+12 decision(s) the run made itself. Read them before `merge it`; each says how to undo it.
 
-### Scope (3)
+### Scope (4)
 
 - plan 870 · advisor · scope: ask 870-1 ("Allow edits outside the plan scope: server/test/business-team.test.js (the removed-name lock test must expect 423 ACCOUNT_LOCKED, not 401) and docs/brain/compon") answered: approved: server/test/business-team.test.js, docs/brain/component-families.md
   - why: scope: 2 path(s) inside the repo, none sensitive (2 of 5 for this plan)
@@ -21,8 +21,11 @@ Final gate: ok (attempt 1)
 - plan 872 · advisor · scope: ask 872-1 ("May the builder add a manifest entry for ADR 0037 to docs/workflow-kit/manifest.json and a live.service.ts row to src/app/core/services/breadcrumbs.md?") answered: approved: docs/workflow-kit/manifest.json, src/app/core/services/breadcrumbs.md
   - why: scope: 2 path(s) inside the repo, none sensitive (2 of 5 for this plan)
   - undo: before merge it: on the run branch, git checkout origin/main -- docs/workflow-kit/manifest.json src/app/core/services/breadcrumbs.md (drops the plan's change to those files), commit, push
+- plan 873 · advisor · scope: ask 873-1 ("Plan 873 adds ownerName to the invite preview answer (the welcome page names who invited the person), and that breaks the exact-equality assertion at server/tes") answered: approved: server/test/team-invites.test.js
+  - why: scope: 1 path(s) inside the repo, none sensitive (1 of 5 for this plan)
+  - undo: before merge it: on the run branch, git checkout origin/main -- server/test/team-invites.test.js (drops the plan's change to that file), commit, push
 
-### Written a different way (3)
+### Written a different way (4)
 
 - plan 870 · plan file copied: plans/870-clear-sign-in-and-account-messages.plan.md was on main but not on orch/pilot-auth: the run copied it there (one commit) instead of asking
   - why: the plan was saved after the run branch was cut
@@ -33,6 +36,24 @@ Final gate: ok (attempt 1)
 - plan 872 · plan file copied: plans/872-live-updates-across-a-business.plan.md was on main but not on orch/pilot-auth: the run copied it there (one commit) instead of asking
   - why: the plan was saved after the run branch was cut
   - undo: nothing to undo: the same file as on main
+- plan 873 · plan file copied: plans/873-account-screens-follow-up.plan.md was on main but not on orch/pilot-auth: the run copied it there (one commit) instead of asking
+  - why: the plan was saved after the run branch was cut
+  - undo: nothing to undo: the same file as on main
+
+### Tests that check less (4)
+
+- plan 873 · test changed — fewer checks?: src/app/core/components/auth-modal/auth-modal.component.spec.ts: 60 → 57 checks
+  - why: an existing test the plan changed now checks less; it may be right (an old check removed on purpose) or a test bent to pass
+  - undo: read the diff: git diff 928d612c^1 928d612c -- src/app/core/components/auth-modal/auth-modal.component.spec.ts
+- plan 873 · test changed — fewer checks?: src/app/core/services/user.service.spec.ts: 83 → 81 checks
+  - why: an existing test the plan changed now checks less; it may be right (an old check removed on purpose) or a test bent to pass
+  - undo: read the diff: git diff 928d612c^1 928d612c -- src/app/core/services/user.service.spec.ts
+- plan 873 · test changed — fewer checks?: src/app/core/utils/auth-messages.util.spec.ts: 25 → 24 checks
+  - why: an existing test the plan changed now checks less; it may be right (an old check removed on purpose) or a test bent to pass
+  - undo: read the diff: git diff 928d612c^1 928d612c -- src/app/core/utils/auth-messages.util.spec.ts
+- plan 873 · test changed — fewer checks?: src/app/pages/settings/components/team-tab/team-tab.component.spec.ts: 54 → 45 checks
+  - why: an existing test the plan changed now checks less; it may be right (an old check removed on purpose) or a test bent to pass
+  - undo: read the diff: git diff 928d612c^1 928d612c -- src/app/pages/settings/components/team-tab/team-tab.component.spec.ts
 
 ## Plans
 
@@ -41,11 +62,12 @@ Final gate: ok (attempt 1)
 | 870 Clear sign-in and account messages: one message per case, with the next step | merged | 0 | build | 199e4f5 |  |
 | 871 Run 1a card fixes: sign out a removed person within a minute, styled usage box, no "unlimited" tick, copy the invite link | merged | 0 | build | e5894e1 |  |
 | 872 Live updates: a change anyone in a business makes shows at once for everyone in it | merged | 0 | build | 1618032 |  |
+| 873 Account screens follow-up: one message for a wrong name or password, invite in a proper popup, styled reset and join pages | merged | 1 | build | 928d612 |  |
 
 ## Scorecard
 
-- Wall: 364.9 min · gate passes: 3 · asks raised mid-run: 3
-- Minutes per state (summed over plans): queued 296.6 · building 207.3 · gate 73.1 · asking 56.2 · merging 6 · parked 5.7 · checking 2.4
+- Wall: 525.2 min · gate passes: 4 · asks raised mid-run: 4
+- Minutes per state (summed over plans): building 309.5 · queued 296.6 · gate 93.1 · asking 59.4 · merging 27.3 · parked 9.2 · checking 3.1 · fixing 2.6
 - Checks left out (cached, skipped, not run, same tree): 0, about 0 min saved
 
 ## App errors since the run started
@@ -81,6 +103,15 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - D16 · 872 · none · behaviour: the live channel starts in UserService when the session timer starts, and after a restored session — reverse: remove the _live('start') calls in user.service.ts
 - D17 · 872 · none · behaviour: business settings and team writes publish entity `business` / `team` (no app list listens yet) — reverse: drop the router.use in business.js
 - D18 · 872 · none · behaviour: the tab that made a change does not reload on its own notice — reverse: remove the self check in LiveService
+- D19 · 873 · none · behaviour: the invite and add popups are rendered by the team tab inside @if, the modal-shell pattern the other popups use, not through a new modal service — reverse: add a service later
+- D20 · 873 · none · behaviour: the sign-in window keeps its own .auth-brand markup (the plan's P1 fallback); only the reset and join pages use AuthCardComponent — reverse: have the modal use the card's brand block
+- D21 · 873 · none · behaviour: the welcome submit text is a new key join_submit_team because the dictionary is append-only; the locked message keeps the existing auth_msg_locked text ('אחרי כמה ניסיונות') — reverse: edit the dictionary values
+- D22 · 873 · none · behaviour: AuthCardComponent's input is `heading`, not `title`, because the house-tooltip lint flags [title]= bindings — reverse: rename and accept the lint debt
+- D23 · 873 · none · behaviour: a known account with no password counts as a failed try and takes the same time as a wrong password, so no password-less account can be told apart — reverse: return early without counting
+- D24 · 873 · none · behaviour: I appended the engine class .c-modal-fields to src/styles.scss (an always-allowed append-only file) — reverse: delete the class and give the two popups their own scss
+- D25 · 873 · none · behaviour: I edited the plan's ## Reuse Check wording (new family auth-card, component and class names) so the kit reuse check matches the registry — reverse: revert the plan text and registry section
+- D26 · 873 · none · seen: server/test/team-invites.test.js:184-189 — the preview test is deliberately 'business name and email only'; confirm that adding ownerName is acceptable before approving
+- D27 · 873 · none · behaviour: updated the invite-preview assertion in server/test/team-invites.test.js to include ownerName (approved by advisor answer 873-1) — reverse: drop ownerName from the preview and the assertion
 
 ## Run notes
 
@@ -124,6 +155,22 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - make this a default? the reset page's 'send me a new link' opens the sign-in window on its forgot view through a small signal in auth-modal/forgot-request.ts, because AuthModalService is outside scope — reverse: delete th (trigger: destructive-action) — reply: default yes run-destructive-action
 - make this a default? the usage box reuses `.business-form c-glass-panel` and `.business-group__title` instead of new classes, because kit-checks flagged the new classes and a copied style — reverse: add a dedicated class  (trigger: editable-form) — reply: default yes run-editable-form
 - make this a default? a notice with ids fetches each id (up to 20); more ids, or none, reloads the list; a list that is not loaded or failed to load ignores notices — reverse: change onRemoteChange to always reload the lis (trigger: list) — reply: default yes run-list
+- 873: decided without the Human: plan file copied: plans/873-account-screens-follow-up.plan.md was on main but not on orch/pilot-auth: the run copied it there (one commit) instead of asking
+- 873: the folder foodVibe1.0-orch-pilot-auth-873 was installed (root, scripts, server)
+- 873: builder left undone (round 0): [ui] 873-1 and 873-2 (e2e specs): written, not run; [human] cards: not ticked; server/test/team-invites.test.js assertion for ownerName: out of scope, needs approval
+- 873: parked: nothing to save (nothing uncommitted)
+- 873: ask 873-1 (scope, the Human or the advisor answers): Plan 873 adds ownerName to the invite preview answer (the welcome page names who invited the person), and that breaks the exact-equality assertion at server/test/team-invites.test.js:189. May the builder update that one assertion to include ownerName?
+- 873: decided without the Human: advisor · scope: ask 873-1 ("Plan 873 adds ownerName to the invite preview answer (the welcome page names who invited the person), and that breaks the exact-equality assertion at server/tes") answered: approved: server/test/team-invites.test.js
+- 873: ask 873-1 answered by the advisor: approved: server/test/team-invites.test.js
+- 873: scope of plan 873 extended on orch/pilot-auth by the answer to 873-1: server/test/team-invites.test.js
+- 873: resumed from park/pilot-auth-873: round 0, tier build, after: asking 873-1: ESCALATE scope: ESCALATE: scope server/test/team-invites.test.js — `pnpm run test:server` → 1 failed: 'previews the business name and email only…'
+- 873: the folder foodVibe1.0-orch-pilot-auth-873 was installed (root, scripts, server)
+- 873: builder left undone (round 0): [ui] 873-1 and 873-2: written, not run; pnpm run build and pnpm run lint were started in the same shell command as test:server, which ran past the time limit and was stopped. They did not complete this round; the first attempt's pass is recorded in Execution Notes (that evidence predates the merge o
+- 873: decided without the Human: test changed — fewer checks?: src/app/core/components/auth-modal/auth-modal.component.spec.ts: 60 → 57 checks
+- 873: decided without the Human: test changed — fewer checks?: src/app/core/services/user.service.spec.ts: 83 → 81 checks
+- 873: decided without the Human: test changed — fewer checks?: src/app/core/utils/auth-messages.util.spec.ts: 25 → 24 checks
+- 873: decided without the Human: test changed — fewer checks?: src/app/pages/settings/components/team-tab/team-tab.component.spec.ts: 54 → 45 checks
+- FINAL: same tree as plan 873's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch
 
 ## Models per agent
 
@@ -133,6 +180,9 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - 871 reviewer: sonnet
 - 872 builder: sonnet
 - 872 reviewer: sonnet
+- 873 builder: sonnet
+- 873 builder fix: sonnet
+- 873 reviewer: sonnet
 
 ## What only the Human can do
 
@@ -159,6 +209,16 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 19. 872 Live updates: a change anyone in a business makes shows at once for everyone in it: Card — removed at once: the owner removes the staff member → the staff browser is at sign-in at once, with the removed-from-the-business message.
 20. 872 Live updates: a change anyone in a business makes shows at once for everyone in it: Card — a request arrives: with the requests page open, send a request from the public request form → it appears on the page without a reload.
 21. 872 Live updates: a change anyone in a business makes shows at once for everyone in it: Card — a weak connection: turn the Wi-Fi off for a minute and back on → the app reconnects by itself and shows what changed meanwhile.
+22. 873 Account screens follow-up: one message for a wrong name or password, invite in a proper popup, styled reset and join pages: Card — same message: sign in with an unknown name, then with a real name and a wrong password, then with «Guest Admin» → all three show the same message, with no tries count; five wrong tries on either a real or an unknown name show the lock message.
+23. 873 Account screens follow-up: one message for a wrong name or password, invite in a proper popup, styled reset and join pages: Card — invite popup: Settings → team → «הזמן באימייל» → a centred popup like the app's other popups (title, the email field, the hint as a tooltip, «שלח הזמנה» and «ביטול»), at desktop, tablet and phone width; the same for «הוסף בלי אימייל».
+24. 873 Account screens follow-up: one message for a wrong name or password, invite in a proper popup, styled reset and join pages: Card — reset page: open `/reset-password?token=not-a-real-token` signed out at desktop and phone width → a centred card with the foodCo logo, the title, the message and the buttons, like the sign-in window; with a 16px gutter on a phone.
+25. 873 Account screens follow-up: one message for a wrong name or password, invite in a proper popup, styled reset and join pages: Card — join page: open `/join/not-a-real-token` signed out → the same card; its button says «להתחברות» and opens sign-in; nothing is underlined.
+26. 873 Account screens follow-up: one message for a wrong name or password, invite in a proper popup, styled reset and join pages: Card — the welcome page: invite an email from Settings → team, copy the link, open it in a private window at desktop and phone width → a welcome page in the app's design: the foodCo brand, «ברוכים הבאים ל…» with the business name, who invited you, a few lines on what you will do here, and the join form styled like the app's popups; it looks like a page you would be glad to receive.
+27. 873 Account screens follow-up: one message for a wrong name or password, invite in a proper popup, styled reset and join pages: Card — locked is said out loud: five wrong passwords → the sixth try shows «החשבון נעול…» with a clock time, not the wrong-name-or-password message.
+28. 873 Account screens follow-up: one message for a wrong name or password, invite in a proper popup, styled reset and join pages: a popup · open it at every screen size · it opens in the middle of the screen, never slides up from the bottom (check the invite popup on `/settings?tab=team`)
+29. 873 Account screens follow-up: one message for a wrong name or password, invite in a proper popup, styled reset and join pages: a popup with long content · open it on a short screen · the title and buttons stay visible and only the content scrolls (check the add-without-email popup on `/settings?tab=team` at phone width)
+30. 873 Account screens follow-up: one message for a wrong name or password, invite in a proper popup, styled reset and join pages: a dialog with an explained control · hover the control · its explanation shows as a tooltip and no explanation text sits on the modal (check the email field's hint in the invite popup)
+31. 873 Account screens follow-up: one message for a wrong name or password, invite in a proper popup, styled reset and join pages: any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it (check the invite popup)
 
 - Review and merge the run branch (PowerShell, one line each):
 
@@ -169,4 +229,4 @@ gh pr create --base main --head orch/pilot-auth --title "Orchestrator run pilot-
 
 Context added by learning: 3.8k chars across 6 roles
 
-Trend (last 3 runs): ✗ per plan 0 → 0 → - · fix rounds per plan 0 → 0 → 0 · parked 0 → 0 → 0
+Trend (last 3 runs): ✗ per plan 0 → 0 → - · fix rounds per plan 0 → 0 → 0.25 · parked 0 → 0 → 0
