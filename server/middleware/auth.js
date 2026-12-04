@@ -1,6 +1,7 @@
 const jwt = require('jsonwebtoken');
 const { recordUsage } = require('./usage');
 const { stillActing } = require('../services/access');
+const { isAccessEnded, ensureCutoffs } = require('../services/sessions');
 
 /** The Bearer token of the request's Authorization header, or '' when there is none. */
 function bearerToken(req) {
@@ -43,6 +44,13 @@ function accessEnded() {
   return err;
 }
 
+/** Plan 871: the token was signed before the user's sign-out-everywhere or removal. */
+function sessionEnded() {
+  const err = new Error('SESSION_ENDED');
+  err.code = 'SESSION_ENDED';
+  return err;
+}
+
 /** A database failure while re-checking an acting token (plan 631): denied with 503, never passed on. */
 function actingCheckFailed(cause) {
   const err = new Error('DB_UNAVAILABLE');
@@ -61,6 +69,11 @@ async function attachUser(req, res, token) {
   const payload = decodeAccessToken(token);
   // Plan 425: a token without a business can't be scoped to any data. The client refreshes and retries.
   if (payload?.userId && !payload.businessId) throw new Error('NO_BUSINESS_IN_TOKEN');
+  // Plan 871: an in-process cut-off cache (refreshed from the database at most every 20 s), no read per request.
+  if (payload?.userId) {
+    await ensureCutoffs();
+    if (isAccessEnded(payload.userId, payload.iat)) throw sessionEnded();
+  }
   if (payload?.acting) {
     let live;
     try {
@@ -84,6 +97,10 @@ function rejectToken(req, res, err) {
   if (err?.code === 'ACCESS_ENDED') {
     req.log?.info({ event: 'auth.access_ended' });
     return res.status(401).json({ error: 'ACCESS_ENDED' });
+  }
+  if (err?.code === 'SESSION_ENDED') {
+    req.log?.info({ event: 'auth.session_ended' });
+    return res.status(401).json({ error: 'SESSION_ENDED' });
   }
   if (err?.code === 'DB_UNAVAILABLE') {
     req.log?.error({ err: err.cause, event: 'auth.acting_check.failed' });

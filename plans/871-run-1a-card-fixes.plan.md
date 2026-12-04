@@ -155,8 +155,8 @@ line or file this plan names was removed, renamed or rewritten).
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Make the server refuse an access token from before a sign-out-everywhere or a removal, within 20 seconds at most — cache of cut-offs in the sessions service, check in `attachUser`, `SESSION_ENDED` answer, the `GET /auth/session` route — `server/services/sessions.js`, `server/middleware/auth.js`, `server/routes/auth.js`, `server/breadcrumbs.md`.
-- [ ] A2: Prove the fast sign-out with server tests — every case of the first Done-when item for the cut-off; existing team and reset tests updated only where they assumed an old access token keeps working — `server/test/session-cutoff.test.js`, `server/test/business-team.test.js`, `server/test/password-reset.test.js`.
+- [x] A1: Make the server refuse an access token from before a sign-out-everywhere or a removal, within 20 seconds at most — cache of cut-offs in the sessions service, check in `attachUser`, `SESSION_ENDED` answer, the `GET /auth/session` route — `server/services/sessions.js`, `server/middleware/auth.js`, `server/routes/auth.js`, `server/breadcrumbs.md`.
+- [x] A2: Prove the fast sign-out with server tests — every case of the first Done-when item for the cut-off; existing team and reset tests updated only where they assumed an old access token keeps working — `server/test/session-cutoff.test.js`, `server/test/business-team.test.js`, `server/test/password-reset.test.js`.
 - [ ] A3: Let an idle app learn within 30 seconds that its session ended — the session check timer next to the refresh timer, visibility handling, the interceptor's `SESSION_ENDED` path with plan 870's reason; specs — `src/app/core/services/user.service.ts`, `src/app/core/services/user.service.spec.ts`, `src/app/core/interceptors/auth.interceptor.ts`, `src/app/core/interceptors/auth.interceptor.spec.ts`.
 - [ ] A4: Put the monthly AI usage lines in a proper settings box — `src/app/pages/settings/components/business-settings-tab/**`.
 - [ ] A5: Drop the "unlimited" tick: an empty scans box means unlimited — dialog template, signal and save rule, spec — `src/app/pages/platform-dashboard/components/platform-business-dialog/**`.
@@ -183,3 +183,5 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - behaviour: a removed person is sent to sign-in within 30 seconds when idle, at once on their next action; the server honours a cut-off from another process within 20 seconds.
 - behaviour: the copy-link button shows only for invites created or resent in this visit, because stored invites keep only a hashed token.
 - behaviour: an empty scans box means unlimited; a business unlimited today opens with an empty box.
+- Builder round 0: A1, A2 done (server cut-off cache, `GET /auth/session`, tests; `link` + `emailSent` on invite create/resend, `mail.skipped` log subject-only, `skipped` mail counts as not sent). `vitest` on session-cutoff, team-invites, business-team, password-reset → pass.
+- BLOCKED: `server/test/mail.test.js:95` asserts the old `mail.skipped` log holds the text (`'hi link'`); the plan's own P0 removes it. Needs scope line `server/test/mail.test.js` (change: assert subject only, no address, no text). Remaining: A3–A7.

@@ -1,7 +1,7 @@
 const { Router } = require('express');
 const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
-const { createRateLimiter } = require('../middleware/rate-limit');
+const { createRateLimiter, userOrIpKey } = require('../middleware/rate-limit');
 const User = require('../models/user.model');
 const { cloneMasterDataToBusiness } = require('../services/clone-master');
 const { syncMasterToBusiness } = require('../services/sync-master');
@@ -644,6 +644,17 @@ router.post('/accept-invite', refreshLimiter, async (req, res) => {
     return res.status(500).json({ error: 'Server error' });
   }
 });
+
+// GET /session (plan 871) — answers { ok: true } for a live access token; verifyToken answers 401 SESSION_ENDED otherwise.
+// It lets an idle app learn within 30 seconds that its session ended. Counted per user after the token check.
+const sessionLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 90,
+  skip: skipInDevelopment,
+  keyGenerator: userOrIpKey,
+  message: 'RATE_LIMITED',
+});
+router.get('/session', verifyToken, sessionLimiter, (req, res) => res.json({ ok: true }));
 
 // ---------------------------------------------------------------------------
 // POST /logout-all (plan 791) — ends every refresh session of the caller and clears this device's cookie.

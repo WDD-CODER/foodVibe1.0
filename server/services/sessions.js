@@ -1,16 +1,65 @@
 'use strict'
-/** Plan 789 (server-auth): ends a user's sessions. Refresh cookies are stateless, so a cut-off time on the user is the revocation. */
+/** Plan 789 (server-auth): ends a user's sessions. Refresh cookies are stateless, so a cut-off time on the user is the revocation.
+ *  Plan 871: the same cut-off ends access tokens, read from a small in-process cache (no database read per request). */
 
 const User = require('../models/user.model')
+const { logger } = require('../logger')
+
+/** The cache refreshes from the database at most this often (a cut-off written by another process is honoured within it). */
+const REFRESH_MS = 20 * 1000
+/** Access tokens live 15 minutes; a cut-off older than this can no longer affect any live token. */
+const WINDOW_MS = 16 * 60 * 1000
+
+/** userId -> cut-off (ms) */
+const cutoffs = new Map()
+let loadedAt = 0
+let loading = null
+let warned = false
 
 /** The cut-off value to put into a larger update. */
 function sessionsCutoff() {
   return Date.now()
 }
 
-/** Every refresh cookie signed before now stops working. */
+/** Reads the recent cut-offs from the database into the cache. Keeps the last cache (and logs once) on an error. */
+async function loadCutoffs() {
+  const now = Date.now()
+  try {
+    const rows = await User.find({ sessionsValidFrom: { $gte: now - WINDOW_MS } }).select('_id sessionsValidFrom').lean()
+    const next = new Map()
+    for (const row of rows) next.set(String(row._id), row.sessionsValidFrom)
+    // A cut-off set in this process a moment ago stays until it ages out.
+    for (const [id, at] of cutoffs) if (!next.has(id) && at >= now - WINDOW_MS) next.set(id, at)
+    cutoffs.clear()
+    for (const [id, at] of next) cutoffs.set(id, at)
+    loadedAt = now
+    warned = false
+  } catch (err) {
+    loadedAt = now
+    if (!warned) {
+      warned = true
+      logger.error({ err, event: 'auth.cutoff_refresh.failed' })
+    }
+  }
+}
+
+/** The first call waits for the load; later calls only start a background refresh when the cache is 20 s old. */
+async function ensureCutoffs() {
+  if (loading) {
+    if (loadedAt === 0) await loading
+    return
+  }
+  if (loadedAt !== 0 && Date.now() - loadedAt < REFRESH_MS) return
+  const first = loadedAt === 0
+  loading = loadCutoffs().finally(() => { loading = null })
+  if (first) await loading
+}
+
+/** Every refresh cookie and access token signed before now stops working. */
 async function revokeAllSessions(userId) {
-  await User.updateOne({ _id: userId }, { $set: { sessionsValidFrom: sessionsCutoff() } })
+  const at = sessionsCutoff()
+  await User.updateOne({ _id: userId }, { $set: { sessionsValidFrom: at } })
+  cutoffs.set(String(userId), at)
 }
 
 /** True when the refresh token (payload.iat, seconds) was signed before the user's cut-off. */
@@ -19,4 +68,19 @@ function isSessionEnded(user, payload) {
   return Number(payload && payload.iat) < Math.floor(user.sessionsValidFrom / 1000)
 }
 
-module.exports = { sessionsCutoff, revokeAllSessions, isSessionEnded }
+/** True when an access token signed at `iatSeconds` is older than the user's cut-off. No cut-off, never ended. */
+function isAccessEnded(userId, iatSeconds) {
+  const at = cutoffs.get(String(userId))
+  if (at == null) return false
+  return Number(iatSeconds) < Math.floor(at / 1000)
+}
+
+/** Test helper: forget the cache so the next call loads again. */
+function resetCutoffCache() {
+  cutoffs.clear()
+  loadedAt = 0
+  loading = null
+  warned = false
+}
+
+module.exports = { sessionsCutoff, revokeAllSessions, isSessionEnded, isAccessEnded, ensureCutoffs, resetCutoffCache, REFRESH_MS }

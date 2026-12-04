@@ -120,6 +120,12 @@ async function releaseClaim(inviteId) {
   await TeamInvite.updateOne({ _id: inviteId }, { $set: { usedAt: null } })
 }
 
+/** The join URL for a token (as mailed), or null when the app address is unknown. Plan 871: only the owner's answer carries it; never logged. */
+function inviteLink(token) {
+  const base = baseUrl()
+  return base ? `${base}/join/${token}` : null
+}
+
 /** Mails the join link. Never throws; returns true when the mail went (or was skipped in development). */
 async function sendInviteEmail(invite, token, businessName) {
   try {
@@ -134,6 +140,8 @@ async function sendInviteEmail(invite, token, businessName) {
     const html = `<div dir="rtl"><p>${line}</p><p><a href="${link}">${link}</a></p></div>`
     const text = `${line}\n\n${link}`
     const result = await mail.sendMail({ to: invite.email, subject, html, text })
+    // Plan 871: a skipped send (no mail key outside production) is not "sent": the owner is told to copy the link.
+    if (result && result.skipped) return false
     if (!result || result.ok !== true) {
       logger.warn({ event: 'business.team.invite_mail_failed', inviteId: invite._id, error: result && result.error })
       return false
@@ -147,5 +155,5 @@ async function sendInviteEmail(invite, token, businessName) {
 
 module.exports = {
   createInvite, resendInvite, cancelInvite, listOpenInvites, previewInvite, claimInvite, releaseClaim, sendInviteEmail,
-  toInviteRow, INVITE_LIFETIME_MS, RESEND_WINDOW_MS, MAX_OPEN_INVITES,
+  inviteLink, toInviteRow, INVITE_LIFETIME_MS, RESEND_WINDOW_MS, MAX_OPEN_INVITES,
 }
