@@ -2,11 +2,10 @@
 
 One row per orchestrator run, written by `node scripts/orch-state.mjs finish` from the run's `status.json` — never by hand. `orch-readiness` reads the last three rows (a reason that parked a plan in two of them is asked about before the run starts), and the run report ends with a trend line from them (`node scripts/orch-state.mjs trend`). The `✗` columns of a run are filled by the next `finish`, from `decision-log.md` (a log row belongs to the run whose plan list holds its plan number); the newest run's stay `-` until then. The table keeps the 20 newest rows; older ones are rolled into one `Earlier (N runs): …` line above it.
 
-Earlier (131 runs): plans 319 · merged 290 · parked 25 · fix rounds 135 · escalations 70 · gate fails 52 · ✗ 14 · checker misses 0 — per run: plans 2.44 · parked 0.19 · fix rounds 1.03 · ✗ per plan 0.04
+Earlier (132 runs): plans 320 · merged 291 · parked 25 · fix rounds 135 · escalations 71 · gate fails 52 · ✗ 14 · checker misses 0 — per run: plans 2.42 · parked 0.19 · fix rounds 1.02 · ✗ per plan 0.04
 
 | Date | Run | Plans | Merged | Parked | Parked reasons | Fix rounds | Escalations | Gate fails | Final gate | ✗ | Checker misses | ✗ per plan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 2026-11-27 | biz-final | 763 | 1 | 0 | - | 0 | 1 | 0 | ok | 0 | 0 | 0 |
 | 2026-11-27 | md-1 | 765,767 | 2 | 0 | - | 1 | 0 | 0 | ok | 0 | 0 | 0 |
 | 2026-11-28 | md-2a | 766,772 | 1 | 1 | other | 0 | 0 | 0 | ok | 0 | 0 | 0 |
 | 2026-11-28 | md-img | 773 | 1 | 0 | - | 0 | 0 | 0 | ok | 0 | 0 | 0 |
@@ -25,5 +24,5 @@ Earlier (131 runs): plans 319 · merged 290 · parked 25 · fix rounds 135 · es
 | 2026-12-03 | style-qa | 817 | 1 | 0 | - | 2 | 0 | 0 | ok | 0 | 0 | 0 |
 | 2026-12-03 | sched-gh | 822 | 1 | 0 | - | 0 | 0 | 0 | ok | 0 | 0 | 0 |
 | 2026-12-03 | qa-seed | 823 | 1 | 0 | - | 0 | 0 | 0 | ok | 0 | 0 | 0 |
-| 2026-12-04 | pilot-1c | 836,837,838,839,840,842 | 6 | 0 | - | 3 | 3 | 1 | ok | - | - | - |
-| 2026-12-04 | pilot-1b | 827,828,829,830,831,832,833,834 | 8 | 0 | - | 4 | 3 | 4 | ok | - | - | - |
+| 2026-12-04 | pilot-1b | 827,828,829,830,831,832,833,834 | 8 | 0 | - | 4 | 3 | 4 | ok | 0 | 0 | 0 |
+| 2026-12-04 | pilot-1c | 835,836,837,838,839,840,841,842 | 8 | 0 | - | 4 | 3 | 1 | ok | - | - | - |
