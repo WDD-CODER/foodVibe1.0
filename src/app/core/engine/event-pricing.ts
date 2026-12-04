@@ -1,4 +1,4 @@
-import type { MenuEvent } from '@models/menu-event.model'
+import type { LabourLine, MenuEvent } from '@models/menu-event.model'
 import type { EventPlan } from './event-plan.types'
 import { BUSINESS_SETTINGS_DEFAULTS } from '@schemas/entities'
 
@@ -7,6 +7,8 @@ export interface PricingEvent {
   guestCount: number
   pricePerGuest?: number
   extraCosts?: { amount: number; note?: string }
+  /** Plan 830: staff by role */
+  labour?: LabourLine[]
   targetsOverride?: { profitTargetPct?: number; safetyMarginPct?: number }
   items: { sellPrice?: number; portions: number }[]
 }
@@ -29,6 +31,8 @@ export function vatRateOf(settings: Pick<PricingSettings, 'vatRatePct' | 'dealer
 export interface EventPricing {
   foodCost: number
   extraCost: number
+  /** Plan 830: the staff total (inside totalCost) */
+  labourCost: number
   totalCost: number
   /** Income WITHOUT VAT. */
   revenue: number
@@ -65,7 +69,7 @@ export const DEFAULT_PRICING_SETTINGS: PricingSettings = { profitTargetPct: 25, 
 
 /** Maps every item by key `${section._id}|${itemIndex}` to its sell price and portions. */
 export function toPricingEvent(
-  event: Pick<MenuEvent, 'guestCount' | 'sections' | 'pricePerGuest' | 'extraCosts' | 'targetsOverride'>,
+  event: Pick<MenuEvent, 'guestCount' | 'sections' | 'pricePerGuest' | 'extraCosts' | 'labour' | 'targetsOverride'>,
   portionsByItem: Map<string, { portions: number }>
 ): PricingEvent {
   const items: PricingEvent['items'] = []
@@ -78,9 +82,21 @@ export function toPricingEvent(
     guestCount: event.guestCount ?? 0,
     ...(event.pricePerGuest != null && { pricePerGuest: event.pricePerGuest }),
     ...(event.extraCosts && { extraCosts: event.extraCosts }),
+    ...(event.labour && { labour: event.labour }),
     ...(event.targetsOverride && { targetsOverride: event.targetsOverride }),
     items
   }
+}
+
+/** Plan 830: one staff line's cost. Per hour: count × hours × rate (no hours = 0); per event: count × rate. */
+export function labourLineCost(line: Pick<LabourLine, 'count' | 'hours' | 'rate' | 'unit'>): number {
+  return line.unit === 'hour' ? line.count * (line.hours ?? 0) * line.rate : line.count * line.rate
+}
+
+export function labourTotal(
+  lines: readonly Pick<LabourLine, 'count' | 'hours' | 'rate' | 'unit'>[] | undefined
+): number {
+  return (lines ?? []).reduce((sum, line) => sum + labourLineCost(line), 0)
 }
 
 /** Pure: no rounding inside (display goes through `formatMoney` / `formatPct1`). Never changes its inputs. */
@@ -92,7 +108,8 @@ export function computeEventPricing(
   const guests = event.guestCount > 0 ? event.guestCount : 0
   const foodCost = plan.eventFoodCost
   const extraCost = event.extraCosts?.amount ?? 0
-  const totalCost = foodCost + extraCost
+  const labourCost = labourTotal(event.labour)
+  const totalCost = foodCost + extraCost + labourCost
   const revenueIsComputed = event.pricePerGuest == null
   const grossRevenue = revenueIsComputed
     ? event.items.reduce((sum, item) => sum + (item.sellPrice ?? 0) * item.portions, 0)
@@ -109,6 +126,7 @@ export function computeEventPricing(
   return {
     foodCost,
     extraCost,
+    labourCost,
     totalCost,
     revenue,
     grossRevenue,

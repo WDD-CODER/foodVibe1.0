@@ -1,4 +1,11 @@
-import { computeEventPricing, toPricingCache, toPricingEvent, type PricingEvent } from './event-pricing'
+import {
+  computeEventPricing,
+  labourLineCost,
+  labourTotal,
+  toPricingCache,
+  toPricingEvent,
+  type PricingEvent
+} from './event-pricing'
 import { formatMoney, formatPct1 } from './rounding'
 import type { MenuEvent } from '@models/menu-event.model'
 
@@ -172,5 +179,38 @@ describe('toPricingEvent / toPricingCache', () => {
       partial: false,
       computedAt: 99
     })
+  })
+})
+
+describe('labour in the profit maths (plan 830)', () => {
+  const hour = { roleKey: 'c', roleName: 'טבח', count: 2, hours: 6, rate: 80, unit: 'hour' as const }
+  const perEvent = { roleKey: 'w', roleName: 'מלצר', count: 3, rate: 200, unit: 'event' as const }
+
+  it('an hour line is count × hours × rate', () => {
+    expect(labourLineCost(hour)).toBe(960)
+  })
+  it('an event line is count × rate', () => {
+    expect(labourLineCost(perEvent)).toBe(600)
+  })
+  it('a missing hours value counts 0', () => {
+    expect(labourLineCost({ ...hour, hours: undefined })).toBe(0)
+  })
+  it('the total adds mixed lines', () => {
+    expect(labourTotal([hour, perEvent])).toBe(1560)
+    expect(labourTotal(undefined)).toBe(0)
+  })
+  it('total cost, profit and the minimum price include labour', () => {
+    const base = computeEventPricing(plan, event({ pricePerGuest: 200 }), settings)
+    const r = computeEventPricing(plan, event({ pricePerGuest: 200, labour: [hour, perEvent] }), settings)
+    expect(r.labourCost).toBe(1560)
+    expect(r.totalCost).toBe(base.totalCost + 1560)
+    expect(r.profit).toBe(base.profit - 1560)
+    expect(r.minPricePerGuest).toBeCloseTo(base.minPricePerGuest + 1560 / 0.75 / 50, 9)
+  })
+  it("an event without labour gives today's numbers", () => {
+    const r = computeEventPricing(plan, event({ pricePerGuest: 200 }), settings)
+    expect(r.labourCost).toBe(0)
+    expect(r.totalCost).toBe(5000)
+    expect(r.profit).toBe(5000)
   })
 })

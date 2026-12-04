@@ -23,6 +23,17 @@ const typeSnapshotSchema = z.strictObject({
 /** Plan 445: a per-event override of the business profit target / safety margin (each 0 <= x < 100). */
 const pctBelow100 = z.number().min(0).lt(100)
 
+/** Plan 830 (money field): one staff line of an event by role; never a person. */
+export const labourLineSchema = z.strictObject({
+  roleKey: z.string().min(1).max(60),
+  roleName: z.string().trim().min(1).max(60),
+  count: z.number().int().min(1).max(500),
+  hours: z.number().min(0).max(240).optional(),
+  rate: z.number().min(0).max(100000),
+  unit: z.enum(['hour', 'event'])
+})
+export type LabourLineInput = z.infer<typeof labourLineSchema>
+
 /** Plan 446 (C-SNAPSHOT): the plan as it stood when the event went into execution. Amounts are non-negative. */
 const planSnapshotSchema = z.strictObject({
   at: z.number(),
@@ -33,6 +44,7 @@ const planSnapshotSchema = z.strictObject({
     plannedCost: z.number().min(0)
   })).max(200),
   extraCosts: z.number().min(0),
+  labourCost: z.number().min(0).optional(),
   plannedRevenue: z.number().min(0),
   plannedProfit: z.number(),
   plannedProfitPct: z.number()
@@ -50,6 +62,7 @@ const closingSchema = z.strictObject({
     photos: z.array(z.string().url().max(500).startsWith('https://res.cloudinary.com/')).max(10)
   })).max(200),
   actualExtraCosts: z.number().min(0).optional(),
+  actualLabourCosts: z.number().min(0).optional(),
   actualRevenue: z.number().min(0).optional(),
   // Plan 831: ad-hoc purchases outside the planned suppliers
   purchases: z.array(z.strictObject({
@@ -108,6 +121,8 @@ export const menuEventSchema = z.strictObject({
     amount: z.number().min(0),
     note: z.string().max(200).optional()
   }).optional(),
+  /** Plan 830 (money field): the staff of the event by role; never a person */
+  labour: z.array(labourLineSchema).max(20).optional(),
   /** Plan 445 (money field): this event's own target and margin; the business settings stay untouched. */
   targetsOverride: z.strictObject({
     profitTargetPct: pctBelow100.optional(),
