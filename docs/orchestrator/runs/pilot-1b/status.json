@@ -1252,17 +1252,7 @@
       "state": "parked",
       "round": 0,
       "tier": "build",
-      "models": {
-        "builder": {
-          "model": "sonnet",
-          "tier": "build",
-          "at": "2026-12-04T04:29:01.105Z"
-        },
-        "reviewer": {
-          "model": "sonnet",
-          "at": "2026-12-04T05:00:42.047Z"
-        }
-      },
+      "models": {},
       "humanItems": [
         "Card — over target on the menu: with a restaurant business, on `/restaurant-menu` add a dish from a recipe that costs about ₪20 per portion and give it a price of ₪40 with VAT (net about ₪33.90); that row's profit-percent cell shows the amber chip \"מעל היעד\" and hovering it says the dish's cost is above the food-cost target; set the price to ₪80 and the chip is gone.",
         "Card — suggested price after a rise: import a price list (or an invoice) that raises the price of a main ingredient of that dish by 20% and save it; under \"מה זה עושה למנות ולמתכונים\" the dish's row also shows \"מחיר מוצע בתפריט\" with the new price and \"להעלות ב־\" with the amount, and the amount is positive.",
@@ -1299,36 +1289,67 @@
           "at": "2026-12-04T05:01:00.687Z",
           "state": "parked",
           "round": 0
+        },
+        {
+          "at": "2026-12-04T14:40:43.059Z",
+          "state": "parked",
+          "round": 0
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "834",
+          "title": "Restaurant menu food-cost target, and a suggested price when an ingredient rises",
+          "branch": "feat/834-menu-food-cost-target",
+          "state": "parked",
+          "round": 0,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-04T04:29:01.105Z"
+            },
+            "reviewer": {
+              "model": "sonnet",
+              "at": "2026-12-04T05:00:42.047Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 12.3,
+          "sha": "41e9d920c786330cba28070d00ec2d59de1d6c50",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 1474.1,
+              "tokens": {
+                "input": 2451411,
+                "output": 23921
+              },
+              "exit": 0
+            },
+            {
+              "stage": "reviewer",
+              "model": "sonnet",
+              "seconds": 12.7,
+              "tokens": {
+                "input": 39635,
+                "output": 813
+              },
+              "exit": 0
+            }
+          ],
+          "reason": "the plan stopped with an error: EPERM, Permission denied: \\\\?\\C:\\coding projects\\Cursor\\foodvibe1.0-orch-review-pilot-1b-834 '\\\\?\\C:\\coding projects\\Cursor\\foodvibe1.0-orch-review-pilot-1b-834'"
         }
       ],
       "tiers": [
         "build"
       ],
-      "freeDiskGb": 12.3,
-      "sha": "41e9d920c786330cba28070d00ec2d59de1d6c50",
-      "calls": [
-        {
-          "stage": "builder",
-          "model": "sonnet",
-          "seconds": 1474.1,
-          "tokens": {
-            "input": 2451411,
-            "output": 23921
-          },
-          "exit": 0
-        },
-        {
-          "stage": "reviewer",
-          "model": "sonnet",
-          "seconds": 12.7,
-          "tokens": {
-            "input": 39635,
-            "output": 813
-          },
-          "exit": 0
-        }
-      ],
-      "reason": "the plan stopped with an error: EPERM, Permission denied: \\\\?\\C:\\coding projects\\Cursor\\foodvibe1.0-orch-review-pilot-1b-834 '\\\\?\\C:\\coding projects\\Cursor\\foodvibe1.0-orch-review-pilot-1b-834'"
+      "reason": "worktree: merging origin/orch/pilot-1b into feat/834-menu-food-cost-target conflicts: public/assets/data/dictionary.json",
+      "freeDiskGb": 11.8
     }
   },
   "notes": [
@@ -1773,10 +1794,10 @@
       "text": "make this a default? the month and week chips mark the active one with aria-pressed and a page-local outline, because no shared active-chip class exists — reverse: restyle once the chip family gets an active state (trigger: screen) — reply: default yes run-screen"
     }
   ],
-  "attempts": 2,
+  "attempts": 3,
   "phase": "finished",
-  "freeDiskGb": 9.8,
-  "updatedAt": "2026-12-04T14:36:20.966Z",
+  "freeDiskGb": 11.8,
+  "updatedAt": "2026-12-04T14:40:47.208Z",
   "selfDecided": [
     {
       "plan": "827",
@@ -2467,12 +2488,5 @@
       "why": ""
     }
   ],
-  "finishedAt": "2026-12-04T14:36:20.962Z",
-  "finalGate": {
-    "ok": true,
-    "command": null,
-    "at": "2026-12-04T14:36:20.965Z",
-    "attempt": 1,
-    "blamed": []
-  }
+  "finishedAt": "2026-12-04T14:40:47.205Z"
 }

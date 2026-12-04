@@ -1,10 +1,8 @@
 # Orchestrator run pilot-1b
 
-Run branch: `orch/pilot-1b` (from `origin/main` at af89de9) · started 2026-12-03T23:04:00.735Z · finished 2026-12-04T14:36:20.962Z
+Run branch: `orch/pilot-1b` (from `origin/main` at af89de9) · started 2026-12-03T23:04:00.735Z · finished 2026-12-04T14:40:47.205Z
 Result: 7 merged, 1 parked, skipped or left out, 8 in the run (counted from git and status.json).
 `main` untouched: NO — origin/main is 352c555.
-
-Final gate: ok (attempt 1)
 
 ## Decided without you
 
@@ -60,12 +58,12 @@ Final gate: ok (attempt 1)
 | 831 Ad-hoc purchases and receipts on an event | merged | 1 | build | 24eab74 |  |
 | 832 Event duplication that starts clean, and menu templates | merged | 2 | build → judgment | 5cca9bb |  |
 | 833 Event time and events calendar | merged | 1 | build | 772a424 |  |
-| 834 Restaurant menu food-cost target, and a suggested price when an ingredient rises | parked | 0 | build |  | the plan stopped with an error: EPERM, Permission denied: \\?\C:\coding projects\Cursor\foodvibe1.0-orch-review-pilot-1b-834 '\\?\C:\coding projects\Cursor\foodvibe1.0-orch-review-pilot-1b-834' |
+| 834 Restaurant menu food-cost target, and a suggested price when an ingredient rises | parked | 0 | build |  | worktree: merging origin/orch/pilot-1b into feat/834-menu-food-cost-target conflicts: public/assets/data/dictionary.json |
 
 ## Scorecard
 
-- Wall: 929.5 min · gate passes: 13 · asks raised mid-run: 4
-- Minutes per state (summed over plans): queued 1102.2 · parked 582 · building 455.7 · gate 173.3 · fixing 152.5 · merging 74.9 · asking 47.3 · checking 5.4
+- Wall: 936.7 min · gate passes: 13 · asks raised mid-run: 4
+- Minutes per state (summed over plans): queued 1102.2 · parked 589.2 · building 455.7 · gate 173.3 · fixing 152.5 · merging 74.9 · asking 47.3 · checking 5.4
 - Checks left out (cached, skipped, not run, same tree): 21, about 70.2 min saved
   - 827: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.3 s
   - 827: pnpm run build — 74 s
@@ -269,8 +267,6 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - 833 builder: sonnet
 - 833 builder fix: sonnet
 - 833 reviewer: sonnet
-- 834 builder: sonnet
-- 834 reviewer: sonnet
 
 ## What only the Human can do
 
@@ -333,7 +329,7 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 52. 833 Event time and events calendar: any list or panel while it loads · watch the loader · it sits in the middle of the loading area, not at its edge or in a small box of its own.
 53. 833 Event time and events calendar: On the real demo data: set a start and serve time on one event, save, reload → both times are still there; the event shows its start time in the calendar and in the menu library list is still ordered by date.
 
-- Decide on 834: the plan stopped with an error: EPERM, Permission denied: \\?\C:\coding projects\Cursor\foodvibe1.0-orch-review-pilot-1b-834 '\\?\C:\coding projects\Cursor\foodvibe1.0-orch-review-pilot-1b-834'
+- Decide on 834: worktree: merging origin/orch/pilot-1b into feat/834-menu-food-cost-target conflicts: public/assets/data/dictionary.json
 - Review and merge the run branch (PowerShell, one line each):
 
 ```powershell
