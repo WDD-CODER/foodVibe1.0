@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input
 import { firstValueFrom } from 'rxjs'
 import { LucideAngularModule } from 'lucide-angular'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
+import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import { ModalShellComponent } from 'src/app/shared/modal-shell/modal-shell.component'
 import { CustomSelectComponent } from 'src/app/shared/custom-select/custom-select.component'
 import { BusinessService } from '@services/business.service'
@@ -16,7 +17,7 @@ import { PermissionService } from '@services/permission.service'
 import { PlanSnapshotService } from '@services/plan-snapshot.service'
 import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
-import type { ClosingSupplier, EventClosing, MenuEvent } from '@models/menu-event.model'
+import type { ClosingPurchase, ClosingSupplier, EventClosing, MenuEvent } from '@models/menu-event.model'
 import { BUSINESS_SETTINGS_DEFAULTS } from '@schemas/entities'
 import { computeClosingResult, initClosing, supplierVariance } from '../../../../core/engine/event-closing'
 import type { SupplierVariance } from '../../../../core/engine/event-closing'
@@ -58,7 +59,8 @@ export interface ClosingRowView {
     CustomSelectComponent,
     SelectOnFocusDirective,
     ModalShellComponent,
-    DisabledWhyDirective
+    DisabledWhyDirective,
+    EmptyStateComponent
   ],
   templateUrl: './event-closing-dialog.component.html',
   styleUrl: './event-closing-dialog.component.scss',
@@ -93,6 +95,9 @@ export class EventClosingDialogComponent {
   protected readonly maxPhotos = MAX_CLOSING_PHOTOS
   protected readonly formatMoney = formatMoney
   protected readonly formatPct1 = formatPct1
+  /** Plan 831: the inline "add purchase" form */
+  protected readonly isAddingPurchase_ = signal(false)
+  protected readonly purchaseDraft_ = signal({ store: '', place: '', amount: '', note: '' })
   private saveChain_: Promise<void> = Promise.resolve()
 
   // 5. COMPUTED
@@ -127,6 +132,14 @@ export class EventClosingDialogComponent {
   protected readonly rows_ = computed<ClosingRowView[]>(() =>
     (this.closing_()?.suppliers ?? []).map((row) => this.viewOf(row))
   )
+  protected readonly purchases_ = computed(() => this.closing_()?.purchases ?? [])
+  protected readonly purchasesTotal_ = computed(
+    () => this.result_()?.purchasesTotal ?? this.purchases_().reduce((sum, p) => sum + p.amount, 0)
+  )
+  protected readonly canAddPurchase_ = computed(() => {
+    const d = this.purchaseDraft_()
+    return d.store.trim() !== '' && d.amount.trim() !== '' && this.parseAmount(d.amount) !== null
+  })
   protected readonly supplierOptions_ = computed(() => {
     const used = new Set((this.closing_()?.suppliers ?? []).map(rowKey))
     const options = [...this.kitchenState.suppliersById_().values()]
@@ -178,25 +191,104 @@ export class EventClosingDialogComponent {
   }
 
   protected async addPhotos(key: string, files: FileList | null): Promise<void> {
-    if (!files?.length) return
-    const picked = Array.from(files)
-    this.setUploading(key, true)
-    try {
-      for (const file of picked) {
-        if ((this.closing_()?.suppliers.find((r) => rowKey(r) === key)?.photos.length ?? 0) >= MAX_CLOSING_PHOTOS) break
-        const url = await firstValueFrom(this.cloudinary.upload(await downscaleImage(file)))
-        this.updateRow(key, (row) => ({ ...row, photos: [...row.photos, url] }))
-      }
-    } catch (err) {
-      this.logging.error({
-        event: 'events.closing.photo_failed',
-        message: 'Delivery-note photo upload failed',
-        context: { err: String(err) }
-      })
-      this.userMsg.onSetErrorMsg(this.translation.translate('closing_photo_failed'))
-    } finally {
-      this.setUploading(key, false)
+    await this.uploadPhotos(
+      key,
+      files,
+      () => this.closing_()?.suppliers.find((r) => rowKey(r) === key)?.photos.length ?? 0,
+      (url) => this.updateRow(key, (row) => ({ ...row, photos: [...row.photos, url] }))
+    )
+  }
+
+  /** Plan 831: adds a purchase from the inline form (an empty store or an invalid amount is ignored). */
+  protected addPurchase(draft: { store: string; place: string; amount: string; note: string }): void {
+    const closing = this.closing_()
+    const store = draft.store.trim()
+    const amount = this.parseAmount(draft.amount)
+    if (!closing || !this.canMoney_() || this.locked_() || !store || amount === null || amount === undefined) return
+    const place = draft.place.trim()
+    const note = draft.note.trim()
+    const purchase: ClosingPurchase = {
+      _id: crypto.randomUUID(),
+      store,
+      ...(place ? { place } : {}),
+      amount,
+      ...(note ? { note } : {}),
+      photos: []
     }
+    this.closeAddPurchase()
+    void this.commit({ ...closing, purchases: [...(closing.purchases ?? []), purchase] })
+  }
+
+  protected onPurchaseField(id: string, field: 'store' | 'place' | 'note' | 'amount', raw: string): void {
+    if (this.locked_() || !this.canMoney_()) return
+    const text = raw.trim()
+    if (field === 'amount') {
+      const amount = this.parseAmount(raw)
+      if (amount === null || amount === undefined) return
+      this.updatePurchase(id, (p) => ({ ...p, amount }))
+      return
+    }
+    if (field === 'store') {
+      if (!text) return
+      this.updatePurchase(id, (p) => ({ ...p, store: text }))
+      return
+    }
+    this.updatePurchase(id, ({ [field]: _old, ...p }) => (text ? { ...p, [field]: text } : p))
+  }
+
+  protected removePurchase(id: string): void {
+    const closing = this.closing_()
+    if (!closing || this.locked_() || !this.canMoney_()) return
+    const list = closing.purchases ?? []
+    const index = list.findIndex((p) => p._id === id)
+    if (index < 0) return
+    const removed = list[index]
+    void this.commit({ ...closing, purchases: list.filter((p) => p._id !== id) })
+    this.userMsg.onLineRemoved(
+      this.translation.translate('closing_purchase_removed'),
+      () => {
+        const now = this.closing_()
+        if (!now || (now.purchases ?? []).some((p) => p._id === id)) return
+        const next = [...(now.purchases ?? [])]
+        next.splice(Math.min(index, next.length), 0, removed)
+        void this.commit({ ...now, purchases: next })
+      },
+      this.destroyRef
+    )
+  }
+
+  protected async addPurchasePhotos(id: string, files: FileList | null): Promise<void> {
+    if (this.locked_() || !this.canMoney_()) return
+    await this.uploadPhotos(
+      'p:' + id,
+      files,
+      () => this.closing_()?.purchases?.find((p) => p._id === id)?.photos.length ?? 0,
+      (url) => this.updatePurchase(id, (p) => ({ ...p, photos: [...p.photos, url] }))
+    )
+  }
+
+  protected removePurchasePhoto(id: string, url: string): void {
+    if (this.locked_() || !this.canMoney_()) return
+    this.updatePurchase(id, (p) => ({ ...p, photos: p.photos.filter((x) => x !== url) }))
+  }
+
+  protected openAddPurchase(): void {
+    this.isAddingPurchase_.set(true)
+  }
+
+  protected closeAddPurchase(): void {
+    this.isAddingPurchase_.set(false)
+    this.purchaseDraft_.set({ store: '', place: '', amount: '', note: '' })
+  }
+
+  protected onPurchaseDraft(field: 'store' | 'place' | 'amount' | 'note', value: string): void {
+    this.purchaseDraft_.update((d) => ({ ...d, [field]: value }))
+  }
+
+  protected onPurchaseFilesChosen(id: string, input: HTMLInputElement): void {
+    const files = input.files
+    if (this.isUploading('p:' + id)) return
+    void this.addPurchasePhotos(id, files).then(() => (input.value = ''))
   }
 
   protected async finish(): Promise<void> {
@@ -292,6 +384,40 @@ export class EventClosingDialogComponent {
     const closing = this.closing_()
     if (!closing) return
     void this.commit({ ...closing, suppliers: closing.suppliers.map((r) => (rowKey(r) === key ? change(r) : r)) })
+  }
+
+  private updatePurchase(id: string, change: (p: ClosingPurchase) => ClosingPurchase): void {
+    const closing = this.closing_()
+    if (!closing) return
+    void this.commit({ ...closing, purchases: (closing.purchases ?? []).map((p) => (p._id === id ? change(p) : p)) })
+  }
+
+  /** The upload loop shared by supplier rows and purchases: stops at the photo limit, one failure message. */
+  private async uploadPhotos(
+    key: string,
+    files: FileList | null,
+    count: () => number,
+    append: (url: string) => void
+  ): Promise<void> {
+    if (!files?.length) return
+    const picked = Array.from(files)
+    this.setUploading(key, true)
+    try {
+      for (const file of picked) {
+        if (count() >= MAX_CLOSING_PHOTOS) break
+        const url = await firstValueFrom(this.cloudinary.upload(await downscaleImage(file)))
+        append(url)
+      }
+    } catch (err) {
+      this.logging.error({
+        event: 'events.closing.photo_failed',
+        message: 'Delivery-note photo upload failed',
+        context: { err: String(err) }
+      })
+      this.userMsg.onSetErrorMsg(this.translation.translate('closing_photo_failed'))
+    } finally {
+      this.setUploading(key, false)
+    }
   }
 
   private setUploading(key: string, on: boolean): void {

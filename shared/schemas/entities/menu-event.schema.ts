@@ -51,6 +51,15 @@ const closingSchema = z.strictObject({
   })).max(200),
   actualExtraCosts: z.number().min(0).optional(),
   actualRevenue: z.number().min(0).optional(),
+  // Plan 831: ad-hoc purchases outside the planned suppliers
+  purchases: z.array(z.strictObject({
+    _id: z.string().min(1).max(64),
+    store: z.string().trim().min(1).max(80),
+    place: z.string().trim().max(80).optional(),
+    amount: z.number().min(0),
+    note: z.string().trim().max(200).optional(),
+    photos: z.array(z.string().url().max(500).startsWith('https://res.cloudinary.com/')).max(10)
+  })).max(100).optional(),
   finishedAt: z.number().optional(),
   finishedBy: z.string().optional()
 })

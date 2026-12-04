@@ -49,6 +49,14 @@ function eventsPipeline(scope, bounds, todayIL, plus14IL, nowMs) {
       in: { $add: ['$$value', orZero('$$this.actualPaid', orZero('$$this.planned'))] },
     },
   }
+  // Plan 831: ad-hoc purchases outside the planned suppliers
+  const purchaseCosts = {
+    $reduce: {
+      input: orZero('$closing.purchases', []),
+      initialValue: 0,
+      in: { $add: ['$$value', orZero('$$this.amount')] },
+    },
+  }
   return [
     { $match: { ...scope, ...LIVE } },
     { $facet: {
@@ -63,7 +71,7 @@ function eventsPipeline(scope, bounds, todayIL, plus14IL, nowMs) {
         { $match: { ...notLegacy, 'closing.finishedAt': { $gte: bounds.startMs, $lte: nowMs }, 'planSnapshot.plannedRevenue': { $gt: 0 } } },
         { $addFields: {
           rev: orZero('$closing.actualRevenue', '$planSnapshot.plannedRevenue'),
-          costs: { $add: [supplierCosts, orZero('$closing.actualExtraCosts', orZero('$planSnapshot.extraCosts'))] },
+          costs: { $add: [supplierCosts, purchaseCosts, orZero('$closing.actualExtraCosts', orZero('$planSnapshot.extraCosts'))] },
         } },
         { $match: { rev: { $gt: 0 }, 'planSnapshot.plannedProfitPct': { $type: 'number' } } },
         { $addFields: { actualPct: { $multiply: [{ $divide: [{ $subtract: ['$rev', '$costs'] }, '$rev'] }, 100] } } },

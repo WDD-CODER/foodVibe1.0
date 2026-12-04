@@ -140,10 +140,22 @@ export interface SupplierMove {
   toSupplierId: string
 }
 
+/** Plan 831: a purchase outside the planned suppliers (a market, a bakery), with its receipt photos. */
+export interface ClosingPurchase {
+  _id: string
+  store: string
+  place?: string
+  amount: number
+  note?: string
+  photos: string[]
+}
+
 export interface EventClosing {
   suppliers: ClosingSupplier[]
   actualExtraCosts?: number
   actualRevenue?: number
+  /** Plan 831: ad-hoc purchases (money: owner only) */
+  purchases?: ClosingPurchase[]
   finishedAt?: number
   finishedBy?: string
 }
