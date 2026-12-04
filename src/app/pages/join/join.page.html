@@ -4,7 +4,7 @@
   @switch (state_()) { @case ('loading') {
   <app-loader size="large" />
   } @case ('invalid') {
-  <p class="c-field-error" role="alert" data-testid="join-invalid">{{ 'join_invalid' | translatePipe }}</p>
+  <p class="c-field-error" role="alert" data-testid="join-invalid">{{ 'auth_msg_invite_invalid' | translatePipe }}</p>
   <a class="c-btn-ghost" routerLink="/">{{ 'back_to_dashboard' | translatePipe }}</a>
   } @case ('expired') {
   <p class="c-field-error" role="alert" data-testid="join-expired">{{ 'join_expired' | translatePipe }}</p>
@@ -14,7 +14,12 @@
   <button type="button" class="c-btn-primary" data-testid="join-retry" (click)="loadPreview()">
     {{ 'retry' | translatePipe }}
   </button>
-  } @default {
+  } @default { @if (signedInName_()) {
+  <p class="c-field-error" role="status" data-testid="join-signed-in">{{ signedInText_() }}</p>
+  <button type="button" class="c-btn-ghost" data-testid="join-sign-out" (click)="signOutHere()">
+    {{ 'log_out' | translatePipe }}
+  </button>
+  }
   <p>{{ 'join_invited_to' | translatePipe }} <strong data-testid="join-business">{{ businessName_() }}</strong></p>
   <form (ngSubmit)="onSubmit()">
     <app-form-field label="email" forId="join-email">
@@ -74,8 +79,8 @@
       }
     </div>
 
-    @if (formErrorKey_(); as errorKey) {
-    <p class="c-field-error" role="alert">{{ errorKey | translatePipe }}</p>
+    @if (formErrorText_()) {
+    <p class="c-field-error" role="alert" data-testid="join-form-error">{{ formErrorText_() }}</p>
     }
 
     <div class="c-form-actions">

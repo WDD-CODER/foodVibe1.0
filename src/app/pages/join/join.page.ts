@@ -1,5 +1,7 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core'
-import { HttpClient, HttpErrorResponse } from '@angular/common/http'
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core'
+import { HttpClient } from '@angular/common/http'
+import { TranslationService } from '@services/translation.service'
+import { AuthError, authMessageFor, fillAuthMessage } from 'src/app/core/utils/auth-messages.util'
 import { FormsModule } from '@angular/forms'
 import { ActivatedRoute, Router, RouterLink } from '@angular/router'
 import { firstValueFrom } from 'rxjs'
@@ -36,6 +38,7 @@ export class JoinPage {
   private readonly route = inject(ActivatedRoute)
   private readonly router = inject(Router)
   private readonly userService = inject(UserService)
+  private readonly translation = inject(TranslationService)
 
   private readonly token_ = this.route.snapshot.paramMap.get('token') ?? ''
 
@@ -52,7 +55,13 @@ export class JoinPage {
   protected passwordErrorKey_ = signal<string | null>(null)
   protected confirmErrorKey_ = signal<string | null>(null)
   protected termsErrorKey_ = signal<string | null>(null)
-  protected formErrorKey_ = signal<string | null>(null)
+  /** Plan 870: the failure of the save as a finished text (from `authMessageFor`, values filled in). */
+  protected formErrorText_ = signal('')
+  /** Plan 870 (P1): the name of a person already signed in, who must sign out before joining as someone new. */
+  protected signedInName_ = computed(() => this.userService.user_?.()?.name ?? null)
+  protected signedInText_ = computed(() =>
+    fillAuthMessage(this.translation.translate('auth_msg_join_signed_in'), { name: this.signedInName_() ?? '' })
+  )
 
   constructor() {
     void this.loadPreview()
@@ -71,7 +80,7 @@ export class JoinPage {
       this.email_.set(preview.email)
       this.state_.set('ready')
     } catch (err) {
-      const code = errorCode(err)
+      const code = AuthError.from(err).code
       if (code === 'INVITE_INVALID') this.state_.set('invalid')
       else if (code === 'INVITE_EXPIRED') this.state_.set('expired')
       else this.state_.set('failed')
@@ -86,7 +95,7 @@ export class JoinPage {
     this.passwordErrorKey_.set(passwordErr)
     this.confirmErrorKey_.set(!passwordErr && this.password !== this.confirmPassword ? 'passwords_do_not_match' : null)
     this.termsErrorKey_.set(this.termsVersion_() === null ? 'terms_required' : null)
-    this.formErrorKey_.set(null)
+    this.formErrorText_.set('')
     if (nameErr || passwordErr || this.confirmErrorKey_() || this.termsErrorKey_()) return
 
     this.isSaving_.set(true)
@@ -104,17 +113,22 @@ export class JoinPage {
       this.confirmPassword = ''
       await this.router.navigateByUrl('/dashboard')
     } catch (err) {
-      const code = errorCode(err)
-      if (code === 'USERNAME_TAKEN') this.nameErrorKey_.set('username_taken')
+      const code = AuthError.from(err).code
+      const msg = authMessageFor(err, 'invite')
+      if (code === 'USERNAME_TAKEN' || code === 'INVALID_USERNAME') this.nameErrorKey_.set(msg.key)
       else if (code === 'TERMS_NOT_ACCEPTED') {
         this.termsVersion_.set(null)
         this.termsErrorKey_.set('terms_required')
       } else if (code === 'INVITE_INVALID') this.state_.set('invalid')
       else if (code === 'INVITE_EXPIRED') this.state_.set('expired')
-      else this.formErrorKey_.set('server_error')
+      else this.formErrorText_.set(fillAuthMessage(this.translation.translate(msg.key), msg.params))
     } finally {
       this.isSaving_.set(false)
     }
+  }
+
+  protected signOutHere(): void {
+    this.userService.logout().subscribe()
   }
 
   protected openTerms(): void {
@@ -130,10 +144,4 @@ export class JoinPage {
   protected onTermsClosed(): void {
     this.isTermsOpen_.set(false)
   }
-}
-
-/** The server's error code from an HTTP error or an Error whose message is the code. */
-function errorCode(err: unknown): string {
-  if (err instanceof HttpErrorResponse) return typeof err.error?.error === 'string' ? err.error.error : ''
-  return err instanceof Error ? err.message : ''
 }

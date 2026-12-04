@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing'
-import { provideHttpClient } from '@angular/common/http'
+import { HttpErrorResponse, provideHttpClient } from '@angular/common/http'
+import { AuthError } from '../utils/auth-messages.util'
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing'
 import { provideRouter, Router } from '@angular/router'
 import { UserService } from './user.service'
@@ -250,6 +251,46 @@ describe('UserService (business model)', () => {
     expect(message).toBe('USER_REMOVED')
   })
 
+  it('plan 870: login passes the code and its details on (tries left, lock end)', () => {
+    const run = (status: number, body: object): AuthError => {
+      let caught: unknown
+      service.login({ name: 'x', password: 'pw' }).subscribe({ error: (e: unknown) => (caught = e) })
+      http.expectOne(LOGIN_URL).flush(body, { status, statusText: 'x' })
+      return caught as AuthError
+    }
+    const wrong = run(401, { error: 'WRONG_PASSWORD', triesLeft: 3 })
+    expect(wrong).toBeInstanceOf(AuthError)
+    expect([wrong.code, wrong.triesLeft]).toEqual(['WRONG_PASSWORD', 3])
+    const locked = run(423, { error: 'ACCOUNT_LOCKED', retryAt: 1234 })
+    expect([locked.code, locked.retryAt]).toEqual(['ACCOUNT_LOCKED', 1234])
+    expect(run(401, { error: 'UNKNOWN_USER' }).code).toBe('UNKNOWN_USER')
+    expect(run(401, { error: 'NO_PASSWORD_SET' }).code).toBe('NO_PASSWORD_SET')
+  })
+
+  it('plan 870: login with no connection or a server fault passes NO_CONNECTION / SERVER_DOWN on', () => {
+    let caught: unknown
+    service.login({ name: 'x', password: 'pw' }).subscribe({ error: (e: unknown) => (caught = e) })
+    http.expectOne(LOGIN_URL).error(new ProgressEvent('error'))
+    expect((caught as AuthError).code).toBe('NO_CONNECTION')
+    service.login({ name: 'x', password: 'pw' }).subscribe({ error: (e: unknown) => (caught = e) })
+    http.expectOne(LOGIN_URL).flush({ error: 'Server error' }, { status: 500, statusText: 'x' })
+    expect((caught as AuthError).code).toBe('SERVER_DOWN')
+  })
+
+  it('plan 870: the signed-out reason is kept as a code, read once, and absent after a pressed sign-out', () => {
+    service.setSignOutReason(new HttpErrorResponse({ status: 401, error: { error: 'SESSION_ENDED' } }))
+    expect(sessionStorage.getItem('fv_signout_reason')).toBe('SESSION_ENDED')
+    expect(service.consumeSignOutReason()).toBe('SESSION_ENDED')
+    expect(service.consumeSignOutReason()).toBeNull()
+    // A code that does not mean "ended" is not kept.
+    service.setSignOutReason(new HttpErrorResponse({ status: 401, error: { error: 'WRONG_PASSWORD' } }))
+    expect(service.consumeSignOutReason()).toBeNull()
+    service._saveUserLocal({ _id: 'u', name: 'u', email: 'u@x' })
+    service.logout().subscribe()
+    http.match((r) => r.url.endsWith('/auth/logout')).forEach((r) => r.flush(null))
+    expect(service.consumeSignOutReason()).toBeNull()
+  })
+
   it('signup posts businessName', async () => {
     service.signup({ name: 'neo', email: 'n@x.com' }, 'Password1', 'מטבח בדיקה', 'v-test').subscribe()
     await new Promise((r) => setTimeout(r, 500))
@@ -356,5 +397,10 @@ describe('UserService — page-load session restore (plan 784)', () => {
     http.expectOne(REFRESH_URL).flush(null, { status: 401, statusText: 'Unauthorized' })
     expect(service.user_()).toBeNull()
     expect(service.getToken()).toBeNull()
+  })
+
+  it('plan 870: a 401 for a person who was signed in keeps the reason for the sign-in window', () => {
+    http.expectOne(REFRESH_URL).flush({ error: 'USER_REMOVED' }, { status: 401, statusText: 'Unauthorized' })
+    expect(service.consumeSignOutReason()).toBe('USER_REMOVED')
   })
 })

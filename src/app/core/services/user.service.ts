@@ -11,6 +11,7 @@ import { environment } from '../../../environments/environment'
 import { API } from './http-storage.adapter'
 import { APP_RELOAD } from '../utils/app-reload.util'
 import { clearReturningVisitor, markReturningVisitor } from '../utils/returning-visitor.util'
+import { AuthError, SIGNED_OUT_REASON_CODES } from '../utils/auth-messages.util'
 
 const SESSION_USER_KEY = 'loggedInUser'
 const TOKEN_KEY = 'fv_token'
@@ -23,6 +24,9 @@ export interface LoginCredentials {
   name: string
   password: string
 }
+
+/** Plan 870: why the last session ended (a code only, nothing personal); read once by the next sign-in window. */
+const SIGNOUT_REASON_KEY = 'fv_signout_reason'
 
 /** True only when the server answered that the session is over (401). */
 function isSessionOver(err: unknown): boolean {
@@ -161,6 +165,8 @@ export class UserService {
         error: (err: unknown) => {
           // Only a 401 says the session is over. No answer (status 0, 5xx, timeout) keeps the session.
           if (isSessionOver(err)) {
+            // A visitor who never signed in gets no reason.
+            if (this._user_() !== null) this.setSignOutReason(err)
             this._saveUserLocal(null)
             this.clearToken()
             return
@@ -388,6 +394,28 @@ export class UserService {
     }
   }
 
+  /** Plan 870: keeps why a refresh ended the session (only the codes that mean "ended"; a code, nothing else). */
+  setSignOutReason(refreshErr: unknown): void {
+    const code = AuthError.from(refreshErr).code
+    if (!SIGNED_OUT_REASON_CODES.includes(code)) return
+    try {
+      sessionStorage.setItem(SIGNOUT_REASON_KEY, code)
+    } catch {
+      /* private mode: the reason is lost, the sign-out still happens */
+    }
+  }
+
+  /** Plan 870: the reason code once, then gone; null when the person signed out themselves or there is none. */
+  consumeSignOutReason(): string | null {
+    try {
+      const code = sessionStorage.getItem(SIGNOUT_REASON_KEY)
+      if (code) sessionStorage.removeItem(SIGNOUT_REASON_KEY)
+      return code
+    } catch {
+      return null
+    }
+  }
+
   private _setAccessEndedNotice(): void {
     try {
       sessionStorage.setItem(ACCESS_ENDED_KEY, '1')
@@ -433,20 +461,8 @@ export class UserService {
         this.logging.info({ event: 'auth.signup', message: 'Signup success', context: { userId: user._id } })
       }),
       map(({ user }) => user),
-      catchError((err: HttpErrorResponse) => {
-        const body = err.error?.error
-        if (body === 'USERNAME_TAKEN') return throwError(() => new Error('USERNAME_TAKEN'))
-        if (body === 'EMAIL_TAKEN') return throwError(() => new Error('EMAIL_TAKEN'))
-        if (body === 'INVALID_USERNAME') return throwError(() => new Error('INVALID_USERNAME'))
-        if (body === 'INVALID_EMAIL') return throwError(() => new Error('INVALID_EMAIL'))
-        if (body === 'BUSINESS_NAME_REQUIRED') return throwError(() => new Error('BUSINESS_NAME_REQUIRED'))
-        if (body === 'BUSINESS_NAME_TOO_LONG') return throwError(() => new Error('BUSINESS_NAME_TOO_LONG'))
-        if (body === 'INVALID_BUSINESS_KIND') return throwError(() => new Error('INVALID_BUSINESS_KIND'))
-        if (body === 'TERMS_NOT_ACCEPTED') return throwError(() => new Error('TERMS_NOT_ACCEPTED'))
-        // Anything unrecognized (DB_UNAVAILABLE, network failure, etc.) is a real server
-        // problem — never assume it means the username is taken.
-        return throwError(() => new Error('SERVER_ERROR'))
-      })
+      // Plan 870: the server's code and details travel on (an AuthError); the screen turns them into a message.
+      catchError((err: unknown) => throwError(() => AuthError.from(err)))
     )
   }
 
@@ -477,19 +493,8 @@ export class UserService {
         this._reloadDataServices()
       }),
       map(({ user }) => user),
-      catchError((err: HttpErrorResponse) => {
-        const code = err.error?.error
-        if (err.status === 403 && code === 'NO_BUSINESS') return throwError(() => new Error('NO_BUSINESS'))
-        if (err.status === 403 && code === 'USER_REMOVED') return throwError(() => new Error('USER_REMOVED'))
-        if (err.status === 423) return throwError(() => new Error('ACCOUNT_LOCKED'))
-        if (err.status === 429) return throwError(() => new Error('RATE_LIMITED'))
-        if (err.error?.error === 'USER_NOT_FOUND' || err.status === 401) {
-          return throwError(() => new Error('USER_NOT_FOUND'))
-        }
-        // Anything unrecognized (DB_UNAVAILABLE, network failure, etc.) is a real server
-        // problem — never assume it means invalid credentials.
-        return throwError(() => new Error('SERVER_ERROR'))
-      })
+      // Plan 870: the code (UNKNOWN_USER, WRONG_PASSWORD + triesLeft, ACCOUNT_LOCKED + retryAt, ...) travels on whole.
+      catchError((err: unknown) => throwError(() => AuthError.from(err)))
     )
   }
 
@@ -510,7 +515,8 @@ export class UserService {
         this._reloadDataServices()
         this.logging.info({ event: 'auth.invite_accepted', message: 'Invite accepted', context: { userId: user._id } })
       }),
-      map(({ user }) => user)
+      map(({ user }) => user),
+      catchError((err: unknown) => throwError(() => AuthError.from(err)))
     )
   }
 
