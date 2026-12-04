@@ -58,6 +58,7 @@ public/assets/data/dictionary.json
 docs/brain/component-families.md
 docs/brain/inventory.md
 e2e/ui/840-1.spec.ts
+src/testing/test-lucide-icons.ts
 ```
 
 ## Read Scope
