@@ -104,6 +104,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Users (15): auth, confirm, global-specific, restore-choice, add-equipment, add-item, quick-add-product,
   quick-edit-product, translation-key, label-creation, ai-menu, ai-product, ai-recipe, unit-creator, unit-edit-dialog.
 - Lint: `reuse-lint` rule `hand-drawn-modal-overlay` warns on a new `class="… c-modal-overlay"` in a template; rule `native-browser-dialog` warns on a new `window.confirm` / `alert` / `prompt` (use `ConfirmModalService`).
+- Plan 840: `src/app/core/components/support-modal/` · `app-support-modal` (output `closed`; opened from the top bar): the report-a-problem popup in `app-modal-shell` size `md`, with the platform admin's second tab of received reports. A user of the shell, not a copy.
 - Plans 704, 711 and 713 moved the trash history popup, the equipment phone panel and the six popups that drew `.c-modal-overlay` by hand onto `app-modal-shell`; they are users now.
 - Known copies: none. Kept off the shell on purpose:
   Not engine-based (own `role="dialog"` + Escape, kept off the shell to keep their look):
@@ -510,6 +511,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 
 - Status: stable
 - Use: `src/app/core/services/http-storage.adapter.ts`; auth header and errors: `src/app/core/interceptors/auth.interceptor.ts`.
+- Plan 840: `SupportService` (`src/app/core/services/support.service.ts`) and `/api/v1/support`: send a report, read the WhatsApp link, and the platform admin's list, status change and delete.
 - Plan 790: `src/app/core/services/password-reset.service.ts` — the two public reset calls (request a link, set the new password) on `API.auth(...)`.
 - When: any call to the server API; never a raw `fetch` or a hand-built `/api/v1` URL.
 - Plan 795: serverWakingInterceptor (watches own-backend requests; server-waking.interceptor, `src/app/core/interceptors/server-waking.interceptor.ts`) feeds `ServerWakingService`, beside `authInterceptor`.
@@ -620,6 +622,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
   `SCHEMA_BY_COLLECTION` in `shared/schemas/entities/index.ts`. A request body that is not an entity sits beside them
   in `shared/schemas/` — e.g. plan 736's `shared/schemas/ai-allowance.schema.ts` (`aiAllowanceUpdateSchema`,
   `AI_DEFAULT_ALLOWANCE`, `AI_ALLOWANCE_MAX`), read by the admin route and the user list.
+  Plan 840: `shared/schemas/support-report.schema.ts` (`supportReportCreateSchema`, `supportReportStatusSchema`, `SupportReport`), read by `server/routes/support.js` and the browser support service.
 - plan 724 adds `menu-dish.schema.ts`, `dish-sales-month.schema.ts` and `dish-sales-alias.schema.ts` (dish analysis store).
 - plan 727 adds `month-plan.schema.ts` (`monthPlans`, server-only; `null` = not entered, 0 = a real zero) and the pure month and target rules in `shared/schemas/month/month-rules.ts` (`MONTH_KEY_PATTERN`, `monthKeyOf` in Asia/Jerusalem, `shiftMonth`, `monthLabel`, `MONTH_TARGET_KEYS`, `MONTH_TARGET_DEFAULTS`, `MONTH_TARGET_BANDS`); `src/app/core/utils/month-key.util.ts` is a thin wrapper over them, so there is one month rule. The chip flag `TabChip.money` (tab-chips) hides a chip from a role that cannot `editMoney`.
   `SCHEMA_BY_COLLECTION` in `shared/schemas/entities/index.ts`; `shared/schemas/entities/menu-design.schema.ts`

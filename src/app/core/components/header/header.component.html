@@ -52,6 +52,16 @@
           <lucide-icon name="log-out" [size]="14"></lucide-icon>
         </button>
       </div>
+      <button
+        type="button"
+        class="c-icon-btn"
+        data-testid="support-open"
+        [appTooltip]="'support_open' | translatePipe"
+        [attr.aria-label]="'support_open' | translatePipe"
+        (click)="isSupportOpen_.set(true)"
+      >
+        <lucide-icon name="message-circle" [size]="18"></lucide-icon>
+      </button>
       <app-notification-bell />
     } @else {
       <button
@@ -171,6 +181,16 @@
             }
           }
           <app-notification-bell variant="menu" (picked)="isMobileAvatarOpen.set(false)" />
+          <button
+            type="button"
+            class="profile-menu__item"
+            role="menuitem"
+            data-testid="support-open-menu"
+            (click)="isMobileAvatarOpen.set(false); isSupportOpen_.set(true)"
+          >
+            <lucide-icon name="message-circle" size="16"></lucide-icon>
+            {{ 'support_open' | translatePipe }}
+          </button>
           @if (isOwner_()) {
             <a class="profile-menu__item" role="menuitem" routerLink="/settings" (click)="toggleMobileAvatar()">
               <lucide-icon name="sliders-vertical" size="16"></lucide-icon>
@@ -243,3 +263,10 @@
     </a>
   }
 </nav>
+
+@if (isSupportOpen_() && isLoggedIn()) {
+  <!-- Plan 840: loaded on first open so the dialog (and the schema's zod) stay out of the initial bundle. -->
+  @defer {
+    <app-support-modal (closed)="isSupportOpen_.set(false)" />
+  }
+}

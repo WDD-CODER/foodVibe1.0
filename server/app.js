@@ -24,6 +24,7 @@ const productImportRouter = require('./routes/product-import');
 const filesRouter = require('./routes/files');
 const accessRouter = require('./routes/access');
 const notificationsRouter = require('./routes/notifications');
+const supportRouter = require('./routes/support'); // plan 840
 const geocodeRouter = require('./routes/geocode');
 const stockRouter = require('./routes/stock');
 const diagRouter = require('./routes/diag');
@@ -236,6 +237,7 @@ app.use('/api/v1/product-import', productImportRouter);
 app.use('/api/v1/files', filesRouter);
 app.use('/api/v1/access', accessRouter);
 app.use('/api/v1/notifications', notificationsRouter);
+app.use('/api/v1/support', supportRouter); // plan 840
 app.use('/api/v1/geocode', geocodeRouter);
 app.use('/api/v1/stock', stockRouter);
 // Plan 767: the menu design program's own router (the PDF measurement; plan 768 adds the export).

@@ -5,7 +5,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing'
 import { HeaderComponent } from './header.component'
 import { provideRouter, Router, RouterLinkWithHref, RouterOutlet } from '@angular/router'
 import { By } from '@angular/platform-browser'
-import { ArrowLeftRight, Bell, LucideAngularModule, Stethoscope, Utensils } from 'lucide-angular'
+import { ArrowLeftRight, Bell, LucideAngularModule, MessageCircle, Stethoscope, Utensils } from 'lucide-angular'
 import { PermissionService } from '@services/permission.service'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
 import { Component, signal } from '@angular/core'
@@ -23,7 +23,7 @@ import { authGuard } from '../../guards/auth.guard'
 
 /** Plan 646: the header now holds the bell and the diagnosis entry. */
 const inboxStub = { provide: InboxBadgeService, useValue: { pendingCount_: signal(0) } }
-const HEADER_ICONS = { ...TEST_LUCIDE_ICONS, Bell, Stethoscope, Utensils }
+const HEADER_ICONS = { ...TEST_LUCIDE_ICONS, Bell, MessageCircle, Stethoscope, Utensils }
 
 /** Plan 620: every module on by default; a case sets `modulesOn` to turn some off. */
 const ALL_MODULES: ModuleKey[] = ['events', 'event_logistics', 'frontdesk', 'ai_create']
@@ -518,7 +518,7 @@ describe('HeaderComponent business switcher (plan 632)', () => {
     const rows = Array.from(host.querySelectorAll('.profile-menu button.profile-menu__item')).map((e) =>
       e.textContent?.trim()
     )
-    expect(rows).toEqual(['Client', 'sign_out_everywhere'])
+    expect(rows).toEqual(['Client', 'support_open', 'sign_out_everywhere'])
   })
 
   it('shows the access-ended toast once when the notice was set', async () => {
