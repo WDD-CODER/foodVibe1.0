@@ -15,10 +15,19 @@ test.describe('835-1: adding a payment shows the balance', () => {
 
   test('835-1: the panel lists one row and shows «יתרה לתשלום»', async ({ page, context, request }) => {
     session = await signInQa(context)
-    eventId = await createQaEvent(request, session, {})
+    eventId = await createQaEvent(request, session, {
+      pricing: {
+        foodCost: 0,
+        revenue: 1000,
+        grossRevenue: 1180,
+        profit: 0,
+        profitPct: null,
+        partial: false,
+        computedAt: Date.now()
+      }
+    })
 
-    await page.goto('/menu-library')
-    await page.locator('.c-list-row').first().locator('.c-row-link').click()
+    await page.goto('/menu-intelligence/' + eventId)
     await page.getByRole('button', { name: 'תשלומים' }).click()
     await page.getByRole('button', { name: 'הוסף תשלום' }).click()
     await page.locator('app-event-payments-panel input[inputmode="decimal"]').first().fill('500')
