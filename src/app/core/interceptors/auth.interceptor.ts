@@ -50,8 +50,10 @@ function refreshIntoCurrentBusiness(userService: UserService) {
   })
 }
 
-function signOut(userService: UserService, authModal: AuthModalService, router: Router) {
+/** `refreshErr` is the refresh answer that ended the session: its code becomes the reason the sign-in window shows once (plan 870). */
+function signOut(userService: UserService, authModal: AuthModalService, router: Router, refreshErr?: unknown) {
   userService.logout().subscribe()
+  if (refreshErr) userService.setSignOutReason(refreshErr)
   authModal.open('sign-in')
   router.navigate(['/dashboard'])
 }
@@ -91,7 +93,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
         if (req.url.includes(REFRESH_URL)) {
           logging.info({ event: 'auth.session_expired', message: 'Session expired or unauthorized (401)' })
           if (userService.isLoggedIn()) {
-            signOut(userService, authModal, router)
+            signOut(userService, authModal, router, err)
           }
           return throwError(() => err)
         }
@@ -117,7 +119,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
                 if (!(refreshErr instanceof HttpErrorResponse) || refreshErr.status !== 401) return
                 logging.info({ event: 'auth.session_expired', message: 'Token refresh failed — signing out' })
                 if (userService.isLoggedIn()) {
-                  signOut(userService, authModal, router)
+                  signOut(userService, authModal, router, refreshErr)
                 }
               }
             }),

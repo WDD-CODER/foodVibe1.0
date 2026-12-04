@@ -2,10 +2,12 @@ import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
+  computed,
   effect,
   ElementRef,
   inject,
   signal,
+  untracked,
   viewChild
 } from '@angular/core'
 import { FormsModule } from '@angular/forms'
@@ -19,6 +21,8 @@ import { TranslationService } from '@services/translation.service'
 import { CloudinaryService } from '@services/cloudinary.service'
 import { environment } from '../../../../environments/environment'
 import { validateUsername, validateEmail, validatePassword } from '../../utils/auth-validation.util'
+import { forgotRequested_ } from './forgot-request'
+import { type AuthAction, authMessageFor, fillAuthMessage } from '../../utils/auth-messages.util'
 import { take } from 'rxjs/operators'
 import { NAME_MAX_LENGTH } from '@schemas/base.schema'
 import { BUSINESS_KINDS, type BusinessKind } from '@schemas/modules-pure'
@@ -47,10 +51,77 @@ export class AuthModalComponent {
 
   constructor() {
     effect(() => {
+      const forgotAsked = forgotRequested_()
       if (this.modalService.isOpen()) {
+        untracked(() => {
+          if (forgotAsked) {
+            forgotRequested_.set(false)
+            this.openForgot()
+          } else this._showSignOutReason()
+        })
         setTimeout(() => this.nameInput()?.nativeElement.focus(), 0)
       }
     })
+  }
+
+  /** Plan 870: the reason the last session ended shows once, when the window opens for sign-in. */
+  private _showSignOutReason(): void {
+    const code = this.userService.consumeSignOutReason()
+    if (!code || this.isSignUp) return
+    this._setMessage(authMessageFor(code, 'signed-out'))
+  }
+
+  private _setMessage(msg: { key: string; params: Record<string, string | number>; action?: AuthAction }): void {
+    this.errorKey.set(msg.key)
+    this.errorParams_.set(msg.params)
+    this.messageAction_.set(msg.action ? { key: msg.key, action: msg.action } : null)
+  }
+
+  /** The error line's text with its values (`{minutes}`, `{tries}`) filled in. */
+  protected errorText(): string {
+    const key = this.errorKey()
+    return key ? fillAuthMessage(this.translation.translate(key), this.errorParams_()) : ''
+  }
+
+  /** True for a message that came from the factory for a sign-in answer (its own `auth_msg_` text). */
+  protected isServerMessage_ = computed(() => this.errorKey()?.startsWith('auth_msg_') === true)
+
+  protected actionLabelKey(action: AuthAction): string {
+    switch (action) {
+      case 'forgot-password':
+        return 'forgot_password'
+      case 'sign-in-instead':
+        return 'auth_action_sign_in_instead'
+      case 'sign-up':
+        return 'auth_action_sign_up'
+      case 'retry':
+        return 'auth_action_retry'
+      case 'request-new-link':
+        return 'auth_action_new_link'
+    }
+  }
+
+  /** The message's button: forgot-password view, sign-in / sign-up with the typed name kept, or a resubmit. */
+  protected runAction(action: AuthAction): void {
+    const typedName = this.name
+    switch (action) {
+      case 'forgot-password':
+      case 'request-new-link':
+        this.openForgot()
+        return
+      case 'sign-in-instead':
+        this.switchMode('sign-in')
+        this.name = typedName
+        return
+      case 'sign-up':
+        this.switchMode('sign-up')
+        this.name = typedName
+        return
+      case 'retry':
+        this.errorKey.set(null)
+        this.onSubmit()
+        return
+    }
   }
 
   protected name = ''
@@ -61,6 +132,14 @@ export class AuthModalComponent {
   protected imgPreview = signal<string | null>(null)
   protected isUploadingImage_ = signal(false)
   protected errorKey = signal<string | null>(null)
+  /** Plan 870: the values and the button of the message in `errorKey` (from `authMessageFor`). */
+  protected errorParams_ = signal<Record<string, string | number>>({})
+  private messageAction_ = signal<{ key: string; action: AuthAction } | null>(null)
+  /** The button belongs to the message it came with: it vanishes when the error line shows anything else. */
+  protected errorAction_ = computed<AuthAction | null>(() => {
+    const own = this.messageAction_()
+    return own && own.key === this.errorKey() ? own.action : null
+  })
   protected isSubmitting = signal(false)
   /** Plan 790: the body shows the forgot-password form / its fixed "link sent" message. */
   protected isForgot_ = signal(false)
@@ -118,7 +197,7 @@ export class AuthModalComponent {
       await this.passwordReset.requestLink(this.email)
       this.isForgotSent_.set(true)
     } catch (err) {
-      this.errorKey.set(err instanceof Error && err.message === 'RATE_LIMITED' ? 'rate_limited' : 'server_error')
+      this._setMessage(authMessageFor(err, 'sign-in'))
     } finally {
       this.isSubmitting.set(false)
       this.cdr.markForCheck()
@@ -302,40 +381,12 @@ export class AuthModalComponent {
     if (returnUrl) this.router.navigateByUrl(returnUrl)
   }
 
-  private _onError(err: Error): void {
+  /** Plan 870: one factory turns the server's code into the message, its values and its button. */
+  private _onError(err: unknown): void {
     this.isSubmitting.set(false)
-    if (err.message === 'USERNAME_TAKEN') {
-      this.errorKey.set('username_taken')
-    } else if (err.message === 'EMAIL_TAKEN') {
-      this.errorKey.set('email_taken')
-    } else if (err.message === 'INVALID_USERNAME') {
-      this.errorKey.set('username_invalid_chars')
-    } else if (err.message === 'INVALID_EMAIL') {
-      this.errorKey.set('email_invalid')
-    } else if (err.message === 'TERMS_NOT_ACCEPTED') {
-      this.termsVersion_.set(null)
-      this.errorKey.set('terms_required')
-    } else if (err.message === 'BUSINESS_NAME_REQUIRED') {
-      this.errorKey.set('business_name_required')
-    } else if (err.message === 'BUSINESS_NAME_TOO_LONG') {
-      this.errorKey.set('business_name_too_long')
-    } else if (err.message === 'NO_BUSINESS') {
-      this.errorKey.set('no_business')
-    } else if (err.message === 'USER_REMOVED') {
-      this.errorKey.set('user_removed')
-    } else if (err.message === 'PASSWORD_REQUIRED') {
-      this.errorKey.set('password_required')
-    } else if (err.message === 'ACCOUNT_LOCKED') {
-      this.errorKey.set('account_locked')
-    } else if (err.message === 'RATE_LIMITED') {
-      this.errorKey.set('rate_limited')
-    } else if (err.message === 'SERVER_ERROR') {
-      this.errorKey.set('server_error')
-    } else if (err.message === 'USER_NOT_FOUND') {
-      this.errorKey.set('user_not_found')
-    } else {
-      this.errorKey.set('server_error')
-    }
+    const msg = authMessageFor(err, this.isSignUp ? 'sign-up' : 'sign-in')
+    if (msg.key === 'terms_required') this.termsVersion_.set(null)
+    this._setMessage(msg)
   }
 
   private _reset(keepTerms = false): void {

@@ -2,7 +2,9 @@ import { TestBed } from '@angular/core/testing'
 import { provideHttpClient } from '@angular/common/http'
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing'
 import { ActivatedRoute, Router, provideRouter } from '@angular/router'
+import { signal } from '@angular/core'
 import { of, throwError } from 'rxjs'
+import { AuthError } from 'src/app/core/utils/auth-messages.util'
 import { JoinPage } from './join.page'
 import { UserService } from '@services/user.service'
 import { TranslationService } from '@services/translation.service'
@@ -17,7 +19,7 @@ type Internals = {
   nameErrorKey_: () => string | null
   confirmErrorKey_: () => string | null
   termsErrorKey_: () => string | null
-  formErrorKey_: () => string | null
+  formErrorText_: () => string
   termsVersion_: { set: (v: string | null) => void }
 }
 
@@ -63,6 +65,36 @@ describe('JoinPage', () => {
     const { c, fixture } = await setup({ status: 404, body: { error: 'INVITE_INVALID' } })
     expect(c.state_()).toBe('invalid')
     expect((fixture.nativeElement as HTMLElement).querySelector('[data-testid="join-invalid"]')).not.toBeNull()
+  })
+
+  it('plan 870: the invalid link tells to ask the owner for a new invite', async () => {
+    const { fixture } = await setup({ status: 404, body: { error: 'INVITE_INVALID' } })
+    expect((fixture.nativeElement as HTMLElement).querySelector('[data-testid="join-invalid"]')?.textContent).toContain(
+      'auth_msg_invite_invalid'
+    )
+  })
+
+  it('plan 870: a server fault on save shows the server-down text, keeping the form', async () => {
+    const acceptInvite = jasmine
+      .createSpy('acceptInvite')
+      .and.returnValue(throwError(() => new AuthError('SERVER_DOWN', 500)))
+    const { c, fixture } = await setup(OK, { acceptInvite })
+    fill(c)
+    await c.onSubmit()
+    fixture.detectChanges()
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector('[data-testid="join-form-error"]')?.textContent
+    ).toContain('auth_msg_server_down')
+    expect(c.state_()).toBe('ready')
+  })
+
+  it('plan 870: a signed-in person sees who they are and a sign-out button', async () => {
+    const logout = jasmine.createSpy('logout').and.returnValue(of(null))
+    const { fixture } = await setup(OK, { user_: signal({ _id: 'u', name: 'dan', email: '' }).asReadonly(), logout })
+    const host = fixture.nativeElement as HTMLElement
+    expect(host.querySelector('[data-testid="join-signed-in"]')).not.toBeNull()
+    ;(host.querySelector('[data-testid="join-sign-out"]') as HTMLButtonElement).click()
+    expect(logout).toHaveBeenCalled()
   })
 
   it('shows the expired message for an expired link', async () => {

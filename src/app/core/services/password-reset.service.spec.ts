@@ -40,7 +40,7 @@ describe('PasswordResetService', () => {
     await expectAsync(p1).toBeRejectedWithError('RATE_LIMITED')
     const p2 = service.requestLink('a@b.co')
     match('forgot-password').flush({}, { status: 500, statusText: 'x' })
-    await expectAsync(p2).toBeRejectedWithError('SERVER_ERROR')
+    await expectAsync(p2).toBeRejectedWithError('SERVER_DOWN')
   })
 
   it('setNewPassword sends the token and a salt:hash string, never the plain password', async () => {
@@ -57,7 +57,7 @@ describe('PasswordResetService', () => {
       [400, { error: 'RESET_LINK_INVALID' }, 'RESET_LINK_INVALID'],
       [400, { error: 'INVALID_PASSWORD_FORMAT' }, 'INVALID_PASSWORD_FORMAT'],
       [429, {}, 'RATE_LIMITED'],
-      [500, {}, 'SERVER_ERROR']
+      [500, {}, 'SERVER_DOWN']
     ]
     for (const [status, body, msg] of cases) {
       const p = service.setNewPassword('tok', 'Password1')

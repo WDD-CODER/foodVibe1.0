@@ -1,4 +1,7 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core'
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core'
+import { TranslationService } from '@services/translation.service'
+import { forgotRequested_ } from 'src/app/core/components/auth-modal/forgot-request'
+import { type AuthMessage, authMessageFor, fillAuthMessage } from 'src/app/core/utils/auth-messages.util'
 import { DOCUMENT } from '@angular/common'
 import { FormsModule } from '@angular/forms'
 import { LucideAngularModule } from 'lucide-angular'
@@ -21,6 +24,7 @@ export class ResetPasswordPage {
   private readonly doc = inject(DOCUMENT)
   private readonly resetService = inject(PasswordResetService)
   private readonly authModal = inject(AuthModalService)
+  private readonly translation = inject(TranslationService)
 
   private readonly token_: string
 
@@ -33,7 +37,12 @@ export class ResetPasswordPage {
   protected isLinkInvalid_ = signal(false)
   protected passwordErrorKey_ = signal<string | null>(null)
   protected confirmErrorKey_ = signal<string | null>(null)
-  protected formErrorKey_ = signal<string | null>(null)
+  /** Plan 870: the failure of the save, from `authMessageFor` (a text with its values). */
+  protected formMessage_ = signal<AuthMessage | null>(null)
+  protected formErrorText_ = computed(() => {
+    const msg = this.formMessage_()
+    return msg ? fillAuthMessage(this.translation.translate(msg.key), msg.params) : ''
+  })
 
   constructor() {
     const win = this.doc.defaultView
@@ -49,7 +58,7 @@ export class ResetPasswordPage {
     const passwordErr = validatePassword(this.password, '', '')
     this.passwordErrorKey_.set(passwordErr)
     this.confirmErrorKey_.set(!passwordErr && this.password !== this.confirmPassword ? 'passwords_do_not_match' : null)
-    this.formErrorKey_.set(null)
+    this.formMessage_.set(null)
     if (passwordErr || this.confirmErrorKey_()) return
 
     this.isSaving_.set(true)
@@ -59,16 +68,21 @@ export class ResetPasswordPage {
       this.confirmPassword = ''
       this.isDone_.set(true)
     } catch (err) {
-      const message = err instanceof Error ? err.message : ''
-      if (message === 'RESET_LINK_INVALID') this.isLinkInvalid_.set(true)
-      else if (message === 'RATE_LIMITED') this.formErrorKey_.set('rate_limited')
-      else this.formErrorKey_.set('server_error')
+      const msg = authMessageFor(err, 'reset')
+      if (msg.action === 'request-new-link') this.isLinkInvalid_.set(true)
+      else this.formMessage_.set(msg)
     } finally {
       this.isSaving_.set(false)
     }
   }
 
   protected openSignIn(): void {
+    this.authModal.open('sign-in')
+  }
+
+  /** Plan 870: an old link's next step — the sign-in window opens on its forgot-password view. */
+  protected requestNewLink(): void {
+    forgotRequested_.set(true)
     this.authModal.open('sign-in')
   }
 }

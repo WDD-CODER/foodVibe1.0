@@ -3895,6 +3895,27 @@
     "support_inbox_empty": "עוד לא התקבלו דיווחים",
     "support_inbox_error": "טעינת הדיווחים נכשלה",
     "support_logs_title": "שגיאות אחרונות",
-    "support_logs_none": "אין שגיאות אחרונות"
+    "support_logs_none": "אין שגיאות אחרונות",
+    "auth_msg_unknown_user": "לא מצאנו משתמש בשם הזה. אולי יש טעות בשם, או שעוד לא נרשמתם?",
+    "auth_msg_wrong_password": "הסיסמה שגויה. נשארו {tries} ניסיונות לפני נעילה ל-15 דקות",
+    "auth_msg_wrong_password_last": "הסיסמה שגויה. עוד ניסיון שגוי אחד והחשבון יינעל ל-15 דקות",
+    "auth_msg_locked": "החשבון נעול אחרי כמה ניסיונות שגויים. אפשר לנסות שוב בשעה {time} (בעוד {minutes} דקות), או לאפס את הסיסמה",
+    "auth_msg_rate_limited": "יותר מדי ניסיונות מהמכשיר הזה. אפשר לנסות שוב בעוד {minutes} דקות",
+    "auth_msg_no_password": "לחשבון הזה עוד לא נקבעה סיסמה. בקשו מבעל העסק לשלוח לכם הזמנה או קישור לאיפוס סיסמה",
+    "auth_msg_no_connection": "אין חיבור לאינטרנט. בדקו את החיבור ונסו שוב",
+    "auth_msg_server_down": "השרת לא זמין כרגע. נסו שוב בעוד דקה",
+    "auth_msg_general": "משהו השתבש. נסו שוב, ואם זה חוזר פנו אלינו",
+    "auth_msg_missing_fields": "צריך למלא שם משתמש וסיסמה",
+    "auth_msg_signed_out_everywhere": "יצאתם מכל המכשירים. התחברו שוב כדי להמשיך",
+    "auth_msg_signed_out_removed": "הוסרתם מהעסק ולכן יצאתם מהחשבון. לשאלות פנו לבעל העסק",
+    "auth_msg_signed_out_no_business": "החשבון כבר לא משויך לעסק. פנו לבעל העסק או אלינו",
+    "auth_msg_signed_out_expired": "פג תוקף ההתחברות. התחברו שוב כדי להמשיך",
+    "auth_msg_reset_link_invalid": "הקישור לאיפוס כבר לא תקף. אפשר לבקש קישור חדש",
+    "auth_msg_invite_invalid": "ההזמנה כבר לא תקפה. בקשו מבעל העסק לשלוח הזמנה חדשה",
+    "auth_msg_join_signed_in": "את/ה מחובר/ת כ-{name}. כדי להצטרף בשם חדש צריך לצאת קודם",
+    "auth_action_sign_in_instead": "להתחבר במקום",
+    "auth_action_sign_up": "להרשמה",
+    "auth_action_retry": "לנסות שוב",
+    "auth_action_new_link": "שלחו לי קישור חדש"
   }
 }

@@ -42,18 +42,22 @@ const REFRESH_COOKIE = process.env.NODE_ENV === 'development'
 // (5 wrong passwords -> 15 minutes) still applies in development.
 const skipInDevelopment = () => process.env.NODE_ENV === 'development';
 
+// Plan 870: the account lock. Same numbers for a live and a removed record.
+const MAX_FAILED_LOGINS = 5;
+const LOCK_MS = 15 * 60 * 1000;
+
 const loginLimiter = createRateLimiter({
   windowMs: 15 * 60 * 1000, // 15 minutes
   max: 10,
   skip: skipInDevelopment,
-  message: 'Too many login attempts, please try again later',
+  message: 'RATE_LIMITED',
 });
 
 const signupLimiter = createRateLimiter({
   windowMs: 60 * 60 * 1000, // 1 hour
   max: 5,
   skip: skipInDevelopment,
-  message: 'Too many signup attempts, please try again later',
+  message: 'RATE_LIMITED',
 });
 
 // Plan 789: password reset.
@@ -63,21 +67,21 @@ const forgotLimiter = createRateLimiter({
   windowMs: 60 * 60 * 1000, // 1 hour
   max: 5,
   skip: skipInDevelopment,
-  message: 'Too many reset requests, please try again later',
+  message: 'RATE_LIMITED',
 });
 
 const resetLimiter = createRateLimiter({
   windowMs: 15 * 60 * 1000, // 15 minutes
   max: 10,
   skip: skipInDevelopment,
-  message: 'Too many reset attempts, please try again later',
+  message: 'RATE_LIMITED',
 });
 
 const refreshLimiter = createRateLimiter({
   windowMs: 15 * 60 * 1000, // 15 minutes
   max: 30,
   skip: skipInDevelopment,
-  message: 'Too many refresh attempts, please try again later',
+  message: 'RATE_LIMITED',
 });
 
 // ---------------------------------------------------------------------------
@@ -211,7 +215,7 @@ router.post('/signup', signupLimiter, async (req, res) => {
     if (termsVersion !== currentTermsVersion()) return res.status(400).json({ error: 'TERMS_NOT_ACCEPTED' });
 
     if (!name || !email || !password) {
-      return res.status(400).json({ error: 'name, email, and password are required' });
+      return res.status(400).json({ error: 'MISSING_FIELDS' });
     }
 
     // Validate username format: trimmed, 3–20 chars, alphanumeric + _ and -
@@ -296,44 +300,44 @@ router.post('/login', loginLimiter, async (req, res) => {
     const { name, password } = req.body;
 
     if (!name || !password) {
-      return res.status(400).json({ error: 'name and password are required' });
+      return res.status(400).json({ error: 'MISSING_FIELDS' });
     }
+
+    // Plan 870: one answer per case. A failed try is counted; the 5th one locks the account.
+    const isLocked = (record) => record.lockedUntil && record.lockedUntil > Date.now();
+    const failTry = async (record) => {
+      const failedAttempts = (record.failedAttempts || 0) + 1;
+      const lockedUntil = failedAttempts >= MAX_FAILED_LOGINS ? Date.now() + LOCK_MS : null;
+      await User.updateOne({ _id: record._id }, { failedAttempts, lockedUntil });
+      if (lockedUntil) return res.status(423).json({ error: 'ACCOUNT_LOCKED', retryAt: lockedUntil });
+      return res.status(401).json({ error: 'WRONG_PASSWORD', triesLeft: MAX_FAILED_LOGINS - failedAttempts });
+    };
 
     let user = await User.findOne({ name }).lean();
     if (!user && typeof name === 'string') {
       // Plan 492: a removed cook's name is released; keep telling him he was removed.
       // Same lockout as a live user, so the removed record can't be used to guess passwords.
       const removed = await User.findOne({ removedName: name, removedAt: { $ne: null } }).sort({ removedAt: -1 }).lean();
-      if (!removed?.passwordHash || (removed.lockedUntil && removed.lockedUntil > Date.now())) {
-        return res.status(401).json({ error: 'Invalid credentials' });
-      }
+      if (!removed) return res.status(401).json({ error: 'UNKNOWN_USER' });
+      if (isLocked(removed)) return res.status(423).json({ error: 'ACCOUNT_LOCKED', retryAt: removed.lockedUntil });
+      if (!removed.passwordHash) return res.status(401).json({ error: 'UNKNOWN_USER' });
       if (await verifyPbkdf2(password, removed.passwordHash)) {
         if (removed.failedAttempts) {
           await User.updateOne({ _id: removed._id }, { failedAttempts: 0, lockedUntil: null });
         }
         return res.status(403).json({ error: 'USER_REMOVED' });
       }
-      const failedAttempts = (removed.failedAttempts || 0) + 1;
-      const lockedUntil = failedAttempts >= 5 ? Date.now() + 15 * 60 * 1000 : null;
-      await User.updateOne({ _id: removed._id }, { failedAttempts, lockedUntil });
-      return res.status(401).json({ error: 'Invalid credentials' });
+      return failTry(removed);
     }
-    if (!user || (user.lockedUntil && user.lockedUntil > Date.now())) {
-      return res.status(401).json({ error: 'Invalid credentials' });
-    }
+    if (!user) return res.status(401).json({ error: 'UNKNOWN_USER' });
+    if (isLocked(user)) return res.status(423).json({ error: 'ACCOUNT_LOCKED', retryAt: user.lockedUntil });
 
-    if (!user.passwordHash) return res.status(401).json({ error: 'USER_NOT_FOUND' });
+    if (!user.passwordHash) return res.status(401).json({ error: 'NO_PASSWORD_SET' });
 
     // Re-derive using the salt embedded in the stored PBKDF2 hash, then constant-time compare.
     const ok = await verifyPbkdf2(password, user.passwordHash);
 
-    if (!ok) {
-      // Increment failed attempts; lock after 5 consecutive failures for 15 minutes
-      const failedAttempts = (user.failedAttempts || 0) + 1;
-      const lockedUntil = failedAttempts >= 5 ? Date.now() + 15 * 60 * 1000 : null;
-      await User.updateOne({ _id: user._id }, { failedAttempts, lockedUntil });
-      return res.status(401).json({ error: 'USER_NOT_FOUND' });
-    }
+    if (!ok) return failTry(user);
 
     // Plan 788: a legacy unsalted value is re-stored in the salted format after a verified login.
     if (!user.passwordHash.includes(':')) {
