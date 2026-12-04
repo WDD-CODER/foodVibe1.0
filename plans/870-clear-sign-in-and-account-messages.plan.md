@@ -64,6 +64,8 @@ src/app/pages/join/join.page.spec.ts
 public/assets/data/dictionary.json
 e2e/ui/870-1.spec.ts
 docs/brain/inventory.md
+server/test/business-team.test.js
+docs/brain/component-families.md
 ```
 
 ## Read Scope
