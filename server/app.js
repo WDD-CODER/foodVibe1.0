@@ -37,6 +37,7 @@ const simRouter = require('./routes/sim');
 const menuDesignRouter = require('./routes/menu-design');
 const logRouter = require('./routes/log');
 const monitorRouter = require('./routes/monitor');
+const supportRouter = require('./routes/support'); // Plan 840
 const { redactUrl } = require('./utils/redact-url')
 const publicRouter = require('./routes/public');
 const { logger } = require('./logger');
@@ -254,6 +255,8 @@ app.use('/api/v1/month-plans', monthPlansRouter);
 app.use('/api/v1/public', publicRouter);
 
 app.use('/api/v1/monitor', monitorRouter);
+// Plan 840: the support and feedback channel (report a problem, the platform admin's inbox).
+app.use('/api/v1/support', supportRouter);
 app.get('/api/v1/health', (_req, res) => res.json({ ok: true, ts: Date.now() }));
 
 // ---------------------------------------------------------------------------
