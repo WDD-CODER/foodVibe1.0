@@ -86,6 +86,8 @@ append the path to the scope block above and retry.
 - `server/routes/ai/menu-import.js` (sub-router) — family: stock-ai-draft — rung: 3 — why: the same sub-router pattern as `server/routes/ai/stock.js`, with `callGemini` and the shared limiter from `server/routes/ai.js`.
 - `shared/schemas/ai-menu-import.schema.ts` — family: entity-schemas — rung: 3 — why: the same shape of file as `ai-stock-extract.schema.ts`.
 
+- Page-local classes of `MenuImportComponent` (own layout of the page, no engine class): `.menu-import__panel`, `.menu-import__panel-head`, `.menu-import__head-actions`, `.menu-import__actions`, `.menu-import__row-actions`, `.menu-import__text`, `.menu-import__file`, `.menu-import__error`, `.menu-import__list`, `.menu-import__row-main`, `.menu-import__name`, `.menu-import__state`, `.menu-import__desc`, `.menu-import__preview`, `.menu-import__ingredients`.
+
 ## Adopt Check
 - none — why: no npm package is added; the model reads the photo and Node and the existing helpers do the rest.
 
@@ -195,3 +197,4 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - Run 1c builds on `orch/pilot-1c` (cut from `orch/pilot-1b`); this plan needs plan 827 (units) from run 1b and the AI allowance of plans 796/797 from run 1a.
 - Chosen without asking (behaviour): a round is at most 10 drafts, so one round plus the menu read stays under the shared limit of 20 AI requests per 15 minutes; an approved import is saved with the recipe's own "approved" mark off (the chef signs it off in the builder); names that already exist start unticked rather than blocked; the queue lives in the page only and the leave guard warns before drafts are lost; an unknown unit is saved as the draft gave it and flagged by plan 827 instead of being rewritten here.
 - Builder notes: approve saves through KitchenStateService.saveRecipe (routes a dish to DishDataService and a preparation to RecipeDataService, with the shared error toast) instead of RecipeDataService.addRecipe alone, because dishes live in their own collection. Server tests: ai-menu-import + ai-usage pass (39). Client specs: 21 of 21 pass. Not done: the one real-menu-photo prompt trial (no photo or key in this folder) — the [human] first card covers it. scope extended: server/test/ai-usage.test.js (approved, ask 841-1).
+- Open: src/app/pages/recipe-book/recipe-book.page.spec.ts (RecipeBookPage should create) fails because its icon pick list lacks Camera, which the new entry button renders; fixing it needs that path in scope (asked as ESCALATE). The sibling recipe-book-list spec was fixed (ModuleService stub + Camera).

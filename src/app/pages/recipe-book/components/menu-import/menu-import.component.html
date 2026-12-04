@@ -104,21 +104,22 @@
         @for (row of rows_(); track row.id) {
           <li class="menu-import__row" [attr.data-state]="row.state" data-testid="menu-import-row">
             <div class="menu-import__row-main">
-              <input
-                type="checkbox"
-                class="menu-import__check"
-                [checked]="row.selected"
-                [disabled]="row.state !== 'idle'"
-                [appDisabledWhy]="checkboxWhy_(row)"
-                [attr.aria-label]="row.name"
-                data-testid="menu-import-check"
-                (change)="onToggle(row)"
-              />
+              @if (row.state === 'idle') {
+                <input
+                  type="checkbox"
+                  class="menu-import__check"
+                  [checked]="row.selected"
+                  [appDisabledWhy]="checkboxWhy_(row)"
+                  [attr.aria-label]="row.name"
+                  data-testid="menu-import-check"
+                  (change)="onToggle(row)"
+                />
+              }
               <input
                 type="text"
                 class="menu-import__name"
                 [value]="row.name"
-                [disabled]="row.state !== 'idle'"
+                [readOnly]="row.state !== 'idle'"
                 data-testid="menu-import-name"
                 (change)="onRename(row, $any($event.target).value)"
                 (keydown.enter)="onRename(row, $any($event.target).value)"

@@ -17,7 +17,7 @@ One folder per lazy-loaded route segment (loaded from `app.routes.ts`). Each pag
 | `suppliers/` | `/suppliers` — supplier list and form |
 | `reset-password/` | `/reset-password#token=...` — bare public page: choose a new password from the emailed link (plan 790) |
 | `join/` | `/join/:token` — bare public page: an invited staff member sees the business, chooses a username and password, accepts the terms and lands signed in (plan 802) |
-| `recipe-book/` | `/recipe-book` — recipe list and filters; `components/menu-import/` is `/recipe-book/import` (plan 841: menu photo → dishes → draft recipes → approve) |
+| `recipe-book/` | `/recipe-book` — recipe list and filters; also the menu import page (plan 841: menu photo → dishes → draft recipes → approve) |
 | `recipe-builder/` | `/recipe-builder/:id` — single-recipe editor with local `services/` and `utils/` |
 | `cook-view/` | `/cook/:id` — step-by-step cook workflow |
 | `menu-library/` | `/menu-library` — menu list and filters |
