@@ -89,7 +89,7 @@ function diffClosing(stored, incoming) {
     if (row.arrived !== old.arrived || row.hasInvoice !== old.hasInvoice) arrival = true
     if (JSON.stringify(row.photos ?? []) !== JSON.stringify(old.photos ?? [])) arrival = true
   }
-  for (const field of ['actualExtraCosts', 'actualRevenue']) {
+  for (const field of ['actualExtraCosts', 'actualLabourCosts', 'actualRevenue']) {
     if ((incoming[field] ?? null) !== (stored[field] ?? null)) money = true
   }
   if (JSON.stringify(incoming.purchases ?? []) !== JSON.stringify(stored.purchases ?? [])) money = true
