@@ -78,6 +78,7 @@ append the path to the scope block above and retry.
 
 - `src/app/pages/events-calendar/` page — family: list-page — rung: 1 — why: uses `app-page-header` and the board recipe (`.c-glass-panel` panels, `.c-chip`, `app-empty-state`, `app-loader`); the month and week grid is page-local layout and adds no `.c-*` class and no shared piece.
 - `src/app/pages/events-calendar/event-calendar.util.ts` — family: helpers — rung: 4 — why: no existing helper builds a month or week grid of days or finds days holding two events; `date-input.util.ts` only converts one ISO date and `time-input.util.ts` only parses one time. The util is pure functions, kept beside its only user so no shared registry entry is needed.
+- Page-local calendar classes in `events-calendar.page.scss`: `.cal`, `.cal-toolbar`, `.cal-title`, `.cal-views`, `.cal-view`, `.cal-month`, `.cal-weekday`, `.cal-cell`, `.cal-cell--other`, `.cal-cell--today`, `.cal-cell--clash`, `.cal-daynum`, `.cal-pills`, `.cal-pill`, `.cal-pill-name`, `.cal-pill-time`, `.cal-pill--done`, `.cal-dot`, `.cal-more`, `.cal-clash`, `.cal-clash-text`, `.cal-week`, `.cal-day`, `.cal-day-head`, `.cal-day-title`, `.cal-event`, `.cal-event-time`, `.cal-event-name`, `.cal-event-serve`, `.cal-event-guests`, `.cal-undated` — family: list-page — rung: 1 — why: page-local layout, no shared piece; colours, sizes and radii use the `--border-*`, `--color-*`, `--fs-*` and `--radius-*` tokens.
 - Start and serve time fields in the editor — family: form-field — rung: 1 — why: `app-time-field` (plan 537) used as it is.
 
 ## Adopt Check

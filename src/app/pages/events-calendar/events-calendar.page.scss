@@ -18,7 +18,7 @@
 
 .cal-title {
   margin: 0;
-  font-size: 1.05rem;
+  font-size: var(--fs-md);
   flex: 1 1 auto;
   min-inline-size: 0;
 }
@@ -41,7 +41,7 @@
 
 .cal-weekday {
   text-align: center;
-  font-size: 0.8rem;
+  font-size: var(--fs-sm);
   opacity: 0.7;
   padding-block: 0.25rem;
 }
@@ -50,8 +50,8 @@
   min-block-size: 5.5rem;
   min-inline-size: 0;
   padding: 0.25rem;
-  border: 1px solid var(--color-border, rgba(0, 0, 0, 0.1));
-  border-radius: 0.5rem;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
   display: flex;
   flex-direction: column;
   gap: 0.2rem;
@@ -68,7 +68,7 @@
 }
 
 .cal-cell--clash {
-  background: color-mix(in srgb, var(--color-warning, #d97706) 12%, transparent);
+  background: color-mix(in srgb, var(--color-warning) 12%, transparent);
 }
 
 .cal-daynum {
@@ -93,7 +93,7 @@
   display: flex;
   align-items: center;
   gap: 0.25rem;
-  font-size: 0.75rem;
+  font-size: var(--fs-xs);
   text-decoration: none;
   color: inherit;
   min-inline-size: 0;
@@ -124,7 +124,7 @@
   border: 0;
   padding: 0;
   font: inherit;
-  font-size: 0.75rem;
+  font-size: var(--fs-xs);
   text-align: start;
   cursor: pointer;
   color: inherit;
@@ -142,8 +142,8 @@
 }
 
 .cal-day {
-  border: 1px solid var(--color-border, rgba(0, 0, 0, 0.1));
-  border-radius: 0.5rem;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
   padding: 0.5rem;
   display: flex;
   flex-direction: column;
@@ -160,7 +160,8 @@
 
 .cal-day-title {
   margin: 0;
-  font-size: 0.9rem;
+  font-weight: 600;
+  font-size: var(--fs-base);
 }
 
 .cal-event {
@@ -168,7 +169,7 @@
   flex-direction: column;
   gap: 0.15rem;
   padding: 0.4rem;
-  border-radius: 0.4rem;
+  border-radius: var(--radius-sm);
   background: color-mix(in srgb, currentColor 6%, transparent);
   color: inherit;
   text-decoration: none;
@@ -185,13 +186,13 @@
 
 .cal-event-serve,
 .cal-event-guests {
-  font-size: 0.8rem;
+  font-size: var(--fs-sm);
   opacity: 0.75;
 }
 
 .cal-undated {
   margin-block: 0.75rem 0;
-  font-size: 0.9rem;
+  font-size: var(--fs-base);
 }
 
 @media (max-width: $break-tablet-max) {
