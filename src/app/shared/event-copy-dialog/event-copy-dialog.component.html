@@ -31,9 +31,9 @@
                 type="button"
                 class="c-icon-btn danger"
                 data-testid="template-delete"
-                [disabled]="isBusy_()"
                 [attr.aria-label]="'event_template_delete' | translatePipe"
-                [appTooltip]="'event_template_delete' | translatePipe"
+                [appDisabledWhy]="busyWhy_()"
+                [disabledWhyTip]="'event_template_delete' | translatePipe"
                 (click)="onDeleteTemplate()"
               >
                 <lucide-icon name="trash-2" [size]="16"></lucide-icon>
@@ -121,16 +121,10 @@
   </div>
   @if (!adding_()) {
     <div class="c-modal-actions">
-      <button type="button" class="c-btn-ghost" [disabled]="isBusy_()" (click)="shell.requestClose()">
+      <button type="button" class="c-btn-ghost" [appDisabledWhy]="busyWhy_()" (click)="shell.requestClose()">
         {{ 'cancel' | translatePipe }}
       </button>
-      <button
-        type="button"
-        class="c-btn-primary"
-        [disabled]="isBusy_()"
-        [appDisabledWhy]="blockedWhy_()"
-        (click)="onSave()"
-      >
+      <button type="button" class="c-btn-primary" [appDisabledWhy]="busyWhy_() ?? blockedWhy_()" (click)="onSave()">
         {{ 'save' | translatePipe }}
       </button>
     </div>

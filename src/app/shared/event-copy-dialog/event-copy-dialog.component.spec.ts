@@ -205,6 +205,23 @@ describe('EventCopyDialogComponent (plan 832)', () => {
     expect(userMsg.onSetSuccessMsg).toHaveBeenCalledWith('event_template_deleted')
   })
 
+  it('while a save runs, Save and Cancel are blocked and a second press saves nothing', async () => {
+    let finish: (v: MenuEvent) => void = () => undefined
+    eventData.duplicateMenuEvent.and.returnValue(new Promise<MenuEvent>((r) => (finish = r)))
+    await open('duplicate', withClient)
+    saveButton().click()
+    fixture.detectChanges()
+    const cancel = el.querySelector<HTMLButtonElement>('.c-modal-actions .c-btn-ghost')!
+    expect(saveButton().getAttribute('aria-disabled')).toBe('true')
+    expect(cancel.getAttribute('aria-disabled')).toBe('true')
+    saveButton().click()
+    expect(eventData.duplicateMenuEvent).toHaveBeenCalledTimes(1)
+    finish({ _id: 'new1' } as MenuEvent)
+    await fixture.whenStable()
+    fixture.detectChanges()
+    expect(saveButton().getAttribute('aria-disabled')).toBeNull()
+  })
+
   it('Cancel emits cancelled', async () => {
     await open('duplicate', withClient)
     el.querySelector<HTMLButtonElement>('.c-modal-actions .c-btn-ghost')!.click()

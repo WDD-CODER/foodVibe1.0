@@ -21,7 +21,6 @@ import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.comp
 import { LoaderComponent } from 'src/app/shared/loader/loader.component'
 import { ModalShellComponent } from 'src/app/shared/modal-shell/modal-shell.component'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
-import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 import type { Client } from '@models/client.model'
 import type { EventTemplate } from '@models/event-template.model'
 import type { MenuEvent } from '@models/menu-event.model'
@@ -61,8 +60,7 @@ const TITLE_KEY: Record<EventCopyMode, string> = {
     DateFieldComponent,
     EmptyStateComponent,
     LoaderComponent,
-    DisabledWhyDirective,
-    TooltipDirective
+    DisabledWhyDirective
   ],
   templateUrl: './event-copy-dialog.component.html',
   styleUrl: './event-copy-dialog.component.scss',
@@ -103,6 +101,8 @@ export class EventCopyDialogComponent implements OnInit {
   protected readonly isDeleting_ = signal(false)
   /** A save or a delete is running: the action buttons are off until it ends. */
   protected readonly isBusy_ = computed(() => this.isSaving_() || this.isDeleting_())
+  /** The reason the action buttons are off while a save or delete runs ("שומר..."), else null. */
+  protected readonly busyWhy_ = computed(() => (this.isBusy_() ? this.translation.translate('saving') : null))
 
   protected readonly titleKey_ = computed(() => (this.adding_() ? 'client_new' : TITLE_KEY[this.mode()]))
   protected readonly hasSourceClient_ = computed(() => !!this.source()?.clientId)
