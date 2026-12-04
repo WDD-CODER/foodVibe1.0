@@ -194,3 +194,5 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - behaviour: the welcome submit text is a new key `join_submit_team` (the old `join_submit` "הצטרף" stays, append-only dictionary); the locked message keeps the existing `auth_msg_locked` text ("אחרי כמה ניסיונות").
 - behaviour: `AuthCardComponent` takes `heading` (not `title`) because the house tooltip lint flags `[title]=` bindings.
 - reuse check edited: the plan's AuthCard family is now `auth-card` (a new registry section) and the invite popups name their components, so the kit reuse check matches the registry.
+
+- Round 2 (after merge of origin/orch/pilot-auth): `pnpm run build` -> exit 0; `pnpm run lint` -> exit 0 (0 errors, 74 warnings).
