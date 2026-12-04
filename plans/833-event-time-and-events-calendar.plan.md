@@ -43,6 +43,8 @@ hotspots (`src/styles.scss, src/app/app.routes.ts` — add to them, never rewrit
 
 ```scope
 shared/schemas/entities/menu-event.schema.ts
+src/app/core/utils/event-copy.util.ts
+src/app/core/utils/event-copy.util.spec.ts
 src/app/core/models/menu-event.model.ts
 server/test/event-time-schema.test.js
 src/app/pages/events-calendar/**
