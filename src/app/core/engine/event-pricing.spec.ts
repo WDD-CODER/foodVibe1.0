@@ -3,7 +3,7 @@ import { formatMoney, formatPct1 } from './rounding'
 import type { MenuEvent } from '@models/menu-event.model'
 
 const plan = { eventFoodCost: 4000, partial: false }
-const settings = { profitTargetPct: 25, safetyMarginPct: 10 }
+const settings = { profitTargetPct: 25, safetyMarginPct: 10, vatRatePct: 0 }
 const event = (extra: Partial<PricingEvent> = {}): PricingEvent => ({
   guestCount: 50,
   extraCosts: { amount: 1000 },
@@ -77,6 +77,65 @@ describe('computeEventPricing (spec 03.2)', () => {
   })
 })
 
+describe('computeEventPricing with VAT (plan 828)', () => {
+  const vat18 = { profitTargetPct: 25, safetyMarginPct: 10, vatRatePct: 18, dealerType: 'murshe' }
+
+  it('a typed price of 118 x 100 guests at 18%: gross 11,800, net 10,000, VAT 1,800', () => {
+    const r = computeEventPricing(
+      { eventFoodCost: 4000, partial: false },
+      event({ guestCount: 100, pricePerGuest: 118, extraCosts: undefined }),
+      vat18
+    )
+    expect(r.grossRevenue).toBeCloseTo(11800, 6)
+    expect(r.revenue).toBeCloseTo(10000, 6)
+    expect(r.vatAmount).toBeCloseTo(1800, 6)
+    expect(r.vatRatePct).toBe(18)
+    expect(r.pricePerGuest).toBeCloseTo(118, 6)
+    expect(r.profit).toBeCloseTo(6000, 6)
+    expect(r.profitPct).toBeCloseTo(60, 6)
+    expect(r.safetyMarginAmount).toBeCloseTo(1000, 6)
+  })
+
+  it('dish prices are gross too', () => {
+    const r = computeEventPricing(plan, event({ items: [{ sellPrice: 59, portions: 100 }] }), vat18)
+    expect(r.revenueIsComputed).toBe(true)
+    expect(r.grossRevenue).toBe(5900)
+    expect(r.revenue).toBeCloseTo(5000, 6)
+  })
+
+  it('dealer type patur: no VAT', () => {
+    const r = computeEventPricing(plan, event({ pricePerGuest: 118 }), { ...vat18, dealerType: 'patur' })
+    expect(r.vatRatePct).toBe(0)
+    expect(r.vatAmount).toBe(0)
+    expect(r.revenue).toBe(r.grossRevenue)
+  })
+
+  it('VAT 0: no VAT', () => {
+    const r = computeEventPricing(plan, event({ pricePerGuest: 118 }), { ...vat18, vatRatePct: 0 })
+    expect(r.vatAmount).toBe(0)
+    expect(r.revenue).toBe(5900)
+  })
+
+  it('settings without VAT fields: the business default 18 applies', () => {
+    const r = computeEventPricing(plan, event({ pricePerGuest: 118 }), { profitTargetPct: 25, safetyMarginPct: 10 })
+    expect(r.vatRatePct).toBe(18)
+    expect(r.revenue).toBeCloseTo(5000, 6)
+  })
+
+  it('the minimum price includes VAT and no rounding happens inside', () => {
+    const r = computeEventPricing(plan, event({ pricePerGuest: 118 }), vat18)
+    expect(r.minPricePerGuest).toBeCloseTo((5000 / 0.75 / 50) * 1.18, 9)
+    expect(r.vatAmount).toBe(r.grossRevenue - r.revenue)
+  })
+
+  it('the cache carries grossRevenue', () => {
+    const r = computeEventPricing(plan, event({ pricePerGuest: 118 }), vat18)
+    const cache = toPricingCache(r, 5)
+    expect(cache.grossRevenue).toBe(r.grossRevenue)
+    expect(cache.revenue).toBe(r.revenue)
+  })
+})
+
 describe('toPricingEvent / toPricingCache', () => {
   it('maps items by section id and index', () => {
     const e = {
@@ -107,6 +166,7 @@ describe('toPricingEvent / toPricingCache', () => {
     expect(toPricingCache(r, 99)).toEqual({
       foodCost: 4000,
       revenue: 10000,
+      grossRevenue: 10000,
       profit: 5000,
       profitPct: 50,
       partial: false,

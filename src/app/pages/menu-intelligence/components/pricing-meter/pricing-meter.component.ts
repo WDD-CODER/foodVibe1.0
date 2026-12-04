@@ -116,7 +116,14 @@ export class PricingMeterComponent {
   })
   readonly minPrice_ = computed(() => formatMoney(this.result_().minPricePerGuest))
   readonly foodCost_ = computed(() => formatMoney(this.result_().foodCost))
-  readonly revenue_ = computed(() => formatMoney(this.result_().revenue))
+  /** What the client pays (including VAT) — the income metric keeps its old label. */
+  readonly revenue_ = computed(() => formatMoney(this.result_().grossRevenue))
+  readonly vatRate_ = computed(() => this.result_().vatRatePct)
+  readonly netRevenue_ = computed(() => formatMoney(this.result_().revenue))
+  readonly vatAmount_ = computed(() => formatMoney(this.result_().vatAmount))
+  readonly vatLabel_ = computed(() =>
+    this.translation_.translate('vat_amount_label').replace('{{rate}}', String(this.vatRate_()))
+  )
   readonly shortLabel_ = computed(() =>
     this.translation_.translate('short_per_guest').replace('{{amount}}', formatMoney(this.result_().shortfallPerGuest))
   )

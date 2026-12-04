@@ -3865,6 +3865,13 @@
     "platform_biz_kind_apply":"החילו את סט הכלים של {type}",
     "sign_out_everywhere": "יציאה מכל המכשירים",
     "sign_out_everywhere_confirm": "לצאת מכל המכשירים? תצטרך להיכנס מחדש בכל מכשיר. מכשירים אחרים יצאו תוך עד 15 דקות",
-    "sign_out_everywhere_done": "יצאת מכל המכשירים"
+    "sign_out_everywhere_done": "יצאת מכל המכשירים",
+    "price_per_guest_incl_vat": "מחיר לאורח ללקוח, כולל מע״מ",
+    "revenue_net_label": "הכנסה ללא מע״מ",
+    "vat_amount_label": "מע״מ ({{rate}}%)",
+    "min_price_per_guest_incl_vat": "מחיר מינימום לאורח, כולל מע״מ",
+    "event_price_stale_vat": "החישוב נשמר לפני שנוסף מס ערך מוסף. פתחו ושמרו כדי לעדכן.",
+    "event_price_stale_rise": "מחיר של חומר גלם בתפריט עלה מאז השמירה. פתחו ושמרו כדי לעדכן.",
+    "food_cost_net_hint": "עלות המזון באחוזים מההכנסה ללא מע״מ"
   }
 }
