@@ -181,12 +181,12 @@ describe('GET, resend and cancel', () => {
 })
 
 describe('invite preview and accept', () => {
-  it('previews the business name and email only, and 404s for a bad or unknown token', async () => {
+  it('previews the business name, email and inviting owner only, and 404s for a bad or unknown token', async () => {
     await invite('cook@x.com')
     const token = tokenOfLastMail()
     const res = await request(app).get(`/api/v1/auth/invite/${token}`)
     expect(res.status).toBe(200)
-    expect(res.body).toEqual({ businessName: 'business 1', email: 'cook@x.com' })
+    expect(res.body).toEqual({ businessName: 'business 1', email: 'cook@x.com', ownerName: 'owner1' })
     expect((await request(app).get('/api/v1/auth/invite/short')).body).toEqual({ error: 'INVITE_INVALID' })
     expect((await request(app).get(`/api/v1/auth/invite/${'a'.repeat(32)}`)).status).toBe(404)
   })
