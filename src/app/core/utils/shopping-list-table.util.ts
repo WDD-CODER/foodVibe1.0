@@ -1,6 +1,8 @@
 import type { EventPlan, RawLine } from '../engine/event-plan.types'
 import { formatQty, roundMoney } from '../engine/rounding'
+import type { EventShopping } from '@models/menu-event.model'
 import type { Product } from '@models/product.model'
+import type { Supplier } from '@models/supplier.model'
 import { heHeader, heUnit, type ExportSectionRow } from './export.util'
 
 /** Plan 434 — the one shopping-list table, built from the engine plan. Preview and both Excel exports read it. */
@@ -18,7 +20,11 @@ type Translate = (key: string) => string
 
 const GROUP_RANK = { category: 0, unlinked: 1, deleted: 2 } as const
 
-function groupOf(line: RawLine, productsById: Map<string, Product>, t: Translate): { rank: number; label: string } {
+export function shoppingGroupOf(
+  line: RawLine,
+  productsById: Map<string, Product>,
+  t: Translate
+): { rank: number; label: string } {
   if (line.status === 'unlinked') return { rank: GROUP_RANK.unlinked, label: t('line_status_unlinked') }
   if (line.status === 'deleted') return { rank: GROUP_RANK.deleted, label: t('line_status_deleted') }
   const first = line.productId ? productsById.get(line.productId)?.categories?.[0] : undefined
@@ -28,7 +34,7 @@ function groupOf(line: RawLine, productsById: Map<string, Product>, t: Translate
 export function buildShoppingListTable(plan: EventPlan, products: Product[], t: Translate): ShoppingListTable {
   const productsById = new Map(products.map((p) => [p._id, p]))
 
-  const entries = plan.rawLines.map((line) => ({ line, group: groupOf(line, productsById, t) }))
+  const entries = plan.rawLines.map((line) => ({ line, group: shoppingGroupOf(line, productsById, t) }))
   entries.sort(
     (a, b) =>
       a.group.rank - b.group.rank ||
@@ -73,5 +79,94 @@ export function buildShoppingListTable(plan: EventPlan, products: Product[], t: 
     rows,
     totalRow,
     notes: plan.errors.map((e) => t(`engine_error_${e.kind}`).replace('{name}', e.name))
+  }
+}
+
+/** Plan 836 — one row of the self-shopping sheet. */
+export interface ShoppingTripLine {
+  /** `p:<productId>` linked, `n:<name>|<unit>` no product, `x:<id>` manual item. */
+  key: string
+  name: string
+  qtyText: string
+  purchaseText: string
+  /** null = the line has no supplier. */
+  supplierName: string | null
+  taken: boolean
+  /** Set on a manual item. */
+  extraId?: string
+  note?: string
+}
+
+export interface ShoppingTripGroup {
+  key: string
+  title: string
+  lines: ShoppingTripLine[]
+  done: number
+}
+
+export interface ShoppingTrip {
+  groups: ShoppingTripGroup[]
+  done: number
+  total: number
+}
+
+export const SHOPPING_EXTRAS_GROUP = 'shopping_trip_extras'
+
+/** Plan 836 — the rows of "קניות בעצמי": the plan's lines by aisle (as the Excel table), then the manual items. */
+export function buildShoppingTrip(
+  plan: EventPlan,
+  products: Product[],
+  suppliersById: Map<string, Supplier>,
+  shopping: EventShopping | undefined,
+  t: Translate
+): ShoppingTrip {
+  const productsById = new Map(products.map((p) => [p._id, p]))
+  const takenKeys = new Set((shopping?.taken ?? []).map((r) => r.key))
+  const byGroup = new Map<string, { rank: number; title: string; lines: ShoppingTripLine[] }>()
+
+  for (const line of plan.rawLines) {
+    const group = shoppingGroupOf(line, productsById, t)
+    const key = line.productId ? `p:${line.productId}` : `n:${line.name}|${line.unit}`
+    const buy = formatQty(line.buyQty, line.unit)
+    const purchase = line.purchase ? formatQty(line.purchase.count, line.purchase.unit) : null
+    const row: ShoppingTripLine = {
+      key,
+      name: line.name,
+      qtyText: `${buy.qty} ${heUnit(buy.unit)}`,
+      purchaseText: purchase && line.purchase ? `${purchase.qty} ${heUnit(line.purchase.unit)}` : '',
+      supplierName: (line.supplierId && suppliersById.get(line.supplierId)?.nameHebrew) || null,
+      taken: takenKeys.has(key)
+    }
+    const id = `${group.rank}|${group.label}`
+    const slot = byGroup.get(id) ?? { rank: group.rank, title: group.label, lines: [] }
+    slot.lines.push(row)
+    byGroup.set(id, slot)
+  }
+
+  const toGroup = (key: string, title: string, lines: ShoppingTripLine[]): ShoppingTripGroup => {
+    const sorted = [...lines].sort((a, b) => Number(a.taken) - Number(b.taken) || a.name.localeCompare(b.name, 'he'))
+    return { key, title, lines: sorted, done: sorted.filter((l) => l.taken).length }
+  }
+
+  const groups = [...byGroup.entries()]
+    .sort(([, a], [, b]) => a.rank - b.rank || a.title.localeCompare(b.title, 'he'))
+    .map(([id, g]) => toGroup(id, g.title, g.lines))
+
+  const extras = (shopping?.extras ?? []).map<ShoppingTripLine>((x) => ({
+    key: `x:${x.id}`,
+    name: x.name,
+    qtyText: x.qtyText ?? '',
+    purchaseText: '',
+    supplierName: null,
+    taken: takenKeys.has(`x:${x.id}`),
+    extraId: x.id,
+    ...(x.note ? { note: x.note } : {})
+  }))
+  if (extras.length) groups.push(toGroup(SHOPPING_EXTRAS_GROUP, t(SHOPPING_EXTRAS_GROUP), extras))
+
+  return {
+    groups,
+    done: groups.reduce((n, g) => n + g.done, 0),
+    total: groups.reduce((n, g) => n + g.lines.length, 0)
   }
 }

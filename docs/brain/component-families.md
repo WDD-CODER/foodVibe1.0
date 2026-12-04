@@ -873,6 +873,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Status: stable — plan 624
 - Use: `shared/schemas/logistics/loading-list.ts` — `buildLoadingList({ equipment, guestCount, answers })` is the one pure function that builds an event's loading rows (equipment by scaling rule, logistics items needed and paid by us or the chef); the sheet is `app-loading-list` inside the event's logistics card.
 - When: any screen or test that needs "what goes on the truck" for an event.
+- Plan 836: `app-shopping-trip` (`pages/menu-intelligence/components/shopping-trip/`) is the same kind of tick sheet for the shopping list: rows from `buildShoppingTrip` (`core/utils/shopping-list-table.util.ts`, grouped by `shoppingGroupOf`, the Excel table's rule), ticks and manual items saved through `EventPipelineService.saveShopping`.
 - Known copies: none.
 
 ### invoice-screen — `priceChangePct`, `buildInvoiceLines` (browser), `app-invoice-header-strip`, `InvoiceDataService`

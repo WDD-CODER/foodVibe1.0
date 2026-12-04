@@ -189,6 +189,19 @@ export const menuEventSchema = z.strictObject({
     fromSupplierId: z.string(),
     toSupplierId: z.string()
   })).max(500).optional(),
+  /** Plan 836: shopping-trip ticks and manual items. Server-owned (events router, PUT /:id/shopping). */
+  shopping: z.strictObject({
+    taken: z.array(z.strictObject({ key: z.string().min(1).max(200), at: z.number(), by: z.string(), byName: z.string() })).max(600).optional(),
+    extras: z.array(z.strictObject({
+      id: z.string().min(1).max(60),
+      name: z.string().min(1).max(80),
+      qtyText: z.string().max(40).optional(),
+      note: z.string().max(200).optional(),
+      at: z.number(),
+      by: z.string(),
+      byName: z.string()
+    })).max(100).optional()
+  }).optional(),
   /** Plan 512: the client record this event is for. clientName / clientPhone stay as a snapshot. */
   clientId: z.string().optional(),
   clientName: nameField.optional(),

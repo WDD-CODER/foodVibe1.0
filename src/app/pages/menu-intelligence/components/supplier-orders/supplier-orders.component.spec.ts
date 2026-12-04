@@ -185,7 +185,8 @@ describe('SupplierOrdersComponent', () => {
 
   it('copies every supplier with "copy all"', async () => {
     create()
-    click('.so-header .c-btn-ghost')
+    // Plan 836: the first ghost button of the header is "קניות בעצמי"; "copy all" is the second.
+    click('.so-header .c-btn-ghost', 1)
     await fixture.whenStable()
     const text = writeText.calls.mostRecent().args[0] as string
     expect(text.indexOf('ירקן')).toBeGreaterThan(-1)

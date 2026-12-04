@@ -77,6 +77,19 @@ export class EventPipelineService {
     )
   }
 
+  /** Plan 836: one shopping change per call: a tick, a manual item added, or one removed. */
+  saveShopping(
+    eventId: string,
+    change:
+      | { key: string; taken: boolean }
+      | { addExtra: { name: string; qtyText?: string; note?: string } }
+      | { removeExtra: string }
+  ): Promise<PipelineResult> {
+    return this.run('shopping.save', 'server_error', () =>
+      this.http.put<MenuEvent>(`${EVENTS_URL}/${eventId}/shopping`, change)
+    )
+  }
+
   saveClosing(eventId: string, closing: EventClosing): Promise<PipelineResult> {
     return this.run('closing.save', 'server_error', () =>
       this.http.put<MenuEvent>(`${EVENTS_URL}/${eventId}/closing`, { closing })

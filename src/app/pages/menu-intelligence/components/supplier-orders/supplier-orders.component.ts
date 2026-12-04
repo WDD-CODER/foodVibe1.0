@@ -34,6 +34,7 @@ import {
 } from 'src/app/core/utils/supplier-orders.util'
 import { PRICE_CHOICE_FROM, type MenuEvent } from '@models/menu-event.model'
 import type { Product } from '@models/product.model'
+import { ShoppingTripComponent } from '../shopping-trip/shopping-trip.component'
 import { SupplierPickerComponent } from 'src/app/shared/supplier-picker/supplier-picker.component'
 import { KitchenStateService } from '@services/kitchen-state.service'
 import { TranslationService } from '@services/translation.service'
@@ -59,7 +60,8 @@ import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.direct
     PartialCostBadgeComponent,
     ModalShellComponent,
     DisabledWhyDirective,
-    SupplierPickerComponent
+    SupplierPickerComponent,
+    ShoppingTripComponent
   ],
   templateUrl: './supplier-orders.component.html',
   styleUrl: './supplier-orders.component.scss',
@@ -86,6 +88,8 @@ export class SupplierOrdersComponent {
   // 4. SIGNALS & CONSTANTS
   /** The message the browser refused to copy; shown selected in a textarea for a manual copy. */
   protected readonly manualCopy_ = signal<string | null>(null)
+  /** Plan 836: the self-shopping sheet is open. */
+  protected readonly shoppingOpen_ = signal(false)
   private readonly manualEl_ = viewChild<ElementRef<HTMLTextAreaElement>>('manual')
   protected readonly t_ = (key: string): string => this.translation_.translate(key)
   protected readonly isSaving_ = this.saving.isSaving_
@@ -104,6 +108,8 @@ export class SupplierOrdersComponent {
   /** Owner only: staff see the hint but get no move or undo button. */
   protected readonly canMove_ = computed(() => this.permission_.can('editMoney', { type: 'menuEvents' }))
   protected readonly canSaveMove_ = computed(() => !!this.event()._id && !!this.stored_())
+  /** Plan 836: the stored event's id for the shopping sheet; null while the event is not saved. */
+  protected readonly shoppingEventId_ = computed(() => this.stored_()?._id ?? null)
   protected readonly orders_ = computed(() =>
     buildSupplierOrders(this.plan_(), this.kitchenState_.productsById_(), this.kitchenState_.suppliersById_(), this.t_)
   )

@@ -5,6 +5,7 @@
  * client can never rewrite them (the generic data API strips them). Plan 446 adds closing / finish / reopen.
  * Plan 519: PUT /:id/logistics saves the owner's site-logistics answers (stamped by the server, `editLogistics`).
  * Plan 624: PUT /:id/loading keeps the loading-list ticks (`siteLogistics.loaded`, any member, stamped by the server).
+ * Plan 836: PUT /:id/shopping keeps the shopping-trip ticks and manual items (`shopping`, any member, stamped by the server).
  */
 const { Router } = require('express')
 const mongoose = require('mongoose')
@@ -384,6 +385,90 @@ router.put('/:id/loading', verifyToken, requireModule('event_logistics'), async 
     await writeConditional(req, res, event, update, 'events.loading.saved')
   } catch (err) {
     fail(req, res, 'loading', err)
+  }
+})
+
+// PUT /api/v1/events/:id/shopping  { key, taken } | { addExtra: { name, qtyText?, note? } } | { removeExtra: id }
+// Any member of the business (markArrival), not on a finished event. One change per call, one atomic pipeline update.
+const SHOP_TICKS_MAX = 600
+const SHOP_EXTRAS_MAX = 100
+const badShopping = res => res.status(400).json({ error: 'BAD_SHOPPING' })
+const optText = (v, max) => v === undefined || (typeof v === 'string' && v.trim().length <= max)
+
+router.put('/:id/shopping', verifyToken, requireModule('events'), async (req, res) => {
+  try {
+    const event = await loadEvent(req, res)
+    if (!event) return
+    if (event.stage === 'finished') return finishedLocked(res)
+    if (!assertCan(req, res, 'markArrival', { type: TYPE, doc: event })) return
+    const body = req.body
+    if (!body || typeof body !== 'object' || Array.isArray(body)) return badShopping(res)
+    const keys = Object.keys(body)
+    const taken = event.shopping?.taken ?? []
+    const extras = event.shopping?.extras ?? []
+    const now = Date.now()
+    const { userId, name } = actorOf(req)
+    let update
+    let next
+    if (keys.length === 2 && keys.includes('key') && keys.includes('taken')) {
+      const { key, taken: on } = body
+      if (typeof key !== 'string' || !key.trim() || key.length > 200 || typeof on !== 'boolean') return badShopping(res)
+      const has = taken.some(r => r.key === key)
+      if (on === has) return res.json(event)
+      if (on && taken.length >= SHOP_TICKS_MAX) return badShopping(res)
+      const row = { key, at: now, by: userId, byName: name }
+      next = { ...event.shopping, taken: on ? [...taken, row] : taken.filter(r => r.key !== key) }
+      update = [{
+        $set: {
+          'shopping.taken': {
+            $concatArrays: [
+              { $filter: { input: { $ifNull: ['$shopping.taken', []] }, cond: { $ne: ['$$this.key', { $literal: key }] } } },
+              { $literal: on ? [row] : [] },
+            ],
+          },
+          updatedAt: now,
+        },
+      }]
+    } else if (keys.length === 1 && keys[0] === 'addExtra') {
+      const x = body.addExtra
+      if (!x || typeof x !== 'object' || Array.isArray(x)) return badShopping(res)
+      if (Object.keys(x).some(k => !['name', 'qtyText', 'note'].includes(k))) return badShopping(res)
+      const itemName = typeof x.name === 'string' ? x.name.trim() : ''
+      if (!itemName || itemName.length > 80 || !optText(x.qtyText, 40) || !optText(x.note, 200)) return badShopping(res)
+      if (extras.length >= SHOP_EXTRAS_MAX) return badShopping(res)
+      const row = { id: newId(), name: itemName, at: now, by: userId, byName: name }
+      if (x.qtyText?.trim()) row.qtyText = x.qtyText.trim()
+      if (x.note?.trim()) row.note = x.note.trim()
+      next = { ...event.shopping, extras: [...extras, row] }
+      update = [{
+        $set: {
+          'shopping.extras': { $concatArrays: [{ $ifNull: ['$shopping.extras', []] }, { $literal: [row] }] },
+          updatedAt: now,
+        },
+      }]
+    } else if (keys.length === 1 && keys[0] === 'removeExtra') {
+      const id = body.removeExtra
+      if (typeof id !== 'string' || !id.trim() || id.length > 60) return badShopping(res)
+      const tickKey = `x:${id}`
+      next = {
+        ...event.shopping,
+        extras: extras.filter(r => r.id !== id),
+        taken: taken.filter(r => r.key !== tickKey),
+      }
+      update = [{
+        $set: {
+          'shopping.extras': { $filter: { input: { $ifNull: ['$shopping.extras', []] }, cond: { $ne: ['$$this.id', { $literal: id }] } } },
+          'shopping.taken': { $filter: { input: { $ifNull: ['$shopping.taken', []] }, cond: { $ne: ['$$this.key', { $literal: tickKey }] } } },
+          updatedAt: now,
+        },
+      }]
+    } else {
+      return badShopping(res)
+    }
+    if (!validMerged(res, { ...event, shopping: next })) return
+    await writeConditional(req, res, event, update, 'events.shopping.saved')
+  } catch (err) {
+    fail(req, res, 'shopping', err)
   }
 })
 
