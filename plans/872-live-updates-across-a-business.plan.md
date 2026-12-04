@@ -56,6 +56,8 @@ src/app/core/interceptors/auth.interceptor.ts
 docs/brain/inventory.md
 docs/brain/component-families.md
 docs/brain/decisions/
+docs/workflow-kit/manifest.json
+src/app/core/services/breadcrumbs.md
 ```
 
 ## Read Scope
