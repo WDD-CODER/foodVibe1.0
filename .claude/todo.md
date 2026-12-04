@@ -876,3 +876,12 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A5: Keep one live connection per tab in the app and route its notices
 - [ ] A6: Make every data list reload what changed
 - [ ] A7: Record the decision and the inventory line
+
+### Plan 873 — Account screens follow-up: one message for a wrong name or password, invite in a proper popup, styled reset and join pages
+
+- [ ] A1: Make every failed sign-in look the same, with the same lock for unknown names
+- [ ] A2: Prove the same-answer rule with server tests
+- [ ] A3: Show one sign-in message for a wrong name or password
+- [ ] A4: Open the invite and add-without-email forms as real popups
+- [ ] A5: Give the reset and join pages the sign-in window's card
+- [ ] A6: Add the Hebrew texts, the registry and the folder maps
