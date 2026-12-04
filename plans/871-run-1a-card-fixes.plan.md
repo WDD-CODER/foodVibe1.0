@@ -69,6 +69,7 @@ src/app/pages/platform-dashboard/components/platform-business-dialog/platform-bu
 public/assets/data/dictionary.json
 docs/brain/inventory.md
 docs/brain/component-families.md
+server/test/mail.test.js
 ```
 
 ## Read Scope
