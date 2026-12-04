@@ -150,6 +150,12 @@ async function connectDb() {
     { publicToken: 1 },
     { unique: true, name: 'requests_token_unique', partialFilterExpression: { publicToken: { $type: 'string' } } }
   )
+  // Plan 829: one number per version of an event's quote, and a unique link token.
+  await db.collection('eventQuotes').createIndex({ businessId: 1, eventId: 1, version: 1 }, { unique: true, name: 'eventQuotes_version_unique' })
+  await db.collection('eventQuotes').createIndex(
+    { token: 1 },
+    { unique: true, name: 'eventQuotes_token_unique', partialFilterExpression: { token: { $type: 'string' } } }
+  )
   await db.collection('bookings').createIndex({ businessId: 1, startAt: 1 }, { name: 'bookings_business_start' })
   await db.collection('bookings').createIndex(
     { publicToken: 1 },

@@ -1,0 +1,183 @@
+@if (visible_()) {
+  <section class="c-glass-panel quote no-print" dir="rtl" [attr.aria-label]="'event_quote_title' | translatePipe">
+    <h2 class="quote-title">
+      <lucide-icon name="file-text" [size]="18"></lucide-icon>
+      <span>{{ 'event_quote_title' | translatePipe }}</span>
+    </h2>
+
+    <div class="quote-form">
+      <label class="quote-field">
+        <span>{{ 'event_quote_inclusions' | translatePipe }}</span>
+        <textarea
+          class="c-input"
+          rows="2"
+          maxlength="1000"
+          [ngModel]="inclusions_()"
+          (ngModelChange)="inclusions_.set($event)"
+        ></textarea>
+      </label>
+      <label class="quote-field">
+        <span>{{ 'event_quote_payment_terms' | translatePipe }}</span>
+        <textarea
+          class="c-input"
+          rows="2"
+          maxlength="500"
+          [ngModel]="paymentTerms_()"
+          (ngModelChange)="paymentTerms_.set($event)"
+        ></textarea>
+      </label>
+      <label class="quote-field">
+        <span>{{ 'event_quote_validity_days' | translatePipe }}</span>
+        <input
+          class="c-input"
+          type="number"
+          min="1"
+          max="90"
+          inputmode="numeric"
+          [ngModel]="validityDays_()"
+          (ngModelChange)="validityDays_.set($event)"
+        />
+      </label>
+      <label class="quote-field">
+        <span>{{ 'event_quote_contact_line' | translatePipe }}</span>
+        <input
+          class="c-input"
+          type="text"
+          maxlength="120"
+          [ngModel]="contactLine_()"
+          (ngModelChange)="contactLine_.set($event)"
+        />
+      </label>
+      <label class="quote-field">
+        <span>{{ 'event_quote_note' | translatePipe }}</span>
+        <textarea
+          class="c-input"
+          rows="2"
+          maxlength="500"
+          [ngModel]="note_()"
+          (ngModelChange)="note_.set($event)"
+        ></textarea>
+      </label>
+      <div>
+        <button
+          type="button"
+          class="c-btn-primary"
+          [disabled]="busy_()"
+          [appDisabledWhy]="disabledWhyKey_() ? (disabledWhyKey_()! | translatePipe) : null"
+          (click)="create()"
+        >
+          {{ 'event_quote_create' | translatePipe }}
+        </button>
+      </div>
+    </div>
+
+    @if (loadFailed_()) {
+      <div class="quote-error" role="alert">
+        <span>{{ 'event_quote_load_failed' | translatePipe }}</span>
+        <button type="button" class="c-btn-secondary" (click)="retry()">{{ 'retry' | translatePipe }}</button>
+      </div>
+    } @else if (loading_() && rows_().length === 0) {
+      <app-loader size="small" [label]="'event_quote_loading' | translatePipe" />
+    } @else if (rows_().length === 0) {
+      <app-empty-state [compact]="true" messageKey="event_quote_empty" />
+    } @else {
+      <ul class="quote-list">
+        @for (row of rows_(); track row._id) {
+          <li class="quote-row" [class.is-withdrawn]="row.status === 'withdrawn'">
+            <span class="quote-row-text">
+              {{ 'event_quote_version' | translatePipe }} {{ row.version }} ·
+              <span dir="ltr">{{ row.createdAt | date: 'd.M.yyyy' }}</span> ·
+              <span dir="ltr">₪{{ row.snapshot.total | number: '1.0-2' }}</span> ·
+              @if (row.status === 'withdrawn') {
+                {{ 'event_quote_withdrawn' | translatePipe }}
+              } @else {
+                {{ sentKey(row) | translatePipe }}
+              }
+            </span>
+            @if (row.status === 'active') {
+              <span class="quote-row-actions">
+                <button
+                  type="button"
+                  class="c-icon-btn"
+                  [appTooltip]="'event_quote_open' | translatePipe"
+                  [attr.aria-label]="'event_quote_open' | translatePipe"
+                  (click)="open(row)"
+                >
+                  <lucide-icon name="eye" [size]="16"></lucide-icon>
+                </button>
+                <button
+                  type="button"
+                  class="c-icon-btn"
+                  [appTooltip]="'event_quote_copy' | translatePipe"
+                  [attr.aria-label]="'event_quote_copy' | translatePipe"
+                  (click)="copy(row)"
+                >
+                  <lucide-icon name="copy" [size]="16"></lucide-icon>
+                </button>
+                <button
+                  type="button"
+                  class="c-icon-btn"
+                  [appTooltip]="'event_quote_whatsapp' | translatePipe"
+                  [attr.aria-label]="'event_quote_whatsapp' | translatePipe"
+                  (click)="whatsapp(row)"
+                >
+                  <lucide-icon name="message-circle" [size]="16"></lucide-icon>
+                </button>
+                <button
+                  type="button"
+                  class="c-icon-btn"
+                  [appTooltip]="'event_quote_email' | translatePipe"
+                  [attr.aria-label]="'event_quote_email' | translatePipe"
+                  (click)="openEmail(row)"
+                >
+                  <lucide-icon name="send" [size]="16"></lucide-icon>
+                </button>
+                <button
+                  type="button"
+                  class="c-icon-btn"
+                  [appTooltip]="'event_quote_download' | translatePipe"
+                  [attr.aria-label]="'event_quote_download' | translatePipe"
+                  (click)="download(row)"
+                >
+                  <lucide-icon name="download" [size]="16"></lucide-icon>
+                </button>
+                <button
+                  type="button"
+                  class="c-icon-btn danger"
+                  [appTooltip]="'event_quote_withdraw' | translatePipe"
+                  [attr.aria-label]="'event_quote_withdraw' | translatePipe"
+                  (click)="withdraw(row)"
+                >
+                  <lucide-icon name="trash-2" [size]="16"></lucide-icon>
+                </button>
+              </span>
+            }
+            @if (emailFor_() === row._id) {
+              <span class="quote-email">
+                <input
+                  class="c-input"
+                  type="email"
+                  dir="ltr"
+                  [attr.aria-label]="'event_quote_email_address' | translatePipe"
+                  [placeholder]="'event_quote_email_address' | translatePipe"
+                  [ngModel]="emailTo_()"
+                  (ngModelChange)="emailTo_.set($event)"
+                  (keydown.enter)="sendEmail(row)"
+                  (keydown.escape)="closeEmail()"
+                />
+                <button
+                  type="button"
+                  class="c-btn-primary"
+                  [disabled]="busy_() || !emailValid()"
+                  (click)="sendEmail(row)"
+                >
+                  {{ 'event_quote_email_send' | translatePipe }}
+                </button>
+              </span>
+            }
+          </li>
+        }
+      </ul>
+    }
+  </section>
+}

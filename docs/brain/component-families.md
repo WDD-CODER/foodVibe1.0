@@ -1402,3 +1402,11 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Pieces: user-management.component.html, user-management.component.scss.
 - When: an admin list where each item holds several details and controls and must read as one card.
 - Known copies: none.
+
+### event-quote — the client price quote of an event (plan 829)
+
+- Status: stable — plan 829
+- Use: server `services/event-quote.js` (`buildQuote`, `renderQuoteHtml`, `quoteEmail`) and `routes/event-quotes.js` (`ownerRouter` at `/api/v1/events/:id/quotes`, `pageRouter` at `/q`); browser `EventQuoteService` and `app-event-quote-panel` on the event page.
+- Pieces: shared/schemas/entities/event-quote.schema.ts, server/services/event-quote.js, server/routes/event-quotes.js, src/app/core/services/event-quote.service.ts, src/app/pages/menu-intelligence/components/event-quote-panel/.
+- When: anything a client receives that shows an event's price (a quote, a later invoice or approval page) — build on the numbered immutable snapshot and its token page; never copy a cost field into it.
+- Known copies: none.

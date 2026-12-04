@@ -1,0 +1,95 @@
+@layer components.event-quote-panel {
+  :host {
+    display: block;
+    inline-size: 100%;
+  }
+
+  .quote {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+
+    padding: var(--space-4);
+  }
+
+  .quote-title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+
+    margin: 0;
+
+    color: var(--color-text-main);
+    font-size: var(--fs-md);
+    font-weight: var(--fw-semibold);
+  }
+
+  .quote-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    gap: var(--space-3);
+    align-items: end;
+
+    > div {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .quote-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+
+    textarea {
+      inline-size: 100%;
+      resize: vertical;
+    }
+  }
+
+  .quote-error {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+
+    color: var(--color-danger, inherit);
+  }
+
+  .quote-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+
+    margin: 0;
+    padding: 0;
+
+    list-style: none;
+  }
+
+  .quote-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+
+    &.is-withdrawn {
+      opacity: 0.55;
+    }
+  }
+
+  .quote-row-text {
+    flex: 1 1 14rem;
+  }
+
+  .quote-row-actions,
+  .quote-email {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1);
+  }
+
+  .quote-email {
+    flex-basis: 100%;
+  }
+}

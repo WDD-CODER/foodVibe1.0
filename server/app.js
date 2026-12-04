@@ -16,6 +16,7 @@ const adminRouter = require('./routes/admin');
 const businessRouter = require('./routes/business');
 const statsRouter = require('./routes/stats');
 const eventsRouter = require('./routes/events');
+const { ownerRouter: eventQuotesRouter, pageRouter: quotePageRouter } = require('./routes/event-quotes');
 const requestsRouter = require('./routes/requests');
 const clientsRouter = require('./routes/clients');
 const knowledgeRouter = require('./routes/knowledge');
@@ -124,7 +125,8 @@ app.use(pinoHttp({
   },
   // method/url/status only — no headers, no IP (PII rule, auth-and-logging skill).
   serializers: {
-    req: req => ({ method: req.method, url: redactUrl(req.url) }),
+    // Plan 829: the quote link's token (/q/<token>) is a bearer secret too.
+    req: req => ({ method: req.method, url: redactUrl(req.url).replace(/^(\/q\/)[^/?#]+/, '$1:token') }),
     res: res => ({ statusCode: res.statusCode }),
   },
   customProps: req => (req.user?.userId ? { userId: req.user.userId } : {}),
@@ -220,6 +222,8 @@ app.use(cookieParser());
 // ---------------------------------------------------------------------------
 app.use('/api/v1/auth', authRouter);
 app.use('/api/v1/data', genericRouter);
+// Plan 829: the owner's quote routes, matched before the events router.
+app.use('/api/v1/events/:id/quotes', eventQuotesRouter);
 app.use('/api/v1/events', eventsRouter);
 app.use('/api/v1/clients', clientsRouter);
 app.use('/api/v1/knowledge', knowledgeRouter);
@@ -252,6 +256,9 @@ app.use('/api/v1/sim', simRouter);
 app.use('/api/v1/month-plans', monthPlansRouter);
 // Plan 543 (ADR 0030): the public door for non-members — never behind verifyToken, so no usage is recorded.
 app.use('/api/v1/public', publicRouter);
+
+// Plan 829: the client's quote page and PDF (public, guarded by the token only), before the SPA fallback.
+app.use('/q', quotePageRouter);
 
 app.use('/api/v1/monitor', monitorRouter);
 app.get('/api/v1/health', (_req, res) => res.json({ ok: true, ts: Date.now() }));
