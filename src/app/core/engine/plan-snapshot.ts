@@ -9,14 +9,15 @@ import type { EventPricing } from './event-pricing'
 /** One row per supplier card (the "ללא ספק" card included); review lines carry no cost and are left out. */
 export function buildPlanSnapshot(
   cards: readonly SupplierOrderCard[],
-  pricing: Pick<EventPricing, 'extraCost' | 'labourCost' | 'revenue' | 'profit' | 'profitPct'>,
+  pricing: Pick<EventPricing, 'extraCost' | 'revenue' | 'profit' | 'profitPct'> &
+    Partial<Pick<EventPricing, 'labourCost'>>,
   at: number
 ): PlanSnapshot {
   return {
     at,
     suppliers: cards.map((card) => ({ supplierId: card.supplierId, name: card.name, plannedCost: card.total })),
     extraCosts: pricing.extraCost,
-    labourCost: pricing.labourCost,
+    labourCost: pricing.labourCost ?? 0,
     plannedRevenue: pricing.revenue,
     plannedProfit: pricing.profit,
     plannedProfitPct: pricing.profitPct ?? 0

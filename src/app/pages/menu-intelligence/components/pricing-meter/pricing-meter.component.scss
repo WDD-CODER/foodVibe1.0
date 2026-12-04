@@ -1,6 +1,52 @@
 @use '../../../../core/styles/breakpoints' as *;
 
 @layer components.pricing-meter {
+  .meter-hint {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--fs-sm);
+  }
+
+  .meter-labour {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .labour-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    align-items: center;
+  }
+
+  .labour-row__role {
+    flex: 1 1 100%;
+    min-inline-size: 8rem;
+  }
+
+  .labour-row__num {
+    inline-size: 5rem;
+  }
+
+  .labour-row__cost {
+    margin-inline-start: auto;
+  }
+
+  .labour-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .labour-total {
+    display: flex;
+    gap: var(--space-2);
+    align-items: baseline;
+  }
+
   :host {
     display: contents;
   }
