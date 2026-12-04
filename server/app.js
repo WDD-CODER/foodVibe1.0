@@ -39,6 +39,8 @@ const menuDesignRouter = require('./routes/menu-design');
 const logRouter = require('./routes/log');
 const monitorRouter = require('./routes/monitor');
 const supportRouter = require('./routes/support'); // Plan 840
+const liveRouter = require('./routes/live'); // Plan 872
+const { publishPublicWrites } = require('./services/live-bus');
 const { redactUrl } = require('./utils/redact-url')
 const publicRouter = require('./routes/public');
 const { logger } = require('./logger');
@@ -89,7 +91,8 @@ app.use(helmet({
 // Helmet (headers still apply to compressed responses) and before every
 // route that produces a body.
 // ---------------------------------------------------------------------------
-app.use(compression());
+// Plan 872: the live stream is never compressed (a buffered stream would hold its messages back).
+app.use(compression({ filter: (req, res) => (req.path.startsWith('/api/v1/live') ? false : compression.filter(req, res)) }));
 
 // ---------------------------------------------------------------------------
 // Request logging (pino-http, Plan 383) — MUST come before express.static:
@@ -256,7 +259,9 @@ app.use('/api/v1/sim', simRouter);
 // Plan 727: the monthly plan (money; owner and consultant only, module monthly_plan).
 app.use('/api/v1/month-plans', monthPlansRouter);
 // Plan 543 (ADR 0030): the public door for non-members — never behind verifyToken, so no usage is recorded.
-app.use('/api/v1/public', publicRouter);
+app.use('/api/v1/public', publishPublicWrites, publicRouter);
+// Plan 872: the live channel (a ticket behind the token, then a Server-Sent-Events stream).
+app.use('/api/v1/live', liveRouter);
 
 // Plan 829: the client's quote page and PDF (public, guarded by the token only), before the SPA fallback.
 app.use('/q', quotePageRouter);

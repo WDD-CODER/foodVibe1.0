@@ -1,82 +1,20 @@
 <section class="team-tab" dir="rtl">
   <div class="team-actions">
-    @if (!isInviteOpen_()) {
-      <button type="button" class="c-btn-primary" data-testid="team-invite-open" (click)="openInvite()">
-        <lucide-icon name="plus" [size]="16" />
-        {{ 'team_invite_by_email' | translatePipe }}
-      </button>
-    }
-    @if (!isFormOpen_()) {
-      <button type="button" class="c-btn-ghost" data-testid="team-add-open" (click)="openForm()">
-        {{ 'team_add_without_email' | translatePipe }}
-      </button>
-    }
+    <button type="button" class="c-btn-primary" data-testid="team-invite-open" (click)="openInvite()">
+      <lucide-icon name="plus" [size]="16" />
+      {{ 'team_invite_by_email' | translatePipe }}
+    </button>
+    <button type="button" class="c-btn-ghost" data-testid="team-add-open" (click)="openForm()">
+      {{ 'team_add_without_email' | translatePipe }}
+    </button>
   </div>
 
   @if (isInviteOpen_()) {
-    <form class="team-form c-glass-panel" data-testid="team-invite-form" (ngSubmit)="sendInvite()">
-      <app-form-field label="email" hint="team_invite_hint" forId="team-invite-email">
-        <input
-          id="team-invite-email"
-          class="c-input"
-          name="inviteEmail"
-          type="email"
-          dir="ltr"
-          autocomplete="off"
-          [ngModel]="inviteEmail_()"
-          (ngModelChange)="inviteEmail_.set($event)"
-          [attr.aria-invalid]="inviteErrorKey_() !== null"
-        />
-      </app-form-field>
-      @if (inviteErrorKey_(); as key) {
-        <span class="c-field-error" role="alert" data-testid="team-invite-error">{{ key | translatePipe }}</span>
-      }
-      <div class="team-form__buttons">
-        <button type="submit" class="c-btn-primary" data-testid="team-invite-send">
-          {{ 'team_invite_send' | translatePipe }}
-        </button>
-        <button type="button" class="c-btn-ghost" (click)="closeInvite()">{{ 'cancel' | translatePipe }}</button>
-      </div>
-    </form>
+    <app-team-invite-modal (closed)="closeInvite()" />
   }
 
   @if (isFormOpen_()) {
-    <form class="team-form c-glass-panel" data-testid="team-add-form" (ngSubmit)="addMember()">
-      <app-form-field label="username" forId="team-name">
-        <input
-          id="team-name"
-          class="c-input"
-          name="name"
-          type="text"
-          autocomplete="off"
-          maxlength="20"
-          [ngModel]="name_()"
-          (ngModelChange)="name_.set($event)"
-          [attr.aria-invalid]="errorKey_() !== null"
-        />
-      </app-form-field>
-      <app-form-field label="team_initial_password" forId="team-password">
-        <input
-          id="team-password"
-          class="c-input"
-          name="password"
-          type="password"
-          autocomplete="new-password"
-          [ngModel]="password_()"
-          (ngModelChange)="password_.set($event)"
-          [attr.aria-invalid]="errorKey_() !== null"
-        />
-      </app-form-field>
-      @if (errorKey_(); as key) {
-        <span class="c-field-error" role="alert" data-testid="team-add-error">{{ key | translatePipe }}</span>
-      }
-      <div class="team-form__buttons">
-        <button type="submit" class="c-btn-primary" [disabled]="isSaving_()" data-testid="team-add-save">
-          {{ 'add' | translatePipe }}
-        </button>
-        <button type="button" class="c-btn-ghost" (click)="closeForm()">{{ 'cancel' | translatePipe }}</button>
-      </div>
-    </form>
+    <app-team-add-modal (closed)="closeForm()" />
   }
 
   @if (hasMembers_()) {
@@ -181,6 +119,18 @@
               {{ 'team_invite_expires' | translatePipe }} {{ invite.expiresAt | date: 'dd/MM/yyyy' }}
             </span>
             <span class="c-list-body-cell c-col-actions">
+              @if (inviteLinks_()[invite._id]) {
+                <button
+                  type="button"
+                  class="c-icon-btn"
+                  data-testid="team-invite-copy-link"
+                  [attr.aria-label]="'invite_copy_link' | translatePipe"
+                  [appTooltip]="'invite_copy_link' | translatePipe"
+                  (click)="copyInviteLink(invite)"
+                >
+                  <lucide-icon name="copy" [size]="16" />
+                </button>
+              }
               <button
                 type="button"
                 class="c-icon-btn"

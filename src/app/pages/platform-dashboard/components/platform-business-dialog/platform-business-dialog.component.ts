@@ -136,8 +136,7 @@ export class PlatformBusinessDialogComponent {
   })
   protected readonly cap_ = signal<string>(String(this.dialog.current_()?.aiMonthlyTokenCap ?? ''))
   protected readonly calls_ = signal<string>(String(this.dialog.current_()?.aiMonthlyCalls ?? ''))
-  /** Plan 797: invoice scans are unlimited while this is on (the default: no stored number). */
-  protected readonly scansUnlimited_ = signal<boolean>(this.dialog.current_()?.aiMonthlyScans == null)
+  /** Plan 871: an empty scans box is unlimited (no tick). */
   protected readonly scans_ = signal<string>(String(this.dialog.current_()?.aiMonthlyScans ?? ''))
   protected readonly private_ = signal<boolean>(this.dialog.current_()?.aiPrivate ?? false)
   protected readonly reason_ = signal('')
@@ -167,12 +166,8 @@ export class PlatformBusinessDialogComponent {
   protected readonly scansMax = SCANS_MAX
   /** Calls as typed: `null` = empty (the default), `NaN` = not a whole number from 0 to the maximum. */
   private readonly callsValue_ = computed(() => parseWhole(this.calls_(), CALLS_MAX))
-  /** Scans as chosen: `null` = unlimited; unticked with an empty box is `NaN`. */
-  private readonly scansValue_ = computed<number | null>(() => {
-    if (this.scansUnlimited_()) return null
-    const value = parseWhole(this.scans_(), SCANS_MAX)
-    return value === null ? Number.NaN : value
-  })
+  /** Scans as typed: `null` = empty = unlimited, `NaN` = not a whole number from 0 to the maximum. */
+  private readonly scansValue_ = computed<number | null>(() => parseWhole(this.scans_(), SCANS_MAX))
   protected readonly callsInvalid_ = computed(() => Number.isNaN(this.callsValue_()))
   protected readonly scansInvalid_ = computed(() => Number.isNaN(this.scansValue_()))
   protected readonly reasonMissing_ = computed(() => this.reason_().trim().length < REASON_MIN)
@@ -207,7 +202,6 @@ export class PlatformBusinessDialogComponent {
   private readonly openedCap_ = this.cap_()
   private readonly openedCalls_ = this.calls_()
   private readonly openedScans_ = this.scans_()
-  private readonly openedUnlimited_ = this.scansUnlimited_()
   /** A field differs from what the dialog opened with: the shell asks before dropping it (plan 783). */
   protected readonly hasChanges_ = computed(
     () =>
@@ -217,7 +211,6 @@ export class PlatformBusinessDialogComponent {
       this.cap_() !== this.openedCap_ ||
       this.calls_() !== this.openedCalls_ ||
       this.scans_() !== this.openedScans_ ||
-      this.scansUnlimited_() !== this.openedUnlimited_ ||
       !!this.reason_() ||
       !!this.eraseReason_()
   )

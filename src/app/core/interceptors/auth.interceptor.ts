@@ -4,6 +4,7 @@ import { Router } from '@angular/router'
 import { Observable, catchError, finalize, map, shareReplay, switchMap, tap, throwError, timeout } from 'rxjs'
 import { LoggingService } from '@services/logging.service'
 import { UserService } from '@services/user.service'
+import { LIVE_TAB_ID } from '@services/live.service'
 import { AuthModalService } from '@services/auth-modal.service'
 import { UserMsgService } from '@services/user-msg.service'
 import { TranslationService } from '@services/translation.service'
@@ -50,8 +51,10 @@ function refreshIntoCurrentBusiness(userService: UserService) {
   })
 }
 
-function signOut(userService: UserService, authModal: AuthModalService, router: Router) {
+/** `refreshErr` is the refresh answer that ended the session: its code becomes the reason the sign-in window shows once (plan 870). */
+function signOut(userService: UserService, authModal: AuthModalService, router: Router, refreshErr?: unknown) {
   userService.logout().subscribe()
+  if (refreshErr) userService.setSignOutReason(refreshErr)
   authModal.open('sign-in')
   router.navigate(['/dashboard'])
 }
@@ -77,7 +80,11 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
       (!!environment.authApiUrl && req.url.startsWith(environment.authApiUrl))
     : true
   const token = userService.getToken()
-  const outgoing = token && isOwnBackendRequest ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } }) : req
+  // Plan 872: the tab id lets the server mark a live notice `self` for the tab that made the change.
+  const outgoing =
+    token && isOwnBackendRequest
+      ? req.clone({ setHeaders: { Authorization: `Bearer ${token}`, 'X-Tab-Id': LIVE_TAB_ID } })
+      : req
 
   return next(outgoing).pipe(
     catchError((err: HttpErrorResponse) => {
@@ -91,7 +98,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
         if (req.url.includes(REFRESH_URL)) {
           logging.info({ event: 'auth.session_expired', message: 'Session expired or unauthorized (401)' })
           if (userService.isLoggedIn()) {
-            signOut(userService, authModal, router)
+            signOut(userService, authModal, router, err)
           }
           return throwError(() => err)
         }
@@ -117,7 +124,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
                 if (!(refreshErr instanceof HttpErrorResponse) || refreshErr.status !== 401) return
                 logging.info({ event: 'auth.session_expired', message: 'Token refresh failed — signing out' })
                 if (userService.isLoggedIn()) {
-                  signOut(userService, authModal, router)
+                  signOut(userService, authModal, router, refreshErr)
                 }
               }
             }),
@@ -136,7 +143,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
               refreshIntoCurrentBusiness(userService)
               return throwError(() => err)
             }
-            return next(req.clone({ setHeaders: { Authorization: `Bearer ${newToken}` } }))
+            return next(req.clone({ setHeaders: { Authorization: `Bearer ${newToken}`, 'X-Tab-Id': LIVE_TAB_ID } }))
           })
         )
       }

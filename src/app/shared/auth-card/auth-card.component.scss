@@ -1,0 +1,72 @@
+@use '../../core/styles/breakpoints' as *;
+
+.auth-card-page {
+  display: grid;
+  place-items: center;
+
+  min-block-size: 100dvh;
+  padding: var(--space-4);
+  box-sizing: border-box;
+}
+
+.auth-card {
+  display: grid;
+  gap: var(--space-4);
+
+  inline-size: min(100%, 26rem);
+  padding: var(--space-6);
+  box-sizing: border-box;
+
+  &--wide {
+    inline-size: min(100%, 44rem);
+  }
+
+  &__brand {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-1);
+  }
+
+  &__name {
+    color: var(--color-primary);
+    font-size: var(--fs-md);
+    font-weight: var(--fw-extrabold);
+    line-height: 1;
+  }
+
+  &__title {
+    margin: 0;
+
+    color: var(--color-text-main);
+    font-size: var(--fs-lg);
+    font-weight: var(--fw-bold);
+    text-align: center;
+  }
+
+  &__body {
+    display: grid;
+    gap: var(--space-3);
+    min-inline-size: 0;
+  }
+
+  &__error {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+
+    margin: 0;
+    padding: var(--space-3);
+
+    background: var(--bg-danger-subtle);
+    color: var(--color-danger);
+    font-size: var(--fs-sm);
+
+    border-radius: var(--radius-md);
+  }
+}
+
+@media (max-width: $break-phone-max) {
+  .auth-card {
+    padding: var(--space-4);
+  }
+}

@@ -1,0 +1,1471 @@
+{
+  "run": "pilot-auth",
+  "branch": "orch/pilot-auth",
+  "base": "main",
+  "startedAt": "2026-12-04T08:29:58.277Z",
+  "mainShaAtStart": "7f1f706a47a4f9260a2ff9a9b9ad9951628c8451",
+  "plans": {
+    "870": {
+      "nnn": "870",
+      "title": "Clear sign-in and account messages: one message per case, with the next step",
+      "branch": "feat/870-clear-sign-in-and",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-04T10:24:00.472Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-04T11:17:22.938Z"
+        }
+      },
+      "humanItems": [
+        "Card — locked: sign in with a real name and a wrong password 5 times → tries 1–4 say how many tries are left; the 5th says the account is locked until a clock time, with a «שכחתי סיסמה» button; the right password during the lock still says locked.",
+        "Card — no password: as the owner add a staff member \"without email\", then sign in with that name → the message says no password is set yet and to ask the business owner for an invite or a reset link.",
+        "Card — offline: in the sign-in window turn the Wi-Fi off and press sign in → \"אין חיבור לאינטרנט\" with a retry button, not \"server error\".",
+        "Card — signed out with a reason: sign in on two browsers, press «התנתק מכל המכשירים» in one → when the second one is sent to sign-in (within 15 minutes) its window says it was signed out on all devices; a staff member the owner removes sees that they were removed from the business.",
+        "Card — sign-up: sign up with a name that is taken → the message has a \"sign in instead\" button that opens sign-in with the name filled; with an email that is taken → the message has a «שכחתי סיסמה» button.",
+        "Card — old links: open a used reset link and a used invite link → each says the link is no longer valid and offers the next step (send a new reset link / ask the owner for a new invite).",
+        "a dialog with an explained control · hover the control · its explanation shows as a tooltip and no explanation text sits on the modal (check the sign-in window's message buttons)",
+        "any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it (check the sign-in window, including the message's button)"
+      ],
+      "history": [
+        {
+          "at": "2026-12-04T08:34:32.288Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T08:34:32.742Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T09:31:51.311Z",
+          "state": "parked",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T09:33:44.160Z",
+          "state": "asking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T10:24:00.164Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T10:24:00.474Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T10:53:50.580Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T10:53:51.685Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T11:17:07.647Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T11:17:22.940Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T11:17:50.881Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T11:19:56.310Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "870",
+          "title": "Clear sign-in and account messages: one message per case, with the next step",
+          "branch": "feat/870-clear-sign-in-and",
+          "state": "asking",
+          "round": 0,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-04T08:34:32.739Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 11.7,
+          "reason": "asking 870-1: replan needed: ESCALATE: scope server/test/business-team.test.js and docs/brain/component-families.md are outside the Read-Write Scope. The first now fails and the second fails kit-checks.",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 3437.9,
+              "tokens": {
+                "input": 204035,
+                "output": 2067
+              },
+              "exit": 0
+            }
+          ],
+          "park": {
+            "at": "2026-12-04T09:33:27.792Z",
+            "reason": "replan needed: ESCALATE: scope server/test/business-team.test.js and docs/brain/component-families.md are outside the Read-Write Scope. The first now fails and the second fails kit-checks."
+          },
+          "parkBranch": "park/pilot-auth-870"
+        },
+        {
+          "nnn": "870",
+          "title": "Clear sign-in and account messages: one message per case, with the next step",
+          "branch": "feat/870-clear-sign-in-and",
+          "state": "queued",
+          "round": 0,
+          "tier": "build",
+          "models": {}
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 9.9,
+      "sha": "199e4f52300f0d2ea4141a916cac648e243d397a",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 1781.1,
+          "tokens": {
+            "input": 678713,
+            "output": 5478
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 24.8,
+          "tokens": {
+            "input": 255255,
+            "output": 1835
+          },
+          "exit": 0
+        }
+      ],
+      "uiCards": [
+        {
+          "card": "Signed out on `/`, open the sign-in window, sign in with the name `no-such-user-870` and any password → the text \"לא מצאנו משתמש בשם הזה\" is on the page (`e2e/u",
+          "status": "unchecked",
+          "via": "none",
+          "page": "",
+          "screenshots": [],
+          "round": 0
+        }
+      ],
+      "checkedHead": "1cceb536b39c5443ebb4da13a4d8f971654f9901"
+    },
+    "871": {
+      "nnn": "871",
+      "title": "Run 1a card fixes: sign out a removed person within a minute, styled usage box, no \"unlimited\" tick, copy the invite link",
+      "branch": "feat/871-run-1a-card-fixes",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-04T11:32:29.997Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-04T12:32:11.011Z"
+        }
+      },
+      "humanItems": [
+        "Card ㊶ again — removed within a minute: sign in as a staff member in a second browser and leave it open on any page; as the owner remove them → within a minute, without touching it, the second browser is at sign-in with the message that they were removed from the business.",
+        "Card ㊷ again — every device within a minute: sign in on two browsers and press «התנתק מכל המכשירים» in one → the other is at sign-in within a minute, with the signed-out-everywhere message.",
+        "Card ㊸ again — the usage box: Settings → business tab → the AI calls and invoice scans lines sit in a titled box styled like the other settings boxes, on desktop and phone width.",
+        "Card ㊹ again — scans limit: in a business's dialog there is no \"unlimited\" tick; clear the scans box and save → the business shows unlimited scans; type 3 and save → 3.",
+        "Card ㊵/㊿ again — copy the link: invite an email → the row shows a copy-link button; on the PC (no email set up) the toast says the email was not sent and to copy the link; paste the link in another browser → the join page opens with the business name.",
+        "Card ㊼ again — the key icon: Settings → team → a staff row (not the owner row) → hover the key icon → «איפוס סיסמה» shows in the app's tooltip; also via Tab and a tap at phone width.",
+        "a dialog with an explained control · hover the control · its explanation shows as a tooltip and no explanation text sits on the modal (check the scans box in the platform business dialog)",
+        "any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it (check the copy-link button on the team tab)"
+      ],
+      "history": [
+        {
+          "at": "2026-12-04T09:33:45.893Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T11:24:07.432Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T11:24:07.613Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T11:28:02.852Z",
+          "state": "parked",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T11:29:42.353Z",
+          "state": "asking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T11:32:29.781Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T11:32:29.999Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T12:07:30.599Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T12:31:55.859Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T12:32:11.013Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T12:32:37.037Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T12:34:30.996Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "871",
+          "round": 0,
+          "models": {},
+          "state": "queued",
+          "reason": "waits on the answer to ask 870-1",
+          "freeDiskGb": 11.5
+        },
+        {
+          "nnn": "871",
+          "title": "Run 1a card fixes: sign out a removed person within a minute, styled usage box, no \"unlimited\" tick, copy the invite link",
+          "branch": "feat/871-run-1a-card-fixes",
+          "state": "asking",
+          "round": 0,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-04T11:24:07.611Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 10.9,
+          "reason": "asking 871-1: replan needed: ESCALATE: scope server/test/mail.test.js — the plan's P0 makes the mail.skipped log hold the subject only, which breaks the assertion at server/test/mail.test.js:95 (expects 'hi link'). The edit is refused by SCOPE_GUARD. Change needed: assert the subject is logged and neither the text nor the addre",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 234.7,
+              "tokens": {
+                "input": 1248621,
+                "output": 19876
+              },
+              "exit": 0
+            }
+          ],
+          "park": {
+            "at": "2026-12-04T11:29:25.619Z",
+            "reason": "replan needed: ESCALATE: scope server/test/mail.test.js — the plan's P0 makes the mail.skipped log hold the subject only, which breaks the assertion at server/test/mail.test.js:95 (expects 'hi link'). The edit is refused by SCOPE_GUARD. Change needed: assert the subject is logged and neither the text nor the addre"
+          },
+          "parkBranch": "park/pilot-auth-871"
+        }
+      ],
+      "escalations": [
+        {
+          "step": "resumed after: asking 871-1: replan needed: ESCALATE: scope server/test/mail.test.js — the plan's P0 makes the mail.skipped log hold the subject only, which breaks t",
+          "check": "(not given)"
+        }
+      ],
+      "replan": "no — (not given)",
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 9.6,
+      "sha": "e5894e178ea41319a678cf1d80b11ff63617e681",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 2096.8,
+          "tokens": {
+            "input": 5795708,
+            "output": 33176
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 23,
+          "tokens": {
+            "input": 174604,
+            "output": 1568
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "3ff1737b360d8c69ba42bc78bdc714f1a2029943"
+    },
+    "872": {
+      "nnn": "872",
+      "title": "Live updates: a change anyone in a business makes shows at once for everyone in it",
+      "branch": "feat/872-live-updates-across-a",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-04T13:24:13.265Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-04T14:32:17.443Z"
+        }
+      },
+      "humanItems": [
+        "Card — two people, one business: owner on one browser, a staff member on another, both on the inventory list; the owner adds a product → it appears on the staff member's list within about 2 seconds without a reload; the owner changes its name → the name changes there too.",
+        "Card — removed at once: the owner removes the staff member → the staff browser is at sign-in at once, with the removed-from-the-business message.",
+        "Card — a request arrives: with the requests page open, send a request from the public request form → it appears on the page without a reload.",
+        "Card — a weak connection: turn the Wi-Fi off for a minute and back on → the app reconnects by itself and shows what changed meanwhile."
+      ],
+      "history": [
+        {
+          "at": "2026-12-04T09:33:46.317Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T11:29:44.163Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T12:40:03.582Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T12:40:03.852Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T13:18:54.463Z",
+          "state": "parked",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T13:21:06.930Z",
+          "state": "asking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T13:24:12.922Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T13:24:13.273Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T14:06:36.990Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T14:31:57.685Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T14:32:17.446Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T14:32:55.574Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T14:34:54.522Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "872",
+          "round": 0,
+          "models": {},
+          "state": "queued",
+          "reason": "waits on the answer to ask 871-1",
+          "freeDiskGb": 10.6
+        },
+        {
+          "nnn": "872",
+          "title": "Live updates: a change anyone in a business makes shows at once for everyone in it",
+          "branch": "feat/872-live-updates-across-a",
+          "state": "asking",
+          "round": 0,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-04T12:40:03.850Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 11.7,
+          "reason": "asking 872-1: replan needed: ESCALATE: scope docs/workflow-kit/manifest.json and src/app/core/services/breadcrumbs.md are outside the plan's Read-Write Scope. kit-manifest-check exits non-zero with `unclassified: docs/brain/decisions/0037-live-updates-over-server-sent-events.md`. breadcrumbs-check reports `not mentioned: live.s",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 2329.2,
+              "tokens": {
+                "input": 6181022,
+                "output": 57129
+              },
+              "exit": 0
+            }
+          ],
+          "park": {
+            "at": "2026-12-04T13:20:52.341Z",
+            "reason": "replan needed: ESCALATE: scope docs/workflow-kit/manifest.json and src/app/core/services/breadcrumbs.md are outside the plan's Read-Write Scope. kit-manifest-check exits non-zero with `unclassified: docs/brain/decisions/0037-live-updates-over-server-sent-events.md`. breadcrumbs-check reports `not mentioned: live.s"
+          },
+          "parkBranch": "park/pilot-auth-872"
+        }
+      ],
+      "escalations": [
+        {
+          "step": "resumed after: asking 872-1: replan needed: ESCALATE: scope docs/workflow-kit/manifest.json and src/app/core/services/breadcrumbs.md are outside the plan's Read-Writ",
+          "check": "(not given)"
+        }
+      ],
+      "replan": "no — (not given)",
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 10.9,
+      "sha": "16180326518129a82f9bbb062290f18e95ed5ab8",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 2538.8,
+          "tokens": {
+            "input": 102072,
+            "output": 1297
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 34.7,
+          "tokens": {
+            "input": 363929,
+            "output": 3028
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "6da34060299ed2d46943e74483c3dc63a865556d"
+    },
+    "873": {
+      "nnn": "873",
+      "title": "Account screens follow-up: one message for a wrong name or password, invite in a proper popup, styled reset and join pages",
+      "branch": "feat/873-account-screens-follow-up",
+      "state": "merged",
+      "round": 1,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-04T15:58:29.442Z"
+        },
+        "builder fix": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-04T16:30:23.262Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-04T16:53:23.084Z"
+        }
+      },
+      "humanItems": [
+        "Card — same message: sign in with an unknown name, then with a real name and a wrong password, then with «Guest Admin» → all three show the same message, with no tries count; five wrong tries on either a real or an unknown name show the lock message.",
+        "Card — invite popup: Settings → team → «הזמן באימייל» → a centred popup like the app's other popups (title, the email field, the hint as a tooltip, «שלח הזמנה» and «ביטול»), at desktop, tablet and phone width; the same for «הוסף בלי אימייל».",
+        "Card — reset page: open `/reset-password?token=not-a-real-token` signed out at desktop and phone width → a centred card with the foodCo logo, the title, the message and the buttons, like the sign-in window; with a 16px gutter on a phone.",
+        "Card — join page: open `/join/not-a-real-token` signed out → the same card; its button says «להתחברות» and opens sign-in; nothing is underlined.",
+        "Card — the welcome page: invite an email from Settings → team, copy the link, open it in a private window at desktop and phone width → a welcome page in the app's design: the foodCo brand, «ברוכים הבאים ל…» with the business name, who invited you, a few lines on what you will do here, and the join form styled like the app's popups; it looks like a page you would be glad to receive.",
+        "Card — locked is said out loud: five wrong passwords → the sixth try shows «החשבון נעול…» with a clock time, not the wrong-name-or-password message.",
+        "a popup · open it at every screen size · it opens in the middle of the screen, never slides up from the bottom (check the invite popup on `/settings?tab=team`)",
+        "a popup with long content · open it on a short screen · the title and buttons stay visible and only the content scrolls (check the add-without-email popup on `/settings?tab=team` at phone width)",
+        "a dialog with an explained control · hover the control · its explanation shows as a tooltip and no explanation text sits on the modal (check the email field's hint in the invite popup)",
+        "any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it (check the invite popup)"
+      ],
+      "history": [
+        {
+          "at": "2026-12-04T14:41:27.064Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T14:41:27.417Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T15:51:44.430Z",
+          "state": "parked",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T15:55:13.097Z",
+          "state": "asking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T15:58:29.124Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T15:58:29.445Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T16:30:22.477Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T16:30:22.780Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T16:30:23.012Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-04T16:30:23.264Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-04T16:32:59.556Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-04T16:53:03.909Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-04T16:53:23.087Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-04T16:53:50.072Z",
+          "state": "merging",
+          "round": 1
+        },
+        {
+          "at": "2026-12-04T17:15:07.760Z",
+          "state": "merged",
+          "round": 1
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "873",
+          "title": "Account screens follow-up: one message for a wrong name or password, invite in a proper popup, styled reset and join pages",
+          "branch": "feat/873-account-screens-follow-up",
+          "state": "asking",
+          "round": 0,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-04T14:41:27.414Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 12.2,
+          "reason": "asking 873-1: ESCALATE scope: ESCALATE: scope server/test/team-invites.test.js — `pnpm run test:server` → 1 failed: 'previews the business name and email only…' (line 189 toEqual({ businessName, email })) now gets ownerName from GET /auth/invite/:token, which the plan requires",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 4216.3,
+              "tokens": {
+                "input": 15868944,
+                "output": 78990
+              },
+              "exit": 0
+            }
+          ],
+          "park": {
+            "at": "2026-12-04T15:54:52.119Z",
+            "reason": "ESCALATE scope: ESCALATE: scope server/test/team-invites.test.js — `pnpm run test:server` → 1 failed: 'previews the business name and email only…' (line 189 toEqual({ businessName, email })) now gets ownerName from GET /auth/invite/:token, which the plan requires"
+          },
+          "parkBranch": "park/pilot-auth-873"
+        }
+      ],
+      "escalations": [
+        {
+          "step": "resumed after: asking 873-1: ESCALATE scope: ESCALATE: scope server/test/team-invites.test.js — `pnpm run test:server` → 1 failed: 'previews the business name and em",
+          "check": "(not given)"
+        }
+      ],
+      "replan": "no — (not given)",
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 10.9,
+      "sha": "928d612c6d05afc435b72766249c68ecfb07c871",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 1909.1,
+          "tokens": {
+            "input": 37595,
+            "output": 1049
+          },
+          "exit": 0
+        },
+        {
+          "stage": "builder fix",
+          "model": "sonnet",
+          "seconds": 152.9,
+          "tokens": {
+            "input": 59129,
+            "output": 947
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 22.6,
+          "tokens": {
+            "input": 266447,
+            "output": 1919
+          },
+          "exit": 0
+        }
+      ],
+      "roundCauses": [
+        "round 1: Done-when item left undone: [auto] `pnpm run build` → exit 0."
+      ],
+      "checkedHead": "93e882887f4c194ffc73b60ab188545a60796be9"
+    }
+  },
+  "notes": [
+    {
+      "at": "2026-12-04T08:30:54.868Z",
+      "plan": "870",
+      "text": "decided without the Human: plan file copied: plans/870-clear-sign-in-and-account-messages.plan.md was on main but not on orch/pilot-auth: the run copied it there (one commit) instead of asking"
+    },
+    {
+      "at": "2026-12-04T08:34:31.686Z",
+      "plan": "870",
+      "text": "the folder foodVibe1.0-orch-pilot-auth-870 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-04T09:31:50.952Z",
+      "plan": "870",
+      "text": "builder left undone (round 0): pnpm run test:server whole suite: killed at the background time limit, no result; pnpm run test:ci is not green: the SupplierPicker test fails in the full suite only (unrelated); kit-checks is not green: the registry lines in docs/brain/component-families.md are missing (outside scope); [ui] 870-1 ("
+    },
+    {
+      "at": "2026-12-04T09:33:43.773Z",
+      "plan": "870",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-04T09:33:44.454Z",
+      "plan": "870",
+      "text": "ask 870-1 (scope, the Human or the advisor answers): Allow edits outside the plan scope: server/test/business-team.test.js (the removed-name lock test must expect 423 ACCOUNT_LOCKED, not 401) and docs/brain/component-families.md (add the two helper registry lines)?"
+    },
+    {
+      "at": "2026-12-04T09:33:45.023Z",
+      "plan": "870",
+      "text": "decided without the Human: advisor · scope: ask 870-1 (\"Allow edits outside the plan scope: server/test/business-team.test.js (the removed-name lock test must expect 423 ACCOUNT_LOCKED, not 401) and docs/brain/compon\") answered: approved: server/test/business-team.test.js, docs/brain/component-families.md"
+    },
+    {
+      "at": "2026-12-04T09:33:46.653Z",
+      "text": "plan 870 asks 870-1 — 871, 872 wait on the answer; the rest go on"
+    },
+    {
+      "at": "2026-12-04T09:33:47.048Z",
+      "plan": "870",
+      "text": "ask 870-1 answered by the advisor: approved: server/test/business-team.test.js, docs/brain/component-families.md"
+    },
+    {
+      "at": "2026-12-04T09:34:10.151Z",
+      "plan": "870",
+      "text": "scope of plan 870 extended on orch/pilot-auth by the answer to 870-1: server/test/business-team.test.js, docs/brain/component-families.md"
+    },
+    {
+      "at": "2026-12-04T10:23:59.886Z",
+      "plan": "870",
+      "text": "the folder foodVibe1.0-orch-pilot-auth-870 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-04T10:53:42.373Z",
+      "plan": "870",
+      "text": "builder left undone (round 0): [ui] 870-1: written, not run (e2e/ui/870-1.spec.ts); [human] cards: locked, no password, offline, signed-out reason, sign-up, old links, tooltip, focus ring"
+    },
+    {
+      "at": "2026-12-04T10:53:51.127Z",
+      "plan": "870",
+      "text": "[ui] Signed out on `/`, open the sign-in window, sign in with the name `no-such-user-870` and any password → the text \"לא מצאנו משתמש בשם הזה\" is on the page (`: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-04T11:18:12.853Z",
+      "plan": "870",
+      "text": "the folder foodVibe1.0-orch-merge-pilot-auth was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-04T11:22:10.798Z",
+      "plan": "871",
+      "text": "decided without the Human: plan file copied: plans/871-run-1a-card-fixes.plan.md was on main but not on orch/pilot-auth: the run copied it there (one commit) instead of asking"
+    },
+    {
+      "at": "2026-12-04T11:24:07.265Z",
+      "plan": "871",
+      "text": "the folder foodVibe1.0-orch-pilot-auth-871 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-04T11:28:02.505Z",
+      "plan": "871",
+      "text": "builder left undone (round 0): A3: session check timer in user.service.ts, interceptor SESSION_ENDED path, specs; A4: usage box in the business settings tab; A5: remove the unlimited tick in the platform business dialog; A6 front end: copy-link button, email-not-sent toast, team.service changes, specs; A7: dictionary keys and the"
+    },
+    {
+      "at": "2026-12-04T11:29:42.016Z",
+      "plan": "871",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-04T11:29:42.756Z",
+      "plan": "871",
+      "text": "ask 871-1 (scope, the Human or the advisor answers): May the builder edit server/test/mail.test.js so it asserts the mail.skipped log holds the subject only?"
+    },
+    {
+      "at": "2026-12-04T11:29:43.395Z",
+      "plan": "871",
+      "text": "decided without the Human: advisor · scope: ask 871-1 (\"May the builder edit server/test/mail.test.js so it asserts the mail.skipped log holds the subject only?\") answered: approved: server/test/mail.test.js"
+    },
+    {
+      "at": "2026-12-04T11:29:44.477Z",
+      "text": "plan 871 asks 871-1 — 872 wait on the answer; the rest go on"
+    },
+    {
+      "at": "2026-12-04T11:29:44.800Z",
+      "plan": "871",
+      "text": "ask 871-1 answered by the advisor: approved: server/test/mail.test.js"
+    },
+    {
+      "at": "2026-12-04T11:30:07.171Z",
+      "plan": "871",
+      "text": "scope of plan 871 extended on orch/pilot-auth by the answer to 871-1: server/test/mail.test.js"
+    },
+    {
+      "at": "2026-12-04T11:32:19.467Z",
+      "plan": "871",
+      "text": "resumed from park/pilot-auth-871: round 0, tier build, after: asking 871-1: replan needed: ESCALATE: scope server/test/mail.test.js — the plan's P0 makes the mail.skipped log hold the subject only, which breaks the asserti"
+    },
+    {
+      "at": "2026-12-04T11:32:29.564Z",
+      "plan": "871",
+      "text": "the folder foodVibe1.0-orch-pilot-auth-871 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-04T12:07:26.994Z",
+      "plan": "871",
+      "text": "builder left undone (round 0): [ui] e2e specs: none written, and no uiCards, because the plan's [ui] items are all [human]; docs/brain/inventory.md: no session-check line added; the file is regenerated by scripts/inventory.mjs, so the line is in component-families.md instead; test:server: the failing auth-signup-business-name.tes"
+    },
+    {
+      "at": "2026-12-04T12:36:38.205Z",
+      "plan": "872",
+      "text": "decided without the Human: plan file copied: plans/872-live-updates-across-a-business.plan.md was on main but not on orch/pilot-auth: the run copied it there (one commit) instead of asking"
+    },
+    {
+      "at": "2026-12-04T12:40:03.316Z",
+      "plan": "872",
+      "text": "the folder foodVibe1.0-orch-pilot-auth-872 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-04T13:18:53.562Z",
+      "plan": "872",
+      "text": "builder left undone (round 0): A7: ADR 0037 and the inventory line are written, but the ADR's manifest entry in docs/workflow-kit/manifest.json is missing (out of scope); src/app/core/services/breadcrumbs.md needs a live.service.ts row (out of scope); [human] cards: two people one business, removed at once, a request arrives, a w"
+    },
+    {
+      "at": "2026-12-04T13:21:06.669Z",
+      "plan": "872",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-04T13:21:07.224Z",
+      "plan": "872",
+      "text": "ask 872-1 (scope, the Human or the advisor answers): May the builder add a manifest entry for ADR 0037 to docs/workflow-kit/manifest.json and a live.service.ts row to src/app/core/services/breadcrumbs.md?"
+    },
+    {
+      "at": "2026-12-04T13:21:07.875Z",
+      "plan": "872",
+      "text": "decided without the Human: advisor · scope: ask 872-1 (\"May the builder add a manifest entry for ADR 0037 to docs/workflow-kit/manifest.json and a live.service.ts row to src/app/core/services/breadcrumbs.md?\") answered: approved: docs/workflow-kit/manifest.json, src/app/core/services/breadcrumbs.md"
+    },
+    {
+      "at": "2026-12-04T13:21:08.714Z",
+      "plan": "872",
+      "text": "ask 872-1 answered by the advisor: approved: docs/workflow-kit/manifest.json, src/app/core/services/breadcrumbs.md"
+    },
+    {
+      "at": "2026-12-04T13:21:26.295Z",
+      "plan": "872",
+      "text": "scope of plan 872 extended on orch/pilot-auth by the answer to 872-1: docs/workflow-kit/manifest.json, src/app/core/services/breadcrumbs.md"
+    },
+    {
+      "at": "2026-12-04T13:23:59.203Z",
+      "plan": "872",
+      "text": "resumed from park/pilot-auth-872: round 0, tier build, after: asking 872-1: replan needed: ESCALATE: scope docs/workflow-kit/manifest.json and src/app/core/services/breadcrumbs.md are outside the plan's Read-Write Scope. k"
+    },
+    {
+      "at": "2026-12-04T13:24:12.644Z",
+      "plan": "872",
+      "text": "the folder foodVibe1.0-orch-pilot-auth-872 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-04T14:06:32.343Z",
+      "plan": "872",
+      "text": "builder left undone (round 0): [human] cards 1-4 (two people one business, removed at once, a request arrives, a weak connection): not run, they are for the Human"
+    },
+    {
+      "at": "2026-12-04T14:36:21.488Z",
+      "text": "FINAL: same tree as plan 872's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch"
+    },
+    {
+      "at": "2026-12-04T14:36:22.469Z",
+      "text": "make this a default? the reset page's 'send me a new link' opens the sign-in window on its forgot view through a small signal in auth-modal/forgot-request.ts, because AuthModalService is outside scope — reverse: delete th (trigger: destructive-action) — reply: default yes run-destructive-action"
+    },
+    {
+      "at": "2026-12-04T14:36:22.718Z",
+      "text": "make this a default? the usage box reuses `.business-form c-glass-panel` and `.business-group__title` instead of new classes, because kit-checks flagged the new classes and a copied style — reverse: add a dedicated class  (trigger: editable-form) — reply: default yes run-editable-form"
+    },
+    {
+      "at": "2026-12-04T14:36:22.988Z",
+      "text": "make this a default? a notice with ids fetches each id (up to 20); more ids, or none, reloads the list; a list that is not loaded or failed to load ignores notices — reverse: change onRemoteChange to always reload the lis (trigger: list) — reply: default yes run-list"
+    },
+    {
+      "at": "2026-12-04T14:39:02.899Z",
+      "plan": "873",
+      "text": "decided without the Human: plan file copied: plans/873-account-screens-follow-up.plan.md was on main but not on orch/pilot-auth: the run copied it there (one commit) instead of asking"
+    },
+    {
+      "at": "2026-12-04T14:41:26.707Z",
+      "plan": "873",
+      "text": "the folder foodVibe1.0-orch-pilot-auth-873 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-04T15:51:44.017Z",
+      "plan": "873",
+      "text": "builder left undone (round 0): [ui] 873-1 and 873-2 (e2e specs): written, not run; [human] cards: not ticked; server/test/team-invites.test.js assertion for ownerName: out of scope, needs approval"
+    },
+    {
+      "at": "2026-12-04T15:55:12.699Z",
+      "plan": "873",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-04T15:55:13.477Z",
+      "plan": "873",
+      "text": "ask 873-1 (scope, the Human or the advisor answers): Plan 873 adds ownerName to the invite preview answer (the welcome page names who invited the person), and that breaks the exact-equality assertion at server/test/team-invites.test.js:189. May the builder update that one assertion to include ownerName?"
+    },
+    {
+      "at": "2026-12-04T15:55:14.283Z",
+      "plan": "873",
+      "text": "decided without the Human: advisor · scope: ask 873-1 (\"Plan 873 adds ownerName to the invite preview answer (the welcome page names who invited the person), and that breaks the exact-equality assertion at server/tes\") answered: approved: server/test/team-invites.test.js"
+    },
+    {
+      "at": "2026-12-04T15:55:15.119Z",
+      "plan": "873",
+      "text": "ask 873-1 answered by the advisor: approved: server/test/team-invites.test.js"
+    },
+    {
+      "at": "2026-12-04T15:55:41.724Z",
+      "plan": "873",
+      "text": "scope of plan 873 extended on orch/pilot-auth by the answer to 873-1: server/test/team-invites.test.js"
+    },
+    {
+      "at": "2026-12-04T15:58:11.835Z",
+      "plan": "873",
+      "text": "resumed from park/pilot-auth-873: round 0, tier build, after: asking 873-1: ESCALATE scope: ESCALATE: scope server/test/team-invites.test.js — `pnpm run test:server` → 1 failed: 'previews the business name and email only…'"
+    },
+    {
+      "at": "2026-12-04T15:58:28.817Z",
+      "plan": "873",
+      "text": "the folder foodVibe1.0-orch-pilot-auth-873 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-04T16:30:18.757Z",
+      "plan": "873",
+      "text": "builder left undone (round 0): [ui] 873-1 and 873-2: written, not run; pnpm run build and pnpm run lint were started in the same shell command as test:server, which ran past the time limit and was stopped. They did not complete this round; the first attempt's pass is recorded in Execution Notes (that evidence predates the merge o"
+    },
+    {
+      "at": "2026-12-04T17:15:08.765Z",
+      "plan": "873",
+      "text": "decided without the Human: test changed — fewer checks?: src/app/core/components/auth-modal/auth-modal.component.spec.ts: 60 → 57 checks"
+    },
+    {
+      "at": "2026-12-04T17:15:09.289Z",
+      "plan": "873",
+      "text": "decided without the Human: test changed — fewer checks?: src/app/core/services/user.service.spec.ts: 83 → 81 checks"
+    },
+    {
+      "at": "2026-12-04T17:15:09.840Z",
+      "plan": "873",
+      "text": "decided without the Human: test changed — fewer checks?: src/app/core/utils/auth-messages.util.spec.ts: 25 → 24 checks"
+    },
+    {
+      "at": "2026-12-04T17:15:10.719Z",
+      "plan": "873",
+      "text": "decided without the Human: test changed — fewer checks?: src/app/pages/settings/components/team-tab/team-tab.component.spec.ts: 54 → 45 checks"
+    },
+    {
+      "at": "2026-12-04T17:17:19.505Z",
+      "text": "FINAL: same tree as plan 873's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch"
+    }
+  ],
+  "attempts": 3,
+  "phase": "finished",
+  "freeDiskGb": 10.9,
+  "updatedAt": "2026-12-04T17:17:23.269Z",
+  "selfDecided": [
+    {
+      "plan": "870",
+      "kind": "plan file copied",
+      "what": "plans/870-clear-sign-in-and-account-messages.plan.md was on main but not on orch/pilot-auth: the run copied it there (one commit) instead of asking",
+      "why": "the plan was saved after the run branch was cut",
+      "undo": "nothing to undo: the same file as on main",
+      "at": "2026-12-04T08:30:54.277Z"
+    },
+    {
+      "plan": "870",
+      "kind": "advisor · scope",
+      "what": "ask 870-1 (\"Allow edits outside the plan scope: server/test/business-team.test.js (the removed-name lock test must expect 423 ACCOUNT_LOCKED, not 401) and docs/brain/compon\") answered: approved: server/test/business-team.test.js, docs/brain/component-families.md",
+      "why": "scope: 2 path(s) inside the repo, none sensitive (2 of 5 for this plan)",
+      "undo": "before merge it: on the run branch, git checkout origin/main -- server/test/business-team.test.js docs/brain/component-families.md (drops the plan's change to those files), commit, push",
+      "at": "2026-12-04T09:33:44.766Z"
+    },
+    {
+      "plan": "871",
+      "kind": "plan file copied",
+      "what": "plans/871-run-1a-card-fixes.plan.md was on main but not on orch/pilot-auth: the run copied it there (one commit) instead of asking",
+      "why": "the plan was saved after the run branch was cut",
+      "undo": "nothing to undo: the same file as on main",
+      "at": "2026-12-04T11:22:10.626Z"
+    },
+    {
+      "plan": "871",
+      "kind": "advisor · scope",
+      "what": "ask 871-1 (\"May the builder edit server/test/mail.test.js so it asserts the mail.skipped log holds the subject only?\") answered: approved: server/test/mail.test.js",
+      "why": "scope: 1 path(s) inside the repo, none sensitive (1 of 5 for this plan)",
+      "undo": "before merge it: on the run branch, git checkout origin/main -- server/test/mail.test.js (drops the plan's change to that file), commit, push",
+      "at": "2026-12-04T11:29:43.097Z"
+    },
+    {
+      "plan": "872",
+      "kind": "plan file copied",
+      "what": "plans/872-live-updates-across-a-business.plan.md was on main but not on orch/pilot-auth: the run copied it there (one commit) instead of asking",
+      "why": "the plan was saved after the run branch was cut",
+      "undo": "nothing to undo: the same file as on main",
+      "at": "2026-12-04T12:36:37.785Z"
+    },
+    {
+      "plan": "872",
+      "kind": "advisor · scope",
+      "what": "ask 872-1 (\"May the builder add a manifest entry for ADR 0037 to docs/workflow-kit/manifest.json and a live.service.ts row to src/app/core/services/breadcrumbs.md?\") answered: approved: docs/workflow-kit/manifest.json, src/app/core/services/breadcrumbs.md",
+      "why": "scope: 2 path(s) inside the repo, none sensitive (2 of 5 for this plan)",
+      "undo": "before merge it: on the run branch, git checkout origin/main -- docs/workflow-kit/manifest.json src/app/core/services/breadcrumbs.md (drops the plan's change to those files), commit, push",
+      "at": "2026-12-04T13:21:07.578Z"
+    },
+    {
+      "plan": "873",
+      "kind": "plan file copied",
+      "what": "plans/873-account-screens-follow-up.plan.md was on main but not on orch/pilot-auth: the run copied it there (one commit) instead of asking",
+      "why": "the plan was saved after the run branch was cut",
+      "undo": "nothing to undo: the same file as on main",
+      "at": "2026-12-04T14:39:02.703Z"
+    },
+    {
+      "plan": "873",
+      "kind": "advisor · scope",
+      "what": "ask 873-1 (\"Plan 873 adds ownerName to the invite preview answer (the welcome page names who invited the person), and that breaks the exact-equality assertion at server/tes\") answered: approved: server/test/team-invites.test.js",
+      "why": "scope: 1 path(s) inside the repo, none sensitive (1 of 5 for this plan)",
+      "undo": "before merge it: on the run branch, git checkout origin/main -- server/test/team-invites.test.js (drops the plan's change to that file), commit, push",
+      "at": "2026-12-04T15:55:13.875Z"
+    },
+    {
+      "plan": "873",
+      "kind": "test changed — fewer checks?",
+      "what": "src/app/core/components/auth-modal/auth-modal.component.spec.ts: 60 → 57 checks",
+      "why": "an existing test the plan changed now checks less; it may be right (an old check removed on purpose) or a test bent to pass",
+      "undo": "read the diff: git diff 928d612c^1 928d612c -- src/app/core/components/auth-modal/auth-modal.component.spec.ts",
+      "at": "2026-12-04T17:15:08.577Z"
+    },
+    {
+      "plan": "873",
+      "kind": "test changed — fewer checks?",
+      "what": "src/app/core/services/user.service.spec.ts: 83 → 81 checks",
+      "why": "an existing test the plan changed now checks less; it may be right (an old check removed on purpose) or a test bent to pass",
+      "undo": "read the diff: git diff 928d612c^1 928d612c -- src/app/core/services/user.service.spec.ts",
+      "at": "2026-12-04T17:15:09.105Z"
+    },
+    {
+      "plan": "873",
+      "kind": "test changed — fewer checks?",
+      "what": "src/app/core/utils/auth-messages.util.spec.ts: 25 → 24 checks",
+      "why": "an existing test the plan changed now checks less; it may be right (an old check removed on purpose) or a test bent to pass",
+      "undo": "read the diff: git diff 928d612c^1 928d612c -- src/app/core/utils/auth-messages.util.spec.ts",
+      "at": "2026-12-04T17:15:09.650Z"
+    },
+    {
+      "plan": "873",
+      "kind": "test changed — fewer checks?",
+      "what": "src/app/pages/settings/components/team-tab/team-tab.component.spec.ts: 54 → 45 checks",
+      "why": "an existing test the plan changed now checks less; it may be right (an old check removed on purpose) or a test bent to pass",
+      "undo": "read the diff: git diff 928d612c^1 928d612c -- src/app/pages/settings/components/team-tab/team-tab.component.spec.ts",
+      "at": "2026-12-04T17:15:10.525Z"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "plan": "870",
+      "type": "behaviour",
+      "text": "behaviour: the reset page's 'send me a new link' opens the sign-in window on its forgot view through a small signal in auth-modal/forgot-request.ts, because AuthModalService is outside scope — reverse: delete that file and open the plain sign-in window",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D2",
+      "plan": "870",
+      "type": "behaviour",
+      "text": "behaviour: an unknown name that matches a removed record with no password answers UNKNOWN_USER — reverse: answer NO_PASSWORD_SET",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D3",
+      "plan": "870",
+      "type": "seen",
+      "text": "seen: src/app/core/services/export.service.spec.ts — 'exportShoppingList (single recipe)' and 'prep sheets (plan 437)' failed once in the full test:ci run and pass alone, so they are flaky under load",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D4",
+      "plan": "870",
+      "type": "seen",
+      "text": "seen: src/app/shared/supplier-picker — the 'list edge within 12 px (plan 811)' spec failed in the first attempt's full run and passed alone (the builder's earlier note)",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D5",
+      "plan": "871",
+      "type": "behaviour",
+      "text": "behaviour: a skipped mail (no MAIL_API_KEY outside production) now counts as not sent, so emailSent is false and the owner sees the copy-the-link toast — reverse: drop the `result.skipped` line in sendInviteEmail",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D6",
+      "plan": "871",
+      "type": "behaviour",
+      "text": "behaviour: GET /auth/session has its own per-user limiter (90 per 15 min) rather than the refresh limiter, because a 30-second poll would use up the refresh limiter's 30 per 15 min — reverse: put refreshLimiter back on the route",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D7",
+      "plan": "871",
+      "type": "behaviour",
+      "text": "behaviour: the copy-link icon is the already-registered `copy` icon, shown only for invites created or resent in this visit — reverse: change the icon name in team-tab.component.html",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D8",
+      "plan": "871",
+      "type": "behaviour",
+      "text": "behaviour: the usage box reuses `.business-form c-glass-panel` and `.business-group__title` instead of new classes, because kit-checks flagged the new classes and a copied style — reverse: add a dedicated class in business-settings-tab.component.scss",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D9",
+      "plan": "871",
+      "type": "behaviour",
+      "text": "behaviour: the scans hint uses the new key platform_ai_scans_empty_hint in place of platform_ai_scans_hint — reverse: switch the hint attribute back",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D10",
+      "plan": "871",
+      "type": "behaviour",
+      "text": "behaviour: I renamed the two Reuse Check rows in the plan to the bare piece names `isAccessEnded` and `_startSessionTimer`, so the kit registry check can match them — reverse: restore the longer row text and drop those names from component-families.md",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D11",
+      "plan": "871",
+      "type": "seen",
+      "text": "seen: src/app/pages/settings/components/business-settings-tab/business-settings-tab.component.spec.ts:272 ('101 in a month target disables save') and platform-business-dialog.component.spec.ts:313 ('Cancel after a change asks first') failed under a narrow `ng test --include` run; they also failed on the base commit with my changes stashed, and the full test:ci passes",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D12",
+      "plan": "872",
+      "type": "behaviour",
+      "text": "behaviour: a notice with ids fetches each id (up to 20); more ids, or none, reloads the list; a list that is not loaded or failed to load ignores notices — reverse: change onRemoteChange to always reload the list",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D13",
+      "plan": "872",
+      "type": "behaviour",
+      "text": "behaviour: the public request form is outside scope, so it publishes through a middleware mounted in server/app.js that finds the business from the slug — reverse: remove publishPublicWrites from app.js",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D14",
+      "plan": "872",
+      "type": "behaviour",
+      "text": "behaviour: session-ended makes the app call refreshToken(); the revoked cookie answers 401 and the existing interceptor path signs out with plan 870's reason — reverse: call signOut directly",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D15",
+      "plan": "872",
+      "type": "behaviour",
+      "text": "behaviour: business settings and team writes publish entity 'business' / 'team', which no app list listens to yet — reverse: remove the router.use(publishAfterWrite) in business.js",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D16",
+      "plan": "872",
+      "type": "behaviour",
+      "text": "behaviour: the live channel starts in UserService when the session timer starts, and after a restored session — reverse: remove the _live('start') calls in user.service.ts",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D17",
+      "plan": "872",
+      "type": "behaviour",
+      "text": "behaviour: business settings and team writes publish entity `business` / `team` (no app list listens yet) — reverse: drop the router.use in business.js",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D18",
+      "plan": "872",
+      "type": "behaviour",
+      "text": "behaviour: the tab that made a change does not reload on its own notice — reverse: remove the self check in LiveService",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D19",
+      "plan": "873",
+      "type": "behaviour",
+      "text": "behaviour: the invite and add popups are rendered by the team tab inside @if, the modal-shell pattern the other popups use, not through a new modal service — reverse: add a service later",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D20",
+      "plan": "873",
+      "type": "behaviour",
+      "text": "behaviour: the sign-in window keeps its own .auth-brand markup (the plan's P1 fallback); only the reset and join pages use AuthCardComponent — reverse: have the modal use the card's brand block",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D21",
+      "plan": "873",
+      "type": "behaviour",
+      "text": "behaviour: the welcome submit text is a new key join_submit_team because the dictionary is append-only; the locked message keeps the existing auth_msg_locked text ('אחרי כמה ניסיונות') — reverse: edit the dictionary values",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D22",
+      "plan": "873",
+      "type": "behaviour",
+      "text": "behaviour: AuthCardComponent's input is `heading`, not `title`, because the house-tooltip lint flags [title]= bindings — reverse: rename and accept the lint debt",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D23",
+      "plan": "873",
+      "type": "behaviour",
+      "text": "behaviour: a known account with no password counts as a failed try and takes the same time as a wrong password, so no password-less account can be told apart — reverse: return early without counting",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D24",
+      "plan": "873",
+      "type": "behaviour",
+      "text": "behaviour: I appended the engine class .c-modal-fields to src/styles.scss (an always-allowed append-only file) — reverse: delete the class and give the two popups their own scss",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D25",
+      "plan": "873",
+      "type": "behaviour",
+      "text": "behaviour: I edited the plan's ## Reuse Check wording (new family auth-card, component and class names) so the kit reuse check matches the registry — reverse: revert the plan text and registry section",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D26",
+      "plan": "873",
+      "type": "seen",
+      "text": "seen: server/test/team-invites.test.js:184-189 — the preview test is deliberately 'business name and email only'; confirm that adding ownerName is acceptable before approving",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D27",
+      "plan": "873",
+      "type": "behaviour",
+      "text": "behaviour: updated the invite-preview assertion in server/test/team-invites.test.js to include ownerName (approved by advisor answer 873-1) — reverse: drop ownerName from the preview and the assertion",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    }
+  ],
+  "finishedAt": "2026-12-04T17:17:23.265Z",
+  "finalGate": {
+    "ok": true,
+    "command": null,
+    "at": "2026-12-04T17:17:23.268Z",
+    "attempt": 1,
+    "blamed": []
+  }
+}

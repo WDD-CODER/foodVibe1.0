@@ -106,6 +106,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Users (15): auth, confirm, global-specific, restore-choice, add-equipment, add-item, quick-add-product,
   quick-edit-product, translation-key, label-creation, ai-menu, ai-product, ai-recipe, unit-creator, unit-edit-dialog.
 - Lint: `reuse-lint` rule `hand-drawn-modal-overlay` warns on a new `class="… c-modal-overlay"` in a template; rule `native-browser-dialog` warns on a new `window.confirm` / `alert` / `prompt` (use `ConfirmModalService`).
+- Plan 873: the team tab's invite and add-without-email forms are popups on the shell: `src/app/pages/settings/components/team-invite-modal/` (`app-team-invite-modal`) and `team-add-modal/` (`app-team-add-modal`).
 - Plans 704, 711 and 713 moved the trash history popup, the equipment phone panel and the six popups that drew `.c-modal-overlay` by hand onto `app-modal-shell`; they are users now.
 - Known copies: none. Kept off the shell on purpose:
   Not engine-based (own `role="dialog"` + Escape, kept off the shell to keep their look):
@@ -176,6 +177,19 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
   `src/app/pages/suppliers/components/supplier-list/supplier-list.component.ts`,
   `src/app/pages/venues/components/venue-list/venue-list.component.ts`.
 - Recipes: recipe-list
+
+### server-auth — sign-in failure counting
+
+- Status: new (plan 873)
+- Use: `server/services/login-throttle.js` (`login-throttle.js`): the in-memory failed-try counter for names that have no user document; known names keep `failedAttempts` / `lockedUntil` on the user. `/login` in `server/routes/auth.js` is its only caller.
+- Known copies: none.
+
+### auth-card — the card of the public account pages
+
+- Status: new (plan 873)
+- Use: `src/app/shared/auth-card/` · `AuthCardComponent` (`app-auth-card`, inputs `title`, `wide`, `error`, `errorTestId`): the centred card with the foodCo brand, an optional title, the app error look (alert icon) and the content. `/reset-password` and `/join/:token` render every state inside it.
+- When: a page opened from an emailed link by a person who is not signed in. The sign-in window keeps its own `.auth-brand` markup inside `app-modal-shell` (the card chrome there is the shell).
+- Known copies: the `.auth-brand` block in `auth-modal.component.html` (same look).
 
 ### empty-state — nothing here / no results
 
@@ -476,6 +490,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
   `src/app/core/utils/recipe-match.util.ts`. Import through `@utils/*` (and pipes through `@pipes/*`).
 - the event copy rule (plan 832): `event-copy.util.ts` in `src/app/core/utils/` (`buildEventCopy`, `buildTemplateFromEvent`, `buildEventFromTemplate`, `OCCURRENCE_FIELDS`), pure and spec-covered; the one place that decides what a duplicate or a template keeps and what it resets — a later per-occasion field (payments, event time) is added to `OCCURRENCE_FIELDS`, and its spec fails until it is.
 - the data-quality report builder (plan 827): `data-quality.util.ts` in `src/app/core/utils/`, pure and spec-covered; it reuses `RecipeCostService.findMissing`.
+- one message, next step and optional button for any sign-in or account error (plan 870): `authMessageFor` in `src/app/core/utils/auth-messages.util.ts`; the answer codes both sides read are listed once in `shared/auth-error-codes.json`.
 - a run of the assistant as labelled lines (plan 752): `verdictOf`, `stepRows`, `STEP_FIELDS`, `outcomeTone` in `src/app/pages/frontdesk/assistant/assistant-run-view.util.ts`.
 - one assistant setting's shown value and why its change button is blocked (plan 756): `settingValue`, `changeBlock`, `engineAmount` in `src/app/pages/frontdesk/assistant/assistant-settings-value.util.ts` (`assistant-settings-value.util.ts`).
 - the state of a table at a moment (plan 671): `tableStatesAt`, `stripTimes` in `src/app/core/utils/table-state.util.ts` (`table-state.util.ts`) — free, reserved soon, seated, over time, late, not active; first match wins; any screen that shows a table's state reads this, never a second copy.
@@ -535,6 +550,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Plan 842: `UsageReportService` (`src/app/pages/settings/services/usage-report.service.ts`) — one GET of the owner's usage report with loading and error signals; the server side is `buildUsageReport` behind `GET /api/v1/business/usage-report`.
 - Status: stable
 - Use: `src/app/core/services/http-storage.adapter.ts`; auth header and errors: `src/app/core/interceptors/auth.interceptor.ts`.
+- Plan 871: the session check timer in `UserService` (`src/app/core/services/user.service.ts`, `_startSessionTimer`) — `GET /auth/session` every 30 s while signed in and visible.
 - Plan 790: `src/app/core/services/password-reset.service.ts` — the two public reset calls (request a link, set the new password) on `API.auth(...)`.
 - Plan 840: `SupportService` (`src/app/core/services/support.service.ts`) — the support routes (`config` once, `send`, and the platform admin's `list`, `setStatus`, `remove`); 429 is returned as `rate_limited`.
 - When: any call to the server API; never a raw `fetch` or a hand-built `/api/v1` URL.
@@ -562,6 +578,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Plan 667: `FrontDeskProfileDataService.setConfirmMode` (`src/app/core/services/front-desk-profile-data.service.ts`) — one PUT to `API.floorPlan('confirm-mode')`; patches the stored profile on success, returns `false` on a failure. The settings card and the service screen (plan 671) use it.
 - Plan 734: `FrontDeskProfileDataService.setAssistantLevel` (`src/app/core/services/front-desk-profile-data.service.ts`) — one PUT to `API.business('front-desk/assistant-level')`; patches the stored profile's `assistant.level` on success, answers the server's error code on a failure. The settings page's assistant card (the owner's level switch) uses it.
 - Plan 698: `CloudinaryService.uploadVideo(file)` (`src/app/core/services/cloudinary.service.ts`) — the unsigned-preset video upload with progress events, beside the image `upload`; `checkVideoFile` refuses a non-video or one over 100MB before any request.
+- Plan 872: the reload on a notice — `BaseEntityDataService.onRemoteChange` (`src/app/core/services/base-entity-data.service.ts`) re-reads the listed ids (or the list); `LiveService` (`src/app/core/services/live.service.ts`) calls it, so no entity service fetches on its own.
 - A data-API 400 on a write gets one toast and one `save.refused` log in the interceptor; callers skip their own toast with `refusalShownToUser(err)`.
 - Known copies: `src/app/core/utils/gemini-usage.util.ts` uses a raw `fetch` that bypasses the interceptor;
   `/api/v1` literals in `src/app/core/services/logging.service.ts` and the interceptor.
@@ -593,13 +610,23 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
   `server/middleware/require-module.js` (`requireModule`, `requireHomeModule`, `requireModuleForType`, `businessModules`, `clearModuleCache`: the module gate on a route),
   `server/services/access.js` (`resolveSession`, `canEnter`, `stillActing`, `liveGrant`: which business a session is in, plan 631),
   `server/services/password-reset.js` (`issueResetToken`, `consumeResetToken`, `sendResetMail`: the one password-reset path, plan 789),
-  `server/services/sessions.js` (`revokeAllSessions`, `sessionsCutoff`, `isSessionEnded`: the one place that ends a user's sessions, plan 789),
+  `server/services/sessions.js` (`revokeAllSessions`, `sessionsCutoff`, `isSessionEnded`: the one place that ends a user's sessions, plan 789; `isAccessEnded(userId, iatSeconds)`: the cut-off check for access tokens with a small in-process cache of `sessionsValidFrom`, plan 871),
   `server/utils/user-email.js` (`hasRealEmail`, `STAFF_EMAIL_DOMAIN`: real address versus the staff placeholder, plan 789),
   `server/services/team-invites.js` + `server/models/team-invite.model.js` (`TeamInvite`: the one staff-invite path, plan 791).
+  `server/routes/live.js` (the live channel's ticket route and the SSE route, `verifyToken` plus a limiter, counts-only logs, plan 872),
 - When: a server route checks who is calling, scopes data to a business, checks a write permission or limits a rate.
 - Known copies: `jwt.verify` also in `server/routes/auth.js` and `server/routes/log.js`; `isAdmin` re-declared in
   `server/routes/generic.js`; rate limiters built per file in `server/routes/ai.js`, `server/routes/auth.js`,
   `server/routes/business.js`, `server/routes/log.js`, `server/routes/product-import.js`.
+
+### live-bus — a change reaches every open tab of a business (plan 872)
+- Use: `server/services/live-bus.js` (`live-bus.js`: in-process list of open streams per business and user; `publish(businessId, notice)`, `endUser(userId, reason)`, `publishAfterWrite`) on the server; `LiveService` (`src/app/core/services/live.service.ts`) in the app: one Server-Sent Events stream per tab.
+- Notices carry entity types and ids only, never values; every value still comes through the normal reads.
+- When: a write must show for the other people of a business without a reload, or a removed person must be signed out at once.
+
+### live-service — the app's one live stream (plan 872)
+- Use: LiveService (opens and keeps the stream, routes notices) (`src/app/core/services/live.service.ts`) opens and keeps the stream, routes notices to the data services' `onRemoteChange`, and routes `session-ended` to sign-out. A screen never opens its own `EventSource`.
+- When: the app must listen to the server instead of asking it.
 
 ### mail — send an email from the server
 

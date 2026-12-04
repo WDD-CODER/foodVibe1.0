@@ -1,6 +1,7 @@
 'use strict'
 /** Plan 425: the caller's business. Plan 428: the owner's team (list, add, remove). Plan 429: owner-only settings. Plan 431: owner-only opening baseline and setup status. Plan 477: owner-only stages staff may see. Plan 764: owner-only default menu design. */
 const { Router } = require('express')
+const { publishAfterWrite } = require('../services/live-bus')
 const { createRateLimiter } = require('../middleware/rate-limit')
 const { verifyToken } = require('../middleware/auth')
 const { requireModule } = require('../middleware/require-module')
@@ -27,6 +28,9 @@ const { scopeFilter } = require('../utils/business-scope')
 const { LIVE, NOT_MASTER_CLONE } = require('../jobs/purge-deleted')
 
 const router = Router()
+
+// Plan 872: a notice after each settings or team write (the entity name only; the reads decide what each person sees).
+router.use(publishAfterWrite(path => ({ entity: path.startsWith('/team') ? 'team' : 'business', ids: [], kind: 'update' })))
 
 
 // Team routes are not under the /api/v1/data write limiter, and POST creates accounts, so POST is rate limited.
@@ -459,7 +463,7 @@ router.put('/team/:userId/password', verifyToken, ownerOnly, teamLimiter, async 
     if (!target || target.removedAt) return res.status(404).json({ error: 'NOT_FOUND' })
     if (target.businessRole === 'owner') return res.status(403).json({ error: 'CANNOT_RESET_OWNER' })
     await User.updateOne({ _id: targetId }, { $set: { passwordHash: password, failedAttempts: 0, lockedUntil: null } })
-    await revokeAllSessions(targetId)
+    await revokeAllSessions(targetId, 'password-changed')
     req.log.info({ event: 'business.team.password_reset', staffId: targetId })
     res.json({ ok: true })
   } catch (err) {
@@ -495,7 +499,7 @@ router.post('/team/invites', verifyToken, ownerOnly, teamLimiter, async (req, re
     const { invite, token } = await invites.createInvite(business, req.user.userId, email)
     const emailSent = await invites.sendInviteEmail(invite, token, business.name)
     req.log.info({ event: 'business.team.invited', inviteId: invite._id, emailSent })
-    res.status(201).json(invites.toInviteRow(invite, emailSent))
+    res.status(201).json({ ...invites.toInviteRow(invite, emailSent), link: invites.inviteLink(token) })
   } catch (err) {
     sendInviteError(req, res, err, 'invite')
   }
@@ -509,7 +513,7 @@ router.post('/team/invites/:id/resend', verifyToken, ownerOnly, teamLimiter, asy
     const { invite, token } = await invites.resendInvite(req.user.businessId, req.params.id)
     const emailSent = await invites.sendInviteEmail(invite, token, business.name)
     req.log.info({ event: 'business.team.invite_resent', inviteId: invite._id, emailSent })
-    res.json(invites.toInviteRow(invite, emailSent))
+    res.json({ ...invites.toInviteRow(invite, emailSent), link: invites.inviteLink(token) })
   } catch (err) {
     sendInviteError(req, res, err, 'invite_resend')
   }
@@ -539,7 +543,7 @@ router.delete('/team/:userId', verifyToken, ownerOnly, async (req, res) => {
       const $set = { removedName: target.name, name: releasedUsername(target.name, targetId) }
       if (!target.removedAt) $set.removedAt = Date.now()
       await User.updateOne({ _id: targetId }, { $set })
-      await revokeAllSessions(targetId)
+      await revokeAllSessions(targetId, 'removed')
       req.log.info({ event: 'business.team.removed', staffId: targetId })
       req.log.info({ event: 'business.team.sessions_revoked', staffId: targetId })
     }

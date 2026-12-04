@@ -1,4 +1,4 @@
-import { computed, inject, Injector, Injectable, signal } from '@angular/core'
+import { computed, DestroyRef, inject, Injector, Injectable, signal } from '@angular/core'
 import { HttpClient, HttpErrorResponse } from '@angular/common/http'
 import { Router } from '@angular/router'
 import { User } from '../models/user.model'
@@ -11,6 +11,7 @@ import { environment } from '../../../environments/environment'
 import { API } from './http-storage.adapter'
 import { APP_RELOAD } from '../utils/app-reload.util'
 import { clearReturningVisitor, markReturningVisitor } from '../utils/returning-visitor.util'
+import { AuthError, SIGNED_OUT_REASON_CODES } from '../utils/auth-messages.util'
 
 const SESSION_USER_KEY = 'loggedInUser'
 const TOKEN_KEY = 'fv_token'
@@ -18,11 +19,15 @@ const ACCESS_ENDED_KEY = 'fv_access_ended'
 
 /** 13 minutes — access token expires at 15m; refresh early to avoid 401s mid-session. */
 const REFRESH_INTERVAL_MS = 13 * 60 * 1000
+const SESSION_CHECK_INTERVAL_MS = 30 * 1000
 
 export interface LoginCredentials {
   name: string
   password: string
 }
+
+/** Plan 870: why the last session ended (a code only, nothing personal); read once by the next sign-in window. */
+const SIGNOUT_REASON_KEY = 'fv_signout_reason'
 
 /** True only when the server answered that the session is over (401). */
 function isSessionOver(err: unknown): boolean {
@@ -64,6 +69,11 @@ export class UserService {
   public isDataReloading_ = this._isDataReloading_.asReadonly()
 
   private _refreshTimer: ReturnType<typeof setInterval> | null = null
+  private _sessionTimer: ReturnType<typeof setInterval> | null = null
+  private _cleanup = inject(DestroyRef).onDestroy(() => this._stopRefreshTimer())
+  private _onVisible = () => {
+    if (document.visibilityState === 'visible' && this._sessionTimer !== null) this._checkSession()
+  }
 
   public isLoggedIn = () => this._user_() !== null
 
@@ -161,6 +171,8 @@ export class UserService {
         error: (err: unknown) => {
           // Only a 401 says the session is over. No answer (status 0, 5xx, timeout) keeps the session.
           if (isSessionOver(err)) {
+            // A visitor who never signed in gets no reason.
+            if (this._user_() !== null) this.setSignOutReason(err)
             this._saveUserLocal(null)
             this.clearToken()
             return
@@ -304,6 +316,8 @@ export class UserService {
         } else if (!this._user_() && current) {
           this._user_.set(current)
         }
+        // Plan 872: a restored session (page reload) opens its live channel too; starting twice does nothing.
+        if (this._user_() !== null) this._live('start')
       })
     )
   }
@@ -388,6 +402,28 @@ export class UserService {
     }
   }
 
+  /** Plan 870: keeps why a refresh ended the session (only the codes that mean "ended"; a code, nothing else). */
+  setSignOutReason(refreshErr: unknown): void {
+    const code = AuthError.from(refreshErr).code
+    if (!SIGNED_OUT_REASON_CODES.includes(code)) return
+    try {
+      sessionStorage.setItem(SIGNOUT_REASON_KEY, code)
+    } catch {
+      /* private mode: the reason is lost, the sign-out still happens */
+    }
+  }
+
+  /** Plan 870: the reason code once, then gone; null when the person signed out themselves or there is none. */
+  consumeSignOutReason(): string | null {
+    try {
+      const code = sessionStorage.getItem(SIGNOUT_REASON_KEY)
+      if (code) sessionStorage.removeItem(SIGNOUT_REASON_KEY)
+      return code
+    } catch {
+      return null
+    }
+  }
+
   private _setAccessEndedNotice(): void {
     try {
       sessionStorage.setItem(ACCESS_ENDED_KEY, '1')
@@ -397,13 +433,50 @@ export class UserService {
   }
 
   private _startRefreshTimer(): void {
-    this._stopRefreshTimer()
+    this._stopRefreshTimer(false)
     this._refreshTimer = setInterval(() => {
       this.refreshToken().subscribe({ error: () => {} })
     }, REFRESH_INTERVAL_MS)
+    this._startSessionTimer()
   }
 
-  private _stopRefreshTimer(): void {
+  /** Plan 871: asks the server every 30 s (visible tab only) whether the session still stands; a SESSION_ENDED answer goes through the interceptor's refresh, which signs out with the reason. */
+  private _checkSession(): void {
+    if (!this.isLoggedIn() || document.visibilityState !== 'visible') return
+    this.http.get<{ ok: boolean }>(`${this.authBase}${API.auth('session')}`, { withCredentials: true }).subscribe({
+      error: () => {
+        /* network errors are ignored: the next tick retries */
+      }
+    })
+  }
+
+  /** Plan 872: the live channel runs while a session does. Lazy-resolved (LiveService injects this service). */
+  private _live(action: 'start' | 'stop'): void {
+    void import('./live.service')
+      .then((m) => this.injector.get(m.LiveService)[action]())
+      .catch(() => {
+        /* a destroyed injector (tests, teardown): there is no channel to start or stop */
+      })
+  }
+
+  private _startSessionTimer(): void {
+    this._stopSessionTimer()
+    this._live('start')
+    this._sessionTimer = setInterval(() => this._checkSession(), SESSION_CHECK_INTERVAL_MS)
+    document.addEventListener('visibilitychange', this._onVisible)
+  }
+
+  private _stopSessionTimer(): void {
+    if (this._sessionTimer !== null) {
+      clearInterval(this._sessionTimer)
+      this._sessionTimer = null
+    }
+    document.removeEventListener('visibilitychange', this._onVisible)
+  }
+
+  private _stopRefreshTimer(endLive = true): void {
+    if (endLive) this._live('stop')
+    this._stopSessionTimer()
     if (this._refreshTimer !== null) {
       clearInterval(this._refreshTimer)
       this._refreshTimer = null
@@ -433,20 +506,8 @@ export class UserService {
         this.logging.info({ event: 'auth.signup', message: 'Signup success', context: { userId: user._id } })
       }),
       map(({ user }) => user),
-      catchError((err: HttpErrorResponse) => {
-        const body = err.error?.error
-        if (body === 'USERNAME_TAKEN') return throwError(() => new Error('USERNAME_TAKEN'))
-        if (body === 'EMAIL_TAKEN') return throwError(() => new Error('EMAIL_TAKEN'))
-        if (body === 'INVALID_USERNAME') return throwError(() => new Error('INVALID_USERNAME'))
-        if (body === 'INVALID_EMAIL') return throwError(() => new Error('INVALID_EMAIL'))
-        if (body === 'BUSINESS_NAME_REQUIRED') return throwError(() => new Error('BUSINESS_NAME_REQUIRED'))
-        if (body === 'BUSINESS_NAME_TOO_LONG') return throwError(() => new Error('BUSINESS_NAME_TOO_LONG'))
-        if (body === 'INVALID_BUSINESS_KIND') return throwError(() => new Error('INVALID_BUSINESS_KIND'))
-        if (body === 'TERMS_NOT_ACCEPTED') return throwError(() => new Error('TERMS_NOT_ACCEPTED'))
-        // Anything unrecognized (DB_UNAVAILABLE, network failure, etc.) is a real server
-        // problem — never assume it means the username is taken.
-        return throwError(() => new Error('SERVER_ERROR'))
-      })
+      // Plan 870: the server's code and details travel on (an AuthError); the screen turns them into a message.
+      catchError((err: unknown) => throwError(() => AuthError.from(err)))
     )
   }
 
@@ -477,19 +538,8 @@ export class UserService {
         this._reloadDataServices()
       }),
       map(({ user }) => user),
-      catchError((err: HttpErrorResponse) => {
-        const code = err.error?.error
-        if (err.status === 403 && code === 'NO_BUSINESS') return throwError(() => new Error('NO_BUSINESS'))
-        if (err.status === 403 && code === 'USER_REMOVED') return throwError(() => new Error('USER_REMOVED'))
-        if (err.status === 423) return throwError(() => new Error('ACCOUNT_LOCKED'))
-        if (err.status === 429) return throwError(() => new Error('RATE_LIMITED'))
-        if (err.error?.error === 'USER_NOT_FOUND' || err.status === 401) {
-          return throwError(() => new Error('USER_NOT_FOUND'))
-        }
-        // Anything unrecognized (DB_UNAVAILABLE, network failure, etc.) is a real server
-        // problem — never assume it means invalid credentials.
-        return throwError(() => new Error('SERVER_ERROR'))
-      })
+      // Plan 870: the code (INVALID_CREDENTIALS, ACCOUNT_LOCKED + retryAt, ...) travels on whole.
+      catchError((err: unknown) => throwError(() => AuthError.from(err)))
     )
   }
 
@@ -510,7 +560,8 @@ export class UserService {
         this._reloadDataServices()
         this.logging.info({ event: 'auth.invite_accepted', message: 'Invite accepted', context: { userId: user._id } })
       }),
-      map(({ user }) => user)
+      map(({ user }) => user),
+      catchError((err: unknown) => throwError(() => AuthError.from(err)))
     )
   }
 

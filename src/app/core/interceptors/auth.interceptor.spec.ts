@@ -17,13 +17,18 @@ describe('authInterceptor — concurrent 401 refresh gate', () => {
   let refreshCalls: number
   let logoutCalls: number
   let storedToken: string | null
+  let reasons: unknown[]
 
   beforeEach(() => {
     refreshCalls = 0
     logoutCalls = 0
     storedToken = 'old'
+    reasons = []
     refresh$ = new Subject<{ token: string }>()
     const userService = {
+      setSignOutReason: (e: unknown) => {
+        reasons.push(e)
+      },
       getToken: () => storedToken,
       storeToken: (t: string) => {
         storedToken = t
@@ -90,6 +95,35 @@ describe('authInterceptor — concurrent 401 refresh gate', () => {
     refresh$.error(new HttpErrorResponse({ status: 401 }))
     expect(errors).toEqual(jasmine.arrayWithExactContents([401, 401]))
     expect(logoutCalls).toBe(1)
+  })
+
+  it('plan 870: the refresh answer that ended the session is kept as the signed-out reason, once', () => {
+    http.get('/a').subscribe({ error: () => undefined })
+    backend.expectOne('/a').flush(null, unauthorized)
+    const ended = new HttpErrorResponse({ status: 401, error: { error: 'SESSION_ENDED' } })
+    refresh$.error(ended)
+    expect(reasons).toEqual([ended])
+  })
+
+  it('plan 870: a 401 from the refresh call itself keeps its answer as the reason', () => {
+    http.post('/api/v1/auth/refresh', {}).subscribe({ error: () => undefined })
+    backend
+      .expectOne((r) => r.url.includes('/auth/refresh'))
+      .flush({ error: 'USER_REMOVED' }, { status: 401, statusText: 'Unauthorized' })
+    expect(logoutCalls).toBe(1)
+    expect((reasons[0] as HttpErrorResponse).error).toEqual({ error: 'USER_REMOVED' })
+  })
+
+  it('plan 871: a 401 SESSION_ENDED from any request refreshes once, then the refresh answer signs out with the reason', () => {
+    http.get('/api/v1/auth/session').subscribe({ error: () => undefined })
+    backend
+      .expectOne('/api/v1/auth/session')
+      .flush({ error: 'SESSION_ENDED' }, { status: 401, statusText: 'Unauthorized' })
+    expect(refreshCalls).toBe(1)
+    const removed = new HttpErrorResponse({ status: 401, error: { error: 'USER_REMOVED' } })
+    refresh$.error(removed)
+    expect(logoutCalls).toBe(1)
+    expect(reasons).toEqual([removed])
   })
 
   it('does not sign out when the refresh gets no answer (status 0) or answers 503', () => {

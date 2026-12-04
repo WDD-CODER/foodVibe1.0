@@ -1,8 +1,9 @@
 import { inject, Injectable } from '@angular/core'
-import { HttpClient, HttpErrorResponse } from '@angular/common/http'
 import { firstValueFrom } from 'rxjs'
+import { HttpClient } from '@angular/common/http'
 import { environment } from '../../../environments/environment'
 import { hashPassword } from '../utils/auth-crypto'
+import { AuthError } from '../utils/auth-messages.util'
 import { API } from './http-storage.adapter'
 
 /** Plan 790: the two public calls of the password reset (plan 789 routes). Opens no session. */
@@ -18,7 +19,8 @@ export class PasswordResetService {
         this.http.post<unknown>(`${this.authBase}${API.auth('forgot-password')}`, { email: email.trim() })
       )
     } catch (err) {
-      throw new Error(err instanceof HttpErrorResponse && err.status === 429 ? 'RATE_LIMITED' : 'SERVER_ERROR')
+      // Plan 870: the code and the rate-limit wait travel on (an AuthError).
+      throw AuthError.from(err)
     }
   }
 
@@ -30,14 +32,7 @@ export class PasswordResetService {
         this.http.post<unknown>(`${this.authBase}${API.auth('reset-password')}`, { token, password })
       )
     } catch (err) {
-      if (err instanceof HttpErrorResponse) {
-        if (err.status === 429) throw new Error('RATE_LIMITED')
-        if (err.status === 400) {
-          const code = (err.error as { error?: string } | null)?.error
-          throw new Error(code === 'RESET_LINK_INVALID' ? 'RESET_LINK_INVALID' : 'INVALID_PASSWORD_FORMAT')
-        }
-      }
-      throw new Error('SERVER_ERROR')
+      throw AuthError.from(err)
     }
   }
 }

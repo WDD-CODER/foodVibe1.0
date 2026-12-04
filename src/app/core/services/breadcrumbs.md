@@ -17,6 +17,7 @@ Singleton services for data, state, modals, HTTP concerns, logging, export, and 
 | `invoice-data.service.ts` | Saved invoices, read-only list; `openFile(fileId)` opens the stored file in a new tab | InvoiceDataService |
 | `venue-data.service.ts` | Venue CRUD; `reverseGeocode(lat, lng)` → street address or null (plan 373) | VenueDataService |
 | `kitchen-state.service.ts` | Central state for kitchen flows; save/delete methods return Promises | KitchenStateService |
+| `live.service.ts` | One Server-Sent Events channel per signed-in tab; routes notices to the data services (`onRemoteChange`) and `session-ended` to sign-out (plan 872) | LiveService |
 | `password-reset.service.ts` | The two public password-reset calls: `requestLink(email)`, `setNewPassword(token, plain)` (hashes in the browser; plan 790) | PasswordResetService |
 | `return-to.service.ts` | Safe `returnUrl` reader and the pending line kept while the person adds something elsewhere | ReturnToService, ReturnToPending |
 | `metadata-registry.service.ts` | Categories, allergens, units registry | MetadataRegistryService |

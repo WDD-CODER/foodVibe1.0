@@ -102,6 +102,21 @@ describe('POST /team/invites', () => {
     expect(res.body).toEqual({ error: 'TOO_MANY_INVITES' })
   })
 
+  it('answers the join link to the owner (the same link as the mail) and never lists it', async () => {
+    const res = await invite()
+    expect(res.body.link).toBe(`http://localhost:4200/join/${tokenOfLastMail()}`)
+    const list = await request(app).get(INVITES).set(asOwner())
+    expect(JSON.stringify(list.body)).not.toContain('/join/')
+  })
+
+  it('answers emailSent false (with the link) when the mail was skipped', async () => {
+    sendSpy.mockResolvedValue({ ok: true, skipped: true })
+    const res = await invite()
+    expect(res.status).toBe(201)
+    expect(res.body.emailSent).toBe(false)
+    expect(res.body.link).toMatch(/\/join\/[A-Za-z0-9_-]{32}$/)
+  })
+
   it('keeps the invite and answers emailSent false when the mail fails', async () => {
     sendSpy.mockResolvedValue({ ok: false, error: 'MAIL_NOT_CONFIGURED' })
     const res = await invite()
@@ -132,6 +147,7 @@ describe('GET, resend and cancel', () => {
     expect(res.status).toBe(200)
     expect(sendSpy).toHaveBeenCalledTimes(2)
     const newToken = tokenOfLastMail()
+    expect(res.body).toMatchObject({ emailSent: true, link: `http://localhost:4200/join/${newToken}` })
     expect(newToken).not.toBe(oldToken)
     expect((await accept(oldToken)).status).toBe(404)
     expect((await accept(newToken)).status).toBe(201)
@@ -165,12 +181,12 @@ describe('GET, resend and cancel', () => {
 })
 
 describe('invite preview and accept', () => {
-  it('previews the business name and email only, and 404s for a bad or unknown token', async () => {
+  it('previews the business name, email and inviting owner only, and 404s for a bad or unknown token', async () => {
     await invite('cook@x.com')
     const token = tokenOfLastMail()
     const res = await request(app).get(`/api/v1/auth/invite/${token}`)
     expect(res.status).toBe(200)
-    expect(res.body).toEqual({ businessName: 'business 1', email: 'cook@x.com' })
+    expect(res.body).toEqual({ businessName: 'business 1', email: 'cook@x.com', ownerName: 'owner1' })
     expect((await request(app).get('/api/v1/auth/invite/short')).body).toEqual({ error: 'INVITE_INVALID' })
     expect((await request(app).get(`/api/v1/auth/invite/${'a'.repeat(32)}`)).status).toBe(404)
   })

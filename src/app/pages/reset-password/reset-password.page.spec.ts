@@ -2,6 +2,8 @@ import { TestBed } from '@angular/core/testing'
 import { LucideAngularModule } from 'lucide-angular'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
 import { ResetPasswordPage } from './reset-password.page'
+import { AuthError } from 'src/app/core/utils/auth-messages.util'
+import { forgotRequested_ } from 'src/app/core/components/auth-modal/forgot-request'
 import { PasswordResetService } from '@services/password-reset.service'
 import { AuthModalService } from '@services/auth-modal.service'
 import { TranslationService } from '@services/translation.service'
@@ -12,7 +14,7 @@ type Internals = {
   onSubmit: () => Promise<void>
   isDone_: () => boolean
   isLinkInvalid_: () => boolean
-  formErrorKey_: () => string | null
+  formMessage_: () => { key: string; params: Record<string, string | number> } | null
   passwordErrorKey_: () => string | null
   confirmErrorKey_: () => string | null
 }
@@ -70,16 +72,43 @@ describe('ResetPasswordPage', () => {
     const { c } = setup('#token=abc', { setNewPassword })
     c.password = 'Password1'
     c.confirmPassword = 'Password1'
-    setNewPassword.and.rejectWith(new Error('RATE_LIMITED'))
+    setNewPassword.and.rejectWith(new AuthError('RATE_LIMITED', 429, undefined, undefined, 9))
     await c.onSubmit()
-    expect(c.formErrorKey_()).toBe('rate_limited')
+    expect(c.formMessage_()).toEqual({ key: 'auth_msg_rate_limited', params: { minutes: 9 } })
     expect(c.password).toBe('Password1')
-    setNewPassword.and.rejectWith(new Error('SERVER_ERROR'))
+    setNewPassword.and.rejectWith(new AuthError('SERVER_DOWN', 500))
     await c.onSubmit()
-    expect(c.formErrorKey_()).toBe('server_error')
-    setNewPassword.and.rejectWith(new Error('RESET_LINK_INVALID'))
+    expect(c.formMessage_()?.key).toBe('auth_msg_server_down')
+    setNewPassword.and.rejectWith(new AuthError('RESET_LINK_INVALID', 400))
     await c.onSubmit()
     expect(c.isLinkInvalid_()).toBeTrue()
+  })
+
+  it('plan 870: an old link offers a new one, which opens the sign-in window on its forgot view', () => {
+    const { c, fixture } = setup('', {})
+    fixture.detectChanges()
+    const button = (fixture.nativeElement as HTMLElement).querySelector(
+      '[data-testid="reset-new-link"]'
+    ) as HTMLButtonElement
+    expect(button.textContent?.trim()).toBe('auth_action_new_link')
+    const open = spyOn(TestBed.inject(AuthModalService), 'open')
+    forgotRequested_.set(false)
+    button.click()
+    expect(open).toHaveBeenCalledWith('sign-in')
+    expect(forgotRequested_()).toBeTrue()
+    forgotRequested_.set(false)
+    expect(c.isLinkInvalid_()).toBeTrue()
+  })
+
+  it('plan 873: every state sits in the auth card; an old link shows the error look with the alert icon', () => {
+    const { fixture } = setup('', {})
+    fixture.detectChanges()
+    const host = fixture.nativeElement as HTMLElement
+    expect(host.querySelector('[data-testid="auth-card"]')).not.toBeNull()
+    expect(host.querySelector('[data-testid="auth-brand"]')).not.toBeNull()
+    const error = host.querySelector('[data-testid="reset-invalid"]')
+    expect(error?.textContent).toContain('auth_msg_reset_link_invalid')
+    expect(error?.querySelector('lucide-icon')).not.toBeNull()
   })
 
   it('opens the sign-in modal from the back button', () => {

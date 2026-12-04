@@ -1,5 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
+import { HttpErrorResponse } from '@angular/common/http'
 import { provideRouter } from '@angular/router'
+import { AuthError } from '../../utils/auth-messages.util'
 import { of, throwError } from 'rxjs'
 import { LucideAngularModule } from 'lucide-angular'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
@@ -28,7 +30,13 @@ describe('AuthModalComponent (business name and block messages)', () => {
   let userService: jasmine.SpyObj<UserService>
 
   beforeEach(async () => {
-    userService = jasmine.createSpyObj<UserService>('UserService', ['signup', 'login', 'loginAsGuestBackend'])
+    userService = jasmine.createSpyObj<UserService>('UserService', [
+      'signup',
+      'login',
+      'loginAsGuestBackend',
+      'consumeSignOutReason'
+    ])
+    userService.consumeSignOutReason.and.returnValue(null)
     await TestBed.configureTestingModule({
       imports: [AuthModalComponent, LucideAngularModule.pick(TEST_LUCIDE_ICONS)],
       providers: [
@@ -38,7 +46,14 @@ describe('AuthModalComponent (business name and block messages)', () => {
         { provide: PasswordResetService, useValue: {} },
         {
           provide: TranslationService,
-          useValue: { translate: (k: string) => (k === 'business_name_default' ? 'Biz of {{name}}' : k) }
+          useValue: {
+            translate: (k: string) =>
+              k === 'business_name_default'
+                ? 'Biz of {{name}}'
+                : k === 'auth_msg_locked'
+                  ? 'locked {time} {minutes}'
+                  : k
+          }
         }
       ]
     }).compileComponents()
@@ -200,6 +215,86 @@ describe('AuthModalComponent (business name and block messages)', () => {
     expect(signInWith('USER_REMOVED')).toBe('user_removed')
   })
 
+  describe('plan 870: one message per case, with its button', () => {
+    type Msgs = Internals & { runAction: (a: string) => void; isForgot_: () => boolean }
+    const host = (): HTMLElement => fixture.nativeElement as HTMLElement
+    const message = (): string => host().querySelector('[data-testid="auth-message"]')?.textContent?.trim() ?? ''
+    const actionButton = (): HTMLButtonElement | null =>
+      host().querySelector('[data-testid="auth-action"]') as HTMLButtonElement | null
+    const failSignIn = (error: unknown): void => {
+      TestBed.inject(AuthModalService).mode.set('sign-in')
+      userService.login.and.returnValue(throwError(() => error))
+      c.name = 'neo'
+      c.password = 'Password1'
+      c.onSubmit()
+      fixture.detectChanges()
+    }
+    const httpError = (status: number, error: object) => new HttpErrorResponse({ status, error })
+
+    it('a wrong name or password gives one message (no tries count) with forgot password', () => {
+      failSignIn(httpError(401, { error: 'INVALID_CREDENTIALS' }))
+      expect(message()).toBe('auth_msg_invalid_credentials')
+      expect(actionButton()?.textContent?.trim()).toBe('forgot_password')
+    })
+
+    it('a locked account says until when and offers forgot password', () => {
+      const retryAt = Date.now() + 10 * 60_000
+      failSignIn(httpError(423, { error: 'ACCOUNT_LOCKED', retryAt }))
+      expect(message()).toMatch(/^locked \d\d:\d\d 10$/)
+      expect(actionButton()?.textContent?.trim()).toBe('forgot_password')
+      actionButton()!.click()
+      fixture.detectChanges()
+      expect((fixture.componentInstance as unknown as Msgs).isForgot_()).toBeTrue()
+    })
+
+    it('offline says so and the retry button sends the sign-in again', () => {
+      failSignIn(new HttpErrorResponse({ status: 0 }))
+      expect(message()).toBe('auth_msg_no_connection')
+      expect(actionButton()?.textContent?.trim()).toBe('auth_action_retry')
+      userService.login.calls.reset()
+      userService.login.and.returnValue(of({ _id: 'u', name: 'neo', email: '' }))
+      actionButton()!.click()
+      expect(userService.login).toHaveBeenCalledTimes(1)
+    })
+
+    it('a taken name offers sign in instead and keeps the name', () => {
+      userService.signup.and.returnValue(throwError(() => httpError(409, { error: 'USERNAME_TAKEN' })))
+      c.onSubmit()
+      fixture.detectChanges()
+      expect(actionButton()?.textContent?.trim()).toBe('auth_action_sign_in_instead')
+      actionButton()!.click()
+      fixture.detectChanges()
+      expect(TestBed.inject(AuthModalService).mode()).toBe('sign-in')
+      expect(c.name).toBe('neo')
+    })
+
+    it('a taken email offers forgot password', () => {
+      userService.signup.and.returnValue(throwError(() => httpError(409, { error: 'EMAIL_TAKEN' })))
+      c.onSubmit()
+      fixture.detectChanges()
+      expect(c.errorKey()).toBe('email_taken')
+      expect(actionButton()?.textContent?.trim()).toBe('forgot_password')
+    })
+
+    it('the signed-out reason shows once when the window opens, then is gone', () => {
+      const modal = TestBed.inject(AuthModalService)
+      const win = fixture.componentInstance as unknown as { onClose: () => void }
+      win.onClose()
+      fixture.detectChanges()
+      userService.consumeSignOutReason.calls.reset()
+      userService.consumeSignOutReason.and.returnValues('SESSION_ENDED', null)
+      modal.open('sign-in')
+      fixture.detectChanges()
+      expect(c.errorKey()).toBe('auth_msg_signed_out_everywhere')
+      expect(userService.consumeSignOutReason).toHaveBeenCalledTimes(1)
+      win.onClose()
+      fixture.detectChanges()
+      modal.open('sign-in')
+      fixture.detectChanges()
+      expect(c.errorKey()).toBeNull()
+    })
+  })
+
   it('opens with the mark, the name and the heading for each mode', () => {
     const brand = (): HTMLElement =>
       (fixture.nativeElement as HTMLElement).ownerDocument.querySelector('[data-testid="auth-brand"]') as HTMLElement
@@ -249,14 +344,14 @@ describe('AuthModalComponent (business name and block messages)', () => {
       ).toContain('forgot_password_sent')
     })
 
-    it('maps a 429 to rate_limited and another failure to server_error', async () => {
+    it('maps a 429 to the rate-limit message and a server fault to the server-down message', async () => {
       f.email = 'a@b.co'
-      reset.requestLink.and.rejectWith(new Error('RATE_LIMITED'))
+      reset.requestLink.and.rejectWith(new AuthError('RATE_LIMITED', 429, undefined, undefined, 7))
       await f.onForgotSubmit()
-      expect(f.errorKey()).toBe('rate_limited')
-      reset.requestLink.and.rejectWith(new Error('SERVER_ERROR'))
+      expect(f.errorKey()).toBe('auth_msg_rate_limited')
+      reset.requestLink.and.rejectWith(new AuthError('SERVER_DOWN', 500))
       await f.onForgotSubmit()
-      expect(f.errorKey()).toBe('server_error')
+      expect(f.errorKey()).toBe('auth_msg_server_down')
     })
 
     it('back to sign-in returns to the normal form', () => {

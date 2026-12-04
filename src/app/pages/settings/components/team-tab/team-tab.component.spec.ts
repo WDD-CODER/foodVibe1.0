@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { signal } from '@angular/core'
-import { KeyRound, LucideAngularModule, Send } from 'lucide-angular'
+import { Copy, KeyRound, LucideAngularModule, Send } from 'lucide-angular'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
 import { ConfirmModalService } from '@services/confirm-modal.service'
 import { TranslationService } from '@services/translation.service'
@@ -26,6 +26,7 @@ describe('TeamTabComponent', () => {
   let team: jasmine.SpyObj<TeamService> & {
     teamList_: ReturnType<typeof signal<TeamMember[]>>
     invites_: ReturnType<typeof signal<TeamInvite[]>>
+    links_: ReturnType<typeof signal<Record<string, string>>>
   }
   let confirm: jasmine.SpyObj<ConfirmModalService>
 
@@ -39,13 +40,16 @@ describe('TeamTabComponent', () => {
         'loadInvites',
         'inviteStaff',
         'resendInvite',
-        'cancelInvite'
+        'cancelInvite',
+        'copyInviteLink'
       ]),
       {
         teamList_: signal<TeamMember[]>(TEAM),
-        invites_: signal<TeamInvite[]>([])
+        invites_: signal<TeamInvite[]>([]),
+        links_: signal<Record<string, string>>({})
       }
     )
+    team.copyInviteLink.and.resolveTo()
     team.loadTeam.and.resolveTo()
     team.loadInvites.and.resolveTo(true)
     team.inviteStaff.and.resolveTo({ ok: true })
@@ -57,7 +61,7 @@ describe('TeamTabComponent', () => {
     confirm = jasmine.createSpyObj<ConfirmModalService>('ConfirmModalService', ['open'])
     confirm.open.and.resolveTo(true)
     TestBed.configureTestingModule({
-      imports: [TeamTabComponent, LucideAngularModule.pick({ ...TEST_LUCIDE_ICONS, KeyRound, Send })],
+      imports: [TeamTabComponent, LucideAngularModule.pick({ ...TEST_LUCIDE_ICONS, KeyRound, Send, Copy })],
       providers: [
         { provide: TeamService, useValue: team },
         { provide: ConfirmModalService, useValue: confirm },
@@ -117,36 +121,6 @@ describe('TeamTabComponent', () => {
     expect(team.removeStaff).not.toHaveBeenCalled()
   })
 
-  it('a too short username shows the sign-up error key and sends nothing', async () => {
-    const cmp = fixture.componentInstance
-    cmp['name_'].set('ab')
-    cmp['password_'].set('abcdefg1')
-    await cmp.addMember()
-    expect(cmp['errorKey_']()).toBe('username_too_short')
-    expect(team.addStaff).not.toHaveBeenCalled()
-  })
-
-  it('a valid username and password are sent and the form closes', async () => {
-    const cmp = fixture.componentInstance
-    cmp.openForm()
-    cmp['name_'].set('cook2')
-    cmp['password_'].set('abcdefg1')
-    await cmp.addMember()
-    expect(team.addStaff).toHaveBeenCalledWith('cook2', 'abcdefg1')
-    expect(cmp['isFormOpen_']()).toBeFalse()
-  })
-
-  it('a taken username keeps the form open with the error', async () => {
-    team.addStaff.and.resolveTo({ ok: false, errorKey: 'username_taken' })
-    const cmp = fixture.componentInstance
-    cmp.openForm()
-    cmp['name_'].set('cook1')
-    cmp['password_'].set('abcdefg1')
-    await cmp.addMember()
-    expect(cmp['errorKey_']()).toBe('username_taken')
-    expect(cmp['isFormOpen_']()).toBeTrue()
-  })
-
   it('the tab fills the narrow settings page and sets no width limit of its own (plan 707)', () => {
     const host = fixture.nativeElement as HTMLElement
     host.style.display = 'block'
@@ -190,38 +164,27 @@ describe('TeamTabComponent', () => {
     expect(cmp['resetId_']()).toBeNull()
   })
 
-  it('plan 791: loads the invites; the invite button opens the email form and the add-without-email button the old one', () => {
+  it('plan 873: the invite and add buttons open popups (shell dialogs), one at a time; the old inline panels are gone', () => {
     expect(team.loadInvites).toHaveBeenCalled()
+    expect(el().querySelector('.team-form.c-glass-panel')).toBeNull()
     ;(el().querySelector('[data-testid="team-invite-open"]') as HTMLButtonElement).click()
     fixture.detectChanges()
-    expect(el().querySelector('[data-testid="team-invite-form"]')).not.toBeNull()
+    expect(el().querySelector('app-team-invite-modal [role="dialog"]')).not.toBeNull()
+    expect(el().querySelector('app-team-add-modal')).toBeNull()
+  })
+
+  it('plan 873: the add button opens its popup, and the popup closing (cancel, Escape) removes it', () => {
     ;(el().querySelector('[data-testid="team-add-open"]') as HTMLButtonElement).click()
     fixture.detectChanges()
-    expect(el().querySelector('[data-testid="team-add-form"]')).not.toBeNull()
-    expect(el().querySelector('[data-testid="team-invite-form"]')).toBeNull()
-  })
-
-  it('plan 791: a bad email shows its error and sends nothing; a good one is sent and the form closes', async () => {
-    const cmp = fixture.componentInstance
-    cmp.openInvite()
-    cmp['inviteEmail_'].set('nope')
-    await cmp.sendInvite()
-    expect(cmp['inviteErrorKey_']()).toBe('email_invalid')
-    expect(team.inviteStaff).not.toHaveBeenCalled()
-    cmp['inviteEmail_'].set('cook@x.com')
-    await cmp.sendInvite()
-    expect(team.inviteStaff).toHaveBeenCalledWith('cook@x.com')
-    expect(cmp['isInviteOpen_']()).toBeFalse()
-  })
-
-  it('plan 791: a refused invite keeps the form open with the server key', async () => {
-    team.inviteStaff.and.resolveTo({ ok: false, errorKey: 'team_invite_email_taken' })
-    const cmp = fixture.componentInstance
-    cmp.openInvite()
-    cmp['inviteEmail_'].set('cook@x.com')
-    await cmp.sendInvite()
-    expect(cmp['inviteErrorKey_']()).toBe('team_invite_email_taken')
-    expect(cmp['isInviteOpen_']()).toBeTrue()
+    expect(el().querySelector('app-team-add-modal [role="dialog"]')).not.toBeNull()
+    ;(el().querySelector('[data-testid="team-add-cancel-btn"]') as HTMLButtonElement).click()
+    fixture.detectChanges()
+    expect(el().querySelector('app-team-add-modal')).toBeNull()
+    fixture.componentInstance.openInvite()
+    fixture.detectChanges()
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
+    fixture.detectChanges()
+    expect(el().querySelector('app-team-invite-modal')).toBeNull()
   })
 
   it('plan 791: invite rows show the email and chip with icon buttons; the empty state hides with only invites', () => {
@@ -240,6 +203,16 @@ describe('TeamTabComponent', () => {
     expect(rows[0].querySelector('[data-testid="team-invite-cancel"]')?.getAttribute('aria-label')).toBe(
       'team_invite_cancel'
     )
+  })
+
+  it('plan 871: the copy-link button shows only for an invite with a link from this visit and copies it', () => {
+    team.invites_.set([INVITE, { ...INVITE, _id: 'i2', email: 'old@x.com' }])
+    team.links_.set({ i1: 'https://app/join/tok' })
+    fixture.detectChanges()
+    const rows = el().querySelectorAll('[data-testid="team-invite-row"]')
+    expect(rows[1].querySelector('[data-testid="team-invite-copy-link"]')).toBeNull()
+    ;(rows[0].querySelector('[data-testid="team-invite-copy-link"]') as HTMLButtonElement).click()
+    expect(team.copyInviteLink).toHaveBeenCalledWith('i1')
   })
 
   it('plan 791: resend calls the service; cancel asks first and does nothing on no', async () => {

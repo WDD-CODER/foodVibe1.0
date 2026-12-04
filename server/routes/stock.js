@@ -4,6 +4,7 @@
  * this router computes `baseQuantity` on the server and moves a count from draft to final, one way.
  */
 const { Router } = require('express')
+const { publishAfterWrite } = require('../services/live-bus')
 const mongoose = require('mongoose')
 const { verifyToken } = require('../middleware/auth')
 const { checkStoredDoc } = require('../middleware/validate')
@@ -21,6 +22,12 @@ const { stockCountInputSchema } = require('../generated/schemas/stock/stock-coun
 
 const TYPE = 'stockCounts'
 const router = Router()
+
+// Plan 872: a notice after each count write (ids only).
+router.use(publishAfterWrite((path, req, body) => {
+  const id = path.split('/').filter(Boolean)[1]
+  return { entity: 'stockCounts', ids: id ? [id] : [body?._id], kind: id ? 'update' : 'create' }
+}))
 const NOT_FOUND = { error: 'Count not found' }
 const DAY = 24 * 3_600_000
 

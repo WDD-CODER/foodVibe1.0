@@ -40,8 +40,8 @@
                 [class.c-input--invalid]="errorKey() === 'email_required' || errorKey() === 'email_invalid'"
                 [attr.aria-invalid]="errorKey() === 'email_required' || errorKey() === 'email_invalid' ? true : null"
               />
-              @if (errorKey(); as key) {
-                <p class="auth-error">{{ key | translatePipe }}</p>
+              @if (errorKey()) {
+                <p class="auth-error" data-testid="auth-message">{{ errorText() }}</p>
               }
             </div>
           </div>
@@ -95,19 +95,23 @@
               "
             />
             @if (
-              errorKey() === 'user_not_found' ||
+              isServerMessage_() ||
               errorKey() === 'name_required' ||
               errorKey() === 'username_taken' ||
               errorKey() === 'username_too_short' ||
               errorKey() === 'username_too_long' ||
               errorKey() === 'username_invalid_chars' ||
-              errorKey() === 'account_locked' ||
               errorKey() === 'no_business' ||
               errorKey() === 'user_removed' ||
               errorKey() === 'rate_limited' ||
               errorKey() === 'server_error'
             ) {
-              <p class="auth-error">{{ errorKey()! | translatePipe }}</p>
+              <p class="auth-error" role="alert" data-testid="auth-message">{{ errorText() }}</p>
+              @if (errorAction_(); as action) {
+                <button type="button" class="auth-terms__link" data-testid="auth-action" (click)="runAction(action)">
+                  {{ actionLabelKey(action) | translatePipe }}
+                </button>
+              }
             }
           </div>
 
@@ -182,6 +186,11 @@
               />
               @if (errorKey() === 'email_required' || errorKey() === 'email_invalid' || errorKey() === 'email_taken') {
                 <p class="auth-error">{{ errorKey()! | translatePipe }}</p>
+                @if (errorAction_(); as action) {
+                  <button type="button" class="auth-terms__link" data-testid="auth-action" (click)="runAction(action)">
+                    {{ actionLabelKey(action) | translatePipe }}
+                  </button>
+                }
               }
             </div>
           }
