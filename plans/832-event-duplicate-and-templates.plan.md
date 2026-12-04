@@ -75,6 +75,8 @@ src/app/shared/breadcrumbs.md
 docs/brain/component-families.md
 docs/brain/inventory.md
 e2e/ui/**
+server/test/modules-schema.test.js
+server/test/restaurant-schema.test.js
 ```
 
 ## Read Scope
