@@ -84,9 +84,18 @@ append the path to the scope block above and retry.
 
 ## Reuse Check
 
-- `isUnitRecognised` (in the shared unit rule file) — family: taxonomy — rung: 3 — why: extends the one unit rule in `shared/schemas/units/to-base.ts` that browser and server already share.
+- `isUnitRecognised` — family: taxonomy — rung: 3 — why: extends the one unit rule in `shared/schemas/units/to-base.ts` that browser and server already share.
 - `data-quality.util.ts` (pure report builder) — family: helpers — rung: 3 — why: one spec-covered util beside the other `core/utils` files; it reuses `RecipeCostService.findMissing`, not a second scan.
 - `DataQualityComponent` (screen) — family: empty-state — rung: 1 — why: a report page built from `app-page-header`, `app-empty-state` and `app-loader` as they are; no new engine class.
+- `.dq-page` — page-local layout class of the screen — family: empty-state — rung: 1 — why: plain page column; no family has a twin.
+- `.dq-summary` — page-local text class — family: empty-state — rung: 1 — why: the summary line of this one report.
+- `.dq-group` — page-local box class — family: empty-state — rung: 1 — why: one group block of the report.
+- `.dq-group-title` — page-local heading class — family: empty-state — rung: 1 — why: the group heading with its tooltip hint.
+- `.dq-list` — page-local list class — family: empty-state — rung: 1 — why: the plain list of a group's rows.
+- `.dq-row` — page-local row class — family: empty-state — rung: 1 — why: one report row.
+- `.dq-link` — page-local link class — family: empty-state — rung: 1 — why: the row link to the fixing page.
+- `.dq-unit` — page-local text class — family: empty-state — rung: 1 — why: the unrecognised unit shown on a row.
+- `.dq-used-in` — page-local text class — family: empty-state — rung: 1 — why: the "used in" note on a row.
 - Badge change — family: cost-badge — rung: 3 — why: one more kind in the existing `app-partial-cost-badge`, not a second badge.
 
 ## Adopt Check

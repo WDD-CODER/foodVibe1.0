@@ -1,7 +1,8 @@
 .dq-page {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 1.25rem;
+  padding-block-end: 1rem;
 }
 
 .dq-summary {
@@ -19,13 +20,14 @@
   align-items: center;
   gap: 0.5rem;
   margin-block: 0 0.5rem;
-  font-size: 1rem;
+  font-size: var(--fs-md);
 }
 
 .dq-list {
-  list-style: none;
   margin: 0;
   padding: 0;
+  list-style: none;
+  border-block-start: 1px solid var(--color-border, transparent);
 }
 
 .dq-row {
@@ -45,5 +47,5 @@
 .dq-unit,
 .dq-used-in {
   color: var(--c-text-muted, inherit);
-  font-size: 0.875rem;
+  font-size: var(--fs-base);
 }
