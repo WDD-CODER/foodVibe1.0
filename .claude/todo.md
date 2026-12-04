@@ -356,3 +356,532 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 
 - [ ] A1: Seed the QA user's own business with the demo data and the missing requests, inbox and notifications
 - [ ] A2: Let UI checks seed the QA data before they run and write down how specs should use it
+
+### Plan 824 — Link buttons lose their underline, request cards pack without gaps, and list names stay on one line on a phone
+
+- [ ] A1: Take the browser underline off every link that looks like a button
+- [ ] A2: Pack the request cards with no empty blocks
+- [ ] A3: Keep list names on one line with "…" and the full name in the tooltip
+
+### Plan 825 — A list's empty, error and loading message sits in the middle of the list, not in its first column
+
+- [ ] A1: Centre the empty, error and loading message across the whole list in the shared list frame
+
+### Plan 826 — Every list shows the centred loader inside its own body while its rows load
+
+- [ ] A1: Let the shared list frame show the centred loader while its rows load
+- [ ] A2: Pass the loading state from every list so its body is never empty while loading
+
+### Plan 827 — Unit correctness + data quality screen
+
+- [ ] A1: Add one shared check for "is this unit known"
+- [ ] A2: Stop recipe cost counting an unknown unit as 1
+- [ ] A3: Show "unit not recognised" in the partial-cost badge
+- [ ] A4: Build the data-quality report as one pure function
+- [ ] A5: Add the data-quality screen
+- [ ] A6: Route and entry point
+- [ ] A7: Add Hebrew texts and map entries
+- [ ] A8: Write the UI spec
+
+### Plan 833 — Event time and events calendar
+
+- [ ] A1: An event can store a start time and a serve time
+- [ ] A2: The editor shows the two times next to the date
+- [ ] A3: The calendar's date logic lives in one tested helper
+- [ ] A4: A page shows the month or week of events
+- [ ] A5: The calendar has a route and a tab chip
+- [ ] A6: Hebrew strings and the folder map
+- [ ] A7: Two browser checks
+
+### Plan 829 — Client price quote: document, share link, PDF, email
+
+- [ ] A1: One stored shape for a quote so the server can check what the browser sends
+- [ ] A2: A server-only collection with the right indexes and cleanup
+- [ ] A3: One service that checks a quote, numbers it and draws the document
+- [ ] A4: The chef's routes: create a version, list versions, send, mark sent, withdraw
+- [ ] A5: The client's page and PDF, public and safe
+- [ ] A6: A browser service for the quote calls
+- [ ] A7: The quote card on the event page
+- [ ] A8: Mount the card, add the words, record the pieces
+- [ ] A9: Two short browser checks
+
+### Plan 830 — Event profit with role-rate labour cost
+
+- [ ] A1: The shared shapes know labour lines, role rates and the new actual number
+- [ ] A2: The profit engine counts labour
+- [ ] A3: The closing result counts planned and actual labour
+- [ ] A4: The server counts labour the same way and treats it as money
+- [ ] A5: The owner keeps role rates in the business settings
+- [ ] A6: The chef adds role lines to an event and sees the profit move
+- [ ] A7: The closing dialog shows planned and actual labour
+- [ ] A8: All new texts are in the dictionary and the three UI specs pass
+
+### Plan 831 — Ad-hoc purchases and receipts on an event
+
+- [ ] A1: An event's closing can store additional purchases
+- [ ] A2: The server treats a purchase change as a money change
+- [ ] A3: The dashboard and the report count purchases as costs
+- [ ] A4: The server test proves the rules
+- [ ] A5: The closing figures include purchases
+- [ ] A6: The dialog lists and edits purchases
+- [ ] A7: The dialog shows the purchases section
+- [ ] A8: Dialog tests
+- [ ] A9: One browser check
+
+### Plan 832 — Event duplication that starts clean, and menu templates
+
+- [ ] A1: Store event templates in their own collection
+- [ ] A2: Prove the template store is safe on the server
+- [ ] A3: Write the one copy rule as pure functions
+- [ ] A4: Add the client model and data service for templates
+- [ ] A5: Make duplicate use the clean copy
+- [ ] A6: Build the one popup for duplicate, save-as-template and from-template
+- [ ] A7: Wire the events list
+- [ ] A8: Add the keys, the icon, the maps and the registry rows
+- [ ] A9: Write the two UI specs against the seeded QA account
+
+### Plan 828 — Event price with VAT, and a marker when the saved prices are out of date
+
+- [ ] A1: Make the pricing engine count VAT
+- [ ] A2: Let the saved event carry the gross income
+- [ ] A3: Fix specs that read the old revenue
+- [ ] A4: Show VAT in the price bar
+- [ ] A5: Mark out-of-date figures on the menu library list
+- [ ] A6: Add the Hebrew texts
+- [ ] A7: Write the UI spec
+
+### Plan 834 — Restaurant menu food-cost target, and a suggested price when an ingredient rises
+
+- [ ] A1: Give the dish cost service the target, the flag and the suggested price
+- [ ] A2: Flag over-target dishes on the restaurant menu
+- [ ] A3: Show the suggested price under the impact list
+- [ ] A4: Fill the suggestions when the import is saved
+- [ ] A5: Add the Hebrew texts
+
+### Plan 835 — Event payments and open balance
+
+- [ ] A1: Let an event store its payments
+- [ ] A2: Prove the server side
+- [ ] A3: Write the balance rule once as pure functions
+- [ ] A4: Make duplicating an event leave payments behind
+- [ ] A5: Build the payments panel
+- [ ] A6: Open the panel from the stage bar
+- [ ] A7: Offer the received money at closing
+- [ ] A8: Show the balance on the events list
+- [ ] A9: Add the keys and the registry rows
+- [ ] A10: Write the UI spec against the seeded QA account
+
+### Plan 836 — Shopping list for self-shopping: by aisle, tick as you go, add your own items
+
+- [ ] A1: Let an event hold shopping ticks and manual items
+- [ ] A2: Add the server door for shopping changes
+- [ ] A3: Add the client call
+- [ ] A4: Build the shopping rows in one pure function
+- [ ] A5: Build the shopping sheet
+- [ ] A6: Open the sheet from the supplier orders
+- [ ] A7: Add the Hebrew texts
+- [ ] A8: Register the new pieces
+- [ ] A9: One browser check
+
+### Plan 837 — Recipe fixes: no loops in the recipe builder, and the allergens in one line
+
+- [ ] A1: Add a check that finds a loop between recipes
+- [ ] A2: Refuse a looping pick in the ingredients table
+- [ ] A3: Pass the edited recipe's id and guard the save
+- [ ] A4: Let the allergen resolver work on a list of ingredient lines
+- [ ] A5: Show the rolled-up allergens in the builder
+- [ ] A6: Add the Hebrew texts and the map entry
+
+### Plan 838 — Guests' dietary needs on an event: allergies, vegetarian, vegan, kosher
+
+- [ ] A1: One stored shape for the guests' needs so server and browser agree
+- [ ] A2: A route that saves the whole list
+- [ ] A3: The route's tests
+- [ ] A4: The browser call
+- [ ] A5: The pure helpers
+- [ ] A6: The card on the event page
+- [ ] A7: Mount the card
+- [ ] A8: Print the needs on the prep sheets
+- [ ] A9: The words and one browser check
+
+### Plan 839 — Clean up half-built features
+
+- [ ] A1: Explain when an auto-tag is applied
+- [ ] A2: Show the hint on the auto-tag heading
+- [ ] A3: Say why the checklist is empty
+- [ ] A4: Component tests
+- [ ] A5: One browser check
+
+### Plan 840 — Support and feedback channel
+
+- [ ] A1: Define what a support report is, once for browser and server
+- [ ] A2: Add the support routes on the server
+- [ ] A3: Test the server side
+- [ ] A4: Add the browser service for reports
+- [ ] A5: Build the report dialog
+- [ ] A6: Put the button in the top bar
+- [ ] A7: Add the Hebrew texts
+- [ ] A8: Write the one browser check
+- [ ] A9: Update the maps and registries
+- [ ] A10: Run the checks and record them
+
+### Plan 841 — Setup from a menu photo: bulk recipe import with an approval queue
+
+- [ ] A1: Define the menu-reading request and answer shapes
+- [ ] A2: Add the menu-reading route
+- [ ] A3: Register the route and the usage feature
+- [ ] A4: Test the route against a faked model
+- [ ] A5: Add the client call
+- [ ] A6: Build the pure import helpers with specs
+- [ ] A7: Build the import page
+- [ ] A8: Add the route and the entry button
+- [ ] A9: Add the Hebrew texts, the folder maps and the registry lines
+
+### Plan 842 — The owner's usage report: what the business did in a period, so it can see it really uses the app
+
+- [ ] A1: Add the usage numbers of one business for a period
+- [ ] A2: Let the owner read the report and nobody else
+- [ ] A3: Test the report against a real test database
+- [ ] A4: Give the page a small service that reads the report for a period and keeps loading and error state
+- [ ] A5: Build the «שימוש» tab with period buttons, the numbers, the monthly list, the empty and error states and the CSV download
+- [ ] A6: Add the tab to Settings, owner only
+- [ ] A7: Add the Hebrew words and the maps
+- [ ] A8: Write the short browser check and run every check
+
+### Plan 843 — Packaging and price per supplier (and a carton price never overwrites a per-kg price)
+
+- [ ] A1: Let each supplier offer carry its pack and code
+- [ ] A2: Stop a carton price overwriting a per-kg price on import
+- [ ] A3: Add the pack maths to the supplier price helpers
+- [ ] A4: Show the pack fields under each supplier price
+- [ ] A5: Keep the packs on the product form
+- [ ] A6: Round supplier orders to whole packs
+- [ ] A7: Tell the owner a held import row will not be saved
+- [ ] A8: Add the texts and the UI spec
+
+### Plan 845 — Supplier orders are saved: a draft, a sent mark, and a warning when the menu changed after sending
+
+- [ ] A1: Add the saved order as a new kind of record the server validates
+- [ ] A2: Index orders by supplier and event so reopening the dialog is one cheap read
+- [ ] A3: Test the new record against a real test database
+- [ ] A4: Give the client the order type and a small service that lists, creates and updates orders
+- [ ] A5: Write the pure order logic and its tests
+- [ ] A6: Show status and "changed since sent" on each supplier card, and save on send
+- [ ] A7: Add the new on-screen texts
+
+### Plan 846 — Goods receiving against an order: what arrived, what was short, what is owed
+
+- [ ] A1: Define what a receipt is and how a line's outcome is worked out
+- [ ] A2: Mark the receipt's prices as money, register the collection and index it
+- [ ] A3: Build the receiving router
+- [ ] A4: Test the server door
+- [ ] A5: Add the browser's client
+- [ ] A6: Build the receiving page
+- [ ] A7: Open the page from the supplier card
+- [ ] A8: Add the Hebrew texts
+- [ ] A9: Register the new pieces
+- [ ] A10: One browser check
+
+### Plan 847 — Supplier terms in ordering: minimum order, next delivery day and "order by" date
+
+- [ ] A1: Compute a supplier's delivery and order-by dates in one pure file
+- [ ] A2: Check a card against the supplier's minimum
+- [ ] A3: Test the date and minimum rules
+- [ ] A4: Show the terms on each supplier card
+- [ ] A5: Draw the hints
+- [ ] A6: Test the sheet
+- [ ] A7: Add the Hebrew texts
+- [ ] A8: Register the new util
+- [ ] A9: One browser check
+
+### Plan 848 — Live prep sheets: save the sheet, tick it off with who and when, see the day across events
+
+- [ ] A1: Define the saved prep sheet and register its collection
+- [ ] A2: Let members save, read, tick and delete sheets
+- [ ] A3: Test the routes against a real test database
+- [ ] A4: Give the app a small client for the sheets
+- [ ] A5: Add «שמירה כדף הכנה חי» / «עדכון הדף החי» to the prep-sheets window
+- [ ] A6: Build the day page
+- [ ] A7: Put the page on the map
+- [ ] A8: Add the Hebrew words and the maps
+- [ ] A9: Write the short browser check and run every check
+
+### Plan 849 — Import an existing customer's data from their files
+
+- [ ] A1: Let the server add many suppliers and clients from one request, safely
+- [ ] A2: Prove the server rules with tests so a bad import can never touch another business
+- [ ] A3: Teach the app to read a customer's CSV or Excel file and to guess what each column means
+- [ ] A4: Give the screen a small service for the two new routes
+- [ ] A5: Build the import-from-file screen with the three steps (file, columns, check before saving) and the export buttons
+- [ ] A6: Add the screen to the app and a way in from the inventory list
+- [ ] A7: Add the Hebrew texts and the folder maps
+- [ ] A8: Write the one UI check
+
+### Plan 850 — Merge events into one purchase and prep
+
+- [ ] A1: Let the app store a production unit
+- [ ] A2: Prove the server accepts it
+- [ ] A3: Write the merging once as pure functions
+- [ ] A4: Add the data service
+- [ ] A5: Build the page's form and list
+- [ ] A6: Build the unit view
+- [ ] A7: Test the page
+- [ ] A8: Wire the routes and the entry point
+- [ ] A9: Add the keys, the maps and the registry rows
+- [ ] A10: Write the UI spec against the seeded QA account
+
+### Plan 851 — Event timeline and day schedule
+
+- [ ] A1: An event can store a day timeline
+- [ ] A2: The timeline logic lives in one tested helper
+- [ ] A3: The editor has a card for the day schedule
+- [ ] A4: The editor saves the timeline with the event
+- [ ] A5: A page shows one day's schedule
+- [ ] A6: The day page has a route and a tab chip
+- [ ] A7: Hebrew strings, folder map and registries
+- [ ] A8: Two browser checks
+
+### Plan 852 — Staff assignment per event: who works the event, and when to show up
+
+- [ ] A1: The shared shapes know a crew list and treat it as an owner-only field
+- [ ] A2: The crew maths and the schedule text live in one tested helper
+- [ ] A3: The editor's money form carries the crew
+- [ ] A4: The crew panel lets the owner add, edit and remove people
+- [ ] A5: The panel shows planned versus assigned and feeds the labour lines
+- [ ] A6: The panel sends each person their schedule
+- [ ] A7: The editor shows the panel to the owner only
+- [ ] A8: The server test, dictionary keys and the UI spec
+
+### Plan 853 — Serving equipment from the menu, and returns
+
+- [ ] A1: The loading list counts equipment named by the menu's dishes
+- [ ] A2: The pure rules are tested
+- [ ] A3: One stored shape for returns
+- [ ] A4: A route that saves one row's return
+- [ ] A5: The route's tests
+- [ ] A6: The browser call
+- [ ] A7: The sheet reads the menu and shows the rent block
+- [ ] A8: The return view
+- [ ] A9: The words and one browser check
+
+### Plan 854 — Take the stock you already have off the order
+
+- [ ] A1: Work out the stock offset in one pure function
+- [ ] A2: Keep zero lines out of the supplier message
+- [ ] A3: Load the stock and adjust the sheet's cards
+- [ ] A4: Show the numbers and the switches on the sheet
+- [ ] A5: Use the same offset in the merged list and the saved order
+- [ ] A6: Add the Hebrew texts
+- [ ] A7: Register the new util
+- [ ] A8: One browser check
+
+### Plan 844 — Price update from an invoice: VAT netting, invoice unit shown, and a trace for hand-typed prices
+
+- [ ] A1: Add the VAT rule
+- [ ] A2: Allow a hand-typed source in the history
+- [ ] A3: Write history for hand-typed prices
+- [ ] A4: Net VAT and show the invoice unit in the import preview
+- [ ] A5: Add the texts, the server tests and the maps
+
+### Plan 855 — Supplier email address, order cutoff time, and sending an order by email
+
+- [ ] A1: Give a supplier an email and a last-order hour that the server checks
+- [ ] A2: Let an order record that it went by email
+- [ ] A3: Add the two fields to the supplier form
+- [ ] A4: Let the mail service set a reply address
+- [ ] A5: Build the email-send endpoint
+- [ ] A6: Test the endpoint and the reply-to against a real test database with the mail call stubbed
+- [ ] A7: Give the client the send call
+- [ ] A8: Add «שליחה במייל» to the order cards
+- [ ] A9: Add the new on-screen texts
+
+### Plan 856 — Price history of one product: read route and screen
+
+- [ ] A1: Add the price-history read route
+- [ ] A2: Test the route
+- [ ] A3: Add the client address and the service
+- [ ] A4: Build the screen
+- [ ] A5: Route and entry point
+- [ ] A6: Maps and registry
+- [ ] A7: Write the UI spec
+
+### Plan 857 — Price above the agreed price: an alert and a ready credit-request message to the supplier
+
+- [ ] A1: Write the gap rule and the message text
+- [ ] A2: Build the popup
+- [ ] A3: Show the strip after an invoice is saved
+- [ ] A4: Add the button to past receipts
+- [ ] A5: Add the texts and register the new pieces
+
+### Plan 858 — Par levels: how much must be on the shelf each day, what is missing, and how much to make (with batch size and shelf life)
+
+- [ ] A1: Add the target and shelf-life fields to products and recipes
+- [ ] A2: Prove the server keeps and guards the new fields
+- [ ] A3: Write the par arithmetic as one tested helper
+- [ ] A4: Build the targets page with weekday chips, two tabs and number boxes
+- [ ] A5: Make the page reachable from the inventory chips
+- [ ] A6: Record the new page in the maps and write the one screenshot test
+
+### Plan 859 — Daily prep sheet by station: what to make today from the par levels
+
+- [ ] A1: Define the daily sheet and register its collection
+- [ ] A2: Let members create, read, fill in, tick and delete the day's sheet
+- [ ] A3: Test the routes against a real test database
+- [ ] A4: Give the app the pure pieces
+- [ ] A5: Give the app a small client
+- [ ] A6: Build the page
+- [ ] A7: Put the page on the map
+- [ ] A8: Add the Hebrew words and the maps
+- [ ] A9: Write the short browser check and run every check
+
+### Plan 860 — Reorder from the shelf: a supplier order suggested from par levels and the last stock count
+
+- [ ] A0: Run the reality check
+- [ ] A1: Let a saved order come from stock instead of an event
+- [ ] A2: Test the widened order on a real test database
+- [ ] A3: Let the client read the orders that are still on the way
+- [ ] A4: Write the suggestion logic and its tests
+- [ ] A5: Build the reorder screen
+- [ ] A6: Test the screen
+- [ ] A7: Make the screen reachable
+- [ ] A8: Add the on-screen texts
+- [ ] A9: One browser check
+
+### Plan 861 — Stock ledger: stock goes up when goods are received
+
+- [ ] A1: Define what a stock movement is
+- [ ] A2: Register the collection and index it
+- [ ] A3: Write the ledger module
+- [ ] A4: Use the ledger in the stock router
+- [ ] A5: Make receiving raise the stock
+- [ ] A6: Test the ledger
+- [ ] A7: Write down the decision and the folder map
+
+### Plan 862 — Waste logging: a thirty-second form for what was thrown away, and where the loss comes from
+
+- [ ] A1: Define what a waste entry is and what the form may send
+- [ ] A2: Register the collection and index it
+- [ ] A3: Build the waste router
+- [ ] A4: Test the server door
+- [ ] A5: Add the browser's client and the report maths
+- [ ] A6: Build the page
+- [ ] A7: Reach the page
+- [ ] A8: Add the Hebrew texts
+- [ ] A9: Register the new pieces
+- [ ] A10: One browser check
+
+### Plan 863 — Stock count by storage area: shelf order, area counts, a count rhythm with a reminder, and the count's value
+
+- [ ] A1: Define what an area is and what a count now remembers
+- [ ] A2: Register the collection and mark the count's value as money
+- [ ] A3: Teach the stock router areas and value
+- [ ] A4: Test the server door
+- [ ] A5: Write the area rules as plain functions
+- [ ] A6: Add the browser's client for areas
+- [ ] A7: Build the areas dialog
+- [ ] A8: Put areas on the count page
+- [ ] A9: Add the Hebrew texts
+- [ ] A10: Register the new pieces
+- [ ] A11: One browser check
+
+### Plan 865 — Accounting export: the scanned invoices as journal entries in a file the bookkeeper can load
+
+- [ ] A1: Build the journal from saved invoices
+- [ ] A2: Test the journal rules
+- [ ] A3: Add the export dialog to the invoices page
+- [ ] A4: Test the dialog and the one-page UI check
+- [ ] A5: Add the texts, the format document and the maps
+
+### Plan 866 — Delivery-platform commission (Wolt, 10bis) in the profit of a menu dish
+
+- [ ] A1: Store the commission of each delivery platform in the business settings
+- [ ] A2: Give the dish cost service the commission, the profit after it and the platform price
+- [ ] A3: Let the owner type the commissions in the settings
+- [ ] A4: Show the profit as sold on a platform on the restaurant menu
+- [ ] A5: Add the Hebrew texts
+- [ ] A6: Write the one UI check
+
+### Plan 867 — Theoretical vs actual stock
+
+- [ ] A1: Work out expected stock and the difference in one pure function
+- [ ] A2: Let the client list final counts
+- [ ] A3: Build the variance screen
+- [ ] A4: Lay out the screen and its checks
+- [ ] A5: Reach the screen
+- [ ] A6: Add the Hebrew texts
+- [ ] A7: Register the new files
+- [ ] A8: One browser check
+
+### Plan 868 — Close a month: lock the numbers, fill purchases from invoices, reopen with a reason
+
+- [ ] A1: Let a month remember it was closed and why it was reopened
+- [ ] A2: Add up a month's invoices on the server
+- [ ] A3: Close, reopen and read invoice purchases on the server
+- [ ] A4: Test the close, the reopen and the invoice sum
+- [ ] A5: Call the new routes from the browser
+- [ ] A6: Build the frozen dish costs for a close
+- [ ] A7: Add the close bar with its history and reopen box
+- [ ] A8: Wire the bar and the invoice button into the monthly page
+- [ ] A9: Add the texts and the maps
+
+### Plan 869 — Working on a weak connection: tick the prep sheet and keep a stock count without signal
+
+- [ ] A1: Let a tick keep its real time
+- [ ] A2: Build the small helper that keeps unsent work and the last read
+- [ ] A3: Keep prep ticks and the last read when the signal is gone
+- [ ] A4: Show what has not been sent on the prep page
+- [ ] A5: Keep the stock count on the phone when saving fails for lack of signal
+- [ ] A6: Add the Hebrew words and the maps
+- [ ] A7: Write the short browser check and run every check
+
+### Plan 864 — Daily sales and a POS file import
+
+- [ ] A1: Define the stored daily sales record and register it as a server-only, owner-only type
+- [ ] A2: Let the server save, list and total daily sales safely
+- [ ] A3: Prove the server rules with tests so an import can never touch another business or a closed month
+- [ ] A4: Teach the app to read a sales file's columns, dates and quantities and to total them per day and dish
+- [ ] A5: Give the screens one small service for the new router and the aliases
+- [ ] A6: Build the import screen with its four steps
+- [ ] A7: Add the way in and the monthly feed on the sales page
+- [ ] A8: Add the Hebrew texts and the folder maps
+
+### Plan 870 — Clear sign-in and account messages: one message per case, with the next step
+
+- [ ] A1: Write down every answer code the sign-in routes can give, in one shared list
+- [ ] A2: Make the server say exactly why a sign-in failed, with tries left and the lock end time
+- [ ] A3: Prove every sign-in case with server tests, and that no code is missing from the shared list
+- [ ] A4: Build the one message factory the app uses for every account error
+- [ ] A5: Pass the server's code and details through the account services instead of collapsing them
+- [ ] A6: Show the right message and its button in the sign-in window
+- [ ] A7: Tell people why they were signed out
+- [ ] A8: Give old reset and invite links a clear next step
+- [ ] A9: Add the Hebrew texts, the browser check and the inventory line
+
+### Plan 871 — Run 1a card fixes: sign out a removed person within a minute, styled usage box, no "unlimited" tick, copy the invite link
+
+- [ ] A1: Make the server refuse an access token from before a sign-out-everywhere or a removal, within 20 seconds at most
+- [ ] A2: Prove the fast sign-out with server tests
+- [ ] A3: Let an idle app learn within 30 seconds that its session ended
+- [ ] A4: Put the monthly AI usage lines in a proper settings box
+- [ ] A5: Drop the "unlimited" tick: an empty scans box means unlimited
+- [ ] A6: Let the owner copy the invite link and tell them when no email went
+- [ ] A7: Add the Hebrew texts and the inventory line
+
+### Plan 872 — Live updates: a change anyone in a business makes shows at once for everyone in it
+
+- [ ] A1: Build the server's live channel
+- [ ] A2: Send a notice after every write the business's people share
+- [ ] A3: Close a removed or signed-out person's channel at once
+- [ ] A4: Prove the channel's rules with server tests
+- [ ] A5: Keep one live connection per tab in the app and route its notices
+- [ ] A6: Make every data list reload what changed
+- [ ] A7: Record the decision and the inventory line
+
+### Plan 873 — Account screens follow-up: one message for a wrong name or password, invite in a proper popup, styled reset and join pages
+
+- [ ] A1: Make every failed sign-in look the same, with the same lock for unknown names
+- [ ] A2: Prove the same-answer rule with server tests
+- [ ] A3: Show one sign-in message for a wrong name or password
+- [ ] A4: Open the invite and add-without-email forms as real popups
+- [ ] A5: Give the reset and join pages the sign-in window's card
+- [ ] A6: Add the Hebrew texts, the registry and the folder maps
