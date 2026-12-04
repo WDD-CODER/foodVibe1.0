@@ -22,11 +22,14 @@ describe('menu money form', () => {
   })
 
   it('an empty form saves no money keys (an empty price is not 0)', () => {
-    expect(moneyFieldsFromForm(group().getRawValue())).toEqual({})
+    expect(moneyFieldsFromForm(group().getRawValue())).toEqual({ labour: [] })
   })
 
   it('a price of 0 is kept', () => {
-    expect(moneyFieldsFromForm({ ...group().getRawValue(), pricePerGuest: 0 })).toEqual({ pricePerGuest: 0 })
+    expect(moneyFieldsFromForm({ ...group().getRawValue(), pricePerGuest: 0 })).toEqual({
+      labour: [],
+      pricePerGuest: 0
+    })
   })
 
   it('builds the event fields and reads them back', () => {
@@ -35,9 +38,11 @@ describe('menu money form', () => {
       extraCostAmount: 1000,
       extraCostNote: ' הובלה ',
       profitTargetPct: 15,
-      safetyMarginPct: null
+      safetyMarginPct: null,
+      labour: []
     })
     expect(fields).toEqual({
+      labour: [],
       pricePerGuest: 200,
       extraCosts: { amount: 1000, note: 'הובלה' },
       targetsOverride: { profitTargetPct: 15 }
@@ -47,11 +52,23 @@ describe('menu money form', () => {
       extraCostAmount: 1000,
       extraCostNote: 'הובלה',
       profitTargetPct: 15,
-      safetyMarginPct: null
+      safetyMarginPct: null,
+      labour: []
     })
   })
 
   it('a note without an amount saves amount 0', () => {
-    expect(moneyFieldsFromForm({ extraCostNote: 'x' })).toEqual({ extraCosts: { amount: 0, note: 'x' } })
+    expect(moneyFieldsFromForm({ extraCostNote: 'x' })).toEqual({ labour: [], extraCosts: { amount: 0, note: 'x' } })
+  })
+
+  it('plan 830: labour lines are kept when valid, hours only for hour lines, an emptied list is sent as []', () => {
+    const cook = { roleKey: 'c', roleName: 'טבח', count: 2, hours: 5, rate: 80, unit: 'hour' as const }
+    const waiter = { roleKey: 'w', roleName: 'מלצר', count: 3, hours: 9, rate: 300, unit: 'event' as const }
+    const bad = { roleKey: '', roleName: 'x', count: 1, rate: 1, unit: 'event' as const }
+    const fields = moneyFieldsFromForm({ labour: [cook, waiter, bad] })
+    expect(fields.labour).toEqual([cook, { roleKey: 'w', roleName: 'מלצר', count: 3, rate: 300, unit: 'event' }])
+    expect(moneyFormFromEvent({ labour: [cook] }).labour).toEqual([cook])
+    expect(moneyFormFromEvent({}).labour).toEqual([])
+    expect(moneyFieldsFromForm({ labour: [] }).labour).toEqual([])
   })
 })

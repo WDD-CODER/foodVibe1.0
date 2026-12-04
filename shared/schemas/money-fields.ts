@@ -8,10 +8,12 @@ export const MONEY_FIELDS: Record<string, readonly string[]> = {
   menuEvents: [
     'pricePerGuest',
     'extraCosts',
+    'labour',
     'targetsOverride',
     'deposit',
     'closing.suppliers[].actualPaid',
     'closing.actualExtraCosts',
+    'closing.actualLabourCosts',
     'closing.actualRevenue',
     'closing.purchases[].amount',
     'supplierMoves',

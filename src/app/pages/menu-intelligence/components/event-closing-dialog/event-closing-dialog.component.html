@@ -376,6 +376,25 @@
                 (change)="onExtraChange($any($event.target).value)"
               />
             </div>
+            <div class="c-input-stack" data-testid="closing-planned-labour">
+              <span>{{ 'closing_planned_labour' | translatePipe }}</span>
+              <strong dir="ltr">{{ formatMoney(snapshot_()?.labourCost ?? 0) }}</strong>
+            </div>
+            <div class="c-input-stack" appNumberBox>
+              <label for="closing-labour">{{ 'closing_actual_labour' | translatePipe }}</label>
+              <input
+                id="closing-labour"
+                class="c-input"
+                type="number"
+                min="0"
+                step="0.01"
+                dir="ltr"
+                data-testid="closing-labour"
+                [value]="closing.actualLabourCosts ?? snapshot_()?.labourCost ?? ''"
+                [appDisabledWhy]="locked_() ? ('why_menu_event_finished' | translatePipe) : null"
+                (change)="onLabourChange($any($event.target).value)"
+              />
+            </div>
             <div class="c-input-stack" appNumberBox>
               <label for="closing-revenue">{{ 'closing_actual_revenue' | translatePipe }}</label>
               <input

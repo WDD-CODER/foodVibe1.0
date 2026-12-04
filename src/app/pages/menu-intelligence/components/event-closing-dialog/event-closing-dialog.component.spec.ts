@@ -165,6 +165,25 @@ describe('EventClosingDialogComponent', () => {
     expect(footer).toContain('-1.0%')
   })
 
+  it('plan 830: shows the planned labour and saves a typed actual labour, which moves the profit', async () => {
+    await setup({ ...base, planSnapshot: { ...snapshot, labourCost: 500, plannedProfit: 5500, plannedProfitPct: 55 } })
+    expect(el.querySelector('[data-testid="closing-planned-labour"]')!.textContent).toContain('₪500.00')
+    const box = el.querySelector<HTMLInputElement>('[data-testid="closing-labour"]')!
+    expect(box.value).toBe('500')
+    type(box, '900')
+    await fixture.whenStable()
+    const sent = pipeline.saveClosing.calls.mostRecent().args[1] as EventClosing
+    expect(sent.actualLabourCosts).toBe(900)
+    type(box, '')
+    await fixture.whenStable()
+    expect((pipeline.saveClosing.calls.mostRecent().args[1] as EventClosing).actualLabourCosts).toBeUndefined()
+  })
+
+  it('plan 830: an old snapshot without labourCost shows 0 planned labour', async () => {
+    await setup()
+    expect(el.querySelector('[data-testid="closing-planned-labour"]')!.textContent).toContain('₪0.00')
+  })
+
   it('saves the typed amount through the pipeline, keeping the other rows', async () => {
     await setup()
     type(paid(0), '1150')

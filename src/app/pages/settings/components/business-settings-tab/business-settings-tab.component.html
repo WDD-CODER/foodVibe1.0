@@ -79,4 +79,59 @@
       </button>
     </div>
   </form>
+  <section class="c-glass-panel business-rates" data-testid="labour-rates">
+    <h3 class="business-group__title">{{ 'labour_rates_title' | translatePipe }}</h3>
+    <p class="business-field__help">{{ 'labour_rates_help' | translatePipe }}</p>
+    @for (rate of rates_(); track rate.key; let i = $index) {
+      <div class="business-rate-row">
+        <input
+          class="business-rate-row__name"
+          type="text"
+          maxlength="60"
+          [value]="rate.name"
+          [attr.aria-label]="'labour_rate_name' | translatePipe"
+          [attr.data-testid]="'labour-rate-name-' + i"
+          (input)="setRateName(i, $any($event.target).value)"
+        />
+        <!-- prettier-ignore -->
+        <span class="c-input-wrapper business-rate-row__value" appNumberBox><input type="number" inputmode="decimal" step="0.1" min="0" dir="ltr" [value]="rate.rate" [attr.aria-label]="'labour_rate' | translatePipe" [attr.data-testid]="'labour-rate-value-' + i" (input)="setRateValue(i, $any($event.target).value)" /></span>
+        <app-custom-select
+          class="business-rate-row__unit"
+          [options]="rateUnitOptions"
+          [ngModel]="rate.unit"
+          (valueChange)="setRateUnit(i, $event)"
+          [attr.data-testid]="'labour-rate-unit-' + i"
+        />
+        <button
+          type="button"
+          class="c-icon-btn"
+          [attr.aria-label]="'labour_rate_remove' | translatePipe"
+          [appTooltip]="'labour_rate_remove' | translatePipe"
+          [attr.data-testid]="'labour-rate-remove-' + i"
+          (click)="removeRate(i)"
+        >
+          <lucide-icon name="trash-2" [size]="18"></lucide-icon>
+        </button>
+      </div>
+    } @empty {
+      <p class="business-field__help" data-testid="labour-rates-empty">{{ 'labour_rates_empty' | translatePipe }}</p>
+    }
+    <div class="c-form-actions">
+      <button type="button" class="c-btn-ghost" data-testid="labour-rate-add" (click)="addRate()">
+        <lucide-icon name="plus" [size]="18"></lucide-icon>
+        {{ 'labour_rate_add' | translatePipe }}
+      </button>
+      <button
+        type="button"
+        class="c-btn-primary"
+        data-testid="labour-rate-save"
+        [disabled]="ratesSaving_()"
+        [appDisabledWhy]="ratesWhy_()"
+        [attr.aria-busy]="ratesSaving_() || null"
+        (click)="saveRates()"
+      >
+        {{ 'labour_rate_save' | translatePipe }}
+      </button>
+    </div>
+  </section>
 </section>

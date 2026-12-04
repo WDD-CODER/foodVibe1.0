@@ -54,6 +54,7 @@ export const KEPT_FIELDS = [
   'sections',
   'pricePerGuest',
   'extraCosts',
+  'labour',
   'targetsOverride',
   'cuisineTags',
   'designId',
