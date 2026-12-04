@@ -1,0 +1,134 @@
+<section class="c-glass-panel dietary" dir="rtl" [attr.aria-label]="'event_dietary_title' | translatePipe">
+  <h2 class="dietary-title">
+    <lucide-icon name="utensils" [size]="18"></lucide-icon>
+    <span>{{ 'event_dietary_title' | translatePipe }}</span>
+    @if (!editable_()) {
+      <span class="dietary-readonly">{{ 'event_dietary_read_only' | translatePipe }}</span>
+    }
+  </h2>
+
+  @for (c of conflicts_(); track c.allergenKey) {
+    <p class="dietary-warning" role="alert">
+      <lucide-icon name="alert-triangle" [size]="16"></lucide-icon>
+      <span
+        >{{ 'event_dietary_warning' | translatePipe }} {{ c.dishes.join(', ') }} — {{ c.label }} ({{ c.guests }})</span
+      >
+    </p>
+  }
+  @for (n of overCount_(); track n._id) {
+    <p class="dietary-hint">{{ 'event_dietary_over_count' | translatePipe }}: {{ n.label }} × {{ n.guests }}</p>
+  }
+
+  @if (draft_().length === 0) {
+    <app-empty-state messageKey="event_dietary_empty" [compact]="true" />
+  } @else {
+    <ul class="dietary-rows">
+      @for (n of draft_(); track n._id) {
+        <li class="dietary-row">
+          <span class="dietary-chip" [class.is-allergy]="n.kind === 'allergy'">{{ kindName(n) | translatePipe }}</span>
+          <span class="dietary-name">{{ n.label }}</span>
+          <span class="dietary-count">× {{ n.guests }} {{ 'event_dietary_guests' | translatePipe }}</span>
+          @if (n.note) {
+            <span class="dietary-note">{{ n.note }}</span>
+          }
+          @if (editable_()) {
+            <button
+              type="button"
+              class="c-icon-btn dietary-remove"
+              [appTooltip]="'event_dietary_remove_hint' | translatePipe"
+              [attr.aria-label]="'delete' | translatePipe"
+              (click)="remove(n._id)"
+            >
+              <lucide-icon name="trash-2" [size]="16"></lucide-icon>
+            </button>
+          }
+        </li>
+      }
+    </ul>
+    @if (hasDietNeed_()) {
+      <p class="dietary-hint">{{ 'event_dietary_diet_hint' | translatePipe }}</p>
+    }
+  }
+
+  @if (editable_()) {
+    <div class="dietary-add">
+      <app-custom-select
+        class="dietary-kind"
+        [options]="kindOptions"
+        [ngModel]="kind_()"
+        (ngModelChange)="setKind($event)"
+      />
+      @if (kind_() === 'allergy') {
+        <app-custom-select
+          class="dietary-allergen"
+          [options]="allergenOptions_()"
+          [placeholder]="'event_dietary_pick_allergen'"
+          [ngModel]="allergenKey_()"
+          (ngModelChange)="allergenKey_.set($event)"
+        />
+      }
+      @if (kind_() === 'other') {
+        <input
+          type="text"
+          class="c-input dietary-other"
+          [maxLength]="otherMax"
+          [ngModel]="otherName_()"
+          (ngModelChange)="otherName_.set($event)"
+          [placeholder]="'event_dietary_other_placeholder' | translatePipe"
+          [attr.aria-label]="'event_dietary_other_placeholder' | translatePipe"
+          (keydown.enter)="add()"
+        />
+      }
+      <app-counter
+        class="dietary-guests"
+        [value]="guests_()"
+        [min]="1"
+        [max]="100000"
+        (valueChange)="setGuests($event)"
+      />
+      <input
+        type="text"
+        class="c-input dietary-note-input"
+        [maxLength]="noteMax"
+        [ngModel]="note_()"
+        (ngModelChange)="note_.set($event)"
+        [placeholder]="'event_dietary_note_placeholder' | translatePipe"
+        [attr.aria-label]="'event_dietary_note_placeholder' | translatePipe"
+        (keydown.enter)="add()"
+      />
+      <button
+        type="button"
+        class="c-btn-ghost"
+        [appDisabledWhy]="canAdd_() ? null : ('event_dietary_add_why' | translatePipe)"
+        (click)="add()"
+      >
+        {{ 'event_dietary_add' | translatePipe }}
+      </button>
+    </div>
+  }
+
+  @if (summary_()) {
+    <p class="dietary-summary">{{ summary_() }}</p>
+  }
+
+  @if (error_()) {
+    <p class="dietary-error" role="alert">{{ 'event_dietary_save_error' | translatePipe }}</p>
+  }
+
+  @if (editable_()) {
+    <div class="dietary-actions">
+      <button
+        type="button"
+        class="c-btn-primary"
+        [disabled]="saving_()"
+        [appDisabledWhy]="dirty_() ? null : ('event_dietary_save_why' | translatePipe)"
+        (click)="save()"
+      >
+        {{ 'event_dietary_save' | translatePipe }}
+      </button>
+      @if (saving_()) {
+        <span class="dietary-saving">{{ 'event_dietary_saving' | translatePipe }}</span>
+      }
+    </div>
+  }
+</section>

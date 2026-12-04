@@ -27,6 +27,8 @@ import { buildSupplierOrders } from 'src/app/core/utils/supplier-orders.util'
 import type { MenuEvent } from '@models/menu-event.model'
 import { ExportService } from '@services/export.service'
 import { KitchenStateService } from '@services/kitchen-state.service'
+import { conflictLine, dietarySummaryLine, findAllergenConflicts } from 'src/app/core/utils/event-dietary.util'
+import { resolveRecipeAllergens } from 'src/app/core/utils/recipe-allergens.util'
 import { LoggingService } from '@services/logging.service'
 import { StationRegistryService } from '@services/station-registry.service'
 import { TranslationService } from '@services/translation.service'
@@ -137,6 +139,26 @@ export class PrepSheetsComponent {
 
   /** Event name · date · guests · serving type, printed under every group title. */
   protected readonly metaLine_ = computed(() => prepSheetMetaLine(this.event(), this.t_))
+
+  /** Plan 838: "צרכים תזונתיים: גלוטן ×2 · טבעוני ×1" under the meta line; '' when the event has no needs. */
+  protected readonly dietaryLine_ = computed(() => {
+    const summary = dietarySummaryLine(this.event().dietaryNeeds)
+    return summary ? `${this.t_('event_dietary_print_needs')}: ${summary}` : ''
+  })
+
+  /** Plan 838: one "אזהרת אלרגן: פסטה — גלוטן" line per flagged allergen found in the menu. */
+  protected readonly dietaryWarnings_ = computed(() => {
+    const recipes = this.kitchenState_.recipesById_()
+    const products = this.kitchenState_.productsById_()
+    return findAllergenConflicts(
+      this.event(),
+      (id) => {
+        const recipe = recipes.get(id)
+        return recipe ? resolveRecipeAllergens(recipe, recipes, products) : []
+      },
+      (item) => recipes.get(item.recipeId)?.nameHebrew ?? item.unlinkedName ?? ''
+    ).map((c) => `${this.t_('event_dietary_print_warning')}: ${conflictLine(c)}`)
+  })
 
   constructor() {
     this.document_.body.classList.add(BODY_CLASS)

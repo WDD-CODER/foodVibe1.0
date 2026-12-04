@@ -6,6 +6,7 @@
  * Plan 519: PUT /:id/logistics saves the owner's site-logistics answers (stamped by the server, `editLogistics`).
  * Plan 624: PUT /:id/loading keeps the loading-list ticks (`siteLogistics.loaded`, any member, stamped by the server).
  * Plan 836: PUT /:id/shopping keeps the shopping-trip ticks and manual items (`shopping`, any member, stamped by the server).
+ * Plan 838: PUT /:id/dietary saves the guests' dietary needs (`dietaryNeeds`, edit right on the event).
  */
 const { Router } = require('express')
 const mongoose = require('mongoose')
@@ -21,6 +22,7 @@ const {
   initClosing, finishRefusal, applySnapshotOnStage, refreshedSnapshot, syncClosingPlanned, diffClosing, mergeClosing, arrivalOnly, finishPatch,
 } = require('../utils/closing-rules')
 const { newId } = require('../utils/id')
+const { dietaryNeedSchema, DIETARY_NEEDS_MAX } = require('../generated/schemas/entities/event-dietary')
 const { actorOf } = require('../utils/actor')
 const { LIVE } = require('../jobs/purge-deleted')
 
@@ -469,6 +471,35 @@ router.put('/:id/shopping', verifyToken, requireModule('events'), async (req, re
     await writeConditional(req, res, event, update, 'events.shopping.saved')
   } catch (err) {
     fail(req, res, 'shopping', err)
+  }
+})
+
+// PUT /api/v1/events/:id/dietary  { needs: [...] }  Plan 838: replaces the guests' dietary needs (edit right on the event).
+// The log line holds counts only: allergies are health data.
+router.put('/:id/dietary', verifyToken, requireModule('events'), async (req, res) => {
+  try {
+    const event = await loadEvent(req, res)
+    if (!event) return
+    if (event.stage === 'finished') return finishedLocked(res)
+    if (!assertCan(req, res, 'edit', { type: TYPE, doc: event })) return
+    // Plan 838: a consultant reads the guests' health needs, never changes them (the shared 'edit' right allows him).
+    if (req.user.businessRole === 'consultant') return res.status(403).json(FORBIDDEN)
+    const incoming = req.body?.needs
+    if (!Array.isArray(incoming) || incoming.length > DIETARY_NEEDS_MAX) return res.status(400).json({ error: 'BAD_DIETARY' })
+    const seen = new Set()
+    const dietaryNeeds = []
+    for (const item of incoming) {
+      if (!item || typeof item !== 'object' || Array.isArray(item)) return res.status(400).json({ error: 'BAD_DIETARY' })
+      const keepId = typeof item._id === 'string' && item._id.length > 0 && item._id.length <= 60 && !seen.has(item._id)
+      const need = { ...item, _id: keepId ? item._id : newId() }
+      seen.add(need._id)
+      if (!dietaryNeedSchema.safeParse(need).success) return res.status(400).json({ error: 'BAD_DIETARY' })
+      dietaryNeeds.push(need)
+    }
+    if (!validMerged(res, { ...event, dietaryNeeds })) return
+    await writeConditional(req, res, event, { $set: { dietaryNeeds, updatedAt: Date.now() } }, 'events.dietary.saved')
+  } catch (err) {
+    fail(req, res, 'dietary', err)
   }
 })
 

@@ -159,6 +159,28 @@ describe('EventPipelineService', () => {
     })
   })
 
+  describe('dietary (plan 838)', () => {
+    const needs = [{ _id: 'n1', kind: 'vegan' as const, label: 'טבעוני', guests: 2 }]
+
+    it('saveDietary PUTs { needs } and keeps the returned event', async () => {
+      const done = service.saveDietary('ev1', needs)
+      const req = backend.expectOne(`${BASE}/api/v1/events/ev1/dietary`)
+      expect(req.request.method).toBe('PUT')
+      expect(req.request.body).toEqual({ needs })
+      req.flush({ ...inquiry, _id: 'ev1', dietaryNeeds: needs })
+      expect((await done).ok).toBeTrue()
+      expect(data.allMenuEvents_().find((e) => e._id === 'ev1')?.dietaryNeeds).toEqual(needs)
+    })
+
+    it('a 400 returns ok false', async () => {
+      const done = service.saveDietary('ev1', needs)
+      backend
+        .expectOne(`${BASE}/api/v1/events/ev1/dietary`)
+        .flush({ error: 'BAD_DIETARY' }, { status: 400, statusText: 'Bad Request' })
+      expect((await done).ok).toBeFalse()
+    })
+  })
+
   describe('loading (plan 624)', () => {
     it('saveLoading PUTs key and loaded and keeps the returned event', async () => {
       const done = service.saveLoading('ev1', 'eq:a', true)

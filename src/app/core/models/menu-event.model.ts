@@ -1,3 +1,4 @@
+import type { DietaryNeed } from '@schemas/entities/event-dietary'
 import type { EventLogistics } from './logistics.model'
 
 /** Plan 442: pipeline stage keys (mirror of shared/schemas/entities/event-stage.ts). */
@@ -238,6 +239,8 @@ export interface MenuEvent {
   closing?: EventClosing
   /** Plan 518: phone-intake and site-visit answers (server-owned) */
   siteLogistics?: SiteLogistics
+  /** Plan 838: guests' dietary needs (server-owned) */
+  dietaryNeeds?: DietaryNeed[]
   /** Plan 836: shopping-trip ticks and manual items (server-owned) */
   shopping?: EventShopping
   /** Plan 536: items moved to another supplier for this event only (owner-only). */

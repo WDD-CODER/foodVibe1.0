@@ -69,6 +69,9 @@ import { useUnsavedChanges } from 'src/app/core/utils/unsaved-changes'
 import { EventStageBarComponent } from './components/event-stage-bar/event-stage-bar.component'
 import { EventNotesLogComponent } from './components/event-notes-log/event-notes-log.component'
 import { EventLogisticsPanelComponent } from './components/event-logistics-panel/event-logistics-panel.component'
+import { EventDietaryPanelComponent } from './components/event-dietary-panel/event-dietary-panel.component'
+import { PermissionService } from '@services/permission.service'
+import { UserService } from '@services/user.service'
 import { MenuExportSheetComponent } from './components/menu-export-sheet/menu-export-sheet.component'
 import { MenuDishRowComponent } from './components/menu-dish-row/menu-dish-row.component'
 import { PrepSheetsComponent, type PrepSheetsMode } from './components/prep-sheets/prep-sheets.component'
@@ -150,6 +153,7 @@ const DESIGN_IMAGE_PREFIX = 'https://res.cloudinary.com/'
     EventStageBarComponent,
     EventNotesLogComponent,
     EventLogisticsPanelComponent,
+    EventDietaryPanelComponent,
     MenuDesignSwitcherComponent,
     TextareaAutoGrowDirective
   ],
@@ -186,6 +190,8 @@ export class MenuIntelligencePage implements AfterViewInit, OnInit, OnDestroy {
   private readonly document_ = inject(DOCUMENT)
   private readonly location_ = inject(Location)
   private readonly returnTo_ = inject(ReturnToService)
+  private readonly permission_ = inject(PermissionService)
+  private readonly user_ = inject(UserService)
   private readonly injector_ = inject(Injector)
   private readonly eventTypePanel_ = viewChild<ElementRef<HTMLElement>>('eventTypePanel')
 
@@ -193,6 +199,21 @@ export class MenuIntelligencePage implements AfterViewInit, OnInit, OnDestroy {
   private readonly formValueVersion_ = signal(0)
 
   protected readonly editingId_ = signal<string | null>(null)
+  /** Plan 838: the saved copy of the open event (the dietary card reads it, never the form's draft). */
+  protected readonly storedEvent_ = computed(() => {
+    const id = this.editingId_()
+    return id ? (this.menuEventData.allMenuEvents_().find((e) => e._id === id) ?? null) : null
+  })
+  /** Plan 838: who may change the guests' dietary needs: the edit right on the event, never a consultant. */
+  protected readonly dietaryCanEdit_ = computed(() => {
+    const event = this.storedEvent_()
+    return (
+      !!event &&
+      event.stage !== 'finished' &&
+      this.user_.user_()?.businessRole !== 'consultant' &&
+      this.permission_.can('edit', { type: 'menuEvents', doc: event })
+    )
+  })
   protected readonly ALL_DISH_FIELDS = ALL_DISH_FIELDS
   protected readonly recipes_ = this.kitchenState.recipes_
   protected readonly products_ = this.kitchenState.products_
@@ -1200,7 +1221,9 @@ export class MenuIntelligencePage implements AfterViewInit, OnInit, OnDestroy {
   }
 
   protected onViewChecklist(mode: PrepSheetsMode): void {
-    this.prepSheets_.set({ event: this.getCurrentMenuForExport(), mode })
+    // Plan 838: the guests' dietary needs are server-owned, so the form copy lacks them; the sheets print the saved list.
+    const dietaryNeeds = this.storedEvent_()?.dietaryNeeds
+    this.prepSheets_.set({ event: { ...this.getCurrentMenuForExport(), ...(dietaryNeeds && { dietaryNeeds }) }, mode })
   }
 
   protected async onExportChecklist(mode: 'by_dish' | 'by_category' | 'by_station'): Promise<void> {
