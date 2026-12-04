@@ -80,6 +80,8 @@ import { MenuAiFlowService } from './services/menu-ai-flow.service'
 import { MenuPortionsService } from './services/menu-portions.service'
 import { MenuEventSaveService } from './services/menu-event-save.service'
 import { PricingMeterComponent } from './components/pricing-meter/pricing-meter.component'
+import { EventQuotePanelComponent } from './components/event-quote-panel/event-quote-panel.component'
+import { computeEventPricing, DEFAULT_PRICING_SETTINGS, toPricingEvent } from '../../core/engine/event-pricing'
 import { createMoneyGroup, moneyFieldsFromForm, moneyFormFromEvent } from './menu-money-form.util'
 import { MenuPickerSearchService } from './services/menu-picker-search.service'
 import type { AiMenuDraft, MatchedMenu } from '@models/ai-menu-draft.model'
@@ -140,6 +142,7 @@ const DESIGN_IMAGE_PREFIX = 'https://res.cloudinary.com/'
     TranslatePipe,
     LoaderComponent,
     PricingMeterComponent,
+    EventQuotePanelComponent,
     ClickOutSideDirective,
     SearchComboboxComponent,
     CustomSelectComponent,
@@ -310,6 +313,15 @@ export class MenuIntelligencePage implements AfterViewInit, OnInit, OnDestroy {
   })
   /** The whole `EventPlan` of the live form: cost, partial and missing items (plan 444). */
   protected readonly menuPlan_ = computed(() => this.eventPlan_.planFor(this.liveEvent_()))
+
+  /** Plan 829: the pricing of the live form (the quote card reads the price per guest incl. VAT and the VAT rate). */
+  protected readonly quotePricing_ = computed(() =>
+    computeEventPricing(
+      this.menuPlan_(),
+      toPricingEvent(this.liveEvent_(), this.menuPortions_.byItem()),
+      this.business_.business_()?.settings ?? DEFAULT_PRICING_SETTINGS
+    )
+  )
 
   protected readonly menuTypeOptions_ = computed(() => this.metadataRegistry.allMenuTypes_().map((t) => t.key))
 
@@ -995,6 +1007,12 @@ export class MenuIntelligencePage implements AfterViewInit, OnInit, OnDestroy {
 
   protected printMenu(): void {
     window.print()
+  }
+
+  /** Plan 829: a quote was sent; the stage may have moved to "quote sent", so the event is read again. */
+  protected onQuoteSent(): void {
+    const id = this.editingId_()
+    if (id) void this.loadEvent(id)
   }
 
   private async loadEvent(id: string): Promise<void> {

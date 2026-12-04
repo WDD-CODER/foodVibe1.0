@@ -320,7 +320,17 @@
     [eventId]="editingId_()"
   />
 
-  @if (exportPreviewPayload_(); as payload) {
+  @if (editingId_()) {
+  <app-event-quote-panel
+    [eventId]="editingId_()"
+    [event]="liveEvent_()"
+    [recipes]="recipes_()"
+    [pricing]="quotePricing_()"
+    [vatRatePct]="quotePricing_().vatRatePct"
+    [dirty]="hasRealChanges()"
+    (quoteSent)="onQuoteSent()"
+  />
+  } @if (exportPreviewPayload_(); as payload) {
   <app-export-preview
     [payload]="payload"
     (exportClick)="onExportFromPreview()"

@@ -80,6 +80,7 @@ Singleton services for data, state, modals, HTTP concerns, logging, export, and 
 | `http-storage.adapter.ts` | HTTP-backed storage adapter; its path map also names the month plan routes (plan 727; client in pages/monthly-plan/services) | HttpStorageAdapter |
 | `master-push.service.ts` | Push local entity to master/global | MasterPushService |
 | `menu-event-type.service.ts` | Menu event type registry | MenuEventTypeService |
+| `event-quote.service.ts` | Client of the quote routes of one event (`/api/v1/events/:id/quotes`): `list`, `create`, `sendEmail`, `markSent`, `withdraw`, and `linkOf(token)` (the browser origin + `/q/<token>`); plan 829 | EventQuoteService |
 | `event-pipeline.service.ts` | Client of the events API routes (`API` in `http-storage.adapter`): stage moves and notes; writes the returned event into the store (plan 443) | EventPipelineService |
 | `event-type-snapshot.service.ts` | Freezes an event's event-type and serving-type coefficients when picked (plan 441) | EventTypeSnapshotService |
 | `menu-export.service.ts` | Menu export orchestration; every sheet through `addStyledTableSheet`, testable `build…Workbook` builders (plan 471) | MenuExportService |

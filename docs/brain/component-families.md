@@ -525,6 +525,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Use: `src/app/core/services/http-storage.adapter.ts`; auth header and errors: `src/app/core/interceptors/auth.interceptor.ts`.
 - Plan 790: `src/app/core/services/password-reset.service.ts` — the two public reset calls (request a link, set the new password) on `API.auth(...)`.
 - When: any call to the server API; never a raw `fetch` or a hand-built `/api/v1` URL.
+- Plan 829: `src/app/core/services/event-quote.service.ts` — the quote calls of one event (`list`, `create`, `sendEmail`, `markSent`, `withdraw`, `linkOf`).
 - Plan 795: serverWakingInterceptor (watches own-backend requests; server-waking.interceptor, `src/app/core/interceptors/server-waking.interceptor.ts`) feeds `ServerWakingService`, beside `authInterceptor`.
 - `WaitlistDataService` (`src/app/core/services/waitlist-data.service.ts`): the five calls of the waiting list (`list`, `add`, `notify`, `seat`, `left`), each returning its result or the server's error code as a code (plan 673).
 - `ConversationDataService` (`src/app/core/services/conversation-data.service.ts`) and `InboxBadgeService` (`src/app/core/services/inbox-badge.service.ts`): the conversations routes (list, open a thread, reply, template, take over, hand back, close; codes returned as codes) and the one pending-conversations number (plan 677); `suggest` and `fixAnswer` call `/api/v1/ai/frontdesk/suggest` and `/fix` (plan 682).
@@ -1401,4 +1402,12 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Use: `src/app/pages/metadata-manager/components/user-management/` — `.mm-users-grid` (auto-fill columns) of `.c-glass-card.mm-user-card`, each with blocks `.mm-user-who`, `.mm-user-line`, `.mm-user-ai`, `.mm-user-ai-row`, `.mm-user-actions`.
 - Pieces: user-management.component.html, user-management.component.scss.
 - When: an admin list where each item holds several details and controls and must read as one card.
+- Known copies: none.
+
+### event-quote — the client price quote of an event (plan 829)
+
+- Status: stable — plan 829
+- Use: server `services/event-quote.js` (`buildQuote`, `renderQuoteHtml`, `quoteEmail`) and `routes/event-quotes.js` (`ownerRouter` at `/api/v1/events/:id/quotes`, `pageRouter` at `/q`); browser `EventQuoteService` and `app-event-quote-panel` on the event page.
+- Pieces: shared/schemas/entities/event-quote.schema.ts, server/services/event-quote.js, server/routes/event-quotes.js, src/app/core/services/event-quote.service.ts, src/app/pages/menu-intelligence/components/event-quote-panel/.
+- When: anything a client receives that shows an event's price (a quote, a later invoice or approval page) — build on the numbered immutable snapshot and its token page; never copy a cost field into it.
 - Known copies: none.
