@@ -197,9 +197,8 @@
                   <label [for]="'pamount-' + p._id" class="cell-label">{{
                     'closing_purchase_amount' | translatePipe
                   }}</label>
-                  <div appNumberBox>
-                    <input
-                      type="number"
+                  <!-- prettier-ignore -->
+                  <div appNumberBox><input type="number"
                       [id]="'pamount-' + p._id"
                       class="c-input"
                       min="0"
@@ -299,9 +298,8 @@
                   </div>
                   <div class="c-input-stack" appNumberBox>
                     <label for="pnew-amount">{{ 'closing_purchase_amount' | translatePipe }}</label>
-                    <div appNumberBox>
-                      <input
-                        type="number"
+                    <!-- prettier-ignore -->
+                    <div appNumberBox><input type="number"
                         id="pnew-amount"
                         class="c-input"
                         min="0"
