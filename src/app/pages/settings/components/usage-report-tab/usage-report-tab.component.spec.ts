@@ -1,5 +1,7 @@
 import { signal } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
+import { LucideAngularModule } from 'lucide-angular'
+import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
 import { TranslationService } from '@services/translation.service'
 import { UsageReport, UsageReportService } from '../../services/usage-report.service'
 import { periodRange, UsageReportTabComponent } from './usage-report-tab.component'
@@ -60,7 +62,7 @@ describe('UsageReportTabComponent (plan 842)', () => {
     hasError_.set(false)
     load = jasmine.createSpy('load').and.resolveTo()
     TestBed.configureTestingModule({
-      imports: [UsageReportTabComponent],
+      imports: [UsageReportTabComponent, LucideAngularModule.pick(TEST_LUCIDE_ICONS)],
       providers: [
         { provide: UsageReportService, useValue: { report_, isLoading_, hasError_, load } },
         { provide: TranslationService, useValue: { translate: (key: string) => key } }
