@@ -1,8 +1,10 @@
 # Orchestrator run pilot-1b
 
-Run branch: `orch/pilot-1b` (from `origin/main` at af89de9) · started 2026-12-03T23:04:00.735Z · finished 2026-12-04T14:40:47.205Z
-Result: 7 merged, 1 parked, skipped or left out, 8 in the run (counted from git and status.json).
+Run branch: `orch/pilot-1b` (from `origin/main` at af89de9) · started 2026-12-03T23:04:00.735Z · finished 2026-12-04T15:05:15.317Z
+Result: 8 merged, 0 parked, skipped or left out, 8 in the run (counted from git and status.json).
 `main` untouched: NO — origin/main is 352c555.
+
+Final gate: ok (attempt 1)
 
 ## Decided without you
 
@@ -58,33 +60,33 @@ Result: 7 merged, 1 parked, skipped or left out, 8 in the run (counted from git 
 | 831 Ad-hoc purchases and receipts on an event | merged | 1 | build | 24eab74 |  |
 | 832 Event duplication that starts clean, and menu templates | merged | 2 | build → judgment | 5cca9bb |  |
 | 833 Event time and events calendar | merged | 1 | build | 772a424 |  |
-| 834 Restaurant menu food-cost target, and a suggested price when an ingredient rises | parked | 0 | build |  | worktree: merging origin/orch/pilot-1b into feat/834-menu-food-cost-target conflicts: public/assets/data/dictionary.json |
+| 834 Restaurant menu food-cost target, and a suggested price when an ingredient rises | merged | 0 | build | 3ebf377 |  |
 
 ## Scorecard
 
-- Wall: 936.7 min · gate passes: 13 · asks raised mid-run: 4
-- Minutes per state (summed over plans): queued 1102.2 · parked 589.2 · building 455.7 · gate 173.3 · fixing 152.5 · merging 74.9 · asking 47.3 · checking 5.4
-- Checks left out (cached, skipped, not run, same tree): 21, about 70.2 min saved
+- Wall: 958.3 min · gate passes: 14 · asks raised mid-run: 4
+- Minutes per state (summed over plans): queued 1102.2 · parked 592.4 · building 464.1 · gate 181 · fixing 152.5 · merging 76.5 · asking 47.3 · checking 6.1
+- Checks left out (cached, skipped, not run, same tree): 21, about 69.9 min saved
   - 827: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.3 s
-  - 827: pnpm run build — 74 s
-  - 827: pnpm run lint — 49.8 s
-  - 827: pnpm run test:ci — 374 s
-  - 827: pnpm run lint:icons — 1.8 s
-  - 827: pnpm run lint:no-native-select — 1.7 s
+  - 827: pnpm run build — 73.7 s
+  - 827: pnpm run lint — 48.8 s
+  - 827: pnpm run test:ci — 368.3 s
+  - 827: pnpm run lint:icons — 1.9 s
+  - 827: pnpm run lint:no-native-select — 1.6 s
   - 831: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.3 s
-  - 831: pnpm run build — 74 s
-  - 831: pnpm run lint — 49.8 s
-  - 831: pnpm run test:ci — 374 s
-  - 831: pnpm run lint:icons — 1.8 s
-  - 831: pnpm run lint:no-native-select — 1.7 s
+  - 831: pnpm run build — 73.7 s
+  - 831: pnpm run lint — 48.8 s
+  - 831: pnpm run test:ci — 368.3 s
+  - 831: pnpm run lint:icons — 1.9 s
+  - 831: pnpm run lint:no-native-select — 1.6 s
   - 831: pnpm run test:server — 902.9 s
   - 831: pnpm run test:server — 902.9 s
   - 833: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.3 s
-  - 833: pnpm run build — 74 s
-  - 833: pnpm run lint — 49.8 s
-  - 833: pnpm run test:ci — 374 s
-  - 833: pnpm run lint:icons — 1.8 s
-  - 833: pnpm run lint:no-native-select — 1.7 s
+  - 833: pnpm run build — 73.7 s
+  - 833: pnpm run lint — 48.8 s
+  - 833: pnpm run test:ci — 368.3 s
+  - 833: pnpm run lint:icons — 1.9 s
+  - 833: pnpm run lint:no-native-select — 1.6 s
   - 833: pnpm run test:server — 902.9 s
 
 ## App errors since the run started
@@ -153,6 +155,8 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - D44 · 829 · none · seen: node scripts/orch-state.mjs prepare … — I did not run it; pnpm run build:schemas ran inside the other checks
 - D45 · 829 · none · seen: the kit scope-check (diff=origin/orch/pilot-1b) prints SCOPE: out for .claude/todo.md, server/assets/menu-fonts/Untitled and plans 827, 828 and 830-837. None of them are in my four commits (git log origin/orch/pilot-1b..HEAD --name-only shows 25 files, all in scope), so it looks like a scope-check artefact on this worktree, not my diff
 - D46 · 830 · none · seen: src/app/shared/supplier-picker (SupplierPickerComponent spec 'list edge is within 12 px of it', plan 811) fails under the full test:ci run but passes alone — a layout flake that depends on load, outside this plan.
+- D47 · 834 · none · behaviour: the restaurant food-cost target is the business month food target (default 32%), so the owner sets one number — reverse: add a separate restaurant target setting
+- D48 · 834 · none · behaviour: a dish is flagged only when strictly above the target and never while its cost is partial — reverse: change the comparison in isOverTarget
 
 ## Run notes
 
@@ -245,6 +249,8 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - make this a default? the entry button in the inventory list header uses the `c-btn-ghost` class, because there is no `c-btn-secondary` class — reverse: change the class in inventory-product-list.component.html. (trigger: list) — reply: default yes run-list
 - make this a default? while a save or delete runs, Save, Cancel and the delete-template icon are blocked by [appDisabledWhy] with the reason 'שומר...' (key 'saving'), not by a bare disabled — reverse: drop busyWhy_ from th (trigger: destructive-action) — reply: default yes run-destructive-action
 - make this a default? the month and week chips mark the active one with aria-pressed and a page-local outline, because no shared active-chip class exists — reverse: restyle once the chip family gets an active state (trigger: screen) — reply: default yes run-screen
+- 834: builder left undone (round 0): Card — over target on the menu: written as a human check, not run; Card — suggested price after a rise: written as a human check, not run; Tooltip hover/Tab check: written as a human check, not run; Card — nothing to suggest: written as a human check, not run
+- FINAL: same tree as plan 834's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch
 
 ## Models per agent
 
@@ -267,6 +273,8 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - 833 builder: sonnet
 - 833 builder fix: sonnet
 - 833 reviewer: sonnet
+- 834 builder: sonnet
+- 834 reviewer: sonnet
 
 ## What only the Human can do
 
@@ -328,8 +336,11 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 51. 833 Event time and events calendar: any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it.
 52. 833 Event time and events calendar: any list or panel while it loads · watch the loader · it sits in the middle of the loading area, not at its edge or in a small box of its own.
 53. 833 Event time and events calendar: On the real demo data: set a start and serve time on one event, save, reload → both times are still there; the event shows its start time in the calendar and in the menu library list is still ordered by date.
+54. 834 Restaurant menu food-cost target, and a suggested price when an ingredient rises: Card — over target on the menu: with a restaurant business, on `/restaurant-menu` add a dish from a recipe that costs about ₪20 per portion and give it a price of ₪40 with VAT (net about ₪33.90); that row's profit-percent cell shows the amber chip "מעל היעד" and hovering it says the dish's cost is above the food-cost target; set the price to ₪80 and the chip is gone.
+55. 834 Restaurant menu food-cost target, and a suggested price when an ingredient rises: Card — suggested price after a rise: import a price list (or an invoice) that raises the price of a main ingredient of that dish by 20% and save it; under "מה זה עושה למנות ולמתכונים" the dish's row also shows "מחיר מוצע בתפריט" with the new price and "להעלות ב־" with the amount, and the amount is positive.
+56. 834 Restaurant menu food-cost target, and a suggested price when an ingredient rises: a page with an explained control · hover the "מעל היעד" chip with the mouse, then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it
+57. 834 Restaurant menu food-cost target, and a suggested price when an ingredient rises: Card — nothing to suggest: save a price change that lowers a dish's cost or leaves it under the target; the impact list shows the dish without a suggestion line.
 
-- Decide on 834: worktree: merging origin/orch/pilot-1b into feat/834-menu-food-cost-target conflicts: public/assets/data/dictionary.json
 - Review and merge the run branch (PowerShell, one line each):
 
 ```powershell
@@ -339,4 +350,4 @@ gh pr create --base main --head orch/pilot-1b --title "Orchestrator run pilot-1b
 
 Context added by learning: 3.8k chars across 6 roles
 
-Trend (last 3 runs): ✗ per plan 0 → 0 → - · fix rounds per plan 0 → 0 → 0.5 · parked 0 → 0 → 1
+Trend (last 3 runs): ✗ per plan 0 → 0 → - · fix rounds per plan 0 → 0 → 0.5 · parked 0 → 0 → 0
