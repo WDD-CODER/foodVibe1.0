@@ -865,3 +865,5 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A4: Open the invite and add-without-email forms as real popups
 - [ ] A5: Give the reset and join pages the sign-in window's card
 - [ ] A6: Add the Hebrew texts, the registry and the folder maps
+
+### Plan 874 — Five screen breakpoints so every phone, tablet and large screen fits
