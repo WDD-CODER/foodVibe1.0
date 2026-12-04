@@ -1,6 +1,6 @@
 # Plan 823 — The QA test account gets the demo business's data, so every UI check runs on real lists, events and suppliers
 
-Status: draft
+Status: done
 Depends-on: none
 Snapshot: 7ca74f20
 

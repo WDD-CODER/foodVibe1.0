@@ -1,6 +1,6 @@
 # Plan 825 — A list's empty, error and loading message sits in the middle of the list, not in its first column
 
-Status: draft
+Status: done
 Depends-on: 824
 Snapshot: 20444725
 

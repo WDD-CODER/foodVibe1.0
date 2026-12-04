@@ -1,6 +1,6 @@
 # Plan 824 — Link buttons lose their underline, request cards pack without gaps, and list names stay on one line on a phone
 
-Status: draft
+Status: done
 Depends-on: 821
 Snapshot: f40d9107
 
