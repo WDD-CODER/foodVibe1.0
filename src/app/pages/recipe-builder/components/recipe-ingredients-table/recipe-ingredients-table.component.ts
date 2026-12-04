@@ -54,6 +54,8 @@ import {
   type NameMatchOutcome
 } from '@services/product-name-matcher.service'
 import { UserMsgService } from '@services/user-msg.service'
+import { findRecipeCycle } from 'src/app/core/utils/recipe-cycle.util'
+import type { Recipe } from '@models/recipe.model'
 import { findProductByName } from 'src/app/core/utils/product-name-error.util'
 import { formatPct1 } from 'src/app/core/engine/rounding'
 import { NumberBoxDirective } from '@directives/number-box.directive'
@@ -167,6 +169,8 @@ export class RecipeIngredientsTableComponent {
   //INPUT OUTPUT
   ingredientsFormArray = input.required<FormArray>()
   portions = input<number>(1)
+  /** Id of the recipe being edited (null while new): a picked sub-recipe that leads back to it is refused. */
+  recipeId = input<string | null>(null)
   focusSearchAtRow = input<number | null>(null)
   removeIngredient = output<number>()
   addIngredient = output<void>()
@@ -546,6 +550,18 @@ export class RecipeIngredientsTableComponent {
   }
 
   onItemSelected(item: SearchableItem, group: FormGroup) {
+    if (item.item_type_ === 'recipe') {
+      const chain = findRecipeCycle(this.recipeId(), item as Recipe, this.kitchenStateService.recipesById_())
+      if (chain) {
+        this.userMsg_.onSetErrorMsg(
+          this.translation_
+            .translate('recipe_cycle_blocked')
+            .replace('{name}', item.nameHebrew)
+            .replace('{path}', chain.join(' ← '))
+        )
+        return
+      }
+    }
     const index = this.ingredientGroups.indexOf(group)
     const isEditingName = this.editingNameAtRow_() === index
     const product = item.item_type_ === 'product' ? (item as Product) : null

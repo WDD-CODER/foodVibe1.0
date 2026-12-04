@@ -59,6 +59,8 @@ import { UserService } from '@services/user.service'
 import { RecipeAiFlowService } from './services/recipe-ai-flow.service'
 import { refusalShownToUser } from 'src/app/core/utils/server-refusal.util'
 import { findDuplicateName } from './utils/find-duplicate-name.util'
+import { findRecipeCycle } from 'src/app/core/utils/recipe-cycle.util'
+import { resolveIngredientAllergens } from 'src/app/core/utils/recipe-allergens.util'
 import { useSavingState } from 'src/app/core/utils/saving-state.util'
 import { useUnsavedChanges } from 'src/app/core/utils/unsaved-changes'
 import { CounterComponent } from 'src/app/shared/counter/counter.component'
@@ -122,7 +124,7 @@ export class RecipeBuilderPage implements OnInit, OnDestroy {
   //SIGNALS
   private readonly saving = useSavingState()
   protected readonly isSaving_ = this.saving.isSaving_
-  private recipeId_ = signal<string | null>(null)
+  protected recipeId_ = signal<string | null>(null)
   protected isExistingRecord_ = computed(() => this.recipeId_() !== null)
   protected resetTrigger_ = signal(0)
   isSubmitted = false
@@ -244,6 +246,19 @@ export class RecipeBuilderPage implements OnInit, OnDestroy {
 
   /** Writable signal so patchFormFromRecipe can update it even when emitEvent:false suppresses valueChanges. */
   protected recipeType_ = signal<'dish' | 'preparation'>('preparation')
+
+  /** Allergens of the whole open recipe (sub-recipes included), read from the form so it follows every edit. */
+  protected rolledUpAllergens_ = computed(() => {
+    this.ingredientsFormVersion_()
+    const raw = this.recipeForm_.getRawValue() as { ingredients?: { referenceId?: string; item_type?: string }[] }
+    const lines = (raw?.ingredients ?? [])
+      .filter((r) => r?.referenceId)
+      .map((r) => ({
+        referenceId: r.referenceId,
+        type: (r.item_type === 'recipe' ? 'recipe' : 'product') as 'product' | 'recipe'
+      }))
+    return resolveIngredientAllergens(lines, this.state_.recipesById_(), this.state_.productsById_())
+  })
 
   /** Auto-labels from current form ingredients (for header preview). */
   protected liveAutoLabels_ = computed(() => {
@@ -898,6 +913,31 @@ export class RecipeBuilderPage implements OnInit, OnDestroy {
     this.focusIngredientSearchAtRow_.set(null)
   }
 
+  /** True (and a toast shown) when a sub-recipe line of the open form leads back to the recipe being edited. */
+  private refuseRecipeLoop_(): boolean {
+    const rootId = this.recipeId_()
+    if (!rootId) return false
+    const recipesById = this.state_.recipesById_()
+    const rows = (this.recipeForm_.getRawValue() as { ingredients?: { referenceId?: string; item_type?: string }[] })
+      .ingredients
+    for (const row of rows ?? []) {
+      if (row?.item_type !== 'recipe' || !row.referenceId) continue
+      const sub = recipesById.get(row.referenceId)
+      if (!sub) continue
+      const chain = findRecipeCycle(rootId, sub, recipesById)
+      if (chain) {
+        this.userMsg_.onSetErrorMsg(
+          this.translation_
+            .translate('recipe_cycle_save_blocked')
+            .replace('{name}', sub.nameHebrew)
+            .replace('{path}', chain.join(' ← '))
+        )
+        return true
+      }
+    }
+    return false
+  }
+
   async saveRecipe(options?: { navigateOnSuccess?: boolean }): Promise<void> {
     const headerValid = this.recipeHeaderRef_()?.validate() ?? true
     if (this.recipeForm_.pending) {
@@ -921,6 +961,9 @@ export class RecipeBuilderPage implements OnInit, OnDestroy {
       return
     }
     this.hasBlockingIngredientsError_.set(false)
+
+    // Plan 837: last guard — a sub-recipe line that leads back to this recipe is never saved.
+    if (this.refuseRecipeLoop_()) return
 
     // Unlinked ingredients confirmation gate
     if (this.ingredientsTableRef_()?.hasUnlinkedRows()) {
