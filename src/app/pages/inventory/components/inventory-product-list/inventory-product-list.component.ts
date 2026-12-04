@@ -587,6 +587,10 @@ export class InventoryProductListComponent implements OnInit, OnDestroy {
     return category.options.filter((o) => o.checked_).length
   }
 
+  protected onOpenDataQuality(): void {
+    void this.router.navigate(['/inventory/quality'])
+  }
+
   protected onAddProduct(): void {
     this.router.navigate(['/inventory/add'])
   }

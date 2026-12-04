@@ -43,8 +43,15 @@
                     <span class="c-chip c-chip--sm c-chip--red partial-tag">{{
                       'line_status_deleted' | translatePipe
                     }}</span>
+                  } @else if (row.item.kind === 'unit') {
+                    <span class="c-chip c-chip--sm c-chip--amber partial-tag">{{
+                      'line_status_unit' | translatePipe
+                    }}</span>
                   }
                 </div>
+                @if (row.item.kind === 'unit') {
+                  <span class="partial-used-in" data-testid="partial-unit-typed">{{ row.item.unit || '—' }}</span>
+                }
                 @if (row.recipeNames) {
                   <span class="partial-used-in">{{ 'missing_used_in' | translatePipe }} {{ row.recipeNames }}</span>
                 }
@@ -100,6 +107,8 @@
                   } @else {
                     <span class="partial-awaiting">{{ 'partial_link_no_permission' | translatePipe }}</span>
                   }
+                } @else if (row.item.kind === 'unit') {
+                  <span class="partial-note">{{ 'partial_unit_note' | translatePipe }}</span>
                 } @else {
                   <span class="partial-note">{{ 'partial_deleted_note' | translatePipe }}</span>
                 }

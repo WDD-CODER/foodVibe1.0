@@ -62,9 +62,11 @@ export interface DishCost {
 }
 
 export interface MissingItem {
-  kind: 'unpriced' | 'unlinked' | 'deleted'
+  kind: 'unpriced' | 'unlinked' | 'deleted' | 'unit'
   productId?: string
   name: string
+  /** The unit typed on the row, for kind `unit`. */
+  unit?: string
   recipeIds: string[]
 }
 
