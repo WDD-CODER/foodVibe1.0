@@ -1,16 +1,17 @@
 @layer components.shopping-trip {
   .st-sheet {
-    display: flex;
-    flex-direction: column;
+    display: grid;
     gap: var(--space-4);
     min-inline-size: 0;
   }
 
   .st-bar {
     display: flex;
+    flex-wrap: nowrap;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-3);
+    min-inline-size: 0;
   }
 
   .st-progress {
@@ -20,8 +21,9 @@
   .st-add {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
+    align-items: stretch;
     gap: var(--space-2);
+    min-inline-size: 0;
   }
 
   .st-add-name {
@@ -56,7 +58,8 @@
   .st-line {
     display: flex;
     align-items: center;
-    gap: var(--space-2);
+    column-gap: var(--space-2);
+    inline-size: 100%;
   }
 
   // The whole row is the tap target.
@@ -81,6 +84,7 @@
   .st-name {
     flex: 1 1 8rem;
     min-inline-size: 0;
+    word-break: normal;
     overflow-wrap: anywhere;
   }
 
