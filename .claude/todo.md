@@ -844,3 +844,15 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A6: Build the import screen with its four steps
 - [ ] A7: Add the way in and the monthly feed on the sales page
 - [ ] A8: Add the Hebrew texts and the folder maps
+
+### Plan 870 — Clear sign-in and account messages: one message per case, with the next step
+
+- [ ] A1: Write down every answer code the sign-in routes can give, in one shared list
+- [ ] A2: Make the server say exactly why a sign-in failed, with tries left and the lock end time
+- [ ] A3: Prove every sign-in case with server tests, and that no code is missing from the shared list
+- [ ] A4: Build the one message factory the app uses for every account error
+- [ ] A5: Pass the server's code and details through the account services instead of collapsing them
+- [ ] A6: Show the right message and its button in the sign-in window
+- [ ] A7: Tell people why they were signed out
+- [ ] A8: Give old reset and invite links a clear next step
+- [ ] A9: Add the Hebrew texts, the browser check and the inventory line
