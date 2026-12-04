@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing'
+import { discardPeriodicTasks, fakeAsync, TestBed, tick } from '@angular/core/testing'
 import { HttpErrorResponse, provideHttpClient } from '@angular/common/http'
 import { AuthError } from '../utils/auth-messages.util'
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing'
@@ -78,6 +78,50 @@ describe('UserService (business model)', () => {
         isPlatformAdmin: false
       })
     )
+  })
+
+  describe('session check (plan 871)', () => {
+    const SESSION_URL = `${environment.authApiUrl}/api/v1/auth/session`
+    const user: User = { _id: 'u', name: 'u', email: 'u@x', businessId: 'b1', businessRole: 'staff' }
+
+    it('asks every 30 seconds while signed in and the tab is visible, and stops on sign-out', fakeAsync(() => {
+      spyOnProperty(document, 'visibilityState').and.returnValue('visible')
+      loginAs(user)
+      http.expectNone(SESSION_URL)
+      tick(30_000)
+      http.expectOne(SESSION_URL).flush({ ok: true })
+      tick(30_000)
+      http.expectOne(SESSION_URL).flush({ ok: true })
+      service.logout().subscribe()
+      http.match((r) => r.url.includes('/auth/logout')).forEach((r) => r.flush(null))
+      tick(60_000)
+      http.expectNone(SESSION_URL)
+      discardPeriodicTasks()
+    }))
+
+    it('does not ask while the tab is hidden, and asks at once when it becomes visible', fakeAsync(() => {
+      const visibility = spyOnProperty(document, 'visibilityState').and.returnValue('hidden')
+      loginAs(user)
+      tick(60_000)
+      http.expectNone(SESSION_URL)
+      visibility.and.returnValue('visible')
+      document.dispatchEvent(new Event('visibilitychange'))
+      http.expectOne(SESSION_URL).flush({ ok: true })
+      service.logout().subscribe()
+      http.match((r) => r.url.includes('/auth/logout')).forEach((r) => r.flush(null))
+      discardPeriodicTasks()
+    }))
+
+    it('ignores a network error on the check', fakeAsync(() => {
+      spyOnProperty(document, 'visibilityState').and.returnValue('visible')
+      loginAs(user)
+      tick(30_000)
+      http.expectOne(SESSION_URL).error(new ProgressEvent('error'))
+      expect(service.isLoggedIn()).toBeTrue()
+      service.logout().subscribe()
+      http.match((r) => r.url.includes('/auth/logout')).forEach((r) => r.flush(null))
+      discardPeriodicTasks()
+    }))
   })
 
   describe('invite and sign out everywhere (plan 791)', () => {

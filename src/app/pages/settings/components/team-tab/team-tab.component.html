@@ -181,6 +181,18 @@
               {{ 'team_invite_expires' | translatePipe }} {{ invite.expiresAt | date: 'dd/MM/yyyy' }}
             </span>
             <span class="c-list-body-cell c-col-actions">
+              @if (inviteLinks_()[invite._id]) {
+                <button
+                  type="button"
+                  class="c-icon-btn"
+                  data-testid="team-invite-copy-link"
+                  [attr.aria-label]="'invite_copy_link' | translatePipe"
+                  [appTooltip]="'invite_copy_link' | translatePipe"
+                  (click)="copyInviteLink(invite)"
+                >
+                  <lucide-icon name="copy" [size]="16" />
+                </button>
+              }
               <button
                 type="button"
                 class="c-icon-btn"

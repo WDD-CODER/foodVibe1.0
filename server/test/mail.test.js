@@ -92,7 +92,8 @@ describe('sendMail', () => {
     expect(fetchMock).not.toHaveBeenCalled()
     const all = logged.join('\n')
     expect(all).toContain('mail.skipped')
-    expect(all).toContain('hi link')
+    expect(all).not.toContain('hi link')
+    expect(all).not.toContain('chef@example.com')
   })
 
   it('no key in production sends nothing and logs no body', async () => {

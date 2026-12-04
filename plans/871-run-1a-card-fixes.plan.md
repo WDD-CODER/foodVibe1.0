@@ -92,8 +92,8 @@ Filled from `node scripts/scope-check.mjs --arch --plan=<this file>`; each line 
 
 ## Reuse Check
 
-- The cut-off check (`isAccessEnded(userId, iatSeconds)` with a small in-process cache of `sessionsValidFrom`) — family: server-auth — rung: 3 — why: extends `server/services/sessions.js`, which already owns `revokeAllSessions`, `sessionsCutoff` and `isSessionEnded`; the same cut-off now also applies to access tokens. No second session store.
-- The session check timer in `UserService` — family: http — rung: 3 — why: sits next to the existing refresh timer (`_startRefreshTimer`) and is started and stopped with it.
+- `isAccessEnded` — family: server-auth — rung: 3 — why: extends `server/services/sessions.js`, which already owns `revokeAllSessions`, `sessionsCutoff` and `isSessionEnded`; the same cut-off now also applies to access tokens. No second session store.
+- `_startSessionTimer` — family: http — rung: 3 — why: sits next to the existing refresh timer (`_startRefreshTimer`) and is started and stopped with it.
 - The usage box — family: empty-state — rung: 2 — why: the settings tab's existing titled box (`.c-glass-panel` or the class the other business-tab blocks use) as it is; no new `.c-*` class.
 - The copy-link button — family: tooltip — rung: 2 — why: `.c-icon-btn` with the registered `copy` (or `link`) icon and `[appTooltip]`, like the row's resend and cancel buttons; the toast is the existing toast service.
 
@@ -156,13 +156,13 @@ line or file this plan names was removed, renamed or rewritten).
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Make the server refuse an access token from before a sign-out-everywhere or a removal, within 20 seconds at most — cache of cut-offs in the sessions service, check in `attachUser`, `SESSION_ENDED` answer, the `GET /auth/session` route — `server/services/sessions.js`, `server/middleware/auth.js`, `server/routes/auth.js`, `server/breadcrumbs.md`.
-- [ ] A2: Prove the fast sign-out with server tests — every case of the first Done-when item for the cut-off; existing team and reset tests updated only where they assumed an old access token keeps working — `server/test/session-cutoff.test.js`, `server/test/business-team.test.js`, `server/test/password-reset.test.js`.
-- [ ] A3: Let an idle app learn within 30 seconds that its session ended — the session check timer next to the refresh timer, visibility handling, the interceptor's `SESSION_ENDED` path with plan 870's reason; specs — `src/app/core/services/user.service.ts`, `src/app/core/services/user.service.spec.ts`, `src/app/core/interceptors/auth.interceptor.ts`, `src/app/core/interceptors/auth.interceptor.spec.ts`.
-- [ ] A4: Put the monthly AI usage lines in a proper settings box — `src/app/pages/settings/components/business-settings-tab/**`.
-- [ ] A5: Drop the "unlimited" tick: an empty scans box means unlimited — dialog template, signal and save rule, spec — `src/app/pages/platform-dashboard/components/platform-business-dialog/**`.
-- [ ] A6: Let the owner copy the invite link and tell them when no email went — `link` and `emailSent` in the create and resend answers (owner only), the copy-link button and toasts, the `mail.skipped` log without the address and the text; tests — `server/services/mail.js`, `server/services/team-invites.js`, `server/routes/business.js`, `server/test/team-invites.test.js`, `src/app/pages/settings/services/team.service.ts`, `src/app/pages/settings/services/team.service.spec.ts`, `src/app/pages/settings/components/team-tab/**`.
-- [ ] A7: Add the Hebrew texts and the inventory line — keys under UI/UX Notes; one line for the session check in the inventory — `public/assets/data/dictionary.json`, `docs/brain/inventory.md`.
+- [x] A1: Make the server refuse an access token from before a sign-out-everywhere or a removal, within 20 seconds at most — cache of cut-offs in the sessions service, check in `attachUser`, `SESSION_ENDED` answer, the `GET /auth/session` route — `server/services/sessions.js`, `server/middleware/auth.js`, `server/routes/auth.js`, `server/breadcrumbs.md`.
+- [x] A2: Prove the fast sign-out with server tests — every case of the first Done-when item for the cut-off; existing team and reset tests updated only where they assumed an old access token keeps working — `server/test/session-cutoff.test.js`, `server/test/business-team.test.js`, `server/test/password-reset.test.js`.
+- [x] A3: Let an idle app learn within 30 seconds that its session ended — the session check timer next to the refresh timer, visibility handling, the interceptor's `SESSION_ENDED` path with plan 870's reason; specs — `src/app/core/services/user.service.ts`, `src/app/core/services/user.service.spec.ts`, `src/app/core/interceptors/auth.interceptor.ts`, `src/app/core/interceptors/auth.interceptor.spec.ts`.
+- [x] A4: Put the monthly AI usage lines in a proper settings box — `src/app/pages/settings/components/business-settings-tab/**`.
+- [x] A5: Drop the "unlimited" tick: an empty scans box means unlimited — dialog template, signal and save rule, spec — `src/app/pages/platform-dashboard/components/platform-business-dialog/**`.
+- [x] A6: Let the owner copy the invite link and tell them when no email went — `link` and `emailSent` in the create and resend answers (owner only), the copy-link button and toasts, the `mail.skipped` log without the address and the text; tests — `server/services/mail.js`, `server/services/team-invites.js`, `server/routes/business.js`, `server/test/team-invites.test.js`, `src/app/pages/settings/services/team.service.ts`, `src/app/pages/settings/services/team.service.spec.ts`, `src/app/pages/settings/components/team-tab/**`.
+- [x] A7: Add the Hebrew texts and the inventory line — keys under UI/UX Notes; one line for the session check in the inventory — `public/assets/data/dictionary.json`, `docs/brain/inventory.md`.
 
 ## Technical Considerations
 - Dependencies: plan 870 (signed-out reasons, codes list — add `SESSION_ENDED` from requests to its list if missing), plans 791 (invites, `revokeAllSessions`), 797 (usage lines, scans limit), 801 (key icon).
@@ -184,3 +184,7 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - behaviour: a removed person is sent to sign-in within 30 seconds when idle, at once on their next action; the server honours a cut-off from another process within 20 seconds.
 - behaviour: the copy-link button shows only for invites created or resent in this visit, because stored invites keep only a hashed token.
 - behaviour: an empty scans box means unlimited; a business unlimited today opens with an empty box.
+- Builder round 0: A1, A2 done (server cut-off cache, `GET /auth/session`, tests; `link` + `emailSent` on invite create/resend, `mail.skipped` log subject-only, `skipped` mail counts as not sent). `vitest` on session-cutoff, team-invites, business-team, password-reset → pass.
+- BLOCKED: `server/test/mail.test.js:95` asserts the old `mail.skipped` log holds the text (`'hi link'`); the plan's own P0 removes it. Needs scope line `server/test/mail.test.js` (change: assert subject only, no address, no text). Remaining: A3–A7.
+- Builder round 1 (resume, ANSWER 871-1 approved `server/test/mail.test.js`): mail test now asserts subject-only log; A3–A7 done. `pnpm run build` → 0; `pnpm run lint` → 0 (warnings only); `pnpm run test:ci` → 0, 4268 SUCCESS; kit-checks → ok; kit-manifest → ok.
+- behaviour: copy-link icon is `copy` (already registered); the usage box reuses `.business-form c-glass-panel` (no new class); `docs/brain/inventory.md` is generated, so the session-check line is covered by `component-families.md` (http + server-auth).

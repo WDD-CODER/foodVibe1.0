@@ -114,6 +114,18 @@ describe('authInterceptor — concurrent 401 refresh gate', () => {
     expect((reasons[0] as HttpErrorResponse).error).toEqual({ error: 'USER_REMOVED' })
   })
 
+  it('plan 871: a 401 SESSION_ENDED from any request refreshes once, then the refresh answer signs out with the reason', () => {
+    http.get('/api/v1/auth/session').subscribe({ error: () => undefined })
+    backend
+      .expectOne('/api/v1/auth/session')
+      .flush({ error: 'SESSION_ENDED' }, { status: 401, statusText: 'Unauthorized' })
+    expect(refreshCalls).toBe(1)
+    const removed = new HttpErrorResponse({ status: 401, error: { error: 'USER_REMOVED' } })
+    refresh$.error(removed)
+    expect(logoutCalls).toBe(1)
+    expect(reasons).toEqual([removed])
+  })
+
   it('does not sign out when the refresh gets no answer (status 0) or answers 503', () => {
     for (const status of [0, 503]) {
       const errors: number[] = []

@@ -92,7 +92,6 @@ describe('PlatformBusinessDialogComponent (plan 620)', () => {
     cap_: { set(v: string): void }
     calls_: { set(v: string): void }
     scans_: { set(v: string): void }
-    scansUnlimited_: { set(v: boolean): void }
     callsInvalid_(): boolean
     scansInvalid_(): boolean
     private_: { set(v: boolean): void }
@@ -200,10 +199,12 @@ describe('PlatformBusinessDialogComponent (plan 620)', () => {
   })
 
   describe('monthly AI calls and invoice scans (plan 797)', () => {
-    it("shows this month's use and starts with scans unlimited and calls empty", () => {
+    it("shows this month's use and starts with scans and calls empty, no unlimited tick", () => {
       setup()
-      expect((el.querySelector('[data-testid="biz-scans-unlimited"]') as HTMLInputElement).checked).toBeTrue()
-      expect((el.querySelector('[data-testid="biz-scans"]') as HTMLInputElement).disabled).toBeTrue()
+      expect(el.querySelector('[data-testid="biz-scans-unlimited"]')).toBeNull()
+      const scans = el.querySelector('[data-testid="biz-scans"]') as HTMLInputElement
+      expect(scans.disabled).toBeFalse()
+      expect(scans.value).toBe('')
       expect((el.querySelector('[data-testid="biz-calls"]') as HTMLInputElement).value).toBe('')
       expect(el.querySelector('[data-testid="biz-calls-used"]')?.textContent).toContain('platform_ai_calls_used')
       expect(el.querySelector('[data-testid="biz-scans-used"]')?.textContent).toContain('platform_ai_scans_used')
@@ -228,28 +229,34 @@ describe('PlatformBusinessDialogComponent (plan 620)', () => {
       expect(update).not.toHaveBeenCalled()
     })
 
-    it('sends a limited scan number, then unlimited again as null', async () => {
+    it('zero is a limit and saves 0', async () => {
       setup()
-      api().scansUnlimited_.set(false)
+      api().scans_.set('0')
+      api().reason_.set('limit')
+      await api().save()
+      expect(update).toHaveBeenCalledOnceWith('b1', { aiMonthlyScans: 0, reason: 'limit' })
+    })
+
+    it('sends a limited scan number', async () => {
+      setup()
       api().scans_.set('1')
       api().reason_.set('limit')
       await api().save()
       expect(update).toHaveBeenCalledOnceWith('b1', { aiMonthlyScans: 1, reason: 'limit' })
     })
 
-    it('unlimited to a number and back to unlimited changes nothing to send', async () => {
+    it('typing a number then clearing the box on an unlimited business changes nothing to send', async () => {
       setup()
-      api().scansUnlimited_.set(false)
       api().scans_.set('5')
-      api().scansUnlimited_.set(true)
+      api().scans_.set('')
       api().reason_.set('back')
       await api().save()
       expect(update).not.toHaveBeenCalled()
     })
 
-    it('unticking unlimited with an empty number is invalid', async () => {
+    it('text in the scans box is invalid', async () => {
       setup()
-      api().scansUnlimited_.set(false)
+      api().scans_.set('abc')
       api().reason_.set('x')
       await api().save()
       expect(api().scansInvalid_()).toBeTrue()
@@ -258,7 +265,6 @@ describe('PlatformBusinessDialogComponent (plan 620)', () => {
 
     it('a scan number above 1000000 is invalid', async () => {
       setup()
-      api().scansUnlimited_.set(false)
       api().scans_.set('1000001')
       api().reason_.set('x')
       await api().save()

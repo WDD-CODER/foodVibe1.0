@@ -494,7 +494,7 @@ router.post('/team/invites', verifyToken, ownerOnly, teamLimiter, async (req, re
     const { invite, token } = await invites.createInvite(business, req.user.userId, email)
     const emailSent = await invites.sendInviteEmail(invite, token, business.name)
     req.log.info({ event: 'business.team.invited', inviteId: invite._id, emailSent })
-    res.status(201).json(invites.toInviteRow(invite, emailSent))
+    res.status(201).json({ ...invites.toInviteRow(invite, emailSent), link: invites.inviteLink(token) })
   } catch (err) {
     sendInviteError(req, res, err, 'invite')
   }
@@ -508,7 +508,7 @@ router.post('/team/invites/:id/resend', verifyToken, ownerOnly, teamLimiter, asy
     const { invite, token } = await invites.resendInvite(req.user.businessId, req.params.id)
     const emailSent = await invites.sendInviteEmail(invite, token, business.name)
     req.log.info({ event: 'business.team.invite_resent', inviteId: invite._id, emailSent })
-    res.json(invites.toInviteRow(invite, emailSent))
+    res.json({ ...invites.toInviteRow(invite, emailSent), link: invites.inviteLink(token) })
   } catch (err) {
     sendInviteError(req, res, err, 'invite_resend')
   }

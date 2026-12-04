@@ -56,6 +56,22 @@ export class TeamService {
   /** Open invitations (plan 791); filled by `loadInvites()`. */
   readonly invites_ = this.inviteList_.asReadonly()
 
+  private readonly linkMap_ = signal<Record<string, string>>({})
+  /** Plan 871: join links of invites created or resent in this visit (the server keeps only a hash, so none after a reload). */
+  readonly links_ = this.linkMap_.asReadonly()
+
+  /** Copies the join link of an invite from this visit; a failed copy shows a toast with the link to copy by hand. */
+  async copyInviteLink(id: string): Promise<void> {
+    const link = this.linkMap_()[id]
+    if (!link) return
+    try {
+      await navigator.clipboard.writeText(link)
+      this.userMsg.onSetSuccessMsg(this.translation.translate('invite_link_copied'))
+    } catch {
+      this.userMsg.onSetErrorMsg(this.translation.translate('invite_copy_failed').replace('{link}', link))
+    }
+  }
+
   /** Reads the team list (owner only; staff get a 403 and an empty list). */
   async loadTeam(): Promise<void> {
     this.team_.set([])
@@ -86,7 +102,7 @@ export class TeamService {
   async inviteStaff(email: string): Promise<InviteResult> {
     try {
       const row = await firstValueFrom(
-        this.http.post<TeamInvite & { emailSent: boolean }>(INVITES_URL, { email: email.trim() })
+        this.http.post<TeamInvite & { emailSent: boolean; link?: string | null }>(INVITES_URL, { email: email.trim() })
       )
       this.upsertInvite(row)
       this.showSendResult(row.emailSent, 'team_invite_sent')
@@ -100,7 +116,7 @@ export class TeamService {
   async resendInvite(id: string): Promise<InviteResult> {
     try {
       const row = await firstValueFrom(
-        this.http.post<TeamInvite & { emailSent: boolean }>(`${INVITES_URL}/${id}/resend`, {})
+        this.http.post<TeamInvite & { emailSent: boolean; link?: string | null }>(`${INVITES_URL}/${id}/resend`, {})
       )
       this.upsertInvite(row)
       this.showSendResult(row.emailSent, 'team_invite_resent')
@@ -129,13 +145,15 @@ export class TeamService {
 
   private upsertInvite(row: TeamInvite): void {
     const { _id, email, createdAt, expiresAt, lastSentAt, status } = row
+    const link = (row as { link?: string | null }).link
+    if (link) this.linkMap_.update((links) => ({ ...links, [_id]: link }))
     const invite: TeamInvite = { _id, email, createdAt, expiresAt, lastSentAt, status }
     this.inviteList_.update((list) => [invite, ...list.filter((item) => item._id !== invite._id)])
   }
 
   private showSendResult(emailSent: boolean, sentKey: string): void {
     if (emailSent) this.userMsg.onSetSuccessMsg(this.translation.translate(sentKey))
-    else this.userMsg.onSetErrorMsg(this.translation.translate('team_invite_sent_failed'))
+    else this.userMsg.onSetErrorMsg(this.translation.translate('invite_email_not_sent'))
   }
 
   private inviteFailure(msg: string, event: string, err: unknown): { ok: false; errorKey: string } {

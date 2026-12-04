@@ -49,7 +49,7 @@ async function sendMail({ to, subject, html, text }) {
         logger.warn({ event: 'mail.send.failed', error: 'MAIL_NOT_CONFIGURED' })
         return { ok: false, error: 'MAIL_NOT_CONFIGURED' }
       }
-      logger.info({ event: 'mail.skipped', to, subject, text })
+      logger.info({ event: 'mail.skipped', subject })
       return { ok: true, skipped: true }
     }
     const { url, headers, body } = adapter.build({ from: process.env.MAIL_FROM, to, subject, html, text, key })
