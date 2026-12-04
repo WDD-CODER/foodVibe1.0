@@ -142,6 +142,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
   (`app-row-actions-menu`), `src/app/shared/column-carousel/` (`app-column-carousel-header`,
   `app-column-carousel-cell`), `src/app/shared/list-selection/` (`app-list-row-checkbox`, `list-selection.state.ts`).
 - When: any screen that lists entities.
+- Plan 841: MenuImportComponent (the page, with the queue) in `src/app/pages/recipe-book/components/menu-import/` — a short review list inside `.c-glass-panel` sections built from `app-page-header`, `app-empty-state` and `app-loader`; no new engine class.
 - Plan 651 page-local pieces of the stock count page: the move-counted button row (`.stock-count__toolbar`), the one-line name cut (`.stock-count__name`), the unit warning line (`.stock-count__unit-note`), the phone base-column head (`.stock-count__base-head`), the past-counts row (`.stock-count__past`).
 - Plan 655 page-local pieces of the stock count page: the draft line's question row (`.stock-ai__question`), the base-amount control (`.stock-count__base-btn`) and its popover (`.stock-count__base-pop`).
 - Plan 658: the stock count shows a unit by its saved Hebrew name (`unitName_` → `TranslationService.translate`, the key when none). `.stock-count__base-pop` is one measured `popover="manual"` box at every width: `max-content` wide, placed by `placeInViewport` below its control (above when no room), re-placed on resize, closed by an outside tap, a scroll or a second tap. `app-modal-shell [light]` (plan 657) is removed. `app-list-row-checkbox` reads `--row-checkbox-size` (default unchanged); the count page sets it per breakpoint.
@@ -475,6 +476,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
   formatting only from `src/app/core/engine/rounding.ts`; Hebrew-insensitive matching: `normalizeHebrew` in
   `src/app/core/utils/recipe-match.util.ts`. Import through `@utils/*` (and pipes through `@pipes/*`).
 - the event copy rule (plan 832): `event-copy.util.ts` in `src/app/core/utils/` (`buildEventCopy`, `buildTemplateFromEvent`, `buildEventFromTemplate`, `OCCURRENCE_FIELDS`), pure and spec-covered; the one place that decides what a duplicate or a template keeps and what it resets — a later per-occasion field (payments, event time) is added to `OCCURRENCE_FIELDS`, and its spec fails until it is.
+- the menu import helpers (plan 841): `menu-import.util.ts` (pure: dish cleaning on the client, name match against existing recipes, draft-to-recipe mapping, gap counts) in `src/app/pages/recipe-book/components/menu-import/`, wrapping `findIngredientMatch` and `isUnitRecognised`.
 - the data-quality report builder (plan 827): `data-quality.util.ts` in `src/app/core/utils/`, pure and spec-covered; it reuses `RecipeCostService.findMissing`.
 - a run of the assistant as labelled lines (plan 752): `verdictOf`, `stepRows`, `STEP_FIELDS`, `outcomeTone` in `src/app/pages/frontdesk/assistant/assistant-run-view.util.ts`.
 - one assistant setting's shown value and why its change button is blocked (plan 756): `settingValue`, `changeBlock`, `engineAmount` in `src/app/pages/frontdesk/assistant/assistant-settings-value.util.ts` (`assistant-settings-value.util.ts`).
@@ -647,7 +649,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
   `invoice-alias.schema.ts`, `supplier-profile.schema.ts`, `ai-draft.schema.ts`, `stored-file.schema.ts`,
   `business-access.schema.ts`, `diagnosis.schema.ts`, `stock-count.schema.ts`), each one `z.strictObject` registered in
   `SCHEMA_BY_COLLECTION` in `shared/schemas/entities/index.ts`. A request body that is not an entity sits beside them
-  in `shared/schemas/` — e.g. plan 736's `shared/schemas/ai-allowance.schema.ts` (`aiAllowanceUpdateSchema`,
+  in `shared/schemas/` — e.g. plan 841's `shared/schemas/ai-menu-import.schema.ts` (the menu-reading request and answer), plan 736's `shared/schemas/ai-allowance.schema.ts` (`aiAllowanceUpdateSchema`,
   `AI_DEFAULT_ALLOWANCE`, `AI_ALLOWANCE_MAX`), read by the admin route and the user list.
 - plan 724 adds `menu-dish.schema.ts`, `dish-sales-month.schema.ts` and `dish-sales-alias.schema.ts` (dish analysis store).
 - plan 840 adds the request bodies `shared/schemas/support-report.schema.ts` (`supportReportCreateSchema`, `supportReportStatusSchema`, `SUPPORT_MESSAGE_MIN`, `SUPPORT_MESSAGE_MAX`, the `SupportReport` type of the server-only `supportReports`), read by `server/routes/support.js` and `SupportService`.
@@ -1004,6 +1006,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Status: stable — plan 637
 - Use: `src/app/pages/inventory/components/stock-count/stock-ai-draft/stock-ai-draft.component.ts` — the "count by voice or text" section of the stock count sheet: the open button, the shared recorder (`app-voice-note`, purpose `stock`), the waiting state, the "not recognised" and "already counted" lists (plan 650: each spoken line shows its candidates as `c-chip--toggle` chips, an `app-search-combobox` of all products and «הוספת מוצר חדש»); it emits the server's answer and the sheet applies it.
 - Pieces: StockAiDraftComponent, app-stock-ai-draft.
+- Plan 841: `server/routes/ai/menu-import.js` (sub-router) follows the same sub-router pattern, with `callGemini` and the shared limiter from `server/routes/ai.js`.
 - When: a stock suggestion from voice or text is read and reviewed; never a second review UI for stock.
 - Known copies: none.
 
@@ -1013,6 +1016,14 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Use: `server/utils/stock-extract.js` — `STOCK_EXTRACT_SYSTEM_PROMPT`, `unitList`, `userPart`, `cleanStockLines` (spoken lines in, name-matched and unit-checked lines out, plan 648), `matchSpoken` and `stockKeptRatio`; `server/routes/ai/stock.js` and `server/routes/stock.js` (finalise) use it; the request and answer schemas are `shared/schemas/ai-stock-extract.schema.ts`.
 - Pieces: server/utils/stock-extract.js, cleanStockLines, stockKeptRatio.
 - When: a stock count text is turned into lines or a stock draft is scored; the model only returns spoken words, a number and a unit, never ids or sums.
+- Known copies: none.
+
+### menu-import — `MenuImportComponent` and `menu-import.util.ts`
+
+- Status: stable — plan 841
+- Use: `src/app/pages/recipe-book/components/menu-import/` — the page `/recipe-book/import` (menu photo or pasted text → list of dishes → draft recipes one at a time through `GeminiService.generateRecipe` → approve through `KitchenStateService.saveRecipe`, saved not approved); `menu-import.util.ts` holds `cleanDishNames`, `findExistingRecipe` and `draftToRecipe` (links ingredients with `findIngredientMatch`, counts gaps with `isUnitRecognised`); the server side is `server/routes/ai/menu-import.js` (`POST /api/v1/ai/menu-import/dishes`, feature `menu_import_dishes`) with `shared/schemas/ai-menu-import.schema.ts`.
+- Pieces: MenuImportComponent, draftToRecipe, cleanDishNames, GeminiService.readMenuDishes.
+- When: many dishes are turned into draft recipes in one sitting; a single recipe still goes through the AI recipe window.
 - Known copies: none.
 
 ### user-alerts — `NotificationsService`, `app-notification-bell`

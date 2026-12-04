@@ -1,0 +1,233 @@
+<div class="menu-import" dir="rtl">
+  <app-page-header titleKey="menu_import_title" backLink="/recipe-book" backLabelKey="back" />
+
+  <section class="menu-import__panel c-glass-panel" data-testid="menu-import-step-menu">
+    <h2 class="menu-import__panel-title">{{ 'menu_import_panel_menu' | translatePipe }}</h2>
+
+    @if (pasteMode_()) {
+      <textarea
+        class="menu-import__text"
+        rows="6"
+        data-testid="menu-import-text"
+        [ngModel]="text_()"
+        (ngModelChange)="text_.set($event)"
+        [attr.aria-label]="'menu_import_paste_text' | translatePipe"
+      ></textarea>
+    } @else {
+      <label class="c-btn-ghost menu-import__pick">
+        <lucide-icon name="upload" [size]="18"></lucide-icon>
+        <span>{{ file_() ? file_()!.name : ('menu_import_choose_photo' | translatePipe) }}</span>
+        <input
+          type="file"
+          class="menu-import__file"
+          accept="image/jpeg,image/png,image/webp"
+          data-testid="menu-import-file"
+          (change)="onFileChosen($event)"
+        />
+      </label>
+      @if (fileError_(); as error) {
+        <p class="menu-import__error" role="alert" data-testid="menu-import-file-error">{{ error }}</p>
+      }
+    }
+
+    <div class="menu-import__actions">
+      <button type="button" class="c-btn-ghost" data-testid="menu-import-toggle" (click)="onTogglePaste()">
+        {{ (pasteMode_() ? 'menu_import_choose_photo' : 'menu_import_paste_text') | translatePipe }}
+      </button>
+      <button
+        type="button"
+        class="c-btn-primary"
+        data-testid="menu-import-read"
+        [appDisabledWhy]="readWhy_()"
+        (click)="onRead()"
+      >
+        {{ 'menu_import_read' | translatePipe }}
+      </button>
+    </div>
+  </section>
+
+  <section class="menu-import__panel c-glass-panel" data-testid="menu-import-step-queue">
+    <div class="menu-import__panel-head">
+      <h2 class="menu-import__panel-title">{{ 'menu_import_panel_queue' | translatePipe }}</h2>
+      @if (rows_().length > 0) {
+        <div class="menu-import__head-actions">
+          @if (isRunning_()) {
+            <button type="button" class="c-btn-ghost" data-testid="menu-import-stop" (click)="onStop()">
+              {{ 'menu_import_stop' | translatePipe }}
+            </button>
+          }
+          @if (readyCount_() > 0) {
+            <button
+              type="button"
+              class="c-btn-ghost"
+              data-testid="menu-import-approve-all"
+              [appDisabledWhy]="isRunning_() ? ('menu_import_running' | translatePipe) : null"
+              (click)="onApproveAll()"
+            >
+              {{ 'menu_import_approve_all' | translatePipe }}
+            </button>
+          }
+        </div>
+      }
+    </div>
+
+    @if (isReading_()) {
+      <app-loader />
+    } @else if (readFailed_()) {
+      <app-empty-state messageKey="load_failed" icon="alert-triangle" ctaLabelKey="retry" (ctaClick)="onRead()" />
+    } @else if (!hasRead_()) {
+      <app-empty-state messageKey="menu_import_empty" icon="camera" />
+    } @else if (rows_().length === 0) {
+      <app-empty-state messageKey="menu_import_none_found" icon="camera" />
+    } @else {
+      <p class="menu-import__found" data-testid="menu-import-found">{{ foundText_() }}</p>
+      @if (truncated_()) {
+        <p class="menu-import__hint">{{ 'menu_import_truncated' | translatePipe }}</p>
+      }
+      <p class="menu-import__counter" data-testid="menu-import-counter">
+        {{ selectedText_() }}
+        @if (callsLeftLine_()) {
+          · {{ callsLeftLine_() }}
+        }
+      </p>
+      @if (paused_()) {
+        <p class="menu-import__error" role="alert" data-testid="menu-import-paused">{{ pausedText_() }}</p>
+      }
+      @if (summary_()) {
+        <p class="menu-import__summary" role="status" data-testid="menu-import-summary">
+          {{ summaryText_() }}
+          <a routerLink="/inventory/quality">{{ 'menu_import_quality_link' | translatePipe }}</a>
+        </p>
+      }
+
+      <ul class="menu-import__list">
+        @for (row of rows_(); track row.id) {
+          <li class="menu-import__row" [attr.data-state]="row.state" data-testid="menu-import-row">
+            <div class="menu-import__row-main">
+              @if (row.state === 'idle') {
+                <input
+                  type="checkbox"
+                  class="menu-import__check"
+                  [checked]="row.selected"
+                  [appDisabledWhy]="checkboxWhy_(row)"
+                  [attr.aria-label]="row.name"
+                  data-testid="menu-import-check"
+                  (change)="onToggle(row)"
+                />
+              }
+              <input
+                type="text"
+                class="menu-import__name"
+                [value]="row.name"
+                [readOnly]="row.state !== 'idle'"
+                data-testid="menu-import-name"
+                (change)="onRename(row, $any($event.target).value)"
+                (keydown.enter)="onRename(row, $any($event.target).value)"
+              />
+              @if (row.exists) {
+                <span class="c-chip c-chip--tag c-chip--sm">{{ 'menu_import_exists_chip' | translatePipe }}</span>
+              }
+              <span class="menu-import__state" data-testid="menu-import-state">
+                @if (row.state === 'drafting') {
+                  <app-loader size="small" [inline]="true" />
+                }
+                @if (row.state !== 'idle') {
+                  {{ stateKey_(row.state) | translatePipe }}
+                }
+              </span>
+              @if (row.state === 'failed') {
+                <button type="button" class="c-btn-ghost--sm" data-testid="menu-import-retry" (click)="onRetry(row)">
+                  {{ 'menu_import_retry' | translatePipe }}
+                </button>
+              }
+              @if (row.state === 'ready') {
+                <button
+                  type="button"
+                  class="c-btn-ghost--sm"
+                  data-testid="menu-import-open"
+                  [attr.aria-expanded]="row.open"
+                  (click)="onToggleOpen(row)"
+                >
+                  {{ (row.open ? 'menu_import_close' : 'menu_import_open') | translatePipe }}
+                </button>
+              }
+            </div>
+            @if (row.description) {
+              <p class="menu-import__desc">{{ row.description }}</p>
+            }
+
+            @if (row.state === 'ready' && row.open && row.conversion; as conv) {
+              <div class="menu-import__preview" data-testid="menu-import-preview">
+                <ul class="menu-import__ingredients">
+                  @for (line of conv.lines; track $index) {
+                    <li>
+                      <span>{{ line.name }} — {{ line.amount }} {{ line.unit }}</span>
+                      <span class="c-chip c-chip--tag c-chip--sm" [class.c-chip--red]="line.badge !== 'linked'">
+                        {{ badgeText_(line) }}
+                      </span>
+                    </li>
+                  }
+                </ul>
+                @if (row.draft?.steps?.length) {
+                  <ol class="menu-import__steps">
+                    @for (step of row.draft!.steps; track $index) {
+                      <li>{{ step }}</li>
+                    }
+                  </ol>
+                }
+                <div class="menu-import__row-actions">
+                  <button
+                    type="button"
+                    class="c-icon-btn"
+                    data-testid="menu-import-approve"
+                    [appDisabledWhy]="row.saving ? ('menu_import_saving' | translatePipe) : null"
+                    [disabledWhyTip]="'menu_import_approve' | translatePipe"
+                    [attr.aria-label]="'menu_import_approve' | translatePipe"
+                    (click)="onApprove(row)"
+                  >
+                    <lucide-icon name="check" [size]="18"></lucide-icon>
+                  </button>
+                  <button
+                    type="button"
+                    class="c-icon-btn"
+                    data-testid="menu-import-skip"
+                    [appTooltip]="'menu_import_skip' | translatePipe"
+                    [attr.aria-label]="'menu_import_skip' | translatePipe"
+                    (click)="onSkip(row)"
+                  >
+                    <lucide-icon name="x" [size]="18"></lucide-icon>
+                  </button>
+                  <button
+                    type="button"
+                    class="c-icon-btn"
+                    data-testid="menu-import-builder"
+                    [appTooltip]="'menu_import_open_builder' | translatePipe"
+                    [attr.aria-label]="'menu_import_open_builder' | translatePipe"
+                    (click)="onOpenBuilder(row)"
+                  >
+                    <lucide-icon name="square" [size]="18"></lucide-icon>
+                  </button>
+                  @if (gapsOf_(row) > 0) {
+                    <span class="menu-import__gaps">{{ gapsOf_(row) }} {{ 'menu_import_gaps' | translatePipe }}</span>
+                  }
+                </div>
+              </div>
+            }
+          </li>
+        }
+      </ul>
+
+      <div class="menu-import__actions">
+        <button
+          type="button"
+          class="c-btn-primary"
+          data-testid="menu-import-draft"
+          [appDisabledWhy]="draftWhy_()"
+          (click)="onDraftAll()"
+        >
+          {{ 'menu_import_draft_all' | translatePipe }}
+        </button>
+      </div>
+    }
+  </section>
+</div>

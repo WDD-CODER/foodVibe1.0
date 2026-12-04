@@ -5,7 +5,8 @@ import { RecipeCostService } from '@services/recipe-cost.service'
 import { Router, ActivatedRoute } from '@angular/router'
 import { signal, computed } from '@angular/core'
 import { of } from 'rxjs'
-import { LucideAngularModule } from 'lucide-angular'
+import { LucideAngularModule, Camera } from 'lucide-angular'
+import { ModuleService } from '@services/module.service'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
 import { Recipe } from '@models/recipe.model'
 import { TranslationService } from '@services/translation.service'
@@ -60,8 +61,13 @@ describe('RecipeBookListComponent', () => {
     }
 
     await TestBed.configureTestingModule({
-      imports: [RecipeBookListComponent, LucideAngularModule.pick(TEST_LUCIDE_ICONS)],
+      imports: [
+        RecipeBookListComponent,
+        LucideAngularModule.pick(TEST_LUCIDE_ICONS),
+        LucideAngularModule.pick({ Camera })
+      ],
       providers: [
+        { provide: ModuleService, useValue: { has: () => true } },
         { provide: KitchenStateService, useValue: mockKitchenState },
         { provide: RecipeDataService, useValue: recipeData },
         { provide: DishDataService, useValue: dishData },
