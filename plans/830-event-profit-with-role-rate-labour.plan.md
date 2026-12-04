@@ -68,6 +68,8 @@ public/assets/data/dictionary.json
 e2e/ui/830-1.spec.ts
 e2e/ui/830-2.spec.ts
 e2e/ui/830-3.spec.ts
+src/app/core/utils/event-copy.util.ts
+docs/brain/component-families.md
 ```
 
 ## Read Scope
