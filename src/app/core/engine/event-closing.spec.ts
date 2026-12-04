@@ -172,3 +172,28 @@ describe('computeClosingResult with purchases (plan 831)', () => {
     expect(computeClosingResult(snapshot, closing).missingAmounts).toBe(1)
   })
 })
+
+describe('computeClosingResult with labour (plan 830)', () => {
+  const withLabour: PlanSnapshot = { ...snapshot, labourCost: 500, plannedProfit: 5500, plannedProfitPct: 55 }
+
+  it('a typed actual labour wins', () => {
+    const closing = { ...initClosing(withLabour), actualLabourCosts: 900 }
+    const r = computeClosingResult(withLabour, closing)
+    expect(r.actualLabour).toBe(900)
+    expect(r.plannedLabour).toBe(500)
+    expect(r.actualCosts).toBe(3000 + 1000 + 900)
+    expect(r.profitDiff).toBe(-400)
+  })
+  it('empty falls back to the planned labour', () => {
+    const r = computeClosingResult(withLabour, initClosing(withLabour))
+    expect(r.actualLabour).toBe(500)
+    expect(r.actualCosts).toBe(4500)
+    expect(r.profitDiff).toBe(0)
+  })
+  it("an old snapshot without labourCost gives today's numbers", () => {
+    const r = computeClosingResult(snapshot, initClosing(snapshot))
+    expect(r.plannedLabour).toBe(0)
+    expect(r.actualLabour).toBe(0)
+    expect(r.actualCosts).toBe(4000)
+  })
+})

@@ -42,6 +42,7 @@ src/app/pages/inventory/components/product-import/price-impact-panel/price-impac
 src/app/pages/inventory/components/product-import/product-import.component.ts
 src/app/pages/inventory/components/product-import/product-import.component.spec.ts
 public/assets/data/dictionary.json
+src/app/pages/diagnosis/components/diag-invoice-queue/diag-invoice-queue.component.spec.ts
 ```
 
 ## Read Scope

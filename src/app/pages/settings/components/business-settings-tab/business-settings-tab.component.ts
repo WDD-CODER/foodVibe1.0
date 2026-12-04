@@ -15,7 +15,7 @@ import { firstValueFrom } from 'rxjs'
 import { environment } from '../../../../../environments/environment'
 import { API } from '@services/http-storage.adapter'
 import { cacheServerGeminiUsage, type GeminiUsage } from '@utils/gemini-usage.util'
-import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms'
+import { FormsModule, NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms'
 import { BUSINESS_KINDS, type BusinessKind } from '@schemas/modules-pure'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
@@ -24,14 +24,20 @@ import { BusinessService } from '@services/business.service'
 import { LoggingService } from '@services/logging.service'
 import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
-import { BUSINESS_SETTINGS_DEFAULTS, type BusinessSettings, type DealerType } from '@schemas/entities'
+import { BUSINESS_SETTINGS_DEFAULTS, type BusinessSettings, type DealerType, type LabourRate } from '@schemas/entities'
+import { ConfirmModalService } from '@services/confirm-modal.service'
+import { LucideAngularModule } from 'lucide-angular'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 import { SelectOnFocusDirective } from '@directives/select-on-focus.directive'
 import { NumberBoxDirective } from '@directives/number-box.directive'
 import { CustomSelectComponent } from 'src/app/shared/custom-select/custom-select.component'
 import { MONTH_TARGET_KEYS } from '@schemas/month/month-rules'
 import { MONTH_TARGET_FIELDS, bandLine } from '../../../monthly-plan/month-target-fields'
 
-type SettingsField = Exclude<keyof BusinessSettings, 'dealerType' | 'monthTargets'>
+type SettingsField = Exclude<keyof BusinessSettings, 'dealerType' | 'monthTargets' | 'labourRates'>
+
+/** The stored settings with the defaults filled in; the role rates have their own list and save. */
+type StoredSettings = Required<Omit<BusinessSettings, 'labourRates'>>
 
 /** All six settings the form saves: the five number fields plus the dealer type (plan 723). */
 const ALL_KEYS = [
@@ -61,6 +67,9 @@ import { FormFieldComponent } from 'src/app/shared/form-field/form-field.compone
     FormFieldComponent,
     NumberBoxDirective,
     ReactiveFormsModule,
+    FormsModule,
+    LucideAngularModule,
+    TooltipDirective,
     TranslatePipe,
     BusinessNameFormComponent,
     SelectOnFocusDirective,
@@ -79,6 +88,7 @@ export class BusinessSettingsTabComponent {
   private readonly translation = inject(TranslationService)
   private readonly logging = inject(LoggingService)
   private readonly http = inject(HttpClient)
+  private readonly confirmModal = inject(ConfirmModalService)
 
   // 4. SIGNALS & CONSTANTS
   /** Client ranges are a little stricter than the server schema: one-decimal inputs cannot express open bounds. */
@@ -171,15 +181,44 @@ export class BusinessSettingsTabComponent {
   /** Plan 797: the two lines of «שימוש ב-AI החודש»; `null` while loading or when the answer has no `mine`. */
   protected readonly aiUsage_ = signal<{ calls: string; scans: string | null } | null>(null)
   protected readonly aiUsageFailed_ = signal(false)
+  /** Plan 830: the role-rate list being edited; seeded from the business until the owner touches it. */
+  protected readonly rates_ = signal<LabourRate[]>([])
+  private readonly ratesTouched_ = signal(false)
+  protected readonly ratesSaving_ = signal(false)
+  protected readonly rateUnitOptions = [
+    { value: 'hour', label: 'labour_unit_hour' },
+    { value: 'event', label: 'labour_unit_event' }
+  ]
   private readonly nameForm_ = viewChild(BusinessNameFormComponent)
   private readonly value_ = toSignal(this.form.valueChanges, { initialValue: this.form.getRawValue() })
 
   // 5. COMPUTED
   /** The stored numbers (defaults already filled by the server). */
-  private readonly stored = computed<Required<BusinessSettings>>(() => ({
-    ...BUSINESS_SETTINGS_DEFAULTS,
-    ...(this.businessService.business_()?.settings ?? {})
-  }))
+  private readonly stored = computed<StoredSettings>(() => {
+    const { labourRates: _rates, ...rest } = this.businessService.business_()?.settings ?? {}
+    return { ...BUSINESS_SETTINGS_DEFAULTS, ...rest }
+  })
+  private readonly storedRates_ = computed<LabourRate[]>(
+    () => this.businessService.business_()?.settings?.labourRates ?? []
+  )
+
+  /** Every role has a name, names are unique ignoring case, every rate is a number from 0. */
+  protected readonly ratesValid_ = computed(() => {
+    const rates = this.rates_()
+    const names = rates.map((rate) => rate.name.trim().toLowerCase())
+    return (
+      rates.length <= 20 &&
+      rates.every((rate) => rate.name.trim() !== '' && Number.isFinite(rate.rate) && rate.rate >= 0) &&
+      new Set(names).size === names.length
+    )
+  })
+  protected readonly ratesChanged_ = computed(
+    () => JSON.stringify(this.cleanRates(this.rates_())) !== JSON.stringify(this.storedRates_())
+  )
+  protected readonly ratesWhy_ = computed<string | null>(() => {
+    if (!this.ratesValid_()) return this.translation.translate('labour_rates_invalid')
+    return this.ratesChanged_() ? null : this.translation.translate('why_nothing_to_save')
+  })
 
   /** Save is allowed only for a valid form that differs from what is stored. */
   protected readonly canSave = computed(() => {
@@ -201,6 +240,13 @@ export class BusinessSettingsTabComponent {
     effect(() => {
       const kind = this.storedKind_()
       untracked(() => this.kindControl.setValue(kind ?? '', { emitEvent: false }))
+    })
+    // Plan 830: the stored role rates, unless the owner has already started editing the list.
+    effect(() => {
+      const stored = this.storedRates_()
+      untracked(() => {
+        if (!this.ratesTouched_()) this.rates_.set(stored.map((rate) => ({ ...rate })))
+      })
     })
     // Show the stored numbers once the business is loaded, unless the owner has already started typing.
     effect(() => {
@@ -271,14 +317,83 @@ export class BusinessSettingsTabComponent {
   hasRealChanges(): boolean {
     const value = this.value_()
     const stored = this.stored()
-    return this.differs(value, stored) || !!this.nameForm_()?.hasRealChanges()
+    return this.differs(value, stored) || this.ratesChanged_() || !!this.nameForm_()?.hasRealChanges()
   }
 
   /** Saves the number fields and the business name (when edited); true when nothing is left unsaved. */
   async saveAll(): Promise<boolean> {
     const nameSaved = this.nameForm_()?.hasRealChanges() ? await this.nameForm_()!.save() : true
     const numbersSaved = this.differs(this.value_(), this.stored()) ? await this.save() : true
-    return nameSaved && numbersSaved
+    const ratesSaved = this.ratesChanged_() ? await this.saveRates() : true
+    return nameSaved && numbersSaved && ratesSaved
+  }
+
+  /** Plan 830: a fresh role row: new key, empty name, rate 0, per hour. */
+  protected addRate(): void {
+    if (this.rates_().length >= 20) return
+    this.ratesTouched_.set(true)
+    this.rates_.update((rates) => [...rates, { key: crypto.randomUUID(), name: '', rate: 0, unit: 'hour' }])
+  }
+
+  protected setRateName(index: number, name: string): void {
+    this.patchRate(index, { name })
+  }
+
+  /** A value that is not a number from 0 up keeps the old one. */
+  protected setRateValue(index: number, raw: string): void {
+    const value = raw.trim() === '' ? NaN : Number(raw)
+    if (!Number.isFinite(value) || value < 0) return
+    this.patchRate(index, { rate: value })
+  }
+
+  protected setRateUnit(index: number, unit: string): void {
+    if (unit === 'hour' || unit === 'event') this.patchRate(index, { unit })
+  }
+
+  /** Asks first: events keep a copy of the rate, the list entry is gone. */
+  protected async removeRate(index: number): Promise<void> {
+    const confirmed = await this.confirmModal.open(this.translation.translate('labour_rate_remove_confirm'), {
+      variant: 'danger',
+      title: 'labour_rate_remove'
+    })
+    if (!confirmed) return
+    this.ratesTouched_.set(true)
+    this.rates_.update((rates) => rates.filter((_, i) => i !== index))
+  }
+
+  /** Saves the role list with the stored numbers (never unsaved typing of the main form). True when saved. */
+  async saveRates(): Promise<boolean> {
+    if (this.ratesSaving_() || !this.ratesValid_() || !this.ratesChanged_()) return false
+    this.ratesSaving_.set(true)
+    try {
+      const labourRates = this.cleanRates(this.rates_())
+      await this.businessService.updateSettings({ ...this.stored(), labourRates })
+      this.ratesTouched_.set(false)
+      this.rates_.set(labourRates.map((rate) => ({ ...rate })))
+      this.userMsg.onSetSuccessMsg(this.translation.translate('labour_rates_saved'))
+      return true
+    } catch (err) {
+      const status = (err as { status?: number }).status
+      if (status === 400) {
+        this.logging.warn('Role rates refused as invalid', { status })
+        this.userMsg.onSetErrorMsg(this.translation.translate('labour_rates_invalid'))
+      } else if (status !== 403) {
+        this.logging.error('Role rates could not be saved', { status })
+        this.userMsg.onSetErrorMsg(this.translation.translate('save_failed'))
+      }
+      return false
+    } finally {
+      this.ratesSaving_.set(false)
+    }
+  }
+
+  private patchRate(index: number, patch: Partial<LabourRate>): void {
+    this.ratesTouched_.set(true)
+    this.rates_.update((rates) => rates.map((rate, i) => (i === index ? { ...rate, ...patch } : rate)))
+  }
+
+  private cleanRates(rates: LabourRate[]): LabourRate[] {
+    return rates.map((rate) => ({ key: rate.key, name: rate.name.trim(), rate: rate.rate, unit: rate.unit }))
   }
 
   /** True when the numbers were saved. */
@@ -309,7 +424,7 @@ export class BusinessSettingsTabComponent {
   /** True when any of the six settings or one of the five month targets differs from the stored one. */
   private differs(
     value: Partial<Record<(typeof ALL_KEYS)[number], unknown>> & { monthTargets?: Partial<Record<string, unknown>> },
-    stored: Required<BusinessSettings>
+    stored: StoredSettings
   ): boolean {
     if (ALL_KEYS.some((key) => value[key] !== stored[key])) return true
     return MONTH_TARGET_KEYS.some((key) => value.monthTargets?.[key] !== stored.monthTargets[key])

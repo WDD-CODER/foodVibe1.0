@@ -11,6 +11,7 @@ TypeScript interfaces, types, and small constants for domain entities and shared
 | `product.model.ts` | Product entity, purchase options | Product, PurchaseOption_ |
 | `recipe.model.ts` | Recipe, prep, steps | Recipe, RecipeStep, PrepCategory, MiseItem, FlatPrepItem |
 | `course.model.ts` | Course / dish-type definition | CourseDefinition |
+| `event-template.model.ts` | A saved event menu (plan 832; mirror of the schema) | EventTemplate |
 | `ingredient.model.ts` | Ingredient row types | Ingredient |
 | `supplier.model.ts` | Supplier entity | Supplier |
 | `equipment.model.ts` | Equipment entity, scaling rules | Equipment, EquipmentCategory, ScalingRule |

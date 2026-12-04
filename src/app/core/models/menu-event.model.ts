@@ -102,6 +102,16 @@ export interface MenuSection {
   items: MenuItemSelection[]
 }
 
+/** Plan 830: one staff line of an event by role (never a person). */
+export interface LabourLine {
+  roleKey: string
+  roleName: string
+  count: number
+  hours?: number
+  rate: number
+  unit: 'hour' | 'event'
+}
+
 /** Plan 446 (C-SNAPSHOT): the plan as it stood when the event went into execution. */
 export interface PlanSnapshot {
   at: number
@@ -109,6 +119,7 @@ export interface PlanSnapshot {
   frozenAt?: number
   suppliers: { supplierId: string | null; name: string; plannedCost: number }[]
   extraCosts: number
+  labourCost?: number
   plannedRevenue: number
   plannedProfit: number
   plannedProfitPct: number
@@ -153,6 +164,7 @@ export interface ClosingPurchase {
 export interface EventClosing {
   suppliers: ClosingSupplier[]
   actualExtraCosts?: number
+  actualLabourCosts?: number
   actualRevenue?: number
   /** Plan 831: ad-hoc purchases (money: owner only) */
   purchases?: ClosingPurchase[]
@@ -193,6 +205,8 @@ export interface MenuEvent {
   name: string
   eventType: string
   eventDate?: string
+  startTime?: string
+  serveTime?: string
   servingType: ServingType
   eventTypeSnapshot?: TypeSnapshot
   servingTypeSnapshot?: TypeSnapshot
@@ -205,6 +219,8 @@ export interface MenuEvent {
   /** Plan 445 money fields (owner only) */
   pricePerGuest?: number
   extraCosts?: { amount: number; note?: string }
+  /** Plan 830 (money: owner only): staff by role */
+  labour?: LabourLine[]
   targetsOverride?: { profitTargetPct?: number; safetyMarginPct?: number }
   /** Plan 445: derived on every save */
   pricing?: MenuPricingCache

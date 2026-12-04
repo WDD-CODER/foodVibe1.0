@@ -1,0 +1,138 @@
+<app-page-header titleKey="events_calendar" />
+
+@if (loadState_() === 'failed') {
+<app-empty-state messageKey="load_failed" icon="alert-triangle" ctaLabelKey="retry" (ctaClick)="retry_()" />
+} @else if (loadState_() !== 'ready') {
+<app-loader />
+} @else if (!hasDated_()) {
+<app-empty-state messageKey="calendar_no_events" icon="calendar-days" />
+@if (undated_() > 0) {
+<p class="cal-undated">
+  <a routerLink="/menu-library">{{ 'calendar_undated' | translatePipe }}: {{ undated_() }}</a>
+</p>
+} } @else {
+<section class="c-glass-panel cal">
+  <div class="cal-toolbar">
+    <button
+      type="button"
+      class="c-icon-btn"
+      [attr.aria-label]="'calendar_prev' | translatePipe"
+      [appTooltip]="'calendar_prev' | translatePipe"
+      (click)="step_(-1)"
+    >
+      <lucide-icon name="chevron-right" [size]="18"></lucide-icon>
+    </button>
+    <button type="button" class="c-chip c-chip--tap" (click)="goToday_()">
+      {{ 'calendar_today' | translatePipe }}
+    </button>
+    <button
+      type="button"
+      class="c-icon-btn"
+      [attr.aria-label]="'calendar_next' | translatePipe"
+      [appTooltip]="'calendar_next' | translatePipe"
+      (click)="step_(1)"
+    >
+      <lucide-icon name="chevron-left" [size]="18"></lucide-icon>
+    </button>
+    <h2 class="cal-title">{{ title_() }}</h2>
+    <div class="cal-views" role="group">
+      <button
+        type="button"
+        class="c-chip c-chip--tap cal-view"
+        [attr.aria-pressed]="view_() === 'month'"
+        (click)="setView_('month')"
+      >
+        {{ 'calendar_view_month' | translatePipe }}
+      </button>
+      <button
+        type="button"
+        class="c-chip c-chip--tap cal-view"
+        [attr.aria-pressed]="view_() === 'week'"
+        (click)="setView_('week')"
+      >
+        {{ 'calendar_view_week' | translatePipe }}
+      </button>
+    </div>
+  </div>
+
+  @if (view_() === 'month') {
+  <div class="cal-month">
+    @for (name of weekdayNames_(); track $index) {
+    <div class="cal-weekday">{{ name }}</div>
+    } @for (week of weeks_(); track week[0]) { @for (day of week; track day) {
+    <div
+      class="cal-cell"
+      [class.cal-cell--other]="!inMonth_(day)"
+      [class.cal-cell--today]="day === today_"
+      [class.cal-cell--clash]="clashes_().has(day)"
+    >
+      <button type="button" class="cal-daynum" [attr.aria-label]="dayLabel_(day)" (click)="openWeekOf_(day)">
+        {{ dayNumber_(day) }}
+      </button>
+      @if (clashes_().has(day)) {
+      <span class="c-chip c-chip--tag c-chip--sm cal-clash" [appTooltip]="'calendar_clash_hint' | translatePipe">
+        <lucide-icon name="alert-triangle" [size]="12"></lucide-icon>
+        <span class="cal-clash-text">{{ 'calendar_clash' | translatePipe }}</span>
+      </span>
+      }
+      <div class="cal-pills">
+        @for (event of eventsOf_(day).slice(0, maxPills_); track event._id) {
+        <a
+          class="cal-pill"
+          [class.cal-pill--done]="event.stage === 'finished'"
+          [routerLink]="['/menu-intelligence', event._id]"
+          [attr.aria-label]="(event.startTime ?? '') + ' ' + event.name"
+        >
+          <span class="cal-dot" aria-hidden="true"></span>
+          @if (event.startTime) {
+          <span class="cal-pill-time">{{ event.startTime }}</span>
+          }
+          <span class="cal-pill-name">{{ event.name }}</span>
+        </a>
+        } @if (eventsOf_(day).length > maxPills_) {
+        <button type="button" class="cal-more" [appTooltip]="dayLabel_(day)" (click)="openWeekOf_(day)">
+          {{ 'calendar_more' | translatePipe }} {{ eventsOf_(day).length - maxPills_ }}
+        </button>
+        }
+      </div>
+    </div>
+    } }
+  </div>
+  } @else {
+  <div class="cal-week">
+    @for (day of week_(); track day) {
+    <section class="cal-day" [class.cal-cell--today]="day === today_">
+      <header class="cal-day-head">
+        <h3 class="cal-day-title">{{ dayLabel_(day) }}</h3>
+        @if (clashes_().has(day)) {
+        <span class="c-chip c-chip--tag c-chip--sm cal-clash" [appTooltip]="'calendar_clash_hint' | translatePipe">
+          <lucide-icon name="alert-triangle" [size]="12"></lucide-icon>
+          {{ 'calendar_clash' | translatePipe }}
+        </span>
+        }
+      </header>
+      @for (event of eventsOf_(day); track event._id) {
+      <a
+        class="cal-event"
+        [class.cal-pill--done]="event.stage === 'finished'"
+        [routerLink]="['/menu-intelligence', event._id]"
+      >
+        <span class="cal-event-time">{{ event.startTime || ('calendar_no_time' | translatePipe) }}</span>
+        @if (event.serveTime) {
+        <span class="cal-event-serve">{{ 'calendar_serve_at' | translatePipe }} {{ event.serveTime }}</span>
+        }
+        <span class="cal-event-name">{{ event.name }}</span>
+        <span class="cal-event-guests">{{ event.guestCount }}</span>
+        <span class="c-chip c-chip--tag c-chip--sm">{{ stageKey_(event.stage) | translatePipe }}</span>
+      </a>
+      }
+    </section>
+    }
+  </div>
+  } @if (undated_() > 0) {
+  <p class="cal-undated">
+    <a routerLink="/menu-library">{{ 'calendar_undated' | translatePipe }}: {{ undated_() }}</a>
+  </p>
+  }
+</section>
+}

@@ -22,6 +22,15 @@ export const monthTargetsSchema = z.strictObject({
 })
 export type MonthTargets = z.infer<typeof monthTargetsSchema>
 
+/** Plan 830: one role of the business with its rate, per hour or per event. */
+export const labourRateSchema = z.strictObject({
+  key: z.string().min(1).max(60),
+  name: z.string().trim().min(1).max(60),
+  rate: z.number().min(0).max(100000),
+  unit: z.enum(['hour', 'event'])
+})
+export type LabourRate = z.infer<typeof labourRateSchema>
+
 export const businessSettingsSchema = z.strictObject({
   /** Spec 03.2: a target of 100% or more is an error. */
   profitTargetPct: z.number().min(0).lt(100),
@@ -35,8 +44,16 @@ export const businessSettingsSchema = z.strictObject({
   /** Plan 723 (N-X1): dealer type. Absent on older documents; reads fill 'murshe'. */
   dealerType: z.enum(DEALER_TYPES).optional(),
   /** Plan 727: the targets a new month is opened with. Absent on older documents; reads fill MONTH_TARGET_DEFAULTS. */
-  monthTargets: monthTargetsSchema.optional()
-})
+  monthTargets: monthTargetsSchema.optional(),
+  /** Plan 830: role rates for event staff. Absent = no roles. */
+  labourRates: z.array(labourRateSchema).max(20).optional()
+}).refine(
+  (s) => {
+    const rates = s.labourRates ?? []
+    return new Set(rates.map((r) => r.key)).size === rates.length && new Set(rates.map((r) => r.name.toLowerCase())).size === rates.length
+  },
+  { message: 'labourRates keys and names must be unique', path: ['labourRates'] }
+)
 
 /** The six settings the settings tab edits (plan 643: `priceRiseAlertPct` is optional on stored documents; reads fill 5). */
 export type BusinessSettings = z.infer<typeof businessSettingsSchema>

@@ -334,6 +334,10 @@ export class EventClosingDialogComponent {
     this.updateTop('actualExtraCosts', raw)
   }
 
+  protected onLabourChange(raw: string): void {
+    this.updateTop('actualLabourCosts', raw)
+  }
+
   protected onRevenueChange(raw: string): void {
     this.updateTop('actualRevenue', raw)
   }
@@ -372,7 +376,7 @@ export class EventClosingDialogComponent {
     return Number.isFinite(amount) && amount >= 0 ? amount : null
   }
 
-  private updateTop(field: 'actualExtraCosts' | 'actualRevenue', raw: string): void {
+  private updateTop(field: 'actualExtraCosts' | 'actualLabourCosts' | 'actualRevenue', raw: string): void {
     const closing = this.closing_()
     const amount = this.parseAmount(raw)
     if (!closing || amount === null) return

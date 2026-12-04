@@ -71,7 +71,7 @@ function eventsPipeline(scope, bounds, todayIL, plus14IL, nowMs) {
         { $match: { ...notLegacy, 'closing.finishedAt': { $gte: bounds.startMs, $lte: nowMs }, 'planSnapshot.plannedRevenue': { $gt: 0 } } },
         { $addFields: {
           rev: orZero('$closing.actualRevenue', '$planSnapshot.plannedRevenue'),
-          costs: { $add: [supplierCosts, purchaseCosts, orZero('$closing.actualExtraCosts', orZero('$planSnapshot.extraCosts'))] },
+          costs: { $add: [supplierCosts, purchaseCosts, orZero('$closing.actualExtraCosts', orZero('$planSnapshot.extraCosts')), orZero('$closing.actualLabourCosts', orZero('$planSnapshot.labourCost'))] },
         } },
         { $match: { rev: { $gt: 0 }, 'planSnapshot.plannedProfitPct': { $type: 'number' } } },
         { $addFields: { actualPct: { $multiply: [{ $divide: [{ $subtract: ['$rev', '$costs'] }, '$rev'] }, 100] } } },

@@ -63,7 +63,7 @@ function computeMetrics(events, usageDates, win) {
     if (!(plannedRev > 0) || !isNum(plannedPct)) return []
     const rev = e.closing.actualRevenue ?? plannedRev
     if (!(rev > 0)) return []
-    const costs = sum(supplierRows(e), r => r.actualPaid ?? r.planned ?? 0) + sum(purchaseRows(e), r => r.amount ?? 0) + (e.closing.actualExtraCosts ?? e.planSnapshot?.extraCosts ?? 0)
+    const costs = sum(supplierRows(e), r => r.actualPaid ?? r.planned ?? 0) + sum(purchaseRows(e), r => r.amount ?? 0) + (e.closing.actualExtraCosts ?? e.planSnapshot?.extraCosts ?? 0) + (e.closing.actualLabourCosts ?? e.planSnapshot?.labourCost ?? 0)
     return [((rev - costs) / rev) * 100 - plannedPct]
   })
   const overrunEvents = finished.filter(e => supplierRows(e).some(r => isNum(r.actualPaid)))
@@ -171,7 +171,7 @@ function findingsOf(events, business, win) {
 
 const PROJECTION = {
   createdAt: 1, guestCount: 1, pricing: 1, 'planSnapshot.plannedRevenue': 1, 'planSnapshot.plannedProfitPct': 1,
-  'planSnapshot.extraCosts': 1, 'closing.suppliers.supplierId': 1, 'closing.suppliers.name': 1, 'closing.suppliers.planned': 1,
+  'planSnapshot.extraCosts': 1, 'planSnapshot.labourCost': 1, 'closing.actualLabourCosts': 1, 'closing.suppliers.supplierId': 1, 'closing.suppliers.name': 1, 'closing.suppliers.planned': 1,
   'closing.suppliers.actualPaid': 1, 'closing.actualExtraCosts': 1, 'closing.actualRevenue': 1, 'closing.finishedAt': 1,
   'closing.purchases.amount': 1,
   stage: 1, closedAt: 1, notClosedAt: 1, notClosedReason: 1,
