@@ -12,6 +12,7 @@ import { TeamTabComponent } from './components/team-tab/team-tab.component'
 import { AccessTabComponent } from './components/access-tab/access-tab.component'
 import { BusinessSettingsTabComponent } from './components/business-settings-tab/business-settings-tab.component'
 import { BaselineTabComponent } from './components/baseline-tab/baseline-tab.component'
+import { UsageReportTabComponent } from './components/usage-report-tab/usage-report-tab.component'
 
 @Component({ selector: 'app-team-tab', standalone: true, template: '<p data-testid="team-stub"></p>' })
 class TeamTabStub {}
@@ -24,6 +25,9 @@ class BusinessTabStub {}
 
 @Component({ selector: 'app-baseline-tab', standalone: true, template: '<p data-testid="baseline-stub"></p>' })
 class BaselineTabStub {}
+
+@Component({ selector: 'app-usage-report-tab', standalone: true, template: '<p data-testid="usage-stub"></p>' })
+class UsageTabStub {}
 
 const STAFF: User = { _id: 's1', name: 'cook', email: 's@x', businessId: 'b1', businessRole: 'staff' }
 const CONSULTANT: User = {
@@ -55,8 +59,16 @@ describe('SettingsPage', () => {
         { provide: ActivatedRoute, useValue: { queryParams: of(query), snapshot: { queryParams: query } } }
       ]
     }).overrideComponent(SettingsPage, {
-      remove: { imports: [TeamTabComponent, AccessTabComponent, BusinessSettingsTabComponent, BaselineTabComponent] },
-      add: { imports: [TeamTabStub, AccessTabStub, BusinessTabStub, BaselineTabStub] }
+      remove: {
+        imports: [
+          TeamTabComponent,
+          AccessTabComponent,
+          BusinessSettingsTabComponent,
+          BaselineTabComponent,
+          UsageReportTabComponent
+        ]
+      },
+      add: { imports: [TeamTabStub, AccessTabStub, BusinessTabStub, BaselineTabStub, UsageTabStub] }
     })
     fixture = TestBed.createComponent(SettingsPage)
     fixture.detectChanges()
@@ -100,6 +112,19 @@ describe('SettingsPage', () => {
     const keys = Array.from(el().querySelectorAll('[role="tab"]')).map((t) => t.getAttribute('data-testid'))
     expect(keys.slice(0, 2)).toEqual(['settings-tab-team', 'settings-tab-access'])
     expect(el().querySelector('[data-testid="access-stub"]')).not.toBeNull()
+  })
+
+  it('owner: the usage tab sits last and opens the usage report (plan 842)', () => {
+    setup(OWNER, { tab: 'usage' })
+    const keys = Array.from(el().querySelectorAll('[role="tab"]')).map((t) => t.getAttribute('data-testid'))
+    expect(keys[keys.length - 1]).toBe('settings-tab-usage')
+    expect(el().querySelector('[data-testid="usage-stub"]')).not.toBeNull()
+  })
+
+  it('staff: no usage tab (plan 842)', () => {
+    setup(STAFF, { tab: 'usage' })
+    expect(el().querySelector('[data-testid="settings-tab-usage"]')).toBeNull()
+    expect(el().querySelector('[data-testid="usage-stub"]')).toBeNull()
   })
 
   it('owner: the Team tab is active by default', () => {

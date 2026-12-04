@@ -1,0 +1,54 @@
+@layer components.usage-report-tab {
+  :host {
+    display: block;
+  }
+
+  .usage-report-tab {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding-block-end: var(--space-2);
+  }
+
+  .usage-report-tab__title,
+  .usage-report-tab__months-title {
+    margin: 0;
+  }
+
+  .usage-report-tab__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+    gap: var(--space-3);
+    margin: 0;
+  }
+
+  .usage-report-tab__label,
+  .usage-report-tab__value {
+    margin: 0;
+  }
+
+  .usage-report-tab__value {
+    font-size: var(--fs-2xl);
+    font-weight: 600;
+  }
+
+  .usage-report-tab__months {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin: 0;
+    padding-inline-start: 0;
+    list-style: none;
+  }
+
+  .usage-report-tab__month {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .usage-report-tab__download {
+    justify-self: center;
+  }
+}

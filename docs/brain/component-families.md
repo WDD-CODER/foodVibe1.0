@@ -232,6 +232,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 
 ### chip — chips, badges, pills
 
+- Plan 842: `usage-report-tab` (`src/app/pages/settings/components/usage-report-tab/`) — the owner's «שימוש» tab: `c-chip` period buttons, a card of numbers, a monthly list, CSV through `toCsv` / `downloadCsv`.
 - Status: stable — plan 457 built one chip engine; tab, toggle, tap, filter, removable chips and static tags are on it
 - Use: ONE engine in `src/styles.scss`: `.c-chip` (static label, tones teal, amber, red or `--teal|--amber|--red`) plus variants
   `.c-chip--toggle` (label > input + span), `--tap` (button, aria-expanded, `.is-locked`), `--filter` (applied-filter chip),
@@ -517,6 +518,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 
 ### http — talking to the server
 
+- Plan 842: `UsageReportService` (`src/app/pages/settings/services/usage-report.service.ts`) — one GET of the owner's usage report with loading and error signals; the server side is `buildUsageReport` behind `GET /api/v1/business/usage-report`.
 - Status: stable
 - Use: `src/app/core/services/http-storage.adapter.ts`; auth header and errors: `src/app/core/interceptors/auth.interceptor.ts`.
 - Plan 790: `src/app/core/services/password-reset.service.ts` — the two public reset calls (request a link, set the new password) on `API.auth(...)`.

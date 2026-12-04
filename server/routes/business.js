@@ -21,6 +21,7 @@ const invites = require('../services/team-invites')
 const { modulesOf, modulesForKind } = require('../generated/schemas/modules')
 const { businessSettingsSchema, businessNameInputSchema, businessKindInputSchema, staffVisibleStagesInputSchema, logisticsHiddenInputSchema, baselineInputSchema, menuDesignDefaultInputSchema,BUSINESS_SETTINGS_DEFAULTS } = require('../generated/schemas/entities')
 const mongoose = require('mongoose')
+const { buildUsageReport, resolveRange, BadRangeError } = require('../services/usage-report')
 const { lastActiveByUser } = require('../utils/usage-stats')
 const { scopeFilter } = require('../utils/business-scope')
 const { LIVE, NOT_MASTER_CLONE } = require('../jobs/purge-deleted')
@@ -545,6 +546,26 @@ router.delete('/team/:userId', verifyToken, ownerOnly, async (req, res) => {
     res.json({ ok: true })
   } catch (err) {
     req.log.error({ err, event: 'business.team.failed', action: 'remove' })
+    res.status(500).json({ error: 'Server error' })
+  }
+})
+
+// GET /api/v1/business/usage-report?from&to — plan 842: the owner's totals for a period (counts only, never cost).
+router.get('/usage-report', verifyToken, async (req, res) => {
+  try {
+    if (!assertCan(req, res, 'editSettings', { type: 'businesses' })) return
+    const businessId = req.user.businessId
+    if (!businessId) return res.status(400).json({ error: 'BAD_RANGE' })
+    let range
+    try {
+      range = resolveRange(req.query.from, req.query.to)
+    } catch (err) {
+      if (err instanceof BadRangeError) return res.status(400).json({ error: 'BAD_RANGE' })
+      throw err
+    }
+    res.json(await buildUsageReport(mongoose.connection.db, { businessId, from: range.from, to: range.to }))
+  } catch (err) {
+    req.log.error({ err, event: 'business.usage_report.failed' })
     res.status(500).json({ error: 'Server error' })
   }
 })

@@ -1,0 +1,99 @@
+<section class="usage-report-tab" dir="rtl">
+  <h2 class="usage-report-tab__title" data-testid="usage-title">{{ 'usage_report_title' | translatePipe }}</h2>
+
+  <div class="c-chip-group" role="group" [attr.aria-label]="'usage_report_title' | translatePipe">
+    @for (p of periods; track p.key) {
+      <button
+        type="button"
+        class="c-chip"
+        [class.active]="period_() === p.key"
+        [attr.aria-pressed]="period_() === p.key"
+        [attr.data-testid]="'usage-period-' + p.key"
+        (click)="choose(p.key)"
+      >
+        {{ p.labelKey | translatePipe }}
+      </button>
+    }
+  </div>
+
+  @if (isLoading_()) {
+    <app-loader />
+  } @else if (hasError_()) {
+    <div class="c-glass-panel" role="alert" data-testid="usage-error">
+      <p>{{ 'usage_load_failed' | translatePipe }}</p>
+      <button type="button" class="c-btn-ghost" data-testid="usage-retry" (click)="retry()">
+        {{ 'usage_retry' | translatePipe }}
+      </button>
+    </div>
+  } @else {
+    @if (report_(); as report) {
+      <div class="c-glass-panel" data-testid="usage-numbers">
+        @if (isEmpty_()) {
+          <app-empty-state data-testid="usage-empty" messageKey="usage_empty" icon="activity" [compact]="true" />
+        }
+        <dl class="usage-report-tab__grid">
+          <div class="usage-report-tab__stat" data-testid="usage-actions">
+            <dt class="usage-report-tab__label" [appTooltip]="'usage_actions_hint' | translatePipe">
+              {{ 'usage_actions' | translatePipe }}
+            </dt>
+            <dd class="usage-report-tab__value">{{ report.actions.writes | number }}</dd>
+          </div>
+          <div class="usage-report-tab__stat" data-testid="usage-active-days">
+            <dt class="usage-report-tab__label">{{ 'usage_active_days' | translatePipe }}</dt>
+            <dd class="usage-report-tab__value">
+              {{ report.actions.activeDays | number }} / {{ report.days | number }}
+            </dd>
+          </div>
+          <div class="usage-report-tab__stat" data-testid="usage-active-people">
+            <dt class="usage-report-tab__label">{{ 'usage_active_people' | translatePipe }}</dt>
+            <dd class="usage-report-tab__value">{{ report.actions.activePeople | number }}</dd>
+          </div>
+          <div class="usage-report-tab__stat" data-testid="usage-ai-calls">
+            <dt class="usage-report-tab__label" [appTooltip]="'usage_ai_calls_hint' | translatePipe">
+              {{ 'usage_ai_calls' | translatePipe }}
+            </dt>
+            <dd class="usage-report-tab__value">{{ report.ai.regular.calls | number }}</dd>
+          </div>
+          <div class="usage-report-tab__stat" data-testid="usage-scans">
+            <dt class="usage-report-tab__label">{{ 'usage_scans' | translatePipe }}</dt>
+            <dd class="usage-report-tab__value">{{ report.ai.scans.calls | number }}</dd>
+          </div>
+          <div class="usage-report-tab__stat" data-testid="usage-tokens">
+            <dt class="usage-report-tab__label" [appTooltip]="'usage_tokens_hint' | translatePipe">
+              {{ 'usage_tokens' | translatePipe }}
+            </dt>
+            <dd class="usage-report-tab__value">{{ report.ai.totalTokens | number }}</dd>
+          </div>
+        </dl>
+      </div>
+
+      @if (report.months.length > 0) {
+        <div class="c-glass-panel" data-testid="usage-months">
+          <h3 class="usage-report-tab__months-title">{{ 'usage_by_month' | translatePipe }}</h3>
+          <ul class="usage-report-tab__months">
+            @for (m of report.months; track m.month) {
+              <li class="usage-report-tab__month" data-testid="usage-month-row">
+                <span>{{ monthLabel(m.month) }}</span>
+                <span>{{ 'usage_ai_calls' | translatePipe }}: {{ m.regularCalls | number }}</span>
+                <span>{{ 'usage_scans' | translatePipe }}: {{ m.scans | number }}</span>
+                <span>{{ 'usage_tokens' | translatePipe }}: {{ m.totalTokens | number }}</span>
+              </li>
+            }
+          </ul>
+        </div>
+      }
+    }
+  }
+
+  <div class="usage-report-tab__download">
+    <button
+      type="button"
+      class="c-btn-ghost"
+      data-testid="usage-download"
+      [appDisabledWhy]="downloadHint_()"
+      (click)="download()"
+    >
+      {{ 'usage_download_csv' | translatePipe }}
+    </button>
+  </div>
+</section>

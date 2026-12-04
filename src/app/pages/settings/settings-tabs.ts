@@ -1,6 +1,6 @@
 import type { PermissionAction } from '@services/permission.service'
 
-export type SettingsTab = 'team' | 'access' | 'business' | 'baseline'
+export type SettingsTab = 'team' | 'access' | 'business' | 'baseline' | 'usage'
 
 export interface SettingsTabDef {
   key: SettingsTab
@@ -24,5 +24,6 @@ export const SETTINGS_TABS: SettingsTabDef[] = [
     icon: 'clipboard-list',
     ownerOnly: true,
     action: 'editSettings'
-  }
+  },
+  { key: 'usage', labelKey: 'settings_tab_usage', icon: 'activity', ownerOnly: true, action: 'editSettings' }
 ]
