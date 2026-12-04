@@ -63,7 +63,7 @@
   }
 }
 
-.auto-trigger-heading {
+[data-testid='auto-trigger-heading'] {
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;

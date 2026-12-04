@@ -53,7 +53,7 @@ describe('LabelCreationModalComponent auto-tag block (plan 839)', () => {
 
   it('the heading carries the hint as a tooltip and can be focused', () => {
     void openPopup()
-    const heading = host().querySelector<HTMLElement>('.auto-trigger-heading')
+    const heading = host().querySelector<HTMLElement>('[data-testid="auto-trigger-heading"]')
     expect(heading).not.toBeNull()
     expect(heading?.getAttribute('tabindex')).toBe('0')
     heading?.focus()
