@@ -75,6 +75,7 @@ docs/brain/component-families.md
 docs/brain/inventory.md
 src/app/shared/breadcrumbs.md
 src/app/pages/breadcrumbs.md
+server/test/team-invites.test.js
 ```
 
 ## Read Scope
