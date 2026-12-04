@@ -143,7 +143,7 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - [x] A4: Prove the channel's rules with server tests — every case of the first Done-when item — `server/test/live.test.js`.
 - [x] A5: Keep one live connection per tab in the app and route its notices — `LiveService`, the tab id header, start and stop with the session, the session-ended path — `src/app/core/services/live.service.ts`, `src/app/core/services/live.service.spec.ts`, `src/app/core/services/user.service.ts`, `src/app/core/services/user.service.spec.ts`, `src/app/core/interceptors/auth.interceptor.ts`.
 - [x] A6: Make every data list reload what changed — `onRemoteChange` in the base data service, the requests service hooked the same way — `src/app/core/services/base-entity-data.service.ts`, `src/app/core/services/base-entity-data.service.spec.ts`, `src/app/core/services/request-data.service.ts`.
-- [ ] A7: Record the decision and the inventory line — ADR and one inventory line for `LiveService` — `docs/brain/decisions/`, `docs/brain/inventory.md`.
+- [x] A7: Record the decision and the inventory line — ADR and one inventory line for `LiveService` — `docs/brain/decisions/`, `docs/brain/inventory.md`.
 
 ## Technical Considerations
 - Dependencies: plan 871 (session cut-off, the 30-second fallback), plan 870 (signed-out reasons).
@@ -172,3 +172,4 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - decision: `session-ended` in the app calls `refreshToken()`; the revoked refresh cookie answers 401 and the interceptor's existing path signs out with plan 870's reason.
 - behaviour: business settings and team writes publish entity `business` / `team` (no app list listens yet) — reverse: drop the router.use in business.js.
 - seen: scope gap — `docs/workflow-kit/manifest.json` needs an entry for the new ADR 0037 (kit-manifest-check: unclassified) and `src/app/core/services/breadcrumbs.md` needs a `live.service.ts` row (breadcrumbs-check). Both outside the scope block; A7 left open until approved.
+- scope extended (approved 872-1): docs/workflow-kit/manifest.json (ADR 0037 entry), src/app/core/services/breadcrumbs.md (live.service.ts row); A7 done.

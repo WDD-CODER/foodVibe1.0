@@ -547,6 +547,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Plan 667: `FrontDeskProfileDataService.setConfirmMode` (`src/app/core/services/front-desk-profile-data.service.ts`) — one PUT to `API.floorPlan('confirm-mode')`; patches the stored profile on success, returns `false` on a failure. The settings card and the service screen (plan 671) use it.
 - Plan 734: `FrontDeskProfileDataService.setAssistantLevel` (`src/app/core/services/front-desk-profile-data.service.ts`) — one PUT to `API.business('front-desk/assistant-level')`; patches the stored profile's `assistant.level` on success, answers the server's error code on a failure. The settings page's assistant card (the owner's level switch) uses it.
 - Plan 698: `CloudinaryService.uploadVideo(file)` (`src/app/core/services/cloudinary.service.ts`) — the unsigned-preset video upload with progress events, beside the image `upload`; `checkVideoFile` refuses a non-video or one over 100MB before any request.
+- Plan 872: the reload on a notice — `BaseEntityDataService.onRemoteChange` (`src/app/core/services/base-entity-data.service.ts`) re-reads the listed ids (or the list); `LiveService` (`src/app/core/services/live.service.ts`) calls it, so no entity service fetches on its own.
 - A data-API 400 on a write gets one toast and one `save.refused` log in the interceptor; callers skip their own toast with `refusalShownToUser(err)`.
 - Known copies: `src/app/core/utils/gemini-usage.util.ts` uses a raw `fetch` that bypasses the interceptor;
   `/api/v1` literals in `src/app/core/services/logging.service.ts` and the interceptor.
@@ -579,10 +580,20 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
   `server/services/sessions.js` (`revokeAllSessions`, `sessionsCutoff`, `isSessionEnded`: the one place that ends a user's sessions, plan 789; `isAccessEnded(userId, iatSeconds)`: the cut-off check for access tokens with a small in-process cache of `sessionsValidFrom`, plan 871),
   `server/utils/user-email.js` (`hasRealEmail`, `STAFF_EMAIL_DOMAIN`: real address versus the staff placeholder, plan 789),
   `server/services/team-invites.js` + `server/models/team-invite.model.js` (`TeamInvite`: the one staff-invite path, plan 791).
+  `server/routes/live.js` (the live channel's ticket route and the SSE route, `verifyToken` plus a limiter, counts-only logs, plan 872),
 - When: a server route checks who is calling, scopes data to a business, checks a write permission or limits a rate.
 - Known copies: `jwt.verify` also in `server/routes/auth.js` and `server/routes/log.js`; `isAdmin` re-declared in
   `server/routes/generic.js`; rate limiters built per file in `server/routes/ai.js`, `server/routes/auth.js`,
   `server/routes/business.js`, `server/routes/log.js`, `server/routes/product-import.js`.
+
+### live-bus — a change reaches every open tab of a business (plan 872)
+- Use: `server/services/live-bus.js` (`live-bus.js`: in-process list of open streams per business and user; `publish(businessId, notice)`, `endUser(userId, reason)`, `publishAfterWrite`) on the server; `LiveService` (`src/app/core/services/live.service.ts`) in the app: one Server-Sent Events stream per tab.
+- Notices carry entity types and ids only, never values; every value still comes through the normal reads.
+- When: a write must show for the other people of a business without a reload, or a removed person must be signed out at once.
+
+### live-service — the app's one live stream (plan 872)
+- Use: LiveService (opens and keeps the stream, routes notices) (`src/app/core/services/live.service.ts`) opens and keeps the stream, routes notices to the data services' `onRemoteChange`, and routes `session-ended` to sign-out. A screen never opens its own `EventSource`.
+- When: the app must listen to the server instead of asking it.
 
 ### mail — send an email from the server
 
