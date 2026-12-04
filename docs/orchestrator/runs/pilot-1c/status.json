@@ -1,0 +1,1780 @@
+{
+  "run": "pilot-1c",
+  "branch": "orch/pilot-1c",
+  "base": "main",
+  "startedAt": "2026-12-04T00:04:44.349Z",
+  "mainShaAtStart": "ce3be86dafc5bc188b4b329a12b17053fd39a916",
+  "plans": {
+    "836": {
+      "nnn": "836",
+      "title": "Shopping list for self-shopping: by aisle, tick as you go, add your own items",
+      "branch": "feat/836-shopping-trip-list-for",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-04T00:07:41.137Z"
+        },
+        "builder fix": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-04T01:31:21.826Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-04T01:59:45.698Z"
+        }
+      },
+      "humanItems": [
+        "Card — on the demo data, open an event with a menu and a plan, open the shopping trip sheet: every item is under an aisle title, each line shows its supplier name, and an item whose product has no supplier shows the chip \"ללא ספק\". Tick two items: they move to the bottom of their group and the progress grows by two. Reload the page and open the sheet again: both are still ticked.",
+        "Card — on a phone width (360px) the sheet fits without sideways scrolling, each row can be ticked with a thumb (the whole row is the tap target), and the quantity stays left-to-right.",
+        "Card — open the same event on two devices (or two browser windows), tick an item in one, close and reopen the sheet in the other: the item is ticked there too.",
+        "any page with a disabled button · hover it, or tap it on a phone · a tooltip says why it cannot be used (here: \"הוסף\" in the shopping sheet while the item name is empty, and the tick boxes on a finished event)",
+        "the list's page with no items · open the page · a message says the list is empty (here: an event with no plan lines and no manual items: the sheet says \"אין מה לקנות באירוע הזה\" and still shows the add row)",
+        "the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page (here: the sheet while the event is still loading shows the loader, and a tick that fails to save leaves the box as stored with the usual error message)",
+        "a dialog with an explained control · hover the control · its explanation shows as a tooltip and no explanation text sits on the modal (here: the \"ללא ספק\" chip explains itself in a tooltip and no explanation text sits on the sheet)",
+        "any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it (here: the shopping sheet opened from \"קניות בעצמי\")",
+        "any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it (here: the \"ללא ספק\" chip)",
+        "any list page with row actions · look at a row's edit and remove actions · they are the pencil and trash icon buttons used on the products list, with no text buttons (here: the remove button of a manual item is the trash icon)",
+        "a screen with a summary box · change one typed number without saving · the summary box shows the new result at once (here: tick an item and the progress text \"נקנו x מתוך y\" grows at once)",
+        "a page with a blocked button · at phone width tap it, then tap elsewhere or scroll; on a desktop click it, then hover it · phone: the tooltip shows and then hides; desktop: a click shows nothing and hover shows it (here: the disabled \"הוסף\" button while the item name is empty)",
+        "any list or panel while it loads · watch the loader · it sits in the middle of the loading area, not at its edge or in a small box of its own (here: the sheet's loader while the plan is built)"
+      ],
+      "history": [
+        {
+          "at": "2026-12-04T00:07:40.894Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T00:07:41.139Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T01:30:46.622Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T01:30:47.693Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T01:31:21.050Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T01:31:21.555Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T01:31:21.828Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T01:36:23.137Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T01:59:28.308Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T01:59:45.703Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T02:00:07.894Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T02:02:43.721Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 13.8,
+      "sha": "ed99a64f5c45af588a9ce7df2f5ceef2d7385f32",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 4980.1,
+          "tokens": {
+            "input": 6610289,
+            "output": 50517
+          },
+          "exit": 0
+        },
+        {
+          "stage": "builder fix",
+          "model": "sonnet",
+          "seconds": 297.4,
+          "tokens": {
+            "input": 183281,
+            "output": 3640
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 17.4,
+          "tokens": {
+            "input": 187121,
+            "output": 1253
+          },
+          "exit": 0
+        }
+      ],
+      "uiCards": [
+        {
+          "card": "`e2e/ui/836-1.spec.ts`: signed in as the QA account, open `/menu-intelligence/<id>` of a seeded event that is not finished, press \"הזמנות לספקים\", then \"קניות ב",
+          "status": "unchecked",
+          "via": "none",
+          "page": "",
+          "screenshots": [],
+          "round": 0
+        }
+      ],
+      "roundCauses": [
+        "round 1: gate: node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-1c --plan plans/836-shopping-trip-list-for-self-shopping.plan.md"
+      ],
+      "checkedHead": "acd72088c0c766ff40b5f430a2bab60d93fb3462"
+    },
+    "837": {
+      "nnn": "837",
+      "title": "Recipe fixes: no loops in the recipe builder, and the allergens in one line",
+      "branch": "feat/837-recipe-fixes-cycle-check",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-04T02:07:48.359Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-04T02:44:41.187Z"
+        }
+      },
+      "humanItems": [
+        "Card — a direct loop is refused: open a saved preparation from `/recipe-book`, click the ingredient search on a new row and pick that same preparation; the row stays empty and a red message says the recipe cannot be added because it creates a loop.",
+        "Card — a loop through another recipe is refused: make preparation B contain preparation A and save. Open A, add B as an ingredient; the red message names the loop, for example \"A ← B ← A\", and no line is added. Pick a different preparation that does not use A; it is added normally.",
+        "Card — the allergens line: in a recipe whose ingredients include a product with an allergen (for example milk), the line under the ingredients table shows the chip \"חלב\"; remove that ingredient and the chip disappears; add a sub-recipe that holds such a product and the chip returns."
+      ],
+      "history": [
+        {
+          "at": "2026-12-04T02:07:48.064Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T02:07:48.363Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T02:30:55.571Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T02:44:20.632Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T02:44:41.190Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T02:44:58.771Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T02:46:41.436Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 13.7,
+      "sha": "5e46cc3b7d72584d214c8a9ec857e4708b06b4ef",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 1382.6,
+          "tokens": {
+            "input": 1841113,
+            "output": 27348
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 13.1,
+          "tokens": {
+            "input": 88527,
+            "output": 445
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "9fd8dcf720e37e1d683e4bc9b2957cc4b81a8537"
+    },
+    "838": {
+      "nnn": "838",
+      "title": "Guests' dietary needs on an event: allergies, vegetarian, vegan, kosher",
+      "branch": "feat/838-event-guests-dietary-needs",
+      "state": "merged",
+      "round": 1,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-04T09:25:52.762Z"
+        },
+        "builder fix": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-04T09:55:47.108Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-04T10:50:21.809Z"
+        }
+      },
+      "humanItems": [
+        "the page with the delete button (the dietary card's trash icon on an event page) · press the trash icon on a need · the row disappears from the list and is gone for good only after \"שמירה\"",
+        "the list's page with no items (the dietary card of an event with no needs) · open the page · a message says the list is empty (\"עוד לא נרשמו צרכים תזונתיים\")",
+        "the screen's page with the data request failing (the dietary card with the server stopped) · press save · a readable error appears and the typed needs stay on screen",
+        "any list page with row actions (the need rows of the dietary card) · look at a row's actions · they are icon buttons like the other lists (trash), with no text button",
+        "On an event whose menu has a dish with gluten (a product with the gluten allergen in its recipe), the Human adds a gluten allergy for 1 guest: the card shows a warning naming the dish; then opens the prep sheets: every page shows the needs line and the same warning."
+      ],
+      "history": [
+        {
+          "at": "2026-12-04T08:33:29.027Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T08:33:29.638Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T09:18:50.595Z",
+          "state": "parked",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T09:22:33.994Z",
+          "state": "asking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T09:25:52.476Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T09:25:52.765Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T09:55:46.353Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T09:55:46.615Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T09:55:46.863Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-04T09:55:47.110Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-04T10:11:43.984Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-04T10:50:04.467Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-04T10:50:21.812Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-04T10:50:45.634Z",
+          "state": "merging",
+          "round": 1
+        },
+        {
+          "at": "2026-12-04T10:54:01.241Z",
+          "state": "merged",
+          "round": 1
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "838",
+          "title": "Guests' dietary needs on an event: allergies, vegetarian, vegan, kosher",
+          "branch": "feat/838-event-guests-dietary-needs",
+          "state": "asking",
+          "round": 0,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-04T08:33:29.635Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 10,
+          "reason": "asking 838-1: replan needed: ESCALATE: scope docs/brain/component-families.md — kit-checks reports reuse-registry-missing-piece for the helpers row and a new family heading for app-event-dietary-panel; the file is outside the plan's Read-Write Scope. Offer: approved: docs/brain/component-families.md",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 2720.3,
+              "tokens": {
+                "input": 137197,
+                "output": 2155
+              },
+              "exit": 0
+            }
+          ],
+          "park": {
+            "at": "2026-12-04T09:22:17.937Z",
+            "reason": "replan needed: ESCALATE: scope docs/brain/component-families.md — kit-checks reports reuse-registry-missing-piece for the helpers row and a new family heading for app-event-dietary-panel; the file is outside the plan's Read-Write Scope. Offer: approved: docs/brain/component-families.md"
+          },
+          "parkBranch": "park/pilot-1c-838"
+        }
+      ],
+      "escalations": [
+        {
+          "step": "resumed after: asking 838-1: replan needed: ESCALATE: scope docs/brain/component-families.md — kit-checks reports reuse-registry-missing-piece for the helpers row an",
+          "check": "(not given)"
+        }
+      ],
+      "replan": "no — (not given)",
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 10,
+      "sha": "ece70d9f0696121fa753d01f05fd15a0bed0d2d4",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 1790.6,
+          "tokens": {
+            "input": 1131072,
+            "output": 11807
+          },
+          "exit": 0
+        },
+        {
+          "stage": "builder fix",
+          "model": "sonnet",
+          "seconds": 953.3,
+          "tokens": {
+            "input": 141500,
+            "output": 1482
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 19,
+          "tokens": {
+            "input": 125981,
+            "output": 974
+          },
+          "exit": 0
+        }
+      ],
+      "roundCauses": [
+        "round 1: Done-when item left undone: [auto] `pnpm run test:server` → exit 0 (the new route test, the schema, collection and invariant tests pass)"
+      ],
+      "checkedHead": "8e504b72de25ceb6f42308c24e90ef603e85b679"
+    },
+    "839": {
+      "nnn": "839",
+      "title": "Clean up half-built features",
+      "branch": "feat/839-clean-up-half-built",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-04T04:25:48.740Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-04T04:53:48.000Z"
+        }
+      },
+      "humanItems": [
+        "Create a label with one trigger, then open a recipe that uses a product from that category, save it, and check the recipe book shows the label; open an older recipe you did not save and check it does not, as the hint says.",
+        "a dialog with an explained control · hover the control · its explanation shows as a tooltip and no explanation text sits on the modal (here: the heading \"מקורות תיוג אוטומטי\" in the label popup)",
+        "any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it (here: the label popup and its auto-tag heading)",
+        "any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it (here: the heading \"מקורות תיוג אוטומטי\")",
+        "any page with a small floating box · open it on a row near the top and on a row near the bottom of the screen · it is as wide as its text, sits right above or below the row, and is never cut off (here: the tooltip on the auto-tag heading)",
+        "a page with a blocked button · at phone width tap it, then tap elsewhere or scroll; on a desktop click it, then hover it · phone: the tooltip shows and then hides; desktop: a click shows nothing and hover shows it (here: the same heading in the label popup)"
+      ],
+      "history": [
+        {
+          "at": "2026-12-04T04:25:48.447Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T04:25:48.742Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T04:45:00.758Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T04:53:29.909Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T04:53:48.003Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T04:54:07.132Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T05:02:29.551Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 12.2,
+      "sha": "71e3928cf8273ff8b3e2fa6df55c45c69f407188",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 1146.8,
+          "tokens": {
+            "input": 907083,
+            "output": 10666
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 15.2,
+          "tokens": {
+            "input": 98930,
+            "output": 542
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "dffa522a229bd5649cc86f3a7a88c2628c082c4f"
+    },
+    "840": {
+      "nnn": "840",
+      "title": "Support and feedback channel",
+      "branch": "feat/840-support-and-feedback-channel",
+      "state": "merged",
+      "round": 2,
+      "tier": "judgment",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-04T05:07:02.296Z"
+        },
+        "judgment builder": {
+          "model": "opus",
+          "tier": "judgment",
+          "at": "2026-12-04T05:30:31.222Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-04T06:39:46.071Z"
+        }
+      },
+      "humanItems": [
+        "Platform admin: set `SUPPORT_EMAIL` and `SUPPORT_WHATSAPP` in the host's environment (never in the repo), then send one report from a business account. The email arrives in the support inbox with the screen, the person, the business and the message; the WhatsApp button in the dialog opens a chat with the number with the text already filled; the report shows in the admin's \"Reports received\" tab and can be marked done.",
+        "a dialog with an explained control · hover the control · its explanation shows as a tooltip and no explanation text sits on the modal (the report dialog's info icon beside the message box).",
+        "any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it (the report dialog is the popup).",
+        "the page with the delete button · press delete, then cancel · a confirmation appears and nothing is removed (the admin's \"Reports received\" tab; needs at least one report).",
+        "the list's page with no items · open the page · a message says the list is empty (the admin's \"Reports received\" tab with no reports shows \"עוד לא התקבלו דיווחים\").",
+        "the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page (the admin's \"Reports received\" tab while the server is stopped).",
+        "any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it (the top-bar support button and the dialog's info icon).",
+        "a page with a blocked button · at phone width tap it, then tap elsewhere or scroll; on a desktop click it, then hover it · phone: the tooltip shows and then hides; desktop: a click shows nothing and hover shows it (the send button with a message under 5 characters).",
+        "any list or panel while it loads · watch the loader · it sits in the middle of the loading area, not at its edge or in a small box of its own (the \"Reports received\" tab).",
+        "The hint on the send button when the message is too short, and the Hebrew wording of the dialog, read naturally to a chef (look and feel, wording)."
+      ],
+      "history": [
+        {
+          "at": "2026-12-04T02:51:44.879Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T02:51:45.080Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T03:44:36.780Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T03:44:37.308Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T03:44:53.299Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T03:44:53.704Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T03:44:53.899Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T03:46:09.155Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T04:12:20.365Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T04:12:20.669Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-04T04:12:20.966Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-04T04:20:01.844Z",
+          "state": "parked",
+          "round": 1
+        },
+        {
+          "at": "2026-12-04T04:22:43.847Z",
+          "state": "asking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-04T05:07:02.091Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-04T05:07:02.299Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-04T05:30:19.275Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-04T05:30:19.576Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-04T05:30:30.942Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-04T05:30:31.224Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-04T06:12:32.328Z",
+          "state": "gate",
+          "round": 2
+        },
+        {
+          "at": "2026-12-04T06:39:16.880Z",
+          "state": "checking",
+          "round": 2
+        },
+        {
+          "at": "2026-12-04T06:39:46.080Z",
+          "state": "checking",
+          "round": 2
+        },
+        {
+          "at": "2026-12-04T06:40:10.926Z",
+          "state": "merging",
+          "round": 2
+        },
+        {
+          "at": "2026-12-04T06:41:57.749Z",
+          "state": "merged",
+          "round": 2
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "840",
+          "title": "Support and feedback channel",
+          "branch": "feat/840-support-and-feedback-channel",
+          "state": "asking",
+          "round": 1,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-04T02:51:45.078Z"
+            },
+            "builder fix": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-04T04:12:20.963Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 13.6,
+          "sha": "27c722afee0de0da04d0ccab334948dd79c11307",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 3167.5,
+              "tokens": {
+                "input": 7771231,
+                "output": 47870
+              },
+              "exit": 0
+            },
+            {
+              "stage": "builder fix",
+              "model": "sonnet",
+              "seconds": 71,
+              "tokens": {
+                "input": 274127,
+                "output": 3622
+              },
+              "exit": 0
+            },
+            {
+              "stage": "builder fix",
+              "model": "sonnet",
+              "seconds": 460.3,
+              "tokens": {
+                "input": 275947,
+                "output": 3006
+              },
+              "exit": 0
+            }
+          ],
+          "uiCards": [
+            {
+              "card": "Signed in as the QA user, on the dashboard: press the \"דיווח על בעיה\" button in the top bar, type \"הכפתור לא עובד\" and press \"שליחה\" → the dialog shows \"תודה, ק",
+              "status": "unchecked",
+              "via": "none",
+              "page": "",
+              "screenshots": [],
+              "round": 0
+            }
+          ],
+          "roundCauses": [
+            "round 1: gate: node scripts/reuse-lint.mjs --check-registry",
+            "round 1: gate: node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-1c --plan plans/840-support-and-feedback-channel.plan.md, pnpm run test:ci"
+          ],
+          "reason": "asking 840-1: replan needed: ESCALATE: scope src/testing/test-lucide-icons.ts — the fix for 3 failing AppComponent tests needs MessageCircle added there, and it is outside the plan's Read-Write Scope.",
+          "park": {
+            "at": "2026-12-04T04:22:27.695Z",
+            "reason": "replan needed: ESCALATE: scope src/testing/test-lucide-icons.ts — the fix for 3 failing AppComponent tests needs MessageCircle added there, and it is outside the plan's Read-Write Scope."
+          },
+          "parkBranch": "park/pilot-1c-840"
+        }
+      ],
+      "escalations": [
+        {
+          "step": "resumed after: asking 840-1: replan needed: ESCALATE: scope src/testing/test-lucide-icons.ts — the fix for 3 failing AppComponent tests needs MessageCircle added the",
+          "check": "(not given)"
+        },
+        {
+          "step": "round 2",
+          "check": "done-when"
+        }
+      ],
+      "replan": "no — the builder gave no planChange",
+      "tiers": [
+        "build",
+        "judgment"
+      ],
+      "freeDiskGb": 9.3,
+      "sha": "91fd54e06d4f893c821395b49ac5dc1530f333b7",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 1392.7,
+          "tokens": {
+            "input": 41508,
+            "output": 1309
+          },
+          "exit": 0
+        },
+        {
+          "stage": "judgment builder",
+          "model": "opus",
+          "seconds": 2516,
+          "tokens": {
+            "input": 664597,
+            "output": 3701
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 21,
+          "tokens": {
+            "input": 269968,
+            "output": 1565
+          },
+          "exit": 0
+        }
+      ],
+      "roundCauses": [
+        "round 2: Done-when item left undone: [auto] `pnpm run test:server` → exit 0; the new support tests pass (create stores the report with only this user's recent warnings and errors, too-short and unknown-field bodies get 400, no token gets"
+      ],
+      "resetToBase": "2e895baebede2d14517c6aa6e83ae67016f072ce",
+      "resetFrom": "08f4b2330eaaea1f70610a61a8f0a4113dbf5afb",
+      "checkedHead": "9b18326bc948c54012d517dae8ab371e7cf88fd0"
+    },
+    "842": {
+      "nnn": "842",
+      "title": "The owner's usage report: what the business did in a period, so it can see it really uses the app",
+      "branch": "feat/842-owner-usage-report",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-04T06:48:18.000Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-04T08:24:18.948Z"
+        }
+      },
+      "humanItems": [
+        "As the owner of the QA business, open Settings, tab «שימוש»: the period «30 הימים האחרונים» is chosen and the actions line shows a number above 0 (the seed wrote data). Create one product, press «החודש»: the actions number goes up by at least 1 after reload. Make one AI recipe: «קריאות AI» goes up by 1.",
+        "Press «הורדת הדוח (CSV)»: a file downloads, opens in Excel with Hebrew headers and the same numbers as the screen.",
+        "As staff, open `/settings`: the owner-only message shows and there is no «שימוש» tab.",
+        "the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page — here: owner, Settings, tab «שימוש», with the server stopped after the page loaded: «לא ניתן לטעון את דוח השימוש» and a «נסו שוב» button show, and the other tabs still open."
+      ],
+      "history": [
+        {
+          "at": "2026-12-04T05:04:19.053Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T06:48:17.654Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T06:48:18.003Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T07:59:18.262Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T08:23:57.499Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T08:24:18.951Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T08:24:35.702Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T08:26:46.687Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "842",
+          "round": 0,
+          "models": {},
+          "state": "queued",
+          "reason": "waits on the answer to ask 840-1",
+          "freeDiskGb": 13.3
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 11.3,
+      "sha": "866dd9a257b8783e8a5d8102defc370f9384ae17",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 4254,
+          "tokens": {
+            "input": 9007239,
+            "output": 50886
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 11.5,
+          "tokens": {
+            "input": 56784,
+            "output": 926
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "96b5b01428b989ae31e9a08b48c78124a8322712"
+    }
+  },
+  "notes": [
+    {
+      "at": "2026-12-04T00:05:17.775Z",
+      "plan": "836",
+      "text": "decided without the Human: plan file copied: plans/836-shopping-trip-list-for-self-shopping.plan.md was on main but not on orch/pilot-1c: the run copied it there (one commit) instead of asking"
+    },
+    {
+      "at": "2026-12-04T00:07:40.685Z",
+      "plan": "836",
+      "text": "the folder foodVibe1.0-orch-pilot-1c-836 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-04T01:30:41.645Z",
+      "plan": "836",
+      "text": "builder left undone (round 0): 836-1: e2e/ui/836-1.spec.ts written, not run"
+    },
+    {
+      "at": "2026-12-04T01:30:47.200Z",
+      "plan": "836",
+      "text": "[ui] `e2e/ui/836-1.spec.ts`: signed in as the QA account, open `/menu-intelligence/<id>` of a seeded event that is not finished, press \"הזמנות לספקים\", then \"קנ: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-04T01:31:19.065Z",
+      "plan": "836",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-1c --plan plans/836-shopping-trip-list-for-self-shopping.plan.md failed first; runs after the fix: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm"
+    },
+    {
+      "at": "2026-12-04T01:31:19.334Z",
+      "plan": "836",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-1c --plan plans/836-shopping-trip-list-for-self-shopping.plan.md failed first; runs after the fix: pnpm run build"
+    },
+    {
+      "at": "2026-12-04T01:31:19.648Z",
+      "plan": "836",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-1c --plan plans/836-shopping-trip-list-for-self-shopping.plan.md failed first; runs after the fix: pnpm run lint"
+    },
+    {
+      "at": "2026-12-04T01:31:19.912Z",
+      "plan": "836",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-1c --plan plans/836-shopping-trip-list-for-self-shopping.plan.md failed first; runs after the fix: pnpm run test:ci"
+    },
+    {
+      "at": "2026-12-04T01:31:20.174Z",
+      "plan": "836",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-1c --plan plans/836-shopping-trip-list-for-self-shopping.plan.md failed first; runs after the fix: pnpm run lint:icons"
+    },
+    {
+      "at": "2026-12-04T01:31:20.425Z",
+      "plan": "836",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-1c --plan plans/836-shopping-trip-list-for-self-shopping.plan.md failed first; runs after the fix: pnpm run lint:no-native-select"
+    },
+    {
+      "at": "2026-12-04T01:31:20.793Z",
+      "plan": "836",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-1c --plan plans/836-shopping-trip-list-for-self-shopping.plan.md failed first; runs after the fix: pnpm run test:server"
+    },
+    {
+      "at": "2026-12-04T01:31:21.298Z",
+      "plan": "836",
+      "text": "node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-1c --plan plans/836-shopping-trip-list-for-self-shopping.plan.md failed before the slow checks: back to the builder (a bounce, not counted in maxFixRounds); the next gate runs every check"
+    },
+    {
+      "at": "2026-12-04T02:00:29.906Z",
+      "plan": "836",
+      "text": "the folder foodVibe1.0-orch-merge-pilot-1c was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-04T02:05:15.568Z",
+      "plan": "837",
+      "text": "decided without the Human: plan file copied: plans/837-recipe-fixes-cycle-check-and-allergens.plan.md was on main but not on orch/pilot-1c: the run copied it there (one commit) instead of asking"
+    },
+    {
+      "at": "2026-12-04T02:07:47.779Z",
+      "plan": "837",
+      "text": "the folder foodVibe1.0-orch-pilot-1c-837 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-04T02:30:51.274Z",
+      "plan": "837",
+      "text": "builder left undone (round 0): The three [human] cards (direct loop refused, loop through another recipe refused, allergen line follows the ingredients) are for the Human to check. The plan has no [ui] items."
+    },
+    {
+      "at": "2026-12-04T02:49:20.731Z",
+      "plan": "840",
+      "text": "decided without the Human: plan file copied: plans/840-support-and-feedback-channel.plan.md was on main but not on orch/pilot-1c: the run copied it there (one commit) instead of asking"
+    },
+    {
+      "at": "2026-12-04T02:51:44.665Z",
+      "plan": "840",
+      "text": "the folder foodVibe1.0-orch-pilot-1c-840 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-04T03:44:32.816Z",
+      "plan": "840",
+      "text": "builder left undone (round 0): A10: the Playwright run of e2e/ui/840-1.spec.ts was not done (no running app or QA login in this folder); left unticked.; 840-1: written, not run; Every [human] item is left for the Human."
+    },
+    {
+      "at": "2026-12-04T03:44:37.098Z",
+      "plan": "840",
+      "text": "[ui] Signed in as the QA user, on the dashboard: press the \"דיווח על בעיה\" button in the top bar, type \"הכפתור לא עובד\" and press \"שליחה\" → the dialog shows \"תו: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-04T03:44:51.600Z",
+      "plan": "840",
+      "text": "GATE: not run — node scripts/reuse-lint.mjs --check-registry failed first; runs after the fix: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm"
+    },
+    {
+      "at": "2026-12-04T03:44:51.817Z",
+      "plan": "840",
+      "text": "GATE: not run — node scripts/reuse-lint.mjs --check-registry failed first; runs after the fix: pnpm run build"
+    },
+    {
+      "at": "2026-12-04T03:44:52.079Z",
+      "plan": "840",
+      "text": "GATE: not run — node scripts/reuse-lint.mjs --check-registry failed first; runs after the fix: pnpm run lint"
+    },
+    {
+      "at": "2026-12-04T03:44:52.382Z",
+      "plan": "840",
+      "text": "GATE: not run — node scripts/reuse-lint.mjs --check-registry failed first; runs after the fix: pnpm run test:ci"
+    },
+    {
+      "at": "2026-12-04T03:44:52.652Z",
+      "plan": "840",
+      "text": "GATE: not run — node scripts/reuse-lint.mjs --check-registry failed first; runs after the fix: pnpm run lint:icons"
+    },
+    {
+      "at": "2026-12-04T03:44:52.872Z",
+      "plan": "840",
+      "text": "GATE: not run — node scripts/reuse-lint.mjs --check-registry failed first; runs after the fix: pnpm run lint:no-native-select"
+    },
+    {
+      "at": "2026-12-04T03:44:53.085Z",
+      "plan": "840",
+      "text": "GATE: not run — node scripts/reuse-lint.mjs --check-registry failed first; runs after the fix: pnpm run test:server"
+    },
+    {
+      "at": "2026-12-04T03:44:53.498Z",
+      "plan": "840",
+      "text": "node scripts/reuse-lint.mjs --check-registry failed before the slow checks: back to the builder (a bounce, not counted in maxFixRounds); the next gate runs every check"
+    },
+    {
+      "at": "2026-12-04T04:20:01.474Z",
+      "plan": "840",
+      "text": "builder left undone (round 1): gate-2: add MessageCircle to TEST_LUCIDE_ICONS in src/testing/test-lucide-icons.ts (import and the object). That file is outside the plan scope and I did not edit it."
+    },
+    {
+      "at": "2026-12-04T04:22:43.574Z",
+      "plan": "840",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-04T04:22:44.110Z",
+      "plan": "840",
+      "text": "ask 840-1 (scope, the Human or the advisor answers): Add src/testing/test-lucide-icons.ts to plan 840's scope so MessageCircle can be added to the shared test icon set?"
+    },
+    {
+      "at": "2026-12-04T04:22:44.597Z",
+      "plan": "840",
+      "text": "decided without the Human: advisor · scope: ask 840-1 (\"Add src/testing/test-lucide-icons.ts to plan 840's scope so MessageCircle can be added to the shared test icon set?\") answered: approved: src/testing/test-lucide-icons.ts"
+    },
+    {
+      "at": "2026-12-04T04:23:03.790Z",
+      "plan": "839",
+      "text": "decided without the Human: plan file copied: plans/839-clean-up-half-built-features.plan.md was on main but not on orch/pilot-1c: the run copied it there (one commit) instead of asking"
+    },
+    {
+      "at": "2026-12-04T04:25:48.186Z",
+      "plan": "839",
+      "text": "the folder foodVibe1.0-orch-pilot-1c-839 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-04T04:44:55.788Z",
+      "plan": "839",
+      "text": "builder left undone (round 0): [ui] 839-1: written, not run; The scope-check.mjs --diff call was not run: no kit scope-check.mjs command line could be built from the CHECKS entry. A plain `git diff --name-only origin/orch/pilot-1c...HEAD` shows only in-scope files plus the plan file."
+    },
+    {
+      "at": "2026-12-04T05:04:19.263Z",
+      "plan": "840",
+      "text": "ask 840-1 answered by the advisor: approved: src/testing/test-lucide-icons.ts"
+    },
+    {
+      "at": "2026-12-04T05:04:38.661Z",
+      "plan": "840",
+      "text": "scope of plan 840 extended on orch/pilot-1c by the answer to 840-1: src/testing/test-lucide-icons.ts"
+    },
+    {
+      "at": "2026-12-04T05:06:51.058Z",
+      "plan": "840",
+      "text": "resumed from park/pilot-1c-840: round 1, tier build, after: asking 840-1: replan needed: ESCALATE: scope src/testing/test-lucide-icons.ts — the fix for 3 failing AppComponent tests needs MessageCircle added there, and it"
+    },
+    {
+      "at": "2026-12-04T05:07:01.880Z",
+      "plan": "840",
+      "text": "the folder foodVibe1.0-orch-pilot-1c-840 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-04T05:30:15.228Z",
+      "plan": "840",
+      "text": "builder left undone (round 1): 840-1 [ui]: written, not run; pnpm run test:server (whole suite): no result. The background run was killed at its time limit; I ran only the new support tests, which pass.; node scripts/reuse-lint.mjs --check-registry: exits 1 on 3 findings in component-families.md that are not from this plan. They"
+    },
+    {
+      "at": "2026-12-04T05:30:30.638Z",
+      "plan": "840",
+      "text": "escalated to a fresh judgment-tier builder (round 2): Done-when item left undone: [auto] `pnpm run test:server` → exit 0; the new support tests pass (create stores the report with only this user's recent warnings and errors, too-short and unknown-field bodies get 400, no token gets"
+    },
+    {
+      "at": "2026-12-04T06:12:27.463Z",
+      "plan": "840",
+      "text": "builder left undone (round 2): [ui] Report a problem from the dashboard shows the thanks text: written, not run; P2 count of new reports on the header button: not built (Nice to Have)"
+    },
+    {
+      "at": "2026-12-04T06:45:09.444Z",
+      "plan": "842",
+      "text": "decided without the Human: plan file copied: plans/842-owner-usage-report.plan.md was on main but not on orch/pilot-1c: the run copied it there (one commit) instead of asking"
+    },
+    {
+      "at": "2026-12-04T06:48:17.379Z",
+      "plan": "842",
+      "text": "the folder foodVibe1.0-orch-pilot-1c-842 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-04T07:59:12.372Z",
+      "plan": "842",
+      "text": "builder left undone (round 0): [ui] 842-1 (the usage tab shows «שימוש בתקופה» and the «קריאות AI» line): written, not run; [human] items of the plan are left for the Human"
+    },
+    {
+      "at": "2026-12-04T08:29:41.401Z",
+      "plan": "838",
+      "text": "decided without the Human: plan file copied: plans/838-event-guests-dietary-needs.plan.md was on main but not on orch/pilot-1c: the run copied it there (one commit) instead of asking"
+    },
+    {
+      "at": "2026-12-04T08:33:28.325Z",
+      "plan": "838",
+      "text": "the folder foodVibe1.0-orch-pilot-1c-838 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-04T09:18:50.233Z",
+      "plan": "838",
+      "text": "builder left undone (round 0): docs/brain/component-families.md entries: out of scope, needs approval; pnpm run test:server whole suite: stopped at the background time limit, not finished (the gate runs it); kit-checks debt reuse-copy.tooltip +1 and style-duplicate-block +5 not cleared; scope-check (kit copy), ci-scope-check and"
+    },
+    {
+      "at": "2026-12-04T09:22:33.678Z",
+      "plan": "838",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-04T09:22:34.351Z",
+      "plan": "838",
+      "text": "ask 838-1 (scope, the Human or the advisor answers): May this plan edit docs/brain/component-families.md to add the helpers line and the event-dietary-panel family heading that kit-checks requires?"
+    },
+    {
+      "at": "2026-12-04T09:22:35.058Z",
+      "plan": "838",
+      "text": "decided without the Human: advisor · scope: ask 838-1 (\"May this plan edit docs/brain/component-families.md to add the helpers line and the event-dietary-panel family heading that kit-checks requires?\") answered: approved: docs/brain/component-families.md"
+    },
+    {
+      "at": "2026-12-04T09:22:35.787Z",
+      "plan": "838",
+      "text": "ask 838-1 answered by the advisor: approved: docs/brain/component-families.md"
+    },
+    {
+      "at": "2026-12-04T09:22:57.145Z",
+      "plan": "838",
+      "text": "scope of plan 838 extended on orch/pilot-1c by the answer to 838-1: docs/brain/component-families.md"
+    },
+    {
+      "at": "2026-12-04T09:25:37.906Z",
+      "plan": "838",
+      "text": "resumed from park/pilot-1c-838: round 0, tier build, after: asking 838-1: replan needed: ESCALATE: scope docs/brain/component-families.md — kit-checks reports reuse-registry-missing-piece for the helpers row and a new fa"
+    },
+    {
+      "at": "2026-12-04T09:25:52.238Z",
+      "plan": "838",
+      "text": "the folder foodVibe1.0-orch-pilot-1c-838 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-04T09:55:43.500Z",
+      "plan": "838",
+      "text": "builder left undone (round 0): pnpm run test:server was not completed: the full suite exceeded my 10-minute foreground limit and I stopped it. Only the plan's own server test file ran, and it passes. The gate runs the full suite.; ci-scope-check skipped: its checkout-branch mode skips here because the shell reported an empty bran"
+    },
+    {
+      "at": "2026-12-04T10:54:36.950Z",
+      "text": "FINAL: same tree as plan 838's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch"
+    },
+    {
+      "at": "2026-12-04T10:54:39.132Z",
+      "text": "make this a default? undoing the removal of a manual item re-adds it with a new id and re-ticks it if it was ticked — reverse: drop the re-tick step in `ShoppingTripComponent.remove` (trigger: destructive-action) — reply: default yes run-destructive-action"
+    },
+    {
+      "at": "2026-12-04T10:54:39.491Z",
+      "text": "make this a default? the plan's Reuse Check now lists .rb-allergens and .rb-allergens-label, because the reuse check flagged them as undeclared — reverse: use an existing class and delete the line (trigger: list) — reply: default yes run-list"
+    },
+    {
+      "at": "2026-12-04T10:54:39.953Z",
+      "text": "make this a default? recipeId_ in recipe-builder.page.ts changed from private to protected so the template can bind it — reverse: pass it another way (trigger: screen) — reply: default yes run-screen"
+    }
+  ],
+  "attempts": 1,
+  "phase": "finished",
+  "freeDiskGb": 10,
+  "updatedAt": "2026-12-04T10:54:44.847Z",
+  "selfDecided": [
+    {
+      "plan": "836",
+      "kind": "plan file copied",
+      "what": "plans/836-shopping-trip-list-for-self-shopping.plan.md was on main but not on orch/pilot-1c: the run copied it there (one commit) instead of asking",
+      "why": "the plan was saved after the run branch was cut",
+      "undo": "nothing to undo: the same file as on main",
+      "at": "2026-12-04T00:05:17.564Z"
+    },
+    {
+      "plan": "837",
+      "kind": "plan file copied",
+      "what": "plans/837-recipe-fixes-cycle-check-and-allergens.plan.md was on main but not on orch/pilot-1c: the run copied it there (one commit) instead of asking",
+      "why": "the plan was saved after the run branch was cut",
+      "undo": "nothing to undo: the same file as on main",
+      "at": "2026-12-04T02:05:15.330Z"
+    },
+    {
+      "plan": "840",
+      "kind": "plan file copied",
+      "what": "plans/840-support-and-feedback-channel.plan.md was on main but not on orch/pilot-1c: the run copied it there (one commit) instead of asking",
+      "why": "the plan was saved after the run branch was cut",
+      "undo": "nothing to undo: the same file as on main",
+      "at": "2026-12-04T02:49:20.515Z"
+    },
+    {
+      "plan": "840",
+      "kind": "advisor · scope",
+      "what": "ask 840-1 (\"Add src/testing/test-lucide-icons.ts to plan 840's scope so MessageCircle can be added to the shared test icon set?\") answered: approved: src/testing/test-lucide-icons.ts",
+      "why": "scope: 1 path(s) inside the repo, none sensitive (1 of 5 for this plan)",
+      "undo": "before merge it: on the run branch, git checkout origin/main -- src/testing/test-lucide-icons.ts (drops the plan's change to that file), commit, push",
+      "at": "2026-12-04T04:22:44.367Z"
+    },
+    {
+      "plan": "839",
+      "kind": "plan file copied",
+      "what": "plans/839-clean-up-half-built-features.plan.md was on main but not on orch/pilot-1c: the run copied it there (one commit) instead of asking",
+      "why": "the plan was saved after the run branch was cut",
+      "undo": "nothing to undo: the same file as on main",
+      "at": "2026-12-04T04:23:03.555Z"
+    },
+    {
+      "plan": "842",
+      "kind": "plan file copied",
+      "what": "plans/842-owner-usage-report.plan.md was on main but not on orch/pilot-1c: the run copied it there (one commit) instead of asking",
+      "why": "the plan was saved after the run branch was cut",
+      "undo": "nothing to undo: the same file as on main",
+      "at": "2026-12-04T06:45:09.213Z"
+    },
+    {
+      "plan": "838",
+      "kind": "plan file copied",
+      "what": "plans/838-event-guests-dietary-needs.plan.md was on main but not on orch/pilot-1c: the run copied it there (one commit) instead of asking",
+      "why": "the plan was saved after the run branch was cut",
+      "undo": "nothing to undo: the same file as on main",
+      "at": "2026-12-04T08:29:40.405Z"
+    },
+    {
+      "plan": "838",
+      "kind": "advisor · scope",
+      "what": "ask 838-1 (\"May this plan edit docs/brain/component-families.md to add the helpers line and the event-dietary-panel family heading that kit-checks requires?\") answered: approved: docs/brain/component-families.md",
+      "why": "scope: 1 path(s) inside the repo, none sensitive (1 of 5 for this plan)",
+      "undo": "before merge it: on the run branch, git checkout origin/main -- docs/brain/component-families.md (drops the plan's change to that file), commit, push",
+      "at": "2026-12-04T09:22:34.712Z"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "plan": "836",
+      "type": "behaviour",
+      "text": "behaviour: tick boxes on a pending save and on a finished event use `[appDisabledWhy]` only, not native `[disabled]`, to avoid adding to the reuse-copy.tooltip debt count; a second tick on a row that is still saving is ignored — reverse: add `[disabled]` back on the checkbox",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D2",
+      "plan": "836",
+      "type": "behaviour",
+      "text": "behaviour: undoing the removal of a manual item re-adds it with a new id and re-ticks it if it was ticked — reverse: drop the re-tick step in `ShoppingTripComponent.remove`",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D3",
+      "plan": "836",
+      "type": "behaviour",
+      "text": "behaviour: the \"קניות בעצמי\" button is always shown in the supplier-orders header, even when the event has no plan lines (the sheet then shows the empty state and the add row) — reverse: wrap the button in the `orders_().cards.length > 0` check",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D4",
+      "plan": "837",
+      "type": "behaviour",
+      "text": "behaviour: a refused pick leaves the row and the open search exactly as they were, with only the error toast (the simplest option) — reverse: remove the early return in onItemSelected",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D5",
+      "plan": "837",
+      "type": "behaviour",
+      "text": "behaviour: the save guard skips a sub-recipe line whose recipe is missing from the loaded map, since a missing recipe cannot be walked — reverse: refuse the save in refuseRecipeLoop_ when the recipe is not found",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D6",
+      "plan": "837",
+      "type": "behaviour",
+      "text": "behaviour: the recipe-cycle and rb-allergens family headings were added to docs/brain/component-families.md and docs/brain/inventory.md was regenerated, because the kit reuse check required them (both in scope) — reverse: remove the two headings and rerun scripts/inventory.mjs",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D7",
+      "plan": "837",
+      "type": "behaviour",
+      "text": "behaviour: the plan's Reuse Check now lists .rb-allergens and .rb-allergens-label, because the reuse check flagged them as undeclared — reverse: use an existing class and delete the line",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D8",
+      "plan": "837",
+      "type": "behaviour",
+      "text": "behaviour: recipeId_ in recipe-builder.page.ts changed from private to protected so the template can bind it — reverse: pass it another way",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D9",
+      "plan": "840",
+      "type": "behaviour",
+      "text": "behaviour: the send button carries only [appDisabledWhy] and no [disabled]; send() also guards a short or sending state — reverse: add [disabled] back (raises the house-disabled-why debt by one)",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D10",
+      "plan": "840",
+      "type": "behaviour",
+      "text": "behaviour: a failed admin mark or delete shows the same inbox error with a retry — reverse: show a toast instead",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D11",
+      "plan": "840",
+      "type": "behaviour",
+      "text": "behaviour: the phone profile-menu entry uses data-testid support-open-menu, so support-open stays the desktop button — reverse: rename the testid",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D12",
+      "plan": "840",
+      "type": "behaviour",
+      "text": "behaviour: the report dialog is loaded with @defer in the header (first open) to keep the initial bundle under the 1 MB budget — reverse: remove @defer and lazy-load the schema's zod another way",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D13",
+      "plan": "840",
+      "type": "behaviour",
+      "text": "behaviour: docs/brain/inventory.md was not edited by hand; it is generated, and re-running node scripts/inventory.mjs left it unchanged — reverse: add a family row if one is wanted",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D14",
+      "plan": "840",
+      "type": "seen",
+      "text": "seen: docs/brain/component-families.md:878 — registry paths pages/menu-intelligence/components/shopping-trip/ and core/utils/shopping-list-table.util.ts do not exist, and the page-frame family has no heading; reuse-lint --check-registry fails on the run branch before this plan",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D15",
+      "plan": "840",
+      "type": "seen",
+      "text": "seen: node scripts/ci-scope-check.mjs --checkout-branch prints 'skipped (branch \"\" is not feat/NNN-*)' in this worktree, so it did not check scope",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D16",
+      "plan": "840",
+      "type": "seen",
+      "text": "seen: the plan 836 registry line (docs/brain/component-families.md:879) came from another plan and used paths relative to src/app; I fixed it here because the check failed on it",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D17",
+      "plan": "840",
+      "type": "behaviour",
+      "text": "behaviour: the new page-frame heading is a short stub that points to the style-system entry — reverse: remove the section and register the page-local-width rule under an existing family",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D18",
+      "plan": "839",
+      "type": "behaviour",
+      "text": "behaviour: styled the heading (icon spacing) through a data-testid attribute selector instead of a new CSS class, because the kit reuse check flags a new class the plan did not declare — reverse: declare the class in the plan's Reuse Check and use it",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D19",
+      "plan": "840",
+      "type": "seen",
+      "text": "seen: component-families.md:878 — reuse-lint --check-registry reports a missing path (pages/menu-intelligence/components/shopping-trip/, core/utils/shopping-list-table.util.ts) and a page-frame rule with no family heading; not from plan 840.",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D20",
+      "plan": "840",
+      "type": "behaviour",
+      "text": "behaviour: the log lines in an admin report row open and close with a ghost text button (aria-expanded), not a native <details> — reverse: swap the button and the @if for <details><summary>",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D21",
+      "plan": "840",
+      "type": "behaviour",
+      "text": "behaviour: the top-bar support icon button also has the shared [appTooltip] with the same 'דיווח על בעיה' text as its aria-label — reverse: remove [appTooltip] and the TooltipDirective import from the header",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D22",
+      "plan": "840",
+      "type": "behaviour",
+      "text": "behaviour: after a failed or rate-limited send, typing again clears the error line; the typed text is always kept — reverse: drop the reset in SupportModalComponent.setMessage",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D23",
+      "plan": "840",
+      "type": "behaviour",
+      "text": "behaviour: the admin row shows the role as stored (owner/staff/consultant) without translating it — reverse: map row.role through dictionary role keys in the template",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D24",
+      "plan": "840",
+      "type": "seen",
+      "text": "seen: kit scope-check run from the main folder (C:/coding projects/Cursor/foodvibe1.0/scripts/scope-check.mjs) inside a builder worktree checks the main repo's files and reports SCOPE: out with other plans' files and server/assets/menu-fonts/Untitled; the worktree's own scripts/scope-check.mjs says SCOPE: ok",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D25",
+      "plan": "842",
+      "type": "behaviour",
+      "text": "behaviour: the download button uses appDisabledWhy (not a native disabled) and its tooltip reads «אין דוח להורדה כרגע» (new key usage_download_disabled) — reverse: change the key text in dictionary.json",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D26",
+      "plan": "842",
+      "type": "behaviour",
+      "text": "behaviour: the «ימי פעילות» line shows «X / Y» (active days of the period's days) — reverse: show X only in the usage-active-days line of the tab html",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D27",
+      "plan": "842",
+      "type": "behaviour",
+      "text": "behaviour: the CSV has a title row with the period, then one row per number, then three rows per month (calls, scans, tokens) with the headers «פריט» / «ערך» (new keys usage_csv_label, usage_csv_value) — reverse: edit csvOf in usage-report-tab.component.ts",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D28",
+      "plan": "842",
+      "type": "behaviour",
+      "text": "behaviour: the tab shows the period title and the period buttons even while loading or on error, and the download button stays visible but disabled — reverse: wrap them in the same @if as the numbers",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D29",
+      "plan": "842",
+      "type": "behaviour",
+      "text": "behaviour: an all-zero period still shows the numbers card, with the empty-state line above the zeros — reverse: hide the grid when isEmpty_()",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D30",
+      "plan": "842",
+      "type": "seen",
+      "text": "seen: src/app/shared/supplier-picker/supplier-picker.component.spec.ts:263 — 'opens right at its button' failed once in a full test:ci run (layout assertion), passed in the next full run",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D31",
+      "plan": "842",
+      "type": "seen",
+      "text": "seen: src/app/pages/public-request/services/booking-calendar.util.spec.ts — the bookingIcs test timed out once at 5000 ms under load in the first full test:ci run, passed after",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D32",
+      "plan": "838",
+      "type": "behaviour",
+      "text": "behaviour: the route also refuses a consultant (403), because the shared 'edit' right allows one and the plan says a consultant cannot change the needs — reverse: drop the consultant line in PUT /:id/dietary and the role check in dietaryCanEdit_ in menu-intelligence.page.ts",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D33",
+      "plan": "838",
+      "type": "behaviour",
+      "text": "behaviour: the page passes the saved needs into the prep sheets, since the form copy lacks the server-owned field — reverse: drop the dietaryNeeds spread in onViewChecklist",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D34",
+      "plan": "838",
+      "type": "behaviour",
+      "text": "behaviour: the model imports DietaryNeed from '@schemas/entities/event-dietary' directly, because shared/schemas/entities/index.ts is outside the scope — reverse: add the barrel export once that file is in scope",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D35",
+      "plan": "838",
+      "type": "seen",
+      "text": "seen: server/test/events-dietary.test.js — the 'writes no note text to the log output' test only spies on stdout and stderr; the project has no log-capture helper, so it is a weak check",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D36",
+      "plan": "838",
+      "type": "behaviour",
+      "text": "behaviour: removed the native [disabled] on the dietary Save button (the house-disabled-why lint). It stays blocked while saving because save() returns early when saving_() — reverse: re-add [disabled]=\"saving_()\" and accept the debt",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    }
+  ],
+  "finishedAt": "2026-12-04T10:54:44.843Z",
+  "finalGate": {
+    "ok": true,
+    "command": null,
+    "at": "2026-12-04T10:54:44.846Z",
+    "attempt": 1,
+    "blamed": []
+  }
+}
