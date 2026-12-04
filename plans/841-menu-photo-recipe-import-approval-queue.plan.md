@@ -58,6 +58,7 @@ src/app/pages/breadcrumbs.md
 docs/brain/component-families.md
 docs/brain/inventory.md
 server/test/ai-usage.test.js
+src/app/pages/recipe-book/recipe-book.page.spec.ts
 ```
 
 ## Read Scope
