@@ -866,3 +866,13 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A5: Drop the "unlimited" tick: an empty scans box means unlimited
 - [ ] A6: Let the owner copy the invite link and tell them when no email went
 - [ ] A7: Add the Hebrew texts and the inventory line
+
+### Plan 872 — Live updates: a change anyone in a business makes shows at once for everyone in it
+
+- [ ] A1: Build the server's live channel
+- [ ] A2: Send a notice after every write the business's people share
+- [ ] A3: Close a removed or signed-out person's channel at once
+- [ ] A4: Prove the channel's rules with server tests
+- [ ] A5: Keep one live connection per tab in the app and route its notices
+- [ ] A6: Make every data list reload what changed
+- [ ] A7: Record the decision and the inventory line
