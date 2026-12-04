@@ -15,6 +15,8 @@ export interface SupplierVariance {
 export interface ClosingResult {
   actualRevenue: number
   actualCosts: number
+  /** Plan 831: the sum of the ad-hoc purchases (already inside actualCosts) */
+  purchasesTotal: number
   actualProfit: number
   actualProfitPct: number | null
   plannedProfit: number
@@ -60,7 +62,8 @@ const isMissing = (row: ClosingSupplier): boolean => row.actualPaid === undefine
 export function computeClosingResult(snapshot: PlanSnapshot, closing: EventClosing): ClosingResult {
   const actualRevenue = closing.actualRevenue ?? snapshot.plannedRevenue
   const supplierCosts = closing.suppliers.reduce((sum, row) => sum + (row.actualPaid ?? row.planned), 0)
-  const actualCosts = supplierCosts + (closing.actualExtraCosts ?? snapshot.extraCosts)
+  const purchasesTotal = (closing.purchases ?? []).reduce((sum, p) => sum + p.amount, 0)
+  const actualCosts = supplierCosts + purchasesTotal + (closing.actualExtraCosts ?? snapshot.extraCosts)
   const actualProfit = actualRevenue - actualCosts
   const actualProfitPct = actualRevenue > 0 ? (actualProfit / actualRevenue) * 100 : null
   const hasPlannedPct = snapshot.plannedRevenue > 0
@@ -68,6 +71,7 @@ export function computeClosingResult(snapshot: PlanSnapshot, closing: EventClosi
   return {
     actualRevenue,
     actualCosts,
+    purchasesTotal,
     actualProfit,
     actualProfitPct,
     plannedProfit: snapshot.plannedProfit,

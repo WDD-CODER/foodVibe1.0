@@ -13,6 +13,7 @@ export const MONEY_FIELDS: Record<string, readonly string[]> = {
     'closing.suppliers[].actualPaid',
     'closing.actualExtraCosts',
     'closing.actualRevenue',
+    'closing.purchases[].amount',
     'supplierMoves',
   ],
   recipes: ['ingredients[].supplierId'],

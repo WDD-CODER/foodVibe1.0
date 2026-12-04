@@ -154,6 +154,212 @@
         }
 
         @if (canMoney_()) {
+          <section class="purchases" aria-labelledby="purchases-title">
+            <header class="purchases-head">
+              <h4 id="purchases-title">{{ 'closing_purchases' | translatePipe }}</h4>
+              <span class="purchases-total">
+                <span>{{ 'closing_purchases_total' | translatePipe }}</span>
+                <strong dir="ltr" data-testid="purchases-total">{{ formatMoney(purchasesTotal_()) }}</strong>
+              </span>
+            </header>
+
+            @if (!purchases_().length) {
+              <p class="purchases-empty">{{ 'closing_purchases_empty' | translatePipe }}</p>
+            }
+
+            @for (p of purchases_(); track p._id) {
+              <div class="purchase-row">
+                <div class="c-input-stack purchase-store">
+                  <label [for]="'pstore-' + p._id" class="cell-label">{{
+                    'closing_purchase_store' | translatePipe
+                  }}</label>
+                  <input
+                    [id]="'pstore-' + p._id"
+                    class="c-input"
+                    type="text"
+                    maxlength="80"
+                    [value]="p.store"
+                    [appDisabledWhy]="locked_() ? ('why_menu_event_finished' | translatePipe) : null"
+                    (change)="onPurchaseField(p._id, 'store', $any($event.target).value)"
+                  />
+                  <input
+                    class="c-input purchase-place"
+                    type="text"
+                    maxlength="80"
+                    [attr.aria-label]="'closing_purchase_place' | translatePipe"
+                    [placeholder]="'closing_purchase_place' | translatePipe"
+                    [value]="p.place ?? ''"
+                    [appDisabledWhy]="locked_() ? ('why_menu_event_finished' | translatePipe) : null"
+                    (change)="onPurchaseField(p._id, 'place', $any($event.target).value)"
+                  />
+                </div>
+                <div class="c-input-stack" appNumberBox>
+                  <label [for]="'pamount-' + p._id" class="cell-label">{{
+                    'closing_purchase_amount' | translatePipe
+                  }}</label>
+                  <input
+                    [id]="'pamount-' + p._id"
+                    class="c-input"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    dir="ltr"
+                    [value]="p.amount"
+                    [appDisabledWhy]="locked_() ? ('why_menu_event_finished' | translatePipe) : null"
+                    (change)="onPurchaseField(p._id, 'amount', $any($event.target).value)"
+                  />
+                </div>
+                <div class="c-input-stack purchase-note">
+                  <label [for]="'pnote-' + p._id" class="cell-label">{{
+                    'closing_purchase_note' | translatePipe
+                  }}</label>
+                  <input
+                    [id]="'pnote-' + p._id"
+                    class="c-input"
+                    type="text"
+                    maxlength="200"
+                    [value]="p.note ?? ''"
+                    [appDisabledWhy]="locked_() ? ('why_menu_event_finished' | translatePipe) : null"
+                    (change)="onPurchaseField(p._id, 'note', $any($event.target).value)"
+                  />
+                </div>
+                <div class="row-photos">
+                  @for (url of p.photos; track url) {
+                    <span class="photo">
+                      <a
+                        [href]="url"
+                        target="_blank"
+                        rel="noopener"
+                        [attr.aria-label]="'closing_photo_open' | translatePipe"
+                      >
+                        <img [src]="url" alt="" loading="lazy" />
+                      </a>
+                      @if (!locked_()) {
+                        <button
+                          type="button"
+                          class="photo-remove"
+                          [attr.aria-label]="'closing_photo_remove' | translatePipe"
+                          (click)="removePurchasePhoto(p._id, url)"
+                        >
+                          <lucide-icon name="x" [size]="12"></lucide-icon>
+                        </button>
+                      }
+                    </span>
+                  }
+                  @if (!p.photos.length) {
+                    <span class="no-receipt">{{ 'closing_purchase_no_receipt' | translatePipe }}</span>
+                  }
+                  @if (!locked_() && p.photos.length < maxPhotos) {
+                    <label
+                      class="photo-add c-icon-btn"
+                      [class.is-busy]="isUploading('p:' + p._id)"
+                      [attr.aria-label]="'closing_add_photo' | translatePipe"
+                      [appTooltip]="'closing_add_photo' | translatePipe"
+                    >
+                      <lucide-icon name="camera" [size]="18"></lucide-icon>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        multiple
+                        class="visually-hidden"
+                        [disabled]="isUploading('p:' + p._id)"
+                        (change)="onPurchaseFilesChosen(p._id, $any($event.target))"
+                      />
+                    </label>
+                  }
+                </div>
+                @if (!locked_()) {
+                  <button
+                    type="button"
+                    class="c-icon-btn danger"
+                    [attr.aria-label]="'closing_purchase_remove' | translatePipe"
+                    [appTooltip]="'closing_purchase_remove' | translatePipe"
+                    (click)="removePurchase(p._id)"
+                  >
+                    <lucide-icon name="trash-2" [size]="16"></lucide-icon>
+                  </button>
+                }
+              </div>
+            }
+
+            @if (!locked_()) {
+              @if (isAddingPurchase_()) {
+                <div class="purchase-form">
+                  <div class="c-input-stack">
+                    <label for="pnew-store">{{ 'closing_purchase_store' | translatePipe }}</label>
+                    <input
+                      id="pnew-store"
+                      class="c-input"
+                      type="text"
+                      maxlength="80"
+                      [value]="purchaseDraft_().store"
+                      (input)="onPurchaseDraft('store', $any($event.target).value)"
+                    />
+                  </div>
+                  <div class="c-input-stack" appNumberBox>
+                    <label for="pnew-amount">{{ 'closing_purchase_amount' | translatePipe }}</label>
+                    <input
+                      id="pnew-amount"
+                      class="c-input"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      dir="ltr"
+                      [value]="purchaseDraft_().amount"
+                      (input)="onPurchaseDraft('amount', $any($event.target).value)"
+                    />
+                  </div>
+                  <div class="c-input-stack">
+                    <label for="pnew-place">{{ 'closing_purchase_place' | translatePipe }}</label>
+                    <input
+                      id="pnew-place"
+                      class="c-input"
+                      type="text"
+                      maxlength="80"
+                      [value]="purchaseDraft_().place"
+                      (input)="onPurchaseDraft('place', $any($event.target).value)"
+                    />
+                  </div>
+                  <div class="c-input-stack">
+                    <label for="pnew-note">{{ 'closing_purchase_note' | translatePipe }}</label>
+                    <input
+                      id="pnew-note"
+                      class="c-input"
+                      type="text"
+                      maxlength="200"
+                      [value]="purchaseDraft_().note"
+                      (input)="onPurchaseDraft('note', $any($event.target).value)"
+                    />
+                  </div>
+                  <div class="purchase-form-actions">
+                    <button
+                      type="button"
+                      class="c-btn-primary"
+                      [appDisabledWhy]="
+                        canAddPurchase_() ? null : ('closing_purchase_needs_store_amount' | translatePipe)
+                      "
+                      (click)="addPurchase(purchaseDraft_())"
+                    >
+                      {{ 'closing_purchase_add' | translatePipe }}
+                    </button>
+                    <button type="button" class="c-btn-ghost" (click)="closeAddPurchase()">
+                      {{ 'closing_purchase_cancel' | translatePipe }}
+                    </button>
+                  </div>
+                </div>
+              } @else {
+                <div class="add-supplier">
+                  <button type="button" class="c-btn-ghost" (click)="openAddPurchase()">
+                    <lucide-icon name="plus" [size]="16"></lucide-icon>
+                    <span>{{ 'closing_add_purchase' | translatePipe }}</span>
+                  </button>
+                </div>
+              }
+            }
+          </section>
+        }
+
+        @if (canMoney_()) {
           <div class="totals">
             <div class="c-input-stack" appNumberBox>
               <label for="closing-extra">{{ 'closing_actual_extra' | translatePipe }}</label>

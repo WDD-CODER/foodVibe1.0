@@ -137,3 +137,38 @@ describe('computeClosingResult', () => {
     expect(r.accuracyPts).toBeNull()
   })
 })
+
+describe('computeClosingResult with purchases (plan 831)', () => {
+  const purchase = (id: string, amount: number) => ({ _id: id, store: 'שוק', amount, photos: [] })
+
+  it('is unchanged with no purchases', () => {
+    const r = computeClosingResult(snapshot, closingWith(1000, 2000))
+    expect(r.purchasesTotal).toBe(0)
+    expect(r.actualCosts).toBe(4000)
+  })
+
+  it('two purchases lower the profit by their sum', () => {
+    const base = computeClosingResult(snapshot, closingWith(1000, 2000))
+    const closing = { ...closingWith(1000, 2000), purchases: [purchase('a', 250), purchase('b', 100)] }
+    const r = computeClosingResult(snapshot, closing)
+    expect(r.purchasesTotal).toBe(350)
+    expect(r.actualProfit).toBe(base.actualProfit - 350)
+    expect(r.profitDiff).toBe(base.profitDiff - 350)
+  })
+
+  it('counts purchases and a typed extra-costs number together', () => {
+    const closing = { ...closingWith(1000, 2000, 500), purchases: [purchase('a', 250)] }
+    expect(computeClosingResult(snapshot, closing).actualCosts).toBe(3750)
+  })
+
+  it('moves accuracyPts with purchases', () => {
+    const base = computeClosingResult(snapshot, closingWith(1000, 2000))
+    const r = computeClosingResult(snapshot, { ...closingWith(1000, 2000), purchases: [purchase('a', 1000)] })
+    expect(r.accuracyPts).toBeCloseTo((base.accuracyPts ?? 0) - 10, 9)
+  })
+
+  it('does not change missingAmounts', () => {
+    const closing = { ...closingWith(undefined, 2000), purchases: [purchase('a', 250)] }
+    expect(computeClosingResult(snapshot, closing).missingAmounts).toBe(1)
+  })
+})
