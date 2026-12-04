@@ -3944,6 +3944,7 @@
     "event_quote_withdraw_confirm": "לבטל את הגרסה? הקישור שלה יפסיק לעבוד.",
     "event_quote_email_address": "כתובת דוא״ל של הלקוח",
     "event_quote_email_send": "שלח",
+    "event_quote_why_email": "הקלידו כתובת דוא״ל תקינה",
     "event_quote_email_sent": "ההצעה נשלחה בדוא״ל",
     "event_quote_link_copied": "הקישור הועתק",
     "event_quote_whatsapp_text": "שלום, מצורפת הצעת המחיר לאירוע:",

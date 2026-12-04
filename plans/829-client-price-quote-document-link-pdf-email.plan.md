@@ -84,7 +84,7 @@ append the path to the scope block above and retry.
 
 - `server/services/event-quote.js` (quote validation, figure check, document HTML) — family: none — rung: 4 — why: no family builds a client-facing document; `menu-template` draws a menu, not a priced offer, and the quote needs its own totals block; it still sends the HTML through `menu-pdf` and `embedFonts`.
 - `src/app/core/services/event-quote.service.ts` — family: http — rung: 3 — why: extends the browser's HTTP family with the quote calls of one event.
-- `app-event-quote-panel` — family: none — rung: 4 — why: no family covers an owner panel on the event page; its siblings (notes log, logistics panel) are single-use panels, so this one is too.
+- `app-event-quote-panel` (`event-quote-panel` and its own classes `.event-quote-panel`, `.quote`, `.quote-title`, `.quote-form`, `.quote-field`, `.quote-error`, `.quote-list`, `.quote-row`, `.is-withdrawn`, `.quote-row-text`, `.quote-row-actions`, `.quote-email`) — family: none — rung: 4 — why: no family covers an owner panel on the event page; its siblings (notes log, logistics panel) are single-use panels, so this one is too.
 - `server/services/mail.js` `sendMail` — family: mail — rung: 1 — why: used as is for the email.
 - `server/services/menu-pdf.js` `renderPdf`, `embedFonts` — family: menu-pdf — rung: 1 — why: used as is for the PDF.
 - `server/utils/public-token.js` `newPublicToken`, `isPublicTokenShape` — family: server-auth — rung: 1 — why: used as is for the link token.

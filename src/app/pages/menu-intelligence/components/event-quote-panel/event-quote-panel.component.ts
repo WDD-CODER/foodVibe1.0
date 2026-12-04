@@ -14,6 +14,7 @@ import { HttpErrorResponse } from '@angular/common/http'
 import { FormsModule } from '@angular/forms'
 import { LucideAngularModule } from 'lucide-angular'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
+import { NumberBoxDirective } from '@directives/number-box.directive'
 import { LoaderComponent } from 'src/app/shared/loader/loader.component'
 import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
@@ -57,6 +58,7 @@ const DEFAULT_VALIDITY_DAYS = 14
     FormsModule,
     LucideAngularModule,
     TranslatePipe,
+    NumberBoxDirective,
     LoaderComponent,
     EmptyStateComponent,
     DisabledWhyDirective,

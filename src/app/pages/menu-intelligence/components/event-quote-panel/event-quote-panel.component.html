@@ -26,7 +26,7 @@
           (ngModelChange)="paymentTerms_.set($event)"
         ></textarea>
       </label>
-      <label class="quote-field">
+      <label class="quote-field" appNumberBox>
         <span>{{ 'event_quote_validity_days' | translatePipe }}</span>
         <input
           class="c-input"
@@ -62,7 +62,6 @@
         <button
           type="button"
           class="c-btn-primary"
-          [disabled]="busy_()"
           [appDisabledWhy]="disabledWhyKey_() ? (disabledWhyKey_()! | translatePipe) : null"
           (click)="create()"
         >
@@ -168,7 +167,7 @@
                 <button
                   type="button"
                   class="c-btn-primary"
-                  [disabled]="busy_() || !emailValid()"
+                  [appDisabledWhy]="emailValid() ? null : ('event_quote_why_email' | translatePipe)"
                   (click)="sendEmail(row)"
                 >
                   {{ 'event_quote_email_send' | translatePipe }}
