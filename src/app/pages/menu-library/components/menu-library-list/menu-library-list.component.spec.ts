@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { signal } from '@angular/core'
-import { LucideAngularModule, Palette } from 'lucide-angular'
+import { Bookmark, LucideAngularModule, Palette } from 'lucide-angular'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
@@ -55,7 +55,7 @@ describe('MenuLibraryListComponent stage filter', () => {
       make('f', 'inquiry', { legacy: true })
     ])
     await TestBed.configureTestingModule({
-      imports: [MenuLibraryListComponent, LucideAngularModule.pick({ ...TEST_LUCIDE_ICONS, Palette })],
+      imports: [MenuLibraryListComponent, LucideAngularModule.pick({ ...TEST_LUCIDE_ICONS, Palette, Bookmark })],
       providers: [
         { provide: ModuleService, useValue: { has: (key: ModuleKey) => modulesOn().includes(key) } },
         provideHttpClient(),
@@ -335,6 +335,55 @@ describe('MenuLibraryListComponent stage filter', () => {
         host.remove()
       })
     }
+  })
+
+  describe('duplicate and templates (plan 832)', () => {
+    const rowButtons = () =>
+      Array.from(
+        fixture.nativeElement.querySelectorAll('.c-list-row app-row-actions-menu .c-icon-btn')
+      ) as HTMLElement[]
+    const dialog = () => fixture.nativeElement.querySelector('app-event-copy-dialog') as HTMLElement | null
+
+    it('the duplicate icon opens the popup in duplicate mode', () => {
+      const copy = fixture.nativeElement.querySelector(
+        '.c-list-row [aria-label="event_duplicate"]'
+      ) as HTMLButtonElement
+      expect(dialog()).toBeNull()
+      copy.click()
+      fixture.detectChanges()
+      expect(dialog()).not.toBeNull()
+      expect(dialog()!.textContent).toContain('event_copy_client_none')
+    })
+
+    it('an owner gets the save-as-template icon and the "מתבנית" header button', () => {
+      expect(rowButtons().some((b) => b.getAttribute('aria-label') === 'event_save_as_template')).toBeTrue()
+      expect(fixture.nativeElement.querySelector('[data-testid="event-from-template"]')).not.toBeNull()
+    })
+
+    it('save as template opens the popup in save mode', () => {
+      const save = fixture.nativeElement.querySelector(
+        '.c-list-row [data-testid="event-save-template"]'
+      ) as HTMLButtonElement
+      save.click()
+      fixture.detectChanges()
+      expect(dialog()?.textContent).toContain('event_template_name')
+    })
+
+    it('a user who is not an owner sees neither template control but keeps the duplicate icon', () => {
+      canEditMoney = false
+      fixture = TestBed.createComponent(MenuLibraryListComponent)
+      component = fixture.componentInstance
+      fixture.detectChanges()
+      expect(fixture.nativeElement.querySelector('[data-testid="event-save-template"]')).toBeNull()
+      expect(fixture.nativeElement.querySelector('[data-testid="event-from-template"]')).toBeNull()
+      expect(fixture.nativeElement.querySelector('.c-list-row [aria-label="event_duplicate"]')).not.toBeNull()
+    })
+
+    it('renders the popup outside .menu-library-container', () => {
+      ;(fixture.nativeElement.querySelector('.c-list-row [aria-label="event_duplicate"]') as HTMLButtonElement).click()
+      fixture.detectChanges()
+      expect(dialog()?.closest('.menu-library-container')).toBeNull()
+    })
   })
 
   describe('new-inquiry window placement (plan 460)', () => {

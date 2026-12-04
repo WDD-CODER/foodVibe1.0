@@ -30,6 +30,7 @@ describe('the tables module', () => {
   it('MODULE_OF_TYPE has the types of today plus floorPlans and waitlistEntries', () => {
     expect(S.MODULE_OF_TYPE).toEqual({
       menuEvents: ['events'],
+      eventTemplates: ['events'],
       venues: ['events'],
       requests: ['frontdesk'],
       bookings: ['frontdesk'],

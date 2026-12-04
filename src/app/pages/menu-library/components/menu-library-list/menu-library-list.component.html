@@ -41,6 +41,12 @@
       <lucide-icon name="phone-incoming" [size]="18"></lucide-icon>
       <span class="btn-label">{{ 'new_inquiry' | translatePipe }}</span>
     </button>
+    @if (isOwner_()) {
+      <button type="button" class="c-btn-ghost" data-testid="event-from-template" (click)="onFromTemplate()">
+        <lucide-icon name="bookmark" [size]="18"></lucide-icon>
+        <span class="btn-label">{{ 'event_from_template' | translatePipe }}</span>
+      </button>
+    }
     <button type="button" class="c-btn-primary" (click)="onCreateNew()">
       <lucide-icon name="plus" [size]="18"></lucide-icon>
       <span class="btn-label">{{ 'menu_new_event' | translatePipe }}</span>
@@ -144,17 +150,25 @@
             >
               <lucide-icon name="pencil" [size]="16"></lucide-icon>
             </button>
-            @if (cloningId_() === event._id) {
-              <app-loader size="small" [inline]="true" />
-            } @else {
+            <button
+              type="button"
+              class="c-icon-btn"
+              (click)="onClone(event); $event.stopPropagation()"
+              [attr.aria-label]="'event_duplicate' | translatePipe"
+              [appDisabledWhy]="!isLoggedIn() ? ('sign_in_to_use' | translatePipe) : null"
+            >
+              <lucide-icon name="copy" [size]="16"></lucide-icon>
+            </button>
+            @if (isOwner_()) {
               <button
                 type="button"
                 class="c-icon-btn"
-                (click)="onClone(event); $event.stopPropagation()"
-                [attr.aria-label]="'menu_clone' | translatePipe"
-                [appDisabledWhy]="!isLoggedIn() ? ('sign_in_to_use' | translatePipe) : null"
+                data-testid="event-save-template"
+                (click)="onSaveTemplate(event); $event.stopPropagation()"
+                [attr.aria-label]="'event_save_as_template' | translatePipe"
+                [appTooltip]="'event_save_as_template' | translatePipe"
               >
-                <lucide-icon name="copy" [size]="16"></lucide-icon>
+                <lucide-icon name="bookmark" [size]="16"></lucide-icon>
               </button>
             }
             @if (deletingId_() === event._id) {
@@ -248,6 +262,14 @@
   <ng-container shell-modal>
     @if (isInquiryOpen_()) {
       <app-new-inquiry-dialog (saved)="closeInquiry()" (cancelled)="closeInquiry()" />
+    }
+    @if (copyMode_(); as mode) {
+      <app-event-copy-dialog
+        [mode]="mode"
+        [source]="copySource_()"
+        (done)="onCopyDone($event)"
+        (cancelled)="closeCopy()"
+      />
     }
   </ng-container>
 </app-list-shell>
