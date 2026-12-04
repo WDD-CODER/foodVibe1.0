@@ -1,0 +1,129 @@
+<app-modal-shell
+  #shell
+  size="md"
+  [titleKey]="titleKey_()"
+  [dismissible]="!isSaving_()"
+  [hasChanges]="!adding_() && hasChanges_()"
+  (dismissed)="onDismissed()"
+>
+  <div class="c-modal-body">
+    @if (mode() === 'from_template' && !adding_()) {
+      @if (loadState_() === 'failed') {
+        <app-empty-state messageKey="load_failed" icon="alert-triangle" ctaLabelKey="retry" (ctaClick)="onRetry()" />
+      } @else if (loadState_() !== 'ready') {
+        <app-loader />
+      } @else if (templates_().length === 0) {
+        <app-empty-state messageKey="event_template_empty" icon="bookmark" [compact]="true" />
+      } @else {
+        <div class="c-input-stack">
+          <label>{{ 'event_template_pick' | translatePipe }}</label>
+          <div class="c-row-end">
+            <app-custom-select
+              [ngModel]="templateId_()"
+              (ngModelChange)="setTemplate($event)"
+              [options]="templateOptions_()"
+              [translateLabels]="false"
+              placeholder="event_template_pick"
+              [typeToFilter]="true"
+            />
+            @if (isOwner_() && selectedTemplate_()) {
+              <button
+                type="button"
+                class="c-icon-btn danger"
+                data-testid="template-delete"
+                [attr.aria-label]="'event_template_delete' | translatePipe"
+                [appTooltip]="'event_template_delete' | translatePipe"
+                (click)="onDeleteTemplate()"
+              >
+                <lucide-icon name="trash-2" [size]="16"></lucide-icon>
+              </button>
+            }
+          </div>
+        </div>
+      }
+    }
+
+    @if (!adding_() && (mode() !== 'from_template' || selectedTemplate_())) {
+      <div class="c-input-stack">
+        <label for="event-copy-name">{{
+          (mode() === 'save_template' ? 'event_template_name' : 'name') | translatePipe
+        }}</label>
+        <input
+          id="event-copy-name"
+          type="text"
+          autocomplete="off"
+          [maxLength]="nameMax"
+          [ngModel]="name_()"
+          (ngModelChange)="onName($event)"
+        />
+      </div>
+    }
+
+    @if (mode() === 'duplicate' && !adding_()) {
+      <div class="c-chip-group" role="radiogroup" [attr.aria-label]="'client' | translatePipe">
+        @if (hasSourceClient_()) {
+          <label class="c-chip c-chip--toggle">
+            <input
+              type="radio"
+              name="event-copy-client"
+              [checked]="clientMode_() === 'same'"
+              (change)="setClientMode('same')"
+            />
+            <span>{{ 'event_copy_client_same' | translatePipe }}</span>
+          </label>
+        }
+        <label class="c-chip c-chip--toggle">
+          <input
+            type="radio"
+            name="event-copy-client"
+            [checked]="clientMode_() === 'other'"
+            (change)="setClientMode('other')"
+          />
+          <span>{{ 'event_copy_client_other' | translatePipe }}</span>
+        </label>
+        <label class="c-chip c-chip--toggle">
+          <input
+            type="radio"
+            name="event-copy-client"
+            [checked]="clientMode_() === 'none'"
+            (change)="setClientMode('none')"
+          />
+          <span>{{ 'event_copy_client_none' | translatePipe }}</span>
+        </label>
+      </div>
+    }
+
+    @if ((mode() === 'duplicate' && clientMode_() === 'other') || (mode() === 'from_template' && selectedTemplate_())) {
+      <div class="c-stack">
+        @if (!adding_()) {
+          <div class="c-input-stack">
+            <label for="event-copy-client">{{ 'client' | translatePipe }}</label>
+          </div>
+        }
+        <app-client-picker
+          inputId="event-copy-client"
+          [selected]="pickedClient_()"
+          [allowAdd]="isOwner_()"
+          (picked)="pickedClient_.set($event)"
+          (cleared)="pickedClient_.set(null)"
+          (addingChange)="adding_.set($event)"
+        />
+      </div>
+    }
+
+    @if (mode() === 'from_template' && selectedTemplate_() && !adding_()) {
+      <div class="c-input-stack">
+        <label for="event-copy-date">{{ 'date_filter' | translatePipe }}</label>
+        <app-date-field inputId="event-copy-date" [(value)]="date_" [(invalid)]="dateInvalid_" />
+      </div>
+    }
+  </div>
+  @if (!adding_()) {
+    <div class="c-modal-actions">
+      <button type="button" class="c-btn-ghost" (click)="shell.requestClose()">{{ 'cancel' | translatePipe }}</button>
+      <button type="button" class="c-btn-primary" [appDisabledWhy]="blockedWhy_()" (click)="onSave()">
+        {{ 'save' | translatePipe }}
+      </button>
+    </div>
+  }
+</app-modal-shell>

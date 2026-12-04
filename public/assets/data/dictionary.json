@@ -3886,6 +3886,21 @@
     "min_price_per_guest_incl_vat": "מחיר מינימום לאורח, כולל מע״מ",
     "event_price_stale_vat": "החישוב נשמר לפני שנוסף מס ערך מוסף. פתחו ושמרו כדי לעדכן.",
     "event_price_stale_rise": "מחיר של חומר גלם בתפריט עלה מאז השמירה. פתחו ושמרו כדי לעדכן.",
-    "food_cost_net_hint": "עלות המזון באחוזים מההכנסה ללא מע״מ"
+    "food_cost_net_hint": "עלות המזון באחוזים מההכנסה ללא מע״מ",
+    "event_duplicate": "שכפל אירוע",
+    "event_copy_suffix": "עותק",
+    "event_copy_client_same": "אותו לקוח",
+    "event_copy_client_other": "לקוח אחר",
+    "event_copy_client_none": "בלי לקוח",
+    "event_save_as_template": "שמור כתבנית",
+    "event_template_saved": "התבנית נשמרה",
+    "event_from_template": "מתבנית",
+    "event_from_template_title": "אירוע מתבנית",
+    "event_template_pick": "בחרו תבנית",
+    "event_template_name": "שם התבנית",
+    "event_template_empty": "אין עדיין תבניות. שמרו אירוע כתבנית משורת האירוע.",
+    "event_template_delete": "מחק תבנית",
+    "event_template_deleted": "התבנית נמחקה",
+    "event_copy_failed": "השכפול נכשל. נסו שוב."
   }
 }
