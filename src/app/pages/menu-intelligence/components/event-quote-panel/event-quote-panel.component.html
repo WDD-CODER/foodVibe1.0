@@ -28,15 +28,7 @@
       </label>
       <label class="quote-field" appNumberBox>
         <span>{{ 'event_quote_validity_days' | translatePipe }}</span>
-        <input
-          class="c-input"
-          type="number"
-          min="1"
-          max="90"
-          inputmode="numeric"
-          [ngModel]="validityDays_()"
-          (ngModelChange)="validityDays_.set($event)"
-        />
+        <input type="number" appNumberBox class="c-input" min="1" max="90" [(ngModel)]="validityDays_" />
       </label>
       <label class="quote-field">
         <span>{{ 'event_quote_contact_line' | translatePipe }}</span>
