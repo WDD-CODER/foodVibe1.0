@@ -1443,6 +1443,13 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Use: `app-event-dietary-panel` (`src/app/pages/menu-intelligence/components/event-dietary-panel/`) with the helpers in `src/app/core/utils/event-dietary.util.ts`; local classes (component scss only, no `.c-*` class): `.event-dietary-panel`, `.dietary`, `.dietary-title`, `.dietary-readonly`, `.dietary-hint`, `.dietary-saving`, `.dietary-warning`, `.dietary-error`, `.dietary-rows`, `.dietary-row`, `.dietary-chip`, `.is-allergy`, `.dietary-name`, `.dietary-note`, `.dietary-remove`, `.dietary-add`, `.dietary-kind`, `.dietary-allergen`, `.dietary-guests`, `.dietary-other`, `.dietary-note-input`, `.dietary-summary`, `.dietary-actions`.
 - When: an event's dietary needs are shown or edited — never a second card.
 
+### event-payments-panel — the payments and open balance of an event (plan 835)
+
+- Status: stable — plan 835
+- Use: `EventPaymentsPanelComponent` (`app-event-payments-panel`, `src/app/pages/menu-intelligence/components/event-payments-panel/`) opened from the stage bar's "תשלומים" link; the maths is `eventBalance` / `receivedNet` in `src/app/core/engine/event-payments.ts`.
+- When: an event's payment rows or its balance are shown or edited — never a second panel or a second sum.
+- Known copies: none.
+
 ### event-quote — the client price quote of an event (plan 829)
 
 - Status: stable — plan 829

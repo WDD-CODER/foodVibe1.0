@@ -134,7 +134,7 @@ export class EventPaymentsPanelComponent {
   /** Saves a draft row when its amount is above 0; otherwise shows the amount error and saves nothing. */
   protected async saveDraft(shown: DraftRow): Promise<void> {
     const draft = this.drafts_().find((row) => row._id === shown._id) ?? shown
-    const amount = Number(draft.amount)
+    const amount = Number(draft.amount.trim().replace(',', '.'))
     if (!draft.amount.trim() || !Number.isFinite(amount) || amount <= 0) {
       this.amountErrorId_.set(draft._id)
       return
@@ -163,7 +163,7 @@ export class EventPaymentsPanelComponent {
   }
 
   protected onSavedAmount(payment: EventPayment, value: string): void {
-    const amount = Number(value)
+    const amount = Number(value.trim().replace(',', '.'))
     if (!value.trim() || !Number.isFinite(amount)) {
       this.amountErrorId_.set(payment._id)
       return

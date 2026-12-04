@@ -87,6 +87,8 @@ append the path to the scope block above and retry.
 - event-payments.ts (`eventBalance`, `receivedNet`, `isBooked`, `paymentStatus`) — family: event-plan — rung: 3 — why: a new pure-function file in `src/app/core/engine/` beside `event-pricing.ts` and `event-closing.ts`, the one place that decides what was received and what is still owed.
 - EventPaymentsPanelComponent (`src/app/pages/menu-intelligence/components/event-payments-panel/`) — family: none — rung: 4 — why: no existing component edits a list of dated money rows on an event; it follows `event-notes-log` for the add-and-list shape, uses `app-date-field`, `app-custom-select` and `ConfirmModalService`, and is too specific to the event page for a shared family.
 
+- New panel classes (all inside the panel's own scss, rung 4): .payments-panel, .payments-no-price, .payments-summary, .summary-item, .summary-balance, .payment-rows, .payment-row, .payment-row--deposit, .payment-deposit-label, .payment-field, .payment-field--note, .payment-actions, .payment-overdue, .payment-unpaid, .payments-add — layout of one panel, no shared piece fits a row of dated money fields.
+
 ## Adopt Check
 - EventPaymentsPanelComponent (src/app/pages/menu-intelligence/components/event-payments-panel/) — verdict: skip — why: domain UI over the event's own money rows; no package edits dated payment rows, and no npm package is added.
 

@@ -61,9 +61,8 @@
             <label [for]="'payment-amount-' + payment._id">{{ 'payment_amount' | translatePipe }}</label>
             <input
               class="c-input"
-              type="number"
-              min="0"
-              step="any"
+              type="text"
+              inputmode="decimal"
               dir="ltr"
               [id]="'payment-amount-' + payment._id"
               [value]="payment.amount"
@@ -155,9 +154,8 @@
             <label [for]="'payment-amount-' + draft._id">{{ 'payment_amount' | translatePipe }}</label>
             <input
               class="c-input"
-              type="number"
-              min="0"
-              step="any"
+              type="text"
+              inputmode="decimal"
               dir="ltr"
               [id]="'payment-amount-' + draft._id"
               [value]="draft.amount"
@@ -206,7 +204,7 @@
             />
           </div>
           <div class="payment-actions">
-            <button type="button" class="c-btn-primary" [disabled]="isBusy_()" (click)="saveDraft(draft)">
+            <button type="button" class="c-btn-primary" (click)="saveDraft(draft)">
               {{ 'payment_save' | translatePipe }}
             </button>
             <button
@@ -224,13 +222,7 @@
     </ul>
 
     <div class="payments-add">
-      <button
-        type="button"
-        class="c-btn-ghost"
-        [appDisabledWhy]="lockedWhy()"
-        [disabled]="!canAddMore_()"
-        (click)="addDraft()"
-      >
+      <button type="button" class="c-btn-ghost" [appDisabledWhy]="lockedWhy()" (click)="addDraft()">
         <lucide-icon name="plus" [size]="16"></lucide-icon>
         <span>{{ 'payment_add' | translatePipe }}</span>
       </button>

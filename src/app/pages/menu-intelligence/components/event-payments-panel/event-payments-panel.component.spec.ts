@@ -116,7 +116,7 @@ describe('EventPaymentsPanelComponent', () => {
     await setup()
     button('payment_add')!.click()
     fixture.detectChanges()
-    const amount = el.querySelector<HTMLInputElement>('.payment-row--draft input[type="number"]')!
+    const amount = el.querySelector<HTMLInputElement>('.payment-row--draft input[inputmode="decimal"]')!
     button('payment_save')!.click()
     fixture.detectChanges()
     expect(update).not.toHaveBeenCalled()
@@ -156,7 +156,7 @@ describe('EventPaymentsPanelComponent', () => {
     await setup()
     button('payment_add')!.click()
     fixture.detectChanges()
-    const amount = el.querySelector<HTMLInputElement>('.payment-row--draft input[type="number"]')!
+    const amount = el.querySelector<HTMLInputElement>('.payment-row--draft input[inputmode="decimal"]')!
     amount.value = '200'
     amount.dispatchEvent(new Event('input'))
     button('payment_save')!.click()

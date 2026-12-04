@@ -21,7 +21,7 @@ test.describe('835-1: adding a payment shows the balance', () => {
     await page.locator('.c-list-row').first().locator('.c-row-link').click()
     await page.getByRole('button', { name: 'תשלומים' }).click()
     await page.getByRole('button', { name: 'הוסף תשלום' }).click()
-    await page.locator('app-event-payments-panel input[type="number"]').first().fill('500')
+    await page.locator('app-event-payments-panel input[inputmode="decimal"]').first().fill('500')
     await page.getByRole('button', { name: 'שמור', exact: true }).click()
 
     const panel = page.locator('app-event-payments-panel')
