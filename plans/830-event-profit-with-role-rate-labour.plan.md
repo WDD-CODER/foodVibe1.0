@@ -49,7 +49,6 @@ hotspots (`src/styles.scss, src/app/app.routes.ts` — add to them, never rewrit
 src/app/core/utils/event-copy.util.ts
 src/app/core/utils/event-copy.util.spec.ts
 docs/brain/component-families.md
-_shared/debt-baseline.json
 shared/schemas/entities/menu-event.schema.ts
 shared/schemas/entities/business.schema.ts
 shared/schemas/money-fields.ts
@@ -206,4 +205,5 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - Program: pilot-readiness wave 1, run 1b. Source: audit-E.md E-03. Decisions: Human 2026-12-01 / 2026-12-03 (role rates).
 - Decision: the role rate is copied into the event line when the role is picked (like `typeSnapshotSchema`), so an old event never changes when a rate changes. Reason: closed events must keep their numbers.
 - Decision: `labour` is sent as an array on every save (an empty array clears), because an update merges.
+- Planner 2026-12-04 (after the first build parked on reuse-copy debt: number-box +1, tooltip +6): do not raise `_shared/debt-baseline.json`. Use the shared pieces as they are — `appNumberBox` for the hours and rate boxes, `[appTooltip]` (and `[appDisabledWhy]`) for every hint — instead of copies; the kit check must pass with the baseline unchanged.
 - Decision: planned versus actual is per category (food by supplier, labour, other) for this plan; per-line actuals are a follow-up.
