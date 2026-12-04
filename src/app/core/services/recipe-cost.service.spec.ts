@@ -53,11 +53,20 @@ describe('RecipeCostService', () => {
       productsById_: computed(() => new Map(productsSignal().map((p) => [p._id, p]))),
       recipesById_: computed(() => new Map(recipesSignal().map((r) => [r._id, r])))
     })
-    const unitRegistrySpy = jasmine.createSpyObj('UnitRegistryService', ['getConversion'])
-    unitRegistrySpy.getConversion.and.callFake((key: string) => {
-      const map: Record<string, number> = { gram: 1, g: 1, kg: 1000, liter: 1000, l: 1000, ml: 1, unit: 1 }
-      return map[key] ?? 1
+    const unitMap: Record<string, number> = {
+      gram: 1,
+      g: 1,
+      kg: 1000,
+      liter: 1000,
+      l: 1000,
+      ml: 1,
+      unit: 1,
+      crate: 100
+    }
+    const unitRegistrySpy = jasmine.createSpyObj('UnitRegistryService', ['getConversion'], {
+      allUnitKeys_: () => Object.keys(unitMap)
     })
+    unitRegistrySpy.getConversion.and.callFake((key: string) => unitMap[key] ?? 1)
     TestBed.configureTestingModule({
       providers: [
         RecipeCostService,
@@ -437,6 +446,48 @@ describe('RecipeCostService', () => {
         { kind: 'unlinked', name: 'קצת פטרוזיליה', recipeIds: ['r'] },
         { kind: 'deleted', productId: 'gone', name: 'נעלם', recipeIds: ['r'] }
       ])
+    })
+
+    it('an unknown unit costs 0 and is listed as kind unit (plan 827)', () => {
+      productsSignal.set([tomato()])
+      const recipe = createRecipe({ _id: 'r', ingredients: [ing('tomato', 3, 'צרור'), ing('tomato', 1, 'kg')] })
+      const status = service.computeRecipeCostStatus(recipe)
+      expect(status.cost).toBe(5)
+      expect(status.missing).toEqual([
+        { kind: 'unit', productId: 'tomato', name: 'עגבנייה', unit: 'צרור', recipeIds: ['r'] }
+      ])
+    })
+
+    it('an empty unit costs 0 and is listed as kind unit', () => {
+      productsSignal.set([tomato()])
+      const status = service.computeRecipeCostStatus(createRecipe({ _id: 'r', ingredients: [ing('tomato', 2, '')] }))
+      expect(status.cost).toBe(0)
+      expect(status.missing[0]).toEqual(jasmine.objectContaining({ kind: 'unit', unit: '' }))
+    })
+
+    it('a registry custom unit keeps the old maths and is not listed', () => {
+      productsSignal.set([createProduct({ _id: 'p', nameHebrew: 'קמח', baseUnit: 'gram', buy_price_global_: 0.01 })])
+      const status = service.computeRecipeCostStatus(createRecipe({ _id: 'r', ingredients: [ing('p', 2, 'crate')] }))
+      expect(status.cost).toBeCloseTo(2, 5)
+      expect(status.missing).toEqual([])
+    })
+
+    it('a sub-recipe row with an unknown unit costs 0 and is listed; its yield unit is fine', () => {
+      productsSignal.set([tomato()])
+      const prep = createRecipe({
+        _id: 'prep',
+        nameHebrew: 'רוטב',
+        yieldUnit: 'portion',
+        ingredients: [ing('tomato', 1, 'kg')]
+      })
+      recipesSignal.set([prep])
+      const bad = createRecipe({ _id: 'd1', ingredients: [ing('prep', 1, 'זוג', 'recipe')] })
+      const good = createRecipe({ _id: 'd2', ingredients: [ing('prep', 1, 'portion', 'recipe')] })
+      expect(service.computeRecipeCostStatus(bad).cost).toBe(0)
+      expect(service.computeRecipeCostStatus(bad).missing[0]).toEqual(
+        jasmine.objectContaining({ kind: 'unit', unit: 'זוג', name: 'רוטב' })
+      )
+      expect(service.computeRecipeCostStatus(good)).toEqual({ cost: 5, partial: false, missing: [] })
     })
 
     it('the same unpriced product in two preps of one dish is one entry with both recipe ids', () => {

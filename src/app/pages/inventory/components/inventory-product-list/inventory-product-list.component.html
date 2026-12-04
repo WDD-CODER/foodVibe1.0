@@ -41,6 +41,10 @@
   </ng-container>
 
   <ng-container shell-actions>
+    <button type="button" class="c-btn-ghost" data-testid="open-data-quality" (click)="onOpenDataQuality()">
+      <lucide-icon name="clipboard-check" [size]="18"></lucide-icon>
+      <span class="btn-label">{{ 'data_quality_title' | translatePipe }}</span>
+    </button>
     <button
       type="button"
       class="c-btn-primary"

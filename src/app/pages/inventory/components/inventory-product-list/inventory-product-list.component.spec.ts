@@ -6,7 +6,7 @@ import { KitchenStateService } from '@services/kitchen-state.service'
 import { Router, ActivatedRoute } from '@angular/router'
 import { signal, computed } from '@angular/core'
 import { of } from 'rxjs'
-import { LucideAngularModule } from 'lucide-angular'
+import { ClipboardCheck, LucideAngularModule } from 'lucide-angular'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
 import { Product } from '@models/product.model'
 import { TranslationService } from '@services/translation.service'
@@ -74,7 +74,7 @@ describe('InventoryProductListComponent', () => {
     }
 
     await TestBed.configureTestingModule({
-      imports: [InventoryProductListComponent, LucideAngularModule.pick(TEST_LUCIDE_ICONS)],
+      imports: [InventoryProductListComponent, LucideAngularModule.pick({ ...TEST_LUCIDE_ICONS, ClipboardCheck })],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),

@@ -54,7 +54,9 @@ describe('MenuDishCostService', () => {
       productsById_: computed(() => new Map(productsSignal().map((p) => [p._id, p]))),
       recipesById_: computed(() => new Map(recipesSignal().map((r) => [r._id, r])))
     })
-    const unitRegistrySpy = jasmine.createSpyObj('UnitRegistryService', ['getConversion'])
+    const unitRegistrySpy = jasmine.createSpyObj('UnitRegistryService', ['getConversion'], {
+      allUnitKeys_: () => ['gram', 'g', 'kg', 'liter', 'l', 'ml', 'unit']
+    })
     unitRegistrySpy.getConversion.and.callFake((key: string) => {
       const map: Record<string, number> = { gram: 1, g: 1, kg: 1000, liter: 1000, l: 1000, ml: 1, unit: 1 }
       return map[key] ?? 1
