@@ -17,6 +17,7 @@ Global shell UI: header (primary nav), floating hero FAB, auth modal, and global
 | `tab-chips/` | Tab-style chip navigation; a chip hides by module or, with its money flag, from staff (plan 727: the monthly plan chip) | TabChipsComponent |
 | `acting-banner/` | Bar under the header, on every non-bare screen, shown while the user acts in another business: names it and goes back home with one tap (plan 632) | ActingBannerComponent |
 | `notification-bell/` | Header bell with the unread count and the list of the user's alerts; click opens the product (plan 646) | NotificationBellComponent |
+| `support-modal/` | "Report a problem" dialog opened from the header: send a problem or an idea, WhatsApp link; the platform admin's "reports received" tab (plan 840) | SupportModalComponent |
 | `update-banner/` | App-update available banner | UpdateBannerComponent |
 | `server-waking-banner/` | Plan 795: persistent "server is waking up" notice, shown while `ServerWakingService.isWaking_()` | ServerWakingBannerComponent |
 

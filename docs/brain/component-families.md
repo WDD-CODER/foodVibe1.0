@@ -101,6 +101,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Always centred (plan 720): no bottom sheet at any width — the shell has no `sheet` input. Height: never taller than the window (`--modal-max-block`: `dvh`, safe areas, keyboard). Put the content as title → `.c-modal-body` → `.c-modal-actions` straight inside the shell; the body scrolls and the title and actions stay. Content without a `.c-modal-body` makes the whole card scroll. A card that sizes itself through `cardClass` keeps `max-block-size` ≤ `var(--modal-max-block)` and a scrolling part. Guard: `scripts/lib/modal-guard.mjs` (`bottom-sheet`, `top-sheet`, `sheet-binding`, `modal-no-scroll`), run by `scripts/test/style-720.test.mjs`.
 - Defaults (on, the Human, 2026-11-26): `modal-centered` and `modal-scrollable` in `_shared/product-defaults.md`. The old bottom-sheet rules (`.m-sheet`, `.m-sheet-card`, `.inline-edit-panel.as-modal`) were removed from `src/styles.scss` by plan 757; the guard has no allow entry for them.
 - Plan 790: the auth modal's body swaps to a forgot-password form (`isForgot_`) inside the same shell; no new popup.
+- Plan 840: `src/app/core/components/support-modal/` · `app-support-modal` — the "report a problem" dialog (send tab, and the platform admin's reports tab) inside the shell, opened from the header.
 - Users (15): auth, confirm, global-specific, restore-choice, add-equipment, add-item, quick-add-product,
   quick-edit-product, translation-key, label-creation, ai-menu, ai-product, ai-recipe, unit-creator, unit-edit-dialog.
 - Lint: `reuse-lint` rule `hand-drawn-modal-overlay` warns on a new `class="… c-modal-overlay"` in a template; rule `native-browser-dialog` warns on a new `window.confirm` / `alert` / `prompt` (use `ConfirmModalService`).
@@ -420,6 +421,14 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Plan 623: LogisticsItemRegistryService.forEvent calling visibleLogisticsItems in `shared/schemas/logistics/visible-items.ts`, the one rule the server uses too.
 - Known copies: none.
 
+### page-frame — the width of a page
+
+- Status: stable (plan 703; heading added by plan 840 so the `page-local-width` lint rule names a known family)
+- Use: `src/styles.scss` · `.c-page` / `.c-page--narrow`, or full width inside `app-list-shell` (`src/app/shared/list-shell/`).
+- When: a page needs a maximum width; a page never sets its own `max-width` / `max-inline-size`.
+- Lint: rule `page-local-width` (see engine-classes).
+- Known copies: the page max widths counted in the `reuse-copy.page-frame` debt baseline.
+
 ### page-entry-loading — data ready before a page opens
 
 - Status: stable
@@ -511,6 +520,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Status: stable
 - Use: `src/app/core/services/http-storage.adapter.ts`; auth header and errors: `src/app/core/interceptors/auth.interceptor.ts`.
 - Plan 790: `src/app/core/services/password-reset.service.ts` — the two public reset calls (request a link, set the new password) on `API.auth(...)`.
+- Plan 840: `SupportService` (`src/app/core/services/support.service.ts`) — the support routes (`config` once, `send`, and the platform admin's `list`, `setStatus`, `remove`); 429 is returned as `rate_limited`.
 - When: any call to the server API; never a raw `fetch` or a hand-built `/api/v1` URL.
 - Plan 795: serverWakingInterceptor (watches own-backend requests; server-waking.interceptor, `src/app/core/interceptors/server-waking.interceptor.ts`) feeds `ServerWakingService`, beside `authInterceptor`.
 - `WaitlistDataService` (`src/app/core/services/waitlist-data.service.ts`): the five calls of the waiting list (`list`, `add`, `notify`, `seat`, `left`), each returning its result or the server's error code as a code (plan 673).
@@ -873,7 +883,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Status: stable — plan 624
 - Use: `shared/schemas/logistics/loading-list.ts` — `buildLoadingList({ equipment, guestCount, answers })` is the one pure function that builds an event's loading rows (equipment by scaling rule, logistics items needed and paid by us or the chef); the sheet is `app-loading-list` inside the event's logistics card.
 - When: any screen or test that needs "what goes on the truck" for an event.
-- Plan 836: `app-shopping-trip` (`pages/menu-intelligence/components/shopping-trip/`) is the same kind of tick sheet for the shopping list: rows from `buildShoppingTrip` (`core/utils/shopping-list-table.util.ts`, grouped by `shoppingGroupOf`, the Excel table's rule), ticks and manual items saved through `EventPipelineService.saveShopping`.
+- Plan 836: `app-shopping-trip` (`src/app/pages/menu-intelligence/components/shopping-trip/`) is the same kind of tick sheet for the shopping list: rows from `buildShoppingTrip` (`src/app/core/utils/shopping-list-table.util.ts`, grouped by `shoppingGroupOf`, the Excel table's rule), ticks and manual items saved through `EventPipelineService.saveShopping`.
 - Known copies: none.
 
 ### invoice-screen — `priceChangePct`, `buildInvoiceLines` (browser), `app-invoice-header-strip`, `InvoiceDataService`
