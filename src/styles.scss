@@ -3532,3 +3532,57 @@ a.c-chip,
 a[class*='c-chip--'] {
   text-decoration: none;
 }
+
+/* ── Plan 821: one font scale for the chips, 24×24 tap targets in the shared engines, readable text on fills ── */
+
+/* A1: the text tokens dark enough to read (4.5:1), same hue, only darker. The first values sit above the plan 720
+   marker, which is append-only, so the darker values are set here and win by order (same selector, later rule).
+   The kitchen theme keeps its own values (:root.theme-kitchen is more specific). */
+:root {
+  --color-text-muted-light: #687876; /* was #7c8f8c: 3.4:1 on white, now 4.6:1 */
+  --paper-gold: #85704d; /* was #8a7450: 4.4:1 on the paper sheet (#fdfdfa), now 4.7:1 */
+  --paper-gold-mute: #7e725c; /* was #b0a080: 2.5:1 on the paper sheet, now 4.6:1 */
+}
+
+/* The 11px chip floor above (Depth theme) also shrank the larger chip kinds to 11.5px, a size off the scale. A base
+   chip is --fs-xs and still never under 11px; tabs (the scroll rail, the tab rows), filters and removable chips keep
+   their own --fs-sm, the top bar's link size. */
+.c-chip {
+  font-size: max(var(--fs-xs), 11px);
+}
+
+.c-chip--tab,
+.c-chip--filter,
+.c-chip--removable {
+  font-size: var(--fs-sm);
+}
+
+/* G5: a field's input is a 24px-tall tap target; the negative margin gives back what it adds over one line, so the
+   field keeps its height. */
+.c-input-wrapper input {
+  min-block-size: 24px;
+  margin-block: min(0px, calc((1lh - 24px) / 2));
+}
+
+.c-filter-category-header {
+  min-block-size: 24px;
+}
+
+/* A1: the count on a selected toggle chip is full white on the teal (5.5:1); at 85% it was 4.4:1. */
+.c-chip--toggle:has(> input:checked) .c-chip__count,
+.c-chip--toggle.is-on .c-chip__count {
+  opacity: 1;
+}
+
+/* A1: in Cook View the primary fill is the light teal (#2dd4bf), where white text is 1.9:1; the button text takes
+   the dark ink made for that fill (9:1). The red and amber buttons keep white. */
+:root.theme-kitchen .c-btn-primary:not(.c-btn-primary--danger, .c-btn-primary--warning) {
+  color: var(--color-on-primary-strong);
+}
+
+/* Plan 824: a link styled as a button never shows the browser underline, also on hover and focus. */
+a[class*='c-btn'],
+a[class*='c-btn']:hover,
+a[class*='c-btn']:focus-visible {
+  text-decoration: none;
+}

@@ -140,8 +140,8 @@ line or file this plan names was removed, renamed or rewritten).
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Let the shared list frame show the centred loader while its rows load — src/app/shared/list-shell/**
-- [ ] A2: Pass the loading state from every list so its body is never empty while loading — 825-1, 826-1 — the list folders above, e2e/ui/825-1.spec.ts, e2e/ui/826-1.spec.ts
+- [x] A1: Let the shared list frame show the centred loader while its rows load — src/app/shared/list-shell/**
+- [x] A2: Pass the loading state from every list so its body is never empty while loading — 825-1, 826-1 — the list folders above, e2e/ui/825-1.spec.ts, e2e/ui/826-1.spec.ts
 
 ## Technical Considerations
 - Run the UI specs on a slot seeded with `pnpm run seed:qa` (plan 823); mock exact read URLs (825-1 uses
@@ -158,3 +158,4 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - origin: plan 825's check (2026-12-03) — the inventory list body is empty while loading; Planner chose "add the
   body loader" (default `loader-centered`, Dandan 2026-12-03).
 - review (Architect + PM, Planner 2026-12-03): one input on the shared list frame, every list passes its state. open: none.
+- build/lint/test:ci/test:scripts -> exit 0; list-shell gets loading input (app-loader in table body); 7 lists pass loadState()===loading; stock-count, dish-sales, restaurant-menu, trash keep their own loader.

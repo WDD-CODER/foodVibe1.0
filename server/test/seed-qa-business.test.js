@@ -1,0 +1,93 @@
+'use strict'
+/** Plan 823 - the QA seed: a dry run writes nothing, a write fills the QA user's own business, a second run inserts 0, local only. */
+
+// Runs under `node --test` and under the server's vitest (which defines the globals below).
+const nodeTest = globalThis.describe ? null : require('node:test')
+const describe = globalThis.describe ?? nodeTest.describe
+const it = globalThis.it ?? nodeTest.it
+const beforeAll = globalThis.beforeAll ?? nodeTest.before
+const afterAll = globalThis.afterAll ?? nodeTest.after
+const assert = require('node:assert/strict')
+const { MongoMemoryServer } = require('mongodb-memory-server')
+const { MongoClient } = require('mongoose').mongo
+const { parseArgs, seedQaBusiness } = require('../scripts/seed-qa-business')
+
+const NOW = Date.UTC(2026, 11, 3, 9, 0, 0)
+const QA = { _id: 'qa_user_1', name: 'qa-bot', email: 'qa@foodco.invalid', businessId: 'qa_biz_1', businessRole: 'owner', removedAt: null }
+const OTHER = { _id: 'other_user', name: 'someone', email: 'o@foodco.invalid', businessId: 'other_biz', businessRole: 'owner', removedAt: null }
+
+let mongod
+let client
+let db
+
+beforeAll(async () => {
+  mongod = await MongoMemoryServer.create()
+  client = new MongoClient(mongod.getUri())
+  await client.connect()
+  db = client.db('qa_seed_test')
+  await db.collection('users').insertMany([QA, OTHER])
+}, 60000)
+
+afterAll(async () => {
+  await client?.close()
+  await mongod?.stop()
+})
+
+async function quiet(fn) {
+  const lines = []
+  const original = console.log
+  console.log = (...a) => lines.push(a.join(' '))
+  try {
+    return { result: await fn(), lines }
+  } finally {
+    console.log = original
+  }
+}
+
+describe('seed-qa-business', () => {
+  it('refuses Atlas and anything but --target=local', () => {
+    assert.throws(() => parseArgs(['node', 's', '--target=atlas']), /local only/)
+    assert.throws(() => parseArgs(['node', 's', '--target=local', '--confirm-host=x']), /local only/)
+    assert.throws(() => parseArgs(['node', 's']), /--target must be 'local'/)
+    assert.deepEqual(parseArgs(['node', 's', '--target=local', '--write']), { write: true, target: 'local' })
+  })
+
+  it('a dry run prints the counts it would insert and writes nothing', async () => {
+    const { result, lines } = await quiet(() => seedQaBusiness(db, { now: NOW, userName: 'qa-bot' }))
+    assert.equal(result.inserted, 0)
+    assert.ok(result.wouldInsert > 0)
+    assert.ok(lines.includes('would insert 30 products'), lines.join('\n'))
+    assert.ok(lines.includes('would insert 4 requests'))
+    assert.equal(await db.collection('products').countDocuments(), 0)
+    assert.equal(await db.collection('users').countDocuments(), 2)
+  })
+
+  it('--write seeds the QA user\'s business; a second run inserts 0', async () => {
+    const first = await quiet(() => seedQaBusiness(db, { write: true, now: NOW, userName: 'qa-bot' }))
+    assert.ok(first.result.inserted > 100)
+    const count = (name, filter = {}) => db.collection(name).countDocuments({ businessId: 'qa_biz_1', ...filter })
+    assert.equal(await count('suppliers'), 4)
+    assert.equal(await count('products'), 30)
+    assert.equal(await count('recipes'), 6)
+    assert.equal(await count('dishes'), 10)
+    assert.equal(await count('menuEvents'), 7)
+    assert.equal(await count('requests'), 4)
+    assert.deepEqual((await db.collection('requests').distinct('status', { businessId: 'qa_biz_1' })).sort(), ['approved', 'declined', 'new', 'qualified'])
+    assert.equal(await count('conversations'), 3)
+    assert.equal(await db.collection('notifications').countDocuments({ userId: 'qa_user_1' }), 5)
+    assert.equal(await count('users', { businessRole: 'staff' }), 2)
+    assert.equal(await db.collection('products').countDocuments({ businessId: { $ne: 'qa_biz_1' } }), 0)
+    assert.equal(await db.collection('products').countDocuments({ _id: /^demo_/ }), 0)
+
+    const second = await quiet(() => seedQaBusiness(db, { write: true, now: NOW, userName: 'qa-bot' }))
+    assert.equal(second.result.inserted, 0)
+    assert.ok(second.lines.includes('already seeded'))
+  })
+
+  it('never changes the QA user or other businesses, and stops when the user is missing', async () => {
+    assert.deepEqual(await db.collection('users').findOne({ _id: 'qa_user_1' }), QA)
+    assert.deepEqual(await db.collection('users').findOne({ _id: 'other_user' }), OTHER)
+    await assert.rejects(() => seedQaBusiness(db, { write: true, now: NOW, userName: 'nobody' }), /not found/)
+    await assert.rejects(() => seedQaBusiness(db, { write: true, now: NOW, userName: '' }), /not set/)
+  })
+})

@@ -14,7 +14,8 @@
  * An element record: { i, parent, tag, selector, component, rect: { left, top, right, bottom }, display, position,
  * flexDirection, overflowX, overflowY, scrollWidth, clientWidth, scrollHeight, clientHeight, textOverflow, hasText,
  * borderStyle, appearance, backgroundColor, color, borderColor, fontSize, borderRadius, scrollSnapType, interactive,
- * primary }. `parent` is the index of the parent record or -1.
+ * primary, hit }. `parent` is the index of the parent record or -1. `hit` is { w, h } of an interactive element's
+ * absolute ::before / ::after hit area, or null.
  *
  * Node built-ins only; no placeholders (tools import it).
  */
@@ -289,7 +290,8 @@ function g5(rec, _direction, out, opts) {
   for (const e of rec.elements) {
     // A 1px visually-hidden control (a toggle chip's input) is tapped through its visible label, not itself.
     if (!visible(e) || !e.interactive || srOnly(e)) continue
-    const [W, H] = [w(e.rect), h(e.rect)]
+    // The tap area is the box or its absolute ::before / ::after hit area, whichever is larger (plan 821).
+    const [W, H] = [Math.max(w(e.rect), e.hit?.w ?? 0), Math.max(h(e.rect), e.hit?.h ?? 0)]
     // A small box drawn inside a big-enough control (a row checkbox inside its role="button" area) is not its own
     // tap target.
     if ((W < MIN_TAP || H < MIN_TAP) && insideTapTarget(rec, e)) continue
@@ -355,6 +357,18 @@ export function collectPage(opts) {
     if (cs.display === 'none' || cs.visibility === 'hidden') continue
     const own = [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim() !== '')
     const interactive = e.matches(INTERACTIVE) && !e.disabled
+    // A control can draw a bigger hit area with an absolute ::before / ::after (the column carousel arrows, the
+    // row checkbox): the tap lands on the control there too, so its size counts for G5.
+    let hit = null
+    if (interactive) {
+      for (const which of ['::before', '::after']) {
+        const ps = getComputedStyle(e, which)
+        if (ps.content === 'none' || ps.content === 'normal' || ps.display === 'none' || ps.pointerEvents === 'none') continue
+        if (ps.position !== 'absolute' && ps.position !== 'fixed') continue
+        const [pw, ph] = [parseFloat(ps.width), parseFloat(ps.height)]
+        if (Number.isFinite(pw) && Number.isFinite(ph)) hit = { w: Math.max(hit?.w ?? 0, pw), h: Math.max(hit?.h ?? 0, ph) }
+      }
+    }
     elements.push({
       i: index.get(e),
       parent: index.has(e.parentElement) ? index.get(e.parentElement) : -1,
@@ -383,6 +397,7 @@ export function collectPage(opts) {
       scrollSnapType: cs.scrollSnapType,
       interactive,
       primary: interactive && (e.matches('[type=submit],.primary,[class*=primary],[data-primary]') || false),
+      hit,
     })
   }
   // Re-index parents to positions in `elements` (hidden elements were dropped).

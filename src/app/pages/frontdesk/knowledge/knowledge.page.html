@@ -1,4 +1,5 @@
 <app-list-shell
+  [loading]="loadState() === 'loading'"
   [isPanelOpen]="false"
   [gridTemplate]="'1fr'"
   [mobileGridTemplate]="'1fr'"

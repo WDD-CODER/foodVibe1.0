@@ -8,6 +8,34 @@
   text-align: center;
 }
 
+/* Plan 821 (G5): every small control on the paper is a 24×24 tap target and keeps its drawn size. The template marks
+   them with data-hit (their looks live in _paper-ui.scss). A button gets a centred ::after hit area that grows only
+   where the button is under 24px (inset = min(0, 50% − 12px) per side): `box` also makes the button its anchor,
+   `pseudo` is already positioned (the absolute section trash). An input gets the height; `inline-field` gives it back
+   with a negative margin where one line is shorter than 24px. --hit-min is a fixed 24px, not a --space-* step: the
+   phone scale shrinks those, and a tap target must not shrink. */
+[data-hit] {
+  --hit-min: 24px;
+}
+
+[data-hit='box'] {
+  position: relative;
+}
+
+:is([data-hit='box'], [data-hit='pseudo'])::after {
+  content: '';
+  position: absolute;
+  inset: min(0px, calc(50% - var(--hit-min) / 2));
+}
+
+:is([data-hit='field'], [data-hit='inline-field']) {
+  min-block-size: var(--hit-min);
+}
+
+[data-hit='inline-field'] {
+  margin-block: min(0px, calc((1lh - var(--hit-min)) / 2));
+}
+
 /* Plan 443: stage bar above the paper, notes log beside it (desktop) or below it (phone and tablet). */
 
 app-event-stage-bar,

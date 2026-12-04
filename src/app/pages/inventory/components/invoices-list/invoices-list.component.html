@@ -1,4 +1,5 @@
 <app-list-shell
+  [loading]="loadState() === 'loading'"
   appColumnCarouselGroup
   [isPanelOpen]="false"
   [columns]="columns_()"

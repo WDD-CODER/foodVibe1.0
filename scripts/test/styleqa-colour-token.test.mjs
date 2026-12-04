@@ -67,6 +67,14 @@ test('a small box inside a 24×24 control is not its own tap target (G5); a smal
   assert.deepEqual(found.map((f) => f.selector), ['div.e2'])
 })
 
+test('a small control with a 24×24 or larger ::before hit area is not a G5 finding; a smaller hit area is (plan 821)', () => {
+  const arrow = el(0, '', { tag: 'button', interactive: true, rect: { left: 0, top: 0, right: 19, bottom: 26 }, hit: { w: 32, h: 32 } })
+  const thin = el(1, '', { tag: 'button', interactive: true, rect: { left: 100, top: 0, right: 119, bottom: 26 }, hit: { w: 20, h: 32 } })
+  const bare = el(2, '', { tag: 'button', interactive: true, rect: { left: 200, top: 0, right: 219, bottom: 26 }, hit: null })
+  const found = measure(record([arrow, thin, bare]), { direction: 'rtl' }).findings.filter((f) => f.check === 'G5')
+  assert.deepEqual(found.map((f) => f.selector), ['div.e1', 'div.e2'])
+})
+
 // A tiny stand-in for the browser: enough of document / getComputedStyle for collectPage's token half.
 function fakeBrowser(rootVars) {
   const probeStyle = { _c: '', cssText: '', fontSize: '' }
