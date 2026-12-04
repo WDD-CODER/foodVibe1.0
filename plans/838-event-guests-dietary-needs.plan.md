@@ -54,6 +54,7 @@ src/app/pages/menu-intelligence/components/prep-sheets/prep-sheets.component.ts
 src/app/pages/menu-intelligence/components/prep-sheets/prep-sheets.component.html
 public/assets/data/dictionary.json
 e2e/ui/838-1.spec.ts
+docs/brain/component-families.md
 ```
 
 ## Read Scope
