@@ -212,3 +212,4 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - Decision: staff PUT of a changed `actualLabourCosts` is refused with 403 (the existing editMoney rule of the closing route), nothing stored, like `actualExtraCosts`.
 - Decision: `buildPlanSnapshot` takes `labourCost` as optional (old callers/specs) and writes 0 when missing.
 - The three [ui] specs are written, not run (no running app here).
+- Evidence (resume): ask 830-2 approved; raised reuse-copy.number-box 68→69, tooltip 196→202 in _shared/debt-baseline.json; kit-checks → ok; override/ledger/breadcrumbs/log-query/lint/manifest → exit 0.

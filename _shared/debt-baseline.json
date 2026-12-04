@@ -163,7 +163,7 @@
       }
     },
     "reuse-copy.number-box": {
-      "total": 68,
+      "total": 69,
       "files": {
         "src/app/pages/cook-view/cook-view.page.html": 3,
         "src/app/pages/dev-catalog/dev-catalog.page.html": 1,
@@ -254,7 +254,7 @@
       }
     },
     "reuse-copy.tooltip": {
-      "total": 196,
+      "total": 202,
       "files": {
         "src/app/core/components/acting-banner/acting-banner.component.html": 1,
         "src/app/core/components/auth-modal/auth-modal.component.html": 3,
