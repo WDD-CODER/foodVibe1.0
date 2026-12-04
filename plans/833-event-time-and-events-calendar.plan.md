@@ -55,6 +55,7 @@ src/app/pages/breadcrumbs.md
 public/assets/data/dictionary.json
 e2e/ui/833-1.spec.ts
 e2e/ui/833-2.spec.ts
+src/app/core/utils/event-copy.util.ts
 ```
 
 ## Read Scope
