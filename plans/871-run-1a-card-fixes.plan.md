@@ -68,6 +68,7 @@ src/app/pages/platform-dashboard/components/platform-business-dialog/**
 src/app/pages/platform-dashboard/components/platform-business-dialog/platform-business-dialog.component.spec.ts
 public/assets/data/dictionary.json
 docs/brain/inventory.md
+docs/brain/component-families.md
 ```
 
 ## Read Scope

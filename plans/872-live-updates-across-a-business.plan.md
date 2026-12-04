@@ -54,6 +54,7 @@ src/app/core/services/user.service.ts
 src/app/core/services/user.service.spec.ts
 src/app/core/interceptors/auth.interceptor.ts
 docs/brain/inventory.md
+docs/brain/component-families.md
 docs/brain/decisions/
 ```
 
