@@ -316,6 +316,8 @@ export class UserService {
         } else if (!this._user_() && current) {
           this._user_.set(current)
         }
+        // Plan 872: a restored session (page reload) opens its live channel too; starting twice does nothing.
+        if (this._user_() !== null) this._live('start')
       })
     )
   }
@@ -431,7 +433,7 @@ export class UserService {
   }
 
   private _startRefreshTimer(): void {
-    this._stopRefreshTimer()
+    this._stopRefreshTimer(false)
     this._refreshTimer = setInterval(() => {
       this.refreshToken().subscribe({ error: () => {} })
     }, REFRESH_INTERVAL_MS)
@@ -448,8 +450,18 @@ export class UserService {
     })
   }
 
+  /** Plan 872: the live channel runs while a session does. Lazy-resolved (LiveService injects this service). */
+  private _live(action: 'start' | 'stop'): void {
+    void import('./live.service')
+      .then((m) => this.injector.get(m.LiveService)[action]())
+      .catch(() => {
+        /* a destroyed injector (tests, teardown): there is no channel to start or stop */
+      })
+  }
+
   private _startSessionTimer(): void {
     this._stopSessionTimer()
+    this._live('start')
     this._sessionTimer = setInterval(() => this._checkSession(), SESSION_CHECK_INTERVAL_MS)
     document.addEventListener('visibilitychange', this._onVisible)
   }
@@ -462,7 +474,8 @@ export class UserService {
     document.removeEventListener('visibilitychange', this._onVisible)
   }
 
-  private _stopRefreshTimer(): void {
+  private _stopRefreshTimer(endLive = true): void {
+    if (endLive) this._live('stop')
     this._stopSessionTimer()
     if (this._refreshTimer !== null) {
       clearInterval(this._refreshTimer)

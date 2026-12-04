@@ -4,6 +4,7 @@ import { AuthError } from '../utils/auth-messages.util'
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing'
 import { provideRouter, Router } from '@angular/router'
 import { UserService } from './user.service'
+import { LiveService } from './live.service'
 import { environment } from '../../../environments/environment'
 import type { User } from '../models/user.model'
 import { APP_RELOAD } from '../utils/app-reload.util'
@@ -22,6 +23,7 @@ describe('UserService (business model)', () => {
   let service: UserService
   let http: HttpTestingController
   let reload: jasmine.Spy
+  let live: jasmine.SpyObj<LiveService>
 
   beforeEach(() => {
     sessionStorage.clear()
@@ -30,7 +32,11 @@ describe('UserService (business model)', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideRouter([]),
-        { provide: APP_RELOAD, useFactory: () => (reload = jasmine.createSpy('reload')) }
+        { provide: APP_RELOAD, useFactory: () => (reload = jasmine.createSpy('reload')) },
+        {
+          provide: LiveService,
+          useFactory: () => (live = jasmine.createSpyObj<LiveService>('LiveService', ['start', 'stop']))
+        }
       ]
     })
     service = TestBed.inject(UserService)
@@ -48,6 +54,17 @@ describe('UserService (business model)', () => {
     service.login({ name: user.name, password: 'pw' }).subscribe()
     http.expectOne(LOGIN_URL).flush({ token: 'tok', user })
   }
+
+  it('starts the live channel on sign-in and stops it on sign-out (plan 872)', async () => {
+    loginAs({ _id: 'o', name: 'o', email: 'o@x', businessId: 'b1', businessRole: 'owner' })
+    await import('./live.service')
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(live.start).toHaveBeenCalled()
+    service.logout().subscribe()
+    http.match((r) => r.url.includes('/auth/logout')).forEach((r) => r.flush(null))
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(live.stop).toHaveBeenCalled()
+  })
 
   it('a platform-admin login sets isPlatformAdmin_ and the deprecated isAdmin_ alias', () => {
     loginAs({ _id: 'a', name: 'a', email: 'a@x', isPlatformAdmin: true })

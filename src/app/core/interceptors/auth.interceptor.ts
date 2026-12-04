@@ -4,6 +4,7 @@ import { Router } from '@angular/router'
 import { Observable, catchError, finalize, map, shareReplay, switchMap, tap, throwError, timeout } from 'rxjs'
 import { LoggingService } from '@services/logging.service'
 import { UserService } from '@services/user.service'
+import { LIVE_TAB_ID } from '@services/live.service'
 import { AuthModalService } from '@services/auth-modal.service'
 import { UserMsgService } from '@services/user-msg.service'
 import { TranslationService } from '@services/translation.service'
@@ -79,7 +80,11 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
       (!!environment.authApiUrl && req.url.startsWith(environment.authApiUrl))
     : true
   const token = userService.getToken()
-  const outgoing = token && isOwnBackendRequest ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } }) : req
+  // Plan 872: the tab id lets the server mark a live notice `self` for the tab that made the change.
+  const outgoing =
+    token && isOwnBackendRequest
+      ? req.clone({ setHeaders: { Authorization: `Bearer ${token}`, 'X-Tab-Id': LIVE_TAB_ID } })
+      : req
 
   return next(outgoing).pipe(
     catchError((err: HttpErrorResponse) => {
@@ -138,7 +143,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
               refreshIntoCurrentBusiness(userService)
               return throwError(() => err)
             }
-            return next(req.clone({ setHeaders: { Authorization: `Bearer ${newToken}` } }))
+            return next(req.clone({ setHeaders: { Authorization: `Bearer ${newToken}`, 'X-Tab-Id': LIVE_TAB_ID } }))
           })
         )
       }

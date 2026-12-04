@@ -135,12 +135,12 @@ line or file this plan names was removed, renamed or rewritten).
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Build the server's live channel — the bus, the ticket and stream routes, limits, heartbeat, mounted in the app — `server/services/live-bus.js`, `server/routes/live.js`, `server/app.js`, `server/breadcrumbs.md`.
-- [ ] A2: Send a notice after every write the business's people share — one publish call in the generic routes and in the requests, stock and business routers — `server/routes/generic.js`, `server/routes/requests.js`, `server/routes/stock.js`, `server/routes/business.js`.
-- [ ] A3: Close a removed or signed-out person's channel at once — `endUser` from `revokeAllSessions` and the logout-all route — `server/services/sessions.js`, `server/routes/auth.js`.
-- [ ] A4: Prove the channel's rules with server tests — every case of the first Done-when item — `server/test/live.test.js`.
-- [ ] A5: Keep one live connection per tab in the app and route its notices — `LiveService`, the tab id header, start and stop with the session, the session-ended path — `src/app/core/services/live.service.ts`, `src/app/core/services/live.service.spec.ts`, `src/app/core/services/user.service.ts`, `src/app/core/services/user.service.spec.ts`, `src/app/core/interceptors/auth.interceptor.ts`.
-- [ ] A6: Make every data list reload what changed — `onRemoteChange` in the base data service, the requests service hooked the same way — `src/app/core/services/base-entity-data.service.ts`, `src/app/core/services/base-entity-data.service.spec.ts`, `src/app/core/services/request-data.service.ts`.
+- [x] A1: Build the server's live channel — the bus, the ticket and stream routes, limits, heartbeat, mounted in the app — `server/services/live-bus.js`, `server/routes/live.js`, `server/app.js`, `server/breadcrumbs.md`.
+- [x] A2: Send a notice after every write the business's people share — one publish call in the generic routes and in the requests, stock and business routers — `server/routes/generic.js`, `server/routes/requests.js`, `server/routes/stock.js`, `server/routes/business.js`.
+- [x] A3: Close a removed or signed-out person's channel at once — `endUser` from `revokeAllSessions` and the logout-all route — `server/services/sessions.js`, `server/routes/auth.js`.
+- [x] A4: Prove the channel's rules with server tests — every case of the first Done-when item — `server/test/live.test.js`.
+- [x] A5: Keep one live connection per tab in the app and route its notices — `LiveService`, the tab id header, start and stop with the session, the session-ended path — `src/app/core/services/live.service.ts`, `src/app/core/services/live.service.spec.ts`, `src/app/core/services/user.service.ts`, `src/app/core/services/user.service.spec.ts`, `src/app/core/interceptors/auth.interceptor.ts`.
+- [x] A6: Make every data list reload what changed — `onRemoteChange` in the base data service, the requests service hooked the same way — `src/app/core/services/base-entity-data.service.ts`, `src/app/core/services/base-entity-data.service.spec.ts`, `src/app/core/services/request-data.service.ts`.
 - [ ] A7: Record the decision and the inventory line — ADR and one inventory line for `LiveService` — `docs/brain/decisions/`, `docs/brain/inventory.md`.
 
 ## Technical Considerations
@@ -164,3 +164,9 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - Program: pilot-readiness follow-up, asked by the Human on 2026-12-04 ("all the changes a business makes go instantly to all its users"), planned for after the pilot waves. Not scheduled in a run yet; the Human starts it.
 - behaviour: notices carry ids, never data, so permissions stay in the normal reads.
 - behaviour: the tab that made a change does not reload on its own notice.
+- evidence: `server/test/live.test.js` + session-cutoff + business-team → vitest exit 0, 38 pass; `ng test` of live/base-entity-data/user specs → 51 SUCCESS; `pnpm run build` exit 0; `pnpm run lint` exit 0 (0 errors).
+- decision: a notice with ids fetches each id (`storage.get`, up to 20); more ids or none reload the list; a list not loaded or failed to load (cannot read) ignores notices.
+- decision: the public request form (public.js, not in scope) publishes through `publishPublicWrites` mounted in `server/app.js` (business found from the slug).
+- decision: `session-ended` in the app calls `refreshToken()`; the revoked refresh cookie answers 401 and the interceptor's existing path signs out with plan 870's reason.
+- behaviour: business settings and team writes publish entity `business` / `team` (no app list listens yet) — reverse: drop the router.use in business.js.
+- seen: scope gap — `docs/workflow-kit/manifest.json` needs an entry for the new ADR 0037 (kit-manifest-check: unclassified) and `src/app/core/services/breadcrumbs.md` needs a `live.service.ts` row (breadcrumbs-check). Both outside the scope block; A7 left open until approved.

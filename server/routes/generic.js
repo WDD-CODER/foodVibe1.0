@@ -1,4 +1,5 @@
 const { Router } = require('express');
+const { publishAfterWrite } = require('../services/live-bus');
 const mongoose = require('mongoose');
 const { verifyToken, optionalToken, requirePlatformAdmin, isPlatformAdmin } = require('../middleware/auth');
 const { ALL_USER_ENTITY_TYPES } = require('../constants/all-user-entity-types');
@@ -30,6 +31,23 @@ const { PHONE_TAKEN, findLiveClientByPhoneKey, insertClientOrJoin, refreshClient
 const { assertCan, staffProjection, stripMoneyFields, moneyFieldsChanged, LOCKED_TAXONOMY_KINDS, SYSTEM_TYPES } = require('../utils/permissions');
 
 const router = Router();
+
+// Plan 872: after a successful write, tell the business's open live streams which entity and ids changed (ids only, never values).
+function describeWrite(path, req, body) {
+  const [type, second, third] = path.split('/').filter(Boolean)
+  if (!type) return null
+  const bulkIds = Array.isArray(req.body?.ids) ? req.body.ids : []
+  if (req.method === 'POST') return { entity: type, ids: [body?._id ?? req.body?._id], kind: 'create' }
+  if (req.method === 'DELETE') {
+    if (second === 'bulk') return { entity: type, ids: bulkIds, kind: 'delete' }
+    if (second === 'trash' || !second) return { entity: type, ids: [], kind: 'delete' }
+    return { entity: type, ids: [second], kind: 'delete' }
+  }
+  if (second === 'trash') return { entity: type, ids: [], kind: 'restore' }
+  if (!second) return { entity: type, ids: [], kind: 'update' }
+  return { entity: type, ids: [second], kind: third === 'restore' ? 'restore' : 'update' }
+}
+router.use(publishAfterWrite(describeWrite));
 
 // Write routes (POST/PUT/DELETE) require a valid JWT. Reads are public.
 

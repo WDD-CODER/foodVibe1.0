@@ -662,7 +662,7 @@ router.get('/session', verifyToken, sessionLimiter, (req, res) => res.json({ ok:
 
 router.post('/logout-all', refreshLimiter, verifyToken, async (req, res) => {
   try {
-    await revokeAllSessions(req.user.userId);
+    await revokeAllSessions(req.user.userId, 'signed-out-everywhere');
     res.clearCookie(REFRESH_COOKIE, { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'strict' });
     req.log.info({ event: 'auth.logout_all', userId: String(req.user.userId) });
     return res.json({ ok: true });
