@@ -1,0 +1,222 @@
+@use '../../core/styles/breakpoints' as *;
+
+:host {
+  display: block;
+}
+
+.cal {
+  padding: 0.75rem;
+}
+
+.cal-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-block-end: 0.75rem;
+}
+
+.cal-title {
+  margin: 0;
+  font-size: 1.05rem;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.cal-views {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.cal-view[aria-pressed='true'] {
+  font-weight: 700;
+  outline: 2px solid currentColor;
+}
+
+.cal-month {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+}
+
+.cal-weekday {
+  text-align: center;
+  font-size: 0.8rem;
+  opacity: 0.7;
+  padding-block: 0.25rem;
+}
+
+.cal-cell {
+  min-block-size: 5.5rem;
+  min-inline-size: 0;
+  padding: 0.25rem;
+  border: 1px solid var(--color-border, rgba(0, 0, 0, 0.1));
+  border-radius: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  overflow: hidden;
+}
+
+.cal-cell--other {
+  opacity: 0.45;
+}
+
+.cal-cell--today {
+  border-color: currentColor;
+  border-width: 2px;
+}
+
+.cal-cell--clash {
+  background: color-mix(in srgb, var(--color-warning, #d97706) 12%, transparent);
+}
+
+.cal-daynum {
+  align-self: flex-start;
+  background: none;
+  border: 0;
+  padding: 0 0.25rem;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  color: inherit;
+}
+
+.cal-pills {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-inline-size: 0;
+}
+
+.cal-pill {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.75rem;
+  text-decoration: none;
+  color: inherit;
+  min-inline-size: 0;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.cal-pill-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cal-pill--done {
+  opacity: 0.5;
+}
+
+.cal-dot {
+  display: none;
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border-radius: 50%;
+  background: currentColor;
+  flex: none;
+}
+
+.cal-more {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-size: 0.75rem;
+  text-align: start;
+  cursor: pointer;
+  color: inherit;
+  text-decoration: underline;
+}
+
+.cal-clash {
+  align-self: flex-start;
+}
+
+.cal-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.cal-day {
+  border: 1px solid var(--color-border, rgba(0, 0, 0, 0.1));
+  border-radius: 0.5rem;
+  padding: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-inline-size: 0;
+}
+
+.cal-day-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.cal-day-title {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.cal-event {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.4rem;
+  border-radius: 0.4rem;
+  background: color-mix(in srgb, currentColor 6%, transparent);
+  color: inherit;
+  text-decoration: none;
+  min-inline-size: 0;
+}
+
+.cal-event-time {
+  font-weight: 700;
+}
+
+.cal-event-name {
+  overflow-wrap: anywhere;
+}
+
+.cal-event-serve,
+.cal-event-guests {
+  font-size: 0.8rem;
+  opacity: 0.75;
+}
+
+.cal-undated {
+  margin-block: 0.75rem 0;
+  font-size: 0.9rem;
+}
+
+@media (max-width: $break-tablet-max) {
+  .cal-week {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: $break-phone-max) {
+  .cal-cell {
+    min-block-size: 4rem;
+  }
+
+  .cal-pills {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .cal-dot {
+    display: inline-block;
+  }
+
+  .cal-pill-time,
+  .cal-pill-name,
+  .cal-clash-text {
+    display: none;
+  }
+}

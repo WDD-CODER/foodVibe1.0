@@ -17,6 +17,7 @@ import {
 } from '@angular/core'
 import { revealBelow } from '@utils/viewport-placement.util'
 import { DateFieldComponent } from 'src/app/shared/date-field/date-field.component'
+import { TimeFieldComponent } from 'src/app/shared/time-field/time-field.component'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 import { CommonModule, DOCUMENT, Location } from '@angular/common'
 import { HttpErrorResponse } from '@angular/common/http'
@@ -133,6 +134,7 @@ const DESIGN_IMAGE_PREFIX = 'https://res.cloudinary.com/'
     SelectOnFocusDirective,
     CommonModule,
     DateFieldComponent,
+    TimeFieldComponent,
     ReactiveFormsModule,
     LucideAngularModule,
     TranslatePipe,
@@ -229,6 +231,8 @@ export class MenuIntelligencePage implements AfterViewInit, OnInit, OnDestroy {
     name: [''],
     eventType: [''],
     eventDate: [new Date().toISOString().slice(0, 10)],
+    startTime: [''],
+    serveTime: [''],
     servingType: ['plated_course' as ServingType, Validators.required],
     guestCount: [50, [Validators.required, Validators.min(0)]],
     money: createMoneyGroup(this.fb),
@@ -1007,6 +1011,8 @@ export class MenuIntelligencePage implements AfterViewInit, OnInit, OnDestroy {
       name: event.name,
       eventType: event.eventType,
       eventDate: event.eventDate || '',
+      startTime: event.startTime || '',
+      serveTime: event.serveTime || '',
       servingType: event.servingType,
       guestCount: event.guestCount,
       money: moneyFormFromEvent(event),
@@ -1125,6 +1131,8 @@ export class MenuIntelligencePage implements AfterViewInit, OnInit, OnDestroy {
       name: raw.name || 'Untitled Event',
       eventType: raw.eventType || '',
       eventDate: raw.eventDate || '',
+      startTime: raw.startTime || '',
+      serveTime: raw.serveTime || '',
       servingType: servingType,
       guestCount: guestCount,
       ...this.menuPortions_.snapshots(raw.eventType || '', servingType),

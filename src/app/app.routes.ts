@@ -258,6 +258,12 @@ export const routes: Routes = [
     },
   },
   {
+    path: 'events-calendar',
+    canActivate: [authGuard, moduleGuard(['events'])],
+    loadComponent: () => import('@pages/events-calendar/events-calendar.page').then(m => m.EventsCalendarPage),
+    resolve: { menuEventsLoaded: menuEventsEnsureLoadedResolver },
+  },
+  {
     path: 'menu-intelligence',
     loadComponent: () => import('@pages/menu-intelligence/menu-intelligence.page').then(m => m.MenuIntelligencePage),
     canActivate: [authGuard, moduleGuard(['events'])],
