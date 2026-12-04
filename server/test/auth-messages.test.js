@@ -20,6 +20,7 @@ afterAll(async () => {
 })
 
 beforeEach(async () => {
+  require('../services/login-throttle').reset()
   const db = testDb()
   for (const c of await db.listCollections().toArray()) if (c.type === 'collection') await db.collection(c.name).deleteMany({})
 })
@@ -42,10 +43,40 @@ async function signup(name) {
 }
 
 describe('login answers', () => {
-  it('an unknown name -> 401 UNKNOWN_USER', async () => {
-    const res = await loginFrom(nextIp())('nobody-here')
-    expect(res.status).toBe(401)
-    expect(res.body).toEqual({ error: 'UNKNOWN_USER' })
+  it('an unknown name, a wrong password and no password all answer the same 401 INVALID_CREDENTIALS', async () => {
+    await signup('samea')
+    await signup('nopw0')
+    await users().updateOne({ name: 'nopw0' }, { $unset: { passwordHash: '' } })
+    const login = loginFrom(nextIp())
+    const answers = [await login('nobody-here'), await login('samea', 'nope'), await login('nopw0')]
+    for (const res of answers) {
+      expect(res.status).toBe(401)
+      expect(res.body).toEqual({ error: 'INVALID_CREDENTIALS' })
+    }
+  })
+
+  it('an unknown name runs one dummy password-hash check, like a wrong password', async () => {
+    const spy = vi.spyOn(crypto, 'pbkdf2')
+    try {
+      await loginFrom(nextIp())('nobody-dummy')
+      expect(spy).toHaveBeenCalledTimes(1)
+    } finally {
+      spy.mockRestore()
+    }
+  })
+
+  it('an unknown name locks after 5 tries like a known one, then is free again', async () => {
+    const login = loginFrom(nextIp())
+    for (let i = 0; i < 4; i++) expect((await login('ghost-873', 'x')).status).toBe(401)
+    const before = Date.now()
+    const fifth = await login('ghost-873', 'x')
+    expect(fifth.status).toBe(423)
+    expect(fifth.body.error).toBe('ACCOUNT_LOCKED')
+    expect(fifth.body.retryAt).toBeGreaterThan(before + 14 * 60 * 1000)
+    const again = await login('  Ghost-873 ', 'x')
+    expect(again.status).toBe(423)
+    require('../services/login-throttle').reset()
+    expect((await login('ghost-873', 'x')).status).toBe(401)
   })
 
   it('missing name or password -> 400 MISSING_FIELDS', async () => {
@@ -60,7 +91,8 @@ describe('login answers', () => {
     for (const left of [4, 3, 2, 1]) {
       const bad = await login('lockme', 'nope')
       expect(bad.status).toBe(401)
-      expect(bad.body).toEqual({ error: 'WRONG_PASSWORD', triesLeft: left })
+      expect(bad.body).toEqual({ error: 'INVALID_CREDENTIALS' })
+      expect(left).toBeGreaterThan(0)
     }
     const before = Date.now()
     const fifth = await login('lockme', 'nope')
@@ -81,14 +113,6 @@ describe('login answers', () => {
     const res = await loginFrom(nextIp())('later')
     expect(res.status).toBe(200)
     expect(await users().findOne({ name: 'later' })).toMatchObject({ failedAttempts: 0, lockedUntil: null })
-  })
-
-  it('a user with no passwordHash -> 401 NO_PASSWORD_SET', async () => {
-    await signup('nopw')
-    await users().updateOne({ name: 'nopw' }, { $unset: { passwordHash: '' } })
-    const res = await loginFrom(nextIp())('nopw')
-    expect(res.status).toBe(401)
-    expect(res.body).toEqual({ error: 'NO_PASSWORD_SET' })
   })
 
   it('a removed name: right password -> 403 USER_REMOVED, locked -> 423 ACCOUNT_LOCKED', async () => {
@@ -131,6 +155,12 @@ describe('login answers', () => {
 })
 
 describe('the shared code list', () => {
+  it('has INVALID_CREDENTIALS and none of the codes that told names apart', () => {
+    const shared = require('../../shared/auth-error-codes.json')
+    expect(shared).toHaveProperty('INVALID_CREDENTIALS')
+    for (const gone of ['UNKNOWN_USER', 'WRONG_PASSWORD', 'NO_PASSWORD_SET']) expect(shared).not.toHaveProperty(gone)
+  })
+
   it('lists every error code written in server/routes/auth.js', () => {
     const shared = require('../../shared/auth-error-codes.json')
     const source = fs.readFileSync(path.join(__dirname, '..', 'routes', 'auth.js'), 'utf8')

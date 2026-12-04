@@ -20,6 +20,7 @@ const teamInvites = require('../services/team-invites');
 const { isPublicTokenShape } = require('../utils/public-token');
 const { issueResetToken, consumeResetToken, sendResetMail, isTooSoon } = require('../services/password-reset');
 const { hasRealEmail } = require('../utils/user-email');
+const loginThrottle = require('../services/login-throttle');
 
 const router = Router();
 const ACCESS_TOKEN_EXPIRY = '15m';
@@ -45,6 +46,10 @@ const skipInDevelopment = () => process.env.NODE_ENV === 'development';
 // Plan 870: the account lock. Same numbers for a live and a removed record.
 const MAX_FAILED_LOGINS = 5;
 const LOCK_MS = 15 * 60 * 1000;
+
+// Plan 873: a fixed hash checked for a name that does not exist, so that path takes as long as a wrong password.
+const DUMMY_SALT = crypto.randomBytes(16);
+const DUMMY_HASH = `${DUMMY_SALT.toString('hex')}:${crypto.pbkdf2Sync(crypto.randomBytes(16), DUMMY_SALT, 100_000, 32, 'sha256').toString('hex')}`;
 
 const loginLimiter = createRateLimiter({
   windowMs: 15 * 60 * 1000, // 15 minutes
@@ -303,24 +308,34 @@ router.post('/login', loginLimiter, async (req, res) => {
       return res.status(400).json({ error: 'MISSING_FIELDS' });
     }
 
-    // Plan 870: one answer per case. A failed try is counted; the 5th one locks the account.
+    // Plan 873: a wrong name, a wrong password and an account with no password all answer the same
+    // 401 INVALID_CREDENTIALS, count tries the same way and take about the same time.
     const isLocked = (record) => record.lockedUntil && record.lockedUntil > Date.now();
+    const invalid = () => res.status(401).json({ error: 'INVALID_CREDENTIALS' });
     const failTry = async (record) => {
       const failedAttempts = (record.failedAttempts || 0) + 1;
       const lockedUntil = failedAttempts >= MAX_FAILED_LOGINS ? Date.now() + LOCK_MS : null;
       await User.updateOne({ _id: record._id }, { failedAttempts, lockedUntil });
       if (lockedUntil) return res.status(423).json({ error: 'ACCOUNT_LOCKED', retryAt: lockedUntil });
-      return res.status(401).json({ error: 'WRONG_PASSWORD', triesLeft: MAX_FAILED_LOGINS - failedAttempts });
+      return invalid();
+    };
+    // A name with no usable record: one dummy hash check (same time as a wrong password), counted in memory.
+    const failUnknown = async () => {
+      const lockedAt = loginThrottle.lockedUntil(name);
+      if (lockedAt) return res.status(423).json({ error: 'ACCOUNT_LOCKED', retryAt: lockedAt });
+      await verifyPbkdf2(password, DUMMY_HASH);
+      const { lockedUntil } = loginThrottle.recordFailure(name);
+      if (lockedUntil) return res.status(423).json({ error: 'ACCOUNT_LOCKED', retryAt: lockedUntil });
+      return invalid();
     };
 
-    let user = await User.findOne({ name }).lean();
+    let user = typeof name === 'string' ? await User.findOne({ name }).lean() : null;
     if (!user && typeof name === 'string') {
-      // Plan 492: a removed cook's name is released; keep telling him he was removed.
+      // Plan 492: a removed cook's name is released; keep telling him he was removed (only once the password proves him).
       // Same lockout as a live user, so the removed record can't be used to guess passwords.
       const removed = await User.findOne({ removedName: name, removedAt: { $ne: null } }).sort({ removedAt: -1 }).lean();
-      if (!removed) return res.status(401).json({ error: 'UNKNOWN_USER' });
+      if (!removed || !removed.passwordHash) return failUnknown();
       if (isLocked(removed)) return res.status(423).json({ error: 'ACCOUNT_LOCKED', retryAt: removed.lockedUntil });
-      if (!removed.passwordHash) return res.status(401).json({ error: 'UNKNOWN_USER' });
       if (await verifyPbkdf2(password, removed.passwordHash)) {
         if (removed.failedAttempts) {
           await User.updateOne({ _id: removed._id }, { failedAttempts: 0, lockedUntil: null });
@@ -329,10 +344,13 @@ router.post('/login', loginLimiter, async (req, res) => {
       }
       return failTry(removed);
     }
-    if (!user) return res.status(401).json({ error: 'UNKNOWN_USER' });
+    if (!user) return failUnknown();
     if (isLocked(user)) return res.status(423).json({ error: 'ACCOUNT_LOCKED', retryAt: user.lockedUntil });
 
-    if (!user.passwordHash) return res.status(401).json({ error: 'NO_PASSWORD_SET' });
+    if (!user.passwordHash) {
+      await verifyPbkdf2(password, DUMMY_HASH);
+      return failTry(user);
+    }
 
     // Re-derive using the salt embedded in the stored PBKDF2 hash, then constant-time compare.
     const ok = await verifyPbkdf2(password, user.passwordHash);
@@ -570,7 +588,15 @@ router.post('/switch-business', refreshLimiter, verifyToken, async (req, res) =>
 router.get('/invite/:token', refreshLimiter, async (req, res) => {
   try {
     if (!isPublicTokenShape(req.params.token)) return res.status(404).json({ error: 'INVITE_INVALID' });
-    return res.json(await teamInvites.previewInvite(req.params.token, getBusiness));
+    let biz = null;
+    const preview = await teamInvites.previewInvite(req.params.token, async (id) => (biz = await getBusiness(id)));
+    // Plan 873: the welcome page names who invited the person.
+    let ownerName = null;
+    try {
+      const owner = biz?.ownerId ? await User.findOne({ _id: biz.ownerId }, { name: 1 }).lean() : null;
+      ownerName = owner?.name || null;
+    } catch { ownerName = null; }
+    return res.json({ ...preview, ownerName });
   } catch (err) {
     if (err && err.code && err.status) return res.status(err.status).json({ error: err.code });
     req.log.error({ err, event: 'auth.invite.preview_failed' });

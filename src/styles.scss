@@ -3532,3 +3532,9 @@ a.c-chip,
 a[class*='c-chip--'] {
   text-decoration: none;
 }
+
+/* Plan 873: the fields of a small popup form, stacked with one gap (team invite and add popups). */
+.c-modal-fields {
+  display: grid;
+  gap: var(--space-4);
+}

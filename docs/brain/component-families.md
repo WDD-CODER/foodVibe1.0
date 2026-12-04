@@ -105,6 +105,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Users (15): auth, confirm, global-specific, restore-choice, add-equipment, add-item, quick-add-product,
   quick-edit-product, translation-key, label-creation, ai-menu, ai-product, ai-recipe, unit-creator, unit-edit-dialog.
 - Lint: `reuse-lint` rule `hand-drawn-modal-overlay` warns on a new `class="… c-modal-overlay"` in a template; rule `native-browser-dialog` warns on a new `window.confirm` / `alert` / `prompt` (use `ConfirmModalService`).
+- Plan 873: the team tab's invite and add-without-email forms are popups on the shell: `src/app/pages/settings/components/team-invite-modal/` (`app-team-invite-modal`) and `team-add-modal/` (`app-team-add-modal`).
 - Plans 704, 711 and 713 moved the trash history popup, the equipment phone panel and the six popups that drew `.c-modal-overlay` by hand onto `app-modal-shell`; they are users now.
 - Known copies: none. Kept off the shell on purpose:
   Not engine-based (own `role="dialog"` + Escape, kept off the shell to keep their look):
@@ -175,6 +176,19 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
   `src/app/pages/suppliers/components/supplier-list/supplier-list.component.ts`,
   `src/app/pages/venues/components/venue-list/venue-list.component.ts`.
 - Recipes: recipe-list
+
+### server-auth — sign-in failure counting
+
+- Status: new (plan 873)
+- Use: `server/services/login-throttle.js` (`login-throttle.js`): the in-memory failed-try counter for names that have no user document; known names keep `failedAttempts` / `lockedUntil` on the user. `/login` in `server/routes/auth.js` is its only caller.
+- Known copies: none.
+
+### auth-card — the card of the public account pages
+
+- Status: new (plan 873)
+- Use: `src/app/shared/auth-card/` · `AuthCardComponent` (`app-auth-card`, inputs `title`, `wide`, `error`, `errorTestId`): the centred card with the foodCo brand, an optional title, the app error look (alert icon) and the content. `/reset-password` and `/join/:token` render every state inside it.
+- When: a page opened from an emailed link by a person who is not signed in. The sign-in window keeps its own `.auth-brand` markup inside `app-modal-shell` (the card chrome there is the shell).
+- Known copies: the `.auth-brand` block in `auth-modal.component.html` (same look).
 
 ### empty-state — nothing here / no results
 

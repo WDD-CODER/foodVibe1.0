@@ -1,8 +1,6 @@
 {
-  "UNKNOWN_USER": "sign-in: no account with this name",
-  "WRONG_PASSWORD": "sign-in: wrong password; carries triesLeft",
+  "INVALID_CREDENTIALS": "sign-in: wrong name or wrong password (never told apart)",
   "ACCOUNT_LOCKED": "sign-in: too many wrong passwords; carries retryAt (ms)",
-  "NO_PASSWORD_SET": "sign-in: the account has no password yet",
   "RATE_LIMITED": "429 from a per-device limiter; the RateLimit headers say when",
   "USER_REMOVED": "the person was removed from the business",
   "NO_BUSINESS": "the account belongs to no business",

@@ -8,6 +8,8 @@ import { firstValueFrom } from 'rxjs'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { FormFieldComponent } from 'src/app/shared/form-field/form-field.component'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
+import { AuthCardComponent } from 'src/app/shared/auth-card/auth-card.component'
+import { AuthModalService } from '@services/auth-modal.service'
 import { LoaderComponent } from 'src/app/shared/loader/loader.component'
 import { TermsModalComponent } from 'src/app/core/components/terms-modal/terms-modal.component'
 import { UserService } from '@services/user.service'
@@ -17,7 +19,7 @@ import { environment } from '../../../environments/environment'
 
 type JoinState = 'loading' | 'ready' | 'invalid' | 'expired' | 'failed'
 
-/** Plan 802: the page the emailed invitation link opens (`/join/:token`). A bare, public page. */
+/** Plan 802: the page the emailed invitation link opens (`/join/:token`). A public page: the welcome card of a new staff member. */
 @Component({
   selector: 'app-join-page',
   standalone: true,
@@ -27,10 +29,12 @@ type JoinState = 'loading' | 'ready' | 'invalid' | 'expired' | 'failed'
     TranslatePipe,
     FormFieldComponent,
     LoaderComponent,
+    AuthCardComponent,
     TermsModalComponent,
     DisabledWhyDirective
   ],
   templateUrl: './join.page.html',
+  styleUrl: './join.page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class JoinPage {
@@ -39,6 +43,7 @@ export class JoinPage {
   private readonly router = inject(Router)
   private readonly userService = inject(UserService)
   private readonly translation = inject(TranslationService)
+  private readonly authModal = inject(AuthModalService)
 
   private readonly token_ = this.route.snapshot.paramMap.get('token') ?? ''
 
@@ -48,6 +53,7 @@ export class JoinPage {
   protected state_ = signal<JoinState>('loading')
   protected businessName_ = signal('')
   protected email_ = signal('')
+  protected ownerName_ = signal('')
   protected isSaving_ = signal(false)
   protected isTermsOpen_ = signal(false)
   protected termsVersion_ = signal<string | null>(null)
@@ -63,6 +69,23 @@ export class JoinPage {
     fillAuthMessage(this.translation.translate('auth_msg_join_signed_in'), { name: this.signedInName_() ?? '' })
   )
 
+  /** Plan 873: the invalid / expired / failed message of the card (the app's error look). */
+  protected errorText_ = computed(() => {
+    const key = { invalid: 'auth_msg_invite_invalid', expired: 'join_expired', failed: 'server_error' }[
+      this.state_() as string
+    ]
+    return key ? this.translation.translate(key) : ''
+  })
+  protected errorTestId_ = computed(() => 'join-' + this.state_())
+  protected greetingText_ = computed(() =>
+    fillAuthMessage(this.translation.translate('join_welcome_title'), { business: this.businessName_() })
+  )
+  protected invitedByText_ = computed(() =>
+    this.ownerName_()
+      ? fillAuthMessage(this.translation.translate('join_welcome_invited_by'), { owner: this.ownerName_() })
+      : ''
+  )
+
   constructor() {
     void this.loadPreview()
   }
@@ -71,13 +94,14 @@ export class JoinPage {
     this.state_.set('loading')
     try {
       const preview = await firstValueFrom(
-        this.http.get<{ businessName: string; email: string }>(
+        this.http.get<{ businessName: string; email: string; ownerName?: string | null }>(
           `${environment.authApiUrl}${API.auth('invite/' + encodeURIComponent(this.token_))}`,
           { withCredentials: true }
         )
       )
       this.businessName_.set(preview.businessName)
       this.email_.set(preview.email)
+      this.ownerName_.set(preview.ownerName ?? '')
       this.state_.set('ready')
     } catch (err) {
       const code = AuthError.from(err).code
@@ -125,6 +149,11 @@ export class JoinPage {
     } finally {
       this.isSaving_.set(false)
     }
+  }
+
+  /** A signed-out person's way on from a dead link: the sign-in window. */
+  protected openSignIn(): void {
+    this.authModal.open('sign-in')
   }
 
   protected signOutHere(): void {

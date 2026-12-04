@@ -1,0 +1,33 @@
+<app-modal-shell
+  size="md"
+  titleKey="team_invite_modal_title"
+  [dismissible]="!isSending_()"
+  [hasChanges]="hasChanges_()"
+  (dismissed)="closed.emit()"
+>
+  <form class="c-modal-fields" data-testid="team-invite-form" (ngSubmit)="send()">
+    <app-form-field label="email" forId="team-invite-email" [error]="errorKey_()">
+      <input
+        id="team-invite-email"
+        class="c-input"
+        name="inviteEmail"
+        type="email"
+        dir="ltr"
+        autocomplete="off"
+        [appTooltip]="'team_invite_hint' | translatePipe"
+        [ngModel]="email_()"
+        (ngModelChange)="email_.set($event); errorKey_.set(null)"
+        [class.c-input--invalid]="errorKey_() !== null"
+        [attr.aria-invalid]="errorKey_() !== null"
+      />
+    </app-form-field>
+    <div class="c-modal-actions">
+      <button type="button" class="c-btn-ghost" data-testid="team-invite-cancel-btn" (click)="cancel()">
+        {{ 'cancel' | translatePipe }}
+      </button>
+      <button type="submit" class="c-btn-primary" data-testid="team-invite-send" [appDisabledWhy]="sendWhy_()">
+        {{ 'team_invite_send' | translatePipe }}
+      </button>
+    </div>
+  </form>
+</app-modal-shell>

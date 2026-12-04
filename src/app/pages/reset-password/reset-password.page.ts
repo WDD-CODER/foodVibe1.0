@@ -7,15 +7,24 @@ import { FormsModule } from '@angular/forms'
 import { LucideAngularModule } from 'lucide-angular'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { FormFieldComponent } from 'src/app/shared/form-field/form-field.component'
+import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
+import { AuthCardComponent } from 'src/app/shared/auth-card/auth-card.component'
 import { AuthModalService } from '@services/auth-modal.service'
 import { PasswordResetService } from '@services/password-reset.service'
 import { validatePassword } from 'src/app/core/utils/auth-validation.util'
 
-/** Plan 790: the page the emailed reset link opens (`/reset-password#token=...`). A bare, public page. */
+/** Plan 790: the page the emailed reset link opens (`/reset-password#token=...`). A public page inside the auth card. */
 @Component({
   selector: 'app-reset-password-page',
   standalone: true,
-  imports: [FormsModule, LucideAngularModule, TranslatePipe, FormFieldComponent],
+  imports: [
+    FormsModule,
+    LucideAngularModule,
+    TranslatePipe,
+    FormFieldComponent,
+    AuthCardComponent,
+    DisabledWhyDirective
+  ],
   templateUrl: './reset-password.page.html',
   styleUrl: './reset-password.page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

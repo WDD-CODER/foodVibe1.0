@@ -32,12 +32,12 @@ describe('authMessageFor (plan 870)', () => {
     expect(authMessageFor('DB_UNAVAILABLE', 'sign-in').action).toBe('retry')
   })
 
-  it('WRONG_PASSWORD gives the tries left, and the last-try text at 1', () => {
-    const three = authMessageFor(http(401, { error: 'WRONG_PASSWORD', triesLeft: 3 }), 'sign-in')
-    expect(three).toEqual({ key: 'auth_msg_wrong_password', params: { tries: 3 } })
-    expect(authMessageFor(http(401, { error: 'WRONG_PASSWORD', triesLeft: 1 }), 'sign-in').key).toBe(
-      'auth_msg_wrong_password_last'
-    )
+  it('INVALID_CREDENTIALS is one message with the forgot-password action and no tries text', () => {
+    expect(authMessageFor(http(401, { error: 'INVALID_CREDENTIALS' }), 'sign-in')).toEqual({
+      key: 'auth_msg_invalid_credentials',
+      params: {},
+      action: 'forgot-password'
+    })
   })
 
   it('ACCOUNT_LOCKED gives the minutes left, the clock time and the forgot-password button', () => {
