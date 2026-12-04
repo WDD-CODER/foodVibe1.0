@@ -229,6 +229,92 @@
     gap: var(--space-3);
   }
 
+  /* Plan 831: ad-hoc purchases */
+  .purchases {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+
+    min-inline-size: 0;
+    padding-block-start: var(--space-2);
+  }
+
+  .purchases-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+
+    padding-block-end: var(--space-1);
+
+    h4 {
+      margin: 0;
+    }
+  }
+
+  .purchases-total {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+
+    color: var(--color-text-muted);
+    font-size: var(--fs-sm);
+    white-space: nowrap;
+
+    strong {
+      color: var(--color-text-main);
+    }
+  }
+
+  .purchase-row {
+    display: grid;
+    grid-template-columns: 1.6fr 0.8fr 1.4fr 1.4fr auto;
+    align-items: start;
+    gap: var(--space-3);
+
+    padding: var(--space-3);
+
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+
+    @media (max-width: $break-phone-max) {
+      grid-template-columns: 1fr;
+
+      background: var(--bg-glass-hover);
+    }
+  }
+
+  .purchase-store {
+    min-inline-size: 0;
+  }
+
+  .purchase-place {
+    font-size: var(--fs-sm);
+  }
+
+  .purchase-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    align-items: end;
+    gap: var(--space-3);
+  }
+
+  .purchase-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+
+    min-block-size: 2.5rem;
+  }
+
+  .no-receipt {
+    color: var(--color-text-muted);
+    font-size: var(--fs-sm);
+    font-style: italic;
+    white-space: nowrap;
+  }
+
   .totals {
     display: grid;
     grid-template-columns: 1fr 1fr;

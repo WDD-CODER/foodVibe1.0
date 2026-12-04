@@ -138,7 +138,7 @@ async function deleteBusinessServerData(db, business, log) {
   // Plan 662 (C-REGISTRY-R): the Restaurant program's server-only collections. Its two readable types are in
   // ALL_USER_ENTITY_TYPES, which the admin delete route clears.
   const serverOnly = [
-    'storedFiles', 'priceHistory', 'invoiceAliases', 'businessAccess', 'tableHolds', 'conversations', 'messages', 'assistantRuns', 'monthPlans',
+    'storedFiles', 'priceHistory', 'invoiceAliases', 'businessAccess', 'tableHolds', 'conversations', 'messages', 'assistantRuns', 'monthPlans', 'eventQuotes',
   ]
   for (const name of serverOnly) {
     counts[name] = (await db.collection(name).deleteMany({ businessId })).deletedCount

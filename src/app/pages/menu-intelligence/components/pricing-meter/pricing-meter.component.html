@@ -59,7 +59,7 @@
     <div class="meter-inputs">
       <label class="meter-field" appNumberBox>
         <span class="fin-label">
-          {{ 'price_per_guest_client' | translatePipe }}
+          {{ (vatRate_() > 0 ? 'price_per_guest_incl_vat' : 'price_per_guest_client') | translatePipe }}
           @if (result_().revenueIsComputed) {
             <span class="computed-tag">{{ 'price_computed' | translatePipe }}</span>
           }
@@ -114,6 +114,69 @@
           <input type="text" maxlength="200" [formControl]="moneyForm().controls.extraCostNote" name="extraCostNote" />
         </span>
       </label>
+
+      <p class="meter-hint" data-testid="labour-other-costs-hint">{{ 'labour_other_costs_hint' | translatePipe }}</p>
+
+      <div class="meter-labour" data-testid="labour-block">
+        <span class="fin-label">{{ 'labour' | translatePipe }}</span>
+        @for (line of labourLines_(); track $index; let i = $index) {
+          <div class="labour-row">
+            <app-custom-select
+              class="labour-row__role"
+              [options]="labourRoleOptions(line)"
+              [translateLabels]="false"
+              [ngModel]="line.roleKey"
+              [disabledWhy]="canEditMoney_() ? null : ('money_locked_hint' | translatePipe)"
+              (valueChange)="pickRole(i, $event)"
+              [attr.data-testid]="'labour-role-' + i"
+            />
+            <!-- prettier-ignore -->
+            <span class="c-input-wrapper meter-input labour-row__num" appNumberBox><input type="number" min="1" step="1" inputmode="numeric" dir="ltr" [value]="line.count" [disabled]="!canEditMoney_()" [attr.aria-label]="'labour_count' | translatePipe" [attr.data-testid]="'labour-count-' + i" (input)="setCount(i, $any($event.target).value)" /></span>
+            @if (line.unit === 'hour') {
+              <!-- prettier-ignore -->
+              <span class="c-input-wrapper meter-input labour-row__num" appNumberBox><input type="number" min="0" max="240" step="0.5" inputmode="decimal" dir="ltr" [value]="line.hours ?? ''" [disabled]="!canEditMoney_()" [attr.aria-label]="'labour_hours' | translatePipe" [attr.data-testid]="'labour-hours-' + i" (input)="setHours(i, $any($event.target).value)" /></span>
+            }
+            <!-- prettier-ignore -->
+            <span class="c-input-wrapper meter-input labour-row__num" appNumberBox [appTooltip]="'labour_rate_copied_hint' | translatePipe"><input type="number" min="0" step="0.1" inputmode="decimal" dir="ltr" [value]="line.rate" [disabled]="!canEditMoney_()" [attr.aria-label]="(line.unit === 'hour' ? 'labour_unit_hour' : 'labour_unit_event') | translatePipe" [attr.data-testid]="'labour-rate-' + i" (input)="setRate(i, $any($event.target).value)" /></span>
+            <span class="labour-row__cost c-num" dir="ltr" [attr.data-testid]="'labour-line-cost-' + i">{{
+              labourLineCostText(line)
+            }}</span>
+            @if (labourHoursMissing(line)) {
+              <span class="partial-tag">{{ 'labour_hours_missing' | translatePipe }}</span>
+            }
+            <button
+              type="button"
+              class="c-icon-btn"
+              [disabled]="!canEditMoney_()"
+              [attr.aria-label]="'labour_line_remove' | translatePipe"
+              [appTooltip]="'labour_line_remove' | translatePipe"
+              [attr.data-testid]="'labour-remove-' + i"
+              (click)="removeLine(i)"
+            >
+              <lucide-icon name="trash-2" [size]="16"></lucide-icon>
+            </button>
+          </div>
+        }
+        @if (roles_().length === 0) {
+          <p class="meter-hint" data-testid="labour-no-roles">{{ 'labour_no_roles_hint' | translatePipe }}</p>
+        }
+        <div class="labour-actions">
+          <button
+            type="button"
+            class="c-btn-ghost"
+            data-testid="labour-add"
+            [disabled]="!canEditMoney_() || roles_().length === 0 || labourLines_().length >= 20"
+            [appDisabledWhy]="addLabourWhy_()"
+            (click)="addLabourLine()"
+          >
+            <lucide-icon name="plus" [size]="16"></lucide-icon>{{ 'labour_add_role' | translatePipe }}
+          </button>
+          <span class="labour-total">
+            <span class="fin-label">{{ 'labour_total' | translatePipe }}</span>
+            <span class="fin-value c-num" dir="ltr" data-testid="labour-total">{{ labourTotal_() }}</span>
+          </span>
+        </div>
+      </div>
 
       <div class="meter-field meter-field--chip">
         <button
@@ -181,6 +244,12 @@
         <span class="fin-value c-num" dir="ltr">{{ foodCost_() }}</span>
         <app-partial-cost-badge [missing]="plan().missing" placement="above"></app-partial-cost-badge>
       </div>
+      @if (labourTotalValue_() > 0) {
+        <div class="fin-metric" data-testid="meter-labour">
+          <span class="fin-label">{{ 'labour_total' | translatePipe }}</span>
+          <span class="fin-value c-num" dir="ltr">{{ labourTotal_() }}</span>
+        </div>
+      }
       <div class="fin-metric">
         <span class="fin-label">{{ 'menu_total_revenue' | translatePipe }}</span>
         <span class="fin-value c-num" dir="ltr">{{ revenue_() }}</span>
@@ -188,6 +257,16 @@
           <span class="partial-tag">{{ 'revenue_not_set' | translatePipe }}</span>
         }
       </div>
+      @if (vatRate_() > 0) {
+        <div class="fin-metric" data-testid="meter-net-revenue">
+          <span class="fin-label">{{ 'revenue_net_label' | translatePipe }}</span>
+          <span class="fin-value c-num" dir="ltr">{{ netRevenue_() }}</span>
+        </div>
+        <div class="fin-metric" data-testid="meter-vat">
+          <span class="fin-label">{{ vatLabel_() }}</span>
+          <span class="fin-value c-num" dir="ltr">{{ vatAmount_() }}</span>
+        </div>
+      }
       <div class="fin-metric">
         <span class="fin-label">{{ 'profit_per_guest' | translatePipe }}</span>
         <span class="fin-value c-num" dir="ltr" [class.fin-value--bad]="result_().profitPerGuest < 0">{{
@@ -222,7 +301,9 @@
         }
       </div>
       <div class="fin-metric">
-        <span class="fin-label">{{ 'min_price_per_guest' | translatePipe }}</span>
+        <span class="fin-label">{{
+          (vatRate_() > 0 ? 'min_price_per_guest_incl_vat' : 'min_price_per_guest') | translatePipe
+        }}</span>
         <span class="fin-value c-num" dir="ltr">{{ minPrice_() }}</span>
         @if (partial_()) {
           <span class="partial-tag">{{ 'partial_total' | translatePipe }}</span>

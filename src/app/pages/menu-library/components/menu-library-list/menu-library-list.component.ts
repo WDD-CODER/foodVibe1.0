@@ -1,4 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal, WritableSignal } from '@angular/core'
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, WritableSignal } from '@angular/core'
+import { LoggingService } from '@services/logging.service'
+import { PermissionService } from '@services/permission.service'
+import { KitchenStateService } from '@services/kitchen-state.service'
+import { ProductImportService, type PriceRise } from '@services/product-import.service'
+import { recipesUsingProducts } from 'src/app/core/utils/price-change.util'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 import { CommonModule } from '@angular/common'
 import { FormsModule } from '@angular/forms'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
@@ -11,6 +17,11 @@ import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 import { MenuEventDataService } from '@services/menu-event-data.service'
 import { MenuEvent } from '@models/menu-event.model'
+import type { EventTemplate } from '@models/event-template.model'
+import {
+  EventCopyDialogComponent,
+  type EventCopyMode
+} from 'src/app/shared/event-copy-dialog/event-copy-dialog.component'
 import { ConfirmModalService } from '@services/confirm-modal.service'
 import { UserService } from '@services/user.service'
 import { UserMsgService } from '@services/user-msg.service'
@@ -61,7 +72,9 @@ const StageFilterParam: ParamSerializer<string> = {
     RowActionsMenuComponent,
     ...COLUMN_CAROUSEL,
     RouterLink,
-    NewInquiryDialogComponent
+    NewInquiryDialogComponent,
+    EventCopyDialogComponent,
+    TooltipDirective
   ],
   templateUrl: './menu-library-list.component.html',
   styleUrl: './menu-library-list.component.scss',
@@ -88,6 +101,15 @@ export class MenuLibraryListComponent {
   private readonly requireAuthService = inject(RequireAuthService)
   private readonly translation = inject(TranslationService)
   private readonly modules = inject(ModuleService)
+  private readonly productImport_ = inject(ProductImportService)
+  private readonly kitchenState_ = inject(KitchenStateService)
+  private readonly permission_ = inject(PermissionService)
+  private readonly logging_ = inject(LoggingService)
+
+  /** Plan 828: only a user who may edit money sees the out-of-date marker (the rise lookup is owner/consultant only). */
+  private readonly canEditMoney_ = computed(() => this.permission_.can('editMoney', { type: 'menuEvents' }))
+  private readonly priceRises_ = signal<PriceRise[]>([])
+  private isRisesRequested_ = false
 
   /** Plan 765 (C-MODULE): the designs screen needs both modules; the header button shows only then. */
   protected readonly showDesigns_ = computed(() => this.modules.has('menu_design') && this.modules.has('events'))
@@ -103,7 +125,10 @@ export class MenuLibraryListComponent {
     sortBy: this.sortBy_,
     sortOrder: this.sortOrder_
   })
-  protected readonly cloningId_ = signal<string | null>(null)
+  /** Plan 832: the copy popup (duplicate, save as template, from template); closed while null. */
+  protected readonly copyMode_ = signal<EventCopyMode | null>(null)
+  protected readonly copySource_ = signal<MenuEvent | null>(null)
+  protected readonly isOwner_ = this.permission_.isOwner_
   protected readonly deletingId_ = signal<string | null>(null)
   protected readonly stageFilter_ = signal('active')
   /** The "פנייה חדשה" form is open while the URL carries `?new=inquiry` (the FAB action and the header button both set it). */
@@ -139,6 +164,48 @@ export class MenuLibraryListComponent {
     this.route.queryParamMap
       .pipe(takeUntilDestroyed())
       .subscribe((params) => this.isInquiryOpen_.set(params.get('new') === 'inquiry'))
+    effect(() => {
+      if (!this.canEditMoney_() || this.isRisesRequested_) return
+      this.isRisesRequested_ = true
+      this.productImport_
+        .getPriceRises(60)
+        .then((rises) => this.priceRises_.set(rises))
+        .catch((error: unknown) =>
+          this.logging_.warn('menu library: price-rise lookup failed, no rise marker', { error: String(error) })
+        )
+    })
+  }
+
+  /** Plan 828: the tooltip key of an active event whose stored figures are out of date; missing = no marker. */
+  private readonly staleKeys_ = computed(() => {
+    const keys = new Map<string, string>()
+    if (!this.canEditMoney_()) return keys
+    const rises = this.priceRises_()
+    const recipes = this.kitchenState_.recipes_()
+    for (const event of this.events_()) {
+      const pricing = event.pricing
+      if (!pricing || !isActiveStage(event.stage)) continue
+      if (pricing.grossRevenue === undefined) {
+        keys.set(event._id, 'event_price_stale_vat')
+        continue
+      }
+      const since = new Set(rises.filter((rise) => rise.at > pricing.computedAt).map((rise) => rise.productId))
+      if (since.size === 0) continue
+      const used = new Set(recipesUsingProducts(recipes, since).map((recipe) => recipe._id))
+      const hit = (event.sections ?? []).some((section) =>
+        (section.items ?? []).some((item) => used.has(item.recipeId))
+      )
+      if (hit) keys.set(event._id, 'event_price_stale_rise')
+    }
+    return keys
+  })
+
+  protected isPriceStale(event: MenuEvent): boolean {
+    return this.staleKeys_().has(event._id)
+  }
+
+  protected staleTipKey(event: MenuEvent): string {
+    return this.staleKeys_().get(event._id) ?? ''
   }
 
   protected readonly events_ = this.menuEventData.allMenuEvents_
@@ -287,14 +354,34 @@ export class MenuLibraryListComponent {
     this.router.navigate(['/menu-intelligence', event._id])
   }
 
-  protected async onClone(event: MenuEvent): Promise<void> {
-    this.cloningId_.set(event._id)
-    try {
-      const cloned = await this.menuEventData.cloneMenuEventAsNew(event._id)
-      this.router.navigate(['/menu-intelligence', cloned._id])
-    } finally {
-      this.cloningId_.set(null)
-    }
+  /** Plan 832: the duplicate icon asks which client the copy is for. */
+  protected onClone(event: MenuEvent): void {
+    this.openCopy('duplicate', event)
+  }
+
+  protected onSaveTemplate(event: MenuEvent): void {
+    this.openCopy('save_template', event)
+  }
+
+  protected onFromTemplate(): void {
+    this.openCopy('from_template', null)
+  }
+
+  private openCopy(mode: EventCopyMode, source: MenuEvent | null): void {
+    if (!this.requireAuthService.requireAuth()) return
+    this.copySource_.set(source)
+    this.copyMode_.set(mode)
+  }
+
+  protected closeCopy(): void {
+    this.copyMode_.set(null)
+    this.copySource_.set(null)
+  }
+
+  protected onCopyDone(result: MenuEvent | EventTemplate): void {
+    const mode = this.copyMode_()
+    this.closeCopy()
+    if (mode !== 'save_template') void this.router.navigate(['/menu-intelligence', result._id])
   }
 
   protected async onDelete(event: MenuEvent): Promise<void> {
@@ -320,7 +407,7 @@ export class MenuLibraryListComponent {
 
   /** Revenue as the pricing meter showed it on the last save ("—" when there is none). */
   protected getTotalSalePriceDisplay(event: MenuEvent): string {
-    const revenue = event.pricing?.revenue ?? 0
+    const revenue = event.pricing?.grossRevenue ?? event.pricing?.revenue ?? 0
     return revenue > 0 ? formatMoney(revenue) : '—'
   }
 

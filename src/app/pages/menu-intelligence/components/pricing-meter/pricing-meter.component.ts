@@ -1,9 +1,11 @@
 import { ScrollIndicatorsDirective } from 'src/app/core/directives/scroll-indicators.directive'
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core'
 import { NgTemplateOutlet } from '@angular/common'
-import { ReactiveFormsModule } from '@angular/forms'
+import { FormsModule, ReactiveFormsModule } from '@angular/forms'
 import { LucideAngularModule } from 'lucide-angular'
-import type { MenuEvent } from '@models/menu-event.model'
+import type { LabourLine, MenuEvent } from '@models/menu-event.model'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
+import { CustomSelectComponent } from 'src/app/shared/custom-select/custom-select.component'
 import { BusinessService } from '@services/business.service'
 import { PermissionService } from '@services/permission.service'
 import { TranslationService } from '@services/translation.service'
@@ -12,7 +14,13 @@ import { PartialCostBadgeComponent } from 'src/app/shared/partial-cost-badge/par
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 import type { EventPlan } from '../../../../core/engine/event-plan.types'
-import { computeEventPricing, DEFAULT_PRICING_SETTINGS, toPricingEvent } from '../../../../core/engine/event-pricing'
+import {
+  computeEventPricing,
+  DEFAULT_PRICING_SETTINGS,
+  labourLineCost,
+  labourTotal,
+  toPricingEvent
+} from '../../../../core/engine/event-pricing'
 import { formatMoney, formatPct1 } from '../../../../core/engine/rounding'
 import type { MoneyForm } from '../../menu-money-form.util'
 import { MenuPortionsService } from '../../services/menu-portions.service'
@@ -34,6 +42,9 @@ import { NumberBoxDirective } from '@directives/number-box.directive'
     SelectOnFocusDirective,
     NgTemplateOutlet,
     ReactiveFormsModule,
+    FormsModule,
+    TooltipDirective,
+    CustomSelectComponent,
     LucideAngularModule,
     TranslatePipe,
     DisabledWhyDirective,
@@ -89,6 +100,18 @@ export class PricingMeterComponent {
       this.business_.business_()?.settings ?? DEFAULT_PRICING_SETTINGS
     )
   )
+  /** Plan 830: the staff lines of the live form (the event input follows the form). */
+  readonly labourLines_ = computed<LabourLine[]>(() => this.event().labour ?? [])
+  readonly labourTotalValue_ = computed(() => labourTotal(this.labourLines_()))
+  readonly labourTotal_ = computed(() => formatMoney(this.labourTotalValue_()))
+  /** The business roles (name, rate, unit) the picker offers. */
+  readonly roles_ = computed(() => this.business_.business_()?.settings?.labourRates ?? [])
+  readonly addLabourWhy_ = computed<string | null>(() => {
+    if (!this.canEditMoney_()) return this.translation_.translate('money_locked_hint')
+    if (this.roles_().length === 0) return this.translation_.translate('labour_add_why_no_roles')
+    if (this.labourLines_().length >= 20) return null
+    return null
+  })
   readonly hasProfitPct_ = computed(() => this.result_().profitPct !== null)
   readonly partial_ = computed(() => this.result_().partial)
   /** Revenue is 0 for lack of prices (no dish price, no price per guest) while guests are set. */
@@ -116,7 +139,14 @@ export class PricingMeterComponent {
   })
   readonly minPrice_ = computed(() => formatMoney(this.result_().minPricePerGuest))
   readonly foodCost_ = computed(() => formatMoney(this.result_().foodCost))
-  readonly revenue_ = computed(() => formatMoney(this.result_().revenue))
+  /** What the client pays (including VAT) — the income metric keeps its old label. */
+  readonly revenue_ = computed(() => formatMoney(this.result_().grossRevenue))
+  readonly vatRate_ = computed(() => this.result_().vatRatePct)
+  readonly netRevenue_ = computed(() => formatMoney(this.result_().revenue))
+  readonly vatAmount_ = computed(() => formatMoney(this.result_().vatAmount))
+  readonly vatLabel_ = computed(() =>
+    this.translation_.translate('vat_amount_label').replace('{{rate}}', String(this.vatRate_()))
+  )
   readonly shortLabel_ = computed(() =>
     this.translation_.translate('short_per_guest').replace('{{amount}}', formatMoney(this.result_().shortfallPerGuest))
   )
@@ -135,6 +165,90 @@ export class PricingMeterComponent {
   }
 
   // 6. UI HANDLERS
+  /** Plan 830: picker options for one line: the business roles, plus the line's own role when it left the list. */
+  labourRoleOptions(line: LabourLine): { value: string; label: string }[] {
+    const options = this.roles_().map((role) => ({ value: role.key, label: role.name }))
+    return options.some((o) => o.value === line.roleKey)
+      ? options
+      : [...options, { value: line.roleKey, label: line.roleName }]
+  }
+
+  labourLineCostText(line: LabourLine): string {
+    return formatMoney(labourLineCost(line))
+  }
+
+  labourHoursMissing(line: LabourLine): boolean {
+    return line.unit === 'hour' && !(line.hours && line.hours > 0)
+  }
+
+  addLabourLine(): void {
+    const role = this.roles_()[0]
+    if (!role || !this.canEditMoney_() || this.labourLines_().length >= 20) return
+    const line: LabourLine = {
+      roleKey: role.key,
+      roleName: role.name,
+      count: 1,
+      ...(role.unit === 'hour' && { hours: 1 }),
+      rate: role.rate,
+      unit: role.unit
+    }
+    this.writeLabour([...this.labourLines_(), line])
+  }
+
+  /** Copies the role's name, rate and unit; an event role drops the hours, an hour role starts with 1. */
+  pickRole(index: number, key: string): void {
+    const role = this.roles_().find((r) => r.key === key)
+    if (!role) return
+    this.patchLabour(index, (line) => {
+      const { hours, ...rest } = line
+      return {
+        ...rest,
+        roleKey: role.key,
+        roleName: role.name,
+        rate: role.rate,
+        unit: role.unit,
+        ...(role.unit === 'hour' && { hours: hours ?? 1 })
+      }
+    })
+  }
+
+  /** A value that is not a whole number from 1 to 500 keeps the old one. */
+  setCount(index: number, raw: string): void {
+    const value = Number(raw)
+    if (raw.trim() === '' || !Number.isInteger(value) || value < 1 || value > 500) return
+    this.patchLabour(index, (line) => ({ ...line, count: value }))
+  }
+
+  /** A value that is not a number from 0 to 240 keeps the old one. */
+  setHours(index: number, raw: string): void {
+    const value = Number(raw)
+    if (raw.trim() === '' || !Number.isFinite(value) || value < 0 || value > 240) return
+    this.patchLabour(index, (line) => ({ ...line, hours: value }))
+  }
+
+  /** A value that is not a number from 0 keeps the old one. */
+  setRate(index: number, raw: string): void {
+    const value = Number(raw)
+    if (raw.trim() === '' || !Number.isFinite(value) || value < 0 || value > 100000) return
+    this.patchLabour(index, (line) => ({ ...line, rate: value }))
+  }
+
+  removeLine(index: number): void {
+    if (!this.canEditMoney_()) return
+    this.writeLabour(this.labourLines_().filter((_, i) => i !== index))
+  }
+
+  private patchLabour(index: number, change: (line: LabourLine) => LabourLine): void {
+    if (!this.canEditMoney_()) return
+    this.writeLabour(this.labourLines_().map((line, i) => (i === index ? change(line) : line)))
+  }
+
+  private writeLabour(next: LabourLine[]): void {
+    const control = this.moneyForm().controls.labour
+    control.setValue(next)
+    control.markAsDirty()
+  }
+
   toggleTargets(): void {
     this.isTargetsOpened_.update((open) => !open)
   }

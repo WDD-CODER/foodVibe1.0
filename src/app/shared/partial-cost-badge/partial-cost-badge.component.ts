@@ -51,7 +51,12 @@ interface MissingRow {
   displayName: string
 }
 
-const ROW_ICONS: Record<MissingItem['kind'], string> = { deleted: 'circle-x', unlinked: 'link', unpriced: 'tag' }
+const ROW_ICONS: Record<MissingItem['kind'], string> = {
+  deleted: 'circle-x',
+  unlinked: 'link',
+  unpriced: 'tag',
+  unit: 'scale'
+}
 
 /**
  * Plan 444 — the one "חלקי" badge. Shows nothing when `missing` is empty; otherwise an amber chip that opens
@@ -128,7 +133,7 @@ export class PartialCostBadgeComponent {
       const rawId = !item.name || item.name === item.productId || recipeIds.includes(item.name)
       const product = item.kind === 'unpriced' && item.productId ? (productsById.get(item.productId) ?? null) : null
       return {
-        key: `${item.kind}|${item.productId ?? item.name}`,
+        key: `${item.kind}|${item.productId ?? item.name}|${item.unit ?? ''}`,
         item,
         recipeNames,
         product,

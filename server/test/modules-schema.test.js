@@ -34,8 +34,8 @@ describe('modulesOf / hasModule / MODULE_OF_TYPE', () => {
     expect(S.hasModule({ modules: ['consultant_diag'] }, 'consultant_diag')).toBe(true)
   })
 
-  it('MODULE_OF_TYPE has exactly the thirteen types of the C-MODULES and C-REGISTRY-R tables', () => {
-    expect(Object.keys(S.MODULE_OF_TYPE).sort()).toEqual(['bookings', 'clients', 'dishSalesAliases', 'dishSalesMonths', 'floorPlans', 'frontDeskProfiles', 'knowledgeItems', 'menuDesigns', 'menuDishes', 'menuEvents', 'requests', 'venues', 'waitlistEntries'])
+  it('MODULE_OF_TYPE has exactly the fourteen types of the C-MODULES and C-REGISTRY-R tables', () => {
+    expect(Object.keys(S.MODULE_OF_TYPE).sort()).toEqual(['bookings', 'clients', 'dishSalesAliases', 'dishSalesMonths', 'eventTemplates', 'floorPlans', 'frontDeskProfiles', 'knowledgeItems', 'menuDesigns', 'menuDishes', 'menuEvents', 'requests', 'venues', 'waitlistEntries'])
     expect(S.MODULE_OF_TYPE.clients).toEqual(['events', 'frontdesk'])
   })
 

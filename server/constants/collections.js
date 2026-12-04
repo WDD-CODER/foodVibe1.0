@@ -31,6 +31,8 @@ const COLLECTIONS = [
   { name: 'equipment',           userData: true,  cloneable: true,  backup: true,  searchable: false, softDelete: true },
   { name: 'venues',           userData: true,  cloneable: true,  backup: true,  searchable: false, softDelete: true },
   { name: 'menuEvents',          userData: true,  cloneable: true,  backup: true,  searchable: false, softDelete: true },
+  // Plan 832: a saved menu an owner starts new events from; owner-only write, no clone, hard delete.
+  { name: 'eventTemplates',          userData: true,  cloneable: false, backup: true,  searchable: false, softDelete: false },
   // Plan 764 (C-DESIGN): the stored looks of a business's menus; not cloneable (no _masterId), soft delete (Trash).
   { name: 'menuDesigns',              userData: true,  cloneable: false, backup: true,  searchable: false, softDelete: true },
   { name: 'VERSION_HISTORY',          userData: true,  cloneable: false, backup: true,  searchable: false },
@@ -87,6 +89,7 @@ const COLLECTIONS = [
   { name: 'messages',                 userData: false, cloneable: false, backup: false, searchable: false, softDelete: false }, // C-CONV, plan 675
   { name: 'tableHolds',               userData: false, cloneable: false, backup: false, searchable: false, softDelete: false }, // C-HOLD, INV-7, plan 667
   { name: 'assistantRuns',            userData: false, cloneable: false, backup: false, searchable: false, softDelete: false }, // C-RUNS, plan 752: server-only; read through routes/assistant-runs.js
+  { name: 'eventQuotes',             userData: false, cloneable: false, backup: false, searchable: false, softDelete: false }, // plan 829: client price quotes, written only by routes/event-quotes.js
   // Plan 760: platform-wide settings, no businessId. One document so far (`assistant-engine`), written by the platform admin only.
   { name: 'platformSettings',         userData: false, cloneable: false, backup: false, searchable: false, softDelete: false },
 ]

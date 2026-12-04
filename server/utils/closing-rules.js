@@ -67,7 +67,7 @@ function syncClosingPlanned(closing, snapshot) {
 
 /**
  * What an incoming closing changes against the stored one.
- * `money`: an amount, a row added or removed, a row's planned amount or name; `arrival`: arrived, invoice, photos.
+ * `money`: an amount, a row added or removed, a row's planned amount or name, or a purchase added, changed or removed; `arrival`: arrived, invoice, photos.
  * @returns {{ ok: true, money: boolean, arrival: boolean } | { ok: false, error: string }}
  */
 function diffClosing(stored, incoming) {
@@ -75,6 +75,9 @@ function diffClosing(stored, incoming) {
   if (!Array.isArray(rows)) return { ok: false, error: 'BAD_CLOSING' }
   const keys = rows.map(rowKey)
   if (new Set(keys).size !== keys.length) return { ok: false, error: 'DUPLICATE_SUPPLIER' }
+
+  const purchaseIds = (incoming.purchases ?? []).map(p => p?._id)
+  if (new Set(purchaseIds).size !== purchaseIds.length) return { ok: false, error: 'DUPLICATE_PURCHASE' }
 
   const before = new Map(stored.suppliers.map(r => [rowKey(r), r]))
   let money = keys.length !== before.size || keys.some(k => !before.has(k))
@@ -86,9 +89,10 @@ function diffClosing(stored, incoming) {
     if (row.arrived !== old.arrived || row.hasInvoice !== old.hasInvoice) arrival = true
     if (JSON.stringify(row.photos ?? []) !== JSON.stringify(old.photos ?? [])) arrival = true
   }
-  for (const field of ['actualExtraCosts', 'actualRevenue']) {
+  for (const field of ['actualExtraCosts', 'actualLabourCosts', 'actualRevenue']) {
     if ((incoming[field] ?? null) !== (stored[field] ?? null)) money = true
   }
+  if (JSON.stringify(incoming.purchases ?? []) !== JSON.stringify(stored.purchases ?? [])) money = true
   return { ok: true, money, arrival }
 }
 

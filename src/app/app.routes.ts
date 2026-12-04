@@ -109,6 +109,12 @@ export const routes: Routes = [
         canDeactivate: [pendingChangesGuard],
       },
       {
+        path: 'quality',
+        loadComponent: () => import('./pages/inventory/components/data-quality/data-quality.component').then(m => m.DataQualityComponent),
+        canActivate: [authGuard],
+        resolve: { kitchenDataLoaded: kitchenDataEnsureLoadedResolver },
+      },
+      {
         path: 'count',
         loadComponent: () => import('./pages/inventory/components/stock-count/stock-count.component').then(m => m.StockCountComponent),
         canActivate: [authGuard],
@@ -250,6 +256,12 @@ export const routes: Routes = [
       kitchenDataLoaded: kitchenDataEnsureLoadedResolver,
       clientsLoaded: clientsEnsureLoadedResolver,
     },
+  },
+  {
+    path: 'events-calendar',
+    canActivate: [authGuard, moduleGuard(['events'])],
+    loadComponent: () => import('@pages/events-calendar/events-calendar.page').then(m => m.EventsCalendarPage),
+    resolve: { menuEventsLoaded: menuEventsEnsureLoadedResolver },
   },
   {
     path: 'menu-intelligence',

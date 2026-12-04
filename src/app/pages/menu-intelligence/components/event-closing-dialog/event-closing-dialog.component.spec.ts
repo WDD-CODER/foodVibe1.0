@@ -165,6 +165,25 @@ describe('EventClosingDialogComponent', () => {
     expect(footer).toContain('-1.0%')
   })
 
+  it('plan 830: shows the planned labour and saves a typed actual labour, which moves the profit', async () => {
+    await setup({ ...base, planSnapshot: { ...snapshot, labourCost: 500, plannedProfit: 5500, plannedProfitPct: 55 } })
+    expect(el.querySelector('[data-testid="closing-planned-labour"]')!.textContent).toContain('₪500.00')
+    const box = el.querySelector<HTMLInputElement>('[data-testid="closing-labour"]')!
+    expect(box.value).toBe('500')
+    type(box, '900')
+    await fixture.whenStable()
+    const sent = pipeline.saveClosing.calls.mostRecent().args[1] as EventClosing
+    expect(sent.actualLabourCosts).toBe(900)
+    type(box, '')
+    await fixture.whenStable()
+    expect((pipeline.saveClosing.calls.mostRecent().args[1] as EventClosing).actualLabourCosts).toBeUndefined()
+  })
+
+  it('plan 830: an old snapshot without labourCost shows 0 planned labour', async () => {
+    await setup()
+    expect(el.querySelector('[data-testid="closing-planned-labour"]')!.textContent).toContain('₪0.00')
+  })
+
   it('saves the typed amount through the pipeline, keeping the other rows', async () => {
     await setup()
     type(paid(0), '1150')
@@ -355,6 +374,104 @@ describe('EventClosingDialogComponent', () => {
     await fixture.whenStable()
     expect(confirmOpen).toHaveBeenCalledWith('closing_refresh_confirm', jasmine.anything())
     expect(pipeline.refreshPlan).toHaveBeenCalledWith('e1', snapshot)
+  })
+
+  describe('additional purchases (plan 831)', () => {
+    const purchase = (id: string, amount = 250) => ({ _id: id, store: 'שוק ' + id, amount, photos: [] as string[] })
+    const typeInto = (selector: string, value: string): void => {
+      const input = el.querySelector<HTMLInputElement>(selector)!
+      input.value = value
+      input.dispatchEvent(new Event('input'))
+      fixture.detectChanges()
+    }
+    const addButton = () => el.querySelector<HTMLButtonElement>('.purchase-form-actions .c-btn-primary')!
+    const withPurchases = (...list: ReturnType<typeof purchase>[]): MenuEvent => ({
+      ...base,
+      closing: { suppliers: [], purchases: list }
+    })
+
+    it('is hidden when the caller may not change money', async () => {
+      allowed['editMoney'] = false
+      await setup(withPurchases(purchase('p1')))
+      expect(el.querySelector('.purchases')).toBeNull()
+    })
+
+    it('the add form saves a purchase with the typed store and amount', async () => {
+      await setup()
+      button('closing_add_purchase')!.click()
+      fixture.detectChanges()
+      typeInto('#pnew-store', 'שוק הכרמל')
+      typeInto('#pnew-amount', '250')
+      addButton().click()
+      await fixture.whenStable()
+      const sent = pipeline.saveClosing.calls.mostRecent().args[1] as EventClosing
+      expect(sent.purchases?.length).toBe(1)
+      expect(sent.purchases![0]).toEqual(
+        jasmine.objectContaining({ store: 'שוק הכרמל', amount: 250, photos: [], _id: jasmine.any(String) })
+      )
+    })
+
+    it('"הוסף" stays disabled while the store is empty', async () => {
+      await setup()
+      button('closing_add_purchase')!.click()
+      fixture.detectChanges()
+      typeInto('#pnew-amount', '250')
+      expect(addButton().getAttribute('aria-disabled')).toBe('true')
+      addButton().click()
+      expect(pipeline.saveClosing).not.toHaveBeenCalled()
+      typeInto('#pnew-store', 'שוק')
+      expect(addButton().getAttribute('aria-disabled')).toBeNull()
+    })
+
+    it('an invalid amount typed in a row is ignored', async () => {
+      await setup(withPurchases(purchase('p1')))
+      type(el.querySelector<HTMLInputElement>('#pamount-p1')!, '-5')
+      await fixture.whenStable()
+      expect(pipeline.saveClosing).not.toHaveBeenCalled()
+    })
+
+    it('removing a purchase shows the undo message and the undo restores it at the same index', async () => {
+      await setup(withPurchases(purchase('p1'), purchase('p2'), purchase('p3')))
+      el.querySelectorAll<HTMLButtonElement>('.purchase-row .c-icon-btn.danger')[1].click()
+      await fixture.whenStable()
+      const sent = pipeline.saveClosing.calls.mostRecent().args[1] as EventClosing
+      expect(sent.purchases!.map((p) => p._id)).toEqual(['p1', 'p3'])
+      store.set([{ ...base, closing: sent }])
+      fixture.detectChanges()
+      const userMsg = TestBed.inject(UserMsgService) as jasmine.SpyObj<UserMsgService>
+      expect(userMsg.onLineRemoved).toHaveBeenCalled()
+      const restore = userMsg.onLineRemoved.calls.mostRecent().args[1] as () => void
+      pipeline.saveClosing.calls.reset()
+      restore()
+      await fixture.whenStable()
+      const back = pipeline.saveClosing.calls.mostRecent().args[1] as EventClosing
+      expect(back.purchases!.map((p) => p._id)).toEqual(['p1', 'p2', 'p3'])
+    })
+
+    it('a finished event shows no add or remove control', async () => {
+      await setup({ ...withPurchases(purchase('p1')), stage: 'finished' })
+      expect(el.querySelector('.purchase-row')).toBeTruthy()
+      expect(el.querySelector('.purchase-row .c-icon-btn.danger')).toBeNull()
+      expect(button('closing_add_purchase')).toBeUndefined()
+    })
+
+    it('the footer profit drops by the purchase amount', async () => {
+      await setup()
+      expect(el.querySelector('.closing-footer')!.textContent).toContain('₪6,000.00')
+      const suppliers = snapshot.suppliers.map((s) => ({
+        supplierId: s.supplierId,
+        name: s.name,
+        planned: s.plannedCost,
+        arrived: false,
+        hasInvoice: false,
+        photos: []
+      }))
+      store.set([{ ...base, closing: { suppliers, purchases: [purchase('p1', 250)] } }])
+      fixture.detectChanges()
+      const footer = el.querySelector('.closing-footer')!.textContent!
+      expect(footer).toContain('₪5,750.00')
+      expect(el.querySelector('[data-testid="purchases-total"]')!.textContent).toContain('₪250.00')
+    })
   })
 
   it('Escape and the close button emit closed', async () => {

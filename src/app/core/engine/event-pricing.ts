@@ -1,11 +1,14 @@
-import type { MenuEvent } from '@models/menu-event.model'
+import type { LabourLine, MenuEvent } from '@models/menu-event.model'
 import type { EventPlan } from './event-plan.types'
+import { BUSINESS_SETTINGS_DEFAULTS } from '@schemas/entities'
 
 /** Contract C-PRICING (plan 445): the only place profit, profit %, minimum price and safety margin are computed. Its monthly counterpart is `month-plan.ts` (plan 728): a month's profit, prime cost and break-even are computed there, never here or in a component. */
 export interface PricingEvent {
   guestCount: number
   pricePerGuest?: number
   extraCosts?: { amount: number; note?: string }
+  /** Plan 830: staff by role */
+  labour?: LabourLine[]
   targetsOverride?: { profitTargetPct?: number; safetyMarginPct?: number }
   items: { sellPrice?: number; portions: number }[]
 }
@@ -13,13 +16,30 @@ export interface PricingEvent {
 export interface PricingSettings {
   profitTargetPct: number
   safetyMarginPct: number
+  /** Plan 828: the business VAT rate; missing = the business default. */
+  vatRatePct?: number
+  /** Plan 828: `patur` = no VAT. */
+  dealerType?: string
+}
+
+/** Plan 828: the VAT rate the engine applies: 0 for an exempt dealer, else the business rate (default when none stored). */
+export function vatRateOf(settings: Pick<PricingSettings, 'vatRatePct' | 'dealerType'>): number {
+  if (settings.dealerType === 'patur') return 0
+  return settings.vatRatePct ?? BUSINESS_SETTINGS_DEFAULTS.vatRatePct
 }
 
 export interface EventPricing {
   foodCost: number
   extraCost: number
+  /** Plan 830: the staff total (inside totalCost) */
+  labourCost: number
   totalCost: number
+  /** Income WITHOUT VAT. */
   revenue: number
+  /** What the client pays (including VAT). */
+  grossRevenue: number
+  vatAmount: number
+  vatRatePct: number
   revenueIsComputed: boolean
   /** The effective price per guest (typed, or revenue ÷ guests when computed). */
   pricePerGuest: number
@@ -37,6 +57,7 @@ export interface EventPricing {
 export interface PricingCache {
   foodCost: number
   revenue: number
+  grossRevenue: number
   profit: number
   profitPct: number | null
   partial: boolean
@@ -48,7 +69,7 @@ export const DEFAULT_PRICING_SETTINGS: PricingSettings = { profitTargetPct: 25, 
 
 /** Maps every item by key `${section._id}|${itemIndex}` to its sell price and portions. */
 export function toPricingEvent(
-  event: Pick<MenuEvent, 'guestCount' | 'sections' | 'pricePerGuest' | 'extraCosts' | 'targetsOverride'>,
+  event: Pick<MenuEvent, 'guestCount' | 'sections' | 'pricePerGuest' | 'extraCosts' | 'labour' | 'targetsOverride'>,
   portionsByItem: Map<string, { portions: number }>
 ): PricingEvent {
   const items: PricingEvent['items'] = []
@@ -61,9 +82,21 @@ export function toPricingEvent(
     guestCount: event.guestCount ?? 0,
     ...(event.pricePerGuest != null && { pricePerGuest: event.pricePerGuest }),
     ...(event.extraCosts && { extraCosts: event.extraCosts }),
+    ...(event.labour && { labour: event.labour }),
     ...(event.targetsOverride && { targetsOverride: event.targetsOverride }),
     items
   }
+}
+
+/** Plan 830: one staff line's cost. Per hour: count × hours × rate (no hours = 0); per event: count × rate. */
+export function labourLineCost(line: Pick<LabourLine, 'count' | 'hours' | 'rate' | 'unit'>): number {
+  return line.unit === 'hour' ? line.count * (line.hours ?? 0) * line.rate : line.count * line.rate
+}
+
+export function labourTotal(
+  lines: readonly Pick<LabourLine, 'count' | 'hours' | 'rate' | 'unit'>[] | undefined
+): number {
+  return (lines ?? []).reduce((sum, line) => sum + labourLineCost(line), 0)
 }
 
 /** Pure: no rounding inside (display goes through `formatMoney` / `formatPct1`). Never changes its inputs. */
@@ -75,23 +108,30 @@ export function computeEventPricing(
   const guests = event.guestCount > 0 ? event.guestCount : 0
   const foodCost = plan.eventFoodCost
   const extraCost = event.extraCosts?.amount ?? 0
-  const totalCost = foodCost + extraCost
+  const labourCost = labourTotal(event.labour)
+  const totalCost = foodCost + extraCost + labourCost
   const revenueIsComputed = event.pricePerGuest == null
-  const revenue = revenueIsComputed
+  const grossRevenue = revenueIsComputed
     ? event.items.reduce((sum, item) => sum + (item.sellPrice ?? 0) * item.portions, 0)
     : (event.pricePerGuest as number) * guests
-  const pricePerGuest = guests > 0 ? revenue / guests : 0
+  const vatRatePct = vatRateOf(settings)
+  const revenue = grossRevenue / (1 + vatRatePct / 100)
+  const pricePerGuest = guests > 0 ? grossRevenue / guests : 0
   const profit = revenue - totalCost
   const profitPct = revenue > 0 ? (profit / revenue) * 100 : null
   const target = event.targetsOverride?.profitTargetPct ?? settings.profitTargetPct
   const margin = event.targetsOverride?.safetyMarginPct ?? settings.safetyMarginPct
-  const minPricePerGuest = guests > 0 ? totalCost / (1 - target / 100) / guests : 0
+  const minPricePerGuest = guests > 0 ? (totalCost / (1 - target / 100) / guests) * (1 + vatRatePct / 100) : 0
   const meetsTarget = profitPct !== null && profitPct >= target
   return {
     foodCost,
     extraCost,
+    labourCost,
     totalCost,
     revenue,
+    grossRevenue,
+    vatAmount: grossRevenue - revenue,
+    vatRatePct,
     revenueIsComputed,
     pricePerGuest,
     profit,
@@ -109,6 +149,7 @@ export function toPricingCache(result: EventPricing, now: number): PricingCache 
   return {
     foodCost: result.foodCost,
     revenue: result.revenue,
+    grossRevenue: result.grossRevenue,
     profit: result.profit,
     profitPct: result.profitPct,
     partial: result.partial,

@@ -1,5 +1,7 @@
 import { Injectable, inject } from '@angular/core'
 import { netPriceOf } from '@schemas/dish-analysis/net-price'
+import { MONTH_TARGET_DEFAULTS } from '@schemas/month/month-rules'
+import { dishPrice } from '../engine/month-plan'
 import { BusinessService } from './business.service'
 import { KitchenStateService } from './kitchen-state.service'
 import { RecipeCostService } from './recipe-cost.service'
@@ -79,5 +81,41 @@ export class MenuDishCostService {
     const cost = this.costOf(dish)
     if (net == null || cost.state !== 'costed' || cost.costPerPortion == null) return null
     return Math.round((net - cost.costPerPortion) * 100) / 100
+  }
+
+  /** The business food-cost target (% of the net price): the month food target, else the starter default. */
+  foodTargetPct(): number {
+    return this.business_()?.settings?.monthTargets?.foodPct ?? MONTH_TARGET_DEFAULTS.foodPct
+  }
+
+  /** Cost per portion as a % of the net price; null unless the dish is fully costed and has a price. */
+  foodCostPct(dish: MenuDish): number | null {
+    const net = this.netPrice(dish)
+    const cost = this.costOf(dish)
+    if (net == null || net <= 0 || cost.state !== 'costed' || cost.costPerPortion == null) return null
+    return (cost.costPerPortion / net) * 100
+  }
+
+  /** True when the food cost is strictly above the target (equal is not over). */
+  isOverTarget(dish: MenuDish): boolean {
+    const pct = this.foodCostPct(dish)
+    return pct != null && pct > this.foodTargetPct()
+  }
+
+  /** The menu price (with VAT) that keeps the target and how much to raise by; null when the price already holds it. */
+  suggestedPrice(dish: MenuDish): { price: number; raiseBy: number } | null {
+    if (dish.priceWithVat == null) return null
+    const cost = this.costOf(dish)
+    if (cost.state !== 'costed' || cost.costPerPortion == null) return null
+    const settings = this.business_()?.settings
+    const result = dishPrice(
+      cost.costPerPortion,
+      this.foodTargetPct(),
+      settings?.vatRatePct ?? DEFAULT_VAT_RATE_PCT,
+      settings?.dealerType ?? 'murshe'
+    )
+    if (!result) return null
+    const raiseBy = Math.round((result.gross - dish.priceWithVat) * 100) / 100
+    return raiseBy > 0 ? { price: result.gross, raiseBy } : null
   }
 }

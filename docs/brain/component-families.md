@@ -100,6 +100,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Stacking: `[zIndex]` takes a `--z-*` token (`src/styles.scss`, plan 538); `[topLayer]` puts a popup in the browser top layer (the confirm popup uses both, so a question is always in front).
 - Always centred (plan 720): no bottom sheet at any width — the shell has no `sheet` input. Height: never taller than the window (`--modal-max-block`: `dvh`, safe areas, keyboard). Put the content as title → `.c-modal-body` → `.c-modal-actions` straight inside the shell; the body scrolls and the title and actions stay. Content without a `.c-modal-body` makes the whole card scroll. A card that sizes itself through `cardClass` keeps `max-block-size` ≤ `var(--modal-max-block)` and a scrolling part. Guard: `scripts/lib/modal-guard.mjs` (`bottom-sheet`, `top-sheet`, `sheet-binding`, `modal-no-scroll`), run by `scripts/test/style-720.test.mjs`.
 - Defaults (on, the Human, 2026-11-26): `modal-centered` and `modal-scrollable` in `_shared/product-defaults.md`. The old bottom-sheet rules (`.m-sheet`, `.m-sheet-card`, `.inline-edit-panel.as-modal`) were removed from `src/styles.scss` by plan 757; the guard has no allow entry for them.
+- Plan 832: `src/app/shared/event-copy-dialog/` · `app-event-copy-dialog` (input `mode`: `duplicate` | `save_template` | `from_template`, input `source`; outputs `done`, `cancelled`) is one more user: duplicate an event clean, save it as a template, start an event from a template. The copy rule lives in `src/app/core/utils/event-copy.util.ts`; templates are the `eventTemplates` collection (`EventTemplateDataService`, owner-only write).
 - Plan 790: the auth modal's body swaps to a forgot-password form (`isForgot_`) inside the same shell; no new popup.
 - Plan 840: `src/app/core/components/support-modal/` · `app-support-modal` — the "report a problem" dialog (send tab, and the platform admin's reports tab) inside the shell, opened from the header.
 - Users (15): auth, confirm, global-specific, restore-choice, add-equipment, add-item, quick-add-product,
@@ -279,6 +280,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Status: stable (MVP)
 - Use: `src/app/shared/partial-cost-badge/` · `app-partial-cost-badge`. Placed beside its chip at every width (plan 721).
 - When: a cost is shown that may be missing prices.
+- Plan 827: `app-partial-cost-badge` shows one more kind, unrecognised unit (Badge change, no second badge).
 - Known copies: none.
 
 ### month-figures — a month's plan versus actual figures
@@ -385,6 +387,14 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Inputs `purpose`, `placeholderKey`, `sendLabelKey`, `busyLabelKey`, `busy`, `disabled`, `[(text)]`; output `send` = `{ text, source: 'voice' | 'text', fileId: string | null }` (`'voice'` when the text is the transcript of a recording, with the id the transcribe route returned; `'text'` when pasted or typed). Stops at 180 seconds; typed fallback when the browser cannot record.
 - Known copies: none; first user `logistics-note-draft`.
 
+### event-calendar — month and week grid of events by date
+
+- Status: stable — plan 833
+- Use: `src/app/pages/events-calendar/event-calendar.util.ts` — pure functions that build a month or week grid of ISO days and find days holding two events; user: `src/app/pages/events-calendar/events-calendar.page.ts`.
+- Pieces: event-calendar.util.ts.
+- When: a page shows events laid out by day.
+- Known copies: none.
+
 ## Logic families
 
 ### entity-data-service — load and save one entity type
@@ -420,6 +430,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Plan 579: kind `logisticsSection` (a business's own sections); `logisticsItem` gains `removedAt` (removed from that date, older events keep it) and `foldedAt` (server-written when promoted: the business's own copy is kept, not deleted, so it still dates the question). `LogisticsItemRegistryService` adds `allItems_`, `hiddenAt_`, `defaultItems_`, `sections_`, `sectionLabel()` and `forEvent()` (the date rule); `items_` is the live list.
 - Plan 622: `visibleLogisticsItems` in `shared/schemas/logistics/visible-items.ts` is the one date and environment rule for which logistics questions an event sees; the server's notes-to-checklist draft and the browser both call it.
 - Plan 623: LogisticsItemRegistryService.forEvent calling visibleLogisticsItems in `shared/schemas/logistics/visible-items.ts`, the one rule the server uses too.
+- Plan 827: `isUnitRecognised` in `shared/schemas/units/to-base.ts` is the one rule for whether a unit is known; browser and server share it.
 - Known copies: none.
 
 ### page-frame — the width of a page
@@ -463,6 +474,8 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Use: `src/app/core/utils/` (one file per topic, each with a spec); money / quantity / percent rounding and
   formatting only from `src/app/core/engine/rounding.ts`; Hebrew-insensitive matching: `normalizeHebrew` in
   `src/app/core/utils/recipe-match.util.ts`. Import through `@utils/*` (and pipes through `@pipes/*`).
+- the event copy rule (plan 832): `event-copy.util.ts` in `src/app/core/utils/` (`buildEventCopy`, `buildTemplateFromEvent`, `buildEventFromTemplate`, `OCCURRENCE_FIELDS`), pure and spec-covered; the one place that decides what a duplicate or a template keeps and what it resets — a later per-occasion field (payments, event time) is added to `OCCURRENCE_FIELDS`, and its spec fails until it is.
+- the data-quality report builder (plan 827): `data-quality.util.ts` in `src/app/core/utils/`, pure and spec-covered; it reuses `RecipeCostService.findMissing`.
 - a run of the assistant as labelled lines (plan 752): `verdictOf`, `stepRows`, `STEP_FIELDS`, `outcomeTone` in `src/app/pages/frontdesk/assistant/assistant-run-view.util.ts`.
 - one assistant setting's shown value and why its change button is blocked (plan 756): `settingValue`, `changeBlock`, `engineAmount` in `src/app/pages/frontdesk/assistant/assistant-settings-value.util.ts` (`assistant-settings-value.util.ts`).
 - the state of a table at a moment (plan 671): `tableStatesAt`, `stripTimes` in `src/app/core/utils/table-state.util.ts` (`table-state.util.ts`) — free, reserved soon, seated, over time, late, not active; first match wins; any screen that shows a table's state reads this, never a second copy.
@@ -525,6 +538,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Plan 790: `src/app/core/services/password-reset.service.ts` — the two public reset calls (request a link, set the new password) on `API.auth(...)`.
 - Plan 840: `SupportService` (`src/app/core/services/support.service.ts`) — the support routes (`config` once, `send`, and the platform admin's `list`, `setStatus`, `remove`); 429 is returned as `rate_limited`.
 - When: any call to the server API; never a raw `fetch` or a hand-built `/api/v1` URL.
+- Plan 829: `src/app/core/services/event-quote.service.ts` — the quote calls of one event (`list`, `create`, `sendEmail`, `markSent`, `withdraw`, `linkOf`).
 - Plan 795: serverWakingInterceptor (watches own-backend requests; server-waking.interceptor, `src/app/core/interceptors/server-waking.interceptor.ts`) feeds `ServerWakingService`, beside `authInterceptor`.
 - `WaitlistDataService` (`src/app/core/services/waitlist-data.service.ts`): the five calls of the waiting list (`list`, `add`, `notify`, `seat`, `left`), each returning its result or the server's error code as a code (plan 673).
 - `ConversationDataService` (`src/app/core/services/conversation-data.service.ts`) and `InboxBadgeService` (`src/app/core/services/inbox-badge.service.ts`): the conversations routes (list, open a thread, reply, template, take over, hand back, close; codes returned as codes) and the one pending-conversations number (plan 677); `suggest` and `fixAnswer` call `/api/v1/ai/frontdesk/suggest` and `/fix` (plan 682).
@@ -566,6 +580,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Use: `src/app/core/engine/event-plan.engine.ts` with `src/app/core/engine/event-plan.service.ts`; units:
   `src/app/core/engine/units.ts` (plan 635: re-exports the one rule in `shared/schemas/units/to-base.ts` — `toBase`, `normalizeUnit`, `unitFamily`, `convertWithinFamily`, `optionRateInBase`, the unit constants, `unitRatesFrom`); portions: `src/app/core/engine/portions.ts`; the month engine `src/app/core/engine/month-plan.ts` (plan 728: `monthFigures`, `breakEven`, `dishPrice`, `bandOf`) is the monthly counterpart of C-PRICING.
 - monthInputOf fixed, labour and purchases mapping (plan 729): `fixedInputOf`, lines vs rough, gross × factor as an estimate, purchases as actual food cost; it lives in `month-plan.ts`.
+- Plan 830: Labour-line cost maths (labourLineCost, labourTotal) — the role-rate staff cost of an event — lives in `src/app/core/engine/event-pricing.ts` beside `computeEventPricing`; reuse them, never recompute labour elsewhere.
 - When: anything that computes quantities, costs or prices for an event.
 - Known copies: none.
 
@@ -1426,4 +1441,11 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Status: stable — plan 838
 - Use: `app-event-dietary-panel` (`src/app/pages/menu-intelligence/components/event-dietary-panel/`) with the helpers in `src/app/core/utils/event-dietary.util.ts`; local classes (component scss only, no `.c-*` class): `.event-dietary-panel`, `.dietary`, `.dietary-title`, `.dietary-readonly`, `.dietary-hint`, `.dietary-saving`, `.dietary-warning`, `.dietary-error`, `.dietary-rows`, `.dietary-row`, `.dietary-chip`, `.is-allergy`, `.dietary-name`, `.dietary-note`, `.dietary-remove`, `.dietary-add`, `.dietary-kind`, `.dietary-allergen`, `.dietary-guests`, `.dietary-other`, `.dietary-note-input`, `.dietary-summary`, `.dietary-actions`.
 - When: an event's dietary needs are shown or edited — never a second card.
+
+### event-quote — the client price quote of an event (plan 829)
+
+- Status: stable — plan 829
+- Use: server `services/event-quote.js` (`buildQuote`, `renderQuoteHtml`, `quoteEmail`) and `routes/event-quotes.js` (`ownerRouter` at `/api/v1/events/:id/quotes`, `pageRouter` at `/q`); browser `EventQuoteService` and `app-event-quote-panel` on the event page.
+- Pieces: shared/schemas/entities/event-quote.schema.ts, server/services/event-quote.js, server/routes/event-quotes.js, src/app/core/services/event-quote.service.ts, src/app/pages/menu-intelligence/components/event-quote-panel/.
+- When: anything a client receives that shows an event's price (a quote, a later invoice or approval page) — build on the numbered immutable snapshot and its token page; never copy a cost field into it.
 - Known copies: none.

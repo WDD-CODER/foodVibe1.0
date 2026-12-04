@@ -185,7 +185,13 @@ describe('MenuIntelligencePage — menu design (plan 769)', () => {
             { provide: MenuPickerSearchService, useValue: {} },
             {
               provide: MenuPortionsService,
-              useValue: { bind: () => {}, remember: () => {}, at: () => undefined, snapshots: () => ({}) }
+              useValue: {
+                bind: () => {},
+                remember: () => {},
+                at: () => undefined,
+                snapshots: () => ({}),
+                byItem: () => new Map()
+              }
             }
           ]
         }

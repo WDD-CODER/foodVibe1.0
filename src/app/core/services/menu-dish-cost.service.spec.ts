@@ -12,7 +12,9 @@ import type { MenuDish } from '../models/menu-dish.model'
 describe('MenuDishCostService', () => {
   const productsSignal = signal<Product[]>([])
   const recipesSignal = signal<Recipe[]>([])
-  const businessSignal = signal<{ settings?: { vatRatePct?: number; dealerType?: 'murshe' | 'patur' } } | null>(null)
+  const businessSignal = signal<{
+    settings?: { vatRatePct?: number; dealerType?: 'murshe' | 'patur'; monthTargets?: { foodPct: number } }
+  } | null>(null)
   let service: MenuDishCostService
 
   const product = (_id: string, price: number, baseUnit = 'liter'): Product =>
@@ -54,7 +56,9 @@ describe('MenuDishCostService', () => {
       productsById_: computed(() => new Map(productsSignal().map((p) => [p._id, p]))),
       recipesById_: computed(() => new Map(recipesSignal().map((r) => [r._id, r])))
     })
-    const unitRegistrySpy = jasmine.createSpyObj('UnitRegistryService', ['getConversion'])
+    const unitRegistrySpy = jasmine.createSpyObj('UnitRegistryService', ['getConversion'], {
+      allUnitKeys_: () => ['gram', 'g', 'kg', 'liter', 'l', 'ml', 'unit']
+    })
     unitRegistrySpy.getConversion.and.callFake((key: string) => {
       const map: Record<string, number> = { gram: 1, g: 1, kg: 1000, liter: 1000, l: 1000, ml: 1, unit: 1 }
       return map[key] ?? 1
@@ -147,5 +151,57 @@ describe('MenuDishCostService', () => {
     productsSignal.set([product('p1', 0, 'gram')])
     recipesSignal.set([recipe('r1', 'p1')])
     expect(service.leftPerDish(dish({ costSource: 'recipe', recipeId: 'r1', priceWithVat: 118 }))).toBeNull()
+  })
+
+  describe('food-cost target (plan 834)', () => {
+    const typed = (cost: number, price?: number) => dish({ costSource: 'typed', typedCost: cost, priceWithVat: price })
+
+    it('the target is the business month food target, else 32', () => {
+      expect(service.foodTargetPct()).toBe(32)
+      businessSignal.set({ settings: { monthTargets: { foodPct: 30 } } })
+      expect(service.foodTargetPct()).toBe(30)
+    })
+
+    it('food-cost % is cost over the net price', () => {
+      expect(service.foodCostPct(typed(40, 118))).toBe(40)
+    })
+
+    it('no price, no cost or a partial cost gives no percent and no flag', () => {
+      expect(service.foodCostPct(typed(40))).toBeNull()
+      expect(service.foodCostPct(dish({ costSource: 'units', priceWithVat: 118 }))).toBeNull()
+      productsSignal.set([product('p1', 0, 'gram')])
+      recipesSignal.set([recipe('r1', 'p1')])
+      const partial = dish({ costSource: 'recipe', recipeId: 'r1', priceWithVat: 118 })
+      expect(service.foodCostPct(partial)).toBeNull()
+      expect(service.isOverTarget(partial)).toBeFalse()
+      expect(service.isOverTarget(typed(40))).toBeFalse()
+    })
+
+    it('over target only when strictly above', () => {
+      expect(service.isOverTarget(typed(33, 118))).toBeTrue()
+      expect(service.isOverTarget(typed(32, 118))).toBeFalse()
+      expect(service.isOverTarget(typed(20, 118))).toBeFalse()
+    })
+
+    it('patur counts the price as the net price', () => {
+      businessSignal.set({ settings: { dealerType: 'patur' } })
+      expect(service.foodCostPct(typed(40, 100))).toBe(40)
+    })
+
+    it('suggests the price that keeps the target and the raise', () => {
+      // net 40 / 0.32 = 125; gross 125 × 1.18 = 147.5
+      expect(service.suggestedPrice(typed(40, 118))).toEqual({ price: 147.5, raiseBy: 29.5 })
+    })
+
+    it('suggests without VAT for patur', () => {
+      businessSignal.set({ settings: { dealerType: 'patur' } })
+      expect(service.suggestedPrice(typed(40, 100))).toEqual({ price: 125, raiseBy: 25 })
+    })
+
+    it('no suggestion when the price holds, has no price or is not fully costed', () => {
+      expect(service.suggestedPrice(typed(10, 118))).toBeNull()
+      expect(service.suggestedPrice(typed(40))).toBeNull()
+      expect(service.suggestedPrice(dish({ costSource: 'units', priceWithVat: 118 }))).toBeNull()
+    })
   })
 })

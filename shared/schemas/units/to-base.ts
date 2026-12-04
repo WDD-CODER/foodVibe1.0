@@ -101,6 +101,25 @@ export function toBase(amount: number, unit: string, product: UnitProduct, units
 }
 
 /**
+ * Plan 827 — true when the app can read `unit` for this product: it is the product's base unit, one of its
+ * purchase-option symbols, or a key the registry holds (after alias normalising). An empty unit is not recognised.
+ */
+export function isUnitRecognised(
+  unit: string,
+  product: UnitProduct | undefined,
+  units: { has(key: string): boolean }
+): boolean {
+  const raw = (unit ?? '').trim()
+  if (!raw) return false
+  const key = normalizeUnit(raw)
+  if (product) {
+    if (key === normalizeUnit(product.baseUnit || 'gram')) return true
+    if ((product.purchaseOptions ?? []).some((o) => (o.unitSymbol ?? '').trim() === raw)) return true
+  }
+  return units.has(key) || units.has(raw)
+}
+
+/**
  * Unit rates from stored `unit` terms: a later term replaces an earlier one for the same key, the system units
  * replace both. An unknown key reads as 1 — the same rule as `UnitRegistryService.getConversion`.
  */

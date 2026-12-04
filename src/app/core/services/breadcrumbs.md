@@ -61,6 +61,7 @@ Singleton services for data, state, modals, HTTP concerns, logging, export, and 
 | `restore-choice-modal.service.ts` | Restore-from-trash choice | RestoreChoiceModalService |
 | `translation-key-modal.service.ts` | English key + Hebrew modal | TranslationKeyModalService |
 | `user.service.ts` | User/session | UserService, LoginCredentials |
+| `event-template-data.service.ts` | Saved event menus (plan 832; owner-only write, loads on `ensureLoaded()`) | EventTemplateDataService |
 | `signed-out-redirect.service.ts` | Moves a signed-out visitor to /welcome (not on /welcome or /cook/) | SignedOutRedirectService |
 | `util.service.ts` | Shared utilities | UtilService |
 | `hero-fab.service.ts` | Floating action button state per route | HeroFabService |
@@ -79,6 +80,7 @@ Singleton services for data, state, modals, HTTP concerns, logging, export, and 
 | `http-storage.adapter.ts` | HTTP-backed storage adapter; its path map also names the month plan routes (plan 727; client in pages/monthly-plan/services) | HttpStorageAdapter |
 | `master-push.service.ts` | Push local entity to master/global | MasterPushService |
 | `menu-event-type.service.ts` | Menu event type registry | MenuEventTypeService |
+| `event-quote.service.ts` | Client of the quote routes of one event (`/api/v1/events/:id/quotes`): `list`, `create`, `sendEmail`, `markSent`, `withdraw`, and `linkOf(token)` (the browser origin + `/q/<token>`); plan 829 | EventQuoteService |
 | `event-pipeline.service.ts` | Client of the events API routes (`API` in `http-storage.adapter`): stage moves and notes; writes the returned event into the store (plan 443) | EventPipelineService |
 | `event-type-snapshot.service.ts` | Freezes an event's event-type and serving-type coefficients when picked (plan 441) | EventTypeSnapshotService |
 | `menu-export.service.ts` | Menu export orchestration; every sheet through `addStyledTableSheet`, testable `build…Workbook` builders (plan 471) | MenuExportService |

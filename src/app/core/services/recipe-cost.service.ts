@@ -8,6 +8,7 @@ import { getEffectivePrice } from '../utils/product-source.util'
 import { isProductUnpriced } from '../utils/product-validation.util'
 import type { MissingItem } from '../engine/event-plan.types'
 import { optionRateInBase } from '../utils/purchase-option-rate.util'
+import { isUnitRecognised, normalizeUnit } from '@schemas/units/to-base'
 import { MAX_RECURSION_DEPTH, UNIT_ALIASES, MASS_UNITS, VOLUME_OR_WEIGHT_KEYS } from '../utils/recipe-cost.constants'
 
 export type IngredientWeightRow = {
@@ -25,6 +26,7 @@ export interface MissingScanRow {
   item_type?: string
   nameSnapshot?: string
   nameHebrew?: string
+  unit?: string
 }
 
 /** A recipe cost plus what keeps it from being final (plan 444). */
@@ -38,6 +40,25 @@ export interface RecipeCostStatus {
 export class RecipeCostService {
   private readonly kitchenState_ = inject(KitchenStateService)
   private readonly unitRegistry_ = inject(UnitRegistryService)
+
+  /** The registry as the shared unit rule reads it (plan 827). */
+  private unitLookup_(): { getConversion(key: string): number; has(key: string): boolean } {
+    const keys = new Set(this.unitRegistry_.allUnitKeys_())
+    return { getConversion: (key) => this.unitRegistry_.getConversion(key), has: (key) => keys.has(key) }
+  }
+
+  /** A sub-recipe row's unit: its yield unit, one of its yield conversions, or a registry unit. */
+  private isSubRecipeUnitRecognised_(unit: string, subRecipe: Recipe): boolean {
+    const raw = (unit ?? '').trim()
+    if (!raw) return false
+    const key = normalizeUnit(raw)
+    if (key === normalizeUnit(subRecipe.yieldUnit || 'unit')) return true
+    if ((subRecipe.yieldConversions ?? []).some((c) => (c?.unit ?? '').trim().toLowerCase() === raw.toLowerCase())) {
+      return true
+    }
+    const units = this.unitLookup_()
+    return units.has(key) || units.has(raw)
+  }
 
   /**
    * Cost for a single ingredient (used by export). Recursive for type 'recipe'.
@@ -96,7 +117,9 @@ export class RecipeCostService {
     const products = this.kitchenState_.productsById_()
     const recipes = this.kitchenState_.recipesById_()
     const add = (item: MissingItem): void => {
-      const same = found.find((m) => m.kind === item.kind && m.name === item.name && m.productId === item.productId)
+      const same = found.find(
+        (m) => m.kind === item.kind && m.name === item.name && m.productId === item.productId && m.unit === item.unit
+      )
       if (!same) found.push(item)
       else if (!same.recipeIds.includes(ownerId)) same.recipeIds.push(ownerId)
     }
@@ -114,15 +137,33 @@ export class RecipeCostService {
         if (isProductUnpriced(product)) {
           add({ kind: 'unpriced', productId: product._id, name: product.nameHebrew, recipeIds: [ownerId] })
         }
+        // A row with no `unit` field at all is not checked; a cleared unit ('' or null) is.
+        const rowUnit = row.unit ?? ''
+        if (row.unit !== undefined && !isUnitRecognised(rowUnit, product, this.unitLookup_())) {
+          add({
+            kind: 'unit',
+            productId: product._id,
+            name: product.nameHebrew,
+            unit: rowUnit.trim(),
+            recipeIds: [ownerId]
+          })
+        }
         continue
       }
       const prep = kind === 'product' ? undefined : (recipes.get(ref) as Recipe | undefined)
       if (prep) {
+        const rowUnit = row.unit ?? ''
+        if (row.unit !== undefined && !this.isSubRecipeUnitRecognised_(rowUnit, prep)) {
+          add({ kind: 'unit', productId: prep._id, name: prep.nameHebrew, unit: rowUnit.trim(), recipeIds: [ownerId] })
+        }
         if (path.includes(prep._id)) continue
         const inner: MissingItem[] = []
         this.collectMissing(prep.ingredients ?? [], prep._id, depth + 1, [...path, prep._id], inner)
         for (const item of inner) {
-          const same = found.find((m) => m.kind === item.kind && m.name === item.name && m.productId === item.productId)
+          const same = found.find(
+            (m) =>
+              m.kind === item.kind && m.name === item.name && m.productId === item.productId && m.unit === item.unit
+          )
           if (!same) found.push(item)
           else for (const id of item.recipeIds) if (!same.recipeIds.includes(id)) same.recipeIds.push(id)
         }
@@ -348,6 +389,7 @@ export class RecipeCostService {
     if (ing.type === 'product') {
       const product = this.kitchenState_.productsById_().get(ing.referenceId ?? '') as Product | undefined
       if (!product) return 0
+      if (!isUnitRecognised(ing.unit, product, this.unitLookup_())) return 0
       const yieldFactor = product.yieldFactor || 1
       const price = getEffectivePrice(product, ing.supplierId)
       const unitOption = product.purchaseOptions?.find((o) => o.unitSymbol === ing.unit)
@@ -370,6 +412,7 @@ export class RecipeCostService {
     if (ing.type === 'recipe') {
       const subRecipe = this.kitchenState_.recipesById_().get(ing.referenceId ?? '') as Recipe | undefined
       if (!subRecipe) return 0
+      if (!this.isSubRecipeUnitRecognised_(ing.unit, subRecipe)) return 0
       const costPerUnit = this.getRecipeCostPerUnit(subRecipe, depth + 1)
       const amountInYieldUnit = this.amountInRecipeYieldUnit(ing.amount, ing.unit, subRecipe)
       return amountInYieldUnit * costPerUnit

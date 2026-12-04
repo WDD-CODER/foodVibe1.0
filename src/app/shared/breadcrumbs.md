@@ -48,6 +48,7 @@ Reusable standalone components, modals, and list/table primitives used across pa
 | `search-combobox/` | Search box with a results list, keyboard (rule K) and one add option (family search-combobox) | SearchComboboxComponent, SearchPick, SearchAddPick |
 | `client-picker/` | Find, show or add one client (family client-picker), on the search box | ClientPickerComponent |
 | `client-form/` | The add-client fields (name, phone, more details) used by the picker; edit mode with a `client` input | ClientFormComponent |
+| `event-copy-dialog/` | One popup: duplicate an event clean, save it as a template, or start an event from a template (plan 832; rule in `core/utils/event-copy.util.ts`) | EventCopyDialogComponent |
 | `new-inquiry-dialog/` | "פנייה חדשה" dialog (moved from the menu library, plan 546); uses the client picker | NewInquiryDialogComponent |
 | `add-option-row/` | Icon + label of a dropdown's single add option | AddOptionRowComponent |
 | `quick-add-product-modal/` | Quick add product | QuickAddProductModalComponent |

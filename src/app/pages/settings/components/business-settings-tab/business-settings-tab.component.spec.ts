@@ -10,6 +10,7 @@ import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
 import type { Business } from '@schemas/entities'
 import type { BusinessKind } from '@schemas/modules-pure'
+import { ConfirmModalService } from '@services/confirm-modal.service'
 import { BusinessSettingsTabComponent } from './business-settings-tab.component'
 
 const MONTH_TARGETS = { foodPct: 32, labourPct: 33, primePct: 65, fixedPct: 25, profitPct: 10 }
@@ -340,5 +341,68 @@ describe('BusinessSettingsTabComponent', () => {
     } finally {
       host.remove()
     }
+  })
+
+  describe('role rates (plan 830)', () => {
+    const rateBtn = (id: string) => el().querySelector(`[data-testid="${id}"]`) as HTMLButtonElement
+    const typeRate = (id: string, value: string) => {
+      const field = el().querySelector(`[data-testid="${id}"]`) as HTMLInputElement
+      field.value = value
+      field.dispatchEvent(new Event('input'))
+      fixture.detectChanges()
+    }
+    const cookRow = () => {
+      rateBtn('labour-rate-add').click()
+      fixture.detectChanges()
+      typeRate('labour-rate-name-0', 'טבח')
+      typeRate('labour-rate-value-0', '80')
+    }
+
+    it('starts with the empty line and a disabled save', () => {
+      expect(text('labour-rates-empty')).toBe('labour_rates_empty')
+      expect(rateBtn('labour-rate-save').getAttribute('aria-disabled')).toBe('true')
+    })
+
+    it('adds a row, validates the name, and saves with the stored numbers unchanged', async () => {
+      type('profitTargetPct', '40') // unsaved typing in the main form must not be sent
+      cookRow()
+      expect(rateBtn('labour-rate-save').getAttribute('aria-disabled')).toBeNull()
+      await fixture.componentInstance.saveRates()
+      expect(updateSettings).toHaveBeenCalledTimes(1)
+      const sent = updateSettings.calls.mostRecent().args[0]
+      expect(sent.profitTargetPct).toBe(25)
+      expect(sent.labourRates.length).toBe(1)
+      expect(sent.labourRates[0]).toEqual(jasmine.objectContaining({ name: 'טבח', rate: 80, unit: 'hour' }))
+      expect(userMsg.onSetSuccessMsg).toHaveBeenCalledWith('labour_rates_saved')
+    })
+
+    it('an empty or duplicate name disables save', () => {
+      cookRow()
+      rateBtn('labour-rate-add').click()
+      fixture.detectChanges()
+      typeRate('labour-rate-name-1', ' טבח ')
+      expect(rateBtn('labour-rate-save').getAttribute('aria-disabled')).toBe('true')
+      typeRate('labour-rate-name-1', 'מלצר')
+      expect(rateBtn('labour-rate-save').getAttribute('aria-disabled')).toBeNull()
+    })
+
+    it('a negative rate keeps the old value', () => {
+      cookRow()
+      typeRate('labour-rate-value-0', '-5')
+      const rows = (fixture.componentInstance as unknown as { rates_: () => { rate: number }[] }).rates_()
+      expect(rows[0].rate).toBe(80)
+    })
+
+    it('unsaved rates count as real changes, and a confirmed removal drops the row', async () => {
+      expect(fixture.componentInstance.hasRealChanges()).toBeFalse()
+      cookRow()
+      expect(fixture.componentInstance.hasRealChanges()).toBeTrue()
+      const confirm = spyOn(TestBed.inject(ConfirmModalService), 'open').and.resolveTo(true)
+      rateBtn('labour-rate-remove-0').click()
+      await fixture.whenStable()
+      fixture.detectChanges()
+      expect(confirm).toHaveBeenCalled()
+      expect(text('labour-rates-empty')).toBe('labour_rates_empty')
+    })
   })
 })
