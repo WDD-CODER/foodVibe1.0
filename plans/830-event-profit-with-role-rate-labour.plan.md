@@ -46,6 +46,10 @@ Always allowed regardless of the list below: this plan file itself, its own
 hotspots (`src/styles.scss, src/app/app.routes.ts` — add to them, never rewrite or remove an existing entry without escalating).
 
 ```scope
+src/app/core/utils/event-copy.util.ts
+src/app/core/utils/event-copy.util.spec.ts
+docs/brain/component-families.md
+_shared/debt-baseline.json
 shared/schemas/entities/menu-event.schema.ts
 shared/schemas/entities/business.schema.ts
 shared/schemas/money-fields.ts
