@@ -193,6 +193,8 @@ export interface MenuEvent {
   name: string
   eventType: string
   eventDate?: string
+  startTime?: string
+  serveTime?: string
   servingType: ServingType
   eventTypeSnapshot?: TypeSnapshot
   servingTypeSnapshot?: TypeSnapshot

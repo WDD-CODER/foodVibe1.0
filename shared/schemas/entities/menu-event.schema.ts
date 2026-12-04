@@ -69,6 +69,10 @@ export const menuEventSchema = z.strictObject({
   name: nameField,
   eventType: z.string(),
   eventDate: z.string().optional(),
+  // Plan 833: 24-hour HH:MM, '' = cleared (an update merges, so a cleared time is sent as '')
+  startTime: z.union([z.literal(''), z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/)]).optional(),
+  // Plan 833: 24-hour HH:MM, '' = cleared (an update merges, so a cleared time is sent as '')
+  serveTime: z.union([z.literal(''), z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/)]).optional(),
   servingType: z.string(),
   eventTypeSnapshot: typeSnapshotSchema.optional(),
   servingTypeSnapshot: typeSnapshotSchema.optional(),

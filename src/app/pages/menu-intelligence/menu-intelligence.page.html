@@ -164,6 +164,26 @@
               />
             </span>
             <span class="event-chip-sep">·</span>
+            <span class="event-meta-chip">
+              <span class="event-time-label">{{ 'event_start_time' | translatePipe }}</span>
+              <app-time-field
+                inputId="menu-focus-startTime"
+                ariaLabelKey="event_start_time"
+                [value]="form_.controls.startTime.value ?? ''"
+                (committed)="form_.patchValue({ startTime: $event })"
+              />
+            </span>
+            <span class="event-chip-sep">·</span>
+            <span class="event-meta-chip">
+              <span class="event-time-label">{{ 'event_serve_time' | translatePipe }}</span>
+              <app-time-field
+                inputId="menu-focus-serveTime"
+                ariaLabelKey="event_serve_time"
+                [value]="form_.controls.serveTime.value ?? ''"
+                (committed)="form_.patchValue({ serveTime: $event })"
+              />
+            </span>
+            <span class="event-chip-sep">·</span>
             <app-venue-link-chip class="event-chip-select" [eventId]="editingId_()" />
           </div>
           @if (getGuestCount() <= 0) {

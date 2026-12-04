@@ -385,6 +385,14 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Inputs `purpose`, `placeholderKey`, `sendLabelKey`, `busyLabelKey`, `busy`, `disabled`, `[(text)]`; output `send` = `{ text, source: 'voice' | 'text', fileId: string | null }` (`'voice'` when the text is the transcript of a recording, with the id the transcribe route returned; `'text'` when pasted or typed). Stops at 180 seconds; typed fallback when the browser cannot record.
 - Known copies: none; first user `logistics-note-draft`.
 
+### event-calendar — month and week grid of events by date
+
+- Status: stable — plan 833
+- Use: `src/app/pages/events-calendar/event-calendar.util.ts` — pure functions that build a month or week grid of ISO days and find days holding two events; user: `src/app/pages/events-calendar/events-calendar.page.ts`.
+- Pieces: event-calendar.util.ts.
+- When: a page shows events laid out by day.
+- Known copies: none.
+
 ## Logic families
 
 ### entity-data-service — load and save one entity type

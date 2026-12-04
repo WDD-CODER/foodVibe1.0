@@ -10,6 +10,8 @@ import type { MenuEvent } from '@models/menu-event.model'
  */
 export const OCCURRENCE_FIELDS = [
   'eventDate',
+  'startTime',
+  'serveTime',
   'deposit',
   'supplierMoves',
   'pricing',
