@@ -136,13 +136,16 @@ export class RestaurantMenuPage {
         const cost = this.cost.costOf(dish)
         const net = this.cost.netPrice(dish)
         const left = this.cost.leftPerDish(dish)
+        const overTarget = this.cost.isOverTarget(dish)
         return {
           dish,
           cost,
           net,
           vatTip: this.vatTip_(dish.priceWithVat, net),
           left,
-          profitPct: left != null && net ? formatPct1((left / net) * 100) : null
+          profitPct: left != null && net ? formatPct1((left / net) * 100) : null,
+          overTarget,
+          overTargetTip: overTarget ? this.overTargetTip_(dish) : ''
         }
       })
   })
@@ -205,6 +208,14 @@ export class RestaurantMenuPage {
   }
 
   /** Plan 759: the hint of a dish's net price: its VAT amount; '' (no hint) for a dish without a price. */
+  /** The over-target chip's tooltip: the dish's food-cost % and the business target. */
+  private overTargetTip_(dish: MenuDish): string {
+    return this.translation
+      .translate('menu_dish_over_target_hint')
+      .replace('{{pct}}', formatPct1(this.cost.foodCostPct(dish) ?? 0))
+      .replace('{{target}}', formatPct1(this.cost.foodTargetPct()))
+  }
+
   private vatTip_(gross: number | undefined, net: number | null): string {
     if (this.isPatur_()) return this.translation.translate('restaurant_menu_vat_none')
     if (gross == null || net == null) return ''

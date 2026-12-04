@@ -89,6 +89,16 @@ describe('RestaurantMenuPage (plan 725)', () => {
         const { state, costPerPortion } = costOf(d)
         if (state !== 'costed' || d.priceWithVat == null) return null
         return Math.round((d.priceWithVat / 1.18 - costPerPortion!) * 100) / 100
+      },
+      foodTargetPct: () => 32,
+      foodCostPct: (d: MenuDish) => {
+        const { state, costPerPortion } = costOf(d)
+        if (state !== 'costed' || d.priceWithVat == null) return null
+        return (costPerPortion! / (d.priceWithVat / 1.18)) * 100
+      },
+      isOverTarget: (d: MenuDish) => {
+        const pct = cost.foodCostPct(d)
+        return pct != null && pct > 32
       }
     }
     TestBed.configureTestingModule({
@@ -395,6 +405,19 @@ describe('RestaurantMenuPage (plan 725)', () => {
       'menu_dish_left_unknown',
       '—'
     ])
+  })
+
+  it('an over-target dish shows the amber chip; an under-target and a partial-cost dish do not', async () => {
+    await setup([
+      dish('1', { name: 'א', typedCost: 40 }),
+      dish('2', { name: 'ב', typedCost: 25 }),
+      dish('3', { name: 'ג', costSource: 'recipe', recipeId: 'r' })
+    ])
+    const chip = (i: number) => rows()[i].querySelector('[data-testid="menu-dish-over-target"]')
+    expect(chip(0)?.textContent?.trim()).toBe('menu_dish_over_target')
+    expect(chip(0)?.classList).toContain('c-chip--amber')
+    expect(chip(1)).toBeNull()
+    expect(chip(2)).toBeNull()
   })
 
   it('each row has an edit and a remove icon button, a removed dish a restore icon', async () => {
