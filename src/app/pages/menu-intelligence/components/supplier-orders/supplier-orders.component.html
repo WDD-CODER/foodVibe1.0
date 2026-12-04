@@ -4,6 +4,15 @@
       <lucide-icon name="truck" [size]="18"></lucide-icon>
       {{ 'supplier_orders' | translatePipe }}
     </h3>
+    <button
+      type="button"
+      class="c-btn-ghost c-btn-ghost--sm"
+      [appDisabledWhy]="canSaveMove_() ? null : ('supplier_move_save_first' | translatePipe)"
+      (click)="shoppingOpen_.set(true)"
+    >
+      <lucide-icon name="shopping-cart" [size]="16"></lucide-icon>
+      {{ 'shopping_trip' | translatePipe }}
+    </button>
     @if (orders_().cards.length > 0) {
       <button type="button" class="c-btn-ghost c-btn-ghost--sm" (click)="copyAll()">
         <lucide-icon name="copy" [size]="16"></lucide-icon>
@@ -137,3 +146,6 @@
     </div>
   }
 </app-modal-shell>
+@if (shoppingOpen_() && shoppingEventId_(); as storedId) {
+  <app-shopping-trip [eventId]="storedId" (close)="shoppingOpen_.set(false)" />
+}

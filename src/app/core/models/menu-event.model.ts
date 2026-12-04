@@ -163,6 +163,20 @@ export interface LogisticsAnswer {
   byName: string
 }
 
+export interface ShoppingExtra {
+  id: string
+  name: string
+  qtyText?: string
+  note?: string
+  at: number
+  by: string
+  byName: string
+}
+export interface EventShopping {
+  taken?: { key: string; at: number; by: string; byName: string }[]
+  extras?: ShoppingExtra[]
+}
+
 export interface SiteLogistics {
   answers: LogisticsAnswer[]
   /** Plan 579: questions hidden on this event only. */
@@ -224,6 +238,8 @@ export interface MenuEvent {
   closing?: EventClosing
   /** Plan 518: phone-intake and site-visit answers (server-owned) */
   siteLogistics?: SiteLogistics
+  /** Plan 836: shopping-trip ticks and manual items (server-owned) */
+  shopping?: EventShopping
   /** Plan 536: items moved to another supplier for this event only (owner-only). */
   supplierMoves?: SupplierMove[]
   /** Plan 514: the client record this event is for. clientName / clientPhone stay as a snapshot. */

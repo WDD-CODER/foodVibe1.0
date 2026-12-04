@@ -7,7 +7,9 @@ import {
   makeRecipe,
   recipeIng
 } from '../engine/testing/event-plan.fixture'
-import { buildShoppingListTable } from './shopping-list-table.util'
+import { buildShoppingListTable, buildShoppingTrip, shoppingGroupOf } from './shopping-list-table.util'
+import type { EventShopping } from '@models/menu-event.model'
+import type { Supplier } from '@models/supplier.model'
 
 /** Stub translator: a key is its own text, so the specs assert the key that would be shown. */
 const t = (key: string): string => key
@@ -102,5 +104,90 @@ describe('buildShoppingListTable', () => {
     )
     expect(table.notes.some((n) => n === 'הכנה מעגלית: X' || n === 'הכנה מעגלית: Y')).toBeTrue()
     expect(table.totalRow[6]).toBe('partial_total')
+  })
+})
+
+describe('buildShoppingTrip', () => {
+  const stamp = { at: 1, by: 'u', byName: 'n' }
+  const suppliers = new Map<string, Supplier>([
+    [ID.supplierA, { _id: ID.supplierA, nameHebrew: 'ספק א', deliveryDays: [], minOrderMov: 0, leadTimeDays: 1 }],
+    [ID.supplierB, { _id: ID.supplierB, nameHebrew: 'ירקן', deliveryDays: [], minOrderMov: 0, leadTimeDays: 1 }]
+  ])
+  const build = (shopping?: EventShopping, mutate?: (i: ReturnType<typeof buildFixtureInput>) => void) => {
+    const input = buildFixtureInput()
+    mutate?.(input)
+    const plan = computeEventPlan(input)
+    return { plan, input, trip: buildShoppingTrip(plan, input.products, suppliers, shopping, t) }
+  }
+
+  it('groups the lines by the product first category, as the Excel table does', () => {
+    const { plan, input, trip } = build(undefined, (i) => {
+      const lemon = i.products.find((p) => p._id === ID.lemon)
+      if (lemon) lemon.categories = ['vegetables']
+    })
+    expect(trip.groups.map((g) => g.title)).toEqual(['general_group', 'vegetables'])
+    expect(trip.total).toBe(plan.rawLines.length)
+    const byId = new Map(input.products.map((p) => [p._id, p]))
+    for (const line of plan.rawLines) {
+      const label = shoppingGroupOf(line, byId, t).label
+      expect(trip.groups.find((g) => g.title === label)?.lines.some((l) => l.name === line.name)).toBeTrue()
+    }
+  })
+
+  it('lists a product with no supplier with no supplier name', () => {
+    const { trip } = build()
+    const all = trip.groups.flatMap((g) => g.lines)
+    expect(all.some((l) => l.supplierName === null)).toBeTrue()
+    expect(all.some((l) => l.supplierName === 'ירקן' || l.supplierName === 'ספק א')).toBeTrue()
+  })
+
+  it('lists an unlinked ingredient in the last group, keyed by name and unit', () => {
+    const { trip } = build(undefined, (i) => {
+      i.recipes
+        .find((r) => r._id === ID.pasta)
+        ?.ingredients.push({ _id: 'free', amount: 2, unit: 'kg', nameSnapshot: 'חריף' })
+    })
+    const last = trip.groups[trip.groups.length - 1]
+    expect(last.title).toBe('line_status_unlinked')
+    expect(last.lines[0].key).toBe('n:חריף|kg')
+  })
+
+  it('puts ticked lines at the bottom of their group and counts the progress', () => {
+    const { trip: plain } = build()
+    const first = plain.groups[0].lines[0]
+    const { trip } = build({ taken: [{ key: first.key, ...stamp }] })
+    const group = trip.groups[0]
+    expect(group.lines[group.lines.length - 1].key).toBe(first.key)
+    expect(group.lines[group.lines.length - 1].taken).toBeTrue()
+    expect(trip.done).toBe(1)
+    expect(group.done).toBe(1)
+  })
+
+  it('shows manual items as their own last group, counted in the progress', () => {
+    const { plan, trip } = build({
+      extras: [{ id: 'a1', name: 'לימונים', qtyText: '2 ק"ג', ...stamp }],
+      taken: [{ key: 'x:a1', ...stamp }]
+    })
+    const last = trip.groups[trip.groups.length - 1]
+    expect(last.title).toBe('shopping_trip_extras')
+    expect(last.lines).toEqual([
+      {
+        key: 'x:a1',
+        name: 'לימונים',
+        qtyText: '2 ק"ג',
+        purchaseText: '',
+        supplierName: null,
+        taken: true,
+        extraId: 'a1'
+      }
+    ])
+    expect(trip.total).toBe(plan.rawLines.length + 1)
+    expect(trip.done).toBe(1)
+  })
+
+  it('uses p:<productId> for a linked line and ignores a tick that matches no line', () => {
+    const { trip } = build({ taken: [{ key: 'p:gone', ...stamp }] })
+    expect(trip.groups.flatMap((g) => g.lines).some((l) => l.key === `p:${ID.tomato}`)).toBeTrue()
+    expect(trip.done).toBe(0)
   })
 })

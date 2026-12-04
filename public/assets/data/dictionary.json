@@ -3850,6 +3850,18 @@
     "platform_biz_kind_apply":"החילו את סט הכלים של {type}",
     "sign_out_everywhere": "יציאה מכל המכשירים",
     "sign_out_everywhere_confirm": "לצאת מכל המכשירים? תצטרך להיכנס מחדש בכל מכשיר. מכשירים אחרים יצאו תוך עד 15 דקות",
-    "sign_out_everywhere_done": "יצאת מכל המכשירים"
+    "sign_out_everywhere_done": "יצאת מכל המכשירים",
+    "shopping_trip": "קניות בעצמי",
+    "shopping_trip_progress": "נקנו {x} מתוך {y}",
+    "shopping_trip_extras": "פריטים נוספים",
+    "shopping_trip_add_ph": "הוסף פריט",
+    "shopping_trip_qty_ph": "כמות",
+    "shopping_trip_add": "הוסף",
+    "shopping_trip_empty": "אין מה לקנות באירוע הזה",
+    "shopping_trip_no_supplier_hint": "אין ספק למוצר — קונים אותו בעצמך",
+    "shopping_trip_mark_taken": "סמן כנקנה",
+    "shopping_trip_remove": "הסר פריט",
+    "shopping_trip_removed": "הפריט הוסר",
+    "shopping_trip_name_required": "יש להקליד שם לפריט"
   }
 }
