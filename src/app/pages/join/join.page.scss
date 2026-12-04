@@ -1,0 +1,59 @@
+@use '../../core/styles/breakpoints' as *;
+
+.join-page {
+  &__loader {
+    display: grid;
+    place-items: center;
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+  }
+
+  &__welcome {
+    display: grid;
+    align-content: start;
+    gap: var(--space-3);
+  }
+
+  &__greeting {
+    margin: 0;
+
+    color: var(--color-text-main);
+    font-size: var(--fs-xl);
+    font-weight: var(--fw-bold);
+  }
+
+  &__invited {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--fs-md);
+  }
+
+  &__points {
+    display: grid;
+    gap: var(--space-2);
+
+    margin: 0;
+    padding-inline-start: var(--space-4);
+
+    color: var(--color-text-main);
+    font-size: var(--fs-sm);
+  }
+
+  &__form {
+    display: grid;
+    align-content: start;
+    gap: var(--space-3);
+    min-inline-size: 0;
+  }
+}
+
+@media (min-width: #{$break-phone-max + 1}) {
+  .join-page__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}

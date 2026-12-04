@@ -100,6 +100,17 @@ describe('ResetPasswordPage', () => {
     expect(c.isLinkInvalid_()).toBeTrue()
   })
 
+  it('plan 873: every state sits in the auth card; an old link shows the error look with the alert icon', () => {
+    const { fixture } = setup('', {})
+    fixture.detectChanges()
+    const host = fixture.nativeElement as HTMLElement
+    expect(host.querySelector('[data-testid="auth-card"]')).not.toBeNull()
+    expect(host.querySelector('[data-testid="auth-brand"]')).not.toBeNull()
+    const error = host.querySelector('[data-testid="reset-invalid"]')
+    expect(error?.textContent).toContain('auth_msg_reset_link_invalid')
+    expect(error?.querySelector('lucide-icon')).not.toBeNull()
+  })
+
   it('opens the sign-in modal from the back button', () => {
     const { c } = setup('', {})
     const open = spyOn(TestBed.inject(AuthModalService), 'open')

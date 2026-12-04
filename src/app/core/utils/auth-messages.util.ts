@@ -86,10 +86,8 @@ function clockTime(ms: number): string {
 
 /** Plain table: code → dictionary key. Every code in `shared/auth-error-codes.json` has a row. */
 const KEY_OF_CODE: Record<string, string> = {
-  UNKNOWN_USER: 'auth_msg_unknown_user',
-  WRONG_PASSWORD: 'auth_msg_wrong_password',
+  INVALID_CREDENTIALS: 'auth_msg_invalid_credentials',
   ACCOUNT_LOCKED: 'auth_msg_locked',
-  NO_PASSWORD_SET: 'auth_msg_no_password',
   RATE_LIMITED: 'auth_msg_rate_limited',
   USER_REMOVED: 'user_removed',
   NO_BUSINESS: 'no_business',
@@ -138,13 +136,12 @@ export const SIGNED_OUT_REASON_CODES: readonly string[] = [
 function actionFor(code: string, screen: AuthScreen): AuthAction | undefined {
   switch (code) {
     case 'ACCOUNT_LOCKED':
+    case 'INVALID_CREDENTIALS':
       return 'forgot-password'
     case 'USERNAME_TAKEN':
       return screen === 'sign-up' ? 'sign-in-instead' : undefined
     case 'EMAIL_TAKEN':
       return screen === 'sign-up' ? 'forgot-password' : undefined
-    case 'UNKNOWN_USER':
-      return screen === 'sign-in' ? 'sign-up' : undefined
     case 'NO_CONNECTION':
     case 'SERVER_DOWN':
     case 'DB_UNAVAILABLE':
@@ -170,11 +167,6 @@ export function authMessageFor(source: unknown, screen: AuthScreen): AuthMessage
   let key = KEY_OF_CODE[code]
   const params: Record<string, string | number> = {}
   if (screen === 'signed-out' && SIGNED_OUT_KEY[code]) key = SIGNED_OUT_KEY[code]
-  if (code === 'WRONG_PASSWORD') {
-    const tries = err.triesLeft ?? 0
-    if (tries === 1) key = 'auth_msg_wrong_password_last'
-    params['tries'] = tries
-  }
   if (code === 'ACCOUNT_LOCKED') {
     const retryAt = err.retryAt ?? Date.now() + DEFAULT_RATE_LIMIT_MINUTES * 60_000
     params['time'] = clockTime(retryAt)

@@ -538,7 +538,7 @@ export class UserService {
         this._reloadDataServices()
       }),
       map(({ user }) => user),
-      // Plan 870: the code (UNKNOWN_USER, WRONG_PASSWORD + triesLeft, ACCOUNT_LOCKED + retryAt, ...) travels on whole.
+      // Plan 870: the code (INVALID_CREDENTIALS, ACCOUNT_LOCKED + retryAt, ...) travels on whole.
       catchError((err: unknown) => throwError(() => AuthError.from(err)))
     )
   }

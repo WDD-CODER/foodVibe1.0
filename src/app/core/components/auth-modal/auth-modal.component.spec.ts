@@ -50,11 +50,9 @@ describe('AuthModalComponent (business name and block messages)', () => {
             translate: (k: string) =>
               k === 'business_name_default'
                 ? 'Biz of {{name}}'
-                : k === 'auth_msg_wrong_password'
-                  ? 'wrong {tries}'
-                  : k === 'auth_msg_locked'
-                    ? 'locked {time} {minutes}'
-                    : k
+                : k === 'auth_msg_locked'
+                  ? 'locked {time} {minutes}'
+                  : k
           }
         }
       ]
@@ -233,16 +231,10 @@ describe('AuthModalComponent (business name and block messages)', () => {
     }
     const httpError = (status: number, error: object) => new HttpErrorResponse({ status, error })
 
-    it('an unknown name says so and offers sign-up', () => {
-      failSignIn(httpError(401, { error: 'UNKNOWN_USER' }))
-      expect(message()).toBe('auth_msg_unknown_user')
-      expect(actionButton()?.textContent?.trim()).toBe('auth_action_sign_up')
-    })
-
-    it('a wrong password says how many tries are left', () => {
-      failSignIn(httpError(401, { error: 'WRONG_PASSWORD', triesLeft: 3 }))
-      expect(message()).toBe('wrong 3')
-      expect(actionButton()).toBeNull()
+    it('a wrong name or password gives one message (no tries count) with forgot password', () => {
+      failSignIn(httpError(401, { error: 'INVALID_CREDENTIALS' }))
+      expect(message()).toBe('auth_msg_invalid_credentials')
+      expect(actionButton()?.textContent?.trim()).toBe('forgot_password')
     })
 
     it('a locked account says until when and offers forgot password', () => {
@@ -253,11 +245,6 @@ describe('AuthModalComponent (business name and block messages)', () => {
       actionButton()!.click()
       fixture.detectChanges()
       expect((fixture.componentInstance as unknown as Msgs).isForgot_()).toBeTrue()
-    })
-
-    it('an account with no password says to ask the owner', () => {
-      failSignIn(httpError(401, { error: 'NO_PASSWORD_SET' }))
-      expect(message()).toBe('auth_msg_no_password')
     })
 
     it('offline says so and the retry button sends the sign-in again', () => {

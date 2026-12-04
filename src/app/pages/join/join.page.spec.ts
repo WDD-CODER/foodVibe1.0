@@ -5,9 +5,12 @@ import { ActivatedRoute, Router, provideRouter } from '@angular/router'
 import { signal } from '@angular/core'
 import { of, throwError } from 'rxjs'
 import { AuthError } from 'src/app/core/utils/auth-messages.util'
+import { LucideAngularModule } from 'lucide-angular'
+import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
 import { JoinPage } from './join.page'
 import { UserService } from '@services/user.service'
 import { TranslationService } from '@services/translation.service'
+import { AuthModalService } from '@services/auth-modal.service'
 
 type Internals = {
   name: string
@@ -25,7 +28,7 @@ type Internals = {
 
 async function setup(preview: { status: number; body: object }, userService: Partial<UserService> = {}) {
   TestBed.configureTestingModule({
-    imports: [JoinPage],
+    imports: [JoinPage, LucideAngularModule.pick(TEST_LUCIDE_ICONS)],
     providers: [
       provideHttpClient(),
       provideHttpClientTesting(),
@@ -95,6 +98,37 @@ describe('JoinPage', () => {
     expect(host.querySelector('[data-testid="join-signed-in"]')).not.toBeNull()
     ;(host.querySelector('[data-testid="join-sign-out"]') as HTMLButtonElement).click()
     expect(logout).toHaveBeenCalled()
+  })
+
+  it('plan 873: signed out, the invalid state shows the sign-in button (not the dashboard) and opens sign-in', async () => {
+    const { fixture } = await setup({ status: 404, body: { error: 'INVITE_INVALID' } })
+    const host = fixture.nativeElement as HTMLElement
+    expect(host.querySelector('[data-testid="auth-card"]')).not.toBeNull()
+    expect(host.querySelector('a[href="/"]')).toBeNull()
+    const button = host.querySelector('[data-testid="join-sign-in"]') as HTMLButtonElement
+    expect(button.textContent?.trim()).toBe('auth_action_sign_in')
+    const open = spyOn(TestBed.inject(AuthModalService), 'open')
+    button.click()
+    expect(open).toHaveBeenCalledWith('sign-in')
+  })
+
+  it('plan 873: signed in, the invalid state offers the dashboard instead', async () => {
+    const { fixture } = await setup(
+      { status: 404, body: { error: 'INVITE_INVALID' } },
+      { user_: signal({ _id: 'u', name: 'dan', email: '' }).asReadonly() }
+    )
+    const host = fixture.nativeElement as HTMLElement
+    expect(host.querySelector('[data-testid="join-sign-in"]')).toBeNull()
+    expect(host.querySelector('a.c-btn-ghost')?.textContent?.trim()).toBe('back_to_dashboard')
+  })
+
+  it('plan 873: a valid link is a welcome page with the business, the inviter and the form', async () => {
+    const { fixture } = await setup({ status: 200, body: { businessName: 'Cafe', email: 'a@b.co', ownerName: 'dana' } })
+    const host = fixture.nativeElement as HTMLElement
+    expect(host.querySelector('[data-testid="join-greeting"]')?.textContent).toContain('join_welcome_title')
+    expect(host.querySelector('[data-testid="join-invited-by"]')?.textContent).toContain('join_welcome_invited_by')
+    expect(host.querySelectorAll('.join-page__points li').length).toBe(3)
+    expect(host.querySelector('button[type="submit"]')?.textContent?.trim()).toBe('join_submit_team')
   })
 
   it('shows the expired message for an expired link', async () => {

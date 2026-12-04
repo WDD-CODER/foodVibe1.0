@@ -15,8 +15,8 @@ One folder per lazy-loaded route segment (loaded from `app.routes.ts`). Each pag
 | `dev-catalog/` | `/dev/catalog` — dev-only page that renders every shared UI family (route absent in production builds) |
 | `venues/` | `/venues` — venue list, detail (tour-video upload button) and form |
 | `suppliers/` | `/suppliers` — supplier list and form |
-| `reset-password/` | `/reset-password#token=...` — bare public page: choose a new password from the emailed link (plan 790) |
-| `join/` | `/join/:token` — bare public page: an invited staff member sees the business, chooses a username and password, accepts the terms and lands signed in (plan 802) |
+| `reset-password/` | `/reset-password#token=...` — public page in the auth card: choose a new password from the emailed link (plan 790, card plan 873) |
+| `join/` | `/join/:token` — public welcome page in the auth card: an invited staff member sees the business and who invited them, chooses a username and password, accepts the terms and lands signed in (plan 802; welcome layout plan 873; a dead link offers sign-in when signed out) |
 | `recipe-book/` | `/recipe-book` — recipe list and filters |
 | `recipe-builder/` | `/recipe-builder/:id` — single-recipe editor with local `services/` and `utils/` |
 | `cook-view/` | `/cook/:id` — step-by-step cook workflow |

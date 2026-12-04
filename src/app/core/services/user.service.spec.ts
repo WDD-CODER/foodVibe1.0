@@ -319,13 +319,11 @@ describe('UserService (business model)', () => {
       http.expectOne(LOGIN_URL).flush(body, { status, statusText: 'x' })
       return caught as AuthError
     }
-    const wrong = run(401, { error: 'WRONG_PASSWORD', triesLeft: 3 })
+    const wrong = run(401, { error: 'INVALID_CREDENTIALS' })
     expect(wrong).toBeInstanceOf(AuthError)
-    expect([wrong.code, wrong.triesLeft]).toEqual(['WRONG_PASSWORD', 3])
+    expect([wrong.code, wrong.triesLeft]).toEqual(['INVALID_CREDENTIALS', undefined])
     const locked = run(423, { error: 'ACCOUNT_LOCKED', retryAt: 1234 })
     expect([locked.code, locked.retryAt]).toEqual(['ACCOUNT_LOCKED', 1234])
-    expect(run(401, { error: 'UNKNOWN_USER' }).code).toBe('UNKNOWN_USER')
-    expect(run(401, { error: 'NO_PASSWORD_SET' }).code).toBe('NO_PASSWORD_SET')
   })
 
   it('plan 870: login with no connection or a server fault passes NO_CONNECTION / SERVER_DOWN on', () => {
@@ -344,7 +342,7 @@ describe('UserService (business model)', () => {
     expect(service.consumeSignOutReason()).toBe('SESSION_ENDED')
     expect(service.consumeSignOutReason()).toBeNull()
     // A code that does not mean "ended" is not kept.
-    service.setSignOutReason(new HttpErrorResponse({ status: 401, error: { error: 'WRONG_PASSWORD' } }))
+    service.setSignOutReason(new HttpErrorResponse({ status: 401, error: { error: 'INVALID_CREDENTIALS' } }))
     expect(service.consumeSignOutReason()).toBeNull()
     service._saveUserLocal({ _id: 'u', name: 'u', email: 'u@x' })
     service.logout().subscribe()
