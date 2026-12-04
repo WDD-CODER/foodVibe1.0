@@ -40,6 +40,12 @@
   </ng-container>
 
   <ng-container shell-actions>
+    @if (canImportMenu()) {
+      <button type="button" class="c-btn-ghost" data-testid="menu-import-entry" (click)="onImportMenu()">
+        <lucide-icon name="camera" [size]="18"></lucide-icon>
+        <span class="btn-label">{{ 'menu_import_title' | translatePipe }}</span>
+      </button>
+    }
     <button
       type="button"
       class="c-btn-primary"

@@ -1015,6 +1015,14 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - When: a stock count text is turned into lines or a stock draft is scored; the model only returns spoken words, a number and a unit, never ids or sums.
 - Known copies: none.
 
+### menu-import — `MenuImportComponent` and `menu-import.util.ts`
+
+- Status: stable — plan 841
+- Use: `src/app/pages/recipe-book/components/menu-import/` — the page `/recipe-book/import` (menu photo or pasted text → list of dishes → draft recipes one at a time through `GeminiService.generateRecipe` → approve through `KitchenStateService.saveRecipe`, saved not approved); `menu-import.util.ts` holds `cleanDishNames`, `findExistingRecipe` and `draftToRecipe` (links ingredients with `findIngredientMatch`, counts gaps with `isUnitRecognised`); the server side is `server/routes/ai/menu-import.js` (`POST /api/v1/ai/menu-import/dishes`, feature `menu_import_dishes`) with `shared/schemas/ai-menu-import.schema.ts`.
+- Pieces: MenuImportComponent, draftToRecipe, cleanDishNames, GeminiService.readMenuDishes.
+- When: many dishes are turned into draft recipes in one sitting; a single recipe still goes through the AI recipe window.
+- Known copies: none.
+
 ### user-alerts — `NotificationsService`, `app-notification-bell`
 
 - Status: stable — plan 646
