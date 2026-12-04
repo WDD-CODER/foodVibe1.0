@@ -49,6 +49,7 @@ server/routes/auth.js
 server/routes/business.js
 server/services/team-invites.js
 server/services/mail.js
+server/test/mail.test.js
 server/test/session-cutoff.test.js
 server/test/team-invites.test.js
 server/test/business-team.test.js
