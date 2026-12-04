@@ -176,4 +176,5 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - Program: pilot-readiness wave 1, run 1b. Source: audit-E.md E-06. Decisions: Human 2026-12-01 / 2026-12-03 (role rates).
 - A1–A7 built. Evidence: `pnpm run build` → exit 0; `pnpm run lint` → exit 0 (0 errors); `lint:icons` ok; `breadcrumbs-check` clean; `override-check` ok; `vitest run test/event-time-schema.test.js` → 10 passed.
 - `pnpm run test:ci` → 1 FAILED of 4272: `event-copy.util classifies every key of the event schema` (new keys `startTime`, `serveTime` are in neither list of `src/app/core/utils/event-copy.util.ts`). Fix needed there (add both to `OCCURRENCE_FIELDS`: a time belongs to one occasion, like `eventDate`) — file is outside scope: ESCALATE `scope`.
+- scope extended: src/app/core/utils/event-copy.util.ts — advisor-approved (833-1); startTime, serveTime added to OCCURRENCE_FIELDS.
 - [ui] 833-1, 833-2: written, not run.
