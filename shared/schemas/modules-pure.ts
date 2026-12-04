@@ -56,6 +56,7 @@ export function hasModule(business: { modules?: readonly string[] | null } | nul
 /** The generic API gates a type by this table (any one key of a list is enough). */
 export const MODULE_OF_TYPE: Record<string, readonly ModuleKey[]> = {
   menuEvents: ['events'],
+  eventTemplates: ['events'],
   menuDesigns: ['menu_design'],
   venues: ['events'],
   requests: ['frontdesk'],

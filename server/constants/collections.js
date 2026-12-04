@@ -31,6 +31,8 @@ const COLLECTIONS = [
   { name: 'equipment',           userData: true,  cloneable: true,  backup: true,  searchable: false, softDelete: true },
   { name: 'venues',           userData: true,  cloneable: true,  backup: true,  searchable: false, softDelete: true },
   { name: 'menuEvents',          userData: true,  cloneable: true,  backup: true,  searchable: false, softDelete: true },
+  // Plan 832: a saved menu an owner starts new events from; owner-only write, no clone, hard delete.
+  { name: 'eventTemplates',          userData: true,  cloneable: false, backup: true,  searchable: false, softDelete: false },
   // Plan 764 (C-DESIGN): the stored looks of a business's menus; not cloneable (no _masterId), soft delete (Trash).
   { name: 'menuDesigns',              userData: true,  cloneable: false, backup: true,  searchable: false, softDelete: true },
   { name: 'VERSION_HISTORY',          userData: true,  cloneable: false, backup: true,  searchable: false },

@@ -7,6 +7,7 @@ import { frontDeskProfileSchema } from './front-desk-profile.schema'
 import { knowledgeItemSchema } from './knowledge-item.schema'
 import { menuDesignSchema } from './menu-design.schema'
 import { menuEventSchema } from './menu-event.schema'
+import { eventTemplateSchema } from './event-template.schema'
 import { productSchema } from './product.schema'
 import { recipeSchema } from './recipe.schema'
 import { requestSchema } from './request.schema'
@@ -55,6 +56,7 @@ export * from './common.schema'
 export * from './decision-log.schema'
 export * from './event-logistics'
 export * from './event-stage'
+export * from './event-template.schema'
 export * from './front-desk-profile.schema'
 export * from './knowledge-item.schema'
 export * from './menu-design.schema'
@@ -78,6 +80,7 @@ export const SCHEMA_BY_COLLECTION = {
   equipment: equipmentSchema,
   venues: venueSchema,
   menuEvents: menuEventSchema,
+  eventTemplates: eventTemplateSchema,
   menuDesigns: menuDesignSchema,
   taxonomyTerms: taxonomyTermSchema,
   clients: clientSchema,
@@ -117,4 +120,5 @@ export type Equipment = z.infer<typeof equipmentSchema>
 export type Supplier = z.infer<typeof supplierSchema>
 export type Venue = z.infer<typeof venueSchema>
 export type MenuEvent = z.infer<typeof menuEventSchema>
+export type EventTemplate = z.infer<typeof eventTemplateSchema>
 export type Client = z.infer<typeof clientSchema>
