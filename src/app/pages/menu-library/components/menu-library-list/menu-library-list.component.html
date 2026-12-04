@@ -37,6 +37,19 @@
         <span class="btn-label">{{ 'menu_designs' | translatePipe }}</span>
       </button>
     }
+    @if (canMoney_()) {
+      <button
+        type="button"
+        class="c-btn-ghost open-balances-btn"
+        [attr.aria-pressed]="onlyOpenBalance_()"
+        [class.is-active]="onlyOpenBalance_()"
+        (click)="toggleOpenBalance()"
+      >
+        <span class="btn-label"
+          >{{ 'balances_open' | translatePipe }} <bdi dir="ltr">{{ formatMoney(openBalanceTotal_()) }}</bdi></span
+        >
+      </button>
+    }
     <button type="button" class="c-btn-ghost" (click)="openInquiry()">
       <lucide-icon name="phone-incoming" [size]="18"></lucide-icon>
       <span class="btn-label">{{ 'new_inquiry' | translatePipe }}</span>
@@ -93,6 +106,16 @@
               event.name
             }}</a>
             <span class="event-date">{{ event.eventDate || ('menu_no_date' | translatePipe) }}</span>
+            @if (balanceOf_().get(event._id); as balance) {
+              <span
+                class="c-chip c-chip--tag c-chip--sm balance-chip"
+                [class.c-chip--red]="isBalanceRed(event)"
+                [class.c-chip--amber]="!isBalanceRed(event)"
+                [appTooltip]="balanceTip(event)"
+                tabindex="0"
+                >{{ 'balance_chip' | translatePipe }} <bdi dir="ltr">{{ formatMoney(balance.balance) }}</bdi></span
+              >
+            }
           </div>
           <app-column-carousel-cell>
             <div

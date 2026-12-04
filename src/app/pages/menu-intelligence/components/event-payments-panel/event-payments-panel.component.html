@@ -1,0 +1,231 @@
+@if (event_(); as event) {
+  <section class="c-glass-panel payments-panel no-print" dir="rtl" [attr.aria-label]="'payments' | translatePipe">
+    @if (balance_(); as balance) {
+      @if (!balance.hasPrice) {
+        <p class="payments-no-price">{{ 'payment_no_price' | translatePipe }}</p>
+      } @else {
+        <dl class="payments-summary">
+          <div class="summary-item">
+            <dt>{{ 'payment_price' | translatePipe }}</dt>
+            <dd dir="ltr">{{ money(balance.total ?? 0) }}</dd>
+          </div>
+          <div class="summary-item">
+            <dt>{{ 'payment_received' | translatePipe }}</dt>
+            <dd dir="ltr" class="summary-received">{{ money(balance.received) }}</dd>
+          </div>
+          <div class="summary-item">
+            <dt>{{ 'payment_planned_open' | translatePipe }}</dt>
+            <dd dir="ltr">{{ money(balance.plannedOpen) }}</dd>
+          </div>
+          <div class="summary-item summary-balance">
+            <dt>{{ 'payment_balance' | translatePipe }}</dt>
+            <dd dir="ltr">{{ money(balance.balance) }}</dd>
+          </div>
+          @if (balance.overdue > 0) {
+            <div class="summary-item">
+              <dt>
+                <span
+                  class="c-chip c-chip--red payment-overdue"
+                  [appTooltip]="'payment_overdue' | translatePipe"
+                  tabindex="0"
+                >
+                  <lucide-icon name="alert-triangle" [size]="14"></lucide-icon>
+                  <span>{{ 'payment_overdue' | translatePipe }}</span>
+                </span>
+              </dt>
+              <dd dir="ltr">{{ money(balance.overdue) }}</dd>
+            </div>
+          }
+        </dl>
+      }
+    }
+
+    @if (isEmpty_()) {
+      <app-empty-state [compact]="true" messageKey="payment_empty" />
+    }
+
+    <ul class="payment-rows">
+      @if (depositAmount_() > 0) {
+        <li class="payment-row payment-row--deposit">
+          <span class="payment-deposit-label">{{ 'payment_deposit_row' | translatePipe }}</span>
+          <span dir="ltr">{{ money(depositAmount_()) }}</span>
+          @if (event.deposit?.date) {
+            <span dir="ltr" class="payment-deposit-date">{{ event.deposit?.date }}</span>
+          }
+        </li>
+      }
+
+      @for (payment of payments_(); track payment._id) {
+        <li class="payment-row" [class.is-overdue]="status(payment) === 'overdue'">
+          <div class="c-input-stack payment-field">
+            <label [for]="'payment-amount-' + payment._id">{{ 'payment_amount' | translatePipe }}</label>
+            <input
+              class="c-input"
+              type="text"
+              inputmode="decimal"
+              dir="ltr"
+              [id]="'payment-amount-' + payment._id"
+              [value]="payment.amount"
+              [attr.aria-invalid]="amountErrorId_() === payment._id ? 'true' : null"
+              [appDisabledWhy]="lockedWhy()"
+              (change)="onSavedAmount(payment, $any($event.target).value)"
+            />
+            @if (amountErrorId_() === payment._id) {
+              <span class="c-field-error">{{ 'why_payments_need_amount' | translatePipe }}</span>
+            }
+          </div>
+          <div class="c-input-stack payment-field">
+            <label [for]="'payment-due-' + payment._id">{{ 'payment_due_date' | translatePipe }}</label>
+            <app-date-field
+              [inputId]="'payment-due-' + payment._id"
+              [value]="payment.dueDate ?? ''"
+              [disabledWhy]="lockedWhy()"
+              (committed)="patchSaved(payment, { dueDate: $event || undefined })"
+            />
+          </div>
+          <div class="c-input-stack payment-field">
+            <label [for]="'payment-paid-' + payment._id">{{ 'payment_paid_date' | translatePipe }}</label>
+            <app-date-field
+              [inputId]="'payment-paid-' + payment._id"
+              [value]="payment.paidDate ?? ''"
+              [disabledWhy]="lockedWhy()"
+              (committed)="patchSaved(payment, { paidDate: $event || undefined })"
+            />
+          </div>
+          <div class="c-input-stack payment-field">
+            <label [for]="'payment-method-' + payment._id">{{ 'payment_method' | translatePipe }}</label>
+            <app-custom-select
+              [triggerId]="'payment-method-' + payment._id"
+              [options]="methodOptions"
+              [placeholder]="'payment_method' | translatePipe"
+              [disabledWhy]="lockedWhy()"
+              [ngModel]="payment.method ?? ''"
+              (ngModelChange)="patchSaved(payment, { method: $any($event) || undefined })"
+            />
+          </div>
+          <div class="c-input-stack payment-field payment-field--note">
+            <label [for]="'payment-note-' + payment._id">{{ 'payment_note' | translatePipe }}</label>
+            <input
+              class="c-input"
+              type="text"
+              [id]="'payment-note-' + payment._id"
+              [maxLength]="noteMax"
+              [value]="payment.note ?? ''"
+              [appDisabledWhy]="lockedWhy()"
+              (change)="patchSaved(payment, { note: $any($event.target).value.trim() || undefined })"
+            />
+          </div>
+          <div class="payment-actions">
+            @if (status(payment) === 'overdue') {
+              <span
+                class="c-chip c-chip--red payment-overdue"
+                tabindex="0"
+                [appTooltip]="'payment_overdue' | translatePipe"
+              >
+                <lucide-icon name="alert-triangle" [size]="14"></lucide-icon>
+                <span>{{ 'payment_overdue' | translatePipe }}</span>
+              </span>
+            }
+            @if (status(payment) === 'paid') {
+              <lucide-icon name="check" [size]="16" class="payment-paid-icon"></lucide-icon>
+            } @else {
+              <span class="payment-unpaid">{{ 'payment_not_paid_yet' | translatePipe }}</span>
+              <button type="button" class="c-btn-ghost--sm" [appDisabledWhy]="lockedWhy()" (click)="markPaid(payment)">
+                {{ 'payment_mark_paid' | translatePipe }}
+              </button>
+            }
+            <button
+              type="button"
+              class="c-icon-btn danger payment-remove"
+              [attr.aria-label]="'payment_remove' | translatePipe"
+              [appTooltip]="lockedWhy() ?? ('payment_remove' | translatePipe)"
+              [attr.aria-disabled]="canEditMoney_() ? null : 'true'"
+              (click)="remove(payment)"
+            >
+              <lucide-icon name="trash-2" [size]="16"></lucide-icon>
+            </button>
+          </div>
+        </li>
+      }
+
+      @for (draft of drafts_(); track draft._id) {
+        <li class="payment-row payment-row--draft">
+          <div class="c-input-stack payment-field">
+            <label [for]="'payment-amount-' + draft._id">{{ 'payment_amount' | translatePipe }}</label>
+            <input
+              class="c-input"
+              type="text"
+              inputmode="decimal"
+              dir="ltr"
+              [id]="'payment-amount-' + draft._id"
+              [value]="draft.amount"
+              [attr.aria-invalid]="amountErrorId_() === draft._id ? 'true' : null"
+              (input)="patchDraft(draft._id, { amount: $any($event.target).value })"
+            />
+            @if (amountErrorId_() === draft._id) {
+              <span class="c-field-error">{{ 'why_payments_need_amount' | translatePipe }}</span>
+            }
+          </div>
+          <div class="c-input-stack payment-field">
+            <label [for]="'payment-due-' + draft._id">{{ 'payment_due_date' | translatePipe }}</label>
+            <app-date-field
+              [inputId]="'payment-due-' + draft._id"
+              [value]="draft.dueDate"
+              (committed)="patchDraft(draft._id, { dueDate: $event })"
+            />
+          </div>
+          <div class="c-input-stack payment-field">
+            <label [for]="'payment-paid-' + draft._id">{{ 'payment_paid_date' | translatePipe }}</label>
+            <app-date-field
+              [inputId]="'payment-paid-' + draft._id"
+              [value]="draft.paidDate"
+              (committed)="patchDraft(draft._id, { paidDate: $event })"
+            />
+          </div>
+          <div class="c-input-stack payment-field">
+            <label [for]="'payment-method-' + draft._id">{{ 'payment_method' | translatePipe }}</label>
+            <app-custom-select
+              [triggerId]="'payment-method-' + draft._id"
+              [options]="methodOptions"
+              [placeholder]="'payment_method' | translatePipe"
+              [ngModel]="draft.method"
+              (ngModelChange)="patchDraft(draft._id, { method: $any($event) })"
+            />
+          </div>
+          <div class="c-input-stack payment-field payment-field--note">
+            <label [for]="'payment-note-' + draft._id">{{ 'payment_note' | translatePipe }}</label>
+            <input
+              class="c-input"
+              type="text"
+              [id]="'payment-note-' + draft._id"
+              [maxLength]="noteMax"
+              [value]="draft.note"
+              (input)="patchDraft(draft._id, { note: $any($event.target).value })"
+            />
+          </div>
+          <div class="payment-actions">
+            <button type="button" class="c-btn-primary" (click)="saveDraft(draft)">
+              {{ 'payment_save' | translatePipe }}
+            </button>
+            <button
+              type="button"
+              class="c-icon-btn danger payment-remove"
+              [attr.aria-label]="'payment_remove' | translatePipe"
+              [appTooltip]="'payment_remove' | translatePipe"
+              (click)="discardDraft(draft._id)"
+            >
+              <lucide-icon name="trash-2" [size]="16"></lucide-icon>
+            </button>
+          </div>
+        </li>
+      }
+    </ul>
+
+    <div class="payments-add">
+      <button type="button" class="c-btn-ghost" [appDisabledWhy]="lockedWhy()" (click)="addDraft()">
+        <lucide-icon name="plus" [size]="16"></lucide-icon>
+        <span>{{ 'payment_add' | translatePipe }}</span>
+      </button>
+    </div>
+  </section>
+}

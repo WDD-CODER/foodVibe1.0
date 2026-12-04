@@ -148,6 +148,57 @@ describe('MenuLibraryListComponent stage filter', () => {
     expect(spy).toHaveBeenCalledTimes(1)
   })
 
+  describe('open balances (plan 835)', () => {
+    const priced = { foodCost: 0, revenue: 1000, profit: 0, profitPct: null, partial: false, computedAt: 1 }
+    const chips = () => Array.from(fixture.nativeElement.querySelectorAll('.balance-chip')) as HTMLElement[]
+    const toggle = () => fixture.nativeElement.querySelector('.open-balances-btn') as HTMLButtonElement | null
+
+    beforeEach(() => {
+      filter().stageFilter_.set('all')
+      store.set([
+        make('o', 'ordering', { pricing: priced, deposit: { amount: 400 } }),
+        make('l', 'ordering', {
+          pricing: priced,
+          payments: [{ _id: 'p', amount: 100, dueDate: '2020-01-01' }]
+        }),
+        make('d', 'finished', { pricing: priced, deposit: { amount: 100 } }),
+        make('paid', 'ordering', { pricing: priced, deposit: { amount: 1000 } }),
+        make('q', 'quote_sent', { pricing: priced }),
+        make('n', 'not_closed', { pricing: priced })
+      ])
+      fixture.detectChanges()
+    })
+
+    it('shows a chip on booked events with money owed, red when overdue or finished', () => {
+      expect(chips().length).toBe(3)
+      const byName = (name: string) => chips().find((c) => c.closest('.c-list-row')?.textContent?.includes(name))!
+      expect(byName('אירוע o').classList).toContain('c-chip--amber')
+      expect(byName('אירוע o').textContent).toContain('₪600.00')
+      expect(byName('אירוע l').classList).toContain('c-chip--red')
+      expect(byName('אירוע d').classList).toContain('c-chip--red')
+    })
+
+    it('the header button shows the total and filters to events with a balance', () => {
+      expect(toggle()!.textContent).toContain('₪2,500.00')
+      toggle()!.click()
+      fixture.detectChanges()
+      expect(names()).toEqual(jasmine.arrayWithExactContents(['אירוע o', 'אירוע l', 'אירוע d']))
+      toggle()!.click()
+      fixture.detectChanges()
+      expect(names().length).toBe(6)
+    })
+
+    it('a user who may not edit money sees no chip and no button', () => {
+      canEditMoney = false
+      fixture = TestBed.createComponent(MenuLibraryListComponent)
+      component = fixture.componentInstance
+      filter().stageFilter_.set('all')
+      fixture.detectChanges()
+      expect(chips().length).toBe(0)
+      expect(toggle()).toBeNull()
+    })
+  })
+
   describe('revenue and food cost from the pricing summary (plan 445)', () => {
     const pricing = { foodCost: 4000, revenue: 10000, profit: 6000, profitPct: 60, partial: false, computedAt: 1 }
     const ts = () =>

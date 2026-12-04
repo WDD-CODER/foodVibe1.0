@@ -28,6 +28,8 @@ import { UserMsgService } from '@services/user-msg.service'
 import { TranslationService } from '@services/translation.service'
 import { ModuleService } from '@services/module.service'
 import { formatMoney, formatPct1 } from 'src/app/core/engine/rounding'
+import { eventBalance, isBooked, type EventBalance } from 'src/app/core/engine/event-payments'
+import { todayIso } from 'src/app/core/utils/date-input.util'
 import { RequireAuthService } from 'src/app/core/utils/require-auth.util'
 import { LoaderComponent } from 'src/app/shared/loader/loader.component'
 import { CustomSelectComponent } from 'src/app/shared/custom-select/custom-select.component'
@@ -210,6 +212,42 @@ export class MenuLibraryListComponent {
 
   protected readonly events_ = this.menuEventData.allMenuEvents_
 
+  /** Plan 835: event id → balance, for booked events with money still owed; empty for a user who may not edit money. */
+  protected readonly balanceOf_ = computed(() => {
+    const map = new Map<string, EventBalance>()
+    if (!this.canEditMoney_()) return map
+    const today = todayIso()
+    for (const event of this.events_()) {
+      if (!isBooked(event)) continue
+      const balance = eventBalance(event, today)
+      if (balance.hasPrice && balance.balance > 0) map.set(event._id, balance)
+    }
+    return map
+  })
+  protected readonly canMoney_ = this.canEditMoney_
+  protected readonly formatMoney = formatMoney
+  protected readonly onlyOpenBalance_ = signal(false)
+  protected readonly openBalanceTotal_ = computed(() => {
+    let sum = 0
+    for (const balance of this.balanceOf_().values()) sum += balance.balance
+    return sum
+  })
+
+  protected toggleOpenBalance(): void {
+    this.onlyOpenBalance_.update((on) => !on)
+  }
+
+  protected balanceTip(event: MenuEvent): string {
+    const balance = this.balanceOf_().get(event._id)
+    if (!balance) return ''
+    return `${this.translation.translate('payment_received')}: ${formatMoney(balance.received)} · ${this.translation.translate('payment_balance')}: ${formatMoney(balance.balance)}`
+  }
+
+  protected isBalanceRed(event: MenuEvent): boolean {
+    const balance = this.balanceOf_().get(event._id)
+    return !!balance && (balance.overdue > 0 || event.stage === 'finished')
+  }
+
   /** Only a load that worked may show events or the empty message (plan 779). */
   protected readonly loadState = computed(() => this.menuEventData.loadState_())
 
@@ -258,7 +296,10 @@ export class MenuLibraryListComponent {
     const sortBy = this.sortBy_()
     const sortOrder = this.sortOrder_()
 
+    const onlyOpen = this.onlyOpenBalance_() && this.canEditMoney_()
+    const open = this.balanceOf_()
     let events = this.events_().filter((event) => {
+      if (onlyOpen && !open.has(event._id)) return false
       if (type !== 'all' && event.eventType !== type) return false
       if (style !== 'all' && event.servingType !== style) return false
       if (stage === 'active' ? !isActiveStage(event.stage) : stage !== 'all' && (event.stage ?? 'inquiry') !== stage)

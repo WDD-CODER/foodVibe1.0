@@ -295,6 +295,38 @@ describe('EventClosingDialogComponent', () => {
     expect(rows()[0].querySelector('.photo-add')).toBeTruthy()
   })
 
+  it('offers the money received and fills the revenue field only when the button is pressed', async () => {
+    const withPayments: MenuEvent = {
+      ...base,
+      pricing: {
+        foodCost: 0,
+        revenue: 100,
+        grossRevenue: 118,
+        profit: 0,
+        profitPct: null,
+        partial: false,
+        computedAt: 1
+      },
+      payments: [{ _id: 'p1', amount: 59, paidDate: '2026-12-01' }]
+    }
+    await setup(withPayments)
+    expect(text()).toContain('closing_received_hint')
+    expect(text()).toContain('₪50.00')
+    expect(pipeline.saveClosing).not.toHaveBeenCalled()
+    button('closing_use_received')!.click()
+    await fixture.whenStable()
+    const sent = pipeline.saveClosing.calls.mostRecent().args[1] as EventClosing
+    expect(sent.actualRevenue).toBe(50)
+  })
+
+  it('shows no received hint when nothing was received or the user may not edit money', async () => {
+    await setup()
+    expect(text()).not.toContain('closing_received_hint')
+    allowed['editMoney'] = false
+    await setup({ ...base, deposit: { amount: 500 } })
+    expect(text()).not.toContain('closing_received_hint')
+  })
+
   it('staff on a finished event sees no reopen', async () => {
     allowed['editMoney'] = false
     await setup({ ...base, stage: 'finished', closing: { suppliers: [], finishedAt: 5 } })

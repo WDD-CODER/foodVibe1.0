@@ -11,6 +11,7 @@ export const MONEY_FIELDS: Record<string, readonly string[]> = {
     'labour',
     'targetsOverride',
     'deposit',
+    'payments',
     'closing.suppliers[].actualPaid',
     'closing.actualExtraCosts',
     'closing.actualLabourCosts',

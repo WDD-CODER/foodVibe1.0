@@ -243,6 +243,15 @@ export const menuEventSchema = z.strictObject({
     amount: z.number().min(0).optional(),
     date: z.string().optional()
   }).optional(),
+  /** Plan 835 (money field): payments on the event; paidDate set = received, else planned. */
+  payments: z.array(z.strictObject({
+    _id: z.string(),
+    amount: z.number().positive(),
+    dueDate: z.string().optional(),
+    paidDate: z.string().optional(),
+    method: z.enum(['cash', 'transfer', 'card', 'bit', 'paybox', 'cheque', 'other']).optional(),
+    note: z.string().max(200).optional()
+  })).max(100).optional(),
   _masterId: z.string().optional(),
   _userModified: z.boolean().optional()
 })

@@ -13,6 +13,7 @@ export const OCCURRENCE_FIELDS = [
   'startTime',
   'serveTime',
   'deposit',
+  'payments',
   'supplierMoves',
   'pricing',
   'planSnapshot',
@@ -45,6 +46,8 @@ export const OCCURRENCE_FIELDS = [
 
 /** The menu: what a copy keeps. */
 export const KEPT_FIELDS = [
+  'dietaryNeeds',
+  'shopping',
   'name',
   'eventType',
   'servingType',

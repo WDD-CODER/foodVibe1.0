@@ -581,6 +581,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
   `src/app/core/engine/units.ts` (plan 635: re-exports the one rule in `shared/schemas/units/to-base.ts` — `toBase`, `normalizeUnit`, `unitFamily`, `convertWithinFamily`, `optionRateInBase`, the unit constants, `unitRatesFrom`); portions: `src/app/core/engine/portions.ts`; the month engine `src/app/core/engine/month-plan.ts` (plan 728: `monthFigures`, `breakEven`, `dishPrice`, `bandOf`) is the monthly counterpart of C-PRICING.
 - monthInputOf fixed, labour and purchases mapping (plan 729): `fixedInputOf`, lines vs rough, gross × factor as an estimate, purchases as actual food cost; it lives in `month-plan.ts`.
 - Plan 830: Labour-line cost maths (labourLineCost, labourTotal) — the role-rate staff cost of an event — lives in `src/app/core/engine/event-pricing.ts` beside `computeEventPricing`; reuse them, never recompute labour elsewhere.
+- Plan 835: What was received on an event and what is still owed (`isBooked`, `paymentStatus`, `eventBalance`, `receivedNet`) lives in `src/app/core/engine/event-payments.ts`; the payments panel (`app-event-payments-panel`), the events-list balance chip and the closing dialog's received-money hint only display what it returns. Payments are a money field (`payments` in `MONEY_FIELDS.menuEvents`); never sum payments elsewhere.
 - When: anything that computes quantities, costs or prices for an event.
 - Known copies: none.
 
@@ -1441,6 +1442,13 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Status: stable — plan 838
 - Use: `app-event-dietary-panel` (`src/app/pages/menu-intelligence/components/event-dietary-panel/`) with the helpers in `src/app/core/utils/event-dietary.util.ts`; local classes (component scss only, no `.c-*` class): `.event-dietary-panel`, `.dietary`, `.dietary-title`, `.dietary-readonly`, `.dietary-hint`, `.dietary-saving`, `.dietary-warning`, `.dietary-error`, `.dietary-rows`, `.dietary-row`, `.dietary-chip`, `.is-allergy`, `.dietary-name`, `.dietary-note`, `.dietary-remove`, `.dietary-add`, `.dietary-kind`, `.dietary-allergen`, `.dietary-guests`, `.dietary-other`, `.dietary-note-input`, `.dietary-summary`, `.dietary-actions`.
 - When: an event's dietary needs are shown or edited — never a second card.
+
+### event-payments-panel — the payments and open balance of an event (plan 835)
+
+- Status: stable — plan 835
+- Use: `EventPaymentsPanelComponent` (`app-event-payments-panel`, `src/app/pages/menu-intelligence/components/event-payments-panel/`) opened from the stage bar's "תשלומים" link; the maths is `eventBalance` / `receivedNet` in `src/app/core/engine/event-payments.ts`.
+- When: an event's payment rows or its balance are shown or edited — never a second panel or a second sum.
+- Known copies: none.
 
 ### event-quote — the client price quote of an event (plan 829)
 

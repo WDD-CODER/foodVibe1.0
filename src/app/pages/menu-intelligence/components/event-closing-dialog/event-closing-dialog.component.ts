@@ -21,6 +21,7 @@ import type { ClosingPurchase, ClosingSupplier, EventClosing, MenuEvent } from '
 import { BUSINESS_SETTINGS_DEFAULTS } from '@schemas/entities'
 import { computeClosingResult, initClosing, supplierVariance } from '../../../../core/engine/event-closing'
 import type { SupplierVariance } from '../../../../core/engine/event-closing'
+import { receivedNet } from '../../../../core/engine/event-payments'
 import { formatMoney, formatPct1 } from '../../../../core/engine/rounding'
 import { downscaleImage } from '../../../../core/utils/downscale-image.util'
 import { SelectOnFocusDirective } from '@directives/select-on-focus.directive'
@@ -111,6 +112,15 @@ export class EventClosingDialogComponent {
     return stage === 'execution' || stage === 'post_production'
   })
   protected readonly canMoney_ = computed(() => this.can('editMoney'))
+  /** Plan 835: money received without VAT, offered as the actual revenue; null when none or already the typed figure. */
+  protected readonly receivedHint_ = computed<number | null>(() => {
+    const event = this.event_()
+    if (!event || !this.canMoney_()) return null
+    const received = receivedNet(event)
+    if (received <= 0) return null
+    const shown = this.closing_()?.actualRevenue ?? this.snapshot_()?.plannedRevenue
+    return shown === received ? null : received
+  })
   protected readonly canArrival_ = computed(() => this.can('markArrival'))
   /** Why the arrival and invoice ticks cannot be changed (a translation key), or null when they can. */
   protected readonly arrivalWhy_ = computed<string | null>(() => {
@@ -340,6 +350,11 @@ export class EventClosingDialogComponent {
 
   protected onRevenueChange(raw: string): void {
     this.updateTop('actualRevenue', raw)
+  }
+
+  /** Plan 835: the owner pressed "use this amount": the received money becomes the actual revenue. */
+  protected useReceived(amount: number): void {
+    this.onRevenueChange(String(amount))
   }
 
   protected onArrivedChange(key: string, checked: boolean): void {
