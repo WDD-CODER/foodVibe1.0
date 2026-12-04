@@ -567,7 +567,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Use: `src/app/core/engine/event-plan.engine.ts` with `src/app/core/engine/event-plan.service.ts`; units:
   `src/app/core/engine/units.ts` (plan 635: re-exports the one rule in `shared/schemas/units/to-base.ts` — `toBase`, `normalizeUnit`, `unitFamily`, `convertWithinFamily`, `optionRateInBase`, the unit constants, `unitRatesFrom`); portions: `src/app/core/engine/portions.ts`; the month engine `src/app/core/engine/month-plan.ts` (plan 728: `monthFigures`, `breakEven`, `dishPrice`, `bandOf`) is the monthly counterpart of C-PRICING.
 - monthInputOf fixed, labour and purchases mapping (plan 729): `fixedInputOf`, lines vs rough, gross × factor as an estimate, purchases as actual food cost; it lives in `month-plan.ts`.
-- Plan 830: Labour-line cost maths (`labourLineCost`, `labourTotal`) — the role-rate staff cost of an event — lives in `src/app/core/engine/event-pricing.ts` beside `computeEventPricing`; reuse them, never recompute labour elsewhere.
+- Plan 830: Labour-line cost maths (labourLineCost, labourTotal) — the role-rate staff cost of an event — lives in `src/app/core/engine/event-pricing.ts` beside `computeEventPricing`; reuse them, never recompute labour elsewhere.
 - When: anything that computes quantities, costs or prices for an event.
 - Known copies: none.
 
