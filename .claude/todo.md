@@ -867,3 +867,10 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A6: Add the Hebrew texts, the registry and the folder maps
 
 ### Plan 874 — Five screen breakpoints so every phone, tablet and large screen fits
+
+- [ ] 874-1: Give the app five screen steps instead of three, in every place that holds them — new names and values, old narrow step removed — src/styles.scss, src/app/core/styles/_breakpoints.scss, src/app/core/utils/breakpoints.ts, src/app/core/utils/breakpoints.spec.ts, scripts/test/breakpoints-no-literals.test.mjs
+- [ ] 874-2: Recheck every phone and tablet rule so 600–767px screens get the tablet layout correctly — walk all uses of the phone and tablet names — src/app/**/*.scss, src/app/**/*.ts
+- [ ] 874-3: Make small phones (360–389px) fit with tighter spacing and no fixed widths that overflow — src/app/**/*.scss, src/styles.scss
+- [ ] 874-4: Keep tablet pages in a narrow centred column and cap content width on large screens — shared page container token and shells — src/styles.scss, src/app/**/*.scss
+- [ ] 874-5: Update the one-breakpoint-set default to the five-step rule — node scripts/product-defaults.mjs — _shared/product-defaults.md
+- [ ] 874-6: Check the screens at real phone, tablet and large sizes — style QA widths and one e2e spec with screenshots — kit.config.json, e2e/ui/874-1.spec.ts
