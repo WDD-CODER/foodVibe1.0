@@ -553,4 +553,49 @@ describe('RecipeIngredientsTableComponent', () => {
     page.onAccordionClickOutside(document.createElement('div'))
     expect(close).toHaveBeenCalledTimes(1)
   })
+
+  // Plan 837 - a sub-recipe that leads back to the recipe being edited is refused.
+  describe('recipe loop (plan 837)', () => {
+    type RecipeLike = { _id: string; nameHebrew: string; ingredients: unknown[]; item_type_: 'recipe' }
+    const recipeA: RecipeLike = { _id: 'A', nameHebrew: 'A', ingredients: [], item_type_: 'recipe' }
+    const recipeB: RecipeLike = {
+      _id: 'B',
+      nameHebrew: 'B',
+      ingredients: [{ _id: 'x', referenceId: 'A', type: 'recipe', amount: 1, unit: 'unit' }],
+      item_type_: 'recipe'
+    }
+    const recipeC: RecipeLike = { _id: 'C', nameHebrew: 'C', ingredients: [], item_type_: 'recipe' }
+    const row = () => component.ingredientsFormArray().at(0) as FormGroup
+
+    beforeEach(() => {
+      const map = new Map([recipeA, recipeB, recipeC].map((r) => [r._id, r]))
+      ;(TestBed.inject(KitchenStateService) as unknown as { recipesById_: () => unknown }).recipesById_ = () => map
+      fixture.componentRef.setInput('recipeId', 'A')
+    })
+
+    it('refuses a looping pick: the row is not changed and the message names the loop', () => {
+      const toast = spyOn(TestBed.inject(UserMsgService), 'onSetErrorMsg')
+      spyOn(TestBed.inject(TranslationService), 'translate').and.callFake((k) =>
+        k === 'recipe_cycle_blocked' ? 'loop {name} ({path})' : (k ?? '')
+      )
+      component.onItemSelected(recipeB as never, row())
+      expect(row().get('referenceId')?.value).toBe('')
+      expect(toast).toHaveBeenCalledTimes(1)
+      expect(toast.calls.mostRecent().args[0]).toContain('A ← B ← A')
+    })
+
+    it('accepts a fine pick', () => {
+      const toast = spyOn(TestBed.inject(UserMsgService), 'onSetErrorMsg')
+      component.onItemSelected(recipeC as never, row())
+      expect(row().get('referenceId')?.value).toBe('C')
+      expect(toast).not.toHaveBeenCalled()
+    })
+
+    it('never checks a product pick', () => {
+      const toast = spyOn(TestBed.inject(UserMsgService), 'onSetErrorMsg')
+      component.onItemSelected({ _id: 'A', nameHebrew: 'p', item_type_: 'product' } as never, row())
+      expect(row().get('referenceId')?.value).toBe('A')
+      expect(toast).not.toHaveBeenCalled()
+    })
+  })
 })

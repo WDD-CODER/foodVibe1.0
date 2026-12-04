@@ -3862,6 +3862,9 @@
     "shopping_trip_mark_taken": "סמן כנקנה",
     "shopping_trip_remove": "הסר פריט",
     "shopping_trip_removed": "הפריט הוסר",
-    "shopping_trip_name_required": "יש להקליד שם לפריט"
+    "shopping_trip_name_required": "יש להקליד שם לפריט",
+    "recipe_cycle_blocked": "לא ניתן להוסיף את «{name}»: זה יוצר מעגל ({path})",
+    "recipe_cycle_save_blocked": "לא ניתן לשמור: המתכון כולל את עצמו דרך «{name}» ({path})",
+    "recipe_rolled_up_allergens": "אלרגנים במתכון"
   }
 }

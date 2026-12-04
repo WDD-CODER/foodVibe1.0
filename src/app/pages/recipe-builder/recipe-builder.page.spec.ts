@@ -7,6 +7,8 @@ import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { RecipeBuilderPage } from './recipe-builder.page'
 import { AiRecipeDraftService } from '@services/ai-recipe-draft.service'
+import { KitchenStateService } from '@services/kitchen-state.service'
+import { UserMsgService } from '@services/user-msg.service'
 import { LucideAngularModule } from 'lucide-angular'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
 
@@ -151,6 +153,74 @@ describe('RecipeBuilderComponent', () => {
       await createPage()
       expect(component.ingredientsArray.at(0).get('nameHebrew')?.value).toBe('')
       expect(component.hasRealChanges()).toBeFalse()
+    })
+  })
+
+  describe('plan 837: recipe loops and the allergen line', () => {
+    type Internals = RecipeBuilderInternals & { recipeId_: WritableSignal<string | null> }
+    const setState = (recipes: unknown[], products: unknown[]): void => {
+      const state = TestBed.inject(KitchenStateService) as unknown as Record<string, unknown>
+      state['recipesById_'] = () => new Map((recipes as { _id: string }[]).map((r) => [r._id, r]))
+      state['productsById_'] = () => new Map((products as { _id: string }[]).map((p) => [p._id, p]))
+    }
+    const lineOf = (id: string, type: 'product' | 'recipe'): { referenceId: string; item_type: string } => ({
+      referenceId: id,
+      item_type: type
+    })
+    const fillRow = async (page: Internals, line: { referenceId: string; item_type: string }): Promise<void> => {
+      component.ingredientsArray.at(0).patchValue({ ...line, nameHebrew: 'x' })
+      fixture.detectChanges()
+      await fixture.whenStable()
+    }
+
+    it('refuses to save a form that holds a loop', async () => {
+      setState(
+        [
+          { _id: 'A', nameHebrew: 'A', ingredients: [] },
+          { _id: 'B', nameHebrew: 'B', ingredients: [{ _id: 'x', referenceId: 'A', type: 'recipe' }] }
+        ],
+        []
+      )
+      const page = (await createPage()) as Internals
+      page.recipeId_.set('A')
+      await fillRow(page, lineOf('B', 'recipe'))
+      spyOnProperty(page.recipeForm_, 'invalid').and.returnValue(false)
+      const toast = spyOn(TestBed.inject(UserMsgService), 'onSetErrorMsg')
+      const save = spyOn(TestBed.inject(KitchenStateService), 'saveRecipe')
+      await component.saveRecipe()
+      expect(save).not.toHaveBeenCalled()
+      expect(toast).toHaveBeenCalled()
+    })
+
+    it('does not refuse a form without a loop for the loop reason', async () => {
+      setState(
+        [
+          { _id: 'A', nameHebrew: 'A', ingredients: [] },
+          { _id: 'C', nameHebrew: 'C', ingredients: [] }
+        ],
+        []
+      )
+      const page = (await createPage()) as Internals
+      page.recipeId_.set('A')
+      await fillRow(page, lineOf('C', 'recipe'))
+      spyOnProperty(page.recipeForm_, 'invalid').and.returnValue(false)
+      const toast = spyOn(TestBed.inject(UserMsgService), 'onSetErrorMsg')
+      await component.saveRecipe()
+      const loopToast = toast.calls
+        .allArgs()
+        .some((a) => String(a[0]).includes('מעגל') || String(a[0]).includes('recipe_cycle'))
+      expect(loopToast).toBeFalse()
+    })
+
+    it('shows the allergen chips and follows the ingredients', async () => {
+      setState([], [{ _id: 'p1', nameHebrew: 'מילק', allergens: ['milk'] }])
+      const page = (await createPage()) as Internals
+      const chips = (): number => fixture.nativeElement.querySelectorAll('.rb-allergens .c-chip--allergen').length
+      expect(chips()).toBe(0)
+      await fillRow(page, lineOf('p1', 'product'))
+      expect(chips()).toBe(1)
+      await fillRow(page, { referenceId: '', item_type: 'product' })
+      expect(chips()).toBe(0)
     })
   })
 
