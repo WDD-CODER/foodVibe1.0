@@ -856,3 +856,13 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A7: Tell people why they were signed out
 - [ ] A8: Give old reset and invite links a clear next step
 - [ ] A9: Add the Hebrew texts, the browser check and the inventory line
+
+### Plan 871 — Run 1a card fixes: sign out a removed person within a minute, styled usage box, no "unlimited" tick, copy the invite link
+
+- [ ] A1: Make the server refuse an access token from before a sign-out-everywhere or a removal, within 20 seconds at most
+- [ ] A2: Prove the fast sign-out with server tests
+- [ ] A3: Let an idle app learn within 30 seconds that its session ended
+- [ ] A4: Put the monthly AI usage lines in a proper settings box
+- [ ] A5: Drop the "unlimited" tick: an empty scans box means unlimited
+- [ ] A6: Let the owner copy the invite link and tell them when no email went
+- [ ] A7: Add the Hebrew texts and the inventory line
