@@ -62,3 +62,10 @@
     color: var(--color-text-muted);
   }
 }
+
+.auto-trigger-heading {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  align-self: flex-start;
+}
