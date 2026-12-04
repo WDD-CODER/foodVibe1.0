@@ -515,6 +515,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Plan 651: `resolveUnit` in `server/utils/stock-extract.js` maps a spoken unit to a unit the product has (base, purchase units, known aliases such as «קילו»→kg); none fits → `unitNeedsFix` with `spokenUnit`. `matchSpoken` now answers `matched` only when no other product contains the spoken word.
 - Plan 655: the three-part line check and the unit vocabulary — `unitVocabulary` / `buildUnitVocabulary` / `unitKeyOf` in `server/utils/stock-extract.js`: the live unit terms plus the Hebrew names from `dictionary.json` `units` and the `DICTIONARY_OVERRIDES` docs (global, then the user's), read per request, plus built-in spoken forms; the model gets each unit as key with its names and its Hebrew answer maps back to the key. `checkLine` (same file) is the three-part check: every line and entry carries `missing` (`product` / `amount` / `unit`), and `stock-ai-draft` asks one question per missing part. Below `$break-desktop` the count row uses `app-list-row-checkbox` for «נספר» and a small `.stock-count__base-btn` + `.stock-count__base-pop` (placed with `placeInViewport`) for the base amount.
 - Plan 649: the reference mapping — `supplierIdMap` / `resolveSourceSupplier` in `server/services/sync-master.js` (master supplier id → the business copy) is the one map; push (`toMasterSupplierId`) and the repair (`planProductRepair`) use the same rule; see the supplier-refs family.
+- Plan 838: the guests' dietary needs rules — `src/app/core/utils/event-dietary.util.ts` (pure helpers; the dietary summary and the prep-sheet lines read them).
 
 ### http — talking to the server
 
@@ -1418,4 +1419,11 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Use: `src/app/pages/recipe-builder/recipe-builder.page.html` — `.rb-allergens` (flex row) with `.rb-allergens-label` and one `c-chip--allergen` chip per allergen.
 - Pieces: recipe-builder.page.html, recipe-builder.page.scss, recipe-builder.page.ts.
 - When: showing the allergens of the whole open recipe, sub-recipes included.
+- Known copies: none.
+
+### event-dietary-panel — the guests' dietary needs card of an event
+
+- Status: stable — plan 838
+- Use: `app-event-dietary-panel` (`src/app/pages/menu-intelligence/components/event-dietary-panel/`) with the helpers in `src/app/core/utils/event-dietary.util.ts`; local classes (component scss only, no `.c-*` class): `.event-dietary-panel`, `.dietary`, `.dietary-title`, `.dietary-readonly`, `.dietary-hint`, `.dietary-saving`, `.dietary-warning`, `.dietary-error`, `.dietary-rows`, `.dietary-row`, `.dietary-chip`, `.is-allergy`, `.dietary-name`, `.dietary-note`, `.dietary-remove`, `.dietary-add`, `.dietary-kind`, `.dietary-allergen`, `.dietary-guests`, `.dietary-other`, `.dietary-note-input`, `.dietary-summary`, `.dietary-actions`.
+- When: an event's dietary needs are shown or edited — never a second card.
 - Known copies: none.

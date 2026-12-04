@@ -59,6 +59,12 @@
           <header class="prep-page-head">
             <h2 class="prep-title">{{ page.group.title }}</h2>
             <p class="prep-meta">{{ metaLine_() }}</p>
+            @if (dietaryLine_()) {
+              <p class="prep-meta">{{ dietaryLine_() }}</p>
+            }
+            @for (w of dietaryWarnings_(); track w) {
+              <p class="prep-meta">{{ w }}</p>
+            }
           </header>
           @if (page.group.emptyText) {
             <app-empty-state messageKey="prep_sheets_no_preps" [compact]="true" />

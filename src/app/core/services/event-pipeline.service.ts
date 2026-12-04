@@ -13,6 +13,7 @@ import type {
 } from '@models/menu-event.model'
 import type { EnvironmentType } from '@models/venue.model'
 import type { LogisticsPhase } from '@schemas/entities'
+import type { DietaryNeed } from '@schemas/entities/event-dietary'
 import { stageErrorKey } from '../utils/event-stage-ui.util'
 import { LoggingService } from './logging.service'
 import { MenuEventDataService } from './menu-event-data.service'
@@ -67,6 +68,13 @@ export class EventPipelineService {
   saveLogistics(eventId: string, patch: LogisticsPatch): Promise<PipelineResult> {
     return this.run('logistics.save', 'server_error', () =>
       this.http.put<MenuEvent>(`${EVENTS_URL}/${eventId}/logistics`, patch)
+    )
+  }
+
+  /** Plan 838: replaces the guests' dietary needs of the event; the returned event lands in the store. */
+  saveDietary(eventId: string, needs: DietaryNeed[]): Promise<PipelineResult> {
+    return this.run('dietary.save', 'server_error', () =>
+      this.http.put<MenuEvent>(`${EVENTS_URL}/${eventId}/dietary`, { needs })
     )
   }
 

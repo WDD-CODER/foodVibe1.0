@@ -10,6 +10,7 @@ import {
   LOGISTICS_TEXT_MAX,
   logisticsSectionKeySchema
 } from './event-logistics'
+import { dietaryNeedsSchema } from './event-dietary'
 import { EVENT_STAGES, NOTE_MAX_LENGTH, NOT_CLOSED_REASONS } from './event-stage'
 import { coefficientSchema } from './taxonomy-term.schema'
 
@@ -189,6 +190,8 @@ export const menuEventSchema = z.strictObject({
     fromSupplierId: z.string(),
     toSupplierId: z.string()
   })).max(500).optional(),
+  /** Plan 838: guests' dietary needs. Server-owned (events router, PUT /:id/dietary). */
+  dietaryNeeds: dietaryNeedsSchema.optional(),
   /** Plan 836: shopping-trip ticks and manual items. Server-owned (events router, PUT /:id/shopping). */
   shopping: z.strictObject({
     taken: z.array(z.strictObject({ key: z.string().min(1).max(200), at: z.number(), by: z.string(), byName: z.string() })).max(600).optional(),
