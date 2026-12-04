@@ -234,6 +234,9 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
+
+    min-inline-size: 0;
+    padding-block-start: var(--space-2);
   }
 
   .purchases-head {
@@ -242,6 +245,8 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--space-2);
+
+    padding-block-end: var(--space-1);
 
     h4 {
       margin: 0;
@@ -255,16 +260,11 @@
 
     color: var(--color-text-muted);
     font-size: var(--fs-sm);
+    white-space: nowrap;
 
     strong {
       color: var(--color-text-main);
     }
-  }
-
-  .purchases-empty {
-    margin: 0;
-
-    color: var(--color-text-muted);
   }
 
   .purchase-row {
@@ -302,12 +302,17 @@
 
   .purchase-form-actions {
     display: flex;
+    flex-wrap: wrap;
     gap: var(--space-2);
+
+    min-block-size: 2.5rem;
   }
 
   .no-receipt {
     color: var(--color-text-muted);
     font-size: var(--fs-sm);
+    font-style: italic;
+    white-space: nowrap;
   }
 
   .totals {

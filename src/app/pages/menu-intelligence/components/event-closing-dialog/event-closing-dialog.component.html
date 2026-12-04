@@ -164,7 +164,7 @@
             </header>
 
             @if (!purchases_().length) {
-              <p class="purchases-empty">{{ 'closing_purchases_empty' | translatePipe }}</p>
+              <app-empty-state messageKey="closing_purchases_empty" [compact]="true" />
             }
 
             @for (p of purchases_(); track p._id) {
@@ -262,7 +262,6 @@
                         accept="image/*"
                         multiple
                         class="visually-hidden"
-                        [disabled]="isUploading('p:' + p._id)"
                         (change)="onPurchaseFilesChosen(p._id, $any($event.target))"
                       />
                     </label>

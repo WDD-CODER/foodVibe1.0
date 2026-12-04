@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input
 import { firstValueFrom } from 'rxjs'
 import { LucideAngularModule } from 'lucide-angular'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
+import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import { ModalShellComponent } from 'src/app/shared/modal-shell/modal-shell.component'
 import { CustomSelectComponent } from 'src/app/shared/custom-select/custom-select.component'
 import { BusinessService } from '@services/business.service'
@@ -58,7 +59,8 @@ export interface ClosingRowView {
     CustomSelectComponent,
     SelectOnFocusDirective,
     ModalShellComponent,
-    DisabledWhyDirective
+    DisabledWhyDirective,
+    EmptyStateComponent
   ],
   templateUrl: './event-closing-dialog.component.html',
   styleUrl: './event-closing-dialog.component.scss',
@@ -285,6 +287,7 @@ export class EventClosingDialogComponent {
 
   protected onPurchaseFilesChosen(id: string, input: HTMLInputElement): void {
     const files = input.files
+    if (this.isUploading('p:' + id)) return
     void this.addPurchasePhotos(id, files).then(() => (input.value = ''))
   }
 

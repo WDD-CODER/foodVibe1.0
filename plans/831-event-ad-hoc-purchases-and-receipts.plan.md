@@ -80,6 +80,7 @@ append the path to the scope block above and retry.
 
 ## Reuse Check
 
+- New local classes in the closing dialog's stylesheet (no `.c-*` class): `.purchases`, `.purchases-head`, `.purchases-total`, `.purchase-row`, `.purchase-store`, `.purchase-place`, `.purchase-form`, `.purchase-form-actions`, `.no-receipt`. They are layout of one section inside this dialog; no family covers a purchase row with a photo strip.
 - none — this plan creates no new component, util, pipe, service or `.c-*` class. The purchases section lives inside the existing closing dialog and reuses its photo upload (`CloudinaryService`, `downscaleImage`), its save chain (`commit`), the undo message (`UserMsgService.onLineRemoved`), `appNumberBox`, `appDisabledWhy`, `appTooltip` and the dialog's photo styles.
 
 ## Adopt Check
