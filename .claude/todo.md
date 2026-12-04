@@ -347,30 +347,10 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 
 ### Plan 821 — Style wave two: one font scale and real tap targets in the top bar, add button and scroll rail, readable contrast, and a fresh screenshot review
 
-- [ ] A1: Put the top bar, the scroll rail and the add button on the shared font scale
-- [ ] A2: Give every small control a tap area of at least 24 by 24
-- [ ] A3: Make light and muted text readable on its background
+- [x] A1: Put the top bar, the scroll rail and the add button on the shared font scale
+- [x] A2: Give every small control a tap area of at least 24 by 24
+- [x] A3: Make light and muted text readable on its background
 - [ ] A4: Re-measure and lower the debt baseline
-
-### Plan 823 — The QA test account gets the demo business's data, so every UI check runs on real lists, events and suppliers
-
-- [ ] A1: Seed the QA user's own business with the demo data and the missing requests, inbox and notifications
-- [ ] A2: Let UI checks seed the QA data before they run and write down how specs should use it
-
-### Plan 824 — Link buttons lose their underline, request cards pack without gaps, and list names stay on one line on a phone
-
-- [ ] A1: Take the browser underline off every link that looks like a button
-- [ ] A2: Pack the request cards with no empty blocks
-- [ ] A3: Keep list names on one line with "…" and the full name in the tooltip
-
-### Plan 825 — A list's empty, error and loading message sits in the middle of the list, not in its first column
-
-- [ ] A1: Centre the empty, error and loading message across the whole list in the shared list frame
-
-### Plan 826 — Every list shows the centred loader inside its own body while its rows load
-
-- [ ] A1: Let the shared list frame show the centred loader while its rows load
-- [ ] A2: Pass the loading state from every list so its body is never empty while loading
 
 ### Plan 827 — Unit correctness + data quality screen
 

@@ -1,6 +1,6 @@
 # Plan 826 — Every list shows the centred loader inside its own body while its rows load
 
-Status: draft
+Status: done
 Depends-on: 825
 Snapshot: c896de40
 
