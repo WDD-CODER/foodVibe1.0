@@ -79,20 +79,9 @@
       }
     </app-form-field>
     <p class="fda-name" data-testid="biz-calls-used">{{ callsUsedText() }}</p>
-    <app-form-field label="platform_ai_scans" forId="biz-scans" hint="platform_ai_scans_hint">
-      <div class="c-chip-group">
-        <label class="c-chip c-chip--toggle">
-          <input
-            type="checkbox"
-            data-testid="biz-scans-unlimited"
-            [checked]="scansUnlimited_()"
-            (change)="scansUnlimited_.set($any($event.target).checked)"
-          />
-          <span>{{ 'platform_ai_scans_unlimited' | translatePipe }}</span>
-        </label>
-      </div>
+    <app-form-field label="platform_ai_scans" forId="biz-scans" hint="platform_ai_scans_empty_hint">
       <!-- prettier-ignore -->
-      <div appNumberBox><input id="biz-scans" class="c-input" type="number" min="0" step="1" inputmode="numeric" dir="ltr" data-testid="biz-scans" [attr.disabled]="scansUnlimited_() ? '' : null" [attr.aria-invalid]="tried_() && scansInvalid_()" [value]="scans_()" (input)="scans_.set($any($event.target).value)" /></div>
+      <div appNumberBox><input id="biz-scans" class="c-input" type="number" min="0" step="1" inputmode="numeric" dir="ltr" data-testid="biz-scans" [attr.aria-invalid]="tried_() && scansInvalid_()" [value]="scans_()" (input)="scans_.set($any($event.target).value)" /></div>
       @if (tried_() && scansInvalid_()) {
         <span class="c-field-error" role="alert" data-testid="biz-scans-error">{{ rangeError(scansMax) }}</span>
       }

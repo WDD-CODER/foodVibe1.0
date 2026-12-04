@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { signal } from '@angular/core'
-import { KeyRound, LucideAngularModule, Send } from 'lucide-angular'
+import { Copy, KeyRound, LucideAngularModule, Send } from 'lucide-angular'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
 import { ConfirmModalService } from '@services/confirm-modal.service'
 import { TranslationService } from '@services/translation.service'
@@ -26,6 +26,7 @@ describe('TeamTabComponent', () => {
   let team: jasmine.SpyObj<TeamService> & {
     teamList_: ReturnType<typeof signal<TeamMember[]>>
     invites_: ReturnType<typeof signal<TeamInvite[]>>
+    links_: ReturnType<typeof signal<Record<string, string>>>
   }
   let confirm: jasmine.SpyObj<ConfirmModalService>
 
@@ -39,13 +40,16 @@ describe('TeamTabComponent', () => {
         'loadInvites',
         'inviteStaff',
         'resendInvite',
-        'cancelInvite'
+        'cancelInvite',
+        'copyInviteLink'
       ]),
       {
         teamList_: signal<TeamMember[]>(TEAM),
-        invites_: signal<TeamInvite[]>([])
+        invites_: signal<TeamInvite[]>([]),
+        links_: signal<Record<string, string>>({})
       }
     )
+    team.copyInviteLink.and.resolveTo()
     team.loadTeam.and.resolveTo()
     team.loadInvites.and.resolveTo(true)
     team.inviteStaff.and.resolveTo({ ok: true })
@@ -57,7 +61,7 @@ describe('TeamTabComponent', () => {
     confirm = jasmine.createSpyObj<ConfirmModalService>('ConfirmModalService', ['open'])
     confirm.open.and.resolveTo(true)
     TestBed.configureTestingModule({
-      imports: [TeamTabComponent, LucideAngularModule.pick({ ...TEST_LUCIDE_ICONS, KeyRound, Send })],
+      imports: [TeamTabComponent, LucideAngularModule.pick({ ...TEST_LUCIDE_ICONS, KeyRound, Send, Copy })],
       providers: [
         { provide: TeamService, useValue: team },
         { provide: ConfirmModalService, useValue: confirm },
@@ -240,6 +244,16 @@ describe('TeamTabComponent', () => {
     expect(rows[0].querySelector('[data-testid="team-invite-cancel"]')?.getAttribute('aria-label')).toBe(
       'team_invite_cancel'
     )
+  })
+
+  it('plan 871: the copy-link button shows only for an invite with a link from this visit and copies it', () => {
+    team.invites_.set([INVITE, { ...INVITE, _id: 'i2', email: 'old@x.com' }])
+    team.links_.set({ i1: 'https://app/join/tok' })
+    fixture.detectChanges()
+    const rows = el().querySelectorAll('[data-testid="team-invite-row"]')
+    expect(rows[1].querySelector('[data-testid="team-invite-copy-link"]')).toBeNull()
+    ;(rows[0].querySelector('[data-testid="team-invite-copy-link"]') as HTMLButtonElement).click()
+    expect(team.copyInviteLink).toHaveBeenCalledWith('i1')
   })
 
   it('plan 791: resend calls the service; cancel asks first and does nothing on no', async () => {

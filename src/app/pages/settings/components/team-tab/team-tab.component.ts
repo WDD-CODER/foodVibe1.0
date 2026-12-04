@@ -143,6 +143,12 @@ export class TeamTabComponent implements OnInit {
     await this.teamService.resendInvite(invite._id)
   }
 
+  protected readonly inviteLinks_ = this.teamService.links_
+
+  async copyInviteLink(invite: TeamInvite): Promise<void> {
+    await this.teamService.copyInviteLink(invite._id)
+  }
+
   async cancelInvite(invite: TeamInvite): Promise<void> {
     const confirmed = await this.confirmModal.open(this.translation.translate('team_invite_cancel_confirm'), {
       variant: 'danger',

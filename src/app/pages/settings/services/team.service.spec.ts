@@ -54,3 +54,59 @@ describe('TeamService.resetStaffPassword (plan 801)', () => {
     expect(msg.onSetSuccessMsg).not.toHaveBeenCalled()
   })
 })
+
+describe('TeamService invite links (plan 871)', () => {
+  let service: TeamService
+  let http: HttpTestingController
+  let msg: jasmine.SpyObj<UserMsgService>
+  const ROW = { _id: 'i1', email: 'a@x.com', createdAt: 1, expiresAt: 2, lastSentAt: 1, status: 'pending' }
+
+  beforeEach(() => {
+    msg = jasmine.createSpyObj<UserMsgService>('UserMsgService', ['onSetSuccessMsg', 'onSetErrorMsg'])
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: UserMsgService, useValue: msg },
+        { provide: TranslationService, useValue: { translate: (k: string) => k } }
+      ]
+    })
+    service = TestBed.inject(TeamService)
+    http = TestBed.inject(HttpTestingController)
+  })
+
+  it('keeps the link of a created invite and says when no email went', async () => {
+    const done = service.inviteStaff('a@x.com')
+    http
+      .expectOne((r) => r.url.endsWith('/business/team/invites'))
+      .flush({ ...ROW, emailSent: false, link: 'https://app/join/t' })
+    await done
+    expect(service.links_()['i1']).toBe('https://app/join/t')
+    expect(msg.onSetErrorMsg).toHaveBeenCalledWith('invite_email_not_sent')
+    expect(msg.onSetSuccessMsg).not.toHaveBeenCalled()
+  })
+
+  it('says sent when the email went', async () => {
+    const done = service.inviteStaff('a@x.com')
+    http
+      .expectOne((r) => r.url.endsWith('/business/team/invites'))
+      .flush({ ...ROW, emailSent: true, link: 'https://app/join/t' })
+    await done
+    expect(msg.onSetSuccessMsg).toHaveBeenCalledWith('team_invite_sent')
+  })
+
+  it('copies the link, or shows it in a toast when the clipboard fails', async () => {
+    const done = service.inviteStaff('a@x.com')
+    http
+      .expectOne((r) => r.url.endsWith('/business/team/invites'))
+      .flush({ ...ROW, emailSent: true, link: 'https://app/join/t' })
+    await done
+    const write = spyOn(navigator.clipboard, 'writeText').and.resolveTo()
+    await service.copyInviteLink('i1')
+    expect(write).toHaveBeenCalledWith('https://app/join/t')
+    expect(msg.onSetSuccessMsg).toHaveBeenCalledWith('invite_link_copied')
+    write.and.rejectWith(new Error('denied'))
+    await service.copyInviteLink('i1')
+    expect(msg.onSetErrorMsg).toHaveBeenCalledWith('invite_copy_failed')
+  })
+})

@@ -520,6 +520,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 
 - Status: stable
 - Use: `src/app/core/services/http-storage.adapter.ts`; auth header and errors: `src/app/core/interceptors/auth.interceptor.ts`.
+- Plan 871: the session check timer in `UserService` (`src/app/core/services/user.service.ts`, `_startSessionTimer`) — `GET /auth/session` every 30 s while signed in and visible.
 - Plan 790: `src/app/core/services/password-reset.service.ts` — the two public reset calls (request a link, set the new password) on `API.auth(...)`.
 - Plan 840: `SupportService` (`src/app/core/services/support.service.ts`) — the support routes (`config` once, `send`, and the platform admin's `list`, `setStatus`, `remove`); 429 is returned as `rate_limited`.
 - When: any call to the server API; never a raw `fetch` or a hand-built `/api/v1` URL.
@@ -575,7 +576,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
   `server/middleware/require-module.js` (`requireModule`, `requireHomeModule`, `requireModuleForType`, `businessModules`, `clearModuleCache`: the module gate on a route),
   `server/services/access.js` (`resolveSession`, `canEnter`, `stillActing`, `liveGrant`: which business a session is in, plan 631),
   `server/services/password-reset.js` (`issueResetToken`, `consumeResetToken`, `sendResetMail`: the one password-reset path, plan 789),
-  `server/services/sessions.js` (`revokeAllSessions`, `sessionsCutoff`, `isSessionEnded`: the one place that ends a user's sessions, plan 789),
+  `server/services/sessions.js` (`revokeAllSessions`, `sessionsCutoff`, `isSessionEnded`: the one place that ends a user's sessions, plan 789; `isAccessEnded(userId, iatSeconds)`: the cut-off check for access tokens with a small in-process cache of `sessionsValidFrom`, plan 871),
   `server/utils/user-email.js` (`hasRealEmail`, `STAFF_EMAIL_DOMAIN`: real address versus the staff placeholder, plan 789),
   `server/services/team-invites.js` + `server/models/team-invite.model.js` (`TeamInvite`: the one staff-invite path, plan 791).
 - When: a server route checks who is calling, scopes data to a business, checks a write permission or limits a rate.

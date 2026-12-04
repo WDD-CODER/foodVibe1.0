@@ -1,4 +1,4 @@
-import { computed, inject, Injector, Injectable, signal } from '@angular/core'
+import { computed, DestroyRef, inject, Injector, Injectable, signal } from '@angular/core'
 import { HttpClient, HttpErrorResponse } from '@angular/common/http'
 import { Router } from '@angular/router'
 import { User } from '../models/user.model'
@@ -19,6 +19,7 @@ const ACCESS_ENDED_KEY = 'fv_access_ended'
 
 /** 13 minutes — access token expires at 15m; refresh early to avoid 401s mid-session. */
 const REFRESH_INTERVAL_MS = 13 * 60 * 1000
+const SESSION_CHECK_INTERVAL_MS = 30 * 1000
 
 export interface LoginCredentials {
   name: string
@@ -68,6 +69,11 @@ export class UserService {
   public isDataReloading_ = this._isDataReloading_.asReadonly()
 
   private _refreshTimer: ReturnType<typeof setInterval> | null = null
+  private _sessionTimer: ReturnType<typeof setInterval> | null = null
+  private _cleanup = inject(DestroyRef).onDestroy(() => this._stopRefreshTimer())
+  private _onVisible = () => {
+    if (document.visibilityState === 'visible' && this._sessionTimer !== null) this._checkSession()
+  }
 
   public isLoggedIn = () => this._user_() !== null
 
@@ -429,9 +435,35 @@ export class UserService {
     this._refreshTimer = setInterval(() => {
       this.refreshToken().subscribe({ error: () => {} })
     }, REFRESH_INTERVAL_MS)
+    this._startSessionTimer()
+  }
+
+  /** Plan 871: asks the server every 30 s (visible tab only) whether the session still stands; a SESSION_ENDED answer goes through the interceptor's refresh, which signs out with the reason. */
+  private _checkSession(): void {
+    if (!this.isLoggedIn() || document.visibilityState !== 'visible') return
+    this.http.get<{ ok: boolean }>(`${this.authBase}${API.auth('session')}`, { withCredentials: true }).subscribe({
+      error: () => {
+        /* network errors are ignored: the next tick retries */
+      }
+    })
+  }
+
+  private _startSessionTimer(): void {
+    this._stopSessionTimer()
+    this._sessionTimer = setInterval(() => this._checkSession(), SESSION_CHECK_INTERVAL_MS)
+    document.addEventListener('visibilitychange', this._onVisible)
+  }
+
+  private _stopSessionTimer(): void {
+    if (this._sessionTimer !== null) {
+      clearInterval(this._sessionTimer)
+      this._sessionTimer = null
+    }
+    document.removeEventListener('visibilitychange', this._onVisible)
   }
 
   private _stopRefreshTimer(): void {
+    this._stopSessionTimer()
     if (this._refreshTimer !== null) {
       clearInterval(this._refreshTimer)
       this._refreshTimer = null

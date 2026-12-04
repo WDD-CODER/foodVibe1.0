@@ -3916,6 +3916,12 @@
     "auth_action_sign_in_instead": "להתחבר במקום",
     "auth_action_sign_up": "להרשמה",
     "auth_action_retry": "לנסות שוב",
-    "auth_action_new_link": "שלחו לי קישור חדש"
+    "auth_action_new_link": "שלחו לי קישור חדש",
+    "invite_copy_link": "העתקת קישור ההזמנה",
+    "invite_link_copied": "הקישור הועתק",
+    "invite_email_not_sent": "המייל לא נשלח — אפשר להעתיק את הקישור ולשלוח אותו בעצמכם",
+    "invite_copy_failed": "לא הצלחנו להעתיק. זה הקישור: {link}",
+    "settings_ai_usage_title": "שימוש החודש",
+    "platform_ai_scans_empty_hint": "ריק = ללא הגבלה"
   }
 }
