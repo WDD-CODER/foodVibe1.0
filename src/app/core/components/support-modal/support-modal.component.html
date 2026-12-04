@@ -1,0 +1,200 @@
+<app-modal-shell size="md" titleKey="support_title" (dismissed)="closed.emit()">
+  <div class="c-modal-body" data-testid="support-modal">
+    @if (isPlatformAdmin_()) {
+      <div class="c-chip-group" role="group">
+        <button
+          type="button"
+          class="c-chip c-chip--tab"
+          data-testid="support-tab-send"
+          [class.active]="tab_() === 'send'"
+          [attr.aria-pressed]="tab_() === 'send'"
+          (click)="openTab('send')"
+        >
+          {{ 'support_tab_send' | translatePipe }}
+        </button>
+        <button
+          type="button"
+          class="c-chip c-chip--tab"
+          data-testid="support-tab-inbox"
+          [class.active]="tab_() === 'inbox'"
+          [attr.aria-pressed]="tab_() === 'inbox'"
+          (click)="openTab('inbox')"
+        >
+          {{ 'support_tab_inbox' | translatePipe }}
+        </button>
+      </div>
+    }
+
+    @if (tab_() === 'send') {
+      @if (sendState_() === 'sent') {
+        <p data-testid="support-thanks">{{ 'support_thanks' | translatePipe }}</p>
+      } @else {
+        <div class="c-chip-group" role="group">
+          <button
+            type="button"
+            class="c-chip c-chip--tab"
+            data-testid="support-kind-problem"
+            [class.active]="kind_() === 'problem'"
+            [attr.aria-pressed]="kind_() === 'problem'"
+            (click)="kind_.set('problem')"
+          >
+            {{ 'support_kind_problem' | translatePipe }}
+          </button>
+          <button
+            type="button"
+            class="c-chip c-chip--tab"
+            data-testid="support-kind-idea"
+            [class.active]="kind_() === 'idea'"
+            [attr.aria-pressed]="kind_() === 'idea'"
+            (click)="kind_.set('idea')"
+          >
+            {{ 'support_kind_idea' | translatePipe }}
+          </button>
+        </div>
+
+        <div class="c-input-stack full-width">
+          <label for="support-message">
+            {{ 'support_message_label' | translatePipe }}
+            <button
+              type="button"
+              class="c-icon-btn"
+              data-testid="support-attached-info"
+              [attr.aria-label]="'support_attached_hint' | translatePipe"
+              [appTooltip]="'support_attached_hint' | translatePipe"
+            >
+              <lucide-icon name="info" [size]="14" aria-hidden="true"></lucide-icon>
+            </button>
+          </label>
+          <textarea
+            id="support-message"
+            class="c-input"
+            rows="5"
+            data-testid="support-message"
+            [attr.maxlength]="messageMax"
+            [placeholder]="'support_message_placeholder' | translatePipe"
+            [value]="message_()"
+            (input)="setMessage($any($event.target).value)"
+          ></textarea>
+        </div>
+
+        @if (sendState_() === 'failed') {
+          <p role="alert" data-testid="support-failed">{{ 'support_failed' | translatePipe }}</p>
+        }
+        @if (sendState_() === 'rate_limited') {
+          <p role="alert" data-testid="support-too-many">{{ 'support_too_many' | translatePipe }}</p>
+        }
+      }
+    } @else {
+      <div class="c-chip-group" role="group">
+        @for (f of filters; track f) {
+          <button
+            type="button"
+            class="c-chip c-chip--tab"
+            [attr.data-testid]="'support-filter-' + f"
+            [class.active]="filter_() === f"
+            [attr.aria-pressed]="filter_() === f"
+            (click)="setFilter(f)"
+          >
+            {{ (f === 'all' ? 'support_filter_all' : 'support_status_' + f) | translatePipe }}
+          </button>
+        }
+      </div>
+
+      @switch (inboxState_()) {
+        @case ('loading') {
+          <app-loader />
+        }
+        @case ('error') {
+          <app-empty-state
+            messageKey="support_inbox_error"
+            icon="alert-triangle"
+            ctaLabelKey="retry"
+            (ctaClick)="loadInbox()"
+          />
+        }
+        @default {
+          @if (rows_().length === 0) {
+            <app-empty-state messageKey="support_inbox_empty" icon="message-circle" />
+          } @else {
+            <ul class="c-stack" data-testid="support-inbox">
+              @for (row of rows_(); track row._id) {
+                <li data-testid="support-row">
+                  <p>
+                    <strong>{{ 'support_kind_' + row.kind | translatePipe }}</strong>
+                    · {{ 'support_status_' + row.status | translatePipe }} ·
+                    {{ row.createdAt | date: 'dd/MM/yyyy HH:mm' }}
+                  </p>
+                  <p>{{ row.userName }} · {{ row.role }} · {{ row.businessName }}</p>
+                  <p dir="ltr">{{ row.page }}</p>
+                  <p>{{ row.message }}</p>
+                  <button
+                    type="button"
+                    class="c-btn-ghost"
+                    [attr.aria-expanded]="openLogs_().has(row._id)"
+                    (click)="toggleLogs(row._id)"
+                  >
+                    {{ 'support_logs_title' | translatePipe }} ({{ row.logs.length }})
+                  </button>
+                  @if (openLogs_().has(row._id)) {
+                    @if (row.logs.length === 0) {
+                      <p>{{ 'support_logs_none' | translatePipe }}</p>
+                    } @else {
+                      <ul dir="ltr">
+                        @for (log of row.logs; track $index) {
+                          <li>{{ log.createdAt | date: 'HH:mm:ss' }} {{ log.event }}: {{ log.message }}</li>
+                        }
+                      </ul>
+                    }
+                  }
+                  <div class="c-form-actions">
+                    @if (row.status === 'new') {
+                      <button type="button" class="c-btn-ghost" (click)="mark(row, 'seen')">
+                        {{ 'support_mark_seen' | translatePipe }}
+                      </button>
+                    }
+                    @if (row.status !== 'done') {
+                      <button type="button" class="c-btn-ghost" (click)="mark(row, 'done')">
+                        {{ 'support_mark_done' | translatePipe }}
+                      </button>
+                    }
+                    <button
+                      type="button"
+                      class="c-icon-btn"
+                      [attr.aria-label]="'delete' | translatePipe"
+                      [appTooltip]="'delete' | translatePipe"
+                      (click)="remove(row)"
+                    >
+                      <lucide-icon name="trash-2" [size]="16" aria-hidden="true"></lucide-icon>
+                    </button>
+                  </div>
+                </li>
+              }
+            </ul>
+          }
+        }
+      }
+    }
+  </div>
+
+  <div class="c-modal-actions">
+    @if (tab_() === 'send' && sendState_() !== 'sent') {
+      <button
+        type="button"
+        class="c-btn-primary"
+        data-testid="support-send"
+        [appDisabledWhy]="sendWhy_()"
+        (click)="send()"
+      >
+        {{ (sendState_() === 'sending' ? 'support_sending' : 'support_send') | translatePipe }}
+      </button>
+    }
+    @if (tab_() === 'send' && whatsappHref_(); as href) {
+      <a class="c-btn-ghost" data-testid="support-whatsapp" target="_blank" rel="noopener" [href]="href">
+        {{ 'support_whatsapp' | translatePipe }}
+      </a>
+    }
+    <button type="button" class="c-btn-ghost" data-testid="support-close" (click)="closed.emit()">
+      {{ 'close' | translatePipe }}
+    </button>
+  </div>
+</app-modal-shell>

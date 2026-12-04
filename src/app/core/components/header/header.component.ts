@@ -30,6 +30,8 @@ import { UserMsgService } from '@services/user-msg.service'
 import { ConfirmModalService } from '@services/confirm-modal.service'
 import { CustomSelectComponent } from '../../../shared/custom-select/custom-select.component'
 import { NotificationBellComponent } from '../notification-bell/notification-bell.component'
+import { SupportModalComponent } from '../support-modal/support-modal.component'
+import { TooltipDirective } from '../../../shared/tooltip/tooltip.directive'
 import { authGuard } from '../../guards/auth.guard'
 
 /** The top-level pages every signed-in or guest user can open (desktop pills and drawer). */
@@ -60,6 +62,8 @@ const PLATFORM_LINK = { path: '/platform', key: 'platform_dashboard', icon: 'act
     FormsModule,
     CustomSelectComponent,
     NotificationBellComponent,
+    SupportModalComponent,
+    TooltipDirective,
     ScrollRailComponent
   ],
   templateUrl: './header.component.html',
@@ -82,6 +86,8 @@ export class HeaderComponent {
 
   isMobileMenuOpen = signal(false)
   isMobileAvatarOpen = signal(false)
+  /** Plan 840: the "report a problem" dialog. */
+  protected readonly isSupportOpen_ = signal(false)
 
   protected readonly isLoggedIn = this.userService.isLoggedIn
   protected readonly user_ = this.userService.user_
@@ -194,6 +200,12 @@ export class HeaderComponent {
 
   closeMobileMenu(): void {
     this.isMobileMenuOpen.set(false)
+  }
+
+  /** Plan 840: opens the report dialog (and closes the phone profile menu). */
+  protected openSupport(): void {
+    this.isMobileAvatarOpen.set(false)
+    this.isSupportOpen_.set(true)
   }
 
   toggleMobileAvatar(): void {

@@ -518,7 +518,8 @@ describe('HeaderComponent business switcher (plan 632)', () => {
     const rows = Array.from(host.querySelectorAll('.profile-menu button.profile-menu__item')).map((e) =>
       e.textContent?.trim()
     )
-    expect(rows).toEqual(['Client', 'sign_out_everywhere'])
+    // Plan 840: the "report a problem" entry sits between the businesses and the sign-out entries.
+    expect(rows).toEqual(['Client', 'support_open', 'sign_out_everywhere'])
   })
 
   it('shows the access-ended toast once when the notice was set', async () => {
