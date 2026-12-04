@@ -120,7 +120,6 @@
       <button
         type="button"
         class="c-btn-primary"
-        [disabled]="saving_()"
         [appDisabledWhy]="dirty_() ? null : ('event_dietary_save_why' | translatePipe)"
         (click)="save()"
       >
