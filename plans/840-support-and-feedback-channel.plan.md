@@ -82,7 +82,7 @@ append the path to the scope block above and retry.
 - `server/routes/support.js` — family: server-auth — rung: 1 — why: uses `verifyToken`, `requirePlatformAdmin` and `createRateLimiter` / `userOrIpKey` as they are; the route itself is a small dedicated router like `notifications.js`.
 - `server/services/mail.js` `sendMail` — family: mail — rung: 1 — why: used as is for the support email.
 - `src/app/core/services/support.service.ts` — family: http — rung: 3 — why: extends the browser's HTTP family with the report calls; same shape as `notifications.service.ts`.
-- `app-support-modal` — family: modal-shell — rung: 3 — why: a new popup built inside `app-modal-shell` with the shared tooltip, empty state and confirm dialog; no popup of the family sends a free-text message to the platform.
+- `src/app/core/components/support-modal/support-modal.component.ts` (`app-support-modal`) — family: modal-shell — rung: 3 — why: a new popup built inside `app-modal-shell` with the shared tooltip, empty state and confirm dialog; no popup of the family sends a free-text message to the platform.
 - `shared/schemas/support-report.schema.ts` — family: entity-schemas — rung: 3 — why: one more Zod file next to the other request-body schemas (`ai-allowance.schema.ts`).
 
 ## Adopt Check
