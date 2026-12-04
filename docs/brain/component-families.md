@@ -1390,3 +1390,19 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Pieces: user-management.component.html, user-management.component.scss.
 - When: an admin list where each item holds several details and controls and must read as one card.
 - Known copies: none.
+
+### recipe-cycle — refuse a sub-recipe that leads back to the recipe being edited (plan 837)
+
+- Status: stable — plan 837
+- Use: `src/app/core/utils/recipe-cycle.util.ts` — `findRecipeCycle(rootId, candidate, recipesById)` returns the name chain or null.
+- Pieces: recipe-cycle.util.ts, recipe-ingredients-table.component.ts, recipe-builder.page.ts.
+- When: any place that lets a recipe be put inside another recipe.
+- Known copies: none (the event engine's cycle detection works on an event plan, not a recipe).
+
+### rb-allergens — the rolled-up allergen line under the ingredients (plan 837)
+
+- Status: stable — plan 837
+- Use: `src/app/pages/recipe-builder/recipe-builder.page.html` — `.rb-allergens` (flex row) with `.rb-allergens-label` and one `c-chip--allergen` chip per allergen.
+- Pieces: recipe-builder.page.html, recipe-builder.page.scss, recipe-builder.page.ts.
+- When: showing the allergens of the whole open recipe, sub-recipes included.
+- Known copies: none.

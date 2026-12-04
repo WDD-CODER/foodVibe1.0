@@ -66,6 +66,7 @@ append the path to the scope block above and retry.
 ## Reuse Check
 
 - `recipe-cycle.util.ts` (`findRecipeCycle`) — family: none — rung: 4 — why: no existing function walks the sub-recipe tree to find a way back to a given recipe; `recipe-cost.service.ts` only stops at depth five and the event engine's cycle detection works on an event plan, not on a recipe being edited.
+- `.rb-allergens` and `.rb-allergens-label` (recipe-builder.page.scss) — family: none — rung: 4 — why: a one-off flex row for the label and the existing allergen chips; no shared row class exists.
   (The allergen chips reuse the existing allergen chip class and the allergen resolver; no new component or class.)
 
 ## Adopt Check
