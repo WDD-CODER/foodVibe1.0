@@ -36,6 +36,8 @@ import { UserMsgService } from '@services/user-msg.service'
 import { formatMoney, roundMoney } from 'src/app/core/engine/rounding'
 import { BusinessService } from '@services/business.service'
 import { RecipeCostService } from '@services/recipe-cost.service'
+import { MenuDishDataService } from '@services/menu-dish-data.service'
+import { MenuDishCostService } from '@services/menu-dish-cost.service'
 import { ReturnToService } from '@services/return-to.service'
 import { BUSINESS_SETTINGS_DEFAULTS } from '@schemas/entities'
 import { warnBeforeUnload } from '@utils/leave-warning.util'
@@ -110,6 +112,8 @@ export class ProductImportComponent {
   private readonly unitRegistry_ = inject(UnitRegistryService)
   private readonly business_ = inject(BusinessService)
   private readonly recipeCost_ = inject(RecipeCostService)
+  private readonly menuDishes_ = inject(MenuDishDataService)
+  private readonly menuDishCost_ = inject(MenuDishCostService)
   private readonly confirmModal_ = inject(ConfirmModalService)
   private readonly route_ = inject(ActivatedRoute)
   private readonly returnTo_ = inject(ReturnToService)
@@ -439,7 +443,11 @@ export class ProductImportComponent {
       const affected = risen.size ? recipesUsingProducts(this.kitchenState_.recipes_(), risen) : []
       const before = new Map(affected.map((recipe) => [recipe._id, this.recipeCost_.computeRecipeCost(recipe)]))
       const result = await this.importService_.apply(supplierId, rows, invoice)
-      if (risen.size) this.impact_.set(this.impactRows_(affected, before))
+      if (risen.size) {
+        // Plan 834: the menu dishes are read before the suggestions; a failed load only leaves them out.
+        if (this.allowed_() && this.menuDishes_.loadState_() === 'idle') await this.menuDishes_.load()
+        this.impact_.set(this.impactRows_(affected, before))
+      }
       const summary = {
         created: result.created,
         updated: result.updated,
@@ -502,17 +510,30 @@ export class ProductImportComponent {
     before: Map<string, number>
   ): PriceImpactRow[] {
     const rows: PriceImpactRow[] = []
+    const menu = this.allowed_() && this.menuDishes_.loadState_() === 'ready' ? this.menuDishes_.allDishes_() : []
     for (const recipe of affected) {
       const was = before.get(recipe._id) ?? 0
       const now = this.recipeCost_.computeRecipeCost(recipe)
       if (roundMoney(now) === roundMoney(was)) continue
+      const suggestions =
+        recipe.recipeType === 'dish'
+          ? menu
+              .filter(
+                (d) => !d.deletedAt && d.active !== false && d.costSource === 'recipe' && d.recipeId === recipe._id
+              )
+              .flatMap((d) => {
+                const s = this.menuDishCost_.suggestedPrice(d)
+                return s ? [{ dishName: d.name, price: s.price, raiseBy: s.raiseBy }] : []
+              })
+          : []
       rows.push({
         id: recipe._id,
         name: recipe.nameHebrew,
         isDish: recipe.recipeType === 'dish',
         before: was,
         after: now,
-        changePct: priceChangePct(was, now)
+        changePct: priceChangePct(was, now),
+        ...(suggestions.length ? { suggestions } : {})
       })
     }
     return rows.sort((a, b) => b.after - b.before - (a.after - a.before))

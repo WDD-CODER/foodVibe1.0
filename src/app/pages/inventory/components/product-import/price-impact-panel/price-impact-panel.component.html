@@ -21,6 +21,19 @@
             </span>
             <span class="c-num price-impact__pct" dir="ltr">{{ pctText(row.changePct) }}</span>
           </span>
+          @for (s of row.suggestions ?? []; track s.dishName) {
+            <span class="price-impact__nums" data-testid="price-impact-suggestion">
+              <span>{{ s.dishName }}</span>
+              <span>
+                {{ 'price_impact_suggested' | translatePipe }}
+                <span class="c-num" dir="ltr">{{ formatMoney(s.price) }}</span>
+              </span>
+              <span>
+                {{ 'price_impact_raise_by' | translatePipe }}
+                <span class="c-num" dir="ltr">{{ formatMoney(s.raiseBy) }}</span>
+              </span>
+            </span>
+          }
         </li>
       }
     </ul>

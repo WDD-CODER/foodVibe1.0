@@ -8,6 +8,9 @@ import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
 import { BusinessService } from '@services/business.service'
 import { ConfirmModalService } from '@services/confirm-modal.service'
 import { RecipeCostService } from '@services/recipe-cost.service'
+import { MenuDishDataService } from '@services/menu-dish-data.service'
+import { MenuDishCostService } from '@services/menu-dish-cost.service'
+import type { MenuDish } from '@models/menu-dish.model'
 import { Recipe } from '@models/recipe.model'
 import { GeminiService } from '@services/gemini.service'
 import { KitchenStateService } from '@services/kitchen-state.service'
@@ -82,6 +85,11 @@ describe('ProductImportComponent', () => {
   let cost: number
   /** Plan 645: the big-change confirm; confirms by default so the older cases save as before. */
   let confirmOpen: jasmine.Spy
+  /** Plan 834: the standing menu the suggestions read. */
+  let menuState: 'idle' | 'ready' | 'failed'
+  let menuDishes: MenuDish[]
+  let menuLoad: jasmine.Spy
+  let menuFails: boolean
 
   async function setup(
     parsed: Observable<unknown>,
@@ -89,6 +97,12 @@ describe('ProductImportComponent', () => {
     aiAnswer: () => Promise<Map<string, NameMatchResult>> = () => Promise.resolve(new Map())
   ): Promise<void> {
     allowed = can
+    menuState = 'idle'
+    menuDishes = []
+    menuLoad = jasmine.createSpy('menuLoad').and.callFake(async () => {
+      menuState = menuFails ? 'failed' : 'ready'
+    })
+    menuFails = false
     storedSettings = undefined
     recipes = []
     cost = 10
@@ -146,6 +160,15 @@ describe('ProductImportComponent', () => {
           useValue: { business_: () => (storedSettings ? { settings: storedSettings } : { settings: undefined }) }
         },
         { provide: RecipeCostService, useValue: { computeRecipeCost: () => cost } },
+        {
+          provide: MenuDishDataService,
+          useValue: {
+            loadState_: () => menuState,
+            allDishes_: () => (menuState === 'ready' ? menuDishes : []),
+            load: menuLoad
+          }
+        },
+        { provide: MenuDishCostService, useValue: { suggestedPrice: () => ({ price: 59, raiseBy: 9 }) } },
         { provide: ConfirmModalService, useValue: { open: confirmOpen } },
         {
           provide: TranslationService,
@@ -246,6 +269,63 @@ describe('ProductImportComponent', () => {
       await fixture.componentInstance['saveAll']()
       fixture.detectChanges()
       expect(byId('price-impact-none')).not.toBeNull()
+    })
+
+    describe('suggested menu price (plan 834)', () => {
+      const MENU_DISH = {
+        _id: 'm1',
+        name: 'פסטה בתפריט',
+        costSource: 'recipe',
+        recipeId: 'r1',
+        active: true
+      } as MenuDish
+      const PREP = { ...USER_RECIPE, _id: 'r2', recipeType: 'preparation' } as unknown as Recipe
+      const save = async () => {
+        fixture.componentInstance['supplierId_'].set('sup1')
+        await pasteAndParse()
+        await fixture.componentInstance['saveAll']()
+        fixture.detectChanges()
+      }
+
+      it('a risen dish on the menu gets a suggestion with both amounts', async () => {
+        await setup(of({ rows: [row('עגבנייה', 6.2)], truncated: false }))
+        recipes = [USER_RECIPE]
+        menuDishes = [MENU_DISH]
+        await save()
+        expect(menuLoad).toHaveBeenCalledTimes(1)
+        const text = byId('price-impact-suggestion')?.textContent ?? ''
+        expect(text).toContain('פסטה בתפריט')
+        expect(text).toContain('₪59.00')
+        expect(text).toContain('₪9.00')
+      })
+
+      it('a preparation gets none', async () => {
+        await setup(of({ rows: [row('עגבנייה', 6.2)], truncated: false }))
+        recipes = [PREP]
+        menuDishes = [{ ...MENU_DISH, recipeId: 'r2' }]
+        await save()
+        expect(byId('price-impact-row')).not.toBeNull()
+        expect(byId('price-impact-suggestion')).toBeNull()
+      })
+
+      it('a dish that is not on the menu gets none', async () => {
+        await setup(of({ rows: [row('עגבנייה', 6.2)], truncated: false }))
+        recipes = [USER_RECIPE]
+        menuDishes = [{ ...MENU_DISH, recipeId: 'other' }]
+        await save()
+        expect(byId('price-impact-row')).not.toBeNull()
+        expect(byId('price-impact-suggestion')).toBeNull()
+      })
+
+      it('a failed menu load leaves the rows without suggestions', async () => {
+        await setup(of({ rows: [row('עגבנייה', 6.2)], truncated: false }))
+        recipes = [USER_RECIPE]
+        menuDishes = [MENU_DISH]
+        menuFails = true
+        await save()
+        expect(byId('price-impact-row')).not.toBeNull()
+        expect(byId('price-impact-suggestion')).toBeNull()
+      })
     })
 
     it('shows no panel when no price rose', async () => {
