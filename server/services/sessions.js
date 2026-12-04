@@ -4,6 +4,7 @@
 
 const User = require('../models/user.model')
 const { logger } = require('../logger')
+const { endUser } = require('./live-bus')
 
 /** The cache refreshes from the database at most this often (a cut-off written by another process is honoured within it). */
 const REFRESH_MS = 20 * 1000
@@ -56,10 +57,12 @@ async function ensureCutoffs() {
 }
 
 /** Every refresh cookie and access token signed before now stops working. */
-async function revokeAllSessions(userId) {
+async function revokeAllSessions(userId, reason = 'signed-out-everywhere') {
   const at = sessionsCutoff()
   await User.updateOne({ _id: userId }, { $set: { sessionsValidFrom: at } })
   cutoffs.set(String(userId), at)
+  // Plan 872: the person's open live streams hear it at once and close (the 30-second cut-off stays as the fallback).
+  endUser(userId, reason)
 }
 
 /** True when the refresh token (payload.iat, seconds) was signed before the user's cut-off. */

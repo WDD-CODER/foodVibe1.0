@@ -5047,6 +5047,14 @@
       "notes": "FoodVibe ADR 0036 (costing uses the average of the suppliers unless one is chosen; orders keep the cheapest; plan 805)."
     },
     {
+      "path": "docs/brain/decisions/0037-live-updates-over-server-sent-events.md",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "FoodVibe ADR 0037 (live updates over Server-Sent Events; ids-only notices; in-process bus; plan 872)."
+    },
+    {
       "path": "scripts/decision-log.mjs",
       "tier": "project",
       "action": "stay",
