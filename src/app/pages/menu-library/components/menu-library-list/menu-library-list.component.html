@@ -104,12 +104,26 @@
               }
             </div>
             <div class="col-cost c-list-body-cell" *appFallColumn="'cost'; label: 'menu_food_cost' | translatePipe">
-              <span class="c-chip c-chip--tag c-chip--sm" [class.c-chip--amber]="event.pricing?.partial">
+              <span
+                class="c-chip c-chip--tag c-chip--sm"
+                [class.c-chip--amber]="event.pricing?.partial"
+                [appTooltip]="'food_cost_net_hint' | translatePipe"
+              >
                 {{ getFoodCostPctDisplay(event) }}
                 @if (event.pricing?.partial) {
                   {{ 'partial_total' | translatePipe }}
                 }
               </span>
+              @if (isPriceStale(event)) {
+                <span
+                  class="c-chip c-chip--tag c-chip--sm c-chip--amber"
+                  tabindex="0"
+                  data-testid="event-price-stale"
+                  [appTooltip]="staleTipKey(event) | translatePipe"
+                >
+                  <lucide-icon name="alert-triangle" [size]="14"></lucide-icon>
+                </span>
+              }
             </div>
             <div class="col-sale c-list-body-cell" *appFallColumn="'sale'; label: 'menu_total_revenue' | translatePipe">
               <span class="c-chip c-chip--tag c-chip--sm c-chip--teal" dir="ltr">{{

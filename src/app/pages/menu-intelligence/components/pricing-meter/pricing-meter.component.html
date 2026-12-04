@@ -59,7 +59,7 @@
     <div class="meter-inputs">
       <label class="meter-field" appNumberBox>
         <span class="fin-label">
-          {{ 'price_per_guest_client' | translatePipe }}
+          {{ (vatRate_() > 0 ? 'price_per_guest_incl_vat' : 'price_per_guest_client') | translatePipe }}
           @if (result_().revenueIsComputed) {
             <span class="computed-tag">{{ 'price_computed' | translatePipe }}</span>
           }
@@ -188,6 +188,16 @@
           <span class="partial-tag">{{ 'revenue_not_set' | translatePipe }}</span>
         }
       </div>
+      @if (vatRate_() > 0) {
+        <div class="fin-metric" data-testid="meter-net-revenue">
+          <span class="fin-label">{{ 'revenue_net_label' | translatePipe }}</span>
+          <span class="fin-value c-num" dir="ltr">{{ netRevenue_() }}</span>
+        </div>
+        <div class="fin-metric" data-testid="meter-vat">
+          <span class="fin-label">{{ vatLabel_() }}</span>
+          <span class="fin-value c-num" dir="ltr">{{ vatAmount_() }}</span>
+        </div>
+      }
       <div class="fin-metric">
         <span class="fin-label">{{ 'profit_per_guest' | translatePipe }}</span>
         <span class="fin-value c-num" dir="ltr" [class.fin-value--bad]="result_().profitPerGuest < 0">{{
@@ -222,7 +232,9 @@
         }
       </div>
       <div class="fin-metric">
-        <span class="fin-label">{{ 'min_price_per_guest' | translatePipe }}</span>
+        <span class="fin-label">{{
+          (vatRate_() > 0 ? 'min_price_per_guest_incl_vat' : 'min_price_per_guest') | translatePipe
+        }}</span>
         <span class="fin-value c-num" dir="ltr">{{ minPrice_() }}</span>
         @if (partial_()) {
           <span class="partial-tag">{{ 'partial_total' | translatePipe }}</span>

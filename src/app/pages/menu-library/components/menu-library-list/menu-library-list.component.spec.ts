@@ -11,6 +11,9 @@ import { MenuEventDataService } from '@services/menu-event-data.service'
 import { ModuleService } from '@services/module.service'
 import { UserService } from '@services/user.service'
 import type { EventStage, MenuEvent } from '@models/menu-event.model'
+import { PermissionService } from '@services/permission.service'
+import { KitchenStateService } from '@services/kitchen-state.service'
+import { ProductImportService, type PriceRise } from '@services/product-import.service'
 
 describe('MenuLibraryListComponent stage filter', () => {
   let fixture: ComponentFixture<MenuLibraryListComponent>
@@ -35,8 +38,12 @@ describe('MenuLibraryListComponent stage filter', () => {
   const filter = () => component as unknown as { stageFilter_: { (): string; set(v: string): void } }
 
   const modulesOn = signal<ModuleKey[]>([])
+  let canEditMoney: boolean
+  let rises: PriceRise[]
 
   beforeEach(async () => {
+    canEditMoney = true
+    rises = []
     modulesOn.set([])
     sessionStorage.clear()
     store = signal<MenuEvent[]>([
@@ -58,7 +65,21 @@ describe('MenuLibraryListComponent stage filter', () => {
           provide: MenuEventDataService,
           useValue: { allMenuEvents_: store.asReadonly(), loadState_: signal('ready') }
         },
-        { provide: UserService, useValue: { isLoggedIn: () => true, user_: signal(null), isOwner_: () => false } }
+        { provide: UserService, useValue: { isLoggedIn: () => true, user_: signal(null), isOwner_: () => false } },
+        {
+          provide: PermissionService,
+          useValue: { can: () => canEditMoney, isOwner_: () => canEditMoney, isStaff_: () => false }
+        },
+        {
+          provide: KitchenStateService,
+          useValue: {
+            recipes_: () => [
+              { _id: 'r1', ingredients: [{ type: 'product', referenceId: 'p1' }] },
+              { _id: 'r2', ingredients: [{ type: 'product', referenceId: 'p2' }] }
+            ]
+          }
+        },
+        { provide: ProductImportService, useValue: { getPriceRises: () => Promise.resolve(rises) } }
       ]
     }).compileComponents()
     fixture = TestBed.createComponent(MenuLibraryListComponent)
@@ -169,6 +190,90 @@ describe('MenuLibraryListComponent stage filter', () => {
       ts().sortOrder_.set('desc')
       fixture.detectChanges()
       expect(names()).toEqual(['אירוע high', 'אירוע low', 'אירוע none'])
+    })
+  })
+
+  describe('out-of-date price marker (plan 828)', () => {
+    const cache = {
+      foodCost: 4000,
+      revenue: 10000,
+      grossRevenue: 11800,
+      profit: 6000,
+      profitPct: 60,
+      partial: false,
+      computedAt: 1000
+    }
+    const withItem = (recipeId: string): Partial<MenuEvent> => ({
+      sections: [
+        {
+          _id: 's1',
+          name: '',
+          sortOrder: 1,
+          items: [{ recipeId, recipeType: 'dish', derivedPortions: 0 }]
+        }
+      ]
+    })
+    const marker = () => fixture.nativeElement.querySelector('[data-testid="event-price-stale"]') as HTMLElement | null
+    const rise = (productId: string, at: number): PriceRise => ({
+      productId,
+      supplierId: 's',
+      from: 1,
+      to: 2,
+      changePct: 100,
+      at
+    })
+
+    /** Recreates the component so the rise lookup runs against the current `rises` / `canEditMoney`. */
+    async function reload(events: MenuEvent[]): Promise<void> {
+      store.set(events)
+      fixture = TestBed.createComponent(MenuLibraryListComponent)
+      component = fixture.componentInstance
+      fixture.detectChanges()
+      await fixture.whenStable()
+      fixture.detectChanges()
+    }
+
+    it('shows for a cache without grossRevenue, with the VAT text', async () => {
+      const { grossRevenue: _g, ...old } = cache
+      await reload([make('x', 'inquiry', { pricing: old })])
+      expect(marker()).not.toBeNull()
+      expect(fixture.nativeElement.querySelector('.c-list-row')?.textContent).not.toContain('event_price_stale_rise')
+    })
+
+    it('shows when a used product rose after computedAt', async () => {
+      rises = [rise('p1', 2000)]
+      await reload([make('x', 'inquiry', { pricing: cache, ...withItem('r1') })])
+      expect(marker()).not.toBeNull()
+    })
+
+    it('does not show for a rise before computedAt or on an unused product', async () => {
+      rises = [rise('p1', 500), rise('p2', 2000)]
+      await reload([make('x', 'inquiry', { pricing: cache, ...withItem('r1') })])
+      expect(marker()).toBeNull()
+    })
+
+    it('does not show for a finished event', async () => {
+      const { grossRevenue: _g, ...old } = cache
+      store.set([make('x', 'finished', { pricing: old })])
+      filter().stageFilter_.set('all')
+      await reload([make('x', 'finished', { pricing: old })])
+      filter().stageFilter_.set('all')
+      fixture.detectChanges()
+      expect(marker()).toBeNull()
+    })
+
+    it('does not show for a user who may not edit money', async () => {
+      canEditMoney = false
+      const { grossRevenue: _g, ...old } = cache
+      await reload([make('x', 'inquiry', { pricing: old })])
+      expect(marker()).toBeNull()
+    })
+
+    it('the revenue column shows grossRevenue, falling back to revenue', () => {
+      const ts = component as unknown as { getTotalSalePriceDisplay(e: MenuEvent): string }
+      expect(ts.getTotalSalePriceDisplay(make('x', 'inquiry', { pricing: cache }))).toBe('₪11,800.00')
+      const { grossRevenue: _g, ...old } = cache
+      expect(ts.getTotalSalePriceDisplay(make('x', 'inquiry', { pricing: old }))).toBe('₪10,000.00')
     })
   })
 

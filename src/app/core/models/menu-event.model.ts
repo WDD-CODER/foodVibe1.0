@@ -55,6 +55,8 @@ export interface MenuFinancialTargets {
 export interface MenuPricingCache {
   foodCost: number
   revenue: number
+  /** Plan 828: what the client pays incl. VAT; missing on older caches. */
+  grossRevenue?: number
   profit: number
   profitPct: number | null
   partial: boolean

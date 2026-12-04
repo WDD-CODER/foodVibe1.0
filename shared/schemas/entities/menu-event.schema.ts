@@ -104,6 +104,8 @@ export const menuEventSchema = z.strictObject({
   pricing: z.strictObject({
     foodCost: z.number(),
     revenue: z.number(),
+    /** Plan 828: what the client pays incl. VAT; missing on caches saved before VAT was counted. */
+    grossRevenue: z.number().optional(),
     profit: z.number(),
     profitPct: z.number().nullable(),
     partial: z.boolean(),
