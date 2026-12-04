@@ -80,6 +80,25 @@
           <span class="stage-link-summary">{{ detailsSummary_() }}</span>
         }
       </button>
+      @if (canEditMoney_()) {
+        <button
+          type="button"
+          class="c-btn-ghost--sm stage-link"
+          [attr.aria-expanded]="isPaymentsOpen_()"
+          (click)="togglePayments()"
+        >
+          <lucide-icon
+            name="chevron-left"
+            [size]="16"
+            class="stage-link-icon"
+            [class.is-open]="isPaymentsOpen_()"
+          ></lucide-icon>
+          <span>{{ 'payments' | translatePipe }}</span>
+          @if (paymentsSummary_()) {
+            <span class="stage-link-summary">{{ paymentsSummary_() }}</span>
+          }
+        </button>
+      }
       <button
         type="button"
         class="c-btn-ghost--sm stage-link"
@@ -140,6 +159,10 @@
           />
         </div>
       </div>
+    }
+
+    @if (isPaymentsOpen_() && canEditMoney_()) {
+      <app-event-payments-panel [eventId]="event._id" />
     }
 
     @if (isHistoryOpen_()) {

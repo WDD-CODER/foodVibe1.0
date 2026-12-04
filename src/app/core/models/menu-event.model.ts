@@ -280,4 +280,17 @@ export interface MenuEvent {
   clientName?: string
   clientPhone?: string
   deposit?: { amount?: number; date?: string }
+  /** Plan 835 (money field): payments on the event; a paid date means received. */
+  payments?: EventPayment[]
+}
+
+export type EventPaymentMethod = 'cash' | 'transfer' | 'card' | 'bit' | 'paybox' | 'cheque' | 'other'
+
+export interface EventPayment {
+  _id: string
+  amount: number
+  dueDate?: string
+  paidDate?: string
+  method?: EventPaymentMethod
+  note?: string
 }

@@ -408,6 +408,22 @@
                 [appDisabledWhy]="locked_() ? ('why_menu_event_finished' | translatePipe) : null"
                 (change)="onRevenueChange($any($event.target).value)"
               />
+              @if (receivedHint_(); as received) {
+                <p class="closing-received">
+                  <span
+                    >{{ 'closing_received_hint' | translatePipe }}:
+                    <bdi dir="ltr">{{ formatMoney(received) }}</bdi></span
+                  >
+                  <button
+                    type="button"
+                    class="c-btn-ghost--sm closing-use-received"
+                    [appDisabledWhy]="locked_() ? ('why_menu_event_finished' | translatePipe) : null"
+                    (click)="useReceived(received)"
+                  >
+                    {{ 'closing_use_received' | translatePipe }}
+                  </button>
+                </p>
+              }
             </div>
           </div>
         }

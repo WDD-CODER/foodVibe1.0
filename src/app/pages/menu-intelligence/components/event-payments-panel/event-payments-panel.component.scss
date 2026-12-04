@@ -1,0 +1,130 @@
+@use '../../../../core/styles/breakpoints' as *;
+
+@layer components.event-payments-panel {
+  :host {
+    display: block;
+    inline-size: 100%;
+  }
+
+  .payments-panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+
+    padding: var(--space-4);
+  }
+
+  .payments-no-price {
+    margin: 0;
+
+    color: var(--color-text-muted);
+    font-size: var(--fs-base);
+  }
+
+  .payments-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+
+    margin: 0;
+  }
+
+  .summary-item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+
+    dt {
+      color: var(--color-text-muted);
+      font-size: var(--fs-xs);
+    }
+
+    dd {
+      margin: 0;
+
+      color: var(--color-text-main);
+      font-size: var(--fs-md);
+      font-weight: var(--fw-semibold);
+    }
+  }
+
+  .summary-balance dd {
+    font-size: var(--fs-lg);
+  }
+
+  .payment-rows {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+
+    margin: 0;
+    padding: 0;
+
+    list-style: none;
+  }
+
+  .payment-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-3);
+
+    padding-block-end: var(--space-3);
+
+    border-block-end: 1px solid var(--border-row);
+  }
+
+  .payment-row--deposit {
+    align-items: center;
+
+    color: var(--color-text-secondary);
+  }
+
+  .payment-deposit-label {
+    font-weight: var(--fw-semibold);
+  }
+
+  .payment-field {
+    flex: 1 1 9rem;
+
+    min-inline-size: 0;
+  }
+
+  .payment-field--note {
+    flex-basis: 14rem;
+  }
+
+  .payment-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+
+    margin-inline-start: auto;
+  }
+
+  .payment-overdue {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+  }
+
+  .payment-unpaid {
+    color: var(--color-text-muted);
+    font-size: var(--fs-xs);
+  }
+
+  .payments-add {
+    display: flex;
+  }
+
+  @media (max-width: $break-phone-max) {
+    .payment-field {
+      flex-basis: 100%;
+    }
+
+    .payment-actions {
+      inline-size: 100%;
+    }
+  }
+}
