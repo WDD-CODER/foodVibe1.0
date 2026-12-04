@@ -51,6 +51,7 @@ server/test/auth-messages.test.js
 server/test/business-team.test.js
 server/test/auth-business.test.js
 server/test/auth-legacy-hash.test.js
+server/test/team-invites.test.js
 server/breadcrumbs.md
 src/app/core/utils/auth-messages.util.ts
 src/app/core/utils/auth-messages.util.spec.ts
