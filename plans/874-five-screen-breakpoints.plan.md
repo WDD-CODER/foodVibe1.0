@@ -55,9 +55,24 @@ src/app/core/utils/breakpoints.ts
 src/app/core/utils/breakpoints.spec.ts
 scripts/test/breakpoints-no-literals.test.mjs
 src/app/**/*.scss
-src/app/**/*.ts
-src/app/**/*.spec.ts
-src/app/**/*.html
+src/app/core/components/header/header.component.spec.ts
+src/app/core/utils/collapsible-categories.util.ts
+src/app/core/utils/desktop-detection.util.ts
+src/app/core/utils/panel-preference.util.ts
+src/app/pages/cook-view/cook-view.page.ts
+src/app/pages/frontdesk/floor-plan/floor-plan.page.spec.ts
+src/app/pages/frontdesk/floor-plan/floor-plan.page.ts
+src/app/pages/frontdesk/simulator/simulator.page.ts
+src/app/pages/inbox/components/reply-box/reply-box.component.ts
+src/app/pages/inventory/components/stock-count/stock-count.component.spec.ts
+src/app/pages/inventory/components/stock-count/stock-count.component.ts
+src/app/pages/recipe-builder/components/recipe-ingredients-table/recipe-ingredients-table.component.ts
+src/app/shared/column-carousel/column-carousel-swipe.ts
+src/app/shared/list-shell/list-shell.component.ts
+src/app/shared/list-shell/list-shell.component.html
+src/app/shared/scroll-rail/scroll-rail.component.ts
+src/app/shared/tooltip/tooltip.directive.spec.ts
+src/app/shared/tooltip/tooltip.directive.ts
 _shared/product-defaults.md
 _shared/debt-baseline.json
 kit.config.json
@@ -69,7 +84,7 @@ e2e/ui/874-1.spec.ts
 plans/874-five-screen-breakpoints.plan.md
 ```
 
-`src/app/**/*.ts` is for the files that import the breakpoint queries only (18 today: `git grep -l "PHONE_QUERY\|TABLET_DOWN_QUERY\|PHONE_MAX" -- src/app`); `.html` only where a layout needs a wrapper for the container cap.
+The `.ts` lines are the files that use the breakpoint constants today. Another `.ts` or `.html` file → `approved:` ask.
 
 ## Read Scope
 - `docs/agent/standards-angular.md`, `.claude/skills/cssLayer/SKILL.md`, `docs/agent/styleqa.md`.
@@ -85,7 +100,8 @@ append the path to the scope block above and retry.
 
 Filled from `node scripts/scope-check.mjs --arch --plan=<this file>`; each line below is one invariant the scope reaches.
 
-- none — styles and layout only; no data, ownership, money or auth rule changes.
+- INV-3: preserves — `src/app/**/*.scss` reaches the metadata-manager styles only; no write path or consistency rule changes.
+- INV-6: preserves — the scope's `src/app/**` globs reach `*ai*` files only for their styles and breakpoint imports; no AI call or key moves.
 
 ## Reuse Check
 
@@ -133,7 +149,7 @@ line or file this plan names was removed, renamed or rewritten).
 
 ## Atomic Sub-tasks
 
-- [ ] 874-1: Give the app five screen steps instead of three, in every place that holds them — new names and values, old narrow step removed — src/styles.scss, src/app/core/styles/_breakpoints.scss, src/app/core/utils/breakpoints.ts, breakpoints.spec.ts, scripts/test/breakpoints-no-literals.test.mjs
+- [ ] 874-1: Give the app five screen steps instead of three, in every place that holds them — new names and values, old narrow step removed — src/styles.scss, src/app/core/styles/_breakpoints.scss, src/app/core/utils/breakpoints.ts, src/app/core/utils/breakpoints.spec.ts, scripts/test/breakpoints-no-literals.test.mjs
 - [ ] 874-2: Recheck every phone and tablet rule so 600–767px screens get the tablet layout correctly — walk all uses of the phone and tablet names — src/app/**/*.scss, src/app/**/*.ts
 - [ ] 874-3: Make small phones (360–389px) fit with tighter spacing and no fixed widths that overflow — src/app/**/*.scss, src/styles.scss
 - [ ] 874-4: Keep tablet pages in a narrow centred column and cap content width on large screens — shared page container token and shells — src/styles.scss, src/app/**/*.scss
