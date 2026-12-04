@@ -833,3 +833,14 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A5: Keep the stock count on the phone when saving fails for lack of signal
 - [ ] A6: Add the Hebrew words and the maps
 - [ ] A7: Write the short browser check and run every check
+
+### Plan 864 — Daily sales and a POS file import
+
+- [ ] A1: Define the stored daily sales record and register it as a server-only, owner-only type
+- [ ] A2: Let the server save, list and total daily sales safely
+- [ ] A3: Prove the server rules with tests so an import can never touch another business or a closed month
+- [ ] A4: Teach the app to read a sales file's columns, dates and quantities and to total them per day and dish
+- [ ] A5: Give the screens one small service for the new router and the aliases
+- [ ] A6: Build the import screen with its four steps
+- [ ] A7: Add the way in and the monthly feed on the sales page
+- [ ] A8: Add the Hebrew texts and the folder maps
