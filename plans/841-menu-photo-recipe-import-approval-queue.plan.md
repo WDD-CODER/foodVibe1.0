@@ -57,6 +57,7 @@ public/assets/data/dictionary.json
 src/app/pages/breadcrumbs.md
 docs/brain/component-families.md
 docs/brain/inventory.md
+server/test/ai-usage.test.js
 ```
 
 ## Read Scope
