@@ -1,0 +1,231 @@
+import { signal } from '@angular/core'
+import { ActivatedRoute, convertToParamMap, Router } from '@angular/router'
+import { ComponentFixture, TestBed } from '@angular/core/testing'
+import { ListChecks, LucideAngularModule } from 'lucide-angular'
+import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
+import type { Product } from '@models/product.model'
+import type { Recipe } from '@models/recipe.model'
+import { KitchenStateService } from '@services/kitchen-state.service'
+import { PermissionService } from '@services/permission.service'
+import { TranslationService } from '@services/translation.service'
+import { StockCountService } from '../../services/stock-count.service'
+import { ParLevelsComponent } from './par-levels.component'
+
+const product = (id: string, name: string, extra: Partial<Product> = {}): Product =>
+  ({ _id: id, nameHebrew: name, baseUnit: 'kg', purchaseOptions: [], ...extra }) as unknown as Product
+const prep = (id: string, name: string, extra: Partial<Recipe> = {}): Recipe =>
+  ({
+    _id: id,
+    nameHebrew: name,
+    yieldAmount: 2,
+    yieldUnit: 'kg',
+    recipeType: 'preparation',
+    ...extra
+  }) as unknown as Recipe
+const dish = (id: string): Recipe =>
+  ({ _id: id, nameHebrew: 'מנה', yieldAmount: 1, yieldUnit: 'unit', recipeType: 'dish' }) as unknown as Recipe
+
+describe('ParLevelsComponent', () => {
+  let fixture: ComponentFixture<ParLevelsComponent>
+  let loadOnHand: jasmine.Spy
+  let saveProduct: jasmine.Spy
+  let saveRecipe: jasmine.Spy
+  const isOwner = signal(true)
+  const products = signal<Product[]>([])
+  const recipes = signal<Recipe[]>([])
+  let query: Record<string, string> = {}
+
+  async function setup(opts: { onHand?: unknown[]; countFails?: boolean } = {}): Promise<void> {
+    loadOnHand = jasmine.createSpy('loadOnHand')
+    if (opts.countFails) loadOnHand.and.rejectWith(new Error('x'))
+    else loadOnHand.and.resolveTo(opts.onHand ?? [])
+    saveProduct = jasmine.createSpy('saveProduct').and.resolveTo(null)
+    saveRecipe = jasmine.createSpy('saveRecipe').and.resolveTo(null)
+    TestBed.configureTestingModule({
+      imports: [ParLevelsComponent, LucideAngularModule.pick({ ...TEST_LUCIDE_ICONS, ListChecks })],
+      providers: [
+        { provide: KitchenStateService, useValue: { products_: products, recipes_: recipes, saveProduct, saveRecipe } },
+        { provide: StockCountService, useValue: { loadOnHand } },
+        { provide: PermissionService, useValue: { isOwner_: isOwner } },
+        { provide: Router, useValue: { navigate: jasmine.createSpy('navigate').and.resolveTo(true) } },
+        { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap(query) } } },
+        { provide: TranslationService, useValue: { translate: (k: string) => k } }
+      ]
+    })
+    fixture = TestBed.createComponent(ParLevelsComponent)
+    fixture.detectChanges()
+    await fixture.whenStable()
+    fixture.detectChanges()
+  }
+
+  const el = () => fixture.nativeElement as HTMLElement
+  const q = (id: string) => el().querySelector<HTMLElement>(`[data-testid="${id}"]`)
+  const all = (id: string) => Array.from(el().querySelectorAll<HTMLElement>(`[data-testid="${id}"]`))
+  const settle = async () => {
+    await fixture.whenStable()
+    fixture.detectChanges()
+  }
+  async function type(box: HTMLInputElement, value: string, key = 'Enter'): Promise<void> {
+    box.value = value
+    box.dispatchEvent(new KeyboardEvent('keydown', { key }))
+    await settle()
+  }
+
+  beforeEach(() => {
+    isOwner.set(true)
+    products.set([])
+    recipes.set([])
+    query = { day: 'all' }
+  })
+
+  it('shows the title and the weekday chips', async () => {
+    await setup()
+    expect(q('par-title')?.textContent).toContain('par_title')
+    expect(all('par-day-all').length).toBe(1)
+    expect(el().querySelectorAll('[data-testid^="par-day-"]').length).toBe(8)
+  })
+
+  it('switches between the product and the prep tab', async () => {
+    products.set([product('a', 'אורז')])
+    recipes.set([prep('r', 'חומוס'), dish('d')])
+    await setup()
+    expect(all('par-row').length).toBe(1)
+    q('par-tab-preps')!.click()
+    await settle()
+    expect(all('par-row').length).toBe(1)
+    expect(q('par-row')?.textContent).toContain('חומוס')
+  })
+
+  it('saves a product target on Enter through one saveProduct call and shows «נשמר»', async () => {
+    products.set([product('a', 'אורז')])
+    await setup()
+    const box = q('par-target') as HTMLInputElement
+    box.value = '5'
+    box.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }))
+    // the 2 s «נשמר» timer would make whenStable wait it out; flush microtasks only
+    for (let i = 0; i < 5; i++) {
+      await Promise.resolve()
+      fixture.detectChanges()
+    }
+    expect(saveProduct).toHaveBeenCalledTimes(1)
+    expect(saveProduct.calls.mostRecent().args[0].par).toEqual({ base: 5 })
+    expect(q('par-saved')).not.toBeNull()
+  })
+
+  it('saves a weekday target only for that weekday, and clears the override', async () => {
+    products.set([product('a', 'אורז', { par: { base: 3 } })])
+    query = { day: '5' }
+    await setup()
+    await type(q('par-target') as HTMLInputElement, '7')
+    expect(saveProduct.calls.mostRecent().args[0].par).toEqual({
+      base: 3,
+      byWeekday: [null, null, null, null, null, 7, null]
+    })
+    products.set([product('a', 'אורז', { par: { base: 3, byWeekday: [null, null, null, null, null, 7, null] } })])
+    await settle()
+    q('par-clear-day')!.click()
+    await settle()
+    expect(saveProduct.calls.mostRecent().args[0].par.byWeekday[5]).toBeNull()
+  })
+
+  it('refuses an empty, negative or non-number entry with the field error and no save', async () => {
+    products.set([product('a', 'אורז', { par: { base: 3 } })])
+    await setup()
+    for (const bad of ['', '-2', 'abc']) {
+      await type(q('par-target') as HTMLInputElement, bad)
+      expect(saveProduct).not.toHaveBeenCalled()
+      expect(q('par-error')?.textContent).toContain('par_bad_number')
+      expect((q('par-target') as HTMLInputElement).value).toBe('3')
+    }
+  })
+
+  it('puts the old number back when the save fails', async () => {
+    products.set([product('a', 'אורז', { par: { base: 3 } })])
+    await setup()
+    saveProduct.and.rejectWith(new Error('no'))
+    await type(q('par-target') as HTMLInputElement, '9')
+    expect((q('par-target') as HTMLInputElement).value).toBe('3')
+  })
+
+  it('staff see the numbers with blocked boxes', async () => {
+    isOwner.set(false)
+    products.set([product('a', 'אורז', { par: { base: 3 } })])
+    await setup()
+    expect((q('par-target') as HTMLInputElement).getAttribute('aria-disabled')).toBe('true')
+    expect((q('par-target') as HTMLInputElement).value).toBe('3')
+  })
+
+  it('shows the empty state per tab', async () => {
+    await setup()
+    expect(q('par-empty')?.textContent).toContain('par_empty_products')
+    q('par-tab-preps')!.click()
+    await settle()
+    expect(el().querySelector('app-empty-state')?.textContent).toContain('par_empty_preps')
+  })
+
+  it('shows the count error with a retry, targets still show and on hand is a dash', async () => {
+    products.set([product('a', 'אורז', { par: { base: 3 } })])
+    await setup({ countFails: true })
+    expect(q('par-count-error')?.textContent).toContain('par_count_error')
+    expect(q('par-on-hand')?.textContent?.trim()).toBe('—')
+    loadOnHand.and.resolveTo([])
+    q('par-retry')!.click()
+    await settle()
+    expect(q('par-count-error')).toBeNull()
+  })
+
+  it('shows «לא נספר» for an uncounted product and the counted amount for a counted one', async () => {
+    products.set([product('a', 'אורז', { par: { base: 5 } }), product('b', 'קמח', { par: { base: 5 } })])
+    await setup({ onHand: [{ productId: 'b', baseQuantity: 2, countedAt: new Date(2026, 10, 5, 12).getTime() }] })
+    const texts = all('par-row').map((r) => r.textContent ?? '')
+    const rice = texts.find((t) => t.includes('אורז'))!
+    const flour = texts.find((t) => t.includes('קמח'))!
+    expect(rice).toContain('par_not_counted')
+    expect(flour).toContain('2 kg')
+    expect(flour).toContain('par_counted_on')
+  })
+
+  it('a prep: typed on hand gives missing, whole batches and the use-by date', async () => {
+    recipes.set([prep('r', 'חומוס', { par: { base: 5 }, shelfLifeDays: 3 })])
+    await setup()
+    q('par-tab-preps')!.click()
+    await settle()
+    const box = q('par-typed-on-hand') as HTMLInputElement
+    box.value = '1'
+    box.dispatchEvent(new Event('input'))
+    await settle()
+    expect(q('par-missing')?.textContent).toContain('4 kg')
+    expect(q('par-make')?.textContent).toContain('4 kg')
+    expect(q('par-make')?.textContent).toContain('par_batches')
+    expect(q('par-use-by')).not.toBeNull()
+  })
+
+  it('saves a shelf life through saveRecipe', async () => {
+    recipes.set([prep('r', 'חומוס')])
+    await setup()
+    q('par-tab-preps')!.click()
+    await settle()
+    await type(q('par-shelf') as HTMLInputElement, '4')
+    expect(saveRecipe.calls.mostRecent().args[0].shelfLifeDays).toBe(4)
+  })
+
+  it('sorts rows with a target first, largest missing on top, and caps at 100 rows', async () => {
+    const many = Array.from({ length: 120 }, (_, i) => product(`p${i}`, `מוצר ${String(i).padStart(3, '0')}`))
+    many[50] = product('p50', 'מוצר 050', { par: { base: 9 } })
+    products.set(many)
+    await setup()
+    expect(all('par-row').length).toBe(100)
+    expect(all('par-row')[0].textContent).toContain('מוצר 050')
+    expect(q('par-more')).not.toBeNull()
+  })
+
+  it('filters by name', async () => {
+    products.set([product('a', 'אורז'), product('b', 'קמח')])
+    await setup()
+    const search = q('par-search') as HTMLInputElement
+    search.value = 'קמ'
+    search.dispatchEvent(new Event('input'))
+    await settle()
+    expect(all('par-row').length).toBe(1)
+  })
+})

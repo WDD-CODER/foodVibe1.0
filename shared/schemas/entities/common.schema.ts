@@ -23,6 +23,12 @@ export const ingredientSchema = z.strictObject({
   supplierId: z.string().optional()
 })
 
+/** Plan 858: a daily target. `base` = every day; `byWeekday` = 7 entries (0 = Sunday), null = same as base. */
+export const parLevelSchema = z.strictObject({
+  base: z.number().min(0).max(1000000).optional(),
+  byWeekday: z.array(z.number().min(0).max(1000000).nullable()).length(7).optional()
+})
+
 export const baselineEntrySchema = z.strictObject({
   equipmentId: z.string(),
   quantity: z.number(),

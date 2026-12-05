@@ -87,6 +87,7 @@ describe('TabChipsComponent', () => {
           { path: 'inventory/equipment', component: BlankStubComponent },
           { path: 'inventory/invoices', component: BlankStubComponent },
           { path: 'inventory/count', component: BlankStubComponent },
+          { path: 'inventory/par', component: BlankStubComponent },
           { path: 'diagnosis', component: BlankStubComponent },
           { path: 'settings', component: BlankStubComponent },
           { path: 'clients', component: BlankStubComponent },
@@ -120,13 +121,25 @@ describe('TabChipsComponent', () => {
     expect(paths).toEqual(jasmine.arrayContaining(['/venues', '/dashboard?tab=metadata', '/suppliers', '/trash']))
   })
 
-  it('should render products, equipment, invoices then stock count chips on the inventory screens', async () => {
-    for (const url of ['/inventory/list', '/inventory/equipment', '/inventory/invoices', '/inventory/count']) {
+  it('should render products, equipment, invoices, stock count then par chips on the inventory screens', async () => {
+    for (const url of [
+      '/inventory/list',
+      '/inventory/equipment',
+      '/inventory/invoices',
+      '/inventory/count',
+      '/inventory/par'
+    ]) {
       await router.navigateByUrl(url)
       fixture.detectChanges()
       const links = fixture.debugElement.queryAll(By.directive(RouterLink))
       const paths = links.map((de) => de.injector.get(RouterLink).href)
-      expect(paths).toEqual(['/inventory/list', '/inventory/equipment', '/inventory/invoices', '/inventory/count'])
+      expect(paths).toEqual([
+        '/inventory/list',
+        '/inventory/equipment',
+        '/inventory/invoices',
+        '/inventory/count',
+        '/inventory/par'
+      ])
     }
   })
 
@@ -140,14 +153,21 @@ describe('TabChipsComponent', () => {
         .map((de) => de.injector.get(RouterLink).href)
       expect(paths)
         .withContext(url)
-        .toEqual(['/inventory/list', '/inventory/equipment', '/inventory/invoices', '/diagnosis', '/inventory/count'])
+        .toEqual([
+          '/inventory/list',
+          '/inventory/equipment',
+          '/inventory/invoices',
+          '/diagnosis',
+          '/inventory/count',
+          '/inventory/par'
+        ])
     }
     modulesOn.set(ALL_MODULES)
     await router.navigateByUrl('/diagnosis')
     fixture.detectChanges()
     expect(
       fixture.debugElement.queryAll(By.directive(RouterLink)).map((de) => de.injector.get(RouterLink).href)
-    ).toEqual(['/inventory/list', '/inventory/equipment', '/inventory/invoices', '/inventory/count'])
+    ).toEqual(['/inventory/list', '/inventory/equipment', '/inventory/invoices', '/inventory/count', '/inventory/par'])
   })
 
   const chipIds = (): string[] =>

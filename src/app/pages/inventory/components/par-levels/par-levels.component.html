@@ -1,0 +1,216 @@
+<section class="par">
+  <h1 class="par__title" data-testid="par-title">{{ 'par_title' | translatePipe }}</h1>
+
+  <app-scroll-rail snap="proximity" data-testid="par-days">
+    <button
+      type="button"
+      class="c-chip c-chip--tab"
+      data-testid="par-day-all"
+      [class.active]="day_() === 'all'"
+      (click)="pickDay('all')"
+    >
+      {{ 'par_day_all' | translatePipe }}
+    </button>
+    @for (d of days; track d) {
+      <button
+        type="button"
+        class="c-chip c-chip--tab"
+        [attr.data-testid]="'par-day-' + d"
+        [class.active]="day_() === d"
+        (click)="pickDay(d)"
+      >
+        {{ dayKeys[d] | translatePipe }}
+      </button>
+    }
+  </app-scroll-rail>
+
+  <div class="par__bar">
+    <div class="par__chips">
+      <button
+        type="button"
+        class="c-chip c-chip--tab"
+        data-testid="par-tab-products"
+        [class.active]="tab_() === 'products'"
+        (click)="pickTab('products')"
+      >
+        {{ productsLabel_() }}
+      </button>
+      <button
+        type="button"
+        class="c-chip c-chip--tab"
+        data-testid="par-tab-preps"
+        [class.active]="tab_() === 'preps'"
+        (click)="pickTab('preps')"
+      >
+        {{ prepsLabel_() }}
+      </button>
+    </div>
+    <label class="visually-hidden" for="par-search">{{ 'par_search_ph' | translatePipe }}</label>
+    <div class="c-input-wrapper par__search">
+      <input
+        id="par-search"
+        type="text"
+        data-testid="par-search"
+        [value]="search_()"
+        (input)="search_.set($any($event.target).value)"
+        [placeholder]="'par_search_ph' | translatePipe"
+        autocomplete="off"
+        spellcheck="false"
+      />
+    </div>
+  </div>
+
+  @if (loadState_() === 'loading') {
+    <div class="par__state" data-testid="par-loading"><app-loader /></div>
+  } @else {
+    @if (loadState_() === 'count-failed') {
+      <div class="par__error" role="alert" data-testid="par-count-error">
+        <span>{{ 'par_count_error' | translatePipe }}</span>
+        <button type="button" class="c-btn-ghost" data-testid="par-retry" (click)="loadCount()">
+          {{ 'par_retry' | translatePipe }}
+        </button>
+      </div>
+    }
+
+    @if (totalRows_() === 0) {
+      <div class="par__state" data-testid="par-empty">
+        <app-empty-state
+          [messageKey]="tab_() === 'products' ? 'par_empty_products' : 'par_empty_preps'"
+          icon="list-checks"
+        />
+      </div>
+    } @else {
+      <div class="c-list par__table" [class.par__table--preps]="tab_() === 'preps'" role="table">
+        <div class="c-list-row" role="row">
+          <div class="c-grid-header-cell" role="columnheader">{{ 'name' | translatePipe }}</div>
+          <div class="c-grid-header-cell" role="columnheader">{{ 'par_col_target' | translatePipe }}</div>
+          <div class="c-grid-header-cell" role="columnheader">{{ 'par_col_on_hand' | translatePipe }}</div>
+          <div class="c-grid-header-cell" role="columnheader">{{ 'par_col_missing' | translatePipe }}</div>
+          @if (tab_() === 'preps') {
+            <div class="c-grid-header-cell" role="columnheader">{{ 'par_col_make' | translatePipe }}</div>
+            <div
+              class="c-grid-header-cell"
+              role="columnheader"
+              [appTooltip]="'par_col_shelf_hint' | translatePipe"
+              tabindex="0"
+            >
+              {{ 'par_col_shelf' | translatePipe }}
+            </div>
+          }
+        </div>
+
+        @for (row of shownRows_(); track row.id) {
+          <div class="c-list-row" role="row" data-testid="par-row">
+            <div class="c-list-body-cell" role="cell">{{ row.name }}</div>
+
+            <div class="c-list-body-cell par__cell" role="cell">
+              <input
+                #parBox
+                type="text"
+                inputmode="decimal"
+                class="par__box"
+                data-testid="par-target"
+                dir="ltr"
+                [attr.aria-label]="'par_col_target' | translatePipe"
+                [value]="row.target"
+                [placeholder]="day_() === 'all' ? '' : '' + row.base"
+                [appDisabledWhy]="staffWhy_()"
+                (keydown.enter)="commit(row, 'par', parBox)"
+                (blur)="commit(row, 'par', parBox)"
+              />
+              <span class="par__unit">{{ unitLabel(row.unit) }}</span>
+              @if (isFlashing(row.id, 'par')) {
+                <span class="par__saved" data-testid="par-saved">{{ 'par_saved' | translatePipe }}</span>
+              }
+              @if (hasError(row.id, 'par')) {
+                <span class="par__field-error" data-testid="par-error">{{ 'par_bad_number' | translatePipe }}</span>
+              }
+              @if (row.own && canEdit_()) {
+                <button
+                  type="button"
+                  class="c-btn-ghost par__clear"
+                  data-testid="par-clear-day"
+                  [appTooltip]="'par_clear_day' | translatePipe"
+                  (click)="clearDay(row)"
+                >
+                  {{ 'par_clear_day' | translatePipe }}
+                </button>
+              }
+            </div>
+
+            <div class="c-list-body-cell" role="cell" dir="ltr">
+              @if (tab_() === 'products') {
+                <span data-testid="par-on-hand">
+                  @if (row.onHand === null) {
+                    —
+                  } @else if (row.countedAt === null) {
+                    {{ 'par_not_counted' | translatePipe }}
+                  } @else {
+                    {{ qty(row.onHand, row.unit) }} · {{ countedText(row) }}
+                  }
+                </span>
+              } @else {
+                <input
+                  #onHandBox
+                  type="text"
+                  inputmode="decimal"
+                  class="par__box"
+                  data-testid="par-typed-on-hand"
+                  dir="ltr"
+                  [attr.aria-label]="'par_col_on_hand' | translatePipe"
+                  [value]="row.onHand || ''"
+                  (input)="typeOnHand(row.id, onHandBox.value)"
+                />
+              }
+            </div>
+
+            <div class="c-list-body-cell" role="cell" dir="ltr" data-testid="par-missing">
+              {{ qty(row.missing, row.unit) }}
+            </div>
+
+            @if (tab_() === 'preps') {
+              <div class="c-list-body-cell" role="cell" dir="ltr" data-testid="par-make">
+                @if (row.make) {
+                  @if (row.make.batches === null) {
+                    <span [appTooltip]="'par_no_batch_hint' | translatePipe" tabindex="0">{{
+                      qty(row.make.amount, row.unit)
+                    }}</span>
+                  } @else {
+                    {{ qty(row.make.amount, row.unit) }} · {{ batchesText(row.make.batches) }}
+                  }
+                }
+              </div>
+              <div class="c-list-body-cell par__cell" role="cell">
+                <input
+                  #shelfBox
+                  type="text"
+                  inputmode="numeric"
+                  class="par__box"
+                  data-testid="par-shelf"
+                  dir="ltr"
+                  [attr.aria-label]="'par_col_shelf' | translatePipe"
+                  [value]="row.shelfLifeDays"
+                  [appDisabledWhy]="staffWhy_()"
+                  (keydown.enter)="commit(row, 'shelf', shelfBox)"
+                  (blur)="commit(row, 'shelf', shelfBox)"
+                />
+                @if (isFlashing(row.id, 'shelf')) {
+                  <span class="par__saved">{{ 'par_saved' | translatePipe }}</span>
+                }
+                @if (hasError(row.id, 'shelf')) {
+                  <span class="par__field-error">{{ 'par_bad_number' | translatePipe }}</span>
+                }
+                @if (row.useBy) {
+                  <span class="par__use-by" data-testid="par-use-by">{{ useByText(row.useBy) }}</span>
+                }
+              </div>
+            }
+          </div>
+        }
+      </div>
+      @if (totalRows_() > shownRows_().length) {
+        <p class="par__more" data-testid="par-more">{{ moreText_() }}</p>
+      }
+    }
+  }
+</section>

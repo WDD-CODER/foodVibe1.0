@@ -1,4 +1,5 @@
 import { Ingredient } from './ingredient.model'
+import type { ParLevel } from './product.model'
 import type { DishLogistics } from './logistics.model'
 
 export interface RecipeStep {
@@ -39,6 +40,10 @@ export interface Recipe {
   steps: RecipeStep[]
   yieldAmount: number
   yieldUnit: string
+  /** Plan 858: daily target in the yield unit. */
+  par?: ParLevel
+  /** Plan 858: days a made batch keeps; 0 or absent = not set. */
+  shelfLifeDays?: number
   /** Equivalent yields per unit for the same batch (e.g. [{ amount: 1, unit: 'kg' }, { amount: 4, unit: 'unit' }]). Used in cook-view for recipe-specific unit options and conversion. */
   yieldConversions?: { amount: number; unit: string }[]
   defaultStation: string
