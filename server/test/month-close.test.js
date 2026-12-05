@@ -76,7 +76,7 @@ describe('close', () => {
     await db('dishSalesMonths').insertOne(dishMonth('b1', '2026-10'))
     const proto = Object.getPrototypeOf(db('monthPlans'))
     const real = proto.updateOne
-    const spy = jest.spyOn(proto, 'updateOne').mockImplementation(function (...args) {
+    const spy = vi.spyOn(proto, 'updateOne').mockImplementation(function (...args) {
       if (this.collectionName === 'monthPlans') return Promise.reject(new Error('boom'))
       return real.apply(this, args)
     })
