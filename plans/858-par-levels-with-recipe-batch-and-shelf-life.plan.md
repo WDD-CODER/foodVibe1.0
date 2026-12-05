@@ -89,6 +89,7 @@ append the path to the scope block above and retry.
 - `parLevelSchema` — family: entity-schemas — rung: 2 — why: a shared sub-shape in `common.schema.ts` next to `ingredientSchema`, used by both the product and the recipe schema so the two never drift.
 - `par-level.util.ts` — family: helpers — rung: 3 — why: pure functions (effective par of a weekday, set or clear one, missing amount, round up to batches, use-by date); `formatQty` and `unitFamily` are reused as they are, not copied.
 - `par-levels` page — family: list-page — rung: 3 — why: a list of two kinds of row with inline numeric edit; it reuses the `c-chip` chips (family chip) for weekdays and tabs, `app-empty-state` (family empty-state) and the shared loader (family feedback); no new `.c-*` class.
+- page-local layout classes in `par-levels.component.scss` — family: list-page — rung: 3 — why: `.par`, `.par__title`, `.par__chips`, `.par__bar`, `.par__search`, `.par__state`, `.par__error`, `.par__table`, `.par__table--preps`, `.par__cell`, `.par__box`, `.par__unit`, `.par__use-by`, `.par__saved`, `.par__field-error`, `.par__more` only place the page's own parts (spacing, a number box width, one column template); every look comes from the shared `c-chip`, `c-list`, `c-btn-ghost` and `c-input-wrapper` classes.
 - the new chip — family: chip — rung: 1 — why: one entry in `CHIPS_BY_GROUP.inventory`, no new component.
 
 ## Adopt Check
