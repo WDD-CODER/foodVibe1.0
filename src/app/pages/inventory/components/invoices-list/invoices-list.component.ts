@@ -1,7 +1,16 @@
-import { ChangeDetectionStrategy, Component, computed, inject, OnInit } from '@angular/core'
+import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core'
 import { DatePipe } from '@angular/common'
+import { FormsModule } from '@angular/forms'
 import { LucideAngularModule } from 'lucide-angular'
 import type { Invoice } from '@schemas/entities'
+import { BUSINESS_SETTINGS_DEFAULTS } from '@schemas/entities/business.schema'
+import { buildJournalRows, exportToFile } from 'src/app/core/utils/accounting-export.util'
+import { currentMonthKey, shiftMonthKey } from 'src/app/core/utils/month-key.util'
+import { DateFieldComponent } from 'src/app/shared/date-field/date-field.component'
+import { ModalShellComponent } from 'src/app/shared/modal-shell/modal-shell.component'
+import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
+import { BusinessService } from '@services/business.service'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { COLUMN_CAROUSEL } from 'src/app/shared/column-carousel'
 import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
@@ -19,17 +28,41 @@ function newestFirst(a: Invoice, b: Invoice): number {
   return byDate !== 0 ? byDate : b.createdAt - a.createdAt
 }
 
+const CODES_KEY = 'accounting-export-codes'
+const CODE_MAX = 40
+
+/** First and last day of last calendar month (Israel time) as `YYYY-MM-DD`. */
+function lastMonthPeriod(): { from: string; to: string } {
+  const key = shiftMonthKey(currentMonthKey(), -1)
+  const [y, m] = key.split('-').map(Number)
+  const lastDay = new Date(y, m, 0).getDate()
+  return { from: `${key}-01`, to: `${key}-${String(lastDay).padStart(2, '0')}` }
+}
+
 /** Plan 628: the invoices the owner saved from a photo or a PDF, with the stored file one tap away. */
 @Component({
   selector: 'app-invoices-list',
   standalone: true,
-  imports: [DatePipe, LucideAngularModule, TranslatePipe, EmptyStateComponent, ListShellComponent, ...COLUMN_CAROUSEL],
+  imports: [
+    DatePipe,
+    FormsModule,
+    LucideAngularModule,
+    TranslatePipe,
+    EmptyStateComponent,
+    ListShellComponent,
+    ModalShellComponent,
+    DateFieldComponent,
+    DisabledWhyDirective,
+    TooltipDirective,
+    ...COLUMN_CAROUSEL
+  ],
   templateUrl: './invoices-list.component.html',
   styleUrl: './invoices-list.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class InvoicesListComponent implements OnInit {
   private readonly data_ = inject(InvoiceDataService)
+  private readonly business_ = inject(BusinessService).business_
   private readonly permission_ = inject(PermissionService)
   private readonly returnTo_ = inject(ReturnToService)
   private readonly translation_ = inject(TranslationService)
@@ -58,6 +91,38 @@ export class InvoicesListComponent implements OnInit {
     ]
   })
 
+  // Plan 865: the export dialog. The codes are remembered in this browser only.
+  protected readonly isExportOpen_ = signal(false)
+  protected readonly exportFrom_ = signal(lastMonthPeriod().from)
+  protected readonly exportTo_ = signal(lastMonthPeriod().to)
+  protected readonly codePurchases_ = signal('')
+  protected readonly codeVat_ = signal('')
+  protected readonly codeSupplier_ = signal('')
+  protected readonly exportDone_ = signal('')
+  private readonly journal_ = computed(() => {
+    const settings = this.business_()?.settings
+    return buildJournalRows(this.invoices_(), {
+      fromDate: this.exportFrom_(),
+      toDate: this.exportTo_(),
+      vatRatePct: settings?.vatRatePct ?? BUSINESS_SETTINGS_DEFAULTS.vatRatePct,
+      dealerType: settings?.dealerType ?? BUSINESS_SETTINGS_DEFAULTS.dealerType,
+      codes: { purchases: this.codePurchases_(), inputVat: this.codeVat_(), supplier: this.codeSupplier_() }
+    })
+  })
+  protected readonly exportCounts_ = computed(() => this.journal_().counts)
+  protected readonly exportCountsText_ = computed(() => {
+    const c = this.exportCounts_()
+    return this.translation_
+      .translate('accounting_export_counts')
+      .replace('{invoices}', String(c.invoices))
+      .replace('{left}', String(c.left))
+      .replace('{check}', String(c.check))
+  })
+  /** Why the download cannot run now, or null. */
+  protected readonly exportWhy_ = computed(() =>
+    this.exportCounts_().entries === 0 ? this.translation_.translate('accounting_export_none_in_period') : null
+  )
+
   ngOnInit(): void {
     // An apply writes on the server, so a list cached from an earlier visit is stale.
     void this.data_.reloadFromStorage()
@@ -75,5 +140,47 @@ export class InvoicesListComponent implements OnInit {
     // window.open runs synchronously inside openFile, before its first await.
     const isOpened = await this.data_.openFile(fileId)
     if (!isOpened) this.userMsg_.onSetErrorMsg(this.translation_.translate('invoice_file_open_failed'))
+  }
+
+  protected openExport(): void {
+    try {
+      const saved = JSON.parse(localStorage.getItem(CODES_KEY) ?? '{}') as Record<string, unknown>
+      const read = (k: string): string => (typeof saved[k] === 'string' ? (saved[k] as string).slice(0, CODE_MAX) : '')
+      this.codePurchases_.set(read('purchases'))
+      this.codeVat_.set(read('inputVat'))
+      this.codeSupplier_.set(read('supplier'))
+    } catch {
+      // The dialog works without remembered codes.
+    }
+    this.exportDone_.set('')
+    this.isExportOpen_.set(true)
+  }
+
+  protected closeExport(): void {
+    this.isExportOpen_.set(false)
+  }
+
+  protected downloadExport(): void {
+    if (this.exportWhy_()) return
+    try {
+      localStorage.setItem(
+        CODES_KEY,
+        JSON.stringify({ purchases: this.codePurchases_(), inputVat: this.codeVat_(), supplier: this.codeSupplier_() })
+      )
+    } catch {
+      // Not remembering is fine.
+    }
+    try {
+      const { rows, counts } = this.journal_()
+      exportToFile(rows, this.exportFrom_(), this.exportTo_())
+      this.exportDone_.set(
+        this.translation_
+          .translate('accounting_export_done')
+          .replace('{entries}', String(counts.entries))
+          .replace('{check}', String(counts.check))
+      )
+    } catch {
+      this.userMsg_.onSetErrorMsg(this.translation_.translate('save_failed'))
+    }
   }
 }

@@ -4235,6 +4235,18 @@
     "delivery_commission_wolt": "עמלת Wolt",
     "delivery_commission_tenbis": "עמלת 10bis",
     "delivery_commission_help": "כמה אחוז מהמחיר ללא מע״מ הפלטפורמה לוקחת מכל הזמנה. 0 = לא מוכרים שם",
-    "delivery_commission_range": "אחוז בין 0 ל־99.9"
+    "delivery_commission_range": "אחוז בין 0 ל־99.9",
+    "accounting_export": "ייצוא לרואה החשבון",
+    "accounting_export_period_from": "מתאריך",
+    "accounting_export_period_to": "עד תאריך",
+    "accounting_export_code_purchases": "חשבון קניות",
+    "accounting_export_code_vat": "חשבון מע״מ תשומות",
+    "accounting_export_code_supplier": "חשבון ספק",
+    "accounting_export_codes_optional": "אפשר להשאיר ריק ולמפות אצל הנהלת החשבונות",
+    "accounting_export_counts": "{invoices} חשבוניות בקובץ · {left} הושמטו · {check} לבדיקה",
+    "accounting_export_saved_lines_hint": "בכל חשבונית נשמרות רק השורות שאושרו בסריקה, לכן הסכום יכול להיות נמוך מהסכום המודפס.",
+    "accounting_export_download": "הורדת קובץ",
+    "accounting_export_none_in_period": "אין חשבוניות בתקופה שנבחרה",
+    "accounting_export_done": "הקובץ ירד: {entries} פקודות יומן, {check} חשבוניות לבדיקה"
   }
 }
