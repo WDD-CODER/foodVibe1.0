@@ -1103,6 +1103,75 @@ describe('ProductImportComponent', () => {
         expect(byId('invoice-strip')).toBeNull()
       })
     })
+
+    describe('VAT and the invoice unit (plan 844)', () => {
+      const read = async (rows: ImportRow[], header: InvoiceReadResult['header']) => {
+        readInvoice.and.resolveTo(
+          readResult(rows, { header, supplier: { supplierId: 'sup1', supplierKey: 'name:ירקן' } })
+        )
+        await choosePhoto('import-photo-upload-input', receiptFile())
+      }
+      const save = async () => {
+        byId<HTMLButtonElement>('import-save')!.click()
+        await fixture.whenStable()
+        fixture.detectChanges()
+      }
+      const sentPrice = () => (apply.calls.mostRecent().args[1] as { price: number }[])[0].price
+
+      it('a VAT-inclusive invoice shows the price without VAT and the note, and saves it', async () => {
+        await setup(of({ rows: [], truncated: false }))
+        await read([row('עגבנייה', 118)], { vatIncluded: true })
+        expect(byId('import-vat-net')?.textContent).toContain('100')
+        expect(byId('import-vat-net')?.textContent).toContain('import_vat_net_note')
+        // the change percent uses the net price: 5 -> 100 is +1900%
+        expect(byId('import-change')?.textContent?.trim()).toBe('+1900.0%')
+        await save()
+        expect(confirmOpen.calls.mostRecent().args[0]).toContain('100')
+        expect(sentPrice()).toBe(100)
+      })
+
+      it('a business with dealer type patur is not netted', async () => {
+        await setup(of({ rows: [], truncated: false }))
+        storedSettings = { dealerType: 'patur' } as unknown as Record<string, number>
+        await read([row('עגבנייה', 118)], { vatIncluded: true })
+        expect(byId('import-vat-net')).toBeNull()
+        await save()
+        expect(sentPrice()).toBe(118)
+      })
+
+      it('VAT not stated is not netted', async () => {
+        await setup(of({ rows: [], truncated: false }))
+        await read([row('עגבנייה', 118)], {})
+        expect(byId('import-vat-net')).toBeNull()
+        await save()
+        expect(sentPrice()).toBe(118)
+      })
+
+      it('a matched row priced in another unit shows the invoice unit note', async () => {
+        await setup(of({ rows: [], truncated: false }))
+        await read([row('עגבנייה', 0.006, { baseUnit: 'gram' }), row('מלפפון', 4.5)], {})
+        const notes = all('import-invoice-unit')
+        expect(notes.length).toBe(1)
+        expect(notes[0].textContent).toContain('import_invoice_unit_note')
+        expect(byId('import-unit-held')).toBeNull()
+      })
+
+      it('a held row shows the picker, and a compatible unit releases it', async () => {
+        await setup(of({ rows: [], truncated: false }))
+        await read([row('עגבנייה', 6, { baseUnit: 'unit' })], {})
+        expect(byId('import-unit-held')).not.toBeNull()
+        expect(byId('import-held-unit')).not.toBeNull()
+        const comp = fixture.componentInstance as unknown as {
+          updateRow: (id: number, patch: { baseUnit: string }) => void
+          view_: () => { row: { id: number } }[]
+        }
+        comp.updateRow(comp.view_()[0].row.id, { baseUnit: 'kg' })
+        fixture.detectChanges()
+        expect(byId('import-unit-held')).toBeNull()
+        expect(byId('import-held-unit')).toBeNull()
+        expect(byId('import-status')?.textContent?.trim()).toBe('import_status_update')
+      })
+    })
   })
 
   describe('embedded mode (plan 634)', () => {

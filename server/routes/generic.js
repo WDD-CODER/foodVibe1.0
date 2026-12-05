@@ -16,6 +16,7 @@ const { PROFILE_SERVER_FIELDS } = require('../generated/schemas/entities/front-d
 const { DISH_MONTH_SERVER_FIELDS } = require('../generated/schemas/entities/dish-sales-month.schema');
 const { DISH_ALIAS_SERVER_FIELDS } = require('../generated/schemas/entities/dish-sales-alias.schema');
 const { normalizeProductName } = require('../utils/price-list-import');
+const { recordManualPrices } = require('../services/price-history');
 const { normalizePhone, phoneKey } = require('../generated/schemas/phone');
 const { CLONEABLE_TYPES, SOFT_DELETE_TYPES, ROUTER_WRITE_TYPES } = require('../constants/collections');
 const { expireDue } = require('../utils/request-expiry');
@@ -700,6 +701,8 @@ router.post('/:type', verifyToken, async (req, res) => {
     }
 
     await col(entityType).insertOne(doc);
+    // Plan 844: a hand-typed supplier price leaves a history row; a failure is logged and never changes the answer.
+    if (entityType === 'products') await recordManualPrices(mongoose.connection.db, { businessId: doc.businessId, userId: req.user.userId, before: { sources: [] }, after: doc, log: req.log });
     if (entityType === EVENTS) await refreshClientEvents(mongoose.connection.db, doc.businessId, [doc.clientId]);
     // A new shared term covers users' own terms with the same key — fold them into it.
     if (entityType === TAXONOMY && shared) {
@@ -798,6 +801,7 @@ router.put('/:type/:id', verifyToken, async (req, res) => {
       updatable = { ...updatable, nameKey: normalizeProductName(updatable.name) };
     }
     let rekeyed = null;
+    let storedBefore = null;
     let previousEventClientId;
     // Plan 403: stored keys holding a stale `null` that this request didn't send. The schema
     // rejects null on optional keys, and a PUT validates the merge over the stored doc, so one
@@ -829,6 +833,7 @@ router.put('/:type/:id', verifyToken, async (req, res) => {
         updatable = { ...updatable, phoneNormalized: merged.phoneNormalized, phoneKey: merged.phoneKey };
       }
       if (!authorizeEdit(req, res, req.params.type, current, merged)) return;
+      storedBefore = current;
       const check = checkStoredDoc(req.params.type, merged);
       if (!check.ok) return res.status(400).json({ error: 'Validation failed', issues: check.issues });
       if (req.params.type === EVENTS) previousEventClientId = current.clientId;
@@ -883,6 +888,8 @@ router.put('/:type/:id', verifyToken, async (req, res) => {
     if (!result) {
       return res.status(404).json({ error: `Cannot update, item ${req.params.id} does not exist` });
     }
+    // Plan 844: a hand-typed supplier price leaves a history row; a failure is logged and never changes the answer.
+    if (req.params.type === 'products' && storedBefore) await recordManualPrices(mongoose.connection.db, { businessId: result.businessId, userId: req.user.userId, before: storedBefore, after: result, log: req.log });
     // Re-keyed term: carry the new key into every document that used the old one (the
     // owner's own, or everyone's for a shared term), and fold users' own same-key terms.
     if (rekeyed) {
