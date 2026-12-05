@@ -3,7 +3,7 @@ import { baseDocShape } from '../base.schema'
 
 /** Plan 615 (C-INVOICE): an invoice the owner approved. Written only by `product-import/apply` (plan 625). */
 export const INVOICE_SOURCES = ['photo', 'pdf', 'text'] as const
-export const INVOICE_LINE_RESULTS = ['created', 'updated', 'same_price', 'no_price', 'invalid', 'duplicate'] as const
+export const INVOICE_LINE_RESULTS = ['created', 'updated', 'same_price', 'no_price', 'invalid', 'duplicate', 'unit_mismatch'] as const
 export const INVOICE_LINES_MAX = 200
 
 export const invoiceLineSchema = z.strictObject({

@@ -299,3 +299,54 @@ describe('priceAtSupplier (plan 819)', () => {
     expect(priceAtSupplier(line, byId)).toBe(line)
   })
 })
+
+describe('priceAtSupplier with a pack (plan 843)', () => {
+  const product = {
+    _id: 'p1',
+    sources: [
+      {
+        supplierId: 's1',
+        price: 6,
+        packSize: 25,
+        packUnit: 'שק',
+        packPrice: 150,
+        sku: 'K-25',
+        supplierProductName: 'קמח לבן'
+      },
+      { supplierId: 's2', price: 4 },
+      { supplierId: 's3', price: 6, packSize: 25 }
+    ]
+  } as unknown as Product
+  const byId = new Map([['p1', product]])
+
+  it('60 kg on a 25 kg pack is 3 packs at the pack price', () => {
+    const out = priceAtSupplier(rawLine({ productId: 'p1', supplierId: 's1', buyQty: 60 }), byId)
+    expect(out.pack).toEqual({ count: 3, size: 25, unit: 'שק' })
+    expect(out.purchase).toEqual({ unit: 'שק', count: 3 })
+    expect(out.lineCost).toBe(450)
+  })
+
+  it('an exact multiple does not add a pack', () => {
+    expect(priceAtSupplier(rawLine({ productId: 'p1', supplierId: 's1', buyQty: 50 }), byId).pack?.count).toBe(2)
+  })
+
+  it('without a pack price the cost is packs x size x price', () => {
+    expect(priceAtSupplier(rawLine({ productId: 'p1', supplierId: 's3', buyQty: 60 }), byId).lineCost).toBe(450)
+  })
+
+  it("no pack keeps today's line", () => {
+    const out = priceAtSupplier(rawLine({ productId: 'p1', supplierId: 's2', buyQty: 3 }), byId)
+    expect(out.lineCost).toBe(12)
+    expect(out.pack).toBeUndefined()
+    expect(out.purchase).toBeUndefined()
+  })
+
+  it('carries the supplier name and code to the line and the message', () => {
+    const out = priceAtSupplier(rawLine({ productId: 'p1', supplierId: 's1', buyQty: 60 }), byId)
+    expect(out.supplierProductName).toBe('קמח לבן')
+    expect(out.sku).toBe('K-25')
+    const card = { supplierId: 's1', name: 'ספק', phone: null, lines: [out], total: 450, partial: false }
+    const message = buildOrderMessage({ business: 'מטבח', eventName: 'אירוע' }, card, (k) => k)
+    expect(message).toContain('קמח לבן – 60 kg (3 שק) · order_msg_sku K-25')
+  })
+})

@@ -68,7 +68,20 @@ export function priceAtSupplier(line: RawLine, productsById: Map<string, Product
   const source = (productsById.get(line.productId)?.sources ?? []).find(
     (s) => s.supplierId === line.supplierId && s.price > 0
   )
-  return source ? { ...line, lineCost: line.buyQty * source.price } : line
+  if (!source) return line
+  const names = {
+    ...(source.sku ? { sku: source.sku } : {}),
+    ...(source.supplierProductName ? { supplierProductName: source.supplierProductName } : {})
+  }
+  const size = source.packSize
+  if (typeof size === 'number' && size > 0) {
+    // Plan 843: whole packs at this supplier; float noise is dropped before rounding up.
+    const count = Math.max(1, Math.ceil(Math.round((line.buyQty / size) * 1e6) / 1e6))
+    const unit = source.packUnit ?? ''
+    const lineCost = source.packPrice && source.packPrice > 0 ? count * source.packPrice : count * size * source.price
+    return { ...line, ...names, lineCost, pack: { count, size, unit }, purchase: { unit, count } }
+  }
+  return { ...line, ...names, lineCost: line.buyQty * source.price }
 }
 
 export function buildSupplierOrders(
@@ -215,16 +228,20 @@ export interface OrderLineView {
 export function describeOrderLine(line: RawLine, t: Translate): OrderLineView {
   const buy = formatQty(line.buyQty, line.unit)
   let purchase = ''
-  if (line.purchase) {
+  if (line.pack) {
+    // The supplier's own pack name is free text: shown as typed, never looked up.
+    purchase = `${line.pack.count} ${line.pack.unit || t('pack_default')}`
+  } else if (line.purchase) {
     const p = formatQty(line.purchase.count, line.purchase.unit)
     purchase = `${p.qty} ${unitLabel(p.unit, t)}`
   }
-  return { name: line.name, qty: buy.qty, unit: unitLabel(buy.unit, t), purchase }
+  return { name: line.supplierProductName || line.name, qty: buy.qty, unit: unitLabel(buy.unit, t), purchase }
 }
 
 function lineText(line: RawLine, t: Translate): string {
   const v = describeOrderLine(line, t)
-  return RLM + v.name + ' – ' + v.qty + ' ' + v.unit + (v.purchase ? ' (' + v.purchase + ')' : '')
+  const sku = line.sku ? ' · ' + t('order_msg_sku') + ' ' + line.sku : ''
+  return RLM + v.name + ' – ' + v.qty + ' ' + v.unit + (v.purchase ? ' (' + v.purchase + ')' : '') + sku
 }
 
 /** ISO date (yyyy-mm-dd...) as dd.mm.yyyy; empty when it is not a date. */

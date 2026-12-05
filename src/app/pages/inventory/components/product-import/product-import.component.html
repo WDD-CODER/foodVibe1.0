@@ -336,6 +336,16 @@
                     >
                       {{ statusKey(item.status) | translatePipe }}
                     </span>
+                    @if (item.unitHeld) {
+                      <span
+                        class="c-chip c-chip--amber"
+                        tabindex="0"
+                        data-testid="import-unit-held"
+                        [appTooltip]="'import_unit_held' | translatePipe"
+                      >
+                        {{ 'import_unit_held' | translatePipe }}
+                      </span>
+                    }
                     @if (item.isRiseAlert) {
                       <span class="c-chip amber" data-testid="import-flag-rise">
                         <lucide-icon name="trending-up" [size]="12" />

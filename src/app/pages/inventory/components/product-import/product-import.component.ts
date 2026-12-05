@@ -40,6 +40,8 @@ import { MenuDishDataService } from '@services/menu-dish-data.service'
 import { MenuDishCostService } from '@services/menu-dish-cost.service'
 import { ReturnToService } from '@services/return-to.service'
 import { BUSINESS_SETTINGS_DEFAULTS } from '@schemas/entities'
+import { priceInProductUnit } from '@schemas/units/price-unit'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 import { warnBeforeUnload } from '@utils/leave-warning.util'
 import { incrementGeminiUsage } from '@utils/gemini-usage.util'
 import {
@@ -91,7 +93,8 @@ const BASE_UNITS = ['gram', 'ml', 'kg', 'liter', 'unit']
     TextareaAutoGrowDirective,
     InvoiceHeaderStripComponent,
     PriceImpactPanelComponent,
-    DisabledWhyDirective
+    DisabledWhyDirective,
+    TooltipDirective
   ],
   templateUrl: './product-import.component.html',
   styleUrl: './product-import.component.scss',
@@ -214,12 +217,20 @@ export class ProductImportComponent {
       let canChoose = false
       let isSameSupplier = false
       let choice: 'update' | 'add' | null = null
+      let unitHeld = false
+      // Plan 843: compare at the price per the product's own unit; another unit family is held (the server holds it too).
+      let rowPrice = row.price
+      if (match && row.price !== null) {
+        const converted = priceInProductUnit(row.price, row.baseUnit, match.baseUnit)
+        if (converted === null) unitHeld = true
+        else rowPrice = converted
+      }
       if (match) {
         const previous = previousPriceOf(match, supplierKey)
         oldPrice = previous?.price ?? null
         if (previous && !previous.isOwnSupplier) {
           // Plan 641: the price comes from another supplier; an equal price is still a change of supplier.
-          status = row.price === null ? 'same' : 'update'
+          status = rowPrice === null || unitHeld ? 'same' : 'update'
           otherSupplierName = suppliers.get(previous.supplierId)?.nameHebrew ?? ''
           if (supplierKey !== '') {
             canChoose = true
@@ -229,12 +240,12 @@ export class ProductImportComponent {
             if (choice === 'update') targetSupplierId = previous.supplierId
           }
         } else {
-          status = row.price === null || oldPrice === row.price ? 'same' : 'update'
+          status = rowPrice === null || unitHeld || oldPrice === rowPrice ? 'same' : 'update'
         }
       }
       const unitText = row.purchaseUnit.trim()
       const hasUnknownPurchaseUnit = !match && status !== 'matching' && unitText !== '' && !knownUnits.has(unitText)
-      const changePct = status === 'update' ? priceChangePct(oldPrice, row.price) : null
+      const changePct = status === 'update' ? priceChangePct(oldPrice, rowPrice) : null
       const isRiseAlert = isPriceRiseAlert(changePct, threshold)
       return {
         row,
@@ -245,6 +256,7 @@ export class ProductImportComponent {
         isRiseAlert,
         isBigChange: isBigPriceChange(changePct, threshold),
         hasUnknownPurchaseUnit,
+        unitHeld,
         otherSupplierName,
         targetSupplierId,
         canChoose,

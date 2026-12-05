@@ -21,6 +21,87 @@
           <span class="supplier-prices__unit">/ {{ baseUnit() | translatePipe }}</span>
         }
       </div>
+      <button
+        type="button"
+        class="c-chip c-chip--tap"
+        [appTooltip]="'supplier_pack_hint' | translatePipe"
+        [attr.aria-expanded]="isOpen_(id)"
+        (click)="toggle_(id)"
+      >
+        {{ 'supplier_pack_toggle' | translatePipe }}
+      </button>
+      @if (isOpen_(id)) {
+        <div class="supplier-prices__pack">
+          <app-form-field [label]="'supplier_pack_size' | translatePipe" [forId]="'pack-size-' + id">
+            <div class="supplier-prices__row">
+              <input
+                appSelectOnFocus
+                type="number"
+                min="0"
+                class="c-input"
+                [id]="'pack-size-' + id"
+                [value]="packOf_(id).size ?? ''"
+                [appDisabledWhy]="lockWhy_() ? (lockWhy_()! | translatePipe) : null"
+                (change)="setSize_(id, $event)"
+              />
+              @if (baseUnit()) {
+                <span class="supplier-prices__unit">{{ baseUnit() | translatePipe }}</span>
+              }
+            </div>
+          </app-form-field>
+          <app-form-field [label]="'supplier_pack_unit' | translatePipe" [forId]="'pack-unit-' + id">
+            <input
+              type="text"
+              maxlength="40"
+              class="c-input"
+              [id]="'pack-unit-' + id"
+              [value]="packOf_(id).unit"
+              [appDisabledWhy]="lockWhy_() ? (lockWhy_()! | translatePipe) : null"
+              (change)="setText_(id, 'unit', $event)"
+            />
+            @if (needsName_(id)) {
+              <p class="supplier-prices__error" role="alert">{{ 'supplier_pack_unit_needed' | translatePipe }}</p>
+            }
+          </app-form-field>
+          <app-form-field [label]="'supplier_pack_price' | translatePipe" [forId]="'pack-price-' + id">
+            <div class="relative-input" appNumberBox>
+              <input
+                appSelectOnFocus
+                type="number"
+                min="0"
+                class="c-input"
+                [id]="'pack-price-' + id"
+                [value]="packOf_(id).price ?? ''"
+                [appDisabledWhy]="lockWhy_() ? (lockWhy_()! | translatePipe) : null"
+                (change)="setPackPrice_(id, $event)"
+              />
+              <span class="prefix">₪</span>
+            </div>
+          </app-form-field>
+          <app-form-field [label]="'supplier_pack_sku' | translatePipe" [forId]="'pack-sku-' + id">
+            <input
+              type="text"
+              maxlength="40"
+              class="c-input"
+              [id]="'pack-sku-' + id"
+              [value]="packOf_(id).sku"
+              [appDisabledWhy]="lockWhy_() ? (lockWhy_()! | translatePipe) : null"
+              (change)="setText_(id, 'sku', $event)"
+            />
+          </app-form-field>
+          <app-form-field [label]="'supplier_pack_name' | translatePipe" [forId]="'pack-name-' + id">
+            <input
+              type="text"
+              maxlength="80"
+              class="c-input"
+              [id]="'pack-name-' + id"
+              [value]="packOf_(id).name"
+              [appDisabledWhy]="lockWhy_() ? (lockWhy_()! | translatePipe) : null"
+              (change)="setText_(id, 'name', $event)"
+            />
+          </app-form-field>
+        </div>
+      }
     </app-form-field>
   }
 </div>
