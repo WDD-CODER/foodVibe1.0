@@ -25,6 +25,9 @@ import { RowActionsMenuComponent } from 'src/app/shared/row-actions-menu/row-act
 import { PartialCostBadgeComponent } from 'src/app/shared/partial-cost-badge/partial-cost-badge.component'
 import { MenuDishDialogComponent } from './components/menu-dish-dialog/menu-dish-dialog.component'
 import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
+import { CustomSelectComponent } from 'src/app/shared/custom-select/custom-select.component'
+
+type Platform = 'wolt' | 'tenbis'
 
 /** The type chip that shows dishes with no course. */
 export const NO_COURSE = '__none__'
@@ -45,7 +48,8 @@ export const NO_COURSE = '__none__'
     RowActionsMenuComponent,
     PartialCostBadgeComponent,
     MenuDishDialogComponent,
-    TooltipDirective
+    TooltipDirective,
+    CustomSelectComponent
   ],
   templateUrl: './restaurant-menu.page.html',
   styleUrl: './restaurant-menu.page.scss',
@@ -94,6 +98,21 @@ export class RestaurantMenuPage {
   protected readonly filterCategories = useCollapsibleCategories()
   protected readonly hasActiveFilters_ = computed(() => this.courseFilter_().size > 0 || this.showRemoved_())
 
+  /** Plan 866: the platforms with a commission above 0, then «במסעדה» first; empty beyond «במסעדה» = no choice shown. */
+  protected readonly soldThroughOptions_ = computed(() => {
+    const platforms = [
+      { value: 'wolt', label: 'delivery_platform_wolt' },
+      { value: 'tenbis', label: 'delivery_platform_tenbis' }
+    ].filter((p) => this.cost.commissionPct(p.value as Platform) > 0)
+    return [{ value: 'room', label: 'menu_sold_in_restaurant' }, ...platforms]
+  })
+  /** The view chosen; falls back to «במסעדה» when the platform is no longer offered. Not saved between visits. */
+  protected readonly soldThrough_ = linkedSignal<{ value: string }[], string>({
+    source: () => this.soldThroughOptions_(),
+    computation: (options, previous) =>
+      previous && options.some((o) => o.value === previous.value) ? previous.value : 'room'
+  })
+
   private readonly isPatur_ = computed(() => this.business()?.settings?.dealerType === 'patur')
 
   /** The VAT note, the hint of the net price column title: the rate, or «עוסק פטור». */
@@ -127,6 +146,8 @@ export class RestaurantMenuPage {
       const i = c ? order.indexOf(c) : -1
       return i < 0 ? order.length : i
     }
+    const chosen = this.soldThrough_()
+    const platform: Platform | null = chosen === 'wolt' || chosen === 'tenbis' ? chosen : null
     return this.dishes_()
       .filter((d) => (this.showRemoved_() ? d.active === false : d.active !== false))
       .filter((d) => types.size === 0 || types.has(d.course || NO_COURSE))
@@ -135,13 +156,14 @@ export class RestaurantMenuPage {
       .map((dish) => {
         const cost = this.cost.costOf(dish)
         const net = this.cost.netPrice(dish)
-        const left = this.cost.leftPerDish(dish)
+        const left = platform ? this.cost.leftOnPlatform(dish, platform) : this.cost.leftPerDish(dish)
         const overTarget = this.cost.isOverTarget(dish)
         return {
           dish,
           cost,
           net,
           vatTip: this.vatTip_(dish.priceWithVat, net),
+          profitTip: platform && left != null ? this.platformTip_(dish, platform) : '',
           left,
           profitPct: left != null && net ? formatPct1((left / net) * 100) : null,
           overTarget,
@@ -214,6 +236,15 @@ export class RestaurantMenuPage {
       .translate('menu_dish_over_target_hint')
       .replace('{{pct}}', formatPct1(this.cost.foodCostPct(dish) ?? 0))
       .replace('{{target}}', formatPct1(this.cost.foodTargetPct()))
+  }
+
+  /** Plan 866: the profit cell's tooltip: the platform's commission and the price that keeps the in-room profit. */
+  private platformTip_(dish: MenuDish, platform: Platform): string {
+    return this.translation
+      .translate('menu_platform_profit_tip')
+      .replace('{{platform}}', this.translation.translate('delivery_platform_' + platform))
+      .replace('{{commission}}', this.money(this.cost.commissionOf(dish, platform)))
+      .replace('{{price}}', this.money(this.cost.platformPrice(dish, platform)))
   }
 
   private vatTip_(gross: number | undefined, net: number | null): string {

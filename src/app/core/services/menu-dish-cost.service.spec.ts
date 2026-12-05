@@ -13,7 +13,12 @@ describe('MenuDishCostService', () => {
   const productsSignal = signal<Product[]>([])
   const recipesSignal = signal<Recipe[]>([])
   const businessSignal = signal<{
-    settings?: { vatRatePct?: number; dealerType?: 'murshe' | 'patur'; monthTargets?: { foodPct: number } }
+    settings?: {
+      vatRatePct?: number
+      dealerType?: 'murshe' | 'patur'
+      monthTargets?: { foodPct: number }
+      deliveryCommission?: { woltPct: number; tenBisPct: number }
+    }
   } | null>(null)
   let service: MenuDishCostService
 
@@ -151,6 +156,57 @@ describe('MenuDishCostService', () => {
     productsSignal.set([product('p1', 0, 'gram')])
     recipesSignal.set([recipe('r1', 'p1')])
     expect(service.leftPerDish(dish({ costSource: 'recipe', recipeId: 'r1', priceWithVat: 118 }))).toBeNull()
+  })
+
+  describe('delivery commission (plan 866)', () => {
+    const typed = (cost: number, price?: number) => dish({ costSource: 'typed', typedCost: cost, priceWithVat: price })
+    const withWolt = (woltPct: number, extra: { dealerType?: 'murshe' | 'patur' } = {}) =>
+      businessSignal.set({ settings: { ...extra, deliveryCommission: { woltPct, tenBisPct: 12 } } })
+
+    it('reads the stored percent, 0 when none', () => {
+      expect(service.commissionPct('wolt')).toBe(0)
+      withWolt(25)
+      expect(service.commissionPct('wolt')).toBe(25)
+      expect(service.commissionPct('tenbis')).toBe(12)
+    })
+
+    it('commission is net price × percent', () => {
+      withWolt(25)
+      expect(service.commissionOf(typed(10, 118), 'wolt')).toBe(25)
+      expect(service.commissionOf(typed(10), 'wolt')).toBeNull()
+    })
+
+    it('profit after the commission', () => {
+      withWolt(25)
+      expect(service.leftOnPlatform(typed(10, 118), 'wolt')).toBe(65)
+    })
+
+    it('platform price keeps the profit: net 100 at 25% → 133.33 net, 157.33 with VAT', () => {
+      withWolt(25)
+      expect(service.platformPrice(typed(10, 118), 'wolt')).toBe(157.33)
+    })
+
+    it('commission 0 gives no platform price and zero commission', () => {
+      expect(service.commissionOf(typed(10, 118), 'wolt')).toBe(0)
+      expect(service.platformPrice(typed(10, 118), 'wolt')).toBeNull()
+    })
+
+    it('partial cost has no profit; no price has nothing', () => {
+      withWolt(25)
+      productsSignal.set([product('p1', 0, 'gram')])
+      recipesSignal.set([recipe('r1', 'p1')])
+      expect(
+        service.leftOnPlatform(dish({ costSource: 'recipe', recipeId: 'r1', priceWithVat: 118 }), 'wolt')
+      ).toBeNull()
+      expect(service.leftOnPlatform(typed(10), 'wolt')).toBeNull()
+      expect(service.platformPrice(typed(10), 'wolt')).toBeNull()
+    })
+
+    it('patur has no VAT in the platform price', () => {
+      withWolt(25, { dealerType: 'patur' })
+      expect(service.platformPrice(typed(10, 100), 'wolt')).toBe(133.33)
+      expect(service.leftOnPlatform(typed(10, 100), 'wolt')).toBe(65)
+    })
   })
 
   describe('food-cost target (plan 834)', () => {

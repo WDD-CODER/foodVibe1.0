@@ -66,6 +66,23 @@
         </label>
       }
     </div>
+    <div class="business-group" formGroupName="deliveryCommission" data-testid="business-delivery-commission">
+      <h3 class="business-group__title">{{ 'delivery_commission_title' | translatePipe }}</h3>
+      @for (field of commissionFields; track field.key) {
+        <label class="business-field">
+          <span class="business-field__label">{{ field.labelKey | translatePipe }}</span>
+          <!-- prettier-ignore -->
+          <span class="c-input-wrapper" appNumberBox><input type="number" inputmode="decimal" step="0.1" dir="ltr" [formControlName]="field.key" [attr.data-testid]="field.testId" /><span class="business-field__suffix" aria-hidden="true">%</span></span>
+          @if (form.controls.deliveryCommission.controls[field.key].invalid) {
+            <span class="c-field-error" role="alert" [attr.data-testid]="'business-error-' + field.testId">
+              {{ 'delivery_commission_range' | translatePipe }}
+            </span>
+          } @else {
+            <span class="business-field__help">{{ 'delivery_commission_help' | translatePipe }}</span>
+          }
+        </label>
+      }
+    </div>
     <div class="c-form-actions">
       <button
         type="submit"

@@ -65,6 +65,7 @@ src/app/core/components/tab-chips/tab-chips.component.spec.ts
 public/assets/data/dictionary.json
 e2e/ui/858-1.spec.ts
 docs/brain/inventory.md
+docs/brain/component-families.md
 ```
 
 ## Read Scope
