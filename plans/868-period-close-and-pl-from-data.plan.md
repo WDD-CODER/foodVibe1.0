@@ -50,6 +50,7 @@ src/app/pages/monthly-plan/monthly-plan.page.ts
 src/app/pages/monthly-plan/monthly-plan.page.html
 src/app/pages/breadcrumbs.md
 public/assets/data/dictionary.json
+docs/brain/component-families.md
 ```
 
 ## Read Scope
