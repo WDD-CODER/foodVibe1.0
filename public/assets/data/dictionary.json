@@ -4198,6 +4198,16 @@
     "invite_email_not_sent": "המייל לא נשלח — אפשר להעתיק את הקישור ולשלוח אותו בעצמכם",
     "invite_copy_failed": "לא הצלחנו להעתיק. זה הקישור: {link}",
     "settings_ai_usage_title": "שימוש החודש",
-    "platform_ai_scans_empty_hint": "ריק = ללא הגבלה"
+    "platform_ai_scans_empty_hint": "ריק = ללא הגבלה",
+    "menu_sold_through": "נמכר דרך",
+    "menu_sold_in_restaurant": "במסעדה",
+    "delivery_platform_wolt": "Wolt",
+    "delivery_platform_tenbis": "10bis",
+    "menu_platform_profit_tip": "עמלת {{platform}} {{commission}} · מחיר בפלטפורמה לשמירת הרווח {{price}}",
+    "delivery_commission_title": "עמלות פלטפורמות משלוח",
+    "delivery_commission_wolt": "עמלת Wolt",
+    "delivery_commission_tenbis": "עמלת 10bis",
+    "delivery_commission_help": "כמה אחוז מהמחיר ללא מע״מ הפלטפורמה לוקחת מכל הזמנה. 0 = לא מוכרים שם",
+    "delivery_commission_range": "אחוז בין 0 ל־99.9"
   }
 }

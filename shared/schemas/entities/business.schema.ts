@@ -6,7 +6,7 @@ import { LOGISTICS_LABEL_MAX } from './event-logistics'
 import { MONTH_TARGET_DEFAULTS } from '../month/month-rules'
 
 /** Plan 429: the three numbers that belong to the business. Defaults apply on read when a business has none stored. */
-export const BUSINESS_SETTINGS_DEFAULTS = { profitTargetPct: 25, safetyMarginPct: 10, overrunThresholdPct: 10, priceRiseAlertPct: 5, vatRatePct: 18, dealerType: 'murshe', monthTargets: MONTH_TARGET_DEFAULTS } as const
+export const BUSINESS_SETTINGS_DEFAULTS = { profitTargetPct: 25, safetyMarginPct: 10, overrunThresholdPct: 10, priceRiseAlertPct: 5, vatRatePct: 18, dealerType: 'murshe', monthTargets: MONTH_TARGET_DEFAULTS, deliveryCommission: { woltPct: 0, tenBisPct: 0 } } as const
 
 /** Plan 723 (N-X1): עוסק מורשה counts costs net of VAT, עוסק פטור counts them gross. */
 export const DEALER_TYPES = ['murshe', 'patur'] as const
@@ -21,6 +21,13 @@ export const monthTargetsSchema = z.strictObject({
   profitPct: z.number().min(0).max(100)
 })
 export type MonthTargets = z.infer<typeof monthTargetsSchema>
+
+/** Plan 866: what each delivery platform takes, in percent of the price without VAT. */
+export const deliveryCommissionSchema = z.strictObject({
+  woltPct: z.number().min(0).lt(100),
+  tenBisPct: z.number().min(0).lt(100)
+})
+export type DeliveryCommission = z.infer<typeof deliveryCommissionSchema>
 
 /** Plan 830: one role of the business with its rate, per hour or per event. */
 export const labourRateSchema = z.strictObject({
@@ -45,6 +52,8 @@ export const businessSettingsSchema = z.strictObject({
   dealerType: z.enum(DEALER_TYPES).optional(),
   /** Plan 727: the targets a new month is opened with. Absent on older documents; reads fill MONTH_TARGET_DEFAULTS. */
   monthTargets: monthTargetsSchema.optional(),
+  /** Plan 866: the commission of Wolt and 10bis. Absent on older documents; reads fill 0 / 0. */
+  deliveryCommission: deliveryCommissionSchema.optional(),
   /** Plan 830: role rates for event staff. Absent = no roles. */
   labourRates: z.array(labourRateSchema).max(20).optional()
 }).refine(

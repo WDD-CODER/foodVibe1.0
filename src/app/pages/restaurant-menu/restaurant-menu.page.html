@@ -33,6 +33,16 @@
   </ng-container>
 
   <ng-container shell-actions>
+    @if (soldThroughOptions_().length > 1) {
+    <label for="menu-dish-sold-through">{{ 'menu_sold_through' | translatePipe }}</label>
+    <app-custom-select
+      triggerId="menu-dish-sold-through"
+      data-testid="menu-dish-sold-through"
+      [options]="soldThroughOptions_()"
+      [ngModel]="soldThrough_()"
+      (valueChange)="soldThrough_.set($event)"
+    />
+    }
     <button type="button" class="c-btn-primary" data-testid="menu-dish-add" (click)="openAdd()">
       <lucide-icon name="plus" [size]="18"></lucide-icon>
       <span class="btn-label">{{ 'menu_dish_add' | translatePipe }}</span>
@@ -145,6 +155,8 @@
           class="c-list-body-cell rm-row__cell rm-row__num"
           *appFallColumn="'profit'; label: 'menu_dish_col_profit' | translatePipe"
           data-testid="menu-dish-left"
+          [attr.tabindex]="row.profitTip ? 0 : null"
+          [appTooltip]="row.profitTip"
         >
           <span class="rm-row__ellipsis">
             @if (row.left != null) { {{ money(row.left) }} } @else if (row.dish.priceWithVat == null) { — } @else { {{
