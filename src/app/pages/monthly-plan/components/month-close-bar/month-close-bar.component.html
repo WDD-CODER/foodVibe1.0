@@ -1,0 +1,50 @@
+<div data-testid="mp-close-bar">
+  @if (!isClosed_()) {
+    <div class="c-form-actions">
+      <button
+        type="button"
+        class="c-btn-primary"
+        data-testid="mp-close"
+        [appDisabledWhy]="closeWhy_()"
+        [disabledWhyTip]="'mp_close_hint' | translatePipe"
+        (click)="askClose()"
+      >
+        {{ 'mp_close_month' | translatePipe }}
+      </button>
+    </div>
+  } @else {
+    <p data-testid="mp-closed-on">{{ closedLine_() }}</p>
+    <app-form-field [label]="'mp_reopen_reason' | translatePipe" forId="mp-reopen-reason">
+      <input
+        id="mp-reopen-reason"
+        type="text"
+        class="c-input"
+        data-testid="mp-reopen-reason"
+        [maxlength]="reasonMax"
+        [ngModel]="reason_()"
+        (ngModelChange)="reason_.set($event)"
+      />
+    </app-form-field>
+    <button
+      type="button"
+      class="c-btn-secondary"
+      data-testid="mp-reopen"
+      [appDisabledWhy]="reopenWhy_()"
+      (click)="reopen()"
+    >
+      {{ 'mp_reopen' | translatePipe }}
+    </button>
+  }
+  @if (history_().length > 0) {
+    <div data-testid="mp-history">
+      <h3>{{ 'mp_history_title' | translatePipe }}</h3>
+      <ul>
+        @for (row of history_(); track $index) {
+          <li data-testid="mp-history-row">
+            {{ row.label }}{{ row.reason ? ' — ' + row.reason : '' }} · {{ row.date }}
+          </li>
+        }
+      </ul>
+    </div>
+  }
+</div>

@@ -38,23 +38,23 @@ const rowSchema = z
     if (reasons.some(r => r.reason === 'other' && !r.note?.trim())) issue('other needs a note')
   })
 
+/** The frozen cost of one standing-menu dish at the month close (shared with the month plan's close body). */
+export const frozenDishSchema = z.strictObject({
+  menuDishId: z.string().min(1),
+  name: z.string().max(200),
+  course: z.string().optional(),
+  priceWithVat: z.number().nullable(),
+  costPerPortion: z.number().nullable(),
+  costSource: z.enum(DISH_COST_SOURCES),
+  partial: z.boolean()
+})
+export const FROZEN_DISHES_MAX = 300
+
 const frozenSchema = z.strictObject({
   at: z.number(),
   vatRatePct: z.number().min(0).max(100),
   dealerType: z.enum(DEALER_TYPES),
-  dishes: z
-    .array(
-      z.strictObject({
-        menuDishId: z.string().min(1),
-        name: z.string().max(200),
-        course: z.string().optional(),
-        priceWithVat: z.number().nullable(),
-        costPerPortion: z.number().nullable(),
-        costSource: z.enum(DISH_COST_SOURCES),
-        partial: z.boolean()
-      })
-    )
-    .max(300)
+  dishes: z.array(frozenDishSchema).max(FROZEN_DISHES_MAX)
 })
 
 export const dishSalesMonthSchema = z
