@@ -29,7 +29,7 @@ A new customer (a caterer, a private chef or a restaurant) arrives with a life's
 
 ## Execution Mode
 - Parallel: yes
-- Concurrent plans: 841 (menu photo import; also appends to `src/app/app.routes.ts`, `public/assets/data/dictionary.json`, `src/app/pages/breadcrumbs.md`, `docs/brain/component-families.md`, `docs/brain/inventory.md`) and the sibling wave 2 plans 843–854. Every shared file is append-only here.
+- Concurrent plans: 844, 845, 848, 851, 852, 853 — and 841 (menu photo import; also appends to `src/app/app.routes.ts`, `public/assets/data/dictionary.json`, `src/app/pages/breadcrumbs.md`, `docs/brain/component-families.md`, `docs/brain/inventory.md`) and the sibling wave 2 plans 843–854. Every shared file is append-only here.
 - Isolated DB: no
 
 ## Read-Write Scope

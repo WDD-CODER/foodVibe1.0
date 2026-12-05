@@ -37,7 +37,7 @@ Facts verified in the code (`origin/orch/pilot-1b`, 2026-12-04):
 
 ## Execution Mode
 - Parallel: no with plans 836 and 819/820 follow-ups that edit `supplier-orders.component.ts` / `.html` (836 adds a shopping-trip link there; this plan adds a status line and buttons to each card; both are small edits to different parts of the file). `public/assets/data/dictionary.json`, the three `breadcrumbs.md` files and `shared/schemas/entities/index.ts` / `money-fields.ts` / `server/constants/collections.js` / `server/db.js` are append-only.
-- Concurrent plans: any that do not touch the supplier-orders folder or the entity registry files.
+- Concurrent plans: 844, 849, 851, 852, 853 — any that do not touch the supplier-orders folder or the entity registry files.
 - Isolated DB: no — a new empty collection; no data is reshaped.
 
 ## Read-Write Scope

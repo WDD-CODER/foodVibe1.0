@@ -22,7 +22,7 @@ A caterer photographs a supplier invoice and the app updates product prices from
 
 ## Execution Mode
 - Parallel: no — plan 843 (packaging and price per supplier) owns the unit guard and the held-row flag in the same apply route and the same import component; the runner builds 843 first.
-- Concurrent plans: 843 (shares `product-import.component.ts`, `product-import.component.html`, `component-families.md`); 856 (price-history screen, builds after this plan); wave 2 siblings 845–854 (append-only `dictionary.json`, breadcrumbs); plan 806 stays possible (this plan never chooses which supplier a kitchen orders from).
+- Concurrent plans: 848, 849, 851, 852, 853, 856 — and 843 (shares `product-import.component.ts`, `product-import.component.html`, `component-families.md`); 856 (price-history screen, builds after this plan); wave 2 siblings 845–854 (append-only `dictionary.json`, breadcrumbs); plan 806 stays possible (this plan never chooses which supplier a kitchen orders from).
 - Isolated DB: no
 
 ## Read-Write Scope

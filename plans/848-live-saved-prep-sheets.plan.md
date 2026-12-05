@@ -41,7 +41,7 @@ Verified in the code (`origin/orch/pilot-1b`, 2026-12-04):
 
 ## Execution Mode
 - Parallel: no with plans 837 and 838 (`prep-sheets.component.ts/.html`; this plan adds a save/update button and one small service injection and touches no existing line) and with siblings that append to `server/app.js`, `server/db.js`, `server/constants/collections.js`, `src/app/app.routes.ts`, `tab-chips.component.ts` (each edit here is one added line or entry).
-- Concurrent plans: any that touch none of those files.
+- Concurrent plans: 844, 851, 852 — any that touch none of those files.
 - Isolated DB: yes — a new server-only collection `prepSheets` with a unique index; no migration of existing data.
 
 ## Read-Write Scope

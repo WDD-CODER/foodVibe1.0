@@ -39,7 +39,7 @@ Facts verified in the code (`origin/orch/pilot-1b`, 2026-12-04):
 
 ## Execution Mode
 - Parallel: no with plans 845 (same dialog, same `PurchaseOrder` schema and service files: build 845 first) and 847 (reads the cutoff field this plan adds; it works without it, so 845, then 855, then 847 is the best order, but 847 does not wait). `public/assets/data/dictionary.json`, `server/breadcrumbs.md` and `server/app.js` are append-only here.
-- Concurrent plans: any that do not touch the supplier form, the supplier-orders folder, the purchase-order files or `server/services/mail.js`.
+- Concurrent plans: 851, 852, 853, 856 — any that do not touch the supplier form, the supplier-orders folder, the purchase-order files or `server/services/mail.js`.
 - Isolated DB: no — optional fields only; no data is reshaped.
 
 ## Read-Write Scope
