@@ -60,6 +60,22 @@ docs/brain/component-families.md
 docs/brain/inventory.md
 e2e/ui/843-1.spec.ts
 server/test/product-import-route.test.js
+src/app/core/engine/event-plan.engine.spec.ts
+src/app/core/engine/plan-snapshot.spec.ts
+src/app/core/resolvers/product.resolver.spec.ts
+src/app/core/services/export.service.spec.ts
+src/app/core/services/kitchen-state.service.spec.ts
+src/app/core/services/menu-dish-cost.service.spec.ts
+src/app/core/services/menu-intelligence.service.spec.ts
+src/app/core/services/metadata-registry.service.spec.ts
+src/app/core/services/product-data.service.spec.ts
+src/app/core/services/recipe-cost.service.spec.ts
+src/app/core/services/recipe-export.service.spec.ts
+src/app/core/services/scaling.service.spec.ts
+src/app/core/utils/prep-sheet-groups.util.spec.ts
+src/app/pages/diagnosis/components/diag-invoice-queue/diag-invoice-queue.component.spec.ts
+src/app/pages/menu-intelligence/components/pricing-meter/pricing-meter.component.spec.ts
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
