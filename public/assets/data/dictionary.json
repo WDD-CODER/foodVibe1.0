@@ -4231,6 +4231,22 @@
     "loading_return_no_changes": "אין שינויים לשמור",
     "loading_return_uncounted": "עוד לא נספרו {n}",
     "loading_return_totals": "חסרים {missing} · שבורים {broken}",
-    "loading_return_cost_total": "עלות אובדן {cost} ₪"
+    "loading_return_cost_total": "עלות אובדן {cost} ₪",
+    "price_history_title": "היסטוריית מחירים",
+    "price_history_empty": "עדיין אין שינויי מחיר",
+    "price_history_button": "היסטוריית מחירים",
+    "price_history_button_hint": "כל שינויי המחיר של המוצר לפי ספק",
+    "price_history_source_invoice": "חשבונית",
+    "price_history_source_import": "ייבוא",
+    "price_history_source_manual": "ידני",
+    "price_history_col_date": "תאריך",
+    "price_history_col_old": "מחיר קודם",
+    "price_history_col_new": "מחיר חדש",
+    "price_history_col_change": "שינוי",
+    "price_history_col_source": "מקור",
+    "price_history_not_found": "המוצר לא נמצא",
+    "price_history_no_access": "אין הרשאה",
+    "price_history_deleted_supplier": "ספק שנמחק",
+    "price_history_invoice_link": "לחשבוניות"
   }
 }
