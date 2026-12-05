@@ -147,11 +147,11 @@ describe('ParLevelsComponent', () => {
     expect((q('par-target') as HTMLInputElement).value).toBe('3')
   })
 
-  it('staff see the numbers with disabled boxes', async () => {
+  it('staff see the numbers with blocked boxes', async () => {
     isOwner.set(false)
     products.set([product('a', 'אורז', { par: { base: 3 } })])
     await setup()
-    expect((q('par-target') as HTMLInputElement).disabled).toBeTrue()
+    expect((q('par-target') as HTMLInputElement).getAttribute('aria-disabled')).toBe('true')
     expect((q('par-target') as HTMLInputElement).value).toBe('3')
   })
 

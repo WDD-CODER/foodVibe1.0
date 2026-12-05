@@ -114,7 +114,6 @@
                 [attr.aria-label]="'par_col_target' | translatePipe"
                 [value]="row.target"
                 [placeholder]="day_() === 'all' ? '' : '' + row.base"
-                [disabled]="!canEdit_() || isBusy(row.id, 'par')"
                 [appDisabledWhy]="staffWhy_()"
                 (keydown.enter)="commit(row, 'par', parBox)"
                 (blur)="commit(row, 'par', parBox)"
@@ -131,7 +130,6 @@
                   type="button"
                   class="c-btn-ghost par__clear"
                   data-testid="par-clear-day"
-                  [disabled]="isBusy(row.id, 'par')"
                   [appTooltip]="'par_clear_day' | translatePipe"
                   (click)="clearDay(row)"
                 >
@@ -192,7 +190,6 @@
                   dir="ltr"
                   [attr.aria-label]="'par_col_shelf' | translatePipe"
                   [value]="row.shelfLifeDays"
-                  [disabled]="!canEdit_() || isBusy(row.id, 'shelf')"
                   [appDisabledWhy]="staffWhy_()"
                   (keydown.enter)="commit(row, 'shelf', shelfBox)"
                   (blur)="commit(row, 'shelf', shelfBox)"

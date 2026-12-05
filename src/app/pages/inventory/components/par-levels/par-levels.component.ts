@@ -337,6 +337,7 @@ export class ParLevelsComponent implements OnInit {
     const day = this.day_()
     if (day === 'all') return
     const key = `${row.id}:par`
+    if (this.busy_().has(key)) return
     this.mark(this.busy_, key, true)
     try {
       await this.save(row.id, 'par', null)
