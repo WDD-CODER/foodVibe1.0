@@ -84,7 +84,7 @@ append the path to the scope block above and retry.
 - INV-none beyond these: no other invariant's `Touches` globs are reached.
 
 ## Reuse Check
-- `PurchaseOrderDataService` — family: entity-data-service — rung: 3 — why: a thin sibling of `MenuEventDataService` on `BaseEntityDataService`; no existing service holds orders.
+- `PurchaseOrderDataService` (`purchase-order-data.service.ts`, purchase-order-data) — family: entity-data-service — rung: 3 — why: a thin sibling of `MenuEventDataService` on `BaseEntityDataService`; no existing service holds orders.
 - `purchase-orders.util.ts` (`orderFromCard`, `diffOrderLines`, `buildUpdateMessage`) — family: helpers — rung: 3 — why: the pure order logic lives beside `supplier-orders.util.ts`, which it reads (`SupplierOrderCard`, `buildOrderMessage` style); it does not repeat the card building.
 - the status chip and change list on a card — family: chip — rung: 2 — why: the existing `c-chip` and the card's `so-line-hint` line; no new `.c-*` class and no new component.
 - `PurchaseOrder` model — family: entity-schemas — rung: 3 — why: a client mirror of the new schema file, like `booking.model.ts`.
