@@ -20,6 +20,7 @@ export const API = {
   stats: (path: string) => `${API_ROOT}/stats/${path}`,
   stock: (path: string) => `${API_ROOT}/stock/${path}`,
   productImport: (path: string) => `${API_ROOT}/product-import/${path}`,
+  priceHistory: `${API_ROOT}/price-history`,
   files: (id: string) => `${API_ROOT}/files/${id}`,
   events: `${API_ROOT}/events`,
   requests: `${API_ROOT}/requests`,

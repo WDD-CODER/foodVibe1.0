@@ -1,0 +1,51 @@
+<app-page-header titleKey="price_history_title" [backLink]="backLink_()">
+  @if (product_(); as product) {
+    <span header-title class="price-history__product" data-testid="price-history-product">{{
+      product.nameHebrew
+    }}</span>
+  }
+</app-page-header>
+
+@if (!canSee_()) {
+  <app-empty-state messageKey="price_history_no_access" icon="lock" />
+} @else if (!product_()) {
+  <app-empty-state messageKey="price_history_not_found" icon="search" />
+} @else if (state_() === 'loading') {
+  <app-loader />
+} @else if (state_() === 'failed') {
+  <app-empty-state messageKey="load_failed" icon="alert-triangle" ctaLabelKey="retry" (ctaClick)="onRetry()" />
+} @else if (!groups_().length) {
+  <app-empty-state messageKey="price_history_empty" icon="inbox" />
+} @else {
+  @for (group of groups_(); track group.supplierId) {
+    <section class="price-history__group c-glass-panel">
+      <h2 class="price-history__supplier">
+        {{ group.name ?? ('price_history_deleted_supplier' | translatePipe) }}
+      </h2>
+      <div class="price-history__head" aria-hidden="true">
+        <span>{{ 'price_history_col_date' | translatePipe }}</span>
+        <span>{{ 'price_history_col_old' | translatePipe }}</span>
+        <span>{{ 'price_history_col_new' | translatePipe }}</span>
+        <span>{{ 'price_history_col_change' | translatePipe }}</span>
+        <span>{{ 'price_history_col_source' | translatePipe }}</span>
+      </div>
+      @for (row of group.rows; track row.at + ':' + $index) {
+        <div class="price-history__row" data-testid="price-history-row">
+          <span dir="ltr">{{ row.at | date: 'd.M.yy' }}</span>
+          <span dir="ltr">{{ row.prevPrice !== undefined ? (row.prevPrice | number: '1.2-2') : '—' }}</span>
+          <span dir="ltr">{{ row.price | number: '1.2-2' }}</span>
+          <span dir="ltr" [class.price-history__rise]="isRise_(row)">{{ change_(row) ?? '—' }}</span>
+          <span>
+            @if (row.source === 'invoice') {
+              <a routerLink="/inventory/invoices" class="price-history__source">{{
+                'price_history_source_invoice' | translatePipe
+              }}</a>
+            } @else {
+              {{ 'price_history_source_' + row.source | translatePipe }}
+            }
+          </span>
+        </div>
+      }
+    </section>
+  }
+}

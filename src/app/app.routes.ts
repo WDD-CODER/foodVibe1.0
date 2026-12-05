@@ -95,6 +95,12 @@ export const routes: Routes = [
         canActivate: [authGuard],
       },
       {
+        path: 'price-history/:id',
+        loadComponent: () => import('./pages/inventory/components/price-history/price-history.component').then(m => m.PriceHistoryComponent),
+        resolve: { kitchenDataLoaded: kitchenDataEnsureLoadedResolver },
+        canActivate: [authGuard],
+      },
+      {
         path: 'edit/:id',
         loadComponent: () => import('./pages/inventory/components/product-form/product-form.component').then(m => m.ProductFormComponent),
         resolve: { product: productResolver },

@@ -71,6 +71,7 @@
           [seed]="productForm_.get('buy_price_global_')?.value || 0"
           [baseUnit]="productForm_.get('baseUnit')?.value"
           [viewOnly]="productForm_.disabled"
+          [productId]="curProduct_()?._id ?? null"
           [packs]="formValue_().supplierPacks_ ?? {}"
           (pricesChange)="onSupplierPrices($event)"
           (packsChange)="onSupplierPacks($event)"
