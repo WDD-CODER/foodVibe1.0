@@ -68,7 +68,9 @@ import {
   ImportRowStatus,
   invoiceStateFrom,
   isIsoDate,
-  positiveNumber
+  isVatNetted,
+  positiveNumber,
+  priceToSave
 } from './invoice-import.util'
 
 export type { ImportRowStatus }
@@ -208,6 +210,12 @@ export class ProductImportComponent {
       !!a?.trim() && !!b?.trim() && a.trim().toLowerCase() === b.trim().toLowerCase()
     const threshold =
       this.business_.business_()?.settings?.priceRiseAlertPct ?? BUSINESS_SETTINGS_DEFAULTS.priceRiseAlertPct
+    // Plan 844: VAT comes off the printed price when the invoice says prices include it (not for an exempt dealer).
+    const vatIncluded = this.invoice_()?.header.vatIncluded
+    const vatSettings = this.business_.business_()?.settings
+    const vatRatePct = vatSettings?.vatRatePct ?? BUSINESS_SETTINGS_DEFAULTS.vatRatePct
+    const dealerType = vatSettings?.dealerType === 'patur' ? 'patur' : 'murshe'
+    const vatNetted = isVatNetted(vatIncluded, dealerType)
     return this.rows_().map((row) => {
       const match = this.matchOf_(row, products)
       let status: ImportRowStatus = !match && pendingIds.has(row.id) ? 'matching' : 'new'
@@ -225,6 +233,7 @@ export class ProductImportComponent {
         if (converted === null) unitHeld = true
         else rowPrice = converted
       }
+      if (rowPrice !== null && !unitHeld) rowPrice = priceToSave(rowPrice, vatIncluded, vatRatePct, dealerType)
       if (match) {
         const previous = previousPriceOf(match, supplierKey)
         oldPrice = previous?.price ?? null
@@ -257,6 +266,9 @@ export class ProductImportComponent {
         isBigChange: isBigPriceChange(changePct, threshold),
         hasUnknownPurchaseUnit,
         unitHeld,
+        savePrice: rowPrice,
+        vatNetted: vatNetted && rowPrice !== null,
+        invoiceUnit: match && row.baseUnit !== match.baseUnit ? row.baseUnit : null,
         otherSupplierName,
         targetSupplierId,
         canChoose,
@@ -427,10 +439,15 @@ export class ProductImportComponent {
     this.isSaving_.set(true)
     try {
       const categoryKeys = await this.resolveCategories_()
+      const vatIncluded = this.invoice_()?.header.vatIncluded
+      const vatSettings = this.business_.business_()?.settings
+      const vatRatePct = vatSettings?.vatRatePct ?? BUSINESS_SETTINGS_DEFAULTS.vatRatePct
+      const dealerType = vatSettings?.dealerType === 'patur' ? 'patur' : 'murshe'
       const rows: ApplyRow[] = this.view_().map(({ row, status, match, targetSupplierId }) => ({
         name: match ? match.nameHebrew : row.name.trim(),
         baseUnit: row.baseUnit,
-        price: row.price,
+        // Plan 844: the net price in the row's unit; the server converts the unit and never nets VAT.
+        price: row.price === null ? null : priceToSave(row.price, vatIncluded, vatRatePct, dealerType),
         category: status === 'new' ? (categoryKeys.get(row.category) ?? null) : null,
         purchaseUnit: status === 'new' && row.purchaseUnit.trim() ? row.purchaseUnit.trim() : null,
         purchaseQty: status === 'new' ? row.purchaseQty : null,
@@ -501,7 +518,7 @@ export class ProductImportComponent {
         line
           .replace('{name}', item.match?.nameHebrew ?? item.row.name.trim())
           .replace('{from}', formatMoney(item.oldPrice ?? 0))
-          .replace('{to}', formatMoney(item.row.price ?? 0))
+          .replace('{to}', formatMoney(item.savePrice ?? 0))
           .replace('{pct}', changeText(item.changePct ?? 0))
       )
       .join('\n')
@@ -590,6 +607,11 @@ export class ProductImportComponent {
       .translate('import_price_was_at')
       .replace('{price}', formatMoney(price))
       .replace('{name}', name)
+  }
+
+  /** «בחשבונית: {unit}» for a row the invoice priced in another unit than the product's. */
+  protected invoiceUnitText(unit: string): string {
+    return this.translation_.translate('import_invoice_unit_note').replace('{unit}', this.translation_.translate(unit))
   }
 
   protected choiceText(key: 'import_update_supplier_price' | 'import_add_as_new_supplier', name: string): string {
