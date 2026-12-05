@@ -1,0 +1,112 @@
+# Orchestrator run pilot-w3
+
+Run branch: `orch/pilot-w3` (from `origin/main` at d0d32ae) · started 2026-12-05T08:46:25.135Z · finished 2026-12-05T11:18:07.544Z
+Result: 1 merged, 3 parked, skipped or left out, 4 in the run (counted from git and status.json).
+`main` untouched: yes — origin/main is d0d32ae.
+Stopped: final gate failed: pnpm run test:ci — TOTAL: 2 FAILED, 4518 SUCCESS — no plan in this run changed the failing files — may be this machine (try the same command on the run's base commit)
+
+## Stops
+
+- attempt 1 · 2026-12-05T11:18:04.280Z · final gate failed: pnpm run test:ci — TOTAL: 2 FAILED, 4518 SUCCESS — no plan in this run changed the failing files — may be this machine (try the same command on the run's base commit)
+
+Final gate: failed: pnpm run test:ci (attempt 1)
+Failing: TOTAL: 2 FAILED, 4518 SUCCESS
+Final gate note: no plan in this run changed the failing files — may be this machine (try the same command on the run's base commit)
+
+## Decided without you
+
+3 decision(s) the run made itself. Read them before `merge it`; each says how to undo it.
+
+### Scope (1)
+
+- plan 858 · advisor · scope: ask 858-1 ("May plan 858 add one line under ### helpers and one under ### list-page in docs/brain/component-families.md?") answered: approved: docs/brain/component-families.md
+  - why: scope: 1 path(s) inside the repo, none sensitive (1 of 5 for this plan)
+  - undo: before merge it: on the run branch, git checkout origin/main -- docs/brain/component-families.md (drops the plan's change to that file), commit, push
+
+### Written a different way (2)
+
+- plan 858 · plan file copied: plans/858-par-levels-with-recipe-batch-and-shelf-life.plan.md was on main but not on orch/pilot-w3: the run copied it there (one commit) instead of asking
+  - why: the plan was saved after the run branch was cut
+  - undo: nothing to undo: the same file as on main
+- plan 866 · plan file copied: plans/866-delivery-commission-in-dish-profit.plan.md was on main but not on orch/pilot-w3: the run copied it there (one commit) instead of asking
+  - why: the plan was saved after the run branch was cut
+  - undo: nothing to undo: the same file as on main
+
+## Plans
+
+| Plan | State | Rounds | Builder tier | Merge | Why |
+| --- | --- | --- | --- | --- | --- |
+| 858 Par levels: how much must be on the shelf each day, what is missing, and how much to make (with batch size and shelf life) | parked | 0 | build |  | worktree: merging origin/orch/pilot-w3 into feat/858-par-levels-with-recipe conflicts: public/assets/data/dictionary.json |
+| 865  | skipped | 0 |  |  | shares files with parked 858 |
+| 866 Delivery-platform commission (Wolt, 10bis) in the profit of a menu dish | merged | 0 | build | 204ba20 |  |
+| 868  | skipped | 0 |  |  | shares files with parked 858 |
+
+## Scorecard
+
+- Wall: 140.1 min · gate passes: 1 · asks raised mid-run: 1
+- Minutes per state (summed over plans): asking 105.8 · building 70.5 · gate 36 · merging 21.6 · queued 5.1 · parked 1.4 · checking 0.5
+- Checks left out (cached, skipped, not run, same tree): 0, about 0 min saved
+
+## App errors since the run started
+
+Command (from the main folder): `node scripts/log-query.mjs --since=2026-12-05T08:46:25.135Z --level=error`
+Exit code: 0
+
+```text
+no entries
+```
+
+## Decisions
+
+triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-ups: 0
+
+### Not triaged
+
+- D1 · 858 · none · behaviour: the «לשימוש עד» date counts from the next date that falls on the chosen weekday (today on «כל הימים»), so the human check holds — reverse: always count from today
+- D2 · 858 · none · behaviour: the «חזרה ליעד של כל הימים» button is hidden from staff (their boxes stay disabled with the hint), because one button cannot carry both the disabled hint and its own tooltip — reverse: show it disabled
+- D3 · 858 · none · behaviour: I added the dictionary key par_retry «נסו שוב», which is not in the plan's key list — reverse: reuse the existing 'retry' key
+- D4 · 866 · none · behaviour: the "נמכר דרך" label is a plain <label> next to the select, with no new CSS class, because the plan forbids scss changes — reverse: add a class and style in a follow-up plan
+- D5 · 866 · none · behaviour: saveWhy_ in the settings tab now uses differs(), so a change to only a commission, month target or dealer type no longer says "nothing to save" — reverse: restore the old fields-only check in saveWhy_
+
+## Run notes
+
+- 858: decided without the Human: plan file copied: plans/858-par-levels-with-recipe-batch-and-shelf-life.plan.md was on main but not on orch/pilot-w3: the run copied it there (one commit) instead of asking
+- 858: the folder foodVibe1.0-orch-pilot-w3-858 was installed (root, scripts, server)
+- 858: builder left undone (round 0): Clean kit-checks: the two component-families.md registry lines need a scope extension; Clean kit-checks: the reuse-undeclared and style-duplicate-block findings remain and I did not work out how to clear them; docs/brain/inventory.md: the file is generated by scripts/inventory.mjs and a rerun produc
+- 858: parked: nothing to save (nothing uncommitted)
+- 858: ask 858-1 (scope, the Human or the advisor answers): May plan 858 add one line under ### helpers and one under ### list-page in docs/brain/component-families.md?
+- 858: decided without the Human: advisor · scope: ask 858-1 ("May plan 858 add one line under ### helpers and one under ### list-page in docs/brain/component-families.md?") answered: approved: docs/brain/component-families.md
+- 866: decided without the Human: plan file copied: plans/866-delivery-commission-in-dish-profit.plan.md was on main but not on orch/pilot-w3: the run copied it there (one commit) instead of asking
+- 866: the folder foodVibe1.0-orch-pilot-w3-866 was installed (root, scripts, server)
+- 866: builder left undone (round 0): [ui] 866-1: written, not run
+- 866: the folder foodVibe1.0-orch-merge-pilot-w3 was installed (root, scripts, server)
+- 858: ask 858-1 answered by the advisor: approved: docs/brain/component-families.md
+- 858: scope of plan 858 extended on orch/pilot-w3 by the answer to 858-1: docs/brain/component-families.md
+
+## Models per agent
+
+- 866 builder: sonnet
+- 866 reviewer: sonnet
+
+## What only the Human can do
+
+### The plans' [human] items (no UI check ran)
+
+1. 866 Delivery-platform commission (Wolt, 10bis) in the profit of a menu dish: Card — enter the commissions: in Settings, on the business tab, under "עמלות פלטפורמות משלוח" type 25 in the Wolt box and 28 in the 10bis box and press Save; the green message "settings_saved" text appears, and after a page reload both boxes still show 25 and 28.
+2. 866 Delivery-platform commission (Wolt, 10bis) in the profit of a menu dish: Card — profit as sold on a platform: on `/restaurant-menu` the control "נמכר דרך" offers "במסעדה", "Wolt" and "10bis"; pick "Wolt" and the profit and profit-percent columns drop for every dish; hover a profit and the tooltip says the commission amount and "מחיר בפלטפורמה לשמירת הרווח" with a price higher than the dish's menu price; pick "במסעדה" and the numbers return to what they were.
+3. 866 Delivery-platform commission (Wolt, 10bis) in the profit of a menu dish: Card — nothing set, nothing shown: with both commissions at 0 the "נמכר דרך" control does not appear on the menu page.
+4. 866 Delivery-platform commission (Wolt, 10bis) in the profit of a menu dish: a page with an explained control · hover the profit cell with the mouse, then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it
+
+- Decide on 858: worktree: merging origin/orch/pilot-w3 into feat/858-par-levels-with-recipe conflicts: public/assets/data/dictionary.json
+- Decide on 865: shares files with parked 858
+- Decide on 868: shares files with parked 858
+- Review and merge the run branch (PowerShell, one line each):
+
+```powershell
+git fetch origin
+gh pr create --base main --head orch/pilot-w3 --title "Orchestrator run pilot-w3" --body-file .claude\orchestrator-runs\pilot-w3.md
+```
+
+Context added by learning: 3.8k chars across 6 roles
+
+Trend (last 3 runs): ✗ per plan 0 → 0 → - · fix rounds per plan 0.25 → 0 → 0 · parked 0 → 1 → 1

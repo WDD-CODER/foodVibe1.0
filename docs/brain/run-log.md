@@ -2,11 +2,10 @@
 
 One row per orchestrator run, written by `node scripts/orch-state.mjs finish` from the run's `status.json` — never by hand. `orch-readiness` reads the last three rows (a reason that parked a plan in two of them is asked about before the run starts), and the run report ends with a trend line from them (`node scripts/orch-state.mjs trend`). The `✗` columns of a run are filled by the next `finish`, from `decision-log.md` (a log row belongs to the run whose plan list holds its plan number); the newest run's stay `-` until then. The table keeps the 20 newest rows; older ones are rolled into one `Earlier (N runs): …` line above it.
 
-Earlier (134 runs): plans 324 · merged 294 · parked 26 · fix rounds 136 · escalations 71 · gate fails 52 · ✗ 14 · checker misses 0 — per run: plans 2.42 · parked 0.19 · fix rounds 1.01 · ✗ per plan 0.04
+Earlier (135 runs): plans 325 · merged 295 · parked 26 · fix rounds 136 · escalations 71 · gate fails 52 · ✗ 14 · checker misses 0 — per run: plans 2.41 · parked 0.19 · fix rounds 1.01 · ✗ per plan 0.04
 
 | Date | Run | Plans | Merged | Parked | Parked reasons | Fix rounds | Escalations | Gate fails | Final gate | ✗ | Checker misses | ✗ per plan |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 2026-11-28 | md-img | 773 | 1 | 0 | - | 0 | 0 | 0 | ok | 0 | 0 | 0 |
 | 2026-11-28 | md-lean | 774,775 | 2 | 0 | - | 0 | 0 | 0 | ok | 0 | 0 | 0 |
 | 2026-11-29 | md-editor | 769 | 1 | 0 | - | 1 | 1 | 0 | ok | 0 | 0 | 0 |
 | 2026-11-29 | md-sheet | 777 | 1 | 0 | - | 0 | 0 | 0 | ok | 0 | 0 | 0 |
@@ -25,4 +24,5 @@ Earlier (134 runs): plans 324 · merged 294 · parked 26 · fix rounds 136 · es
 | 2026-12-04 | pilot-1c | 836,837,838,839,840,842 | 6 | 0 | - | 3 | 3 | 1 | ok | 0 | 0 | 0 |
 | 2026-12-04 | pilot-1b | 827,828,829,830,831,832,833,834 | 8 | 0 | - | 4 | 3 | 4 | ok | 0 | 0 | 0 |
 | 2026-12-04 | pilot-auth | 870,871,872,873 | 4 | 0 | - | 1 | 3 | 0 | ok | 0 | 0 | 0 |
-| 2026-12-05 | pilot-w2cat | 843,844,845,846,847,848,849,850,851,852,853,854,855,856 | 0 | 1 | other | 0 | 1 | 1 | - | - | - | - |
+| 2026-12-05 | pilot-w2cat | 843,844,845,846,847,848,849,850,851,852,853,854,855,856 | 0 | 1 | other | 0 | 1 | 1 | - | 0 | 0 | 0 |
+| 2026-12-05 | pilot-w3 | 858,865,866,868 | 1 | 1 | environment | 0 | 0 | 0 | failed | - | - | - |

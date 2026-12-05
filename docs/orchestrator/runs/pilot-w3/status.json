@@ -1,0 +1,411 @@
+{
+  "run": "pilot-w3",
+  "branch": "orch/pilot-w3",
+  "base": "main",
+  "startedAt": "2026-12-05T08:46:25.135Z",
+  "mainShaAtStart": "d0d32ae08607c1a9b64be449470a55bd352456e9",
+  "plans": {
+    "858": {
+      "nnn": "858",
+      "title": "Par levels: how much must be on the shelf each day, what is missing, and how much to make (with batch size and shelf life)",
+      "branch": "feat/858-par-levels-with-recipe",
+      "state": "parked",
+      "round": 0,
+      "tier": "build",
+      "models": {},
+      "humanItems": [
+        "On the QA account open «כמויות יעד ליום», pick the tab «הכנות», choose Friday, type 5 as the target next to one prep that has a yield, press Enter: the row shows «נשמר», and after a reload the Friday chip still shows 5 for that prep while Sunday shows the \"all days\" value.",
+        "On a prep with a yield of 2 kg per batch, target 5 kg, typed on-hand 1 kg: the row says to make 6 kg, «3 אצוות», and with a shelf life of 3 days shows «לשימוש עד <date three days from the chosen day>».",
+        "Tab «מוצרים»: a product with a final stock count shows its counted amount and the count date; a product never counted shows «לא נספר».",
+        "Sign in as a staff member who did not create the items: the numbers show and the target boxes are disabled with the hint «רק הבעלים קובע כמויות יעד».",
+        "the list's page with no items · open the page · a message says the list is empty — here: «כמויות יעד ליום» in a business with no products shows «אין מוצרים להצגה» on the tab «מוצרים».",
+        "the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page — here: «כמויות יעד ליום» with the server stopped while pressing «נסו שוב» after a failed count load shows «לא ניתן לטעון את ספירת המלאי».",
+        "a dialog with an explained control · hover the control · its explanation shows as a tooltip and no explanation text sits on the page — here: the «ימי חיים» column heading explains that it is how many days a made batch keeps.",
+        "any page with a disabled button · hover it, or tap it on a phone · a tooltip says why it cannot be used — here: a target box of a staff member shows «רק הבעלים קובע כמויות יעד».",
+        "any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it — here: on «כמויות יעד ליום», Tab through the weekday chips, the tabs and the target boxes.",
+        "any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it — here: the «ימי חיים» heading and the «חזרה ליעד של כל הימים» button.",
+        "any list or panel while it loads · watch the loader · it sits in the middle of the loading area, not at its edge or in a small box of its own — here: reload «כמויות יעד ליום»."
+      ],
+      "history": [
+        {
+          "at": "2026-12-05T08:49:29.212Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-05T08:49:29.462Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-05T09:19:22.263Z",
+          "state": "parked",
+          "round": 0
+        },
+        {
+          "at": "2026-12-05T09:20:45.029Z",
+          "state": "asking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-05T11:06:32.472Z",
+          "state": "parked",
+          "round": 0
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "858",
+          "title": "Par levels: how much must be on the shelf each day, what is missing, and how much to make (with batch size and shelf life)",
+          "branch": "feat/858-par-levels-with-recipe",
+          "state": "asking",
+          "round": 0,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-05T08:49:29.460Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 21,
+          "reason": "asking 858-1: ESCALATE scope: ESCALATE: scope kit-checks.mjs --base origin/orch/pilot-w3 fails with reuse-registry-missing-piece: docs/brain/component-families.md needs one line under ### helpers (par-level.util.ts) and one under ### list-page (the par-levels page). That file is not in the plan's Read-Write Scope.",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 1792.1,
+              "tokens": {
+                "input": 4651450,
+                "output": 44916
+              },
+              "exit": 0
+            }
+          ],
+          "park": {
+            "at": "2026-12-05T09:20:31.257Z",
+            "reason": "ESCALATE scope: ESCALATE: scope kit-checks.mjs --base origin/orch/pilot-w3 fails with reuse-registry-missing-piece: docs/brain/component-families.md needs one line under ### helpers (par-level.util.ts) and one under ### list-page (the par-levels page). That file is not in the plan's Read-Write Scope."
+          },
+          "parkBranch": "park/pilot-w3-858"
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "reason": "worktree: merging origin/orch/pilot-w3 into feat/858-par-levels-with-recipe conflicts: public/assets/data/dictionary.json",
+      "freeDiskGb": 21.7
+    },
+    "865": {
+      "nnn": "865",
+      "round": 0,
+      "models": {},
+      "state": "skipped",
+      "reason": "shares files with parked 858",
+      "freeDiskGb": 21.7,
+      "history": [
+        {
+          "at": "2026-12-05T11:03:59.440Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-05T11:06:32.973Z",
+          "state": "skipped",
+          "round": 0
+        }
+      ]
+    },
+    "866": {
+      "nnn": "866",
+      "title": "Delivery-platform commission (Wolt, 10bis) in the profit of a menu dish",
+      "branch": "feat/866-delivery-commission-in-dish",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-05T09:23:30.381Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-05T10:40:22.141Z"
+        }
+      },
+      "humanItems": [
+        "Card — enter the commissions: in Settings, on the business tab, under \"עמלות פלטפורמות משלוח\" type 25 in the Wolt box and 28 in the 10bis box and press Save; the green message \"settings_saved\" text appears, and after a page reload both boxes still show 25 and 28.",
+        "Card — profit as sold on a platform: on `/restaurant-menu` the control \"נמכר דרך\" offers \"במסעדה\", \"Wolt\" and \"10bis\"; pick \"Wolt\" and the profit and profit-percent columns drop for every dish; hover a profit and the tooltip says the commission amount and \"מחיר בפלטפורמה לשמירת הרווח\" with a price higher than the dish's menu price; pick \"במסעדה\" and the numbers return to what they were.",
+        "Card — nothing set, nothing shown: with both commissions at 0 the \"נמכר דרך\" control does not appear on the menu page.",
+        "a page with an explained control · hover the profit cell with the mouse, then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it"
+      ],
+      "history": [
+        {
+          "at": "2026-12-05T09:23:30.108Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-05T09:23:30.384Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-05T10:04:08.078Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-05T10:40:08.486Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-05T10:40:22.143Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-05T10:40:37.299Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-05T11:02:13.738Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 18.8,
+      "sha": "204ba20e105369f145e0d2067b33b2497b3484ad",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 2433.3,
+          "tokens": {
+            "input": 4730219,
+            "output": 31062
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 11.6,
+          "tokens": {
+            "input": 49658,
+            "output": 968
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "8a95247503df1ca79f974b64cfdf6e0001a86dc9"
+    },
+    "868": {
+      "nnn": "868",
+      "round": 0,
+      "models": {},
+      "state": "skipped",
+      "reason": "shares files with parked 858",
+      "freeDiskGb": 21.7,
+      "history": [
+        {
+          "at": "2026-12-05T11:04:00.025Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-05T11:06:33.200Z",
+          "state": "skipped",
+          "round": 0
+        }
+      ]
+    }
+  },
+  "notes": [
+    {
+      "at": "2026-12-05T08:46:55.729Z",
+      "plan": "858",
+      "text": "decided without the Human: plan file copied: plans/858-par-levels-with-recipe-batch-and-shelf-life.plan.md was on main but not on orch/pilot-w3: the run copied it there (one commit) instead of asking"
+    },
+    {
+      "at": "2026-12-05T08:49:28.909Z",
+      "plan": "858",
+      "text": "the folder foodVibe1.0-orch-pilot-w3-858 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-05T09:19:21.846Z",
+      "plan": "858",
+      "text": "builder left undone (round 0): Clean kit-checks: the two component-families.md registry lines need a scope extension; Clean kit-checks: the reuse-undeclared and style-duplicate-block findings remain and I did not work out how to clear them; docs/brain/inventory.md: the file is generated by scripts/inventory.mjs and a rerun produc"
+    },
+    {
+      "at": "2026-12-05T09:20:44.781Z",
+      "plan": "858",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-05T09:20:45.347Z",
+      "plan": "858",
+      "text": "ask 858-1 (scope, the Human or the advisor answers): May plan 858 add one line under ### helpers and one under ### list-page in docs/brain/component-families.md?"
+    },
+    {
+      "at": "2026-12-05T09:20:45.862Z",
+      "plan": "858",
+      "text": "decided without the Human: advisor · scope: ask 858-1 (\"May plan 858 add one line under ### helpers and one under ### list-page in docs/brain/component-families.md?\") answered: approved: docs/brain/component-families.md"
+    },
+    {
+      "at": "2026-12-05T09:21:02.712Z",
+      "plan": "866",
+      "text": "decided without the Human: plan file copied: plans/866-delivery-commission-in-dish-profit.plan.md was on main but not on orch/pilot-w3: the run copied it there (one commit) instead of asking"
+    },
+    {
+      "at": "2026-12-05T09:23:29.822Z",
+      "plan": "866",
+      "text": "the folder foodVibe1.0-orch-pilot-w3-866 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-05T10:04:03.861Z",
+      "plan": "866",
+      "text": "builder left undone (round 0): [ui] 866-1: written, not run"
+    },
+    {
+      "at": "2026-12-05T10:40:58.531Z",
+      "plan": "866",
+      "text": "the folder foodVibe1.0-orch-merge-pilot-w3 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-05T11:04:00.257Z",
+      "plan": "858",
+      "text": "ask 858-1 answered by the advisor: approved: docs/brain/component-families.md"
+    },
+    {
+      "at": "2026-12-05T11:04:17.182Z",
+      "plan": "858",
+      "text": "scope of plan 858 extended on orch/pilot-w3 by the answer to 858-1: docs/brain/component-families.md"
+    }
+  ],
+  "attempts": 1,
+  "phase": "stopped",
+  "freeDiskGb": 21.7,
+  "updatedAt": "2026-12-05T11:18:07.549Z",
+  "selfDecided": [
+    {
+      "plan": "858",
+      "kind": "plan file copied",
+      "what": "plans/858-par-levels-with-recipe-batch-and-shelf-life.plan.md was on main but not on orch/pilot-w3: the run copied it there (one commit) instead of asking",
+      "why": "the plan was saved after the run branch was cut",
+      "undo": "nothing to undo: the same file as on main",
+      "at": "2026-12-05T08:46:55.464Z"
+    },
+    {
+      "plan": "858",
+      "kind": "advisor · scope",
+      "what": "ask 858-1 (\"May plan 858 add one line under ### helpers and one under ### list-page in docs/brain/component-families.md?\") answered: approved: docs/brain/component-families.md",
+      "why": "scope: 1 path(s) inside the repo, none sensitive (1 of 5 for this plan)",
+      "undo": "before merge it: on the run branch, git checkout origin/main -- docs/brain/component-families.md (drops the plan's change to that file), commit, push",
+      "at": "2026-12-05T09:20:45.600Z"
+    },
+    {
+      "plan": "866",
+      "kind": "plan file copied",
+      "what": "plans/866-delivery-commission-in-dish-profit.plan.md was on main but not on orch/pilot-w3: the run copied it there (one commit) instead of asking",
+      "why": "the plan was saved after the run branch was cut",
+      "undo": "nothing to undo: the same file as on main",
+      "at": "2026-12-05T09:21:02.419Z"
+    }
+  ],
+  "stopReason": "final gate failed: pnpm run test:ci — TOTAL: 2 FAILED, 4518 SUCCESS — no plan in this run changed the failing files — may be this machine (try the same command on the run's base commit)",
+  "stops": [
+    {
+      "at": "2026-12-05T11:18:04.280Z",
+      "reason": "final gate failed: pnpm run test:ci — TOTAL: 2 FAILED, 4518 SUCCESS — no plan in this run changed the failing files — may be this machine (try the same command on the run's base commit)",
+      "attempt": 1
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "plan": "858",
+      "type": "behaviour",
+      "text": "behaviour: the «לשימוש עד» date counts from the next date that falls on the chosen weekday (today on «כל הימים»), so the human check holds — reverse: always count from today",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D2",
+      "plan": "858",
+      "type": "behaviour",
+      "text": "behaviour: the «חזרה ליעד של כל הימים» button is hidden from staff (their boxes stay disabled with the hint), because one button cannot carry both the disabled hint and its own tooltip — reverse: show it disabled",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D3",
+      "plan": "858",
+      "type": "behaviour",
+      "text": "behaviour: I added the dictionary key par_retry «נסו שוב», which is not in the plan's key list — reverse: reuse the existing 'retry' key",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D4",
+      "plan": "866",
+      "type": "behaviour",
+      "text": "behaviour: the \"נמכר דרך\" label is a plain <label> next to the select, with no new CSS class, because the plan forbids scss changes — reverse: add a class and style in a follow-up plan",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D5",
+      "plan": "866",
+      "type": "behaviour",
+      "text": "behaviour: saveWhy_ in the settings tab now uses differs(), so a change to only a commission, month target or dealer type no longer says \"nothing to save\" — reverse: restore the old fields-only check in saveWhy_",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    }
+  ],
+  "finishedAt": "2026-12-05T11:18:07.544Z",
+  "finalGate": {
+    "ok": false,
+    "command": "pnpm run test:ci",
+    "at": "2026-12-05T11:18:07.549Z",
+    "attempt": 1,
+    "blamed": [],
+    "failing": [
+      "TOTAL: 2 FAILED, 4518 SUCCESS"
+    ],
+    "noPlanFile": true
+  }
+}
