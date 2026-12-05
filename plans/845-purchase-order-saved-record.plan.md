@@ -64,6 +64,7 @@ src/app/pages/menu-intelligence/components/supplier-orders/supplier-orders.compo
 src/app/pages/menu-intelligence/components/supplier-orders/supplier-orders.component.html
 src/app/pages/menu-intelligence/components/supplier-orders/supplier-orders.component.spec.ts
 public/assets/data/dictionary.json
+docs/brain/component-families.md
 ```
 
 ## Read Scope
