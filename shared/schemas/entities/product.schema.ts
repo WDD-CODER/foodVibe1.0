@@ -10,7 +10,12 @@ export const productSchema = z.strictObject({
     supplierId: z.string(),
     price: z.number(),
     addedBy: z.string().optional(),
-    addedAt: z.number().optional()
+    addedAt: z.number().optional(),
+    packSize: z.number().positive().optional(),
+    packUnit: z.string().max(40).optional(),
+    packPrice: z.number().positive().optional(),
+    sku: z.string().max(40).optional(),
+    supplierProductName: z.string().max(80).optional()
   })),
   purchaseOptions: z.array(z.strictObject({
     unitSymbol: z.string(),

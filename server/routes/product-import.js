@@ -10,6 +10,10 @@
  *   -> { created, updated, skipped, skippedRows: [{ name, reason: 'same_price' | 'no_price' | 'invalid' | 'duplicate' }], invoiceId? }
  * A matching product (same normalized name, same business) only gets its price/supplier updated; a new name is created.
  *
+ * Plan 843: a matched row whose unit family differs from the product's base unit and cannot be converted ("unit" against kg)
+ * writes nothing: skippedRows reason 'unit_mismatch', invoice line result 'unit_mismatch'. gram/kg and ml/liter rows are converted
+ * to the product's unit first. An updated source with a packSize gets packPrice = price x packSize (2 decimals) in the same write.
+ *
  * Plan 625: the body may carry `invoice` (header + lines, each line's `row` = index into `rows`; shape:
  * `invoiceApplyInputSchema` in shared/schemas/entities/invoice.schema.ts). A bad header, a line pointing at no row, or a
  * fileId / draftId of another business answers 400 INVALID_INVOICE / UNKNOWN_FILE / UNKNOWN_DRAFT before any write.
@@ -45,6 +49,7 @@ const { learnFromApply, resolveNames } = require('../services/invoice-memory')
 const { getBusiness } = require('../services/business')
 const { createPriceChangeAlerts } = require('../services/notifications')
 const { BUSINESS_SETTINGS_DEFAULTS } = require('../generated/schemas/entities')
+const { priceInProductUnit } = require('../generated/schemas/units/price-unit')
 
 const router = Router()
 
@@ -138,11 +143,16 @@ router.post('/apply', verifyToken, (req, res, next) => {
       if (!key) { outcomes[index] = { result: 'invalid', price: positive(row?.price) }; skippedRows.push({ name, reason: 'invalid' }); continue }
       if (seen.has(key)) { outcomes[index] = { result: 'duplicate', price: positive(row?.price) }; skippedRows.push({ name, reason: 'duplicate' }); continue }
       seen.add(key)
-      const price = positive(row.price)
+      let price = positive(row.price)
 
       const match = byName.get(key)
       if (match) {
         if (price === null) { outcomes[index] = { result: 'no_price', productId: match._id, price }; skippedRows.push({ name, reason: 'no_price' }); continue }
+        // Plan 843: a row in another unit family (carton against kg) never overwrites the stored price; gram/kg and ml/liter convert.
+        const rowUnit = typeof row.baseUnit === 'string' ? row.baseUnit : match.baseUnit
+        const converted = priceInProductUnit(price, rowUnit, match.baseUnit)
+        if (converted === null) { outcomes[index] = { result: 'unit_mismatch', productId: match._id, price }; skippedRows.push({ name, reason: 'unit_mismatch' }); continue }
+        price = converted
         const sources = Array.isArray(match.sources) ? match.sources.map(source => ({ ...source })) : []
         const rowSupplierKey = targetOf(row) ?? sourceKey
         const current = sources.find(source => source.supplierId === rowSupplierKey)
@@ -150,6 +160,7 @@ router.post('/apply', verifyToken, (req, res, next) => {
         if (current && current.price === price) { outcomes[index] = { result: 'same_price', productId: match._id, price }; skippedRows.push({ name, reason: 'same_price' }); continue }
         if (current) {
           current.price = price
+          if (positive(current.packSize) !== null) current.packPrice = Math.round(price * current.packSize * 100) / 100
         } else {
           sources.push({ supplierId: rowSupplierKey, price, addedBy: userId, addedAt: now })
         }

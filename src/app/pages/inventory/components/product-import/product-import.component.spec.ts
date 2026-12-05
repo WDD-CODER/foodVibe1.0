@@ -426,7 +426,7 @@ describe('ProductImportComponent', () => {
     })
 
     it('a product priced by the invoice supplier itself shows no choice', async () => {
-      await setup(of({ rows: [row('שמן', 25)], truncated: false }))
+      await setup(of({ rows: [{ ...row('שמן', 25), baseUnit: 'liter' }], truncated: false }))
       fixture.componentInstance['supplierId_'].set('supB')
       await pasteAndParse()
       expect(byId('import-change')?.textContent?.trim()).toBe('+25.0%')
@@ -434,7 +434,7 @@ describe('ProductImportComponent', () => {
     })
 
     it('compares with the lowest of two other suppliers and names it', async () => {
-      await setup(of({ rows: [row('חלב', 121)], truncated: false }))
+      await setup(of({ rows: [{ ...row('חלב', 121), baseUnit: 'liter' }], truncated: false }))
       fixture.componentInstance['supplierId_'].set('supE')
       await pasteAndParse()
       expect(byId('import-change')?.textContent?.trim()).toBe('+10.0%')

@@ -22,6 +22,16 @@ export interface ProductSource {
   price: number
   addedBy?: string
   addedAt?: number
+  /** Plan 843: base units in one pack at this supplier. */
+  packSize?: number
+  /** The supplier's pack name (sack, carton). */
+  packUnit?: string
+  /** Price of one pack. */
+  packPrice?: number
+  /** The supplier's own code for the product. */
+  sku?: string
+  /** The supplier's own name for the product. */
+  supplierProductName?: string
 }
 
 export interface Product {

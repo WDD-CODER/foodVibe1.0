@@ -70,7 +70,10 @@ import { SupplierPricesComponent } from './supplier-prices/supplier-prices.compo
 import {
   buildSources,
   cheapestPrice,
+  packNeedsName,
+  packsFromProduct,
   pricesFromProduct,
+  type SupplierPacks,
   type SupplierPrices
 } from './supplier-prices/supplier-prices.util'
 import { ProductNameSuggestionsComponent } from '../product-name-suggestions/product-name-suggestions.component'
@@ -96,6 +99,7 @@ interface ProductFormValue {
   categories?: string[]
   supplierIds_?: string[]
   supplierPrices_?: SupplierPrices
+  supplierPacks_?: SupplierPacks
   [key: string]: unknown
 }
 
@@ -381,6 +385,14 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
       categories: [[]],
       supplierIds_: [[]],
       supplierPrices_: [{}],
+      // Plan 843: a pack size without a pack name blocks the save.
+      supplierPacks_: [
+        {} as SupplierPacks,
+        [
+          (c: AbstractControl) =>
+            Object.values((c.value ?? {}) as SupplierPacks).some((p) => packNeedsName(p)) ? { packName: true } : null
+        ]
+      ],
       minStockLevel: [0, [Validators.min(0)]],
       expiryDaysDefault: [0, [Validators.min(0)]],
       yieldFactor: [1, [Validators.required, Validators.min(0)]],
@@ -651,6 +663,11 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
     this.productForm_.get('supplierPrices_')?.markAsDirty()
   }
 
+  protected onSupplierPacks(packs: SupplierPacks): void {
+    this.productForm_.patchValue({ supplierPacks_: packs })
+    this.productForm_.get('supplierPacks_')?.markAsDirty()
+  }
+
   protected selectedSupplierIds_(): string[] {
     return (this.productForm_.get('supplierIds_')?.value || []) as string[]
   }
@@ -692,6 +709,7 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
       categories: [...((raw?.categories ?? []) as string[])].sort(),
       supplierIds_: [...(raw?.supplierIds_ ?? [])].sort(),
       supplierPrices_: raw?.supplierPrices_ ?? {},
+      supplierPacks_: raw?.supplierPacks_ ?? {},
       minStockLevel: Number(raw?.minStockLevel),
       expiryDaysDefault: Number(raw?.expiryDaysDefault),
       yieldFactor: Number(raw?.yieldFactor),
@@ -875,6 +893,7 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
       categories: withDairy,
       supplierIds_: getSupplierIds(data),
       supplierPrices_: pricesFromProduct(data),
+      supplierPacks_: packsFromProduct(data),
       minStockLevel: data.minStockLevel ?? 0,
       expiryDaysDefault: data.expiryDaysDefault ?? 0,
       yieldFactor: data.yieldFactor,
