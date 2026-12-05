@@ -307,6 +307,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Plan 749: the monthly plan page feeds it the month as typed (`liveMonthOf`, unsaved values included); each «חלקי» tag and the badge carry what is missing as a hover hint.
 - Plan 759: once any actual is typed, `monthFigures` fills each empty actual (each fixed line on its own) from its forecast and lists those figures in the actual column's `fromForecast`; the table fades them (`.mf__money--forecast`, the placeholder colour) and explains with `[appTooltip]`. «חלקי» stays only for an input with neither number; the badge counts typed actuals.
 - When: any month or dish screen that shows plan against actual money; never rebuild the table.
+- Plan 868: the close bar `app-month-close-bar` (`src/app/pages/monthly-plan/components/month-close-bar/`) closes and reopens a month and lists its history; reuse it, never a second close button.
 - Known copies: none.
 
 ### menu-dish-cost — the cost of a standing-menu dish
@@ -493,6 +494,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Use: `src/app/core/utils/` (one file per topic, each with a spec); money / quantity / percent rounding and
   formatting only from `src/app/core/engine/rounding.ts`; Hebrew-insensitive matching: `normalizeHebrew` in
   `src/app/core/utils/recipe-match.util.ts`. Import through `@utils/*` (and pipes through `@pipes/*`).
+- the frozen dish costs (plan 868): `buildFrozenDishes` in `src/app/pages/monthly-plan/month-close.util.ts`, pure, reads cost only through `MenuDishCostService.costOf`; the month's invoice sum: `server/services/month-purchases.js` (`monthPurchases`), the one place that adds invoices up for a month.
 - the event copy rule (plan 832): `event-copy.util.ts` in `src/app/core/utils/` (`buildEventCopy`, `buildTemplateFromEvent`, `buildEventFromTemplate`, `OCCURRENCE_FIELDS`), pure and spec-covered; the one place that decides what a duplicate or a template keeps and what it resets — a later per-occasion field (payments, event time) is added to `OCCURRENCE_FIELDS`, and its spec fails until it is.
 - the menu import helpers (plan 841): `menu-import.util.ts` (pure: dish cleaning on the client, name match against existing recipes, draft-to-recipe mapping, gap counts) in `src/app/pages/recipe-book/components/menu-import/`, wrapping `findIngredientMatch` and `isUnitRecognised`.
 - Pack helpers (reconcilePack, packsFromProduct) and Order-line pack rounding (priceAtSupplier) (plan 843): `packsFromProduct`, `reconcilePack`, `packNeedsName` and the `SupplierPack` types beside `buildSources` in `src/app/pages/inventory/components/product-form/supplier-prices/supplier-prices.util.ts`; `priceAtSupplier` in `supplier-orders.util.ts` rounds a card line to whole packs from them.
