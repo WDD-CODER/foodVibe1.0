@@ -33,6 +33,17 @@ import {
   type SupplierOrderCard
 } from 'src/app/core/utils/supplier-orders.util'
 import { PRICE_CHOICE_FROM, type MenuEvent } from '@models/menu-event.model'
+import type { PurchaseOrder } from '@models/purchase-order.model'
+import {
+  buildUpdateMessage,
+  changeText,
+  diffOrderLines,
+  formatSentAt,
+  orderFromCard,
+  orderLinesFromCard,
+  snapshotLine,
+  type OrderChange
+} from 'src/app/core/utils/purchase-orders.util'
 import type { Product } from '@models/product.model'
 import { ShoppingTripComponent } from '../shopping-trip/shopping-trip.component'
 import { SupplierPickerComponent } from 'src/app/shared/supplier-picker/supplier-picker.component'
@@ -42,9 +53,11 @@ import { UserMsgService } from '@services/user-msg.service'
 import { BusinessService } from '@services/business.service'
 import { UserService } from '@services/user.service'
 import { MenuEventDataService } from '@services/menu-event-data.service'
+import { PurchaseOrderDataService } from '@services/purchase-order-data.service'
 import { PermissionService } from '@services/permission.service'
 import { useSavingState } from 'src/app/core/utils/saving-state.util'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 
 /**
  * "הזמנות לספקים" (plan 435) — one order card per supplier for a menu, ready to copy or to send to the
@@ -60,6 +73,7 @@ import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.direct
     PartialCostBadgeComponent,
     ModalShellComponent,
     DisabledWhyDirective,
+    TooltipDirective,
     SupplierPickerComponent,
     ShoppingTripComponent
   ],
@@ -76,6 +90,7 @@ export class SupplierOrdersComponent {
   private readonly businessService_ = inject(BusinessService)
   private readonly userService_ = inject(UserService)
   private readonly menuEventData_ = inject(MenuEventDataService)
+  private readonly orderData_ = inject(PurchaseOrderDataService)
   private readonly permission_ = inject(PermissionService)
   private readonly saving = useSavingState()
 
@@ -127,6 +142,35 @@ export class SupplierOrdersComponent {
       return unpriced.filter((m) => !!m.productId && ids.has(m.productId))
     })
   })
+  /** Plan 845: the open (draft or sent) saved order of each supplier of this event; empty while the event is not saved or the read failed. */
+  private readonly savedOrders_ = computed(() => {
+    const id = this.stored_()?._id
+    const bySupplier = new Map<string, PurchaseOrder>()
+    if (!id || this.orderData_.loadFailed_()) return bySupplier
+    for (const o of this.orderData_.ordersForEvent(id)) {
+      if (o.status === 'draft' || o.status === 'sent') bySupplier.set(o.supplierId, o)
+    }
+    return bySupplier
+  })
+  /** Per card: its saved order and, for a sent one, what changed since (quantities only). */
+  protected readonly cardOrders_ = computed(() =>
+    this.orders_().cards.map((card) => {
+      const order = (card.supplierId && this.savedOrders_().get(card.supplierId)) || null
+      const changes: OrderChange[] =
+        order?.status === 'sent'
+          ? diffOrderLines(
+              order.sentLines ?? [],
+              card.lines.filter((l) => l.buyQty > 0)
+            )
+          : []
+      return { order, changes, changeLines: changes.map((c) => changeText(c, this.t_)) }
+    })
+  )
+  /** Sent orders whose supplier the event no longer needs anything from. */
+  protected readonly staleOrders_ = computed(() => {
+    const live = new Set(this.orders_().cards.map((c) => c.supplierId))
+    return [...this.savedOrders_().values()].filter((o) => o.status === 'sent' && !live.has(o.supplierId))
+  })
   protected readonly empty_ = computed(() => this.plan_().rawLines.length === 0)
   private readonly header_ = computed<OrderHeader>(() => {
     const event = this.event()
@@ -138,6 +182,8 @@ export class SupplierOrdersComponent {
   })
 
   constructor() {
+    // The saved orders are read when the dialog opens; a failed read leaves the cards as before.
+    void this.orderData_.ensureLoaded()
     effect(() => {
       const el = this.manualEl_()?.nativeElement
       if (!el) return
@@ -250,24 +296,120 @@ export class SupplierOrdersComponent {
     await this.copy(buildAllOrdersMessage(this.header_(), this.orders_().cards, this.t_))
   }
 
-  /** WhatsApp number → wa.me chat; no number → share sheet; no share → copy; bad number → copy and say so. */
   protected async send(card: SupplierOrderCard): Promise<void> {
-    const message = buildOrderMessage(this.header_(), card, this.t_)
+    await this.deliver(card, buildOrderMessage(this.header_(), card, this.t_))
+  }
+
+  /** Sends the supplier what changed, with the full current order. */
+  protected async sendUpdate(card: SupplierOrderCard, changes: OrderChange[]): Promise<void> {
+    await this.deliver(card, buildUpdateMessage(this.header_(), card, changes, this.t_))
+  }
+
+  protected sentAtText(order: PurchaseOrder): string {
+    return this.t_('purchase_order_sent_at').replace('{date}', formatSentAt(order.sentAt ?? order.updatedAt))
+  }
+
+  protected noLongerNeededText(order: PurchaseOrder): string {
+    return this.t_('purchase_order_no_longer_needed').replace('{supplier}', order.supplierName)
+  }
+
+  /** Saves the card as a draft order (or brings the open one up to the card). */
+  protected async saveAsOrder(card: SupplierOrderCard): Promise<void> {
+    if (this.isSaving_()) return
+    const order = await this.persist(card)
+    if (order) this.userMsg_.onSetSuccessMsg(this.t_('purchase_order_saved'))
+  }
+
+  /** «סימון כנשלחה»: the chef sent it outside the app (a copy). */
+  protected async markAsSent(card: SupplierOrderCard, order: PurchaseOrder): Promise<void> {
+    if (this.isSaving_()) return
+    await this.markSent(order, card, undefined)
+  }
+
+  /** The saved event this dialog belongs to; null while it is not saved (nothing can be saved as an order then). */
+  private orderEvent_(): { _id: string; eventDate?: string } | null {
+    const stored = this.stored_()
+    return stored?._id ? { _id: stored._id, eventDate: this.event().eventDate } : null
+  }
+
+  /** Creates the card's order, or brings the open one up to the card as it is now. Null (and a message) on failure. */
+  private async persist(card: SupplierOrderCard): Promise<PurchaseOrder | null> {
+    const event = this.orderEvent_()
+    if (!event || !card.supplierId) return null
+    const withPrices = this.canMove_()
+    const existing = this.savedOrders_().get(card.supplierId) ?? null
+    const fresh = orderFromCard(card, event, withPrices)
+    try {
+      return await this.saving.withSaving(() =>
+        existing
+          ? this.orderData_.updateOrder({
+              ...existing,
+              supplierName: fresh.supplierName,
+              lines: fresh.lines,
+              ...(withPrices ? { expectedTotal: fresh.expectedTotal } : {})
+            })
+          : this.orderData_.addOrder(fresh)
+      )
+    } catch {
+      this.userMsg_.onSetErrorMsg(this.t_('save_failed'))
+      return null
+    }
+  }
+
+  /** Marks the order sent with the lines of the card as they are now. */
+  private async markSent(order: PurchaseOrder, card: SupplierOrderCard, via: PurchaseOrder['sentVia']): Promise<void> {
+    try {
+      const { sentVia: _previous, ...rest } = order
+      await this.saving.withSaving(() =>
+        this.orderData_.updateOrder({
+          ...rest,
+          status: 'sent',
+          sentAt: Date.now(),
+          ...(via ? { sentVia: via } : {}),
+          sentLines: orderLinesFromCard(card, false).map(snapshotLine),
+          sendCount: order.sendCount + 1
+        })
+      )
+    } catch {
+      this.userMsg_.onSetErrorMsg(this.t_('save_failed'))
+    }
+  }
+
+  /**
+   * Plan 845: a saved event's order is saved first (a failed save sends nothing), then sent, then marked sent when it went
+   * out by WhatsApp or the share sheet. A copy never marks it sent. An unsaved event sends as before, with nothing saved.
+   */
+  private async deliver(card: SupplierOrderCard, message: string): Promise<void> {
+    if (this.isSaving_()) return
+    const order = await this.persist(card)
+    if (this.orderEvent_() && card.supplierId && !order) return
+    const via = await this.dispatch(card, message)
+    if (order && via) await this.markSent(order, card, via)
+  }
+
+  /** WhatsApp number → wa.me chat; no number → share sheet; no share → copy; bad number → copy and say so. */
+  private async dispatch(card: SupplierOrderCard, message: string): Promise<'whatsapp' | 'share' | null> {
     const phone = toWhatsAppPhone(card.phone)
     if (phone) {
       window.open(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`, '_blank', 'noopener')
-    } else if (card.phone) {
+      return 'whatsapp'
+    }
+    if (card.phone) {
       await this.copy(message, 'supplier_orders_invalid_phone', true)
-    } else if (typeof navigator.share === 'function') {
+      return null
+    }
+    if (typeof navigator.share === 'function') {
       try {
         await navigator.share({ text: message })
+        return 'share'
       } catch (err) {
         // The chef closing the share sheet is not an error.
         if ((err as DOMException | undefined)?.name !== 'AbortError') await this.copy(message)
+        return null
       }
-    } else {
-      await this.copy(message)
     }
+    await this.copy(message)
+    return null
   }
 
   private async copy(text: string, msgKey = 'supplier_orders_copied', warn = false): Promise<void> {

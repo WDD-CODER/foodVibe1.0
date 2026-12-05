@@ -15,6 +15,8 @@ import { BusinessService } from '@services/business.service'
 import { UserService } from '@services/user.service'
 import { ProductDataService } from '@services/product-data.service'
 import { MenuEventDataService } from '@services/menu-event-data.service'
+import { PurchaseOrderDataService } from '@services/purchase-order-data.service'
+import type { NewPurchaseOrder, PurchaseOrder } from '@models/purchase-order.model'
 import { PermissionService } from '@services/permission.service'
 import type { MenuEvent } from '@models/menu-event.model'
 import type { Product } from '@models/product.model'
@@ -30,6 +32,7 @@ const TEXTS: Record<string, string> = {
   order_msg_thanks: 'תודה!',
   unit_short_unit: "יח'",
   kg: 'ק"ג',
+  purchase_order_change_qty: '{name}: מ-{from} ל-{to}',
   supplier_orders_copied: 'הועתק – הדבק ב-WhatsApp',
   supplier_orders_invalid_phone: 'מספר לא תקין – הועתק להדבקה'
 }
@@ -45,6 +48,9 @@ describe('SupplierOrdersComponent', () => {
   let storedEvents: MenuEvent[]
   let updateMenuEvent: jasmine.Spy
   let isOwner: boolean
+  let savedOrders: ReturnType<typeof signal<PurchaseOrder[]>>
+  let addOrder: jasmine.Spy
+  let updateOrder: jasmine.Spy
   let extraProducts: Product[]
   const sharePrev = Object.getOwnPropertyDescriptor(Navigator.prototype, 'share')
 
@@ -77,6 +83,16 @@ describe('SupplierOrdersComponent', () => {
         { provide: TranslationService, useValue: translation },
         { provide: ProductDataService, useValue: { updateProduct: () => Promise.resolve() } },
         { provide: MenuEventDataService, useValue: { allMenuEvents_: signal(storedEvents), updateMenuEvent } },
+        {
+          provide: PurchaseOrderDataService,
+          useValue: {
+            ensureLoaded: () => Promise.resolve(),
+            loadFailed_: signal(false),
+            ordersForEvent: (id: string) => savedOrders().filter((o) => o.eventIds.includes(id)),
+            addOrder,
+            updateOrder
+          }
+        },
         { provide: PermissionService, useValue: { can: () => isOwner } },
         { provide: UserMsgService, useValue: userMsg },
         { provide: BusinessService, useValue: { business_: signal({ name: 'מטבח בדיקה' }) } },
@@ -96,6 +112,24 @@ describe('SupplierOrdersComponent', () => {
 
   beforeEach(() => {
     storedEvents = []
+    savedOrders = signal<PurchaseOrder[]>([])
+    addOrder = jasmine.createSpy('addOrder').and.callFake((o: NewPurchaseOrder) => {
+      const saved = {
+        ...o,
+        _id: 'o1',
+        schemaVersion: 2,
+        businessId: 'b',
+        createdBy: 'u',
+        createdAt: 1,
+        updatedAt: 1
+      } as PurchaseOrder
+      savedOrders.update((l) => [...l, saved])
+      return Promise.resolve(saved)
+    })
+    updateOrder = jasmine.createSpy('updateOrder').and.callFake((o: PurchaseOrder) => {
+      savedOrders.update((l) => l.map((x) => (x._id === o._id ? o : x)))
+      return Promise.resolve(o)
+    })
     isOwner = true
     extraProducts = []
     updateMenuEvent = jasmine.createSpy('updateMenuEvent').and.callFake((e: MenuEvent) => Promise.resolve(e))
@@ -115,6 +149,152 @@ describe('SupplierOrdersComponent', () => {
   afterEach(() => {
     if (sharePrev) Object.defineProperty(Navigator.prototype, 'share', sharePrev)
     delete (navigator as unknown as Record<string, unknown>)['share']
+  })
+
+  describe('saved orders (plan 845)', () => {
+    const saveBtn = (): HTMLButtonElement =>
+      Array.from<HTMLButtonElement>(fixture.nativeElement.querySelectorAll('.so-actions button')).find((b) =>
+        (b.textContent ?? '').includes('purchase_order_save')
+      ) as HTMLButtonElement
+    const text = (): string => (fixture.nativeElement as HTMLElement).textContent ?? ''
+    const createSaved = (): void => {
+      storedEvents = [makeEvent([])]
+      create()
+    }
+    /** An order already sent for the veg supplier, with the lines it was sent with. */
+    const sentOrder = (qtyFactor: number, over: Partial<PurchaseOrder> = {}): PurchaseOrder => {
+      const card = component['orders_']().cards[0]
+      return {
+        _id: 'o9',
+        schemaVersion: 2,
+        businessId: 'b',
+        createdBy: 'u',
+        createdAt: 1,
+        updatedAt: 1,
+        supplierId: card.supplierId as string,
+        supplierName: card.name,
+        eventIds: [makeEvent([])._id as string],
+        source: 'event',
+        status: 'sent',
+        lines: card.lines.map((l) => ({ productId: l.productId, name: l.name, unit: l.unit, buyQty: l.buyQty })),
+        sentAt: 1_700_000_000_000,
+        sentLines: card.lines.map((l) => ({
+          productId: l.productId,
+          name: l.name,
+          unit: l.unit,
+          buyQty: l.buyQty * qtyFactor
+        })),
+        sendCount: 1,
+        ...over
+      }
+    }
+
+    it('save as draft creates the order and shows the draft chip', async () => {
+      createSaved()
+      saveBtn().click()
+      await fixture.whenStable()
+      fixture.detectChanges()
+      expect(addOrder).toHaveBeenCalledTimes(1)
+      const body = addOrder.calls.mostRecent().args[0] as NewPurchaseOrder
+      expect(body).toEqual(
+        jasmine.objectContaining({ supplierId: veg()._id, status: 'draft', sendCount: 0, source: 'event' })
+      )
+      expect(userMsg.onSetSuccessMsg).toHaveBeenCalledWith('purchase_order_saved')
+      expect(text()).toContain('purchase_order_status_draft')
+    })
+
+    it('a second save updates the open order instead of creating another', async () => {
+      createSaved()
+      saveBtn().click()
+      await fixture.whenStable()
+      fixture.detectChanges()
+      saveBtn().click()
+      await fixture.whenStable()
+      expect(addOrder).toHaveBeenCalledTimes(1)
+      expect(updateOrder).toHaveBeenCalledTimes(1)
+    })
+
+    it('send saves, opens WhatsApp, then marks the order sent with the snapshot', async () => {
+      createSaved()
+      const card = component['orders_']().cards[0]
+      await component['send'](card)
+      expect(addOrder).toHaveBeenCalledTimes(1)
+      expect(openSpy).toHaveBeenCalledTimes(1)
+      const sent = updateOrder.calls.mostRecent().args[0] as PurchaseOrder
+      expect(sent).toEqual(jasmine.objectContaining({ status: 'sent', sentVia: 'whatsapp', sendCount: 1 }))
+      expect(sent.sentAt).toEqual(jasmine.any(Number))
+      expect(sent.sentLines?.length).toBe(card.lines.length)
+      expect(sent.sentLines?.[0]).not.toEqual(jasmine.objectContaining({ expectedPrice: jasmine.anything() }))
+    })
+
+    it('a copy does not mark the order sent and the card offers the manual mark', async () => {
+      suppliers[1] = { ...veg(), phone: '' }
+      createSaved()
+      await component['send'](component['orders_']().cards[0])
+      fixture.detectChanges()
+      expect(addOrder).toHaveBeenCalledTimes(1)
+      expect(updateOrder).not.toHaveBeenCalled()
+      expect(text()).toContain('purchase_order_mark_sent')
+      const mark = Array.from<HTMLButtonElement>(fixture.nativeElement.querySelectorAll('.so-actions button')).find(
+        (b) => (b.textContent ?? '').includes('purchase_order_mark_sent')
+      ) as HTMLButtonElement
+      mark.click()
+      await fixture.whenStable()
+      const sent = updateOrder.calls.mostRecent().args[0] as PurchaseOrder
+      expect(sent.status).toBe('sent')
+      expect(sent.sentVia).toBeUndefined()
+    })
+
+    it('an unsaved event cannot save, and sending works as before without saving', async () => {
+      create()
+      expect(saveBtn().getAttribute('aria-disabled')).toBe('true')
+      saveBtn().click()
+      expect(addOrder).not.toHaveBeenCalled()
+      await component['send'](component['orders_']().cards[0])
+      expect(openSpy).toHaveBeenCalledTimes(1)
+      expect(addOrder).not.toHaveBeenCalled()
+    })
+
+    it('shows the changed badge with the exact difference, and sends the update', async () => {
+      createSaved()
+      savedOrders.set([sentOrder(0.5)])
+      fixture.detectChanges()
+      expect(text()).toContain('purchase_order_status_sent')
+      expect(text()).toContain('purchase_order_changed')
+      const card = component['orders_']().cards[0]
+      const change = component['cardOrders_']()[0].changeLines[0]
+      expect(change).toContain(card.lines[0].name)
+      const update = Array.from<HTMLButtonElement>(fixture.nativeElement.querySelectorAll('.so-actions button')).find(
+        (b) => (b.textContent ?? '').includes('purchase_order_send_update')
+      ) as HTMLButtonElement
+      update.click()
+      await fixture.whenStable()
+      fixture.detectChanges()
+      expect(openSpy).toHaveBeenCalledTimes(1)
+      const url = openSpy.calls.mostRecent().args[0] as string
+      expect(decodeURIComponent(url)).toContain('purchase_order_update_title')
+      const refreshed = updateOrder.calls.mostRecent().args[0] as PurchaseOrder
+      expect(refreshed.sendCount).toBe(2)
+      expect(component['cardOrders_']()[0].changes).toEqual([])
+      expect(text()).not.toContain('purchase_order_send_update')
+    })
+
+    it('a sent order of a supplier the event no longer needs shows a plain line', () => {
+      createSaved()
+      savedOrders.set([sentOrder(1, { supplierId: 'gone', supplierName: 'ספק ישן', _id: 'o8' })])
+      fixture.detectChanges()
+      expect(text()).toContain('purchase_order_no_longer_needed')
+    })
+
+    it('a failed save shows the error and does not open WhatsApp', async () => {
+      addOrder.and.rejectWith(new Error('x'))
+      createSaved()
+      await component['send'](component['orders_']().cards[0])
+      expect(userMsg.onSetErrorMsg).toHaveBeenCalledWith('save_failed')
+      expect(openSpy).not.toHaveBeenCalled()
+      fixture.detectChanges()
+      expect(text()).not.toContain('purchase_order_status_draft')
+    })
   })
 
   it('shows one card per supplier plus "no supplier", and WhatsApp only on the supplier', () => {

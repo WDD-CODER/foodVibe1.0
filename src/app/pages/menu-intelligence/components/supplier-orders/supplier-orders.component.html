@@ -42,7 +42,30 @@
             @if (card.phone) {
               <span class="so-card-phone" dir="ltr">{{ card.phone }}</span>
             }
+            @if (cardOrders_()[i].order; as saved) {
+              <span class="c-chip">
+                {{
+                  (saved.status === 'sent' ? 'purchase_order_status_sent' : 'purchase_order_status_draft')
+                    | translatePipe
+                }}
+              </span>
+              @if (saved.status === 'sent') {
+                <span class="so-line-hint">{{ sentAtText(saved) }}</span>
+              }
+              @if (cardOrders_()[i].changes.length > 0) {
+                <span class="c-chip" [appTooltip]="'purchase_order_changed_hint' | translatePipe" tabindex="0">
+                  {{ 'purchase_order_changed' | translatePipe }}
+                </span>
+              }
+            }
           </header>
+          @if (cardOrders_()[i].changeLines.length > 0) {
+            <ul class="so-lines">
+              @for (text of cardOrders_()[i].changeLines; track $index) {
+                <li class="so-line-hint">{{ text }}</li>
+              }
+            </ul>
+          }
           <ul class="so-lines">
             @for (line of card.lines; track $index) {
               @let v = view(line);
@@ -119,6 +142,38 @@
               {{ 'supplier_orders_copy' | translatePipe }}
             </button>
             @if (card.supplierId) {
+              <button
+                type="button"
+                class="c-btn-ghost c-btn-ghost--sm"
+                [disabled]="isSaving_()"
+                [appDisabledWhy]="canSaveMove_() ? null : ('supplier_move_save_first' | translatePipe)"
+                (click)="saveAsOrder(card)"
+              >
+                {{ 'purchase_order_save' | translatePipe }}
+              </button>
+              @if (cardOrders_()[i].order; as saved) {
+                @if (saved.status === 'draft') {
+                  <button
+                    type="button"
+                    class="c-btn-ghost c-btn-ghost--sm"
+                    [disabled]="isSaving_()"
+                    (click)="markAsSent(card, saved)"
+                  >
+                    {{ 'purchase_order_mark_sent' | translatePipe }}
+                  </button>
+                }
+              }
+              @if (cardOrders_()[i].changes.length > 0) {
+                <button
+                  type="button"
+                  class="c-btn-primary"
+                  [disabled]="isSaving_()"
+                  (click)="sendUpdate(card, cardOrders_()[i].changes)"
+                >
+                  <lucide-icon name="message-circle" [size]="16"></lucide-icon>
+                  {{ 'purchase_order_send_update' | translatePipe }}
+                </button>
+              }
               <button type="button" class="c-btn-primary" (click)="send(card)">
                 <lucide-icon name="message-circle" [size]="16"></lucide-icon>
                 {{ 'supplier_orders_whatsapp' | translatePipe }}
@@ -126,6 +181,10 @@
             }
           </div>
         </article>
+      }
+
+      @for (stale of staleOrders_(); track stale._id) {
+        <p class="so-line-hint">{{ noLongerNeededText(stale) }}</p>
       }
 
       @if (orders_().review.length > 0) {

@@ -101,6 +101,7 @@ Singleton services for data, state, modals, HTTP concerns, logging, export, and 
 | `loading.service.ts` | Global loading indicator state | LoadingService |
 | `request-data.service.ts` | Customer requests through the server routes (plan 549) | RequestDataService |
 | `terms.service.ts` | Loads the terms file, posts the acceptance (plan 584) | TermsService |
+| `purchase-order-data.service.ts` | Saved supplier orders: `ordersForEvent`, `addOrder`, `updateOrder` (plan 845) | PurchaseOrderDataService |
 | `booking-data.service.ts` | Booking status moves through the server routes (plan 549); table calls `availability`, `create`, `walkIn`, `setTables`, `setWhen` (plan 685) | BookingDataService |
 | `waitlist-data.service.ts` | The waiting list's five calls `list`, `add`, `notify`, `seat`, `left` through `/api/v1/waitlist`; each returns its result or the server's code (plan 673) | WaitlistDataService |
 | `conversation-data.service.ts` | The conversations routes through `/api/v1/conversations`: `list`, `open`, `reply`, `sendTemplate`, `takeOver`, `handBack`, `close`, `suggest`, `fixAnswer` (plan 682); the list, the open thread and their failures are signals; a refused write comes back as `{ ok: false, code }` (plan 677) | ConversationDataService |
