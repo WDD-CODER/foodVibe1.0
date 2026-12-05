@@ -59,6 +59,7 @@ public/assets/data/dictionary.json
 docs/brain/component-families.md
 docs/brain/inventory.md
 e2e/ui/843-1.spec.ts
+server/test/product-import-route.test.js
 ```
 
 ## Read Scope
