@@ -18,6 +18,7 @@ export const MONEY_FIELDS: Record<string, readonly string[]> = {
     'closing.actualRevenue',
     'closing.purchases[].amount',
     'supplierMoves',
+    'siteLogistics.returns[].lossCost',
   ],
   recipes: ['ingredients[].supplierId'],
   dishes: ['ingredients[].supplierId'],

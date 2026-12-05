@@ -33,6 +33,17 @@ export interface LogisticsPatch {
   phaseDone?: Partial<Record<LogisticsPhase, number | null>>
 }
 
+/** Plan 853: the body of `PUT /events/:id/returns` (one loading-sheet row). */
+export interface ReturnPatch {
+  key: string
+  label: string
+  planned: number
+  returned: number
+  missing: number
+  broken: number
+  lossCost?: number
+}
+
 export interface StageChange {
   stage: EventStage
   reason?: NotClosedReason
@@ -82,6 +93,13 @@ export class EventPipelineService {
   saveLoading(eventId: string, key: string, loaded: boolean): Promise<PipelineResult> {
     return this.run('loading.save', 'server_error', () =>
       this.http.put<MenuEvent>(`${EVENTS_URL}/${eventId}/loading`, { key, loaded })
+    )
+  }
+
+  /** Plan 853: saves what came back for one loading-sheet row (any member; a cost needs the money right). */
+  saveReturn(eventId: string, row: ReturnPatch): Promise<PipelineResult> {
+    return this.run('returns.save', 'server_error', () =>
+      this.http.put<MenuEvent>(`${EVENTS_URL}/${eventId}/returns`, row)
     )
   }
 
