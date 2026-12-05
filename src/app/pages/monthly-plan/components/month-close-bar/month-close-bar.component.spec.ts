@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing'
 import type { MenuDish, MonthPlan } from '@schemas/entities'
 import { ConfirmModalService } from '@services/confirm-modal.service'
 import { TranslationService } from '@services/translation.service'
-import type { MenuDishCost } from '../../../../core/services/menu-dish-cost.service'
+import type { MenuDishCost } from '@services/menu-dish-cost.service'
 import { buildFrozenDishes } from '../../month-close.util'
 import { MonthCloseBarComponent } from './month-close-bar.component'
 

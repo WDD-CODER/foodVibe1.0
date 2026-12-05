@@ -1,5 +1,5 @@
 import type { MenuDish } from '@schemas/entities'
-import type { MenuDishCost } from '../../core/services/menu-dish-cost.service'
+import type { MenuDishCost } from '@services/menu-dish-cost.service'
 import type { FrozenDish } from './services/month-plan.service'
 
 /**
