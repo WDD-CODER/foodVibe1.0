@@ -42,6 +42,7 @@ shared/schemas/entities/invoice.schema.ts
 shared/schemas/units/price-unit.ts
 server/routes/product-import.js
 server/test/product-import-units.test.js
+server/test/product-import-route.test.js
 test/product-import-units.test.js
 src/app/core/models/product.model.ts
 src/app/core/engine/event-plan.types.ts
