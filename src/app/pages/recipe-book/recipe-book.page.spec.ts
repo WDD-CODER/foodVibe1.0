@@ -6,6 +6,7 @@ import { of } from 'rxjs'
 import {
   LucideAngularModule,
   Menu,
+  Camera,
   Plus,
   X,
   Search,
@@ -39,6 +40,7 @@ describe('RecipeBookPage', () => {
         RecipeBookListComponent,
         LucideAngularModule.pick({
           Menu,
+          Camera,
           Plus,
           X,
           Search,

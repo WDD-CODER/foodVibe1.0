@@ -168,6 +168,13 @@ export const routes: Routes = [
     canDeactivate: [pendingChangesGuard],
   },
   {
+    path: 'recipe-book/import',
+    loadComponent: () => import('@pages/recipe-book/components/menu-import/menu-import.component').then(m => m.MenuImportComponent),
+    canActivate: [authGuard, moduleGuard(['ai_create'])],
+    canDeactivate: [pendingChangesGuard],
+    resolve: { kitchenDataLoaded: kitchenDataEnsureLoadedResolver },
+  },
+  {
     path: 'recipe-book',
     canActivate: [authGuard],
     loadComponent: () => import('@pages/recipe-book/recipe-book.page').then(m => m.RecipeBookPage),

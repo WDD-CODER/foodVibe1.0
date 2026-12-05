@@ -1,0 +1,109 @@
+@use '../../../../core/styles/breakpoints' as *;
+@layer components.menu-import {
+  :host {
+    display: block;
+  }
+
+  .menu-import {
+    display: grid;
+    gap: 1.1rem;
+  }
+
+  .menu-import__panel {
+    display: grid;
+    gap: 0.7rem;
+    padding: 1rem;
+  }
+
+  .menu-import__panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    min-block-size: 2.25rem;
+  }
+
+  .menu-import__head-actions,
+  .menu-import__actions,
+  .menu-import__row-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .menu-import__text {
+    inline-size: 100%;
+    min-block-size: 8rem;
+    resize: vertical;
+  }
+
+  .menu-import__file {
+    display: none;
+  }
+
+  .menu-import__error {
+    color: var(--color-danger);
+  }
+
+  .menu-import__list {
+    display: grid;
+    gap: 0.65rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .menu-import__row-main {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem;
+    min-block-size: 2.5rem;
+  }
+
+  .menu-import__name {
+    flex: 1 1 9rem;
+    min-inline-size: 0;
+    text-overflow: ellipsis;
+  }
+
+  .menu-import__state {
+    display: inline-flex;
+    gap: 0.25rem;
+    align-items: center;
+    white-space: nowrap;
+    opacity: 0.9;
+  }
+
+  .menu-import__desc {
+    margin: 0.2rem 0 0;
+    opacity: 0.75;
+  }
+
+  .menu-import__preview {
+    display: grid;
+    gap: 0.55rem;
+    margin-block-start: 0.5rem;
+    padding-inline-start: 1.5rem;
+  }
+
+  .menu-import__ingredients {
+    display: grid;
+    gap: 0.2rem;
+    margin-block: 0;
+    padding-inline: 0;
+    list-style-type: none;
+  }
+
+  @media (max-width: $break-phone-max) {
+    .menu-import__panel {
+      padding: 0.75rem;
+    }
+
+    .menu-import__preview {
+      padding-inline-start: 0;
+    }
+  }
+}
