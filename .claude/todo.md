@@ -874,3 +874,9 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] 874-4: Keep tablet pages in a narrow centred column and cap content width on large screens — shared page container token and shells — src/styles.scss, src/app/**/*.scss
 - [ ] 874-5: Update the one-breakpoint-set default to the five-step rule — node scripts/product-defaults.mjs — _shared/product-defaults.md
 - [ ] 874-6: Check the screens at real phone, tablet and large sizes — style QA widths and one e2e spec with screenshots — kit.config.json, e2e/ui/874-1.spec.ts
+
+### Plan 875 — A reset must choose a new password; the quote link opens the quote on a local slot
+- [ ] A1: Server — plain-password validation, same-password check before the token is used, new hash on the server; error code; tests in `server/test/password-reset.test.js` — server/utils/username.js, server/services/password-reset.js, server/routes/auth.js, shared/auth-error-codes.json, server/test/password-reset.test.js
+- [ ] A2: Client — send the plain password; map `PASSWORD_SAME_AS_OLD`; the Hebrew key — src/app/core/services/password-reset.service.ts, src/app/core/services/password-reset.service.spec.ts, src/app/core/utils/auth-messages.util.ts, src/app/core/utils/auth-messages.util.spec.ts, public/assets/data/dictionary.json
+- [ ] A3: Quote link — `quoteLinkGuard`, its spec and the `q/:token` route — src/app/core/guards/quote-link.guard.ts, src/app/core/guards/quote-link.guard.spec.ts, src/app/app.routes.ts
+- [ ] A4: Maps — breadcrumbs for the guard and the moved helpers; component-families row for the guard; regenerate inventory with `node scripts/inventory.mjs` — server/breadcrumbs.md, src/app/core/guards/breadcrumbs.md, src/app/core/breadcrumbs.md, docs/brain/component-families.md, docs/brain/inventory.md
