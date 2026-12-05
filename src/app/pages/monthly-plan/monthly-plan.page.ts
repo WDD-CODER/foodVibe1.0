@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core'
+import { ChangeDetectionStrategy, Component, Injector, computed, inject, signal } from '@angular/core'
 import { toSignal } from '@angular/core/rxjs-interop'
 import { FormControl, FormsModule } from '@angular/forms'
 import { ActivatedRoute, Router } from '@angular/router'
@@ -14,7 +14,12 @@ import {
   type LabourGroup,
   type MonthTargetKey
 } from '@schemas/month/month-rules'
-import { monthFigures, monthInputOf } from '../../core/engine/month-plan'
+import { monthFigures, monthInputOf, type MissingKey } from '../../core/engine/month-plan'
+import { ConfirmModalService } from '@services/confirm-modal.service'
+import { MenuDishCostService } from '@services/menu-dish-cost.service'
+import { MenuDishDataService } from '@services/menu-dish-data.service'
+import { MonthCloseBarComponent } from './components/month-close-bar/month-close-bar.component'
+import { buildFrozenDishes } from './month-close.util'
 import { roundMoney } from '../../core/engine/rounding'
 import { MonthFiguresComponent } from 'src/app/shared/month-figures/month-figures.component'
 import { DishPriceCalcComponent } from './components/dish-price-calc/dish-price-calc.component'
@@ -67,7 +72,8 @@ const toNumber = (value: number | string | null): number | null => {
     DishPriceCalcComponent,
     FixedCostsCardComponent,
     LabourCardComponent,
-    MonthPairComponent
+    MonthPairComponent,
+    MonthCloseBarComponent
   ],
   templateUrl: './monthly-plan.page.html',
   styleUrl: './monthly-plan.page.scss',
@@ -81,6 +87,9 @@ export class MonthlyPlanPage {
   private readonly userMsg_ = inject(UserMsgService)
   private readonly translation_ = inject(TranslationService)
   private readonly logging_ = inject(LoggingService)
+  private readonly confirm_ = inject(ConfirmModalService)
+  /** The dish services are read only at a close, so opening the page builds nothing of the menu. */
+  private readonly injector_ = inject(Injector)
 
   // 4. SIGNALS & CONSTANTS
   protected readonly targetFields = MONTH_TARGET_FIELDS
@@ -101,6 +110,12 @@ export class MonthlyPlanPage {
     labour: defaultLabour(),
     purchases: null
   })
+  /** Plan 868: where the purchases figure came from; a typed edit resets it, the invoice button sets `invoices`. */
+  protected readonly purchasesSource_ = signal<'typed' | 'invoices'>('typed')
+  protected readonly isClosing_ = signal(false)
+  protected readonly isReading_ = signal(false)
+  protected readonly invoiceLine_ = signal('')
+  protected readonly invoiceFailed_ = signal(false)
   protected readonly isCreating_ = signal(false)
   protected readonly newMonth_ = signal(monthKeyOf(Date.now()))
   /** «הסכום כולל מע״מ» per revenue box (plan 727 P1). */
@@ -109,12 +124,18 @@ export class MonthlyPlanPage {
   private readonly anchor_ = new FormControl(null)
   private readonly unsaved_ = useUnsavedChanges({
     form: () => this.anchor_,
-    snapshot: () => JSON.stringify(this.draft_())
+    snapshot: () => JSON.stringify([this.draft_(), this.purchasesSource_()])
   })
 
   // 5. COMPUTED
   protected readonly monthOptions_ = computed(() =>
-    this.months_().map((m) => ({ value: m.month, label: monthLabel(m.month) }))
+    this.months_().map((m) => ({
+      value: m.month,
+      label:
+        m.status === 'closed'
+          ? `${monthLabel(m.month)} · ${this.translation_.translate('mp_status_closed')}`
+          : monthLabel(m.month)
+    }))
   )
   /** Months from 12 before to 2 after the current Jerusalem month that are not stored yet. */
   protected readonly newMonthOptions_ = computed(() => {
@@ -128,6 +149,16 @@ export class MonthlyPlanPage {
     return options
   })
   protected readonly isClosed_ = computed(() => this.open_()?.status === 'closed')
+  /** The actuals still empty, named for the close confirm (the figures card's own missing list). */
+  protected readonly missingNames_ = computed(() => {
+    const names: Record<MissingKey, string> = {
+      revenue: 'mp_missing_revenue',
+      foodCost: 'mp_missing_food',
+      labour: 'mp_missing_labour',
+      fixed: 'mp_missing_fixed'
+    }
+    return (this.figures_()?.missing ?? []).map((key) => this.translation_.translate(names[key]))
+  })
   protected readonly canSave_ = computed(
     () => this.open_() !== null && !this.isClosed_() && !this.isSaving_() && this.hasRealChanges()
   )
@@ -226,7 +257,81 @@ export class MonthlyPlanPage {
   protected setPurchases(value: number | null): void {
     if (this.isClosed_()) return
     const n = toNumber(value)
+    this.purchasesSource_.set('typed')
     this.draft_.update((d) => ({ ...d, purchases: n === null ? null : Math.max(0, n) }))
+  }
+
+  /** Plan 868: fills the purchases box from the month's approved invoices; it never saves by itself. */
+  protected async fillFromInvoices(): Promise<void> {
+    const month = this.open_()
+    if (!month || this.isClosed_() || this.isReading_()) return
+    this.isReading_.set(true)
+    this.invoiceFailed_.set(false)
+    try {
+      const sum = await this.service_.invoicePurchases(month.month)
+      if (this.open_()?.month !== month.month) return
+      if (sum.invoices === 0) {
+        this.invoiceLine_.set(this.translation_.translate('mp_invoices_none'))
+        return
+      }
+      this.draft_.update((d) => ({ ...d, purchases: sum.total }))
+      this.purchasesSource_.set('invoices')
+      this.invoiceLine_.set(
+        this.translation_
+          .translate('mp_invoices_summary')
+          .replace('{{count}}', String(sum.invoices))
+          .replace('{{undated}}', String(sum.undated))
+          .replace('{{unfinished}}', String(sum.unfinished))
+      )
+    } catch (err) {
+      this.logging_.error('Invoice purchases could not be read', { status: (err as { status?: number }).status })
+      this.invoiceFailed_.set(true)
+    } finally {
+      this.isReading_.set(false)
+    }
+  }
+
+  /** Plan 868: closes the month. A draft with unsaved changes is saved or dropped first, as the owner chooses. */
+  protected async closeMonth(): Promise<void> {
+    const month = this.open_()
+    if (!month || this.isClosed_() || this.isClosing_()) return
+    if (this.hasRealChanges()) {
+      const choice = await this.confirm_.openTernary(this.translation_.translate('mp_close_save_first'), {
+        variant: 'warning',
+        saveLabel: 'leave_without_saving',
+        saveButtonLabel: 'save'
+      })
+      if (choice === 'cancel') return
+      if (choice === 'save' && !(await this.save())) return
+    }
+    this.isClosing_.set(true)
+    try {
+      const dishData = this.injector_.get(MenuDishDataService)
+      await dishData.load()
+      if (dishData.loadFailed_()) throw new Error('menu not loaded')
+      const cost = this.injector_.get(MenuDishCostService)
+      const dishes = buildFrozenDishes(dishData.allDishes_(), (dish) => cost.costOf(dish))
+      this.replaceMonth_(await this.service_.close(month.month, dishes))
+      this.userMsg_.onSetSuccessMsg(this.translation_.translate('mp_closed_done'))
+    } catch (err) {
+      await this.failedWrite_(err, month.month, 'mp_close_failed')
+    } finally {
+      this.isClosing_.set(false)
+    }
+  }
+
+  protected async reopenMonth(reason: string): Promise<void> {
+    const month = this.open_()
+    if (!month || !this.isClosed_() || this.isClosing_()) return
+    this.isClosing_.set(true)
+    try {
+      this.replaceMonth_(await this.service_.reopen(month.month, reason))
+      this.userMsg_.onSetSuccessMsg(this.translation_.translate('mp_reopen_done'))
+    } catch (err) {
+      await this.failedWrite_(err, month.month, 'mp_reopen_failed')
+    } finally {
+      this.isClosing_.set(false)
+    }
   }
 
   protected setTarget(key: MonthTargetKey, value: number | string | null): void {
@@ -301,12 +406,15 @@ export class MonthlyPlanPage {
       this.months_.update((list) => list.map((m) => (m.month === stored.month ? stored : m)))
       this.open_.set(stored)
       this.draft_.set(draftOf(stored))
+      this.purchasesSource_.set(stored.purchases?.source ?? 'typed')
       this.unsaved_.markSaved()
       this.userMsg_.onSetSuccessMsg(this.translation_.translate('mp_saved'))
       return true
     } catch (err) {
       this.logging_.error('Month could not be saved', { status: (err as { status?: number }).status })
-      this.userMsg_.onSetErrorMsg(this.translation_.translate('mp_save_failed'))
+      if (!(await this.reloadIfClosed_(err, month.month))) {
+        this.userMsg_.onSetErrorMsg(this.translation_.translate('mp_save_failed'))
+      }
       return false
     } finally {
       this.isSaving_.set(false)
@@ -338,8 +446,40 @@ export class MonthlyPlanPage {
     const found = this.months_().find((m) => m.month === month) ?? null
     this.open_.set(found)
     this.includesVat_.set({ plan: false, actual: false })
+    this.invoiceLine_.set('')
+    this.invoiceFailed_.set(false)
+    this.purchasesSource_.set(found?.purchases?.source ?? 'typed')
     if (found) this.draft_.set(draftOf(found))
     this.unsaved_.markSaved()
+  }
+
+  /** The stored month replaces the open one and its list entry (after a close or a reopen). */
+  private replaceMonth_(stored: MonthPlan): void {
+    this.months_.update((list) => list.map((m) => (m.month === stored.month ? stored : m)))
+    this.open_.set(stored)
+    this.draft_.set(draftOf(stored))
+    this.purchasesSource_.set(stored.purchases?.source ?? 'typed')
+    this.unsaved_.markSaved()
+  }
+
+  /** A refused write: a closed month (another tab closed it) is reloaded with its own message; else the given one. */
+  private async failedWrite_(err: unknown, month: string, messageKey: string): Promise<void> {
+    this.logging_.error('Month close or reopen failed', { status: (err as { status?: number }).status })
+    if (await this.reloadIfClosed_(err, month)) return
+    this.userMsg_.onSetErrorMsg(this.translation_.translate(messageKey))
+  }
+
+  /** `409 MONTH_CLOSED`: says so and loads the stored month, so the page shows what is really stored. */
+  private async reloadIfClosed_(err: unknown, month: string): Promise<boolean> {
+    const failure = err as { status?: number; error?: { error?: string } }
+    if (failure.status !== 409 || failure.error?.error !== 'MONTH_CLOSED') return false
+    this.userMsg_.onSetErrorMsg(this.translation_.translate('mp_month_closed_error'))
+    try {
+      this.replaceMonth_(await this.service_.get(month))
+    } catch {
+      this.userMsg_.onSetErrorMsg(this.translation_.translate('mp_load_failed'))
+    }
+    return true
   }
 
   /** A second tab opened the same month first: load the stored one and open it. */
@@ -376,7 +516,13 @@ export class MonthlyPlanPage {
     const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b)
     if (!month.fixed || !same(draft.fixed, month.fixed)) body.fixed = draft.fixed
     if (!month.labour || !same(draft.labour, month.labour)) body.labour = draft.labour
-    if (!month.purchases || draft.purchases !== month.purchases.actual) body.purchases = { actual: draft.purchases }
+    const source = this.purchasesSource_()
+    if (
+      !month.purchases ||
+      draft.purchases !== month.purchases.actual ||
+      source !== (month.purchases.source ?? 'typed')
+    )
+      body.purchases = { actual: draft.purchases, source }
     return Object.keys(body).length ? body : null
   }
 

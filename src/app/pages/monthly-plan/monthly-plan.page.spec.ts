@@ -416,7 +416,7 @@ describe('MonthlyPlanPage (plan 727)', () => {
       byId<HTMLButtonElement>('mp-save')!.click()
       await settle()
       const body = service.update.calls.mostRecent().args[1]
-      expect(body.purchases).toEqual({ actual: 4200 })
+      expect(body.purchases).toEqual({ actual: 4200, source: 'typed' })
       expect(body.fixed!.lines.find((l) => l.id === 'rent')!.actual).toBe(12000)
       expect(body.labour).toBeUndefined()
       expect(body.revenue).toBeUndefined()
@@ -439,7 +439,7 @@ describe('MonthlyPlanPage (plan 727)', () => {
       expect(body.revenue).toEqual({ plan: 5 })
       expect(body.fixed).toEqual(defaultFixed())
       expect(body.labour).toEqual(defaultLabour())
-      expect(body.purchases).toEqual({ actual: null })
+      expect(body.purchases).toEqual({ actual: null, source: 'typed' })
     })
 
     it('a changed line counts as unsaved changes until saved', async () => {
