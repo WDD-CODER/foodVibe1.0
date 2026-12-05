@@ -73,6 +73,8 @@ const BODY = {
   menuDishes: () => menuDishBody({ name: 'מנה X' }),
   dishSalesMonths: () => dishMonthBody(),
   dishSalesAliases: () => dishAliasBody({ name: 'שם X' }),
+  // Plan 845: saved supplier orders (generic API).
+  purchaseOrders: () => ({ supplierId: 's1', supplierName: 'ספק X', eventIds: ['e1'], source: 'event', status: 'draft', sendCount: 0, lines: [{ productId: null, name: 'עגבניה', unit: 'kg', buyQty: 2 }] }),
   VERSION_HISTORY: () => ({ entityType: 'recipes', entityId: 'entity-X', note: 'x' }),
   activity_log: () => ({ action: 'x', at: 1 }),
   DICTIONARY_OVERRIDES: () => ({ items: { a: 'b' } }),

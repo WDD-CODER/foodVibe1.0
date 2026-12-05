@@ -202,6 +202,8 @@ async function connectDb() {
   await db.collection('dishSalesAliases').createIndex({ businessId: 1, menuDishId: 1 }, { name: 'dish_sales_aliases_business_dish' })
   // Plan 727: one month plan per business and month.
   await db.collection('monthPlans').createIndex({ businessId: 1, month: 1 }, { unique: true, name: 'month_plans_business_month' })
+  // Plan 845: saved supplier orders by supplier and event.
+  await db.collection('purchaseOrders').createIndex({ businessId: 1, supplierId: 1, eventIds: 1 }, { name: 'purchase_orders_business_supplier_event' })
   logger.debug({ event: 'mongo.index.ensured', index: 'modules' })
 
   // Plan 662 (C-REGISTRY-R): the Restaurant program. None of these collections is cloneable, so each names its own

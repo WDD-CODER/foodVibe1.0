@@ -71,6 +71,8 @@ const COLLECTIONS = [
   { name: 'menuDishes',               userData: true , cloneable: false, backup: true , searchable: false, softDelete: false },
   { name: 'dishSalesMonths',          userData: true , cloneable: false, backup: true , searchable: false, softDelete: false },
   { name: 'dishSalesAliases',         userData: true , cloneable: false, backup: true , searchable: false, softDelete: false },
+  // Plan 845: a supplier order saved for an event, written through the generic API (owner and staff).
+  { name: 'purchaseOrders',           userData: true , cloneable: false, backup: true , searchable: false, softDelete: false },
   // Server-only (no generic API).
   { name: 'priceHistory',             userData: false, cloneable: false, backup: false, searchable: false, softDelete: false }, // C-INVOICE, plan 625
   { name: 'invoiceAliases',           userData: false, cloneable: false, backup: false, searchable: false, softDelete: false }, // C-ALIAS, plan 627
