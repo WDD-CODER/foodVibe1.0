@@ -91,6 +91,7 @@ server/test/restaurant-registry.test.js
 src/app/core/guards/pending-changes-routes.spec.ts
 src/app/pages/frontdesk/assistant/assistant-settings.data.spec.ts
 docs/workflow-kit/manifest.json
+docs/brain/component-families.md
 ```
 
 ## Read Scope
