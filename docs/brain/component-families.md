@@ -183,6 +183,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 
 - Status: new (plan 873)
 - Use: `server/services/login-throttle.js` (`login-throttle.js`): the in-memory failed-try counter for names that have no user document; known names keep `failedAttempts` / `lockedUntil` on the user. `/login` in `server/routes/auth.js` is its only caller.
+- Also: `server/services/price-history.js` (`price-history.js`: `manualPriceEntries`, `recordManualPrices`; one priceHistory row per supplier price a hand-typed product save created or changed, never throws, plan 844).
 - Known copies: none.
 
 ### auth-card — the card of the public account pages
