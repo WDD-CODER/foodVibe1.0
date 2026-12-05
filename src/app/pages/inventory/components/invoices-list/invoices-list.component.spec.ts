@@ -4,6 +4,8 @@ import { provideRouter, Router, UrlTree } from '@angular/router'
 import { FileText, LucideAngularModule } from 'lucide-angular'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
 import type { Invoice } from '@schemas/entities'
+import { BusinessService } from '@services/business.service'
+import { currentMonthKey, shiftMonthKey } from 'src/app/core/utils/month-key.util'
 import { InvoiceDataService } from '@services/invoice-data.service'
 import { PermissionService } from '@services/permission.service'
 import { TranslationService } from '@services/translation.service'
@@ -46,6 +48,7 @@ describe('InvoicesListComponent', () => {
           provide: InvoiceDataService,
           useValue: { allInvoices_: invoices, loadState_: loadState, retryLoad, reloadFromStorage, openFile }
         },
+        { provide: BusinessService, useValue: { business_: signal(null) } },
         { provide: PermissionService, useValue: { can: () => isOwner } },
         { provide: TranslationService, useValue: { translate: (key: string) => key } },
         { provide: UserMsgService, useValue: { onSetErrorMsg } }
@@ -135,5 +138,58 @@ describe('InvoicesListComponent', () => {
     await setup([], false)
     expect(byId('invoices-empty')).not.toBeNull()
     expect(el().querySelector('app-empty-state button')).toBeNull()
+  })
+
+  describe('accounting export (plan 865)', () => {
+    const lastMonthDay = () => shiftMonthKey(currentMonthKey(), -1) + '-15'
+    const priced = (id: string) =>
+      invoice(id, {
+        invoiceDate: lastMonthDay(),
+        vatIncluded: true,
+        lines: [{ printedName: 'a', lineTotal: 118 }] as Invoice['lines']
+      })
+
+    beforeEach(() => localStorage.removeItem('accounting-export-codes'))
+
+    it('shows the export button to the owner only', async () => {
+      await setup([priced('a')], false)
+      expect(byId('invoices-export')).toBeNull()
+    })
+
+    it('lists the counts of the picked period in the dialog', async () => {
+      await setup([priced('a'), priced('b'), invoice('none', { invoiceDate: lastMonthDay() })])
+      byId('invoices-export')!.click()
+      fixture.detectChanges()
+      // The test translate returns the key, so the counts line is the key with no placeholders filled.
+      expect(byId('export-dialog')).not.toBeNull()
+      expect(byId('export-counts')?.textContent).toContain('accounting_export_counts')
+    })
+
+    it('does not download when the period holds no invoice', async () => {
+      await setup([invoice('old', { invoiceDate: '2020-01-01' })])
+      byId('invoices-export')!.click()
+      fixture.detectChanges()
+      const create = spyOn(URL, 'createObjectURL')
+      byId('export-download')!.click()
+      fixture.detectChanges()
+      expect(create).not.toHaveBeenCalled()
+      expect(byId('export-done')).toBeNull()
+    })
+
+    it('remembers the typed codes for the next time', async () => {
+      await setup([priced('a')])
+      spyOn(URL, 'createObjectURL').and.returnValue('blob:x')
+      spyOn(URL, 'revokeObjectURL')
+      byId('invoices-export')!.click()
+      fixture.detectChanges()
+      const input = el().querySelector<HTMLInputElement>('#export-code-purchases')!
+      input.value = '5000'
+      input.dispatchEvent(new Event('input'))
+      fixture.detectChanges()
+      byId('export-download')!.click()
+      fixture.detectChanges()
+      expect(JSON.parse(localStorage.getItem('accounting-export-codes')!).purchases).toBe('5000')
+      expect(byId('export-done')).not.toBeNull()
+    })
   })
 })

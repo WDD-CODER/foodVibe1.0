@@ -9,6 +9,10 @@
 
   <ng-container shell-actions>
     @if (isOwner_()) {
+      <button type="button" class="c-btn-ghost" data-testid="invoices-export" (click)="openExport()">
+        <lucide-icon name="download" [size]="18"></lucide-icon>
+        <span class="btn-label">{{ 'accounting_export' | translatePipe }}</span>
+      </button>
       <button type="button" class="c-btn-primary" data-testid="invoices-scan" (click)="scanNew()">
         <lucide-icon name="camera" [size]="18"></lucide-icon>
         <span class="btn-label">{{ 'invoices_scan_new' | translatePipe }}</span>
@@ -122,3 +126,80 @@
     }
   </ng-container>
 </app-list-shell>
+
+@if (isExportOpen_() && isOwner_()) {
+  <app-modal-shell size="md" titleKey="accounting_export" (dismissed)="closeExport()">
+    <div class="c-modal-body" data-testid="export-dialog">
+      <div class="c-input-stack">
+        <label for="export-from">{{ 'accounting_export_period_from' | translatePipe }}</label>
+        <app-date-field inputId="export-from" [(value)]="exportFrom_" />
+      </div>
+      <div class="c-input-stack">
+        <label for="export-to">{{ 'accounting_export_period_to' | translatePipe }}</label>
+        <app-date-field inputId="export-to" [(value)]="exportTo_" />
+      </div>
+      <div class="c-input-stack">
+        <label for="export-code-purchases">{{ 'accounting_export_code_purchases' | translatePipe }}</label>
+        <input
+          id="export-code-purchases"
+          class="c-input"
+          maxlength="40"
+          dir="ltr"
+          [ngModel]="codePurchases_()"
+          (ngModelChange)="codePurchases_.set($event)"
+        />
+      </div>
+      <div class="c-input-stack">
+        <label for="export-code-vat">{{ 'accounting_export_code_vat' | translatePipe }}</label>
+        <input
+          id="export-code-vat"
+          class="c-input"
+          maxlength="40"
+          dir="ltr"
+          [ngModel]="codeVat_()"
+          (ngModelChange)="codeVat_.set($event)"
+        />
+      </div>
+      <div class="c-input-stack">
+        <label for="export-code-supplier">{{ 'accounting_export_code_supplier' | translatePipe }}</label>
+        <input
+          id="export-code-supplier"
+          class="c-input"
+          maxlength="40"
+          dir="ltr"
+          [ngModel]="codeSupplier_()"
+          (ngModelChange)="codeSupplier_.set($event)"
+        />
+      </div>
+      <p>
+        <span data-testid="export-counts" dir="auto">{{ exportCountsText_() }}</span>
+        <button
+          type="button"
+          class="c-icon-btn"
+          data-testid="export-saved-lines-info"
+          [attr.aria-label]="'accounting_export_saved_lines_hint' | translatePipe"
+          [appTooltip]="'accounting_export_saved_lines_hint' | translatePipe"
+        >
+          <lucide-icon name="info" [size]="14" aria-hidden="true"></lucide-icon>
+        </button>
+      </p>
+      @if (exportDone_()) {
+        <p data-testid="export-done">{{ exportDone_() }}</p>
+      }
+    </div>
+    <div class="c-modal-actions">
+      <button
+        type="button"
+        class="c-btn-primary"
+        data-testid="export-download"
+        [appDisabledWhy]="exportWhy_()"
+        (click)="downloadExport()"
+      >
+        {{ 'accounting_export_download' | translatePipe }}
+      </button>
+      <button type="button" class="c-btn-ghost" data-testid="export-cancel" (click)="closeExport()">
+        {{ 'cancel' | translatePipe }}
+      </button>
+    </div>
+  </app-modal-shell>
+}
