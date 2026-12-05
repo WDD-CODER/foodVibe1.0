@@ -1,3 +1,9 @@
+/** Plan 858: a daily target. base = every day; byWeekday has 7 entries (0 = Sunday), null = same as base. */
+export interface ParLevel {
+  base?: number
+  byWeekday?: (number | null)[]
+}
+
 export interface NutritionPer100g {
   energyKcal?: number
   proteinG?: number
@@ -45,6 +51,8 @@ export interface Product {
   allergens: string[]
   minStockLevel: number
   expiryDaysDefault: number
+  /** Plan 858: daily target in the base unit (base = all days; byWeekday[0] = Sunday, null = same as base). */
+  par?: ParLevel
   /** Epoch ms when the product was first added (set on create, preserved on update) */
   createdAt?: number
   /** Id of the team member who created it (plan 428: staff may edit only their own). */

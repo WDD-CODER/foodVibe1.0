@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { baseDocShape, nameField } from '../base.schema'
+import { parLevelSchema } from './common.schema'
 
 export const productSchema = z.strictObject({
   ...baseDocShape,
@@ -28,6 +29,8 @@ export const productSchema = z.strictObject({
   allergens: z.array(z.string()),
   minStockLevel: z.number(),
   expiryDaysDefault: z.number(),
+  /** Plan 858: daily target in the base unit. */
+  par: parLevelSchema.optional(),
   seeded: z.boolean().optional(),
   allergenSource: z.enum(['off', 'llm']).optional(),
   nutritionPer100g: z.strictObject({

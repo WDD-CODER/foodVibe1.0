@@ -121,6 +121,12 @@ export const routes: Routes = [
         canDeactivate: [pendingChangesGuard],
       },
       {
+        path: 'par',
+        loadComponent: () => import('./pages/inventory/components/par-levels/par-levels.component').then(m => m.ParLevelsComponent),
+        canActivate: [authGuard],
+        resolve: { kitchenDataLoaded: kitchenDataEnsureLoadedResolver },
+      },
+      {
         path: 'equipment/add',
         loadComponent: () => import('./pages/equipment/components/equipment-form/equipment-form.component').then(m => m.EquipmentFormComponent),
         resolve: { equipmentLoaded: equipmentEnsureLoadedResolver },

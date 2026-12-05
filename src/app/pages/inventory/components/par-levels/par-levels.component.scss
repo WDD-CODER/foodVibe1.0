@@ -1,0 +1,97 @@
+@layer components.par-levels {
+  :host {
+    display: block;
+  }
+
+  .par {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .par__title {
+    margin: 0;
+
+    font-size: var(--fs-xl);
+  }
+
+  .par__chips {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: var(--space-2);
+
+    overflow-x: auto;
+  }
+
+  .par__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .par__search {
+    min-inline-size: 12rem;
+  }
+
+  .par__state {
+    min-block-size: 8rem;
+    padding: var(--space-6) var(--space-4);
+
+    text-align: center;
+  }
+
+  .par__error {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+
+    color: var(--color-danger, inherit);
+  }
+
+  .par__table {
+    --list-cols: 2fr 2fr 1.5fr 1fr;
+  }
+
+  .par__table--preps {
+    --list-cols: 2fr 2fr 1.2fr 1fr 1.5fr 2fr;
+  }
+
+  .par__cell {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .par__box {
+    inline-size: 5rem;
+    padding: var(--space-1) var(--space-2);
+
+    text-align: end;
+  }
+
+  .par__unit,
+  .par__use-by {
+    color: var(--color-text-muted);
+    font-size: var(--fs-sm);
+  }
+
+  .par__saved {
+    color: var(--color-success, inherit);
+    font-size: var(--fs-sm);
+  }
+
+  .par__field-error {
+    color: var(--color-danger, inherit);
+    font-size: var(--fs-sm);
+  }
+
+  .par__more {
+    margin-block: var(--space-3);
+
+    color: var(--color-text-muted);
+    font-size: var(--fs-sm);
+  }
+}
