@@ -13,7 +13,8 @@ export const PURCHASE_ORDER_SENT_VIA = ['whatsapp', 'share'] as const
 export type PurchaseOrderSentVia = (typeof PURCHASE_ORDER_SENT_VIA)[number]
 export const PURCHASE_ORDER_MAX_LINES = 500
 
-const purchaseShape = z.strictObject({ unit: z.string().min(1).max(40), count: z.number().gt(0) })
+/** `unit` may be empty: a supplier pack with no name (plan 843). */
+const purchaseShape = z.strictObject({ unit: z.string().max(40), count: z.number().gt(0) })
 
 /** A line as it was sent: what to buy and how much, never a price. */
 export const purchaseOrderSentLineSchema = z.strictObject({
@@ -25,7 +26,7 @@ export const purchaseOrderSentLineSchema = z.strictObject({
 })
 export type PurchaseOrderSentLine = z.infer<typeof purchaseOrderSentLineSchema>
 
-/** A line of the order now; `expectedPrice` is a money field (stripped from a staff write). */
+/** A line of the order now; `expectedPrice` (what the whole line is expected to cost) is a money field, stripped from a staff write. */
 export const purchaseOrderLineSchema = purchaseOrderSentLineSchema.extend({
   expectedPrice: z.number().min(0).optional()
 })

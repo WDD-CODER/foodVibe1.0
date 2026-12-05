@@ -20,6 +20,7 @@ TypeScript interfaces, types, and small constants for domain entities and shared
 | `menu-event.model.ts` | Menu builder event model (plan 579: logistics answer section is a string, payer ours, hiddenKeys on the site logistics) | MenuEvent, MenuSection, MenuTypeDefinition, ALL_DISH_FIELDS |
 | `menu-dish.model.ts` | Standing-menu dish, mirror of the menu dish schema (plan 725) | MenuDish, DishCostSource, DISH_COST_SOURCES |
 | `dish-sales-month.model.ts` | One month of dish sales and returns, mirror of the month schema (plan 726) | DishSalesMonth, DishSalesRow, DishReturnReasonLine, DISH_RETURN_REASONS |
+| `purchase-order.model.ts` | A saved order to one supplier, mirror of the purchase order schema (plan 845) | PurchaseOrder, PurchaseOrderLine, PurchaseOrderSentLine, NewPurchaseOrder, PURCHASE_ORDER_STATUSES |
 | `menu-design.model.ts` | Menu design types, taken from the shared schema (plan 764) | MenuDesign, MenuDesignDraft, NewMenuDesign |
 | `menu-design.model.ts` | Menu design types, taken from the shared schema (plan 764); used by the designs screens (plan 765) | MenuDesign, MenuDesignDraft, NewMenuDesign |
 | `client.model.ts` | Client entity (who an event is for), mirror of the client schema | Client, ClientType, CLIENT_TYPES |

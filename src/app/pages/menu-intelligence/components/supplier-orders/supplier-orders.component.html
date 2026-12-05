@@ -31,6 +31,10 @@
     </div>
   }
 
+  @for (gone of noLongerNeeded_(); track gone._id) {
+    <p class="so-line-hint so-order-gone">{{ noLongerNeededText(gone) }}</p>
+  }
+
   @if (empty_()) {
     <app-empty-state messageKey="supplier_orders_nothing" icon="truck" />
   } @else {
@@ -42,7 +46,33 @@
             @if (card.phone) {
               <span class="so-card-phone" dir="ltr">{{ card.phone }}</span>
             }
+            @if (cardOrders_()[i].order; as saved) {
+              <span
+                class="c-chip c-chip--sm so-order-status"
+                [class.c-chip--green]="saved.status === 'sent'"
+                [class.c-chip--soft]="saved.status !== 'sent'"
+                >{{ orderStatusKey(saved) | translatePipe }}</span
+              >
+              @if (saved.status === 'sent' && saved.sentAt) {
+                <span class="so-line-hint so-order-sent-at">{{ sentAtText(saved) }}</span>
+              }
+              @if (cardOrders_()[i].changes.length > 0) {
+                <span
+                  class="c-chip c-chip--sm c-chip--amber so-order-changed"
+                  tabindex="0"
+                  [appTooltip]="'purchase_order_changed_hint' | translatePipe"
+                  >{{ 'purchase_order_changed' | translatePipe }}</span
+                >
+              }
+            }
           </header>
+          @if (cardOrders_()[i].changes.length > 0) {
+            <ul class="so-lines so-order-changes">
+              @for (change of cardOrders_()[i].changes; track $index) {
+                <li class="so-line-hint">{{ changeLine(change) }}</li>
+              }
+            </ul>
+          }
           <ul class="so-lines">
             @for (line of card.lines; track $index) {
               @let v = view(line);
@@ -119,10 +149,41 @@
               {{ 'supplier_orders_copy' | translatePipe }}
             </button>
             @if (card.supplierId) {
-              <button type="button" class="c-btn-primary" (click)="send(card)">
-                <lucide-icon name="message-circle" [size]="16"></lucide-icon>
-                {{ 'supplier_orders_whatsapp' | translatePipe }}
+              <button
+                type="button"
+                class="c-btn-ghost c-btn-ghost--sm so-order-save"
+                [appDisabledWhy]="saveOrderWhy()"
+                [attr.aria-busy]="isSaving_()"
+                (click)="saveAsOrder(card)"
+              >
+                {{ 'purchase_order_save' | translatePipe }}
               </button>
+              @if (cardOrders_()[i].order?.status === 'draft') {
+                <button
+                  type="button"
+                  class="c-btn-ghost c-btn-ghost--sm so-order-mark-sent"
+                  [attr.aria-busy]="isSaving_()"
+                  (click)="markAsSent(card)"
+                >
+                  {{ 'purchase_order_mark_sent' | translatePipe }}
+                </button>
+              }
+              @if (cardOrders_()[i].changes.length > 0) {
+                <button
+                  type="button"
+                  class="c-btn-primary so-order-update"
+                  [attr.aria-busy]="isSaving_()"
+                  (click)="sendUpdate(card, cardOrders_()[i].changes)"
+                >
+                  <lucide-icon name="message-circle" [size]="16"></lucide-icon>
+                  {{ 'purchase_order_send_update' | translatePipe }}
+                </button>
+              } @else {
+                <button type="button" class="c-btn-primary" (click)="send(card)">
+                  <lucide-icon name="message-circle" [size]="16"></lucide-icon>
+                  {{ 'supplier_orders_whatsapp' | translatePipe }}
+                </button>
+              }
             }
           </div>
         </article>
