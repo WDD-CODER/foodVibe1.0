@@ -33,7 +33,7 @@
       @if (isOpen_(id)) {
         <div class="supplier-prices__pack">
           <app-form-field [label]="'supplier_pack_size' | translatePipe" [forId]="'pack-size-' + id">
-            <div class="supplier-prices__row">
+            <div class="supplier-prices__row" appNumberBox>
               <input
                 appSelectOnFocus
                 type="number"

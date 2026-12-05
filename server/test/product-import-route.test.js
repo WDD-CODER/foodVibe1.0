@@ -92,7 +92,7 @@ describe('POST /api/v1/product-import/apply', () => {
 
   it('a second import with a new price updates only the price', async () => {
     await apply({ supplierId: 'sup1', rows: FIRST })
-    const res = await apply({ supplierId: 'sup1', rows: [line('עגבנייה', 'liter', 6.2)] })
+    const res = await apply({ supplierId: 'sup1', rows: [line('עגבנייה', 'kg', 6.2)] })
     expect(res.body).toMatchObject({ created: 0, updated: 1, skipped: 0 })
     const found = await productsOf('b1', 'עגבנייה')
     expect(found).toHaveLength(1)

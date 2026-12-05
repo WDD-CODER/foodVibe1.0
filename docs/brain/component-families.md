@@ -320,6 +320,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Status: stable (plan 536)
 - Use: `src/app/shared/supplier-picker/` · `app-supplier-picker` (inputs `product`, `value`, `canEdit`; output `picked`). Fixed popover placed with `placeInViewport`.
 - When: a line may be bought from one of several priced suppliers and the owner chooses.
+- Pack section inside app-supplier-prices (plan 843): toggle "אריזה אצל הספק" with pack size, name, price, code and supplier name per supplier row; the maths is `reconcilePack`.
 - Known copies: none.
 
 ### drag-reorder — drag a row to reorder, or move it with the arrow keys
@@ -492,7 +493,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
   `src/app/core/utils/recipe-match.util.ts`. Import through `@utils/*` (and pipes through `@pipes/*`).
 - the event copy rule (plan 832): `event-copy.util.ts` in `src/app/core/utils/` (`buildEventCopy`, `buildTemplateFromEvent`, `buildEventFromTemplate`, `OCCURRENCE_FIELDS`), pure and spec-covered; the one place that decides what a duplicate or a template keeps and what it resets — a later per-occasion field (payments, event time) is added to `OCCURRENCE_FIELDS`, and its spec fails until it is.
 - the menu import helpers (plan 841): `menu-import.util.ts` (pure: dish cleaning on the client, name match against existing recipes, draft-to-recipe mapping, gap counts) in `src/app/pages/recipe-book/components/menu-import/`, wrapping `findIngredientMatch` and `isUnitRecognised`.
-- the supplier pack helpers (plan 843): `packsFromProduct`, `reconcilePack`, `packNeedsName` and the `SupplierPack` types beside `buildSources` in `src/app/pages/inventory/components/product-form/supplier-prices/supplier-prices.util.ts`; `priceAtSupplier` in `supplier-orders.util.ts` rounds a card line to whole packs from them.
+- Pack helpers (reconcilePack, packsFromProduct) and Order-line pack rounding (priceAtSupplier) (plan 843): `packsFromProduct`, `reconcilePack`, `packNeedsName` and the `SupplierPack` types beside `buildSources` in `src/app/pages/inventory/components/product-form/supplier-prices/supplier-prices.util.ts`; `priceAtSupplier` in `supplier-orders.util.ts` rounds a card line to whole packs from them.
 - the data-quality report builder (plan 827): `data-quality.util.ts` in `src/app/core/utils/`, pure and spec-covered; it reuses `RecipeCostService.findMissing`.
 - one message, next step and optional button for any sign-in or account error (plan 870): `authMessageFor` in `src/app/core/utils/auth-messages.util.ts`; the answer codes both sides read are listed once in `shared/auth-error-codes.json`.
 - a run of the assistant as labelled lines (plan 752): `verdictOf`, `stepRows`, `STEP_FIELDS`, `outcomeTone` in `src/app/pages/frontdesk/assistant/assistant-run-view.util.ts`.
