@@ -1,7 +1,7 @@
 <section class="c-page" dir="rtl">
   <app-page-header titleKey="live_prep_title" />
 
-  <div class="c-chip-group pd-periods" role="tablist">
+  <div class="c-chip-group" role="tablist">
     @for (p of periods; track p.period) {
     <button
       type="button"
@@ -28,9 +28,9 @@
   <app-loader />
   } @else if (empty_()) {
   <app-empty-state messageKey="live_prep_empty" icon="list-checks" />
-  <p class="pd-hint">{{ 'live_prep_empty_hint' | translatePipe }}</p>
+  <p class="c-note">{{ 'live_prep_empty_hint' | translatePipe }}</p>
   } @else {
-  <div class="c-chip-group pd-stations" role="tablist">
+  <div class="c-chip-group" role="tablist">
     @for (chip of stations_(); track chip.key) {
     <button
       type="button"
@@ -47,28 +47,28 @@
   </div>
 
   @for (card of cards_(); track card.sheet._id) {
-  <article class="c-glass-panel pd-card" data-testid="pd-card">
+  <article class="c-glass-panel c-stack pd-card" data-testid="pd-card">
     <header class="c-card-head">
       <lucide-icon class="c-card-head__icon" name="list-checks" [size]="18"></lucide-icon>
       <h2 class="c-card-head__title">{{ card.sheet.eventName }}</h2>
-      <span class="c-card-head__end pd-progress" data-testid="pd-progress">{{ progressText(card) }}</span>
+      <span class="c-card-head__end c-note" data-testid="pd-progress">{{ progressText(card) }}</span>
     </header>
-    <p class="pd-meta">
+    <span class="c-note">
       {{ dayText(card.sheet.eventDate) }} @if (card.sheet.guests !== undefined) { · {{ card.sheet.guests }} }
-    </p>
+    </span>
     @if (card.eventChanged) {
-    <p class="pd-warn" data-testid="pd-event-changed">
+    <div class="c-cluster pd-warn" data-testid="pd-event-changed">
       <span [appTooltip]="'live_prep_update_hint' | translatePipe" tabindex="0">
         <lucide-icon name="alert-triangle" [size]="16"></lucide-icon>
         {{ 'live_prep_event_changed' | translatePipe }}
       </span>
       <a [routerLink]="['/menu-intelligence', card.sheet.eventId]">{{ 'live_prep_open_event' | translatePipe }}</a>
-    </p>
+    </div>
     }
 
-    <ul class="pd-lines">
+    <div class="c-stack" role="list">
       @for (line of card.lines; track line.key) {
-      <li class="pd-line" [class.is-done]="!!line.done" data-testid="pd-line">
+      <div class="pd-line" role="listitem" [class.is-done]="!!line.done" data-testid="pd-line">
         <label class="pd-line-main">
           <input
             type="checkbox"
@@ -80,7 +80,7 @@
           <span class="pd-line-name">{{ line.name }}</span>
           <span class="c-num">{{ qtyText(line.qty, line.unit) }}</span>
         </label>
-        <div class="pd-line-text">
+        <div class="c-cluster c-note">
           @if (line.forDishes.length > 0) {
           <span>{{ 'live_prep_for_dishes' | translatePipe }}: {{ line.forDishes.join(', ') }}</span>
           } @if (line.note) {
@@ -96,9 +96,9 @@
           </a>
           }
         </div>
-      </li>
+      </div>
       }
-    </ul>
+    </div>
 
     @if (card.canDelete) {
     <div class="c-form-actions">

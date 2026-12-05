@@ -1,58 +1,24 @@
-/* Plan 848: the day page of live prep sheets. Engine classes do the chips, the card head and the buttons; these rules
-   only lay out a line and give the box a thumb-sized tap target (44px) at every width, so no @media is needed. */
-
-.pd-periods,
-.pd-stations {
-  margin-block-end: var(--space-3);
-}
+/* Plan 848: the day page of live prep sheets. Engine classes do the chips, the card head, the stacks and the muted
+   text; these rules only give a line its divider and the box a thumb-sized tap target (44px) at every width, so no
+   @media is needed. */
 
 .pd-card {
-  margin-block-end: var(--space-4);
   padding: var(--space-4);
 }
 
-.pd-meta,
-.pd-hint {
-  color: var(--color-text-muted);
-  font-size: var(--fs-sm);
-
-  margin-block: 0 var(--space-2);
-}
-
-.pd-hint {
-  text-align: center;
-}
-
 .pd-warn {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-
   color: var(--text-warning);
   font-size: var(--fs-sm);
-
-  margin-block: 0 var(--space-2);
-}
-
-.pd-lines {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-
-  margin: 0;
-  padding: 0;
-
-  list-style: none;
 }
 
 .pd-line {
-  padding-block: var(--space-1);
+  padding-block-end: var(--space-2);
   border-block-end: 1px solid var(--border-glass);
 
   &.is-done .pd-line-name {
-    color: var(--color-text-muted);
-    text-decoration: line-through;
+    text-decoration-line: line-through;
+
+    opacity: 0.6;
   }
 }
 
@@ -83,15 +49,4 @@
   min-inline-size: 0;
 
   font-weight: var(--fw-semibold);
-}
-
-.pd-line-text {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1) var(--space-3);
-
-  color: var(--color-text-muted);
-  font-size: var(--fs-sm);
-
-  padding-inline-start: calc(1.5rem + var(--space-3));
 }
