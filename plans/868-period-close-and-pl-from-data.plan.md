@@ -25,7 +25,7 @@ A restaurant owner types the month's figures into the monthly plan (revenue, fix
 
 ## Execution Mode
 - Parallel: yes
-- Concurrent plans: siblings 857–867 of waves 3 and 4 (shared append-only files: `public/assets/data/dictionary.json`, `server/breadcrumbs.md`, `src/app/pages/breadcrumbs.md`); plans 727, 729, 724 (earlier month and dish month plans, already built); plan 844 (invoice VAT netting in the import preview; this plan nets VAT on the server from the stored invoice and shares no file with it).
+- Concurrent plans: 858, 865, 866 — and siblings 857–867 of waves 3 and 4 (shared append-only files: `public/assets/data/dictionary.json`, `server/breadcrumbs.md`, `src/app/pages/breadcrumbs.md`); plans 727, 729, 724 (earlier month and dish month plans, already built); plan 844 (invoice VAT netting in the import preview; this plan nets VAT on the server from the stored invoice and shares no file with it).
 - Isolated DB: no
 
 ## Read-Write Scope

@@ -26,7 +26,7 @@ A restaurant owner scans every supplier invoice into FoodVibe, and then the book
 
 ## Execution Mode
 - Parallel: no — the plan edits the invoices list component that plan 826 (centred loader) and the house-style round 747 also touch; the runner builds it after them.
-- Concurrent plans: 826 and 747 (share `invoices-list.component.html` / `.ts`); 844 and 856 (invoice price update and price-history screen; they touch the import preview and the price history, not this list); wave 3 siblings 857–869 (append-only `dictionary.json`, breadcrumbs, `component-families.md`, `inventory.md`).
+- Concurrent plans: 858, 866, 868 — and 826 and 747 (share `invoices-list.component.html` / `.ts`); 844 and 856 (invoice price update and price-history screen; they touch the import preview and the price history, not this list); wave 3 siblings 857–869 (append-only `dictionary.json`, breadcrumbs, `component-families.md`, `inventory.md`).
 - Isolated DB: no
 
 ## Read-Write Scope

@@ -38,7 +38,7 @@ Verified in the code (`origin/orch/pilot-1b`, 2026-12-04):
 
 ## Execution Mode
 - Parallel: yes — client-side feature behind a new route; the shared files are append-only (`app.routes.ts`, `tab-chips.component.ts`, `dictionary.json`, `breadcrumbs.md`) or one optional field added to a schema.
-- Concurrent plans: any; the schema files `recipe.schema.ts` and `product.schema.ts` are also edited by plans 838, 841 and 843 (one added field each, no overlap).
+- Concurrent plans: 865, 866, 868 — any; the schema files `recipe.schema.ts` and `product.schema.ts` are also edited by plans 838, 841 and 843 (one added field each, no overlap).
 - Isolated DB: no — two optional fields on existing documents, no migration.
 
 ## Read-Write Scope

@@ -23,7 +23,7 @@ A restaurant that sells through Wolt or 10bis hands the platform a commission, o
 
 ## Execution Mode
 - Parallel: yes — shares `public/assets/data/dictionary.json` (append only) with sibling plans.
-- Concurrent plans: 834 (built first: this plan adds beside its flag and reads its cost-service methods), 828 (VAT convention), open plans 826 and 759 (edit `restaurant-menu.page.*`), 842 (reads settings), siblings 857–869.
+- Concurrent plans: 858, 865, 868 — and 834 (built first: this plan adds beside its flag and reads its cost-service methods), 828 (VAT convention), open plans 826 and 759 (edit `restaurant-menu.page.*`), 842 (reads settings), siblings 857–869.
 - Isolated DB: no — a business without the new setting reads `0` / `0`; nothing is rewritten.
 
 ## Read-Write Scope
