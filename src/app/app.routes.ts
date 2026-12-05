@@ -270,6 +270,16 @@ export const routes: Routes = [
     loadComponent: () => import('@pages/events-calendar/events-calendar.page').then(m => m.EventsCalendarPage),
     resolve: { menuEventsLoaded: menuEventsEnsureLoadedResolver },
   },
+  // Plan 848: the live prep sheets of the day across events (module events, any member).
+  {
+    path: 'prep-sheets',
+    loadComponent: () => import('@pages/prep-day/prep-day.page').then(m => m.PrepDayPage),
+    canActivate: [authGuard, moduleGuard(['events'])],
+    resolve: {
+      menuEventsLoaded: menuEventsEnsureLoadedResolver,
+      kitchenDataLoaded: kitchenDataEnsureLoadedResolver,
+    },
+  },
   {
     path: 'menu-intelligence',
     loadComponent: () => import('@pages/menu-intelligence/menu-intelligence.page').then(m => m.MenuIntelligencePage),

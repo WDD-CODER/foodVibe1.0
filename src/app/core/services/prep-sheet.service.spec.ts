@@ -1,0 +1,219 @@
+import { TestBed, fakeAsync, tick } from '@angular/core/testing'
+import { provideHttpClient } from '@angular/common/http'
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing'
+import { PrepSheetService, linesFromGroups } from './prep-sheet.service'
+import { LoggingService } from './logging.service'
+import type { PrepLine } from '../engine/event-plan.types'
+import type { PrepSheetGroup } from '../utils/prep-sheet-groups.util'
+import type { PrepSheet } from '@models/prep-sheet.model'
+
+const sheet = (): PrepSheet =>
+  ({
+    _id: 's1',
+    eventId: 'e1',
+    eventName: 'Wedding',
+    eventDate: '2026-12-05',
+    lines: [
+      { key: 'a|kg|hot', name: 'a', qty: 1, unit: 'kg', station: 'hot', category: '', forDishes: [] },
+      {
+        key: 'b|kg|hot',
+        name: 'b',
+        qty: 2,
+        unit: 'kg',
+        station: 'hot',
+        category: '',
+        forDishes: [],
+        done: { by: 'u1', byName: 'Dana', at: 5 }
+      }
+    ]
+  }) as unknown as PrepSheet
+
+describe('PrepSheetService', () => {
+  let service: PrepSheetService
+  let http: HttpTestingController
+  let logging: jasmine.SpyObj<LoggingService>
+
+  beforeEach(() => {
+    logging = jasmine.createSpyObj('LoggingService', ['error', 'warn', 'info', 'debug'])
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting(), { provide: LoggingService, useValue: logging }]
+    })
+    service = TestBed.inject(PrepSheetService)
+    http = TestBed.inject(HttpTestingController)
+  })
+
+  afterEach(() => http.verify())
+
+  it('load reads the period into sheets_ and clears the loading flag', fakeAsync(() => {
+    let ok: boolean | undefined
+    void service.load('2026-12-05', '2026-12-11').then((r) => (ok = r))
+    expect(service.loading_()).toBeTrue()
+    const req = http.expectOne((r) => r.method === 'GET' && r.url.endsWith('/api/v1/prep-sheets'))
+    expect(req.request.params.get('from')).toBe('2026-12-05')
+    expect(req.request.params.get('to')).toBe('2026-12-11')
+    req.flush({ sheets: [sheet()] })
+    tick()
+    expect(ok).toBeTrue()
+    expect(service.sheets_().length).toBe(1)
+    expect(service.loading_()).toBeFalse()
+    expect(service.loadFailed_()).toBeFalse()
+  }))
+
+  it('a failed load sets loadFailed_', fakeAsync(() => {
+    let ok: boolean | undefined
+    void service.load('2026-12-05', '2026-12-05').then((r) => (ok = r))
+    http.expectOne((r) => r.url.endsWith('/api/v1/prep-sheets')).flush({}, { status: 500, statusText: 'x' })
+    tick()
+    expect(ok).toBeFalse()
+    expect(service.loadFailed_()).toBeTrue()
+    expect(logging.error).toHaveBeenCalled()
+  }))
+
+  it('forEvent reads /event/:id and answers null on 404', fakeAsync(() => {
+    let found: PrepSheet | null | undefined
+    void service.forEvent('e1').then((r) => (found = r))
+    http
+      .expectOne((r) => r.method === 'GET' && r.url.endsWith('/api/v1/prep-sheets/event/e1'))
+      .flush({ error: 'SHEET_NOT_FOUND' }, { status: 404, statusText: 'Not Found' })
+    tick()
+    expect(found).toBeNull()
+  }))
+
+  it('save puts the body to /event/:id; tick and remove use the sheet id', fakeAsync(() => {
+    const input = { eventName: 'W', eventDate: '2026-12-05', eventUpdatedAt: 1, lines: [] }
+    void service.save('e1', input)
+    const put = http.expectOne((r) => r.method === 'PUT' && r.url.endsWith('/api/v1/prep-sheets/event/e1'))
+    expect(put.request.body).toEqual(input)
+    put.flush({ ...sheet(), changed: 0, removed: 0, added: 0 })
+    service.sheets_.set([sheet()])
+    void service.tick('s1', 'a|kg|hot', true)
+    const t = http.expectOne((r) => r.method === 'PUT' && r.url.endsWith('/api/v1/prep-sheets/s1/lines/done'))
+    expect(t.request.body).toEqual({ key: 'a|kg|hot', done: true })
+    t.flush({ key: 'a|kg|hot', done: { by: 'u2', byName: 'Avi', at: 9 } })
+    void service.remove('s1')
+    http.expectOne((r) => r.method === 'DELETE' && r.url.endsWith('/api/v1/prep-sheets/s1')).flush(null)
+    tick()
+    expect(service.sheets_()).toEqual([])
+  }))
+
+  it('a tick shows at once and takes the server stamp', fakeAsync(() => {
+    service.sheets_.set([sheet()])
+    let ok: boolean | undefined
+    void service.tick('s1', 'a|kg|hot', true).then((r) => (ok = r))
+    expect(service.sheets_()[0].lines[0].done).toBeDefined()
+    http
+      .expectOne((r) => r.url.endsWith('/s1/lines/done'))
+      .flush({ key: 'a|kg|hot', done: { by: 'u2', byName: 'Avi', at: 9 } })
+    tick()
+    expect(ok).toBeTrue()
+    expect(service.sheets_()[0].lines[0].done).toEqual({ by: 'u2', byName: 'Avi', at: 9 })
+  }))
+
+  it('a failed tick puts the line back (rollback)', fakeAsync(() => {
+    service.sheets_.set([sheet()])
+    let ok: boolean | undefined
+    void service.tick('s1', 'b|kg|hot', false).then((r) => (ok = r))
+    expect(service.sheets_()[0].lines[1].done).toBeUndefined()
+    http.expectOne((r) => r.url.endsWith('/s1/lines/done')).flush({}, { status: 500, statusText: 'x' })
+    tick()
+    expect(ok).toBeFalse()
+    expect(service.sheets_()[0].lines[1].done).toEqual({ by: 'u1', byName: 'Dana', at: 5 })
+  }))
+})
+
+describe('linesFromGroups', () => {
+  const prepLines: PrepLine[] = [
+    {
+      prepId: 'r1',
+      name: 'Sauce',
+      qty: 1500,
+      unit: 'g',
+      dishId: 'd1',
+      station: 'hot',
+      category: 'course',
+      source: 'prep'
+    },
+    {
+      prepId: 'mise:Onion',
+      name: 'Onion',
+      qty: 2,
+      unit: 'kg',
+      dishId: 'd1',
+      station: 'hot',
+      category: 'veg',
+      source: 'mise'
+    },
+    {
+      prepId: 'mise:Herbs',
+      name: 'Herbs',
+      qty: 1,
+      unit: 'unit',
+      dishId: 'd2',
+      station: '',
+      category: '',
+      source: 'mise'
+    }
+  ]
+  const groups: PrepSheetGroup[] = [
+    {
+      key: 'hot',
+      title: 'hot',
+      columns: 'prep_dish',
+      rows: [
+        { name: 'Onion', qty: 2, unit: 'kg', forDishes: ['Soup'], note: 'fine' },
+        { name: 'Sauce', qty: 1.5, unit: 'kg', forDishes: ['Soup'] }
+      ]
+    },
+    {
+      key: 'general',
+      title: 'כללי',
+      columns: 'prep_dish',
+      rows: [{ name: 'Herbs', qty: 1, unit: 'unit', forDishes: ['Salad'] }]
+    }
+  ]
+
+  it('prep lines get recipeId, mise lines do not, and the group station is copied', () => {
+    const lines = linesFromGroups(groups, prepLines)
+    expect(lines).toEqual([
+      {
+        key: 'mise:Onion|kg|hot',
+        name: 'Onion',
+        qty: 2,
+        unit: 'kg',
+        station: 'hot',
+        category: 'veg',
+        forDishes: ['Soup'],
+        note: 'fine'
+      },
+      {
+        key: 'r1|g|hot',
+        name: 'Sauce',
+        qty: 1.5,
+        unit: 'kg',
+        station: 'hot',
+        category: 'course',
+        forDishes: ['Soup'],
+        recipeId: 'r1'
+      },
+      { key: 'mise:Herbs|unit|', name: 'Herbs', qty: 1, unit: 'unit', station: '', category: '', forDishes: ['Salad'] }
+    ])
+  })
+
+  it('cuts long text and keeps at most 8 dishes', () => {
+    const long = 'x'.repeat(300)
+    const [line] = linesFromGroups(
+      [
+        {
+          key: 'hot',
+          title: 'hot',
+          columns: 'prep_dish',
+          rows: [{ name: 'Onion', qty: 2, unit: 'kg', forDishes: Array(12).fill(long), note: long }]
+        }
+      ],
+      prepLines
+    )
+    expect(line.forDishes.length).toBe(8)
+    expect(line.forDishes[0].length).toBe(60)
+    expect(line.note?.length).toBe(200)
+  })
+})

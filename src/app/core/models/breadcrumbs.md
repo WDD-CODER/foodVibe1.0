@@ -39,6 +39,7 @@ TypeScript interfaces, types, and small constants for domain entities and shared
 | `parsed-result.model.ts` | Parsed recipe/dish import result | ParsedResult, ParsedResultType, ParsedRecipe, ParsedDish, ParsedIngredient, ParsedStep |
 | `v2/` | v2 entity types inferred from the shared Zod schemas; `v2/conformance.ts` locks them to the client interfaces at compile time | V2ConformsToClient |
 | `request.model.ts` | Customer request type (plan 549) | FrontDeskRequest, ManualRequestInput, DECLINE_REASONS |
+| `prep-sheet.model.ts` | Live prep sheet types, mirror of the shared schema, and the Israel-day helpers (plan 848) | PrepSheet, PrepSheetLine, PrepSheetDone, PrepSheetSaveInput, PrepSheetSaveResult, israelDayOf, shiftPrepDay |
 | `waitlist-entry.model.ts` | Waiting-list entry, mirror of the shared schema (plan 673) | WaitlistEntry, WaitlistStatus, WAITLIST_STATUSES, NewWaitlistInput |
 | `conversation.model.ts` | A guest conversation and its message (mirror of the shared schemas), the list row with `client` and `last`, the linked card line (plan 677) | Conversation, ConversationRow, Message, MessageStatus, LinkedCard |
 | `assistant-run.model.ts` | One run of the front-desk assistant (mirror of the shared schema), its list row and the filter (plan 752); plan 756: the setup read | AssistantRunView, AssistantRunRow, RunFilter, RunStep, RunOutcome, RUN_STEP_KEYS, AssistantSetup, AssistantEngine, AssistantBusinessSetup |

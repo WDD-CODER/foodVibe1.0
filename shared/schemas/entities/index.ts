@@ -34,6 +34,7 @@ import { menuDishSchema } from './menu-dish.schema'
 import { dishSalesMonthSchema } from './dish-sales-month.schema'
 import { dishSalesAliasSchema } from './dish-sales-alias.schema'
 import { monthPlanSchema } from './month-plan.schema'
+import { prepSheetSchema } from './prep-sheet.schema'
 
 export * from './invoice.schema'
 export * from './price-history.schema'
@@ -49,6 +50,7 @@ export * from './menu-dish.schema'
 export * from './dish-sales-month.schema'
 export * from './dish-sales-alias.schema'
 export * from './month-plan.schema'
+export * from './prep-sheet.schema'
 export * from './booking.schema'
 export * from './business.schema'
 export * from './client.schema'
@@ -110,7 +112,9 @@ export const SCHEMA_BY_COLLECTION = {
   menuDishes: menuDishSchema,
   dishSalesMonths: dishSalesMonthSchema,
   dishSalesAliases: dishSalesAliasSchema,
-  monthPlans: monthPlanSchema
+  monthPlans: monthPlanSchema,
+  // Plan 848: live prep sheets (server-only)
+  prepSheets: prepSheetSchema
 } as const
 
 export type SchemaCollection = keyof typeof SCHEMA_BY_COLLECTION

@@ -1,0 +1,112 @@
+<section class="c-page" dir="rtl">
+  <app-page-header titleKey="live_prep_title" />
+
+  <div class="c-chip-group pd-periods" role="tablist">
+    @for (p of periods; track p.period) {
+    <button
+      type="button"
+      role="tab"
+      class="c-chip c-chip--tab"
+      [attr.data-testid]="'pd-period-' + p.period"
+      [class.active]="period_() === p.period"
+      [attr.aria-selected]="period_() === p.period"
+      (click)="pickPeriod(p.period)"
+    >
+      {{ p.labelKey | translatePipe }}
+    </button>
+    }
+  </div>
+
+  @if (loadFailed_()) {
+  <app-empty-state
+    messageKey="live_prep_load_failed"
+    icon="alert-triangle"
+    ctaLabelKey="live_prep_retry"
+    (ctaClick)="retry()"
+  />
+  } @else if (loading_()) {
+  <app-loader />
+  } @else if (empty_()) {
+  <app-empty-state messageKey="live_prep_empty" icon="list-checks" />
+  <p class="pd-hint">{{ 'live_prep_empty_hint' | translatePipe }}</p>
+  } @else {
+  <div class="c-chip-group pd-stations" role="tablist">
+    @for (chip of stations_(); track chip.key) {
+    <button
+      type="button"
+      role="tab"
+      class="c-chip c-chip--tab"
+      data-testid="pd-station"
+      [class.active]="isActiveStation(chip)"
+      [attr.aria-selected]="isActiveStation(chip)"
+      (click)="pickStation(chip)"
+    >
+      {{ chip.label }}
+    </button>
+    }
+  </div>
+
+  @for (card of cards_(); track card.sheet._id) {
+  <article class="c-glass-panel pd-card" data-testid="pd-card">
+    <header class="c-card-head">
+      <lucide-icon class="c-card-head__icon" name="list-checks" [size]="18"></lucide-icon>
+      <h2 class="c-card-head__title">{{ card.sheet.eventName }}</h2>
+      <span class="c-card-head__end pd-progress" data-testid="pd-progress">{{ progressText(card) }}</span>
+    </header>
+    <p class="pd-meta">
+      {{ dayText(card.sheet.eventDate) }} @if (card.sheet.guests !== undefined) { · {{ card.sheet.guests }} }
+    </p>
+    @if (card.eventChanged) {
+    <p class="pd-warn" data-testid="pd-event-changed">
+      <span [appTooltip]="'live_prep_update_hint' | translatePipe" tabindex="0">
+        <lucide-icon name="alert-triangle" [size]="16"></lucide-icon>
+        {{ 'live_prep_event_changed' | translatePipe }}
+      </span>
+      <a [routerLink]="['/menu-intelligence', card.sheet.eventId]">{{ 'live_prep_open_event' | translatePipe }}</a>
+    </p>
+    }
+
+    <ul class="pd-lines">
+      @for (line of card.lines; track line.key) {
+      <li class="pd-line" [class.is-done]="!!line.done" data-testid="pd-line">
+        <label class="pd-line-main">
+          <input
+            type="checkbox"
+            class="pd-box"
+            data-testid="pd-box"
+            [checked]="!!line.done"
+            (change)="toggle(card.sheet, line, $event)"
+          />
+          <span class="pd-line-name">{{ line.name }}</span>
+          <span class="c-num">{{ qtyText(line.qty, line.unit) }}</span>
+        </label>
+        <div class="pd-line-text">
+          @if (line.forDishes.length > 0) {
+          <span>{{ 'live_prep_for_dishes' | translatePipe }}: {{ line.forDishes.join(', ') }}</span>
+          } @if (line.note) {
+          <span>{{ line.note }}</span>
+          } @if (line.changedFrom !== undefined) {
+          <span class="pd-warn" data-testid="pd-changed">{{ changedText(line) }}</span>
+          } @if (doneByText(line)) {
+          <span data-testid="pd-done-by">{{ doneByText(line) }}</span>
+          } @if (line.recipeId) {
+          <a [routerLink]="['/cook', line.recipeId]">
+            <lucide-icon name="link" [size]="14"></lucide-icon>
+            {{ 'live_prep_to_recipe' | translatePipe }}
+          </a>
+          }
+        </div>
+      </li>
+      }
+    </ul>
+
+    @if (card.canDelete) {
+    <div class="c-form-actions">
+      <button type="button" class="c-btn-ghost c-btn-ghost--sm" data-testid="pd-delete" (click)="remove(card.sheet)">
+        {{ 'live_prep_delete' | translatePipe }}
+      </button>
+    </div>
+    }
+  </article>
+  } }
+</section>

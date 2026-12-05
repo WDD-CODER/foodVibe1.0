@@ -73,6 +73,13 @@ describe('server/constants/collections.js', () => {
     expect(BACKUP_ENTITY_TYPES).not.toContain('monthPlans');
   });
 
+  it('plan 848: prepSheets is server-only: no generic API, no clone, no backup', () => {
+    expect(COLLECTIONS.find(c => c.name === 'prepSheets')).toEqual({ name: 'prepSheets', userData: false, cloneable: false, backup: false, searchable: false, softDelete: false });
+    expect(ALL_USER_ENTITY_TYPES).not.toContain('prepSheets');
+    expect(CLONEABLE_TYPES).not.toContain('prepSheets');
+    expect(BACKUP_ENTITY_TYPES).not.toContain('prepSheets');
+  });
+
   it('plan 760: the platform settings are server-only', () => {
     expect(COLLECTIONS.find(c => c.name === 'platformSettings')).toEqual({
       name: 'platformSettings', userData: false, cloneable: false, backup: false, searchable: false, softDelete: false,
