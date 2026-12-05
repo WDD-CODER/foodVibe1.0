@@ -50,7 +50,12 @@ describe('InvoicesListComponent', () => {
         },
         { provide: BusinessService, useValue: { business_: signal(null) } },
         { provide: PermissionService, useValue: { can: () => isOwner } },
-        { provide: TranslationService, useValue: { translate: (key: string) => key } },
+        {
+          provide: TranslationService,
+          useValue: {
+            translate: (key: string) => (key === 'accounting_export_counts' ? 'I={invoices} L={left} C={check}' : key)
+          }
+        },
         { provide: UserMsgService, useValue: { onSetErrorMsg } }
       ]
     })
@@ -160,9 +165,8 @@ describe('InvoicesListComponent', () => {
       await setup([priced('a'), priced('b'), invoice('none', { invoiceDate: lastMonthDay() })])
       byId('invoices-export')!.click()
       fixture.detectChanges()
-      // The test translate returns the key, so the counts line is the key with no placeholders filled.
       expect(byId('export-dialog')).not.toBeNull()
-      expect(byId('export-counts')?.textContent).toContain('accounting_export_counts')
+      expect(byId('export-counts')?.textContent).toBe('I=2 L=1 C=0')
     })
 
     it('does not download when the period holds no invoice', async () => {
@@ -170,7 +174,10 @@ describe('InvoicesListComponent', () => {
       byId('invoices-export')!.click()
       fixture.detectChanges()
       const create = spyOn(URL, 'createObjectURL')
-      byId('export-download')!.click()
+      const button = byId('export-download')!
+      expect(button.getAttribute('aria-disabled')).toBe('true')
+      expect(button.classList.contains('is-disabled')).toBeTrue()
+      button.click()
       fixture.detectChanges()
       expect(create).not.toHaveBeenCalled()
       expect(byId('export-done')).toBeNull()

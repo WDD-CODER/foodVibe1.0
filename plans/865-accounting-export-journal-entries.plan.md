@@ -172,4 +172,5 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - behaviour: the header button uses `c-btn-ghost` (no `c-btn-secondary` class exists in the styles) — reverse: swap the class.
 - behaviour: a failed download shows the existing `save_failed` message — reverse: use another key.
 - ui: `e2e/ui/865-1.spec.ts` written, not run.
+- A5 inventory: `docs/brain/inventory.md` is generated and lists families only (no utils); `node scripts/inventory.mjs` leaves it unchanged, so the util is recorded in the `helpers` family of `component-families.md` and `breadcrumbs.md`.
 - Evidence: pnpm run build → 0; pnpm run lint → 0 (0 errors); pnpm run test:ci → 0, 4560 SUCCESS.
