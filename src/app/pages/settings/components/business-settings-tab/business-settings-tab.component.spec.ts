@@ -196,7 +196,8 @@ describe('BusinessSettingsTabComponent', () => {
       priceRiseAlertPct: 7,
       vatRatePct: 18,
       dealerType: 'murshe',
-      monthTargets: MONTH_TARGETS
+      monthTargets: MONTH_TARGETS,
+      deliveryCommission: { woltPct: 0, tenBisPct: 0 }
     })
     expect(userMsg.onSetSuccessMsg).toHaveBeenCalledWith('settings_saved')
     fixture.detectChanges()
@@ -234,7 +235,8 @@ describe('BusinessSettingsTabComponent', () => {
       priceRiseAlertPct: 7,
       vatRatePct: 18,
       dealerType: 'patur',
-      monthTargets: MONTH_TARGETS
+      monthTargets: MONTH_TARGETS,
+      deliveryCommission: { woltPct: 0, tenBisPct: 0 }
     })
   })
 
@@ -268,6 +270,36 @@ describe('BusinessSettingsTabComponent', () => {
     expect(updateSettings).toHaveBeenCalledWith(
       jasmine.objectContaining({ monthTargets: { ...MONTH_TARGETS, profitPct: 8 }, profitTargetPct: 25 })
     )
+  })
+
+  it('shows the stored delivery commissions (plan 866)', () => {
+    business_.set({
+      ...BUSINESS,
+      settings: { ...BUSINESS.settings!, deliveryCommission: { woltPct: 25, tenBisPct: 28 } }
+    })
+    fixture.detectChanges()
+    expect(input('commission-wolt').value).toBe('25')
+    expect(input('commission-tenbis').value).toBe('28')
+  })
+
+  it('changing a commission enables save and sends it (plan 866)', async () => {
+    const cmp = fixture.componentInstance
+    expect(cmp.hasRealChanges()).toBeFalse()
+    type('commission-wolt', '25')
+    expect(cmp.hasRealChanges()).toBeTrue()
+    expect(saveBtn().getAttribute('aria-disabled')).toBeNull()
+    await cmp.save()
+    expect(updateSettings).toHaveBeenCalledWith(
+      jasmine.objectContaining({ deliveryCommission: { woltPct: 25, tenBisPct: 0 } })
+    )
+  })
+
+  it('100 in a commission shows the range error and disables save (plan 866)', () => {
+    type('commission-wolt', '100')
+    expect(el().querySelector('[data-testid="business-error-business-commission-wolt"]')?.textContent).toContain(
+      'delivery_commission_range'
+    )
+    expect(saveBtn().getAttribute('aria-disabled')).toBe('true')
   })
 
   it('101 in a month target disables save (plan 727)', () => {

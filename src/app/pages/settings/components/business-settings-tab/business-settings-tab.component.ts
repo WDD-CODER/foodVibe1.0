@@ -34,7 +34,10 @@ import { CustomSelectComponent } from 'src/app/shared/custom-select/custom-selec
 import { MONTH_TARGET_KEYS } from '@schemas/month/month-rules'
 import { MONTH_TARGET_FIELDS, bandLine } from '../../../monthly-plan/month-target-fields'
 
-type SettingsField = Exclude<keyof BusinessSettings, 'dealerType' | 'monthTargets' | 'labourRates'>
+type SettingsField = Exclude<
+  keyof BusinessSettings,
+  'dealerType' | 'monthTargets' | 'labourRates' | 'deliveryCommission'
+>
 
 /** The stored settings with the defaults filled in; the role rates have their own list and save. */
 type StoredSettings = Required<Omit<BusinessSettings, 'labourRates'>>
@@ -50,6 +53,7 @@ const ALL_KEYS = [
 ] as const
 
 const monthTargetValidators = [Validators.required, Validators.min(0), Validators.max(100)]
+const commissionValidators = [Validators.required, Validators.min(0), Validators.max(99.9)]
 
 /** One number field of the form: its label, help text and range-error dictionary keys. */
 interface FieldDef {
@@ -126,8 +130,17 @@ export class BusinessSettingsTabComponent {
       primePct: this.fb.control<number>(BUSINESS_SETTINGS_DEFAULTS.monthTargets.primePct, monthTargetValidators),
       fixedPct: this.fb.control<number>(BUSINESS_SETTINGS_DEFAULTS.monthTargets.fixedPct, monthTargetValidators),
       profitPct: this.fb.control<number>(BUSINESS_SETTINGS_DEFAULTS.monthTargets.profitPct, monthTargetValidators)
+    }),
+    /** Plan 866: what Wolt and 10bis take, in percent of the price without VAT. */
+    deliveryCommission: this.fb.group({
+      woltPct: this.fb.control<number>(BUSINESS_SETTINGS_DEFAULTS.deliveryCommission.woltPct, commissionValidators),
+      tenBisPct: this.fb.control<number>(BUSINESS_SETTINGS_DEFAULTS.deliveryCommission.tenBisPct, commissionValidators)
     })
   })
+  protected readonly commissionFields = [
+    { key: 'woltPct', labelKey: 'delivery_commission_wolt', testId: 'business-commission-wolt' },
+    { key: 'tenBisPct', labelKey: 'delivery_commission_tenbis', testId: 'business-commission-tenbis' }
+  ] as const
   readonly monthTargetFields = MONTH_TARGET_FIELDS
   readonly dealerOptions = [
     { value: 'murshe', label: 'dealer_type_murshe' },
@@ -231,7 +244,7 @@ export class BusinessSettingsTabComponent {
     const value = this.value_()
     const stored = this.stored()
     if (!this.form.valid) return 'why_settings_fix_invalid'
-    return this.fields.some((field) => value[field.key] !== stored[field.key]) ? null : 'why_nothing_to_save'
+    return this.differs(value, stored) ? null : 'why_nothing_to_save'
   })
 
   constructor() {
@@ -423,10 +436,15 @@ export class BusinessSettingsTabComponent {
 
   /** True when any of the six settings or one of the five month targets differs from the stored one. */
   private differs(
-    value: Partial<Record<(typeof ALL_KEYS)[number], unknown>> & { monthTargets?: Partial<Record<string, unknown>> },
+    value: Partial<Record<(typeof ALL_KEYS)[number], unknown>> & {
+      monthTargets?: Partial<Record<string, unknown>>
+      deliveryCommission?: Partial<Record<string, unknown>>
+    },
     stored: StoredSettings
   ): boolean {
     if (ALL_KEYS.some((key) => value[key] !== stored[key])) return true
+    if (value.deliveryCommission?.['woltPct'] !== stored.deliveryCommission.woltPct) return true
+    if (value.deliveryCommission?.['tenBisPct'] !== stored.deliveryCommission.tenBisPct) return true
     return MONTH_TARGET_KEYS.some((key) => value.monthTargets?.[key] !== stored.monthTargets[key])
   }
 

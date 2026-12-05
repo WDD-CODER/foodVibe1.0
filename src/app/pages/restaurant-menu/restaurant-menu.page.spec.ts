@@ -90,6 +90,19 @@ describe('RestaurantMenuPage (plan 725)', () => {
         if (state !== 'costed' || d.priceWithVat == null) return null
         return Math.round((d.priceWithVat / 1.18 - costPerPortion!) * 100) / 100
       },
+      commissionPct: (p: 'wolt' | 'tenbis') => {
+        const c = (opts.settings?.['deliveryCommission'] ?? {}) as { woltPct?: number; tenBisPct?: number }
+        return (p === 'wolt' ? c.woltPct : c.tenBisPct) ?? 0
+      },
+      commissionOf: (d: MenuDish, p: 'wolt' | 'tenbis') =>
+        d.priceWithVat == null ? null : Math.round((d.priceWithVat / 1.18) * cost.commissionPct(p)) / 100,
+      leftOnPlatform: (d: MenuDish, p: 'wolt' | 'tenbis') => {
+        const { state, costPerPortion } = costOf(d)
+        const commission = cost.commissionOf(d, p)
+        if (state !== 'costed' || commission == null) return null
+        return Math.round((d.priceWithVat! / 1.18 - commission - costPerPortion!) * 100) / 100
+      },
+      platformPrice: (d: MenuDish) => (d.priceWithVat == null ? null : 157.33),
       foodTargetPct: () => 32,
       foodCostPct: (d: MenuDish) => {
         const { state, costPerPortion } = costOf(d)
@@ -301,6 +314,55 @@ describe('RestaurantMenuPage (plan 725)', () => {
     fixture.detectChanges()
     expect(names()).toEqual(['א', 'ג'])
     expect(clearButton()).toBeNull()
+  })
+
+  describe('plan 866: sold through a delivery platform', () => {
+    const WORDS = {
+      menu_platform_profit_tip: 'עמלת {{platform}} {{commission}} · מחיר בפלטפורמה לשמירת הרווח {{price}}',
+      delivery_platform_wolt: 'Wolt'
+    }
+    const choice = () => el().querySelector('[data-testid="menu-dish-sold-through"]')
+    const left = (i = 0) => rows()[i].querySelector<HTMLElement>('[data-testid="menu-dish-left"]')!
+    const pct = (i = 0) => rows()[i].querySelector<HTMLElement>('[data-testid="menu-dish-profit-pct"]')!
+    const pick = (value: string) => {
+      ;(fixture.componentInstance as unknown as { soldThrough_: WritableSignal<string> }).soldThrough_.set(value)
+      fixture.detectChanges()
+    }
+
+    it('the choice is hidden with no commission and shown with one', async () => {
+      await setup([dish('1')], { settings: { deliveryCommission: { woltPct: 0, tenBisPct: 0 } } })
+      expect(choice()).toBeNull()
+      fixture.destroy()
+      TestBed.resetTestingModule()
+      await setup([dish('1')], { settings: { deliveryCommission: { woltPct: 25, tenBisPct: 0 } } })
+      expect(choice()).not.toBeNull()
+    })
+
+    it('Wolt changes the profit and the profit percent and puts the tooltip on the profit; the room restores them', async () => {
+      await setup([dish('1')], {
+        words: WORDS,
+        settings: { deliveryCommission: { woltPct: 25, tenBisPct: 0 } }
+      })
+      expect(left().textContent).toContain('90.00')
+      expect(left().getAttribute('tabindex')).toBeNull()
+      pick('wolt')
+      expect(left().textContent).toContain('65.00')
+      expect(pct().textContent).toContain('65.0')
+      expect(left().getAttribute('tabindex')).toBe('0')
+      pick('room')
+      expect(left().textContent).toContain('90.00')
+      expect(pct().textContent).toContain('90.0')
+      expect(left().getAttribute('tabindex')).toBeNull()
+    })
+
+    it('a partial-cost dish keeps its text on a platform', async () => {
+      await setup([dish('1', { costSource: 'recipe', recipeId: 'r' })], {
+        settings: { deliveryCommission: { woltPct: 25, tenBisPct: 0 } }
+      })
+      pick('wolt')
+      expect(left().textContent).toContain('menu_dish_left_unknown')
+      expect(left().getAttribute('tabindex')).toBeNull()
+    })
   })
 
   describe('plan 759: VAT in the shared tooltip', () => {

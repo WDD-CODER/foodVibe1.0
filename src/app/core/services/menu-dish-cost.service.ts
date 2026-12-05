@@ -118,4 +118,37 @@ export class MenuDishCostService {
     const raiseBy = Math.round((result.gross - dish.priceWithVat) * 100) / 100
     return raiseBy > 0 ? { price: result.gross, raiseBy } : null
   }
+
+  /** Plan 866: the stored commission percent of a delivery platform; 0 when none is stored. */
+  commissionPct(platform: 'wolt' | 'tenbis'): number {
+    const c = this.business_()?.settings?.deliveryCommission
+    return (platform === 'wolt' ? c?.woltPct : c?.tenBisPct) ?? 0
+  }
+
+  /** Net price × percent ÷ 100, to 2 decimals; null without a price. */
+  commissionOf(dish: Pick<MenuDish, 'priceWithVat'>, platform: 'wolt' | 'tenbis'): number | null {
+    const net = this.netPrice(dish)
+    if (net == null) return null
+    return Math.round(net * this.commissionPct(platform)) / 100
+  }
+
+  /** Net price − commission − cost per portion, only for a fully costed dish with a price. */
+  leftOnPlatform(dish: MenuDish, platform: 'wolt' | 'tenbis'): number | null {
+    const net = this.netPrice(dish)
+    const commission = this.commissionOf(dish, platform)
+    const cost = this.costOf(dish)
+    if (net == null || commission == null || cost.state !== 'costed' || cost.costPerPortion == null) return null
+    return Math.round((net - commission - cost.costPerPortion) * 100) / 100
+  }
+
+  /** The menu price (with VAT) at which the dish keeps its in-room profit after the commission; null without a price or at 0%. */
+  platformPrice(dish: Pick<MenuDish, 'priceWithVat'>, platform: 'wolt' | 'tenbis'): number | null {
+    const net = this.netPrice(dish)
+    const pct = this.commissionPct(platform)
+    if (net == null || pct <= 0) return null
+    const platformNet = net / (1 - pct / 100)
+    const settings = this.business_()?.settings
+    if ((settings?.dealerType ?? 'murshe') === 'patur') return Math.round(platformNet * 100) / 100
+    return Math.round(platformNet * (1 + (settings?.vatRatePct ?? DEFAULT_VAT_RATE_PCT) / 100) * 100) / 100
+  }
 }
