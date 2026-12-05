@@ -7,12 +7,14 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
+    padding-block-end: var(--space-4);
   }
 
   .par__title {
     margin: 0;
 
     font-size: var(--fs-xl);
+    font-weight: 600;
   }
 
   .par__chips {
@@ -28,7 +30,7 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-3);
+    gap: var(--space-2) var(--space-4);
   }
 
   .par__search {
@@ -62,7 +64,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-2);
+    gap: var(--space-1) var(--space-3);
   }
 
   .par__box {
@@ -76,6 +78,7 @@
   .par__use-by {
     color: var(--color-text-muted);
     font-size: var(--fs-sm);
+    line-height: 1.4;
   }
 
   .par__saved {
