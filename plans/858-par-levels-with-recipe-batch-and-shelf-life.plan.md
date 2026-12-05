@@ -66,6 +66,19 @@ public/assets/data/dictionary.json
 e2e/ui/858-1.spec.ts
 docs/brain/inventory.md
 docs/brain/component-families.md
+src/app/core/guards/pending-changes-routes.spec.ts
+src/app/core/resolvers/product.resolver.spec.ts
+src/app/core/services/export.service.spec.ts
+src/app/core/services/kitchen-state.service.spec.ts
+src/app/core/services/menu-dish-cost.service.spec.ts
+src/app/core/services/metadata-registry.service.spec.ts
+src/app/core/services/permission.service.spec.ts
+src/app/core/services/product-data.service.spec.ts
+src/app/core/services/recipe-cost.service.spec.ts
+src/app/core/services/recipe-export.service.spec.ts
+src/app/core/services/scaling.service.spec.ts
+src/app/pages/frontdesk/assistant/assistant-settings.data.spec.ts
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
