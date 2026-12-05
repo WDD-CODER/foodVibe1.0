@@ -69,9 +69,8 @@
                 <td class="c-num">{{ row.quantity }}</td>
                 @for (field of returnFields; track field) {
                   <td class="c-num">
-                    <span appNumberBox
-                      ><input
-                        type="number"
+                    <!-- prettier-ignore -->
+                    <span appNumberBox><input type="number"
                         min="0"
                         step="1"
                         class="c-input loading-num"
@@ -85,9 +84,8 @@
                 }
                 @if (canMoney_()) {
                   <td class="c-num">
-                    <span appNumberBox
-                      ><input
-                        type="number"
+                    <!-- prettier-ignore -->
+                    <span appNumberBox><input type="number"
                         min="0"
                         step="any"
                         class="c-input loading-num loading-cost"
