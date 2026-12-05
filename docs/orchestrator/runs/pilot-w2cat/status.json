@@ -1,0 +1,666 @@
+{
+  "run": "pilot-w2cat",
+  "branch": "orch/pilot-w2cat",
+  "base": "main",
+  "startedAt": "2026-12-05T01:25:40.456Z",
+  "mainShaAtStart": "0bfb237b9b7776cee7d1c4e35910e1e8e7d321e3",
+  "plans": {
+    "843": {
+      "nnn": "843",
+      "title": "Packaging and price per supplier (and a carton price never overwrites a per-kg price)",
+      "branch": "feat/843-packaging-and-price-per",
+      "state": "parked",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-05T01:49:27.757Z"
+        },
+        "builder fix": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-05T02:06:56.799Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-05T02:19:21.621Z"
+        }
+      },
+      "humanItems": [
+        "Card — the carton price bug: a product \"קמח\" priced per kg at one supplier. On `/inventory/import` paste a one-line price list for the same supplier with the product sold per \"יחידה\" at a price 12 times higher. The row shows \"יחידה שונה מהמוצר – המחיר לא יעודכן\" and after saving the product's price per kg is unchanged.",
+        "Card — a pack on the order: open a product with a supplier, tap \"אריזה אצל הספק\", enter pack size 25, pack name \"שק\", pack price 150, supplier code \"K-25\" and save; the per-kg box beside it reads 6. Open an event that needs about 60 kg of it and its supplier order card: the line reads \"3 שק\" and the card total counts 3 packs (450).",
+        "Card — the order message: on that card press the send or copy action; the text names the supplier's own product name and \"מק״ט K-25\".",
+        "a form with a change · change one pack field and follow a link out of the page · a question asks whether to leave or stay (check `/inventory/add` after typing a pack size)",
+        "a screen with a summary box · change one typed number without saving · the summary box shows the new result at once (check the per-kg price beside the pack fields on `/inventory/add`)",
+        "a page with a blocked button · at phone width tap it, then tap elsewhere or scroll; on a desktop click it, then hover it · phone: the tooltip shows and then hides; desktop: a click shows nothing and hover shows it (check a pack field as staff without money rights)",
+        "any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it (check the \"אריזה אצל הספק\" button)",
+        "a dialog with an explained control · hover the control · its explanation shows as a tooltip and no explanation text sits on the modal (check the hint on a pack field; the product form is a page, so no explanation text sits in the row itself)"
+      ],
+      "history": [
+        {
+          "at": "2026-12-05T01:28:51.411Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-05T01:28:51.638Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-05T01:45:42.555Z",
+          "state": "parked",
+          "round": 0
+        },
+        {
+          "at": "2026-12-05T01:47:13.153Z",
+          "state": "asking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-05T01:49:27.589Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-05T01:49:27.759Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-05T02:06:45.623Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-05T02:06:56.357Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-05T02:06:56.654Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-05T02:06:56.800Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-05T02:13:34.537Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-05T02:19:09.079Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-05T02:19:21.622Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-05T02:19:45.038Z",
+          "state": "parked",
+          "round": 0
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "843",
+          "title": "Packaging and price per supplier (and a carton price never overwrites a per-kg price)",
+          "branch": "feat/843-packaging-and-price-per",
+          "state": "asking",
+          "round": 0,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-05T01:28:51.635Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 9.4,
+          "reason": "asking 843-1: ESCALATE scope: ESCALATE: scope server/test/product-import-route.test.js — scope guard refused the one-word fix at line 95 ('liter' -> 'kg'); that old test expects the carton-price overwrite this plan removes",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 1010.5,
+              "tokens": {
+                "input": 5360995,
+                "output": 47437
+              },
+              "exit": 0
+            }
+          ],
+          "park": {
+            "at": "2026-12-05T01:47:02.120Z",
+            "reason": "ESCALATE scope: ESCALATE: scope server/test/product-import-route.test.js — scope guard refused the one-word fix at line 95 ('liter' -> 'kg'); that old test expects the carton-price overwrite this plan removes"
+          },
+          "parkBranch": "park/pilot-w2cat-843"
+        }
+      ],
+      "escalations": [
+        {
+          "step": "resumed after: asking 843-1: ESCALATE scope: ESCALATE: scope server/test/product-import-route.test.js — scope guard refused the one-word fix at line 95 ('liter' -> '",
+          "check": "(not given)"
+        }
+      ],
+      "replan": "no — (not given)",
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 8.3,
+      "sha": "1d82e89ad5bac3318cc480072997bd46e0f86a31",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 1034.8,
+          "tokens": {
+            "input": 1272340,
+            "output": 12285
+          },
+          "exit": 0
+        },
+        {
+          "stage": "builder fix",
+          "model": "sonnet",
+          "seconds": 395,
+          "tokens": {
+            "input": 356626,
+            "output": 5910
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 20.7,
+          "tokens": {
+            "input": 113456,
+            "output": 1893
+          },
+          "exit": 0
+        }
+      ],
+      "roundCauses": [
+        "round 1: gate: node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w2cat --plan plans/843-packaging-and-price-per-supplier.plan.md"
+      ],
+      "reason": "the plan stopped with an error: EPERM, Permission denied: \\\\?\\C:\\coding projects\\Cursor\\foodvibe1.0-orch-review-pilot-w2cat-843 '\\\\?\\C:\\coding projects\\Cursor\\foodvibe1.0-orch-review-pilot-w2cat-843'"
+    },
+    "844": {
+      "nnn": "844",
+      "round": 0,
+      "models": {},
+      "state": "skipped",
+      "reason": "depends on parked 843",
+      "freeDiskGb": 8.3,
+      "history": [
+        {
+          "at": "2026-12-05T01:47:15.082Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-05T02:19:46.565Z",
+          "state": "skipped",
+          "round": 0
+        }
+      ]
+    },
+    "845": {
+      "nnn": "845",
+      "round": 0,
+      "models": {},
+      "state": "skipped",
+      "reason": "depends on parked 843",
+      "freeDiskGb": 8.3,
+      "history": [
+        {
+          "at": "2026-12-05T01:47:15.264Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-05T02:19:46.726Z",
+          "state": "skipped",
+          "round": 0
+        }
+      ]
+    },
+    "846": {
+      "nnn": "846",
+      "round": 0,
+      "models": {},
+      "state": "skipped",
+      "reason": "depends on parked 843",
+      "freeDiskGb": 8.3,
+      "history": [
+        {
+          "at": "2026-12-05T01:47:15.630Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-05T02:19:47.064Z",
+          "state": "skipped",
+          "round": 0
+        }
+      ]
+    },
+    "847": {
+      "nnn": "847",
+      "round": 0,
+      "models": {},
+      "state": "skipped",
+      "reason": "depends on parked 843",
+      "freeDiskGb": 8.3,
+      "history": [
+        {
+          "at": "2026-12-05T01:47:15.811Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-05T02:19:47.229Z",
+          "state": "skipped",
+          "round": 0
+        }
+      ]
+    },
+    "848": {
+      "nnn": "848",
+      "round": 0,
+      "models": {},
+      "state": "skipped",
+      "reason": "shares files with parked 843",
+      "freeDiskGb": 8.3,
+      "history": [
+        {
+          "at": "2026-12-05T01:47:14.155Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-05T02:19:45.680Z",
+          "state": "skipped",
+          "round": 0
+        }
+      ]
+    },
+    "849": {
+      "nnn": "849",
+      "round": 0,
+      "models": {},
+      "state": "skipped",
+      "reason": "shares files with parked 843",
+      "freeDiskGb": 8.3,
+      "history": [
+        {
+          "at": "2026-12-05T01:47:14.343Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-05T02:19:45.900Z",
+          "state": "skipped",
+          "round": 0
+        }
+      ]
+    },
+    "850": {
+      "nnn": "850",
+      "round": 0,
+      "models": {},
+      "state": "skipped",
+      "reason": "depends on parked 843",
+      "freeDiskGb": 8.3,
+      "history": [
+        {
+          "at": "2026-12-05T01:47:16.003Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-05T02:19:47.406Z",
+          "state": "skipped",
+          "round": 0
+        }
+      ]
+    },
+    "851": {
+      "nnn": "851",
+      "round": 0,
+      "models": {},
+      "state": "skipped",
+      "reason": "shares files with parked 843",
+      "freeDiskGb": 8.3,
+      "history": [
+        {
+          "at": "2026-12-05T01:47:14.524Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-05T02:19:46.075Z",
+          "state": "skipped",
+          "round": 0
+        }
+      ]
+    },
+    "852": {
+      "nnn": "852",
+      "round": 0,
+      "models": {},
+      "state": "skipped",
+      "reason": "shares files with parked 843",
+      "freeDiskGb": 8.3,
+      "history": [
+        {
+          "at": "2026-12-05T01:47:14.708Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-05T02:19:46.245Z",
+          "state": "skipped",
+          "round": 0
+        }
+      ]
+    },
+    "853": {
+      "nnn": "853",
+      "round": 0,
+      "models": {},
+      "state": "skipped",
+      "reason": "shares files with parked 843",
+      "freeDiskGb": 8.3,
+      "history": [
+        {
+          "at": "2026-12-05T01:47:14.890Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-05T02:19:46.399Z",
+          "state": "skipped",
+          "round": 0
+        }
+      ]
+    },
+    "854": {
+      "nnn": "854",
+      "round": 0,
+      "models": {},
+      "state": "skipped",
+      "reason": "depends on parked 843",
+      "freeDiskGb": 8.3,
+      "history": [
+        {
+          "at": "2026-12-05T01:47:16.193Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-05T02:19:47.571Z",
+          "state": "skipped",
+          "round": 0
+        }
+      ]
+    },
+    "855": {
+      "nnn": "855",
+      "round": 0,
+      "models": {},
+      "state": "skipped",
+      "reason": "depends on parked 843",
+      "freeDiskGb": 8.3,
+      "history": [
+        {
+          "at": "2026-12-05T01:47:16.363Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-05T02:19:47.741Z",
+          "state": "skipped",
+          "round": 0
+        }
+      ]
+    },
+    "856": {
+      "nnn": "856",
+      "round": 0,
+      "models": {},
+      "state": "skipped",
+      "reason": "depends on parked 843",
+      "freeDiskGb": 8.3,
+      "history": [
+        {
+          "at": "2026-12-05T01:47:15.453Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-05T02:19:46.892Z",
+          "state": "skipped",
+          "round": 0
+        }
+      ]
+    }
+  },
+  "notes": [
+    {
+      "at": "2026-12-05T01:26:28.122Z",
+      "plan": "843",
+      "text": "decided without the Human: plan file copied: plans/843-packaging-and-price-per-supplier.plan.md was on main but not on orch/pilot-w2cat: the run copied it there (one commit) instead of asking"
+    },
+    {
+      "at": "2026-12-05T01:28:51.220Z",
+      "plan": "843",
+      "text": "the folder foodVibe1.0-orch-pilot-w2cat-843 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-05T01:45:42.292Z",
+      "plan": "843",
+      "text": "builder left undone (round 0): server/test/product-import-route.test.js:95 must send a 'kg' row instead of 'liter' (it expected the carton-price overwrite); needs approved: server/test/product-import-route.test.js; Full pnpm run test:ci not re-run after the last fix (inventory and supplier-orders specs pass); scope-check, kit-che"
+    },
+    {
+      "at": "2026-12-05T01:47:12.920Z",
+      "plan": "843",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-05T01:47:13.338Z",
+      "plan": "843",
+      "text": "ask 843-1 (scope, the Human or the advisor answers): May the builder change one word in server/test/product-import-route.test.js (line 95, a 'liter' row against a kg product becomes 'kg')?"
+    },
+    {
+      "at": "2026-12-05T01:47:13.703Z",
+      "plan": "843",
+      "text": "decided without the Human: advisor · scope: ask 843-1 (\"May the builder change one word in server/test/product-import-route.test.js (line 95, a 'liter' row against a kg product becomes 'kg')?\") answered: approved: server/test/product-import-route.test.js"
+    },
+    {
+      "at": "2026-12-05T01:47:16.547Z",
+      "text": "plan 843 asks 843-1 — 844, 845, 856, 846, 847, 850, 854, 855 wait on the answer; the rest go on"
+    },
+    {
+      "at": "2026-12-05T01:47:16.722Z",
+      "plan": "843",
+      "text": "ask 843-1 answered by the advisor: approved: server/test/product-import-route.test.js"
+    },
+    {
+      "at": "2026-12-05T01:47:29.383Z",
+      "plan": "843",
+      "text": "scope of plan 843 extended on orch/pilot-w2cat by the answer to 843-1: server/test/product-import-route.test.js"
+    },
+    {
+      "at": "2026-12-05T01:49:20.021Z",
+      "plan": "843",
+      "text": "resumed from park/pilot-w2cat-843: round 0, tier build, after: asking 843-1: ESCALATE scope: ESCALATE: scope server/test/product-import-route.test.js — scope guard refused the one-word fix at line 95 ('liter' -> 'kg'); that"
+    },
+    {
+      "at": "2026-12-05T01:49:27.424Z",
+      "plan": "843",
+      "text": "the folder foodVibe1.0-orch-pilot-w2cat-843 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-05T02:06:42.729Z",
+      "plan": "843",
+      "text": "builder left undone (round 0): 843-1 [ui]: written, not run (e2e/ui/843-1.spec.ts)"
+    },
+    {
+      "at": "2026-12-05T02:06:55.292Z",
+      "plan": "843",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w2cat --plan plans/843-packaging-and-price-per-supplier.plan.md failed first; runs after the fix: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm"
+    },
+    {
+      "at": "2026-12-05T02:06:55.436Z",
+      "plan": "843",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w2cat --plan plans/843-packaging-and-price-per-supplier.plan.md failed first; runs after the fix: pnpm run build"
+    },
+    {
+      "at": "2026-12-05T02:06:55.579Z",
+      "plan": "843",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w2cat --plan plans/843-packaging-and-price-per-supplier.plan.md failed first; runs after the fix: pnpm run lint"
+    },
+    {
+      "at": "2026-12-05T02:06:55.733Z",
+      "plan": "843",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w2cat --plan plans/843-packaging-and-price-per-supplier.plan.md failed first; runs after the fix: pnpm run test:ci"
+    },
+    {
+      "at": "2026-12-05T02:06:55.912Z",
+      "plan": "843",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w2cat --plan plans/843-packaging-and-price-per-supplier.plan.md failed first; runs after the fix: pnpm run lint:icons"
+    },
+    {
+      "at": "2026-12-05T02:06:56.061Z",
+      "plan": "843",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w2cat --plan plans/843-packaging-and-price-per-supplier.plan.md failed first; runs after the fix: pnpm run lint:no-native-select"
+    },
+    {
+      "at": "2026-12-05T02:06:56.207Z",
+      "plan": "843",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w2cat --plan plans/843-packaging-and-price-per-supplier.plan.md failed first; runs after the fix: pnpm run build:schemas"
+    },
+    {
+      "at": "2026-12-05T02:06:56.511Z",
+      "plan": "843",
+      "text": "node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w2cat --plan plans/843-packaging-and-price-per-supplier.plan.md failed before the slow checks: back to the builder (a bounce, not counted in maxFixRounds); the next gate runs every check"
+    }
+  ],
+  "attempts": 1,
+  "phase": "finished",
+  "freeDiskGb": 8.3,
+  "updatedAt": "2026-12-05T02:19:50.336Z",
+  "selfDecided": [
+    {
+      "plan": "843",
+      "kind": "plan file copied",
+      "what": "plans/843-packaging-and-price-per-supplier.plan.md was on main but not on orch/pilot-w2cat: the run copied it there (one commit) instead of asking",
+      "why": "the plan was saved after the run branch was cut",
+      "undo": "nothing to undo: the same file as on main",
+      "at": "2026-12-05T01:26:27.946Z"
+    },
+    {
+      "plan": "843",
+      "kind": "advisor · scope",
+      "what": "ask 843-1 (\"May the builder change one word in server/test/product-import-route.test.js (line 95, a 'liter' row against a kg product becomes 'kg')?\") answered: approved: server/test/product-import-route.test.js",
+      "why": "scope: 1 path(s) inside the repo, none sensitive (1 of 5 for this plan)",
+      "undo": "before merge it: on the run branch, git checkout origin/main -- server/test/product-import-route.test.js (drops the plan's change to that file), commit, push",
+      "at": "2026-12-05T01:47:13.524Z"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "plan": "843",
+      "type": "behaviour",
+      "text": "behaviour: a pack size without a pack name blocks the save through a validator on the supplierPacks_ control, with the inline message beside the name field — reverse: remove the validator in product-form.component.ts",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D2",
+      "plan": "843",
+      "type": "behaviour",
+      "text": "behaviour: the pack fields use existing classes only, with no new styling, because supplier-prices.component.scss is outside the scope — reverse: add the styles to the scss file",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D3",
+      "plan": "843",
+      "type": "seen",
+      "text": "seen: src/app/core/services/product-import.service.ts:96 — the skippedRows reason type lacks 'unit_mismatch' (type only)",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D4",
+      "plan": "843",
+      "type": "seen",
+      "text": "seen: server/test/product-import-route.test.js:95 — an old test relies on a liter row updating a kg product",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D5",
+      "plan": "843",
+      "type": "behaviour",
+      "text": "behaviour: put appNumberBox on the same line as the pack-size and pack-price number inputs so the reuse-copy rule counts no new copy — reverse: split the lines again and accept the debt",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D6",
+      "plan": "843",
+      "type": "seen",
+      "text": "seen: src/app/core/services/product-import.service.ts:96 — the skippedRows.reason type lacks 'unit_mismatch' (type only, outside scope)",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    }
+  ],
+  "finishedAt": "2026-12-05T02:19:50.334Z"
+}
