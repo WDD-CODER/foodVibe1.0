@@ -4198,6 +4198,21 @@
     "invite_email_not_sent": "המייל לא נשלח — אפשר להעתיק את הקישור ולשלוח אותו בעצמכם",
     "invite_copy_failed": "לא הצלחנו להעתיק. זה הקישור: {link}",
     "settings_ai_usage_title": "שימוש החודש",
-    "platform_ai_scans_empty_hint": "ריק = ללא הגבלה"
+    "platform_ai_scans_empty_hint": "ריק = ללא הגבלה",
+    "purchase_order_save": "שמירה כהזמנה",
+    "purchase_order_saved": "ההזמנה נשמרה",
+    "purchase_order_status_draft": "טיוטה",
+    "purchase_order_status_sent": "נשלחה",
+    "purchase_order_sent_at": "נשלחה ב-{date}",
+    "purchase_order_changed": "השתנתה מאז השליחה",
+    "purchase_order_changed_hint": "האירוע השתנה אחרי ששלחתם את ההזמנה. שלחו לספק עדכון.",
+    "purchase_order_change_added": "נוסף: {name}",
+    "purchase_order_change_removed": "הוסר: {name}",
+    "purchase_order_change_qty": "{name}: מ-{from} ל-{to}",
+    "purchase_order_send_update": "שליחת עדכון",
+    "purchase_order_update_title": "עדכון להזמנה",
+    "purchase_order_mark_sent": "סימון כנשלחה",
+    "purchase_order_no_longer_needed": "הזמנה שנשלחה ל-{supplier} כבר לא נחוצה",
+    "purchase_order_save_first": "שמרו את האירוע קודם"
   }
 }

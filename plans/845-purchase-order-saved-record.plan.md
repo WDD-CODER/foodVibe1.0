@@ -85,7 +85,7 @@ append the path to the scope block above and retry.
 - INV-none beyond these: no other invariant's `Touches` globs are reached.
 
 ## Reuse Check
-- `PurchaseOrderDataService` — family: entity-data-service — rung: 3 — why: a thin sibling of `MenuEventDataService` on `BaseEntityDataService`; no existing service holds orders.
+- `PurchaseOrderDataService` (`purchase-order-data.service.ts`) — family: entity-data-service — rung: 3 — why: a thin sibling of `MenuEventDataService` on `BaseEntityDataService`; no existing service holds orders.
 - `purchase-orders.util.ts` (`orderFromCard`, `diffOrderLines`, `buildUpdateMessage`) — family: helpers — rung: 3 — why: the pure order logic lives beside `supplier-orders.util.ts`, which it reads (`SupplierOrderCard`, `buildOrderMessage` style); it does not repeat the card building.
 - the status chip and change list on a card — family: chip — rung: 2 — why: the existing `c-chip` and the card's `so-line-hint` line; no new `.c-*` class and no new component.
 - `PurchaseOrder` model — family: entity-schemas — rung: 3 — why: a client mirror of the new schema file, like `booking.model.ts`.
@@ -153,13 +153,13 @@ line or file this plan names was removed, renamed or rewritten).
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Add the saved order as a new kind of record the server validates — schema with the fields, limits and statuses above, registered in the entity index, the collection list (user data, backup, not cloned, not searchable) and the money-field list — shared/schemas/entities/purchase-order.schema.ts, shared/schemas/entities/index.ts, shared/schemas/money-fields.ts, server/constants/collections.js
-- [ ] A2: Index orders by supplier and event so reopening the dialog is one cheap read — `purchase_orders_business_supplier_event` — server/db.js
-- [ ] A3: Test the new record against a real test database — the seven cases named in Done-when, plus a valid body for the new type in the cross-business list — server/test/purchase-orders.test.js, server/test/cross-business.test.js
-- [ ] A4: Give the client the order type and a small service that lists, creates and updates orders — a mirror of the schema, a service like the menu-event one with an `ordersForEvent(eventId)` read, loaded when the dialog opens; both new files added to their breadcrumbs — src/app/core/models/purchase-order.model.ts, src/app/core/services/purchase-order-data.service.ts, src/app/core/models/breadcrumbs.md, src/app/core/services/breadcrumbs.md
-- [ ] A5: Write the pure order logic and its tests — turn a card into an order, compare sent lines with current lines (quantities only, by product or name), build the update message with the change list — src/app/core/utils/purchase-orders.util.ts, src/app/core/utils/purchase-orders.util.spec.ts
-- [ ] A6: Show status and "changed since sent" on each supplier card, and save on send — chip, change list, save-as-draft, mark-sent, send-update, the "no longer needed" line, the unsaved-event tooltip, failed-save handling; spec for each flow in Done-when — src/app/pages/menu-intelligence/components/supplier-orders/supplier-orders.component.ts, src/app/pages/menu-intelligence/components/supplier-orders/supplier-orders.component.html, src/app/pages/menu-intelligence/components/supplier-orders/supplier-orders.component.spec.ts
-- [ ] A7: Add the new on-screen texts — the fourteen keys above — public/assets/data/dictionary.json
+- [x] A1: Add the saved order as a new kind of record the server validates — schema with the fields, limits and statuses above, registered in the entity index, the collection list (user data, backup, not cloned, not searchable) and the money-field list — shared/schemas/entities/purchase-order.schema.ts, shared/schemas/entities/index.ts, shared/schemas/money-fields.ts, server/constants/collections.js
+- [x] A2: Index orders by supplier and event so reopening the dialog is one cheap read — `purchase_orders_business_supplier_event` — server/db.js
+- [x] A3: Test the new record against a real test database — the seven cases named in Done-when, plus a valid body for the new type in the cross-business list — server/test/purchase-orders.test.js, server/test/cross-business.test.js
+- [x] A4: Give the client the order type and a small service that lists, creates and updates orders — a mirror of the schema, a service like the menu-event one with an `ordersForEvent(eventId)` read, loaded when the dialog opens; both new files added to their breadcrumbs — src/app/core/models/purchase-order.model.ts, src/app/core/services/purchase-order-data.service.ts, src/app/core/models/breadcrumbs.md, src/app/core/services/breadcrumbs.md
+- [x] A5: Write the pure order logic and its tests — turn a card into an order, compare sent lines with current lines (quantities only, by product or name), build the update message with the change list — src/app/core/utils/purchase-orders.util.ts, src/app/core/utils/purchase-orders.util.spec.ts
+- [x] A6: Show status and "changed since sent" on each supplier card, and save on send — chip, change list, save-as-draft, mark-sent, send-update, the "no longer needed" line, the unsaved-event tooltip, failed-save handling; spec for each flow in Done-when — src/app/pages/menu-intelligence/components/supplier-orders/supplier-orders.component.ts, src/app/pages/menu-intelligence/components/supplier-orders/supplier-orders.component.html, src/app/pages/menu-intelligence/components/supplier-orders/supplier-orders.component.spec.ts
+- [x] A7: Add the new on-screen texts — the fourteen keys above — public/assets/data/dictionary.json
 
 ## Technical Considerations
 - Dependencies: `SupplierOrdersComponent`, `buildSupplierOrders` / `buildOrderMessage` in `supplier-orders.util.ts` (read, not changed), `MenuEventDataService` (read), `BaseEntityDataService`, the generic data API.
@@ -190,3 +190,24 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - behaviour: a clipboard copy is not a send; only WhatsApp and the share sheet mark an order sent, and «סימון כנשלחה» is the manual mark.
 - behaviour: the changed check compares quantities only (not prices), so a price rise never raises the warning.
 - behaviour: purchase orders are not tied to a module switch; they follow the events module the dialog already lives in.
+
+### Round 2 (judgment builder, re-implemented from base ec6120a0)
+- ANSWER 845-1 (advisor): `docs/brain/component-families.md` approved and already in the scope block; three registry lines added (entity-data-service, helpers, entity-schemas).
+- Reuse Check row of the data service now names its file (`purchase-order-data.service.ts`) — kit-checks `reuse-undeclared` asked for it.
+- No `[disabled]` binding added (tooltip debt baseline); a running save is guarded in code (`isSaving_()`), `aria-busy` shows it.
+- behaviour: `expectedPrice` holds what the whole line is expected to cost (the card's `lineCost`), not a unit price; `expectedTotal` is left out when the card is partial — reverse: store `lineCost / buyQty` and always write the total.
+- behaviour: the tooltip of the disabled «שמירה כהזמנה» uses a new key `purchase_order_save_first` («שמרו את האירוע קודם») — the existing `supplier_move_save_first` reads «שמרו את האירוע כדי להעביר ספק», wrong here — reverse: point `saveOrderWhy()` back at `supplier_move_save_first`.
+- behaviour: on a changed card «שליחת עדכון» takes the place of the WhatsApp button (the update carries the full order too) — reverse: show both buttons in `supplier-orders.component.html`.
+- behaviour: a card of an unsaved event still sends as before (WhatsApp/share/copy) and saves nothing — reverse: block `send()` while `canSaveMove_()` is false.
+- behaviour: staff cannot change an order someone else saved (server NOT_CREATOR), so a staff save/send of such a card creates a new order that carries its status and send history; the newest order wins on the card — reverse: in `saveOrder()` show «השמירה נכשלה» instead of creating.
+- behaviour: the purchase unit of a line may be empty (an unnamed supplier pack, plan 843), so the schema allows `purchase.unit: ''` — reverse: `.min(1)` in `purchase-order.schema.ts`.
+- behaviour: the orders list is read whole (`GET /api/v1/data/purchaseOrders`) and filtered by event on the client — the generic API has no field filter; the index serves a later server read — reverse: add an `?eventId=` filter to the generic route.
+- Evidence (after the code commit 323cf7d1; only this plan file changed after):
+  - `pnpm run build` → exit 0
+  - `pnpm run lint` → exit 0 (0 errors, 74 warnings, none in the changed files: `npx eslint` on them → exit 0)
+  - `pnpm run test:server` → exit 0, `Test Files 241 passed (241)`, `Tests 3565 passed (3565)` (includes `purchase-orders.test.js` 7 named cases and `cross-business.test.js`)
+  - `pnpm run test:ci` → exit 0, `TOTAL: 4525 SUCCESS` (includes `purchase-orders.util.spec.ts` and `supplier-orders.component.spec.ts`, focused run 35/35)
+  - `node scripts/scope-check.mjs --arch …` → `ARCH: ok INV-1, INV-2, INV-4`; `--reuse` → exit 0 `REUSE: ok`
+  - `node scripts/scope-check.mjs --diff=origin/orch/pilot-w2cat …` → `SCOPE: ok`; kit-checks → `KIT_CHECKS: ok (6 checks)`; kit-manifest-check → ok
+  - override-check, lint:icons, lint:no-native-select, plan-ledger-check, breadcrumbs-check, ci-scope-check → exit 0
+  - `node scripts/log-query.mjs --since=plan-start --level=error` → `SKIP: no database configured`
