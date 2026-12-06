@@ -425,6 +425,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
   `src/app/core/services/menu-event-data.service.ts`). A service's own log event and "empty the list on
   reload" go in `EntityLoadOptions`; a legacy-field migration goes in a `normalizeRow` override.
 - Plan 845: `PurchaseOrderDataService` (`purchase-order-data.service.ts`) in `src/app/core/services/`, a thin sibling on `BaseEntityDataService` (`ordersForEvent`, `create`, `update`).
+- Plan 846: `receiving.service.ts` (`src/app/pages/receiving/`) is the browser's one client of the receiving routes (`loadReceipts`, `saveReceipt`, `markCreditReceived`), built like `StockCountService` over `API.receiving`.
 - Plan 765: MenuDesignDataService (created by plan 764) overrides `ensureLoaded` so a failed load is remembered
   (`loadFailed_`) and tried again; it adds `duplicateDesign`, `defaultDesign_` and `menuDesignsEnsureLoadedResolver`.
 - When: a new entity type needs a client data service.
@@ -466,6 +467,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Status: stable
 - Use: route resolvers `src/app/core/resolvers/*-ensure-loaded.resolver.ts`; the consultant's entry check `diagnosisGuard` in `src/app/pages/diagnosis/diagnosis.guard.ts` (plan 634: home modules while acting, `moduleGuard` at home).
 - Plan 790: `.reset-page` in `src/app/pages/reset-password/reset-password.page.scss` — the bare one-form page frame (title, form column, password eye).
+- Plan 846: `receiving.page.ts` (`src/app/pages/receiving/`) — one page for one order (`/receiving/:orderId`) that loads the order and its receipts from the receiving route and shows `app-loader` / `app-empty-state` while loading or failing.
 - When: a route needs its collection loaded first, or a screen opens only for the consultant's own module.
 - Known copies: none.
 - `monthlyPlanGuard` (`src/app/pages/monthly-plan/monthly-plan.guard.ts`, plan 727): staff go to `/dashboard`, everyone else passes `moduleGuard(['monthly_plan'])`; the server stays the real gate.
@@ -1513,4 +1515,12 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Use: server `services/event-quote.js` (`buildQuote`, `renderQuoteHtml`, `quoteEmail`) and `routes/event-quotes.js` (`ownerRouter` at `/api/v1/events/:id/quotes`, `pageRouter` at `/q`); browser `EventQuoteService` and `app-event-quote-panel` on the event page.
 - Pieces: shared/schemas/entities/event-quote.schema.ts, server/services/event-quote.js, server/routes/event-quotes.js, src/app/core/services/event-quote.service.ts, src/app/pages/menu-intelligence/components/event-quote-panel/.
 - When: anything a client receives that shows an event's price (a quote, a later invoice or approval page) — build on the numbered immutable snapshot and its token page; never copy a cost field into it.
+- Known copies: none.
+
+### goods-receiving — what arrived against a purchase order (plan 846)
+
+- Status: stable — plan 846
+- Use: server `routes/receiving.js` at `/api/v1/receiving`; browser `ReceivingPage` (`/receiving/:orderId`) and `ReceivingService`; the outcome rule `deriveLineOutcome` and `remainingByLine` are plain functions shared by both.
+- Pieces: shared/schemas/entities/goods-receipt.schema.ts, shared/schemas/receiving/receiving-input.schema.ts, server/routes/receiving.js, src/app/pages/receiving/.
+- When: anything that records or reads a delivery against an order (stock ledger, invoice matching) — read the `goodsReceipts` collection and its stored `baseQuantity`; never recompute outcomes in a second place.
 - Known copies: none.

@@ -35,6 +35,7 @@ import { dishSalesMonthSchema } from './dish-sales-month.schema'
 import { dishSalesAliasSchema } from './dish-sales-alias.schema'
 import { monthPlanSchema } from './month-plan.schema'
 import { purchaseOrderSchema } from './purchase-order.schema'
+import { goodsReceiptSchema } from './goods-receipt.schema'
 
 export * from './invoice.schema'
 export * from './price-history.schema'
@@ -52,6 +53,8 @@ export * from './dish-sales-alias.schema'
 export * from './month-plan.schema'
 // Plan 845: a saved order to a supplier.
 export * from './purchase-order.schema'
+// Plan 846: goods received against an order.
+export * from './goods-receipt.schema'
 export * from './booking.schema'
 export * from './business.schema'
 export * from './client.schema'
@@ -115,7 +118,9 @@ export const SCHEMA_BY_COLLECTION = {
   dishSalesAliases: dishSalesAliasSchema,
   monthPlans: monthPlanSchema,
   // Plan 845
-  purchaseOrders: purchaseOrderSchema
+  purchaseOrders: purchaseOrderSchema,
+  // Plan 846
+  goodsReceipts: goodsReceiptSchema
 } as const
 
 export type SchemaCollection = keyof typeof SCHEMA_BY_COLLECTION

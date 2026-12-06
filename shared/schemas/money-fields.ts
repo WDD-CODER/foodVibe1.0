@@ -32,4 +32,6 @@ export const MONEY_FIELDS: Record<string, readonly string[]> = {
   monthPlans: ['targets', 'revenue', 'vatRatePct', 'fixed', 'labour', 'purchases'],
   // Plan 845: a saved supplier order's expected prices.
   purchaseOrders: ['expectedTotal', 'lines[].expectedPrice'],
+  // Plan 846: a goods receipt's prices and the credit owed by the supplier.
+  goodsReceipts: ['lines[].expectedPrice', 'lines[].paidPrice', 'creditDue'],
 }

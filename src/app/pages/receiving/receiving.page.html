@@ -1,0 +1,233 @@
+<div class="rc-page" dir="rtl">
+  <app-page-header titleKey="receiving_title" [backLink]="backLink_()" />
+
+  @switch (loadState_()) { @case ('loading') {
+  <app-loader />
+  } @case ('error') {
+  <app-empty-state
+    messageKey="receiving_order_not_found"
+    icon="alert-triangle"
+    ctaLabelKey="retry"
+    (ctaClick)="load()"
+  />
+  } @default { @if (order_(); as order) {
+  <section class="c-glass-panel rc-panel">
+    <h2 class="rc-h">{{ order.supplierName }}</h2>
+    <p class="rc-meta">
+      @if (order.deliveryDate) {
+      <span dir="ltr">{{ order.deliveryDate }}</span>
+      }
+      <span class="c-chip c-chip--sm c-chip--soft" data-testid="rc-status">{{ statusKey_() | translatePipe }}</span>
+    </p>
+    @if (notReceivable_()) {
+    <p class="rc-note">{{ 'receiving_not_receivable' | translatePipe }}</p>
+    }
+  </section>
+
+  <section class="c-glass-panel rc-panel">
+    <h2 class="rc-h">{{ 'receiving_title' | translatePipe }}</h2>
+    @if (!readOnly_() && !notReceivable_()) {
+    <p class="rc-summary" data-testid="rc-summary">{{ summaryText_() }}</p>
+    }
+    <ul class="rc-lines">
+      @for (row of rows_(); track row.lineIndex) {
+      <li class="rc-line" [attr.data-testid]="'rc-line-' + row.lineIndex">
+        <div class="rc-line-head">
+          <bdi class="rc-name">{{ row.name }}</bdi>
+          @if (row.outcome && !readOnly_() && !notReceivable_()) {
+          <span
+            class="c-chip c-chip--sm rc-outcome"
+            [class.c-chip--green]="row.outcome === 'ok'"
+            [class.c-chip--amber]="row.outcome !== 'ok' && row.outcome !== 'damaged'"
+            [class.c-chip--red]="row.outcome === 'damaged'"
+            tabindex="0"
+            [appTooltip]="outcomeHint(row.outcome)"
+            >{{ outcomeLabel(row.outcome) }}</span
+          >
+          }
+        </div>
+        <p class="rc-qty">
+          <span>{{ 'receiving_ordered' | translatePipe }}:</span>
+          <span dir="ltr">{{ row.ordered }} {{ row.unit }}</span>
+          <span>·</span>
+          <span>{{ 'receiving_remaining' | translatePipe }}:</span>
+          <span dir="ltr">{{ row.remaining }} {{ row.unit }}</span>
+        </p>
+        @if (row.done) {
+        <p class="rc-done">
+          <lucide-icon name="check" [size]="16"></lucide-icon>
+          {{ 'receiving_received_full' | translatePipe }}
+        </p>
+        } @else if (!readOnly_() && !notReceivable_()) {
+        <div class="rc-fields">
+          <label class="rc-field">
+            <span class="rc-label">{{ 'receiving_received' | translatePipe }}</span>
+            <input
+              class="c-input rc-input"
+              type="text"
+              inputmode="decimal"
+              dir="ltr"
+              [attr.data-testid]="'rc-received-' + row.lineIndex"
+              [attr.aria-invalid]="row.receivedQty === null"
+              [value]="row.state.received"
+              (input)="setReceived(row.lineIndex, $any($event.target).value)"
+            />
+          </label>
+          <button
+            type="button"
+            class="c-chip c-chip--tap rc-problem-btn"
+            [attr.aria-expanded]="row.state.problemOpen"
+            (click)="toggleProblem(row.lineIndex)"
+          >
+            <lucide-icon name="alert-triangle" [size]="14"></lucide-icon>
+            {{ 'receiving_problem' | translatePipe }}
+          </button>
+        </div>
+        @if (row.state.problemOpen) {
+        <div class="rc-problem">
+          <label class="rc-field">
+            <span class="rc-label">{{ 'receiving_rejected' | translatePipe }}</span>
+            <input
+              class="c-input rc-input"
+              type="text"
+              inputmode="decimal"
+              dir="ltr"
+              [attr.data-testid]="'rc-rejected-' + row.lineIndex"
+              [attr.aria-invalid]="row.rejectedQty === null"
+              [value]="row.state.rejected"
+              (input)="setRejected(row.lineIndex, $any($event.target).value)"
+            />
+          </label>
+          <label class="rc-field">
+            <span class="rc-label">{{ 'receiving_substitute' | translatePipe }}</span>
+            <input
+              class="c-input rc-input"
+              type="text"
+              maxlength="80"
+              [value]="row.state.substitute"
+              (input)="setSubstitute(row.lineIndex, $any($event.target).value)"
+            />
+          </label>
+          <label class="rc-field">
+            <span class="rc-label">{{ 'receiving_note' | translatePipe }}</span>
+            <input
+              class="c-input rc-input"
+              type="text"
+              maxlength="200"
+              [value]="row.state.note"
+              (input)="setNote(row.lineIndex, $any($event.target).value)"
+            />
+          </label>
+        </div>
+        } @if (canMoney_()) {
+        <div class="rc-price">
+          @if (row.expectedPerUnit !== null) {
+          <span class="rc-label"
+            >{{ 'receiving_expected_price' | translatePipe }}:
+            <span dir="ltr">{{ money(row.expectedPerUnit) }}</span></span
+          >
+          }
+          <label class="rc-field">
+            <span class="rc-label">{{ 'receiving_paid_price' | translatePipe }}</span>
+            <input
+              class="c-input rc-input"
+              type="text"
+              inputmode="decimal"
+              dir="ltr"
+              [attr.data-testid]="'rc-paid-' + row.lineIndex"
+              [value]="row.state.paid"
+              (input)="setPaid(row.lineIndex, $any($event.target).value)"
+            />
+          </label>
+          @if (row.variance !== null && row.variance !== 0) {
+          <span
+            class="c-chip c-chip--sm"
+            [class.c-chip--red]="row.variance > 0"
+            [class.c-chip--green]="row.variance < 0"
+            >{{ priceChip(row.variance) }}</span
+          >
+          }
+        </div>
+        } }
+      </li>
+      }
+    </ul>
+  </section>
+
+  @if (!readOnly_() && !notReceivable_()) {
+  <section class="c-glass-panel rc-panel">
+    <label class="rc-field">
+      <span class="rc-label">{{ 'receiving_note' | translatePipe }}</span>
+      <input
+        class="c-input rc-input"
+        type="text"
+        maxlength="200"
+        [value]="note_()"
+        (input)="note_.set($any($event.target).value)"
+      />
+    </label>
+    <label class="c-chip c-chip--toggle rc-close" [appTooltip]="'receiving_close_order_hint' | translatePipe">
+      <input type="checkbox" [checked]="closeOrder_()" (change)="closeOrder_.set($any($event.target).checked)" />
+      {{ 'receiving_close_order' | translatePipe }}
+    </label>
+    @if (canMoney_() && creditDue_() > 0) {
+    <p class="rc-credit" data-testid="rc-credit-preview">
+      {{ 'receiving_credit_due' | translatePipe }}: <span dir="ltr">{{ money(creditDue_()) }}</span>
+    </p>
+    }
+    <div class="rc-actions">
+      <button
+        type="button"
+        class="c-btn-primary"
+        data-testid="rc-save"
+        [appDisabledWhy]="saveWhy_()"
+        [attr.aria-busy]="isSaving_()"
+        (click)="save()"
+      >
+        {{ 'receiving_save' | translatePipe }}
+      </button>
+      <button type="button" class="c-btn-ghost" (click)="cancel()">{{ 'cancel' | translatePipe }}</button>
+    </div>
+  </section>
+  }
+
+  <section class="c-glass-panel rc-panel">
+    <h2 class="rc-h">{{ 'receiving_past' | translatePipe }}</h2>
+    @if (receipts_().length === 0) {
+    <app-empty-state messageKey="receiving_no_receipts" icon="truck" [compact]="true" />
+    } @else {
+    <ul class="rc-receipts">
+      @for (receipt of receipts_(); track receipt._id) {
+      <li class="rc-receipt">
+        <span dir="ltr">{{ receiptDate(receipt) }}</span>
+        <span>{{ receipt.receivedBy }}</span>
+        <span>{{ receiptSummary(receipt) }}</span>
+        @if (receipt.note) {
+        <span class="rc-note">{{ receipt.note }}</span>
+        } @if (canMoney_() && receipt.creditDue) {
+        <span
+          class="c-chip c-chip--sm"
+          [class.c-chip--amber]="receipt.creditStatus === 'open'"
+          [class.c-chip--green]="receipt.creditStatus === 'received'"
+        >
+          {{ (receipt.creditStatus === 'received' ? 'receiving_credit_received' : 'receiving_credit_due') |
+          translatePipe }}:
+          <span dir="ltr">{{ money(receipt.creditDue) }}</span>
+        </span>
+        @if (receipt.creditStatus === 'open') {
+        <button
+          type="button"
+          class="c-btn-ghost c-btn-ghost--sm"
+          [attr.aria-busy]="isSaving_()"
+          (click)="markCredit(receipt)"
+        >
+          {{ 'receiving_credit_mark' | translatePipe }}
+        </button>
+        } }
+      </li>
+      }
+    </ul>
+    }
+  </section>
+  } } }
+</div>
