@@ -1557,3 +1557,11 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Pieces: server/routes/customer-import.js, src/app/core/utils/import-file.util.ts, src/app/pages/inventory/services/customer-import.service.ts, src/app/pages/inventory/components/file-import/.
 - When: any bulk entry of a customer's own spreadsheet (a later recipes-from-a-sheet import) — read the file with `readImportFile` and guess columns with `guessColumns`; never write a second CSV reader.
 - Known copies: none.
+
+### sales-import — daily dish sales from a POS file (plan 864)
+
+- Status: stable — plan 864
+- Use: browser `SalesImportComponent` (`/restaurant-menu/sales/import`, `src/app/pages/restaurant-menu/dish-sales/import/`) with the pure functions in `src/app/core/utils/sales-import.util.ts` (`guessSalesColumns`, `parseSalesDate`, `parseSalesNumber`, `buildSalesLines`, `applyLinks`, `buildDays`, `splitIntoBatches`) and `DishSalesDayService`; server `routes/sales-days.js` at `/api/v1/sales-days` (`/import`, `/`, `/month-totals`).
+- Pieces: shared/schemas/entities/dish-sales-day.schema.ts, server/routes/sales-days.js, src/app/core/utils/sales-import.util.ts, src/app/pages/restaurant-menu/dish-sales/dish-sales-day.service.ts, src/app/pages/restaurant-menu/dish-sales/import/.
+- When: anything that reads or writes sales per day (theoretical stock, menu engineering, month close) — read the `dishSalesDays` collection; the file is read with `readImportFile` of plan 849, never a second reader.
+- Known copies: none.
