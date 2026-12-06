@@ -61,6 +61,7 @@ server/test/prep-sheets.test.js
 public/assets/data/dictionary.json
 docs/brain/inventory.md
 e2e/ui/869-1.spec.ts
+docs/brain/component-families.md
 ```
 
 ## Read Scope
