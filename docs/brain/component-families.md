@@ -187,6 +187,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Use: `server/services/login-throttle.js` (`login-throttle.js`): the in-memory failed-try counter for names that have no user document; known names keep `failedAttempts` / `lockedUntil` on the user. `/login` in `server/routes/auth.js` is its only caller.
 - Also: `server/services/price-history.js` (`price-history.js`: `manualPriceEntries`, `recordManualPrices`; one priceHistory row per supplier price a hand-typed product save created or changed, never throws, plan 844).
 - Plan 856: `price-history.js` (`server/routes/price-history.js`) — the read-only router of the price trail, `GET /api/v1/price-history?productId=`, behind `editMoney` on products.
+- Plan 849: `customer-import.js` (`server/routes/customer-import.js`) — bulk suppliers and clients behind `verifyToken` and `editMoney` on products, with its own limiter; see the server-auth family below.
 - Known copies: none.
 
 ### auth-card — the card of the public account pages
@@ -198,6 +199,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 
 ### empty-state — nothing here / no results
 
+- Plan 849: FileImportComponent (the screen) in `src/app/pages/inventory/components/file-import/file-import.component.ts` — the import-from-file screen; its empty ("no file chosen yet") and failed-read states are `app-empty-state`.
 - Status: converged (plans 703–717)
 - Use: `src/app/shared/empty-state/` · `app-empty-state` (+ `.c-empty-state` in `src/styles.scss`).
 - When: an empty list or a search with no results.
@@ -495,6 +497,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 ### helpers — pure functions
 
 - Status: stable
+- Plan 849: `import-file.util.ts` (`src/app/core/utils/import-file.util.ts`: `readImportFile`, `guessColumns`, `cleanProductRows`, `priceListCsv`) — read a CSV or Excel file, guess columns, clean rows and build the export; the read side of `csv.util.ts`.
 - Plan 845: `purchase-orders.util.ts` (`orderFromCard`, `diffOrderLines`, `buildUpdateMessage`) in `src/app/core/utils/`, pure order logic beside `supplier-orders.util.ts`.
 - Use: `src/app/core/utils/` (one file per topic, each with a spec); money / quantity / percent rounding and
   formatting only from `src/app/core/engine/rounding.ts`; Hebrew-insensitive matching: `normalizeHebrew` in
@@ -561,6 +564,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 
 ### http — talking to the server
 
+- Plan 849: `CustomerImportService` (`src/app/pages/inventory/services/customer-import.service.ts`) — the two calls of `/customer-import/suppliers` and `/clients` through `API.customerImport`; products keep `ProductImportService.apply`.
 - Plan 856: `PriceHistoryService` (`src/app/pages/inventory/components/price-history/price-history.service.ts`) — one GET of a product's price history through `API.priceHistory`, kept beside its only screen.
 - Plan 842: `UsageReportService` (`src/app/pages/settings/services/usage-report.service.ts`) — one GET of the owner's usage report with loading and error signals; the server side is `buildUsageReport` behind `GET /api/v1/business/usage-report`.
 - Status: stable
@@ -620,6 +624,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 
 ### server-auth — who is calling the server
 
+- Plan 849: `customer-import.js` (`server/routes/customer-import.js`) — bulk suppliers and clients behind `verifyToken` and `assertCan(..., 'editMoney', { type: 'products' })`, its own limiter, `scopeFilter`, `checkStoredDoc` and `upsertClientByPhone`; no second way to find a client by phone.
 - Plan 856: `price-history.js` (`server/routes/price-history.js`) — one read-only router at `/api/v1/price-history` behind `verifyToken` and `assertCan(..., 'editMoney', { type: 'products' })`.
 - Status: converging — plan 458 (rule sweep) decides
 - Use: `server/middleware/auth.js` (token check), `server/utils/business-scope.js` (the only tenant-scoping path,

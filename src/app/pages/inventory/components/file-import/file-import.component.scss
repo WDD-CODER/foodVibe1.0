@@ -5,10 +5,9 @@
     display: block;
   }
 
+  /* the layout itself comes from .c-stack / .c-cluster; only the page padding and the column grid are local */
   .file-import {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
+    --stack-gap: var(--space-4);
 
     /* clears the fixed round add button so it never covers the save button */
     padding-block: var(--space-4) calc(4.25rem + var(--space-4));
@@ -16,37 +15,22 @@
   }
 
   .file-import__panel {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
+    --stack-gap: var(--space-3);
 
-    padding-block: var(--space-4);
-    padding-inline: var(--space-5);
+    padding: var(--space-4) var(--space-5);
   }
 
   .file-import__title {
     margin: 0;
-    font-size: var(--font-size-md, 1rem);
-  }
-
-  .file-import__row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: var(--space-3);
+    padding: 0;
+    font-size: var(--fs-md);
+    font-weight: 600;
   }
 
   .file-import__columns {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
-    gap: var(--space-3);
-  }
-
-  .file-import__column {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-    min-inline-size: 0;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
+    gap: var(--space-3) var(--space-4);
   }
 
   .file-import__head {
@@ -55,39 +39,28 @@
   }
 
   .file-import__supplier {
-    display: flex;
     flex: 1 1 14rem;
-    flex-direction: column;
-    gap: var(--space-1);
+  }
+
+  .file-import__fieldset {
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
   }
 
   .file-import__table-wrap {
     overflow-x: auto;
   }
 
-  .file-import__counts,
-  .file-import__found {
-    margin: 0;
-  }
-
   .file-import__found {
     font-weight: 600;
   }
 
-  .file-import__warn,
-  .file-import__failed {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2);
-    margin: 0;
-    color: var(--color-warning, inherit);
-  }
-
   .file-import__reason {
     margin-inline-start: var(--space-2);
-    font-size: 0.85em;
-    color: var(--color-text-muted, inherit);
+    font-size: var(--fs-xs);
+    color: var(--color-text-muted);
   }
 
   @media (max-width: $break-phone-max) {

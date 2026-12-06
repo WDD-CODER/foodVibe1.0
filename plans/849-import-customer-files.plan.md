@@ -80,6 +80,7 @@ Filled from `node scripts/scope-check.mjs --arch --plan=<this file>`; each line 
 - `import-file.util.ts` (read a CSV or Excel file, guess columns, clean rows, build the export) — family: helpers — rung: 3 — why: the read side of `csv.util.ts`, which today only writes; reuses `toCsv` for the export and the unit words of the server's `price-list-import.js`.
 - `customer-import.service.ts` (HTTP calls of the two new routes) — family: http — rung: 3 — why: same shape as `ProductImportService`; the product save itself keeps using `ProductImportService.apply`.
 - `FileImportComponent` (the screen) — family: empty-state — rung: 3 — why: built from `app-page-header`, `app-empty-state`, `app-loader`, `app-custom-select` and `app-form-field` as they are; no new `.c-*` class.
+- `file-import` (the component folder) and its page-scoped classes `.file-import`, `.file-import__panel`, `.file-import__title`, `.file-import__columns`, `.file-import__head`, `.file-import__supplier`, `.file-import__fieldset`, `.file-import__table-wrap`, `.file-import__found`, `.file-import__reason` — family: empty-state — rung: 3 — why: only the page padding, the column grid and the table scroll are local; layout uses `c-stack`, `c-cluster`, `c-note` and the chips of the chip family.
 
 ## Adopt Check
 - File reading — verdict: skip — why: CSV is read by a small pure function in `import-file.util.ts` and Excel files are read with `exceljs`, which is already a dependency of the app (it writes the recipe and menu exports); no package is added.

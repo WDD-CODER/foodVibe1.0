@@ -1,10 +1,10 @@
-<div class="file-import" dir="rtl">
+<div class="file-import c-stack" dir="rtl">
   <app-page-header titleKey="file_import_title" backLabelKey="import_back_to_inventory" backLink="/inventory/list" />
 
   @if (!allowed_()) {
     <app-empty-state messageKey="no_permission" icon="lock" data-testid="file-import-forbidden" />
   } @else {
-    <div class="c-chip-group file-import__kinds" role="radiogroup">
+    <div class="c-chip-group" role="radiogroup">
       @for (kind of kinds; track kind) {
         <label class="c-chip c-chip--toggle">
           <input
@@ -12,7 +12,7 @@
             name="file-import-kind"
             [checked]="kind_() === kind"
             [attr.data-testid]="'file-import-kind-' + kind"
-            [disabled]="isSaving_()"
+            [attr.disabled]="isSaving_() ? '' : null"
             (change)="setKind(kind)"
           />
           <span>{{ 'file_import_kind_' + kind | translatePipe }}</span>
@@ -21,7 +21,7 @@
     </div>
 
     @if (summary_()) {
-      <section class="file-import__panel c-glass-panel" role="status" data-testid="file-import-summary">
+      <section class="file-import__panel c-glass-panel c-stack" role="status" data-testid="file-import-summary">
         <p>{{ summaryText_() }}</p>
         @if (kind_() === 'products') {
           <a class="c-btn-ghost" routerLink="/inventory/quality" data-testid="file-import-quality-link">
@@ -31,9 +31,9 @@
       </section>
     }
 
-    <section class="file-import__panel c-glass-panel">
+    <section class="file-import__panel c-glass-panel c-stack">
       <h2 class="file-import__title">{{ 'file_import_panel_file' | translatePipe }}</h2>
-      <div class="file-import__row">
+      <div class="c-cluster">
         <input
           #fileInput
           type="file"
@@ -46,7 +46,7 @@
           type="button"
           class="c-btn-primary"
           data-testid="file-import-choose"
-          [disabled]="isReading_() || isSaving_()"
+          [attr.disabled]="isReading_() || isSaving_() ? '' : null"
           (click)="fileInput.click()"
         >
           <lucide-icon name="upload" [size]="16" />
@@ -101,78 +101,77 @@
     @if (table_(); as table) {
       @if (table.rows.length > 0) {
         <section class="file-import__panel c-glass-panel" data-testid="file-import-columns">
-          <h2 class="file-import__title">{{ 'file_import_panel_columns' | translatePipe }}</h2>
-          <div class="file-import__columns">
-            @for (head of table.header; track $index) {
-              <div class="file-import__column">
-                <span class="file-import__head" tabindex="0" [appTooltip]="sampleOf_($index)">{{ head }}</span>
-                <app-custom-select
-                  [ngModel]="mapping_()[$index]"
-                  (ngModelChange)="setMapping($index, $event)"
-                  [options]="fieldOptions_()"
-                  [compact]="true"
-                  [disabled]="isSaving_()"
-                  [attr.data-testid]="'file-import-column-' + $index"
-                />
-              </div>
-            }
-          </div>
-          @if (missingKey_(); as missing) {
-            <p class="file-import__warn" role="alert" data-testid="file-import-missing">
-              {{ missing | translatePipe }}
-            </p>
-          }
-          @if (kind_() === 'products') {
-            <div class="file-import__row">
-              @if (!hasSupplierColumn_()) {
-                <div class="file-import__supplier">
-                  <span class="file-import__label">{{ 'file_import_one_supplier' | translatePipe }}</span>
+          <fieldset class="file-import__fieldset c-stack" [attr.disabled]="isSaving_() ? '' : null">
+            <legend class="file-import__title">{{ 'file_import_panel_columns' | translatePipe }}</legend>
+            <div class="file-import__columns">
+              @for (head of table.header; track $index) {
+                <div class="c-stack">
+                  <span class="file-import__head" tabindex="0" [appTooltip]="sampleOf_($index)">{{ head }}</span>
                   <app-custom-select
-                    [ngModel]="supplierId_()"
-                    (ngModelChange)="supplierId_.set($event)"
-                    [options]="supplierOptions_()"
-                    [typeToFilter]="true"
-                    [disabled]="isSaving_()"
-                    data-testid="file-import-supplier"
+                    [ngModel]="mapping_()[$index]"
+                    (ngModelChange)="setMapping($index, $event)"
+                    [options]="fieldOptions_()"
+                    [compact]="true"
+                    [attr.data-testid]="'file-import-column-' + $index"
                   />
                 </div>
               }
-              @if (hasPriceColumn_()) {
-                <label
-                  class="c-chip c-chip--toggle"
-                  [appTooltip]="'file_import_price_per_pack_hint' | translatePipe"
-                  tabindex="0"
-                >
-                  <input
-                    type="checkbox"
-                    data-testid="file-import-per-pack"
-                    [checked]="pricePerPack_()"
-                    [disabled]="isSaving_()"
-                    (change)="pricePerPack_.set(!pricePerPack_())"
-                  />
-                  <span>{{ 'file_import_price_per_pack' | translatePipe }}</span>
-                </label>
-              }
             </div>
-          }
+            @if (missingKey_(); as missing) {
+              <p class="c-note" role="alert" data-testid="file-import-missing">
+                {{ missing | translatePipe }}
+              </p>
+            }
+            @if (kind_() === 'products') {
+              <div class="c-cluster">
+                @if (!hasSupplierColumn_()) {
+                  <div class="file-import__supplier c-stack">
+                    <span class="c-note">{{ 'file_import_one_supplier' | translatePipe }}</span>
+                    <app-custom-select
+                      [ngModel]="supplierId_()"
+                      (ngModelChange)="supplierId_.set($event)"
+                      [options]="supplierOptions_()"
+                      [typeToFilter]="true"
+                      data-testid="file-import-supplier"
+                    />
+                  </div>
+                }
+                @if (hasPriceColumn_()) {
+                  <label
+                    class="c-chip c-chip--toggle"
+                    [appTooltip]="'file_import_price_per_pack_hint' | translatePipe"
+                    tabindex="0"
+                  >
+                    <input
+                      type="checkbox"
+                      data-testid="file-import-per-pack"
+                      [checked]="pricePerPack_()"
+                      (change)="pricePerPack_.set(!pricePerPack_())"
+                    />
+                    <span>{{ 'file_import_price_per_pack' | translatePipe }}</span>
+                  </label>
+                }
+              </div>
+            }
+          </fieldset>
         </section>
       }
     }
 
-    <section class="file-import__panel c-glass-panel" data-testid="file-import-preview">
+    <section class="file-import__panel c-glass-panel c-stack" data-testid="file-import-preview">
       <h2 class="file-import__title">{{ 'file_import_panel_preview' | translatePipe }}</h2>
       @if (isSaving_()) {
         <app-loader />
       } @else if (table_() && table_()!.rows.length > 0) {
         <p class="file-import__found" data-testid="file-import-found">{{ foundText_() }}</p>
-        <p class="file-import__counts" data-testid="file-import-counts">{{ countsText_() }}</p>
+        <p data-testid="file-import-counts">{{ countsText_() }}</p>
         @if (newSupplierNames_().length > 0) {
-          <p class="file-import__hint" data-testid="file-import-new-suppliers">
+          <p class="c-note" data-testid="file-import-new-suppliers">
             {{ 'file_import_new_supplier' | translatePipe }}: {{ newSupplierNames_().join(', ') }}
           </p>
         }
         @if (saveFailedAfter_() !== null) {
-          <div class="file-import__failed" role="alert" data-testid="file-import-failed">
+          <div class="c-cluster" role="alert" data-testid="file-import-failed">
             <lucide-icon name="alert-triangle" [size]="16" />
             <span>{{ failedText_() }}</span>
             <button type="button" class="c-btn-ghost" (click)="save()">{{ 'retry' | translatePipe }}</button>
@@ -213,12 +212,12 @@
           </table>
         </div>
       }
-      <div class="file-import__row">
+      <div class="c-cluster">
         <button
           type="button"
           class="c-btn-primary"
           data-testid="file-import-save"
-          [disabled]="isSaving_()"
+          [attr.disabled]="isSaving_() ? '' : null"
           [appDisabledWhy]="saveWhy_() ? (saveWhy_()! | translatePipe) : null"
           (click)="save()"
         >
