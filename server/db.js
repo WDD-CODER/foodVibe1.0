@@ -202,6 +202,8 @@ async function connectDb() {
   await db.collection('dishSalesAliases').createIndex({ businessId: 1, menuDishId: 1 }, { name: 'dish_sales_aliases_business_dish' })
   // Plan 727: one month plan per business and month.
   await db.collection('monthPlans').createIndex({ businessId: 1, month: 1 }, { unique: true, name: 'month_plans_business_month' })
+  // Plan 864: one daily sales document per business and date.
+  await db.collection('dishSalesDays').createIndex({ businessId: 1, date: 1 }, { unique: true, name: 'dish_sales_days_business_date' })
   // Plan 848: one live prep sheet per event; the day list reads by eventDate.
   await db.collection('prepSheets').createIndex({ businessId: 1, eventId: 1 }, { unique: true, name: 'prep_sheets_business_event' })
   await db.collection('prepSheets').createIndex({ businessId: 1, eventDate: 1 }, { name: 'prep_sheets_business_date' })

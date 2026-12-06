@@ -34,6 +34,7 @@ import { menuDishSchema } from './menu-dish.schema'
 import { dishSalesMonthSchema } from './dish-sales-month.schema'
 import { dishSalesAliasSchema } from './dish-sales-alias.schema'
 import { monthPlanSchema } from './month-plan.schema'
+import { dishSalesDaySchema } from './dish-sales-day.schema'
 import { prepSheetSchema } from './prep-sheet.schema'
 import { dailyPrepSheetSchema } from './daily-prep-sheet.schema'
 import { purchaseOrderSchema } from './purchase-order.schema'
@@ -54,6 +55,8 @@ export * from './menu-dish.schema'
 export * from './dish-sales-month.schema'
 export * from './dish-sales-alias.schema'
 export * from './month-plan.schema'
+// Plan 864: daily dish sales (server-only)
+export * from './dish-sales-day.schema'
 export * from './prep-sheet.schema'
 export * from './daily-prep-sheet.schema'
 // Plan 845: a saved order to a supplier.
@@ -123,6 +126,8 @@ export const SCHEMA_BY_COLLECTION = {
   dishSalesMonths: dishSalesMonthSchema,
   dishSalesAliases: dishSalesAliasSchema,
   monthPlans: monthPlanSchema,
+  // Plan 864: daily dish sales (server-only)
+  dishSalesDays: dishSalesDaySchema,
   // Plan 848: live prep sheets (server-only)
   prepSheets: prepSheetSchema,
   // Plan 859: daily prep sheets by station (server-only)

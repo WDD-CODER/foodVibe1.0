@@ -29,6 +29,8 @@ export const MONEY_FIELDS: Record<string, readonly string[]> = {
   menuDishes: ['priceWithVat', 'typedCost'],
   dishSalesMonths: ['rows[].netSales', 'frozen'],
   // Plan 727: a month's targets, VAT copy and revenue.
+  // Plan 864: a day's net sales per dish.
+  dishSalesDays: ['rows[].netSales'],
   monthPlans: ['targets', 'revenue', 'vatRatePct', 'fixed', 'labour', 'purchases'],
   // Plan 845: a saved supplier order's expected prices.
   purchaseOrders: ['expectedTotal', 'lines[].expectedPrice'],

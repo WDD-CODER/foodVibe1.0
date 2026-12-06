@@ -84,7 +84,8 @@ const COLLECTIONS = [
   { name: 'storedFiles',              userData: false, cloneable: false, backup: false, searchable: false, softDelete: false }, // C-FILES, plan 619
   { name: 'businessAccess',           userData: false, cloneable: false, backup: false, searchable: false, softDelete: false }, // C-ACCESS, plan 631
   { name: 'notifications',             userData: false, cloneable: false, backup: false, searchable: false, softDelete: false }, // C-NOTIFY, plan 646
-  { name: 'monthPlans',               userData: false, cloneable: false, backup: false, searchable: false, softDelete: false }, // plan 727, written only by routes/month-plans.js
+  { name: 'dishSalesDays',            userData: false, cloneable: false, backup: false, searchable: false, softDelete: false }, // plan 864, written only by routes/sales-days.js
+  { name: 'monthPlans',              userData: false, cloneable: false, backup: false, searchable: false, softDelete: false }, // plan 727, written only by routes/month-plans.js
   // Plan 662 (C-REGISTRY-R): the Restaurant program. The two readable types are read through the generic API (gated by
   // module `tables`); every write goes through their router.
   { name: 'floorPlans',               userData: true , cloneable: false, backup: true , searchable: false, softDelete: false, routerWrites: true }, // C-FLOOR, filled by plan 664
