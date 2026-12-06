@@ -41,7 +41,7 @@ Facts found in the code (`origin/orch/pilot-1b`; the order record of plan 845 an
 
 ## Execution Mode
 - Parallel: no — it changes the supplier orders sheet, which plans 845 and 850 also change, so it runs after both.
-- Concurrent plans: 843 to 853 may touch `src/app/core/utils/supplier-orders.util.ts` and the supplier orders component files (845 builds the saved order on them, 849 and 850 on the same sheet); this plan runs last of them and adds to what they left.
+- Concurrent plans: 851, 852 — and 843 to 853 may touch `src/app/core/utils/supplier-orders.util.ts` and the supplier orders component files (845 builds the saved order on them, 849 and 850 on the same sheet); this plan runs last of them and adds to what they left.
 - Isolated DB: no
 
 ## Read-Write Scope

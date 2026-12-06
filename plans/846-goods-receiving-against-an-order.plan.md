@@ -42,7 +42,7 @@ Facts found in the code (`origin/orch/pilot-1b`) and in the audit:
 
 ## Execution Mode
 - Parallel: yes — shares append-only files (`public/assets/data/dictionary.json`, `src/app/app.routes.ts`, `docs/brain/component-families.md`, `docs/brain/inventory.md`, the two `breadcrumbs.md`, `shared/schemas/money-fields.ts`, `shared/schemas/entities/index.ts`, `server/constants/collections.js`, `server/app.js`, `src/app/core/services/http-storage.adapter.ts`) with sibling plans 843–854.
-- Concurrent plans: 845 (saved orders — this plan starts only after it is merged, and adds a button and two chips to the supplier cards of the supplier-orders dialog that 845 extends); 836 and the supplier-logic and merged-purchase plans of this wave may also touch the supplier-orders component; they add to it, never rewrite.
+- Concurrent plans: 849, 851, 852 — and 845 (saved orders — this plan starts only after it is merged, and adds a button and two chips to the supplier cards of the supplier-orders dialog that 845 extends); 836 and the supplier-logic and merged-purchase plans of this wave may also touch the supplier-orders component; they add to it, never rewrite.
 - Isolated DB: no
 
 ## Read-Write Scope
