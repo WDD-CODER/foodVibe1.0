@@ -197,7 +197,6 @@
                 <button
                   type="button"
                   class="c-btn-ghost c-btn-ghost--sm so-order-email"
-                  [disabled]="isSaving_()"
                   [appDisabledWhy]="saveOrderWhy()"
                   [attr.aria-busy]="isSaving_()"
                   (click)="sendEmail(card, cardOrders_()[i].changes)"
