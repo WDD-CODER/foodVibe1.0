@@ -435,6 +435,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
   `src/app/core/services/dish-data.service.ts`, `src/app/core/services/product-data.service.ts`,
   `src/app/core/services/menu-event-data.service.ts`). A service's own log event and "empty the list on
   reload" go in `EntityLoadOptions`; a legacy-field migration goes in a `normalizeRow` override.
+- Plan 850: `ProductionUnitDataService` (`production-unit-data.service.ts`) in `src/app/core/services/`, a thin sibling on `BaseEntityDataService` (`add`, `update`, `remove`).
 - Plan 845: `PurchaseOrderDataService` (`purchase-order-data.service.ts`) in `src/app/core/services/`, a thin sibling on `BaseEntityDataService` (`ordersForEvent`, `create`, `update`).
 - Plan 846: `receiving.service.ts` (`src/app/pages/receiving/`) is the browser's one client of the receiving routes (`loadReceipts`, `saveReceipt`, `markCreditReceived`), built like `StockCountService` over `API.receiving`.
 - Plan 765: MenuDesignDataService (created by plan 764) overrides `ensureLoaded` so a failed load is remembered
@@ -627,7 +628,15 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - monthInputOf fixed, labour and purchases mapping (plan 729): `fixedInputOf`, lines vs rough, gross × factor as an estimate, purchases as actual food cost; it lives in `month-plan.ts`.
 - Plan 830: Labour-line cost maths (labourLineCost, labourTotal) — the role-rate staff cost of an event — lives in `src/app/core/engine/event-pricing.ts` beside `computeEventPricing`; reuse them, never recompute labour elsewhere.
 - Plan 835: What was received on an event and what is still owed (`isBooked`, `paymentStatus`, `eventBalance`, `receivedNet`) lives in `src/app/core/engine/event-payments.ts`; the payments panel (`app-event-payments-panel`), the events-list balance chip and the closing dialog's received-money hint only display what it returns. Payments are a money field (`payments` in `MONEY_FIELDS.menuEvents`); never sum payments elsewhere.
+- Plan 850: Several events' plans added up (`mergePurchases`, `mergePrep`, `changedSinceSent`) lives in `src/app/core/engine/merged-plan.ts`; it sums what `buildSupplierOrders` and the plan's prep lines already hold per event and never recomputes a quantity. Its saved group is `ProductionUnitDataService` (`production-unit-data.service.ts`, on `BaseEntityDataService`) and the page `src/app/pages/production-units/`; the schema is `shared/schemas/entities/production-unit.schema.ts` (`productionUnits`).
 - When: anything that computes quantities, costs or prices for an event.
+- Known copies: none.
+
+### production-units-page — merged work lists over several events
+
+- Status: new (plan 850)
+- Use: `ProductionUnitsPage` (`src/app/pages/production-units/`), routes `/production-units` and `/production-units/:id`: pick events, save them as a unit, one merged purchase list per supplier and one merged prep list with the split per event; its layout classes `.pu-panel`, `.pu-fields`, `.pu-field`, `.pu-events`, `.pu-units`, `.pu-lines`, `.pu-diffs`, `.pu-event`, `.pu-event-name`, `.pu-event-meta`, `.pu-unit-meta`, `.pu-line-split`, `.pu-missing`, `.pu-group`, `.pu-actions`, `.pu-unit`, `.pu-unit-name`, `.pu-chips`, `.pu-tabs`, `.pu-card-head`, `.pu-card-spacer`, `.pu-line`, `.pu-line-qty`, `.pu-manual`, `.pu-back` are layout only. The numbers come from `core/engine/merged-plan.ts` (family event-plan).
+- When: a screen that works on several events at once.
 - Known copies: none.
 
 ### server-auth — who is calling the server

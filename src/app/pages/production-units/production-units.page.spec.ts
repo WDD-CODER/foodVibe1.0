@@ -1,0 +1,240 @@
+import { signal } from '@angular/core'
+import { TestBed } from '@angular/core/testing'
+import { provideRouter } from '@angular/router'
+import { RouterTestingHarness } from '@angular/router/testing'
+import { LucideAngularModule } from 'lucide-angular'
+import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
+import { EventPlanService } from 'src/app/core/engine/event-plan.service'
+import type { EventPlan, RawLine } from 'src/app/core/engine/event-plan.types'
+import type { MenuEvent } from '@models/menu-event.model'
+import type { Product } from '@models/product.model'
+import type { ProductionUnit } from '@models/production-unit.model'
+import type { Supplier } from '@models/supplier.model'
+import { BusinessService } from '@services/business.service'
+import { ConfirmModalService } from '@services/confirm-modal.service'
+import { KitchenStateService } from '@services/kitchen-state.service'
+import { MenuEventDataService } from '@services/menu-event-data.service'
+import { ProductionUnitDataService } from '@services/production-unit-data.service'
+import { TranslationService } from '@services/translation.service'
+import { UserMsgService } from '@services/user-msg.service'
+import { UserService } from '@services/user.service'
+import { ProductionUnitsPage } from './production-units.page'
+
+const TEXTS: Record<string, string> = {
+  production_unit_missing_events: '{n} missing',
+  production_unit_changed: 'changed since sent',
+  production_unit_sent_now: 'sent {sent} · now {now}',
+  production_unit_split_line: '{event} {qty}',
+  production_unit_msg_name: '{name} ({n})',
+  kg: 'kg'
+}
+
+function event(_id: string, name: string, eventDate: string): MenuEvent {
+  return { _id, name, eventDate, guestCount: 50, stage: 'confirmed' } as unknown as MenuEvent
+}
+
+function raw(buyQty: number): RawLine {
+  return {
+    productId: 'p1',
+    name: 'tomato',
+    unit: 'kg',
+    netQty: buyQty,
+    buyQty,
+    supplierId: 's1',
+    recipeSupplierId: 's1',
+    movedFrom: null,
+    lineCost: 99.5,
+    dishIds: [],
+    status: 'ok'
+  }
+}
+
+function planOf(qty: number): EventPlan {
+  return {
+    rawLines: [raw(qty)],
+    prepLines: [],
+    dishCosts: [],
+    eventFoodCost: 0,
+    partial: false,
+    missing: [],
+    errors: []
+  }
+}
+
+function unitOf(over: Partial<ProductionUnit> = {}): ProductionUnit {
+  return {
+    _id: 'u1',
+    schemaVersion: 2,
+    businessId: 'b1',
+    createdBy: 'o',
+    createdAt: 1,
+    updatedAt: 1,
+    name: 'weekend',
+    eventIds: ['e1', 'e2'],
+    ...over
+  }
+}
+
+describe('ProductionUnitsPage', () => {
+  const events = signal<MenuEvent[]>([])
+  const units = signal<ProductionUnit[]>([])
+  const qtyByEvent = signal<Record<string, number>>({})
+  let add: jasmine.Spy
+  let update: jasmine.Spy
+
+  async function open(url: string): Promise<{ root: HTMLElement; page: any; redraw: () => Promise<void> }> {
+    const harness = await RouterTestingHarness.create(url)
+    harness.fixture.detectChanges()
+    await harness.fixture.whenStable()
+    harness.fixture.detectChanges()
+    const redraw = async (): Promise<void> => {
+      harness.fixture.detectChanges()
+      await harness.fixture.whenStable()
+      harness.fixture.detectChanges()
+    }
+    return {
+      root: harness.routeNativeElement as HTMLElement,
+      page: harness.routeDebugElement?.componentInstance,
+      redraw
+    }
+  }
+  const settle = async (): Promise<void> => {
+    await new Promise((r) => setTimeout(r))
+  }
+
+  beforeEach(async () => {
+    events.set([event('e1', 'A', '2030-06-14'), event('e2', 'B', '2030-06-15'), event('e3', 'C', '2030-08-01')])
+    units.set([])
+    qtyByEvent.set({ e1: 5, e2: 5, e3: 7 })
+    add = jasmine.createSpy('add').and.callFake((u: object) => {
+      const saved = { ...unitOf(), ...u, _id: 'u9' } as ProductionUnit
+      units.update((l) => [...l, saved])
+      return Promise.resolve(saved)
+    })
+    update = jasmine.createSpy('update').and.callFake((u: ProductionUnit) => {
+      units.update((l) => l.map((x) => (x._id === u._id ? u : x)))
+      return Promise.resolve(u)
+    })
+    const translation = jasmine.createSpyObj<TranslationService>('TranslationService', ['translate'])
+    translation.translate.and.callFake((key: string | undefined) => TEXTS[key ?? ''] ?? key ?? '')
+
+    await TestBed.configureTestingModule({
+      imports: [ProductionUnitsPage, LucideAngularModule.pick(TEST_LUCIDE_ICONS)],
+      providers: [
+        provideRouter([
+          { path: 'production-units', component: ProductionUnitsPage },
+          { path: 'production-units/:id', component: ProductionUnitsPage }
+        ]),
+        {
+          provide: ProductionUnitDataService,
+          useValue: {
+            allUnits_: units.asReadonly(),
+            loadState_: signal('ready'),
+            loadFailed_: signal(false),
+            add,
+            update,
+            remove: jasmine.createSpy('remove').and.resolveTo(),
+            retryLoad: () => Promise.resolve()
+          }
+        },
+        {
+          provide: MenuEventDataService,
+          useValue: {
+            allMenuEvents_: events.asReadonly(),
+            loadState_: signal('ready'),
+            retryLoad: () => Promise.resolve()
+          }
+        },
+        { provide: EventPlanService, useValue: { planFor: (e: MenuEvent) => planOf(qtyByEvent()[e._id] ?? 0) } },
+        {
+          provide: KitchenStateService,
+          useValue: {
+            productsById_: signal(new Map<string, Product>()),
+            suppliersById_: signal(new Map([['s1', { _id: 's1', nameHebrew: 'veg', phone: '0501234567' } as Supplier]]))
+          }
+        },
+        { provide: TranslationService, useValue: translation },
+        {
+          provide: UserMsgService,
+          useValue: jasmine.createSpyObj<UserMsgService>('UserMsgService', ['onSetErrorMsg', 'onSetSuccessMsg'])
+        },
+        {
+          provide: ConfirmModalService,
+          useValue: jasmine.createSpyObj<ConfirmModalService>('ConfirmModalService', ['open'])
+        },
+        { provide: BusinessService, useValue: { business_: signal({ name: 'biz' }) } },
+        { provide: UserService, useValue: { user_: signal({ name: 'me' }) } }
+      ]
+    }).compileComponents()
+  })
+
+  it('a range ticks the events inside it', async () => {
+    const { page, root, redraw } = await open('/production-units')
+    page.setFrom_('2030-06-01')
+    page.setTo_('2030-06-30')
+    await redraw()
+    expect([...page.ticked_()].sort()).toEqual(['e1', 'e2'])
+    expect(page.candidates_().map((e: MenuEvent) => e._id)).toEqual(['e1', 'e2'])
+    expect(root.querySelectorAll('.pu-event input:checked').length).toBe(2)
+  })
+
+  it('an unticked event drops out of the merged purchase', async () => {
+    units.set([unitOf()])
+    const { page, root, redraw } = await open('/production-units/u1')
+    expect(root.querySelector('.pu-line-qty')?.textContent).toContain('10')
+    expect(root.querySelector('.pu-line-split')?.textContent).toContain('A 5 · B 5')
+    units.set([unitOf({ eventIds: ['e1'] })])
+    await redraw()
+    expect(page.cardViews_()[0].rows[0].qty).toBe('5')
+  })
+
+  it('"שמור" is blocked with no name or no tick and saves with both', async () => {
+    const { page, root, redraw } = await open('/production-units')
+    const save = (): HTMLButtonElement => root.querySelector<HTMLButtonElement>('[data-testid="unit-save"]')!
+    save().click()
+    await settle()
+    expect(add).not.toHaveBeenCalled()
+    page.setName_('weekend')
+    await redraw()
+    save().click()
+    await settle()
+    expect(add).not.toHaveBeenCalled()
+    page.toggle_('e1')
+    page.toggle_('e2')
+    await redraw()
+    save().click()
+    await settle()
+    expect(add).toHaveBeenCalledOnceWith({ name: 'weekend', eventIds: ['e1', 'e2'] })
+  })
+
+  it('a changed event marks the sent card, and "סמן כנשלח שוב" clears it', async () => {
+    units.set([
+      unitOf({ sent: { s1: { at: 1, name: 'veg', lines: [{ key: 'p1', name: 'tomato', unit: 'kg', qty: 10 }] } } })
+    ])
+    const { page, redraw } = await open('/production-units/u1')
+    expect(page.cardViews_()[0].changed).toBeFalse()
+    qtyByEvent.set({ e1: 8, e2: 5, e3: 7 })
+    await redraw()
+    const view = page.cardViews_()[0]
+    expect(view.changed).toBeTrue()
+    expect(view.diffs[0].text).toBe('sent 10 kg · now 13 kg')
+    await page.markSent_(view.card)
+    expect(update).toHaveBeenCalled()
+    expect(page.cardViews_()[0].changed).toBeFalse()
+  })
+
+  it('counts a deleted event as missing', async () => {
+    units.set([unitOf({ eventIds: ['e1', 'gone'] })])
+    const { page } = await open('/production-units/u1')
+    expect(page.missingCount_()).toBe(1)
+    expect(page.missingText_()).toBe('1 missing')
+  })
+
+  it('shows no price anywhere', async () => {
+    units.set([unitOf()])
+    const { root } = await open('/production-units/u1')
+    const text = root.textContent ?? ''
+    expect(text).not.toContain('₪')
+    expect(text).not.toContain('99.5')
+  })
+})
