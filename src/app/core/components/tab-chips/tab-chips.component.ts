@@ -128,6 +128,7 @@ const CHIPS_BY_GROUP: Readonly<Record<TabGroup, readonly TabChip[]>> = {
       path: '/restaurant-menu/sales',
       modules: ['dish_analysis']
     },
+    // Plan 859: the daily prep sheet by station.
     {
       id: 'daily-prep',
       labelKey: 'daily_prep_chip',

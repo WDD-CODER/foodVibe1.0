@@ -95,8 +95,8 @@ describe('TabChipsComponent', () => {
           { path: 'frontdesk/knowledge', component: BlankStubComponent },
           { path: 'restaurant-menu', component: BlankStubComponent },
           { path: 'restaurant-menu/sales', component: BlankStubComponent },
-          { path: 'daily-prep', component: BlankStubComponent },
-          { path: 'prep-sheets', component: BlankStubComponent }
+          { path: 'prep-sheets', component: BlankStubComponent },
+          { path: 'daily-prep', component: BlankStubComponent }
         ]),
         { provide: TranslationService, useValue: mockTranslation },
         { provide: FrontDeskBadgeService, useValue: { waitingCount_: signal(0) } },
@@ -282,9 +282,9 @@ describe('TabChipsComponent', () => {
     }
   })
 
-  it('shows the daily prep chip in the restaurant group, active on /daily-prep, only with dish_analysis (plan 859)', async () => {
+  it('shows the daily prep chip in the restaurant group only with dish_analysis, active on /daily-prep (plan 859)', async () => {
     modulesOn.set([...ALL_MODULES, 'dish_analysis'])
-    await router.navigateByUrl('/daily-prep?date=2026-12-06')
+    await router.navigateByUrl('/daily-prep')
     fixture.detectChanges()
     await fixture.whenStable()
     fixture.detectChanges()
@@ -293,7 +293,10 @@ describe('TabChipsComponent', () => {
       .queryAll(By.css('a.c-chip--tab.active'))
       .map((d) => d.injector.get(RouterLink).href)
     expect(lit).toEqual(['/daily-prep'])
-    modulesOn.set(['frontdesk'])
+  })
+
+  it('hides the daily prep chip without dish_analysis (plan 859)', async () => {
+    await router.navigateByUrl('/daily-prep')
     fixture.detectChanges()
     expect(chipIds()).not.toContain('/daily-prep')
   })

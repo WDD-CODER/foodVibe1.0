@@ -269,7 +269,7 @@ app.use('/api/v1/sim', simRouter);
 app.use('/api/v1/month-plans', monthPlansRouter);
 // Plan 848: live prep sheets (module events; any member reads, saves and ticks).
 app.use('/api/v1/prep-sheets', prepSheetsRouter);
-// Plan 859: the daily prep sheet (module dish_analysis; any member reads, types on-hand and ticks).
+// Plan 859: the daily prep sheet by station (module dish_analysis; any member reads, types on-hand and ticks).
 app.use('/api/v1/daily-prep', dailyPrepRouter);
 // Plan 543 (ADR 0030): the public door for non-members — never behind verifyToken, so no usage is recorded.
 app.use('/api/v1/public', publishPublicWrites, publicRouter);

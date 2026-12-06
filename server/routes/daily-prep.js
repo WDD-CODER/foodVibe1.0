@@ -1,8 +1,9 @@
 'use strict'
 /**
- * Plan 859 (R-02): the restaurant's daily prep sheet. One saved sheet per business and day, made from the par levels the
- * app sends; any member types the shelf amount and ticks lines (who and when). The make formula, the merge on update and
- * the carry-over of unticked lines run here, in one request. Delete is the owner, a consultant or the creator.
+ * Plan 859 (R-02): the daily prep sheet of a restaurant. One sheet per business and day, built from the pars the app
+ * sends (plan 858), with `make` = par minus on hand rounded up to a whole batch, worked out here. Any member reads,
+ * types the shelf amount and ticks; delete is the owner, a consultant or the staff member who created the sheet.
+ * Create, update (merge), carry-over and the make formula run in one request each.
  * Logs carry the sheet id, the date and line counts only — never a name.
  */
 const { Router } = require('express')
@@ -16,16 +17,18 @@ const { assertCan } = require('../utils/permissions')
 const { actorOf } = require('../utils/actor')
 const { newId } = require('../utils/id')
 const {
+  DAILY_PREP_LINES_MAX,
   DAILY_PREP_DAYS_AHEAD_MAX,
   DAILY_PREP_CARRY_DAYS,
+  dailyPrepKey,
   dailyPrepMake,
   dailyPrepSaveInputSchema,
   dailyPrepOnHandInputSchema,
   dailyPrepTickInputSchema,
   isPrepDay,
   israelDayOf,
-  prepDaysBetween,
   shiftPrepDay,
+  prepDaysBetween,
 } = require('../generated/schemas/entities')
 
 const TYPE = 'dailyPrepSheets'
@@ -46,103 +49,91 @@ function fail(req, res, event, err) {
   return res.status(500).json({ error: 'Server error' })
 }
 
+function badDate(req, res, event) {
+  req.log.info({ event, reason: 'bad_date' })
+  return res.status(400).json({ error: 'BAD_DATE' })
+}
+
 const idOf = value => (typeof value === 'string' && value.length > 0 && value.length <= ID_MAX ? value : null)
-const sameQty = (a, b) => Math.round(a * 1000) === Math.round(b * 1000)
-const keyOf = line => `${line.recipeId}|${line.unit}|${line.station}`.slice(0, 160)
 
-/** A fresh line from a sent one: no shelf amount yet, nothing done. */
-function freshLine(line) {
-  const out = { key: keyOf(line), recipeId: line.recipeId, name: line.name, station: line.station, unit: line.unit, par: line.par }
-  if (line.batch !== undefined) out.batch = line.batch
-  out.make = dailyPrepMake(line.par, undefined, line.batch)
-  return out
-}
-
-/** Unticked lines with something to make, from the newest sheet of the 7 days before `date`; none when there is no sheet. */
-async function carryCandidates(req, date) {
-  const from = shiftPrepDay(date, -DAILY_PREP_CARRY_DAYS)
-  const prev = await col()
-    .find({ ...scopeFilter(req), sheetDate: { $gte: from, $lt: date } })
-    .sort({ sheetDate: -1 })
-    .limit(1)
-    .toArray()
-  if (!prev[0]) return []
-  return (prev[0].lines ?? [])
-    .filter(l => !l.done && l.make > 0)
-    .map(l => ({ ...l, carriedFrom: l.carriedFrom ?? prev[0].sheetDate }))
-}
-
-/** Creates the line list of a new day: the sent lines, then the carry-over (marked; added when not sent). */
-function withCarryOver(lines, carry) {
-  const byKey = new Map(lines.map(l => [l.key, l]))
-  for (const old of carry) {
-    const hit = byKey.get(old.key)
-    if (hit) {
-      hit.carriedFrom = old.carriedFrom
-      continue
-    }
-    const added = { key: old.key, recipeId: old.recipeId, name: old.name, station: old.station, unit: old.unit, par: old.par }
-    if (old.batch !== undefined) added.batch = old.batch
-    added.make = old.make
-    added.carriedFrom = old.carriedFrom
-    lines.push(added)
-    byKey.set(added.key, added)
-  }
-  return lines
+/** A sent line as stored: its key and the make with no shelf amount. */
+function lineFromInput(input) {
+  const line = { ...input, key: dailyPrepKey(input), make: dailyPrepMake(input.par, undefined, input.batch) }
+  return line
 }
 
 /**
- * Merges the sent lines into the stored ones by `key`: a kept line keeps its shelf amount and carry marker; an equal make
- * keeps the tick, a different make loses it and remembers the old one; a new key comes in; a key not sent is dropped
- * unless it was carried over.
+ * Merges the sent lines into the stored ones by `key`. A kept line keeps its shelf amount and carry marker; it keeps
+ * its tick only when its make did not change, otherwise it gets `changedFrom` = the old make. A new key comes in not
+ * done; a key not sent is dropped unless it was carried over.
  */
 function mergeLines(stored, sent) {
-  const old = new Map(stored.map(l => [l.key, l]))
+  const old = new Map(stored.map(line => [line.key, line]))
+  const sentKeys = new Set()
   let changed = 0
   let added = 0
-  const lines = sent.map(input => {
-    const next = freshLine(input)
-    const before = old.get(next.key)
+  const lines = []
+  for (const input of sent) {
+    const key = dailyPrepKey(input)
+    if (sentKeys.has(key)) continue
+    sentKeys.add(key)
+    const before = old.get(key)
     if (!before) {
       added += 1
-      return next
+      lines.push(lineFromInput(input))
+      continue
     }
+    const next = { ...input, key }
     if (before.onHand !== undefined) next.onHand = before.onHand
     if (before.carriedFrom !== undefined) next.carriedFrom = before.carriedFrom
     next.make = dailyPrepMake(next.par, next.onHand, next.batch)
-    if (sameQty(before.make, next.make)) {
+    if (next.make === before.make) {
       if (before.changedFrom !== undefined) next.changedFrom = before.changedFrom
       if (before.done) next.done = before.done
     } else {
       changed += 1
       next.changedFrom = before.make
     }
-    return next
-  })
-  const sentKeys = new Set(lines.map(l => l.key))
+    lines.push(next)
+  }
   let removed = 0
-  for (const before of stored) {
-    if (sentKeys.has(before.key)) continue
-    if (before.carriedFrom !== undefined) lines.push(before)
+  for (const line of stored) {
+    if (sentKeys.has(line.key)) continue
+    if (line.carriedFrom !== undefined) lines.push(line)
     else removed += 1
   }
   return { lines, changed, added, removed }
 }
 
-/** The day must be real and from today up to 7 days ahead (Israel calendar). */
-function writableDay(date) {
-  if (!isPrepDay(date)) return false
-  const diff = prepDaysBetween(israelDayOf(Date.now()), date)
-  return diff >= 0 && diff <= DAILY_PREP_DAYS_AHEAD_MAX
+/**
+ * Carry-over at creation: the unticked lines with something to make of the newest sheet in the days before `day`.
+ * A key already on the new sheet is marked; any other is added with its old par, batch, shelf amount and make.
+ */
+function carryOver(lines, previous) {
+  if (!previous) return { lines, carried: 0 }
+  const byKey = new Map(lines.map(line => [line.key, line]))
+  const out = [...lines]
+  let carried = 0
+  for (const old of previous.lines ?? []) {
+    if (old.done || !(old.make > 0)) continue
+    const same = byKey.get(old.key)
+    if (same) {
+      same.carriedFrom = previous.sheetDate
+      carried += 1
+      continue
+    }
+    if (out.length >= DAILY_PREP_LINES_MAX) continue
+    const { done, changedFrom, ...rest } = old
+    out.push({ ...rest, carriedFrom: previous.sheetDate })
+    carried += 1
+  }
+  return { lines: out, carried }
 }
 
-// GET /api/v1/daily-prep?date=YYYY-MM-DD -> the day's sheet, or 404 SHEET_NOT_FOUND
+// GET /api/v1/daily-prep?date=YYYY-MM-DD -> the day's sheet, or 404 SHEET_NOT_FOUND; no date = today (Israel)
 router.get('/', async (req, res) => {
   const date = req.query.date ?? israelDayOf(Date.now())
-  if (!isPrepDay(date)) {
-    req.log.info({ event: 'dailyPrep.get.failed', reason: 'bad_date' })
-    return res.status(400).json({ error: 'BAD_DATE' })
-  }
+  if (!isPrepDay(date)) return badDate(req, res, 'dailyPrep.get.failed')
   try {
     const sheet = await col().findOne({ ...scopeFilter(req), sheetDate: date })
     if (!sheet) return res.status(404).json({ error: 'SHEET_NOT_FOUND' })
@@ -152,7 +143,7 @@ router.get('/', async (req, res) => {
   }
 })
 
-/** Writes the merged lines over the stored sheet after the stored-doc check; answers 200 with the merge counts. */
+/** Writes the merged sheet over the stored one after the stored-doc check; answers 200 with the merge counts. */
 async function update(req, res, stored, body) {
   const actor = actorOf(req)
   const { lines, changed, added, removed } = mergeLines(stored.lines ?? [], body.lines)
@@ -169,13 +160,13 @@ async function update(req, res, stored, body) {
   return res.json({ ...next, changed, removed, added })
 }
 
-// PUT /api/v1/daily-prep/:date -> 201 the new sheet / 200 the merged sheet, with { changed, removed, added }
+// PUT /api/v1/daily-prep/:date { lines } -> 201 the new sheet / 200 the merged sheet, with { changed, removed, added }
 router.put('/:date', dataWriteLimiter, async (req, res) => {
   const date = req.params.date
-  if (!writableDay(date)) {
-    req.log.info({ event: 'dailyPrep.saved.failed', reason: 'bad_date' })
-    return res.status(400).json({ error: 'BAD_DATE' })
-  }
+  const today = israelDayOf(Date.now())
+  if (!isPrepDay(date)) return badDate(req, res, 'dailyPrep.saved.failed')
+  const ahead = prepDaysBetween(today, date)
+  if (ahead < 0 || ahead > DAILY_PREP_DAYS_AHEAD_MAX) return badDate(req, res, 'dailyPrep.saved.failed')
   const parsed = dailyPrepSaveInputSchema.safeParse(req.body)
   if (!parsed.success) return invalid(req, res, 'dailyPrep.saved.failed', parsed)
   const body = parsed.data
@@ -185,15 +176,20 @@ router.put('/:date', dataWriteLimiter, async (req, res) => {
     if (!assertCan(req, res, 'create', { type: TYPE })) return
     const actor = actorOf(req)
     const now = Date.now()
-    const sent = []
     const seen = new Set()
+    const fresh = []
     for (const input of body.lines) {
-      const line = freshLine(input)
+      const line = lineFromInput(input)
       if (seen.has(line.key)) continue
       seen.add(line.key)
-      sent.push(line)
+      fresh.push(line)
     }
-    const lines = withCarryOver(sent, await carryCandidates(req, date))
+    const [previous] = await col()
+      .find({ ...scopeFilter(req), sheetDate: { $gte: shiftPrepDay(date, -DAILY_PREP_CARRY_DAYS), $lt: date } })
+      .sort({ sheetDate: -1 })
+      .limit(1)
+      .toArray()
+    const { lines, carried } = carryOver(fresh, previous)
     const doc = {
       _id: newId(),
       schemaVersion: 2,
@@ -221,7 +217,7 @@ router.put('/:date', dataWriteLimiter, async (req, res) => {
       if (!raced) throw err
       return await update(req, res, raced, body)
     }
-    req.log.info({ event: 'dailyPrep.created', sheetId: doc._id, date, lines: lines.length })
+    req.log.info({ event: 'dailyPrep.created', sheetId: doc._id, date, lines: lines.length, carried })
     res.status(201).json({ ...doc, changed: 0, removed: 0, added: lines.length })
   } catch (err) {
     fail(req, res, 'dailyPrep.saved.failed', err)
@@ -235,27 +231,29 @@ router.put('/:id/lines/on-hand', dataWriteLimiter, async (req, res) => {
   const parsed = dailyPrepOnHandInputSchema.safeParse(req.body)
   if (!parsed.success) return invalid(req, res, 'dailyPrep.onHand.failed', parsed)
   const { key, onHand } = parsed.data
+  const notFound = () => {
+    req.log.info({ event: 'dailyPrep.onHand.failed', reason: 'not_found', sheetId: id })
+    return res.status(404).json({ error: 'LINE_NOT_FOUND' })
+  }
   try {
-    const sheet = await col().findOne({ _id: id, ...scopeFilter(req), 'lines.key': key })
-    const line = sheet?.lines.find(l => l.key === key)
-    if (!sheet || !line) {
-      req.log.info({ event: 'dailyPrep.onHand.failed', reason: 'not_found', sheetId: id })
-      return res.status(404).json({ error: 'LINE_NOT_FOUND' })
-    }
-    const make = dailyPrepMake(line.par, onHand ?? undefined, line.batch)
-    const makeChanged = !sameQty(make, line.make)
+    const sheet = await col().findOne({ _id: id, ...scopeFilter(req), 'lines.key': key }, { projection: { lines: { $elemMatch: { key } } } })
+    const line = sheet?.lines?.[0]
+    if (!line) return notFound()
+    const make = dailyPrepMake(line.par, onHand, line.batch)
+    const keepsTick = make === line.make && Boolean(line.done)
     const now = Date.now()
     const set = { 'lines.$.make': make, updatedAt: now }
     const unset = {}
     if (onHand === null) unset['lines.$.onHand'] = ''
     else set['lines.$.onHand'] = onHand
-    if (makeChanged && line.done) unset['lines.$.done'] = ''
-    const change = Object.keys(unset).length > 0 ? { $set: set, $unset: unset } : { $set: set }
-    const result = await col().updateOne({ _id: id, ...scopeFilter(req), 'lines.key': key }, change)
-    if (result.matchedCount === 0) return res.status(404).json({ error: 'LINE_NOT_FOUND' })
-    req.log.info({ event: 'dailyPrep.onHand', sheetId: id, cleared: onHand === null, makeChanged })
-    const done = makeChanged ? null : (line.done ?? null)
-    res.json({ key, onHand, make, done })
+    if (!keepsTick) unset['lines.$.done'] = ''
+    const change = Object.keys(unset).length ? { $set: set, $unset: unset } : { $set: set }
+    // The filter pins the par and batch read above, so a refresh in between is not overwritten with a stale make.
+    const match = { key, par: line.par, batch: line.batch === undefined ? { $exists: false } : line.batch }
+    const result = await col().updateOne({ _id: id, ...scopeFilter(req), lines: { $elemMatch: match } }, change)
+    if (result.matchedCount === 0) return notFound()
+    req.log.info({ event: 'dailyPrep.onHand', sheetId: id, cleared: onHand === null, tickDropped: Boolean(line.done) && !keepsTick })
+    res.json({ key, onHand, make, done: keepsTick ? line.done : null })
   } catch (err) {
     fail(req, res, 'dailyPrep.onHand.failed', err)
   }
@@ -305,3 +303,4 @@ router.delete('/:id', dataWriteLimiter, async (req, res) => {
 
 module.exports = router
 module.exports.mergeLines = mergeLines
+module.exports.carryOver = carryOver

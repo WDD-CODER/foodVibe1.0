@@ -289,6 +289,13 @@ export const routes: Routes = [
     loadComponent: () => import('@pages/events-calendar/events-calendar.page').then(m => m.EventsCalendarPage),
     resolve: { menuEventsLoaded: menuEventsEnsureLoadedResolver },
   },
+  // Plan 859: the daily prep sheet by station from the par levels (module dish_analysis, any member).
+  {
+    path: 'daily-prep',
+    loadComponent: () => import('@pages/daily-prep/daily-prep.page').then(m => m.DailyPrepPage),
+    canActivate: [authGuard, moduleGuard(['dish_analysis'])],
+    resolve: { kitchenDataLoaded: kitchenDataEnsureLoadedResolver },
+  },
   // Plan 848: the live prep sheets of the day across events (module events, any member).
   {
     path: 'prep-sheets',
@@ -425,13 +432,6 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/restaurant-menu/restaurant-menu.page').then(m => m.RestaurantMenuPage),
     canActivate: [authGuard, moduleGuard(['dish_analysis'])],
     resolve: { kitchenLoaded: kitchenDataEnsureLoadedResolver },
-  },
-  // Plan 859: the restaurant's daily prep sheet from the par levels (module dish_analysis; `?date=YYYY-MM-DD`).
-  {
-    path: 'daily-prep',
-    loadComponent: () => import('./pages/daily-prep/daily-prep.page').then(m => m.DailyPrepPage),
-    canActivate: [authGuard, moduleGuard(['dish_analysis'])],
-    resolve: { kitchenDataLoaded: kitchenDataEnsureLoadedResolver },
   },
   { path: 'report', loadComponent: () => import('./pages/report/report.page').then(m => m.ReportPage), canActivate: [authGuard] },
   // Plan 634: the consultant's diagnosis (home module consultant_diag; the server is the real gate).

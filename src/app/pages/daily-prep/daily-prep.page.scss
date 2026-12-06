@@ -1,40 +1,41 @@
-/* Plan 859: the daily prep sheet. Engine classes do the chips, the card head, the stacks and the muted text; these
-   rules only give a line its divider, the box a thumb-sized tap target (44px) and the shelf field its width, so no
-   @media is needed. */
+/* Plan 859: the daily prep sheet. Engine classes do the chips, the card head, the stacks, the input and the muted
+   text; these rules give a line its divider, the box a thumb-sized tap target (44px) at every width (so no @media),
+   a narrow shelf field, and grey out a line with nothing to make. */
 
 .dp-card {
   padding: var(--space-4);
 }
 
-.dp-warn {
-  color: var(--text-warning);
-}
-
 .dp-line {
   padding-block: var(--space-2);
   border-block-end: 1px solid var(--border-glass);
+}
 
-  &.is-zero {
-    opacity: 0.55;
-  }
+.dp-line--idle {
+  opacity: 0.55;
+}
+
+.dp-line--done .dp-line-name {
+  text-decoration-line: line-through;
 }
 
 .dp-line-main {
   display: flex;
-  flex-wrap: nowrap;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-2);
 
   min-block-size: 44px;
+
+  cursor: pointer;
 }
 
 .dp-box {
-  flex: none;
+  flex-shrink: 0;
 
-  inline-size: var(--space-6);
-  block-size: var(--space-6);
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
 
-  accent-color: var(--color-primary);
+  margin: 0;
 }
 
 .dp-line-name {
@@ -45,22 +46,11 @@
   font-weight: var(--fw-semibold);
 }
 
-.dp-line.is-done .dp-line-name {
-  color: var(--text-muted);
-  text-decoration-line: line-through;
-}
-
-.dp-hand {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-
+.dp-on-hand {
+  inline-size: 6rem;
   min-block-size: 44px;
 }
 
-.dp-hand-input {
-  inline-size: 7rem;
-  min-block-size: 44px;
-
-  padding-inline: var(--space-2);
+.dp-mark {
+  color: var(--text-warning);
 }

@@ -2,62 +2,77 @@ import { inject, Injectable, signal } from '@angular/core'
 import { HttpClient } from '@angular/common/http'
 import { firstValueFrom } from 'rxjs'
 import { environment } from '../../../environments/environment'
-import type { DailyPrepLineInput, DailyPrepSaveResult, DailyPrepSheet, PrepSheetDone } from '@schemas/entities'
+import type {
+  DailyPrepDone,
+  DailyPrepLine,
+  DailyPrepLineInput,
+  DailyPrepSaveResult,
+  DailyPrepSheet
+} from '@schemas/entities'
 import type { Recipe } from '@models/recipe.model'
 import { parFor } from '../utils/par-level.util'
-import { dailyMake, weekdayOfDay } from '../utils/daily-prep-lines.util'
+import { makeOf, weekdayOf } from '../utils/daily-prep-lines.util'
 import { KitchenStateService } from './kitchen-state.service'
 import { LoggingService } from './logging.service'
 
 /** The server-only `dailyPrepSheets` router (never the generic data API). */
 const DAILY_PREP_URL = `${environment.apiUrl}/api/v1/daily-prep`
+const LINES_MAX = 300
 
 const cut = (text: string, max: number): string => text.slice(0, max)
 
-/** A prep: not a dish and holds no prep list of its own (the same test as plan 858's page). */
-function isPrep(r: Recipe): boolean {
-  return r.recipeType !== 'dish' && !r.prepItems?.length && !r.prepCategories?.length
+/** A prep as plan 858's par page counts it: not a dish. */
+const isPrep = (r: Recipe): boolean => r.recipeType !== 'dish' && !r.prepItems?.length && !r.prepCategories?.length
+
+/**
+ * The pars of a day from plan 858's data — the ONE place that knows its names: `Recipe.par` read with `parFor` for
+ * the weekday of `date` (plan 858's day type), the batch from the recipe's `yieldAmount` in `yieldUnit`, the station
+ * from `defaultStation`. Preps with no par that day are left out.
+ */
+export function parLinesFromRecipes(recipes: readonly Recipe[], date: string): DailyPrepLineInput[] {
+  const weekday = weekdayOf(date)
+  const out: DailyPrepLineInput[] = []
+  for (const recipe of recipes) {
+    if (!isPrep(recipe)) continue
+    const par = parFor(recipe.par, weekday)
+    if (!(par > 0)) continue
+    const line: DailyPrepLineInput = {
+      recipeId: cut(recipe._id, 80),
+      name: cut(recipe.nameHebrew ?? '', 120),
+      station: cut((recipe.defaultStation ?? '').trim(), 60),
+      unit: cut(recipe.yieldUnit ?? '', 20),
+      par: Math.min(par, 1_000_000)
+    }
+    if (typeof recipe.yieldAmount === 'number' && recipe.yieldAmount > 0)
+      line.batch = Math.min(recipe.yieldAmount, 1_000_000)
+    out.push(line)
+    if (out.length >= LINES_MAX) break
+  }
+  return out
 }
 
 /**
- * Plan 859 (R-02): the client of the daily prep sheet routes (`/api/v1/daily-prep`). The day's sheet is kept in
- * `sheet_` with its loading and error signals; a tick and a shelf amount are optimistic with a rollback.
+ * Plan 859 (R-02): the client of the daily prep sheet routes (`/api/v1/daily-prep`). The day's sheet sits in
+ * `sheet_` with its loading and error signals; a tick and a shelf amount change the line at once and are put back
+ * when the request fails.
  */
 @Injectable({ providedIn: 'root' })
 export class DailyPrepService {
   private readonly http = inject(HttpClient)
   private readonly logging = inject(LoggingService)
-  private readonly kitchen_ = inject(KitchenStateService)
+  private readonly kitchen = inject(KitchenStateService)
 
-  /** The loaded day's sheet; null = none for that day. */
+  /** The sheet of the last loaded day; null when that day has none. */
   readonly sheet_ = signal<DailyPrepSheet | null>(null)
   readonly loading_ = signal(false)
   readonly loadFailed_ = signal(false)
 
-  /**
-   * The ONE place that knows plan 858's par data: the preps with a target above zero on the weekday of `date`
-   * (`recipe.par` in the recipe's yield unit, the batch is `yieldAmount`, the station is `defaultStation`).
-   */
+  /** The pars of `date` from plan 858 (see `parLinesFromRecipes`). */
   parLinesFor(date: string): DailyPrepLineInput[] {
-    const day = weekdayOfDay(date)
-    const out: DailyPrepLineInput[] = []
-    for (const r of this.kitchen_.recipes_().filter(isPrep)) {
-      const par = parFor(r.par, day)
-      if (!(par > 0)) continue
-      const line: DailyPrepLineInput = {
-        recipeId: cut(r._id, 80),
-        name: cut(r.nameHebrew ?? '', 120),
-        station: cut((r.defaultStation ?? '').trim(), 60),
-        unit: cut(r.yieldUnit ?? '', 20),
-        par
-      }
-      if (r.yieldAmount > 0) line.batch = r.yieldAmount
-      out.push(line)
-    }
-    return out
+    return parLinesFromRecipes(this.kitchen.recipes_(), date)
   }
 
-  /** Reads the day's sheet into `sheet_` (null when it has none); false when the read failed. */
+  /** Reads the sheet of `date` into `sheet_` (null on 404); false when the read failed. */
   async load(date: string): Promise<boolean> {
     this.loading_.set(true)
     this.loadFailed_.set(false)
@@ -71,6 +86,7 @@ export class DailyPrepService {
         return true
       }
       this.fail('get', err)
+      this.sheet_.set(null)
       this.loadFailed_.set(true)
       return false
     } finally {
@@ -78,14 +94,14 @@ export class DailyPrepService {
     }
   }
 
-  /** Creates or refreshes the day's sheet from the pars (the server merges); rejects on failure. */
+  /** Creates or refreshes the sheet of `date` from `lines`; the server merges. Rejects on failure. */
   async save(date: string, lines: DailyPrepLineInput[]): Promise<DailyPrepSaveResult> {
     try {
       const res = await firstValueFrom(
         this.http.put<DailyPrepSaveResult>(`${DAILY_PREP_URL}/${encodeURIComponent(date)}`, { lines })
       )
       const { changed: _c, removed: _r, added: _a, ...sheet } = res
-      this.sheet_.set(sheet as DailyPrepSheet)
+      this.sheet_.set(sheet)
       return res
     } catch (err) {
       this.fail('save', err)
@@ -93,44 +109,47 @@ export class DailyPrepService {
     }
   }
 
-  /** Ticks or unticks one line: the box changes at once; on failure the line is put back. Returns whether it was saved. */
-  async tick(sheetId: string, key: string, done: boolean): Promise<boolean> {
-    const before = this.sheet_()?.lines.find((l) => l.key === key)
-    if (this.sheet_()?._id !== sheetId || !before) return false
-    this.patchLine(key, (l) => this.withDone(l, done ? { by: '', byName: '', at: Date.now() } : null))
+  /** Ticks or unticks one line at once; the server's stamp replaces the provisional one; put back on failure. */
+  async tick(key: string, done: boolean): Promise<boolean> {
+    const sheet = this.sheet_()
+    const before = sheet?.lines.find((l) => l.key === key)
+    if (!sheet || !before) return false
+    this.patchLine(key, (l) => withDone(l, done ? { by: '', byName: '', at: Date.now() } : null))
     try {
       const res = await firstValueFrom(
-        this.http.put<{ key: string; done: PrepSheetDone | null }>(`${DAILY_PREP_URL}/${sheetId}/lines/done`, {
+        this.http.put<{ key: string; done: DailyPrepDone | null }>(`${DAILY_PREP_URL}/${sheet._id}/lines/done`, {
           key,
           done
         })
       )
-      this.patchLine(key, (l) => this.withDone(l, res.done))
+      this.patchLine(key, (l) => withDone(l, res.done))
       return true
     } catch (err) {
       this.fail('tick', err)
-      this.patchLine(key, (l) => this.withDone(l, before.done ?? null))
+      this.patchLine(key, () => before)
       return false
     }
   }
 
-  /**
-   * Sets (or clears, with null) the shelf amount of a line: the line shows the recomputed make at once; the server's
-   * answer replaces it; on failure the line is put back. Returns whether it was saved.
-   */
-  async setOnHand(sheetId: string, key: string, onHand: number | null): Promise<boolean> {
-    const before = this.sheet_()?.lines.find((l) => l.key === key)
-    if (this.sheet_()?._id !== sheetId || !before) return false
-    const make = dailyMake(before.par, onHand ?? undefined, before.batch)
-    this.patchLine(key, (l) => this.withHand(l, onHand, make, make === before.make ? (l.done ?? null) : null))
+  /** Sets (or, with null, clears) the shelf amount; make changes at once; put back on failure. */
+  async setOnHand(key: string, onHand: number | null): Promise<boolean> {
+    const sheet = this.sheet_()
+    const before = sheet?.lines.find((l) => l.key === key)
+    if (!sheet || !before) return false
+    const make = makeOf(before.par, onHand, before.batch)
+    this.patchLine(key, (l) => {
+      const { onHand: _old, ...rest } = l
+      const next = onHand === null ? { ...rest, make } : { ...rest, onHand, make }
+      return make === l.make ? next : withDone(next, null)
+    })
     try {
       const res = await firstValueFrom(
-        this.http.put<{ key: string; onHand: number | null; make: number; done: PrepSheetDone | null }>(
-          `${DAILY_PREP_URL}/${sheetId}/lines/on-hand`,
+        this.http.put<{ key: string; onHand: number | null; make: number; done: DailyPrepDone | null }>(
+          `${DAILY_PREP_URL}/${sheet._id}/lines/on-hand`,
           { key, onHand }
         )
       )
-      this.patchLine(key, (l) => this.withHand(l, res.onHand, res.make, res.done))
+      this.patchLine(key, (l) => withDone({ ...l, make: res.make }, res.done))
       return true
     } catch (err) {
       this.fail('on_hand', err)
@@ -139,41 +158,23 @@ export class DailyPrepService {
     }
   }
 
-  /** Deletes the sheet and clears `sheet_`. Rejects on failure. */
-  async remove(sheetId: string): Promise<void> {
+  /** Deletes the sheet; `sheet_` becomes null. Rejects on failure. */
+  async remove(): Promise<void> {
+    const sheet = this.sheet_()
+    if (!sheet) return
     try {
-      await firstValueFrom(this.http.delete(`${DAILY_PREP_URL}/${sheetId}`))
-      if (this.sheet_()?._id === sheetId) this.sheet_.set(null)
+      await firstValueFrom(this.http.delete(`${DAILY_PREP_URL}/${sheet._id}`))
+      this.sheet_.set(null)
     } catch (err) {
       this.fail('delete', err)
       throw err
     }
   }
 
-  private patchLine(
-    key: string,
-    change: (line: DailyPrepSheet['lines'][number]) => DailyPrepSheet['lines'][number]
-  ): void {
+  private patchLine(key: string, change: (line: DailyPrepLine) => DailyPrepLine): void {
     this.sheet_.update((sheet) =>
       sheet ? { ...sheet, lines: sheet.lines.map((l) => (l.key === key ? change(l) : l)) } : sheet
     )
-  }
-
-  private withDone(line: DailyPrepSheet['lines'][number], done: PrepSheetDone | null): DailyPrepSheet['lines'][number] {
-    const { done: _old, ...rest } = line
-    return done ? { ...rest, done } : rest
-  }
-
-  private withHand(
-    line: DailyPrepSheet['lines'][number],
-    onHand: number | null,
-    make: number,
-    done: PrepSheetDone | null
-  ): DailyPrepSheet['lines'][number] {
-    const { done: _d, onHand: _o, ...rest } = line
-    const next = { ...rest, make }
-    if (onHand !== null) (next as { onHand?: number }).onHand = onHand
-    return done ? { ...next, done } : next
   }
 
   private fail(name: string, err: unknown): void {
@@ -186,4 +187,9 @@ export class DailyPrepService {
       context: { status: String(status ?? ''), code }
     })
   }
+}
+
+function withDone(line: DailyPrepLine, done: DailyPrepDone | null): DailyPrepLine {
+  const { done: _old, ...rest } = line
+  return done ? { ...rest, done } : rest
 }

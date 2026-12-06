@@ -8,8 +8,8 @@
       role="tab"
       class="c-chip c-chip--tab"
       [attr.data-testid]="'dp-day-' + d.day"
-      [class.active]="day_() === d.day"
-      [attr.aria-selected]="day_() === d.day"
+      [class.active]="dayChoice_() === d.day"
+      [attr.aria-selected]="dayChoice_() === d.day"
       (click)="pickDay(d.day)"
     >
       {{ d.labelKey | translatePipe }}
@@ -27,18 +27,13 @@
   } @else if (loading_()) {
   <app-loader />
   } @else if (!sheet_()) {
-  <app-empty-state messageKey="daily_prep_empty" icon="list-checks" />
-  <div class="c-form-actions">
-    <button
-      type="button"
-      class="c-btn-primary"
-      data-testid="dp-create"
-      [appDisabledWhy]="noParWhy_()"
-      (click)="createOrRefresh()"
-    >
-      {{ 'daily_prep_create' | translatePipe }}
-    </button>
-  </div>
+  <app-empty-state
+    messageKey="daily_prep_empty"
+    icon="list-checks"
+    ctaLabelKey="daily_prep_create"
+    [ctaDisabledWhy]="noParWhy_()"
+    (ctaClick)="save()"
+  />
   } @else {
   <div class="c-chip-group" role="tablist">
     @for (chip of stations_(); track chip.key) {
@@ -59,30 +54,18 @@
   <article class="c-glass-panel c-stack dp-card" data-testid="dp-card">
     <header class="c-card-head">
       <lucide-icon class="c-card-head__icon" name="list-checks" [size]="18"></lucide-icon>
-      <h2 class="c-card-head__title">{{ dayText() }}</h2>
-      <span class="c-card-head__end c-note" data-testid="dp-progress">{{ progressText() }}</span>
+      <h2 class="c-card-head__title">{{ 'daily_prep_title' | translatePipe }}</h2>
+      <span class="c-card-head__end c-note" data-testid="dp-progress">{{ progress_() }}</span>
     </header>
-
-    <div class="c-cluster">
-      <button
-        type="button"
-        class="c-btn-ghost c-btn-ghost--sm"
-        data-testid="dp-refresh"
-        [appTooltip]="'daily_prep_refresh_hint' | translatePipe"
-        (click)="createOrRefresh()"
-      >
-        {{ 'daily_prep_refresh' | translatePipe }}
-      </button>
-    </div>
 
     <div class="c-stack" role="list">
       @for (line of lines_(); track line.key) {
       <div
         class="dp-line"
         role="listitem"
+        [class.dp-line--idle]="line.make === 0"
+        [class.dp-line--done]="!!line.done"
         data-testid="dp-line"
-        [class.is-done]="!!line.done"
-        [class.is-zero]="line.make === 0"
       >
         <label class="dp-line-main">
           <input
@@ -97,49 +80,49 @@
         </label>
         <div class="c-cluster c-note">
           <span data-testid="dp-par">{{ parText(line) }}</span>
-          <label class="dp-hand">
-            <span>{{ 'daily_prep_on_hand' | translatePipe }}</span>
-            <input
-              type="number"
-              min="0"
-              step="any"
-              inputmode="decimal"
-              class="dp-hand-input"
-              data-testid="dp-on-hand"
-              [value]="line.onHand ?? ''"
-              (change)="saveOnHand(line, $event)"
-            />
-          </label>
+          <!-- prettier-ignore -->
+          <label class="c-cluster" appNumberBox><span>{{ 'daily_prep_on_hand' | translatePipe }}</span><input type="number" min="0" step="any" inputmode="decimal" dir="ltr" class="c-input dp-on-hand" data-testid="dp-on-hand" [value]="line.onHand ?? ''" (blur)="saveOnHand(line, $event)" (keydown.enter)="saveOnHand(line, $event)" /></label>
           @if (line.carriedFrom) {
-          <span
-            class="c-note dp-warn"
-            data-testid="dp-carried"
-            [appTooltip]="'daily_prep_carried_hint' | translatePipe"
-            tabindex="0"
+          <span class="dp-mark" data-testid="dp-carried" tabindex="0" [appTooltip]="carriedFromText(line)"
             >{{ carriedText(line) }}</span
           >
           } @if (line.changedFrom !== undefined) {
-          <span class="c-note dp-warn" data-testid="dp-changed">{{ changedText(line) }}</span>
+          <span
+            class="dp-mark"
+            data-testid="dp-changed"
+            tabindex="0"
+            [appTooltip]="'daily_prep_refresh_hint' | translatePipe"
+            >{{ changedText(line) }}</span
+          >
           } @if (doneByText(line)) {
           <span data-testid="dp-done-by">{{ doneByText(line) }}</span>
           } @if (hasRecipe(line)) {
-          <a [routerLink]="['/cook', line.recipeId]" data-testid="dp-recipe">
-            <lucide-icon name="link" [size]="14"></lucide-icon>
-            {{ 'daily_prep_to_recipe' | translatePipe }}
-          </a>
+          <a [routerLink]="['/cook', line.recipeId]" data-testid="dp-recipe"
+            >{{ 'daily_prep_to_recipe' | translatePipe }}</a
+          >
           }
         </div>
       </div>
       }
     </div>
 
-    @if (canDelete_()) {
     <div class="c-form-actions">
+      <button
+        type="button"
+        class="c-btn-ghost c-btn-ghost--sm"
+        data-testid="dp-refresh"
+        [appDisabledWhy]="noParWhy_()"
+        [disabledWhyTip]="'daily_prep_refresh_hint' | translatePipe"
+        (click)="save()"
+      >
+        {{ 'daily_prep_refresh' | translatePipe }}
+      </button>
+      @if (canDelete_()) {
       <button type="button" class="c-btn-ghost c-btn-ghost--sm" data-testid="dp-delete" (click)="remove()">
         {{ 'daily_prep_delete' | translatePipe }}
       </button>
+      }
     </div>
-    }
   </article>
   }
 </section>

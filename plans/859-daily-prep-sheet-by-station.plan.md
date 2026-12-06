@@ -85,6 +85,7 @@ server/test/restaurant-registry.test.js
 src/app/core/guards/pending-changes-routes.spec.ts
 src/app/pages/frontdesk/assistant/assistant-settings.data.spec.ts
 docs/workflow-kit/manifest.json
+docs/brain/component-families.md
 ```
 
 ## Read Scope
@@ -111,8 +112,8 @@ append the path to the scope block above and retry.
 - `DailyPrepService` — family: http — rung: 3 — why: a client of one router, the same shape as `PrepSheetService` (promise per call, signals for loading and error, optimistic tick with rollback).
 - `daily-prep-lines.util.ts` — family: helpers — rung: 3 — why: the make formula, line keys and station grouping are new pure functions; `buildPrepSheetGroups` works from an event plan and does not fit a par list.
 - `daily-prep` page — family: list-page — rung: 3 — why: a day card with station chips is not a list of one entity; it reuses the `c-chip` chips, `app-empty-state`, `app-loader` and the shared confirm dialog; no new `.c-*` class.
-- `.dp-card`, `.dp-warn`, `.dp-line`, `.dp-line-main`, `.dp-line-name`, `.dp-box`, `.dp-hand`, `.dp-hand-input`, `.is-done`, `.is-zero` — family: list-page — rung: 3 — why: component-scoped rules of the daily-prep page only (line divider, 44px tap targets, shelf field width, done and zero look); no engine class draws them.
 - the new chip — family: chip — rung: 1 — why: one entry in `CHIPS_BY_GROUP.restaurant`, no new component.
+- The daily prep page's page-local layout classes `.dp-card`, `.dp-line`, `.dp-line--idle`, `.dp-line--done`, `.dp-line-main`, `.dp-box`, `.dp-line-name`, `.dp-on-hand`, `.dp-mark` — family: list-page — rung: 3 — why: the padding of the day card, a line's divider, the grey of a line with nothing to make, the 44px tap target of the box and the width of the shelf field on this one page; every look comes from the shared `c-chip`, `c-card-head`, `c-input`, `c-note` and `c-btn-ghost` classes, and the shelf field sits in `appNumberBox` (family number-box).
 
 ## Adopt Check
 - none — why: no npm package; dates are plain Israel-date strings and the make formula is arithmetic.
@@ -234,12 +235,14 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - behaviour: unticked lines carry over from the newest sheet of the last 7 days, once, at creation; a day can be created for today and the next 7 days only.
 - behaviour: any member, staff included, may type shelf amounts and tick; only the owner, a consultant or the creator deletes.
 - behaviour: a ticked line whose make changes (shelf amount or refresh) is unticked.
-- Step 0: plan 858 is merged on the run branch. Par data: recipe.par (ParLevel) read with parFor(par, weekday) from src/app/core/utils/par-level.util.ts; batch = yieldAmount, unit = yieldUnit, station = defaultStation; a prep is a recipe that is not a dish and has no prep list (the test of the par page). The only mapping is DailyPrepService.parLinesFor(date) (weekday of the date; par 0 = no line). Plan 848 pattern files exist (routes/prep-sheets.js, pages/prep-day/). 858 has no second make formula, so dailyPrepMake (in the shared schema file, used by the server and the client util) is the one formula.
-- Evidence: pnpm run build -> exit 0; pnpm run lint -> exit 0 (0 errors); pnpm run test:ci -> exit 0, TOTAL 4703 SUCCESS; server vitest daily-prep.test.js + collections.test.js -> 24 passed (the 12 named daily-prep cases); related server suites (admin-business-delete, admin-platform, business-data, cross-business, generic-lineage, invoice-memory, menu-design-schema, restaurant-registry, modules-registry, modules-schema, prep-sheets) -> 284 passed; scope-check arch ok; reuse ok; kit-manifest ok (0 unclassified); breadcrumbs clean; override-check ok; lint:icons ok; lint:no-native-select ok; log-query SKIP (no database configured).
-- The full pnpm run test:server did not finish inside the 20-minute limit in this folder, so the files above were run instead; the first run of daily-prep.test.js hit "Instance failed to start within 10000ms" (memory mongo under load) and passed on a rerun.
-- [ui] item 859-1: written, not run (e2e/ui/859-1.spec.ts).
-- scope needed: docs/brain/component-families.md — kit-checks asks for registry lines under http, helpers and list-page (DailyPrepService, daily-prep-lines.util.ts, the daily-prep page and its dp-* classes), the same as plan 848's ask. Not written (outside scope); returned as ESCALATE scope.
-- docs/brain/inventory.md regenerated with node scripts/inventory.mjs (it was stale before this plan).
-- behaviour: a line carried over twice keeps its first carriedFrom date — reverse: set carriedFrom to the previous sheet date always.
-- behaviour: a shelf amount is kept on refresh even when the par changed (make is recomputed from it) — reverse: drop onHand in mergeLines when make changes.
-- behaviour: added the dictionary key daily_prep_carried_hint (tooltip on the carried marker, per Defaults hints-in-tooltips) — reverse: remove the key and the tooltip.
+- Round 2 (fresh builder, from base d016c3b; ask 859-1 answered `approved: docs/brain/component-families.md`).
+- Step 0: plan 858 is built. Par data = `Recipe.par` (`ParLevel { base?, byWeekday? }`, per weekday 0–6) read with `parFor(par, weekday)` from `src/app/core/utils/par-level.util.ts`; batch = the recipe's `yieldAmount` in `yieldUnit`; a prep = `recipeType !== 'dish'` with no `prepItems` / `prepCategories` (same rule as the par page). `DailyPrepService.parLinesFor(date)` → `parLinesFromRecipes(KitchenStateService.recipes_(), date)` is the only place that knows these names. 858's `missing` / `makeAmount` are reused by the client `makeOf`; the server has `dailyPrepMake` in the shared schema with the same table. 848's `server/routes/prep-sheets.js`, `src/app/pages/prep-day/`, `CHIPS_BY_GROUP.restaurant` and `monthPlans` in collections / db / business all exist: ok.
+- scope used (already in the block): `server/test/admin-business-delete.test.js` (adds `dailyPrepSheets` to its server-only list).
+- `docs/brain/inventory.md` is generated: regenerated with `node scripts/inventory.mjs` (it was stale on the run branch).
+- evidence: `npx vitest run test/daily-prep.test.js test/collections.test.js test/admin-business-delete.test.js` (server) -> exit 0, 3 files, 36 passed.
+- evidence: `ng test --include` the util, service, page and tab-chips specs -> exit 0, Executed 53 of 53 SUCCESS.
+- evidence: `pnpm run build` -> exit 0; `pnpm run lint` -> exit 0 (0 errors); `pnpm run lint:icons` -> 0 violations; `node scripts/breadcrumbs-check.mjs` -> BREADCRUMBS: clean.
+- `e2e/ui/859-1.spec.ts`: written, not run (no app or QA login in the builder's folder).
+- evidence (after the last code commit c9b83e6): `pnpm run test:server` -> exit 0, 249 files, 3667 passed; `pnpm run test:ci` -> exit 0, Executed 4695 of 4695 SUCCESS; `kit-manifest-check` -> ok; scope-check --diff -> SCOPE: ok; --arch -> ARCH: ok; --reuse -> REUSE: ok; override-check, plan-ledger-check, breadcrumbs-check, ci-scope-check -> exit 0; log-query -> SKIP: no database configured.
+- the shelf field sits in `appNumberBox` (the number-box family) and the page's `.dp-*` classes are declared in ## Reuse Check; kit-checks then has 0 findings.
+- blocker: `kit-checks.mjs --base origin/orch/pilot-w3` exits 1 only on `KIT_DEBT: reuse-copy.tooltip 202 → 203`, which shows on the untouched base d016c3b too (before any change of this plan); the extra copy is in files outside this plan (product-import, prep-sheets, pricing-meter, monthly-plan, business-settings-tab). Clearing it needs `_shared/debt-baseline.json` (outside scope) raised to the run branch's count, or the copy removed where it was added.

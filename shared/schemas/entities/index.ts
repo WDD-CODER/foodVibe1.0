@@ -123,7 +123,7 @@ export const SCHEMA_BY_COLLECTION = {
   monthPlans: monthPlanSchema,
   // Plan 848: live prep sheets (server-only)
   prepSheets: prepSheetSchema,
-  // Plan 859: the daily prep sheet (server-only)
+  // Plan 859: daily prep sheets by station (server-only)
   dailyPrepSheets: dailyPrepSheetSchema,
   // Plan 845
   purchaseOrders: purchaseOrderSchema,

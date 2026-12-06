@@ -1,63 +1,63 @@
 import type { DailyPrepLine } from '@schemas/entities'
-import {
-  dailyLineKey,
-  dailyMake,
-  groupByStation,
-  israelToday,
-  israelTomorrow,
-  orderedStations,
-  weekdayOfDay
-} from './daily-prep-lines.util'
+import { dayOf, groupByStation, lineKey, makeOf, stationOrder, weekdayOf } from './daily-prep-lines.util'
 
-const line = (key: string, station: string): DailyPrepLine =>
-  ({ key, recipeId: key, name: key, station, unit: 'kg', par: 1, make: 1 }) as DailyPrepLine
+const line = (recipeId: string, station: string): DailyPrepLine => ({
+  key: lineKey(recipeId, 'kg', station),
+  recipeId,
+  name: recipeId,
+  station,
+  unit: 'kg',
+  par: 1,
+  make: 1
+})
 
 describe('daily-prep-lines.util', () => {
-  describe('dailyMake (par − on hand, rounded up to the batch)', () => {
+  it('make is par minus on hand, rounded up to the batch, never below zero (the server table)', () => {
     const table: [number, number | undefined, number | undefined, number][] = [
       [5, undefined, undefined, 5],
-      [5, 2, undefined, 3],
-      [5, 6, undefined, 0],
-      [0, undefined, 2, 0],
-      [5, undefined, 2, 6],
+      [5, 1, undefined, 4],
       [5, 1, 2, 4],
-      [5, 3, 2, 2],
-      [5, 5, 2, 0],
-      [1.1, undefined, 0.5, 1.5],
-      [0.3, 0.1, undefined, 0.2]
+      [5, 1, 2.5, 5],
+      [5, 0.5, 2, 6],
+      [5, 6, 2, 0],
+      [0, undefined, 2, 0],
+      [1, 0.3333, undefined, 0.667]
     ]
-    for (const [par, hand, batch, make] of table) {
-      it(`par ${par}, on hand ${hand}, batch ${batch} → ${make}`, () => {
-        expect(dailyMake(par, hand, batch)).toBe(make)
-      })
+    for (const [par, onHand, batch, make] of table) {
+      expect(makeOf(par, onHand, batch))
+        .withContext(`${par} ${onHand} ${batch}`)
+        .toBe(make)
     }
+    expect(makeOf(5, null, null)).toBe(5)
+    expect(makeOf(5, 1, 0)).toBe(4)
   })
 
-  it('dailyLineKey joins recipe, unit and station and cuts at 160 characters', () => {
-    expect(dailyLineKey('r1', 'kg', 'hot')).toBe('r1|kg|hot')
-    expect(dailyLineKey('r1', 'kg', '')).toBe('r1|kg|')
-    expect(dailyLineKey('r'.repeat(200), 'kg', 'hot').length).toBe(160)
+  it('the line key is recipe, unit and station', () => {
+    expect(lineKey('r1', 'kg', 'hot')).toBe('r1|kg|hot')
+    expect(lineKey('r1', 'unit', '')).toBe('r1|unit|')
+    expect(lineKey('r'.repeat(200), 'kg', 'hot').length).toBe(160)
   })
 
-  it('the Israel today and tomorrow are consecutive real days', () => {
-    expect(israelToday(Date.UTC(2026, 11, 31, 10))).toBe('2026-12-31')
-    expect(israelTomorrow(Date.UTC(2026, 11, 31, 10))).toBe('2027-01-01')
-    // 23:30 UTC is already the next day in Israel
-    expect(israelToday(Date.UTC(2026, 11, 30, 23, 30))).toBe('2026-12-31')
-  })
-
-  it('weekdayOfDay counts Sunday as 0', () => {
-    expect(weekdayOfDay('2026-12-06')).toBe(0)
-    expect(weekdayOfDay('2026-12-11')).toBe(5)
-    expect(weekdayOfDay('2026-12-12')).toBe(6)
-  })
-
-  it('stations are alphabetical with general last, and grouping keeps the line order', () => {
-    const lines = [line('a', ''), line('b', 'grill'), line('c', 'cold'), line('d', 'grill')]
-    expect(orderedStations(lines)).toEqual(['cold', 'grill', ''])
+  it('stations sort alphabetically with general last, and lines keep their order in a group', () => {
+    const lines = [line('a', 'קר'), line('b', ''), line('c', 'אפייה'), line('d', 'קר')]
+    expect(stationOrder(lines)).toEqual(['אפייה', 'קר', ''])
     const groups = groupByStation(lines)
-    expect(groups.map((g) => g.station)).toEqual(['cold', 'grill', ''])
-    expect(groups[1].lines.map((l) => l.key)).toEqual(['b', 'd'])
+    expect(groups.map((g) => g.station)).toEqual(['אפייה', 'קר', ''])
+    expect(groups[1].lines.map((l) => l.recipeId)).toEqual(['a', 'd'])
     expect(groupByStation([])).toEqual([])
+    expect(stationOrder([line('a', 'hot')])).toEqual(['hot'])
+  })
+
+  it('today and tomorrow are Israel days', () => {
+    // 2026-12-05 23:30 UTC is already 2026-12-06 in Israel (UTC+2).
+    const now = Date.UTC(2026, 11, 5, 23, 30)
+    expect(dayOf('today', now)).toBe('2026-12-06')
+    expect(dayOf('tomorrow', now)).toBe('2026-12-07')
+    expect(dayOf('tomorrow', Date.UTC(2026, 11, 31, 12))).toBe('2027-01-01')
+  })
+
+  it('the weekday of a day is 0 for Sunday', () => {
+    expect(weekdayOf('2026-12-06')).toBe(0)
+    expect(weekdayOf('2026-12-12')).toBe(6)
   })
 })
