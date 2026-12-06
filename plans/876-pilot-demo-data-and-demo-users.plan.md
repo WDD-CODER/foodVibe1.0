@@ -24,7 +24,7 @@ Done when:
 
 - [ ] [auto] `pnpm run build` passes.
 - [ ] [auto] `node --test server/test/seed-pilot-demo.test.js server/test/seed-qa-business.test.js` passes: every document the builder makes passes `parseV2` for its collection; a second run inserts 0 documents; no run changes or deletes an existing document except the listed business fields when unset.
-- [ ] [auto] `node server/scripts/seed-pilot-demo.js --target=local` (dry run) prints one `SEED_PILOT_DEMO:` line per collection with a count and exits 0; with `--target=atlas` it exits 1 and writes nothing.
+- [ ] [auto] `pnpm run seed:pilot-demo:check` passes — a package.json script running `node --test server/test/seed-pilot-demo.test.js`, whose cases spawn `server/scripts/seed-pilot-demo.js --target=local` (dry run: one `SEED_PILOT_DEMO:` line per collection with a count, exit 0) and `--target=atlas` (exit 1, nothing written).
 - [ ] [auto] `node --test scripts/test/demo-files.test.mjs` passes: each file in `docs/demo-files/` parses with `import-file.util.ts`'s rules (header guess finds name + price / name + phone), and the windows-1255 file decodes to Hebrew.
 - [ ] [human] Sign in as the demo owner on slot 3: the monthly plan, restaurant menu, dish sales, invoices, par levels, prep sheets and an event's supplier orders and loading list all open with data, none empty.
 
