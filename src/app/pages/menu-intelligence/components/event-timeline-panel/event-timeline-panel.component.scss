@@ -1,0 +1,88 @@
+@use '../../../../core/styles/breakpoints' as *;
+
+@layer components.event-timeline-panel {
+  :host {
+    display: block;
+    inline-size: 100%;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .timeline {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    min-inline-size: 0;
+  }
+
+  .timeline-head {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    row-gap: var(--space-1);
+    gap: var(--space-3);
+  }
+
+  .timeline-toggle {
+    flex: 1 1 auto;
+    justify-content: flex-start;
+    gap: var(--space-2);
+  }
+
+  .timeline-title {
+    color: var(--color-text-main);
+    font-size: var(--fs-md);
+    font-weight: var(--fw-semibold);
+    line-height: 1.3;
+  }
+
+  .timeline-chevron {
+    margin-inline-start: auto;
+
+    &.timeline-chevron--open {
+      transform: rotate(180deg);
+    }
+  }
+
+  .timeline-link {
+    color: var(--color-primary);
+    white-space: nowrap;
+  }
+
+  .timeline-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding-block-start: var(--space-1);
+  }
+
+  .timeline-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--space-2);
+  }
+
+  .timeline-kind {
+    flex: 0 1 12rem;
+    min-inline-size: 0;
+  }
+
+  .timeline-label,
+  .timeline-step-note {
+    flex: 1 1 11rem;
+    min-inline-size: 0;
+  }
+
+  .timeline-error {
+    margin-block: 0;
+  }
+
+  .timeline-hint {
+    margin-block: 0;
+    font-size: var(--fs-sm);
+    line-height: 1.4;
+    color: var(--color-text-muted);
+  }
+}

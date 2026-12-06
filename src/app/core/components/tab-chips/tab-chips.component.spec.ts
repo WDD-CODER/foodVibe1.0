@@ -283,7 +283,13 @@ describe('TabChipsComponent', () => {
   it('shows the prep sheets chip in the menus group, active on /prep-sheets (plan 848)', async () => {
     await router.navigateByUrl('/prep-sheets')
     fixture.detectChanges()
-    expect(chipIds()).toEqual(['/menu-library', '/events-calendar', '/menu-intelligence', '/prep-sheets'])
+    expect(chipIds()).toEqual([
+      '/menu-library',
+      '/events-calendar',
+      '/day-schedule',
+      '/menu-intelligence',
+      '/prep-sheets'
+    ])
     await fixture.whenStable()
     fixture.detectChanges()
     const active = fixture.debugElement

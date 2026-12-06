@@ -1,0 +1,101 @@
+<section class="c-glass-panel timeline" dir="rtl" [attr.aria-label]="'event_timeline' | translatePipe">
+  <div class="timeline-head">
+    <button
+      type="button"
+      class="c-chip c-chip--tap timeline-toggle"
+      [attr.aria-expanded]="open_()"
+      [attr.aria-label]="'event_timeline' | translatePipe"
+      (click)="open_.set(!open_())"
+    >
+      <lucide-icon name="clock" [size]="18"></lucide-icon>
+      <span class="timeline-title">{{ 'event_timeline' | translatePipe }}</span>
+      @if (rows_().length > 0) {
+        <span class="c-chip__count">{{ rows_().length }}</span>
+      }
+      <lucide-icon
+        class="timeline-chevron"
+        [class.timeline-chevron--open]="open_()"
+        name="chevron-down"
+        [size]="18"
+      ></lucide-icon>
+    </button>
+    @if (eventDate() && eventId()) {
+      <a class="timeline-link" routerLink="/day-schedule" [queryParams]="{ date: eventDate(), event: eventId() }">
+        {{ 'timeline_open_day' | translatePipe }}
+      </a>
+    }
+  </div>
+
+  @if (open_()) {
+    <div class="timeline-body">
+      @for (row of rows_(); track row._id) {
+        <div class="timeline-row">
+          <app-custom-select
+            class="timeline-kind"
+            [options]="kindOptions"
+            [ngModel]="row.key"
+            [disabledWhy]="editWhy_()"
+            (ngModelChange)="setKind_(row._id, $event)"
+          />
+          <app-time-field
+            [value]="row.time"
+            [disabledWhy]="editWhy_()"
+            [flagged]="!row.time"
+            ariaLabelKey="event_serve_time"
+            (committed)="setTime_(row._id, $event)"
+          />
+          @if (row.key === 'custom') {
+            <input
+              type="text"
+              class="c-input timeline-label"
+              maxlength="60"
+              [class.is-invalid]="missingName_(row)"
+              [attr.aria-label]="'timeline_step_name' | translatePipe"
+              [placeholder]="'timeline_step_name' | translatePipe"
+              [value]="row.label ?? ''"
+              [readOnly]="readOnly()"
+              (input)="setLabel_(row._id, inputValue_($event))"
+            />
+          }
+          <input
+            type="text"
+            class="c-input timeline-step-note"
+            maxlength="120"
+            [attr.aria-label]="'timeline_note' | translatePipe"
+            [placeholder]="'timeline_note' | translatePipe"
+            [value]="row.note ?? ''"
+            [readOnly]="readOnly()"
+            (input)="setNote_(row._id, inputValue_($event))"
+          />
+          @if (!readOnly()) {
+            <button
+              type="button"
+              class="c-icon-btn"
+              [attr.aria-label]="'timeline_delete_step' | translatePipe"
+              [appTooltip]="'timeline_delete_step' | translatePipe"
+              (click)="remove_(row._id)"
+            >
+              <lucide-icon name="trash-2" [size]="16"></lucide-icon>
+            </button>
+          }
+        </div>
+        @if (missingName_(row)) {
+          <p class="c-field-error timeline-error">{{ 'timeline_step_name' | translatePipe }}</p>
+        }
+      }
+
+      <div class="c-chip-group">
+        <button type="button" class="c-chip c-chip--tap" [appDisabledWhy]="editWhy_()" (click)="addStep_()">
+          <lucide-icon name="plus" [size]="16"></lucide-icon>
+          {{ 'timeline_add_step' | translatePipe }}
+        </button>
+        <button type="button" class="c-chip c-chip--tap" [appDisabledWhy]="fillWhy_()" (click)="fill_()">
+          {{ 'timeline_fill' | translatePipe }}
+        </button>
+      </div>
+      @if (maxHint_()) {
+        <p class="timeline-hint">{{ 'timeline_max_steps' | translatePipe }}</p>
+      }
+    </div>
+  }
+</section>

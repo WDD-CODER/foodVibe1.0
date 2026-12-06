@@ -311,6 +311,14 @@
   <app-event-notes-log [eventId]="editingId_()" />
   } @if (editingId_()) {
   <app-event-logistics-panel [eventId]="editingId_()" />
+  <app-event-timeline-panel
+    [steps]="form_.controls.timeline.value ?? []"
+    [serveTime]="form_.controls.serveTime.value ?? ''"
+    [eventDate]="form_.controls.eventDate.value ?? ''"
+    [eventId]="editingId_()"
+    [readOnly]="storedEvent_()?.stage === 'finished'"
+    (stepsChange)="onTimelineChange($event)"
+  />
   @if (storedEvent_(); as stored) {
   <app-event-dietary-panel [event]="stored" [canEdit]="dietaryCanEdit_()" />
   } }
