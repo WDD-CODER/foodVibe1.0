@@ -1510,6 +1510,6 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 
 - Status: stable (plan 875)
 - Use: `quoteLinkGuard` in `src/app/core/guards/quote-link.guard.ts` on the route `q/:token` in `src/app/app.routes.ts`; where the app answers `/q/...` (a local slot) it sends the browser to `environment.apiUrl` + `/q/<token>` and never opens the route.
-- Pieces: quoteLinkGuard, createQuoteLinkGuard (src/app/core/guards/quote-link.guard.ts).
+- Pieces: quoteLinkGuard (a functional CanActivateFn for the route q/:token), createQuoteLinkGuard (src/app/core/guards/quote-link.guard.ts).
 - When: a link in an email or the UI opens a server-rendered page (`/q/...`) that the Angular dev server does not serve.
 - Known copies: none.
