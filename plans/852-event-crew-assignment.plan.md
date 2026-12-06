@@ -63,6 +63,8 @@ public/assets/data/dictionary.json
 e2e/ui/852-1.spec.ts
 src/app/core/utils/event-copy.util.ts
 src/app/core/utils/event-copy.util.spec.ts
+src/app/pages/menu-intelligence/components/pricing-meter/pricing-meter.component.spec.ts
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
