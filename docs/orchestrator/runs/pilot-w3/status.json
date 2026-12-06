@@ -701,6 +701,94 @@
         }
       ],
       "checkedHead": "29c0402ea64459d158709fbaa08efbc7b3801259"
+    },
+    "875": {
+      "nnn": "875",
+      "title": "A reset must choose a new password; the quote link opens the quote on a local slot",
+      "branch": "feat/875-reset-needs-a-new",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-06T05:56:20.712Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-06T06:55:38.605Z"
+        }
+      },
+      "humanItems": [
+        "Card — same password refused: on a local slot press «שכחתי סיסמה», open the emailed link, type your current password twice → the message «הסיסמה החדשה חייבת להיות שונה מהסיסמה הנוכחית» shows under the form and the page stays on the form; then type a different password → it is saved and the new one signs you in.",
+        "Card — quote link on the PC: on an event press «שליחה בדוא״ל» on the client quote card to your own address and open the link from the email on the PC; also press «פתיחת התצוגה של הלקוח» → both open the client's quote page, not the dashboard."
+      ],
+      "history": [
+        {
+          "at": "2026-12-06T05:56:20.558Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-06T05:56:20.713Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-06T06:28:40.915Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-06T06:55:18.468Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-06T06:55:38.607Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-06T06:55:50.248Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-06T06:58:14.960Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 9.7,
+      "sha": "c4cf5c9a82808677627a24bee2adcae5af207978",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 1936.3,
+          "tokens": {
+            "input": 3359773,
+            "output": 27732
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 8.6,
+          "tokens": {
+            "input": 44046,
+            "output": 468
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "66f102aab873db0c76c14cae4e1b3a195864ff12"
     }
   },
   "notes": [
@@ -914,12 +1002,36 @@
     {
       "at": "2026-12-05T16:59:50.133Z",
       "text": "make this a default? a closed month is marked in the month picker by adding «סגור» to its option label, because the picker has no chip slot — reverse: drop the suffix in monthOptions_ in monthly-plan.page.ts (trigger: screen) — reply: default yes run-screen"
+    },
+    {
+      "at": "2026-12-06T05:53:47.662Z",
+      "plan": "875",
+      "text": "decided without the Human: plan file copied: plans/875-reset-needs-a-new-password-and-local-quote-link.plan.md was on main but not on orch/pilot-w3: the run copied it there (one commit) instead of asking"
+    },
+    {
+      "at": "2026-12-06T05:56:20.400Z",
+      "plan": "875",
+      "text": "the folder foodVibe1.0-orch-pilot-w3-875 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-06T06:28:37.308Z",
+      "plan": "875",
+      "text": "builder left undone (round 0): [human] card — same password refused on a local slot: not run; [human] card — quote link opens the client's quote page on the PC: not run"
+    },
+    {
+      "at": "2026-12-06T06:58:15.952Z",
+      "plan": "875",
+      "text": "decided without the Human: test changed — fewer checks?: src/app/core/services/password-reset.service.spec.ts: 3 → 2 checks"
+    },
+    {
+      "at": "2026-12-06T07:01:07.081Z",
+      "text": "FINAL: same tree as plan 875's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch"
     }
   ],
-  "attempts": 2,
+  "attempts": 3,
   "phase": "finished",
-  "freeDiskGb": 19.2,
-  "updatedAt": "2026-12-05T16:59:52.549Z",
+  "freeDiskGb": 9.7,
+  "updatedAt": "2026-12-06T07:01:11.809Z",
   "selfDecided": [
     {
       "plan": "858",
@@ -968,6 +1080,22 @@
       "why": "scope: 1 path(s) inside the repo, none sensitive (1 of 5 for this plan)",
       "undo": "before merge it: on the run branch, git checkout origin/main -- docs/brain/component-families.md (drops the plan's change to that file), commit, push",
       "at": "2026-12-05T16:02:06.335Z"
+    },
+    {
+      "plan": "875",
+      "kind": "plan file copied",
+      "what": "plans/875-reset-needs-a-new-password-and-local-quote-link.plan.md was on main but not on orch/pilot-w3: the run copied it there (one commit) instead of asking",
+      "why": "the plan was saved after the run branch was cut",
+      "undo": "nothing to undo: the same file as on main",
+      "at": "2026-12-06T05:53:47.494Z"
+    },
+    {
+      "plan": "875",
+      "kind": "test changed — fewer checks?",
+      "what": "src/app/core/services/password-reset.service.spec.ts: 3 → 2 checks",
+      "why": "an existing test the plan changed now checks less; it may be right (an old check removed on purpose) or a test bent to pass",
+      "undo": "read the diff: git diff c4cf5c9a^1 c4cf5c9a -- src/app/core/services/password-reset.service.spec.ts",
+      "at": "2026-12-06T06:58:15.699Z"
     }
   ],
   "stops": [
@@ -1224,13 +1352,39 @@
       "confidence": null,
       "rec": "",
       "why": ""
+    },
+    {
+      "id": "D20",
+      "plan": "875",
+      "type": "behaviour",
+      "text": "behaviour: no src/app/core/guards/breadcrumbs.md was created, although the plan's scope lists it. The folder is a leaf and breadcrumbs-check forbids a breadcrumbs file there. The guard has a row in src/app/core/breadcrumbs.md — reverse: move the row into a new guards/breadcrumbs.md if the seam list changes",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D21",
+      "plan": "875",
+      "type": "behaviour",
+      "text": "behaviour: quoteLinkGuard is built through createQuoteLinkGuard(apiUrl, go) so the spec can test the `apiUrl` cases without touching window.location — reverse: inline the factory into quoteLinkGuard",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
     }
   ],
-  "finishedAt": "2026-12-05T16:59:52.546Z",
+  "finishedAt": "2026-12-06T07:01:11.807Z",
   "finalGate": {
     "ok": true,
     "command": null,
-    "at": "2026-12-05T16:59:52.549Z",
+    "at": "2026-12-06T07:01:11.809Z",
     "attempt": 1,
     "blamed": []
   }
