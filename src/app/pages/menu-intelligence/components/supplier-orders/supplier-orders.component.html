@@ -193,6 +193,24 @@
                   {{ 'purchase_order_mark_sent' | translatePipe }}
                 </button>
               }
+              @if (emailOf(card)) {
+                <button
+                  type="button"
+                  class="c-btn-ghost c-btn-ghost--sm so-order-email"
+                  [disabled]="isSaving_()"
+                  [appDisabledWhy]="saveOrderWhy()"
+                  [attr.aria-busy]="isSaving_()"
+                  (click)="sendEmail(card, cardOrders_()[i].changes)"
+                >
+                  <lucide-icon name="send" [size]="16"></lucide-icon>
+                  {{
+                    (cardOrders_()[i].changes.length > 0
+                      ? 'purchase_order_send_email_update'
+                      : 'purchase_order_send_email'
+                    ) | translatePipe
+                  }}
+                </button>
+              }
               @if (cardOrders_()[i].changes.length > 0) {
                 <button
                   type="button"

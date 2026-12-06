@@ -4,6 +4,10 @@ export interface Supplier {
   contactPerson?: string
   phone?: string
   phone2?: string
+  /** Plan 855: where the order is mailed. */
+  email?: string
+  /** Plan 855: `HH:MM`, the supplier's last hour for the day's orders. */
+  orderCutoffTime?: string
   deliveryDays: number[]
   minOrderMov: number
   leadTimeDays: number

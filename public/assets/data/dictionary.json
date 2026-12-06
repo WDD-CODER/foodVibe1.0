@@ -4376,6 +4376,14 @@
     "receiving_bad_number": "יש להקליד מספר תקין בכל שורה",
     "receiving_order_not_found": "ההזמנה לא נמצאה",
     "receiving_status_partial": "התקבלה חלקית",
-    "receiving_status_received": "התקבלה"
+    "receiving_status_received": "התקבלה",
+    "supplier_order_cutoff": "שעה אחרונה להזמנה",
+    "supplier_order_cutoff_hint": "אחרי השעה הזאת ספק לא מקבל הזמנות ליום הבא",
+    "supplier_email_invalid": "כתובת אימייל לא תקינה",
+    "purchase_order_send_email": "שליחה במייל",
+    "purchase_order_send_email_update": "שליחת עדכון במייל",
+    "purchase_order_email_sent": "ההזמנה נשלחה במייל אל {email}",
+    "purchase_order_email_failed": "השליחה במייל נכשלה",
+    "purchase_order_email_not_configured": "שירות הדואר עוד לא הוגדר — ההזמנה לא נשלחה"
   }
 }

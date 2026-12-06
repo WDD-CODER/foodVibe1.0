@@ -7,6 +7,10 @@ export const supplierSchema = z.strictObject({
   contactPerson: z.string().optional(),
   phone: z.string().optional(),
   phone2: z.string().optional(),
+  /** Plan 855: one address the order can be mailed to. */
+  email: z.string().trim().max(200).regex(/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/).optional(),
+  /** Plan 855: the hour (HH:MM, 24-hour) after which the supplier takes no more orders for the day; plan 847 reads it. */
+  orderCutoffTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).optional(),
   deliveryDays: z.array(z.number()),
   minOrderMov: z.number(),
   leadTimeDays: z.number(),

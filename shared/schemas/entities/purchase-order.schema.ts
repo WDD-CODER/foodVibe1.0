@@ -9,7 +9,7 @@ export const PURCHASE_ORDER_STATUSES = ['draft', 'sent', 'partially_received', '
 export type PurchaseOrderStatus = (typeof PURCHASE_ORDER_STATUSES)[number]
 export const PURCHASE_ORDER_SOURCES = ['event', 'manual'] as const
 export type PurchaseOrderSource = (typeof PURCHASE_ORDER_SOURCES)[number]
-export const PURCHASE_ORDER_SENT_VIA = ['whatsapp', 'share'] as const
+export const PURCHASE_ORDER_SENT_VIA = ['whatsapp', 'share', 'email'] as const
 export type PurchaseOrderSentVia = (typeof PURCHASE_ORDER_SENT_VIA)[number]
 export const PURCHASE_ORDER_MAX_LINES = 500
 
