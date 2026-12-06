@@ -112,14 +112,14 @@
           </label>
           @if (line.carriedFrom) {
           <span
-            class="dp-warn"
+            class="c-note dp-warn"
             data-testid="dp-carried"
             [appTooltip]="'daily_prep_carried_hint' | translatePipe"
             tabindex="0"
             >{{ carriedText(line) }}</span
           >
           } @if (line.changedFrom !== undefined) {
-          <span class="dp-warn" data-testid="dp-changed">{{ changedText(line) }}</span>
+          <span class="c-note dp-warn" data-testid="dp-changed">{{ changedText(line) }}</span>
           } @if (doneByText(line)) {
           <span data-testid="dp-done-by">{{ doneByText(line) }}</span>
           } @if (hasRecipe(line)) {
