@@ -228,11 +228,25 @@ export interface SiteLogistics {
   }[]
 }
 
+/** Plan 851: kinds of a day-schedule step. */
+export type EventTimelineKey =
+  'prep' | 'loading' | 'departure' | 'arrival' | 'setup' | 'serving' | 'teardown' | 'return' | 'custom'
+
+/** Plan 851: one step of an event's day schedule (`time` is 24-hour `HH:MM`; a custom step has a `label`). */
+export interface EventTimelineStep {
+  _id: string
+  key: EventTimelineKey
+  label?: string
+  time: string
+  note?: string
+}
+
 export interface MenuEvent {
   _id: string
   name: string
   eventType: string
   eventDate?: string
+  timeline?: EventTimelineStep[]
   startTime?: string
   serveTime?: string
   servingType: ServingType

@@ -414,6 +414,13 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Status: stable — plan 833
 - Use: `src/app/pages/events-calendar/event-calendar.util.ts` — pure functions that build a month or week grid of ISO days and find days holding two events; user: `src/app/pages/events-calendar/events-calendar.page.ts`.
 - Pieces: event-calendar.util.ts.
+
+### event-timeline — an event's day schedule
+
+- Status: stable — plan 851
+- Use: `src/app/core/utils/event-timeline.util.ts` (the built-in offsets from the serve time, sort, overlap of events, the rows of one day) · `app-event-timeline-panel` (`src/app/pages/menu-intelligence/components/event-timeline-panel/`, the collapsed card under the logistics panel, built from `app-time-field`, `app-custom-select`, `c-chip` and `c-icon-btn`) · `DaySchedulePage` (`src/app/pages/day-schedule/`, route `/day-schedule`, one `.c-glass-panel` with `app-empty-state` and `app-loader`).
+- When: a screen shows or edits the steps of an event's day, or finds events whose hours overlap.
+- Pieces: event-timeline.util.ts, event-timeline-panel, day-schedule.page.
 - When: a page shows events laid out by day.
 - Known copies: none.
 
