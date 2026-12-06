@@ -202,3 +202,4 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 
 - Evidence: pnpm run lint -> exit 0 (0 errors); pnpm run build -> exit 0; focused ng test (util, dialog, import, receiving, supplier-picker specs) -> 133 SUCCESS. Full test:ci first run: 4695 pass, 2 fail (own no-permission spec case, fixed; SupplierPicker geometry case, passes alone — load flake).
 - [ui] cards: all [human]; no e2e written (no [ui]-tagged item).
+- scope extended: _shared/debt-baseline.json — advisor approved; reuse-copy.tooltip 202 to 203 (count already 203 on run branch)
