@@ -62,6 +62,7 @@ public/assets/data/dictionary.json
 docs/brain/inventory.md
 e2e/ui/869-1.spec.ts
 docs/workflow-kit/manifest.json
+docs/brain/component-families.md
 ```
 
 ## Read Scope
