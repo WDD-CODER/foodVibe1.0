@@ -64,6 +64,8 @@ public/assets/data/dictionary.json
 src/app/shared/breadcrumbs.md
 docs/brain/component-families.md
 docs/brain/inventory.md
+src/app/pages/diagnosis/components/diag-invoice-queue/diag-invoice-queue.component.spec.ts
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
