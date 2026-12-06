@@ -36,6 +36,7 @@ Done when:
 - [ ] [auto] `pnpm exec ng test --include src/app/core/utils/breakpoints.spec.ts --watch=false` passes (the TS constants and queries match the five steps).
 - [ ] [auto] `git grep -n "break-phone-narrow-max" -- src` prints nothing (the old 419px step is folded into the small-phone step).
 - [ ] [auto] `node scripts/product-defaults.mjs list` shows `one-breakpoint-set` with the five-step rule.
+- [ ] [auto] `node --test scripts/test/breakpoints-no-literals.test.mjs` also checks that `styleqa.widths` in `kit.config.json` has at least one width inside each of the five steps (≤389, 390–599, 600–1023, 1024–1439, ≥1440); today it lists only 3 (`375x812`, `768x1024`, `1366x768`), so the new steps would go unchecked. The style QA report must then flag no breakpoint step without a width.
 - [ ] [ui] At 375×667, the inventory list, recipe book, a recipe page, the event list, Settings → team and the sign-in window show no sideways page scroll (`document.documentElement.scrollWidth <= 375`) — one spec `e2e/ui/874-1.spec.ts`, one screenshot per page.
 - [ ] [ui] At 768×1024, the main content container of the same pages is at most 720px wide and centred — same spec, one screenshot per page.
 - [ ] [human] On a real phone (or 375×667 and 412×915 in the browser), the main pages look made for a phone: nothing cut, nothing overlapping, buttons easy to tap.
@@ -154,7 +155,7 @@ line or file this plan names was removed, renamed or rewritten).
 - [ ] 874-3: Make small phones (360–389px) fit with tighter spacing and no fixed widths that overflow — src/app/**/*.scss, src/styles.scss
 - [ ] 874-4: Keep tablet pages in a narrow centred column and cap content width on large screens — shared page container token and shells — src/styles.scss, src/app/**/*.scss
 - [ ] 874-5: Update the one-breakpoint-set default to the five-step rule — node scripts/product-defaults.mjs — _shared/product-defaults.md
-- [ ] 874-6: Check the screens at real phone, tablet and large sizes — style QA widths and one e2e spec with screenshots — kit.config.json, e2e/ui/874-1.spec.ts
+- [ ] 874-6: Check the screens at real phone, tablet and large sizes — style QA widths (one or more per breakpoint step, enforced by the breakpoints test) and one e2e spec with screenshots — kit.config.json, scripts/test/breakpoints-no-literals.test.mjs, e2e/ui/874-1.spec.ts
 
 ## Technical Considerations
 
@@ -170,3 +171,5 @@ line or file this plan names was removed, renamed or rewritten).
 - none.
 
 ## Execution Notes
+- 2026-12-06 (Human): the style QA config lists only 3 screen widths; every new breakpoint step needs at least one width in `styleqa.widths` (`kit.config.json`) or the style pass that follows this plan would not look at it. FR 7 and the new [auto] check cover it.
+- 2026-12-06: program order decided — this plan runs alone after waves 2–4, then the style-unify sweep (`/styleqa` on every pilot page) uses these widths.
