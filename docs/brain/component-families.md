@@ -143,6 +143,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
   (`app-row-actions-menu`), `src/app/shared/column-carousel/` (`app-column-carousel-header`,
   `app-column-carousel-cell`), `src/app/shared/list-selection/` (`app-list-row-checkbox`, `list-selection.state.ts`).
 - When: any screen that lists entities.
+- Plan 849: FileImportComponent in `src/app/pages/inventory/components/file-import/` — three titled `.c-glass-panel` sections built from `app-page-header`, `app-empty-state`, `app-loader`, `app-custom-select` and `c-chip--toggle`; no new `.c-*` class.
 - Plan 848: the prep-day page (`src/app/pages/prep-day/prep-day.page.ts`, route `/prep-sheets`) — a card-per-event day view of saved prep sheets built from `c-chip` chips, `app-empty-state` and `app-loader`; page-scoped line classes only.
 - Plan 841: MenuImportComponent (the page, with the queue) in `src/app/pages/recipe-book/components/menu-import/` — a short review list inside `.c-glass-panel` sections built from `app-page-header`, `app-empty-state` and `app-loader`; no new engine class.
 - Plan 651 page-local pieces of the stock count page: the move-counted button row (`.stock-count__toolbar`), the one-line name cut (`.stock-count__name`), the unit warning line (`.stock-count__unit-note`), the phone base-column head (`.stock-count__base-head`), the past-counts row (`.stock-count__past`).
@@ -186,6 +187,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Use: `server/services/login-throttle.js` (`login-throttle.js`): the in-memory failed-try counter for names that have no user document; known names keep `failedAttempts` / `lockedUntil` on the user. `/login` in `server/routes/auth.js` is its only caller.
 - Also: `server/services/price-history.js` (`price-history.js`: `manualPriceEntries`, `recordManualPrices`; one priceHistory row per supplier price a hand-typed product save created or changed, never throws, plan 844).
 - Plan 856: `price-history.js` (`server/routes/price-history.js`) — the read-only router of the price trail, `GET /api/v1/price-history?productId=`, behind `editMoney` on products.
+- Plan 849: `customer-import.js` (`server/routes/customer-import.js`) — bulk suppliers and clients behind `verifyToken` and `editMoney` on products, with its own limiter; see the server-auth family below.
 - Known copies: none.
 
 ### auth-card — the card of the public account pages
@@ -197,6 +199,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 
 ### empty-state — nothing here / no results
 
+- Plan 849: FileImportComponent (the screen) in `src/app/pages/inventory/components/file-import/file-import.component.ts` — the import-from-file screen; its empty ("no file chosen yet") and failed-read states are `app-empty-state`.
 - Status: converged (plans 703–717)
 - Use: `src/app/shared/empty-state/` · `app-empty-state` (+ `.c-empty-state` in `src/styles.scss`).
 - When: an empty list or a search with no results.
@@ -494,6 +497,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 ### helpers — pure functions
 
 - Status: stable
+- Plan 849: `import-file.util.ts` (`src/app/core/utils/import-file.util.ts`: `readImportFile`, `guessColumns`, `cleanProductRows`, `priceListCsv`) — read a CSV or Excel file, guess columns, clean rows and build the export; the read side of `csv.util.ts`.
 - Plan 845: `purchase-orders.util.ts` (`orderFromCard`, `diffOrderLines`, `buildUpdateMessage`) in `src/app/core/utils/`, pure order logic beside `supplier-orders.util.ts`.
 - Use: `src/app/core/utils/` (one file per topic, each with a spec); money / quantity / percent rounding and
   formatting only from `src/app/core/engine/rounding.ts`; Hebrew-insensitive matching: `normalizeHebrew` in
@@ -560,6 +564,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 
 ### http — talking to the server
 
+- Plan 849: `CustomerImportService` (`src/app/pages/inventory/services/customer-import.service.ts`) — the two calls of `/customer-import/suppliers` and `/clients` through `API.customerImport`; products keep `ProductImportService.apply`.
 - Plan 856: `PriceHistoryService` (`src/app/pages/inventory/components/price-history/price-history.service.ts`) — one GET of a product's price history through `API.priceHistory`, kept beside its only screen.
 - Plan 842: `UsageReportService` (`src/app/pages/settings/services/usage-report.service.ts`) — one GET of the owner's usage report with loading and error signals; the server side is `buildUsageReport` behind `GET /api/v1/business/usage-report`.
 - Status: stable
@@ -619,6 +624,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 
 ### server-auth — who is calling the server
 
+- Plan 849: `customer-import.js` (`server/routes/customer-import.js`) — bulk suppliers and clients behind `verifyToken` and `assertCan(..., 'editMoney', { type: 'products' })`, its own limiter, `scopeFilter`, `checkStoredDoc` and `upsertClientByPhone`; no second way to find a client by phone.
 - Plan 856: `price-history.js` (`server/routes/price-history.js`) — one read-only router at `/api/v1/price-history` behind `verifyToken` and `assertCan(..., 'editMoney', { type: 'products' })`.
 - Status: converging — plan 458 (rule sweep) decides
 - Use: `server/middleware/auth.js` (token check), `server/utils/business-scope.js` (the only tenant-scoping path,
@@ -1525,4 +1531,12 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Use: server `routes/receiving.js` at `/api/v1/receiving`; browser `ReceivingPage` (`/receiving/:orderId`) and `ReceivingService`; the outcome rule `deriveLineOutcome` and `remainingByLine` are plain functions shared by both.
 - Pieces: shared/schemas/entities/goods-receipt.schema.ts, shared/schemas/receiving/receiving-input.schema.ts, server/routes/receiving.js, src/app/pages/receiving/.
 - When: anything that records or reads a delivery against an order (stock ledger, invoice matching) — read the `goodsReceipts` collection and its stored `baseQuantity`; never recompute outcomes in a second place.
+- Known copies: none.
+
+### file-import — customer data from a CSV or Excel file (plan 849)
+
+- Status: stable — plan 849
+- Use: browser `FileImportComponent` (`/inventory/import-file`, `src/app/pages/inventory/components/file-import/`) with the pure reader in `src/app/core/utils/import-file.util.ts` (`readImportFile`, `guessColumns`, `cleanProductRows`, `priceListCsv`, `suppliersCsv`, `templateCsv`) and `CustomerImportService`; server `routes/customer-import.js` at `/api/v1/customer-import/{suppliers,clients}`. Products still save through `ProductImportService.apply`.
+- Pieces: server/routes/customer-import.js, src/app/core/utils/import-file.util.ts, src/app/pages/inventory/services/customer-import.service.ts, src/app/pages/inventory/components/file-import/.
+- When: any bulk entry of a customer's own spreadsheet (a later recipes-from-a-sheet import) — read the file with `readImportFile` and guess columns with `guessColumns`; never write a second CSV reader.
 - Known copies: none.
