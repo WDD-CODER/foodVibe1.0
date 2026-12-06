@@ -72,8 +72,8 @@ import { EventStageBarComponent } from './components/event-stage-bar/event-stage
 import { EventNotesLogComponent } from './components/event-notes-log/event-notes-log.component'
 import { EventLogisticsPanelComponent } from './components/event-logistics-panel/event-logistics-panel.component'
 import { EventTimelinePanelComponent } from './components/event-timeline-panel/event-timeline-panel.component'
-import { EventCrewPanelComponent } from './components/event-crew-panel/event-crew-panel.component'
 import { EventDietaryPanelComponent } from './components/event-dietary-panel/event-dietary-panel.component'
+import { EventCrewPanelComponent } from './components/event-crew-panel/event-crew-panel.component'
 import { PermissionService } from '@services/permission.service'
 import { UserService } from '@services/user.service'
 import { MenuExportSheetComponent } from './components/menu-export-sheet/menu-export-sheet.component'
@@ -162,8 +162,8 @@ const DESIGN_IMAGE_PREFIX = 'https://res.cloudinary.com/'
     EventNotesLogComponent,
     EventLogisticsPanelComponent,
     EventTimelinePanelComponent,
-    EventCrewPanelComponent,
     EventDietaryPanelComponent,
+    EventCrewPanelComponent,
     MenuDesignSwitcherComponent,
     TextareaAutoGrowDirective
   ],
@@ -215,11 +215,6 @@ export class MenuIntelligencePage implements AfterViewInit, OnInit, OnDestroy {
     return id ? (this.menuEventData.allMenuEvents_().find((e) => e._id === id) ?? null) : null
   })
   /** Plan 838: who may change the guests' dietary needs: the edit right on the event, never a consultant. */
-  /** Plan 852: the crew list is a money-class field, so only who may edit money sees the panel. */
-  protected readonly crewVisible_ = computed(() => {
-    const id = this.editingId_()
-    return this.permission_.can('editMoney', { type: 'menuEvents', doc: id ? { _id: id } : undefined })
-  })
   protected readonly dietaryCanEdit_ = computed(() => {
     const event = this.storedEvent_()
     return (
@@ -229,6 +224,10 @@ export class MenuIntelligencePage implements AfterViewInit, OnInit, OnDestroy {
       this.permission_.can('edit', { type: 'menuEvents', doc: event })
     )
   })
+  /** Plan 852: the crew roster is a money field — only the owner sees and edits it (a staff member never does). */
+  protected readonly crewShown_ = computed(
+    () => !this.permission_.isStaff_() && this.permission_.can('editMoney', { type: 'menuEvents' })
+  )
   protected readonly ALL_DISH_FIELDS = ALL_DISH_FIELDS
   protected readonly recipes_ = this.kitchenState.recipes_
   protected readonly products_ = this.kitchenState.products_

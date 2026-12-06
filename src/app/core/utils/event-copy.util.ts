@@ -20,6 +20,8 @@ export const OCCURRENCE_FIELDS = [
   'closing',
   'siteLogistics',
   'timeline',
+  // Plan 852: the crew of one occasion (names and phones) never travels to a copy or a template
+  'crew',
   'latestExport',
   'stage',
   'stageHistory',

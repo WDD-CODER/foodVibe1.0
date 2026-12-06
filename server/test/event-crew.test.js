@@ -1,96 +1,118 @@
 'use strict'
-/** Plan 852 - the crew list of an event: schema bounds, owner-only writes (a money field), read back. */
+/** Plan 852 - the crew roster of an event: schema bounds and the owner-only (money-class) write rule. */
 
 const request = require('supertest')
-const { menuEventSchema, crewMemberSchema } = { ...require('../generated/schemas/entities'), ...require('../generated/schemas/entities/menu-event.schema') }
+const { buildTestApp, teardownTestApp, signTestToken, testDb } = require('./helpers/app')
 const { menuEventBody, stored } = require('./helpers/v2-docs')
-const { moneyFieldsChanged } = require('../utils/permissions')
-const { buildTestApp, teardownTestApp, signTestToken } = require('./helpers/app')
+const S = { ...require('../generated/schemas/entities'), ...require('../generated/schemas/entities/menu-event.schema') }
 
-const base = () => stored(menuEventBody(), { _id: 'e1', userId: 'u1' })
-const person = (extra = {}) => ({ id: 'c1', name: 'דני', roleKey: 'w', roleName: 'מלצר', phone: '050-1234567', callTime: '17:30', note: 'עם רכב', ...extra })
-const withCrew = crew => menuEventSchema.safeParse({ ...base(), crew })
+let app
 
-describe('event crew (schema)', () => {
-  it('accepts a crew row and an empty call time', () => {
-    expect(withCrew([person()]).success).toBe(true)
-    expect(withCrew([person({ callTime: '' })]).success).toBe(true)
-    expect(withCrew([{ id: 'c2', name: 'רונית' }]).success).toBe(true)
-  })
+beforeAll(async () => {
+  app = await buildTestApp()
+}, 60000)
 
-  it('an event without crew still validates', () => {
-    expect(menuEventSchema.safeParse(base()).success).toBe(true)
+afterAll(async () => {
+  await teardownTestApp()
+})
+
+beforeEach(async () => {
+  await testDb().collection('menuEvents').deleteMany({})
+})
+
+const as = user => ({ Authorization: `Bearer ${signTestToken(user)}` })
+const OWNER = { userId: 'own1', name: 'owner', businessId: 'b1', businessRole: 'owner' }
+const STAFF = { userId: 'st1', name: 'staff', businessId: 'b1', businessRole: 'staff' }
+const URL = '/api/v1/data/menuEvents'
+
+const ROW = { id: 'm1', name: 'דני', roleKey: 'w', roleName: 'מלצר', phone: '050-1234567', callTime: '17:30', note: 'בר' }
+const raw = _id => testDb().collection('menuEvents').findOne({ _id })
+
+async function seed(_id, createdBy, body = {}) {
+  await testDb().collection('menuEvents').insertOne(
+    stored(menuEventBody({ eventDate: '2026-12-01', ...body }), { _id, userId: createdBy, businessId: 'b1', createdBy, _masterId: _id, _userModified: false })
+  )
+}
+
+describe('crew schema', () => {
+  const eventWith = crew => S.menuEventSchema.safeParse(stored(menuEventBody({ eventDate: '2026-12-01' }), {
+    _id: 'e1', userId: 'own1', businessId: 'b1', createdBy: 'own1', _masterId: 'e1', _userModified: false,
+    stageHistory: [], notes: [], ...(crew !== undefined && { crew }),
+  }))
+  const row = (extra = {}) => ({ ...ROW, ...extra })
+
+  it('accepts a crew row, a minimal row and a cleared call time', () => {
+    expect(S.crewMemberSchema.safeParse(row()).success).toBe(true)
+    expect(S.crewMemberSchema.safeParse({ id: 'm2', name: 'רון' }).success).toBe(true)
+    expect(S.crewMemberSchema.safeParse(row({ callTime: '' })).success).toBe(true)
   })
 
   it.each([
     ['an empty name', { name: '' }],
     ['a blank name', { name: '   ' }],
-    ['a bad call time', { callTime: '25:00' }],
-    ['a one-digit hour', { callTime: '7:30' }],
-    ['an unknown field', { rate: 80 }]
-  ])('refuses %s', (_label, extra) => {
-    expect(crewMemberSchema.safeParse(person(extra)).success).toBe(false)
-    expect(withCrew([person(extra)]).success).toBe(false)
+    ['a call time of 25:00', { callTime: '25:00' }],
+    ['a call time without a colon', { callTime: '1730' }],
+    ['a name over 80 characters', { name: 'א'.repeat(81) }],
+    ['a phone over 30 characters', { phone: '0'.repeat(31) }],
+    ['a note over 200 characters', { note: 'א'.repeat(201) }],
+    ['an unknown field (pay)', { rate: 80 }],
+  ])('refuses %s', (_name, extra) => {
+    expect(S.crewMemberSchema.safeParse(row(extra)).success).toBe(false)
   })
 
-  it('refuses a 61st row', () => {
-    const rows = n => Array.from({ length: n }, (_, i) => person({ id: 'c' + i }))
-    expect(withCrew(rows(60)).success).toBe(true)
-    expect(withCrew(rows(61)).success).toBe(false)
+  it('refuses a 61st row on an event', () => {
+    expect(eventWith(Array.from({ length: 60 }, (_, i) => row({ id: 'm' + i }))).success).toBe(true)
+    expect(eventWith(Array.from({ length: 61 }, (_, i) => row({ id: 'm' + i }))).success).toBe(false)
   })
 
-  it('crew is a money field: a change of it is a money change', () => {
-    const before = { ...base(), crew: [person()] }
-    expect(moneyFieldsChanged('menuEvents', before, { ...before, crew: [person({ name: 'אחר' })] })).toBe(true)
-    expect(moneyFieldsChanged('menuEvents', before, { ...before, crew: [] })).toBe(true)
-    expect(moneyFieldsChanged('menuEvents', before, { ...before, name: 'שם אחר' })).toBe(false)
+  it('an event without crew still validates', () => {
+    expect(eventWith(undefined).success).toBe(true)
+  })
+
+  it('crew is an owner-only money field', () => {
+    const { MONEY_FIELDS } = require('../generated/schemas/money-fields')
+    expect(MONEY_FIELDS.menuEvents).toContain('crew')
   })
 })
 
-describe('event crew (API)', () => {
-  let app
-  const OWNER = { userId: 'own1', name: 'בעלים', businessId: 'b1', businessRole: 'owner' }
-  const STAFF = { userId: 'st1', name: 'staff', businessId: 'b1', businessRole: 'staff' }
-  const as = user => ({ Authorization: `Bearer ${signTestToken(user)}` })
-  const body = { name: 'ערב', eventDate: '2026-12-24', guestCount: 40, eventType: 'wedding', servingType: '', sections: [] }
-
-  beforeAll(async () => {
-    app = await buildTestApp()
-  }, 60000)
-
-  afterAll(async () => {
-    await teardownTestApp()
+describe('crew through the generic menuEvents routes', () => {
+  it('the owner saves a crew and reads it back', async () => {
+    await seed('e1', 'own1')
+    const res = await request(app).put(`${URL}/e1`).set(as(OWNER)).send({ crew: [ROW] })
+    expect(res.status).toBe(200)
+    expect((await raw('e1')).crew).toEqual([ROW])
+    const get = await request(app).get(`${URL}/e1`).set(as(OWNER))
+    expect(get.status).toBe(200)
+    expect(get.body.crew).toEqual([ROW])
   })
 
-  it('an owner saves the crew and reads it back; an empty array clears it', async () => {
-    const created = await request(app).post('/api/v1/data/menuEvents').set(as(OWNER)).send({ ...body, crew: [person()] })
-    expect([created.status, created.body.issues]).toEqual([201, undefined])
-    const id = created.body._id
-    const got = await request(app).get(`/api/v1/data/menuEvents/${id}`).set(as(OWNER))
-    expect(got.body.crew).toEqual([person()])
-
-    const cleared = await request(app).put(`/api/v1/data/menuEvents/${id}`).set(as(OWNER)).send({ ...body, crew: [] })
-    expect(cleared.status).toBe(200)
-    const after = await request(app).get(`/api/v1/data/menuEvents/${id}`).set(as(OWNER))
-    expect(after.body.crew).toEqual([])
+  it('an empty array clears the stored crew', async () => {
+    await seed('e1', 'own1', { crew: [ROW] })
+    const res = await request(app).put(`${URL}/e1`).set(as(OWNER)).send({ crew: [] })
+    expect(res.status).toBe(200)
+    expect((await raw('e1')).crew).toEqual([])
   })
 
-  it('refuses a bad crew row with 400', async () => {
-    const res = await request(app).post('/api/v1/data/menuEvents').set(as(OWNER)).send({ ...body, crew: [person({ callTime: '25:00' })] })
+  it('the owner write of a bad row is refused (400) and nothing is stored', async () => {
+    await seed('e1', 'own1')
+    const res = await request(app).put(`${URL}/e1`).set(as(OWNER)).send({ crew: [{ ...ROW, callTime: '25:00' }] })
     expect(res.status).toBe(400)
+    expect((await raw('e1')).crew).toBeUndefined()
   })
 
-  it('a staff write that changes the crew does not change it', async () => {
-    const created = await request(app).post('/api/v1/data/menuEvents').set(as(OWNER)).send({ ...body, crew: [person()] })
-    const id = created.body._id
-    const res = await request(app).put(`/api/v1/data/menuEvents/${id}`).set(as(STAFF)).send({ ...body, crew: [person({ name: 'מישהו אחר' })] })
-    expect([200, 403]).toContain(res.status)
-    const after = await request(app).get(`/api/v1/data/menuEvents/${id}`).set(as(OWNER))
-    expect(after.body.crew).toEqual([person()])
+  it('a staff change of the crew on his own event is refused (403) and nothing is stored', async () => {
+    await seed('e-st', 'st1', { crew: [ROW] })
+    const res = await request(app).put(`${URL}/e-st`).set(as(STAFF)).send({ crew: [{ ...ROW, name: 'אחר' }] })
+    expect(res.status).toBe(403)
+    expect((await raw('e-st')).crew).toEqual([ROW])
   })
 
-  it('an event without crew still saves', async () => {
-    const res = await request(app).post('/api/v1/data/menuEvents').set(as(OWNER)).send(body)
-    expect(res.status).toBe(201)
+  it('a staff save that sends the crew unchanged keeps working', async () => {
+    await seed('e-st', 'st1', { crew: [ROW] })
+    const res = await request(app).put(`${URL}/e-st`).set(as(STAFF)).send({ name: 'שם חדש', crew: [ROW] })
+    expect(res.status).toBe(200)
+    const doc = await raw('e-st')
+    expect(doc.name).toBe('שם חדש')
+    expect(doc.crew).toEqual([ROW])
   })
 })

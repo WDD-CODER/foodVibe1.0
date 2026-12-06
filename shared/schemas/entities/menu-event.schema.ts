@@ -35,7 +35,7 @@ export const labourLineSchema = z.strictObject({
 })
 export type LabourLineInput = z.infer<typeof labourLineSchema>
 
-/** Plan 852 (money field): one person on the crew of an event; a roster row, never pay. */
+/** Plan 852 (money field): one person who works the event; a roster row, never pay. */
 export const crewMemberSchema = z.strictObject({
   id: z.string().min(1).max(60),
   name: z.string().trim().min(1).max(80),

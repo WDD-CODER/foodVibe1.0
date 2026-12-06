@@ -1,22 +1,31 @@
 import { test, expect } from '@playwright/test'
-import { signInQa, createQaEvent, deleteQaEvent } from '../helpers/qa-session'
+import { signInQa } from '../helpers/qa-session'
 
-// Plan 852: add a crew row, name it, and the panel counts one assigned person. The row is removed again and the event
-// is never saved.
-test('852-1: adding a crew row named דני shows "משובצים 1"', async ({ page, context, request }) => {
+const API = (process.env['E2E_API_URL'] ?? 'http://localhost:3000').replace(/\/$/, '')
+
+// Plan 852: the row is added and removed again without saving the event, so no seed data changes.
+test('852-1: adding "דני" to "צוות באירוע" shows "משובצים 1"', async ({ page, context, request }) => {
   const session = await signInQa(context)
-  const id = await createQaEvent(request, session, { eventDate: '2030-06-15' })
-  try {
-    await page.goto('/menu-intelligence/' + id)
-    await page.locator('[data-testid="crew-add"]').click()
-    const name = page.locator('[data-testid="crew-name-0"]')
-    await name.fill('דני')
-    await name.blur()
-    await expect(name).toHaveValue('דני')
-    await expect(page.locator('[data-testid="crew-assigned"]')).toContainText('משובצים 1')
-    await page.screenshot({ path: 'screens/852-1.png' })
-    await page.locator('[data-testid="crew-remove-0"]').click()
-  } finally {
-    await deleteQaEvent(request, session, id)
-  }
+  const res = await request.get(`${API}/api/v1/data/menuEvents`, {
+    headers: { authorization: `Bearer ${session.token}` }
+  })
+  expect(res.ok()).toBeTruthy()
+  const body = await res.json()
+  const list: { _id: string; crew?: unknown[] }[] = Array.isArray(body) ? body : (body.data ?? body.items ?? [])
+  const event = list.find((e) => !e.crew || e.crew.length === 0) ?? list[0]
+  await page.goto(`/menu-intelligence/${event._id}`)
+
+  const panel = page.getByTestId('crew-panel')
+  await expect(panel).toBeVisible()
+  const rowsBefore = await panel.locator('[data-testid^="crew-row-"]').count()
+  await page.getByTestId('crew-add').click()
+  const name = page.getByTestId(`crew-name-${rowsBefore}`)
+  await name.fill('דני')
+  await name.blur()
+  await expect(name).toHaveValue('דני')
+  await expect(page.getByTestId('crew-assigned')).toContainText(`משובצים ${rowsBefore + 1}`)
+  await page.screenshot({ path: 'screens/852-1.png' })
+
+  await page.getByTestId(`crew-remove-${rowsBefore}`).click()
+  await expect(page.getByTestId(`crew-row-${rowsBefore}`)).toHaveCount(0)
 })

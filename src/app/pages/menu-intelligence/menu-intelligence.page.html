@@ -321,7 +321,7 @@
   />
   @if (storedEvent_(); as stored) {
   <app-event-dietary-panel [event]="stored" [canEdit]="dietaryCanEdit_()" />
-  } } @if (crewVisible_()) {
+  } } @if (crewShown_()) {
   <app-event-crew-panel [moneyForm]="form_.controls.money" [event]="liveEvent_()" />
   }
 

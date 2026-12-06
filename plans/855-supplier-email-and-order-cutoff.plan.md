@@ -66,6 +66,7 @@ server/app.js
 server/breadcrumbs.md
 server/test/purchase-order-email.test.js
 public/assets/data/dictionary.json
+docs/brain/component-families.md
 ```
 
 ## Read Scope

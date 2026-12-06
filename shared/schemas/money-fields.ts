@@ -9,8 +9,6 @@ export const MONEY_FIELDS: Record<string, readonly string[]> = {
     'pricePerGuest',
     'extraCosts',
     'labour',
-    // Plan 852: the crew roster (names and phones of the people who work the event)
-    'crew',
     'targetsOverride',
     'deposit',
     'payments',
@@ -21,6 +19,8 @@ export const MONEY_FIELDS: Record<string, readonly string[]> = {
     'closing.purchases[].amount',
     'supplierMoves',
     'siteLogistics.returns[].lossCost',
+    // Plan 852: the event's crew roster (names, phones); owner-only like the labour lines
+    'crew',
   ],
   recipes: ['ingredients[].supplierId'],
   dishes: ['ingredients[].supplierId'],

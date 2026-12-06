@@ -424,6 +424,14 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - When: a page shows events laid out by day.
 - Known copies: none.
 
+### event-crew — who works an event and when they come
+
+- Status: new — plan 852
+- Use: `src/app/core/utils/crew-schedule.util.ts` (`crewByRole`, `feedLabourFromCrew`, `crewScheduleText`, `crewScheduleLink`, `crewScheduleAll`; pure, no money) · `app-event-crew-panel` (`src/app/pages/menu-intelligence/components/event-crew-panel/`, the owner-only "צוות באירוע" card of the event editor, built from `.c-glass-panel`, `.c-stack`, `.c-cluster`, `.c-note`, `.c-input`, `app-custom-select`, `app-time-field`, `app-empty-state`, `c-icon-btn` and `.c-btn-ghost`).
+- When: anything that lists the people of an event, compares them with the labour lines (plan 830) or sends them their schedule — never a second roster or a second count; the cost stays in `event-pricing.ts`.
+- Pieces: crew-schedule.util.ts, event-crew-panel.
+- Known copies: none.
+
 ## Logic families
 
 ### entity-data-service — load and save one entity type
@@ -561,6 +569,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Plan 632: `APP_RELOAD` in `src/app/core/utils/app-reload.util.ts` is the one way to reload the whole application at a path (`UserService.switchBusiness` and a refresh that moves the business call it); specs replace the token, no page calls `window.location` itself.
 - `toCsv(columns, rows)` / `downloadCsv(text, fileName)` in `src/app/core/utils/csv.util.ts`: RFC 4180 CSV with a UTF-8 BOM and formula-injection guard, plus the Blob download (plan 557; the owner's front desk data export).
 - `waLink(phone, text?)` in `src/app/core/utils/wa-link.util.ts`: a WhatsApp link from a stored phone (plan 552; plan 555 reuses it).
+- Plan 852: `crew-schedule.util.ts` (`src/app/core/utils/crew-schedule.util.ts`) — `crewByRole` (planned labour head-count against assigned crew per role, plus crew roles no line plans), `feedLabourFromCrew` (the labour lines with the crew's head-counts; never removes a line), `crewScheduleText` / `crewScheduleLink` / `crewScheduleAll` (a person's schedule message and its WhatsApp link through `waLink`). Pure, no money; the event crew panel (`app-event-crew-panel`, `src/app/pages/menu-intelligence/components/event-crew-panel/`, owner-only, built from `.c-input`, `app-custom-select`, `app-time-field`, `c-icon-btn` and `.c-btn-ghost`) is its one user.
 - `scalingRuleFrom(values, hadRule)` / `scalingRuleErrors(values)` in `src/app/core/utils/scaling-rule.util.ts`: the equipment loading rule (one per N guests, min, max) built and checked from form values; the full equipment form and the list's quick-edit popup both call it (plan 640).
 - `aiCapErrorKey(err)` in `src/app/core/utils/ai-error.util.ts`: the dictionary key `ai_monthly_cap_reached` for the server's monthly-cap refusal, else null; every place that maps an AI 429 asks it first (plan 620).
 - Plan 636: `stock-count.util.ts` (`src/app/core/utils/stock-count.util.ts`) — `unitOptionsFor`, `belowMinimum` and `countedAtFromIso`, the pure rules of the stock count sheet; conversion itself stays the shared `toBase`.
@@ -568,7 +577,6 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Plan 655: the three-part line check and the unit vocabulary — `unitVocabulary` / `buildUnitVocabulary` / `unitKeyOf` in `server/utils/stock-extract.js`: the live unit terms plus the Hebrew names from `dictionary.json` `units` and the `DICTIONARY_OVERRIDES` docs (global, then the user's), read per request, plus built-in spoken forms; the model gets each unit as key with its names and its Hebrew answer maps back to the key. `checkLine` (same file) is the three-part check: every line and entry carries `missing` (`product` / `amount` / `unit`), and `stock-ai-draft` asks one question per missing part. Below `$break-desktop` the count row uses `app-list-row-checkbox` for «נספר» and a small `.stock-count__base-btn` + `.stock-count__base-pop` (placed with `placeInViewport`) for the base amount.
 - Plan 649: the reference mapping — `supplierIdMap` / `resolveSourceSupplier` in `server/services/sync-master.js` (master supplier id → the business copy) is the one map; push (`toMasterSupplierId`) and the repair (`planProductRepair`) use the same rule; see the supplier-refs family.
 - Plan 838: the guests' dietary needs rules — `src/app/core/utils/event-dietary.util.ts` (pure helpers; the dietary summary and the prep-sheet lines read them).
-- Plan 852: the crew roster maths and the per-person schedule text — `src/app/core/utils/crew-schedule.util.ts` (`crewByRole`, `feedLabourFromCrew`, `crewScheduleText`, `crewScheduleLink`; wraps `waLink`); the `app-event-crew-panel` in `src/app/pages/menu-intelligence/components/event-crew-panel/` reads it.
 
 ### http — talking to the server
 

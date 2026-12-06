@@ -113,14 +113,14 @@ export interface LabourLine {
   unit: 'hour' | 'event'
 }
 
-/** Plan 852: one person on the crew of an event (a roster row; never pay). */
+/** Plan 852: one person who works the event (a roster row: never pay or an account). */
 export interface CrewMember {
   id: string
   name: string
   roleKey?: string
   roleName?: string
   phone?: string
-  /** `HH:MM` or empty */
+  /** 24-hour HH:MM; '' = cleared */
   callTime?: string
   note?: string
 }
@@ -275,7 +275,7 @@ export interface MenuEvent {
   extraCosts?: { amount: number; note?: string }
   /** Plan 830 (money: owner only): staff by role */
   labour?: LabourLine[]
-  /** Plan 852 (money: owner only): who works the event */
+  /** Plan 852 (money: owner only): the people who work the event */
   crew?: CrewMember[]
   targetsOverride?: { profitTargetPct?: number; safetyMarginPct?: number }
   /** Plan 445: derived on every save */

@@ -82,25 +82,26 @@ describe('menu money form', () => {
 
   it('plan 852: an event with no crew reads as an empty list', () => {
     expect(moneyFormFromEvent({}).crew).toEqual([])
-    expect(group().getRawValue().crew).toEqual([])
+    const crew = [{ id: 'm1', name: 'דני', roleKey: 'w', roleName: 'מלצר' }]
+    expect(moneyFormFromEvent({ crew }).crew).toEqual(crew)
   })
 
-  it('plan 852: crew is always written, an empty array when empty', () => {
+  it('plan 852: crew is always written, an empty array when the list is empty', () => {
     expect(moneyFieldsFromForm({}).crew).toEqual([])
     expect(moneyFieldsFromForm({ crew: [] }).crew).toEqual([])
   })
 
-  it('plan 852: a row with an empty name is dropped, empty optional texts are left out, a cleared call time stays', () => {
+  it('plan 852: a row with an empty name is dropped, empty optional fields are omitted, a cleared time stays', () => {
     const fields = moneyFieldsFromForm({
       crew: [
-        { id: 'a', name: ' דני ', roleKey: 'w', roleName: 'מלצר', phone: ' ', callTime: '', note: '' },
-        { id: 'b', name: '   ' },
-        { id: 'c', name: 'רונית', phone: '050-1234567', callTime: '17:30', note: 'עם רכב' }
+        { id: 'a', name: '  ', roleKey: 'w', roleName: 'מלצר' },
+        { id: 'b', name: ' דני ', roleKey: 'w', roleName: 'מלצר', phone: ' ', callTime: '', note: '' },
+        { id: 'c', name: 'רון', roleKey: '', roleName: '', phone: '0501234567', callTime: '17:30', note: ' בר ' }
       ]
     })
     expect(fields.crew).toEqual([
-      { id: 'a', name: 'דני', roleKey: 'w', roleName: 'מלצר', callTime: '' },
-      { id: 'c', name: 'רונית', phone: '050-1234567', callTime: '17:30', note: 'עם רכב' }
+      { id: 'b', name: 'דני', roleKey: 'w', roleName: 'מלצר', callTime: '' },
+      { id: 'c', name: 'רון', phone: '0501234567', callTime: '17:30', note: 'בר' }
     ])
   })
 })

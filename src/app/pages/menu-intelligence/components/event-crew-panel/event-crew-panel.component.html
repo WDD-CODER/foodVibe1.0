@@ -1,94 +1,98 @@
-<section class="c-glass-panel crew" dir="rtl" data-testid="crew-panel" [attr.aria-label]="'crew_title' | translatePipe">
-  <h3 class="crew-title">
+<section
+  class="c-glass-panel c-stack crew-panel"
+  dir="rtl"
+  data-testid="crew-panel"
+  [attr.aria-label]="'crew_title' | translatePipe"
+>
+  <div class="c-cluster">
     <lucide-icon name="users" [size]="18"></lucide-icon>
-    {{ 'crew_title' | translatePipe }}
-  </h3>
+    <strong>{{ 'crew_title' | translatePipe }}</strong>
+    <span class="c-note" data-testid="crew-assigned"
+      >{{ 'crew_assigned' | translatePipe }} {{ summary_().assignedTotal }}</span
+    >
+  </div>
 
-  <p class="crew-summary" data-testid="crew-assigned">{{ 'crew_assigned' | translatePipe }} {{ assignedCount_() }}</p>
-
-  @for (line of roleLines_(); track line.roleKey) {
-    <p class="crew-role" [class.crew-role--warn]="line.warning !== ''" [attr.data-testid]="'crew-role-' + line.roleKey">
-      {{ 'crew_role' | translatePipe }}: {{ line.roleName }} — {{ 'crew_planned' | translatePipe }} {{ line.planned }} ·
-      {{ 'crew_assigned' | translatePipe }} {{ line.assigned }}
-      @if (line.warning) {
-        <span class="crew-warning">{{ line.warning }}</span>
+  @for (role of summary_().roles; track role.roleKey) {
+    <div class="c-cluster c-note" [attr.data-testid]="'crew-role-' + role.roleKey">
+      <span>{{ roleLine_(role) }}</span>
+      @if (roleWarning_(role); as warning) {
+        <strong [class.crew-panel__short]="role.assigned < role.planned">{{ warning }}</strong>
       }
-    </p>
+    </div>
   }
-  @for (line of unplanned_(); track line.roleKey) {
-    <p class="crew-role crew-role--warn" [attr.data-testid]="'crew-role-' + line.roleKey">
-      {{ 'crew_role' | translatePipe }}: {{ line.roleName }} — {{ 'crew_assigned' | translatePipe }} {{ line.assigned }}
-      <span class="crew-warning">{{ 'crew_unplanned_role' | translatePipe }}</span>
-    </p>
-  }
-
-  @if (roles_().length === 0) {
-    <p class="crew-hint">{{ 'labour_no_roles_hint' | translatePipe }}</p>
-  }
-
-  @if (crew_().length === 0) {
-    <p class="crew-empty">{{ 'crew_empty' | translatePipe }}</p>
+  @for (role of summary_().unplanned; track role.roleKey) {
+    <div class="c-cluster c-note" [attr.data-testid]="'crew-role-' + role.roleKey">
+      <span
+        >{{ 'crew_role' | translatePipe }}: {{ role.roleName }} — {{ 'crew_assigned' | translatePipe }}
+        {{ role.assigned }}</span
+      >
+      <strong>{{ 'crew_unplanned_role' | translatePipe }}</strong>
+    </div>
   }
 
-  @for (member of crew_(); track member.id; let i = $index) {
-    <div class="crew-row" [attr.data-testid]="'crew-row-' + i">
+  @if (rows_().length === 0) {
+    <app-empty-state [compact]="true" messageKey="crew_empty" />
+  }
+
+  @for (row of rows_(); track row.id; let i = $index) {
+    <div class="c-cluster crew-panel__row" [attr.data-testid]="'crew-row-' + i">
       <input
         type="text"
-        class="c-input crew-name"
+        class="c-input"
         maxlength="80"
-        [class.is-invalid]="member.name.trim() === ''"
+        [class.is-invalid]="isNameMissing_(row)"
+        [appTooltip]="isNameMissing_(row) ? ('crew_name_required' | translatePipe) : null"
         [attr.aria-label]="'crew_name' | translatePipe"
         [placeholder]="'crew_name' | translatePipe"
-        [appTooltip]="member.name.trim() === '' ? ('crew_name_required' | translatePipe) : ''"
-        [value]="member.name"
+        [value]="row.name"
         [attr.data-testid]="'crew-name-' + i"
-        (input)="setField_(member.id, 'name', inputValue_($event))"
+        (input)="setText_(row.id, 'name', inputValue_($event))"
       />
       <app-custom-select
-        class="crew-role-select"
-        [options]="roleOptions_()"
+        [options]="roleOptions_(row)"
         [translateLabels]="false"
         [placeholder]="'crew_role' | translatePipe"
-        [ngModel]="member.roleKey ?? ''"
+        [ngModel]="row.roleKey ?? ''"
+        (valueChange)="setRole_(row.id, $event)"
         [attr.data-testid]="'crew-role-' + i"
-        (valueChange)="setRole_(member.id, $event)"
       />
       <input
         type="tel"
-        class="c-input crew-phone"
-        dir="ltr"
+        class="c-input"
         maxlength="30"
+        dir="ltr"
+        inputmode="tel"
         [attr.aria-label]="'crew_phone' | translatePipe"
         [placeholder]="'crew_phone' | translatePipe"
-        [value]="member.phone ?? ''"
+        [value]="row.phone ?? ''"
         [attr.data-testid]="'crew-phone-' + i"
-        (input)="setField_(member.id, 'phone', inputValue_($event))"
+        (input)="setText_(row.id, 'phone', inputValue_($event))"
       />
-      <app-time-field
-        class="crew-call"
-        [value]="member.callTime ?? ''"
-        ariaLabelKey="crew_call_time"
-        [appTooltip]="'crew_call_time' | translatePipe"
-        [attr.data-testid]="'crew-call-' + i"
-        (committed)="setField_(member.id, 'callTime', $event)"
-      />
+      <span dir="ltr" [appTooltip]="'crew_call_time_hint' | translatePipe">
+        <app-time-field
+          ariaLabelKey="crew_call_time"
+          [value]="row.callTime ?? ''"
+          [attr.data-testid]="'crew-call-' + i"
+          (committed)="setCallTime_(row.id, $event)"
+        />
+      </span>
       <input
         type="text"
-        class="c-input crew-note"
+        class="c-input"
         maxlength="200"
         [attr.aria-label]="'crew_note' | translatePipe"
         [placeholder]="'crew_note' | translatePipe"
-        [value]="member.note ?? ''"
-        (input)="setField_(member.id, 'note', inputValue_($event))"
+        [value]="row.note ?? ''"
+        (input)="setText_(row.id, 'note', inputValue_($event))"
       />
       <button
         type="button"
         class="c-icon-btn"
+        [appDisabledWhy]="waLink_(row) ? null : ('crew_wa_why_no_phone' | translatePipe)"
+        [disabledWhyTip]="'crew_wa' | translatePipe"
         [attr.aria-label]="'crew_wa' | translatePipe"
-        [appTooltip]="'crew_wa' | translatePipe"
-        [appDisabledWhy]="link_(member) ? null : ('crew_wa_why_no_phone' | translatePipe)"
         [attr.data-testid]="'crew-wa-' + i"
-        (click)="whatsapp_(member)"
+        (click)="openWa_(row)"
       >
         <lucide-icon name="message-circle" [size]="16"></lucide-icon>
       </button>
@@ -98,41 +102,45 @@
         [attr.aria-label]="'crew_remove' | translatePipe"
         [appTooltip]="'crew_remove' | translatePipe"
         [attr.data-testid]="'crew-remove-' + i"
-        (click)="remove_(member.id)"
+        (click)="remove_(row.id)"
       >
         <lucide-icon name="trash-2" [size]="16"></lucide-icon>
       </button>
     </div>
   }
 
-  @if (maxHint_()) {
-    <p class="crew-hint">{{ 'crew_max' | translatePipe }}</p>
+  @if (roles_().length === 0) {
+    <span class="c-note" data-testid="crew-no-roles">{{ 'labour_no_roles_hint' | translatePipe }}</span>
   }
 
-  <div class="c-chip-group">
-    <button type="button" class="c-chip c-chip--tap" data-testid="crew-add" (click)="addMember_()">
-      <lucide-icon name="plus" [size]="16"></lucide-icon>
-      {{ 'crew_add' | translatePipe }}
+  <div class="c-cluster">
+    <button
+      type="button"
+      class="c-btn-ghost"
+      data-testid="crew-add"
+      [appDisabledWhy]="isFull_() ? ('crew_full_why' | translatePipe) : null"
+      (click)="add_()"
+    >
+      <lucide-icon name="plus" [size]="16"></lucide-icon>{{ 'crew_add' | translatePipe }}
     </button>
     <button
       type="button"
-      class="c-chip c-chip--tap"
+      class="c-btn-ghost"
       data-testid="crew-feed"
-      [appTooltip]="'crew_feed_tip' | translatePipe"
       [appDisabledWhy]="feedWhy_()"
+      [disabledWhyTip]="'crew_feed_hint' | translatePipe"
       (click)="feed_()"
     >
-      {{ 'crew_feed' | translatePipe }}
+      <lucide-icon name="users" [size]="16"></lucide-icon>{{ 'crew_feed' | translatePipe }}
     </button>
     <button
       type="button"
-      class="c-chip c-chip--tap"
+      class="c-btn-ghost"
       data-testid="crew-copy"
-      [appDisabledWhy]="assignedCount_() === 0 ? ('crew_empty' | translatePipe) : null"
+      [appDisabledWhy]="copyWhy_()"
       (click)="copyAll_()"
     >
-      <lucide-icon name="copy" [size]="16"></lucide-icon>
-      {{ 'crew_copy_all' | translatePipe }}
+      <lucide-icon name="copy" [size]="16"></lucide-icon>{{ 'crew_copy_all' | translatePipe }}
     </button>
   </div>
 </section>
