@@ -90,6 +90,12 @@ export const routes: Routes = [
         canDeactivate: [pendingChangesGuard],
       },
       {
+        path: 'import-file',
+        loadComponent: () => import('./pages/inventory/components/file-import/file-import.component').then(m => m.FileImportComponent),
+        canActivate: [authGuard],
+        canDeactivate: [pendingChangesGuard],
+      },
+      {
         path: 'invoices',
         loadComponent: () => import('./pages/inventory/components/invoices-list/invoices-list.component').then(m => m.InvoicesListComponent),
         canActivate: [authGuard],

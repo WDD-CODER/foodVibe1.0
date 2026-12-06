@@ -143,6 +143,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
   (`app-row-actions-menu`), `src/app/shared/column-carousel/` (`app-column-carousel-header`,
   `app-column-carousel-cell`), `src/app/shared/list-selection/` (`app-list-row-checkbox`, `list-selection.state.ts`).
 - When: any screen that lists entities.
+- Plan 849: FileImportComponent in `src/app/pages/inventory/components/file-import/` — three titled `.c-glass-panel` sections built from `app-page-header`, `app-empty-state`, `app-loader`, `app-custom-select` and `c-chip--toggle`; no new `.c-*` class.
 - Plan 848: the prep-day page (`src/app/pages/prep-day/prep-day.page.ts`, route `/prep-sheets`) — a card-per-event day view of saved prep sheets built from `c-chip` chips, `app-empty-state` and `app-loader`; page-scoped line classes only.
 - Plan 841: MenuImportComponent (the page, with the queue) in `src/app/pages/recipe-book/components/menu-import/` — a short review list inside `.c-glass-panel` sections built from `app-page-header`, `app-empty-state` and `app-loader`; no new engine class.
 - Plan 651 page-local pieces of the stock count page: the move-counted button row (`.stock-count__toolbar`), the one-line name cut (`.stock-count__name`), the unit warning line (`.stock-count__unit-note`), the phone base-column head (`.stock-count__base-head`), the past-counts row (`.stock-count__past`).
@@ -1525,4 +1526,12 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Use: server `routes/receiving.js` at `/api/v1/receiving`; browser `ReceivingPage` (`/receiving/:orderId`) and `ReceivingService`; the outcome rule `deriveLineOutcome` and `remainingByLine` are plain functions shared by both.
 - Pieces: shared/schemas/entities/goods-receipt.schema.ts, shared/schemas/receiving/receiving-input.schema.ts, server/routes/receiving.js, src/app/pages/receiving/.
 - When: anything that records or reads a delivery against an order (stock ledger, invoice matching) — read the `goodsReceipts` collection and its stored `baseQuantity`; never recompute outcomes in a second place.
+- Known copies: none.
+
+### file-import — customer data from a CSV or Excel file (plan 849)
+
+- Status: stable — plan 849
+- Use: browser `FileImportComponent` (`/inventory/import-file`, `src/app/pages/inventory/components/file-import/`) with the pure reader in `src/app/core/utils/import-file.util.ts` (`readImportFile`, `guessColumns`, `cleanProductRows`, `priceListCsv`, `suppliersCsv`, `templateCsv`) and `CustomerImportService`; server `routes/customer-import.js` at `/api/v1/customer-import/{suppliers,clients}`. Products still save through `ProductImportService.apply`.
+- Pieces: server/routes/customer-import.js, src/app/core/utils/import-file.util.ts, src/app/pages/inventory/services/customer-import.service.ts, src/app/pages/inventory/components/file-import/.
+- When: any bulk entry of a customer's own spreadsheet (a later recipes-from-a-sheet import) — read the file with `readImportFile` and guess columns with `guessColumns`; never write a second CSV reader.
 - Known copies: none.

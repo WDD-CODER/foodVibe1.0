@@ -1,0 +1,98 @@
+@use '../../../../core/styles/breakpoints' as *;
+
+@layer components.file-import {
+  :host {
+    display: block;
+  }
+
+  .file-import {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+
+    /* clears the fixed round add button so it never covers the save button */
+    padding-block: var(--space-4) calc(4.25rem + var(--space-4));
+    padding-inline: var(--space-4);
+  }
+
+  .file-import__panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+
+    padding-block: var(--space-4);
+    padding-inline: var(--space-5);
+  }
+
+  .file-import__title {
+    margin: 0;
+    font-size: var(--font-size-md, 1rem);
+  }
+
+  .file-import__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-3);
+  }
+
+  .file-import__columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+    gap: var(--space-3);
+  }
+
+  .file-import__column {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-inline-size: 0;
+  }
+
+  .file-import__head {
+    overflow-wrap: anywhere;
+    font-weight: 600;
+  }
+
+  .file-import__supplier {
+    display: flex;
+    flex: 1 1 14rem;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .file-import__table-wrap {
+    overflow-x: auto;
+  }
+
+  .file-import__counts,
+  .file-import__found {
+    margin: 0;
+  }
+
+  .file-import__found {
+    font-weight: 600;
+  }
+
+  .file-import__warn,
+  .file-import__failed {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+    color: var(--color-warning, inherit);
+  }
+
+  .file-import__reason {
+    margin-inline-start: var(--space-2);
+    font-size: 0.85em;
+    color: var(--color-text-muted, inherit);
+  }
+
+  @media (max-width: $break-phone-max) {
+    .file-import__panel {
+      padding-inline: var(--space-3);
+    }
+  }
+}
