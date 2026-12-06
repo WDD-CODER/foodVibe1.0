@@ -64,6 +64,7 @@ docs/brain/component-families.md
 docs/brain/inventory.md
 e2e/ui/851-1.spec.ts
 e2e/ui/851-2.spec.ts
+src/app/core/utils/event-copy.util.ts
 ```
 
 ## Read Scope
