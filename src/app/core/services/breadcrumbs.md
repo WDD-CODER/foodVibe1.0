@@ -35,6 +35,7 @@ Singleton services for data, state, modals, HTTP concerns, logging, export, and 
 | `client-data.service.ts` | Clients CRUD (on BaseEntityDataService; owner writes, staff read name + phone) | ClientDataService |
 | `menu-dish-data.service.ts` | Standing-menu dishes (`menuDishes`) load / add / update; leaving the menu is `active: false` (plan 725) | MenuDishDataService |
 | `menu-dish-cost.service.ts` | One cost rule of a menu dish: recipe, bought product, typed cost or units only; net price; what is left per dish (plan 725) | MenuDishCostService |
+| `purchase-order-data.service.ts` | Saved supplier orders (`purchaseOrders`): `load` when the supplier-orders dialog opens, `ordersForEvent(eventId)`, `create`, `update` (plan 845) | PurchaseOrderDataService |
 | `dish-sales-month-data.service.ts` | Typed monthly dish sales (`dishSalesMonths`): load, `monthOf(key)`, `saveMonth` (POST or PUT, one request, retries once on 409 MONTH_EXISTS; plan 726) | DishSalesMonthDataService |
 | `knowledge-item-data.service.ts` | Knowledge items CRUD plus `importDrafts` (AI import) and `approve` (bulk), on BaseEntityDataService (plan 554) | KnowledgeItemDataService |
 | `front-desk-profile-data.service.ts` | Front desk profile CRUD, one per business (owner writes; createFromTemplate; setConfirmMode, the one-button confirm-mode switch, plan 667) | FrontDeskProfileDataService |

@@ -18,6 +18,7 @@ export const MONEY_FIELDS: Record<string, readonly string[]> = {
     'closing.actualRevenue',
     'closing.purchases[].amount',
     'supplierMoves',
+    'siteLogistics.returns[].lossCost',
   ],
   recipes: ['ingredients[].supplierId'],
   dishes: ['ingredients[].supplierId'],
@@ -29,4 +30,6 @@ export const MONEY_FIELDS: Record<string, readonly string[]> = {
   dishSalesMonths: ['rows[].netSales', 'frozen'],
   // Plan 727: a month's targets, VAT copy and revenue.
   monthPlans: ['targets', 'revenue', 'vatRatePct', 'fixed', 'labour', 'purchases'],
+  // Plan 845: a saved supplier order's expected prices.
+  purchaseOrders: ['expectedTotal', 'lines[].expectedPrice'],
 }

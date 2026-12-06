@@ -22,6 +22,7 @@ const clientsRouter = require('./routes/clients');
 const knowledgeRouter = require('./routes/knowledge');
 const bookingsRouter = require('./routes/bookings');
 const productImportRouter = require('./routes/product-import');
+const priceHistoryRouter = require('./routes/price-history');
 const filesRouter = require('./routes/files');
 const accessRouter = require('./routes/access');
 const notificationsRouter = require('./routes/notifications');
@@ -241,6 +242,7 @@ app.use('/api/v1/admin', adminRouter);
 app.use('/api/v1/business', businessRouter);
 app.use('/api/v1/stats', statsRouter);
 app.use('/api/v1/product-import', productImportRouter);
+app.use('/api/v1/price-history', priceHistoryRouter);
 // Plan 615 (C-REGISTRY): empty routers, filled by plans 619, 631, 635, 633.
 app.use('/api/v1/files', filesRouter);
 app.use('/api/v1/access', accessRouter);

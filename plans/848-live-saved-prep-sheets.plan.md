@@ -78,6 +78,20 @@ src/app/core/components/tab-chips/tab-chips.component.spec.ts
 public/assets/data/dictionary.json
 e2e/ui/848-1.spec.ts
 docs/brain/inventory.md
+server/test/admin-business-delete.test.js
+server/test/admin-platform.test.js
+server/test/business-data.test.js
+server/test/cross-business.test.js
+server/test/frontdesk-runs.test.js
+server/test/generic-lineage.test.js
+server/test/helpers/app.js
+server/test/invoice-memory.test.js
+server/test/menu-design-schema.test.js
+server/test/restaurant-registry.test.js
+src/app/core/guards/pending-changes-routes.spec.ts
+src/app/pages/frontdesk/assistant/assistant-settings.data.spec.ts
+docs/workflow-kit/manifest.json
+docs/brain/component-families.md
 ```
 
 ## Read Scope

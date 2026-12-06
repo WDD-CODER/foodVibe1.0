@@ -213,6 +213,19 @@ export interface SiteLogistics {
   phaseDone?: { intake?: number; site_visit?: number }
   /** Plan 624: loading-list ticks; server-owned, written by `PUT /events/:id/loading`. */
   loaded?: { key: string; at: number; by: string; byName: string }[]
+  /** Plan 853: what came back after the event; server-owned, written by `PUT /events/:id/returns`. */
+  returns?: {
+    key: string
+    label: string
+    planned: number
+    returned: number
+    missing: number
+    broken: number
+    lossCost?: number
+    at: number
+    by: string
+    byName: string
+  }[]
 }
 
 export interface MenuEvent {

@@ -230,6 +230,37 @@
                       [ngModel]="item.row.price"
                       (ngModelChange)="setPrice(item.row.id, $event)"
                     />
+                    @if (item.vatNetted && item.savePrice !== null) {
+                      <span
+                        class="import-old-price"
+                        dir="ltr"
+                        tabindex="0"
+                        data-testid="import-vat-net"
+                        [appTooltip]="'import_vat_net_hint' | translatePipe"
+                      >
+                        {{ formatMoney(item.savePrice) }} {{ 'import_vat_net_note' | translatePipe }}
+                      </span>
+                    }
+                    @if (item.invoiceUnit !== null) {
+                      <span
+                        class="import-old-price"
+                        tabindex="0"
+                        data-testid="import-invoice-unit"
+                        [appTooltip]="'import_invoice_unit_hint' | translatePipe"
+                      >
+                        {{ invoiceUnitText(item.invoiceUnit) }}
+                      </span>
+                    }
+                    @if (item.unitHeld) {
+                      <app-custom-select
+                        [ngModel]="item.row.baseUnit"
+                        (ngModelChange)="updateRow(item.row.id, { baseUnit: $event })"
+                        [options]="unitOptions_"
+                        [compact]="true"
+                        data-testid="import-held-unit"
+                        [disabled]="isSaving_()"
+                      />
+                    }
                     @if (item.status === 'update' && item.oldPrice !== null) {
                       @if (item.otherSupplierName !== null) {
                         <span class="import-old-price" data-testid="import-old-price">

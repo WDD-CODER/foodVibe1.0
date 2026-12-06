@@ -183,6 +183,8 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 
 - Status: new (plan 873)
 - Use: `server/services/login-throttle.js` (`login-throttle.js`): the in-memory failed-try counter for names that have no user document; known names keep `failedAttempts` / `lockedUntil` on the user. `/login` in `server/routes/auth.js` is its only caller.
+- Also: `server/services/price-history.js` (`price-history.js`: `manualPriceEntries`, `recordManualPrices`; one priceHistory row per supplier price a hand-typed product save created or changed, never throws, plan 844).
+- Plan 856: `price-history.js` (`server/routes/price-history.js`) — the read-only router of the price trail, `GET /api/v1/price-history?productId=`, behind `editMoney` on products.
 - Known copies: none.
 
 ### auth-card — the card of the public account pages
@@ -422,6 +424,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
   `src/app/core/services/dish-data.service.ts`, `src/app/core/services/product-data.service.ts`,
   `src/app/core/services/menu-event-data.service.ts`). A service's own log event and "empty the list on
   reload" go in `EntityLoadOptions`; a legacy-field migration goes in a `normalizeRow` override.
+- Plan 845: `PurchaseOrderDataService` (`purchase-order-data.service.ts`) in `src/app/core/services/`, a thin sibling on `BaseEntityDataService` (`ordersForEvent`, `create`, `update`).
 - Plan 765: MenuDesignDataService (created by plan 764) overrides `ensureLoaded` so a failed load is remembered
   (`loadFailed_`) and tried again; it adds `duplicateDesign`, `defaultDesign_` and `menuDesignsEnsureLoadedResolver`.
 - When: a new entity type needs a client data service.
@@ -488,6 +491,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 ### helpers — pure functions
 
 - Status: stable
+- Plan 845: `purchase-orders.util.ts` (`orderFromCard`, `diffOrderLines`, `buildUpdateMessage`) in `src/app/core/utils/`, pure order logic beside `supplier-orders.util.ts`.
 - Use: `src/app/core/utils/` (one file per topic, each with a spec); money / quantity / percent rounding and
   formatting only from `src/app/core/engine/rounding.ts`; Hebrew-insensitive matching: `normalizeHebrew` in
   `src/app/core/utils/recipe-match.util.ts`. Import through `@utils/*` (and pipes through `@pipes/*`).
@@ -522,6 +526,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
   `$break-phone-narrow-max` (≤419) in the styles — the stock count's two-line rows.
 - the net price of a dish (plan 724): `netPriceOf` in `shared/schemas/dish-analysis/net-price.ts` — the price without VAT
   by the business VAT rate and dealer type (`patur` = unchanged); the menu page, the month close and the analysis use it.
+- the VAT off a cost (plan 844): `netCostOfVat` in the same file — an invoice price without VAT, 6 decimals (not 2: a price per gram); `patur` unchanged; the product import preview uses it.
 - the month key (plan 726): `month-key.util` in `src/app/core/utils/month-key.util.ts` — `currentMonthKey`, `shiftMonthKey`, `isMonthKey`, `monthKeyLabel` for a `YYYY-MM` month; the monthly plan page (727) uses it too.
 - the month and target rules (plan 727): `month-rules` in `shared/schemas/month/month-rules.ts` — `MONTH_KEY_PATTERN`, `monthKeyOf` (the Asia/Jerusalem month), `shiftMonth`, `monthLabel`, `MONTH_TARGET_KEYS`, `MONTH_TARGET_DEFAULTS`, `MONTH_TARGET_BANDS`; no zod; `month-key.util` wraps it so there is one month rule.
 - starter fixed lines and default groups (FIXED_STARTER_KEYS, defaultFixed, defaultLabour, LABOUR_FACTOR_DEFAULT) (plan 729), in the same `month-rules.ts` — `FIXED_STARTER_KEYS`, `FIXED_LINES_MAX`, `LABOUR_FACTOR_DEFAULT`, `defaultFixed()`, `defaultLabour()`; the server's new month and the browser's older month start from the same lines.
@@ -552,6 +557,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 
 ### http — talking to the server
 
+- Plan 856: `PriceHistoryService` (`src/app/pages/inventory/components/price-history/price-history.service.ts`) — one GET of a product's price history through `API.priceHistory`, kept beside its only screen.
 - Plan 842: `UsageReportService` (`src/app/pages/settings/services/usage-report.service.ts`) — one GET of the owner's usage report with loading and error signals; the server side is `buildUsageReport` behind `GET /api/v1/business/usage-report`.
 - Status: stable
 - Use: `src/app/core/services/http-storage.adapter.ts`; auth header and errors: `src/app/core/interceptors/auth.interceptor.ts`.
@@ -609,6 +615,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 
 ### server-auth — who is calling the server
 
+- Plan 856: `price-history.js` (`server/routes/price-history.js`) — one read-only router at `/api/v1/price-history` behind `verifyToken` and `assertCan(..., 'editMoney', { type: 'products' })`.
 - Status: converging — plan 458 (rule sweep) decides
 - Use: `server/middleware/auth.js` (token check), `server/utils/business-scope.js` (the only tenant-scoping path,
   ADR 0023), `server/utils/permissions.js` (the only write-permission path), `server/middleware/write-limit.js`,
@@ -675,6 +682,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 ### entity-schemas — one stored shape per file
 
 - Status: stable — plan 615
+- Plan 845: `shared/schemas/entities/purchase-order.schema.ts` (`purchaseOrders`) and its client mirror, the PurchaseOrder model in `src/app/core/models/purchase-order.model.ts`.
 - Use: the nine new entity schema files under `shared/schemas/entities/` (`invoice.schema.ts`, `price-history.schema.ts`,
   `invoice-alias.schema.ts`, `supplier-profile.schema.ts`, `ai-draft.schema.ts`, `stored-file.schema.ts`,
   `business-access.schema.ts`, `diagnosis.schema.ts`, `stock-count.schema.ts`), each one `z.strictObject` registered in
@@ -1490,6 +1498,14 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Use: `EventPaymentsPanelComponent` (`app-event-payments-panel`, `src/app/pages/menu-intelligence/components/event-payments-panel/`) opened from the stage bar's "תשלומים" link; the maths is `eventBalance` / `receivedNet` in `src/app/core/engine/event-payments.ts`.
 - When: an event's payment rows or its balance are shown or edited — never a second panel or a second sum.
 - Known copies: none.
+
+### price-history — the price changes of one product (plan 856)
+
+- Status: stable — plan 856
+- Use: server `routes/price-history.js` (`GET /api/v1/price-history?productId=`, `editMoney` on products, newest first, 200 rows); browser `PriceHistoryService.getRows` and the screen `app-price-history` at `/inventory/price-history/:id`, opened by the link in `app-supplier-prices` (`productId` input).
+- Pieces: server/routes/price-history.js, src/app/pages/inventory/components/price-history/, src/app/pages/inventory/components/product-form/supplier-prices/.
+- When: any screen or report that shows how a product's price moved; read the `priceHistory` rows through this route, never a second query of the collection from the browser.
+- Known copies: none (`routes/diag.js` reads the same collection for volatility, a different question).
 
 ### event-quote — the client price quote of an event (plan 829)
 

@@ -205,6 +205,8 @@ async function connectDb() {
   // Plan 848: one live prep sheet per event; the day list reads by eventDate.
   await db.collection('prepSheets').createIndex({ businessId: 1, eventId: 1 }, { unique: true, name: 'prep_sheets_business_event' })
   await db.collection('prepSheets').createIndex({ businessId: 1, eventDate: 1 }, { name: 'prep_sheets_business_date' })
+  // Plan 845: the orders of one event and supplier (the supplier-orders dialog); not unique.
+  await db.collection('purchaseOrders').createIndex({ businessId: 1, supplierId: 1, eventIds: 1 }, { name: 'purchase_orders_business_supplier_event' })
   logger.debug({ event: 'mongo.index.ensured', index: 'modules' })
 
   // Plan 662 (C-REGISTRY-R): the Restaurant program. None of these collections is cloneable, so each names its own

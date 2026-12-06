@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 /** Plan 615 (C-INVOICE): one row per created or changed price. Server-only collection. */
-export const PRICE_HISTORY_SOURCES = ['invoice', 'import'] as const
+export const PRICE_HISTORY_SOURCES = ['invoice', 'import', 'manual'] as const
 
 export const priceHistorySchema = z.strictObject({
   _id: z.string().min(1),

@@ -1,4 +1,5 @@
 import type { ApplyInvoice, InvoiceReadResult } from '@services/product-import.service'
+import { netCostOfVat } from '@schemas/dish-analysis/net-price'
 import { formatPct1 } from 'src/app/core/engine/rounding'
 import { buildInvoiceLines, type KeptRow } from '@utils/invoice-lines.util'
 import { aiCapErrorKey } from '@utils/ai-error.util'
@@ -111,4 +112,19 @@ export function positiveNumber(value: string | number | null): number | null {
             .replace(',', '.')
         )
   return Number.isFinite(n) && n > 0 ? n : null
+}
+
+/** Plan 844: the price to save for a printed price: without VAT when the invoice says prices include it (an exempt dealer keeps the gross). */
+export function priceToSave(
+  price: number,
+  vatIncluded: boolean | undefined,
+  vatRatePct: number,
+  dealerType: 'murshe' | 'patur'
+): number {
+  return vatIncluded === true ? netCostOfVat(price, vatRatePct, dealerType) : price
+}
+
+/** Plan 844: true when the saved price differs from the printed one because VAT was taken off. */
+export function isVatNetted(vatIncluded: boolean | undefined, dealerType: 'murshe' | 'patur'): boolean {
+  return vatIncluded === true && dealerType !== 'patur'
 }
