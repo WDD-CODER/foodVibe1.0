@@ -12,6 +12,7 @@ App-wide building blocks: layout components (header, footer, FAB, auth modal, us
 | `services/` | Data, state, modals, logging, export, backup | → see services/breadcrumbs.md |
 | `models/` | Domain types and interfaces | → see models/breadcrumbs.md |
 | `utils/event-copy.util.ts` | What a duplicate or a template keeps and resets (plan 832) | OCCURRENCE_FIELDS, KEPT_FIELDS, buildEventCopy, buildTemplateFromEvent, buildEventFromTemplate |
+| `utils/crew-schedule.util.ts` | Who works an event (plan 852): planned versus assigned per role, copy head-counts into labour lines, the WhatsApp schedule text per person | crewByRole, feedLabourFromCrew, crewScheduleText, crewScheduleLink |
 | `interceptors/` | HTTP auth header injection; the shared refusal toasts (data 429, 403 `no_permission`, plan 736: the 402 `AI_BUDGET_EXHAUSTED` with the contact email) | authInterceptor |
 | `utils/ai-error.util.ts` | AI refusals the screens read: the monthly cap and (plan 736) the user's own AI allowance — short inline key, toast text with the email | aiCapErrorKey, isAiBudgetExhausted, aiBudgetMessage, AI_BUDGET_CONTACT_EMAIL |
 | `guards/` | Route activation and pending changes | authGuard, pendingChangesGuard |

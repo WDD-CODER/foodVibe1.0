@@ -1,0 +1,83 @@
+@use '../../../../core/styles/breakpoints' as *;
+
+@layer components.event-crew-panel {
+  :host {
+    display: block;
+    inline-size: 100%;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .crew {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-4);
+    min-inline-size: 0;
+  }
+
+  .crew-title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-block: 0;
+    color: var(--color-text-main);
+    font-size: var(--fs-md);
+    font-weight: var(--fw-semibold);
+    line-height: 1.3;
+  }
+
+  .crew-summary,
+  .crew-role,
+  .crew-empty,
+  .crew-hint {
+    margin-block: 0;
+    font-size: var(--fs-sm);
+    line-height: 1.4;
+    color: var(--color-text-muted);
+  }
+
+  .crew-role--warn,
+  .crew-warning {
+    color: var(--color-danger);
+  }
+
+  .crew-warning {
+    font-weight: var(--fw-semibold);
+  }
+
+  .crew-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--space-2);
+  }
+
+  .crew-name {
+    flex: 1 1 10rem;
+    min-inline-size: 0;
+  }
+
+  .crew-role-select {
+    flex: 0 1 10rem;
+    min-inline-size: 0;
+  }
+
+  .crew-phone {
+    flex: 0 1 9rem;
+    min-inline-size: 0;
+  }
+
+  .crew-note {
+    flex: 1 1 10rem;
+    min-inline-size: 0;
+  }
+
+  // On a phone each row wraps into two lines: name and role first, the rest below.
+  @media (max-width: $break-phone-max) {
+    .crew-name,
+    .crew-role-select {
+      flex: 1 1 100%;
+    }
+  }
+}
