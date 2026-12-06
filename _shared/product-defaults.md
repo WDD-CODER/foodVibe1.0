@@ -298,3 +298,27 @@ Each default is one `### <id>` section with these fields, one `- field: value` l
 - card: any list or panel while it loads · watch the loader · it sits in the middle of the loading area, not at its edge or in a small box of its own
 - exceptions: (say where it does not apply)
 - turned on: the Human, 2026-12-03
+
+### ai-knows-now
+
+- status: on
+- rule: Every AI request that can involve time (today, tomorrow, next week, a date or a deadline) is told the current date, weekday and time in Israel, and its examples never carry a fixed year.
+- applies when: custom
+- plan words: \b(AI|Gemini|prompt|LLM)\b
+- how: one shared server helper that builds the now line (made from todayBlock in server/services/frontdesk-prompt.js), used by every AI route in server/routes/ai.js and every service that calls Gemini
+- check: card
+- card: create menu from AI · ask for an event tomorrow · the event gets tomorrow's real date
+- exceptions: (say where it does not apply)
+- turned on: the Human, 2026-12-06
+
+### show-source-file
+
+- status: on
+- rule: Anything the app makes from an uploaded image or file keeps that file, and what it made shows a small preview or show-source button that opens the original.
+- applies when: custom
+- plan words: \b(upload(ed|s)?|photo|image|scan(ned)?|attachment)\b
+- how: the storedFiles collection (shared/schemas/entities/stored-file.schema.ts) holds the file; a shared source-file preview button (to be made) opens it
+- check: card
+- card: menu photo import or invoice import · press show source on what it made · the original image or file opens
+- exceptions: (say where it does not apply)
+- turned on: the Human, 2026-12-06
