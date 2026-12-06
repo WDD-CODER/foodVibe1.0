@@ -9,7 +9,8 @@ import {
   inject,
   input,
   output,
-  signal
+  signal,
+  untracked
 } from '@angular/core'
 import { LucideAngularModule } from 'lucide-angular'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
@@ -33,6 +34,8 @@ import { LoggingService } from '@services/logging.service'
 import { StationRegistryService } from '@services/station-registry.service'
 import { TranslationService } from '@services/translation.service'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
+import { PrepSheetService, linesFromGroups } from '@services/prep-sheet.service'
+import { UserMsgService } from '@services/user-msg.service'
 
 export type PrepSheetsMode = 'by_dish' | 'by_category' | 'by_station' | 'by_supplier'
 
@@ -59,7 +62,8 @@ function cssString(text: string): string {
 /**
  * "דפי הכנה" (plan 437) — the prep checklist as printed pages: one A4 page (or more) per dish, category,
  * station or supplier, with a checkbox per group to choose what prints. Rows come from the event plan, the
- * same groups the Excel export writes. Nothing is saved.
+ * same groups the Excel export writes. Plan 848: «שמירה כדף הכנה חי» / «עדכון הדף החי» saves the station grouping as
+ * a live prep sheet (`PrepSheetService`); printing and the export are unchanged.
  */
 @Component({
   selector: 'app-prep-sheets',
@@ -80,6 +84,8 @@ export class PrepSheetsComponent {
   private readonly renderer_ = inject(Renderer2)
   private readonly document_ = inject(DOCUMENT)
   private readonly destroyRef_ = inject(DestroyRef)
+  private readonly prepSheets_ = inject(PrepSheetService)
+  private readonly userMsg_ = inject(UserMsgService)
 
   // 2. INPUTS
   readonly event = input.required<MenuEvent>()
@@ -101,6 +107,9 @@ export class PrepSheetsComponent {
   ]
   protected readonly t_ = (key: string): string => this.translation_.translate(key)
   private styleEl_: HTMLStyleElement | null = null
+  /** Plan 848: whether the event already has a live sheet; null while it is read. */
+  protected readonly hasLiveSheet_ = signal<boolean | null>(null)
+  protected readonly savingLive_ = signal(false)
 
   // 5. COMPUTED
   protected readonly activeMode_ = computed(() => this.pickedMode_() ?? this.mode())
@@ -160,7 +169,18 @@ export class PrepSheetsComponent {
     ).map((c) => `${this.t_('event_dietary_print_warning')}: ${conflictLine(c)}`)
   })
 
+  /** Plan 848: why the live sheet cannot be saved; null when it can. */
+  protected readonly liveSaveWhy_ = computed<string | null>(() => {
+    if (!this.event().eventDate) return this.t_('live_prep_no_date')
+    if (this.plan_().prepLines.length === 0) return this.t_('live_prep_nothing_to_save')
+    return null
+  })
+
   constructor() {
+    effect(() => {
+      const eventId = this.event()._id
+      untracked(() => void this.readLiveSheet(eventId))
+    })
     this.document_.body.classList.add(BODY_CLASS)
     const style = this.renderer_.createElement('style') as HTMLStyleElement
     this.renderer_.appendChild(this.document_.head, style)
@@ -208,6 +228,52 @@ export class PrepSheetsComponent {
         message: 'Failed to export prep sheets',
         context: { err }
       })
+    }
+  }
+
+  /** Plan 848: saves (or updates) the live sheet from the station groups, whatever tab is shown. */
+  protected async saveLive(): Promise<void> {
+    if (this.liveSaveWhy_() || this.savingLive_()) return
+    const event = this.event()
+    const plan = this.plan_()
+    const groups = buildPrepSheetGroups(
+      plan,
+      event,
+      this.kitchenState_.recipesById_(),
+      'by_station',
+      this.t_,
+      this.stations_.stations_()
+    )
+    const guests = event.guestCount
+    this.savingLive_.set(true)
+    try {
+      const saved = await this.prepSheets_.save(event._id, {
+        eventName: (event.name ?? '').slice(0, 120),
+        eventDate: event.eventDate ?? '',
+        eventUpdatedAt: event.updatedAt ?? 0,
+        ...(Number.isInteger(guests) && guests >= 0 ? { guests } : {}),
+        lines: linesFromGroups(groups, plan.prepLines)
+      })
+      const wasSaved = this.hasLiveSheet_() === true
+      this.hasLiveSheet_.set(true)
+      this.userMsg_.onSetSuccessMsg(
+        wasSaved ? this.t_('live_prep_updated').replace('{n}', String(saved.changed)) : this.t_('live_prep_saved')
+      )
+    } catch {
+      this.userMsg_.onSetErrorMsg(this.t_('live_prep_save_failed'))
+    } finally {
+      this.savingLive_.set(false)
+    }
+  }
+
+  private async readLiveSheet(eventId: string): Promise<void> {
+    this.hasLiveSheet_.set(null)
+    try {
+      const sheet = await this.prepSheets_.forEvent(eventId)
+      if (this.event()._id === eventId) this.hasLiveSheet_.set(sheet !== null)
+    } catch {
+      // The read failed: offer «שמירה»; the server turns a second save into an update.
+      if (this.event()._id === eventId) this.hasLiveSheet_.set(false)
     }
   }
 

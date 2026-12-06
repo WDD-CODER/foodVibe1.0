@@ -94,6 +94,7 @@ const COLLECTIONS = [
   { name: 'tableHolds',               userData: false, cloneable: false, backup: false, searchable: false, softDelete: false }, // C-HOLD, INV-7, plan 667
   { name: 'assistantRuns',            userData: false, cloneable: false, backup: false, searchable: false, softDelete: false }, // C-RUNS, plan 752: server-only; read through routes/assistant-runs.js
   { name: 'eventQuotes',             userData: false, cloneable: false, backup: false, searchable: false, softDelete: false }, // plan 829: client price quotes, written only by routes/event-quotes.js
+  { name: 'prepSheets',               userData: false, cloneable: false, backup: false, searchable: false, softDelete: false }, // plan 848: live prep sheets, written only by routes/prep-sheets.js
   // Plan 760: platform-wide settings, no businessId. One document so far (`assistant-engine`), written by the platform admin only.
   { name: 'platformSettings',         userData: false, cloneable: false, backup: false, searchable: false, softDelete: false },
 ]

@@ -34,6 +34,7 @@ import { menuDishSchema } from './menu-dish.schema'
 import { dishSalesMonthSchema } from './dish-sales-month.schema'
 import { dishSalesAliasSchema } from './dish-sales-alias.schema'
 import { monthPlanSchema } from './month-plan.schema'
+import { prepSheetSchema } from './prep-sheet.schema'
 import { purchaseOrderSchema } from './purchase-order.schema'
 import { goodsReceiptSchema } from './goods-receipt.schema'
 
@@ -51,6 +52,7 @@ export * from './menu-dish.schema'
 export * from './dish-sales-month.schema'
 export * from './dish-sales-alias.schema'
 export * from './month-plan.schema'
+export * from './prep-sheet.schema'
 // Plan 845: a saved order to a supplier.
 export * from './purchase-order.schema'
 // Plan 846: goods received against an order.
@@ -117,6 +119,8 @@ export const SCHEMA_BY_COLLECTION = {
   dishSalesMonths: dishSalesMonthSchema,
   dishSalesAliases: dishSalesAliasSchema,
   monthPlans: monthPlanSchema,
+  // Plan 848: live prep sheets (server-only)
+  prepSheets: prepSheetSchema,
   // Plan 845
   purchaseOrders: purchaseOrderSchema,
   // Plan 846

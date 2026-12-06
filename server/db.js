@@ -202,6 +202,9 @@ async function connectDb() {
   await db.collection('dishSalesAliases').createIndex({ businessId: 1, menuDishId: 1 }, { name: 'dish_sales_aliases_business_dish' })
   // Plan 727: one month plan per business and month.
   await db.collection('monthPlans').createIndex({ businessId: 1, month: 1 }, { unique: true, name: 'month_plans_business_month' })
+  // Plan 848: one live prep sheet per event; the day list reads by eventDate.
+  await db.collection('prepSheets').createIndex({ businessId: 1, eventId: 1 }, { unique: true, name: 'prep_sheets_business_event' })
+  await db.collection('prepSheets').createIndex({ businessId: 1, eventDate: 1 }, { name: 'prep_sheets_business_date' })
   // Plan 845: the orders of one event and supplier (the supplier-orders dialog); not unique.
   await db.collection('purchaseOrders').createIndex({ businessId: 1, supplierId: 1, eventIds: 1 }, { name: 'purchase_orders_business_supplier_event' })
   // Plan 846: the receipts of one order, newest first; not unique.

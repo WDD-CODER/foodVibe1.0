@@ -31,6 +31,7 @@ const stockRouter = require('./routes/stock');
 const receivingRouter = require('./routes/receiving');
 const diagRouter = require('./routes/diag');
 const monthPlansRouter = require('./routes/month-plans');
+const prepSheetsRouter = require('./routes/prep-sheets');
 const adminLearningRouter = require('./routes/admin-learning');
 const floorPlanRouter = require('./routes/floor-plan');
 const waitlistRouter = require('./routes/waitlist');
@@ -263,6 +264,8 @@ app.use('/api/v1/assistant-runs', assistantRunsRouter);
 app.use('/api/v1/sim', simRouter);
 // Plan 727: the monthly plan (money; owner and consultant only, module monthly_plan).
 app.use('/api/v1/month-plans', monthPlansRouter);
+// Plan 848: live prep sheets (module events; any member reads, saves and ticks).
+app.use('/api/v1/prep-sheets', prepSheetsRouter);
 // Plan 543 (ADR 0030): the public door for non-members — never behind verifyToken, so no usage is recorded.
 app.use('/api/v1/public', publishPublicWrites, publicRouter);
 // Plan 872: the live channel (a ticket behind the token, then a Server-Sent-Events stream).
