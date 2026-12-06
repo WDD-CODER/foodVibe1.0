@@ -4473,6 +4473,15 @@
     "credit_request_line_short": "• {name}: חסרו {qty} {unit}",
     "credit_request_line_damaged": "• {name}: {qty} {unit} הגיעו פגומים",
     "credit_request_line_amount": " ({amount})",
-    "credit_request_closing": "נשמח לקבל זיכוי או חשבונית מתוקנת. תודה, {business}"
+    "credit_request_closing": "נשמח לקבל זיכוי או חשבונית מתוקנת. תודה, {business}",
+    "offline_unsent": "עוד לא נשלח",
+    "offline_unsent_hint": "הסימון נשמר בטלפון ויישלח כשיחזור הקשר",
+    "offline_pending": "{n} שינויים ממתינים לשליחה",
+    "offline_send_now": "שליחה עכשיו",
+    "offline_still_offline": "עדיין אין קליטה. השינויים נשמרו בטלפון.",
+    "offline_cached": "מוצג מהשמירה האחרונה · {time}",
+    "offline_nothing_pending": "אין שינויים ממתינים",
+    "offline_delete_needs_signal": "המחיקה אפשרית רק כשיש קליטה",
+    "offline_finalize_blocked": "יש שינויים שעוד לא נשלחו — המתינו לקליטה"
   }
 }

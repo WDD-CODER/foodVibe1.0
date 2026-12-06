@@ -38,6 +38,7 @@ import { warnBeforeUnload } from 'src/app/core/utils/leave-warning.util'
 import { belowMinimum, countedAtFromIso, isoFromCountedAt, unitOptionsFor } from 'src/app/core/utils/stock-count.util'
 import { KitchenStateService } from '@services/kitchen-state.service'
 import { LoggingService } from '@services/logging.service'
+import { OfflineSyncService, OFFLINE_RETRY_MS } from '@services/offline-sync.service'
 import { TranslationService } from '@services/translation.service'
 import { UnitRegistryService } from '@services/unit-registry.service'
 import { UserMsgService } from '@services/user-msg.service'
@@ -72,6 +73,9 @@ interface RowState {
 const ADD_UNIT = '__add_unit__'
 /** A change saves the draft this long after the last edit (ms). */
 const AUTOSAVE_MS = 2000
+/** Plan 869: the one unsent entry of the open stock count draft. */
+const DRAFT_KIND = 'stock-draft'
+const DRAFT_KEY = 'draft'
 
 type SheetView = 'sheet' | 'below' | 'past'
 type ShowFilter = 'all' | 'counted' | 'uncounted'
@@ -161,7 +165,12 @@ export class StockCountComponent implements OnInit {
   private readonly returnTo_ = inject(ReturnToService)
   private readonly past_ = inject(PastCountsService)
   private readonly destroyRef_ = inject(DestroyRef)
+  private readonly offline_ = inject(OfflineSyncService)
   private autosaveTimer_: ReturnType<typeof setTimeout> | null = null
+  /** Plan 869: tries the unsent draft again every 30 s while it waits. */
+  private retryTimer_: ReturnType<typeof setInterval> | null = null
+  /** Plan 869: the count (or part of it) is only on the phone: the last save found no signal. */
+  protected readonly unsent_ = computed(() => this.offline_.has(DRAFT_KIND, DRAFT_KEY))
 
   /** Plan 651: products moved to the top of the list (AI-filled rows, or the counted rows by the button). */
   protected readonly topIds_ = signal<string[]>([])
@@ -209,6 +218,7 @@ export class StockCountComponent implements OnInit {
   /** Plan 747: why the count cannot be closed (a dictionary key); null when it can or while it only saves. */
   protected readonly finalizeWhy_ = computed<string | null>(() => {
     if (!this.dateOk_()) return 'why_count_date_invalid'
+    if (this.unsent_()) return 'offline_finalize_blocked'
     return this.countedCount_() === 0 ? 'why_nothing_counted' : null
   })
   /** Plan 655: true below the desktop breakpoint; set from the media query and kept in step with it. */
@@ -328,7 +338,31 @@ export class StockCountComponent implements OnInit {
       const snap = this.snapshotSig_()
       untracked(() => this.scheduleAutosave_(snap))
     })
-    this.destroyRef_.onDestroy(() => this.clearAutosave_())
+    // Plan 869: when the signal returns, the unsent draft is saved again.
+    effect(() => {
+      if (this.offline_.online_()) untracked(() => this.retryUnsent_())
+    })
+    this.destroyRef_.onDestroy(() => {
+      this.clearAutosave_()
+      this.stopRetry_()
+    })
+  }
+
+  private retryUnsent_(): void {
+    if (this.unsent_() && this.loadState_() === 'ready') void this.autosave_()
+  }
+
+  private startRetry_(): void {
+    if (this.retryTimer_ !== null) return
+    this.retryTimer_ = setInterval(() => {
+      if (!this.unsent_()) return this.stopRetry_()
+      if (typeof document === 'undefined' || document.visibilityState !== 'hidden') this.retryUnsent_()
+    }, OFFLINE_RETRY_MS)
+  }
+
+  private stopRetry_(): void {
+    if (this.retryTimer_ !== null) clearInterval(this.retryTimer_)
+    this.retryTimer_ = null
   }
 
   private readonly narrowWatch_ = afterNextRender(() => {
@@ -389,7 +423,12 @@ export class StockCountComponent implements OnInit {
 
   private async autosave_(): Promise<void> {
     if (this.saving_() || this.aiBusy_()) return
-    if (!this.dateOk_() || (this.countedCount_() === 0 && !this.draftId_())) return
+    if (!this.dateOk_()) return
+    if (this.countedCount_() === 0 && !this.draftId_()) {
+      // Nothing left to send: an unsent copy of lines the person has since removed is dropped.
+      this.offline_.remove(DRAFT_KIND, DRAFT_KEY)
+      return
+    }
     await this.run(false, true)
   }
 
@@ -410,7 +449,10 @@ export class StockCountComponent implements OnInit {
       const [onHand, draft] = await Promise.all([this.service_.loadOnHand(), this.service_.loadOpenDraft()])
       this.onHand_.set(onHand)
       this.applyDraft_(draft)
+      const restored = this.restoreUnsent_(draft)
+      this.offline_.reportReachable()
       this.loadState_.set('ready')
+      if (restored) this.scheduleAutosave_(this.snapshot_())
     } catch (err) {
       this.logging_.error({
         event: 'stock.count.load_failed',
@@ -785,6 +827,34 @@ export class StockCountComponent implements OnInit {
     this.savedSnapshot_.set(this.snapshot_())
   }
 
+  /**
+   * Plan 869: a count kept on the phone (no signal at the last save) that is newer than the server's draft goes back on
+   * the sheet; the server draft stays the "saved" baseline, so the page still has changes to send. An older copy, or
+   * one for a draft that is gone, is dropped. Returns true when the copy was applied.
+   */
+  private restoreUnsent_(draft: StockCount | null): boolean {
+    const entry = this.offline_.queued(DRAFT_KIND).find((e) => e.key === DRAFT_KEY)
+    if (!entry) return false
+    const kept = entry.payload as { input?: StockCountInput; draftId?: string | null } | null
+    const keptDraft = kept?.draftId ?? null
+    const newer = entry.queuedAt > (draft?.updatedAt ?? 0)
+    if (!kept?.input || !newer || keptDraft !== (draft?._id ?? null)) {
+      this.offline_.remove(DRAFT_KIND, DRAFT_KEY)
+      return false
+    }
+    const known = new Map(this.kitchen_.products_().map((p) => [p._id, p]))
+    const rows: Record<string, RowState> = {}
+    for (const line of kept.input.lines) {
+      if (known.has(line.productId)) rows[line.productId] = { counted: true, amount: line.quantity, unit: line.unit }
+    }
+    this.rows_.set(rows)
+    this.countedDate_.set(isoFromCountedAt(kept.input.countedAt))
+    this.source_.set(kept.input.source ?? 'manual')
+    this.draftIds_.set(kept.input.draftIds ?? [])
+    this.startRetry_()
+    return true
+  }
+
   private emptySheet_(): void {
     this.applyDraft_(null)
   }
@@ -806,6 +876,8 @@ export class StockCountComponent implements OnInit {
       this.draftId_.set(saved._id)
       this.draftSavedAt_.set(saved.updatedAt ?? Date.now())
       this.savedSnapshot_.set(this.snapshot_())
+      this.offline_.reportReachable()
+      this.offline_.remove(DRAFT_KIND, DRAFT_KEY)
       if (closeIt) {
         await this.service_.finalize(saved._id)
         this.userMsg_.onSetSuccessMsg(this.translation_.translate('stk_finalized'))
@@ -822,6 +894,13 @@ export class StockCountComponent implements OnInit {
       }
       return true
     } catch (err) {
+      if (OfflineSyncService.isNetworkError(err)) {
+        // No signal: the count stays on the sheet and on the phone, «עוד לא נשלח», and goes out when the signal returns.
+        this.offline_.reportNetworkError()
+        this.offline_.queue(DRAFT_KIND, DRAFT_KEY, { input, draftId: this.draftId_() })
+        this.startRetry_()
+        return false
+      }
       await this.onSaveError_(
         err,
         lines.map((l) => l.productId)

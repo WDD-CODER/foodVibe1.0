@@ -7,8 +7,10 @@ import { PageHeaderComponent } from 'src/app/shared/page-header/page-header.comp
 import { LoaderComponent } from 'src/app/shared/loader/loader.component'
 import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
+import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 import { PrepSheetService } from '@services/prep-sheet.service'
 import { MenuEventDataService } from '@services/menu-event-data.service'
+import { OfflineSyncService } from '@services/offline-sync.service'
 import { PermissionService } from '@services/permission.service'
 import { ConfirmModalService } from '@services/confirm-modal.service'
 import { TranslationService } from '@services/translation.service'
@@ -59,7 +61,8 @@ interface SheetCard {
     PageHeaderComponent,
     LoaderComponent,
     EmptyStateComponent,
-    TooltipDirective
+    TooltipDirective,
+    DisabledWhyDirective
   ],
   templateUrl: './prep-day.page.html',
   styleUrl: './prep-day.page.scss',
@@ -73,6 +76,7 @@ export class PrepDayPage {
   private readonly confirm_ = inject(ConfirmModalService)
   private readonly translation_ = inject(TranslationService)
   private readonly userMsg_ = inject(UserMsgService)
+  private readonly offline_ = inject(OfflineSyncService)
   private readonly route_ = inject(ActivatedRoute)
   private readonly router_ = inject(Router)
 
@@ -86,6 +90,12 @@ export class PrepDayPage {
   protected readonly station_ = signal<string | null>(null)
   protected readonly loading_ = this.prepSheets_.loading_
   protected readonly loadFailed_ = this.prepSheets_.loadFailed_
+  /** Plan 869: ticks kept on the phone and not sent yet. */
+  protected readonly pending_ = this.offline_.pending_
+  protected readonly online_ = this.offline_.online_
+  /** True after «שליחה עכשיו» when the signal was still missing. */
+  protected readonly stillOffline_ = signal(false)
+  protected readonly sending_ = signal(false)
   private readonly query_ = toSignal(this.route_.queryParamMap, { initialValue: this.route_.snapshot.queryParamMap })
   private readonly t_ = (key: string): string => this.translation_.translate(key)
 
@@ -160,6 +170,38 @@ export class PrepDayPage {
   }
 
   // 4. METHODS
+  /** Plan 869: this line's tick is on the phone and not sent yet. */
+  protected isUnsent(sheet: PrepSheet, line: PrepSheetLine): boolean {
+    return this.prepSheets_.unsentKeys_().has(`${sheet._id}|${line.key}`)
+  }
+
+  protected pendingText(): string {
+    return this.t_('offline_pending').replace('{n}', String(this.pending_()))
+  }
+
+  /** «מוצג מהשמירה האחרונה · 14:05»; empty when the list is fresh. */
+  protected cachedText(): string {
+    const at = this.prepSheets_.cachedAt_()
+    if (at === null) return ''
+    const time = new Date(at).toLocaleTimeString('he-IL', {
+      timeZone: 'Asia/Jerusalem',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false
+    })
+    return this.t_('offline_cached').replace('{time}', time)
+  }
+
+  protected async sendNow(): Promise<void> {
+    if (this.sending_()) return
+    this.sending_.set(true)
+    try {
+      this.stillOffline_.set(!(await this.prepSheets_.sendNow()))
+    } finally {
+      this.sending_.set(false)
+    }
+  }
+
   protected isActiveStation(chip: StationChip): boolean {
     return this.activeStation_() === chip.key
   }

@@ -170,7 +170,16 @@
         (keep)="keepOnSheet($event)"
         (dismiss)="dismissUnmatched($event)"
       />
-      @if (draftId_() && draftSavedAt_() !== null) {
+      @if (unsent_()) {
+        <p
+          class="stock-count__draft-note"
+          data-testid="stk-unsent"
+          tabindex="0"
+          [appTooltip]="'offline_unsent_hint' | translatePipe"
+        >
+          {{ 'offline_unsent' | translatePipe }}
+        </p>
+      } @else if (draftId_() && draftSavedAt_() !== null) {
         <p class="stock-count__draft-note" data-testid="stk-draft-note">{{ autosavedText_() }}</p>
       }
       <div class="stock-count__toolbar">

@@ -1,4 +1,4 @@
-import { inject, Injectable, signal } from '@angular/core'
+import { computed, inject, Injectable, signal } from '@angular/core'
 import { HttpClient } from '@angular/common/http'
 import { firstValueFrom } from 'rxjs'
 import { environment } from '../../../environments/environment'
@@ -12,6 +12,19 @@ import type {
   PrepSheetSaveResult
 } from '@models/prep-sheet.model'
 import { LoggingService } from './logging.service'
+import { OfflineSyncService, type OfflineEntry } from './offline-sync.service'
+
+const TICK_KIND = 'prep-tick'
+
+interface QueuedTick {
+  sheetId: string
+  key: string
+  done: boolean
+  /** When the box was ticked (milliseconds); the server keeps it as the tick's time. */
+  at: number
+}
+
+const cacheKey = (from: string, to: string): string => `prep-sheets:${from}:${to}`
 
 /** The server-only `prepSheets` router (never the generic data API). */
 const PREP_SHEETS_URL = `${environment.apiUrl}/api/v1/prep-sheets`
@@ -64,23 +77,46 @@ export function linesFromGroups(
 export class PrepSheetService {
   private readonly http = inject(HttpClient)
   private readonly logging = inject(LoggingService)
+  private readonly offline_ = inject(OfflineSyncService)
+  private lastRange_: { from: string; to: string } | null = null
 
   /** The sheets of the last loaded period. */
   readonly sheets_ = signal<PrepSheet[]>([])
   readonly loading_ = signal(false)
   readonly loadFailed_ = signal(false)
+  /** When the shown list is the saved copy of an earlier read (no signal), the time of that read; else null. */
+  readonly cachedAt_ = signal<number | null>(null)
+  /** The lines (`<sheetId>|<key>`) whose tick is kept on the phone and not sent yet. */
+  readonly unsentKeys_ = computed(() => new Set(this.offline_.queued(TICK_KIND).map((e) => e.key)))
+
+  constructor() {
+    this.offline_.registerFlusher(TICK_KIND, (entry) => this.sendTick_(entry))
+  }
 
   /** Reads the sheets whose event day is in `from`..`to` into `sheets_`; false when the read failed. */
   async load(from: string, to: string): Promise<boolean> {
+    this.lastRange_ = { from, to }
     this.loading_.set(true)
     this.loadFailed_.set(false)
     try {
       const res = await firstValueFrom(
         this.http.get<{ sheets: PrepSheet[] }>(PREP_SHEETS_URL, { params: { from, to } })
       )
-      this.sheets_.set(res.sheets)
+      this.offline_.reportReachable()
+      this.offline_.cacheWrite(cacheKey(from, to), res.sheets)
+      this.cachedAt_.set(null)
+      this.sheets_.set(this.withQueued_(res.sheets))
       return true
     } catch (err) {
+      const copy = OfflineSyncService.isNetworkError(err)
+        ? this.offline_.cacheRead<PrepSheet[]>(cacheKey(from, to))
+        : null
+      if (copy) {
+        this.offline_.reportNetworkError()
+        this.cachedAt_.set(copy.at)
+        this.sheets_.set(this.withQueued_(copy.value))
+        return true
+      }
       this.fail('list', err)
       this.loadFailed_.set(true)
       return false
@@ -120,7 +156,8 @@ export class PrepSheetService {
     const sheet = this.sheets_().find((s) => s._id === sheetId)
     const before = sheet?.lines.find((l) => l.key === key)
     if (!sheet || !before) return false
-    this.setDone(sheetId, key, done ? { by: '', byName: '', at: Date.now() } : null)
+    const at = Date.now()
+    this.setDone(sheetId, key, done ? { by: '', byName: '', at } : null)
     try {
       const res = await firstValueFrom(
         this.http.put<{ key: string; done: PrepSheetDone | null }>(`${PREP_SHEETS_URL}/${sheetId}/lines/done`, {
@@ -128,13 +165,37 @@ export class PrepSheetService {
           done
         })
       )
+      this.offline_.reportReachable()
+      this.offline_.remove(TICK_KIND, `${sheetId}|${key}`)
       this.setDone(sheetId, key, res.done)
       return true
     } catch (err) {
+      if (OfflineSyncService.isNetworkError(err)) {
+        // No signal: the tick stays on the screen and on the phone, with its own time, until it can be sent.
+        this.offline_.reportNetworkError()
+        this.offline_.queue(TICK_KIND, `${sheetId}|${key}`, { sheetId, key, done, at } satisfies QueuedTick)
+        return true
+      }
       this.fail('tick', err)
       this.setDone(sheetId, key, before.done ?? null)
       return false
     }
+  }
+
+  /** True when a tick waits on the phone. */
+  hasUnsent(): boolean {
+    return this.offline_.queued(TICK_KIND).length > 0
+  }
+
+  /**
+   * «שליחה עכשיו»: sends the kept ticks; when all went, the list is read again from the server. Returns false when
+   * something is still waiting (the signal is still missing).
+   */
+  async sendNow(): Promise<boolean> {
+    const reached = await this.offline_.flush()
+    if (!reached || this.hasUnsent()) return false
+    if (this.lastRange_) await this.load(this.lastRange_.from, this.lastRange_.to)
+    return true
   }
 
   /** Deletes the sheet and drops it from `sheets_`. Rejects on failure. */
@@ -146,6 +207,34 @@ export class PrepSheetService {
       this.fail('delete', err)
       throw err
     }
+  }
+
+  private async sendTick_(entry: OfflineEntry): Promise<void> {
+    const tick = entry.payload as QueuedTick
+    const res = await firstValueFrom(
+      this.http.put<{ key: string; done: PrepSheetDone | null }>(`${PREP_SHEETS_URL}/${tick.sheetId}/lines/done`, {
+        key: tick.key,
+        done: tick.done,
+        at: tick.at
+      })
+    )
+    const current = this.offline_.queued(TICK_KIND).find((e) => e.key === entry.key)
+    if (current?.queuedAt === entry.queuedAt) this.setDone(tick.sheetId, tick.key, res.done)
+  }
+
+  /** The kept ticks laid over a list, so the screen shows what the person did. */
+  private withQueued_(sheets: PrepSheet[]): PrepSheet[] {
+    const ticks = this.offline_.queued(TICK_KIND).map((e) => e.payload as QueuedTick)
+    if (ticks.length === 0) return sheets
+    return sheets.map((s) => ({
+      ...s,
+      lines: s.lines.map((l) => {
+        const t = ticks.find((q) => q.sheetId === s._id && q.key === l.key)
+        if (!t) return l
+        const { done: _old, ...rest } = l
+        return t.done ? { ...rest, done: { by: '', byName: '', at: t.at } } : rest
+      })
+    }))
   }
 
   private setDone(sheetId: string, key: string, done: PrepSheetDone | null): void {
