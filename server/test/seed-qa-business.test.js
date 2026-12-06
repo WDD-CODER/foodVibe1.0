@@ -26,6 +26,10 @@ beforeAll(async () => {
   await client.connect()
   db = client.db('qa_seed_test')
   await db.collection('users').insertMany([QA, OTHER])
+  await db.collection('businesses').insertMany([
+    { _id: 'qa_biz_1', name: 'qa', ownerId: 'qa_user_1', settings: { profitTargetPct: 20, safetyMarginPct: 10, overrunThresholdPct: 10 } },
+    { _id: 'other_biz', name: 'other', ownerId: 'other_user' },
+  ])
 }, 60000)
 
 afterAll(async () => {
@@ -70,7 +74,7 @@ describe('seed-qa-business', () => {
     assert.equal(await count('products'), 30)
     assert.equal(await count('recipes'), 6)
     assert.equal(await count('dishes'), 10)
-    assert.equal(await count('menuEvents'), 7)
+    assert.equal(await count('menuEvents'), 9)
     assert.equal(await count('requests'), 4)
     assert.deepEqual((await db.collection('requests').distinct('status', { businessId: 'qa_biz_1' })).sort(), ['approved', 'declined', 'new', 'qualified'])
     assert.equal(await count('conversations'), 3)
@@ -79,9 +83,29 @@ describe('seed-qa-business', () => {
     assert.equal(await db.collection('products').countDocuments({ businessId: { $ne: 'qa_biz_1' } }), 0)
     assert.equal(await db.collection('products').countDocuments({ _id: /^demo_/ }), 0)
 
+    // Plan 876: the pilot demo set, the unset business fields, and nothing else changed
+    assert.equal(await count('invoices'), 6)
+    assert.equal(await count('monthPlans'), 2)
+    assert.equal(await count('menuDishes'), 6)
+    assert.equal(await count('purchaseOrders'), 3)
+    assert.equal(await count('equipment'), 4)
+    assert.equal(await db.collection('invoices').countDocuments({ _id: /^qa_pilot_/ }), 6)
+    const biz = await db.collection('businesses').findOne({ _id: 'qa_biz_1' })
+    assert.ok(biz.modules.includes('monthly_plan') && biz.modules.includes('dish_analysis'))
+    assert.equal(biz.settings.dealerType, 'murshe')
+    assert.equal(biz.settings.vatRatePct, 18)
+    assert.equal(biz.settings.profitTargetPct, 20)
+    assert.equal(biz.settings.deliveryCommission, undefined)
+    assert.deepEqual(await db.collection('businesses').findOne({ _id: 'other_biz' }), { _id: 'other_biz', name: 'other', ownerId: 'other_user' })
+    assert.equal((await db.collection('users').findOne({ _id: 'qa_team_1' })).passwordHash, null)
+    const recipesBefore = JSON.stringify(await db.collection('recipes').find().sort({ _id: 1 }).toArray())
+    const bizBefore = JSON.stringify(biz)
+
     const second = await quiet(() => seedQaBusiness(db, { write: true, now: NOW, userName: 'qa-bot' }))
     assert.equal(second.result.inserted, 0)
     assert.ok(second.lines.includes('already seeded'))
+    assert.equal(JSON.stringify(await db.collection('recipes').find().sort({ _id: 1 }).toArray()), recipesBefore)
+    assert.equal(JSON.stringify(await db.collection('businesses').findOne({ _id: 'qa_biz_1' })), bizBefore)
   })
 
   it('never changes the QA user or other businesses, and stops when the user is missing', async () => {

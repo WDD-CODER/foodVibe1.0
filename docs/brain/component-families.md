@@ -1551,3 +1551,17 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Pieces: server/routes/customer-import.js, src/app/core/utils/import-file.util.ts, src/app/pages/inventory/services/customer-import.service.ts, src/app/pages/inventory/components/file-import/.
 - When: any bulk entry of a customer's own spreadsheet (a later recipes-from-a-sheet import) — read the file with `readImportFile` and guess columns with `guessColumns`; never write a second CSV reader.
 - Known copies: none.
+
+### pilot-demo-builder — the pilot demo builder (plan 876)
+
+- Status: stable — plan 876
+- Use: `server/scripts/lib/demo-pilot-data.js` · `buildPilotDemo` (fixed string ids `<prefix>pilot_*`, every date relative to `now`), called by both `server/scripts/seed-pilot-demo.js` and the QA seed through `server/scripts/lib/demo-qa-extras.js`; it follows `lib/demo-data.js`.
+- When: a pilot card needs real-looking data (invoices, months, sales, orders, par levels) — add it to this builder, never a second one.
+- Known copies: none.
+
+### demo-password-hash — Demo user password hash (plan 876)
+
+- Status: stable — plan 876
+- Use: `server/scripts/seed-demo-business.js` · `hashPassword()` (same format as `derivePasswordHash`); `server/scripts/seed-pilot-demo.js` reads the password from `DEMO_PILOT_OWNER_PASSWORD` / `DEMO_PILOT_STAFF_PASSWORD`, never prints it.
+- When: a seed creates a user who must sign in — reuse this hash, never write another.
+- Known copies: none.
