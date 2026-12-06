@@ -129,6 +129,35 @@
     color: var(--color-text-muted);
   }
 
+  .so-terms-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+
+    font-size: var(--fs-sm);
+    color: var(--color-text-muted);
+  }
+
+  .so-terms {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+
+    font-size: var(--fs-xs);
+    color: var(--color-text-muted);
+  }
+
+  .so-terms-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    align-items: center;
+  }
+
+  .so-terms-warn {
+    color: var(--text-warning);
+  }
+
   .so-saving {
     margin: 0;
 

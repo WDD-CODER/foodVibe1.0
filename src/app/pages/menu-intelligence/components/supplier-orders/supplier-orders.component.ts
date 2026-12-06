@@ -31,8 +31,17 @@ import {
   type CheaperElsewhere,
   type OrderHeader,
   type OrderLineView,
+  formatDate,
   type SupplierOrderCard
 } from 'src/app/core/utils/supplier-orders.util'
+import {
+  checkMinimum,
+  earliestDeadline,
+  planSchedule,
+  weekdayOf,
+  type MinimumCheck,
+  type PlanSchedule
+} from 'src/app/core/utils/supplier-schedule.util'
 import { PRICE_CHOICE_FROM, type MenuEvent } from '@models/menu-event.model'
 import type { Product } from '@models/product.model'
 import { ShoppingTripComponent } from '../shopping-trip/shopping-trip.component'
@@ -71,6 +80,17 @@ interface CardOrder {
   /** Plan 846: the supplier's newest order that was sent (sent, partially received or received): the one goods are received against. */
   receiving: PurchaseOrder | null
 }
+
+/** Plan 847: per card, the supplier's schedule and minimum check (an empty one on the card with no supplier). */
+interface CardTerms {
+  schedule: PlanSchedule | null
+  minimum: MinimumCheck
+  nextText: string
+  orderByText: string
+  minimumText: string
+}
+
+const DAY_KEYS = ['day_sun', 'day_mon', 'day_tue', 'day_wed', 'day_thu', 'day_fri', 'day_sat']
 
 /**
  * "הזמנות לספקים" (plan 435) — one order card per supplier for a menu, ready to copy or to send to the
@@ -123,6 +143,8 @@ export class SupplierOrdersComponent {
   private readonly manualEl_ = viewChild<ElementRef<HTMLTextAreaElement>>('manual')
   protected readonly t_ = (key: string): string => this.translation_.translate(key)
   protected readonly isSaving_ = this.saving.isSaving_
+  /** Plan 847: the clock the supplier schedule counts from (a test sets it). */
+  protected readonly now_ = signal(new Date())
 
   // 5. COMPUTED
   /** The saved event with this id, if any: the source of truth for supplier moves (plan 536). */
@@ -156,6 +178,54 @@ export class SupplierOrdersComponent {
       const ids = new Set(card.lines.map((l) => l.productId))
       return unpriced.filter((m) => !!m.productId && ids.has(m.productId))
     })
+  })
+  /** Plan 847: per card, the supplier's next delivery, order-by date and minimum-order check. */
+  protected readonly cardTerms_ = computed<CardTerms[]>(() => {
+    const now = this.now_()
+    const eventDate = this.event().eventDate
+    return this.orders_().cards.map((card) => {
+      const supplier = card.supplierId ? this.kitchenState_.suppliersById_().get(card.supplierId) : undefined
+      if (!supplier) {
+        return { schedule: null, minimum: { kind: 'ok' }, nextText: '', orderByText: '', minimumText: '' }
+      }
+      const schedule = planSchedule(supplier, eventDate, now)
+      const minimum = checkMinimum(supplier, card.total, card.partial)
+      const nextText =
+        schedule.kind === 'none'
+          ? ''
+          : this.t_('supplier_terms_next_delivery').replace('{when}', this.whenText(schedule.nextDelivery))
+      const orderByText =
+        schedule.kind === 'ok' && schedule.orderBy
+          ? this.t_(schedule.cutoff ? 'supplier_terms_order_by_time' : 'supplier_terms_order_by')
+              .replace('{when}', this.whenText(schedule.orderBy))
+              .replace('{time}', schedule.cutoff ?? '')
+          : ''
+      const min = formatMoney(supplier.minOrderMov)
+      const minimumText =
+        minimum.kind === 'below'
+          ? this.t_('supplier_terms_below_min').replace('{min}', min).replace('{gap}', formatMoney(minimum.gap))
+          : minimum.kind === 'unknown'
+            ? this.t_('supplier_terms_min_unknown').replace('{min}', min)
+            : ''
+      return { schedule, minimum, nextText, orderByText, minimumText }
+    })
+  })
+  /** Plan 847: the strip above the cards: the nearest order deadline and how many suppliers are already too late. */
+  protected readonly termsSummary_ = computed(() => {
+    const cards = this.orders_().cards
+    const terms = this.cardTerms_()
+    const withSchedule = terms.filter((x) => x.schedule && x.schedule.kind !== 'none')
+    if (withSchedule.length === 0) return { next: '', late: '' }
+    const best = earliestDeadline(terms.map((x, i) => ({ item: cards[i], schedule: x.schedule })))
+    const lateCount = withSchedule.filter((x) => x.schedule?.kind === 'late').length
+    return {
+      next: best
+        ? this.t_('supplier_terms_summary_next')
+            .replace('{supplier}', best.item.name)
+            .replace('{when}', this.whenText(best.orderBy))
+        : '',
+      late: lateCount > 0 ? this.t_('supplier_terms_summary_late').replace('{n}', String(lateCount)) : ''
+    }
   })
   protected readonly empty_ = computed(() => this.plan_().rawLines.length === 0)
   private readonly header_ = computed<OrderHeader>(() => {
@@ -218,6 +288,12 @@ export class SupplierOrdersComponent {
   // 6. METHODS
   protected view(line: RawLine): OrderLineView {
     return describeOrderLine(line, this.t_)
+  }
+
+  /** Plan 847: "יום {letter} dd.mm.yyyy". */
+  private whenText(iso: string): string {
+    const day = DAY_KEYS[weekdayOf(iso)]
+    return (day ? this.t_('supplier_terms_day').replace('{d}', this.t_(day)) + ' ' : '') + formatDate(iso)
   }
 
   protected money(n: number): string {

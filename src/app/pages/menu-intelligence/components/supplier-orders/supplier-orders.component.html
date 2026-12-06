@@ -48,6 +48,16 @@
   @if (empty_()) {
     <app-empty-state messageKey="supplier_orders_nothing" icon="truck" />
   } @else {
+    @if (termsSummary_().next || termsSummary_().late) {
+      <div class="so-terms-summary">
+        @if (termsSummary_().next) {
+          <span>{{ termsSummary_().next }}</span>
+        }
+        @if (termsSummary_().late) {
+          <span class="so-terms-warn">{{ termsSummary_().late }}</span>
+        }
+      </div>
+    }
     <div class="so-grid">
       @for (card of orders_().cards; track card.supplierId ?? 'none'; let i = $index) {
         <article class="so-card c-glass-panel">
@@ -85,6 +95,30 @@
                 <li class="so-line-hint">{{ changeLine(change) }}</li>
               }
             </ul>
+          }
+          @if (cardTerms_()[i]; as terms) {
+            @if (terms.nextText || terms.minimumText) {
+              <div class="so-terms">
+                @if (terms.nextText) {
+                  <span class="so-terms-row">{{ terms.nextText }}</span>
+                }
+                @if (terms.orderByText) {
+                  <span class="so-terms-row">{{ terms.orderByText }}</span>
+                } @else if (terms.schedule?.kind === 'late') {
+                  <span
+                    class="so-terms-row so-terms-warn so-terms-late"
+                    tabindex="0"
+                    [appTooltip]="'supplier_terms_late_hint' | translatePipe"
+                  >
+                    <lucide-icon name="alert-triangle" [size]="14"></lucide-icon>
+                    {{ 'supplier_terms_late' | translatePipe }}
+                  </span>
+                }
+                @if (terms.minimumText) {
+                  <span class="so-terms-row so-terms-warn so-terms-min">{{ terms.minimumText }}</span>
+                }
+              </div>
+            }
           }
           <ul class="so-lines">
             @for (line of card.lines; track $index) {

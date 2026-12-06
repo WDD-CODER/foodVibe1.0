@@ -38,7 +38,15 @@ const TEXTS: Record<string, string> = {
   kg: 'ק"ג',
   supplier_orders_copied: 'הועתק – הדבק ב-WhatsApp',
   supplier_orders_invalid_phone: 'מספר לא תקין – הועתק להדבקה',
-  purchase_order_sent_at: 'נשלחה ב-{date}'
+  purchase_order_sent_at: 'נשלחה ב-{date}',
+  supplier_terms_day: 'יום {d}',
+  supplier_terms_next_delivery: 'אספקה הבאה: {when}',
+  supplier_terms_order_by: 'להזמין עד: {when}',
+  supplier_terms_order_by_time: 'להזמין עד: {when} בשעה {time}',
+  supplier_terms_below_min: 'מתחת למינימום הזמנה ({min}) — חסרים {gap} להשלמה',
+  supplier_terms_min_unknown: 'מינימום הזמנה {min} — אי אפשר לבדוק',
+  supplier_terms_summary_next: 'ההזמנה הקרובה לשליחה: {supplier} עד {when}',
+  supplier_terms_summary_late: '{n} ספקים — כבר מאוחר'
 }
 
 describe('SupplierOrdersComponent', () => {
@@ -262,6 +270,59 @@ describe('SupplierOrdersComponent', () => {
     create()
     expect(fixture.debugElement.queryAll(By.css('.so-card')).length).toBe(0)
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('supplier_orders_nothing')
+  })
+
+  describe('supplier terms (plan 847)', () => {
+    const text = (selector: string): string[] =>
+      fixture.debugElement.queryAll(By.css(selector)).map((e) => (e.nativeElement.textContent as string).trim())
+
+    it('warns with the missing amount when the card is below the supplier minimum', () => {
+      suppliers[1] = { ...veg(), minOrderMov: 100000, deliveryDays: [], leadTimeDays: 0 }
+      create()
+      const total = component['orders_']().cards[0].total
+      const gap = component['money'](100000 - total)
+      const warn = text('.so-card:nth-of-type(1) .so-terms-min')
+      expect(warn.length).toBe(1)
+      expect(warn[0]).toContain('מתחת למינימום הזמנה')
+      expect(warn[0]).toContain(gap)
+    })
+
+    it('shows no minimum warning when the card reaches the minimum', () => {
+      suppliers[1] = { ...veg(), minOrderMov: 1, deliveryDays: [], leadTimeDays: 0 }
+      create()
+      expect(text('.so-terms-min')).toEqual([])
+    })
+
+    it('shows no schedule line for a supplier with no terms and none on the no-supplier card', () => {
+      suppliers[1] = { ...veg(), minOrderMov: 0, deliveryDays: [], leadTimeDays: 0 }
+      create()
+      expect(fixture.debugElement.queryAll(By.css('.so-terms')).length).toBe(0)
+      expect(component['cardTerms_']()[1].nextText).toBe('')
+      expect(component['termsSummary_']()).toEqual({ next: '', late: '' })
+    })
+
+    it('shows the next delivery and the order-by date for a far event, and no hint on the no-supplier card', () => {
+      suppliers[1] = { ...veg(), minOrderMov: 0, deliveryDays: [], leadTimeDays: 2 }
+      create()
+      component['now_'].set(new Date(2026, 10, 1, 9, 0))
+      fixture.detectChanges()
+      const rows = text('.so-card:nth-of-type(1) .so-terms-row')
+      expect(rows[0]).toContain('אספקה הבאה')
+      expect(component['cardTerms_']()[0].nextText).toContain('03.11.2026')
+      expect(component['cardTerms_']()[0].orderByText).toContain('17.11.2026')
+      expect(component['cardTerms_']()[1].schedule).toBeNull()
+      expect(component['termsSummary_']().next).toContain('ירקן')
+    })
+
+    it('shows the late chip and counts late suppliers when the event is too close', () => {
+      suppliers[1] = { ...veg(), minOrderMov: 0, deliveryDays: [], leadTimeDays: 5 }
+      create()
+      component['now_'].set(new Date(2026, 10, 18, 9, 0))
+      fixture.detectChanges()
+      expect(text('.so-terms-late').length).toBe(1)
+      expect(component['cardTerms_']()[0].orderByText).toBe('')
+      expect(component['termsSummary_']().late).toContain('1')
+    })
   })
 
   it('emits close on Escape and on a backdrop click', () => {
