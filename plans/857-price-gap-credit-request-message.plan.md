@@ -89,7 +89,7 @@ append the path to the scope block above and retry.
 ## Reuse Check
 
 - `credit-request.util.ts` (pure functions: price gap, line amounts, total, message text, lines from a receipt) — family: helpers — rung: 3 — why: no function builds a complaint to a supplier; it follows `buildOrderMessage` in `supplier-orders.util.ts` and reuses its `unitLabel`, `formatDate` and the engine's `formatMoney`, `formatPct1`, so only the new wording and the gap rules are new. It sits beside its only two callers' shared popup, not in `core/utils`, so no second breadcrumbs file is touched.
-- `app-credit-request-dialog` (the popup) — family: modal-shell — rung: 3 — why: a popup with a read-only message, a checkbox per line and three buttons, built on `app-modal-shell` as the supplier-orders popup is; two screens open it (the import summary and the receiving page), so it is a shared piece; inputs are plain data, so it has no service.
+- `credit-request-dialog.component.ts` (`app-credit-request-dialog`, the popup) — family: modal-shell — rung: 3 — why: a popup with a read-only message, a checkbox per line and three buttons, built on `app-modal-shell` as the supplier-orders popup is; two screens open it (the import summary and the receiving page), so it is a shared piece; inputs are plain data, so it has no service.
 Sending reuses `waLink` (`src/app/core/utils/wa-link.util.ts`) and `toWhatsAppPhone`; copying reuses the `navigator.clipboard` pattern of `app-supplier-orders` (no shared copy helper exists to call; the two lines are repeated, not abstracted, because a third caller does not exist yet).
 No new `.c-*` class: the message box is `.c-input` on a `textarea`, buttons are `.c-btn-primary` and `.c-btn-ghost`, the strip is `.c-glass-panel`.
 
