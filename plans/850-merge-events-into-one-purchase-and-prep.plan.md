@@ -64,6 +64,14 @@ src/app/core/services/breadcrumbs.md
 docs/brain/component-families.md
 docs/brain/inventory.md
 e2e/ui/850-1.spec.ts
+server/test/business-data.test.js
+server/test/cross-business.test.js
+server/test/generic-lineage.test.js
+server/test/menu-design-schema.test.js
+server/test/restaurant-registry.test.js
+src/app/core/guards/pending-changes-routes.spec.ts
+src/app/pages/frontdesk/assistant/assistant-settings.data.spec.ts
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
