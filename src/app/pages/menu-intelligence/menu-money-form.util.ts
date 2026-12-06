@@ -6,7 +6,7 @@ import {
   type FormGroup,
   type ValidationErrors
 } from '@angular/forms'
-import type { LabourLine, MenuEvent } from '@models/menu-event.model'
+import type { CrewMember, LabourLine, MenuEvent } from '@models/menu-event.model'
 
 /** Plan 445: the money part of the menu form (owner-only fields; plan 427 decides who may save them). */
 export interface MoneyFormValue {
@@ -17,7 +17,12 @@ export interface MoneyFormValue {
   safetyMarginPct: number | null
   /** Plan 830: staff by role; the meter edits the whole list */
   labour: LabourLine[]
+  /** Plan 852: the people who work the event; the crew panel edits the whole list */
+  crew: CrewMember[]
 }
+
+/** The money keys of an event the form reads and writes. */
+type MoneyEventFields = Pick<MenuEvent, 'pricePerGuest' | 'extraCosts' | 'targetsOverride' | 'labour' | 'crew'>
 
 export type MoneyForm = FormGroup<{ [K in keyof MoneyFormValue]: FormControl<MoneyFormValue[K]> }>
 
@@ -34,22 +39,45 @@ export function createMoneyGroup(fb: FormBuilder): MoneyForm {
     extraCostNote: fb.control('', Validators.maxLength(200)),
     profitTargetPct: fb.control<number | null>(null, [Validators.min(0), targetTooHigh]),
     safetyMarginPct: fb.control<number | null>(null, [Validators.min(0), targetTooHigh]),
-    labour: fb.control<LabourLine[]>([])
+    labour: fb.control<LabourLine[]>([]),
+    crew: fb.control<CrewMember[]>([])
   }) as MoneyForm
 }
 
 /** The form values of a stored event (missing fields stay empty). */
-export function moneyFormFromEvent(
-  event: Pick<MenuEvent, 'pricePerGuest' | 'extraCosts' | 'targetsOverride' | 'labour'>
-): MoneyFormValue {
+export function moneyFormFromEvent(event: MoneyEventFields): MoneyFormValue {
   return {
     pricePerGuest: event.pricePerGuest ?? null,
     extraCostAmount: event.extraCosts?.amount ?? null,
     extraCostNote: event.extraCosts?.note ?? '',
     profitTargetPct: event.targetsOverride?.profitTargetPct ?? null,
     safetyMarginPct: event.targetsOverride?.safetyMarginPct ?? null,
-    labour: event.labour ?? []
+    labour: event.labour ?? [],
+    crew: event.crew ?? []
   }
+}
+
+/**
+ * Plan 852: the crew rows to store. A row without a name is dropped; an empty phone, note or role is left out
+ * a call time of '' stays, so a cleared time clears the stored one (an update merges).
+ */
+function crewToStore(crew: readonly CrewMember[]): CrewMember[] {
+  return crew
+    .map((member) => ({
+      member,
+      name: (member.name ?? '').trim(),
+      phone: (member.phone ?? '').trim(),
+      note: (member.note ?? '').trim()
+    }))
+    .filter(({ name }) => name !== '')
+    .map(({ member, name, phone, note }) => ({
+      id: member.id,
+      name,
+      ...(member.roleKey && { roleKey: member.roleKey, roleName: (member.roleName ?? '').trim() }),
+      ...(phone && { phone }),
+      ...(member.callTime !== undefined && { callTime: member.callTime }),
+      ...(note && { note })
+    }))
 }
 
 function filled(value: unknown): value is number {
@@ -57,9 +85,7 @@ function filled(value: unknown): value is number {
 }
 
 /** The event fields of the form; an empty input leaves its key out (an empty price is not 0). */
-export function moneyFieldsFromForm(
-  raw: Partial<MoneyFormValue> | null | undefined
-): Pick<MenuEvent, 'pricePerGuest' | 'extraCosts' | 'targetsOverride' | 'labour'> {
+export function moneyFieldsFromForm(raw: Partial<MoneyFormValue> | null | undefined): MoneyEventFields {
   const form = raw ?? {}
   const note = (form.extraCostNote ?? '').trim()
   const hasExtra = filled(form.extraCostAmount) || note !== ''
@@ -78,6 +104,8 @@ export function moneyFieldsFromForm(
     }))
   return {
     labour,
+    // Plan 852: always present too, for the same reason
+    crew: crewToStore(form.crew ?? []),
     ...(filled(form.pricePerGuest) && { pricePerGuest: Number(form.pricePerGuest) }),
     ...(hasExtra && {
       extraCosts: { amount: filled(form.extraCostAmount) ? Number(form.extraCostAmount) : 0, ...(note && { note }) }

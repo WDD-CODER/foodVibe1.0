@@ -73,6 +73,7 @@ import { EventNotesLogComponent } from './components/event-notes-log/event-notes
 import { EventLogisticsPanelComponent } from './components/event-logistics-panel/event-logistics-panel.component'
 import { EventTimelinePanelComponent } from './components/event-timeline-panel/event-timeline-panel.component'
 import { EventDietaryPanelComponent } from './components/event-dietary-panel/event-dietary-panel.component'
+import { EventCrewPanelComponent } from './components/event-crew-panel/event-crew-panel.component'
 import { PermissionService } from '@services/permission.service'
 import { UserService } from '@services/user.service'
 import { MenuExportSheetComponent } from './components/menu-export-sheet/menu-export-sheet.component'
@@ -162,6 +163,7 @@ const DESIGN_IMAGE_PREFIX = 'https://res.cloudinary.com/'
     EventLogisticsPanelComponent,
     EventTimelinePanelComponent,
     EventDietaryPanelComponent,
+    EventCrewPanelComponent,
     MenuDesignSwitcherComponent,
     TextareaAutoGrowDirective
   ],
@@ -222,6 +224,10 @@ export class MenuIntelligencePage implements AfterViewInit, OnInit, OnDestroy {
       this.permission_.can('edit', { type: 'menuEvents', doc: event })
     )
   })
+  /** Plan 852: the crew roster is a money field — only the owner sees and edits it (a staff member never does). */
+  protected readonly crewShown_ = computed(
+    () => !this.permission_.isStaff_() && this.permission_.can('editMoney', { type: 'menuEvents' })
+  )
   protected readonly ALL_DISH_FIELDS = ALL_DISH_FIELDS
   protected readonly recipes_ = this.kitchenState.recipes_
   protected readonly products_ = this.kitchenState.products_

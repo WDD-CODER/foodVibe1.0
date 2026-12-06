@@ -19,6 +19,8 @@ export const MONEY_FIELDS: Record<string, readonly string[]> = {
     'closing.purchases[].amount',
     'supplierMoves',
     'siteLogistics.returns[].lossCost',
+    // Plan 852: the event's crew roster (names, phones); owner-only like the labour lines
+    'crew',
   ],
   recipes: ['ingredients[].supplierId'],
   dishes: ['ingredients[].supplierId'],

@@ -65,6 +65,13 @@ describe('event-copy.util', () => {
     expect(copy['createdFromTemplateId']).toBe('e1')
   })
 
+  it('a copy and a template never carry the crew (plan 852)', () => {
+    const withCrew = { ...SOURCE, crew: [{ id: 'm1', name: 'דני', phone: '0501234567' }] } as MenuEvent
+    expect(OCCURRENCE_FIELDS).toContain('crew')
+    expect(buildEventCopy(withCrew, 'same', 'עותק').crew).toBeUndefined()
+    expect((buildTemplateFromEvent(withCrew, 'T') as unknown as Record<string, unknown>)['crew']).toBeUndefined()
+  })
+
   it('the client follows the choice', () => {
     expect(buildEventCopy(SOURCE, 'same', 'עותק').clientId).toBe('c1')
     expect(buildEventCopy(SOURCE, 'same', 'עותק').clientName).toBe('דנה')
