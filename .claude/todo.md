@@ -886,3 +886,10 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] 876-3: Create a demo owner and a demo staff user with their own demo business — passwords from env vars — server/scripts/seed-pilot-demo.js, server/test/seed-pilot-demo.test.js, package.json
 - [ ] 876-4: Add a folder of different demo files to try on the import page — docs/demo-files/**, scripts/test/demo-files.test.mjs
 - [ ] 876-5: Write down which demo item each card uses — docs/agent/ui-specs.md, server/breadcrumbs.md
+
+- [ ] 877-1: Save every price change the import preview shows, and keep rows that need review out — import-file.util, product-import service, file-import page — src/app/core/utils/import-file.util.ts, src/app/core/services/product-import.service.ts
+- [ ] 877-2: Make the downloaded price list re-import as unchanged — one row per product and supplier — src/app/core/utils/import-file.util.ts
+- [ ] 877-3: Stop the live prep sheet saying the event changed right after it was saved — prep-sheets component, prep-day page, prep-sheet service — src/app/pages/menu-intelligence/components/prep-sheets/**, src/app/pages/prep-day/**
+- [ ] 877-4: Let a product's edit page open from its own address — src/app/app.routes.ts, src/app/pages/inventory/**
+- [ ] 877-5: Add the missing demo cases — an event with no equipment and an invoice without VAT — server/scripts/lib/demo-pilot-data.js
+- [ ] 877-6: Make the equipment-return UI test click the right save button — e2e/ui/853-1.spec.ts
