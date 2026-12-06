@@ -36,7 +36,7 @@ Facts found in the code (`origin/orch/pilot-1b`, plus what plan 845 adds):
 
 ## Execution Mode
 - Parallel: yes — shares the supplier-orders component and append-only files with sibling plans.
-- Concurrent plans: 845 (purchase orders) and 846 / 848 if they touch `supplier-orders.component.*`; this plan edits the component files and adds new util files only, and does not edit `supplier-orders.util.ts`. Append-only: `public/assets/data/dictionary.json`, `docs/brain/component-families.md`, `docs/brain/inventory.md`.
+- Concurrent plans: 850, 852 (same relaunch). 845 (purchase orders) and 846 / 848 if they touch `supplier-orders.component.*`; this plan edits the component files and adds new util files only, and does not edit `supplier-orders.util.ts`. Append-only: `public/assets/data/dictionary.json`, `docs/brain/component-families.md`, `docs/brain/inventory.md`.
 - Isolated DB: no
 
 ## Read-Write Scope

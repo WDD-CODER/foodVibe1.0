@@ -34,7 +34,7 @@ This plan adds a "צוות באירוע" crew list to the event editor: one row 
 
 ## Execution Mode
 - Parallel: yes — shares `menu-event.schema.ts`, `menu-event.model.ts`, `menu-money-form.util.ts`, `menu-intelligence.page.ts/.html` and `dictionary.json` with plans 830, 833 (built before this one) and with sibling wave-2 plans that add an event field (additive edits only).
-- Concurrent plans: sibling wave-2 plans 843–854 that touch the event editor.
+- Concurrent plans: 847, 850 (same relaunch). sibling wave-2 plans 843–854 that touch the event editor.
 - Isolated DB: no
 
 ## Read-Write Scope

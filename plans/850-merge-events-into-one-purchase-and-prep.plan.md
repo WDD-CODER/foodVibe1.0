@@ -32,7 +32,7 @@ A caterer rarely cooks for one event at a time. A weekend with three events, or 
 
 ## Execution Mode
 - Parallel: yes — shares `menu-library-list.component.html`, `dictionary.json`, `app.routes.ts`, `app.config.ts` and the breadcrumbs files with sibling plans (additive edits only)
-- Concurrent plans: 845 (saved purchase orders) and 848 (saved prep sheets) must be built first; 843–854 add keys and routes to the same append-only files; open plans 824 and 826 edit `menu-library-list/**`
+- Concurrent plans: 847, 852 (same relaunch). 845 (saved purchase orders) and 848 (saved prep sheets) must be built first; 843–854 add keys and routes to the same append-only files; open plans 824 and 826 edit `menu-library-list/**`
 - Isolated DB: no
 
 ## Read-Write Scope
