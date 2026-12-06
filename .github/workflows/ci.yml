@@ -1,4 +1,4 @@
-﻿name: ci
+name: ci
 
 on:
   pull_request:
@@ -143,7 +143,7 @@ jobs:
           node-version: '22'
           cache: pnpm
       - name: Cache Angular build
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: .angular/cache
           key: angular-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
@@ -166,7 +166,7 @@ jobs:
           node-version: '22'
           cache: pnpm
       - name: Cache Angular build
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: .angular/cache
           key: angular-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
