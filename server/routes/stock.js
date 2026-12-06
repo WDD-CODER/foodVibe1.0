@@ -15,6 +15,7 @@ const { actorOf } = require('../utils/actor')
 const { newId } = require('../utils/id')
 const { loadUnitRates } = require('../utils/unit-rates')
 const { LIVE } = require('../jobs/purge-deleted')
+const { onHandRows, recordMovements, listMovements, adjustmentsForCount } = require('../utils/stock-ledger')
 const { confirmAiDraft } = require('../services/ai-drafts')
 const { stockKeptRatio } = require('../utils/stock-extract')
 const { toBase } = require('../generated/schemas/units/to-base')
@@ -155,9 +156,18 @@ router.post('/counts/:id/finalize', verifyToken, async (req, res) => {
     const set = { status: 'final', finalAt: now, finalBy: actorOf(req).userId, lines: converted.lines, updatedAt: now }
     const check = checkStoredDoc(TYPE, { ...current, ...set })
     if (!check.ok) return res.status(400).json({ error: 'Validation failed', issues: check.issues })
+    // Plan 861: what the ledger expected just before this count (read before the count is final).
+    let expectedRows = null
+    try { expectedRows = await onHandRows(req) } catch { expectedRows = null }
     const result = await db().collection(TYPE).findOneAndUpdate(
       { ...scopeOf(req), status: 'draft' }, { $set: set }, { returnDocument: 'after' })
     if (!result) return res.status(409).json({ error: 'COUNT_FINAL' })
+    try {
+      if (!expectedRows) throw new Error('expected stock not read')
+      await recordMovements(req, adjustmentsForCount(current, converted.lines, expectedRows))
+    } catch (err) {
+      req.log.error({ err, event: 'stock.adjustment_failed' })
+    }
     // Plan 637: each pending draft is scored against its own suggested lines. A failure never fails the finalise.
     const saved = { lines: converted.lines.map(l => ({ productId: l.productId, quantity: l.quantity, unit: l.unit })) }
     for (const draftId of current.draftIds ?? []) {
@@ -202,16 +212,29 @@ router.get('/counts', verifyToken, async (req, res) => {
 router.get('/on-hand', verifyToken, async (req, res) => {
   try {
     if (!assertCan(req, res, 'create', { type: TYPE })) return
-    const rows = await db().collection(TYPE).aggregate([
-      { $match: { ...scopeFilter(req), ...LIVE, status: 'final' } },
-      { $sort: { countedAt: -1, finalAt: -1 } },
-      { $unwind: '$lines' },
-      { $group: { _id: '$lines.productId', baseQuantity: { $first: '$lines.baseQuantity' }, countedAt: { $first: '$countedAt' } } },
-      { $sort: { _id: 1 } },
-    ]).toArray()
-    res.json(rows.map(r => ({ productId: r._id, baseQuantity: r.baseQuantity, countedAt: r.countedAt })))
+    res.json(await onHandRows(req))
   } catch (err) {
     fail(req, res, 'on_hand', err)
+  }
+})
+
+// GET /api/v1/stock/movements?productId=&limit=  (plan 861: newest first)
+router.get('/movements', verifyToken, async (req, res) => {
+  try {
+    if (!assertCan(req, res, 'create', { type: TYPE })) return
+    const { productId, limit } = req.query
+    if (productId !== undefined && (typeof productId !== 'string' || productId.length < 1 || productId.length > 64)) {
+      return res.status(400).json({ error: 'BAD_QUERY' })
+    }
+    let n = 50
+    if (limit !== undefined) {
+      if (typeof limit !== 'string' || !/^\d+$/.test(limit)) return res.status(400).json({ error: 'BAD_QUERY' })
+      n = Number(limit)
+      if (n < 1 || n > 200) return res.status(400).json({ error: 'BAD_QUERY' })
+    }
+    res.json(await listMovements(req, { productId, limit: n }))
+  } catch (err) {
+    fail(req, res, 'movements', err)
   }
 })
 
