@@ -1,0 +1,251 @@
+<div class="sales-import c-stack" dir="rtl">
+  <app-page-header titleKey="sales_import_title" backLink="/restaurant-menu/sales" />
+
+  @if (!allowed_()) {
+    <app-empty-state messageKey="no_permission" icon="lock" data-testid="sales-import-forbidden" />
+  } @else {
+    @if (savedDays_() !== null) {
+      <section class="sales-import__panel c-glass-panel c-stack" role="status" data-testid="sales-import-summary">
+        <p>{{ savedText_() }}</p>
+        <a class="c-btn-ghost" routerLink="/restaurant-menu/sales" data-testid="sales-import-back-link">
+          {{ 'back' | translatePipe }}
+        </a>
+      </section>
+    }
+
+    <section class="sales-import__panel c-glass-panel c-stack">
+      <h2 class="sales-import__title">{{ 'sales_import_panel_file' | translatePipe }}</h2>
+      <div class="c-cluster">
+        <input
+          #fileInput
+          type="file"
+          hidden
+          accept=".csv,.txt,.tsv,.xlsx"
+          data-testid="sales-import-input"
+          (change)="onFileChosen($event)"
+        />
+        <button
+          type="button"
+          class="c-btn-primary"
+          data-testid="sales-import-choose"
+          [attr.disabled]="isReading_() || isSaving_() ? '' : null"
+          (click)="fileInput.click()"
+        >
+          <lucide-icon name="upload" [size]="16" />
+          {{ 'sales_import_choose' | translatePipe }}
+        </button>
+      </div>
+
+      @if (isReading_()) {
+        <app-loader />
+      } @else if (readErrorKey_()) {
+        <app-empty-state
+          [messageKey]="readErrorKey_()!"
+          icon="alert-triangle"
+          ctaLabelKey="retry"
+          (ctaClick)="retryRead()"
+          data-testid="sales-import-read-error"
+        />
+      } @else if (!table_()) {
+        <app-empty-state messageKey="sales_import_empty" icon="file-text" data-testid="sales-import-empty" />
+      } @else if (table_()!.rows.length === 0) {
+        <app-empty-state messageKey="sales_import_no_rows" icon="file-text" data-testid="sales-import-no-rows" />
+      }
+    </section>
+
+    @if (table_(); as table) {
+      @if (table.rows.length > 0) {
+        <section class="sales-import__panel c-glass-panel" data-testid="sales-import-columns">
+          <fieldset class="sales-import__fieldset c-stack" [attr.disabled]="isSaving_() ? '' : null">
+            <legend class="sales-import__title">{{ 'sales_import_panel_columns' | translatePipe }}</legend>
+            <div class="sales-import__columns">
+              @for (field of fields; track field.key) {
+                <app-form-field [label]="field.labelKey" [forId]="'sales-import-col-' + field.key">
+                  <span class="sales-import__sample" tabindex="0" [appTooltip]="sampleHint_(field.key)">
+                    <lucide-icon name="info" [size]="14" />
+                  </span>
+                  <app-custom-select
+                    [ngModel]="'' + mapping_()[field.key]"
+                    (ngModelChange)="setMapping(field.key, $event)"
+                    [options]="columnOptions_()"
+                    [translateLabels]="false"
+                    [compact]="true"
+                    [attr.data-testid]="'sales-import-col-' + field.key"
+                  />
+                </app-form-field>
+              }
+            </div>
+            @if (missingKey_(); as missing) {
+              <p class="c-note" role="alert" data-testid="sales-import-missing">{{ missing | translatePipe }}</p>
+            }
+          </fieldset>
+        </section>
+
+        <section class="sales-import__panel c-glass-panel c-stack" data-testid="sales-import-link">
+          <h2 class="sales-import__title">{{ 'sales_import_panel_link' | translatePipe }}</h2>
+          @if (loadFailed_()) {
+            <app-empty-state
+              messageKey="load_failed"
+              icon="alert-triangle"
+              ctaLabelKey="retry"
+              (ctaClick)="retryLoad()"
+              data-testid="sales-import-load-failed"
+            />
+          } @else if (linkRows_().length === 0) {
+            <p class="c-note" data-testid="sales-import-all-linked">{{ 'sales_import_all_linked' | translatePipe }}</p>
+          } @else {
+            <p class="c-note">{{ 'sales_import_unlinked' | translatePipe }}: {{ unlinkedCount_() }}</p>
+            @for (row of linkRows_(); track row.key) {
+              @if (draftOf_(row.key); as draft) {
+                <div class="sales-import__link" data-testid="sales-import-link-row">
+                  <div class="sales-import__name">
+                    <strong>{{ row.name }}</strong>
+                    <span class="c-note">{{ row.lines }} · {{ row.units }}</span>
+                  </div>
+                  @if (draft.skip) {
+                    <span class="c-chip c-chip--amber">{{ 'sales_import_skipped' | translatePipe }}</span>
+                    <button type="button" class="c-btn-ghost" (click)="undoSkip(row.key)">
+                      {{ 'sales_import_undo_skip' | translatePipe }}
+                    </button>
+                  } @else {
+                    <app-custom-select
+                      class="sales-import__dish"
+                      [ngModel]="draft.dishId"
+                      (ngModelChange)="setDish(row.key, $event)"
+                      [options]="dishOptions_()"
+                      [translateLabels]="false"
+                      [typeToFilter]="true"
+                      [attr.data-testid]="'sales-import-dish-' + $index"
+                    />
+                    <input
+                      class="c-input sales-import__factor"
+                      type="text"
+                      inputmode="decimal"
+                      dir="ltr"
+                      [attr.aria-label]="'sales_import_factor' | translatePipe"
+                      [appTooltip]="'sales_import_factor_hint' | translatePipe"
+                      [class.c-input--invalid]="!factorValid_(row.key)"
+                      [ngModel]="draft.factor"
+                      (ngModelChange)="setFactor(row.key, $event)"
+                      (blur)="factorDone(row.key)"
+                      [attr.data-testid]="'sales-import-factor-' + $index"
+                    />
+                    @if (draft.confirmed) {
+                      <span class="c-chip c-chip--teal">
+                        <lucide-icon name="check" [size]="14" />
+                      </span>
+                    } @else {
+                      <button
+                        type="button"
+                        class="c-btn-primary"
+                        [attr.data-testid]="'sales-import-confirm-' + $index"
+                        [appDisabledWhy]="canConfirm_(row.key) ? null : ('sales_import_why_confirm' | translatePipe)"
+                        (click)="confirm(row.key)"
+                      >
+                        {{ 'sales_import_confirm_link' | translatePipe }}
+                      </button>
+                      <button
+                        type="button"
+                        class="c-btn-ghost"
+                        [attr.data-testid]="'sales-import-skip-' + $index"
+                        (click)="skip(row.key)"
+                      >
+                        {{ 'sales_import_skip_item' | translatePipe }}
+                      </button>
+                    }
+                  }
+                  @if (draft.failed) {
+                    <p class="c-note" role="alert" data-testid="sales-import-alias-failed">
+                      {{ 'sales_import_alias_failed' | translatePipe }}
+                    </p>
+                  }
+                </div>
+              }
+            }
+          }
+        </section>
+      }
+    }
+
+    <section class="sales-import__panel c-glass-panel c-stack" data-testid="sales-import-preview">
+      <h2 class="sales-import__title">{{ 'sales_import_panel_preview' | translatePipe }}</h2>
+      @if (isSaving_()) {
+        <app-loader />
+      } @else if (table_() && table_()!.rows.length > 0 && !missingKey_()) {
+        <p class="sales-import__found" data-testid="sales-import-found">{{ foundText_() }}</p>
+        <p data-testid="sales-import-counts">{{ countsText_() }}</p>
+        @if (tooMany_()) {
+          <p class="c-note" role="alert">{{ 'sales_import_too_many' | translatePipe }}</p>
+        }
+        @if (shownProblems_().length > 0) {
+          <ul class="sales-import__problems" data-testid="sales-import-problems">
+            @for (line of shownProblems_(); track line.row) {
+              <li class="c-note">#{{ line.row }} · {{ reasonsText_(line) }}</li>
+            }
+          </ul>
+        }
+        @if (saveFailedAfter_() !== null) {
+          <div class="c-cluster" role="alert" data-testid="sales-import-failed">
+            <lucide-icon name="alert-triangle" [size]="16" />
+            <span>{{ failedText_() }}</span>
+            <button type="button" class="c-btn-ghost" (click)="save()">{{ 'retry' | translatePipe }}</button>
+          </div>
+        }
+        <div class="sales-import__table-wrap">
+          <table class="c-table c-table--compact">
+            <thead>
+              <tr>
+                <th scope="col">{{ 'sales_import_field_date' | translatePipe }}</th>
+                @for (dish of shownDishes_(); track dish.id) {
+                  <th scope="col">{{ dish.name }}</th>
+                }
+                @if (restDishes_() > 0) {
+                  <th scope="col">+{{ restDishes_() }}</th>
+                }
+                <th scope="col"></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (day of previewDays_(); track day.date) {
+                <tr data-testid="sales-import-day">
+                  <td dir="ltr">{{ day.date }}</td>
+                  @for (cell of day.cells; track $index) {
+                    <td>{{ cell }}</td>
+                  }
+                  @if (restDishes_() > 0) {
+                    <td>{{ day.rest }}</td>
+                  }
+                  <td>
+                    <span
+                      class="c-chip"
+                      [class.c-chip--teal]="day.chip === 'new'"
+                      [class.c-chip--amber]="day.chip === 'changed' || day.chip === 'closed'"
+                      data-testid="sales-import-chip"
+                    >
+                      {{ chipKey_(day.chip) | translatePipe }}
+                    </span>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        @if (moreDays_() > 0) {
+          <p class="c-note">{{ moreDaysText_() }}</p>
+        }
+      }
+      <div class="c-cluster">
+        <button
+          type="button"
+          class="c-btn-primary"
+          data-testid="sales-import-save"
+          [attr.disabled]="isSaving_() ? '' : null"
+          [appDisabledWhy]="saveWhy_() ? (saveWhy_()! | translatePipe) : null"
+          (click)="save()"
+        >
+          {{ 'sales_import_save' | translatePipe }}
+        </button>
+      </div>
+    </section>
+  }
+</div>

@@ -1,0 +1,90 @@
+@use '../../../../core/styles/breakpoints' as *;
+
+@layer components.sales-import {
+  :host {
+    display: block;
+  }
+
+  /* the layout itself comes from .c-stack / .c-cluster; only the page padding and the column grid are local */
+  .sales-import {
+    --stack-gap: var(--space-4);
+
+    /* clears the fixed round add button so it never covers the save button */
+    padding-block: var(--space-4) calc(4.25rem + var(--space-4));
+    padding-inline: var(--space-4);
+  }
+
+  .sales-import__panel {
+    --stack-gap: var(--space-3);
+
+    padding: var(--space-4) var(--space-5);
+  }
+
+  .sales-import__title {
+    margin: 0;
+    padding: 0;
+    font-size: var(--fs-md);
+    font-weight: 600;
+  }
+
+  .sales-import__columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
+    gap: var(--space-3) var(--space-4);
+  }
+
+  .sales-import__fieldset {
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .sales-import__sample {
+    display: inline-flex;
+    color: var(--color-text-muted);
+  }
+
+  .sales-import__link {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-3);
+    align-items: center;
+  }
+
+  .sales-import__name {
+    display: flex;
+    flex: 1 1 12rem;
+    flex-direction: column;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .sales-import__dish {
+    flex: 1 1 14rem;
+    min-inline-size: 0;
+  }
+
+  .sales-import__factor {
+    inline-size: 5rem;
+  }
+
+  .sales-import__problems {
+    margin: 0;
+    padding-inline-start: var(--space-4);
+  }
+
+  .sales-import__table-wrap {
+    overflow-x: auto;
+  }
+
+  .sales-import__found {
+    font-weight: 600;
+  }
+
+  @media (max-width: $break-phone-max) {
+    .sales-import__panel {
+      padding-inline: var(--space-3);
+    }
+  }
+}
