@@ -26,7 +26,6 @@
       type="button"
       class="c-btn-ghost c-btn-ghost--sm"
       data-testid="pd-send-now"
-      [disabled]="sending_()"
       [appDisabledWhy]="pending_() === 0 ? ('offline_nothing_pending' | translatePipe) : null"
       (click)="sendNow()"
     >
