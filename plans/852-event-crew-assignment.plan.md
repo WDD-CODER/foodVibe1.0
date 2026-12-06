@@ -61,6 +61,8 @@ docs/brain/inventory.md
 server/test/event-crew.test.js
 public/assets/data/dictionary.json
 e2e/ui/852-1.spec.ts
+src/app/core/utils/event-copy.util.ts
+src/app/core/utils/event-copy.util.spec.ts
 ```
 
 ## Read Scope
