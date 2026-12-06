@@ -4450,6 +4450,15 @@
     "receiving_bad_number": "יש להקליד מספר תקין בכל שורה",
     "receiving_order_not_found": "ההזמנה לא נמצאה",
     "receiving_status_partial": "התקבלה חלקית",
-    "receiving_status_received": "התקבלה"
+    "receiving_status_received": "התקבלה",
+    "offline_unsent": "עוד לא נשלח",
+    "offline_unsent_hint": "הסימון נשמר בטלפון ויישלח כשיחזור הקשר",
+    "offline_pending": "{n} שינויים ממתינים לשליחה",
+    "offline_send_now": "שליחה עכשיו",
+    "offline_still_offline": "עדיין אין קליטה. השינויים נשמרו בטלפון.",
+    "offline_cached": "מוצג מהשמירה האחרונה · {time}",
+    "offline_nothing_pending": "אין שינויים ממתינים",
+    "offline_delete_needs_signal": "המחיקה אפשרית רק כשיש קליטה",
+    "offline_finalize_blocked": "יש שינויים שעוד לא נשלחו — המתינו לקליטה"
   }
 }

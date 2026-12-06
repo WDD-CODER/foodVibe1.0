@@ -1,4 +1,6 @@
-import { TestBed, fakeAsync, tick } from '@angular/core/testing'
+import { signal } from '@angular/core'
+import { TestBed, discardPeriodicTasks, fakeAsync, tick } from '@angular/core/testing'
+import { UserService } from './user.service'
 import { provideHttpClient } from '@angular/common/http'
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing'
 import { PrepSheetService, linesFromGroups } from './prep-sheet.service'
@@ -35,8 +37,14 @@ describe('PrepSheetService', () => {
 
   beforeEach(() => {
     logging = jasmine.createSpyObj('LoggingService', ['error', 'warn', 'info', 'debug'])
+    localStorage.clear()
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting(), { provide: LoggingService, useValue: logging }]
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: LoggingService, useValue: logging },
+        { provide: UserService, useValue: { user_: signal({ _id: 'u1' }) } }
+      ]
     })
     service = TestBed.inject(PrepSheetService)
     http = TestBed.inject(HttpTestingController)
@@ -119,6 +127,85 @@ describe('PrepSheetService', () => {
     expect(ok).toBeFalse()
     expect(service.sheets_()[0].lines[1].done).toEqual({ by: 'u1', byName: 'Dana', at: 5 })
   }))
+
+  describe('without signal', () => {
+    const netFail = (req: { error(e: ProgressEvent): void }): void => req.error(new ProgressEvent('error'))
+
+    it('a status 0 tick is queued and kept on the screen', fakeAsync(
+      () => {
+        service.sheets_.set([sheet()])
+        let ok: boolean | undefined
+        void service.tick('s1', 'a|kg|hot', true).then((r) => (ok = r))
+        netFail(http.expectOne((r) => r.url.endsWith('/s1/lines/done')))
+        tick()
+        expect(ok).toBeTrue()
+        expect(service.sheets_()[0].lines[0].done).toBeDefined()
+        expect(service.unsentKeys_().has('s1|a|kg|hot')).toBeTrue()
+        expect(service.hasUnsent()).toBeTrue()
+        discardPeriodicTasks()
+      },
+      { flush: false }
+    ))
+
+    it('a 4xx tick is rolled back and not queued', fakeAsync(() => {
+      service.sheets_.set([sheet()])
+      let ok: boolean | undefined
+      void service.tick('s1', 'a|kg|hot', true).then((r) => (ok = r))
+      http.expectOne((r) => r.url.endsWith('/s1/lines/done')).flush({}, { status: 403, statusText: 'x' })
+      tick()
+      expect(ok).toBeFalse()
+      expect(service.sheets_()[0].lines[0].done).toBeUndefined()
+      expect(service.hasUnsent()).toBeFalse()
+    }))
+
+    it('the queued tick is sent with its own time', fakeAsync(
+      () => {
+        service.sheets_.set([sheet()])
+        const before = Date.now()
+        void service.tick('s1', 'a|kg|hot', true)
+        netFail(http.expectOne((r) => r.url.endsWith('/s1/lines/done')))
+        tick()
+        void service.sendNow()
+        const req = http.expectOne((r) => r.url.endsWith('/s1/lines/done'))
+        expect(req.request.body.key).toBe('a|kg|hot')
+        expect(req.request.body.done).toBeTrue()
+        expect(req.request.body.at).toBeGreaterThanOrEqual(before)
+        req.flush({ key: 'a|kg|hot', done: { by: 'u2', byName: 'Avi', at: req.request.body.at } })
+        tick()
+        expect(service.hasUnsent()).toBeFalse()
+        expect(service.sheets_()[0].lines[0].done?.byName).toBe('Avi')
+        discardPeriodicTasks()
+      },
+      { flush: false }
+    ))
+
+    it('a failed read answers the last saved copy with its time, ticks laid over it', fakeAsync(
+      () => {
+        void service.load('2026-12-05', '2026-12-05')
+        http.expectOne((r) => r.method === 'GET').flush({ sheets: [sheet()] })
+        tick()
+        expect(service.cachedAt_()).toBeNull()
+        void service.tick('s1', 'a|kg|hot', true)
+        netFail(http.expectOne((r) => r.url.endsWith('/s1/lines/done')))
+        tick()
+        let ok: boolean | undefined
+        void service.load('2026-12-05', '2026-12-05').then((r) => (ok = r))
+        netFail(http.expectOne((r) => r.method === 'GET'))
+        tick()
+        expect(ok).toBeTrue()
+        expect(service.cachedAt_()).not.toBeNull()
+        expect(service.loadFailed_()).toBeFalse()
+        expect(service.sheets_()[0].lines[0].done).toBeDefined()
+        void service.load('2026-12-06', '2026-12-06').then((r) => (ok = r))
+        netFail(http.expectOne((r) => r.method === 'GET'))
+        tick()
+        expect(ok).toBeFalse()
+        expect(service.loadFailed_()).toBeTrue()
+        discardPeriodicTasks()
+      },
+      { flush: false }
+    ))
+  })
 })
 
 describe('linesFromGroups', () => {

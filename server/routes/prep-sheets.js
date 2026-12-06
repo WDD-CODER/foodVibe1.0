@@ -27,6 +27,8 @@ const {
 
 const TYPE = 'prepSheets'
 const ID_MAX = 80
+const TICK_SLACK_MS = 60 * 1000
+const TICK_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000
 const router = Router()
 
 router.use(verifyToken, requireModule('events'))
@@ -194,13 +196,22 @@ router.put('/event/:eventId', dataWriteLimiter, async (req, res) => {
 router.put('/:id/lines/done', dataWriteLimiter, async (req, res) => {
   const id = idOf(req.params.id)
   if (!id) return res.status(404).json({ error: 'LINE_NOT_FOUND' })
-  const parsed = prepSheetTickInputSchema.safeParse(req.body)
+  // Plan 869: an optional `at` (the real time of a tick made offline) is split off and checked here; the rest of the
+  // body still goes through the shared strict schema.
+  const plain = req.body && typeof req.body === 'object' && !Array.isArray(req.body)
+  const { at: rawAt, ...rest } = plain ? req.body : {}
+  if (rawAt !== undefined && !Number.isSafeInteger(rawAt)) {
+    req.log.info({ event: 'prepSheets.tick.failed', reason: 'validation' })
+    return res.status(400).json({ error: 'Validation failed', issues: [{ path: 'at', code: 'invalid_type', message: 'at must be an integer' }] })
+  }
+  const parsed = prepSheetTickInputSchema.safeParse(plain ? rest : req.body)
   if (!parsed.success) return invalid(req, res, 'prepSheets.tick.failed', parsed)
   const { key, done } = parsed.data
   try {
     const actor = actorOf(req)
     const now = Date.now()
-    const stamp = done ? { by: actor.userId, byName: actor.name.slice(0, 120), at: now } : null
+    const at = rawAt !== undefined && rawAt <= now + TICK_SLACK_MS && rawAt >= now - TICK_MAX_AGE_MS ? rawAt : now
+    const stamp = done ? { by: actor.userId, byName: actor.name.slice(0, 120), at } : null
     const change = stamp
       ? { $set: { 'lines.$.done': stamp, updatedAt: now } }
       : { $unset: { 'lines.$.done': '' }, $set: { updatedAt: now } }
