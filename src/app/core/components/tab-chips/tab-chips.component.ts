@@ -52,6 +52,7 @@ const GROUP_BY_PATH_PREFIX: ReadonlyArray<[string, TabGroup]> = [
   ['/menu-intelligence', 'menus'],
   ['/prep-sheets', 'menus'],
   ['/restaurant-menu', 'restaurant'],
+  ['/daily-prep', 'restaurant'],
   ['/requests', 'frontdesk'],
   ['/bookings', 'frontdesk'],
   ['/inbox', 'frontdesk'],
@@ -125,6 +126,13 @@ const CHIPS_BY_GROUP: Readonly<Record<TabGroup, readonly TabChip[]>> = {
       labelKey: 'dish_sales',
       icon: 'calendar-days',
       path: '/restaurant-menu/sales',
+      modules: ['dish_analysis']
+    },
+    {
+      id: 'daily-prep',
+      labelKey: 'daily_prep_chip',
+      icon: 'list-checks',
+      path: '/daily-prep',
       modules: ['dish_analysis']
     }
   ],

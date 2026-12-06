@@ -1,0 +1,145 @@
+<section class="c-page" dir="rtl">
+  <app-page-header titleKey="daily_prep_title" />
+
+  <div class="c-chip-group" role="tablist">
+    @for (d of days; track d.day) {
+    <button
+      type="button"
+      role="tab"
+      class="c-chip c-chip--tab"
+      [attr.data-testid]="'dp-day-' + d.day"
+      [class.active]="day_() === d.day"
+      [attr.aria-selected]="day_() === d.day"
+      (click)="pickDay(d.day)"
+    >
+      {{ d.labelKey | translatePipe }}
+    </button>
+    }
+  </div>
+
+  @if (loadFailed_()) {
+  <app-empty-state
+    messageKey="daily_prep_load_failed"
+    icon="alert-triangle"
+    ctaLabelKey="daily_prep_retry"
+    (ctaClick)="retry()"
+  />
+  } @else if (loading_()) {
+  <app-loader />
+  } @else if (!sheet_()) {
+  <app-empty-state messageKey="daily_prep_empty" icon="list-checks" />
+  <div class="c-form-actions">
+    <button
+      type="button"
+      class="c-btn-primary"
+      data-testid="dp-create"
+      [appDisabledWhy]="noParWhy_()"
+      (click)="createOrRefresh()"
+    >
+      {{ 'daily_prep_create' | translatePipe }}
+    </button>
+  </div>
+  } @else {
+  <div class="c-chip-group" role="tablist">
+    @for (chip of stations_(); track chip.key) {
+    <button
+      type="button"
+      role="tab"
+      class="c-chip c-chip--tab"
+      data-testid="dp-station"
+      [class.active]="isActiveStation(chip)"
+      [attr.aria-selected]="isActiveStation(chip)"
+      (click)="pickStation(chip)"
+    >
+      {{ chip.label }}
+    </button>
+    }
+  </div>
+
+  <article class="c-glass-panel c-stack dp-card" data-testid="dp-card">
+    <header class="c-card-head">
+      <lucide-icon class="c-card-head__icon" name="list-checks" [size]="18"></lucide-icon>
+      <h2 class="c-card-head__title">{{ dayText() }}</h2>
+      <span class="c-card-head__end c-note" data-testid="dp-progress">{{ progressText() }}</span>
+    </header>
+
+    <div class="c-cluster">
+      <button
+        type="button"
+        class="c-btn-ghost c-btn-ghost--sm"
+        data-testid="dp-refresh"
+        [appTooltip]="'daily_prep_refresh_hint' | translatePipe"
+        (click)="createOrRefresh()"
+      >
+        {{ 'daily_prep_refresh' | translatePipe }}
+      </button>
+    </div>
+
+    <div class="c-stack" role="list">
+      @for (line of lines_(); track line.key) {
+      <div
+        class="dp-line"
+        role="listitem"
+        data-testid="dp-line"
+        [class.is-done]="!!line.done"
+        [class.is-zero]="line.make === 0"
+      >
+        <label class="dp-line-main">
+          <input
+            type="checkbox"
+            class="dp-box"
+            data-testid="dp-box"
+            [checked]="!!line.done"
+            (change)="toggle(line, $event)"
+          />
+          <span class="dp-line-name">{{ line.name }}</span>
+          <span class="c-num" data-testid="dp-make">{{ makeText(line) }}</span>
+        </label>
+        <div class="c-cluster c-note">
+          <span data-testid="dp-par">{{ parText(line) }}</span>
+          <label class="dp-hand">
+            <span>{{ 'daily_prep_on_hand' | translatePipe }}</span>
+            <input
+              type="number"
+              min="0"
+              step="any"
+              inputmode="decimal"
+              class="dp-hand-input"
+              data-testid="dp-on-hand"
+              [value]="line.onHand ?? ''"
+              (change)="saveOnHand(line, $event)"
+            />
+          </label>
+          @if (line.carriedFrom) {
+          <span
+            class="dp-warn"
+            data-testid="dp-carried"
+            [appTooltip]="'daily_prep_carried_hint' | translatePipe"
+            tabindex="0"
+            >{{ carriedText(line) }}</span
+          >
+          } @if (line.changedFrom !== undefined) {
+          <span class="dp-warn" data-testid="dp-changed">{{ changedText(line) }}</span>
+          } @if (doneByText(line)) {
+          <span data-testid="dp-done-by">{{ doneByText(line) }}</span>
+          } @if (hasRecipe(line)) {
+          <a [routerLink]="['/cook', line.recipeId]" data-testid="dp-recipe">
+            <lucide-icon name="link" [size]="14"></lucide-icon>
+            {{ 'daily_prep_to_recipe' | translatePipe }}
+          </a>
+          }
+        </div>
+      </div>
+      }
+    </div>
+
+    @if (canDelete_()) {
+    <div class="c-form-actions">
+      <button type="button" class="c-btn-ghost c-btn-ghost--sm" data-testid="dp-delete" (click)="remove()">
+        {{ 'daily_prep_delete' | translatePipe }}
+      </button>
+    </div>
+    }
+  </article>
+  }
+</section>
