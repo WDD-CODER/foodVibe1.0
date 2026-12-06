@@ -46,7 +46,7 @@ async function order(id = 'o1', extra = {}) {
 }
 
 beforeEach(async () => {
-  for (const c of ['goodsReceipts', 'purchaseOrders', 'products', 'taxonomyTerms']) await testDb().collection(c).deleteMany({})
+  for (const c of ['goodsReceipts', 'purchaseOrders', 'products', 'taxonomyTerms', 'stockMovements', 'stockCounts']) await testDb().collection(c).deleteMany({})
   await product('tom', 'b1')
   await product('rice', 'b1', { purchaseOptions: [{ unitSymbol: 'שק', conversionRate: 25 }] })
 })
@@ -186,5 +186,62 @@ describe('another business', () => {
   it('the generic data API cannot write goodsReceipts', async () => {
     const r = await request(app).post('/api/v1/data/goodsReceipts').set(as(OWNER)).send({})
     expect(r.status).toBe(405)
+  })
+})
+
+describe('plan 861: the stock goes up', () => {
+  const moves = () => testDb().collection('stockMovements').find({}).sort({ sourceLine: 1 }).toArray()
+  const count = async (qty, countedAt) => {
+    const c = await request(app).post('/api/v1/stock/counts').set(as(OWNER)).send({ countedAt, lines: [{ productId: 'tom', quantity: qty, unit: 'kg' }] })
+    await request(app).post(`/api/v1/stock/counts/${c.body._id}/finalize`).set(as(OWNER)).send({})
+  }
+  const onHand = async () => (await request(app).get('/api/v1/stock/on-hand').set(as(OWNER))).body
+
+  it('a receipt line with a product writes one receipt movement and the on-hand grows', async () => {
+    await order()
+    await count(2, Date.now() - 3_600_000)
+    const r = await post(OWNER, { orderId: 'o1', lines: [line(0, 10)] })
+    expect(r.status).toBe(201)
+    const rows = await moves()
+    expect(rows).toHaveLength(1)
+    expect(rows[0]).toMatchObject({
+      productId: 'tom', kind: 'receipt', quantity: 10, sourceType: 'goodsReceipt',
+      sourceId: r.body.receipt._id, sourceLine: 0, at: r.body.receipt.receivedAt, businessId: 'b1',
+    })
+    expect((await onHand())[0].baseQuantity).toBe(12)
+  })
+
+  it('rejected units are taken off; substitute, no-product and zero lines write nothing; staff writes the same', async () => {
+    await order()
+    const r = await post(STAFF, {
+      orderId: 'o1',
+      lines: [line(0, 10, { rejectedQty: 3 }), line(1, 4), line(2, 1, { substituteName: 'אחר' })],
+    })
+    expect(r.status).toBe(201)
+    const rows = await moves()
+    expect(rows.map(m => [m.productId, m.quantity, m.sourceLine])).toEqual([['tom', 7, 0]])
+    await testDb().collection('stockMovements').deleteMany({})
+    const z = await post(OWNER, { orderId: 'o1', lines: [line(0, 0)] })
+    expect(z.status).toBe(201)
+    expect(await moves()).toHaveLength(0)
+  })
+
+  it('a line with no baseQuantity writes no movement', async () => {
+    await order()
+    await testDb().collection('products').updateOne({ _id: 'rice' }, { $set: { purchaseOptions: [] } })
+    const r = await post(OWNER, { orderId: 'o1', lines: [line(2, 1)] })
+    expect(r.status).toBe(201)
+    expect(await moves()).toHaveLength(0)
+  })
+
+  it('when writing the movements fails the receipt is removed, the status put back and the answer is 500', async () => {
+    const long = 'p'.repeat(70)
+    await product(long, 'b1')
+    await order('o1', { lines: [{ productId: long, name: 'ארוך', unit: 'kg', buyQty: 5 }] })
+    const r = await post(OWNER, { orderId: 'o1', lines: [line(0, 5)] })
+    expect(r.status).toBe(500)
+    expect(await statusOf('o1')).toBe('sent')
+    expect(await testDb().collection('goodsReceipts').countDocuments({})).toBe(0)
+    expect(await moves()).toHaveLength(0)
   })
 })

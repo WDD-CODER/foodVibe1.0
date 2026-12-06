@@ -211,6 +211,11 @@ async function connectDb() {
   await db.collection('purchaseOrders').createIndex({ businessId: 1, supplierId: 1, eventIds: 1 }, { name: 'purchase_orders_business_supplier_event' })
   // Plan 846: the receipts of one order, newest first; not unique.
   await db.collection('goodsReceipts').createIndex({ businessId: 1, orderId: 1, receivedAt: -1 }, { name: 'goods_receipts_business_order' })
+  // Plan 861: the ledger of one product, newest first; one movement per source line.
+  await db.collection('stockMovements').createIndex({ businessId: 1, productId: 1, at: -1 }, { name: 'stock_movements_business_product_at' })
+  await db.collection('stockMovements').createIndex(
+    { businessId: 1, sourceType: 1, sourceId: 1, sourceLine: 1 },
+    { unique: true, name: 'stock_movements_source_unique', partialFilterExpression: { sourceId: { $exists: true } } })
   logger.debug({ event: 'mongo.index.ensured', index: 'modules' })
 
   // Plan 662 (C-REGISTRY-R): the Restaurant program. None of these collections is cloneable, so each names its own

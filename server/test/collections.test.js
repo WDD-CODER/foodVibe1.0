@@ -44,7 +44,7 @@ describe('server/constants/collections.js', () => {
       if ('routerWrites' in entry) expect(typeof entry.routerWrites).toBe('boolean');
     }
     expect(ROUTER_WRITE_TYPES).toEqual(COLLECTIONS.filter(c => c.routerWrites).map(c => c.name));
-    expect(ROUTER_WRITE_TYPES).toEqual(['requests', 'bookings', 'invoices', 'diagnoses', 'stockCounts', 'goodsReceipts', 'floorPlans', 'waitlistEntries']);
+    expect(ROUTER_WRITE_TYPES).toEqual(['requests', 'bookings', 'invoices', 'diagnoses', 'stockCounts', 'goodsReceipts', 'stockMovements', 'floorPlans', 'waitlistEntries']);
   });
 
   it('plan 662 (C-REGISTRY-R): the five Restaurant rows carry the flags of the contract table', () => {

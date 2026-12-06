@@ -5055,6 +5055,14 @@
       "notes": "FoodVibe ADR 0037 (live updates over Server-Sent Events; ids-only notices; in-process bus; plan 872)."
     },
     {
+      "path": "docs/brain/decisions/0037-stock-is-the-last-count-plus-movements.md",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "FoodVibe ADR (stock is the last count plus later movements; the stockMovements ledger; plan 861)."
+    },
+    {
       "path": "scripts/decision-log.mjs",
       "tier": "project",
       "action": "stay",

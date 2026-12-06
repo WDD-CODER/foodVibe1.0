@@ -68,6 +68,8 @@ const BODY = {
   stockCounts: () => ({}),
   // Plan 846: written only by its router.
   goodsReceipts: () => ({}),
+  // Plan 861: written only by server code.
+  stockMovements: () => ({}),
   // floorPlans / waitlistEntries: written only by their routers (plan 662, C-REGISTRY-R).
   floorPlans: () => ({}),
   waitlistEntries: () => ({}),

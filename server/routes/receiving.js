@@ -14,7 +14,8 @@ const { assertCan, can, stripMoneyFields } = require('../utils/permissions')
 const { actorOf } = require('../utils/actor')
 const { newId } = require('../utils/id')
 const { loadUnitRates } = require('../utils/unit-rates')
-const { toBase } = require('../generated/schemas/units/to-base')
+const { recordMovements, movementsFromReceipt } = require('../utils/stock-ledger')
+const { toBase } =require('../generated/schemas/units/to-base')
 const {
   receivingInputSchema, deriveLineOutcome, remainingByLine, receivingUnitOf,
 } = require('../generated/schemas/receiving/receiving-input.schema')
@@ -137,6 +138,16 @@ router.post('/', verifyToken, async (req, res) => {
     } catch (err) {
       await db().collection(ORDERS).updateOne({ _id: order._id, ...scopeFilter(req) }, { $set: { status: order.status, updatedAt: order.updatedAt } })
       throw err
+    }
+    // Plan 861: the stock goes up in the same request; if that fails the receipt is undone so a retry does not double it.
+    try {
+      await recordMovements(req, movementsFromReceipt(doc))
+    } catch (err) {
+      req.log.error({ err, event: 'receiving.stock_failed' })
+      await db().collection('stockMovements').deleteMany({ sourceType: 'goodsReceipt', sourceId: doc._id, ...scopeFilter(req) })
+      await db().collection(TYPE).deleteOne({ _id: doc._id, ...scopeFilter(req) })
+      await db().collection(ORDERS).updateOne({ _id: order._id, ...scopeFilter(req) }, { $set: { status: order.status, updatedAt: order.updatedAt } })
+      return res.status(500).json({ error: 'Server error' })
     }
     req.log.info({ event: 'receiving.created', lines: lines.length, status })
     res.status(201).json({ receipt: canSeeMoney ? doc : stripMoneyFields(TYPE, doc), status })
