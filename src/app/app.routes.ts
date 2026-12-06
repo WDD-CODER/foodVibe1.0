@@ -289,6 +289,13 @@ export const routes: Routes = [
     loadComponent: () => import('@pages/events-calendar/events-calendar.page').then(m => m.EventsCalendarPage),
     resolve: { menuEventsLoaded: menuEventsEnsureLoadedResolver },
   },
+  // Plan 859: the daily prep sheet by station from the par levels (module dish_analysis, any member).
+  {
+    path: 'daily-prep',
+    loadComponent: () => import('@pages/daily-prep/daily-prep.page').then(m => m.DailyPrepPage),
+    canActivate: [authGuard, moduleGuard(['dish_analysis'])],
+    resolve: { kitchenDataLoaded: kitchenDataEnsureLoadedResolver },
+  },
   // Plan 848: the live prep sheets of the day across events (module events, any member).
   {
     path: 'prep-sheets',
