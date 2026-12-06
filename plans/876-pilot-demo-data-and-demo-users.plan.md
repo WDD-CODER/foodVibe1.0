@@ -53,6 +53,7 @@ docs/brain/inventory.md
 .claude/todo.md
 plans/876-pilot-demo-data-and-demo-users.plan.md
 docs/brain/component-families.md
+_shared/debt-baseline.json
 ```
 
 ## Read Scope
