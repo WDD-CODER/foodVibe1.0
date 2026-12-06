@@ -60,6 +60,16 @@ src/app/pages/restaurant-menu/dish-sales/dish-sales.page.html
 src/app/app.routes.ts
 public/assets/data/dictionary.json
 src/app/pages/breadcrumbs.md
+server/test/business-data.test.js
+server/test/cross-business.test.js
+server/test/generic-lineage.test.js
+server/test/helpers/app.js
+server/test/menu-design-schema.test.js
+server/test/permissions.test.js
+server/test/restaurant-registry.test.js
+src/app/core/guards/pending-changes-routes.spec.ts
+src/app/pages/frontdesk/assistant/assistant-settings.data.spec.ts
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope

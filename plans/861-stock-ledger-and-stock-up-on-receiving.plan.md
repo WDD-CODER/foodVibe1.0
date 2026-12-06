@@ -53,6 +53,12 @@ server/test/collections.test.js
 server/test/cross-business.test.js
 server/breadcrumbs.md
 docs/brain/decisions/0037-stock-is-the-last-count-plus-movements.md
+server/test/business-data.test.js
+server/test/generic-lineage.test.js
+server/test/helpers/app.js
+server/test/menu-design-schema.test.js
+server/test/restaurant-registry.test.js
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
