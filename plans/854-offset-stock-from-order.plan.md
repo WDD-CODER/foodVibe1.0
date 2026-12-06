@@ -64,6 +64,9 @@ public/assets/data/dictionary.json
 docs/brain/component-families.md
 docs/brain/inventory.md
 e2e/ui/854-1.spec.ts
+src/app/core/engine/plan-snapshot.spec.ts
+src/app/core/utils/prep-sheet-groups.util.spec.ts
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
