@@ -58,6 +58,21 @@ import { SelectOnFocusDirective } from '@directives/select-on-focus.directive'
 import { NumberBoxDirective } from '@directives/number-box.directive'
 import { InvoiceHeaderStripComponent } from './invoice-header-strip/invoice-header-strip.component'
 import { PriceImpactPanelComponent, PriceImpactRow } from './price-impact-panel/price-impact-panel.component'
+import { CreditRequestDialogComponent } from 'src/app/shared/credit-request-dialog/credit-request-dialog.component'
+import {
+  priceGap,
+  type CreditLine,
+  type CreditReference
+} from 'src/app/shared/credit-request-dialog/credit-request.util'
+import { toWhatsAppPhone } from 'src/app/core/utils/supplier-orders.util'
+
+/** Plan 857: what the credit-request strip needs, captured when the save ran. */
+interface CreditGapState {
+  lines: CreditLine[]
+  supplierName: string
+  phone: string | null
+  reference: CreditReference
+}
 import {
   buildApplyInvoice,
   changeText,
@@ -95,6 +110,7 @@ const BASE_UNITS = ['gram', 'ml', 'kg', 'liter', 'unit']
     TextareaAutoGrowDirective,
     InvoiceHeaderStripComponent,
     PriceImpactPanelComponent,
+    CreditRequestDialogComponent,
     DisabledWhyDirective,
     TooltipDirective
   ],
@@ -160,6 +176,13 @@ export class ProductImportComponent {
   protected readonly summary_ = signal<ImportSummary | null>(null)
   /** Plan 629: the recipes and dishes a save made dearer (null = no price went up, no panel). Cleared with summary_. */
   protected readonly impact_ = signal<PriceImpactRow[] | null>(null)
+  /** Plan 857: the lines priced above the agreed price in the last save, with who to ask (null = no strip). Cleared with impact_. */
+  protected readonly gap_ = signal<CreditGapState | null>(null)
+  protected readonly isCreditOpen_ = signal(false)
+  protected readonly businessName_ = computed(() => this.business_.business_()?.name ?? '')
+  protected readonly stripText_ = computed(() =>
+    this.translation_.translate('credit_request_strip').replace('{count}', String(this.gap_()?.lines.length ?? 0))
+  )
   protected readonly changeText = changeText
   protected readonly invoice_ = signal<InvoiceState | null>(null)
   protected readonly invoiceDate_ = signal('')
@@ -347,6 +370,7 @@ export class ProductImportComponent {
     this.errorKey_.set(null)
     this.summary_.set(null)
     this.impact_.set(null)
+    this.clearGap_()
     this.clearInvoice_()
   }
 
@@ -363,6 +387,7 @@ export class ProductImportComponent {
     this.errorKey_.set(null)
     this.summary_.set(null)
     this.impact_.set(null)
+    this.clearGap_()
     this.hasMatchFailed_.set(false)
     try {
       const result = await call()
@@ -391,6 +416,48 @@ export class ProductImportComponent {
       })
     } finally {
       this.isParsing_.set(false)
+    }
+  }
+
+  private clearGap_(): void {
+    this.gap_.set(null)
+    this.isCreditOpen_.set(false)
+  }
+
+  /** Plan 857: rows saved above the same supplier's agreed price (not another supplier's, not held). None without money rights. */
+  private gapLines_(): CreditLine[] {
+    if (!this.allowed_()) return []
+    const lines: CreditLine[] = []
+    for (const item of this.view_()) {
+      const { status, match, oldPrice, unitHeld, savePrice, otherSupplierName, choice, row } = item
+      if (status !== 'update' || !match || unitHeld || oldPrice === null || savePrice === null) continue
+      if (otherSupplierName !== null && choice !== 'update') continue
+      if (!priceGap(oldPrice, savePrice)) continue
+      lines.push({
+        id: String(row.id),
+        kind: 'price',
+        name: match.nameHebrew,
+        unit: match.baseUnit,
+        agreedPrice: oldPrice,
+        chargedPrice: savePrice,
+        qty: null
+      })
+    }
+    return lines
+  }
+
+  private gapState_(lines: CreditLine[]): CreditGapState | null {
+    if (lines.length === 0) return null
+    const chosen = this.kitchenState_.suppliers_().find((s) => s._id === this.supplierId_())
+    const phones = [chosen?.phone, chosen?.phone2]
+    const phone = phones.find((p) => toWhatsAppPhone(p) !== null) ?? chosen?.phone ?? null
+    const number = this.invoiceNumber_().trim()
+    const date = this.invoiceDate_()
+    return {
+      lines,
+      supplierName: this.invoiceSupplierName_(),
+      phone: phone ?? null,
+      reference: { kind: 'invoice', ...(number && { number }), ...(date && { date }) }
     }
   }
 
@@ -469,6 +536,8 @@ export class ProductImportComponent {
       for (const { status, match, changePct } of this.view_()) {
         if (status === 'update' && match && changePct !== null && changePct > 0) risen.add(match._id)
       }
+      const gapState = this.gapState_(this.gapLines_())
+      this.clearGap_()
       const affected = risen.size ? recipesUsingProducts(this.kitchenState_.recipes_(), risen) : []
       const before = new Map(affected.map((recipe) => [recipe._id, this.recipeCost_.computeRecipeCost(recipe)]))
       const result = await this.importService_.apply(supplierId, rows, invoice)
@@ -477,6 +546,7 @@ export class ProductImportComponent {
         if (this.allowed_() && this.menuDishes_.loadState_() === 'idle') await this.menuDishes_.load()
         this.impact_.set(this.impactRows_(affected, before))
       }
+      this.gap_.set(gapState)
       const summary = {
         created: result.created,
         updated: result.updated,
