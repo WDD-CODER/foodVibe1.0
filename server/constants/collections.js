@@ -95,6 +95,7 @@ const COLLECTIONS = [
   { name: 'assistantRuns',            userData: false, cloneable: false, backup: false, searchable: false, softDelete: false }, // C-RUNS, plan 752: server-only; read through routes/assistant-runs.js
   { name: 'eventQuotes',             userData: false, cloneable: false, backup: false, searchable: false, softDelete: false }, // plan 829: client price quotes, written only by routes/event-quotes.js
   { name: 'prepSheets',               userData: false, cloneable: false, backup: false, searchable: false, softDelete: false }, // plan 848: live prep sheets, written only by routes/prep-sheets.js
+  { name: 'dailyPrepSheets',          userData: false, cloneable: false, backup: false, searchable: false, softDelete: false }, // plan 859: daily prep sheet, written only by routes/daily-prep.js
   // Plan 760: platform-wide settings, no businessId. One document so far (`assistant-engine`), written by the platform admin only.
   { name: 'platformSettings',         userData: false, cloneable: false, backup: false, searchable: false, softDelete: false },
 ]

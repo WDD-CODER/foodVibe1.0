@@ -205,6 +205,8 @@ async function connectDb() {
   // Plan 848: one live prep sheet per event; the day list reads by eventDate.
   await db.collection('prepSheets').createIndex({ businessId: 1, eventId: 1 }, { unique: true, name: 'prep_sheets_business_event' })
   await db.collection('prepSheets').createIndex({ businessId: 1, eventDate: 1 }, { name: 'prep_sheets_business_date' })
+  // Plan 859: one daily prep sheet per business and day.
+  await db.collection('dailyPrepSheets').createIndex({ businessId: 1, sheetDate: 1 }, { unique: true, name: 'daily_prep_business_date' })
   // Plan 845: the orders of one event and supplier (the supplier-orders dialog); not unique.
   await db.collection('purchaseOrders').createIndex({ businessId: 1, supplierId: 1, eventIds: 1 }, { name: 'purchase_orders_business_supplier_event' })
   // Plan 846: the receipts of one order, newest first; not unique.
