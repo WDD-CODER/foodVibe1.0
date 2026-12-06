@@ -64,6 +64,7 @@ public/assets/data/dictionary.json
 src/app/shared/breadcrumbs.md
 docs/brain/component-families.md
 docs/brain/inventory.md
+_shared/debt-baseline.json
 ```
 
 ## Read Scope
