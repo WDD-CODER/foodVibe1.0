@@ -78,11 +78,24 @@ const closingSchema = z.strictObject({
   finishedBy: z.string().optional()
 })
 
+/** Plan 851: one step of an event's day schedule; a custom step needs `label`. */
+export const eventTimelineStepSchema = z.strictObject({
+  _id: z.string().min(1).max(40),
+  key: z.enum(['prep', 'loading', 'departure', 'arrival', 'setup', 'serving', 'teardown', 'return', 'custom']),
+  label: z.string().trim().min(1).max(60).optional(),
+  time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+  note: z.string().max(120).optional()
+})
+
+export const eventTimelineSchema = z.array(eventTimelineStepSchema).max(20)
+
 export const menuEventSchema = z.strictObject({
   ...baseDocShape,
   name: nameField,
   eventType: z.string(),
   eventDate: z.string().optional(),
+  // Plan 851: ordinary event field, saved with the editor; a custom step needs `label`
+  timeline: eventTimelineSchema.optional(),
   // Plan 833: 24-hour HH:MM, '' = cleared (an update merges, so a cleared time is sent as '')
   startTime: z.union([z.literal(''), z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/)]).optional(),
   // Plan 833: 24-hour HH:MM, '' = cleared (an update merges, so a cleared time is sent as '')

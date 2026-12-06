@@ -50,7 +50,8 @@ import {
   ServingType,
   DEFAULT_DISH_FIELDS,
   ALL_DISH_FIELDS,
-  type DishFieldKey
+  type DishFieldKey,
+  type EventTimelineStep
 } from '@models/menu-event.model'
 import { Recipe } from '@models/recipe.model'
 import { LoaderComponent } from 'src/app/shared/loader/loader.component'
@@ -70,6 +71,7 @@ import { useUnsavedChanges } from 'src/app/core/utils/unsaved-changes'
 import { EventStageBarComponent } from './components/event-stage-bar/event-stage-bar.component'
 import { EventNotesLogComponent } from './components/event-notes-log/event-notes-log.component'
 import { EventLogisticsPanelComponent } from './components/event-logistics-panel/event-logistics-panel.component'
+import { EventTimelinePanelComponent } from './components/event-timeline-panel/event-timeline-panel.component'
 import { EventDietaryPanelComponent } from './components/event-dietary-panel/event-dietary-panel.component'
 import { PermissionService } from '@services/permission.service'
 import { UserService } from '@services/user.service'
@@ -158,6 +160,7 @@ const DESIGN_IMAGE_PREFIX = 'https://res.cloudinary.com/'
     EventStageBarComponent,
     EventNotesLogComponent,
     EventLogisticsPanelComponent,
+    EventTimelinePanelComponent,
     EventDietaryPanelComponent,
     MenuDesignSwitcherComponent,
     TextareaAutoGrowDirective
@@ -257,6 +260,7 @@ export class MenuIntelligencePage implements AfterViewInit, OnInit, OnDestroy {
     eventDate: [new Date().toISOString().slice(0, 10)],
     startTime: [''],
     serveTime: [''],
+    timeline: [[] as EventTimelineStep[]],
     servingType: ['plated_course' as ServingType, Validators.required],
     guestCount: [50, [Validators.required, Validators.min(0)]],
     money: createMoneyGroup(this.fb),
@@ -992,6 +996,13 @@ export class MenuIntelligencePage implements AfterViewInit, OnInit, OnDestroy {
     this.designsReady_.set(true)
   }
 
+  /** Plan 851: the day-schedule card changed the steps; the dirty mark makes the leave guard ask. */
+  protected onTimelineChange(steps: EventTimelineStep[]): void {
+    const control = this.form_.controls.timeline
+    control.setValue(steps)
+    control.markAsDirty()
+  }
+
   /** The menu wears the chosen design from now on (`'base'` = the plain look); saved with the menu. */
   protected selectDesign(designId: string): void {
     const control = this.form_.controls.designId
@@ -1052,6 +1063,7 @@ export class MenuIntelligencePage implements AfterViewInit, OnInit, OnDestroy {
       eventDate: event.eventDate || '',
       startTime: event.startTime || '',
       serveTime: event.serveTime || '',
+      timeline: event.timeline ?? [],
       servingType: event.servingType,
       guestCount: event.guestCount,
       money: moneyFormFromEvent(event),
@@ -1172,6 +1184,7 @@ export class MenuIntelligencePage implements AfterViewInit, OnInit, OnDestroy {
       eventDate: raw.eventDate || '',
       startTime: raw.startTime || '',
       serveTime: raw.serveTime || '',
+      timeline: raw.timeline ?? [],
       servingType: servingType,
       guestCount: guestCount,
       ...this.menuPortions_.snapshots(raw.eventType || '', servingType),

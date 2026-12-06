@@ -282,6 +282,13 @@ export const routes: Routes = [
     loadComponent: () => import('@pages/events-calendar/events-calendar.page').then(m => m.EventsCalendarPage),
     resolve: { menuEventsLoaded: menuEventsEnsureLoadedResolver },
   },
+  // Plan 851: one day's steps of all live events (module events, any member).
+  {
+    path: 'day-schedule',
+    canActivate: [authGuard, moduleGuard(['events'])],
+    loadComponent: () => import('@pages/day-schedule/day-schedule.page').then(m => m.DaySchedulePage),
+    resolve: { menuEventsLoaded: menuEventsEnsureLoadedResolver },
+  },
   // Plan 848: the live prep sheets of the day across events (module events, any member).
   {
     path: 'prep-sheets',

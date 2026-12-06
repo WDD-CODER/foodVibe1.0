@@ -19,6 +19,7 @@ export const OCCURRENCE_FIELDS = [
   'planSnapshot',
   'closing',
   'siteLogistics',
+  'timeline',
   'latestExport',
   'stage',
   'stageHistory',
