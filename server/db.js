@@ -207,6 +207,8 @@ async function connectDb() {
   await db.collection('prepSheets').createIndex({ businessId: 1, eventDate: 1 }, { name: 'prep_sheets_business_date' })
   // Plan 845: the orders of one event and supplier (the supplier-orders dialog); not unique.
   await db.collection('purchaseOrders').createIndex({ businessId: 1, supplierId: 1, eventIds: 1 }, { name: 'purchase_orders_business_supplier_event' })
+  // Plan 846: the receipts of one order, newest first; not unique.
+  await db.collection('goodsReceipts').createIndex({ businessId: 1, orderId: 1, receivedAt: -1 }, { name: 'goods_receipts_business_order' })
   logger.debug({ event: 'mongo.index.ensured', index: 'modules' })
 
   // Plan 662 (C-REGISTRY-R): the Restaurant program. None of these collections is cloneable, so each names its own

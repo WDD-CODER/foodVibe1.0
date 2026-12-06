@@ -1,0 +1,185 @@
+import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core'
+import { ComponentFixture, TestBed } from '@angular/core/testing'
+import { ActivatedRoute, Router, convertToParamMap } from '@angular/router'
+import { LucideAngularModule } from 'lucide-angular'
+import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
+import { PageHeaderComponent } from 'src/app/shared/page-header/page-header.component'
+import { PermissionService } from '@services/permission.service'
+import { TranslationService } from '@services/translation.service'
+import { UserMsgService } from '@services/user-msg.service'
+import type { PurchaseOrder } from '@schemas/entities/purchase-order.schema'
+import type { GoodsReceipt } from '@schemas/entities/goods-receipt.schema'
+import { ReceivingPage } from './receiving.page'
+import { ReceivingService, type OrderReceipts } from './receiving.service'
+
+@Component({
+  selector: 'app-page-header',
+  standalone: true,
+  template: '',
+  changeDetection: ChangeDetectionStrategy.OnPush
+})
+class PageHeaderStub {
+  readonly titleKey = input<string | null>(null)
+  readonly backLink = input<string | null>(null)
+}
+
+const TEXTS: Record<string, string> = {
+  receiving_summary: '{ok} תקין · {short} חסר · {damaged} פגום',
+  receiving_bad_number: 'יש להקליד מספר תקין בכל שורה'
+}
+
+function makeOrder(status: PurchaseOrder['status'] = 'sent'): PurchaseOrder {
+  return {
+    _id: 'o1',
+    schemaVersion: 2,
+    businessId: 'b',
+    createdBy: 'me',
+    createdAt: 1,
+    updatedAt: 2,
+    supplierId: 's1',
+    supplierName: 'ספק',
+    eventIds: ['e1'],
+    source: 'event',
+    status,
+    sendCount: 1,
+    lines: [
+      { productId: 'p1', name: 'עגבניות', unit: 'kg', buyQty: 10, expectedPrice: 100 },
+      { productId: null, name: 'שונות', unit: 'יח', buyQty: 4 },
+      { productId: 'p2', name: 'ביצים', unit: 'יח', buyQty: 30 }
+    ]
+  }
+}
+
+describe('ReceivingPage (plan 846)', () => {
+  let fixture: ComponentFixture<ReceivingPage>
+  let owner: boolean
+  let data: OrderReceipts
+  let saveReceipt: jasmine.Spy
+
+  const el = (): HTMLElement => fixture.nativeElement as HTMLElement
+  const input = (id: string): HTMLInputElement => el().querySelector(`[data-testid="${id}"]`) as HTMLInputElement
+
+  async function create(): Promise<void> {
+    saveReceipt = jasmine
+      .createSpy('saveReceipt')
+      .and.resolveTo({ receipt: {} as GoodsReceipt, status: 'partially_received' })
+    const translation = jasmine.createSpyObj<TranslationService>('TranslationService', ['translate'])
+    translation.translate.and.callFake((k: string | undefined) => TEXTS[k ?? ''] ?? k ?? '')
+    TestBed.configureTestingModule({
+      imports: [ReceivingPage, LucideAngularModule.pick(TEST_LUCIDE_ICONS)],
+      providers: [
+        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({ orderId: 'o1' }) } } },
+        { provide: Router, useValue: { navigateByUrl: () => Promise.resolve(true) } },
+        {
+          provide: ReceivingService,
+          useValue: {
+            loadReceipts: () => Promise.resolve(data),
+            saveReceipt,
+            markCreditReceived: () => Promise.resolve({})
+          }
+        },
+        { provide: PermissionService, useValue: { isOwner_: signal(owner) } },
+        { provide: TranslationService, useValue: translation },
+        {
+          provide: UserMsgService,
+          useValue: jasmine.createSpyObj('UserMsgService', ['onSetSuccessMsg', 'onSetErrorMsg'])
+        }
+      ]
+    })
+    TestBed.overrideComponent(ReceivingPage, {
+      remove: { imports: [PageHeaderComponent] },
+      add: { imports: [PageHeaderStub] }
+    })
+    fixture = TestBed.createComponent(ReceivingPage)
+    fixture.detectChanges()
+    await fixture.whenStable()
+    fixture.detectChanges()
+  }
+
+  beforeEach(() => {
+    owner = true
+    data = { order: makeOrder(), receipts: [] }
+  })
+
+  it('starts with the remaining amount on every line', async () => {
+    await create()
+    expect(input('rc-received-0').value).toBe('10')
+    expect(input('rc-received-1').value).toBe('4')
+    expect(input('rc-received-2').value).toBe('30')
+    expect(el().querySelector('[data-testid="rc-summary"]')?.textContent?.trim()).toBe('3 תקין · 0 חסר · 0 פגום')
+  })
+
+  it('earlier receipts lower what is still expected and a finished line shows no field', async () => {
+    data = {
+      order: makeOrder('partially_received'),
+      receipts: [
+        {
+          lines: [
+            { lineIndex: 0, receivedQty: 4 },
+            { lineIndex: 1, receivedQty: 4 }
+          ]
+        } as unknown as GoodsReceipt
+      ]
+    }
+    await create()
+    expect(input('rc-received-0').value).toBe('6')
+    expect(input('rc-received-1')).toBeNull()
+    expect(el().querySelector('[data-testid="rc-line-1"]')?.textContent).toContain('receiving_received_full')
+  })
+
+  it('the summary counts change at once when a typed amount changes', async () => {
+    await create()
+    const typed = input('rc-received-0')
+    typed.value = '5'
+    typed.dispatchEvent(new Event('input'))
+    fixture.detectChanges()
+    expect(el().querySelector('[data-testid="rc-summary"]')?.textContent?.trim()).toBe('2 תקין · 1 חסר · 0 פגום')
+    typed.value = '0'
+    typed.dispatchEvent(new Event('input'))
+    fixture.detectChanges()
+    expect(el().querySelector('[data-testid="rc-summary"]')?.textContent?.trim()).toBe('2 תקין · 1 חסר · 0 פגום')
+  })
+
+  it('blocks saving while an amount is not a number and sends nothing', async () => {
+    await create()
+    const typed = input('rc-received-1')
+    typed.value = 'abc'
+    typed.dispatchEvent(new Event('input'))
+    fixture.detectChanges()
+    await (fixture.componentInstance as unknown as { save(): Promise<void> }).save()
+    expect(saveReceipt).not.toHaveBeenCalled()
+    expect((fixture.componentInstance as unknown as { saveWhy_(): string | null }).saveWhy_()).toBe(
+      'יש להקליד מספר תקין בכל שורה'
+    )
+  })
+
+  it('saves only the changed amounts as typed', async () => {
+    await create()
+    const typed = input('rc-received-0')
+    typed.value = '0'
+    typed.dispatchEvent(new Event('input'))
+    fixture.detectChanges()
+    await (fixture.componentInstance as unknown as { save(): Promise<void> }).save()
+    const body = saveReceipt.calls.mostRecent().args[0]
+    expect(body.orderId).toBe('o1')
+    expect(body.lines[0]).toEqual({ lineIndex: 0, receivedQty: 0 })
+    expect(body.lines.length).toBe(3)
+  })
+
+  it('draws the price fields for the owner and not for staff', async () => {
+    await create()
+    expect(input('rc-paid-0')).not.toBeNull()
+    TestBed.resetTestingModule()
+    owner = false
+    await create()
+    expect(input('rc-paid-0')).toBeNull()
+    expect(el().textContent).not.toContain('receiving_expected_price')
+  })
+
+  it('a finished order shows no form', async () => {
+    data = { order: makeOrder('received'), receipts: [] }
+    await create()
+    expect(input('rc-received-0')).toBeNull()
+    expect(el().querySelector('[data-testid="rc-save"]')).toBeNull()
+  })
+})

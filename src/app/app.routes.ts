@@ -439,6 +439,13 @@ export const routes: Routes = [
     // A ?month= change asks the leave question too, since it drops the typed values.
     runGuardsAndResolvers: 'paramsOrQueryParamsChange',
   },
+  // Plan 846: receive goods against one purchase order; unsaved typed amounts ask before leaving.
+  {
+    path: 'receiving/:orderId',
+    loadComponent: () => import('./pages/receiving/receiving.page').then(m => m.ReceivingPage),
+    canActivate: [authGuard],
+    canDeactivate: [pendingChangesGuard],
+  },
   // Plan 535: dev-only catalog; empty in production, remote and gh-pages builds.
   ...devCatalogRoutes(environment.localDev),
   // Plan 555: the public request pages. `bare` hides the app header, tabs and quick-add button; no guard, no resolver.

@@ -73,6 +73,8 @@ const COLLECTIONS = [
   { name: 'dishSalesAliases',         userData: true , cloneable: false, backup: true , searchable: false, softDelete: false },
   // Plan 845: a saved order to a supplier, written through the generic API (owner and staff); hard delete.
   { name: 'purchaseOrders',           userData: true , cloneable: false, backup: true , searchable: false, softDelete: false },
+  // Plan 846: goods received against an order; read through the generic API, every write goes through routes/receiving.js.
+  { name: 'goodsReceipts',            userData: true , cloneable: false, backup: true , searchable: false, softDelete: false, routerWrites: true },
   // Server-only (no generic API).
   { name: 'priceHistory',             userData: false, cloneable: false, backup: false, searchable: false, softDelete: false }, // C-INVOICE, plan 625
   { name: 'invoiceAliases',           userData: false, cloneable: false, backup: false, searchable: false, softDelete: false }, // C-ALIAS, plan 627

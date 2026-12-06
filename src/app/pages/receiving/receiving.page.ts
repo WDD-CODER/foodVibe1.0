@@ -1,0 +1,354 @@
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core'
+import { ActivatedRoute, Router } from '@angular/router'
+import { LucideAngularModule } from 'lucide-angular'
+import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
+import { PageHeaderComponent } from 'src/app/shared/page-header/page-header.component'
+import { LoaderComponent } from 'src/app/shared/loader/loader.component'
+import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
+import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
+import { PermissionService } from '@services/permission.service'
+import { TranslationService } from '@services/translation.service'
+import { UserMsgService } from '@services/user-msg.service'
+import { useSavingState } from 'src/app/core/utils/saving-state.util'
+import { useUnsavedChanges } from 'src/app/core/utils/unsaved-changes'
+import type { GoodsReceipt, ReceiptOutcome } from '@schemas/entities/goods-receipt.schema'
+import type { PurchaseOrder } from '@schemas/entities/purchase-order.schema'
+import {
+  deriveLineOutcome,
+  receivingUnitOf,
+  remainingByLine,
+  type ReceivingInput
+} from '@schemas/receiving/receiving-input.schema'
+import { ReceivingService } from './receiving.service'
+
+const MAX_AMOUNT = 100_000
+
+/** What the user types for one order line (every number as typed text, so a bad one can be told apart). */
+interface RowState {
+  received: string
+  problemOpen: boolean
+  rejected: string
+  substitute: string
+  note: string
+  paid: string
+}
+
+/** One line card: the order's line, what is still expected and what the form says now. */
+export interface ReceivingRow {
+  lineIndex: number
+  name: string
+  unit: string
+  ordered: number
+  remaining: number
+  done: boolean
+  state: RowState
+  receivedQty: number | null
+  rejectedQty: number | null
+  paidPrice: number | null
+  valid: boolean
+  outcome: ReceiptOutcome | null
+  expectedPerUnit: number | null
+  /** paid minus expected, per receiving unit; null until a price is typed. */
+  variance: number | null
+}
+
+/** A number typed as text: `null` when it is empty or not a valid amount. Empty `fallback` reads as that number. */
+function readAmount(text: string, fallback: number | null): number | null {
+  const trimmed = text.trim()
+  if (trimmed === '') return fallback
+  const n = Number(trimmed)
+  return Number.isFinite(n) && n >= 0 && n <= MAX_AMOUNT ? n : null
+}
+
+/**
+ * Plan 846: receive goods against one purchase order. One card per order line, filled with the amount still
+ * expected; the person changes only what differs. The server works out outcomes, status and credit.
+ */
+@Component({
+  selector: 'app-receiving-page',
+  standalone: true,
+  imports: [
+    LucideAngularModule,
+    TranslatePipe,
+    PageHeaderComponent,
+    LoaderComponent,
+    EmptyStateComponent,
+    DisabledWhyDirective,
+    TooltipDirective
+  ],
+  templateUrl: './receiving.page.html',
+  styleUrl: './receiving.page.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush
+})
+export class ReceivingPage {
+  // 1. INJECTED
+  private readonly route_ = inject(ActivatedRoute)
+  private readonly router_ = inject(Router)
+  private readonly service_ = inject(ReceivingService)
+  private readonly permission_ = inject(PermissionService)
+  private readonly translation_ = inject(TranslationService)
+  private readonly userMsg_ = inject(UserMsgService)
+  private readonly saving = useSavingState()
+
+  // 2. SIGNALS & CONSTANTS
+  protected readonly t_ = (key: string): string => this.translation_.translate(key)
+  protected readonly isSaving_ = this.saving.isSaving_
+  protected readonly loadState_ = signal<'loading' | 'ready' | 'error'>('loading')
+  protected readonly order_ = signal<PurchaseOrder | null>(null)
+  protected readonly receipts_ = signal<GoodsReceipt[]>([])
+  private readonly states_ = signal<RowState[]>([])
+  protected readonly closeOrder_ = signal(false)
+  protected readonly note_ = signal('')
+  private readonly submitted_ = signal(false)
+  /** The typed values as they were when the page loaded or last saved. */
+  private readonly savedSnapshot_ = signal('')
+  private readonly unsaved_ = useUnsavedChanges({
+    form: () => null,
+    extra: () => !this.submitted_() && this.snapshot_() !== this.savedSnapshot_(),
+    isSubmitted: () => this.submitted_()
+  })
+
+  // 3. COMPUTED
+  /** Owner and consultant see and type prices; staff never. */
+  protected readonly canMoney_ = this.permission_.isOwner_
+  protected readonly orderId_ = computed(() => this.route_.snapshot.paramMap.get('orderId') ?? '')
+  protected readonly readOnly_ = computed(() => {
+    const status = this.order_()?.status
+    return status === 'received' || status === 'cancelled'
+  })
+  private readonly snapshot_ = computed(() => JSON.stringify([this.states_(), this.closeOrder_(), this.note_()]))
+  private readonly remaining_ = computed(() => {
+    const order = this.order_()
+    return order ? remainingByLine(order.lines, this.receipts_()) : []
+  })
+  protected readonly rows_ = computed<ReceivingRow[]>(() => {
+    const order = this.order_()
+    const states = this.states_()
+    if (!order) return []
+    const remaining = this.remaining_()
+    return order.lines.map((line, lineIndex) => {
+      const { unit, count } = receivingUnitOf(line)
+      const left = remaining[lineIndex] ?? 0
+      const state = states[lineIndex] ?? this.blankState(left)
+      const done = left <= 0
+      const receivedQty = readAmount(state.received, null)
+      const rejectedQty = readAmount(state.rejected, 0)
+      const paidPrice = readAmount(state.paid, null)
+      const valid =
+        done || (receivedQty !== null && rejectedQty !== null && (state.paid.trim() === '' || paidPrice !== null))
+      const outcome =
+        done || receivedQty === null || rejectedQty === null
+          ? null
+          : deriveLineOutcome({
+              receivedQty,
+              rejectedQty,
+              substituteName: state.substitute,
+              remaining: left
+            })
+      const expectedPerUnit = typeof line.expectedPrice === 'number' && count > 0 ? line.expectedPrice / count : null
+      const variance = paidPrice !== null && expectedPerUnit !== null ? paidPrice - expectedPerUnit : null
+      return {
+        lineIndex,
+        name: line.name,
+        unit,
+        ordered: count,
+        remaining: left,
+        done,
+        state,
+        receivedQty,
+        rejectedQty,
+        paidPrice,
+        valid,
+        outcome,
+        expectedPerUnit,
+        variance
+      }
+    })
+  })
+  protected readonly allValid_ = computed(() => this.rows_().every((r) => r.valid))
+  /** The counts under the title: fine (ok, over, substitute), missing (short, not delivered) and damaged lines. */
+  protected readonly summary_ = computed(() => {
+    let ok = 0
+    let short = 0
+    let damaged = 0
+    for (const r of this.rows_()) {
+      if (r.done || !r.outcome) continue
+      if (r.outcome === 'damaged') damaged++
+      else if (r.outcome === 'short' || r.outcome === 'not_delivered') short++
+      else ok++
+    }
+    return { ok, short, damaged }
+  })
+  protected readonly summaryText_ = computed(() => {
+    const s = this.summary_()
+    return this.t_('receiving_summary')
+      .replace('{ok}', String(s.ok))
+      .replace('{short}', String(s.short))
+      .replace('{damaged}', String(s.damaged))
+  })
+  /** Owner: the credit this form would create (damaged units, plus the missing ones when the order is closed). */
+  protected readonly creditDue_ = computed(() => {
+    let sum = 0
+    for (const r of this.rows_()) {
+      if (r.done || r.expectedPerUnit === null || r.receivedQty === null) continue
+      sum += (r.rejectedQty ?? 0) * r.expectedPerUnit
+      if (this.closeOrder_()) sum += Math.max(0, r.remaining - r.receivedQty) * r.expectedPerUnit
+    }
+    return Math.round(sum * 100) / 100
+  })
+  protected readonly saveWhy_ = computed(() => (this.allValid_() ? null : this.t_('receiving_bad_number')))
+  protected readonly backLink_ = computed(() => {
+    const eventId = this.order_()?.eventIds[0]
+    return eventId ? `/menu-intelligence/${eventId}` : '/menu-intelligence'
+  })
+  protected readonly statusKey_ = computed(() => {
+    const status = this.order_()?.status
+    if (status === 'partially_received') return 'receiving_status_partial'
+    if (status === 'received') return 'receiving_status_received'
+    return status ? `purchase_order_status_${status}` : ''
+  })
+  /** An order that cannot take a receipt (draft or cancelled) says so instead of drawing a form. */
+  protected readonly notReceivable_ = computed(() => {
+    const status = this.order_()?.status
+    return status === 'draft' || status === 'cancelled'
+  })
+
+  constructor() {
+    void this.load()
+  }
+
+  // 4. METHODS
+  /** The page's own lines open in the shared leave question while anything typed is not saved. */
+  hasRealChanges(): boolean {
+    return this.unsaved_.hasChanges()
+  }
+
+  protected async load(): Promise<void> {
+    this.loadState_.set('loading')
+    try {
+      const { order, receipts } = await this.service_.loadReceipts(this.orderId_())
+      this.order_.set(order)
+      this.receipts_.set(receipts)
+      const remaining = remainingByLine(order.lines, receipts)
+      this.states_.set(remaining.map((left) => this.blankState(left)))
+      this.closeOrder_.set(false)
+      this.note_.set('')
+      this.savedSnapshot_.set(this.snapshot_())
+      this.unsaved_.markSaved()
+      this.loadState_.set('ready')
+    } catch {
+      this.loadState_.set('error')
+    }
+  }
+
+  private blankState(left: number): RowState {
+    return { received: String(left), problemOpen: false, rejected: '', substitute: '', note: '', paid: '' }
+  }
+
+  private patch(index: number, change: Partial<RowState>): void {
+    this.states_.update((list) => list.map((s, i) => (i === index ? { ...s, ...change } : s)))
+  }
+
+  protected setReceived(index: number, value: string): void {
+    this.patch(index, { received: value })
+  }
+  protected setRejected(index: number, value: string): void {
+    this.patch(index, { rejected: value })
+  }
+  protected setSubstitute(index: number, value: string): void {
+    this.patch(index, { substitute: value })
+  }
+  protected setNote(index: number, value: string): void {
+    this.patch(index, { note: value })
+  }
+  protected setPaid(index: number, value: string): void {
+    this.patch(index, { paid: value })
+  }
+  protected toggleProblem(index: number): void {
+    const open = this.states_()[index]?.problemOpen ?? false
+    this.patch(index, { problemOpen: !open })
+  }
+
+  protected outcomeLabel(outcome: ReceiptOutcome): string {
+    return this.t_(`receiving_outcome_${outcome}`)
+  }
+
+  protected outcomeHint(outcome: ReceiptOutcome): string | null {
+    return outcome === 'ok' ? null : this.t_(`receiving_outcome_hint_${outcome}`)
+  }
+
+  protected priceChip(variance: number): string {
+    const amount = Math.abs(variance).toFixed(2)
+    return this.t_(variance > 0 ? 'receiving_price_higher' : 'receiving_price_lower').replace('{amount}', amount)
+  }
+
+  protected money(n: number): string {
+    return n.toFixed(2)
+  }
+
+  protected receiptDate(receipt: GoodsReceipt): string {
+    return new Date(receipt.receivedAt).toLocaleDateString('he-IL')
+  }
+
+  /** The outcome counts of a saved receipt, in the same words as the live summary. */
+  protected receiptSummary(receipt: GoodsReceipt): string {
+    let ok = 0
+    let short = 0
+    let damaged = 0
+    for (const l of receipt.lines) {
+      if (l.outcome === 'damaged') damaged++
+      else if (l.outcome === 'short' || l.outcome === 'not_delivered') short++
+      else ok++
+    }
+    return this.t_('receiving_summary')
+      .replace('{ok}', String(ok))
+      .replace('{short}', String(short))
+      .replace('{damaged}', String(damaged))
+  }
+
+  protected async save(): Promise<void> {
+    const order = this.order_()
+    if (!order || this.readOnly_() || !this.allValid_() || this.isSaving_()) return
+    const lines: ReceivingInput['lines'] = this.rows_()
+      .filter((r) => !r.done && r.receivedQty !== null)
+      .map((r) => ({
+        lineIndex: r.lineIndex,
+        receivedQty: r.receivedQty as number,
+        ...((r.rejectedQty ?? 0) > 0 && { rejectedQty: r.rejectedQty as number }),
+        ...(r.state.substitute.trim() && { substituteName: r.state.substitute.trim() }),
+        ...(r.state.note.trim() && { note: r.state.note.trim() }),
+        ...(this.canMoney_() && r.paidPrice !== null && { paidPrice: r.paidPrice })
+      }))
+    if (lines.length === 0) return
+    const input: ReceivingInput = {
+      orderId: order._id,
+      lines,
+      ...(this.note_().trim() && { note: this.note_().trim() }),
+      ...(this.closeOrder_() && { closeOrder: true })
+    }
+    try {
+      await this.saving.withSaving(() => this.service_.saveReceipt(input))
+    } catch {
+      this.userMsg_.onSetErrorMsg(this.t_('save_failed'))
+      return
+    }
+    this.submitted_.set(true)
+    this.userMsg_.onSetSuccessMsg(this.t_('receiving_saved'))
+    await this.router_.navigateByUrl(this.backLink_())
+  }
+
+  protected async markCredit(receipt: GoodsReceipt): Promise<void> {
+    if (!this.canMoney_() || this.isSaving_()) return
+    try {
+      const updated = await this.saving.withSaving(() => this.service_.markCreditReceived(receipt._id))
+      this.receipts_.update((list) => list.map((r) => (r._id === updated._id ? updated : r)))
+    } catch {
+      this.userMsg_.onSetErrorMsg(this.t_('save_failed'))
+    }
+  }
+
+  protected cancel(): void {
+    void this.router_.navigateByUrl(this.backLink_())
+  }
+}
