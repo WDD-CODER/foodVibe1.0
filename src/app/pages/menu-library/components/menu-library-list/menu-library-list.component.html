@@ -50,6 +50,10 @@
         >
       </button>
     }
+    <a class="c-btn-ghost" routerLink="/production-units" data-testid="production-units-link">
+      <lucide-icon name="clipboard-list" [size]="18"></lucide-icon>
+      <span class="btn-label">{{ 'production_units' | translatePipe }}</span>
+    </a>
     <button type="button" class="c-btn-ghost" (click)="openInquiry()">
       <lucide-icon name="phone-incoming" [size]="18"></lucide-icon>
       <span class="btn-label">{{ 'new_inquiry' | translatePipe }}</span>

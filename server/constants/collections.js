@@ -35,7 +35,9 @@ const COLLECTIONS = [
   { name: 'eventTemplates',          userData: true,  cloneable: false, backup: true,  searchable: false, softDelete: false },
   // Plan 764 (C-DESIGN): the stored looks of a business's menus; not cloneable (no _masterId), soft delete (Trash).
   { name: 'menuDesigns',              userData: true,  cloneable: false, backup: true,  searchable: false, softDelete: true },
-  { name: 'VERSION_HISTORY',          userData: true,  cloneable: false, backup: true,  searchable: false },
+  // Plan 850: a saved group of events bought and prepped together; not cloneable, soft delete (Trash).
+  { name: 'productionUnits',         userData: true,  cloneable: false, backup: true,  searchable: false, softDelete: true },
+  { name: 'VERSION_HISTORY',         userData: true,  cloneable: false, backup: true,  searchable: false },
   { name: 'activity_log',             userData: true,  cloneable: false, backup: true,  searchable: false },
   // The v1 single-doc registries (KITCHEN_UNITS/PREPARATIONS/CATEGORIES/ALLERGENS/LABELS/
   // COURSES, MENU_TYPES, MENU_EVENT_TYPES, MENU_SECTION_CATEGORIES, EQUIPMENT_CUSTOM_CATEGORIES)

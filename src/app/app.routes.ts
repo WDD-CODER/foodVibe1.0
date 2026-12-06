@@ -1,5 +1,5 @@
 import { inject } from '@angular/core'
-import { Routes } from '@angular/router'
+import { Route, Routes } from '@angular/router'
 import { welcomeGuard } from './core/guards/welcome.guard'
 import { homeRedirect } from './pages/welcome/home-redirect'
 import { productResolver } from './core/resolvers/product.resolver'
@@ -9,6 +9,7 @@ import { equipmentEnsureLoadedResolver } from './core/resolvers/equipment-ensure
 import { venueResolver } from './core/resolvers/venue.resolver'
 import { venuesEnsureLoadedResolver } from './core/resolvers/venues-ensure-loaded.resolver'
 import { menuEventsEnsureLoadedResolver } from './core/resolvers/menu-events-ensure-loaded.resolver'
+import { productionUnitsEnsureLoadedResolver } from '@services/production-unit-data.service'
 import { menuSectionCategoriesEnsureLoadedResolver } from './core/resolvers/menu-section-categories-ensure-loaded.resolver'
 import { preparationsEnsureLoadedResolver } from './core/resolvers/preparations-ensure-loaded.resolver'
 import { kitchenDataEnsureLoadedResolver } from './core/resolvers/kitchen-data-ensure-loaded.resolver'
@@ -276,6 +277,17 @@ export const routes: Routes = [
       clientsLoaded: clientsEnsureLoadedResolver,
     },
   },
+  // Plan 850: events bought and prepped together (module events, any member).
+  ...['production-units', 'production-units/:id'].map((path): Route => ({
+    path,
+    canActivate: [authGuard, moduleGuard(['events'])],
+    loadComponent: () => import('@pages/production-units/production-units.page').then(m => m.ProductionUnitsPage),
+    resolve: {
+      menuEventsLoaded: menuEventsEnsureLoadedResolver,
+      kitchenDataLoaded: kitchenDataEnsureLoadedResolver,
+      productionUnitsLoaded: productionUnitsEnsureLoadedResolver,
+    },
+  })),
   {
     path: 'events-calendar',
     canActivate: [authGuard, moduleGuard(['events'])],
