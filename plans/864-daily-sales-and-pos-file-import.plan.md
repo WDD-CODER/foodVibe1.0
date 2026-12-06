@@ -97,6 +97,8 @@ Filled from `node scripts/scope-check.mjs --arch --plan=<this file>`; each line 
 - `SalesImportComponent` (the screen) — family: empty-state — rung: 3 — why: built from `app-page-header`, `app-empty-state`, `app-loader`, `app-custom-select` and `app-form-field` as they are, like the file-import screen of plan 849; no new `.c-*` class.
 - `dish-sales-day.service.ts` (HTTP calls of the new router plus the alias list and alias create through the existing generic `dishSalesAliases` type) — family: http — rung: 3 — why: same shape as `DishSalesMonthDataService`.
 
+- `.sales-import`, `.sales-import__panel`, `.sales-import__title`, `.sales-import__columns`, `.sales-import__sample`, `.sales-import__link`, `.sales-import__name`, `.sales-import__dish`, `.sales-import__factor`, `.sales-import__problems`, `.sales-import__table-wrap`, `.sales-import__found` (page-local layout classes of the import screen) — family: empty-state — rung: 2 — why: they only place shared pieces (`.c-page`, `.c-glass-panel`, `.c-stack`, `.c-cluster`, `.c-chip`); no new engine class
+
 ## Adopt Check
 - none — why: files are read by plan 849's `readImportFile` (CSV by hand, `.xlsx` through the `exceljs` already in the app); no package is added.
 

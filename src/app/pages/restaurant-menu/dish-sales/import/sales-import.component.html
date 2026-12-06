@@ -1,4 +1,4 @@
-<div class="sales-import c-stack" dir="rtl">
+<div class="c-page sales-import" dir="rtl">
   <app-page-header titleKey="sales_import_title" backLink="/restaurant-menu/sales" />
 
   @if (!allowed_()) {
@@ -56,8 +56,8 @@
     @if (table_(); as table) {
       @if (table.rows.length > 0) {
         <section class="sales-import__panel c-glass-panel" data-testid="sales-import-columns">
-          <fieldset class="sales-import__fieldset c-stack" [attr.disabled]="isSaving_() ? '' : null">
-            <legend class="sales-import__title">{{ 'sales_import_panel_columns' | translatePipe }}</legend>
+          <div class="c-stack">
+            <h2 class="sales-import__title">{{ 'sales_import_panel_columns' | translatePipe }}</h2>
             <div class="sales-import__columns">
               @for (field of fields; track field.key) {
                 <app-form-field [label]="field.labelKey" [forId]="'sales-import-col-' + field.key">
@@ -78,7 +78,7 @@
             @if (missingKey_(); as missing) {
               <p class="c-note" role="alert" data-testid="sales-import-missing">{{ missing | translatePipe }}</p>
             }
-          </fieldset>
+          </div>
         </section>
 
         <section class="sales-import__panel c-glass-panel c-stack" data-testid="sales-import-link">
