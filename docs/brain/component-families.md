@@ -1506,7 +1506,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - When: anything a client receives that shows an event's price (a quote, a later invoice or approval page) — build on the numbered immutable snapshot and its token page; never copy a cost field into it.
 - Known copies: none.
 
-### quoteLinkGuard — a slot forwards `/q/<token>` to the server page
+### quote-link-guard — a slot forwards `/q/<token>` to the server page
 
 - Status: stable (plan 875)
 - Use: `quoteLinkGuard` in `src/app/core/guards/quote-link.guard.ts` on the route `q/:token` in `src/app/app.routes.ts`; where the app answers `/q/...` (a local slot) it sends the browser to `environment.apiUrl` + `/q/<token>` and never opens the route.
