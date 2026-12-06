@@ -17,6 +17,7 @@ App-wide building blocks: layout components (header, footer, FAB, auth modal, us
 | `utils/ai-error.util.ts` | AI refusals the screens read: the monthly cap and (plan 736) the user's own AI allowance — short inline key, toast text with the email | aiCapErrorKey, isAiBudgetExhausted, aiBudgetMessage, AI_BUDGET_CONTACT_EMAIL |
 | `guards/` | Route activation and pending changes | authGuard, pendingChangesGuard |
 | `guards/welcome.guard.ts` | Sends a signed-in user from `/welcome` to `/dashboard` | welcomeGuard |
+| `guards/quote-link.guard.ts` | `/q/<token>` on a local slot: forwards the browser to the server quote page (plan 875) | quoteLinkGuard, createQuoteLinkGuard |
 | `resolvers/` | Entity fetch for edit routes | productResolver, recipeResolver, equipmentResolver, venueResolver, supplierResolver |
 | `pipes/` | Translation and quantity formatting | TranslatePipe, FormatQuantityPipe |
 | `directives/` | Focus, scroll, arrow-key reorder, click-outside, textarea grow | SelectOnFocusDirective, FocusByRowDirective, ClickOutSideDirective, ScrollIndicatorsDirective, ReorderKeysDirective, TextareaAutoGrowDirective |

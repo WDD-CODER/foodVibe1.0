@@ -15,6 +15,7 @@ import { kitchenDataEnsureLoadedResolver } from './core/resolvers/kitchen-data-e
 import { supplierResolver } from './core/resolvers/supplier.resolver'
 import { pendingChangesGuard } from './core/guards/pending-changes.guard'
 import { authGuard } from './core/guards/auth.guard'
+import { quoteLinkGuard } from './core/guards/quote-link.guard'
 import { recipeBuilderAccessGuard } from './core/guards/recipe-builder-access.guard'
 import { platformAdminGuard } from './core/guards/platform-admin.guard'
 import { environment } from '../environments/environment'
@@ -456,5 +457,6 @@ export const routes: Routes = [
     data: { bare: true },
   },
   { path: '', redirectTo: homeRedirect, pathMatch: 'full' },
+  { path: 'q/:token', canActivate: [quoteLinkGuard], children: [] },
   { path: '**', redirectTo: 'dashboard' },
 ]

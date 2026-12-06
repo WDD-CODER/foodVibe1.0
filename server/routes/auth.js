@@ -7,7 +7,7 @@ const { cloneMasterDataToBusiness } = require('../services/clone-master');
 const { syncMasterToBusiness } = require('../services/sync-master');
 const { getMasterVersion } = require('../services/master-version');
 const { newId } = require('../utils/id');
-const { isValidUsername, isValidPasswordHash } = require('../utils/username');
+const { isValidUsername, isValidPasswordHash, isValidPlainPassword } = require('../utils/username');
 const { NAME_MAX_LENGTH } = require('../generated/schemas/base.schema');
 const { currentTermsVersion } = require('../utils/terms-version');
 const { verifyToken } = require('../middleware/auth');
@@ -18,7 +18,7 @@ const { modulesOf } = require('../generated/schemas/modules');
 const { isSessionEnded, revokeAllSessions } = require('../services/sessions');
 const teamInvites = require('../services/team-invites');
 const { isPublicTokenShape } = require('../utils/public-token');
-const { issueResetToken, consumeResetToken, sendResetMail, isTooSoon } = require('../services/password-reset');
+const { issueResetToken, consumeResetToken, sendResetMail, isTooSoon, verifyPbkdf2, derivePasswordHash } = require('../services/password-reset');
 const { hasRealEmail } = require('../utils/user-email');
 const loginThrottle = require('../services/login-throttle');
 
@@ -164,48 +164,6 @@ async function syncBusinessOf(user, masterVersion) {
   if (!business) return;
   await syncMasterToBusiness(business._id, { createdBy: business.ownerId });
   await setBusinessSyncedVersion(business._id, masterVersion ?? await getMasterVersion());
-}
-
-/**
- * Constant-time string comparison. Returns false if lengths differ (no timing leak via length).
- */
-function safeCompare(a, b) {
-  const bufA = Buffer.from(String(a));
-  const bufB = Buffer.from(String(b));
-  if (bufA.length !== bufB.length) return false;
-  return crypto.timingSafeEqual(bufA, bufB);
-}
-
-/**
- * Verifies a plain-text password against a stored PBKDF2 hash of the form "saltHex:hashHex".
- * Mirrors the client-side hashPassword() in auth-crypto.ts (100 000 iterations, SHA-256, 256-bit key).
- * Legacy bare SHA-256 hashes (no colon, 64 chars) are also handled for backwards compatibility.
- */
-function verifyPbkdf2(plain, stored) {
-  return new Promise((resolve, reject) => {
-    if (!stored.includes(':')) {
-      // Legacy SHA-256 (no salt) path
-      const digest = crypto.createHash('sha256').update(plain).digest('hex');
-      return resolve(safeCompare(digest, stored));
-    }
-    const [saltHex, hashHex] = stored.split(':');
-    const salt = Buffer.from(saltHex, 'hex');
-    crypto.pbkdf2(plain, salt, 100_000, 32, 'sha256', (err, derivedKey) => {
-      if (err) return reject(err);
-      resolve(safeCompare(derivedKey.toString('hex'), hashHex));
-    });
-  });
-}
-
-/** Plan 788: derives the stored value `saltHex:hashHex` from a plain password (fresh 16-byte salt; same format sign-up stores). */
-function derivePasswordHash(plain) {
-  return new Promise((resolve, reject) => {
-    const salt = crypto.randomBytes(16);
-    crypto.pbkdf2(plain, salt, 100_000, 32, 'sha256', (err, derivedKey) => {
-      if (err) return reject(err);
-      resolve(`${salt.toString('hex')}:${derivedKey.toString('hex')}`);
-    });
-  });
 }
 
 // ---------------------------------------------------------------------------
@@ -503,9 +461,11 @@ router.post('/forgot-password', forgotLimiter, (req, res) => {
 router.post('/reset-password', resetLimiter, async (req, res) => {
   try {
     const { token, password } = req.body || {};
-    if (!isValidPasswordHash(password)) return res.status(400).json({ error: 'INVALID_PASSWORD_FORMAT' });
+    if (!isValidPlainPassword(password)) return res.status(400).json({ error: 'INVALID_PASSWORD_FORMAT' });
     if (typeof token !== 'string' || !token) return res.status(400).json({ error: 'RESET_LINK_INVALID' });
-    const userId = await consumeResetToken(token, password);
+    const result = await consumeResetToken(token, password);
+    if (result && result.error) return res.status(400).json({ error: result.error });
+    const userId = result && result.userId;
     if (!userId) return res.status(400).json({ error: 'RESET_LINK_INVALID' });
     req.log.info({ event: 'auth.reset.done', userId: String(userId) });
     return res.json({ ok: true });

@@ -11,6 +11,44 @@ const TOKEN_LIFETIME_MS = 60 * 60 * 1000
 /** A second request for the same account inside this window sends nothing new. */
 const RESEND_WINDOW_MS = 2 * 60 * 1000
 
+/** Constant-time string comparison. Returns false if lengths differ (no timing leak via length). */
+function safeCompare(a, b) {
+  const bufA = Buffer.from(String(a))
+  const bufB = Buffer.from(String(b))
+  if (bufA.length !== bufB.length) return false
+  return crypto.timingSafeEqual(bufA, bufB)
+}
+
+/**
+ * Verifies a plain-text password against a stored PBKDF2 hash of the form "saltHex:hashHex"
+ * (100 000 iterations, SHA-256, 256-bit key). Legacy bare SHA-256 hashes (no colon) are also handled.
+ */
+function verifyPbkdf2(plain, stored) {
+  return new Promise((resolve, reject) => {
+    if (!stored.includes(':')) {
+      const digest = crypto.createHash('sha256').update(plain).digest('hex')
+      return resolve(safeCompare(digest, stored))
+    }
+    const [saltHex, hashHex] = stored.split(':')
+    const salt = Buffer.from(saltHex, 'hex')
+    crypto.pbkdf2(plain, salt, 100_000, 32, 'sha256', (err, derivedKey) => {
+      if (err) return reject(err)
+      resolve(safeCompare(derivedKey.toString('hex'), hashHex))
+    })
+  })
+}
+
+/** Plan 788: derives the stored value `saltHex:hashHex` from a plain password (fresh 16-byte salt; same format sign-up stores). */
+function derivePasswordHash(plain) {
+  return new Promise((resolve, reject) => {
+    const salt = crypto.randomBytes(16)
+    crypto.pbkdf2(plain, salt, 100_000, 32, 'sha256', (err, derivedKey) => {
+      if (err) return reject(err)
+      resolve(`${salt.toString('hex')}:${derivedKey.toString('hex')}`)
+    })
+  })
+}
+
 const sha256 = value => crypto.createHash('sha256').update(value).digest('hex')
 
 /** Stores a fresh token (replacing any older one) and returns the plain token. */
@@ -23,17 +61,22 @@ async function issueResetToken(user) {
   return token
 }
 
-/** Sets the new password from a valid token. Returns the user id, or null when the token is not usable. */
-async function consumeResetToken(token, clientHash) {
+/**
+ * Sets the new password from a valid token. Returns `{ userId }`, `{ error: 'PASSWORD_SAME_AS_OLD' }` (nothing
+ * written, the token stays valid), or null when the token is not usable.
+ */
+async function consumeResetToken(token, plain) {
   if (typeof token !== 'string' || !token) return null
   const user = await User.findOne({ resetTokenHash: sha256(token) }).lean()
   if (!user || !user.resetTokenExpiresAt || user.resetTokenExpiresAt < Date.now() || user.removedAt || !user.businessId) return null
+  if (user.passwordHash && (await verifyPbkdf2(plain, user.passwordHash))) return { error: 'PASSWORD_SAME_AS_OLD' }
+  const passwordHash = await derivePasswordHash(plain)
   // The token hash is part of the filter, so two concurrent uses cannot both win.
   const res = await User.updateOne(
     { _id: user._id, resetTokenHash: user.resetTokenHash },
     {
       $set: {
-        passwordHash: clientHash,
+        passwordHash,
         resetTokenHash: null,
         resetTokenExpiresAt: null,
         resetRequestedAt: null,
@@ -43,7 +86,7 @@ async function consumeResetToken(token, clientHash) {
       },
     },
   )
-  return res.modifiedCount === 1 ? user._id : null
+  return res.modifiedCount === 1 ? { userId: user._id } : null
 }
 
 function baseUrl() {
@@ -74,4 +117,4 @@ function isTooSoon(user) {
   return Boolean(user.resetRequestedAt) && Date.now() - user.resetRequestedAt < RESEND_WINDOW_MS
 }
 
-module.exports = { issueResetToken, consumeResetToken, sendResetMail, isTooSoon, TOKEN_LIFETIME_MS, RESEND_WINDOW_MS }
+module.exports = { verifyPbkdf2, derivePasswordHash, issueResetToken, consumeResetToken, sendResetMail, isTooSoon, TOKEN_LIFETIME_MS, RESEND_WINDOW_MS }

@@ -4201,6 +4201,7 @@
     "auth_msg_signed_out_no_business": "החשבון כבר לא משויך לעסק. פנו לבעל העסק או אלינו",
     "auth_msg_signed_out_expired": "פג תוקף ההתחברות. התחברו שוב כדי להמשיך",
     "auth_msg_reset_link_invalid": "הקישור לאיפוס כבר לא תקף. אפשר לבקש קישור חדש",
+    "auth_msg_password_same_as_old": "הסיסמה החדשה חייבת להיות שונה מהסיסמה הנוכחית",
     "auth_msg_invite_invalid": "ההזמנה כבר לא תקפה. בקשו מבעל העסק לשלוח הזמנה חדשה",
     "auth_msg_join_signed_in": "את/ה מחובר/ת כ-{name}. כדי להצטרף בשם חדש צריך לצאת קודם",
     "auth_action_sign_in_instead": "להתחבר במקום",
