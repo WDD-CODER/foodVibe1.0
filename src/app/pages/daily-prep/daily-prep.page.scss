@@ -1,0 +1,56 @@
+/* Plan 859: the daily prep sheet. Engine classes do the chips, the card head, the stacks, the input and the muted
+   text; these rules give a line its divider, the box a thumb-sized tap target (44px) at every width (so no @media),
+   a narrow shelf field, and grey out a line with nothing to make. */
+
+.dp-card {
+  padding: var(--space-4);
+}
+
+.dp-line {
+  padding-block: var(--space-2);
+  border-block-end: 1px solid var(--border-glass);
+}
+
+.dp-line--idle {
+  opacity: 0.55;
+}
+
+.dp-line--done .dp-line-name {
+  text-decoration-line: line-through;
+}
+
+.dp-line-main {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+
+  min-block-size: 44px;
+
+  cursor: pointer;
+}
+
+.dp-box {
+  flex-shrink: 0;
+
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+
+  margin: 0;
+}
+
+.dp-line-name {
+  flex: 1 1 auto;
+
+  min-inline-size: 0;
+
+  font-weight: var(--fw-semibold);
+}
+
+.dp-on-hand {
+  inline-size: 6rem;
+  min-block-size: 44px;
+}
+
+.dp-mark {
+  color: var(--text-warning);
+}
