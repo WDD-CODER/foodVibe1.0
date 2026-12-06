@@ -101,6 +101,7 @@ const KEY_OF_CODE: Record<string, string> = {
   BUSINESS_NAME_REQUIRED: 'business_name_required',
   INVALID_BUSINESS_KIND: 'auth_msg_general',
   RESET_LINK_INVALID: 'auth_msg_reset_link_invalid',
+  PASSWORD_SAME_AS_OLD: 'auth_msg_password_same_as_old',
   INVITE_INVALID: 'auth_msg_invite_invalid',
   INVITE_EXPIRED: 'auth_msg_invite_invalid',
   SESSION_ENDED: 'auth_msg_signed_out_everywhere',

@@ -43,11 +43,10 @@ describe('PasswordResetService', () => {
     await expectAsync(p2).toBeRejectedWithError('SERVER_DOWN')
   })
 
-  it('setNewPassword sends the token and a salt:hash string, never the plain password', async () => {
-    const p = service.setNewPassword('tok', 'Password1')
+  it('setNewPassword sends the token and the trimmed plain password', async () => {
+    const p = service.setNewPassword('tok', ' Password1 ')
     const req = await waitFor('reset-password')
-    expect(req.request.body.token).toBe('tok')
-    expect(req.request.body.password).toMatch(/^[0-9a-f]{32}:[0-9a-f]{64}$/)
+    expect(req.request.body).toEqual({ token: 'tok', password: 'Password1' })
     req.flush({ ok: true })
     await expectAsync(p).toBeResolved()
   })
@@ -56,6 +55,7 @@ describe('PasswordResetService', () => {
     const cases: [number, Record<string, string>, string][] = [
       [400, { error: 'RESET_LINK_INVALID' }, 'RESET_LINK_INVALID'],
       [400, { error: 'INVALID_PASSWORD_FORMAT' }, 'INVALID_PASSWORD_FORMAT'],
+      [400, { error: 'PASSWORD_SAME_AS_OLD' }, 'PASSWORD_SAME_AS_OLD'],
       [429, {}, 'RATE_LIMITED'],
       [500, {}, 'SERVER_DOWN']
     ]

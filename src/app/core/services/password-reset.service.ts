@@ -2,7 +2,6 @@ import { inject, Injectable } from '@angular/core'
 import { firstValueFrom } from 'rxjs'
 import { HttpClient } from '@angular/common/http'
 import { environment } from '../../../environments/environment'
-import { hashPassword } from '../utils/auth-crypto'
 import { AuthError } from '../utils/auth-messages.util'
 import { API } from './http-storage.adapter'
 
@@ -24,9 +23,9 @@ export class PasswordResetService {
     }
   }
 
-  /** Hashes the new password in the browser, then sets it from the emailed token. */
+  /** Plan 875: sends the plain new password (as `/login` does) so the server can refuse the current one, then sets it from the emailed token. */
   async setNewPassword(token: string, plain: string): Promise<void> {
-    const password = await hashPassword(plain)
+    const password = plain.trim()
     try {
       await firstValueFrom(
         this.http.post<unknown>(`${this.authBase}${API.auth('reset-password')}`, { token, password })

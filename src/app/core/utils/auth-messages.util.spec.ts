@@ -81,6 +81,10 @@ describe('authMessageFor (plan 870)', () => {
       params: {},
       action: 'request-new-link'
     })
+    expect(authMessageFor('PASSWORD_SAME_AS_OLD', 'reset')).toEqual({
+      key: 'auth_msg_password_same_as_old',
+      params: {}
+    })
     expect(authMessageFor('INVITE_INVALID', 'invite').key).toBe('auth_msg_invite_invalid')
   })
 

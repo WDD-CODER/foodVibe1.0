@@ -22,8 +22,9 @@ const hashOf = pw => {
   const salt = 'c'.repeat(32)
   return salt + ':' + crypto.pbkdf2Sync(pw, Buffer.from(salt, 'hex'), 100000, 32, 'sha256').toString('hex')
 }
-const OLD = hashOf('old-pw')
+const OLD = hashOf('oldpass1')
 const NEW = hashOf('new-pw')
+const NEWPLAIN = 'newpass1'
 const as = user => ({ Authorization: `Bearer ${signTestToken(user)}` })
 const OWNER = { userId: 'own1', name: 'owner1', businessId: 'b1', businessRole: 'owner' }
 const STAFF = { userId: 'st1', name: 'staff1', businessId: 'b1', businessRole: 'staff' }
@@ -137,21 +138,21 @@ describe('POST /reset-password', () => {
 
   it('sets the new password: the new one logs in, the old one does not; the token works once', async () => {
     const token = await request1()
-    const res = await request(app).post(RESET).send({ token, password: NEW })
+    const res = await request(app).post(RESET).send({ token, password: NEWPLAIN })
     expect(res.status).toBe(200)
     expect(res.body).toEqual({ ok: true })
     expect(res.headers['set-cookie']).toBeUndefined()
-    expect((await loginWith('owner1', 'new-pw')).status).toBe(200)
-    expect((await loginWith('owner1', 'old-pw')).status).toBe(401)
-    const again = await request(app).post(RESET).send({ token, password: hashOf('third') })
+    expect((await loginWith('owner1', 'newpass1')).status).toBe(200)
+    expect((await loginWith('owner1', 'oldpass1')).status).toBe(401)
+    const again = await request(app).post(RESET).send({ token, password: 'thirdpass1' })
     expect(again.status).toBe(400)
     expect(again.body).toEqual({ error: 'RESET_LINK_INVALID' })
   })
 
   it('refuses an unknown, expired and replaced token, and a bad password format', async () => {
     const first = await request1()
-    expect((await request(app).post(RESET).send({ token: 'nope', password: NEW })).body).toEqual({ error: 'RESET_LINK_INVALID' })
-    expect((await request(app).post(RESET).send({ password: NEW })).body).toEqual({ error: 'RESET_LINK_INVALID' })
+    expect((await request(app).post(RESET).send({ token: 'nope', password: NEWPLAIN })).body).toEqual({ error: 'RESET_LINK_INVALID' })
+    expect((await request(app).post(RESET).send({ password: NEWPLAIN })).body).toEqual({ error: 'RESET_LINK_INVALID' })
     expect((await request(app).post(RESET).send({ token: first, password: 'plain' })).body).toEqual({ error: 'INVALID_PASSWORD_FORMAT' })
 
     await users().updateOne({ _id: 'own1' }, { $set: { resetRequestedAt: null } })
@@ -159,10 +160,10 @@ describe('POST /reset-password', () => {
     await waitFor(() => sendSpy.mock.calls.length > 1)
     const second = tokenOfLastMail()
     expect(second).not.toBe(first)
-    expect((await request(app).post(RESET).send({ token: first, password: NEW })).status).toBe(400)
+    expect((await request(app).post(RESET).send({ token: first, password: NEWPLAIN })).status).toBe(400)
 
     await users().updateOne({ _id: 'own1' }, { $set: { resetTokenExpiresAt: Date.now() - 1000 } })
-    expect((await request(app).post(RESET).send({ token: second, password: NEW })).status).toBe(400)
+    expect((await request(app).post(RESET).send({ token: second, password: NEWPLAIN })).status).toBe(400)
   })
 
   it('clears a lockout and ends the old refresh cookies; a new login works', async () => {
@@ -170,16 +171,40 @@ describe('POST /reset-password', () => {
     await users().updateOne({ _id: 'own1' }, { $set: { failedAttempts: 5, lockedUntil: Date.now() + 600000 } })
     const old = refreshCookie('own1', Math.floor(Date.now() / 1000) - 60)
     expect((await request(app).post('/api/v1/auth/refresh').set('Cookie', old)).status).toBe(200)
-    expect((await request(app).post(RESET).send({ token, password: NEW })).status).toBe(200)
+    expect((await request(app).post(RESET).send({ token, password: NEWPLAIN })).status).toBe(200)
     const doc = await user('own1')
     expect(doc).toMatchObject({ failedAttempts: 0, lockedUntil: null, resetTokenHash: null, resetTokenExpiresAt: null })
     const ended = await request(app).post('/api/v1/auth/refresh').set('Cookie', old)
     expect(ended.status).toBe(401)
     expect(ended.body).toEqual({ error: 'SESSION_ENDED' })
-    const login = await loginWith('owner1', 'new-pw')
+    const login = await loginWith('owner1', 'newpass1')
     expect(login.status).toBe(200)
     const cookie = login.headers['set-cookie'][0].split(';')[0]
     expect((await request(app).post('/api/v1/auth/refresh').set('Cookie', cookie)).status).toBe(200)
+  })
+
+  it('refuses the current password and keeps the link usable (plan 875)', async () => {
+    const token = await request1()
+    const before = await user('own1')
+    const same = await request(app).post(RESET).send({ token, password: 'oldpass1' })
+    expect(same.status).toBe(400)
+    expect(same.body).toEqual({ error: 'PASSWORD_SAME_AS_OLD' })
+    const after = await user('own1')
+    expect(after.passwordHash).toBe(before.passwordHash)
+    expect(after.resetTokenHash).toBe(before.resetTokenHash)
+    expect(after.resetTokenExpiresAt).toBe(before.resetTokenExpiresAt)
+    expect((await request(app).post(RESET).send({ token, password: NEWPLAIN })).status).toBe(200)
+    const stored = (await user('own1')).passwordHash
+    expect(stored).toMatch(/^[0-9a-f]{32}:[0-9a-f]{64}$/)
+    expect((await loginWith('owner1', NEWPLAIN)).status).toBe(200)
+    expect((await loginWith('owner1', 'oldpass1')).status).toBe(401)
+  })
+
+  it('refuses a weak plain password', async () => {
+    const token = await request1()
+    for (const password of ['short1a', 'onlyletters', '12345678', 'x'.repeat(129) + '1']) {
+      expect((await request(app).post(RESET).send({ token, password })).body).toEqual({ error: 'INVALID_PASSWORD_FORMAT' })
+    }
   })
 })
 
@@ -194,7 +219,7 @@ describe('PUT /business/team/:userId/password', () => {
     expect(res.body).toEqual({ ok: true })
     expect((await user('st1')).passwordHash).toBe(NEW)
     expect((await loginWith('staff1', 'new-pw')).status).toBe(200)
-    expect((await loginWith('staff1', 'old-pw')).status).toBe(401)
+    expect((await loginWith('staff1', 'oldpass1')).status).toBe(401)
     expect((await request(app).post('/api/v1/auth/refresh').set('Cookie', old)).body).toEqual({ error: 'SESSION_ENDED' })
   })
 

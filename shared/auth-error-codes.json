@@ -22,6 +22,7 @@
   "NO_ACCESS": "switch-business: no access to that business",
   "INVALID_BODY": "the request body has the wrong shape",
   "DB_UNAVAILABLE": "the database is not reachable",
+  "PASSWORD_SAME_AS_OLD": "reset: the new password is the current one",
   "MISSING_FIELDS": "a required field is missing",
   "NO_CONNECTION": "app only: no network (HTTP status 0)",
   "SERVER_DOWN": "app only: a server fault (5xx)"

@@ -119,10 +119,10 @@ line or file this plan names was removed, renamed or rewritten).
 - New dictionary key: `auth_msg_password_same_as_old`: «הסיסמה החדשה חייבת להיות שונה מהסיסמה הנוכחית».
 
 ## Atomic Sub-tasks
-- [ ] A1: Server — plain-password validation, same-password check before the token is used, new hash on the server; error code; tests in `server/test/password-reset.test.js` — server/utils/username.js, server/services/password-reset.js, server/routes/auth.js, shared/auth-error-codes.json, server/test/password-reset.test.js
-- [ ] A2: Client — send the plain password; map `PASSWORD_SAME_AS_OLD`; the Hebrew key — src/app/core/services/password-reset.service.ts, src/app/core/services/password-reset.service.spec.ts, src/app/core/utils/auth-messages.util.ts, src/app/core/utils/auth-messages.util.spec.ts, public/assets/data/dictionary.json
-- [ ] A3: Quote link — `quoteLinkGuard`, its spec and the `q/:token` route — src/app/core/guards/quote-link.guard.ts, src/app/core/guards/quote-link.guard.spec.ts, src/app/app.routes.ts
-- [ ] A4: Maps — breadcrumbs for the guard and the moved helpers; component-families row for the guard; regenerate inventory with `node scripts/inventory.mjs` — server/breadcrumbs.md, src/app/core/guards/breadcrumbs.md, src/app/core/breadcrumbs.md, docs/brain/component-families.md, docs/brain/inventory.md
+- [x] A1: Server — plain-password validation, same-password check before the token is used, new hash on the server; error code; tests in `server/test/password-reset.test.js` — server/utils/username.js, server/services/password-reset.js, server/routes/auth.js, shared/auth-error-codes.json, server/test/password-reset.test.js
+- [x] A2: Client — send the plain password; map `PASSWORD_SAME_AS_OLD`; the Hebrew key — src/app/core/services/password-reset.service.ts, src/app/core/services/password-reset.service.spec.ts, src/app/core/utils/auth-messages.util.ts, src/app/core/utils/auth-messages.util.spec.ts, public/assets/data/dictionary.json
+- [x] A3: Quote link — `quoteLinkGuard`, its spec and the `q/:token` route — src/app/core/guards/quote-link.guard.ts, src/app/core/guards/quote-link.guard.spec.ts, src/app/app.routes.ts
+- [x] A4: Maps — breadcrumbs for the guard and the moved helpers; component-families row for the guard; regenerate inventory with `node scripts/inventory.mjs` — server/breadcrumbs.md, src/app/core/guards/breadcrumbs.md, src/app/core/breadcrumbs.md, docs/brain/component-families.md, docs/brain/inventory.md
 
 ## Technical Considerations
 - The reset body now carries the plain password over HTTPS, exactly like `/login` does today; the server derives the stored hash with a fresh 16-byte salt (same `saltHex:hashHex` format), so the stored value never changes shape. Sign-up and the owner's staff-password form keep sending hashes (out of scope).
@@ -142,3 +142,5 @@ line or file this plan names was removed, renamed or rewritten).
 - behaviour: the reset page sends the plain password (like `/login`) so the server can compare it with the current one; the alternative (the server handing out the old salt) would leak a hash input to anyone holding a link — rejected.
 - behaviour: the quote-link fix is an app route that forwards to the server's `/q` page, not a dev-server proxy: one change works on every slot port and on the remote link, with no per-slot proxy file.
 - Runs on run branch `orch/pilot-w3` (the reset and quote code from plans 789, 790 and 829 is there, not on main).
+- Evidence: pnpm run build -> 0; pnpm run lint -> 0 (0 errors); pnpm run test:server -> 0 (3578 passed); pnpm run test:ci -> 0 (4570 SUCCESS).
+- No guards/breadcrumbs.md created (leaf folder; breadcrumbs-check forbids it): the guard row is in src/app/core/breadcrumbs.md.

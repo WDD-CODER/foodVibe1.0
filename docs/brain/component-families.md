@@ -1505,3 +1505,11 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Pieces: shared/schemas/entities/event-quote.schema.ts, server/services/event-quote.js, server/routes/event-quotes.js, src/app/core/services/event-quote.service.ts, src/app/pages/menu-intelligence/components/event-quote-panel/.
 - When: anything a client receives that shows an event's price (a quote, a later invoice or approval page) — build on the numbered immutable snapshot and its token page; never copy a cost field into it.
 - Known copies: none.
+
+### quote-link-guard — a slot forwards `/q/<token>` to the server page
+
+- Status: stable (plan 875)
+- Use: `quoteLinkGuard` in `src/app/core/guards/quote-link.guard.ts` on the route `q/:token` in `src/app/app.routes.ts`; where the app answers `/q/...` (a local slot) it sends the browser to `environment.apiUrl` + `/q/<token>` and never opens the route.
+- Pieces: quoteLinkGuard (a functional CanActivateFn for the route q/:token), createQuoteLinkGuard (src/app/core/guards/quote-link.guard.ts).
+- When: a link in an email or the UI opens a server-rendered page (`/q/...`) that the Angular dev server does not serve.
+- Known copies: none.
