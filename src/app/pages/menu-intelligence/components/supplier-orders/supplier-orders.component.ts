@@ -10,6 +10,7 @@ import {
   signal,
   viewChild
 } from '@angular/core'
+import { Router } from '@angular/router'
 import { LucideAngularModule } from 'lucide-angular'
 import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import { ModalShellComponent } from 'src/app/shared/modal-shell/modal-shell.component'
@@ -64,6 +65,8 @@ import {
 interface CardOrder {
   order: PurchaseOrder | null
   changes: OrderChange[]
+  /** Plan 846: the supplier's newest order that was sent (sent, partially received or received): the one goods are received against. */
+  receiving: PurchaseOrder | null
 }
 
 /**
@@ -100,6 +103,7 @@ export class SupplierOrdersComponent {
   private readonly menuEventData_ = inject(MenuEventDataService)
   private readonly permission_ = inject(PermissionService)
   private readonly purchaseOrders_ = inject(PurchaseOrderDataService)
+  private readonly router_ = inject(Router)
   private readonly saving = useSavingState()
 
   // 2. INPUTS
@@ -166,22 +170,32 @@ export class SupplierOrdersComponent {
     if (!id || this.purchaseOrders_.loadState_() !== 'ready') return []
     return this.purchaseOrders_.ordersForEvent(id).filter((o) => o.status === 'draft' || o.status === 'sent')
   })
+  /** Plan 846: the sent orders of this saved event (sent, partially received, received), newest first. */
+  private readonly sentOrders_ = computed(() => {
+    const id = this.stored_()?._id
+    if (!id || this.purchaseOrders_.loadState_() !== 'ready') return []
+    return this.purchaseOrders_
+      .ordersForEvent(id)
+      .filter((o) => o.status === 'sent' || o.status === 'partially_received' || o.status === 'received')
+  })
   /** Plan 845: per card, its saved order and, for a sent one, what changed since it was sent (quantities only). */
   protected readonly cardOrders_ = computed<CardOrder[]>(() => {
     const orders = this.eventOrders_()
+    const sentOrders = this.sentOrders_()
     return this.orders_().cards.map((card) => {
       const order = (card.supplierId && orders.find((o) => o.supplierId === card.supplierId)) || null
+      const receiving = (card.supplierId && sentOrders.find((o) => o.supplierId === card.supplierId)) || null
       const changes =
         order?.status === 'sent' && order.sentLines ? diffOrderLines(order.sentLines, orderLinesFromCard(card)) : []
-      return { order, changes }
+      return { order, changes, receiving }
     })
   })
   /** Plan 845: sent orders whose supplier has no card any more (the event no longer needs anything from him). */
   protected readonly noLongerNeeded_ = computed(() => {
     const onCards = new Set(this.orders_().cards.map((c) => c.supplierId))
     const seen = new Set<string>()
-    return this.eventOrders_().filter((o) => {
-      if (o.status !== 'sent' || onCards.has(o.supplierId) || seen.has(o.supplierId)) return false
+    return this.sentOrders_().filter((o) => {
+      if (o.status === 'received' || onCards.has(o.supplierId) || seen.has(o.supplierId)) return false
       seen.add(o.supplierId)
       return true
     })
@@ -330,6 +344,24 @@ export class SupplierOrdersComponent {
 
   protected orderStatusKey(order: PurchaseOrder): string {
     return `purchase_order_status_${order.status}`
+  }
+
+  /** Plan 846: goods can be received against a sent or partially received order. */
+  protected canReceive(order: PurchaseOrder | null): boolean {
+    return order?.status === 'sent' || order?.status === 'partially_received'
+  }
+
+  /** Plan 846: the chip of an order that already took a delivery. */
+  protected receivedChipKey(order: PurchaseOrder | null): string | null {
+    if (order?.status === 'partially_received') return 'receiving_status_partial'
+    if (order?.status === 'received') return 'receiving_status_received'
+    return null
+  }
+
+  /** Plan 846: closes the dialog and opens the receiving page of the order. */
+  protected openReceiving(order: PurchaseOrder): void {
+    this.close.emit()
+    void this.router_.navigate(['/receiving', order._id])
   }
 
   protected sentAtText(order: PurchaseOrder): string {

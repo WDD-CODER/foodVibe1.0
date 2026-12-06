@@ -28,6 +28,7 @@ const accessRouter = require('./routes/access');
 const notificationsRouter = require('./routes/notifications');
 const geocodeRouter = require('./routes/geocode');
 const stockRouter = require('./routes/stock');
+const receivingRouter = require('./routes/receiving');
 const diagRouter = require('./routes/diag');
 const monthPlansRouter = require('./routes/month-plans');
 const adminLearningRouter = require('./routes/admin-learning');
@@ -248,6 +249,8 @@ app.use('/api/v1/access', accessRouter);
 app.use('/api/v1/notifications', notificationsRouter);
 app.use('/api/v1/geocode', geocodeRouter);
 app.use('/api/v1/stock', stockRouter);
+// Plan 846: goods receiving against a purchase order.
+app.use('/api/v1/receiving', receivingRouter);
 // Plan 767: the menu design program's own router (the PDF measurement; plan 768 adds the export).
 app.use('/api/v1/menu-design', menuDesignRouter);
 app.use('/api/v1/diag', diagRouter);

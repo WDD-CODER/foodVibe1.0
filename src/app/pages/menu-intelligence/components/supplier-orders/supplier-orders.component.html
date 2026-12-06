@@ -33,6 +33,16 @@
 
   @for (gone of noLongerNeeded_(); track gone._id) {
     <p class="so-line-hint so-order-gone">{{ noLongerNeededText(gone) }}</p>
+    @if (canReceive(gone)) {
+      <button
+        type="button"
+        class="c-btn-ghost c-btn-ghost--sm so-order-receive so-order-gone-receive"
+        (click)="openReceiving(gone)"
+      >
+        <lucide-icon name="truck" [size]="16"></lucide-icon>
+        {{ 'receiving_open' | translatePipe }}
+      </button>
+    }
   }
 
   @if (empty_()) {
@@ -45,6 +55,9 @@
             <h4 class="so-card-name">{{ card.name }}</h4>
             @if (card.phone) {
               <span class="so-card-phone" dir="ltr">{{ card.phone }}</span>
+            }
+            @if (receivedChipKey(cardOrders_()[i].receiving); as receivedKey) {
+              <span class="c-chip c-chip--sm c-chip--green so-order-received">{{ receivedKey | translatePipe }}</span>
             }
             @if (cardOrders_()[i].order; as saved) {
               <span
@@ -158,6 +171,18 @@
               >
                 {{ 'purchase_order_save' | translatePipe }}
               </button>
+              @if (cardOrders_()[i].receiving; as receivable) {
+                @if (canReceive(receivable)) {
+                  <button
+                    type="button"
+                    class="c-btn-ghost c-btn-ghost--sm so-order-receive"
+                    (click)="openReceiving(receivable)"
+                  >
+                    <lucide-icon name="truck" [size]="16"></lucide-icon>
+                    {{ 'receiving_open' | translatePipe }}
+                  </button>
+                }
+              }
               @if (cardOrders_()[i].order?.status === 'draft') {
                 <button
                   type="button"

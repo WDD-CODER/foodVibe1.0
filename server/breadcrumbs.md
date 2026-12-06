@@ -56,6 +56,7 @@
 | `routes/access.js` | Mounted at `/api/v1/access` (plan 615; filled by plan 631, C-ACCESS): `GET /businesses` (where the user may go), `POST` / `DELETE` / `GET /grants` (platform admin grants, owner lists and removes); no query of its own |
 | `services/access.js` | Which business a session is in (plan 631, ADR 0032): `resolveSession`, `canEnter`, `stillActing` (the per-request re-check of an acting token), `liveGrant`, `listEnterable` and the grant helpers; the only reader and writer of `businessAccess` |
 | `routes/stock.js` | Mounted at `/api/v1/stock` (plan 615, C-STOCK): empty until plan 635 |
+| `routes/receiving.js` | Mounted at `/api/v1/receiving` (plan 846): `POST /` stores a goods receipt against a `sent` / `partially_received` purchase order (outcome per line, `baseQuantity`, the order's new status; `paidPrice` and the credit need `editMoney`), `GET /orders/:orderId` returns `{ order, receipts }` (money removed for staff), `POST /:id/credit-received` marks a credit received (owner, one way); tested in `test/receiving.test.js` |
 | `routes/diag.js` | Mounted at `/api/v1/diag` (plan 615, C-DIAG): empty until plan 633 |
 | `routes/ai/voice.js` | Mounted at `/api/v1/ai/voice` inside `routes/ai.js` (plan 615): empty until plan 621 |
 | `routes/ai/logistics.js` | Mounted at `/api/v1/ai/logistics` (plan 615, C-LOAD): empty until plan 622 |

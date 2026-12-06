@@ -1,6 +1,7 @@
 import { signal, type WritableSignal } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { By } from '@angular/platform-browser'
+import { Router } from '@angular/router'
 import { LucideAngularModule } from 'lucide-angular'
 import { MessageCircle, Undo2 } from 'lucide-angular'
 import { EventPlanService } from 'src/app/core/engine/event-plan.service'
@@ -526,6 +527,60 @@ describe('SupplierOrdersComponent', () => {
       expect(userMsg.onSetSuccessMsg).not.toHaveBeenCalled()
       expect(openSpy).not.toHaveBeenCalled()
       expect(el().querySelector('.so-order-status')).toBeNull()
+    })
+
+    describe('receiving goods (plan 846)', () => {
+      const withStatus = (status: PurchaseOrder['status']): PurchaseOrder => ({ ...sentOrder([]), status })
+
+      it('shows «קבלת סחורה» for a sent and a partially received order only', () => {
+        for (const [status, shown] of [
+          ['sent', true],
+          ['partially_received', true],
+          ['received', false],
+          ['draft', false]
+        ] as const) {
+          TestBed.resetTestingModule()
+          createSaved()
+          orderList.set([withStatus(status)])
+          fixture.detectChanges()
+          expect(!!el().querySelector('.so-card .so-order-receive')).withContext(status).toBe(shown)
+        }
+        TestBed.resetTestingModule()
+        createSaved()
+        expect(el().querySelector('.so-order-receive')).withContext('none').toBeNull()
+      })
+
+      it('the button closes the dialog and opens /receiving/<order id>', () => {
+        createSaved()
+        const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true)
+        const closed = jasmine.createSpy('closed')
+        component.close.subscribe(closed)
+        orderList.set([withStatus('partially_received')])
+        fixture.detectChanges()
+        click('.so-order-receive')
+        expect(closed).toHaveBeenCalled()
+        expect(navigate).toHaveBeenCalledWith(['/receiving', 'po-sent'])
+      })
+
+      it('shows the chip «התקבלה חלקית» or «התקבלה» beside the other chips', () => {
+        createSaved()
+        orderList.set([withStatus('partially_received')])
+        fixture.detectChanges()
+        expect(el().querySelector('.so-order-received')?.textContent?.trim()).toBe('receiving_status_partial')
+        orderList.set([withStatus('received')])
+        fixture.detectChanges()
+        expect(el().querySelector('.so-order-received')?.textContent?.trim()).toBe('receiving_status_received')
+        orderList.set([withStatus('sent')])
+        fixture.detectChanges()
+        expect(el().querySelector('.so-order-received')).toBeNull()
+      })
+
+      it('the «כבר לא נחוצה» line of a sent order also offers the receiving button', () => {
+        createSaved()
+        orderList.set([{ ...sentOrder([]), supplierId: 'old-sup', supplierName: 'ספק ישן' }])
+        fixture.detectChanges()
+        expect(el().querySelector('.so-order-gone-receive')).not.toBeNull()
+      })
     })
   })
 })
