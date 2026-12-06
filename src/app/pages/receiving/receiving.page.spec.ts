@@ -7,6 +7,8 @@ import { PageHeaderComponent } from 'src/app/shared/page-header/page-header.comp
 import { PermissionService } from '@services/permission.service'
 import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
+import { KitchenStateService } from '@services/kitchen-state.service'
+import { BusinessService } from '@services/business.service'
 import type { PurchaseOrder } from '@schemas/entities/purchase-order.schema'
 import type { GoodsReceipt } from '@schemas/entities/goods-receipt.schema'
 import { ReceivingPage } from './receiving.page'
@@ -79,6 +81,8 @@ describe('ReceivingPage (plan 846)', () => {
           }
         },
         { provide: PermissionService, useValue: { isOwner_: signal(owner) } },
+        { provide: KitchenStateService, useValue: { suppliers_: signal([{ _id: 's1', phone: '0521234567' }]) } },
+        { provide: BusinessService, useValue: { business_: signal({ name: 'המסעדה' }) } },
         { provide: TranslationService, useValue: translation },
         {
           provide: UserMsgService,
@@ -174,6 +178,69 @@ describe('ReceivingPage (plan 846)', () => {
     await create()
     expect(input('rc-paid-0')).toBeNull()
     expect(el().textContent).not.toContain('receiving_expected_price')
+  })
+
+  describe('credit request button (plan 857)', () => {
+    const receipt = (over: Partial<GoodsReceipt>, line: Partial<GoodsReceipt['lines'][number]>): GoodsReceipt =>
+      ({
+        _id: 'r1',
+        receivedAt: Date.UTC(2026, 11, 2),
+        receivedBy: 'me',
+        closedOrder: false,
+        lines: [
+          {
+            lineIndex: 0,
+            name: 'עגבניות',
+            unit: 'kg',
+            orderedQty: 10,
+            receivedQty: 10,
+            rejectedQty: 0,
+            outcome: 'ok',
+            ...line
+          }
+        ],
+        ...over
+      }) as unknown as GoodsReceipt
+    const button = (): HTMLElement | null => el().querySelector('[data-testid="rc-credit-request"]')
+
+    it('shows for a damaged line, a closed shortage and a higher paid price', async () => {
+      for (const r of [
+        receipt({}, { rejectedQty: 1, receivedQty: 9, expectedPrice: 5 }),
+        receipt({ closedOrder: true }, { receivedQty: 6, expectedPrice: 5 }),
+        receipt({}, { expectedPrice: 5, paidPrice: 6 })
+      ]) {
+        TestBed.resetTestingModule()
+        data = { order: makeOrder(), receipts: [r] }
+        await create()
+        expect(button()).not.toBeNull()
+      }
+    })
+
+    it('opens the popup', async () => {
+      data = { order: makeOrder(), receipts: [receipt({}, { rejectedQty: 1, receivedQty: 9, expectedPrice: 5 })] }
+      await create()
+      button()!.click()
+      fixture.detectChanges()
+      expect(el().querySelector('app-credit-request-dialog')).not.toBeNull()
+    })
+
+    it('is not shown for a plain receipt, after the credit was received, or for staff', async () => {
+      data = { order: makeOrder(), receipts: [receipt({}, { expectedPrice: 5, paidPrice: 5 })] }
+      await create()
+      expect(button()).toBeNull()
+      TestBed.resetTestingModule()
+      data = {
+        order: makeOrder(),
+        receipts: [receipt({ creditStatus: 'received' }, { rejectedQty: 1, receivedQty: 9, expectedPrice: 5 })]
+      }
+      await create()
+      expect(button()).toBeNull()
+      TestBed.resetTestingModule()
+      owner = false
+      data = { order: makeOrder(), receipts: [receipt({}, { rejectedQty: 1, receivedQty: 9 })] }
+      await create()
+      expect(button()).toBeNull()
+    })
   })
 
   it('a finished order shows no form', async () => {

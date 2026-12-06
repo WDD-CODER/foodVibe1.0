@@ -8,6 +8,7 @@ Reusable standalone components, modals, and list/table primitives used across pa
 
 | File/Directory | Purpose | Key Exports |
 |---------------|---------|-------------|
+| `credit-request-dialog/` | Plan 857: popup with a ready message to a supplier for prices above the agreed price, short or damaged goods; send by WhatsApp or copy; the util file beside it has `priceGap`, `creditTotal`, `buildCreditRequestMessage`, `creditLinesFromReceipt` | CreditRequestDialogComponent |
 | `hours-editor/` | Day-chip + time-range rows editor (venue hours) | HoursEditorComponent |
 | `add-item-modal/` | Generic add-item flow | AddItemModalComponent |
 | `add-equipment-modal/` | Add equipment dialog | AddEquipmentModalComponent |

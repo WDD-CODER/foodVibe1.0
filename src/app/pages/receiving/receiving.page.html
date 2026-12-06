@@ -223,7 +223,25 @@
         >
           {{ 'receiving_credit_mark' | translatePipe }}
         </button>
-        } }
+        } } @if (creditLines(receipt); as creditList) { @if (creditList.length > 0) {
+        <button
+          type="button"
+          class="c-btn-ghost c-btn-ghost--sm"
+          data-testid="rc-credit-request"
+          (click)="creditReceiptId_.set(receipt._id)"
+        >
+          {{ 'credit_request_open' | translatePipe }}
+        </button>
+        @if (creditReceiptId_() === receipt._id) {
+        <app-credit-request-dialog
+          [lines]="creditList"
+          [supplierName]="order.supplierName"
+          [phone]="creditPhone()"
+          [business]="businessName()"
+          [reference]="creditReference(receipt)"
+          (dismissed)="creditReceiptId_.set(null)"
+        />
+        } } }
       </li>
       }
     </ul>

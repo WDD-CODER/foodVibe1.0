@@ -1,0 +1,160 @@
+import { formatMoney, formatPct1, roundMoney } from 'src/app/core/engine/rounding'
+import { formatDate, unitLabel } from 'src/app/core/utils/supplier-orders.util'
+import type { GoodsReceipt } from '@schemas/entities/goods-receipt.schema'
+
+/** Plan 857: the gap rule, the lines of a credit request and the message to the supplier. Pure: no service. */
+type Translate = (key: string) => string
+
+const RLM = '‏'
+const MIN_GAP = 0.01
+
+export type CreditLineKind = 'price' | 'short' | 'damaged'
+
+export interface CreditLine {
+  id: string
+  kind: CreditLineKind
+  name: string
+  unit: string
+  agreedPrice?: number
+  chargedPrice?: number
+  /** Units charged (price line), missing or damaged. `null` = not known yet. */
+  qty: number | null
+}
+
+export type CreditReference = { kind: 'invoice'; number?: string; date?: string } | { kind: 'delivery'; date?: string }
+
+export interface CreditHeader {
+  supplierName: string
+  business: string
+  reference: CreditReference
+}
+
+export interface PriceGap {
+  diff: number
+  pct: number
+}
+
+/** The charged price above the agreed one by at least 0.01; both must be above 0. Otherwise `null`. */
+export function priceGap(agreed: number | null | undefined, charged: number | null | undefined): PriceGap | null {
+  if (typeof agreed !== 'number' || typeof charged !== 'number') return null
+  if (!(agreed > 0) || !(charged > 0)) return null
+  const diff = charged - agreed
+  if (diff < MIN_GAP - 1e-9) return null
+  return { diff, pct: (diff / agreed) * 100 }
+}
+
+/** The money of one line, or `null` when it cannot be worked out yet. */
+export function lineAmount(line: CreditLine): number | null {
+  if (line.qty === null || !(line.qty > 0)) return null
+  if (line.kind === 'price') {
+    const gap = priceGap(line.agreedPrice, line.chargedPrice)
+    return gap ? roundMoney(gap.diff * line.qty) : null
+  }
+  return typeof line.agreedPrice === 'number' && line.agreedPrice > 0 ? roundMoney(line.qty * line.agreedPrice) : null
+}
+
+/** The sum of the known amounts; `isPartial` when any line had none; `hasAmount` when at least one had. */
+export function creditTotal(lines: readonly CreditLine[]): { total: number; isPartial: boolean; hasAmount: boolean } {
+  let total = 0
+  let isPartial = false
+  let hasAmount = false
+  for (const line of lines) {
+    const amount = lineAmount(line)
+    if (amount === null) isPartial = true
+    else {
+      total += amount
+      hasAmount = true
+    }
+  }
+  return { total: roundMoney(total), isPartial, hasAmount }
+}
+
+function fill(template: string, values: Record<string, string>): string {
+  return Object.entries(values).reduce((text, [key, value]) => text.split(`{${key}}`).join(value), template)
+}
+
+function qtyText(n: number): string {
+  return String(Math.round(n * 1000) / 1000)
+}
+
+function lineText(line: CreditLine, t: Translate): string {
+  const unit = unitLabel(line.unit, t)
+  const amount = lineAmount(line)
+  if (line.kind === 'price') {
+    const gap = priceGap(line.agreedPrice, line.chargedPrice)
+    const values = {
+      name: line.name,
+      unit,
+      charged: formatMoney(line.chargedPrice ?? 0),
+      agreed: formatMoney(line.agreedPrice ?? 0),
+      diff: formatMoney(gap?.diff ?? 0),
+      pct: formatPct1(gap?.pct ?? 0),
+      qty: line.qty === null ? '' : qtyText(line.qty),
+      amount: amount === null ? '' : formatMoney(amount)
+    }
+    return RLM + fill(t(amount === null ? 'credit_request_line_price' : 'credit_request_line_price_qty'), values)
+  }
+  const base = fill(t(line.kind === 'short' ? 'credit_request_line_short' : 'credit_request_line_damaged'), {
+    name: line.name,
+    qty: qtyText(line.qty ?? 0),
+    unit
+  })
+  const extra = amount === null ? '' : fill(t('credit_request_line_amount'), { amount: formatMoney(amount) })
+  return RLM + base + extra
+}
+
+function introText(reference: CreditReference, t: Translate): string {
+  const date = formatDate(reference.date)
+  if (reference.kind === 'invoice') {
+    const number = reference.number?.trim() ?? ''
+    if (!number && !date) return t('credit_request_intro_invoice_plain')
+    return fill(t('credit_request_intro_invoice'), { number: number || '—', date: date || '—' })
+  }
+  return date ? fill(t('credit_request_intro_delivery'), { date }) : t('credit_request_intro_delivery_plain')
+}
+
+/** The message to the supplier: greeting, intro, one bullet per line, the total, the closing. */
+export function buildCreditRequestMessage(header: CreditHeader, lines: readonly CreditLine[], t: Translate): string {
+  const parts = [
+    RLM + fill(t('credit_request_greeting'), { supplier: header.supplierName }),
+    RLM + introText(header.reference, t),
+    lines.map((line) => lineText(line, t)).join('\n')
+  ]
+  const { total, isPartial, hasAmount } = creditTotal(lines)
+  if (hasAmount) {
+    parts.push(
+      RLM + fill(t(isPartial ? 'credit_request_total_partial' : 'credit_request_total'), { amount: formatMoney(total) })
+    )
+  }
+  parts.push(RLM + fill(t('credit_request_closing'), { business: header.business }))
+  return parts.join('\n\n')
+}
+
+/** The lines a saved receipt gives: damaged units, units missing from a closed order, a paid price above the order. */
+export function creditLinesFromReceipt(receipt: GoodsReceipt): CreditLine[] {
+  const lines: CreditLine[] = []
+  for (const l of receipt.lines) {
+    const base = { name: l.name, unit: l.unit }
+    const agreed = typeof l.expectedPrice === 'number' && l.expectedPrice > 0 ? { agreedPrice: l.expectedPrice } : {}
+    if (l.rejectedQty > 0) {
+      lines.push({ id: `${l.lineIndex}-damaged`, kind: 'damaged', ...base, ...agreed, qty: l.rejectedQty })
+    }
+    if (receipt.closedOrder) {
+      const missing = l.orderedQty - l.receivedQty - l.rejectedQty
+      if (missing > 0) {
+        lines.push({ id: `${l.lineIndex}-short`, kind: 'short', ...base, ...agreed, qty: missing })
+      }
+    }
+    if (priceGap(l.expectedPrice, l.paidPrice)) {
+      lines.push({
+        id: `${l.lineIndex}-price`,
+        kind: 'price',
+        ...base,
+        agreedPrice: l.expectedPrice,
+        chargedPrice: l.paidPrice,
+        qty: l.receivedQty > 0 ? l.receivedQty : null
+      })
+    }
+  }
+  return lines
+}

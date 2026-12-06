@@ -31,6 +31,26 @@
     @if (impact_(); as impact) {
       <app-price-impact-panel [rows]="impact" />
     }
+    @if (gap_(); as gap) {
+      @if (allowed_()) {
+        <section class="c-glass-panel import-credit" data-testid="credit-strip">
+          <span class="import-credit__text">{{ stripText_() }}</span>
+          <button type="button" class="c-btn-ghost" data-testid="credit-open" (click)="isCreditOpen_.set(true)">
+            {{ 'credit_request_open' | translatePipe }}
+          </button>
+        </section>
+        @if (isCreditOpen_()) {
+          <app-credit-request-dialog
+            [lines]="gap.lines"
+            [supplierName]="gap.supplierName"
+            [phone]="gap.phone"
+            [business]="businessName_()"
+            [reference]="gap.reference"
+            (dismissed)="isCreditOpen_.set(false)"
+          />
+        }
+      }
+    }
 
     @if (!embedded() || errorKey_()) {
       <section class="import-paste c-glass-panel" [class.import-paste--compact]="rows_().length > 0">
