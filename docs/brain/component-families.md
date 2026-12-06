@@ -424,6 +424,14 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - When: a page shows events laid out by day.
 - Known copies: none.
 
+### event-crew — who works an event
+
+- Status: stable — plan 852
+- Use: `src/app/core/utils/crew-schedule.util.ts` (`crewByRole`, `feedLabourFromCrew`, `crewScheduleText`, `crewScheduleLink`) · `app-event-crew-panel` (`src/app/pages/menu-intelligence/components/event-crew-panel/`, owner only; `crew` is a money field)
+- When: a screen lists the people of an event, compares them with the labour lines or sends them their schedule; never per-person pay.
+- Pieces: crew-schedule.util.ts, event-crew-panel.
+- Known copies: none.
+
 ## Logic families
 
 ### entity-data-service — load and save one entity type
