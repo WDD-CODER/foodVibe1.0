@@ -245,6 +245,12 @@ export class InventoryProductListComponent implements OnInit, OnDestroy {
         icon: 'clipboard-list',
         run: () => this.router.navigate(['/inventory/import'])
       })
+      // Plan 849: the same people can bring their own CSV or Excel file.
+      actions.push({
+        labelKey: 'file_import_open',
+        icon: 'clipboard-list',
+        run: () => this.router.navigate(['/inventory/import-file'])
+      })
     }
     this.heroFab.setPageActions(actions, 'replace')
   }

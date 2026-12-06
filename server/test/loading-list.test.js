@@ -48,3 +48,77 @@ describe('buildLoadingList - logistics rows', () => {
     expect(build([eq('a', RULE)], 100, [ans('x')]).map(r => r.source)).toEqual(['equipment', 'logistics'])
   })
 })
+
+// Plan 853 - equipment named by the menu's dishes, and the returns summary.
+const { servingStyleOf, summarizeReturns } = require('../generated/schemas/logistics/loading-list')
+
+const ent = (equipmentId, quantity, isCritical = false) => ({ equipmentId, quantity, isCritical })
+const dish = (name, baseline, serviceOverrides) => ({ name, baseline, ...(serviceOverrides && { serviceOverrides }) })
+const withDishes = (equipment, dishes, servingStyle = null, guestCount = 100) => buildLoadingList({ equipment, guestCount, answers: [], dishes, servingStyle })
+
+describe('buildLoadingList - menu dishes (plan 853)', () => {
+  it('a dish alone gives a row with its quantity and its name', () => {
+    const rows = withDishes([eq('a')], [dish('אורז', [ent('a', 2)])])
+    expect(rows).toEqual([{ key: 'eq:a', label: 'צa', source: 'equipment', quantity: 2, owned: 3, shortage: 0, dishes: ['אורז'] }])
+  })
+  it('two dishes on the same equipment give the larger quantity and both names, not the sum', () => {
+    const rows = withDishes([eq('a')], [dish('אורז', [ent('a', 2)]), dish('סלט', [ent('a', 4)]), dish('אורז', [ent('a', 1)])])
+    expect(rows[0].quantity).toBe(4)
+    expect(rows[0].dishes).toEqual(['אורז', 'סלט'])
+    expect(rows[0].shortage).toBe(1)
+  })
+  it('the larger of the guest rule and the dish wins both ways', () => {
+    expect(withDishes([eq('a', RULE)], [dish('d', [ent('a', 1)])], null, 150)[0].quantity).toBe(3)
+    expect(withDishes([eq('a', RULE)], [dish('d', [ent('a', 9)])], null, 150)[0].quantity).toBe(9)
+  })
+  it('a service-style override replaces the same equipment baseline and adds a new one', () => {
+    const d = dish('d', [ent('a', 2)], [{ serviceStyle: 'buffet', equipment: [ent('a', 5), ent('b', 1)] }])
+    const rows = withDishes([eq('a'), eq('b')], [d], 'buffet')
+    expect(rows.map(r => [r.key, r.quantity])).toEqual([['eq:a', 5], ['eq:b', 1]])
+    const other = withDishes([eq('a'), eq('b')], [d], 'plated')
+    expect(other.map(r => [r.key, r.quantity])).toEqual([['eq:a', 2]])
+  })
+  it('a null serving style ignores overrides', () => {
+    const d = dish('d', [ent('a', 2)], [{ serviceStyle: 'buffet', equipment: [ent('a', 5)] }])
+    expect(withDishes([eq('a')], [d], null)[0].quantity).toBe(2)
+  })
+  it('a critical entry sets critical', () => {
+    const rows = withDishes([eq('a'), eq('b')], [dish('d', [ent('a', 1, true), ent('b', 1)])])
+    expect(rows[0].critical).toBe(true)
+    expect(rows[1].critical).toBeUndefined()
+  })
+  it('an unknown or deleted equipment id and a quantity 0 give no row', () => {
+    expect(withDishes([eq('a', null, { deletedAt: 5 }), eq('b')], [dish('d', [ent('a', 2), ent('zz', 2), ent('b', 0)])])).toEqual([])
+  })
+  it('without dishes the old result is unchanged', () => {
+    expect(build([eq('a', RULE)], 150)[0]).toEqual({ key: 'eq:a', label: 'צa', source: 'equipment', quantity: 3, owned: 3, shortage: 0 })
+  })
+})
+
+describe('servingStyleOf', () => {
+  it('maps keys that contain plated, buffet or takeaway; anything else is null', () => {
+    expect(servingStyleOf('plated_course')).toBe('plated')
+    expect(servingStyleOf('buffet_family')).toBe('buffet')
+    expect(servingStyleOf('my_takeaway')).toBe('takeaway')
+    expect(servingStyleOf('cocktail_passed')).toBeNull()
+    expect(servingStyleOf('')).toBeNull()
+  })
+})
+
+describe('summarizeReturns', () => {
+  const rows = [{ key: 'k1', quantity: 4 }, { key: 'k2', quantity: 2 }]
+  it('a row without a record counts all its quantity as uncounted', () => {
+    expect(summarizeReturns(rows, [])).toEqual({ missing: 0, broken: 0, lossCost: 0, uncountedByKey: { k1: 4, k2: 2 } })
+  })
+  it('a partial record sums missing, broken and cost; a record whose row left the sheet is ignored', () => {
+    const returns = [
+      { key: 'k1', label: 'a', planned: 4, returned: 1, missing: 1, broken: 1, lossCost: 30 },
+      { key: 'gone', label: 'g', planned: 3, returned: 0, missing: 3, broken: 0, lossCost: 99 },
+    ]
+    expect(summarizeReturns(rows, returns)).toEqual({ missing: 1, broken: 1, lossCost: 30, uncountedByKey: { k1: 1, k2: 2 } })
+  })
+  it('uncounted never goes below 0 when the planned quantity shrank', () => {
+    const r = summarizeReturns([{ key: 'k1', quantity: 1 }], [{ key: 'k1', label: 'a', planned: 4, returned: 4, missing: 0, broken: 0 }])
+    expect(r.uncountedByKey.k1).toBe(0)
+  })
+})

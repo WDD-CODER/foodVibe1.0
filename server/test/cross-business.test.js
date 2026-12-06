@@ -66,6 +66,8 @@ const BODY = {
   invoices: () => ({}),
   diagnoses: () => ({}),
   stockCounts: () => ({}),
+  // Plan 846: written only by its router.
+  goodsReceipts: () => ({}),
   // floorPlans / waitlistEntries: written only by their routers (plan 662, C-REGISTRY-R).
   floorPlans: () => ({}),
   waitlistEntries: () => ({}),
@@ -73,6 +75,11 @@ const BODY = {
   menuDishes: () => menuDishBody({ name: 'מנה X' }),
   dishSalesMonths: () => dishMonthBody(),
   dishSalesAliases: () => dishAliasBody({ name: 'שם X' }),
+  // Plan 845: a saved supplier order (generic API).
+  purchaseOrders: () => ({
+    supplierId: 'sup-X', supplierName: 'ספק X', eventIds: ['evt-X'], source: 'event', status: 'draft',
+    lines: [{ productId: 'p-X', name: 'עגבניה', unit: 'kg', buyQty: 2, expectedPrice: 8 }], expectedTotal: 16, sendCount: 0,
+  }),
   VERSION_HISTORY: () => ({ entityType: 'recipes', entityId: 'entity-X', note: 'x' }),
   activity_log: () => ({ action: 'x', at: 1 }),
   DICTIONARY_OVERRIDES: () => ({ items: { a: 'b' } }),

@@ -71,6 +71,10 @@ const COLLECTIONS = [
   { name: 'menuDishes',               userData: true , cloneable: false, backup: true , searchable: false, softDelete: false },
   { name: 'dishSalesMonths',          userData: true , cloneable: false, backup: true , searchable: false, softDelete: false },
   { name: 'dishSalesAliases',         userData: true , cloneable: false, backup: true , searchable: false, softDelete: false },
+  // Plan 845: a saved order to a supplier, written through the generic API (owner and staff); hard delete.
+  { name: 'purchaseOrders',           userData: true , cloneable: false, backup: true , searchable: false, softDelete: false },
+  // Plan 846: goods received against an order; read through the generic API, every write goes through routes/receiving.js.
+  { name: 'goodsReceipts',            userData: true , cloneable: false, backup: true , searchable: false, softDelete: false, routerWrites: true },
   // Server-only (no generic API).
   { name: 'priceHistory',             userData: false, cloneable: false, backup: false, searchable: false, softDelete: false }, // C-INVOICE, plan 625
   { name: 'invoiceAliases',           userData: false, cloneable: false, backup: false, searchable: false, softDelete: false }, // C-ALIAS, plan 627
@@ -90,6 +94,7 @@ const COLLECTIONS = [
   { name: 'tableHolds',               userData: false, cloneable: false, backup: false, searchable: false, softDelete: false }, // C-HOLD, INV-7, plan 667
   { name: 'assistantRuns',            userData: false, cloneable: false, backup: false, searchable: false, softDelete: false }, // C-RUNS, plan 752: server-only; read through routes/assistant-runs.js
   { name: 'eventQuotes',             userData: false, cloneable: false, backup: false, searchable: false, softDelete: false }, // plan 829: client price quotes, written only by routes/event-quotes.js
+  { name: 'prepSheets',               userData: false, cloneable: false, backup: false, searchable: false, softDelete: false }, // plan 848: live prep sheets, written only by routes/prep-sheets.js
   // Plan 760: platform-wide settings, no businessId. One document so far (`assistant-engine`), written by the platform admin only.
   { name: 'platformSettings',         userData: false, cloneable: false, backup: false, searchable: false, softDelete: false },
 ]

@@ -1,0 +1,105 @@
+/* Plan 846: the receiving page. Logical properties only; the page scrolls as a whole page. */
+.rc-page,
+.rc-panel,
+.rc-line {
+  display: grid;
+  align-content: start;
+}
+
+.rc-page {
+  gap: var(--space-4, 1rem);
+  padding-block-end: 2rem;
+}
+
+.rc-panel {
+  gap: 0.75rem;
+  padding: 1rem;
+}
+
+.rc-h {
+  margin: 0;
+  font-size: var(--fs-lg);
+  overflow-wrap: anywhere;
+}
+
+.rc-meta,
+.rc-qty,
+.rc-done,
+.rc-receipt,
+.rc-actions {
+  display: flex;
+  flex-flow: row wrap;
+  align-items: center;
+  column-gap: 0.5rem;
+  row-gap: 0.25rem;
+}
+
+.rc-meta,
+.rc-qty,
+.rc-done,
+.rc-summary,
+.rc-credit,
+.rc-note {
+  margin: 0;
+}
+
+.rc-summary,
+.rc-credit,
+.rc-name {
+  font-weight: 600;
+}
+
+.rc-lines,
+.rc-receipts {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rc-line {
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+}
+
+.rc-line-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-flow: row wrap;
+  column-gap: 0.5rem;
+}
+
+.rc-fields,
+.rc-problem,
+.rc-price {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  align-items: end;
+  gap: 0.75rem;
+}
+
+.rc-field {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.rc-label {
+  font-size: var(--fs-sm);
+}
+
+.rc-input,
+.rc-problem-btn {
+  min-block-size: 3rem;
+}
+
+.rc-problem-btn {
+  justify-content: center;
+}
+
+.rc-receipt {
+  gap: 0.5rem 0.75rem;
+}

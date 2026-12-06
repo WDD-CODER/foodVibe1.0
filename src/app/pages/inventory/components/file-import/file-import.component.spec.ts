@@ -1,0 +1,167 @@
+import { signal } from '@angular/core'
+import { ComponentFixture, TestBed } from '@angular/core/testing'
+import { provideRouter } from '@angular/router'
+import { FileText, LucideAngularModule } from 'lucide-angular'
+import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
+import { ConfirmModalService } from '@services/confirm-modal.service'
+import { KitchenStateService } from '@services/kitchen-state.service'
+import { LoggingService } from '@services/logging.service'
+import { PermissionService } from '@services/permission.service'
+import { ProductImportService } from '@services/product-import.service'
+import { TranslationService } from '@services/translation.service'
+import { Product } from '@models/product.model'
+import { Supplier } from '@models/supplier.model'
+import { CustomerImportService } from '../../services/customer-import.service'
+import { FileImportComponent } from './file-import.component'
+
+const PRODUCTS = [
+  { _id: 'p1', nameHebrew: 'קמח', baseUnit: 'kg', sources: [{ supplierId: 'sup1', price: 4.5 }] },
+  { _id: 'p2', nameHebrew: 'שמן', baseUnit: 'liter', sources: [{ supplierId: 'sup1', price: 10 }] }
+] as unknown as Product[]
+
+const TEXTS: Record<string, string> = {
+  file_import_found: 'נמצאו {n} שורות',
+  file_import_counts: '{new} חדשים · {changed} שינוי מחיר · {same} ללא שינוי · {problems} דורשות בדיקה',
+  file_import_partial_failed: 'נעצרה אחרי {n}',
+  file_import_saved_summary: 'נשמרו: {created} חדשים, {updated} עודכנו, {skipped} דולגו'
+}
+
+describe('FileImportComponent', () => {
+  let fixture: ComponentFixture<FileImportComponent>
+  let calls: string[]
+  let applyProducts: jasmine.Spy
+  let applySuppliers: jasmine.Spy
+  let applyClients: jasmine.Spy
+  let suppliers: ReturnType<typeof signal<Supplier[]>>
+  let allowed: boolean
+
+  async function setup(can = true): Promise<void> {
+    allowed = can
+    calls = []
+    suppliers = signal<Supplier[]>([{ _id: 'sup1', nameHebrew: 'ירקן' } as Supplier])
+    applyProducts = jasmine.createSpy('apply').and.callFake(async (supplierId: string | null, rows: unknown[]) => {
+      calls.push(`products:${supplierId}:${rows.length}`)
+      return { created: rows.length, updated: 0, skipped: 0, skippedRows: [] }
+    })
+    applySuppliers = jasmine.createSpy('applySuppliers').and.callFake(async (rows: { name: string }[]) => {
+      calls.push(`suppliers:${rows.map((r) => r.name).join('|')}`)
+      suppliers.update((list) => [
+        ...list,
+        ...rows.map((r, i) => ({ _id: `new${list.length + i}`, nameHebrew: r.name }) as Supplier)
+      ])
+      return { created: rows.length, skipped: 0, skippedRows: [] }
+    })
+    applyClients = jasmine.createSpy('applyClients').and.resolveTo({ created: 1, skipped: 0, skippedRows: [] })
+    TestBed.configureTestingModule({
+      imports: [FileImportComponent, LucideAngularModule.pick({ ...TEST_LUCIDE_ICONS, FileText })],
+      providers: [
+        provideRouter([]),
+        { provide: PermissionService, useValue: { can: () => allowed } },
+        { provide: KitchenStateService, useValue: { products_: signal(PRODUCTS), suppliers_: suppliers } },
+        { provide: ProductImportService, useValue: { apply: applyProducts } },
+        { provide: CustomerImportService, useValue: { applySuppliers, applyClients } },
+        { provide: ConfirmModalService, useValue: { open: jasmine.createSpy('open').and.resolveTo(true) } },
+        { provide: TranslationService, useValue: { translate: (key: string) => TEXTS[key] ?? key } },
+        { provide: LoggingService, useValue: jasmine.createSpyObj<LoggingService>('LoggingService', ['error']) }
+      ]
+    })
+    fixture = TestBed.createComponent(FileImportComponent)
+    fixture.detectChanges()
+    await fixture.whenStable()
+  }
+
+  async function choose(text: string, name = 'a.csv'): Promise<void> {
+    const input = fixture.nativeElement.querySelector('[data-testid="file-import-input"]') as HTMLInputElement
+    const transfer = new DataTransfer()
+    transfer.items.add(new File([text], name, { type: 'text/csv' }))
+    input.files = transfer.files
+    input.dispatchEvent(new Event('change'))
+    await settle()
+  }
+
+  /** The file read and the saves are promises the zone cannot see: wait a few ticks, then render. */
+  async function settle(): Promise<void> {
+    for (let i = 0; i < 6; i += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 20))
+      fixture.detectChanges()
+      await fixture.whenStable()
+    }
+  }
+
+  const text = (id: string): string =>
+    (fixture.nativeElement.querySelector(`[data-testid="${id}"]`)?.textContent ?? '').trim()
+  const saveButton = (): HTMLButtonElement => fixture.nativeElement.querySelector('[data-testid="file-import-save"]')
+
+  it('shows the empty state before a file is chosen and the save button explains itself', async () => {
+    await setup()
+    expect(fixture.nativeElement.querySelector('[data-testid="file-import-empty"]')).not.toBeNull()
+    expect(text('file-import-found')).toBe('')
+  })
+
+  it('guesses the columns, counts new, changed and same rows and enables save', async () => {
+    await setup()
+    await choose('שם,יחידה,מחיר\nקמח,kg,5\nשמן,liter,10\nעגבניה,kg,3\n,kg,2\n')
+    expect(text('file-import-found')).toBe('נמצאו 4 שורות')
+    expect(text('file-import-counts')).toBe('1 חדשים · 2 שינוי מחיר · 0 ללא שינוי · 1 דורשות בדיקה')
+    expect(saveButton().disabled).toBeFalse()
+  })
+
+  it('compares against the chosen supplier: a different price is a change, the same price is unchanged', async () => {
+    await setup()
+    await choose('שם,יחידה,מחיר\nקמח,kg,5\nשמן,liter,10\n')
+    ;(fixture.componentInstance as unknown as { supplierId_: { set(v: string): void } }).supplierId_.set('sup1')
+    fixture.detectChanges()
+    expect(text('file-import-counts')).toBe('0 חדשים · 1 שינוי מחיר · 1 ללא שינוי · 0 דורשות בדיקה')
+  })
+
+  it('creates the suppliers the file names before it saves the products, one batch per supplier', async () => {
+    await setup()
+    await choose('שם,יחידה,מחיר,ספק\nחלב,liter,6,מחלבה\nגבינה,kg,40,מחלבה\nקמח,kg,5,ירקן\n')
+    saveButton().click()
+    await settle()
+    expect(calls).toEqual(['suppliers:מחלבה', 'products:new1:2', 'products:sup1:1'])
+    expect(text('file-import-summary')).toContain('נשמרו: 3 חדשים')
+  })
+
+  it('a failing batch stops the save, says how many rows were saved and keeps the preview', async () => {
+    await setup()
+    let answered = 0
+    applyProducts.and.callFake(async (_s: string | null, rows: unknown[]) => {
+      if (answered >= 1) throw new Error('boom')
+      answered += 1
+      return { created: rows.length, updated: 0, skipped: 0, skippedRows: [] }
+    })
+    await choose('שם,יחידה,מחיר,ספק\nחלב,liter,6,ירקן\nקמח,kg,5,אחר\n')
+    saveButton().click()
+    await settle()
+    expect(text('file-import-failed')).toContain('נעצרה אחרי 1')
+    expect(fixture.nativeElement.querySelector('[data-testid="file-import-preview"]')).not.toBeNull()
+    expect(fixture.nativeElement.querySelector('[data-testid="file-import-summary"]')).toBeNull()
+  })
+
+  it('saves suppliers and clients through their own routes', async () => {
+    await setup()
+    ;(fixture.componentInstance as unknown as { kind_: { set(v: string): void } }).kind_.set('suppliers')
+    await choose('שם ספק,טלפון\nספק א,03-1234567\n')
+    saveButton().click()
+    await settle()
+    expect(applySuppliers).toHaveBeenCalledTimes(1)
+    ;(fixture.componentInstance as unknown as { kind_: { set(v: string): void } }).kind_.set('clients')
+    await choose('שם,טלפון\nדנה,052-1234567\n')
+    saveButton().click()
+    await settle()
+    expect(applyClients).toHaveBeenCalledTimes(1)
+  })
+
+  it('refuses a file of another type with a readable message', async () => {
+    await setup()
+    await choose('x', 'a.pdf')
+    expect(text('file-import-read-error')).toContain('file_import_bad_type')
+  })
+
+  it('shows staff the no-permission state and nothing else', async () => {
+    await setup(false)
+    expect(fixture.nativeElement.querySelector('[data-testid="file-import-forbidden"]')).not.toBeNull()
+    expect(fixture.nativeElement.querySelector('[data-testid="file-import-input"]')).toBeNull()
+  })
+})

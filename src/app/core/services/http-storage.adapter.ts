@@ -19,7 +19,12 @@ export const API = {
   business: (path?: string) => (path ? `${API_ROOT}/business/${path}` : `${API_ROOT}/business`),
   stats: (path: string) => `${API_ROOT}/stats/${path}`,
   stock: (path: string) => `${API_ROOT}/stock/${path}`,
+  // Plan 846: goods receiving; no path is the receipt POST.
+  receiving: (path?: string) => (path ? `${API_ROOT}/receiving/${path}` : `${API_ROOT}/receiving`),
   productImport: (path: string) => `${API_ROOT}/product-import/${path}`,
+  // Plan 849: suppliers and clients added in bulk from a customer's file.
+  customerImport: (path: string) => `${API_ROOT}/customer-import/${path}`,
+  priceHistory: `${API_ROOT}/price-history`,
   files: (id: string) => `${API_ROOT}/files/${id}`,
   events: `${API_ROOT}/events`,
   requests: `${API_ROOT}/requests`,

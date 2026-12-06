@@ -94,7 +94,8 @@ describe('TabChipsComponent', () => {
           { path: 'inbox', component: BlankStubComponent },
           { path: 'frontdesk/knowledge', component: BlankStubComponent },
           { path: 'restaurant-menu', component: BlankStubComponent },
-          { path: 'restaurant-menu/sales', component: BlankStubComponent }
+          { path: 'restaurant-menu/sales', component: BlankStubComponent },
+          { path: 'prep-sheets', component: BlankStubComponent }
         ]),
         { provide: TranslationService, useValue: mockTranslation },
         { provide: FrontDeskBadgeService, useValue: { waitingCount_: signal(0) } },
@@ -297,6 +298,25 @@ describe('TabChipsComponent', () => {
     await router.navigateByUrl('/dashboard')
     fixture.detectChanges()
     expect(chipIds()).toEqual(['/dashboard?tab=metadata', '/suppliers', '/trash'])
+  })
+
+  it('shows the prep sheets chip in the menus group, active on /prep-sheets (plan 848)', async () => {
+    await router.navigateByUrl('/prep-sheets')
+    fixture.detectChanges()
+    expect(chipIds()).toEqual(['/menu-library', '/events-calendar', '/menu-intelligence', '/prep-sheets'])
+    await fixture.whenStable()
+    fixture.detectChanges()
+    const active = fixture.debugElement
+      .queryAll(By.css('a.c-chip--tab.active'))
+      .map((de) => de.injector.get(RouterLink).href ?? '')
+    expect(active).toEqual(['/prep-sheets'])
+  })
+
+  it('hides the prep sheets chip without the events module (plan 848)', async () => {
+    modulesOn.set(['frontdesk'])
+    await router.navigateByUrl('/prep-sheets')
+    fixture.detectChanges()
+    expect(chipIds()).not.toContain('/prep-sheets')
   })
 
   it('renders no chip row on /clients with frontdesk off and events on (plan 620)', async () => {

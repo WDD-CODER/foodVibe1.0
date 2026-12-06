@@ -143,6 +143,8 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
   (`app-row-actions-menu`), `src/app/shared/column-carousel/` (`app-column-carousel-header`,
   `app-column-carousel-cell`), `src/app/shared/list-selection/` (`app-list-row-checkbox`, `list-selection.state.ts`).
 - When: any screen that lists entities.
+- Plan 849: FileImportComponent in `src/app/pages/inventory/components/file-import/` — three titled `.c-glass-panel` sections built from `app-page-header`, `app-empty-state`, `app-loader`, `app-custom-select` and `c-chip--toggle`; no new `.c-*` class.
+- Plan 848: the prep-day page (`src/app/pages/prep-day/prep-day.page.ts`, route `/prep-sheets`) — a card-per-event day view of saved prep sheets built from `c-chip` chips, `app-empty-state` and `app-loader`; page-scoped line classes only.
 - Plan 841: MenuImportComponent (the page, with the queue) in `src/app/pages/recipe-book/components/menu-import/` — a short review list inside `.c-glass-panel` sections built from `app-page-header`, `app-empty-state` and `app-loader`; no new engine class.
 - Plan 858: the `par-levels` page (`ParLevelsComponent`, `/inventory/par`) in `src/app/pages/inventory/components/par-levels/` — daily targets per weekday for products and preps, on `c-chip` chips and `.c-list`; its page-local layout classes `.par`, `.par__title`, `.par__chips`, `.par__bar`, `.par__search`, `.par__state`, `.par__error`, `.par__table`, `.par__table--preps`, `.par__cell`, `.par__box`, `.par__unit`, `.par__use-by`, `.par__saved`, `.par__field-error`, `.par__more` only place its parts.
 - Plan 651 page-local pieces of the stock count page: the move-counted button row (`.stock-count__toolbar`), the one-line name cut (`.stock-count__name`), the unit warning line (`.stock-count__unit-note`), the phone base-column head (`.stock-count__base-head`), the past-counts row (`.stock-count__past`).
@@ -185,6 +187,8 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Status: new (plan 873)
 - Use: `server/services/login-throttle.js` (`login-throttle.js`): the in-memory failed-try counter for names that have no user document; known names keep `failedAttempts` / `lockedUntil` on the user. `/login` in `server/routes/auth.js` is its only caller.
 - Also: `server/services/price-history.js` (`price-history.js`: `manualPriceEntries`, `recordManualPrices`; one priceHistory row per supplier price a hand-typed product save created or changed, never throws, plan 844).
+- Plan 856: `price-history.js` (`server/routes/price-history.js`) — the read-only router of the price trail, `GET /api/v1/price-history?productId=`, behind `editMoney` on products.
+- Plan 849: `customer-import.js` (`server/routes/customer-import.js`) — bulk suppliers and clients behind `verifyToken` and `editMoney` on products, with its own limiter; see the server-auth family below.
 - Known copies: none.
 
 ### auth-card — the card of the public account pages
@@ -196,6 +200,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 
 ### empty-state — nothing here / no results
 
+- Plan 849: FileImportComponent (the screen) in `src/app/pages/inventory/components/file-import/file-import.component.ts` — the import-from-file screen; its empty ("no file chosen yet") and failed-read states are `app-empty-state`.
 - Status: converged (plans 703–717)
 - Use: `src/app/shared/empty-state/` · `app-empty-state` (+ `.c-empty-state` in `src/styles.scss`).
 - When: an empty list or a search with no results.
@@ -425,6 +430,8 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
   `src/app/core/services/dish-data.service.ts`, `src/app/core/services/product-data.service.ts`,
   `src/app/core/services/menu-event-data.service.ts`). A service's own log event and "empty the list on
   reload" go in `EntityLoadOptions`; a legacy-field migration goes in a `normalizeRow` override.
+- Plan 845: `PurchaseOrderDataService` (`purchase-order-data.service.ts`) in `src/app/core/services/`, a thin sibling on `BaseEntityDataService` (`ordersForEvent`, `create`, `update`).
+- Plan 846: `receiving.service.ts` (`src/app/pages/receiving/`) is the browser's one client of the receiving routes (`loadReceipts`, `saveReceipt`, `markCreditReceived`), built like `StockCountService` over `API.receiving`.
 - Plan 765: MenuDesignDataService (created by plan 764) overrides `ensureLoaded` so a failed load is remembered
   (`loadFailed_`) and tried again; it adds `duplicateDesign`, `defaultDesign_` and `menuDesignsEnsureLoadedResolver`.
 - When: a new entity type needs a client data service.
@@ -466,6 +473,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Status: stable
 - Use: route resolvers `src/app/core/resolvers/*-ensure-loaded.resolver.ts`; the consultant's entry check `diagnosisGuard` in `src/app/pages/diagnosis/diagnosis.guard.ts` (plan 634: home modules while acting, `moduleGuard` at home).
 - Plan 790: `.reset-page` in `src/app/pages/reset-password/reset-password.page.scss` — the bare one-form page frame (title, form column, password eye).
+- Plan 846: `receiving.page.ts` (`src/app/pages/receiving/`) — one page for one order (`/receiving/:orderId`) that loads the order and its receipts from the receiving route and shows `app-loader` / `app-empty-state` while loading or failing.
 - When: a route needs its collection loaded first, or a screen opens only for the consultant's own module.
 - Known copies: none.
 - `monthlyPlanGuard` (`src/app/pages/monthly-plan/monthly-plan.guard.ts`, plan 727): staff go to `/dashboard`, everyone else passes `moduleGuard(['monthly_plan'])`; the server stays the real gate.
@@ -491,6 +499,8 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 ### helpers — pure functions
 
 - Status: stable
+- Plan 849: `import-file.util.ts` (`src/app/core/utils/import-file.util.ts`: `readImportFile`, `guessColumns`, `cleanProductRows`, `priceListCsv`) — read a CSV or Excel file, guess columns, clean rows and build the export; the read side of `csv.util.ts`.
+- Plan 845: `purchase-orders.util.ts` (`orderFromCard`, `diffOrderLines`, `buildUpdateMessage`) in `src/app/core/utils/`, pure order logic beside `supplier-orders.util.ts`.
 - Use: `src/app/core/utils/` (one file per topic, each with a spec); money / quantity / percent rounding and
   formatting only from `src/app/core/engine/rounding.ts`; Hebrew-insensitive matching: `normalizeHebrew` in
   `src/app/core/utils/recipe-match.util.ts`. Import through `@utils/*` (and pipes through `@pipes/*`).
@@ -559,6 +569,8 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 
 ### http — talking to the server
 
+- Plan 849: `CustomerImportService` (`src/app/pages/inventory/services/customer-import.service.ts`) — the two calls of `/customer-import/suppliers` and `/clients` through `API.customerImport`; products keep `ProductImportService.apply`.
+- Plan 856: `PriceHistoryService` (`src/app/pages/inventory/components/price-history/price-history.service.ts`) — one GET of a product's price history through `API.priceHistory`, kept beside its only screen.
 - Plan 842: `UsageReportService` (`src/app/pages/settings/services/usage-report.service.ts`) — one GET of the owner's usage report with loading and error signals; the server side is `buildUsageReport` behind `GET /api/v1/business/usage-report`.
 - Status: stable
 - Use: `src/app/core/services/http-storage.adapter.ts`; auth header and errors: `src/app/core/interceptors/auth.interceptor.ts`.
@@ -572,6 +584,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - `ConversationDataService` (`src/app/core/services/conversation-data.service.ts`) and `InboxBadgeService` (`src/app/core/services/inbox-badge.service.ts`): the conversations routes (list, open a thread, reply, template, take over, hand back, close; codes returned as codes) and the one pending-conversations number (plan 677); `suggest` and `fixAnswer` call `/api/v1/ai/frontdesk/suggest` and `/fix` (plan 682).
 - `AssistantRunDataService` (`src/app/core/services/assistant-run-data.service.ts`) and `API.assistantRuns`: the paged, filtered list of the assistant's runs and one run, read only (plan 752).
 - `SimulatorService` (`src/app/pages/frontdesk/simulator/services/simulator.service.ts`) and `API.sim`: the simulator's guest sends, button taps, run-a-job-now and clear-test-data calls, codes returned as codes, no phone, name or text in a log (plan 678).
+- `PrepSheetService` (`src/app/core/services/prep-sheet.service.ts`, plan 848): client of the server-only `prepSheets` router: list by day range, read by event, save/update from station groups (`linesFromGroups`), optimistic tick with rollback, delete.
 - `MonthPlanService` (`src/app/pages/monthly-plan/services/month-plan.service.ts`, plan 727): page-scoped client of the server-only `monthPlans` through `API.monthPlans`: `list`, `get`, `create`, `update`; throws the `HttpErrorResponse`.
 - Plan 765: `BusinessService.setMenuDesignDefault` (`src/app/core/services/business.service.ts`) — one owner-only PUT through `API.business('menu-design-default')`; the stored menu settings go into `business_`.
 - Plan 766: `MenuDesignAiService` (`src/app/core/services/menu-design-ai.service.ts`) — POSTs through `API.ai(...)` (menu design refine, from-image of plan 773 and from-words of plan 775); a picture is shrunk to the server's limit first.
@@ -616,6 +629,8 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 
 ### server-auth — who is calling the server
 
+- Plan 849: `customer-import.js` (`server/routes/customer-import.js`) — bulk suppliers and clients behind `verifyToken` and `assertCan(..., 'editMoney', { type: 'products' })`, its own limiter, `scopeFilter`, `checkStoredDoc` and `upsertClientByPhone`; no second way to find a client by phone.
+- Plan 856: `price-history.js` (`server/routes/price-history.js`) — one read-only router at `/api/v1/price-history` behind `verifyToken` and `assertCan(..., 'editMoney', { type: 'products' })`.
 - Status: converging — plan 458 (rule sweep) decides
 - Use: `server/middleware/auth.js` (token check), `server/utils/business-scope.js` (the only tenant-scoping path,
   ADR 0023), `server/utils/permissions.js` (the only write-permission path), `server/middleware/write-limit.js`,
@@ -682,6 +697,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 ### entity-schemas — one stored shape per file
 
 - Status: stable — plan 615
+- Plan 845: `shared/schemas/entities/purchase-order.schema.ts` (`purchaseOrders`) and its client mirror, the PurchaseOrder model in `src/app/core/models/purchase-order.model.ts`.
 - Use: the nine new entity schema files under `shared/schemas/entities/` (`invoice.schema.ts`, `price-history.schema.ts`,
   `invoice-alias.schema.ts`, `supplier-profile.schema.ts`, `ai-draft.schema.ts`, `stored-file.schema.ts`,
   `business-access.schema.ts`, `diagnosis.schema.ts`, `stock-count.schema.ts`), each one `z.strictObject` registered in
@@ -1498,6 +1514,14 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - When: an event's payment rows or its balance are shown or edited — never a second panel or a second sum.
 - Known copies: none.
 
+### price-history — the price changes of one product (plan 856)
+
+- Status: stable — plan 856
+- Use: server `routes/price-history.js` (`GET /api/v1/price-history?productId=`, `editMoney` on products, newest first, 200 rows); browser `PriceHistoryService.getRows` and the screen `app-price-history` at `/inventory/price-history/:id`, opened by the link in `app-supplier-prices` (`productId` input).
+- Pieces: server/routes/price-history.js, src/app/pages/inventory/components/price-history/, src/app/pages/inventory/components/product-form/supplier-prices/.
+- When: any screen or report that shows how a product's price moved; read the `priceHistory` rows through this route, never a second query of the collection from the browser.
+- Known copies: none (`routes/diag.js` reads the same collection for volatility, a different question).
+
 ### event-quote — the client price quote of an event (plan 829)
 
 - Status: stable — plan 829
@@ -1512,4 +1536,18 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Use: `quoteLinkGuard` in `src/app/core/guards/quote-link.guard.ts` on the route `q/:token` in `src/app/app.routes.ts`; where the app answers `/q/...` (a local slot) it sends the browser to `environment.apiUrl` + `/q/<token>` and never opens the route.
 - Pieces: quoteLinkGuard (a functional CanActivateFn for the route q/:token), createQuoteLinkGuard (src/app/core/guards/quote-link.guard.ts).
 - When: a link in an email or the UI opens a server-rendered page (`/q/...`) that the Angular dev server does not serve.
+### goods-receiving — what arrived against a purchase order (plan 846)
+
+- Status: stable — plan 846
+- Use: server `routes/receiving.js` at `/api/v1/receiving`; browser `ReceivingPage` (`/receiving/:orderId`) and `ReceivingService`; the outcome rule `deriveLineOutcome` and `remainingByLine` are plain functions shared by both.
+- Pieces: shared/schemas/entities/goods-receipt.schema.ts, shared/schemas/receiving/receiving-input.schema.ts, server/routes/receiving.js, src/app/pages/receiving/.
+- When: anything that records or reads a delivery against an order (stock ledger, invoice matching) — read the `goodsReceipts` collection and its stored `baseQuantity`; never recompute outcomes in a second place.
+- Known copies: none.
+
+### file-import — customer data from a CSV or Excel file (plan 849)
+
+- Status: stable — plan 849
+- Use: browser `FileImportComponent` (`/inventory/import-file`, `src/app/pages/inventory/components/file-import/`) with the pure reader in `src/app/core/utils/import-file.util.ts` (`readImportFile`, `guessColumns`, `cleanProductRows`, `priceListCsv`, `suppliersCsv`, `templateCsv`) and `CustomerImportService`; server `routes/customer-import.js` at `/api/v1/customer-import/{suppliers,clients}`. Products still save through `ProductImportService.apply`.
+- Pieces: server/routes/customer-import.js, src/app/core/utils/import-file.util.ts, src/app/pages/inventory/services/customer-import.service.ts, src/app/pages/inventory/components/file-import/.
+- When: any bulk entry of a customer's own spreadsheet (a later recipes-from-a-sheet import) — read the file with `readImportFile` and guess columns with `guessColumns`; never write a second CSV reader.
 - Known copies: none.

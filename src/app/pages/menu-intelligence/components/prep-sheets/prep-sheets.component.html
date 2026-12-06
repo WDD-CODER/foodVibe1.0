@@ -28,6 +28,18 @@
         <lucide-icon name="printer" [size]="16"></lucide-icon>
         {{ 'prep_sheets_print' | translatePipe }}
       </button>
+      <button
+        type="button"
+        class="c-btn-ghost c-btn-ghost--sm prep-live-save"
+        data-testid="prep-live-save"
+        [appDisabledWhy]="liveSaveWhy_()"
+        [disabledWhyTip]="hasLiveSheet_() ? ('live_prep_update_hint' | translatePipe) : null"
+        [disabled]="savingLive_()"
+        (click)="saveLive()"
+      >
+        <lucide-icon name="list-checks" [size]="16"></lucide-icon>
+        {{ (hasLiveSheet_() ? 'live_prep_update' : 'live_prep_save') | translatePipe }}
+      </button>
       @if (activeMode_() !== 'by_supplier') {
         <button type="button" class="c-btn-ghost c-btn-ghost--sm prep-export" (click)="exportExcel()">
           <lucide-icon name="download" [size]="16"></lucide-icon>

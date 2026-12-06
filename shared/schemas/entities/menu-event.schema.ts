@@ -207,6 +207,19 @@ export const menuEventSchema = z.strictObject({
     hiddenKeys: z.array(z.string().min(1).max(LOGISTICS_LABEL_MAX)).max(LOGISTICS_ANSWERS_MAX).optional(),
     /** Plan 615 (C-LOAD): loading-sheet ticks. Server-owned (written by plan 624). */
     loaded: z.array(z.strictObject({ key: z.string().min(1).max(200), at: z.number(), by: z.string(), byName: z.string() })).max(600).optional(),
+    /** Plan 853: what came back after the event, one row per loading-sheet key. Server-owned, written by `PUT /:id/returns`. */
+    returns: z.array(z.strictObject({
+      key: z.string().min(1).max(200),
+      label: z.string().min(1).max(120),
+      planned: z.number().int().min(1).max(100000),
+      returned: z.number().int().min(0).max(100000),
+      missing: z.number().int().min(0).max(100000),
+      broken: z.number().int().min(0).max(100000),
+      lossCost: z.number().min(0).max(10000000).optional(),
+      at: z.number(),
+      by: z.string(),
+      byName: z.string()
+    }).refine(r => r.returned + r.missing + r.broken <= r.planned)).max(300).optional(),
     meetingAt: z.string().optional(),
     meetingWith: z.string().max(80).optional(),
     phaseDone: z.strictObject({

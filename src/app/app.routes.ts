@@ -91,8 +91,20 @@ export const routes: Routes = [
         canDeactivate: [pendingChangesGuard],
       },
       {
+        path: 'import-file',
+        loadComponent: () => import('./pages/inventory/components/file-import/file-import.component').then(m => m.FileImportComponent),
+        canActivate: [authGuard],
+        canDeactivate: [pendingChangesGuard],
+      },
+      {
         path: 'invoices',
         loadComponent: () => import('./pages/inventory/components/invoices-list/invoices-list.component').then(m => m.InvoicesListComponent),
+        canActivate: [authGuard],
+      },
+      {
+        path: 'price-history/:id',
+        loadComponent: () => import('./pages/inventory/components/price-history/price-history.component').then(m => m.PriceHistoryComponent),
+        resolve: { kitchenDataLoaded: kitchenDataEnsureLoadedResolver },
         canActivate: [authGuard],
       },
       {
@@ -277,6 +289,16 @@ export const routes: Routes = [
     loadComponent: () => import('@pages/events-calendar/events-calendar.page').then(m => m.EventsCalendarPage),
     resolve: { menuEventsLoaded: menuEventsEnsureLoadedResolver },
   },
+  // Plan 848: the live prep sheets of the day across events (module events, any member).
+  {
+    path: 'prep-sheets',
+    loadComponent: () => import('@pages/prep-day/prep-day.page').then(m => m.PrepDayPage),
+    canActivate: [authGuard, moduleGuard(['events'])],
+    resolve: {
+      menuEventsLoaded: menuEventsEnsureLoadedResolver,
+      kitchenDataLoaded: kitchenDataEnsureLoadedResolver,
+    },
+  },
   {
     path: 'menu-intelligence',
     loadComponent: () => import('@pages/menu-intelligence/menu-intelligence.page').then(m => m.MenuIntelligencePage),
@@ -429,6 +451,13 @@ export const routes: Routes = [
     canDeactivate: [pendingChangesGuard],
     // A ?month= change asks the leave question too, since it drops the typed values.
     runGuardsAndResolvers: 'paramsOrQueryParamsChange',
+  },
+  // Plan 846: receive goods against one purchase order; unsaved typed amounts ask before leaving.
+  {
+    path: 'receiving/:orderId',
+    loadComponent: () => import('./pages/receiving/receiving.page').then(m => m.ReceivingPage),
+    canActivate: [authGuard],
+    canDeactivate: [pendingChangesGuard],
   },
   // Plan 535: dev-only catalog; empty in production, remote and gh-pages builds.
   ...devCatalogRoutes(environment.localDev),

@@ -1,5 +1,16 @@
 <div class="supplier-prices">
   <p class="supplier-prices__title">{{ 'price_by_supplier' | translatePipe }}</p>
+  @if (canSeeHistory_()) {
+    <a
+      class="c-btn-ghost"
+      data-testid="price-history-link"
+      [routerLink]="['/inventory/price-history', productId()]"
+      [appTooltip]="'price_history_button_hint' | translatePipe"
+      [attr.aria-label]="'price_history_button' | translatePipe"
+    >
+      {{ 'price_history_button' | translatePipe }}
+    </a>
+  }
   @for (id of supplierIds(); track id) {
     <app-form-field [label]="displayFn()(id)" [forId]="'supplier-price-' + id" labelStyle="caps">
       <div class="supplier-prices__row">

@@ -9,6 +9,7 @@ import {
   signal,
   untracked
 } from '@angular/core'
+import { RouterLink } from '@angular/router'
 import { NumberBoxDirective } from '@directives/number-box.directive'
 import { SelectOnFocusDirective } from '@directives/select-on-focus.directive'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
@@ -40,7 +41,8 @@ import {
     TranslatePipe,
     FormFieldComponent,
     DisabledWhyDirective,
-    TooltipDirective
+    TooltipDirective,
+    RouterLink
   ],
   templateUrl: './supplier-prices.component.html',
   styleUrl: './supplier-prices.component.scss',
@@ -60,6 +62,8 @@ export class SupplierPricesComponent {
   readonly baseUnit = input('')
   /** The whole form is read-only (staff on a product another member created). */
   readonly viewOnly = input(false)
+  /** Plan 856: the saved product's id; with it (and money rights) the price-history link shows. */
+  readonly productId = input<string | null>(null)
   readonly pricesChange = output<SupplierPrices>()
   readonly packsChange = output<SupplierPacks>()
 
@@ -72,6 +76,11 @@ export class SupplierPricesComponent {
     const moneyLocked = this.permission.isStaff_() && !this.permission.can('editMoney', { type: 'products' })
     return moneyLocked ? 'prices_locked_owner_only' : null
   })
+
+  /** Plan 856: the history of an existing product is money data: owner and consultant only. */
+  protected readonly canSeeHistory_ = computed(
+    () => !!this.productId() && this.permission.can('editMoney', { type: 'products' })
+  )
 
   constructor() {
     // Rows follow the supplier chips: a new supplier gets a row, a removed one loses it.

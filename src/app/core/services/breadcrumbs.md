@@ -35,6 +35,7 @@ Singleton services for data, state, modals, HTTP concerns, logging, export, and 
 | `client-data.service.ts` | Clients CRUD (on BaseEntityDataService; owner writes, staff read name + phone) | ClientDataService |
 | `menu-dish-data.service.ts` | Standing-menu dishes (`menuDishes`) load / add / update; leaving the menu is `active: false` (plan 725) | MenuDishDataService |
 | `menu-dish-cost.service.ts` | One cost rule of a menu dish: recipe, bought product, typed cost or units only; net price; what is left per dish (plan 725) | MenuDishCostService |
+| `purchase-order-data.service.ts` | Saved supplier orders (`purchaseOrders`): `load` when the supplier-orders dialog opens, `ordersForEvent(eventId)`, `create`, `update` (plan 845) | PurchaseOrderDataService |
 | `dish-sales-month-data.service.ts` | Typed monthly dish sales (`dishSalesMonths`): load, `monthOf(key)`, `saveMonth` (POST or PUT, one request, retries once on 409 MONTH_EXISTS; plan 726) | DishSalesMonthDataService |
 | `knowledge-item-data.service.ts` | Knowledge items CRUD plus `importDrafts` (AI import) and `approve` (bulk), on BaseEntityDataService (plan 554) | KnowledgeItemDataService |
 | `front-desk-profile-data.service.ts` | Front desk profile CRUD, one per business (owner writes; createFromTemplate; setConfirmMode, the one-button confirm-mode switch, plan 667) | FrontDeskProfileDataService |
@@ -102,6 +103,7 @@ Singleton services for data, state, modals, HTTP concerns, logging, export, and 
 | `request-data.service.ts` | Customer requests through the server routes (plan 549) | RequestDataService |
 | `terms.service.ts` | Loads the terms file, posts the acceptance (plan 584) | TermsService |
 | `booking-data.service.ts` | Booking status moves through the server routes (plan 549); table calls `availability`, `create`, `walkIn`, `setTables`, `setWhen` (plan 685) | BookingDataService |
+| `prep-sheet.service.ts` | Live prep sheets through `/api/v1/prep-sheets`: the day list in `sheets_` with loading and error signals, the event's sheet, save / update, an optimistic tick with rollback, delete; `linesFromGroups` turns the station groups of `buildPrepSheetGroups` into saved lines (plan 848) | PrepSheetService, linesFromGroups |
 | `waitlist-data.service.ts` | The waiting list's five calls `list`, `add`, `notify`, `seat`, `left` through `/api/v1/waitlist`; each returns its result or the server's code (plan 673) | WaitlistDataService |
 | `conversation-data.service.ts` | The conversations routes through `/api/v1/conversations`: `list`, `open`, `reply`, `sendTemplate`, `takeOver`, `handBack`, `close`, `suggest`, `fixAnswer` (plan 682); the list, the open thread and their failures are signals; a refused write comes back as `{ ok: false, code }` (plan 677) | ConversationDataService |
 | `assistant-run-data.service.ts` | The assistant's run records through `/api/v1/assistant-runs` (plan 752): `list`, `loadMore`, `open`, `closeRun`; the list, the open run and their failures are signals; plan 756: the setup read (`loadSetup`, `setup_`), kept for the signed-in user and business only | AssistantRunDataService |
