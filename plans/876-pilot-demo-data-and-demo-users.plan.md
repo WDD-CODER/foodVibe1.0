@@ -121,11 +121,11 @@ by symbol and print one line per commit: `ok` or `conflict: <what>`. STOP only o
 
 ## Atomic Sub-tasks
 
-- [ ] 876-1: Build one demo-data set that covers every pilot page — invoices, months, menu dishes, sales, price history, orders, equipment, par, counts — server/scripts/lib/demo-pilot-data.js
-- [ ] 876-2: Load that demo set into the QA account and turn on the modules its pages need — server/scripts/seed-qa-business.js, server/test/seed-qa-business.test.js
-- [ ] 876-3: Create a demo owner and a demo staff user with their own demo business — passwords from env vars — server/scripts/seed-pilot-demo.js, server/test/seed-pilot-demo.test.js, package.json
-- [ ] 876-4: Add a folder of different demo files to try on the import page — docs/demo-files/**, scripts/test/demo-files.test.mjs
-- [ ] 876-5: Write down which demo item each card uses — docs/agent/ui-specs.md, server/breadcrumbs.md
+- [x] 876-1: Build one demo-data set that covers every pilot page — invoices, months, menu dishes, sales, price history, orders, equipment, par, counts — server/scripts/lib/demo-pilot-data.js
+- [x] 876-2: Load that demo set into the QA account and turn on the modules its pages need — server/scripts/seed-qa-business.js, server/test/seed-qa-business.test.js
+- [x] 876-3: Create a demo owner and a demo staff user with their own demo business — passwords from env vars — server/scripts/seed-pilot-demo.js, server/test/seed-pilot-demo.test.js, package.json
+- [x] 876-4: Add a folder of different demo files to try on the import page — docs/demo-files/**, scripts/test/demo-files.test.mjs
+- [x] 876-5: Write down which demo item each card uses — docs/agent/ui-specs.md, server/breadcrumbs.md
 
 ## Technical Considerations
 
