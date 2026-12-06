@@ -4454,7 +4454,6 @@
     "credit_request_title": "בקשת זיכוי מהספק",
     "credit_request_open": "בקשת זיכוי",
     "credit_request_strip": "{count} פריטים חויבו מעל המחיר המוסכם",
-    "credit_request_strip_hint": "המחיר המוסכם הוא המחיר שהיה שמור לספק הזה במוצר לפני החשבונית.",
     "credit_request_qty": "כמות שחויבה",
     "credit_request_whatsapp": "שליחה בוואטסאפ",
     "credit_request_whatsapp_no_phone": "לספק אין מספר וואטסאפ תקין",

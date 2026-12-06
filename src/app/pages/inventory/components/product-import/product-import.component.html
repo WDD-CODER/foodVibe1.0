@@ -34,9 +34,7 @@
     @if (gap_(); as gap) {
       @if (allowed_()) {
         <section class="c-glass-panel import-credit" data-testid="credit-strip">
-          <span class="import-credit__text" [appTooltip]="'credit_request_strip_hint' | translatePipe" tabindex="0">{{
-            stripText_()
-          }}</span>
+          <span class="import-credit__text">{{ stripText_() }}</span>
           <button type="button" class="c-btn-ghost" data-testid="credit-open" (click)="isCreditOpen_.set(true)">
             {{ 'credit_request_open' | translatePipe }}
           </button>
