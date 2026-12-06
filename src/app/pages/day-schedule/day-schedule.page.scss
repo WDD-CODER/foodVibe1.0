@@ -18,6 +18,7 @@
 
 .day-title {
   margin: 0;
+  line-height: 1.3;
   font-size: var(--fs-md);
   flex: 1 1 auto;
   min-inline-size: 0;
@@ -31,10 +32,11 @@
 .day-list {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--space-1);
   margin: 0;
   padding: 0;
   list-style: none;
+  min-inline-size: 0;
 }
 
 .day-row {

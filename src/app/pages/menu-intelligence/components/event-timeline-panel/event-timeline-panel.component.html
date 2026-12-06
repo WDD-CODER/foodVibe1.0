@@ -12,7 +12,12 @@
       @if (rows_().length > 0) {
         <span class="c-chip__count">{{ rows_().length }}</span>
       }
-      <lucide-icon class="timeline-chevron" [class.is-open]="open_()" name="chevron-down" [size]="18"></lucide-icon>
+      <lucide-icon
+        class="timeline-chevron"
+        [class.timeline-chevron--open]="open_()"
+        name="chevron-down"
+        [size]="18"
+      ></lucide-icon>
     </button>
     @if (eventDate() && eventId()) {
       <a class="timeline-link" routerLink="/day-schedule" [queryParams]="{ date: eventDate(), event: eventId() }">
@@ -54,7 +59,7 @@
           }
           <input
             type="text"
-            class="c-input timeline-note"
+            class="c-input timeline-step-note"
             maxlength="120"
             [attr.aria-label]="'timeline_note' | translatePipe"
             [placeholder]="'timeline_note' | translatePipe"
@@ -79,7 +84,7 @@
         }
       }
 
-      <div class="timeline-actions">
+      <div class="c-chip-group">
         <button type="button" class="c-chip c-chip--tap" [appDisabledWhy]="editWhy_()" (click)="addStep_()">
           <lucide-icon name="plus" [size]="16"></lucide-icon>
           {{ 'timeline_add_step' | translatePipe }}
