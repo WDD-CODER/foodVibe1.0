@@ -81,7 +81,7 @@ append the path to the scope block above and retry.
 
 ## Reuse Check
 
-- none — server-side module only (`server/utils/stock-ledger.js` follows `server/utils/unit-rates.js`); no component, pipe, service or `.c-*` class is created and the browser is not touched.
+- stock-ledger util (`server/utils/stock-ledger.js`) — family: server util (follows `server/utils/unit-rates.js`) — rung: 2 — why: server-side module only; no component, pipe, service or `.c-*` class is created and the browser is not touched.
 
 ## Adopt Check
 - none — why: no npm package is added; ids come from `newId` and the base amounts are the ones plan 846 already stores with `toBase`.
