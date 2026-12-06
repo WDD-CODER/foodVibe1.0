@@ -1,43 +1,44 @@
-<section class="c-glass-panel crew" dir="rtl" data-testid="crew-panel" [attr.aria-label]="'crew_title' | translatePipe">
-  <div class="crew-head">
+<section
+  class="c-glass-panel c-stack crew-panel"
+  dir="rtl"
+  data-testid="crew-panel"
+  [attr.aria-label]="'crew_title' | translatePipe"
+>
+  <div class="c-cluster">
     <lucide-icon name="users" [size]="18"></lucide-icon>
-    <h3 class="crew-title">{{ 'crew_title' | translatePipe }}</h3>
-    <span class="crew-assigned" data-testid="crew-assigned"
+    <strong>{{ 'crew_title' | translatePipe }}</strong>
+    <span class="c-note" data-testid="crew-assigned"
       >{{ 'crew_assigned' | translatePipe }} {{ summary_().assignedTotal }}</span
     >
   </div>
 
-  @if (summary_().roles.length > 0 || summary_().unplanned.length > 0) {
-    <ul class="crew-roles">
-      @for (role of summary_().roles; track role.roleKey) {
-        <li class="crew-role" [attr.data-testid]="'crew-role-' + role.roleKey">
-          <span>{{ roleLine_(role) }}</span>
-          @if (roleWarning_(role); as warning) {
-            <span class="crew-warning" [class.crew-warning--short]="role.assigned < role.planned">{{ warning }}</span>
-          }
-        </li>
+  @for (role of summary_().roles; track role.roleKey) {
+    <div class="c-cluster c-note" [attr.data-testid]="'crew-role-' + role.roleKey">
+      <span>{{ roleLine_(role) }}</span>
+      @if (roleWarning_(role); as warning) {
+        <strong [class.crew-panel__short]="role.assigned < role.planned">{{ warning }}</strong>
       }
-      @for (role of summary_().unplanned; track role.roleKey) {
-        <li class="crew-role" [attr.data-testid]="'crew-role-' + role.roleKey">
-          <span
-            >{{ 'crew_role' | translatePipe }}: {{ role.roleName }} — {{ 'crew_assigned' | translatePipe }}
-            {{ role.assigned }}</span
-          >
-          <span class="crew-warning">{{ 'crew_unplanned_role' | translatePipe }}</span>
-        </li>
-      }
-    </ul>
+    </div>
+  }
+  @for (role of summary_().unplanned; track role.roleKey) {
+    <div class="c-cluster c-note" [attr.data-testid]="'crew-role-' + role.roleKey">
+      <span
+        >{{ 'crew_role' | translatePipe }}: {{ role.roleName }} — {{ 'crew_assigned' | translatePipe }}
+        {{ role.assigned }}</span
+      >
+      <strong>{{ 'crew_unplanned_role' | translatePipe }}</strong>
+    </div>
   }
 
   @if (rows_().length === 0) {
-    <p class="crew-empty" data-testid="crew-empty">{{ 'crew_empty' | translatePipe }}</p>
+    <app-empty-state [compact]="true" messageKey="crew_empty" />
   }
 
   @for (row of rows_(); track row.id; let i = $index) {
-    <div class="crew-row" [attr.data-testid]="'crew-row-' + i">
+    <div class="c-cluster crew-panel__row" [attr.data-testid]="'crew-row-' + i">
       <input
         type="text"
-        class="c-input crew-name"
+        class="c-input"
         maxlength="80"
         [class.is-invalid]="isNameMissing_(row)"
         [appTooltip]="isNameMissing_(row) ? ('crew_name_required' | translatePipe) : null"
@@ -48,7 +49,6 @@
         (input)="setText_(row.id, 'name', inputValue_($event))"
       />
       <app-custom-select
-        class="crew-role-select"
         [options]="roleOptions_(row)"
         [translateLabels]="false"
         [placeholder]="'crew_role' | translatePipe"
@@ -58,7 +58,7 @@
       />
       <input
         type="tel"
-        class="c-input crew-phone"
+        class="c-input"
         maxlength="30"
         dir="ltr"
         inputmode="tel"
@@ -68,7 +68,7 @@
         [attr.data-testid]="'crew-phone-' + i"
         (input)="setText_(row.id, 'phone', inputValue_($event))"
       />
-      <span class="crew-call" dir="ltr" [appTooltip]="'crew_call_time_hint' | translatePipe">
+      <span dir="ltr" [appTooltip]="'crew_call_time_hint' | translatePipe">
         <app-time-field
           ariaLabelKey="crew_call_time"
           [value]="row.callTime ?? ''"
@@ -78,7 +78,7 @@
       </span>
       <input
         type="text"
-        class="c-input crew-note"
+        class="c-input"
         maxlength="200"
         [attr.aria-label]="'crew_note' | translatePipe"
         [placeholder]="'crew_note' | translatePipe"
@@ -110,10 +110,10 @@
   }
 
   @if (roles_().length === 0) {
-    <p class="crew-hint" data-testid="crew-no-roles">{{ 'labour_no_roles_hint' | translatePipe }}</p>
+    <span class="c-note" data-testid="crew-no-roles">{{ 'labour_no_roles_hint' | translatePipe }}</span>
   }
 
-  <div class="crew-actions">
+  <div class="c-cluster">
     <button
       type="button"
       class="c-btn-ghost"

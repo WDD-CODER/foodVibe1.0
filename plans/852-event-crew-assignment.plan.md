@@ -85,7 +85,8 @@ append the path to the scope block above and retry.
 ## Reuse Check
 
 - `src/app/core/utils/crew-schedule.util.ts` — family: helpers — rung: 4 — why: no helper compares a roster with labour lines or builds a per-person schedule message; `wa-link.util.ts` only builds the link from a phone and is reused inside it; `event-pricing.ts` computes money and must stay money-only. Pure functions, kept beside the other core utils.
-- `src/app/pages/menu-intelligence/components/event-crew-panel/` — family: form-field — rung: 1 — why: built from existing pieces only (plain `<input>`, `app-custom-select` for the role, `app-time-field` from plan 537 for the call time, `.c-btn-ghost`, `[appTooltip]`, `[appDisabledWhy]`); the panel is a new component but no new family and no new `.c-*` class; component-local styles stay in its own `.scss`.
+- `src/app/pages/menu-intelligence/components/event-crew-panel/` — family: form-field — rung: 1 — why: built from existing pieces only (plain `<input>`, `app-custom-select` for the role, `app-time-field` from plan 537 for the call time, `.c-btn-ghost`, `[appTooltip]`, `[appDisabledWhy]`); the panel is a new component but no new family and no new `.c-*` class; component-local styles stay in its own `.scss`. Layout is `.c-stack` / `.c-cluster` / `.c-note` and the empty list is `app-empty-state`; the only new local classes are `.crew-panel` (the panel's inner padding and stack gap), `.crew-panel__row` (the field widths of a row) and `.crew-panel__short` (the shortage colour).
+- `.crew-panel`, `.crew-panel__row`, `.crew-panel__short` — family: event-crew — rung: 1 — why: component-local classes of the crew panel only (inner padding and stack gap, the field widths of a row, the shortage colour); layout itself is `.c-stack` / `.c-cluster`, no new `.c-*` class or token.
 
 ## Adopt Check
 

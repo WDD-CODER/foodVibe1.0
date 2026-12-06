@@ -14,6 +14,7 @@ import {
   type CrewRoleCount
 } from 'src/app/core/utils/crew-schedule.util'
 import { CustomSelectComponent } from 'src/app/shared/custom-select/custom-select.component'
+import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import { TimeFieldComponent } from 'src/app/shared/time-field/time-field.component'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
@@ -38,6 +39,7 @@ type CrewTextField = 'name' | 'phone' | 'note'
     LucideAngularModule,
     TranslatePipe,
     CustomSelectComponent,
+    EmptyStateComponent,
     TimeFieldComponent,
     DisabledWhyDirective,
     TooltipDirective

@@ -1,104 +1,27 @@
 @use '../../../../core/styles/breakpoints' as *;
 
+// Plan 852: layout comes from .c-stack / .c-cluster / .c-note; only the panel's inner space, the field widths of a
+// row and the shortage colour are local.
 @layer components.event-crew-panel {
-  :host {
-    display: block;
-    inline-size: 100%;
-    min-inline-size: 0;
-    overflow-wrap: anywhere;
-  }
+  .crew-panel {
+    --stack-gap: var(--space-3);
 
-  .crew {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
     padding: var(--space-3) var(--space-4);
-    min-inline-size: 0;
   }
 
-  .crew-head {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-  }
-
-  .crew-title {
-    margin: 0;
-    color: var(--color-text-main);
-    font-size: var(--fs-md);
-    font-weight: var(--fw-semibold);
-  }
-
-  .crew-assigned {
-    margin-inline-start: auto;
-    color: var(--color-text-muted);
-    font-size: var(--fs-sm);
-  }
-
-  .crew-roles {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    font-size: var(--fs-sm);
-  }
-
-  .crew-role {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-  }
-
-  .crew-warning {
-    color: var(--color-text-muted);
-    font-weight: var(--fw-semibold);
-
-    &.crew-warning--short {
-      color: var(--color-warning);
-    }
-  }
-
-  .crew-empty,
-  .crew-hint {
-    margin: 0;
-    color: var(--color-text-muted);
-    font-size: var(--fs-sm);
-  }
-
-  .crew-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    gap: var(--space-2);
-  }
-
-  .crew-name,
-  .crew-role-select,
-  .crew-phone,
-  .crew-note {
+  .crew-panel__row > :not(button) {
     flex: 1 1 8rem;
     min-inline-size: 0;
   }
 
-  .crew-call {
-    flex: 0 0 auto;
+  .crew-panel__short {
+    color: var(--color-warning);
   }
 
-  .crew-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-  }
-
-  // On a phone a row wraps into two lines: name, role and phone, then time, note and the actions.
+  // On a phone a row wraps into two lines: name, role and phone, then the time, the note and the actions.
   @media (max-width: $break-phone-max) {
-    .crew-name,
-    .crew-role-select,
-    .crew-phone {
-      flex-basis: calc((100% - 2 * var(--space-2)) / 3);
+    .crew-panel__row > :not(button) {
+      flex-basis: 30%;
     }
   }
 }
