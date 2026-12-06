@@ -572,6 +572,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 ### http — talking to the server
 
 - Plan 849: `CustomerImportService` (`src/app/pages/inventory/services/customer-import.service.ts`) — the two calls of `/customer-import/suppliers` and `/clients` through `API.customerImport`; products keep `ProductImportService.apply`.
+- Plan 855: `server/routes/purchase-orders.js` — `POST /api/v1/purchase-orders/:id/send-email` mails a saved supplier order through `sendMail`; the client calls it through `PurchaseOrderDataService.emailOrder`.
 - Plan 856: `PriceHistoryService` (`src/app/pages/inventory/components/price-history/price-history.service.ts`) — one GET of a product's price history through `API.priceHistory`, kept beside its only screen.
 - Plan 842: `UsageReportService` (`src/app/pages/settings/services/usage-report.service.ts`) — one GET of the owner's usage report with loading and error signals; the server side is `buildUsageReport` behind `GET /api/v1/business/usage-report`.
 - Status: stable

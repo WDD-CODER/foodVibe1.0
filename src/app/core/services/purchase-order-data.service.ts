@@ -1,14 +1,22 @@
-import { Injectable, Signal } from '@angular/core'
-import { HttpErrorResponse } from '@angular/common/http'
+import { Injectable, Signal, inject } from '@angular/core'
+import { HttpClient, HttpErrorResponse } from '@angular/common/http'
+import { firstValueFrom } from 'rxjs'
+import { environment } from '../../../environments/environment'
+import { API } from './http-storage.adapter'
 import { BaseEntityDataService } from './base-entity-data.service'
 import type { NewPurchaseOrder, PurchaseOrder } from '@models/purchase-order.model'
 
 const ENTITY = 'purchaseOrders'
 
+/** Plan 855: what an email send came to. */
+export type EmailOrderResult =
+  { kind: 'sent'; order: PurchaseOrder; sentTo: string } | { kind: 'not_configured' } | { kind: 'failed' }
+
 /** Plan 845: the saved supplier orders of the business — list, create and update through the generic data API. */
 @Injectable({ providedIn: 'root' })
 export class PurchaseOrderDataService extends BaseEntityDataService<PurchaseOrder> {
   readonly allOrders_: Signal<PurchaseOrder[]> = this.all_
+  private readonly http = inject(HttpClient)
 
   constructor() {
     // Deferred: the supplier-orders dialog loads it when it opens.
@@ -47,6 +55,29 @@ export class PurchaseOrderDataService extends BaseEntityDataService<PurchaseOrde
     } catch (err) {
       this.logError(err)
       throw err
+    }
+  }
+
+  /** Plan 855: the server mails the saved order to its supplier and marks it sent; returns the refreshed order or why not. */
+  async emailOrder(orderId: string, opts: { update?: boolean; changes?: string[] } = {}): Promise<EmailOrderResult> {
+    try {
+      const res = await firstValueFrom(
+        this.http.post<{ order?: PurchaseOrder; sentTo?: string; sent?: boolean; reason?: string }>(
+          `${environment.apiUrl}${API.purchaseOrders(`${orderId}/send-email`)}`,
+          opts
+        )
+      )
+      if (res.order && res.sentTo) {
+        const saved = res.order
+        this.updateItems((items) => items.map((o) => (o._id === saved._id ? saved : o)))
+        return { kind: 'sent', order: saved, sentTo: res.sentTo }
+      }
+      return { kind: 'not_configured' }
+    } catch (err) {
+      if (err instanceof HttpErrorResponse && err.error?.error === 'MAIL_NOT_CONFIGURED')
+        return { kind: 'not_configured' }
+      this.logError(err)
+      return { kind: 'failed' }
     }
   }
 

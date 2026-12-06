@@ -61,6 +61,9 @@ import {
   type OrderChange
 } from 'src/app/core/utils/purchase-orders.util'
 
+/** Plan 855: one address, no spaces (the server checks the same shape). */
+const EMAIL_SHAPE = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/
+
 /** Plan 845: per card, its saved open order (draft or sent) and what changed since it was sent. */
 interface CardOrder {
   order: PurchaseOrder | null
@@ -324,6 +327,36 @@ export class SupplierOrdersComponent {
   /** Plan 845: send a changed order again as an update (same path as a normal send). */
   protected async sendUpdate(card: SupplierOrderCard, changes: readonly OrderChange[]): Promise<void> {
     await this.dispatch(card, buildUpdateMessage(this.header_(), card, changes, this.t_))
+  }
+
+  /** Plan 855: the supplier's saved email when it is a usable address; the button shows only then. */
+  protected emailOf(card: SupplierOrderCard): string | null {
+    const email = card.supplierId ? this.kitchenState_.suppliersById_().get(card.supplierId)?.email?.trim() : ''
+    return email && EMAIL_SHAPE.test(email) ? email : null
+  }
+
+  /**
+   * Plan 855: save the card as the event's order first, then let the server mail it to the supplier's saved address.
+   * Only a send that went out marks the order sent (the server does it); every other outcome leaves it as it was.
+   */
+  protected async sendEmail(card: SupplierOrderCard, changes: readonly OrderChange[] = []): Promise<void> {
+    if (!this.canSaveMove_() || !card.supplierId || this.isSaving_()) return
+    const order = await this.saveOrder(card)
+    if (!order) return
+    const update = changes.length > 0
+    const result = await this.saving.withSaving(() =>
+      this.purchaseOrders_.emailOrder(
+        order._id,
+        update ? { update, changes: changes.map((c) => this.changeLine(c)) } : {}
+      )
+    )
+    if (result.kind === 'sent') {
+      this.userMsg_.onSetSuccessMsg(this.t_('purchase_order_email_sent').replace('{email}', result.sentTo))
+    } else if (result.kind === 'not_configured') {
+      this.userMsg_.onSetWarningMsg(this.t_('purchase_order_email_not_configured'))
+    } else {
+      this.userMsg_.onSetErrorMsg(this.t_('purchase_order_email_failed'))
+    }
   }
 
   /** Plan 845: save the card as this event's order for its supplier (a draft, or the open order brought up to date). */

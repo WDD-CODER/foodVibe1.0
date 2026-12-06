@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { By } from '@angular/platform-browser'
 import { Router } from '@angular/router'
 import { LucideAngularModule } from 'lucide-angular'
-import { MessageCircle, Undo2 } from 'lucide-angular'
+import { MessageCircle, Send, Undo2 } from 'lucide-angular'
 import { EventPlanService } from 'src/app/core/engine/event-plan.service'
 import { computeEventPlan } from 'src/app/core/engine/event-plan.engine'
 import { FIXTURE_SUPPLIERS, buildFixtureInput, makeEvent } from 'src/app/core/engine/testing/event-plan.fixture'
@@ -57,6 +57,7 @@ describe('SupplierOrdersComponent', () => {
   let orderState: WritableSignal<EntityLoadState>
   let createOrder: jasmine.Spy
   let updateOrder: jasmine.Spy
+  let emailOrder: jasmine.Spy
   let clock = 10
   const sharePrev = Object.getOwnPropertyDescriptor(Navigator.prototype, 'share')
 
@@ -76,7 +77,10 @@ describe('SupplierOrdersComponent', () => {
     const translation = jasmine.createSpyObj<TranslationService>('TranslationService', ['translate'])
     translation.translate.and.callFake((k: string | undefined) => TEXTS[k ?? ''] ?? k ?? '')
     TestBed.configureTestingModule({
-      imports: [SupplierOrdersComponent, LucideAngularModule.pick({ ...TEST_LUCIDE_ICONS, MessageCircle, Undo2 })],
+      imports: [
+        SupplierOrdersComponent,
+        LucideAngularModule.pick({ ...TEST_LUCIDE_ICONS, MessageCircle, Send, Undo2 })
+      ],
       providers: [
         { provide: EventPlanService, useValue: planService },
         {
@@ -100,7 +104,8 @@ describe('SupplierOrdersComponent', () => {
                 .filter((o) => o.eventIds.includes(id))
                 .sort((a, b) => b.updatedAt - a.updatedAt),
             create: createOrder,
-            update: updateOrder
+            update: updateOrder,
+            emailOrder
           }
         },
         { provide: UserMsgService, useValue: userMsg },
@@ -143,6 +148,19 @@ describe('SupplierOrdersComponent', () => {
       const saved = { ...o, updatedAt: ++clock }
       orderList.update((list) => list.map((x) => (x._id === saved._id ? saved : x)))
       return Promise.resolve(saved)
+    })
+    // Plan 855: the server marks the order sent; the stub does the same on the list.
+    emailOrder = jasmine.createSpy('emailOrder').and.callFake((id: string) => {
+      const found = orderList().find((x) => x._id === id) as PurchaseOrder
+      const sent = {
+        ...found,
+        status: 'sent',
+        sentVia: 'email',
+        sentAt: 5,
+        sendCount: found.sendCount + 1
+      } as PurchaseOrder
+      orderList.update((list) => list.map((x) => (x._id === id ? sent : x)))
+      return Promise.resolve({ kind: 'sent', order: sent, sentTo: 'orders@example.com' })
     })
     plan = computeEventPlan(buildFixtureInput())
     suppliers = FIXTURE_SUPPLIERS.map((s) => ({ ...s }))
@@ -527,6 +545,84 @@ describe('SupplierOrdersComponent', () => {
       expect(userMsg.onSetSuccessMsg).not.toHaveBeenCalled()
       expect(openSpy).not.toHaveBeenCalled()
       expect(el().querySelector('.so-order-status')).toBeNull()
+    })
+
+    describe('send by email (plan 855)', () => {
+      const hasEmail = (): void => {
+        suppliers[1] = { ...veg(), email: 'orders@example.com' }
+      }
+
+      it('shows the button only for a supplier with an email', () => {
+        createSaved()
+        expect(el().querySelector('.so-order-email')).toBeNull()
+        TestBed.resetTestingModule()
+        hasEmail()
+        createSaved()
+        expect(el().querySelectorAll('.so-order-email').length).toBe(1)
+        expect(el().querySelector('.so-order-email')?.textContent).toContain('purchase_order_send_email')
+      })
+
+      it('saves the order, calls the send, shows the message and the sent chip', async () => {
+        hasEmail()
+        createSaved()
+        click('.so-order-email')
+        await fixture.whenStable()
+        fixture.detectChanges()
+        expect(createOrder).toHaveBeenCalledTimes(1)
+        const created = (await createOrder.calls.mostRecent().returnValue) as PurchaseOrder
+        expect(emailOrder).toHaveBeenCalledOnceWith(created._id, {})
+        expect(userMsg.onSetSuccessMsg).toHaveBeenCalledWith('purchase_order_email_sent'.replace('{email}', ''))
+        expect(el().querySelector('.so-order-status')?.textContent?.trim()).toBe('purchase_order_status_sent')
+      })
+
+      it('a refusal shows the error and leaves the order unsent', async () => {
+        hasEmail()
+        createSaved()
+        emailOrder.and.resolveTo({ kind: 'failed' })
+        click('.so-order-email')
+        await fixture.whenStable()
+        fixture.detectChanges()
+        expect(userMsg.onSetErrorMsg).toHaveBeenCalledWith('purchase_order_email_failed')
+        expect(userMsg.onSetSuccessMsg).not.toHaveBeenCalled()
+        expect(el().querySelector('.so-order-status')?.textContent?.trim()).toBe('purchase_order_status_draft')
+      })
+
+      it('the not-configured answer shows its own warning', async () => {
+        hasEmail()
+        createSaved()
+        emailOrder.and.resolveTo({ kind: 'not_configured' })
+        click('.so-order-email')
+        await fixture.whenStable()
+        expect(userMsg.onSetWarningMsg).toHaveBeenCalledWith('purchase_order_email_not_configured')
+        expect(userMsg.onSetErrorMsg).not.toHaveBeenCalled()
+      })
+
+      it('an unsaved event shows the disabled tooltip and sends nothing', async () => {
+        hasEmail()
+        create()
+        const button = el().querySelector('.so-order-email') as HTMLElement
+        expect(button.getAttribute('aria-disabled')).toBe('true')
+        button.click()
+        await fixture.whenStable()
+        expect(createOrder).not.toHaveBeenCalled()
+        expect(emailOrder).not.toHaveBeenCalled()
+      })
+
+      it('an update send passes the change lines', async () => {
+        hasEmail()
+        createSaved()
+        const lines = sentLinesOf(orderLinesFromCard(first()))
+        orderList.set([sentOrder([{ ...lines[0], buyQty: lines[0].buyQty - 5 }, ...lines.slice(1)])])
+        fixture.detectChanges()
+        expect(el().querySelector('.so-order-email')?.textContent).toContain('purchase_order_send_email_update')
+        click('.so-order-email')
+        await fixture.whenStable()
+        expect(emailOrder).toHaveBeenCalledTimes(1)
+        const [id, opts] = emailOrder.calls.mostRecent().args as [string, { update: boolean; changes: string[] }]
+        expect(id).toBe('po-sent')
+        expect(opts.update).toBeTrue()
+        expect(opts.changes.length).toBe(1)
+      })
     })
 
     describe('receiving goods (plan 846)', () => {
