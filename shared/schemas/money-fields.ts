@@ -9,6 +9,7 @@ export const MONEY_FIELDS: Record<string, readonly string[]> = {
     'pricePerGuest',
     'extraCosts',
     'labour',
+    'crew', // Plan 852
     'targetsOverride',
     'deposit',
     'payments',

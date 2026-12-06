@@ -20,6 +20,7 @@ export const OCCURRENCE_FIELDS = [
   'closing',
   'siteLogistics',
   'timeline',
+  'crew',
   'latestExport',
   'stage',
   'stageHistory',
