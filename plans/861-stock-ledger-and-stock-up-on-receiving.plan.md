@@ -30,7 +30,7 @@ Facts found in the code (`origin/orch/pilot-1b`, and plan 846 as drafted 2026-12
 
 ## Execution Mode
 - Parallel: no — it changes `server/routes/receiving.js` and `server/test/receiving.test.js`, which plan 846 creates, so it starts only after 846 is merged.
-- Concurrent plans: 846 (receiving, must be merged first); 854 (reads `/on-hand`, unchanged by this plan); siblings of wave 3 that add movement kinds or read the ledger (waste logging R-05, theoretical vs actual stock R-08) build on this plan's util and add to it, never rewrite.
+- Concurrent plans: 857, 869 (same wave-3 run). 846 (receiving, must be merged first); 854 (reads `/on-hand`, unchanged by this plan); siblings of wave 3 that add movement kinds or read the ledger (waste logging R-05, theoretical vs actual stock R-08) build on this plan's util and add to it, never rewrite.
 - Isolated DB: no
 
 ## Read-Write Scope

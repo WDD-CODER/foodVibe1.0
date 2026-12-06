@@ -38,7 +38,7 @@ Verified in the code (`origin/orch/pilot-w2`, 2026-12-04):
 
 ## Execution Mode
 - Parallel: no with plan 848 (builds first: this plan copies its route, service and page patterns and its `done` shape) and 858 (builds first: par data). Shares only append-only files with siblings: `server/app.js`, `server/db.js`, `server/constants/collections.js`, `server/services/business.js`, `shared/schemas/entities/index.ts`, `src/app/app.routes.ts`, `tab-chips.component.ts`, `public/assets/data/dictionary.json`, the three `breadcrumbs.md`, `docs/brain/inventory.md` (each edit is one added line or entry).
-- Concurrent plans: any that touch none of those files.
+- Concurrent plans: 864, 869 (same wave-3 run). any that touch none of those files.
 - Isolated DB: yes — a new server-only collection `dailyPrepSheets` with a unique index; no migration.
 
 ## Read-Write Scope

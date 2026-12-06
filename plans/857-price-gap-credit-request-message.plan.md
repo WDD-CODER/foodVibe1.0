@@ -39,7 +39,7 @@ Facts found in the code (`origin/orch/pilot-1b`, with plans 843, 844, 845 and 84
 
 ## Execution Mode
 - Parallel: no — builds after plans 844 and 846, whose renamed row price and receipt shape it reads, and both of them change the two screens this plan adds a button to.
-- Concurrent plans: 843 and 844 (share `product-import.component.ts`, `.html`, `.spec.ts`; this plan adds a strip and a call at the end of `saveAll`, it never rewrites their code); 846 (shares `receiving.page.ts`, `.html`, `.spec.ts`); 855 (supplier email; a later follow-up could add an email button to this popup); wave 2 siblings (append-only `dictionary.json`, breadcrumbs, `component-families.md`, `inventory.md`).
+- Concurrent plans: 861, 864 (same wave-3 run). 843 and 844 (share `product-import.component.ts`, `.html`, `.spec.ts`; this plan adds a strip and a call at the end of `saveAll`, it never rewrites their code); 846 (shares `receiving.page.ts`, `.html`, `.spec.ts`); 855 (supplier email; a later follow-up could add an email button to this popup); wave 2 siblings (append-only `dictionary.json`, breadcrumbs, `component-families.md`, `inventory.md`).
 - Isolated DB: no
 
 ## Read-Write Scope

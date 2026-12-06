@@ -36,7 +36,7 @@ Verified in the code (`origin/orch/pilot-1b`, 2026-12-04):
 
 ## Execution Mode
 - Parallel: no with plan 848 (the prep-day files and `prep-sheet.service.ts` are created there; this plan edits them after it) and with any plan that edits `stock-count.component.*`; yes with the rest.
-- Concurrent plans: none that touch the files below.
+- Concurrent plans: 864, 861 (same wave-3 run). none that touch the files below.
 - Isolated DB: no
 
 ## Read-Write Scope

@@ -30,7 +30,7 @@ A restaurant's sales exist today only as one typed number per dish per month (`/
 
 ## Execution Mode
 - Parallel: no with plan 849 (this plan reads its file reader, so 849 is built first) and no with any plan that appends a collection to `server/constants/collections.js`, `server/db.js` or `shared/schemas/entities/index.ts`; yes with the other wave 3 plans, whose shared files are append-only.
-- Concurrent plans: 857–869 (wave 3 siblings; shared files are append-only: `public/assets/data/dictionary.json`, `src/app/app.routes.ts`, `src/app/pages/breadcrumbs.md`, `server/breadcrumbs.md`).
+- Concurrent plans: 869, 857 (same wave-3 run). 857–869 (wave 3 siblings; shared files are append-only: `public/assets/data/dictionary.json`, `src/app/app.routes.ts`, `src/app/pages/breadcrumbs.md`, `server/breadcrumbs.md`).
 - Isolated DB: no — one new collection, no existing document changes.
 
 ## Read-Write Scope
