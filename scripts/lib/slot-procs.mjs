@@ -23,7 +23,7 @@ import { proc, launcherArgs } from './proc.mjs'
 import { createHash } from 'crypto'
 import { resolve, dirname, join, basename } from 'path'
 import { fileURLToPath } from 'url'
-import { ports } from './slot.mjs'
+import { ports, portsOf, readValidating, endValidating } from './slot.mjs'
 import { frontendCommand } from './fe-command.mjs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
@@ -399,6 +399,42 @@ function otherHarnessPids(root) {
     }
   }
   return out
+}
+
+/**
+ * Ends a slot's validating state from outside the slot: stops its servers (folder `path`, its own ports) and removes
+ * .worktree-validating. Returns { branch, lines } (branch null when the slot was not validating).
+ */
+export function endSlotValidation(path) {
+  const held = readValidating(path)
+  if (!held) return { branch: null, lines: [] }
+  const lines = stopSlotServers({ root: path, slotPorts: portsOf(path) })
+  endValidating(path)
+  return { branch: held.branch, lines }
+}
+
+/**
+ * Stops the validating slots that are idle (D14), given `listSlots()` output. A slot with `.worktree-plan` is busy and
+ * never touched. `merged(slot)` true stops a slot at once (its branch shipped). Without it, `exceptPath` names the slot
+ * about to serve: every other validating slot is stopped, except one with unanswered cards, which is returned in `asks`
+ * (the caller asks the Human instead of stopping it). `stop` is injectable for tests.
+ */
+export function stopIdleValidating({ slots, exceptPath = null, merged = null, stop = endSlotValidation }) {
+  const stopped = []
+  const asks = []
+  const same = (a, b) => String(a).replace(/\\/g, '/').replace(/\/+$/, '') === String(b).replace(/\\/g, '/').replace(/\/+$/, '')
+  for (const s of slots) {
+    if (!s.validating || s.plan) continue
+    if (exceptPath && same(s.path, exceptPath)) continue
+    if (merged && merged(s)) {
+      stopped.push({ slot: s.slot, branch: s.validating.branch, why: 'its branch is merged', ...stop(s.path) })
+      continue
+    }
+    if (merged) continue
+    if (s.validating.cards) asks.push({ slot: s.slot, branch: s.validating.branch })
+    else stopped.push({ slot: s.slot, branch: s.validating.branch, why: 'idle', ...stop(s.path) })
+  }
+  return { stopped, asks }
 }
 
 // --- stop / sweep --------------------------------------------------------------------------

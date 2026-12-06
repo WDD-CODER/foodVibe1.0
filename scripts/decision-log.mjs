@@ -20,6 +20,18 @@
  *       the seen: items (and a behaviour: item the triage called follow-up) also go to docs/brain/follow-ups.md.
  *       The list is the orchestrator's decisions with their triage fields, or /ship's `pending` list (no triage: `none`);
  *       --mark tags each graded line of the plan `[graded D<n> ok|✗ date]`, never twice. A malformed reply exits 2.
+ *   node scripts/decision-log.mjs exception-list --run <name> [--plan <plan file>] [--cap 15] [--out <file>] [--dir <folder>]
+ *       one numbered list (labels by exception): the run's own decisions (status.json selfDecided, advisor answers
+ *       included, ids S<n>) with their undo line, then the decisions triage marked `ask` (D<n>); `seen:` items never
+ *       shown; capped (default 15); with --plan, the plan's ungraded `- decision:` lines (/ship). Writes
+ *       exception-list.json (beside status.json; --plan: .claude/sessions/exception-list-<run>.json) for `grade --list`.
+ *   node scripts/decision-log.mjs grade   --run <name> --list <exception-list.json> (--reply "ok | <n> <words> · <m> <words>" | --no-reply)
+ *       one row per listed item: named numbers ✗ with their words, the other shown items ok, listed but not shown (or
+ *       --no-reply: every item) `unshown`, never ok; rows carry `source` (self | advisor | triage-ask). Never waits.
+ *   node scripts/decision-log.mjs cards   --plan <plan file> --reply "ok: 1 2 · failed: 3 <what went wrong> · skipped: 4" [--run <name>]  [--slot <slot folder>]
+ *       one row per named card (the plan's [human] / [ui] Done-when items, numbered) in docs/brain/card-outcomes.jsonl
+ *   node scripts/decision-log.mjs note    --text "<the Human's note>" [--plan NNN] [--run <name>]
+ *       the note as given, one row in docs/brain/validation-notes.jsonl
  *   node scripts/decision-log.mjs stats   [--kind K] [--last N] [--dir <folder>]
  *       agreement between the recorded triage verdicts and the Human per kind (printed only)
  *   node scripts/decision-log.mjs follow-ups --open [--files a,b] [--dir <folder>]
@@ -33,9 +45,12 @@
  *       capped at 30 lines and 2,400 characters (--check names a section that is over); --add refuses a rule that would
  *       exceed it (default section `builder`). A line that starts with `enforce:` goes to `## enforce candidates` (cap 10
  *       lines, never read by an agent); --enforce lists them.
- *   node scripts/decision-log.mjs lessons --check | --add --role <r> --text "<lesson>" [--run <name>] [--date YYYY-MM-DD] [--dir <folder>]
- *       docs/brain/agent-lessons/<role>.md: a two-line header, then at most 40 lines / 3,000 characters of
- *       `- <date> <run>: <lesson>` lines, newest last; --add drops the oldest lines first and prints which
+ *   node scripts/decision-log.mjs lessons --check | --strip-legacy | --add --role <r> --text "<lesson>" --signal <cause key> --why "<w>"
+ *                                         [--scope <globs>|"stage <name>"|-] [--source "runs r1,r2"|"grade D4"] [--date YYYY-MM-DD] [--dir <folder>]
+ *       docs/brain/agent-lessons/<role>.md: a two-line header, then lesson lines (core/scripts/lib/lesson-rules.mjs)
+ *       `- L<n>: <lesson> — role — scope — signal — source — added — why: …`. A lesson is proposed from counts, never one
+ *       event; the same signal twice adds nothing; scope `-` lines are capped at 1,600 characters per role (exit 1,
+ *       LESSON_CAP). --check also flags a legacy single-event line (`- <date> <run>: …`); --strip-legacy removes them.
  *   node scripts/decision-log.mjs case    --from D<n> --run <name> [--checker orch-check-bugs] [--dir <folder>]
  *       an eval-case scaffold for a checker miss (no model call): docs/agent-evals/cases/<checker>/<date>-<kind>/
  *
@@ -45,6 +60,7 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from 
 import { join, dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
+import { ALWAYS_CAP, formatLesson, parseLesson, isLegacy, addLessonLine, alwaysChars } from './lib/lesson-rules.mjs'
 
 const VERDICTS = ['accept', 'ask', 'follow-up', 'noise']
 const MAX_LINES = 30
@@ -54,8 +70,6 @@ const ENFORCE_LINES = 10
 export const RULE_SECTIONS = ['builder', 'checkers', 'readiness', 'ui']
 export const PENDING = ' (pending — seen once)'
 export const LESSON_ROLES = ['readiness', 'builder', 'check-plan', 'check-bugs', 'check-rules', 'security', 'verify', 'ui', 'gate', 'planner']
-export const LESSON_LINES = 40
-export const LESSON_CHARS = 3 * 1000
 const LESSONS_DIR = 'docs/brain/agent-lessons'
 const CHECKERS = ['orch-check-plan', 'orch-check-bugs', 'orch-check-rules']
 const GRADES = 'docs/brain/decision-grades.jsonl'
@@ -108,7 +122,8 @@ export function parseReply(reply, knownIds) {
 }
 
 // ---- a plan's decisions: the `- decision:` lines of its `## Execution Notes` ---------------------------------
-const GRADED_TAG = /\s*\[graded (D\d+) (ok|✗) \d{4}-\d{2}-\d{2}\]\s*$/
+// `unshown`: listed but never seen by the Human (past the cap, a `seen:` item, or no reply) — never listed again.
+const GRADED_TAG = /\s*\[graded (D\d+) (ok|✗|unshown) \d{4}-\d{2}-\d{2}\]\s*$/
 const TYPE_ORDER = ['removes', 'behaviour', 'seen']
 const squash = (s) => String(s ?? '').replace(/\s+/g, ' ').trim()
 
@@ -175,12 +190,131 @@ export function markGraded(planText, graded, date) {
   return lines.join('')
 }
 
+// ---- labels by exception: one numbered list of what a run decided on its own and what triage asked, one reply ------
+export const EXCEPTION_CAP = 15
+export const EXCEPTION_HEAD = 'DECIDED OR ASKED THIS RUN — reply ok, or the wrong numbers with a few words (3 use formatMoney · 7 keep the old field)'
+const decisionTypeOf = (d) => (['removes', 'behaviour', 'seen'].includes(d?.type) ? d.type : /^\s*(behaviour|seen|removes):/i.exec(String(d?.text ?? ''))?.[1].toLowerCase() ?? 'behaviour')
+
+/** The self-decided entries with an id each: `S<n>` kept where given, the others numbered on from the highest, in order. */
+export function selfDecidedWithIds(list) {
+  const rows = (Array.isArray(list) ? list : []).filter((d) => d && typeof d === 'object')
+  let next = Math.max(0, ...rows.map((d) => Number(/^S(\d+)$/.exec(String(d.id ?? ''))?.[1] ?? 0))) + 1
+  return rows.map((d) => (/^S\d+$/.test(String(d.id ?? '')) ? { ...d } : { ...d, id: `S${next++}` }))
+}
+
+/**
+ * The items of the exception list, in order: the run's own decisions (selfDecided, advisor answers included) with their
+ * undo line, then the decisions triage marked `ask` (a `seen:` item never). Items already graded for the run (`graded`,
+ * a Set of ids) are left out. Each item: { id, source: self | advisor | triage-ask, plan, kind, text, undo, verdict, type, line }.
+ */
+export function exceptionItems({ selfDecided = [], decisions = [] } = {}, graded = new Set()) {
+  const out = []
+  for (const d of selfDecidedWithIds(selfDecided)) {
+    if (graded.has(d.id)) continue
+    const advisor = /^advisor\b/i.test(String(d.kind ?? ''))
+    const what = squash(d.what)
+    const text = advisor || !String(d.kind ?? '').trim() ? what : `${squash(d.kind)}: ${what}`
+    out.push({ id: d.id, source: advisor ? 'advisor' : 'self', plan: String(d.plan ?? ''), kind: String(d.kind ?? ''), text, undo: squash(d.undo), verdict: 'none', type: 'self',
+      line: `[${advisor ? 'advisor' : 'decided'}] ${String(d.plan ?? '')} ${text}${squash(d.undo) ? ` — undo: ${squash(d.undo)}` : ''}` })
+  }
+  for (const d of Array.isArray(decisions) ? decisions : []) {
+    if (!d || !/^D\d+$/.test(String(d.id)) || graded.has(d.id) || d.verdict !== 'ask') continue
+    const type = decisionTypeOf(d)
+    if (type === 'seen') continue
+    const text = squash(String(d.text ?? '').replace(/^\s*behaviour:\s*/i, ''))
+    out.push({ id: d.id, source: 'triage-ask', plan: String(d.plan ?? ''), kind: String(d.kind ?? '-'), text, undo: '', verdict: 'ask', type, rec: String(d.rec ?? ''), confidence: d.confidence ?? null, line: `[asked]   ${String(d.plan ?? '')} ${text}` })
+  }
+  return out
+}
+
+/**
+ * An exception reply: `ok` (every shown item ok), or `<n> <a few words>` items split on `·`, `;`, a new line or a comma
+ * before a number (`3 use formatMoney, 7 keep it`). A leading `Y` / `Y,` (the reply rode the commit's Y) is dropped;
+ * `Y` alone is ok. Returns { items: [{ n, note }] } (ok → no items) or { error }. `shown` is the list of numbers on the list.
+ */
+export function parseExceptionReply(reply, shown) {
+  const text = String(reply ?? '').trim().replace(/^(?:y|yes)\b[\s,]*/i, '')
+  if (!text || /^ok\.?$/i.test(text)) return { items: [] }
+  const parts = text.split(/\s*(?:·|;|\r?\n|,(?=\s*\d+\b))\s*/).map((p) => p.trim()).filter(Boolean)
+  if (!parts.length) return { error: 'an empty reply: write ok, or the wrong numbers with a few words' }
+  const items = []
+  for (const p of parts) {
+    const m = /^(\d+)\s*[.:)-]?\s*([\s\S]*)$/.exec(p)
+    if (!m) return { error: `"${p}" does not start with a list number` }
+    const n = Number(m[1])
+    if (!shown.includes(n)) return { error: `${n} is not on the list (${shown.length ? `1-${Math.max(...shown)}` : 'nothing was shown'})` }
+    if (items.some((i) => i.n === n)) return { error: `${n} is named twice` }
+    items.push({ n, note: squash(m[2]) })
+  }
+  return { items }
+}
+
+/** The cards of a plan: its Done-when items that need the Human (`[human]`, `[ui]` or untagged), numbered 1… in order. */
+export function planCards(planText) {
+  const out = []
+  let inSection = false
+  for (const line of String(planText ?? '').replace(/\r\n/g, '\n').split('\n')) {
+    if (/^#{1,6}\s/.test(line)) {
+      inSection = /^#{1,6}\s+(Goals\s*&\s*Success Criteria|Success Criteria|Done when)\b/i.test(line)
+      continue
+    }
+    if (!inSection) continue
+    const m = /^[-*]\s+(?:\[[ xX]\]\s+)?(.*)$/.exec(line)
+    if (!m) continue
+    const tag = /^\[([a-z:]+)\]\s*/.exec(m[1])
+    if (tag && /^auto/.test(tag[1])) continue
+    out.push({ card: out.length + 1, kind: tag?.[1] === 'ui' ? '[ui]' : '[human]', text: squash(m[1].replace(/^\[[a-z:]+\]\s*/, '')) })
+  }
+  return out
+}
+
+/**
+ * A card reply: `done` (all passed) or groups `ok: 1 2 · failed: 3 <what went wrong> · skipped: 4` (`passed:` = `ok:`).
+ * Returns { items: [{ card, outcome: passed | failed | skipped, note }] } or { error }.
+ */
+export function parseCardReply(reply, count) {
+  const text = String(reply ?? '').trim()
+  if (/^(done|ok)\.?$/i.test(text)) return { items: Array.from({ length: count }, (_, i) => ({ card: i + 1, outcome: 'passed', note: '' })) }
+  const items = []
+  const add = (card, outcome, note = '') => {
+    if (!(card >= 1 && card <= count)) return `card ${card} does not exist (the plan has ${count})`
+    if (items.some((i) => i.card === card)) return `card ${card} is named twice`
+    items.push({ card, outcome, note })
+    return null
+  }
+  const parts = text.split(/\s*(?:·|;|\r?\n)\s*/).filter(Boolean)
+  if (!parts.length) return { error: 'an empty reply' }
+  for (const p of parts) {
+    const m = /^(ok|passed|failed|skipped)\s*:\s*([\s\S]*)$/i.exec(p)
+    if (!m) return { error: `"${p}" does not start with ok:, failed: or skipped:` }
+    const outcome = { ok: 'passed', passed: 'passed', failed: 'failed', skipped: 'skipped' }[m[1].toLowerCase()]
+    if (outcome === 'failed') {
+      // `failed: 3 the total is wrong, 5 no hint` — a number, then its words up to the next `, <number>`.
+      if (!/^\s*\d/.test(m[2])) return { error: 'failed: takes a card number, then what went wrong' }
+      for (const f of m[2].split(/\s*,\s*(?=\d+\b)/).filter(Boolean)) {
+        const g = /^(\d+)\b\s*([\s\S]*)$/.exec(f.trim())
+        if (!g) return { error: `"${f}" does not start with a card number` }
+        const e = add(Number(g[1]), 'failed', squash(g[2]))
+        if (e) return { error: e }
+      }
+    } else {
+      const nums = m[2].split(/[\s,]+/).filter(Boolean)
+      if (!nums.length || nums.some((x) => !/^\d+$/.test(x))) return { error: `${m[1]}: takes card numbers only` }
+      for (const x of nums) {
+        const e = add(Number(x), outcome)
+        if (e) return { error: e }
+      }
+    }
+  }
+  return { items: items.sort((a, b) => a.card - b.card) }
+}
+
 // ---- lessons: docs/brain/agent-lessons/<role>.md  -------------------------------------------------------------
 const oneLine = (s) => String(s ?? '').replace(/\r?\n/g, ' ').replace(/\s+/g, ' ').trim()
 
 /** The seed of a role's lessons file: a two-line header and nothing else. */
 export function lessonSeed(role) {
-  return [`# Lessons — ${role}`, `Facts from earlier runs of the ${role} role in this project, written by scripts (\`node scripts/orch-state.mjs lessons\`) and read by the role at launch. At most ${LESSON_LINES} lines / ${LESSON_CHARS.toLocaleString('en-US')} characters, newest last.`].join('\n') + '\n'
+  return [`# Lessons — ${role}`, `Lessons for the ${role} role in this project, one per line (\`- L<n>: <lesson> — role — scope — signal — source — added — why\`), proposed from counts — the same cause 3 times in 2 runs, or one ✗ grade — never from one event, and added with \`node scripts/decision-log.mjs lessons --add\`. Scope \`-\` is read in every plan (at most ${ALWAYS_CAP.toLocaleString('en-US')} characters); a scoped line only by plans whose files it meets.`].join('\n') + '\n'
 }
 
 /** { header: first two lines, body: the non-blank lines after them }. */
@@ -189,28 +323,28 @@ export function lessonParts(text) {
   return { header: lines.slice(0, 2), body: lines.slice(2).filter((l) => l.trim() !== '') }
 }
 
-/** { lines, chars } of a lessons body (the lines after the two-line header). */
-export const lessonSize = (body) => ({ lines: body.length, chars: body.length ? body.join('\n').length + 1 : 0 })
-
-/** The lesson after the `- <date> <run>: ` prefix of one line. */
-export const lessonOf = (line) => String(line).replace(/^-\s+\S+\s+\S+?:\s+/, '')
-
 /**
- * Adds one lesson line to a role's file text (a missing file starts from the seed). A lesson already in the file — the
- * same text, or a match of `dedupe` (a RegExp tested against each lesson) — adds nothing. Over the cap, the oldest lines
- * go first: returns { text, added, dropped: [line…] }.
+ * Adds one lesson line to a role's file text (a missing file starts from the seed): { text, added, line } or { error }.
+ * A lesson whose signal the file already watches adds nothing; an always-read line past ALWAYS_CAP is refused (LESSON_CAP).
  */
-export function addLesson(existing, role, { date, run, text, dedupe = null }) {
+export function addLesson(existing, role, { text, scope = '-', signal, source = 'manual', date, why }) {
   const base = existing && String(existing).trim() ? String(existing) : lessonSeed(role)
   const { header, body } = lessonParts(base)
-  const lesson = oneLine(text).slice(0, 300)
-  if (!lesson) return { text: base, added: false, dropped: [] }
-  const have = body.map(lessonOf)
-  if (dedupe instanceof RegExp ? have.some((t) => dedupe.test(t)) : have.includes(lesson)) return { text: base, added: false, dropped: [] }
-  const next = [...body, `- ${date} ${run}: ${lesson}`]
-  const dropped = []
-  while (next.length > 1 && (next.length > LESSON_LINES || lessonSize(next).chars > LESSON_CHARS)) dropped.push(next.shift())
-  return { text: `${[...header, ...next].join('\n')}\n`, added: true, dropped }
+  const lessons = body.map(parseLesson).filter(Boolean)
+  if (lessons.some((l) => l.signal === signal)) return { text: base, added: false }
+  const id = `L${Math.max(0, ...lessons.map((l) => Number(l.id.slice(1)))) + 1}`
+  const line = formatLesson({ id, text, role, scope, signal, source, added: date, why })
+  const r = addLessonLine(body.filter((l) => !isLegacy(l)), line, role)
+  if (r.error) return { error: r.error }
+  return { text: `${[...header, ...body, line].join('\n')}\n`, added: true, line }
+}
+
+/** A role file without its legacy single-event lines (`- <date> <run>: …`): { text, removed }; the text is unchanged when none. */
+export function stripLegacy(text) {
+  const { header, body } = lessonParts(text)
+  const keep = body.filter((l) => !isLegacy(l))
+  const removed = body.length - keep.length
+  return { text: removed ? `${[...header, ...keep].join('\n')}\n` : String(text ?? ''), removed }
 }
 
 // ---- rules: docs/brain/agent-rules.md, one section per role  ---------------------------------------------------
@@ -448,44 +582,69 @@ function main(argv) {
   // docs/brain/agent-lessons/<role>.md: --check holds every file to its cap; --add appends one lesson, oldest lines out first.
   const lessonsCmd = () => {
     const folder = join(dir, LESSONS_DIR)
+    const files = () => (existsSync(folder) ? readdirSync(folder).filter((n) => n.endsWith('.md')).sort() : [])
     if (flags.add === true) {
       const role = String(flags.role ?? '')
       if (!LESSON_ROLES.includes(role)) usage(`--role "${role}" — use ${LESSON_ROLES.join(', ')}`)
-      if (typeof flags.text !== 'string' || !flags.text.trim()) usage('lessons --add needs --text "<the lesson>"')
+      const one = (k) => (typeof flags[k] === 'string' ? oneLine(flags[k]) : '')
+      if (!one('text') || !one('signal') || !one('why')) usage('lessons --add needs --text "<the lesson>", --signal <cause key> and --why "<one line>"')
+      if (!/^[a-z][a-z-]*:\S/.test(one('signal')) || / — /.test(`${one('text')} ${one('signal')} ${one('why')} ${one('scope')} ${one('source')}`)) usage('--signal is a cause key such as gate-fail:lint:src/app; no field holds " — "')
       const date = typeof flags.date === 'string' ? flags.date : today()
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) usage(`--date "${flags.date}" is not YYYY-MM-DD`)
-      const run = typeof flags.run === 'string' && /^[a-z0-9][a-z0-9-]{0,39}$/.test(flags.run) ? flags.run : 'manual'
       const file = join(folder, `${role}.md`)
-      const r = addLesson(existsSync(file) ? readFileSync(file, 'utf8') : '', role, { date, run, text: flags.text })
+      const r = addLesson(existsSync(file) ? readFileSync(file, 'utf8') : '', role, { text: one('text').slice(0, 300), scope: one('scope') || '-', signal: one('signal'), source: one('source') || 'manual', date, why: one('why').slice(0, 200) })
+      if (r.error) {
+        process.stderr.write(`DECISION_LOG: ${r.error}\n`)
+        process.exit(1)
+      }
       if (!r.added) {
-        process.stdout.write(`DECISION_LOG: lesson already in ${LESSONS_DIR}/${role}.md — nothing written\n`)
+        process.stdout.write(`DECISION_LOG: a lesson with signal ${one('signal')} is already in ${LESSONS_DIR}/${role}.md — nothing written\n`)
         return
       }
       mkdirSync(folder, { recursive: true })
       writeFileSync(file, r.text)
-      if (r.dropped.length) process.stdout.write(`DECISION_LOG: ${role}.md is full — dropped the oldest ${r.dropped.length} line(s):\n${r.dropped.map((l) => `  ${l}`).join('\n')}\n`)
-      const s = lessonSize(lessonParts(r.text).body)
-      process.stdout.write(`DECISION_LOG: lesson added to ${LESSONS_DIR}/${role}.md (${s.lines} lines / ${s.chars} characters)\n`)
+      process.stdout.write(`DECISION_LOG: lesson added to ${LESSONS_DIR}/${role}.md — ${r.line}\n`)
       return
     }
-    if (flags.check !== true) usage('lessons needs --check or --add --role <r> --text "<lesson>"')
+    if (flags['strip-legacy'] === true) {
+      let removed = 0
+      const touched = []
+      for (const f of files()) {
+        const r = stripLegacy(readFileSync(join(folder, f), 'utf8'))
+        if (!r.removed) continue
+        writeFileSync(join(folder, f), r.text)
+        removed += r.removed
+        touched.push(f.replace(/\.md$/, ''))
+      }
+      process.stdout.write(`DECISION_LOG: removed ${removed} legacy line(s) from ${LESSONS_DIR}${touched.length ? ` (${touched.join(', ')})` : ''}\n`)
+      return
+    }
+    if (flags.check !== true) usage('lessons needs --check, --strip-legacy or --add --role <r> --text "<lesson>" --signal <key> --why "<w>"')
     const bad = []
     const sizes = []
-    for (const f of existsSync(folder) ? readdirSync(folder).filter((n) => n.endsWith('.md')).sort() : []) {
-      const s = lessonSize(lessonParts(readFileSync(join(folder, f), 'utf8')).body)
-      sizes.push(`${f.replace(/\.md$/, '')} ${s.lines}`)
-      if (s.lines > LESSON_LINES || s.chars > LESSON_CHARS) bad.push(`${LESSONS_DIR}/${f} is ${s.lines} lines / ${s.chars} characters — the cap is ${LESSON_LINES} lines / ${LESSON_CHARS} characters`)
+    for (const f of files()) {
+      const lines = readFileSync(join(folder, f), 'utf8').replace(/\r\n/g, '\n').split('\n')
+      lines.forEach((l, i) => {
+        if (i < 2 || !l.trim()) return
+        if (isLegacy(l)) bad.push(`${LESSONS_DIR}/${f} line ${i + 1} is a legacy single-event line — node scripts/decision-log.mjs lessons --strip-legacy removes it`)
+        else if (!parseLesson(l)) bad.push(`${LESSONS_DIR}/${f} line ${i + 1} is not "- L<n>: <lesson> — role … — scope … — signal … — source … — added … — why: …"`)
+      })
+      const chars = alwaysChars(lessonParts(lines.join('\n')).body)
+      sizes.push(`${f.replace(/\.md$/, '')} ${chars}`)
+      if (chars > ALWAYS_CAP) bad.push(`${LESSONS_DIR}/${f} holds ${chars} characters of always-read lines — the cap is ${ALWAYS_CAP}`)
     }
     if (bad.length) {
       process.stderr.write(`${bad.map((m) => `DECISION_LOG: ${m}`).join('\n')}\n`)
       process.exit(1)
     }
-    process.stdout.write(`DECISION_LOG: ${LESSONS_DIR} ok (${sizes.length ? sizes.join(', ') : 'no files yet'}; cap ${LESSON_LINES} lines / ${LESSON_CHARS} characters each)\n`)
+    process.stdout.write(`LESSONS: ok (${sizes.length ? sizes.join(', ') : 'no files yet'}; always-read characters per role, cap ${ALWAYS_CAP})\n`)
   }
 
   const learn = () => {
     if (typeof flags.reply !== 'string') usage('--reply is required')
-    process.stdout.write(/✗|\bfailed:/i.test(flags.reply) ? 'LEARNING: record — follow docs/agent/decision-review.md\n' : 'LEARNING: nothing to record\n')
+    // A ✗, a failed card, or an exception reply that names a list number with words (`3 use formatMoney`, `Y, 2 wrong`).
+    const named = /(?:^|[·;\n,])\s*\d+\s*[.:)-]?\s+\p{L}/u.test(flags.reply)
+    process.stdout.write(/✗|\bfailed:/i.test(flags.reply) || named ? 'LEARNING: record — follow docs/agent/decision-review.md\n' : 'LEARNING: nothing to record\n')
   }
 
   const readJsonl = (file) => (existsSync(file) ? readFileSync(file, 'utf8').split(/\r?\n/).filter(Boolean).flatMap((l) => {
@@ -520,9 +679,20 @@ function main(argv) {
     // The grade rows are committed with the run (or the ship), never on the main branch: a folder on it is refused.
     const onMain = mainFolderProblem(dir, flags.run)
     if (onMain) usage(onMain)
+    let list = []
+    let rowsOut = []
+    let followOut = []
+    let date = typeof flags.date === 'string' ? flags.date : today()
+    let listGraded = null
+    if (typeof flags.list === 'string') {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) usage(`--date "${flags.date}" is not YYYY-MM-DD`)
+      const r = gradeList(date)
+      rowsOut = r.rowsOut
+      followOut = r.followOut
+      listGraded = r.graded
+    } else {
     if (typeof flags.reply !== 'string') usage('--reply is required')
     if (typeof flags.decisions !== 'string') usage('--decisions <file> is required')
-    let list
     try {
       list = JSON.parse(flags.decisions === '-' ? readFileSync(0, 'utf8') : readFileSync(resolve(flags.decisions), 'utf8'))
     } catch (e) {
@@ -531,13 +701,10 @@ function main(argv) {
     if (!Array.isArray(list) || list.some((d) => !d || !/^[DC]\d+$/.test(String(d.id)) || typeof d.text !== 'string')) usage('the decisions list must be a JSON array of { id: "D1", plan, text, … }')
     const parsed = parseReply(flags.reply, list.map((d) => d.id))
     if (parsed.error) usage(parsed.error)
-    const date = typeof flags.date === 'string' ? flags.date : today()
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) usage(`--date "${flags.date}" is not YYYY-MM-DD`)
     const wrong = new Map(parsed.items.map((i) => [i.id, i.note]))
     const have = new Set(gradeRows().filter((r) => r.run === flags.run).map((r) => r.id))
     const version = kitVersion()
-    const rowsOut = []
-    const followOut = []
     const haveFollow = new Set(followRows().filter((r) => r.run === flags.run).map((r) => r.id))
     for (const d of list.filter((x) => String(x.id).startsWith('D'))) {
       if (have.has(d.id)) continue
@@ -547,10 +714,11 @@ function main(argv) {
       rowsOut.push(JSON.stringify({
         date, run: flags.run, plan: String(d.plan ?? ''), id: d.id, type, kind: /^[a-z0-9][a-z0-9-]*$/.test(d.kind ?? '') ? d.kind : '-', text: String(d.text).replace(/\s+/g, ' ').trim().slice(0, 400),
         triageVerdict: verdict, triageRecommendation: String(d.rec ?? d.recommendation ?? ''), confidence: Number.isFinite(d.confidence) ? d.confidence : null,
-        humanVerdict: bad ? '✗' : 'ok', humanChoice: bad ? wrong.get(d.id) : '', kitVersion: version,
+        humanVerdict: bad ? '✗' : 'ok', humanChoice: bad ? wrong.get(d.id) : '', source: verdict === 'ask' ? 'triage-ask' : 'self', kitVersion: version,
       }))
       const keep = (type === 'seen' && !(verdict === 'noise' && !bad)) || (type === 'behaviour' && verdict === 'follow-up' && !bad)
       if (keep && !haveFollow.has(d.id)) followOut.push(`| ${date} | ${cell(flags.run)} | ${cell(d.plan)} | ${d.id} | ${cell(fileLineOf(d.text))} | ${cell(String(d.text).slice(0, 400))} | ${bad ? `✗ ${cell(wrong.get(d.id))}` : 'ok'} |`)
+    }
     }
     if (rowsOut.length) {
       mkdirSync(dirname(join(dir, GRADES)), { recursive: true })
@@ -563,7 +731,8 @@ function main(argv) {
       writeFileSync(join(dir, FOLLOWUPS), `${old.replace(/\s*$/, '')}\n${followOut.join('\n')}\n`)
     }
     const x = rowsOut.filter((l) => JSON.parse(l).humanVerdict === '✗').length
-    process.stdout.write(`DECISION_LOG: graded ${rowsOut.length} item(s) (${x} ✗) → ${GRADES}; ${followOut.length} follow-up(s) → ${FOLLOWUPS}\n`)
+    const un = rowsOut.filter((l) => JSON.parse(l).humanVerdict === 'unshown').length
+    process.stdout.write(`DECISION_LOG: graded ${rowsOut.length} item(s) (${x} ✗${un ? `, ${un} unshown` : ''}) → ${GRADES}; ${followOut.length} follow-up(s) → ${FOLLOWUPS}\n`)
     // --mark <plan>: the graded lines of the plan get `[graded D<n> ok|✗ date]`, so a later /ship lists only new ones.
     if (typeof flags.mark === 'string') {
       const planFile = resolve(dir, flags.mark)
@@ -572,7 +741,8 @@ function main(argv) {
         process.exit(1)
       }
       const stored = new Map(gradeRows().filter((r) => r.run === flags.run).map((r) => [r.id, r.humanVerdict]))
-      const graded = list.filter((d) => String(d.id).startsWith('D') && stored.has(d.id)).map((d) => ({ id: d.id, text: d.text, verdict: stored.get(d.id) === '✗' ? '✗' : 'ok' }))
+      // An unshown item is not marked: it was never graded, and the plan's next list may show it.
+      const graded = listGraded ? listGraded.filter((d) => /^D\d+$/.test(d.id) && d.text) : list.filter((d) => String(d.id).startsWith('D') && stored.has(d.id)).map((d) => ({ id: d.id, text: d.text, verdict: stored.get(d.id) === '✗' ? '✗' : 'ok' }))
       const before = readFileSync(planFile, 'utf8')
       const after = markGraded(before, graded, date)
       if (after !== before) writeFileSync(planFile, after)
@@ -722,6 +892,146 @@ function main(argv) {
   }
   const relPath = (p) => p.slice(dir.length + 1).replace(/\\/g, '/')
 
+  // ---- labels by exception ---------------------------------------------------------------------------------------
+  // The list of a run (its status.json) or of a /ship (--plan: the plan's ungraded `- decision:` lines, all the agent's
+  // own). Shown once; the reply goes to `grade --list`, no reply to `grade --list … --no-reply`. Nothing here waits.
+  const exceptionListCmd = () => {
+    if (typeof flags.run !== 'string' || !flags.run) usage('--run is required')
+    const cap = flags.cap === undefined ? EXCEPTION_CAP : Number(flags.cap)
+    if (!(Number.isInteger(cap) && cap >= 1)) usage('--cap takes a whole number of at least 1')
+    const graded = new Set(gradeRows().filter((r) => r.run === flags.run).map((r) => r.id))
+    let items
+    let seen = []
+    let out
+    if (typeof flags.plan === 'string') {
+      const planFile = resolve(dir, flags.plan)
+      if (!existsSync(planFile)) {
+        process.stderr.write(`DECISION_LOG: no plan file ${flags.plan}\n`)
+        process.exit(1)
+      }
+      const nnn = /(?:^|[\\/])(\d{3})-[^\\/]*\.plan\.md$/.exec(planFile)?.[1] ?? ''
+      const pending = pendingDecisions(readFileSync(planFile, 'utf8'), nnn).filter((d) => !graded.has(d.id))
+      items = pending.filter((d) => decisionTypeOf(d) !== 'seen').map((d) => {
+        const text = squash(d.text.replace(/^\s*behaviour:\s*/i, ''))
+        return { id: d.id, source: 'self', plan: nnn, kind: '-', text, planText: d.text, undo: '', verdict: 'none', type: decisionTypeOf(d), line: `[decided] ${nnn} ${text}` }
+      })
+      seen = pending.filter((d) => decisionTypeOf(d) === 'seen').map((d) => ({ id: d.id, plan: nnn, text: d.text, verdict: 'none' }))
+      out = typeof flags.out === 'string' ? resolve(flags.out) : join(dir, '.claude', 'sessions', `exception-list-${flags.run}.json`)
+    } else {
+      const statusFile = typeof flags.status === 'string' ? resolve(flags.status) : join(dir, '.claude', 'orchestrator-runs', flags.run, 'status.json')
+      let status
+      try {
+        status = JSON.parse(readFileSync(statusFile, 'utf8'))
+      } catch (e) {
+        process.stderr.write(`DECISION_LOG: cannot read ${statusFile.replace(/\\/g, '/')}: ${e.message}\n`)
+        process.exit(1)
+      }
+      items = exceptionItems(status, graded)
+      seen = (status.decisions ?? []).filter((d) => d && /^D\d+$/.test(String(d.id)) && !graded.has(d.id) && decisionTypeOf(d) === 'seen')
+        .map((d) => ({ id: d.id, plan: String(d.plan ?? ''), text: String(d.text ?? ''), verdict: d.verdict ?? 'none' }))
+      out = typeof flags.out === 'string' ? resolve(flags.out) : join(dirname(statusFile), 'exception-list.json')
+    }
+    const number = (list, from) => list.map((it, i) => ({ n: from + i, ...it }))
+    const shown = number(items.slice(0, cap), 1)
+    const unshown = number(items.slice(cap), shown.length + 1)
+    mkdirSync(dirname(out), { recursive: true })
+    writeFileSync(out, `${JSON.stringify({ run: flags.run, cap, shown, unshown, seen }, null, 2)}\n`)
+    if (shown.length) {
+      process.stdout.write(`${EXCEPTION_HEAD}\n`)
+      for (const it of shown) process.stdout.write(`${it.n}  ${it.line}\n`)
+    }
+    process.stdout.write(`EXCEPTION_LIST: ${shown.length} shown, ${unshown.length} not shown (cap ${cap}) → ${out.replace(/\\/g, '/')}\n`)
+  }
+
+  // grade --list: one row per listed item — named numbers ✗ with their words, the other shown items ok, listed but not
+  // shown `unshown`; --no-reply: every listed item `unshown` (never ok, never ✗). Never twice for one run + id.
+  const gradeList = (date) => {
+    let list
+    try {
+      list = JSON.parse(readFileSync(resolve(flags.list), 'utf8'))
+    } catch (e) {
+      usage(`cannot read the exception list: ${e.message}`)
+    }
+    if (!list || !Array.isArray(list.shown) || !Array.isArray(list.unshown)) usage('the exception list must be the exception-list.json that exception-list wrote')
+    const noReply = flags['no-reply'] === true
+    if (!noReply && typeof flags.reply !== 'string') usage('--reply "<the Human\'s reply>" or --no-reply is required')
+    const parsed = noReply ? { items: [] } : parseExceptionReply(flags.reply, list.shown.map((i) => i.n))
+    if (parsed.error) usage(parsed.error)
+    const wrong = new Map(parsed.items.map((i) => [i.n, i.note]))
+    const have = new Set(gradeRows().filter((r) => r.run === flags.run).map((r) => r.id))
+    const version = kitVersion()
+    const verdictOf = (it, isShown) => (noReply || !isShown ? 'unshown' : wrong.has(it.n) ? '✗' : 'ok')
+    const rowsOut = []
+    for (const [it, isShown] of [...list.shown.map((i) => [i, true]), ...list.unshown.map((i) => [i, false])]) {
+      if (have.has(it.id)) continue
+      have.add(it.id)
+      const v = verdictOf(it, isShown)
+      const kind = String(it.kind ?? '-').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
+      rowsOut.push({
+        date, run: flags.run, plan: String(it.plan ?? ''), id: it.id, type: it.type ?? 'self', kind: kind || '-', text: squash(it.text).slice(0, 400),
+        triageVerdict: ['accept', 'ask', 'follow-up', 'noise'].includes(it.verdict) ? it.verdict : 'none', triageRecommendation: String(it.rec ?? ''), confidence: Number.isFinite(it.confidence) ? it.confidence : null,
+        humanVerdict: v, humanChoice: v === '✗' ? wrong.get(it.n) : '', source: it.source ?? 'self', kitVersion: version,
+      })
+    }
+    // The seen: items are never shown; they are kept as follow-up rows (as `grade --decisions` keeps them), once.
+    const haveFollow = new Set(followRows().filter((r) => r.run === flags.run).map((r) => r.id))
+    const followOut = (Array.isArray(list.seen) ? list.seen : []).filter((d) => d.verdict !== 'noise' && !haveFollow.has(d.id))
+      .map((d) => `| ${date} | ${cell(flags.run)} | ${cell(d.plan)} | ${d.id} | ${cell(fileLineOf(d.text))} | ${cell(String(d.text).slice(0, 400))} | - |`)
+    return { rowsOut: rowsOut.map((r) => JSON.stringify(r)), followOut, graded: [...rowsOut.map((r) => { const it = [...list.shown, ...list.unshown].find((i) => i.id === r.id) ?? {}; return { id: r.id, text: it.planText ?? it.text, verdict: r.humanVerdict } }),
+      ...(Array.isArray(list.seen) ? list.seen : []).map((d) => ({ id: d.id, text: d.text, verdict: 'unshown' }))] }
+  }
+
+  // Card outcomes per card kind ([human] | [ui]) and the Human's free-text notes, recorded as given.
+  const CARDS = 'docs/brain/card-outcomes.jsonl'
+  const NOTES = 'docs/brain/validation-notes.jsonl'
+  const appendJsonl = (rel, rowsOut) => {
+    mkdirSync(dirname(join(dir, rel)), { recursive: true })
+    const old = existsSync(join(dir, rel)) ? readFileSync(join(dir, rel), 'utf8') : ''
+    writeFileSync(join(dir, rel), `${old}${old && !old.endsWith('\n') ? '\n' : ''}${rowsOut.map((r) => JSON.stringify(r)).join('\n')}\n`)
+  }
+  const cardsCmd = () => {
+    if (typeof flags.plan !== 'string') usage('--plan <plan file> is required')
+    if (typeof flags.reply !== 'string') usage('--reply "ok: 1 2 · failed: 3 <what went wrong> · skipped: 4" is required')
+    const planFile = resolve(dir, flags.plan)
+    if (!existsSync(planFile)) {
+      process.stderr.write(`DECISION_LOG: no plan file ${flags.plan}\n`)
+      process.exit(1)
+    }
+    const text = readFileSync(planFile, 'utf8')
+    const plan = /(?:^|[\\/])(\d{3})-[^\\/]*\.plan\.md$/.exec(planFile)?.[1] ?? /^# Plan (\d{1,4})\b/m.exec(text)?.[1] ?? ''
+    const cards = planCards(text)
+    const parsed = parseCardReply(flags.reply, cards.length)
+    if (parsed.error) usage(parsed.error)
+    const date = typeof flags.date === 'string' ? flags.date : today()
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) usage(`--date "${flags.date}" is not YYYY-MM-DD`)
+    const run = typeof flags.run === 'string' ? flags.run : `ship-${plan}`
+    const have = new Set(readJsonl(join(dir, CARDS)).filter((r) => r.run === run && r.plan === plan).map((r) => r.card))
+    const version = kitVersion()
+    const rowsOut = parsed.items.filter((i) => !have.has(i.card)).map((i) => ({ date, run, plan, card: i.card, kind: cards[i.card - 1].kind, outcome: i.outcome, note: i.note, text: cards[i.card - 1].text.slice(0, 400), kitVersion: version }))
+    if (rowsOut.length) appendJsonl(CARDS, rowsOut)
+    const n = (o) => rowsOut.filter((r) => r.outcome === o).length
+    process.stdout.write(`CARDS: ${rowsOut.length} recorded (${n('passed')} passed, ${n('failed')} failed, ${n('skipped')} skipped) → ${CARDS}\n`)
+    // --slot <folder>: the cards of that validating slot are answered (and any fix handed off): stop its server and end it.
+    // Loaded only here: lib/slot-procs.mjs holds config placeholders, and the kit's tools import this file from core/
+    // unrendered, so a top-level import broke every one of them (SyntaxError at slot-procs.mjs:45).
+    if (typeof flags.slot === 'string') {
+      import('./lib/slot-procs.mjs').then(({ endSlotValidation }) => {
+        const ended = endSlotValidation(resolve(flags.slot))
+        process.stdout.write(ended.branch ? `CARDS: slot ${flags.slot} stopped (validating ${ended.branch} ended, ${ended.lines.length} action(s))\n` : `CARDS: slot ${flags.slot} was not validating\n`)
+      }, (e) => {
+        process.stderr.write(`CARDS: slot ${flags.slot} not stopped: ${String(e?.message ?? e).split('\n')[0]}\n`)
+        process.exitCode = 1
+      })
+    }
+  }
+  const noteCmd = () => {
+    if (typeof flags.text !== 'string' || !flags.text.trim()) usage('--text "<the note>" is required')
+    const date = typeof flags.date === 'string' ? flags.date : today()
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) usage(`--date "${flags.date}" is not YYYY-MM-DD`)
+    appendJsonl(NOTES, [{ date, run: typeof flags.run === 'string' ? flags.run : '', plan: typeof flags.plan === 'string' ? flags.plan : '', text: flags.text, kitVersion: kitVersion() }])
+    process.stdout.write(`NOTE: recorded → ${NOTES}\n`)
+  }
+
   // The decisions of a plan not graded yet, numbered on from the highest graded one; the list `grade --decisions` reads.
   const pendingCmd = () => {
     if (typeof flags.plan !== 'string') usage('--plan <plan file> is required')
@@ -742,6 +1052,9 @@ function main(argv) {
 
   if (cmd === 'add') add()
   else if (cmd === 'pending') pendingCmd()
+  else if (cmd === 'exception-list') exceptionListCmd()
+  else if (cmd === 'cards') cardsCmd()
+  else if (cmd === 'note') noteCmd()
   else if (cmd === 'grade') grade()
   else if (cmd === 'stats') statsCmd()
   else if (cmd === 'follow-ups') followUpsCmd()

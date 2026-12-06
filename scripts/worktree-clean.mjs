@@ -20,13 +20,16 @@
  * A sweep also keeps a non-orchestrator folder made in the last two hours (an agent may still use it).
  * A merge folder git no longer lists (git dropped the worktree, the files stayed) is deleted when its run is not live,
  * no hand-off names it, and its run branch is merged into origin/<main> or its local tip is on an origin branch.
+
+ * A builder folder git no longer lists goes the same way when its plan is merged on the run branch and no tracked file of it
+ * differs from the merged plan branch. A link (junction, symlink) inside a folder is removed as a link, never followed.
  * Any other kit-named folder git does not list is only reported. The sweep ends with one `free disk: N GB` line.
  * Removal: `git worktree remove` without --force, 3 tries; then (Windows "Directory not empty", a held file) a
  * recursive delete with retries, renamed aside when even that fails. The local branch is always kept. Each folder
  * gives one line `<path>: removed — <why>` or `<path>: kept — <why>`; the exit code is 0 whatever was kept.
  */
 import { spawnSync } from 'node:child_process'
-import { existsSync, readdirSync, readFileSync, statSync, statfsSync, unlinkSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, statSync, lstatSync, statfsSync, unlinkSync, rmdirSync } from 'node:fs'
 import { resolve, dirname, join, basename } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { removeFolder } from './lib/orch-folders.mjs'
@@ -115,6 +118,7 @@ export function kitKind(path, { root, repo }) {
   const rest = name.slice(repo.length + 1).replace(/-stale-\d+$/, '')
   let m
   if ((m = /^orch-merge-(.+)$/.exec(rest))) return { kind: 'merge', run: m[1] }
+  if ((m = /^orch-review-(.+)-(\d{3,4})-(\d{1,2})$/.exec(rest))) return { kind: 'orch-review', run: m[1] }
   if ((m = /^orch-review-(.+)-(\d{1,4})$/.exec(rest))) return { kind: 'orch-review', run: m[1] }
   if ((m = /^orch-(.+)-(\d{1,4})$/.exec(rest))) return { kind: 'builder', run: m[1] }
   const agent = AGENT_KINDS.find((k) => rest.startsWith(`${k}-`))
@@ -190,10 +194,37 @@ export function judge(wt, kind, { root, live, handoffs, now = Date.now(), youngM
 }
 
 /**
+ * Removes every link (symlink or Windows junction) inside `folder` as a link, never following it: a junction's target
+ * (a shared node_modules, another checkout) keeps its files. Returns the number of links removed.
+ */
+export function unlinkLinks(folder) {
+  let n = 0
+  const walk = (dir) => {
+    for (const name of readdirSafe(dir)) {
+      const p = join(dir, name)
+      let st
+      try { st = lstatSync(p) } catch { continue }
+      if (st.isSymbolicLink()) {
+        try { unlinkSync(p) } catch { try { rmdirSync(p) } catch { continue } }
+        n++
+      } else if (st.isDirectory()) walk(p)
+    }
+  }
+  walk(folder)
+  return n
+}
+
+// removeFolder after every link inside the folder was taken out as a link.
+const removeFolderSafely = (folder) => {
+  unlinkLinks(folder)
+  return removeFolder(folder)
+}
+
+/**
  * Removes one worktree folder the rules allowed: `git worktree remove` without --force (3 tries), then a recursive
  * delete with retries (renamed aside when that fails too). Returns { ok, note }.
  */
-export function removeWorktree(root, path, { tries = 3, waitMs = 1000, git = gitIn, rmFolder = removeFolder } = {}) {
+export function removeWorktree(root, path, { tries = 3, waitMs = 1000, git = gitIn, rmFolder = removeFolderSafely } = {}) {
   for (const f of readdirSafe(join(path, '.claude'))) if (/\.log$/.test(f)) {
     try { unlinkSync(join(path, '.claude', f)) } catch { /* held by a server: the delete below retries */ }
   }
@@ -227,6 +258,7 @@ const UNLISTED = 'git does not list it as a worktree'
  * origin/<main> or have its local tip on an origin branch. Returns { keep } or { why }.
  */
 export function judgeUnlisted(path, kind, { root, live, handoffs }) {
+  if (kind.kind === 'builder') return judgeUnlistedBuilder(path, kind, { root, live, handoffs })
   if (kind.kind !== 'merge') return { keep: `${UNLISTED}, so its content cannot be checked` }
   if (live.has(kind.run)) return { keep: `run ${kind.run} is live` }
   if (handoffs.some((t) => t.includes(path) || t.includes(basename(path)))) return { keep: 'a parked plan\'s hand-off names it' }
@@ -238,6 +270,42 @@ export function judgeUnlisted(path, kind, { root, live, handoffs }) {
   const on = tip === local ? originHolding(root, local) : ''
   if (on) return { why: `git no longer lists it; run branch ${branch} is on ${on}` }
   return { keep: `${UNLISTED} and run branch ${branch} is not merged into origin/${MAIN}` }
+}
+
+/**
+ * A builder folder (<repo>-orch-<run>-<NNN>) git no longer lists (its plan merged, git dropped the worktree, the files
+ * stayed). It goes when its run is not live, no hand-off names it, its plan is merged on the run branch (the anchored
+ * subject `Merge <branch> into <run branch> (plan NNN)`) and no tracked file of it differs from the merged plan branch
+ * (untracked files and scratch do not count). Returns { keep } or { why }.
+ */
+export function judgeUnlistedBuilder(path, kind, { root, live, handoffs }) {
+  const name = basename(path)
+  const nnn = /-(\d{1,4})(?:-stale-\d+)?$/.exec(name)?.[1]
+  if (!nnn) return { keep: `${UNLISTED}, so its content cannot be checked` }
+  if (live.has(kind.run)) return { keep: `run ${kind.run} is live` }
+  if (handoffs.some((t) => t.includes(path) || t.includes(name))) return { keep: 'a parked plan\'s hand-off names it' }
+  const branch = `${RUN_PREFIX}${kind.run}`
+  const tip = [`refs/heads/${branch}`, `origin/${branch}`].find((r) => refOk(root, r))
+  if (!tip) return { keep: `${UNLISTED} and run branch ${branch} is gone, so its work cannot be checked` }
+  const subject = new RegExp(`^Merge \\S+ into ${esc(branch)} \\(plan 0*${Number(nnn)}\\)$`)
+  const merge = gitIn(root, 'log', '--first-parent', '--format=%H %P|%s', tip).out.split('\n')
+    .map((l) => { const [head, subj] = l.split('|'); return { parents: head.split(' ').slice(1), subj } })
+    .find((e) => subject.test(e.subj ?? '') && e.parents.length === 2)
+  if (!merge) return { keep: `${UNLISTED} and plan ${nnn} is not merged on ${branch}` }
+  // Tracked files that differ from the merged plan branch: a throw-away index holds that commit, the folder is the work tree.
+  const tmpIndex = join(dirname(root), `.wt-clean-index-${process.pid}`)
+  try {
+    const env = { ...process.env, GIT_INDEX_FILE: tmpIndex, GIT_WORK_TREE: path }
+    const run = (...a) => spawnSync('git', a, { cwd: root, env, encoding: 'utf8', windowsHide: true })
+    if (run('read-tree', merge.parents[1]).status !== 0) return { keep: `${UNLISTED} and the merged plan branch cannot be read` }
+    const d = run('diff', '--name-only')
+    if (d.status !== 0) return { keep: `${UNLISTED} and its tracked files cannot be compared` }
+    const changed = String(d.stdout).split('\n').filter(Boolean)
+    if (changed.length) return { keep: `${UNLISTED} and ${changed.length} tracked file(s) differ from the merged plan (${changed.slice(0, 2).join(', ')})` }
+  } finally {
+    try { unlinkSync(tmpIndex) } catch { /* not made */ }
+  }
+  return { why: `git no longer lists it; plan ${nnn} is merged on run branch ${branch}` }
 }
 
 /**
@@ -289,14 +357,14 @@ export function sweep({ root = ROOT, now = Date.now(), youngMs = YOUNG_MS, dryRu
     try { if (!statSync(path).isDirectory()) continue } catch { continue }
     if (/-stale-\d+$/.test(name)) {
       if (dryRun) { lines.push(`${path}: would remove — an earlier removal moved it aside`); continue }
-      const r = removeFolder(path)
+      const r = removeFolderSafely(path)
       lines.push(r.ok ? `${path}: removed — an earlier removal moved it aside` : `${path}: kept — still held (${r.error})`)
       continue
     }
     const j = judgeUnlisted(path, kind, { root, live, handoffs })
     if (j.keep) { lines.push(`${path}: kept — ${j.keep}`); continue }
     if (dryRun) { lines.push(`${path}: would remove — ${j.why}`); continue }
-    const r = removeFolder(path)
+    const r = removeFolderSafely(path)
     if (r.ok) lines.push(`${path}: removed — ${j.why}`)
     else if (r.aside) lines.push(`${path}: removed — ${j.why} (a running program holds it: moved aside to ${norm(r.aside)}, deleted by a later sweep)`)
     else lines.push(`${path}: kept — could not remove: ${r.error}`)

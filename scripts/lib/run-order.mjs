@@ -73,6 +73,10 @@ export function blockedBy(parkedNnns, laterNnns, edges) {
   }
   for (const p of parkedNnns) reach(p, p)
   const shared = []
+  // FoodVibe bandage (2026-12-06, until the kit fix): a plan that only shares files with a parked or asking plan still
+  // runs. The parked plan is not merged, so the run branch is not touched by it; its own later merge resolves the shared
+  // append-only files (APPEND_ONLY in orch-state.mjs). Only a real Depends-on edge (above) blocks.
+  if (process.env.RUN_PLANS_LOCK_BLOCKS !== '1') return out
   for (const p of parkedNnns) {
     for (const e of edges) {
       if (!e.lock || (e.from !== p && e.to !== p)) continue

@@ -14,8 +14,10 @@
  */
 import { spawnSync } from 'node:child_process'
 import { join } from 'node:path'
-import { readFileSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs'
 import { runGate } from './plan-gate.mjs'
+import { createRequire } from 'node:module'
 import { retryGit, sleepSync } from './orch-folders.mjs'
 
 const rawGit = (cwd, ...a) => {
@@ -62,6 +64,87 @@ export const mergeSubject = (branch, runBranch, nnn) => `Merge ${branch} into ${
 /** A conflicted path the run branch's copy wins: only the plans' own files (the Planner's and the Human's, never the builder's). */
 export const isPlanFile = (p) => /^plans\/.+\.plan\.md$/.test(String(p).replace(/\\/g, '/'))
 
+/** True when `p` is one of the append-only files (the hotspots, the registries): a listed path or glob, or under a listed "dir/". */
+export function isAppendOnlyFile(p, appendOnly = []) {
+  const file = String(p).replace(/\\/g, '/')
+  const pats = (appendOnly ?? []).filter(Boolean).map((x) => String(x).replace(/\\/g, '/')).map((x) => (x.endsWith('/') ? `${x}**` : x))
+  if (!pats.length) return false
+  // picomatch is loaded here, not at import: orch-state.mjs loads this file and starts without it.
+  return pats.includes(file) || createRequire(import.meta.url)('picomatch')(pats, { dot: true })(file)
+}
+
+const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v)
+// `base` with what `extra` adds: its new keys (deeply) and its new array items; a key both set keeps the base's value.
+const unionValue = (base, extra) => {
+  if (isObj(base) && isObj(extra)) return Object.fromEntries([...Object.entries(base).map(([k, v]) => [k, k in extra ? unionValue(v, extra[k]) : v]), ...Object.entries(extra).filter(([k]) => !(k in base))])
+  if (Array.isArray(base) && Array.isArray(extra)) {
+    const seen = new Set(base.map((x) => JSON.stringify(x)))
+    return [...base, ...extra.filter((x) => !seen.has(JSON.stringify(x)))]
+  }
+  return base
+}
+/** Two JSON texts as one: `base` (the run branch's) plus the keys and items `extra` adds; null when either does not parse. Base's indent and final newline are kept. */
+export function unionJsonText(base, extra) {
+  try {
+    const indent = /^([ \t]+)"/m.exec(base)?.[1] ?? '  '
+    const out = JSON.stringify(unionValue(JSON.parse(base), JSON.parse(extra)), null, indent)
+    const eol = base.includes('\r\n') ? '\r\n' : '\n'
+    return `${eol === '\r\n' ? out.replace(/\n/g, '\r\n') : out}${/\r?\n$/.test(base) ? eol : ''}`
+  } catch {
+    return null
+  }
+}
+/** Two versions of a text file as one, both sides' new lines kept where git places them (`git merge-file --union`); null when git fails. */
+export function unionLinesText(base, ours, theirs) {
+  const dir = mkdtempSync(join(tmpdir(), 'kit-union-'))
+  try {
+    const f = (name, text) => { const p = join(dir, name); writeFileSync(p, text); return p }
+    const r = spawnSync('git', ['merge-file', '-p', '--union', f('ours', ours), f('base', base ?? ''), f('theirs', theirs)], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
+    return r.status === 0 && !r.error ? String(r.stdout ?? '') : null
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+}
+/** FoodVibe bandage: a `key: value` line with no trailing comma, followed (past comment lines) by another `key: value` line, gets a comma. */
+export function addMissingEntryCommas(text) {
+  const eol = text.includes('\r\n') ? '\r\n' : '\n'
+  const lines = text.split(/\r?\n/)
+  const entry = /^\s*(?:[A-Za-z_$][\w$]*|'[^']*'|"[^"]*")\s*:\s*\S/
+  const comment = /^\s*\/\//
+  for (let i = 0; i < lines.length; i++) {
+    const l = lines[i]
+    if (!entry.test(l) || /[,{([]\s*$/.test(l) || comment.test(l)) continue
+    let j = i + 1
+    while (j < lines.length && comment.test(lines[j])) j++
+    if (j < lines.length && entry.test(lines[j])) lines[i] = l.replace(/\s*$/, ',')
+  }
+  return lines.join(eol)
+}
+
+/**
+ * Resolves the conflict of one append-only file in `cwd` (a merge in progress) and stages it: a JSON file gets both
+ * sides' new keys (a key both set keeps the run branch's value); any other text file both sides' new lines. `runStage`
+ * is the run branch's side: 2 when the run branch is HEAD (the merge folder), 3 when it is merged in (a plan branch).
+ * True when the file is staged; false leaves the conflict as it was.
+ */
+export function resolveAppendOnly(cwd, file, { runStage = 2 } = {}) {
+  const side = (stage) => {
+    const r = spawnSync('git', ['show', `:${stage}:${file}`], { cwd, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
+    return r.status === 0 ? String(r.stdout ?? '') : null
+  }
+  const [base, ours, theirs] = [side(1), side(2), side(3)]
+  if (ours === null || theirs === null) return false
+  const [run, plan] = runStage === 3 ? [theirs, ours] : [ours, theirs]
+  let merged = /\.json$/i.test(file) ? unionJsonText(run, plan) : unionLinesText(base, run, plan)
+  if (merged === null) return false
+  // FoodVibe bandage (2026-12-06, until the kit fix): in a .ts/.js object, two sides that each added a last entry
+  // come out of the union as `a: x` then `b: y` with no comma between; put the comma back.
+  // Only the registry files (no classes there, whose `x: T` fields must not get commas).
+  if (['server/constants/collections.js', 'shared/schemas/entities/index.ts', 'shared/schemas/money-fields.ts'].includes(String(file).replace(/\\/g, '/'))) merged = addMissingEntryCommas(merged)
+  try { writeFileSync(join(cwd, file), merged) } catch { return false }
+  return rawGit(cwd, 'add', '--', file).status === 0
+}
+
 /** The line added at the end of the plan's `## Execution Notes` section (the section is made when the plan has none). */
 export function appendExecutionNote(text, line) {
   const crlf = text.includes('\r\n')
@@ -102,7 +185,7 @@ export function planChangeRecord(cwd, { path, startCommit }) {
   return { commits, diff, warnings }
 }
 
-export async function mergePlan({ root, run, nnn, branch, runBranch, mergeFolder, checks = [], timeoutMin = 15, onResult = null, plan = null, ensure = null }) {
+export async function mergePlan({ root, run, nnn, branch, runBranch, mergeFolder, checks = [], timeoutMin = 15, onResult = null, plan = null, ensure = null, appendOnly = [] }) {
   const mf = mergeFolder
   const undo = () => git(mf, 'reset', '--quiet', '--hard', 'HEAD^')
   const f = git(mf, 'fetch', '--quiet', 'origin')
@@ -113,14 +196,19 @@ export async function mergePlan({ root, run, nnn, branch, runBranch, mergeFolder
   const planChange = plan ? planChangeRecord(mf, plan) : null
   const m = git(mf, 'merge', '--no-ff', '--no-edit', '-m', mergeSubject(branch, runBranch, nnn), `origin/${branch}`)
   const planFiles = []
+  const unionFiles = []
   if (m.status !== 0) {
     const conflicted = git(mf, 'diff', '--name-only', '--diff-filter=U').out.split('\n').filter(Boolean)
-    // Only plans/** files in conflict: the run branch's copy wins (in the merge folder the run branch is HEAD = "ours").
-    let resolved = conflicted.length > 0 && conflicted.every(isPlanFile)
+    // Only plans/** and append-only files in conflict. A plan file: the run branch's copy wins (in the merge folder the
+    // run branch is HEAD = "ours"); an append-only file (hotspot, registry): both sides' additions are kept.
+    let resolved = conflicted.length > 0 && conflicted.every((f) => isPlanFile(f) || isAppendOnlyFile(f, appendOnly))
     if (resolved) {
       for (const f of conflicted) {
-        if (git(mf, 'checkout', '--ours', '--', f).status !== 0 || git(mf, 'add', '--', f).status !== 0) resolved = false
-        else planFiles.push(f)
+        if (isPlanFile(f)) {
+          if (git(mf, 'checkout', '--ours', '--', f).status !== 0 || git(mf, 'add', '--', f).status !== 0) resolved = false
+          else planFiles.push(f)
+        } else if (resolveAppendOnly(mf, f, { runStage: 2 })) unionFiles.push(f)
+        else resolved = false
       }
       if (resolved && git(mf, 'commit', '--quiet', '-m', mergeSubject(branch, runBranch, nnn)).status !== 0) resolved = false
     }
@@ -162,5 +250,5 @@ export async function mergePlan({ root, run, nnn, branch, runBranch, mergeFolder
     return { merged: false, env: true, why: `merge: git push origin ${runBranch} failed: ${lastLine(p.err)}` }
   }
   git(mf, 'fetch', '--quiet', 'origin', runBranch)
-  return { merged: true, sha, pinned: v.pinned !== false, ...(planFiles.length ? { planFiles } : {}), ...(planChange ? { planChange } : {}) }
+  return { merged: true, sha, pinned: v.pinned !== false, ...(planFiles.length ? { planFiles } : {}), ...(unionFiles.length ? { unionFiles } : {}), ...(planChange ? { planChange } : {}) }
 }
