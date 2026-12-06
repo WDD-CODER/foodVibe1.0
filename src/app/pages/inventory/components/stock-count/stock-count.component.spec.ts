@@ -14,6 +14,8 @@ import { LoggingService } from '@services/logging.service'
 import { TranslationService } from '@services/translation.service'
 import { UnitRegistryService } from '@services/unit-registry.service'
 import { UserMsgService } from '@services/user-msg.service'
+import { UserService } from '@services/user.service'
+import { OfflineSyncService } from '@services/offline-sync.service'
 import { StockCountService } from '../../services/stock-count.service'
 import { StockCountComponent } from './stock-count.component'
 import { PastCountsService } from './past-counts.service'
@@ -46,6 +48,7 @@ describe('StockCountComponent', () => {
   ): Promise<void> {
     // Plan 651: the autosave waits 2 s; a mocked clock keeps it from firing while a test waits for the page to settle.
     jasmine.clock().install()
+    userSignal = signal({ _id: 'u1' })
     service = jasmine.createSpyObj<StockCountService>('StockCountService', [
       'loadOnHand',
       'loadOpenDraft',
@@ -71,6 +74,7 @@ describe('StockCountComponent', () => {
       providers: [
         { provide: KitchenStateService, useValue: { products_: signal(products), saveProduct } },
         { provide: StockCountService, useValue: service },
+        { provide: UserService, useValue: { user_: userSignal } },
         {
           provide: UnitRegistryService,
           useValue: { getConversion: () => 1, openUnitCreator, awaitProductUnitAdded: () => unitAdded }
@@ -95,11 +99,15 @@ describe('StockCountComponent', () => {
     fixture.detectChanges()
   }
 
+  let userSignal = signal<{ _id: string }>({ _id: 'u1' })
   let narrowMode = false
   /** Plan 658: the saved Hebrew names of units, by key (a key with none reads as itself). */
   let unitNames: Record<string, string> = {}
 
+  beforeEach(() => localStorage.clear())
+
   afterEach(() => {
+    localStorage.clear()
     narrowMode = false
     unitNames = {}
     jasmine.clock().uninstall()
@@ -1206,6 +1214,102 @@ describe('StockCountComponent', () => {
       expect(rows()[0].querySelector('.c-chip--toggle')).not.toBeNull()
       expect(rows()[0].querySelector('[data-testid="stk-base-btn"]')).toBeNull()
       expect(rows()[0].querySelector('app-column-carousel-cell')).not.toBeNull()
+    })
+  })
+
+  describe('without signal (plan 869)', () => {
+    const offline = (): OfflineSyncService => TestBed.inject(OfflineSyncService)
+
+    it('a status 0 autosave keeps the lines locally, shows «עוד לא נשלח» and no error', async () => {
+      await setup()
+      service.saveDraft.and.rejectWith(new HttpErrorResponse({ status: 0 }))
+      comp().setAmount(product('a', 'אורז'), 3)
+      await settle()
+      await save()
+      await settle()
+      expect(onSetErrorMsg).not.toHaveBeenCalled()
+      expect(offline().has('stock-draft', 'draft')).toBeTrue()
+      expect(el().querySelector('[data-testid="stk-unsent"]')?.textContent).toContain('offline_unsent')
+      expect((fixture.componentInstance as unknown as { hasRealChanges(): boolean }).hasRealChanges()).toBeTrue()
+      const finalize = btn('stk-finalize')
+      expect(finalize.getAttribute('aria-disabled')).toBe('true')
+    })
+
+    it('the next online signal sends them and shows the autosave line again', async () => {
+      await setup()
+      service.saveDraft.and.rejectWith(new HttpErrorResponse({ status: 0 }))
+      comp().setAmount(product('a', 'אורז'), 3)
+      await settle()
+      await save()
+      service.saveDraft.and.resolveTo({ _id: 'c1', updatedAt: 5 } as never)
+      window.dispatchEvent(new Event('online'))
+      await settle()
+      await settle()
+      expect(service.saveDraft).toHaveBeenCalledTimes(2)
+      expect(offline().has('stock-draft', 'draft')).toBeFalse()
+      expect(el().querySelector('[data-testid="stk-unsent"]')).toBeNull()
+      expect(el().querySelector('[data-testid="stk-draft-note"]')?.textContent).toContain('stk_autosaved')
+    })
+
+    it('a non-network failure behaves as before: the error shows and nothing is kept locally', async () => {
+      await setup()
+      service.saveDraft.and.rejectWith(new HttpErrorResponse({ status: 500 }))
+      comp().setAmount(product('a', 'אורז'), 3)
+      await settle()
+      await save()
+      expect(onSetErrorMsg).toHaveBeenCalledWith('stk_save_failed')
+      expect(offline().has('stock-draft', 'draft')).toBeFalse()
+    })
+
+    it('a reload restores the local copy when it is newer than the server draft', async () => {
+      localStorage.setItem(
+        'fv_offline_u1',
+        JSON.stringify({
+          queue: [
+            {
+              kind: 'stock-draft',
+              key: 'draft',
+              queuedAt: Date.now(),
+              payload: {
+                draftId: null,
+                input: {
+                  countedAt: Date.now(),
+                  source: 'manual',
+                  lines: [
+                    { productId: 'a', quantity: 4, unit: 'kg' },
+                    { productId: 'b', quantity: 2, unit: 'kg' }
+                  ]
+                }
+              }
+            }
+          ],
+          cache: {}
+        })
+      )
+      await setup()
+      expect(rows().filter((r) => chipOf(r).checked).length).toBe(2)
+      expect(el().querySelector('[data-testid="stk-unsent"]')).not.toBeNull()
+      expect((fixture.componentInstance as unknown as { hasRealChanges(): boolean }).hasRealChanges()).toBeTrue()
+    })
+
+    it('an older local copy is dropped when the server draft is newer', async () => {
+      localStorage.setItem(
+        'fv_offline_u1',
+        JSON.stringify({
+          queue: [
+            {
+              kind: 'stock-draft',
+              key: 'draft',
+              queuedAt: 1,
+              payload: { draftId: 'c9', input: { countedAt: 1, source: 'manual', lines: [] } }
+            }
+          ],
+          cache: {}
+        })
+      )
+      await setup([product('a', 'אורז')], { _id: 'c9', updatedAt: 99, countedAt: Date.now(), lines: [] })
+      expect(offline().has('stock-draft', 'draft')).toBeFalse()
+      expect(el().querySelector('[data-testid="stk-unsent"]')).toBeNull()
     })
   })
 })

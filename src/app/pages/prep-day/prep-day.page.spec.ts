@@ -6,6 +6,7 @@ import { ListChecks, Link, LucideAngularModule } from 'lucide-angular'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
 import { PrepSheetService } from '@services/prep-sheet.service'
 import { MenuEventDataService } from '@services/menu-event-data.service'
+import { OfflineSyncService } from '@services/offline-sync.service'
 import { PermissionService } from '@services/permission.service'
 import { ConfirmModalService } from '@services/confirm-modal.service'
 import { TranslationService } from '@services/translation.service'
@@ -62,12 +63,19 @@ function makeSheet(): PrepSheet {
 describe('PrepDayPage', () => {
   let harness: RouterTestingHarness
   let sheets: ReturnType<typeof signal<PrepSheet[]>>
+  let unsent: ReturnType<typeof signal<Set<string>>>
+  let cachedAt: ReturnType<typeof signal<number | null>>
+  let pending: ReturnType<typeof signal<number>>
+  let online: ReturnType<typeof signal<boolean>>
   let loading: ReturnType<typeof signal<boolean>>
   let loadFailed: ReturnType<typeof signal<boolean>>
   let service: {
     sheets_: typeof sheets
     loading_: typeof loading
     loadFailed_: typeof loadFailed
+    unsentKeys_: typeof unsent
+    cachedAt_: typeof cachedAt
+    sendNow: jasmine.Spy
     load: jasmine.Spy
     tick: jasmine.Spy
     remove: jasmine.Spy
@@ -90,12 +98,19 @@ describe('PrepDayPage', () => {
 
   beforeEach(() => {
     sheets = signal<PrepSheet[]>([makeSheet()])
+    unsent = signal<Set<string>>(new Set())
+    cachedAt = signal<number | null>(null)
+    pending = signal(0)
+    online = signal(true)
     loading = signal(false)
     loadFailed = signal(false)
     service = {
       sheets_: sheets,
       loading_: loading,
       loadFailed_: loadFailed,
+      unsentKeys_: unsent,
+      cachedAt_: cachedAt,
+      sendNow: jasmine.createSpy('sendNow').and.resolveTo(true),
       load: jasmine.createSpy('load').and.resolveTo(true),
       tick: jasmine.createSpy('tick').and.resolveTo(true),
       remove: jasmine.createSpy('remove').and.resolveTo()
@@ -111,6 +126,7 @@ describe('PrepDayPage', () => {
       providers: [
         provideRouter([{ path: 'prep-sheets', component: PrepDayPage }]),
         { provide: PrepSheetService, useValue: service },
+        { provide: OfflineSyncService, useValue: { pending_: pending, online_: online } },
         { provide: MenuEventDataService, useValue: { allMenuEvents_: events } },
         { provide: PermissionService, useValue: { can: () => canDelete } },
         { provide: ConfirmModalService, useValue: confirm },
@@ -202,6 +218,54 @@ describe('PrepDayPage', () => {
     harness.detectChanges()
     expect(el().querySelector('[data-testid="pd-event-changed"]')?.textContent).toContain('live_prep_event_changed')
     expect(el().querySelector('a[href="/menu-intelligence/e1"]')).toBeTruthy()
+  })
+
+  describe('on a weak connection', () => {
+    it('shows the saved-copy note only while the list is a cached one', async () => {
+      await open()
+      expect(el().querySelector('[data-testid="pd-cached"]')).toBeNull()
+      cachedAt.set(Date.now())
+      harness.detectChanges()
+      expect(el().querySelector('[data-testid="pd-cached"]')?.textContent).toContain('offline_cached')
+    })
+
+    it('marks a queued line «עוד לא נשלח» instead of who ticked it', async () => {
+      unsent.set(new Set(['s1|m|kg|hot']))
+      await open()
+      const marks = all('[data-testid="pd-unsent"]')
+      expect(marks.length).toBe(1)
+      expect(marks[0].textContent).toContain('offline_unsent')
+      expect(all('[data-testid="pd-done-by"]').length).toBe(0)
+    })
+
+    it('shows the pending count and a send-now button that sends, and says when the signal is still missing', async () => {
+      await open()
+      expect(el().querySelector('[data-testid="pd-pending"]')).toBeNull()
+      pending.set(2)
+      harness.detectChanges()
+      expect(el().querySelector('[data-testid="pd-pending-text"]')?.textContent).toContain('offline_pending')
+      service.sendNow.and.resolveTo(false)
+      el().querySelector<HTMLButtonElement>('[data-testid="pd-send-now"]')!.click()
+      await harness.fixture.whenStable()
+      harness.detectChanges()
+      expect(service.sendNow).toHaveBeenCalled()
+      expect(el().querySelector('[data-testid="pd-still-offline"]')).toBeTruthy()
+      service.sendNow.and.resolveTo(true)
+      el().querySelector<HTMLButtonElement>('[data-testid="pd-send-now"]')!.click()
+      await harness.fixture.whenStable()
+      harness.detectChanges()
+      expect(el().querySelector('[data-testid="pd-still-offline"]')).toBeNull()
+    })
+
+    it('delete says why it cannot be used while offline', async () => {
+      online.set(false)
+      await open()
+      const button = el().querySelector<HTMLElement>('[data-testid="pd-delete"]')!
+      expect(button.getAttribute('aria-disabled')).toBe('true')
+      button.click()
+      await harness.fixture.whenStable()
+      expect(confirm.open).not.toHaveBeenCalled()
+    })
   })
 
   it('shows the empty state when the period has no sheet', async () => {

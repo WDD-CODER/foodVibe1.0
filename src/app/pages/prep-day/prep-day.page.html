@@ -17,7 +17,24 @@
     }
   </div>
 
-  @if (loadFailed_()) {
+  @if (cachedText()) {
+  <p class="c-note" data-testid="pd-cached">{{ cachedText() }}</p>
+  } @if (pending_() > 0) {
+  <div class="c-cluster" data-testid="pd-pending">
+    <span class="c-note" data-testid="pd-pending-text">{{ pendingText() }}</span>
+    <button
+      type="button"
+      class="c-btn-ghost c-btn-ghost--sm"
+      data-testid="pd-send-now"
+      [appDisabledWhy]="pending_() === 0 ? ('offline_nothing_pending' | translatePipe) : null"
+      (click)="sendNow()"
+    >
+      {{ 'offline_send_now' | translatePipe }}
+    </button>
+  </div>
+  @if (stillOffline_()) {
+  <p class="c-note pd-warn" data-testid="pd-still-offline">{{ 'offline_still_offline' | translatePipe }}</p>
+  } } @if (loadFailed_()) {
   <app-empty-state
     messageKey="live_prep_load_failed"
     icon="alert-triangle"
@@ -87,7 +104,15 @@
           <span>{{ line.note }}</span>
           } @if (line.changedFrom !== undefined) {
           <span class="pd-warn" data-testid="pd-changed">{{ changedText(line) }}</span>
-          } @if (doneByText(line)) {
+          } @if (isUnsent(card.sheet, line)) {
+          <span
+            class="pd-warn"
+            data-testid="pd-unsent"
+            tabindex="0"
+            [appTooltip]="'offline_unsent_hint' | translatePipe"
+            >{{ 'offline_unsent' | translatePipe }}</span
+          >
+          } @else if (doneByText(line)) {
           <span data-testid="pd-done-by">{{ doneByText(line) }}</span>
           } @if (line.recipeId) {
           <a [routerLink]="['/cook', line.recipeId]">
@@ -102,7 +127,13 @@
 
     @if (card.canDelete) {
     <div class="c-form-actions">
-      <button type="button" class="c-btn-ghost c-btn-ghost--sm" data-testid="pd-delete" (click)="remove(card.sheet)">
+      <button
+        type="button"
+        class="c-btn-ghost c-btn-ghost--sm"
+        data-testid="pd-delete"
+        [appDisabledWhy]="online_() ? null : ('offline_delete_needs_signal' | translatePipe)"
+        (click)="remove(card.sheet)"
+      >
         {{ 'live_prep_delete' | translatePipe }}
       </button>
     </div>

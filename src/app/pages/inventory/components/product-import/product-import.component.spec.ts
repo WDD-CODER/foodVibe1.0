@@ -179,7 +179,8 @@ describe('ProductImportComponent', () => {
                   import_price_was_at: 'WAS {price} AT {name}',
                   import_update_supplier_price: 'UPDATE {name}',
                   import_add_as_new_supplier: 'ADD {name}',
-                  import_confirm_big_change_row: '{name}: {from} <- {to} ({pct})'
+                  import_confirm_big_change_row: '{name}: {from} <- {to} ({pct})',
+                  credit_request_strip: '{count} פריטים חויבו מעל המחיר המוסכם'
                 }) as Record<string, string>
               )[key] ?? key
           }
@@ -1221,6 +1222,52 @@ describe('ProductImportComponent', () => {
       await fixture.whenStable()
       fixture.detectChanges()
       expect(emitted).toEqual([{ invoiceId: 'inv1' }])
+    })
+  })
+
+  describe('credit request strip (plan 857)', () => {
+    async function saveWith(rows: ImportRow[], supplier: string, can = true): Promise<void> {
+      await setup(of({ rows, truncated: false }), can)
+      fixture.componentInstance['supplierId_'].set(supplier)
+      await pasteAndParse()
+      await fixture.componentInstance['saveAll']()
+      fixture.detectChanges()
+    }
+
+    it('shows after a save above its own supplier old price, and the button opens the popup', async () => {
+      await saveWith([row('עגבנייה', 6.2)], 'sup1')
+      expect(byId('credit-strip')?.textContent).toContain('1 פריטים חויבו מעל המחיר המוסכם')
+      byId<HTMLButtonElement>('credit-open')!.click()
+      fixture.detectChanges()
+      expect(el().querySelector('app-credit-request-dialog')).not.toBeNull()
+    })
+
+    it('gives no strip for another supplier price added as a new source', async () => {
+      await saveWith([row('לחם', 142)], 'supE')
+      expect(byId('credit-strip')).toBeNull()
+    })
+
+    it('gives no strip for a lower price, an unchanged price, a new product or a held row', async () => {
+      await saveWith(
+        [row('עגבנייה', 4), row('מלפפון', 4.5), row('בצל', 3), { ...row('פטרוזיליה', 9), baseUnit: 'unit' }],
+        'sup1'
+      )
+      expect(byId('credit-strip')).toBeNull()
+    })
+
+    it('is not drawn for a user without money permission', async () => {
+      await setup(of({ rows: [], truncated: false }), false)
+      const comp = fixture.componentInstance as unknown as {
+        rows_: { set(rows: unknown[]): void }
+        supplierId_: { set(id: string): void }
+        toPreviewRow_(r: ImportRow): unknown
+        gapLines_(): unknown[]
+      }
+      comp.supplierId_.set('sup1')
+      comp.rows_.set([comp.toPreviewRow_(row('עגבנייה', 6.2))])
+      expect(comp.gapLines_()).toEqual([])
+      fixture.detectChanges()
+      expect(byId('credit-strip')).toBeNull()
     })
   })
 })

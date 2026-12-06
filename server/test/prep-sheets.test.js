@@ -27,6 +27,7 @@ const line = (prepId, qty, extra = {}) => ({
 const body = (lines, extra = {}) => ({ eventName: 'Wedding', eventDate: TODAY, eventUpdatedAt: 10, guests: 80, lines, ...extra })
 const save = (eventId, b, who = OWNER) => request(app).put(`${URL}/event/${eventId}`).set(as(who)).send(b)
 const tick = (id, key, done, who = OWNER) => request(app).put(`${URL}/${id}/lines/done`).set(as(who)).send({ key, done })
+const tickAt = (id, key, at, who = OWNER) => request(app).put(`${URL}/${id}/lines/done`).set(as(who)).send({ key, done: true, at })
 const list = (query, who = OWNER) => request(app).get(`${URL}${query}`).set(as(who))
 const remove = (id, who = OWNER) => request(app).delete(`${URL}/${id}`).set(as(who))
 const lineOf = (sheet, key) => sheet.lines.find(l => l.key === key)
@@ -59,6 +60,33 @@ describe('prep sheets', () => {
     const missing = await list('/event/e9')
     expect(missing.status).toBe(404)
     expect(missing.body.error).toBe('SHEET_NOT_FOUND')
+  })
+
+  it('a tick with an earlier time keeps that time', async () => {
+    const { body: sheet } = await save('e1', body([line('a', 1)]))
+    const earlier = Date.now() - 3 * 60 * 60 * 1000
+    const res = await tickAt(sheet._id, 'a|kg|hot', earlier)
+    expect(res.status).toBe(200)
+    expect(res.body.done).toMatchObject({ by: 'own1', at: earlier })
+  })
+
+  it('a tick time in the future or older than 7 days is replaced by the server time', async () => {
+    const { body: sheet } = await save('e1', body([line('a', 1)]))
+    const before = Date.now()
+    const future = await tickAt(sheet._id, 'a|kg|hot', before + 60 * 60 * 1000)
+    expect(future.status).toBe(200)
+    expect(future.body.done.at).toBeGreaterThanOrEqual(before)
+    expect(future.body.done.at).toBeLessThan(before + 60 * 1000)
+    const old = await tickAt(sheet._id, 'a|kg|hot', before - 8 * 24 * 60 * 60 * 1000)
+    expect(old.body.done.at).toBeGreaterThanOrEqual(before)
+    expect((await tickAt(sheet._id, 'a|kg|hot', 'x')).status).toBe(400)
+  })
+
+  it('a tick without a time still gets the server time', async () => {
+    const { body: sheet } = await save('e1', body([line('a', 1)]))
+    const before = Date.now()
+    const res = await tick(sheet._id, 'a|kg|hot', true)
+    expect(res.body.done.at).toBeGreaterThanOrEqual(before)
   })
 
   it('saving again keeps the ticks of lines whose quantity did not change', async () => {

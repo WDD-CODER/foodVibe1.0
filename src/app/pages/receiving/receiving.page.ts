@@ -8,6 +8,15 @@ import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.comp
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 import { PermissionService } from '@services/permission.service'
+import { BusinessService } from '@services/business.service'
+import { KitchenStateService } from '@services/kitchen-state.service'
+import { CreditRequestDialogComponent } from 'src/app/shared/credit-request-dialog/credit-request-dialog.component'
+import {
+  creditLinesFromReceipt,
+  type CreditLine,
+  type CreditReference
+} from 'src/app/shared/credit-request-dialog/credit-request.util'
+import { toWhatsAppPhone } from 'src/app/core/utils/supplier-orders.util'
 import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
 import { useSavingState } from 'src/app/core/utils/saving-state.util'
@@ -75,7 +84,8 @@ function readAmount(text: string, fallback: number | null): number | null {
     LoaderComponent,
     EmptyStateComponent,
     DisabledWhyDirective,
-    TooltipDirective
+    TooltipDirective,
+    CreditRequestDialogComponent
   ],
   templateUrl: './receiving.page.html',
   styleUrl: './receiving.page.scss',
@@ -89,9 +99,13 @@ export class ReceivingPage {
   private readonly permission_ = inject(PermissionService)
   private readonly translation_ = inject(TranslationService)
   private readonly userMsg_ = inject(UserMsgService)
+  private readonly business_ = inject(BusinessService)
+  private readonly kitchenState_ = inject(KitchenStateService)
   private readonly saving = useSavingState()
 
   // 2. SIGNALS & CONSTANTS
+  /** Plan 857: the receipt whose credit-request popup is open. */
+  protected readonly creditReceiptId_ = signal<string | null>(null)
   protected readonly t_ = (key: string): string => this.translation_.translate(key)
   protected readonly isSaving_ = this.saving.isSaving_
   protected readonly loadState_ = signal<'loading' | 'ready' | 'error'>('loading')
@@ -336,6 +350,26 @@ export class ReceivingPage {
     this.submitted_.set(true)
     this.userMsg_.onSetSuccessMsg(this.t_('receiving_saved'))
     await this.router_.navigateByUrl(this.backLink_())
+  }
+
+  /** Plan 857: what to ask the supplier for on a receipt; nothing for staff or once the credit was received. */
+  protected creditLines(receipt: GoodsReceipt): CreditLine[] {
+    if (!this.canMoney_() || receipt.creditStatus === 'received') return []
+    return creditLinesFromReceipt(receipt)
+  }
+
+  protected creditReference(receipt: GoodsReceipt): CreditReference {
+    return { kind: 'delivery', date: new Date(receipt.receivedAt).toISOString().slice(0, 10) }
+  }
+
+  protected creditPhone(): string | null {
+    const supplier = this.kitchenState_.suppliers_().find((s) => s._id === this.order_()?.supplierId)
+    const phone = [supplier?.phone, supplier?.phone2].find((p) => toWhatsAppPhone(p) !== null)
+    return phone ?? supplier?.phone ?? null
+  }
+
+  protected businessName(): string {
+    return this.business_.business_()?.name ?? ''
   }
 
   protected async markCredit(receipt: GoodsReceipt): Promise<void> {
