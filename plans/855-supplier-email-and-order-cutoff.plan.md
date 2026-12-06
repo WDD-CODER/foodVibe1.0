@@ -210,4 +210,4 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - Build evidence: `pnpm run build` → 0; `pnpm run lint` → 0 (0 errors); `vitest server/test/purchase-order-email.test.js` → 17 passed; supplier-orders spec → 35 of 35; `pnpm run test:ci` → 4611 of 4612, the one failure (`readImportFile says unreadable for a broken xlsx`, 5 s timeout under load) passes alone (19 of 19, rerun once).
 - behaviour: the email button reuses the registered `send` icon (the `mail` icon is not in `app.config.ts`, which is outside the scope) — reverse: register `Mail` in `app.config.ts` and use it.
 - behaviour: the cutoff field's hint is a tooltip on the time input (`[appTooltip]`), not text under it.
-- Blocked: `node kit-checks.mjs` reports `reuse-registry-missing-piece docs/brain/component-families.md:1` — the `server/routes/purchase-orders.js` row needs a line under `### http`; that file is outside the scope (needs `approved: docs/brain/component-families.md`).
+- scope extended: docs/brain/component-families.md — one line for the new route under ### http (approved by the advisor, 855-1).
