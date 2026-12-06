@@ -113,6 +113,7 @@ append the path to the scope block above and retry.
 - `daily-prep-lines.util.ts` — family: helpers — rung: 3 — why: the make formula, line keys and station grouping are new pure functions; `buildPrepSheetGroups` works from an event plan and does not fit a par list.
 - `daily-prep` page — family: list-page — rung: 3 — why: a day card with station chips is not a list of one entity; it reuses the `c-chip` chips, `app-empty-state`, `app-loader` and the shared confirm dialog; no new `.c-*` class.
 - the new chip — family: chip — rung: 1 — why: one entry in `CHIPS_BY_GROUP.restaurant`, no new component.
+- The daily prep page's page-local layout classes `.dp-card`, `.dp-line`, `.dp-line--idle`, `.dp-line--done`, `.dp-line-main`, `.dp-box`, `.dp-line-name`, `.dp-on-hand`, `.dp-mark` — family: list-page — rung: 3 — why: the padding of the day card, a line's divider, the grey of a line with nothing to make, the 44px tap target of the box and the width of the shelf field on this one page; every look comes from the shared `c-chip`, `c-card-head`, `c-input`, `c-note` and `c-btn-ghost` classes, and the shelf field sits in `appNumberBox` (family number-box).
 
 ## Adopt Check
 - none — why: no npm package; dates are plain Israel-date strings and the make formula is arithmetic.

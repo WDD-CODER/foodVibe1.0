@@ -8,6 +8,7 @@ import { LoaderComponent } from 'src/app/shared/loader/loader.component'
 import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
+import { NumberBoxDirective } from 'src/app/core/directives/number-box.directive'
 import { DailyPrepService } from '@services/daily-prep.service'
 import { KitchenStateService } from '@services/kitchen-state.service'
 import { PermissionService } from '@services/permission.service'
@@ -40,7 +41,8 @@ interface StationChip {
     LoaderComponent,
     EmptyStateComponent,
     TooltipDirective,
-    DisabledWhyDirective
+    DisabledWhyDirective,
+    NumberBoxDirective
   ],
   templateUrl: './daily-prep.page.html',
   styleUrl: './daily-prep.page.scss',

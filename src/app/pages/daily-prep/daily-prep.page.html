@@ -80,21 +80,8 @@
         </label>
         <div class="c-cluster c-note">
           <span data-testid="dp-par">{{ parText(line) }}</span>
-          <label class="c-cluster">
-            <span>{{ 'daily_prep_on_hand' | translatePipe }}</span>
-            <input
-              type="number"
-              min="0"
-              step="any"
-              inputmode="decimal"
-              dir="ltr"
-              class="c-input dp-on-hand"
-              data-testid="dp-on-hand"
-              [value]="line.onHand ?? ''"
-              (blur)="saveOnHand(line, $event)"
-              (keydown.enter)="saveOnHand(line, $event)"
-            />
-          </label>
+          <!-- prettier-ignore -->
+          <label class="c-cluster" appNumberBox><span>{{ 'daily_prep_on_hand' | translatePipe }}</span><input type="number" min="0" step="any" inputmode="decimal" dir="ltr" class="c-input dp-on-hand" data-testid="dp-on-hand" [value]="line.onHand ?? ''" (blur)="saveOnHand(line, $event)" (keydown.enter)="saveOnHand(line, $event)" /></label>
           @if (line.carriedFrom) {
           <span class="dp-mark" data-testid="dp-carried" tabindex="0" [appTooltip]="carriedFromText(line)"
             >{{ carriedText(line) }}</span
