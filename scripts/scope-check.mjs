@@ -17,6 +17,7 @@
  *   node scripts/scope-check.mjs --adopt --plan=<path>                   (ADOPT: ok | missing | bad | skipped; exit 1 on missing or bad)
  *
  *   node scripts/scope-check.mjs --defaults --plan=<path>                (DEFAULTS: ok | missing | bad | card missing | skipped; exit 1 on a problem)
+ *   node scripts/scope-check.mjs --caused-by --plan=<path>               (CAUSED_BY: ok | missing | bad | skipped; exit 1 on missing or bad)
  *
  * --diff also prints "SCOPE: test-out <path>" (exit 1) for a changed test file that no scope line naming a test
  * location lists (a broad folder glob such as tools/** does not list the tests under it).
@@ -60,6 +61,7 @@ import { activePlanPath, branchPlanPath } from './lib/slot.mjs'
 import { extractScopeGlobs, testRefusals, isSiblingTest, bareLineReason } from './lib/plan-scope.mjs'
 import { listOpenPlans, OPEN_PLAN_DIRS } from './lib/plan-paths.mjs'
 import { parseDependsOn, parseProsePrerequisites } from './lib/plan-deps.mjs'
+import { causedByCheck } from './lib/caused-by.mjs'
 import { doneWhenTagProblems } from './lib/done-when.mjs'
 import { scopeTestsLint } from './lib/scope-tests-lint.mjs'
 import { runReuseCheck } from './lib/reuse-check.mjs'
@@ -352,6 +354,17 @@ function cmdDeps(args) {
   console.log(`DEPENDS_ON: ok${deps.length ? ` (${deps.join(', ')})` : ' (none)'}`)
 }
 
+// A fix plan names the plan whose merge caused its bug (scripts/lib/caused-by.mjs); finish counts it as a Checker miss.
+function cmdCausedBy(args) {
+  if (!args.plan || args.plan === true) fail('--caused-by requires --plan=<path>')
+  const planPath = normalize(args.plan)
+  const planText = readPlanFile(planPath)
+  const nnn = /(?:^|[\\/])(\d{1,4})-[^\\/]*\.plan\.md$/.exec(planPath)?.[1] ?? /^# Plan (\d{1,4})\b/m.exec(planText)?.[1] ?? ''
+  const r = causedByCheck(planText, nnn)
+  console.log(r.line)
+  if (r.status === 'missing' || r.status === 'bad') process.exit(1)
+}
+
 function cmdTags(args) {
   if (!args.plan || args.plan === true) fail('--tags requires --plan=<path>')
   const planPath = normalize(args.plan)
@@ -402,10 +415,11 @@ if (args.arch && args.diff) cmdArchDiff(args)
 else if (args.arch && args.plan) cmdArchPlan(args)
 else if (args.arch) fail('--arch needs --plan=<p> or --diff=<base>')
 else if (args.deps) cmdDeps(args)
+else if (args['caused-by']) cmdCausedBy(args)
 else if (args.tags) cmdTags(args)
 else if (args.tests) cmdTests(args)
 else if (args.file) cmdFile(args)
 else if (args.diff) cmdDiff(args)
 else if (args.overlap) cmdOverlap(args)
 else if (args.drift) cmdDrift(args)
-else fail('usage: --file=<p> | --diff=<base> | --overlap --plan=<p> | --drift [--plan=<p>] | --arch --plan=<p> | --arch --diff=<base> | --deps --plan=<p> | --tags --plan=<p> | --tests --plan=<p> | --reuse --plan=<p> | --adopt --plan=<p> | --defaults --plan=<p>')
+else fail('usage: --file=<p> | --diff=<base> | --overlap --plan=<p> | --drift [--plan=<p>] | --arch --plan=<p> | --arch --diff=<base> | --deps --plan=<p> | --caused-by --plan=<p> | --tags --plan=<p> | --tests --plan=<p> | --reuse --plan=<p> | --adopt --plan=<p> | --defaults --plan=<p>')

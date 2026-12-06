@@ -61,7 +61,7 @@ Before the cards, every page URL in them must answer. The agent starts the serve
 3. Open each page URL the cards name. One does not answer → read the log tail, fix the start (missing packages, env file, port held), and re-check. Never hand over cards with a page that does not answer.
 4. No check needs the app (all in a terminal or outside the app) → no servers.
 
-Slot servers stop again at the merge.
+Slot servers stop again at the merge. At most one validating test server stays up: `slot-serve.mjs --ref <branch>` stops the other idle validating slots first and, when one still has unanswered cards (it was served with `--cards`), asks instead of stopping it. `free-merged-slots.mjs` stops a validating slot whose branch merged, and `decision-log.mjs cards … --slot <slot folder>` (after the fixes are handed off) stops the slot whose cards the Human just answered.
 
 ### Format — plain terminal text, grouped by place, one card per check
 
@@ -398,10 +398,10 @@ Do not leave new stages only in chat or only in a session brief.
 
 ## Decisions the Human grades
 
-Validation checks the plan's Done-when items. The choices an agent made that the plan did not settle — a `removes:`
-decision, a `behaviour:` decision, a `seen:` defect — are graded separately, in one reply, as `D1…Dn` (the `/ship` tree for a Worker plan, the
-run report for `/orchestrate`): `decisions: ok` or `D<n> ✗ <what I'd choose>`. A `failed:` card reply is graded the same
-way. Grading never blocks a commit; every `✗` and `failed:` feeds the learning step
+Validation checks the plan's Done-when items. The choices an agent made that the plan did not settle are graded apart, by
+exception: one numbered list (`decision-log.mjs exception-list`, in the `/ship` tree or with a run's result) and one reply,
+`ok` or `<n> <a few words>` for the wrong ones only; the list never blocks or waits. Card replies are recorded per card and
+kind by `decision-log.mjs cards`, free-text notes as given by `note`; every `✗` and `failed:` feeds the learning step
 (`docs/agent/decision-review.md`).
 
 ---

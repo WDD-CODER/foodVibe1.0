@@ -34,13 +34,18 @@ import { join, resolve, dirname } from 'node:path'
 import { tmpdir, hostname, freemem, setPriority, constants as osConstants } from 'node:os'
 import { fileURLToPath } from 'node:url'
 import { spawnSync } from './lib/proc.mjs'
-import { gateCommands, commandArgv, runCommand, treeOf, sameTreeSplit } from './lib/plan-gate.mjs'
-import { runsInside } from './lib/gate-select.mjs'
 import { holdHeavyLock } from './lib/heavy-lock.mjs'
 import { PATTERNS } from './pre-commit-secret-scan.mjs'
 import { workflowCommands, prTriggered, prHead, commitBudget, receiptPath, repoWorkflows, ciMode, STATUS_CONTEXT, treePassSources, globFiles, focusedTests, nodeTestGlobs } from './lib/local-ci.mjs'
+import { ensureScriptDeps } from './lib/script-deps.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+// A fresh PR or release worktree has no scripts/node_modules: install it before the modules that load picomatch.
+const DEPS = ensureScriptDeps(ROOT)
+if (DEPS.state === 'installed') console.log(`LOCAL_CI: installed the workflow scripts' packages (${DEPS.missing.join(', ')}) in scripts/`)
+if (DEPS.state === 'failed') console.log(`LOCAL_CI: ${DEPS.why}`)
+const { gateCommands, commandArgv, runCommand, treeOf, sameTreeSplit } = await import('./lib/plan-gate.mjs')
+const { runsInside } = await import('./lib/gate-select.mjs')
 const MAIN = 'main'
 const PM = "pnpm" === 'pnpm' ? 'pnpm' : 'npm'
 const COMMANDS = { build: "build", lint: "lint", test: "test:ci", testCi: "" }
