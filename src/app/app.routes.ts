@@ -426,6 +426,14 @@ export const routes: Routes = [
     runGuardsAndResolvers: 'paramsOrQueryParamsChange',
     resolve: { kitchenLoaded: kitchenDataEnsureLoadedResolver },
   },
+  // Plan 864: import a month's dish sales from a POS file (module dish_analysis; the server is the real gate).
+  {
+    path: 'restaurant-menu/sales/import',
+    loadComponent: () => import('./pages/restaurant-menu/dish-sales/import/sales-import.component').then(m => m.SalesImportComponent),
+    canActivate: [authGuard, moduleGuard(['dish_analysis'])],
+    canDeactivate: [pendingChangesGuard],
+    resolve: { kitchenLoaded: kitchenDataEnsureLoadedResolver },
+  },
   // Plan 725: the restaurant's standing menu (module dish_analysis; the server is the real gate).
   {
     path: 'restaurant-menu',

@@ -32,6 +32,7 @@ const stockRouter = require('./routes/stock');
 const receivingRouter = require('./routes/receiving');
 const diagRouter = require('./routes/diag');
 const monthPlansRouter = require('./routes/month-plans');
+const salesDaysRouter = require('./routes/sales-days');
 const prepSheetsRouter = require('./routes/prep-sheets');
 const dailyPrepRouter = require('./routes/daily-prep');
 const adminLearningRouter = require('./routes/admin-learning');
@@ -267,6 +268,8 @@ app.use('/api/v1/assistant-runs', assistantRunsRouter);
 app.use('/api/v1/sim', simRouter);
 // Plan 727: the monthly plan (money; owner and consultant only, module monthly_plan).
 app.use('/api/v1/month-plans', monthPlansRouter);
+// Plan 864: daily dish sales and the POS file import (money; owner and consultant only, module dish_analysis).
+app.use('/api/v1/sales-days', salesDaysRouter);
 // Plan 848: live prep sheets (module events; any member reads, saves and ticks).
 app.use('/api/v1/prep-sheets', prepSheetsRouter);
 // Plan 859: the daily prep sheet by station (module dish_analysis; any member reads, types on-hand and ticks).

@@ -73,6 +73,13 @@ describe('server/constants/collections.js', () => {
     expect(BACKUP_ENTITY_TYPES).not.toContain('monthPlans');
   });
 
+  it('plan 864: dishSalesDays is server-only money data: no generic API, no clone, no backup', () => {
+    expect(COLLECTIONS.find(c => c.name === 'dishSalesDays')).toEqual({ name: 'dishSalesDays', userData: false, cloneable: false, backup: false, searchable: false, softDelete: false });
+    expect(ALL_USER_ENTITY_TYPES).not.toContain('dishSalesDays');
+    expect(CLONEABLE_TYPES).not.toContain('dishSalesDays');
+    expect(BACKUP_ENTITY_TYPES).not.toContain('dishSalesDays');
+  });
+
   it('plan 848: prepSheets is server-only: no generic API, no clone, no backup', () => {
     expect(COLLECTIONS.find(c => c.name === 'prepSheets')).toEqual({ name: 'prepSheets', userData: false, cloneable: false, backup: false, searchable: false, softDelete: false });
     expect(ALL_USER_ENTITY_TYPES).not.toContain('prepSheets');

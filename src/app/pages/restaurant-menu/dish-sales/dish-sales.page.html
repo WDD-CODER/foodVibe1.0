@@ -16,6 +16,14 @@
     @if (!isClosed_()) {
     <!-- One child on purpose: the list header puts every action child in the same cell. -->
     <div class="ds-row__actions">
+      <a class="c-btn-ghost" routerLink="/restaurant-menu/sales/import" data-testid="dish-sales-import">
+        {{ 'sales_import_open' | translatePipe }}
+      </a>
+      @if (importedDays_() > 0) {
+      <button type="button" class="c-btn-ghost" data-testid="dish-sales-fill-days" (click)="fillFromDays()">
+        {{ 'sales_import_fill_month' | translatePipe }}
+      </button>
+      }
       <button
         type="button"
         class="c-btn-ghost"
@@ -70,6 +78,12 @@
       <p class="ds-row__progress" data-testid="dish-sales-progress">{{ progressText_() }}</p>
       @if (isClosed_()) {
       <p class="ds-row__banner" data-testid="dish-sales-closed">{{ bannerText() }}</p>
+      } @if (importedDays_() > 0) {
+      <p class="ds-row__progress" data-testid="dish-sales-days-line">
+        <a routerLink="/restaurant-menu/sales/import">{{ importedDaysText_() }}</a>
+      </p>
+      } @if (fillNote_()) {
+      <p class="ds-row__progress" data-testid="dish-sales-fill-note">{{ fillNote_() }}</p>
       }
     </div>
     <div class="col-name c-grid-header-cell">{{ 'menu_dish_name' | translatePipe }}</div>

@@ -1,0 +1,80 @@
+@use '../../../../core/styles/breakpoints' as *;
+
+@layer components.sales-import {
+  :host {
+    display: block;
+  }
+
+  /* the page frame is .c-page; only the room under the last panel (the fixed round add button) is local */
+  .sales-import {
+    padding-block-end: calc(4.25rem + var(--space-4));
+  }
+
+  .sales-import__panel {
+    --stack-gap: var(--space-3);
+
+    padding: var(--space-4) var(--space-4) var(--space-5);
+  }
+
+  .sales-import__title {
+    margin: 0;
+    font-size: var(--fs-md);
+    font-weight: 700;
+  }
+
+  .sales-import__columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+    gap: var(--space-3);
+    align-items: start;
+  }
+
+  .sales-import__sample {
+    display: inline-flex;
+    color: var(--color-text-muted);
+  }
+
+  .sales-import__link {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    align-items: center;
+    padding-block: var(--space-2);
+  }
+
+  .sales-import__name {
+    display: flex;
+    flex: 1 1 12rem;
+    flex-direction: column;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .sales-import__dish {
+    flex: 2 1 14rem;
+    min-inline-size: 0;
+  }
+
+  .sales-import__factor {
+    inline-size: 5rem;
+  }
+
+  .sales-import__problems {
+    margin: 0;
+    padding-inline-start: var(--space-4);
+  }
+
+  .sales-import__table-wrap {
+    overflow-x: auto;
+  }
+
+  .sales-import__found {
+    font-weight: 600;
+  }
+
+  @media (max-width: $break-phone-max) {
+    .sales-import__panel {
+      padding-inline: var(--space-3);
+    }
+  }
+}
