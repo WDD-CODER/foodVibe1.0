@@ -12,6 +12,7 @@ import {
   LucideAngularModule,
   Settings,
   Stethoscope,
+  Trash2,
   Wrench
 } from 'lucide-angular'
 
@@ -73,7 +74,8 @@ describe('TabChipsComponent', () => {
           FileText,
           LayoutGrid,
           Stethoscope,
-          ListChecks
+          ListChecks,
+          Trash2
         })
       ],
       providers: [
@@ -88,6 +90,7 @@ describe('TabChipsComponent', () => {
           { path: 'inventory/invoices', component: BlankStubComponent },
           { path: 'inventory/count', component: BlankStubComponent },
           { path: 'inventory/par', component: BlankStubComponent },
+          { path: 'inventory/waste', component: BlankStubComponent },
           { path: 'diagnosis', component: BlankStubComponent },
           { path: 'settings', component: BlankStubComponent },
           { path: 'clients', component: BlankStubComponent },
@@ -140,7 +143,8 @@ describe('TabChipsComponent', () => {
         '/inventory/equipment',
         '/inventory/invoices',
         '/inventory/count',
-        '/inventory/par'
+        '/inventory/par',
+        '/inventory/waste'
       ])
     }
   })
@@ -161,7 +165,8 @@ describe('TabChipsComponent', () => {
           '/inventory/invoices',
           '/diagnosis',
           '/inventory/count',
-          '/inventory/par'
+          '/inventory/par',
+          '/inventory/waste'
         ])
     }
     modulesOn.set(ALL_MODULES)
@@ -169,7 +174,24 @@ describe('TabChipsComponent', () => {
     fixture.detectChanges()
     expect(
       fixture.debugElement.queryAll(By.directive(RouterLink)).map((de) => de.injector.get(RouterLink).href)
-    ).toEqual(['/inventory/list', '/inventory/equipment', '/inventory/invoices', '/inventory/count', '/inventory/par'])
+    ).toEqual([
+      '/inventory/list',
+      '/inventory/equipment',
+      '/inventory/invoices',
+      '/inventory/count',
+      '/inventory/par',
+      '/inventory/waste'
+    ])
+  })
+
+  it('shows the waste chip in the inventory group, active on /inventory/waste (plan 862)', async () => {
+    await router.navigateByUrl('/inventory/waste')
+    fixture.detectChanges()
+    await fixture.whenStable()
+    fixture.detectChanges()
+    const active = fixture.debugElement.query(By.css('a.c-chip--tab.active'))
+    expect(active.injector.get(RouterLink).href).toBe('/inventory/waste')
+    expect(active.nativeElement.textContent).toContain('waste_chip')
   })
 
   const chipIds = (): string[] =>

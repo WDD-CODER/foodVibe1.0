@@ -1,0 +1,104 @@
+@use '../../../../core/styles/breakpoints' as *;
+
+@layer components.waste {
+  :host {
+    display: block;
+  }
+
+  .wst {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding-block-end: var(--space-4);
+  }
+
+  .wst-panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-4);
+  }
+
+  .wst-heading,
+  .wst-subheading {
+    margin: 0;
+
+    font-size: var(--fs-lg);
+    font-weight: 600;
+  }
+
+  .wst-subheading {
+    font-size: var(--fs-md);
+  }
+
+  .wst-chip,
+  .wst-save,
+  .wst-cancel {
+    min-block-size: 2.75rem;
+  }
+
+  .wst-cancel {
+    min-inline-size: 2.75rem;
+  }
+
+  .wst-amount {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .wst-save {
+    align-self: flex-start;
+  }
+
+  .wst-state {
+    min-block-size: 8rem;
+    display: grid;
+  }
+
+  .wst-rows {
+    margin: 0;
+    padding: 0;
+
+    list-style: none;
+  }
+
+  .wst-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding-block: var(--space-2);
+
+    border-block-end: 1px solid var(--border-default);
+  }
+
+  .wst-row__main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+
+  .wst-row__name {
+    font-weight: 600;
+  }
+
+  .wst-muted {
+    margin: 0;
+
+    color: var(--color-text-muted);
+    font-size: var(--fs-sm);
+  }
+
+  @media (max-width: $break-phone-max) {
+    .wst-reasons {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .wst-save {
+      align-self: stretch;
+    }
+  }
+}

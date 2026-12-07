@@ -149,6 +149,13 @@ export const routes: Routes = [
         resolve: { kitchenDataLoaded: kitchenDataEnsureLoadedResolver },
       },
       {
+        // Plan 862: waste logging.
+        path: 'waste',
+        loadComponent: () => import('./pages/inventory/components/waste/waste.component').then(m => m.WasteComponent),
+        canActivate: [authGuard],
+        resolve: { kitchenDataLoaded: kitchenDataEnsureLoadedResolver },
+      },
+      {
         path: 'equipment/add',
         loadComponent: () => import('./pages/equipment/components/equipment-form/equipment-form.component').then(m => m.EquipmentFormComponent),
         resolve: { equipmentLoaded: equipmentEnsureLoadedResolver },

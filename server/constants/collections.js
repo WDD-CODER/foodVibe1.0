@@ -78,6 +78,7 @@ const COLLECTIONS = [
   // Plan 846: goods received against an order; read through the generic API, every write goes through routes/receiving.js.
   { name: 'goodsReceipts',            userData: true , cloneable: false, backup: true , searchable: false, softDelete: false, routerWrites: true },
   { name: 'stockMovements',           userData: true , cloneable: false, backup: true , searchable: false, softDelete: false, routerWrites: true }, // plan 861
+  { name: 'wasteEntries',             userData: true , cloneable: false, backup: true , searchable: false, softDelete: false, routerWrites: true }, // plan 862
   // Server-only (no generic API).
   { name: 'priceHistory',             userData: false, cloneable: false, backup: false, searchable: false, softDelete: false }, // C-INVOICE, plan 625
   { name: 'invoiceAliases',           userData: false, cloneable: false, backup: false, searchable: false, softDelete: false }, // C-ALIAS, plan 627

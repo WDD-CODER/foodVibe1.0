@@ -1,0 +1,227 @@
+<div class="wst">
+  <app-page-header titleKey="waste_title" />
+
+  <section class="c-glass-panel wst-panel" data-testid="waste-form">
+    <h2 class="wst-heading">{{ 'waste_form' | translatePipe }}</h2>
+
+    <div class="c-chip-group" role="group">
+      @for (kind of kinds; track kind) {
+        <button
+          type="button"
+          class="c-chip c-chip--toggle wst-chip"
+          [attr.data-testid]="'waste-kind-' + kind"
+          [class.is-on]="kind_() === kind"
+          [attr.aria-pressed]="kind_() === kind"
+          (click)="pickKind(kind)"
+        >
+          {{ 'waste_kind_' + kind | translatePipe }}
+        </button>
+      }
+    </div>
+
+    <app-form-field label="waste_item" forId="waste-item">
+      <app-custom-select
+        data-testid="waste-item"
+        triggerId="waste-item"
+        [options]="itemOptions_()"
+        [typeToFilter]="true"
+        [translateLabels]="false"
+        [ngModel]="itemId_()"
+        (valueChange)="pickItem($event)"
+      />
+    </app-form-field>
+
+    <app-form-field label="waste_amount">
+      <div class="wst-amount">
+        <app-counter
+          data-testid="waste-amount"
+          [value]="amount_()"
+          [min]="0"
+          [max]="maxQuantity"
+          (valueChange)="amount_.set($event)"
+        />
+        @if (unitOptions_().length) {
+          <app-custom-select
+            data-testid="waste-unit"
+            [options]="unitOptions_()"
+            [compact]="true"
+            [ngModel]="unit_()"
+            (valueChange)="unit_.set($event)"
+          />
+        } @else if (unit_()) {
+          <span data-testid="waste-unit-fixed">{{ unit_() | translatePipe }}</span>
+        }
+      </div>
+    </app-form-field>
+
+    <app-form-field label="waste_reason">
+      <div class="c-chip-group wst-reasons" role="group">
+        @for (reason of reasons; track reason) {
+          <button
+            type="button"
+            class="c-chip c-chip--toggle wst-chip"
+            [attr.data-testid]="'waste-reason-' + reason"
+            [class.is-on]="reason_() === reason"
+            [attr.aria-pressed]="reason_() === reason"
+            [appTooltip]="hintKey(reason) ? (hintKey(reason)! | translatePipe) : null"
+            (click)="reason_.set(reason)"
+          >
+            {{ 'waste_reason_' + reason | translatePipe }}
+          </button>
+        }
+      </div>
+    </app-form-field>
+
+    <app-form-field label="waste_station">
+      <div class="c-chip-group" role="group">
+        <button
+          type="button"
+          class="c-chip c-chip--toggle wst-chip"
+          data-testid="waste-station-none"
+          [class.is-on]="station_() === ''"
+          [attr.aria-pressed]="station_() === ''"
+          (click)="station_.set('')"
+        >
+          {{ 'waste_station_none' | translatePipe }}
+        </button>
+        @for (station of stations_(); track station) {
+          <button
+            type="button"
+            class="c-chip c-chip--toggle wst-chip"
+            data-testid="waste-station"
+            [class.is-on]="station_() === station"
+            [attr.aria-pressed]="station_() === station"
+            (click)="station_.set(station)"
+          >
+            {{ station | translatePipe }}
+          </button>
+        }
+      </div>
+    </app-form-field>
+
+    <app-form-field label="waste_note" forId="waste-note">
+      <input
+        id="waste-note"
+        type="text"
+        class="c-input"
+        data-testid="waste-note"
+        autocomplete="off"
+        [attr.maxlength]="noteMax"
+        [value]="note_()"
+        (input)="note_.set($any($event.target).value)"
+      />
+    </app-form-field>
+
+    <button
+      type="button"
+      class="c-btn-primary wst-save"
+      data-testid="waste-save"
+      [appDisabledWhy]="blockedWhy_()"
+      (click)="save()"
+    >
+      {{ 'waste_save' | translatePipe }}
+    </button>
+  </section>
+
+  @if (loadState_() === 'ready') {
+    <section class="c-glass-panel wst-panel" data-testid="waste-today">
+      <h2 class="wst-heading">{{ 'waste_today' | translatePipe }}</h2>
+      @if (todayEntries_().length === 0) {
+        <app-empty-state messageKey="waste_empty_today" icon="trash-2" [compact]="true" />
+      } @else {
+        <ul class="wst-rows">
+          @for (entry of todayEntries_(); track entry._id) {
+            <li class="wst-row" data-testid="waste-entry">
+              <div class="wst-row__main">
+                <span class="wst-row__name">{{ entry.itemName }}</span>
+                <span class="wst-muted">
+                  <span dir="ltr">{{ entry.wastedAt | date: 'HH:mm' }}</span>
+                  · <span class="c-num">{{ entry.quantity }}</span> {{ entry.unit | translatePipe }} ·
+                  {{ 'waste_reason_' + entry.reason | translatePipe }} · {{ stationLabel_(entry.station ?? '') }} ·
+                  {{ loggedByText(entry) }}
+                </span>
+                @if (entry.note) {
+                  <span class="wst-muted">{{ entry.note }}</span>
+                }
+              </div>
+              @if (canCancel(entry)) {
+                <button
+                  type="button"
+                  class="c-icon-btn wst-cancel"
+                  data-testid="waste-cancel"
+                  [appTooltip]="'waste_cancel' | translatePipe"
+                  [attr.aria-label]="'waste_cancel' | translatePipe"
+                  (click)="cancel(entry)"
+                >
+                  <lucide-icon name="trash-2" [size]="18" />
+                </button>
+              }
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  }
+
+  <section class="c-glass-panel wst-panel" data-testid="waste-report">
+    <h2 class="wst-heading">{{ 'waste_report' | translatePipe }}</h2>
+    <div class="c-chip-group" role="group">
+      @for (period of periods; track period.id) {
+        <button
+          type="button"
+          class="c-chip c-chip--tab wst-chip"
+          [attr.data-testid]="'waste-period-' + period.id"
+          [class.active]="period_() === period.id"
+          [attr.aria-pressed]="period_() === period.id"
+          (click)="period_.set(period.id)"
+        >
+          {{ period.labelKey | translatePipe }}
+        </button>
+      }
+    </div>
+
+    @if (loadState_() === 'loading') {
+      <div class="wst-state" data-testid="waste-loading"><app-loader /></div>
+    } @else if (loadState_() === 'failed') {
+      <app-empty-state
+        data-testid="waste-error"
+        messageKey="waste_load_failed"
+        icon="alert-triangle"
+        ctaLabelKey="retry"
+        (ctaClick)="load()"
+      />
+    } @else if (periodEntries_().length === 0) {
+      <app-empty-state data-testid="waste-empty-period" messageKey="waste_empty_period" icon="trash-2" />
+    } @else {
+      <p data-testid="waste-count">{{ countText('waste_entries_count', periodEntries_().length) }}</p>
+      @if (cost_(); as cost) {
+        <p data-testid="waste-cost-total">
+          {{ 'waste_cost_total' | translatePipe }}: <strong dir="ltr">₪{{ cost.total | number: '1.2-2' }}</strong>
+        </p>
+        <p class="wst-muted">{{ 'waste_cost_note' | translatePipe }}</p>
+        @if (cost.unpriced > 0) {
+          <p class="wst-muted" data-testid="waste-unpriced">{{ countText('waste_unpriced', cost.unpriced) }}</p>
+        }
+      }
+      @for (section of sections_(); track section.titleKey) {
+        <h3 class="wst-subheading">{{ section.titleKey | translatePipe }}</h3>
+        <ul class="wst-rows">
+          @for (row of section.rows; track row.key) {
+            <li class="wst-row" data-testid="waste-report-row">
+              <div class="wst-row__main">
+                <span>{{ row.label }}</span>
+                @if (row.note) {
+                  <span class="wst-muted">{{ row.note }}</span>
+                }
+              </div>
+              <span class="c-num">{{ row.count }}</span>
+              @if (row.cost !== null) {
+                <span class="c-num" dir="ltr" data-testid="waste-row-cost">₪{{ row.cost | number: '1.2-2' }}</span>
+              }
+            </li>
+          }
+        </ul>
+      }
+    }
+  </section>
+</div>
