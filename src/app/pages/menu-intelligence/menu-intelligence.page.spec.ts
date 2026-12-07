@@ -105,6 +105,8 @@ describe('MenuIntelligencePage — menu design (plan 769)', () => {
       modules?: ModuleKey[]
       event?: MenuEvent
       loadFails?: boolean
+      /** The read of the saved event itself fails (plan 878). */
+      eventFails?: boolean
       defaultDesignId?: string
       /** The address is the new-menu one: no `:id`, as before a first save. */
       noRouteId?: boolean
@@ -139,7 +141,10 @@ describe('MenuIntelligencePage — menu design (plan 769)', () => {
           provide: MenuEventDataService,
           useValue: {
             allMenuEvents_: signal([]),
-            getMenuEventById: async () => event,
+            getMenuEventById: async () => {
+              if (options.eventFails) throw new Error('500')
+              return event
+            },
             updateMenuEvent,
             addMenuEvent: async (added: Omit<MenuEvent, '_id'>) => ({ ...added, _id: 'new1' })
           }
@@ -226,6 +231,14 @@ describe('MenuIntelligencePage — menu design (plan 769)', () => {
   const switcher = () => query('[data-testid="menu-design-switcher"]')
   const subtitleInput = () => query<HTMLInputElement>('#menu-focus-subtitle')
   const noteBox = () => query<HTMLTextAreaElement>('.menu-bottom-note')
+
+  it('plan 878: a failed event load shows the error with retry, not an empty menu', async () => {
+    await render({ eventFails: true })
+
+    expect(query('app-empty-state')).not.toBeNull()
+    expect(query('.paper')).toBeNull()
+    expect(page.hasRealChanges()).toBeFalse()
+  })
 
   describe('with the menu_design module off', () => {
     it('shows the plain sheet, no switcher and no printed texts, and asks for no designs', async () => {

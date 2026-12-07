@@ -1,3 +1,6 @@
+@if (eventLoadFailed_()) {
+<app-empty-state messageKey="load_failed" icon="alert-triangle" ctaLabelKey="retry" (ctaClick)="retryLoadEvent()" />
+} @else {
 <div class="menu-editor-shell" [class.has-notes]="!!editingId_()" dir="rtl">
   <!-- Pill toolbar row — always visible above paper. Export / checklist / print options live in
        the hero-FAB "צ'קליסט והדפסות" top sheet (plan 344). -->
@@ -351,6 +354,7 @@
   />
   }
 </div>
+}
 
 <app-menu-export-sheet
   class="no-print"

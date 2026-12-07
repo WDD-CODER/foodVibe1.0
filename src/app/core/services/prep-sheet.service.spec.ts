@@ -179,6 +179,34 @@ describe('PrepSheetService', () => {
       { flush: false }
     ))
 
+    it('plan 878: a day never read offline shows its sheets from the last list read', fakeAsync(() => {
+      void service.load('2026-12-05', '2026-12-11')
+      http.expectOne((r) => r.method === 'GET').flush({ sheets: [sheet()] })
+      tick()
+      for (const [from, to] of [
+        ['2026-12-05', '2026-12-05'],
+        ['2026-12-06', '2026-12-06']
+      ]) {
+        void service.load(from, to)
+        netFail(http.expectOne((r) => r.method === 'GET'))
+        tick()
+        expect(service.loadFailed_()).toBeFalse()
+        expect(service.cachedAt_()).not.toBeNull()
+        expect(service.sheets_().length).toBe(from === '2026-12-05' ? 1 : 0)
+      }
+    }))
+
+    it('plan 878: the 504 of the service worker with no signal reads the saved copy too', fakeAsync(() => {
+      void service.load('2026-12-05', '2026-12-05')
+      http.expectOne((r) => r.method === 'GET').flush({ sheets: [sheet()] })
+      tick()
+      void service.load('2026-12-05', '2026-12-05')
+      http.expectOne((r) => r.method === 'GET').flush(null, { status: 504, statusText: 'Gateway Timeout' })
+      tick()
+      expect(service.cachedAt_()).not.toBeNull()
+      expect(service.sheets_().length).toBe(1)
+    }))
+
     it('a failed read answers the last saved copy with its time, ticks laid over it', fakeAsync(
       () => {
         void service.load('2026-12-05', '2026-12-05')

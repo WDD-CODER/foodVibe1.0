@@ -112,16 +112,16 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`. Print one lin
 
 ## Atomic Sub-tasks
 
-- [ ] 878-1: Let the owner add people to an event's crew again — one tooltip per control — src/app/pages/menu-intelligence/components/event-crew-panel/**
-- [ ] 878-2: Show a readable error with retry when an event cannot load — src/app/pages/menu-intelligence/**
-- [ ] 878-3: Make the order-by date come from the delivery the card shows — src/app/core/utils/supplier-schedule.util.ts
-- [ ] 878-4: Say what was sent and what is needed now on a changed unit line, with rounded amounts — production unit page
-- [ ] 878-5: Mark stock that was counted more than a week ago on the order sheet — supplier orders sheet
-- [ ] 878-6: Explain the agreed price on the price-gap strip with a tooltip — price-gap strip
-- [ ] 878-7: Make the daily prep sheet easy to tick on a phone — src/app/pages/daily-prep/**
-- [ ] 878-8: Keep the prep sheets list readable without signal — prep-sheets page and service
-- [ ] 878-9: Make every row of the downloaded price list re-import as unchanged — src/app/core/utils/import-file.util.ts
-- [ ] 878-10: Show the portion-factor explanation on keyboard focus too — sales import page
+- [x] 878-1: Let the owner add people to an event's crew again — one tooltip per control — src/app/pages/menu-intelligence/components/event-crew-panel/**
+- [x] 878-2: Show a readable error with retry when an event cannot load — src/app/pages/menu-intelligence/**
+- [x] 878-3: Make the order-by date come from the delivery the card shows — src/app/core/utils/supplier-schedule.util.ts
+- [x] 878-4: Say what was sent and what is needed now on a changed unit line, with rounded amounts — production unit page
+- [x] 878-5: Mark stock that was counted more than a week ago on the order sheet — supplier orders sheet
+- [x] 878-6: Explain the agreed price on the price-gap strip with a tooltip — price-gap strip
+- [x] 878-7: Make the daily prep sheet easy to tick on a phone — src/app/pages/daily-prep/**
+- [x] 878-8: Keep the prep sheets list readable without signal — prep-sheets page and service
+- [x] 878-9: Make every row of the downloaded price list re-import as unchanged — src/app/core/utils/import-file.util.ts
+- [x] 878-10: Show the portion-factor explanation on keyboard focus too — sales import page
 
 ## Technical Considerations
 - 1 likely affects every control where `[appTooltip]` and `[appDisabledWhy]` sit together; check the crew panel template first, then grep the pair app-wide and list other hits in Execution Notes.
@@ -135,3 +135,13 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`. Print one lin
 
 ## Execution Notes
 - 2026-12-07: from the batch-2 pre-check (12 plans, 111 items; ~67 min, 190 tool calls, ~337k tokens). Human: `save as new`.
+- 2026-12-07 build (claude-sonnet-5-5): Step 0 — `REALITY: drift` lists plan and feature commits already in the run branch; no symbol this plan names was removed: ok.
+- `[appTooltip]` + `[appDisabledWhy]` on one element, app-wide: only the three crew panel controls (name input, WhatsApp, remove); all three now use `[disabledWhyTip]`.
+- 878-4 NOT done: the changed unit line and the per-event split are built in `src/app/pages/production-units/production-units.page.ts` (`split_` uses `cleanFloat`, 6 decimals), outside the scope. The «נשלח X · עכשיו Y» template already exists there (`production_unit_sent_now`, tested).
+- 878-9: the demo data was not available; fixed the two causes the code allows (a stored unit outside gram/ml/kg/liter/unit, or empty; one supplier listed twice on a product). Not confirmed against the one demo row.
+- 878-8: a copy already existed (plan 869). Added: the last list read stands in for a period never read, and a 504 (service worker offline) counts as no signal.
+- Before the commit: `pnpm run test:ci` -> TOTAL: 4888 SUCCESS; `pnpm run build` -> exit 0; `pnpm run lint` -> 0 errors, 75 warnings.
+- `kit-checks` -> `inventory-stale docs/brain/inventory.md`: already stale on orch/pilot-fix2 (no input of it differs on this branch); the file is outside the scope.
+- 2026-12-07 resume: ask 878-1 answered `approved:` (production unit page, its spec, inventory). 878-4 done: the split rounds to 2 decimals; «נשלח X · עכשיו Y» with units was already rendered, now covered by a DOM case. This replaces the "878-4 NOT done" and "inventory-stale" lines above.
+- `node scripts/inventory.mjs` -> `docs/brain/inventory.md` regenerated.
+- At 15c4649c: `pnpm run build` -> exit 0; `pnpm run lint` -> exit 0 (0 errors, 75 warnings); `pnpm run test:ci` -> exit 0, TOTAL: 4889 SUCCESS.

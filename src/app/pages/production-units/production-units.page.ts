@@ -440,7 +440,7 @@ export class ProductionUnitsPage {
       .map((s) =>
         this.t_('production_unit_split_line')
           .replace('{event}', s.eventName)
-          .replace('{qty}', String(cleanFloat(s.qty * factor)))
+          .replace('{qty}', String(cleanFloat(s.qty * factor, 2)))
       )
       .join(' · ')
   }

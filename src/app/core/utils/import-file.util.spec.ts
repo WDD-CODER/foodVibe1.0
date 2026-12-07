@@ -331,6 +331,35 @@ describe('export', () => {
     })
   })
 
+  it('plan 878: a pack unit, an empty unit and a twice-listed supplier re-read with 0 rows to review', () => {
+    const suppliers = [{ _id: 's1', nameHebrew: 'א' }]
+    const products = [
+      { nameHebrew: 'ביצים', baseUnit: 'מגש', sources: [{ supplierId: 's1', price: 30 }] },
+      { nameHebrew: 'נרות', baseUnit: '', sources: [] },
+      {
+        nameHebrew: 'בצל',
+        baseUnit: 'kg',
+        sources: [
+          { supplierId: 's1', price: 10 },
+          { supplierId: 's1', price: 11 }
+        ]
+      }
+    ]
+    const [head, ...rows] = parseCsv(priceListCsv(products, suppliers))
+    const clean = cleanProductRows(rows, guessColumns('products', head), { pricePerPack: false })
+    const statuses = clean.map(
+      (r) =>
+        classifyProductRow(
+          r,
+          products.find((p) => p.nameHebrew === r.name),
+          r.supplierName ? 's1' : null
+        ).status
+    )
+    expect(statuses).toEqual(['same', 'same', 'same'])
+    // A changed price in a unit the app cannot convert still waits for review.
+    expect(classifyProductRow({ ...clean[0], price: 31 }, products[0], 's1').status).toBe('problem')
+  })
+
   it('the template of each kind has headers the guess knows and one example row', () => {
     for (const kind of ['products', 'suppliers', 'clients'] as const) {
       const table = parseCsv(templateCsv(kind))

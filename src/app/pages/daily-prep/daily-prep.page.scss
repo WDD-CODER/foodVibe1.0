@@ -29,13 +29,16 @@
   cursor: pointer;
 }
 
-.dp-box {
+/* Plan 878: 32px at every width. `styles.scss` shrinks phone checkboxes with !important, so this tick, the page's
+   main action, has to be said as strongly and more specifically. */
+:host-context(app-root) input[type='checkbox'].dp-box {
   flex-shrink: 0;
 
-  inline-size: 1.75rem;
-  block-size: 1.75rem;
+  width: 2rem !important;
+  height: 2rem !important;
 
   margin: 0;
+  padding: 0 !important;
 }
 
 .dp-line-name {

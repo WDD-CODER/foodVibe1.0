@@ -99,6 +99,15 @@ describe('TooltipDirective (plan 744)', () => {
     expect(box()).toBeNull()
   })
 
+  it('plan 878: the scroll that brings a focused control into view keeps its tooltip', () => {
+    el('a').focus()
+    el('a').style.position = 'relative'
+    el('a').style.top = '40px'
+    document.dispatchEvent(new Event('scroll'))
+    expect(box()).not.toBeNull()
+    el('a').blur()
+  })
+
   it('Escape closes and the event is not stopped', () => {
     el('a').focus()
     let seen = false

@@ -319,7 +319,8 @@ describe('SupplierOrdersComponent', () => {
       const rows = text('.so-card:nth-of-type(1) .so-terms-row')
       expect(rows[0]).toContain('אספקה הבאה')
       expect(component['cardTerms_']()[0].nextText).toContain('03.11.2026')
-      expect(component['cardTerms_']()[0].orderByText).toContain('17.11.2026')
+      // Plan 878: counted from the delivery the card prints (03.11 less two days).
+      expect(component['cardTerms_']()[0].orderByText).toContain('01.11.2026')
       expect(component['cardTerms_']()[1].schedule).toBeNull()
       expect(component['termsSummary_']().next).toContain('ירקן')
     })
@@ -831,6 +832,15 @@ describe('SupplierOrdersComponent', () => {
       loadOnHand.and.resolveTo([tomatoRow(5, 8)])
       await createWithStock()
       expect(tomatoLine().querySelector('[data-testid="stock-stale"]')).not.toBeNull()
+    })
+
+    it('plan 878: a count a little over 7 days old gets the marker, and its tooltip names the count', async () => {
+      loadOnHand.and.resolveTo([tomatoRow(5, 7.5)])
+      await createWithStock()
+      const marker = tomatoLine().querySelector<HTMLElement>('[data-testid="stock-stale"]')!
+      marker.focus()
+      expect(document.body.querySelector('.c-tooltip')?.textContent).toContain('stock_offset_stale_since')
+      marker.blur()
     })
   })
 })
