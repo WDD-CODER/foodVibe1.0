@@ -1577,3 +1577,4 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Pieces: src/app/core/utils/stock-offset.util.ts.
 - When: anything that shows or sends what to buy and should respect the last count — call it on the cards; never subtract stock in a second place.
 - Known copies: none.
+- Styles (plan 854): the supplier orders sheet's `.so-line--covered` (dims a covered line's `.so-line-name` and quantity) and `.so-stock-line` (the numbers line) are component-local in `supplier-orders.component.scss`.
