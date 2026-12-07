@@ -60,6 +60,8 @@ docs/brain/component-families.md
 docs/brain/remarks/**
 .claude/todo.md
 plans/880-events-done-open-payments-calendar.plan.md
+src/app/appRoot/app.component.spec.ts
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
