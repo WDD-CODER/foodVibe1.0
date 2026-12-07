@@ -73,6 +73,18 @@ e2e/ui/879-1.spec.ts
 _shared/product-defaults.md
 .claude/todo.md
 plans/879-business-settings-and-ai-dates.plan.md
+server/test/ai-known-metadata.test.js
+server/test/assistant-engine-settings.test.js
+server/test/assistant-runs-router.test.js
+server/test/frontdesk-turn.test.js
+server/test/modules-registry.test.js
+server/test/price-list-prompt.test.js
+src/app/pages/diagnosis/components/diag-invoice-queue/diag-invoice-queue.component.spec.ts
+src/app/pages/menu-intelligence/services/menu-event-save.service.spec.ts
+src/app/pages/monthly-plan/month-draft.spec.ts
+src/app/pages/settings/settings.page.spec.ts
+src/app/shared/month-figures/month-figures.component.spec.ts
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
