@@ -5,6 +5,218 @@
   "startedAt": "2026-12-05T08:46:25.135Z",
   "mainShaAtStart": "d0d32ae08607c1a9b64be449470a55bd352456e9",
   "plans": {
+    "857": {
+      "nnn": "857",
+      "title": "Price above the agreed price: an alert and a ready credit-request message to the supplier",
+      "branch": "feat/857-price-gap-credit-request",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-06T16:26:23.204Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-06T17:16:03.604Z"
+        }
+      },
+      "humanItems": [
+        "Card — a price above the agreed price: on the demo data, import an invoice (or a pasted price list under a chosen supplier) where one product that already has that supplier's price is priced higher, and save. Under the summary a strip says \"1 פריטים חויבו מעל המחיר המוסכם\"; press \"בקשת זיכוי\": the popup shows a message that starts \"שלום {supplier name},\" and names the product with the agreed price and the charged price.",
+        "Card — the message goes out: in the popup type a quantity on a price line; the line and the total at the bottom of the message show the amount. Press \"שליחה בוואטסאפ\" for a supplier with a mobile number: WhatsApp opens with the same text. For a supplier with no number the button is grey and its tooltip says why. Press \"העתקה\": the message \"ההודעה הועתקה\" shows and pasting elsewhere gives the same text.",
+        "Card — a price from another supplier is not a gap: import a line for a product whose only saved price is from another supplier, choose \"הוסף את הספק\" (add this supplier): after saving, no strip shows.",
+        "Card — a shortage becomes a message: as the owner, receive a sent order with one line short and another with \"פגום / הוחזר\" 1, tick \"סגור את ההזמנה עם מה שהגיע\" and save. On the receiving page open the past receipt: \"בקשת זיכוי\" shows; the popup lists both lines (\"חסרו …\", \"… הגיעו פגומים\") and a total equal to the receipt's \"זיכוי לקבל\" plus any price gap. As a staff member the same page shows no such button.",
+        "a dialog with an explained control · hover the control · its explanation shows as a tooltip and no explanation text sits on the modal (check the strip's \"המחיר המוסכם\" explanation and the disabled WhatsApp button: the explanations show only as tooltips)",
+        "any page with a disabled button · hover it, or tap it on a phone · a tooltip says why it cannot be used (check \"שליחה בוואטסאפ\" for a supplier with no valid number)",
+        "a page with a blocked button · at phone width tap it, then tap elsewhere or scroll; on a desktop click it, then hover it · phone: the tooltip shows and then hides; desktop: a click shows nothing and hover shows it (check the grey \"שליחה בוואטסאפ\")",
+        "any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it (check the strip's explanation)",
+        "any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it (check the credit-request popup from the import summary and from a receipt)",
+        "a screen with a summary box · change one typed number without saving · the summary box shows the new result at once (check the total in the popup while typing a quantity)"
+      ],
+      "history": [
+        {
+          "at": "2026-12-06T11:34:57.311Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-06T11:34:57.666Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-06T12:13:30.566Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-06T12:13:51.032Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-06T12:13:51.520Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-06T12:13:51.732Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-06T12:34:32.690Z",
+          "state": "parked",
+          "round": 0
+        },
+        {
+          "at": "2026-12-06T12:36:56.259Z",
+          "state": "asking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-06T16:26:23.014Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-06T16:26:23.205Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-06T16:43:39.677Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-06T17:15:37.750Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-06T17:16:03.606Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-06T17:16:26.617Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-06T17:19:01.700Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "857",
+          "title": "Price above the agreed price: an alert and a ready credit-request message to the supplier",
+          "branch": "feat/857-price-gap-credit-request",
+          "state": "asking",
+          "round": 0,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-06T11:34:57.664Z"
+            },
+            "builder fix": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-06T12:13:51.730Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 9.2,
+          "sha": "9313b00d99537141c2835762a4b985654b426d59",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 2308.6,
+              "tokens": {
+                "input": 7004723,
+                "output": 52704
+              },
+              "exit": 0
+            },
+            {
+              "stage": "builder fix",
+              "model": "sonnet",
+              "seconds": 1239.9,
+              "tokens": {
+                "input": 818999,
+                "output": 10451
+              },
+              "exit": 0
+            }
+          ],
+          "roundCauses": [
+            "round 1: gate: node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w3 --plan plans/857-price-gap-credit-request-message.plan.md"
+          ],
+          "reason": "asking 857-1: ESCALATE scope: ESCALATE: scope kit-checks reuse-copy.tooltip 202 → 203 comes from baseline drift already on origin/orch/pilot-w3 (product-import already has 16 [disabled]= bindings there). Plan 857 adds none. Clearing it needs _shared/debt-baseline.json.",
+          "park": {
+            "at": "2026-12-06T12:36:37.419Z",
+            "reason": "ESCALATE scope: ESCALATE: scope kit-checks reuse-copy.tooltip 202 → 203 comes from baseline drift already on origin/orch/pilot-w3 (product-import already has 16 [disabled]= bindings there). Plan 857 adds none. Clearing it needs _shared/debt-baseline.json."
+          },
+          "parkBranch": "park/pilot-w3-857"
+        }
+      ],
+      "escalations": [
+        {
+          "step": "resumed after: asking 857-1: ESCALATE scope: ESCALATE: scope kit-checks reuse-copy.tooltip 202 → 203 comes from baseline drift already on origin/orch/pilot-w3 (produ",
+          "check": "(not given)"
+        }
+      ],
+      "replan": "no — (not given)",
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 11.6,
+      "sha": "74205db2b1a7cd61f1640486db21c2d5383d7459",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 1027.3,
+          "tokens": {
+            "input": 622384,
+            "output": 6254
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 17.9,
+          "tokens": {
+            "input": 118823,
+            "output": 577
+          },
+          "exit": 0
+        }
+      ],
+      "flakes": [
+        {
+          "command": "pnpm run test:ci",
+          "round": 0,
+          "via": "rerun",
+          "where": "gate",
+          "sha": "40de65d4b99c27881be08d352f024680a7257336",
+          "at": "2026-12-06T17:15:36.495Z",
+          "text": "flake: pnpm run test:ci (plan 857, round 0)"
+        }
+      ],
+      "checkedHead": "40de65d4b99c27881be08d352f024680a7257336"
+    },
     "858": {
       "nnn": "858",
       "title": "Par levels: how much must be on the shelf each day, what is missing, and how much to make (with batch size and shelf life)",
@@ -248,6 +460,716 @@
         "round 2: gate: node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w3 --plan plans/858-par-levels-with-recipe-batch-and-shelf-life.plan.md"
       ],
       "checkedHead": "5a6b0a0b2840ee0023b1c2226dedd22ca9423ba2"
+    },
+    "859": {
+      "nnn": "859",
+      "title": "Daily prep sheet by station: what to make today from the par levels",
+      "branch": "feat/859-daily-prep-sheet-by",
+      "state": "merged",
+      "round": 2,
+      "tier": "judgment",
+      "models": {
+        "builder": {
+          "model": "opus",
+          "tier": "judgment",
+          "at": "2026-12-06T18:56:15.118Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-06T19:33:57.723Z"
+        }
+      },
+      "humanItems": [
+        "In a restaurant business with par levels set (plan 858) for today's day type: open «הכנה יומית» in the restaurant chips, press «יצירת דף להיום»: preps appear under their station, each with a box and «להכין: <n> <unit>».",
+        "Type a shelf amount in «במלאי» on one line: «להכין» changes at once (par minus shelf, up to a whole batch); with a shelf amount at or above par the line shows «להכין: 0» and is greyed.",
+        "A second member signs in on another device, ticks one line: the line shows «סומן על ידי <name> · <hour>» for both after a reload.",
+        "Leave one line unticked, open the page the next day (or pick «מחר» after creating its sheet): the line shows «נשאר מאתמול».",
+        "Phone width: pick one station chip, only that station's lines show; the boxes can be tapped with a thumb.",
+        "the list's page with no items · open the page · a message says the list is empty — here: «הכנה יומית» on a day with no sheet shows «אין עדיין דף הכנה ליום הזה» and the button «יצירת דף להיום».",
+        "the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page — here: «הכנה יומית» with the server stopped after the page loaded, then «היום» pressed: «לא ניתן לטעון את דף ההכנה» and «נסו שוב» show.",
+        "the page with the delete button · press delete, then cancel · a confirmation appears and nothing is removed — here: «מחיקת הדף» on the day's sheet.",
+        "any page with a disabled button · hover it, or tap it on a phone · a tooltip says why it cannot be used — here: «יצירת דף להיום» in a business with no par levels shows «עדיין לא הוגדרו רמות פאר».",
+        "a page with a blocked button · at phone width tap it, then tap elsewhere or scroll; on a desktop click it, then hover it · phone: the tooltip shows and then hides; desktop: a click shows nothing and hover shows it — here: «יצירת דף להיום» with no par levels.",
+        "any page · press Tab through the buttons · every control shows the same ring, and the focus order is chips, then boxes and shelf fields line by line — here: «הכנה יומית».",
+        "any list or panel while it loads · watch the loader · it sits in the middle of the loading area, not at its edge or in a small box of its own — here: reload «הכנה יומית»."
+      ],
+      "history": [
+        {
+          "at": "2026-12-06T11:31:36.862Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-06T11:31:37.350Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-06T12:24:47.781Z",
+          "state": "parked",
+          "round": 0
+        },
+        {
+          "at": "2026-12-06T12:28:50.936Z",
+          "state": "asking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-06T13:37:29.042Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-06T13:37:29.399Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-06T14:11:17.801Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-06T14:11:18.899Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-06T14:11:19.441Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-06T14:11:19.779Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-06T14:11:20.333Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-06T14:58:25.393Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-06T15:12:58.237Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-06T15:12:59.173Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-06T15:12:59.665Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-06T15:19:01.347Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-06T15:19:14.145Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-06T15:19:14.468Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-06T16:21:45.235Z",
+          "state": "parked",
+          "round": 2
+        },
+        {
+          "at": "2026-12-06T16:23:39.117Z",
+          "state": "asking",
+          "round": 2
+        },
+        {
+          "at": "2026-12-06T18:56:14.963Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-06T18:56:15.119Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-06T19:15:58.904Z",
+          "state": "gate",
+          "round": 2
+        },
+        {
+          "at": "2026-12-06T19:15:59.254Z",
+          "state": "gate",
+          "round": 2
+        },
+        {
+          "at": "2026-12-06T19:33:49.535Z",
+          "state": "checking",
+          "round": 2
+        },
+        {
+          "at": "2026-12-06T19:33:57.725Z",
+          "state": "checking",
+          "round": 2
+        },
+        {
+          "at": "2026-12-06T19:34:10.277Z",
+          "state": "merging",
+          "round": 2
+        },
+        {
+          "at": "2026-12-06T19:35:02.936Z",
+          "state": "merged",
+          "round": 2
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "859",
+          "title": "Daily prep sheet by station: what to make today from the par levels",
+          "branch": "feat/859-daily-prep-sheet-by",
+          "state": "asking",
+          "round": 0,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-06T11:31:37.343Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 7.3,
+          "reason": "asking 859-1: ESCALATE scope: ESCALATE: scope docs/brain/component-families.md — kit-checks.mjs exits fail with 4 reuse-registry-missing-piece findings: DailyPrepService (http), daily-prep-lines.util.ts (helpers), the daily-prep page (list-page), and the dp-* classes. Plan 848 needed the same path.",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 3187.3,
+              "tokens": {
+                "input": 7636764,
+                "output": 70582
+              },
+              "exit": 0
+            }
+          ],
+          "park": {
+            "at": "2026-12-06T12:28:18.128Z",
+            "reason": "ESCALATE scope: ESCALATE: scope docs/brain/component-families.md — kit-checks.mjs exits fail with 4 reuse-registry-missing-piece findings: DailyPrepService (http), daily-prep-lines.util.ts (helpers), the daily-prep page (list-page), and the dp-* classes. Plan 848 needed the same path."
+          },
+          "parkBranch": "park/pilot-w3-859"
+        },
+        {
+          "nnn": "859",
+          "title": "Daily prep sheet by station: what to make today from the par levels",
+          "branch": "feat/859-daily-prep-sheet-by",
+          "state": "asking",
+          "round": 2,
+          "tier": "judgment",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-06T13:37:29.396Z"
+            },
+            "builder fix": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-06T15:12:59.663Z"
+            },
+            "judgment builder": {
+              "model": "opus",
+              "tier": "judgment",
+              "at": "2026-12-06T15:19:14.466Z"
+            }
+          },
+          "escalations": [
+            {
+              "step": "resumed after: asking 859-1: ESCALATE scope: ESCALATE: scope docs/brain/component-families.md — kit-checks.mjs exits fail with 4 reuse-registry-missing-piece finding",
+              "check": "(not given)"
+            },
+            {
+              "step": "round 2",
+              "check": "builder blocked: kit-checks.mjs exits 1 with 2 debt kinds raised (tooltip, style-duplicate-class) from files outside plan 859's diff; I cannot clear them within this plan's scope."
+            }
+          ],
+          "replan": "no — The plan holds as written. The remaining debt comes from files outside it, probably a stale debt baseline on the run branch.",
+          "tiers": [
+            "build",
+            "judgment"
+          ],
+          "freeDiskGb": 12.6,
+          "sha": "8727fc1702987b680aff5882e5068022ba1505f4",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 2021.7,
+              "tokens": {
+                "input": 1057675,
+                "output": 8228
+              },
+              "exit": 0
+            },
+            {
+              "stage": "builder fix",
+              "model": "sonnet",
+              "seconds": 2820.2,
+              "tokens": {
+                "input": 442432,
+                "output": 3499
+              },
+              "exit": 0
+            },
+            {
+              "stage": "builder fix",
+              "model": "sonnet",
+              "seconds": 360.9,
+              "tokens": {
+                "input": 65600,
+                "output": 1365
+              },
+              "exit": 0
+            },
+            {
+              "stage": "judgment builder",
+              "model": "opus",
+              "seconds": 3749.9,
+              "tokens": {
+                "input": 12964975,
+                "output": 81297
+              },
+              "exit": 0
+            }
+          ],
+          "uiCards": [
+            {
+              "card": "Signed in as the QA owner (`signInQa`) with the day request answered by a mock of the exact URL `/api/v1/daily-prep`, open `/daily-prep`: the text «דף ההכנה היו",
+              "status": "unchecked",
+              "via": "none",
+              "page": "",
+              "screenshots": [],
+              "round": 0
+            }
+          ],
+          "roundCauses": [
+            "round 1: Done-when item left undone: [auto] `pnpm run test:server` exits 0, including `server/test/daily-prep.test.js` with these cases passing by name: \"creates one sheet per day from the sent lines and answers it\", \"make is par minus o",
+            "round 2: gate: node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w3 --plan plans/859-daily-prep-sheet-by-station.plan.md",
+            "round 2: builder blocked: kit-checks.mjs exits 1 with 2 debt kinds raised (tooltip, style-duplicate-class) from files outside plan 859's diff; I cannot clear them within this plan's scope."
+          ],
+          "resetToBase": "d016c3bd5c58cf1af9a49a6f0b51da8bcf50b28d",
+          "resetFrom": "f46462484b5c339df386e98399259641ce90ce5a",
+          "reason": "asking 859-2: replan needed: ESCALATE: scope — `node kit-checks.mjs --base origin/orch/pilot-w3 --plan plans/859-…` -> exit 1, `KIT_DEBT: reuse-copy.tooltip 202 → 203` (product-import, prep-sheets, pricing-meter, monthly-plan, business-settings-tab html); the same output on base d016c3b before any change. Clearing it needs _sha",
+          "park": {
+            "at": "2026-12-06T16:23:23.160Z",
+            "reason": "replan needed: ESCALATE: scope — `node kit-checks.mjs --base origin/orch/pilot-w3 --plan plans/859-…` -> exit 1, `KIT_DEBT: reuse-copy.tooltip 202 → 203` (product-import, prep-sheets, pricing-meter, monthly-plan, business-settings-tab html); the same output on base d016c3b before any change. Clearing it needs _sha"
+          },
+          "parkBranch": "park/pilot-w3-859"
+        }
+      ],
+      "tiers": [
+        "build",
+        "judgment"
+      ],
+      "freeDiskGb": 11.7,
+      "sha": "7ef52995342672d9081bf6dd679bd08fe130e285",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "opus",
+          "seconds": 1180.7,
+          "tokens": {
+            "input": 438360,
+            "output": 8686
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 11,
+          "tokens": {
+            "input": 131748,
+            "output": 740
+          },
+          "exit": 0
+        }
+      ],
+      "uiCards": [
+        {
+          "card": "Signed in as the QA owner (`signInQa`) with the day request answered by a mock of the exact URL `/api/v1/daily-prep`, open `/daily-prep`: the text «דף ההכנה היו",
+          "status": "unchecked",
+          "via": "none",
+          "page": "",
+          "screenshots": [],
+          "round": 2
+        }
+      ],
+      "checkedHead": "5d213cbb4d630a50b2e65a8d23dd09a13e409086"
+    },
+    "861": {
+      "nnn": "861",
+      "title": "Stock ledger: stock goes up when goods are received",
+      "branch": "feat/861-stock-ledger-and-stock",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-06T19:37:19.565Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-06T20:35:05.705Z"
+        }
+      },
+      "humanItems": [
+        "Card — receive goods and watch the stock: in «ספירת מלאי» count one product (set its minimum above the count, for example count 2 kg with a minimum of 10 kg) and press the finish button; open the tab «מתחת למינימום»: the product is listed with 2. Now open an order for that product, press «קבלת סחורה», leave the amount as it is (20) and press «שמור קבלה». Back in the stock count, the tab «מתחת למינימום» no longer lists the product.",
+        "Card — a damaged unit does not count: receive another order of the same product, type 3 in «פגום / הוחזר» for the line and save. The stock figure in «מתחת למינימום» (or on the supplier order of plan 854) grew by the amount that arrived minus 3, not by the full amount.",
+        "Card — a new count replaces the ledger: after those receipts count the product again at 5 kg and finish. The tab «מתחת למינימום» shows 5 for it (the count is the truth again), and a later receipt adds on top of 5."
+      ],
+      "history": [
+        {
+          "at": "2026-12-06T13:33:13.248Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-06T19:37:19.365Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-06T19:37:19.567Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-06T20:15:36.986Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-06T20:34:52.413Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-06T20:35:05.707Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-06T20:35:21.875Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-06T21:46:07.882Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "861",
+          "round": 0,
+          "models": {},
+          "state": "queued",
+          "reason": "waits on the answer to ask 859-1",
+          "freeDiskGb": 14.4
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 5.5,
+      "sha": "d3b01a580e32f87e56d323ee00e04ce8de51bfa8",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 2294.6,
+          "tokens": {
+            "input": 2613966,
+            "output": 29354
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 13.6,
+          "tokens": {
+            "input": 49480,
+            "output": 1377
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "63130bc27fd20f48e9c75bee48bef604aa808da5"
+    },
+    "864": {
+      "nnn": "864",
+      "title": "Daily sales and a POS file import",
+      "branch": "feat/864-daily-sales-and-pos",
+      "state": "merged",
+      "round": 1,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-06T22:47:24.440Z"
+        },
+        "builder fix": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-07T00:10:59.173Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-07T00:37:47.901Z"
+        }
+      },
+      "humanItems": [
+        "Card — a real file: take the sales-by-item export you really get from the pilot restaurant's POS for one week, open `/restaurant-menu/sales/import`, pick it, choose the date, item, quantity and amount columns, link the item names to dishes, save, and compare one day's total of one dish with the POS report; the numbers match.",
+        "Card — the second file: pick the same file again; the preview says every day is \"ללא שינוי\" and nothing is doubled; pick a file with a new item name; it shows in the \"לא מקושרים\" list and the save is still possible for the linked ones.",
+        "Card — the month: open `/restaurant-menu/sales` for the month of the file, press \"מילוי מהמכירות היומיות\"; the sold boxes fill with the monthly totals and nothing is saved until you press save.",
+        "the list's page with no items · open the page · a message says the list is empty (check `/restaurant-menu/sales/import` before choosing a file: \"עוד לא נבחר קובץ\")",
+        "the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page (check `/restaurant-menu/sales/import` with the server stopped, then press save on a chosen file)",
+        "a dialog with an explained control · hover the control · its explanation shows as a tooltip and no explanation text sits on the modal (check the portion-factor box on `/restaurant-menu/sales/import`)",
+        "any form with a dropdown on a field near the bottom of the screen, and any popup with a dropdown · open the dropdown · the page or the popup scrolls down a little and the whole list shows right under the field, as wide as the field, long names wrapping; it shows at most 5 rows and scrolls inside; in a popup it floats over the content below and nothing hangs outside the popup; nothing opens above the field or to its side (check the column dropdowns and the dish dropdowns on `/restaurant-menu/sales/import`)",
+        "a page with a blocked button · at phone width tap it, then tap elsewhere or scroll; on a desktop click it, then hover it · phone: the tooltip shows and then hides; desktop: a click shows nothing and hover shows it (check the disabled \"שמירת המכירות\" button on `/restaurant-menu/sales/import` before a file is chosen)",
+        "any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it (check the column hints on `/restaurant-menu/sales/import`)",
+        "a screen with a summary box · change one typed number without saving · the summary box shows the new result at once (change a portion-factor box on `/restaurant-menu/sales/import` and watch the units in the counts line)",
+        "any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it (check `/restaurant-menu/sales/import`, including a column dropdown)",
+        "any list or panel while it loads · watch the loader · it sits in the middle of the loading area, not at its edge or in a small box of its own (check the save step on `/restaurant-menu/sales/import`)"
+      ],
+      "history": [
+        {
+          "at": "2026-12-06T13:33:13.598Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-06T21:50:59.547Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-06T21:50:59.822Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-06T22:43:06.676Z",
+          "state": "parked",
+          "round": 0
+        },
+        {
+          "at": "2026-12-06T22:44:56.074Z",
+          "state": "asking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-06T22:47:24.217Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-06T22:47:24.442Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-06T23:10:57.984Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-06T23:10:58.316Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-06T23:10:58.592Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-06T23:10:58.813Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-06T23:39:15.409Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-07T00:10:58.215Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-07T00:10:58.848Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-07T00:10:59.176Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-07T00:13:27.922Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-07T00:37:33.059Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-07T00:37:47.903Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-07T00:38:10.265Z",
+          "state": "merging",
+          "round": 1
+        },
+        {
+          "at": "2026-12-07T00:56:47.996Z",
+          "state": "merged",
+          "round": 1
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "864",
+          "round": 0,
+          "models": {},
+          "state": "queued",
+          "reason": "waits on the answer to ask 859-1",
+          "freeDiskGb": 14.4
+        },
+        {
+          "nnn": "864",
+          "title": "Daily sales and a POS file import",
+          "branch": "feat/864-daily-sales-and-pos",
+          "state": "asking",
+          "round": 0,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-06T21:50:59.820Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 6,
+          "reason": "asking 864-1: ESCALATE scope: ESCALATE: scope docs/brain/component-families.md — `node kit-checks.mjs --base origin/orch/pilot-w3 --plan plans/864-…` still fails with 4 `reuse-registry-missing-piece` findings. The plan's four rung-3 Reuse Check rows (sales-days.js, sales-import.util.ts, SalesImportComponent, dish-sales-day.servi",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 3126.3,
+              "tokens": {
+                "input": 9300927,
+                "output": 83652
+              },
+              "exit": 0
+            }
+          ],
+          "park": {
+            "at": "2026-12-06T22:44:43.157Z",
+            "reason": "ESCALATE scope: ESCALATE: scope docs/brain/component-families.md — `node kit-checks.mjs --base origin/orch/pilot-w3 --plan plans/864-…` still fails with 4 `reuse-registry-missing-piece` findings. The plan's four rung-3 Reuse Check rows (sales-days.js, sales-import.util.ts, SalesImportComponent, dish-sales-day.servi"
+          },
+          "parkBranch": "park/pilot-w3-864"
+        }
+      ],
+      "escalations": [
+        {
+          "step": "resumed after: asking 864-1: ESCALATE scope: ESCALATE: scope docs/brain/component-families.md — `node kit-checks.mjs --base origin/orch/pilot-w3 --plan plans/864-…` ",
+          "check": "(not given)"
+        }
+      ],
+      "replan": "no — (not given)",
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 4.6,
+      "sha": "8c8af64107dd58d683847167a5f15e32b39c7ea0",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 1410.2,
+          "tokens": {
+            "input": 749253,
+            "output": 6763
+          },
+          "exit": 0
+        },
+        {
+          "stage": "builder fix",
+          "model": "sonnet",
+          "seconds": 1691.8,
+          "tokens": {
+            "input": 220087,
+            "output": 3422
+          },
+          "exit": 0
+        },
+        {
+          "stage": "builder fix",
+          "model": "sonnet",
+          "seconds": 143.2,
+          "tokens": {
+            "input": 362976,
+            "output": 5891
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 19.6,
+          "tokens": {
+            "input": 290351,
+            "output": 1566
+          },
+          "exit": 0
+        }
+      ],
+      "roundCauses": [
+        "round 1: Done-when item left undone: [auto] `pnpm run test:server` → exit 0, including the new `server/test/sales-days.test.js`: a valid import writes one day document per date with only the dishes of the caller's business; the same file",
+        "round 2: gate: node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w3 --plan plans/864-daily-sales-and-pos-file-import.plan.md"
+      ],
+      "checkedHead": "e3913fd9d440cbf6bc0f262a61373d58c0a46054"
     },
     "865": {
       "nnn": "865",
@@ -702,6 +1624,250 @@
       ],
       "checkedHead": "29c0402ea64459d158709fbaa08efbc7b3801259"
     },
+    "869": {
+      "nnn": "869",
+      "title": "Working on a weak connection: tick the prep sheet and keep a stock count without signal",
+      "branch": "feat/869-weak-connection-prep-and",
+      "state": "merged",
+      "round": 1,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-06T17:26:35.539Z"
+        },
+        "builder fix": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-06T18:10:54.643Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-06T18:43:35.872Z"
+        }
+      },
+      "humanItems": [
+        "On a phone with the app open on «דפי הכנה» (a saved sheet for today): switch the phone to airplane mode, tick two lines. Both show a ticked box and «עוד לא נשלח», and a line at the top says «2 שינויים ממתינים לשליחה». Switch airplane mode off: within about half a minute the notes disappear and another device shows «סומן על ידי <your name> · <the hour you ticked>», the hour of the tick, not of the send.",
+        "On a phone with «ספירת מלאי» open: count three products, switch to airplane mode, count two more. The page says «עוד לא נשלח» and does not show an error that blocks work. Close the browser tab, switch airplane mode off, open «ספירת מלאי» again: all five lines are there and, after a moment, «נשמר אוטומטית» shows with a new hour.",
+        "Open «דפי הכנה» with the signal off, after having opened it earlier today: the last saved sheet shows with «מוצג מהשמירה האחרונה · <hour>». On a phone that never opened it today the shared load error with its retry shows.",
+        "the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page — here: «ספירת מלאי» opened with the server stopped shows its load error with the retry button, not a blank sheet.",
+        "a dialog with an explained control · hover the control · its explanation shows as a tooltip and no explanation text sits on the modal — here: hover «עוד לא נשלח» on a queued line; the tooltip «הסימון נשמר בטלפון ויישלח כשיחזור הקשר» shows (no modal is added by this plan).",
+        "any page with a disabled button · hover it, or tap it on a phone · a tooltip says why it cannot be used — here: «שליחה עכשיו» with nothing queued shows «אין שינויים ממתינים»; «סיום ספירה» with unsent lines shows «יש שינויים שעוד לא נשלחו — המתינו לקליטה».",
+        "any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it — here: the «עוד לא נשלח» marker.",
+        "a page that sends data · open «דפי הכנה» with unsent ticks, with the signal still off, and press «שליחה עכשיו» · nothing is lost, the notes stay, and a readable message says the signal is still missing."
+      ],
+      "history": [
+        {
+          "at": "2026-12-06T12:33:14.962Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-06T12:33:15.840Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-06T13:31:22.374Z",
+          "state": "parked",
+          "round": 0
+        },
+        {
+          "at": "2026-12-06T13:33:11.202Z",
+          "state": "asking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-06T17:26:34.973Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-06T17:26:35.542Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-06T17:28:47.632Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-06T17:28:48.780Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-06T17:28:49.216Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-06T17:28:49.800Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-06T17:28:50.337Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-06T18:10:15.338Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-06T18:10:53.227Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-06T18:10:54.167Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-06T18:10:54.645Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-06T18:18:53.231Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-06T18:43:21.771Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-06T18:43:35.875Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-06T18:44:02.512Z",
+          "state": "merging",
+          "round": 1
+        },
+        {
+          "at": "2026-12-06T18:51:15.816Z",
+          "state": "merged",
+          "round": 1
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "869",
+          "title": "Working on a weak connection: tick the prep sheet and keep a stock count without signal",
+          "branch": "feat/869-weak-connection-prep-and",
+          "state": "asking",
+          "round": 0,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-06T12:33:15.836Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 14.4,
+          "reason": "asking 869-1: ESCALATE scope: ESCALATE: scope kit-checks.mjs reports reuse-registry-missing-piece: docs/brain/component-families.md needs a line under `### http` naming `OfflineSyncService` (`offline-sync`); that file is not in the plan's Read-Write Scope (kit-checks exit: fail, 1 finding).",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 3485.3,
+              "tokens": {
+                "input": 11674481,
+                "output": 72416
+              },
+              "exit": 0
+            }
+          ],
+          "park": {
+            "at": "2026-12-06T13:32:54.662Z",
+            "reason": "ESCALATE scope: ESCALATE: scope kit-checks.mjs reports reuse-registry-missing-piece: docs/brain/component-families.md needs a line under `### http` naming `OfflineSyncService` (`offline-sync`); that file is not in the plan's Read-Write Scope (kit-checks exit: fail, 1 finding)."
+          },
+          "parkBranch": "park/pilot-w3-869"
+        }
+      ],
+      "escalations": [
+        {
+          "step": "resumed after: asking 869-1: ESCALATE scope: ESCALATE: scope kit-checks.mjs reports reuse-registry-missing-piece: docs/brain/component-families.md needs a line under",
+          "check": "(not given)"
+        }
+      ],
+      "replan": "no — (not given)",
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 10.4,
+      "sha": "4979763b5267ee30ec28cbe10450d05325490fb2",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 122.3,
+          "tokens": {
+            "input": 401528,
+            "output": 5122
+          },
+          "exit": 0
+        },
+        {
+          "stage": "builder fix",
+          "model": "sonnet",
+          "seconds": 2475.3,
+          "tokens": {
+            "input": 568177,
+            "output": 4644
+          },
+          "exit": 0
+        },
+        {
+          "stage": "builder fix",
+          "model": "sonnet",
+          "seconds": 473.8,
+          "tokens": {
+            "input": 354848,
+            "output": 3695
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 23.1,
+          "tokens": {
+            "input": 123885,
+            "output": 1865
+          },
+          "exit": 0
+        }
+      ],
+      "uiCards": [
+        {
+          "card": "Signed in as the QA owner (`signInQa`), open `/prep-sheets` with a saved sheet, set the browser context offline, tick one line: the text «עוד לא נשלח» shows on ",
+          "status": "unchecked",
+          "via": "none",
+          "page": "",
+          "screenshots": [],
+          "round": 0
+        }
+      ],
+      "roundCauses": [
+        "round 1: Done-when item left undone: [auto] `pnpm run build` exits 0; `pnpm run lint` exits 0.",
+        "round 2: gate: node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w3 --plan plans/869-weak-connection-prep-and-count.plan.md"
+      ],
+      "checkedHead": "6b6126ccbe4130bcda594809ef8c020baccc3443"
+    },
     "875": {
       "nnn": "875",
       "title": "A reset must choose a new password; the quote link opens the quote on a local slot",
@@ -1026,12 +2192,523 @@
     {
       "at": "2026-12-06T07:01:07.081Z",
       "text": "FINAL: same tree as plan 875's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch"
+    },
+    {
+      "at": "2026-12-06T11:27:32.233Z",
+      "plan": "859",
+      "text": "decided without the Human: plan file copied: plans/859-daily-prep-sheet-by-station.plan.md was on main but not on orch/pilot-w3: the run copied it there (one commit) instead of asking"
+    },
+    {
+      "at": "2026-12-06T11:31:36.427Z",
+      "plan": "859",
+      "text": "the folder foodVibe1.0-orch-pilot-w3-859 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-06T11:34:56.950Z",
+      "plan": "857",
+      "text": "the folder foodVibe1.0-orch-pilot-w3-857 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-06T12:13:26.606Z",
+      "plan": "857",
+      "text": "builder left undone (round 0): Four [human] cards (higher price, message goes out, other supplier's price, shortage) and the six [human] UI-rule checks: left for the Human, as planned.; kit-checks.mjs still ends 'fail (0 findings, 1 debt kinds raised)': reuse-copy.tooltip 202 -> 203. My diff adds no `[disabled]=` or `title=` line"
+    },
+    {
+      "at": "2026-12-06T12:13:49.662Z",
+      "plan": "857",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w3 --plan plans/857-price-gap-credit-request-message.plan.md failed first; runs after the fix: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm"
+    },
+    {
+      "at": "2026-12-06T12:13:49.876Z",
+      "plan": "857",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w3 --plan plans/857-price-gap-credit-request-message.plan.md failed first; runs after the fix: pnpm run build"
+    },
+    {
+      "at": "2026-12-06T12:13:50.075Z",
+      "plan": "857",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w3 --plan plans/857-price-gap-credit-request-message.plan.md failed first; runs after the fix: pnpm run lint"
+    },
+    {
+      "at": "2026-12-06T12:13:50.341Z",
+      "plan": "857",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w3 --plan plans/857-price-gap-credit-request-message.plan.md failed first; runs after the fix: pnpm run test:ci"
+    },
+    {
+      "at": "2026-12-06T12:13:50.577Z",
+      "plan": "857",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w3 --plan plans/857-price-gap-credit-request-message.plan.md failed first; runs after the fix: pnpm run lint:icons"
+    },
+    {
+      "at": "2026-12-06T12:13:50.781Z",
+      "plan": "857",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w3 --plan plans/857-price-gap-credit-request-message.plan.md failed first; runs after the fix: pnpm run lint:no-native-select"
+    },
+    {
+      "at": "2026-12-06T12:13:51.250Z",
+      "plan": "857",
+      "text": "node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w3 --plan plans/857-price-gap-credit-request-message.plan.md failed before the slow checks: back to the builder (a bounce, not counted in maxFixRounds); the next gate runs every check"
+    },
+    {
+      "at": "2026-12-06T12:24:45.776Z",
+      "plan": "859",
+      "text": "builder left undone (round 0): docs/brain/component-families.md registry lines: outside scope, kit-checks fails until they are added; Full pnpm run test:server: did not finish inside the 20-minute limit in this folder, so the affected suites were run by file instead. The first daily-prep run hit a memory-mongo start timeout and p"
+    },
+    {
+      "at": "2026-12-06T12:28:50.078Z",
+      "plan": "859",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-06T12:28:51.811Z",
+      "plan": "859",
+      "text": "ask 859-1 (scope, the Human or the advisor answers): May this plan write the registry lines for DailyPrepService, daily-prep-lines.util.ts and the daily-prep page (and its dp-* classes) into docs/brain/component-families.md?"
+    },
+    {
+      "at": "2026-12-06T12:28:54.574Z",
+      "plan": "859",
+      "text": "decided without the Human: advisor · scope: ask 859-1 (\"May this plan write the registry lines for DailyPrepService, daily-prep-lines.util.ts and the daily-prep page (and its dp-* classes) into docs/brain/component-f\") answered: approved: docs/brain/component-families.md"
+    },
+    {
+      "at": "2026-12-06T12:33:14.448Z",
+      "plan": "869",
+      "text": "the folder foodVibe1.0-orch-pilot-w3-869 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-06T12:34:31.919Z",
+      "plan": "857",
+      "text": "builder left undone (round 0): gate-1 not cleared. Clearing it needs _shared/debt-baseline.json raised (reuse-copy.tooltip total 202 → 203, plus per-file counts) or the other plans' copies removed. That file is outside this plan's scope.; I did not rerun the other CHECKS entries (kit-manifest-check, scope-check, override-check, l"
+    },
+    {
+      "at": "2026-12-06T12:36:55.200Z",
+      "plan": "857",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-06T12:36:57.155Z",
+      "plan": "857",
+      "text": "ask 857-1 (scope, the Human or the advisor answers): Plan 857 adds no new tooltip copy, and the reuse-copy.tooltip count (203 vs baseline 202) was already 203 on the run branch; may I raise _shared/debt-baseline.json for it?"
+    },
+    {
+      "at": "2026-12-06T12:36:58.335Z",
+      "plan": "857",
+      "text": "decided without the Human: advisor · scope: ask 857-1 (\"Plan 857 adds no new tooltip copy, and the reuse-copy.tooltip count (203 vs baseline 202) was already 203 on the run branch; may I raise _shared/debt-baseline.j\") answered: approved: _shared/debt-baseline.json"
+    },
+    {
+      "at": "2026-12-06T13:31:21.745Z",
+      "plan": "869",
+      "text": "builder left undone (round 0): A7: e2e/ui/869-1.spec.ts is written, not run; the [ui] item is checked by the run's [ui] step; Add the `OfflineSyncService` line under `### http` in docs/brain/component-families.md (outside scope, needs approval); Whole-suite `pnpm run test:server` not completed here (exceeded 10 minutes)"
+    },
+    {
+      "at": "2026-12-06T13:33:10.795Z",
+      "plan": "869",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-06T13:33:11.530Z",
+      "plan": "869",
+      "text": "ask 869-1 (scope, the Human or the advisor answers): Add docs/brain/component-families.md to plan 869's scope so the `OfflineSyncService` (`offline-sync`) line can go under `### http`?"
+    },
+    {
+      "at": "2026-12-06T13:33:12.390Z",
+      "plan": "869",
+      "text": "decided without the Human: advisor · scope: ask 869-1 (\"Add docs/brain/component-families.md to plan 869's scope so the `OfflineSyncService` (`offline-sync`) line can go under `### http`?\") answered: approved: docs/brain/component-families.md"
+    },
+    {
+      "at": "2026-12-06T13:33:13.848Z",
+      "plan": "859",
+      "text": "ask 859-1 answered by the advisor: approved: docs/brain/component-families.md"
+    },
+    {
+      "at": "2026-12-06T13:33:37.795Z",
+      "plan": "859",
+      "text": "scope of plan 859 extended on orch/pilot-w3 by the answer to 859-1: docs/brain/component-families.md"
+    },
+    {
+      "at": "2026-12-06T13:33:50.340Z",
+      "plan": "859",
+      "text": "scope of plan 859 extended on main too: docs/brain/component-families.md"
+    },
+    {
+      "at": "2026-12-06T13:37:14.037Z",
+      "plan": "859",
+      "text": "resumed from park/pilot-w3-859: round 0, tier build, after: asking 859-1: ESCALATE scope: ESCALATE: scope docs/brain/component-families.md — kit-checks.mjs exits fail with 4 reuse-registry-missing-piece findings: DailyPr"
+    },
+    {
+      "at": "2026-12-06T13:37:28.818Z",
+      "plan": "859",
+      "text": "the folder foodVibe1.0-orch-pilot-w3-859 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-06T14:11:11.645Z",
+      "plan": "859",
+      "text": "builder left undone (round 0): [ui] 859-1: written, not run (e2e/ui/859-1.spec.ts); pnpm run test:server was not run in this resume; the previous attempt ran the daily-prep, collections and related suites (284 passed) because the full run did not finish in 20 minutes"
+    },
+    {
+      "at": "2026-12-06T14:11:18.494Z",
+      "plan": "859",
+      "text": "[ui] Signed in as the QA owner (`signInQa`) with the day request answered by a mock of the exact URL `/api/v1/daily-prep`, open `/daily-prep`: the text «דף ההכנ: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-06T15:12:55.374Z",
+      "plan": "859",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w3 --plan plans/859-daily-prep-sheet-by-station.plan.md failed first; runs after the fix: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm"
+    },
+    {
+      "at": "2026-12-06T15:12:55.620Z",
+      "plan": "859",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w3 --plan plans/859-daily-prep-sheet-by-station.plan.md failed first; runs after the fix: pnpm run build"
+    },
+    {
+      "at": "2026-12-06T15:12:55.864Z",
+      "plan": "859",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w3 --plan plans/859-daily-prep-sheet-by-station.plan.md failed first; runs after the fix: pnpm run lint"
+    },
+    {
+      "at": "2026-12-06T15:12:56.111Z",
+      "plan": "859",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w3 --plan plans/859-daily-prep-sheet-by-station.plan.md failed first; runs after the fix: pnpm run test:ci"
+    },
+    {
+      "at": "2026-12-06T15:12:56.465Z",
+      "plan": "859",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w3 --plan plans/859-daily-prep-sheet-by-station.plan.md failed first; runs after the fix: pnpm run lint:icons"
+    },
+    {
+      "at": "2026-12-06T15:12:56.929Z",
+      "plan": "859",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w3 --plan plans/859-daily-prep-sheet-by-station.plan.md failed first; runs after the fix: pnpm run lint:no-native-select"
+    },
+    {
+      "at": "2026-12-06T15:12:57.868Z",
+      "plan": "859",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w3 --plan plans/859-daily-prep-sheet-by-station.plan.md failed first; runs after the fix: pnpm run test:server"
+    },
+    {
+      "at": "2026-12-06T15:12:58.726Z",
+      "plan": "859",
+      "text": "node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w3 --plan plans/859-daily-prep-sheet-by-station.plan.md failed before the slow checks: back to the builder (a bounce, not counted in maxFixRounds); the next gate runs every check"
+    },
+    {
+      "at": "2026-12-06T15:19:00.989Z",
+      "plan": "859",
+      "text": "builder left undone (round 1): kit-checks still reports reuse-copy.tooltip 202→203 and style-duplicate-class 112→114. Neither comes from a file this plan changed. Most likely the debt baseline on orch/pilot-w3 is behind other plans' merges.; The rest of the CHECKS list was not rerun after the fix (build, lint, test:ci, test:serve"
+    },
+    {
+      "at": "2026-12-06T15:19:13.798Z",
+      "plan": "859",
+      "text": "escalated to a fresh judgment-tier builder (round 2): builder blocked: kit-checks.mjs exits 1 with 2 debt kinds raised (tooltip, style-duplicate-class) from files outside plan 859's diff; I cannot clear them within this plan's scope."
+    },
+    {
+      "at": "2026-12-06T16:21:44.640Z",
+      "plan": "859",
+      "text": "builder left undone (round 2): kit-checks gate: blocked by the tooltip debt already on the run branch (needs _shared/debt-baseline.json, outside scope); [ui] open /daily-prep shows «דף ההכנה היומי»: written, not run"
+    },
+    {
+      "at": "2026-12-06T16:23:38.778Z",
+      "plan": "859",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-06T16:23:39.616Z",
+      "plan": "859",
+      "text": "ask 859-2 (scope, the Human or the advisor answers): kit-checks fails on a tooltip debt (202 → 203) that is already on the run branch, in files outside plan 859. May this plan raise reuse-copy.tooltip in _shared/debt-baseline.json to the run branch's current count?"
+    },
+    {
+      "at": "2026-12-06T16:23:40.280Z",
+      "plan": "859",
+      "text": "decided without the Human: advisor · scope: ask 859-2 (\"kit-checks fails on a tooltip debt (202 → 203) that is already on the run branch, in files outside plan 859. May this plan raise reuse-copy.tooltip in _shared/d\") answered: approved: _shared/debt-baseline.json"
+    },
+    {
+      "at": "2026-12-06T16:23:41.355Z",
+      "plan": "857",
+      "text": "ask 857-1 answered by the advisor: approved: _shared/debt-baseline.json"
+    },
+    {
+      "at": "2026-12-06T16:24:02.895Z",
+      "plan": "857",
+      "text": "scope of plan 857 extended on orch/pilot-w3 by the answer to 857-1: _shared/debt-baseline.json"
+    },
+    {
+      "at": "2026-12-06T16:24:13.359Z",
+      "plan": "857",
+      "text": "scope of plan 857 extended on main too: _shared/debt-baseline.json"
+    },
+    {
+      "at": "2026-12-06T16:26:12.960Z",
+      "plan": "857",
+      "text": "resumed from park/pilot-w3-857: round 0, tier build, after: asking 857-1: ESCALATE scope: ESCALATE: scope kit-checks reuse-copy.tooltip 202 → 203 comes from baseline drift already on origin/orch/pilot-w3 (product-import"
+    },
+    {
+      "at": "2026-12-06T16:26:22.812Z",
+      "plan": "857",
+      "text": "the folder foodVibe1.0-orch-pilot-w3-857 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-06T16:43:30.933Z",
+      "plan": "857",
+      "text": "builder left undone (round 0): [ui] items: written, not run; The scope-check (kit copy) --diff check from CHECKS was not run; kit-checks.mjs --base was run instead and passed."
+    },
+    {
+      "at": "2026-12-06T17:15:35.834Z",
+      "plan": "857",
+      "text": "GATE: pnpm run test:ci failed (exit 1); run once more alone under the heavy lock: exit 0 (pass)"
+    },
+    {
+      "at": "2026-12-06T17:21:35.163Z",
+      "plan": "869",
+      "text": "ask 869-1 answered by the advisor: approved: docs/brain/component-families.md"
+    },
+    {
+      "at": "2026-12-06T17:22:10.982Z",
+      "plan": "869",
+      "text": "scope of plan 869 extended on orch/pilot-w3 by the answer to 869-1: docs/brain/component-families.md"
+    },
+    {
+      "at": "2026-12-06T17:22:32.207Z",
+      "plan": "869",
+      "text": "scope of plan 869 extended on main too: docs/brain/component-families.md"
+    },
+    {
+      "at": "2026-12-06T17:26:16.253Z",
+      "plan": "869",
+      "text": "resumed from park/pilot-w3-869: round 0, tier build, after: asking 869-1: ESCALATE scope: ESCALATE: scope kit-checks.mjs reports reuse-registry-missing-piece: docs/brain/component-families.md needs a line under `### http"
+    },
+    {
+      "at": "2026-12-06T17:26:34.461Z",
+      "plan": "869",
+      "text": "the folder foodVibe1.0-orch-pilot-w3-869 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-06T17:28:39.074Z",
+      "plan": "869",
+      "text": "builder left undone (round 0): 869-1: written, not run (e2e/ui/869-1.spec.ts); pnpm run build, lint, test:ci and test:server were not rerun after the docs-only change. test:server was left to the gate by the earlier attempt because it exceeded 10 minutes here."
+    },
+    {
+      "at": "2026-12-06T17:28:48.281Z",
+      "plan": "869",
+      "text": "[ui] Signed in as the QA owner (`signInQa`), open `/prep-sheets` with a saved sheet, set the browser context offline, tick one line: the text «עוד לא נשלח» show: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-06T18:10:05.986Z",
+      "plan": "869",
+      "text": "builder left undone (round 1): The [ui] item 869-1: written, not run; Not rerun: the kit-manifest-check, kit-checks, ci-scope-check, log-query and scope-check --diff entries of CHECKS. Of these, kit-checks and log-query were last reported clean in the earlier round (kit-checks 0 findings after the families line)."
+    },
+    {
+      "at": "2026-12-06T18:10:50.320Z",
+      "plan": "869",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w3 --plan plans/869-weak-connection-prep-and-count.plan.md failed first; runs after the fix: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm"
+    },
+    {
+      "at": "2026-12-06T18:10:50.782Z",
+      "plan": "869",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w3 --plan plans/869-weak-connection-prep-and-count.plan.md failed first; runs after the fix: pnpm run build"
+    },
+    {
+      "at": "2026-12-06T18:10:51.390Z",
+      "plan": "869",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w3 --plan plans/869-weak-connection-prep-and-count.plan.md failed first; runs after the fix: pnpm run lint"
+    },
+    {
+      "at": "2026-12-06T18:10:51.736Z",
+      "plan": "869",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w3 --plan plans/869-weak-connection-prep-and-count.plan.md failed first; runs after the fix: pnpm run test:ci"
+    },
+    {
+      "at": "2026-12-06T18:10:52.100Z",
+      "plan": "869",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w3 --plan plans/869-weak-connection-prep-and-count.plan.md failed first; runs after the fix: pnpm run lint:icons"
+    },
+    {
+      "at": "2026-12-06T18:10:52.463Z",
+      "plan": "869",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w3 --plan plans/869-weak-connection-prep-and-count.plan.md failed first; runs after the fix: pnpm run lint:no-native-select"
+    },
+    {
+      "at": "2026-12-06T18:10:52.847Z",
+      "plan": "869",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w3 --plan plans/869-weak-connection-prep-and-count.plan.md failed first; runs after the fix: pnpm run test:server"
+    },
+    {
+      "at": "2026-12-06T18:10:53.559Z",
+      "plan": "869",
+      "text": "node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w3 --plan plans/869-weak-connection-prep-and-count.plan.md failed before the slow checks: back to the builder (a bounce, not counted in maxFixRounds); the next gate runs every check"
+    },
+    {
+      "at": "2026-12-06T18:53:23.268Z",
+      "plan": "859",
+      "text": "ask 859-2 answered by the advisor: approved: _shared/debt-baseline.json"
+    },
+    {
+      "at": "2026-12-06T18:53:42.498Z",
+      "plan": "859",
+      "text": "scope of plan 859 extended on orch/pilot-w3 by the answer to 859-2: _shared/debt-baseline.json"
+    },
+    {
+      "at": "2026-12-06T18:53:54.857Z",
+      "plan": "859",
+      "text": "scope of plan 859 extended on main too: _shared/debt-baseline.json"
+    },
+    {
+      "at": "2026-12-06T18:56:08.076Z",
+      "plan": "859",
+      "text": "resumed from park/pilot-w3-859: round 2, tier judgment, after: asking 859-2: replan needed: ESCALATE: scope — `node kit-checks.mjs --base origin/orch/pilot-w3 --plan plans/859-…` -> exit 1, `KIT_DEBT: reuse-copy.tooltip 202"
+    },
+    {
+      "at": "2026-12-06T18:56:08.230Z",
+      "plan": "859",
+      "text": "starts on the judgment tier: resumed on the tier the stopped attempt ran on"
+    },
+    {
+      "at": "2026-12-06T18:56:14.822Z",
+      "plan": "859",
+      "text": "the folder foodVibe1.0-orch-pilot-w3-859 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-06T19:15:55.982Z",
+      "plan": "859",
+      "text": "builder left undone (round 2): [ui] open /daily-prep and see «דף ההכנה היומי» (e2e/ui/859-1.spec.ts): written, not run"
+    },
+    {
+      "at": "2026-12-06T19:15:59.092Z",
+      "plan": "859",
+      "text": "[ui] Signed in as the QA owner (`signInQa`) with the day request answered by a mock of the exact URL `/api/v1/daily-prep`, open `/daily-prep`: the text «דף ההכנ: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-06T19:36:05.021Z",
+      "plan": "861",
+      "text": "decided without the Human: plan file copied: plans/861-stock-ledger-and-stock-up-on-receiving.plan.md was on main but not on orch/pilot-w3: the run copied it there (one commit) instead of asking"
+    },
+    {
+      "at": "2026-12-06T19:37:19.188Z",
+      "plan": "861",
+      "text": "the folder foodVibe1.0-orch-pilot-w3-861 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-06T20:15:34.286Z",
+      "plan": "861",
+      "text": "builder left undone (round 0): [human] cards: receive goods and watch the stock; damaged unit does not count; a new count replaces the ledger"
+    },
+    {
+      "at": "2026-12-06T21:48:42.692Z",
+      "plan": "864",
+      "text": "decided without the Human: plan file copied: plans/864-daily-sales-and-pos-file-import.plan.md was on main but not on orch/pilot-w3: the run copied it there (one commit) instead of asking"
+    },
+    {
+      "at": "2026-12-06T21:50:59.241Z",
+      "plan": "864",
+      "text": "the folder foodVibe1.0-orch-pilot-w3-864 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-06T22:43:06.346Z",
+      "plan": "864",
+      "text": "builder left undone (round 0): Registry lines in docs/brain/component-families.md (needs approval, see blocker); [human] cards (real POS file, second file, month fill, empty and error states, dropdowns, tooltips, focus, loader): not run, for the Human; `node scripts/log-query.mjs --since=plan-start --level=error` printed `SKIP: n"
+    },
+    {
+      "at": "2026-12-06T22:44:55.857Z",
+      "plan": "864",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-06T22:44:56.321Z",
+      "plan": "864",
+      "text": "ask 864-1 (scope, the Human or the advisor answers): May the builder add four registry lines for plan 864 to docs/brain/component-families.md (outside the plan's Read-Write Scope)?"
+    },
+    {
+      "at": "2026-12-06T22:44:56.987Z",
+      "plan": "864",
+      "text": "decided without the Human: advisor · scope: ask 864-1 (\"May the builder add four registry lines for plan 864 to docs/brain/component-families.md (outside the plan's Read-Write Scope)?\") answered: approved: docs/brain/component-families.md"
+    },
+    {
+      "at": "2026-12-06T22:44:57.811Z",
+      "plan": "864",
+      "text": "ask 864-1 answered by the advisor: approved: docs/brain/component-families.md"
+    },
+    {
+      "at": "2026-12-06T22:45:13.099Z",
+      "plan": "864",
+      "text": "scope of plan 864 extended on orch/pilot-w3 by the answer to 864-1: docs/brain/component-families.md"
+    },
+    {
+      "at": "2026-12-06T22:45:22.270Z",
+      "plan": "864",
+      "text": "scope of plan 864 extended on main too: docs/brain/component-families.md"
+    },
+    {
+      "at": "2026-12-06T22:47:13.702Z",
+      "plan": "864",
+      "text": "resumed from park/pilot-w3-864: round 0, tier build, after: asking 864-1: ESCALATE scope: ESCALATE: scope docs/brain/component-families.md — `node kit-checks.mjs --base origin/orch/pilot-w3 --plan plans/864-…` still fail"
+    },
+    {
+      "at": "2026-12-06T22:47:23.915Z",
+      "plan": "864",
+      "text": "the folder foodVibe1.0-orch-pilot-w3-864 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-06T23:10:54.888Z",
+      "plan": "864",
+      "text": "builder left undone (round 0): Full `pnpm run test:server` was killed at the 10-minute background limit with no result.; `pnpm run test:ci` was not run in this session. The earlier builder's focused ng test run passed 58.; `node scripts/log-query.mjs --since=plan-start --level=error` was not run.; The [human] cards need a real PO"
+    },
+    {
+      "at": "2026-12-07T00:10:55.890Z",
+      "plan": "864",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w3 --plan plans/864-daily-sales-and-pos-file-import.plan.md failed first; runs after the fix: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm"
+    },
+    {
+      "at": "2026-12-07T00:10:56.245Z",
+      "plan": "864",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w3 --plan plans/864-daily-sales-and-pos-file-import.plan.md failed first; runs after the fix: pnpm run build"
+    },
+    {
+      "at": "2026-12-07T00:10:56.596Z",
+      "plan": "864",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w3 --plan plans/864-daily-sales-and-pos-file-import.plan.md failed first; runs after the fix: pnpm run lint"
+    },
+    {
+      "at": "2026-12-07T00:10:57.078Z",
+      "plan": "864",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w3 --plan plans/864-daily-sales-and-pos-file-import.plan.md failed first; runs after the fix: pnpm run test:ci"
+    },
+    {
+      "at": "2026-12-07T00:10:57.348Z",
+      "plan": "864",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w3 --plan plans/864-daily-sales-and-pos-file-import.plan.md failed first; runs after the fix: pnpm run lint:icons"
+    },
+    {
+      "at": "2026-12-07T00:10:57.616Z",
+      "plan": "864",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w3 --plan plans/864-daily-sales-and-pos-file-import.plan.md failed first; runs after the fix: pnpm run lint:no-native-select"
+    },
+    {
+      "at": "2026-12-07T00:10:57.907Z",
+      "plan": "864",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w3 --plan plans/864-daily-sales-and-pos-file-import.plan.md failed first; runs after the fix: pnpm run test:server"
+    },
+    {
+      "at": "2026-12-07T00:10:58.557Z",
+      "plan": "864",
+      "text": "node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w3 --plan plans/864-daily-sales-and-pos-file-import.plan.md failed before the slow checks: back to the builder (a bounce, not counted in maxFixRounds); the next gate runs every check"
+    },
+    {
+      "at": "2026-12-07T00:58:54.185Z",
+      "text": "FINAL: same tree as plan 864's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch"
+    },
+    {
+      "at": "2026-12-07T00:58:55.780Z",
+      "text": "make this a default? the strip shows no explanation text on the page, only the tooltip on the count (as the plan's defaults say) — reverse: add a visible line under the strip (trigger: screen) — reply: default yes run-screen"
+    },
+    {
+      "at": "2026-12-07T00:58:55.955Z",
+      "text": "make this a default? added dictionary key daily_prep_carried_hint, a tooltip on the carried marker (Defaults: hints-in-tooltips) — reverse: remove the key and the tooltip (trigger: destructive-action) — reply: default yes run-destructive-action"
+    },
+    {
+      "at": "2026-12-07T00:58:56.136Z",
+      "text": "make this a default? a carried-over line that is not on the new par list keeps its old shelf amount (onHand) along with its par, batch and make, so its make still matches the formula — reverse: drop onHand from the copied (trigger: list) — reply: default yes run-list"
     }
   ],
-  "attempts": 3,
+  "attempts": 4,
   "phase": "finished",
-  "freeDiskGb": 9.7,
-  "updatedAt": "2026-12-06T07:01:11.809Z",
+  "freeDiskGb": 4.6,
+  "updatedAt": "2026-12-07T00:58:59.583Z",
   "selfDecided": [
     {
       "plan": "858",
@@ -1039,7 +2716,8 @@
       "what": "plans/858-par-levels-with-recipe-batch-and-shelf-life.plan.md was on main but not on orch/pilot-w3: the run copied it there (one commit) instead of asking",
       "why": "the plan was saved after the run branch was cut",
       "undo": "nothing to undo: the same file as on main",
-      "at": "2026-12-05T08:46:55.464Z"
+      "at": "2026-12-05T08:46:55.464Z",
+      "id": "S1"
     },
     {
       "plan": "858",
@@ -1047,7 +2725,8 @@
       "what": "ask 858-1 (\"May plan 858 add one line under ### helpers and one under ### list-page in docs/brain/component-families.md?\") answered: approved: docs/brain/component-families.md",
       "why": "scope: 1 path(s) inside the repo, none sensitive (1 of 5 for this plan)",
       "undo": "before merge it: on the run branch, git checkout origin/main -- docs/brain/component-families.md (drops the plan's change to that file), commit, push",
-      "at": "2026-12-05T09:20:45.600Z"
+      "at": "2026-12-05T09:20:45.600Z",
+      "id": "S2"
     },
     {
       "plan": "866",
@@ -1055,7 +2734,8 @@
       "what": "plans/866-delivery-commission-in-dish-profit.plan.md was on main but not on orch/pilot-w3: the run copied it there (one commit) instead of asking",
       "why": "the plan was saved after the run branch was cut",
       "undo": "nothing to undo: the same file as on main",
-      "at": "2026-12-05T09:21:02.419Z"
+      "at": "2026-12-05T09:21:02.419Z",
+      "id": "S3"
     },
     {
       "plan": "865",
@@ -1063,7 +2743,8 @@
       "what": "plans/865-accounting-export-journal-entries.plan.md was on main but not on orch/pilot-w3: the run copied it there (one commit) instead of asking",
       "why": "the plan was saved after the run branch was cut",
       "undo": "nothing to undo: the same file as on main",
-      "at": "2026-12-05T14:41:18.856Z"
+      "at": "2026-12-05T14:41:18.856Z",
+      "id": "S4"
     },
     {
       "plan": "868",
@@ -1071,7 +2752,8 @@
       "what": "plans/868-period-close-and-pl-from-data.plan.md was on main but not on orch/pilot-w3: the run copied it there (one commit) instead of asking",
       "why": "the plan was saved after the run branch was cut",
       "undo": "nothing to undo: the same file as on main",
-      "at": "2026-12-05T15:31:45.934Z"
+      "at": "2026-12-05T15:31:45.934Z",
+      "id": "S5"
     },
     {
       "plan": "868",
@@ -1079,7 +2761,8 @@
       "what": "ask 868-1 (\"May the builder add the three registry lines to docs/brain/component-families.md (one under ### month-figures for month-close-bar, two under ### helpers for bui\") answered: approved: docs/brain/component-families.md",
       "why": "scope: 1 path(s) inside the repo, none sensitive (1 of 5 for this plan)",
       "undo": "before merge it: on the run branch, git checkout origin/main -- docs/brain/component-families.md (drops the plan's change to that file), commit, push",
-      "at": "2026-12-05T16:02:06.335Z"
+      "at": "2026-12-05T16:02:06.335Z",
+      "id": "S6"
     },
     {
       "plan": "875",
@@ -1087,7 +2770,8 @@
       "what": "plans/875-reset-needs-a-new-password-and-local-quote-link.plan.md was on main but not on orch/pilot-w3: the run copied it there (one commit) instead of asking",
       "why": "the plan was saved after the run branch was cut",
       "undo": "nothing to undo: the same file as on main",
-      "at": "2026-12-06T05:53:47.494Z"
+      "at": "2026-12-06T05:53:47.494Z",
+      "id": "S7"
     },
     {
       "plan": "875",
@@ -1095,7 +2779,80 @@
       "what": "src/app/core/services/password-reset.service.spec.ts: 3 → 2 checks",
       "why": "an existing test the plan changed now checks less; it may be right (an old check removed on purpose) or a test bent to pass",
       "undo": "read the diff: git diff c4cf5c9a^1 c4cf5c9a -- src/app/core/services/password-reset.service.spec.ts",
-      "at": "2026-12-06T06:58:15.699Z"
+      "at": "2026-12-06T06:58:15.699Z",
+      "id": "S8"
+    },
+    {
+      "plan": "859",
+      "kind": "plan file copied",
+      "what": "plans/859-daily-prep-sheet-by-station.plan.md was on main but not on orch/pilot-w3: the run copied it there (one commit) instead of asking",
+      "why": "the plan was saved after the run branch was cut",
+      "undo": "nothing to undo: the same file as on main",
+      "at": "2026-12-06T11:27:31.460Z",
+      "id": "S9"
+    },
+    {
+      "plan": "859",
+      "kind": "advisor · scope",
+      "what": "ask 859-1 (\"May this plan write the registry lines for DailyPrepService, daily-prep-lines.util.ts and the daily-prep page (and its dp-* classes) into docs/brain/component-f\") answered: approved: docs/brain/component-families.md",
+      "why": "scope: 1 path(s) inside the repo, none sensitive (1 of 5 for this plan)",
+      "undo": "before merge it: on the run branch, git checkout origin/main -- docs/brain/component-families.md (drops the plan's change to that file), commit, push",
+      "at": "2026-12-06T12:28:53.761Z",
+      "id": "S10"
+    },
+    {
+      "plan": "857",
+      "kind": "advisor · scope",
+      "what": "ask 857-1 (\"Plan 857 adds no new tooltip copy, and the reuse-copy.tooltip count (203 vs baseline 202) was already 203 on the run branch; may I raise _shared/debt-baseline.j\") answered: approved: _shared/debt-baseline.json",
+      "why": "scope: 1 path(s) inside the repo, none sensitive (1 of 5 for this plan)",
+      "undo": "before merge it: on the run branch, git checkout origin/main -- _shared/debt-baseline.json (drops the plan's change to that file), commit, push",
+      "at": "2026-12-06T12:36:57.731Z",
+      "id": "S11"
+    },
+    {
+      "plan": "869",
+      "kind": "advisor · scope",
+      "what": "ask 869-1 (\"Add docs/brain/component-families.md to plan 869's scope so the `OfflineSyncService` (`offline-sync`) line can go under `### http`?\") answered: approved: docs/brain/component-families.md",
+      "why": "scope: 1 path(s) inside the repo, none sensitive (1 of 5 for this plan)",
+      "undo": "before merge it: on the run branch, git checkout origin/main -- docs/brain/component-families.md (drops the plan's change to that file), commit, push",
+      "at": "2026-12-06T13:33:11.889Z",
+      "id": "S12"
+    },
+    {
+      "plan": "859",
+      "kind": "advisor · scope",
+      "what": "ask 859-2 (\"kit-checks fails on a tooltip debt (202 → 203) that is already on the run branch, in files outside plan 859. May this plan raise reuse-copy.tooltip in _shared/d\") answered: approved: _shared/debt-baseline.json",
+      "why": "scope: 1 path(s) inside the repo, none sensitive (2 of 5 for this plan)",
+      "undo": "before merge it: on the run branch, git checkout origin/main -- _shared/debt-baseline.json (drops the plan's change to that file), commit, push",
+      "at": "2026-12-06T16:23:39.959Z",
+      "id": "S13"
+    },
+    {
+      "plan": "861",
+      "kind": "plan file copied",
+      "what": "plans/861-stock-ledger-and-stock-up-on-receiving.plan.md was on main but not on orch/pilot-w3: the run copied it there (one commit) instead of asking",
+      "why": "the plan was saved after the run branch was cut",
+      "undo": "nothing to undo: the same file as on main",
+      "at": "2026-12-06T19:36:04.884Z",
+      "id": "S14"
+    },
+    {
+      "plan": "864",
+      "kind": "plan file copied",
+      "what": "plans/864-daily-sales-and-pos-file-import.plan.md was on main but not on orch/pilot-w3: the run copied it there (one commit) instead of asking",
+      "why": "the plan was saved after the run branch was cut",
+      "undo": "nothing to undo: the same file as on main",
+      "at": "2026-12-06T21:48:42.468Z",
+      "id": "S15"
+    },
+    {
+      "plan": "864",
+      "kind": "advisor · scope",
+      "what": "ask 864-1 (\"May the builder add four registry lines for plan 864 to docs/brain/component-families.md (outside the plan's Read-Write Scope)?\") answered: approved: docs/brain/component-families.md",
+      "why": "scope: 1 path(s) inside the repo, none sensitive (1 of 5 for this plan)",
+      "undo": "before merge it: on the run branch, git checkout origin/main -- docs/brain/component-families.md (drops the plan's change to that file), commit, push",
+      "at": "2026-12-06T22:44:56.732Z",
+      "id": "S16"
     }
   ],
   "stops": [
@@ -1378,13 +3135,663 @@
       "confidence": null,
       "rec": "",
       "why": ""
+    },
+    {
+      "id": "D22",
+      "plan": "857",
+      "type": "behaviour",
+      "text": "behaviour: the strip shows no explanation text on the page, only the tooltip on the count (as the plan's defaults say) — reverse: add a visible line under the strip",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D23",
+      "plan": "857",
+      "type": "behaviour",
+      "text": "behaviour: the receipt popup's delivery date is the receipt's receivedAt, as a UTC calendar date — reverse: format it in local time",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D24",
+      "plan": "857",
+      "type": "behaviour",
+      "text": "behaviour: the business name in the message comes from BusinessService only; there is no user-name fallback — reverse: add the UserService fallback as supplier-orders does",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D25",
+      "plan": "857",
+      "type": "seen",
+      "text": "seen: the SupplierPickerComponent spec 'opens right at its button: the list edge is within 12 px' failed once in a full test:ci run under load and passed alone and in the later full run (src/app/shared/supplier-picker/supplier-picker.component.spec.ts)",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D26",
+      "plan": "857",
+      "type": "seen",
+      "text": "seen: kit-checks reuse-copy.tooltip debt is 202 -> 203 and lists prep-sheets, pricing-meter, monthly-plan and business-settings-tab html as new, none of them in this plan's diff",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D27",
+      "plan": "857",
+      "type": "seen",
+      "text": "seen: scope-check --diff=origin/orch/pilot-w3 lists .claude/ and loader files as out of scope. They come from the run branch moving ahead of my base (it warns 'multiple merge bases'), not from my commits.",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D28",
+      "plan": "859",
+      "type": "behaviour",
+      "text": "behaviour: a line carried over twice keeps its first carriedFrom date — reverse: set carriedFrom to the previous sheet date always",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D29",
+      "plan": "859",
+      "type": "behaviour",
+      "text": "behaviour: a shelf amount is kept on refresh even when the par changed, and make is recomputed from it — reverse: drop onHand in mergeLines when make changes",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D30",
+      "plan": "859",
+      "type": "behaviour",
+      "text": "behaviour: added dictionary key daily_prep_carried_hint, a tooltip on the carried marker (Defaults: hints-in-tooltips) — reverse: remove the key and the tooltip",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D31",
+      "plan": "859",
+      "type": "seen",
+      "text": "seen: scripts/ci-scope-check.mjs --checkout-branch skips with 'branch is not feat/NNN-*' when run in this worktree",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D32",
+      "plan": "857",
+      "type": "behaviour",
+      "text": "behaviour: removed the hover hint on the product-import credit strip (I had added it in this plan) — reverse: re-add [appTooltip]=\"'credit_request_strip_hint' | translatePipe\" and the dictionary key",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D33",
+      "plan": "857",
+      "type": "seen",
+      "text": "seen: _shared/debt-baseline.json:256 — reuse-copy.tooltip baseline 202 is below the run branch's real count of 203. Per-file drift: product-import 16 vs 15, prep-sheets 1 vs 0, pricing-meter 5 vs 0, monthly-plan 8 vs 7, business-settings-tab 2 vs 1, team-tab 1 vs 2.",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D34",
+      "plan": "869",
+      "type": "behaviour",
+      "text": "behaviour: queued prep ticks are sent after reconnection with the time they were ticked, within the last 7 days — reverse: drop `at` from the flusher body in prep-sheet.service.ts",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D35",
+      "plan": "869",
+      "type": "behaviour",
+      "text": "behaviour: unsent entries stay on the phone after sign-out under the user's own id — reverse: clear `fv_offline_<id>` on sign-out",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D36",
+      "plan": "869",
+      "type": "behaviour",
+      "text": "behaviour: the stock count's «סיום ספירה» waits for the send — reverse: remove the `unsent_()` line in `finalizeWhy_`",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D37",
+      "plan": "869",
+      "type": "behaviour",
+      "text": "behaviour: the «שליחה עכשיו» bar shows only while something is queued, so its «אין שינויים ממתינים» reason cannot normally be seen — reverse: show the bar always",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D38",
+      "plan": "869",
+      "type": "behaviour",
+      "text": "behaviour: a stored stock draft is dropped at load if its draft id differs from the server draft's — reverse: relax the id check in `restoreUnsent_`",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D39",
+      "plan": "869",
+      "type": "seen",
+      "text": "seen: KIT_DEBT reuse-copy.tooltip 202 -> 204 is raised by six files (product-import, prep-sheets, pricing-meter, monthly-plan, business-settings-tab and prep-day.page.html). Only prep-day.page.html is this plan's, so the baseline looks stale on the run branch",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D40",
+      "plan": "869",
+      "type": "seen",
+      "text": "seen: shared/schemas/entities/prep-sheet.schema.ts:111 — prepSheetTickInputSchema is outside the plan scope, so `at` is split off the body in the route instead of added to that schema",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D41",
+      "plan": "859",
+      "type": "seen",
+      "text": "seen: src/app/core/utils/booking-ics.util.spec.ts (the 'bookingIcs (plan 670) builds a calendar text with the title, the local start and the length' test) failed once in test:ci; it may depend on the machine's time zone or the current date; the earlier run of this plan passed all 4703",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D42",
+      "plan": "859",
+      "type": "seen",
+      "text": "seen: kit-checks raises debt reuse-copy.tooltip 202 → 203 and style-duplicate-class 112 → 114; the files it names are prep-day.page.scss (plan 848), prep-sheets.component.html, monthly-plan.page.html and others, none in this plan",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D43",
+      "plan": "859",
+      "type": "seen",
+      "text": "seen: server/test/inbound.test.js:417 — the plan 719 case \"(i) two guest messages … still run one turn\" got 2 turns instead of 1 in the full run under load (flaky). It passes alone.",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D44",
+      "plan": "859",
+      "type": "seen",
+      "text": "seen: server/test/menu-design-from-image.test.js:176 — the NO_IMAGE test saw extra `menu_design_background` rows (accepted, undefined) in the full run (cross-test leakage). It passes alone.",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D45",
+      "plan": "859",
+      "type": "seen",
+      "text": "seen: reuse-copy.tooltip 202→203 and style-duplicate-class 112→114 trace to files outside this plan (src/app/pages/prep-day/prep-day.page.scss, src/app/pages/monthly-plan/monthly-plan.page.html and the other files listed in the finding). I left them alone. Reverse: refresh docs/project/debt-baseline.json on the run branch.",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D46",
+      "plan": "859",
+      "type": "behaviour",
+      "text": "behaviour: a carried-over line that is not on the new par list keeps its old shelf amount (onHand) along with its par, batch and make, so its make still matches the formula — reverse: drop onHand from the copied line in carryOver() in server/routes/daily-prep.js",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D47",
+      "plan": "859",
+      "type": "behaviour",
+      "text": "behaviour: on a refresh, a kept line keeps its carriedFrom mark even when its make changed; only the tick depends on make — reverse: delete carriedFrom in the changed branch of mergeLines()",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D48",
+      "plan": "859",
+      "type": "behaviour",
+      "text": "behaviour: a shelf amount that is negative, not a number, or over 1,000,000 is not saved; the field goes back to its old value with no message — reverse: call onSetErrorMsg in saveOnHand() in daily-prep.page.ts",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D49",
+      "plan": "859",
+      "type": "behaviour",
+      "text": "behaviour: the carried marker's tooltip shows the date of the sheet it came from; the changed marker's tooltip shows the refresh hint — reverse: remove [appTooltip] from dp-carried / dp-changed in daily-prep.page.html",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D50",
+      "plan": "859",
+      "type": "seen",
+      "text": "seen: docs/brain/inventory.md was stale on the run branch (kit-checks inventory-stale at base d016c3b); regenerated here with node scripts/inventory.mjs",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D51",
+      "plan": "857",
+      "type": "seen",
+      "text": "seen: src/app/core/services/recipe-export.service.spec.ts (plan 471 'table sheets' test) times out at the 5000ms default when the machine is loaded; it passes when run alone",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D52",
+      "plan": "869",
+      "type": "behaviour",
+      "text": "behaviour: queued prep ticks are sent after reconnection with the time they were ticked, limited to the last 7 days — reverse: drop the `at` field from the flusher payload",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D53",
+      "plan": "869",
+      "type": "behaviour",
+      "text": "behaviour: unsent entries stay on the phone after sign-out, under the user's own id — reverse: clear the entries on sign-out",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D54",
+      "plan": "869",
+      "type": "behaviour",
+      "text": "behaviour: «סיום ספירה» is disabled while a stock-count entry is unsent — reverse: remove the disabled condition in stock-count.component.html",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D55",
+      "plan": "869",
+      "type": "seen",
+      "text": "seen: KIT_DEBT reuse-copy.tooltip 203 -> 204 lists 6 files, 5 of them outside this plan (e.g. src/app/pages/monthly-plan/monthly-plan.page.html); only prep-day.page.html is this plan's and it uses the shared [appTooltip]",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D56",
+      "plan": "869",
+      "type": "behaviour",
+      "text": "behaviour: send-now is no longer natively disabled while a send runs; the sending_() guard in sendNow() still ignores a second click — reverse: restore [disabled]=\"sending_()\" (this raises the tooltip debt count by 1)",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D57",
+      "plan": "859",
+      "type": "seen",
+      "text": "seen: C:/coding projects/Cursor/foodVibe1.0/scripts/scope-check.mjs:121 runs git with cwd set to its own repo root. Run by hand from a worktree with --diff=origin/orch/pilot-w3, it diffs the main checkout and reports SCOPE: out for many kit files the plan never touched. The worktree's own scripts/scope-check.mjs gives SCOPE: ok.",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D58",
+      "plan": "861",
+      "type": "behaviour",
+      "text": "behaviour: ADR 0037 was already taken by another ADR (live updates), so I kept the plan's scoped filename 0037-stock-is-the-last-count-plus-movements.md. The number is now duplicated. A new number would have needed a scope extension — reverse: rename the file to 0038 and update the manifest entry",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D59",
+      "plan": "864",
+      "type": "behaviour",
+      "text": "behaviour: a stored alias whose dish was deleted or deactivated counts as unlinked and shows in the link queue again — reverse: also list those names as a separate 'broken link' state",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D60",
+      "plan": "864",
+      "type": "behaviour",
+      "text": "behaviour: a confirmed link stays in the step-3 list, and changing its dish or factor stores the alias again — reverse: lock the row after confirm",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D61",
+      "plan": "864",
+      "type": "behaviour",
+      "text": "behaviour: an unreadable-header file remembers the last chosen column names in sessionStorage (the P1 item) — reverse: delete rememberMapping_ / rememberedMapping_",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D62",
+      "plan": "864",
+      "type": "behaviour",
+      "text": "behaviour: the 'fill from days' button rounds each dish's month total to whole units and lists dishes no longer on the menu in a one-line note — reverse: remove fillNote_",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D63",
+      "plan": "864",
+      "type": "behaviour",
+      "text": "behaviour: the sales page loads the month's imported days on open, and a failed load only hides the fill button and days line — reverse: remove loadImportedDays_",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D64",
+      "plan": "864",
+      "type": "behaviour",
+      "text": "behaviour: I added page-local layout classes `.sales-import*` and declared them in the plan's Reuse Check as rung 2 — reverse: replace them with shared classes if the Planner prefers",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D65",
+      "plan": "864",
+      "type": "behaviour",
+      "text": "behaviour: the server repeats the 'a dish repeats within a day' and 'a date repeats' rules as 400 Validation failed — reverse: drop those two checks",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D66",
+      "plan": "864",
+      "type": "seen",
+      "text": "seen: server/services/business.js:141 lists server-only collections for business deletion and does not name dishSalesDays; admin-business-delete.test.js still passes, but deleting a business may leave its sales days behind",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D67",
+      "plan": "864",
+      "type": "behaviour",
+      "text": "behaviour: sales are stored per day in a new server-only collection `dishSalesDays`, and the month page is filled by a button, not automatically — reverse: feed the month document directly",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D68",
+      "plan": "864",
+      "type": "behaviour",
+      "text": "behaviour: a re-import replaces the dishes listed in the file for that date, so two files for the same day overwrite each other — reverse: add instead of replace",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D69",
+      "plan": "864",
+      "type": "behaviour",
+      "text": "behaviour: a name that equals a dish name is pre-selected but needs one tap on \"אישור\", never linked silently — reverse: auto-link on an exact match",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D70",
+      "plan": "864",
+      "type": "behaviour",
+      "text": "behaviour: dates are read day-first, and an unreadable or future date leaves that line out and flags it — reverse: stop the whole file on the first bad date",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D71",
+      "plan": "864",
+      "type": "behaviour",
+      "text": "behaviour: the server-auth line went under the first '### server-auth' heading (sign-in failure counting, line 187), not the later one (who is calling the server, line 636), because the kit check matches the first heading with that id — reverse: move the line to the later section only if the check is changed to match that one",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
     }
   ],
-  "finishedAt": "2026-12-06T07:01:11.807Z",
+  "finishedAt": "2026-12-07T00:58:59.581Z",
   "finalGate": {
     "ok": true,
     "command": null,
-    "at": "2026-12-06T07:01:11.809Z",
+    "at": "2026-12-07T00:58:59.583Z",
     "attempt": 1,
     "blamed": []
   }
