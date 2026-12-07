@@ -13,7 +13,7 @@ import {
 } from '@angular/core'
 import { HttpErrorResponse } from '@angular/common/http'
 import { FormsModule } from '@angular/forms'
-import { ActivatedRoute, Router } from '@angular/router'
+import { ActivatedRoute, Router, RouterLink } from '@angular/router'
 import { DatePipe } from '@angular/common'
 import { LucideAngularModule } from 'lucide-angular'
 import { COLUMN_CAROUSEL } from 'src/app/shared/column-carousel'
@@ -134,6 +134,7 @@ function todayIso(): string {
   imports: [
     FormsModule,
     DatePipe,
+    RouterLink,
     LucideAngularModule,
     TranslatePipe,
     CounterComponent,

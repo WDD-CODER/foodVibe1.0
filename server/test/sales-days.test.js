@@ -168,6 +168,51 @@ describe('reads', () => {
   })
 })
 
+describe('usage for the stock variance page (plan 867)', () => {
+  beforeEach(async () => {
+    await db('menuDishes').updateOne({ _id: 'd1' }, { $set: { costSource: 'recipe', recipeId: 'r1', priceWithVat: 48 } })
+    await db('menuDishes').updateOne({ _id: 'd2' }, { $set: { costSource: 'product', productId: 'p1', productAmount: 2, productUnit: 'gram', priceWithVat: 12 } })
+    await db('menuDishes').insertOne(dish('d3', 'b1', 'Never sold', { costSource: 'typed', typedCost: 9 }))
+    await imp([
+      { date: '2026-10-30', rows: [{ menuDishId: 'd1', sold: 4, netSales: 80 }, { menuDishId: 'd2', sold: 1, netSales: 12 }] },
+      { date: '2026-11-01', rows: [{ menuDishId: 'd1', sold: 9 }] },
+    ])
+  })
+
+  it('gives staff the sold quantities and the recipe links of the month, and nothing about money', async () => {
+    const res = await get('/usage?month=2026-10', STAFF)
+    expect(res.status).toBe(200)
+    expect(res.body.days).toEqual([{ date: '2026-10-30', rows: [
+      { menuDishId: 'd1', nameSnapshot: 'Shakshuka', sold: 4 },
+      { menuDishId: 'd2', nameSnapshot: 'Burger', sold: 1 },
+    ] }])
+    expect([...res.body.dishes].sort((a, b) => a._id.localeCompare(b._id))).toEqual([
+      { _id: 'd1', costSource: 'recipe', recipeId: 'r1' },
+      { _id: 'd2', costSource: 'product', productId: 'p1', productAmount: 2, productUnit: 'gram' },
+    ])
+    expect(JSON.stringify(res.body)).not.toMatch(/netSales|price|typedCost/i)
+  })
+
+  it('answers the owner and the consultant too', async () => {
+    expect((await get('/usage?month=2026-10')).status).toBe(200)
+    expect((await get('/usage?month=2026-10', CONSULTANT)).status).toBe(200)
+  })
+
+  it('never shows another business\'s days or dishes', async () => {
+    await db('dishSalesDays').insertOne({ _id: 'x2', schemaVersion: 2, businessId: 'b2', createdBy: 'o', createdAt: 1, updatedAt: 1, date: '2026-10-29', month: '2026-10', rows: [{ menuDishId: 'dx', nameSnapshot: 'Other business dish', sold: 3, source: 'import' }] })
+    const res = await get('/usage?month=2026-10', STAFF)
+    expect(res.body.days.map(d => d.date)).toEqual(['2026-10-30'])
+    expect(res.body.dishes.map(d => d._id)).not.toContain('dx')
+  })
+
+  it('refuses no token, an unknown role, a business without the module and a bad month', async () => {
+    expect((await request(app).get(`${URL}/usage?month=2026-10`)).status).toBe(401)
+    expect((await get('/usage?month=2026-10', { userId: 'nr1', name: 'norole', businessId: 'b1', businessRole: 'guest' })).status).toBe(403)
+    expect((await get('/usage?month=2026-10', OWNER_OFF)).status).toBe(403)
+    expect((await get('/usage?month=2026-13', STAFF)).status).toBe(400)
+  })
+})
+
 describe('logs', () => {
   it('no log call of the router carries a dish name or an amount', () => {
     const source = fs.readFileSync(path.join(__dirname, '../routes/sales-days.js'), 'utf8')

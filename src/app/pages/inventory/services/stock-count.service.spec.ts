@@ -51,6 +51,23 @@ describe('StockCountService', () => {
     await p
   })
 
+  it('asks the usage route for one month of sold quantities', async () => {
+    const p = service.loadSalesUsage('2026-06')
+    const req = http.expectOne((r) => r.url.endsWith('/api/v1/sales-days/usage'))
+    expect(req.request.params.get('month')).toBe('2026-06')
+    req.flush({ days: [], dishes: [] })
+    expect(await p).toEqual({ days: [], dishes: [] })
+  })
+
+  it('lists the final counts with a limit', async () => {
+    const p = service.loadFinalCounts()
+    const req = http.expectOne((r) => r.url.endsWith('/api/v1/stock/counts'))
+    expect(req.request.params.get('status')).toBe('final')
+    expect(req.request.params.get('limit')).toBe('30')
+    req.flush([])
+    expect(await p).toEqual([])
+  })
+
   it('reads on-hand', async () => {
     const p = service.loadOnHand()
     http

@@ -1,8 +1,11 @@
 'use strict'
 /**
- * Plan 864: daily dish sales and the POS file import. One document per business and date (`dishSalesDays`). Every route is
- * money: owner and a consultant with a live grant pass, staff are refused (reads too). Module gate `dish_analysis`.
+ * Plan 864: daily dish sales and the POS file import. One document per business and date (`dishSalesDays`). Every route but
+ * `/usage` is money: owner and a consultant with a live grant pass, staff are refused (reads too). Module gate `dish_analysis`.
  *
+ * GET /api/v1/sales-days/usage?month=YYYY-MM -> { days: [{ date, rows: [{ menuDishId, nameSnapshot, sold }] }], dishes }
+ *   Plan 867: open to whoever may count stock (staff too). Sold quantities and each sold dish's recipe or product link,
+ *   so the stock variance page can work out usage. Never a price, a typed cost or sales money.
  * POST /api/v1/sales-days/import  { days: [{ date, rows: [{ menuDishId, sold, netSales? }] }] } -> { saved, unchanged }
  *   At most 31 days and 3,100 lines a request (400 TOO_MANY_ROWS), every dish must be a live dish of the business
  *   (400 UNKNOWN_DISH), dates between 2020-01-01 and today in Asia/Jerusalem, a day in a closed month answers
@@ -37,11 +40,35 @@ const importLimiter = createRateLimiter({
   message: 'Too many imports, please try again later'
 })
 
-router.use(verifyToken, requireModule('dish_analysis'), (req, res, next) => {
-  if (assertCan(req, res, 'editMoney', { type: TYPE })) next()
-})
+router.use(verifyToken, requireModule('dish_analysis'))
 
 const col = name => mongoose.connection.db.collection(name)
+
+const USAGE_LINK_FIELDS = { costSource: 1, recipeId: 1, productId: 1, productAmount: 1, productUnit: 1 }
+
+// Plan 867: registered above the money gate. The rows are built field by field, so a new stored field never leaks.
+router.get('/usage', async (req, res) => {
+  if (!assertCan(req, res, 'create', { type: 'stockCounts' })) return
+  const month = monthOf(req)
+  if (!month) return res.status(400).json({ error: 'INVALID_MONTH' })
+  try {
+    const scope = scopeFilter(req)
+    const stored = await col(TYPE).find({ ...scope, month }).sort({ date: 1 }).limit(31).toArray()
+    const days = stored.map(day => ({
+      date: day.date,
+      rows: (day.rows ?? []).map(r => ({ menuDishId: r.menuDishId, nameSnapshot: r.nameSnapshot, sold: r.sold }))
+    }))
+    const ids = [...new Set(days.flatMap(d => d.rows.map(r => r.menuDishId)))]
+    const dishes = ids.length ? await col('menuDishes').find({ ...scope, _id: { $in: ids }, deletedAt: { $exists: false } }, { projection: USAGE_LINK_FIELDS }).toArray() : []
+    res.json({ days, dishes })
+  } catch (err) {
+    fail(req, res, 'sales_days.usage.failed', err)
+  }
+})
+
+router.use((req, res, next) => {
+  if (assertCan(req, res, 'editMoney', { type: TYPE })) next()
+})
 
 const round2 = n => Math.round(n * 100) / 100
 

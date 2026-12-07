@@ -156,6 +156,13 @@ export const routes: Routes = [
         resolve: { kitchenDataLoaded: kitchenDataEnsureLoadedResolver },
       },
       {
+        // Plan 867: theoretical vs actual stock between two counts (read only).
+        path: 'variance',
+        loadComponent: () => import('./pages/inventory/components/stock-variance/stock-variance.component').then(m => m.StockVarianceComponent),
+        canActivate: [authGuard],
+        resolve: { kitchenDataLoaded: kitchenDataEnsureLoadedResolver },
+      },
+      {
         path: 'equipment/add',
         loadComponent: () => import('./pages/equipment/components/equipment-form/equipment-form.component').then(m => m.EquipmentFormComponent),
         resolve: { equipmentLoaded: equipmentEnsureLoadedResolver },
