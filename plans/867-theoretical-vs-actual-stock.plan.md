@@ -67,6 +67,8 @@ src/app/core/breadcrumbs.md
 src/app/pages/breadcrumbs.md
 docs/brain/inventory.md
 e2e/ui/867-1.spec.ts
+server/routes/sales-days.js
+server/test/sales-days.test.js
 ```
 
 ## Read Scope
