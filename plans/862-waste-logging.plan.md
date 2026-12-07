@@ -107,7 +107,7 @@ append the path to the scope block above and retry.
 
 ## Reuse Check
 
-- `waste.component.ts` (the waste form and report) — family: page-entry-loading — rung: 3 — why: it follows the stock count page next door (item picker `CustomSelectComponent`, amount `CounterComponent`, chips from the shared `c-chip` family, `app-empty-state`, `app-loader`); no existing screen logs waste, so the component is new while every piece in it is reused.
+- `waste.component.ts` (the waste form and report, with its page-local `.wst-panel`, `.wst-tap`, `.wst-save`, `.wst-state`, `.wst-report`, `.wst-reasons` placement classes) — family: page-entry-loading — rung: 3 — why: it follows the stock count page next door (item picker `CustomSelectComponent`, amount `CounterComponent`, chips from the shared `c-chip` family, `app-empty-state`, `app-loader`); no existing screen logs waste, so the component is new while every piece in it is reused.
 - `waste.service.ts` (the browser's one client of the waste routes, and the pure grouping and period functions) — family: entity-data-service — rung: 3 — why: it follows `StockCountService` (one `url_` helper over `API.*`, `firstValueFrom`); the grouping functions sit in the same file because only this page uses them, so no new util file is created.
 The station choices reuse `StationRegistryService`, the unit choices for a product reuse `unitOptionsFor` from `src/app/core/utils/stock-count.util.ts`, and cost reuses `RecipeCostService`. The component's `wst-*` classes live in its `.scss`, so no new `.c-*` class is created.
 

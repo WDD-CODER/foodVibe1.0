@@ -1,14 +1,14 @@
-<div class="wst">
+<div class="c-page c-page--narrow">
   <app-page-header titleKey="waste_title" />
 
-  <section class="c-glass-panel wst-panel" data-testid="waste-form">
-    <h2 class="wst-heading">{{ 'waste_form' | translatePipe }}</h2>
+  <section class="c-glass-panel c-stack wst-panel" data-testid="waste-form">
+    <h2 class="c-card-head__title">{{ 'waste_form' | translatePipe }}</h2>
 
     <div class="c-chip-group" role="group">
       @for (kind of kinds; track kind) {
         <button
           type="button"
-          class="c-chip c-chip--toggle wst-chip"
+          class="c-chip c-chip--toggle wst-tap"
           [attr.data-testid]="'waste-kind-' + kind"
           [class.is-on]="kind_() === kind"
           [attr.aria-pressed]="kind_() === kind"
@@ -32,7 +32,7 @@
     </app-form-field>
 
     <app-form-field label="waste_amount">
-      <div class="wst-amount">
+      <div class="c-cluster">
         <app-counter
           data-testid="waste-amount"
           [value]="amount_()"
@@ -59,7 +59,7 @@
         @for (reason of reasons; track reason) {
           <button
             type="button"
-            class="c-chip c-chip--toggle wst-chip"
+            class="c-chip c-chip--toggle wst-tap"
             [attr.data-testid]="'waste-reason-' + reason"
             [class.is-on]="reason_() === reason"
             [attr.aria-pressed]="reason_() === reason"
@@ -76,7 +76,7 @@
       <div class="c-chip-group" role="group">
         <button
           type="button"
-          class="c-chip c-chip--toggle wst-chip"
+          class="c-chip c-chip--toggle wst-tap"
           data-testid="waste-station-none"
           [class.is-on]="station_() === ''"
           [attr.aria-pressed]="station_() === ''"
@@ -87,7 +87,7 @@
         @for (station of stations_(); track station) {
           <button
             type="button"
-            class="c-chip c-chip--toggle wst-chip"
+            class="c-chip c-chip--toggle wst-tap"
             data-testid="waste-station"
             [class.is-on]="station_() === station"
             [attr.aria-pressed]="station_() === station"
@@ -114,7 +114,7 @@
 
     <button
       type="button"
-      class="c-btn-primary wst-save"
+      class="c-btn-primary wst-tap wst-save"
       data-testid="waste-save"
       [appDisabledWhy]="blockedWhy_()"
       (click)="save()"
@@ -124,38 +124,42 @@
   </section>
 
   @if (loadState_() === 'ready') {
-    <section class="c-glass-panel wst-panel" data-testid="waste-today">
-      <h2 class="wst-heading">{{ 'waste_today' | translatePipe }}</h2>
+    <section class="c-glass-panel c-stack wst-panel" data-testid="waste-today">
+      <h2 class="c-card-head__title">{{ 'waste_today' | translatePipe }}</h2>
       @if (todayEntries_().length === 0) {
         <app-empty-state messageKey="waste_empty_today" icon="trash-2" [compact]="true" />
       } @else {
-        <ul class="wst-rows">
+        <ul class="c-list c-list--plain">
           @for (entry of todayEntries_(); track entry._id) {
-            <li class="wst-row" data-testid="waste-entry">
-              <div class="wst-row__main">
-                <span class="wst-row__name">{{ entry.itemName }}</span>
-                <span class="wst-muted">
-                  <span dir="ltr">{{ entry.wastedAt | date: 'HH:mm' }}</span>
-                  · <span class="c-num">{{ entry.quantity }}</span> {{ entry.unit | translatePipe }} ·
-                  {{ 'waste_reason_' + entry.reason | translatePipe }} · {{ stationLabel_(entry.station ?? '') }} ·
-                  {{ loggedByText(entry) }}
-                </span>
-                @if (entry.note) {
-                  <span class="wst-muted">{{ entry.note }}</span>
+            <li class="c-list-row" data-testid="waste-entry">
+              <div class="c-list-body-cell">
+                <div class="c-stack">
+                  <strong>{{ entry.itemName }}</strong>
+                  <span class="c-note">
+                    <span dir="ltr">{{ entry.wastedAt | date: 'HH:mm' }}</span>
+                    · <span class="c-num">{{ entry.quantity }}</span> {{ entry.unit | translatePipe }} ·
+                    {{ 'waste_reason_' + entry.reason | translatePipe }} · {{ stationLabel_(entry.station ?? '') }} ·
+                    {{ loggedByText(entry) }}
+                  </span>
+                  @if (entry.note) {
+                    <span class="c-note">{{ entry.note }}</span>
+                  }
+                </div>
+              </div>
+              <div class="c-list-body-cell c-col-actions">
+                @if (canCancel(entry)) {
+                  <button
+                    type="button"
+                    class="c-icon-btn wst-tap"
+                    data-testid="waste-cancel"
+                    [appTooltip]="'waste_cancel' | translatePipe"
+                    [attr.aria-label]="'waste_cancel' | translatePipe"
+                    (click)="cancel(entry)"
+                  >
+                    <lucide-icon name="trash-2" [size]="18" />
+                  </button>
                 }
               </div>
-              @if (canCancel(entry)) {
-                <button
-                  type="button"
-                  class="c-icon-btn wst-cancel"
-                  data-testid="waste-cancel"
-                  [appTooltip]="'waste_cancel' | translatePipe"
-                  [attr.aria-label]="'waste_cancel' | translatePipe"
-                  (click)="cancel(entry)"
-                >
-                  <lucide-icon name="trash-2" [size]="18" />
-                </button>
-              }
             </li>
           }
         </ul>
@@ -163,13 +167,13 @@
     </section>
   }
 
-  <section class="c-glass-panel wst-panel" data-testid="waste-report">
-    <h2 class="wst-heading">{{ 'waste_report' | translatePipe }}</h2>
+  <section class="c-glass-panel c-stack wst-panel" data-testid="waste-report">
+    <h2 class="c-card-head__title">{{ 'waste_report' | translatePipe }}</h2>
     <div class="c-chip-group" role="group">
       @for (period of periods; track period.id) {
         <button
           type="button"
-          class="c-chip c-chip--tab wst-chip"
+          class="c-chip c-chip--tab wst-tap"
           [attr.data-testid]="'waste-period-' + period.id"
           [class.active]="period_() === period.id"
           [attr.aria-pressed]="period_() === period.id"
@@ -193,31 +197,35 @@
     } @else if (periodEntries_().length === 0) {
       <app-empty-state data-testid="waste-empty-period" messageKey="waste_empty_period" icon="trash-2" />
     } @else {
-      <p data-testid="waste-count">{{ countText('waste_entries_count', periodEntries_().length) }}</p>
+      <span data-testid="waste-count">{{ countText('waste_entries_count', periodEntries_().length) }}</span>
       @if (cost_(); as cost) {
-        <p data-testid="waste-cost-total">
+        <span data-testid="waste-cost-total">
           {{ 'waste_cost_total' | translatePipe }}: <strong dir="ltr">₪{{ cost.total | number: '1.2-2' }}</strong>
-        </p>
-        <p class="wst-muted">{{ 'waste_cost_note' | translatePipe }}</p>
+        </span>
+        <span class="c-note">{{ 'waste_cost_note' | translatePipe }}</span>
         @if (cost.unpriced > 0) {
-          <p class="wst-muted" data-testid="waste-unpriced">{{ countText('waste_unpriced', cost.unpriced) }}</p>
+          <span class="c-note" data-testid="waste-unpriced">{{ countText('waste_unpriced', cost.unpriced) }}</span>
         }
       }
       @for (section of sections_(); track section.titleKey) {
-        <h3 class="wst-subheading">{{ section.titleKey | translatePipe }}</h3>
-        <ul class="wst-rows">
+        <h3 class="c-card-head__title">{{ section.titleKey | translatePipe }}</h3>
+        <ul class="c-list c-list--plain wst-report">
           @for (row of section.rows; track row.key) {
-            <li class="wst-row" data-testid="waste-report-row">
-              <div class="wst-row__main">
-                <span>{{ row.label }}</span>
-                @if (row.note) {
-                  <span class="wst-muted">{{ row.note }}</span>
+            <li class="c-list-row" data-testid="waste-report-row">
+              <div class="c-list-body-cell">
+                <div class="c-stack">
+                  <span>{{ row.label }}</span>
+                  @if (row.note) {
+                    <span class="c-note">{{ row.note }}</span>
+                  }
+                </div>
+              </div>
+              <div class="c-list-body-cell c-num">{{ row.count }}</div>
+              <div class="c-list-body-cell c-list-body-cell--end">
+                @if (row.cost !== null) {
+                  <span class="c-num" dir="ltr" data-testid="waste-row-cost">₪{{ row.cost | number: '1.2-2' }}</span>
                 }
               </div>
-              <span class="c-num">{{ row.count }}</span>
-              @if (row.cost !== null) {
-                <span class="c-num" dir="ltr" data-testid="waste-row-cost">₪{{ row.cost | number: '1.2-2' }}</span>
-              }
             </li>
           }
         </ul>
