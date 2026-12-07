@@ -1,0 +1,12 @@
+@if (visible_()) {
+  <button
+    type="button"
+    class="c-btn-ghost--sm"
+    data-testid="source-file-button"
+    [appTooltip]="tooltip_()"
+    (click)="open($event)"
+  >
+    <lucide-icon name="eye" [size]="16"></lucide-icon>
+    {{ 'source_file_open' | translatePipe }}
+  </button>
+}

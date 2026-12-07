@@ -7,6 +7,7 @@
     @if (savedDays_() !== null) {
       <section class="sales-import__panel c-glass-panel c-stack" role="status" data-testid="sales-import-summary">
         <p>{{ savedText_() }}</p>
+        <app-source-file-button [fileId]="sourceFile_()?.id" [name]="sourceFile_()?.name ?? ''" [money]="true" />
         <a class="c-btn-ghost" routerLink="/restaurant-menu/sales" data-testid="sales-import-back-link">
           {{ 'back' | translatePipe }}
         </a>

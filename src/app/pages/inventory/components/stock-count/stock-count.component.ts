@@ -15,6 +15,7 @@ import { HttpErrorResponse } from '@angular/common/http'
 import { FormsModule } from '@angular/forms'
 import { ActivatedRoute, Router } from '@angular/router'
 import { DatePipe } from '@angular/common'
+import { SourceFileButtonComponent } from 'src/app/shared/source-file-button/source-file-button.component'
 import { LucideAngularModule } from 'lucide-angular'
 import { COLUMN_CAROUSEL } from 'src/app/shared/column-carousel'
 import type { Product } from '@models/product.model'
@@ -140,6 +141,7 @@ function todayIso(): string {
     CustomSelectComponent,
     ...COLUMN_CAROUSEL,
     DateFieldComponent,
+    SourceFileButtonComponent,
     EmptyStateComponent,
     InputClearComponent,
     ListShellComponent,

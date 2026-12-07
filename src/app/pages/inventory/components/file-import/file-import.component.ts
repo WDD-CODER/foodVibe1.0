@@ -9,12 +9,14 @@ import { CustomSelectComponent } from 'src/app/shared/custom-select/custom-selec
 import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import { LoaderComponent } from 'src/app/shared/loader/loader.component'
 import { PageHeaderComponent } from 'src/app/shared/page-header/page-header.component'
+import { SourceFileButtonComponent } from 'src/app/shared/source-file-button/source-file-button.component'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 import { ConfirmModalService } from '@services/confirm-modal.service'
 import { KitchenStateService } from '@services/kitchen-state.service'
 import { LoggingService } from '@services/logging.service'
 import { PermissionService } from '@services/permission.service'
+import { SourceFilePurpose, SourceFileService } from '@services/source-file.service'
 import { ApplyRow, ProductImportService } from '@services/product-import.service'
 import { TranslationService } from '@services/translation.service'
 import { downloadCsv } from '@utils/csv.util'
@@ -55,6 +57,11 @@ interface PreviewRow {
 
 const PREVIEW_LIMIT = 50
 const KINDS: ImportKind[] = ['products', 'suppliers', 'clients']
+const PURPOSE_BY_KIND: Record<ImportKind, SourceFilePurpose> = {
+  products: 'prices',
+  suppliers: 'suppliers',
+  clients: 'clients'
+}
 /** The cells the preview table shows, per kind. */
 const PREVIEW_COLUMNS: Record<ImportKind, string[]> = {
   products: [
@@ -80,7 +87,8 @@ const PREVIEW_COLUMNS: Record<ImportKind, string[]> = {
     LoaderComponent,
     PageHeaderComponent,
     DisabledWhyDirective,
-    TooltipDirective
+    TooltipDirective,
+    SourceFileButtonComponent
   ],
   templateUrl: './file-import.component.html',
   styleUrl: './file-import.component.scss',
@@ -93,6 +101,7 @@ export class FileImportComponent {
   private readonly translation_ = inject(TranslationService)
   private readonly productImport_ = inject(ProductImportService)
   private readonly customerImport_ = inject(CustomerImportService)
+  private readonly sourceFiles_ = inject(SourceFileService)
   private readonly confirmModal_ = inject(ConfirmModalService)
   private readonly logging_ = inject(LoggingService)
 
@@ -111,6 +120,8 @@ export class FileImportComponent {
   protected readonly summary_ = signal<{ created: number; updated: number; skipped: number } | null>(null)
   protected readonly previewColumns = PREVIEW_COLUMNS
   private lastFile_: File | null = null
+  /** Plan 885: the kept copy of the chosen file; uploaded once, at save time. */
+  protected readonly sourceFile_ = signal<{ id: string; name: string } | null>(null)
 
   constructor() {
     warnBeforeUnload(() => this.hasRealChanges())
@@ -290,6 +301,7 @@ export class FileImportComponent {
 
   private async read_(file: File): Promise<void> {
     this.lastFile_ = file
+    this.sourceFile_.set(null)
     this.isReading_.set(true)
     this.readErrorKey_.set(null)
     this.summary_.set(null)
@@ -321,6 +333,7 @@ export class FileImportComponent {
     this.saveFailedAfter_.set(null)
     this.readErrorKey_.set(null)
     this.lastFile_ = null
+    this.sourceFile_.set(null)
   }
 
   protected downloadTemplate(): void {
@@ -345,12 +358,13 @@ export class FileImportComponent {
     try {
       const heldBack = this.preview_().length - this.sendable_().length
       const rows = this.sendable_().map((r) => r.base)
+      const sourceFileId = await this.keepFile_()
       if (this.kind_() === 'products') {
-        saved = await this.saveProducts_(rows as CleanProduct[], total)
+        saved = await this.saveProducts_(rows as CleanProduct[], total, sourceFileId)
         // Rows held back for review are skipped, as the preview counted them.
         total.skipped += heldBack
-      } else if (this.kind_() === 'suppliers') saved = await this.saveSuppliers_(rows, total)
-      else saved = await this.saveClients_(rows, total)
+      } else if (this.kind_() === 'suppliers') saved = await this.saveSuppliers_(rows, total, sourceFileId)
+      else saved = await this.saveClients_(rows, total, sourceFileId)
       this.summary_.set(total)
     } catch (err) {
       this.logging_.error({
@@ -364,12 +378,24 @@ export class FileImportComponent {
     }
   }
 
+  /** Keeps the chosen file right before the rows are saved; a retry after a stopped save reuses the kept copy. */
+  private async keepFile_(): Promise<string | undefined> {
+    const kept = this.sourceFile_()
+    if (kept) return kept.id
+    const file = this.lastFile_
+    if (!file) return undefined
+    const id = await this.sourceFiles_.upload(file, PURPOSE_BY_KIND[this.kind_()])
+    if (id) this.sourceFile_.set({ id, name: file.name })
+    return id ?? undefined
+  }
+
   /** Rows already saved by the running save (for the "stopped after N rows" message). */
   private savedRows_ = 0
 
   private async saveSuppliers_(
     rows: CleanBase[],
-    total: { created: number; updated: number; skipped: number }
+    total: { created: number; updated: number; skipped: number },
+    sourceFileId?: string
   ): Promise<number> {
     this.savedRows_ = 0
     for (let i = 0; i < rows.length; i += BATCH_SIZE) {
@@ -389,7 +415,8 @@ export class FileImportComponent {
           taxId: r.taxId,
           minOrderMov: r.minOrderMov,
           leadTimeDays: r.leadTimeDays
-        }))
+        })),
+        sourceFileId
       )
       total.created += result.created
       total.skipped += result.skipped
@@ -400,7 +427,8 @@ export class FileImportComponent {
 
   private async saveClients_(
     rows: CleanBase[],
-    total: { created: number; updated: number; skipped: number }
+    total: { created: number; updated: number; skipped: number },
+    sourceFileId?: string
   ): Promise<number> {
     this.savedRows_ = 0
     for (let i = 0; i < rows.length; i += BATCH_SIZE) {
@@ -412,7 +440,14 @@ export class FileImportComponent {
         notes: string
       }[]
       const result = await this.customerImport_.applyClients(
-        batch.map((r) => ({ name: r.name, phone: r.phone, email: r.email, companyName: r.companyName, notes: r.notes }))
+        batch.map((r) => ({
+          name: r.name,
+          phone: r.phone,
+          email: r.email,
+          companyName: r.companyName,
+          notes: r.notes
+        })),
+        sourceFileId
       )
       total.created += result.created
       total.skipped += result.skipped
@@ -423,13 +458,17 @@ export class FileImportComponent {
 
   private async saveProducts_(
     rows: CleanProduct[],
-    total: { created: number; updated: number; skipped: number }
+    total: { created: number; updated: number; skipped: number },
+    sourceFileId?: string
   ): Promise<number> {
     this.savedRows_ = 0
     // Suppliers named in the file that the business does not have yet are created first, name only.
     const names = this.newSupplierNames_()
     for (let i = 0; i < names.length; i += BATCH_SIZE) {
-      await this.customerImport_.applySuppliers(names.slice(i, i + BATCH_SIZE).map((name) => ({ name })))
+      await this.customerImport_.applySuppliers(
+        names.slice(i, i + BATCH_SIZE).map((name) => ({ name })),
+        sourceFileId
+      )
     }
     const known = this.existingSuppliers_()
     const groups = this.hasSupplierColumn_() ? [...groupBySupplier(rows).values()] : [{ name: '', rows }]
@@ -449,7 +488,7 @@ export class FileImportComponent {
           purchaseUnit: r.purchaseUnit,
           purchaseQty: r.purchaseQty
         }))
-        const result = await this.productImport_.apply(supplierId, applyRows)
+        const result = await this.productImport_.apply(supplierId, applyRows, undefined, sourceFileId)
         total.created += result.created
         total.updated += result.updated
         total.skipped += result.skipped

@@ -23,6 +23,7 @@
     @if (summary_()) {
       <section class="file-import__panel c-glass-panel c-stack" role="status" data-testid="file-import-summary">
         <p>{{ summaryText_() }}</p>
+        <app-source-file-button [fileId]="sourceFile_()?.id" [name]="sourceFile_()?.name ?? ''" [money]="true" />
         @if (kind_() === 'products') {
           <a class="c-btn-ghost" routerLink="/inventory/quality" data-testid="file-import-quality-link">
             {{ 'file_import_missing_link' | translatePipe }}

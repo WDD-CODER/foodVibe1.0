@@ -38,17 +38,23 @@ export class CustomerImportService {
   private readonly supplierData_ = inject(SupplierDataService)
   private readonly clientData_ = inject(ClientDataService)
 
-  async applySuppliers(rows: SupplierImportRow[]): Promise<CustomerImportResult> {
+  async applySuppliers(rows: SupplierImportRow[], sourceFileId?: string): Promise<CustomerImportResult> {
     const result = await firstValueFrom(
-      this.http_.post<CustomerImportResult>(`${environment.authApiUrl}${API.customerImport('suppliers')}`, { rows })
+      this.http_.post<CustomerImportResult>(`${environment.authApiUrl}${API.customerImport('suppliers')}`, {
+        rows,
+        ...(sourceFileId && { sourceFileId })
+      })
     )
     await this.supplierData_.reloadFromStorage()
     return result
   }
 
-  async applyClients(rows: ClientImportRow[]): Promise<CustomerImportResult> {
+  async applyClients(rows: ClientImportRow[], sourceFileId?: string): Promise<CustomerImportResult> {
     const result = await firstValueFrom(
-      this.http_.post<CustomerImportResult>(`${environment.authApiUrl}${API.customerImport('clients')}`, { rows })
+      this.http_.post<CustomerImportResult>(`${environment.authApiUrl}${API.customerImport('clients')}`, {
+        rows,
+        ...(sourceFileId && { sourceFileId })
+      })
     )
     await this.clientData_.reloadFromStorage()
     return result

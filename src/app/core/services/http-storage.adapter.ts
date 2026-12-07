@@ -30,6 +30,8 @@ export const API = {
   customerImport: (path: string) => `${API_ROOT}/customer-import/${path}`,
   priceHistory: `${API_ROOT}/price-history`,
   files: (id: string) => `${API_ROOT}/files/${id}`,
+  /** Plan 885: keeps a source file. */
+  filesRoot: `${API_ROOT}/files`,
   events: `${API_ROOT}/events`,
   requests: `${API_ROOT}/requests`,
   bookings: `${API_ROOT}/bookings`,
