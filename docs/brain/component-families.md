@@ -1621,3 +1621,20 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - When: anything that shows or sends what to buy and should respect the last count — call it on the cards; never subtract stock in a second place.
 - Known copies: none.
 - Styles (plan 854): the supplier orders sheet's `.so-line--covered` (dims a covered line's `.so-line-name` and quantity) and `.so-stock-line` (the numbers line) are component-local in `supplier-orders.component.scss`.
+
+### stock-variance — expected stock between two counts (plan 867)
+
+- Status: stable — plan 867
+- Use: `computeStockVariance(input)` and `periodDays(openingAt, closingAt)` in `src/app/core/utils/stock-variance.util.ts`; pure. Sales times recipe goes through `computeEventPlan`. Caller: `StockVarianceComponent` (`/inventory/variance`).
+- Pieces: src/app/core/utils/stock-variance.util.ts.
+- When: anything that needs what the shelves should hold between two counts, or theoretical food usage from sales — call it; never a second usage calculation.
+- Known copies: none.
+
+### stock-variance-page — the count-against-count report page (plan 867)
+
+- Status: stable — plan 867
+- Use: `stock-variance.component` in `src/app/pages/inventory/components/stock-variance/` on `app-list-shell` with the falling columns, `app-custom-select`, `app-empty-state`, `app-loader`, `[appTooltip]` and `c-chip`.
+- Pieces: src/app/pages/inventory/components/stock-variance/stock-variance.component.ts.
+- When: a read-only report that compares two stock counts.
+- Known copies: none.
+- Styles (plan 867): `.stock-variance__pickers`, `.stock-variance__order`, `.stock-variance__block`, `.stock-variance__state`, `.stock-variance__row`, `.stock-variance__warning`, `.stock-variance__loss` and `.stock-variance__surplus` are component-local: they only place the page's parts and colour a difference.
