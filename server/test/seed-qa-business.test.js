@@ -74,7 +74,7 @@ describe('seed-qa-business', () => {
     assert.equal(await count('products'), 30)
     assert.equal(await count('recipes'), 6)
     assert.equal(await count('dishes'), 10)
-    assert.equal(await count('menuEvents'), 9)
+    assert.equal(await count('menuEvents'), 10)
     assert.equal(await count('requests'), 4)
     assert.deepEqual((await db.collection('requests').distinct('status', { businessId: 'qa_biz_1' })).sort(), ['approved', 'declined', 'new', 'qualified'])
     assert.equal(await count('conversations'), 3)
@@ -84,12 +84,12 @@ describe('seed-qa-business', () => {
     assert.equal(await db.collection('products').countDocuments({ _id: /^demo_/ }), 0)
 
     // Plan 876: the pilot demo set, the unset business fields, and nothing else changed
-    assert.equal(await count('invoices'), 6)
+    assert.equal(await count('invoices'), 7)
     assert.equal(await count('monthPlans'), 2)
     assert.equal(await count('menuDishes'), 6)
     assert.equal(await count('purchaseOrders'), 3)
     assert.equal(await count('equipment'), 4)
-    assert.equal(await db.collection('invoices').countDocuments({ _id: /^qa_pilot_/ }), 6)
+    assert.equal(await db.collection('invoices').countDocuments({ _id: /^qa_pilot_/ }), 7)
     const biz = await db.collection('businesses').findOne({ _id: 'qa_biz_1' })
     assert.ok(biz.modules.includes('monthly_plan') && biz.modules.includes('dish_analysis'))
     assert.equal(biz.settings.dealerType, 'murshe')

@@ -4,6 +4,8 @@
  */
 import type { CellValue } from 'exceljs'
 
+import { priceInProductUnit } from '@schemas/units/price-unit'
+
 import { toCsv } from './csv.util'
 
 export type ImportKind = 'products' | 'suppliers' | 'clients'
@@ -335,7 +337,14 @@ export function guessColumns(kind: ImportKind, header: string[]): string[] {
 // ───────────────────────── cleaning ─────────────────────────
 
 export type RowReason =
-  'empty_name' | 'duplicate' | 'no_price' | 'unit_unknown' | 'pack_qty_missing' | 'bad_phone' | 'bad_tax_id'
+  | 'empty_name'
+  | 'duplicate'
+  | 'no_price'
+  | 'unit_unknown'
+  | 'unit_mismatch'
+  | 'pack_qty_missing'
+  | 'bad_phone'
+  | 'bad_tax_id'
 
 /** Reasons that stop a row from being sent at all. */
 export const BLOCKING_REASONS: readonly RowReason[] = ['empty_name', 'duplicate', 'bad_phone']
@@ -398,14 +407,17 @@ export interface ProductCleanOptions {
 
 export function cleanProductRows(rows: string[][], mapping: string[], options: ProductCleanOptions): CleanProduct[] {
   const hasPriceColumn = mapping.includes('price')
+  const hasSupplierColumn = mapping.includes('supplier')
   const seen = new Set<string>()
   return rows.map((row, index) => {
     const reasons: RowReason[] = []
     const name = valueOf(row, mapping, 'name').replace(/\s+/g, ' ')
+    // A file with a supplier column (the app's own price-list download) holds a product once per supplier.
     const key = normalizeName(name)
+    const seenKey = hasSupplierColumn ? `${key}|${normalizeName(valueOf(row, mapping, 'supplier'))}` : key
     if (!key) reasons.push('empty_name')
-    else if (seen.has(key)) reasons.push('duplicate')
-    else seen.add(key)
+    else if (seen.has(seenKey)) reasons.push('duplicate')
+    else seen.add(seenKey)
 
     const unitWord = valueOf(row, mapping, 'unit')
     const parsedUnit = unitWord ? toBaseUnit(unitWord) : null
@@ -501,6 +513,39 @@ export function cleanClientRows(rows: string[][], mapping: string[]): CleanClien
       notes: valueOf(row, mapping, 'notes')
     }
   })
+}
+
+export type ProductRowStatus = 'new' | 'update' | 'same' | 'problem'
+
+/** The part of a stored product the classification reads. */
+export interface MatchedProduct {
+  baseUnit: string
+  sources?: { supplierId: string; price: number }[]
+}
+
+/**
+ * What a save does to one cleaned product row. The preview and the save both use this, so the counts agree (plan 877).
+ * A row with any reason needs review and is never saved; a matched row in another unit family (the server's
+ * `unit_mismatch`) needs review too. `price === null` on a matched product changes nothing.
+ */
+export function classifyProductRow(
+  row: CleanProduct,
+  match: MatchedProduct | undefined,
+  supplierId: string | null
+): { status: ProductRowStatus; reasons: RowReason[] } {
+  if (row.reasons.length) return { status: 'problem', reasons: row.reasons }
+  if (!match) return { status: 'new', reasons: [] }
+  if (row.price === null) return { status: 'same', reasons: [] }
+  const converted = priceInProductUnit(row.price, row.baseUnit, match.baseUnit)
+  if (converted === null) return { status: 'problem', reasons: ['unit_mismatch'] }
+  const current = match.sources?.find((s) => s.supplierId === (supplierId ?? ''))
+  return { status: current && current.price === converted ? 'same' : 'update', reasons: [] }
+}
+
+/** What the save result line reads for a classified file: rows that are not sent count as skipped. */
+export function expectedSummary(statuses: ProductRowStatus[]): { created: number; updated: number; skipped: number } {
+  const count = (s: ProductRowStatus): number => statuses.filter((x) => x === s).length
+  return { created: count('new'), updated: count('update'), skipped: count('same') + count('problem') }
 }
 
 /** True when a cleaned row is sent on save (no blocking reason). */

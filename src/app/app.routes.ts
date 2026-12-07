@@ -1,5 +1,7 @@
-import { inject } from '@angular/core'
-import { Routes } from '@angular/router'
+import { EnvironmentInjector, inject, runInInjectionContext } from '@angular/core'
+import { ResolveFn, Routes } from '@angular/router'
+import { Product } from './core/models/product.model'
+import { ProductDataService } from './core/services/product-data.service'
 import { welcomeGuard } from './core/guards/welcome.guard'
 import { homeRedirect } from './pages/welcome/home-redirect'
 import { productResolver } from './core/resolvers/product.resolver'
@@ -26,6 +28,17 @@ import { diagnosisGuard } from './pages/diagnosis/diagnosis.guard'
 import { monthlyPlanGuard } from './pages/monthly-plan/monthly-plan.guard'
 import { KnowledgeItemDataService } from './core/services/knowledge-item-data.service'
 import { menuDesignsEnsureLoadedResolver } from '@services/menu-design-data.service'
+
+/**
+ * Plan 877: a product's edit page opened by its address (typed or reloaded) runs before the products are loaded, so the
+ * plain resolver found nothing and sent the user to the list. Wait for the products, then look the product up.
+ */
+const productAfterLoadResolver: ResolveFn<Product | null> = async (route, state) => {
+  const productData = inject(ProductDataService)
+  const injector = inject(EnvironmentInjector)
+  await productData.ensureLoaded()
+  return runInInjectionContext(injector, () => productResolver(route, state)) as Product | null
+}
 
 export const routes: Routes = [
   // Plan 338: equipment lives only under /inventory/equipment — old URLs redirect.
@@ -110,7 +123,7 @@ export const routes: Routes = [
       {
         path: 'edit/:id',
         loadComponent: () => import('./pages/inventory/components/product-form/product-form.component').then(m => m.ProductFormComponent),
-        resolve: { product: productResolver },
+        resolve: { product: productAfterLoadResolver },
         canActivate: [authGuard],
         canDeactivate: [pendingChangesGuard],
       },

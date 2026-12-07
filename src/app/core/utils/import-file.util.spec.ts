@@ -1,9 +1,11 @@
 import { toCsv } from './csv.util'
 import {
+  classifyProductRow,
   cleanClientRows,
   cleanProductRows,
   cleanSupplierRows,
   decodeCsv,
+  expectedSummary,
   groupBySupplier,
   guessColumns,
   ImportFileError,
@@ -139,7 +141,7 @@ describe('cleanProductRows', () => {
     const rows = [
       ['קמח', 'לק"ג', '4,5 ₪', '', 'ספק א'],
       ['', 'kg', '3', '', ''],
-      ['קמח', 'kg', '3', '', ''],
+      ['קמח', 'kg', '3', '', 'ספק א'],
       ['שמן', 'כוס', '', '', ''],
       ['סוכר', '', '2', '', '']
     ]
@@ -258,6 +260,75 @@ describe('export', () => {
   it('a formula-looking name survives the export and the read', () => {
     const text = toCsv([{ header: 'שם', value: (r: string) => r }], ['=1+1'])
     expect(parseCsv(text)).toEqual([['שם'], ['=1+1']])
+  })
+
+  describe('plan 877: preview and save agree', () => {
+    const mapping = guessColumns('products', ['שם', 'יחידה', 'ספק', 'מחיר ליחידה'])
+    const stored = [
+      {
+        baseUnit: 'kg',
+        sources: [
+          { supplierId: 's1', price: 10 },
+          { supplierId: 's2', price: 12 }
+        ]
+      },
+      { baseUnit: 'liter', sources: [{ supplierId: 's1', price: 10 }] }
+    ]
+    const classify = (rows: string[][]) =>
+      cleanProductRows(rows, mapping, { pricePerPack: false }).map((r) => {
+        const match = r.name === 'בצל' ? stored[0] : r.name === 'שמן' ? stored[1] : undefined
+        return classifyProductRow(r, match, r.supplierName === 'א' ? 's1' : r.supplierName === 'ב' ? 's2' : null)
+      })
+
+    it('(a) the preview counts equal the summary the save reports for the same rows', () => {
+      const verdicts = classify([
+        ['בצל', 'kg', 'א', '10'],
+        ['בצל', 'kg', 'ב', '15'],
+        ['שום', 'kg', 'א', '5'],
+        ['חסה', 'קופסה', 'א', '5']
+      ])
+      expect(verdicts.map((v) => v.status)).toEqual(['same', 'update', 'new', 'problem'])
+      expect(expectedSummary(verdicts.map((v) => v.status))).toEqual({ created: 1, updated: 1, skipped: 2 })
+    })
+
+    it('(b) a row whose price changed is a change', () => {
+      expect(classify([['שמן', 'liter', 'א', '10.5']])[0].status).toBe('update')
+      expect(classify([['שמן', 'liter', 'א', '10']])[0].status).toBe('same')
+    })
+
+    it('(c) a row that needs review is a problem with its reason, not saved', () => {
+      expect(classify([['חסה', 'קופסה', 'א', '5']])[0]).toEqual({ status: 'problem', reasons: ['unit_unknown'] })
+      expect(classify([['בצל', 'unit', 'א', '5']])[0]).toEqual({ status: 'problem', reasons: ['unit_mismatch'] })
+    })
+
+    it('(d) the price list download has one row per product and supplier, and re-reads as unchanged', () => {
+      const suppliers = [
+        { _id: 's1', nameHebrew: 'א' },
+        { _id: 's2', nameHebrew: 'ב' }
+      ]
+      const products = [
+        {
+          nameHebrew: 'בצל',
+          baseUnit: 'kg',
+          sources: [
+            { supplierId: 's1', price: 10 },
+            { supplierId: 's2', price: 12 }
+          ]
+        },
+        { nameHebrew: 'מלח', baseUnit: 'kg', sources: [] }
+      ]
+      const [head, ...rows] = parseCsv(priceListCsv(products, suppliers))
+      expect(rows.length).toBe(3)
+      const clean = cleanProductRows(rows, guessColumns('products', head), { pricePerPack: false })
+      expect(clean.some((r) => r.reasons.includes('duplicate'))).toBeFalse()
+      const statuses = clean.map((r) => {
+        const match =
+          r.name === 'בצל' ? { baseUnit: 'kg', sources: products[0].sources } : { baseUnit: 'kg', sources: [] }
+        const supplier = suppliers.find((s) => s.nameHebrew === r.supplierName)?._id ?? null
+        return classifyProductRow({ ...r, reasons: r.reasons.filter((x) => x !== 'no_price') }, match, supplier).status
+      })
+      expect(statuses).toEqual(['same', 'same', 'same'])
+    })
   })
 
   it('the template of each kind has headers the guess knows and one example row', () => {

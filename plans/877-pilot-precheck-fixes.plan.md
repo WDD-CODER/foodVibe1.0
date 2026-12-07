@@ -104,12 +104,12 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`. Print one lin
 
 ## Atomic Sub-tasks
 
-- [ ] 877-1: Save every price change the import preview shows, and keep rows that need review out — import-file.util, product-import service, file-import page — src/app/core/utils/import-file.util.ts, src/app/core/services/product-import.service.ts
-- [ ] 877-2: Make the downloaded price list re-import as unchanged — one row per product and supplier — src/app/core/utils/import-file.util.ts
-- [ ] 877-3: Stop the live prep sheet saying the event changed right after it was saved — prep-sheets component, prep-day page, prep-sheet service — src/app/pages/menu-intelligence/components/prep-sheets/**, src/app/pages/prep-day/**
-- [ ] 877-4: Let a product's edit page open from its own address — src/app/app.routes.ts, src/app/pages/inventory/**
-- [ ] 877-5: Add the missing demo cases — an event with no equipment and an invoice without VAT — server/scripts/lib/demo-pilot-data.js
-- [ ] 877-6: Make the equipment-return UI test click the right save button — e2e/ui/853-1.spec.ts
+- [x] 877-1: Save every price change the import preview shows, and keep rows that need review out — import-file.util, product-import service, file-import page — src/app/core/utils/import-file.util.ts, src/app/core/services/product-import.service.ts
+- [x] 877-2: Make the downloaded price list re-import as unchanged — one row per product and supplier — src/app/core/utils/import-file.util.ts
+- [x] 877-3: Stop the live prep sheet saying the event changed right after it was saved — prep-sheets component, prep-day page, prep-sheet service — src/app/pages/menu-intelligence/components/prep-sheets/**, src/app/pages/prep-day/**
+- [x] 877-4: Let a product's edit page open from its own address — src/app/app.routes.ts, src/app/pages/inventory/**
+- [x] 877-5: Add the missing demo cases — an event with no equipment and an invoice without VAT — server/scripts/lib/demo-pilot-data.js
+- [x] 877-6: Make the equipment-return UI test click the right save button — e2e/ui/853-1.spec.ts
 
 ## Technical Considerations
 - Finding 4 may predate the pilot; fix it anyway (cards link to edit pages).
@@ -122,3 +122,9 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`. Print one lin
 
 ## Execution Notes
 - 2026-12-06: written from the agent pre-check trial (27 pass / 4 fail / 4 card-wrong / 1 skip of 36 cards).
+- 2026-12-07 (builder): 877-1/2 — preview and save share `classifyProductRow` (import-file.util); rows with any reason (incl. unknown unit, and a matched product in another unit family = `unit_mismatch`) are not sent and count as skipped. The export already wrote one row per source; the re-import failed because the duplicate check used the name only — with a supplier column it is now name + supplier.
+- 877-3: the sheet stored `event.updatedAt ?? 0` from the open copy; it now stores the newest `updatedAt` of the stored event (MenuEventDataService) and the open copy, and the live page shows no note for a sheet with `eventUpdatedAt` 0.
+- 877-4 cause: `productResolver` ran before the products were loaded (reload / typed URL) and redirected to the list; a route-level `productAfterLoadResolver` in app.routes.ts awaits `ProductDataService.ensureLoaded()` first.
+- 877-5: equipment rules of the demo set now start at minQuantity 0 (a rule with a minimum reached every event, so no event could have an empty loading list); new event «דמו — אירוע בלי ציוד» (guests 0, no dishes) and invoice inv_7 (`vatIncluded: false`, no tax id). Counts in the two seed tests updated.
+- 877-6: 853-1 clicks «שמירה» inside the row holding «חסר מנגל פחמים».
+- Checks: pnpm run build → 0; pnpm run lint → 0 errors; pnpm run test:ci → 4675 SUCCESS; node --test seed tests → 14 pass. [ui] 877-1 written, not run.

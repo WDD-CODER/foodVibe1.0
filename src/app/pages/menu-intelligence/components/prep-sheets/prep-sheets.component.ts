@@ -31,6 +31,7 @@ import { KitchenStateService } from '@services/kitchen-state.service'
 import { conflictLine, dietarySummaryLine, findAllergenConflicts } from 'src/app/core/utils/event-dietary.util'
 import { resolveRecipeAllergens } from 'src/app/core/utils/recipe-allergens.util'
 import { LoggingService } from '@services/logging.service'
+import { MenuEventDataService } from '@services/menu-event-data.service'
 import { StationRegistryService } from '@services/station-registry.service'
 import { TranslationService } from '@services/translation.service'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
@@ -86,6 +87,7 @@ export class PrepSheetsComponent {
   private readonly destroyRef_ = inject(DestroyRef)
   private readonly prepSheets_ = inject(PrepSheetService)
   private readonly userMsg_ = inject(UserMsgService)
+  private readonly menuEvents_ = inject(MenuEventDataService)
 
   // 2. INPUTS
   readonly event = input.required<MenuEvent>()
@@ -250,7 +252,7 @@ export class PrepSheetsComponent {
       const saved = await this.prepSheets_.save(event._id, {
         eventName: (event.name ?? '').slice(0, 120),
         eventDate: event.eventDate ?? '',
-        eventUpdatedAt: event.updatedAt ?? 0,
+        eventUpdatedAt: this.currentEventUpdatedAt_(event),
         ...(Number.isInteger(guests) && guests >= 0 ? { guests } : {}),
         lines: linesFromGroups(groups, plan.prepLines)
       })
@@ -264,6 +266,15 @@ export class PrepSheetsComponent {
     } finally {
       this.savingLive_.set(false)
     }
+  }
+
+  /**
+   * Plan 877: the event's newest `updatedAt` — the open copy may be older than the stored one (the event's own save
+   * stamps it), and the live-sheet page compares against the stored one, so a fresh sheet must carry that time.
+   */
+  private currentEventUpdatedAt_(event: MenuEvent): number {
+    const stored = this.menuEvents_.allMenuEvents_().find((e) => e._id === event._id)?.updatedAt ?? 0
+    return Math.max(stored, event.updatedAt ?? 0)
   }
 
   private async readLiveSheet(eventId: string): Promise<void> {
