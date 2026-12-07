@@ -51,6 +51,15 @@ describe('StockCountService', () => {
     await p
   })
 
+  it('lists the final counts with a limit', async () => {
+    const p = service.loadFinalCounts()
+    const req = http.expectOne((r) => r.url.endsWith('/api/v1/stock/counts'))
+    expect(req.request.params.get('status')).toBe('final')
+    expect(req.request.params.get('limit')).toBe('30')
+    req.flush([])
+    expect(await p).toEqual([])
+  })
+
   it('reads on-hand', async () => {
     const p = service.loadOnHand()
     http

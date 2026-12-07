@@ -1,5 +1,5 @@
 import { signal } from '@angular/core'
-import { ActivatedRoute, convertToParamMap, Router } from '@angular/router'
+import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { HttpErrorResponse } from '@angular/common/http'
 import { ListChecks, LucideAngularModule } from 'lucide-angular'
@@ -82,13 +82,15 @@ describe('StockCountComponent', () => {
         { provide: UserMsgService, useValue: { onSetErrorMsg, onSetSuccessMsg, onSetWarningMsg } },
         { provide: GeminiService, useValue: jasmine.createSpyObj('GeminiService', ['extractStockCount']) },
         { provide: LoggingService, useValue: { error: logError } },
-        { provide: Router, useValue: { navigate } },
+        // Plan 867: the header link to the variance page needs a real router; only `navigate` is replaced.
+        provideRouter([]),
         { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap(query) } } },
         { provide: PastCountsService, useValue: past },
         { provide: ReturnToService, useValue: returnTo },
         { provide: TranslationService, useValue: { translate: (k: string) => unitNames[k] ?? k } }
       ]
     })
+    TestBed.inject(Router).navigate = navigate
     fixture = TestBed.createComponent(StockCountComponent)
     // Plan 655: the width is the test's choice, not the test browser's window: desktop unless a case asks for narrow.
     ;(fixture.componentInstance as unknown as { narrow_: { set(v: boolean): void } }).narrow_.set(narrowMode)

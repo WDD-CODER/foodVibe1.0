@@ -1,0 +1,191 @@
+<app-list-shell
+  appColumnCarouselGroup
+  [isPanelOpen]="false"
+  [columns]="columns_()"
+  [resultCount]="rows_().length"
+  [resultTotal]="rows_().length"
+>
+  <ng-container shell-title>{{ 'stock_variance_title' | translatePipe }}</ng-container>
+
+  <ng-container shell-actions>
+    <a
+      class="c-btn-ghost"
+      data-testid="var-back"
+      routerLink="/inventory/count"
+      [attr.aria-label]="'stk_title' | translatePipe"
+      [appTooltip]="'stk_title' | translatePipe"
+    >
+      <lucide-icon name="list-checks" [size]="18"></lucide-icon>
+      <span class="btn-label">{{ 'stk_title' | translatePipe }}</span>
+    </a>
+  </ng-container>
+
+  <ng-container shell-table-header>
+    @if (loadState_() === 'ready' && counts_().length >= 2) {
+      <div class="stock-variance__pickers">
+        <div class="c-input-stack">
+          <label for="var-open">{{ 'stock_variance_open' | translatePipe }}</label>
+          <app-custom-select
+            #openSelect
+            triggerId="var-open"
+            [options]="countOptions_()"
+            [translateLabels]="false"
+            [ngModel]="openId_()"
+            (valueChange)="pickOpening($event, openSelect)"
+          />
+        </div>
+        <div class="c-input-stack">
+          <label for="var-close">{{ 'stock_variance_close' | translatePipe }}</label>
+          <app-custom-select
+            #closeSelect
+            triggerId="var-close"
+            [options]="countOptions_()"
+            [translateLabels]="false"
+            [ngModel]="closeId_()"
+            (valueChange)="pickClosing($event, closeSelect)"
+          />
+        </div>
+        @if (isOrderRefused_()) {
+          <p class="c-field-error stock-variance__order" role="alert" data-testid="var-order">
+            {{ 'stock_variance_order' | translatePipe }}
+          </p>
+        }
+      </div>
+      @if (rows_().length > 0) {
+        <div class="c-grid-header-cell" role="columnheader">{{ 'product' | translatePipe }}</div>
+        <app-column-carousel-header>
+          @for (def of columnDefs_(); track def.id) {
+            <div class="c-grid-header-cell" *appFallColumn="def.id; label: def.labelKey" role="presentation">
+              @if (def.hasFormula) {
+                <span tabindex="0" [appTooltip]="'stock_variance_formula' | translatePipe">{{
+                  def.labelKey | translatePipe
+                }}</span>
+              } @else {
+                {{ def.labelKey | translatePipe }}
+              }
+            </div>
+          }
+        </app-column-carousel-header>
+      }
+    }
+  </ng-container>
+
+  <ng-container shell-table-body>
+    @if (loadState_() === 'failed') {
+      <div class="stock-variance__block stock-variance__state" data-testid="var-failed">
+        <app-empty-state
+          messageKey="load_failed"
+          icon="alert-triangle"
+          ctaLabelKey="stock_variance_retry"
+          (ctaClick)="load()"
+        />
+      </div>
+    } @else if (loadState_() === 'denied') {
+      <div class="stock-variance__block stock-variance__state" data-testid="var-denied">
+        <app-empty-state messageKey="stock_variance_no_access" icon="alert-triangle" />
+      </div>
+    } @else if (loadState_() === 'ready' && counts_().length < 2) {
+      <div class="stock-variance__block stock-variance__state" data-testid="var-empty">
+        <app-empty-state messageKey="stock_variance_need_two" icon="list-checks" />
+      </div>
+    } @else if (loadState_() === 'loading' || !result_()) {
+      <div class="stock-variance__block stock-variance__state"><app-loader /></div>
+    } @else {
+      <div class="stock-variance__block c-stack">
+        <p class="c-note" data-testid="var-period">{{ periodText_() }}</p>
+        @if (noSales_(); as noSales) {
+          <p class="stock-variance__warning" data-testid="var-no-sales" tabindex="0" [appTooltip]="noSales.dates">
+            {{ noSales.text }}
+          </p>
+        }
+        @if (result_()!.hasUnread) {
+          <p class="stock-variance__warning" role="status" data-testid="var-unread">
+            {{ 'stock_variance_read_failed' | translatePipe }}
+          </p>
+        }
+        @if (summary_(); as summary) {
+          <div class="c-chip-group" data-testid="var-summary">
+            @if (isOwner_()) {
+              <span class="c-chip c-chip--tag" data-testid="var-cost-actual">
+                {{ 'stock_variance_cost_actual' | translatePipe }}
+                <span class="c-num" dir="ltr">{{ summary.actual }}</span>
+                <span class="c-num" dir="ltr">{{ summary.actualPct }}</span>
+                {{ 'stock_variance_of_sales' | translatePipe }}
+              </span>
+              <span class="c-chip c-chip--tag" data-testid="var-cost-theory">
+                {{ 'stock_variance_cost_theory' | translatePipe }}
+                <span class="c-num" dir="ltr">{{ summary.theory }}</span>
+                <span class="c-num" dir="ltr">{{ summary.theoryPct }}</span>
+                {{ 'stock_variance_of_sales' | translatePipe }}
+              </span>
+              <span class="c-chip c-chip--tag" data-testid="var-cost-diff">
+                {{ 'stock_variance_col_diff' | translatePipe }}
+                <span class="c-num" dir="ltr">{{ summary.difference }}</span>
+              </span>
+              @if (summary.partial) {
+                <span
+                  class="c-chip c-chip--tag c-chip--amber"
+                  data-testid="var-partial"
+                  tabindex="0"
+                  [appTooltip]="'stock_variance_partial' | translatePipe"
+                >
+                  {{ 'partial_total' | translatePipe }}
+                </span>
+              }
+            } @else {
+              <span class="c-chip c-chip--tag" data-testid="var-losses">
+                {{ 'stock_variance_losses' | translatePipe }}
+                <span class="c-num">{{ summary.losses }}</span>
+              </span>
+              <span class="c-chip c-chip--tag" data-testid="var-surpluses">
+                {{ 'stock_variance_surpluses' | translatePipe }}
+                <span class="c-num">{{ summary.surpluses }}</span>
+              </span>
+            }
+          </div>
+        }
+      </div>
+
+      @for (row of rows_(); track row.productId) {
+        <div class="stock-variance__row c-list-row" data-testid="var-row">
+          <div
+            class="c-list-body-cell"
+            role="cell"
+            tabindex="0"
+            [appTooltip]="'stock_variance_formula' | translatePipe"
+          >
+            {{ row.name }}
+          </div>
+          <app-column-carousel-cell>
+            @for (cell of row.cells; track cell.id) {
+              <div
+                class="c-list-body-cell cell-nowrap c-num"
+                *appFallColumn="cell.id; label: cell.labelKey | translatePipe"
+                [class.stock-variance__loss]="cell.tone === 'loss'"
+                [class.stock-variance__surplus]="cell.tone === 'surplus'"
+                [attr.data-testid]="'var-' + cell.id"
+              >
+                <span dir="ltr">{{ cell.num }}</span> {{ cell.unit }}
+              </div>
+            }
+          </app-column-carousel-cell>
+        </div>
+      } @empty {
+        <div class="stock-variance__block stock-variance__state" data-testid="var-nothing">
+          <app-empty-state messageKey="stock_variance_nothing" icon="list-checks" />
+        </div>
+      }
+
+      @if (skipped_().length > 0) {
+        <details class="stock-variance__block" data-testid="var-skipped">
+          <summary>{{ 'stock_variance_skipped' | translatePipe }} ({{ skipped_().length }})</summary>
+          <ul class="c-stack">
+            @for (line of skipped_(); track $index) {
+              <li>{{ line }}</li>
+            }
+          </ul>
+        </details>
+      }
+    }
+  </ng-container>
+</app-list-shell>

@@ -24,6 +24,12 @@ export class StockCountService {
     return firstValueFrom(this.http_.get<OnHandRow[]>(this.url_('on-hand')))
   }
 
+  /** Plan 867: whole final counts, newest first (`limit` 1 to 100). */
+  loadFinalCounts(limit = 30): Promise<StockCount[]> {
+    const params = new HttpParams().set('status', 'final').set('limit', String(Math.min(Math.max(limit, 1), 100)))
+    return firstValueFrom(this.http_.get<StockCount[]>(this.url_('counts'), { params }))
+  }
+
   /** The newest draft the caller may edit: the owner any, staff only the ones they created. */
   async loadOpenDraft(): Promise<StockCount | null> {
     const params = new HttpParams().set('status', 'draft').set('limit', '20')

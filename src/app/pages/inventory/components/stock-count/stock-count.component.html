@@ -28,6 +28,16 @@
   </ng-container>
 
   <ng-container shell-actions>
+    <a
+      class="c-btn-ghost"
+      data-testid="stk-variance-link"
+      routerLink="/inventory/variance"
+      [attr.aria-label]="'stock_variance_link' | translatePipe"
+      [appTooltip]="'stock_variance_link' | translatePipe"
+    >
+      <lucide-icon name="list-checks" [size]="18"></lucide-icon>
+      <span class="btn-label">{{ 'stock_variance_link' | translatePipe }}</span>
+    </a>
     <div class="stock-count__date" data-testid="stk-date">
       <app-date-field
         inputId="stock-count-date"
