@@ -72,6 +72,7 @@ import { EventStageBarComponent } from './components/event-stage-bar/event-stage
 import { EventNotesLogComponent } from './components/event-notes-log/event-notes-log.component'
 import { EventLogisticsPanelComponent } from './components/event-logistics-panel/event-logistics-panel.component'
 import { EventTimelinePanelComponent } from './components/event-timeline-panel/event-timeline-panel.component'
+import { EventCrewPanelComponent } from './components/event-crew-panel/event-crew-panel.component'
 import { EventDietaryPanelComponent } from './components/event-dietary-panel/event-dietary-panel.component'
 import { PermissionService } from '@services/permission.service'
 import { UserService } from '@services/user.service'
@@ -161,6 +162,7 @@ const DESIGN_IMAGE_PREFIX = 'https://res.cloudinary.com/'
     EventNotesLogComponent,
     EventLogisticsPanelComponent,
     EventTimelinePanelComponent,
+    EventCrewPanelComponent,
     EventDietaryPanelComponent,
     MenuDesignSwitcherComponent,
     TextareaAutoGrowDirective

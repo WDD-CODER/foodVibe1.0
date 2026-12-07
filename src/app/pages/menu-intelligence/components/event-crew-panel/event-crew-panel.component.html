@@ -1,0 +1,154 @@
+@if (!hidden_()) {
+  <section
+    class="c-glass-panel crew"
+    dir="rtl"
+    data-testid="crew-panel"
+    [attr.aria-label]="'crew_title' | translatePipe"
+  >
+    <h3 class="crew-title">
+      <lucide-icon name="users" [size]="18"></lucide-icon>
+      {{ 'crew_title' | translatePipe }}
+    </h3>
+
+    <p class="crew-assigned" data-testid="crew-assigned">
+      {{ 'crew_assigned' | translatePipe }} {{ assignedCount_() }}
+    </p>
+
+    @for (line of roleLines_(); track line.roleKey) {
+      <p class="crew-role-line" [attr.data-testid]="'crew-role-' + line.roleKey">
+        <span class="crew-role-name">{{ 'crew_role' | translatePipe }}: {{ line.roleName }}</span>
+        @if (line.unplanned) {
+          <span class="crew-warn">{{ 'crew_unplanned_role' | translatePipe }}</span>
+        } @else {
+          <span
+            >{{ 'crew_planned' | translatePipe }} {{ line.planned }} · {{ 'crew_assigned' | translatePipe }}
+            {{ line.assigned }}</span
+          >
+          @if (line.short > 0) {
+            <span class="crew-warn">{{ 'crew_short' | translatePipe }} {{ line.short }}</span>
+          } @else if (line.extra > 0) {
+            <span class="crew-warn">{{ 'crew_extra' | translatePipe }} {{ line.extra }}</span>
+          }
+        }
+      </p>
+    }
+
+    @if (crew_().length === 0) {
+      <app-empty-state [compact]="true" messageKey="crew_empty" icon="users" />
+    }
+
+    @for (member of crew_(); track member.id; let i = $index) {
+      <div class="crew-row" [attr.data-testid]="'crew-row-' + i">
+        <input
+          type="text"
+          class="c-input crew-name"
+          maxlength="80"
+          [class.is-invalid]="!member.name.trim()"
+          [appTooltip]="member.name.trim() ? '' : ('crew_name_required' | translatePipe)"
+          [attr.aria-label]="'crew_name' | translatePipe"
+          [placeholder]="'crew_name' | translatePipe"
+          [value]="member.name"
+          [appDisabledWhy]="canEdit_() ? null : ('money_locked_hint' | translatePipe)"
+          [attr.data-testid]="'crew-name-' + i"
+          (input)="setName_(member.id, inputValue_($event))"
+        />
+        <app-custom-select
+          class="crew-role"
+          [options]="roleOptionsFor_(member)"
+          [translateLabels]="false"
+          [placeholder]="'crew_role' | translatePipe"
+          [ngModel]="member.roleKey ?? ''"
+          [disabledWhy]="canEdit_() ? null : ('money_locked_hint' | translatePipe)"
+          [attr.data-testid]="'crew-role-' + i"
+          (valueChange)="setRole_(member.id, $event)"
+        />
+        <input
+          type="tel"
+          class="c-input crew-phone"
+          dir="ltr"
+          maxlength="30"
+          [attr.aria-label]="'crew_phone' | translatePipe"
+          [placeholder]="'crew_phone' | translatePipe"
+          [value]="member.phone ?? ''"
+          [appDisabledWhy]="canEdit_() ? null : ('money_locked_hint' | translatePipe)"
+          [attr.data-testid]="'crew-phone-' + i"
+          (input)="setPhone_(member.id, inputValue_($event))"
+        />
+        <app-time-field
+          class="crew-call"
+          [value]="member.callTime ?? ''"
+          [disabledWhy]="canEdit_() ? null : ('money_locked_hint' | translatePipe)"
+          ariaLabelKey="crew_call_time"
+          [attr.data-testid]="'crew-call-' + i"
+          (committed)="setCall_(member.id, $event)"
+        />
+        <input
+          type="text"
+          class="c-input crew-note"
+          maxlength="200"
+          [attr.aria-label]="'crew_note' | translatePipe"
+          [placeholder]="'crew_note' | translatePipe"
+          [value]="member.note ?? ''"
+          [appDisabledWhy]="canEdit_() ? null : ('money_locked_hint' | translatePipe)"
+          (input)="setNote_(member.id, inputValue_($event))"
+        />
+        <span class="crew-actions">
+          <button
+            type="button"
+            class="c-icon-btn"
+            [attr.aria-label]="'crew_wa' | translatePipe"
+            [appTooltip]="'crew_wa' | translatePipe"
+            [appDisabledWhy]="waLink_(member) ? null : ('crew_wa_why_no_phone' | translatePipe)"
+            [attr.data-testid]="'crew-wa-' + i"
+            (click)="openWa_(member)"
+          >
+            <lucide-icon name="message-circle" [size]="16"></lucide-icon>
+          </button>
+          <button
+            type="button"
+            class="c-icon-btn"
+            [attr.aria-label]="'crew_remove' | translatePipe"
+            [appTooltip]="'crew_remove' | translatePipe"
+            [appDisabledWhy]="canEdit_() ? null : ('money_locked_hint' | translatePipe)"
+            [attr.data-testid]="'crew-remove-' + i"
+            (click)="remove_(member.id)"
+          >
+            <lucide-icon name="trash-2" [size]="16"></lucide-icon>
+          </button>
+        </span>
+      </div>
+    }
+
+    <div class="c-chip-group">
+      <button
+        type="button"
+        class="c-chip c-chip--tap"
+        data-testid="crew-add"
+        [appDisabledWhy]="canEdit_() ? null : ('money_locked_hint' | translatePipe)"
+        (click)="add_()"
+      >
+        <lucide-icon name="plus" [size]="16"></lucide-icon>
+        {{ 'crew_add' | translatePipe }}
+      </button>
+      <button
+        type="button"
+        class="c-chip c-chip--tap"
+        data-testid="crew-feed"
+        [appDisabledWhy]="feedWhy_()"
+        (click)="feed_()"
+      >
+        {{ 'crew_feed' | translatePipe }}
+      </button>
+      <button
+        type="button"
+        class="c-chip c-chip--tap"
+        data-testid="crew-copy"
+        [appDisabledWhy]="assignedCount_() === 0 ? ('crew_empty' | translatePipe) : null"
+        (click)="copyAll_()"
+      >
+        <lucide-icon name="copy" [size]="16"></lucide-icon>
+        {{ 'crew_copy_all' | translatePipe }}
+      </button>
+    </div>
+  </section>
+}

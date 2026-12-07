@@ -22,12 +22,13 @@ describe('menu money form', () => {
   })
 
   it('an empty form saves no money keys (an empty price is not 0)', () => {
-    expect(moneyFieldsFromForm(group().getRawValue())).toEqual({ labour: [] })
+    expect(moneyFieldsFromForm(group().getRawValue())).toEqual({ labour: [], crew: [] })
   })
 
   it('a price of 0 is kept', () => {
     expect(moneyFieldsFromForm({ ...group().getRawValue(), pricePerGuest: 0 })).toEqual({
       labour: [],
+      crew: [],
       pricePerGuest: 0
     })
   })
@@ -39,10 +40,12 @@ describe('menu money form', () => {
       extraCostNote: ' הובלה ',
       profitTargetPct: 15,
       safetyMarginPct: null,
-      labour: []
+      labour: [],
+      crew: []
     })
     expect(fields).toEqual({
       labour: [],
+      crew: [],
       pricePerGuest: 200,
       extraCosts: { amount: 1000, note: 'הובלה' },
       targetsOverride: { profitTargetPct: 15 }
@@ -53,12 +56,17 @@ describe('menu money form', () => {
       extraCostNote: 'הובלה',
       profitTargetPct: 15,
       safetyMarginPct: null,
-      labour: []
+      labour: [],
+      crew: []
     })
   })
 
   it('a note without an amount saves amount 0', () => {
-    expect(moneyFieldsFromForm({ extraCostNote: 'x' })).toEqual({ labour: [], extraCosts: { amount: 0, note: 'x' } })
+    expect(moneyFieldsFromForm({ extraCostNote: 'x' })).toEqual({
+      labour: [],
+      crew: [],
+      extraCosts: { amount: 0, note: 'x' }
+    })
   })
 
   it('plan 830: labour lines are kept when valid, hours only for hour lines, an emptied list is sent as []', () => {
@@ -70,5 +78,25 @@ describe('menu money form', () => {
     expect(moneyFormFromEvent({ labour: [cook] }).labour).toEqual([cook])
     expect(moneyFormFromEvent({}).labour).toEqual([])
     expect(moneyFieldsFromForm({ labour: [] }).labour).toEqual([])
+  })
+
+  it('plan 852: crew is always written, rows with an empty name are dropped, empty phone and note are left out', () => {
+    expect(moneyFieldsFromForm({ crew: [] }).crew).toEqual([])
+    const fields = moneyFieldsFromForm({
+      crew: [
+        { id: 'a', name: ' דני ', roleKey: 'w', roleName: 'מלצר', phone: ' ', callTime: '', note: '' },
+        { id: 'b', name: '   ' },
+        { id: 'c', name: 'רוני', phone: '0501234567', callTime: '17:30', note: ' מגיעה ברכב ' }
+      ]
+    })
+    expect(fields.crew).toEqual([
+      { id: 'a', name: 'דני', roleKey: 'w', roleName: 'מלצר', callTime: '' },
+      { id: 'c', name: 'רוני', phone: '0501234567', callTime: '17:30', note: 'מגיעה ברכב' }
+    ])
+  })
+
+  it('plan 852: an event with no crew reads as an empty list', () => {
+    expect(moneyFormFromEvent({}).crew).toEqual([])
+    expect(moneyFormFromEvent({ crew: [{ id: 'a', name: 'דני' }] }).crew).toEqual([{ id: 'a', name: 'דני' }])
   })
 })

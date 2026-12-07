@@ -323,6 +323,8 @@
   <app-event-dietary-panel [event]="stored" [canEdit]="dietaryCanEdit_()" />
   } }
 
+  <app-event-crew-panel [moneyForm]="form_.controls.money" [event]="liveEvent_()" [eventId]="editingId_()" />
+
   <app-pricing-meter
     [event]="liveEvent_()"
     [plan]="menuPlan_()"

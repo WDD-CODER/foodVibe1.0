@@ -424,6 +424,14 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - When: a page shows events laid out by day.
 - Known copies: none.
 
+### event-crew — who works an event
+
+- Status: stable — plan 852
+- Use: `src/app/core/utils/crew-schedule.util.ts` (`crewByRole`, `feedLabourFromCrew`, `crewScheduleText`, `crewScheduleLink`) · `app-event-crew-panel` (`src/app/pages/menu-intelligence/components/event-crew-panel/`, owner only; `crew` is a money field)
+- When: a screen lists the people of an event, compares them with the labour lines or sends them their schedule; never per-person pay.
+- Pieces: crew-schedule.util.ts, event-crew-panel.
+- Known copies: none.
+
 ## Logic families
 
 ### entity-data-service — load and save one entity type
@@ -562,6 +570,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Plan 632: `APP_RELOAD` in `src/app/core/utils/app-reload.util.ts` is the one way to reload the whole application at a path (`UserService.switchBusiness` and a refresh that moves the business call it); specs replace the token, no page calls `window.location` itself.
 - `toCsv(columns, rows)` / `downloadCsv(text, fileName)` in `src/app/core/utils/csv.util.ts`: RFC 4180 CSV with a UTF-8 BOM and formula-injection guard, plus the Blob download (plan 557; the owner's front desk data export).
 - `waLink(phone, text?)` in `src/app/core/utils/wa-link.util.ts`: a WhatsApp link from a stored phone (plan 552; plan 555 reuses it).
+- Plan 852: `crewByRole`, `feedLabourFromCrew`, `crewScheduleText`, `crewScheduleLink` in `src/app/core/utils/crew-schedule.util.ts` — an event's crew roster against its labour lines and the per-person WhatsApp schedule; the panel is `app-event-crew-panel` (owner only, `crew` is a money field).
 - `scalingRuleFrom(values, hadRule)` / `scalingRuleErrors(values)` in `src/app/core/utils/scaling-rule.util.ts`: the equipment loading rule (one per N guests, min, max) built and checked from form values; the full equipment form and the list's quick-edit popup both call it (plan 640).
 - `aiCapErrorKey(err)` in `src/app/core/utils/ai-error.util.ts`: the dictionary key `ai_monthly_cap_reached` for the server's monthly-cap refusal, else null; every place that maps an AI 429 asks it first (plan 620).
 - Plan 636: `stock-count.util.ts` (`src/app/core/utils/stock-count.util.ts`) — `unitOptionsFor`, `belowMinimum` and `countedAtFromIso`, the pure rules of the stock count sheet; conversion itself stays the shared `toBase`.
