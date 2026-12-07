@@ -60,6 +60,10 @@ public/assets/data/dictionary.json
 docs/brain/remarks/**
 .claude/todo.md
 plans/877-pilot-precheck-fixes.plan.md
+src/app/core/components/header/header.component.spec.ts
+src/app/pages/diagnosis/components/diag-invoice-queue/diag-invoice-queue.component.spec.ts
+src/app/pages/frontdesk/assistant/assistant-settings.data.spec.ts
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
