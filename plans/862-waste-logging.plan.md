@@ -248,3 +248,5 @@ Evidence:
 - `pnpm run lint` → exit 0 (0 errors)
 - `pnpm run test:ci` → first run 1 failure in `qr-code.component.spec.ts` (timing, untouched file); rerun exit 0, 4879 SUCCESS
 - `pnpm run test:server waste.test …` → exit 0, 207 passed
+- `kit-checks.mjs --base origin/orch/pilot-w3` → `KIT_CHECKS: ok (6 checks)`, after the page moved onto the engine classes (`c-page`, `c-stack`, `c-list`, `c-note`)
+- `scope-check`: run with this folder's `scripts/scope-check.mjs` (the main folder's copy reads the main folder's HEAD)
