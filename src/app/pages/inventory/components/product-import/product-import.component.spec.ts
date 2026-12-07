@@ -1242,6 +1242,14 @@ describe('ProductImportComponent', () => {
       expect(el().querySelector('app-credit-request-dialog')).not.toBeNull()
     })
 
+    it('plan 878: the strip explains the agreed price in a tooltip', async () => {
+      await saveWith([row('עגבנייה', 6.2)], 'sup1')
+      const text = byId('credit-strip')!.querySelector<HTMLElement>('.import-credit__text')!
+      text.focus()
+      expect(document.body.querySelector('.c-tooltip')?.textContent).toContain('credit_request_agreed_hint')
+      text.blur()
+    })
+
     it('gives no strip for another supplier price added as a new source', async () => {
       await saveWith([row('לחם', 142)], 'supE')
       expect(byId('credit-strip')).toBeNull()

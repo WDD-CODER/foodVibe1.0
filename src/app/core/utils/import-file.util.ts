@@ -358,6 +358,8 @@ export interface CleanBase {
 
 export interface CleanProduct extends CleanBase {
   baseUnit: string
+  /** The unit cell as written in the file. */
+  unitWord?: string
   price: number | null
   category: string | null
   purchaseUnit: string | null
@@ -443,6 +445,7 @@ export function cleanProductRows(rows: string[][], mapping: string[], options: P
       name,
       reasons,
       baseUnit,
+      unitWord,
       price,
       category: valueOf(row, mapping, 'category') || null,
       purchaseUnit,
@@ -535,12 +538,23 @@ export function classifyProductRow(
 ): { status: ProductRowStatus; reasons: RowReason[] } {
   // A matched product with no price in the file (a product with no supplier in the price list download) changes nothing.
   const reasons = match ? row.reasons.filter((r) => r !== 'no_price') : row.reasons
+  const current = match?.sources?.find((s) => s.supplierId === (supplierId ?? ''))
+  // Plan 878: the download writes the stored unit as it is, a pack or other unit too. A row that carries that same
+  // unit and the same price (or none) changes nothing, whatever the unit is.
+  if (
+    match &&
+    reasons.every((r) => r === 'unit_unknown') &&
+    row.unitWord !== undefined &&
+    row.unitWord === (match.baseUnit ?? '').trim() &&
+    (row.price === null || current?.price === row.price)
+  ) {
+    return { status: 'same', reasons: [] }
+  }
   if (reasons.length) return { status: 'problem', reasons }
   if (!match) return { status: 'new', reasons: [] }
   if (row.price === null) return { status: 'same', reasons: [] }
   const converted = priceInProductUnit(row.price, row.baseUnit, match.baseUnit)
   if (converted === null) return { status: 'problem', reasons: ['unit_mismatch'] }
-  const current = match.sources?.find((s) => s.supplierId === (supplierId ?? ''))
   return { status: current && current.price === converted ? 'same' : 'update', reasons: [] }
 }
 
@@ -622,7 +636,12 @@ export function priceListCsv(products: ExportProduct[], suppliers: ExportSupplie
       })
       continue
     }
+    // A second price at the same supplier name would re-import as a duplicate row; the first is the one compared.
+    const written = new Set<string>()
     for (const s of sources) {
+      const supplierKey = normalizeName(names.get(s.supplierId) ?? '')
+      if (written.has(supplierKey)) continue
+      written.add(supplierKey)
       lines.push({
         ...base,
         supplier: names.get(s.supplierId) ?? '',

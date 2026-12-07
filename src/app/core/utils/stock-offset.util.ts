@@ -3,7 +3,7 @@ import type { RawLine } from '../engine/event-plan.types'
 import { cleanFloat } from '../engine/rounding'
 import type { SupplierOrderCard } from './supplier-orders.util'
 
-/** Plan 854: a count older than this many whole days is flagged as possibly out of date (it is still applied). */
+/** Plan 854: a count older than this many days is flagged as possibly out of date (it is still applied). */
 export const STOCK_STALE_DAYS = 7
 
 const DAY_MS = 86_400_000
@@ -89,7 +89,7 @@ export function applyStockOffset(
         toOrder: ignored ? line.buyQty : toOrder,
         countedAt: row.countedAt,
         ageDays,
-        stale: ageDays > STOCK_STALE_DAYS,
+        stale: now - row.countedAt > STOCK_STALE_DAYS * DAY_MS,
         ignored,
         covered: !ignored && toOrder <= 0
       }

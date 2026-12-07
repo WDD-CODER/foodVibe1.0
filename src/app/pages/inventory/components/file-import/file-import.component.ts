@@ -218,9 +218,16 @@ export class FileImportComponent {
     return [...names.values()]
   })
 
-  /** Products: only rows with no problem are saved (a row that needs review waits until the file is fixed). */
+  /**
+   * Products: only rows with no problem are saved (a row that needs review waits until the file is fixed). An unchanged
+   * row in a unit the server does not take (plan 878: `unit_unknown` yet `same`) is not sent either.
+   */
   private readonly sendable_ = computed(() =>
-    this.preview_().filter((r) => (this.kind_() === 'products' ? r.status !== 'problem' : isSendable(r.base)))
+    this.preview_().filter((r) =>
+      this.kind_() === 'products'
+        ? r.status !== 'problem' && !r.base.reasons.includes('unit_unknown')
+        : isSendable(r.base)
+    )
   )
 
   /** Why the save button is off (a dictionary key), or null when it works. */
@@ -336,7 +343,7 @@ export class FileImportComponent {
     const total = { created: 0, updated: 0, skipped: 0 }
     let saved = 0
     try {
-      const heldBack = this.preview_().filter((r) => r.status === 'problem').length
+      const heldBack = this.preview_().length - this.sendable_().length
       const rows = this.sendable_().map((r) => r.base)
       if (this.kind_() === 'products') {
         saved = await this.saveProducts_(rows as CleanProduct[], total)

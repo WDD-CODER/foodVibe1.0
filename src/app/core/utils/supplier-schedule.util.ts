@@ -17,7 +17,7 @@ export interface PlanSchedule {
   nextDelivery: string
   /** The delivery day that serves the event (the day before it or earlier); null without a usable event date. */
   eventDelivery: string | null
-  /** The date the order must leave by for the event; null without a usable event date or when late. */
+  /** The date the order must leave by to get `nextDelivery`; null without a usable event date or when late. */
   orderBy: string | null
   /** The valid cutoff time, or null. */
   cutoff: string | null
@@ -97,7 +97,8 @@ export function planSchedule(terms: SupplierTerms, eventDate: string | undefined
     kind: late ? 'late' : 'ok',
     nextDelivery,
     eventDelivery,
-    orderBy: late ? null : addDays(eventDelivery, -lead),
+    // Counted from the delivery the card prints, so it is never after that delivery (plan 878).
+    orderBy: late ? null : addDays(nextDelivery, -lead),
     cutoff
   }
 }

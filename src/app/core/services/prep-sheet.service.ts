@@ -25,6 +25,13 @@ interface QueuedTick {
 }
 
 const cacheKey = (from: string, to: string): string => `prep-sheets:${from}:${to}`
+const LAST_KEY = 'prep-sheets:last'
+
+interface LastRead {
+  from: string
+  to: string
+  sheets: PrepSheet[]
+}
 
 /** The server-only `prepSheets` router (never the generic data API). */
 const PREP_SHEETS_URL = `${environment.apiUrl}/api/v1/prep-sheets`
@@ -104,13 +111,12 @@ export class PrepSheetService {
       )
       this.offline_.reportReachable()
       this.offline_.cacheWrite(cacheKey(from, to), res.sheets)
+      this.offline_.cacheWrite(LAST_KEY, { from, to, sheets: res.sheets } satisfies LastRead)
       this.cachedAt_.set(null)
       this.sheets_.set(this.withQueued_(res.sheets))
       return true
     } catch (err) {
-      const copy = OfflineSyncService.isNetworkError(err)
-        ? this.offline_.cacheRead<PrepSheet[]>(cacheKey(from, to))
-        : null
+      const copy = OfflineSyncService.isNetworkError(err) ? this.savedCopy_(from, to) : null
       if (copy) {
         this.offline_.reportNetworkError()
         this.cachedAt_.set(copy.at)
@@ -123,6 +129,20 @@ export class PrepSheetService {
     } finally {
       this.loading_.set(false)
     }
+  }
+
+  /**
+   * The saved answer for `from`..`to`. Without one, the last list that was read stands in (plan 878): its sheets of
+   * these days, when it has any or covered all of them.
+   */
+  private savedCopy_(from: string, to: string): { value: PrepSheet[]; at: number } | null {
+    const exact = this.offline_.cacheRead<PrepSheet[]>(cacheKey(from, to))
+    if (exact) return exact
+    const last = this.offline_.cacheRead<LastRead>(LAST_KEY)
+    if (!last) return null
+    const value = last.value.sheets.filter((s) => s.eventDate >= from && s.eventDate <= to)
+    const covered = last.value.from <= from && last.value.to >= to
+    return value.length > 0 || covered ? { value, at: last.at } : null
   }
 
   /** The event's sheet, `null` when it has none; rejects on any other failure. */
