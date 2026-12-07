@@ -89,34 +89,35 @@
   min-inline-size: 0;
 }
 
-.cal-pill {
+/* Plan 880: every event is a named chip that reads as a button. Two classes, so it beats the global `.c-chip--tap`. */
+.c-chip.cal-pill {
   display: flex;
   align-items: center;
-  gap: 0.25rem;
+  gap: var(--space-1);
+  min-inline-size: 0;
+  padding-inline: var(--space-1);
   font-size: var(--fs-xs);
   text-decoration: none;
-  color: inherit;
-  min-inline-size: 0;
+  background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+  border-color: color-mix(in srgb, var(--color-primary) 40%, transparent);
+  border-radius: var(--radius-sm);
   white-space: nowrap;
   overflow: hidden;
 }
 
+.cal-pill-time {
+  flex: none;
+}
+
 .cal-pill-name {
+  min-inline-size: 0;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.cal-pill--done {
-  opacity: 0.5;
-}
-
-.cal-dot {
-  display: none;
-  inline-size: 0.5rem;
-  block-size: 0.5rem;
-  border-radius: 50%;
-  background: currentColor;
-  flex: none;
+.c-chip.cal-pill--done,
+.cal-event.cal-pill--done {
+  opacity: 0.6;
 }
 
 .cal-more {
@@ -170,7 +171,8 @@
   gap: 0.15rem;
   padding: 0.4rem;
   border-radius: var(--radius-sm);
-  background: color-mix(in srgb, currentColor 6%, transparent);
+  background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-primary) 40%, transparent);
   color: inherit;
   text-decoration: none;
   min-inline-size: 0;
@@ -202,21 +204,26 @@
 }
 
 @media (max-width: $break-phone-max) {
+  .cal {
+    padding: var(--space-1);
+  }
+
   .cal-cell {
-    min-block-size: 4rem;
+    min-block-size: 6.5rem;
+    padding: 1px;
   }
 
-  .cal-pills {
-    flex-direction: row;
-    flex-wrap: wrap;
+  /* A phone column is narrow: the time sits above the name, and the chip is a full 44px tap target. */
+  .c-chip.cal-pill {
+    flex-direction: column;
+    justify-content: center;
+    align-items: stretch;
+    gap: 0;
+    min-block-size: 2.75rem;
+    padding-inline: 2px;
+    font-size: var(--fs-sm);
   }
 
-  .cal-dot {
-    display: inline-block;
-  }
-
-  .cal-pill-time,
-  .cal-pill-name,
   .cal-clash-text {
     display: none;
   }

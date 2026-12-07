@@ -2,6 +2,7 @@ import {
   EVENT_STAGE_ORDER,
   canPickNotClosed,
   isActiveStage,
+  isListedByDefault,
   needsDateFor,
   selectableStages,
   stageErrorKey,
@@ -42,6 +43,15 @@ describe('event-stage-ui.util', () => {
       expect(isActiveStage(stage)).toBeTrue()
     }
     expect(isActiveStage(undefined)).toBeTrue()
+  })
+
+  it('isListedByDefault is false only for not_closed (plan 880)', () => {
+    expect(isListedByDefault('not_closed')).toBeFalse()
+    expect(isListedByDefault('finished')).toBeTrue()
+    for (const stage of EVENT_STAGE_ORDER.filter((s) => s !== 'not_closed')) {
+      expect(isListedByDefault(stage)).toBeTrue()
+    }
+    expect(isListedByDefault(undefined)).toBeTrue()
   })
 
   it('stageLabelKey builds the dictionary key', () => {

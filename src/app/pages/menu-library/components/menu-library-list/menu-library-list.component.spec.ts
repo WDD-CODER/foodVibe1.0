@@ -4,7 +4,8 @@ import { Bookmark, LucideAngularModule, Palette } from 'lucide-angular'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
-import { Router, provideRouter } from '@angular/router'
+import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router'
+import { of } from 'rxjs'
 import type { ModuleKey } from '@schemas/modules-pure'
 import { MenuLibraryListComponent } from './menu-library-list.component'
 import { MenuEventDataService } from '@services/menu-event-data.service'
@@ -87,9 +88,21 @@ describe('MenuLibraryListComponent stage filter', () => {
     fixture.detectChanges()
   })
 
-  it('opens on the "active" view that hides finished and not-closed events', () => {
+  it('opens on the default view that keeps finished events and hides not-closed ones (plan 880)', () => {
     expect(filter().stageFilter_()).toBe('active')
-    expect(names()).toEqual(jasmine.arrayWithExactContents(['אירוע a', 'אירוע b', 'אירוע c', 'אירוע f']))
+    expect(names()).toEqual(jasmine.arrayWithExactContents(['אירוע a', 'אירוע b', 'אירוע c', 'אירוע d', 'אירוע f']))
+  })
+
+  it('marks only the finished row as done, with the chip, dimmed (plan 880)', () => {
+    const host = fixture.nativeElement as HTMLElement
+    document.body.appendChild(host)
+    const done = Array.from(host.querySelectorAll<HTMLElement>('.c-list-row.is-done'))
+    expect(done.length).toBe(1)
+    expect(done[0].querySelector('.c-row-link')?.textContent?.trim()).toBe('אירוע d')
+    expect(done[0].querySelector('.done-chip')?.textContent?.trim()).toBe('event_done_chip')
+    expect(host.querySelectorAll('.done-chip').length).toBe(1)
+    expect(getComputedStyle(done[0].querySelector('.c-row-link')!).opacity).toBe('0.6')
+    host.remove()
   })
 
   it('stage=all shows every event', () => {
@@ -112,7 +125,7 @@ describe('MenuLibraryListComponent stage filter', () => {
 
   it('shows a stage chip on every card and the "ישן" tag only on legacy events', () => {
     const cards = Array.from(fixture.nativeElement.querySelectorAll('.c-list-row')) as HTMLElement[]
-    expect(cards.length).toBe(4)
+    expect(cards.length).toBe(5)
     expect(cards.every((card) => !!card.querySelector('.c-chip--tag'))).toBeTrue()
     const legacy = cards.filter((card) => (card.textContent ?? '').includes('event_legacy'))
     expect(legacy.length).toBe(1)
@@ -186,6 +199,34 @@ describe('MenuLibraryListComponent stage filter', () => {
       toggle()!.click()
       fixture.detectChanges()
       expect(names().length).toBe(6)
+    })
+
+    it('with the button on and the default stage filter, a finished event that owes money is listed (plan 880)', () => {
+      filter().stageFilter_.set('active')
+      fixture.detectChanges()
+      toggle()!.click()
+      fixture.detectChanges()
+      expect(names()).toEqual(jasmine.arrayWithExactContents(['אירוע o', 'אירוע l', 'אירוע d']))
+    })
+
+    it('the button ignores a picked stage but keeps the other filters (plan 880)', () => {
+      filter().stageFilter_.set('quote_sent')
+      toggle()!.click()
+      fixture.detectChanges()
+      expect(names().length).toBe(3)
+      ;(component as unknown as { searchQuery_: { set(v: string): void } }).searchQuery_.set('אירוע d')
+      fixture.detectChanges()
+      expect(names()).toEqual(['אירוע d'])
+    })
+
+    it('?balances=1 turns the open-balances filter on (plan 880)', () => {
+      const route = TestBed.inject(ActivatedRoute)
+      Object.defineProperty(route, 'queryParamMap', { value: of(convertToParamMap({ balances: '1' })) })
+      fixture = TestBed.createComponent(MenuLibraryListComponent)
+      component = fixture.componentInstance
+      fixture.detectChanges()
+      expect(toggle()!.getAttribute('aria-pressed')).toBe('true')
+      expect(names()).toEqual(jasmine.arrayWithExactContents(['אירוע o', 'אירוע l', 'אירוע d']))
     })
 
     it('a user who may not edit money sees no chip and no button', () => {

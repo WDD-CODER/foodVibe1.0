@@ -1,5 +1,7 @@
 import { FrontDeskBadgeService } from '@services/front-desk-badge.service'
 import { InboxBadgeService } from '@services/inbox-badge.service'
+import { MenuEventDataService } from '@services/menu-event-data.service'
+import { OpenBalanceBadgeService } from '@services/open-balance-badge.service'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { HttpClientTestingModule } from '@angular/common/http/testing'
 import { HeaderComponent } from './header.component'
@@ -22,7 +24,15 @@ import { PHONE_QUERY } from '@utils/breakpoints'
 import { authGuard } from '../../guards/auth.guard'
 
 /** Plan 646: the header now holds the bell and the diagnosis entry. */
-const inboxStub = { provide: InboxBadgeService, useValue: { pendingCount_: signal(0) } }
+const inboxOnlyStub = { provide: InboxBadgeService, useValue: { pendingCount_: signal(0) } }
+/** Plan 880: nothing is owed unless a case says so. */
+const openCount = signal(0)
+const openTotal = signal(0)
+/** The two event-and-inbox badges together (a provider list may be nested). */
+const inboxStub = [
+  inboxOnlyStub,
+  { provide: OpenBalanceBadgeService, useValue: { count_: openCount, total_: openTotal } }
+]
 const HEADER_ICONS = { ...TEST_LUCIDE_ICONS, Bell, Stethoscope, Utensils }
 
 /** Plan 620: every module on by default; a case sets `modulesOn` to turn some off. */
@@ -38,6 +48,8 @@ const permissionStub = { provide: PermissionService, useValue: { isOwner_: owner
 beforeEach(() => {
   modulesOn.set(ALL_MODULES)
   ownerRights.set(false)
+  openCount.set(0)
+  openTotal.set(0)
 })
 
 describe('HeaderComponent', () => {
@@ -101,6 +113,22 @@ describe('HeaderComponent', () => {
   it('should have 5 navigation links (the Front Desk link included, plan 547)', () => {
     const navLinks = fixture.nativeElement.querySelectorAll('li a')
     expect(navLinks.length).toBe(5)
+  })
+
+  describe('open payments (plan 880)', () => {
+    const pill = () => fixture.nativeElement.querySelector('[data-testid="header-open-balances"]') as HTMLElement | null
+
+    it('shows the count and the total and links to the filtered events list', () => {
+      expect(pill()).toBeNull()
+      openCount.set(2)
+      openTotal.set(7500)
+      fixture.detectChanges()
+      expect(pill()!.textContent).toContain('balances_open')
+      expect(pill()!.querySelector('.c-chip__count')?.textContent?.trim()).toBe('2')
+      expect(pill()!.getAttribute('href')).toBe('/menu-library?balances=1')
+      const tip = (fixture.componentInstance as unknown as { openBalanceTip_(): string }).openBalanceTip_()
+      expect(tip).toContain('₪7,500.00')
+    })
   })
 
   describe('modules (plan 620)', () => {
@@ -753,5 +781,75 @@ describe('HeaderComponent sign out of all devices (plan 792)', () => {
     await press()
     expect(userMsg.onSetErrorMsg).toHaveBeenCalledTimes(1)
     expect(userMsg.onSetSuccessMsg).not.toHaveBeenCalled()
+  })
+})
+
+describe('HeaderComponent open payments permission and module (plan 880)', () => {
+  const canMoney = signal(true)
+  const owed = {
+    _id: 'e1',
+    stage: 'finished',
+    pricing: { foodCost: 0, revenue: 1000, profit: 0, profitPct: null, partial: false, computedAt: 1 }
+  }
+  let fixture: ComponentFixture<HeaderComponent>
+
+  beforeEach(async () => {
+    canMoney.set(true)
+    await TestBed.configureTestingModule({
+      imports: [HeaderComponent, HttpClientTestingModule, LucideAngularModule.pick(HEADER_ICONS)],
+      providers: [
+        moduleStub,
+        // the real open-balance service here
+        inboxOnlyStub,
+        provideRouter([]),
+        { provide: PermissionService, useValue: { isOwner_: signal(false), can: () => canMoney() } },
+        {
+          provide: MenuEventDataService,
+          useValue: { allMenuEvents_: signal([owed]), ensureLoaded: () => Promise.resolve() }
+        },
+        {
+          provide: UserService,
+          useValue: {
+            isLoggedIn: () => true,
+            user_: signal({ _id: 'u1', name: 'dana' }),
+            isPlatformAdmin_: signal(false),
+            isOwner_: signal(false),
+            acting_: signal(null),
+            homeBusinessId_: signal(null),
+            consumeAccessEndedNotice: () => false,
+            logout: () => of(null)
+          }
+        }
+      ]
+    }).compileComponents()
+    fixture = TestBed.createComponent(HeaderComponent)
+    fixture.detectChanges()
+  })
+
+  const host = () => fixture.nativeElement as HTMLElement
+  const links = () => host().querySelectorAll('a[href="/menu-library?balances=1"]').length
+  const openProfile = () => {
+    host().querySelector<HTMLButtonElement>('.bottom-nav__profile .bottom-nav__item')!.click()
+    fixture.detectChanges()
+  }
+
+  it('is in the top row and in the phone profile menu', () => {
+    expect(links()).toBe(1)
+    openProfile()
+    expect(links()).toBe(2)
+  })
+
+  it('is absent without the money permission', () => {
+    canMoney.set(false)
+    fixture.detectChanges()
+    openProfile()
+    expect(links()).toBe(0)
+  })
+
+  it('is absent without the events module', () => {
+    modulesOn.set(['frontdesk'])
+    fixture.detectChanges()
+    openProfile()
+    expect(links()).toBe(0)
   })
 })

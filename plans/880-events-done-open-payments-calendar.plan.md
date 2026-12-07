@@ -22,13 +22,13 @@ Causes found in the code:
 
 Done when:
 
-- [ ] [auto] `pnpm run build` passes.
-- [ ] [auto] `pnpm exec ng test --include src/app/pages/menu-library/components/menu-library-list/menu-library-list.component.spec.ts --watch=false` passes, with cases: (a) with the open-balances button on and the stage filter at its default, a finished event with money owed is listed; (b) the default list shows a finished event with a «בוצע» chip and does not show a `not_closed` event; (c) the `?balances=1` query turns the open-balances filter on.
-- [ ] [auto] `pnpm exec ng test --include src/app/core/engine/event-payments.spec.ts --watch=false` passes, with a case for the new `openBalanceEvents` helper (booked events with balance above 0 only; finished included; overpaid and unpriced excluded).
-- [ ] [auto] `pnpm exec ng test --include src/app/core/services/open-balance-badge.service.spec.ts --watch=false` passes (count and total from events; zero when the user may not edit money).
-- [ ] [auto] `pnpm exec ng test --include src/app/core/components/header/header.component.spec.ts --watch=false` passes, with a case: the open-payments item shows count and total and links to `/menu-library` with `balances=1`; it is absent without the money permission or without the events module.
-- [ ] [auto] `pnpm exec ng test --include src/app/core/utils/event-stage-ui.util.spec.ts --watch=false` passes, with cases for `isListedByDefault`.
-- [ ] [auto] `node --test server/test/seed-pilot-demo.test.js server/test/seed-qa-business.test.js` passes with the two past events.
+- [x] [auto] `pnpm run build` passes.
+- [x] [auto] `pnpm exec ng test --include src/app/pages/menu-library/components/menu-library-list/menu-library-list.component.spec.ts --watch=false` passes, with cases: (a) with the open-balances button on and the stage filter at its default, a finished event with money owed is listed; (b) the default list shows a finished event with a «בוצע» chip and does not show a `not_closed` event; (c) the `?balances=1` query turns the open-balances filter on.
+- [x] [auto] `pnpm exec ng test --include src/app/core/engine/event-payments.spec.ts --watch=false` passes, with a case for the new `openBalanceEvents` helper (booked events with balance above 0 only; finished included; overpaid and unpriced excluded).
+- [x] [auto] `pnpm exec ng test --include src/app/core/services/open-balance-badge.service.spec.ts --watch=false` passes (count and total from events; zero when the user may not edit money).
+- [x] [auto] `pnpm exec ng test --include src/app/core/components/header/header.component.spec.ts --watch=false` passes, with a case: the open-payments item shows count and total and links to `/menu-library` with `balances=1`; it is absent without the money permission or without the events module.
+- [x] [auto] `pnpm exec ng test --include src/app/core/utils/event-stage-ui.util.spec.ts --watch=false` passes, with cases for `isListedByDefault`.
+- [x] [auto] `node --test server/test/seed-pilot-demo.test.js server/test/seed-qa-business.test.js` passes with the two past events.
 - [ ] [ui] `e2e/ui/880-1.spec.ts` on a seeded slot: `/menu-library` lists the past paid event and the past open-payment event with «בוצע»; «יתרות פתוחות» lists the open-payment one; the header item opens the same list; at 390px `/events-calendar` shows each event as a chip with its name, at least 44 px tall to tap, and clicking it opens the event.
 - [ ] [human] Phone and desktop look of the calendar chips and the done marker in the list.
 
@@ -123,13 +123,13 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`. Print one lin
 
 ## Atomic Sub-tasks
 
-- [ ] 880-1: Make the open-balances button list every event that owes money — skip the stage filter while it is on — src/app/pages/menu-library/components/menu-library-list/menu-library-list.component.ts, src/app/pages/menu-library/components/menu-library-list/menu-library-list.component.spec.ts
-- [ ] 880-2: Keep finished events in the events list, marked as done — new `isListedByDefault`, «בוצע» chip, dimmed row, new dictionary keys — src/app/core/utils/event-stage-ui.util.ts, src/app/core/utils/event-stage-ui.util.spec.ts, src/app/pages/menu-library/components/menu-library-list/**, public/assets/data/dictionary.json
-- [ ] 880-3: Share one rule for which events owe money — new `openBalanceEvents` helper used by the list and the header — src/app/core/engine/event-payments.ts, src/app/core/engine/event-payments.spec.ts, src/app/pages/menu-library/components/menu-library-list/menu-library-list.component.ts
-- [ ] 880-4: Show open payments in the top header — new `OpenBalanceBadgeService`, header item with count, phone menu entry, `balances=1` deep link — src/app/core/services/open-balance-badge.service.ts (new), src/app/core/services/open-balance-badge.service.spec.ts (new), src/app/core/components/header/**, src/app/pages/menu-library/components/menu-library-list/menu-library-list.component.ts, dictionary.json, src/app/core/services/breadcrumbs.md, docs/brain/inventory.md, docs/brain/component-families.md
-- [ ] 880-5: Show each calendar event as a named, tappable chip on every screen — taller phone cells, no black dot — src/app/pages/events-calendar/events-calendar.page.html, src/app/pages/events-calendar/events-calendar.page.scss
-- [ ] 880-6: Add a past event with money owed and a past fully paid event to the demo data — so the pre-check can test the list — server/scripts/lib/demo-pilot-data.js, server/test/seed-pilot-demo.test.js, server/test/seed-qa-business.test.js
-- [ ] 880-7: Check the whole flow on a seeded slot — e2e/ui/880-1.spec.ts (new)
+- [x] 880-1: Make the open-balances button list every event that owes money — skip the stage filter while it is on — src/app/pages/menu-library/components/menu-library-list/menu-library-list.component.ts, src/app/pages/menu-library/components/menu-library-list/menu-library-list.component.spec.ts
+- [x] 880-2: Keep finished events in the events list, marked as done — new `isListedByDefault`, «בוצע» chip, dimmed row, new dictionary keys — src/app/core/utils/event-stage-ui.util.ts, src/app/core/utils/event-stage-ui.util.spec.ts, src/app/pages/menu-library/components/menu-library-list/**, public/assets/data/dictionary.json
+- [x] 880-3: Share one rule for which events owe money — new `openBalanceEvents` helper used by the list and the header — src/app/core/engine/event-payments.ts, src/app/core/engine/event-payments.spec.ts, src/app/pages/menu-library/components/menu-library-list/menu-library-list.component.ts
+- [x] 880-4: Show open payments in the top header — new `OpenBalanceBadgeService`, header item with count, phone menu entry, `balances=1` deep link — src/app/core/services/open-balance-badge.service.ts (new), src/app/core/services/open-balance-badge.service.spec.ts (new), src/app/core/components/header/**, src/app/pages/menu-library/components/menu-library-list/menu-library-list.component.ts, dictionary.json, src/app/core/services/breadcrumbs.md, docs/brain/inventory.md, docs/brain/component-families.md
+- [x] 880-5: Show each calendar event as a named, tappable chip on every screen — taller phone cells, no black dot — src/app/pages/events-calendar/events-calendar.page.html, src/app/pages/events-calendar/events-calendar.page.scss
+- [x] 880-6: Add a past event with money owed and a past fully paid event to the demo data — so the pre-check can test the list — server/scripts/lib/demo-pilot-data.js, server/test/seed-pilot-demo.test.js, server/test/seed-qa-business.test.js
+- [x] 880-7: Check the whole flow on a seeded slot — e2e/ui/880-1.spec.ts (new)
 
 ## Technical Considerations
 - `finished` is set by the owner closing the event (`server/routes/events.js` finish route), not by the date passing. Events whose date passed but are not closed were never hidden; they stay as they are (no automatic stage change).
@@ -149,3 +149,8 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`. Print one lin
 
 ## Execution Notes
 - 2026-12-07: drafted from feedback ⑩ and ⑭ (decision `finished stay visible`).
+- Step 0 (drift): no commit after d52b2a5a touches a code file this plan changes: ok.
+- Evidence: `pnpm run build` → exit 0. `pnpm run lint` → 0 errors, 75 warnings. `pnpm run test:ci` → exit 0, TOTAL: 4907 SUCCESS (the first run had 1 failure of 4907 that did not come back in two more runs). The six spec files (five of Done-when plus the app component) → TOTAL: 101 SUCCESS. `node --test` on the two seed tests → 14 pass, 0 fail.
+- UI test for the [ui] item: written, not run (no app or QA login in the builder folder).
+- Phone calendar chips stack the time above the name and are 2.75rem (44 px) tall, so a narrow day column still shows the name.
+- A finished row is dimmed part by part (name, date, column chips), not as one block, so the balance chip stays at full strength.

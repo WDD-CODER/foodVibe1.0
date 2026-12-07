@@ -28,14 +28,19 @@ import { UserMsgService } from '@services/user-msg.service'
 import { TranslationService } from '@services/translation.service'
 import { ModuleService } from '@services/module.service'
 import { formatMoney, formatPct1 } from 'src/app/core/engine/rounding'
-import { eventBalance, isBooked, type EventBalance } from 'src/app/core/engine/event-payments'
+import { openBalanceEvents, type EventBalance } from 'src/app/core/engine/event-payments'
 import { todayIso } from 'src/app/core/utils/date-input.util'
 import { RequireAuthService } from 'src/app/core/utils/require-auth.util'
 import { LoaderComponent } from 'src/app/shared/loader/loader.component'
 import { CustomSelectComponent } from 'src/app/shared/custom-select/custom-select.component'
 import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import { useListState, StringParam, ParamSerializer } from 'src/app/core/utils/list-state.util'
-import { EVENT_STAGE_ORDER, isActiveStage, stageLabelKey } from 'src/app/core/utils/event-stage-ui.util'
+import {
+  EVENT_STAGE_ORDER,
+  isActiveStage,
+  isListedByDefault,
+  stageLabelKey
+} from 'src/app/core/utils/event-stage-ui.util'
 import { InputClearComponent } from 'src/app/shared/input-clear/input-clear.component'
 import { ListShellComponent } from 'src/app/shared/list-shell/list-shell.component'
 import { RowActionsMenuComponent } from 'src/app/shared/row-actions-menu/row-actions-menu.component'
@@ -47,7 +52,7 @@ import { useListControls, matchesSearch } from 'src/app/core/utils/list-controls
 
 export type SortField = 'name' | 'date' | 'food_cost' | 'guest_count'
 
-/** Plan 443: `active` (live events, the default), `all`, or one stage key. */
+/** Plan 443: `active` (the default; since plan 880 every event but a lost one), `all`, or one stage key. */
 const STAGE_FILTER_VALUES: readonly string[] = ['active', 'all', ...EVENT_STAGE_ORDER]
 const StageFilterParam: ParamSerializer<string> = {
   toUrl: (v) => (v === 'active' ? null : v),
@@ -135,6 +140,8 @@ export class MenuLibraryListComponent {
   protected readonly stageFilter_ = signal('active')
   /** The "פנייה חדשה" form is open while the URL carries `?new=inquiry` (the FAB action and the header button both set it). */
   protected readonly isInquiryOpen_ = signal(false)
+  /** Plan 835: the "open balances" button. */
+  protected readonly onlyOpenBalance_ = signal(false)
   protected readonly stageLabelKey = stageLabelKey
   protected readonly isActiveStage = isActiveStage
   protected readonly isPanelOpen_: WritableSignal<boolean>
@@ -163,9 +170,11 @@ export class MenuLibraryListComponent {
       { urlParam: 'dateFrom', signal: this.dateFrom_, serializer: StringParam },
       { urlParam: 'stage', signal: this.stageFilter_, serializer: StageFilterParam }
     ])
-    this.route.queryParamMap
-      .pipe(takeUntilDestroyed())
-      .subscribe((params) => this.isInquiryOpen_.set(params.get('new') === 'inquiry'))
+    this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((params) => {
+      this.isInquiryOpen_.set(params.get('new') === 'inquiry')
+      // Plan 880: the header's open-payments entry lands here with the filter on.
+      if (params.get('balances') === '1') this.onlyOpenBalance_.set(true)
+    })
     effect(() => {
       if (!this.canEditMoney_() || this.isRisesRequested_) return
       this.isRisesRequested_ = true
@@ -216,17 +225,11 @@ export class MenuLibraryListComponent {
   protected readonly balanceOf_ = computed(() => {
     const map = new Map<string, EventBalance>()
     if (!this.canEditMoney_()) return map
-    const today = todayIso()
-    for (const event of this.events_()) {
-      if (!isBooked(event)) continue
-      const balance = eventBalance(event, today)
-      if (balance.hasPrice && balance.balance > 0) map.set(event._id, balance)
-    }
+    for (const { event, balance } of openBalanceEvents(this.events_(), todayIso())) map.set(event._id, balance)
     return map
   })
   protected readonly canMoney_ = this.canEditMoney_
   protected readonly formatMoney = formatMoney
-  protected readonly onlyOpenBalance_ = signal(false)
   protected readonly openBalanceTotal_ = computed(() => {
     let sum = 0
     for (const balance of this.balanceOf_().values()) sum += balance.balance
@@ -275,7 +278,7 @@ export class MenuLibraryListComponent {
   )
 
   protected readonly stageOptions_: { value: string; label: string }[] = [
-    { value: 'active', label: 'stage_filter_active' },
+    { value: 'active', label: 'stage_filter_default' },
     { value: 'all', label: 'stage_filter_all' },
     ...EVENT_STAGE_ORDER.map((stage) => ({ value: stage, label: stageLabelKey(stage) }))
   ]
@@ -302,8 +305,8 @@ export class MenuLibraryListComponent {
       if (onlyOpen && !open.has(event._id)) return false
       if (type !== 'all' && event.eventType !== type) return false
       if (style !== 'all' && event.servingType !== style) return false
-      if (stage === 'active' ? !isActiveStage(event.stage) : stage !== 'all' && (event.stage ?? 'inquiry') !== stage)
-        return false
+      // Plan 880: "open balances" lists every event that owes money, whatever its stage.
+      if (!onlyOpen && !this.matchesStage(event, stage)) return false
       if (from && (!event.eventDate || event.eventDate < from)) return false
       if (query) {
         if (!matchesSearch(query, event.name, event.eventType, event.eventDate, ...(event.cuisineTags || [])))
@@ -325,6 +328,11 @@ export class MenuLibraryListComponent {
 
     return events
   })
+
+  private matchesStage(event: MenuEvent, filter: string): boolean {
+    if (filter === 'active') return isListedByDefault(event.stage)
+    return filter === 'all' || (event.stage ?? 'inquiry') === filter
+  }
 
   /** Plan 445: food cost ÷ revenue from the pricing summary stored on save; null when there is none. */
   private foodCostRatio(event: MenuEvent): number | null {
