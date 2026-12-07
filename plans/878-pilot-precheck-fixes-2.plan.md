@@ -61,6 +61,9 @@ src/app/core/resolvers/product.resolver.spec.ts
 src/app/pages/diagnosis/components/diag-invoice-queue/diag-invoice-queue.component.spec.ts
 src/app/pages/recipe-builder/services/recipe-builder-export.service.spec.ts
 docs/workflow-kit/manifest.json
+src/app/pages/production-units/production-units.page.ts
+src/app/pages/production-units/production-units.page.spec.ts
+docs/brain/inventory.md
 ```
 
 ## Read Scope
