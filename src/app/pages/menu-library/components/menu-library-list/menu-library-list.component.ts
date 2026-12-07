@@ -170,10 +170,14 @@ export class MenuLibraryListComponent {
       { urlParam: 'dateFrom', signal: this.dateFrom_, serializer: StringParam },
       { urlParam: 'stage', signal: this.stageFilter_, serializer: StageFilterParam }
     ])
+    let wasBalancesLinked = false
     this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((params) => {
       this.isInquiryOpen_.set(params.get('new') === 'inquiry')
-      // Plan 880: the header's open-payments entry lands here with the filter on.
-      if (params.get('balances') === '1') this.onlyOpenBalance_.set(true)
+      // Plan 880: the header's open-payments entry lands here with the filter on. Only when the
+      // parameter first appears: it stays in the URL, so a later URL change must not undo "off".
+      const isBalancesLinked = params.get('balances') === '1'
+      if (isBalancesLinked && !wasBalancesLinked) this.onlyOpenBalance_.set(true)
+      wasBalancesLinked = isBalancesLinked
     })
     effect(() => {
       if (!this.canEditMoney_() || this.isRisesRequested_) return

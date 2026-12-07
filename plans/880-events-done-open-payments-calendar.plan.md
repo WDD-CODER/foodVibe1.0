@@ -153,5 +153,6 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`. Print one lin
 - Evidence: `pnpm run build` → exit 0. `pnpm run lint` → 0 errors, 75 warnings. `pnpm run test:ci` → exit 0, TOTAL: 4907 SUCCESS (the first run had 1 failure of 4907 that did not come back in two more runs). The six spec files (five of Done-when plus the app component) → TOTAL: 101 SUCCESS. `node --test` on the two seed tests → 14 pass, 0 fail.
 - UI test for the [ui] item: written, not run (no app or QA login in the builder folder).
 - Phone calendar chips stack the time above the name and are 2.75rem (44 px) tall, so a narrow day column still shows the name.
+- Review rev-1: `?balances=1` now turns the filter on only when the parameter first appears, so turning the button off stays off while the URL keeps it. Spec of the list → TOTAL: 37 SUCCESS.
 - The finished row class is event-row--done, not the is-done of requirement 3: prep-day already styles is-done and the kit check counts a second copy.
 - A finished row is dimmed part by part (name, date, column chips), not as one block, so the balance chip stays at full strength.

@@ -5,7 +5,7 @@ import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router'
-import { of } from 'rxjs'
+import { BehaviorSubject, of } from 'rxjs'
 import type { ModuleKey } from '@schemas/modules-pure'
 import { MenuLibraryListComponent } from './menu-library-list.component'
 import { MenuEventDataService } from '@services/menu-event-data.service'
@@ -227,6 +227,21 @@ describe('MenuLibraryListComponent stage filter', () => {
       fixture.detectChanges()
       expect(toggle()!.getAttribute('aria-pressed')).toBe('true')
       expect(names()).toEqual(jasmine.arrayWithExactContents(['אירוע o', 'אירוע l', 'אירוע d']))
+    })
+
+    it('turning the button off after ?balances=1 stays off on later URL changes (plan 880)', () => {
+      const params$ = new BehaviorSubject(convertToParamMap({ balances: '1' }))
+      Object.defineProperty(TestBed.inject(ActivatedRoute), 'queryParamMap', { value: params$ })
+      fixture = TestBed.createComponent(MenuLibraryListComponent)
+      component = fixture.componentInstance
+      filter().stageFilter_.set('all')
+      fixture.detectChanges()
+      toggle()!.click()
+      params$.next(convertToParamMap({ balances: '1', q: 'x' }))
+      params$.next(convertToParamMap({ balances: '1', new: 'inquiry' }))
+      fixture.detectChanges()
+      expect(toggle()!.getAttribute('aria-pressed')).toBe('false')
+      expect(names().length).toBe(6)
     })
 
     it('a user who may not edit money sees no chip and no button', () => {
