@@ -53,6 +53,14 @@ docs/brain/remarks/**
 _shared/debt-baseline.json
 .claude/todo.md
 plans/878-pilot-precheck-fixes-2.plan.md
+src/app/core/components/terms-gate/terms-gate.component.spec.ts
+src/app/core/components/terms-modal/terms-modal.component.spec.ts
+src/app/core/engine/plan-snapshot.spec.ts
+src/app/core/pipes/activity-value.pipe.spec.ts
+src/app/core/resolvers/product.resolver.spec.ts
+src/app/pages/diagnosis/components/diag-invoice-queue/diag-invoice-queue.component.spec.ts
+src/app/pages/recipe-builder/services/recipe-builder-export.service.spec.ts
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
