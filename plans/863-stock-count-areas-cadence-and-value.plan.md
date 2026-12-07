@@ -88,6 +88,14 @@ public/assets/data/dictionary.json
 docs/brain/component-families.md
 docs/brain/inventory.md
 e2e/ui/863-1.spec.ts
+server/test/business-data.test.js
+server/test/collections.test.js
+server/test/cross-business.test.js
+server/test/generic-lineage.test.js
+server/test/menu-design-schema.test.js
+server/test/permissions.test.js
+server/test/restaurant-registry.test.js
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
