@@ -144,7 +144,8 @@ export class BusinessSettingsTabComponent {
   readonly monthTargetFields = MONTH_TARGET_FIELDS
   readonly dealerOptions = [
     { value: 'murshe', label: 'dealer_type_murshe' },
-    { value: 'patur', label: 'dealer_type_patur' }
+    { value: 'patur', label: 'dealer_type_patur' },
+    { value: 'company', label: 'dealer_type_company' }
   ]
   readonly fields: FieldDef[] = [
     {
@@ -204,6 +205,8 @@ export class BusinessSettingsTabComponent {
   ]
   private readonly nameForm_ = viewChild(BusinessNameFormComponent)
   private readonly value_ = toSignal(this.form.valueChanges, { initialValue: this.form.getRawValue() })
+  /** `form.valid` is not a signal: the status is tracked so a validity change recomputes save and its reason. */
+  private readonly status_ = toSignal(this.form.statusChanges, { initialValue: this.form.status })
 
   // 5. COMPUTED
   /** The stored numbers (defaults already filled by the server). */
@@ -233,18 +236,22 @@ export class BusinessSettingsTabComponent {
     return this.ratesChanged_() ? null : this.translation.translate('why_nothing_to_save')
   })
 
-  /** Save is allowed only for a valid form that differs from what is stored. */
-  protected readonly canSave = computed(() => {
+  /** True when any setting the form holds differs from the stored one: save, its reason and the leave guard read it. */
+  private readonly changed_ = computed(() => {
     const value = this.value_()
     const stored = this.stored()
-    return !this.isSaving_() && this.form.valid && this.differs(value, stored)
+    return (
+      ALL_KEYS.some((key) => value[key] !== stored[key]) ||
+      MONTH_TARGET_KEYS.some((key) => value.monthTargets?.[key] !== stored.monthTargets[key]) ||
+      this.commissionFields.some(({ key }) => value.deliveryCommission?.[key] !== stored.deliveryCommission[key])
+    )
   })
+  /** Save is allowed only for a valid form that differs from what is stored. */
+  protected readonly canSave = computed(() => !this.isSaving_() && this.status_() === 'VALID' && this.changed_())
   /** Why «שמור» cannot be used (a translation key), or null when it can. A running save is not a reason. */
   protected readonly saveWhy_ = computed<string | null>(() => {
-    const value = this.value_()
-    const stored = this.stored()
-    if (!this.form.valid) return 'why_settings_fix_invalid'
-    return this.differs(value, stored) ? null : 'why_nothing_to_save'
+    if (this.status_() !== 'VALID') return 'why_settings_fix_invalid'
+    return this.changed_() ? null : 'why_nothing_to_save'
   })
 
   constructor() {
@@ -326,17 +333,15 @@ export class BusinessSettingsTabComponent {
     }
   }
 
-  /** True when a number differs from the stored one, or the business-name box holds an unsaved name. */
+  /** True when a setting differs from the stored one, or the role rates or business name hold unsaved edits. */
   hasRealChanges(): boolean {
-    const value = this.value_()
-    const stored = this.stored()
-    return this.differs(value, stored) || this.ratesChanged_() || !!this.nameForm_()?.hasRealChanges()
+    return this.changed_() || this.ratesChanged_() || !!this.nameForm_()?.hasRealChanges()
   }
 
   /** Saves the number fields and the business name (when edited); true when nothing is left unsaved. */
   async saveAll(): Promise<boolean> {
     const nameSaved = this.nameForm_()?.hasRealChanges() ? await this.nameForm_()!.save() : true
-    const numbersSaved = this.differs(this.value_(), this.stored()) ? await this.save() : true
+    const numbersSaved = this.changed_() ? await this.save() : true
     const ratesSaved = this.ratesChanged_() ? await this.saveRates() : true
     return nameSaved && numbersSaved && ratesSaved
   }
@@ -432,20 +437,6 @@ export class BusinessSettingsTabComponent {
     } finally {
       this.isSaving_.set(false)
     }
-  }
-
-  /** True when any of the six settings or one of the five month targets differs from the stored one. */
-  private differs(
-    value: Partial<Record<(typeof ALL_KEYS)[number], unknown>> & {
-      monthTargets?: Partial<Record<string, unknown>>
-      deliveryCommission?: Partial<Record<string, unknown>>
-    },
-    stored: StoredSettings
-  ): boolean {
-    if (ALL_KEYS.some((key) => value[key] !== stored[key])) return true
-    if (value.deliveryCommission?.['woltPct'] !== stored.deliveryCommission.woltPct) return true
-    if (value.deliveryCommission?.['tenBisPct'] !== stored.deliveryCommission.tenBisPct) return true
-    return MONTH_TARGET_KEYS.some((key) => value.monthTargets?.[key] !== stored.monthTargets[key])
   }
 
   /** «מקובל בישראל: 30–35%» under a month target. */

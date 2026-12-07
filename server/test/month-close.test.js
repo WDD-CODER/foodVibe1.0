@@ -170,6 +170,13 @@ describe('monthPurchases VAT', () => {
     expect(monthPurchases([inv(false, 118)], '2026-10', 'murshe', 18).total).toBe(118)
     expect(monthPurchases([inv(undefined, 118)], '2026-10', 'murshe', 18).total).toBe(118)
   })
+  it('a company month nets invoice VAT like a murshe month (plan 879)', () => {
+    for (const included of [true, false, undefined]) {
+      expect(monthPurchases([inv(included, 118)], '2026-10', 'company', 18).total)
+        .toBe(monthPurchases([inv(included, 118)], '2026-10', 'murshe', 18).total)
+    }
+    expect(monthPurchases([inv(true, 118)], '2026-10', 'company', 18).total).toBe(100)
+  })
   it('patur adds VAT to an invoice that does not include it', () => {
     expect(monthPurchases([inv(false, 100)], '2026-10', 'patur', 18).total).toBe(118)
     expect(monthPurchases([inv(undefined, 100)], '2026-10', 'patur', 18).total).toBe(118)

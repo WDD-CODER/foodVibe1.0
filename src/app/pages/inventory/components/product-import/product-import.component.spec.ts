@@ -1140,6 +1140,15 @@ describe('ProductImportComponent', () => {
         expect(sentPrice()).toBe(118)
       })
 
+      it('a company business nets a VAT-included price like a murshe one (plan 879)', async () => {
+        await setup(of({ rows: [], truncated: false }))
+        storedSettings = { dealerType: 'company' } as unknown as Record<string, number>
+        await read([row('עגבנייה', 118)], { vatIncluded: true })
+        expect(byId('import-vat-net')?.textContent).toContain('100')
+        await save()
+        expect(sentPrice()).toBe(100)
+      })
+
       it('VAT not stated is not netted', async () => {
         await setup(of({ rows: [], truncated: false }))
         await read([row('עגבנייה', 118)], {})
