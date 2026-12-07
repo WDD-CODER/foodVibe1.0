@@ -113,6 +113,7 @@ Singleton services for data, state, modals, HTTP concerns, logging, export, and 
 | `inbox-badge.service.ts` | The one root signal for conversations a person must answer (`status: human`, unread, not test); loads when signed in, reloads on focus (60 s gap) (plan 677) | InboxBadgeService |
 | `floor-plan-data.service.ts` | The business's one floor plan: load, ensureLoaded, save with the server's refusals (plan 664) | FloorPlanDataService |
 | `front-desk-badge.service.ts` | Waiting-requests count for the header and tab chips; reloads on focus (plan 552) | FrontDeskBadgeService |
+| `open-balance-badge.service.ts` | Count and total of the events that still owe money, for the header; zero without the events module or the money permission (plan 880) | OpenBalanceBadgeService |
 
 ## Architecture Context
 

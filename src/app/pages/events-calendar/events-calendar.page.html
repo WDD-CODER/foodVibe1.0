@@ -78,12 +78,11 @@
       <div class="cal-pills">
         @for (event of eventsOf_(day).slice(0, maxPills_); track event._id) {
         <a
-          class="cal-pill"
+          class="c-chip c-chip--tap cal-pill"
           [class.cal-pill--done]="event.stage === 'finished'"
           [routerLink]="['/menu-intelligence', event._id]"
           [attr.aria-label]="(event.startTime ?? '') + ' ' + event.name"
         >
-          <span class="cal-dot" aria-hidden="true"></span>
           @if (event.startTime) {
           <span class="cal-pill-time">{{ event.startTime }}</span>
           }

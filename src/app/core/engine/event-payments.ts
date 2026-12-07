@@ -59,6 +59,22 @@ export function eventBalance(event: BalanceInput, todayIso: string): EventBalanc
   }
 }
 
+export interface OpenBalanceEvent {
+  event: MenuEvent
+  balance: EventBalance
+}
+
+/** Plan 880: the booked events (finished included) that still owe money. The list and the header share this rule. */
+export function openBalanceEvents(events: readonly MenuEvent[], todayIso: string): OpenBalanceEvent[] {
+  const open: OpenBalanceEvent[] = []
+  for (const event of events) {
+    if (!isBooked(event)) continue
+    const balance = eventBalance(event, todayIso)
+    if (balance.hasPrice && balance.balance > 0) open.push({ event, balance })
+  }
+  return open
+}
+
 /** Received money on the revenue-without-VAT basis (the closing's actual revenue). */
 export function receivedNet(event: BalanceInput): number {
   const { received } = eventBalance(event, '')

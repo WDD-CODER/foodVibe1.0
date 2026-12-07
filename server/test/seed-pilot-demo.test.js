@@ -85,7 +85,13 @@ describe('pilot demo data', () => {
     assert.equal(data.goodsReceipts[0].creditStatus, 'open')
     assert.equal(data.goodsReceipts[0].orderId, data.purchaseOrders[2]._id)
     assert.equal(data.equipment.length, 4)
-    assert.ok(data.menuEvents.every(e => e.eventDate === '2026-12-03'))
+    // Plan 880: all dated today but the two finished past events.
+    const past = ['evt_past_open', 'evt_past_paid'].map(key => data.menuEvents.find(e => e._id.endsWith(`pilot_${key}`)))
+    assert.ok(data.menuEvents.filter(e => !past.includes(e)).every(e => e.eventDate === '2026-12-03'))
+    assert.deepEqual(past.map(e => [e.stage, e.eventDate, e.pricing.grossRevenue]), [['finished', '2026-11-28', 10000], ['finished', '2026-11-24', 6000]])
+    const paid = e => (e.deposit?.amount ?? 0) + e.payments.filter(p => p.paidDate).reduce((sum, p) => sum + p.amount, 0)
+    assert.deepEqual(past.map(e => e.pricing.grossRevenue - paid(e)), [7000, 0])
+    assert.ok(past[0].payments[0].dueDate < '2026-12-03')
     assert.equal(data.stockCounts[0].lines.length, 2)
   })
 
