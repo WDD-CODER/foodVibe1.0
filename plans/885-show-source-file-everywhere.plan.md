@@ -159,6 +159,7 @@ append the path to the scope block above and retry.
 - show-source-file: ON — this plan builds it.
 - tooltip: ON — the button uses `appTooltip` with the file name; one tooltip source per element.
 - unsaved-changes-on-leave: ON — no new form; the forms touched keep their own guard.
+- unsaved-changes-on-leave — exception — why: recipe-header is a part of the recipe builder page, whose route already has the guard; this plan only adds the show-source button to it.
 - ai-knows-now: ON but not triggered — no AI request is added or changed.
 
 ## Step 0 — Reality Check
@@ -244,3 +245,4 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`. Print one lin
 - behaviour: `invoice-text` files are treated as money files, like invoices - reverse: take it out of MONEY_SOURCE_PURPOSES.
 - behaviour: in past stock counts, a final count that has a recording is not dimmed; the "final" reason sits on its status chip, because a blocked row swallows the button's press - reverse: remove the button from that list.
 - The seeded demo product is «עגבנייה» (the plan wrote «עגבניות»); the browser check has no staff login, so the staff half of the [ui] item is covered by the component spec and the server test only.
+- 2026-12-07 open: `kit-checks` still reports `default unsaved-changes-on-leave` on `recipe-header.component.ts` (the diff check ignores the plan's exception row). It is a part of the recipe builder page, which has the guard; the rule's `exclude` list in `_shared/product-defaults.md` (outside the scope) is where that is recorded. The same file still says the show-source button is "to be made".

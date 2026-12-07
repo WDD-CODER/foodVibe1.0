@@ -792,6 +792,8 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
   `signedFileUrl`, `deleteStoredFile`, `readUploadedFile`, `setFileStoreForTests`, `createMemoryFileStore`.
   Plan 885, on screen: `app-source-file-button` (`src/app/shared/source-file-button/`, inputs `fileId`, `name`, `money`)
   and `SourceFileService` (`upload`, `open`, `info`).
+  Pieces: SourceFileService in src/app/core/services/source-file.service.ts (upload, open) ·
+  POST /api/v1/files and linkSourceFile in server/services/file-store.js
 - When: a server path stores, reads, links or deletes a private uploaded file, or a screen keeps the file something was
   made from or opens it again. Never a second upload route or viewer.
 - Known copies: none.
