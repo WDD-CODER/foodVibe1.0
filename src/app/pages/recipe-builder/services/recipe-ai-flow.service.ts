@@ -6,6 +6,7 @@ import { EquipmentDataService } from '@services/equipment-data.service'
 import { RecipeFormService } from './recipe-form.service'
 import { AiRecipeDraftService, type AiRecipeDraft } from '@services/ai-recipe-draft.service'
 import { GeminiShotsService } from '@services/gemini-shots.service'
+import { SourceFileService } from '@services/source-file.service'
 import { AiRecipeModalService } from '../../../shared/ai-recipe-modal/ai-recipe-modal.service'
 import type { AiRecipePatch } from '@services/gemini.service'
 import type { Equipment } from '@models/equipment.model'
@@ -29,9 +30,13 @@ export class RecipeAiFlowService {
   private readonly aiRecipeDraft_ = inject(AiRecipeDraftService)
   private readonly aiModal_ = inject(AiRecipeModalService)
   private readonly geminiShots_ = inject(GeminiShotsService)
+  private readonly sourceFiles_ = inject(SourceFileService)
 
   /** Plan 600: key of the pending example the pending draft came with; held until the first save confirms it. */
   private pendingShotKey_: string | null = null
+
+  /** Plan 885: the picture the applied draft was read from, until a save keeps it. */
+  private pendingPhoto_: File | null = null
 
   private refs_: RecipeAiFormRefs | null = null
 
@@ -62,6 +67,7 @@ export class RecipeAiFlowService {
     const draft = this.aiRecipeDraft_.consume()
     if (!draft) return false
     this.pendingShotKey_ = this.aiRecipeDraft_.consumeShotKey()
+    this.pendingPhoto_ = this.aiRecipeDraft_.consumePhoto()
     this.prefillFromDraft(draft)
     return true
   }
@@ -79,6 +85,23 @@ export class RecipeAiFlowService {
         /* non-blocking */
       }
     })
+  }
+
+  pendingPhoto(): File | null {
+    return this.pendingPhoto_
+  }
+
+  /** Puts back (or drops) the photo that waits for the save, around a leave-and-return or a form reset. */
+  holdPhoto(photo: File | null): void {
+    this.pendingPhoto_ = photo
+  }
+
+  /** Plan 885: keeps the pending photo, once. Undefined when there is none or it could not be kept. */
+  async keepSourcePhoto(): Promise<string | undefined> {
+    const photo = this.pendingPhoto_
+    if (!photo) return undefined
+    this.pendingPhoto_ = null
+    return (await this.sourceFiles_.upload(photo, 'recipe-photo')) ?? undefined
   }
 
   /** Opens the AI edit modal with the current form state as context. */

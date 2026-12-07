@@ -3,6 +3,7 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http'
 import { firstValueFrom } from 'rxjs'
 import type { SOURCE_FILE_PURPOSES } from '@schemas/entities/stored-file.schema'
 import { environment } from '../../../environments/environment'
+import { downscaleImage } from '../utils/downscale-image.util'
 import { API } from './http-storage.adapter'
 import { LoggingService } from './logging.service'
 import { TranslationService } from './translation.service'
@@ -35,8 +36,11 @@ export class SourceFileService {
    * Keeps `file` and answers its id, to be sent with the save that follows. Never throws and never blocks that save:
    * when the file could not be kept the answer is null and the user is told once.
    */
-  async upload(file: File, purpose: SourceFilePurpose): Promise<string | null> {
+  async upload(original: File, purpose: SourceFilePurpose): Promise<string | null> {
     try {
+      // A phone photo is far above the limit: a smaller copy is kept instead of none.
+      const isBigPhoto = original.type.startsWith('image/') && original.size > SOURCE_FILE_MAX_BYTES
+      const file = isBigPhoto ? await downscaleImage(original, 2048, 0.85) : original
       if (file.size <= SOURCE_FILE_MAX_BYTES) {
         const extension = file.name.slice(file.name.lastIndexOf('.') + 1).toLowerCase()
         const { fileId } = await firstValueFrom(

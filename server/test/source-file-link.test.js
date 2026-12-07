@@ -147,3 +147,21 @@ describe('linking', () => {
     expect((await count(['dr2'])).body.sourceFileId).toBeUndefined()
   })
 })
+
+describe('push-to-master', () => {
+  it('never copies the file link onto the shared item', async () => {
+    const ADMIN = { ...OWNER, role: 'admin', isPlatformAdmin: true }
+    const fileId = await idOf('product-photo')
+    const body = {
+      nameHebrew: 'בזיליקום', baseUnit: 'kg', sources: [], purchaseOptions: [], categories: [], yieldFactor: 1,
+      allergens: [], minStockLevel: 0, expiryDaysDefault: 0, sourceFileId: fileId,
+    }
+    const created = await request(app).post('/api/v1/data/products').set(as(ADMIN)).send(body)
+    expect(created.body.sourceFileId).toBe(fileId)
+    const push = await request(app).put(`/api/v1/data/products/${created.body._id}/push-to-master`).set(as(ADMIN))
+    expect(push.status).toBe(200)
+    const master = await db('products').findOne({ businessId: '__master__' })
+    expect(master.nameHebrew).toBe('בזיליקום')
+    expect(master.sourceFileId).toBeUndefined()
+  })
+})

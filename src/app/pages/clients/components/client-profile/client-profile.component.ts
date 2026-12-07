@@ -99,9 +99,7 @@ export class ClientProfileComponent {
     () => this.clientData.allClients_().find((c) => c._id === this.id_()) ?? null
   )
   /** Plan 885: the file this client was imported from (staff do not receive the field). */
-  protected readonly sourceFileId_ = computed(
-    () => (this.client_() as (Client & { sourceFileId?: string }) | null)?.sourceFileId ?? null
-  )
+  protected readonly sourceFileId_ = computed(() => this.client_()?.sourceFileId ?? null)
   /** A merged client is shown only as a pointer to the client it went into. */
   protected readonly isMerged_ = computed(() => !!this.client_()?.mergedInto)
   protected readonly canEditClient_ = computed(() => this.permission.can('edit', { type: 'clients' }))

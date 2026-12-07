@@ -77,4 +77,6 @@ export interface Product {
   /** Set to false right after a save that matches master (so sync-master's Rule 2 can still
    *  manage it); true once the user's own edit diverges from master. */
   _userModified?: boolean
+  /** Plan 885: the stored file this product was made from. */
+  sourceFileId?: string
 }

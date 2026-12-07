@@ -191,9 +191,7 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
   protected readonly isSaving_ = this.saving.isSaving_
   protected curProduct_ = signal<Product | null>(null)
   /** Plan 885: the file this product was made from. */
-  protected readonly sourceFileId_ = computed(
-    () => (this.curProduct_() as (Product & { sourceFileId?: string }) | null)?.sourceFileId ?? null
-  )
+  protected readonly sourceFileId_ = computed(() => this.curProduct_()?.sourceFileId ?? null)
   /** Typed name from a unit dropdown's add row, read once by the value-change handler (rule W). */
   protected readonly pendingAddName_ = signal('')
   protected validationErrors_ = signal<Record<string, string>>({})

@@ -97,7 +97,7 @@ export class SupplierFormComponent implements OnInit, PendingChangesComponent {
       const supplier = data['supplier'] as Supplier | null | undefined
       if (supplier) {
         this.isEditMode_.set(true)
-        this.sourceFileId_.set((supplier as Supplier & { sourceFileId?: string }).sourceFileId ?? null)
+        this.sourceFileId_.set(supplier.sourceFileId ?? null)
         this.hydrateForm(supplier)
       }
       this.unsaved_.markSaved()

@@ -87,6 +87,8 @@ export class AiProductModalComponent implements OnInit {
   protected readonly imagePreviewUrl_ = signal<string | null>(null)
   protected readonly imageHint_ = signal('')
   protected readonly draft_ = signal<AiProductDraft | null>(null)
+  /** Plan 885: the picture the draft was read from; none for a typed description. */
+  private draftPhoto_: File | undefined
 
   // Edit mode
   protected readonly instruction = signal('')
@@ -274,10 +276,11 @@ export class AiProductModalComponent implements OnInit {
     this.status_.set('sending')
     this.errorKey_.set('ai_product_error')
     try {
-      const draft =
-        this.inputMode_() === 'image' && file
-          ? await this.gemini_.generateProductFromImage(file, this.imageHint_())
-          : await this.gemini_.generateProduct(text)
+      const photo = this.inputMode_() === 'image' && file ? file : undefined
+      const draft = photo
+        ? await this.gemini_.generateProductFromImage(photo, this.imageHint_())
+        : await this.gemini_.generateProduct(text)
+      this.draftPhoto_ = photo
       this.draft_.set(draft)
       this.status_.set('done')
     } catch (err) {
@@ -298,7 +301,7 @@ export class AiProductModalComponent implements OnInit {
   onApply(): void {
     const draft = this.draft_()
     if (!draft) return
-    this.modalService.deliverResult(draft)
+    this.modalService.deliverResult(draft, this.draftPhoto_)
     this.resetLocalState_()
   }
 
@@ -378,6 +381,7 @@ export class AiProductModalComponent implements OnInit {
     this.imagePreviewUrl_.set(null)
     this.imageHint_.set('')
     this.draft_.set(null)
+    this.draftPhoto_ = undefined
     this.newCategory_.set('')
     this.newAllergen_.set('')
     this.instruction.set('')

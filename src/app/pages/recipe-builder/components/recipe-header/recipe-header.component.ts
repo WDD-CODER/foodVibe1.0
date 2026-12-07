@@ -138,8 +138,7 @@ export class RecipeHeaderComponent {
   protected readonly sourceFileId_ = computed(() => {
     const id = this.route?.snapshot?.paramMap?.get('id')
     if (!id) return null
-    const saved = this.kitchenStateService.recipes_().find((r) => r._id === id)
-    return (saved as { sourceFileId?: string } | undefined)?.sourceFileId ?? null
+    return this.kitchenStateService.recipes_().find((r) => r._id === id)?.sourceFileId ?? null
   })
 
   /** What keeps the header cost from being final: unpriced, unlinked and deleted ingredients, through preps. */
