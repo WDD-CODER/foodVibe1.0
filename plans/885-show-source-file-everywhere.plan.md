@@ -250,3 +250,4 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`. Print one lin
 - behaviour: a photo above the 1.35 MB limit is kept as a smaller copy (longest side 2048 px) instead of not at all - reverse: drop the `downscaleImage` call in `SourceFileService.upload`.
 - evidence: `pnpm run build` -> exit 0; `pnpm run lint` -> exit 0 (0 errors); `pnpm run test:ci` -> exit 0, TOTAL: 4922 SUCCESS.
 - scope: the 11 paths approved in ask 885-1 are in `main` (5bf198d5) but not in the plan on `orch/pilot-fix2b`, so `scope-check --diff=origin/orch/pilot-fix2b` answers `SCOPE: out` until they are added there. Nothing else is outside the scope.
+- evidence: `pnpm run test:server` -> exit 0, Test Files 257 passed (257), Tests 3792 passed (3792), including `server/test/source-file-link.test.js`.
