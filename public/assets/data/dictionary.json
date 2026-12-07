@@ -4462,6 +4462,16 @@
     "crew_msg_line_role": "תפקיד",
     "crew_msg_line_call": "שעת הגעה",
     "crew_msg_line_serve": "שעת הגשה",
-    "crew_msg_greeting": "היי {name}, ההזמנה שלך לאירוע:"
+    "crew_msg_greeting": "היי {name}, ההזמנה שלך לאירוע:",
+    "supplier_terms_day": "יום {d}",
+    "supplier_terms_next_delivery": "אספקה הבאה: {when}",
+    "supplier_terms_order_by": "להזמין עד: {when}",
+    "supplier_terms_order_by_time": "להזמין עד: {when} בשעה {time}",
+    "supplier_terms_late": "מאוחר מדי לאירוע",
+    "supplier_terms_late_hint": "זמן האספקה של הספק ארוך מהזמן שנשאר לפני האירוע",
+    "supplier_terms_below_min": "מתחת למינימום הזמנה ({min}) — חסרים {gap} להשלמה",
+    "supplier_terms_min_unknown": "מינימום הזמנה {min} — אי אפשר לבדוק, חסר מחיר בחלק מהשורות",
+    "supplier_terms_summary_next": "ההזמנה הקרובה לשליחה: {supplier} עד {when}",
+    "supplier_terms_summary_late": "{n} ספקים — כבר מאוחר להזמין לאירוע בזמן"
   }
 }

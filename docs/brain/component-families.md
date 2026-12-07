@@ -513,6 +513,8 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 ### helpers — pure functions
 
 - Status: stable
+- Plan 847: `supplier-schedule.util.ts` (`src/app/core/utils/supplier-schedule.util.ts`) — pure date and minimum-order functions for the supplier terms shown in the ordering sheet, beside `supplier-orders.util.ts`.
+- Plan 847: `.so-terms-summary`, `.so-terms`, `.so-terms-row`, `.so-terms-warn` — component-local classes in the supplier-orders `.scss` that show the lines `supplier-schedule.util.ts` computes.
 - Plan 849: `import-file.util.ts` (`src/app/core/utils/import-file.util.ts`: `readImportFile`, `guessColumns`, `cleanProductRows`, `priceListCsv`) — read a CSV or Excel file, guess columns, clean rows and build the export; the read side of `csv.util.ts`.
 - Plan 845: `purchase-orders.util.ts` (`orderFromCard`, `diffOrderLines`, `buildUpdateMessage`) in `src/app/core/utils/`, pure order logic beside `supplier-orders.util.ts`.
 - Use: `src/app/core/utils/` (one file per topic, each with a spec); money / quantity / percent rounding and
@@ -1566,3 +1568,4 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Pieces: server/routes/customer-import.js, src/app/core/utils/import-file.util.ts, src/app/pages/inventory/services/customer-import.service.ts, src/app/pages/inventory/components/file-import/.
 - When: any bulk entry of a customer's own spreadsheet (a later recipes-from-a-sheet import) — read the file with `readImportFile` and guess columns with `guessColumns`; never write a second CSV reader.
 - Known copies: none.
+- Plan 847: `supplier-schedule.util.ts` (`planSchedule`, `checkMinimum`, `earliestDeadline`, `weekdayOf`) in `src/app/core/utils/`, pure next-delivery / order-by / minimum-order rules over a supplier's terms; read by the supplier-orders sheet.
