@@ -112,6 +112,19 @@ server/test/business-exit.test.js
 server/test/retention.test.js
 src/app/core/services/async-storage.service.spec.ts
 docs/workflow-kit/manifest.json
+src/app/core/resolvers/product.resolver.spec.ts
+src/app/core/services/client-data.service.spec.ts
+src/app/core/services/export.service.spec.ts
+src/app/core/services/gemini-shots.service.spec.ts
+src/app/core/services/kitchen-state.service.spec.ts
+src/app/core/services/master-push.service.spec.ts
+src/app/core/services/menu-dish-cost.service.spec.ts
+src/app/core/services/metadata-registry.service.spec.ts
+src/app/core/services/permission.service.spec.ts
+src/app/core/services/recipe-cost.service.spec.ts
+src/app/core/services/recipe-export.service.spec.ts
+src/app/core/services/scaling.service.spec.ts
+src/app/core/services/trash.service.spec.ts
 ```
 
 ## Read Scope
