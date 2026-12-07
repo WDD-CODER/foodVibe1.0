@@ -262,3 +262,5 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`. Print one lin
 - evidence: `pnpm run build` -> exit 0; `pnpm run lint` -> exit 0 (0 errors); `pnpm run test:ci` -> exit 0, TOTAL: 4922 SUCCESS.
 - scope: the 11 paths approved in ask 885-1 are in `main` (5bf198d5) but not in the plan on `orch/pilot-fix2b`, so `scope-check --diff=origin/orch/pilot-fix2b` answers `SCOPE: out` until they are added there. Nothing else is outside the scope.
 - evidence: `pnpm run test:server` -> exit 0, Test Files 257 passed (257), Tests 3792 passed (3792), including `server/test/source-file-link.test.js`.
+- 2026-12-07 resume: the answer to ask 885-1 put the 11 paths in the plan on `orch/pilot-fix2b` (b847a71a), which settles the `scope:` line above; `node scripts/scope-check.mjs --diff=origin/orch/pilot-fix2b` -> `SCOPE: ok`, exit 0. `kit-checks` -> `ok (6 checks)`, so the 2026-12-07 `open:` line is settled too.
+- evidence (resume, merged with the run branch): `pnpm run build` -> exit 0; `pnpm run lint` -> exit 0 (0 errors, 75 warnings); `pnpm run test:ci` -> exit 0, TOTAL: 4922 SUCCESS; `pnpm run test:server` -> exit 0, Test Files 257 passed, Tests 3792 passed.
