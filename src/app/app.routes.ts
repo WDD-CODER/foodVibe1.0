@@ -2,7 +2,7 @@ import { inject } from '@angular/core'
 import { Routes } from '@angular/router'
 import { welcomeGuard } from './core/guards/welcome.guard'
 import { homeRedirect } from './pages/welcome/home-redirect'
-import { productAfterLoadResolver } from './pages/inventory/product-after-load.resolver'
+import { productResolver } from './core/resolvers/product.resolver'
 import { recipeResolver } from './core/resolvers/recipe.resolver'
 import { equipmentResolver } from './core/resolvers/equipment.resolver'
 import { equipmentEnsureLoadedResolver } from './core/resolvers/equipment-ensure-loaded.resolver'
@@ -108,11 +108,19 @@ export const routes: Routes = [
         canActivate: [authGuard],
       },
       {
+        // Plan 877: the products load first (parent resolver), then the child looks the product up — opened by its
+        // address (typed or reloaded) the products are not loaded yet, and the lookup used to send the user to the list.
         path: 'edit/:id',
-        loadComponent: () => import('./pages/inventory/components/product-form/product-form.component').then(m => m.ProductFormComponent),
-        resolve: { product: productAfterLoadResolver },
+        resolve: { kitchenDataLoaded: kitchenDataEnsureLoadedResolver },
         canActivate: [authGuard],
-        canDeactivate: [pendingChangesGuard],
+        children: [
+          {
+            path: '',
+            loadComponent: () => import('./pages/inventory/components/product-form/product-form.component').then(m => m.ProductFormComponent),
+            resolve: { product: productResolver },
+            canDeactivate: [pendingChangesGuard],
+          },
+        ],
       },
       {
         path: 'equipment',
