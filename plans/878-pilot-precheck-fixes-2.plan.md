@@ -53,6 +53,9 @@ docs/brain/remarks/**
 _shared/debt-baseline.json
 .claude/todo.md
 plans/878-pilot-precheck-fixes-2.plan.md
+src/app/pages/production-units/production-units.page.ts
+src/app/pages/production-units/production-units.page.spec.ts
+docs/brain/inventory.md
 ```
 
 ## Read Scope
