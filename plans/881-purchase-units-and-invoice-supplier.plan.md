@@ -76,6 +76,20 @@ docs/brain/remarks/**
 _shared/debt-baseline.json
 .claude/todo.md
 plans/881-purchase-units-and-invoice-supplier.plan.md
+server/test/supplier-key.test.js
+src/app/core/engine/plan-snapshot.spec.ts
+src/app/core/resolvers/product.resolver.spec.ts
+src/app/core/services/export.service.spec.ts
+src/app/core/services/kitchen-state.service.spec.ts
+src/app/core/services/menu-dish-cost.service.spec.ts
+src/app/core/services/metadata-registry.service.spec.ts
+src/app/core/services/product-data.service.spec.ts
+src/app/core/services/recipe-cost.service.spec.ts
+src/app/core/services/recipe-export.service.spec.ts
+src/app/core/services/scaling.service.spec.ts
+src/app/core/utils/prep-sheet-groups.util.spec.ts
+src/app/pages/diagnosis/components/diag-invoice-queue/diag-invoice-queue.component.spec.ts
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
