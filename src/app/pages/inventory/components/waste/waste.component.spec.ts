@@ -1,0 +1,203 @@
+import { signal } from '@angular/core'
+import { ComponentFixture, TestBed } from '@angular/core/testing'
+import { By } from '@angular/platform-browser'
+import { LucideAngularModule } from 'lucide-angular'
+import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
+import type { Product } from '@models/product.model'
+import type { Recipe } from '@models/recipe.model'
+import type { WasteEntry } from '@schemas/entities/waste-entry.schema'
+import { ConfirmModalService } from '@services/confirm-modal.service'
+import { KitchenStateService } from '@services/kitchen-state.service'
+import { LoggingService } from '@services/logging.service'
+import { RecipeCostService } from '@services/recipe-cost.service'
+import { StationRegistryService } from '@services/station-registry.service'
+import { TranslationService } from '@services/translation.service'
+import { UserMsgService } from '@services/user-msg.service'
+import { UserService } from '@services/user.service'
+import { CounterComponent } from 'src/app/shared/counter/counter.component'
+import { CustomSelectComponent } from 'src/app/shared/custom-select/custom-select.component'
+import { WasteService } from './waste.service'
+import { WasteComponent } from './waste.component'
+
+const flour = { _id: 'p1', nameHebrew: 'קמח', baseUnit: 'kg', purchaseOptions: [] } as unknown as Product
+const sauce = {
+  _id: 'r1',
+  nameHebrew: 'רוטב',
+  recipeType: 'preparation',
+  yieldUnit: 'liter',
+  defaultStation: 'גריל'
+} as unknown as Recipe
+
+const stored = (id: string, createdBy = 'u1'): WasteEntry =>
+  ({
+    _id: id,
+    businessId: 'b1',
+    createdBy,
+    createdByName: 'דנה',
+    kind: 'product',
+    itemId: 'p1',
+    itemName: 'קמח',
+    quantity: 2,
+    unit: 'kg',
+    reason: 'expired',
+    wastedAt: Date.now()
+  }) as unknown as WasteEntry
+
+describe('WasteComponent', () => {
+  let fixture: ComponentFixture<WasteComponent>
+  let service: jasmine.SpyObj<WasteService>
+  let success: jasmine.Spy
+  let error: jasmine.Spy
+  let confirm: jasmine.Spy
+
+  async function setup(role: 'owner' | 'staff' = 'owner', entries: WasteEntry[] | Error = []): Promise<void> {
+    service = jasmine.createSpyObj<WasteService>('WasteService', ['create', 'void', 'load'])
+    if (entries instanceof Error) service.load.and.rejectWith(entries)
+    else service.load.and.resolveTo(entries)
+    service.create.and.resolveTo(stored('new'))
+    service.void.and.resolveTo(stored('a'))
+    success = jasmine.createSpy('onSetSuccessMsg')
+    error = jasmine.createSpy('onSetErrorMsg')
+    confirm = jasmine.createSpy('open').and.resolveTo(true)
+    TestBed.configureTestingModule({
+      imports: [WasteComponent, LucideAngularModule.pick(TEST_LUCIDE_ICONS)],
+      providers: [
+        { provide: WasteService, useValue: service },
+        {
+          provide: KitchenStateService,
+          useValue: {
+            products_: signal([flour]),
+            recipes_: signal([sauce]),
+            productsById_: signal(new Map([['p1', flour]])),
+            recipesById_: signal(new Map([['r1', sauce]]))
+          }
+        },
+        { provide: StationRegistryService, useValue: { stations_: signal(['גריל']) } },
+        { provide: RecipeCostService, useValue: { getCostForIngredient: () => 7 } },
+        { provide: UserService, useValue: { user_: signal({ _id: 'u1', businessRole: role }) } },
+        { provide: ConfirmModalService, useValue: { open: confirm } },
+        { provide: UserMsgService, useValue: { onSetSuccessMsg: success, onSetErrorMsg: error } },
+        { provide: LoggingService, useValue: { error: () => undefined } },
+        { provide: TranslationService, useValue: { translate: (k: string) => k } }
+      ]
+    })
+    fixture = TestBed.createComponent(WasteComponent)
+    await settle()
+  }
+
+  async function settle(): Promise<void> {
+    fixture.detectChanges()
+    await fixture.whenStable()
+    fixture.detectChanges()
+  }
+
+  const el = (id: string): HTMLElement | null => fixture.nativeElement.querySelector(`[data-testid="${id}"]`)
+  const all = (id: string): HTMLElement[] => Array.from(fixture.nativeElement.querySelectorAll(`[data-testid="${id}"]`))
+  const selectIn = (id: string): CustomSelectComponent =>
+    fixture.debugElement.query(By.css(`[data-testid="${id}"]`)).componentInstance
+  const amount = (): CounterComponent => fixture.debugElement.query(By.directive(CounterComponent)).componentInstance
+
+  async function fill(itemId: string): Promise<void> {
+    selectIn('waste-item').valueChange.emit(itemId)
+    amount().valueChange.emit(2)
+    el('waste-reason-expired')!.click()
+    await settle()
+  }
+
+  it('starts empty with the save button blocked and a reason for it', async () => {
+    await setup()
+    const save = el('waste-save')!
+    expect(save.getAttribute('aria-disabled')).toBe('true')
+    expect(amount().value()).toBe(0)
+    expect(fixture.nativeElement.querySelector('.wst-reasons .is-on')).toBeNull()
+    save.click()
+    expect(service.create).not.toHaveBeenCalled()
+  })
+
+  it("fills a prep's station and unit", async () => {
+    await setup()
+    el('waste-kind-prep')!.click()
+    await settle()
+    selectIn('waste-item').valueChange.emit('r1')
+    await settle()
+    expect(el('waste-unit-fixed')!.textContent!.trim()).toBe('liter')
+    expect(el('waste-station')!.classList).toContain('is-on')
+  })
+
+  it('resets the item and amount after a save but keeps the kind, reason and station', async () => {
+    await setup()
+    el('waste-station')!.click()
+    await fill('p1')
+    el('waste-save')!.click()
+    await settle()
+    expect(service.create).toHaveBeenCalledOnceWith({
+      kind: 'product',
+      itemId: 'p1',
+      quantity: 2,
+      unit: 'kg',
+      reason: 'expired',
+      station: 'גריל'
+    })
+    expect(success).toHaveBeenCalledOnceWith('waste_saved')
+    expect(amount().value()).toBe(0)
+    expect(el('waste-unit')).toBeNull()
+    expect(el('waste-kind-product')!.classList).toContain('is-on')
+    expect(el('waste-reason-expired')!.classList).toContain('is-on')
+    expect(el('waste-station')!.classList).toContain('is-on')
+    expect(all('waste-entry').length).toBe(1)
+  })
+
+  it('keeps what was typed when the save fails', async () => {
+    await setup()
+    service.create.and.rejectWith(new Error('down'))
+    await fill('p1')
+    el('waste-save')!.click()
+    await settle()
+    expect(error).toHaveBeenCalledOnceWith('waste_save_failed')
+    expect(amount().value()).toBe(2)
+    expect(el('waste-unit')).not.toBeNull()
+  })
+
+  it('shows the owner the cost of each row and the total', async () => {
+    await setup('owner', [stored('a'), stored('b', 'u2')])
+    expect(el('waste-cost-total')!.textContent).toContain('₪14.00')
+    expect(all('waste-row-cost').length).toBeGreaterThan(0)
+    expect(all('waste-cancel').length).toBe(2)
+  })
+
+  it('shows staff no cost anywhere and a cancel button only on their own rows', async () => {
+    await setup('staff', [stored('a'), stored('b', 'u2')])
+    expect(el('waste-cost-total')).toBeNull()
+    expect(all('waste-row-cost').length).toBe(0)
+    expect(el('waste-report')!.textContent).not.toContain('₪')
+    expect(all('waste-cancel').length).toBe(1)
+  })
+
+  it('cancels an entry only after the confirm question', async () => {
+    await setup('owner', [stored('a')])
+    confirm.and.resolveTo(false)
+    el('waste-cancel')!.click()
+    await settle()
+    expect(service.void).not.toHaveBeenCalled()
+    confirm.and.resolveTo(true)
+    el('waste-cancel')!.click()
+    await settle()
+    expect(service.void).toHaveBeenCalledOnceWith('a')
+    expect(all('waste-entry').length).toBe(0)
+  })
+
+  it('says when today and the period are empty', async () => {
+    await setup()
+    expect(el('waste-today')!.textContent).toContain('waste_empty_today')
+    expect(el('waste-empty-period')!.textContent).toContain('waste_empty_period')
+  })
+
+  it('shows an error with a retry when loading fails', async () => {
+    await setup('owner', new Error('down'))
+    expect(el('waste-error')!.textContent).toContain('waste_load_failed')
+    service.load.and.resolveTo([])
+    el('waste-error')!.querySelector('button')!.click()
+    await settle()
+    expect(el('waste-error')).toBeNull()
+  })
+})

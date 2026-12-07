@@ -452,6 +452,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Plan 850: `ProductionUnitDataService` (`production-unit-data.service.ts`) in `src/app/core/services/`, a thin sibling on `BaseEntityDataService` (`add`, `update`, `remove`).
 - Plan 845: `PurchaseOrderDataService` (`purchase-order-data.service.ts`) in `src/app/core/services/`, a thin sibling on `BaseEntityDataService` (`ordersForEvent`, `create`, `update`).
 - Plan 846: `receiving.service.ts` (`src/app/pages/receiving/`) is the browser's one client of the receiving routes (`loadReceipts`, `saveReceipt`, `markCreditReceived`), built like `StockCountService` over `API.receiving`.
+- Plan 862: `WasteService` (`src/app/pages/inventory/components/waste/waste.service.ts`) is the browser's one client of the waste routes (`create`, `void`, `load`) over `API.waste`, with the pure `periodBounds`, `groupEntries` and `costOfEntries` of the waste report.
 - Plan 765: MenuDesignDataService (created by plan 764) overrides `ensureLoaded` so a failed load is remembered
   (`loadFailed_`) and tried again; it adds `duplicateDesign`, `defaultDesign_` and `menuDesignsEnsureLoadedResolver`.
 - When: a new entity type needs a client data service.
@@ -494,6 +495,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Use: route resolvers `src/app/core/resolvers/*-ensure-loaded.resolver.ts`; the consultant's entry check `diagnosisGuard` in `src/app/pages/diagnosis/diagnosis.guard.ts` (plan 634: home modules while acting, `moduleGuard` at home).
 - Plan 790: `.reset-page` in `src/app/pages/reset-password/reset-password.page.scss` — the bare one-form page frame (title, form column, password eye).
 - Plan 846: `receiving.page.ts` (`src/app/pages/receiving/`) — one page for one order (`/receiving/:orderId`) that loads the order and its receipts from the receiving route and shows `app-loader` / `app-empty-state` while loading or failing.
+- Plan 862: `waste.component.ts` (`WasteComponent`, `/inventory/waste`) in `src/app/pages/inventory/components/waste/` — a quick form, today's entries and a report that opens after the kitchen data resolver; built on `c-page`, `c-glass-panel`, `c-stack`, `c-chip`, `c-list`, `app-form-field`, `app-custom-select` and `app-counter`; its page-local `.wst-panel`, `.wst-tap`, `.wst-save`, `.wst-state`, `.wst-report`, `.wst-reasons` only place its parts and give 44px tap targets.
 - When: a route needs its collection loaded first, or a screen opens only for the consultant's own module.
 - Known copies: none.
 - `monthlyPlanGuard` (`src/app/pages/monthly-plan/monthly-plan.guard.ts`, plan 727): staff go to `/dashboard`, everyone else passes `moduleGuard(['monthly_plan'])`; the server stays the real gate.

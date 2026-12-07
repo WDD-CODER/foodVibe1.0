@@ -29,6 +29,7 @@ const accessRouter = require('./routes/access');
 const notificationsRouter = require('./routes/notifications');
 const geocodeRouter = require('./routes/geocode');
 const stockRouter = require('./routes/stock');
+const wasteRouter = require('./routes/waste');
 const receivingRouter = require('./routes/receiving');
 const purchaseOrdersRouter = require('./routes/purchase-orders');
 const diagRouter = require('./routes/diag');
@@ -223,6 +224,8 @@ app.use(cors(corsOptions));
 // the global 2 mb parser below.
 app.use('/api/v1/log', logRouter);
 
+// Plan 862: the waste body is parsed here first, so a repeated key can be refused.
+app.use('/api/v1/waste', wasteRouter.bodyParser);
 app.use(express.json({ limit: '2mb' }));
 app.use(cookieParser());
 
@@ -255,6 +258,8 @@ app.use('/api/v1/access', accessRouter);
 app.use('/api/v1/notifications', notificationsRouter);
 app.use('/api/v1/geocode', geocodeRouter);
 app.use('/api/v1/stock', stockRouter);
+// Plan 862: waste logging.
+app.use('/api/v1/waste', wasteRouter);
 // Plan 846: goods receiving against a purchase order.
 app.use('/api/v1/receiving', receivingRouter);
 // Plan 855: mails a saved supplier order to the supplier's address.

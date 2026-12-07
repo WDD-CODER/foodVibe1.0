@@ -218,6 +218,8 @@ async function connectDb() {
   await db.collection('stockMovements').createIndex(
     { businessId: 1, sourceType: 1, sourceId: 1, sourceLine: 1 },
     { unique: true, name: 'stock_movements_source_unique', partialFilterExpression: { sourceId: { $exists: true } } })
+  // Plan 862: the waste of a period, newest first; not unique.
+  await db.collection('wasteEntries').createIndex({ businessId: 1, wastedAt: -1 }, { name: 'waste_business_wasted' })
   logger.debug({ event: 'mongo.index.ensured', index: 'modules' })
 
   // Plan 662 (C-REGISTRY-R): the Restaurant program. None of these collections is cloneable, so each names its own

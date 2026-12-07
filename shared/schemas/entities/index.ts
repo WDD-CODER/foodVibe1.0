@@ -41,6 +41,7 @@ import { dailyPrepSheetSchema } from './daily-prep-sheet.schema'
 import { purchaseOrderSchema } from './purchase-order.schema'
 import { goodsReceiptSchema } from './goods-receipt.schema'
 import { stockMovementSchema } from './stock-movement.schema'
+import { wasteEntrySchema } from './waste-entry.schema'
 
 export * from './invoice.schema'
 export * from './price-history.schema'
@@ -65,6 +66,8 @@ export * from './purchase-order.schema'
 // Plan 846: goods received against an order.
 export * from './goods-receipt.schema'
 export * from './stock-movement.schema'
+// Plan 862: waste logging.
+export * from './waste-entry.schema'
 export * from './booking.schema'
 export * from './business.schema'
 export * from './client.schema'
@@ -140,7 +143,9 @@ export const SCHEMA_BY_COLLECTION = {
   // Plan 846
   goodsReceipts: goodsReceiptSchema,
   // Plan 861
-  stockMovements: stockMovementSchema
+  stockMovements: stockMovementSchema,
+  // Plan 862
+  wasteEntries: wasteEntrySchema
 } as const
 
 export type SchemaCollection = keyof typeof SCHEMA_BY_COLLECTION

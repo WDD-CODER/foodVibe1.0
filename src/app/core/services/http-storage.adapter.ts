@@ -21,6 +21,8 @@ export const API = {
   stock: (path: string) => `${API_ROOT}/stock/${path}`,
   // Plan 846: goods receiving; no path is the receipt POST.
   receiving: (path?: string) => (path ? `${API_ROOT}/receiving/${path}` : `${API_ROOT}/receiving`),
+  // Plan 862: waste logging; no path is the list GET and the entry POST.
+  waste: (path?: string) => (path ? `${API_ROOT}/waste/${path}` : `${API_ROOT}/waste`),
   // Plan 855: mails a saved supplier order.
   purchaseOrders: (path: string) => `${API_ROOT}/purchase-orders/${path}`,
   productImport: (path: string) => `${API_ROOT}/product-import/${path}`,

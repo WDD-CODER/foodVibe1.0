@@ -1,0 +1,44 @@
+@use '../../../../core/styles/breakpoints' as *;
+
+@layer components.waste {
+  :host {
+    display: block;
+  }
+
+  .wst-panel {
+    padding: var(--space-4);
+  }
+
+  .wst-tap {
+    min-block-size: 2.75rem;
+
+    /* The row's icon button is square, so it needs the width too. */
+    &:has(> lucide-icon) {
+      min-inline-size: 2.75rem;
+    }
+  }
+
+  .wst-save {
+    align-self: flex-start;
+  }
+
+  .wst-state {
+    display: grid;
+    min-block-size: 8rem;
+  }
+
+  .wst-report {
+    --list-cols: minmax(0, 1fr) auto auto;
+  }
+
+  @media (max-width: $break-phone-max) {
+    .wst-reasons {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .wst-save {
+      align-self: stretch;
+    }
+  }
+}
