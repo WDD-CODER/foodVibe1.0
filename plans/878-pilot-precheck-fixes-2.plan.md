@@ -68,6 +68,9 @@ append the path to the scope block above and retry.
 ## Architecture Impact
 
 - INV-6: preserves — the `src/app/pages/**` and `src/app/core/**` globs reach *ai* files only by pattern; no AI call is added or moved.
+- INV-1: preserves — `src/app/core/services/**` reaches permission and data services by glob only; no ownership or role rule changes (staff still see no crew panel).
+- INV-2: preserves — no business scoping change; client-side fixes only.
+- INV-3: preserves — no cross-document write moves to the client; kitchen-state is read, not changed in how it saves.
 - INV-5: preserves — `src/app/core/services/**` reaches the taxonomy and registry services by glob only; no taxonomy write path changes.
 
 ## Reuse Check
