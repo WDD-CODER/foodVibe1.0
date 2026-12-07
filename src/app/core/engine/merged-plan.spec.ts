@@ -51,6 +51,16 @@ function entry(id: string, p: EventPlan): MergedEntry {
 const merge = (entries: MergedEntry[]) => mergePurchases(entries, PRODUCTS, SUPPLIERS)
 
 describe('mergePurchases', () => {
+  it('takes the counted stock off the merged line once and scales each share (plan 854)', () => {
+    const entries = [entry('a', plan([raw({})])), entry('b', plan([raw({})]))]
+    const { cards } = mergePurchases(entries, PRODUCTS, SUPPLIERS, (k) => k, {
+      onHand: [{ productId: 'p1', baseQuantity: 4, countedAt: 1000 }],
+      now: 1000
+    })
+    expect(cards[0].lines[0].buyQty).toBe(6)
+    expect(cards[0].lines[0].perEvent.map((s) => s.qty)).toEqual([3, 3])
+  })
+
   it('adds one product of two events and keeps each share', () => {
     const { cards } = merge([entry('a', plan([raw({})])), entry('b', plan([raw({})]))])
     expect(cards.length).toBe(1)
