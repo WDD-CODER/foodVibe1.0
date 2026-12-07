@@ -1,8 +1,8 @@
 # Orchestrator run pilot-w2cat
 
-Run branch: `orch/pilot-w2cat` (from `origin/main` at 0bfb237) · started 2026-12-05T01:25:40.456Z · finished 2026-12-06T18:54:31.296Z
-Result: 10 merged, 4 parked, skipped or left out, 14 in the run (counted from git and status.json).
-`main` untouched: NO — origin/main is 626ef0c.
+Run branch: `orch/pilot-w2cat` (from `origin/main` at 0bfb237) · started 2026-12-05T01:25:40.456Z · finished 2026-12-07T01:51:26.972Z
+Result: 14 merged, 0 parked, skipped or left out, 14 in the run (counted from git and status.json).
+`main` untouched: NO — origin/main is 6c9627c.
 
 ## Stops
 
@@ -13,9 +13,9 @@ Final gate: ok (attempt 1)
 
 ## Decided without you
 
-20 decision(s) the run made itself. Read them before `merge it`; each says how to undo it.
+21 decision(s) the run made itself. Read them before `merge it`; each says how to undo it.
 
-### Scope (7)
+### Scope (8)
 
 - plan 843 · advisor · scope: ask 843-1 ("May the builder change one word in server/test/product-import-route.test.js (line 95, a 'liter' row against a kg product becomes 'kg')?") answered: approved: server/test/product-import-route.test.js
   - why: scope: 1 path(s) inside the repo, none sensitive (1 of 5 for this plan)
@@ -38,6 +38,9 @@ Final gate: ok (attempt 1)
 - plan 852 · advisor · scope: ask 852-1 ("May the builder add 'crew' to OCCURRENCE_FIELDS in src/app/core/utils/event-copy.util.ts, so a copy or template does not carry crew names and phones?") answered: approved: src/app/core/utils/event-copy.util.ts, src/app/core/utils/event-copy.util.spec.ts
   - why: scope: 2 path(s) inside the repo, none sensitive (2 of 5 for this plan)
   - undo: before merge it: on the run branch, git checkout origin/main -- src/app/core/utils/event-copy.util.ts src/app/core/utils/event-copy.util.spec.ts (drops the plan's change to those files), commit, push
+- plan 854 · advisor · scope: ask 854-1 ("May A5 edit the merged purchase list of plan 850 so it uses applyStockOffset?") answered: approved: src/app/core/engine/merged-plan.ts, src/app/pages/production-units/production-units.page.ts
+  - why: scope: 2 path(s) inside the repo, none sensitive (2 of 5 for this plan)
+  - undo: before merge it: on the run branch, git checkout origin/main -- src/app/core/engine/merged-plan.ts src/app/pages/production-units/production-units.page.ts (drops the plan's change to those files), commit, push
 
 ### Retry or park (2)
 
@@ -92,72 +95,92 @@ Final gate: ok (attempt 1)
 | 844 Price update from an invoice: VAT netting, invoice unit shown, and a trace for hand-typed prices | merged | 0 | build | db7810b |  |
 | 845 Supplier orders are saved: a draft, a sent mark, and a warning when the menu changed after sending | merged | 2 | build → judgment | 2cf86be |  |
 | 846 Goods receiving against an order: what arrived, what was short, what is owed | merged | 0 | build | d521482 |  |
-| 847  | skipped | 0 |  |  | shares files with parked 852 |
+| 847 Supplier terms in ordering: minimum order, next delivery day and "order by" date | merged | 1 | build | 8709846 |  |
 | 848 Live prep sheets: save the sheet, tick it off with who and when, see the day across events | merged | 0 | build | 08d8669 |  |
 | 849 Import an existing customer's data from their files | merged | 0 | build | 22673f3 |  |
-| 850  | skipped | 0 |  |  | shares files with parked 852 |
+| 850 Merge events into one purchase and prep | merged | 0 | build | d561128 |  |
 | 851 Event timeline and day schedule | merged | 1 | build | a48fabe |  |
-| 852 Staff assignment per event: who works the event, and when to show up | parked | 2 | build → judgment |  | Done-when item left undone: [auto] `cd server && npx vitest run server/test/event-crew.test.js` → all tests pass (the event schema accepts a crew row and refuses an empty name, a 61st row, a bad call time such as "25:00", and an (fix rounds used: 2 of 2) — needs the Human — ask 852-2 answered: park (by the advisor) |
+| 852 Staff assignment per event: who works the event, and when to show up | merged | 0 | build | ed127b0 |  |
 | 853 Serving equipment from the menu, and returns | merged | 0 | build | 306a527 |  |
-| 854  | skipped | 0 |  |  | shares files with parked 852 |
+| 854 Take the stock you already have off the order | merged | 0 | build | 9d66c1c |  |
 | 855 Supplier email address, order cutoff time, and sending an order by email | merged | 1 | build → judgment | 9273795 |  |
 | 856 Price history of one product: read route and screen | merged | 0 | build | 18ae6a8 |  |
 
 ## Scorecard
 
-- Wall: 2488.6 min · gate passes: 22 · asks raised mid-run: 9
-- Minutes per state (summed over plans): queued 6741.2 · parked 1259.2 · building 662.9 · asking 650.8 · fixing 345.3 · gate 291.4 · merging 21.4 · checking 7
-- Checks left out (cached, skipped, not run, same tree): 50, about 141.2 min saved
+- Wall: 2905 min · gate passes: 30 · asks raised mid-run: 10
+- Minutes per state (summed over plans): queued 6741.2 · parked 1515.1 · building 837 · asking 652.6 · gate 613 · fixing 346.5 · merging 74.1 · checking 9.4
+- Checks left out (cached, skipped, not run, same tree): 70, about 181.8 min saved
   - 843: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.4 s
-  - 843: pnpm run build — 60.5 s
-  - 843: pnpm run lint — 39.7 s
-  - 843: pnpm run test:ci — 280.2 s
+  - 843: pnpm run build — 56.2 s
+  - 843: pnpm run lint — 37.6 s
+  - 843: pnpm run test:ci — 278 s
   - 843: pnpm run lint:icons — 1.3 s
-  - 843: pnpm run lint:no-native-select — 1.5 s
+  - 843: pnpm run lint:no-native-select — 1.2 s
   - 843: pnpm run build:schemas — 3.9 s
-  - 843: pnpm run test:ci — 280.2 s
+  - 843: pnpm run test:ci — 278 s
   - 844: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.4 s
-  - 844: pnpm run build — 60.5 s
-  - 844: pnpm run lint — 39.7 s
-  - 844: pnpm run test:ci — 280.2 s
+  - 844: pnpm run build — 56.2 s
+  - 844: pnpm run lint — 37.6 s
+  - 844: pnpm run test:ci — 278 s
   - 844: pnpm run lint:icons — 1.3 s
-  - 844: pnpm run lint:no-native-select — 1.5 s
+  - 844: pnpm run lint:no-native-select — 1.2 s
   - 844: pnpm run build:schemas — 3.9 s
   - 845: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.4 s
-  - 845: pnpm run build — 60.5 s
-  - 845: pnpm run lint — 39.7 s
-  - 845: pnpm run test:ci — 280.2 s
+  - 845: pnpm run build — 56.2 s
+  - 845: pnpm run lint — 37.6 s
+  - 845: pnpm run test:ci — 278 s
   - 845: pnpm run lint:icons — 1.3 s
-  - 845: pnpm run lint:no-native-select — 1.5 s
+  - 845: pnpm run lint:no-native-select — 1.2 s
   - 845: pnpm run test:server — 1099.4 s
   - 848: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.4 s
-  - 848: pnpm run build — 60.5 s
-  - 848: pnpm run lint — 39.7 s
-  - 848: pnpm run test:ci — 280.2 s
+  - 848: pnpm run build — 56.2 s
+  - 848: pnpm run lint — 37.6 s
+  - 848: pnpm run test:ci — 278 s
   - 848: pnpm run lint:icons — 1.3 s
-  - 848: pnpm run lint:no-native-select — 1.5 s
+  - 848: pnpm run lint:no-native-select — 1.2 s
   - 848: pnpm run test:server — 1099.4 s
   - 853: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.4 s
-  - 853: pnpm run build — 60.5 s
-  - 853: pnpm run lint — 39.7 s
-  - 853: pnpm run test:ci — 280.2 s
+  - 853: pnpm run build — 56.2 s
+  - 853: pnpm run lint — 37.6 s
+  - 853: pnpm run test:ci — 278 s
   - 853: pnpm run lint:icons — 1.3 s
-  - 853: pnpm run lint:no-native-select — 1.5 s
+  - 853: pnpm run lint:no-native-select — 1.2 s
   - 853: pnpm run test:server — 1099.4 s
   - 851: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.4 s
-  - 851: pnpm run build — 60.5 s
-  - 851: pnpm run lint — 39.7 s
-  - 851: pnpm run test:ci — 280.2 s
+  - 851: pnpm run build — 56.2 s
+  - 851: pnpm run lint — 37.6 s
+  - 851: pnpm run test:ci — 278 s
   - 851: pnpm run lint:icons — 1.3 s
-  - 851: pnpm run lint:no-native-select — 1.5 s
+  - 851: pnpm run lint:no-native-select — 1.2 s
   - 855: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.4 s
-  - 855: pnpm run build — 60.5 s
-  - 855: pnpm run lint — 39.7 s
-  - 855: pnpm run test:ci — 280.2 s
+  - 855: pnpm run build — 56.2 s
+  - 855: pnpm run lint — 37.6 s
+  - 855: pnpm run test:ci — 278 s
   - 855: pnpm run lint:icons — 1.3 s
-  - 855: pnpm run lint:no-native-select — 1.5 s
+  - 855: pnpm run lint:no-native-select — 1.2 s
   - 855: pnpm run test:server — 1099.4 s
   - 855: pnpm run test:server — 1099.4 s
+  - 852: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.4 s
+  - 852: pnpm run build — 56.2 s
+  - 852: pnpm run lint — 37.6 s
+  - 852: pnpm run test:ci — 278 s
+  - 852: pnpm run lint:icons — 1.3 s
+  - 852: pnpm run lint:no-native-select — 1.2 s
+  - 852: pnpm run test:server — 1099.4 s
+  - 847: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.4 s
+  - 847: pnpm run build — 56.2 s
+  - 847: pnpm run lint — 37.6 s
+  - 847: pnpm run test:ci — 278 s
+  - 847: pnpm run lint:icons — 1.3 s
+  - 847: pnpm run lint:no-native-select — 1.2 s
+  - 847: pnpm run test:ci — 278 s
+  - 847: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm — 0.4 s
+  - 847: pnpm run build — 56.2 s
+  - 847: pnpm run lint — 37.6 s
+  - 847: pnpm run lint:icons — 1.3 s
+  - 847: pnpm run lint:no-native-select — 1.2 s
+  - 847: pnpm run test:ci — 278 s
 
 ## App errors since the run started
 
@@ -271,6 +294,30 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - D81 · 852 · none · behaviour: the schedule message shows the date as DD/MM/YYYY and leaves out the note field — reverse: change displayDate / crewScheduleText in crew-schedule.util.ts
 - D82 · 852 · none · seen: server/utils/permissions.js:166 — moneySignature reads a stored empty array ([]) differently from a missing field, and the editor always sends labour: [] (and now crew: []). A staff save of their own event that has no stored labour therefore gets 403 already today (checked with a temporary test that is not kept: PUT {name, labour: []} -> 403, and {name, crew: []} -> 403).
 - D83 · 855 · none · seen: on this machine under load, pnpm run test:server is flaky in files outside plan 855 (run 2: admin-image-ai.test.js and price-history-route.test.js hit mongodb-memory-server start timeouts; ai-logistics-extract.test.js:130 and menu-design-from-words.test.js failed assertions); all 4 pass when run alone
+- D84 · 847 · none · behaviour: the supplier-orders sheet reads the clock through a now_ signal, so a test can set it — reverse: use new Date() directly
+- D85 · 847 · none · behaviour: the order-by line is hidden when the supplier is late, and the red chip shows in its place, as the plan says — reverse: show both
+- D86 · 850 · none · behaviour: the unit stores event ids, not copies, so an event change shows at once and the 'changed since sent' mark tells the chef the order is stale — reverse: store a copy of each event in the unit
+- D87 · 850 · none · behaviour: pressing 'שליחה בוואטסאפ' or 'העתקה' counts as sent, and 'סמן כנשלח שוב' is the manual way — reverse: stamp only on 'סמן כנשלח שוב'
+- D88 · 850 · none · behaviour: the picker offers events in a live stage; an event that later moves to 'לא נסגר' stays in the unit until the chef unticks it — reverse: drop non-live events from the unit lists
+- D89 · 850 · none · behaviour: the page shows quantities only, no prices — reverse: add cost fields behind an editMoney check
+- D90 · 850 · none · behaviour: the tabs are two c-chip--tab buttons in the page, because app-tab-chips is the router sub-nav and not a content tab — reverse: swap for a shared tab piece when one exists
+- D91 · 850 · none · behaviour: the two send buttons read 'שליחה בוואטסאפ' and 'העתקה' through two added keys (production_unit_send_whatsapp, production_unit_copy) so the text matches the plan — reverse: reuse supplier_orders_whatsapp and supplier_orders_copy
+- D92 · 850 · none · behaviour: with a date range set, events with no date are not offered or ticked; with no range every live event is listed and none is ticked — reverse: always show the 'ללא תאריך' group
+- D93 · 850 · none · behaviour: the header button and the empty states use the registered 'clipboard-list' icon, not the planned new 'layers'. The menu-library list spec is outside scope and its icon set (TEST_LUCIDE_ICONS) has no 'layers', so 32 of its cases failed — reverse: register 'layers' in app.config.ts and src/testing/test-lucide-icons.ts and swap the name
+- D94 · 850 · none · seen: shared/schemas/modules-pure.ts:57 — MODULE_OF_TYPE has no productionUnits entry, so the generic data route is not gated by the events module (only the page routes are); the file is outside this plan's scope
+- D95 · 852 · none · behaviour: 'crew' is classified in OCCURRENCE_FIELDS in event-copy.util.ts, so a duplicated event starts with no crew — reverse: move 'crew' to KEPT_FIELDS
+- D96 · 852 · none · behaviour: the panel hides itself for staff (isStaff_) like the pricing meter, and also shows on a new unsaved event — reverse: wrap it in @if (editingId_()) in the page html
+- D97 · 852 · none · behaviour: when a role has two labour lines, the feed sets each line to the crew size (the plan's literal reading) — reverse: set only the first line of that role
+- D98 · 852 · none · seen: server/test/event-crew.test.js — the staff-write case did not reach the money-field check, because that event was created by the owner and the staff PUT was refused first as NOT_CREATOR
+- D99 · 852 · none · behaviour: crew name, phone, note and remove controls are now locked with [appDisabledWhy], so they show the money_locked_hint reason when locked, instead of a plain [disabled] — reverse: restore [disabled]="!canEdit_()" on those four controls
+- D100 · 852 · none · behaviour: the crew panel's empty text is now the compact shared app-empty-state with a users icon — reverse: restore <p class="crew-empty">
+- D101 · 847 · none · seen: git diff origin/orch/pilot-w2cat --stat shows large deletions (event-crew-panel, production-units page, crew-schedule util, event-crew and production-units-page entries in component-families.md). They look like run-branch changes from plans 850 and 852 that this branch does not have. I did not touch them.
+- D102 · 854 · none · behaviour: a card with nothing left to order also hides its save-as-order, mark-sent and email buttons, not only copy and WhatsApp, because saving an order with no lines would fail with 'save failed' — reverse: remove the `!cardCovered_()[i]` conditions in supplier-orders.component.html
+- D103 · 854 · none · behaviour: with the sheet switch off, every per-line 'בלי קיזוז מלאי' chip is hidden — reverse: drop the `@if (useStock_())` around the chip
+- D104 · 854 · none · behaviour: a product the chef switched off per line shows no numbers line, only the 'קזז מלאי' chip — reverse: show the numbers line for ignored lines too
+- D105 · 854 · none · seen: the scope-check (kit copy) --diff command was not run — it printed a file list (loader.component.*, menu-fonts) instead of a verdict, and I did not rerun it with the right invocation
+- D106 · 854 · none · behaviour: the merged list applies the stock offset with no per-line or sheet switches, because the plan's A5 only asks for the single applyStockOffset call. The saved order of plan 845 already reads the adjusted cards on the sheet. — reverse: add the switches to the page and pass an ignored set into mergePurchases
+- D107 · 854 · none · behaviour: the merged list shows no covered chip or stale marker. Fully covered lines show quantity 0. — reverse: add the markers from the applyStockOffset result
 
 ## Run notes
 
@@ -456,6 +503,53 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - make this a default? a supplier row with a bad tax id is still created without the tax id and listed as bad_tax_id, as the plan says — reverse: make it invalid in server/routes/customer-import.js (trigger: screen) — reply: default yes run-screen
 - make this a default? the per-order 60 s limit reads the order's stored `sentAt` and also blocks a concurrent in-flight send; the per-user limit is 10 per 15 min and can be overridden with the `ORDER_EMAIL_LIMIT_MAX` env v (trigger: destructive-action) — reply: default yes run-destructive-action
 - make this a default? made small spacing changes (timeline head and body padding, label/note flex basis 11rem instead of 10rem, day-list gap space-1 instead of space-2, line-heights) so no block copies another stylesheet's (trigger: list) — reply: default yes run-list
+- 847: the folder foodVibe1.0-orch-pilot-w2cat-847 was installed (root, scripts, server)
+- 850: the folder foodVibe1.0-orch-pilot-w2cat-850 was installed (root, scripts, server)
+- 847: builder left undone (round 0): e2e/ui/847-1: written, not run
+- 850: builder left undone (round 0): [ui] 850-1: written, not run; All [human] cards are left for the Human; none were ticked
+- 852: the folder foodVibe1.0-orch-pilot-w2cat-852 was installed (root, scripts, server)
+- 852: builder left undone (round 0): e2e/ui/852-1.spec.ts (the [ui] item): written, not run; pnpm run test:server whole suite: no result, stopped at the background time limit; the focused event-crew test passed; node scripts/ci-scope-check.mjs --checkout-branch: skipped (empty branch name); node scripts/log-query.mjs: skipped (no datab
+- 852: [ui] `e2e/ui/852-1.spec.ts`: signed in as the QA account, open `/menu-intelligence/<id of a seeded event>`, in the panel "צוות באירוע" press "הוספת איש צוות" (d: written, not run — checked by the run's [ui] step / the Human
+- 852: GATE: not run — node "C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs" --base origin/orch/pilot-w2cat --plan plans/852-event-crew-assignment.plan.md failed first; runs after the fix: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm
+- 852: GATE: not run — node "C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs" --base origin/orch/pilot-w2cat --plan plans/852-event-crew-assignment.plan.md failed first; runs after the fix: pnpm run build
+- 852: GATE: not run — node "C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs" --base origin/orch/pilot-w2cat --plan plans/852-event-crew-assignment.plan.md failed first; runs after the fix: pnpm run lint
+- 852: GATE: not run — node "C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs" --base origin/orch/pilot-w2cat --plan plans/852-event-crew-assignment.plan.md failed first; runs after the fix: pnpm run test:ci
+- 852: GATE: not run — node "C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs" --base origin/orch/pilot-w2cat --plan plans/852-event-crew-assignment.plan.md failed first; runs after the fix: pnpm run lint:icons
+- 852: GATE: not run — node "C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs" --base origin/orch/pilot-w2cat --plan plans/852-event-crew-assignment.plan.md failed first; runs after the fix: pnpm run lint:no-native-select
+- 852: GATE: not run — node "C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs" --base origin/orch/pilot-w2cat --plan plans/852-event-crew-assignment.plan.md failed first; runs after the fix: pnpm run test:server
+- 852: node "C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs" --base origin/orch/pilot-w2cat --plan plans/852-event-crew-assignment.plan.md failed before the slow checks: back to the builder (a bounce, not counted in maxFixRounds); the next gate runs every check
+- 847: GATE: not run — node "C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs" --base origin/orch/pilot-w2cat --plan plans/847-supplier-terms-in-ordering.plan.md failed first; runs after the fix: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm
+- 847: GATE: not run — node "C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs" --base origin/orch/pilot-w2cat --plan plans/847-supplier-terms-in-ordering.plan.md failed first; runs after the fix: pnpm run build
+- 847: GATE: not run — node "C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs" --base origin/orch/pilot-w2cat --plan plans/847-supplier-terms-in-ordering.plan.md failed first; runs after the fix: pnpm run lint
+- 847: GATE: not run — node "C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs" --base origin/orch/pilot-w2cat --plan plans/847-supplier-terms-in-ordering.plan.md failed first; runs after the fix: pnpm run test:ci
+- 847: GATE: not run — node "C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs" --base origin/orch/pilot-w2cat --plan plans/847-supplier-terms-in-ordering.plan.md failed first; runs after the fix: pnpm run lint:icons
+- 847: GATE: not run — node "C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs" --base origin/orch/pilot-w2cat --plan plans/847-supplier-terms-in-ordering.plan.md failed first; runs after the fix: pnpm run lint:no-native-select
+- 847: node "C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs" --base origin/orch/pilot-w2cat --plan plans/847-supplier-terms-in-ordering.plan.md failed before the slow checks: back to the builder (a bounce, not counted in maxFixRounds); the next gate runs every check
+- 847: GATE: cached pnpm run test:ci — passed on the same files in plan 847
+- 847: GATE: not run — node "C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs" --base origin/orch/pilot-w2cat --plan plans/847-supplier-terms-in-ordering.plan.md failed first; runs after the fix: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm
+- 847: GATE: not run — node "C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs" --base origin/orch/pilot-w2cat --plan plans/847-supplier-terms-in-ordering.plan.md failed first; runs after the fix: pnpm run build
+- 847: GATE: not run — node "C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs" --base origin/orch/pilot-w2cat --plan plans/847-supplier-terms-in-ordering.plan.md failed first; runs after the fix: pnpm run lint
+- 847: GATE: not run — node "C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs" --base origin/orch/pilot-w2cat --plan plans/847-supplier-terms-in-ordering.plan.md failed first; runs after the fix: pnpm run lint:icons
+- 847: GATE: not run — node "C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs" --base origin/orch/pilot-w2cat --plan plans/847-supplier-terms-in-ordering.plan.md failed first; runs after the fix: pnpm run lint:no-native-select
+- 847: node "C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs" --base origin/orch/pilot-w2cat --plan plans/847-supplier-terms-in-ordering.plan.md failed before the slow checks: back to the builder (a bounce, not counted in maxFixRounds); the next gate runs every check
+- 847: GATE: cached pnpm run test:ci — passed on the same files in plan 847
+- 847: merge: public/assets/data/dictionary.json conflicted — an append-only file: both sides' additions kept
+- 854: the folder foodVibe1.0-orch-pilot-w2cat-854 was installed (root, scripts, server)
+- 854: builder left undone (round 0): A5: make the merged purchase list of plan 850 use applyStockOffset — needs `approved: src/app/core/engine/merged-plan.ts, src/app/pages/production-units/production-units.page.ts` (and their specs if touched); [ui] 854-1: written, not run
+- 854: parked: nothing to save (nothing uncommitted)
+- 854: ask 854-1 (scope, the Human or the advisor answers): May A5 edit the merged purchase list of plan 850 so it uses applyStockOffset?
+- 854: decided without the Human: advisor · scope: ask 854-1 ("May A5 edit the merged purchase list of plan 850 so it uses applyStockOffset?") answered: approved: src/app/core/engine/merged-plan.ts, src/app/pages/production-units/production-units.page.ts
+- 854: ask 854-1 answered by the advisor: approved: src/app/core/engine/merged-plan.ts, src/app/pages/production-units/production-units.page.ts
+- 854: scope of plan 854 extended on orch/pilot-w2cat by the answer to 854-1: src/app/core/engine/merged-plan.ts, src/app/pages/production-units/production-units.page.ts
+- 854: scope of plan 854 extended on main too: src/app/core/engine/merged-plan.ts, src/app/pages/production-units/production-units.page.ts
+- 854: resumed from park/pilot-w2cat-854: round 0, tier build, after: asking 854-1: replan needed: ESCALATE: scope — A5 needs the merged purchase list of plan 850 (`mergePurchases` in src/app/core/engine/merged-plan.ts, shown by s
+- 854: the folder foodVibe1.0-orch-pilot-w2cat-854 was installed (root, scripts, server)
+- 854: builder left undone (round 0): [ui] e2e/ui/854-1.spec.ts: written, not run; scope-check (kit copy) --diff=origin/orch/pilot-w2cat --plan=…: not run
+- 854: [ui] `e2e/ui/854-1.spec.ts`: signed in as the QA account, open `/menu-intelligence/<id>` of a seeded event with a plan, press "הזמנות לספקים"; with the exact re: written, not run — checked by the run's [ui] step / the Human
+- FINAL: same tree as plan 854's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch
+- make this a default? the picker offers events in a live stage; an event that later moves to 'לא נסגר' stays in the unit until the chef unticks it — reverse: drop non-live events from the unit lists (trigger: list) — reply: default yes run-list
+- make this a default? the page shows quantities only, no prices — reverse: add cost fields behind an editMoney check (trigger: screen) — reply: default yes run-screen
+- make this a default? crew name, phone, note and remove controls are now locked with [appDisabledWhy], so they show the money_locked_hint reason when locked, instead of a plain [disabled] — reverse: restore [disabled]="!ca (trigger: destructive-action) — reply: default yes run-destructive-action
 
 ## Models per agent
 
@@ -470,20 +564,26 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 - 845 reviewer: sonnet
 - 846 builder: sonnet
 - 846 reviewer: sonnet
+- 847 builder: sonnet
+- 847 builder fix: sonnet
+- 847 reviewer: sonnet
 - 848 builder: sonnet
 - 848 reviewer: sonnet
 - 849 builder: sonnet
 - 849 reviewer: sonnet
+- 850 builder: sonnet
+- 850 reviewer: sonnet
 - 851 builder: sonnet
 - 851 builder fix: sonnet
 - 851 reviewer: sonnet
 - 852 builder: sonnet
 - 852 builder fix: sonnet
 - 852 reviewer: sonnet
-- 852 judgment builder: opus
 - 853 builder: sonnet
 - 853 builder fix: sonnet
 - 853 reviewer: sonnet
+- 854 builder: sonnet
+- 854 reviewer: sonnet
 - 855 builder: opus
 - 855 reviewer: sonnet
 - 856 builder: sonnet
@@ -495,105 +595,148 @@ triage: shadow · agreement (last 50): 56% · collapsed: 0 · ask: 0 · follow-u
 
 1. 843: Page `/inventory/add`, signed in as the QA user: pick any supplier in the supplier picker; the row for it shows a button "אריזה אצל הספק"; clicking it shows the — a [ui] card no script could check and the browser step was off; on a page not named
 2. 849: Page `/inventory/import-file`, signed in as the QA user: choose a small CSV (created in the spec, three product rows) with the file input; the preview heading " — a [ui] card no script could check and the browser step was off; on a page not named
-3. 843 Packaging and price per supplier (and a carton price never overwrites a per-kg price): Card — the carton price bug: a product "קמח" priced per kg at one supplier. On `/inventory/import` paste a one-line price list for the same supplier with the product sold per "יחידה" at a price 12 times higher. The row shows "יחידה שונה מהמוצר – המחיר לא יעודכן" and after saving the product's price per kg is unchanged.
-4. 843 Packaging and price per supplier (and a carton price never overwrites a per-kg price): Card — a pack on the order: open a product with a supplier, tap "אריזה אצל הספק", enter pack size 25, pack name "שק", pack price 150, supplier code "K-25" and save; the per-kg box beside it reads 6. Open an event that needs about 60 kg of it and its supplier order card: the line reads "3 שק" and the card total counts 3 packs (450).
-5. 843 Packaging and price per supplier (and a carton price never overwrites a per-kg price): Card — the order message: on that card press the send or copy action; the text names the supplier's own product name and "מק״ט K-25".
-6. 843 Packaging and price per supplier (and a carton price never overwrites a per-kg price): a form with a change · change one pack field and follow a link out of the page · a question asks whether to leave or stay (check `/inventory/add` after typing a pack size)
-7. 843 Packaging and price per supplier (and a carton price never overwrites a per-kg price): a screen with a summary box · change one typed number without saving · the summary box shows the new result at once (check the per-kg price beside the pack fields on `/inventory/add`)
-8. 843 Packaging and price per supplier (and a carton price never overwrites a per-kg price): a page with a blocked button · at phone width tap it, then tap elsewhere or scroll; on a desktop click it, then hover it · phone: the tooltip shows and then hides; desktop: a click shows nothing and hover shows it (check a pack field as staff without money rights)
-9. 843 Packaging and price per supplier (and a carton price never overwrites a per-kg price): any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it (check the "אריזה אצל הספק" button)
-10. 843 Packaging and price per supplier (and a carton price never overwrites a per-kg price): a dialog with an explained control · hover the control · its explanation shows as a tooltip and no explanation text sits on the modal (check the hint on a pack field; the product form is a page, so no explanation text sits in the row itself)
-11. 844 Price update from an invoice: VAT netting, invoice unit shown, and a trace for hand-typed prices: Card — VAT is taken off: open an invoice photo whose header says the prices include VAT (or one the read marks so); a row printed at 118 shows 100 as the price to save, with the note "ללא מע״מ" (business VAT 18 percent, dealer type עוסק מורשה); the saved product price is 100.
-12. 844 Price update from an invoice: VAT netting, invoice unit shown, and a trace for hand-typed prices: Card — the invoice's unit is visible: import a line for a product counted in grams but priced per kg; the row shows "בחשבונית: ק״ג" beside the converted price. Then import a line for a product counted in kilos priced per "יחידה"; the row is held (plan 843's hint) and shows the same "בחשבונית: יחידה" note with a unit picker; picking "ק״ג" releases the row and it shows a price to save.
-13. 844 Price update from an invoice: VAT netting, invoice unit shown, and a trace for hand-typed prices: a dialog with an explained control · hover the control · its explanation shows as a tooltip and no explanation text sits on the modal (check the "ללא מע״מ" note and the "בחשבונית" note on the import preview: the explanations show only as tooltips)
-14. 844 Price update from an invoice: VAT netting, invoice unit shown, and a trace for hand-typed prices: any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it (check the two notes on the import preview)
-15. 845 Supplier orders are saved: a draft, a sent mark, and a warning when the menu changed after sending: As the owner of the QA business, open a saved event's menu, open «הזמנות לספקים», press «שמירה כהזמנה» on one supplier's card: the message «ההזמנה נשמרה» shows and the card shows the chip «טיוטה». Close and reopen the dialog: the chip is still there.
-16. 845 Supplier orders are saved: a draft, a sent mark, and a warning when the menu changed after sending: Press the WhatsApp button on that card (the chat opens in another tab): the card now shows «נשלחה» and the time. Change the guest count of the event by one hundred, reopen the dialog: that card shows «השתנתה מאז השליחה» with at least one «{name}: מ-… ל-…» line and a «שליחת עדכון» button; press it: WhatsApp opens with a message that starts «עדכון להזמנה» and the chip shows no change warning again.
-17. 845 Supplier orders are saved: a draft, a sent mark, and a warning when the menu changed after sending: As staff (not owner), open the same dialog: the card shows its status and the changed warning, and sending works, but no price or total of the saved order is visible to staff beyond what the dialog showed before.
-18. 845 Supplier orders are saved: a draft, a sent mark, and a warning when the menu changed after sending: With the server stopped after the dialog opened, press «שמירה כהזמנה»: a red «השמירה נכשלה» message shows and the card stays a card without a status; WhatsApp does not open when sending.
-19. 845 Supplier orders are saved: a draft, a sent mark, and a warning when the menu changed after sending: the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page — here: owner, an event's menu with the server stopped after the dialog opened: pressing «שמירה כהזמנה» shows «השמירה נכשלה» and the dialog stays usable, not blank.
-20. 845 Supplier orders are saved: a draft, a sent mark, and a warning when the menu changed after sending: a dialog with an explained control · hover the control · its explanation shows as a tooltip and no explanation text sits on the modal — here: the «השתנתה מאז השליחה» chip.
-21. 845 Supplier orders are saved: a draft, a sent mark, and a warning when the menu changed after sending: any page with a disabled button · hover it, or tap it on a phone · a tooltip says why it cannot be used — here: «שמירה כהזמנה» on a not-yet-saved event shows «שמרו את האירוע קודם».
-22. 845 Supplier orders are saved: a draft, a sent mark, and a warning when the menu changed after sending: any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it — here: the supplier-orders dialog and its new buttons.
-23. 845 Supplier orders are saved: a draft, a sent mark, and a warning when the menu changed after sending: any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it — here: the changed chip.
-24. 845 Supplier orders are saved: a draft, a sent mark, and a warning when the menu changed after sending: a page with a blocked button · at phone width tap it, then tap elsewhere or scroll; on a desktop click it, then hover it · phone: the tooltip shows and then hides; desktop: a click shows nothing and hover shows it — here: «שמירה כהזמנה» on an unsaved event.
-25. 846 Goods receiving against an order: what arrived, what was short, what is owed: Card — on the demo data, open an event's «הזמנות לספקים», send a supplier card of three lines by WhatsApp, reopen the dialog, press "קבלת סחורה" on that card: each line shows the ordered amount and the "התקבל" field already filled with the same amount. Lower one line, press "בעיה" on another and type 1 in "פגום / הוחזר", leave the third: the summary under the title reads "1 תקין · 1 חסר · 1 פגום" and changes the moment a number is typed. Save: the order says "התקבלה חלקית", and the past-receipts panel shows the receipt.
-26. 846 Goods receiving against an order: what arrived, what was short, what is owed: Card — as the owner, type the invoice price on a line that is dearer than the order's price: the line shows the difference in a chip, and after saving the receipt shows "זיכוי לקבל" with the amount for the short and damaged units. Press "סמן שהזיכוי התקבל": the chip changes to "הזיכוי התקבל" and cannot be undone.
-27. 846 Goods receiving against an order: what arrived, what was short, what is owed: Card — sign in as a staff member (not the owner), open the same page: the amounts can be typed and saved, and no price field, variance or credit shows anywhere on the page.
-28. 846 Goods receiving against an order: what arrived, what was short, what is owed: Card — on a phone width (360px) the page fits without sideways scrolling and every field is reachable with a thumb; change a number, then follow the back link: a question asks whether to leave or stay.
-29. 846 Goods receiving against an order: what arrived, what was short, what is owed: any page with a disabled button · hover it, or tap it on a phone · a tooltip says why it cannot be used (here: "שמור קבלה" while a line has a typed amount that is not a number, and "סמן שהזיכוי התקבל" for a staff member)
-30. 846 Goods receiving against an order: what arrived, what was short, what is owed: the list's page with no items · open the page · a message says the list is empty (here: an order with no receipts shows "עדיין לא התקבלה סחורה להזמנה הזאת" in the past-receipts panel)
-31. 846 Goods receiving against an order: what arrived, what was short, what is owed: the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page (here: `/receiving/<an id that does not exist>` shows "ההזמנה לא נמצאה" with a retry, and a failed save leaves the typed amounts in place with the usual error message)
-32. 846 Goods receiving against an order: what arrived, what was short, what is owed: a dialog with an explained control · hover the control · its explanation shows as a tooltip and no explanation text sits on the modal (here: the outcome chips and the "סגור את ההזמנה עם מה שהגיע" switch explain themselves in a tooltip, with no explanation text on the page)
-33. 846 Goods receiving against an order: what arrived, what was short, what is owed: any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it (here: the receiving page; the confirm question when leaving with unsaved changes)
-34. 846 Goods receiving against an order: what arrived, what was short, what is owed: any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it (here: the outcome chips)
-35. 846 Goods receiving against an order: what arrived, what was short, what is owed: a screen with a summary box · change one typed number without saving · the summary box shows the new result at once (here: the counts under the title and, for the owner, the credit due)
-36. 846 Goods receiving against an order: what arrived, what was short, what is owed: a page with a blocked button · at phone width tap it, then tap elsewhere or scroll; on a desktop click it, then hover it · phone: the tooltip shows and then hides; desktop: a click shows nothing and hover shows it (here: the disabled "שמור קבלה")
-37. 846 Goods receiving against an order: what arrived, what was short, what is owed: any list or panel while it loads · watch the loader · it sits in the middle of the loading area, not at its edge or in a small box of its own (here: the page while the order and its receipts load)
-38. 848 Live prep sheets: save the sheet, tick it off with who and when, see the day across events: On a QA event dated today whose menu has dishes with prep: open its menu page, press «דפי הכנה», then «שמירה כדף הכנה חי». Open «דפי הכנה» in the menus chips: the event shows as a card with its lines, each with an empty box.
-39. 848 Live prep sheets: save the sheet, tick it off with who and when, see the day across events: Sign in as a staff member in another browser, open the same page, tick one line: the line shows «סומן על ידי <name> · <hour>». The owner reloads and sees the same text.
-40. 848 Live prep sheets: save the sheet, tick it off with who and when, see the day across events: Phone width: pick one station chip, only that station's lines show; the boxes are large enough to tap with a thumb.
-41. 848 Live prep sheets: save the sheet, tick it off with who and when, see the day across events: the list's page with no items · open the page · a message says the list is empty — here: «דפי הכנה» in a business with no saved sheet shows «אין דפי הכנה שמורים בתקופה הזו».
-42. 848 Live prep sheets: save the sheet, tick it off with who and when, see the day across events: the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page — here: «דפי הכנה» with the server stopped after the page loaded, then «היום» pressed: «לא ניתן לטעון את דפי ההכנה» and «נסו שוב» show.
-43. 848 Live prep sheets: save the sheet, tick it off with who and when, see the day across events: the page with the delete button · press delete, then cancel · a confirmation appears and nothing is removed — here: «מחיקת הדף» on a saved card.
-44. 848 Live prep sheets: save the sheet, tick it off with who and when, see the day across events: a dialog with an explained control · hover the control · its explanation shows as a tooltip and no explanation text sits on the modal — here: «עדכון הדף החי» in the prep sheets window.
-45. 848 Live prep sheets: save the sheet, tick it off with who and when, see the day across events: a page with a blocked button · at phone width tap it, then tap elsewhere or scroll; on a desktop click it, then hover it · phone: the tooltip shows and then hides; desktop: a click shows nothing and hover shows it — here: «שמירה כדף הכנה חי» of an event with no date.
-46. 848 Live prep sheets: save the sheet, tick it off with who and when, see the day across events: any page with a disabled button · hover it, or tap it on a phone · a tooltip says why it cannot be used — here: «שמירה כדף הכנה חי» of an event with no prep lines shows «אין מה להכין באירוע הזה».
-47. 848 Live prep sheets: save the sheet, tick it off with who and when, see the day across events: any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it — here: on «דפי הכנה», Tab through the chips and boxes; in the prep sheets window press Escape.
-48. 848 Live prep sheets: save the sheet, tick it off with who and when, see the day across events: any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it — here: the «האירוע השתנה אחרי שמירת הדף» marker and «עדכון הדף החי».
-49. 848 Live prep sheets: save the sheet, tick it off with who and when, see the day across events: any list or panel while it loads · watch the loader · it sits in the middle of the loading area, not at its edge or in a small box of its own — here: reload «דפי הכנה».
-50. 848 Live prep sheets: save the sheet, tick it off with who and when, see the day across events: Change the guest count of the event, press «דפי הכנה» then «עדכון הדף»: ticked lines whose amount is unchanged stay ticked; a line whose amount changed is unticked and shows «הכמות השתנתה: היה <old>».
-51. 849 Import an existing customer's data from their files: Card — a real file: take a price list you really have (Excel or CSV), open `/inventory/import-file`, pick it, check that the columns were guessed right (fix any that were not), read the preview, save, and then open `/inventory/quality` (plan 827): the products without a price or without a unit are listed there.
-52. 849 Import an existing customer's data from their files: Card — suppliers and clients: import a CSV with three suppliers and a CSV with three clients; the summary line says how many were created and how many were skipped because they already exist, and the new rows show in the suppliers and clients lists.
-53. 849 Import an existing customer's data from their files: Card — export: press "הורדת רשימת מחירים" and open the file in Excel; Hebrew shows correctly and each row is one product at one supplier; import that same file again and the preview says every row is unchanged.
-54. 849 Import an existing customer's data from their files: the list's page with no items · open the page · a message says the list is empty (check `/inventory/import-file` before choosing a file: "עוד לא נבחר קובץ" and the "הורדת תבנית" button)
-55. 849 Import an existing customer's data from their files: the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page (check `/inventory/import-file` with the server stopped, then press save on a chosen file)
-56. 849 Import an existing customer's data from their files: a dialog with an explained control · hover the control · its explanation shows as a tooltip and no explanation text sits on the modal (check the price-per-pack switch on `/inventory/import-file`)
-57. 849 Import an existing customer's data from their files: any form with a dropdown on a field near the bottom of the screen, and any popup with a dropdown · open the dropdown · the page or the popup scrolls down a little and the whole list shows right under the field, as wide as the field, long names wrapping; it shows at most 5 rows and scrolls inside; in a popup it floats over the content below and nothing hangs outside the popup; nothing opens above the field or to its side (check the column dropdowns on `/inventory/import-file`)
-58. 849 Import an existing customer's data from their files: a page with a blocked button · at phone width tap it, then tap elsewhere or scroll; on a desktop click it, then hover it · phone: the tooltip shows and then hides; desktop: a click shows nothing and hover shows it (check the disabled "ייבוא לרשימה" button on `/inventory/import-file` before a file is chosen)
-59. 849 Import an existing customer's data from their files: any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it (check the column-mapping hints on `/inventory/import-file`)
-60. 849 Import an existing customer's data from their files: any list or panel while it loads · watch the loader · it sits in the middle of the loading area, not at its edge or in a small box of its own (check the save step on `/inventory/import-file`)
-61. 851 Event timeline and day schedule: Look and fit of the day page: open "לוח יום" from the menus tab chips on a phone width (360px) and on a desktop; the times read right to left in a clear column, the previous-day and next-day buttons move the right way for Hebrew, nothing scrolls sideways, and the print preview shows one clean page with no buttons.
-62. 851 Event timeline and day schedule: Real demo data: on a seeded event with a serve time, press "מלא לפי שעת ההגשה", change the loading time, save the event, reload → the edited timeline is still there; open its "לוח יום" link → the steps appear in time order under the event name.
-63. 851 Event timeline and day schedule: a page with a blocked button · at phone width tap it, then tap elsewhere or scroll; on a desktop click it, then hover it · phone: the tooltip shows and then hides; desktop: a click shows nothing and hover shows it (the blocked "מלא לפי שעת ההגשה" on an event with no serve time).
-64. 851 Event timeline and day schedule: the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page.
-65. 851 Event timeline and day schedule: the page with the delete button · press delete, then cancel · a confirmation appears and nothing is removed (on an event that already has steps, press "מלא לפי שעת ההגשה" and cancel: the steps stay).
-66. 851 Event timeline and day schedule: any list page with row actions · look at a row's edit and remove actions · they are the pencil and trash icon buttons used on the products list, with no text buttons (the step rows in the card show only the trash icon).
-67. 851 Event timeline and day schedule: the list's page with no items · open the page · a message says the list is empty (`/day-schedule` on a day with no events: "אין אירועים ביום הזה").
-68. 851 Event timeline and day schedule: a dialog with an explained control · hover the control · its explanation shows as a tooltip and no explanation text sits on the modal.
-69. 851 Event timeline and day schedule: any page with a disabled button · hover it, or tap it on a phone · a tooltip says why it cannot be used (the blocked "מלא לפי שעת ההגשה" on an event with no serve time).
-70. 851 Event timeline and day schedule: any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it.
-71. 851 Event timeline and day schedule: any list or panel while it loads · watch the loader · it sits in the middle of the loading area, not at its edge or in a small box of its own.
-72. 853 Serving equipment from the menu, and returns: a dish with 2 chafing dishes in its logistics (recipe builder) on the menu of an event; open the loading list → the equipment row appears with the dish's name under it, with no guest rule on that equipment.
-73. 853 Serving equipment from the menu, and returns: the loading list of an event with an item the kitchen owns too few of · look at the top of the sheet · a "להשכרה או להשלמה" block lists the item with the number missing
-74. 853 Serving equipment from the menu, and returns: the loading list of an event with no rows (an event with no menu equipment and no rules) · open it · the empty message is shown ("אין עדיין מה להעמיס…")
-75. 853 Serving equipment from the menu, and returns: the return view with the server stopped · press save on a row · a readable error appears and the typed numbers stay on screen
-76. 853 Serving equipment from the menu, and returns: the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page
-77. 853 Serving equipment from the menu, and returns: the list's page with no items · open the page · a message says the list is empty
-78. 853 Serving equipment from the menu, and returns: any page with a disabled button · hover it, or tap it on a phone · a tooltip says why it cannot be used
-79. 853 Serving equipment from the menu, and returns: a screen with a summary box · change one typed number without saving · the summary box shows the new result at once
-80. 853 Serving equipment from the menu, and returns: any list or panel while it loads · watch the loader · it sits in the middle of the loading area, not at its edge or in a small box of its own
-81. 853 Serving equipment from the menu, and returns: the return view as a staff member · look at a row · no cost box is shown; as the owner the cost box and the total cost are shown
-82. 853 Serving equipment from the menu, and returns: any list page with row actions (the return rows) · look at a row's actions · the row actions are the same small buttons as the other lists, with no new button style
-83. 855 Supplier email address, order cutoff time, and sending an order by email: As the owner, open a supplier (Suppliers, then a supplier's edit page): the form shows «אימייל» and «שעה אחרונה להזמנה». Type `orders@example.com` and `14:00`, save, reopen: both are still there. Type `not-an-email`: a red message «כתובת אימייל לא תקינה» shows and the supplier does not save.
-84. 855 Supplier email address, order cutoff time, and sending an order by email: Open a saved event's «הזמנות לספקים»: the card of that supplier has «שליחה במייל»; a supplier with no email shows no such button (WhatsApp and copy stay). Needs `MAIL_API_KEY`, `MAIL_FROM` set in the server environment by the Human (plan 789); the address used for the check must be one the Human can read. Press «שליחה במייל»: the message «ההזמנה נשלחה במייל אל orders@example.com» shows, the card shows «נשלחה», and the mail arrives with the lines and quantities, no prices, and replying to it goes to the owner's own address.
-85. 855 Supplier email address, order cutoff time, and sending an order by email: Without a mail key (a slot's default): press «שליחה במייל»: the yellow message «שירות הדואר עוד לא הוגדר — ההזמנה לא נשלחה» shows and the card does not become «נשלחה».
-86. 855 Supplier email address, order cutoff time, and sending an order by email: After a sent order, change the event's guest count, reopen the dialog: the card shows «השתנתה מאז השליחה»; press «שליחת עדכון» next to «שליחה במייל» (the email update): the mail's subject starts «עדכון להזמנה» and lists the changes.
-87. 855 Supplier email address, order cutoff time, and sending an order by email: With the server stopped after the dialog opened, press «שליחה במייל»: the red message «השליחה במייל נכשלה» shows and the card does not become «נשלחה».
-88. 855 Supplier email address, order cutoff time, and sending an order by email: any page with a disabled button · hover it, or tap it on a phone · a tooltip says why it cannot be used — here: «שליחה במייל» on a not-yet-saved event shows «שמרו את האירוע קודם».
-89. 855 Supplier email address, order cutoff time, and sending an order by email: a dialog with an explained control · hover the control · its explanation shows as a tooltip and no explanation text sits on the modal — here: the «שעה אחרונה להזמנה» field's hint on the supplier form.
-90. 855 Supplier email address, order cutoff time, and sending an order by email: any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it — here: the supplier form's new fields and the order dialog's new button.
-91. 855 Supplier email address, order cutoff time, and sending an order by email: a page with a blocked button · at phone width tap it, then tap elsewhere or scroll; on a desktop click it, then hover it · phone: the tooltip shows and then hides; desktop: a click shows nothing and hover shows it — here: «שליחה במייל» on an unsaved event.
-92. 856 Price history of one product: read route and screen: Card — a hand-typed price is remembered: open any product, change one supplier's price, save, then press "היסטוריית מחירים" in the product form; the newest row shows the new price, the old price, the percent and the word "ידני".
-93. 856 Price history of one product: read route and screen: the list's page with no items · open the page · a message says the list is empty (check `/inventory/price-history/:id` of a product whose price never changed: "עדיין אין שינויי מחיר")
-94. 856 Price history of one product: read route and screen: the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page (check the price-history page with the server stopped, then reloaded)
-95. 856 Price history of one product: read route and screen: any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it (check the "היסטוריית מחירים" button in the product form)
-96. 856 Price history of one product: read route and screen: any list or panel while it loads · watch the loader · it sits in the middle of the loading area, not at its edge or in a small box of its own (check the price-history page)
+3. 852: `e2e/ui/852-1.spec.ts`: signed in as the QA account, open `/menu-intelligence/<id of a seeded event>`, in the panel "צוות באירוע" press "הוספת איש צוות" (data-t — a [ui] card no script could check and the browser step was off; on a page not named
+4. 854: `e2e/ui/854-1.spec.ts`: signed in as the QA account, open `/menu-intelligence/<id>` of a seeded event with a plan, press "הזמנות לספקים"; with the exact request — a [ui] card no script could check and the browser step was off; on a page not named
+5. 843 Packaging and price per supplier (and a carton price never overwrites a per-kg price): Card — the carton price bug: a product "קמח" priced per kg at one supplier. On `/inventory/import` paste a one-line price list for the same supplier with the product sold per "יחידה" at a price 12 times higher. The row shows "יחידה שונה מהמוצר – המחיר לא יעודכן" and after saving the product's price per kg is unchanged.
+6. 843 Packaging and price per supplier (and a carton price never overwrites a per-kg price): Card — a pack on the order: open a product with a supplier, tap "אריזה אצל הספק", enter pack size 25, pack name "שק", pack price 150, supplier code "K-25" and save; the per-kg box beside it reads 6. Open an event that needs about 60 kg of it and its supplier order card: the line reads "3 שק" and the card total counts 3 packs (450).
+7. 843 Packaging and price per supplier (and a carton price never overwrites a per-kg price): Card — the order message: on that card press the send or copy action; the text names the supplier's own product name and "מק״ט K-25".
+8. 843 Packaging and price per supplier (and a carton price never overwrites a per-kg price): a form with a change · change one pack field and follow a link out of the page · a question asks whether to leave or stay (check `/inventory/add` after typing a pack size)
+9. 843 Packaging and price per supplier (and a carton price never overwrites a per-kg price): a screen with a summary box · change one typed number without saving · the summary box shows the new result at once (check the per-kg price beside the pack fields on `/inventory/add`)
+10. 843 Packaging and price per supplier (and a carton price never overwrites a per-kg price): a page with a blocked button · at phone width tap it, then tap elsewhere or scroll; on a desktop click it, then hover it · phone: the tooltip shows and then hides; desktop: a click shows nothing and hover shows it (check a pack field as staff without money rights)
+11. 843 Packaging and price per supplier (and a carton price never overwrites a per-kg price): any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it (check the "אריזה אצל הספק" button)
+12. 843 Packaging and price per supplier (and a carton price never overwrites a per-kg price): a dialog with an explained control · hover the control · its explanation shows as a tooltip and no explanation text sits on the modal (check the hint on a pack field; the product form is a page, so no explanation text sits in the row itself)
+13. 844 Price update from an invoice: VAT netting, invoice unit shown, and a trace for hand-typed prices: Card — VAT is taken off: open an invoice photo whose header says the prices include VAT (or one the read marks so); a row printed at 118 shows 100 as the price to save, with the note "ללא מע״מ" (business VAT 18 percent, dealer type עוסק מורשה); the saved product price is 100.
+14. 844 Price update from an invoice: VAT netting, invoice unit shown, and a trace for hand-typed prices: Card — the invoice's unit is visible: import a line for a product counted in grams but priced per kg; the row shows "בחשבונית: ק״ג" beside the converted price. Then import a line for a product counted in kilos priced per "יחידה"; the row is held (plan 843's hint) and shows the same "בחשבונית: יחידה" note with a unit picker; picking "ק״ג" releases the row and it shows a price to save.
+15. 844 Price update from an invoice: VAT netting, invoice unit shown, and a trace for hand-typed prices: a dialog with an explained control · hover the control · its explanation shows as a tooltip and no explanation text sits on the modal (check the "ללא מע״מ" note and the "בחשבונית" note on the import preview: the explanations show only as tooltips)
+16. 844 Price update from an invoice: VAT netting, invoice unit shown, and a trace for hand-typed prices: any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it (check the two notes on the import preview)
+17. 845 Supplier orders are saved: a draft, a sent mark, and a warning when the menu changed after sending: As the owner of the QA business, open a saved event's menu, open «הזמנות לספקים», press «שמירה כהזמנה» on one supplier's card: the message «ההזמנה נשמרה» shows and the card shows the chip «טיוטה». Close and reopen the dialog: the chip is still there.
+18. 845 Supplier orders are saved: a draft, a sent mark, and a warning when the menu changed after sending: Press the WhatsApp button on that card (the chat opens in another tab): the card now shows «נשלחה» and the time. Change the guest count of the event by one hundred, reopen the dialog: that card shows «השתנתה מאז השליחה» with at least one «{name}: מ-… ל-…» line and a «שליחת עדכון» button; press it: WhatsApp opens with a message that starts «עדכון להזמנה» and the chip shows no change warning again.
+19. 845 Supplier orders are saved: a draft, a sent mark, and a warning when the menu changed after sending: As staff (not owner), open the same dialog: the card shows its status and the changed warning, and sending works, but no price or total of the saved order is visible to staff beyond what the dialog showed before.
+20. 845 Supplier orders are saved: a draft, a sent mark, and a warning when the menu changed after sending: With the server stopped after the dialog opened, press «שמירה כהזמנה»: a red «השמירה נכשלה» message shows and the card stays a card without a status; WhatsApp does not open when sending.
+21. 845 Supplier orders are saved: a draft, a sent mark, and a warning when the menu changed after sending: the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page — here: owner, an event's menu with the server stopped after the dialog opened: pressing «שמירה כהזמנה» shows «השמירה נכשלה» and the dialog stays usable, not blank.
+22. 845 Supplier orders are saved: a draft, a sent mark, and a warning when the menu changed after sending: a dialog with an explained control · hover the control · its explanation shows as a tooltip and no explanation text sits on the modal — here: the «השתנתה מאז השליחה» chip.
+23. 845 Supplier orders are saved: a draft, a sent mark, and a warning when the menu changed after sending: any page with a disabled button · hover it, or tap it on a phone · a tooltip says why it cannot be used — here: «שמירה כהזמנה» on a not-yet-saved event shows «שמרו את האירוע קודם».
+24. 845 Supplier orders are saved: a draft, a sent mark, and a warning when the menu changed after sending: any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it — here: the supplier-orders dialog and its new buttons.
+25. 845 Supplier orders are saved: a draft, a sent mark, and a warning when the menu changed after sending: any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it — here: the changed chip.
+26. 845 Supplier orders are saved: a draft, a sent mark, and a warning when the menu changed after sending: a page with a blocked button · at phone width tap it, then tap elsewhere or scroll; on a desktop click it, then hover it · phone: the tooltip shows and then hides; desktop: a click shows nothing and hover shows it — here: «שמירה כהזמנה» on an unsaved event.
+27. 846 Goods receiving against an order: what arrived, what was short, what is owed: Card — on the demo data, open an event's «הזמנות לספקים», send a supplier card of three lines by WhatsApp, reopen the dialog, press "קבלת סחורה" on that card: each line shows the ordered amount and the "התקבל" field already filled with the same amount. Lower one line, press "בעיה" on another and type 1 in "פגום / הוחזר", leave the third: the summary under the title reads "1 תקין · 1 חסר · 1 פגום" and changes the moment a number is typed. Save: the order says "התקבלה חלקית", and the past-receipts panel shows the receipt.
+28. 846 Goods receiving against an order: what arrived, what was short, what is owed: Card — as the owner, type the invoice price on a line that is dearer than the order's price: the line shows the difference in a chip, and after saving the receipt shows "זיכוי לקבל" with the amount for the short and damaged units. Press "סמן שהזיכוי התקבל": the chip changes to "הזיכוי התקבל" and cannot be undone.
+29. 846 Goods receiving against an order: what arrived, what was short, what is owed: Card — sign in as a staff member (not the owner), open the same page: the amounts can be typed and saved, and no price field, variance or credit shows anywhere on the page.
+30. 846 Goods receiving against an order: what arrived, what was short, what is owed: Card — on a phone width (360px) the page fits without sideways scrolling and every field is reachable with a thumb; change a number, then follow the back link: a question asks whether to leave or stay.
+31. 846 Goods receiving against an order: what arrived, what was short, what is owed: any page with a disabled button · hover it, or tap it on a phone · a tooltip says why it cannot be used (here: "שמור קבלה" while a line has a typed amount that is not a number, and "סמן שהזיכוי התקבל" for a staff member)
+32. 846 Goods receiving against an order: what arrived, what was short, what is owed: the list's page with no items · open the page · a message says the list is empty (here: an order with no receipts shows "עדיין לא התקבלה סחורה להזמנה הזאת" in the past-receipts panel)
+33. 846 Goods receiving against an order: what arrived, what was short, what is owed: the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page (here: `/receiving/<an id that does not exist>` shows "ההזמנה לא נמצאה" with a retry, and a failed save leaves the typed amounts in place with the usual error message)
+34. 846 Goods receiving against an order: what arrived, what was short, what is owed: a dialog with an explained control · hover the control · its explanation shows as a tooltip and no explanation text sits on the modal (here: the outcome chips and the "סגור את ההזמנה עם מה שהגיע" switch explain themselves in a tooltip, with no explanation text on the page)
+35. 846 Goods receiving against an order: what arrived, what was short, what is owed: any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it (here: the receiving page; the confirm question when leaving with unsaved changes)
+36. 846 Goods receiving against an order: what arrived, what was short, what is owed: any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it (here: the outcome chips)
+37. 846 Goods receiving against an order: what arrived, what was short, what is owed: a screen with a summary box · change one typed number without saving · the summary box shows the new result at once (here: the counts under the title and, for the owner, the credit due)
+38. 846 Goods receiving against an order: what arrived, what was short, what is owed: a page with a blocked button · at phone width tap it, then tap elsewhere or scroll; on a desktop click it, then hover it · phone: the tooltip shows and then hides; desktop: a click shows nothing and hover shows it (here: the disabled "שמור קבלה")
+39. 846 Goods receiving against an order: what arrived, what was short, what is owed: any list or panel while it loads · watch the loader · it sits in the middle of the loading area, not at its edge or in a small box of its own (here: the page while the order and its receipts load)
+40. 847 Supplier terms in ordering: minimum order, next delivery day and "order by" date: Card — on the demo data open an event that is a week or more away, then "הזמנות לספקים": each supplier card shows "אספקה הבאה: יום …" with a date and "להזמין עד: יום …" with a date that is earlier than the delivery date by that supplier's lead time.
+41. 847 Supplier terms in ordering: minimum order, next delivery day and "order by" date: Card — open an event dated tomorrow: suppliers with a lead time of two days or more show the red line "מאוחר מדי לאירוע" with the next possible delivery day; the line at the top of the sheet says how many suppliers are too late.
+42. 847 Supplier terms in ordering: minimum order, next delivery day and "order by" date: Card — on a supplier card whose total is under the supplier's minimum (the demo "ירקות השדה" has a minimum of 300): the card shows "מתחת למינימום הזמנה" with the amount still missing; changing nothing else, the copy and WhatsApp buttons still work.
+43. 847 Supplier terms in ordering: minimum order, next delivery day and "order by" date: Card — in the supplier form set the order cutoff time (only if plan 845 added it) to a time that has already passed today, and open an event for tomorrow: the order-by line no longer offers today.
+44. 847 Supplier terms in ordering: minimum order, next delivery day and "order by" date: any page with a disabled button · hover it, or tap it on a phone · a tooltip says why it cannot be used (here: no control is added or disabled by this plan; the late-warning chip is not a button)
+45. 847 Supplier terms in ordering: minimum order, next delivery day and "order by" date: a dialog with an explained control · hover the control · its explanation shows as a tooltip and no explanation text sits on the modal (here: the "מאוחר מדי לאירוע" chip explains itself in a tooltip)
+46. 847 Supplier terms in ordering: minimum order, next delivery day and "order by" date: any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it (here: the supplier-orders sheet; the hints are plain text and take no focus)
+47. 847 Supplier terms in ordering: minimum order, next delivery day and "order by" date: any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it (here: the "מאוחר מדי לאירוע" chip)
+48. 848 Live prep sheets: save the sheet, tick it off with who and when, see the day across events: On a QA event dated today whose menu has dishes with prep: open its menu page, press «דפי הכנה», then «שמירה כדף הכנה חי». Open «דפי הכנה» in the menus chips: the event shows as a card with its lines, each with an empty box.
+49. 848 Live prep sheets: save the sheet, tick it off with who and when, see the day across events: Sign in as a staff member in another browser, open the same page, tick one line: the line shows «סומן על ידי <name> · <hour>». The owner reloads and sees the same text.
+50. 848 Live prep sheets: save the sheet, tick it off with who and when, see the day across events: Phone width: pick one station chip, only that station's lines show; the boxes are large enough to tap with a thumb.
+51. 848 Live prep sheets: save the sheet, tick it off with who and when, see the day across events: the list's page with no items · open the page · a message says the list is empty — here: «דפי הכנה» in a business with no saved sheet shows «אין דפי הכנה שמורים בתקופה הזו».
+52. 848 Live prep sheets: save the sheet, tick it off with who and when, see the day across events: the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page — here: «דפי הכנה» with the server stopped after the page loaded, then «היום» pressed: «לא ניתן לטעון את דפי ההכנה» and «נסו שוב» show.
+53. 848 Live prep sheets: save the sheet, tick it off with who and when, see the day across events: the page with the delete button · press delete, then cancel · a confirmation appears and nothing is removed — here: «מחיקת הדף» on a saved card.
+54. 848 Live prep sheets: save the sheet, tick it off with who and when, see the day across events: a dialog with an explained control · hover the control · its explanation shows as a tooltip and no explanation text sits on the modal — here: «עדכון הדף החי» in the prep sheets window.
+55. 848 Live prep sheets: save the sheet, tick it off with who and when, see the day across events: a page with a blocked button · at phone width tap it, then tap elsewhere or scroll; on a desktop click it, then hover it · phone: the tooltip shows and then hides; desktop: a click shows nothing and hover shows it — here: «שמירה כדף הכנה חי» of an event with no date.
+56. 848 Live prep sheets: save the sheet, tick it off with who and when, see the day across events: any page with a disabled button · hover it, or tap it on a phone · a tooltip says why it cannot be used — here: «שמירה כדף הכנה חי» of an event with no prep lines shows «אין מה להכין באירוע הזה».
+57. 848 Live prep sheets: save the sheet, tick it off with who and when, see the day across events: any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it — here: on «דפי הכנה», Tab through the chips and boxes; in the prep sheets window press Escape.
+58. 848 Live prep sheets: save the sheet, tick it off with who and when, see the day across events: any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it — here: the «האירוע השתנה אחרי שמירת הדף» marker and «עדכון הדף החי».
+59. 848 Live prep sheets: save the sheet, tick it off with who and when, see the day across events: any list or panel while it loads · watch the loader · it sits in the middle of the loading area, not at its edge or in a small box of its own — here: reload «דפי הכנה».
+60. 848 Live prep sheets: save the sheet, tick it off with who and when, see the day across events: Change the guest count of the event, press «דפי הכנה» then «עדכון הדף»: ticked lines whose amount is unchanged stay ticked; a line whose amount changed is unticked and shows «הכמות השתנתה: היה <old>».
+61. 849 Import an existing customer's data from their files: Card — a real file: take a price list you really have (Excel or CSV), open `/inventory/import-file`, pick it, check that the columns were guessed right (fix any that were not), read the preview, save, and then open `/inventory/quality` (plan 827): the products without a price or without a unit are listed there.
+62. 849 Import an existing customer's data from their files: Card — suppliers and clients: import a CSV with three suppliers and a CSV with three clients; the summary line says how many were created and how many were skipped because they already exist, and the new rows show in the suppliers and clients lists.
+63. 849 Import an existing customer's data from their files: Card — export: press "הורדת רשימת מחירים" and open the file in Excel; Hebrew shows correctly and each row is one product at one supplier; import that same file again and the preview says every row is unchanged.
+64. 849 Import an existing customer's data from their files: the list's page with no items · open the page · a message says the list is empty (check `/inventory/import-file` before choosing a file: "עוד לא נבחר קובץ" and the "הורדת תבנית" button)
+65. 849 Import an existing customer's data from their files: the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page (check `/inventory/import-file` with the server stopped, then press save on a chosen file)
+66. 849 Import an existing customer's data from their files: a dialog with an explained control · hover the control · its explanation shows as a tooltip and no explanation text sits on the modal (check the price-per-pack switch on `/inventory/import-file`)
+67. 849 Import an existing customer's data from their files: any form with a dropdown on a field near the bottom of the screen, and any popup with a dropdown · open the dropdown · the page or the popup scrolls down a little and the whole list shows right under the field, as wide as the field, long names wrapping; it shows at most 5 rows and scrolls inside; in a popup it floats over the content below and nothing hangs outside the popup; nothing opens above the field or to its side (check the column dropdowns on `/inventory/import-file`)
+68. 849 Import an existing customer's data from their files: a page with a blocked button · at phone width tap it, then tap elsewhere or scroll; on a desktop click it, then hover it · phone: the tooltip shows and then hides; desktop: a click shows nothing and hover shows it (check the disabled "ייבוא לרשימה" button on `/inventory/import-file` before a file is chosen)
+69. 849 Import an existing customer's data from their files: any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it (check the column-mapping hints on `/inventory/import-file`)
+70. 849 Import an existing customer's data from their files: any list or panel while it loads · watch the loader · it sits in the middle of the loading area, not at its edge or in a small box of its own (check the save step on `/inventory/import-file`)
+71. 850 Merge events into one purchase and prep: Card — one purchase for two events: make two events on the same weekend that both use the same product (for example 5 kg of tomatoes in each), group them in one unit, open "רשימת קנייה" · the supplier of that product has one card with one line "10 ק״ג" and under it the split "אירוע א׳ 5 · אירוע ב׳ 5"
+72. 850 Merge events into one purchase and prep: Card — one prep for two events: in the same unit open "הכנות" · a sauce both menus use appears once, with the total and the split per event, and each event's own amount is the amount its own prep sheet shows
+73. 850 Merge events into one purchase and prep: Card — changed since sent: on a supplier card press "שליחה בוואטסאפ" (or "העתקה"), then change the guest count of one event in the unit and come back · the card shows "השתנה מאז השליחה" and lists the changed line as "נשלח X · עכשיו Y"; press "סמן כנשלח שוב" and the mark goes away
+74. 850 Merge events into one purchase and prep: Card — a range: on a new unit choose a date range around three events · the three events are ticked, and unticking one removes its quantities from both lists
+75. 850 Merge events into one purchase and prep: the page with the delete button · press delete, then cancel · a confirmation appears and nothing is removed (the trash icon on a saved unit)
+76. 850 Merge events into one purchase and prep: a page with a blocked button · at phone width tap it, then tap elsewhere or scroll; on a desktop click it, then hover it · phone: the tooltip shows and then hides; desktop: a click shows nothing and hover shows it ("שמור" with no name or no event ticked)
+77. 850 Merge events into one purchase and prep: any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it
+78. 850 Merge events into one purchase and prep: any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it (the delete confirmation)
+79. 850 Merge events into one purchase and prep: any list page with row actions · look at a row's edit and remove actions · they are the pencil and trash icon buttons used on the products list, with no text buttons (a saved unit's row)
+80. 850 Merge events into one purchase and prep: any list or panel while it loads · watch the loader · it sits in the middle of the loading area, not at its edge or in a small box of its own (the page while the events load)
+81. 850 Merge events into one purchase and prep: any page with a disabled button · hover it, or tap it on a phone · a tooltip says why it cannot be used ("שמור" with no event ticked)
+82. 850 Merge events into one purchase and prep: the list's page with no items · open the page · a message says the list is empty (`/production-units` before any unit exists, with an offer to make one)
+83. 850 Merge events into one purchase and prep: the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page (`/production-units` with the server stopped)
+84. 851 Event timeline and day schedule: Look and fit of the day page: open "לוח יום" from the menus tab chips on a phone width (360px) and on a desktop; the times read right to left in a clear column, the previous-day and next-day buttons move the right way for Hebrew, nothing scrolls sideways, and the print preview shows one clean page with no buttons.
+85. 851 Event timeline and day schedule: Real demo data: on a seeded event with a serve time, press "מלא לפי שעת ההגשה", change the loading time, save the event, reload → the edited timeline is still there; open its "לוח יום" link → the steps appear in time order under the event name.
+86. 851 Event timeline and day schedule: a page with a blocked button · at phone width tap it, then tap elsewhere or scroll; on a desktop click it, then hover it · phone: the tooltip shows and then hides; desktop: a click shows nothing and hover shows it (the blocked "מלא לפי שעת ההגשה" on an event with no serve time).
+87. 851 Event timeline and day schedule: the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page.
+88. 851 Event timeline and day schedule: the page with the delete button · press delete, then cancel · a confirmation appears and nothing is removed (on an event that already has steps, press "מלא לפי שעת ההגשה" and cancel: the steps stay).
+89. 851 Event timeline and day schedule: any list page with row actions · look at a row's edit and remove actions · they are the pencil and trash icon buttons used on the products list, with no text buttons (the step rows in the card show only the trash icon).
+90. 851 Event timeline and day schedule: the list's page with no items · open the page · a message says the list is empty (`/day-schedule` on a day with no events: "אין אירועים ביום הזה").
+91. 851 Event timeline and day schedule: a dialog with an explained control · hover the control · its explanation shows as a tooltip and no explanation text sits on the modal.
+92. 851 Event timeline and day schedule: any page with a disabled button · hover it, or tap it on a phone · a tooltip says why it cannot be used (the blocked "מלא לפי שעת ההגשה" on an event with no serve time).
+93. 851 Event timeline and day schedule: any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it.
+94. 851 Event timeline and day schedule: any list or panel while it loads · watch the loader · it sits in the middle of the loading area, not at its edge or in a small box of its own.
+95. 852 Staff assignment per event: who works the event, and when to show up: On the QA account: on an event with labour lines from plan 830 (for example 2 cooks and 4 waiters), add 3 waiters and 2 cooks by name. The panel shows "תפקיד: מלצר — מתוכנן 4 · משובצים 3" and a warning that one waiter is missing. Press "העברת הכמויות לעלות הצוות": the waiter line now says 3, hours and rate are as before, and the labour total drops accordingly. Save the event and reopen it: the crew is still there.
+96. 852 Staff assignment per event: who works the event, and when to show up: Give one person a real phone number (yours) and a call time "17:30", press their WhatsApp button: WhatsApp opens with a message naming the event, the date, their role and "17:30". Press "העתקת לוח זמנים לכולם": paste into a note and check every person with a name appears once.
+97. 852 Staff assignment per event: who works the event, and when to show up: Log in as a staff member and open the same event: the "צוות באירוע" panel is not shown, and the event still opens and saves its other parts as before.
+98. 852 Staff assignment per event: who works the event, and when to show up: the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page.
+99. 852 Staff assignment per event: who works the event, and when to show up: the list's page with no items · open the page · a message says the list is empty
+100. 852 Staff assignment per event: who works the event, and when to show up: a dialog with an explained control · hover the control · its explanation shows as a tooltip and no explanation text sits on the modal
+101. 852 Staff assignment per event: who works the event, and when to show up: any page with a disabled button · hover it, or tap it on a phone · a tooltip says why it cannot be used
+102. 852 Staff assignment per event: who works the event, and when to show up: any list page with row actions · look at a row's edit and remove actions · they are the pencil and trash icon buttons used on the products list, with no text buttons
+103. 852 Staff assignment per event: who works the event, and when to show up: a page with a blocked button · at phone width tap it, then tap elsewhere or scroll; on a desktop click it, then hover it · phone: the tooltip shows and then hides; desktop: a click shows nothing and hover shows it
+104. 852 Staff assignment per event: who works the event, and when to show up: any form with a dropdown on a field near the bottom of the screen, and any popup with a dropdown · open the dropdown · the page or the popup scrolls down a little and the whole list shows right under the field, as wide as the field, long names wrapping; it shows at most 5 rows and scrolls inside; in a popup it floats over the content below and nothing hangs outside the popup; nothing opens above the field or to its side
+105. 852 Staff assignment per event: who works the event, and when to show up: any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it.
+106. 853 Serving equipment from the menu, and returns: a dish with 2 chafing dishes in its logistics (recipe builder) on the menu of an event; open the loading list → the equipment row appears with the dish's name under it, with no guest rule on that equipment.
+107. 853 Serving equipment from the menu, and returns: the loading list of an event with an item the kitchen owns too few of · look at the top of the sheet · a "להשכרה או להשלמה" block lists the item with the number missing
+108. 853 Serving equipment from the menu, and returns: the loading list of an event with no rows (an event with no menu equipment and no rules) · open it · the empty message is shown ("אין עדיין מה להעמיס…")
+109. 853 Serving equipment from the menu, and returns: the return view with the server stopped · press save on a row · a readable error appears and the typed numbers stay on screen
+110. 853 Serving equipment from the menu, and returns: the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page
+111. 853 Serving equipment from the menu, and returns: the list's page with no items · open the page · a message says the list is empty
+112. 853 Serving equipment from the menu, and returns: any page with a disabled button · hover it, or tap it on a phone · a tooltip says why it cannot be used
+113. 853 Serving equipment from the menu, and returns: a screen with a summary box · change one typed number without saving · the summary box shows the new result at once
+114. 853 Serving equipment from the menu, and returns: any list or panel while it loads · watch the loader · it sits in the middle of the loading area, not at its edge or in a small box of its own
+115. 853 Serving equipment from the menu, and returns: the return view as a staff member · look at a row · no cost box is shown; as the owner the cost box and the total cost are shown
+116. 853 Serving equipment from the menu, and returns: any list page with row actions (the return rows) · look at a row's actions · the row actions are the same small buttons as the other lists, with no new button style
+117. 854 Take the stock you already have off the order: Card — on the demo data, count one ingredient of an event's menu (inventory, stock count) with less than the event needs, finish the count, open the event's supplier orders: that line shows needed, in stock and to order, and the to-order number is the needed number minus the counted number.
+118. 854 Take the stock you already have off the order: Card — press "העתק" on that supplier's card: the pasted text has the to-order amount, not the full amount. Count the same ingredient with more than the event needs and open again: the line says "מכוסה מהמלאי" and is missing from the copied text.
+119. 854 Take the stock you already have off the order: Card — press "בלי קיזוז מלאי" on one line: the line goes back to the full amount and the button changes to "קזז מלאי"; press the sheet switch "קיזוז מלאי: פעיל" and every line goes back to the full amount.
+120. 854 Take the stock you already have off the order: Card — a count older than a week (use a count dated 8 days back): the line shows the clock marker, and hovering it says how many days ago it was counted.
+121. 854 Take the stock you already have off the order: any page with a disabled button · hover it, or tap it on a phone · a tooltip says why it cannot be used (here: the sheet switch while the stock is still loading)
+122. 854 Take the stock you already have off the order: the list's page with no items · open the page · a message says the list is empty (here: an event with no plan lines still shows the existing "supplier_orders_nothing" message and no stock marker)
+123. 854 Take the stock you already have off the order: the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page (here: when the stock request fails, the sheet still shows the full order and a small marker whose tooltip says "המלאי לא נטען — ההזמנה לפי הצורך המלא")
+124. 854 Take the stock you already have off the order: a dialog with an explained control · hover the control · its explanation shows as a tooltip and no explanation text sits on the modal (here: the clock marker and the failed-stock marker explain themselves in tooltips)
+125. 854 Take the stock you already have off the order: any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it (here: the supplier orders sheet and its new buttons)
+126. 854 Take the stock you already have off the order: any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it (here: the clock marker)
+127. 854 Take the stock you already have off the order: a screen with a summary box · change one typed number without saving · the summary box shows the new result at once (here: switching one line to "בלי קיזוז מלאי" changes the card total at once)
+128. 854 Take the stock you already have off the order: a page with a blocked button · at phone width tap it, then tap elsewhere or scroll; on a desktop click it, then hover it · phone: the tooltip shows and then hides; desktop: a click shows nothing and hover shows it (here: the sheet switch while the stock is loading)
+129. 854 Take the stock you already have off the order: any list or panel while it loads · watch the loader · it sits in the middle of the loading area, not at its edge or in a small box of its own (here: the supplier orders sheet shows the lines at once with the full amounts; the stock numbers appear when they arrive, with no separate loader)
+130. 855 Supplier email address, order cutoff time, and sending an order by email: As the owner, open a supplier (Suppliers, then a supplier's edit page): the form shows «אימייל» and «שעה אחרונה להזמנה». Type `orders@example.com` and `14:00`, save, reopen: both are still there. Type `not-an-email`: a red message «כתובת אימייל לא תקינה» shows and the supplier does not save.
+131. 855 Supplier email address, order cutoff time, and sending an order by email: Open a saved event's «הזמנות לספקים»: the card of that supplier has «שליחה במייל»; a supplier with no email shows no such button (WhatsApp and copy stay). Needs `MAIL_API_KEY`, `MAIL_FROM` set in the server environment by the Human (plan 789); the address used for the check must be one the Human can read. Press «שליחה במייל»: the message «ההזמנה נשלחה במייל אל orders@example.com» shows, the card shows «נשלחה», and the mail arrives with the lines and quantities, no prices, and replying to it goes to the owner's own address.
+132. 855 Supplier email address, order cutoff time, and sending an order by email: Without a mail key (a slot's default): press «שליחה במייל»: the yellow message «שירות הדואר עוד לא הוגדר — ההזמנה לא נשלחה» shows and the card does not become «נשלחה».
+133. 855 Supplier email address, order cutoff time, and sending an order by email: After a sent order, change the event's guest count, reopen the dialog: the card shows «השתנתה מאז השליחה»; press «שליחת עדכון» next to «שליחה במייל» (the email update): the mail's subject starts «עדכון להזמנה» and lists the changes.
+134. 855 Supplier email address, order cutoff time, and sending an order by email: With the server stopped after the dialog opened, press «שליחה במייל»: the red message «השליחה במייל נכשלה» shows and the card does not become «נשלחה».
+135. 855 Supplier email address, order cutoff time, and sending an order by email: any page with a disabled button · hover it, or tap it on a phone · a tooltip says why it cannot be used — here: «שליחה במייל» on a not-yet-saved event shows «שמרו את האירוע קודם».
+136. 855 Supplier email address, order cutoff time, and sending an order by email: a dialog with an explained control · hover the control · its explanation shows as a tooltip and no explanation text sits on the modal — here: the «שעה אחרונה להזמנה» field's hint on the supplier form.
+137. 855 Supplier email address, order cutoff time, and sending an order by email: any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it — here: the supplier form's new fields and the order dialog's new button.
+138. 855 Supplier email address, order cutoff time, and sending an order by email: a page with a blocked button · at phone width tap it, then tap elsewhere or scroll; on a desktop click it, then hover it · phone: the tooltip shows and then hides; desktop: a click shows nothing and hover shows it — here: «שליחה במייל» on an unsaved event.
+139. 856 Price history of one product: read route and screen: Card — a hand-typed price is remembered: open any product, change one supplier's price, save, then press "היסטוריית מחירים" in the product form; the newest row shows the new price, the old price, the percent and the word "ידני".
+140. 856 Price history of one product: read route and screen: the list's page with no items · open the page · a message says the list is empty (check `/inventory/price-history/:id` of a product whose price never changed: "עדיין אין שינויי מחיר")
+141. 856 Price history of one product: read route and screen: the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page (check the price-history page with the server stopped, then reloaded)
+142. 856 Price history of one product: read route and screen: any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it (check the "היסטוריית מחירים" button in the product form)
+143. 856 Price history of one product: read route and screen: any list or panel while it loads · watch the loader · it sits in the middle of the loading area, not at its edge or in a small box of its own (check the price-history page)
 
-- Decide on 847: shares files with parked 852
-- Decide on 850: shares files with parked 852
-- Decide on 852: Done-when item left undone: [auto] `cd server && npx vitest run server/test/event-crew.test.js` → all tests pass (the event schema accepts a crew row and refuses an empty name, a 61st row, a bad call time such as "25:00", and an (fix rounds used: 2 of 2) — needs the Human — ask 852-2 answered: park (by the advisor)
-- Decide on 854: shares files with parked 852
 - Review and merge the run branch (PowerShell, one line each):
 
 ```powershell
@@ -603,4 +746,4 @@ gh pr create --base main --head orch/pilot-w2cat --title "Orchestrator run pilot
 
 Context added by learning: 1.0k chars across 5 roles
 
-Trend (last 3 runs): ✗ per plan 0 → 0 → - · fix rounds per plan 0.5 → 0.25 → 0.43 · parked 0 → 0 → 1
+Trend (last 3 runs): ✗ per plan 0 → 0 → - · fix rounds per plan 0.5 → 0.25 → 0.36 · parked 0 → 0 → 0
