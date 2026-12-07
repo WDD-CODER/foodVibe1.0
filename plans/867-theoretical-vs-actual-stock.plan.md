@@ -70,6 +70,8 @@ e2e/ui/867-1.spec.ts
 src/app/core/guards/pending-changes-routes.spec.ts
 src/app/pages/frontdesk/assistant/assistant-settings.data.spec.ts
 docs/workflow-kit/manifest.json
+server/routes/sales-days.js
+server/test/sales-days.test.js
 ```
 
 ## Read Scope
