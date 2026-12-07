@@ -8,8 +8,8 @@ import { MONTH_TARGET_DEFAULTS } from '../month/month-rules'
 /** Plan 429: the three numbers that belong to the business. Defaults apply on read when a business has none stored. */
 export const BUSINESS_SETTINGS_DEFAULTS = { profitTargetPct: 25, safetyMarginPct: 10, overrunThresholdPct: 10, priceRiseAlertPct: 5, vatRatePct: 18, dealerType: 'murshe', monthTargets: MONTH_TARGET_DEFAULTS, deliveryCommission: { woltPct: 0, tenBisPct: 0 } } as const
 
-/** Plan 723 (N-X1): עוסק מורשה counts costs net of VAT, עוסק פטור counts them gross. */
-export const DEALER_TYPES = ['murshe', 'patur'] as const
+/** Plan 723 (N-X1): עוסק מורשה and חברה בע״מ (plan 879) charge VAT and count costs net of it, עוסק פטור counts them gross. Readers test `=== 'patur'`. */
+export const DEALER_TYPES = ['murshe', 'patur', 'company'] as const
 export type DealerType = (typeof DEALER_TYPES)[number]
 
 /** Plan 727: the five targets of a month (percent of net revenue); the settings hold the copy a new month starts from. */

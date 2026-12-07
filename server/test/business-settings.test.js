@@ -77,9 +77,17 @@ describe('PUT /api/v1/business/settings', () => {
     expect((await stored('b1')).settings).toMatchObject({ vatRatePct: 17, dealerType: 'patur', profitTargetPct: 31 })
   })
 
+  it('stores dealer type company and reads it back (plan 879)', async () => {
+    expect((await put({ ...VALID, dealerType: 'company' })).status).toBe(200)
+    expect((await stored('b1')).settings.dealerType).toBe('company')
+    const get = await request(app).get(URL).set(as(OWNER))
+    expect(get.body.settings.dealerType).toBe('company')
+  })
+
   it('refuses vatRatePct 101 and an unknown dealer type with 400 (plan 723)', async () => {
     expect((await put({ ...VALID, vatRatePct: 101 })).status).toBe(400)
     expect((await put({ ...VALID, dealerType: 'x' })).status).toBe(400)
+    expect((await put({ ...VALID, dealerType: 'bogus' })).status).toBe(400)
     expect((await stored('b1')).settings).toBeUndefined()
   })
 

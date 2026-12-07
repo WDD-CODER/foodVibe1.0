@@ -4,6 +4,7 @@ import {
   labourTotal,
   toPricingCache,
   toPricingEvent,
+  vatRateOf,
   type PricingEvent
 } from './event-pricing'
 import { formatMoney, formatPct1 } from './rounding'
@@ -115,6 +116,10 @@ describe('computeEventPricing with VAT (plan 828)', () => {
     expect(r.vatRatePct).toBe(0)
     expect(r.vatAmount).toBe(0)
     expect(r.revenue).toBe(r.grossRevenue)
+  })
+
+  it('dealer type company charges the stored VAT rate (plan 879)', () => {
+    expect(vatRateOf({ dealerType: 'company', vatRatePct: 18 })).toBe(18)
   })
 
   it('VAT 0: no VAT', () => {

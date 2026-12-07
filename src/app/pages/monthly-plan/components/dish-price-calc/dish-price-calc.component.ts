@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms'
 import { NumberBoxDirective } from '@directives/number-box.directive'
 import { TranslatePipe } from '@pipes/translation-pipe.pipe'
 import { TranslationService } from '@services/translation.service'
+import type { DealerType } from '@schemas/entities'
 import { dishPrice } from '../../../../core/engine/month-plan'
 
 /** Plan 728: the recommended menu price for a plate cost and the month's food target. The typed cost is never saved. */
@@ -19,7 +20,7 @@ export class DishPriceCalcComponent {
 
   readonly foodTargetPct = input.required<number>()
   readonly vatRatePct = input.required<number>()
-  readonly dealerType = input.required<'murshe' | 'patur'>()
+  readonly dealerType = input.required<DealerType>()
 
   protected readonly cost_ = signal<number | null>(null)
 

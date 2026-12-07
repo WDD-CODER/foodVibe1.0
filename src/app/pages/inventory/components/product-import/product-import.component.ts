@@ -237,7 +237,7 @@ export class ProductImportComponent {
     const vatIncluded = this.invoice_()?.header.vatIncluded
     const vatSettings = this.business_.business_()?.settings
     const vatRatePct = vatSettings?.vatRatePct ?? BUSINESS_SETTINGS_DEFAULTS.vatRatePct
-    const dealerType = vatSettings?.dealerType === 'patur' ? 'patur' : 'murshe'
+    const dealerType = vatSettings?.dealerType ?? BUSINESS_SETTINGS_DEFAULTS.dealerType
     const vatNetted = isVatNetted(vatIncluded, dealerType)
     return this.rows_().map((row) => {
       const match = this.matchOf_(row, products)
@@ -509,7 +509,7 @@ export class ProductImportComponent {
       const vatIncluded = this.invoice_()?.header.vatIncluded
       const vatSettings = this.business_.business_()?.settings
       const vatRatePct = vatSettings?.vatRatePct ?? BUSINESS_SETTINGS_DEFAULTS.vatRatePct
-      const dealerType = vatSettings?.dealerType === 'patur' ? 'patur' : 'murshe'
+      const dealerType = vatSettings?.dealerType ?? BUSINESS_SETTINGS_DEFAULTS.dealerType
       const rows: ApplyRow[] = this.view_().map(({ row, status, match, targetSupplierId }) => ({
         name: match ? match.nameHebrew : row.name.trim(),
         baseUnit: row.baseUnit,
