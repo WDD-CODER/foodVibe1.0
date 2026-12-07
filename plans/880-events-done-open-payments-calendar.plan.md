@@ -83,10 +83,10 @@ append the path to the scope block above and retry.
 
 ## Reuse Check
 
-- `OpenBalanceBadgeService` (count and total of events that owe money, for the header) — family: kitchen-state — rung: 3 — why: a root signal service shaped like `FrontDeskBadgeService` and `InboxBadgeService`; it counts event money, which the two existing ones do not.
+- `OpenBalanceBadgeService` (count and total of events that owe money, for the header; file `open-balance-badge.service.ts`) — family: kitchen-state — rung: 3 — why: a root signal service shaped like `FrontDeskBadgeService` and `InboxBadgeService`; it counts event money, which the two existing ones do not.
 - `openBalanceEvents` in `src/app/core/engine/event-payments.ts` — family: event-plan — rung: 3 — why: extends the file that already owns `eventBalance` and `isBooked`, so the list and the header use one rule.
 - The event chip in the calendar (`c-chip c-chip--tap`, already used by the calendar toolbar) — family: chip — rung: 2 — why: existing chip classes on the existing link; no new `.c-*` class.
-- The done marker (the list's stage chip and the house done style `cal-pill--done` / `day-row--done`) — family: chip — rung: 2 — why: reuses the existing chip and dimming; no new component.
+- The done marker (the list's stage chip and the house done style `cal-pill--done` / `day-row--done`, and the row class `.is-done` of requirement 3) — family: chip — rung: 2 — why: reuses the existing chip and dimming; no new component.
 
 ## Adopt Check
 - none — why: no package is added.

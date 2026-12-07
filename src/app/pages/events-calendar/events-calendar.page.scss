@@ -89,8 +89,8 @@
   min-inline-size: 0;
 }
 
-/* Plan 880: every event is a named chip that reads as a button. Two classes, so it beats the global `.c-chip--tap`. */
-.c-chip.cal-pill {
+/* Plan 880: every event is a named chip that reads as a button. Element plus class, so it beats the global tap chip. */
+a.cal-pill {
   display: flex;
   align-items: center;
   gap: var(--space-1);
@@ -105,6 +105,10 @@
   overflow: hidden;
 }
 
+a.cal-pill:hover {
+  background: color-mix(in srgb, var(--color-primary) 24%, transparent);
+}
+
 .cal-pill-time {
   flex: none;
 }
@@ -115,8 +119,7 @@
   text-overflow: ellipsis;
 }
 
-.c-chip.cal-pill--done,
-.cal-event.cal-pill--done {
+.cal-pill--done {
   opacity: 0.6;
 }
 
@@ -214,7 +217,7 @@
   }
 
   /* A phone column is narrow: the time sits above the name, and the chip is a full 44px tap target. */
-  .c-chip.cal-pill {
+  a.cal-pill {
     flex-direction: column;
     justify-content: center;
     align-items: stretch;
