@@ -6,6 +6,7 @@ Earlier (137 runs): plans 328 · merged 298 · parked 26 · fix rounds 137 · es
 
 | Date | Run | Plans | Merged | Parked | Parked reasons | Fix rounds | Escalations | Gate fails | Final gate | ✗ | Checker misses | ✗ per plan | Merged plans | Caused by |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-11-28 | md-img | 773 | 1 | 0 | - | 0 | 0 | 0 | ok | 0 | 0 | 0 | - | - |
 | 2026-11-28 | md-lean | 774,775 | 2 | 0 | - | 0 | 0 | 0 | ok | 0 | 0 | 0 | - | - |
 | 2026-11-29 | md-editor | 769 | 1 | 0 | - | 1 | 1 | 0 | ok | 0 | 0 | 0 | - | - |
 | 2026-11-29 | md-sheet | 777 | 1 | 0 | - | 0 | 0 | 0 | ok | 0 | 0 | 0 | - | - |
@@ -29,3 +30,4 @@ Earlier (137 runs): plans 328 · merged 298 · parked 26 · fix rounds 137 · es
 | 2026-12-06 | pilot-w3 | 858,865,866,868,875 | 5 | 0 | - | 2 | 1 | 1 | ok | 0 | 0 | 0 | - | - |
 | 2026-12-06 | pilot-demo | 876 | 1 | 0 | - | 0 | 0 | 0 | ok | 0 | 0 | 0 | 876 | - |
 | 2026-12-07 | pilot-fix1 | 877 | 1 | 0 | - | 1 | 0 | 0 | ok | - | - | - | 877 | - |
+| 2026-12-07 | pilot-w2cat | 843,844,845,846,847,848,849,850,851,852,853,854,855,856 | 14 | 0 | - | 5 | 4 | 8 | ok | - | - | - | 843,844,845,846,847,848,849,850,851,852,853,854,855,856 | - |

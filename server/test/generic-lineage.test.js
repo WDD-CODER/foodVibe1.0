@@ -113,6 +113,7 @@ const NON_CLONEABLE = {
     changes: { answer: 'אין' },
   },
   clients: { body: { name: 'לקוח', phone: '050-111 2222' }, changes: { name: 'לקוח ב' } },
+  productionUnits: { body: { name: 'יחידה', eventIds: ['e1'] }, changes: { name: 'יחידה ב' } },
   taxonomyTerms: { body: { kind: 'allergen', key: 'lupinx', sortOrder: 0 }, changes: { sortOrder: 1 } },
   frontDeskProfiles: {
     body: { businessType: 'other', slug: 'lineage-x', displayName: 'עסק', hours: [], requestKinds: {}, assistant: { level: 0, tone: 'warm' } },

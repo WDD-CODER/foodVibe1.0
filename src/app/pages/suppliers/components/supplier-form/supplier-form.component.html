@@ -27,6 +27,26 @@
       <app-form-field label="phone" forId="phone">
         <input id="phone" type="tel" formControlName="phone" class="c-input" />
       </app-form-field>
+      <app-form-field label="email" forId="email" [error]="emailError()">
+        <input
+          id="email"
+          type="email"
+          dir="ltr"
+          formControlName="email"
+          class="c-input"
+          [class.c-input--invalid]="emailError()"
+          [attr.aria-invalid]="emailError() ? true : null"
+        />
+      </app-form-field>
+      <app-form-field label="supplier_order_cutoff" forId="orderCutoffTime">
+        <input
+          id="orderCutoffTime"
+          type="time"
+          formControlName="orderCutoffTime"
+          class="c-input"
+          [appTooltip]="'supplier_order_cutoff_hint' | translatePipe"
+        />
+      </app-form-field>
       <app-form-field label="min_order" forId="minOrderMov">
         <input id="minOrderMov" type="number" formControlName="minOrderMov" min="0" class="c-input" />
       </app-form-field>

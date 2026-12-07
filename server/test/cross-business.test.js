@@ -55,6 +55,7 @@ const BODY = {
   menuEvents: () => menuEventBody({ name: 'אירוע X' }),
   eventTemplates: () => ({ name: 'תבנית X', eventType: 'wedding', servingType: 'plated', guestCount: 50, sections: [] }),
   menuDesigns: () => ({ ...baseDesign('classic'), name: 'עיצוב X' }),
+  productionUnits: () => ({ name: 'יחידה X', eventIds: ['ex1'] }),
   taxonomyTerms: () => ({ kind: 'allergen', key: 'lupinx', sortOrder: 0 }),
   clients: () => ({ name: 'לקוח X', phone: '050-111 2222' }),
   frontDeskProfiles: () => ({ businessType: 'other', slug: 'cross-x', displayName: 'עסק X', hours: [], requestKinds: {}, assistant: { level: 0, tone: 'warm' } }),

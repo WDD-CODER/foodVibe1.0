@@ -259,16 +259,25 @@ function headerLines(header: OrderHeader, t: Translate): string[] {
   ]
 }
 
+/** Plan 854: a line the stock already covers (nothing left to buy) is not written to the supplier. */
+function orderedLines(card: SupplierOrderCard): RawLine[] {
+  return card.lines.filter((l) => l.buyQty > 0)
+}
+
 export function buildOrderMessage(header: OrderHeader, card: SupplierOrderCard, t: Translate): string {
   return [
     headerLines(header, t).join('\n'),
-    card.lines.map((l) => lineText(l, t)).join('\n'),
+    orderedLines(card)
+      .map((l) => lineText(l, t))
+      .join('\n'),
     RLM + t('order_msg_thanks')
   ].join('\n\n')
 }
 
 /** Every card in one message: a name line per supplier, its lines, an empty line between cards. */
 export function buildAllOrdersMessage(header: OrderHeader, cards: SupplierOrderCard[], t: Translate): string {
-  const blocks = cards.map((c) => [RLM + c.name, ...c.lines.map((l) => lineText(l, t))].join('\n'))
+  const blocks = cards
+    .filter((c) => orderedLines(c).length > 0 || c.lines.length === 0)
+    .map((c) => [RLM + c.name, ...orderedLines(c).map((l) => lineText(l, t))].join('\n'))
   return [headerLines(header, t).join('\n'), ...blocks, RLM + t('order_msg_thanks')].join('\n\n')
 }

@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { By } from '@angular/platform-browser'
 import { Router } from '@angular/router'
 import { LucideAngularModule } from 'lucide-angular'
-import { MessageCircle, Undo2 } from 'lucide-angular'
+import { MessageCircle, Send, Undo2 } from 'lucide-angular'
 import { EventPlanService } from 'src/app/core/engine/event-plan.service'
 import { computeEventPlan } from 'src/app/core/engine/event-plan.engine'
 import { FIXTURE_SUPPLIERS, buildFixtureInput, makeEvent } from 'src/app/core/engine/testing/event-plan.fixture'
@@ -26,6 +26,9 @@ import type { EntityLoadState } from '@services/base-entity-data.service'
 import type { NewPurchaseOrder, PurchaseOrder } from '@models/purchase-order.model'
 import { orderLinesFromCard, sentLinesOf } from 'src/app/core/utils/purchase-orders.util'
 import type { SupplierOrderCard } from 'src/app/core/utils/supplier-orders.util'
+import { StockCountService } from 'src/app/pages/inventory/services/stock-count.service'
+import { LoggingService } from '@services/logging.service'
+import type { OnHandRow } from '@schemas/stock/stock-count-input.schema'
 import { SupplierOrdersComponent } from './supplier-orders.component'
 
 const RLM = '\u200F'
@@ -38,7 +41,16 @@ const TEXTS: Record<string, string> = {
   kg: 'ק"ג',
   supplier_orders_copied: 'הועתק – הדבק ב-WhatsApp',
   supplier_orders_invalid_phone: 'מספר לא תקין – הועתק להדבקה',
-  purchase_order_sent_at: 'נשלחה ב-{date}'
+  purchase_order_sent_at: 'נשלחה ב-{date}',
+  supplier_terms_day: 'יום {d}',
+  supplier_terms_next_delivery: 'אספקה הבאה: {when}',
+  supplier_terms_order_by: 'להזמין עד: {when}',
+  supplier_terms_order_by_time: 'להזמין עד: {when} בשעה {time}',
+  supplier_terms_below_min: 'מתחת למינימום הזמנה ({min}) — חסרים {gap} להשלמה',
+  supplier_terms_min_unknown: 'מינימום הזמנה {min} — אי אפשר לבדוק',
+  supplier_terms_summary_next: 'ההזמנה הקרובה לשליחה: {supplier} עד {when}',
+  supplier_terms_summary_late: '{n} ספקים — כבר מאוחר',
+  stock_offset_line: 'need {need} · have {have} · order {order}'
 }
 
 describe('SupplierOrdersComponent', () => {
@@ -57,7 +69,10 @@ describe('SupplierOrdersComponent', () => {
   let orderState: WritableSignal<EntityLoadState>
   let createOrder: jasmine.Spy
   let updateOrder: jasmine.Spy
+  let emailOrder: jasmine.Spy
   let clock = 10
+  let loadOnHand: jasmine.Spy
+  let logWarn: jasmine.Spy
   const sharePrev = Object.getOwnPropertyDescriptor(Navigator.prototype, 'share')
 
   const veg = (): Supplier => suppliers[1]
@@ -76,7 +91,10 @@ describe('SupplierOrdersComponent', () => {
     const translation = jasmine.createSpyObj<TranslationService>('TranslationService', ['translate'])
     translation.translate.and.callFake((k: string | undefined) => TEXTS[k ?? ''] ?? k ?? '')
     TestBed.configureTestingModule({
-      imports: [SupplierOrdersComponent, LucideAngularModule.pick({ ...TEST_LUCIDE_ICONS, MessageCircle, Undo2 })],
+      imports: [
+        SupplierOrdersComponent,
+        LucideAngularModule.pick({ ...TEST_LUCIDE_ICONS, MessageCircle, Send, Undo2 })
+      ],
       providers: [
         { provide: EventPlanService, useValue: planService },
         {
@@ -100,9 +118,12 @@ describe('SupplierOrdersComponent', () => {
                 .filter((o) => o.eventIds.includes(id))
                 .sort((a, b) => b.updatedAt - a.updatedAt),
             create: createOrder,
-            update: updateOrder
+            update: updateOrder,
+            emailOrder
           }
         },
+        { provide: StockCountService, useValue: { loadOnHand } },
+        { provide: LoggingService, useValue: { warn: logWarn } },
         { provide: UserMsgService, useValue: userMsg },
         { provide: BusinessService, useValue: { business_: signal({ name: 'מטבח בדיקה' }) } },
         { provide: UserService, useValue: { user_: signal({ name: 'שם האדם' }) } }
@@ -120,6 +141,8 @@ describe('SupplierOrdersComponent', () => {
   }
 
   beforeEach(() => {
+    loadOnHand = jasmine.createSpy('loadOnHand').and.resolveTo([])
+    logWarn = jasmine.createSpy('warn')
     storedEvents = []
     isOwner = true
     extraProducts = []
@@ -143,6 +166,19 @@ describe('SupplierOrdersComponent', () => {
       const saved = { ...o, updatedAt: ++clock }
       orderList.update((list) => list.map((x) => (x._id === saved._id ? saved : x)))
       return Promise.resolve(saved)
+    })
+    // Plan 855: the server marks the order sent; the stub does the same on the list.
+    emailOrder = jasmine.createSpy('emailOrder').and.callFake((id: string) => {
+      const found = orderList().find((x) => x._id === id) as PurchaseOrder
+      const sent = {
+        ...found,
+        status: 'sent',
+        sentVia: 'email',
+        sentAt: 5,
+        sendCount: found.sendCount + 1
+      } as PurchaseOrder
+      orderList.update((list) => list.map((x) => (x._id === id ? sent : x)))
+      return Promise.resolve({ kind: 'sent', order: sent, sentTo: 'orders@example.com' })
     })
     plan = computeEventPlan(buildFixtureInput())
     suppliers = FIXTURE_SUPPLIERS.map((s) => ({ ...s }))
@@ -244,6 +280,59 @@ describe('SupplierOrdersComponent', () => {
     create()
     expect(fixture.debugElement.queryAll(By.css('.so-card')).length).toBe(0)
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('supplier_orders_nothing')
+  })
+
+  describe('supplier terms (plan 847)', () => {
+    const text = (selector: string): string[] =>
+      fixture.debugElement.queryAll(By.css(selector)).map((e) => (e.nativeElement.textContent as string).trim())
+
+    it('warns with the missing amount when the card is below the supplier minimum', () => {
+      suppliers[1] = { ...veg(), minOrderMov: 100000, deliveryDays: [], leadTimeDays: 0 }
+      create()
+      const total = component['orders_']().cards[0].total
+      const gap = component['money'](100000 - total)
+      const warn = text('.so-card:nth-of-type(1) .so-terms-min')
+      expect(warn.length).toBe(1)
+      expect(warn[0]).toContain('מתחת למינימום הזמנה')
+      expect(warn[0]).toContain(gap)
+    })
+
+    it('shows no minimum warning when the card reaches the minimum', () => {
+      suppliers[1] = { ...veg(), minOrderMov: 1, deliveryDays: [], leadTimeDays: 0 }
+      create()
+      expect(text('.so-terms-min')).toEqual([])
+    })
+
+    it('shows no schedule line for a supplier with no terms and none on the no-supplier card', () => {
+      suppliers[1] = { ...veg(), minOrderMov: 0, deliveryDays: [], leadTimeDays: 0 }
+      create()
+      expect(fixture.debugElement.queryAll(By.css('.so-terms')).length).toBe(0)
+      expect(component['cardTerms_']()[1].nextText).toBe('')
+      expect(component['termsSummary_']()).toEqual({ next: '', late: '' })
+    })
+
+    it('shows the next delivery and the order-by date for a far event, and no hint on the no-supplier card', () => {
+      suppliers[1] = { ...veg(), minOrderMov: 0, deliveryDays: [], leadTimeDays: 2 }
+      create()
+      component['now_'].set(new Date(2026, 10, 1, 9, 0))
+      fixture.detectChanges()
+      const rows = text('.so-card:nth-of-type(1) .so-terms-row')
+      expect(rows[0]).toContain('אספקה הבאה')
+      expect(component['cardTerms_']()[0].nextText).toContain('03.11.2026')
+      expect(component['cardTerms_']()[0].orderByText).toContain('17.11.2026')
+      expect(component['cardTerms_']()[1].schedule).toBeNull()
+      expect(component['termsSummary_']().next).toContain('ירקן')
+    })
+
+    it('shows the late chip and counts late suppliers when the event is too close', () => {
+      suppliers[1] = { ...veg(), minOrderMov: 0, deliveryDays: [], leadTimeDays: 5 }
+      create()
+      component['now_'].set(new Date(2026, 10, 18, 9, 0))
+      fixture.detectChanges()
+      expect(text('.so-terms-late').length).toBe(1)
+      expect(component['cardTerms_']()[0].orderByText).toBe('')
+      expect(component['termsSummary_']().late).toContain('1')
+    })
   })
 
   it('emits close on Escape and on a backdrop click', () => {
@@ -529,6 +618,84 @@ describe('SupplierOrdersComponent', () => {
       expect(el().querySelector('.so-order-status')).toBeNull()
     })
 
+    describe('send by email (plan 855)', () => {
+      const hasEmail = (): void => {
+        suppliers[1] = { ...veg(), email: 'orders@example.com' }
+      }
+
+      it('shows the button only for a supplier with an email', () => {
+        createSaved()
+        expect(el().querySelector('.so-order-email')).toBeNull()
+        TestBed.resetTestingModule()
+        hasEmail()
+        createSaved()
+        expect(el().querySelectorAll('.so-order-email').length).toBe(1)
+        expect(el().querySelector('.so-order-email')?.textContent).toContain('purchase_order_send_email')
+      })
+
+      it('saves the order, calls the send, shows the message and the sent chip', async () => {
+        hasEmail()
+        createSaved()
+        click('.so-order-email')
+        await fixture.whenStable()
+        fixture.detectChanges()
+        expect(createOrder).toHaveBeenCalledTimes(1)
+        const created = (await createOrder.calls.mostRecent().returnValue) as PurchaseOrder
+        expect(emailOrder).toHaveBeenCalledOnceWith(created._id, {})
+        expect(userMsg.onSetSuccessMsg).toHaveBeenCalledWith('purchase_order_email_sent'.replace('{email}', ''))
+        expect(el().querySelector('.so-order-status')?.textContent?.trim()).toBe('purchase_order_status_sent')
+      })
+
+      it('a refusal shows the error and leaves the order unsent', async () => {
+        hasEmail()
+        createSaved()
+        emailOrder.and.resolveTo({ kind: 'failed' })
+        click('.so-order-email')
+        await fixture.whenStable()
+        fixture.detectChanges()
+        expect(userMsg.onSetErrorMsg).toHaveBeenCalledWith('purchase_order_email_failed')
+        expect(userMsg.onSetSuccessMsg).not.toHaveBeenCalled()
+        expect(el().querySelector('.so-order-status')?.textContent?.trim()).toBe('purchase_order_status_draft')
+      })
+
+      it('the not-configured answer shows its own warning', async () => {
+        hasEmail()
+        createSaved()
+        emailOrder.and.resolveTo({ kind: 'not_configured' })
+        click('.so-order-email')
+        await fixture.whenStable()
+        expect(userMsg.onSetWarningMsg).toHaveBeenCalledWith('purchase_order_email_not_configured')
+        expect(userMsg.onSetErrorMsg).not.toHaveBeenCalled()
+      })
+
+      it('an unsaved event shows the disabled tooltip and sends nothing', async () => {
+        hasEmail()
+        create()
+        const button = el().querySelector('.so-order-email') as HTMLElement
+        expect(button.getAttribute('aria-disabled')).toBe('true')
+        button.click()
+        await fixture.whenStable()
+        expect(createOrder).not.toHaveBeenCalled()
+        expect(emailOrder).not.toHaveBeenCalled()
+      })
+
+      it('an update send passes the change lines', async () => {
+        hasEmail()
+        createSaved()
+        const lines = sentLinesOf(orderLinesFromCard(first()))
+        orderList.set([sentOrder([{ ...lines[0], buyQty: lines[0].buyQty - 5 }, ...lines.slice(1)])])
+        fixture.detectChanges()
+        expect(el().querySelector('.so-order-email')?.textContent).toContain('purchase_order_send_email_update')
+        click('.so-order-email')
+        await fixture.whenStable()
+        expect(emailOrder).toHaveBeenCalledTimes(1)
+        const [id, opts] = emailOrder.calls.mostRecent().args as [string, { update: boolean; changes: string[] }]
+        expect(id).toBe('po-sent')
+        expect(opts.update).toBeTrue()
+        expect(opts.changes.length).toBe(1)
+      })
+    })
+
     describe('receiving goods (plan 846)', () => {
       const withStatus = (status: PurchaseOrder['status']): PurchaseOrder => ({ ...sentOrder([]), status })
 
@@ -581,6 +748,89 @@ describe('SupplierOrdersComponent', () => {
         fixture.detectChanges()
         expect(el().querySelector('.so-order-gone-receive')).not.toBeNull()
       })
+    })
+  })
+
+  describe('stock offset (plan 854)', () => {
+    const el = (): HTMLElement => fixture.nativeElement as HTMLElement
+    const tomatoRow = (baseQuantity: number, ageDays = 1): OnHandRow => ({
+      productId: 'p-tomato',
+      baseQuantity,
+      countedAt: Date.now() - ageDays * 86_400_000
+    })
+
+    async function createWithStock(): Promise<void> {
+      create()
+      await fixture.whenStable()
+      fixture.detectChanges()
+    }
+
+    const tomatoLine = (): HTMLElement => el().querySelector('[data-product-id="p-tomato"]') as HTMLElement
+
+    it('a counted line shows needed, in stock and to order', async () => {
+      loadOnHand.and.resolveTo([tomatoRow(5)])
+      await createWithStock()
+      expect(tomatoLine().querySelector('.so-stock-line')?.textContent).toContain('18.75')
+      expect(tomatoLine().querySelector('.so-stock-line')?.textContent).toContain('13.75')
+    })
+
+    it('a line covered by stock says so and is left out of the copy', async () => {
+      loadOnHand.and.resolveTo([tomatoRow(100)])
+      await createWithStock()
+      expect(tomatoLine().querySelector('[data-testid="stock-covered"]')).not.toBeNull()
+      click('.so-actions .c-btn-ghost', 0)
+      await fixture.whenStable()
+      const text = writeText.calls.mostRecent().args[0] as string
+      expect(text).not.toContain('עגבנייה')
+      expect(text).toContain('שמן זית')
+    })
+
+    it('a card with every line covered hides its copy and WhatsApp buttons', async () => {
+      loadOnHand.and.resolveTo([tomatoRow(100), { productId: 'p-olive-oil', baseQuantity: 100, countedAt: Date.now() }])
+      await createWithStock()
+      const card = el().querySelectorAll('.so-card')[0]
+      expect(card.querySelector('[data-testid="stock-covered-card"]')).not.toBeNull()
+      expect(card.querySelector('.c-btn-primary')).toBeNull()
+      expect(card.querySelector('.so-actions .c-btn-ghost')).toBeNull()
+    })
+
+    it('the sheet switch and the line switch bring the full amount back', async () => {
+      loadOnHand.and.resolveTo([tomatoRow(5)])
+      await createWithStock()
+      click('[data-testid="stock-ignore"]')
+      fixture.detectChanges()
+      expect(tomatoLine().querySelector('.so-line-qty')?.textContent).toContain('18.75')
+      expect(tomatoLine().querySelector('[data-testid="stock-ignore"]')?.textContent).toContain('stock_offset_use')
+      click('[data-testid="stock-ignore"]')
+      fixture.detectChanges()
+      expect(tomatoLine().querySelector('.so-line-qty')?.textContent).toContain('13.75')
+      click('[data-testid="stock-switch"]')
+      fixture.detectChanges()
+      expect(tomatoLine().querySelector('.so-line-qty')?.textContent).toContain('18.75')
+    })
+
+    it('a refused stock request leaves the full amounts with no toast and no marker', async () => {
+      loadOnHand.and.rejectWith({ status: 403 })
+      await createWithStock()
+      expect(tomatoLine().querySelector('.so-line-qty')?.textContent).toContain('18.75')
+      expect(userMsg.onSetErrorMsg).not.toHaveBeenCalled()
+      expect(el().querySelector('[data-testid="stock-failed"]')).toBeNull()
+      expect(logWarn).not.toHaveBeenCalled()
+    })
+
+    it('a failed stock request leaves the full amounts, shows the marker and logs a warning', async () => {
+      loadOnHand.and.rejectWith({ status: 500 })
+      await createWithStock()
+      expect(tomatoLine().querySelector('.so-line-qty')?.textContent).toContain('18.75')
+      expect(userMsg.onSetErrorMsg).not.toHaveBeenCalled()
+      expect(el().querySelector('[data-testid="stock-failed"]')).not.toBeNull()
+      expect(logWarn).toHaveBeenCalled()
+    })
+
+    it('an old count shows the clock marker', async () => {
+      loadOnHand.and.resolveTo([tomatoRow(5, 8)])
+      await createWithStock()
+      expect(tomatoLine().querySelector('[data-testid="stock-stale"]')).not.toBeNull()
     })
   })
 })

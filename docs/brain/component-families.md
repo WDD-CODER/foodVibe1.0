@@ -420,7 +420,22 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Status: stable — plan 833
 - Use: `src/app/pages/events-calendar/event-calendar.util.ts` — pure functions that build a month or week grid of ISO days and find days holding two events; user: `src/app/pages/events-calendar/events-calendar.page.ts`.
 - Pieces: event-calendar.util.ts.
+
+### event-timeline — an event's day schedule
+
+- Status: stable — plan 851
+- Use: `src/app/core/utils/event-timeline.util.ts` (the built-in offsets from the serve time, sort, overlap of events, the rows of one day) · `app-event-timeline-panel` (`src/app/pages/menu-intelligence/components/event-timeline-panel/`, the collapsed card under the logistics panel, built from `app-time-field`, `app-custom-select`, `c-chip` and `c-icon-btn`) · `DaySchedulePage` (`src/app/pages/day-schedule/`, route `/day-schedule`, one `.c-glass-panel` with `app-empty-state` and `app-loader`).
+- When: a screen shows or edits the steps of an event's day, or finds events whose hours overlap.
+- Pieces: event-timeline.util.ts, event-timeline-panel, day-schedule.page.
 - When: a page shows events laid out by day.
+- Known copies: none.
+
+### event-crew — who works an event
+
+- Status: stable — plan 852
+- Use: `src/app/core/utils/crew-schedule.util.ts` (`crewByRole`, `feedLabourFromCrew`, `crewScheduleText`, `crewScheduleLink`) · `app-event-crew-panel` (`src/app/pages/menu-intelligence/components/event-crew-panel/`, owner only; `crew` is a money field)
+- When: a screen lists the people of an event, compares them with the labour lines or sends them their schedule; never per-person pay.
+- Pieces: crew-schedule.util.ts, event-crew-panel.
 - Known copies: none.
 
 ## Logic families
@@ -434,6 +449,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
   `src/app/core/services/dish-data.service.ts`, `src/app/core/services/product-data.service.ts`,
   `src/app/core/services/menu-event-data.service.ts`). A service's own log event and "empty the list on
   reload" go in `EntityLoadOptions`; a legacy-field migration goes in a `normalizeRow` override.
+- Plan 850: `ProductionUnitDataService` (`production-unit-data.service.ts`) in `src/app/core/services/`, a thin sibling on `BaseEntityDataService` (`add`, `update`, `remove`).
 - Plan 845: `PurchaseOrderDataService` (`purchase-order-data.service.ts`) in `src/app/core/services/`, a thin sibling on `BaseEntityDataService` (`ordersForEvent`, `create`, `update`).
 - Plan 846: `receiving.service.ts` (`src/app/pages/receiving/`) is the browser's one client of the receiving routes (`loadReceipts`, `saveReceipt`, `markCreditReceived`), built like `StockCountService` over `API.receiving`.
 - Plan 765: MenuDesignDataService (created by plan 764) overrides `ensureLoaded` so a failed load is remembered
@@ -505,6 +521,8 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Plan 864: `sales-import.util.ts` (guess columns, read dates and quantities, link names, sum per day) — pure, spec-covered; reads files through `import-file.util.ts`.
 - Status: stable
 - Plan 857: `credit-request.util.ts` (`src/app/shared/credit-request-dialog/`: `priceGap`, `creditTotal`, `buildCreditRequestMessage`, `creditLinesFromReceipt`) — the credit-request message to a supplier, pure and spec-covered; it reuses `unitLabel` and `formatDate` from `supplier-orders.util.ts`.
+- Plan 847: `supplier-schedule.util.ts` (`src/app/core/utils/supplier-schedule.util.ts`) — pure date and minimum-order functions for the supplier terms shown in the ordering sheet, beside `supplier-orders.util.ts`.
+- Plan 847: `.so-terms-summary`, `.so-terms`, `.so-terms-row`, `.so-terms-warn` — component-local classes in the supplier-orders `.scss` that show the lines `supplier-schedule.util.ts` computes.
 - Plan 849: `import-file.util.ts` (`src/app/core/utils/import-file.util.ts`: `readImportFile`, `guessColumns`, `cleanProductRows`, `priceListCsv`) — read a CSV or Excel file, guess columns, clean rows and build the export; the read side of `csv.util.ts`.
 - Plan 845: `purchase-orders.util.ts` (`orderFromCard`, `diffOrderLines`, `buildUpdateMessage`) in `src/app/core/utils/`, pure order logic beside `supplier-orders.util.ts`.
 - Use: `src/app/core/utils/` (one file per topic, each with a spec); money / quantity / percent rounding and
@@ -565,6 +583,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - `toCsv(columns, rows)` / `downloadCsv(text, fileName)` in `src/app/core/utils/csv.util.ts`: RFC 4180 CSV with a UTF-8 BOM and formula-injection guard, plus the Blob download (plan 557; the owner's front desk data export).
 - `buildJournalRows(invoices, options)` / `exportToFile(rows, from, to)` in `src/app/core/utils/accounting-export.util.ts`: scanned supplier invoices as balanced journal entries in the generic accounting CSV, written through `toCsv` / `downloadCsv` (plan 865; format in `docs/finance/accounting-export-format.md`).
 - `waLink(phone, text?)` in `src/app/core/utils/wa-link.util.ts`: a WhatsApp link from a stored phone (plan 552; plan 555 reuses it).
+- Plan 852: `crewByRole`, `feedLabourFromCrew`, `crewScheduleText`, `crewScheduleLink` in `src/app/core/utils/crew-schedule.util.ts` — an event's crew roster against its labour lines and the per-person WhatsApp schedule; the panel is `app-event-crew-panel` (owner only, `crew` is a money field).
 - `scalingRuleFrom(values, hadRule)` / `scalingRuleErrors(values)` in `src/app/core/utils/scaling-rule.util.ts`: the equipment loading rule (one per N guests, min, max) built and checked from form values; the full equipment form and the list's quick-edit popup both call it (plan 640).
 - `aiCapErrorKey(err)` in `src/app/core/utils/ai-error.util.ts`: the dictionary key `ai_monthly_cap_reached` for the server's monthly-cap refusal, else null; every place that maps an AI 429 asks it first (plan 620).
 - Plan 636: `stock-count.util.ts` (`src/app/core/utils/stock-count.util.ts`) — `unitOptionsFor`, `belowMinimum` and `countedAtFromIso`, the pure rules of the stock count sheet; conversion itself stays the shared `toBase`.
@@ -578,6 +597,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 
 - Plan 864: `dish-sales-day.service.ts` (HTTP calls of the sales-days router plus the alias list and alias create through the generic `dishSalesAliases` type).
 - Plan 849: `CustomerImportService` (`src/app/pages/inventory/services/customer-import.service.ts`) — the two calls of `/customer-import/suppliers` and `/clients` through `API.customerImport`; products keep `ProductImportService.apply`.
+- Plan 855: `server/routes/purchase-orders.js` — `POST /api/v1/purchase-orders/:id/send-email` mails a saved supplier order through `sendMail`; the client calls it through `PurchaseOrderDataService.emailOrder`.
 - Plan 856: `PriceHistoryService` (`src/app/pages/inventory/components/price-history/price-history.service.ts`) — one GET of a product's price history through `API.priceHistory`, kept beside its only screen.
 - Plan 842: `UsageReportService` (`src/app/pages/settings/services/usage-report.service.ts`) — one GET of the owner's usage report with loading and error signals; the server side is `buildUsageReport` behind `GET /api/v1/business/usage-report`.
 - Status: stable
@@ -634,7 +654,15 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - monthInputOf fixed, labour and purchases mapping (plan 729): `fixedInputOf`, lines vs rough, gross × factor as an estimate, purchases as actual food cost; it lives in `month-plan.ts`.
 - Plan 830: Labour-line cost maths (labourLineCost, labourTotal) — the role-rate staff cost of an event — lives in `src/app/core/engine/event-pricing.ts` beside `computeEventPricing`; reuse them, never recompute labour elsewhere.
 - Plan 835: What was received on an event and what is still owed (`isBooked`, `paymentStatus`, `eventBalance`, `receivedNet`) lives in `src/app/core/engine/event-payments.ts`; the payments panel (`app-event-payments-panel`), the events-list balance chip and the closing dialog's received-money hint only display what it returns. Payments are a money field (`payments` in `MONEY_FIELDS.menuEvents`); never sum payments elsewhere.
+- Plan 850: Several events' plans added up (`mergePurchases`, `mergePrep`, `changedSinceSent`) lives in `src/app/core/engine/merged-plan.ts`; it sums what `buildSupplierOrders` and the plan's prep lines already hold per event and never recomputes a quantity. Its saved group is `ProductionUnitDataService` (`production-unit-data.service.ts`, on `BaseEntityDataService`) and the page `src/app/pages/production-units/`; the schema is `shared/schemas/entities/production-unit.schema.ts` (`productionUnits`).
 - When: anything that computes quantities, costs or prices for an event.
+- Known copies: none.
+
+### production-units-page — merged work lists over several events
+
+- Status: new (plan 850)
+- Use: `ProductionUnitsPage` (`src/app/pages/production-units/`), routes `/production-units` and `/production-units/:id`: pick events, save them as a unit, one merged purchase list per supplier and one merged prep list with the split per event; its layout classes `.pu-panel`, `.pu-fields`, `.pu-field`, `.pu-events`, `.pu-units`, `.pu-lines`, `.pu-diffs`, `.pu-event`, `.pu-event-name`, `.pu-event-meta`, `.pu-unit-meta`, `.pu-line-split`, `.pu-missing`, `.pu-group`, `.pu-actions`, `.pu-unit`, `.pu-unit-name`, `.pu-chips`, `.pu-tabs`, `.pu-card-head`, `.pu-card-spacer`, `.pu-line`, `.pu-line-qty`, `.pu-manual`, `.pu-back` are layout only. The numbers come from `core/engine/merged-plan.ts` (family event-plan).
+- When: a screen that works on several events at once.
 - Known copies: none.
 
 ### server-auth — who is calling the server
@@ -1581,3 +1609,13 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Use: `server/scripts/seed-demo-business.js` · `hashPassword()` (same format as `derivePasswordHash`); `server/scripts/seed-pilot-demo.js` reads the password from `DEMO_PILOT_OWNER_PASSWORD` / `DEMO_PILOT_STAFF_PASSWORD`, never prints it.
 - When: a seed creates a user who must sign in — reuse this hash, never write another.
 - Known copies: none.
+- Plan 847: `supplier-schedule.util.ts` (`planSchedule`, `checkMinimum`, `earliestDeadline`, `weekdayOf`) in `src/app/core/utils/`, pure next-delivery / order-by / minimum-order rules over a supplier's terms; read by the supplier-orders sheet.
+
+### stock-offset — counted stock taken off a purchase list (plan 854)
+
+- Status: stable — plan 854
+- Use: `applyStockOffset(cards, onHand, ignoredProductIds, now)`, `nothingToOrder(card)` and `STOCK_STALE_DAYS` in `src/app/core/utils/stock-offset.util.ts`; pure. Callers: the supplier orders sheet (`SupplierOrdersComponent`, rows from `StockCountService.loadOnHand()`); the merged purchase list (plan 850) must make the same one call.
+- Pieces: src/app/core/utils/stock-offset.util.ts.
+- When: anything that shows or sends what to buy and should respect the last count — call it on the cards; never subtract stock in a second place.
+- Known copies: none.
+- Styles (plan 854): the supplier orders sheet's `.so-line--covered` (dims a covered line's `.so-line-name` and quantity) and `.so-stock-line` (the numbers line) are component-local in `supplier-orders.component.scss`.

@@ -35,6 +35,18 @@ export const labourLineSchema = z.strictObject({
 })
 export type LabourLineInput = z.infer<typeof labourLineSchema>
 
+/** Plan 852 (money field): one person who works the event; a roster row, never pay. */
+export const crewMemberSchema = z.strictObject({
+  id: z.string().min(1).max(60),
+  name: z.string().trim().min(1).max(80),
+  roleKey: z.string().max(60).optional(),
+  roleName: z.string().trim().max(60).optional(),
+  phone: z.string().trim().max(30).optional(),
+  callTime: z.union([z.literal(''), z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/)]).optional(),
+  note: z.string().trim().max(200).optional()
+})
+export type CrewMemberInput = z.infer<typeof crewMemberSchema>
+
 /** Plan 446 (C-SNAPSHOT): the plan as it stood when the event went into execution. Amounts are non-negative. */
 const planSnapshotSchema = z.strictObject({
   at: z.number(),
@@ -78,11 +90,24 @@ const closingSchema = z.strictObject({
   finishedBy: z.string().optional()
 })
 
+/** Plan 851: one step of an event's day schedule; a custom step needs `label`. */
+export const eventTimelineStepSchema = z.strictObject({
+  _id: z.string().min(1).max(40),
+  key: z.enum(['prep', 'loading', 'departure', 'arrival', 'setup', 'serving', 'teardown', 'return', 'custom']),
+  label: z.string().trim().min(1).max(60).optional(),
+  time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+  note: z.string().max(120).optional()
+})
+
+export const eventTimelineSchema = z.array(eventTimelineStepSchema).max(20)
+
 export const menuEventSchema = z.strictObject({
   ...baseDocShape,
   name: nameField,
   eventType: z.string(),
   eventDate: z.string().optional(),
+  // Plan 851: ordinary event field, saved with the editor; a custom step needs `label`
+  timeline: eventTimelineSchema.optional(),
   // Plan 833: 24-hour HH:MM, '' = cleared (an update merges, so a cleared time is sent as '')
   startTime: z.union([z.literal(''), z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/)]).optional(),
   // Plan 833: 24-hour HH:MM, '' = cleared (an update merges, so a cleared time is sent as '')
@@ -124,6 +149,8 @@ export const menuEventSchema = z.strictObject({
   }).optional(),
   /** Plan 830 (money field): the staff of the event by role; never a person */
   labour: z.array(labourLineSchema).max(20).optional(),
+  /** Plan 852 (money field): the people who work the event; a roster, never pay */
+  crew: z.array(crewMemberSchema).max(60).optional(),
   /** Plan 445 (money field): this event's own target and margin; the business settings stay untouched. */
   targetsOverride: z.strictObject({
     profitTargetPct: pctBelow100.optional(),

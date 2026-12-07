@@ -15,27 +15,30 @@ function parseFrom(from) {
 
 const ADAPTERS = {
   brevo: {
-    build({ from, to, subject, html, text, key }) {
+    build({ from, to, subject, html, text, key, replyTo }) {
       return {
         url: 'https://api.brevo.com/v3/smtp/email',
         headers: { 'api-key': key, 'content-type': 'application/json', accept: 'application/json' },
-        body: { sender: parseFrom(from), to: [{ email: to }], subject, htmlContent: html, textContent: text },
+        body: {
+          sender: parseFrom(from), to: [{ email: to }], subject, htmlContent: html, textContent: text,
+          ...(replyTo ? { replyTo: { email: replyTo } } : {}),
+        },
       }
     },
   },
   resend: {
-    build({ from, to, subject, html, text, key }) {
+    build({ from, to, subject, html, text, key, replyTo }) {
       return {
         url: 'https://api.resend.com/emails',
         headers: { Authorization: `Bearer ${key}`, 'content-type': 'application/json' },
-        body: { from, to: [to], subject, html, text },
+        body: { from, to: [to], subject, html, text, ...(replyTo ? { reply_to: replyTo } : {}) },
       }
     },
   },
 }
 
-/** Sends one email. Returns { ok: true } | { ok: true, skipped: true } | { ok: false, error }. */
-async function sendMail({ to, subject, html, text }) {
+/** Sends one email (plan 855: optional `replyTo` address). Returns { ok: true } | { ok: true, skipped: true } | { ok: false, error }. */
+async function sendMail({ to, subject, html, text, replyTo }) {
   try {
     const providerName = (process.env.MAIL_PROVIDER || 'brevo').toLowerCase()
     const adapter = ADAPTERS[providerName]
@@ -52,7 +55,7 @@ async function sendMail({ to, subject, html, text }) {
       logger.info({ event: 'mail.skipped', subject })
       return { ok: true, skipped: true }
     }
-    const { url, headers, body } = adapter.build({ from: process.env.MAIL_FROM, to, subject, html, text, key })
+    const { url, headers, body } = adapter.build({ from: process.env.MAIL_FROM, to, subject, html, text, key, replyTo })
     const res = await fetch(url, { method: 'POST', headers, body: JSON.stringify(body), signal: AbortSignal.timeout(10000) })
     if (!res.ok) {
       logger.warn({ event: 'mail.send.failed', status: res.status })

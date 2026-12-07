@@ -6,6 +6,7 @@ import { equipmentSchema } from './equipment.schema'
 import { frontDeskProfileSchema } from './front-desk-profile.schema'
 import { knowledgeItemSchema } from './knowledge-item.schema'
 import { menuDesignSchema } from './menu-design.schema'
+import { productionUnitSchema } from './production-unit.schema'
 import { menuEventSchema } from './menu-event.schema'
 import { eventTemplateSchema } from './event-template.schema'
 import { productSchema } from './product.schema'
@@ -75,6 +76,7 @@ export * from './event-template.schema'
 export * from './front-desk-profile.schema'
 export * from './knowledge-item.schema'
 export * from './menu-design.schema'
+export * from './production-unit.schema'
 export * from './request.schema'
 export * from './taxonomy-term.schema'
 // Plan 662 (C-REGISTRY-R): the Restaurant program.
@@ -97,6 +99,7 @@ export const SCHEMA_BY_COLLECTION = {
   menuEvents: menuEventSchema,
   eventTemplates: eventTemplateSchema,
   menuDesigns: menuDesignSchema,
+  productionUnits: productionUnitSchema,
   taxonomyTerms: taxonomyTermSchema,
   clients: clientSchema,
   frontDeskProfiles: frontDeskProfileSchema,

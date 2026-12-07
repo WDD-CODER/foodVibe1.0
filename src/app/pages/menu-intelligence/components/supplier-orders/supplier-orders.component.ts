@@ -18,7 +18,7 @@ import { PartialCostBadgeComponent } from 'src/app/shared/partial-cost-badge/par
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import type { RawLine } from 'src/app/core/engine/event-plan.types'
 import { EventPlanService } from 'src/app/core/engine/event-plan.service'
-import { formatMoney } from 'src/app/core/engine/rounding'
+import { formatMoney, formatQty } from 'src/app/core/engine/rounding'
 import {
   buildAllOrdersMessage,
   buildOrderMessage,
@@ -26,13 +26,27 @@ import {
   cardSavings,
   describeOrderLine,
   toWhatsAppPhone,
+  unitLabel,
   withMove,
   withoutMove,
   type CheaperElsewhere,
   type OrderHeader,
   type OrderLineView,
+  formatDate,
   type SupplierOrderCard
 } from 'src/app/core/utils/supplier-orders.util'
+import {
+  checkMinimum,
+  earliestDeadline,
+  planSchedule,
+  weekdayOf,
+  type MinimumCheck,
+  type PlanSchedule
+} from 'src/app/core/utils/supplier-schedule.util'
+import { applyStockOffset, nothingToOrder, type StockOffsetResult } from 'src/app/core/utils/stock-offset.util'
+import { StockCountService } from 'src/app/pages/inventory/services/stock-count.service'
+import { LoggingService } from '@services/logging.service'
+import type { OnHandRow } from '@schemas/stock/stock-count-input.schema'
 import { PRICE_CHOICE_FROM, type MenuEvent } from '@models/menu-event.model'
 import type { Product } from '@models/product.model'
 import { ShoppingTripComponent } from '../shopping-trip/shopping-trip.component'
@@ -61,6 +75,9 @@ import {
   type OrderChange
 } from 'src/app/core/utils/purchase-orders.util'
 
+/** Plan 855: one address, no spaces (the server checks the same shape). */
+const EMAIL_SHAPE = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/
+
 /** Plan 845: per card, its saved open order (draft or sent) and what changed since it was sent. */
 interface CardOrder {
   order: PurchaseOrder | null
@@ -68,6 +85,17 @@ interface CardOrder {
   /** Plan 846: the supplier's newest order that was sent (sent, partially received or received): the one goods are received against. */
   receiving: PurchaseOrder | null
 }
+
+/** Plan 847: per card, the supplier's schedule and minimum check (an empty one on the card with no supplier). */
+interface CardTerms {
+  schedule: PlanSchedule | null
+  minimum: MinimumCheck
+  nextText: string
+  orderByText: string
+  minimumText: string
+}
+
+const DAY_KEYS = ['day_sun', 'day_mon', 'day_tue', 'day_wed', 'day_thu', 'day_fri', 'day_sat']
 
 /**
  * "הזמנות לספקים" (plan 435) — one order card per supplier for a menu, ready to copy or to send to the
@@ -104,6 +132,8 @@ export class SupplierOrdersComponent {
   private readonly permission_ = inject(PermissionService)
   private readonly purchaseOrders_ = inject(PurchaseOrderDataService)
   private readonly router_ = inject(Router)
+  private readonly stockCounts_ = inject(StockCountService)
+  private readonly logging_ = inject(LoggingService)
   private readonly saving = useSavingState()
 
   // 2. INPUTS
@@ -120,6 +150,16 @@ export class SupplierOrdersComponent {
   private readonly manualEl_ = viewChild<ElementRef<HTMLTextAreaElement>>('manual')
   protected readonly t_ = (key: string): string => this.translation_.translate(key)
   protected readonly isSaving_ = this.saving.isSaving_
+  /** Plan 847: the clock the supplier schedule counts from (a test sets it). */
+  protected readonly now_ = signal(new Date())
+
+  /** Plan 854: where the counts request stands ('unavailable' = the role may not read counts). */
+  protected readonly stockState_ = signal<'loading' | 'ready' | 'unavailable' | 'failed'>('loading')
+  private readonly onHand_ = signal<OnHandRow[]>([])
+  /** Plan 854: the sheet switch (off = every line at its full amount); lives while the sheet is open. */
+  protected readonly useStock_ = signal(true)
+  /** Plan 854: products the chef put back to their full amount. */
+  private readonly ignored_ = signal<ReadonlySet<string>>(new Set())
 
   // 5. COMPUTED
   /** The saved event with this id, if any: the source of truth for supplier moves (plan 536). */
@@ -137,9 +177,20 @@ export class SupplierOrdersComponent {
   protected readonly canSaveMove_ = computed(() => !!this.event()._id && !!this.stored_())
   /** Plan 836: the stored event's id for the shopping sheet; null while the event is not saved. */
   protected readonly shoppingEventId_ = computed(() => this.stored_()?._id ?? null)
-  protected readonly orders_ = computed(() =>
+  private readonly rawOrders_ = computed(() =>
     buildSupplierOrders(this.plan_(), this.kitchenState_.productsById_(), this.kitchenState_.suppliersById_(), this.t_)
   )
+  /** Plan 854: the cards with the counted stock taken off (the full amounts until the counts arrive). */
+  private readonly offset_ = computed(() => {
+    const onHand = this.onHand_()
+    const ignored = this.useStock_() ? this.ignored_() : new Set(onHand.map((r) => r.productId))
+    return applyStockOffset(this.rawOrders_().cards, onHand, ignored, this.now_().getTime())
+  })
+  protected readonly orders_ = computed(() => ({ ...this.rawOrders_(), cards: this.offset_().cards }))
+  /** Plan 854: at least one line has a count row: the sheet switch shows. */
+  protected readonly hasStockLines_ = computed(() => this.offset_().products.size > 0)
+  /** Plan 854: per card, whether every line is covered by stock. */
+  protected readonly cardCovered_ = computed(() => this.orders_().cards.map((c) => nothingToOrder(c)))
   /** Plan 536: per card, the cheaper-elsewhere hint of each unmoved line and the card's total possible saving. */
   protected readonly savings_ = computed(() =>
     this.orders_().cards.map((card) =>
@@ -153,6 +204,54 @@ export class SupplierOrdersComponent {
       const ids = new Set(card.lines.map((l) => l.productId))
       return unpriced.filter((m) => !!m.productId && ids.has(m.productId))
     })
+  })
+  /** Plan 847: per card, the supplier's next delivery, order-by date and minimum-order check. */
+  protected readonly cardTerms_ = computed<CardTerms[]>(() => {
+    const now = this.now_()
+    const eventDate = this.event().eventDate
+    return this.orders_().cards.map((card) => {
+      const supplier = card.supplierId ? this.kitchenState_.suppliersById_().get(card.supplierId) : undefined
+      if (!supplier) {
+        return { schedule: null, minimum: { kind: 'ok' }, nextText: '', orderByText: '', minimumText: '' }
+      }
+      const schedule = planSchedule(supplier, eventDate, now)
+      const minimum = checkMinimum(supplier, card.total, card.partial)
+      const nextText =
+        schedule.kind === 'none'
+          ? ''
+          : this.t_('supplier_terms_next_delivery').replace('{when}', this.whenText(schedule.nextDelivery))
+      const orderByText =
+        schedule.kind === 'ok' && schedule.orderBy
+          ? this.t_(schedule.cutoff ? 'supplier_terms_order_by_time' : 'supplier_terms_order_by')
+              .replace('{when}', this.whenText(schedule.orderBy))
+              .replace('{time}', schedule.cutoff ?? '')
+          : ''
+      const min = formatMoney(supplier.minOrderMov)
+      const minimumText =
+        minimum.kind === 'below'
+          ? this.t_('supplier_terms_below_min').replace('{min}', min).replace('{gap}', formatMoney(minimum.gap))
+          : minimum.kind === 'unknown'
+            ? this.t_('supplier_terms_min_unknown').replace('{min}', min)
+            : ''
+      return { schedule, minimum, nextText, orderByText, minimumText }
+    })
+  })
+  /** Plan 847: the strip above the cards: the nearest order deadline and how many suppliers are already too late. */
+  protected readonly termsSummary_ = computed(() => {
+    const cards = this.orders_().cards
+    const terms = this.cardTerms_()
+    const withSchedule = terms.filter((x) => x.schedule && x.schedule.kind !== 'none')
+    if (withSchedule.length === 0) return { next: '', late: '' }
+    const best = earliestDeadline(terms.map((x, i) => ({ item: cards[i], schedule: x.schedule })))
+    const lateCount = withSchedule.filter((x) => x.schedule?.kind === 'late').length
+    return {
+      next: best
+        ? this.t_('supplier_terms_summary_next')
+            .replace('{supplier}', best.item.name)
+            .replace('{when}', this.whenText(best.orderBy))
+        : '',
+      late: lateCount > 0 ? this.t_('supplier_terms_summary_late').replace('{n}', String(lateCount)) : ''
+    }
   })
   protected readonly empty_ = computed(() => this.plan_().rawLines.length === 0)
   private readonly header_ = computed<OrderHeader>(() => {
@@ -204,6 +303,7 @@ export class SupplierOrdersComponent {
   constructor() {
     // Plan 845: read the saved orders each time the dialog opens; a failed read leaves the cards without a status.
     void this.purchaseOrders_.load()
+    void this.loadStock()
     effect(() => {
       const el = this.manualEl_()?.nativeElement
       if (!el) return
@@ -213,8 +313,67 @@ export class SupplierOrdersComponent {
   }
 
   // 6. METHODS
+  /** Plan 854: one read of the counts; a refused or failed read leaves the full order and no toast. */
+  private async loadStock(): Promise<void> {
+    try {
+      this.onHand_.set(await this.stockCounts_.loadOnHand())
+      this.stockState_.set('ready')
+    } catch (err) {
+      if ((err as { status?: number } | null)?.status === 403) {
+        this.stockState_.set('unavailable')
+        return
+      }
+      this.stockState_.set('failed')
+      this.logging_.warn('supplier orders: stock counts did not load', { error: String(err) })
+    }
+  }
+
+  /** Plan 854: what the offset did to one line (null = untouched). */
+  protected stockOf(cardIndex: number, lineIndex: number): StockOffsetResult | null {
+    return this.offset_().lines[cardIndex]?.[lineIndex] ?? null
+  }
+
+  protected stockLineText(r: StockOffsetResult, line: RawLine): string {
+    const part = (n: number): string => {
+      const q = formatQty(n, line.unit)
+      return `${q.qty} ${unitLabel(q.unit, this.t_)}`
+    }
+    return this.t_('stock_offset_line')
+      .replace('{need}', part(r.needed))
+      .replace('{have}', part(r.inStock))
+      .replace('{order}', part(r.toOrder))
+  }
+
+  protected staleText(r: StockOffsetResult): string {
+    return this.t_('stock_offset_stale').replace('{days}', String(r.ageDays))
+  }
+
+  protected isIgnored(line: RawLine): boolean {
+    return !!line.productId && this.ignored_().has(line.productId)
+  }
+
+  protected toggleIgnore(line: RawLine): void {
+    const id = line.productId
+    if (!id) return
+    this.ignored_.update((set) => {
+      const next = new Set(set)
+      if (!next.delete(id)) next.add(id)
+      return next
+    })
+  }
+
+  protected toggleStock(): void {
+    this.useStock_.update((on) => !on)
+  }
+
   protected view(line: RawLine): OrderLineView {
     return describeOrderLine(line, this.t_)
+  }
+
+  /** Plan 847: "יום {letter} dd.mm.yyyy". */
+  private whenText(iso: string): string {
+    const day = DAY_KEYS[weekdayOf(iso)]
+    return (day ? this.t_('supplier_terms_day').replace('{d}', this.t_(day)) + ' ' : '') + formatDate(iso)
   }
 
   protected money(n: number): string {
@@ -324,6 +483,36 @@ export class SupplierOrdersComponent {
   /** Plan 845: send a changed order again as an update (same path as a normal send). */
   protected async sendUpdate(card: SupplierOrderCard, changes: readonly OrderChange[]): Promise<void> {
     await this.dispatch(card, buildUpdateMessage(this.header_(), card, changes, this.t_))
+  }
+
+  /** Plan 855: the supplier's saved email when it is a usable address; the button shows only then. */
+  protected emailOf(card: SupplierOrderCard): string | null {
+    const email = card.supplierId ? this.kitchenState_.suppliersById_().get(card.supplierId)?.email?.trim() : ''
+    return email && EMAIL_SHAPE.test(email) ? email : null
+  }
+
+  /**
+   * Plan 855: save the card as the event's order first, then let the server mail it to the supplier's saved address.
+   * Only a send that went out marks the order sent (the server does it); every other outcome leaves it as it was.
+   */
+  protected async sendEmail(card: SupplierOrderCard, changes: readonly OrderChange[] = []): Promise<void> {
+    if (!this.canSaveMove_() || !card.supplierId || this.isSaving_()) return
+    const order = await this.saveOrder(card)
+    if (!order) return
+    const update = changes.length > 0
+    const result = await this.saving.withSaving(() =>
+      this.purchaseOrders_.emailOrder(
+        order._id,
+        update ? { update, changes: changes.map((c) => this.changeLine(c)) } : {}
+      )
+    )
+    if (result.kind === 'sent') {
+      this.userMsg_.onSetSuccessMsg(this.t_('purchase_order_email_sent').replace('{email}', result.sentTo))
+    } else if (result.kind === 'not_configured') {
+      this.userMsg_.onSetWarningMsg(this.t_('purchase_order_email_not_configured'))
+    } else {
+      this.userMsg_.onSetErrorMsg(this.t_('purchase_order_email_failed'))
+    }
   }
 
   /** Plan 845: save the card as this event's order for its supplier (a draft, or the open order brought up to date). */

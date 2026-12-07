@@ -1,0 +1,99 @@
+@use '../../core/styles/breakpoints' as *;
+
+:host {
+  display: block;
+}
+
+.day {
+  padding: var(--space-3);
+}
+
+.day-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-block-end: var(--space-3);
+}
+
+.day-title {
+  margin: 0;
+  line-height: 1.3;
+  font-size: var(--fs-md);
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.day-print-title {
+  display: none;
+  margin: 0 0 var(--space-3);
+}
+
+.day-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-inline-size: 0;
+}
+
+.day-row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding-block: var(--space-2);
+  border-block-end: 1px solid var(--color-border);
+  break-inside: avoid;
+
+  @media (max-width: $break-phone-max) {
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+}
+
+.day-row--done {
+  opacity: 0.55;
+}
+
+.day-time {
+  flex: 0 0 4.5rem;
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.day-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.day-label {
+  font-weight: var(--fw-semibold);
+}
+
+.day-event {
+  color: var(--color-primary);
+}
+
+.day-note {
+  flex-basis: 100%;
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+@media print {
+  .day-print-title {
+    display: block;
+  }
+
+  .day {
+    padding: 0;
+    box-shadow: none;
+    background: transparent;
+  }
+}

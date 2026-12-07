@@ -104,3 +104,29 @@ describe('server/constants/collections.js', () => {
     expect(CLONEABLE_TYPES.indexOf('suppliers')).toBeLessThan(CLONEABLE_TYPES.indexOf('products'));
   });
 });
+
+describe('plan 850: productionUnits', () => {
+  const S = require('../generated/schemas/entities');
+  const base = { _id: 'u1', schemaVersion: 2, businessId: 'b1', createdBy: 'u', createdAt: 1, updatedAt: 1, name: 'סוף שבוע', eventIds: ['e1', 'e2'] };
+  const ok = changes => S.productionUnitSchema.safeParse({ ...base, ...changes }).success;
+
+  it('is userData, not cloneable, soft delete, and registered with its schema', () => {
+    expect(COLLECTIONS.find(c => c.name === 'productionUnits')).toEqual({
+      name: 'productionUnits', userData: true, cloneable: false, backup: true, searchable: false, softDelete: true,
+    });
+    expect(CLONEABLE_TYPES).not.toContain('productionUnits');
+    expect(S.SCHEMA_BY_COLLECTION.productionUnits).toBe(S.productionUnitSchema);
+  });
+
+  it('parses a unit with and without sent', () => {
+    expect(ok({})).toBe(true);
+    expect(ok({ dateFrom: '2026-12-01', dateTo: '2026-12-03', sent: { s1: { at: 5, name: 'ספק', lines: [{ key: 'p1', name: 'עגבניה', unit: 'kg', qty: 10 }] } } })).toBe(true);
+  });
+
+  it('rejects an empty name, no events, 31 events and an unknown key', () => {
+    expect(ok({ name: '' })).toBe(false);
+    expect(ok({ eventIds: [] })).toBe(false);
+    expect(ok({ eventIds: Array.from({ length: 31 }, (_, i) => `e${i}`) })).toBe(false);
+    expect(ok({ price: 5 })).toBe(false);
+  });
+});

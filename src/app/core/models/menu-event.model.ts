@@ -113,6 +113,17 @@ export interface LabourLine {
   unit: 'hour' | 'event'
 }
 
+/** Plan 852: one person who works the event (a roster row, never pay). */
+export interface CrewMember {
+  id: string
+  name: string
+  roleKey?: string
+  roleName?: string
+  phone?: string
+  callTime?: string
+  note?: string
+}
+
 /** Plan 446 (C-SNAPSHOT): the plan as it stood when the event went into execution. */
 export interface PlanSnapshot {
   at: number
@@ -228,11 +239,25 @@ export interface SiteLogistics {
   }[]
 }
 
+/** Plan 851: kinds of a day-schedule step. */
+export type EventTimelineKey =
+  'prep' | 'loading' | 'departure' | 'arrival' | 'setup' | 'serving' | 'teardown' | 'return' | 'custom'
+
+/** Plan 851: one step of an event's day schedule (`time` is 24-hour `HH:MM`; a custom step has a `label`). */
+export interface EventTimelineStep {
+  _id: string
+  key: EventTimelineKey
+  label?: string
+  time: string
+  note?: string
+}
+
 export interface MenuEvent {
   _id: string
   name: string
   eventType: string
   eventDate?: string
+  timeline?: EventTimelineStep[]
   startTime?: string
   serveTime?: string
   servingType: ServingType
@@ -249,6 +274,8 @@ export interface MenuEvent {
   extraCosts?: { amount: number; note?: string }
   /** Plan 830 (money: owner only): staff by role */
   labour?: LabourLine[]
+  /** Plan 852 (money: owner only): who works the event */
+  crew?: CrewMember[]
   targetsOverride?: { profitTargetPct?: number; safetyMarginPct?: number }
   /** Plan 445: derived on every save */
   pricing?: MenuPricingCache
