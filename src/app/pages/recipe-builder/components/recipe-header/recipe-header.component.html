@@ -26,6 +26,9 @@
       >
         {{ yield.currentRecipeTypeDisplay_() | translatePipe }}
       </button>
+      @if (sourceFileId_(); as fileId) {
+        <app-source-file-button [fileId]="fileId" />
+      }
 
       <div class="recipe-name-wrap">
         <input

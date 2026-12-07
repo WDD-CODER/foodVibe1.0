@@ -3,7 +3,7 @@
 // Plan 885: POST keeps the file something was made from. A money file (price list, sales, ...) needs `editMoney` both
 // to store and to open; a photo of a product or a recipe is any member's. The business always comes from the token.
 // POST /api/v1/files { purpose, name, mimeType, base64 } -> { fileId } | { fileId: null, reason } (200: never blocks)
-// GET  /api/v1/files/:id/access -> { openable } (so a screen can leave out a button the viewer may not use)
+// GET  /api/v1/files/:id/access -> { openable, name? } (so a screen can leave out a button the viewer may not use)
 // Logs hold the purpose, the byte count and the file type only: never the file name or content.
 const { Router } = require('express');
 const mongoose = require('mongoose');
@@ -57,7 +57,7 @@ router.get('/:id/access', verifyToken, async (req, res) => {
   try {
     const file = await findOwn(req);
     const openable = !!file && (!isMoneyFile(file) || can(req.user, 'editMoney', { type: 'products' }).ok);
-    res.json({ openable });
+    res.json({ openable, ...(openable && file.name && { name: file.name }) });
   } catch (err) {
     req.log.error({ err, event: 'files.access_failed' });
     res.status(500).json({ error: 'Server error' });

@@ -130,8 +130,13 @@ export class ProductImportService {
     )
   }
 
-  async apply(supplierId: string | null, rows: ApplyRow[], invoice?: ApplyInvoice): Promise<ApplyResult> {
-    const body = invoice ? { supplierId, rows, invoice } : { supplierId, rows }
+  async apply(
+    supplierId: string | null,
+    rows: ApplyRow[],
+    invoice?: ApplyInvoice,
+    sourceFileId?: string
+  ): Promise<ApplyResult> {
+    const body = { supplierId, rows, ...(invoice && { invoice }), ...(sourceFileId && { sourceFileId }) }
     const result = await firstValueFrom(
       this.http_.post<ApplyResult>(`${environment.authApiUrl}${API.productImport('apply')}`, body)
     )

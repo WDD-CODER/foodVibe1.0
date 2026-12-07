@@ -38,6 +38,7 @@ import { RatingStarsComponent } from 'src/app/shared/rating-stars/rating-stars.c
 import { PartialCostBadgeComponent } from 'src/app/shared/partial-cost-badge/partial-cost-badge.component'
 import { RecipeCostService } from '@services/recipe-cost.service'
 import type { Product } from '@models/product.model'
+import { SourceFileButtonComponent } from 'src/app/shared/source-file-button/source-file-button.component'
 import type { Ingredient } from '@models/ingredient.model'
 
 /**
@@ -73,7 +74,8 @@ const IMAGE_PLACEHOLDER_SVG =
     ScrollIndicatorsDirective,
     RatingStarsComponent,
     PartialCostBadgeComponent,
-    RouterLink
+    RouterLink,
+    SourceFileButtonComponent
   ],
   templateUrl: './recipe-header.component.html',
   styleUrl: './recipe-header.component.scss',
@@ -131,6 +133,14 @@ export class RecipeHeaderComponent {
 
   /** The recipe being edited: its saved id, or a stand-in while it is new. */
   protected readonly ownerRecipeId_ = (): string => this.route?.snapshot?.paramMap?.get('id') || 'form'
+
+  /** Plan 885: the file the saved recipe was made from (none while it is new). */
+  protected readonly sourceFileId_ = computed(() => {
+    const id = this.route?.snapshot?.paramMap?.get('id')
+    if (!id) return null
+    const saved = this.kitchenStateService.recipes_().find((r) => r._id === id)
+    return (saved as { sourceFileId?: string } | undefined)?.sourceFileId ?? null
+  })
 
   /** What keeps the header cost from being final: unpriced, unlinked and deleted ingredients, through preps. */
   protected readonly missing_ = computed(() => {

@@ -180,18 +180,18 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`. Print one lin
 
 ## Atomic Sub-tasks
 
-- [ ] 885-1: Keep any uploaded file in the private store, not only invoices and recordings — a new file kind `source` with purpose and name; tabular files stored as raw files — shared/schemas/entities/stored-file.schema.ts, server/services/file-store.js, server/services/cloudinary-requests.js
-- [ ] 885-2: Let the app send a file to be kept, and open it only for those who may see what it made — `POST /api/v1/files` and the purpose check on the open link — server/routes/files.js, server/test/files-route.test.js, server/test/file-store.test.js
-- [ ] 885-3: Give every kind of thing that can come from a file one link field — `sourceFileId` on product, recipe, supplier, client, sales day and stock count, plus the shared link check — shared/schemas/entities/*.schema.ts, server/services/file-store.js
-- [ ] 885-4: Link the price-list, supplier and client file to what it created — `apply` and the customer-import routes stamp created items — server/routes/product-import.js, server/routes/customer-import.js
-- [ ] 885-5: Link the sales file to the days it filled — server/routes/sales-days.js, dish-sales-day.service.ts
-- [ ] 885-6: Link a spoken stock count to its recording — the server reads the file of the count's drafts — server/routes/stock.js
-- [ ] 885-7: Add one small button that opens a kept file, and one service that sends and opens files — src/app/shared/source-file-button/**, src/app/core/services/source-file.service.ts (new), move `openFile` out of `invoice-data.service.ts`, `invoices-list` uses it
-- [ ] 885-8: Keep the file when the owner imports a price list, suppliers, clients or sales — upload right before saving, send its id, show the button on the result — src/app/pages/inventory/components/file-import/**, src/app/pages/restaurant-menu/dish-sales/import/**, customer-import and product-import client services
+- [x] 885-1: Keep any uploaded file in the private store, not only invoices and recordings — a new file kind `source` with purpose and name; tabular files stored as raw files — shared/schemas/entities/stored-file.schema.ts, server/services/file-store.js, server/services/cloudinary-requests.js
+- [x] 885-2: Let the app send a file to be kept, and open it only for those who may see what it made — `POST /api/v1/files` and the purpose check on the open link — server/routes/files.js, server/test/files-route.test.js, server/test/file-store.test.js
+- [x] 885-3: Give every kind of thing that can come from a file one link field — `sourceFileId` on product, recipe, supplier, client, sales day and stock count, plus the shared link check — shared/schemas/entities/*.schema.ts, server/services/file-store.js
+- [x] 885-4: Link the price-list, supplier and client file to what it created — `apply` and the customer-import routes stamp created items — server/routes/product-import.js, server/routes/customer-import.js
+- [x] 885-5: Link the sales file to the days it filled — server/routes/sales-days.js, dish-sales-day.service.ts
+- [x] 885-6: Link a spoken stock count to its recording — the server reads the file of the count's drafts — server/routes/stock.js
+- [x] 885-7: Add one small button that opens a kept file, and one service that sends and opens files — src/app/shared/source-file-button/**, src/app/core/services/source-file.service.ts (new), move `openFile` out of `invoice-data.service.ts`, `invoices-list` uses it
+- [x] 885-8: Keep the file when the owner imports a price list, suppliers, clients or sales — upload right before saving, send its id, show the button on the result — src/app/pages/inventory/components/file-import/**, src/app/pages/restaurant-menu/dish-sales/import/**, customer-import and product-import client services
 - [ ] 885-9: Keep the photo when a product or a recipe is made from a picture — upload on save, set `sourceFileId` — src/app/shared/ai-product-modal/**, src/app/shared/ai-recipe-modal/**
 - [ ] 885-10: Show «קובץ המקור» on the product, supplier, client, recipe, sales month and past stock count — src/app/pages/inventory/components/product-form/**, supplier-form, client-profile, recipe-header, dish-sales.page.*, stock-count/**
-- [ ] 885-11: Seed two items with a source file so the pre-check can test the button — a demo product and a demo sales month — server/scripts/lib/demo-pilot-data.js, server/test/seed-pilot-demo.test.js, server/test/seed-qa-business.test.js
-- [ ] 885-12: Add the words, the registry lines and one browser check — public/assets/data/dictionary.json, docs/brain/component-families.md (file-store family: the button and the service), docs/brain/inventory.md, breadcrumbs, e2e/ui/885-1.spec.ts
+- [x] 885-11: Seed two items with a source file so the pre-check can test the button — a demo product and a demo sales month — server/scripts/lib/demo-pilot-data.js, server/test/seed-pilot-demo.test.js, server/test/seed-qa-business.test.js
+- [x] 885-12: Add the words, the registry lines and one browser check — public/assets/data/dictionary.json, docs/brain/component-families.md (file-store family: the button and the service), docs/brain/inventory.md, breadcrumbs, e2e/ui/885-1.spec.ts
 
 ## Technical Considerations
 
@@ -222,3 +222,12 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`. Print one lin
 - decision: only items an import CREATES carry the link; an updated item keeps its own.
 - decision: money files (price list, suppliers, clients, sales) open only for `editMoney` (owner, consultant); staff never see the button on them.
 - decision: the menu design reference picture stays unstored (privacy decision in the schema); offered as an `approved:` follow-up.
+- 2026-12-07 build: Step 0 - drift is `chore(plans)` / ledger / merge commits plus `35caf595` (821 style fix) and `47ae819b` (826 list loader): ok, no conflict.
+- 2026-12-07 evidence: `pnpm run build` -> exit 0; `pnpm run test:ci` -> exit 0, TOTAL: 4919 SUCCESS; server vitest of the 9 touched files -> 96 passed.
+- 2026-12-07 STOPPED (ESCALATE, scope): 885-9 and the product half of 885-10 need files outside the scope. `product-data.service.ts` `normalizeProduct` drops `sourceFileId`, so the product form button never shows; the AI product save is in `inventory-product-list.component.ts`; the AI recipe photo must travel through `ai-recipe-draft.service.ts` -> `recipe-ai-flow.service.ts` -> `recipe-builder.page.ts`; `generic.js` push-to-master copies `sourceFileId` onto the shared master item; the four models need the field (casts stand in today).
+- behaviour: a retry of a stopped file import or sales import reuses the already kept copy - reverse: upload again on every press of save.
+- behaviour: a price list's file is also linked to the suppliers that list creates - reverse: drop 'prices' from the suppliers route's purposes.
+- behaviour: added `GET /api/v1/files/:id/access` ({ openable, name }) so the button knows if staff may see a product's file and can name it in the tooltip - reverse: remove the route and hide the button from staff everywhere.
+- behaviour: `invoice-text` files are treated as money files, like invoices - reverse: take it out of MONEY_SOURCE_PURPOSES.
+- behaviour: in past stock counts, a final count that has a recording is not dimmed; the "final" reason sits on its status chip, because a blocked row swallows the button's press - reverse: remove the button from that list.
+- The seeded demo product is «עגבנייה» (the plan wrote «עגבניות»); the browser check has no staff login, so the staff half of the [ui] item is covered by the component spec and the server test only.

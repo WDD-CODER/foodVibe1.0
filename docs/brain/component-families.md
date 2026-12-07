@@ -788,9 +788,12 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 ### file-store — private files (audio, PDF, pictures)
 
 - Status: stable — plan 619
-- Use: `server/services/file-store.js` — `isFileStoreConfigured`, `putPrivateFile`, `keepStoredFile`, `signedFileUrl`,
-  `deleteStoredFile`, `readUploadedFile`, `setFileStoreForTests`, `createMemoryFileStore`.
-- When: a server path stores, reads, links or deletes a private uploaded file.
+- Use: `server/services/file-store.js` — `isFileStoreConfigured`, `putPrivateFile`, `linkSourceFile`, `keepStoredFile`,
+  `signedFileUrl`, `deleteStoredFile`, `readUploadedFile`, `setFileStoreForTests`, `createMemoryFileStore`.
+  Plan 885, on screen: `app-source-file-button` (`src/app/shared/source-file-button/`, inputs `fileId`, `name`, `money`)
+  and `SourceFileService` (`upload`, `open`, `info`).
+- When: a server path stores, reads, links or deletes a private uploaded file, or a screen keeps the file something was
+  made from or opens it again. Never a second upload route or viewer.
 - Known copies: none.
 
 ### floor-map — the drawing of the room
