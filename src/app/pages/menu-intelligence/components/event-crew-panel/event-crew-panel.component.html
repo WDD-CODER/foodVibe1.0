@@ -34,7 +34,7 @@
     }
 
     @if (crew_().length === 0) {
-      <p class="crew-empty">{{ 'crew_empty' | translatePipe }}</p>
+      <app-empty-state [compact]="true" messageKey="crew_empty" icon="users" />
     }
 
     @for (member of crew_(); track member.id; let i = $index) {
@@ -48,7 +48,7 @@
           [attr.aria-label]="'crew_name' | translatePipe"
           [placeholder]="'crew_name' | translatePipe"
           [value]="member.name"
-          [disabled]="!canEdit_()"
+          [appDisabledWhy]="canEdit_() ? null : ('money_locked_hint' | translatePipe)"
           [attr.data-testid]="'crew-name-' + i"
           (input)="setName_(member.id, inputValue_($event))"
         />
@@ -70,7 +70,7 @@
           [attr.aria-label]="'crew_phone' | translatePipe"
           [placeholder]="'crew_phone' | translatePipe"
           [value]="member.phone ?? ''"
-          [disabled]="!canEdit_()"
+          [appDisabledWhy]="canEdit_() ? null : ('money_locked_hint' | translatePipe)"
           [attr.data-testid]="'crew-phone-' + i"
           (input)="setPhone_(member.id, inputValue_($event))"
         />
@@ -89,7 +89,7 @@
           [attr.aria-label]="'crew_note' | translatePipe"
           [placeholder]="'crew_note' | translatePipe"
           [value]="member.note ?? ''"
-          [disabled]="!canEdit_()"
+          [appDisabledWhy]="canEdit_() ? null : ('money_locked_hint' | translatePipe)"
           (input)="setNote_(member.id, inputValue_($event))"
         />
         <span class="crew-actions">
@@ -109,7 +109,7 @@
             class="c-icon-btn"
             [attr.aria-label]="'crew_remove' | translatePipe"
             [appTooltip]="'crew_remove' | translatePipe"
-            [disabled]="!canEdit_()"
+            [appDisabledWhy]="canEdit_() ? null : ('money_locked_hint' | translatePipe)"
             [attr.data-testid]="'crew-remove-' + i"
             (click)="remove_(member.id)"
           >

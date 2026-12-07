@@ -18,6 +18,7 @@ import { CustomSelectComponent } from 'src/app/shared/custom-select/custom-selec
 import { TimeFieldComponent } from 'src/app/shared/time-field/time-field.component'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
+import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import type { MoneyForm } from '../../menu-money-form.util'
 
 const MAX_CREW = 60
@@ -43,7 +44,8 @@ interface RoleLine extends CrewRoleCount {
     CustomSelectComponent,
     TimeFieldComponent,
     DisabledWhyDirective,
-    TooltipDirective
+    TooltipDirective,
+    EmptyStateComponent
   ],
   templateUrl: './event-crew-panel.component.html',
   styleUrl: './event-crew-panel.component.scss',
