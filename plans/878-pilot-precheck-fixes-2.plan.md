@@ -32,7 +32,7 @@ Done when:
 
 ## Execution Mode
 - Parallel: yes with server-only plans.
-- Concurrent plans: none (its own run `pilot-fix2`, cut from the `orch/pilot-w3` tip once wave 3b ends).
+- Concurrent plans: 879, 880 (same run pilot-fix2). none (its own run `pilot-fix2`, cut from the `orch/pilot-w3` tip once wave 3b ends).
 - Isolated DB: no.
 
 ## Read-Write Scope

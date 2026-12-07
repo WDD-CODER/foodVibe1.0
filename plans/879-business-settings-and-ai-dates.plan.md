@@ -30,7 +30,7 @@ Done when:
 
 ## Execution Mode
 - Parallel: yes with plans that do not touch `server/routes/ai.js` or the settings tab.
-- Concurrent plans: none known.
+- Concurrent plans: 878, 880 (same run pilot-fix2). none known.
 - Isolated DB: no.
 
 ## Read-Write Scope

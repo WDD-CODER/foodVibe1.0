@@ -34,7 +34,7 @@ Done when:
 
 ## Execution Mode
 - Parallel: yes with server-only plans.
-- Concurrent plans: none known; plan 874 later moves breakpoint values only, so this plan uses the named variables.
+- Concurrent plans: 878, 879 (same run pilot-fix2). none known; plan 874 later moves breakpoint values only, so this plan uses the named variables.
 - Isolated DB: no.
 
 ## Read-Write Scope

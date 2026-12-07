@@ -35,7 +35,7 @@ Done when:
 
 ## Execution Mode
 - Parallel: no — touches the menu-import page, the recipe builder's return, one new collection and the AI menu route.
-- Concurrent plans: none known.
+- Concurrent plans: 881, 885 (same run pilot-fix2). none known.
 - Isolated DB: no.
 
 ## Read-Write Scope

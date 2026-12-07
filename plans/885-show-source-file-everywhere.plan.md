@@ -48,7 +48,7 @@ Done when:
 
 ## Execution Mode
 - Parallel: no — it lands first; plans 881 and 882 wait for it.
-- Concurrent plans: none (881 and 882 start after this merges).
+- Concurrent plans: 879, 880 (same run pilot-fix2). none (881 and 882 start after this merges).
 - Isolated DB: no.
 
 ## Read-Write Scope

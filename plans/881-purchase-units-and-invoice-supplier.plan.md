@@ -35,7 +35,7 @@ Done when:
 
 ## Execution Mode
 - Parallel: no — one run, sub-tasks in order (the model first).
-- Concurrent plans: none.
+- Concurrent plans: 878, 882 (same run pilot-fix2). none.
 - Isolated DB: no.
 
 ## Read-Write Scope
