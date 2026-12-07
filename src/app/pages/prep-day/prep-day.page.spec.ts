@@ -204,6 +204,15 @@ describe('PrepDayPage', () => {
     expect(el().querySelector('a[href="/menu-intelligence/e1"]')).toBeTruthy()
   })
 
+  it('shows no "event changed" note until the event is later than the saved sheet', async () => {
+    events.set([{ _id: 'e1', updatedAt: 100 } as MenuEvent])
+    await open()
+    const saved = sheets()[0].eventUpdatedAt
+    events.set([{ _id: 'e1', updatedAt: saved } as MenuEvent])
+    harness.detectChanges()
+    expect(el().querySelector('[data-testid="pd-event-changed"]')).toBeNull()
+  })
+
   it('shows the empty state when the period has no sheet', async () => {
     sheets.set([])
     await open()

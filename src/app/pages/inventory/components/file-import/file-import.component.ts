@@ -22,6 +22,7 @@ import { warnBeforeUnload } from '@utils/leave-warning.util'
 import {
   BATCH_SIZE,
   CleanBase,
+  classifyProductRow,
   cleanClientRows,
   cleanProductRows,
   CleanProduct,
@@ -164,6 +165,7 @@ export class FileImportComponent {
     const productsByName = new Map(this.kitchenState_.products_().map((p) => [normalizeName(p.nameHebrew), p]))
     return this.cleaned_().map((row) => {
       let status: FileRowStatus = row.reasons.length ? 'problem' : 'new'
+      let reasons: RowReason[] = row.reasons
       let newSupplier = false
       let cells: string[] = [row.name]
       if (kind === 'products') {
@@ -174,10 +176,10 @@ export class FileImportComponent {
           : this.supplierId_() || null
         newSupplier = this.hasSupplierColumn_() && supplierName !== '' && supplierId === null
         const match = productsByName.get(normalizeName(p.name))
-        if (!row.reasons.length && match) {
-          const current = match.sources?.find((s) => s.supplierId === (supplierId ?? ''))
-          status = p.price === null || (current && current.price === p.price) ? 'same' : 'update'
-        }
+        // The save uses this same classification (plan 877), so the result line equals the preview counts.
+        const verdict = classifyProductRow(p, match, supplierId)
+        status = verdict.status
+        reasons = verdict.reasons
         cells = [p.name, p.baseUnit, p.price === null ? '' : String(p.price), p.supplierName]
       } else if (kind === 'suppliers') {
         const s = row as unknown as { phone: string; taxId: string }
@@ -187,7 +189,7 @@ export class FileImportComponent {
         const c = row as unknown as { phone: string; email: string }
         cells = [row.name, c.phone, c.email]
       }
-      return { base: row, status, cells, reasons: row.reasons, newSupplier }
+      return { base: row, status, cells, reasons, newSupplier }
     })
   })
 
@@ -216,7 +218,10 @@ export class FileImportComponent {
     return [...names.values()]
   })
 
-  private readonly sendable_ = computed(() => this.preview_().filter((r) => isSendable(r.base)))
+  /** Products: only rows with no problem are saved (a row that needs review waits until the file is fixed). */
+  private readonly sendable_ = computed(() =>
+    this.preview_().filter((r) => (this.kind_() === 'products' ? r.status !== 'problem' : isSendable(r.base)))
+  )
 
   /** Why the save button is off (a dictionary key), or null when it works. */
   protected readonly saveWhy_ = computed<string | null>(() => {
@@ -331,9 +336,13 @@ export class FileImportComponent {
     const total = { created: 0, updated: 0, skipped: 0 }
     let saved = 0
     try {
+      const heldBack = this.preview_().filter((r) => r.status === 'problem').length
       const rows = this.sendable_().map((r) => r.base)
-      if (this.kind_() === 'products') saved = await this.saveProducts_(rows as CleanProduct[], total)
-      else if (this.kind_() === 'suppliers') saved = await this.saveSuppliers_(rows, total)
+      if (this.kind_() === 'products') {
+        saved = await this.saveProducts_(rows as CleanProduct[], total)
+        // Rows held back for review are skipped, as the preview counted them.
+        total.skipped += heldBack
+      } else if (this.kind_() === 'suppliers') saved = await this.saveSuppliers_(rows, total)
       else saved = await this.saveClients_(rows, total)
       this.summary_.set(total)
     } catch (err) {

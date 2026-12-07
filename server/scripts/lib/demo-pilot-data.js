@@ -97,8 +97,10 @@ function buildPilotDemo({ now, ownerId, businessId, prefix, suppliers, products,
     ['inv_4', 'veg', `${lastMonth}-26`, '513000001', 'A-1077', false, [line('eggplant', 18, 7.3, 'updated'), line('lemon', 10, 8, 'same_price')]],
     ['inv_5', 'meat', `${thisMonth}-01`, '513000002', 'B-2301', true, [line('chickenThigh', 20, 24, 'same_price'), line('lamb', 6, 78, 'same_price')]],
     ['inv_6', 'dry', `${thisMonth}-02`, '513000003', 'C-0098', false, [line('couscous', 15, 10, 'same_price'), line('sugar', 25, 5.4, 'updated')]],
+    // Plan 877: VAT stated as "not included" (false, not absent) from a supplier with no tax id — the 2-row export case.
+    ['inv_7', 'dry', `${lastMonth}-28`, null, 'C-0071', false, [line('rice', 10, 11.4, 'same_price'), line('sugar', 10, 5.4, 'same_price')], true],
   ];
-  const invoices = invoiceSpecs.map(([key, supKey, date, taxId, number, vatIncluded, lines], i) => {
+  const invoices = invoiceSpecs.map(([key, supKey, date, taxId, number, vatIncluded, lines, vatStated], i) => {
     const s = sup(supKey);
     const invoice = {
       _id: id(key), ...stamp, createdAt: atNoon(date), updatedAt: atNoon(date), supplierId: s._id, supplierName: s.nameHebrew,
@@ -107,7 +109,7 @@ function buildPilotDemo({ now, ownerId, businessId, prefix, suppliers, products,
     if (taxId) { invoice.supplierTaxId = taxId; invoice.supplierKey = `tax:${taxId}`; } else invoice.supplierKey = `name:${s.nameHebrew}`;
     if (number) invoice.invoiceNumber = number;
     invoice.invoiceDate = date;
-    if (vatIncluded) invoice.vatIncluded = true;
+    if (vatIncluded || vatStated) invoice.vatIncluded = vatIncluded;
     return invoice;
   });
   const invoiceNet = n => round2(invoices[n].lines.reduce((sum, l) => sum + l.lineTotal, 0));
@@ -202,9 +204,9 @@ function buildPilotDemo({ now, ownerId, businessId, prefix, suppliers, products,
 
   // ---- equipment, and the equipment the dishes ask for
   const equipmentSpecs = [
-    ['eq_chafing', 'מחמם בופה (שאפינג)', 'heat_source', 2, { perGuests: 50, minQuantity: 1 }],
+    ['eq_chafing', 'מחמם בופה (שאפינג)', 'heat_source', 2, { perGuests: 50, minQuantity: 0 }],
     ['eq_hotbox', 'קופסת חימום', 'container', 3, undefined],
-    ['eq_tongs', 'צבתות הגשה', 'tool', 12, { perGuests: 20, minQuantity: 4 }],
+    ['eq_tongs', 'צבתות הגשה', 'tool', 12, { perGuests: 20, minQuantity: 0 }],
     ['eq_gastro', 'מגש גסטרונום', 'container', 14, undefined],
   ];
   const equipment = equipmentSpecs.map(([key, nameHebrew, category, ownedQuantity, scalingRule]) => ({
@@ -236,7 +238,12 @@ function buildPilotDemo({ now, ownerId, businessId, prefix, suppliers, products,
   });
   const withPrep = todayEvent('evt_today_prep', 'דמו — אירוע היום עם הכנות', corporate.sections.map((s, n) => ({ ...s, _id: id(`evt_today_prep_s${n + 1}`) })));
   const withoutPrep = todayEvent('evt_today_empty', 'דמו — אירוע היום בלי הכנות', [{ _id: id('evt_today_empty_s1'), name: 'פתיחה', sortOrder: 0, items: [] }]);
-  const menuEvents = [withPrep, withoutPrep];
+  // Plan 877: no dishes, no guests, and the equipment rules start at 0, so nothing reaches it (card ㉛: the empty loading list).
+  const noEquipment = {
+    ...todayEvent('evt_today_no_equipment', 'דמו — אירוע בלי ציוד', [{ _id: id('evt_today_no_equipment_s1'), name: 'פתיחה', sortOrder: 0, items: [] }]),
+    guestCount: 0,
+  };
+  const menuEvents = [withPrep, withoutPrep, noEquipment];
 
   // ---- stock count: two products counted, one never counted
   const stockCounts = [{

@@ -68,11 +68,14 @@ describe('pilot demo data', () => {
 
   it('has the shapes the cards need', () => {
     const data = Object.fromEntries(buildPlan({ now: NOW }).plan)
-    assert.equal(data.invoices.length, 6)
-    assert.equal(data.invoices.filter(i => i.invoiceDate.startsWith('2026-11')).length, 4)
+    assert.equal(data.invoices.length, 7)
+    assert.equal(data.invoices.filter(i => i.invoiceDate.startsWith('2026-11')).length, 5)
     assert.equal(data.invoices.filter(i => i.invoiceDate.startsWith('2026-12')).length, 2)
     assert.ok(data.invoices.some(i => i.vatIncluded === true))
     assert.ok(data.invoices.some(i => i.supplierTaxId === undefined))
+    assert.ok(data.invoices.some(i => i.vatIncluded === false && i.supplierTaxId === undefined))
+    assert.ok(data.menuEvents.some(e => e.name === 'דמו — אירוע בלי ציוד' && e.guestCount === 0 && e.sections.every(s => s.items.length === 0)))
+    assert.ok(data.equipment.every(e => !e.scalingRule || e.scalingRule.minQuantity === 0))
     assert.ok(data.invoices.some(i => i.lines.some(l => l.result === 'unit_mismatch')))
     assert.deepEqual(data.monthPlans.map(m => [m.month, m.status]), [['2026-11', 'open'], ['2026-10', 'closed']])
     assert.deepEqual(data.menuDishes.map(d => d.costSource), ['recipe', 'recipe', 'recipe', 'product', 'typed', 'units'])
