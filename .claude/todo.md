@@ -893,3 +893,14 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] 877-4: Let a product's edit page open from its own address — src/app/app.routes.ts, src/app/pages/inventory/**
 - [ ] 877-5: Add the missing demo cases — an event with no equipment and an invoice without VAT — server/scripts/lib/demo-pilot-data.js
 - [ ] 877-6: Make the equipment-return UI test click the right save button — e2e/ui/853-1.spec.ts
+
+- [ ] 878-1: Let the owner add people to an event's crew again — one tooltip per control — src/app/pages/menu-intelligence/components/event-crew-panel/**
+- [ ] 878-2: Show a readable error with retry when an event cannot load — src/app/pages/menu-intelligence/**
+- [ ] 878-3: Make the order-by date come from the delivery the card shows — src/app/core/utils/supplier-schedule.util.ts
+- [ ] 878-4: Say what was sent and what is needed now on a changed unit line, with rounded amounts — production unit page
+- [ ] 878-5: Mark stock that was counted more than a week ago on the order sheet — supplier orders sheet
+- [ ] 878-6: Explain the agreed price on the price-gap strip with a tooltip — price-gap strip
+- [ ] 878-7: Make the daily prep sheet easy to tick on a phone — src/app/pages/daily-prep/**
+- [ ] 878-8: Keep the prep sheets list readable without signal — prep-sheets page and service
+- [ ] 878-9: Make every row of the downloaded price list re-import as unchanged — src/app/core/utils/import-file.util.ts
+- [ ] 878-10: Show the portion-factor explanation on keyboard focus too — sales import page
