@@ -67,6 +67,8 @@ e2e/ui/854-1.spec.ts
 src/app/core/engine/plan-snapshot.spec.ts
 src/app/core/utils/prep-sheet-groups.util.spec.ts
 docs/workflow-kit/manifest.json
+src/app/core/engine/merged-plan.ts
+src/app/pages/production-units/production-units.page.ts
 ```
 
 ## Read Scope
