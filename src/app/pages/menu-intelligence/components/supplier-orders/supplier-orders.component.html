@@ -13,6 +13,28 @@
       <lucide-icon name="shopping-cart" [size]="16"></lucide-icon>
       {{ 'shopping_trip' | translatePipe }}
     </button>
+    @if (stockState_() === 'failed') {
+      <span
+        class="c-chip c-chip--tag c-chip--sm"
+        tabindex="0"
+        data-testid="stock-failed"
+        [appTooltip]="'stock_offset_failed' | translatePipe"
+      >
+        <lucide-icon name="help-circle" [size]="14"></lucide-icon>
+      </span>
+    }
+    @if (hasStockLines_()) {
+      <button
+        type="button"
+        class="c-btn-ghost c-btn-ghost--sm"
+        data-testid="stock-switch"
+        [appDisabledWhy]="stockState_() === 'loading' ? ('stock_offset_loading' | translatePipe) : null"
+        (click)="toggleStock()"
+      >
+        <lucide-icon name="package" [size]="16"></lucide-icon>
+        {{ (useStock_() ? 'stock_offset_on' : 'stock_offset_off') | translatePipe }}
+      </button>
+    }
     @if (orders_().cards.length > 0) {
       <button type="button" class="c-btn-ghost c-btn-ghost--sm" (click)="copyAll()">
         <lucide-icon name="copy" [size]="16"></lucide-icon>
@@ -123,7 +145,8 @@
           <ul class="so-lines">
             @for (line of card.lines; track $index) {
               @let v = view(line);
-              <li class="so-line">
+              @let stock = stockOf(i, $index);
+              <li class="so-line" [class.so-line--covered]="stock?.covered" [attr.data-product-id]="line.productId">
                 <bdi class="so-line-name">{{ v.name }}</bdi>
                 <span class="so-line-qty"
                   >{{ v.qty }} {{ v.unit }}
@@ -144,6 +167,38 @@
                     />
                   }
                 </span>
+                @if (stock; as st) {
+                  <span class="so-line-hint so-stock">
+                    @if (useStock_() && !isIgnored(line)) {
+                      <span class="so-stock-line" dir="ltr">{{ stockLineText(st, line) }}</span>
+                      @if (st.covered) {
+                        <span class="c-chip c-chip--tag c-chip--sm" data-testid="stock-covered">{{
+                          'stock_offset_covered' | translatePipe
+                        }}</span>
+                      }
+                      @if (st.stale) {
+                        <span
+                          class="c-chip c-chip--tag c-chip--sm c-chip--amber"
+                          tabindex="0"
+                          data-testid="stock-stale"
+                          [appTooltip]="staleText(st)"
+                        >
+                          <lucide-icon name="clock" [size]="14"></lucide-icon>
+                        </span>
+                      }
+                    }
+                    @if (useStock_()) {
+                      <button
+                        type="button"
+                        class="c-chip c-chip--tap"
+                        data-testid="stock-ignore"
+                        (click)="toggleIgnore(line)"
+                      >
+                        {{ (isIgnored(line) ? 'stock_offset_use' : 'stock_offset_ignore') | translatePipe }}
+                      </button>
+                    }
+                  </span>
+                }
                 @if (line.movedFrom) {
                   <span class="so-line-hint">
                     {{ movedFromText(line) }}
@@ -191,20 +246,28 @@
             <p class="so-saving">{{ canSaveText(savings_()[i].total) }}</p>
           }
           <div class="so-actions">
-            <button type="button" class="c-btn-ghost c-btn-ghost--sm" (click)="copyCard(card)">
-              <lucide-icon name="copy" [size]="16"></lucide-icon>
-              {{ 'supplier_orders_copy' | translatePipe }}
-            </button>
-            @if (card.supplierId) {
-              <button
-                type="button"
-                class="c-btn-ghost c-btn-ghost--sm so-order-save"
-                [appDisabledWhy]="saveOrderWhy()"
-                [attr.aria-busy]="isSaving_()"
-                (click)="saveAsOrder(card)"
-              >
-                {{ 'purchase_order_save' | translatePipe }}
+            @if (cardCovered_()[i]) {
+              <span class="c-chip c-chip--tag c-chip--sm" data-testid="stock-covered-card">{{
+                'stock_offset_covered' | translatePipe
+              }}</span>
+            } @else {
+              <button type="button" class="c-btn-ghost c-btn-ghost--sm" (click)="copyCard(card)">
+                <lucide-icon name="copy" [size]="16"></lucide-icon>
+                {{ 'supplier_orders_copy' | translatePipe }}
               </button>
+            }
+            @if (card.supplierId) {
+              @if (!cardCovered_()[i]) {
+                <button
+                  type="button"
+                  class="c-btn-ghost c-btn-ghost--sm so-order-save"
+                  [appDisabledWhy]="saveOrderWhy()"
+                  [attr.aria-busy]="isSaving_()"
+                  (click)="saveAsOrder(card)"
+                >
+                  {{ 'purchase_order_save' | translatePipe }}
+                </button>
+              }
               @if (cardOrders_()[i].receiving; as receivable) {
                 @if (canReceive(receivable)) {
                   <button
@@ -217,7 +280,7 @@
                   </button>
                 }
               }
-              @if (cardOrders_()[i].order?.status === 'draft') {
+              @if (cardOrders_()[i].order?.status === 'draft' && !cardCovered_()[i]) {
                 <button
                   type="button"
                   class="c-btn-ghost c-btn-ghost--sm so-order-mark-sent"
@@ -227,7 +290,7 @@
                   {{ 'purchase_order_mark_sent' | translatePipe }}
                 </button>
               }
-              @if (emailOf(card)) {
+              @if (emailOf(card) && !cardCovered_()[i]) {
                 <button
                   type="button"
                   class="c-btn-ghost c-btn-ghost--sm so-order-email"
@@ -244,7 +307,9 @@
                   }}
                 </button>
               }
-              @if (cardOrders_()[i].changes.length > 0) {
+              @if (cardCovered_()[i]) {
+                <!-- Plan 854: nothing left to order: no send button. -->
+              } @else if (cardOrders_()[i].changes.length > 0) {
                 <button
                   type="button"
                   class="c-btn-primary so-order-update"

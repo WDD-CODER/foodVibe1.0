@@ -4472,6 +4472,15 @@
     "supplier_terms_below_min": "מתחת למינימום הזמנה ({min}) — חסרים {gap} להשלמה",
     "supplier_terms_min_unknown": "מינימום הזמנה {min} — אי אפשר לבדוק, חסר מחיר בחלק מהשורות",
     "supplier_terms_summary_next": "ההזמנה הקרובה לשליחה: {supplier} עד {when}",
-    "supplier_terms_summary_late": "{n} ספקים — כבר מאוחר להזמין לאירוע בזמן"
+    "supplier_terms_summary_late": "{n} ספקים — כבר מאוחר להזמין לאירוע בזמן",
+    "stock_offset_line": "צריך {need} · במלאי {have} · להזמין {order}",
+    "stock_offset_covered": "מכוסה מהמלאי",
+    "stock_offset_ignore": "בלי קיזוז מלאי",
+    "stock_offset_use": "קזז מלאי",
+    "stock_offset_on": "קיזוז מלאי: פעיל",
+    "stock_offset_off": "קיזוז מלאי: כבוי",
+    "stock_offset_stale": "הספירה מלפני {days} ימים — ייתכן שהמלאי השתנה",
+    "stock_offset_failed": "המלאי לא נטען — ההזמנה לפי הצורך המלא",
+    "stock_offset_loading": "המלאי עדיין נטען"
   }
 }

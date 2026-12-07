@@ -26,6 +26,9 @@ import type { EntityLoadState } from '@services/base-entity-data.service'
 import type { NewPurchaseOrder, PurchaseOrder } from '@models/purchase-order.model'
 import { orderLinesFromCard, sentLinesOf } from 'src/app/core/utils/purchase-orders.util'
 import type { SupplierOrderCard } from 'src/app/core/utils/supplier-orders.util'
+import { StockCountService } from 'src/app/pages/inventory/services/stock-count.service'
+import { LoggingService } from '@services/logging.service'
+import type { OnHandRow } from '@schemas/stock/stock-count-input.schema'
 import { SupplierOrdersComponent } from './supplier-orders.component'
 
 const RLM = '\u200F'
@@ -46,7 +49,8 @@ const TEXTS: Record<string, string> = {
   supplier_terms_below_min: 'מתחת למינימום הזמנה ({min}) — חסרים {gap} להשלמה',
   supplier_terms_min_unknown: 'מינימום הזמנה {min} — אי אפשר לבדוק',
   supplier_terms_summary_next: 'ההזמנה הקרובה לשליחה: {supplier} עד {when}',
-  supplier_terms_summary_late: '{n} ספקים — כבר מאוחר'
+  supplier_terms_summary_late: '{n} ספקים — כבר מאוחר',
+  stock_offset_line: 'need {need} · have {have} · order {order}'
 }
 
 describe('SupplierOrdersComponent', () => {
@@ -67,6 +71,8 @@ describe('SupplierOrdersComponent', () => {
   let updateOrder: jasmine.Spy
   let emailOrder: jasmine.Spy
   let clock = 10
+  let loadOnHand: jasmine.Spy
+  let logWarn: jasmine.Spy
   const sharePrev = Object.getOwnPropertyDescriptor(Navigator.prototype, 'share')
 
   const veg = (): Supplier => suppliers[1]
@@ -116,6 +122,8 @@ describe('SupplierOrdersComponent', () => {
             emailOrder
           }
         },
+        { provide: StockCountService, useValue: { loadOnHand } },
+        { provide: LoggingService, useValue: { warn: logWarn } },
         { provide: UserMsgService, useValue: userMsg },
         { provide: BusinessService, useValue: { business_: signal({ name: 'מטבח בדיקה' }) } },
         { provide: UserService, useValue: { user_: signal({ name: 'שם האדם' }) } }
@@ -133,6 +141,8 @@ describe('SupplierOrdersComponent', () => {
   }
 
   beforeEach(() => {
+    loadOnHand = jasmine.createSpy('loadOnHand').and.resolveTo([])
+    logWarn = jasmine.createSpy('warn')
     storedEvents = []
     isOwner = true
     extraProducts = []
@@ -738,6 +748,89 @@ describe('SupplierOrdersComponent', () => {
         fixture.detectChanges()
         expect(el().querySelector('.so-order-gone-receive')).not.toBeNull()
       })
+    })
+  })
+
+  describe('stock offset (plan 854)', () => {
+    const el = (): HTMLElement => fixture.nativeElement as HTMLElement
+    const tomatoRow = (baseQuantity: number, ageDays = 1): OnHandRow => ({
+      productId: 'p-tomato',
+      baseQuantity,
+      countedAt: Date.now() - ageDays * 86_400_000
+    })
+
+    async function createWithStock(): Promise<void> {
+      create()
+      await fixture.whenStable()
+      fixture.detectChanges()
+    }
+
+    const tomatoLine = (): HTMLElement => el().querySelector('[data-product-id="p-tomato"]') as HTMLElement
+
+    it('a counted line shows needed, in stock and to order', async () => {
+      loadOnHand.and.resolveTo([tomatoRow(5)])
+      await createWithStock()
+      expect(tomatoLine().querySelector('.so-stock-line')?.textContent).toContain('18.75')
+      expect(tomatoLine().querySelector('.so-stock-line')?.textContent).toContain('13.75')
+    })
+
+    it('a line covered by stock says so and is left out of the copy', async () => {
+      loadOnHand.and.resolveTo([tomatoRow(100)])
+      await createWithStock()
+      expect(tomatoLine().querySelector('[data-testid="stock-covered"]')).not.toBeNull()
+      click('.so-actions .c-btn-ghost', 0)
+      await fixture.whenStable()
+      const text = writeText.calls.mostRecent().args[0] as string
+      expect(text).not.toContain('עגבנייה')
+      expect(text).toContain('שמן זית')
+    })
+
+    it('a card with every line covered hides its copy and WhatsApp buttons', async () => {
+      loadOnHand.and.resolveTo([tomatoRow(100), { productId: 'p-olive-oil', baseQuantity: 100, countedAt: Date.now() }])
+      await createWithStock()
+      const card = el().querySelectorAll('.so-card')[0]
+      expect(card.querySelector('[data-testid="stock-covered-card"]')).not.toBeNull()
+      expect(card.querySelector('.c-btn-primary')).toBeNull()
+      expect(card.querySelector('.so-actions .c-btn-ghost')).toBeNull()
+    })
+
+    it('the sheet switch and the line switch bring the full amount back', async () => {
+      loadOnHand.and.resolveTo([tomatoRow(5)])
+      await createWithStock()
+      click('[data-testid="stock-ignore"]')
+      fixture.detectChanges()
+      expect(tomatoLine().querySelector('.so-line-qty')?.textContent).toContain('18.75')
+      expect(tomatoLine().querySelector('[data-testid="stock-ignore"]')?.textContent).toContain('stock_offset_use')
+      click('[data-testid="stock-ignore"]')
+      fixture.detectChanges()
+      expect(tomatoLine().querySelector('.so-line-qty')?.textContent).toContain('13.75')
+      click('[data-testid="stock-switch"]')
+      fixture.detectChanges()
+      expect(tomatoLine().querySelector('.so-line-qty')?.textContent).toContain('18.75')
+    })
+
+    it('a refused stock request leaves the full amounts with no toast and no marker', async () => {
+      loadOnHand.and.rejectWith({ status: 403 })
+      await createWithStock()
+      expect(tomatoLine().querySelector('.so-line-qty')?.textContent).toContain('18.75')
+      expect(userMsg.onSetErrorMsg).not.toHaveBeenCalled()
+      expect(el().querySelector('[data-testid="stock-failed"]')).toBeNull()
+      expect(logWarn).not.toHaveBeenCalled()
+    })
+
+    it('a failed stock request leaves the full amounts, shows the marker and logs a warning', async () => {
+      loadOnHand.and.rejectWith({ status: 500 })
+      await createWithStock()
+      expect(tomatoLine().querySelector('.so-line-qty')?.textContent).toContain('18.75')
+      expect(userMsg.onSetErrorMsg).not.toHaveBeenCalled()
+      expect(el().querySelector('[data-testid="stock-failed"]')).not.toBeNull()
+      expect(logWarn).toHaveBeenCalled()
+    })
+
+    it('an old count shows the clock marker', async () => {
+      loadOnHand.and.resolveTo([tomatoRow(5, 8)])
+      await createWithStock()
+      expect(tomatoLine().querySelector('[data-testid="stock-stale"]')).not.toBeNull()
     })
   })
 })

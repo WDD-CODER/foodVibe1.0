@@ -1569,3 +1569,11 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - When: any bulk entry of a customer's own spreadsheet (a later recipes-from-a-sheet import) — read the file with `readImportFile` and guess columns with `guessColumns`; never write a second CSV reader.
 - Known copies: none.
 - Plan 847: `supplier-schedule.util.ts` (`planSchedule`, `checkMinimum`, `earliestDeadline`, `weekdayOf`) in `src/app/core/utils/`, pure next-delivery / order-by / minimum-order rules over a supplier's terms; read by the supplier-orders sheet.
+
+### stock-offset — counted stock taken off a purchase list (plan 854)
+
+- Status: stable — plan 854
+- Use: `applyStockOffset(cards, onHand, ignoredProductIds, now)`, `nothingToOrder(card)` and `STOCK_STALE_DAYS` in `src/app/core/utils/stock-offset.util.ts`; pure. Callers: the supplier orders sheet (`SupplierOrdersComponent`, rows from `StockCountService.loadOnHand()`); the merged purchase list (plan 850) must make the same one call.
+- Pieces: src/app/core/utils/stock-offset.util.ts.
+- When: anything that shows or sends what to buy and should respect the last count — call it on the cards; never subtract stock in a second place.
+- Known copies: none.

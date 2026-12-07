@@ -350,3 +350,47 @@ describe('priceAtSupplier with a pack (plan 843)', () => {
     expect(message).toContain('קמח לבן – 60 kg (3 שק) · order_msg_sku K-25')
   })
 })
+
+describe('messages leave out lines with nothing to order (plan 854)', () => {
+  const head = { business: 'מטבח', eventName: 'אירוע' }
+  const mk = (name: string, buyQty: number): RawLine => ({
+    productId: name,
+    name,
+    unit: 'kg',
+    netQty: buyQty,
+    buyQty,
+    supplierId: 's1',
+    recipeSupplierId: 's1',
+    movedFrom: null,
+    lineCost: 0,
+    dishIds: [],
+    status: 'ok'
+  })
+  const cardOf = (name: string, lines: RawLine[]) => ({
+    supplierId: name,
+    name,
+    phone: null,
+    lines,
+    total: 0,
+    partial: false
+  })
+
+  it('the copy message skips a covered line', () => {
+    const text = buildOrderMessage(head, cardOf('ספקא', [mk('בצל', 0), mk('שום', 2)]), (k) => k)
+    expect(text).not.toContain('בצל')
+    expect(text).toContain('שום – 2 kg')
+  })
+
+  it('the all-orders message skips covered lines and cards with no line left', () => {
+    const text = buildAllOrdersMessage(
+      head,
+      [cardOf('ספקא', [mk('בצל', 0)]), cardOf('ספקב', [mk('שום', 2), mk('גזר', 0)])],
+      (k) => k
+    )
+    expect(text).not.toContain('ספקא')
+    expect(text).not.toContain('בצל')
+    expect(text).not.toContain('גזר')
+    expect(text).toContain('ספקב')
+    expect(text).toContain('שום – 2 kg')
+  })
+})
