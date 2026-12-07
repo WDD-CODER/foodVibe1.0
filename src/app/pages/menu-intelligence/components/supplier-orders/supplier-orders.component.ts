@@ -18,7 +18,7 @@ import { PartialCostBadgeComponent } from 'src/app/shared/partial-cost-badge/par
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import type { RawLine } from 'src/app/core/engine/event-plan.types'
 import { EventPlanService } from 'src/app/core/engine/event-plan.service'
-import { formatMoney } from 'src/app/core/engine/rounding'
+import { formatMoney, formatQty } from 'src/app/core/engine/rounding'
 import {
   buildAllOrdersMessage,
   buildOrderMessage,
@@ -26,6 +26,7 @@ import {
   cardSavings,
   describeOrderLine,
   toWhatsAppPhone,
+  unitLabel,
   withMove,
   withoutMove,
   type CheaperElsewhere,
@@ -42,6 +43,10 @@ import {
   type MinimumCheck,
   type PlanSchedule
 } from 'src/app/core/utils/supplier-schedule.util'
+import { applyStockOffset, nothingToOrder, type StockOffsetResult } from 'src/app/core/utils/stock-offset.util'
+import { StockCountService } from 'src/app/pages/inventory/services/stock-count.service'
+import { LoggingService } from '@services/logging.service'
+import type { OnHandRow } from '@schemas/stock/stock-count-input.schema'
 import { PRICE_CHOICE_FROM, type MenuEvent } from '@models/menu-event.model'
 import type { Product } from '@models/product.model'
 import { ShoppingTripComponent } from '../shopping-trip/shopping-trip.component'
@@ -127,6 +132,8 @@ export class SupplierOrdersComponent {
   private readonly permission_ = inject(PermissionService)
   private readonly purchaseOrders_ = inject(PurchaseOrderDataService)
   private readonly router_ = inject(Router)
+  private readonly stockCounts_ = inject(StockCountService)
+  private readonly logging_ = inject(LoggingService)
   private readonly saving = useSavingState()
 
   // 2. INPUTS
@@ -146,6 +153,14 @@ export class SupplierOrdersComponent {
   /** Plan 847: the clock the supplier schedule counts from (a test sets it). */
   protected readonly now_ = signal(new Date())
 
+  /** Plan 854: where the counts request stands ('unavailable' = the role may not read counts). */
+  protected readonly stockState_ = signal<'loading' | 'ready' | 'unavailable' | 'failed'>('loading')
+  private readonly onHand_ = signal<OnHandRow[]>([])
+  /** Plan 854: the sheet switch (off = every line at its full amount); lives while the sheet is open. */
+  protected readonly useStock_ = signal(true)
+  /** Plan 854: products the chef put back to their full amount. */
+  private readonly ignored_ = signal<ReadonlySet<string>>(new Set())
+
   // 5. COMPUTED
   /** The saved event with this id, if any: the source of truth for supplier moves (plan 536). */
   private readonly stored_ = computed(() => {
@@ -162,9 +177,20 @@ export class SupplierOrdersComponent {
   protected readonly canSaveMove_ = computed(() => !!this.event()._id && !!this.stored_())
   /** Plan 836: the stored event's id for the shopping sheet; null while the event is not saved. */
   protected readonly shoppingEventId_ = computed(() => this.stored_()?._id ?? null)
-  protected readonly orders_ = computed(() =>
+  private readonly rawOrders_ = computed(() =>
     buildSupplierOrders(this.plan_(), this.kitchenState_.productsById_(), this.kitchenState_.suppliersById_(), this.t_)
   )
+  /** Plan 854: the cards with the counted stock taken off (the full amounts until the counts arrive). */
+  private readonly offset_ = computed(() => {
+    const onHand = this.onHand_()
+    const ignored = this.useStock_() ? this.ignored_() : new Set(onHand.map((r) => r.productId))
+    return applyStockOffset(this.rawOrders_().cards, onHand, ignored, this.now_().getTime())
+  })
+  protected readonly orders_ = computed(() => ({ ...this.rawOrders_(), cards: this.offset_().cards }))
+  /** Plan 854: at least one line has a count row: the sheet switch shows. */
+  protected readonly hasStockLines_ = computed(() => this.offset_().products.size > 0)
+  /** Plan 854: per card, whether every line is covered by stock. */
+  protected readonly cardCovered_ = computed(() => this.orders_().cards.map((c) => nothingToOrder(c)))
   /** Plan 536: per card, the cheaper-elsewhere hint of each unmoved line and the card's total possible saving. */
   protected readonly savings_ = computed(() =>
     this.orders_().cards.map((card) =>
@@ -277,6 +303,7 @@ export class SupplierOrdersComponent {
   constructor() {
     // Plan 845: read the saved orders each time the dialog opens; a failed read leaves the cards without a status.
     void this.purchaseOrders_.load()
+    void this.loadStock()
     effect(() => {
       const el = this.manualEl_()?.nativeElement
       if (!el) return
@@ -286,6 +313,59 @@ export class SupplierOrdersComponent {
   }
 
   // 6. METHODS
+  /** Plan 854: one read of the counts; a refused or failed read leaves the full order and no toast. */
+  private async loadStock(): Promise<void> {
+    try {
+      this.onHand_.set(await this.stockCounts_.loadOnHand())
+      this.stockState_.set('ready')
+    } catch (err) {
+      if ((err as { status?: number } | null)?.status === 403) {
+        this.stockState_.set('unavailable')
+        return
+      }
+      this.stockState_.set('failed')
+      this.logging_.warn('supplier orders: stock counts did not load', { error: String(err) })
+    }
+  }
+
+  /** Plan 854: what the offset did to one line (null = untouched). */
+  protected stockOf(cardIndex: number, lineIndex: number): StockOffsetResult | null {
+    return this.offset_().lines[cardIndex]?.[lineIndex] ?? null
+  }
+
+  protected stockLineText(r: StockOffsetResult, line: RawLine): string {
+    const part = (n: number): string => {
+      const q = formatQty(n, line.unit)
+      return `${q.qty} ${unitLabel(q.unit, this.t_)}`
+    }
+    return this.t_('stock_offset_line')
+      .replace('{need}', part(r.needed))
+      .replace('{have}', part(r.inStock))
+      .replace('{order}', part(r.toOrder))
+  }
+
+  protected staleText(r: StockOffsetResult): string {
+    return this.t_('stock_offset_stale').replace('{days}', String(r.ageDays))
+  }
+
+  protected isIgnored(line: RawLine): boolean {
+    return !!line.productId && this.ignored_().has(line.productId)
+  }
+
+  protected toggleIgnore(line: RawLine): void {
+    const id = line.productId
+    if (!id) return
+    this.ignored_.update((set) => {
+      const next = new Set(set)
+      if (!next.delete(id)) next.add(id)
+      return next
+    })
+  }
+
+  protected toggleStock(): void {
+    this.useStock_.update((on) => !on)
+  }
+
   protected view(line: RawLine): OrderLineView {
     return describeOrderLine(line, this.t_)
   }

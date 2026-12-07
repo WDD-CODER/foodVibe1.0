@@ -36,6 +36,9 @@ import { ProductionUnitDataService } from '@services/production-unit-data.servic
 import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
 import { UserService } from '@services/user.service'
+import { StockCountService } from 'src/app/pages/inventory/services/stock-count.service'
+import { LoggingService } from '@services/logging.service'
+import type { OnHandRow } from '@schemas/stock/stock-count-input.schema'
 import { DateFieldComponent } from 'src/app/shared/date-field/date-field.component'
 import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import { LoaderComponent } from 'src/app/shared/loader/loader.component'
@@ -96,6 +99,10 @@ export class ProductionUnitsPage {
   private readonly confirm_ = inject(ConfirmModalService)
   private readonly business_ = inject(BusinessService)
   private readonly user_ = inject(UserService)
+  private readonly stockCounts_ = inject(StockCountService)
+  private readonly logging_ = inject(LoggingService)
+  /** Plan 854: the counted stock; empty until it arrives, or when it is refused or fails (the full list shows). */
+  private readonly onHand_ = signal<readonly OnHandRow[]>([])
   private readonly saving_ = useSavingState()
 
   protected readonly t_ = (key: string): string => this.translation_.translate(key)
@@ -165,7 +172,10 @@ export class ProductionUnitsPage {
   protected readonly entries_ = computed(() => this.entriesAndMissing_().entries)
   protected readonly missingCount_ = computed(() => this.entriesAndMissing_().missing)
   protected readonly purchases_ = computed(() =>
-    mergePurchases(this.entries_(), this.kitchen_.productsById_(), this.kitchen_.suppliersById_(), this.t_)
+    mergePurchases(this.entries_(), this.kitchen_.productsById_(), this.kitchen_.suppliersById_(), this.t_, {
+      onHand: this.onHand_(),
+      now: Date.now()
+    })
   )
 
   protected readonly missingText_ = computed(() =>
@@ -234,6 +244,18 @@ export class ProductionUnitsPage {
     effect(() => {
       if (!this.isUnitRoute_()) this.editing_.set(false)
     })
+    void this.loadStock_()
+  }
+
+  private async loadStock_(): Promise<void> {
+    try {
+      this.onHand_.set(await this.stockCounts_.loadOnHand())
+    } catch (err) {
+      // 403 (no right to read counts) or a failure: the full list stays; only a real failure is logged.
+      if ((err as { status?: number } | null)?.status !== 403) {
+        this.logging_.warn('production units: stock counts did not load', { error: String(err) })
+      }
+    }
   }
 
   // ---- form actions

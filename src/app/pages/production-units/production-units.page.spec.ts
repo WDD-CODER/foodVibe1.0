@@ -18,6 +18,8 @@ import { ProductionUnitDataService } from '@services/production-unit-data.servic
 import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
 import { UserService } from '@services/user.service'
+import { LoggingService } from '@services/logging.service'
+import { StockCountService } from 'src/app/pages/inventory/services/stock-count.service'
 import { ProductionUnitsPage } from './production-units.page'
 
 const TEXTS: Record<string, string> = {
@@ -163,7 +165,9 @@ describe('ProductionUnitsPage', () => {
           useValue: jasmine.createSpyObj<ConfirmModalService>('ConfirmModalService', ['open'])
         },
         { provide: BusinessService, useValue: { business_: signal({ name: 'biz' }) } },
-        { provide: UserService, useValue: { user_: signal({ name: 'me' }) } }
+        { provide: UserService, useValue: { user_: signal({ name: 'me' }) } },
+        { provide: StockCountService, useValue: { loadOnHand: () => Promise.resolve([]) } },
+        { provide: LoggingService, useValue: { warn: () => undefined } }
       ]
     }).compileComponents()
   })
