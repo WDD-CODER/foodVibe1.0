@@ -144,3 +144,4 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`. Print one lin
 - `kit-checks` -> `inventory-stale docs/brain/inventory.md`: already stale on orch/pilot-fix2 (no input of it differs on this branch); the file is outside the scope.
 - 2026-12-07 resume: ask 878-1 answered `approved:` (production unit page, its spec, inventory). 878-4 done: the split rounds to 2 decimals; «נשלח X · עכשיו Y» with units was already rendered, now covered by a DOM case. This replaces the "878-4 NOT done" and "inventory-stale" lines above.
 - `node scripts/inventory.mjs` -> `docs/brain/inventory.md` regenerated.
+- At 15c4649c: `pnpm run build` -> exit 0; `pnpm run lint` -> exit 0 (0 errors, 75 warnings); `pnpm run test:ci` -> exit 0, TOTAL: 4889 SUCCESS.
