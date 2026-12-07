@@ -45,6 +45,7 @@ describe('StockVarianceComponent', () => {
   let fixture: ComponentFixture<StockVarianceComponent>
   let loadFinalCounts: jasmine.Spy
   let loadMonth: jasmine.Spy
+  let loadSalesUsage: jasmine.Spy
   let query: jasmine.Spy
   let warn: jasmine.Spy
 
@@ -53,6 +54,10 @@ describe('StockVarianceComponent', () => {
     if (options.fail) loadFinalCounts.and.rejectWith(options.fail)
     else loadFinalCounts.and.resolveTo(options.counts ?? THREE)
     loadMonth = jasmine.createSpy('loadMonth').and.resolveTo([])
+    loadSalesUsage = jasmine.createSpy('loadSalesUsage').and.resolveTo({
+      days: [{ date: '2026-06-09', rows: [{ menuDishId: 'd1', nameSnapshot: 'bread', sold: 2 }] }],
+      dishes: [{ _id: 'd1', costSource: 'product', productId: 'flour', productAmount: 0.5, productUnit: 'kg' }]
+    })
     query = jasmine.createSpy('query').and.resolveTo([])
     warn = jasmine.createSpy('warn')
     const flour = { _id: 'flour', nameHebrew: 'קמח', baseUnit: 'kg', purchaseOptions: [], yieldFactor: 1 }
@@ -60,7 +65,7 @@ describe('StockVarianceComponent', () => {
       imports: [StockVarianceComponent, LucideAngularModule.pick({ ...TEST_LUCIDE_ICONS, ListChecks })],
       providers: [
         provideRouter([]),
-        { provide: StockCountService, useValue: { loadFinalCounts } },
+        { provide: StockCountService, useValue: { loadFinalCounts, loadSalesUsage } },
         { provide: WasteService, useValue: { load: () => Promise.resolve([]) } },
         { provide: DishSalesDayService, useValue: { loadMonth } },
         { provide: StorageService, useValue: { query } },
@@ -135,14 +140,27 @@ describe('StockVarianceComponent', () => {
     expect(view().summary_()?.actual).toBe('₪10.00')
   })
 
-  it('hides the money columns and costs from a non-owner and does not ask for sales', async () => {
+  it('hides the money columns and costs from a non-owner, who gets usage without the sales money', async () => {
     await setup({ owner: false })
     expect(cell('money')).toBeUndefined()
     expect(byId('var-cost-actual')).toBeNull()
-    expect(byId('var-losses')?.textContent).toContain('—')
-    expect(byId('var-surpluses')?.textContent).toContain('—')
     expect(loadMonth).not.toHaveBeenCalled()
+    expect(loadSalesUsage).toHaveBeenCalledWith('2026-06')
+    expect(cell('used')?.num).toBe('1')
+    expect(cell('expected')?.num).toBe('7')
+    expect(cell('diff')?.num).toBe('−1')
+    expect(byId('var-losses')?.textContent).toContain('1')
+    expect(byId('var-unread')).toBeNull()
+  })
+
+  it('shows a non-owner dashes, never zero, when the usage read is refused', async () => {
+    await setup({ owner: false })
+    loadSalesUsage.and.rejectWith(new HttpErrorResponse({ status: 403 }))
+    await view().load()
+    await settle()
     expect(cell('used')?.num).toBe('—')
+    expect(cell('diff')?.num).toBe('—')
+    expect(byId('var-losses')?.textContent).toContain('—')
     expect(byId('var-unread')).not.toBeNull()
   })
 

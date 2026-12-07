@@ -70,6 +70,8 @@ e2e/ui/867-1.spec.ts
 src/app/core/guards/pending-changes-routes.spec.ts
 src/app/pages/frontdesk/assistant/assistant-settings.data.spec.ts
 docs/workflow-kit/manifest.json
+server/routes/sales-days.js
+server/test/sales-days.test.js
 ```
 
 ## Read Scope
@@ -229,3 +231,10 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 ### Fix round 1 (2026-12-07)
 - rev-1: the loss and surplus counts are unknown ("—") while the received, waste or sales read is missing, never 0.
 - rev-2: not fixed, ESCALATE. A non-owner cannot get usage inside this scope: the server refuses `dishSalesDays` and `menuDishes` to staff (`server/utils/permissions.js` `OWNER_ONLY_TYPES`, `server/routes/sales-days.js` `editMoney` gate). It needs a Human decision and, if yes, a new read-only server route.
+
+### Resume after ask 867-1 (2026-12-07)
+- Human answer: `approved: server/routes/sales-days.js, server/test/sales-days.test.js`.
+- scope extended: server/routes/sales-days.js, server/test/sales-days.test.js — approved by the Human in ask 867-1 for rev-2.
+- rev-2 fixed: `GET /api/v1/sales-days/usage?month=` gives whoever may count stock the sold quantities and recipe or product links, never a price or sales money. This replaces the earlier "staff see —" behaviour and the line "Backend / API: none new".
+- behaviour: the usage answer carries each sold dish's stored name, so the "לא נבדקו" list can name it — reverse: drop `nameSnapshot` from the `/usage` rows.
+- behaviour: the usage route keeps the `dish_analysis` module gate; a business without it sees "—" with the notice — reverse: register the route above `requireModule`.

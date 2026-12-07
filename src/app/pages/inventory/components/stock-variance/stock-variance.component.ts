@@ -3,6 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http'
 import { FormsModule } from '@angular/forms'
 import { RouterLink } from '@angular/router'
 import { LucideAngularModule } from 'lucide-angular'
+import type { MenuDish } from '@models/menu-dish.model'
 import type { Product } from '@models/product.model'
 import type { StockCount } from '@schemas/entities/stock-count.schema'
 import type { StockMovement } from '@schemas/entities/stock-movement.schema'
@@ -35,7 +36,7 @@ import { ListShellComponent } from 'src/app/shared/list-shell/list-shell.compone
 import { LoaderComponent } from 'src/app/shared/loader/loader.component'
 import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 import { DishSalesDayService } from '../../../restaurant-menu/dish-sales/dish-sales-day.service'
-import { StockCountService } from '../../services/stock-count.service'
+import { StockCountService, type UsageDish } from '../../services/stock-count.service'
 import { WasteService } from '../waste/waste.service'
 
 /** The ceilings of the two reads: a full answer may be a cut one, so it counts as not read. */
@@ -46,10 +47,16 @@ const DASH = '—'
 
 type LoadState = 'loading' | 'ready' | 'failed' | 'denied'
 
+/** A month of sales; `dishes` holds the links a non-owner gets with it (the owner reads the menu itself). */
+interface MonthSales {
+  days: VarianceSalesDay[]
+  dishes: UsageDish[]
+}
+
 /** One calendar month of waste and sales; null = not read. */
 interface MonthData {
   waste: StockAmount[] | null
-  sales: VarianceSalesDay[] | null
+  sales: MonthSales | null
 }
 
 interface ColumnDef {
@@ -168,22 +175,27 @@ export class StockVarianceComponent implements OnInit {
     const months = this.neededMonths_().map((m) => this.months_().get(m))
     if (!pick || months.some((m) => !m)) return null
     const data = months as MonthData[]
-    const canReadSales = this.isOwner_() && this.menuDishes_.loadState_() !== 'failed'
+    const isOwner = this.isOwner_()
+    const canReadSales = !isOwner || this.menuDishes_.loadState_() !== 'failed'
     const waste = data.some((m) => !m.waste) ? null : data.flatMap((m) => m.waste ?? [])
-    const sales = !canReadSales || data.some((m) => !m.sales) ? null : data.flatMap((m) => m.sales ?? [])
+    const sales = !canReadSales || data.some((m) => !m.sales) ? null : data.flatMap((m) => m.sales?.days ?? [])
+    // A non-owner's links carry no name or price: names come from the sales rows, and no money is shown to him.
+    const menuDishes = isOwner
+      ? this.menuDishes_.allDishes_()
+      : (data.flatMap((m) => m.sales?.dishes ?? []) as MenuDish[])
     const received = this.received_()
     const variance = computeStockVariance({
       ...pick,
       received,
       waste,
       sales,
-      menuDishes: this.menuDishes_.allDishes_(),
+      menuDishes,
       recipes: this.kitchen_.recipes_(),
       products: this.kitchen_.products_(),
       units: this.units_,
       unitPrice: (p) => this.unitPrice_(p),
       netPrice: (d) => this.menuDishCost_.netPrice(d),
-      sortBy: this.isOwner_() ? 'money' : 'percent'
+      sortBy: isOwner ? 'money' : 'percent'
     })
     return { ...variance, hasUnread: !received || !waste || !sales }
   })
@@ -346,11 +358,11 @@ export class StockVarianceComponent implements OnInit {
     }
   }
 
-  /** Daily sales are money data: the server refuses everyone but the owner and the consultant. */
-  private async loadSales_(month: string): Promise<VarianceSalesDay[] | null> {
-    if (!this.isOwner_()) return null
+  /** Daily sales are money data: only the owner reads them whole, anyone else gets quantities and dish links. */
+  private async loadSales_(month: string): Promise<MonthSales | null> {
     try {
-      return await this.salesDays_.loadMonth(month)
+      if (!this.isOwner_()) return await this.stock_.loadSalesUsage(month)
+      return { days: await this.salesDays_.loadMonth(month), dishes: [] }
     } catch (err) {
       this.warnUnread_('sales', err)
       return null
