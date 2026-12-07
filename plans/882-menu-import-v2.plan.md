@@ -72,6 +72,14 @@ docs/brain/inventory.md
 docs/brain/remarks/**
 .claude/todo.md
 plans/882-menu-import-v2.plan.md
+server/test/admin-business.test.js
+server/test/business-data.test.js
+server/test/collections.test.js
+server/test/generic-lineage.test.js
+server/test/menu-design-schema.test.js
+server/test/migration-0006-business-tenant.test.js
+server/test/restaurant-registry.test.js
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
