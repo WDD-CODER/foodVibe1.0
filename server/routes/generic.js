@@ -142,6 +142,7 @@ const PROFILE_EXISTS = { error: 'PROFILE_EXISTS' };
 // Plan 724: the dish analysis store.
 const DISH_MONTHS = 'dishSalesMonths';
 const DISH_ALIASES = 'dishSalesAliases';
+const STOCK_AREAS = 'stockAreas';
 const MONTH_CLOSED = { error: 'MONTH_CLOSED', messageKey: 'dish_month_closed' };
 const MONTH_EXISTS = { error: 'MONTH_EXISTS', messageKey: 'dish_month_exists' };
 const ALIAS_EXISTS = { error: 'ALIAS_EXISTS', messageKey: 'dish_alias_exists' };
@@ -824,7 +825,14 @@ router.put('/:type/:id', verifyToken, async (req, res) => {
       if (req.params.type === PROFILES && updatable.assistant && typeof updatable.assistant === 'object') {
         updatable = { ...updatable, assistant: { ...updatable.assistant, level: current.assistant?.level ?? 0 } };
       }
+      // Plan 863: `cadence: null` puts a storage area back to "when needed" — the key is removed, never stored.
+      const clearsCadence = req.params.type === STOCK_AREAS && updatable.cadence === null;
+      if (clearsCadence) {
+        const { cadence: _cadence, ...rest } = updatable;
+        updatable = rest;
+      }
       staleNulls = Object.keys(current).filter(k => current[k] === null && !(k in updatable));
+      if (clearsCadence && !staleNulls.includes('cadence')) staleNulls.push('cadence');
       let merged = { ...current, ...updatable, ...stamps };
       for (const k of staleNulls) delete merged[k];
       // Plan 512 / 544: re-derived from the merged phone on every client write; a client-sent value is ignored.

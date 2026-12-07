@@ -31,7 +31,12 @@ import { ListRowCheckboxComponent } from 'src/app/shared/list-selection/list-row
 import { LoaderComponent } from 'src/app/shared/loader/loader.component'
 import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
-import { formatQty } from 'src/app/core/engine/rounding'
+import { formatMoney, formatQty } from 'src/app/core/engine/rounding'
+import { ScrollRailComponent } from 'src/app/shared/scroll-rail/scroll-rail.component'
+import { PermissionService } from '@services/permission.service'
+import { StockAreaService } from './stock-area.service'
+import { StockAreasDialogComponent } from './stock-areas-dialog/stock-areas-dialog.component'
+import { canSwitchArea, dueAreas, shelfOrder, type AreaDue } from './stock-area.util'
 import { toBase } from 'src/app/core/engine/units'
 import { normalizeHebrew } from 'src/app/core/utils/recipe-match.util'
 import { warnBeforeUnload } from 'src/app/core/utils/leave-warning.util'
@@ -90,7 +95,7 @@ interface PendingConflict extends StockAiConflict {
 /** The most drafts one count may carry (C-STOCK). */
 const MAX_DRAFT_IDS = 20
 
-const LINE_ERRORS = ['UNIT_NOT_CONVERTIBLE', 'UNKNOWN_PRODUCT', 'DUPLICATE_PRODUCT']
+const LINE_ERRORS = ['UNIT_NOT_CONVERTIBLE', 'UNKNOWN_PRODUCT', 'DUPLICATE_PRODUCT', 'LINE_OUTSIDE_AREA']
 
 /** Plan 645: rows drawn at first and added per "show more" — a business has thousands of products. */
 const PAGE_SIZE = 50
@@ -148,7 +153,9 @@ function todayIso(): string {
     TooltipDirective,
     DisabledWhyDirective,
     StockBelowMinimumComponent,
-    StockAiDraftComponent
+    StockAiDraftComponent,
+    ScrollRailComponent,
+    StockAreasDialogComponent
   ],
   templateUrl: './stock-count.component.html',
   styleUrl: './stock-count.component.scss',
@@ -166,6 +173,8 @@ export class StockCountComponent implements OnInit {
   private readonly past_ = inject(PastCountsService)
   private readonly destroyRef_ = inject(DestroyRef)
   private readonly offline_ = inject(OfflineSyncService)
+  private readonly areaService_ = inject(StockAreaService)
+  private readonly permission_ = inject(PermissionService)
   private autosaveTimer_: ReturnType<typeof setTimeout> | null = null
   /** Plan 869: tries the unsent draft again every 30 s while it waits. */
   private retryTimer_: ReturnType<typeof setInterval> | null = null
@@ -189,6 +198,32 @@ export class StockCountComponent implements OnInit {
   protected readonly loadState_ = signal<LoadState>('loading')
   protected readonly onHand_ = signal<OnHandRow[]>([])
   private readonly savedSnapshot_ = signal('')
+  /** Plan 863: the chosen storage area; null is the whole kitchen (a full count). */
+  protected readonly areaId_ = signal<string | null>(null)
+  protected readonly areas_ = computed(() => this.areaService_.areasSorted_())
+  protected readonly areasFailed_ = computed(() => this.areaService_.loadFailed_())
+  /** Owner and consultant: manage the areas and see the count's value. */
+  protected readonly isOwner_ = this.permission_.isOwner_
+  protected readonly areasDialogOpen_ = signal(false)
+  /** The counts the due state reads (final ones only count); empty when they could not be loaded. */
+  private readonly allCounts_ = signal<StockCount[]>([])
+  private readonly now_ = signal(Date.now())
+  protected readonly currentArea_ = computed(() => this.areas_().find((a) => a._id === this.areaId_()) ?? null)
+  protected readonly dueList_ = computed(() => dueAreas(this.areas_(), this.allCounts_(), this.now_()))
+  protected readonly dueById_ = computed(() => new Map(this.dueList_().map((d) => [d.area._id, d] as const)))
+  /** The reminder text split around the names: «הגיע זמן לספור: » + names + the rest. */
+  protected readonly bannerParts_ = computed(() => {
+    const [pre, post = ''] = this.translation_.translate('stk_area_banner').split('{names}')
+    return { pre, post }
+  })
+  private readonly countedIds_ = computed(() => this.countedLinesSig_().map((l) => l.productId))
+  /** Plan 863: the products the sheet is about: the chosen area's in shelf order, else all in name order. */
+  private readonly sheetProducts_ = computed(() => {
+    const area = this.currentArea_()
+    return area ? shelfOrder(area, this.products_()) : this.products_()
+  })
+  /** Plan 863: the «counted of total» total follows the chosen area. */
+  protected readonly sheetTotal_ = computed(() => this.sheetProducts_().length)
   /** Plan 637: rows that carry the "AI suggestion" mark until the person changes them. */
   protected readonly aiRows_ = signal<ReadonlySet<string>>(new Set())
   protected readonly conflicts_ = signal<PendingConflict[]>([])
@@ -299,7 +334,7 @@ export class StockCountComponent implements OnInit {
     const choices = this.choicesById_()
     const base = this.baseTextById_()
     const top = new Map(this.topIds_().map((id, n) => [id, n]))
-    const list = this.products_()
+    const list = this.sheetProducts_()
       .filter((p) => !query || (names.get(p._id) ?? '').includes(query))
       .map((product) => ({
         product,
@@ -319,7 +354,7 @@ export class StockCountComponent implements OnInit {
 
   /** Plan 645: how many matching rows are drawn; a new search or filter starts again at one page. */
   protected readonly limit_ = linkedSignal({
-    source: () => `${this.search_()}\u0000${this.show_()}`,
+    source: () => `${this.search_()}\u0000${this.show_()}\u0000${this.areaId_()}`,
     computation: () => PAGE_SIZE
   })
   protected readonly shownRows_ = computed(() => this.visibleRows_().slice(0, this.limit_()))
@@ -330,10 +365,93 @@ export class StockCountComponent implements OnInit {
   }
 
   /** What would be saved right now; a change to it starts the autosave clock. */
-  private readonly snapshotSig_ = computed(() => JSON.stringify([this.countedDate_(), this.countedLinesSig_()]))
+  private readonly snapshotSig_ = computed(() => {
+    const lines = this.countedLinesSig_()
+    // Plan 863: the area belongs to a count; a chip pressed with nothing counted and no draft is not a change.
+    const areaId = lines.length > 0 || this.draftId_() ? this.areaId_() : null
+    return JSON.stringify([this.countedDate_(), lines, areaId])
+  })
+
+  /** Why a chip cannot be chosen now (a translated reason), or null. The whole-kitchen chip is always allowed. */
+  protected areaLockedWhy_(id: string | null): string | null {
+    return canSwitchArea(id, this.countedIds_(), this.areas_()) ? null : this.translation_.translate('stk_area_locked')
+  }
+
+  /** Plan 863: the chip row and the reminder choose an area; typed amounts always stay. */
+  protected chooseArea(id: string | null): void {
+    if (this.areaLockedWhy_(id)) return
+    this.areaId_.set(id)
+  }
+
+  /**
+   * Plan 863: a line outside the chosen area would be hidden and refused by the server on every save, so the sheet
+   * goes to the whole kitchen, where it shows, and says why.
+   */
+  private leaveArea_(): void {
+    this.areaId_.set(null)
+    this.userMsg_.onSetWarningMsg(this.translation_.translate('stk_line_outside_area'))
+  }
+
+  /** «N rows filled». Not said when this fill left the area: that notice stays up instead. */
+  private sayApplied_(n: number, areaBefore: string | null): void {
+    if (areaBefore !== null && this.areaId_() === null) return
+    this.userMsg_.onSetSuccessMsg(this.translation_.translate('stk_ai_applied').replace('{n}', String(n)))
+  }
+
+  /** The tooltip of the bell on a due area's chip. */
+  protected dueTip_(due: AreaDue): string {
+    if (due.days === null) return this.translation_.translate('stk_area_never')
+    return this.translation_.translate('stk_area_last').replace('{days}', String(due.days))
+  }
+
+  /** The tooltip on a past count's value: what it is worth by, and how many products had no price. */
+  protected valueTip_(c: StockCount): string {
+    const hint = this.translation_.translate('stk_value_hint')
+    if (!c.unpricedLines) return hint
+    return `${hint} · ${this.translation_.translate('stk_value_unpriced').replace('{n}', String(c.unpricedLines))}`
+  }
+
+  protected money_(n: number): string {
+    return formatMoney(n)
+  }
+
+  protected retryAreas(): void {
+    void this.areaService_.retryLoad()
+  }
+
+  /** The areas were saved in the dialog: the chosen area may be gone or renamed. */
+  protected onAreasSaved(): void {
+    if (this.areaId_() !== null && !this.currentArea_()) this.areaId_.set(null)
+  }
+
+  private async loadCounts_(): Promise<void> {
+    try {
+      this.allCounts_.set(await this.past_.list())
+      this.now_.set(Date.now())
+    } catch (err) {
+      this.logging_.error({
+        event: 'stock.count.due_load_failed',
+        message: 'Stock count history load failed',
+        context: { status: err instanceof HttpErrorResponse ? err.status : 0 }
+      })
+      this.allCounts_.set([])
+    }
+  }
+
+  /** Picks the area a draft covers; a deleted area falls back to the whole kitchen. */
+  private areaOfDraft_(areaId: string | undefined): string | null {
+    return areaId && this.areas_().some((a) => a._id === areaId) ? areaId : null
+  }
 
   constructor() {
     warnBeforeUnload(() => this.hasRealChanges())
+    // Plan 863: a counted line outside the chosen area (a reopened draft, or the area was edited) leaves the area.
+    effect(() => {
+      const area = this.currentArea_()
+      if (!area) return
+      const inside = new Set(area.productIds)
+      if (this.countedIds_().some((id) => !inside.has(id))) untracked(() => this.leaveArea_())
+    })
     effect(() => {
       const snap = this.snapshotSig_()
       untracked(() => this.scheduleAutosave_(snap))
@@ -446,12 +564,19 @@ export class StockCountComponent implements OnInit {
   protected async load(): Promise<void> {
     this.loadState_.set('loading')
     try {
-      const [onHand, draft] = await Promise.all([this.service_.loadOnHand(), this.service_.loadOpenDraft()])
+      // Plan 863: a failed areas load never blocks the count (the page shows a quiet message with a retry).
+      const [onHand, draft] = await Promise.all([
+        this.service_.loadOnHand(),
+        this.service_.loadOpenDraft(),
+        this.areaService_.ensureLoaded()
+      ]).then(([a, b]) => [a, b] as const)
       this.onHand_.set(onHand)
       this.applyDraft_(draft)
       const restored = this.restoreUnsent_(draft)
+      this.chooseAreaFromLink_(draft)
       this.offline_.reportReachable()
       this.loadState_.set('ready')
+      void this.loadCounts_()
       if (restored) this.scheduleAutosave_(this.snapshot_())
     } catch (err) {
       this.logging_.error({
@@ -461,6 +586,13 @@ export class StockCountComponent implements OnInit {
       })
       this.loadState_.set('failed')
     }
+  }
+
+  /** Plan 863 (P2): `?area=<id>` chooses that area when no draft has chosen one. */
+  private chooseAreaFromLink_(draft: StockCount | null): void {
+    if (draft?.areaId) return
+    const id = this.route_.snapshot?.queryParamMap?.get('area')
+    if (id && this.areas_().some((a) => a._id === id)) this.chooseArea(id)
   }
 
   protected blank_(product: Product): RowState {
@@ -550,7 +682,10 @@ export class StockCountComponent implements OnInit {
     this.view_.set('past')
     this.pastState_.set('loading')
     try {
-      this.pastCounts_.set(await this.past_.list())
+      const counts = await this.past_.list()
+      this.pastCounts_.set(counts)
+      this.allCounts_.set(counts)
+      this.now_.set(Date.now())
       this.pastState_.set('ready')
     } catch {
       this.pastState_.set('failed')
@@ -589,6 +724,7 @@ export class StockCountComponent implements OnInit {
   protected onExtracted(e: StockAiExtracted): void {
     const known = new Map(this.kitchen_.products_().map((p) => [p._id, p]))
     const { lines, unmatched, draftId } = e.answer
+    const areaBefore = this.areaId_()
     let applied = 0
     const filled: string[] = []
     for (const line of lines) {
@@ -636,7 +772,7 @@ export class StockCountComponent implements OnInit {
     if (lines.length === 0 && unmatched.length === 0) {
       this.userMsg_.onSetWarningMsg(this.translation_.translate('stk_ai_nothing_found'))
     } else if (applied > 0) {
-      this.userMsg_.onSetSuccessMsg(this.translation_.translate('stk_ai_applied').replace('{n}', String(applied)))
+      this.sayApplied_(applied, areaBefore)
     }
   }
 
@@ -674,9 +810,10 @@ export class StockCountComponent implements OnInit {
     }
     // Plan 651: only a unit the product has is used; any other said unit is flagged for a fix, never guessed.
     const line = this.lineFor_(product, amount.quantity, amount.unit ?? amount.spokenUnit)
+    const areaBefore = this.areaId_()
     if (this.place_(product, line)) {
       this.moveToTop_([product._id])
-      this.userMsg_.onSetSuccessMsg(this.translation_.translate('stk_ai_applied').replace('{n}', '1'))
+      this.sayApplied_(1, areaBefore)
     }
     this.dismissUnmatched(pick.id)
   }
@@ -740,6 +877,9 @@ export class StockCountComponent implements OnInit {
    * Returns true when the row was filled.
    */
   private place_(product: Product, line: StockExtractLine): boolean {
+    // Plan 863: also for a row still waiting for its unit — hidden, it could never be fixed.
+    const area = this.currentArea_()
+    if (area && !area.productIds.includes(product._id)) this.leaveArea_()
     const state = this.rows_()[product._id]
     if (line.unit === null) {
       // Plan 651: the product has no such unit — the amount waits, uncounted, with a note to pick a unit.
@@ -813,6 +953,7 @@ export class StockCountComponent implements OnInit {
       if (known.has(line.productId)) rows[line.productId] = { counted: true, amount: line.quantity, unit: line.unit }
     }
     this.rows_.set(rows)
+    this.areaId_.set(this.areaOfDraft_(draft?.areaId))
     this.draftId_.set(draft?._id ?? null)
     this.draftSavedAt_.set(draft ? (draft.updatedAt ?? null) : null)
     this.countedDate_.set(draft ? isoFromCountedAt(draft.countedAt) : todayIso())
@@ -848,6 +989,7 @@ export class StockCountComponent implements OnInit {
       if (known.has(line.productId)) rows[line.productId] = { counted: true, amount: line.quantity, unit: line.unit }
     }
     this.rows_.set(rows)
+    this.areaId_.set(this.areaOfDraft_(kept.input.areaId))
     this.countedDate_.set(isoFromCountedAt(kept.input.countedAt))
     this.source_.set(kept.input.source ?? 'manual')
     this.draftIds_.set(kept.input.draftIds ?? [])
@@ -869,6 +1011,7 @@ export class StockCountComponent implements OnInit {
       countedAt: countedAtFromIso(this.countedDate_(), Date.now()),
       source: this.source_(),
       ...(this.draftIds_().length > 0 && { draftIds: this.draftIds_() }),
+      ...(this.areaId_() !== null && { areaId: this.areaId_()! }),
       lines
     }
     try {
@@ -879,9 +1022,10 @@ export class StockCountComponent implements OnInit {
       this.offline_.reportReachable()
       this.offline_.remove(DRAFT_KIND, DRAFT_KEY)
       if (closeIt) {
-        await this.service_.finalize(saved._id)
-        this.userMsg_.onSetSuccessMsg(this.translation_.translate('stk_finalized'))
+        const closed = await this.service_.finalize(saved._id)
+        this.userMsg_.onSetSuccessMsg(this.finalizedText_(closed))
         this.emptySheet_()
+        void this.loadCounts_()
         try {
           this.onHand_.set(await this.service_.loadOnHand())
         } catch (err) {
@@ -911,6 +1055,14 @@ export class StockCountComponent implements OnInit {
     }
   }
 
+  /** «הספירה נסגרה», with the value for the owner and consultant (the server sends it to nobody else). */
+  private finalizedText_(closed: StockCount | undefined): string {
+    if (this.isOwner_() && typeof closed?.totalValue === 'number') {
+      return this.translation_.translate('stk_finalized_value').replace('{amount}', formatMoney(closed.totalValue))
+    }
+    return this.translation_.translate('stk_finalized')
+  }
+
   private async onSaveError_(err: unknown, sentIds: string[]): Promise<void> {
     const status = err instanceof HttpErrorResponse ? err.status : 0
     const body = err instanceof HttpErrorResponse ? (err.error as { error?: string; line?: number } | null) : null
@@ -921,11 +1073,12 @@ export class StockCountComponent implements OnInit {
     })
     if (status === 400 && body?.error && LINE_ERRORS.includes(body.error) && typeof body.line === 'number') {
       const errorId = sentIds[body.line] ?? null
+      const outside = body.error === 'LINE_OUTSIDE_AREA'
       this.errorProductId_.set(errorId)
       // Plan 645: a refused row beyond the drawn page is drawn too, so its mark is visible.
       const at = errorId === null ? -1 : this.visibleRows_().findIndex((r) => r.product._id === errorId)
       if (at >= this.limit_()) this.limit_.set(at + 1)
-      this.userMsg_.onSetErrorMsg(this.translation_.translate('stk_line_refused'))
+      this.userMsg_.onSetErrorMsg(this.translation_.translate(outside ? 'stk_line_outside_area' : 'stk_line_refused'))
     } else if (status === 409 && body?.error === 'COUNT_FINAL') {
       this.userMsg_.onSetErrorMsg(this.translation_.translate('stk_count_final'))
       this.emptySheet_()

@@ -80,6 +80,8 @@ const BODY = {
   menuDishes: () => menuDishBody({ name: 'מנה X' }),
   dishSalesMonths: () => dishMonthBody(),
   dishSalesAliases: () => dishAliasBody({ name: 'שם X' }),
+  // Plan 863: a storage area (generic API).
+  stockAreas: () => ({ name: 'מקרר X', productIds: ['p-X'], cadence: 'weekly' }),
   // Plan 845: a saved supplier order (generic API).
   purchaseOrders: () => ({
     supplierId: 'sup-X', supplierName: 'ספק X', eventIds: ['evt-X'], source: 'event', status: 'draft',

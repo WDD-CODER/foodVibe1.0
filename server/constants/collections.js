@@ -79,6 +79,8 @@ const COLLECTIONS = [
   { name: 'goodsReceipts',            userData: true , cloneable: false, backup: true , searchable: false, softDelete: false, routerWrites: true },
   { name: 'stockMovements',           userData: true , cloneable: false, backup: true , searchable: false, softDelete: false, routerWrites: true }, // plan 861
   { name: 'wasteEntries',             userData: true , cloneable: false, backup: true , searchable: false, softDelete: false, routerWrites: true }, // plan 862
+  // Plan 863: storage areas, written through the generic API (owner and consultant), staff read.
+  { name: 'stockAreas',               userData: true , cloneable: false, backup: true , searchable: false, softDelete: false },
   // Server-only (no generic API).
   { name: 'priceHistory',             userData: false, cloneable: false, backup: false, searchable: false, softDelete: false }, // C-INVOICE, plan 625
   { name: 'invoiceAliases',           userData: false, cloneable: false, backup: false, searchable: false, softDelete: false }, // C-ALIAS, plan 627

@@ -42,6 +42,7 @@ import { purchaseOrderSchema } from './purchase-order.schema'
 import { goodsReceiptSchema } from './goods-receipt.schema'
 import { stockMovementSchema } from './stock-movement.schema'
 import { wasteEntrySchema } from './waste-entry.schema'
+import { stockAreaSchema } from './stock-area.schema'
 
 export * from './invoice.schema'
 export * from './price-history.schema'
@@ -145,7 +146,9 @@ export const SCHEMA_BY_COLLECTION = {
   // Plan 861
   stockMovements: stockMovementSchema,
   // Plan 862
-  wasteEntries: wasteEntrySchema
+  wasteEntries: wasteEntrySchema,
+  // Plan 863
+  stockAreas: stockAreaSchema
 } as const
 
 export type SchemaCollection = keyof typeof SCHEMA_BY_COLLECTION

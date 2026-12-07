@@ -83,6 +83,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 
 ### modal-shell — the popup frame
 
+- Plan 863: `stock-areas-dialog.component.ts` (`src/app/pages/inventory/components/stock-count/stock-areas-dialog/`) — adds, renames, orders and deletes storage areas; built on `app-modal-shell` with `[hasChanges]`, `app-custom-select` and the shared confirm modal; see `stock-areas`.
 - Status: converged (plans 451, 704, 711, 713)
 - Use: `src/app/shared/modal-shell/` · `app-modal-shell` (role=dialog, aria-modal, Escape for the top-most
   popup only, focus in / trap / restore, `dismissible` while busy, `[hasChanges]` = Escape / backdrop / `requestClose()` ask before discarding typed edits (plans 498, 780), `titleKey` / `labelledBy` / `labelKey` for the
@@ -520,6 +521,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 
 ### helpers — pure functions
 
+- Plan 863: `stock-area.util.ts` (`src/app/pages/inventory/components/stock-count/`: `shelfOrder`, `canSwitchArea`, `areaDueState`, `dueAreas`) — the storage-area rules of the stock count (shelf order, the area switch rule, the due state of each area), pure and spec-covered; see `stock-areas`.
 - Plan 864: `sales-import.util.ts` (guess columns, read dates and quantities, link names, sum per day) — pure, spec-covered; reads files through `import-file.util.ts`.
 - Status: stable
 - Plan 857: `credit-request.util.ts` (`src/app/shared/credit-request-dialog/`: `priceGap`, `creditTotal`, `buildCreditRequestMessage`, `creditLinesFromReceipt`) — the credit-request message to a supplier, pure and spec-covered; it reuses `unitLabel` and `formatDate` from `supplier-orders.util.ts`.
@@ -1101,6 +1103,14 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Pieces: StockAiDraftComponent, app-stock-ai-draft.
 - Plan 841: `server/routes/ai/menu-import.js` (sub-router) follows the same sub-router pattern, with `callGemini` and the shared limiter from `server/routes/ai.js`.
 - When: a stock suggestion from voice or text is read and reviewed; never a second review UI for stock.
+- Known copies: none.
+
+### stock-areas — storage areas of the kitchen on the stock count
+
+- Status: stable — plan 863
+- Use: `src/app/pages/inventory/components/stock-count/stock-areas-dialog/stock-areas-dialog.component.ts` (`StockAreasDialogComponent`, built on `app-modal-shell`: add, rename, rhythm, shelf order, delete), `stock-area.service.ts` (`StockAreaService`, the browser's one client of the `stockAreas` collection) and `stock-area.util.ts` (`shelfOrder`, `canSwitchArea`, `areaDueState`, `dueAreas`).
+- Pieces: StockAreasDialogComponent, app-stock-areas-dialog, StockAreaService, shelfOrder, canSwitchArea, areaDueState, dueAreas.
+- When: anything that groups products by where they are kept, or asks how often an area must be counted; never a second area list or a second due rule.
 - Known copies: none.
 
 ### stock-extract — `server/utils/stock-extract.js`

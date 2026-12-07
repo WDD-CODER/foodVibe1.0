@@ -52,10 +52,58 @@
   }
 
   // Past counts: date · lines · status chip, in the shared in-panel list (it sits in the list shell's grid).
+  // Plan 863: date · area (may truncate) · lines · status chip, and for the owner the value at the row's end.
   .stock-count__past-list {
-    --list-cols: minmax(0, 1fr) auto auto;
+    --list-cols: auto minmax(0, 1fr) auto auto;
 
     grid-column: 1 / -1;
+  }
+
+  .stock-count__past-list--money {
+    --list-cols: auto minmax(0, 1fr) auto auto auto;
+  }
+
+  .stock-count__past-value {
+    font-variant-numeric: tabular-nums;
+  }
+
+  // Plan 863: the chip row of storage areas, with the manage button beside it.
+  .stock-count__areas {
+    display: flex;
+    grid-column: 1 / -1;
+    gap: var(--space-2);
+    align-items: center;
+
+    min-inline-size: 0;
+
+    padding-block: var(--space-1);
+  }
+
+  .stock-count__bell {
+    margin-inline-start: var(--space-1);
+
+    color: var(--color-warning, var(--color-primary));
+  }
+
+  .stock-count__reminder {
+    grid-column: 1 / -1;
+
+    margin-block: var(--space-2);
+    padding-inline: var(--space-4);
+
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-semibold);
+  }
+
+  .stock-count__reminder-name {
+    padding: 0;
+
+    background: none;
+    border: 0;
+    color: var(--color-primary);
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
   }
 
   .stock-count__filter-title {

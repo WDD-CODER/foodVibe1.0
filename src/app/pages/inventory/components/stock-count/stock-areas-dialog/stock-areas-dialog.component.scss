@@ -1,0 +1,29 @@
+// The controls and the stacks are the shared engine classes; only the dialog's own grid lines live here.
+@layer components {
+  :host {
+    display: contents;
+  }
+
+  .sa-dialog__add {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-2);
+  }
+
+  .sa-area__head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    column-gap: var(--space-2);
+  }
+
+  .sa-area__cadence {
+    min-inline-size: 8rem;
+  }
+
+  .sa-product__name {
+    margin-inline-end: auto;
+
+    overflow-wrap: anywhere;
+  }
+}

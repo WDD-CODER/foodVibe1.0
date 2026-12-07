@@ -12,11 +12,16 @@ export const stockCountSchema = z.strictObject({
   source: z.enum(STOCK_COUNT_SOURCES),
   draftIds: z.array(z.string()).max(20).optional(),
   note: z.string().max(500).optional(),
+  areaId: z.string().min(1).max(64).optional(),
+  areaName: z.string().max(40).optional(),
+  totalValue: z.number().min(0).optional(),
+  unpricedLines: z.number().int().min(0).optional(),
   lines: z.array(z.strictObject({
     productId: z.string().min(1),
     quantity: z.number().min(0),
     unit: z.string().min(1).max(40),
-    baseQuantity: z.number().min(0)
+    baseQuantity: z.number().min(0),
+    value: z.number().min(0).optional()
   })).max(2000),
   finalAt: z.number().optional(),
   finalBy: z.string().optional()

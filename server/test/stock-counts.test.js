@@ -37,7 +37,7 @@ async function product(id, businessId, extra = {}) {
 }
 
 beforeEach(async () => {
-  for (const c of ['stockCounts', 'products', 'taxonomyTerms']) await testDb().collection(c).deleteMany({})
+  for (const c of ['stockCounts', 'stockAreas', 'products', 'taxonomyTerms']) await testDb().collection(c).deleteMany({})
   await product('flour', 'b1')
   await product('rice', 'b1')
   await product('other', 'b2')
@@ -231,5 +231,114 @@ describe('finalize confirms the AI drafts of the count (plan 637)', () => {
     expect(res.body.status).toBe('final')
     expect((await drafts().findOne({ _id: 'foreign' })).status).toBe('pending')
     expect((await drafts().findOne({ _id: 'd1' })).status).toBe('confirmed')
+  })
+})
+
+describe('storage areas and the value of a count (plan 863)', () => {
+  const area = async (id, businessId, productIds, extra = {}) => {
+    await testDb().collection('stockAreas').insertOne({
+      _id: id, businessId, schemaVersion: 2, createdBy: 'own1', createdAt: 1, updatedAt: 1,
+      name: 'area ' + id, productIds, ...extra,
+    })
+  }
+  const priced = (id, prices) => product(id, 'b1', { sources: prices.map((price, i) => ({ supplierId: 's' + i, price })) })
+
+  it('stores areaId and the area name, and refuses an unknown or foreign area', async () => {
+    await area('a1', 'b1', ['flour'], { name: 'מקרר' })
+    await area('a2', 'b2', ['other'])
+    const ok = await post(STAFF, body([line('flour', 1, 'kg')], NOW - HOUR, { areaId: 'a1' }))
+    expect(ok.status).toBe(201)
+    expect(ok.body).toMatchObject({ areaId: 'a1', areaName: 'מקרר' })
+    for (const areaId of ['nope', 'a2']) {
+      const bad = await post(OWNER, body([line('flour', 1, 'kg')], NOW - HOUR, { areaId }))
+      expect(bad.status).toBe(400)
+      expect(bad.body.error).toBe('UNKNOWN_AREA')
+    }
+  })
+
+  it('answers 400 LINE_OUTSIDE_AREA with the line position; no area works as before', async () => {
+    await area('a1', 'b1', ['flour'])
+    const bad = await post(OWNER, body([line('flour', 1, 'kg'), line('rice', 1, 'kg')], NOW - HOUR, { areaId: 'a1' }))
+    expect(bad.status).toBe(400)
+    expect(bad.body).toEqual({ error: 'LINE_OUTSIDE_AREA', line: 1 })
+    const plain = await post(OWNER, body([line('flour', 1, 'kg'), line('rice', 1, 'kg')]))
+    expect(plain.status).toBe(201)
+    expect(plain.body.areaId).toBeUndefined()
+  })
+
+  it('a PUT without areaId removes the area from a draft', async () => {
+    await area('a1', 'b1', ['flour'])
+    const d = await post(OWNER, body([line('flour', 1, 'kg')], NOW - HOUR, { areaId: 'a1' }))
+    const kept = await put(OWNER, d.body._id, body([line('flour', 2, 'kg')], NOW - HOUR, { areaId: 'a1' }))
+    expect(kept.body.areaId).toBe('a1')
+    const res = await put(OWNER, d.body._id, body([line('flour', 2, 'kg')]))
+    expect(res.status).toBe(200)
+    expect(res.body.areaId).toBeUndefined()
+    expect(res.body.areaName).toBeUndefined()
+  })
+
+  it('finalising stores line values at the cheapest price and totalValue; unpriced lines are counted', async () => {
+    await priced('milk', [5, 3.333])
+    const d = await post(OWNER, body([line('milk', 3, 'kg'), line('flour', 2, 'kg')]))
+    const fin = await finalize(OWNER, d.body._id)
+    expect(fin.status).toBe(200)
+    const [milk, flour] = fin.body.lines
+    expect(milk.value).toBe(10)
+    expect(flour.value).toBeUndefined()
+    expect(fin.body.unpricedLines).toBe(1)
+    expect(fin.body.totalValue).toBe(10)
+  })
+
+  it('hides every value from staff and shows it to the owner', async () => {
+    await priced('milk', [2])
+    const d = await post(STAFF, body([line('milk', 4, 'kg')]))
+    const staffFin = await finalize(STAFF, d.body._id)
+    expect(staffFin.status).toBe(200)
+    expect(JSON.stringify(staffFin.body)).not.toMatch(/totalValue|"value"/)
+    const staffList = await list(STAFF, '?status=final')
+    expect(JSON.stringify(staffList.body)).not.toMatch(/totalValue|"value"/)
+    const ownerList = await list(OWNER, '?status=final')
+    expect(ownerList.body[0].totalValue).toBe(8)
+    expect(ownerList.body[0].lines[0].value).toBe(8)
+    const d2 = await post(STAFF, body([line('milk', 1, 'kg')]))
+    expect(JSON.stringify(d2.body)).not.toMatch(/totalValue|"value"/)
+    const upd = await put(STAFF, d2.body._id, body([line('milk', 2, 'kg')]))
+    expect(JSON.stringify(upd.body)).not.toMatch(/totalValue|"value"/)
+  })
+
+  it('on-hand keeps each product newest final line across two final counts of different areas', async () => {
+    await area('a1', 'b1', ['flour'])
+    await area('a2', 'b1', ['rice'])
+    const c1 = await post(OWNER, body([line('flour', 4, 'kg')], NOW - 3 * HOUR, { areaId: 'a1' }))
+    const c2 = await post(OWNER, body([line('rice', 7, 'kg')], NOW - 2 * HOUR, { areaId: 'a2' }))
+    await finalize(OWNER, c1.body._id)
+    await finalize(OWNER, c2.body._id)
+    expect((await onHand(OWNER)).body).toEqual([
+      { productId: 'flour', baseQuantity: 4, countedAt: NOW - 3 * HOUR },
+      { productId: 'rice', baseQuantity: 7, countedAt: NOW - 2 * HOUR },
+    ])
+  })
+
+  it('stockAreas: staff write is 403, owner write works, staff can read', async () => {
+    const doc = { name: 'מקרר', productIds: ['flour'], cadence: 'weekly' }
+    const denied = await request(app).post('/api/v1/data/stockAreas').set(as(STAFF)).send(doc)
+    expect(denied.status).toBe(403)
+    const made = await request(app).post('/api/v1/data/stockAreas').set(as(OWNER)).send(doc)
+    expect([200, 201]).toContain(made.status)
+    const read = await request(app).get('/api/v1/data/stockAreas').set(as(STAFF))
+    expect(read.status).toBe(200)
+    const items = Array.isArray(read.body) ? read.body : read.body.items ?? read.body.data
+    expect(items.map(a => a.name)).toEqual(['מקרר'])
+  })
+
+  it('stockAreas: a PUT with cadence null removes the rhythm', async () => {
+    await area('a1', 'b1', ['flour'], { cadence: 'weekly' })
+    const res = await request(app).put('/api/v1/data/stockAreas/a1').set(as(OWNER))
+      .send({ name: 'מקרר', productIds: ['flour'], cadence: null })
+    expect(res.status).toBe(200)
+    expect(res.body).not.toHaveProperty('cadence')
+    const stored = await testDb().collection('stockAreas').findOne({ _id: 'a1' })
+    expect(stored).not.toHaveProperty('cadence')
+    expect(stored.name).toBe('מקרר')
   })
 })

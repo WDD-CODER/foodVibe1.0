@@ -2,7 +2,7 @@ import { signal } from '@angular/core'
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { HttpErrorResponse } from '@angular/common/http'
-import { ListChecks, LucideAngularModule } from 'lucide-angular'
+import { ListChecks, LucideAngularModule, Settings } from 'lucide-angular'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
 import type { Product } from '@models/product.model'
 import { By } from '@angular/platform-browser'
@@ -19,6 +19,9 @@ import { OfflineSyncService } from '@services/offline-sync.service'
 import { StockCountService } from '../../services/stock-count.service'
 import { StockCountComponent } from './stock-count.component'
 import { PastCountsService } from './past-counts.service'
+import { StockAreaService } from './stock-area.service'
+import type { StockArea } from '@schemas/entities/stock-area.schema'
+import type { StockCount } from '@schemas/entities/stock-count.schema'
 import { CounterComponent } from 'src/app/shared/counter/counter.component'
 import { ReturnToService } from '@services/return-to.service'
 import { TOOLTIP_TAP_QUERY } from 'src/app/shared/tooltip/tooltip.directive'
@@ -48,7 +51,8 @@ describe('StockCountComponent', () => {
   ): Promise<void> {
     // Plan 651: the autosave waits 2 s; a mocked clock keeps it from firing while a test waits for the page to settle.
     jasmine.clock().install()
-    userSignal = signal({ _id: 'u1' })
+    userSignal = signal({ _id: 'u1', businessRole: role })
+    areaList = signal<StockArea[]>(areaList())
     service = jasmine.createSpyObj<StockCountService>('StockCountService', [
       'loadOnHand',
       'loadOpenDraft',
@@ -65,12 +69,12 @@ describe('StockCountComponent', () => {
     logError = jasmine.createSpy('error')
     navigate = jasmine.createSpy('navigate').and.resolveTo(true)
     past = jasmine.createSpyObj<PastCountsService>('PastCountsService', ['list'])
-    past.list.and.resolveTo([])
+    past.list.and.resolveTo(pastRows)
     saveProduct = jasmine.createSpy('saveProduct').and.resolveTo(null)
     openUnitCreator = jasmine.createSpy('openUnitCreator')
     unitAdded = Promise.resolve(null)
     TestBed.configureTestingModule({
-      imports: [StockCountComponent, LucideAngularModule.pick({ ...TEST_LUCIDE_ICONS, ListChecks })],
+      imports: [StockCountComponent, LucideAngularModule.pick({ ...TEST_LUCIDE_ICONS, ListChecks, Settings })],
       providers: [
         { provide: KitchenStateService, useValue: { products_: signal(products), saveProduct } },
         { provide: StockCountService, useValue: service },
@@ -85,6 +89,15 @@ describe('StockCountComponent', () => {
         { provide: Router, useValue: { navigate } },
         { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap(query) } } },
         { provide: PastCountsService, useValue: past },
+        {
+          provide: StockAreaService,
+          useValue: {
+            areasSorted_: areaList,
+            loadFailed_: areasFailed,
+            ensureLoaded: () => Promise.resolve(),
+            retryLoad: jasmine.createSpy('retryLoad').and.resolveTo()
+          }
+        },
         { provide: ReturnToService, useValue: returnTo },
         { provide: TranslationService, useValue: { translate: (k: string) => unitNames[k] ?? k } }
       ]
@@ -99,7 +112,12 @@ describe('StockCountComponent', () => {
     fixture.detectChanges()
   }
 
-  let userSignal = signal<{ _id: string }>({ _id: 'u1' })
+  let userSignal = signal<{ _id: string; businessRole?: string }>({ _id: 'u1' })
+  /** Plan 863: the storage areas the page gets, the failure of their load, and the caller's role. */
+  let areaList = signal<StockArea[]>([])
+  let areasFailed = signal(false)
+  let pastRows: StockCount[] = []
+  let role: string | undefined
   let narrowMode = false
   /** Plan 658: the saved Hebrew names of units, by key (a key with none reads as itself). */
   let unitNames: Record<string, string> = {}
@@ -109,6 +127,10 @@ describe('StockCountComponent', () => {
   afterEach(() => {
     localStorage.clear()
     narrowMode = false
+    role = undefined
+    pastRows = []
+    areaList = signal<StockArea[]>([])
+    areasFailed = signal(false)
     unitNames = {}
     jasmine.clock().uninstall()
     returnTo = new ReturnToService()
@@ -1310,6 +1332,238 @@ describe('StockCountComponent', () => {
       await setup([product('a', 'אורז')], { _id: 'c9', updatedAt: 99, countedAt: Date.now(), lines: [] })
       expect(offline().has('stock-draft', 'draft')).toBeFalse()
       expect(el().querySelector('[data-testid="stk-unsent"]')).toBeNull()
+    })
+  })
+
+  describe('plan 863 — storage areas, the reminder and the value', () => {
+    const DAY = 24 * 3_600_000
+    const area = (id: string, name: string, productIds: string[], cadence?: 'weekly' | 'monthly'): StockArea => ({
+      _id: id,
+      schemaVersion: 2,
+      businessId: 'b',
+      createdBy: 'u',
+      createdAt: 1,
+      updatedAt: 1,
+      name,
+      productIds,
+      ...(cadence && { cadence })
+    })
+    const three = [product('a', 'אורז'), product('b', 'קמח'), product('c', 'סוכר')]
+    const chips = () => Array.from(el().querySelectorAll<HTMLElement>('[data-testid="stk-area-chip"]'))
+    const names = () => rows().map((r) => r.querySelector('.stock-count__name')!.textContent!.trim())
+
+    it('choosing an area shows only its products in shelf order; all shows every product again', async () => {
+      areaList.set([area('a1', 'מקרר', ['c', 'a'])])
+      await setup(three)
+      expect(names()).toEqual(['אורז', 'סוכר', 'קמח'])
+      chips()[0].click()
+      await settle()
+      expect(names()).toEqual(['סוכר', 'אורז'])
+      btn('stk-area-chip-all').click()
+      await settle()
+      expect(names().length).toBe(3)
+    })
+
+    it('the reminder names the due areas, a never-counted area has a bell, an ok one has none', async () => {
+      areaList.set([area('a1', 'מקרר', ['a'], 'weekly'), area('a2', 'מחסן', ['b'], 'weekly'), area('a3', 'יבש', ['c'])])
+      pastRows = [
+        { _id: 'k1', status: 'final', countedAt: Date.now() - DAY, areaId: 'a2', lines: [] } as unknown as StockCount
+      ]
+      await setup(three)
+      const reminder = el().querySelector<HTMLElement>('[data-testid="stk-reminder"]')!
+      expect(reminder.textContent).toContain('מקרר')
+      expect(reminder.textContent).not.toContain('מחסן')
+      expect(reminder.textContent).not.toContain('יבש')
+      expect(el().querySelectorAll('[data-testid="stk-area-due"]').length).toBe(1)
+    })
+
+    it('shows no reminder when nothing is due', async () => {
+      areaList.set([area('a1', 'מקרר', ['a'])])
+      await setup(three)
+      expect(el().querySelector('[data-testid="stk-reminder"]')).toBeNull()
+    })
+
+    it('a name in the reminder chooses that area', async () => {
+      areaList.set([area('a1', 'מקרר', ['c', 'a'], 'weekly')])
+      await setup(three)
+      el().querySelector<HTMLButtonElement>('[data-testid="stk-reminder-area"]')!.click()
+      await settle()
+      expect(names()).toEqual(['סוכר', 'אורז'])
+    })
+
+    it('locks the chips with the reason while counted lines sit outside the chosen area; typed amounts stay', async () => {
+      areaList.set([area('a1', 'מקרר', ['a', 'b']), area('a2', 'מחסן', ['c'])])
+      await setup(three)
+      chips()[0].click()
+      await settle()
+      comp().setAmount(three[0], 3)
+      await settle()
+      expect(chips()[1].getAttribute('aria-disabled')).toBe('true')
+      chips()[1].click()
+      await settle()
+      expect(names()).toEqual(['אורז', 'קמח'])
+      btn('stk-area-chip-all').click()
+      await settle()
+      expect(names().length).toBe(3)
+      expect(chipOf(rows()[0]).checked).toBeTrue()
+    })
+
+    it('a saved draft of an area count reopens on that area and saves with its id', async () => {
+      areaList.set([area('a1', 'מקרר', ['a', 'b'])])
+      await setup(three, {
+        _id: 'c9',
+        updatedAt: 5,
+        countedAt: Date.now(),
+        areaId: 'a1',
+        source: 'manual',
+        lines: [{ productId: 'a', quantity: 2, unit: 'kg' }]
+      })
+      expect(chips()[0].classList.contains('active')).toBeTrue()
+      expect(names()).toEqual(['אורז', 'קמח'])
+      comp().setAmount(three[1], 4)
+      await settle()
+      await save()
+      expect(service.saveDraft.calls.mostRecent().args[0]).toEqual(jasmine.objectContaining({ areaId: 'a1' }))
+    })
+
+    it('a draft whose area is gone opens on the whole kitchen', async () => {
+      areaList.set([area('a1', 'מקרר', ['a'])])
+      await setup(three, {
+        _id: 'c9',
+        updatedAt: 5,
+        countedAt: Date.now(),
+        areaId: 'gone',
+        source: 'manual',
+        lines: [{ productId: 'b', quantity: 2, unit: 'kg' }]
+      })
+      expect(names().length).toBe(3)
+      expect(chipOf(rows()[2]).checked).toBeTrue()
+    })
+
+    const fill = async (productId: string, unit: string | null): Promise<void> => {
+      const ai = fixture.debugElement.query(By.directive(StockAiDraftComponent))
+        .componentInstance as StockAiDraftComponent
+      const line = unit === null ? { unit, unitMissing: true } : { unit }
+      ai.extracted.emit({
+        answer: { draftId: null, lines: [{ productId, quantity: 2, ...line }], unmatched: [] },
+        source: 'voice'
+      } as never)
+      await settle()
+    }
+
+    for (const unit of ['kg', null]) {
+      it(`a filled product outside the chosen area (unit ${unit}) shows the whole kitchen and says why`, async () => {
+        areaList.set([area('a1', 'מקרר', ['a', 'b'])])
+        await setup(three)
+        chips()[0].click()
+        await settle()
+        await fill('c', unit)
+        expect(btn('stk-area-chip-all').classList.contains('active')).toBeTrue()
+        // The filled row moves to the top and carries the AI tag beside its name.
+        expect(names()[0]).toMatch(/^סוכר/)
+        expect(onSetWarningMsg).toHaveBeenCalledWith('stk_line_outside_area')
+        expect(onSetSuccessMsg).not.toHaveBeenCalled()
+        if (unit) {
+          await save()
+          expect(service.saveDraft.calls.mostRecent().args[0].areaId).toBeUndefined()
+        }
+      })
+    }
+
+    it('a filled product inside the chosen area keeps the area', async () => {
+      areaList.set([area('a1', 'מקרר', ['a', 'b'])])
+      await setup(three)
+      chips()[0].click()
+      await settle()
+      await fill('a', 'kg')
+      expect(chips()[0].classList.contains('active')).toBeTrue()
+      expect(onSetWarningMsg).not.toHaveBeenCalled()
+    })
+
+    it('a draft with a product since removed from its area opens on the whole kitchen and saves without it', async () => {
+      areaList.set([area('a1', 'מקרר', ['a'])])
+      await setup(three, {
+        _id: 'c9',
+        updatedAt: 5,
+        countedAt: Date.now(),
+        areaId: 'a1',
+        source: 'manual',
+        lines: [{ productId: 'b', quantity: 2, unit: 'kg' }]
+      })
+      expect(names().length).toBe(3)
+      await save()
+      expect(service.saveDraft.calls.mostRecent().args[0].areaId).toBeUndefined()
+    })
+
+    it('pressing a chip with nothing counted is not an unsaved change', async () => {
+      areaList.set([area('a1', 'מקרר', ['a'])])
+      await setup(three)
+      chips()[0].click()
+      await settle()
+      expect((fixture.componentInstance as unknown as { hasRealChanges(): boolean }).hasRealChanges()).toBeFalse()
+    })
+
+    it('a full count sends no areaId', async () => {
+      areaList.set([area('a1', 'מקרר', ['a'])])
+      await setup(three)
+      comp().setAmount(three[0], 1)
+      await settle()
+      await save()
+      expect(service.saveDraft.calls.mostRecent().args[0].areaId).toBeUndefined()
+    })
+
+    it('the owner sees the manage button', async () => {
+      role = 'owner'
+      await setup(three)
+      expect(btn('stk-areas-manage')).not.toBeNull()
+    })
+
+    it('staff do not see the manage button but use the chips', async () => {
+      role = 'staff'
+      areaList.set([area('a1', 'מקרר', ['a'])])
+      await setup(three)
+      expect(el().querySelector('[data-testid="stk-areas-manage"]')).toBeNull()
+      expect(chips().length).toBe(1)
+    })
+
+    it('closing a count tells the owner the value, and staff only that it closed', async () => {
+      unitNames = { stk_finalized_value: 'שווי {amount}', stk_finalized: 'נסגרה' }
+      role = 'owner'
+      await setup(three)
+      service.finalize.and.resolveTo({ _id: 'c1', totalValue: 12.5 } as never)
+      comp().setAmount(three[0], 1)
+      await (fixture.componentInstance as unknown as { finalize(): Promise<boolean> }).finalize()
+      expect(onSetSuccessMsg).toHaveBeenCalledWith('שווי ₪12.50')
+    })
+
+    it('a failed areas load keeps the whole-kitchen sheet and offers a retry', async () => {
+      areasFailed.set(true)
+      await setup(three)
+      expect(el().querySelector('[data-testid="stk-areas-failed"]')).not.toBeNull()
+      expect(names().length).toBe(3)
+    })
+
+    it('the past-counts row shows the area name, «כל המטבח» for a full count, and the value only for the owner', async () => {
+      unitNames = { stk_area_full: 'כל המטבח' }
+      role = 'owner'
+      pastRows = [
+        { _id: 'k1', status: 'final', countedAt: 5, areaName: 'מקרר', totalValue: 40, lines: [] },
+        { _id: 'k2', status: 'final', countedAt: 4, lines: [] }
+      ] as unknown as StockCount[]
+      await setup(three)
+      btn('stk-tab-past').click()
+      await settle()
+      const cells = Array.from(el().querySelectorAll('[data-testid="stk-past-area"]')).map((c) => c.textContent!.trim())
+      expect(cells).toEqual(['מקרר', 'כל המטבח'])
+      expect(el().querySelector('[data-testid="stk-past-value"]')!.textContent).toContain('₪40.00')
+    })
+
+    it('the past-counts row shows no value to staff', async () => {
+      pastRows = [{ _id: 'k1', status: 'final', countedAt: 5, totalValue: 40, lines: [] }] as unknown as StockCount[]
+      await setup(three)
+      btn('stk-tab-past').click()
+      await settle()
+      expect(el().querySelector('[data-testid="stk-past-value"]')).toBeNull()
     })
   })
 })

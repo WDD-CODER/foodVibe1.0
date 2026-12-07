@@ -5,7 +5,7 @@
   [gridTemplate]="gridTemplate_()"
   [mobileGridTemplate]="mobileGridTemplate_()"
   [resultCount]="countedCount_()"
-  [resultTotal]="products_().length"
+  [resultTotal]="sheetTotal_()"
 >
   <ng-container shell-title>{{ 'stk_title' | translatePipe }}</ng-container>
 
@@ -83,6 +83,49 @@
         {{ 'stk_past_counts' | translatePipe }}
       </button>
     </div>
+    @if (view_() === 'sheet' && (areas_().length > 0 || isOwner_())) {
+      <div class="stock-count__areas" data-testid="stk-areas">
+        <app-scroll-rail snap="proximity">
+          <button
+            type="button"
+            class="c-chip c-chip--tab"
+            data-testid="stk-area-chip-all"
+            [class.active]="areaId_() === null"
+            (click)="chooseArea(null)"
+          >
+            {{ 'stk_area_all' | translatePipe }}
+          </button>
+          @for (area of areas_(); track area._id) {
+            <button
+              type="button"
+              class="c-chip c-chip--tab"
+              data-testid="stk-area-chip"
+              [class.active]="areaId_() === area._id"
+              [appDisabledWhy]="areaLockedWhy_(area._id)"
+              [disabledWhyTip]="dueById_().get(area._id) ? dueTip_(dueById_().get(area._id)!) : null"
+              (click)="chooseArea(area._id)"
+            >
+              {{ area.name }}
+              @if (dueById_().has(area._id)) {
+                <lucide-icon name="bell" [size]="14" class="stock-count__bell" data-testid="stk-area-due"></lucide-icon>
+              }
+            </button>
+          }
+        </app-scroll-rail>
+        @if (isOwner_()) {
+          <button
+            type="button"
+            class="c-icon-btn"
+            data-testid="stk-areas-manage"
+            [attr.aria-label]="'stk_area_manage' | translatePipe"
+            [appTooltip]="'stk_area_manage' | translatePipe"
+            (click)="areasDialogOpen_.set(true)"
+          >
+            <lucide-icon name="settings" [size]="18"></lucide-icon>
+          </button>
+        }
+      </div>
+    }
     @if (view_() === 'sheet') {
       <div class="c-grid-header-cell stock-count__head-name" role="columnheader">{{ 'product' | translatePipe }}</div>
       <div class="c-grid-header-cell" role="columnheader">{{ 'stk_col_amount' | translatePipe }}</div>
@@ -119,7 +162,7 @@
         </div>
       } @else {
         @if (pastCounts_().length > 0) {
-          <ul class="c-list stock-count__past-list" role="list">
+          <ul class="c-list stock-count__past-list" [class.stock-count__past-list--money]="isOwner_()" role="list">
             @for (c of pastCounts_(); track c._id) {
               <li
                 class="c-list-row"
@@ -132,10 +175,23 @@
                 (keydown.enter)="openPastDraft(c)"
               >
                 <span class="c-list-body-cell">{{ c.countedAt | date: 'dd/MM/yyyy' }}</span>
+                <span class="c-list-body-cell c-ellipsis" data-testid="stk-past-area">{{
+                  c.areaName ?? ('stk_area_full' | translatePipe)
+                }}</span>
                 <span class="c-list-body-cell">{{ c.lines.length }}</span>
                 <span class="c-list-body-cell">
                   <span class="c-chip c-chip--tag">{{ countStatusKey_(c) | translatePipe }}</span>
                 </span>
+                @if (isOwner_()) {
+                  <span
+                    class="c-list-body-cell stock-count__past-value"
+                    data-testid="stk-past-value"
+                    [attr.tabindex]="c.totalValue !== undefined ? 0 : null"
+                    [appTooltip]="c.totalValue !== undefined ? valueTip_(c) : null"
+                    dir="ltr"
+                    >{{ c.totalValue !== undefined ? money_(c.totalValue) : '' }}</span
+                  >
+                }
               </li>
             }
           </ul>
@@ -156,6 +212,31 @@
         <app-empty-state messageKey="stk_empty_products" icon="list-checks" />
       </div>
     } @else {
+      @if (areasFailed_()) {
+        <p class="stock-count__draft-note" data-testid="stk-areas-failed">
+          {{ 'stk_area_load_failed' | translatePipe }}
+          <button type="button" class="c-btn-ghost" data-testid="stk-areas-retry" (click)="retryAreas()">
+            {{ 'retry' | translatePipe }}
+          </button>
+        </p>
+      }
+      @if (dueList_().length > 0) {
+        <p class="stock-count__reminder" data-testid="stk-reminder">
+          {{ bannerParts_().pre }}
+          @for (due of dueList_(); track due.area._id; let last = $last) {
+            <button
+              type="button"
+              class="stock-count__reminder-name"
+              data-testid="stk-reminder-area"
+              [appDisabledWhy]="areaLockedWhy_(due.area._id)"
+              (click)="chooseArea(due.area._id)"
+            >
+              {{ due.area.name }}</button
+            >{{ last ? '' : ', ' }}
+          }
+          {{ bannerParts_().post }}
+        </p>
+      }
       <app-stock-ai-draft
         [conflicts]="conflicts_()"
         [unmatched]="unmatched_()"
@@ -320,14 +401,25 @@
           }
         </div>
       } @empty {
-        <div class="stock-count__state" data-testid="stk-no-match">
-          <app-empty-state
-            messageKey="no_products_match"
-            icon="search"
-            [ctaLabelKey]="search_().trim() ? 'stk_ai_add_new' : null"
-            (ctaClick)="addNewForSearch()"
-          />
-        </div>
+        @if (currentArea_() && sheetTotal_() === 0) {
+          <div class="stock-count__state" data-testid="stk-area-no-products">
+            <app-empty-state
+              messageKey="stk_area_no_products"
+              icon="list-checks"
+              [ctaLabelKey]="isOwner_() ? 'stk_area_manage' : null"
+              (ctaClick)="areasDialogOpen_.set(true)"
+            />
+          </div>
+        } @else {
+          <div class="stock-count__state" data-testid="stk-no-match">
+            <app-empty-state
+              messageKey="no_products_match"
+              icon="search"
+              [ctaLabelKey]="search_().trim() ? 'stk_ai_add_new' : null"
+              (ctaClick)="addNewForSearch()"
+            />
+          </div>
+        }
       }
       @if (hiddenCount_() > 0) {
         <div class="stock-count__state">
@@ -359,3 +451,7 @@
     </div>
   </ng-container>
 </app-list-shell>
+
+@if (areasDialogOpen_()) {
+  <app-stock-areas-dialog (saved)="onAreasSaved()" (closed)="areasDialogOpen_.set(false)" />
+}
