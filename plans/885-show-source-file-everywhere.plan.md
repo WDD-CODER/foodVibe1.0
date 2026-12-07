@@ -105,6 +105,13 @@ docs/brain/inventory.md
 docs/brain/remarks/**
 .claude/todo.md
 plans/885-show-source-file-everywhere.plan.md
+server/test/admin-business-delete.test.js
+server/test/ai-invoice-read.test.js
+server/test/ai-voice-transcribe.test.js
+server/test/business-exit.test.js
+server/test/retention.test.js
+src/app/core/services/async-storage.service.spec.ts
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
