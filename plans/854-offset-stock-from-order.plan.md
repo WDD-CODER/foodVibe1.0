@@ -64,6 +64,8 @@ public/assets/data/dictionary.json
 docs/brain/component-families.md
 docs/brain/inventory.md
 e2e/ui/854-1.spec.ts
+src/app/core/engine/merged-plan.ts
+src/app/pages/production-units/production-units.page.ts
 ```
 
 ## Read Scope
