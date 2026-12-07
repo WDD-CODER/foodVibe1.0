@@ -79,6 +79,7 @@ append the path to the scope block above and retry.
 ## Reuse Check
 
 - `supplier-schedule.util.ts` — family: helpers — rung: 3 — why: pure date and minimum-order functions are a new file in `src/app/core/utils/` (one file per topic, each with a spec), next to `supplier-orders.util.ts`; money is formatted with the existing `formatMoney` and dates with the existing `formatDate` of `supplier-orders.util.ts`. No new component (the hints are lines inside the existing supplier card) and no new `.c-*` class (the few `so-*` classes live in the component `.scss`).
+- `.so-terms-summary`, `.so-terms`, `.so-terms-row`, `.so-terms-warn` — family: helpers — rung: 3 — why: new component-local classes in the supplier-orders `.scss` for the summary line and the per-supplier terms lines; no shared family fits (not a chip row, not a list).
 
 ## Adopt Check
 - none — why: no npm package is added; the date arithmetic is a handful of whole-day steps on `YYYY-MM-DD` strings and `Date.UTC`.

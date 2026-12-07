@@ -150,8 +150,9 @@
   .so-terms-row {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-1);
-    align-items: center;
+    row-gap: var(--space-1);
+    column-gap: var(--space-3);
+    align-items: baseline;
   }
 
   .so-terms-warn {
