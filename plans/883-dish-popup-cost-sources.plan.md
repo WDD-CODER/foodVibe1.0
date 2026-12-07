@@ -75,6 +75,9 @@ docs/brain/remarks/**
 _shared/debt-baseline.json
 .claude/todo.md
 plans/883-dish-popup-cost-sources.plan.md
+src/app/core/services/menu-dish-data.service.spec.ts
+src/app/pages/diagnosis/components/diag-invoice-queue/diag-invoice-queue.component.spec.ts
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
