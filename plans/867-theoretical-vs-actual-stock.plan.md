@@ -240,3 +240,7 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - behaviour: the usage route keeps the `dish_analysis` module gate; a business without it sees "—" with the notice — reverse: register the route above `requireModule`.
 - Evidence at `3a0993f3`: `pnpm run build` → exit 0; `pnpm run lint` → 0 errors, 75 warnings; `pnpm run test:ci` → first run exit 1, rerun TOTAL: 4913 SUCCESS; `vitest run` on the sales, stock, module, permission and business-scope server tests → 11 files, 328 passed.
 - Open: `node scripts/scope-check.mjs --diff=origin/orch/pilot-w3` → exit 1, `SCOPE: test-out server/test/sales-days.test.js`. The run branch's copy of this plan lacks the two approved lines, because ask 867-1 was filed as `privacy` and only a `scope` ask adds paths there.
+
+### Resume after ask 867-2 (2026-12-07)
+- Human answer: `approved: server/routes/sales-days.js, server/test/sales-days.test.js`. The run branch (`ef0ade6a`, merged in `d24cc915`) now lists both paths, which closes the open line above.
+- Evidence at `d24cc915`: `pnpm run build` → exit 0; `pnpm run lint` → 0 errors, 75 warnings; `pnpm run test:ci` → TOTAL: 4913 SUCCESS; `vitest run test/sales-days.test.js` → 19 passed; `node scripts/scope-check.mjs --diff=origin/orch/pilot-w3` → `SCOPE: ok`; kit manifest, kit checks, override, icons, native select, plan ledger and breadcrumbs checks → exit 0; `log-query.mjs` → `SKIP: no database configured`.
