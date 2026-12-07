@@ -325,7 +325,7 @@ describe('export', () => {
         const match =
           r.name === 'בצל' ? { baseUnit: 'kg', sources: products[0].sources } : { baseUnit: 'kg', sources: [] }
         const supplier = suppliers.find((s) => s.nameHebrew === r.supplierName)?._id ?? null
-        return classifyProductRow({ ...r, reasons: r.reasons.filter((x) => x !== 'no_price') }, match, supplier).status
+        return classifyProductRow(r, match, supplier).status
       })
       expect(statuses).toEqual(['same', 'same', 'same'])
     })

@@ -533,7 +533,9 @@ export function classifyProductRow(
   match: MatchedProduct | undefined,
   supplierId: string | null
 ): { status: ProductRowStatus; reasons: RowReason[] } {
-  if (row.reasons.length) return { status: 'problem', reasons: row.reasons }
+  // A matched product with no price in the file (a product with no supplier in the price list download) changes nothing.
+  const reasons = match ? row.reasons.filter((r) => r !== 'no_price') : row.reasons
+  if (reasons.length) return { status: 'problem', reasons }
   if (!match) return { status: 'new', reasons: [] }
   if (row.price === null) return { status: 'same', reasons: [] }
   const converted = priceInProductUnit(row.price, row.baseUnit, match.baseUnit)
