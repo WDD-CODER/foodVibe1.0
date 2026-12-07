@@ -125,6 +125,17 @@ src/app/core/services/recipe-cost.service.spec.ts
 src/app/core/services/recipe-export.service.spec.ts
 src/app/core/services/scaling.service.spec.ts
 src/app/core/services/trash.service.spec.ts
+src/app/core/services/product-data.service.ts
+src/app/core/models/product.model.ts
+src/app/core/models/recipe.model.ts
+src/app/core/models/supplier.model.ts
+src/app/core/models/client.model.ts
+src/app/pages/inventory/components/inventory-product-list/inventory-product-list.component.ts
+src/app/core/services/ai-recipe-draft.service.ts
+src/app/pages/recipe-builder/services/recipe-ai-flow.service.ts
+src/app/pages/recipe-builder/recipe-builder.page.ts
+server/routes/generic.js
+_shared/product-defaults.md
 ```
 
 ## Read Scope
