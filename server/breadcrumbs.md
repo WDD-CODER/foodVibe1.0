@@ -100,9 +100,9 @@
 | `scripts/lib/backup-retention.js` | `selectReleasesToDelete(tags, { daily, weekly })` (plan 793): pure; CLI reads tags on stdin, prints those to delete (14 daily, 8 weekly) |
 | `scripts/set-platform-admin.js` | `--target --email [--off] [--confirm-host] [--db] [--write]` (plan 737): the only way to set or clear one user's `isPlatformAdmin`; dry run by default; prints `PLATFORM_ADMIN: <userId> <from> → <to>` |
 | `services/ai-usage.js` | The AI ledger (plan 566): `recordAiUsage` (one `aiUsage` row per Gemini call, fire-and-forget), `estimateCostUsd`, `aggregateAiUsage`, `trackAiOutcome`, `markAiUsageRejected` (plan 580: marks refused answers) |
-| `services/file-store.js` | The private file store (plan 619, C-FILES): `putPrivateFile`, `keepStoredFile`, `signedFileUrl`, `deleteStoredFile`, `readUploadedFile`, `setFileStoreForTests`, `createMemoryFileStore`; only writer of `storedFiles` |
+| `services/file-store.js` | The private file store (plan 619, C-FILES): `putPrivateFile`, `linkSourceFile` (plan 885), `keepStoredFile`, `signedFileUrl`, `deleteStoredFile`, `readUploadedFile`, `setFileStoreForTests`, `createMemoryFileStore`; only writer of `storedFiles` |
 | `services/cloudinary-requests.js` | Pure request builders for the file store (plan 619): `signParams`, `uploadRequest`, `downloadUrl`, `destroyRequest` |
-| `routes/files.js` | `GET /api/v1/files/:id` → `{ url }`, 300-second link (plan 619) |
+| `routes/files.js` | `GET /api/v1/files/:id` → `{ url }`, 300-second link (plan 619); `POST /api/v1/files` keeps a source file and `GET /:id/access` says who may open it (plan 885) |
 | `routes/admin-learning.js` | `GET /api/v1/admin/learning/status` → `{ fileStore }` (plan 619); `GET …/stats` → drafts per flow and model by week, brain counts, private count; counts only (plan 630) |
 | `routes/admin.js` (erase learned data) | `POST /api/v1/admin/businesses/:id/erase-learned` → `{ ok, counts }` via `eraseLearnedData` in `services/business.js` (plan 639); `DELETE /users/:userId?eraseLearned=true` does the same before deleting a business |
 | `routes/admin.js` (platform history) | `GET /api/v1/admin/businesses/:id/platform-history` → `{ rows }` newest first (plan 638); `PUT …/platform` stores `changes` (`platformChangesOf`) |

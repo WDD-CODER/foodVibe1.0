@@ -15,4 +15,6 @@ export interface Supplier {
   /** Shared __master__ supplier this copy was cloned from (admin "delete for everyone"). */
   _masterId?: string
   updatedAt?: number
+  /** Plan 885: the stored file this supplier was made from. */
+  sourceFileId?: string
 }

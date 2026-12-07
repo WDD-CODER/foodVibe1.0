@@ -65,6 +65,7 @@ import { ProductDataService } from '@services/product-data.service'
 import { RecipeDataService } from '@services/recipe-data.service'
 import { DishDataService } from '@services/dish-data.service'
 import { AiProductModalService } from 'src/app/shared/ai-product-modal/ai-product-modal.service'
+import { SourceFileService } from '@services/source-file.service'
 import { resolveDraftMetadata, registerDraftMetadata } from '../../services/ai-draft-metadata.util'
 import { RowActionsMenuComponent } from 'src/app/shared/row-actions-menu/row-actions-menu.component'
 import { COLUMN_CAROUSEL } from 'src/app/shared/column-carousel'
@@ -138,6 +139,7 @@ export class InventoryProductListComponent implements OnInit, OnDestroy {
   private readonly recipeData_ = inject(RecipeDataService)
   private readonly dishData_ = inject(DishDataService)
   private readonly aiProductModal_ = inject(AiProductModalService)
+  private readonly sourceFiles_ = inject(SourceFileService)
 
   protected activeFilters_ = signal<Record<string, string[]>>({})
   protected searchQuery_ = signal<string>('')
@@ -256,7 +258,7 @@ export class InventoryProductListComponent implements OnInit, OnDestroy {
   }
 
   private openAiCreateModal(): void {
-    this.aiProductModal_.open('create', undefined, async (draft) => {
+    this.aiProductModal_.open('create', undefined, async (draft, photo) => {
       const { categories, allergens } = await resolveDraftMetadata(draft, this.metadataRegistry)
       const payload = {
         nameHebrew: draft.nameHebrew,
@@ -275,9 +277,11 @@ export class InventoryProductListComponent implements OnInit, OnDestroy {
         this.userMsg.onSetErrorMsg(this.translationService.translate('product_duplicate_name_error'))
         return
       }
+      // Plan 885: the photo is kept right before the save; a failure saves the product without it.
+      const sourceFileId = photo ? await this.sourceFiles_.upload(photo, 'product-photo') : null
       let created: Product
       try {
-        created = await this.productData_.addProduct(payload)
+        created = await this.productData_.addProduct({ ...payload, ...(sourceFileId && { sourceFileId }) })
       } catch (err) {
         if (!isProductNameTaken(err)) throw err
         this.userMsg.onSetErrorMsg(this.translationService.translate('product_duplicate_name_error'))

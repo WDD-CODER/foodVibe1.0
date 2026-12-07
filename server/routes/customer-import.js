@@ -1,6 +1,7 @@
 'use strict'
 /**
- * Plan 849: suppliers and clients added in bulk from a customer's file (the browser reads the file; no file reaches the server).
+ * Plan 849: suppliers and clients added in bulk from a customer's file (the browser reads the file; the rows are what is imported).
+ * Plan 885: an optional `sourceFileId` (the kept file, see routes/files.js) is stamped on what a request CREATES.
  * Owner or consultant only (`editMoney` on products). Own rate limiter; a request holds at most 200 rows.
  *
  * POST /api/v1/customer-import/suppliers  { rows: [{ name, contactPerson?, phone?, taxId?, minOrderMov?, leadTimeDays? }] }
@@ -22,6 +23,7 @@ const { newId } = require('../utils/id')
 const { normalizeProductName } = require('../utils/price-list-import')
 const { actorOf } = require('../utils/actor')
 const { upsertClientByPhone } = require('../utils/client-upsert')
+const { linkSourceFile } = require('../services/file-store')
 
 const router = Router()
 
@@ -60,6 +62,8 @@ router.post('/suppliers', verifyToken, canImport, limiter, async (req, res) => {
     if (!rows) return
     const existing = await col('suppliers').find({ ...scopeFilter(req), ...LIVE }, { projection: { nameHebrew: 1 } }).toArray()
     const seen = new Set(existing.map(s => normalizeProductName(s.nameHebrew)))
+    // A price list creates the suppliers it names, so its file counts too.
+    const sourceFileId = await linkSourceFile(req, req.body.sourceFileId, ['suppliers', 'prices'])
     const now = Date.now()
     const docs = []
     const skippedRows = []
@@ -83,6 +87,7 @@ router.post('/suppliers', verifyToken, canImport, limiter, async (req, res) => {
         ...(contactPerson ? { contactPerson } : {}),
         ...(phone ? { phone } : {}),
         ...(taxOk ? { taxId } : {}),
+        ...(sourceFileId ? { sourceFileId } : {}),
         updatedAt: now,
       })
       if (!checkStoredDoc('suppliers', doc).ok) { skippedRows.push({ name, reason: 'invalid' }); continue }
@@ -107,6 +112,7 @@ router.post('/clients', verifyToken, canImport, requireModule(['events', 'frontd
     const businessId = req.user.businessId
     let created = 0
     const skippedRows = []
+    const sourceFileId = await linkSourceFile(req, req.body.sourceFileId, ['clients'])
     for (const row of rows) {
       const name = text(row?.name, 100)
       const phone = typeof row?.phone === 'string' ? row.phone.trim() : ''
@@ -125,6 +131,8 @@ router.post('/clients', verifyToken, canImport, requireModule(['events', 'frontd
         if (Object.keys(extra).length && checkStoredDoc('clients', { ...result.client, ...extra }).ok) {
           await col('clients').updateOne({ _id: result.client._id, ...scopeFilter(req) }, { $set: extra })
         }
+        // Its own write: a bad email above must not lose the link.
+        if (sourceFileId) await col('clients').updateOne({ _id: result.client._id, ...scopeFilter(req) }, { $set: { sourceFileId } })
       } catch (err) {
         if (err && err.code === 'BAD_CLIENT') { skippedRows.push({ name, reason: 'invalid' }); continue }
         throw err

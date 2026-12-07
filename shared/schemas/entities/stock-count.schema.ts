@@ -12,6 +12,8 @@ export const stockCountSchema = z.strictObject({
   source: z.enum(STOCK_COUNT_SOURCES),
   draftIds: z.array(z.string()).max(20).optional(),
   note: z.string().max(500).optional(),
+  /** Plan 885: the recording the count was spoken from. */
+  sourceFileId: z.string().max(64).optional(),
   lines: z.array(z.strictObject({
     productId: z.string().min(1),
     quantity: z.number().min(0),

@@ -81,6 +81,9 @@
       } @if (importedDays_() > 0) {
       <p class="ds-row__progress" data-testid="dish-sales-days-line">
         <a routerLink="/restaurant-menu/sales/import">{{ importedDaysText_() }}</a>
+        @for (fileId of sourceFileIds_(); track fileId) {
+        <app-source-file-button [fileId]="fileId" [money]="true" />
+        }
       </p>
       } @if (fillNote_()) {
       <p class="ds-row__progress" data-testid="dish-sales-fill-note">{{ fillNote_() }}</p>

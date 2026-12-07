@@ -8,6 +8,7 @@ import { BusinessService } from '@services/business.service'
 import { currentMonthKey, shiftMonthKey } from 'src/app/core/utils/month-key.util'
 import { InvoiceDataService } from '@services/invoice-data.service'
 import { PermissionService } from '@services/permission.service'
+import { SourceFileService } from '@services/source-file.service'
 import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
 import { InvoicesListComponent } from './invoices-list.component'
@@ -38,7 +39,7 @@ describe('InvoicesListComponent', () => {
     loadState = signal('ready')
     retryLoad = jasmine.createSpy('retryLoad').and.resolveTo()
     reloadFromStorage = jasmine.createSpy('reloadFromStorage').and.resolveTo()
-    openFile = jasmine.createSpy('openFile').and.resolveTo(true)
+    openFile = jasmine.createSpy('open').and.resolveTo('opened')
     onSetErrorMsg = jasmine.createSpy('onSetErrorMsg')
     TestBed.configureTestingModule({
       imports: [InvoicesListComponent, LucideAngularModule.pick({ ...TEST_LUCIDE_ICONS, FileText })],
@@ -46,8 +47,9 @@ describe('InvoicesListComponent', () => {
         provideRouter([]),
         {
           provide: InvoiceDataService,
-          useValue: { allInvoices_: invoices, loadState_: loadState, retryLoad, reloadFromStorage, openFile }
+          useValue: { allInvoices_: invoices, loadState_: loadState, retryLoad, reloadFromStorage }
         },
+        { provide: SourceFileService, useValue: { open: openFile, info: () => Promise.resolve({ openable: true }) } },
         { provide: BusinessService, useValue: { business_: signal(null) } },
         { provide: PermissionService, useValue: { can: () => isOwner } },
         {
@@ -84,7 +86,7 @@ describe('InvoicesListComponent', () => {
   it('shows the owner the lines count and the file button', async () => {
     await setup([invoice('a', { invoiceNumber: 'INV-1', fileId: 'f1' })])
     expect(byId('invoice-lines')?.textContent?.trim()).toBe('2')
-    byId('invoice-open-file')!.click()
+    byId('source-file-button')!.click()
     expect(openFile).toHaveBeenCalledOnceWith('f1')
     expect(el().textContent).toContain('INV-1')
   })
@@ -97,8 +99,8 @@ describe('InvoicesListComponent', () => {
 
   it('shows an error message when the file cannot be opened', async () => {
     await setup([invoice('a', { fileId: 'f1' })])
-    openFile.and.resolveTo(false)
-    byId('invoice-open-file')!.click()
+    openFile.and.resolveTo('failed')
+    byId('source-file-button')!.click()
     await fixture.whenStable()
     expect(onSetErrorMsg).toHaveBeenCalledWith('invoice_file_open_failed')
   })

@@ -54,6 +54,8 @@ export const clientSchema = z.strictObject({
   email: z.string().max(200).optional(),
   notes: z.string().max(2000).optional(),
   source: z.string().max(100).optional(),
+  /** Plan 885: the stored file this was made from. */
+  sourceFileId: z.string().max(64).optional(),
   kinds: z.array(z.enum(CLIENT_KINDS)).max(3).optional(),
   tags: z.array(z.string().min(1).max(40)).max(12).optional(),
   lifecycle: z.enum(CLIENT_LIFECYCLES).optional(),

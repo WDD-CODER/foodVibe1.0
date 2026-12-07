@@ -3,7 +3,7 @@
  * Plan 432: the supplier price-list import, applied in ONE request (INV-3). Owner only (prices are money).
  * A dedicated router because one 200-row import must not eat the generic write limiter (300 writes / 15 min).
  *
- * POST /api/v1/product-import/apply  { supplierId: string | null, rows: ApplyRow[], invoice?: InvoiceApplyInput }
+ * POST /api/v1/product-import/apply  { supplierId: string | null, rows: ApplyRow[], invoice?: InvoiceApplyInput, sourceFileId? }
  *   ApplyRow = { name, baseUnit, price: number | null, category: string | null, purchaseUnit: string | null, purchaseQty: number | null,
  *     targetSupplierId?: string }  (plan 641: update this supplier's existing source of the product instead of adding the
  *     chosen supplier's; not a source of the product or not a supplier of the business -> 400 BAD_TARGET_SUPPLIER, nothing written)
@@ -42,7 +42,7 @@ const { MAX_IMPORT_ROWS, BASE_UNITS, normalizeProductName } = require('../utils/
 const { actorOf } = require('../utils/actor')
 const { changePct, buildInvoiceLines, invoiceKeptRatio } = require('../utils/invoice-trail')
 const { confirmAiDraft } = require('../services/ai-drafts')
-const { keepStoredFile } = require('../services/file-store')
+const { keepStoredFile, linkSourceFile } = require('../services/file-store')
 const { invoiceApplyInputSchema } = require('../generated/schemas/entities/invoice.schema')
 const { invoiceResolveRequestSchema } = require('../generated/schemas/entities/invoice-alias.schema')
 const { learnFromApply, resolveNames } = require('../services/invoice-memory')
@@ -90,6 +90,9 @@ router.post('/apply', verifyToken, (req, res, next) => {
         if (!draft) return res.status(400).json({ error: 'UNKNOWN_DRAFT' })
       }
     }
+
+    // Plan 885: stamped on the products this request CREATES; an id that is not the business's own file is ignored.
+    const sourceFileId = await linkSourceFile(req, req.body.sourceFileId, ['prices', 'invoice-text'])
 
     const supplierId = typeof req.body.supplierId === 'string' && req.body.supplierId ? req.body.supplierId : null
     let chosenSupplier = null
@@ -197,6 +200,7 @@ router.post('/apply', verifyToken, (req, res, next) => {
         minStockLevel: 0,
         expiryDaysDefault: 0,
         nameHebrewNormalized: key,
+        ...(sourceFileId ? { sourceFileId } : {}),
         _masterId: _id,
         _userModified: false,
         updatedAt: now,

@@ -6,6 +6,8 @@ import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
 import { DishSalesMonthDataService } from '@services/dish-sales-month-data.service'
 import { MenuDishDataService } from '@services/menu-dish-data.service'
 import { PermissionService } from '@services/permission.service'
+import { SourceFileService } from '@services/source-file.service'
+import { UserMsgService } from '@services/user-msg.service'
 import { TranslationService } from '@services/translation.service'
 import type { MenuDish } from '@models/menu-dish.model'
 import { DishSalesDayService } from '../dish-sales-day.service'
@@ -28,6 +30,7 @@ describe('SalesImportComponent', () => {
   let allowed: boolean
   let importDays: jasmine.Spy
   let saveAlias: jasmine.Spy
+  let upload: jasmine.Spy
   let calls: string[]
 
   async function setup(can = true): Promise<void> {
@@ -41,6 +44,7 @@ describe('SalesImportComponent', () => {
       calls.push(`alias:${name}`)
       return { name, nameKey: name.toLowerCase(), action: 'dish', portionFactor: 1 }
     })
+    upload = jasmine.createSpy('upload').and.resolveTo('file1')
     TestBed.configureTestingModule({
       imports: [
         SalesImportComponent,
@@ -66,7 +70,9 @@ describe('SalesImportComponent', () => {
             loadMonth: () => Promise.resolve([])
           }
         },
-        { provide: TranslationService, useValue: { translate: (key: string) => TEXTS[key] ?? key } }
+        { provide: TranslationService, useValue: { translate: (key: string) => TEXTS[key] ?? key } },
+        { provide: SourceFileService, useValue: { upload, info: () => Promise.resolve({ openable: true }) } },
+        { provide: UserMsgService, useValue: {} }
       ]
     })
     fixture = TestBed.createComponent(SalesImportComponent)
@@ -127,6 +133,19 @@ describe('SalesImportComponent', () => {
       jasmine.objectContaining({ date: '2024-01-02', rows: [{ menuDishId: 'd1', sold: 1 }] })
     ])
     expect(text('sales-import-summary')).toContain('נשמרו 2 ימים')
+  })
+
+  it('saving keeps the file first and sends its id with the days', async () => {
+    await setup()
+    await choose('תאריך,פריט,כמות\n2024-01-01,Burger,3\n')
+    ;(fixture.componentInstance as unknown as { confirm(key: string): void }).confirm('burger')
+    await settle()
+    expect(upload).not.toHaveBeenCalled()
+    ;(fixture.nativeElement.querySelector('[data-testid="sales-import-save"]') as HTMLButtonElement).click()
+    await settle()
+    expect(upload.calls.mostRecent().args[1]).toBe('sales')
+    expect(importDays.calls.mostRecent().args[1]).toBe('file1')
+    expect(fixture.nativeElement.querySelector('[data-testid="source-file-button"]')).not.toBeNull()
   })
 
   it('a failing batch stops the save, says how many days were saved and keeps the preview', async () => {

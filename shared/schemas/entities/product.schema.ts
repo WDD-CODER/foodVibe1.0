@@ -49,6 +49,8 @@ export const productSchema = z.strictObject({
   legacyProductId: z.number().optional(),
   /** search helper written by seed/import */
   nameHebrewNormalized: z.string().optional(),
+  /** Plan 885: the stored file this was made from. */
+  sourceFileId: z.string().max(64).optional(),
   _masterId: z.string().optional(),
   _userModified: z.boolean().optional()
 })

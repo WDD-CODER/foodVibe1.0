@@ -1026,7 +1026,8 @@ async function pushDocToMasterRecursive(type, id, businessId, visited, pusherId)
   }
 
   // Per-user state never reaches the shared copy (plan 407): the owner's favorite mark and delete stamps.
-  const { userId: _u, businessId: _bz, createdBy: _cz, _masterId: _m, _userModified: _um, _id: _i, favorite: _f, deletedAt: _da, deletedBy: _db, purgedAt: _pa, ...safeBody } = existing;
+  // Plan 885: nor does the link to a file of this business.
+  const { userId: _u, businessId: _bz, createdBy: _cz, _masterId: _m, _userModified: _um, _id: _i, favorite: _f, deletedAt: _da, deletedBy: _db, purgedAt: _pa, sourceFileId: _sf, ...safeBody } = existing;
   const ingredientsField = { ...(hasIngredients ? { ingredients } : {}), ...(masterSources ? { sources: masterSources } : {}) };
   // 2026-09-30 fix (take 2): every new doc self-links (_masterId = its own _id, see POST
   // above). A naive upsert with that same _id fails — `_id` is uniquely indexed across the

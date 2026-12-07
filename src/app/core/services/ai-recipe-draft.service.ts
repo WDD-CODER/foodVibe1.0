@@ -17,7 +17,11 @@ export class AiRecipeDraftService {
   /** Plan 600: the key of the pending example saved when the cook continued; confirmed once the recipe is saved. */
   private readonly shotKey_ = signal<string | null>(null)
 
-  set(draft: AiRecipeDraft, shotKey?: string): void {
+  /** Plan 885: the picture the draft was read from; kept as the recipe's source file when it is saved. */
+  private photo_: File | null = null
+
+  set(draft: AiRecipeDraft, shotKey?: string, photo?: File): void {
+    this.photo_ = photo ?? null
     this.draft_.set(draft)
     this.shotKey_.set(shotKey ?? null)
   }
@@ -27,6 +31,13 @@ export class AiRecipeDraftService {
     const key = this.shotKey_()
     this.shotKey_.set(null)
     return key
+  }
+
+  /** Returns and clears the draft's photo (null when it was not read from one). */
+  consumePhoto(): File | null {
+    const photo = this.photo_
+    this.photo_ = null
+    return photo
   }
 
   consume(): AiRecipeDraft | null {

@@ -16,6 +16,8 @@ export interface StoredSalesDay {
   date: string
   month: string
   rows: { menuDishId: string; nameSnapshot: string; sold: number; netSales?: number; source: 'typed' | 'import' }[]
+  /** Plan 885: the file this day was imported from. */
+  sourceFileId?: string
 }
 
 export interface MonthTotal {
@@ -32,11 +34,15 @@ export class DishSalesDayService {
   private readonly logging_ = inject(LoggingService)
 
   /** Saves up to 31 days; the server replaces the listed dishes of each date. */
-  async importDays(days: Pick<SalesDay, 'date' | 'rows'>[]): Promise<{ saved: number; unchanged: number }> {
+  async importDays(
+    days: Pick<SalesDay, 'date' | 'rows'>[],
+    sourceFileId?: string
+  ): Promise<{ saved: number; unchanged: number }> {
     try {
       return await firstValueFrom(
         this.http_.post<{ saved: number; unchanged: number }>(`${environment.authApiUrl}${BASE}/import`, {
-          days: days.map((d) => ({ date: d.date, rows: d.rows }))
+          days: days.map((d) => ({ date: d.date, rows: d.rows })),
+          ...(sourceFileId && { sourceFileId })
         })
       )
     } catch (err) {

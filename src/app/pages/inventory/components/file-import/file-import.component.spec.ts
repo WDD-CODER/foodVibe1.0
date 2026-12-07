@@ -8,6 +8,8 @@ import { KitchenStateService } from '@services/kitchen-state.service'
 import { LoggingService } from '@services/logging.service'
 import { PermissionService } from '@services/permission.service'
 import { ProductImportService } from '@services/product-import.service'
+import { SourceFileService } from '@services/source-file.service'
+import { UserMsgService } from '@services/user-msg.service'
 import { TranslationService } from '@services/translation.service'
 import { Product } from '@models/product.model'
 import { Supplier } from '@models/supplier.model'
@@ -32,6 +34,7 @@ describe('FileImportComponent', () => {
   let applyProducts: jasmine.Spy
   let applySuppliers: jasmine.Spy
   let applyClients: jasmine.Spy
+  let upload: jasmine.Spy
   let suppliers: ReturnType<typeof signal<Supplier[]>>
   let allowed: boolean
 
@@ -52,11 +55,17 @@ describe('FileImportComponent', () => {
       return { created: rows.length, skipped: 0, skippedRows: [] }
     })
     applyClients = jasmine.createSpy('applyClients').and.resolveTo({ created: 1, skipped: 0, skippedRows: [] })
+    upload = jasmine.createSpy('upload').and.callFake(async () => {
+      calls.push('upload')
+      return 'file1'
+    })
     TestBed.configureTestingModule({
       imports: [FileImportComponent, LucideAngularModule.pick({ ...TEST_LUCIDE_ICONS, FileText })],
       providers: [
         provideRouter([]),
         { provide: PermissionService, useValue: { can: () => allowed } },
+        { provide: SourceFileService, useValue: { upload, info: () => Promise.resolve({ openable: true }) } },
+        { provide: UserMsgService, useValue: {} },
         { provide: KitchenStateService, useValue: { products_: signal(PRODUCTS), suppliers_: suppliers } },
         { provide: ProductImportService, useValue: { apply: applyProducts } },
         { provide: CustomerImportService, useValue: { applySuppliers, applyClients } },
@@ -119,8 +128,21 @@ describe('FileImportComponent', () => {
     await choose('שם,יחידה,מחיר,ספק\nחלב,liter,6,מחלבה\nגבינה,kg,40,מחלבה\nקמח,kg,5,ירקן\n')
     saveButton().click()
     await settle()
-    expect(calls).toEqual(['suppliers:מחלבה', 'products:new1:2', 'products:sup1:1'])
+    expect(calls).toEqual(['upload', 'suppliers:מחלבה', 'products:new1:2', 'products:sup1:1'])
     expect(text('file-import-summary')).toContain('נשמרו: 3 חדשים')
+  })
+
+  it('applying a price list posts the file first and sends its id', async () => {
+    await setup()
+    await choose('שם,יחידה,מחיר\nעגבניה,kg,3\n', 'prices.csv')
+    expect(upload).not.toHaveBeenCalled()
+    saveButton().click()
+    await settle()
+    expect(calls).toEqual(['upload', 'products:null:1'])
+    expect(upload.calls.mostRecent().args[0].name).toBe('prices.csv')
+    expect(upload.calls.mostRecent().args[1]).toBe('prices')
+    expect(applyProducts.calls.mostRecent().args[3]).toBe('file1')
+    expect(fixture.nativeElement.querySelector('[data-testid="source-file-button"]')).not.toBeNull()
   })
 
   it('a failing batch stops the save, says how many rows were saved and keeps the preview', async () => {

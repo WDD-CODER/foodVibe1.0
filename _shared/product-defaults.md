@@ -31,8 +31,8 @@ Each default is one `### <id>` section with these fields, one `- field: value` l
 - how: src/app/core/guards/pending-changes.guard.ts (canDeactivate in app.routes.ts; the entity-form family)
 - check: card
 - card: the form's page · change one field, then follow a link out of the page · a question asks whether to leave or stay
-- check: files: **/*.component.ts; trigger: \b(?:FormGroup|FormBuilder|FormControl|NgForm|ngModel)\b; evidence: {stem}[\s\S]{0,300}canDeactivate\s*:; in: src/app/app.routes.ts; exclude: src/app/pages/recipe-builder/components/recipe-ingredients-table/**, src/app/pages/recipe-builder/components/recipe-workflow/**
-- exceptions: a read-only form, a search box or a filter bar; declare `exception — why: <one line>`. A part of a page whose route already has the guard (the recipe builder's ingredients table and steps: the page asks, not its parts) is listed in the rule's `exclude` (Human, 2026-11-25, plan 742).
+- check: files: **/*.component.ts; trigger: \b(?:FormGroup|FormBuilder|FormControl|NgForm|ngModel)\b; evidence: {stem}[\s\S]{0,300}canDeactivate\s*:; in: src/app/app.routes.ts; exclude: src/app/pages/recipe-builder/components/recipe-ingredients-table/**, src/app/pages/recipe-builder/components/recipe-workflow/**, src/app/pages/recipe-builder/components/recipe-header/**
+- exceptions: a read-only form, a search box or a filter bar; declare `exception — why: <one line>`. A part of a page whose route already has the guard (the recipe builder's ingredients table and steps: the page asks, not its parts) is listed in the rule's `exclude` (Human, 2026-11-25, plan 742; the recipe header, Human, ask 885-1).
 - turned on: the Human, 2026-11-22
 
 ### activity-log-on-write
@@ -317,7 +317,7 @@ Each default is one `### <id>` section with these fields, one `- field: value` l
 - rule: Anything the app makes from an uploaded image or file keeps that file, and what it made shows a small preview or show-source button that opens the original.
 - applies when: custom
 - plan words: \b(upload(ed|s)?|photo|image|scan(ned)?|attachment)\b
-- how: the storedFiles collection (shared/schemas/entities/stored-file.schema.ts) holds the file; a shared source-file preview button (to be made) opens it
+- how: the storedFiles collection (shared/schemas/entities/stored-file.schema.ts) holds the file; app-source-file-button (src/app/shared/source-file-button/) opens it, SourceFileService (src/app/core/services/source-file.service.ts) keeps it
 - check: card
 - card: menu photo import or invoice import · press show source on what it made · the original image or file opens
 - exceptions: (say where it does not apply)

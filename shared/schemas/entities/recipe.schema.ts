@@ -47,6 +47,8 @@ export const recipeSchema = z.strictObject({
   /** The owner's favorite mark on their own copy (plan 407); never pushed to master. */
   favorite: z.boolean().optional(),
   imageUrl: z.string().optional(),
+  /** Plan 885: the stored file this was made from. */
+  sourceFileId: z.string().max(64).optional(),
   rating: z.number().optional(),
   netoConfirmed: z.boolean().optional(),
   /** @deprecated legacy-import provenance */

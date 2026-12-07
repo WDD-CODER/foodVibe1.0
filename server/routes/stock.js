@@ -67,6 +67,23 @@ async function convertLines(req, lines) {
   return { lines: out }
 }
 
+/** Plan 885: the recording a count was spoken from: the last of its drafts that has a voice file, or null. */
+async function voiceFileOfDrafts(req, draftIds) {
+  if (!draftIds?.length) return null
+  const businessId = req.user.businessId
+  const drafts = await db().collection('aiDrafts')
+    .find({ _id: { $in: draftIds }, businessId }, { projection: { input: 1 } })
+    .toArray()
+  const byDraft = new Map(drafts.map(d => [d._id, d.input?.fileId]))
+  const fileIds = draftIds.map(id => byDraft.get(id)).filter(id => typeof id === 'string')
+  if (!fileIds.length) return null
+  const files = await db().collection('storedFiles')
+    .find({ _id: { $in: fileIds }, businessId, kind: 'voice' }, { projection: { _id: 1 } })
+    .toArray()
+  const known = new Set(files.map(f => f._id))
+  return fileIds.reverse().find(id => known.has(id)) ?? null
+}
+
 /** Parses the body; answers the 400 itself and returns null when it is not a valid count. */
 function readInput(req, res) {
   const parsed = stockCountInputSchema.safeParse(req.body ?? {})
@@ -89,11 +106,13 @@ router.post('/counts', verifyToken, async (req, res) => {
     if (!assertCan(req, res, 'create', { type: TYPE })) return
     const converted = await convertLines(req, input.lines)
     if (converted.error) return res.status(400).json(converted.error)
+    const sourceFileId = await voiceFileOfDrafts(req, input.draftIds)
     const now = Date.now()
     const doc = stampNew(req, {
       _id: newId(), schemaVersion: 2, updatedAt: now, countedAt: input.countedAt, status: 'draft',
       source: input.source ?? 'manual',
       ...(input.draftIds && { draftIds: input.draftIds }),
+      ...(sourceFileId && { sourceFileId }),
       ...(input.note !== undefined && { note: input.note }),
       lines: converted.lines,
     })
@@ -124,11 +143,15 @@ router.put('/counts/:id', verifyToken, async (req, res) => {
     else next.note = input.note
     if (input.source) next.source = input.source
     if (input.draftIds) next.draftIds = input.draftIds
+    // A count first typed and spoken into later gets its recording on that update.
+    const sourceFileId = await voiceFileOfDrafts(req, input.draftIds)
+    if (sourceFileId) next.sourceFileId = sourceFileId
     const check = checkStoredDoc(TYPE, next)
     if (!check.ok) return res.status(400).json({ error: 'Validation failed', issues: check.issues })
     const $set = { countedAt: next.countedAt, lines: next.lines, updatedAt: now }
     if (input.source) $set.source = input.source
     if (input.draftIds) $set.draftIds = input.draftIds
+    if (sourceFileId) $set.sourceFileId = sourceFileId
     const update = { $set }
     if (input.note === undefined) update.$unset = { note: '' }
     else $set.note = input.note
