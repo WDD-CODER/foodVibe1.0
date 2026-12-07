@@ -79,8 +79,9 @@ export interface VarianceSummary {
   theoryPct: number | null
   /** True when a compared product has no price. */
   partial: boolean
-  losses: number
-  surpluses: number
+  /** Null when a read is missing: no difference is known, so there is nothing to count. */
+  losses: number | null
+  surpluses: number | null
 }
 
 export interface StockVarianceResult {
@@ -294,6 +295,10 @@ export function computeStockVariance(input: StockVarianceInput): StockVarianceRe
   const pctOfSales = (cost: number | null): number | null =>
     cost === null || netSales === null || netSales <= 0 ? null : (cost / netSales) * 100
 
+  const hasDifferences = received !== null && waste !== null && usage !== null
+  const countTone = (tone: VarianceTone): number | null =>
+    hasDifferences ? rows.filter((r) => r.tone === tone).length : null
+
   const salesDays = new Set((input.sales ?? []).filter((d) => d.rows.length > 0).map((d) => d.date))
   return {
     rows: rows.sort(compareRows(input.sortBy)),
@@ -307,8 +312,8 @@ export function computeStockVariance(input: StockVarianceInput): StockVarianceRe
       actualPct: pctOfSales(actual),
       theoryPct: pctOfSales(theory),
       partial,
-      losses: rows.filter((r) => r.tone === 'loss').length,
-      surpluses: rows.filter((r) => r.tone === 'surplus').length
+      losses: countTone('loss'),
+      surpluses: countTone('surplus')
     },
     days,
     noSalesDays: input.sales ? days.filter((d) => !salesDays.has(d)) : []

@@ -225,3 +225,7 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - `stock-count.component.spec.ts` now provides a test router, which the new header link needs.
 - Evidence: `pnpm run build` → exit 0; `pnpm run lint` → 0 errors, 75 warnings; `pnpm run test:ci` → TOTAL: 4910 SUCCESS (one earlier run had 1 failure in `SupplierPickerComponent` "opens right at its button", which passes alone and on the rerun).
 - `[ui]` `e2e/ui/867-1.spec.ts`: written, not run.
+
+### Fix round 1 (2026-12-07)
+- rev-1: the loss and surplus counts are unknown ("—") while the received, waste or sales read is missing, never 0.
+- rev-2: not fixed, ESCALATE. A non-owner cannot get usage inside this scope: the server refuses `dishSalesDays` and `menuDishes` to staff (`server/utils/permissions.js` `OWNER_ONLY_TYPES`, `server/routes/sales-days.js` `editMoney` gate). It needs a Human decision and, if yes, a new read-only server route.

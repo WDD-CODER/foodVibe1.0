@@ -238,6 +238,14 @@ describe('computeStockVariance', () => {
     expect(noReceived.summary.actualCost).toBeNull()
   })
 
+  it('has no loss or surplus count while a read is missing', () => {
+    for (const missing of [{ received: null }, { waste: null }, { sales: null }]) {
+      const { summary } = computeStockVariance(input(missing))
+      expect(summary.losses).toBeNull()
+      expect(summary.surpluses).toBeNull()
+    }
+  })
+
   it('has no period days for two counts of the same day', () => {
     expect(periodDays(at(1, 8), at(1, 20))).toEqual([])
   })

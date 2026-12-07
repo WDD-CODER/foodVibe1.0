@@ -215,8 +215,8 @@ export class StockVarianceComponent implements OnInit {
       theoryPct: pct(summary.theoryPct),
       difference: money(summary.difference),
       partial: summary.partial,
-      losses: summary.losses,
-      surpluses: summary.surpluses
+      losses: summary.losses ?? DASH,
+      surpluses: summary.surpluses ?? DASH
     }
   })
 
