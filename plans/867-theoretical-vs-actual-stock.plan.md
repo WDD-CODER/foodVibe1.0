@@ -41,7 +41,7 @@ Facts found in the code (`origin/orch/pilot-1b`; plans 861, 862 and 864 are not 
 
 ## Execution Mode
 - Parallel: no — it reads what plans 861, 862 and 864 add, so it runs after all three.
-- Concurrent plans: `src/app/app.routes.ts`, `public/assets/data/dictionary.json` and the two `breadcrumbs.md` files are append-only hotspots other wave 3 and 4 plans also add to; `stock-count.component.*` is also changed by the stock-count plans of wave 3.
+- Concurrent plans: 860, 863 (same wave-3b run). `src/app/app.routes.ts`, `public/assets/data/dictionary.json` and the two `breadcrumbs.md` files are append-only hotspots other wave 3 and 4 plans also add to; `stock-count.component.*` is also changed by the stock-count plans of wave 3.
 - Isolated DB: no
 
 ## Read-Write Scope

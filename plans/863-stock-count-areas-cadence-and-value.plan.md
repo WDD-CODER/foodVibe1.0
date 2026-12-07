@@ -52,7 +52,7 @@ Facts found in the code (`origin/orch/pilot-w2`, the newest branch that exists; 
 
 ## Execution Mode
 - Parallel: yes — shares append-only files (`public/assets/data/dictionary.json`, `docs/brain/component-families.md`, `docs/brain/inventory.md`, `src/app/pages/breadcrumbs.md`, `shared/schemas/money-fields.ts`, `shared/schemas/entities/index.ts`, `server/constants/collections.js`) with the other plans of waves 3–4 (857–869).
-- Concurrent plans: 861 (stock ledger, if it ships) also edits `finalize` in `server/routes/stock.js` and may add `stockMovements`; this plan adds to `stock.js` (an area check and a value step before the stored document is built) and never rewrites a route. A plan of this batch that adds par levels or waste logging may add to the count page; this plan adds a chip row, a banner and a past-counts cell, and leaves the sheet rows alone.
+- Concurrent plans: 860, 862 (same wave-3b run). 861 (stock ledger, if it ships) also edits `finalize` in `server/routes/stock.js` and may add `stockMovements`; this plan adds to `stock.js` (an area check and a value step before the stored document is built) and never rewrites a route. A plan of this batch that adds par levels or waste logging may add to the count page; this plan adds a chip row, a banner and a past-counts cell, and leaves the sheet rows alone.
 - Isolated DB: no
 
 ## Read-Write Scope

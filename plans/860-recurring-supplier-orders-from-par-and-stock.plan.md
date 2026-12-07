@@ -47,7 +47,7 @@ Facts verified in the code (`origin/orch/pilot-1b`, 2026-12-04, plus what the De
 
 ## Execution Mode
 - Parallel: no with plans 845, 846, 855 and 858 (they define or edit `purchase-order.schema.ts`, `purchase-order.model.ts` and `purchase-order-data.service.ts`; this plan runs after all of them and adds to what they left). `public/assets/data/dictionary.json`, `src/app/pages/breadcrumbs.md` and `src/app/app.routes.ts` are append-only.
-- Concurrent plans: any that do not touch the purchase-order files or the inventory chips.
+- Concurrent plans: 862, 863 (same wave-3b run). any that do not touch the purchase-order files or the inventory chips.
 - Isolated DB: no — no data is reshaped; the schema is only widened.
 
 ## Read-Write Scope

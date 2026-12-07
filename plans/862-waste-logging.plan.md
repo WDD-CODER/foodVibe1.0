@@ -40,7 +40,7 @@ Facts found in the code (`origin/orch/pilot-1b`) and in the audit:
 
 ## Execution Mode
 - Parallel: yes — shares append-only files (`public/assets/data/dictionary.json`, `src/app/app.routes.ts`, `docs/brain/component-families.md`, `docs/brain/inventory.md`, the two `breadcrumbs.md`, `shared/schemas/entities/index.ts`, `server/constants/collections.js`, `server/app.js`, `src/app/core/services/http-storage.adapter.ts`, `src/app/core/components/tab-chips/tab-chips.component.ts`) with siblings 857–869.
-- Concurrent plans: 861 (the stock ledger — this plan starts only after it is merged); the stock-count and par-level plans of this wave may also add a chip to the inventory group; they add, never rewrite.
+- Concurrent plans: 860, 863 (same wave-3b run). 861 (the stock ledger — this plan starts only after it is merged); the stock-count and par-level plans of this wave may also add a chip to the inventory group; they add, never rewrite.
 - Isolated DB: no
 
 ## Read-Write Scope
