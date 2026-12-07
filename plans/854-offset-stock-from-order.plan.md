@@ -90,7 +90,7 @@ passes its lines through `applyStockOffset`.
 
 ## Reuse Check
 
-- `stock-offset.util.ts` — family: none — rung: 4 — why: no util subtracts stock from a purchase list. `belowMinimum` (`stock-count.util.ts`) reads the same `OnHandRow` list but answers another question (products under their minimum) and cannot be extended into a line offset without mixing two jobs. The new util is pure, takes the cards of `buildSupplierOrders` and the on-hand rows, and is the single call the merged list of plan 850 makes too. The loading of the rows reuses `StockCountService.loadOnHand()` (rung 1); the markers reuse `[appTooltip]`, `c-chip` and the registered `Clock` icon; no new component and no `.c-*` class.
+- `stock-offset.util.ts` — family: none — rung: 4 — why: no util subtracts stock from a purchase list. `belowMinimum` (`stock-count.util.ts`) reads the same `OnHandRow` list but answers another question (products under their minimum) and cannot be extended into a line offset without mixing two jobs. The new util is pure, takes the cards of `buildSupplierOrders` and the on-hand rows, and is the single call the merged list of plan 850 makes too. The loading of the rows reuses `StockCountService.loadOnHand()` (rung 1); the markers reuse `[appTooltip]`, `c-chip` and the registered `Clock` icon; no new component and no `.c-*` class. New component-local classes in the sheet's `.scss` (no existing family fits a per-line dim and a numbers line): `.so-line--covered` (dims the name and quantity), `.so-line-name` (the existing name element, named in the dim rule), `.so-stock-line` (the numbers line direction).
 
 ## Adopt Check
 - none — why: no npm package is added; the arithmetic and the day count are plain functions.
