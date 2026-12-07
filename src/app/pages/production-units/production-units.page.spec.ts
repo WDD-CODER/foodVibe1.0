@@ -227,6 +227,16 @@ describe('ProductionUnitsPage', () => {
     expect(page.cardViews_()[0].changed).toBeFalse()
   })
 
+  it('a changed line says sent and now with units, and the split has at most 2 decimals', async () => {
+    units.set([
+      unitOf({ sent: { s1: { at: 1, name: 'veg', lines: [{ key: 'p1', name: 'tomato', unit: 'kg', qty: 8.8 }] } } })
+    ])
+    qtyByEvent.set({ e1: 10.521739, e2: 5, e3: 7 })
+    const { root } = await open('/production-units/u1')
+    expect(root.querySelector('.pu-diffs li')?.textContent).toContain('tomato: sent 8.8 kg · now 15.52 kg')
+    expect(root.querySelector('.pu-line-split')?.textContent?.trim()).toBe('A 10.52 · B 5')
+  })
+
   it('counts a deleted event as missing', async () => {
     units.set([unitOf({ eventIds: ['e1', 'gone'] })])
     const { page } = await open('/production-units/u1')
