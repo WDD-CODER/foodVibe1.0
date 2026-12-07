@@ -111,7 +111,7 @@ const CONCURRENCY = 1
 const ON_PARK = "dependents"
 const MAX_FIX_ROUNDS = Number(2) || 2
 // focused = the builder runs the cheap checks and only the tests its change needs; anything else = every gate check.
-const BUILDER_TESTS = "full" === 'focused' ? 'focused' : 'full'
+const BUILDER_TESTS = "focused" === 'focused' ? 'focused' : 'full'
 // Unset or anything but advisory: gate (a STOP parks after its fix round).
 const REVIEWER_MODE = "gate" === 'advisory' ? 'advisory' : 'gate'
 const REVIEWER_MODEL = "sonnet"
