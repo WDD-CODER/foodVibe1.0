@@ -49,6 +49,7 @@
     "mainBranch": "main"
   },
   "orchestrator": {
+    "builderTests": "focused",
     "gateTimeoutMin": 45,
     "prepare": [
       {
