@@ -19,9 +19,9 @@
 
   /* Plan 880: a finished row is dimmed like the calendar's done chip; the money still owed stays at full strength.
      Opacity goes on the parts, not the row: a child cannot be stronger than a faded parent. */
-  .is-done .name-cell > a,
-  .is-done .event-date,
-  .is-done app-column-carousel-cell span {
+  .event-row--done .name-cell > a,
+  .event-row--done .event-date,
+  .event-row--done app-column-carousel-cell span {
     opacity: 0.6;
   }
 

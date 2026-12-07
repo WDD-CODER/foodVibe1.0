@@ -96,7 +96,7 @@ describe('MenuLibraryListComponent stage filter', () => {
   it('marks only the finished row as done, with the chip, dimmed (plan 880)', () => {
     const host = fixture.nativeElement as HTMLElement
     document.body.appendChild(host)
-    const done = Array.from(host.querySelectorAll<HTMLElement>('.c-list-row.is-done'))
+    const done = Array.from(host.querySelectorAll<HTMLElement>('.c-list-row.event-row--done'))
     expect(done.length).toBe(1)
     expect(done[0].querySelector('.c-row-link')?.textContent?.trim()).toBe('אירוע d')
     expect(done[0].querySelector('.done-chip')?.textContent?.trim()).toBe('event_done_chip')
