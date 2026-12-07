@@ -61,6 +61,7 @@ docs/brain/inventory.md
 docs/brain/remarks/**
 .claude/todo.md
 plans/884-menu-cost-changed-marker.plan.md
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
