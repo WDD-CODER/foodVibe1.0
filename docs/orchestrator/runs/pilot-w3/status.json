@@ -821,6 +821,133 @@
       ],
       "checkedHead": "5d213cbb4d630a50b2e65a8d23dd09a13e409086"
     },
+    "860": {
+      "nnn": "860",
+      "title": "Reorder from the shelf: a supplier order suggested from par levels and the last stock count",
+      "branch": "feat/860-recurring-supplier-orders-from",
+      "state": "parked",
+      "round": 1,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-07T04:38:33.415Z"
+        },
+        "builder fix": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-07T05:20:50.477Z"
+        }
+      },
+      "humanItems": [
+        "As the owner of a business with par levels (plan 858) and one finished stock count where one product is below its par: open «הזמנה לפי המלאי» from the inventory chips. That product's supplier card lists it with the numbers «רמה», «במלאי», «בהזמנה», «להזמין», and «להזמין» equals par minus stock.",
+        "On that card press «שליחה ב-WhatsApp» (the chat opens in another tab), then come back and reload the screen: the supplier's card is gone or the line is gone, and the screen shows «בהזמנה» with the quantity you sent for that product.",
+        "Make a supplier's card total lower than its minimum order: the card shows «מתחת למינימום הזמנה» with the missing amount, and the send buttons still work.",
+        "Edit one quantity to 0: the line disappears from the saved draft and from the message text.",
+        "As staff (not owner): the screen opens, a card can be saved and sent, and no price or total is shown.",
+        "With the server stopped after the screen opened, press «שמירה כטיוטה»: a red «השמירה נכשלה» shows, the card keeps its quantities, and WhatsApp does not open on «שליחה».",
+        "any list page on a phone and on a desktop · look at the rows · the page header matches the other list pages and every row stays on one line — here: the reorder screen's cards.",
+        "any list or panel while it loads · watch the loader · it sits in the middle of the loading area, not at its edge or in a small box of its own — here: the first load of the reorder screen.",
+        "the list's page with no items · open the page · a message says the list is empty — here: a business with no par levels sees «עדיין לא הוגדרו רמות מלאי» with a link to set them.",
+        "the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page — here: stop the server and reload the screen.",
+        "a dialog with an explained control · hover the control · its explanation shows as a tooltip and no explanation text sits on the modal — here: the stale-count marker and the «לא נספר» marker.",
+        "any page with a disabled button · hover it, or tap it on a phone · a tooltip says why it cannot be used — here: the send button on a card whose lines were all set to 0.",
+        "any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it — here: the reorder screen.",
+        "any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it — here: the stale-count marker.",
+        "a screen with a summary box · change one typed number without saving · the summary box shows the new result at once — here: changing a quantity changes the card's total and minimum warning at once.",
+        "a page with a blocked button · at phone width tap it, then tap elsewhere or scroll; on a desktop click it, then hover it · phone: the tooltip shows and then hides; desktop: a click shows nothing and hover shows it — here: the send button on an empty card."
+      ],
+      "history": [
+        {
+          "at": "2026-12-07T04:38:33.224Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-07T04:38:33.417Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-07T05:20:48.725Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-07T05:20:49.475Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-07T05:20:49.899Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-07T05:20:50.212Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-07T05:20:50.479Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-07T05:43:24.908Z",
+          "state": "parked",
+          "round": 1
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 6.2,
+      "sha": "1ba344f229f99bb685712109bc0512a6bc0dc9b1",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 2531.4,
+          "tokens": {
+            "input": 8547644,
+            "output": 58591
+          },
+          "exit": 0
+        },
+        {
+          "stage": "builder fix",
+          "model": "sonnet",
+          "seconds": 1354.1,
+          "tokens": {
+            "input": 146581,
+            "output": 1656
+          },
+          "exit": 1,
+          "error": "claude idle for 15 min (no file changed in its folder)"
+        }
+      ],
+      "uiCards": [
+        {
+          "card": "`e2e/ui/860-1.spec.ts`: signed in as the QA account, with the exact request `/api/v1/stock/on-hand` answered with an empty list, open `/inventory/reorder` → the",
+          "status": "unchecked",
+          "via": "none",
+          "page": "",
+          "screenshots": [],
+          "round": 0
+        }
+      ],
+      "roundCauses": [
+        "round 1: Done-when item left undone: [auto] `pnpm run test:server` exits 0, including `server/test/purchase-orders.test.js` with these added cases passing by name: \"a stock order with no events is saved\", \"an event order with no events i"
+      ],
+      "reason": "builder stopped: claude idle for 15 min (no file changed in its folder) — the work is kept on park/pilot-w3-860",
+      "park": {
+        "at": "2026-12-07T05:45:58.429Z",
+        "reason": "builder stopped: claude idle for 15 min (no file changed in its folder) — the work is kept on park/pilot-w3-860"
+      },
+      "parkBranch": "park/pilot-w3-860"
+    },
     "861": {
       "nnn": "861",
       "title": "Stock ledger: stock goes up when goods are received",
@@ -924,6 +1051,371 @@
         }
       ],
       "checkedHead": "63130bc27fd20f48e9c75bee48bef604aa808da5"
+    },
+    "862": {
+      "nnn": "862",
+      "title": "Waste logging: a thirty-second form for what was thrown away, and where the loss comes from",
+      "branch": "feat/862-waste-logging",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-07T05:48:29.796Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-07T07:27:59.458Z"
+        }
+      },
+      "humanItems": [
+        "Card — on a phone, open the inventory chips and tap «פסולת»; tap «מוצר», pick a product, type an amount, tap the reason «פג תוקף» and press «שמור פסולת»: a message «הפסולת נשמרה» shows, the item and amount fields are empty again, and the entry shows at the top of «היום» with your name and the time.",
+        "Card — open the stock count page for the same product before and after the entry: the \"on hand\" figure the app shows for it is lower by the amount you wasted (ledger from plan 861). Then press «ביטול» on the entry in today's list and confirm: the entry disappears from the report and the on-hand figure goes back.",
+        "Card — pick «הכנה» (a prep) and then «מנה» (a dish): the station chip fills itself from the recipe's station and the unit is the recipe's yield unit; save one of each and see both in the report.",
+        "Card — as the owner, the report shows the period chips «היום», «7 ימים», «30 יום», the groups by reason, by station and the top wasted items, and money next to each with the line «לפי מחירים של היום»; as a staff member the same page shows counts and no money anywhere.",
+        "any page with a disabled button · hover it, or tap it on a phone · a tooltip says why it cannot be used (here: \"שמור פסולת\" while no item or no amount is chosen)",
+        "the list's page with no items · open the page · a message says the list is empty (here: a day with no entries shows \"לא נרשמה פסולת היום\", and a period with none in the report shows \"אין פסולת בתקופה הזו\")",
+        "the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page (here: the report with the server stopped shows \"לא ניתן לטעון את הפסולת\" with a retry, and a failed save keeps what was typed)",
+        "any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it (here: the item picker and the cancel-entry confirm question)",
+        "any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it (here: the reason chips)",
+        "any list or panel while it loads · watch the loader · it sits in the middle of the loading area, not at its edge or in a small box of its own (here: the report panel)"
+      ],
+      "history": [
+        {
+          "at": "2026-12-07T05:48:29.517Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-07T05:48:29.807Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-07T07:01:46.201Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-07T07:01:46.725Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-07T07:27:44.922Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-07T07:27:59.460Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-07T07:32:10.031Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-07T07:33:45.996Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 6.9,
+      "sha": "d52b2a5aede4450c56e65e81169a93413cdc6122",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 4392.4,
+          "tokens": {
+            "input": 10867935,
+            "output": 85601
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 248,
+          "tokens": {
+            "input": 450097,
+            "output": 6562
+          },
+          "exit": 0
+        }
+      ],
+      "uiCards": [
+        {
+          "card": "`e2e/ui/862-1.spec.ts`: signed in as the QA account, open `/inventory/waste`, pick the first product in the item picker, type 2 in the amount, press \"שמור פסולת",
+          "status": "unchecked",
+          "via": "none",
+          "page": "",
+          "screenshots": [],
+          "round": 0
+        }
+      ],
+      "checkedHead": "31edd267ab8f1168fce507a3e414f97ac138c52b"
+    },
+    "863": {
+      "nnn": "863",
+      "title": "Stock count by storage area: shelf order, area counts, a count rhythm with a reminder, and the count's value",
+      "branch": "feat/863-stock-count-areas-cadence",
+      "state": "parked",
+      "round": 2,
+      "tier": "judgment",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-07T04:40:16.227Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-07T08:18:08.991Z"
+        },
+        "builder fix": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-07T07:06:27.547Z"
+        },
+        "judgment builder": {
+          "model": "opus",
+          "tier": "judgment",
+          "at": "2026-12-07T08:19:12.724Z"
+        }
+      },
+      "humanItems": [
+        "Card — as the owner, press \"ניהול אזורים\" on the count page, add the area \"מקרר\", add three products to it, move the last one to the top with the up arrow, set \"כל שבוע\", save: the chip \"מקרר\" shows on the count page and, with no earlier count, the reminder line reads \"הגיע זמן לספור: מקרר\".",
+        "Card — on a phone width (360px), press the \"מקרר\" chip, type an amount on the first product, then try to press another area's chip: it cannot be used and a tooltip says \"סיימו או שמרו את הספירה הנוכחית לפני מעבר לאזור אחר\"; press \"הכל\" and the sheet shows every product again with the typed amount kept.",
+        "Card — count only the \"מקרר\" area, close the count: the message reads \"הספירה נסגרה\" with the value (owner), the reminder line no longer names \"מקרר\", and the \"past counts\" tab shows the row with \"מקרר\", the number of lines and the value.",
+        "Card — sign in as a staff member (not the owner): the area chips and the count work, \"ניהול אזורים\" is not shown, and no value shows on the page or in the past-counts list.",
+        "any page with a disabled button · hover it, or tap it on a phone · a tooltip says why it cannot be used (here: the area chips while counted lines sit outside the chosen area, and \"הוסף אזור\" while the name is empty or already taken)",
+        "the list's page with no items · open the page · a message says the list is empty (here: the areas dialog before any area exists shows \"עוד לא הוגדרו אזורים\")",
+        "the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page (here: the count page when the areas fail to load still shows the whole-kitchen sheet and a quiet message with a retry, never a blank page)",
+        "a dialog with an explained control · hover the control · its explanation shows as a tooltip and no explanation text sits on the modal (here: the rhythm choice and the move arrows in the areas dialog)",
+        "any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it (here: the areas dialog opened from \"ניהול אזורים\", and its delete question)",
+        "any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it (here: the move arrows and the value hint on the past-counts row)",
+        "a screen with a summary box · change one typed number without saving · the summary box shows the new result at once (here: the \"counted of total\" figure in the count header, which follows the chosen area)",
+        "a page with a blocked button · at phone width tap it, then tap elsewhere or scroll; on a desktop click it, then hover it · phone: the tooltip shows and then hides; desktop: a click shows nothing and hover shows it (here: a locked area chip)",
+        "any list or panel while it loads · watch the loader · it sits in the middle of the loading area, not at its edge or in a small box of its own (here: the count page while the sheet loads)",
+        "the page with the delete button · press delete, then cancel · a confirmation appears and nothing is removed (here: \"מחק אזור\" in the areas dialog)",
+        "any page with a row of chips or tabs, on a computer · look at the row and press its arrow · the row sits in a visible rounded container as wide as its chips, a round arrow shows outside it at the end that has more, and pressing it moves the row one step (here: the area chips, with enough areas to be wider than the screen)",
+        "any list page with row actions · look at a row's edit and remove actions · they are the pencil and trash icon buttons used on the products list, with no text buttons (here: the remove-from-area button on a product row in the areas dialog is the trash icon button)",
+        "any form with a dropdown on a field near the bottom of the screen, and any popup with a dropdown · open the dropdown · the page or the popup scrolls down a little and the whole list shows right under the field, as wide as the field, long names wrapping; it shows at most 5 rows and scrolls inside; in a popup it floats over the content below and nothing hangs outside the popup; nothing opens above the field or to its side (here: the rhythm choice in the areas dialog)"
+      ],
+      "history": [
+        {
+          "at": "2026-12-07T04:40:16.064Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-07T04:40:16.228Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-07T06:35:04.037Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-07T07:05:00.934Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-07T07:05:11.610Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-07T07:06:27.162Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-07T07:06:27.360Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-07T07:06:27.549Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-07T07:57:34.600Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-07T07:57:34.915Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-07T08:17:58.709Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-07T08:18:08.993Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-07T08:19:04.855Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-07T08:19:12.498Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-07T08:19:12.726Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-07T09:03:52.441Z",
+          "state": "gate",
+          "round": 2
+        },
+        {
+          "at": "2026-12-07T09:03:54.116Z",
+          "state": "gate",
+          "round": 2
+        },
+        {
+          "at": "2026-12-07T09:53:23.998Z",
+          "state": "gate",
+          "round": 2
+        },
+        {
+          "at": "2026-12-07T09:53:24.341Z",
+          "state": "parked",
+          "round": 2
+        },
+        {
+          "at": "2026-12-07T09:55:12.736Z",
+          "state": "asking",
+          "round": 2
+        },
+        {
+          "at": "2026-12-07T09:55:13.875Z",
+          "state": "parked",
+          "round": 2
+        }
+      ],
+      "tiers": [
+        "build",
+        "judgment"
+      ],
+      "freeDiskGb": 6.5,
+      "sha": "d2036df48d395892f88e03d9bdb7decb4297b773",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 6884.3,
+          "tokens": {
+            "input": 22473221,
+            "output": 101891
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 73.1,
+          "tokens": {
+            "input": 1204768,
+            "output": 7969
+          },
+          "exit": 0
+        },
+        {
+          "stage": "builder fix",
+          "model": "sonnet",
+          "seconds": 3064.3,
+          "tokens": {
+            "input": 438761,
+            "output": 2481
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 53.4,
+          "tokens": {
+            "input": 514709,
+            "output": 5656
+          },
+          "exit": 0
+        },
+        {
+          "stage": "judgment builder",
+          "model": "opus",
+          "seconds": 2672.1,
+          "tokens": {
+            "input": 5245759,
+            "output": 26439
+          },
+          "exit": 0
+        }
+      ],
+      "flakes": [
+        {
+          "command": "pnpm run test:ci",
+          "round": 0,
+          "via": "rerun",
+          "where": "gate",
+          "sha": "99580fbdd3b935c3d0816ca094c113deea846502",
+          "at": "2026-12-07T07:05:00.728Z",
+          "text": "flake: pnpm run test:ci (plan 863, round 0)"
+        }
+      ],
+      "roundCauses": [
+        "round 1: review STOP: major src/app/pages/inventory/components/stock-count/stock-areas-dialog/stock-areas-dialog.component.ts:240 wrong result: changing an area's rhythm back to 'when needed' is not saved; major src/app/pages/inventory/components/stock-count/stock-count.component.ts:855 w",
+        "round 2: review STOP: major src/app/pages/inventory/components/stock-count/stock-areas-dialog/stock-areas-dialog.component.ts:227 error handling: pressing save again after a partly failed save duplicates areas or can never succeed",
+        "round 3: gate: pnpm run test:server"
+      ],
+      "uiCards": [
+        {
+          "card": "`e2e/ui/863-1.spec.ts`: signed in as the QA account, with one storage area created through `/api/v1/data/stockAreas` holding two seeded products, open `/invento",
+          "status": "unchecked",
+          "via": "none",
+          "page": "",
+          "screenshots": [],
+          "round": 2
+        }
+      ],
+      "escalations": [
+        {
+          "step": "round 2",
+          "check": "review"
+        }
+      ],
+      "replan": "no — the builder gave no planChange",
+      "resetToBase": "e9fbbe43565df2d5cca29b961854db1b621d4248",
+      "resetFrom": "c70005893d90b9277deae341292df45dba48c8ec",
+      "reason": "gate: pnpm run test:server (fix rounds used: 2 of 2) — needs the Human — ask 863-1 answered: park (by the advisor)",
+      "park": {
+        "at": "2026-12-07T09:55:01.974Z",
+        "reason": "gate: pnpm run test:server (fix rounds used: 2 of 2) — needs the Human"
+      },
+      "parkBranch": "park/pilot-w3-863"
     },
     "864": {
       "nnn": "864",
@@ -1446,6 +1938,333 @@
         }
       ],
       "checkedHead": "8a95247503df1ca79f974b64cfdf6e0001a86dc9"
+    },
+    "867": {
+      "nnn": "867",
+      "title": "Theoretical vs actual stock",
+      "branch": "feat/867-theoretical-vs-actual-stock",
+      "state": "merged",
+      "round": 1,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-07T14:02:09.143Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-07T14:23:32.566Z"
+        }
+      },
+      "humanItems": [
+        "Card — on the demo restaurant: finish a stock count today, enter a few days of sales, receive or log some waste, finish a second count; open \"מלאי תיאורטי מול בפועל\": the two counts are selected, each counted product shows opening, received, waste, used by sales, expected, counted and the difference, and the product with the biggest loss is on top.",
+        "Card — in the second count type a product 2 kg lower than expected (a product used by a dish): its row shows the difference \"−2\" in red and the shekel loss; a product whose count equals expected shows 0 and no colour.",
+        "Card — the summary: \"עלות מזון בפועל\" and \"עלות מזון תיאורטית\" show with the difference and the percent of net sales; a product without a price makes the summary say it is partial.",
+        "Card — the \"לא נבדקו\" list shows dishes that have no recipe (typed cost or units only) and products counted in only one of the two counts, so the owner knows what the comparison left out.",
+        "any page with a disabled button · hover it, or tap it on a phone · a tooltip says why it cannot be used (here: none is disabled; the opening/closing pickers refuse an opening count newer than the closing one with a visible message)",
+        "the list's page with no items · open the page · a message says the list is empty (here: fewer than two final counts shows \"צריך לפחות שתי ספירות מלאי סגורות\")",
+        "the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page (here: the counts request failing)",
+        "a screen with a summary box · change one typed number without saving · the summary box shows the new result at once (here: choosing another closing count changes the table and the summary at once)",
+        "any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it (here: the two count pickers)",
+        "any list or panel while it loads · watch the loader · it sits in the middle of the loading area, not at its edge or in a small box of its own (here: the variance page while counts and sales load)",
+        "a dialog with an explained control · hover the control · its explanation shows as a tooltip and no explanation text sits on the modal (here: the column heads and the partial-cost marker explain themselves in tooltips; the page has no modal)",
+        "any list page on a phone and on a desktop · look at the rows · the page header matches the other list pages and every row stays on one line (here: the variance table)",
+        "any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it (here: the formula tooltip and the no-sales-days marker)",
+        "any form with a dropdown on a field near the bottom of the screen, and any popup with a dropdown · open the dropdown · the page or the popup scrolls down a little and the whole list shows right under the field, as wide as the field, long names wrapping; it shows at most 5 rows and scrolls inside; in a popup it floats over the content below and nothing hangs outside the popup; nothing opens above the field or to its side (here: the two count pickers)"
+      ],
+      "history": [
+        {
+          "at": "2026-12-07T09:57:21.319Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-07T09:57:21.619Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-07T10:44:34.593Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-07T10:44:35.087Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-07T10:58:04.117Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-07T10:58:12.506Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-07T10:59:27.367Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-07T10:59:27.523Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-07T10:59:27.696Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-07T11:10:10.253Z",
+          "state": "parked",
+          "round": 1
+        },
+        {
+          "at": "2026-12-07T11:12:25.951Z",
+          "state": "asking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-07T12:36:11.121Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-07T12:36:11.442Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-07T13:08:40.568Z",
+          "state": "parked",
+          "round": 1
+        },
+        {
+          "at": "2026-12-07T13:09:39.477Z",
+          "state": "asking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-07T14:02:08.970Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-07T14:02:09.145Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-07T14:14:27.846Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-07T14:14:28.357Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-07T14:23:15.941Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-07T14:23:32.569Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-07T14:24:55.477Z",
+          "state": "merging",
+          "round": 1
+        },
+        {
+          "at": "2026-12-07T14:27:52.246Z",
+          "state": "merged",
+          "round": 1
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "867",
+          "title": "Theoretical vs actual stock",
+          "branch": "feat/867-theoretical-vs-actual-stock",
+          "state": "asking",
+          "round": 1,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-07T09:57:21.617Z"
+            },
+            "reviewer": {
+              "model": "sonnet",
+              "at": "2026-12-07T10:58:12.505Z"
+            },
+            "builder fix": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-07T10:59:27.694Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 5.8,
+          "sha": "320ce9cfb6e32553907499ba5856f5cb35b1e5dd",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 2829.3,
+              "tokens": {
+                "input": 11033846,
+                "output": 75356
+              },
+              "exit": 0
+            },
+            {
+              "stage": "reviewer",
+              "model": "sonnet",
+              "seconds": 73.4,
+              "tokens": {
+                "input": 832513,
+                "output": 8470
+              },
+              "exit": 0
+            },
+            {
+              "stage": "builder fix",
+              "model": "sonnet",
+              "seconds": 641.7,
+              "tokens": {
+                "input": 905961,
+                "output": 11701
+              },
+              "exit": 0
+            }
+          ],
+          "uiCards": [
+            {
+              "card": "`e2e/ui/867-1.spec.ts`: signed in as the QA account, open `/inventory/variance` with the exact request path `/api/v1/stock/counts` answered with an empty list; ",
+              "status": "unchecked",
+              "via": "none",
+              "page": "",
+              "screenshots": [],
+              "round": 0
+            }
+          ],
+          "flakes": [
+            {
+              "command": "pnpm run test:ci",
+              "round": 0,
+              "via": "rerun",
+              "where": "gate",
+              "sha": "320ce9cfb6e32553907499ba5856f5cb35b1e5dd",
+              "at": "2026-12-07T10:58:03.888Z",
+              "text": "flake: pnpm run test:ci (plan 867, round 0)"
+            }
+          ],
+          "roundCauses": [
+            "round 1: review STOP: major src/app/pages/inventory/components/stock-variance/stock-variance.component.html:138 wrong result: a non-owner is told 0 products have a loss when the difference is unknown; major src/app/pages/inventory/components/stock-variance/stock-variance.component.ts:351"
+          ],
+          "reason": "asking 867-1: replan needed: ESCALATE: privacy rev-2 needs staff to get sold quantities and dish-to-recipe links, which the server keeps owner and consultant only (server/utils/permissions.js:25, server/routes/sales-days.js editMoney gate), and the server files are outside the plan's scope.",
+          "park": {
+            "at": "2026-12-07T11:12:13.064Z",
+            "reason": "replan needed: ESCALATE: privacy rev-2 needs staff to get sold quantities and dish-to-recipe links, which the server keeps owner and consultant only (server/utils/permissions.js:25, server/routes/sales-days.js editMoney gate), and the server files are outside the plan's scope."
+          },
+          "parkBranch": "park/pilot-w3-867"
+        },
+        {
+          "nnn": "867",
+          "title": "Theoretical vs actual stock",
+          "branch": "feat/867-theoretical-vs-actual-stock",
+          "state": "asking",
+          "round": 1,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-07T12:36:11.440Z"
+            }
+          },
+          "escalations": [
+            {
+              "step": "resumed after: asking 867-1: replan needed: ESCALATE: privacy rev-2 needs staff to get sold quantities and dish-to-recipe links, which the server keeps owner and con",
+              "check": "(not given)"
+            }
+          ],
+          "replan": "no — (not given)",
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 7.2,
+          "reason": "asking 867-2: ESCALATE scope: ESCALATE: scope `node scripts/scope-check.mjs --diff=origin/orch/pilot-w3 --plan=plans/867-theoretical-vs-actual-stock.plan.md` exits 1 with `SCOPE: test-out server/test/sales-days.test.js`, because ask 867-1 was kind privacy and scripts/run-plans.mjs adds approved paths to the run branch only for a",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 1948.8,
+              "tokens": {
+                "input": 321515,
+                "output": 2234
+              },
+              "exit": 0
+            }
+          ],
+          "park": {
+            "at": "2026-12-07T13:09:28.273Z",
+            "reason": "ESCALATE scope: ESCALATE: scope `node scripts/scope-check.mjs --diff=origin/orch/pilot-w3 --plan=plans/867-theoretical-vs-actual-stock.plan.md` exits 1 with `SCOPE: test-out server/test/sales-days.test.js`, because ask 867-1 was kind privacy and scripts/run-plans.mjs adds approved paths to the run branch only for a"
+          },
+          "parkBranch": "park/pilot-w3-867"
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 4.3,
+      "sha": "fcd4fd569c496fbad422295f2c8d5bf732b97386",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 734.1,
+          "tokens": {
+            "input": 748338,
+            "output": 9834
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 79.3,
+          "tokens": {
+            "input": 773230,
+            "output": 8166
+          },
+          "exit": 0
+        }
+      ],
+      "uiCards": [
+        {
+          "card": "`e2e/ui/867-1.spec.ts`: signed in as the QA account, open `/inventory/variance` with the exact request path `/api/v1/stock/counts` answered with an empty list; ",
+          "status": "unchecked",
+          "via": "none",
+          "page": "",
+          "screenshots": [],
+          "round": 1
+        }
+      ],
+      "checkedHead": "267456a0a6338937451e2d6cbfb8b323d2430e10"
     },
     "868": {
       "nnn": "868",
@@ -2703,12 +3522,232 @@
     {
       "at": "2026-12-07T00:58:56.136Z",
       "text": "make this a default? a carried-over line that is not on the new par list keeps its old shelf amount (onHand) along with its par, batch and make, so its make still matches the formula — reverse: drop onHand from the copied (trigger: list) — reply: default yes run-list"
+    },
+    {
+      "at": "2026-12-07T04:38:33.065Z",
+      "plan": "860",
+      "text": "the folder foodVibe1.0-orch-pilot-w3-860 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-07T04:40:15.828Z",
+      "plan": "863",
+      "text": "the folder foodVibe1.0-orch-pilot-w3-863 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-07T05:20:45.108Z",
+      "plan": "860",
+      "text": "builder left undone (round 0): A9: e2e/ui/860-1.spec.ts written, not run (no running app in this folder); [ui] e2e/ui/860-1.spec.ts: written, not run; pnpm run test:server in full: it hit the 10-minute background limit and was killed, so only purchase-orders.test.js was run; the gate runs the whole suite; The final full pnpm run"
+    },
+    {
+      "at": "2026-12-07T05:20:49.177Z",
+      "plan": "860",
+      "text": "[ui] `e2e/ui/860-1.spec.ts`: signed in as the QA account, with the exact request `/api/v1/stock/on-hand` answered with an empty list, open `/inventory/reorder` : written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-07T05:46:11.728Z",
+      "plan": "860",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-07T05:48:29.339Z",
+      "plan": "862",
+      "text": "the folder foodVibe1.0-orch-pilot-w3-862 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-07T06:35:00.696Z",
+      "plan": "863",
+      "text": "builder left undone (round 0): [ui] 863-1, the area chip shows exactly its two products: written, not run"
+    },
+    {
+      "at": "2026-12-07T07:01:42.383Z",
+      "plan": "862",
+      "text": "builder left undone (round 0): [ui] e2e/ui/862-1.spec.ts: written, not run; [human] cards: not checked, they are the Human's"
+    },
+    {
+      "at": "2026-12-07T07:01:46.503Z",
+      "plan": "862",
+      "text": "[ui] `e2e/ui/862-1.spec.ts`: signed in as the QA account, open `/inventory/waste`, pick the first product in the item picker, type 2 in the amount, press \"שמור : written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-07T07:05:00.506Z",
+      "plan": "863",
+      "text": "GATE: pnpm run test:ci failed (exit 1); run once more alone under the heavy lock: exit 0 (pass)"
+    },
+    {
+      "at": "2026-12-07T07:57:31.942Z",
+      "plan": "863",
+      "text": "builder left undone (round 1): [ui] e2e/ui/863-1.spec.ts: written, not run"
+    },
+    {
+      "at": "2026-12-07T07:57:34.788Z",
+      "plan": "863",
+      "text": "[ui] `e2e/ui/863-1.spec.ts`: signed in as the QA account, with one storage area created through `/api/v1/data/stockAreas` holding two seeded products, open `/in: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-07T08:19:12.330Z",
+      "plan": "863",
+      "text": "escalated to a fresh judgment-tier builder (round 2): review STOP: major src/app/pages/inventory/components/stock-count/stock-areas-dialog/stock-areas-dialog.component.ts:227 error handling: pressing save again after a partly failed save duplicates areas or can never succeed"
+    },
+    {
+      "at": "2026-12-07T09:03:45.741Z",
+      "plan": "863",
+      "text": "builder left undone (round 2): [ui] e2e/ui/863-1.spec.ts — area chip shows exactly its two products: written, not run"
+    },
+    {
+      "at": "2026-12-07T09:03:53.691Z",
+      "plan": "863",
+      "text": "[ui] `e2e/ui/863-1.spec.ts`: signed in as the QA account, with one storage area created through `/api/v1/data/stockAreas` holding two seeded products, open `/in: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-07T09:55:12.596Z",
+      "plan": "863",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-07T09:55:12.953Z",
+      "plan": "863",
+      "text": "ask 863-1 (technical, the Human or the advisor answers): Plan 863 used its fix rounds (2 of 2) and still fails: gate: pnpm run test:server. Leave it parked, or retry it?"
+    },
+    {
+      "at": "2026-12-07T09:55:13.280Z",
+      "plan": "863",
+      "text": "decided without the Human: advisor · technical: ask 863-1 (\"Plan 863 used its fix rounds (2 of 2) and still fails: gate: pnpm run test:server. Leave it parked, or retry it?\") answered: park: leave the plan parked for the Human to replan"
+    },
+    {
+      "at": "2026-12-07T09:55:13.617Z",
+      "text": "wave 1 parked 860 — skipped none; 1 later plan(s) go on"
+    },
+    {
+      "at": "2026-12-07T09:55:13.741Z",
+      "plan": "863",
+      "text": "ask 863-1 answered by the advisor: park: leave the plan parked for the Human to replan"
+    },
+    {
+      "at": "2026-12-07T09:55:14.000Z",
+      "plan": "863",
+      "text": "ask 863-1 answered: park (by the advisor) — plan 863 parked; the question was: Plan 863 used its fix rounds (2 of 2) and still fails: gate: pnpm run test:server. Leave it parked, or retry it?"
+    },
+    {
+      "at": "2026-12-07T09:57:21.129Z",
+      "plan": "867",
+      "text": "the folder foodVibe1.0-orch-pilot-w3-867 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-07T10:44:31.146Z",
+      "plan": "867",
+      "text": "builder left undone (round 0): [ui] e2e/ui/867-1.spec.ts: written, not run"
+    },
+    {
+      "at": "2026-12-07T10:44:34.887Z",
+      "plan": "867",
+      "text": "[ui] `e2e/ui/867-1.spec.ts`: signed in as the QA account, open `/inventory/variance` with the exact request path `/api/v1/stock/counts` answered with an empty l: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-07T10:58:03.676Z",
+      "plan": "867",
+      "text": "GATE: pnpm run test:ci failed (exit 1); run once more alone under the heavy lock: exit 0 (pass)"
+    },
+    {
+      "at": "2026-12-07T11:10:09.692Z",
+      "plan": "867",
+      "text": "builder left undone (round 1): rev-2: used, expected, difference and loss/surplus counts for a non-owner (waits for the answer above); [ui] e2e/ui/867-1.spec.ts: written, not run"
+    },
+    {
+      "at": "2026-12-07T11:12:25.735Z",
+      "plan": "867",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-07T11:12:26.173Z",
+      "plan": "867",
+      "text": "ask 867-1 (privacy, only the Human answers): May a staff member who can count stock receive the sold quantities and recipe links of the period (no prices, no sales money), so the variance page shows used, expected and difference to him?"
+    },
+    {
+      "at": "2026-12-07T12:33:59.129Z",
+      "plan": "867",
+      "text": "ask 867-1 answered by the human: approved: server/routes/sales-days.js, server/test/sales-days.test.js"
+    },
+    {
+      "at": "2026-12-07T12:35:59.431Z",
+      "plan": "867",
+      "text": "resumed from park/pilot-w3-867: round 1, tier build, after: asking 867-1: replan needed: ESCALATE: privacy rev-2 needs staff to get sold quantities and dish-to-recipe links, which the server keeps owner and consultant on"
+    },
+    {
+      "at": "2026-12-07T12:36:10.878Z",
+      "plan": "867",
+      "text": "the folder foodVibe1.0-orch-pilot-w3-867 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-07T13:08:40.362Z",
+      "plan": "867",
+      "text": "builder left undone (round 1): e2e/ui/867-1.spec.ts: written, not run; scope check: fails until the two approved server files are in the run branch's copy of the plan"
+    },
+    {
+      "at": "2026-12-07T13:09:39.327Z",
+      "plan": "867",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-07T13:09:39.607Z",
+      "plan": "867",
+      "text": "ask 867-2 (scope, the Human or the advisor answers): Add `server/routes/sales-days.js` and `server/test/sales-days.test.js`, which you already approved in 867-1, to plan 867's scope on the run branch?"
+    },
+    {
+      "at": "2026-12-07T13:59:11.258Z",
+      "plan": "867",
+      "text": "ask 867-2 answered by the human: approved: server/routes/sales-days.js, server/test/sales-days.test.js"
+    },
+    {
+      "at": "2026-12-07T13:59:31.067Z",
+      "plan": "867",
+      "text": "scope of plan 867 extended on orch/pilot-w3 by the answer to 867-2: server/routes/sales-days.js, server/test/sales-days.test.js"
+    },
+    {
+      "at": "2026-12-07T13:59:41.022Z",
+      "plan": "867",
+      "text": "scope of plan 867 extended on main too: server/routes/sales-days.js, server/test/sales-days.test.js"
+    },
+    {
+      "at": "2026-12-07T14:01:58.255Z",
+      "plan": "867",
+      "text": "resumed from park/pilot-w3-867: round 1, tier build, after: asking 867-2: ESCALATE scope: ESCALATE: scope `node scripts/scope-check.mjs --diff=origin/orch/pilot-w3 --plan=plans/867-theoretical-vs-actual-stock.plan.md` ex"
+    },
+    {
+      "at": "2026-12-07T14:02:08.779Z",
+      "plan": "867",
+      "text": "the folder foodVibe1.0-orch-pilot-w3-867 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-07T14:14:23.397Z",
+      "plan": "867",
+      "text": "builder left undone (round 1): [ui] fewer than two final counts shows the message (e2e/ui/867-1.spec.ts): written, not run"
+    },
+    {
+      "at": "2026-12-07T14:14:28.147Z",
+      "plan": "867",
+      "text": "[ui] `e2e/ui/867-1.spec.ts`: signed in as the QA account, open `/inventory/variance` with the exact request path `/api/v1/stock/counts` answered with an empty l: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-07T14:32:25.222Z",
+      "text": "FINAL: same tree as plan 867's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch"
+    },
+    {
+      "at": "2026-12-07T14:32:26.390Z",
+      "text": "make this a default? the screen's par is read for today's weekday only, with `parFor(product.par, today)`; the empty state shows when no product has any par on any day — reverse: use one fixed day (trigger: screen) — reply: default yes run-screen"
+    },
+    {
+      "at": "2026-12-07T14:32:26.548Z",
+      "text": "make this a default? the areas dialog deletes an area when «שמור» is pressed, not at the delete confirmation, because it writes only on save — reverse: call removeArea right after the confirmation (trigger: destructive-action) — reply: default yes run-destructive-action"
+    },
+    {
+      "at": "2026-12-07T14:32:26.719Z",
+      "text": "make this a default? added four texts the plan did not list (percent of sales, products with a loss, products with a surplus, period dates and days) — reverse: remove the keys and their template lines (trigger: list) — reply: default yes run-list"
     }
   ],
-  "attempts": 4,
+  "attempts": 5,
   "phase": "finished",
-  "freeDiskGb": 4.6,
-  "updatedAt": "2026-12-07T00:58:59.583Z",
+  "freeDiskGb": 4.3,
+  "updatedAt": "2026-12-07T14:32:28.992Z",
   "selfDecided": [
     {
       "plan": "858",
@@ -2853,6 +3892,15 @@
       "undo": "before merge it: on the run branch, git checkout origin/main -- docs/brain/component-families.md (drops the plan's change to that file), commit, push",
       "at": "2026-12-06T22:44:56.732Z",
       "id": "S16"
+    },
+    {
+      "plan": "863",
+      "kind": "advisor · technical",
+      "what": "ask 863-1 (\"Plan 863 used its fix rounds (2 of 2) and still fails: gate: pnpm run test:server. Leave it parked, or retry it?\") answered: park: leave the plan parked for the Human to replan",
+      "why": "technical: the judgment-tier builder already failed — INV-1: no third builder, parked for the Human",
+      "undo": "replan it, or answer with a new approach and relaunch the run — the work is kept on park/pilot-w3-863",
+      "at": "2026-12-07T09:55:13.118Z",
+      "id": "S17"
     }
   ],
   "stops": [
@@ -3785,13 +4833,624 @@
       "confidence": null,
       "rec": "",
       "why": ""
+    },
+    {
+      "id": "D72",
+      "plan": "860",
+      "type": "behaviour",
+      "text": "behaviour: the minimum-order warning and its gap amount show only for a role that passes editMoney, because the gap is money and staff must see no money — reverse: show the warning to every role",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D73",
+      "plan": "860",
+      "type": "behaviour",
+      "text": "behaviour: a typed quantity is kept in the product's base unit and is not rounded to packs; the pack text is recomputed from it — reverse: round typed quantities up to whole packs",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D74",
+      "plan": "860",
+      "type": "behaviour",
+      "text": "behaviour: after a send the typed quantities for that card's products are cleared so the next suggestion reflects the new on-order amount — reverse: keep the typed values",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D75",
+      "plan": "860",
+      "type": "behaviour",
+      "text": "behaviour: picking another supplier on a line clears that line's typed quantity so the pack rounding is redone for the new supplier — reverse: keep the typed quantity",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D76",
+      "plan": "860",
+      "type": "behaviour",
+      "text": "behaviour: the screen's par is read for today's weekday only, with `parFor(product.par, today)`; the empty state shows when no product has any par on any day — reverse: use one fixed day",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D77",
+      "plan": "860",
+      "type": "seen",
+      "text": "seen: docs/brain/component-families.md:1 — kit-checks wants rows for reorder-suggestions.util.ts (helpers) and ReorderComponent (list-page); the file is outside this plan's scope",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D78",
+      "plan": "860",
+      "type": "seen",
+      "text": "seen: kit-checks style-duplicate-block debt was already raised by other files on the run branch (diag-menu, event-quote-panel, month-pair, request-card), not only by this plan",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D79",
+      "plan": "863",
+      "type": "behaviour",
+      "text": "behaviour: the areas dialog deletes an area when «שמור» is pressed, not at the delete confirmation, because it writes only on save — reverse: call removeArea right after the confirmation",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D80",
+      "plan": "863",
+      "type": "behaviour",
+      "text": "behaviour: if voice or text entry fills a product outside the chosen area, that row is hidden and the save is refused with «המוצר לא שייך לאזור שנבחר»; pressing «הכל» lets it save — reverse: drop outside lines before saving, or switch to «הכל» automatically",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D81",
+      "plan": "863",
+      "type": "behaviour",
+      "text": "behaviour: rows moved to the top (by AI fill or the move-counted button) still go to the top inside an area, ahead of shelf order — reverse: skip the pinning while an area is chosen",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D82",
+      "plan": "863",
+      "type": "behaviour",
+      "text": "behaviour: pressing an area chip with nothing counted and no draft is not treated as an unsaved change — reverse: always include areaId in the page snapshot",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D83",
+      "plan": "863",
+      "type": "behaviour",
+      "text": "behaviour: if the areas fail to load, a draft of an area count opens on «הכל», and saving it then removes its area — reverse: keep the draft's areaId until the areas load",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D84",
+      "plan": "862",
+      "type": "behaviour",
+      "text": "behaviour: the note field is cleared after a save, together with the item and amount — reverse: remove the note_.set('') line in WasteComponent.save",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D85",
+      "plan": "862",
+      "type": "behaviour",
+      "text": "behaviour: only the staff meal and comp reason chips have a tooltip, since the plan gives one hint text — reverse: add hint keys for the other reasons and extend hintKey",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D86",
+      "plan": "862",
+      "type": "behaviour",
+      "text": "behaviour: the item picker has no 'add new' row — reverse: add the add-option row to the picker in waste.component.html",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D87",
+      "plan": "862",
+      "type": "behaviour",
+      "text": "behaviour: the confirm button of the cancel question reads «אשר», so it does not sit as a second «ביטול» beside the dialog's own cancel — reverse: change saveLabel in WasteComponent.cancel",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D88",
+      "plan": "862",
+      "type": "behaviour",
+      "text": "behaviour: a failed cancel shows the same message as a failed save — reverse: add its own dictionary key and use it in WasteComponent.cancel",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D89",
+      "plan": "862",
+      "type": "behaviour",
+      "text": "behaviour: waste writes send no live-update notice to other open screens — reverse: add publishAfterWrite to server/routes/waste.js",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D90",
+      "plan": "862",
+      "type": "behaviour",
+      "text": "behaviour: a product amount over 1,000,000 base units is refused with 400 BAD_QUANTITY, the stock ledger's own limit — reverse: raise the limit in the ledger schema and drop the check",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D91",
+      "plan": "862",
+      "type": "seen",
+      "text": "seen: server/scripts/dedupe-business-products.js:153 — merging duplicate products does not repoint stockMovements.productId (or the new wasteEntries.itemId)",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D92",
+      "plan": "862",
+      "type": "seen",
+      "text": "seen: server/breadcrumbs.md — there is a second, stale routes/stock.js row that still says 'empty until plan 635'",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D93",
+      "plan": "863",
+      "type": "behaviour",
+      "text": "behaviour: a product outside the chosen area (voice or text fill, a newly added product, or one since removed from the area) switches the sheet to 'הכל' with the warning 'המוצר לא שייך לאזור שנבחר'; the amount is kept and the count saves as a full count, so it counts for every area's rhythm — reverse: drop leaveArea_ and leave such lines out of the area count instead",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D94",
+      "plan": "863",
+      "type": "behaviour",
+      "text": "behaviour: when a fill switches the sheet to 'הכל', the area warning is shown instead of the 'rows filled' success message — reverse: remove the early return in sayApplied_",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D95",
+      "plan": "863",
+      "type": "behaviour",
+      "text": "behaviour: the areas dialog deletes an area when «שמור» is pressed, not when the delete question is confirmed (the dialog works on a copy and writes only on save) — reverse: call removeArea right after the confirm",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D96",
+      "plan": "863",
+      "type": "behaviour",
+      "text": "behaviour: a counted line outside the chosen area (voice or text fill, or a product later removed from the area) switches the sheet to «הכל» with the notice stk_line_outside_area; the amount is kept and the count is saved as a full count — reverse: drop leaveArea_ and filter such lines out instead",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D97",
+      "plan": "863",
+      "type": "behaviour",
+      "text": "behaviour: setting a rhythm back to «לפי הצורך» sends cadence: null, and the generic PUT removes that key for stockAreas only — reverse: remove the STOCK_AREAS branch in server/routes/generic.js PUT and give the schema a 'none' cadence",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D98",
+      "plan": "863",
+      "type": "behaviour",
+      "text": "behaviour: a second save after a partly failed save repeats only the failed writes, and deleting an area that is already gone (404) counts as deleted — reverse: drop the 404 branch in StockAreaService.removeArea",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D99",
+      "plan": "863",
+      "type": "seen",
+      "text": "seen: src/app/pages/inventory/components/stock-count/stock-count.component.ts load() — when the areas fail to load, a draft of an area count opens on «הכל», and saving it removes the area from the draft",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D100",
+      "plan": "867",
+      "type": "behaviour",
+      "text": "behaviour: staff see opening, received, waste and counted, while used, expected and difference show \"—\" with the not-loaded notice, because the server refuses daily sales to staff — reverse: add a staff-readable route that returns sold counts without money",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D101",
+      "plan": "867",
+      "type": "behaviour",
+      "text": "behaviour: received amounts are read from all of the business's stock movements through the generic data API, because the movements route has no date range and stops at 200 rows — reverse: add from/to to GET stock/movements and read that",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D102",
+      "plan": "867",
+      "type": "behaviour",
+      "text": "behaviour: theoretical usage includes the product's yield trim and does not round a half portion up — reverse: use netQty and pass the sold count unscaled in stock-variance.util.ts",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D103",
+      "plan": "867",
+      "type": "behaviour",
+      "text": "behaviour: shekel values use the purchase price of the counted amount, not the after-trim recipe price — reverse: ask getCostForIngredient for amount 1 in unitPrice_",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D104",
+      "plan": "867",
+      "type": "behaviour",
+      "text": "behaviour: a recipe dish that reaches no product is listed under \"לא נבדקו\", and wasted preps and dishes are not turned into product amounts — reverse: drop the reached-product check, or expand those waste entries through computeEventPlan",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D105",
+      "plan": "867",
+      "type": "behaviour",
+      "text": "behaviour: added four texts the plan did not list (percent of sales, products with a loss, products with a surplus, period dates and days) — reverse: remove the keys and their template lines",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D106",
+      "plan": "867",
+      "type": "seen",
+      "text": "seen: C:/coding projects/Cursor/foodVibe1.0/scripts/scope-check.mjs:72 takes the repo root from its own location, so running that copy from a builder folder checks the main folder and fails on unrelated files",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D107",
+      "plan": "867",
+      "type": "seen",
+      "text": "seen: the SupplierPickerComponent test 'opens right at its button: the list edge is within 12 px of it (plan 811)' under src/app/shared/supplier-picker/ fails now and then in the full suite and passes alone",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D108",
+      "plan": "867",
+      "type": "seen",
+      "text": "seen: scope-check.mjs run from the main checkout's copy (C:/coding projects/Cursor/foodVibe1.0/scripts/scope-check.mjs) from this worktree reported 'SCOPE: out' with files this branch never touched (it exited 1); the worktree's own copy reports SCOPE: ok on the same arguments",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D109",
+      "plan": "867",
+      "type": "behaviour",
+      "text": "behaviour: the staff usage answer carries each sold dish's stored name, so the \"לא נבדקו\" list can name it — reverse: drop nameSnapshot from the /usage rows",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D110",
+      "plan": "867",
+      "type": "behaviour",
+      "text": "behaviour: the usage route keeps the dish_analysis module gate; a business without that module shows \"—\" with the notice — reverse: register the route above requireModule",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D111",
+      "plan": "867",
+      "type": "seen",
+      "text": "seen: scripts/scope-check.mjs:70 — the script takes its repo root from its own folder, so running the main checkout's copy from a worktree diffs the main checkout and lists unrelated files",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D112",
+      "plan": "867",
+      "type": "seen",
+      "text": "seen: scripts/run-plans.mjs:1416 (this worktree's copy) — an `approved:` answer to a non-scope ask adds no paths to the run branch, so the approved files still fail the scope check",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D113",
+      "plan": "867",
+      "type": "behaviour",
+      "text": "behaviour: the staff usage answer carries each sold dish's stored name, so the \"לא נבדקו\" list can name it — reverse: drop nameSnapshot from the /usage rows",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D114",
+      "plan": "867",
+      "type": "behaviour",
+      "text": "behaviour: the usage route keeps the dish_analysis module gate, so a business without that module sees \"—\" with the notice — reverse: register the route above requireModule",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D115",
+      "plan": "867",
+      "type": "behaviour",
+      "text": "behaviour: usage includes the product's yield trim, and a half portion is not rounded up — reverse: change the usage amount in stock-variance.util.ts",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D116",
+      "plan": "867",
+      "type": "behaviour",
+      "text": "behaviour: shekel values use the purchase price of the counted amount, before trim — reverse: change the unit price input in stock-variance.component.ts",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D117",
+      "plan": "867",
+      "type": "behaviour",
+      "text": "behaviour: a recipe dish that reaches no product is listed under \"לא נבדקו\", and wasted preps and dishes are not turned into product amounts — reverse: change the skipped and waste rules in stock-variance.util.ts",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D118",
+      "plan": "867",
+      "type": "seen",
+      "text": "seen: C:/coding projects/Cursor/foodVibe1.0/scripts/scope-check.mjs:73 — the script takes the repo root from its own location, so running the main checkout's copy from a run worktree checks the main checkout (it reported SCOPE: out on unrelated files). The scope check reported as pass here is this worktree's own copy",
+      "alsoFrom": [],
+      "attempt": 5,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
     }
   ],
-  "finishedAt": "2026-12-07T00:58:59.581Z",
+  "finishedAt": "2026-12-07T14:32:28.989Z",
   "finalGate": {
     "ok": true,
     "command": null,
-    "at": "2026-12-07T00:58:59.583Z",
+    "at": "2026-12-07T14:32:28.992Z",
     "attempt": 1,
     "blamed": []
   }
