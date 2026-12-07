@@ -15,6 +15,8 @@ export const supplierSchema = z.strictObject({
   minOrderMov: z.number(),
   leadTimeDays: z.number(),
   supplierLogoUrl: z.string().optional(),
+  /** Plan 885: the stored file this was made from. */
+  sourceFileId: z.string().max(64).optional(),
   /** Plan 615 (C-INVOICE): nine-digit company number. */
   taxId: z.string().regex(/^\d{9}$/).optional(),
   /** @deprecated legacy-import provenance */
