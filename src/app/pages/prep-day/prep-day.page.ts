@@ -155,7 +155,7 @@ export class PrepDayPage {
           sheet,
           lines,
           done: lines.filter((l) => !!l.done).length,
-          eventChanged: updatedAt !== undefined && updatedAt > sheet.eventUpdatedAt,
+          eventChanged: updatedAt !== undefined && sheet.eventUpdatedAt > 0 && updatedAt > sheet.eventUpdatedAt,
           canDelete: this.permission_.can('delete', { type: 'prepSheets', doc: sheet })
         }
       })

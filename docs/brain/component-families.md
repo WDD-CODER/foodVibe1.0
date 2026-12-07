@@ -1568,4 +1568,16 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Use: browser `SalesImportComponent` (`/restaurant-menu/sales/import`, `src/app/pages/restaurant-menu/dish-sales/import/`) with the pure functions in `src/app/core/utils/sales-import.util.ts` (`guessSalesColumns`, `parseSalesDate`, `parseSalesNumber`, `buildSalesLines`, `applyLinks`, `buildDays`, `splitIntoBatches`) and `DishSalesDayService`; server `routes/sales-days.js` at `/api/v1/sales-days` (`/import`, `/`, `/month-totals`).
 - Pieces: shared/schemas/entities/dish-sales-day.schema.ts, server/routes/sales-days.js, src/app/core/utils/sales-import.util.ts, src/app/pages/restaurant-menu/dish-sales/dish-sales-day.service.ts, src/app/pages/restaurant-menu/dish-sales/import/.
 - When: anything that reads or writes sales per day (theoretical stock, menu engineering, month close) — read the `dishSalesDays` collection; the file is read with `readImportFile` of plan 849, never a second reader.
+### pilot-demo-builder — the pilot demo builder (plan 876)
+
+- Status: stable — plan 876
+- Use: `server/scripts/lib/demo-pilot-data.js` · `buildPilotDemo` (fixed string ids `<prefix>pilot_*`, every date relative to `now`), called by both `server/scripts/seed-pilot-demo.js` and the QA seed through `server/scripts/lib/demo-qa-extras.js`; it follows `lib/demo-data.js`.
+- When: a pilot card needs real-looking data (invoices, months, sales, orders, par levels) — add it to this builder, never a second one.
+- Known copies: none.
+
+### demo-password-hash — Demo user password hash (plan 876)
+
+- Status: stable — plan 876
+- Use: `server/scripts/seed-demo-business.js` · `hashPassword()` (same format as `derivePasswordHash`); `server/scripts/seed-pilot-demo.js` reads the password from `DEMO_PILOT_OWNER_PASSWORD` / `DEMO_PILOT_STAFF_PASSWORD`, never prints it.
+- When: a seed creates a user who must sign in — reuse this hash, never write another.
 - Known copies: none.

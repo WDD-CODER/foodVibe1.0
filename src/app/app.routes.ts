@@ -108,11 +108,19 @@ export const routes: Routes = [
         canActivate: [authGuard],
       },
       {
+        // Plan 877: the products load first (parent resolver), then the child looks the product up — opened by its
+        // address (typed or reloaded) the products are not loaded yet, and the lookup used to send the user to the list.
         path: 'edit/:id',
-        loadComponent: () => import('./pages/inventory/components/product-form/product-form.component').then(m => m.ProductFormComponent),
-        resolve: { product: productResolver },
+        resolve: { kitchenDataLoaded: kitchenDataEnsureLoadedResolver },
         canActivate: [authGuard],
-        canDeactivate: [pendingChangesGuard],
+        children: [
+          {
+            path: '',
+            loadComponent: () => import('./pages/inventory/components/product-form/product-form.component').then(m => m.ProductFormComponent),
+            resolve: { product: productResolver },
+            canDeactivate: [pendingChangesGuard],
+          },
+        ],
       },
       {
         path: 'equipment',

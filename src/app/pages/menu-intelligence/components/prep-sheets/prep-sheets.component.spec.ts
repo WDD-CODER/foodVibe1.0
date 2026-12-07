@@ -9,6 +9,8 @@ import { buildPrepSheetGroups, prepSheetTableRows } from 'src/app/core/utils/pre
 import { ExportService } from '@services/export.service'
 import { KitchenStateService } from '@services/kitchen-state.service'
 import { LoggingService } from '@services/logging.service'
+import { MenuEventDataService } from '@services/menu-event-data.service'
+import type { MenuEvent } from '@models/menu-event.model'
 import { StationRegistryService } from '@services/station-registry.service'
 import { TranslationService } from '@services/translation.service'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
@@ -37,6 +39,7 @@ describe('PrepSheetsComponent', () => {
   let prepSheets: jasmine.SpyObj<PrepSheetService>
   let userMsg: jasmine.SpyObj<UserMsgService>
   let savedSheet: PrepSheet | null
+  const storedEvents = signal<MenuEvent[]>([])
 
   const t = (key: string): string => TEXTS[key] ?? key
   const el = (): HTMLElement => fixture.nativeElement as HTMLElement
@@ -72,6 +75,7 @@ describe('PrepSheetsComponent', () => {
       providers: [
         { provide: PrepSheetService, useValue: prepSheets },
         { provide: UserMsgService, useValue: userMsg },
+        { provide: MenuEventDataService, useValue: { allMenuEvents_: storedEvents } },
         { provide: EventPlanService, useValue: planService },
         { provide: KitchenStateService, useValue: kitchenState },
         { provide: StationRegistryService, useValue: { stations_: signal(['חם', 'קר']) } },
@@ -90,6 +94,7 @@ describe('PrepSheetsComponent', () => {
   beforeEach(() => {
     printSpy = spyOn(window, 'print')
     savedSheet = null
+    storedEvents.set([])
   })
 
   const liveButton = (): HTMLButtonElement => el().querySelector<HTMLButtonElement>('[data-testid="prep-live-save"]')!
@@ -115,6 +120,17 @@ describe('PrepSheetsComponent', () => {
       expect(body.lines.every((l) => l.station === 'קר' || l.station === '')).toBeTrue()
       expect(userMsg.onSetSuccessMsg).toHaveBeenCalledWith('live_prep_saved')
       expect(liveButton().textContent).toContain('live_prep_update')
+    })
+
+    it('stores the stored event\'s updatedAt, so the live page shows no "event changed" note after a save', async () => {
+      create()
+      storedEvents.set([{ _id: input.event._id, updatedAt: 900 } as MenuEvent])
+      await settle()
+      liveButton().click()
+      await settle()
+      const body = prepSheets.save.calls.mostRecent().args[1]
+      // The note shows only when the event's updatedAt is later than the sheet's eventUpdatedAt.
+      expect(body.eventUpdatedAt).toBeGreaterThanOrEqual(900)
     })
 
     it('offers «update» when the event has a sheet, and toasts the changed count', async () => {

@@ -14,9 +14,10 @@
 
 const { buildDemoData } = require('./lib/demo-data');
 const { buildQaExtras } = require('./lib/demo-qa-extras');
+const { buildPilotDemo, applyPatches, writePatches, writeBusinessFields, PILOT_COLLECTIONS } = require('./lib/demo-pilot-data');
 
 const DEMO_COLLECTIONS = ['suppliers', 'products', 'recipes', 'dishes', 'venues', 'clients', 'menuEvents', 'usageDays'];
-const VALIDATED = new Set(['suppliers', 'products', 'recipes', 'dishes', 'venues', 'clients', 'menuEvents', 'requests', 'conversations', 'messages', 'notifications']);
+const VALIDATED = new Set(['suppliers', 'products', 'recipes', 'dishes', 'venues', 'clients', 'menuEvents', 'requests', 'conversations', 'messages', 'notifications', ...PILOT_COLLECTIONS]);
 
 function parseArgs(argv) {
   const args = { write: false };
@@ -81,12 +82,17 @@ async function seedQaBusiness(db, { write = false, now = Date.now(), userName } 
   const extras = buildQaExtras({
     now, ownerId, businessId, clients: demo.clients, products: demo.products, suppliers: demo.suppliers,
   });
+  const pilot = buildPilotDemo({
+    now, ownerId, businessId, prefix: 'qa_', suppliers: demo.suppliers, products: demo.products, recipes: demo.recipes,
+    dishes: demo.dishes, events: demo.menuEvents,
+  });
   const plan = [
     ...DEMO_COLLECTIONS.map(name => [name, demo[name]]),
     ['requests', extras.requests], ['conversations', extras.conversations], ['messages', extras.messages],
     ['notifications', extras.notifications], ['users', extras.teamMembers],
+    ...PILOT_COLLECTIONS.map(name => [name, pilot[name]]),
   ];
-  validateAll(parseV2, Object.fromEntries(plan));
+  validateAll(parseV2, applyPatches(Object.fromEntries(plan), pilot.patches));
 
   let inserted = 0;
   let skipped = 0;
@@ -105,7 +111,13 @@ async function seedQaBusiness(db, { write = false, now = Date.now(), userName } 
     }
     console.log(`${write ? 'inserted' : 'would insert'} ${fresh.length} ${name}`);
   }
-  if (wouldInsert === 0 && inserted === 0) console.log('already seeded');
+  // Plan 876: par, logistics and prep items land on seeded documents, and the business gets its modules and VAT - each only while unset.
+  const patched = await writePatches(db, pilot.patches, { write });
+  if (patched) console.log(`${write ? 'set' : 'would set'} ${patched} unset fields (par, logistics, prep items) on seeded documents`);
+  const fields = await writeBusinessFields(db, businessId, { write });
+  if (fields.length) console.log(`${write ? 'set' : 'would set'} unset business fields: ${fields.join(', ')}`);
+  if (!write) wouldInsert += patched + fields.length;
+  if (wouldInsert === 0 && inserted === 0 && patched === 0 && fields.length === 0) console.log('already seeded');
   else if (write) console.log(`qa seed: ${inserted} documents inserted, ${skipped} already there - done`);
   else console.log('qa seed: new documents found (dry run, nothing written; add --write)');
   return { inserted, skipped, wouldInsert };

@@ -26,7 +26,8 @@ test('853-1: one missing item is saved in the return view and survives a reload'
     await openReturnView(page, id)
     const sheet = page.locator('app-loading-list')
     await sheet.getByLabel('חסר מנגל פחמים').fill('1')
-    await sheet.getByRole('button', { name: 'שמירה' }).click()
+    // The save button of the row that was edited, not the first «שמירה» of the page (demo data has many rows).
+    await sheet.getByRole('row').filter({ has: page.getByLabel('חסר מנגל פחמים') }).getByRole('button', { name: 'שמירה' }).click()
     await expect(sheet.getByText('חסרים 1')).toBeVisible()
     await page.reload()
     await openReturnView(page, id)

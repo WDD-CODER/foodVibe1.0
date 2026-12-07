@@ -5782,6 +5782,14 @@
       "notes": "Plan 497: node tests for scripts/ci-scope-check.mjs (in scope, out of scope, skipped branch)."
     },
     {
+      "path": "scripts/test/demo-files.test.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "Plan 876: node test that the demo files in docs/demo-files/ parse with the import page's own rules."
+    },
+    {
       "path": "scripts/test/db-backup-actions.test.mjs",
       "tier": "project",
       "action": "stay",
