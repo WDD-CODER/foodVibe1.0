@@ -1,0 +1,184 @@
+<section class="reorder">
+  <app-page-header titleKey="reorder_title" />
+
+  @if (ordersState_() === 'loading') {
+    <div class="reorder__state" data-testid="reorder-loading"><app-loader /></div>
+  } @else if (ordersState_() === 'orders-failed') {
+    <div class="reorder__error" role="alert" data-testid="reorder-orders-error">
+      <span>{{ 'save_failed' | translatePipe }}</span>
+      <button type="button" class="c-btn-ghost" data-testid="reorder-retry" (click)="load()">
+        {{ 'retry' | translatePipe }}
+      </button>
+    </div>
+  } @else {
+    @if (stockState_() === 'failed') {
+      <div class="reorder__error" role="alert" data-testid="reorder-stock-error">
+        <span>{{ 'reorder_stock_failed' | translatePipe }}</span>
+        <button type="button" class="c-btn-ghost" data-testid="reorder-stock-retry" (click)="loadStock()">
+          {{ 'retry' | translatePipe }}
+        </button>
+      </div>
+    }
+
+    @if (!hasPar_()) {
+      <div class="reorder__state" data-testid="reorder-empty">
+        <app-empty-state
+          messageKey="reorder_empty_no_par"
+          icon="list-checks"
+          ctaLabelKey="reorder_set_par_link"
+          (ctaClick)="goToPar()"
+        />
+      </div>
+    } @else if (cards_().length === 0) {
+      <div class="reorder__state" data-testid="reorder-covered-empty">
+        <app-empty-state messageKey="reorder_empty_covered" icon="list-checks" />
+      </div>
+    } @else {
+      @if (manualCopy_(); as manual) {
+        <div class="reorder__manual" data-testid="reorder-manual-copy">
+          <p>{{ 'supplier_orders_manual_copy' | translatePipe }}</p>
+          <textarea readonly rows="6" [value]="manual"></textarea>
+        </div>
+      }
+
+      <div class="reorder__cards">
+        @for (card of cards_(); track card.supplierId) {
+          <article class="reorder__card c-glass-card" data-testid="reorder-card">
+            <header class="reorder__head">
+              <h2 class="reorder__name" data-testid="reorder-card-name">{{ card.name }}</h2>
+              @if (card.nextText) {
+                <span class="reorder__hint" data-testid="reorder-next">{{ card.nextText }}</span>
+              }
+              @if (canMoney_() && card.minimumText) {
+                <span class="reorder__warn" data-testid="reorder-minimum">{{ card.minimumText }}</span>
+              }
+            </header>
+
+            <ul class="reorder__lines">
+              @for (item of card.items; track item.line.productId) {
+                <li class="reorder__line" data-testid="reorder-line" [attr.data-product-id]="item.line.productId">
+                  <bdi class="reorder__line-name">{{ item.name }}</bdi>
+                  <span class="reorder__nums">
+                    <span class="reorder__num" data-testid="reorder-par"
+                      >{{ 'reorder_par' | translatePipe }}: {{ qtyText(item.line.par, item.line.unit) }}</span
+                    >
+                    @if (item.line.onHand === null) {
+                      <span
+                        class="reorder__num reorder__mark"
+                        tabindex="0"
+                        data-testid="reorder-not-counted"
+                        [appTooltip]="'reorder_not_counted_hint' | translatePipe"
+                        >{{ 'reorder_not_counted' | translatePipe }}</span
+                      >
+                    } @else {
+                      <span class="reorder__num" data-testid="reorder-on-hand"
+                        >{{ 'reorder_on_hand' | translatePipe }}: {{ qtyText(item.line.onHand, item.line.unit) }}</span
+                      >
+                      @if (item.line.staleDays !== null) {
+                        <span
+                          class="reorder__num reorder__mark"
+                          tabindex="0"
+                          data-testid="reorder-stale"
+                          [appTooltip]="staleText(item.line)"
+                          >⚠</span
+                        >
+                      }
+                    }
+                    <span class="reorder__num" data-testid="reorder-on-order"
+                      >{{ 'reorder_on_order' | translatePipe }}: {{ qtyText(item.line.onOrder, item.line.unit) }}</span
+                    >
+                  </span>
+                  <span class="reorder__qty">
+                    <label class="reorder__qty-label" [for]="'reorder-qty-' + item.line.productId">{{
+                      'reorder_to_order' | translatePipe
+                    }}</label>
+                    <input
+                      #qtyBox
+                      type="text"
+                      inputmode="decimal"
+                      class="reorder__box"
+                      dir="ltr"
+                      data-testid="reorder-qty"
+                      [id]="'reorder-qty-' + item.line.productId"
+                      [value]="item.qty"
+                      (input)="editQty(item.line, qtyBox.value)"
+                    />
+                    <span class="reorder__unit">{{ unitText(item.line.unit) }}</span>
+                    @if (item.pack) {
+                      <span class="reorder__hint" data-testid="reorder-pack">{{ packText(item) }}</span>
+                    }
+                    @if (item.line.sources.length > 1) {
+                      @if (productOf(item.line); as product) {
+                        <app-supplier-picker
+                          [product]="product"
+                          [value]="item.supplierId"
+                          [showAuto]="false"
+                          [plainTitle]="true"
+                          [canEdit]="true"
+                          (picked)="pickSupplier(item.line, $event)"
+                        />
+                      }
+                    }
+                  </span>
+                </li>
+              }
+            </ul>
+
+            @if (canMoney_() && card.total > 0) {
+              <p class="reorder__total" data-testid="reorder-total">
+                {{ 'supplier_orders_est_total' | translatePipe }}: {{ money(card.total) }}
+              </p>
+            }
+
+            <footer class="reorder__actions">
+              @if (card.supplierId) {
+                <button
+                  type="button"
+                  class="c-btn-ghost"
+                  data-testid="reorder-save"
+                  [appDisabledWhy]="noLinesWhy(card)"
+                  (click)="saveDraft(card)"
+                >
+                  {{ 'reorder_save_draft' | translatePipe }}
+                </button>
+                <button
+                  type="button"
+                  class="c-btn-primary"
+                  data-testid="reorder-send"
+                  [appDisabledWhy]="noLinesWhy(card)"
+                  (click)="send(card)"
+                >
+                  {{ 'reorder_send_whatsapp' | translatePipe }}
+                </button>
+              }
+              <button
+                type="button"
+                class="c-btn-ghost"
+                data-testid="reorder-copy"
+                [appDisabledWhy]="noLinesWhy(card)"
+                (click)="copyCard(card)"
+              >
+                {{ 'supplier_orders_copy' | translatePipe }}
+              </button>
+              @if (card.supplierId && copied_().has(card.supplierId)) {
+                <button
+                  type="button"
+                  class="c-btn-ghost"
+                  data-testid="reorder-mark-sent"
+                  [appDisabledWhy]="noLinesWhy(card)"
+                  (click)="markAsSent(card)"
+                >
+                  {{ 'reorder_mark_sent' | translatePipe }}
+                </button>
+              }
+            </footer>
+          </article>
+        }
+      </div>
+
+      @if (coveredCount_() > 0) {
+        <p class="reorder__hint" data-testid="reorder-covered">{{ coveredText() }}</p>
+      }
+    }
+  }
+</section>

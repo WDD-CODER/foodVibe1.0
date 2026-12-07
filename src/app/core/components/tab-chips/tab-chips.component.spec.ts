@@ -88,6 +88,7 @@ describe('TabChipsComponent', () => {
           { path: 'inventory/invoices', component: BlankStubComponent },
           { path: 'inventory/count', component: BlankStubComponent },
           { path: 'inventory/par', component: BlankStubComponent },
+          { path: 'inventory/reorder', component: BlankStubComponent },
           { path: 'diagnosis', component: BlankStubComponent },
           { path: 'settings', component: BlankStubComponent },
           { path: 'clients', component: BlankStubComponent },
@@ -129,7 +130,8 @@ describe('TabChipsComponent', () => {
       '/inventory/equipment',
       '/inventory/invoices',
       '/inventory/count',
-      '/inventory/par'
+      '/inventory/par',
+      '/inventory/reorder'
     ]) {
       await router.navigateByUrl(url)
       fixture.detectChanges()
@@ -140,7 +142,8 @@ describe('TabChipsComponent', () => {
         '/inventory/equipment',
         '/inventory/invoices',
         '/inventory/count',
-        '/inventory/par'
+        '/inventory/par',
+        '/inventory/reorder'
       ])
     }
   })
@@ -161,7 +164,8 @@ describe('TabChipsComponent', () => {
           '/inventory/invoices',
           '/diagnosis',
           '/inventory/count',
-          '/inventory/par'
+          '/inventory/par',
+          '/inventory/reorder'
         ])
     }
     modulesOn.set(ALL_MODULES)
@@ -169,7 +173,14 @@ describe('TabChipsComponent', () => {
     fixture.detectChanges()
     expect(
       fixture.debugElement.queryAll(By.directive(RouterLink)).map((de) => de.injector.get(RouterLink).href)
-    ).toEqual(['/inventory/list', '/inventory/equipment', '/inventory/invoices', '/inventory/count', '/inventory/par'])
+    ).toEqual([
+      '/inventory/list',
+      '/inventory/equipment',
+      '/inventory/invoices',
+      '/inventory/count',
+      '/inventory/par',
+      '/inventory/reorder'
+    ])
   })
 
   const chipIds = (): string[] =>

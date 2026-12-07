@@ -170,15 +170,15 @@ Symbols to check by name in the run branch: plan 845's `purchaseOrderSchema` (`s
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A0: Run the reality check — confirm the symbols named under Step 0 in the run branch and print one line per plan (845, 847, 843, 858, 855); stop only on a conflict — no files written
-- [ ] A1: Let a saved order come from stock instead of an event — add `stock` to the sources and allow empty event ids for it only; every other source keeps 1 to 20 — shared/schemas/entities/purchase-order.schema.ts, src/app/core/models/purchase-order.model.ts
-- [ ] A2: Test the widened order on a real test database — the four cases named in Done-when — server/test/purchase-orders.test.js
-- [ ] A3: Let the client read the orders that are still on the way — add one read to the order service that returns drafts and orders in status sent or partially received, newest first, and a helper to update the one open stock draft of a supplier — src/app/core/services/purchase-order-data.service.ts
-- [ ] A4: Write the suggestion logic and its tests — par minus on hand minus on order, whole packs, supplier choice, stale and uncounted marks, the order message — and cover each case named in Done-when — src/app/core/utils/reorder-suggestions.util.ts, src/app/core/utils/reorder-suggestions.util.spec.ts
-- [ ] A5: Build the reorder screen — load products, suppliers, par, on-hand and open orders; supplier cards with editable quantities; delivery day, order-by and minimum warning from plan 847; save as draft, send (save first, then open the chat, then mark sent), mark as sent after a copy; empty, error and retry states; money only for `editMoney` — src/app/pages/inventory/components/reorder/reorder.component.ts, src/app/pages/inventory/components/reorder/reorder.component.html, src/app/pages/inventory/components/reorder/reorder.component.scss
-- [ ] A6: Test the screen — one case for each flow listed for the component spec in Done-when — src/app/pages/inventory/components/reorder/reorder.component.spec.ts
-- [ ] A7: Make the screen reachable — append the route under inventory and the chip in the inventory group; add the folder to the pages breadcrumbs — src/app/app.routes.ts, src/app/core/components/tab-chips/tab-chips.component.ts, src/app/pages/breadcrumbs.md
-- [ ] A8: Add the on-screen texts — the keys listed in UI/UX Notes — public/assets/data/dictionary.json
+- [x] A0: Run the reality check — confirm the symbols named under Step 0 in the run branch and print one line per plan (845, 847, 843, 858, 855); stop only on a conflict — no files written
+- [x] A1: Let a saved order come from stock instead of an event — add `stock` to the sources and allow empty event ids for it only; every other source keeps 1 to 20 — shared/schemas/entities/purchase-order.schema.ts, src/app/core/models/purchase-order.model.ts
+- [x] A2: Test the widened order on a real test database — the four cases named in Done-when — server/test/purchase-orders.test.js
+- [x] A3: Let the client read the orders that are still on the way — add one read to the order service that returns drafts and orders in status sent or partially received, newest first, and a helper to update the one open stock draft of a supplier — src/app/core/services/purchase-order-data.service.ts
+- [x] A4: Write the suggestion logic and its tests — par minus on hand minus on order, whole packs, supplier choice, stale and uncounted marks, the order message — and cover each case named in Done-when — src/app/core/utils/reorder-suggestions.util.ts, src/app/core/utils/reorder-suggestions.util.spec.ts
+- [x] A5: Build the reorder screen — load products, suppliers, par, on-hand and open orders; supplier cards with editable quantities; delivery day, order-by and minimum warning from plan 847; save as draft, send (save first, then open the chat, then mark sent), mark as sent after a copy; empty, error and retry states; money only for `editMoney` — src/app/pages/inventory/components/reorder/reorder.component.ts, src/app/pages/inventory/components/reorder/reorder.component.html, src/app/pages/inventory/components/reorder/reorder.component.scss
+- [x] A6: Test the screen — one case for each flow listed for the component spec in Done-when — src/app/pages/inventory/components/reorder/reorder.component.spec.ts
+- [x] A7: Make the screen reachable — append the route under inventory and the chip in the inventory group; add the folder to the pages breadcrumbs — src/app/app.routes.ts, src/app/core/components/tab-chips/tab-chips.component.ts, src/app/pages/breadcrumbs.md
+- [x] A8: Add the on-screen texts — the keys listed in UI/UX Notes — public/assets/data/dictionary.json
 - [ ] A9: One browser check — write `e2e/ui/860-1.spec.ts` as in the Done-when: sign in with `signInQa`, answer the exact URL `/api/v1/stock/on-hand` with an empty list, open `/inventory/reorder`, expect «הזמנה לפי המלאי» visible, save a screenshot; run it against the slot seeded with `pnpm run seed:qa` — e2e/ui/860-1.spec.ts
 
 ## Technical Considerations
@@ -213,3 +213,8 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - behaviour: one open stock draft per supplier is updated in place; two devices saving at once can leave two drafts, accepted for the pilot, as in plan 845.
 - behaviour: the next-delivery date is advice only; sending is never blocked by a minimum or a late order.
 - behaviour: no module switch; the screen sits in the inventory chips for any business that has par levels, and shows the empty state otherwise.
+- Builder evidence: A0 reality check clean (`scope-check --drift` → REALITY: clean; 845/847/843/858/855 symbols present; `planSchedule` accepts no event date; par reader is `parFor(product.par, day)` in `par-level.util.ts`).
+- `pnpm run build` → 0; `pnpm run lint` → 0 (0 errors); focused specs (reorder util + component, 22) → pass; tab-chips spec → pass (29); `vitest run test/purchase-orders.test.js` → 11 passed (incl. the 4 new cases); `pnpm run test:ci` → only the 2 tab-chips cases failed (chip added), fixed in `tab-chips.component.spec.ts` and rerun green.
+- scope extended: src/app/core/components/tab-chips/tab-chips.component.spec.ts — the spec beside the scoped chips file lists the inventory chips; the new chip changes it.
+- A9: `e2e/ui/860-1.spec.ts` written, not run (no running app in the builder folder).
+- kit-checks: `reuse-registry-missing-piece` for docs/brain/component-families.md (rows for reorder-suggestions.util.ts and ReorderComponent) and small `style-duplicate-block` hits remain; the registry file is outside this plan's scope.

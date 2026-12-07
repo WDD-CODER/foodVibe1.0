@@ -4667,6 +4667,25 @@
     "stock_offset_off": "קיזוז מלאי: כבוי",
     "stock_offset_stale": "הספירה מלפני {days} ימים — ייתכן שהמלאי השתנה",
     "stock_offset_failed": "המלאי לא נטען — ההזמנה לפי הצורך המלא",
-    "stock_offset_loading": "המלאי עדיין נטען"
+    "stock_offset_loading": "המלאי עדיין נטען",
+    "reorder_title": "הזמנה לפי המלאי",
+    "reorder_par": "רמה",
+    "reorder_on_hand": "במלאי",
+    "reorder_on_order": "בהזמנה",
+    "reorder_to_order": "להזמין",
+    "reorder_covered": "מכוסה: {n}",
+    "reorder_not_counted": "לא נספר",
+    "reorder_not_counted_hint": "אין ספירת מלאי למוצר הזה. אפשר להקליד כמות בעצמכם.",
+    "reorder_stale_hint": "הספירה בת {n} ימים — ייתכן שהמלאי השתנה",
+    "reorder_save_draft": "שמירה כטיוטה",
+    "reorder_send_whatsapp": "שליחה ב-WhatsApp",
+    "reorder_mark_sent": "סימון כנשלחה",
+    "reorder_no_lines": "אין שורות להזמנה",
+    "reorder_stock_failed": "המלאי לא נטען",
+    "reorder_empty_no_par": "עדיין לא הוגדרו רמות מלאי",
+    "reorder_empty_covered": "הכול מכוסה — אין מה להזמין היום",
+    "reorder_set_par_link": "הגדרת רמות מלאי",
+    "reorder_message_title": "הזמנה ל-{supplier}",
+    "reorder_next_delivery_for": "אספקה הבאה: {when}"
   }
 }

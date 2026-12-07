@@ -149,6 +149,12 @@ export const routes: Routes = [
         resolve: { kitchenDataLoaded: kitchenDataEnsureLoadedResolver },
       },
       {
+        path: 'reorder',
+        loadComponent: () => import('./pages/inventory/components/reorder/reorder.component').then(m => m.ReorderComponent),
+        canActivate: [authGuard],
+        resolve: { kitchenDataLoaded: kitchenDataEnsureLoadedResolver },
+      },
+      {
         path: 'equipment/add',
         loadComponent: () => import('./pages/equipment/components/equipment-form/equipment-form.component').then(m => m.EquipmentFormComponent),
         resolve: { equipmentLoaded: equipmentEnsureLoadedResolver },
