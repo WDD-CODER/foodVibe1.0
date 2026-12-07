@@ -154,6 +154,21 @@ function buildPilotDemo({ now, ownerId, businessId, prefix, suppliers, products,
     })),
   }];
 
+  // ---- plan 885: two things made from a file, so the show-source button has something to open. The stored files do not
+  // resolve at any provider: the click answers calmly (storage off, or a link that fails).
+  const sourceFile = (key, purpose, name) => ({
+    _id: id(key), businessId, kind: 'source', purpose, name, mimeType: 'text/csv', bytes: 120, provider: 'cloudinary',
+    providerId: `fv/${businessId}/source/${id(key)}.csv`, resourceType: 'raw', createdBy: ownerId, createdAt: stamp.createdAt,
+  });
+  const storedFiles = [
+    sourceFile('file_prices', 'prices', 'price-list-demo.csv'),
+    sourceFile('file_sales', 'sales', 'sales-demo.csv'),
+  ];
+  const dishSalesDays = [{
+    _id: id(`salesday_${lastMonth}`), ...stamp, date: `${lastMonth}-15`, month: lastMonth, sourceFileId: id('file_sales'),
+    rows: menuDishes.slice(0, 2).map((d, i) => ({ menuDishId: d._id, nameSnapshot: d.name, sold: 12 - i * 3, source: 'import' })),
+  }];
+
   // ---- price history: three rows for one product, none for another
   const tomato = prod('tomato');
   const priceHistory = [
@@ -227,6 +242,7 @@ function buildPilotDemo({ now, ownerId, businessId, prefix, suppliers, products,
     ['recipes', rec('tomatoSalsa')._id, { par: { base: 8, byWeekday: [null, null, null, null, null, 14, null] }, shelfLifeDays: 2 }],
     ['recipes', rec('tahiniBase')._id, { par: { base: 5 }, shelfLifeDays: 5 }],
     ['products', prod('onion')._id, { par: { base: 20 } }],
+    ['products', prod('tomato')._id, { sourceFileId: id('file_prices') }],
     ['products', prod('tomato')._id, { par: { base: 25, byWeekday: [null, null, null, null, null, 40, null] } }],
     ['products', prod('chickenBreast')._id, { par: { base: 15 } }],
   ];
@@ -276,14 +292,14 @@ function buildPilotDemo({ now, ownerId, businessId, prefix, suppliers, products,
   }];
 
   return {
-    invoices, monthPlans, menuDishes, dishSalesMonths, priceHistory, purchaseOrders, goodsReceipts, equipment, menuEvents, stockCounts,
+    invoices, monthPlans, menuDishes, dishSalesMonths, priceHistory, purchaseOrders, goodsReceipts, equipment, menuEvents, stockCounts, storedFiles, dishSalesDays,
     patches,
     notes: { lastMonth, twoMonthsAgo, noHistoryProduct, historyProduct: tomato.nameHebrew, neverCountedProduct: prod('chickenBreast').nameHebrew, invoiceNet: invoiceNet(0), staffIds },
   };
 }
 
 /** The collections `buildPilotDemo` fills, in insert order. */
-const PILOT_COLLECTIONS = ['invoices', 'monthPlans', 'menuDishes', 'dishSalesMonths', 'priceHistory', 'purchaseOrders', 'goodsReceipts', 'equipment', 'menuEvents', 'stockCounts'];
+const PILOT_COLLECTIONS = ['invoices', 'monthPlans', 'menuDishes', 'dishSalesMonths', 'priceHistory', 'purchaseOrders', 'goodsReceipts', 'equipment', 'menuEvents', 'stockCounts', 'storedFiles', 'dishSalesDays'];
 
 /** Applies the unset-only patches to copies of the base documents, so they can be validated the way they will be stored. */
 function applyPatches(data, patches) {
