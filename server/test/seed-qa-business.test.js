@@ -94,6 +94,7 @@ describe('seed-qa-business', () => {
     assert.equal(await count('menuDishes'), 6)
     assert.equal(await count('purchaseOrders'), 3)
     assert.equal(await count('equipment'), 4)
+    assert.equal(await count('menuImports'), 1)
     assert.equal(await db.collection('invoices').countDocuments({ _id: /^qa_pilot_/ }), 8)
     const biz = await db.collection('businesses').findOne({ _id: 'qa_biz_1' })
     assert.ok(biz.modules.includes('monthly_plan') && biz.modules.includes('dish_analysis'))

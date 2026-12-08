@@ -43,6 +43,20 @@
       >
         {{ 'menu_import_read' | translatePipe }}
       </button>
+      @if (hasRead_()) {
+        <button
+          type="button"
+          class="c-btn-ghost"
+          data-testid="menu-import-new"
+          [appDisabledWhy]="isRunning_() ? ('menu_import_running' | translatePipe) : null"
+          (click)="onNewMenu()"
+        >
+          {{ 'menu_import_new_menu' | translatePipe }}
+        </button>
+      }
+      @if (sourceFileId_(); as fileId) {
+        <app-source-file-button [fileId]="fileId" />
+      }
     </div>
   </section>
 
@@ -71,7 +85,7 @@
       }
     </div>
 
-    @if (isReading_()) {
+    @if (isReading_() || isRestoring_()) {
       <app-loader />
     } @else if (readFailed_()) {
       <app-empty-state messageKey="load_failed" icon="alert-triangle" ctaLabelKey="retry" (ctaClick)="onRead()" />
@@ -102,7 +116,13 @@
 
       <ul class="menu-import__list">
         @for (row of rows_(); track row.id) {
-          <li class="menu-import__row" [attr.data-state]="row.state" data-testid="menu-import-row">
+          <li
+            class="menu-import__row"
+            tabindex="-1"
+            [attr.data-row-id]="row.id"
+            [attr.data-state]="row.state"
+            data-testid="menu-import-row"
+          >
             <div class="menu-import__row-main">
               @if (row.state === 'idle') {
                 <input
@@ -124,8 +144,15 @@
                 (change)="onRename(row, $any($event.target).value)"
                 (keydown.enter)="onRename(row, $any($event.target).value)"
               />
-              @if (row.exists) {
-                <span class="c-chip c-chip--tag c-chip--sm">{{ 'menu_import_exists_chip' | translatePipe }}</span>
+              @if (row.state !== 'saved' && isExisting_(row)) {
+                <span class="c-chip c-chip--tag c-chip--sm" data-testid="menu-import-exists">
+                  {{ 'menu_import_exists_chip' | translatePipe }}
+                </span>
+              }
+              @if (row.fixed) {
+                <span class="c-chip c-chip--teal c-chip--sm" data-testid="menu-import-fixed">
+                  {{ 'menu_import_fixed' | translatePipe }}
+                </span>
               }
               <span class="menu-import__state" data-testid="menu-import-state">
                 @if (row.state === 'drafting') {
@@ -154,6 +181,39 @@
             </div>
             @if (row.description) {
               <p class="menu-import__desc">{{ row.description }}</p>
+            }
+
+            @if (row.state === 'idle' && matchesOf_(row.name).length > 0) {
+              <div
+                class="menu-import__matches"
+                role="radiogroup"
+                data-testid="menu-import-matches"
+                [attr.aria-label]="'menu_import_matches' | translatePipe"
+              >
+                @for (match of matchesOf_(row.name); track match.recipeId) {
+                  <label class="menu-import__match" data-testid="menu-import-match">
+                    <input
+                      type="radio"
+                      [name]="'menu-import-match-' + row.id"
+                      [checked]="row.linkedRecipeId === match.recipeId"
+                      (change)="onChooseMatch(row, match.recipeId)"
+                    />
+                    <span>{{ match.name }} · {{ percentOf_(match) }}%</span>
+                  </label>
+                }
+                <label class="menu-import__match" data-testid="menu-import-match-new">
+                  <input
+                    type="radio"
+                    [name]="'menu-import-match-' + row.id"
+                    [checked]="!row.linkedRecipeId"
+                    (change)="onChooseMatch(row, null)"
+                  />
+                  <span>{{ 'menu_import_create_new' | translatePipe }}</span>
+                </label>
+              </div>
+            }
+            @if (row.state === 'idle' && row.linkedRecipeId && linkedText_(row); as linked) {
+              <p class="menu-import__desc" data-testid="menu-import-linked">{{ linked }}</p>
             }
 
             @if (row.state === 'ready' && row.open && row.conversion; as conv) {

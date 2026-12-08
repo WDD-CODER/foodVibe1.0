@@ -87,6 +87,8 @@ const BODY = {
   }),
   // Plan 863: a storage area (generic API).
   stockAreas: () => ({ name: 'אזור X', productIds: ['p-X'] }),
+  // Plan 882: a kept menu import (generic API).
+  menuImports: () => ({ fileName: 'menu-X.jpg', done: false, rows: [{ id: 1, name: 'מנה X', description: '', selected: false, state: 'idle' }] }),
   VERSION_HISTORY: () => ({ entityType: 'recipes', entityId: 'entity-X', note: 'x' }),
   activity_log: () => ({ action: 'x', at: 1 }),
   DICTIONARY_OVERRIDES: () => ({ items: { a: 'b' } }),

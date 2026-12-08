@@ -306,15 +306,24 @@ function buildPilotDemo({ now, ownerId, businessId, prefix, suppliers, products,
     ],
   }];
 
+  // ---- plan 882: a menu import left open - a dish the book has, a name close to three, and a new one. No menu picture.
+  const menuRow = (rowId, name, extra = {}) => ({ id: rowId, name, description: '', selected: false, state: 'idle', ...extra });
+  const exact = dish('chickenBreast');
+  const menuImports = [{
+    _id: id('menu_import_1'), ...stamp, fileName: 'menu-demo.jpg', done: false,
+    rows: [menuRow(1, exact.nameHebrew, { linkedRecipeId: exact._id }), menuRow(2, 'שוקולד'), menuRow(3, 'שקשוקה')],
+  }];
+
   return {
     invoices, monthPlans, menuDishes, dishSalesMonths, priceHistory, purchaseOrders, goodsReceipts, equipment, menuEvents, stockCounts, storedFiles, dishSalesDays,
+    menuImports,
     patches,
     notes: { lastMonth, twoMonthsAgo, noHistoryProduct, historyProduct: tomato.nameHebrew, neverCountedProduct: prod('chickenBreast').nameHebrew, invoiceNet: invoiceNet(0), staffIds },
   };
 }
 
 /** The collections `buildPilotDemo` fills, in insert order. */
-const PILOT_COLLECTIONS = ['invoices', 'monthPlans', 'menuDishes', 'dishSalesMonths', 'priceHistory', 'purchaseOrders', 'goodsReceipts', 'equipment', 'menuEvents', 'stockCounts', 'storedFiles', 'dishSalesDays'];
+const PILOT_COLLECTIONS = ['invoices', 'monthPlans', 'menuDishes', 'dishSalesMonths', 'priceHistory', 'purchaseOrders', 'goodsReceipts', 'equipment', 'menuEvents', 'stockCounts', 'storedFiles', 'dishSalesDays', 'menuImports'];
 
 /** An empty list counts as unset (plan 881: the base products start with no purchase units). */
 const isUnset = value => value === undefined || (Array.isArray(value) && value.length === 0);

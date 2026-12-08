@@ -1,6 +1,6 @@
 import type { Product } from '@models/product.model'
 import type { AiRecipeDraft } from '@services/ai-recipe-draft.service'
-import { cleanDishNames, draftToRecipe, findExistingRecipe } from './menu-import.util'
+import { cleanDishNames, closestRecipeMatches, draftToRecipe, findExistingRecipe } from './menu-import.util'
 
 const product = (id: string, nameHebrew: string, baseUnit = 'gram'): Product =>
   ({ _id: id, nameHebrew, baseUnit, purchaseOptions: [], sources: [] }) as unknown as Product
@@ -122,5 +122,32 @@ describe('menu-import.util', () => {
     expect(r.recipe.ingredients).toEqual([])
     expect(r.recipe.prepItems).toBeUndefined()
     expect(r.gaps).toEqual({ unlinked: 0, unitUnknown: 0 })
+  })
+
+  describe('closestRecipeMatches (plan 882)', () => {
+    const book = (...names: string[]) => names.map((nameHebrew, i) => ({ _id: 'r' + i, nameHebrew }))
+
+    it('scores an identical name 1', () => {
+      expect(closestRecipeMatches(book('שקשוקה'), ' שקשוקה ')).toEqual([{ recipeId: 'r0', name: 'שקשוקה', score: 1 }])
+    })
+
+    it('offers the three hummus names in score order and not an unrelated one', () => {
+      const found = closestRecipeMatches(book('שקשוקה', 'חומוס ביתי', 'חומוס חם', 'סלט חומוס'), 'חומוס')
+      expect(found.map((m) => m.name)).toEqual(['חומוס ביתי', 'חומוס חם', 'סלט חומוס'])
+      expect(found.every((m) => m.score >= 0.4 && m.score < 1)).toBeTrue()
+      expect(found.map((m) => m.score)).toEqual([...found.map((m) => m.score)].sort((a, b) => b - a))
+    })
+
+    it('answers an empty list when no name is similar', () => {
+      expect(closestRecipeMatches(book('שקשוקה', 'עוגת שוקולד'), 'חומוס')).toEqual([])
+    })
+
+    it('keeps at most three, best first, one per name, over recipes and dishes together', () => {
+      const all = book('חומוס ביתי', 'חומוס חם', 'חומוס ביתי', 'חומוס', 'סלט חומוס')
+      const found = closestRecipeMatches(all, 'חומוס')
+      expect(found.length).toBe(3)
+      expect(found[0]).toEqual({ recipeId: 'r3', name: 'חומוס', score: 1 })
+      expect(new Set(found.map((m) => m.name)).size).toBe(3)
+    })
   })
 })

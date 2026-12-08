@@ -96,7 +96,7 @@ append the path to the scope block above and retry.
 
 ## Architecture Impact
 
-- INV-1: preserves — the new `menuImports` collection goes through `server/routes/generic.js` and `*-data.service.ts` unchanged; every import belongs to one business and reads and writes follow the existing owner/staff rules; the stored menu file is read only through `server/routes/files.js` (a member of the file's business).
+- INV-1: preserves — the new `menuImports` collection goes through `server/routes/generic.js` and `*-data.service.ts` (the one addition to `generic.js` narrows what a write may store: `sourceFileId`, ask 882-1); every import belongs to one business and reads and writes follow the existing owner/staff rules; the stored menu file is read only through `server/routes/files.js` (a member of the file's business).
 - INV-2: preserves — every import carries the business id and is read through `scopeFilter`; the collection is not cloneable, so a new business gets none.
 - INV-4: preserves — a new Zod schema (`menu-import.schema.ts`) in `shared/schemas/entities/` registered in `SCHEMA_BY_COLLECTION`; the server validates every write.
 - INV-6: preserves — the menu is still read through `POST /api/v1/ai/menu-import/dishes`, unchanged; no client-side key and no new AI call (matching uses the existing name score, in code).
@@ -108,6 +108,7 @@ append the path to the scope block above and retry.
 - Leave and return — family: page-entry-loading — rung: 1 — why: `ReturnToService.leaveFor` / `goBack` / `safeUrl` used as is.
 - Menu file — family: file-store — rung: 1 — why: plan 885's `SourceFileService.upload` (purpose `menu`), `linkSourceFile` and `app-source-file-button` used as is; no storage or viewer of its own.
 - Chip — family: chip — rung: 1 — why: `.c-chip--teal` already exists; no new `.c-*` class.
+- `.menu-import__matches`, `.menu-import__match` (new, in the page's own styles) — family: menu-import — rung: 3 — why: the page's own layout of the short radio list under a dish name; tokens only, the radios stay the house radios.
 
 ## Adopt Check
 - none — why: no package is added.
@@ -149,17 +150,17 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`. Print one lin
 
 ## Atomic Sub-tasks
 
-- [ ] 882-1: Offer the three closest of the user's own recipes and dishes for each menu row — name score in code, with the % and «create new» — src/app/pages/recipe-book/components/menu-import/menu-import.util.ts, src/app/pages/recipe-book/components/menu-import/menu-import.util.spec.ts, public/assets/data/dictionary.json
-- [ ] 882-2: Show the matches on each row and let the user pick one or create new — row template, link state, exact name says «already exists» — src/app/pages/recipe-book/components/menu-import/menu-import.component.ts, src/app/pages/recipe-book/components/menu-import/menu-import.component.html, src/app/pages/recipe-book/components/menu-import/menu-import.component.scss, src/app/pages/recipe-book/components/menu-import/menu-import.component.spec.ts
-- [ ] 882-3: Keep the menu import on the server so it survives leaving the page — new collection with its schema, model, data service, registry lines — shared/schemas/entities/menu-import.schema.ts, shared/schemas/entities/index.ts, server/constants/collections.js, server/constants/all-user-entity-types.js, src/app/core/models/menu-import.model.ts, src/app/core/services/menu-import-data.service.ts, src/app/core/services/menu-import-data.service.spec.ts, server/test/menu-import-schema.test.js, server/test/cross-business.test.js
-- [ ] 882-4: Keep a browser copy and reopen the same import with the same rows — local copy plus newer-of-two restore — src/app/core/services/menu-import-data.service.ts, src/app/pages/recipe-book/components/menu-import/menu-import.component.ts
-- [ ] 882-5: Link the uploaded menu picture to the import and show the shared viewer button — upload through the shared source-file service, keep its id on the import — src/app/pages/recipe-book/components/menu-import/menu-import.component.ts, src/app/pages/recipe-book/components/menu-import/menu-import.component.html, shared/schemas/entities/menu-import.schema.ts
-- [ ] 882-7: Stop saying «sent to the builder» when the user cancelled — mark sent only after the page opened, never save it — menu-import.component.ts, src/app/pages/recipe-book/components/menu-import/menu-import.component.spec.ts
-- [ ] 882-8: Remove the "save changes before leaving?" question from the menu import — menu-import.component.ts, src/app/pages/recipe-book/components/menu-import/menu-import.component.spec.ts
-- [ ] 882-9: Mark a fixed draft with a green-teal «fixed» chip — menu-import.component.ts, src/app/pages/recipe-book/components/menu-import/menu-import.component.html, public/assets/data/dictionary.json
-- [ ] 882-10: Add a saved menu import to the demo data — one import, 3 rows: exact match, close match, new — server/scripts/lib/demo-pilot-data.js, server/scripts/seed-pilot-demo.js, server/test/seed-pilot-demo.test.js, server/test/seed-qa-business.test.js
-- [ ] 882-11: Check the new flow end to end on a seeded slot — e2e/ui/882-1.spec.ts
-- [ ] 882-12: Update the maps and registries for the new collection and helpers — src/app/core/services/breadcrumbs.md, src/app/core/models/breadcrumbs.md, src/app/pages/breadcrumbs.md, server/breadcrumbs.md, docs/brain/component-families.md, docs/brain/inventory.md
+- [x] 882-1: Offer the three closest of the user's own recipes and dishes for each menu row — name score in code, with the % and «create new» — src/app/pages/recipe-book/components/menu-import/menu-import.util.ts, src/app/pages/recipe-book/components/menu-import/menu-import.util.spec.ts, public/assets/data/dictionary.json
+- [x] 882-2: Show the matches on each row and let the user pick one or create new — row template, link state, exact name says «already exists» — src/app/pages/recipe-book/components/menu-import/menu-import.component.ts, src/app/pages/recipe-book/components/menu-import/menu-import.component.html, src/app/pages/recipe-book/components/menu-import/menu-import.component.scss, src/app/pages/recipe-book/components/menu-import/menu-import.component.spec.ts
+- [x] 882-3: Keep the menu import on the server so it survives leaving the page — new collection with its schema, model, data service, registry lines — shared/schemas/entities/menu-import.schema.ts, shared/schemas/entities/index.ts, server/constants/collections.js, server/constants/all-user-entity-types.js, src/app/core/models/menu-import.model.ts, src/app/core/services/menu-import-data.service.ts, src/app/core/services/menu-import-data.service.spec.ts, server/test/menu-import-schema.test.js, server/test/cross-business.test.js
+- [x] 882-4: Keep a browser copy and reopen the same import with the same rows — local copy plus newer-of-two restore — src/app/core/services/menu-import-data.service.ts, src/app/pages/recipe-book/components/menu-import/menu-import.component.ts
+- [x] 882-5: Link the uploaded menu picture to the import and show the shared viewer button — upload through the shared source-file service, keep its id on the import — src/app/pages/recipe-book/components/menu-import/menu-import.component.ts, src/app/pages/recipe-book/components/menu-import/menu-import.component.html, shared/schemas/entities/menu-import.schema.ts
+- [x] 882-7: Stop saying «sent to the builder» when the user cancelled — mark sent only after the page opened, never save it — menu-import.component.ts, src/app/pages/recipe-book/components/menu-import/menu-import.component.spec.ts
+- [x] 882-8: Remove the "save changes before leaving?" question from the menu import — menu-import.component.ts, src/app/pages/recipe-book/components/menu-import/menu-import.component.spec.ts
+- [x] 882-9: Mark a fixed draft with a green-teal «fixed» chip — menu-import.component.ts, src/app/pages/recipe-book/components/menu-import/menu-import.component.html, public/assets/data/dictionary.json
+- [x] 882-10: Add a saved menu import to the demo data — one import, 3 rows: exact match, close match, new — server/scripts/lib/demo-pilot-data.js, server/scripts/seed-pilot-demo.js, server/test/seed-pilot-demo.test.js, server/test/seed-qa-business.test.js
+- [x] 882-11: Check the new flow end to end on a seeded slot — e2e/ui/882-1.spec.ts
+- [x] 882-12: Update the maps and registries for the new collection and helpers — src/app/core/services/breadcrumbs.md, src/app/core/models/breadcrumbs.md, src/app/pages/breadcrumbs.md, server/breadcrumbs.md, docs/brain/component-families.md, docs/brain/inventory.md
 
 ## Technical Considerations
 - Demo data: the seeded import has no `sourceFileId`, so the pre-check shows no viewer button there and tests the button on a real upload only. Its 3 rows must name recipes/dishes that exist in the demo (an exact name; a close name such as the exact name plus one word; a name with none like it). Add `menuImports` to `PILOT_COLLECTIONS`.
@@ -178,3 +179,11 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`. Print one lin
 
 ## Execution Notes
 - 2026-12-07: drafted from card feedback ⑯–⑱ (plan 841). Human decisions: show the 3 closest matches; keep in the browser and store the uploaded image on the server, linked.
+- 2026-12-08 (builder): built 882-1..882-12. Step 0: drift report is plan-file commits only: ok.
+- all-user-entity-types.js, business-data.test.js, collections.test.js and the other listed server tests needed no edit: they derive from COLLECTIONS and pass.
+- ask 882-1 (Human: `approved: server/routes/generic.js`): POST and PUT on menuImports keep `sourceFileId` only for this business's `menu` file (`linkSourceFile`) and drop it otherwise; a dropped value on PUT leaves the stored one. Covered in server/test/menu-import-schema.test.js; that file + source-file-link + cross-business -> 100 passed.
+- docs/brain/inventory.md: node scripts/inventory.mjs -> exit 0, no change.
+- targeted ng test (menu-import specs, data service, recipe builder) -> green; 11 related server test files -> 213 passed.
+- pnpm run test:ci -> first run 1 failed of 5017 (name not captured), rerun -> TOTAL: 5017 SUCCESS.
+- 2026-12-08 (builder): after the commit test:ci failed once in supplier-picker.component.spec.ts:263 (a popover position test, not touched here); see the rerun in the result.
+- 2026-12-08 (builder): a later full run showed the new builder save test timing out (an admin session left by another spec) - fixed in the spec - and one product-form failure (RouterLink subscribe); product-form, supplier-picker and the builder spec together -> 74 of 74. Final full run -> TOTAL: 5017 SUCCESS; build, lint, kit checks, scope and test:server -> exit 0.

@@ -24,6 +24,7 @@ TypeScript interfaces, types, and small constants for domain entities and shared
 | `purchase-order.model.ts` | A saved order to one supplier, mirror of the purchase order schema (plan 845) | PurchaseOrder, PurchaseOrderLine, PurchaseOrderSentLine, NewPurchaseOrder, PURCHASE_ORDER_STATUSES |
 | `menu-design.model.ts` | Menu design types, taken from the shared schema (plan 764) | MenuDesign, MenuDesignDraft, NewMenuDesign |
 | `menu-design.model.ts` | Menu design types, taken from the shared schema (plan 764); used by the designs screens (plan 765) | MenuDesign, MenuDesignDraft, NewMenuDesign |
+| `menu-import.model.ts` | Kept menu import types, taken from the shared schema, and the builder's "saved" note key (plan 882) | MenuImport, MenuImportChange, MenuImportRow, MENU_IMPORT_SAVED_NOTE |
 | `client.model.ts` | Client entity (who an event is for), mirror of the client schema | Client, ClientType, CLIENT_TYPES |
 | `knowledge-item.model.ts` | Knowledge item (a fact the business knows about itself), mirror of the schema (plan 554) | KnowledgeItem, KNOWLEDGE_TOPICS |
 | `front-desk-profile.model.ts` | Front desk profile type and constants, mirror of the profile schema | FrontDeskProfile, BUSINESS_TYPES, FRONT_DESK_STATUSES |
