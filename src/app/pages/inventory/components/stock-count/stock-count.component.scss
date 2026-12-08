@@ -51,11 +51,41 @@
     padding-inline: var(--space-4);
   }
 
-  // Past counts: date · lines · status chip, in the shared in-panel list (it sits in the list shell's grid).
+  // Past counts: date · area · lines · status chip (· value), in the shared in-panel list (it sits in the list shell's grid).
   .stock-count__past-list {
-    --list-cols: minmax(0, 1fr) auto auto;
+    --list-cols: auto minmax(0, 1fr) auto auto;
 
     grid-column: 1 / -1;
+  }
+
+  .stock-count__past-list--money {
+    --list-cols: auto minmax(0, 1fr) auto auto auto;
+  }
+
+  // Plan 863: the area chips (the shared sideways row) and the areas button, one row under the tabs.
+  .stock-count__areas {
+    display: flex;
+    grid-column: 1 / -1;
+    align-items: center;
+    gap: var(--space-2);
+
+    min-inline-size: 0;
+    padding-block-end: var(--space-2);
+  }
+
+  .stock-count__banner {
+    display: flex;
+    flex-wrap: wrap;
+    grid-column: 1 / -1;
+    align-items: center;
+    gap: var(--space-1);
+
+    padding-block: var(--space-1);
+    padding-inline: var(--space-4);
+
+    background: var(--bg-warning-soft);
+    color: var(--color-warning-text, var(--color-text-main));
+    font-size: var(--fs-sm);
   }
 
   .stock-count__filter-title {
@@ -181,6 +211,14 @@
     padding-block-end: 0;
 
     border-block-end-width: 0;
+  }
+}
+
+// Plan 863: on a phone the past-counts row stays one line: less padding per cell.
+// Outside @layer so it wins over the unlayered .c-list-body-cell padding in styles.scss.
+@media (max-width: $break-phone-max) {
+  :host .stock-count__past-list .c-list-body-cell {
+    padding-inline: var(--space-1);
   }
 }
 

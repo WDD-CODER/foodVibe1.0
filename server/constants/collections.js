@@ -93,6 +93,8 @@ const COLLECTIONS = [
   // module `tables`); every write goes through their router.
   { name: 'floorPlans',               userData: true , cloneable: false, backup: true , searchable: false, softDelete: false, routerWrites: true }, // C-FLOOR, filled by plan 664
   { name: 'waitlistEntries',          userData: true , cloneable: false, backup: true , searchable: false, softDelete: false, routerWrites: true }, // C-WAIT, filled by plan 673
+  // Plan 863: storage areas of the stock count, written through the generic API (owner and consultant); staff read.
+  { name: 'stockAreas',               userData: true , cloneable: false, backup: true , searchable: false, softDelete: false },
   // Server-only (no generic API).
   { name: 'conversations',            userData: false, cloneable: false, backup: false, searchable: false, softDelete: false }, // C-CONV, plan 675
   { name: 'messages',                 userData: false, cloneable: false, backup: false, searchable: false, softDelete: false }, // C-CONV, plan 675

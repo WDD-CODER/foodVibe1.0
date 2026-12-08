@@ -1,0 +1,169 @@
+<app-modal-shell
+  #shell
+  size="md"
+  titleKey="stk_areas_title"
+  [hasChanges]="hasChanges()"
+  [dismissible]="!saving_()"
+  (dismissed)="closed.emit()"
+>
+  <div class="c-stack sa-dialog" data-testid="stk-areas-dialog">
+    <div class="c-cluster">
+      <input
+        type="text"
+        class="c-input sa-name"
+        data-testid="stk-area-new-name"
+        autocomplete="off"
+        [maxLength]="nameMax"
+        [attr.aria-label]="'stk_area_name' | translatePipe"
+        [placeholder]="'stk_area_name' | translatePipe"
+        [ngModel]="newName_()"
+        (ngModelChange)="newName_.set($event)"
+        (keydown.enter)="addArea()"
+      />
+      <button
+        type="button"
+        class="c-btn-ghost"
+        data-testid="stk-area-add"
+        [appDisabledWhy]="addWhy_() ? (addWhy_()! | translatePipe) : null"
+        (click)="addArea()"
+      >
+        <lucide-icon name="plus" [size]="18"></lucide-icon>
+        <span>{{ 'stk_area_add' | translatePipe }}</span>
+      </button>
+    </div>
+    @if (addWhy_() === 'stk_area_name_taken') {
+      <p class="c-field-error" data-testid="stk-area-new-taken">{{ 'stk_area_name_taken' | translatePipe }}</p>
+    }
+
+    @for (view of views_(); track view.area.key) {
+      <section class="c-glass-panel c-stack sa-area" data-testid="stk-area-panel">
+        <div class="c-cluster">
+          <input
+            type="text"
+            class="c-input sa-name"
+            data-testid="stk-area-name"
+            autocomplete="off"
+            [maxLength]="nameMax"
+            [attr.aria-label]="'stk_area_name' | translatePipe"
+            [ngModel]="view.area.name"
+            (ngModelChange)="rename(view.area.key, $event)"
+          />
+          <div
+            class="sa-area__cadence"
+            data-testid="stk-area-cadence"
+            [appTooltip]="'stk_area_cadence' | translatePipe"
+          >
+            <app-custom-select
+              [options]="cadenceOptions"
+              [ngModel]="view.area.cadence"
+              (valueChange)="setCadence(view.area.key, $event)"
+            />
+          </div>
+          <button
+            type="button"
+            class="c-icon-btn danger"
+            data-testid="stk-area-delete"
+            [attr.aria-label]="'stk_area_delete' | translatePipe"
+            [appTooltip]="'stk_area_delete' | translatePipe"
+            (click)="deleteArea(view.area)"
+          >
+            <lucide-icon name="trash-2" [size]="16"></lucide-icon>
+          </button>
+        </div>
+        @if (view.nameError) {
+          <p class="c-field-error" data-testid="stk-area-name-error">{{ view.nameError | translatePipe }}</p>
+        }
+
+        <span class="c-note">{{ 'stk_area_products' | translatePipe }}</span>
+        @if (view.products.length > 0) {
+          <app-scroll-area maxBlockSize="14rem">
+            <div role="list">
+              @for (p of view.products; track p._id; let first = $first; let last = $last) {
+                <div class="sa-product" role="listitem" data-testid="stk-area-product">
+                  <span class="sa-product__name">{{ p.nameHebrew }}</span>
+                  @if (inMany_().has(p._id)) {
+                    <span
+                      class="sa-product__many"
+                      tabindex="0"
+                      data-testid="stk-area-in-many"
+                      [attr.aria-label]="'stk_area_in_many' | translatePipe"
+                      [appTooltip]="'stk_area_in_many' | translatePipe"
+                    >
+                      <lucide-icon name="info" [size]="16"></lucide-icon>
+                    </span>
+                  }
+                  <button
+                    type="button"
+                    class="c-icon-btn"
+                    data-testid="stk-area-up"
+                    [attr.aria-label]="'stk_area_move_up' | translatePipe"
+                    [appDisabledWhy]="first ? ('stk_area_at_top' | translatePipe) : null"
+                    [disabledWhyTip]="'stk_area_move_up' | translatePipe"
+                    (click)="move(view, p._id, -1)"
+                  >
+                    <lucide-icon name="arrow-up" [size]="16"></lucide-icon>
+                  </button>
+                  <button
+                    type="button"
+                    class="c-icon-btn"
+                    data-testid="stk-area-down"
+                    [attr.aria-label]="'stk_area_move_down' | translatePipe"
+                    [appDisabledWhy]="last ? ('stk_area_at_bottom' | translatePipe) : null"
+                    [disabledWhyTip]="'stk_area_move_down' | translatePipe"
+                    (click)="move(view, p._id, 1)"
+                  >
+                    <lucide-icon name="arrow-down" [size]="16"></lucide-icon>
+                  </button>
+                  <button
+                    type="button"
+                    class="c-icon-btn danger"
+                    data-testid="stk-area-remove-product"
+                    [attr.aria-label]="'stk_area_remove_product' | translatePipe"
+                    [appTooltip]="'stk_area_remove_product' | translatePipe"
+                    (click)="removeProduct(view.area.key, p._id)"
+                  >
+                    <lucide-icon name="trash-2" [size]="16"></lucide-icon>
+                  </button>
+                </div>
+              }
+            </div>
+          </app-scroll-area>
+        }
+
+        <app-search-combobox
+          data-testid="stk-area-add-product"
+          icon="search"
+          placeholder="stk_area_add_product"
+          emptyKey="no_products_match"
+          listPosition="inline"
+          [options]="view.others"
+          [labelOf]="labelOf"
+          [keyOf]="keyOf"
+          [maxResults]="50"
+          [open]="false"
+          [query]="queries_()[view.area.key] ?? ''"
+          (queryChange)="setQuery(view.area.key, $event)"
+          (picked)="addProduct(view.area.key, $event.option)"
+        />
+      </section>
+    } @empty {
+      <app-empty-state messageKey="stk_area_empty" icon="list-checks" [compact]="true" />
+    }
+
+    <div class="c-modal-actions">
+      <button type="button" class="c-btn-ghost" data-testid="stk-areas-cancel" (click)="shell.requestClose()">
+        {{ 'cancel' | translatePipe }}
+      </button>
+      <button
+        type="button"
+        class="c-btn-primary"
+        data-testid="stk-areas-save"
+        [attr.aria-busy]="saving_()"
+        [appDisabledWhy]="saveWhy_() ? (saveWhy_()! | translatePipe) : null"
+        (click)="save()"
+      >
+        {{ 'save' | translatePipe }}
+      </button>
+    </div>
+  </div>
+</app-modal-shell>
