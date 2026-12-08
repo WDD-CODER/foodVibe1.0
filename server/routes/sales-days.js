@@ -6,7 +6,8 @@
  * GET /api/v1/sales-days/usage?month=YYYY-MM -> { days: [{ date, rows: [{ menuDishId, nameSnapshot, sold }] }], dishes }
  *   Plan 867: open to whoever may count stock (staff too). Sold quantities and each sold dish's recipe or product link,
  *   so the stock variance page can work out usage. Never a price, a typed cost or sales money.
- * POST /api/v1/sales-days/import  { days: [{ date, rows: [{ menuDishId, sold, netSales? }] }] } -> { saved, unchanged }
+ * POST /api/v1/sales-days/import  { days: [{ date, rows: [{ menuDishId, sold, netSales? }] }], sourceFileId? } -> { saved, unchanged }
+ *   Plan 885: every day of the request takes the request's file; a day sent without one loses its link.
  *   At most 31 days and 3,100 lines a request (400 TOO_MANY_ROWS), every dish must be a live dish of the business
  *   (400 UNKNOWN_DISH), dates between 2020-01-01 and today in Asia/Jerusalem, a day in a closed month answers
  *   409 MONTH_CLOSED for the whole request and nothing is written. The listed dishes of a day are REPLACED (never added).
@@ -22,6 +23,7 @@ const { createRateLimiter } = require('../middleware/rate-limit')
 const { checkStoredDoc } = require('../middleware/validate')
 const { scopeFilter, stampNew } = require('../utils/business-scope')
 const { assertCan } = require('../utils/permissions')
+const { linkSourceFile } = require('../services/file-store')
 const { newId } = require('../utils/id')
 const { dishSalesImportInputSchema } = require('../generated/schemas/entities/dish-sales-day.schema')
 const { MONTH_KEY_PATTERN } = require('../generated/schemas/entities/dish-sales-month.schema')
@@ -127,10 +129,11 @@ router.post('/import', importLimiter, async (req, res) => {
       return res.status(409).json({ error: 'MONTH_CLOSED' })
     }
 
+    const sourceFileId = await linkSourceFile(req, parsed.data.sourceFileId, ['sales'])
     let saved = 0
     let unchanged = 0
     for (const day of days) {
-      const result = await writeDay(req, scope, day, names)
+      const result = await writeDay(req, scope, day, names, sourceFileId)
       if (result === 'bad') return res.status(400).json({ error: 'Validation failed' })
       if (result === 'same') unchanged += 1
       else saved += 1
@@ -143,7 +146,7 @@ router.post('/import', importLimiter, async (req, res) => {
 })
 
 /** Replaces the told dishes of one day, keeps the others. Returns 'saved', 'same' or 'bad'. Retries once on the unique-index race. */
-async function writeDay(req, scope, day, names, retry = true) {
+async function writeDay(req, scope, day, names, sourceFileId, retry = true) {
   const incoming = day.rows.map(r => ({
     menuDishId: r.menuDishId,
     nameSnapshot: names.get(r.menuDishId),
@@ -157,18 +160,23 @@ async function writeDay(req, scope, day, names, retry = true) {
   const rows = [...kept, ...incoming]
   if (stored) {
     const next = { ...stored, rows }
-    if (sameRows(stored.rows, rows)) return 'same'
+    if (sourceFileId) next.sourceFileId = sourceFileId
+    else delete next.sourceFileId
+    if (sameRows(stored.rows, rows) && stored.sourceFileId === next.sourceFileId) return 'same'
     next.updatedAt = Date.now()
     const check = checkStoredDoc(TYPE, next)
     if (!check.ok) {
       req.log.warn({ event: 'sales_days.import.failed', reason: 'stored_doc', issues: check.issues.length })
       return 'bad'
     }
-    await col(TYPE).updateOne({ _id: stored._id, ...scope }, { $set: { rows, updatedAt: next.updatedAt } })
+    await col(TYPE).updateOne({ _id: stored._id, ...scope }, {
+      $set: { rows, updatedAt: next.updatedAt, ...(sourceFileId && { sourceFileId }) },
+      ...(!sourceFileId && { $unset: { sourceFileId: '' } })
+    })
     return 'saved'
   }
   const now = Date.now()
-  const doc = stampNew(req, { _id: newId(), schemaVersion: 2, date: day.date, month: day.date.slice(0, 7), rows, createdAt: now, updatedAt: now })
+  const doc = stampNew(req, { _id: newId(), schemaVersion: 2, date: day.date, month: day.date.slice(0, 7), rows, createdAt: now, updatedAt: now, ...(sourceFileId && { sourceFileId }) })
   const check = checkStoredDoc(TYPE, doc)
   if (!check.ok) {
     req.log.warn({ event: 'sales_days.import.failed', reason: 'stored_doc', issues: check.issues.length })
@@ -177,7 +185,7 @@ async function writeDay(req, scope, day, names, retry = true) {
   try {
     await col(TYPE).insertOne(doc)
   } catch (err) {
-    if (err?.code === 11000 && retry) return writeDay(req, scope, day, names, false)
+    if (err?.code === 11000 && retry) return writeDay(req, scope, day, names, sourceFileId, false)
     throw err
   }
   return 'saved'

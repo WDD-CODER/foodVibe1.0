@@ -12,6 +12,9 @@
   } @else {
     <app-page-header titleKey="client_profile" backLink="/clients">
       <ng-container header-actions>
+        @if (sourceFileId_(); as fileId) {
+          <app-source-file-button [fileId]="fileId" [money]="true" />
+        }
         @if (canCreateEvent_()) {
           <button
             type="button"

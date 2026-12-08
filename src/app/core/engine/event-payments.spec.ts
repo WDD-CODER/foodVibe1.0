@@ -1,5 +1,5 @@
 import type { EventStage, MenuEvent } from '@models/menu-event.model'
-import { eventBalance, isBooked, paymentStatus, receivedNet } from './event-payments'
+import { eventBalance, isBooked, openBalanceEvents, paymentStatus, receivedNet } from './event-payments'
 
 const TODAY = '2026-12-04'
 const pricing = (revenue: number, grossRevenue?: number) => ({
@@ -103,6 +103,25 @@ describe('event-payments', () => {
   it('leaves received unchanged without grossRevenue', () => {
     expect(receivedNet(ev({ pricing: pricing(100), deposit: { amount: 30 } }))).toBe(30)
     expect(receivedNet(ev({}))).toBe(0)
+  })
+
+  it('openBalanceEvents keeps booked events that still owe money, finished included (plan 880)', () => {
+    const make = (_id: string, stage: EventStage, extra: Partial<MenuEvent> = {}) =>
+      ev({ _id, stage, pricing: pricing(1000), ...extra })
+    const open = openBalanceEvents(
+      [
+        make('owes', 'ordering', { deposit: { amount: 400 } }),
+        make('done', 'finished', { deposit: { amount: 100 } }),
+        make('paid', 'finished', { deposit: { amount: 1000 } }),
+        make('over', 'ordering', { deposit: { amount: 1200 } }),
+        make('unpriced', 'ordering', { pricing: undefined }),
+        make('quote', 'quote_sent'),
+        make('lost', 'not_closed')
+      ],
+      TODAY
+    )
+    expect(open.map((o) => o.event._id)).toEqual(['owes', 'done'])
+    expect(open.map((o) => o.balance.balance)).toEqual([600, 900])
   })
 
   it('isBooked covers every stage', () => {

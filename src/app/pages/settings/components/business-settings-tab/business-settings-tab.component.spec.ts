@@ -218,17 +218,32 @@ describe('BusinessSettingsTabComponent', () => {
     expect(saveBtn().getAttribute('aria-disabled')).toBe('true')
   })
 
-  it('changing only the dealer type enables save, sends all six and counts as unsaved (plan 723)', async () => {
-    const cmp = fixture.componentInstance
-    expect(cmp.hasRealChanges()).toBeFalse()
-    cmp.form.controls.dealerType.setValue('patur')
+  /** Picks a dealer type the way the user does: open the select, press the option. */
+  function pickDealer(type: string): void {
+    const row = el().querySelector('[data-testid="business-dealerType-row"]')!
+    ;(row.querySelector('.custom-select-trigger') as HTMLButtonElement).click()
     fixture.detectChanges()
+    const options = Array.from(row.querySelectorAll<HTMLButtonElement>('[role="option"]'))
+    options.find((option) => option.textContent?.trim() === `dealer_type_${type}`)!.click()
+    fixture.detectChanges()
+  }
+  const saveWhy = () => (fixture.componentInstance as unknown as { saveWhy_(): string | null }).saveWhy_()
+
+  it('picking only another dealer type frees save, and picking the stored one blocks it again (plan 879)', async () => {
+    const cmp = fixture.componentInstance
+    expect(saveWhy()).toBe('why_nothing_to_save')
+    pickDealer('patur')
+    expect(saveBtn().getAttribute('aria-disabled')).toBeNull()
+    expect(saveWhy()).toBeNull()
     expect(cmp.hasRealChanges()).toBeTrue()
-    // Known gap (plan 759 notes): passes trivially. The button is never natively disabled, and saveWhy_ skips
-    // dealerType and monthTargets, so aria-disabled stays set here until the component is fixed.
-    expect(saveBtn().disabled).toBeFalse()
-    await cmp.save()
-    expect(updateSettings).toHaveBeenCalledWith({
+    pickDealer('murshe')
+    expect(saveBtn().getAttribute('aria-disabled')).toBe('true')
+    expect(saveWhy()).toBe('why_nothing_to_save')
+    expect(cmp.hasRealChanges()).toBeFalse()
+    pickDealer('patur')
+    saveBtn().click()
+    await fixture.whenStable()
+    expect(updateSettings).toHaveBeenCalledOnceWith({
       profitTargetPct: 25,
       safetyMarginPct: 10,
       overrunThresholdPct: 10,
@@ -238,6 +253,14 @@ describe('BusinessSettingsTabComponent', () => {
       monthTargets: MONTH_TARGETS,
       deliveryCommission: { woltPct: 0, tenBisPct: 0 }
     })
+  })
+
+  it('«חברה בע״מ» can be picked and saves dealerType company (plan 879)', async () => {
+    pickDealer('company')
+    expect(saveBtn().getAttribute('aria-disabled')).toBeNull()
+    saveBtn().click()
+    await fixture.whenStable()
+    expect(updateSettings).toHaveBeenCalledOnceWith(jasmine.objectContaining({ dealerType: 'company' }))
   })
 
   it('shows the five month targets with the Israeli band beside each (plan 727)', () => {
@@ -255,17 +278,18 @@ describe('BusinessSettingsTabComponent', () => {
     expect(group).toContain('mp_band_max')
   })
 
-  it('changing one month target enables save and sends it with the other numbers (plan 727)', async () => {
+  it('changing one month target frees save, and typing the stored one blocks it again (plan 727, 879)', async () => {
     const cmp = fixture.componentInstance
-    expect(cmp.hasRealChanges()).toBeFalse()
-    const box = el().querySelector('[data-testid="business-month-profitPct"]') as HTMLInputElement
-    box.value = '8'
-    box.dispatchEvent(new Event('input'))
-    fixture.detectChanges()
+    expect(saveWhy()).toBe('why_nothing_to_save')
+    type('month-profitPct', '8')
+    expect(saveBtn().getAttribute('aria-disabled')).toBeNull()
+    expect(saveWhy()).toBeNull()
     expect(cmp.hasRealChanges()).toBeTrue()
-    // Known gap (plan 759 notes): passes trivially. The button is never natively disabled, and saveWhy_ skips
-    // dealerType and monthTargets, so aria-disabled stays set here until the component is fixed.
-    expect(saveBtn().disabled).toBeFalse()
+    type('month-profitPct', '10')
+    expect(saveBtn().getAttribute('aria-disabled')).toBe('true')
+    expect(saveWhy()).toBe('why_nothing_to_save')
+    expect(cmp.hasRealChanges()).toBeFalse()
+    type('month-profitPct', '8')
     await cmp.save()
     expect(updateSettings).toHaveBeenCalledWith(
       jasmine.objectContaining({ monthTargets: { ...MONTH_TARGETS, profitPct: 8 }, profitTargetPct: 25 })

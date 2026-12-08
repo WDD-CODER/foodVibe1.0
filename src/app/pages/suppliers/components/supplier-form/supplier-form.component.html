@@ -7,6 +7,11 @@
     } @else {
       <ng-container header-title>{{ 'add_supplier' | translatePipe }}</ng-container>
     }
+    <ng-container header-actions>
+      @if (sourceFileId_(); as fileId) {
+        <app-source-file-button [fileId]="fileId" [money]="true" />
+      }
+    </ng-container>
   </app-page-header>
 
   <form [formGroup]="supplierForm_" (ngSubmit)="onSubmit()" class="form-body">

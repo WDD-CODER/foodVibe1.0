@@ -9,8 +9,11 @@ const mongoose = require('mongoose')
 const { newId } = require('../utils/id')
 const { actorOf } = require('../utils/actor')
 const { logger } = require('../logger')
-const { storedFileSchema, FILE_BASE64_MAX, FILE_KINDS, FILE_MIME_TYPES, VOICE_FILE_KEEP_DAYS } = require('../generated/schemas/entities')
-const { uploadRequest, downloadUrl, destroyRequest } = require('./cloudinary-requests')
+const {
+  storedFileSchema, FILE_BASE64_MAX, FILE_KINDS, FILE_MIME_TYPES, VOICE_FILE_KEEP_DAYS,
+  SOURCE_FILE_PURPOSES, SOURCE_FILE_NAME_MAX, SOURCE_FILE_ID_MAX,
+} = require('../generated/schemas/entities')
+const { RAW_EXTENSIONS, resourceTypeOf, uploadRequest, downloadUrl, destroyRequest } = require('./cloudinary-requests')
 
 const DAY_MS = 86_400_000
 const MAX_BYTES = 1_350_000
@@ -76,8 +79,9 @@ function createMemoryFileStore() {
     async upload({ publicId, mimeType, buffer }) {
       if (store.failNextUpload) { store.failNextUpload = false; throw new Error('HTTP 500') }
       store.files.set(publicId, buffer)
-      const format = mimeType === 'application/pdf' ? 'pdf' : mimeType.split('/')[1]
-      return { providerId: publicId, resourceType: mimeType.startsWith('audio/') ? 'video' : 'image', format }
+      const resourceType = resourceTypeOf(mimeType)
+      const format = resourceType === 'raw' ? undefined : mimeType === 'application/pdf' ? 'pdf' : mimeType.split('/')[1]
+      return { providerId: publicId, resourceType, format }
     },
     url(file, expiresAtSec) { return `memory://${file.providerId}?exp=${expiresAtSec}` },
     async destroy(file) {
@@ -117,7 +121,7 @@ async function bestEffortDestroy(store, file) {
 }
 
 /** Stores a file for the caller's business. Returns the file id, or null (never throws, never logs content). */
-async function putPrivateFile(req, { kind, mimeType, buffer, deleteAfterDays } = {}) {
+async function putPrivateFile(req, { kind, mimeType, buffer, deleteAfterDays, purpose, name } = {}) {
   const log = req?.log ?? logger
   try {
     const store = currentStore()
@@ -126,12 +130,14 @@ async function putPrivateFile(req, { kind, mimeType, buffer, deleteAfterDays } =
       return null
     }
     const bytes = buffer?.length ?? 0
-    if (!FILE_KINDS.includes(kind) || !FILE_MIME_TYPES[kind].includes(mimeType) || bytes < 1 || bytes > MAX_BYTES) {
+    const badPurpose = kind === 'source' && !SOURCE_FILE_PURPOSES.includes(purpose)
+    if (!FILE_KINDS.includes(kind) || !FILE_MIME_TYPES[kind].includes(mimeType) || badPurpose || bytes < 1 || bytes > MAX_BYTES) {
       log.warn({ event: 'file_store.rejected', kind, bytes })
       return null
     }
     const businessId = req.user.businessId
-    const publicId = `fv/${businessId}/${kind}/${newId()}`
+    const extension = Object.hasOwn(RAW_EXTENSIONS, mimeType) ? `.${RAW_EXTENSIONS[mimeType]}` : ''
+    const publicId = `fv/${businessId}/${kind}/${newId()}${extension}`
     let up
     try {
       up = await store.upload({ publicId, mimeType, buffer })
@@ -146,6 +152,11 @@ async function putPrivateFile(req, { kind, mimeType, buffer, deleteAfterDays } =
       createdBy: actorOf(req).userId, createdAt: now,
     }
     if (up.format) doc.format = up.format
+    if (kind === 'source') {
+      doc.purpose = purpose
+      const label = typeof name === 'string' ? name.trim().slice(0, SOURCE_FILE_NAME_MAX) : ''
+      if (label) doc.name = label
+    }
     if (kind === 'voice') doc.deleteAfter = now + VOICE_FILE_KEEP_DAYS * DAY_MS
     else if (Number.isInteger(deleteAfterDays) && deleteAfterDays >= 1 && deleteAfterDays <= 3650) doc.deleteAfter = now + deleteAfterDays * DAY_MS
     try {
@@ -172,6 +183,19 @@ async function keepStoredFile(db, businessId, fileId) {
   return res.matchedCount > 0
 }
 
+/**
+ * Plan 885: the id a route may stamp as `sourceFileId`: only a `source` file of the caller's business whose purpose
+ * is in `purposes`. Anything else (another business, an unknown id, another kind) is null and is never stamped.
+ */
+async function linkSourceFile(req, fileId, purposes) {
+  if (typeof fileId !== 'string' || !fileId || fileId.length > SOURCE_FILE_ID_MAX) return null
+  const file = await col().findOne(
+    { _id: fileId, businessId: req.user.businessId, kind: 'source', purpose: { $in: purposes } },
+    { projection: { _id: 1 } }
+  )
+  return file ? fileId : null
+}
+
 /** A link that stops working after `ttlSeconds`, or null when not configured. */
 function signedFileUrl(file, ttlSeconds) {
   const store = currentStore()
@@ -195,6 +219,6 @@ async function deleteStoredFile(file) {
 }
 
 module.exports = {
-  isFileStoreConfigured, putPrivateFile, keepStoredFile, signedFileUrl, deleteStoredFile, readUploadedFile,
+  isFileStoreConfigured, putPrivateFile, linkSourceFile, keepStoredFile, signedFileUrl, deleteStoredFile, readUploadedFile,
   setFileStoreForTests, createMemoryFileStore, createCloudinaryStore, getFileStore: currentStore,
 }

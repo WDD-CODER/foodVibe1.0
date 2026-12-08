@@ -8,6 +8,7 @@ import { buildJournalRows, exportToFile } from 'src/app/core/utils/accounting-ex
 import { currentMonthKey, shiftMonthKey } from 'src/app/core/utils/month-key.util'
 import { DateFieldComponent } from 'src/app/shared/date-field/date-field.component'
 import { ModalShellComponent } from 'src/app/shared/modal-shell/modal-shell.component'
+import { SourceFileButtonComponent } from 'src/app/shared/source-file-button/source-file-button.component'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 import { BusinessService } from '@services/business.service'
@@ -54,6 +55,7 @@ function lastMonthPeriod(): { from: string; to: string } {
     DateFieldComponent,
     DisabledWhyDirective,
     TooltipDirective,
+    SourceFileButtonComponent,
     ...COLUMN_CAROUSEL
   ],
   templateUrl: './invoices-list.component.html',
@@ -134,12 +136,6 @@ export class InvoicesListComponent implements OnInit {
 
   protected scanNew(): void {
     void this.returnTo_.leaveFor('/inventory/import', {})
-  }
-
-  protected async openFile(fileId: string): Promise<void> {
-    // window.open runs synchronously inside openFile, before its first await.
-    const isOpened = await this.data_.openFile(fileId)
-    if (!isOpened) this.userMsg_.onSetErrorMsg(this.translation_.translate('invoice_file_open_failed'))
   }
 
   protected openExport(): void {

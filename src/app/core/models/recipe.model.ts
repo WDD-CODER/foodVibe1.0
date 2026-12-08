@@ -79,4 +79,6 @@ export interface Recipe {
   rating?: number
   /** True once user has explicitly confirmed the manual yield amount as neto (not total ingredients weight). */
   netoConfirmed?: boolean
+  /** Plan 885: the stored file this recipe was made from. */
+  sourceFileId?: string
 }

@@ -52,4 +52,6 @@ export interface Client {
   createdAt?: number
   updatedAt?: number
   deletedAt?: number
+  /** Plan 885: the stored file this client was made from. */
+  sourceFileId?: string
 }

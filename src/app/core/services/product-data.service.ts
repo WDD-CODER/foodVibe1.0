@@ -75,6 +75,7 @@ export class ProductDataService extends BaseEntityDataService<Product> {
       seeded: legacy.seeded,
       allergenSource: legacy.allergenSource,
       nutritionPer100g: legacy.nutritionPer100g,
+      sourceFileId: legacy.sourceFileId,
       _masterId: legacy._masterId,
       _userModified: legacy._userModified
     }

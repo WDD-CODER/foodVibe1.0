@@ -1140,6 +1140,15 @@ describe('ProductImportComponent', () => {
         expect(sentPrice()).toBe(118)
       })
 
+      it('a company business nets a VAT-included price like a murshe one (plan 879)', async () => {
+        await setup(of({ rows: [], truncated: false }))
+        storedSettings = { dealerType: 'company' } as unknown as Record<string, number>
+        await read([row('עגבנייה', 118)], { vatIncluded: true })
+        expect(byId('import-vat-net')?.textContent).toContain('100')
+        await save()
+        expect(sentPrice()).toBe(100)
+      })
+
       it('VAT not stated is not netted', async () => {
         await setup(of({ rows: [], truncated: false }))
         await read([row('עגבנייה', 118)], {})
@@ -1240,6 +1249,14 @@ describe('ProductImportComponent', () => {
       byId<HTMLButtonElement>('credit-open')!.click()
       fixture.detectChanges()
       expect(el().querySelector('app-credit-request-dialog')).not.toBeNull()
+    })
+
+    it('plan 878: the strip explains the agreed price in a tooltip', async () => {
+      await saveWith([row('עגבנייה', 6.2)], 'sup1')
+      const text = byId('credit-strip')!.querySelector<HTMLElement>('.import-credit__text')!
+      text.focus()
+      expect(document.body.querySelector('.c-tooltip')?.textContent).toContain('credit_request_agreed_hint')
+      text.blur()
     })
 
     it('gives no strip for another supplier price added as a new source', async () => {

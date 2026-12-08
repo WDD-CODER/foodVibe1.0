@@ -48,6 +48,11 @@ export function isActiveStage(stage: EventStage | undefined): boolean {
   return stage !== 'finished' && stage !== 'not_closed'
 }
 
+/** Plan 880: the events list's default view keeps every event except a lost one, so a finished event stays listed. */
+export function isListedByDefault(stage: EventStage | undefined): boolean {
+  return stage !== 'not_closed'
+}
+
 export function stageLabelKey(stage: EventStage): string {
   return `event_stage_${stage}`
 }

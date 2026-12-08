@@ -141,6 +141,8 @@ export class RecipeBuilderPage implements OnInit, OnDestroy {
   })
   /** True after an AI draft was applied to a new recipe and not yet saved — the draft itself is unsaved work. */
   private hasUnsavedAiDraft_ = false
+  /** Plan 885: the stored file this recipe was made from; saved with it, also across a type change. */
+  private sourceFileId_: string | null = null
   /** Original recipe_type when the record was loaded — used to detect type-change saves. */
   private initialRecipeType_: 'dish' | 'preparation' | null = null
   /** TEMPORARY (dev-process-only, see chat 2026-09-26): source master doc's _id, if any. */
@@ -379,6 +381,8 @@ export class RecipeBuilderPage implements OnInit, OnDestroy {
 
   /** Resets the form to a blank state for creating a new recipe/dish. */
   private resetToNewForm_(): void {
+    this.sourceFileId_ = null
+    this.aiFlow_.holdPhoto(null)
     this.recipeImageUrl_.set(null)
     this.recipeRating_.set(0)
     this.recipeId_.set(null)
@@ -607,6 +611,7 @@ export class RecipeBuilderPage implements OnInit, OnDestroy {
     this.isApproved_.set(recipe.isApproved)
     this.recipeFormService_.patchFormFromRecipe(this.recipeForm_, recipe)
     this.recipeImageUrl_.set(recipe.imageUrl ?? null)
+    this.sourceFileId_ = recipe.sourceFileId ?? null
     this.recipeRating_.set(recipe.rating ?? 0)
     this.isNetoConfirmed_.set(recipe.netoConfirmed ?? false)
     // Capture saved portions for the dish reset button (only for existing dishes).
@@ -635,6 +640,8 @@ export class RecipeBuilderPage implements OnInit, OnDestroy {
     const key = this.keptWorkKey_()
     // The header's "the chef typed the yield" flag lives outside the form; without it the yield is recalculated.
     this.returnTo_.keepDraft(key + ':yield-manual', this.recipeHeaderRef_()?.yield.isManualOverride_() ?? false)
+    // Plan 885: the photo of an unsaved AI draft waits for the save, so it travels with the kept work.
+    this.returnTo_.keepDraft(key + ':photo', this.aiFlow_.pendingPhoto())
     void this.returnTo_.leaveFor(['/inventory/edit', id], { draft: { key, value: this.buildRecipeFromForm() } })
   }
 
@@ -650,7 +657,9 @@ export class RecipeBuilderPage implements OnInit, OnDestroy {
     const key = this.keptWorkKey_()
     const kept = this.returnTo_.takeDraft<Recipe>(key)
     const isYieldManual = this.returnTo_.takeDraft<boolean>(key + ':yield-manual') === true
+    const photo = this.returnTo_.takeDraft<File>(key + ':photo')
     if (!kept) return
+    this.aiFlow_.holdPhoto(photo)
     this.recipeHeaderRef_()?.yield.isManualOverride_.set(isYieldManual)
     // These describe the stored record; the kept form copy must not replace them.
     const initialRecipeType = this.initialRecipeType_
@@ -766,6 +775,7 @@ export class RecipeBuilderPage implements OnInit, OnDestroy {
     if (scope === 'cancel') return false
 
     this.saving.setSaving(true)
+    if (this.aiFlow_.pendingPhoto()) await this.keepSourcePhoto_()
     const recipe = this.buildRecipeFromForm()
     recipe.autoLabels = this.recipeFormService_.computeAutoLabels(recipe)
 
@@ -1021,6 +1031,7 @@ export class RecipeBuilderPage implements OnInit, OnDestroy {
 
     const navigateOnSuccess = options?.navigateOnSuccess !== false
     this.saving.setSaving(true)
+    if (this.aiFlow_.pendingPhoto()) await this.keepSourcePhoto_()
     const recipe = this.buildRecipeFromForm()
     recipe.autoLabels = this.recipeFormService_.computeAutoLabels(recipe)
 
@@ -1207,6 +1218,11 @@ export class RecipeBuilderPage implements OnInit, OnDestroy {
     return this.recipeForm_.get('recipe_type')?.value === 'dish' ? 'dish' : 'recipe'
   }
 
+  /** Plan 885: the AI draft's photo is kept right before the save; a failed upload saves without it. */
+  private async keepSourcePhoto_(): Promise<void> {
+    this.sourceFileId_ = (await this.aiFlow_.keepSourcePhoto()) ?? this.sourceFileId_
+  }
+
   private buildRecipeFromForm(): Recipe {
     const recipe = this.recipeFormService_.buildRecipeFromForm(this.recipeForm_, this.recipeId_(), this.isApproved_())
     const url = this.recipeImageUrl_()
@@ -1214,6 +1230,7 @@ export class RecipeBuilderPage implements OnInit, OnDestroy {
     return {
       ...recipe,
       ...(url ? { imageUrl: url } : {}),
+      ...(this.sourceFileId_ ? { sourceFileId: this.sourceFileId_ } : {}),
       ...(rating > 0 ? { rating: rating } : {}),
       netoConfirmed: this.isNetoConfirmed_()
     }

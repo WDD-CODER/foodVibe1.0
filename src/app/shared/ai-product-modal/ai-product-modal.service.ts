@@ -16,7 +16,7 @@ export class AiProductModalService {
   private readonly controller_ = new ModalController<void>(undefined)
   private readonly mode_ = signal<AiProductModalMode>('create')
   private currentProduct_: AiProductDraft | null = null
-  private onResult_: ((draft: AiProductDraft) => void) | null = null
+  private onResult_: ((draft: AiProductDraft, photo?: File) => void) | null = null
   private onPatch_: ((patch: AiProductPatch) => void) | null = null
 
   readonly isOpen = this.controller_.isOpen_
@@ -25,7 +25,7 @@ export class AiProductModalService {
   open(
     mode: AiProductModalMode,
     currentProduct?: AiProductDraft,
-    onResult?: (draft: AiProductDraft) => void,
+    onResult?: (draft: AiProductDraft, photo?: File) => void,
     onPatch?: (patch: AiProductPatch) => void
   ): void {
     if (!this.userService_.isLoggedIn()) {
@@ -45,8 +45,9 @@ export class AiProductModalService {
     return this.currentProduct_
   }
 
-  deliverResult(draft: AiProductDraft): void {
-    this.onResult_?.(draft)
+  /** `photo`: the picture the draft was read from (plan 885), kept by the caller when it saves. */
+  deliverResult(draft: AiProductDraft, photo?: File): void {
+    this.onResult_?.(draft, photo)
     this.close()
   }
 

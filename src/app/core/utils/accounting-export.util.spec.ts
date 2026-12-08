@@ -49,6 +49,14 @@ describe('buildJournalRows', () => {
     ])
   })
 
+  it('counts VAT for a company exactly like a murshe dealer (plan 879)', () => {
+    expect(amounts(inv('a'), { dealerType: 'company' })).toEqual([
+      ['purchases', 10000, 0],
+      ['input_vat', 1800, 0],
+      ['supplier', 0, 11800]
+    ])
+  })
+
   it('balances to the agora for awkward totals', () => {
     for (const [total, rate, included] of [
       [33.33, 17, true],

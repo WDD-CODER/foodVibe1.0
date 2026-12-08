@@ -22,7 +22,9 @@ export const dishSalesDaySchema = z
     ...baseDocShape,
     date: z.string().regex(DATE_KEY_PATTERN),
     month: z.string().regex(MONTH_KEY_PATTERN),
-    rows: z.array(dishSalesDayRowSchema).max(SALES_DAY_ROWS_MAX)
+    rows: z.array(dishSalesDayRowSchema).max(SALES_DAY_ROWS_MAX),
+    /** Plan 885: the file the day's last import came from. */
+    sourceFileId: z.string().max(64).optional()
   })
   .superRefine((day, ctx) => {
     if (day.date.slice(0, 7) !== day.month) ctx.addIssue({ code: 'custom', path: ['month'], message: 'month must match the date' })
@@ -33,6 +35,7 @@ export type DishSalesDay = z.infer<typeof dishSalesDaySchema>
 /** The body of POST /api/v1/sales-days/import (input rows carry no name or source: the server stamps them). */
 export const SALES_IMPORT_DAYS_MAX = 31
 export const dishSalesImportInputSchema = z.strictObject({
+  sourceFileId: z.string().max(64).optional(),
   days: z
     .array(
       z.strictObject({

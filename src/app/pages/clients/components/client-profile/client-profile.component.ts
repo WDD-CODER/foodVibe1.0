@@ -28,6 +28,7 @@ import {
 } from 'src/app/shared/custom-multi-select/custom-multi-select.component'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 import { stageLabelKey } from 'src/app/core/utils/event-stage-ui.util'
+import { SourceFileButtonComponent } from 'src/app/shared/source-file-button/source-file-button.component'
 import { buildTimeline, clientDialDigits } from './client-profile.util'
 
 const RESERVED_TAGS: readonly string[] = RESERVED_CLIENT_TAGS
@@ -49,6 +50,7 @@ const REASON_MAX = 200
     FormsModule,
     RouterLink,
     LucideAngularModule,
+    SourceFileButtonComponent,
     TranslatePipe,
     PageHeaderComponent,
     EmptyStateComponent,
@@ -96,6 +98,8 @@ export class ClientProfileComponent {
   protected readonly client_ = computed<Client | null>(
     () => this.clientData.allClients_().find((c) => c._id === this.id_()) ?? null
   )
+  /** Plan 885: the file this client was imported from (staff do not receive the field). */
+  protected readonly sourceFileId_ = computed(() => this.client_()?.sourceFileId ?? null)
   /** A merged client is shown only as a pointer to the client it went into. */
   protected readonly isMerged_ = computed(() => !!this.client_()?.mergedInto)
   protected readonly canEditClient_ = computed(() => this.permission.can('edit', { type: 'clients' }))

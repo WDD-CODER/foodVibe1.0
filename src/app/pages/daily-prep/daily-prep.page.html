@@ -97,7 +97,7 @@
           } @if (doneByText(line)) {
           <span data-testid="dp-done-by">{{ doneByText(line) }}</span>
           } @if (hasRecipe(line)) {
-          <a [routerLink]="['/cook', line.recipeId]" data-testid="dp-recipe"
+          <a class="c-row-link" [routerLink]="['/cook', line.recipeId]" data-testid="dp-recipe"
             >{{ 'daily_prep_to_recipe' | translatePipe }}</a
           >
           }

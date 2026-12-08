@@ -10,11 +10,13 @@ import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.comp
 import { FormFieldComponent } from 'src/app/shared/form-field/form-field.component'
 import { LoaderComponent } from 'src/app/shared/loader/loader.component'
 import { PageHeaderComponent } from 'src/app/shared/page-header/page-header.component'
+import { SourceFileButtonComponent } from 'src/app/shared/source-file-button/source-file-button.component'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 import { DishSalesMonthDataService } from '@services/dish-sales-month-data.service'
 import { MenuDishDataService } from '@services/menu-dish-data.service'
 import { PermissionService } from '@services/permission.service'
+import { SourceFileService } from '@services/source-file.service'
 import { TranslationService } from '@services/translation.service'
 import { warnBeforeUnload } from '@utils/leave-warning.util'
 import { ImportFileError, readImportFile, type ImportTable } from 'src/app/core/utils/import-file.util'
@@ -75,7 +77,8 @@ const todayLocal = (): string => new Date().toLocaleDateString('en-CA', { timeZo
     LoaderComponent,
     PageHeaderComponent,
     DisabledWhyDirective,
-    TooltipDirective
+    TooltipDirective,
+    SourceFileButtonComponent
   ],
   templateUrl: './sales-import.component.html',
   styleUrl: './sales-import.component.scss',
@@ -87,6 +90,7 @@ export class SalesImportComponent {
   private readonly dishData_ = inject(MenuDishDataService)
   private readonly months_ = inject(DishSalesMonthDataService)
   private readonly service_ = inject(DishSalesDayService)
+  private readonly sourceFiles_ = inject(SourceFileService)
 
   protected readonly fields = FIELDS
   protected readonly table_ = signal<ImportTable | null>(null)
@@ -102,6 +106,8 @@ export class SalesImportComponent {
   protected readonly saveFailedAfter_ = signal<number | null>(null)
   protected readonly savedDays_ = signal<number | null>(null)
   private lastFile_: File | null = null
+  /** Plan 885: the kept copy of the chosen file; uploaded once, at save time. */
+  protected readonly sourceFile_ = signal<{ id: string; name: string } | null>(null)
   private savedSoFar_ = 0
 
   constructor() {
@@ -366,6 +372,7 @@ export class SalesImportComponent {
 
   private async read_(file: File): Promise<void> {
     this.lastFile_ = file
+    this.sourceFile_.set(null)
     this.isReading_.set(true)
     this.readErrorKey_.set(null)
     this.savedDays_.set(null)
@@ -551,6 +558,17 @@ export class SalesImportComponent {
     }
   }
 
+  /** Keeps the chosen file right before the days are saved; a retry after a stopped save reuses the kept copy. */
+  private async keepFile_(): Promise<string | undefined> {
+    const kept = this.sourceFile_()
+    if (kept) return kept.id
+    const file = this.lastFile_
+    if (!file) return undefined
+    const id = await this.sourceFiles_.upload(file, 'sales')
+    if (id) this.sourceFile_.set({ id, name: file.name })
+    return id ?? undefined
+  }
+
   // ── step 4: save ────────────────────────────────────────────────────────
 
   /** One batch of at most 31 days after the previous one answered; a failed batch stops and keeps the preview. */
@@ -560,8 +578,9 @@ export class SalesImportComponent {
     this.saveFailedAfter_.set(null)
     this.savedSoFar_ = 0
     try {
+      const sourceFileId = await this.keepFile_()
       for (const batch of splitIntoBatches(this.sendable_())) {
-        await this.service_.importDays(batch)
+        await this.service_.importDays(batch, sourceFileId)
         this.savedSoFar_ += batch.length
       }
       this.savedDays_.set(this.savedSoFar_)

@@ -66,9 +66,12 @@ export class OfflineSyncService {
     window.addEventListener('offline', () => this.online__.set(false))
   }
 
-  /** True for a request that got no answer at all (status 0) or timed out. */
+  /**
+   * True for a request that got no answer at all (status 0) or timed out. 504 is how the app's service worker (and a
+   * gateway) reports a request that never reached the server.
+   */
   static isNetworkError(err: unknown): boolean {
-    if (err instanceof HttpErrorResponse) return err.status === 0
+    if (err instanceof HttpErrorResponse) return err.status === 0 || err.status === 504
     return typeof err === 'object' && err !== null && (err as { name?: string }).name === 'TimeoutError'
   }
 

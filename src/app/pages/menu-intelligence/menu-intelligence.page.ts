@@ -55,6 +55,7 @@ import {
 } from '@models/menu-event.model'
 import { Recipe } from '@models/recipe.model'
 import { LoaderComponent } from 'src/app/shared/loader/loader.component'
+import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import { EventPlanService } from '../../core/engine/event-plan.service'
 import { roundMoney } from '../../core/engine/rounding'
 import { ExportService } from '@services/export.service'
@@ -147,6 +148,7 @@ const DESIGN_IMAGE_PREFIX = 'https://res.cloudinary.com/'
     LucideAngularModule,
     TranslatePipe,
     LoaderComponent,
+    EmptyStateComponent,
     PricingMeterComponent,
     EventQuotePanelComponent,
     ClickOutSideDirective,
@@ -235,6 +237,10 @@ export class MenuIntelligencePage implements AfterViewInit, OnInit, OnDestroy {
   protected readonly prepSheets_ = signal<{ event: MenuEvent; mode: PrepSheetsMode } | null>(null)
   /** Export preview (View before export). */
   protected readonly exportPreviewPayload_ = signal<ExportPayload | null>(null)
+  /** Plan 878: the saved event could not be read; the page shows the error with retry instead of an empty menu. */
+  protected readonly eventLoadFailed_ = signal(false)
+  /** True once the saved event filled the form; a later failed re-read keeps what is on screen. */
+  private eventShown_ = false
   private exportPreviewType_: 'menu-info' | 'menu-shopping-list' | 'menu-all' | null = null
 
   protected readonly sectionSearchOpen_ = signal<number | null>(null)
@@ -581,7 +587,8 @@ export class MenuIntelligencePage implements AfterViewInit, OnInit, OnDestroy {
 
   /** For pendingChangesGuard — method name must match PendingChangesComponent interface */
   hasRealChanges(): boolean {
-    return this.unsaved_.hasChanges()
+    // An event that never loaded holds nothing of the user's.
+    return !this.eventLoadFailed_() && this.unsaved_.hasChanges()
   }
 
   /** For pendingChangesGuard — enables ternary modal with "Save & Leave" option */
@@ -1049,15 +1056,25 @@ export class MenuIntelligencePage implements AfterViewInit, OnInit, OnDestroy {
     if (id) void this.loadEvent(id)
   }
 
+  protected retryLoadEvent(): void {
+    const id = this.editingId_()
+    if (!id) return
+    this.eventLoadFailed_.set(false)
+    void this.loadEvent(id)
+  }
+
   private async loadEvent(id: string): Promise<void> {
     // Plan 477: an event the server does not show this user (hidden stage, removed, other business) is a 404.
     const event = await this.menuEventData.getMenuEventById(id).catch((err: unknown) => {
-      if (!(err instanceof HttpErrorResponse && err.status === 404)) throw err
-      this.userMsg.onSetErrorMsg(this.translation.translate('event_not_available'))
-      void this.router.navigate(['/menu-library'])
+      if (err instanceof HttpErrorResponse && err.status === 404) {
+        this.userMsg.onSetErrorMsg(this.translation.translate('event_not_available'))
+        void this.router.navigate(['/menu-library'])
+      } else if (this.eventShown_) this.userMsg.onSetErrorMsg(this.translation.translate('load_failed'))
+      else this.eventLoadFailed_.set(true)
       return null
     })
     if (!event) return
+    this.eventShown_ = true
     this.menuPortions_.remember(event)
     this.form_.patchValue({
       name: event.name,

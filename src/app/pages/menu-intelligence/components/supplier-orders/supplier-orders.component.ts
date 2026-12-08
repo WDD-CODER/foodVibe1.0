@@ -345,7 +345,8 @@ export class SupplierOrdersComponent {
   }
 
   protected staleText(r: StockOffsetResult): string {
-    return this.t_('stock_offset_stale').replace('{days}', String(r.ageDays))
+    const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(new Date(r.countedAt))
+    return this.t_('stock_offset_stale_since').replace('{date}', formatDate(day))
   }
 
   protected isIgnored(line: RawLine): boolean {

@@ -207,10 +207,7 @@ export class MonthlyPlanPage {
     return this.translation_
       .translate('mp_vat_line')
       .replace('{{rate}}', String(month.vatRatePct))
-      .replace(
-        '{{dealer}}',
-        this.translation_.translate(month.dealerType === 'patur' ? 'dealer_type_patur' : 'dealer_type_murshe')
-      )
+      .replace('{{dealer}}', this.translation_.translate('dealer_type_' + month.dealerType))
   })
 
   constructor() {

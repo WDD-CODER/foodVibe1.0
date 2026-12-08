@@ -9,6 +9,7 @@ const { assertCan } = require('../utils/permissions');
 const { scopeFilter, readScope, MASTER_BUSINESS_ID } = require('../utils/business-scope');
 const { LIVE } = require('../jobs/purge-deleted');
 const { MAX_IMPORT_TEXT, normalizePriceListRows, normalizeReceiptRows } = require('../utils/price-list-import');
+const { todayBlock } = require('../services/frontdesk-prompt');
 
 // Plan 321 Phase 1 — strict per-user limit on the Gemini-backed AI routes (they cost
 // real money per call). Keyed by `user:<id>` (with an IPv6-safe IP fallback), not by IP,
@@ -982,6 +983,14 @@ function buildMenuFewShotBlock(shots) {
   return `## דוגמאות מאושרות מהמשתמש\n${examples}\n\n`;
 }
 
+// Plan 879 (default ai-knows-now): the menu prompts get the real Jerusalem date. The rule is part of the fixed system
+// prompt; the date itself goes in the user message, so the system prompt stays the same from call to call.
+const MENU_DATE_RULES = `## Dates
+
+The user message starts with a TODAY (data) block. Resolve "today", "tomorrow", weekday names (for example "היום", "מחר", "ביום שישי") and dates written without a year against it. Never default to a past year.`;
+
+const todayData = () => `=== TODAY (data) ===\n${todayBlock(Date.now())}\n\n`;
+
 // ---------------------------------------------------------------------------
 // POST /generate-menu
 // Accepts { rawText: string }.
@@ -1005,7 +1014,7 @@ Return ONLY valid JSON — no markdown, no explanation, no code blocks. Raw JSON
 {
   "name": "<event name in Hebrew>",
   "eventType": "<type of event in Hebrew, e.g. חתונה, בר מצווה, ימי הולדת>",
-  "eventDate": "<ISO 8601 date string, e.g. 2025-12-31, or null if not specified>",
+  "eventDate": "<ISO 8601 date string, YYYY-MM-DD, or null if not specified>",
   "servingType": "<one of: plated_course | buffet | finger_food | family_style>",
   "guestCount": <integer number of guests the user wrote, or null>,
   "sections": [
@@ -1032,7 +1041,9 @@ Return ONLY valid JSON — no markdown, no explanation, no code blocks. Raw JSON
 - predictedTakeRate is a fraction 0–1 (e.g. 0.8 means 80% of guests will take this dish)
 - guestCount is the number of guests the user wrote; if the text has no guest number, return null. Never guess.
 - Never add portions or prices to a dish: only the dish name (and dishId)
-- If eventDate is not specified, return null`;
+- If eventDate is not specified, return null
+
+${MENU_DATE_RULES}`;
 
 const DISH_BOOK_CAP = 300;
 
@@ -1140,7 +1151,7 @@ router.post('/generate-menu', verifyToken, requireModule('ai_create'), aiLimiter
   const book = await loadDishBook(req);
 
   try {
-    const userContent = buildMenuFewShotBlock(menuShots) + rawText + buildDishBookBlock(book);
+    const userContent = todayData() + buildMenuFewShotBlock(menuShots) + rawText + buildDishBookBlock(book);
     const call = await callGemini({
       body: {
         system_instruction: { parts: [{ text: MENU_GENERATE_SYSTEM_PROMPT }] },
@@ -1219,6 +1230,8 @@ Do NOT include fields that were not mentioned or implied by the instruction.
   { "category": "<Hebrew section name>", "items": [{ "nameHebrew": "<Hebrew>", "predictedTakeRate": <0-1 or null> }] }
 ]
 
+${MENU_DATE_RULES}
+
 Return ONLY valid JSON. No markdown, no explanation, no code blocks. Raw JSON only.
 
 Format:
@@ -1238,7 +1251,7 @@ router.post('/patch-menu', verifyToken, requireModule('ai_create'), aiLimiter, a
   if (!requireFields(res, req.body, { currentMenu: 'object', instruction: 'text' })) return;
 
   try {
-    const userMessage = `CURRENT MENU:\n${JSON.stringify(currentMenu, null, 2)}\n\nUSER INSTRUCTION:\n${instruction}`;
+    const userMessage = `${todayData()}CURRENT MENU:\n${JSON.stringify(currentMenu, null, 2)}\n\nUSER INSTRUCTION:\n${instruction}`;
 
     const call = await callGemini({
       body: {

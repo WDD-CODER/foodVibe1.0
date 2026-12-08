@@ -104,7 +104,12 @@
         <app-empty-state messageKey="no_menus_match" icon="search" />
       }
       @for (event of filteredEvents_(); track event._id) {
-        <div class="c-list-row c-list-row--link" role="row" (click)="onOpen(event)">
+        <div
+          class="c-list-row c-list-row--link"
+          role="row"
+          [class.event-row--done]="event.stage === 'finished'"
+          (click)="onOpen(event)"
+        >
           <div class="col-name c-list-body-cell name-cell" role="cell">
             <a class="c-row-link" [routerLink]="['/menu-intelligence', event._id]" (click)="$event.stopPropagation()">{{
               event.name
@@ -132,6 +137,14 @@
                 [class.c-chip--red]="event.stage === 'not_closed'"
                 >{{ stageLabelKey(event.stage ?? 'inquiry') | translatePipe }}</span
               >
+              @if (event.stage === 'finished') {
+                <span
+                  class="c-chip c-chip--tag c-chip--sm done-chip"
+                  tabindex="0"
+                  [appTooltip]="'event_done_hint' | translatePipe"
+                  >{{ 'event_done_chip' | translatePipe }}</span
+                >
+              }
               @if (event.legacy) {
                 <span class="c-chip c-chip--tag c-chip--sm">{{ 'event_legacy' | translatePipe }}</span>
               }
@@ -233,7 +246,7 @@
           [ngModel]="stageFilter_()"
           (ngModelChange)="stageFilter_.set($event)"
           [options]="stageOptions_"
-          placeholder="stage_filter_active"
+          placeholder="stage_filter_default"
         />
       </div>
       <div class="c-filter-category">

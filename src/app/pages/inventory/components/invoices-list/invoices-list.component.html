@@ -103,15 +103,7 @@
               @if (isOwner_()) {
                 <div class="col-file c-list-body-cell" *appFallColumn="'file'; label: 'invoice_file' | translatePipe">
                   @if (item.fileId) {
-                    <button
-                      type="button"
-                      class="c-btn-ghost--sm"
-                      data-testid="invoice-open-file"
-                      (click)="openFile(item.fileId)"
-                    >
-                      <lucide-icon name="eye" [size]="16"></lucide-icon>
-                      {{ 'invoice_open_file' | translatePipe }}
-                    </button>
+                    <app-source-file-button data-testid="invoice-open-file" [fileId]="item.fileId" [money]="true" />
                   } @else {
                     <span class="invoices-list__muted" data-testid="invoice-no-file">
                       {{ 'invoice_no_file' | translatePipe }}

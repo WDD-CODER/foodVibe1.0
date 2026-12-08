@@ -20,6 +20,7 @@ import { TranslationService } from '@services/translation.service'
 import { RequireAuthService } from 'src/app/core/utils/require-auth.util'
 import { ReturnToService } from '@services/return-to.service'
 import { Supplier } from '@models/supplier.model'
+import { SourceFileButtonComponent } from 'src/app/shared/source-file-button/source-file-button.component'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { useSavingState } from 'src/app/core/utils/saving-state.util'
 import { FormFieldComponent } from 'src/app/shared/form-field/form-field.component'
@@ -49,6 +50,7 @@ function emailValidator(control: AbstractControl): ValidationErrors | null {
     ReactiveFormsModule,
     LucideAngularModule,
     TranslatePipe,
+    SourceFileButtonComponent,
     FormFieldComponent,
     SelectOnFocusDirective,
     PageHeaderComponent,
@@ -78,6 +80,8 @@ export class SupplierFormComponent implements OnInit, PendingChangesComponent {
     isSubmitted: () => this.isSubmitted
   })
   protected isEditMode_ = signal(false)
+  /** Plan 885: the file this supplier was imported from. */
+  protected readonly sourceFileId_ = signal<string | null>(null)
   private readonly saving = useSavingState()
   protected readonly isSaving_ = this.saving.isSaving_
   protected dayKeys = DAY_KEYS
@@ -93,6 +97,7 @@ export class SupplierFormComponent implements OnInit, PendingChangesComponent {
       const supplier = data['supplier'] as Supplier | null | undefined
       if (supplier) {
         this.isEditMode_.set(true)
+        this.sourceFileId_.set(supplier.sourceFileId ?? null)
         this.hydrateForm(supplier)
       }
       this.unsaved_.markSaved()

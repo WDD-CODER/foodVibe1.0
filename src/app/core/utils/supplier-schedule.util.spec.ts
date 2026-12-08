@@ -28,11 +28,20 @@ describe('supplier-schedule.util', () => {
   })
 
   it('computes the order-by date for an event date', () => {
-    // Event Sunday 2026-12-20: needed Saturday 19; latest Thursday delivery = 17; lead 2 → order by 15
+    // Event Sunday 2026-12-20; next Thursday delivery = 10; lead 2 → order by 8 for that delivery
     const s = planSchedule({ deliveryDays: [4], leadTimeDays: 2 }, '2026-12-20', at('2026-12-06'))
     expect(s.kind).toBe('ok')
     expect(s.eventDelivery).toBe('2026-12-17')
-    expect(s.orderBy).toBe('2026-12-15')
+    expect(s.nextDelivery).toBe('2026-12-10')
+    expect(s.orderBy).toBe('2026-12-08')
+  })
+
+  it('plan 878: next delivery 08.12 gives an order-by on or before it, counted from that delivery', () => {
+    // Tuesdays and Sundays; the event is 14.12, so a later delivery (13.12) also serves it
+    const s = planSchedule({ deliveryDays: [0, 2], leadTimeDays: 1 }, '2026-12-14', at('2026-12-07'))
+    expect(s.nextDelivery).toBe('2026-12-08')
+    expect(s.orderBy).toBe('2026-12-07')
+    expect(s.orderBy! <= s.nextDelivery).toBeTrue()
   })
 
   it('is late when the lead time cannot be met', () => {

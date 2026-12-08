@@ -24,6 +24,8 @@ import { BusinessService } from '@services/business.service'
 import { AuthModalService, AuthMode } from '@services/auth-modal.service'
 import { FrontDeskBadgeService } from '@services/front-desk-badge.service'
 import { InboxBadgeService } from '@services/inbox-badge.service'
+import { OpenBalanceBadgeService } from '@services/open-balance-badge.service'
+import { formatMoney } from '../../engine/rounding'
 import { TranslationService } from '@services/translation.service'
 import { AccessService } from '@services/access.service'
 import { UserMsgService } from '@services/user-msg.service'
@@ -102,6 +104,12 @@ export class HeaderComponent {
   )
   protected readonly waitingLabel_ = computed(() =>
     this.translation.translate('rq_waiting_count_label').replace('{count}', String(this.waitingCount_()))
+  )
+  /** Plan 880: events that still owe money; zero (and so hidden) without the events module or the money permission. */
+  private readonly openBalanceBadge = inject(OpenBalanceBadgeService)
+  protected readonly openBalanceCount_ = this.openBalanceBadge.count_
+  protected readonly openBalanceTip_ = computed(
+    () => `${this.translation.translate('balances_open')}: ${formatMoney(this.openBalanceBadge.total_())}`
   )
   /** Plan 620: the events and clients entries follow the business's modules. */
   protected readonly showEvents_ = computed(() => this.modules.has('events'))

@@ -23,6 +23,7 @@ import { COLUMN_CAROUSEL } from 'src/app/shared/column-carousel'
 import type { ListColumn } from 'src/app/shared/list-shell/list-columns.util'
 import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import { LoaderComponent } from 'src/app/shared/loader/loader.component'
+import { SourceFileButtonComponent } from 'src/app/shared/source-file-button/source-file-button.component'
 import { ReturnReasonsDialogComponent } from './components/return-reasons-dialog/return-reasons-dialog.component'
 import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 import { DishSalesDayService } from './dish-sales-day.service'
@@ -51,7 +52,8 @@ const EMPTY_DRAFT: Draft = { sold: null, returned: null, reasons: [] }
     ...COLUMN_CAROUSEL,
     EmptyStateComponent,
     LoaderComponent,
-    ReturnReasonsDialogComponent
+    ReturnReasonsDialogComponent,
+    SourceFileButtonComponent
   ],
   templateUrl: './dish-sales.page.html',
   styleUrl: './dish-sales.page.scss',
@@ -90,6 +92,8 @@ export class DishSalesPage {
   /** Plan 864: how many days of the month hold imported sales (0 = none, so no fill button). */
   protected readonly importedDays_ = signal(0)
   protected readonly fillNote_ = signal('')
+  /** Plan 885: each file the month's days were imported from, once. */
+  protected readonly sourceFileIds_ = signal<string[]>([])
 
   /** `?month=` when it is a real month not after this one, else this month. */
   protected readonly month_ = computed(() => {
@@ -195,9 +199,12 @@ export class DishSalesPage {
     this.fillNote_.set('')
     try {
       const days = await this.days.loadMonth(month)
-      if (month === this.month_()) this.importedDays_.set(days.length)
+      if (month !== this.month_()) return
+      this.importedDays_.set(days.length)
+      this.sourceFileIds_.set([...new Set(days.flatMap((d) => (d.sourceFileId ? [d.sourceFileId] : [])))])
     } catch {
       this.importedDays_.set(0)
+      this.sourceFileIds_.set([])
     }
   }
 

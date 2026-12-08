@@ -78,6 +78,7 @@ import {
 } from './supplier-prices/supplier-prices.util'
 import { ProductNameSuggestionsComponent } from '../product-name-suggestions/product-name-suggestions.component'
 import { NumberBoxDirective } from '@directives/number-box.directive'
+import { SourceFileButtonComponent } from 'src/app/shared/source-file-button/source-file-button.component'
 
 /**
  * Plan 423 — units whose size is a physical constant: choosing one in a purchase row fills the exact amount.
@@ -114,6 +115,7 @@ const SERVER_FIELD_MAP: Record<string, string> = {
   selector: 'app-product-form',
   standalone: true,
   imports: [
+    SourceFileButtonComponent,
     NumberBoxDirective,
     CommonModule,
     ReactiveFormsModule,
@@ -188,6 +190,8 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
   private readonly saving = useSavingState()
   protected readonly isSaving_ = this.saving.isSaving_
   protected curProduct_ = signal<Product | null>(null)
+  /** Plan 885: the file this product was made from. */
+  protected readonly sourceFileId_ = computed(() => this.curProduct_()?.sourceFileId ?? null)
   /** Typed name from a unit dropdown's add row, read once by the value-change handler (rule W). */
   protected readonly pendingAddName_ = signal('')
   protected validationErrors_ = signal<Record<string, string>>({})

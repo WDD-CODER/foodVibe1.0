@@ -464,6 +464,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Use: `src/app/core/services/kitchen-state.service.ts` (signals).
 - When: state that several pages read or change (the loaded entity collections); never a page-local copy.
 - `FrontDeskBadgeService` (`front-desk-badge.service.ts`): app-wide count signal for the front desk badge (plan 552).
+- OpenBalanceBadgeService (count and total of events that owe money, for the header): `open-balance-badge.service.ts`; the rule is `openBalanceEvents` (plan 880).
 - `LayoutModeService` (`layout-mode.service.ts`): root signal `bare_` from the deepest route's `data.bare`; the shell hides header, tabs and quick-add on the public pages (plan 555).
 - Known copies: none.
 
@@ -656,6 +657,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - monthInputOf fixed, labour and purchases mapping (plan 729): `fixedInputOf`, lines vs rough, gross × factor as an estimate, purchases as actual food cost; it lives in `month-plan.ts`.
 - Plan 830: Labour-line cost maths (labourLineCost, labourTotal) — the role-rate staff cost of an event — lives in `src/app/core/engine/event-pricing.ts` beside `computeEventPricing`; reuse them, never recompute labour elsewhere.
 - Plan 835: What was received on an event and what is still owed (`isBooked`, `paymentStatus`, `eventBalance`, `receivedNet`) lives in `src/app/core/engine/event-payments.ts`; the payments panel (`app-event-payments-panel`), the events-list balance chip and the closing dialog's received-money hint only display what it returns. Payments are a money field (`payments` in `MONEY_FIELDS.menuEvents`); never sum payments elsewhere.
+- Plan 880: openBalanceEvents in src/app/core/engine/event-payments.ts says which events still owe money; the events list and the header read it.
 - Plan 850: Several events' plans added up (`mergePurchases`, `mergePrep`, `changedSinceSent`) lives in `src/app/core/engine/merged-plan.ts`; it sums what `buildSupplierOrders` and the plan's prep lines already hold per event and never recomputes a quantity. Its saved group is `ProductionUnitDataService` (`production-unit-data.service.ts`, on `BaseEntityDataService`) and the page `src/app/pages/production-units/`; the schema is `shared/schemas/entities/production-unit.schema.ts` (`productionUnits`).
 - When: anything that computes quantities, costs or prices for an event.
 - Known copies: none.
@@ -786,9 +788,14 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 ### file-store — private files (audio, PDF, pictures)
 
 - Status: stable — plan 619
-- Use: `server/services/file-store.js` — `isFileStoreConfigured`, `putPrivateFile`, `keepStoredFile`, `signedFileUrl`,
-  `deleteStoredFile`, `readUploadedFile`, `setFileStoreForTests`, `createMemoryFileStore`.
-- When: a server path stores, reads, links or deletes a private uploaded file.
+- Use: `server/services/file-store.js` — `isFileStoreConfigured`, `putPrivateFile`, `linkSourceFile`, `keepStoredFile`,
+  `signedFileUrl`, `deleteStoredFile`, `readUploadedFile`, `setFileStoreForTests`, `createMemoryFileStore`.
+  Plan 885, on screen: `app-source-file-button` (`src/app/shared/source-file-button/`, inputs `fileId`, `name`, `money`)
+  and `SourceFileService` (`upload`, `open`, `info`).
+  Pieces: SourceFileService in src/app/core/services/source-file.service.ts (upload, open) ·
+  POST /api/v1/files and linkSourceFile in server/services/file-store.js
+- When: a server path stores, reads, links or deletes a private uploaded file, or a screen keeps the file something was
+  made from or opens it again. Never a second upload route or viewer.
 - Known copies: none.
 
 ### floor-map — the drawing of the room

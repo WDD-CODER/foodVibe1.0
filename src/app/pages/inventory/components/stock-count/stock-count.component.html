@@ -137,14 +137,22 @@
                 role="listitem"
                 data-testid="stk-past-row"
                 [attr.tabindex]="c.status === 'draft' ? 0 : null"
-                [appDisabledWhy]="c.status !== 'draft' ? ('stk_count_final' | translatePipe) : null"
+                [appDisabledWhy]="c.status !== 'draft' && !c.sourceFileId ? ('stk_count_final' | translatePipe) : null"
                 (click)="openPastDraft(c)"
                 (keydown.enter)="openPastDraft(c)"
               >
                 <span class="c-list-body-cell">{{ c.countedAt | date: 'dd/MM/yyyy' }}</span>
                 <span class="c-list-body-cell">{{ c.lines.length }}</span>
                 <span class="c-list-body-cell">
-                  <span class="c-chip c-chip--tag">{{ countStatusKey_(c) | translatePipe }}</span>
+                  <!-- A blocked row swallows every press inside it, so a row with a file explains itself on the chip. -->
+                  <span
+                    class="c-chip c-chip--tag"
+                    [appTooltip]="c.status !== 'draft' && c.sourceFileId ? ('stk_count_final' | translatePipe) : null"
+                    >{{ countStatusKey_(c) | translatePipe }}</span
+                  >
+                  @if (c.sourceFileId) {
+                    <app-source-file-button [fileId]="c.sourceFileId" (keydown.enter)="$event.stopPropagation()" />
+                  }
                 </span>
               </li>
             }

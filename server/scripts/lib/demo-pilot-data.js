@@ -2,7 +2,7 @@
 /**
  * Plan 876 - the pilot demo set: what the pilot cards (plans 846-868) need and the plan-575 demo data lacks.
  * Invoices, month plans, standing-menu dishes, dish sales, price history, supplier orders and receipts, equipment,
- * today's events, par levels and a stock count. Pure: returns whole documents (and unset-only field patches for the
+ * today's events and two finished past ones, par levels and a stock count. Pure: returns whole documents (and unset-only field patches for the
  * documents the base demo set already makes), writes nothing, takes `now` as a parameter. Every new id is
  * `<prefix>pilot_*`, so a second run finds what the first wrote.
  */
@@ -154,6 +154,21 @@ function buildPilotDemo({ now, ownerId, businessId, prefix, suppliers, products,
     })),
   }];
 
+  // ---- plan 885: two things made from a file, so the show-source button has something to open. The stored files do not
+  // resolve at any provider: the click answers calmly (storage off, or a link that fails).
+  const sourceFile = (key, purpose, name) => ({
+    _id: id(key), businessId, kind: 'source', purpose, name, mimeType: 'text/csv', bytes: 120, provider: 'cloudinary',
+    providerId: `fv/${businessId}/source/${id(key)}.csv`, resourceType: 'raw', createdBy: ownerId, createdAt: stamp.createdAt,
+  });
+  const storedFiles = [
+    sourceFile('file_prices', 'prices', 'price-list-demo.csv'),
+    sourceFile('file_sales', 'sales', 'sales-demo.csv'),
+  ];
+  const dishSalesDays = [{
+    _id: id(`salesday_${lastMonth}`), ...stamp, date: `${lastMonth}-15`, month: lastMonth, sourceFileId: id('file_sales'),
+    rows: menuDishes.slice(0, 2).map((d, i) => ({ menuDishId: d._id, nameSnapshot: d.name, sold: 12 - i * 3, source: 'import' })),
+  }];
+
   // ---- price history: three rows for one product, none for another
   const tomato = prod('tomato');
   const priceHistory = [
@@ -227,6 +242,7 @@ function buildPilotDemo({ now, ownerId, businessId, prefix, suppliers, products,
     ['recipes', rec('tomatoSalsa')._id, { par: { base: 8, byWeekday: [null, null, null, null, null, 14, null] }, shelfLifeDays: 2 }],
     ['recipes', rec('tahiniBase')._id, { par: { base: 5 }, shelfLifeDays: 5 }],
     ['products', prod('onion')._id, { par: { base: 20 } }],
+    ['products', prod('tomato')._id, { sourceFileId: id('file_prices') }],
     ['products', prod('tomato')._id, { par: { base: 25, byWeekday: [null, null, null, null, null, 40, null] } }],
     ['products', prod('chickenBreast')._id, { par: { base: 15 } }],
   ];
@@ -243,7 +259,28 @@ function buildPilotDemo({ now, ownerId, businessId, prefix, suppliers, products,
     ...todayEvent('evt_today_no_equipment', 'דמו — אירוע בלי ציוד', [{ _id: id('evt_today_no_equipment_s1'), name: 'פתיחה', sortOrder: 0, items: [] }]),
     guestCount: 0,
   };
-  const menuEvents = [withPrep, withoutPrep, noEquipment];
+  // Plan 880: two events already done - one still owes money, one is fully paid (so the done mark and the open payments show).
+  const pastEvent = (key, name, daysAgo, gross, money) => {
+    const { deposit: _deposit, payments: _payments, ...rest } = corporate;
+    const revenue = round2(gross / 1.18);
+    const profit = round2(revenue - corporate.pricing.foodCost - corporate.extraCosts.amount);
+    return {
+      ...rest,
+      _id: id(key), name, eventDate: jerusalemDate(now - daysAgo * DAY), stage: 'finished',
+      stageHistory: [...corporate.stageHistory, { ...corporate.stageHistory.at(-1), stage: 'finished', at: now - daysAgo * DAY }],
+      sections: corporate.sections.map((s, n) => ({ ...s, _id: id(`${key}_s${n + 1}`) })),
+      pricing: { ...corporate.pricing, revenue, grossRevenue: gross, profit, profitPct: round2((profit / revenue) * 100) },
+      ...money,
+    };
+  };
+  const pastOpen = pastEvent('evt_past_open', 'דמו — אירוע שבוצע עם יתרה', 5, 10000, {
+    deposit: { amount: 3000, date: jerusalemDate(now - 20 * DAY) },
+    payments: [{ _id: id('evt_past_open_pay'), amount: 7000, dueDate: jerusalemDate(now - 3 * DAY) }],
+  });
+  const pastPaid = pastEvent('evt_past_paid', 'דמו — אירוע שבוצע ושולם', 9, 6000, {
+    payments: [{ _id: id('evt_past_paid_pay'), amount: 6000, paidDate: jerusalemDate(now - 8 * DAY), method: 'transfer' }],
+  });
+  const menuEvents = [withPrep, withoutPrep, noEquipment, pastOpen, pastPaid];
 
   // ---- stock count: two products counted, one never counted
   const stockCounts = [{
@@ -255,14 +292,14 @@ function buildPilotDemo({ now, ownerId, businessId, prefix, suppliers, products,
   }];
 
   return {
-    invoices, monthPlans, menuDishes, dishSalesMonths, priceHistory, purchaseOrders, goodsReceipts, equipment, menuEvents, stockCounts,
+    invoices, monthPlans, menuDishes, dishSalesMonths, priceHistory, purchaseOrders, goodsReceipts, equipment, menuEvents, stockCounts, storedFiles, dishSalesDays,
     patches,
     notes: { lastMonth, twoMonthsAgo, noHistoryProduct, historyProduct: tomato.nameHebrew, neverCountedProduct: prod('chickenBreast').nameHebrew, invoiceNet: invoiceNet(0), staffIds },
   };
 }
 
 /** The collections `buildPilotDemo` fills, in insert order. */
-const PILOT_COLLECTIONS = ['invoices', 'monthPlans', 'menuDishes', 'dishSalesMonths', 'priceHistory', 'purchaseOrders', 'goodsReceipts', 'equipment', 'menuEvents', 'stockCounts'];
+const PILOT_COLLECTIONS = ['invoices', 'monthPlans', 'menuDishes', 'dishSalesMonths', 'priceHistory', 'purchaseOrders', 'goodsReceipts', 'equipment', 'menuEvents', 'stockCounts', 'storedFiles', 'dishSalesDays'];
 
 /** Applies the unset-only patches to copies of the base documents, so they can be validated the way they will be stored. */
 function applyPatches(data, patches) {
