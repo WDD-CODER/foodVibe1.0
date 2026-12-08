@@ -8,7 +8,7 @@ test('799-1: the owner picks the business type in Settings and sees it saved', a
   const row = page.locator('[data-testid="business-kind-row"]')
   await expect(row).toBeVisible()
   await row.locator('app-custom-select button').first().click()
-  await page.getByRole('option', { name: 'מסעדה' }).click()
+  await page.getByRole('option', { name: 'מסעדה', exact: true }).click()
   await expect(page.getByText('סוג העסק נשמר')).toBeVisible()
   await page.screenshot({ path: 'screens/799-1.png' })
 })
