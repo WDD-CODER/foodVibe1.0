@@ -1,0 +1,258 @@
+import { signal } from '@angular/core'
+import { ComponentFixture, TestBed } from '@angular/core/testing'
+import { provideRouter, Router } from '@angular/router'
+import { ListChecks, LucideAngularModule } from 'lucide-angular'
+import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
+import type { Product } from '@models/product.model'
+import type { Supplier } from '@models/supplier.model'
+import type { NewPurchaseOrder, PurchaseOrder } from '@models/purchase-order.model'
+import { KitchenStateService } from '@services/kitchen-state.service'
+import { LoggingService } from '@services/logging.service'
+import { PermissionService } from '@services/permission.service'
+import { PurchaseOrderDataService } from '@services/purchase-order-data.service'
+import { TranslationService } from '@services/translation.service'
+import { UserMsgService } from '@services/user-msg.service'
+import { StockCountService } from '../../services/stock-count.service'
+import { ReorderComponent } from './reorder.component'
+
+const NOW = new Date(2026, 11, 7, 10, 0, 0)
+
+const product = (id: string, name: string, supplierId: string, extra: Partial<Product> = {}): Product =>
+  ({
+    _id: id,
+    nameHebrew: name,
+    baseUnit: 'kg',
+    sources: [{ supplierId, price: 5 }],
+    purchaseOptions: [],
+    par: { base: 10 },
+    ...extra
+  }) as unknown as Product
+
+const supplier = (id: string, name: string, extra: Partial<Supplier> = {}): Supplier =>
+  ({
+    _id: id,
+    nameHebrew: name,
+    phone: '0501234567',
+    deliveryDays: [],
+    minOrderMov: 0,
+    leadTimeDays: 0,
+    ...extra
+  }) as Supplier
+
+describe('ReorderComponent', () => {
+  let fixture: ComponentFixture<ReorderComponent>
+  let loadOnHand: jasmine.Spy
+  let createOrder: jasmine.Spy
+  let updateOrder: jasmine.Spy
+  let load: jasmine.Spy
+  let openSpy: jasmine.Spy
+  let userMsg: jasmine.SpyObj<UserMsgService>
+  const products = signal<Product[]>([])
+  const suppliers = signal<Supplier[]>([])
+  const orders = signal<PurchaseOrder[]>([])
+  const failed = signal(false)
+  const money = signal(true)
+  const counted = (productId: string, baseQuantity: number) => ({ productId, baseQuantity, countedAt: NOW.getTime() })
+
+  async function setup(onHand: unknown[] | 'fail' = []): Promise<void> {
+    loadOnHand = jasmine.createSpy('loadOnHand')
+    if (onHand === 'fail') loadOnHand.and.rejectWith({ status: 403 })
+    else loadOnHand.and.resolveTo(onHand)
+    load = jasmine.createSpy('load').and.resolveTo()
+    createOrder = jasmine.createSpy('create').and.callFake((o: NewPurchaseOrder) => {
+      const saved = { ...o, _id: 'po1', updatedAt: 1 } as PurchaseOrder
+      orders.update((l) => [...l, saved])
+      return Promise.resolve(saved)
+    })
+    updateOrder = jasmine.createSpy('update').and.callFake((o: PurchaseOrder) => Promise.resolve(o))
+    userMsg = jasmine.createSpyObj<UserMsgService>('UserMsgService', [
+      'onSetSuccessMsg',
+      'onSetWarningMsg',
+      'onSetErrorMsg'
+    ])
+    TestBed.configureTestingModule({
+      imports: [ReorderComponent, LucideAngularModule.pick({ ...TEST_LUCIDE_ICONS, ListChecks })],
+      providers: [
+        provideRouter([]),
+        {
+          provide: KitchenStateService,
+          useValue: {
+            products_: products,
+            suppliers_: suppliers,
+            productsById_: signal(new Map(products().map((p) => [p._id, p]))),
+            suppliersById_: signal(new Map(suppliers().map((s) => [s._id, s])))
+          }
+        },
+        { provide: StockCountService, useValue: { loadOnHand } },
+        {
+          provide: PurchaseOrderDataService,
+          useValue: {
+            allOrders_: orders,
+            loadFailed_: failed,
+            load,
+            openStockDraft: (id: string) =>
+              orders().find((o) => o.source === 'stock' && o.status === 'draft' && o.supplierId === id) ?? null,
+            create: createOrder,
+            update: updateOrder
+          }
+        },
+        { provide: PermissionService, useValue: { can: () => money() } },
+        { provide: LoggingService, useValue: { warn: jasmine.createSpy('warn'), error: jasmine.createSpy('error') } },
+        { provide: UserMsgService, useValue: userMsg },
+        { provide: TranslationService, useValue: { translate: (k: string) => k } }
+      ]
+    })
+    spyOn(Router.prototype, 'navigate').and.resolveTo(true)
+    fixture = TestBed.createComponent(ReorderComponent)
+    fixture.componentInstance['now_'].set(NOW)
+    fixture.detectChanges()
+    await fixture.whenStable()
+    fixture.detectChanges()
+  }
+
+  const el = () => fixture.nativeElement as HTMLElement
+  const q = (id: string) => el().querySelector<HTMLElement>(`[data-testid="${id}"]`)
+  const all = (id: string) => Array.from(el().querySelectorAll<HTMLElement>(`[data-testid="${id}"]`))
+  const settle = async () => {
+    await fixture.whenStable()
+    fixture.detectChanges()
+  }
+  async function click(id: string, index = 0): Promise<void> {
+    all(id)[index].click()
+    await settle()
+  }
+
+  beforeEach(() => {
+    products.set([])
+    suppliers.set([])
+    orders.set([])
+    failed.set(false)
+    money.set(true)
+    openSpy = spyOn(window, 'open')
+  })
+
+  function twoSuppliers(): void {
+    products.set([product('p1', 'קמח', 's1'), product('p2', 'שמן', 's2')])
+    suppliers.set([supplier('s1', 'ירקות כהן'), supplier('s2', 'שמנים לוי')])
+  }
+
+  it('shows one card per supplier with par, on hand, on order and the amount to order', async () => {
+    twoSuppliers()
+    await setup([counted('p1', 4), counted('p2', 9)])
+    expect(all('reorder-card').map((c) => c.querySelector('[data-testid="reorder-card-name"]')?.textContent)).toEqual([
+      'ירקות כהן',
+      'שמנים לוי'
+    ])
+    const line = all('reorder-line')[0]
+    expect(line.textContent).toContain('reorder_par')
+    expect(line.textContent).toContain('reorder_on_hand')
+    expect(line.textContent).toContain('reorder_on_order')
+    expect(line.querySelector<HTMLInputElement>('[data-testid="reorder-qty"]')?.value).toBe('6')
+    expect(all('reorder-line')[1].querySelector<HTMLInputElement>('[data-testid="reorder-qty"]')?.value).toBe('1')
+  })
+
+  it('warns when the card is under the supplier minimum, and sending still works', async () => {
+    products.set([product('p1', 'קמח', 's1')])
+    suppliers.set([supplier('s1', 'ירקות כהן', { minOrderMov: 500 })])
+    await setup([counted('p1', 4)])
+    expect(q('reorder-minimum')).not.toBeNull()
+    await click('reorder-send')
+    expect(createOrder).toHaveBeenCalled()
+  })
+
+  it('a changed quantity changes the card at once and is what gets saved', async () => {
+    products.set([product('p1', 'קמח', 's1')])
+    suppliers.set([supplier('s1', 'ירקות כהן', { minOrderMov: 500 })])
+    await setup([counted('p1', 4)])
+    const box = q('reorder-qty') as HTMLInputElement
+    box.value = '120'
+    box.dispatchEvent(new Event('input'))
+    await settle()
+    expect(q('reorder-minimum')).toBeNull()
+    await click('reorder-save')
+    expect(createOrder.calls.mostRecent().args[0].lines[0].buyQty).toBe(120)
+  })
+
+  it('saves a card as a stock draft', async () => {
+    twoSuppliers()
+    await setup([counted('p1', 4)])
+    await click('reorder-save')
+    const saved: NewPurchaseOrder = createOrder.calls.mostRecent().args[0]
+    expect(saved).toEqual(
+      jasmine.objectContaining({ source: 'stock', status: 'draft', eventIds: [], supplierId: 's1', sendCount: 0 })
+    )
+    expect(saved.lines[0]).toEqual(jasmine.objectContaining({ productId: 'p1', buyQty: 6 }))
+    expect(userMsg.onSetSuccessMsg).toHaveBeenCalledWith('purchase_order_saved')
+  })
+
+  it('updates the open stock draft instead of adding a second one', async () => {
+    products.set([product('p1', 'קמח', 's1')])
+    suppliers.set([supplier('s1', 'ירקות כהן')])
+    orders.set([
+      {
+        _id: 'old',
+        supplierId: 's1',
+        source: 'stock',
+        status: 'draft',
+        eventIds: [],
+        lines: [],
+        sendCount: 0,
+        updatedAt: 1
+      } as unknown as PurchaseOrder
+    ])
+    await setup([counted('p1', 4)])
+    await click('reorder-save')
+    expect(createOrder).not.toHaveBeenCalled()
+    expect(updateOrder.calls.mostRecent().args[0]._id).toBe('old')
+  })
+
+  it('send saves first, marks the order sent and opens WhatsApp', async () => {
+    products.set([product('p1', 'קמח', 's1')])
+    suppliers.set([supplier('s1', 'ירקות כהן')])
+    await setup([counted('p1', 4)])
+    await click('reorder-send')
+    const saved: NewPurchaseOrder = createOrder.calls.mostRecent().args[0]
+    expect(saved).toEqual(jasmine.objectContaining({ status: 'sent', sentVia: 'whatsapp', sendCount: 1 }))
+    expect(saved.sentLines?.[0].buyQty).toBe(6)
+    expect(openSpy).toHaveBeenCalledTimes(1)
+    expect(openSpy.calls.mostRecent().args[0]).toContain('https://wa.me/972501234567')
+  })
+
+  it('a failed save shows the error and does not open WhatsApp', async () => {
+    products.set([product('p1', 'קמח', 's1')])
+    suppliers.set([supplier('s1', 'ירקות כהן')])
+    await setup([counted('p1', 4)])
+    createOrder.and.rejectWith(new Error('down'))
+    await click('reorder-send')
+    expect(openSpy).not.toHaveBeenCalled()
+    expect(userMsg.onSetErrorMsg).toHaveBeenCalledWith('save_failed')
+    expect((q('reorder-qty') as HTMLInputElement).value).toBe('6')
+  })
+
+  it('a refused on-hand read shows the message and a retry, without suggestions', async () => {
+    twoSuppliers()
+    await setup('fail')
+    expect(q('reorder-stock-error')).not.toBeNull()
+    expect(q('reorder-stock-retry')).not.toBeNull()
+    loadOnHand.and.resolveTo([counted('p1', 4)])
+    await click('reorder-stock-retry')
+    expect(q('reorder-stock-error')).toBeNull()
+    expect((all('reorder-qty')[0] as HTMLInputElement).value).toBe('6')
+  })
+
+  it('shows the empty state with a link to the par screen when no product has a par', async () => {
+    products.set([product('p1', 'קמח', 's1', { par: undefined })])
+    suppliers.set([supplier('s1', 'ירקות כהן')])
+    await setup([])
+    expect(q('reorder-empty')?.textContent).toContain('reorder_empty_no_par')
+    expect(all('reorder-card')).toHaveSize(0)
+  })
+
+  it('a sent order counts as on order, so the line is no longer asked for', async () => {
+    products.set([product('p1', 'קמח', 's1')])
+    suppliers.set([supplier('s1', 'ירקות כהן')])
+    await setup([counted('p1', 4)])
+    await click('reorder-send')
+    expect(all('reorder-card')).toHaveSize(0)
+  })
+})

@@ -149,6 +149,12 @@ export const routes: Routes = [
         resolve: { kitchenDataLoaded: kitchenDataEnsureLoadedResolver },
       },
       {
+        path: 'reorder',
+        loadComponent: () => import('./pages/inventory/components/reorder/reorder.component').then(m => m.ReorderComponent),
+        canActivate: [authGuard],
+        resolve: { kitchenDataLoaded: kitchenDataEnsureLoadedResolver },
+      },
+      {
         // Plan 862: waste logging.
         path: 'waste',
         loadComponent: () => import('./pages/inventory/components/waste/waste.component').then(m => m.WasteComponent),

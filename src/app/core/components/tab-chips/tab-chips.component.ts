@@ -89,6 +89,7 @@ const CHIPS_BY_GROUP: Readonly<Record<TabGroup, readonly TabChip[]>> = {
     { id: 'diagnosis', labelKey: 'diagnosis', icon: 'stethoscope', path: '/diagnosis', modules: ['consultant_diag'] },
     { id: 'stock-count', labelKey: 'stk_chip', icon: 'list-checks', path: '/inventory/count' },
     { id: 'par', labelKey: 'par_chip', icon: 'list-checks', path: '/inventory/par' },
+    { id: 'reorder', labelKey: 'reorder_title', icon: 'shopping-cart', path: '/inventory/reorder' },
     { id: 'waste', labelKey: 'waste_chip', icon: 'trash-2', path: '/inventory/waste' }
   ],
   recipes: [

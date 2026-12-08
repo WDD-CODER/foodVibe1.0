@@ -125,6 +125,28 @@ describe('purchaseOrders', () => {
     expect((await request(app).post(url()).set(as(OWNER)).send(orderBody({ lines: lines.slice(0, 500) }))).status).toBe(201)
   })
 
+  it('a stock order with no events is saved', async () => {
+    const res = await request(app).post(url()).set(as(OWNER)).send(orderBody({ source: 'stock', eventIds: [] }))
+    expect(res.status).toBe(201)
+    expect(res.body).toMatchObject({ source: 'stock', eventIds: [], status: 'draft' })
+  })
+
+  it('an event order with no events is still 400', async () => {
+    for (const source of ['event', 'manual']) {
+      expect((await request(app).post(url()).set(as(OWNER)).send(orderBody({ source, eventIds: [] }))).status).toBe(400)
+    }
+    expect(await db('purchaseOrders').countDocuments()).toBe(0)
+  })
+
+  it('a stock order cannot list more than 20 events', async () => {
+    const eventIds = Array.from({ length: 21 }, (_, i) => `evt${i}`)
+    expect((await request(app).post(url()).set(as(OWNER)).send(orderBody({ source: 'stock', eventIds }))).status).toBe(400)
+  })
+
+  it('an unknown source is 400', async () => {
+    expect((await request(app).post(url()).set(as(OWNER)).send(orderBody({ source: 'robot' }))).status).toBe(400)
+  })
+
   it('the supplier-and-event index exists', async () => {
     const indexes = await db('purchaseOrders').indexes()
     const index = indexes.find(i => i.name === 'purchase_orders_business_supplier_event')
