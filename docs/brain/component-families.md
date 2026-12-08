@@ -1658,3 +1658,11 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - When: a read-only report that compares two stock counts.
 - Known copies: none.
 - Styles (plan 867): `.stock-variance__pickers`, `.stock-variance__order`, `.stock-variance__block`, `.stock-variance__state`, `.stock-variance__row`, `.stock-variance__warning`, `.stock-variance__loss` and `.stock-variance__surplus` are component-local: they only place the page's parts and colour a difference.
+
+### screen-breakpoints — The five-step breakpoint names (plan 874)
+
+- Status: stable — plan 874
+- Use: The five-step breakpoint names: `$break-phone-small-max`, `$break-phone-max`, `$break-tablet-min` / `$break-tablet-max`, `$break-desktop-min` / `$break-desktop-max`, `$break-large-min` in `@media`; `PHONE_SMALL_QUERY`, `PHONE_QUERY`, `TABLET_QUERY`, `TABLET_DOWN_QUERY`, `DESKTOP_QUERY`, `LARGE_QUERY` in code. The content column caps are `--page-max-tablet` and `--page-max-large` (on `.app-content`), the tablet popup cap `--popup-max-tablet`.
+- Pieces: src/app/core/utils/breakpoints.ts, src/app/core/styles/_breakpoints.scss.
+- When: any rule or code that changes with the screen width — use these names; never a typed width and never a second set.
+- Known copies: the same Sass names at the top of `src/styles.scss`, held equal by `scripts/test/breakpoints-no-literals.test.mjs`.
