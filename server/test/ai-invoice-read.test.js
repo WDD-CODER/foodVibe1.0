@@ -188,6 +188,26 @@ describe('cleaning', () => {
   });
 });
 
+describe('plan 881: credit note, total and VAT', () => {
+  it('keeps the minus signs, reads the totals and marks a credit note; its rows are not flagged', async () => {
+    fetchMock.mockResolvedValueOnce(reply(
+      { total: '-193.75', vatAmount: -29.55, isCreditNote: true },
+      [{ name: 'tomato', quantity: -5, unit: 'kg', unitPrice: 38.75, lineTotal: '193.75-' }],
+    ));
+    const res = await post(file());
+    expect(res.body.header).toEqual({ total: -193.75, vatAmount: -29.55, isCreditNote: true });
+    expect(res.body.printed).toEqual([{ name: 'tomato', quantity: -5, unit: 'kg', unitPrice: 38.75, lineTotal: -193.75 }]);
+    expect(res.body.rows[0]).toEqual(expect.objectContaining({ price: 38.75, needsReview: false }));
+  });
+
+  it('a negative total alone is a credit note; a normal invoice carries no mark', async () => {
+    fetchMock.mockResolvedValueOnce(reply({ total: -10 }));
+    expect((await post(file())).body.header).toEqual({ total: -10, isCreditNote: true });
+    fetchMock.mockResolvedValueOnce(reply({ total: 118, vatAmount: 18, isCreditNote: false }));
+    expect((await post(file())).body.header).toEqual({ total: 118, vatAmount: 18 });
+  });
+});
+
 describe('permission, limiter and prompt', () => {
   it('a staff token answers 403 before the model and the usage count does not move', async () => {
     const before = await getUsageCount();

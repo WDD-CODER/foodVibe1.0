@@ -523,6 +523,8 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 
 ### helpers — pure functions
 
+- Plan 881: `pending-units.util.ts` (`pendingUnitFor`, `completePendingUnit`) in `src/app/pages/inventory/components/product-import/` — the waiting purchase units, pure.
+- Plan 881: `server/migrations/0013-supplier-packs-to-purchase-options.js` — supplier packs to purchase units; the shape of migration 0011 (dry run, `--write=yes`, `--verify=yes`).
 - Plan 864: `sales-import.util.ts` (guess columns, read dates and quantities, link names, sum per day) — pure, spec-covered; reads files through `import-file.util.ts`.
 - Status: stable
 - Plan 857: `credit-request.util.ts` (`src/app/shared/credit-request-dialog/`: `priceGap`, `creditTotal`, `buildCreditRequestMessage`, `creditLinesFromReceipt`) — the credit-request message to a supplier, pure and spec-covered; it reuses `unitLabel` and `formatDate` from `supplier-orders.util.ts`.
@@ -1018,6 +1020,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Plan 629: `isPriceRiseAlert(changePct, thresholdPct)` is the one rule for "a rise worth marking" (at or above the business's `priceRiseAlertPct`); `recipesUsingProducts(recipes, productIds)` finds the recipes and dishes that use a product directly or through preparations; `ProductImportService.getPriceRises` reads `GET /product-import/price-rises`; `app-price-impact-panel` and `app-price-rises-card` are page-local.
 - Plan 641: `previousPriceOf(product, supplierId)` is the one rule for "the price to compare an invoice price with": the invoice supplier's own price, else the lowest other one (with its supplier); the import row sends `targetSupplierId` to update that supplier's price instead of adding a source.
 - Plan 645: `isBigPriceChange(changePct, thresholdPct)` is the one rule for "a change to confirm before saving" (at or beyond the threshold, up or down); the import asks once through `ConfirmModalService.open`, one line per item. A supplier with the same trimmed, case-insensitive name is the same supplier: the import offers only the update.
+- Plan 881: the import compares with the chosen supplier's own price, else with the product's average (`chooseSupplier`). A purchase unit still waiting for its amount lives in `product.pendingUnits`; `pending-units.util.ts` (`pendingUnitFor`, `completePendingUnit`, `knownUnitAmount`) and `app-pending-units-panel` (both under `product-import/`) are the one way to list and finish it. Piece: app-pending-units-panel (the waiting-units list on the import page), file `pending-units-panel`.
 - When: any browser screen that shows a price change, sends an invoice with the import save, or lists saved invoices.
 - Known copies: none.
 

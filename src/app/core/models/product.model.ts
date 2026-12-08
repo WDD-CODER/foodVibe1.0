@@ -20,6 +20,20 @@ export interface PurchaseOption_ {
   conversionRate: number
   priceOverride?: number
   uom?: string
+  /** Plan 881: the suppliers that sell this unit; absent or empty = any supplier. */
+  supplierIds?: string[]
+  /** Digits, 6-14. */
+  barcode?: string
+}
+
+/** Plan 881: a purchase unit seen on an invoice whose amount is not known yet. */
+export interface PendingUnit {
+  unitSymbol: string
+  supplierId?: string
+  /** The printed price of one unit: a hint only, never a cost. */
+  price?: number
+  at: number
+  invoiceId?: string
 }
 
 /** One supplier's offering of this product — price per base_unit. */
@@ -28,11 +42,11 @@ export interface ProductSource {
   price: number
   addedBy?: string
   addedAt?: number
-  /** Plan 843: base units in one pack at this supplier. */
+  /** @deprecated plan 881: a pack is a purchase unit; read only. Base units in one pack at this supplier. */
   packSize?: number
-  /** The supplier's pack name (sack, carton). */
+  /** @deprecated The supplier's pack name (sack, carton). */
   packUnit?: string
-  /** Price of one pack. */
+  /** @deprecated Price of one pack. */
   packPrice?: number
   /** The supplier's own code for the product. */
   sku?: string
@@ -46,6 +60,8 @@ export interface Product {
   baseUnit: string
   sources: ProductSource[]
   purchaseOptions: PurchaseOption_[]
+  /** Plan 881 */
+  pendingUnits?: PendingUnit[]
   categories: string[]
   yieldFactor: number
   allergens: string[]

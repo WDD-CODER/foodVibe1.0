@@ -3,7 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { provideRouter } from '@angular/router'
 import { Observable, of, throwError } from 'rxjs'
-import { FileText, LucideAngularModule, TrendingUp } from 'lucide-angular'
+import { FileText, Inbox, LucideAngularModule, TrendingUp } from 'lucide-angular'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
 import { BusinessService } from '@services/business.service'
 import { ConfirmModalService } from '@services/confirm-modal.service'
@@ -25,6 +25,9 @@ import { UnitRegistryService } from '@services/unit-registry.service'
 import { matchProductName } from '@utils/product-name-match.util'
 import { Product } from '@models/product.model'
 import { getGeminiUsage } from '@utils/gemini-usage.util'
+import { AddSupplierFlowService } from '@services/add-supplier-flow.service'
+import { ProductDataService } from '@services/product-data.service'
+import { SourceFileService } from '@services/source-file.service'
 import { ProductImportComponent } from './product-import.component'
 
 const row = (name: string, price: number | null, extra: Partial<ImportRow> = {}): ImportRow => ({
@@ -85,6 +88,11 @@ describe('ProductImportComponent', () => {
   let cost: number
   /** Plan 645: the big-change confirm; confirms by default so the older cases save as before. */
   let confirmOpen: jasmine.Spy
+  /** Plan 881 */
+  let addSupplier: jasmine.Spy
+  let upload: jasmine.Spy
+  let updateProduct: jasmine.Spy
+  let pendingProducts: Product[] = []
   /** Plan 834: the standing menu the suggestions read. */
   let menuState: 'idle' | 'ready' | 'failed'
   let menuDishes: MenuDish[]
@@ -117,8 +125,14 @@ describe('ProductImportComponent', () => {
     onSetSuccessMsg = jasmine.createSpy('onSetSuccessMsg')
     onSetErrorMsg = jasmine.createSpy('onSetErrorMsg')
     confirmOpen = jasmine.createSpy('confirmOpen').and.resolveTo(true)
+    addSupplier = jasmine.createSpy('addSupplier').and.resolveTo({ _id: 'supE', nameHebrew: 'ספק ה' })
+    upload = jasmine.createSpy('upload').and.resolveTo(null)
+    updateProduct = jasmine.createSpy('updateProduct').and.resolveTo()
     TestBed.configureTestingModule({
-      imports: [ProductImportComponent, LucideAngularModule.pick({ ...TEST_LUCIDE_ICONS, FileText, TrendingUp })],
+      imports: [
+        ProductImportComponent,
+        LucideAngularModule.pick({ ...TEST_LUCIDE_ICONS, FileText, Inbox, TrendingUp })
+      ],
       providers: [
         provideRouter([]),
         { provide: GeminiService, useValue: { parsePriceList, readInvoice } },
@@ -193,7 +207,18 @@ describe('ProductImportComponent', () => {
             onLineRemoved: jasmine.createSpy('onLineRemoved')
           }
         },
-        { provide: LoggingService, useValue: jasmine.createSpyObj<LoggingService>('LoggingService', ['error']) }
+        { provide: LoggingService, useValue: jasmine.createSpyObj<LoggingService>('LoggingService', ['error']) },
+        { provide: AddSupplierFlowService, useValue: { open: addSupplier } },
+        { provide: SourceFileService, useValue: { upload, open: () => undefined, info: () => Promise.resolve({}) } },
+        {
+          provide: ProductDataService,
+          useValue: {
+            allProducts_: signal(pendingProducts),
+            loadState_: () => 'ready',
+            updateProduct,
+            retryLoad: () => 0
+          }
+        }
       ]
     })
     fixture = TestBed.createComponent(ProductImportComponent)
@@ -360,7 +385,7 @@ describe('ProductImportComponent', () => {
       await pasteAndParse()
       expect(byId('import-change')?.textContent?.trim()).toBe('+42.0%')
       expect(all('import-flag-rise').length).toBe(1)
-      expect(byId('import-old-price')?.textContent).toContain('WAS ₪100.00 AT ווילד בייקרי')
+      expect(byId('import-old-price')?.textContent).toContain('import_vs_average')
       expect(all('import-choice-update').length).toBe(1)
       expect(all('import-choice-add').length).toBe(1)
       await fixture.componentInstance['saveAll']()
@@ -434,10 +459,14 @@ describe('ProductImportComponent', () => {
       expect(byId('import-choice')).toBeNull()
     })
 
-    it('compares with the lowest of two other suppliers and names it', async () => {
+    it('compares a new supplier with the average and offers to update the lowest one by name (plan 881)', async () => {
       await setup(of({ rows: [{ ...row('חלב', 121), baseUnit: 'liter' }], truncated: false }))
       fixture.componentInstance['supplierId_'].set('supE')
       await pasteAndParse()
+      expect(byId('import-change')?.textContent?.trim()).toBe('+5.2%')
+      expect(byId('import-old-price')?.textContent).toContain('import_vs_average')
+      byId<HTMLInputElement>('import-choice-update')!.click()
+      fixture.detectChanges()
       expect(byId('import-change')?.textContent?.trim()).toBe('+10.0%')
       expect(byId('import-old-price')?.textContent).toContain('WAS ₪110.00 AT מחלבת ד')
       expect(byId('import-choice')?.textContent).toContain('מחלבת ד')
@@ -583,7 +612,7 @@ describe('ProductImportComponent', () => {
     fixture.componentInstance['supplierId_'].set('sup1')
     await pasteAndParse()
     expect(all('import-status').map((chip) => chip.textContent?.trim())).toEqual(['import_status_update'])
-    expect(byId('import-old-price')?.textContent?.replace(/\s+/g, ' ').trim()).toBe('import_old_price ₪5.00')
+    expect(byId('import-old-price')?.textContent?.replace(/\s+/g, ' ').trim()).toBe('WAS ₪5.00 AT ירקן')
     expect(byId('import-name')?.tagName).toBe('INPUT')
     expect(byId('import-matches')?.textContent).toContain('עגבנייה')
   })
@@ -1231,6 +1260,136 @@ describe('ProductImportComponent', () => {
       await fixture.whenStable()
       fixture.detectChanges()
       expect(emitted).toEqual([{ invoiceId: 'inv1' }])
+    })
+  })
+
+  describe('plan 881: purchase units, supplier choice and the reader', () => {
+    const text = (id: string) => byId(id)?.textContent?.replace(/\s+/g, ' ').trim() ?? ''
+    const comp = () => fixture.componentInstance
+    const sentRows = () => apply.calls.mostRecent().args[1] as Record<string, unknown>[]
+
+    async function readFile(rows: ImportRow[], extra: Partial<InvoiceReadResult> = {}): Promise<void> {
+      await setup(of({ rows: [], truncated: false }))
+      readInvoice.and.resolveTo(readResult(rows, extra))
+      const input = byId<HTMLInputElement>('import-photo-upload-input')!
+      const transfer = new DataTransfer()
+      transfer.items.add(new File(['x'], 'receipt.jpg', { type: 'image/jpeg' }))
+      input.files = transfer.files
+      input.dispatchEvent(new Event('change'))
+      await fixture.whenStable()
+      fixture.detectChanges()
+    }
+
+    async function save(): Promise<void> {
+      await comp()['saveAll']()
+      fixture.detectChanges()
+    }
+
+    it('a row in another unit offers a new purchase unit, and saves it waiting or with its amount', async () => {
+      await setup(of({ rows: [{ ...row('קמח', 54), baseUnit: 'unit' }], truncated: false }))
+      comp()['supplierId_'].set('supF')
+      await pasteAndParse()
+      expect(byId('import-new-unit')).not.toBeNull()
+      expect(byId('import-change')).toBeNull()
+      await save()
+      expect(sentRows()[0]['asPurchaseUnit']).toEqual({ unitSymbol: 'unit' })
+
+      await pasteAndParse()
+      comp()['setUnitAmount'](comp()['rows_']()[0].id, 5)
+      fixture.detectChanges()
+      expect(text('import-change')).toBe('+8.0%')
+      await save()
+      expect(sentRows()[0]['asPurchaseUnit']).toEqual({ unitSymbol: 'unit', amount: 5 })
+    })
+
+    it('compares with the chosen supplier, and with the average when there is none', async () => {
+      await setup(of({ rows: [row('חלב', 126, { baseUnit: 'liter' })], truncated: false }))
+      await pasteAndParse()
+      expect(text('import-old-price')).toBe('import_vs_average ₪115.00')
+      comp()['supplierId_'].set('supC')
+      fixture.detectChanges()
+      expect(text('import-old-price')).toBe('WAS ₪120.00 AT מחלבת ג')
+      expect(text('import-change')).toBe('+5.0%')
+    })
+
+    it('names the rows saved without a supplier in the summary', async () => {
+      await setup(of({ rows: [row('עגבנייה', 5.1)], truncated: false }))
+      apply.and.resolveTo({ created: 0, updated: 1, skipped: 0, skippedRows: [] })
+      await pasteAndParse()
+      await save()
+      expect(byId('import-saved-no-supplier')).not.toBeNull()
+      expect(comp()['summary_']()?.noSupplier).toEqual(['עגבנייה'])
+    })
+
+    it('keeps a pasted list as the source file of the products it creates', async () => {
+      await setup(of({ rows: [row('בצל', 3)], truncated: false }))
+      upload.and.resolveTo('file1')
+      await pasteAndParse()
+      await save()
+      expect(upload.calls.mostRecent().args[1]).toBe('invoice-text')
+      expect(apply.calls.mostRecent().args[3]).toBe('file1')
+    })
+
+    it('the supplier the reader found is chosen and marked as filled by AI, with «no supplier» in the same list', async () => {
+      await readFile([row('עגבניות', 6.2)], { supplier: { supplierId: 'sup1', supplierKey: 'name:ירקן' } })
+      expect(comp()['supplierId_']()).toBe('sup1')
+      expect(text('invoice-supplier-suggested')).toBe('import_filled_by_ai')
+      expect(comp()['supplierOptions_']()[0]).toEqual({ value: '', label: 'import_no_supplier' })
+      expect(byId('invoice-add-supplier')).toBeNull()
+    })
+
+    it('offers to add a printed supplier that is not in the list, then chooses it', async () => {
+      await readFile([row('בצל', 3)], { header: { supplierName: 'ספק חדש', supplierTaxId: '514892015' } })
+      byId<HTMLButtonElement>('invoice-add-supplier')!.click()
+      await fixture.whenStable()
+      expect(addSupplier).toHaveBeenCalledOnceWith('ספק חדש')
+      expect(comp()['supplierId_']()).toBe('supE')
+    })
+
+    it('marks a credit note, offers no price change and sends its negative lines and totals', async () => {
+      await readFile([row('עגבנייה', 6.2)], {
+        header: { supplierName: 'ירקן', total: -193.75, vatAmount: -29.55, isCreditNote: true },
+        printed: [{ name: 'עגבנייה', quantity: -5, unit: 'kg', unitPrice: 6.2, lineTotal: -31 }]
+      })
+      expect(byId('invoice-credit-note')).not.toBeNull()
+      expect(text('invoice-total')).toContain('-193.75')
+      expect(text('invoice-vat-amount')).toContain('-29.55')
+      expect(text('import-quantity')).toContain('-5')
+      expect(byId('import-change')).toBeNull()
+      expect(text('import-status')).toBe('import_status_same')
+      await save()
+      const invoice = apply.calls.mostRecent().args[2] as { lines: object[] }
+      expect(invoice).toEqual(jasmine.objectContaining({ isCreditNote: true, total: -193.75, vatAmount: -29.55 }))
+      expect(invoice.lines[0]).toEqual(jasmine.objectContaining({ quantity: -5, lineTotal: -31 }))
+    })
+
+    it('lists the waiting purchase units and saves one with its amount', async () => {
+      pendingProducts = [
+        {
+          _id: 'p9',
+          nameHebrew: 'חלב עיזים',
+          baseUnit: 'liter',
+          purchaseOptions: [],
+          pendingUnits: [{ unitSymbol: 'unit', price: 8, supplierId: 'supC', at: 1 }]
+        } as unknown as Product
+      ]
+      await setup(of({ rows: [], truncated: false }))
+      pendingProducts = []
+      expect(text('pending-unit-row')).toContain('חלב עיזים')
+      const box = byId<HTMLInputElement>('pending-unit-amount')!
+      box.value = '2'
+      box.dispatchEvent(new Event('input'))
+      fixture.detectChanges()
+      byId<HTMLButtonElement>('pending-unit-save')!.click()
+      await fixture.whenStable()
+      expect(updateProduct.calls.mostRecent().args[0]).toEqual(
+        jasmine.objectContaining({
+          pendingUnits: [],
+          purchaseOptions: [
+            { unitSymbol: 'unit', conversionRate: 2, uom: 'liter', priceOverride: 8, supplierIds: ['supC'] }
+          ]
+        })
+      )
     })
   })
 

@@ -91,6 +91,12 @@ describe('InvoicesListComponent', () => {
     expect(el().textContent).toContain('INV-1')
   })
 
+  it('marks a credit note, and only it (plan 881)', async () => {
+    await setup([invoice('credit', { invoiceDate: '2026-03-01', isCreditNote: true }), invoice('plain')])
+    expect(all('invoice-credit').map((c) => c.textContent?.trim())).toEqual(['invoice_credit_note'])
+    expect(all('invoice-row')[0].querySelector('[data-testid="invoice-credit"]')).not.toBeNull()
+  })
+
   it('shows invoice_no_file when there is no file', async () => {
     await setup([invoice('a')])
     expect(byId('invoice-open-file')).toBeNull()

@@ -45,13 +45,49 @@
       {{ 'invoice_supplier_printed' | translatePipe }} {{ printedSupplierName() }}
     </p>
   }
+  @if (canAddSupplier() && !supplierId()) {
+    <button
+      type="button"
+      class="c-btn-ghost invoice-strip__chip"
+      data-testid="invoice-add-supplier"
+      [appDisabledWhy]="disabledWhy()"
+      (click)="addSupplier.emit()"
+    >
+      {{ 'import_add_invoice_supplier' | translatePipe }}
+    </button>
+  }
   @if (isSuggested() && supplierId()) {
     <span
       class="c-chip c-chip--tag c-chip--sm c-chip--teal invoice-strip__chip"
       data-testid="invoice-supplier-suggested"
+      tabindex="0"
+      [appTooltip]="'import_filled_by_ai_hint' | translatePipe"
     >
-      {{ 'invoice_supplier_suggested' | translatePipe }}
+      {{ 'import_filled_by_ai' | translatePipe }}
     </span>
+  }
+  @if (readAsCredit()) {
+    <label
+      class="c-chip c-chip--toggle invoice-strip__chip"
+      data-testid="invoice-credit-note"
+      [appTooltip]="'invoice_credit_note_hint' | translatePipe"
+    >
+      <input type="checkbox" [checked]="isCreditNote()" (change)="toggleCredit($event)" />
+      <span>{{ 'invoice_credit_note' | translatePipe }}</span>
+    </label>
+  }
+  @if (total() !== null) {
+    <p class="invoice-strip__note" data-testid="invoice-total">
+      {{ 'invoice_total' | translatePipe }}: <span dir="ltr">{{ formatMoney(total()!) }}</span>
+    </p>
+  }
+  @if (vatAmount() !== null) {
+    <p class="invoice-strip__note" data-testid="invoice-vat-amount">
+      {{ 'invoice_vat_amount' | translatePipe }}: <span dir="ltr">{{ formatMoney(vatAmount()!) }}</span>
+    </p>
+  }
+  @if (fileId()) {
+    <app-source-file-button class="invoice-strip__chip" [fileId]="fileId()" [money]="true" />
   }
   @if (taxId()) {
     <p class="invoice-strip__note" data-testid="invoice-tax-id">

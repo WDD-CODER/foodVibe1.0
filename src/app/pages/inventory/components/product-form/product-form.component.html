@@ -68,7 +68,7 @@
 
       <app-product-price-lock [form]="productForm_" />
 
-      @if (selectedSupplierIds_().length) {
+      @if (selectedSupplierIds_().length || formValue_().noSupplierPrice_ != null) {
         <app-supplier-prices
           [supplierIds]="selectedSupplierIds_()"
           [displayFn]="supplierDisplayFn"
@@ -77,9 +77,11 @@
           [baseUnit]="productForm_.get('baseUnit')?.value"
           [viewOnly]="productForm_.disabled"
           [productId]="curProduct_()?._id ?? null"
-          [packs]="formValue_().supplierPacks_ ?? {}"
+          [noSupplierPrice]="formValue_().noSupplierPrice_ ?? null"
+          [supplierOptions]="supplierOptions_()"
           (pricesChange)="onSupplierPrices($event)"
-          (packsChange)="onSupplierPacks($event)"
+          (noSupplierPriceChange)="onNoSupplierPrice($event)"
+          (assignSupplier)="onAssignSupplier($event)"
         />
       } @else {
         <app-form-field label="buy_price" labelStyle="caps">
@@ -128,12 +130,7 @@
           [class.row-invalid]="option.invalid && (option.dirty || isSubmitted)"
         >
           <div class="scaling-row" [class.scaling-row--empty]="!option.get('unitSymbol')?.value">
-            <div
-              class="input-wrapper row-unit"
-              [class.field-error]="
-                option.get('unitSymbol')?.invalid && (option.get('unitSymbol')?.dirty || isSubmitted)
-              "
-            >
+            <div class="input-wrapper row-unit" [class.field-error]="hasRowError_(option, 'unitSymbol')">
               <app-custom-select
                 formControlName="unitSymbol"
                 [options]="unitSymbolOptions_()"
@@ -144,15 +141,16 @@
                 (addNewChosen)="pendingAddName_.set($event)"
                 (valueChange)="onUnitSymbolValueChange($event, idx)"
               />
+              @if (hasRowError_(option, 'unitSymbol')) {
+                <span class="c-field-error" role="alert">{{ 'purchase_unit_name_needed' | translatePipe }}</span>
+              }
             </div>
 
             @if (option.get('unitSymbol')?.value) {
               <div
                 class="input-wrapper row-qty"
                 appNumberBox
-                [class.field-error]="
-                  option.get('conversionRate')?.invalid && (option.get('conversionRate')?.dirty || isSubmitted)
-                "
+                [class.field-error]="hasRowError_(option, 'conversionRate')"
               >
                 <label class="label-row">
                   <span class="math-text">=</span>
@@ -165,14 +163,15 @@
                     step="any"
                     min="0.0001"
                     class="c-input"
+                    [attr.aria-invalid]="hasRowError_(option, 'conversionRate') ? true : null"
                   />
                 </label>
+                @if (hasRowError_(option, 'conversionRate')) {
+                  <span class="c-field-error" role="alert">{{ 'purchase_unit_amount_needed' | translatePipe }}</span>
+                }
               </div>
 
-              <div
-                class="input-wrapper row-uom"
-                [class.field-error]="option.get('uom')?.invalid && (option.get('uom')?.dirty || isSubmitted)"
-              >
+              <div class="input-wrapper row-uom" [class.field-error]="hasRowError_(option, 'uom')">
                 <label class="label-row">
                   <span class="math-text">:</span>
 
@@ -187,6 +186,9 @@
                     (valueChange)="onUomValueChange($event, idx)"
                   />
                 </label>
+                @if (hasRowError_(option, 'uom')) {
+                  <span class="c-field-error" role="alert">{{ 'field_unit_required' | translatePipe }}</span>
+                }
               </div>
 
               <div class="price-override-wrapper" appNumberBox>
@@ -220,11 +222,47 @@
             </button>
           </div>
 
-          @if (option.invalid && (option.dirty || isSubmitted)) {
-            <div class="error-message-row">
-              <lucide-icon [size]="14" name="alert-circle"></lucide-icon>
-              {{ 'purchase_unit_details_invalid' | translatePipe }}
+          @if (option.get('unitSymbol')?.value) {
+            <div class="c-stack c-stack--start">
+              <label
+                class="c-chip c-chip--toggle"
+                [appTooltip]="'purchase_unit_suppliers_barcode_hint' | translatePipe"
+              >
+                <input type="checkbox" formControlName="show_extra_" data-testid="unit-extra-chip" />
+                <span>{{ 'purchase_unit_suppliers_barcode' | translatePipe }}</span>
+              </label>
             </div>
+            @if (option.get('show_extra_')?.value || isBarcodeBad_(option)) {
+              <div class="two-col-grid" data-testid="unit-extra-fields">
+                <app-form-field label="purchase_unit_suppliers">
+                  <app-custom-multi-select
+                    formControlName="supplierIds"
+                    [options]="unitSupplierOptions_(option)"
+                    [translateLabels]="false"
+                    [searchable]="true"
+                    placeholder="choose_supplier"
+                  />
+                </app-form-field>
+                <app-form-field
+                  label="purchase_unit_barcode"
+                  [forId]="'unit-barcode-' + idx"
+                  [error]="isBarcodeBad_(option) ? 'purchase_unit_barcode_invalid' : null"
+                >
+                  <input
+                    type="text"
+                    class="c-input"
+                    inputmode="numeric"
+                    dir="ltr"
+                    maxlength="14"
+                    autocomplete="off"
+                    formControlName="barcode"
+                    [id]="'unit-barcode-' + idx"
+                    [class.c-input--invalid]="isBarcodeBad_(option)"
+                    [attr.aria-invalid]="isBarcodeBad_(option) ? true : null"
+                  />
+                </app-form-field>
+              </div>
+            }
           }
         </div>
       }

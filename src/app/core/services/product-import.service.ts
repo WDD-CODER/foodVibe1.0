@@ -27,6 +27,8 @@ export interface ApplyRow {
   purchaseQty: number | null
   /** Plan 641: update this supplier's existing price of the product instead of adding the invoice's supplier. */
   targetSupplierId?: string
+  /** Plan 881: a unit that does not fit the product becomes its purchase unit; without `amount` it waits for one. */
+  asPurchaseUnit?: { unitSymbol: string; amount?: number }
 }
 
 /** The header the invoice read printed (C-INVREAD); a value that was not read is absent. */
@@ -37,6 +39,10 @@ export interface InvoiceHeader {
   invoiceNumber?: string
   invoiceDate?: string
   vatIncluded?: boolean
+  /** Plan 881: a credit note prints negative numbers. */
+  total?: number
+  vatAmount?: number
+  isCreditNote?: boolean
 }
 
 /** One line as printed on the invoice, before the rows were cleaned. */
@@ -73,6 +79,9 @@ export interface ApplyInvoice {
   invoiceNumber?: string
   invoiceDate?: string
   vatIncluded?: boolean
+  isCreditNote?: boolean
+  total?: number
+  vatAmount?: number
   source: 'photo' | 'pdf' | 'text'
   fileId?: string
   draftId?: string
@@ -93,7 +102,10 @@ export interface ApplyResult {
   updated: number
   skipped: number
   invoiceId?: string | null
-  skippedRows: { name: string; reason: 'same_price' | 'no_price' | 'invalid' | 'duplicate' }[]
+  skippedRows: {
+    name: string
+    reason: 'same_price' | 'no_price' | 'invalid' | 'duplicate' | 'unit_mismatch' | 'unit_pending'
+  }[]
 }
 
 /** One recent price rise of GET /api/v1/product-import/price-rises (C-INVOICE). */

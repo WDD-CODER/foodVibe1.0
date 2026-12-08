@@ -77,6 +77,12 @@ describe('PriceHistoryComponent (plan 856)', () => {
     expect(el.querySelector('h2')?.textContent).toContain('price_history_deleted_supplier')
   })
 
+  it('plan 881: a group without a supplier reads «no supplier», never «deleted supplier»', async () => {
+    const el = await setup({ rows: [row(1000, '', 100)] })
+    expect(el.querySelector('h2')?.textContent).toContain('price_history_no_supplier')
+    expect(el.textContent).not.toContain('price_history_deleted_supplier')
+  })
+
   it('shows the empty state when nothing changed', async () => {
     const el = await setup({ rows: [] })
     expect(el.textContent).toContain('price_history_empty')

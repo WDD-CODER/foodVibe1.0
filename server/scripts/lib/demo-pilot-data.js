@@ -93,7 +93,7 @@ function buildPilotDemo({ now, ownerId, businessId, prefix, suppliers, products,
   const invoiceSpecs = [
     ['inv_1', 'veg', `${lastMonth}-05`, '513000001', 'A-1041', false, [line('tomato', 20, 6.4, 'updated'), line('cucumber', 15, 5.5, 'same_price'), line('onion', 30, 3.5, 'same_price')]],
     ['inv_2', 'meat', `${lastMonth}-12`, '513000002', 'B-2210', true, [line('chickenBreast', 12, 37.5, 'updated'), line('beefRib', 8, 89, 'same_price'), line('salmon', 5, 92, 'same_price')]],
-    ['inv_3', 'dry', `${lastMonth}-19`, null, '', false, [line('flour', 50, 4.8, 'same_price'), line('rice', 25, 11.4, 'updated'), line('tahini', 10, 24, 'unit_mismatch', { unit: 'שק', needsReview: true })]],
+    ['inv_3', 'dry', `${lastMonth}-19`, null, '', false, [line('flour', 50, 4.8, 'same_price'), line('rice', 25, 11.4, 'updated'), line('tahini', 10, 24, 'unit_pending', { unit: 'unit', needsReview: true })]],
     ['inv_4', 'veg', `${lastMonth}-26`, '513000001', 'A-1077', false, [line('eggplant', 18, 7.3, 'updated'), line('lemon', 10, 8, 'same_price')]],
     ['inv_5', 'meat', `${thisMonth}-01`, '513000002', 'B-2301', true, [line('chickenThigh', 20, 24, 'same_price'), line('lamb', 6, 78, 'same_price')]],
     ['inv_6', 'dry', `${thisMonth}-02`, '513000003', 'C-0098', false, [line('couscous', 15, 10, 'same_price'), line('sugar', 25, 5.4, 'updated')]],
@@ -111,6 +111,14 @@ function buildPilotDemo({ now, ownerId, businessId, prefix, suppliers, products,
     invoice.invoiceDate = date;
     if (vatIncluded || vatStated) invoice.vatIncluded = vatIncluded;
     return invoice;
+  });
+  // Plan 881: a credit note of this month (a return to the greengrocer): negative numbers, no price change.
+  const creditLine = line('tomato', -5, 6.4, 'no_price', { price: null });
+  invoices.push({
+    _id: id('inv_credit'), ...stamp, createdAt: atNoon(`${thisMonth}-03`), updatedAt: atNoon(`${thisMonth}-03`),
+    supplierId: sup('veg')._id, supplierName: sup('veg').nameHebrew, supplierTaxId: '513000001', supplierKey: 'tax:513000001',
+    invoiceNumber: 'A-CR-12', invoiceDate: `${thisMonth}-03`, source: 'photo', isCreditNote: true,
+    total: round2(creditLine.lineTotal * 1.18), vatAmount: round2(creditLine.lineTotal * 0.18), lines: [creditLine],
   });
   const invoiceNet = n => round2(invoices[n].lines.reduce((sum, l) => sum + l.lineTotal, 0));
 
@@ -245,6 +253,13 @@ function buildPilotDemo({ now, ownerId, businessId, prefix, suppliers, products,
     ['products', prod('tomato')._id, { sourceFileId: id('file_prices') }],
     ['products', prod('tomato')._id, { par: { base: 25, byWeekday: [null, null, null, null, null, 40, null] } }],
     ['products', prod('chickenBreast')._id, { par: { base: 15 } }],
+    // Plan 881: a purchase unit that names its supplier and barcode, and a unit still waiting for its amount.
+    ['products', prod('rice')._id, { purchaseOptions: [
+      { unitSymbol: 'שק', conversionRate: 10, uom: 'kg', priceOverride: 105, supplierIds: [sup('dry')._id], barcode: '7290000008815' },
+    ] }],
+    ['products', prod('tahini')._id, { pendingUnits: [
+      { unitSymbol: 'unit', price: 24, supplierId: sup('dry')._id, at: atNoon(`${lastMonth}-19`), invoiceId: id('inv_3') },
+    ] }],
   ];
 
   // ---- events dated today: one reaches preparations, one has no prep lines
@@ -301,11 +316,18 @@ function buildPilotDemo({ now, ownerId, businessId, prefix, suppliers, products,
 /** The collections `buildPilotDemo` fills, in insert order. */
 const PILOT_COLLECTIONS = ['invoices', 'monthPlans', 'menuDishes', 'dishSalesMonths', 'priceHistory', 'purchaseOrders', 'goodsReceipts', 'equipment', 'menuEvents', 'stockCounts', 'storedFiles', 'dishSalesDays'];
 
+/** An empty list counts as unset (plan 881: the base products start with no purchase units). */
+const isUnset = value => value === undefined || (Array.isArray(value) && value.length === 0);
+
 /** Applies the unset-only patches to copies of the base documents, so they can be validated the way they will be stored. */
 function applyPatches(data, patches) {
   const out = { ...data };
   for (const [collection, docId, fields] of patches) {
-    out[collection] = out[collection].map(doc => (doc._id === docId ? { ...fields, ...doc } : doc));
+    out[collection] = out[collection].map(doc => {
+      if (doc._id !== docId) return doc;
+      const set = Object.entries(fields).filter(([key]) => isUnset(doc[key]));
+      return { ...doc, ...Object.fromEntries(set) };
+    });
   }
   return out;
 }
@@ -315,7 +337,7 @@ async function writePatches(db, patches, { write }) {
   let count = 0;
   for (const [collection, docId, fields] of patches) {
     for (const [path, value] of Object.entries(fields)) {
-      const filter = { _id: docId, [path]: { $exists: false } };
+      const filter = { _id: docId, $or: [{ [path]: { $exists: false } }, { [path]: { $size: 0 } }] };
       if (write) {
         count += (await db.collection(collection).updateOne(filter, { $set: { [path]: value } })).modifiedCount;
       } else if (await db.collection(collection).countDocuments(filter)) {
@@ -335,4 +357,4 @@ async function writeBusinessFields(db, businessId, { write }) {
   return names;
 }
 
-module.exports = { buildPilotDemo, businessFieldSets, reprefix, applyPatches, monthBefore, writePatches, writeBusinessFields, PILOT_COLLECTIONS, SETTINGS_DEFAULTS };
+module.exports = { isUnset, buildPilotDemo, businessFieldSets, reprefix, applyPatches, monthBefore, writePatches, writeBusinessFields, PILOT_COLLECTIONS, SETTINGS_DEFAULTS };

@@ -2,7 +2,7 @@ import type { EventPlan, RawLine } from '../engine/event-plan.types'
 import { formatQty } from '../engine/rounding'
 import { cheapestSupplier } from '../engine/supplier-choice'
 import type { SupplierMove } from '@models/menu-event.model'
-import type { Product } from '@models/product.model'
+import type { Product, ProductSource } from '@models/product.model'
 import type { Supplier } from '@models/supplier.model'
 
 /** Plan 435 — one order per supplier, built from the engine plan. Plan 437 (print) and 444 (partial badge) read it too. */
@@ -60,25 +60,38 @@ function makeCard(supplierId: string | null, name: string, phone: string | null,
 }
 
 /**
+ * Plan 881: the pack a supplier sells in: the purchase unit that lists the supplier and is measured in the base unit,
+ * else the legacy fields of the source (data migration 0013 has not reached yet).
+ */
+function packOf(product: Product, source: ProductSource): { size: number; unit: string; price?: number } | null {
+  const option = (product.purchaseOptions ?? []).find(
+    (o) => o.supplierIds?.includes(source.supplierId) && o.uom === product.baseUnit && o.conversionRate > 0
+  )
+  if (option) return { size: option.conversionRate, unit: option.unitSymbol, price: option.priceOverride }
+  const size = source.packSize
+  if (typeof size !== 'number' || !(size > 0)) return null
+  return { size, unit: source.packUnit ?? '', price: source.packPrice }
+}
+
+/**
  * Plan 819: a line inside a supplier's card is priced at that supplier's own price (never the average the event
  * cost uses). A line whose product has no positive price at its card's supplier keeps the engine's cost.
  */
 export function priceAtSupplier(line: RawLine, productsById: Map<string, Product>): RawLine {
   if (!line.supplierId || !line.productId) return line
-  const source = (productsById.get(line.productId)?.sources ?? []).find(
-    (s) => s.supplierId === line.supplierId && s.price > 0
-  )
-  if (!source) return line
+  const product = productsById.get(line.productId)
+  const source = (product?.sources ?? []).find((s) => s.supplierId === line.supplierId && s.price > 0)
+  if (!product || !source) return line
   const names = {
     ...(source.sku ? { sku: source.sku } : {}),
     ...(source.supplierProductName ? { supplierProductName: source.supplierProductName } : {})
   }
-  const size = source.packSize
-  if (typeof size === 'number' && size > 0) {
+  const found = packOf(product, source)
+  if (found) {
     // Plan 843: whole packs at this supplier; float noise is dropped before rounding up.
+    const { size, unit, price } = found
     const count = Math.max(1, Math.ceil(Math.round((line.buyQty / size) * 1e6) / 1e6))
-    const unit = source.packUnit ?? ''
-    const lineCost = source.packPrice && source.packPrice > 0 ? count * source.packPrice : count * size * source.price
+    const lineCost = price && price > 0 ? count * price : count * size * source.price
     return { ...line, ...names, lineCost, pack: { count, size, unit }, purchase: { unit, count } }
   }
   return { ...line, ...names, lineCost: line.buyQty * source.price }
@@ -229,8 +242,8 @@ export function describeOrderLine(line: RawLine, t: Translate): OrderLineView {
   const buy = formatQty(line.buyQty, line.unit)
   let purchase = ''
   if (line.pack) {
-    // The supplier's own pack name is free text: shown as typed, never looked up.
-    purchase = `${line.pack.count} ${line.pack.unit || t('pack_default')}`
+    // A unit key is translated; a pack name the supplier typed has no entry and shows as typed.
+    purchase = `${line.pack.count} ${line.pack.unit ? unitLabel(line.pack.unit, t) : t('pack_default')}`
   } else if (line.purchase) {
     const p = formatQty(line.purchase.count, line.purchase.unit)
     purchase = `${p.qty} ${unitLabel(p.unit, t)}`
