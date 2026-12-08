@@ -57,6 +57,11 @@ describe('RestaurantMenuPage (plan 725)', () => {
   }
 
   const costOf = (d: MenuDish): MenuDishCost => {
+    if (d._id.startsWith('gone')) return { state: 'missing', costPerPortion: null, missing: [] }
+    if (d.costSource === 'components') {
+      const sum = (d.components ?? []).reduce((total, c) => total + c.amount, 0)
+      return { state: 'costed', costPerPortion: sum, missing: [] }
+    }
     if (d.costSource === 'units') return { state: 'units', costPerPortion: null, missing: [] }
     if (d.costSource === 'recipe') {
       return { state: 'partial', costPerPortion: 4, missing: [{ kind: 'unpriced', name: 'x', recipeIds: [] }] }
@@ -165,6 +170,22 @@ describe('RestaurantMenuPage (plan 725)', () => {
     expect(row.querySelector('[data-testid="menu-dish-net"]')?.textContent?.trim()).toBe('₪100.00')
     expect(row.querySelector('[data-testid="menu-dish-cost"]')?.textContent).toContain('10')
     expect(row.querySelector('[data-testid="menu-dish-left"]')?.textContent).toContain('90')
+  })
+
+  it('plan 883: a components dish shows its summed cost; a gone old recipe or product says which', async () => {
+    const components = [
+      { kind: 'recipe' as const, id: 'r', amount: 7, unit: 'unit' },
+      { kind: 'product' as const, id: 'p', amount: 6, unit: 'kg' }
+    ]
+    await setup([
+      dish('1', { name: 'א', costSource: 'components', typedCost: undefined, components }),
+      dish('gone-recipe', { name: 'ב', costSource: 'recipe', recipeId: 'r' }),
+      dish('gone-product', { name: 'ג', costSource: 'product', productId: 'p' })
+    ])
+    const cost = (i: number) => rows()[i].querySelector('[data-testid="menu-dish-cost"]')?.textContent?.trim()
+    expect(cost(0)).toContain('₪13.00')
+    expect(cost(1)).toBe('menu_dish_recipe_gone')
+    expect(cost(2)).toBe('menu_dish_product_gone')
   })
 
   it('a partial dish shows the badge and «לא מלא»; a units dish shows «ללא עלות»', async () => {

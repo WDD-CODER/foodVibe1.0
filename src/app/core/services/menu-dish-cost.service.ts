@@ -7,13 +7,20 @@ import { KitchenStateService } from './kitchen-state.service'
 import { RecipeCostService } from './recipe-cost.service'
 import { isProductUnpriced } from '../utils/product-validation.util'
 import type { MissingItem } from '../engine/event-plan.types'
-import type { MenuDish } from '../models/menu-dish.model'
+import { normalizeUnit } from '@schemas/units/to-base'
+import { dishComponentsOf, type DishComponent, type MenuDish } from '../models/menu-dish.model'
 
 /** What a dish's cost per portion is, and how far it can be trusted. */
 export interface MenuDishCost {
-  /** costed: a full number · partial: a number that is too low · missing: the recipe or product is gone · units: counted only. */
+  /** costed: a full number · partial: a number that is too low · missing: every recipe and product is gone · units: counted only. */
   state: 'costed' | 'partial' | 'missing' | 'units'
   costPerPortion: number | null
+  missing: MissingItem[]
+}
+
+/** One recipe or product of a dish: its cost for the amount, and what keeps it from being final. */
+interface PartCost {
+  cost: number
   missing: MissingItem[]
 }
 
@@ -21,7 +28,7 @@ export interface MenuDishCost {
 const DEFAULT_VAT_RATE_PCT = 18
 
 /**
- * Plan 725: the one cost rule of a standing-menu dish (recipe, bought product, typed cost, units only).
+ * Plan 725: the one cost rule of a standing-menu dish (recipes and bought products, typed cost, units only).
  * The sales page and the later analysis read it, so a number is never computed twice.
  */
 @Injectable({ providedIn: 'root' })
@@ -30,42 +37,70 @@ export class MenuDishCostService {
   private readonly recipeCost_ = inject(RecipeCostService)
   private readonly business_ = inject(BusinessService).business_
 
+  /** Typed and units-only dishes answer for themselves; every other dish is the sum of its recipes and products. */
   costOf(dish: MenuDish): MenuDishCost {
-    switch (dish.costSource) {
-      case 'recipe': {
-        const recipe = this.kitchen_.recipesById_().get(dish.recipeId ?? '')
-        if (!recipe) return { state: 'missing', costPerPortion: null, missing: [] }
-        const status = this.recipeCost_.computeRecipeCostStatus(recipe)
-        return {
-          state: status.partial ? 'partial' : 'costed',
-          costPerPortion: this.recipeCost_.getRecipeCostPerUnit(recipe),
-          missing: status.missing
-        }
+    if (dish.costSource === 'typed') return { state: 'costed', costPerPortion: dish.typedCost ?? 0, missing: [] }
+    if (dish.costSource === 'units') return { state: 'units', costPerPortion: null, missing: [] }
+    let total = 0
+    let found = 0
+    const missing: MissingItem[] = []
+    const add = (item: MissingItem): void => {
+      if (!missing.some((m) => m.kind === item.kind && m.productId === item.productId && m.unit === item.unit)) {
+        missing.push(item)
       }
-      case 'product': {
-        const product = this.kitchen_.productsById_().get(dish.productId ?? '')
-        if (!product) return { state: 'missing', costPerPortion: null, missing: [] }
-        const cost = this.recipeCost_.getCostForIngredient({
-          _id: dish._id,
-          type: 'product',
-          referenceId: dish.productId,
-          amount: dish.productAmount ?? 0,
-          unit: dish.productUnit ?? ''
-        })
-        const unpriced = isProductUnpriced(product)
-        return {
-          state: unpriced ? 'partial' : 'costed',
-          costPerPortion: cost,
-          missing: unpriced
-            ? [{ kind: 'unpriced', productId: product._id, name: product.nameHebrew, recipeIds: [] }]
-            : []
-        }
-      }
-      case 'typed':
-        return { state: 'costed', costPerPortion: dish.typedCost ?? 0, missing: [] }
-      default:
-        return { state: 'units', costPerPortion: null, missing: [] }
     }
+    for (const part of dishComponentsOf(dish)) {
+      const result = part.kind === 'recipe' ? this.recipePart_(part) : this.productPart_(dish._id, part)
+      if (!result) {
+        add({ kind: 'deleted', productId: part.id, name: part.id, recipeIds: [] })
+        continue
+      }
+      found++
+      total += result.cost
+      result.missing.forEach(add)
+    }
+    if (!found) return { state: 'missing', costPerPortion: null, missing: [] }
+    return { state: missing.length ? 'partial' : 'costed', costPerPortion: total, missing }
+  }
+
+  /** Amount × cost per yield unit; another unit goes through the recipe's conversion. null = the recipe is gone. */
+  private recipePart_(part: DishComponent): PartCost | null {
+    const recipe = this.kitchen_.recipesById_().get(part.id)
+    if (!recipe) return null
+    const missing = [...this.recipeCost_.computeRecipeCostStatus(recipe).missing]
+    if (!part.unit || normalizeUnit(part.unit) === normalizeUnit(recipe.yieldUnit || 'unit')) {
+      return { cost: part.amount * this.recipeCost_.getRecipeCostPerUnit(recipe), missing }
+    }
+    const row = { referenceId: recipe._id, type: 'recipe', unit: part.unit }
+    const unknownUnit = this.recipeCost_
+      .findMissing([row], '')
+      .find((m) => m.kind === 'unit' && m.productId === recipe._id)
+    if (unknownUnit) missing.push({ ...unknownUnit, recipeIds: [recipe._id] })
+    const cost = this.recipeCost_.getCostForIngredient({
+      _id: recipe._id,
+      type: 'recipe',
+      referenceId: recipe._id,
+      amount: part.amount,
+      unit: part.unit
+    })
+    return { cost, missing }
+  }
+
+  /** The bought product's price for the amount. null = the product is gone. */
+  private productPart_(dishId: string, part: DishComponent): PartCost | null {
+    const product = this.kitchen_.productsById_().get(part.id)
+    if (!product) return null
+    const cost = this.recipeCost_.getCostForIngredient({
+      _id: dishId,
+      type: 'product',
+      referenceId: part.id,
+      amount: part.amount,
+      unit: part.unit
+    })
+    const missing: MissingItem[] = isProductUnpriced(product)
+      ? [{ kind: 'unpriced', productId: product._id, name: product.nameHebrew, recipeIds: [] }]
+      : []
+    return { cost, missing }
   }
 
   /** The price without VAT by the business's one rate and dealer type; null without a price. */

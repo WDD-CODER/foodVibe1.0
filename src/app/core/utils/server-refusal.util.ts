@@ -31,7 +31,14 @@ export const PATH_LABEL_KEYS: Readonly<Record<string, string>> = {
   minOrderMov: 'min_order',
   ownedQuantity: 'owned_quantity',
   notes: 'notes',
-  environmentType: 'environment_type'
+  environmentType: 'environment_type',
+  priceWithVat: 'menu_dish_price_with_vat',
+  recipeId: 'menu_dish_pick_recipe',
+  productId: 'menu_dish_pick_product',
+  productAmount: 'menu_dish_product_amount',
+  productUnit: 'unit',
+  typedCost: 'menu_dish_typed_cost',
+  components: 'menu_dish_components'
 }
 
 function firstSegment(path: string): string {

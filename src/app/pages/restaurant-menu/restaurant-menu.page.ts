@@ -9,7 +9,7 @@ import { BusinessService } from '@services/business.service'
 import { TranslationService } from '@services/translation.service'
 import { ConfirmModalService } from '@services/confirm-modal.service'
 import { UserMsgService } from '@services/user-msg.service'
-import type { MenuDish } from '@models/menu-dish.model'
+import { dishComponentsOf, type MenuDish } from '@models/menu-dish.model'
 import { normalizeHebrew } from 'src/app/core/utils/recipe-match.util'
 import { formatMoney, formatPct1, roundMoney } from 'src/app/core/engine/rounding'
 import { useResponsivePanelState } from 'src/app/core/utils/panel-preference.util'
@@ -227,6 +227,13 @@ export class RestaurantMenuPage {
 
   protected async restore(dish: MenuDish): Promise<void> {
     await this.setActive(dish, true)
+  }
+
+  /** The words of a dish whose recipes and products are all gone: by their kind, or «נמחק» for a mix. */
+  protected goneKey(dish: MenuDish): string {
+    const kinds = new Set(dishComponentsOf(dish).map((c) => c.kind))
+    if (kinds.size !== 1) return 'menu_dish_component_gone'
+    return kinds.has('recipe') ? 'menu_dish_recipe_gone' : 'menu_dish_product_gone'
   }
 
   /** Plan 759: the hint of a dish's net price: its VAT amount; '' (no hint) for a dish without a price. */

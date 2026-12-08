@@ -300,6 +300,25 @@ describe('ProductImportComponent', () => {
         expect(text).toContain('₪9.00')
       })
 
+      it('plan 883: a recipe inside a dish of several sources still gets a suggestion', async () => {
+        await setup(of({ rows: [row('עגבנייה', 6.2)], truncated: false }))
+        recipes = [USER_RECIPE]
+        menuDishes = [
+          {
+            _id: 'm2',
+            name: 'פלטה בתפריט',
+            costSource: 'components',
+            components: [
+              { kind: 'product', id: 'x', amount: 1, unit: 'kg' },
+              { kind: 'recipe', id: 'r1', amount: 2, unit: 'unit' }
+            ],
+            active: true
+          } as MenuDish
+        ]
+        await save()
+        expect(byId('price-impact-suggestion')?.textContent).toContain('פלטה בתפריט')
+      })
+
       it('a preparation gets none', async () => {
         await setup(of({ rows: [row('עגבנייה', 6.2)], truncated: false }))
         recipes = [PREP]

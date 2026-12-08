@@ -86,7 +86,7 @@ describe('seed-qa-business', () => {
     // Plan 876: the pilot demo set, the unset business fields, and nothing else changed
     assert.equal(await count('invoices'), 7)
     assert.equal(await count('monthPlans'), 2)
-    assert.equal(await count('menuDishes'), 6)
+    assert.equal(await count('menuDishes'), 7)
     assert.equal(await count('purchaseOrders'), 3)
     assert.equal(await count('equipment'), 4)
     assert.equal(await db.collection('invoices').countDocuments({ _id: /^qa_pilot_/ }), 7)

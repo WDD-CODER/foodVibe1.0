@@ -78,7 +78,7 @@ describe('pilot demo data', () => {
     assert.ok(data.equipment.every(e => !e.scalingRule || e.scalingRule.minQuantity === 0))
     assert.ok(data.invoices.some(i => i.lines.some(l => l.result === 'unit_mismatch')))
     assert.deepEqual(data.monthPlans.map(m => [m.month, m.status]), [['2026-11', 'open'], ['2026-10', 'closed']])
-    assert.deepEqual(data.menuDishes.map(d => d.costSource), ['recipe', 'recipe', 'recipe', 'product', 'typed', 'units'])
+    assert.deepEqual(data.menuDishes.map(d => d.costSource), ['recipe', 'recipe', 'recipe', 'product', 'typed', 'units', 'components'])
     assert.ok(data.dishSalesMonths[0].rows.some(r => r.returned === 2 && r.returnReasons.length === 1))
     assert.deepEqual(data.priceHistory.map(p => p.source), ['manual', 'invoice', 'import'])
     assert.deepEqual(data.purchaseOrders.map(o => o.status), ['sent', 'draft', 'partially_received'])
