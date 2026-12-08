@@ -197,12 +197,12 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`. Print one lin
 
 **B. Product form UI**
 - [x] 881-3: Remove the separate supplier pack from the price list of a product — strip pack UI, state, validator and helpers; adapt specs — src/app/pages/inventory/components/product-form/supplier-prices/**, src/app/pages/inventory/components/product-form/product-form.component.ts, src/app/pages/inventory/components/product-form/product-form.component.html
-- [ ] 881-4: Add a «suppliers and barcode» chip to each purchase unit that opens its inputs, with errors next to the field — chip active green-teal, compact inputs, `.c-field-error`, pending units open as rows needing an amount — src/app/pages/inventory/components/product-form/product-form.component.*, src/styles.scss, public/assets/data/dictionary.json
+- [x] 881-4: Add a «suppliers and barcode» chip to each purchase unit that opens its inputs, with errors next to the field — chip active green-teal, compact inputs, `.c-field-error`, pending units open as rows needing an amount — src/app/pages/inventory/components/product-form/product-form.component.*, src/styles.scss, public/assets/data/dictionary.json
 
 **C. Import with a unit mismatch**
 - [x] 881-5: Offer a new purchase unit when an imported unit does not fit the product — row choice and optional amount in the preview — src/app/pages/inventory/components/product-import/product-import.component.*, src/app/pages/inventory/components/product-import/invoice-import.util.ts, src/app/core/services/product-import.service.ts
 - [x] 881-6: Save a mismatched line as a waiting purchase unit, or as a complete one when the amount is typed — server apply, new line result `unit_pending` — server/routes/product-import.js, server/test/product-import-units.test.js, shared/schemas/entities/invoice.schema.ts
-- [ ] 881-7: Show the waiting purchase units on the import page so they can be finished — `app-pending-units-panel` and `pending-units.util.ts` — src/app/pages/inventory/components/product-import/pending-units-panel/**, src/app/pages/inventory/components/product-import/pending-units.util.ts
+- [x] 881-7: Show the waiting purchase units on the import page so they can be finished — `app-pending-units-panel` and `pending-units.util.ts` — src/app/pages/inventory/components/product-import/pending-units-panel/**, src/app/pages/inventory/components/product-import/pending-units.util.ts
 
 **D. Supplier choice on the invoice import**
 - [x] 881-8: Compare each imported price with the chosen supplier or with the product's average — difference text and label — src/app/pages/inventory/components/product-import/product-import.component.*
@@ -212,7 +212,7 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`. Print one lin
 **E. Invoice reader fixes**
 - [x] 881-11: Read a credit note as a credit and keep negative numbers — prompt, cleaning, header `isCreditNote/total/vatAmount` — server/utils/invoice-read.js, server/routes/ai/invoices.js, server/test/ai-invoice-read.test.js
 - [x] 881-12: Offer to add the printed supplier when it is not in the list — name and tax id from the header — src/app/pages/inventory/components/product-import/invoice-header-strip/**, src/app/pages/inventory/components/product-import/product-import.component.*, server/test/product-import-invoice.test.js
-- [ ] 881-13: Show the quantities, total and VAT the reader found on the review screen and no price change for a credit note — src/app/pages/inventory/components/product-import/**, src/app/pages/inventory/components/invoices-list/**
+- [x] 881-13: Show the quantities, total and VAT the reader found on the review screen and no price change for a credit note — src/app/pages/inventory/components/product-import/**, src/app/pages/inventory/components/invoices-list/**
 
 **F. Demo data and checks**
 - [x] 881-14: Add demo data for the new states — a product with a supplier-and-barcode purchase unit, an invoice line waiting to be completed, a credit-note invoice — server/scripts/lib/demo-pilot-data.js, server/test/seed-pilot-demo.test.js, server/test/seed-qa-business.test.js
@@ -251,6 +251,8 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`. Print one lin
 - 2026-12-08 builder, blocked (881-4, 881-7): `normalizeProduct` in `src/app/core/services/product-data.service.ts` copies only the fields it lists, so `pendingUnits` is dropped on every load. The waiting-units panel and the waiting rows of the product form are built and pass with mocks, but show nothing in the app until that file gets `pendingUnits: legacy.pendingUnits` (outside the scope block).
 - 2026-12-08 builder, 881-13: the review screen is done; the «זיכוי» label in the invoices list is not (`invoices-list/**` is named in the sub-task but is not in the scope block).
 - evidence: `pnpm run build` -> bundle complete; `ng test` on every spec of `builder-tests.mjs` -> 1225 SUCCESS; `pnpm run test:server` -> 3807 passed, 1 failed (an old negative-number expectation in supplier-key.test.js, updated: 12 passed); `kit-checks.mjs` -> ok (6 checks); `scope-check --arch` -> ok INV-1..6.
+- 2026-12-08 builder, resume after ask 881-1 (approved by the Human): `normalizeProduct` keeps `pendingUnits`; the invoices list marks a credit note with «זיכוי». Both blocks above are closed.
+- evidence (resume): `pnpm run build` -> exit 0; `pnpm run lint` -> exit 0 (0 errors); `ng test` with every `src/` spec of `builder-tests.mjs` -> 1279 SUCCESS; `node --test` style-711 / style-712 -> 3 and 4 pass; `pnpm run test:server` -> 23 files, 426 passed.
 - behaviour: a credit note's lines are stored as printed (no sign is added to a positive one); its rows create no product — reverse: drop the `isCreditNote` branch in server/routes/product-import.js.
 - behaviour: closing «ספקים וברקוד» keeps the suppliers and barcode already typed — reverse: clear both when `show_extra_` turns off.
 - behaviour: a new supplier price does not rewrite the price of a purchase unit that lists that supplier — reverse: update `priceOverride` beside the `packPrice` line in the apply route.
