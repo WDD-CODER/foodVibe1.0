@@ -157,7 +157,7 @@ line or file this plan names was removed, renamed or rewritten).
 
 ## Atomic Sub-tasks
 
-- [ ] 874-1: Give the app five screen steps instead of three, in every place that holds them — new names and values, old narrow step removed — src/styles.scss, src/app/core/styles/_breakpoints.scss, src/app/core/utils/breakpoints.ts, src/app/core/utils/breakpoints.spec.ts, scripts/test/breakpoints-no-literals.test.mjs
+- [x] 874-1: Give the app five screen steps instead of three, in every place that holds them — new names and values, old narrow step removed — src/styles.scss, src/app/core/styles/_breakpoints.scss, src/app/core/utils/breakpoints.ts, src/app/core/utils/breakpoints.spec.ts, scripts/test/breakpoints-no-literals.test.mjs
 - [x] 874-2: Recheck every phone and tablet rule so 600–767px screens get the tablet layout correctly — walk all uses of the phone and tablet names — src/app/**/*.scss, src/app/**/*.ts
 - [x] 874-3: Make small phones (360–389px) fit with tighter spacing and no fixed widths that overflow — src/app/**/*.scss, src/styles.scss
 - [x] 874-4: Keep tablet pages in a narrow centred column and cap content width on large screens — shared page container token and shells — src/styles.scss, src/app/**/*.scss
@@ -186,3 +186,4 @@ line or file this plan names was removed, renamed or rewritten).
 - 2026-12-08: `style-715.test.mjs` and `style-717.test.mjs` each fail one test on files this branch does not change (menu-import, loading-list).
 - 2026-12-08 design: one content column cap on `.app-content` (tablet `--page-max-tablet`, large `--page-max-large`); popups capped on tablet by the overlay's room (`--popup-max-tablet`). Below desktop the floor plan stacks and list rows may scroll sideways inside their card; inbox, assistant and simulator panes share the tablet width 2:3; cook view panes stack when two of 18rem do not fit.
 - 2026-12-08: `e2e/ui/874-1.spec.ts` written, not run (it also takes the 600px screenshots).
+- 2026-12-08 (resume, answer 874-1): `src/app/core/breadcrumbs.md` names the five steps; the stylesheet pin of `style-703` and `style-720` moved to `663f129e`; the old step names left `docs/brain/component-families.md` too. `git grep -n "break-phone-narrow-max" -- src` → no output; `node --test` on style-703, style-720 and breakpoints-no-literals → 14 pass, 0 fail.
