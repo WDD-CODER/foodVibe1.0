@@ -457,6 +457,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Plan 863: `StockAreaService` (`src/app/pages/inventory/components/stock-count/stock-area.service.ts`), a thin sibling on `BaseEntityDataService` for `stockAreas` (`areasSorted_`, `saveArea`, `removeArea`).
 - Plan 765: MenuDesignDataService (created by plan 764) overrides `ensureLoaded` so a failed load is remembered
   (`loadFailed_`) and tried again; it adds `duplicateDesign`, `defaultDesign_` and `menuDesignsEnsureLoadedResolver`.
+- Plan 882: `MenuImportDataService` (`menu-import-data.service.ts`) in `src/app/core/services/`, on `BaseEntityDataService` for `menuImports`: a browser copy per business and import written at every change, the server record shortly after (`change`, `flush`), and `loadOpen` takes the newer of the two.
 - When: a new entity type needs a client data service.
 - Known copies: none.
 
@@ -755,7 +756,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - plan 840 adds the request bodies `shared/schemas/support-report.schema.ts` (`supportReportCreateSchema`, `supportReportStatusSchema`, `SUPPORT_MESSAGE_MIN`, `SUPPORT_MESSAGE_MAX`, the `SupportReport` type of the server-only `supportReports`), read by `server/routes/support.js` and `SupportService`.
 - plan 727 adds `month-plan.schema.ts` (`monthPlans`, server-only; `null` = not entered, 0 = a real zero) and the pure month and target rules in `shared/schemas/month/month-rules.ts` (`MONTH_KEY_PATTERN`, `monthKeyOf` in Asia/Jerusalem, `shiftMonth`, `monthLabel`, `MONTH_TARGET_KEYS`, `MONTH_TARGET_DEFAULTS`, `MONTH_TARGET_BANDS`); `src/app/core/utils/month-key.util.ts` is a thin wrapper over them, so there is one month rule. The chip flag `TabChip.money` (tab-chips) hides a chip from a role that cannot `editMoney`.
   `SCHEMA_BY_COLLECTION` in `shared/schemas/entities/index.ts`; `shared/schemas/entities/menu-design.schema.ts`
-  (plan 764) follows the same shape.
+  (plan 764) follows the same shape, and so does `menu-import.schema.ts` (plan 882, `menuImports`: the rows and drafts of one menu import).
 - Plans 766 and 775: `menuDesignRefineRequestSchema`, `menuDesignFromImageRequestSchema`, `menuDesignFromWordsRequestSchema` in `shared/schemas/ai-menu-design.schema.ts` — the requests of the menu designer's AI routes (nothing of them is stored).
 - `assistantRunSchema` in `shared/schemas/entities/assistant-run.schema.ts` (plan 752, family assistant-runs): one run of the front-desk assistant.
 - When: a new stored collection needs a shape.
@@ -1128,7 +1129,8 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 
 - Status: stable — plan 841
 - Use: `src/app/pages/recipe-book/components/menu-import/` — the page `/recipe-book/import` (menu photo or pasted text → list of dishes → draft recipes one at a time through `GeminiService.generateRecipe` → approve through `KitchenStateService.saveRecipe`, saved not approved); `menu-import.util.ts` holds `cleanDishNames`, `findExistingRecipe` and `draftToRecipe` (links ingredients with `findIngredientMatch`, counts gaps with `isUnitRecognised`); the server side is `server/routes/ai/menu-import.js` (`POST /api/v1/ai/menu-import/dishes`, feature `menu_import_dishes`) with `shared/schemas/ai-menu-import.schema.ts`.
-- Pieces: MenuImportComponent, draftToRecipe, cleanDishNames, GeminiService.readMenuDishes.
+- Plan 882: each row offers the three closest recipes and dishes (`closestRecipeMatches`, a wrapper over `scoreDishName`); the import is kept until done (`MenuImportDataService`), the menu picture through `SourceFileService` / `app-source-file-button`, and the recipe builder returns to the same row through `ReturnToService` (`returnUrl`, `row`, `saved`).
+- Pieces: MenuImportComponent, draftToRecipe, cleanDishNames, closestRecipeMatches, MenuImportDataService, GeminiService.readMenuDishes.
 - When: many dishes are turned into draft recipes in one sitting; a single recipe still goes through the AI recipe window.
 - Known copies: none.
 

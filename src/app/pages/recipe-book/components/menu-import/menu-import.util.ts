@@ -3,8 +3,11 @@ import type { Recipe, RecipeStep } from '@models/recipe.model'
 import type { Ingredient } from '@models/ingredient.model'
 import type { AiRecipeDraft } from '@services/ai-recipe-draft.service'
 import { findIngredientMatch } from '@utils/ingredient-match.util'
+import { normalizeHebrew, scoreDishName } from '@utils/recipe-match.util'
 import { isUnitRecognised } from '@schemas/units/to-base'
 import type { MenuImportDish } from '@schemas/ai-menu-import.schema'
+import { NAME_MAX_LENGTH } from '@schemas/base.schema'
+import { MENU_IMPORT_LIMITS } from '@schemas/entities/menu-import.schema'
 
 /** Plan 841: at most this many dishes are drafted in one round (one round + the menu read stays under the AI rate limit). */
 export const MENU_IMPORT_MAX_PER_ROUND = 10
@@ -51,6 +54,61 @@ export function findExistingRecipe(recipes: readonly Pick<Recipe, '_id' | 'nameH
   const target = name.trim()
   if (!target) return false
   return recipes.some((r) => (r.nameHebrew?.trim() ?? '') === target)
+}
+
+/** Plan 882: how many of the user's own recipes and dishes a row offers, and the lowest score worth offering. */
+const MATCHES_MAX = 3
+const MATCH_FLOOR = 0.4
+
+export interface RecipeMatch {
+  recipeId: string
+  name: string
+  /** 0–1; only an identical name is 1. */
+  score: number
+}
+
+/** The closest recipes and dishes by name, best first, one per distinct name. */
+export function closestRecipeMatches(
+  recipes: readonly Pick<Recipe, '_id' | 'nameHebrew'>[],
+  name: string
+): RecipeMatch[] {
+  if (!name.trim()) return []
+  const seen = new Set<string>()
+  return recipes
+    .map((r) => ({ recipeId: r._id, name: r.nameHebrew ?? '', score: scoreDishName(name, r.nameHebrew ?? '') }))
+    .filter((m) => m.score >= MATCH_FLOOR)
+    .sort((a, b) => b.score - a.score)
+    .filter((m) => {
+      const key = normalizeHebrew(m.name)
+      if (seen.has(key)) return false
+      seen.add(key)
+      return true
+    })
+    .slice(0, MATCHES_MAX)
+}
+
+/** The AI draft cut to the stored shape: known fields only, within the schema's limits. */
+export function toStoredDraft(draft: AiRecipeDraft): AiRecipeDraft {
+  const text = (value: unknown, max: number) => String(value ?? '').slice(0, max)
+  const num = (value: unknown) => (Number.isFinite(Number(value)) ? Number(value) : 0)
+  return {
+    nameHebrew: text(draft.nameHebrew, NAME_MAX_LENGTH),
+    recipe_type: draft.recipe_type === 'dish' ? 'dish' : 'preparation',
+    yield_amount: num(draft.yield_amount),
+    yield_unit: text(draft.yield_unit, MENU_IMPORT_LIMITS.unit),
+    ingredients: (draft.ingredients ?? []).slice(0, MENU_IMPORT_LIMITS.ingredients).map((i) => ({
+      name: text(i.name, NAME_MAX_LENGTH),
+      amount: num(i.amount),
+      unit: text(i.unit, MENU_IMPORT_LIMITS.unit)
+    })),
+    steps: (draft.steps ?? []).slice(0, MENU_IMPORT_LIMITS.steps).map((s) => text(s, MENU_IMPORT_LIMITS.step)),
+    ...(draft.equipment && {
+      equipment: draft.equipment.slice(0, MENU_IMPORT_LIMITS.equipment).map((e) => ({
+        name: text(e.name, NAME_MAX_LENGTH),
+        quantity: num(e.quantity)
+      }))
+    })
+  }
 }
 
 /**

@@ -35,6 +35,7 @@ import { UserMsgService } from '@services/user-msg.service'
 import { UnitRegistryService } from '@services/unit-registry.service'
 import { VersionHistoryService, type VersionEntityType } from '@services/version-history.service'
 import { ReturnToService } from '@services/return-to.service'
+import { MENU_IMPORT_SAVED_NOTE } from '@models/menu-import.model'
 import { Recipe } from '@models/recipe.model'
 import { MasterPushService, ScopeEntity } from '@services/master-push.service'
 import { RecipeDataService } from '@services/recipe-data.service'
@@ -782,6 +783,7 @@ export class RecipeBuilderPage implements OnInit, OnDestroy {
     try {
       const saved = await this.state_.saveRecipe(recipe)
       if (saved?._id) this.aiFlow_.confirmAiShot(saved._id)
+      this.noteSavedForReturn_(saved?._id)
       if (scope === 'everyone' && saved) this.masterPush_.pushToMaster(saved)
       this.saving.setSaving(false)
       this.isSubmitted = true
@@ -1054,8 +1056,9 @@ export class RecipeBuilderPage implements OnInit, OnDestroy {
       const fromMenu = this.fromMenu_()
       if (fromMenu) await this.linkSavedToMenu_(fromMenu, saved)
       this.resetToNewForm_()
-      this.router_.navigate(this.backRoute_())
+      this.goBack_(saved._id)
     } else {
+      this.noteSavedForReturn_(saved._id)
       // If a type-change caused a new _id to be assigned, update recipeId_ so the
       // duplicate-name validator does not flag the same recipe as a conflict.
       if (saved._id && saved._id !== this.recipeId_()) {
@@ -1093,7 +1096,29 @@ export class RecipeBuilderPage implements OnInit, OnDestroy {
   }
 
   navigateBackFromHistory(): void {
-    this.router_.navigate(this.backRoute_())
+    this.goBack_()
+  }
+
+  /**
+   * Plan 882: back and save return to the page that sent the person here (a safe `returnUrl`), with its `row` and,
+   * after a save, `saved=<id>`. Without one the builder goes where it always went.
+   */
+  private goBack_(savedId?: string): void {
+    const q = this.route_.snapshot.queryParams
+    if (!this.returnTo_.safeUrl(q['returnUrl'])) {
+      void this.router_.navigate(this.backRoute_())
+      return
+    }
+    const row = q['row'] as string | undefined
+    void this.returnTo_.goBack(this.route_, this.backRoute_().join('/'), {
+      queryParams: { ...(row && { row }), ...(savedId && { saved: savedId }) }
+    })
+  }
+
+  /** Plan 882: a save that does not navigate by itself (the leave question, the stamp) is noted for the row. */
+  private noteSavedForReturn_(savedId: string | undefined): void {
+    const row = this.route_.snapshot.queryParams['row'] as string | undefined
+    if (row && savedId) this.returnTo_.keepDraft(MENU_IMPORT_SAVED_NOTE + row, savedId)
   }
 
   /** Plan 614: a dish opened from a menu section starts on the matching course (dish type), when one fits. */
