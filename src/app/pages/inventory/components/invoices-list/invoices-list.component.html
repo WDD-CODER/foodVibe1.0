@@ -67,7 +67,14 @@
       } @else {
         @for (item of invoices_(); track item._id) {
           <div class="invoices-list__row c-list-row" data-testid="invoice-row">
-            <div class="c-list-body-cell" role="cell">{{ item.supplierName }}</div>
+            <div class="c-list-body-cell" role="cell">
+              {{ item.supplierName }}
+              @if (item.isCreditNote) {
+                <span class="c-chip c-chip--sm c-chip--amber" data-testid="invoice-credit">
+                  {{ 'invoice_credit_note' | translatePipe }}
+                </span>
+              }
+            </div>
             <app-column-carousel-cell>
               <div
                 class="col-date c-list-body-cell cell-nowrap"

@@ -75,6 +75,14 @@ describe('ProductDataService', () => {
     expect(fresh.allProducts_()[0].sourceFileId).toBe('f1')
   }))
 
+  it('keeps pendingUnits on a loaded product, so a waiting purchase unit can be finished (plan 881)', fakeAsync(() => {
+    const pendingUnits = [{ unitSymbol: 'crate', price: 54, at: 1 }]
+    storageSpy.query.and.returnValue(Promise.resolve([{ ...mockProducts[0], pendingUnits }]))
+    const fresh = TestBed.runInInjectionContext(() => new ProductDataService())
+    tick()
+    expect(fresh.allProducts_()[0].pendingUnits).toEqual(pendingUnits)
+  }))
+
   describe('Computed Signals', () => {
     it('should compute allTopCategories_ correctly without duplicates', () => {
       expect(service.allTopCategories_()).toEqual(['Veg'])
