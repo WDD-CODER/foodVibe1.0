@@ -213,7 +213,7 @@
               </div>
             }
             @if (row.state === 'idle' && row.linkedRecipeId && linkedText_(row); as linked) {
-              <p class="menu-import__linked" data-testid="menu-import-linked">{{ linked }}</p>
+              <p class="menu-import__desc" data-testid="menu-import-linked">{{ linked }}</p>
             }
 
             @if (row.state === 'ready' && row.open && row.conversion; as conv) {

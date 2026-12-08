@@ -107,6 +107,7 @@ append the path to the scope block above and retry.
 - Leave and return — family: page-entry-loading — rung: 1 — why: `ReturnToService.leaveFor` / `goBack` / `safeUrl` used as is.
 - Menu file — family: file-store — rung: 1 — why: plan 885's `SourceFileService.upload` (purpose `menu`), `linkSourceFile` and `app-source-file-button` used as is; no storage or viewer of its own.
 - Chip — family: chip — rung: 1 — why: `.c-chip--teal` already exists; no new `.c-*` class.
+- `.menu-import__matches`, `.menu-import__match` (new, in the page's own styles) — family: menu-import — rung: 3 — why: the page's own layout of the short radio list under a dish name; tokens only, the radios stay the house radios.
 
 ## Adopt Check
 - none — why: no package is added.
@@ -183,3 +184,4 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`. Print one lin
 - docs/brain/inventory.md: node scripts/inventory.mjs -> exit 0, no change.
 - targeted ng test (menu-import specs, data service, recipe builder) -> green; 11 related server test files -> 213 passed.
 - pnpm run test:ci -> first run 1 failed of 5017 (name not captured), rerun -> TOTAL: 5017 SUCCESS.
+- 2026-12-08 (builder): after the commit test:ci failed once in supplier-picker.component.spec.ts:263 (a popover position test, not touched here); see the rerun in the result.
