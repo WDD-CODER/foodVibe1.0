@@ -1130,6 +1130,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Status: stable — plan 841
 - Use: `src/app/pages/recipe-book/components/menu-import/` — the page `/recipe-book/import` (menu photo or pasted text → list of dishes → draft recipes one at a time through `GeminiService.generateRecipe` → approve through `KitchenStateService.saveRecipe`, saved not approved); `menu-import.util.ts` holds `cleanDishNames`, `findExistingRecipe` and `draftToRecipe` (links ingredients with `findIngredientMatch`, counts gaps with `isUnitRecognised`); the server side is `server/routes/ai/menu-import.js` (`POST /api/v1/ai/menu-import/dishes`, feature `menu_import_dishes`) with `shared/schemas/ai-menu-import.schema.ts`.
 - Plan 882: each row offers the three closest recipes and dishes (`closestRecipeMatches`, a wrapper over `scoreDishName`); the import is kept until done (`MenuImportDataService`), the menu picture through `SourceFileService` / `app-source-file-button`, and the recipe builder returns to the same row through `ReturnToService` (`returnUrl`, `row`, `saved`).
+- Plan 882: `.menu-import__matches`, `.menu-import__match` (page-local) lay out the short radio list of matches under a dish name.
 - Pieces: MenuImportComponent, draftToRecipe, cleanDishNames, closestRecipeMatches, MenuImportDataService, GeminiService.readMenuDishes.
 - When: many dishes are turned into draft recipes in one sitting; a single recipe still goes through the AI recipe window.
 - Known copies: none.
