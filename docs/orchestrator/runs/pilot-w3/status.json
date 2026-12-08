@@ -826,20 +826,9 @@
       "title": "Reorder from the shelf: a supplier order suggested from par levels and the last stock count",
       "branch": "feat/860-recurring-supplier-orders-from",
       "state": "parked",
-      "round": 1,
+      "round": 0,
       "tier": "build",
-      "models": {
-        "builder": {
-          "model": "sonnet",
-          "tier": "build",
-          "at": "2026-12-07T04:38:33.415Z"
-        },
-        "builder fix": {
-          "model": "sonnet",
-          "tier": "build",
-          "at": "2026-12-07T05:20:50.477Z"
-        }
-      },
+      "models": {},
       "humanItems": [
         "As the owner of a business with par levels (plan 858) and one finished stock count where one product is below its par: open «הזמנה לפי המלאי» from the inventory chips. That product's supplier card lists it with the numbers «רמה», «במלאי», «בהזמנה», «להזמין», and «להזמין» equals par minus stock.",
         "On that card press «שליחה ב-WhatsApp» (the chat opens in another tab), then come back and reload the screen: the supplier's card is gone or the line is gone, and the screen shows «בהזמנה» with the quantity you sent for that product.",
@@ -898,55 +887,106 @@
           "at": "2026-12-07T05:43:24.908Z",
           "state": "parked",
           "round": 1
+        },
+        {
+          "at": "2026-12-08T04:44:25.944Z",
+          "state": "parked",
+          "round": 1
+        },
+        {
+          "at": "2026-12-08T04:44:33.375Z",
+          "state": "parked",
+          "round": 0
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "860",
+          "title": "Reorder from the shelf: a supplier order suggested from par levels and the last stock count",
+          "branch": "feat/860-recurring-supplier-orders-from",
+          "state": "parked",
+          "round": 1,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-07T04:38:33.415Z"
+            },
+            "builder fix": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-07T05:20:50.477Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 6.2,
+          "sha": "1ba344f229f99bb685712109bc0512a6bc0dc9b1",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 2531.4,
+              "tokens": {
+                "input": 8547644,
+                "output": 58591
+              },
+              "exit": 0
+            },
+            {
+              "stage": "builder fix",
+              "model": "sonnet",
+              "seconds": 1354.1,
+              "tokens": {
+                "input": 146581,
+                "output": 1656
+              },
+              "exit": 1,
+              "error": "claude idle for 15 min (no file changed in its folder)"
+            }
+          ],
+          "uiCards": [
+            {
+              "card": "`e2e/ui/860-1.spec.ts`: signed in as the QA account, with the exact request `/api/v1/stock/on-hand` answered with an empty list, open `/inventory/reorder` → the",
+              "status": "unchecked",
+              "via": "none",
+              "page": "",
+              "screenshots": [],
+              "round": 0
+            }
+          ],
+          "roundCauses": [
+            "round 1: Done-when item left undone: [auto] `pnpm run test:server` exits 0, including `server/test/purchase-orders.test.js` with these added cases passing by name: \"a stock order with no events is saved\", \"an event order with no events i"
+          ],
+          "reason": "builder stopped: claude idle for 15 min (no file changed in its folder) — the work is kept on park/pilot-w3-860",
+          "park": {
+            "at": "2026-12-07T05:45:58.429Z",
+            "reason": "builder stopped: claude idle for 15 min (no file changed in its folder) — the work is kept on park/pilot-w3-860"
+          },
+          "parkBranch": "park/pilot-w3-860"
+        },
+        {
+          "nnn": "860",
+          "title": "Reorder from the shelf: a supplier order suggested from par levels and the last stock count",
+          "branch": "feat/860-recurring-supplier-orders-from",
+          "state": "parked",
+          "round": 1,
+          "tier": "build",
+          "models": {},
+          "tiers": [
+            "build"
+          ],
+          "reason": "worktree: merging origin/orch/pilot-w3 into feat/860-recurring-supplier-orders-from conflicts: public/assets/data/dictionary.json, src/app/app.routes.ts, src/app/core/components/tab-chips/tab-chips.component.spec.ts, src/app/core/components/tab-chips/tab-chips.component.ts, src/app/pages/breadcrumbs.md",
+          "freeDiskGb": 1.8
         }
       ],
       "tiers": [
         "build"
       ],
-      "freeDiskGb": 6.2,
-      "sha": "1ba344f229f99bb685712109bc0512a6bc0dc9b1",
-      "calls": [
-        {
-          "stage": "builder",
-          "model": "sonnet",
-          "seconds": 2531.4,
-          "tokens": {
-            "input": 8547644,
-            "output": 58591
-          },
-          "exit": 0
-        },
-        {
-          "stage": "builder fix",
-          "model": "sonnet",
-          "seconds": 1354.1,
-          "tokens": {
-            "input": 146581,
-            "output": 1656
-          },
-          "exit": 1,
-          "error": "claude idle for 15 min (no file changed in its folder)"
-        }
-      ],
-      "uiCards": [
-        {
-          "card": "`e2e/ui/860-1.spec.ts`: signed in as the QA account, with the exact request `/api/v1/stock/on-hand` answered with an empty list, open `/inventory/reorder` → the",
-          "status": "unchecked",
-          "via": "none",
-          "page": "",
-          "screenshots": [],
-          "round": 0
-        }
-      ],
-      "roundCauses": [
-        "round 1: Done-when item left undone: [auto] `pnpm run test:server` exits 0, including `server/test/purchase-orders.test.js` with these added cases passing by name: \"a stock order with no events is saved\", \"an event order with no events i"
-      ],
-      "reason": "builder stopped: claude idle for 15 min (no file changed in its folder) — the work is kept on park/pilot-w3-860",
-      "park": {
-        "at": "2026-12-07T05:45:58.429Z",
-        "reason": "builder stopped: claude idle for 15 min (no file changed in its folder) — the work is kept on park/pilot-w3-860"
-      },
-      "parkBranch": "park/pilot-w3-860"
+      "reason": "worktree: merging origin/orch/pilot-w3 into feat/860-recurring-supplier-orders-from conflicts: public/assets/data/dictionary.json, src/app/app.routes.ts, src/app/core/components/tab-chips/tab-chips.component.spec.ts, src/app/core/components/tab-chips/tab-chips.component.ts, src/app/pages/breadcrumbs.md",
+      "freeDiskGb": 1.9
     },
     "861": {
       "nnn": "861",
@@ -1167,28 +1207,18 @@
       "nnn": "863",
       "title": "Stock count by storage area: shelf order, area counts, a count rhythm with a reminder, and the count's value",
       "branch": "feat/863-stock-count-areas-cadence",
-      "state": "parked",
-      "round": 2,
-      "tier": "judgment",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
       "models": {
         "builder": {
           "model": "sonnet",
           "tier": "build",
-          "at": "2026-12-07T04:40:16.227Z"
+          "at": "2026-12-08T04:46:10.820Z"
         },
         "reviewer": {
           "model": "sonnet",
-          "at": "2026-12-07T08:18:08.991Z"
-        },
-        "builder fix": {
-          "model": "sonnet",
-          "tier": "build",
-          "at": "2026-12-07T07:06:27.547Z"
-        },
-        "judgment builder": {
-          "model": "opus",
-          "tier": "judgment",
-          "at": "2026-12-07T08:19:12.724Z"
+          "at": "2026-12-08T06:14:21.656Z"
         }
       },
       "humanItems": [
@@ -1315,81 +1345,204 @@
           "at": "2026-12-07T09:55:13.875Z",
           "state": "parked",
           "round": 2
+        },
+        {
+          "at": "2026-12-08T04:46:10.648Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-08T04:46:10.821Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-08T05:47:12.516Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-08T05:47:12.995Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-08T06:14:10.448Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-08T06:14:21.657Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-08T06:15:30.766Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-08T06:16:56.027Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "863",
+          "title": "Stock count by storage area: shelf order, area counts, a count rhythm with a reminder, and the count's value",
+          "branch": "feat/863-stock-count-areas-cadence",
+          "state": "parked",
+          "round": 2,
+          "tier": "judgment",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-07T04:40:16.227Z"
+            },
+            "reviewer": {
+              "model": "sonnet",
+              "at": "2026-12-07T08:18:08.991Z"
+            },
+            "builder fix": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-07T07:06:27.547Z"
+            },
+            "judgment builder": {
+              "model": "opus",
+              "tier": "judgment",
+              "at": "2026-12-07T08:19:12.724Z"
+            }
+          },
+          "tiers": [
+            "build",
+            "judgment"
+          ],
+          "freeDiskGb": 6.5,
+          "sha": "d2036df48d395892f88e03d9bdb7decb4297b773",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 6884.3,
+              "tokens": {
+                "input": 22473221,
+                "output": 101891
+              },
+              "exit": 0
+            },
+            {
+              "stage": "reviewer",
+              "model": "sonnet",
+              "seconds": 73.1,
+              "tokens": {
+                "input": 1204768,
+                "output": 7969
+              },
+              "exit": 0
+            },
+            {
+              "stage": "builder fix",
+              "model": "sonnet",
+              "seconds": 3064.3,
+              "tokens": {
+                "input": 438761,
+                "output": 2481
+              },
+              "exit": 0
+            },
+            {
+              "stage": "reviewer",
+              "model": "sonnet",
+              "seconds": 53.4,
+              "tokens": {
+                "input": 514709,
+                "output": 5656
+              },
+              "exit": 0
+            },
+            {
+              "stage": "judgment builder",
+              "model": "opus",
+              "seconds": 2672.1,
+              "tokens": {
+                "input": 5245759,
+                "output": 26439
+              },
+              "exit": 0
+            }
+          ],
+          "flakes": [
+            {
+              "command": "pnpm run test:ci",
+              "round": 0,
+              "via": "rerun",
+              "where": "gate",
+              "sha": "99580fbdd3b935c3d0816ca094c113deea846502",
+              "at": "2026-12-07T07:05:00.728Z",
+              "text": "flake: pnpm run test:ci (plan 863, round 0)"
+            }
+          ],
+          "roundCauses": [
+            "round 1: review STOP: major src/app/pages/inventory/components/stock-count/stock-areas-dialog/stock-areas-dialog.component.ts:240 wrong result: changing an area's rhythm back to 'when needed' is not saved; major src/app/pages/inventory/components/stock-count/stock-count.component.ts:855 w",
+            "round 2: review STOP: major src/app/pages/inventory/components/stock-count/stock-areas-dialog/stock-areas-dialog.component.ts:227 error handling: pressing save again after a partly failed save duplicates areas or can never succeed",
+            "round 3: gate: pnpm run test:server"
+          ],
+          "uiCards": [
+            {
+              "card": "`e2e/ui/863-1.spec.ts`: signed in as the QA account, with one storage area created through `/api/v1/data/stockAreas` holding two seeded products, open `/invento",
+              "status": "unchecked",
+              "via": "none",
+              "page": "",
+              "screenshots": [],
+              "round": 2
+            }
+          ],
+          "escalations": [
+            {
+              "step": "round 2",
+              "check": "review"
+            }
+          ],
+          "replan": "no — the builder gave no planChange",
+          "resetToBase": "e9fbbe43565df2d5cca29b961854db1b621d4248",
+          "resetFrom": "c70005893d90b9277deae341292df45dba48c8ec",
+          "reason": "gate: pnpm run test:server (fix rounds used: 2 of 2) — needs the Human — ask 863-1 answered: park (by the advisor)",
+          "park": {
+            "at": "2026-12-07T09:55:01.974Z",
+            "reason": "gate: pnpm run test:server (fix rounds used: 2 of 2) — needs the Human"
+          },
+          "parkBranch": "park/pilot-w3-863"
         }
       ],
       "tiers": [
-        "build",
-        "judgment"
+        "build"
       ],
-      "freeDiskGb": 6.5,
-      "sha": "d2036df48d395892f88e03d9bdb7decb4297b773",
+      "freeDiskGb": 4.3,
+      "sha": "f2fa19b274c23a59cfcf2060300ab4b1dd320b14",
       "calls": [
         {
           "stage": "builder",
           "model": "sonnet",
-          "seconds": 6884.3,
+          "seconds": 3657.9,
           "tokens": {
-            "input": 22473221,
-            "output": 101891
+            "input": 14577683,
+            "output": 100792
           },
           "exit": 0
         },
         {
           "stage": "reviewer",
           "model": "sonnet",
-          "seconds": 73.1,
+          "seconds": 67.2,
           "tokens": {
-            "input": 1204768,
-            "output": 7969
-          },
-          "exit": 0
-        },
-        {
-          "stage": "builder fix",
-          "model": "sonnet",
-          "seconds": 3064.3,
-          "tokens": {
-            "input": 438761,
-            "output": 2481
-          },
-          "exit": 0
-        },
-        {
-          "stage": "reviewer",
-          "model": "sonnet",
-          "seconds": 53.4,
-          "tokens": {
-            "input": 514709,
-            "output": 5656
-          },
-          "exit": 0
-        },
-        {
-          "stage": "judgment builder",
-          "model": "opus",
-          "seconds": 2672.1,
-          "tokens": {
-            "input": 5245759,
-            "output": 26439
+            "input": 934656,
+            "output": 6990
           },
           "exit": 0
         }
-      ],
-      "flakes": [
-        {
-          "command": "pnpm run test:ci",
-          "round": 0,
-          "via": "rerun",
-          "where": "gate",
-          "sha": "99580fbdd3b935c3d0816ca094c113deea846502",
-          "at": "2026-12-07T07:05:00.728Z",
-          "text": "flake: pnpm run test:ci (plan 863, round 0)"
-        }
-      ],
-      "roundCauses": [
-        "round 1: review STOP: major src/app/pages/inventory/components/stock-count/stock-areas-dialog/stock-areas-dialog.component.ts:240 wrong result: changing an area's rhythm back to 'when needed' is not saved; major src/app/pages/inventory/components/stock-count/stock-count.component.ts:855 w",
-        "round 2: review STOP: major src/app/pages/inventory/components/stock-count/stock-areas-dialog/stock-areas-dialog.component.ts:227 error handling: pressing save again after a partly failed save duplicates areas or can never succeed",
-        "round 3: gate: pnpm run test:server"
       ],
       "uiCards": [
         {
@@ -1398,24 +1551,21 @@
           "via": "none",
           "page": "",
           "screenshots": [],
-          "round": 2
+          "round": 0
         }
       ],
-      "escalations": [
+      "flakes": [
         {
-          "step": "round 2",
-          "check": "review"
+          "command": "pnpm run test:ci",
+          "round": 0,
+          "via": "rerun",
+          "where": "gate",
+          "sha": "026ae4c952a354286f83438931953820bb38b03f",
+          "at": "2026-12-08T06:14:10.161Z",
+          "text": "flake: pnpm run test:ci (plan 863, round 0)"
         }
       ],
-      "replan": "no — the builder gave no planChange",
-      "resetToBase": "e9fbbe43565df2d5cca29b961854db1b621d4248",
-      "resetFrom": "c70005893d90b9277deae341292df45dba48c8ec",
-      "reason": "gate: pnpm run test:server (fix rounds used: 2 of 2) — needs the Human — ask 863-1 answered: park (by the advisor)",
-      "park": {
-        "at": "2026-12-07T09:55:01.974Z",
-        "reason": "gate: pnpm run test:server (fix rounds used: 2 of 2) — needs the Human"
-      },
-      "parkBranch": "park/pilot-w3-863"
+      "checkedHead": "026ae4c952a354286f83438931953820bb38b03f"
     },
     "864": {
       "nnn": "864",
@@ -2774,6 +2924,438 @@
         }
       ],
       "checkedHead": "66f102aab873db0c76c14cae4e1b3a195864ff12"
+    },
+    "881": {
+      "nnn": "881",
+      "title": "One purchase-unit model with suppliers and barcode, unit mismatches become new purchase units, and the invoice import picks the supplier",
+      "branch": "feat/881-purchase-units-and-invoice",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-08T06:21:35.751Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-08T06:41:02.813Z"
+        }
+      },
+      "humanItems": [
+        "the list's page with no items · open the page · a message says the list is empty",
+        "the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page",
+        "any screen with a unit dropdown · open the dropdown · an add-unit option is there and opens the add-unit popup; the new unit is selected after saving",
+        "any list page with row actions · look at a row's edit and remove actions · they are the pencil and trash icon buttons used on the products list, with no text buttons",
+        "any form with a dropdown on a field near the bottom of the screen, and any popup with a dropdown · open the dropdown · the page or the popup scrolls down a little and the whole list shows right under the field, as wide as the field, long names wrapping; it shows at most 5 rows and scrolls inside; in a popup it floats over the content below and nothing hangs outside the popup; nothing opens above the field or to its side",
+        "The purchase-unit row with suppliers and barcode looks right and is not taller than its neighbours; the import review shows the supplier select, the difference and the invoice totals as the Human described."
+      ],
+      "history": [
+        {
+          "at": "2026-12-08T04:42:49.371Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-08T04:42:49.530Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-08T05:51:02.382Z",
+          "state": "parked",
+          "round": 0
+        },
+        {
+          "at": "2026-12-08T05:52:48.511Z",
+          "state": "asking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-08T06:21:35.459Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-08T06:21:35.753Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-08T06:31:39.961Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-08T06:31:40.401Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-08T06:40:53.088Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-08T06:41:02.816Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-08T06:44:05.312Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-08T06:45:15.127Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "881",
+          "title": "One purchase-unit model with suppliers and barcode, unit mismatches become new purchase units, and the invoice import picks the supplier",
+          "branch": "feat/881-purchase-units-and-invoice",
+          "state": "asking",
+          "round": 0,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-08T04:42:49.529Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 4.2,
+          "reason": "asking 881-1: replan needed: src/app/core/services/product-data.service.ts `normalizeProduct` copies only the fields it lists, so `pendingUnits` never reaches the import page's waiting list or the product form (881-4, 881-7), and the file is not in the Read-Write Scope.",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 4092,
+              "tokens": {
+                "input": 1589412,
+                "output": 4894
+              },
+              "exit": 0
+            }
+          ],
+          "park": {
+            "at": "2026-12-08T05:52:38.970Z",
+            "reason": "replan needed: src/app/core/services/product-data.service.ts `normalizeProduct` copies only the fields it lists, so `pendingUnits` never reaches the import page's waiting list or the product form (881-4, 881-7), and the file is not in the Read-Write Scope."
+          },
+          "parkBranch": "park/pilot-w3-881"
+        }
+      ],
+      "escalations": [
+        {
+          "step": "resumed after: asking 881-1: replan needed: src/app/core/services/product-data.service.ts `normalizeProduct` copies only the fields it lists, so `pendingUnits` never",
+          "check": "(not given)"
+        }
+      ],
+      "replan": "no — (not given)",
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 3.9,
+      "sha": "53ae928aab09aae9ef28e04592897ac226ba131d",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 601.4,
+          "tokens": {
+            "input": 1379871,
+            "output": 16367
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 180.7,
+          "tokens": {
+            "input": 1756143,
+            "output": 22357
+          },
+          "exit": 0
+        }
+      ],
+      "uiCards": [
+        {
+          "card": "`e2e/ui/881-1.spec.ts` on a seeded slot: on the demo product open «ספקים וברקוד» on a purchase unit, see the chip turn green-teal and the container open; on `/i",
+          "status": "unchecked",
+          "via": "none",
+          "page": "",
+          "screenshots": [],
+          "round": 0
+        }
+      ],
+      "checkedHead": "9467debcc7d12add015c6e50e9ad8bc6bc7132b3"
+    },
+    "882": {
+      "nnn": "882",
+      "title": "Menu import matches the user's own recipes, keeps the menu until done, and marks fixed drafts",
+      "branch": "feat/882-menu-import-v2",
+      "state": "merged",
+      "round": 1,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-08T08:17:09.686Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-08T08:42:07.270Z"
+        }
+      },
+      "humanItems": [
+        "Upload a real menu photo, open a draft with missing ingredients in the builder, cancel and see the row unchanged; open it again, fix and save, and see yourself back on the same row with «תוקן ✓»; press «קובץ המקור» and see the photo."
+      ],
+      "history": [
+        {
+          "at": "2026-12-08T06:18:14.917Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-08T06:48:09.783Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-08T06:48:09.964Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-08T07:48:37.476Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-08T07:48:37.889Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-08T07:54:59.232Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-08T07:55:09.355Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-08T07:56:35.243Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-08T07:56:35.400Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-08T07:56:35.545Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-08T07:57:08.464Z",
+          "state": "parked",
+          "round": 1
+        },
+        {
+          "at": "2026-12-08T07:58:31.720Z",
+          "state": "asking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-08T08:17:09.535Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-08T08:17:09.687Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-08T08:36:07.395Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-08T08:36:08.816Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-08T08:41:56.504Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-08T08:42:07.271Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-08T08:44:12.761Z",
+          "state": "merging",
+          "round": 1
+        },
+        {
+          "at": "2026-12-08T08:47:24.843Z",
+          "state": "merged",
+          "round": 1
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "882",
+          "round": 0,
+          "models": {},
+          "state": "queued",
+          "reason": "waits on the answer to ask 881-1",
+          "freeDiskGb": 5.3
+        },
+        {
+          "nnn": "882",
+          "title": "Menu import matches the user's own recipes, keeps the menu until done, and marks fixed drafts",
+          "branch": "feat/882-menu-import-v2",
+          "state": "asking",
+          "round": 1,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-08T06:48:09.963Z"
+            },
+            "reviewer": {
+              "model": "sonnet",
+              "at": "2026-12-08T07:55:09.354Z"
+            },
+            "builder fix": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-08T07:56:35.543Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 4.9,
+          "sha": "55ae987fd0843de189983707a17b882a946b785c",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 3624.3,
+              "tokens": {
+                "input": 11523560,
+                "output": 85423
+              },
+              "exit": 0
+            },
+            {
+              "stage": "reviewer",
+              "model": "sonnet",
+              "seconds": 84.4,
+              "tokens": {
+                "input": 838752,
+                "output": 10795
+              },
+              "exit": 0
+            },
+            {
+              "stage": "builder fix",
+              "model": "sonnet",
+              "seconds": 32.5,
+              "tokens": {
+                "input": 152716,
+                "output": 3862
+              },
+              "exit": 0
+            }
+          ],
+          "uiCards": [
+            {
+              "card": "`e2e/ui/882-1.spec.ts` on a seeded slot: open `/recipe-book/import` as the demo owner and see the saved import with 3 rows (one «כבר בספר המתכונים», one with 3 ",
+              "status": "unchecked",
+              "via": "none",
+              "page": "",
+              "screenshots": [],
+              "round": 0
+            }
+          ],
+          "roundCauses": [
+            "round 1: review STOP: major shared/schemas/entities/menu-import.schema.ts:61 P0: FR3 server check of the menu picture id (linkSourceFile) is not done"
+          ],
+          "reason": "asking 882-1: ESCALATE scope: ESCALATE: scope server/routes/generic.js — FR3 needs linkSourceFile(req, sourceFileId, ['menu']) on menuImports writes, and the only write routes for that collection are in this out-of-scope file.",
+          "park": {
+            "at": "2026-12-08T07:58:22.522Z",
+            "reason": "ESCALATE scope: ESCALATE: scope server/routes/generic.js — FR3 needs linkSourceFile(req, sourceFileId, ['menu']) on menuImports writes, and the only write routes for that collection are in this out-of-scope file."
+          },
+          "parkBranch": "park/pilot-w3-882"
+        }
+      ],
+      "escalations": [
+        {
+          "step": "resumed after: asking 882-1: ESCALATE scope: ESCALATE: scope server/routes/generic.js — FR3 needs linkSourceFile(req, sourceFileId, ['menu']) on menuImports writes, ",
+          "check": "(not given)"
+        }
+      ],
+      "replan": "no — (not given)",
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 4.4,
+      "sha": "c60fe5abd92135274747e66c9be0567ad3834985",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 1131.2,
+          "tokens": {
+            "input": 1623542,
+            "output": 15035
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 117.8,
+          "tokens": {
+            "input": 1241191,
+            "output": 12334
+          },
+          "exit": 0
+        }
+      ],
+      "uiCards": [
+        {
+          "card": "`e2e/ui/882-1.spec.ts` on a seeded slot: open `/recipe-book/import` as the demo owner and see the saved import with 3 rows (one «כבר בספר המתכונים», one with 3 ",
+          "status": "unchecked",
+          "via": "none",
+          "page": "",
+          "screenshots": [],
+          "round": 1
+        }
+      ],
+      "checkedHead": "8965ab99d776fc0c8156a5d70b2978633fc19108"
     }
   },
   "notes": [
@@ -3742,12 +4324,187 @@
     {
       "at": "2026-12-07T14:32:26.719Z",
       "text": "make this a default? added four texts the plan did not list (percent of sales, products with a loss, products with a surplus, period dates and days) — reverse: remove the keys and their template lines (trigger: list) — reply: default yes run-list"
+    },
+    {
+      "at": "2026-12-08T04:42:49.215Z",
+      "plan": "881",
+      "text": "the folder foodVibe1.0-orch-pilot-w3-881 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-08T04:44:26.440Z",
+      "plan": "860",
+      "text": "parked for the environment (worktree: merging origin/orch/pilot-w3 into feat/860-recurring-supplier-orders-from conflicts: public/assets/data/dictionary.json, src/app/app.routes.ts, src/ap) — run once more before anything it holds is held or skipped"
+    },
+    {
+      "at": "2026-12-08T04:46:10.468Z",
+      "plan": "863",
+      "text": "the folder foodVibe1.0-orch-pilot-w3-863 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-08T05:47:09.007Z",
+      "plan": "863",
+      "text": "builder left undone (round 0): [ui] e2e/ui/863-1.spec.ts: written, not run"
+    },
+    {
+      "at": "2026-12-08T05:47:12.792Z",
+      "plan": "863",
+      "text": "[ui] `e2e/ui/863-1.spec.ts`: signed in as the QA account, with one storage area created through `/api/v1/data/stockAreas` holding two seeded products, open `/in: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-08T05:51:01.955Z",
+      "plan": "881",
+      "text": "builder left undone (round 0): 881-4: the chip, its inputs and the field errors are built and tested; waiting units opening as rows works only with mocks until product-data.service.ts keeps pendingUnits; 881-7: the waiting-units panel is built and tested with mocks; it stays empty in the app for the same reason; 881-13: quantitie"
+    },
+    {
+      "at": "2026-12-08T05:52:48.372Z",
+      "plan": "881",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-08T05:52:48.643Z",
+      "plan": "881",
+      "text": "ask 881-1 (scope, the Human or the advisor answers): May plan 881 also edit the product data service (add `pendingUnits: legacy.pendingUnits` and a test) and the invoices list (add the «זיכוי» label)?"
+    },
+    {
+      "at": "2026-12-08T06:14:09.706Z",
+      "plan": "863",
+      "text": "GATE: pnpm run test:ci failed (exit 1); run once more alone under the heavy lock: exit 0 (pass)"
+    },
+    {
+      "at": "2026-12-08T06:18:15.093Z",
+      "plan": "881",
+      "text": "ask 881-1 answered by the human: approved: src/app/core/services/product-data.service.ts, src/app/pages/inventory/components/invoices-list/**"
+    },
+    {
+      "at": "2026-12-08T06:18:30.231Z",
+      "plan": "881",
+      "text": "scope of plan 881 extended on orch/pilot-w3 by the answer to 881-1: src/app/core/services/product-data.service.ts, src/app/pages/inventory/components/invoices-list/**"
+    },
+    {
+      "at": "2026-12-08T06:18:38.181Z",
+      "plan": "881",
+      "text": "scope of plan 881 extended on main too: src/app/core/services/product-data.service.ts, src/app/pages/inventory/components/invoices-list/**"
+    },
+    {
+      "at": "2026-12-08T06:21:27.472Z",
+      "plan": "881",
+      "text": "resumed from park/pilot-w3-881: round 0, tier build, after: asking 881-1: replan needed: src/app/core/services/product-data.service.ts `normalizeProduct` copies only the fields it lists, so `pendingUnits` never reaches t"
+    },
+    {
+      "at": "2026-12-08T06:21:35.290Z",
+      "plan": "881",
+      "text": "the folder foodVibe1.0-orch-pilot-w3-881 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-08T06:31:37.333Z",
+      "plan": "881",
+      "text": "builder left undone (round 0): [ui] e2e/ui/881-1.spec.ts: written, not run; Migration 0013 not run against Atlas: the plan leaves that to the Human"
+    },
+    {
+      "at": "2026-12-08T06:31:40.240Z",
+      "plan": "881",
+      "text": "[ui] `e2e/ui/881-1.spec.ts` on a seeded slot: on the demo product open «ספקים וברקוד» on a purchase unit, see the chip turn green-teal and the container open; o: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-08T06:45:18.271Z",
+      "plan": "881",
+      "text": "decided without the Human: test changed — fewer checks?: src/app/pages/inventory/components/product-form/supplier-prices/supplier-prices.util.spec.ts: 32 → 24 checks"
+    },
+    {
+      "at": "2026-12-08T06:48:09.615Z",
+      "plan": "882",
+      "text": "the folder foodVibe1.0-orch-pilot-w3-882 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-08T07:48:34.367Z",
+      "plan": "882",
+      "text": "builder left undone (round 0): [ui] e2e/ui/882-1.spec.ts: written, not run; [human] real menu photo, cancel, then fix and save in the builder, and open the source file: for the Human"
+    },
+    {
+      "at": "2026-12-08T07:48:37.721Z",
+      "plan": "882",
+      "text": "[ui] `e2e/ui/882-1.spec.ts` on a seeded slot: open `/recipe-book/import` as the demo owner and see the saved import with 3 rows (one «כבר בספר המתכונים», one wi: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-08T07:57:08.156Z",
+      "plan": "882",
+      "text": "builder left undone (round 1): rev-1: the server does not yet drop a sourceFileId that is unknown, belongs to another business or has a purpose other than 'menu'; it needs server/routes/generic.js; CHECKS not rerun: no code changed in this round"
+    },
+    {
+      "at": "2026-12-08T07:58:31.575Z",
+      "plan": "882",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-08T07:58:31.866Z",
+      "plan": "882",
+      "text": "ask 882-1 (scope, the Human or the advisor answers): May plan 882 edit server/routes/generic.js so that POST and PUT on menuImports keep sourceFileId only when it is this business's file with purpose 'menu', and drop it otherwise?"
+    },
+    {
+      "at": "2026-12-08T08:13:33.324Z",
+      "plan": "882",
+      "text": "ask 882-1 answered by the human: approved: server/routes/generic.js"
+    },
+    {
+      "at": "2026-12-08T08:13:56.709Z",
+      "plan": "882",
+      "text": "scope of plan 882 extended on orch/pilot-w3 by the answer to 882-1: server/routes/generic.js"
+    },
+    {
+      "at": "2026-12-08T08:14:09.806Z",
+      "plan": "882",
+      "text": "scope of plan 882 extended on main too: server/routes/generic.js"
+    },
+    {
+      "at": "2026-12-08T08:17:02.795Z",
+      "plan": "882",
+      "text": "resumed from park/pilot-w3-882: round 1, tier build, after: asking 882-1: ESCALATE scope: ESCALATE: scope server/routes/generic.js — FR3 needs linkSourceFile(req, sourceFileId, ['menu']) on menuImports writes, and the on"
+    },
+    {
+      "at": "2026-12-08T08:17:09.320Z",
+      "plan": "882",
+      "text": "the folder foodVibe1.0-orch-pilot-w3-882 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-08T08:36:01.331Z",
+      "plan": "882",
+      "text": "builder left undone (round 1): [ui] e2e/ui/882-1.spec.ts: written, not run; [human] upload a real menu photo, cancel and then save from the builder, and open «קובץ המקור»: left for the Human"
+    },
+    {
+      "at": "2026-12-08T08:36:08.176Z",
+      "plan": "882",
+      "text": "[ui] `e2e/ui/882-1.spec.ts` on a seeded slot: open `/recipe-book/import` as the demo owner and see the saved import with 3 rows (one «כבר בספר המתכונים», one wi: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-08T08:36:15.786Z",
+      "plan": "882",
+      "text": "GATE: cached pnpm run test:ci — passed on the same files in plan 882"
+    },
+    {
+      "at": "2026-12-08T08:48:49.428Z",
+      "text": "FINAL: same tree as plan 882's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch skipped"
+    },
+    {
+      "at": "2026-12-08T08:58:24.987Z",
+      "text": "make this a default? a voice, text or new-product line for a product outside the chosen area puts the page back on «הכל» and keeps the line — reverse: remove leaveAreaFor_ and let the server refuse the save (trigger: destructive-action) — reply: default yes run-destructive-action"
+    },
+    {
+      "at": "2026-12-08T08:58:25.337Z",
+      "text": "make this a default? when the server refuses a save with LINE_OUTSIDE_AREA or UNKNOWN_AREA, the page goes back to «הכל» and saves as a whole-kitchen count — reverse: keep areaId_ in onSaveError_ (trigger: screen) — reply: default yes run-screen"
+    },
+    {
+      "at": "2026-12-08T08:58:25.638Z",
+      "text": "make this a default? «ניהול אזורים» is hidden while the areas failed to load, so the dialog never shows a false empty list — reverse: drop the !areasFailed_() condition (trigger: list) — reply: default yes run-list"
+    },
+    {
+      "at": "2026-12-08T08:58:26.110Z",
+      "text": "make this a default? changing a supplier price in the form drops the old packPrice that no longer matches it — reverse: remove the delete out.packPrice line in supplier-prices.util.ts (trigger: editable-form) — reply: default yes run-editable-form"
     }
   ],
-  "attempts": 5,
+  "attempts": 6,
   "phase": "finished",
-  "freeDiskGb": 4.3,
-  "updatedAt": "2026-12-07T14:32:28.992Z",
+  "freeDiskGb": 4.4,
+  "updatedAt": "2026-12-08T08:58:29.910Z",
   "selfDecided": [
     {
       "plan": "858",
@@ -3901,6 +4658,15 @@
       "undo": "replan it, or answer with a new approach and relaunch the run — the work is kept on park/pilot-w3-863",
       "at": "2026-12-07T09:55:13.118Z",
       "id": "S17"
+    },
+    {
+      "plan": "881",
+      "kind": "test changed — fewer checks?",
+      "what": "src/app/pages/inventory/components/product-form/supplier-prices/supplier-prices.util.spec.ts: 32 → 24 checks",
+      "why": "an existing test the plan changed now checks less; it may be right (an old check removed on purpose) or a test bent to pass",
+      "undo": "read the diff: git diff 53ae928a^1 53ae928a -- src/app/pages/inventory/components/product-form/supplier-prices/supplier-prices.util.spec.ts",
+      "at": "2026-12-08T06:45:18.110Z",
+      "id": "S18"
     }
   ],
   "stops": [
@@ -5444,13 +6210,455 @@
       "confidence": null,
       "rec": "",
       "why": ""
+    },
+    {
+      "id": "D119",
+      "plan": "863",
+      "type": "behaviour",
+      "text": "behaviour: a voice, text or new-product line for a product outside the chosen area puts the page back on «הכל» and keeps the line — reverse: remove leaveAreaFor_ and let the server refuse the save",
+      "alsoFrom": [],
+      "attempt": 6,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D120",
+      "plan": "863",
+      "type": "behaviour",
+      "text": "behaviour: when the server refuses a save with LINE_OUTSIDE_AREA or UNKNOWN_AREA, the page goes back to «הכל» and saves as a whole-kitchen count — reverse: keep areaId_ in onSaveError_",
+      "alsoFrom": [],
+      "attempt": 6,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D121",
+      "plan": "863",
+      "type": "behaviour",
+      "text": "behaviour: the area chips and «ניהול אזורים» show on the sheet tab only — reverse: drop the view_() === 'sheet' condition",
+      "alsoFrom": [],
+      "attempt": 6,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D122",
+      "plan": "863",
+      "type": "behaviour",
+      "text": "behaviour: the up arrow on the first product and the down arrow on the last are blocked with a reason — reverse: remove the two appDisabledWhy bindings",
+      "alsoFrom": [],
+      "attempt": 6,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D123",
+      "plan": "863",
+      "type": "behaviour",
+      "text": "behaviour: a delete in the areas dialog asks at once and is written on «שמור», like the other edits there — reverse: call removeArea right after the confirm",
+      "alsoFrom": [],
+      "attempt": 6,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D124",
+      "plan": "863",
+      "type": "behaviour",
+      "text": "behaviour: «ניהול אזורים» is hidden while the areas failed to load, so the dialog never shows a false empty list — reverse: drop the !areasFailed_() condition",
+      "alsoFrom": [],
+      "attempt": 6,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D125",
+      "plan": "863",
+      "type": "behaviour",
+      "text": "behaviour: a closed past-count row that shows a value explains «closed» on its status chip, so the value's tooltip can be reached — reverse: drop hasValue_ from the two row conditions",
+      "alsoFrom": [],
+      "attempt": 6,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D126",
+      "plan": "863",
+      "type": "seen",
+      "text": "seen: src/app/pages/breadcrumbs.md:13 and :14 are two different rows for the same `inventory/` folder",
+      "alsoFrom": [],
+      "attempt": 6,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D127",
+      "plan": "881",
+      "type": "behaviour",
+      "text": "behaviour: a credit note's lines are stored as printed (a positive number gets no minus) and its rows create no product — reverse: drop the isCreditNote branch in server/routes/product-import.js",
+      "alsoFrom": [],
+      "attempt": 6,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D128",
+      "plan": "881",
+      "type": "behaviour",
+      "text": "behaviour: closing «ספקים וברקוד» keeps the suppliers and barcode already typed — reverse: clear both when show_extra_ turns off",
+      "alsoFrom": [],
+      "attempt": 6,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D129",
+      "plan": "881",
+      "type": "behaviour",
+      "text": "behaviour: a new supplier price does not rewrite the price of a purchase unit that lists that supplier — reverse: update priceOverride beside the packPrice line in the apply route",
+      "alsoFrom": [],
+      "attempt": 6,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D130",
+      "plan": "881",
+      "type": "behaviour",
+      "text": "behaviour: changing a supplier price in the form drops the old packPrice that no longer matches it — reverse: remove the delete out.packPrice line in supplier-prices.util.ts",
+      "alsoFrom": [],
+      "attempt": 6,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D131",
+      "plan": "881",
+      "type": "behaviour",
+      "text": "behaviour: an import line with a typed amount replaces the size of an existing purchase unit with the same name — reverse: add a second unit in the apply route instead",
+      "alsoFrom": [],
+      "attempt": 6,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D132",
+      "plan": "881",
+      "type": "behaviour",
+      "text": "behaviour: a pasted list is kept as a source file only when the save creates a product — reverse: remove the 'new' row condition in keepPastedList_",
+      "alsoFrom": [],
+      "attempt": 6,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D133",
+      "plan": "881",
+      "type": "behaviour",
+      "text": "behaviour: a user without money rights gets a waiting unit's row without the printed price filled in — reverse: drop the canMoney condition in addWaitingUnits_",
+      "alsoFrom": [],
+      "attempt": 6,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D134",
+      "plan": "881",
+      "type": "behaviour",
+      "text": "behaviour: adding the first supplier to a product moves its single price to that supplier, as before — reverse: keep noSupplierPrice_ in addSupplierId",
+      "alsoFrom": [],
+      "attempt": 6,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D135",
+      "plan": "881",
+      "type": "behaviour",
+      "text": "behaviour: a line saved as a waiting unit counts as skipped in the save summary — reverse: return a separate pending count from the apply route",
+      "alsoFrom": [],
+      "attempt": 6,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D136",
+      "plan": "881",
+      "type": "removes",
+      "text": "removes: the credit-request strip no longer appears for a price compared with the average, including a save with no supplier — reverse: drop the comparedName === null check in gapLines_",
+      "alsoFrom": [],
+      "attempt": 6,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D137",
+      "plan": "881",
+      "type": "seen",
+      "text": "seen: shared/schemas/money-fields.ts — pendingUnits[].price is not listed as a money field, so staff are not blocked from changing that hint",
+      "alsoFrom": [],
+      "attempt": 6,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D138",
+      "plan": "881",
+      "type": "seen",
+      "text": "seen: src/app/core/services/product-data.service.ts normalizeProduct also omits par, so a loaded product loses its daily target and a form save may erase it",
+      "alsoFrom": [],
+      "attempt": 6,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D139",
+      "plan": "881",
+      "type": "seen",
+      "text": "seen: src/app/core/utils/import-file.util.ts:634-650 — after migration 0013 the price-list export takes pack columns from the first purchase unit, not the supplier's own",
+      "alsoFrom": [],
+      "attempt": 6,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D140",
+      "plan": "881",
+      "type": "behaviour",
+      "text": "behaviour: a credit note's lines are stored as printed (no sign is added to a positive one) and its rows create no product — reverse: drop the isCreditNote branch in server/routes/product-import.js",
+      "alsoFrom": [],
+      "attempt": 6,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D141",
+      "plan": "881",
+      "type": "behaviour",
+      "text": "behaviour: closing «ספקים וברקוד» keeps the suppliers and barcode already typed — reverse: clear both when show_extra_ turns off",
+      "alsoFrom": [],
+      "attempt": 6,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D142",
+      "plan": "881",
+      "type": "behaviour",
+      "text": "behaviour: a new supplier price does not rewrite the price of a purchase unit that lists that supplier — reverse: update priceOverride beside the packPrice line in the apply route",
+      "alsoFrom": [],
+      "attempt": 6,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D143",
+      "plan": "881",
+      "type": "behaviour",
+      "text": "behaviour: a changed supplier price in the form drops the old packPrice that no longer matches it — reverse: remove the delete out.packPrice line in supplier-prices.util.ts",
+      "alsoFrom": [],
+      "attempt": 6,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D144",
+      "plan": "882",
+      "type": "behaviour",
+      "text": "behaviour: the menu picture id is saved through the unchanged generic route, so the server does not run linkSourceFile on it as requirement 3 says (the plan also says generic.js stays unchanged); routes/files.js still refuses another business's file — reverse: call linkSourceFile for menuImports in server/routes/generic.js (outside this scope)",
+      "alsoFrom": [],
+      "attempt": 6,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D145",
+      "plan": "882",
+      "type": "behaviour",
+      "text": "behaviour: the page reopens only the signed-in user's own latest import, because staff cannot save another person's record — reverse: drop the createdBy filter in MenuImportDataService.loadOpen",
+      "alsoFrom": [],
+      "attempt": 6,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D146",
+      "plan": "882",
+      "type": "behaviour",
+      "text": "behaviour: leaving the page while drafts are being made stops the queue after the current AI call; the other rows stay selected — reverse: remove stopRequested_ from the component's onDestroy",
+      "alsoFrom": [],
+      "attempt": 6,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D147",
+      "plan": "882",
+      "type": "behaviour",
+      "text": "behaviour: a recipe saved from the builder's leave question or approval stamp also marks its row fixed on return — reverse: remove noteSavedForReturn_ in recipe-builder.page.ts",
+      "alsoFrom": [],
+      "attempt": 6,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D148",
+      "plan": "882",
+      "type": "behaviour",
+      "text": "behaviour: any safe returnUrl now steers the builder's save and back, so a recipe started from the dashboard setup checklist returns to the dashboard instead of the recipe book — reverse: use returnUrl in goBack_ only when row is present",
+      "alsoFrom": [],
+      "attempt": 6,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D149",
+      "plan": "882",
+      "type": "seen",
+      "text": "seen: src/app/pages/recipe-book/components/menu-import/menu-import.component.ts onDraftAll — after a budget or rate pause the rows stay 'waiting' and the draft button cannot resume them until the page is reopened",
+      "alsoFrom": [],
+      "attempt": 6,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D150",
+      "plan": "882",
+      "type": "seen",
+      "text": "seen: src/app/shared/supplier-picker/supplier-picker.component.spec.ts:263 — the popover position test failed once in a full test:ci run and passes alone",
+      "alsoFrom": [],
+      "attempt": 6,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D151",
+      "plan": "882",
+      "type": "seen",
+      "text": "seen: src/app/pages/inventory/components/product-form/product-form.component.spec.ts — the plan 881 case 'a price saved without a supplier' failed once in a full run (RouterLink 'subscribe' of undefined) and passes alone",
+      "alsoFrom": [],
+      "attempt": 6,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D152",
+      "plan": "882",
+      "type": "behaviour",
+      "text": "behaviour: when a PUT sends a sourceFileId that is not this business's menu file, only that value is dropped; the file already stored stays and the rest of the save goes through — reverse: in withLinkedMenuFile, also unset the stored sourceFileId",
+      "alsoFrom": [],
+      "attempt": 6,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
     }
   ],
-  "finishedAt": "2026-12-07T14:32:28.989Z",
+  "finishedAt": "2026-12-08T08:58:29.906Z",
   "finalGate": {
     "ok": true,
     "command": null,
-    "at": "2026-12-07T14:32:28.992Z",
+    "at": "2026-12-08T08:58:29.909Z",
     "attempt": 1,
     "blamed": []
   }
