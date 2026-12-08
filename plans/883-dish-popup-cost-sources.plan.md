@@ -44,7 +44,7 @@ Done when:
 
 ## Execution Mode
 - Parallel: yes with plans that do not touch the restaurant menu, `menu-dish.schema.ts` or `server-refusal.util.ts`.
-- Concurrent plans: none known (its own run).
+- Concurrent plans: 860 (same run pilot-w3). none known otherwise.
 - Isolated DB: no — old dishes stay valid and are read through an adapter (see `decision:` in Technical Considerations).
 
 ## Read-Write Scope
