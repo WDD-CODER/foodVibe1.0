@@ -90,6 +90,8 @@ src/app/core/services/scaling.service.spec.ts
 src/app/core/utils/prep-sheet-groups.util.spec.ts
 src/app/pages/diagnosis/components/diag-invoice-queue/diag-invoice-queue.component.spec.ts
 docs/workflow-kit/manifest.json
+src/app/core/services/product-data.service.ts
+src/app/pages/inventory/components/invoices-list/**
 ```
 
 ## Read Scope
