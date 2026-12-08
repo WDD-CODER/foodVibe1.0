@@ -85,6 +85,8 @@ const BODY = {
     supplierId: 'sup-X', supplierName: 'ספק X', eventIds: ['evt-X'], source: 'event', status: 'draft',
     lines: [{ productId: 'p-X', name: 'עגבניה', unit: 'kg', buyQty: 2, expectedPrice: 8 }], expectedTotal: 16, sendCount: 0,
   }),
+  // Plan 863: a storage area (generic API).
+  stockAreas: () => ({ name: 'אזור X', productIds: ['p-X'] }),
   VERSION_HISTORY: () => ({ entityType: 'recipes', entityId: 'entity-X', note: 'x' }),
   activity_log: () => ({ action: 'x', at: 1 }),
   DICTIONARY_OVERRIDES: () => ({ items: { a: 'b' } }),

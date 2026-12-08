@@ -10,7 +10,7 @@ const { verifyToken } = require('../middleware/auth')
 const { checkStoredDoc } = require('../middleware/validate')
 const { dataWriteLimiter } = require('../middleware/write-limit')
 const { scopeFilter, stampNew } = require('../utils/business-scope')
-const { assertCan } = require('../utils/permissions')
+const { assertCan, can, stripMoneyFields } = require('../utils/permissions')
 const { actorOf } = require('../utils/actor')
 const { newId } = require('../utils/id')
 const { loadUnitRates } = require('../utils/unit-rates')
@@ -67,6 +67,53 @@ async function convertLines(req, lines) {
   return { lines: out }
 }
 
+/**
+ * Plan 863: the storage area a count covers. Returns `{ fields }` (`areaId` and the area's current name, or null for a
+ * whole-kitchen count), or `{ error }` (a body for a 400): an unknown area, or a line whose product is not in it.
+ */
+async function areaOf(req, input) {
+  if (!input.areaId) return { fields: null }
+  const area = await db().collection('stockAreas')
+    .findOne({ _id: input.areaId, ...scopeFilter(req), ...LIVE }, { projection: { name: 1, productIds: 1 } })
+  if (!area) return { error: { error: 'UNKNOWN_AREA' } }
+  const inArea = new Set(area.productIds)
+  const line = input.lines.findIndex(l => !inArea.has(l.productId))
+  if (line >= 0) return { error: { error: 'LINE_OUTSIDE_AREA', line } }
+  return { fields: { areaId: input.areaId, areaName: area.name } }
+}
+
+const round2 = n => Math.round((n + Number.EPSILON) * 100) / 100
+
+/**
+ * Plan 863: each line's worth when the count closes: its base amount times the product's cheapest supplier price above 0.
+ * A product with no price gets no `value` and is counted in `unpricedLines`.
+ */
+async function valueLines(req, lines) {
+  const products = await db().collection('products')
+    .find({ _id: { $in: lines.map(l => l.productId) }, ...scopeFilter(req), ...LIVE }, { projection: { sources: 1 } })
+    .toArray()
+  const priceOf = new Map(products.map(p => {
+    const prices = (p.sources ?? []).map(s => s?.price).filter(n => Number.isFinite(n) && n > 0)
+    return [String(p._id), prices.length ? Math.min(...prices) : null]
+  }))
+  let total = 0
+  let unpricedLines = 0
+  const valued = lines.map(l => {
+    const price = priceOf.get(l.productId)
+    if (price == null) {
+      unpricedLines++
+      return l
+    }
+    const value = round2(l.baseQuantity * price)
+    total += value
+    return { ...l, value }
+  })
+  return { lines: valued, totalValue: round2(total), unpricedLines }
+}
+
+/** Plan 863: a count as this caller may see it: no money unless he may edit money. */
+const seenBy = (req, count) => (can(req.user, 'editMoney').ok ? count : stripMoneyFields(TYPE, count))
+
 /** Plan 885: the recording a count was spoken from: the last of its drafts that has a voice file, or null. */
 async function voiceFileOfDrafts(req, draftIds) {
   if (!draftIds?.length) return null
@@ -104,6 +151,8 @@ router.post('/counts', verifyToken, async (req, res) => {
     const input = readInput(req, res)
     if (!input) return
     if (!assertCan(req, res, 'create', { type: TYPE })) return
+    const area = await areaOf(req, input)
+    if (area.error) return res.status(400).json(area.error)
     const converted = await convertLines(req, input.lines)
     if (converted.error) return res.status(400).json(converted.error)
     const sourceFileId = await voiceFileOfDrafts(req, input.draftIds)
@@ -114,13 +163,14 @@ router.post('/counts', verifyToken, async (req, res) => {
       ...(input.draftIds && { draftIds: input.draftIds }),
       ...(sourceFileId && { sourceFileId }),
       ...(input.note !== undefined && { note: input.note }),
+      ...area.fields,
       lines: converted.lines,
     })
     const check = checkStoredDoc(TYPE, doc)
     if (!check.ok) return res.status(400).json({ error: 'Validation failed', issues: check.issues })
     await db().collection(TYPE).insertOne(doc)
     req.log.info({ event: 'stock.count.created', lines: doc.lines.length })
-    res.status(201).json(doc)
+    res.status(201).json(seenBy(req, doc))
   } catch (err) {
     fail(req, res, 'create', err)
   }
@@ -135,12 +185,17 @@ router.put('/counts/:id', verifyToken, async (req, res) => {
     if (!current) return res.status(404).json(NOT_FOUND)
     if (!assertCan(req, res, 'edit', { type: TYPE, doc: current })) return
     if (current.status !== 'draft') return res.status(409).json({ error: 'COUNT_FINAL' })
+    const area = await areaOf(req, input)
+    if (area.error) return res.status(400).json(area.error)
     const converted = await convertLines(req, input.lines)
     if (converted.error) return res.status(400).json(converted.error)
     const now = Date.now()
     const next = { ...current, countedAt: input.countedAt, lines: converted.lines, updatedAt: now }
     if (input.note === undefined) delete next.note
     else next.note = input.note
+    delete next.areaId
+    delete next.areaName
+    Object.assign(next, area.fields)
     if (input.source) next.source = input.source
     if (input.draftIds) next.draftIds = input.draftIds
     // A count first typed and spoken into later gets its recording on that update.
@@ -152,14 +207,17 @@ router.put('/counts/:id', verifyToken, async (req, res) => {
     if (input.source) $set.source = input.source
     if (input.draftIds) $set.draftIds = input.draftIds
     if (sourceFileId) $set.sourceFileId = sourceFileId
-    const update = { $set }
-    if (input.note === undefined) update.$unset = { note: '' }
+    const $unset = {}
+    if (input.note === undefined) $unset.note = ''
     else $set.note = input.note
+    if (area.fields) Object.assign($set, area.fields)
+    else Object.assign($unset, { areaId: '', areaName: '' })
+    const update = { $set, ...(Object.keys($unset).length && { $unset }) }
     const result = await db().collection(TYPE).findOneAndUpdate(
       { ...scopeOf(req), status: 'draft' }, update, { returnDocument: 'after' })
     if (!result) return res.status(409).json({ error: 'COUNT_FINAL' })
     req.log.info({ event: 'stock.count.updated', lines: next.lines.length })
-    res.json(result)
+    res.json(seenBy(req, result))
   } catch (err) {
     fail(req, res, 'update', err)
   }
@@ -176,7 +234,8 @@ router.post('/counts/:id/finalize', verifyToken, async (req, res) => {
     const converted = await convertLines(req, current.lines)
     if (converted.error) return res.status(400).json(converted.error)
     const now = Date.now()
-    const set = { status: 'final', finalAt: now, finalBy: actorOf(req).userId, lines: converted.lines, updatedAt: now }
+    const valued = await valueLines(req, converted.lines)
+    const set = { status: 'final', finalAt: now, finalBy: actorOf(req).userId, ...valued, updatedAt: now }
     const check = checkStoredDoc(TYPE, { ...current, ...set })
     if (!check.ok) return res.status(400).json({ error: 'Validation failed', issues: check.issues })
     // Plan 861: what the ledger expected just before this count (read before the count is final).
@@ -201,7 +260,7 @@ router.post('/counts/:id/finalize', verifyToken, async (req, res) => {
       }
     }
     req.log.info({ event: 'stock.count.finalized', lines: converted.lines.length })
-    res.json(result)
+    res.json(seenBy(req, result))
   } catch (err) {
     fail(req, res, 'finalize', err)
   }
@@ -225,7 +284,7 @@ router.get('/counts', verifyToken, async (req, res) => {
       .sort({ countedAt: -1, updatedAt: -1 })
       .limit(n)
       .toArray()
-    res.json(counts)
+    res.json(counts.map(count => seenBy(req, count)))
   } catch (err) {
     fail(req, res, 'list', err)
   }

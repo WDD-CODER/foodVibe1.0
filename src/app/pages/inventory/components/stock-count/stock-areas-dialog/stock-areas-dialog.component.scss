@@ -1,0 +1,82 @@
+@layer components.stock-areas-dialog {
+  :host {
+    display: contents;
+  }
+
+  .sa-dialog {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+
+    min-inline-size: 0;
+  }
+
+  .sa-add,
+  .sa-area__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .sa-add__name,
+  .sa-area__name {
+    flex: 1 1 10rem;
+
+    min-inline-size: 0;
+  }
+
+  .sa-area {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+
+    min-inline-size: 0;
+    padding: var(--space-3);
+
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+  }
+
+  .sa-area__cadence {
+    flex: 0 1 10rem;
+
+    min-inline-size: 8rem;
+  }
+
+  .sa-area__caption {
+    margin: 0;
+
+    color: var(--color-text-muted);
+    font-size: var(--fs-sm);
+  }
+
+  .sa-products {
+    margin: 0;
+    padding: 0;
+
+    list-style: none;
+  }
+
+  .sa-product {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+
+    border-block-end: 1px solid var(--border-default);
+  }
+
+  .sa-product__name {
+    flex: 1 1 auto;
+
+    min-inline-size: 0;
+
+    overflow-wrap: anywhere;
+  }
+
+  .sa-product__many {
+    display: inline-flex;
+
+    color: var(--color-warning-ink);
+  }
+}
