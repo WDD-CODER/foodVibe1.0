@@ -200,6 +200,60 @@ describe('MenuDishCostService', () => {
     })
   })
 
+  // Frozen month costs (plan 868) and commission profit (plan 866) read `costOf`, so they need no case of their own.
+  describe('several recipes and products (plan 883)', () => {
+    type Part = NonNullable<MenuDish['components']>[number]
+    const part = (kind: Part['kind'], id: string, amount: number, unit: string): Part => ({ kind, id, amount, unit })
+    const of = (components: Part[], priceWithVat?: number) =>
+      dish({ costSource: 'components', components, priceWithVat })
+    // r1 and r2: 1000 g at 0.01 over 2 units = 5 a unit. juice: 12 a litre.
+    const r1 = part('recipe', 'r1', 1, 'unit')
+    const r2 = part('recipe', 'r2', 2, 'unit')
+    const juice = part('product', 'juice', 0.5, 'liter')
+
+    beforeEach(() => {
+      productsSignal.set([product('p1', 0.01, 'gram'), product('juice', 12)])
+      recipesSignal.set([recipe('r1', 'p1'), recipe('r2', 'p1')])
+    })
+
+    it('two recipes and a product add up; removing one lowers the cost', () => {
+      expect(service.costOf(of([r1, r2, juice]))).toEqual({ state: 'costed', costPerPortion: 21, missing: [] })
+      expect(service.costOf(of([r1, juice])).costPerPortion).toBe(11)
+    })
+
+    it('one gone component is partial with a deleted item; all gone is missing', () => {
+      const partial = service.costOf(of([r1, part('recipe', 'gone', 1, 'unit')]))
+      expect(partial.state).toBe('partial')
+      expect(partial.costPerPortion).toBe(5)
+      expect(partial.missing.map((m) => [m.kind, m.productId])).toEqual([['deleted', 'gone']])
+      const all = service.costOf(of([part('recipe', 'gone', 1, 'unit'), part('product', 'gone2', 1, 'kg')]))
+      expect(all.state).toBe('missing')
+      expect(all.costPerPortion).toBeNull()
+    })
+
+    it('a unit the recipe does not know is partial with a unit item', () => {
+      const cost = service.costOf(of([part('recipe', 'r1', 1, 'tray'), juice]))
+      expect(cost.state).toBe('partial')
+      expect(cost.costPerPortion).toBe(6)
+      expect(cost.missing.map((m) => [m.kind, m.unit])).toEqual([['unit', 'tray']])
+    })
+
+    it("an amount in one of the recipe's own conversion units follows the conversion", () => {
+      recipesSignal.set([{ ...recipe('r1', 'p1'), yieldConversions: [{ amount: 1000, unit: 'gram' }] }])
+      expect(service.costOf(of([part('recipe', 'r1', 150, 'gram')])).costPerPortion).toBeCloseTo(1.5, 6)
+    })
+
+    it('old recipe and product dishes cost what they cost before', () => {
+      expect(service.costOf(dish({ costSource: 'recipe', recipeId: 'r1' })).costPerPortion).toBe(5)
+      const old = dish({ costSource: 'product', productId: 'juice', productAmount: 0.5, productUnit: 'liter' })
+      expect(service.costOf(old).costPerPortion).toBe(6)
+    })
+
+    it('food cost % of a components dish', () => {
+      expect(service.foodCostPct(of([r1, r2, juice], 118))).toBe(21)
+    })
+  })
+
   describe('delivery commission (plan 866)', () => {
     const typed = (cost: number, price?: number) => dish({ costSource: 'typed', typedCost: cost, priceWithVat: price })
     const withWolt = (woltPct: number, extra: { dealerType?: 'murshe' | 'patur' } = {}) =>

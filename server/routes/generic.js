@@ -15,6 +15,7 @@ const { CLIENT_SERVER_FIELDS } = require('../generated/schemas/entities/client.s
 const { PROFILE_SERVER_FIELDS } = require('../generated/schemas/entities/front-desk-profile.schema');
 const { DISH_MONTH_SERVER_FIELDS } = require('../generated/schemas/entities/dish-sales-month.schema');
 const { DISH_ALIAS_SERVER_FIELDS } = require('../generated/schemas/entities/dish-sales-alias.schema');
+const { DISH_SOURCE_FIELDS } = require('../generated/schemas/entities/menu-dish.schema');
 const { normalizeProductName } = require('../utils/price-list-import');
 const { recordManualPrices } = require('../services/price-history');
 const { linkSourceFile } = require('../services/file-store');
@@ -844,6 +845,12 @@ router.put('/:type/:id', verifyToken, async (req, res) => {
       }
       staleNulls = Object.keys(current).filter(k => current[k] === null && !(k in updatable));
       if (clearsCadence && current.cadence !== undefined) staleNulls.push('cadence');
+      // Plan 883: a dish save that sends its cost source is the whole source; stored fields of another source go.
+      if (req.params.type === 'menuDishes' && updatable.costSource !== undefined) {
+        for (const k of DISH_SOURCE_FIELDS) {
+          if (k in current && !(k in updatable) && !staleNulls.includes(k)) staleNulls.push(k);
+        }
+      }
       let merged = { ...current, ...updatable, ...stamps };
       for (const k of staleNulls) delete merged[k];
       // Plan 512 / 544: re-derived from the merged phone on every client write; a client-sent value is ignored.

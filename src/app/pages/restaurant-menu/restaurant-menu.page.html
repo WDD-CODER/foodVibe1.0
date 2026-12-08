@@ -146,10 +146,7 @@
           @switch (row.cost.state) { @case ('units') {
           <span class="rm-row__ellipsis">{{ 'menu_dish_no_cost' | translatePipe }}</span>
           } @case ('missing') {
-          <span class="rm-row__ellipsis">
-            {{ (row.dish.costSource === 'recipe' ? 'menu_dish_recipe_gone' : 'menu_dish_product_gone') | translatePipe
-            }}
-          </span>
+          <span class="rm-row__ellipsis"> {{ goneKey(row.dish) | translatePipe }} </span>
           } @default {
           <span class="rm-row__ellipsis">{{ money(row.cost.costPerPortion) }}</span>
           @if (row.cost.state === 'partial') {
