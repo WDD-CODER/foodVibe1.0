@@ -17,6 +17,14 @@ export interface MenuDishCost {
   missing: MissingItem[]
 }
 
+/** Plan 884: how a dish's cost and profit per portion moved since its snapshot; a profit is null without a price. */
+export interface MenuDishCostChange {
+  costFrom: number
+  costTo: number
+  profitFrom: number | null
+  profitTo: number | null
+}
+
 /** The business's VAT rate and dealer type when none are stored (plan 723). */
 const DEFAULT_VAT_RATE_PCT = 18
 
@@ -81,6 +89,22 @@ export class MenuDishCostService {
     const cost = this.costOf(dish)
     if (net == null || cost.state !== 'costed' || cost.costPerPortion == null) return null
     return Math.round((net - cost.costPerPortion) * 100) / 100
+  }
+
+  /** Plan 884: the snapshot of the dish as it costs now; null unless it is fully costed. */
+  snapshotOf(dish: MenuDish, at = Date.now()): NonNullable<MenuDish['costSnapshot']> | null {
+    const { state, costPerPortion } = this.costOf(dish)
+    if (state !== 'costed' || costPerPortion == null) return null
+    return { cost: Math.round(costPerPortion * 100) / 100, left: this.leftPerDish(dish), at }
+  }
+
+  /** Plan 884: null without a snapshot, without a full cost, or when the cost moved by less than 0.01. */
+  costChange(dish: MenuDish): MenuDishCostChange | null {
+    const before = dish.costSnapshot
+    if (!before) return null
+    const now = this.snapshotOf(dish)
+    if (!now || Math.round(Math.abs(now.cost - before.cost) * 100) < 1) return null
+    return { costFrom: before.cost, costTo: now.cost, profitFrom: before.left, profitTo: now.left }
   }
 
   /** The business food-cost target (% of the net price): the month food target, else the starter default. */

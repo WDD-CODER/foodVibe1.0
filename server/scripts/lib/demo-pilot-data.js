@@ -151,6 +151,10 @@ function buildPilotDemo({ now, ownerId, businessId, prefix, suppliers, products,
   const menuDishes = menuDishSpecs.map(([key, name, course, priceWithVat, source]) => ({
     _id: id(key), ...stamp, name, course, priceWithVat, active: true, ...source,
   }));
+  // Plan 884: the salmon dish was accepted when salmon cost about 15% less, so the menu marks it as changed.
+  const salmonDish = menuDishes[3];
+  const acceptedCost = round2(salmonDish.productAmount * prod('salmon').sources[0].price * 0.85);
+  salmonDish.costSnapshot = { cost: acceptedCost, left: round2(salmonDish.priceWithVat / 1.18 - acceptedCost), at: stamp.createdAt };
 
   // ---- dish sales of last month, one row per menu dish
   const sold = [210, 164, 120, 96, 305, 410];

@@ -59,8 +59,11 @@ describe('NotificationBellComponent (plan 646)', () => {
         {
           provide: TranslationService,
           useValue: {
-            translate: (k: string | undefined) =>
-              k === 'alert_price_change' ? '{product}: {from} ← {to} ({pct}) אצל {supplier}' : (k ?? '')
+            translate: (k: string | undefined) => {
+              if (k === 'alert_price_change') return '{product}: {from} ← {to} ({pct}) אצל {supplier}'
+              if (k === 'alert_menu_cost_changed') return '{dish}: {from} ← {to}, {profitFrom} ← {profitTo}'
+              return k ?? ''
+            }
           }
         },
         {
@@ -136,6 +139,28 @@ describe('NotificationBellComponent (plan 646)', () => {
     expect(markRead).toHaveBeenCalledOnceWith('a')
     expect(switchBusiness).toHaveBeenCalledOnceWith('b2')
     expect(navigate).not.toHaveBeenCalled()
+  })
+
+  it('plan 884: a menu cost alert shows the dish with old → new cost and opens the menu', async () => {
+    rows.set([
+      row('a', {
+        kind: 'menu_cost_changed',
+        productName: 'סלמון',
+        dishName: 'סלמון',
+        costFrom: 10,
+        costTo: 12,
+        profitFrom: 50,
+        profitTo: 48,
+        changePct: 0
+      })
+    ])
+    fixture.detectChanges()
+    open()
+    const item = el.querySelector<HTMLButtonElement>('[data-testid="notification-item"]')!
+    expect(item.textContent).toContain('סלמון: ₪10.00 ← ₪12.00, ₪50.00 ← ₪48.00')
+    item.click()
+    await fixture.whenStable()
+    expect(navigate).toHaveBeenCalledOnceWith(['/restaurant-menu'])
   })
 
   it('mark all calls markAllRead', () => {

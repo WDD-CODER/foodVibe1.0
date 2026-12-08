@@ -26,7 +26,9 @@ export const menuDishSchema = z
     productUnit: z.string().min(1).max(40).optional(),
     typedCost: z.number().min(0).max(100000).optional(),
     active: z.boolean().default(true),
-    note: z.string().max(200).optional()
+    note: z.string().max(200).optional(),
+    /** Plan 884: cost and profit per portion the owner last saw and accepted; `left` is null without a price. */
+    costSnapshot: z.strictObject({ cost: z.number(), left: z.number().nullable(), at: z.number() }).optional()
   })
   .superRefine((dish, ctx) => {
     const wanted = FIELDS_OF[dish.costSource]

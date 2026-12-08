@@ -1116,6 +1116,11 @@ textarea.c-input {
   background: var(--bg-warning-soft);
 }
 
+/* Plan 884: something about the row changed since the user last accepted it. */
+.c-list-row--changed .c-list-body-cell {
+  background: var(--bg-danger-subtle);
+}
+
 /* Selected row (touch has no checkbox to show it): tint plus one outline around the whole row.
    The row is display:contents, so each direct cell draws its share: top and bottom on every
    cell, the side edge only on the first and last. Side edges follow the text direction (RTL). */

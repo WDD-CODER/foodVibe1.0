@@ -58,7 +58,8 @@ describe('MenuDishDialogComponent (plan 725)', () => {
           useValue: {
             costOf: () => ({ state: 'units', costPerPortion: null, missing: [] }),
             netPrice: () => null,
-            leftPerDish: () => null
+            leftPerDish: () => null,
+            snapshotOf: (d: MenuDish) => (d.costSource === 'typed' ? { cost: d.typedCost, left: null, at: 2 } : null)
           }
         },
         {
@@ -122,6 +123,25 @@ describe('MenuDishDialogComponent (plan 725)', () => {
     )
     expect('recipeId' in body).toBeFalse()
     expect('productId' in body).toBeFalse()
+  })
+
+  it('plan 884: saving stores the cost shown; without a full cost the earlier snapshot stays', async () => {
+    const earlier = { cost: 3, left: null, at: 1 }
+    const existing = {
+      _id: 'd1',
+      name: 'קולה',
+      costSource: 'typed',
+      typedCost: 3,
+      active: true,
+      costSnapshot: earlier
+    } as MenuDish
+    await setup(existing, [existing])
+    cmp().typedCost_.set(4)
+    await cmp().save()
+    expect(data.updateDish.calls.mostRecent().args[0].costSnapshot).toEqual({ cost: 4, left: null, at: 2 })
+    cmp().source_.set('units')
+    await cmp().save()
+    expect(data.updateDish.calls.mostRecent().args[0].costSnapshot).toEqual(earlier)
   })
 
   it('switching the cost source on an edit saves only the new source fields', async () => {

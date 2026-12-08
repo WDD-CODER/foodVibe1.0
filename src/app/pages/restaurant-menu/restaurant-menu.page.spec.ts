@@ -12,6 +12,8 @@ import { BusinessService } from '@services/business.service'
 import { TranslationService } from '@services/translation.service'
 import { ConfirmModalService } from '@services/confirm-modal.service'
 import { UserMsgService } from '@services/user-msg.service'
+import { NotificationsService } from '@services/notifications.service'
+import { TaxonomyStore } from '@services/taxonomy-store.service'
 import type { MenuDish } from '@models/menu-dish.model'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
 import { TOOLTIP_HOVER_DELAY_MS } from 'src/app/shared/tooltip/tooltip.directive'
@@ -39,6 +41,8 @@ const dish = (_id: string, extra: Partial<MenuDish> = {}): MenuDish =>
     typedCost: 10,
     priceWithVat: 118,
     active: true,
+    // Plan 884: accepted at its current cost, so a dish is neither baselined on load nor marked.
+    costSnapshot: { cost: extra.typedCost ?? 10, left: 90, at: 1 },
     ...extra
   }) as MenuDish
 
@@ -48,6 +52,7 @@ describe('RestaurantMenuPage (plan 725)', () => {
   let loadFailed_: WritableSignal<boolean>
   let data: jasmine.SpyObj<MenuDishDataService>
   let confirm: jasmine.SpyObj<ConfirmModalService>
+  let sendAlert: jasmine.Spy
 
   const el = (): HTMLElement => fixture.nativeElement
   const rows = () => Array.from(el().querySelectorAll('[data-testid="menu-dish-row"]')) as HTMLElement[]
@@ -82,8 +87,12 @@ describe('RestaurantMenuPage (plan 725)', () => {
     confirm = jasmine.createSpyObj('ConfirmModalService', ['open'])
     const translation = jasmine.createSpyObj<TranslationService>('TranslationService', ['translate'])
     translation.translate.and.callFake((k: string | undefined) => opts.words?.[k ?? ''] ?? k ?? '')
+    sendAlert = jasmine.createSpy('sendMenuCostAlert').and.resolveTo()
     const cost = {
       costOf,
+      // Plan 884: the real compare rules, over the stubbed numbers.
+      snapshotOf: (d: MenuDish) => MenuDishCostService.prototype.snapshotOf.call(cost, d, 2),
+      costChange: (d: MenuDish) => MenuDishCostService.prototype.costChange.call(cost, d),
       netPrice: (d: MenuDish) => (d.priceWithVat == null ? null : d.priceWithVat / 1.18),
       leftPerDish: (d: MenuDish) => {
         const { state, costPerPortion } = costOf(d)
@@ -123,8 +132,10 @@ describe('RestaurantMenuPage (plan 725)', () => {
         { provide: MetadataRegistryService, useValue: { courses_: signal([{ key: 'starter' }, { key: 'main' }]) } },
         {
           provide: BusinessService,
-          useValue: { business_: signal(opts.settings ? { settings: opts.settings } : null) }
+          useValue: { business_: signal(opts.settings ? { settings: opts.settings } : null), loaded_: signal(true) }
         },
+        { provide: TaxonomyStore, useValue: { isLoaded_: signal(true) } },
+        { provide: NotificationsService, useValue: { sendMenuCostAlert: sendAlert } },
         { provide: TranslationService, useValue: translation },
         { provide: ConfirmModalService, useValue: confirm },
         {
@@ -165,6 +176,82 @@ describe('RestaurantMenuPage (plan 725)', () => {
     expect(row.querySelector('[data-testid="menu-dish-net"]')?.textContent?.trim()).toBe('₪100.00')
     expect(row.querySelector('[data-testid="menu-dish-cost"]')?.textContent).toContain('10')
     expect(row.querySelector('[data-testid="menu-dish-left"]')?.textContent).toContain('90')
+  })
+
+  describe('plan 884: a cost that changed since the menu was built', () => {
+    const WORDS = {
+      menu_dish_cost_changed_hint: 'עלות {{costFrom}}>{{costTo}} רווח {{profitFrom}}>{{profitTo}}',
+      menu_dish_cost_changed_hint_no_price: 'עלות {{costFrom}}>{{costTo}}'
+    }
+    const nameCell = (i = 0) => rows()[i].querySelector<HTMLElement>('.rm-row__cell--name')!
+    const confirmButton = (i = 0) =>
+      rows()[i].querySelector<HTMLButtonElement>('[data-testid="menu-dish-confirm-price"]')
+    const changed = dish('1', { name: 'א', typedCost: 12, costSnapshot: { cost: 10, left: 90, at: 1 } })
+    const hoverText = (target: HTMLElement) => {
+      jasmine.clock().install()
+      target.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }))
+      jasmine.clock().tick(TOOLTIP_HOVER_DELAY_MS)
+      const text = document.body.querySelector('.c-tooltip')?.textContent?.trim()
+      target.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }))
+      jasmine.clock().uninstall()
+      return text
+    }
+
+    it('marks the changed row with old → new cost and profit; an unchanged row has neither', async () => {
+      await setup([changed, dish('2', { name: 'ב' })], { words: WORDS })
+      expect(rows()[0].classList).toContain('c-list-row--changed')
+      expect(nameCell(0).getAttribute('tabindex')).toBe('0')
+      expect(hoverText(nameCell(0))).toBe('עלות ₪10.00>₪12.00 רווח ₪90.00>₪88.00')
+      expect(confirmButton(0)).not.toBeNull()
+      expect(rows()[1].classList).not.toContain('c-list-row--changed')
+      expect(nameCell(1).getAttribute('tabindex')).toBeNull()
+      expect(hoverText(nameCell(1))).toBe('ב')
+      expect(confirmButton(1)).toBeNull()
+    })
+
+    it('a dish with no price drops the profit part', async () => {
+      await setup([{ ...changed, priceWithVat: undefined }], { words: WORDS })
+      expect(hoverText(nameCell())).toBe('עלות ₪10.00>₪12.00')
+    })
+
+    it('sends one alert for the changed dish', async () => {
+      await setup([changed, dish('2')])
+      expect(sendAlert).toHaveBeenCalledOnceWith({
+        dishId: '1',
+        dishName: 'א',
+        costFrom: 10,
+        costTo: 12,
+        profitFrom: 90,
+        profitTo: 88
+      })
+      expect(data.updateDish).not.toHaveBeenCalled()
+    })
+
+    it('«אישור המחיר» stores a new snapshot and clears the marker', async () => {
+      await setup([changed])
+      confirmButton()!.click()
+      await flush()
+      expect(data.updateDish).toHaveBeenCalledOnceWith(
+        jasmine.objectContaining({ _id: '1', costSnapshot: { cost: 12, left: 88, at: 2 } })
+      )
+      expect(rows()[0].classList).not.toContain('c-list-row--changed')
+      expect(confirmButton()).toBeNull()
+    })
+
+    it('a dish with no snapshot is stored silently on load and not marked or alerted', async () => {
+      await setup([dish('1', { costSnapshot: undefined }), dish('2', { costSource: 'units', costSnapshot: undefined })])
+      expect(data.updateDish).toHaveBeenCalledOnceWith(
+        jasmine.objectContaining({ _id: '1', costSnapshot: { cost: 10, left: 90, at: 2 } })
+      )
+      expect(rows().some((r) => r.classList.contains('c-list-row--changed'))).toBeFalse()
+      expect(sendAlert).not.toHaveBeenCalled()
+    })
+
+    it('staff get no snapshot and no alert', async () => {
+      await setup([changed, dish('2', { costSnapshot: undefined })], { staff: true })
+      expect(data.updateDish).not.toHaveBeenCalled()
+      expect(sendAlert).not.toHaveBeenCalled()
+    })
   })
 
   it('a partial dish shows the badge and «לא מלא»; a units dish shows «ללא עלות»', async () => {

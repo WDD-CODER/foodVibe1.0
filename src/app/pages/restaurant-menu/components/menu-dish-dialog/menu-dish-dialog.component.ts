@@ -269,7 +269,10 @@ export class MenuDishDialogComponent {
     this.isBusy_.set(true)
     this.serverError_.set(null)
     try {
-      const doc = this.toDoc_()
+      const draft = this.toDoc_()
+      // Plan 884: saving accepts the cost shown; without a full cost the earlier snapshot stays.
+      const costSnapshot = this.cost.snapshotOf(draft)
+      const doc = costSnapshot ? { ...draft, costSnapshot } : draft
       if (this.dish()) await this.data.updateDish(doc)
       else {
         const { _id: _drop, ...body } = doc
