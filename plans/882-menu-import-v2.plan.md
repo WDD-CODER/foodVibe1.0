@@ -80,6 +80,7 @@ server/test/menu-design-schema.test.js
 server/test/migration-0006-business-tenant.test.js
 server/test/restaurant-registry.test.js
 docs/workflow-kit/manifest.json
+server/routes/generic.js
 ```
 
 ## Read Scope
