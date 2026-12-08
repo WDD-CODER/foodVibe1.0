@@ -76,6 +76,8 @@ docs/brain/remarks/**
 _shared/debt-baseline.json
 .claude/todo.md
 plans/881-purchase-units-and-invoice-supplier.plan.md
+src/app/core/services/product-data.service.ts
+src/app/pages/inventory/components/invoices-list/**
 ```
 
 ## Read Scope
