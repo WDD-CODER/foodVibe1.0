@@ -3390,6 +3390,14 @@
       "notes": "Bans native `<select>` in favour of `app-custom-select` (FoodVibe UI rule; `npm run lint:no-native-select`)."
     },
     {
+      "path": "scripts/test-server.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "`pnpm run test:server`: on an orchestrator plan branch only the server tests its diff needs; elsewhere the whole suite (`test:server:all`)."
+    },
+    {
       "path": "scripts/free-merged-slots.mjs",
       "tier": "core",
       "action": "parameterize",
