@@ -486,6 +486,99 @@ describe('ProductFormComponent', () => {
     })
   })
 
+  describe('plan 881: purchase units with suppliers, a barcode and a waiting amount', () => {
+    const el = () => fixture.nativeElement as HTMLElement
+    const query = <T extends Element>(selector: string) => el().querySelector<T>(selector)
+    const hydrate = (extra: Partial<Product>) =>
+      component['hydrateForm']({
+        _id: 'p1',
+        nameHebrew: 'קמח',
+        baseUnit: 'kg',
+        sources: [],
+        purchaseOptions: [],
+        categories: [],
+        yieldFactor: 1,
+        allergens: [],
+        minStockLevel: 0,
+        expiryDaysDefault: 0,
+        ...extra
+      })
+
+    it('a purchase unit holds suppliers and a barcode, and the chip starts on', async () => {
+      mockSuppliersSignal.set([{ _id: 's1', nameHebrew: 'ספק א' }])
+      const kitchen = TestBed.inject(KitchenStateService)
+      const saveSpy = spyOn(kitchen, 'saveProduct').and.returnValue(Promise.resolve(null as unknown as Product))
+      const option = {
+        unitSymbol: 'crate',
+        conversionRate: 10,
+        uom: 'kg',
+        supplierIds: ['s1'],
+        barcode: '7290000000001'
+      }
+      hydrate({ purchaseOptions: [option] })
+      fixture.detectChanges()
+      expect(query<HTMLInputElement>('[data-testid="unit-extra-chip"]')?.checked).toBeTrue()
+      expect(query('[data-testid="unit-extra-fields"]')?.textContent).toContain('ספק א')
+      expect(await component.saveAndWait()).toBeTrue()
+      const saved = saveSpy.calls.mostRecent().args[0] as Product
+      expect(saved.purchaseOptions).toEqual([{ ...option, priceOverride: 0 }])
+      mockSuppliersSignal.set([])
+    })
+
+    it('a bad barcode shows the small red notice next to the field', () => {
+      hydrate({ purchaseOptions: [{ unitSymbol: 'crate', conversionRate: 10, uom: 'kg' }] })
+      fixture.detectChanges()
+      expect(query('[data-testid="unit-extra-fields"]')).toBeNull()
+      query<HTMLInputElement>('[data-testid="unit-extra-chip"]')!.click()
+      fixture.detectChanges()
+      const box = query<HTMLInputElement>('input#unit-barcode-0')!
+      box.value = '12'
+      box.dispatchEvent(new Event('input'))
+      fixture.detectChanges()
+      expect(box.closest('app-form-field')?.querySelector('.c-field-error')?.textContent?.trim()).toBe(
+        'purchase_unit_barcode_invalid'
+      )
+      expect(component['productForm_'].valid).toBeFalse()
+    })
+
+    it('a waiting unit opens as a row that needs its amount, and saving makes it a purchase unit', async () => {
+      const kitchen = TestBed.inject(KitchenStateService)
+      const saveSpy = spyOn(kitchen, 'saveProduct').and.returnValue(Promise.resolve(null as unknown as Product))
+      hydrate({ pendingUnits: [{ unitSymbol: 'crate', price: 54, at: 1 }] })
+      fixture.detectChanges()
+      const row = component.purchaseOptions_.at(0)
+      expect(row.get('unitSymbol')?.value).toBe('crate')
+      expect(row.get('conversionRate')?.value).toBeNull()
+      expect(query('.row-qty .c-field-error')?.textContent?.trim()).toBe('purchase_unit_amount_needed')
+      expect(component.hasRealChanges()).toBeFalse()
+      row.get('conversionRate')?.setValue(10)
+      expect(await component.saveAndWait()).toBeTrue()
+      const saved = saveSpy.calls.mostRecent().args[0] as Product
+      expect(saved.purchaseOptions[0]).toEqual(jasmine.objectContaining({ unitSymbol: 'crate', conversionRate: 10 }))
+      expect(saved.pendingUnits).toEqual([])
+    })
+
+    it('a price saved without a supplier has its own row and moves to the chosen supplier', async () => {
+      const kitchen = TestBed.inject(KitchenStateService)
+      const saveSpy = spyOn(kitchen, 'saveProduct').and.returnValue(Promise.resolve(null as unknown as Product))
+      hydrate({
+        sources: [
+          { supplierId: 's1', price: 8 },
+          { supplierId: '', price: 100 }
+        ]
+      })
+      fixture.detectChanges()
+      expect(query('[data-testid="no-supplier-price"]')?.textContent).toContain('import_no_supplier')
+      component['onAssignSupplier']('s2')
+      expect(await component.saveAndWait()).toBeTrue()
+      const saved = saveSpy.calls.mostRecent().args[0] as Product
+      expect(saved.sources.map((s) => [s.supplierId, s.price])).toEqual([
+        ['s1', 8],
+        ['s2', 100]
+      ])
+    })
+  })
+
   describe('Allergen Management', () => {
     it('should toggle allergens in the form control', () => {
       const ctrl = component['productForm_'].get('allergens')

@@ -25,6 +25,11 @@ const {
 
 const router = Router();
 
+const unsigned = value => (value === null || value === undefined ? value : String(value).replace(/-/g, '').trim());
+const withoutSigns = row => ({
+  ...row, quantity: unsigned(row.quantity), unitPrice: unsigned(row.unitPrice), lineTotal: unsigned(row.lineTotal),
+});
+
 // Its own budget (a consultant's batch must not eat the other AI tools'); INVOICE_READ_LIMIT_MAX lets tests lower it.
 const invoiceReadLimiter = createRateLimiter({
   windowMs: 15 * 60 * 1000,
@@ -87,7 +92,9 @@ router.post('/read', verifyToken, (req, res, next) => {
     const printed = cleanPrintedLines(parsed.data.rows);
     // rows and printed are not index-aligned (nameless lines dropped, repeated names merged): a row belongs to the
     // last printed line with the same normalised name; the client (628) links them, the one line check stays here.
-    const { rows, truncated } = normalizeReceiptRows({ rows: parsed.data.rows });
+    // Plan 881: a credit note's rows are for the record, so their minus signs never flag them as unreadable.
+    const readable = header.isCreditNote ? parsed.data.rows.map(withoutSigns) : parsed.data.rows;
+    const { rows, truncated } = normalizeReceiptRows({ rows: readable });
 
     const suppliers = await mongoose.connection.db.collection('suppliers')
       .find({ ...scopeFilter(req), ...LIVE }, { projection: { nameHebrew: 1, phone: 1, phone2: 1, taxId: 1 } })

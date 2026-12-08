@@ -4,6 +4,7 @@ import type { DealerType } from '@schemas/entities'
 import { formatPct1 } from 'src/app/core/engine/rounding'
 import { buildInvoiceLines, type KeptRow } from '@utils/invoice-lines.util'
 import { aiCapErrorKey } from '@utils/ai-error.util'
+import { normalizeProductName } from '@utils/product-name.util'
 
 /** `matching`: the AI step has not settled this row yet, so neither `new` nor an existing status is claimed. */
 export type ImportRowStatus = 'new' | 'update' | 'same' | 'matching'
@@ -25,12 +26,16 @@ export interface PreviewRow {
   matchedId: string | null
   /** Plan 641: the owner's pick for a row compared with another supplier's price; null = the default. */
   supplierChoice: 'update' | 'add' | null
+  /** Plan 881: base units in one of the new purchase unit, as typed; null = not known yet. */
+  unitAmount: number | null
 }
 
 export interface ImportSummary {
   created: number
   updated: number
   skipped: number
+  /** Plan 881: the rows whose price was saved without a supplier. */
+  noSupplier?: string[]
 }
 
 /** What a file read told us about the invoice (plan 628); the import screen holds null after a pasted list. */
@@ -67,7 +72,8 @@ export function buildApplyInvoice(
   supplierName: string,
   invoiceNumber: string,
   invoiceDate: string,
-  keptRows: KeptRow[]
+  keptRows: KeptRow[],
+  isCreditNote = false
 ): ApplyInvoice {
   const number = invoiceNumber.trim()
   const { header } = state
@@ -77,12 +83,37 @@ export function buildApplyInvoice(
     ...(number ? { invoiceNumber: number } : {}),
     ...(invoiceDate ? { invoiceDate } : {}),
     ...(typeof header.vatIncluded === 'boolean' ? { vatIncluded: header.vatIncluded } : {}),
+    ...(isCreditNote ? { isCreditNote } : {}),
+    ...(typeof header.total === 'number' ? { total: header.total } : {}),
+    ...(typeof header.vatAmount === 'number' ? { vatAmount: header.vatAmount } : {}),
     source: state.source,
     ...(state.fileId ? { fileId: state.fileId } : {}),
     ...(state.draftId ? { draftId: state.draftId } : {}),
     supplierKey: state.supplierKey,
-    lines: buildInvoiceLines(keptRows, state.printed)
+    lines: withMinusSigns(buildInvoiceLines(keptRows, state.printed), state.printed)
   }
+}
+
+/** The printed line a preview row came from: same normalised name, the last one wins. */
+export function printedLineOf(
+  printed: InvoiceReadResult['printed'],
+  name: string
+): InvoiceReadResult['printed'][number] | null {
+  const key = normalizeProductName(name)
+  return [...printed].reverse().find((line) => normalizeProductName(line.name) === key) ?? null
+}
+
+/** Plan 881: `buildInvoiceLines` keeps numbers above 0; a credit's negative numbers are put back as printed. */
+function withMinusSigns(lines: ApplyInvoice['lines'], printed: InvoiceReadResult['printed']): ApplyInvoice['lines'] {
+  return lines.map((line) => {
+    const source = printedLineOf(printed, line.printedName)
+    const out = { ...line }
+    for (const key of ['quantity', 'unitPrice', 'lineTotal'] as const) {
+      const value = source?.[key]
+      if (typeof value === 'number' && value < 0) out[key] = value
+    }
+    return out
+  })
 }
 
 /** The message key for a failed read: a pasted list or a file. */

@@ -85,12 +85,16 @@ describe('seed-qa-business', () => {
     assert.equal(await db.collection('products').countDocuments({ _id: /^demo_/ }), 0)
 
     // Plan 876: the pilot demo set, the unset business fields, and nothing else changed
-    assert.equal(await count('invoices'), 7)
+    assert.equal(await count('invoices'), 8)
+    // Plan 881: the new demo rows
+    assert.equal(await count('invoices', { isCreditNote: true }), 1)
+    assert.equal(await count('products', { 'pendingUnits.0': { $exists: true } }), 1)
+    assert.equal(await count('products', { 'purchaseOptions.barcode': { $exists: true } }), 1)
     assert.equal(await count('monthPlans'), 2)
     assert.equal(await count('menuDishes'), 6)
     assert.equal(await count('purchaseOrders'), 3)
     assert.equal(await count('equipment'), 4)
-    assert.equal(await db.collection('invoices').countDocuments({ _id: /^qa_pilot_/ }), 7)
+    assert.equal(await db.collection('invoices').countDocuments({ _id: /^qa_pilot_/ }), 8)
     const biz = await db.collection('businesses').findOne({ _id: 'qa_biz_1' })
     assert.ok(biz.modules.includes('monthly_plan') && biz.modules.includes('dish_analysis'))
     assert.equal(biz.settings.dealerType, 'murshe')

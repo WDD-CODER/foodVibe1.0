@@ -236,6 +236,22 @@ describe('who can read and write invoices', () => {
   })
 })
 
+describe('plan 881: a credit note', () => {
+  it('is saved with its totals and negative lines, and never sets a price or creates a product', async () => {
+    const lines = [printed('עגבניות', 1, { quantity: -5, unitPrice: 6.49, lineTotal: -32.45 })]
+    const invoice = header(lines, { isCreditNote: true, total: -32.45, vatAmount: -4.95 })
+    const res = await apply({ supplierId: 'sup1', rows: threeRows(), invoice })
+    expect(res.status).toBe(200)
+    expect(res.body).toMatchObject({ created: 0, updated: 0, skipped: 3 })
+    expect((await col('products').findOne({ _id: 'p-tom' })).sources[0].price).toBe(5.9)
+    expect(await col('products').countDocuments()).toBe(2)
+    expect(await col('priceHistory').countDocuments()).toBe(0)
+    const saved = await col('invoices').findOne({})
+    expect(saved).toMatchObject({ isCreditNote: true, total: -32.45, vatAmount: -4.95 })
+    expect(saved.lines[0]).toMatchObject({ result: 'no_price', quantity: -5, lineTotal: -32.45, price: null })
+  })
+})
+
 describe('plan 626: the supplier tax id from the first approved invoice', () => {
   const withTax = () => header([printed('lettuce', 0)], { supplierTaxId: '514236987' })
 

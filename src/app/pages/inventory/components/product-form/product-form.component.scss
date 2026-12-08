@@ -158,16 +158,6 @@
       }
     }
 
-    .error-message-row {
-      color: var(--color-danger);
-      font-size: var(--fs-xs);
-      margin-block-start: var(--space-2);
-      display: flex;
-      align-items: center;
-      gap: var(--space-1);
-      font-weight: var(--fw-medium);
-    }
-
     .price-override-wrapper {
       display: flex;
       flex-wrap: wrap;
@@ -458,7 +448,10 @@
       align-items: center;
     }
 
-    > .row-unit app-custom-select {
+    > .row-unit app-custom-select,
+    > .row-unit > [role='alert'],
+    > .row-qty > [role='alert'],
+    > .row-uom > [role='alert'] {
       grid-column: 2;
     }
 

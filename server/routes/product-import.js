@@ -7,7 +7,11 @@
  *   ApplyRow = { name, baseUnit, price: number | null, category: string | null, purchaseUnit: string | null, purchaseQty: number | null,
  *     targetSupplierId?: string }  (plan 641: update this supplier's existing source of the product instead of adding the
  *     chosen supplier's; not a source of the product or not a supplier of the business -> 400 BAD_TARGET_SUPPLIER, nothing written)
- *   -> { created, updated, skipped, skippedRows: [{ name, reason: 'same_price' | 'no_price' | 'invalid' | 'duplicate' }], invoiceId? }
+ *   -> { created, updated, skipped, skippedRows: [{ name, reason: 'same_price' | 'no_price' | 'invalid' | 'duplicate'
+ *        | 'unit_mismatch' | 'unit_pending' }], invoiceId? }
+ * Plan 881: a row may carry `asPurchaseUnit: { unitSymbol, amount? }` for a unit that does not fit the product. Without
+ * an amount the product gets a `pendingUnits` entry ('unit_pending', no price changes); with one it gets a purchase unit
+ * and the supplier's price per base unit becomes price / amount. `invoice.isCreditNote` writes no price and no product.
  * A matching product (same normalized name, same business) only gets its price/supplier updated; a new name is created.
  *
  * Plan 843: a matched row whose unit family differs from the product's base unit and cannot be converted ("unit" against kg)
@@ -65,6 +69,12 @@ const importLimiter = createRateLimiter({
 
 const col = name => mongoose.connection.db.collection(name)
 const positive = value => (typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : null)
+
+/** Plan 881: how many base units a complete purchase unit holds, or null when that cannot be told. */
+function amountInBase(option, baseUnit) {
+  const amount = positive(option?.conversionRate)
+  return amount === null ? null : priceInProductUnit(amount, baseUnit, option.uom ?? baseUnit)
+}
 
 router.post('/apply', verifyToken, (req, res, next) => {
   if (assertCan(req, res, 'editMoney', { type: 'products' })) next()
@@ -134,6 +144,9 @@ router.post('/apply', verifyToken, (req, res, next) => {
     const userId = req.user.userId
     const created = []
     const updates = []
+    const pendingWrites = []
+    const invoiceId = invoice ? newId() : undefined
+    const writeOf = (id, set) => ({ updateOne: { filter: { _id: id, ...scopeFilter(req), ...LIVE }, update: { $set: { ...set, updatedAt: now, _userModified: true } } } })
     const skippedRows = []
     const seen = new Set()
     const outcomes = []
@@ -149,33 +162,75 @@ router.post('/apply', verifyToken, (req, res, next) => {
       let price = positive(row.price)
 
       const match = byName.get(key)
+      // Plan 881: a credit note is read for the record only: no price is set or raised and no product is created.
+      if (invoice?.isCreditNote) {
+        outcomes[index] = { result: 'no_price', productId: match?._id, price: null }
+        skippedRows.push({ name, reason: 'no_price' })
+        continue
+      }
       if (match) {
         if (price === null) { outcomes[index] = { result: 'no_price', productId: match._id, price }; skippedRows.push({ name, reason: 'no_price' }); continue }
+        const rowSupplierKey = targetOf(row) ?? sourceKey
+        const skip = reason => { outcomes[index] = { result: reason, productId: match._id, price }; skippedRows.push({ name, reason }) }
         // Plan 843: a row in another unit family (carton against kg) never overwrites the stored price; gram/kg and ml/liter convert.
         const rowUnit = typeof row.baseUnit === 'string' ? row.baseUnit : match.baseUnit
         const converted = priceInProductUnit(price, rowUnit, match.baseUnit)
-        if (converted === null) { outcomes[index] = { result: 'unit_mismatch', productId: match._id, price }; skippedRows.push({ name, reason: 'unit_mismatch' }); continue }
-        price = converted
+        // Plan 881: such a row may become a purchase unit of the product, waiting for its amount or complete.
+        let unitFields = null
+        if (converted === null) {
+          const asUnit = row.asPurchaseUnit
+          if (!asUnit || typeof asUnit !== 'object') { skip('unit_mismatch'); continue }
+          const unitSymbol = knownUnits.has(asUnit.unitSymbol) ? asUnit.unitSymbol : 'unit'
+          const options = (match.purchaseOptions ?? []).map(option => ({ ...option }))
+          const sameSymbol = options.filter(option => option.unitSymbol === unitSymbol)
+          const existingUnit = sameSymbol.find(option => option.supplierIds?.includes(rowSupplierKey)) ?? sameSymbol[0]
+          const typed = positive(asUnit.amount)
+          const amount = typed ?? amountInBase(existingUnit, match.baseUnit)
+          const pendingUnits = (match.pendingUnits ?? []).filter(unit => unit.unitSymbol !== unitSymbol)
+          if (amount === null) {
+            if (existingUnit) { skip('unit_mismatch'); continue }
+            pendingUnits.push({
+              unitSymbol, price, at: now,
+              ...(rowSupplierKey ? { supplierId: rowSupplierKey } : {}),
+              ...(invoiceId ? { invoiceId } : {}),
+            })
+            if (!checkStoredDoc('products', { ...match, pendingUnits, updatedAt: now, _userModified: true }).ok) { skip('invalid'); continue }
+            pendingWrites.push(writeOf(match._id, { pendingUnits }))
+            skip('unit_pending')
+            continue
+          }
+          const unit = existingUnit ?? { unitSymbol, ...(rowSupplierKey ? { supplierIds: [rowSupplierKey] } : {}) }
+          if (!existingUnit) options.push(unit)
+          else if (rowSupplierKey && unit.supplierIds?.length) unit.supplierIds = [...new Set([...unit.supplierIds, rowSupplierKey])]
+          if (typed !== null) Object.assign(unit, { conversionRate: typed, uom: match.baseUnit })
+          unit.priceOverride = price
+          unitFields = { purchaseOptions: options, pendingUnits }
+          price = Math.round((price / amount) * 1e6) / 1e6
+        } else {
+          price = converted
+        }
         const sources = Array.isArray(match.sources) ? match.sources.map(source => ({ ...source })) : []
-        const rowSupplierKey = targetOf(row) ?? sourceKey
         const current = sources.find(source => source.supplierId === rowSupplierKey)
         const oldPrice = current?.price
-        if (current && current.price === price) { outcomes[index] = { result: 'same_price', productId: match._id, price }; skippedRows.push({ name, reason: 'same_price' }); continue }
+        const isSamePrice = current !== undefined && current.price === price
+        if (isSamePrice && !unitFields) { skip('same_price'); continue }
         if (current) {
           current.price = price
           if (positive(current.packSize) !== null) current.packPrice = Math.round(price * current.packSize * 100) / 100
         } else {
           sources.push({ supplierId: rowSupplierKey, price, addedBy: userId, addedAt: now })
         }
-        const next = { ...match, sources, updatedAt: now, _userModified: true }
-        if (!checkStoredDoc('products', next).ok) { outcomes[index] = { result: 'invalid', price }; skippedRows.push({ name, reason: 'invalid' }); continue }
+        const set = { sources, ...(unitFields ?? {}) }
+        if (!checkStoredDoc('products', { ...match, ...set, updatedAt: now, _userModified: true }).ok) { outcomes[index] = { result: 'invalid', price }; skippedRows.push({ name, reason: 'invalid' }); continue }
         const prevPrice = typeof oldPrice === 'number' && oldPrice > 0 ? oldPrice : undefined
-        const entry = { productId: match._id, supplierId: rowSupplierKey, price }
-        if (prevPrice !== undefined) { entry.prevPrice = prevPrice; entry.changePct = changePct(prevPrice, price) }
-        historyQueue.push(entry)
-        if (entry.changePct !== undefined) alertQueue.push({ productId: match._id, productName: name, supplierId: rowSupplierKey, from: prevPrice, to: price, changePct: entry.changePct })
+        if (!isSamePrice) {
+          const entry = { productId: match._id, supplierId: rowSupplierKey, price }
+          if (prevPrice !== undefined) { entry.prevPrice = prevPrice; entry.changePct = changePct(prevPrice, price) }
+          historyQueue.push(entry)
+          if (entry.changePct !== undefined) alertQueue.push({ productId: match._id, productName: name, supplierId: rowSupplierKey, from: prevPrice, to: price, changePct: entry.changePct })
+        }
         outcomes[index] = { result: 'updated', productId: match._id, price, ...(rowSupplierKey ? { supplierId: rowSupplierKey } : {}) }
-        updates.push({ updateOne: { filter: { _id: match._id, ...scopeFilter(req), ...LIVE }, update: { $set: { sources, updatedAt: now, _userModified: true } } } })
+        updates.push(writeOf(match._id, set))
         continue
       }
 
@@ -212,10 +267,10 @@ router.post('/apply', verifyToken, (req, res, next) => {
     }
 
     if (created.length) await col('products').insertMany(created, { ordered: false })
-    if (updates.length) await col('products').bulkWrite(updates, { ordered: false })
+    const writes = [...updates, ...pendingWrites]
+    if (writes.length) await col('products').bulkWrite(writes, { ordered: false })
 
     // The trail: each step in its own try/catch; a failure is logged (ids and counts only) and never changes the answer.
-    const invoiceId = invoice ? newId() : undefined
     const trailFailed = (stage, err) => req.log.error({ err, event: 'product_import.apply.trail_failed', stage, historyRows: historyQueue.length, invoiceId })
     let historySkipped = 0
     let historyOk = true
@@ -271,6 +326,9 @@ router.post('/apply', verifyToken, (req, res, next) => {
             ...(invoice.invoiceNumber !== undefined ? { invoiceNumber: invoice.invoiceNumber } : {}),
             ...(invoice.invoiceDate !== undefined ? { invoiceDate: invoice.invoiceDate } : {}),
             ...(invoice.vatIncluded !== undefined ? { vatIncluded: invoice.vatIncluded } : {}),
+            ...(invoice.isCreditNote !== undefined ? { isCreditNote: invoice.isCreditNote } : {}),
+            ...(invoice.total !== undefined ? { total: invoice.total } : {}),
+            ...(invoice.vatAmount !== undefined ? { vatAmount: invoice.vatAmount } : {}),
             source: invoice.source,
             ...(invoice.fileId !== undefined ? { fileId: invoice.fileId } : {}),
             ...(invoice.draftId !== undefined ? { draftId: invoice.draftId } : {}),

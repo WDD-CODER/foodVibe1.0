@@ -13,7 +13,7 @@ const { spawnSync } = require('node:child_process')
 const { MongoMemoryServer } = require('mongodb-memory-server')
 const { MongoClient } = require('mongoose').mongo
 const { parseArgs, buildPlan, seedPilotDemo, passwordsFromEnv } = require('../scripts/seed-pilot-demo')
-const { businessFieldSets, monthBefore, PILOT_COLLECTIONS } = require('../scripts/lib/demo-pilot-data')
+const { applyPatches, businessFieldSets, isUnset, monthBefore, PILOT_COLLECTIONS } = require('../scripts/lib/demo-pilot-data')
 const { parseV2 } = require('../utils/schema-check')
 
 const NOW = Date.UTC(2026, 11, 3, 9, 0, 0)
@@ -54,11 +54,10 @@ describe('pilot demo data', () => {
     for (const [collection, docId, fields] of patches) {
       const doc = byName[collection].find(d => d._id === docId)
       assert.ok(doc, `${collection}/${docId} missing`)
-      for (const key of Object.keys(fields)) assert.equal(doc[key], undefined, `${docId}.${key} is already set`)
+      for (const key of Object.keys(fields)) assert.ok(isUnset(doc[key]), `${docId}.${key} is already set`)
     }
-    const { applyPatches } = require('../scripts/lib/demo-pilot-data')
     const patched = applyPatches(byName, patches)
-    for (const name of PILOT_COLLECTIONS) {
+    for (const name of [...PILOT_COLLECTIONS, 'products']) {
       for (const doc of patched[name]) {
         const result = parseV2(name, doc)
         assert.ok(result.success, `${name}/${doc._id}: ${JSON.stringify(result.issues[0])}`)
@@ -68,15 +67,20 @@ describe('pilot demo data', () => {
 
   it('has the shapes the cards need', () => {
     const data = Object.fromEntries(buildPlan({ now: NOW }).plan)
-    assert.equal(data.invoices.length, 7)
+    assert.equal(data.invoices.length, 8)
     assert.equal(data.invoices.filter(i => i.invoiceDate.startsWith('2026-11')).length, 5)
-    assert.equal(data.invoices.filter(i => i.invoiceDate.startsWith('2026-12')).length, 2)
+    assert.equal(data.invoices.filter(i => i.invoiceDate.startsWith('2026-12')).length, 3)
     assert.ok(data.invoices.some(i => i.vatIncluded === true))
     assert.ok(data.invoices.some(i => i.supplierTaxId === undefined))
     assert.ok(data.invoices.some(i => i.vatIncluded === false && i.supplierTaxId === undefined))
     assert.ok(data.menuEvents.some(e => e.name === 'דמו — אירוע בלי ציוד' && e.guestCount === 0 && e.sections.every(s => s.items.length === 0)))
     assert.ok(data.equipment.every(e => !e.scalingRule || e.scalingRule.minQuantity === 0))
-    assert.ok(data.invoices.some(i => i.lines.some(l => l.result === 'unit_mismatch')))
+    // Plan 881: a unit waiting for its amount, a credit note, and a purchase unit with its supplier and barcode.
+    assert.ok(data.invoices.some(i => i.lines.some(l => l.result === 'unit_pending')))
+    assert.ok(data.invoices.some(i => i.isCreditNote === true && i.total < 0 && i.lines.every(l => l.lineTotal < 0)))
+    const products = applyPatches(data, buildPlan({ now: NOW }).patches).products
+    assert.ok(products.some(p => p.purchaseOptions.some(o => o.barcode && o.supplierIds.length === 1)))
+    assert.ok(products.some(p => p.pendingUnits?.length === 1))
     assert.deepEqual(data.monthPlans.map(m => [m.month, m.status]), [['2026-11', 'open'], ['2026-10', 'closed']])
     assert.deepEqual(data.menuDishes.map(d => d.costSource), ['recipe', 'recipe', 'recipe', 'product', 'typed', 'units'])
     assert.ok(data.dishSalesMonths[0].rows.some(r => r.returned === 2 && r.returnReasons.length === 1))

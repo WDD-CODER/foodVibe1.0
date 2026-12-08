@@ -35,114 +35,46 @@ export function pricesFromProduct(product: Product): SupplierPrices {
   return out
 }
 
-/** Plan 843: one supplier's pack as typed in the form (empty fields are null or ''). */
-export interface SupplierPack {
-  /** Base units in one pack. */
-  size: number | null
-  /** The supplier's pack name (sack, carton). */
-  unit: string
-  /** Price of one pack. */
-  price: number | null
-  /** The supplier's code. */
-  sku: string
-  /** The supplier's name for the product. */
-  name: string
-}
-
-/** Packs by supplier id. */
-export type SupplierPacks = Record<string, SupplierPack>
-
-export const EMPTY_PACK: SupplierPack = { size: null, unit: '', price: null, sku: '', name: '' }
-
-/** The packs a saved product opens with: only suppliers whose source carries a pack field. */
-export function packsFromProduct(product: Product): SupplierPacks {
-  const out: SupplierPacks = {}
-  for (const s of product.sources ?? []) {
-    if (!s.supplierId) continue
-    if (!s.packSize && !s.packUnit && !s.packPrice && !s.sku && !s.supplierProductName) continue
-    out[s.supplierId] = {
-      size: s.packSize ?? null,
-      unit: s.packUnit ?? '',
-      price: s.packPrice ?? null,
-      sku: s.sku ?? '',
-      name: s.supplierProductName ?? ''
-    }
-  }
-  return out
-}
-
-const round = (n: number, digits: number): number => {
-  const f = 10 ** digits
-  return Math.round(n * f) / f
-}
-const pos = (n: number | null | undefined): n is number => typeof n === 'number' && Number.isFinite(n) && n > 0
-
 /**
- * Keeps the per-unit price and the pack price in step. `edited` is the field just typed:
- * pack price (with a size) sets the per-unit price (4 decimals); per-unit price (with a size) sets the pack price
- * (2 decimals); a new size re-derives the per-unit price from a pack price, else the pack price from the per-unit price.
+ * Sources to save: each supplier keeps its own price, and a price saved without a supplier (plan 881) stays beside
+ * them; without suppliers the single price is the product's general price. Fields the form does not show are kept.
  */
-export function reconcilePack(
-  pricePerUnit: number | null,
-  pack: SupplierPack,
-  edited: 'price' | 'size' | 'packPrice' | 'other'
-): { price: number | null; pack: SupplierPack } {
-  if (!pos(pack.size) || edited === 'other') return { price: pricePerUnit, pack }
-  if (edited === 'packPrice' || (edited === 'size' && pos(pack.price))) {
-    if (!pos(pack.price)) return { price: pricePerUnit, pack }
-    return { price: round(pack.price / pack.size, 4), pack }
-  }
-  if (pos(pricePerUnit)) return { price: pricePerUnit, pack: { ...pack, price: round(pricePerUnit * pack.size, 2) } }
-  return { price: pricePerUnit, pack }
-}
-
-/** True when a pack has a size but no name: saving is blocked until the name is typed or the size cleared. */
-export function packNeedsName(pack: SupplierPack | undefined): boolean {
-  return !!pack && pos(pack.size) && pack.unit.trim() === ''
-}
-
-/** Sources to save: each supplier keeps its own price; without suppliers the single price is the product's general price. */
 export function buildSources(
   value: {
     supplierIds_?: string[]
     supplierPrices_?: SupplierPrices
-    supplierPacks_?: SupplierPacks
+    noSupplierPrice_?: number | null
     buy_price_global_?: number
   },
   existing: ProductSource[]
 ): ProductSource[] {
   const ids = value.supplierIds_ ?? []
   const prices = value.supplierPrices_ ?? {}
-  const packs = value.supplierPacks_ ?? {}
-  const generalPrice = value.buy_price_global_ ?? 0
-  if (!ids.length) return generalPrice > 0 ? [{ supplierId: '', price: generalPrice, addedAt: Date.now() }] : []
-  return ids.map((supplierId) => {
+  const general = existing.find((s) => s.supplierId === '')
+  const noSupplier = (price: number): ProductSource => ({
+    ...general,
+    supplierId: '',
+    price,
+    addedAt: general?.addedAt ?? Date.now()
+  })
+  if (!ids.length) {
+    const price = value.noSupplierPrice_ ?? value.buy_price_global_ ?? 0
+    return price > 0 ? [noSupplier(price)] : []
+  }
+  const named = ids.map((supplierId) => {
     const was = existing.find((s) => s.supplierId === supplierId)
     const price = prices[supplierId] ?? 0
-    const pack = packs[supplierId]
-    // Unknown fields of the old source are kept; the pack fields are replaced by what the form holds.
-    const {
-      packSize: _s,
-      packUnit: _u,
-      packPrice: _p,
-      sku: _k,
-      supplierProductName: _n,
-      ...rest
-    } = (was ?? {}) as ProductSource
     const out: ProductSource = {
-      ...rest,
+      ...was,
       supplierId,
       price: price > 0 ? price : 0,
       addedBy: was?.addedBy,
       addedAt: was?.addedAt ?? Date.now()
     }
-    if (pack) {
-      if (pos(pack.size)) out.packSize = pack.size
-      if (pack.unit.trim()) out.packUnit = pack.unit.trim()
-      if (pos(pack.price)) out.packPrice = pack.price
-      if (pack.sku.trim()) out.sku = pack.sku.trim()
-      if (pack.name.trim()) out.supplierProductName = pack.name.trim()
-    }
+    // A legacy pack price belongs to the old price; without it orders count packs x size x price.
+    if (was && was.price !== out.price) delete out.packPrice
     return out
   })
+  const extra = value.noSupplierPrice_ ?? 0
+  return extra > 0 ? [...named, noSupplier(extra)] : named
 }

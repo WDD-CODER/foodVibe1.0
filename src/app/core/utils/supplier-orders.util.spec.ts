@@ -351,6 +351,34 @@ describe('priceAtSupplier with a pack (plan 843)', () => {
   })
 })
 
+describe('priceAtSupplier with a purchase unit (plan 881)', () => {
+  const product = {
+    _id: 'p1',
+    baseUnit: 'kg',
+    sources: [
+      { supplierId: 's1', price: 6, packSize: 25, packUnit: 'שק', packPrice: 150 },
+      { supplierId: 's2', price: 4, packSize: 5, packUnit: 'שקית' }
+    ],
+    purchaseOptions: [
+      { unitSymbol: 'ml-box', conversionRate: 3, uom: 'ml', supplierIds: ['s1'] },
+      { unitSymbol: 'crate', conversionRate: 10, uom: 'kg', priceOverride: 55, supplierIds: ['s1'] }
+    ]
+  } as unknown as Product
+  const byId = new Map([['p1', product]])
+
+  it('rounds by the purchase unit that lists the supplier and is in the base unit, at its own price', () => {
+    const out = priceAtSupplier(rawLine({ productId: 'p1', supplierId: 's1', buyQty: 21 }), byId)
+    expect(out.pack).toEqual({ count: 3, size: 10, unit: 'crate' })
+    expect(out.lineCost).toBe(165)
+  })
+
+  it('still reads a legacy source pack when no purchase unit lists the supplier', () => {
+    const out = priceAtSupplier(rawLine({ productId: 'p1', supplierId: 's2', buyQty: 11 }), byId)
+    expect(out.pack).toEqual({ count: 3, size: 5, unit: 'שקית' })
+    expect(out.lineCost).toBe(60)
+  })
+})
+
 describe('messages leave out lines with nothing to order (plan 854)', () => {
   const head = { business: 'מטבח', eventName: 'אירוע' }
   const mk = (name: string, buyQty: number): RawLine => ({

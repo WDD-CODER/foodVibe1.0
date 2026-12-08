@@ -20,7 +20,11 @@
   @for (group of groups_(); track group.supplierId) {
     <section class="price-history__group c-glass-panel">
       <h2 class="price-history__supplier">
-        {{ group.name ?? ('price_history_deleted_supplier' | translatePipe) }}
+        {{
+          group.supplierId
+            ? (group.name ?? ('price_history_deleted_supplier' | translatePipe))
+            : ('price_history_no_supplier' | translatePipe)
+        }}
       </h2>
       <div class="price-history__head" aria-hidden="true">
         <span>{{ 'price_history_col_date' | translatePipe }}</span>

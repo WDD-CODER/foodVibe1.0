@@ -52,6 +52,11 @@ import {
   recipesUsingProducts
 } from '@utils/price-change.util'
 import { ConfirmModalService } from '@services/confirm-modal.service'
+import { AddSupplierFlowService } from '@services/add-supplier-flow.service'
+import { SourceFileService } from '@services/source-file.service'
+import { chooseSupplier } from 'src/app/core/engine/supplier-choice'
+import { PendingUnitsPanelComponent } from './pending-units-panel/pending-units-panel.component'
+import { knownUnitAmount } from './pending-units.util'
 import { registerDraftMetadata, resolveDraftMetadata } from '../../services/ai-draft-metadata.util'
 import { TextareaAutoGrowDirective } from '@directives/textarea-auto-grow.directive'
 import { SelectOnFocusDirective } from '@directives/select-on-focus.directive'
@@ -85,7 +90,8 @@ import {
   isIsoDate,
   isVatNetted,
   positiveNumber,
-  priceToSave
+  priceToSave,
+  printedLineOf
 } from './invoice-import.util'
 
 export type { ImportRowStatus }
@@ -112,7 +118,8 @@ const BASE_UNITS = ['gram', 'ml', 'kg', 'liter', 'unit']
     PriceImpactPanelComponent,
     CreditRequestDialogComponent,
     DisabledWhyDirective,
-    TooltipDirective
+    TooltipDirective,
+    PendingUnitsPanelComponent
   ],
   templateUrl: './product-import.component.html',
   styleUrl: './product-import.component.scss',
@@ -138,6 +145,8 @@ export class ProductImportComponent {
   private readonly confirmModal_ = inject(ConfirmModalService)
   private readonly route_ = inject(ActivatedRoute)
   private readonly returnTo_ = inject(ReturnToService)
+  private readonly addSupplierFlow_ = inject(AddSupplierFlowService)
+  private readonly sourceFiles_ = inject(SourceFileService)
 
   // 3. INPUTS & OUTPUTS (plan 634: a second host, the diagnosis queue, hands over one file and hears about the apply)
   /** Hides the page header, the back link and the paste box; nothing else changes. */
@@ -187,6 +196,8 @@ export class ProductImportComponent {
   protected readonly invoice_ = signal<InvoiceState | null>(null)
   protected readonly invoiceDate_ = signal('')
   protected readonly invoiceNumber_ = signal('')
+  /** Plan 881: starts as the reader saw it; the owner can change it. */
+  protected readonly isCreditNote_ = signal(false)
   private nextRowId_ = 1
 
   constructor() {
@@ -239,42 +250,61 @@ export class ProductImportComponent {
     const vatRatePct = vatSettings?.vatRatePct ?? BUSINESS_SETTINGS_DEFAULTS.vatRatePct
     const dealerType = vatSettings?.dealerType ?? BUSINESS_SETTINGS_DEFAULTS.dealerType
     const vatNetted = isVatNetted(vatIncluded, dealerType)
+    const isCredit = this.isCreditNote_()
+    const printed = this.invoice_()?.printed ?? []
     return this.rows_().map((row) => {
       const match = this.matchOf_(row, products)
       let status: ImportRowStatus = !match && pendingIds.has(row.id) ? 'matching' : 'new'
       let oldPrice: number | null = null
+      /** The supplier the old price belongs to; null = it is the product's average. */
+      let comparedName: string | null = null
       let otherSupplierName: string | null = null
       let targetSupplierId: string | null = null
       let canChoose = false
       let isSameSupplier = false
       let choice: 'update' | 'add' | null = null
       let unitHeld = false
+      // Plan 881: a unit that does not fit the product becomes its purchase unit; the amount makes it priceable.
+      let newUnit: { symbol: string; amount: number | null } | null = null
       // Plan 843: compare at the price per the product's own unit; another unit family is held (the server holds it too).
       let rowPrice = row.price
-      if (match && row.price !== null) {
+      if (match && row.price !== null && !isCredit) {
         const converted = priceInProductUnit(row.price, row.baseUnit, match.baseUnit)
-        if (converted === null) unitHeld = true
-        else rowPrice = converted
+        if (converted === null) {
+          const symbol = knownUnits.has(row.baseUnit) ? row.baseUnit : 'unit'
+          const amount = row.unitAmount ?? knownUnitAmount(match, symbol, supplierKey)
+          newUnit = { symbol, amount }
+          unitHeld = amount === null
+        } else rowPrice = converted
       }
       if (rowPrice !== null && !unitHeld) rowPrice = priceToSave(rowPrice, vatIncluded, vatRatePct, dealerType)
+      if (rowPrice !== null && newUnit?.amount) rowPrice = Math.round((rowPrice / newUnit.amount) * 1e6) / 1e6
       if (match) {
         const previous = previousPriceOf(match, supplierKey)
-        oldPrice = previous?.price ?? null
-        if (previous && !previous.isOwnSupplier) {
-          // Plan 641: the price comes from another supplier; an equal price is still a change of supplier.
-          status = rowPrice === null || unitHeld ? 'same' : 'update'
+        if (previous && !previous.isOwnSupplier && supplierKey !== '') {
+          // Plan 641: the price comes from another supplier; the owner updates it or adds the invoice's one.
           otherSupplierName = suppliers.get(previous.supplierId)?.nameHebrew ?? ''
-          if (supplierKey !== '') {
-            canChoose = true
-            // Plan 645: a supplier with the same name is the same supplier — only "update" exists.
-            isSameSupplier = sameName(otherSupplierName, suppliers.get(supplierKey)?.nameHebrew)
-            choice = isSameSupplier ? 'update' : (row.supplierChoice ?? 'add')
-            if (choice === 'update') targetSupplierId = previous.supplierId
-          }
-        } else {
-          status = rowPrice === null || unitHeld || oldPrice === rowPrice ? 'same' : 'update'
+          canChoose = true
+          // Plan 645: a supplier with the same name is the same supplier — only "update" exists.
+          isSameSupplier = sameName(otherSupplierName, suppliers.get(supplierKey)?.nameHebrew)
+          choice = isSameSupplier ? 'update' : (row.supplierChoice ?? 'add')
+          if (choice === 'update') targetSupplierId = previous.supplierId
         }
+        // Plan 881: against that supplier's own price when it is the one written, else against the average.
+        if (previous?.isOwnSupplier && supplierKey !== '') {
+          oldPrice = previous.price
+          comparedName = suppliers.get(supplierKey)?.nameHebrew ?? ''
+        } else if (previous && choice === 'update') {
+          oldPrice = previous.price
+          comparedName = otherSupplierName
+        } else {
+          oldPrice = chooseSupplier(match).pricePerBaseUnit
+        }
+        const written = match.sources?.find((s) => s.supplierId === (targetSupplierId ?? supplierKey))?.price
+        const isUnchanged = rowPrice === null || unitHeld || (written === rowPrice && !newUnit)
+        status = isUnchanged || isCredit ? 'same' : 'update'
       }
+      if (isCredit) status = 'same'
       const unitText = row.purchaseUnit.trim()
       const hasUnknownPurchaseUnit = !match && status !== 'matching' && unitText !== '' && !knownUnits.has(unitText)
       const changePct = status === 'update' ? priceChangePct(oldPrice, rowPrice) : null
@@ -289,6 +319,9 @@ export class ProductImportComponent {
         isBigChange: isBigPriceChange(changePct, threshold),
         hasUnknownPurchaseUnit,
         unitHeld,
+        newUnit,
+        comparedName,
+        printed: printedLineOf(printed, row.printedName),
         savePrice: rowPrice,
         vatNetted: vatNetted && rowPrice !== null,
         invoiceUnit: match && row.baseUnit !== match.baseUnit ? row.baseUnit : null,
@@ -429,9 +462,10 @@ export class ProductImportComponent {
     if (!this.allowed_()) return []
     const lines: CreditLine[] = []
     for (const item of this.view_()) {
-      const { status, match, oldPrice, unitHeld, savePrice, otherSupplierName, choice, row } = item
+      const { status, match, oldPrice, unitHeld, savePrice, comparedName, row } = item
       if (status !== 'update' || !match || unitHeld || oldPrice === null || savePrice === null) continue
-      if (otherSupplierName !== null && choice !== 'update') continue
+      // The average is nobody's agreed price.
+      if (comparedName === null) continue
       if (!priceGap(oldPrice, savePrice)) continue
       lines.push({
         id: String(row.id),
@@ -465,6 +499,13 @@ export class ProductImportComponent {
     this.invoice_.set(null)
     this.invoiceDate_.set('')
     this.invoiceNumber_.set('')
+    this.isCreditNote_.set(false)
+  }
+
+  /** Plan 881: adds the printed supplier; its tax id is stored by the save (plan 626). */
+  protected async addPrintedSupplier(): Promise<void> {
+    const saved = await this.addSupplierFlow_.open(this.invoice_()?.header.supplierName)
+    if (saved) this.supplierId_.set(saved._id)
   }
 
   /** Keeps what the read said about the invoice and preselects the supplier it recognised. */
@@ -475,6 +516,7 @@ export class ProductImportComponent {
     this.invoice_.set(state)
     this.invoiceDate_.set(isIsoDate(read.header?.invoiceDate) ? read.header.invoiceDate! : '')
     this.invoiceNumber_.set((read.header?.invoiceNumber ?? '').slice(0, 40))
+    this.isCreditNote_.set(read.header?.isCreditNote === true)
   }
 
   /** Plan 627: rows the business already linked arrive linked, so the model is asked only about the rest. */
@@ -510,7 +552,7 @@ export class ProductImportComponent {
       const vatSettings = this.business_.business_()?.settings
       const vatRatePct = vatSettings?.vatRatePct ?? BUSINESS_SETTINGS_DEFAULTS.vatRatePct
       const dealerType = vatSettings?.dealerType ?? BUSINESS_SETTINGS_DEFAULTS.dealerType
-      const rows: ApplyRow[] = this.view_().map(({ row, status, match, targetSupplierId }) => ({
+      const rows: ApplyRow[] = this.view_().map(({ row, status, match, targetSupplierId, newUnit }) => ({
         name: match ? match.nameHebrew : row.name.trim(),
         baseUnit: row.baseUnit,
         // Plan 844: the net price in the row's unit; the server converts the unit and never nets VAT.
@@ -518,7 +560,10 @@ export class ProductImportComponent {
         category: status === 'new' ? (categoryKeys.get(row.category) ?? null) : null,
         purchaseUnit: status === 'new' && row.purchaseUnit.trim() ? row.purchaseUnit.trim() : null,
         purchaseQty: status === 'new' ? row.purchaseQty : null,
-        ...(targetSupplierId ? { targetSupplierId } : {})
+        ...(targetSupplierId ? { targetSupplierId } : {}),
+        ...(newUnit
+          ? { asPurchaseUnit: { unitSymbol: newUnit.symbol, ...(row.unitAmount ? { amount: row.unitAmount } : {}) } }
+          : {})
       }))
       const supplierId = this.supplierId_() || null
       const state = this.invoice_()
@@ -528,7 +573,8 @@ export class ProductImportComponent {
             this.invoiceSupplierName_(),
             this.invoiceNumber_(),
             this.invoiceDate_(),
-            this.view_().map(({ row }) => row)
+            this.view_().map(({ row }) => row),
+            this.isCreditNote_()
           )
         : undefined
       // Plan 629: the cost of every affected recipe at the OLD prices (apply reloads the products).
@@ -540,17 +586,24 @@ export class ProductImportComponent {
       this.clearGap_()
       const affected = risen.size ? recipesUsingProducts(this.kitchenState_.recipes_(), risen) : []
       const before = new Map(affected.map((recipe) => [recipe._id, this.recipeCost_.computeRecipeCost(recipe)]))
-      const result = await this.importService_.apply(supplierId, rows, invoice)
+      const noSupplier = supplierId ? [] : this.namesPricedWithoutSupplier_()
+      const sourceFileId = invoice ? null : await this.keepPastedList_()
+      const result = sourceFileId
+        ? await this.importService_.apply(supplierId, rows, invoice, sourceFileId)
+        : await this.importService_.apply(supplierId, rows, invoice)
       if (risen.size) {
         // Plan 834: the menu dishes are read before the suggestions; a failed load only leaves them out.
         if (this.allowed_() && this.menuDishes_.loadState_() === 'idle') await this.menuDishes_.load()
         this.impact_.set(this.impactRows_(affected, before))
       }
       this.gap_.set(gapState)
+      const skippedNames = new Set(result.skippedRows.map((skipped) => skipped.name))
+      const saved = noSupplier.filter((name) => !skippedNames.has(name))
       const summary = {
         created: result.created,
         updated: result.updated,
-        skipped: result.skipped + this.deleted_()
+        skipped: result.skipped + this.deleted_(),
+        ...(saved.length ? { noSupplier: saved } : {})
       }
       this.summary_.set(summary)
       this.userMsg_.onSetSuccessMsg(this.summaryText_(summary))
@@ -573,6 +626,40 @@ export class ProductImportComponent {
     } finally {
       this.isSaving_.set(false)
     }
+  }
+
+  /** Plan 881: the rows whose price this save writes with no supplier. */
+  private namesPricedWithoutSupplier_(): string[] {
+    return this.view_()
+      .filter(
+        (item) => item.savePrice !== null && !item.unitHeld && (item.status === 'new' || item.status === 'update')
+      )
+      .map((item) => item.match?.nameHebrew ?? item.row.name.trim())
+  }
+
+  /** Plan 885: a pasted list is kept as the source of the products it creates; a failure never blocks the save. */
+  private async keepPastedList_(): Promise<string | null> {
+    const text = this.text_().trim()
+    if (!text || !this.view_().some((item) => item.status === 'new')) return null
+    return this.sourceFiles_.upload(new File([text], 'price-list.txt', { type: 'text/plain' }), 'invoice-text')
+  }
+
+  /** «יחידה חדשה לרכישה: {unit}». */
+  protected newUnitText(unit: string): string {
+    return this.translation_.translate('import_new_purchase_unit').replace('{unit}', this.translation_.translate(unit))
+  }
+
+  /** «כמה {base unit} ביחידה». */
+  protected unitAmountText(baseUnit: string): string {
+    return this.translation_.translate('import_pending_amount').replace('{unit}', this.translation_.translate(baseUnit))
+  }
+
+  protected setUnitAmount(id: number, value: string | number | null): void {
+    this.updateRow(id, { unitAmount: positiveNumber(value) })
+  }
+
+  protected noSupplierText(names: string[]): string {
+    return this.translation_.translate('import_saved_no_supplier').replace('{names}', names.join(', '))
   }
 
   /**
@@ -727,7 +814,8 @@ export class ProductImportComponent {
       needsReview: row.needsReview,
       duplicate: row.duplicate,
       matchedId: null,
-      supplierChoice: null
+      supplierChoice: null,
+      unitAmount: null
     }
   }
 

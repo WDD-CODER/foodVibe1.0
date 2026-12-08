@@ -116,6 +116,15 @@ describe('POST /api/v1/product-import/apply', () => {
     expect((await productsOf('b1', 'עגבנייה'))[0].sources.map(s => [s.supplierId, s.price])).toEqual([['sup1', 5.9], ['sup2', 5]])
   })
 
+  it('plan 881: a row with a supplier changes that supplier\'s price only; no supplier writes the no-supplier source', async () => {
+    await apply({ supplierId: 'sup1', rows: [line('כרובית', 'kg', 8)] })
+    await apply({ supplierId: null, rows: [line('כרובית', 'kg', 100)] })
+    const sources = async () => (await productsOf('b1', 'כרובית'))[0].sources.map(s => [s.supplierId, s.price])
+    expect(await sources()).toEqual([['sup1', 8], ['', 100]])
+    await apply({ supplierId: 'sup1', rows: [line('כרובית', 'kg', 9)] })
+    expect(await sources()).toEqual([['sup1', 9], ['', 100]])
+  })
+
   it('without a supplier the price is the global price', async () => {
     const res = await apply({ supplierId: null, rows: [line('בצל', 'kg', 3)] })
     expect(res.body.created).toBe(1)

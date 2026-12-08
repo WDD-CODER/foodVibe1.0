@@ -3,7 +3,7 @@ import { baseDocShape } from '../base.schema'
 
 /** Plan 615 (C-INVOICE): an invoice the owner approved. Written only by `product-import/apply` (plan 625). */
 export const INVOICE_SOURCES = ['photo', 'pdf', 'text'] as const
-export const INVOICE_LINE_RESULTS = ['created', 'updated', 'same_price', 'no_price', 'invalid', 'duplicate', 'unit_mismatch'] as const
+export const INVOICE_LINE_RESULTS = ['created', 'updated', 'same_price', 'no_price', 'invalid', 'duplicate', 'unit_mismatch', 'unit_pending'] as const
 export const INVOICE_LINES_MAX = 200
 
 export const invoiceLineSchema = z.strictObject({
@@ -28,6 +28,10 @@ export const invoiceSchema = z.strictObject({
   invoiceNumber: z.string().max(40).optional(),
   invoiceDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   vatIncluded: z.boolean().optional(),
+  /** Plan 881: a credit / return note, and the totals the reader found (negative on a credit). */
+  isCreditNote: z.boolean().optional(),
+  total: z.number().optional(),
+  vatAmount: z.number().optional(),
   source: z.enum(INVOICE_SOURCES),
   fileId: z.string().optional(),
   draftId: z.string().optional(),
@@ -46,16 +50,20 @@ export const invoiceApplyInputSchema = z.strictObject({
   invoiceNumber: z.string().trim().min(1).max(40).optional(),
   invoiceDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   vatIncluded: z.boolean().optional(),
+  isCreditNote: z.boolean().optional(),
+  total: z.number().optional(),
+  vatAmount: z.number().optional(),
   source: z.enum(INVOICE_SOURCES),
   fileId: z.string().min(1).max(64).optional(),
   draftId: z.string().min(1).max(64).optional(),
   supplierKey: z.string().regex(SUPPLIER_KEY_PATTERN).optional(),
   lines: z.array(z.strictObject({
     printedName: z.string().trim().min(1).max(200),
-    quantity: z.number().gt(0).optional(),
+    // Plan 881: a credit note prints negative numbers.
+    quantity: z.number().optional(),
     unit: z.string().max(40).optional(),
-    unitPrice: z.number().min(0).optional(),
-    lineTotal: z.number().min(0).optional(),
+    unitPrice: z.number().optional(),
+    lineTotal: z.number().optional(),
     needsReview: z.boolean(),
     row: z.number().int().min(0)
   })).min(1).max(INVOICE_LINES_MAX)

@@ -67,7 +67,8 @@ describe('cleanPrintedLines', () => {
       { name: 'מלפפון', quantity: -2, unitPrice: 'x' },
     ])).toEqual([
       { name: 'עגבניות', quantity: 3, unit: 'kg', unitPrice: 5, lineTotal: 20 },
-      { name: 'מלפפון', quantity: null, unit: null, unitPrice: null, lineTotal: null },
+      // Plan 881: a minus is kept (a credit note).
+      { name: 'מלפפון', quantity: -2, unit: null, unitPrice: null, lineTotal: null },
     ])
   })
   it('keeps at most 200', () => {
