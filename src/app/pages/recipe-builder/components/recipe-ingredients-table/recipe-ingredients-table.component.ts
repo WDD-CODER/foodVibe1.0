@@ -67,7 +67,7 @@ import { PHONE_QUERY } from '@utils/breakpoints'
 import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 
 /**
- * Phones get the modal quick-edit instead of the inline accordion — portrait (≤767px) and,
+ * Phones get the modal quick-edit instead of the inline accordion — portrait (≤599px) and,
  * since plan 348, landscape too (touch device with a short viewport).
  */
 const MOBILE_QUICK_EDIT_QUERY = `${PHONE_QUERY}, (hover: none) and (max-height: 500px)`

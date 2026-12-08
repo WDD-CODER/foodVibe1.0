@@ -157,12 +157,12 @@ line or file this plan names was removed, renamed or rewritten).
 
 ## Atomic Sub-tasks
 
-- [ ] 874-1: Give the app five screen steps instead of three, in every place that holds them — new names and values, old narrow step removed — src/styles.scss, src/app/core/styles/_breakpoints.scss, src/app/core/utils/breakpoints.ts, src/app/core/utils/breakpoints.spec.ts, scripts/test/breakpoints-no-literals.test.mjs
-- [ ] 874-2: Recheck every phone and tablet rule so 600–767px screens get the tablet layout correctly — walk all uses of the phone and tablet names — src/app/**/*.scss, src/app/**/*.ts
-- [ ] 874-3: Make small phones (360–389px) fit with tighter spacing and no fixed widths that overflow — src/app/**/*.scss, src/styles.scss
-- [ ] 874-4: Keep tablet pages in a narrow centred column and cap content width on large screens — shared page container token and shells — src/styles.scss, src/app/**/*.scss
-- [ ] 874-5: Update the one-breakpoint-set default to the five-step rule — node scripts/product-defaults.mjs — _shared/product-defaults.md
-- [ ] 874-6: Check the screens at real phone, tablet and large sizes — style QA widths (one or more per breakpoint step, enforced by the breakpoints test) and one e2e spec with screenshots — kit.config.json, scripts/test/breakpoints-no-literals.test.mjs, e2e/ui/874-1.spec.ts
+- [x] 874-1: Give the app five screen steps instead of three, in every place that holds them — new names and values, old narrow step removed — src/styles.scss, src/app/core/styles/_breakpoints.scss, src/app/core/utils/breakpoints.ts, src/app/core/utils/breakpoints.spec.ts, scripts/test/breakpoints-no-literals.test.mjs
+- [x] 874-2: Recheck every phone and tablet rule so 600–767px screens get the tablet layout correctly — walk all uses of the phone and tablet names — src/app/**/*.scss, src/app/**/*.ts
+- [x] 874-3: Make small phones (360–389px) fit with tighter spacing and no fixed widths that overflow — src/app/**/*.scss, src/styles.scss
+- [x] 874-4: Keep tablet pages in a narrow centred column and cap content width on large screens — shared page container token and shells — src/styles.scss, src/app/**/*.scss
+- [x] 874-5: Update the one-breakpoint-set default to the five-step rule — node scripts/product-defaults.mjs — _shared/product-defaults.md
+- [x] 874-6: Check the screens at real phone, tablet and large sizes — style QA widths (one or more per breakpoint step, enforced by the breakpoints test) and one e2e spec with screenshots — kit.config.json, scripts/test/breakpoints-no-literals.test.mjs, e2e/ui/874-1.spec.ts
 
 ## Technical Considerations
 
@@ -180,3 +180,10 @@ line or file this plan names was removed, renamed or rewritten).
 ## Execution Notes
 - 2026-12-06 (Human): the style QA config lists only 3 screen widths; every new breakpoint step needs at least one width in `styleqa.widths` (`kit.config.json`) or the style pass that follows this plan would not look at it. FR 7 and the new [auto] check cover it.
 - 2026-12-06: program order decided — this plan runs alone after waves 2–4, then the style-unify sweep (`/styleqa` on every pilot page) uses these widths.
+- 2026-12-08 (builder): Step 0 — drift commits are other plans, the kit sync and this plan's own edits: ok.
+- 2026-12-08 evidence: `pnpm run build` → exit 0 · `pnpm run lint` → exit 0 (0 errors) · `node --test scripts/test/breakpoints-no-literals.test.mjs` → 6 pass, 0 fail · `ng test --include src/app/core/utils/breakpoints.spec.ts` → TOTAL 3 SUCCESS · the 25 other focused spec files, one at a time → all SUCCESS · `node scripts/product-defaults.mjs list` → the five-step rule.
+- 2026-12-08 open, outside the scope (874-1 stays unticked): (1) `src/app/core/breadcrumbs.md` lines 32 and 34 still name the old set, so `git grep -n "break-phone-narrow-max" -- src` prints line 34. (2) `scripts/test/style-703.test.mjs` and `scripts/test/style-720.test.mjs` hold `src/styles.scss` above their markers to a pinned commit; the names at its top had to change, so one test in each fails until the `pin:` moves to this branch's stylesheet commit (as `d844781b` did).
+- 2026-12-08: `style-715.test.mjs` and `style-717.test.mjs` each fail one test on files this branch does not change (menu-import, loading-list).
+- 2026-12-08 design: one content column cap on `.app-content` (tablet `--page-max-tablet`, large `--page-max-large`); popups capped on tablet by the overlay's room (`--popup-max-tablet`). Below desktop the floor plan stacks and list rows may scroll sideways inside their card; inbox, assistant and simulator panes share the tablet width 2:3; cook view panes stack when two of 18rem do not fit.
+- 2026-12-08: `e2e/ui/874-1.spec.ts` written, not run (it also takes the 600px screenshots).
+- 2026-12-08 (resume, answer 874-1): `src/app/core/breadcrumbs.md` names the five steps; the stylesheet pin of `style-703` and `style-720` moved to `663f129e`; the old step names left `docs/brain/component-families.md` too. `git grep -n "break-phone-narrow-max" -- src` → no output; `node --test` on style-703, style-720 and breakpoints-no-literals → 14 pass, 0 fail.

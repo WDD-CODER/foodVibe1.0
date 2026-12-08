@@ -55,7 +55,7 @@ app-event-notes-log {
   }
 }
 
-/* Plan 494: the fixed pricing meter shows its full body above 768px and is up to 270px tall (targets open), so the last
+/* Plan 494: the fixed pricing meter shows its full body from the tablet step and is up to 270px tall (targets open), so the last
    note or the add-note area sat under it. Plan 570: all wide screens, the logistics panel is last. Screen only, so the print rule in _toolbar.scss (padding: 0) still wins. */
 
 @media screen and (min-width: $break-tablet-min) {

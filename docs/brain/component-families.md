@@ -363,7 +363,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Status: stable (plan 743)
 - Use: `src/app/shared/scroll-rail/` · `app-scroll-rail` (the visible frame as wide as its items, round arrow buttons outside it, grab and drag; `centerChild(el, { instant? })` slides a child to the middle). Users: `src/app/core/components/header/header.component.html` (the top bar), `src/app/core/components/tab-chips/tab-chips.component.html`, `src/app/pages/settings/settings.page.html`, `src/app/pages/diagnosis/components/diagnosis-workspace/diagnosis-workspace.component.html`, `src/app/pages/menu-intelligence/components/event-stage-bar/event-stage-bar.component.html`, `src/app/pages/menu-intelligence/components/menu-dish-row/menu-dish-row.component.html`, `src/app/pages/metadata-manager/metadata-manager.page.component.html`, `src/app/pages/dev-catalog/dev-catalog.page.html`.
 - When: a row of several chips, tabs or buttons that can outgrow its width. Not a data table that scrolls sideways.
-- Inputs / variants: `frame` (`'box'` default draws the container, `'none'` draws no surface), `snap` (`none` / `proximity` / `mandatory`), `arrows` (`auto` / `always` / `never`), `step` (px or `'page'`). Arrows are round buttons outside the container on a computer; on a phone (≤767px) or with `arrows="never"` they are not rendered and the sign of more inside the container shows instead (plan 747 round two, stronger since plan 762): a fade and a solid round chevron (`.sr-more__badge`, primary colour) over the edge of the side that has more, not pressable, hidden from assistive tech. Every user of the rail gets it with no change of its own.
+- Inputs / variants: `frame` (`'box'` default draws the container, `'none'` draws no surface), `snap` (`none` / `proximity` / `mandatory`), `arrows` (`auto` / `always` / `never`), `step` (px or `'page'`). Arrows are round buttons outside the container on a computer; on a phone (≤599px) or with `arrows="never"` they are not rendered and the sign of more inside the container shows instead (plan 747 round two, stronger since plan 762): a fade and a solid round chevron (`.sr-more__badge`, primary colour) over the edge of the side that has more, not pressable, hidden from assistive tech. Every user of the rail gets it with no change of its own.
 - Page-local state classes (plans 743, 747): `.is-dragging` is a host class of `app-scroll-rail`, beside `is-overflowing`; `.sr-frame` (with `.has-frame`, `.has-prev`, `.has-next`) is the container inside it; `.sr-more` (`.sr-more--prev`, `.sr-more--next`, shown with `.is-shown`, each with its `.sr-more__badge`) is the sign of more inside the frame; `.dc-rail-box` is the dev catalog's 20rem demo box.
 - Known copies: none.
 
@@ -568,11 +568,11 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - reading the unit word from the text (plan 654): `unitWordFromText` in `server/utils/stock-extract.js` — when the model
   drops the unit, the word beside the product name in the cook's own text is kept as `spokenUnit`; none →
   `unitMissing`, never the base unit. Browser side: `unitChoicesFor` in `src/app/pages/inventory/components/stock-count/spoken-unit.ts`.
-- the browser breakpoint constants (plan 656): `breakpoints` in `src/app/core/utils/breakpoints.ts` — `PHONE_MAX`,
-  `TABLET_MAX`, `PHONE_QUERY`, `TABLET_DOWN_QUERY`, `DESKTOP_QUERY` (phone ≤767, tablet ≤1023, desktop ≥1024); the
-  only `.ts` file that types a media width. Styles use the same names from `src/app/core/styles/_breakpoints.scss`.
-  Plan 763 adds one narrow step inside the phone range: `PHONE_NARROW_MAX` / `PHONE_NARROW_QUERY` in the browser code,
-  `$break-phone-narrow-max` (≤419) in the styles — the stock count's two-line rows.
+- the browser breakpoint constants (plans 656, 874): `breakpoints` in `src/app/core/utils/breakpoints.ts` —
+  `PHONE_SMALL_MAX`, `PHONE_MAX`, `TABLET_MAX`, `DESKTOP_MAX` and the queries `PHONE_SMALL_QUERY`, `PHONE_QUERY`,
+  `TABLET_QUERY`, `TABLET_DOWN_QUERY`, `DESKTOP_QUERY`, `LARGE_QUERY` (small phone ≤389, phone ≤599, tablet
+  600–1023, desktop 1024–1439, large ≥1440); the only `.ts` file that types a media width. Styles use the same steps
+  from `src/app/core/styles/_breakpoints.scss`.
 - the net price of a dish (plan 724): `netPriceOf` in `shared/schemas/dish-analysis/net-price.ts` — the price without VAT
   by the business VAT rate and dealer type (`patur` = unchanged); the menu page, the month close and the analysis use it.
 - the VAT off a cost (plan 844): `netCostOfVat` in the same file — an invoice price without VAT, 6 decimals (not 2: a price per gram); `patur` unchanged; the product import preview uses it.
@@ -1661,3 +1661,11 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - When: a read-only report that compares two stock counts.
 - Known copies: none.
 - Styles (plan 867): `.stock-variance__pickers`, `.stock-variance__order`, `.stock-variance__block`, `.stock-variance__state`, `.stock-variance__row`, `.stock-variance__warning`, `.stock-variance__loss` and `.stock-variance__surplus` are component-local: they only place the page's parts and colour a difference.
+
+### screen-breakpoints — The five-step breakpoint names (plan 874)
+
+- Status: stable — plan 874
+- Use: The five-step breakpoint names: `$break-phone-small-max`, `$break-phone-max`, `$break-tablet-min` / `$break-tablet-max`, `$break-desktop-min` / `$break-desktop-max`, `$break-large-min` in `@media`; `PHONE_SMALL_QUERY`, `PHONE_QUERY`, `TABLET_QUERY`, `TABLET_DOWN_QUERY`, `DESKTOP_QUERY`, `LARGE_QUERY` in code. The content column caps are `--page-max-tablet` and `--page-max-large` (on `.app-content`), the tablet popup cap `--popup-max-tablet`.
+- Pieces: src/app/core/utils/breakpoints.ts, src/app/core/styles/_breakpoints.scss.
+- When: any rule or code that changes with the screen width — use these names; never a typed width and never a second set.
+- Known copies: the same Sass names at the top of `src/styles.scss`, held equal by `scripts/test/breakpoints-no-literals.test.mjs`.

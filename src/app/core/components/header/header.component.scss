@@ -323,7 +323,7 @@
   }
 }
 
-// Bottom nav — hidden by default (shown only on a phone, ≤ 767px)
+// Bottom nav — hidden by default (shown only on a phone, ≤ 599px)
 .bottom-nav {
   display: none;
 }
@@ -338,7 +338,7 @@
   pointer-events: none;
 }
 
-// ─── TABLET (768px – 1023px) — one row; pills scroll sideways ───────
+// ─── TABLET (600px – 1023px) — one row; pills scroll sideways ───────
 @media (min-width: $break-tablet-min) and (max-width: $break-tablet-max) {
   .header-nav {
     height: 3.875rem;
@@ -361,7 +361,7 @@
   }
 }
 
-// ─── TABLET (768px – 1023px) — inline nav pills with tighter padding ───────
+// ─── TABLET (600px – 1023px) — inline nav pills with tighter padding ───────
 @media (min-width: $break-tablet-min) and (max-width: $break-tablet-max) {
   .header-nav {
     padding-inline: 1rem;
@@ -383,7 +383,7 @@
   }
 }
 
-// ─── PHONE (≤ 767px) — no top header; bottom tab bar (avatar is its last item) ──
+// ─── PHONE (≤ 599px) — no top header; bottom tab bar (avatar is its last item) ──
 @media (max-width: $break-phone-max) {
   // Entire top bar hidden — the bottom nav replaces it
   .header-nav {

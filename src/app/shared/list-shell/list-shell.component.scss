@@ -124,7 +124,7 @@
     }
 
     // 44px tap-target floor at phone width only — same touch-ergonomics
-    // rule the design source itself applies globally at ≤767px.
+    // rule the design source itself applies globally on phones.
     @media (max-width: $break-phone-max) {
       min-block-size: var(--tap);
       min-inline-size: var(--tap);
@@ -337,6 +337,17 @@
 
     .table-area {
       grid-template-rows: auto minmax(0, 1fr);
+
+      // Plan 817 (L2), below desktop since plan 874: a row wider than the card (columns that still do not fit)
+      // scrolls sideways inside the card instead of being cut at the inline-end edge. The rows scroll inside the
+      // card, so the pinned top pins to the card itself.
+      overflow-x: auto;
+      overflow-y: hidden;
+      overscroll-behavior-x: contain;
+    }
+
+    .table-top {
+      inset-block-start: 0;
     }
 
     .table-body {
@@ -356,7 +367,7 @@
     }
   }
 
-  // ─── PHONE (≤768px) — the page scrolls (app header, list header, filters scroll
+  // ─── PHONE (≤599px) — the page scrolls (app header, list header, filters scroll
   // away). The table card is the last element and is exactly one screen tall, so once the
   // user reaches it, it fills the screen with rounded edges and the rows scroll inside it. ──
   @media (max-width: $break-phone-max) {
@@ -379,17 +390,6 @@
       grid-template-rows: auto minmax(0, 1fr);
 
       block-size: calc(100dvh - 2 * var(--space-3));
-
-      // Plan 817 (L2): a row wider than the phone (columns that still do not fit after falling into the switching
-      // column) scrolls sideways inside the card instead of being cut at the inline-end edge. The card is one
-      // screen tall and the rows scroll inside it, so the pinned top now pins to the card itself.
-      overflow-x: auto;
-      overflow-y: hidden;
-      overscroll-behavior-x: contain;
-    }
-
-    .table-top {
-      inset-block-start: 0;
     }
 
     .table-area.table-area--cards {
@@ -417,7 +417,7 @@
     }
   }
 
-  // On a phone (≤767px) the fixed tab bar and the round-button lane above it cover the screen's lower edge;
+  // On a phone (≤599px) the fixed tab bar and the round-button lane above it cover the screen's lower edge;
   // the card ends above both, so no row is ever under the button once the card fills the screen.
   @media (max-width: $break-phone-max) {
     .table-area {

@@ -24,7 +24,7 @@ import { PastCountsService } from './past-counts.service'
 import { CounterComponent } from 'src/app/shared/counter/counter.component'
 import { ReturnToService } from '@services/return-to.service'
 import { TOOLTIP_TAP_QUERY } from 'src/app/shared/tooltip/tooltip.directive'
-import { PHONE_MAX, PHONE_NARROW_MAX, PHONE_NARROW_QUERY, TABLET_MAX } from '@utils/breakpoints'
+import { PHONE_MAX, PHONE_SMALL_MAX, PHONE_SMALL_QUERY, TABLET_MAX } from '@utils/breakpoints'
 
 const product = (id: string, name: string, min = 0): Product =>
   ({ _id: id, nameHebrew: name, baseUnit: 'kg', purchaseOptions: [], minStockLevel: min }) as unknown as Product
@@ -930,7 +930,7 @@ describe('StockCountComponent', () => {
         narrowPhone_: { set(v: boolean): void }
       }
       c.phone_.set(width <= PHONE_MAX)
-      c.narrowPhone_.set(width <= PHONE_NARROW_MAX)
+      c.narrowPhone_.set(width <= PHONE_SMALL_MAX)
       await settle()
       frame = document.createElement('iframe')
       frame.style.cssText = `inline-size: ${width}px; block-size: 800px; border: 0`
@@ -957,7 +957,7 @@ describe('StockCountComponent', () => {
       }
       doc.body.appendChild(doc.importNode(el(), true))
       expect(frame.contentWindow!.innerWidth).toBe(width)
-      expect(frame.contentWindow!.matchMedia(PHONE_NARROW_QUERY).matches).toBe(width <= PHONE_NARROW_MAX)
+      expect(frame.contentWindow!.matchMedia(PHONE_SMALL_QUERY).matches).toBe(width <= PHONE_SMALL_MAX)
       return doc
     }
 
@@ -969,8 +969,8 @@ describe('StockCountComponent', () => {
           .map((cell) => cell.getBoundingClientRect())
       }))
 
-    it('at 400px each row is two lines: the name above the controls', async () => {
-      const rowBoxes = boxes(await layoutAt(400))
+    it('at 375px each row is two lines: the name above the controls', async () => {
+      const rowBoxes = boxes(await layoutAt(375))
       expect(rowBoxes.length).toBe(2)
       for (const { name, cells } of rowBoxes) {
         expect(name.height).toBeGreaterThan(0)
@@ -980,7 +980,7 @@ describe('StockCountComponent', () => {
       }
     })
 
-    for (const width of [420, 500, 800]) {
+    for (const width of [390, 500, 800]) {
       it(`at ${width}px each row is one line: the name beside the controls`, async () => {
         const rowBoxes = boxes(await layoutAt(width))
         expect(rowBoxes.length).toBe(2)

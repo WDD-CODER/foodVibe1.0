@@ -1,6 +1,6 @@
 @use '../../core/styles/breakpoints' as *;
 // Plan 349 — shared mobile column carousel (header + cells). One stylesheet for both.
-// Desktop (>768px): the host is `display: contents`, so each projected [columnSlide] is a
+// Tablet up: the host is `display: contents`, so each projected [columnSlide] is a
 // normal grid cell and nothing carousel-specific shows.
 // Plan 745 — measured mode (`.column-carousel--measured`, children are `*appFallColumn`): the host is always
 // `display: contents`; the switching column is the `.cc-box` inside it and looks the same at any width.

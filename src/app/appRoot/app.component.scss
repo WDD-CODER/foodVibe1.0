@@ -7,6 +7,24 @@
     box-sizing: border-box;
   }
 
+  // Plan 874: the content column. On a tablet it is at most 720px, from the large step it stops stretching; both
+  // centred. Phone and desktop keep their widths. Screen only, so print is untouched.
+  @media screen and (min-width: $break-tablet-min) and (max-width: $break-tablet-max) {
+    .app-content {
+      inline-size: 100%;
+      max-inline-size: var(--page-max-tablet);
+      margin-inline: auto;
+    }
+  }
+
+  @media screen and (min-width: $break-large-min) {
+    .app-content {
+      inline-size: 100%;
+      max-inline-size: var(--page-max-large);
+      margin-inline: auto;
+    }
+  }
+
   // Plan 820: while a page loads, the content area is exactly the window under the header, so the loader
   // overlay (absolute inside it) sits in the middle of what the user sees and the header stays visible.
   .app-content[aria-busy='true'] {

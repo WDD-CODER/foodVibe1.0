@@ -179,12 +179,12 @@ export class CookViewPage implements OnInit, OnDestroy {
   protected settingByIngredientAmount_ = signal<number>(0)
   /** Ingredient row whose expander (units + scale-to-ingredient) is open; one at a time. */
   protected openIngredientIndex_ = signal<number | null>(null)
-  /** Long-press bookkeeping (<768px): the pending timer, its start point, and a click to swallow. */
+  /** Long-press bookkeeping (phone): the pending timer, its start point, and a click to swallow. */
   private longPressTimer_: ReturnType<typeof setTimeout> | null = null
   private longPressStart_: { x: number; y: number } | null = null
   private suppressClickUntil_ = 0
 
-  /** Below 768 (one scrolling page): the pane the switch buttons mark — follows the scroll. */
+  /** Phone (one scrolling page): the pane the switch buttons mark — follows the scroll. */
   protected activePane_ = signal<'ingredients' | 'steps'>('ingredients')
 
   /**
@@ -948,7 +948,7 @@ export class CookViewPage implements OnInit, OnDestroy {
     el?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
-  /** Scroll spy (<768): ingredients come first; steps become active once their pane top reaches the bars, or at the page end. */
+  /** Scroll spy (phone): ingredients come first; steps become active once their pane top reaches the bars, or at the page end. */
   protected onWindowScroll(): void {
     if (!this.isStackedLayout()) return
     const steps = this.el.nativeElement.querySelector('.cv-step-pane') as HTMLElement | null
@@ -1135,7 +1135,7 @@ export class CookViewPage implements OnInit, OnDestroy {
     this.toggleIngredientCheck(index)
   }
 
-  /** Long press (500ms, <768px) opens the row's expander instead of ticking it. */
+  /** Long press (500ms, phone) opens the row's expander instead of ticking it. */
   protected onIngredientPointerDown(event: PointerEvent, index: number): void {
     if (!this.isStackedLayout()) return
     this.cancelLongPress()
