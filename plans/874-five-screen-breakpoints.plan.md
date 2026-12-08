@@ -83,6 +83,10 @@ docs/brain/remarks/**
 e2e/ui/874-1.spec.ts
 .claude/todo.md
 plans/874-five-screen-breakpoints.plan.md
+src/app/shared/column-carousel/column-carousel.spec.ts
+src/app/shared/tooltip/disabled-why.directive.spec.ts
+src/app/shared/tooltip/disabled-why.shared-controls.spec.ts
+docs/workflow-kit/manifest.json
 ```
 
 The `.ts` lines are the files that use the breakpoint constants today. Another `.ts` or `.html` file → `approved:` ask.
