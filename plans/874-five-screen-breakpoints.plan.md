@@ -81,6 +81,9 @@ docs/brain/inventory.md
 docs/brain/component-families.md
 docs/brain/remarks/**
 e2e/ui/874-1.spec.ts
+src/app/core/breadcrumbs.md
+scripts/test/style-703.test.mjs
+scripts/test/style-720.test.mjs
 .claude/todo.md
 plans/874-five-screen-breakpoints.plan.md
 ```
@@ -173,3 +176,4 @@ line or file this plan names was removed, renamed or rewritten).
 ## Execution Notes
 - 2026-12-06 (Human): the style QA config lists only 3 screen widths; every new breakpoint step needs at least one width in `styleqa.widths` (`kit.config.json`) or the style pass that follows this plan would not look at it. FR 7 and the new [auto] check cover it.
 - 2026-12-06: program order decided — this plan runs alone after waves 2–4, then the style-unify sweep (`/styleqa` on every pilot page) uses these widths.
+- 2026-12-08 (Planner, answer to the builder's "replan needed" park in run pilot-w3): scope + `src/app/core/breadcrumbs.md` (rename the breakpoint names in its `styles/` row) and `scripts/test/style-703.test.mjs`, `scripts/test/style-720.test.mjs`. Those two tests pin `src/styles.scss` above the marker to commit 500f48c9 (append-only check). This plan's own breakpoint edit at the top of `styles.scss` is approved, so keep the append-only check and move the pin: the expected head is the pinned head with exactly this plan's breakpoint changes applied (a small, named transform like `withoutRetiredSheetRules`), not a new pin that would accept any edit. Continue from the pushed work on `feat/874-five-screen-breakpoints` (5df8fd6b).
