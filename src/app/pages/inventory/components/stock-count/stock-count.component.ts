@@ -64,7 +64,7 @@ import {
   type StockAiUnmatched
 } from './stock-ai-draft/stock-ai-draft.component'
 import type { StockExtractLine } from '@schemas/ai-stock-extract.schema'
-import { PHONE_NARROW_QUERY, PHONE_QUERY, TABLET_DOWN_QUERY } from '@utils/breakpoints'
+import { PHONE_QUERY, PHONE_SMALL_QUERY, TABLET_DOWN_QUERY } from '@utils/breakpoints'
 
 interface RowState {
   counted: boolean
@@ -245,11 +245,11 @@ export class StockCountComponent implements OnInit {
   })
   /** Plan 655: true below the desktop breakpoint; set from the media query and kept in step with it. */
   protected readonly narrow_ = signal(typeof window !== 'undefined' && window.matchMedia(NARROW_QUERY).matches)
-  /** Plan 657: true on a phone (≤ 767px); sizes the counted mark. */
+  /** Plan 657: true on a phone (≤ `$break-phone-max`); sizes the counted mark. */
   protected readonly phone_ = signal(typeof window !== 'undefined' && window.matchMedia(PHONE_QUERY).matches)
-  /** Plan 763: true on a narrow phone (≤ 419px), where a row is two lines. */
+  /** Plan 763: true on a small phone (≤ `$break-phone-small-max`), where a row is two lines. */
   protected readonly narrowPhone_ = signal(
-    typeof window !== 'undefined' && window.matchMedia(PHONE_NARROW_QUERY).matches
+    typeof window !== 'undefined' && window.matchMedia(PHONE_SMALL_QUERY).matches
   )
   /** Plan 657: the counted mark's size tokens for the current width. */
   protected readonly mark_ = computed(() => {
@@ -267,7 +267,7 @@ export class StockCountComponent implements OnInit {
   })
   /**
    * The phone's columns — the base column does not exist below desktop. One line: name, amount, unit, counted. On a
-   * narrow phone (≤ 419px, plans 762/763) the controls only: the name has a line of its own above them. The unit
+   * small phone (plans 762/763) the controls only: the name has a line of its own above them. The unit
    * column keeps room for the unit and the fixed slot beside it (plan 747): never under 6rem.
    */
   protected readonly mobileGridTemplate_ = computed(() => {
@@ -511,7 +511,7 @@ export class StockCountComponent implements OnInit {
     const phoneQuery = window.matchMedia(PHONE_QUERY)
     const onPhoneChange = (e: MediaQueryListEvent): void => this.phone_.set(e.matches)
     phoneQuery.addEventListener('change', onPhoneChange)
-    const narrowPhoneQuery = window.matchMedia(PHONE_NARROW_QUERY)
+    const narrowPhoneQuery = window.matchMedia(PHONE_SMALL_QUERY)
     const onNarrowPhoneChange = (e: MediaQueryListEvent): void => this.narrowPhone_.set(e.matches)
     narrowPhoneQuery.addEventListener('change', onNarrowPhoneChange)
     this.destroyRef_.onDestroy(() => {

@@ -58,7 +58,7 @@ span.asr-meta {
 
 @media (max-width: $break-tablet-max) {
   .asr-body {
-    grid-template-columns: 18rem minmax(0, 1fr);
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   }
 }
 

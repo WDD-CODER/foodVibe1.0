@@ -128,9 +128,9 @@ Each default is one `### <id>` section with these fields, one `- field: value` l
 ### one-breakpoint-set
 
 - status: on
-- rule: Every screen changes layout at the same three widths: phone up to 767px, tablet up to 1023px, desktop from 1024px; no screen picks its own width.
+- rule: Every screen changes layout at the same five widths: small phone up to 389px, phone up to 599px, tablet up to 1023px, desktop up to 1439px, large screen from 1440px; no screen picks its own width.
 - applies when: screen
-- how: the shared breakpoint names at the top of src/styles.scss ($break-phone-max, $break-tablet-max), used in every @media; plan 656 makes them the only set
+- how: the shared breakpoint names at the top of src/styles.scss ($break-phone-small-max, $break-phone-max, $break-tablet-max, $break-large-min), used in every @media; plans 656 and 874 make them the only set
 - check: files: src/**/*.scss; trigger: @media[^{]*\(\s*m(?:in|ax)-width:\s*\d+(?:\.\d+)?(?:px|em|rem); evidence: (?!x)x
 - exceptions: (say where it does not apply)
 - turned on: the Human, 2026-11-22

@@ -1,13 +1,15 @@
-/* The one breakpoint set (default `one-breakpoint-set`, plan 656): phone up to 767px, tablet 768–1023px,
- * desktop from 1024px. Every @media uses these four names; never a typed width. Component styles get the same
- * names from src/app/core/styles/_breakpoints.scss, the browser code from src/app/core/utils/breakpoints.ts;
- * scripts/test/breakpoints-no-literals.test.mjs keeps the three equal. */
-/* Plan 763: one narrower step inside the phone range, up to 419px, for a row that needs two lines only there. */
-$break-phone-narrow-max: 419px;
-$break-phone-max: 767px;
-$break-tablet-min: 768px;
+/* The one breakpoint set (default `one-breakpoint-set`, plans 656 and 874), five steps: small phone up to 389px,
+ * phone 390–599px, tablet 600–1023px, desktop 1024–1439px, large screen from 1440px. Every @media uses these
+ * names; never a typed width. Component styles get the same names from src/app/core/styles/_breakpoints.scss, the
+ * browser code from src/app/core/utils/breakpoints.ts; scripts/test/breakpoints-no-literals.test.mjs keeps the
+ * three equal. */
+$break-phone-small-max: 389px;
+$break-phone-max: 599px;
+$break-tablet-min: 600px;
 $break-tablet-max: 1023px;
 $break-desktop-min: 1024px;
+$break-desktop-max: 1439px;
+$break-large-min: 1440px;
 
 /* Designated global tokens (cssLayer): Liquid Glass design system
  * Theme: Liquid Glass — frosted surfaces (--bg-glass, --blur-glass), teal primary (--color-primary).
@@ -170,12 +172,14 @@ $break-desktop-min: 1024px;
   --tabbar-h: 3.5rem;      /* 56 — bottom tab bar, introduced in M3 */
   --topnav-h: 3.5rem;      /* 56 — top nav bar */
 
-  /* ---- Breakpoints (CSS): the four names above, for scripts and specs that read them (plan 656) ---- */
-  --bp-phone-narrow-max: #{$break-phone-narrow-max};
+  /* ---- Breakpoints (CSS): the names above, for scripts and specs that read them (plans 656, 874) ---- */
+  --bp-phone-small-max: #{$break-phone-small-max};
   --bp-phone-max: #{$break-phone-max};
   --bp-tablet-min: #{$break-tablet-min};
   --bp-tablet-max: #{$break-tablet-max};
   --bp-desktop-min: #{$break-desktop-min};
+  --bp-desktop-max: #{$break-desktop-max};
+  --bp-large-min: #{$break-large-min};
 
   /* ---- Chrome + kitchen tokens (plan 404, Cook View handoff) ----
      Design name → token: --pri → --color-primary-strong, --on-pri → --color-on-primary-strong,
@@ -407,7 +411,7 @@ body::before {
   }
 }
 
-/* Cook View edit mode on phones (≤767): the save bar sits above the tab bar, so the FAB hides and
+/* Cook View edit mode on phones (≤599): the save bar sits above the tab bar, so the FAB hides and
    the approve stamp lifts above the bar (plan 404). Set on <html> by CookViewPage. */
 @media (max-width: $break-phone-max) {
   :root.cv-editing app-hero-fab {
@@ -419,7 +423,7 @@ body::before {
   }
 }
 
-/* Cook View on phones (≤767) has its own top bar (back · title · theme · ⋮) and no sub-nav chips,
+/* Cook View on phones (≤599) has its own top bar (back · title · theme · ⋮) and no sub-nav chips,
    per the handoff; the chips row stays on every other page. */
 @media (max-width: $break-phone-max) {
   :root.cv-page-scroll app-tab-chips {
@@ -2788,7 +2792,7 @@ input[type='number']::-webkit-outer-spin-button {
   }
 }
 
-// Phone bottom chrome (≤767px): the fixed tab bar, and the lane above it where the round
+// Phone bottom chrome (≤599px): the fixed tab bar, and the lane above it where the round
 // button (hero-fab) and the approve stamp float (3.5rem button + 0.75rem gap + 0.5rem air).
 @media (max-width: $break-phone-max) {
   :root {
@@ -2879,6 +2883,15 @@ input[type='number']::-webkit-outer-spin-button {
   --page-max-content: 72rem;
   --page-max-narrow: 48rem;
   --page-gutter: var(--space-4);
+  /* Plan 874: the widest the app's content column gets on a tablet (720px) and on a large screen, and the widest
+     popup on a tablet. */
+  --page-max-tablet: 45rem;
+  --page-max-large: 80rem;
+  --popup-max-tablet: 35rem;
+
+  @media (max-width: $break-phone-small-max) {
+    --page-gutter: var(--space-3);
+  }
 
   @media (min-width: $break-desktop-min) {
     --page-gutter: var(--space-6);
@@ -3062,6 +3075,10 @@ input[type='number']::-webkit-outer-spin-button {
   @media (max-width: $break-phone-max) {
     padding: var(--space-4);
     border-radius: var(--radius-lg);
+  }
+
+  @media (max-width: $break-phone-small-max) {
+    padding: var(--space-3);
   }
 }
 
@@ -3398,6 +3415,28 @@ input[type='number']::-webkit-outer-spin-button {
 
 body.kb-open .c-modal-card {
   max-block-size: var(--modal-max-block);
+}
+
+/* Plan 874: on a tablet no popup is wider than 560px. The overlay's own room is capped, so a card that is already
+   narrower keeps its width and a wider one shrinks, whatever rule sized it. */
+@media screen and (min-width: $break-tablet-min) and (max-width: $break-tablet-max) {
+  .c-modal-overlay,
+  .c-modal-overlay[popover] {
+    padding-inline: calc((100% - var(--popup-max-tablet)) / 2);
+  }
+}
+
+/* Plan 874: small phones — 12px gutters, popups use the width, form buttons wrap. */
+@media (max-width: $break-phone-small-max) {
+  .c-modal-card {
+    width: calc(100% - 2 * var(--space-3));
+    margin-inline: var(--space-3);
+    padding: var(--space-4);
+  }
+
+  .c-form-actions {
+    flex-wrap: wrap;
+  }
 }
 
 .c-icon-btn.is-disabled {

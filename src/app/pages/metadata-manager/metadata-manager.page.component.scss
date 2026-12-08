@@ -38,7 +38,7 @@
     }
   }
 
-  // Phones (<=767px): the header hides its top bar (bottom tab bar only), so the chip bar sticks
+  // Phones (<=599px): the header hides its top bar (bottom tab bar only), so the chip bar sticks
   // flush to the top (safe area only) and a jumped-to section stops just under it. Plan 480.
   @media (max-width: $break-phone-max) {
     .mm-jump-nav-row {

@@ -1,12 +1,11 @@
 @use '../../core/styles/breakpoints' as *;
 /* Cook View — plan 404, from the Cook View handoff (.interface-design/handoffs/cook-view/README.md).
    Page header + meta chips (slim photo banner when the recipe has an image), two pane cards
-   (stacked single scrolling page below 768), ingredient rows with an expander, done/active/
+   (stacked single scrolling page on phones), ingredient rows with an expander, done/active/
    pending step rows with opt-in step clocks, and a kitchen dark mode that retints the whole
    viewport through :root.theme-kitchen in src/styles.scss. */
 
-// Breakpoints: the app's one set (plan 656, src/app/core/styles/_breakpoints.scss) — phone ≤767 ·
-// tablet 768–1023 · desktop ≥1024.
+// Breakpoints: the app's one set (plans 656 and 874, src/app/core/styles/_breakpoints.scss).
 
 :host {
   display: block;
@@ -188,7 +187,7 @@
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
-   Page header (plan 404 step 4) — phone top bar (≤767), page header with meta
+   Page header (plan 404 step 4) — phone top bar (≤599), page header with meta
    chips, header actions, export menu, slim photo banner.
    ───────────────────────────────────────────────────────────────────────── */
 .cv-icon-btn {
@@ -222,7 +221,7 @@
   }
 }
 
-// Phone-only top bar: replaces the app header (hidden ≤767). Full-bleed and sticky.
+// Phone-only top bar: replaces the app header (hidden on phones). Full-bleed and sticky.
 .cv-topbar {
   display: none;
   align-items: center;
@@ -719,7 +718,7 @@
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
-   Switch buttons (<768, plan 404 step 7) — sticky under the top bar / app header
+   Switch buttons (phone, plan 404 step 7) — sticky under the top bar / app header
    ───────────────────────────────────────────────────────────────────────── */
 .cv-segw {
   display: none;
@@ -795,7 +794,8 @@
 /* ─────────────────────────────────────────────────────────────────────────
    Two-column body — glass ingredient panel + step list
    ───────────────────────────────────────────────────────────────────────── */
-// Stacked below 768; two panes side by side (5fr / 6fr) from tablet up.
+// Stacked on phones; two panes side by side from tablet up (5fr / 6fr on desktop). Plan 874: in the tablet range the
+// two panes are equal and stack when the column cannot hold two of 18rem.
 .cv-body {
   display: flex;
   flex-direction: column;
@@ -805,24 +805,21 @@
 
   @media (min-width: $break-tablet-min) {
     display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
     align-items: start;
   }
 
   @media (min-width: $break-desktop-min) {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
     gap: var(--space-6);
   }
 }
 
 /* Panes (plan 404 step 5): card with a header + 4px progress bar; content grows with the page.
-   Stacked (<768): ingredients first, then steps; scroll-margin keeps a scrolled-to pane under the sticky bars. */
+   Stacked (phone): ingredients first, then steps; scroll-margin keeps a scrolled-to pane under the sticky bars. */
 .cv-pane,
 [data-step-index] {
   scroll-margin-top: 140px; // phone: top bar 60 + switch bar ~80
-
-  @media (min-width: $break-tablet-min) {
-    scroll-margin-top: 146px; // small tablet: app header 62 + switch bar ~84
-  }
 
   @media (min-width: $break-tablet-min) {
     scroll-margin-top: 80px; // tablet up: app header only
@@ -1046,7 +1043,7 @@
   }
 }
 
-// Stacked layout (<768): plain unit, faint ⇄ when other units exist. Tablet up: the unit chip.
+// Phone layout: plain unit, faint ⇄ when other units exist. Tablet up: the unit chip.
 .cv-ing-unit {
   color: var(--color-text-muted);
   font-size: var(--fs-base);

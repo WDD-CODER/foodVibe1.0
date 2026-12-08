@@ -80,7 +80,8 @@
   font-size: var(--fs-base);
 }
 
-@media (min-width: $break-tablet-min) {
+// Plan 874: map and panel side by side only on desktop — in the tablet column the map would be too narrow.
+@media (min-width: $break-desktop-min) {
   .floor-plan__body {
     flex-direction: row;
     align-items: flex-start;
@@ -127,7 +128,7 @@
   font-weight: var(--fw-semibold);
 }
 
-/* Plan 721: under 768 px the panel is shown only when open, in the page under the map. */
+/* Plan 721: on a phone the panel is shown only when open, in the page under the map. */
 @media (max-width: $break-phone-max) {
   .floor-plan__panel {
     display: none;
@@ -265,7 +266,7 @@
   display: none;
 }
 
-@media (min-width: $break-tablet-min) {
+@media (min-width: $break-desktop-min) {
   .floor-plan__canvas {
     flex: 1 1 auto;
   }
