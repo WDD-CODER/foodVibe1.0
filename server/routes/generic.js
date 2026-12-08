@@ -17,6 +17,7 @@ const { DISH_MONTH_SERVER_FIELDS } = require('../generated/schemas/entities/dish
 const { DISH_ALIAS_SERVER_FIELDS } = require('../generated/schemas/entities/dish-sales-alias.schema');
 const { normalizeProductName } = require('../utils/price-list-import');
 const { recordManualPrices } = require('../services/price-history');
+const { linkSourceFile } = require('../services/file-store');
 const { normalizePhone, phoneKey } = require('../generated/schemas/phone');
 const { CLONEABLE_TYPES, SOFT_DELETE_TYPES, ROUTER_WRITE_TYPES } = require('../constants/collections');
 const { expireDue } = require('../utils/request-expiry');
@@ -194,6 +195,14 @@ function withoutServerProfileFields(body) {
   const copy = { ...body };
   for (const key of PROFILE_SERVER_FIELDS) delete copy[key];
   return copy;
+}
+
+/** Plan 882: a menu import keeps `sourceFileId` only for a `menu` file of the caller's business; any other value is dropped. */
+async function withLinkedMenuFile(req, type, body) {
+  if (type !== 'menuImports' || !('sourceFileId' in body)) return body;
+  const { sourceFileId, ...rest } = body;
+  const linked = await linkSourceFile(req, sourceFileId, ['menu']);
+  return linked ? { ...rest, sourceFileId: linked } : rest;
 }
 
 /** Plan 427: permission action for changing or deleting a stored doc (locked taxonomy kinds are owner-only). */
@@ -623,6 +632,7 @@ router.post('/:type', verifyToken, async (req, res) => {
     if (entityType === PROFILES && safeEntity.assistant && typeof safeEntity.assistant === 'object') {
       safeEntity = { ...safeEntity, assistant: { ...safeEntity.assistant, level: 0 } };
     }
+    safeEntity = await withLinkedMenuFile(req, entityType, safeEntity);
     if (shared && !isPlatformAdmin(req)) return res.status(403).json({ error: 'Only an admin can add a shared term' });
     // Plan 427: permission before any write; a staff member's new doc is saved without money fields.
     if (!SYSTEM_TYPES.includes(entityType)) {
@@ -801,6 +811,7 @@ router.put('/:type/:id', verifyToken, async (req, res) => {
     if (req.params.type === DISH_ALIASES && typeof updatable.name === 'string') {
       updatable = { ...updatable, nameKey: normalizeProductName(updatable.name) };
     }
+    updatable = await withLinkedMenuFile(req, req.params.type, updatable);
     let rekeyed = null;
     let storedBefore = null;
     let previousEventClientId;

@@ -96,7 +96,7 @@ append the path to the scope block above and retry.
 
 ## Architecture Impact
 
-- INV-1: preserves — the new `menuImports` collection goes through `server/routes/generic.js` and `*-data.service.ts` unchanged; every import belongs to one business and reads and writes follow the existing owner/staff rules; the stored menu file is read only through `server/routes/files.js` (a member of the file's business).
+- INV-1: preserves — the new `menuImports` collection goes through `server/routes/generic.js` and `*-data.service.ts` (the one addition to `generic.js` narrows what a write may store: `sourceFileId`, ask 882-1); every import belongs to one business and reads and writes follow the existing owner/staff rules; the stored menu file is read only through `server/routes/files.js` (a member of the file's business).
 - INV-2: preserves — every import carries the business id and is read through `scopeFilter`; the collection is not cloneable, so a new business gets none.
 - INV-4: preserves — a new Zod schema (`menu-import.schema.ts`) in `shared/schemas/entities/` registered in `SCHEMA_BY_COLLECTION`; the server validates every write.
 - INV-6: preserves — the menu is still read through `POST /api/v1/ai/menu-import/dishes`, unchanged; no client-side key and no new AI call (matching uses the existing name score, in code).
@@ -181,7 +181,7 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`. Print one lin
 - 2026-12-07: drafted from card feedback ⑯–⑱ (plan 841). Human decisions: show the 3 closest matches; keep in the browser and store the uploaded image on the server, linked.
 - 2026-12-08 (builder): built 882-1..882-12. Step 0: drift report is plan-file commits only: ok.
 - all-user-entity-types.js, business-data.test.js, collections.test.js and the other listed server tests needed no edit: they derive from COLLECTIONS and pass.
-- server/routes/generic.js is unchanged (Architecture Impact), so linkSourceFile is not called for menuImports; routes/files.js still refuses a file of another business.
+- ask 882-1 (Human: `approved: server/routes/generic.js`): POST and PUT on menuImports keep `sourceFileId` only for this business's `menu` file (`linkSourceFile`) and drop it otherwise; a dropped value on PUT leaves the stored one. Covered in server/test/menu-import-schema.test.js; that file + source-file-link + cross-business -> 100 passed.
 - docs/brain/inventory.md: node scripts/inventory.mjs -> exit 0, no change.
 - targeted ng test (menu-import specs, data service, recipe builder) -> green; 11 related server test files -> 213 passed.
 - pnpm run test:ci -> first run 1 failed of 5017 (name not captured), rerun -> TOTAL: 5017 SUCCESS.

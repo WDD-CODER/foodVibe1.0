@@ -1,6 +1,8 @@
 'use strict'
-/** Plan 882: the stored shape of a kept menu import, read from the compiled shared schemas. */
+/** Plan 882: the stored shape of a kept menu import (compiled shared schemas), and which menu file a write may link. */
 
+const request = require('supertest')
+const { buildTestApp, teardownTestApp, signTestToken, testDb } = require('./helpers/app')
 const S = require('../generated/schemas/entities')
 const { COLLECTIONS } = require('../constants/collections')
 
@@ -40,5 +42,44 @@ describe('menuImportSchema', () => {
     expect(COLLECTIONS.find(c => c.name === 'menuImports')).toEqual({
       name: 'menuImports', userData: true, cloneable: false, backup: true, searchable: false, softDelete: true,
     })
+  })
+})
+
+describe('sourceFileId through the generic data API', () => {
+  const OWNER = { userId: 'own1', name: 'owner', businessId: 'b1', businessRole: 'owner' }
+  const file = (_id, businessId, purpose) => ({ _id, businessId, kind: 'source', purpose })
+  const refused = ['other-business', 'other-purpose', 'unknown', null, 7]
+  let app
+  const auth = () => ({ Authorization: `Bearer ${signTestToken(OWNER)}` })
+  const create = changes => request(app).post('/api/v1/data/menuImports').set(auth())
+    .send({ fileName: 'menu.jpg', done: false, rows: [row(1)], ...changes })
+  const update = (id, changes) => request(app).put(`/api/v1/data/menuImports/${id}`).set(auth()).send(changes)
+  const stored = id => testDb().collection('menuImports').findOne({ _id: id })
+
+  beforeAll(async () => {
+    app = await buildTestApp()
+    await testDb().collection('storedFiles').insertMany([
+      file('mine', 'b1', 'menu'), file('mine-2', 'b1', 'menu'), file('other-business', 'b2', 'menu'), file('other-purpose', 'b1', 'prices'),
+    ])
+  }, 60000)
+  afterAll(async () => { await teardownTestApp() })
+
+  it('POST and PUT keep a menu file of this business', async () => {
+    const created = await create({ sourceFileId: 'mine' })
+    expect([created.status, created.body.sourceFileId]).toEqual([201, 'mine'])
+    expect((await update(created.body._id, { sourceFileId: 'mine-2' })).status).toBe(200)
+    expect((await stored(created.body._id)).sourceFileId).toBe('mine-2')
+  })
+
+  it.each(refused)('POST saves the import without the file %s', async sourceFileId => {
+    const created = await create({ sourceFileId })
+    expect(created.status).toBe(201)
+    expect(await stored(created.body._id)).not.toHaveProperty('sourceFileId')
+  })
+
+  it.each(refused)('PUT drops the file %s and keeps the stored one', async sourceFileId => {
+    const { _id } = (await create({ sourceFileId: 'mine' })).body
+    expect((await update(_id, { sourceFileId, done: true })).status).toBe(200)
+    expect(await stored(_id)).toMatchObject({ sourceFileId: 'mine', done: true })
   })
 })
