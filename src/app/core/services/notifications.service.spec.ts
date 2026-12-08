@@ -62,6 +62,36 @@ describe('NotificationsService (plan 646)', () => {
     await done
   })
 
+  it('plan 884: a menu cost alert is posted, and the list is read again only when one was written', async () => {
+    const alert = { dishId: 'd1', dishName: 'מנה', costFrom: 10, costTo: 12, profitFrom: null, profitTo: null }
+    const post = () => http.expectOne((r) => r.url.endsWith('/api/v1/notifications/menu-cost') && r.method === 'POST')
+    const skipped = service.sendMenuCostAlert(alert)
+    const request = post()
+    expect(request.request.body).toEqual(alert)
+    request.flush({ written: 0 })
+    await skipped
+    http.expectNone((r) => r.url.includes('?limit=50'))
+    const written = service.sendMenuCostAlert(alert)
+    post().flush({ written: 1 })
+    await Promise.resolve()
+    flush([row('a')])
+    await written
+    expect(service.rows_().length).toBe(1)
+  })
+
+  it('plan 884: a refused menu cost alert is swallowed', async () => {
+    const done = service.sendMenuCostAlert({
+      dishId: 'd1',
+      dishName: 'מנה',
+      costFrom: 1,
+      costTo: 2,
+      profitFrom: null,
+      profitTo: null
+    })
+    http.expectOne((r) => r.url.endsWith('/menu-cost')).flush({}, { status: 403, statusText: 'Forbidden' })
+    await expectAsync(done).toBeResolved()
+  })
+
   it('polls every 60 s and asks nothing while the tab is hidden', fakeAsync(() => {
     let hidden = false
     spyOnProperty(document, 'visibilityState', 'get').and.callFake(() => (hidden ? 'hidden' : 'visible'))

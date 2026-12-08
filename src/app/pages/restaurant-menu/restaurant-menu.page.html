@@ -109,8 +109,13 @@
       }
     </div>
     } @else { @for (row of rows_(); track row.dish._id) {
-    <div class="c-list-row" role="row" data-testid="menu-dish-row">
-      <div class="col-name c-list-body-cell rm-row__cell rm-row__cell--name" role="cell" [appTooltip]="row.dish.name">
+    <div class="c-list-row" role="row" data-testid="menu-dish-row" [class.c-list-row--changed]="row.changedTip">
+      <div
+        class="col-name c-list-body-cell rm-row__cell rm-row__cell--name"
+        role="cell"
+        [attr.tabindex]="row.changedTip ? 0 : null"
+        [appTooltip]="row.changedTip || row.dish.name"
+      >
         <span class="rm-row__ellipsis">{{ row.dish.name }}</span>
       </div>
       <app-column-carousel-cell>
@@ -192,7 +197,18 @@
         >
           <lucide-icon name="pencil" [size]="18"></lucide-icon>
         </button>
-        @if (row.dish.active !== false) {
+        @if (row.changedTip) {
+        <button
+          type="button"
+          class="c-icon-btn"
+          data-testid="menu-dish-confirm-price"
+          [attr.aria-label]="'menu_dish_confirm_price' | translatePipe"
+          [appTooltip]="'menu_dish_confirm_price' | translatePipe"
+          (click)="confirmPrice(row.dish); $event.stopPropagation()"
+        >
+          <lucide-icon name="check" [size]="18"></lucide-icon>
+        </button>
+        } @if (row.dish.active !== false) {
         <button
           type="button"
           class="c-icon-btn danger"

@@ -3538,3 +3538,8 @@ a[class*='c-chip--'] {
   display: grid;
   gap: var(--space-4);
 }
+
+/* Plan 884: something about the row changed since the user last accepted it. */
+.c-list-row--changed .c-list-body-cell {
+  background: var(--bg-danger-subtle);
+}

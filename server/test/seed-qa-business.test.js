@@ -92,6 +92,7 @@ describe('seed-qa-business', () => {
     assert.equal(await count('products', { 'purchaseOptions.barcode': { $exists: true } }), 1)
     assert.equal(await count('monthPlans'), 2)
     assert.equal(await count('menuDishes'), 6)
+    assert.equal(await count('menuDishes', { name: 'פילה סלמון בגריל', 'costSnapshot.cost': 17.2 }), 1)
     assert.equal(await count('purchaseOrders'), 3)
     assert.equal(await count('equipment'), 4)
     assert.equal(await count('menuImports'), 1)

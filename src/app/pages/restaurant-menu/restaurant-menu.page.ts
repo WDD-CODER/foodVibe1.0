@@ -1,8 +1,19 @@
-import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal, signal } from '@angular/core'
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  linkedSignal,
+  signal,
+  untracked
+} from '@angular/core'
 import { FormsModule } from '@angular/forms'
 import { LucideAngularModule } from 'lucide-angular'
 import { MenuDishDataService } from '@services/menu-dish-data.service'
-import { MenuDishCostService } from '@services/menu-dish-cost.service'
+import { MenuDishCostService, type MenuDishCostChange } from '@services/menu-dish-cost.service'
+import { NotificationsService, type MenuCostAlert } from '@services/notifications.service'
+import { TaxonomyStore } from '@services/taxonomy-store.service'
 import { PermissionService } from '@services/permission.service'
 import { MetadataRegistryService } from '@services/metadata-registry.service'
 import { BusinessService } from '@services/business.service'
@@ -65,7 +76,7 @@ export class RestaurantMenuPage {
     { id: 'cost', track: '1.2fr', min: '6rem', fall: 5 },
     { id: 'profit', track: '1fr', min: '5.5rem', fall: 2 },
     { id: 'profit-pct', track: '1fr', min: '5rem', fall: 1 },
-    { id: 'actions', track: '6.5rem', min: '6.5rem', phoneTrack: '3rem', phoneMin: '3rem', stay: true }
+    { id: 'actions', track: '8.5rem', min: '8.5rem', phoneTrack: '3rem', phoneMin: '3rem', stay: true }
   ]
 
   private readonly data = inject(MenuDishDataService)
@@ -75,7 +86,16 @@ export class RestaurantMenuPage {
   private readonly translation = inject(TranslationService)
   private readonly confirmModal = inject(ConfirmModalService)
   private readonly userMsg = inject(UserMsgService)
-  private readonly business = inject(BusinessService).business_
+  private readonly businessService = inject(BusinessService)
+  private readonly business = this.businessService.business_
+  private readonly notifications = inject(NotificationsService)
+  private readonly taxonomy = inject(TaxonomyStore)
+
+  /** Plan 884: custom units and the business's VAT are read, so a cost is safe to compare and to store. */
+  private readonly costsReady_ = computed(() => this.taxonomy.isLoaded_() && this.businessService.loaded_())
+  /** Dishes already baselined, and dish + new cost already alerted, in this visit. */
+  private readonly stamped_ = new Set<string>()
+  private readonly alerted_ = new Set<string>()
 
   protected readonly isStaff_ = this.permission.isStaff_
   protected readonly noCourse = NO_COURSE
@@ -158,7 +178,9 @@ export class RestaurantMenuPage {
         const net = this.cost.netPrice(dish)
         const left = platform ? this.cost.leftOnPlatform(dish, platform) : this.cost.leftPerDish(dish)
         const overTarget = this.cost.isOverTarget(dish)
+        const change = this.costsReady_() && dish.active !== false ? this.cost.costChange(dish) : null
         return {
+          changedTip: change ? this.changedTip_(change) : '',
           dish,
           cost,
           net,
@@ -175,6 +197,68 @@ export class RestaurantMenuPage {
   constructor() {
     if (!this.isStaff_()) void this.load()
     else this.isLoading_.set(false)
+    effect(() => this.watchCosts_())
+  }
+
+  /** Plan 884: stores the first cost of a dish that has none, and alerts once for each changed cost. */
+  private watchCosts_(): void {
+    if (this.isStaff_() || this.isLoading_() || !this.costsReady_()) return
+    const baseline: MenuDish[] = []
+    const alerts: MenuCostAlert[] = []
+    for (const dish of this.dishes_()) {
+      if (dish.active === false) continue
+      if (!dish.costSnapshot) {
+        const costSnapshot = this.cost.snapshotOf(dish)
+        if (costSnapshot && !this.stamped_.has(dish._id)) {
+          this.stamped_.add(dish._id)
+          baseline.push({ ...dish, costSnapshot })
+        }
+        continue
+      }
+      const change = this.cost.costChange(dish)
+      const key = `${dish._id}:${change?.costTo}`
+      if (change && !this.alerted_.has(key)) {
+        this.alerted_.add(key)
+        alerts.push({ dishId: dish._id, dishName: dish.name, ...change })
+      }
+    }
+    untracked(() => {
+      if (baseline.length) void this.saveBaseline_(baseline)
+      for (const alert of alerts) void this.notifications.sendMenuCostAlert(alert)
+    })
+  }
+
+  /** One save per dish, silently: a failure is logged by the data service and tried again on the next visit. */
+  private async saveBaseline_(dishes: MenuDish[]): Promise<void> {
+    for (const dish of dishes) {
+      try {
+        await this.data.updateDish(dish)
+      } catch {
+        /* nothing to tell the owner: the dish simply has no baseline yet */
+      }
+    }
+  }
+
+  /** Plan 884: the owner accepts the current cost; the row returns to normal. */
+  protected async confirmPrice(dish: MenuDish): Promise<void> {
+    const costSnapshot = this.cost.snapshotOf(dish)
+    if (!costSnapshot) return
+    try {
+      await this.data.updateDish({ ...dish, costSnapshot })
+    } catch {
+      this.userMsg.onSetErrorMsg(this.translation.translate('save_failed'))
+    }
+  }
+
+  /** Plan 884: what moved since the snapshot; the profit part only when both profits are known. */
+  private changedTip_(change: MenuDishCostChange): string {
+    const priced = change.profitFrom != null && change.profitTo != null
+    return this.translation
+      .translate(priced ? 'menu_dish_cost_changed_hint' : 'menu_dish_cost_changed_hint_no_price')
+      .replace('{{costFrom}}', this.money(change.costFrom))
+      .replace('{{costTo}}', this.money(change.costTo))
+      .replace('{{profitFrom}}', this.money(change.profitFrom))
+      .replace('{{profitTo}}', this.money(change.profitTo))
   }
 
   protected async load(): Promise<void> {

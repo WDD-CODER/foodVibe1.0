@@ -9,6 +9,7 @@ process.env.IMPORT_LIMIT_MAX = '200'
 const { buildTestApp, teardownTestApp, signTestToken, testDb } = require('./helpers/app')
 const { productBody, supplierBody, stored } = require('./helpers/v2-docs')
 const { captureLogs } = require('./helpers/log-capture')
+const { clearModuleCache } = require('../middleware/require-module')
 
 let app
 let logs
@@ -164,5 +165,50 @@ describe('reading alerts', () => {
     expect((await request(app).get('/api/v1/notifications')).status).toBe(401)
     expect((await request(app).post('/api/v1/notifications/read-all')).status).toBe(401)
     expect((await request(app).post('/api/v1/notifications/x/read')).status).toBe(401)
+  })
+})
+
+describe('menu cost alerts (plan 884)', () => {
+  const body = { dishId: 'dish1', dishName: 'שם מהדפדפן', costFrom: 10, costTo: 12, profitFrom: 50, profitTo: 48 }
+  const send = (who, extra = {}) => request(app).post('/api/v1/notifications/menu-cost').set(as(who)).send({ ...body, ...extra })
+  const count = () => col('notifications').countDocuments({})
+
+  beforeEach(async () => {
+    clearModuleCache()
+    await seedBusiness()
+    await col('businesses').updateMany({}, { $set: { modules: ['dish_analysis'] } })
+    await col('menuDishes').insertMany([
+      { _id: 'dish1', businessId: 'b1', name: 'סלמון', costSource: 'typed', typedCost: 12, active: true },
+      { _id: 'dish2', businessId: 'b2', name: 'של אחר', costSource: 'typed', typedCost: 12, active: true },
+    ])
+  })
+
+  it('writes one alert per recipient with the stored dish name', async () => {
+    const res = await send(OWNER)
+    expect(res.status).toBe(200)
+    expect(res.body).toEqual({ written: 2 })
+    const rows = await col('notifications').find({}).toArray()
+    expect(rows.map(r => r.userId).sort()).toEqual(['con1', 'own1'])
+    expect(rows[0]).toMatchObject({ businessId: 'b1', kind: 'menu_cost_changed', dishId: 'dish1', dishName: 'סלמון', costFrom: 10, costTo: 12, profitFrom: 50, profitTo: 48 })
+    expect((await list(OWNER)).body.unread).toBe(1)
+  })
+
+  it('a repeat with the same dish and new cost writes none; another new cost writes again', async () => {
+    await send(OWNER)
+    expect((await send(OWNER)).body).toEqual({ written: 0 })
+    expect(await count()).toBe(2)
+    expect((await send(OWNER, { costTo: 13, profitFrom: null, profitTo: null })).body).toEqual({ written: 2 })
+    expect(await count()).toBe(4)
+  })
+
+  it('refuses staff, a dish of another business, a bad body, a missing token and a business without the module', async () => {
+    expect((await send(STAFF)).status).toBe(403)
+    expect((await send(OWNER, { dishId: 'dish2' })).status).toBe(404)
+    expect((await send(OWNER, { costTo: 'x' })).status).toBe(400)
+    expect((await request(app).post('/api/v1/notifications/menu-cost').send(body)).status).toBe(401)
+    clearModuleCache()
+    await col('businesses').updateOne({ _id: 'b1' }, { $set: { modules: [] } })
+    expect((await send(OWNER)).body.error).toBe('MODULE_OFF')
+    expect(await count()).toBe(0)
   })
 })

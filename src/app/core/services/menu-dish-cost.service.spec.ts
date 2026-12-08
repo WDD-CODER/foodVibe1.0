@@ -158,6 +158,48 @@ describe('MenuDishCostService', () => {
     expect(service.leftPerDish(dish({ costSource: 'recipe', recipeId: 'r1', priceWithVat: 118 }))).toBeNull()
   })
 
+  describe('cost changed since the snapshot (plan 884)', () => {
+    const typed = (cost: number, snapshot?: number) =>
+      dish({
+        costSource: 'typed',
+        typedCost: cost,
+        priceWithVat: 118,
+        ...(snapshot != null ? { costSnapshot: { cost: snapshot, left: 100 - snapshot, at: 1 } } : {})
+      })
+
+    it('snapshot 10, cost 12: changed, with old and new cost and profit', () => {
+      expect(service.costChange(typed(12, 10))).toEqual({ costFrom: 10, costTo: 12, profitFrom: 90, profitTo: 88 })
+    })
+
+    it('a cost that went down is a change too', () => {
+      expect(service.costChange(typed(8, 10))?.costTo).toBe(8)
+    })
+
+    it('an equal cost, or less than 0.01 apart, is not changed', () => {
+      expect(service.costChange(typed(10, 10))).toBeNull()
+      expect(service.costChange(typed(10.004, 10))).toBeNull()
+      expect(service.costChange(typed(10.01, 10))).not.toBeNull()
+    })
+
+    it('no snapshot is not changed', () => {
+      expect(service.costChange(typed(12))).toBeNull()
+    })
+
+    it('a dish that is not fully costed is not changed and has no snapshot', () => {
+      productsSignal.set([product('p1', 0, 'gram')])
+      recipesSignal.set([recipe('r1', 'p1')])
+      const partial = dish({ costSource: 'recipe', recipeId: 'r1', costSnapshot: { cost: 10, left: null, at: 1 } })
+      expect(service.costChange(partial)).toBeNull()
+      expect(service.snapshotOf(partial)).toBeNull()
+      expect(service.costChange(dish({ costSnapshot: { cost: 10, left: null, at: 1 } }))).toBeNull()
+    })
+
+    it('the snapshot holds the rounded cost, the profit (null without a price) and the time', () => {
+      expect(service.snapshotOf(typed(10.456), 5)).toEqual({ cost: 10.46, left: 89.54, at: 5 })
+      expect(service.snapshotOf(dish({ costSource: 'typed', typedCost: 3 }), 5)).toEqual({ cost: 3, left: null, at: 5 })
+    })
+  })
+
   describe('delivery commission (plan 866)', () => {
     const typed = (cost: number, price?: number) => dish({ costSource: 'typed', typedCost: cost, priceWithVat: price })
     const withWolt = (woltPct: number, extra: { dealerType?: 'murshe' | 'patur' } = {}) =>

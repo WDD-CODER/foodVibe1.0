@@ -71,15 +71,28 @@ export class NotificationBellComponent implements OnInit, OnDestroy {
     this.isOpen_.update((open) => !open)
   }
 
-  /** The alert text from `alert_price_change`. */
+  /** The alert text: `alert_price_change`, or the dish's cost (and profit) for `menu_cost_changed` (plan 884). */
   protected text(row: AlertRow): string {
+    if (row.kind === 'menu_cost_changed') return this.menuCostText_(row)
     return this.translation
       .translate('alert_price_change')
       .replace('{product}', row.productName)
-      .replace('{from}', formatMoney(row.from))
-      .replace('{to}', formatMoney(row.to))
+      .replace('{from}', formatMoney(row.from ?? 0))
+      .replace('{to}', formatMoney(row.to ?? 0))
       .replace('{pct}', `${row.changePct > 0 ? '+' : ''}${formatPct1(row.changePct)}`)
-      .replace('{supplier}', row.supplierName)
+      .replace('{supplier}', row.supplierName ?? '')
+  }
+
+  private menuCostText_(row: AlertRow): string {
+    const { profitFrom, profitTo } = row
+    const priced = profitFrom != null && profitTo != null
+    return this.translation
+      .translate(priced ? 'alert_menu_cost_changed' : 'alert_menu_cost_changed_no_price')
+      .replace('{dish}', row.dishName ?? row.productName)
+      .replace('{from}', formatMoney(row.costFrom ?? 0))
+      .replace('{to}', formatMoney(row.costTo ?? 0))
+      .replace('{profitFrom}', formatMoney(profitFrom ?? 0))
+      .replace('{profitTo}', formatMoney(profitTo ?? 0))
   }
 
   /** The business name, only when the alert is not about the business the user is in. */
@@ -95,7 +108,9 @@ export class NotificationBellComponent implements OnInit, OnDestroy {
       await this.user.switchBusiness(row.businessId === this.user.homeBusinessId_() ? null : row.businessId)
       return
     }
-    await this.router.navigate(['/inventory/edit', row.productId])
+    await this.router.navigate(
+      row.kind === 'menu_cost_changed' ? ['/restaurant-menu'] : ['/inventory/edit', row.productId]
+    )
   }
 
   protected markAll(): void {
