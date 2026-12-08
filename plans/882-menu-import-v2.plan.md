@@ -72,6 +72,7 @@ docs/brain/inventory.md
 docs/brain/remarks/**
 .claude/todo.md
 plans/882-menu-import-v2.plan.md
+server/routes/generic.js
 ```
 
 ## Read Scope
