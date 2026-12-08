@@ -9,6 +9,7 @@ import { RecipeBuilderPage } from './recipe-builder.page'
 import { AiRecipeDraftService } from '@services/ai-recipe-draft.service'
 import { KitchenStateService } from '@services/kitchen-state.service'
 import { UserMsgService } from '@services/user-msg.service'
+import { MasterPushService } from '@services/master-push.service'
 import { LucideAngularModule } from 'lucide-angular'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
 
@@ -250,6 +251,8 @@ describe('RecipeBuilderComponent', () => {
         const refs = component as unknown as { recipeHeaderRef_: () => unknown; ingredientsTableRef_: () => unknown }
         spyOn(refs, 'recipeHeaderRef_').and.returnValue(undefined)
         spyOn(refs, 'ingredientsTableRef_').and.returnValue(undefined)
+        // A session left by another spec may be an admin's, whose new recipe asks "for everyone?" and waits.
+        spyOn(TestBed.inject(MasterPushService), 'askScope').and.resolveTo('mine' as never)
         spyOn(TestBed.inject(KitchenStateService), 'saveRecipe').and.resolveTo({
           _id: 'new1',
           nameHebrew: 'x'

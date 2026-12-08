@@ -185,3 +185,4 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`. Print one lin
 - targeted ng test (menu-import specs, data service, recipe builder) -> green; 11 related server test files -> 213 passed.
 - pnpm run test:ci -> first run 1 failed of 5017 (name not captured), rerun -> TOTAL: 5017 SUCCESS.
 - 2026-12-08 (builder): after the commit test:ci failed once in supplier-picker.component.spec.ts:263 (a popover position test, not touched here); see the rerun in the result.
+- 2026-12-08 (builder): a later full run showed the new builder save test timing out (an admin session left by another spec) - fixed in the spec - and one product-form failure (RouterLink subscribe); product-form, supplier-picker and the builder spec together -> 74 of 74. Final full run -> TOTAL: 5017 SUCCESS; build, lint, kit checks, scope and test:server -> exit 0.
