@@ -122,6 +122,8 @@ append the path to the scope block above and retry.
 - `stock-area.service.ts` (`StockAreaService`, the browser's one client of the `stockAreas` collection) — family: entity-data-service — rung: 1 — why: extends `BaseEntityDataService` the way `DishSalesMonthDataService` does; it adds only `saveArea`, `removeArea` and the sorted list.
 - `stock-areas-dialog.component.ts` (add, rename, order and delete areas) — family: modal-shell — rung: 3 — why: built from `ModalShellComponent` like `return-reasons-dialog`, with the shared `app-custom-select` for the rhythm and the shared confirm modal for delete; no existing dialog edits an ordered list of products, so the dialog is new while every piece in it is reused. The up and down move uses buttons, not the drag-reorder family, because a shelf list is short and a phone has no hover.
 The area chips are the existing `c-chip c-chip--tab` classes used by the count page's tabs, and the dialog's `sa-*` classes live in its component `.scss`, so no new `.c-*` class is created.
+- Dialog classes `.sa-dialog`, `.sa-name`, `.sa-area`, `.sa-area__cadence`, `.sa-product`, `.sa-product__name`, `.sa-product__many` — family: modal-shell — rung: 3 — why: they only place the dialog's parts over the `.c-stack`, `.c-cluster`, `.c-note`, `.c-input` and `.c-icon-btn` engines.
+- Count page classes `.stock-count__areas`, `.stock-count__banner`, `.stock-count__past-list--money` — family: list-page — rung: 2 — why: page-local pieces of the existing count page: the chip row, the reminder line and the extra value column of the past-counts row.
 
 ## Adopt Check
 - none — why: no npm package is added; the value is plain arithmetic, the reminder is date arithmetic, ids come from `newId` (server) and the generic API (areas).

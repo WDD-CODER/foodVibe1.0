@@ -6,11 +6,11 @@
   [dismissible]="!saving_()"
   (dismissed)="closed.emit()"
 >
-  <div class="sa-dialog" data-testid="stk-areas-dialog">
-    <div class="sa-add">
+  <div class="c-stack sa-dialog" data-testid="stk-areas-dialog">
+    <div class="c-cluster">
       <input
         type="text"
-        class="c-input sa-add__name"
+        class="c-input sa-name"
         data-testid="stk-area-new-name"
         autocomplete="off"
         [maxLength]="nameMax"
@@ -36,11 +36,11 @@
     }
 
     @for (view of views_(); track view.area.key) {
-      <section class="sa-area" data-testid="stk-area-panel">
-        <div class="sa-area__head">
+      <section class="c-glass-panel c-stack sa-area" data-testid="stk-area-panel">
+        <div class="c-cluster">
           <input
             type="text"
-            class="c-input sa-area__name"
+            class="c-input sa-name"
             data-testid="stk-area-name"
             autocomplete="off"
             [maxLength]="nameMax"
@@ -74,12 +74,12 @@
           <p class="c-field-error" data-testid="stk-area-name-error">{{ view.nameError | translatePipe }}</p>
         }
 
-        <p class="sa-area__caption">{{ 'stk_area_products' | translatePipe }}</p>
+        <span class="c-note">{{ 'stk_area_products' | translatePipe }}</span>
         @if (view.products.length > 0) {
           <app-scroll-area maxBlockSize="14rem">
-            <ol class="sa-products">
+            <div role="list">
               @for (p of view.products; track p._id; let first = $first; let last = $last) {
-                <li class="sa-product" data-testid="stk-area-product">
+                <div class="sa-product" role="listitem" data-testid="stk-area-product">
                   <span class="sa-product__name">{{ p.nameHebrew }}</span>
                   @if (inMany_().has(p._id)) {
                     <span
@@ -124,9 +124,9 @@
                   >
                     <lucide-icon name="trash-2" [size]="16"></lucide-icon>
                   </button>
-                </li>
+                </div>
               }
-            </ol>
+            </div>
           </app-scroll-area>
         }
 
@@ -158,7 +158,7 @@
         type="button"
         class="c-btn-primary"
         data-testid="stk-areas-save"
-        [disabled]="saving_()"
+        [attr.aria-busy]="saving_()"
         [appDisabledWhy]="saveWhy_() ? (saveWhy_()! | translatePipe) : null"
         (click)="save()"
       >

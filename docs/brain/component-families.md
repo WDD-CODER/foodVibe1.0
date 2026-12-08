@@ -108,7 +108,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
   quick-edit-product, translation-key, label-creation, ai-menu, ai-product, ai-recipe, unit-creator, unit-edit-dialog.
 - Lint: `reuse-lint` rule `hand-drawn-modal-overlay` warns on a new `class="… c-modal-overlay"` in a template; rule `native-browser-dialog` warns on a new `window.confirm` / `alert` / `prompt` (use `ConfirmModalService`).
 - Plan 873: the team tab's invite and add-without-email forms are popups on the shell: `src/app/pages/settings/components/team-invite-modal/` (`app-team-invite-modal`) and `team-add-modal/` (`app-team-add-modal`).
-- Plan 863: `StockAreasDialogComponent` (`src/app/pages/inventory/components/stock-count/stock-areas-dialog/`) — the storage areas of the stock count (ordered product lists with up / down buttons), on `app-modal-shell`; its page-local `.sa-*` classes only place its parts.
+- Plan 863: `StockAreasDialogComponent` (`src/app/pages/inventory/components/stock-count/stock-areas-dialog/`) — the storage areas of the stock count (ordered product lists with up / down buttons), on `app-modal-shell`; its page-local classes `.sa-dialog`, `.sa-name`, `.sa-area`, `.sa-area__cadence`, `.sa-product`, `.sa-product__name`, `.sa-product__many` only place its parts.
 - Plans 704, 711 and 713 moved the trash history popup, the equipment phone panel and the six popups that drew `.c-modal-overlay` by hand onto `app-modal-shell`; they are users now.
 - Known copies: none. Kept off the shell on purpose:
   Not engine-based (own `role="dialog"` + Escape, kept off the shell to keep their look):
