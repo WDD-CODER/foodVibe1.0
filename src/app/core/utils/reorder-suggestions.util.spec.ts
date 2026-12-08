@@ -114,6 +114,29 @@ describe('reorder-suggestions.util', () => {
     expect(more.pack?.count).toBe(2)
   })
 
+  it('rounds to the supplier purchase unit, as the event cards do, and prices the whole pack', () => {
+    const sacks = product({
+      purchaseOptions: [
+        { unitSymbol: 'שק', uom: 'kg', conversionRate: 25, supplierIds: ['s1'], priceOverride: 100 }
+      ] as Product['purchaseOptions']
+    })
+    const { lines } = build([sacks], [{ productId: 'p1', baseQuantity: 4, countedAt: NOW }])
+    const item = itemFor(lines[0], 's1', null)
+    expect(item.qty).toBe(25)
+    expect(item.pack).toEqual({ count: 1, size: 25, unit: 'שק' })
+    expect(item.cost).toBe(100)
+    expect(reorderOrderLines([item], true)[0]).toEqual(
+      jasmine.objectContaining({ buyQty: 25, purchase: { unit: 'שק', count: 1 }, expectedPrice: 100 })
+    )
+    expect(buildReorderMessage('ירקות', '2026-12-08', [item], t)).toContain('(1 שק)')
+  })
+
+  it('translates a pack named by a unit key', () => {
+    const packed = product({ sources: [{ supplierId: 's1', price: 5, packSize: 12, packUnit: 'unit' }] })
+    const { lines } = build([packed], [{ productId: 'p1', baseQuantity: 4, countedAt: NOW }])
+    expect(buildReorderMessage('ירקות', '2026-12-08', [itemFor(lines[0], 's1', null)], t)).toContain('(1 יח׳)')
+  })
+
   it('takes the cheapest priced source whose supplier exists', () => {
     const p = product({
       sources: [

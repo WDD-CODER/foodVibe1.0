@@ -49,6 +49,9 @@
               @if (card.nextText) {
                 <span class="c-note" data-testid="reorder-next">{{ card.nextText }}</span>
               }
+              @if (card.orderByText) {
+                <span class="c-note" data-testid="reorder-order-by">{{ card.orderByText }}</span>
+              }
               @if (canMoney_() && card.minimumText) {
                 <span class="reorder__warn" data-testid="reorder-minimum">{{ card.minimumText }}</span>
               }
@@ -112,7 +115,8 @@
                     @if (item.pack) {
                       <span class="c-note" data-testid="reorder-pack">{{ packText(item) }}</span>
                     }
-                    @if (item.line.sources.length > 1) {
+                    <!-- The picker lists each supplier's price, so only a money role gets it. -->
+                    @if (canMoney_() && item.line.sources.length > 1) {
                       @if (productOf(item.line); as product) {
                         <app-supplier-picker
                           [product]="product"

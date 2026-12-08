@@ -248,6 +248,35 @@ describe('ReorderComponent', () => {
     expect(all('reorder-card')).toHaveSize(0)
   })
 
+  it('shows the order-by date and cutoff time of the next delivery', async () => {
+    products.set([product('p1', 'קמח', 's1')])
+    suppliers.set([supplier('s1', 'ירקות כהן', { leadTimeDays: 2, orderCutoffTime: '14:00' })])
+    await setup([counted('p1', 4)])
+    expect(q('reorder-next')).not.toBeNull()
+    expect(q('reorder-order-by')?.textContent).toContain('supplier_terms_order_by_time')
+  })
+
+  it('shows no order-by date for a supplier without terms', async () => {
+    products.set([product('p1', 'קמח', 's1')])
+    suppliers.set([supplier('s1', 'ירקות כהן')])
+    await setup([counted('p1', 4)])
+    expect(q('reorder-order-by')).toBeNull()
+  })
+
+  it('offers the supplier picker, which lists prices, only to a money role', async () => {
+    const two = [
+      { supplierId: 's1', price: 5 },
+      { supplierId: 's2', price: 6 }
+    ]
+    products.set([product('p1', 'קמח', 's1', { sources: two })])
+    suppliers.set([supplier('s1', 'ירקות כהן'), supplier('s2', 'שמנים לוי')])
+    await setup([counted('p1', 4)])
+    expect(el().querySelector('app-supplier-picker')).not.toBeNull()
+    money.set(false)
+    await settle()
+    expect(el().querySelector('app-supplier-picker')).toBeNull()
+  })
+
   it('a sent order counts as on order, so the line is no longer asked for', async () => {
     products.set([product('p1', 'קמח', 's1')])
     suppliers.set([supplier('s1', 'ירקות כהן')])

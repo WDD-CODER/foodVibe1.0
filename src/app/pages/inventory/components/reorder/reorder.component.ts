@@ -14,6 +14,7 @@ import {
   buildReorderSuggestions,
   cardTotal,
   itemFor,
+  packLabel,
   reorderOrderLines,
   type ReorderItem,
   type ReorderLine
@@ -23,6 +24,7 @@ import { useSavingState } from 'src/app/core/utils/saving-state.util'
 import { isoFromCountedAt } from 'src/app/core/utils/stock-count.util'
 import { formatDate, toWhatsAppPhone, unitLabel } from 'src/app/core/utils/supplier-orders.util'
 import {
+  addDays,
   checkMinimum,
   planSchedule,
   weekdayOf,
@@ -56,6 +58,8 @@ export interface ReorderCard {
   total: number
   partial: boolean
   nextText: string
+  /** The day (and cutoff time) the order must leave by to get that delivery; '' without terms. */
+  orderByText: string
   minimum: MinimumCheck
   minimumText: string
   schedule: PlanSchedule | null
@@ -164,6 +168,7 @@ export class ReorderComponent implements OnInit {
           schedule && schedule.kind !== 'none'
             ? this.t_('reorder_next_delivery_for').replace('{when}', this.whenText(schedule.nextDelivery))
             : '',
+        orderByText: this.orderByText(schedule, supplier?.leadTimeDays),
         minimum,
         minimumText:
           minimum.kind === 'below'
@@ -245,7 +250,7 @@ export class ReorderComponent implements OnInit {
   }
 
   protected packText(item: ReorderItem): string {
-    return item.pack ? `${item.pack.count} ${item.pack.unit || this.t_('pack_default')}` : ''
+    return packLabel(item.pack, this.t_)
   }
 
   protected staleText(line: ReorderLine): string {
@@ -262,6 +267,15 @@ export class ReorderComponent implements OnInit {
 
   protected noLinesWhy(card: ReorderCard): string | null {
     return card.hasLines ? null : this.t_('reorder_no_lines')
+  }
+
+  /** `planSchedule` gives an order-by only for an event; here it is counted back from the next delivery. */
+  private orderByText(schedule: PlanSchedule | null, leadTimeDays: number | undefined): string {
+    if (!schedule || schedule.kind === 'none') return ''
+    const lead = Math.max(0, Math.floor(leadTimeDays || 0))
+    return this.t_(schedule.cutoff ? 'supplier_terms_order_by_time' : 'supplier_terms_order_by')
+      .replace('{when}', this.whenText(addDays(schedule.nextDelivery, -lead)))
+      .replace('{time}', schedule.cutoff ?? '')
   }
 
   private whenText(iso: string): string {

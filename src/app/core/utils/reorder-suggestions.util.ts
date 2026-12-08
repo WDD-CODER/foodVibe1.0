@@ -1,6 +1,6 @@
 import { formatQty } from '../engine/rounding'
 import { parFor, type ParDay } from './par-level.util'
-import { formatDate, unitLabel } from './supplier-orders.util'
+import { formatDate, priceAtSupplier, unitLabel } from './supplier-orders.util'
 import type { OnHandRow } from '@schemas/stock/stock-count-input.schema'
 import type { Product, ProductSource } from '@models/product.model'
 import type { PurchaseOrder, PurchaseOrderLine } from '@models/purchase-order.model'
@@ -35,6 +35,8 @@ export interface ReorderLine {
   countedAt: number | null
   /** Whole days since the count when older than STALE_COUNT_DAYS, else null. */
   staleDays: number | null
+  /** The product itself: its purchase units say which packs each supplier sells. */
+  product: Product
   /** The product's priced sources (its own suppliers). */
   sources: ProductSource[]
   /** The supplier chosen by `chooseReorderSupplier`; null = the «no supplier» group. */
@@ -55,8 +57,8 @@ export interface ReorderItem {
   /** The quantity to order in the base unit (the chef may have edited it). */
   qty: number
   pack: { count: number; size: number; unit: string } | null
-  /** Price per base unit at the card's supplier; null when it has none. */
-  price: number | null
+  /** What the line is expected to cost at the card's supplier; null when it has no price there. */
+  cost: number | null
   /** The supplier's own name for the product, else the product's. */
   name: string
 }
@@ -100,18 +102,39 @@ export function onOrderOf(productId: string, orders: readonly PurchaseOrder[]): 
   return roundNoise(sum)
 }
 
-/** The whole packs that cover `qty` at this source, or null when the source has no pack size. */
-export function packFor(source: ProductSource | undefined, qty: number): ReorderItem['pack'] {
-  const size = source?.packSize
-  if (!source || typeof size !== 'number' || !(size > 0) || !(qty > 0)) return null
-  const count = Math.max(1, Math.ceil(roundNoise(qty / size)))
-  return { count, size, unit: source.packUnit ?? '' }
+/**
+ * The line as the event cards would order it at this supplier (plans 843 and 881: the supplier's purchase unit, else
+ * the source's own pack fields; whole packs, at the pack price when it has one). Null without a price or a quantity.
+ */
+function pricedAt(
+  product: Product,
+  supplierId: string | null,
+  qty: number
+): { pack: ReorderItem['pack']; cost: number } | null {
+  if (!supplierId || !(qty > 0)) return null
+  const priced = priceAtSupplier(
+    {
+      productId: product._id,
+      name: product.nameHebrew,
+      unit: product.baseUnit,
+      netQty: qty,
+      buyQty: qty,
+      supplierId,
+      recipeSupplierId: supplierId,
+      movedFrom: null,
+      lineCost: null,
+      dishIds: [],
+      status: 'ok'
+    },
+    new Map([[product._id, product]])
+  )
+  return priced.lineCost === null ? null : { pack: priced.pack ?? null, cost: priced.lineCost }
 }
 
-/** The quantity rounded up to whole packs at this source (the quantity itself when it has no pack). */
-export function roundToPacks(source: ProductSource | undefined, qty: number): number {
-  const pack = packFor(source, qty)
-  return pack ? roundNoise(pack.count * pack.size) : roundNoise(qty)
+/** The quantity rounded up to whole packs at this supplier (the quantity itself when it has no pack). */
+function roundToPacks(product: Product, supplierId: string | null, qty: number): number {
+  const pack = pricedAt(product, supplierId, qty)?.pack
+  return roundNoise(pack ? pack.count * pack.size : qty)
 }
 
 export function buildReorderSuggestions(
@@ -142,6 +165,7 @@ export function buildReorderSuggestions(
       need: row ? Math.max(0, roundNoise(par - row.baseQuantity - onOrder)) : 0,
       countedAt: row ? row.countedAt : null,
       staleDays: row && age > STALE_COUNT_DAYS ? age : null,
+      product,
       sources: reorderSourcesOf(product, supplierIds),
       supplierId: chooseReorderSupplier(product, supplierIds)
     }
@@ -159,13 +183,14 @@ export function buildReorderSuggestions(
  */
 export function itemFor(line: ReorderLine, supplierId: string | null, qty: number | null): ReorderItem {
   const source = supplierId ? line.sources.find((s) => s.supplierId === supplierId) : undefined
-  const amount = qty === null ? roundToPacks(source, line.need) : qty
+  const amount = qty === null ? roundToPacks(line.product, supplierId, line.need) : qty
+  const priced = source ? pricedAt(line.product, supplierId, amount) : null
   return {
     line,
     supplierId,
     qty: amount,
-    pack: packFor(source, amount),
-    price: source && source.price > 0 ? source.price : null,
+    pack: priced?.pack ?? null,
+    cost: priced?.cost ?? null,
     name: source?.supplierProductName || line.name
   }
 }
@@ -180,27 +205,24 @@ export function reorderOrderLines(items: readonly ReorderItem[], withPrice: bool
       unit: i.line.unit,
       buyQty: i.qty,
       ...(i.pack ? { purchase: { unit: i.pack.unit, count: i.pack.count } } : {}),
-      ...(withPrice && i.price !== null ? { expectedPrice: roundNoise(lineCost(i)) } : {})
+      ...(withPrice && i.cost !== null ? { expectedPrice: roundNoise(i.cost) } : {})
     }))
-}
-
-/** What the line is expected to cost: whole packs at the pack price when it has one, else quantity × price. */
-export function lineCost(item: ReorderItem): number {
-  if (item.price === null) return 0
-  const source = item.supplierId ? item.line.sources.find((s) => s.supplierId === item.supplierId) : undefined
-  if (item.pack && source?.packPrice && source.packPrice > 0) return item.pack.count * source.packPrice
-  return item.qty * item.price
 }
 
 /** The card's total and whether some line has no price. */
 export function cardTotal(items: readonly ReorderItem[]): { total: number; partial: boolean } {
   const live = items.filter((i) => i.qty > 0)
-  return { total: live.reduce((sum, i) => sum + lineCost(i), 0), partial: live.some((i) => i.price === null) }
+  return { total: live.reduce((sum, i) => sum + (i.cost ?? 0), 0), partial: live.some((i) => i.cost === null) }
+}
+
+/** E.g. '2 ארגז': a unit key is translated, a pack name the supplier typed shows as typed; '' without a pack. */
+export function packLabel(pack: ReorderItem['pack'], t: Translate): string {
+  return pack ? `${pack.count} ${pack.unit ? unitLabel(pack.unit, t) : t('pack_default')}` : ''
 }
 
 function itemText(item: ReorderItem, t: Translate): string {
   const buy = formatQty(item.qty, item.line.unit)
-  const pack = item.pack ? ` (${item.pack.count} ${item.pack.unit || t('pack_default')})` : ''
+  const pack = item.pack ? ` (${packLabel(item.pack, t)})` : ''
   return `${RLM}${item.name} – ${buy.qty} ${unitLabel(buy.unit, t)}${pack}`
 }
 
