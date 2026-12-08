@@ -4178,6 +4178,16 @@
       "notes": "Plan 656 (default one-breakpoint-set): the three copies of the breakpoint names stay equal; no typed width in any @media or .ts file."
     },
     {
+      "path": "scripts/test-server.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [
+        "scripts/lib/local-ci.mjs"
+      ],
+      "notes": "`pnpm run test:server`: on an orchestrator plan branch it runs only the server tests the diff needs; everywhere else the whole server suite."
+    },
+    {
       "path": "scripts/test/disabled-why-scss.test.mjs",
       "tier": "project",
       "action": "stay",
