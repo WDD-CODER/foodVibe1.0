@@ -3,10 +3,10 @@
     display: block;
   }
 
+  // The engines (c-stack, c-cluster, c-note) lay the screen out; these classes only place its parts.
   .reorder {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
+    --stack-gap: var(--space-3);
+
     padding-block-end: var(--space-4);
   }
 
@@ -20,32 +20,23 @@
   }
 
   .reorder__error {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
+    --cluster-gap: var(--space-3);
 
     color: var(--color-danger, inherit);
   }
 
-  .reorder__cards {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
+  .reorder__list {
+    --stack-gap: var(--space-3);
   }
 
   .reorder__card {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
     padding: var(--space-3);
   }
 
   .reorder__head {
-    display: flex;
-    flex-wrap: wrap;
+    --cluster-gap: var(--space-1) var(--space-4);
+
     align-items: baseline;
-    gap: var(--space-1) var(--space-4);
-    padding-block-end: var(--space-1);
   }
 
   .reorder__name {
@@ -55,36 +46,16 @@
     font-weight: 600;
   }
 
-  .reorder__hint,
-  .reorder__unit,
-  .reorder__qty-label {
-    color: var(--color-text-muted);
-    font-size: var(--fs-sm);
-    line-height: 1.4;
-  }
-
   .reorder__warn {
     color: var(--color-danger, inherit);
     font-size: var(--fs-sm);
     font-weight: 600;
   }
 
-  .reorder__lines {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-    margin: 0;
-    padding: 0;
-
-    list-style: none;
-  }
-
   .reorder__line {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
+    --cluster-gap: var(--space-1) var(--space-3);
+
     justify-content: space-between;
-    gap: var(--space-1) var(--space-3);
   }
 
   .reorder__line-name {
@@ -93,13 +64,8 @@
     overflow-wrap: anywhere;
   }
 
-  .reorder__nums,
-  .reorder__qty {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2) var(--space-3);
-    min-inline-size: 0;
+  .reorder__values {
+    --cluster-gap: var(--space-2) var(--space-3);
   }
 
   .reorder__num {
@@ -125,9 +91,8 @@
   }
 
   .reorder__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2) var(--space-3);
+    --cluster-gap: var(--space-2) var(--space-3);
+
     margin-block-start: var(--space-2);
   }
 

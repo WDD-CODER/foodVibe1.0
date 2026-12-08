@@ -254,5 +254,7 @@ describe('ReorderComponent', () => {
     await setup([counted('p1', 4)])
     await click('reorder-send')
     expect(all('reorder-card')).toHaveSize(0)
+    expect(q('reorder-covered')).not.toBeNull()
+    expect(q('reorder-covered-on-order')?.textContent).toContain('reorder_on_order: 6')
   })
 })

@@ -98,6 +98,7 @@ append the path to the scope block above and retry.
 - `reorder-suggestions.util.ts` — family: helpers — rung: 3 — why: pure suggestion logic is a new topic file beside `supplier-orders.util.ts` and `stock-count.util.ts`; it reuses `toWhatsAppPhone`, `unitLabel` and `formatDate` from `supplier-orders.util.ts`, and `planSchedule` / `checkMinimum` from plan 847's `supplier-schedule.util.ts`, and does not repeat them.
 - `ReorderComponent` — family: list-page — rung: 3 — why: a screen of its own; the closest existing screen, `StockCountComponent`, is a count form and cannot show supplier cards. It reuses `app-page-header`, `app-empty-state`, `app-supplier-picker`, the shared tooltip directives, `c-chip` and the stock service's `loadOnHand()`.
 - `PurchaseOrderDataService` — family: entity-data-service — rung: 1 — why: no new service; orders go through the existing one, to which this plan adds one read (open orders) only. No new `.c-*` class.
+- Reorder screen (`reorder.component.ts`) classes `.reorder`, `.reorder__state`, `.reorder__error`, `.reorder__list`, `.reorder__card`, `.reorder__head`, `.reorder__name`, `.reorder__warn`, `.reorder__line`, `.reorder__line-name`, `.reorder__values`, `.reorder__num`, `.reorder__mark`, `.reorder__box`, `.reorder__total`, `.reorder__actions`, `.reorder__manual` — family: list-page — rung: 2 — why: page-local placement over the `.c-stack`, `.c-cluster`, `.c-note` and `.c-glass-card` engines.
 
 ## Adopt Check
 - none — why: no npm package; arithmetic and dates are plain code.
@@ -217,4 +218,6 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - `pnpm run build` → 0; `pnpm run lint` → 0 (0 errors); focused specs (reorder util + component, 22) → pass; tab-chips spec → pass (29); `vitest run test/purchase-orders.test.js` → 11 passed (incl. the 4 new cases); `pnpm run test:ci` → only the 2 tab-chips cases failed (chip added), fixed in `tab-chips.component.spec.ts` and rerun green.
 - scope extended: src/app/core/components/tab-chips/tab-chips.component.spec.ts — the spec beside the scoped chips file lists the inventory chips; the new chip changes it.
 - A9: `e2e/ui/860-1.spec.ts` written, not run (no running app in the builder folder).
-- kit-checks: `reuse-registry-missing-piece` for docs/brain/component-families.md (rows for reorder-suggestions.util.ts and ReorderComponent) and small `style-duplicate-block` hits remain; the registry file is outside this plan's scope.
+- Retry: `kit-checks` → `KIT_CHECKS: ok (6 checks)`: the screen moved onto the `.c-stack` / `.c-cluster` / `.c-note` engines, its classes are declared in Reuse Check, and the two registry lines are in `docs/brain/component-families.md` (append-only in a run).
+- Retry: a failed read of orders now says `load_failed`, not «השמירה נכשלה».
+- behaviour: the «מכוסה: n» line opens to the covered products (par, on hand, on order) and also shows when nothing is left to order, so the sent quantity stays visible (the second `[human]` check). Reverse: replace the `<details>` with the plain count.

@@ -126,7 +126,8 @@ export class ReorderComponent implements OnInit {
       this.supplierIds_()
     )
   )
-  protected readonly coveredCount_ = computed(() => this.suggestions_().covered.length)
+  protected readonly covered_ = computed(() => this.suggestions_().covered)
+  protected readonly coveredCount_ = computed(() => this.covered_().length)
 
   private readonly items_ = computed<ReorderItem[]>(() => {
     const edits = this.edits_()
