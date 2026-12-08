@@ -125,14 +125,14 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`. Print one lin
 
 ## Atomic Sub-tasks
 
-- [ ] 884-1: Let a menu dish remember the cost and profit it had when last saved — add the stored snapshot field; the dish dialog stamps it on save and keeps it on edit — shared/schemas/entities/menu-dish.schema.ts, src/app/pages/restaurant-menu/components/menu-dish-dialog/menu-dish-dialog.component.ts (+ spec)
-- [ ] 884-2: Tell whether a dish's cost changed since its snapshot — a pure method on the cost service returning old and new cost and profit, or null — src/app/core/services/menu-dish-cost.service.ts (+ spec)
-- [ ] 884-3: Mark a changed dish's row light red with a tooltip showing what changed — row class, tooltip, silent baseline for dishes without a snapshot — src/app/pages/restaurant-menu/restaurant-menu.page.{ts,html,scss,spec.ts}, src/styles.scss, public/assets/data/dictionary.json
-- [ ] 884-4: Let the owner confirm the new price from the row — «אישור המחיר» stamps a fresh snapshot — restaurant-menu.page.{ts,html,spec.ts}, src/app/core/services/menu-dish-data.service.ts
-- [ ] 884-5: Send the owner one bell alert per changed dish — the new alert kind, the server endpoint with dedupe, the menu page call — shared/schemas/entities/notification.schema.ts, server/routes/notifications.js, server/services/notifications.js, server/test/notifications.test.js, src/app/core/services/notifications.service.ts (+ spec)
-- [ ] 884-6: Show the new alert in the bell and open the menu from it — text and link per kind — src/app/core/components/notification-bell/notification-bell.component.{ts,spec.ts}, public/assets/data/dictionary.json
-- [ ] 884-7: Add one menu dish with a raised ingredient price to the demo data — the salmon dish gets a snapshot below its current cost — server/scripts/lib/demo-pilot-data.js, server/test/seed-pilot-demo.test.js, server/test/seed-qa-business.test.js
-- [ ] 884-8: Add the UI check and update the maps — e2e/ui/884-1.spec.ts, src/app/pages/breadcrumbs.md, server/breadcrumbs.md, docs/brain/component-families.md, docs/brain/inventory.md
+- [x] 884-1: Let a menu dish remember the cost and profit it had when last saved — add the stored snapshot field; the dish dialog stamps it on save and keeps it on edit — shared/schemas/entities/menu-dish.schema.ts, src/app/pages/restaurant-menu/components/menu-dish-dialog/menu-dish-dialog.component.ts (+ spec)
+- [x] 884-2: Tell whether a dish's cost changed since its snapshot — a pure method on the cost service returning old and new cost and profit, or null — src/app/core/services/menu-dish-cost.service.ts (+ spec)
+- [x] 884-3: Mark a changed dish's row light red with a tooltip showing what changed — row class, tooltip, silent baseline for dishes without a snapshot — src/app/pages/restaurant-menu/restaurant-menu.page.{ts,html,scss,spec.ts}, src/styles.scss, public/assets/data/dictionary.json
+- [x] 884-4: Let the owner confirm the new price from the row — «אישור המחיר» stamps a fresh snapshot — restaurant-menu.page.{ts,html,spec.ts}, src/app/core/services/menu-dish-data.service.ts
+- [x] 884-5: Send the owner one bell alert per changed dish — the new alert kind, the server endpoint with dedupe, the menu page call — shared/schemas/entities/notification.schema.ts, server/routes/notifications.js, server/services/notifications.js, server/test/notifications.test.js, src/app/core/services/notifications.service.ts (+ spec)
+- [x] 884-6: Show the new alert in the bell and open the menu from it — text and link per kind — src/app/core/components/notification-bell/notification-bell.component.{ts,spec.ts}, public/assets/data/dictionary.json
+- [x] 884-7: Add one menu dish with a raised ingredient price to the demo data — the salmon dish gets a snapshot below its current cost — server/scripts/lib/demo-pilot-data.js, server/test/seed-pilot-demo.test.js, server/test/seed-qa-business.test.js
+- [x] 884-8: Add the UI check and update the maps — e2e/ui/884-1.spec.ts, src/app/pages/breadcrumbs.md, server/breadcrumbs.md, docs/brain/component-families.md, docs/brain/inventory.md
 
 ## Technical Considerations
 - Cost is computed in the browser, so the compare and the alert trigger live in the menu page; the server only dedupes and writes. The alert fires when the owner opens the menu, not at the moment the price is saved — the price-change alert (plan 646) already covers that moment; this one says «this dish's profit moved».
@@ -150,3 +150,6 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`. Print one lin
 
 ## Execution Notes
 - 2026-12-07: drafted from card feedback ⑳ (plan 834). Decisions the Human did not state: snapshot stored on the dish and stamped on dialog save and on «אישור המחיר»; existing dishes baselined silently on first load; cost going down also marks; alert fires when the owner opens the menu, once per dish and new cost.
+- 2026-12-08 build evidence: `pnpm run build` → exit 0 · `ng test --include` menu-dish-cost.service.spec.ts → 29 SUCCESS, restaurant-menu.page.spec.ts → 32 SUCCESS, notification-bell.component.spec.ts → 9 SUCCESS, notifications.service.spec.ts → 6 SUCCESS, menu-dish-dialog.component.spec.ts → 7 SUCCESS · `pnpm run test:server` → exit 0, 63 passed (focused 6 files) · vitest on the 16 server files of builder-tests.mjs → 400 passed.
+- 2026-12-08: 884-4 needed no change in menu-dish-data.service.ts (`updateDish` already stores the snapshot). `e2e/ui/884-1.spec.ts` written, not run (no app in the builder folder).
+- 2026-12-08: three script tests fail on files this plan does not touch: breakpoints-no-literals (join.page.scss:54), style-715 (menu-import, recipe-builder.page.scss:135), style-717 (loading-list.component.scss:43,74).

@@ -328,7 +328,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Use: `src/app/core/services/menu-dish-cost.service.ts` · `MenuDishCostService` (`costOf`, `netPrice`, `leftPerDish`).
 - When: any screen that shows what a menu dish costs or leaves (the menu page, the sales page, the later analysis). Never compute a menu dish's cost twice.
 - Plan 748: the month sales page no longer shows a cost, so today only the menu page and the dish popup show one.
-- Plan 884: `snapshotOf` is the cost and profit a dish stores when the owner accepts it (`costSnapshot`); `costChange` says whether the cost moved since.
+- The changed-cost check (plan 884): `snapshotOf` is the cost and profit a dish stores when the owner accepts it (`costSnapshot`); `costChange` says whether the cost moved since.
 - Known copies: none.
 
 ### supplier-picker — pick one of a product's suppliers for a line
