@@ -264,3 +264,12 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - behaviour: a delete in the areas dialog is asked at once and written on «שמור», like every other edit there — reverse: call `removeArea` right after the confirm.
 - behaviour: «ניהול אזורים» is hidden while the areas failed to load, so the dialog never shows an empty list that is not empty — reverse: drop the `!areasFailed_()` condition.
 - behaviour: a final past-count row that shows a value explains "closed" on its status chip (as a row with a file already does), so the value's tooltip can be reached — reverse: drop `hasValue_` from the two row conditions.
+
+### Evidence
+- `pnpm run build` → exit 0; `pnpm run lint` → exit 0 (0 errors, 75 warnings).
+- `pnpm run test:server` → exit 0, Test Files 257 passed, Tests 3808 passed.
+- `pnpm run test:ci` → exit 0, `TOTAL: 4978 SUCCESS`.
+- `node scripts/scope-check.mjs --diff=origin/orch/pilot-w3` (this worktree's copy) → `SCOPE: ok`.
+- `kit-checks.mjs` → `KIT_CHECKS: ok (6 checks)`; `kit-manifest-check.mjs` → ok; override, icons, no-native-select, plan-ledger, breadcrumbs checks → exit 0.
+- `log-query.mjs --since=plan-start --level=error` → `SKIP: no database configured` (no log database in this folder).
+- `e2e/ui/863-1.spec.ts`: written, not run (no running app in the builder folder).
