@@ -24,6 +24,7 @@ import { storedFileSchema } from './stored-file.schema'
 import { businessAccessSchema } from './business-access.schema'
 import { diagnosisSchema } from './diagnosis.schema'
 import { stockCountSchema } from './stock-count.schema'
+import { stockAreaSchema } from './stock-area.schema'
 import { notificationSchema } from './notification.schema'
 import { floorPlanSchema } from './floor-plan.schema'
 import { tableHoldSchema } from './table-hold.schema'
@@ -52,6 +53,8 @@ export * from './stored-file.schema'
 export * from './business-access.schema'
 export * from './diagnosis.schema'
 export * from './stock-count.schema'
+// Plan 863: storage areas of the stock count.
+export * from './stock-area.schema'
 export * from './notification.schema'
 export * from './menu-dish.schema'
 export * from './dish-sales-month.schema'
@@ -145,7 +148,9 @@ export const SCHEMA_BY_COLLECTION = {
   // Plan 861
   stockMovements: stockMovementSchema,
   // Plan 862
-  wasteEntries: wasteEntrySchema
+  wasteEntries: wasteEntrySchema,
+  // Plan 863
+  stockAreas: stockAreaSchema
 } as const
 
 export type SchemaCollection = keyof typeof SCHEMA_BY_COLLECTION

@@ -1,0 +1,44 @@
+@layer components.stock-areas-dialog {
+  :host {
+    display: contents;
+  }
+
+  // The engines (c-stack, c-cluster, c-note) lay the dialog out; these classes only place its parts.
+  .sa-dialog {
+    --stack-gap: var(--space-4);
+  }
+
+  .sa-name {
+    flex: 1 1 10rem;
+  }
+
+  .sa-area {
+    padding: var(--space-3);
+  }
+
+  .sa-area__cadence {
+    flex: 0 1 10rem;
+
+    min-inline-size: 8rem;
+  }
+
+  .sa-product {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+
+    border-block-end: 1px solid var(--border-default);
+  }
+
+  .sa-product__name {
+    flex: 1;
+
+    overflow-wrap: anywhere;
+  }
+
+  .sa-product__many {
+    display: inline-flex;
+
+    color: var(--color-warning-ink);
+  }
+}
