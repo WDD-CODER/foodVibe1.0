@@ -1,30 +1,48 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core'
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  Injector,
+  afterNextRender,
+  computed,
+  inject,
+  signal
+} from '@angular/core'
 import { HttpErrorResponse } from '@angular/common/http'
 import { FormsModule } from '@angular/forms'
-import { Router, RouterLink } from '@angular/router'
+import { ActivatedRoute, Router, RouterLink } from '@angular/router'
 import { LucideAngularModule } from 'lucide-angular'
 
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import { LoaderComponent } from 'src/app/shared/loader/loader.component'
 import { PageHeaderComponent } from 'src/app/shared/page-header/page-header.component'
+import { SourceFileButtonComponent } from 'src/app/shared/source-file-button/source-file-button.component'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
+import { MENU_IMPORT_SAVED_NOTE, type MenuImportChange, type MenuImportRow } from '@models/menu-import.model'
 import { AiRecipeDraftService, type AiRecipeDraft } from '@services/ai-recipe-draft.service'
 import { GeminiService, type MenuImportMime } from '@services/gemini.service'
 import { KitchenStateService } from '@services/kitchen-state.service'
+import { MenuImportDataService } from '@services/menu-import-data.service'
+import { ReturnToService } from '@services/return-to.service'
+import { SourceFileService } from '@services/source-file.service'
 import { TranslationService } from '@services/translation.service'
 import { UnitRegistryService } from '@services/unit-registry.service'
 import { isAiBudgetExhausted } from '@utils/ai-error.util'
 import { aiCallsLeftLine, getGeminiUsage } from '@utils/gemini-usage.util'
-import { warnBeforeUnload } from '@utils/leave-warning.util'
 import { MENU_IMPORT_MAX_BASE64, MENU_IMPORT_MIME_TYPES } from '@schemas/ai-menu-import.schema'
+import { NAME_MAX_LENGTH } from '@schemas/base.schema'
+import { MENU_IMPORT_LIMITS } from '@schemas/entities/menu-import.schema'
 import {
   cleanDishNames,
+  closestRecipeMatches,
   draftToRecipe,
-  findExistingRecipe,
   MENU_IMPORT_MAX_PER_ROUND,
-  type DraftConversion
+  toStoredDraft,
+  type DraftConversion,
+  type RecipeMatch
 } from './menu-import.util'
 
 export type RowState = 'idle' | 'waiting' | 'drafting' | 'ready' | 'failed' | 'saved' | 'skipped' | 'sent'
@@ -33,18 +51,47 @@ export interface QueueRow {
   id: number
   name: string
   description: string
-  exists: boolean
   selected: boolean
   state: RowState
   open: boolean
   saving: boolean
   conversion?: DraftConversion
   draft?: AiRecipeDraft
+  /** The user's own recipe or dish this row stands for; unset = create a new one. */
+  linkedRecipeId?: string
+  fixed?: boolean
+  savedRecipeId?: string
 }
 
 type Pause = 'budget' | 'rate' | null
 
-/** Plan 841: menu photo (or pasted text) → list of dishes → draft recipes → approve one by one or all. */
+/** A row as it is kept: work in flight is `idle` again, and "sent to the builder" is still `ready`. */
+function toStoredRow(row: QueueRow): MenuImportRow {
+  const state =
+    row.state === 'sent' ? 'ready' : row.state === 'waiting' || row.state === 'drafting' ? 'idle' : row.state
+  return {
+    id: row.id,
+    name: row.name.slice(0, NAME_MAX_LENGTH),
+    description: row.description.slice(0, MENU_IMPORT_LIMITS.description),
+    selected: row.selected,
+    state,
+    ...(row.draft && { draft: toStoredDraft(row.draft) }),
+    ...(row.linkedRecipeId && { linkedRecipeId: row.linkedRecipeId }),
+    ...(row.fixed && { fixed: true }),
+    ...(row.savedRecipeId && { savedRecipeId: row.savedRecipeId })
+  }
+}
+
+/** An import with nothing left to draft, check or retry is done and is not opened again. */
+function isDone(rows: readonly MenuImportRow[]): boolean {
+  return !rows.some((r) => r.state === 'idle' || r.state === 'ready' || r.state === 'failed')
+}
+
+/**
+ * Plan 841: menu photo (or pasted text) → list of dishes → draft recipes → approve one by one or all.
+ * Plan 882: each dish offers the user's closest recipes, and the import is kept until it is done, so the user can leave
+ * for the recipe builder and come back to the same row.
+ */
 @Component({
   selector: 'app-menu-import',
   standalone: true,
@@ -56,6 +103,7 @@ type Pause = 'budget' | 'rate' | null
     EmptyStateComponent,
     LoaderComponent,
     PageHeaderComponent,
+    SourceFileButtonComponent,
     DisabledWhyDirective,
     TooltipDirective
   ],
@@ -69,14 +117,20 @@ export class MenuImportComponent {
   private readonly translation_ = inject(TranslationService)
   private readonly unitRegistry_ = inject(UnitRegistryService)
   private readonly aiDraft_ = inject(AiRecipeDraftService)
+  private readonly data_ = inject(MenuImportDataService)
+  private readonly files_ = inject(SourceFileService)
+  private readonly returnTo_ = inject(ReturnToService)
   private readonly router_ = inject(Router)
+  private readonly route_ = inject(ActivatedRoute)
+  private readonly host_ = inject<ElementRef<HTMLElement>>(ElementRef)
+  private readonly injector_ = inject(Injector)
 
   protected readonly maxPerRound_ = MENU_IMPORT_MAX_PER_ROUND
 
   // step 1
   protected readonly pasteMode_ = signal(false)
   protected readonly text_ = signal('')
-  protected readonly file_ = signal<{ name: string; base64: string; mimeType: MenuImportMime } | null>(null)
+  protected readonly file_ = signal<{ name: string; base64: string; mimeType: MenuImportMime; raw: File } | null>(null)
   protected readonly fileError_ = signal<string | null>(null)
   protected readonly isReading_ = signal(false)
   protected readonly readFailed_ = signal(false)
@@ -85,22 +139,38 @@ export class MenuImportComponent {
 
   // step 2
   protected readonly rows_ = signal<QueueRow[]>([])
+  protected readonly isRestoring_ = signal(false)
   protected readonly isRunning_ = signal(false)
   protected readonly paused_ = signal<Pause>(null)
   protected readonly pausedText_ = signal('')
   protected readonly summary_ = signal<{ saved: number; gaps: number } | null>(null)
+  /** The kept menu picture of the open import. */
+  protected readonly sourceFileId_ = signal<string | null>(null)
   /** Bumped after every AI call so the calls-left line re-reads the shared usage cache. */
   private readonly usageTick_ = signal(0)
   private stopRequested_ = false
   private nextId_ = 1
 
+  // the kept import
+  private importId_: string | null = null
+  private createdAt_ = 0
+  private fileName_ = ''
+  private lastKept_ = ''
+  private isLeaving_ = false
+  private isDestroyed_ = false
+
   constructor() {
-    warnBeforeUnload(() => this.hasRealChanges())
+    inject(DestroyRef).onDestroy(() => {
+      this.isDestroyed_ = true
+      // Nobody watches the queue any more: no further AI call is made. The rows stay selected in the kept import.
+      this.stopRequested_ = true
+    })
+    void this.restore_()
   }
 
-  /** True while a draft is ready and neither approved nor skipped (the leave guard asks first). */
+  /** The route's leave guard never asks here: the import is saved as it goes. */
   hasRealChanges(): boolean {
-    return this.rows_().some((r) => r.state === 'ready' || r.state === 'drafting' || r.state === 'waiting')
+    return false
   }
 
   protected readonly selectedCount_ = computed(() => this.rows_().filter((r) => r.selected).length)
@@ -141,6 +211,201 @@ export class MenuImportComponent {
 
   private readonly products_ = computed(() => this.kitchenState_.products_())
   private readonly recipes_ = computed(() => this.kitchenState_.recipes_())
+  /** Matches per dish name; emptied whenever the recipe book changes. */
+  private readonly matchCache_ = computed(() => {
+    this.recipes_()
+    return new Map<string, RecipeMatch[]>()
+  })
+
+  // ---- matches ----
+  protected matchesOf_(name: string): RecipeMatch[] {
+    const cache = this.matchCache_()
+    let found = cache.get(name)
+    if (!found) {
+      found = closestRecipeMatches(this.recipes_(), name)
+      cache.set(name, found)
+    }
+    return found
+  }
+
+  /** A recipe or dish with this very name is already in the book. */
+  protected isExisting_(row: QueueRow): boolean {
+    return this.matchesOf_(row.name)[0]?.score === 1
+  }
+
+  private defaultLink_(name: string): string | undefined {
+    const best = this.matchesOf_(name)[0]
+    return best?.score === 1 ? best.recipeId : undefined
+  }
+
+  protected percentOf_(match: RecipeMatch): number {
+    return Math.round(match.score * 100)
+  }
+
+  protected linkedText_(row: QueueRow): string {
+    const name = this.recipes_().find((r) => r._id === row.linkedRecipeId)?.nameHebrew
+    return name ? this.translation_.translate('menu_import_linked_to').replace('{name}', name) : ''
+  }
+
+  protected onChooseMatch(row: QueueRow, recipeId: string | null): void {
+    if (row.state !== 'idle') return
+    this.patch_(row.id, recipeId ? { linkedRecipeId: recipeId, selected: false } : { linkedRecipeId: undefined })
+  }
+
+  // ---- the kept import ----
+  private async restore_(): Promise<void> {
+    this.isRestoring_.set(true)
+    const kept = await this.data_.loadOpen().catch(() => null)
+    this.isRestoring_.set(false)
+    // A menu read while the kept one was loading wins.
+    if (!kept || this.isDestroyed_ || this.hasRead_() || this.isReading_()) return
+    this.importId_ = kept._id
+    this.createdAt_ = kept.createdAt
+    this.fileName_ = kept.fileName
+    this.sourceFileId_.set(kept.sourceFileId ?? null)
+    this.rows_.set(kept.rows.map((row) => this.fromStoredRow_(row)))
+    this.nextId_ = Math.max(0, ...kept.rows.map((r) => r.id)) + 1
+    this.lastKept_ = JSON.stringify(this.snapshot_())
+    this.hasRead_.set(true)
+    this.applyReturn_()
+  }
+
+  private fromStoredRow_(row: MenuImportRow): QueueRow {
+    const draft = row.draft as AiRecipeDraft | undefined
+    const recipes = this.recipes_()
+    // A linked recipe that was deleted since no longer holds the row.
+    const isGone = !!recipes.length && !recipes.some((r) => r._id === row.linkedRecipeId)
+    return {
+      ...row,
+      draft,
+      linkedRecipeId: isGone ? undefined : row.linkedRecipeId,
+      state: row.state === 'ready' && !draft ? 'idle' : row.state,
+      conversion: draft ? this.convert_(draft, row.name) : undefined,
+      open: false,
+      saving: false
+    }
+  }
+
+  private convert_(draft: AiRecipeDraft, name: string): DraftConversion {
+    const conversion = draftToRecipe(draft, {
+      products: this.products_(),
+      recipes: this.recipes_(),
+      units: { has: (k) => this.unitRegistry_.allUnitKeys_().includes(k) }
+    })
+    // The chef's own (edited) name wins over the model's.
+    conversion.recipe.nameHebrew = name
+    return conversion
+  }
+
+  /** Back from the recipe builder: a saved row is marked fixed, and the page goes to the row it left. */
+  private applyReturn_(): void {
+    const query = this.route_.snapshot.queryParamMap
+    const returned = Number(query.get('row'))
+    for (const row of this.rows_().filter((r) => r.state === 'ready')) {
+      const noted = this.returnTo_.takeDraft<string>(MENU_IMPORT_SAVED_NOTE + row.id)
+      const savedId = (row.id === returned && query.get('saved')) || noted
+      if (savedId) this.patch_(row.id, { state: 'saved', fixed: true, savedRecipeId: savedId })
+    }
+    if (!query.has('row') && !query.has('saved')) return
+    // The address is cleaned, so a reload or the next way back does not repeat the return.
+    void this.router_.navigate([], { relativeTo: this.route_, queryParams: {}, replaceUrl: true })
+    if (returned) this.focusRow_(returned)
+  }
+
+  private focusRow_(id: number): void {
+    afterNextRender(
+      () => {
+        const element = this.host_.nativeElement.querySelector<HTMLElement>(`[data-row-id="${id}"]`)
+        element?.scrollIntoView({ block: 'center' })
+        element?.focus({ preventScroll: true })
+      },
+      { injector: this.injector_ }
+    )
+  }
+
+  private snapshot_(): MenuImportChange {
+    const rows = this.rows_().map(toStoredRow)
+    const sourceFileId = this.sourceFileId_()
+    return {
+      _id: this.importId_ ?? '',
+      createdAt: this.createdAt_,
+      fileName: this.fileName_,
+      rows,
+      done: isDone(rows),
+      ...(sourceFileId && { sourceFileId })
+    }
+  }
+
+  /** Keeps the import after a change; `rowId` names the one row that changed. */
+  private keep_(rowId?: number): void {
+    if (!this.importId_) return
+    if (this.isDestroyed_) {
+      // The page is closed and a later visit may have changed other rows: only this row is written.
+      const row = this.rows_().find((r) => r.id === rowId)
+      if (row) this.patchKept_(this.importId_, (kept) => this.withRow_(kept, toStoredRow(row)))
+      return
+    }
+    const snapshot = this.snapshot_()
+    const text = JSON.stringify(snapshot)
+    if (text === this.lastKept_) return
+    this.lastKept_ = text
+    this.data_.change(snapshot)
+  }
+
+  private withRow_(kept: MenuImportChange, row: MenuImportRow): MenuImportChange {
+    const rows = kept.rows.map((r) => (r.id === row.id ? row : r))
+    return { ...kept, rows, done: isDone(rows) }
+  }
+
+  private patchKept_(importId: string, change: (kept: MenuImportChange) => MenuImportChange): void {
+    const copy = this.data_.localCopy(importId)
+    if (!copy) return
+    const { _id, createdAt, fileName, rows, done, sourceFileId } = copy
+    this.data_.change(change({ _id, createdAt, fileName, rows, done, ...(sourceFileId && { sourceFileId }) }))
+  }
+
+  /** Marks the open import done: it is not opened again. */
+  private closeImport_(): void {
+    if (this.importId_) this.data_.change({ ...this.snapshot_(), done: true })
+    this.importId_ = null
+    this.lastKept_ = ''
+    this.fileName_ = ''
+    this.sourceFileId_.set(null)
+  }
+
+  private openImport_(fileName: string): string {
+    this.importId_ = 'mi_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 9)
+    this.createdAt_ = Date.now()
+    this.fileName_ = fileName.slice(0, MENU_IMPORT_LIMITS.fileName)
+    this.keep_()
+    return this.importId_
+  }
+
+  /** Keeps the menu picture and links it to the import. A failed upload never blocks the import. */
+  private async keepPicture_(file: File, importId: string): Promise<void> {
+    const fileId = await this.files_.upload(file, 'menu')
+    if (!fileId) return
+    if (this.importId_ === importId && !this.isDestroyed_) {
+      this.sourceFileId_.set(fileId)
+      this.keep_()
+      return
+    }
+    this.patchKept_(importId, (kept) => ({ ...kept, sourceFileId: fileId }))
+  }
+
+  protected onNewMenu(): void {
+    if (this.isRunning_() || this.isReading_()) return
+    this.closeImport_()
+    this.rows_.set([])
+    this.file_.set(null)
+    this.fileError_.set(null)
+    this.text_.set('')
+    this.hasRead_.set(false)
+    this.readFailed_.set(false)
+    this.truncated_.set(false)
+    this.summary_.set(null)
+    this.paused_.set(null)
+  }
 
   // ---- step 1 ----
   protected onTogglePaste(): void {
@@ -166,7 +431,7 @@ export class MenuImportComponent {
     const reader = new FileReader()
     reader.onload = () => {
       const result = String(reader.result ?? '')
-      this.file_.set({ name: file.name, base64: result.slice(result.indexOf(',') + 1), mimeType })
+      this.file_.set({ name: file.name, base64: result.slice(result.indexOf(',') + 1), mimeType, raw: file })
     }
     reader.readAsDataURL(file)
   }
@@ -176,33 +441,32 @@ export class MenuImportComponent {
     this.isReading_.set(true)
     this.readFailed_.set(false)
     try {
-      const file = this.file_()
+      const file = this.pasteMode_() ? null : this.file_()
       const answer = await this.gemini_.readMenuDishes(
-        this.pasteMode_() || !file
-          ? { text: this.text_().trim() }
-          : { imageBase64: file.base64, mimeType: file.mimeType }
+        file ? { imageBase64: file.base64, mimeType: file.mimeType } : { text: this.text_().trim() }
       )
       const dishes = cleanDishNames(answer.dishes)
-      const recipes = this.recipes_()
+      this.closeImport_()
       this.rows_.set(
-        dishes.map((d) => {
-          const exists = findExistingRecipe(recipes, d.nameHebrew)
-          return {
-            id: this.nextId_++,
-            name: d.nameHebrew,
-            description: d.description ?? '',
-            exists,
-            selected: false,
-            state: 'idle' as RowState,
-            open: false,
-            saving: false
-          }
-        })
+        dishes.map((d) => ({
+          id: this.nextId_++,
+          name: d.nameHebrew,
+          description: d.description ?? '',
+          linkedRecipeId: this.defaultLink_(d.nameHebrew),
+          selected: false,
+          state: 'idle' as RowState,
+          open: false,
+          saving: false
+        }))
       )
       this.truncated_.set(answer.truncated)
       this.summary_.set(null)
       this.paused_.set(null)
       this.hasRead_.set(true)
+      if (dishes.length) {
+        const importId = this.openImport_(file?.name ?? '')
+        if (file) void this.keepPicture_(file.raw, importId)
+      }
     } catch {
       this.readFailed_.set(true)
     } finally {
@@ -214,9 +478,11 @@ export class MenuImportComponent {
   // ---- queue ----
   private patch_(id: number, change: Partial<QueueRow>): void {
     this.rows_.update((rows) => rows.map((r) => (r.id === id ? { ...r, ...change } : r)))
+    this.keep_(id)
   }
 
   protected checkboxWhy_(row: QueueRow): string | null {
+    if (row.linkedRecipeId) return this.translation_.translate('menu_import_linked_why')
     if (!row.selected && this.selectedCount_() >= MENU_IMPORT_MAX_PER_ROUND) {
       return this.translation_.translate('menu_import_max_ten')
     }
@@ -224,15 +490,16 @@ export class MenuImportComponent {
   }
 
   protected onToggle(row: QueueRow): void {
-    if (row.state !== 'idle') return
+    if (row.state !== 'idle' || row.linkedRecipeId) return
     if (!row.selected && this.selectedCount_() >= MENU_IMPORT_MAX_PER_ROUND) return
     this.patch_(row.id, { selected: !row.selected })
   }
 
   protected onRename(row: QueueRow, value: string): void {
     const name = value.trim()
-    if (!name) return
-    this.patch_(row.id, { name, exists: findExistingRecipe(this.recipes_(), name) })
+    if (!name || name === row.name || row.state !== 'idle') return
+    const linkedRecipeId = this.defaultLink_(name)
+    this.patch_(row.id, { name, linkedRecipeId, ...(linkedRecipeId && { selected: false }) })
   }
 
   protected onToggleOpen(row: QueueRow): void {
@@ -271,14 +538,7 @@ export class MenuImportComponent {
           const prompt = row.description ? `${row.name} — ${row.description}` : row.name
           const draft = await this.gemini_.generateRecipe(prompt)
           this.usageTick_.update((n) => n + 1)
-          const conversion = draftToRecipe(draft, {
-            products: this.products_(),
-            recipes: this.recipes_(),
-            units: { has: (k) => this.unitRegistry_.allUnitKeys_().includes(k) }
-          })
-          // The chef's own (edited) name wins over the model's.
-          conversion.recipe.nameHebrew = row.name
-          this.patch_(row.id, { state: 'ready', draft, conversion })
+          this.patch_(row.id, { state: 'ready', draft, conversion: this.convert_(draft, row.name) })
         } catch (err) {
           this.usageTick_.update((n) => n + 1)
           const pause = this.pauseOf_(err)
@@ -327,11 +587,22 @@ export class MenuImportComponent {
     this.patch_(row.id, { state: 'skipped', open: false })
   }
 
-  protected onOpenBuilder(row: QueueRow): void {
-    if (row.state !== 'ready' || !row.draft) return
-    this.aiDraft_.set({ ...row.draft, nameHebrew: row.name })
-    this.patch_(row.id, { state: 'sent', open: false })
-    void this.router_.navigate(['/recipe-builder'])
+  /** Saves the import, then leaves for the builder with the way back to this row. */
+  protected async onOpenBuilder(row: QueueRow): Promise<void> {
+    if (row.state !== 'ready' || !row.draft || this.isLeaving_) return
+    this.isLeaving_ = true
+    try {
+      this.keep_()
+      await this.data_.flush()
+      this.aiDraft_.set({ ...row.draft, nameHebrew: row.name })
+      const hasLeft = await this.returnTo_
+        .leaveFor(['/recipe-builder'], { queryParams: { row: row.id } })
+        .catch(() => false)
+      if (hasLeft) this.patch_(row.id, { state: 'sent', open: false })
+      else this.aiDraft_.consume()
+    } finally {
+      this.isLeaving_ = false
+    }
   }
 
   /** Saves one ready row; on a failed save the row stays ready with its draft (the shared toast already showed). */
@@ -339,8 +610,8 @@ export class MenuImportComponent {
     if (row.state !== 'ready' || !row.conversion || row.saving) return false
     this.patch_(row.id, { saving: true })
     try {
-      await this.kitchenState_.saveRecipe({ _id: '', ...row.conversion.recipe })
-      this.patch_(row.id, { state: 'saved', saving: false, open: false })
+      const saved = await this.kitchenState_.saveRecipe({ _id: '', ...row.conversion.recipe })
+      this.patch_(row.id, { state: 'saved', saving: false, open: false, savedRecipeId: saved?._id })
       return true
     } catch {
       this.patch_(row.id, { saving: false })
@@ -394,9 +665,5 @@ export class MenuImportComponent {
       return this.translation_.translate('menu_import_badge_linked').replace('{name}', line.linkedName ?? '')
     }
     return this.translation_.translate(line.badge === 'unit' ? 'menu_import_badge_unit' : 'menu_import_badge_unlinked')
-  }
-
-  protected onBack(): void {
-    void this.router_.navigate(['/recipe-book'])
   }
 }

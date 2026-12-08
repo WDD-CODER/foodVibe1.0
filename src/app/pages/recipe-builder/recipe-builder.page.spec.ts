@@ -9,6 +9,7 @@ import { RecipeBuilderPage } from './recipe-builder.page'
 import { AiRecipeDraftService } from '@services/ai-recipe-draft.service'
 import { KitchenStateService } from '@services/kitchen-state.service'
 import { UserMsgService } from '@services/user-msg.service'
+import { MasterPushService } from '@services/master-push.service'
 import { LucideAngularModule } from 'lucide-angular'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
 
@@ -221,6 +222,56 @@ describe('RecipeBuilderComponent', () => {
       expect(chips()).toBe(1)
       await fillRow(page, { referenceId: '', item_type: 'product' })
       expect(chips()).toBe(0)
+    })
+  })
+
+  describe('plan 882: back to the page that sent the person here', () => {
+    /** Opens the builder at `?returnUrl=…&row=2` and answers where back or save navigated. */
+    async function leaveWith(returnUrl: string, how: 'save' | 'back'): Promise<string> {
+      const snapshot = TestBed.inject(ActivatedRoute).snapshot as unknown as Record<string, unknown>
+      const queryParams: Record<string, string> = { returnUrl, row: '2' }
+      snapshot['queryParams'] = queryParams
+      snapshot['queryParamMap'] = { get: (key: string) => queryParams[key] ?? null }
+      const page = await createPage()
+      const router = TestBed.inject(Router)
+      let target = ''
+      spyOn(router, 'navigateByUrl').and.callFake((url) => {
+        target = typeof url === 'string' ? url : router.serializeUrl(url)
+        return Promise.resolve(true)
+      })
+      spyOn(router, 'navigate').and.callFake((commands) => {
+        target = (commands as string[]).join('/')
+        return Promise.resolve(true)
+      })
+      if (how === 'back') {
+        component.navigateBackFromHistory()
+      } else {
+        spyOnProperty(page.recipeForm_, 'invalid').and.returnValue(false)
+        // The header's and the table's own checks are not what this is about.
+        const refs = component as unknown as { recipeHeaderRef_: () => unknown; ingredientsTableRef_: () => unknown }
+        spyOn(refs, 'recipeHeaderRef_').and.returnValue(undefined)
+        spyOn(refs, 'ingredientsTableRef_').and.returnValue(undefined)
+        // A session left by another spec may be an admin's, whose new recipe asks "for everyone?" and waits.
+        spyOn(TestBed.inject(MasterPushService), 'askScope').and.resolveTo('mine' as never)
+        spyOn(TestBed.inject(KitchenStateService), 'saveRecipe').and.resolveTo({
+          _id: 'new1',
+          nameHebrew: 'x'
+        } as never)
+        await component.saveRecipe()
+      }
+      return target
+    }
+
+    it('save with a safe returnUrl goes there with saved=<id> and the row', async () => {
+      expect(await leaveWith('/recipe-book/import', 'save')).toBe('/recipe-book/import?row=2&saved=new1')
+    })
+
+    it('back with a returnUrl goes there with no saved', async () => {
+      expect(await leaveWith('/recipe-book/import', 'back')).toBe('/recipe-book/import?row=2')
+    })
+
+    it('ignores an outside returnUrl', async () => {
+      expect(await leaveWith('https://evil.example/x', 'back')).toBe('/recipe-book')
     })
   })
 

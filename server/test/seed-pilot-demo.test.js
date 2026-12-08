@@ -97,6 +97,13 @@ describe('pilot demo data', () => {
     assert.deepEqual(past.map(e => e.pricing.grossRevenue - paid(e)), [7000, 0])
     assert.ok(past[0].payments[0].dueDate < '2026-12-03')
     assert.equal(data.stockCounts[0].lines.length, 2)
+    // Plan 882: one open menu import - an exact dish name, a close one and a new one; no menu picture.
+    const [menu] = data.menuImports
+    assert.deepEqual([menu.done, menu.rows.length, menu.sourceFileId], [false, 3, undefined])
+    const named = [...data.recipes, ...data.dishes]
+    assert.equal(named.find(r => r.nameHebrew === menu.rows[0].name)._id, menu.rows[0].linkedRecipeId)
+    assert.equal(named.filter(r => r.nameHebrew.includes(menu.rows[1].name)).length, 3)
+    assert.ok(!named.some(r => r.nameHebrew.includes(menu.rows[2].name)))
   })
 
   it('month arithmetic crosses the year', () => {
@@ -164,7 +171,7 @@ describe('seed-pilot-demo command line', () => {
     const run = spawnSync(process.execPath, [SCRIPT, '--target=local'], { encoding: 'utf8' })
     assert.equal(run.status, 0, run.stderr)
     const lines = run.stdout.split('\n').filter(l => l.startsWith('SEED_PILOT_DEMO: '))
-    for (const name of ['users', 'businesses', 'products', 'invoices', 'monthPlans', 'menuDishes', 'dishSalesMonths', 'priceHistory', 'purchaseOrders', 'goodsReceipts', 'equipment', 'stockCounts']) {
+    for (const name of ['users', 'businesses', 'products', 'invoices', 'monthPlans', 'menuDishes', 'dishSalesMonths', 'priceHistory', 'purchaseOrders', 'goodsReceipts', 'equipment', 'stockCounts', 'menuImports']) {
       assert.ok(lines.some(l => new RegExp(`^SEED_PILOT_DEMO: ${name} [1-9]\\d*$`).test(l)), `${name}\n${run.stdout}`)
     }
   })
