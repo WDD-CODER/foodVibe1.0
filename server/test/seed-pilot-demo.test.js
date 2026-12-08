@@ -82,7 +82,7 @@ describe('pilot demo data', () => {
     assert.ok(products.some(p => p.purchaseOptions.some(o => o.barcode && o.supplierIds.length === 1)))
     assert.ok(products.some(p => p.pendingUnits?.length === 1))
     assert.deepEqual(data.monthPlans.map(m => [m.month, m.status]), [['2026-11', 'open'], ['2026-10', 'closed']])
-    assert.deepEqual(data.menuDishes.map(d => d.costSource), ['recipe', 'recipe', 'recipe', 'product', 'typed', 'units'])
+    assert.deepEqual(data.menuDishes.map(d => d.costSource), ['recipe', 'recipe', 'recipe', 'product', 'typed', 'units', 'components'])
     // Plan 884: only the salmon dish has a stored cost, below its cost today (0.22 kg at 92), so it shows as changed.
     const [changedDish, ...others] = data.menuDishes.filter(d => d.costSnapshot)
     assert.deepEqual([changedDish.name, changedDish.costSnapshot.cost, changedDish.costSnapshot.left, others.length], ['פילה סלמון בגריל', 17.2, 64.16, 0])

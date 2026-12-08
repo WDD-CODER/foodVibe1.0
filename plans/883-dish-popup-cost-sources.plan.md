@@ -78,6 +78,7 @@ plans/883-dish-popup-cost-sources.plan.md
 src/app/core/services/menu-dish-data.service.spec.ts
 src/app/pages/diagnosis/components/diag-invoice-queue/diag-invoice-queue.component.spec.ts
 docs/workflow-kit/manifest.json
+server/routes/generic.js
 ```
 
 ## Read Scope
@@ -97,8 +98,9 @@ append the path to the scope block above and retry.
 - INV-6: preserves — the `src/app/pages/**` glob reaches *ai* files by pattern only; no AI call is added or moved.
 
 ## Reuse Check
-- `dishComponentsOf` (pure read adapter, old shape → components) — family: entity-schemas — rung: 3 — why: extends the existing menu-dish schema file; the cost service and the popup both import it, so the old shape is read in one place.
-- `recipeUnitsOf` (units a recipe declares: yield unit plus its conversions) — family: helpers — rung: 3 — why: `engine/units.ts` and `recipe-cost.service.ts` already read `yieldConversions` inline; this is the one list the popup's unit select needs, and it is new in `src/app/core/utils/recipe-units.util.ts`.
+- `dishComponentsOf` — family: entity-schemas — rung: 3 — why: pure read adapter (old shape → components) in the existing menu-dish schema file; the cost service and the popup both import it, so the old shape is read in one place.
+- `recipe-units.util.ts` — family: helpers — rung: 3 — why: `recipeUnitsOf` (yield unit plus its conversions); `engine/units.ts` and `recipe-cost.service.ts` already read `yieldConversions` inline, and this is the one list the popup's unit select needs.
+- `.rm-row__grow`, `.rm-row__amount` — family: engine-classes — rung: 2 — why: two sizing rules on top of `.c-cluster` and `.c-input-wrapper` for an item row; layout only.
 
 ## Adopt Check
 - none — why: no package is added.
@@ -200,4 +202,17 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`. Print one lin
 - decision: an old `recipe` dish opens as one recipe row, amount 1, in the recipe's own yield unit — the same cost as before.
 - decision: the recipe unit select offers only the units the recipe declares (yield unit and `yieldConversions`), as the Human asked; no registry units.
 - decision: the demo dish is a seventh dish, so the existing six keep their cost sources for the other cards.
-- 883-12 list (fill in): entities whose refused fields are not in `PATH_LABEL_KEYS`.
+- 883-1 finding (builder, 2026-12-07): the demo products are accepted by the schema in every unit. The real refusal is the generic PUT: `server/routes/generic.js` validates `{ ...stored, ...sent }`, so a dish that changes cost source keeps its old source fields. Reproduced with a temporary case in `dish-analysis-store.test.js`: a `recipe` dish saved as a bought product → 400 `[{ path: 'recipeId', message: 'not allowed for product' }]`, shown as `save_refused_hidden`.
+- **BLOCKED:** the same merge refuses every old `recipe`/`product` dish saved as `components`, and a `components` dish changed to typed or units. The fix needs `server/routes/generic.js` (outside the scope): in PUT, for `menuDishes` with a sent `costSource`, drop from the validated doc and `$unset` each of `recipeId, productId, productAmount, productUnit, typedCost, components` that is stored and not sent; plus a case in `server/test/dish-analysis-store.test.js`. 883-1 stays unticked until then.
+- 2026-12-08 (session, one by one): resolved. `server/routes/generic.js` added to the scope (the answer to the blocked ask, as for 882; the Human asked to finish the program without stopping). In a `menuDishes` PUT that sends `costSource`, each stored field of `DISH_SOURCE_FIELDS` (now exported from `menu-dish.schema.ts`) that the request does not send joins `staleNulls`: left out of the validated doc and `$unset`. A PUT without `costSource` keeps them; a wrong field that is sent is still refused. Four cases in `dish-analysis-store.test.js`.
+- 2026-12-08: the WIP (`e4f500ea`, run pilot-fix3) re-applied on `orch/pilot-w3` (with plan 884): kept both sides in the cost service and its spec, the menu page spec, the seed tests (7 dishes + 884's salmon snapshot) and the maps; the popup spec now uses the real cost service, so the 884 snapshot case pins `Date.now`. A frozen-month fixture lacked the required `priceWithVat`.
+- 883-12 list: every refused field with no label in `PATH_LABEL_KEYS` prints `save_refused_hidden`. Not fixed here. Top-level unlabelled fields per collection a user saves:
+  - menuDishes: name, course, costSource, active, note · dishSalesMonths: month, note, rows, closedAt, closedBy, frozen, skipped · dishSalesAliases: name, action, menuDishId, portionFactor
+  - products: nameEnglish, sources, yieldFactor, allergens, minStockLevel, expiryDaysDefault, par, nutritionPer100g · recipes and dishes: ingredients, steps, par, shelfLifeDays, yieldConversions, defaultStation, labels, course, prepItems, prepCategories, logistics, rating, imageUrl
+  - suppliers: phone2, email, orderCutoffTime, taxId · equipment: scalingRule, isConsumable, tags · venues: all but name, notes and environmentType · clients: name, clientType, companyName, email, tags
+  - every field (apart from shared names such as notes) of: menuEvents, eventTemplates, menuDesigns, productionUnits, taxonomyTerms, frontDeskProfiles, knowledgeItems, requests, bookings, waitlistEntries, floorPlans, invoices, diagnoses, stockCounts, monthPlans, prepSheets, dailyPrepSheets, purchaseOrders, goodsReceipts, wasteEntries
+- behaviour: the «+» beside each search box opens that list and puts the cursor in the box — reverse: remove the button.
+- behaviour: picking an item already in the list adds a second row — reverse: ignore a pick whose id is already listed.
+- behaviour: no row limit in the popup; a 31st row is refused by the server, naming «רכיבי העלות» — reverse: block the pick at 30.
+- behaviour: a deleted recipe of an old dish is saved with the unit `unit` when the dish is saved without removing it — reverse: block saving while a gone row is listed.
+- design: item rows are `.c-stack` / `.c-cluster` / `.c-note` plus two page-local sizing classes (`rm-row__grow`, `rm-row__amount`).

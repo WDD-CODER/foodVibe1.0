@@ -329,6 +329,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - When: any screen that shows what a menu dish costs or leaves (the menu page, the sales page, the later analysis). Never compute a menu dish's cost twice.
 - Plan 748: the month sales page no longer shows a cost, so today only the menu page and the dish popup show one.
 - The changed-cost check (plan 884): `snapshotOf` is the cost and profit a dish stores when the owner accepts it (`costSnapshot`); `costChange` says whether the cost moved since.
+- Plan 883: `costOf` sums `dishComponentsOf(dish)` (`shared/schemas/entities/menu-dish.schema.ts`); read a dish's recipes and products only through it, never `recipeId` / `productId`. The dish popup also shows the food cost % (`foodCostPct`, `isOverTarget`).
 - Known copies: none.
 
 ### supplier-picker — pick one of a product's suppliers for a line
@@ -529,6 +530,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 
 - Plan 881: `pending-units.util.ts` (`pendingUnitFor`, `completePendingUnit`) in `src/app/pages/inventory/components/product-import/` — the waiting purchase units, pure.
 - Plan 881: `server/migrations/0013-supplier-packs-to-purchase-options.js` — supplier packs to purchase units; the shape of migration 0011 (dry run, `--write=yes`, `--verify=yes`).
+- Plan 883: `recipe-units.util.ts` (`src/app/core/utils/`: `recipeUnitsOf`) — the units a recipe or dish declares (yield unit, then its yield conversions), for a quantity picker.
 - Plan 864: `sales-import.util.ts` (guess columns, read dates and quantities, link names, sum per day) — pure, spec-covered; reads files through `import-file.util.ts`.
 - Status: stable
 - Plan 857: `credit-request.util.ts` (`src/app/shared/credit-request-dialog/`: `priceGap`, `creditTotal`, `buildCreditRequestMessage`, `creditLinesFromReceipt`) — the credit-request message to a supplier, pure and spec-covered; it reuses `unitLabel` and `formatDate` from `supplier-orders.util.ts`.
@@ -757,6 +759,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
   in `shared/schemas/` — e.g. plan 841's `shared/schemas/ai-menu-import.schema.ts` (the menu-reading request and answer), plan 736's `shared/schemas/ai-allowance.schema.ts` (`aiAllowanceUpdateSchema`,
   `AI_DEFAULT_ALLOWANCE`, `AI_ALLOWANCE_MAX`), read by the admin route and the user list.
 - plan 724 adds `menu-dish.schema.ts`, `dish-sales-month.schema.ts` and `dish-sales-alias.schema.ts` (dish analysis store).
+- plan 883: `dishComponentsOf` and `dishComponentSchema` in `menu-dish.schema.ts` — the recipes and products of a menu dish, old shapes included.
 - plan 840 adds the request bodies `shared/schemas/support-report.schema.ts` (`supportReportCreateSchema`, `supportReportStatusSchema`, `SUPPORT_MESSAGE_MIN`, `SUPPORT_MESSAGE_MAX`, the `SupportReport` type of the server-only `supportReports`), read by `server/routes/support.js` and `SupportService`.
 - plan 727 adds `month-plan.schema.ts` (`monthPlans`, server-only; `null` = not entered, 0 = a real zero) and the pure month and target rules in `shared/schemas/month/month-rules.ts` (`MONTH_KEY_PATTERN`, `monthKeyOf` in Asia/Jerusalem, `shiftMonth`, `monthLabel`, `MONTH_TARGET_KEYS`, `MONTH_TARGET_DEFAULTS`, `MONTH_TARGET_BANDS`); `src/app/core/utils/month-key.util.ts` is a thin wrapper over them, so there is one month rule. The chip flag `TabChip.money` (tab-chips) hides a chip from a role that cannot `editMoney`.
   `SCHEMA_BY_COLLECTION` in `shared/schemas/entities/index.ts`; `shared/schemas/entities/menu-design.schema.ts`

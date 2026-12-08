@@ -38,6 +38,7 @@ import { BusinessService } from '@services/business.service'
 import { RecipeCostService } from '@services/recipe-cost.service'
 import { MenuDishDataService } from '@services/menu-dish-data.service'
 import { MenuDishCostService } from '@services/menu-dish-cost.service'
+import { dishComponentsOf } from '@models/menu-dish.model'
 import { ReturnToService } from '@services/return-to.service'
 import { BUSINESS_SETTINGS_DEFAULTS } from '@schemas/entities'
 import { priceInProductUnit } from '@schemas/units/price-unit'
@@ -705,7 +706,10 @@ export class ProductImportComponent {
         recipe.recipeType === 'dish'
           ? menu
               .filter(
-                (d) => !d.deletedAt && d.active !== false && d.costSource === 'recipe' && d.recipeId === recipe._id
+                (d) =>
+                  !d.deletedAt &&
+                  d.active !== false &&
+                  dishComponentsOf(d).some((c) => c.kind === 'recipe' && c.id === recipe._id)
               )
               .flatMap((d) => {
                 const s = this.menuDishCost_.suggestedPrice(d)

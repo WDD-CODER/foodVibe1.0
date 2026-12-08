@@ -39,17 +39,15 @@
 
     <fieldset class="rm-row__sources">
       <legend>{{ 'menu_dish_source' | translatePipe }}</legend>
-      <div class="c-chip-group" role="radiogroup">
+      <div class="c-chip-group" role="group">
         @for (source of sources; track source) {
           <label class="c-chip c-chip--toggle" [appTooltip]="hintText(source)">
             <input
-              type="radio"
-              name="menu-dish-source"
-              [value]="source"
-              [checked]="source_() === source"
+              [type]="source === 'recipe' || source === 'product' ? 'checkbox' : 'radio'"
+              [checked]="isChosen(source)"
               [attr.aria-describedby]="'menu-dish-hint-' + source"
               [attr.data-testid]="'menu-dish-source-' + source"
-              (change)="setSource(source)"
+              (change)="chooseSource(source)"
             />
             <span>{{ sourceLabelKey(source) | translatePipe }}</span>
             <span class="visually-hidden" [id]="'menu-dish-hint-' + source">{{ hintText(source) }}</span>
@@ -58,63 +56,84 @@
       </div>
     </fieldset>
 
-    @switch (source_()) {
-      @case ('recipe') {
-        <app-form-field [label]="'menu_dish_pick_recipe' | translatePipe" forId="menu-dish-recipe">
-          <app-search-combobox
-            inputId="menu-dish-recipe"
-            [options]="recipes_()"
-            [labelOf]="recipeLabel"
-            [keyOf]="recipeKey"
-            [(query)]="recipeQuery_"
-            [(open)]="recipeOpen_"
-            [openOnFocus]="false"
-            placeholder="menu_dish_pick_recipe"
-            icon="search"
-            listPosition="inline"
-            [maxResults]="30"
-            (picked)="onRecipePicked($event)"
-          />
-        </app-form-field>
+    @if (mode_() === 'components') {
+      @for (kind of kinds; track kind) {
+        @if (isOn(kind)) {
+          <div class="c-stack" [attr.data-testid]="'menu-dish-items-' + kind">
+            <div class="c-cluster">
+              <app-search-combobox
+                class="rm-row__grow"
+                [inputId]="'menu-dish-add-' + kind"
+                [options]="searchOptions_()[kind]"
+                [labelOf]="itemLabel"
+                [keyOf]="itemKey"
+                [query]="queries_()[kind]"
+                (queryChange)="setQuery(kind, $event)"
+                [open]="opened_()[kind]"
+                (openChange)="setOpened(kind, $event)"
+                [openOnFocus]="false"
+                [placeholder]="'menu_dish_add_' + kind"
+                icon="search"
+                listPosition="inline"
+                [maxResults]="30"
+                (picked)="onPicked(kind, $event)"
+              />
+              <button
+                type="button"
+                class="c-icon-btn"
+                [attr.data-testid]="'menu-dish-plus-' + kind"
+                [attr.aria-label]="'menu_dish_add_' + kind | translatePipe"
+                [appTooltip]="'menu_dish_add_' + kind | translatePipe"
+                (click)="openSearch(kind, $event)"
+              >
+                <lucide-icon name="plus" [size]="18"></lucide-icon>
+              </button>
+            </div>
+
+            @for (item of rowViews_()[kind]; track item.row.key) {
+              <div class="c-cluster" data-testid="menu-dish-item">
+                <span class="rm-row__grow">
+                  {{ item.name }}
+                  @if (item.gone) {
+                    <span class="c-chip c-chip--tag c-chip--sm c-chip--red">{{
+                      'menu_dish_component_gone' | translatePipe
+                    }}</span>
+                  }
+                </span>
+                <!-- prettier-ignore -->
+                <div class="c-input-wrapper rm-row__amount" appNumberBox><input [id]="'menu-dish-amount-' + item.row.key" type="number" inputmode="decimal" min="0" step="any" [attr.aria-label]="('menu_dish_product_amount' | translatePipe) + ' ' + item.name" [ngModel]="item.row.amount" (ngModelChange)="setRowAmount(item.row, $event)" /></div>
+                <app-custom-select
+                  class="rm-row__amount"
+                  [ngModel]="item.row.unit"
+                  (ngModelChange)="setRowUnit(item.row, $event)"
+                  [options]="item.unitOptions"
+                  placeholder="menu_dish_product_unit"
+                />
+                <button
+                  type="button"
+                  class="c-icon-btn danger"
+                  data-testid="menu-dish-item-remove"
+                  [attr.aria-label]="item.removeLabel"
+                  [appTooltip]="item.removeLabel"
+                  (click)="removeRow(item.row)"
+                >
+                  <lucide-icon name="trash-2" [size]="18"></lucide-icon>
+                </button>
+              </div>
+            }
+          </div>
+        }
       }
-      @case ('product') {
-        <app-form-field [label]="'menu_dish_pick_product' | translatePipe" forId="menu-dish-product">
-          <app-search-combobox
-            inputId="menu-dish-product"
-            [options]="products_()"
-            [labelOf]="productLabel"
-            [keyOf]="productKey"
-            [(query)]="productQuery_"
-            [(open)]="productOpen_"
-            [openOnFocus]="false"
-            placeholder="menu_dish_pick_product"
-            icon="search"
-            listPosition="inline"
-            [maxResults]="30"
-            (picked)="onProductPicked($event)"
-          />
-        </app-form-field>
-        <div class="rm-row__pair">
-          <app-form-field [label]="'menu_dish_product_amount' | translatePipe" forId="menu-dish-amount">
-            <!-- prettier-ignore -->
-            <div class="c-input-wrapper" appNumberBox><input id="menu-dish-amount" type="number" inputmode="decimal" min="0" step="any" [ngModel]="productAmount_()" (ngModelChange)="setNumber('amount', $event)" /></div>
-          </app-form-field>
-          <app-form-field [label]="'menu_dish_product_unit' | translatePipe">
-            <app-custom-select
-              [ngModel]="productUnit_()"
-              (ngModelChange)="productUnit_.set($event)"
-              [options]="unitOptions_()"
-              placeholder="menu_dish_product_unit"
-            />
-          </app-form-field>
-        </div>
+      @if (!rows_().length) {
+        <p class="c-note" data-testid="menu-dish-no-items">{{ 'menu_dish_components_empty' | translatePipe }}</p>
       }
-      @case ('typed') {
-        <app-form-field [label]="'menu_dish_typed_cost' | translatePipe" forId="menu-dish-typed">
-          <!-- prettier-ignore -->
-          <div class="c-input-wrapper" appNumberBox><input id="menu-dish-typed" type="number" inputmode="decimal" min="0" step="0.1" [ngModel]="typedCost_()" (ngModelChange)="setNumber('typed', $event)" /></div>
-        </app-form-field>
-      }
+    }
+
+    @if (mode_() === 'typed') {
+      <app-form-field [label]="'menu_dish_typed_cost' | translatePipe" forId="menu-dish-typed">
+        <!-- prettier-ignore -->
+        <div class="c-input-wrapper" appNumberBox><input id="menu-dish-typed" type="number" inputmode="decimal" min="0" step="0.1" [ngModel]="typedCost_()" (ngModelChange)="setNumber('typed', $event)" /></div>
+      </app-form-field>
     }
 
     <app-form-field [label]="'menu_dish_note' | translatePipe" forId="menu-dish-note">
@@ -130,7 +149,7 @@
 
     <p class="rm-row__live" data-testid="menu-dish-live">
       <span>{{ 'menu_dish_net_price' | translatePipe }} {{ money(live_().net) }}</span>
-      <span>
+      <span data-testid="menu-dish-live-cost">
         {{ 'menu_dish_cost_per_portion' | translatePipe }}
         @switch (live_().cost.state) {
           @case ('units') {
@@ -142,6 +161,18 @@
           @default {
             {{ money(live_().cost.costPerPortion) }}
           }
+        }
+      </span>
+      <span data-testid="menu-dish-live-food-pct">
+        {{ 'menu_dish_food_cost_pct' | translatePipe }} {{ live_().foodPct ?? '—' }}
+        @if (live_().overTargetTip) {
+          <span
+            class="c-chip c-chip--tag c-chip--sm c-chip--amber"
+            tabindex="0"
+            data-testid="menu-dish-live-over-target"
+            [appTooltip]="live_().overTargetTip"
+            >{{ 'menu_dish_over_target' | translatePipe }}</span
+          >
         }
       </span>
       <span>
@@ -168,7 +199,8 @@
         type="button"
         class="c-btn-primary"
         data-testid="menu-dish-save"
-        [disabled]="isBusy_() || !isValid_()"
+        [disabled]="isBusy_()"
+        [appDisabledWhy]="saveWhy_()"
         (click)="save()"
       >
         {{ 'save' | translatePipe }}

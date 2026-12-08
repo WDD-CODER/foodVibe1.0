@@ -139,7 +139,7 @@ function buildPilotDemo({ now, ownerId, businessId, prefix, suppliers, products,
     },
   ];
 
-  // ---- the standing menu: one dish per cost source
+  // ---- the standing menu: every cost source
   const menuDishSpecs = [
     ['menu_1', 'סלט עגבניות וכוסברה', 'salads', 38, { costSource: 'recipe', recipeId: dish('salsaSalad')._id }],
     ['menu_2', 'חזה עוף במרינדה', 'main', 78, { costSource: 'recipe', recipeId: dish('chickenBreast')._id }],
@@ -147,6 +147,14 @@ function buildPilotDemo({ now, ownerId, businessId, prefix, suppliers, products,
     ['menu_4', 'פילה סלמון בגריל', 'main', 96, { costSource: 'product', productId: prod('salmon')._id, productAmount: 0.22, productUnit: 'kg' }],
     ['menu_5', 'לימונדה ביתית', 'drink', 22, { costSource: 'typed', typedCost: 4.5 }],
     ['menu_6', 'לחם הבית', 'starter', 18, { costSource: 'units' }],
+    // Plan 883: two recipes and a product in one dish.
+    ['menu_7', 'דמו — פלטת עוף וסלט', 'main', 88, {
+      costSource: 'components',
+      components: [
+        ...['chickenBreast', 'salsaSalad'].map(key => ({ kind: 'recipe', id: dish(key)._id, amount: 1, unit: dish(key).yieldUnit })),
+        { kind: 'product', id: prod('salmon')._id, amount: 0.1, unit: 'kg' },
+      ],
+    }],
   ];
   const menuDishes = menuDishSpecs.map(([key, name, course, priceWithVat, source]) => ({
     _id: id(key), ...stamp, name, course, priceWithVat, active: true, ...source,
@@ -157,7 +165,7 @@ function buildPilotDemo({ now, ownerId, businessId, prefix, suppliers, products,
   salmonDish.costSnapshot = { cost: acceptedCost, left: round2(salmonDish.priceWithVat / 1.18 - acceptedCost), at: stamp.createdAt };
 
   // ---- dish sales of last month, one row per menu dish
-  const sold = [210, 164, 120, 96, 305, 410];
+  const sold = [210, 164, 120, 96, 305, 410, 74];
   const dishSalesMonths = [{
     _id: id(`sales_${lastMonth}`), ...stamp, month: lastMonth,
     rows: menuDishes.map((d, i) => ({
