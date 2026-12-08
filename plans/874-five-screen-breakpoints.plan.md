@@ -87,6 +87,9 @@ src/app/shared/column-carousel/column-carousel.spec.ts
 src/app/shared/tooltip/disabled-why.directive.spec.ts
 src/app/shared/tooltip/disabled-why.shared-controls.spec.ts
 docs/workflow-kit/manifest.json
+src/app/core/breadcrumbs.md
+scripts/test/style-703.test.mjs
+scripts/test/style-720.test.mjs
 ```
 
 The `.ts` lines are the files that use the breakpoint constants today. Another `.ts` or `.html` file → `approved:` ask.
