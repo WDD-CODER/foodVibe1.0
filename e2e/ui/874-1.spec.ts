@@ -14,13 +14,14 @@ const PAGES = [
 
 async function openPage(page: Page, context: BrowserContext, p: (typeof PAGES)[number]): Promise<void> {
   await signInQa(context)
+  // Not 'networkidle': a signed-in page keeps polling, so the network never goes quiet.
   await page.goto(p.url)
-  await page.waitForLoadState('networkidle')
+  await expect(page.locator('.app-content')).toBeVisible()
   if (p.openFirstRecipe) {
     await page.locator('app-recipe-book-list .c-list-row .col-name').first().click()
     await page.waitForURL(/\/(cook|recipe-builder)\//)
-    await page.waitForLoadState('networkidle')
   }
+  await page.waitForTimeout(1500)
 }
 
 const scrollWidth = (page: Page): Promise<number> => page.evaluate(() => document.documentElement.scrollWidth)
