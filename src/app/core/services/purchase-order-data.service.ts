@@ -36,6 +36,20 @@ export class PurchaseOrderDataService extends BaseEntityDataService<PurchaseOrde
       .sort((a, b) => b.updatedAt - a.updatedAt)
   }
 
+  /** Plan 860: drafts and orders still on the way (sent or partly received), newest change first. */
+  openOrders(): PurchaseOrder[] {
+    return this.all_()
+      .filter((o) => o.status === 'draft' || o.status === 'sent' || o.status === 'partially_received')
+      .sort((a, b) => b.updatedAt - a.updatedAt)
+  }
+
+  /** Plan 860: the supplier's open draft made from stock (one is updated in place, never duplicated), if any. */
+  openStockDraft(supplierId: string): PurchaseOrder | null {
+    return (
+      this.openOrders().find((o) => o.source === 'stock' && o.status === 'draft' && o.supplierId === supplierId) ?? null
+    )
+  }
+
   async create(order: NewPurchaseOrder): Promise<PurchaseOrder> {
     try {
       const saved = (await this.storage.post<NewPurchaseOrder>(ENTITY, order)) as PurchaseOrder

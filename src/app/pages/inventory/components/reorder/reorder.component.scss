@@ -1,0 +1,102 @@
+@layer components.reorder {
+  :host {
+    display: block;
+  }
+
+  // The engines (c-stack, c-cluster, c-note) lay the screen out; these classes only place its parts.
+  .reorder {
+    --stack-gap: var(--space-3);
+
+    padding-block-end: var(--space-4);
+  }
+
+  .reorder__state {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 12rem;
+
+    text-align: center;
+  }
+
+  .reorder__error {
+    --cluster-gap: var(--space-3);
+
+    color: var(--color-danger, inherit);
+  }
+
+  .reorder__list {
+    --stack-gap: var(--space-3);
+  }
+
+  .reorder__card {
+    padding: var(--space-3);
+  }
+
+  .reorder__head {
+    --cluster-gap: var(--space-1) var(--space-4);
+
+    align-items: baseline;
+  }
+
+  .reorder__name {
+    margin: 0;
+
+    font-size: var(--fs-lg);
+    font-weight: 600;
+  }
+
+  .reorder__warn {
+    color: var(--color-danger, inherit);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+  }
+
+  .reorder__line {
+    --cluster-gap: var(--space-1) var(--space-3);
+
+    justify-content: space-between;
+  }
+
+  .reorder__line-name {
+    flex: 1 1 8rem;
+
+    overflow-wrap: anywhere;
+  }
+
+  .reorder__values {
+    --cluster-gap: var(--space-2) var(--space-3);
+  }
+
+  .reorder__num {
+    font-size: var(--fs-sm);
+  }
+
+  .reorder__mark {
+    cursor: help;
+  }
+
+  .reorder__box {
+    inline-size: 5.5rem;
+    padding: var(--space-1) var(--space-2);
+
+    text-align: end;
+  }
+
+  .reorder__total {
+    margin: 0;
+
+    font-size: var(--fs-lg);
+    font-weight: 600;
+  }
+
+  .reorder__actions {
+    --cluster-gap: var(--space-2) var(--space-3);
+
+    margin-block-start: var(--space-2);
+  }
+
+  .reorder__manual textarea {
+    inline-size: 100%;
+  }
+}

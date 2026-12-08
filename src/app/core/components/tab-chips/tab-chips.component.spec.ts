@@ -90,6 +90,7 @@ describe('TabChipsComponent', () => {
           { path: 'inventory/invoices', component: BlankStubComponent },
           { path: 'inventory/count', component: BlankStubComponent },
           { path: 'inventory/par', component: BlankStubComponent },
+          { path: 'inventory/reorder', component: BlankStubComponent },
           { path: 'inventory/waste', component: BlankStubComponent },
           { path: 'diagnosis', component: BlankStubComponent },
           { path: 'settings', component: BlankStubComponent },
@@ -132,7 +133,8 @@ describe('TabChipsComponent', () => {
       '/inventory/equipment',
       '/inventory/invoices',
       '/inventory/count',
-      '/inventory/par'
+      '/inventory/par',
+      '/inventory/reorder'
     ]) {
       await router.navigateByUrl(url)
       fixture.detectChanges()
@@ -144,6 +146,7 @@ describe('TabChipsComponent', () => {
         '/inventory/invoices',
         '/inventory/count',
         '/inventory/par',
+        '/inventory/reorder',
         '/inventory/waste'
       ])
     }
@@ -166,6 +169,7 @@ describe('TabChipsComponent', () => {
           '/diagnosis',
           '/inventory/count',
           '/inventory/par',
+          '/inventory/reorder',
           '/inventory/waste'
         ])
     }
@@ -180,6 +184,7 @@ describe('TabChipsComponent', () => {
       '/inventory/invoices',
       '/inventory/count',
       '/inventory/par',
+      '/inventory/reorder',
       '/inventory/waste'
     ])
   })
