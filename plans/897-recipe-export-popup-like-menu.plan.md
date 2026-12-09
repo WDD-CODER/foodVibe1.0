@@ -73,6 +73,7 @@ docs/brain/inventory.md
 docs/brain/remarks/**
 .claude/todo.md
 plans/897-recipe-export-popup-like-menu.plan.md
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
