@@ -230,3 +230,10 @@ Order matters: 891-1 first, 891-9 last.
 - `node --test server/test/ai-invoice-read.test.js` -> pass 1, fail 0 (vitest: 21/21).
 - `node scripts/log-query.mjs --since=plan-start --level=error` -> "SKIP: no database configured", exit 0.
 - `[ui]` `e2e/ui/891-1.spec.ts` written, not run.
+
+### Fix round 1 — finding gate-1 (`test:ci`, 21 failed of 5104)
+
+- The finding names no spec, so groups of specs were run on this branch. 14 of the 21 are identified: 10 in `restaurant-menu.page.spec.ts` (`RestaurantMenuPage (plan 725)`, first: `Expected undefined to be '₪100.00'`) and 4 in `inventory-product-list.component.spec.ts` ("one status mark per row").
+- Neither spec nor its component differs from `origin/orch/pilot-w3`, both are outside this plan's scope, and no code was changed. They were not run on the base commit itself.
+- The other 7 are not identified. The specs of the files that import what this plan changed pass (consumers run: 53/53; product-import and diagnosis specs: no failure).
+- `modules.ready is not a function` in the gate tail is a logged error from a spec's `ModuleService` stub, not a named failing test.
