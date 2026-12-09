@@ -978,3 +978,141 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] 885-10: Show «קובץ המקור» on the product, supplier, client, recipe, sales month and past stock count — src/app/pages/inventory/components/product-form/**, supplier-form, client-profile, recipe-header, dish-sales.page.*, stock-count/**
 - [ ] 885-11: Seed two items with a source file so the pre-check can test the button — a demo product and a demo sales month — server/scripts/lib/demo-pilot-data.js, server/test/seed-pilot-demo.test.js, server/test/seed-qa-business.test.js
 - [ ] 885-12: Add the words, the registry lines and one browser check — public/assets/data/dictionary.json, docs/brain/component-families.md (file-store family: the button and the service), docs/brain/inventory.md, breadcrumbs, e2e/ui/885-1.spec.ts
+
+### Plan 886 — Accounts: staff choose their own password after the terms, sign-out-all tooltip, scan limit shown, live updates reconnect
+
+- [ ] 886-1: Remember that a staff password was set by the owner — add the `mustChangePassword` flag to users, set it on add and on owner reset, clear it on e-mail reset and invite — server/models/user.model.js, server/routes/business.js, server/services/password-reset.js, server/test/business-team.test.js, server/test/team-invites.test.js, server/test/password-reset.test.js
+- [ ] 886-2: Let a person set their own password once, from their own account — new change-own-password route, public user carries the flag — server/routes/auth.js, server/test/auth-change-own-password.test.js, src/app/core/models/user.model.ts
+- [ ] 886-3: Ask for a personal password right after the terms — new gate popup next to the terms gate, `UserService.setOwnPassword` — src/app/core/components/must-change-password-gate/**, src/app/core/services/user.service.ts, src/app/core/services/user.service.spec.ts, src/app/appRoot/app.component.html, src/app/appRoot/app.component.ts
+- [ ] 886-4: Say what the sign-out-everywhere icon does — tooltip on the header icon button, none on the phone menu — src/app/core/components/header/header.component.html, src/app/core/components/header/header.component.ts, src/app/core/components/header/header.component.spec.ts
+- [ ] 886-5: Show the scan limit and what is left in the platform business dialog — the used line follows the typed limit — src/app/pages/platform-dashboard/components/platform-business-dialog/platform-business-dialog.component.ts, .html, .spec.ts
+- [ ] 886-6: Make the live channel keep trying until the person is signed in — retry in `connect()`, spec for start-before-sign-in; if the fix is larger than this, stop and park it (see Execution Notes) — src/app/core/services/live.service.ts, src/app/core/services/live.service.spec.ts
+- [ ] 886-7: Add the new words to the dictionary and the maps — keys in UI/UX Notes; breadcrumbs, component-families and inventory lines for the gate — public/assets/data/dictionary.json, src/app/core/components/breadcrumbs.md, docs/brain/component-families.md, docs/brain/inventory.md
+- [ ] 886-8: Add the sign-in card for the personal-password popup — `e2e/ui/886-1.spec.ts` with `signInQa` — e2e/ui/886-1.spec.ts
+
+### Plan 887 — Demo data for every card the Human could not run
+
+- [ ] 887-1: Give both demo businesses a public request page that takes requests — seed the front-desk profile, status pilot, four kinds enabled, a slug per business — server/scripts/seed-pilot-demo.js, server/scripts/seed-qa-business.js, server/scripts/lib/demo-data.js, server/test/seed-pilot-demo.test.js, server/test/seed-qa-business.test.js
+- [ ] 887-2: Give the stock variance two counts and what happened between them — an older count, receipts, waste and sales days, so one product is missing, one over — server/scripts/lib/demo-pilot-data.js, server/scripts/seed-pilot-demo.js, server/scripts/seed-qa-business.js, server/test/seed-pilot-demo.test.js, server/test/seed-qa-business.test.js
+- [ ] 887-3: Let the old-count marker show on one product — one product only in the older count — server/scripts/lib/demo-pilot-data.js, server/test/seed-pilot-demo.test.js
+- [ ] 887-4: Seed roles with rates and an event with fewer crew than planned — settings.labourRates, labour lines and crew on the wedding — server/scripts/lib/demo-pilot-data.js, server/scripts/lib/demo-data.js, server/test/seed-pilot-demo.test.js, server/test/seed-qa-business.test.js
+- [ ] 887-5: Seed one production unit over three events with a sent supplier snapshot — server/scripts/lib/demo-pilot-data.js, server/scripts/seed-pilot-demo.js, server/scripts/seed-qa-business.js, server/test/seed-pilot-demo.test.js
+- [ ] 887-6: Find why the price-above strip never showed, and give it a file that shows it — reproduce on the existing price list, write the finding, add the demo file and a spec on the real file — docs/demo-files/make.mjs, docs/demo-files/price-list-above-agreed.csv, src/app/pages/inventory/components/product-import/product-import.component.spec.ts, server/scripts/lib/demo-pilot-data.js
+- [ ] 887-7: Add a demo POS sales file for the sales import — docs/demo-files/make.mjs, docs/demo-files/sales-pos-demo.csv
+- [ ] 887-8: List every demo file and demo item with the card that uses it, and keep the list true — docs/demo-files/README.md, server/test/demo-files.test.js
+- [ ] 887-9: Add the sign-in card for the public request page — e2e/ui/887-1.spec.ts
+
+### Plan 888 — Product form purchase units: equal heights, a calmer price question, a tidier price box, and field errors that do not push
+
+- [ ] 888-1: Make the suppliers box and the barcode box the same height — scoped rule in the product form (a multi-select modifier only if needed) — src/app/pages/inventory/components/product-form/product-form.component.scss, src/app/pages/inventory/components/product-form/product-form.component.html, src/app/shared/custom-multi-select/custom-multi-select.component.scss
+- [ ] 888-2: Ask about a special price only when leaving the whole purchase-unit box, and never when pressing Save — focusout on the box, Save button recognised — src/app/pages/inventory/components/product-form/product-form.component.ts, src/app/pages/inventory/components/product-form/product-form.component.html, src/app/pages/inventory/components/product-form/product-form.component.spec.ts
+- [ ] 888-3: Drop the right-hand line of the special-price box and put ₪ inside the price input — src/app/pages/inventory/components/product-form/product-form.component.html, src/app/pages/inventory/components/product-form/product-form.component.scss
+- [ ] 888-4: Show «ממוצע» only when a product has two or more prices — new basis `single`, recipe table unchanged apart from its spec — src/app/core/engine/supplier-choice.ts, src/app/core/engine/supplier-choice.spec.ts, src/app/pages/recipe-builder/components/recipe-ingredients-table/recipe-ingredients-table.component.spec.ts
+- [ ] 888-5: Stop field error messages from pushing other components — appended override block on the engine class — src/styles.scss
+- [ ] 888-6: Check every use of the field error and fix the ones that would now overlap — the table of the 36 files; a gap where needed is added as a selector in the same appended block of src/styles.scss, and a use that needs its own component stylesheet stops the run with an approved: ask — scripts/test/style-888.test.mjs, src/styles.scss
+- [ ] 888-7: Add the sign-in card for the equal heights and the steady error line — e2e/ui/888-1.spec.ts
+
+### Plan 889 — Recipe builder: pick the supplier of an ingredient, and its unit follows
+
+- [ ] 889-1: Find the purchase unit of a supplier in one place — `purchaseOptionFor`, `supplierUnitOf`, `convertLineAmount` with a spec — src/app/core/utils/supplier-unit.util.ts, src/app/core/utils/supplier-unit.util.spec.ts, src/app/core/utils/breadcrumbs.md, docs/brain/component-families.md, docs/brain/inventory.md
+- [ ] 889-2: Cost a recipe line for the supplier picked, and the average through each supplier's own unit — one supplier-aware product branch, old data unchanged — src/app/core/services/recipe-cost.service.ts, src/app/core/services/recipe-cost.service.spec.ts
+- [ ] 889-3: Make the recipe table use the one cost rule — delete its own copy of the product formula, call the service — src/app/pages/recipe-builder/components/recipe-ingredients-table/recipe-ingredients-table.component.ts, src/app/pages/recipe-builder/components/recipe-ingredients-table/recipe-ingredients-table.component.spec.ts
+- [ ] 889-4: Switch the line to the supplier's unit when a supplier is picked — convert the amount, notice with undo, owner only — src/app/pages/recipe-builder/components/recipe-ingredients-table/recipe-ingredients-table.component.ts, src/app/pages/recipe-builder/components/recipe-ingredients-table/recipe-ingredients-table.component.html, src/app/pages/recipe-builder/components/recipe-ingredients-table/recipe-ingredients-table.component.spec.ts
+- [ ] 889-5: Keep two same-symbol units apart in the unit list and show the supplier's unit in the picker — src/app/pages/recipe-builder/components/recipe-ingredients-table/recipe-ingredients-table.component.ts, src/app/shared/supplier-picker/supplier-picker.component.ts, src/app/shared/supplier-picker/supplier-picker.component.html, src/app/shared/supplier-picker/supplier-picker.component.spec.ts
+- [ ] 889-6: Add the new words to the dictionary — keys in UI/UX Notes — public/assets/data/dictionary.json
+- [ ] 889-7: Add the sign-in card for picking the sack supplier of rice — e2e/ui/889-1.spec.ts
+- [ ] 889-8: List every other place that finds a purchase unit by symbol alone — `product-price.util.ts`, `event-plan.engine.ts`, the inventory list, the server import: write the list in Execution Notes; fix only the ones inside this scope — plans/889-recipe-ingredient-supplier-unit.plan.md
+
+### Plan 890 — Invoice and menu imports: say when the file is not kept, explain every flag, unknown supplier in the field, fix the draft save
+
+- [ ] 890-1: Tell the user when the invoice photo was not kept — warn once on a read whose file id is empty, same words as the menu photo — product-import.component.ts, product-import.component.spec.ts
+- [ ] 890-2: Give every review row a reason code on the server — `reviewReason` set where `needsReview` is set, six codes in order — server/utils/price-list-import.js, server/test/price-list-import.test.js, src/app/core/services/product-import.service.ts
+- [ ] 890-3: Explain every flag chip with a tooltip — `importFlagReason` maps the code to a dictionary key, the chips read it — invoice-import.util.ts, product-import.component.html, product-import.component.ts, product-import.component.spec.ts, public/assets/data/dictionary.json
+- [ ] 890-4: Let products made from an invoice photo point at its file — stamp the verified invoice file id on created products — server/routes/product-import.js, server/test/product-import-invoice.test.js
+- [ ] 890-5: Let recipes saved from a menu import carry the import's file — draft service keeps the id, the import passes it, the builder saves it — ai-recipe-draft.service.ts and spec, menu-import.component.ts and spec, recipe-ai-flow.service.ts and spec, recipe-builder.page.ts
+- [ ] 890-6: Let the supplier field show a name and a clickable tag — `freeText`, `freeTextTag`, `freeTextTagClick` on the single select; a typed new name reports through `addNewChosen` — custom-select.component.ts/.html/.scss/.spec.ts, docs/brain/component-families.md, docs/brain/inventory.md
+- [ ] 890-7: Put the unknown invoice supplier into the supplier field and remove the add button — header strip uses the new inputs and `allowTypedAdd`; the component opens the add flow for the tag and for a typed name — invoice-header-strip/**, product-import.component.ts/.html/.spec.ts
+- [ ] 890-8: Show only menu matches of 60% or more — `MATCH_FLOOR` to 0.6 and the spec boundary — menu-import.util.ts, menu-import.util.spec.ts
+- [ ] 890-9: Find and fix the draft save that names no field — first reproduce with a draft whose equipment matches nothing and a draft yield of 0, write the finding in Execution Notes, then drop unmatched equipment rows on prefill and name the equipment and yield errors in `getRecipeValidationError_` — recipe-ai-flow.service.ts and spec, recipe-builder.page.ts and spec, public/assets/data/dictionary.json
+- [ ] 890-10: Add the new words to the dictionary — the keys in UI/UX Notes — public/assets/data/dictionary.json
+- [ ] 890-11: Add the card that checks the «לבדיקה» tooltip — e2e/ui/890-1.spec.ts
+- [ ] 890-12: Update the maps — breadcrumbs of shared, pages and core/services; the custom-select entry in the families file and the inventory — src/app/shared/breadcrumbs.md, src/app/pages/breadcrumbs.md, src/app/core/services/breadcrumbs.md, docs/brain/component-families.md, docs/brain/inventory.md
+
+### Plan 891 — Upload several invoices at once and review them on one screen
+
+- [ ] 891-1: Read the current single-invoice flow and write down what must stay — list the signals `readAndFill_` sets, what `saveAll` sends, the error mapping; write it in Execution Notes — plans/891-several-invoices-one-review-screen.plan.md
+- [ ] 891-2: Move the per-invoice review state into one object an entry can own — rows, supplier, date, number, credit flag, invoice state, the same shape the single review uses today — invoice-import.util.ts, product-import.component.ts
+- [ ] 891-3: Add the queue that reads files one call each — states, two at a time, retry, remove, duplicates, type and size checks — invoice-batch/invoice-batch.service.ts and spec, gemini.service.ts if the file checks are shared
+- [ ] 891-4: Let the file inputs take several files and open the right review — one file keeps the old path, two or more start the batch — product-import.component.ts/.html/.spec.ts
+- [ ] 891-5: Build the batch review with one section per invoice — head, header strip, lines, own save — invoice-batch/invoice-batch.component.ts/.html/.scss/.spec.ts, invoice-header-strip/**
+- [ ] 891-6: Save one invoice or all ready ones, one after another — each through the existing apply call; result per section; a failure leaves the rest — invoice-batch.component.ts, product-import.service.ts and spec
+- [ ] 891-7: Add drop of files on the import area and the add-more button — product-import.component.html/.ts/.scss
+- [ ] 891-8: Add the new words to the dictionary — the keys in UI/UX Notes — public/assets/data/dictionary.json
+- [ ] 891-9: Add the card and the maps — `[ui]` spec, breadcrumbs, families, inventory — e2e/ui/891-1.spec.ts, src/app/pages/breadcrumbs.md, src/app/core/services/breadcrumbs.md, docs/brain/component-families.md, docs/brain/inventory.md
+
+### Plan 892 — Stock count areas: multi-select, drag to order, add products from the area itself; phone header lines up
+
+- [ ] 892-1: Re-check the phone header in a clean browser and write down what is seen — screenshots at 360 and 390 px of the whole-kitchen sheet and of one area, with no DevTools, and the measured left edge of the first header cell against the first row cell; write the finding in Execution Notes before any change — plans/892-stock-count-areas-multiselect-drag-phone-header.plan.md
+- [ ] 892-2: Fix the phone header only if 892-1 saw it drift — hide the header cells at the phone width, or give header and rows the same fixed tracks; one spec line pins it — stock-count.component.ts, stock-count.component.html, stock-count.component.scss, stock-count.component.spec.ts
+- [ ] 892-3: Add the pure helpers for an area's product list — move one, add several, remove one — stock-area.util.ts, stock-area.util.spec.ts
+- [ ] 892-4: Build the area editor panel — multi-select to add many, draggable list with grip and keyboard, remove per item, save and cancel — stock-area-editor/stock-area-editor.component.ts/.html/.scss/.spec.ts
+- [ ] 892-5: Open the editor from the area chip on the count page — edit button for owner and consultant on a chosen area, panel under the chips, rows follow the save — stock-count.component.ts, stock-count.component.html, stock-count.component.spec.ts
+- [ ] 892-6: Make the manage popup only manage areas — remove its product list, search and up/down buttons; saving never touches existing products — stock-areas-dialog/stock-areas-dialog.component.ts/.html/.scss/.spec.ts
+- [ ] 892-7: Add the new words to the dictionary — the keys in UI/UX Notes — public/assets/data/dictionary.json
+- [ ] 892-8: Add the card and the maps — `[ui]` spec, breadcrumbs, families, inventory — e2e/ui/892-1.spec.ts, src/app/pages/breadcrumbs.md, docs/brain/component-families.md, docs/brain/inventory.md
+
+### Plan 893 — Waste report export, daily prep opens the recipe at the amount to make, units beside par and stock
+
+- [ ] 893-1: Build the waste report's export — payload for the preview and a workbook for the file, owner-only cost columns, file name by period — waste-export.service.ts, waste-export.service.spec.ts
+- [ ] 893-2: Add the export button and preview to the waste report — button with a reason when the period is empty, preview, export, print, close — waste.component.ts/.html/.scss/.spec.ts
+- [ ] 893-3: Show what is left of a product right after saving its waste — read the on-hand row, say the number or that it was never counted — waste.component.ts/.html/.spec.ts
+- [ ] 893-4: Make the cook view open at an amount and unit from the link — read `qty` and `unit`, accept only the recipe's yield unit or a conversion — cook-view.page.ts, cook-view.page.spec.ts
+- [ ] 893-5: Make the daily-prep recipe link carry the amount to make — query params from `cookLinkParams` — daily-prep-lines.util.ts and spec, daily-prep.page.html/.ts/.spec.ts
+- [ ] 893-6: Show the unit beside par and stock on daily prep, and the par amount as the hint in the stock box — new key, placeholder, unit label, nothing saved until typed — daily-prep.page.html/.ts/.scss/.spec.ts
+- [ ] 893-7: Add the new words to the dictionary — the keys in UI/UX Notes — public/assets/data/dictionary.json
+- [ ] 893-8: Add the card and the maps — `[ui]` spec, breadcrumbs, families, inventory — e2e/ui/893-1.spec.ts, src/app/pages/breadcrumbs.md, src/app/core/services/breadcrumbs.md, docs/brain/component-families.md, docs/brain/inventory.md
+
+### Plan 894 — Events: timeline rows stay put, crew shows what is missing, order texts rounded, one delivery date
+
+- [ ] 894-1: Reproduce the swapped times in a spec before fixing — open the card, type an earlier time on a later row, see the rows reorder under the user — src/app/pages/menu-intelligence/components/event-timeline-panel/event-timeline-panel.component.spec.ts
+- [ ] 894-2: Keep timeline rows in place while typing, sort only on close and save — held order in the panel, sort when the card closes and before the list is saved; new step goes after the last — src/app/pages/menu-intelligence/components/event-timeline-panel/event-timeline-panel.component.ts, src/app/core/utils/event-timeline.util.ts, src/app/core/utils/event-timeline.util.spec.ts
+- [ ] 894-3: Name each time field by its own step — arrival, set-up, serving — `timeline_step_<key>` as the field label — src/app/pages/menu-intelligence/components/event-timeline-panel/event-timeline-panel.component.html
+- [ ] 894-4: Tell the owner when no crew roles exist, with a link to set them — hint line replaces the empty role dropdown — src/app/pages/menu-intelligence/components/event-crew-panel/event-crew-panel.component.ts, .html, .scss, public/assets/data/dictionary.json
+- [ ] 894-5: Show a planned-versus-assigned total line and the shortage in the crew card — `computed()` over crew rows and labour lines — src/app/pages/menu-intelligence/components/event-crew-panel/event-crew-panel.component.ts, .html, .spec.ts
+- [ ] 894-6: Round quantities and use Hebrew unit names in the supplier order email — new server util mirroring the rounding rule, a test table shared with the client rule — server/utils/order-text.js, server/test/order-text.test.js, server/routes/purchase-orders.js, server/test/purchase-order-email.test.js
+- [ ] 894-7: Use the shared rounding in the credit request text — replace the 3-decimal helper — src/app/shared/credit-request-dialog/credit-request.util.ts, src/app/shared/credit-request-dialog/credit-request.util.spec.ts
+- [ ] 894-8: Drop «להזמין עד» from the order sheet and the reorder page, keep next delivery and the late warning — remove `orderByText` from both card models and templates — src/app/pages/menu-intelligence/components/supplier-orders/supplier-orders.component.ts, .html, .spec.ts, src/app/pages/inventory/components/reorder/reorder.component.ts, .html, .spec.ts
+- [ ] 894-9: List every other place a quantity is written into text — grep `buyQty`, `qty` string templates in `server/` and the browser; write the list in Execution Notes (do not fix here) — plans/894-events-timeline-crew-order-texts.plan.md
+- [ ] 894-10: Add the card spec for the timeline — `e2e/ui/894-1.spec.ts` — e2e/ui/894-1.spec.ts
+
+### Plan 895 — Restaurant menu: open a dish by clicking its row, dish name links to its recipe, calm row hover
+
+- [ ] 895-1: Make the hover cover every cell of a row, and keep a changed-cost row readable — descendant selector, a `--changed` hover tint, a node test that pins the selector — src/styles.scss, scripts/test/style-895.test.mjs
+- [ ] 895-2: Open a dish by clicking its row, remove the pencil — row click, Enter, tabindex, pointer cursor, action buttons stop the click — src/app/pages/restaurant-menu/restaurant-menu.page.html, .ts, .spec.ts
+- [ ] 895-3: Make the dish name a link to its recipe, Back returns to the menu — first recipe component, `leaveFor` with the menu path, plain text when no recipe — src/app/pages/restaurant-menu/restaurant-menu.page.html, .ts, .spec.ts
+- [ ] 895-4: Check the recipe builder returns to the menu — one new case with `returnUrl=/restaurant-menu` — src/app/pages/recipe-builder/recipe-builder.page.spec.ts
+- [ ] 895-5: Look at the hover on the other list pages and write the result — screenshots of three list pages at desktop and phone width, one line per page in Execution Notes — plans/895-restaurant-menu-row-click-recipe-link-hover.plan.md
+- [ ] 895-6: Add the card spec — `e2e/ui/895-1.spec.ts` — e2e/ui/895-1.spec.ts
+
+### Plan 896 — App-wide: drop the clear × from dropdowns, page loads look the same on reload
+
+- [ ] 896-1: Make the × take no width while hidden — host `display: none` when not visible, fade only on show — src/app/shared/input-clear/input-clear.component.scss, .html, .ts, .spec.ts
+- [ ] 896-2: Remove the × from the select and multi-select dropdowns — template, import, spec cases — src/app/shared/custom-select/**, src/app/shared/custom-multi-select/**
+- [ ] 896-3: Remove the × from the chip search dropdown and the search combobox — template, import, spec cases; Backspace and Escape cases replace the click case — src/app/shared/chip-search-dropdown/**, src/app/shared/search-combobox/**
+- [ ] 896-4: Reproduce the reload in a spec before changing routes — a route-table spec that lists which routes have which resolvers, and a shell spec that shows the overlay on first navigation — src/app/app.routes.spec.ts, src/app/appRoot/app.component.spec.ts
+- [ ] 896-5: Check every list page in the table for a loader and an error state — one line per page in Execution Notes: has `isLoading_`, shows `app-loader`, shows no empty state while loading, has a retry; a page that fails moves to «keeps blocking» or is fixed in 896-6 — plans/896-clear-button-reload-loader.plan.md
+- [ ] 896-6: Make the list routes non-blocking and let each page load its own data — remove the resolvers from the table, call `ensureLoaded` in the page, fill the loader slot, one spec per page — src/app/app.routes.ts and the page folders listed in the scope
+- [ ] 896-7: Keep the app overlay off the first navigation of a non-blocking route — the shell shows the overlay only for a blocking route, a data reload or the loading flag — src/app/appRoot/app.component.html, .ts, .spec.ts
+- [ ] 896-8: Add the card spec and the gotcha note — `e2e/ui/896-1.spec.ts`; one paragraph in gotchas — e2e/ui/896-1.spec.ts, docs/brain/gotchas.md
+- [ ] 896-9: Update the maps — `docs/brain/component-families.md` clear-button entry (page search boxes only), `docs/brain/inventory.md`, the two breadcrumbs — docs/brain/component-families.md, docs/brain/inventory.md, src/app/shared/breadcrumbs.md, src/app/pages/breadcrumbs.md
+
+### Plan 897 — Recipe builder export in the same popup as the menu export
+
+- [ ] 897-1: Extract the menu's export popup into one shared sheet — move the markup and the `.mes-*` look into `app-export-sheet`, driven by a `groups` input, with its own spec — src/app/shared/export-sheet/export-sheet.component.ts, .html, .scss, .spec.ts
+- [ ] 897-2: Make the menu's export popup use the shared sheet with no visible change — thin wrapper that keeps its inputs and outputs, existing spec stays green — src/app/pages/menu-intelligence/components/menu-export-sheet/menu-export-sheet.component.ts, .html, .scss, .spec.ts
+- [ ] 897-3: Group a recipe's shopping list by supplier — new util built on the menu's supplier choice, with a spec — src/app/core/utils/recipe-supplier-split.util.ts, src/app/core/utils/recipe-supplier-split.util.spec.ts
+- [ ] 897-4: Add the by-supplier shopping list to the recipe export — workbook, preview payload, `ExportService` delegation — src/app/core/services/recipe-export.service.ts, .spec.ts, src/app/core/services/export.service.ts, .spec.ts, src/app/core/utils/export.util.ts
+- [ ] 897-5: Open the recipe builder's export in the shared popup — new groups, `onAction`, sheet signals; remove the toolbar markup and signals — src/app/pages/recipe-builder/recipe-builder.page.html, .ts, .scss, .spec.ts, src/app/pages/recipe-builder/services/recipe-builder-export.service.ts, .spec.ts
+- [ ] 897-6: Delete the top export panel once nothing uses it — grep for `app-export-toolbar-overlay` and its styles, delete the component folder, list any other user in Execution Notes before deleting — src/app/shared/export-toolbar-overlay/**
+- [ ] 897-7: Check the cook view export still works — one spec case through `cook-view-export.service.ts` — src/app/pages/cook-view/services/cook-view-export.service.ts
+- [ ] 897-8: Add the new words, the card spec and the maps — dictionary keys, `e2e/ui/897-1.spec.ts`, `docs/brain/component-families.md` (export sheet entry), `docs/brain/inventory.md`, the three breadcrumbs — public/assets/data/dictionary.json, e2e/ui/897-1.spec.ts, docs/brain/component-families.md, docs/brain/inventory.md
