@@ -10,7 +10,7 @@
     padding-inline: var(--space-3);
 
     /* the actions sit at the far end of the title line */
-    > .c-stack + .c-cluster {
+    > div + div {
       margin-inline-start: auto;
     }
 
@@ -22,7 +22,7 @@
   .ib-section__head {
     min-inline-size: 0;
 
-    > .c-cluster {
+    > span:last-child {
       margin-inline-start: auto;
     }
   }
