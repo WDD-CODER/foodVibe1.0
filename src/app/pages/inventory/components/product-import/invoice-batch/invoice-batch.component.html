@@ -1,0 +1,101 @@
+<div class="ib c-stack" data-testid="import-batch">
+  <div class="c-glass-panel ib__bar">
+    <div>
+      <h2 class="ib__title">{{ 'import_batch_title' | translatePipe }}</h2>
+      <p class="ib__summary" role="status" data-testid="batch-summary">{{ summaryText_() }}</p>
+    </div>
+    <div class="c-cluster">
+      <input
+        #moreInput
+        type="file"
+        accept="image/jpeg,image/png,image/webp,application/pdf"
+        multiple
+        hidden
+        data-testid="batch-add-input"
+        (change)="addMore($event)"
+      />
+      <button type="button" class="c-btn-ghost" data-testid="batch-add" (click)="moreInput.click()">
+        <lucide-icon name="file-text" [size]="16" />
+        {{ 'import_batch_add_more' | translatePipe }}
+      </button>
+      <button
+        type="button"
+        class="c-btn-primary"
+        data-testid="batch-save-all"
+        [disabled]="isSavingAll_()"
+        [appDisabledWhy]="saveAllWhy_() ? (saveAllWhy_()! | translatePipe) : null"
+        [disabledWhyTip]="'import_batch_save_all_hint' | translatePipe"
+        (click)="saveReady()"
+      >
+        {{ 'import_batch_save_all' | translatePipe }}
+      </button>
+    </div>
+  </div>
+
+  @for (entry of batch_.entries(); track entry.id) {
+    <section class="ib-section c-glass-panel c-stack" data-testid="batch-section">
+      <div class="ib-section__head" tabindex="-1">
+        <span class="ib-section__name c-ellipsis" dir="auto">{{ entry.file.name }}</span>
+        <span
+          class="c-chip c-chip--sm"
+          data-testid="batch-state"
+          [class.c-chip--teal]="entry.state === 'ready' || entry.state === 'saved'"
+          [class.c-chip--amber]="entry.state === 'failed' || entry.state === 'rejected'"
+        >
+          {{ stateKey(entry.state) | translatePipe }}
+        </span>
+        <span class="c-row-end c-cluster">
+          @if (entry.state === 'failed') {
+            <button
+              type="button"
+              class="c-icon-btn"
+              data-testid="batch-retry"
+              [attr.aria-label]="'import_batch_retry' | translatePipe"
+              [appTooltip]="'import_batch_retry' | translatePipe"
+              (click)="batch_.retry(entry.id)"
+            >
+              <lucide-icon name="rotate-ccw" [size]="16" />
+            </button>
+          }
+          <button
+            type="button"
+            class="c-icon-btn"
+            data-testid="batch-remove"
+            [disabled]="entry.state === 'saving' || isSavingAll_()"
+            [attr.aria-label]="'import_batch_remove' | translatePipe"
+            [appTooltip]="'import_batch_remove' | translatePipe"
+            (click)="remove(entry)"
+          >
+            <lucide-icon name="trash-2" [size]="16" />
+          </button>
+        </span>
+      </div>
+
+      @if (entry.read) {
+        <app-product-import
+          [embedded]="true"
+          [batch]="true"
+          [read]="entry.read"
+          [saveHeld]="isHeld(entry) ? ('import_batch_save_blocked_saving' | translatePipe) : null"
+          (savingChange)="batch_.setSaving(entry.id, $event)"
+          (applied)="batch_.markSaved(entry.id)"
+        />
+      } @else if (entry.state === 'failed') {
+        <p class="c-field-error" role="alert" data-testid="batch-error">
+          {{ 'import_batch_failed' | translatePipe }}
+        </p>
+        @if (entry.reasonKey === 'import_nothing_found') {
+          <app-empty-state [compact]="true" messageKey="import_nothing_found" icon="inbox" />
+        } @else {
+          <p class="ib-section__reason" data-testid="batch-reason">{{ entry.reasonKey! | translatePipe }}</p>
+        }
+      } @else if (entry.state === 'rejected') {
+        <p class="c-field-error" role="alert" data-testid="batch-error">{{ entry.reasonKey! | translatePipe }}</p>
+      } @else {
+        <div class="ib-section__loading" data-testid="batch-loading">
+          <app-loader />
+        </div>
+      }
+    </section>
+  }
+</div>

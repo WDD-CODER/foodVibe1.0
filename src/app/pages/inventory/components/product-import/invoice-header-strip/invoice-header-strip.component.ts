@@ -49,6 +49,8 @@ export class InvoiceHeaderStripComponent {
   readonly readAsCredit = input(false)
   readonly isCreditNote = model(false)
   readonly fileId = input<string | null>(null)
+  /** Plan 891: keeps the field ids apart when several invoices are on one page. */
+  readonly idSuffix = input('')
   /** The printed supplier is not in the list, so it can be added from here. */
   readonly canAddSupplier = input(false)
   readonly addSupplier = output<void>()

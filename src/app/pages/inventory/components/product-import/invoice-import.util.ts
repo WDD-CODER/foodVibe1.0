@@ -38,6 +38,13 @@ export interface ImportSummary {
   noSupplier?: string[]
 }
 
+/** Plan 891: one file of a batch with the answer of its own read, handed to the review that owns it. */
+export interface ReadInvoiceFile {
+  id: number
+  file: File
+  result: InvoiceReadResult
+}
+
 /** What a file read told us about the invoice (plan 628); the import screen holds null after a pasted list. */
 export interface InvoiceState {
   source: 'photo' | 'pdf'

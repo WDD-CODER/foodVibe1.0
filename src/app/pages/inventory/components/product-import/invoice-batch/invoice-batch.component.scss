@@ -1,0 +1,58 @@
+@layer components.invoice-batch {
+  :host {
+    display: block;
+  }
+
+  .ib__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+
+    padding-block: var(--space-4);
+    padding-inline: var(--space-5);
+  }
+
+  .ib__title {
+    margin: 0;
+
+    font-size: var(--fs-base);
+    font-weight: var(--fw-semibold);
+  }
+
+  .ib__summary,
+  .ib-section__reason {
+    margin: 0;
+
+    color: var(--color-text-muted);
+    font-size: var(--fs-sm);
+  }
+
+  .ib-section {
+    min-inline-size: 0;
+
+    padding-block: var(--space-3);
+    padding-inline: var(--space-3);
+  }
+
+  .ib-section__head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-inline-size: 0;
+  }
+
+  .ib-section__name {
+    min-inline-size: 0;
+
+    font-weight: var(--fw-semibold);
+  }
+
+  .ib-section__loading {
+    position: relative;
+
+    display: flex;
+    min-block-size: 8rem;
+  }
+}

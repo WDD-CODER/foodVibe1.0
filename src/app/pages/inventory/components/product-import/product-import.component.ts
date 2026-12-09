@@ -4,11 +4,14 @@ import {
   computed,
   DestroyRef,
   effect,
+  ElementRef,
+  forwardRef,
   inject,
   input,
   output,
   signal,
-  untracked
+  untracked,
+  viewChild
 } from '@angular/core'
 import { HttpErrorResponse } from '@angular/common/http'
 import { FormsModule } from '@angular/forms'
@@ -92,13 +95,19 @@ import {
   isVatNetted,
   positiveNumber,
   priceToSave,
-  printedLineOf
+  printedLineOf,
+  ReadInvoiceFile
 } from './invoice-import.util'
+import { InvoiceBatchComponent } from './invoice-batch/invoice-batch.component'
+import { InvoiceBatchService } from './invoice-batch/invoice-batch.service'
 
 export type { ImportRowStatus }
 
 /** The base units a product may have (same list as the server). */
 const BASE_UNITS = ['gram', 'ml', 'kg', 'liter', 'unit']
+
+/** Plan 891: several previews can be on one page, so ids and radio group names carry the preview's own number. */
+let nextPreviewId = 0
 
 @Component({
   selector: 'app-product-import',
@@ -120,8 +129,11 @@ const BASE_UNITS = ['gram', 'ml', 'kg', 'liter', 'unit']
     CreditRequestDialogComponent,
     DisabledWhyDirective,
     TooltipDirective,
-    PendingUnitsPanelComponent
+    PendingUnitsPanelComponent,
+    // The batch review hosts this component again, one per invoice (plan 891), so the two refer to each other.
+    forwardRef(() => InvoiceBatchComponent)
   ],
+  providers: [InvoiceBatchService],
   templateUrl: './product-import.component.html',
   styleUrl: './product-import.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -148,6 +160,8 @@ export class ProductImportComponent {
   private readonly returnTo_ = inject(ReturnToService)
   private readonly addSupplierFlow_ = inject(AddSupplierFlowService)
   private readonly sourceFiles_ = inject(SourceFileService)
+  private readonly batch_ = inject(InvoiceBatchService)
+  private readonly uploadButton_ = viewChild<ElementRef<HTMLButtonElement>>('uploadButton')
 
   // 3. INPUTS & OUTPUTS (plan 634: a second host, the diagnosis queue, hands over one file and hears about the apply)
   /** Hides the page header, the back link and the paste box; nothing else changes. */
@@ -156,6 +170,14 @@ export class ProductImportComponent {
   readonly file = input<File | null>(null)
   /** Emitted after a successful apply; `invoiceId` is null when the apply recorded no invoice. */
   readonly applied = output<{ invoiceId: string | null }>()
+  /** Plan 891: this preview is one section of the batch review: no price-impact or credit panel, own save only. */
+  readonly batch = input(false)
+  /** Plan 891: a file the batch has already read; fills the preview without a second AI call. */
+  readonly read = input<ReadInvoiceFile | null>(null)
+  /** Plan 891: why the save has to wait for another section's save (translated); null = it need not. */
+  readonly saveHeld = input<string | null>(null)
+  /** Plan 891: true while the save request runs. */
+  readonly savingChange = output<boolean>()
 
   // 4. SIGNALS & CONSTANTS
   /** Plan 782: where the back arrow and the summary's back link go — the page that sent the person here. */
@@ -200,6 +222,13 @@ export class ProductImportComponent {
   /** Plan 881: starts as the reader saw it; the owner can change it. */
   protected readonly isCreditNote_ = signal(false)
   private nextRowId_ = 1
+  protected readonly previewId_ = ++nextPreviewId
+  private lastRead_: ReadInvoiceFile | null = null
+  /** Plan 891: the preview as the read left it, so a section knows whether the person changed anything. */
+  private baseline_: string | null = null
+  protected readonly hasSaveFailed_ = signal(false)
+  /** Plan 891: the batch review shows while files wait in it; a hosted preview never holds one of its own. */
+  protected readonly isBatch_ = computed(() => !this.embedded() && this.batch_.entries().length > 0)
 
   constructor() {
     warnBeforeUnload(() => this.hasRealChanges())
@@ -210,6 +239,15 @@ export class ProductImportComponent {
         this.lastFile_ = file
         if (file) void this.readFile_(file)
         else this.resetPreview_()
+      })
+    })
+    effect(() => {
+      const read = this.read()
+      untracked(() => {
+        if (!read || read === this.lastRead_) return
+        this.lastRead_ = read
+        // The batch counted the AI call when it made it.
+        void this.readAndFill_(() => Promise.resolve(read.result), read.file, false)
       })
     })
   }
@@ -363,10 +401,46 @@ export class ProductImportComponent {
     return this.isSupplierMissing_() ? 'invoice_supplier_required' : null
   })
 
+  /** Plan 891: what the batch review reads from a section. */
+  readonly lineCount = computed(() => this.rows_().length)
+  readonly isReadyToSave = computed(() => this.canSave_())
+  readonly isStillReading = computed(() => this.isParsing_() || this.isMatching_())
+
   // 6. METHODS
   /** True when there is text in the box or a preview that a save has not cleared (plan 464, leave guard). */
   hasRealChanges(): boolean {
-    return this.text_().trim() !== '' || this.rows_().length > 0
+    return this.text_().trim() !== '' || this.rows_().length > 0 || this.batch_.hasUnsaved()
+  }
+
+  /** Plan 891: the section's own save, as its button runs it. */
+  save(): Promise<void> {
+    return this.saveAll()
+  }
+
+  /** Plan 891: true when an unsaved preview differs from what the read filled in. */
+  isEdited(): boolean {
+    return this.rows_().length > 0 && this.baseline_ !== null && this.baseline_ !== this.editSnapshot_()
+  }
+
+  private editSnapshot_(): string {
+    return JSON.stringify([
+      this.supplierId_(),
+      this.invoiceDate_(),
+      this.invoiceNumber_(),
+      this.isCreditNote_(),
+      this.deleted_(),
+      this.rows_().map((r) => [
+        r.id,
+        r.name,
+        r.baseUnit,
+        r.price,
+        r.purchaseUnit,
+        r.purchaseQty,
+        r.category,
+        r.supplierChoice,
+        r.unitAmount
+      ])
+    ])
   }
 
   protected goBack(): void {
@@ -386,10 +460,35 @@ export class ProductImportComponent {
   /** Plan 628: reads a photo or a PDF of an invoice (camera or file) with one AI call; the text box is left untouched. */
   protected async onFileChosen(event: Event): Promise<void> {
     const input = event.target as HTMLInputElement
-    const file = input.files?.[0] ?? null
+    const files = Array.from(input.files ?? [])
     input.value = '' // the same file can be chosen again
-    if (!file || this.isParsing_() || this.isSaving_()) return
-    await this.readFile_(file)
+    await this.takeFiles_(files)
+  }
+
+  protected onDragOver(event: DragEvent): void {
+    if (!this.embedded() && event.dataTransfer?.types.includes('Files')) event.preventDefault()
+  }
+
+  protected async onDrop(event: DragEvent): Promise<void> {
+    const files = Array.from(event.dataTransfer?.files ?? [])
+    if (this.embedded() || files.length === 0) return
+    event.preventDefault()
+    await this.takeFiles_(files)
+  }
+
+  /** The last section was removed: the focus goes back to the file picker. */
+  protected onBatchEmptied(): void {
+    setTimeout(() => this.uploadButton_()?.nativeElement.focus())
+  }
+
+  /** Plan 891: one file opens the single review as before; two or more (or any while a batch is open) go to the batch. */
+  private async takeFiles_(files: File[]): Promise<void> {
+    if (files.length === 0 || this.isParsing_() || this.isSaving_()) return
+    if (!this.isBatch_()) {
+      if (files.length === 1) return this.readFile_(files[0])
+      this.resetPreview_()
+    }
+    this.batch_.add(files)
   }
 
   private async readFile_(file: File): Promise<void> {
@@ -415,7 +514,8 @@ export class ProductImportComponent {
    */
   private async readAndFill_(
     call: () => Promise<{ rows: ImportRow[]; truncated: boolean }>,
-    file: File | null
+    file: File | null,
+    countsUsage = true
   ): Promise<void> {
     this.isParsing_.set(true)
     this.errorKey_.set(null)
@@ -425,7 +525,7 @@ export class ProductImportComponent {
     this.hasMatchFailed_.set(false)
     try {
       const result = await call()
-      incrementGeminiUsage()
+      if (countsUsage) incrementGeminiUsage()
       this.rows_.set(result.rows.map((row) => this.toPreviewRow_(row)))
       this.isTruncated_.set(result.truncated)
       this.isFromPhoto_.set(file !== null)
@@ -433,6 +533,7 @@ export class ProductImportComponent {
       this.isParsed_.set(true)
       if (file) this.setInvoiceFrom_(result as InvoiceReadResult, file)
       else this.clearInvoice_()
+      this.baseline_ = this.editSnapshot_()
       if (result.rows.length === 0) this.errorKey_.set('import_nothing_found')
       else {
         if (file) await this.resolveFromMemory_()
@@ -547,6 +648,8 @@ export class ProductImportComponent {
     const bigChanges = this.bigChangeMessage_()
     if (bigChanges !== null && !(await this.confirmBigChanges_(bigChanges))) return
     this.isSaving_.set(true)
+    this.hasSaveFailed_.set(false)
+    this.savingChange.emit(true)
     try {
       const categoryKeys = await this.resolveCategories_()
       const vatIncluded = this.invoice_()?.header.vatIncluded
@@ -580,10 +683,11 @@ export class ProductImportComponent {
         : undefined
       // Plan 629: the cost of every affected recipe at the OLD prices (apply reloads the products).
       const risen = new Set<string>()
-      for (const { status, match, changePct } of this.view_()) {
+      // Plan 891: a batch section has no price-impact or credit panel.
+      for (const { status, match, changePct } of this.batch() ? [] : this.view_()) {
         if (status === 'update' && match && changePct !== null && changePct > 0) risen.add(match._id)
       }
-      const gapState = this.gapState_(this.gapLines_())
+      const gapState = this.batch() ? null : this.gapState_(this.gapLines_())
       this.clearGap_()
       const affected = risen.size ? recipesUsingProducts(this.kitchenState_.recipes_(), risen) : []
       const before = new Map(affected.map((recipe) => [recipe._id, this.recipeCost_.computeRecipeCost(recipe)]))
@@ -624,8 +728,10 @@ export class ProductImportComponent {
         context: { status: err instanceof HttpErrorResponse ? err.status : 0 }
       })
       this.userMsg_.onSetErrorMsg(this.translation_.translate('save_failed'))
+      this.hasSaveFailed_.set(true)
     } finally {
       this.isSaving_.set(false)
+      this.savingChange.emit(false)
     }
   }
 

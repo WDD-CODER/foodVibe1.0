@@ -15,6 +15,12 @@
     padding-inline: var(--space-4);
   }
 
+  /* Plan 891: a batch section already has the page's frame around it. */
+  .product-import--batch {
+    padding-block: 0;
+    padding-inline: 0;
+  }
+
   .import-paste,
   .import-preview,
   .import-summary {
@@ -157,7 +163,7 @@
   }
 
   @media (max-width: $break-phone-max) {
-    .product-import {
+    .product-import:not(.product-import--batch) {
       padding-inline: var(--space-2);
     }
 

@@ -1,4 +1,4 @@
-<div class="product-import" dir="rtl">
+<div class="product-import" [class.product-import--batch]="batch()" dir="rtl">
   @if (!embedded()) {
     <app-page-header
       titleKey="import_products"
@@ -17,6 +17,11 @@
         <p class="import-summary__text">{{ summaryText_(summary) }}</p>
         @if (summary.noSupplier; as names) {
           <p class="import-hint" data-testid="import-saved-no-supplier">{{ noSupplierText(names) }}</p>
+        }
+        @if (batch()) {
+          <a class="c-btn-ghost" routerLink="/inventory/invoices" data-testid="import-invoices-link">
+            {{ 'import_batch_invoices_link' | translatePipe }}
+          </a>
         }
         @if (!embedded()) {
           @if (backHasQuery_) {
@@ -64,7 +69,13 @@
     }
 
     @if (!embedded() || errorKey_()) {
-      <section class="import-paste c-glass-panel" [class.import-paste--compact]="rows_().length > 0">
+      <section
+        class="import-paste c-glass-panel"
+        data-testid="import-area"
+        [class.import-paste--compact]="rows_().length > 0"
+        (dragover)="onDragOver($event)"
+        (drop)="onDrop($event)"
+      >
         @if (!embedded()) {
           <app-form-field label="import_paste_hint" forId="import-text">
             <textarea
@@ -106,6 +117,7 @@
               #uploadInput
               type="file"
               accept="image/jpeg,image/png,image/webp,application/pdf"
+              multiple
               hidden
               data-testid="import-photo-upload-input"
               (change)="onFileChosen($event)"
@@ -121,6 +133,7 @@
               {{ 'import_photo_camera' | translatePipe }}
             </button>
             <button
+              #uploadButton
               type="button"
               class="c-btn-ghost import-photo-btn"
               data-testid="import-photo-upload"
@@ -144,6 +157,7 @@
           </div>
 
           <p class="import-hint" data-testid="import-photo-privacy">{{ 'invoice_file_privacy' | translatePipe }}</p>
+          <p class="import-hint" data-testid="import-drop-hint">{{ 'import_batch_drop_here' | translatePipe }}</p>
         }
 
         @if (errorKey_(); as errorKey) {
@@ -152,6 +166,10 @@
           </p>
         }
       </section>
+    }
+
+    @if (isBatch_()) {
+      <app-invoice-batch (emptied)="onBatchEmptied()" />
     }
 
     @if (rows_().length > 0) {
@@ -173,6 +191,7 @@
           [vatIncluded]="invoice.header.vatIncluded ?? null"
           [isSupplierMissing]="isSupplierMissing_()"
           [disabled]="isSaving_()"
+          [idSuffix]="batch() ? '-' + previewId_ : ''"
           [total]="invoice.header.total ?? null"
           [vatAmount]="invoice.header.vatAmount ?? null"
           [readAsCredit]="invoice.header.isCreditNote === true"
@@ -348,7 +367,7 @@
                           <label class="c-chip c-chip--toggle">
                             <input
                               type="radio"
-                              [name]="'import-choice-' + item.row.id"
+                              [name]="'import-choice-' + previewId_ + '-' + item.row.id"
                               data-testid="import-choice-update"
                               [checked]="item.choice === 'update'"
                               [disabled]="isSaving_()"
@@ -360,7 +379,7 @@
                             <label class="c-chip c-chip--toggle">
                               <input
                                 type="radio"
-                                [name]="'import-choice-' + item.row.id"
+                                [name]="'import-choice-' + previewId_ + '-' + item.row.id"
                                 data-testid="import-choice-add"
                                 [checked]="item.choice === 'add'"
                                 [disabled]="isSaving_()"
@@ -477,16 +496,19 @@
           </table>
         </div>
 
+        @if (batch() && hasSaveFailed_()) {
+          <p class="c-field-error" role="alert" data-testid="import-save-failed">{{ 'save_failed' | translatePipe }}</p>
+        }
         <div class="import-actions">
           <button
             type="button"
             class="c-btn-primary"
             data-testid="import-save"
             [disabled]="saveBusy_()"
-            [appDisabledWhy]="saveWhy_() ? (saveWhy_()! | translatePipe) : null"
+            [appDisabledWhy]="saveHeld() ?? (saveWhy_() ? (saveWhy_()! | translatePipe) : null)"
             (click)="saveAll()"
           >
-            {{ 'import_save_all' | translatePipe }}
+            {{ (batch() ? 'import_batch_save_one' : 'import_save_all') | translatePipe }}
           </button>
         </div>
       </section>

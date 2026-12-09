@@ -1115,6 +1115,14 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - When: a second screen hosts the import preview; never copy the preview.
 - Known copies: none.
 
+### invoice-batch — `app-invoice-batch`, `InvoiceBatchService`
+
+- Status: stable — plan 891
+- Use: `src/app/pages/inventory/components/product-import/invoice-batch/` — `InvoiceBatchService` queues the chosen files (one `readInvoice` call per file, two at a time, retry, remove, type, size and count checks); `app-invoice-batch` is the one review screen, one section per invoice, each the embedded `app-product-import` (`batch`, `read`, `saveHeld`, `savingChange`) with its own save; «שמירת הכל» saves them one after another.
+- Pieces: InvoiceBatchService, app-invoice-batch.
+- When: the import page gets several invoice files at once; reads never share a call and saves never run side by side.
+- Known copies: none.
+
 ### stock-ai-draft — `StockAiDraftComponent`
 
 - Status: stable — plan 637

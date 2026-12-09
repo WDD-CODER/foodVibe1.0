@@ -60,6 +60,32 @@ describe('ProductImportService', () => {
     expect(reload).toHaveBeenCalledTimes(1)
   })
 
+  it('two applies made one after the other each send their own invoice and rows', async () => {
+    const row = (name: string) => ({
+      name,
+      baseUnit: 'kg',
+      price: 5,
+      category: null,
+      purchaseUnit: null,
+      purchaseQty: null
+    })
+    const invoice = (supplierName: string): ApplyInvoice => ({
+      supplierName,
+      source: 'photo',
+      lines: [{ printedName: supplierName, needsReview: false, row: 0 }]
+    })
+    for (const [name, supplier] of [
+      ['חלב', 'ספק א'],
+      ['לחם', 'ספק ב']
+    ]) {
+      const result = service.apply('s1', [row(name)], invoice(supplier))
+      const req = http.expectOne(`${BASE}/apply`)
+      expect(req.request.body).toEqual({ supplierId: 's1', rows: [row(name)], invoice: invoice(supplier) })
+      req.flush({ created: 1, updated: 0, skipped: 0, skippedRows: [] })
+      await result
+    }
+  })
+
   it('apply with an invoice sends it and returns the invoice id', async () => {
     const invoice: ApplyInvoice = {
       supplierName: 'ספק',

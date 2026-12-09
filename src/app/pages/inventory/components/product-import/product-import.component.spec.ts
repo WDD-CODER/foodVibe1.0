@@ -1282,6 +1282,62 @@ describe('ProductImportComponent', () => {
     })
   })
 
+  describe('plan 891: several invoices', () => {
+    async function chooseFiles(names: string[]): Promise<void> {
+      const input = byId<HTMLInputElement>('import-photo-upload-input')!
+      const transfer = new DataTransfer()
+      for (const name of names) transfer.items.add(new File(['x'], name, { type: 'image/jpeg', lastModified: 1 }))
+      input.files = transfer.files
+      input.dispatchEvent(new Event('change'))
+      await fixture.whenStable()
+      fixture.detectChanges()
+      await fixture.whenStable()
+      fixture.detectChanges()
+    }
+
+    it('one file opens the single review, as before', async () => {
+      await setup(of({ rows: [], truncated: false }))
+      readInvoice.and.resolveTo(readResult([row('בצל', 3)]))
+      await chooseFiles(['a.jpg'])
+
+      expect(readInvoice).toHaveBeenCalledTimes(1)
+      expect(byId('import-batch')).toBeNull()
+      expect(all('import-row').length).toBe(1)
+      expect(byId('import-save')).not.toBeNull()
+    })
+
+    it('two files open the batch review, each read on its own', async () => {
+      await setup(of({ rows: [], truncated: false }))
+      readInvoice.and.resolveTo(readResult([row('בצל', 3)]))
+      await chooseFiles(['a.jpg', 'b.jpg'])
+
+      expect(readInvoice).toHaveBeenCalledTimes(2)
+      expect(byId('import-batch')).not.toBeNull()
+      expect(all('batch-section').length).toBe(2)
+      expect(fixture.componentInstance.hasRealChanges()).toBeTrue()
+    })
+
+    it('files dropped on the import area open the batch review', async () => {
+      await setup(of({ rows: [], truncated: false }))
+      readInvoice.and.resolveTo(readResult([row('בצל', 3)]))
+      const transfer = new DataTransfer()
+      for (const name of ['a.jpg', 'b.jpg']) transfer.items.add(new File(['x'], name, { type: 'image/jpeg' }))
+      byId('import-area')!.dispatchEvent(new DragEvent('drop', { dataTransfer: transfer, cancelable: true }))
+      await fixture.whenStable()
+      fixture.detectChanges()
+
+      expect(all('batch-section').length).toBe(2)
+    })
+
+    it('a pasted price list keeps the single review', async () => {
+      await setup(of({ rows: [row('בצל', 3)], truncated: false }))
+      await pasteAndParse()
+
+      expect(byId('import-batch')).toBeNull()
+      expect(all('import-row').length).toBe(1)
+    })
+  })
+
   describe('plan 881: purchase units, supplier choice and the reader', () => {
     const text = (id: string) => byId(id)?.textContent?.replace(/\s+/g, ' ').trim() ?? ''
     const comp = () => fixture.componentInstance
