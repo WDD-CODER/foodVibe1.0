@@ -59,6 +59,10 @@ docs/brain/inventory.md
 docs/brain/remarks/**
 .claude/todo.md
 plans/889-recipe-ingredient-supplier-unit.plan.md
+src/app/core/services/export.service.spec.ts
+src/app/core/services/menu-dish-cost.service.spec.ts
+src/app/core/services/recipe-export.service.spec.ts
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
