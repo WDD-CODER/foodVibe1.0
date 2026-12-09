@@ -72,6 +72,7 @@ src/app/core/services/breadcrumbs.md
 _shared/debt-baseline.json
 .claude/todo.md
 plans/893-waste-export-daily-prep-recipe-link-units.plan.md
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
