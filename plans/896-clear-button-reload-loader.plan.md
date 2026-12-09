@@ -89,6 +89,11 @@ docs/brain/gotchas.md
 docs/brain/remarks/**
 .claude/todo.md
 plans/896-clear-button-reload-loader.plan.md
+src/app/core/guards/pending-changes-routes.spec.ts
+src/app/pages/dashboard/dashboard.page.spec.ts
+src/app/pages/frontdesk/assistant/assistant-settings.data.spec.ts
+src/app/shared/scrollable-dropdown/scrollable-dropdown.component.spec.ts
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
