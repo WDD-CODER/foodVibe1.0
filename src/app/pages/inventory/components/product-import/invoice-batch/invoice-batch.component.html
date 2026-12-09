@@ -4,7 +4,7 @@
       <h2 class="c-card-head__title">{{ 'import_batch_title' | translatePipe }}</h2>
       <p class="c-note" role="status" data-testid="batch-summary">{{ summaryText_() }}</p>
     </div>
-    <div class="ib-section__end c-cluster">
+    <div class="c-cluster">
       <input
         #moreInput
         type="file"
@@ -43,7 +43,7 @@
         >
           {{ stateKey(entry.state) | translatePipe }}
         </span>
-        <span class="ib-section__end c-cluster">
+        <span class="c-cluster">
           @if (entry.state === 'failed') {
             <button
               type="button"
