@@ -32,7 +32,6 @@ const DEV_GUEST_ID = 'dev-guest'
   standalone: true,
   imports: [LucideAngularModule, TranslatePipe, ModalShellComponent, FormFieldComponent, DisabledWhyDirective],
   templateUrl: './must-change-password-gate.component.html',
-  styleUrl: './must-change-password-gate.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class MustChangePasswordGateComponent {
