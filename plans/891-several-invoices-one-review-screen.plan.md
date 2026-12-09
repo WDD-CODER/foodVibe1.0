@@ -67,6 +67,8 @@ src/app/core/services/breadcrumbs.md
 _shared/debt-baseline.json
 .claude/todo.md
 plans/891-several-invoices-one-review-screen.plan.md
+src/app/pages/inventory/components/product-import/invoice-batch/invoice-batch.service.spec.ts
+src/app/pages/inventory/components/product-import/invoice-batch/invoice-batch.component.spec.ts
 ```
 
 ## Read Scope
@@ -165,12 +167,12 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`. Print one lin
 Order matters: 891-1 first, 891-9 last.
 
 - [ ] 891-1: Read the current single-invoice flow and write down what must stay — list the signals `readAndFill_` sets, what `saveAll` sends, the error mapping; write it in Execution Notes — plans/891-several-invoices-one-review-screen.plan.md
-- [ ] 891-2: Move the per-invoice review state into one object an entry can own — rows, supplier, date, number, credit flag, invoice state, the same shape the single review uses today — invoice-import.util.ts, product-import.component.ts
-- [ ] 891-3: Add the queue that reads files one call each — states, two at a time, retry, remove, duplicates, type and size checks — invoice-batch/invoice-batch.service.ts and spec, gemini.service.ts if the file checks are shared
-- [ ] 891-4: Let the file inputs take several files and open the right review — one file keeps the old path, two or more start the batch — product-import.component.ts/.html/.spec.ts
-- [ ] 891-5: Build the batch review with one section per invoice — head, header strip, lines, own save — invoice-batch/invoice-batch.component.ts/.html/.scss/.spec.ts, invoice-header-strip/**
-- [ ] 891-6: Save one invoice or all ready ones, one after another — each through the existing apply call; result per section; a failure leaves the rest — invoice-batch.component.ts, product-import.service.ts and spec
-- [ ] 891-7: Add drop of files on the import area and the add-more button — product-import.component.html/.ts/.scss
+- [ ] 891-2: Move the per-invoice review state into one object an entry can own — rows, supplier, date, number, credit flag, invoice state, the same shape the single review uses today — src/app/pages/inventory/components/product-import/invoice-import.util.ts, src/app/pages/inventory/components/product-import/product-import.component.ts
+- [ ] 891-3: Add the queue that reads files one call each — states, two at a time, retry, remove, duplicates, type and size checks — src/app/pages/inventory/components/product-import/invoice-batch/invoice-batch.service.ts, src/app/pages/inventory/components/product-import/invoice-batch/invoice-batch.service.spec.ts, gemini.service.ts if the file checks are shared
+- [ ] 891-4: Let the file inputs take several files and open the right review — one file keeps the old path, two or more start the batch — src/app/pages/inventory/components/product-import/product-import.component.ts, src/app/pages/inventory/components/product-import/product-import.component.html, src/app/pages/inventory/components/product-import/product-import.component.spec.ts
+- [ ] 891-5: Build the batch review with one section per invoice — head, header strip, lines, own save — src/app/pages/inventory/components/product-import/invoice-batch/invoice-batch.component.ts, src/app/pages/inventory/components/product-import/invoice-batch/invoice-batch.component.html, src/app/pages/inventory/components/product-import/invoice-batch/invoice-batch.component.scss, src/app/pages/inventory/components/product-import/invoice-batch/invoice-batch.component.spec.ts, invoice-header-strip/**
+- [ ] 891-6: Save one invoice or all ready ones, one after another — each through the existing apply call; result per section; a failure leaves the rest — src/app/pages/inventory/components/product-import/invoice-batch/invoice-batch.component.ts, src/app/core/services/product-import.service.ts, src/app/core/services/product-import.service.spec.ts
+- [ ] 891-7: Add drop of files on the import area and the add-more button — src/app/pages/inventory/components/product-import/product-import.component.html, src/app/pages/inventory/components/product-import/product-import.component.ts, src/app/pages/inventory/components/product-import/product-import.component.scss
 - [ ] 891-8: Add the new words to the dictionary — the keys in UI/UX Notes — public/assets/data/dictionary.json
 - [ ] 891-9: Add the card and the maps — `[ui]` spec, breadcrumbs, families, inventory — e2e/ui/891-1.spec.ts, src/app/pages/breadcrumbs.md, src/app/core/services/breadcrumbs.md, docs/brain/component-families.md, docs/brain/inventory.md
 

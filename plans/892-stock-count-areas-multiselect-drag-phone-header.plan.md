@@ -64,6 +64,8 @@ src/app/pages/breadcrumbs.md
 _shared/debt-baseline.json
 .claude/todo.md
 plans/892-stock-count-areas-multiselect-drag-phone-header.plan.md
+src/app/pages/inventory/components/stock-count/stock-area-editor/stock-area-editor.component.spec.ts
+src/app/pages/inventory/components/stock-count/stock-areas-dialog/stock-areas-dialog.component.spec.ts
 ```
 
 ## Read Scope
@@ -147,11 +149,11 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`. Print one lin
 ## Atomic Sub-tasks
 
 - [ ] 892-1: Re-check the phone header in a clean browser and write down what is seen — screenshots at 360 and 390 px of the whole-kitchen sheet and of one area, with no DevTools, and the measured left edge of the first header cell against the first row cell; write the finding in Execution Notes before any change — plans/892-stock-count-areas-multiselect-drag-phone-header.plan.md
-- [ ] 892-2: Fix the phone header only if 892-1 saw it drift — hide the header cells at the phone width, or give header and rows the same fixed tracks; one spec line pins it — stock-count.component.ts, stock-count.component.html, stock-count.component.scss, stock-count.component.spec.ts
-- [ ] 892-3: Add the pure helpers for an area's product list — move one, add several, remove one — stock-area.util.ts, stock-area.util.spec.ts
-- [ ] 892-4: Build the area editor panel — multi-select to add many, draggable list with grip and keyboard, remove per item, save and cancel — stock-area-editor/stock-area-editor.component.ts/.html/.scss/.spec.ts
-- [ ] 892-5: Open the editor from the area chip on the count page — edit button for owner and consultant on a chosen area, panel under the chips, rows follow the save — stock-count.component.ts, stock-count.component.html, stock-count.component.spec.ts
-- [ ] 892-6: Make the manage popup only manage areas — remove its product list, search and up/down buttons; saving never touches existing products — stock-areas-dialog/stock-areas-dialog.component.ts/.html/.scss/.spec.ts
+- [ ] 892-2: Fix the phone header only if 892-1 saw it drift — hide the header cells at the phone width, or give header and rows the same fixed tracks; one spec line pins it — src/app/pages/inventory/components/stock-count/stock-count.component.ts, src/app/pages/inventory/components/stock-count/stock-count.component.html, src/app/pages/inventory/components/stock-count/stock-count.component.scss, src/app/pages/inventory/components/stock-count/stock-count.component.spec.ts
+- [ ] 892-3: Add the pure helpers for an area's product list — move one, add several, remove one — src/app/pages/inventory/components/stock-count/stock-area.util.ts, src/app/pages/inventory/components/stock-count/stock-area.util.spec.ts
+- [ ] 892-4: Build the area editor panel — multi-select to add many, draggable list with grip and keyboard, remove per item, save and cancel — src/app/pages/inventory/components/stock-count/stock-area-editor/stock-area-editor.component.ts, src/app/pages/inventory/components/stock-count/stock-area-editor/stock-area-editor.component.html, src/app/pages/inventory/components/stock-count/stock-area-editor/stock-area-editor.component.scss, src/app/pages/inventory/components/stock-count/stock-area-editor/stock-area-editor.component.spec.ts
+- [ ] 892-5: Open the editor from the area chip on the count page — edit button for owner and consultant on a chosen area, panel under the chips, rows follow the save — src/app/pages/inventory/components/stock-count/stock-count.component.ts, src/app/pages/inventory/components/stock-count/stock-count.component.html, src/app/pages/inventory/components/stock-count/stock-count.component.spec.ts
+- [ ] 892-6: Make the manage popup only manage areas — remove its product list, search and up/down buttons; saving never touches existing products — src/app/pages/inventory/components/stock-count/stock-areas-dialog/stock-areas-dialog.component.ts, src/app/pages/inventory/components/stock-count/stock-areas-dialog/stock-areas-dialog.component.html, src/app/pages/inventory/components/stock-count/stock-areas-dialog/stock-areas-dialog.component.scss, src/app/pages/inventory/components/stock-count/stock-areas-dialog/stock-areas-dialog.component.spec.ts
 - [ ] 892-7: Add the new words to the dictionary — the keys in UI/UX Notes — public/assets/data/dictionary.json
 - [ ] 892-8: Add the card and the maps — `[ui]` spec, breadcrumbs, families, inventory — e2e/ui/892-1.spec.ts, src/app/pages/breadcrumbs.md, docs/brain/component-families.md, docs/brain/inventory.md
 
