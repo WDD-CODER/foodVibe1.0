@@ -41,7 +41,7 @@ Done when:
 
 ## Execution Mode
 - Parallel: yes with plans that do not touch waste, daily prep or the cook view.
-- Concurrent plans: none known. 892 works in the stock-count folder only.
+- Concurrent plans: 892, 894, 895, 897 (no shared files; 892 works in the stock-count folder only).
 - Isolated DB: no.
 
 ## Read-Write Scope

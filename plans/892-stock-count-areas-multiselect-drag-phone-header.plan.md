@@ -40,7 +40,7 @@ Done when:
 
 ## Execution Mode
 - Parallel: yes with plans that do not touch the stock count or `stock-area*` files.
-- Concurrent plans: none known. 893 touches other inventory pages (waste, par, daily prep), not these files.
+- Concurrent plans: 893, 894, 895, 897 (no shared files; 893 touches other inventory pages — waste, par, daily prep — not these files).
 - Isolated DB: no.
 
 ## Read-Write Scope
