@@ -22,6 +22,7 @@ import type { ModuleKey } from '@schemas/modules-pure'
 import { ModuleService } from '@services/module.service'
 import { PHONE_QUERY } from '@utils/breakpoints'
 import { authGuard } from '../../guards/auth.guard'
+import { TooltipDirective } from '../../../shared/tooltip/tooltip.directive'
 
 /** Plan 646: the header now holds the bell and the diagnosis entry. */
 const inboxOnlyStub = { provide: InboxBadgeService, useValue: { pendingCount_: signal(0) } }
@@ -548,6 +549,22 @@ describe('HeaderComponent business switcher (plan 632)', () => {
     )
     // Plan 840: the "report a problem" entry sits between the businesses and the sign-out entries.
     expect(rows).toEqual(['Client', 'support_open', 'sign_out_everywhere'])
+  })
+
+  it('plan 886: the sign-out-everywhere icon explains itself in a tooltip; the phone menu item has none', async () => {
+    await setup()
+    const host: HTMLElement = fixture.nativeElement
+    ;(host.querySelector('.bottom-nav__profile .bottom-nav__item') as HTMLButtonElement).click()
+    fixture.detectChanges()
+    const tipped = fixture.debugElement.queryAll(By.directive(TooltipDirective))
+    const icon = host.querySelector('.user-chip button[aria-label="sign_out_everywhere"]')
+    const iconTip = tipped.find((d) => d.nativeElement === icon)?.injector.get(TooltipDirective)
+    expect(iconTip?.appTooltip()).toBe('sign_out_everywhere_tip')
+    const item = Array.from(host.querySelectorAll('.profile-menu button.profile-menu__item')).find(
+      (e) => e.textContent?.trim() === 'sign_out_everywhere'
+    )
+    expect(item).toBeTruthy()
+    expect(tipped.some((d) => d.nativeElement === item)).toBeFalse()
   })
 
   it('shows the access-ended toast once when the notice was set', async () => {

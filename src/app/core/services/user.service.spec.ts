@@ -97,6 +97,19 @@ describe('UserService (business model)', () => {
     )
   })
 
+  it('setOwnPassword posts the plain password and stores the returned user (plan 886)', () => {
+    const owned: User = { _id: 's', name: 's', email: 's@x', businessId: 'b1', mustChangePassword: true }
+    service._saveUserLocal(owned)
+    service.setOwnPassword(' mineonly9 ').subscribe()
+    const req = http.expectOne(`${environment.authApiUrl}/api/v1/auth/change-own-password`)
+    expect(req.request.method).toBe('POST')
+    expect(req.request.body).toEqual({ password: 'mineonly9' })
+    expect(req.request.withCredentials).toBeTrue()
+    req.flush({ user: { ...owned, mustChangePassword: false } })
+    expect(service.user_()?.mustChangePassword).toBeFalse()
+    expect(JSON.parse(sessionStorage.getItem('loggedInUser') ?? '{}').mustChangePassword).toBeFalse()
+  })
+
   describe('session check (plan 871)', () => {
     const SESSION_URL = `${environment.authApiUrl}/api/v1/auth/session`
     const user: User = { _id: 'u', name: 'u', email: 'u@x', businessId: 'b1', businessRole: 'staff' }

@@ -109,6 +109,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Lint: `reuse-lint` rule `hand-drawn-modal-overlay` warns on a new `class="… c-modal-overlay"` in a template; rule `native-browser-dialog` warns on a new `window.confirm` / `alert` / `prompt` (use `ConfirmModalService`).
 - Plan 873: the team tab's invite and add-without-email forms are popups on the shell: `src/app/pages/settings/components/team-invite-modal/` (`app-team-invite-modal`) and `team-add-modal/` (`app-team-add-modal`).
 - Plan 863: `StockAreasDialogComponent` (`src/app/pages/inventory/components/stock-count/stock-areas-dialog/`) — the storage areas of the stock count (ordered product lists with up / down buttons), on `app-modal-shell`; its page-local classes `.sa-dialog`, `.sa-name`, `.sa-area`, `.sa-area__cadence`, `.sa-product`, `.sa-product__name`, `.sa-product__many` only place its parts.
+- Plan 886: `src/app/core/components/must-change-password-gate/` · `app-must-change-password-gate` — mounted at the app root after the terms gate: a person whose password the owner typed chooses their own; closing it signs out. Its page-local classes `.pw-gate__*` only place the two fields and the show / hide buttons.
 - Plans 704, 711 and 713 moved the trash history popup, the equipment phone panel and the six popups that drew `.c-modal-overlay` by hand onto `app-modal-shell`; they are users now.
 - Known copies: none. Kept off the shell on purpose:
   Not engine-based (own `role="dialog"` + Escape, kept off the shell to keep their look):

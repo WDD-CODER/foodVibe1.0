@@ -94,7 +94,12 @@ export class LiveService {
 
   /** A new one-use ticket on every connect (also every reconnect), then the stream. */
   private async connect(): Promise<void> {
-    if (!this.running || !this.user.isLoggedIn()) return
+    if (!this.running) return
+    // Plan 886: the user signal may not be filled yet (reload, fast sign-in): try again instead of giving up.
+    if (!this.user.isLoggedIn()) {
+      this.scheduleRetry()
+      return
+    }
     this.closeSource()
     try {
       const { ticket } = await firstValueFrom(this.http.post<{ ticket: string }>(`${LIVE_URL}/ticket`, {}))

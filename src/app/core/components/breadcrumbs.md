@@ -13,6 +13,7 @@ Global shell UI: header (primary nav), floating hero FAB, auth modal, and global
 | `auth-modal/` | Sign-in / registration UI, forgot-password form (plan 790) | AuthModalComponent |
 | `terms-modal/` | Terms popup: scroll to the end to enable confirm (plan 584) | TermsModalComponent |
 | `terms-gate/` | Shows the terms popup to users who have not accepted the current version | TermsGateComponent |
+| `must-change-password-gate/` | After the terms: a person whose password the owner typed chooses their own; closing it signs out (plan 886) | MustChangePasswordGateComponent |
 | `user-msg/` | Toast / user message strip | UserMsg |
 | `tab-chips/` | Tab-style chip navigation; a chip hides by module or, with its money flag, from staff (plan 727: the monthly plan chip) | TabChipsComponent |
 | `acting-banner/` | Bar under the header, on every non-bare screen, shown while the user acts in another business: names it and goes back home with one tap (plan 632) | ActingBannerComponent |

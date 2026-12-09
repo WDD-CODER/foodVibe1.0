@@ -35,7 +35,10 @@ describe('PlatformBusinessDialogComponent (plan 620)', () => {
   let component: PlatformBusinessDialogComponent
   let fixture: ComponentFixture<PlatformBusinessDialogComponent>
 
-  function setup(): void {
+  function setup(
+    row: { aiMonthlyScans?: number | null; aiScansThisMonth?: number } = {},
+    translate: (k: string | undefined) => string = (k) => k ?? ''
+  ): void {
     success = []
     errors = []
     update = jasmine.createSpy('updatePlatform').and.resolveTo()
@@ -59,7 +62,7 @@ describe('PlatformBusinessDialogComponent (plan 620)', () => {
         },
         { provide: BusinessService, useValue: { business_: () => ({ _id: activeBusinessId }), reload } },
         { provide: ConfirmModalService, useValue: { open: confirmOpen } },
-        { provide: TranslationService, useValue: { translate: (k: string | undefined) => k ?? '' } },
+        { provide: TranslationService, useValue: { translate } },
         {
           provide: UserMsgService,
           useValue: { onSetSuccessMsg: (m: string) => success.push(m), onSetErrorMsg: (m: string) => errors.push(m) }
@@ -79,7 +82,8 @@ describe('PlatformBusinessDialogComponent (plan 620)', () => {
       aiCallsThisMonth: 7,
       aiMonthlyScans: null,
       aiScansThisMonth: 3,
-      aiScanTokensThisMonth: 120
+      aiScanTokensThisMonth: 120,
+      ...row
     })
     fixture = TestBed.createComponent(PlatformBusinessDialogComponent)
     fixture.detectChanges()
@@ -269,6 +273,42 @@ describe('PlatformBusinessDialogComponent (plan 620)', () => {
       api().reason_.set('x')
       await api().save()
       expect(update).not.toHaveBeenCalled()
+    })
+
+    describe('the used line follows the typed limit (plan 886)', () => {
+      const words: Record<string, string> = {
+        platform_ai_scans_used_unlimited: 'נסרקו {{used}} החודש · {{tokens}} טוקנים · ללא הגבלה',
+        platform_ai_scans_used_limit: 'נסרקו {{used}} מתוך {{limit}} החודש · נשארו {{left}} · {{tokens}} טוקנים'
+      }
+      const open = (aiMonthlyScans: number | null): void =>
+        setup({ aiMonthlyScans, aiScansThisMonth: 1 }, (k) => words[k ?? ''] ?? k ?? '')
+      const line = (): string => el.querySelector('[data-testid="biz-scans-used"]')?.textContent?.trim() ?? ''
+
+      it('says unlimited for an empty limit', () => {
+        open(null)
+        expect(line()).toBe('נסרקו 1 החודש · 120 טוקנים · ללא הגבלה')
+      })
+
+      it('shows the limit and what is left', () => {
+        open(3)
+        expect(line()).toBe('נסרקו 1 מתוך 3 החודש · נשארו 2 · 120 טוקנים')
+      })
+
+      it('shows no scans left for a limit of 0', () => {
+        open(0)
+        expect(line()).toBe('נסרקו 1 מתוך 0 החודש · נשארו 0 · 120 טוקנים')
+      })
+
+      it('follows the typed value before saving', () => {
+        open(null)
+        api().scans_.set('5')
+        fixture.detectChanges()
+        expect(line()).toBe('נסרקו 1 מתוך 5 החודש · נשארו 4 · 120 טוקנים')
+        api().scans_.set('')
+        fixture.detectChanges()
+        expect(line()).toContain('ללא הגבלה')
+        expect(update).not.toHaveBeenCalled()
+      })
     })
 
     it('a failed save keeps the dialog open with a toast', async () => {

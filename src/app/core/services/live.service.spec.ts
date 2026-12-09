@@ -116,6 +116,30 @@ describe('LiveService (plan 872)', () => {
     http.expectNone((r) => TICKET.test(r.url))
   }))
 
+  it('plan 886: started before sign-in, it keeps retrying and connects once signed in, with no second start', fakeAsync(() => {
+    user.isLoggedIn.and.returnValue(false)
+    live.start()
+    tick(LIVE_BACKOFF_MS[0])
+    tick(LIVE_BACKOFF_MS[1])
+    http.expectNone((r) => TICKET.test(r.url))
+    user.isLoggedIn.and.returnValue(true)
+    tick(LIVE_BACKOFF_MS[2] - 1)
+    http.expectNone((r) => TICKET.test(r.url))
+    tick(1)
+    answerTicket('t1')
+    tick()
+    expect(FakeSource.all.length).toBe(1)
+  }))
+
+  it('plan 886: stop cancels the retry of a start made before sign-in', fakeAsync(() => {
+    user.isLoggedIn.and.returnValue(false)
+    live.start()
+    live.stop()
+    user.isLoggedIn.and.returnValue(true)
+    tick(60_000)
+    http.expectNone((r) => TICKET.test(r.url))
+  }))
+
   it('pauses while the tab is hidden for more than 5 minutes and reconnects when visible', fakeAsync(() => {
     live.start()
     answerTicket('t1')

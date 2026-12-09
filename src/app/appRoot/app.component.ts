@@ -29,6 +29,7 @@ import { HeroFabComponent } from '../core/components/hero-fab/hero-fab.component
 import { LabelCreationModalComponent } from 'src/app/shared/label-creation-modal/label-creation-modal.component'
 import { AuthModalComponent } from '../core/components/auth-modal/auth-modal.component'
 import { TermsGateComponent } from '../core/components/terms-gate/terms-gate.component'
+import { MustChangePasswordGateComponent } from '../core/components/must-change-password-gate/must-change-password-gate.component'
 import { AiRecipeModalComponent } from '../shared/ai-recipe-modal/ai-recipe-modal.component'
 import { AiMenuModalComponent } from '../shared/ai-menu-modal/ai-menu-modal.component'
 import { AiProductModalComponent } from '../shared/ai-product-modal/ai-product-modal.component'
@@ -76,6 +77,7 @@ import { LayoutModeService } from '@services/layout-mode.service'
     HeroFabComponent,
     AuthModalComponent,
     TermsGateComponent,
+    MustChangePasswordGateComponent,
     AiRecipeModalComponent,
     AiMenuModalComponent,
     AiProductModalComponent,
