@@ -72,6 +72,8 @@ src/app/pages/inventory/components/product-import/invoice-batch/invoice-batch.co
 src/app/core/services/product-name-matcher.service.spec.ts
 src/app/pages/diagnosis/components/diag-invoice-queue/diag-invoice-queue.component.spec.ts
 docs/workflow-kit/manifest.json
+src/app/pages/restaurant-menu/restaurant-menu.page.spec.ts
+src/app/pages/inventory/components/inventory-product-list/inventory-product-list.component.spec.ts
 ```
 
 ## Read Scope
