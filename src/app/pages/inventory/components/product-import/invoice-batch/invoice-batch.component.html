@@ -1,10 +1,10 @@
-<div class="ib c-stack" data-testid="import-batch">
-  <div class="c-glass-panel ib__bar">
-    <div>
-      <h2 class="ib__title">{{ 'import_batch_title' | translatePipe }}</h2>
-      <p class="ib__summary" role="status" data-testid="batch-summary">{{ summaryText_() }}</p>
+<div class="c-stack" data-testid="import-batch">
+  <div class="ib-section c-glass-panel c-cluster">
+    <div class="c-stack">
+      <h2 class="c-card-head__title">{{ 'import_batch_title' | translatePipe }}</h2>
+      <p class="c-note" role="status" data-testid="batch-summary">{{ summaryText_() }}</p>
     </div>
-    <div class="c-cluster">
+    <div class="ib-section__end c-cluster">
       <input
         #moreInput
         type="file"
@@ -22,7 +22,6 @@
         type="button"
         class="c-btn-primary"
         data-testid="batch-save-all"
-        [disabled]="isSavingAll_()"
         [appDisabledWhy]="saveAllWhy_() ? (saveAllWhy_()! | translatePipe) : null"
         [disabledWhyTip]="'import_batch_save_all_hint' | translatePipe"
         (click)="saveReady()"
@@ -34,8 +33,8 @@
 
   @for (entry of batch_.entries(); track entry.id) {
     <section class="ib-section c-glass-panel c-stack" data-testid="batch-section">
-      <div class="ib-section__head" tabindex="-1">
-        <span class="ib-section__name c-ellipsis" dir="auto">{{ entry.file.name }}</span>
+      <div class="ib-section__head c-cluster" tabindex="-1">
+        <strong class="c-ellipsis" dir="auto">{{ entry.file.name }}</strong>
         <span
           class="c-chip c-chip--sm"
           data-testid="batch-state"
@@ -44,7 +43,7 @@
         >
           {{ stateKey(entry.state) | translatePipe }}
         </span>
-        <span class="c-row-end c-cluster">
+        <span class="ib-section__end c-cluster">
           @if (entry.state === 'failed') {
             <button
               type="button"
@@ -61,9 +60,11 @@
             type="button"
             class="c-icon-btn"
             data-testid="batch-remove"
-            [disabled]="entry.state === 'saving' || isSavingAll_()"
             [attr.aria-label]="'import_batch_remove' | translatePipe"
-            [appTooltip]="'import_batch_remove' | translatePipe"
+            [appDisabledWhy]="
+              entry.state === 'saving' || isSavingAll_() ? ('import_batch_save_blocked_saving' | translatePipe) : null
+            "
+            [disabledWhyTip]="'import_batch_remove' | translatePipe"
             (click)="remove(entry)"
           >
             <lucide-icon name="trash-2" [size]="16" />
@@ -87,14 +88,12 @@
         @if (entry.reasonKey === 'import_nothing_found') {
           <app-empty-state [compact]="true" messageKey="import_nothing_found" icon="inbox" />
         } @else {
-          <p class="ib-section__reason" data-testid="batch-reason">{{ entry.reasonKey! | translatePipe }}</p>
+          <p class="c-note" data-testid="batch-reason">{{ entry.reasonKey! | translatePipe }}</p>
         }
       } @else if (entry.state === 'rejected') {
         <p class="c-field-error" role="alert" data-testid="batch-error">{{ entry.reasonKey! | translatePipe }}</p>
       } @else {
-        <div class="ib-section__loading" data-testid="batch-loading">
-          <app-loader />
-        </div>
+        <app-loader />
       }
     </section>
   }

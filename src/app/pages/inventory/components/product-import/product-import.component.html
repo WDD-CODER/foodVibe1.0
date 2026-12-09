@@ -1,4 +1,5 @@
-<div class="product-import" [class.product-import--batch]="batch()" dir="rtl">
+<!-- Plan 891: a batch section already has the page's frame around it, so it adds no padding of its own. -->
+<div class="product-import" [style.padding]="batch() ? '0' : null" dir="rtl">
   @if (!embedded()) {
     <app-page-header
       titleKey="import_products"
