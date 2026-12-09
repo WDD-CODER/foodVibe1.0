@@ -11,13 +11,14 @@
  * `SEED_PILOT_DEMO: <collection> <count>` line is printed per collection. `--write` inserts (root script `seed:pilot-demo`).
  * Passwords: DEMO_PILOT_OWNER_PASSWORD / DEMO_PILOT_STAFF_PASSWORD (at least 8 characters) from the environment or
  * server/.env; stored only as a PBKDF2 hash, never printed. A missing one creates that user with no password.
- * Re-run on a new day to keep the two events dated today.
+ * Re-run on a new day to keep the two events dated today. Plan 887: the public request page is /book/pilot-catering.
  */
 
 const crypto = require('node:crypto');
 const { buildDemoData } = require('./lib/demo-data');
 const {
-  buildPilotDemo, businessFieldSets, reprefix, applyPatches, writePatches, writeBusinessFields, PILOT_COLLECTIONS,
+  buildPilotDemo, businessFieldSets, reprefix, applyPatches, writePatches, writeAppends, writeBusinessFields, publicProfile, byCollection,
+  insertableProfiles, PILOT_COLLECTIONS,
 } = require('./lib/demo-pilot-data');
 
 const PREFIX = 'pd_';
@@ -25,8 +26,10 @@ const BUSINESS_ID = 'pd_business';
 const OWNER_ID = 'pd_owner';
 const STAFF_ID = 'pd_staff';
 const BUSINESS_NAME = 'מטבח דמו — פיילוט';
+/** Plan 887: the public request page (/book/pilot-catering); `demo-catering` belongs to the plain demo business. */
+const PUBLIC_SLUG = 'pilot-catering';
 const DAY = 86400000;
-const BASE_COLLECTIONS = ['suppliers', 'products', 'recipes', 'dishes', 'venues', 'clients', 'menuEvents', 'usageDays'];
+const BASE_COLLECTIONS = ['suppliers', 'products', 'recipes', 'dishes', 'venues', 'clients', 'menuEvents', 'usageDays', 'frontDeskProfiles'];
 const VALIDATED = new Set([...BASE_COLLECTIONS.filter(n => n !== 'usageDays'), ...PILOT_COLLECTIONS]);
 
 function parseArgs(argv) {
@@ -59,6 +62,7 @@ function passwordsFromEnv(env = process.env) {
 
 function buildPlan({ now, passwords = {} }) {
   const demo = reprefix(buildDemoData({ now, ownerId: OWNER_ID, businessId: BUSINESS_ID, ownerName: 'demo-owner' }), PREFIX);
+  demo.frontDeskProfiles = demo.frontDeskProfiles.map(p => publicProfile(p, { slug: PUBLIC_SLUG, displayName: BUSINESS_NAME }));
   const pilot = buildPilotDemo({
     now, ownerId: OWNER_ID, businessId: BUSINESS_ID, prefix: PREFIX, suppliers: demo.suppliers, products: demo.products,
     recipes: demo.recipes, dishes: demo.dishes, events: demo.menuEvents, staffIds: [STAFF_ID],
@@ -77,14 +81,14 @@ function buildPlan({ now, passwords = {} }) {
     ...BASE_COLLECTIONS.map(name => [name, demo[name]]),
     ...PILOT_COLLECTIONS.map(name => [name, pilot[name]]),
   ];
-  return { plan, patches: pilot.patches, business };
+  return { plan, patches: pilot.patches, appends: pilot.appends, business };
 }
 
 /** Stops with the first document that does not pass its shared schema (INV-4). */
 function validatePlan(plan, patches, business) {
   const { parseV2 } = require('../utils/schema-check');
   const { businessSchema } = require('../generated/schemas/entities');
-  const patched = applyPatches(Object.fromEntries(plan), patches);
+  const patched = applyPatches(byCollection(plan), patches);
   for (const [name, docs] of Object.entries(patched)) {
     if (!VALIDATED.has(name)) continue;
     for (const doc of docs) {
@@ -109,7 +113,7 @@ function dryRun({ now = Date.now() } = {}) {
 }
 
 async function seedPilotDemo(db, { write = false, now = Date.now(), passwords = {} } = {}) {
-  const { plan, patches, business } = buildPlan({
+  const { plan, patches, appends, business } = buildPlan({
     now,
     passwords: {
       ownerHash: passwords.owner ? hashPassword(passwords.owner) : null,
@@ -125,7 +129,8 @@ async function seedPilotDemo(db, { write = false, now = Date.now(), passwords = 
   for (const [name, docs] of plan) {
     const col = db.collection(name);
     const have = new Set((await col.find({ _id: { $in: docs.map(d => d._id) } }, { projection: { _id: 1 } }).toArray()).map(d => d._id));
-    const fresh = docs.filter(d => !have.has(d._id));
+    let fresh = docs.filter(d => !have.has(d._id));
+    if (name === 'frontDeskProfiles') fresh = await insertableProfiles(db, fresh);
     skipped += docs.length - fresh.length;
     if (fresh.length === 0) continue;
     if (write) {
@@ -134,8 +139,8 @@ async function seedPilotDemo(db, { write = false, now = Date.now(), passwords = 
     }
     console.log(`${write ? 'inserted' : 'would insert'} ${fresh.length} ${name}`);
   }
-  const patched = await writePatches(db, patches, { write });
-  if (patched) console.log(`${write ? 'set' : 'would set'} ${patched} unset fields (par, logistics, prep items)`);
+  const patched = (await writePatches(db, patches, { write })) + (await writeAppends(db, appends, { write }));
+  if (patched) console.log(`${write ? 'set' : 'would set'} ${patched} unset fields (par, logistics, prep items, crew, count lines)`);
   const fields = await writeBusinessFields(db, BUSINESS_ID, { write });
   if (fields.length) console.log(`${write ? 'set' : 'would set'} unset business fields: ${fields.join(', ')}`);
   if (write) console.log(`pilot demo seed: ${inserted} documents inserted, ${skipped} already there - done`);
@@ -160,7 +165,7 @@ async function main() {
   }
 }
 
-module.exports = { parseArgs, buildPlan, dryRun, seedPilotDemo, passwordsFromEnv, BUSINESS_ID, OWNER_ID, STAFF_ID };
+module.exports = { parseArgs, buildPlan, dryRun, seedPilotDemo, passwordsFromEnv, BUSINESS_ID, OWNER_ID, STAFF_ID, PUBLIC_SLUG };
 
 if (require.main === module) {
   main().catch((err) => { console.error('[seed-pilot-demo] failed:', err.message); process.exit(1); });

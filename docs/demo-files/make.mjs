@@ -39,6 +39,33 @@ const priceRows = [
 ]
 writeFileSync(join(dir, 'price-list-hebrew.csv'), BOM + csv([header, ...priceRows]))
 
+// Plan 887: one supplier's list above its own saved prices (cucumber 5.5 -> 6.05, about 10%; pepper 12 -> 15, 25%) and
+// one row at its price. Each product has that one supplier only. Pick «ירקות השדה» on the import page before saving.
+writeFileSync(join(dir, 'price-list-above-agreed.csv'), BOM + csv([header,
+  ['מלפפון', 'kg', 'ירקות', 'ירקות השדה', '6.05', '', ''],
+  ['פלפל אדום', 'kg', 'ירקות', 'ירקות השדה', '15', '', ''],
+  ['קישוא', 'kg', 'ירקות', 'ירקות השדה', '6.5', '', '']
+]))
+
+// Plan 887: a till export of last month (days 3 to 10; the seed holds day 15) for the sales import page. The seven
+// standing-menu dishes plus two names the menu does not have, so the linking step has work. Amount = quantity x price.
+const MENU = [
+  ['סלט עגבניות וכוסברה', 38], ['חזה עוף במרינדה', 78], ['קרם שוקולד ואגוזים', 42], ['פילה סלמון בגריל', 96],
+  ['לימונדה ביתית', 22], ['לחם הבית', 18], ['דמו — פלטת עוף וסלט', 88], ['קולה זירו', 12], ['תוספת צ׳יפס', 16]
+]
+const today = new Date()
+const month = new Date(today.getFullYear(), today.getMonth() - 1, 1)
+const dayText = d => `${String(d).padStart(2, '0')}/${String(month.getMonth() + 1).padStart(2, '0')}/${month.getFullYear()}`
+const salesRows = []
+for (let d = 3; d <= 10; d++) {
+  for (let i = 0; i < 3; i++) {
+    const [name, price] = MENU[(d + i * 3) % MENU.length]
+    const qty = 4 + ((d * 7 + i * 5) % 11)
+    salesRows.push([dayText(d), name, String(qty), String(qty * price)])
+  }
+}
+writeFileSync(join(dir, 'sales-pos-demo.csv'), BOM + csv([['תאריך', 'שם פריט', 'כמות', 'סה"כ'], ...salesRows]))
+
 // A different order, English-ish headers, the price is per pack.
 const workbook = new ExcelJS.Workbook()
 const sheet = workbook.addWorksheet('Prices')

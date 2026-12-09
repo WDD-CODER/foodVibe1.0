@@ -1437,6 +1437,43 @@ describe('ProductImportComponent', () => {
       text.blur()
     })
 
+    it('plan 887: the demo file price-list-above-agreed.csv shows the strip for its two rises, with the supplier chosen', async () => {
+      // The data rows of docs/demo-files/price-list-above-agreed.csv as they are (server/test/demo-files.test.js keeps them equal).
+      const DEMO_ROWS = [
+        'מלפפון,kg,ירקות,ירקות השדה,6.05,,',
+        'פלפל אדום,kg,ירקות,ירקות השדה,15,,',
+        'קישוא,kg,ירקות,ירקות השדה,6.5,,'
+      ]
+      // The seeded prices of «ירקות השדה» (server/scripts/lib/demo-data.js), here under the spec's supplier sup1.
+      const seeded = [
+        { _id: 'd1', nameHebrew: 'מלפפון', baseUnit: 'kg', sources: [{ supplierId: 'sup1', price: 5.5 }] },
+        { _id: 'd2', nameHebrew: 'פלפל אדום', baseUnit: 'kg', sources: [{ supplierId: 'sup1', price: 12 }] },
+        { _id: 'd3', nameHebrew: 'קישוא', baseUnit: 'kg', sources: [{ supplierId: 'sup1', price: 6.5 }] }
+      ] as unknown as Product[]
+      const rows = DEMO_ROWS.map((line) => {
+        const [name, unit, , , price] = line.split(',')
+        return row(name, Number(price), { baseUnit: unit })
+      })
+      await setup(of({ rows, truncated: false }))
+      ;(TestBed.inject(KitchenStateService).products_ as unknown as { set(p: Product[]): void }).set(seeded)
+      TestBed.inject(ProductNameMatcherService).matchExact = (name: string) => matchProductName(name, seeded)
+      fixture.componentInstance['supplierId_'].set('sup1')
+      await pasteAndParse()
+      const comp = fixture.componentInstance as unknown as { gapLines_(): { name: string }[] }
+      expect(comp.gapLines_().map((l) => l.name)).toEqual(['מלפפון', 'פלפל אדום'])
+      await fixture.componentInstance['saveAll']()
+      fixture.detectChanges()
+      expect(byId('credit-strip')?.textContent).toContain('2 פריטים חויבו מעל המחיר המוסכם')
+    })
+
+    it('plan 887: with no supplier chosen a file gives no strip (a file does not choose one)', async () => {
+      await setup(of({ rows: [row('עגבנייה', 6.2)], truncated: false }))
+      await pasteAndParse()
+      await fixture.componentInstance['saveAll']()
+      fixture.detectChanges()
+      expect(byId('credit-strip')).toBeNull()
+    })
+
     it('gives no strip for another supplier price added as a new source', async () => {
       await saveWith([row('לחם', 142)], 'supE')
       expect(byId('credit-strip')).toBeNull()

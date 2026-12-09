@@ -14,10 +14,14 @@
 
 const { buildDemoData } = require('./lib/demo-data');
 const { buildQaExtras } = require('./lib/demo-qa-extras');
-const { buildPilotDemo, applyPatches, writePatches, writeBusinessFields, PILOT_COLLECTIONS } = require('./lib/demo-pilot-data');
+const {
+  buildPilotDemo, applyPatches, writePatches, writeAppends, writeBusinessFields, publicProfile, byCollection, insertableProfiles, PILOT_COLLECTIONS,
+} = require('./lib/demo-pilot-data');
 
-const DEMO_COLLECTIONS = ['suppliers', 'products', 'recipes', 'dishes', 'venues', 'clients', 'menuEvents', 'usageDays'];
-const VALIDATED = new Set(['suppliers', 'products', 'recipes', 'dishes', 'venues', 'clients', 'menuEvents', 'requests', 'conversations', 'messages', 'notifications', ...PILOT_COLLECTIONS]);
+const DEMO_COLLECTIONS = ['suppliers', 'products', 'recipes', 'dishes', 'venues', 'clients', 'menuEvents', 'usageDays', 'frontDeskProfiles'];
+const VALIDATED = new Set(['suppliers', 'products', 'recipes', 'dishes', 'venues', 'clients', 'menuEvents', 'frontDeskProfiles', 'requests', 'conversations', 'messages', 'notifications', ...PILOT_COLLECTIONS]);
+/** Plan 887: the QA business's public request page; the slug index is global, so it differs from the demo ones. */
+const PUBLIC_SLUG = 'qa-catering';
 
 function parseArgs(argv) {
   const args = { write: false };
@@ -79,12 +83,13 @@ async function seedQaBusiness(db, { write = false, now = Date.now(), userName } 
   const ownerId = String(user._id);
 
   const demo = reprefix(buildDemoData({ now, ownerId, businessId, ownerName: user.name }));
+  demo.frontDeskProfiles = demo.frontDeskProfiles.map(p => publicProfile(p, { slug: PUBLIC_SLUG, displayName: 'קייטרינג QA' }));
   const extras = buildQaExtras({
     now, ownerId, businessId, clients: demo.clients, products: demo.products, suppliers: demo.suppliers,
   });
   const pilot = buildPilotDemo({
     now, ownerId, businessId, prefix: 'qa_', suppliers: demo.suppliers, products: demo.products, recipes: demo.recipes,
-    dishes: demo.dishes, events: demo.menuEvents,
+    dishes: demo.dishes, events: demo.menuEvents, ownerName: user.name,
   });
   const plan = [
     ...DEMO_COLLECTIONS.map(name => [name, demo[name]]),
@@ -92,7 +97,7 @@ async function seedQaBusiness(db, { write = false, now = Date.now(), userName } 
     ['notifications', extras.notifications], ['users', extras.teamMembers],
     ...PILOT_COLLECTIONS.map(name => [name, pilot[name]]),
   ];
-  validateAll(parseV2, applyPatches(Object.fromEntries(plan), pilot.patches));
+  validateAll(parseV2, applyPatches(byCollection(plan), pilot.patches));
 
   let inserted = 0;
   let skipped = 0;
@@ -100,7 +105,8 @@ async function seedQaBusiness(db, { write = false, now = Date.now(), userName } 
   for (const [name, docs] of plan) {
     const col = db.collection(name);
     const have = new Set((await col.find({ _id: { $in: docs.map(d => d._id) } }, { projection: { _id: 1 } }).toArray()).map(d => d._id));
-    const fresh = docs.filter(d => !have.has(d._id));
+    let fresh = docs.filter(d => !have.has(d._id));
+    if (name === 'frontDeskProfiles') fresh = await insertableProfiles(db, fresh);
     skipped += docs.length - fresh.length;
     if (fresh.length === 0) continue;
     if (write) {
@@ -112,8 +118,8 @@ async function seedQaBusiness(db, { write = false, now = Date.now(), userName } 
     console.log(`${write ? 'inserted' : 'would insert'} ${fresh.length} ${name}`);
   }
   // Plan 876: par, logistics and prep items land on seeded documents, and the business gets its modules and VAT - each only while unset.
-  const patched = await writePatches(db, pilot.patches, { write });
-  if (patched) console.log(`${write ? 'set' : 'would set'} ${patched} unset fields (par, logistics, prep items) on seeded documents`);
+  const patched = (await writePatches(db, pilot.patches, { write })) + (await writeAppends(db, pilot.appends, { write }));
+  if (patched) console.log(`${write ? 'set' : 'would set'} ${patched} unset fields (par, logistics, prep items, crew, count lines) on seeded documents`);
   const fields = await writeBusinessFields(db, businessId, { write });
   if (fields.length) console.log(`${write ? 'set' : 'would set'} unset business fields: ${fields.join(', ')}`);
   if (!write) wouldInsert += patched + fields.length;
