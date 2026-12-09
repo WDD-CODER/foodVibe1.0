@@ -220,3 +220,13 @@ Order matters: 891-1 first, 891-9 last.
 - behaviour: while one section saves, the other sections' save buttons are blocked with the reason, so saves never run side by side — reverse: drop the `saveHeld` binding in `invoice-batch.component.html`.
 - behaviour: choosing two or more files while a single preview is open replaces that preview, as choosing one new file already does — reverse: drop `resetPreview_()` in `takeFiles_`.
 - behaviour: words added beyond the plan's key list (ready, saving, not read, save one invoice, invoices list link, remove confirm, save blocked while saving) — reverse: edit the `import_batch_*` keys in `dictionary.json`.
+
+### Evidence (orch-builder)
+
+- `pnpm run build` -> exit 0; `pnpm run lint` -> exit 0 (0 errors).
+- karma, the batch, single-review, header-strip, import-service and diag-queue specs -> TOTAL: 132 SUCCESS.
+- karma, every spec `builder-tests.mjs` printed -> 322 pass, 4 fail, all in `inventory-product-list.component.spec.ts` ("one status mark per row"); the same 4 fail with that spec alone, and the component is not touched here.
+- vitest, the 12 server test files printed -> 342 passed; `node --test scripts/test/style-712.test.mjs` -> 4 pass.
+- `node --test server/test/ai-invoice-read.test.js` -> pass 1, fail 0 (vitest: 21/21).
+- `node scripts/log-query.mjs --since=plan-start --level=error` -> "SKIP: no database configured", exit 0.
+- `[ui]` `e2e/ui/891-1.spec.ts` written, not run.
