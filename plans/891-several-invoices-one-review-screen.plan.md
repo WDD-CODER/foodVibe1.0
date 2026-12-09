@@ -69,6 +69,9 @@ _shared/debt-baseline.json
 plans/891-several-invoices-one-review-screen.plan.md
 src/app/pages/inventory/components/product-import/invoice-batch/invoice-batch.service.spec.ts
 src/app/pages/inventory/components/product-import/invoice-batch/invoice-batch.component.spec.ts
+src/app/core/services/product-name-matcher.service.spec.ts
+src/app/pages/diagnosis/components/diag-invoice-queue/diag-invoice-queue.component.spec.ts
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
