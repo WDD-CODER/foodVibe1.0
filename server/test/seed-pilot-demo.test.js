@@ -13,7 +13,7 @@ const { spawnSync } = require('node:child_process')
 const { MongoMemoryServer } = require('mongodb-memory-server')
 const { MongoClient } = require('mongoose').mongo
 const { parseArgs, buildPlan, seedPilotDemo, passwordsFromEnv } = require('../scripts/seed-pilot-demo')
-const { applyPatches, businessFieldSets, isUnset, monthBefore, PILOT_COLLECTIONS } = require('../scripts/lib/demo-pilot-data')
+const { applyPatches, businessFieldSets, byCollection, isUnset, monthBefore, LABOUR_RATES, PILOT_COLLECTIONS } = require('../scripts/lib/demo-pilot-data')
 const { parseV2 } = require('../utils/schema-check')
 
 const NOW = Date.UTC(2026, 11, 3, 9, 0, 0)
@@ -49,7 +49,7 @@ async function quiet(fn) {
 describe('pilot demo data', () => {
   it('every document the builder makes passes parseV2 for its collection', () => {
     const { plan, patches } = buildPlan({ now: NOW })
-    const byName = Object.fromEntries(plan)
+    const byName = byCollection(plan)
     for (const name of PILOT_COLLECTIONS) assert.ok(byName[name].length > 0, `${name} is empty`)
     for (const [collection, docId, fields] of patches) {
       const doc = byName[collection].find(d => d._id === docId)
@@ -57,7 +57,7 @@ describe('pilot demo data', () => {
       for (const key of Object.keys(fields)) assert.ok(isUnset(doc[key]), `${docId}.${key} is already set`)
     }
     const patched = applyPatches(byName, patches)
-    for (const name of [...PILOT_COLLECTIONS, 'products']) {
+    for (const name of [...PILOT_COLLECTIONS, 'products', 'frontDeskProfiles']) {
       for (const doc of patched[name]) {
         const result = parseV2(name, doc)
         assert.ok(result.success, `${name}/${doc._id}: ${JSON.stringify(result.issues[0])}`)
@@ -99,7 +99,7 @@ describe('pilot demo data', () => {
     const paid = e => (e.deposit?.amount ?? 0) + e.payments.filter(p => p.paidDate).reduce((sum, p) => sum + p.amount, 0)
     assert.deepEqual(past.map(e => e.pricing.grossRevenue - paid(e)), [7000, 0])
     assert.ok(past[0].payments[0].dueDate < '2026-12-03')
-    assert.equal(data.stockCounts[0].lines.length, 2)
+    assert.equal(data.stockCounts.length, 2)
     // Plan 882: one open menu import - an exact dish name, a close one and a new one; no menu picture.
     const [menu] = data.menuImports
     assert.deepEqual([menu.done, menu.rows.length, menu.sourceFileId], [false, 3, undefined])
@@ -109,6 +109,61 @@ describe('pilot demo data', () => {
     assert.ok(!named.some(r => r.nameHebrew.includes(menu.rows[2].name)))
   })
 
+  describe('plan 887: data for the cards that could not run', () => {
+    const DAY = 86400000
+    const built = buildPlan({ now: NOW })
+    const data = applyPatches(byCollection(built.plan), built.patches)
+    const isoDay = at => new Date(at + 2 * 3600000).toISOString().slice(0, 10)
+
+    it('a public request page that takes all four kinds of request', () => {
+      const [profile] = data.frontDeskProfiles
+      assert.equal(data.frontDeskProfiles.length, 1)
+      assert.deepEqual([profile.status, profile.slug, profile.businessId], ['pilot', 'pilot-catering', 'pd_business'])
+      for (const kind of ['table', 'event', 'tasting', 'consultation']) assert.equal(profile.requestKinds[kind]?.enabled, true, kind)
+    })
+
+    it('two final counts, 9 and 3 days old, with what happened between them', () => {
+      const [closing, opening] = [...data.stockCounts].sort((a, b) => b.countedAt - a.countedAt)
+      assert.ok(data.stockCounts.every(c => c.status === 'final'))
+      assert.ok(NOW - opening.countedAt >= 8 * DAY && Math.round((NOW - closing.countedAt) / DAY) === 3)
+      const ids = count => new Set(count.lines.map(l => l.productId))
+      const both = [...ids(opening)].filter(p => ids(closing).has(p))
+      assert.ok(both.length >= 4, `counted in both: ${both.length}`)
+      const between = at => at > opening.countedAt && at < closing.countedAt
+      assert.ok(data.stockMovements.length > 0 && data.stockMovements.every(m => m.kind === 'receipt' && between(m.at)))
+      assert.ok(data.wasteEntries.length > 0 && data.wasteEntries.every(w => w.voidedAt === undefined && between(w.wastedAt) && w.kind === 'product'))
+      const salesDays = data.dishSalesDays.filter(d => d.date >= isoDay(opening.countedAt) && d.date < isoDay(closing.countedAt))
+      assert.equal(salesDays.length, 6)
+    })
+
+    it('one product counted only in the old count, and it has a par', () => {
+      const [closing, opening] = [...data.stockCounts].sort((a, b) => b.countedAt - a.countedAt)
+      const onlyOld = opening.lines.filter(l => !closing.lines.some(c => c.productId === l.productId)).map(l => l.productId)
+      assert.deepEqual(onlyOld, ['pd_prod_rice'])
+      assert.equal(data.products.find(p => p._id === 'pd_prod_rice').par.base, 20)
+      assert.ok(!data.stockCounts.some(c => c.lines.some(l => l.productId === 'pd_prod_chickenBreast')))
+    })
+
+    it('roles with rates, and a wedding with fewer waiters than planned', () => {
+      assert.ok(built.business.settings.labourRates.length >= 3)
+      assert.deepEqual(built.business.settings.labourRates, LABOUR_RATES)
+      const withLabour = data.menuEvents.filter(e => e.labour?.length)
+      assert.equal(withLabour.length, 2)
+      const wedding = data.menuEvents.find(e => e._id === 'pd_evt_wedding')
+      const count = (lines, role, field) => lines.filter(l => l.roleKey === role).reduce((n, l) => n + (field ? l[field] : 1), 0)
+      assert.deepEqual([count(wedding.labour, 'waiter', 'count'), count(wedding.crew, 'waiter')], [8, 5])
+      assert.deepEqual([count(wedding.labour, 'cook', 'count'), count(wedding.crew, 'cook')], [3, 3])
+    })
+
+    it('one production unit over three events, with a sent snapshot for one supplier', () => {
+      const [unit] = data.productionUnits
+      assert.equal(data.productionUnits.length, 1)
+      assert.equal(unit.eventIds.length, 3)
+      assert.ok(unit.eventIds.every(id => data.menuEvents.some(e => e._id === id && !['finished', 'not_closed'].includes(e.stage))))
+      assert.deepEqual(Object.keys(unit.sent), ['pd_sup_meat'])
+    })
+  })
+
   it('month arithmetic crosses the year', () => {
     assert.equal(monthBefore('2026-01-15', 1), '2025-12')
     assert.equal(monthBefore('2026-02-15', 2), '2025-12')
@@ -116,7 +171,9 @@ describe('pilot demo data', () => {
 
   it('sets the business fields only while unset', () => {
     assert.deepEqual(Object.keys(businessFieldSets({})).sort(), ['modules', 'settings'])
-    assert.deepEqual(businessFieldSets({ modules: ['events', 'monthly_plan', 'dish_analysis'], settings: { dealerType: 'patur', vatRatePct: 17, profitTargetPct: 20 } }), {})
+    assert.deepEqual(businessFieldSets({ modules: ['events', 'monthly_plan', 'dish_analysis'], settings: { dealerType: 'patur', vatRatePct: 17, profitTargetPct: 20, labourRates: [{ key: 'x', name: 'x', rate: 1, unit: 'hour' }] } }), {})
+    // Plan 887: roles only while the business has none.
+    assert.deepEqual(businessFieldSets({ modules: ['events', 'monthly_plan', 'dish_analysis'], settings: { dealerType: 'patur', vatRatePct: 17, profitTargetPct: 20 } }), { 'settings.labourRates': LABOUR_RATES })
     const only = businessFieldSets({ settings: { profitTargetPct: 20 } })
     assert.equal(only['settings.dealerType'], 'murshe')
     assert.equal(only['settings.vatRatePct'], 18)
@@ -152,6 +209,13 @@ describe('seed-pilot-demo', () => {
     assert.ok((await db.collection('recipes').findOne({ _id: 'pd_rec_marinade' })).par.base > 0)
     assert.ok((await db.collection('dishes').findOne({ _id: 'pd_dish_beefRib' })).logistics.baseline.length > 0)
     assert.equal(await db.collection('products').countDocuments({ businessId: { $ne: 'pd_business' } }), 0)
+    // Plan 887
+    const profile = await db.collection('frontDeskProfiles').findOne({ businessId: 'pd_business' })
+    assert.deepEqual([profile.slug, profile.status], ['pilot-catering', 'pilot'])
+    assert.equal(await db.collection('stockCounts').countDocuments({ businessId: 'pd_business', status: 'final' }), 2)
+    assert.equal(await db.collection('productionUnits').countDocuments({ businessId: 'pd_business' }), 1)
+    assert.equal((await db.collection('menuEvents').findOne({ _id: 'pd_evt_wedding' })).crew.length, 8)
+    assert.equal(business.settings.labourRates.length, 3)
 
     const before = JSON.stringify(await db.collection('recipes').find().sort({ _id: 1 }).toArray())
     const second = await quiet(() => seedPilotDemo(db, { write: true, now: NOW, passwords: { owner: 'other-pass-22' } }))
@@ -159,6 +223,25 @@ describe('seed-pilot-demo', () => {
     assert.equal(second.result.patched, 0)
     assert.equal(JSON.stringify(await db.collection('recipes').find().sort({ _id: 1 }).toArray()), before)
     assert.equal((await db.collection('users').findOne({ _id: 'pd_owner' })).passwordHash, owner.passwordHash)
+  })
+
+  it('plan 887: a closing count seeded before with two lines gets the lines it lacks, once', async () => {
+    const scratch = client.db('pilot_seed_old_count')
+    const old = buildPlan({ now: NOW }).plan.find(([name]) => name === 'stockCounts')[1].find(c => c._id === 'pd_pilot_count_1')
+    await scratch.collection('stockCounts').insertOne({ ...old, lines: old.lines.slice(0, 2) })
+    const first = await quiet(() => seedPilotDemo(scratch, { write: true, now: NOW }))
+    assert.equal((await scratch.collection('stockCounts').findOne({ _id: 'pd_pilot_count_1' })).lines.length, old.lines.length)
+    assert.ok(first.result.patched >= old.lines.length - 2)
+    const second = await quiet(() => seedPilotDemo(scratch, { write: true, now: NOW }))
+    assert.equal(second.result.patched, 0)
+  })
+
+  it('plan 887: a business that already has a front desk profile keeps it', async () => {
+    const scratch = client.db('pilot_seed_own_profile')
+    await scratch.collection('frontDeskProfiles').insertOne({ _id: 'own', businessId: 'pd_business', slug: 'my-own' })
+    const { lines } = await quiet(() => seedPilotDemo(scratch, { write: true, now: NOW }))
+    assert.deepEqual(await scratch.collection('frontDeskProfiles').find().map(p => p._id).toArray(), ['own'])
+    assert.ok(lines.some(l => l.includes('front desk profile kept')))
   })
 
   it('a missing password creates the user with none and says so', async () => {
@@ -174,7 +257,7 @@ describe('seed-pilot-demo command line', () => {
     const run = spawnSync(process.execPath, [SCRIPT, '--target=local'], { encoding: 'utf8' })
     assert.equal(run.status, 0, run.stderr)
     const lines = run.stdout.split('\n').filter(l => l.startsWith('SEED_PILOT_DEMO: '))
-    for (const name of ['users', 'businesses', 'products', 'invoices', 'monthPlans', 'menuDishes', 'dishSalesMonths', 'priceHistory', 'purchaseOrders', 'goodsReceipts', 'equipment', 'stockCounts', 'menuImports']) {
+    for (const name of ['users', 'businesses', 'products', 'invoices', 'monthPlans', 'menuDishes', 'dishSalesMonths', 'priceHistory', 'purchaseOrders', 'goodsReceipts', 'equipment', 'stockCounts', 'menuImports', 'frontDeskProfiles', 'stockMovements', 'wasteEntries', 'productionUnits']) {
       assert.ok(lines.some(l => new RegExp(`^SEED_PILOT_DEMO: ${name} [1-9]\\d*$`).test(l)), `${name}\n${run.stdout}`)
     }
   })

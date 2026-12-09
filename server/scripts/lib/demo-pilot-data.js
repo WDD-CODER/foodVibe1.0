@@ -8,6 +8,7 @@
  */
 
 const { jerusalemDate } = require('../../middleware/usage');
+const { templateFor } = require('../../generated/schemas/front-desk-templates');
 
 const DAY = 86400000;
 const HOUR = 3600000;
@@ -35,6 +36,13 @@ const PILOT_MODULES = ['monthly_plan', 'dish_analysis'];
 const BASE_MODULES = ['events', 'event_logistics', 'frontdesk', 'ai_create'];
 const MODULE_ORDER = ['events', 'event_logistics', 'frontdesk', 'ai_create', 'consultant_diag', 'dish_analysis', 'monthly_plan', 'menu_design', 'tables'];
 
+/** Plan 887: the crew roles and their rates, so the role dropdown and the crew shortage have something to show. */
+const LABOUR_RATES = [
+  { key: 'waiter', name: 'מלצר', rate: 45, unit: 'hour' },
+  { key: 'cook', name: 'טבח', rate: 60, unit: 'hour' },
+  { key: 'shift_manager', name: 'מנהל משמרת', rate: 600, unit: 'event' },
+];
+
 /**
  * @param {object | null} business the stored business, or null
  * @returns {Record<string, unknown>} a Mongo `$set` document; empty when nothing is unset (a second run changes nothing)
@@ -48,12 +56,51 @@ function businessFieldSets(business) {
     set.modules = MODULE_ORDER.filter(key => merged.has(key));
   }
   if (!business.settings) {
-    set.settings = { ...SETTINGS_DEFAULTS, vatRatePct: 18, dealerType: 'murshe' };
+    set.settings = { ...SETTINGS_DEFAULTS, vatRatePct: 18, dealerType: 'murshe', labourRates: LABOUR_RATES };
   } else {
     if (business.settings.dealerType === undefined) set['settings.dealerType'] = 'murshe';
     if (business.settings.vatRatePct === undefined) set['settings.vatRatePct'] = 18;
+    if (isUnset(business.settings.labourRates)) set['settings.labourRates'] = LABOUR_RATES;
   }
   return set;
+}
+
+/**
+ * Plan 887: the demo business's public request page takes all four kinds of request. The slug is the caller's,
+ * because the slug index is global (the plain demo business already holds `demo-catering`).
+ */
+function publicProfile(profile, { slug, displayName }) {
+  return {
+    ...profile, slug, displayName, status: 'pilot',
+    requestKinds: {
+      table: templateFor('restaurant').requestKinds.table,
+      ...profile.requestKinds,
+      consultation: templateFor('private_chef').requestKinds.consultation,
+    },
+  };
+}
+
+/** Same-named lists of a seed plan joined into one list per collection (the base set and the pilot set both make events). */
+function byCollection(plan) {
+  const out = {};
+  for (const [name, docs] of plan) out[name] = [...(out[name] ?? []), ...docs];
+  return out;
+}
+
+/**
+ * Plan 887: the profiles that can be inserted. A business holds one profile and a slug belongs to one profile, so a
+ * profile whose business already has one, or whose slug is taken, is left out with a line that says so.
+ */
+async function insertableProfiles(db, docs) {
+  const out = [];
+  for (const doc of docs) {
+    const taken = await db.collection('frontDeskProfiles').findOne(
+      { $or: [{ businessId: doc.businessId }, { slug: doc.slug }] }, { projection: { _id: 1 } },
+    );
+    if (taken) console.log(`front desk profile kept as it is: the business already has one, or the slug ${doc.slug} is taken`);
+    else out.push(doc);
+  }
+  return out;
 }
 
 const pick = (list, suffix) => {
@@ -66,7 +113,7 @@ const pick = (list, suffix) => {
  * @param {{ now: number, ownerId: string, businessId: string, prefix: string, suppliers: object[], products: object[], recipes: object[], dishes: object[], events: object[], staffIds?: string[] }} input
  * the five lists are the base demo set already made with the same prefix (`<prefix>sup_veg`, `<prefix>prod_onion`, ...).
  */
-function buildPilotDemo({ now, ownerId, businessId, prefix, suppliers, products, recipes, dishes, events, staffIds = [] }) {
+function buildPilotDemo({ now, ownerId, businessId, prefix, suppliers, products, recipes, dishes, events, staffIds = [], ownerName = 'demo-owner' }) {
   const base = { schemaVersion: 2, businessId, createdBy: ownerId };
   const stamp = { ...base, createdAt: now - 30 * DAY, updatedAt: now - 2 * DAY };
   const id = name => `${prefix}pilot_${name}`;
@@ -272,7 +319,27 @@ function buildPilotDemo({ now, ownerId, businessId, prefix, suppliers, products,
     ['products', prod('tahini')._id, { pendingUnits: [
       { unitSymbol: 'unit', price: 24, supplierId: sup('dry')._id, at: atNoon(`${lastMonth}-19`), invoiceId: id('inv_3') },
     ] }],
+    // Plan 887: rice reaches the reorder list (it needs a par) and was counted only in the old count.
+    ['products', prod('rice')._id, { par: { base: 20 } }],
   ];
+
+  // ---- plan 887: crew planned against crew assigned. The wedding is 3 waiters short and has all its cooks; the
+  // corporate dinner has planned lines and no crew yet.
+  const labourLine = (roleKey, count, hours) => {
+    const rate = LABOUR_RATES.find(r => r.key === roleKey);
+    return { roleKey, roleName: rate.name, count, ...(hours === undefined ? {} : { hours }), rate: rate.rate, unit: rate.unit };
+  };
+  const crewMember = (n, name, roleKey, callTime) => ({
+    id: `crew_${n}`, name, roleKey, roleName: LABOUR_RATES.find(r => r.key === roleKey).name, callTime,
+  });
+  const weddingCrew = [
+    ['נועה', 'waiter'], ['איתי', 'waiter'], ['שני', 'waiter'], ['עידו', 'waiter'], ['מאיה', 'waiter'],
+    ['רון', 'cook'], ['סהר', 'cook'], ['טל', 'cook'],
+  ].map(([name, role], n) => crewMember(n + 1, name, role, role === 'cook' ? '14:00' : '17:00'));
+  patches.push(
+    ['menuEvents', wedding._id, { labour: [labourLine('waiter', 8, 6), labourLine('cook', 3, 8)], crew: weddingCrew }],
+    ['menuEvents', pick(events, 'evt_corporate')._id, { labour: [labourLine('waiter', 3, 5), labourLine('shift_manager', 1)] }],
+  );
 
   // ---- events dated today: one reaches preparations, one has no prep lines
   const corporate = pick(events, 'evt_corporate');
@@ -309,13 +376,56 @@ function buildPilotDemo({ now, ownerId, businessId, prefix, suppliers, products,
   });
   const menuEvents = [withPrep, withoutPrep, noEquipment, pastOpen, pastPaid];
 
-  // ---- stock count: two products counted, one never counted
-  const stockCounts = [{
-    _id: id('count_1'), ...stamp, countedAt: now - 3 * DAY, status: 'final', source: 'manual', finalAt: now - 3 * DAY + HOUR, finalBy: ownerId,
-    lines: [
-      { productId: prod('onion')._id, quantity: 12, unit: 'kg', baseQuantity: 12 },
-      { productId: prod('tomato')._id, quantity: 9, unit: 'kg', baseQuantity: 9 },
-    ],
+  // ---- stock counts (plan 887): an opening count 9 days ago and the closing count 3 days ago, with what happened
+  // between them, so the variance shows a loss (tomato, potato), a surplus (salmon) and clean lines (onion, cucumber,
+  // chocolate). Rice is counted only in the opening count (the old-count marker); chicken breast is never counted.
+  // Expected use of the sales below: tomato 10, onion 1.5, cucumber 6, potato 9.6, chocolate 3, salmon 7.92 (kg).
+  const countLine = (productKey, quantity) => ({ productId: prod(productKey)._id, quantity, unit: 'kg', baseQuantity: quantity });
+  const openingAt = now - 9 * DAY;
+  const closingLines = [countLine('onion', 12), countLine('tomato', 9), countLine('salmon', 7), countLine('cucumber', 4), countLine('potato', 17), countLine('darkChoc', 2)];
+  const finalCount = (key, countedAt, lines) => ({
+    _id: id(key), ...stamp, countedAt, status: 'final', source: 'manual', finalAt: countedAt + HOUR, finalBy: ownerId, lines,
+  });
+  const stockCounts = [
+    finalCount('count_1', now - 3 * DAY, closingLines),
+    finalCount('count_open', openingAt, [
+      countLine('onion', 13.5), countLine('tomato', 16), countLine('salmon', 4), countLine('cucumber', 10), countLine('potato', 30),
+      countLine('darkChoc', 5), countLine('rice', 6),
+    ]),
+  ];
+  // The closing count was seeded with two lines before plan 887: a re-run adds the lines it lacks.
+  const appends = [['stockCounts', id('count_1'), 'lines', 'productId', closingLines]];
+
+  const receipt = (key, productKey, quantity, daysAgo) => ({
+    _id: id(key), ...base, createdAt: now - daysAgo * DAY, updatedAt: now - daysAgo * DAY, productId: prod(productKey)._id,
+    kind: 'receipt', quantity, at: now - daysAgo * DAY, note: 'דמו — קבלת סחורה',
+  });
+  const stockMovements = [receipt('move_tomato', 'tomato', 6, 7), receipt('move_salmon', 'salmon', 10, 6)];
+
+  const waste = (key, productKey, quantity, reason, daysAgo) => ({
+    _id: id(key), ...base, createdAt: now - daysAgo * DAY, updatedAt: now - daysAgo * DAY, kind: 'product',
+    itemId: prod(productKey)._id, itemName: prod(productKey).nameHebrew, quantity, unit: 'kg', baseQuantity: quantity,
+    reason, wastedAt: now - daysAgo * DAY, createdByName: ownerName,
+  });
+  const wasteEntries = [waste('waste_tomato', 'tomato', 1.5, 'spoiled', 6), waste('waste_salmon', 'salmon', 0.5, 'expired', 5)];
+
+  // Daily sales of four dishes on each day of the period (9 to 4 days ago): salad 10, chicken 8, chocolate 5, salmon 6.
+  const dailySold = [10, 8, 5, 6];
+  for (let daysAgo = 9; daysAgo >= 4; daysAgo--) {
+    const date = jerusalemDate(now - daysAgo * DAY);
+    dishSalesDays.push({
+      _id: id(`salesday_${date}`), ...stamp, date, month: date.slice(0, 7),
+      rows: menuDishes.slice(0, 4).map((d, i) => ({ menuDishId: d._id, nameSnapshot: d.name, sold: dailySold[i], source: 'typed' })),
+    });
+  }
+
+  // ---- plan 887: one production unit over three open events; the meat supplier's order is already marked as sent.
+  const unitEvents = [withPrep, pick(events, 'evt_corporate'), wedding];
+  const meatLines = sentLines.map(l => ({ key: l.productId, name: l.name, unit: l.unit, qty: l.buyQty }));
+  const productionUnits = [{
+    _id: id('unit_1'), ...stamp, name: 'דמו — יחידת ייצור', eventIds: unitEvents.map(e => e._id),
+    dateFrom: unitEvents.map(e => e.eventDate).sort()[0], dateTo: unitEvents.map(e => e.eventDate).sort().at(-1),
+    sent: { [sup('meat')._id]: { at: now - DAY, name: sup('meat').nameHebrew, lines: meatLines } },
   }];
 
   // ---- plan 882: a menu import left open - a dish the book has, a name close to three, and a new one. No menu picture.
@@ -328,14 +438,37 @@ function buildPilotDemo({ now, ownerId, businessId, prefix, suppliers, products,
 
   return {
     invoices, monthPlans, menuDishes, dishSalesMonths, priceHistory, purchaseOrders, goodsReceipts, equipment, menuEvents, stockCounts, storedFiles, dishSalesDays,
-    menuImports,
+    menuImports, stockMovements, wasteEntries, productionUnits,
     patches,
-    notes: { lastMonth, twoMonthsAgo, noHistoryProduct, historyProduct: tomato.nameHebrew, neverCountedProduct: prod('chickenBreast').nameHebrew, invoiceNet: invoiceNet(0), staffIds },
+    appends,
+    notes: {
+      lastMonth, twoMonthsAgo, noHistoryProduct, historyProduct: tomato.nameHebrew, neverCountedProduct: prod('chickenBreast').nameHebrew,
+      oldCountProduct: prod('rice').nameHebrew, invoiceNet: invoiceNet(0), staffIds,
+    },
   };
 }
 
 /** The collections `buildPilotDemo` fills, in insert order. */
-const PILOT_COLLECTIONS = ['invoices', 'monthPlans', 'menuDishes', 'dishSalesMonths', 'priceHistory', 'purchaseOrders', 'goodsReceipts', 'equipment', 'menuEvents', 'stockCounts', 'storedFiles', 'dishSalesDays', 'menuImports'];
+const PILOT_COLLECTIONS = [
+  'invoices', 'monthPlans', 'menuDishes', 'dishSalesMonths', 'priceHistory', 'purchaseOrders', 'goodsReceipts', 'equipment', 'menuEvents',
+  'stockCounts', 'storedFiles', 'dishSalesDays', 'menuImports', 'stockMovements', 'wasteEntries', 'productionUnits',
+];
+
+/**
+ * Plan 887: adds to a list on a stored document the items it lacks (matched on `key`); returns how many it added (or
+ * would add). A second run adds nothing.
+ */
+async function writeAppends(db, appends, { write }) {
+  let count = 0;
+  for (const [collection, docId, field, key, items] of appends) {
+    for (const item of items) {
+      const filter = { _id: docId, [`${field}.${key}`]: { $ne: item[key] } };
+      if (write) count += (await db.collection(collection).updateOne(filter, { $push: { [field]: item } })).modifiedCount;
+      else if (await db.collection(collection).countDocuments(filter)) count += 1;
+    }
+  }
+  return count;
+}
 
 /** An empty list counts as unset (plan 881: the base products start with no purchase units). */
 const isUnset = value => value === undefined || (Array.isArray(value) && value.length === 0);
@@ -378,4 +511,7 @@ async function writeBusinessFields(db, businessId, { write }) {
   return names;
 }
 
-module.exports = { isUnset, buildPilotDemo, businessFieldSets, reprefix, applyPatches, monthBefore, writePatches, writeBusinessFields, PILOT_COLLECTIONS, SETTINGS_DEFAULTS };
+module.exports = {
+  isUnset, buildPilotDemo, businessFieldSets, reprefix, applyPatches, monthBefore, writePatches, writeAppends, writeBusinessFields,
+  publicProfile, byCollection, insertableProfiles, PILOT_COLLECTIONS, SETTINGS_DEFAULTS, LABOUR_RATES,
+};
