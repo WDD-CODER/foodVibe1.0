@@ -1,9 +1,9 @@
 import type { Product } from '@models/product.model'
 
-export type PriceBasis = 'supplier' | 'average' | 'general' | 'none'
+export type PriceBasis = 'supplier' | 'average' | 'single' | 'general' | 'none'
 
 export interface SupplierChoice {
-  /** The chosen supplier when the price is one supplier's (`basis: 'supplier'`); null for an average or general price. */
+  /** The chosen supplier when the price is one supplier's (`basis: 'supplier'`); null otherwise. */
   supplierId: string | null
   pricePerBaseUnit: number | null
   basis: PriceBasis
@@ -41,6 +41,7 @@ export function chooseSupplier(
     return { supplierId: picked[0].supplierId, pricePerBaseUnit: picked[0].price, basis: 'supplier' }
   }
   if (picked.length > 1) return { supplierId: null, pricePerBaseUnit: average(picked), basis: 'average' }
+  if (priced.length === 1) return { supplierId: null, pricePerBaseUnit: priced[0].price, basis: 'single' }
   if (priced.length) return { supplierId: null, pricePerBaseUnit: average(priced), basis: 'average' }
   if (general != null) return { supplierId: null, pricePerBaseUnit: general, basis: 'general' }
   return { supplierId: null, pricePerBaseUnit: null, basis: 'none' }

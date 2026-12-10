@@ -95,6 +95,8 @@ interface PurchaseOptionState {
   previousUom?: string
   /** Plan 881: a unit waiting for its amount: marked from the start. */
   isPending?: boolean
+  /** Plan 888: the special price had focus since it was last settled, so leaving the box checks it. */
+  priceVisited?: boolean
 }
 
 interface ProductFormValue {
@@ -862,11 +864,46 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
     return this.conversionService.getSuggestedPurchasePrice(basePrice, conv)
   }
 
-  /** Called on blur of priceOverride to confirm manual overrides that differ from the conventional value. */
-  protected async onPriceOverrideBlur(control: AbstractControl | null | undefined): Promise<void> {
-    const group = control as FormGroup | null
-    if (!group) return
+  /** Plan 888: set for one tick by a press on Save, for browsers that do not focus a clicked button. */
+  private savePressed_ = false
 
+  protected onSavePointerDown(): void {
+    this.savePressed_ = true
+    setTimeout(() => (this.savePressed_ = false))
+  }
+
+  protected onPriceOverrideFocus(control: AbstractControl): void {
+    const group = control as FormGroup
+    const state = this.purchaseOptionState_.get(group) ?? { overrideConfirmed: false }
+    this.purchaseOptionState_.set(group, { ...state, priceVisited: true })
+  }
+
+  /**
+   * Plan 888: the special price is settled when focus leaves the whole purchase-unit box, never between its
+   * fields. Leaving for the Save button asks nothing: the typed price counts as confirmed.
+   */
+  protected onPurchaseBoxFocusOut(event: FocusEvent, control: AbstractControl): void {
+    const group = control as FormGroup
+    const box = event.currentTarget as HTMLElement
+    const next = event.relatedTarget as HTMLElement | null
+    // `activeElement` still inside the box: the whole window lost focus, the person did not leave the box.
+    if (box.contains(next) || box.contains(document.activeElement)) return
+    // A window opened from the box (a new unit) is not "leaving".
+    if (next?.closest('.c-modal-overlay')) return
+    const state = this.purchaseOptionState_.get(group)
+    if (!state?.priceVisited) return
+    // A removed row or an unticked "special price" has no price to ask about.
+    if (!this.purchaseOptions_.controls.includes(group) || !group.get('show_special_price_')?.value) return
+
+    this.purchaseOptionState_.set(group, { ...state, priceVisited: false })
+    const toSave =
+      this.savePressed_ ||
+      (next instanceof HTMLButtonElement && next.type === 'submit' && next.form === box.closest('form'))
+    void this.confirmPriceOverride_(group, toSave)
+  }
+
+  /** Confirms a manual price that differs from the conventional value. */
+  private async confirmPriceOverride_(group: FormGroup, toSave: boolean): Promise<void> {
     const state = this.purchaseOptionState_.get(group) ?? { overrideConfirmed: false }
     const conventional = this.getConventionalPriceForGroup_(group)
     const current = group.get('priceOverride')?.value
@@ -885,6 +922,13 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
     // If essentially equal to conventional, treat as non-override
     if (Math.abs(numericCurrent - conventional) <= epsilon) {
       state.overrideConfirmed = false
+      this.purchaseOptionState_.set(group, state)
+      return
+    }
+
+    // Set before any await: Save reads the form right after this focus change.
+    if (toSave) {
+      state.overrideConfirmed = true
       this.purchaseOptionState_.set(group, state)
       return
     }

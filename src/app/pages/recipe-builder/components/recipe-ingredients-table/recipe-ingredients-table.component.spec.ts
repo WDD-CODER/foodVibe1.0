@@ -516,6 +516,47 @@ describe('RecipeIngredientsTableComponent', () => {
     })
   })
 
+  // Plan 888 - «ממוצע» only when two or more prices are really averaged.
+  describe('average tag (plan 888)', () => {
+    const show = (prices: number[], chosen: string | null = null): HTMLElement | null => {
+      const product = {
+        _id: 'onion',
+        nameHebrew: 'בצל',
+        baseUnit: 'kg',
+        yieldFactor: 1,
+        purchaseOptions: [],
+        sources: prices.map((price, i) => ({ supplierId: 's' + i, price }))
+      } as unknown as Product
+      spyOn(TestBed.inject(KitchenStateService), 'products_').and.returnValue([product])
+      const arr = fb.array([
+        fb.group({
+          amount_net: [2],
+          nameHebrew: ['בצל'],
+          referenceId: ['onion'],
+          item_type: ['product'],
+          unit: ['kg'],
+          total_cost: [10],
+          supplierId: [chosen]
+        })
+      ])
+      fixture.componentRef.setInput('ingredientsFormArray', arr)
+      fixture.detectChanges()
+      return (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.cost-average')
+    }
+
+    it('one priced supplier: no average tag', () => {
+      expect(show([4])).toBeNull()
+    })
+
+    it('two priced suppliers and no choice: the tag shows', () => {
+      expect(show([4, 6])).not.toBeNull()
+    })
+
+    it('choosing one of the two hides it', () => {
+      expect(show([4, 6], 's1')).toBeNull()
+    })
+  })
+
   // Plan 783 - clearing a line keeps an undo, like every other line removal.
   it('undo after clearIngredient restores the name, amount, unit and supplier', () => {
     const undo = spyOn(TestBed.inject(UserMsgService), 'onLineRemoved')

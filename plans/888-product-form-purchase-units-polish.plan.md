@@ -129,13 +129,13 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`. Print one lin
 
 ## Atomic Sub-tasks
 
-- [ ] 888-1: Make the suppliers box and the barcode box the same height — scoped rule in the product form (a multi-select modifier only if needed) — src/app/pages/inventory/components/product-form/product-form.component.scss, src/app/pages/inventory/components/product-form/product-form.component.html, src/app/shared/custom-multi-select/custom-multi-select.component.scss
-- [ ] 888-2: Ask about a special price only when leaving the whole purchase-unit box, and never when pressing Save — focusout on the box, Save button recognised — src/app/pages/inventory/components/product-form/product-form.component.ts, src/app/pages/inventory/components/product-form/product-form.component.html, src/app/pages/inventory/components/product-form/product-form.component.spec.ts
-- [ ] 888-3: Drop the right-hand line of the special-price box and put ₪ inside the price input — src/app/pages/inventory/components/product-form/product-form.component.html, src/app/pages/inventory/components/product-form/product-form.component.scss
-- [ ] 888-4: Show «ממוצע» only when a product has two or more prices — new basis `single`, recipe table unchanged apart from its spec — src/app/core/engine/supplier-choice.ts, src/app/core/engine/supplier-choice.spec.ts, src/app/pages/recipe-builder/components/recipe-ingredients-table/recipe-ingredients-table.component.spec.ts
-- [ ] 888-5: Stop field error messages from pushing other components — appended override block on the engine class — src/styles.scss
-- [ ] 888-6: Check every use of the field error and fix the ones that would now overlap — the table of the 36 files; a gap where needed is added as a selector in the same appended block of src/styles.scss, and a use that needs its own component stylesheet stops the run with an approved: ask — scripts/test/style-888.test.mjs, src/styles.scss
-- [ ] 888-7: Add the sign-in card for the equal heights and the steady error line — e2e/ui/888-1.spec.ts
+- [x] 888-1: Make the suppliers box and the barcode box the same height — scoped rule in the product form (a multi-select modifier only if needed) — src/app/pages/inventory/components/product-form/product-form.component.scss, src/app/pages/inventory/components/product-form/product-form.component.html, src/app/shared/custom-multi-select/custom-multi-select.component.scss
+- [x] 888-2: Ask about a special price only when leaving the whole purchase-unit box, and never when pressing Save — focusout on the box, Save button recognised — src/app/pages/inventory/components/product-form/product-form.component.ts, src/app/pages/inventory/components/product-form/product-form.component.html, src/app/pages/inventory/components/product-form/product-form.component.spec.ts
+- [x] 888-3: Drop the right-hand line of the special-price box and put ₪ inside the price input — src/app/pages/inventory/components/product-form/product-form.component.html, src/app/pages/inventory/components/product-form/product-form.component.scss
+- [x] 888-4: Show «ממוצע» only when a product has two or more prices — new basis `single`, recipe table unchanged apart from its spec — src/app/core/engine/supplier-choice.ts, src/app/core/engine/supplier-choice.spec.ts, src/app/pages/recipe-builder/components/recipe-ingredients-table/recipe-ingredients-table.component.spec.ts
+- [x] 888-5: Stop field error messages from pushing other components — appended override block on the engine class — src/styles.scss
+- [x] 888-6: Check every use of the field error and fix the ones that would now overlap — the table of the 36 files; a gap where needed is added as a selector in the same appended block of src/styles.scss, and a use that needs its own component stylesheet stops the run with an approved: ask — scripts/test/style-888.test.mjs, src/styles.scss
+- [x] 888-7: Add the sign-in card for the equal heights and the steady error line — e2e/ui/888-1.spec.ts
 
 ## Technical Considerations
 - Dependencies: `ConfirmModalService`, `ConversionService` (`getSuggestedPurchasePrice`), `purchaseOptionState_` (the per-row `overrideConfirmed`/`isPending` state), `chooseSupplier`.
@@ -162,3 +162,14 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`. Print one lin
 - 2026-12-09: drafted from the Human's card feedback of 2026-12-09 (C1, C2, C3, C4, C6, C7) with the Human's corrections: C1 is height (the suppliers box is TALLER), C2 also saves without asking on the product Save button, C7 any non-pushing way is fine.
 - decision: ₪ is a prefix inside a `.c-input-wrapper`, not a placeholder (a placeholder disappears once a number is typed).
 - decision: the C6 «single» value is added to `PriceBasis`; the spec for the event-plan engine is run unchanged to prove nothing else moved.
+
+### Build, 2026-12-10
+- Step 0: `bd35dab9 plan(886-897)` — ok (the commit that saved this plan).
+- C1: a product-form-local rule (`.unit-extra-grid`, `::ng-deep` to the multi-select trigger); the multi-select stylesheet is unchanged.
+- C2: `focusout` on `.scaling-box` (now `tabindex="-1"`, so a click on a non-focusable spot inside the box stays inside it). Asked only when the special price had focus since it was last settled; not when the window itself loses focus, when focus goes to a `.c-modal-overlay`, or when the row was removed or "special price" unticked. The Safari flag sits on the Save button's `pointerdown`.
+- C6: callers of `chooseSupplier` read: product-source.util.ts, product-import.component.ts, quick-edit-product-panel.component.ts, supplier-picker.component.ts, event-plan.engine.ts — none switches on `average`; only the recipe table does.
+- C7: the appended block in src/styles.scss. A flex or grid parent puts an out-of-flow child at its top, so a last-child message is placed at the parent's bottom edge (`inset-block-start: 100%`); a message with content after it in a flex or grid parent stays in the flow, as before. The per-file record is the table in scripts/test/style-888.test.mjs (`flow` = still takes room).
+- `pnpm run test:ci --include=` supplier-choice, recipe-ingredients-table, event-plan.engine, product-form specs -> exit 0, TOTAL: 125 SUCCESS
+- `pnpm run build` -> exit 0; `pnpm run lint` -> exit 0 (0 errors); `node --test scripts/test/style-888.test.mjs` -> pass 3, fail 0
+- Already failing, outside this plan: style-715 (menu-import.component.html bare inputs), the editor test among the style tests (loading-list.component.scss font-weight). `server/test/menu-design-template.test.js` passes under vitest (25 tests).
+- `e2e/ui/888-1.spec.ts` written, not run.

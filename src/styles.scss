@@ -3636,3 +3636,57 @@ a[class*='c-btn']:hover,
 a[class*='c-btn']:focus-visible {
   text-decoration: none;
 }
+
+/* ==== Plan 888 — a field error takes no room ====
+   With no inset values the message keeps the place it would have had, without pushing what follows. */
+.c-field-error {
+  position: absolute;
+  font-size: 0.75rem;
+  padding-block-start: 0.65rem;
+  inline-size: max-content;
+  max-inline-size: 100%;
+}
+
+/* Under its field. A flex or grid parent would put an out-of-flow child at its top, so the last child is
+   placed against the parent's bottom edge. The tight line keeps it inside a 1rem gap. */
+:where(:has(> .c-field-error:last-child)) {
+  position: relative;
+}
+
+.c-field-error:last-child {
+  inset-block-start: 100%;
+  inset-inline-start: 0;
+  margin-block: 0;
+  padding-block-start: 0.125rem;
+  line-height: 1.2;
+}
+
+/* A message with content after it inside a flex or grid parent would land on top of the form: it stays in the flow. */
+:where(
+    .c-input-stack,
+    .c-stack,
+    .c-list,
+    .c-modal-fields,
+    .dish-data,
+    .fx,
+    .join-page__form,
+    .nr-body,
+    .pb-card,
+    .pb-kinds,
+    .primary-chip-wrapper,
+    .rm-row__form,
+    .team-form,
+    .timeline-body
+  )
+  > .c-field-error:not(:last-child) {
+  position: static;
+  inline-size: auto;
+  padding-block-start: 0.25rem;
+}
+
+/* Where the next element is closer than one line of error text, the gap is always there, with or without the error. */
+.scaling-box > .scaling-row,
+app-hours-editor .hours-editor .hours-row-edit,
+app-client-form .c-input-stack {
+  margin-block-end: 1rem;
+}
