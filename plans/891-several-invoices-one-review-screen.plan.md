@@ -239,3 +239,10 @@ Order matters: 891-1 first, 891-9 last.
 - Neither spec nor its component differs from `origin/orch/pilot-w3`, both are outside this plan's scope, and no code was changed. They were not run on the base commit itself.
 - The other 7 are not identified. The specs of the files that import what this plan changed pass (consumers run: 53/53; product-import and diagnosis specs: no failure).
 - `modules.ready is not a function` in the gate tail is a logged error from a spec's `ModuleService` stub, not a named failing test.
+
+### Resume after ask 891-1 (approved: the two failing specs)
+
+- `restaurant-menu.page.spec.ts` (10 failures): its list columns fall when the test window is narrow; the spec now gives the page a fixed width.
+- `inventory-product-list.component.spec.ts` (4 failures): since plan 762 a click opens a tooltip only by tap; those tests now answer the tap query as a touch screen does.
+- karma, both specs -> TOTAL: 54 SUCCESS.
+- Still failing, same tooltip cause, outside the scope and not approved (5 tests): `settings/components/business-settings-tab/business-settings-tab.component.spec.ts` (1), `shared/counter/counter.component.spec.ts` (2), `shared/month-figures/month-figures.component.spec.ts` (1), `shared/voice-note/voice-note.component.spec.ts` (1). 2 of the gate's 21 failures are not identified.

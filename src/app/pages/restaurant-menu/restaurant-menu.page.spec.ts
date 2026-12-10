@@ -154,6 +154,9 @@ describe('RestaurantMenuPage (plan 725)', () => {
       add: { imports: [DialogStub, BadgeStub] }
     })
     fixture = TestBed.createComponent(RestaurantMenuPage)
+    // Columns fall into the switching one on a narrow list: a fixed width keeps every cell, whatever the test window is.
+    fixture.nativeElement.style.display = 'block'
+    fixture.nativeElement.style.width = '1600px'
     fixture.detectChanges()
     await flush()
   }
