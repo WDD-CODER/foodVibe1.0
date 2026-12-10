@@ -72,6 +72,8 @@ docs/brain/remarks/**
 .claude/todo.md
 plans/886-accounts-own-password-live-reconnect.plan.md
 src/app/pages/platform-dashboard/components/platform-business-dialog/platform-business-dialog.component.spec.ts
+shared/auth-error-codes.json
+src/app/core/utils/auth-messages.util.ts
 ```
 
 ## Read Scope
