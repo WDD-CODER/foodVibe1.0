@@ -434,6 +434,7 @@ router.post('/team', verifyToken, ownerOnly, teamLimiter, async (req, res) => {
       imgUrl: '',
       role: 'user',
       passwordHash: password,
+      mustChangePassword: true,
       businessId: req.user.businessId,
       businessRole: 'staff',
       isPlatformAdmin: false,
@@ -453,7 +454,7 @@ router.post('/team', verifyToken, ownerOnly, teamLimiter, async (req, res) => {
 })
 
 // PUT /api/v1/business/team/:userId/password (plan 789) — the owner sets a staff member's password (client-hashed, as in add).
-// The target is looked up inside the token's business only; the password stays as set (no forced change).
+// The target is looked up inside the token's business only; the person must then choose their own (plan 886).
 router.put('/team/:userId/password', verifyToken, ownerOnly, teamLimiter, async (req, res) => {
   try {
     const { password } = req.body || {}
@@ -462,7 +463,7 @@ router.put('/team/:userId/password', verifyToken, ownerOnly, teamLimiter, async 
     const target = await User.findOne({ _id: targetId, businessId: req.user.businessId }).lean()
     if (!target || target.removedAt) return res.status(404).json({ error: 'NOT_FOUND' })
     if (target.businessRole === 'owner') return res.status(403).json({ error: 'CANNOT_RESET_OWNER' })
-    await User.updateOne({ _id: targetId }, { $set: { passwordHash: password, failedAttempts: 0, lockedUntil: null } })
+    await User.updateOne({ _id: targetId }, { $set: { passwordHash: password, mustChangePassword: true, failedAttempts: 0, lockedUntil: null } })
     await revokeAllSessions(targetId, 'password-changed')
     req.log.info({ event: 'business.team.password_reset', staffId: targetId })
     res.json({ ok: true })

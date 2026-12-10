@@ -170,6 +170,25 @@ export class PlatformBusinessDialogComponent {
   private readonly scansValue_ = computed<number | null>(() => parseWhole(this.scans_(), SCANS_MAX))
   protected readonly callsInvalid_ = computed(() => Number.isNaN(this.callsValue_()))
   protected readonly scansInvalid_ = computed(() => Number.isNaN(this.scansValue_()))
+  /** The used line of the scans field (plan 886): it follows the typed limit before it is saved. */
+  protected readonly scansUsedText = computed(() => {
+    const t = this.dialog.current_()
+    const used = t?.aiScansThisMonth ?? 0
+    const limit = this.scansValue_()
+    // Text that is not a limit has its own error line: the used line names no limit then.
+    const key =
+      limit === null
+        ? 'platform_ai_scans_used_unlimited'
+        : Number.isNaN(limit)
+          ? 'platform_ai_scans_used'
+          : 'platform_ai_scans_used_limit'
+    return this.translation
+      .translate(key)
+      .replace('{{used}}', String(used))
+      .replace('{{limit}}', String(limit))
+      .replace('{{left}}', String(Math.max(0, (limit ?? 0) - used)))
+      .replace('{{tokens}}', String(t?.aiScanTokensThisMonth ?? 0))
+  })
   protected readonly reasonMissing_ = computed(() => this.reason_().trim().length < REASON_MIN)
 
   /** Only what differs from the row is sent. */
@@ -225,15 +244,6 @@ export class PlatformBusinessDialogComponent {
     return this.translation
       .translate('platform_ai_calls_used')
       .replace('{{used}}', String(this.dialog.current_()?.aiCallsThisMonth ?? 0))
-  }
-
-  /** «נסרקו {{used}} החודש · {{tokens}} טוקנים» of the scans field. */
-  protected scansUsedText(): string {
-    const t = this.dialog.current_()
-    return this.translation
-      .translate('platform_ai_scans_used')
-      .replace('{{used}}', String(t?.aiScansThisMonth ?? 0))
-      .replace('{{tokens}}', String(t?.aiScanTokensThisMonth ?? 0))
   }
 
   protected isOn(key: ModuleKey): boolean {

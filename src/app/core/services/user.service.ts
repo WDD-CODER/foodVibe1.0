@@ -565,6 +565,21 @@ export class UserService {
     )
   }
 
+  /** Plan 886: the signed-in person chooses their own password (sent plain, as `/login` does); stores the returned user. */
+  public setOwnPassword(plain: string): Observable<User> {
+    return this.http
+      .post<{ user: User }>(
+        `${this.authBase}${API.auth('change-own-password')}`,
+        { password: plain.trim() },
+        { withCredentials: true }
+      )
+      .pipe(
+        map(({ user }) => user),
+        tap((user) => this._saveUserLocal(user)),
+        catchError((err: unknown) => throwError(() => AuthError.from(err)))
+      )
+  }
+
   /** Plan 791: ends every session of this person on the server, then signs out here. On failure nothing changes locally. */
   public signOutEverywhere() {
     const userId = this._user_()?._id

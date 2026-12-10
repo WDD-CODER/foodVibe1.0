@@ -201,6 +201,9 @@ describe('invite preview and accept', () => {
     const user = await usersCol().findOne({ name: 'cook1' })
     expect(user).toMatchObject({ businessId: 'b1', businessRole: 'staff', isPlatformAdmin: false, lastSyncedMasterVersion: 4 })
     expect(user.termsAcceptedVersion).toBe(currentTermsVersion())
+    // Plan 886: the invited person typed the password themselves.
+    expect(user.mustChangePassword).toBe(false)
+    expect(res.body.user.mustChangePassword).toBe(false)
     const login = await request(app).post('/api/v1/auth/login').send({ name: 'cook1', password: 'pw' })
     expect(login.status).toBe(200)
   })
