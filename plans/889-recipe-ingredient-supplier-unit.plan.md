@@ -41,6 +41,9 @@ Done when:
 ## Read-Write Scope
 
 ```scope
+src/app/shared/custom-select/custom-select.component.ts
+src/app/shared/custom-select/custom-select.component.html
+src/app/shared/custom-select/custom-select.component.spec.ts
 src/app/core/utils/supplier-unit.util.ts
 src/app/core/utils/supplier-unit.util.spec.ts
 src/app/core/services/recipe-cost.service.ts
