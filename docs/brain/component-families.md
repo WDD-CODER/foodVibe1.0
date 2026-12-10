@@ -41,7 +41,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
   `typeToFilter`, `allowTypedAdd`, `addNewValue`, `addNewLabelKey`, `variant`; plan 890: `freeText` shows a name in the
   field while nothing is chosen, with a clickable `freeTextTag` / `freeTextTagHint` reporting `(freeTextTagClick)` —
   typeToFilter only).
-- Plan 890: `freeText` / `freeTextTag` inputs and `freeTextTagClick` output on `app-custom-select` — the in-field name and tag.
+- Plan 890: freeText / freeTextTag inputs and freeTextTagClick output on app-custom-select — the in-field name and tag.
 - When: the user types to find an item (or a new one) and picks it — recipe/product/ingredient search, dish and category
   pickers, equipment search. Server searches pass `[clientFilter]="false"`; rich rows use an `<ng-template>` child.
 - Inputs / variants: `options`, `[(query)]`, `[(open)]`, `labelOf`, `keyOf`, `clientFilter`, `minChars`, `maxResults`,
@@ -532,7 +532,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 
 ### helpers — pure functions
 
-- Plan 890: `reviewReason` (server field) and `importFlagReason()` — why a price-list row needs review, mapped to a dictionary key (`product-import/invoice-import.util.ts`).
+- Plan 890: reviewReason (server field) and importFlagReason() — why a price-list row needs review, mapped to a dictionary key (`product-import/invoice-import.util.ts`).
 - Plan 881: `pending-units.util.ts` (`pendingUnitFor`, `completePendingUnit`) in `src/app/pages/inventory/components/product-import/` — the waiting purchase units, pure.
 - Plan 881: `server/migrations/0013-supplier-packs-to-purchase-options.js` — supplier packs to purchase units; the shape of migration 0011 (dry run, `--write=yes`, `--verify=yes`).
 - Plan 883: `recipe-units.util.ts` (`src/app/core/utils/`: `recipeUnitsOf`) — the units a recipe or dish declares (yield unit, then its yield conversions), for a quantity picker.
