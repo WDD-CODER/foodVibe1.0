@@ -39,10 +39,9 @@
       @if (showFreeTextTag_()) {
         <button
           type="button"
-          class="c-chip c-chip--tag c-chip--sm c-chip--amber custom-select-tag"
+          class="c-chip c-chip--tag c-chip--sm c-chip--amber"
           data-testid="select-free-text-tag"
-          [disabled]="disabled"
-          [appDisabledWhy]="disabledWhy()"
+          [appDisabledWhy]="disabledWhy() ?? (disabled ? ('saving' | translatePipe) : null)"
           [disabledWhyTip]="freeTextTagHint() ? (freeTextTagHint() | translatePipe) : null"
           (click)="onTagClick($event)"
           (keydown)="onTagKeydown($event)"
