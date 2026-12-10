@@ -76,7 +76,8 @@ interface BatchSection {
     InvoiceHeaderStripComponent
   ],
   templateUrl: './invoice-batch.component.html',
-  styleUrl: './invoice-batch.component.scss',
+  // The rows, messages and actions look exactly as in the single review: its stylesheet is shared, not copied.
+  styleUrls: ['../product-import.component.scss', './invoice-batch.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class InvoiceBatchComponent {

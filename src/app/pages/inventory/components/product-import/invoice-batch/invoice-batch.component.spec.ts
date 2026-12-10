@@ -237,16 +237,19 @@ describe('InvoiceBatchComponent (plan 891)', () => {
   it('a saved section is marked saved and read-only', async () => {
     await choose('a.jpg')
     inSection(sections()[0], 'batch-save')[0].click()
-    // ngModel applies `disabled` a turn after the change detection that sets it.
-    for (let i = 0; i < 2; i++) {
-      await fixture.whenStable()
-      fixture.detectChanges()
-    }
+    await fixture.whenStable()
+    fixture.detectChanges()
     const section = sections()[0]
     expect(inSection(section, 'batch-state')[0].textContent?.trim()).toBe('import_batch_saved')
     expect(inSection(section, 'batch-save').length).toBe(0)
     expect(inSection(section, 'batch-row-delete').length).toBe(0)
-    expect(inSection(section, 'batch-row-name').every((i) => (i as HTMLInputElement).disabled)).toBeTrue()
+    // The lines are shown as text: nothing in a saved invoice can be typed into.
+    expect(inSection(section, 'batch-row-name').length).toBe(0)
+    expect(inSection(section, 'batch-row-price').length).toBe(0)
+    expect(inSection(section, 'batch-row-name-text').map((n) => n.textContent?.trim())).toEqual(['עגבנייה', 'בצל'])
+    // An edit sent to a saved invoice is ignored.
+    batch.edit(batch.entries_()[0].id, (review) => ({ ...review, invoiceNumber: 'changed' }))
+    expect(batch.entries_()[0].review!.invoiceNumber).toBe('A-1')
     expect(inSection(section, 'invoice-number')[0].getAttribute('aria-disabled')).toBe('true')
     expect(inSection(section, 'batch-invoices-link').length).toBe(1)
   })

@@ -1,60 +1,22 @@
-/* Plan 891: the batch review — sections stack at every width; the rows table scrolls sideways like the single review. */
+/* Plan 891: the batch review takes the import page's own rules (product-import.component.scss); only the head of
+   a section is its own: the file name, its state and the icon buttons on one line. */
 @layer components.invoice-batch {
   :host {
     display: block;
   }
 
-  .ib {
-    gap: var(--space-4);
-  }
-
-  .ib-bar,
-  .ib-section {
-    padding-block: var(--space-4);
-    padding-inline: var(--space-5);
-  }
-
-  .ib-bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-3);
-  }
-
-  .ib-bar__title {
-    margin: 0;
-
-    font-size: var(--fs-md);
-    font-weight: var(--fw-semibold);
-  }
-
-  .ib-bar__sum {
-    flex: 1 1 auto;
-    margin: 0;
-
-    color: var(--color-text-muted);
-    font-size: var(--fs-base);
-  }
-
-  .ib-bar__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-  }
-
-  .ib-section {
-    gap: var(--space-3);
-  }
-
   .ib-section__head {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-2);
+    gap: var(--space-1) var(--space-2);
 
     min-inline-size: 0;
+    /* the focus lands here after a section is removed; keep it clear of the page's top bar */
+    scroll-margin-block-start: var(--space-12);
   }
 
-  .ib-section__name {
+  .ib-section__head > :first-child {
     flex: 1 1 auto;
     min-inline-size: 0;
     overflow: hidden;
@@ -62,96 +24,5 @@
     font-weight: var(--fw-semibold);
     text-overflow: ellipsis;
     white-space: nowrap;
-  }
-
-  .ib-section__tools {
-    display: flex;
-    gap: var(--space-1);
-  }
-
-  .ib-section__loading {
-    display: grid;
-    place-items: center;
-
-    padding-block: var(--space-6);
-  }
-
-  .ib-section__result {
-    flex: 1 1 auto;
-    margin: 0;
-
-    font-size: var(--fs-base);
-  }
-
-  .import-message {
-    margin: 0;
-
-    font-size: var(--fs-base);
-  }
-
-  .import-message--error {
-    color: var(--color-danger);
-  }
-
-  .import-message--warning {
-    color: var(--text-warning);
-  }
-
-  .import-table-wrap {
-    max-inline-size: 100%;
-    overflow-x: auto;
-  }
-
-  .import-table td {
-    vertical-align: middle;
-  }
-
-  .import-row--same {
-    opacity: 0.7;
-  }
-
-  .import-readonly {
-    color: var(--color-text-main);
-    font-size: var(--fs-base);
-  }
-
-  .import-matches,
-  .import-hint {
-    display: block;
-
-    color: var(--color-text-muted);
-    font-size: var(--fs-sm);
-  }
-
-  .import-hint--warning {
-    color: var(--color-warning);
-  }
-
-  .import-change {
-    margin-block-start: var(--space-1);
-  }
-
-  .import-num {
-    inline-size: calc(var(--space-12) * 2);
-
-    text-align: end;
-  }
-
-  .import-flags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-1);
-  }
-
-  .import-delete {
-    color: var(--color-danger);
-  }
-
-  .import-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: flex-end;
-    gap: var(--space-3);
   }
 }

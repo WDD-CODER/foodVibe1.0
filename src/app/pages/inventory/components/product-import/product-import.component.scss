@@ -31,11 +31,6 @@
     min-block-size: 8rem;
   }
 
-  /* Plan 891: files dragged over the file area. */
-  .import-paste--drop {
-    background: var(--color-primary-soft);
-  }
-
   .import-paste--compact .import-paste__box {
     min-block-size: 4rem;
   }

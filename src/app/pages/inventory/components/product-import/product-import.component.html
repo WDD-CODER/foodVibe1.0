@@ -68,9 +68,7 @@
         class="import-paste c-glass-panel"
         data-testid="import-drop-area"
         [class.import-paste--compact]="rows_().length > 0"
-        [class.import-paste--drop]="isDragOver_()"
         (dragover)="onDragOver($event)"
-        (dragleave)="onDragLeave()"
         (drop)="onDrop($event)"
       >
         @if (!embedded()) {

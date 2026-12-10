@@ -1,8 +1,8 @@
-<section class="ib c-stack" data-testid="invoice-batch" [attr.aria-label]="'import_batch_title' | translatePipe">
-  <div class="ib-bar c-glass-panel">
-    <h2 class="ib-bar__title">{{ 'import_batch_title' | translatePipe }}</h2>
-    <p class="ib-bar__sum" role="status" data-testid="batch-sum">{{ sumText_() }}</p>
-    <div class="ib-bar__actions">
+<section class="c-stack" data-testid="invoice-batch" [attr.aria-label]="'import_batch_title' | translatePipe">
+  <div class="import-summary c-glass-panel">
+    <h2 class="import-summary__text">{{ 'import_batch_title' | translatePipe }}</h2>
+    <p class="import-hint" role="status" data-testid="batch-sum">{{ sumText_() }}</p>
+    <div class="import-actions c-chip-group">
       <input
         #moreInput
         type="file"
@@ -20,7 +20,7 @@
         type="button"
         class="c-btn-primary"
         data-testid="batch-save-all"
-        [disabled]="isSaving_()"
+        [attr.aria-busy]="isSaving_() ? 'true' : null"
         [appDisabledWhy]="saveAllWhy_() ? (saveAllWhy_()! | translatePipe) : null"
         [disabledWhyTip]="'import_batch_save_all_hint' | translatePipe"
         (click)="saveAll()"
@@ -33,13 +33,13 @@
   @for (section of sections_(); track section.entry.id) {
     @let entry = section.entry;
     <article
-      class="ib-section c-glass-panel c-stack"
+      class="ib-section import-preview c-glass-panel"
       data-testid="batch-section"
       [attr.data-state]="entry.state"
-      [class.ib-section--saved]="entry.state === 'saved'"
+      [attr.aria-busy]="entry.state === 'saving' ? 'true' : null"
     >
       <div class="ib-section__head" tabindex="-1" [attr.data-batch-head]="entry.id">
-        <span class="ib-section__name" dir="auto" data-testid="batch-file-name">{{ entry.file.name }}</span>
+        <span dir="auto" data-testid="batch-file-name">{{ entry.file.name }}</span>
         @if (isReading(entry.state)) {
           <span class="c-chip" data-testid="batch-state">{{ 'import_batch_reading' | translatePipe }}</span>
         } @else if (entry.state === 'saved') {
@@ -51,7 +51,7 @@
         } @else if (entry.state === 'rejected') {
           <span class="c-chip c-chip--amber" data-testid="batch-state">{{ entry.errorKey! | translatePipe }}</span>
         }
-        <span class="ib-section__tools">
+        <span class="c-chip-group">
           @if (entry.state === 'failed') {
             <button
               type="button"
@@ -68,7 +68,6 @@
             type="button"
             class="c-icon-btn"
             data-testid="batch-remove"
-            [disabled]="entry.state === 'saving'"
             [attr.aria-label]="'import_batch_remove' | translatePipe"
             [appTooltip]="'import_batch_remove' | translatePipe"
             (click)="remove(entry.id)"
@@ -79,9 +78,7 @@
       </div>
 
       @if (isReading(entry.state)) {
-        <div class="ib-section__loading" data-testid="batch-loading">
-          <app-loader [label]="'import_batch_reading' | translatePipe" />
-        </div>
+        <app-loader data-testid="batch-loading" [label]="'import_batch_reading' | translatePipe" />
       } @else if (entry.state === 'failed') {
         <p class="import-message import-message--error" role="alert" data-testid="batch-error">
           {{ entry.errorKey! | translatePipe }}
@@ -105,7 +102,6 @@
           [taxId]="invoice.header.supplierTaxId ?? null"
           [vatIncluded]="invoice.header.vatIncluded ?? null"
           [isSupplierMissing]="section.supplierName === ''"
-          [disabled]="entry.state === 'saving'"
           [disabledWhy]="locked ? ('import_batch_saved' | translatePipe) : null"
           [total]="invoice.header.total ?? null"
           [vatAmount]="invoice.header.vatAmount ?? null"
@@ -144,16 +140,19 @@
                 @for (item of section.items; track item.row.id) {
                   <tr class="import-row" data-testid="batch-row" [class.import-row--same]="item.status === 'same'">
                     <td class="import-table__name" [attr.data-label]="'name' | translatePipe">
-                      <input
-                        type="text"
-                        class="c-input"
-                        maxlength="200"
-                        data-testid="batch-row-name"
-                        [disabled]="locked || entry.state === 'saving'"
-                        [attr.aria-label]="'name' | translatePipe"
-                        [ngModel]="item.row.name"
-                        (ngModelChange)="updateRow(entry.id, item.row.id, { name: $event })"
-                      />
+                      @if (locked) {
+                        <span class="import-readonly" data-testid="batch-row-name-text">{{ item.row.name }}</span>
+                      } @else {
+                        <input
+                          type="text"
+                          class="c-input"
+                          maxlength="200"
+                          data-testid="batch-row-name"
+                          [attr.aria-label]="'name' | translatePipe"
+                          [ngModel]="item.row.name"
+                          (ngModelChange)="updateRow(entry.id, item.row.id, { name: $event })"
+                        />
+                      }
                       @if (item.match) {
                         <span class="import-matches">
                           {{ 'import_matches_existing' | translatePipe }} {{ item.match.nameHebrew }}
@@ -171,24 +170,23 @@
                           (ngModelChange)="updateRow(entry.id, item.row.id, { baseUnit: $event })"
                           [options]="unitOptions_"
                           [compact]="true"
-                          [disabled]="entry.state === 'saving'"
                         />
                       }
                     </td>
-                    <td appNumberBox [attr.data-label]="'price' | translatePipe">
-                      <input
-                        type="number"
-                        class="c-input import-num"
-                        dir="ltr"
-                        inputmode="decimal"
-                        min="0"
-                        step="any"
-                        data-testid="batch-row-price"
-                        [disabled]="locked || entry.state === 'saving'"
-                        [attr.aria-label]="'price' | translatePipe"
-                        [ngModel]="item.row.price"
-                        (ngModelChange)="setPrice(entry.id, item.row.id, $event)"
-                      />
+                    <td [attr.data-label]="'price' | translatePipe">
+                      @if (locked) {
+                        <span class="import-readonly" dir="ltr">{{
+                          item.row.price === null ? '–' : formatMoney(item.row.price)
+                        }}</span>
+                      } @else {
+                        <!-- prettier-ignore -->
+                        <span appNumberBox><input type="number" class="c-input import-num" dir="ltr" inputmode="decimal" min="0" step="any"
+                            data-testid="batch-row-price"
+                            [attr.aria-label]="'price' | translatePipe"
+                            [ngModel]="item.row.price"
+                            (ngModelChange)="setPrice(entry.id, item.row.id, $event)"
+                          /></span>
+                      }
                       @if (item.status === 'update' && item.oldPrice !== null && item.changePct !== null) {
                         <span
                           class="c-chip c-chip--tag c-chip--sm import-change"
@@ -211,7 +209,6 @@
                           [options]="categoryOptions_()"
                           [compact]="true"
                           [typeToFilter]="true"
-                          [disabled]="entry.state === 'saving'"
                         />
                       }
                     </td>
@@ -244,7 +241,6 @@
                           class="c-btn-ghost--sm import-delete"
                           data-testid="batch-row-delete"
                           [attr.aria-label]="'delete' | translatePipe"
-                          [disabled]="entry.state === 'saving'"
                           (click)="removeRow(entry.id, item.row.id)"
                         >
                           <lucide-icon name="trash-2" [size]="16" />
@@ -264,9 +260,9 @@
           </p>
         }
 
-        <div class="import-actions">
+        <div class="import-actions c-chip-group">
           @if (locked) {
-            <p class="ib-section__result" role="status" data-testid="batch-result">{{ resultText(entry) }}</p>
+            <p class="import-hint" role="status" data-testid="batch-result">{{ resultText(entry) }}</p>
             <a class="c-btn-ghost" routerLink="/inventory/invoices" data-testid="batch-invoices-link">
               {{ 'invoices' | translatePipe }}
             </a>
@@ -275,7 +271,7 @@
               type="button"
               class="c-btn-primary"
               data-testid="batch-save"
-              [disabled]="entry.state === 'saving'"
+              [attr.aria-busy]="entry.state === 'saving' ? 'true' : null"
               [appDisabledWhy]="section.saveWhy ? (section.saveWhy | translatePipe) : null"
               (click)="saveOne(entry.id)"
             >

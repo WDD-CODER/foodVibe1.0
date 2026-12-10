@@ -197,8 +197,6 @@ export class ProductImportComponent {
   protected readonly invoiceNumber_ = signal('')
   /** Plan 881: starts as the reader saw it; the owner can change it. */
   protected readonly isCreditNote_ = signal(false)
-  /** Plan 891: true while files are dragged over the file area. */
-  protected readonly isDragOver_ = signal(false)
   private nextRowId_ = 1
 
   constructor() {
@@ -312,20 +310,13 @@ export class ProductImportComponent {
     await this.takeFiles_(files)
   }
 
-  /** Plan 891: files dropped on the file area are taken like chosen ones. */
+  /** Plan 891: files dropped on the file area are taken like chosen ones (the page's hint says so). */
   protected onDragOver(event: DragEvent): void {
-    if (!event.dataTransfer?.types.includes('Files')) return
-    event.preventDefault()
-    this.isDragOver_.set(true)
-  }
-
-  protected onDragLeave(): void {
-    this.isDragOver_.set(false)
+    if (event.dataTransfer?.types.includes('Files')) event.preventDefault()
   }
 
   protected async onDrop(event: DragEvent): Promise<void> {
     event.preventDefault()
-    this.isDragOver_.set(false)
     await this.takeFiles_(Array.from(event.dataTransfer?.files ?? []))
   }
 
