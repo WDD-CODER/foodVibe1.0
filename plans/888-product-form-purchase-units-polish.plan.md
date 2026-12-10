@@ -83,6 +83,9 @@ append the path to the scope block above and retry.
 - The C7 override block — family: engine-classes — rung: 2 — why: an appended rule on the existing `.c-field-error` in `src/styles.scss` (append-only hotspot), not a new class; the original rule stays.
 - `PriceBasis` gains the value `single` — family: supplier-picker — rung: 3 — why: the one price rule (plan 805) stays the only place that decides the price; the new value only names the case «one priced supplier».
 - none — no new component, util, pipe or service
+- `.override-box` — family: number-box — rung: 2 — why: a local width hook on the `.c-input-wrapper` of the special price; no look of its own.
+- `.unit-extra-grid` — family: unit-rates — rung: 2 — why: a local hook on the extra-fields grid for the equal box heights (plan requirement 1).
+- `.unit-barcode` — family: unit-rates — rung: 2 — why: a local hook that gives the barcode `.c-input` the same height as the suppliers box.
 
 ## Adopt Check
 - none — why: no package is added.
@@ -173,3 +176,4 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`. Print one lin
 - `pnpm run build` -> exit 0; `pnpm run lint` -> exit 0 (0 errors); `node --test scripts/test/style-888.test.mjs` -> pass 3, fail 0
 - Already failing, outside this plan: style-715 (menu-import.component.html bare inputs), the editor test among the style tests (loading-list.component.scss font-weight). `server/test/menu-design-template.test.js` passes under vitest (25 tests).
 - `e2e/ui/888-1.spec.ts` written, not run.
+- Blocked: kit-checks `reuse-registry-missing-piece` — the rung 3 row `PriceBasis` needs a line under `### supplier-picker` in docs/brain/component-families.md, which is outside the scope. Line to add after "Known copies: none.": `- PriceBasis gains the value single (plan 888): exactly one priced supplier is its price, not an average (src/app/core/engine/supplier-choice.ts).`
