@@ -74,6 +74,11 @@ plans/886-accounts-own-password-live-reconnect.plan.md
 src/app/pages/platform-dashboard/components/platform-business-dialog/platform-business-dialog.component.spec.ts
 shared/auth-error-codes.json
 src/app/core/utils/auth-messages.util.ts
+src/app/pages/restaurant-menu/restaurant-menu.page.spec.ts
+src/app/pages/inventory/components/inventory-product-list/inventory-product-list.component.spec.ts
+src/app/shared/counter/counter.component.spec.ts
+src/app/shared/voice-note/voice-note.component.spec.ts
+src/app/shared/month-fig
 ```
 
 ## Read Scope
