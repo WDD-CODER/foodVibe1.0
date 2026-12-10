@@ -71,6 +71,10 @@ src/app/pages/inventory/components/product-import/invoice-batch/invoice-batch.se
 src/app/pages/inventory/components/product-import/invoice-batch/invoice-batch.component.spec.ts
 src/app/pages/restaurant-menu/restaurant-menu.page.spec.ts
 src/app/pages/inventory/components/inventory-product-list/inventory-product-list.component.spec.ts
+src/app/pages/settings/components/business-settings-tab/business-settings-tab.component.spec.ts
+src/app/shared/counter/counter.component.spec.ts
+src/app/shared/month-figures/month-figures.component.spec.ts
+src/app/shared/voice-note/voice-note.component.spec.ts
 ```
 
 ## Read Scope
