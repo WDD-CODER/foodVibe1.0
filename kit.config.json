@@ -49,6 +49,7 @@
     "mainBranch": "main"
   },
   "orchestrator": {
+    "builderTests": "focused",
     "gateTimeoutMin": 45,
     "prepare": [
       {
@@ -140,6 +141,22 @@
     "domainSummary": "Ingredient Ledger, Triple-Unit conversion, Recursive Compounding, Waste Factor"
   },
   "overrides": [
+    {
+      "path": "scripts/orch-state.mjs",
+      "reason": "TEMPORARY bandage 2026-12-06 (Dandan): more append-only registries (server/db.js, app.js, collections.js, entities/index.ts, money-fields.ts, breadcrumbs) — remove when the kit fix lands"
+    },
+    {
+      "path": "scripts/run-plans.mjs",
+      "reason": "TEMPORARY bandage 2026-12-06 (Dandan): same append-only list; a parked plan no longer skips the plans that only share files with it — remove when the kit fix lands"
+    },
+    {
+      "path": "scripts/lib/run-order.mjs",
+      "reason": "TEMPORARY bandage 2026-12-06 (Dandan): blockedBy blocks only on Depends-on, not on shared files — remove when the kit fix lands"
+    },
+    {
+      "path": "scripts/lib/plan-merge.mjs",
+      "reason": "TEMPORARY bandage 2026-12-06 (Dandan): comma fix after a union merge of the schema/collection registries — remove when the kit fix lands"
+    },
     {
       "path": "docs/brain/component-families.md",
       "reason": "the project's own family registry (plan 450); the kit ships only an empty seed"

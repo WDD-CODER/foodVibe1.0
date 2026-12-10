@@ -2,6 +2,7 @@
 
 Status: draft | active | done
 Depends-on: none | NNN, MMM — the plans that must be merged before this one starts (`scope-check --deps` flags a plan without this line; `take-plan` refuses while one is not merged; `plan-order` computes the run order from it)
+Caused-by: NNN | unknown — only on a plan that fixes a bug, QA finding, failure or regression: the plan whose merge caused it (`scope-check --caused-by`; the run that merged it gets a Checker miss)
 Snapshot: [origin/main SHA the plan was verified against — leave filled in if the author already set it; save-plan only fills this when empty, never overwrites]
 
 ## Problem Statement

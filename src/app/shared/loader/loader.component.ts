@@ -8,6 +8,7 @@ import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
   imports: [CommonModule, TranslatePipe],
   templateUrl: './loader.component.html',
   styleUrl: './loader.component.scss',
+  host: { 'data-list-message': '' },
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class LoaderComponent {

@@ -66,7 +66,6 @@ _shared/debt-baseline.json
 plans/892-stock-count-areas-multiselect-drag-phone-header.plan.md
 src/app/pages/inventory/components/stock-count/stock-area-editor/stock-area-editor.component.spec.ts
 src/app/pages/inventory/components/stock-count/stock-areas-dialog/stock-areas-dialog.component.spec.ts
-docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope

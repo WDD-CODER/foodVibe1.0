@@ -3,7 +3,8 @@
  *
  * A `gh pr merge` runs only when both hold:
  *   1. the Human's own latest chat message says yes — `merge it`, `merge <n>` / `merge #<n>`, just `merge`, or
- *      `/ship … merge` — or any Human message of the session says "merges pre-approved";
+ *      `/ship … merge` — or any Human message of the session says "merges pre-approved"; a `merge it` given before the
+ *      PR existed also counts for it when it names no other branch and no merge ran since (earlierYes);
  *   2. every check on the PR passed (`gh pr checks <pr> --json name,bucket`: each bucket pass or skipping) — or every
  *      failing one is a job GitHub never started for lack of Actions budget and the `local-ci` status passed on the
  *      head commit with this PC's receipt for it (scripts/local-ci.mjs, docs/agent/local-ci.md). A passing `local-ci`
@@ -118,6 +119,51 @@ export function humanYes(texts, pr) {
   return pr != null && new RegExp(`\\bmerge\\s+#?${pr}\\b`, 'i').test(last)
 }
 
+const BRANCH_WORD = /\b(?:orch|feat|fix|chore|park|release)\/[\w./-]+/gi
+
+/**
+ * A `merge it` the Human gave BEFORE the pull request existed (D16): an earlier Human message of this session that says
+ * yes (the same words as humanYes), was sent before the PR was created (`createdAt`), names no branch other than the PR's
+ * head `head`, and has not been used since — no `gh pr merge` command ran after it. Entries without a timestamp cannot
+ * be placed in time and never count. Returns the message text or null.
+ */
+export function earlierYes(transcriptText, { head, createdAt }) {
+  const created = Date.parse(createdAt ?? '')
+  if (!head || !Number.isFinite(created) || typeof transcriptText !== 'string') return null
+  const humans = []
+  const merges = []
+  for (const line of transcriptText.split(/\r?\n/)) {
+    if (!line.trim()) continue
+    let e
+    try {
+      e = JSON.parse(line)
+    } catch {
+      continue
+    }
+    const at = Date.parse(e.timestamp ?? '')
+    if (e.type === 'assistant' && Array.isArray(e.message?.content)) {
+      for (const b of e.message.content) if (b?.type === 'tool_use' && /\bgh(\.exe)?\s+pr\s+merge\b/.test(String(b.input?.command ?? ''))) merges.push(at)
+      continue
+    }
+    if (e.type !== 'user' || e.isMeta || e.origin?.kind !== 'human') continue
+    const c = e.message?.content
+    if (Array.isArray(c) && c.some((b) => b && b.type === 'tool_result')) continue
+    humans.push({ text: textOf(c), at })
+  }
+  humans.pop() // the latest message is judged by humanYes
+  for (const m of humans.reverse()) {
+    if (!Number.isFinite(m.at) || m.at >= created) continue
+    const t = clean(m.text)
+    const named = t.match(BRANCH_WORD) ?? []
+    const namesHead = named.some((b) => b.replace(/[.,;:!?)]+$/, '').toLowerCase() === head.toLowerCase())
+    if (/\b(don'?t|do not|never|not|no)\s+merge\b/i.test(t) || !(/\bmerge\s+it\b/i.test(t) || /^\s*merge\s*[.!]?\s*$/i.test(t) || (namesHead && /\bmerge\b/i.test(t)))) continue
+    if (named.some((b) => b.replace(/[.,;:!?)]+$/, '').toLowerCase() !== head.toLowerCase())) continue
+    if (merges.some((x) => !Number.isFinite(x) || x > m.at)) continue
+    return m.text
+  }
+  return null
+}
+
 /** gh pr checks rows → { ok: true, count } | { ok: false, name, bucket } | { ok: null } (no checks). */
 export function checksVerdict(rows) {
   if (!Array.isArray(rows) || rows.length === 0) return { ok: null }
@@ -158,7 +204,16 @@ export function decide({ input, transcriptText, gh, root = KIT_ROOT }) {
       pr = v.status === 0 && /^\d+$/.test(String(v.stdout).trim()) ? Number(String(v.stdout).trim()) : null
       if (pr == null) return ask('cannot find the pull request number')
     }
-    if (!humanYes(texts, pr)) return { decision: 'deny', reason: `MERGE_GUARD: no merge yes from the Human in this session for PR ${pr} — the Human replies \`merge it\` (or \`merge ${pr}\`) first` }
+    let early = false
+    if (!humanYes(texts, pr)) {
+      // A yes given before this PR existed (the run's PR is made after the Human's `merge it`) still counts for it.
+      const pv = gh(['pr', 'view', String(pr), ...repoArgs, '--json', 'headRefName,createdAt'])
+      try {
+        const o = JSON.parse(String(pv.stdout || ''))
+        early = pv.status === 0 && earlierYes(transcriptText, { head: o.headRefName, createdAt: o.createdAt }) !== null
+      } catch { /* unreadable: no early yes */ }
+    }
+    if (!early && !humanYes(texts, pr)) return { decision: 'deny', reason: `MERGE_GUARD: no merge yes from the Human in this session for PR ${pr} — the Human replies \`merge it\` (or \`merge ${pr}\`) first` }
     const c = gh(['pr', 'checks', String(pr), ...repoArgs, '--json', 'name,bucket'])
     let parsed
     try {

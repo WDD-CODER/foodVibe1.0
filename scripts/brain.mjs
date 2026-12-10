@@ -8,7 +8,9 @@
  *   node scripts/brain.mjs send     --grades --run <name>        the run's rows of docs/brain/decision-grades.jsonl
  *   node scripts/brain.mjs send     --toil --run <name>          .claude/sessions/toil-<run>.json (the Planner's by-hand lines)
  *   node scripts/brain.mjs send     --lesson-file <file>         one lesson { role, title, text, why } for the kit (lessonsIn)
- *   node scripts/brain.mjs backfill [--dry-run]                  every past status.json of this project, once (idempotent)
+ *   node scripts/brain.mjs send     --ship <record.json>         a solo /ship's record (ship-prep.mjs --record solo)
+ *   node scripts/brain.mjs backfill [--root <project>] [--dry-run]  every past run of the project once, its calls.csv
+ *                                                                costs included (planStages); idempotent by _id
  *   node scripts/brain.mjs setup    [--dry-run]                  installs the driver into <home>/.kit-brain (no project folder is touched)
  *   node scripts/brain.mjs check                                 connects with KIT_BRAIN_URI: insert allowed, read denied
  *   node scripts/brain.mjs queue                                 lists the documents still waiting to be sent
@@ -24,7 +26,8 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, wri
 import { dirname, join, resolve } from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
-import { COLLECTIONS, SCHEMA, digestRun, gradeDocs, toilDocs, lessonDoc, machineId, projectInfo, tokensForRun, brainHome, loadDriver } from './lib/brain-doc.mjs'
+import { COLLECTIONS, SCHEMA, digestRun, gradeDocs, toilDocs, lessonDoc, planStageDocs, soloDoc, machineId, projectInfo, tokensForRun, brainHome, loadDriver } from './lib/brain-doc.mjs'
+import { measureRun } from './lib/run-measure.mjs'
 
 const DB_NAME = 'kitbrain'
 const BOOLEAN = new Set(['dry-run', 'grades', 'toil'])
@@ -84,9 +87,14 @@ export function runItems(root, run, { finalGate = null } = {}) {
   const status = file ? readJson(file) : null
   if (!status || typeof status !== 'object' || !status.plans) return null
   const t = status.startedAt && status.finishedAt ? tokensForRun({ root, startedAt: status.startedAt, finishedAt: status.finishedAt, home: process.env.KIT_BRAIN_TRANSCRIPTS_HOME || undefined }) : { tokens: null, note: 'tokens: the run has not finished' }
-  const { docs } = digestRun(status, { root, run, finalGate, tokens: t.tokens, tokensNote: t.note })
+  const { ctx, docs } = digestRun(status, { root, run, finalGate, tokens: t.tokens, tokensNote: t.note })
+  // The per-plan stage costs of calls.csv beside status.json (lib/run-measure.mjs): sent with the run's other facts.
+  docs.planStages = planStageDocs(measureRun(dirname(file), { root }), ctx)
   return COLLECTIONS.flatMap((c) => (docs[c] ?? []).map((doc) => ({ collection: c, doc })))
 }
+
+/** The plan rows (planStages of kind plan) among the items. */
+const planRows = (items) => items.filter((i) => i.collection === 'planStages' && i.doc.kind === 'plan').length
 
 const gradeItems = (root, run) => gradeDocs(readJsonl(join(root, 'docs', 'brain', 'decision-grades.jsonl')), { root, run }).map((doc) => ({ collection: 'grades', doc }))
 
@@ -106,6 +114,9 @@ export function queued(home) {
 // A write error that names which documents failed (so the others can be told apart), or a duplicate key.
 const isWriteError = (e) => e?.code === 11000 || Array.isArray(e?.writeErrors) || e?.name === 'MongoBulkWriteError' || e?.name === 'MongoServerError'
 const isDuplicate = (e) => e?.code === 11000 || /E11000/.test(String(e?.message ?? ''))
+// A role without INSERT on a collection (code 13): every document of it fails the same way, so it is not retried one by one.
+const isDenied = (e) => e?.code === 13 || e?.codeName === 'Unauthorized' || /not allowed to do action \[insert\]/.test(String(e?.message ?? ''))
+const deniedReason = (list) => `the writer may not insert into ${list.join(', ')} — add INSERT on ${list.length > 1 ? 'them' : 'it'} to the brainInsert role: docs/agent/kit-brain.md, Setup step 2`
 
 /**
  * Writes the items to the queue first (so a crash loses nothing), then tries to send the whole queue, oldest first.
@@ -126,6 +137,7 @@ export async function deliver(items, { home, driverPath, uri, timeoutMs }) {
     return result
   }
   const done = new Set()
+  const denied = []
   const markSent = (name) => {
     if (done.has(name)) return
     done.add(name)
@@ -154,6 +166,7 @@ export async function deliver(items, { home, driverPath, uri, timeoutMs }) {
           await coll.insertMany(list.map((x) => x.doc), { ordered: false })
           for (const x of list) markSent(x.name)
         } catch (e) {
+          if (isDenied(e)) { denied.push(collection); continue }
           if (!isWriteError(e)) throw e
           // Some documents may be there already (E11000 = sent before): tell them apart one by one.
           for (const x of list) {
@@ -179,6 +192,8 @@ export async function deliver(items, { home, driverPath, uri, timeoutMs }) {
   } finally {
     clearTimeout(timer)
   }
+  // A refused collection is the cause to name first: the Human can fix it, a time-out or a generic line hides it.
+  if (denied.length) result.reason = result.reason && !/not allowed to do action/.test(result.reason) ? `${deniedReason(denied)}; ${result.reason}` : deniedReason(denied)
   if (result.queued > 0) result.reason ??= 'not all documents were accepted'
   return result
 }
@@ -222,8 +237,12 @@ async function main(argv) {
       const lesson = readJson(resolve(flags['lesson-file']))
       if (!lesson || typeof lesson.text !== 'string' || typeof lesson.title !== 'string') return bad('--lesson-file must be a JSON file with { role, title, text, why }')
       items = [{ collection: 'lessonsIn', doc: lessonDoc(lesson, { root }) }]
+    } else if (typeof flags.ship === 'string') {
+      const record = readJson(resolve(flags.ship))
+      if (!record || record.kind !== 'solo') return bad('--ship must be a JSON file with a solo record (ship-prep.mjs --record solo)')
+      items = [{ collection: 'solo', doc: soloDoc(record, { root }) }]
     } else {
-      if (!run) return bad('send needs --run <name> (or --lesson-file <file>)')
+      if (!run) return bad('send needs --run <name> (or --lesson-file <file>, --ship <file>)')
       if (flags.grades) items = gradeItems(root, run)
       else if (flags.toil) {
         const lines = readJson(join(root, '.claude', 'sessions', `toil-${run}.json`))
@@ -240,10 +259,11 @@ async function main(argv) {
 
   if (cmd === 'backfill') {
     const runs = pastRuns(root)
-    if (flags['dry-run']) return finish([`BRAIN: backfill dry run — ${runs.length} run(s)`, ...runs.map((r) => `  ${r}`)].join('\n'), 0)
     const items = runs.flatMap((r) => runItems(root, r) ?? [])
+    const head = `BACKFILL: ${runs.length} runs, ${planRows(items)} plan rows`
+    if (flags['dry-run']) return finish([head, ...runs.map((r) => `  ${r}`), 'BRAIN: backfill dry run — nothing sent'].join('\n'), 0)
     items.push(...gradeItems(root, null))
-    return finish(line(await deliver(items, { home, driverPath, uri, timeoutMs })), 0)
+    return finish(`${head}\n${line(await deliver(items, { home, driverPath, uri, timeoutMs }))}`, 0)
   }
 
   if (cmd === 'queue') {

@@ -60,7 +60,6 @@ e2e/ui/888-1.spec.ts
 docs/brain/remarks/**
 .claude/todo.md
 plans/888-product-form-purchase-units-polish.plan.md
-docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope

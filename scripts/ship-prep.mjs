@@ -381,6 +381,28 @@ export function shipScore({ cwd = repoRoot, base, now = Date.now(), gateSeconds 
   return { line, planPath: planFileForBranch(cwd, branch) }
 }
 
+/**
+ * A solo /ship's record for the kit brain (`--record solo`): wall minutes from the first branch commit, gate
+ * seconds, review minutes, tokens only when a transcript was read (else null — never 0), the kit version. Pure but git.
+ */
+export function soloRecord({ cwd = repoRoot, base, now = Date.now(), gateSeconds = null, reviewMin = null, transcript = null, branch, lane = 'regular', kitVersion = null } = {}) {
+  const first = firstBranchCommitSeconds(cwd, base)
+  const tokens = transcriptTokens(transcript)
+  const review = Number(reviewMin)
+  let version = kitVersion
+  if (!version) {
+    try { version = String(JSON.parse(readFileSync(join(cwd, '.kit', 'install.json'), 'utf8')).kit?.version ?? 'unknown') } catch { version = 'unknown' }
+  }
+  return {
+    kind: 'solo', lane: String(lane).toLowerCase() === 'fast' ? 'fast' : 'regular', plan: /^(?:feat|fix|chore)\/(\d+)-/.exec(branch || '')?.[1] ?? null, branch: branch || null,
+    wallMinutes: first === null ? null : Math.max(0, Math.round((now / 1000 - first) / 60)),
+    gateSeconds: Number.isFinite(gateSeconds) ? gateSeconds : null,
+    reviewMinutes: reviewMin !== null && reviewMin !== '' && reviewMin !== true && Number.isFinite(review) ? review : null,
+    tokens: typeof tokens === 'number' ? tokens : null,
+    kitVersion: version,
+  }
+}
+
 function classify({ write = true } = {}) {
   const branch = currentBranch()
   const head = currentHead()
@@ -546,6 +568,33 @@ if (!isMain) {
   try { rec = await recordShipGatePasses({ gate, extra: [...(getManifestFiles(branchNow) ?? [])] }) } catch { /* no record: local CI runs them */ }
   if (rec) console.log(`GATE_TREE: ${rec.passed.length} passing command(s) recorded for tree ${rec.tree.slice(0, 12)} (local CI reuses them on that exact tree)`)
   process.exitCode = gate.exit
+} else if (args.record === 'solo') {
+  // The solo record goes to the kit brain like a run's facts (brain.mjs send --ship): queued when offline, never a stop.
+  let gateSeconds = null
+  try { gateSeconds = Number(readFileSync(GATE_SECONDS_PATH, 'utf8')) } catch { /* not measured */ }
+  const record = soloRecord({
+    base: typeof args.base === 'string' ? args.base : 'origin/main',
+    gateSeconds: Number.isFinite(gateSeconds) ? gateSeconds : null,
+    reviewMin: typeof args['review-min'] === 'string' ? args['review-min'] : null,
+    transcript: typeof args.transcript === 'string' ? args.transcript : null,
+    branch: currentBranch(),
+    lane: typeof args.lane === 'string' ? args.lane : 'regular',
+  })
+  console.log(`SOLO: ${JSON.stringify(record)}`)
+  const file = join(repoRoot, '.claude', 'sessions', 'solo-record.json')
+  let sent = 'BRAIN: not sent (scripts/brain.mjs is not installed)'
+  try {
+    mkdirSync(dirname(file), { recursive: true })
+    writeFileSync(file, JSON.stringify(record))
+    const brainScript = join(repoRoot, 'scripts', 'brain.mjs')
+    if (existsSync(brainScript)) {
+      const r = spawnSync(process.execPath, [brainScript, 'send', '--ship', file], { cwd: repoRoot, encoding: 'utf8', timeout: 20000, windowsHide: true })
+      sent = (r.stdout ?? '').split(/\r?\n/).find((l) => l.startsWith('BRAIN:')) ?? `BRAIN: no answer (exit ${r.status})`
+    }
+  } catch (e) {
+    sent = `BRAIN: not sent (${String(e.message).split('\n')[0]})`
+  }
+  console.log(sent)
 } else if (scoreMode) {
   let gateSeconds = null
   try { gateSeconds = Number(readFileSync(GATE_SECONDS_PATH, 'utf8')) } catch { /* not measured */ }

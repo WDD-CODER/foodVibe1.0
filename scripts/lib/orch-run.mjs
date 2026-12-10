@@ -4,6 +4,7 @@
  * values in, so every rule here is tested on its own.
  */
 import { parseArchImpact } from './invariants.mjs'
+import { parseCallRows } from './run-measure.mjs'
 
 /** A run name: lower-case letters, digits and dashes, 1-40 characters, starting with a letter or digit. */
 export const RUN_NAME_RE = /^[a-z0-9][a-z0-9-]{0,39}$/
@@ -529,25 +530,8 @@ export function failingLines(tail, { max = 5, last = 3 } = {}) {
   return picked.length ? picked : lines.slice(-last)
 }
 
-/** calls.csv text → rows { plan, stage, model, seconds, exit } (a quoted cell may hold commas). */
-export function parseCalls(text) {
-  const rows = []
-  const lines = String(text ?? '').replace(/\r\n/g, '\n').split('\n').slice(1).filter(Boolean)
-  for (const line of lines) {
-    const cells = []
-    let cur = ''
-    let q = false
-    for (let i = 0; i < line.length; i++) {
-      const ch = line[i]
-      if (q) { if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++ } else if (ch === '"') q = false; else cur += ch }
-      else if (ch === '"') q = true
-      else if (ch === ',') { cells.push(cur); cur = '' } else cur += ch
-    }
-    cells.push(cur)
-    rows.push({ plan: cells[0], stage: cells[1] ?? '', model: cells[2] ?? '', seconds: Number(cells[3]) || 0, exit: cells[6] ?? '' })
-  }
-  return rows
-}
+/** calls.csv text → rows { plan, stage, model, seconds, input, output, exit } (a quoted cell may hold commas): lib/run-measure.mjs. */
+export const parseCalls = parseCallRows
 const END_STATES = new Set(['merged', 'skipped', 'left-run', 'done'])
 const minutesBetween = (a, b) => Math.max(0, (Date.parse(b) - Date.parse(a)) / 60000)
 const median = (xs) => { const s = [...xs].sort((a, b) => a - b); return s.length ? (s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2) : null }
@@ -759,13 +743,11 @@ const PARK_LABELS = [[/^same reason twice/, 'same reason twice'], [/^agent-call 
 export const parkLabel = (reason) => PARK_LABELS.find(([re]) => re.test(String(reason ?? '').trim()))?.[1] ?? null
 
 /**
- * The lesson lines a run's status.json gives, one per fact: [{ role, text, has? }]. `role` is a lesson role
- * (docs/brain/agent-lessons/<role>.md); `has` (a RegExp) is the dedupe key when the text carries counts. Facts:
- * fix-round causes, escalations and parked plans (builder); candidates the verifier refuted and misses the final gate or
- * a UI card found after clean checkers (every finder that ran on the plan); low-confidence keeps that later mattered and
- * refuted problems that came back (verify); plans parked on the environment after readiness called them ready
- * (readiness); gate timeouts and re-run env-fails (gate); cards that failed after they had passed (ui); questions
- * readiness had to ask and cards that drifted from the app (planner).
+ * The facts of a run's status.json, one per fact: [{ role, text, has? }] — fix-round causes, escalations and parked plans
+ * (builder), candidates the verifier refuted and misses after clean checkers (the finders), verify, readiness, gate, ui and
+ * planner facts. No lesson line is written from them: a single event is a fact for the run-log row and the brain; a lesson
+ * is proposed only from counts across runs (lib/lesson-rules.mjs). `has` (a RegExp) is the dedupe key when the text
+ * carries counts.
  */
 export function lessonFacts(status) {
   const out = []
@@ -812,21 +794,37 @@ export function lessonFacts(status) {
   return out
 }
 
+/**
+ * Gives every self-decided entry an id `S<n>` in place (entries that have one keep it; the others are numbered on
+ * from the highest, in order), so the exception list can name it and the Human can grade it. Returns the list.
+ */
+export function numberSelfDecided(list) {
+  if (!Array.isArray(list)) return []
+  let next = Math.max(0, ...list.map((d) => Number(/^S(\d+)$/.exec(String(d?.id ?? ''))?.[1] ?? 0))) + 1
+  for (const d of list) if (d && typeof d === 'object' && !/^S\d+$/.test(String(d.id ?? ''))) d.id = `S${next++}`
+  return list
+}
+
 // ---- the run log (docs/brain/run-log.md) -----------------------------------------------------------------------------------
-export const RUN_LOG_COLUMNS = ['Date', 'Run', 'Plans', 'Merged', 'Parked', 'Parked reasons', 'Fix rounds', 'Escalations', 'Gate fails', 'Final gate', '✗', 'Checker misses', '✗ per plan']
+export const RUN_LOG_COLUMNS = ['Date', 'Run', 'Plans', 'Merged', 'Parked', 'Parked reasons', 'Fix rounds', 'Escalations', 'Gate fails', 'Final gate', '✗', 'Checker misses', '✗ per plan', 'Merged plans', 'Caused by']
 export const RUN_LOG_KEEP = 20
-const ROW_KEYS = ['date', 'run', 'plans', 'merged', 'parked', 'reasons', 'fixRounds', 'escalations', 'gateFails', 'finalGate', 'x', 'misses', 'perPlan']
+const ROW_KEYS = ['date', 'run', 'plans', 'merged', 'parked', 'reasons', 'fixRounds', 'escalations', 'gateFails', 'finalGate', 'x', 'misses', 'perPlan', 'mergedPlans', 'causedBy']
+// The last two columns came later: a row written before them has the first 13 and reads them as `-`.
+const OLD_ROW_KEYS = 13
 export const RUN_LOG_INTRO = [
   '# Run log', '',
-  'One row per orchestrator run, written by `node scripts/orch-state.mjs finish` from the run\'s `status.json` — never by hand. The `✗` columns of a run are filled by the next `finish`, from `decision-log.md`; the newest run\'s stay `-` until then. The table keeps the 20 newest rows; older ones are rolled into one `Earlier (N runs): …` line above it.',
+  'One row per orchestrator run, written by `node scripts/orch-state.mjs finish` from the run\'s `status.json` — never by hand. The `✗` columns of a run are filled by the next `finish`, from `decision-log.md` and from the `Caused-by:` lines of later merged fix plans (`Caused by`: one Checker miss for the run whose `Merged plans` holds the cause); the newest run\'s stay `-` until then. The table keeps the 20 newest rows; older ones are rolled into one `Earlier (N runs): …` line above it.',
 ]
 
 const planList = (s) => String(s ?? '').split(',').map((x) => x.trim()).filter((x) => /^\d+$/.test(x)).map(Number)
 const num = (s) => (/^-?\d+(\.\d+)?$/.test(String(s).trim()) ? Number(s) : null)
 const rate = (n, d) => (d > 0 ? Number((n / d).toFixed(2)) : null)
 
-/** One run-log row from status.json: counts only, the `✗` columns are `-` until a later `finish` fills them. */
-export function runLogRow({ status, merged = [], finalGate = 'none', date }) {
+/**
+ * One run-log row from status.json: counts only, the `✗` columns are `-` until a later `finish` fills them. `causes` are
+ * the plan numbers the run's merged fix plans name in `Caused-by:` (scripts/lib/caused-by.mjs).
+ */
+export function runLogRow({ status, merged = [], finalGate = 'none', date, causes = [] }) {
   const plans = Object.values(status?.plans ?? {})
   const mergedSet = new Set(merged.map((m) => String(m.nnn)))
   const parked = plans.filter((p) => !mergedSet.has(String(p.nnn)) && ['parked', 'left-run'].includes(p.state))
@@ -837,6 +835,7 @@ export function runLogRow({ status, merged = [], finalGate = 'none', date }) {
     fixRounds: String(sum((p) => p.round ?? 0)), escalations: String(sum((p) => (p.escalations ?? []).length)),
     gateFails: String(sum((p) => (p.roundCauses ?? []).filter((c) => /^round \d+:\s*gate/.test(c)).length)),
     finalGate: ((g) => (g === 'ok' || g === 'failed' ? g : '-'))(status?.finalGate ? (status.finalGate.ok ? 'ok' : 'failed') : finalGate), x: '-', misses: '-', perPlan: '-',
+    mergedPlans: [...mergedSet].sort().join(',') || '-', causedBy: [...new Set(causes.map(String).filter((c) => /^\d+$/.test(c)))].join(',') || '-',
   }
 }
 
@@ -853,8 +852,8 @@ export function parseRunLog(text) {
   const earliers = above.filter((l) => /^Earlier \(\d+ runs?\):/.test(l))
   const runsIn = (l) => Number(/^Earlier \((\d+)/.exec(l)[1])
   const earlier = earliers.reduce((best, l) => (best === null || runsIn(l) > runsIn(best) ? l : best), null)
-  const all = (head < 0 ? [] : lines.slice(head + 2)).filter((l) => /^\|/.test(l)).map((l) => l.split('|').slice(1, -1).map((c) => c.trim())).filter((c) => c.length >= ROW_KEYS.length)
-    .map((c) => Object.fromEntries(ROW_KEYS.map((k, i) => [k, c[i]])))
+  const all = (head < 0 ? [] : lines.slice(head + 2)).filter((l) => /^\|/.test(l)).map((l) => l.split('|').slice(1, -1).map((c) => c.trim())).filter((c) => c.length >= OLD_ROW_KEYS)
+    .map((c) => Object.fromEntries(ROW_KEYS.map((k, i) => [k, c[i] ?? '-'])))
   const filled = (r) => ROW_KEYS.filter((k) => r[k] && r[k] !== '-').length
   const rows = []
   const at = new Map()
@@ -897,20 +896,25 @@ export function parseDecisionRows(text) {
 /**
  * Fills the `✗`, `Checker misses` and `✗ per plan` columns of every row except `keep` (the run just logged) from the
  * decision log: a log row belongs to the latest run row, dated no later than the log row, whose plan list holds its plan.
+ * A row's `Caused by` plans count too, each as a ✗ that is a Checker miss of the latest earlier-or-same-day run whose
+ * `Merged plans` (an old row: its `Plans`) holds the cause.
  */
 export function fillGrades(rows, decisionRows, { keep = null } = {}) {
+  const causeRows = rows.flatMap((r) => planList(r.causedBy).map((n) => ({ date: r.date, plan: String(n), miss: 'yes', from: r.run, merged: true })))
+  const all = [...decisionRows, ...causeRows]
   const owner = new Map()
-  for (const d of decisionRows) {
+  for (const d of all) {
     const n = Number(String(d.plan).replace(/\D/g, ''))
+    const holds = (r) => planList(d.merged && r.mergedPlans && r.mergedPlans !== '-' ? r.mergedPlans : r.plans).includes(n)
     let best = -1
     rows.forEach((r, i) => {
-      if (r.run !== keep && planList(r.plans).includes(n) && String(r.date) <= String(d.date) && (best < 0 || String(r.date) >= String(rows[best].date))) best = i
+      if (r.run !== keep && r.run !== d.from && holds(r) && String(r.date) <= String(d.date) && (best < 0 || String(r.date) >= String(rows[best].date))) best = i
     })
     if (best >= 0) owner.set(d, best)
   }
   return rows.map((r, i) => {
     if (r.run === keep) return r
-    const mine = decisionRows.filter((d) => owner.get(d) === i)
+    const mine = all.filter((d) => owner.get(d) === i)
     const n = planList(r.plans).length
     return { ...r, x: String(mine.length), misses: String(mine.filter((d) => d.miss === 'yes').length), perPlan: n ? String(rate(mine.length, n)) : '-' }
   })

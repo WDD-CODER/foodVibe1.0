@@ -73,6 +73,7 @@ import { resolve, dirname, join, relative } from 'path'
 import { fileURLToPath } from 'url'
 import { createRequire } from 'module'
 import { findOpenPlan } from './lib/plan-paths.mjs'
+import { causedBy } from './lib/caused-by.mjs'
 import { extractScopeGlobs, testFilesOutOfScope } from './lib/plan-scope.mjs'
 import { scopeTestsLint } from './lib/scope-tests-lint.mjs'
 import { planNumber, planTitle, mergeSubjectRe } from './lib/plan-deps.mjs'
@@ -81,9 +82,12 @@ import { copyQaLogin } from './lib/readiness-asks.mjs'
 import { listSlots } from './lib/slot.mjs'
 import { ensureDeps, idleSlot, claimSlot, releaseSlot, releaseRunSlots, retryGit, isWorktree, branchHolder, samePath, removeFolder, dropScopeCommitsOnRef, repairWorktree, withStartFailure } from './lib/orch-folders.mjs'
 import { removeMergedBuilder } from './worktree-clean.mjs'
-import { agreementStats, addLesson, lessonParts, ruleLines, LESSON_ROLES } from './decision-log.mjs'
-import { failingLines, planWithoutNotes, triageForce, triageView, decisionsInView, mergePlanFile, decisionType, runNameProblem, PLAN_STATES, planBranch, planBranchProblem, startTier, humanItems, freeGb, formatReport, addedCodeFiles, uiCardProblem, watchLine, planLines, logQueryArgs, lessonFacts, runLogRow, updateRunLog, parseRunLog, parseDecisionRows, trendOf, contextBudget, INJECTED_ROLES, askCard, ASK_ID_RE, scorecard } from './lib/orch-run.mjs'
+import { agreementStats, stripLegacy, lessonParts, ruleLines, LESSON_ROLES } from './decision-log.mjs'
+import { isLegacy } from './lib/lesson-rules.mjs'
+import { failingLines, planWithoutNotes, triageForce, triageView, decisionsInView, mergePlanFile, decisionType, runNameProblem, PLAN_STATES, planBranch, planBranchProblem, startTier, humanItems, freeGb, formatReport, addedCodeFiles, uiCardProblem, watchLine, planLines, logQueryArgs, runLogRow, updateRunLog, parseRunLog, parseDecisionRows, trendOf, contextBudget, INJECTED_ROLES, askCard, ASK_ID_RE, scorecard, numberSelfDecided } from './lib/orch-run.mjs'
 import { selfDecidedSection } from './lib/ask-advisor.mjs'
+import { measureRun, measureLines } from './lib/run-measure.mjs'
+import { isAppendOnlyFile, resolveAppendOnly } from './lib/plan-merge.mjs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const MAIN = 'main'
@@ -95,6 +99,14 @@ const PM = 'pnpm' === 'pnpm' ? 'pnpm' : 'npm'
 // otherwise they get folders of their own (one per plan in flight, so at most orchestrator.concurrency at once).
 const USE_SLOTS = false !== false
 const SERVER_ROOT = 'server/'
+// The files every plan only appends to (the same list as run-plans.mjs): the hotspots and the registries.
+const APPEND_ONLY = [
+  'public/assets/data/dictionary.json',
+  'src/styles.scss', 'src/app/app.routes.ts'
+].concat("docs/brain/component-families.md" || 'docs/brain/component-families.md', "docs/brain/inventory.md" || 'docs/brain/inventory.md').filter(Boolean)
+  // FoodVibe bandage (2026-12-06, until the kit fix): the server and schema registries every new collection appends to,
+  // and the folder maps. Plan 848 parked on server/db.js + shared/schemas/entities/index.ts (both sides only added lines).
+  .concat('server/db.js', 'server/app.js', 'server/constants/collections.js', 'shared/schemas/entities/index.ts', 'shared/schemas/money-fields.ts', '**/breadcrumbs.md')
 // Minutes without a status.json update after which `watch` prints STUCK (orchestrator.staleMin).
 const STALE_MIN = 10
 // The project's log query (commands.logQuery, optional): `finish` runs it once from the main folder for the report's
@@ -642,13 +654,18 @@ const readIf = (file) => {
 const learnBase = (run) => (run && existsSync(mergeFolder(run)) ? mergeFolder(run) : root)
 const LESSONS_REL = (role) => `docs/brain/agent-lessons/${role}.md`
 const RUN_LOG_REL = 'docs/brain/run-log.md'
+/** B9: a file a finished run's `finish` writes in the merge folder (the report, its status, the lessons, the run log). */
+const isReportFile = (f) => /^docs\/orchestrator\/runs\//.test(f) || f === RUN_LOG_REL || /^docs\/brain\/agent-lessons\//.test(f) || f === 'docs/brain/agent-rules.md'
 
-/** The lesson lines of every role: the files under `base`, a path in `files` (not written yet) taking precedence. */
+/**
+ * The lesson lines of every role: the files under `base`, a path in `files` (not written yet) taking precedence. A legacy
+ * single-event line (`- <date> <run>: …`) is never read; `finish` strips it from the file.
+ */
 function lessonsIn(base, files = new Map()) {
   const out = {}
   for (const role of LESSON_ROLES) {
     const text = files.get(LESSONS_REL(role)) ?? readIf(join(base, LESSONS_REL(role)))
-    out[role] = text ? lessonParts(text).body.map((l) => l.replace(/^-\s+/, '')) : []
+    out[role] = text ? lessonParts(text).body.filter((l) => !isLegacy(l)).map((l) => l.replace(/^-\s+/, '')) : []
   }
   return out
 }
@@ -706,30 +723,42 @@ const rulesIn = (base) => {
 const recentRunsOf = (rows) => rows.slice(-3).map((r) => `${r.date} ${r.run}: ${String(r.plans).split(',').filter(Boolean).length} plans, ${r.merged} merged, ${r.parked} parked (${r.reasons}), fix rounds ${r.fixRounds}, escalations ${r.escalations}, gate fails ${r.gateFails}, final gate ${r.finalGate}`)
 
 /**
- * The lesson lines (and, with `runLog`, the run-log row) a run adds, computed in memory: { files: Map(path -> text),
- * added, dropped, budget, trend }. Nothing is written here; the caller writes `files` under `base`.
+ * What a run changes in the learning files, computed in memory: { files: Map(path -> text), added, removed, budget, trend }.
+ * A run writes no lesson line (one fix round, park or escalation is a fact for the run-log row and the brain, not a
+ * lesson; lessons are proposed from counts). It strips the legacy single-event lines once, and with `runLog` adds the
+ * run-log row. Nothing is written here; the caller writes `files` under `base`.
  */
 function learnRun(run, status, base, { merged = [], finalGate = 'none', finishedAt = null, runLog = false } = {}) {
   const files = new Map()
   const date = String(finishedAt ?? nowIso()).slice(0, 10)
   const added = []
-  const dropped = []
-  for (const f of lessonFacts(status)) {
-    const rel = LESSONS_REL(f.role)
-    const r = addLesson(files.get(rel) ?? readIf(join(base, rel)) ?? '', f.role, { date, run, text: f.text, dedupe: f.has ?? null })
-    if (!r.added) continue
+  let removed = 0
+  for (const role of LESSON_ROLES) {
+    const rel = LESSONS_REL(role)
+    const text = readIf(join(base, rel))
+    if (!text) continue
+    const r = stripLegacy(text)
+    if (!r.removed) continue
     files.set(rel, r.text)
-    added.push({ role: f.role, text: f.text })
-    dropped.push(...r.dropped.map((line) => ({ role: f.role, line })))
+    removed += r.removed
   }
   let rows = parseRunLog(readIf(join(base, RUN_LOG_REL)) ?? '').rows
   if (runLog) {
-    const text = updateRunLog(readIf(join(base, RUN_LOG_REL)) ?? '', runLogRow({ status, merged, finalGate, date }), parseDecisionRows(readIf(join(base, 'docs', 'brain', 'decision-log.md'))))
+    // A merged fix plan's `Caused-by:` plans: the run that merged one of them gets a Checker miss (fillGrades).
+    const causes = merged.flatMap((m) => {
+      try {
+        const rel = findOpenPlan(base, String(m.nnn))
+        return rel ? causedBy(readIf(join(base, rel)) ?? '').plans : []
+      } catch {
+        return []
+      }
+    })
+    const text = updateRunLog(readIf(join(base, RUN_LOG_REL)) ?? '', runLogRow({ status, merged, finalGate, date, causes }), parseDecisionRows(readIf(join(base, 'docs', 'brain', 'decision-log.md'))))
     files.set(RUN_LOG_REL, text)
     rows = parseRunLog(text).rows
   }
   const budget = contextBudget({ lessons: lessonsIn(base, files), rules: rulesIn(base), recent: recentRunsOf(rows) })
-  return { files, added, dropped, budget, trend: trendOf(rows) }
+  return { files, added, removed, budget, trend: trendOf(rows) }
 }
 function writeLearned(base, files) {
   for (const [rel, text] of files) {
@@ -761,12 +790,32 @@ const commands = {
     }
     if (!existsSync(mf)) {
       const w = git(root, 'worktree', 'add', '--quiet', mf, branch)
-      if (w.status !== 0) fail(`git worktree add ${mf} ${branch}: ${w.err}`)
+      if (w.status !== 0) {
+        // B8: the run branch is open in another folder: name it and the exact line that frees the branch.
+        const holder = branchHolder(root, branch)
+        if (holder && !samePath(holder, mf)) fail(`git worktree add ${mf} ${branch}: ${branch} is checked out in ${holder} — free it with: git worktree remove "${holder}" (then launch again)`, { refused: true, heldBy: holder })
+        fail(`git worktree add ${mf} ${branch}: ${w.err}`)
+      }
       lines.push(`merge folder ${mf}`)
     } else {
       const head = git(mf, 'rev-parse', '--abbrev-ref', 'HEAD').out
       if (head !== branch) fail(`the merge folder ${mf} is on ${head || '(no branch)'}, not ${branch}`)
-      const dirty = git(mf, 'status', '--porcelain').out
+      let dirty = git(mf, 'status', '--porcelain').out
+      // B9: only the previous run's report files (the report, its status, the lessons and the run log) are committed and
+      // pushed here and the launch goes on; any other uncommitted file still refuses.
+      if (dirty) {
+        const files = git(mf, 'status', '--porcelain', '--untracked-files=all').out.split('\n').filter(Boolean).map((l) => l.slice(3).replace(/^"|"$/g, ''))
+        if (files.length && files.every(isReportFile)) {
+          const steps = [['add', '--', ...files], ['commit', '--quiet', '-m', `orch(${run}): report files left by the previous run`], ['push', '--quiet', 'origin', branch]]
+          for (const s of steps) {
+            const r = git(mf, ...s)
+            if (r.status !== 0 && s[0] !== 'push') fail(`git ${s[0]} the previous run's report files in ${mf}: ${(r.err || r.out).split('\n').pop()}`)
+            if (r.status !== 0) lines.push(`the previous run's report files are committed in ${mf}; the push of ${branch} failed (${r.err.split('\n').pop()}) and is tried again with the next report`)
+          }
+          lines.push(`committed the previous run's report files in ${mf}: ${files.join(', ')}`)
+          dirty = git(mf, 'status', '--porcelain').out
+        }
+      }
       if (dirty) fail(`the merge folder ${mf} has uncommitted files: ${dirty.split('\n').map((l) => l.slice(3)).join(', ')}`)
       if (refExists(`origin/${branch}`)) {
         const ff = git(mf, 'merge', '--quiet', '--ff-only', `origin/${branch}`)
@@ -1068,9 +1117,25 @@ const commands = {
         // The plan's own file is the one conflict the script resolves: the run branch's text (a later Planner or
         // readiness edit) with the builder's ticks and its new Execution Notes lines put back (mergePlanFile). Any other
         // conflicted path aborts the merge and parks as before, naming every conflicted path.
-        const conflicted = git(wt, 'diff', '--name-only', '--diff-filter=U').out.split('\n').map((l) => l.trim()).filter(Boolean)
+        let conflicted = git(wt, 'diff', '--name-only', '--diff-filter=U').out.split('\n').map((l) => l.trim()).filter(Boolean)
         const rel = planFile.replace(/\\/g, '/')
-        if (conflicted.length === 1 && conflicted[0] === rel) {
+        // The append-only files (hotspots, registries) get both sides' additions, as the merge step does; they never park.
+        const appendOnly = conflicted.filter((f) => f !== rel && isAppendOnlyFile(f, APPEND_ONLY))
+        if (appendOnly.length && appendOnly.length + (conflicted.includes(rel) ? 1 : 0) === conflicted.length) {
+          const bad = appendOnly.filter((f) => !resolveAppendOnly(wt, f, { runStage: 3 }))
+          if (!bad.length) {
+            lines.push(`merged ${base} into ${branch}: ${appendOnly.join(', ')} conflicted — append-only: both sides' additions kept`)
+            conflicted = conflicted.filter((f) => !appendOnly.includes(f))
+            if (!conflicted.length) {
+              const c = git(wt, 'commit', '--quiet', '--no-edit')
+              if (c.status !== 0) {
+                git(wt, 'merge', '--abort')
+                fail(`merging ${base} into ${branch}: resolving ${appendOnly.join(', ')} failed: ${c.err || c.out}`)
+              }
+            }
+          }
+        }
+        if (!conflicted.length) { /* every conflict was an append-only file: resolved and committed above */ } else if (conflicted.length === 1 && conflicted[0] === rel) {
           // the two sides untrimmed (git() trims): 2 = this branch, 3 = the run branch
           const side = (stage) => spawnSync('git', ['show', `:${stage}:${rel}`], { cwd: wt, encoding: 'utf8' })
           const ours = side(2)
@@ -1422,7 +1487,7 @@ const commands = {
       if ((before?.status === 'pass' && status === 'fail') || before?.regressed) card.regressed = true
       p.uiCards = [...(p.uiCards ?? []).filter((c) => c.card !== card.card), card]
     }
-    // Facts the lessons are written from (lessonFacts in lib/orch-run.mjs). `--candidates/--refuted/--refuted-rules/
+    // Facts of the run (lessonFacts in lib/orch-run.mjs; the run-log row and the brain carry them, no lesson line). `--candidates/--refuted/--refuted-rules/
     // --verify-by/--late-low/--reappeared` are the verifier's totals so far for this plan (a later call replaces them);
     // `--miss`, `--round-cause` and `--gate-event` add one line each (the same line twice is kept once); `--asked`
     // ("q1 || q2") and `--ready yes|no` come from the readiness result.
@@ -1555,7 +1620,7 @@ const commands = {
         if (p.status !== 0) fail(`handoff --reset-base: moving origin/${branch} to the base ${base.slice(0, 7)} failed: ${p.err.split('\n').pop()}`)
       }
     }
-    // The escalation is a fact the builder lessons are written from (lessonFacts): its step and the failing check.
+    // The escalation is a fact of the run (lessonFacts, the run-log row): its step and the failing check.
     const st = readStatus(run)
     if (st?.plans?.[nnn]) {
       const e = { step: val('step'), check: val('check').slice(0, 200) }
@@ -1625,6 +1690,8 @@ const commands = {
     const status = needStatus(run)
     status.selfDecided ??= []
     for (const i of items) status.selfDecided.push({ plan: String(i.plan ?? ''), kind: String(i.kind ?? '').slice(0, 40), what: String(i.what).slice(0, 600), why: String(i.why ?? '').slice(0, 400), undo: String(i.undo ?? '').slice(0, 400), at: new Date().toISOString() })
+    // Every entry gets an id S<n> (older entries first, in order), so the Human can grade it; kept across a resume.
+    numberSelfDecided(status.selfDecided)
     writeStatus(run, status)
     emit({ ok: true, count: items.length, selfDecided: status.selfDecided.length })
   },
@@ -1696,8 +1763,8 @@ const commands = {
     if (['ok', 'failed'].includes(fa.result) && applyFinalGate(status, fa.result, fa)) writeStatus(run, status)
     const learned = learnRun(run, status, base, { merged, finalGate: fgWord(status) })
     writeLearned(base, learned.files)
-    emit({ ok: true, base: base.replace(/\\/g, '/'), added: learned.added, dropped: learned.dropped.length, chars: learned.budget.total, line: learned.budget.line },
-      [...learned.added.map((a) => `LESSON ${a.role}: ${a.text}`), ...learned.dropped.map((d) => `DROPPED ${d.role}: ${d.line}`), `lessons: ${learned.added.length} line(s) added`, ...budgetLines(learned.budget)])
+    emit({ ok: true, base: base.replace(/\\/g, '/'), added: learned.added, removed: learned.removed, chars: learned.budget.total, line: learned.budget.line },
+      [`lessons: ${learned.added.length} line(s) added (a lesson is proposed from counts, never from one run)`, ...(learned.removed ? [`lessons: ${learned.removed} legacy line(s) removed`] : []), ...budgetLines(learned.budget)])
   },
 
 
@@ -1833,6 +1900,10 @@ const commands = {
     const s = scoreOf(dir, JSON.parse(readFileSync(p, 'utf8')))
     console.log(`SCORECARD ${run}`)
     for (const l of s.lines) console.log(l)
+    // One row per plan: tokens and seconds per stage from calls.csv (lib/run-measure.mjs), the rows the brain keeps.
+    const rows = measureLines(measureRun(dir, { root: args.from ? resolve(args.from) : root }))
+    if (rows.length) console.log('- Per plan (seconds/tokens per stage):')
+    for (const l of rows) console.log(`  ${l}`)
   },
   finish() {
     const run = runName()
@@ -1928,8 +1999,8 @@ function publishReport(run, status, { merged, slots, message, brain }) {
     const brainLine = brain ? brainSend(['--run', run, `--final-gate=${fgWord(status)}`]) : null
     const parked = Object.values(status.plans).filter((x) => x.state === 'parked' || x.state === 'left-run').map((x) => x.nnn)
     const rel = `docs/orchestrator/runs/${run}`
-    const learningOut = learned ? { lessonsAdded: learned.added.length, lessonsDropped: learned.dropped.length, budget: learned.budget.line, chars: learned.budget.total, trend: learned.trend.line } : { error: learnError }
-    const learningLines = learned ? [`lessons: ${learned.added.length} line(s) added, ${learned.dropped.length} dropped`, ...budgetLines(learned.budget), learned.trend.line] : [`lessons: not written (${learnError})`]
+    const learningOut = learned ? { lessonsAdded: learned.added.length, legacyRemoved: learned.removed, budget: learned.budget.line, chars: learned.budget.total, trend: learned.trend.line } : { error: learnError }
+    const learningLines = learned ? [`lessons: ${learned.added.length} line(s) added, ${learned.removed} legacy line(s) removed`, ...budgetLines(learned.budget), learned.trend.line] : [`lessons: not written (${learnError})`]
     const base = { triage: triageOut, ...(earlier.length ? { earlierDecisions: earlier } : {}), report: `${rel}/report.md`, local: local.replace(/\\/g, '/'), merged: merged.map((m) => m.nnn), parked, phase: status.phase, slots: slots.lines, learning: learningOut, ...(brainLine ? { brain: brainLine } : {}) }
     const notCommitted = (error, extra = {}) => emit({ ok: false, ...base, reportCommitted: false, error: `${error} — the report is in ${local}`, ...extra },
       [...slots.lines, `report: local copy ${local} (not committed to ${branch}: ${error})`, ...learningLines, ...(brainLine ? [brainLine] : [])])

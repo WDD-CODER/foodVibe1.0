@@ -47,6 +47,8 @@ now are ignored by install and sync with a `NOTE orchestrator: <key> removed` li
 | `useSlots` | `false` | Whether a builder takes an idle `wt-N` slot before making its own folder. The scaffold says `false`: builders get folders of their own (one per plan in flight, at most `concurrency`), and the Human's slots stay free |
 | `reviewerMode` | `gate` | What a reviewer STOP does (default `gate`): `advisory` = a run note, the plan still merges; `gate` = one fix round with the findings, then the plan parks (and a review that could not run parks). `advisory` applies only to a plan whose `## Execution Mode` says `Reviewer: advisory` (any other plan is reviewed as `gate`), and never to a diff that touches a sensitive path (ship-prep's check, `security.sensitivePaths` included): that diff is always `gate`. `--reviewer-mode` overrides it for one run, within the same two rules |
 | `reviewerModel` | `sonnet` | The model `.claude/agents/plan-reviewer.md` runs on (`--model`). Never Haiku: install and sync refuse it |
+| `restarter` | `on` | `on` (default) = `scripts/run-restarter.mjs --once` (a scheduled task, `--print-schedule`) relaunches a run whose supervisor died (heartbeat older than `staleMin`); `off` = it leaves every run alone. It never kills a process |
+| `gateTests` | `full` | `full` (default) = a plan's gate runs the whole test script; `affected` = only the tests beside the changed files and those that import them (a `node --test` test script; no affected test = the full suite). The final gate always runs the full suite |
 | `rateLimitWaitMin` | `30` | Minutes to wait after a rate or usage limit before that call runs once more; a second limit stops the run (`stopped: rate-limit`) |
 
 ## The run
@@ -122,6 +124,21 @@ two marked **model**.
      in its folder, `node_modules` and `.git` left out (its work is kept on `park/<run>-<NNN>`, never reset), a refused
      review, a pin failure, an environment failure, a worktree that cannot be made. A park skips only what `onPark`
      names; the run goes on.
+   - **An environment park runs once more.** A park for the PC's reason (`parkClass` `infra`: a locked folder,
+     EPERM/EBUSY, git that could not start; also an environment failure, a worktree that cannot be made, a git lock file,
+     a killed child) relaunches the plan once, from its saved work, before the plans that depend on it or share its files
+     are held or skipped; a second park of the same plan skips them as before. A plan reason (a failing check, a review
+     STOP, an ask) and a stopped run never relaunch.
+   - **Append-only files never hold a plan.** The hotspots (`project.i18nFile`, `paths.hotspots`) and the registries
+     (`paths.reuseRegistry`, `paths.inventory`) are append-only: a scope overlap that lies wholly inside them leaves the
+     order (no lock group, no `shares files with parked` skip). A broad glob that only contains one (`docs/**`) is still
+     an overlap. When a plan would park (not ready, or a preflight park), the dry run prints `WOULD RUN: <NNN>` or
+     `WOULD SKIP: <NNN> — <why>` for each other plan.
+   - **A failed unit-test gate runs once more**, alone, under the heavy lock (the test command only); the plan fails the
+     gate only when it fails twice. One `GATE:` line names both exit codes; a pass the second time is recorded as a flake.
+   - **Append-only conflicts are union-resolved**, in the merge step and when the run branch is merged into a leftover
+     plan branch: a JSON file keeps both sides' new keys (a key both set keeps the run branch's value), a registry or
+     other text file both sides' new lines (`git merge-file --union`). Any other conflicted file still parks.
    - **Questions up front.** The readiness lint (`lib/readiness-asks.mjs`, no model call) asks once, in the dry run, what
      a mid-run ask would otherwise raise: the tests outside the sibling rule that import a scoped file, the manifest
      (the manifest.json under docs/workflow-kit) when the plan adds a script, agent, doc or test file, and, for a `[ui]` plan that signs in, the
@@ -259,7 +276,9 @@ reply line (`ORCH_NOTIFY=off` turns it off; never in CI or under `node --test`).
 URL such as `https://ntfy.sh/<private-topic>`; a secret, never printed), the same text goes to the phone as one POST with
 a 5-second timeout; a failed push is ignored; unset, nothing is sent. The report's `## Scorecard` gives the
 wall minutes, minutes per state, gate passes, the checks left out with the seconds they saved, and the asks;
-`node scripts/orch-state.mjs scorecard --run <name> [--from <project>]` prints it for any run, read-only.
+`node scripts/orch-state.mjs scorecard --run <name> [--from <project>]` prints it for any run, read-only, with one row per
+plan (seconds and tokens per stage from `calls.csv`, fix rounds, escalation, park class: `scripts/lib/run-measure.mjs`,
+the same rows `finish` sends to the kit brain as `planStages`).
 
 ## The lite lane
 
@@ -317,6 +336,17 @@ can kill a run mid-build). It calls no model and decides nothing a plan's tiers 
   (merged plans are left out), at most `MAX_RELAUNCHES` (3) times; the next death stops the run with
   `supervisor gave up after 3 relaunches: <cause>`. `rate-limit`: relaunched after the reset time the error names
   (plus one minute), else after `rateLimitWaitMin`; these do not count against the 3, and their waits stop at 6 hours.
+- **A refused start is never silent (B8).** Every launch the supervisor classifies as `refused` sends the Human the notice
+  an ask sends (desktop, and the phone with `ORCH_PUSH_URL`) with the refusal line from the console log. When the run
+  branch is open in another folder, `init` names that folder and prints the exact `git worktree remove "<folder>"` line.
+- **One supervisor per run, and it ends with the run (B10).** A launch (`run-supervisor.mjs`) is refused while
+  `supervisor.json` holds a live pid of phase `supervising` for the same run, and prints that pid; a dead pid does not
+  block. The supervisor also ends when `status.json` says `finished`, even if the run-plans process lingers (after 60 s).
+- **A relaunch finds a clean start (B5, B6, B9).** An `approved:` scope line is written to the plan on main as well as on
+  the run branch (one commit by plumbing, a lost push race tried again), because the readiness check of the next launch
+  reads main. A plan saved on main after the run branch was cut is copied onto the run branch before the readiness
+  lines are written. `init` commits and pushes a merge folder that holds only the previous run's report files
+  (`docs/orchestrator/runs/**`, the run log, the lessons) and goes on; any other uncommitted file still refuses.
 - **Memory.** Before a relaunch, free memory (`os.freemem()`, `freeMemGb` in `lib/orch-run.mjs`; `--free-mem` prints
   it) below `MIN_FREE_MEM_GB` (4) waits, re-checked every 2 minutes up to 60, then stops with `low memory: <n> GB free`.
 - **How the session learns of a question.** No background shell waits for the run: Claude Code stops one when the
@@ -328,6 +358,18 @@ can kill a run mid-build). It calls no model and decides nothing a plan's tiers 
   of the Human, in any session of the main folder. `asks` prints one card per open ask of every run whose phase is
   `running`, nothing when there is none, and reads files only (no git, no network); a run it cannot read is one
   `SKIPPED` line, which the hook leaves out. The hook never fails a prompt.
+- **A run that dies without a session (C11).** The supervisor writes `heartbeat.json` (time + pid) beside `status.json` every
+  minute. `node scripts/run-restarter.mjs --once` (run every 10 minutes by a hidden scheduled task: `--print-schedule`
+  prints it and the cron line) relaunches, through the supervisor's own launch, a run whose `supervisor.json` still says
+  `supervising`, whose status is not `finished`, whose heartbeat is older than `staleMin` (10) and whose pid is dead, when
+  the free-memory rule allows it. A live pid with a stale heartbeat is reported (`STALE-LIVE`), never killed;
+  `orchestrator.restarter: "off"` pauses it. The memory rule counts live runs: one per 8 GB of memory (two on 16 GB), and
+  `--free-mem` prints `0` at that cap.
+- **Chaining (C12).** `--then "<run> --plans <NNN,…>"` starts the next run (its own supervisor) when this one is `finished`
+  with no plan parked, its branch cut from this run's branch tip on origin; a parked, stopped or refused run starts
+  nothing and the supervisor says why (`SUPERVISOR: --then not started — …`).
+- **Lighter per-plan gate (C13).** `orchestrator.gateTests: "affected"` runs, in a plan's gate, only the tests of the files the
+  plan changed; the run's final gate runs the full suite.
 - The two limits are fixed in code, the way `BUILDER_IDLE_MIN` is; no setting. `supervisor.json` beside `status.json`
   holds its pid, every launch, the relaunches and the waits. Every stop stays in `status.json` `stops[]`
   (`{ at, reason, attempt }`); `stopReason` is the latest, and the report lists every stop under `## Stops`.
@@ -384,8 +426,16 @@ The waiting plan stays in `gate`; builders and reviewers never wait for it.
   - a half-done merge in the merge folder: `git merge --abort`, then `node scripts/orch-state.mjs clean --run <run>`
     says whether the folder is clean.
   A cleanup no script covers is the Human's: say what is left and where.
-- To validate a run branch in an idle slot: `node scripts/slot-serve.mjs --ref <branch>` there. `/orchestrate` does it
-  itself at a run's end when a card needs the app, checks every card URL answers, and prints the cards unasked.
+- To validate a run branch in an idle slot: `node scripts/slot-serve.mjs --ref <branch> --cards` there. `/orchestrate` does it
+  itself at a run's end when a card needs the app, checks every card URL answers, and prints the cards unasked. It stops the
+  other idle validating slots first (one with unanswered cards is asked about, never stopped); the Human's answer recorded
+  with `decision-log.mjs cards … --slot <slot folder>` stops that slot, and `free-merged-slots.mjs` stops one whose branch merged.
+- Folders of finished plans (`<repo>-orch-<run>-<NNN>`) that git no longer lists go with the sweep once their plan is merged
+  on the run branch and no tracked file of the folder differs from the merged plan; a link inside a folder is removed as a link.
+- A `merge it` the Human gave before the run branch's PR existed counts for that PR (it names no other branch and no merge ran
+  since); the merge guard still needs green checks.
+- The plan gate runs the plan's `[ui]` specs (`<NNN>-<n>.spec.*`) after seeding when `ui.seedCommand` and `ui.specCommand` are
+  both set in the project config; a failing spec is a fix round. With either empty the gate is unchanged.
 - `decision-log.mjs grade` refuses a folder on `main` (exit 2, naming `<repo>-orch-merge-<run>`): the
   grades are committed on the run branch, never on `main`.
 - A second run beside a running one starts only with at least 4 GB of free memory (`node scripts/run-supervisor.mjs --free-mem`).
@@ -396,8 +446,9 @@ The waiting plan stays in `gate`; builders and reviewers never wait for it.
   `^Merge \S+ into orch/<run> \(plan NNN\)$` on the run branch; a relaunch rebuilds the done
   set from those subjects and never redoes a merged plan.
 - `status.json` (`.claude/orchestrator-runs/<run>/status.json`) is written only by `orch-state.mjs`: per plan its state,
-  round, tier, sha, reason, `checkedHead`, `calls[]`, flakes and the facts `lessons` turns into lesson lines (fix-round
-  causes, escalations, the final gate's result). A lesson line names a fact the code produced, or there is no line.
+  round, tier, sha, reason, `checkedHead`, `calls[]`, flakes and the facts of the run (fix-round
+  causes, escalations, the final gate's result) — they reach the run-log row and the brain; a lesson line is never written
+  from one run's facts, only proposed from counts across runs.
 - Every count in a message comes from `status.json` or an anchored git command run in the same turn.
 - A database write the plan does not list is answered in the builder's worktree with `ESCALATE: db-write <command>`;
   the run asks the Human (kind `db-write`, Human-only) and only that plan waits.

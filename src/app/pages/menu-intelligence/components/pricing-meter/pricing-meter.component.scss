@@ -98,6 +98,14 @@
       color: var(--color-lamp);
     }
 
+    /* Plan 821: the light warning tint over the dark bar read 2.9:1; white on the amber tint reads 5.8:1. */
+    .computed-tag,
+    .partial-tag {
+      color: var(--color-on-bar);
+
+      background: var(--bg-warning-tint);
+    }
+
     /* The chip engine is unlayered and would win over this layer, so these two are marked important. */
     .targets-chip {
       color: var(--color-on-bar) !important;

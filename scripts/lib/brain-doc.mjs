@@ -3,7 +3,7 @@
  * kit's private store keeps (core/docs/agent/kit-brain.md §Schema). No network and no model call: scripts/brain.mjs sends
  * what this file builds, and tools/brain-query.mjs reads it back.
  *
- *   import { digestRun, gradeDocs, toilDocs, lessonDoc, signature, redact, tokensForRun } from './lib/brain-doc.mjs'
+ *   import { digestRun, gradeDocs, toilDocs, lessonDoc, planStageDocs, soloDoc, signature, redact, tokensForRun } from './lib/brain-doc.mjs'
  *
  * Every document is deterministic: the same `status.json` gives the same `_id` and the same fields (no wall clock),
  * so a second send of the same run is a no-op in the store (E11000 = already there). Every string passes through
@@ -18,7 +18,7 @@ import { pathToFileURL } from 'node:url'
 import { PATTERNS } from '../pre-commit-secret-scan.mjs'
 
 export const SCHEMA = 1
-export const COLLECTIONS = ['runs', 'plans', 'grades', 'events', 'toil', 'lessonsIn']
+export const COLLECTIONS = ['runs', 'plans', 'grades', 'events', 'toil', 'lessonsIn', 'planStages', 'solo', 'cards', 'notes']
 export const EVENT_KINDS = ['park', 'timeout', 'env-fail', 'flake', 'runner-retry', 'model-fallback', 'main-check-dropped', 'stuck', 'final-gate-fail']
 export const PHASES = ['readiness', 'building', 'gate', 'checks', 'ui', 'merge', 'finalGate']
 const MAX_STRING = 2000
@@ -271,6 +271,37 @@ export function digestRun(status, { root, run, finalGate = null, tokens = null, 
   return { ctx, docs: { runs: [runDoc(status, ctx, tokens, tokensNote)], plans: planDocs(status, ctx), events: eventDocs(status, ctx) } }
 }
 
+/**
+ * The per-plan stage costs of a run (lib/run-measure.mjs `measureRun`): one `planStages` document per plan
+ * (`<project>:<run>:planStages:<NNN>`) and one for the run (`…:planStages:run`, the final gate and the stops). Park
+ * reasons are redacted; the numbers are kept as measured.
+ */
+export function planStageDocs(measure, ctx) {
+  if (!measure) return []
+  const clean = (o) => ({ ...o, ...(o.parkedReason ? { parkedReason: redact(o.parkedReason).slice(0, 300) } : {}) })
+  const run = { ...measure.run, stops: (measure.run.stops ?? []).map((s) => ({ ...s, reason: redact(s.reason).slice(0, 300) })) }
+  delete run.run
+  return [
+    { ...head(ctx, 'planStages', 'run'), kind: 'run', ...run, kitVersion: ctx.kitVersion },
+    ...measure.plans.map((p) => ({ ...head(ctx, 'planStages', p.nnn), kind: 'plan', ...clean(p), kitVersion: ctx.kitVersion })),
+  ]
+}
+
+/**
+ * A solo `/ship` (ship-prep.mjs --record solo): one `solo` document, `_id` `<project>:ship-<NNN>:solo:-` (the branch's
+ * plan; `ship-<branch slug>` off a plan branch). Tokens stay null when no transcript was read — never 0.
+ */
+export function soloDoc(record, { root, host } = {}) {
+  const info = projectInfo(root)
+  const key = record?.plan ? `ship-${record.plan}` : `ship-${String(record?.branch ?? 'branch').replace(/[^a-z0-9-]+/gi, '-').slice(0, 60)}`
+  const ctx = { ...info, run: key, machine: machineId(host) }
+  const num = (v) => (Number.isFinite(v) ? v : null)
+  return {
+    ...head(ctx, 'solo', '-'), kind: 'solo', lane: record?.lane === 'fast' ? 'fast' : 'regular', plan: record?.plan ?? null,
+    wallMinutes: num(record?.wallMinutes), gateSeconds: num(record?.gateSeconds), reviewMinutes: num(record?.reviewMinutes), tokens: num(record?.tokens),
+  }
+}
+
 /** One document per grade row of `docs/brain/decision-grades.jsonl` (rows of `run` only, or all rows when run is null). */
 export function gradeDocs(rows, { root, run = null, host } = {}) {
   const info = projectInfo(root)
@@ -280,10 +311,35 @@ export function gradeDocs(rows, { root, run = null, host } = {}) {
       ...head(ctx, 'grade', r.id),
       plan: r.plan ?? null, id: r.id, type: r.type ?? null, kind: r.kind ?? null, text: redact(r.text ?? '').slice(0, 400),
       triageVerdict: r.triageVerdict ?? 'none', triageRecommendation: redact(r.triageRecommendation ?? '').slice(0, 200), confidence: r.confidence ?? null,
-      humanVerdict: r.humanVerdict ?? null, humanChoice: redact(r.humanChoice ?? '').slice(0, 300), date: r.date ?? null,
+      humanVerdict: r.humanVerdict ?? null, humanChoice: redact(r.humanChoice ?? '').slice(0, 300), source: r.source ?? null, date: r.date ?? null,
       kitVersion: r.kitVersion ?? info.kitVersion,
     }
   })
+}
+
+/**
+ * The card outcomes of decision-log.mjs cards (docs/brain/card-outcomes.jsonl) as `cards` documents: one per run (or
+ * ship-<NNN>), plan and card; `_id` `<project>:<run>:cards:<plan>-<card>`. The card text is redacted.
+ */
+export function cardDocs(rows, { root, host } = {}) {
+  const info = projectInfo(root)
+  return rows.filter((r) => r && Number.isInteger(r.card)).map((r) => ({
+    ...head({ ...info, run: r.run || `ship-${r.plan ?? '-'}`, machine: machineId(host) }, 'cards', `${r.plan ?? '-'}-${r.card}`),
+    plan: r.plan ?? null, card: r.card, cardKind: r.kind ?? null, outcome: r.outcome ?? null, note: redact(r.note ?? '').slice(0, 300),
+    text: redact(r.text ?? '').slice(0, 400), date: r.date ?? null, kitVersion: r.kitVersion ?? info.kitVersion,
+  }))
+}
+
+/**
+ * The Human's free-text notes of decision-log.mjs note (docs/brain/validation-notes.jsonl) as `notes` documents, kept as
+ * given but redacted; `_id` `<project>:<run>:notes:<date>-<8 hex of the text>` (a resend is idempotent).
+ */
+export function noteDocs(rows, { root, host } = {}) {
+  const info = projectInfo(root)
+  return rows.filter((r) => r && typeof r.text === 'string' && r.text.trim()).map((r) => ({
+    ...head({ ...info, run: r.run || (r.plan ? `ship-${r.plan}` : '-'), machine: machineId(host) }, 'notes', `${r.date ?? '-'}-${sha(r.text)}`),
+    plan: r.plan || null, text: redact(r.text).slice(0, MAX_STRING), date: r.date ?? null, kitVersion: r.kitVersion ?? info.kitVersion,
+  }))
 }
 
 /** The Planner's by-hand lines after a run (at most 8): { step, minutes, script: "yes"|"no" }. */

@@ -2,6 +2,7 @@
 // Plan 819 (default loader-centered): the loader has no box of its own. It fills the area that is loading and
 // centres the pot on both axes. The inline and overlay variants keep their own layout.
 :host {
+  grid-column: 1 / -1; // plan 825: spans every column as an item of a list grid body
   display: block;
   inline-size: 100%;
   block-size: 100%;

@@ -9,8 +9,13 @@
 }
 
 .rq-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
-  align-items: start;
-  gap: var(--space-3);
+  // Dense packing (plan 824): CSS columns, each card keeps its own height; the count follows the width.
+  column-width: 18rem;
+  column-gap: var(--space-3);
+
+  > * {
+    display: block;
+    break-inside: avoid;
+    margin-block-end: var(--space-3);
+  }
 }

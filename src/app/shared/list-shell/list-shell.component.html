@@ -56,6 +56,9 @@
         </div>
       </div>
       <div class="table-body c-scroll-area" #tableBody appScrollIndicators>
+        @if (loading()) {
+          <app-loader />
+        }
         <ng-content select="[shell-table-body]"></ng-content>
       </div>
       <!-- More-to-scroll arrows: grid items laid over the body's cell, not inside the body, so they
