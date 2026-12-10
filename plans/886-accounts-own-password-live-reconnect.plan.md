@@ -90,6 +90,11 @@ src/app/core/services/taxonomy-store.service.spec.ts
 src/app/core/services/terms.service.spec.ts
 src/app/core/services/unit-registry.service.spec.ts
 docs/workflow-kit/manifest.json
+src/app/pages/restaurant-menu/restaurant-menu.page.spec.ts
+src/app/pages/inventory/components/inventory-product-list/inventory-product-list.component.spec.ts
+src/app/shared/counter/counter.component.spec.ts
+src/app/shared/voice-note/voice-note.component.spec.ts
+src/app/shared/month-fig
 ```
 
 ## Read Scope
