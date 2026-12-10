@@ -94,6 +94,11 @@ src/app/core/services/breadcrumbs.md
 _shared/debt-baseline.json
 .claude/todo.md
 plans/890-import-file-warning-flag-reasons-supplier-tag.plan.md
+server/test/ai-receipt-photo.test.js
+server/test/catalog-enrichment.test.js
+src/app/core/services/gemini-shots.service.spec.ts
+src/app/pages/diagnosis/components/diag-invoice-queue/diag-invoice-queue.component.spec.ts
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
