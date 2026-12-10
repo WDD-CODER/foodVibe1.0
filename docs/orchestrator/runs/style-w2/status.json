@@ -1,0 +1,549 @@
+{
+  "run": "style-w2",
+  "branch": "orch/style-w2",
+  "base": "main",
+  "startedAt": "2026-12-03T14:23:50.341Z",
+  "mainShaAtStart": "f2ad1c3a6ae86ff5b849344bfd6b0b2f17e63a26",
+  "plans": {
+    "821": {
+      "nnn": "821",
+      "title": "Style wave two: one font scale and real tap targets in the top bar, add button and scroll rail, readable contrast, and a fresh screenshot review",
+      "branch": "feat/821-style-wave-two-header",
+      "state": "merged",
+      "round": 2,
+      "tier": "judgment",
+      "models": {
+        "builder": {
+          "model": "opus",
+          "tier": "judgment",
+          "at": "2026-12-03T16:15:36.248Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-03T16:35:15.262Z"
+        }
+      },
+      "humanItems": [
+        "Any page on a phone and on a desktop · look at the top bar, the round add button and a list · the text sizes look like one family, the buttons are easy to tap, and light text is easy to read.",
+        "any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it",
+        "any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it",
+        "any list page on a phone and on a desktop · look at the rows · the page header matches the other list pages and every row stays on one line"
+      ],
+      "history": [
+        {
+          "at": "2026-12-03T14:28:39.333Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T14:28:39.609Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T15:02:09.738Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T15:02:10.372Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T15:22:26.557Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T15:22:26.869Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T15:22:27.132Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T15:28:55.326Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T15:34:36.432Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T15:34:48.580Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T15:35:10.142Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-03T15:35:19.452Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-03T15:35:19.617Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-03T16:08:54.329Z",
+          "state": "parked",
+          "round": 2
+        },
+        {
+          "at": "2026-12-03T16:11:52.913Z",
+          "state": "asking",
+          "round": 2
+        },
+        {
+          "at": "2026-12-03T16:15:36.041Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-03T16:15:36.251Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-03T16:27:48.401Z",
+          "state": "gate",
+          "round": 2
+        },
+        {
+          "at": "2026-12-03T16:27:49.441Z",
+          "state": "gate",
+          "round": 2
+        },
+        {
+          "at": "2026-12-03T16:34:59.357Z",
+          "state": "checking",
+          "round": 2
+        },
+        {
+          "at": "2026-12-03T16:35:15.265Z",
+          "state": "checking",
+          "round": 2
+        },
+        {
+          "at": "2026-12-03T16:35:35.061Z",
+          "state": "merging",
+          "round": 2
+        },
+        {
+          "at": "2026-12-03T16:38:37.479Z",
+          "state": "merged",
+          "round": 2
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "821",
+          "title": "Style wave two: one font scale and real tap targets in the top bar, add button and scroll rail, readable contrast, and a fresh screenshot review",
+          "branch": "feat/821-style-wave-two-header",
+          "state": "asking",
+          "round": 2,
+          "tier": "judgment",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-03T14:28:39.606Z"
+            },
+            "builder fix": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-03T15:22:27.130Z"
+            },
+            "reviewer": {
+              "model": "sonnet",
+              "at": "2026-12-03T15:34:48.578Z"
+            },
+            "judgment builder": {
+              "model": "opus",
+              "tier": "judgment",
+              "at": "2026-12-03T15:35:19.615Z"
+            }
+          },
+          "tiers": [
+            "build",
+            "judgment"
+          ],
+          "freeDiskGb": 14.5,
+          "sha": "42c44b46142d5b3aa48ee8fa0648442fa72f6917",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 2005.9,
+              "tokens": {
+                "input": 2080582,
+                "output": 17520
+              },
+              "exit": 0
+            },
+            {
+              "stage": "builder fix",
+              "model": "sonnet",
+              "seconds": 384.9,
+              "tokens": {
+                "input": 188955,
+                "output": 1696
+              },
+              "exit": 0
+            },
+            {
+              "stage": "reviewer",
+              "model": "sonnet",
+              "seconds": 19,
+              "tokens": {
+                "input": 63644,
+                "output": 1868
+              },
+              "exit": 0
+            },
+            {
+              "stage": "judgment builder",
+              "model": "opus",
+              "seconds": 2014.2,
+              "tokens": {
+                "input": 17568003,
+                "output": 88192
+              },
+              "exit": 0
+            }
+          ],
+          "uiCards": [
+            {
+              "card": "`e2e/ui/821-2.spec.ts`: a chip on `--color-primary-light`, a muted text and a menu-paper gold label → each",
+              "status": "unchecked",
+              "via": "none",
+              "page": "",
+              "screenshots": [],
+              "round": 0
+            }
+          ],
+          "roundCauses": [
+            "round 1: gate: pnpm run test:ci",
+            "round 2: review STOP: major plan.md:56 A3: most of the listed contrast pairs are not fixed; major e2e/ui/821-2.spec.ts:37 weakened test: probes skip silently when the element is absent"
+          ],
+          "escalations": [
+            {
+              "step": "round 2",
+              "check": "review"
+            }
+          ],
+          "replan": "no — the builder gave no planChange",
+          "resetToBase": "f8d7ff4545061de4f0fe329c7997a8aaadc30e9b",
+          "resetFrom": "42c44b46142d5b3aa48ee8fa0648442fa72f6917",
+          "reason": "asking 821-1: replan needed: ESCALATE: scope — the 3 remaining A3 pairs come from files outside the plan's Read-Write Scope: white on #37c3b3 = .venue-status-pill (venue-list.component.scss:160), #92400e on #8fae95 = .computed-tag/.partial-tag on the dark pricing bar (pricing-meter.component.scss:123), #cfe4e2 on #0f766e = reci",
+          "park": {
+            "at": "2026-12-03T16:11:31.247Z",
+            "reason": "replan needed: ESCALATE: scope — the 3 remaining A3 pairs come from files outside the plan's Read-Write Scope: white on #37c3b3 = .venue-status-pill (venue-list.component.scss:160), #92400e on #8fae95 = .computed-tag/.partial-tag on the dark pricing bar (pricing-meter.component.scss:123), #cfe4e2 on #0f766e = reci"
+          },
+          "parkBranch": "park/style-w2-821"
+        }
+      ],
+      "tiers": [
+        "build",
+        "judgment"
+      ],
+      "freeDiskGb": 15.4,
+      "sha": "d3054acf10c8cbb0b2b09059a5c488ee5fb0aba6",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "opus",
+          "seconds": 725.9,
+          "tokens": {
+            "input": 884339,
+            "output": 12830
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 15.7,
+          "tokens": {
+            "input": 130376,
+            "output": 1019
+          },
+          "exit": 0
+        }
+      ],
+      "uiCards": [
+        {
+          "card": "`e2e/ui/821-1.spec.ts`: at 375 and 1366 px on `/inventory` → the add button, every top-bar link and a row",
+          "status": "unchecked",
+          "via": "none",
+          "page": "",
+          "screenshots": [],
+          "round": 2
+        }
+      ],
+      "checkedHead": "35caf595d446df7cd84700c181127c15df13de61"
+    },
+    "824": {
+      "nnn": "824",
+      "title": "Link buttons lose their underline, request cards pack without gaps, and list names stay on one line on a phone",
+      "branch": "feat/824-link-buttons-no-underline",
+      "state": "parked",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-03T16:49:24.657Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-03T17:04:13.684Z"
+        }
+      },
+      "humanItems": [
+        "Requests, dashboard and inventory on a phone and on a desktop · no underlined buttons, request cards packed with no empty blocks, product names on one line with \"…\".",
+        "any list page on a phone and on a desktop · look at the rows · the page header matches the other list pages and every row stays on one line",
+        "a dialog with an explained control · hover the control · its explanation shows as a tooltip and no explanation text sits on the modal",
+        "any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it"
+      ],
+      "history": [
+        {
+          "at": "2026-12-03T16:49:24.480Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T16:49:24.658Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T16:58:42.333Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T17:04:01.799Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T17:04:13.685Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T17:04:29.180Z",
+          "state": "parked",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 13.8,
+      "sha": "65350eab88fb8f9ac7c36bf29679c4c0248bcfb8",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 554,
+          "tokens": {
+            "input": 467144,
+            "output": 8452
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 11.9,
+          "tokens": {
+            "input": 55814,
+            "output": 1068
+          },
+          "exit": 0
+        }
+      ],
+      "reason": "the plan stopped with an error: EPERM, Permission denied: \\\\?\\C:\\coding projects\\Cursor\\foodvibe1.0-orch-review-style-w2-824 '\\\\?\\C:\\coding projects\\Cursor\\foodvibe1.0-orch-review-style-w2-824'"
+    }
+  },
+  "notes": [
+    {
+      "at": "2026-12-03T14:28:39.097Z",
+      "plan": "821",
+      "text": "the folder foodVibe1.0-orch-style-w2-821 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-03T15:02:05.771Z",
+      "plan": "821",
+      "text": "builder left undone (round 0): A4: styleqa re-run and debt-baseline lowering not done (no free slot); the Planner runs it after merge; 821-1: written, not run; 821-2: written, not run; ci-scope-check --checkout-branch skipped itself (the shell reported no branch name); White text on --color-primary-light / #37c3b3, #cfe4e2 / #dbe"
+    },
+    {
+      "at": "2026-12-03T15:02:10.167Z",
+      "plan": "821",
+      "text": "[ui] `e2e/ui/821-2.spec.ts`: a chip on `--color-primary-light`, a muted text and a menu-paper gold label → each: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-03T15:35:19.275Z",
+      "plan": "821",
+      "text": "escalated to a fresh judgment-tier builder (round 2): review STOP: major plan.md:56 A3: most of the listed contrast pairs are not fixed; major e2e/ui/821-2.spec.ts:37 weakened test: probes skip silently when the element is absent"
+    },
+    {
+      "at": "2026-12-03T16:08:54.056Z",
+      "plan": "821",
+      "text": "builder left undone (round 2): A3: white on #37c3b3 (venue-list.component.scss:160), #92400e on #8fae95 (pricing-meter.component.scss:123), #cfe4e2 on #0f766e (recipe-header.component.scss:206): files outside the scope, asked as approved:; A2 (page-local, outside the scope): inventory .row-status 16×16 (inventory-product-list.com"
+    },
+    {
+      "at": "2026-12-03T16:11:52.272Z",
+      "plan": "821",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-03T16:11:53.432Z",
+      "plan": "821",
+      "text": "ask 821-1 (scope, the Human or the advisor answers): May plan 821 also change the 3 stylesheets that hold the last low-contrast text (venue status pill, pricing-bar cost tags, recipe-header metric labels) and the 2 list stylesheets that hold the last small list buttons?"
+    },
+    {
+      "at": "2026-12-03T16:11:54.320Z",
+      "plan": "821",
+      "text": "decided without the Human: advisor · scope: ask 821-1 (\"May plan 821 also change the 3 stylesheets that hold the last low-contrast text (venue status pill, pricing-bar cost tags, recipe-header metric labels) and the \") answered: approved: src/app/pages/venues/components/venue-list/venue-list.component.scss, src/app/pages/menu-intelligence/components/pricing-meter/pricing-meter."
+    },
+    {
+      "at": "2026-12-03T16:11:55.394Z",
+      "plan": "821",
+      "text": "ask 821-1 answered by the advisor: approved: src/app/pages/venues/components/venue-list/venue-list.component.scss, src/app/pages/menu-intelligence/components/pricing-meter/pricing-meter.component.scss, src/app/pages/recipe-builder/components/recipe-header/recipe-header.component.scss, src/app/pages/inventory/components/inventory-prod"
+    },
+    {
+      "at": "2026-12-03T16:12:38.749Z",
+      "plan": "821",
+      "text": "ask 821-1 answered by the advisor: approved: src/app/pages/venues/components/venue-list/venue-list.component.scss, src/app/pages/menu-intelligence/components/pricing-meter/pricing-meter.component.scss, src/app/pages/recipe-builder/components/recipe-header/recipe-header.component.scss, src/app/pages/inventory/components/inventory-prod"
+    },
+    {
+      "at": "2026-12-03T16:12:55.102Z",
+      "plan": "821",
+      "text": "scope of plan 821 extended on orch/style-w2 by the answer to 821-1: src/app/pages/inventory/components/inventory-prod"
+    },
+    {
+      "at": "2026-12-03T16:15:26.438Z",
+      "plan": "821",
+      "text": "resumed from park/style-w2-821: round 2, tier judgment, after: asking 821-1: replan needed: ESCALATE: scope — the 3 remaining A3 pairs come from files outside the plan's Read-Write Scope: white on #37c3b3 = .venue-status-pi"
+    },
+    {
+      "at": "2026-12-03T16:15:26.584Z",
+      "plan": "821",
+      "text": "starts on the judgment tier: resumed on the tier the stopped attempt ran on"
+    },
+    {
+      "at": "2026-12-03T16:15:35.797Z",
+      "plan": "821",
+      "text": "the folder foodVibe1.0-orch-style-w2-821 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-03T16:27:42.494Z",
+      "plan": "821",
+      "text": "builder left undone (round 2): A4: re-measure and lower _shared/debt-baseline.json — this worktree has no app slot to run scripts/styleqa/run.mjs; the plan lets the Planner run it after merge; List-page buttons from ask 821-1: the approved path arrived cut off ('src/app/pages/inventory/components/inventory-prod', and only one of"
+    },
+    {
+      "at": "2026-12-03T16:27:49.045Z",
+      "plan": "821",
+      "text": "[ui] `e2e/ui/821-1.spec.ts`: at 375 and 1366 px on `/inventory` → the add button, every top-bar link and a row: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-03T16:35:57.281Z",
+      "plan": "821",
+      "text": "the folder foodVibe1.0-orch-merge-style-w2 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-03T16:47:11.092Z",
+      "plan": "824",
+      "text": "decided without the Human: plan file copied: plans/824-link-buttons-no-underline-requests-pack-one-line-names.plan.md was on main but not on orch/style-w2: the run copied it there (one commit) instead of asking"
+    },
+    {
+      "at": "2026-12-03T16:49:24.319Z",
+      "plan": "824",
+      "text": "the folder foodVibe1.0-orch-style-w2-824 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-03T16:58:38.850Z",
+      "plan": "824",
+      "text": "builder left undone (round 0): [ui] 824-1: written, not run"
+    }
+  ],
+  "attempts": 3,
+  "phase": "finished",
+  "freeDiskGb": 13.8,
+  "updatedAt": "2026-12-03T17:04:32.005Z",
+  "selfDecided": [
+    {
+      "plan": "821",
+      "kind": "advisor · scope",
+      "what": "ask 821-1 (\"May plan 821 also change the 3 stylesheets that hold the last low-contrast text (venue status pill, pricing-bar cost tags, recipe-header metric labels) and the \") answered: approved: src/app/pages/venues/components/venue-list/venue-list.component.scss, src/app/pages/menu-intelligence/components/pricing-meter/pricing-meter.component.scss, src/app/pages/recipe-builder/components/recipe-header/recipe-header.component.scss, src/app/pages/inventory/components/inventory-prod",
+      "why": "scope: 4 path(s) inside the repo, none sensitive (4 of 5 for this plan)",
+      "undo": "before merge it: on the run branch, git checkout origin/main -- src/app/pages/venues/components/venue-list/venue-list.component.scss src/app/pages/menu-intelligence/components/pricing-meter/pricing-meter.component.scss src/app/pages/recipe-builder/components/recipe-header/recipe-header.component.scss src/app/pages/inventory/components/inventory-prod (drops the plan's change to those files), commit",
+      "at": "2026-12-03T16:11:53.829Z"
+    },
+    {
+      "plan": "824",
+      "kind": "plan file copied",
+      "what": "plans/824-link-buttons-no-underline-requests-pack-one-line-names.plan.md was on main but not on orch/style-w2: the run copied it there (one commit) instead of asking",
+      "why": "the plan was saved after the run branch was cut",
+      "undo": "nothing to undo: the same file as on main",
+      "at": "2026-12-03T16:47:10.895Z"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "plan": "824",
+      "type": "behaviour",
+      "text": "behaviour: request cards fill the columns top to bottom (CSS columns), so the reading order runs down each column, as on the supplier order cards — reverse: restore the grid in requests.page.scss",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D2",
+      "plan": "824",
+      "type": "behaviour",
+      "text": "behaviour: the product name tooltip always shows on hover, not only when the name is cut (the simplest option) — reverse: bind [appTooltip] only when the name is cut",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D3",
+      "plan": "824",
+      "type": "seen",
+      "text": "seen: scope-check --diff=origin/orch/style-w2 lists .claude/todo.md and server/assets/menu-fonts/Untitled as out of scope; neither is in this branch's commit, so they likely come from the working tree or the run branch",
+      "alsoFrom": [],
+      "attempt": 3,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    }
+  ],
+  "finishedAt": "2026-12-03T17:04:32.002Z"
+}

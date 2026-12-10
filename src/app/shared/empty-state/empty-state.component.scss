@@ -1,0 +1,7 @@
+// Plan 825: as an item of a list's grid body the message spans every column (ignored outside a grid).
+:host {
+  display: block;
+  grid-column: 1 / -1;
+  align-self: center;
+  text-align: center;
+}

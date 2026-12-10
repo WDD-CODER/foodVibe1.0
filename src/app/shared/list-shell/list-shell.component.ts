@@ -17,19 +17,22 @@ import { PHONE_QUERY } from '@utils/breakpoints'
 import { ColumnCarouselGroupDirective } from '../column-carousel/column-carousel-group.directive'
 import { ListColumn, fitColumns } from './list-columns.util'
 import { TranslationService } from '../../core/services/translation.service'
+import { LoaderComponent } from '../loader/loader.component'
 import { PageHeaderComponent } from '../page-header/page-header.component'
 import { ScrollIndicatorsDirective } from '../../core/directives/scroll-indicators.directive'
 
 @Component({
   selector: 'app-list-shell',
   standalone: true,
-  imports: [LucideAngularModule, PageHeaderComponent, ScrollIndicatorsDirective],
+  imports: [LucideAngularModule, LoaderComponent, PageHeaderComponent, ScrollIndicatorsDirective],
   templateUrl: './list-shell.component.html',
   styleUrl: './list-shell.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ListShellComponent {
   readonly isPanelOpen = input(false)
+  /** Plan 826: while true the table body shows the shared loader, centred (the list passes nothing else while loading). */
+  readonly loading = input(false)
   readonly gridTemplate = input('')
   readonly mobileGridTemplate = input('')
   /**

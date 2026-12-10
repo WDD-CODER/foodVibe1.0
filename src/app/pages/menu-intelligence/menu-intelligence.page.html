@@ -52,6 +52,7 @@
               <button
                 type="button"
                 class="event-chip"
+                data-hit="box"
                 id="menu-focus-eventType"
                 [attr.aria-expanded]="isEventTypeDropdownOpen_()"
                 (click)="openEventTypeDropdown()"
@@ -99,6 +100,7 @@
             id="menu-focus-name"
             type="text"
             class="menu-title-input"
+            data-hit="field"
             formControlName="name"
             [attr.aria-label]="'menu_name_placeholder' | translatePipe"
             [placeholder]="'menu_event_name_placeholder' | translatePipe"
@@ -127,6 +129,7 @@
                 <button
                   type="button"
                   class="counter-pill-btn"
+                  data-hit="box"
                   tabindex="-1"
                   [attr.aria-label]="'decrease' | translatePipe"
                   appStepHold
@@ -139,6 +142,7 @@
                   id="menu-focus-guestCount"
                   type="number"
                   class="guest-chip-input"
+                  data-hit="inline-field"
                   formControlName="guestCount"
                   min="0"
                   [attr.aria-label]="'menu_guests' | translatePipe"
@@ -147,6 +151,7 @@
                 <button
                   type="button"
                   class="counter-pill-btn"
+                  data-hit="box"
                   tabindex="-1"
                   [attr.aria-label]="'increase' | translatePipe"
                   appStepHold
@@ -227,6 +232,7 @@
                 <button
                   type="button"
                   class="section-title-plain"
+                  data-hit="box"
                   [id]="'section-title-' + sectionIndex"
                   (click)="openSectionSearch(sectionIndex)"
                   (keydown.space)="$event.preventDefault(); openSectionSearch(sectionIndex)"
@@ -235,7 +241,12 @@
                   translatePipe) }}
                 </button>
                 }
-                <button type="button" class="section-remove no-print" (click)="removeSection(sectionIndex)">
+                <button
+                  type="button"
+                  class="section-remove no-print"
+                  data-hit="pseudo"
+                  (click)="removeSection(sectionIndex)"
+                >
                   <lucide-icon name="trash-2" [size]="14"></lucide-icon>
                 </button>
               </div>
@@ -272,6 +283,7 @@
               <button
                 type="button"
                 class="add-dish-btn no-print"
+                data-hit="box"
                 [id]="'add-dish-' + sectionIndex"
                 (click)="addItem(sectionIndex)"
               >

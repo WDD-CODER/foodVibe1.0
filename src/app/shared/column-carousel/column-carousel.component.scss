@@ -262,6 +262,10 @@
     text-align: center;
     text-wrap: balance;
     line-height: 1.2;
+
+    // Plan 821: a fallen sort header is a 24px-tall tap target; its one or two lines stay centred in it.
+    min-block-size: 24px;
+    -webkit-box-pack: center;
   }
 }
 

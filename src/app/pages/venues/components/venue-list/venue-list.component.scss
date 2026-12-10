@@ -154,11 +154,12 @@
     padding-inline: 0.625rem;
     padding-block: 0.25rem;
 
-    color: var(--color-text-on-primary);
+    color: var(--color-on-primary-strong);
     font-size: var(--fs-xs);
     font-weight: var(--fw-semibold);
 
-    background: rgba(20, 184, 166, 0.85);
+    /* Plan 821: white on the light teal read 2.2:1; the AA primary reads 5.5:1. */
+    background: var(--color-primary-strong);
     border-radius: var(--radius-full);
     backdrop-filter: var(--blur-glass);
 

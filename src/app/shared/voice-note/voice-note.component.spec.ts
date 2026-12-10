@@ -6,6 +6,7 @@ import { GeminiService } from '@services/gemini.service'
 import { LoggingService } from '@services/logging.service'
 import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
+import { stubPhoneWidth } from 'src/testing/phone-width'
 
 class FakeRecorder {
   static supported = ['audio/webm', 'audio/mp4']
@@ -33,6 +34,9 @@ class FakeRecorder {
 }
 
 describe('VoiceNoteComponent', () => {
+  // The Karma frame is wider than a phone since plan 874 (≤599px); these cases check the phone layout.
+  beforeEach(() => stubPhoneWidth())
+
   let fixture: ComponentFixture<VoiceNoteComponent>
   let el: HTMLElement
   let gemini: jasmine.SpyObj<GeminiService>

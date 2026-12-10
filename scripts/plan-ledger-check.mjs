@@ -9,6 +9,7 @@
  * Usage:
  *   node scripts/plan-ledger-check.mjs
  *   node scripts/plan-ledger-check.mjs --json
+ *   node scripts/plan-ledger-check.mjs --verbose   (lists each duplicate NNN; by default one count line)
  */
 import { readFileSync, readdirSync, statSync, existsSync } from 'fs'
 import { resolve, dirname, join, relative, basename } from 'path'
@@ -259,10 +260,12 @@ if (args.json) {
   if (duplicates.length === 0) {
     console.log('  duplicate NNNs: none')
   } else {
-    console.log(`  duplicate NNNs: ${duplicates.length} (advisory)`)
-    for (const d of duplicates) {
-      console.log(`  - NNN ${d.nnn} used by ${d.files.length} files:`)
-      for (const f of d.files) console.log(`      ${f}`)
+    console.log(`  duplicate NNNs: ${duplicates.length} (advisory${args.verbose ? '' : '; --verbose lists them'})`)
+    if (args.verbose) {
+      for (const d of duplicates) {
+        console.log(`  - NNN ${d.nnn} used by ${d.files.length} files:`)
+        for (const f of d.files) console.log(`      ${f}`)
+      }
     }
   }
 

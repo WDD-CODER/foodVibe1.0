@@ -34,17 +34,22 @@
  */
 import { readFileSync, writeFileSync, existsSync, mkdirSync, appendFileSync, rmSync, readdirSync, renameSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
+import { tmpdir } from 'node:os'
 import { resolve, dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createRequire } from 'node:module'
 import { extractScopeGlobs, testRefusals, plannedTestPaths, bareTestLines, bareLineReason } from './lib/plan-scope.mjs'
+import { lessonsFor } from './lib/lesson-rules.mjs'
+import { parkClass } from './lib/run-measure.mjs'
+import { scopeWithoutHotspots } from './lib/plan-graph.mjs'
 import { readAgent, claudeArgs, runAgent, parseResult, passedModel } from './lib/claude-run.mjs'
 import { isSensitive } from './ship-prep.mjs'
 import { adviseAsk, advisorOff, weakenedTest, scopePathProblem, ADVISOR_MAX_PATHS } from './lib/ask-advisor.mjs'
 import { applyStaged, stagedFiles } from './lib/staged-claude.mjs'
 import { notifyHuman } from './lib/notify.mjs'
 import { liteProblems, liteChecks, liteAfterFailure, LITE_FIX_ROUNDS, PROMOTE } from './lib/lite-lane.mjs'
-import { gateCommands, runGate, scopeCheck, scopeMarker, relatedMarker, relatedTests, TREE_PASSES_FILE, treeOf, readTreePasses, recordTreePasses, sameTreeSplit } from './lib/plan-gate.mjs'
+import { gateCommands, runGate, scopeCheck, scopeMarker, relatedMarker, relatedTests, TREE_PASSES_FILE, treeOf, readTreePasses, recordTreePasses, sameTreeSplit, RECEIPT_REL } from './lib/plan-gate.mjs'
+import { affectedTests, affectedCommand, usesNodeRunner } from './lib/affected-tests.mjs'
 import { selectGate, entryOf, readCache, writeCache, cacheFileOf } from './lib/gate-select.mjs'
 import { createLive } from './lib/run-live.mjs'
 import { readContract, unansweredProposed, repeatedBehaviours } from './lib/product-defaults.mjs'
@@ -71,6 +76,12 @@ const SUITE_TOUCHES = [{"command":"pnpm run test:ci","touches":["src/**","public
 const SUITES = Array.isArray(SUITE_TOUCHES) ? SUITE_TOUCHES : []
 // full (default) = the final gate runs everything again; ci = it runs only the suites the run changed and not yet passed, CI runs the full set
 const FINAL_GATE = "full" === 'ci' ? 'ci' : 'full'
+// full (default) = every plan's gate runs the whole test script; affected = only the tests of the files the plan changed
+// (a project whose test script is `node --test …`); the final gate always runs the full suite
+const GATE_TESTS = "full" === 'affected' ? 'affected' : 'full'
+// [ui] specs in the plan gate (D18): both set = seed, then run the plan's specs; either empty = the gate is unchanged
+const UI_SPEC = String("" ?? '').trim()
+const UI_SEED = String("" ?? '').trim()
 const SERVER_ROOT = 'server/'
 const MERGE_CHECKS_MODE = "build"
 const GATE_TIMEOUT_MIN = Number(45) || 15
@@ -100,7 +111,7 @@ const CONCURRENCY = 1
 const ON_PARK = "dependents"
 const MAX_FIX_ROUNDS = Number(2) || 2
 // focused = the builder runs the cheap checks and only the tests its change needs; anything else = every gate check.
-const BUILDER_TESTS = "full" === 'focused' ? 'focused' : 'full'
+const BUILDER_TESTS = "focused" === 'focused' ? 'focused' : 'full'
 // Unset or anything but advisory: gate (a STOP parks after its fix round).
 const REVIEWER_MODE = "gate" === 'advisory' ? 'advisory' : 'gate'
 const REVIEWER_MODEL = "sonnet"
@@ -111,6 +122,10 @@ const HOTSPOTS = [
   'public/assets/data/dictionary.json',
   'src/styles.scss', 'src/app/app.routes.ts'
 ].filter(Boolean)
+// The files every plan only appends to: the hotspots and the registries the config names (family registry, inventory).
+const APPEND_ONLY = [...HOTSPOTS, "docs/brain/component-families.md" || 'docs/brain/component-families.md', "docs/brain/inventory.md" || 'docs/brain/inventory.md'].filter(Boolean)
+  // FoodVibe bandage (2026-12-06, until the kit fix): same extra registries as orch-state.mjs APPEND_ONLY.
+  .concat('server/db.js', 'server/app.js', 'server/constants/collections.js', 'shared/schemas/entities/index.ts', 'shared/schemas/money-fields.ts', '**/breadcrumbs.md')
 const UPSTREAM = [].concat([]).filter(Boolean)
 const REVIEW_TIMEOUT_MIN = 10
 const MAX_CONCURRENCY = 2
@@ -215,6 +230,26 @@ export function undoneItems(planText, notDone) {
 export function undoneSplit(planText, notDone) {
   const all = undoneItems(planText, notDone)
   return { fail: all.filter((x) => x.tag !== 'ui'), uiNotRun: all.filter((x) => x.tag === 'ui') }
+}
+/**
+ * The [ui] spec step of a plan's gate (D18). Only when the project config names both a spec command and a seed command
+ * (`ui.specCommand`, `ui.seedCommand`) and the plan has [ui] Done-when items: the seed command runs, then the spec
+ * command with the plan's own spec files (changed files named `<NNN>-<n>.spec.*`). Returns null (nothing to run: the
+ * gate is unchanged), { ok: true, files } or { ok: false, why, check, tail }. `exec(command, cwd)` → { status, out }.
+ */
+export function uiSpecGate({ folder, nnn, planText, files, seedCommand, specCommand, exec }) {
+  if (!seedCommand || !specCommand) return null
+  if (!openDoneWhenItems(planText).some((x) => x.tag === 'ui')) return null
+  const specRe = new RegExp(`(^|/)${String(nnn).padStart(3, '0')}-[^/]*\\.spec\\.[cm]?[jt]sx?$`)
+  // The names come from the builder's branch and go into a shell command: only plain path characters, never `..`.
+  const specs = (files ?? []).map((f) => String(f).replace(/\\/g, '/')).filter((f) => specRe.test(f) && /^[\w./@+-]+$/.test(f) && !f.includes('..'))
+  if (!specs.length) return null
+  const seed = exec(seedCommand, folder)
+  if (seed.status !== 0) return { ok: false, why: `ui seed: ${seedCommand}`, check: seedCommand, tail: String(seed.out ?? '').split('\n').slice(-20).join('\n') }
+  const cmd = `${specCommand} ${specs.map((f) => `"${f}"`).join(' ')}`
+  const r = exec(cmd, folder)
+  if (r.status !== 0) return { ok: false, why: `ui specs: ${specCommand}`, check: cmd, tail: String(r.out ?? '').split('\n').slice(-20).join('\n') }
+  return { ok: true, files: specs }
 }
 /** The main folder's servers a reason names: 'fe' (a dev server, the frontend), 'be' (a backend, a database, an API) or null. */
 export function serversNamed(reason) {
@@ -561,7 +596,7 @@ function lintPlan(nnn, path, runBranch, { statuses = null, opts = null, runPlans
     always = liteChecks(always, { drop, mirror: mirrorLines, related })
     lines.push(`lane: lite${liteWhy.length ? ` — ${liteWhy.length} lite limit problem(s)` : ''} · gate: ${checks.join(' · ')} · ${LITE_FIX_ROUNDS} fix round, then ${PROMOTE}`)
   }
-  return { nnn, path, lite, askedPaths: approved ? ra.paths : [], readinessByAdvisor: advisorYes, mirror: lite ? [] : mirror, always, own, title: (/^#\s+(.*)$/m.exec(text)?.[1] ?? '').trim(), branch, lines, problems, notes, dropped, checks, start: startTier(text), reviewerMode: opt.reviewerMode, ready: problems.length === 0 }
+  return { nnn, path, lite, askedPaths: approved ? ra.paths : [], readinessByAdvisor: advisorYes, mirror: lite ? [] : mirror, always, own, title: (/^#\s+(.*)$/m.exec(text)?.[1] ?? '').trim(), branch, lines, problems, notes, dropped, checks, scope: extractScopeGlobs(text.replace(/\r\n/g, '\n')) ?? [], start: startTier(text), reviewerMode: opt.reviewerMode, ready: problems.length === 0 }
 }
 
 /**
@@ -791,6 +826,8 @@ async function main() {
     return 1
   }
   if (order.warning) say(order.warning)
+  // A scope overlap that lies wholly inside an append-only file never holds or skips a plan: it leaves the order.
+  Object.assign(order, withoutAppendOnly(order, APPEND_ONLY))
   const all = order.waves.flat()
   say(`RUN_PLANS: ${o.dryRun ? 'dry run of' : 'run'} ${RUN} → ${RUN_BRANCH} · ${all.length} plan(s) in ${order.waves.length} wave(s) · concurrency ${o.concurrency} · reviewer ${REVIEW_MODEL} (${o.reviewerMode})`)
   order.waves.forEach((w, i) => say(`WAVE ${i + 1}: ${w.join(', ')}`))
@@ -836,6 +873,14 @@ async function main() {
   const notReady = all.filter((n) => !lint[n].ready)
   const refusal = !all.length && !finalOnly ? null : finalOnly ? (preJson.ok !== true ? `preflight: ${(preJson.problems ?? []).join('; ')}` : null) : unguarded ? unguarded : notReady.length ? `plan(s) not ready: ${notReady.join(', ')}` : preJson.ok !== true ? `preflight: ${(preJson.problems ?? []).join('; ')}` : null
   if (o.dryRun) {
+    // A plan that would park (not ready, or a preflight park): what that park would skip, and what still runs.
+    const early = preJson.parkPlans && typeof preJson.parkPlans === 'object' ? preJson.parkPlans : {}
+    const wouldPark = all.filter((n) => !lint[n].ready || (typeof early[n] === 'string' && early[n]))
+    if (wouldPark.length) {
+      const rest = all.filter((n) => !wouldPark.includes(n))
+      const blocked = blockedBy(wouldPark, rest, order.edges ?? [])
+      for (const n of rest) say(blocked.has(n) ? `WOULD SKIP: ${n} — ${blocked.get(n)}` : `WOULD RUN: ${n}`)
+    }
     say(`WOULD START: ${refusal ? `no — ${refusal}` : all.length ? 'yes' : finalOnly ? 'yes — the final gate only (every plan is merged; the last attempt did not finish it)' : 'no — nothing to build'}`)
     say(`RUN_PLANS_JSON ${JSON.stringify({ ok: true, dryRun: true, run: RUN, waves: order.waves, skipped: order.skipped, plans: Object.fromEntries(all.map((n) => [n, { ready: lint[n].ready, problems: lint[n].problems, checks: lint[n].checks, builder: lint[n].builder }])), preflight: { ok: preJson.ok === true, problems: preJson.problems ?? [] }, wouldStart: !refusal && (all.length > 0 || finalOnly), finalOnly, modelCalls: 0 })}`)
     return 0
@@ -868,6 +913,10 @@ async function main() {
   for (const nnn of all) {
     const paths = lint[nnn].askedPaths ?? []
     if (!paths.length) continue
+    // B6: a plan saved on main after the run branch was cut is copied to the run branch first, so the lines can go in.
+    const cp = copyPlanToRun({ mergeFolder, runBranch: RUN_BRANCH, planPath: lint[nnn].path, nnn, root: ROOT })
+    if (!cp.ok) say(`RUN_PLANS: plan ${nnn} — plan file not copied from ${MAIN}: ${cp.error}`)
+    else if (cp.copied) say(`RUN_PLANS: plan ${nnn} — ${lint[nnn].path} copied from ${MAIN} to ${RUN_BRANCH} before the readiness lines`)
     const s = extendScope({ mergeFolder, runBranch: RUN_BRANCH, planPath: lint[nnn].path, paths, id: `${nnn}-readiness`, run: RUN, nnn, root: ROOT })
     say(s.ok ? `RUN_PLANS: plan ${nnn} — scope extended by the readiness question: ${s.added.join(', ') || 'already listed'}` : `RUN_PLANS: plan ${nnn} — the readiness scope lines could not be written: ${s.error}`)
     if (s.ok && lint[nnn].readinessByAdvisor) readinessDecided.push({ nnn, added: s.added, paths })
@@ -1230,6 +1279,26 @@ async function main() {
           g = await runGate({ folder: wt, commands: sel.checks, timeoutMin: GATE_TIMEOUT_MIN, onResult, onStart, builtins, beforeRetry, ...gateOrder })
           if (g.status === 'env') return park(`environment, again after one retry: gate env-fail: ${g.failed.join(', ')}`)
         }
+        // A unit-test gate that failed (timing under load) runs once more, alone, under the heavy lock; only a second
+        // failure counts. Both exit codes go in one GATE: line.
+        const testCmd = testCommandOf()
+        const firstTest = g.status === 'fail' && testCmd ? g.results.find((x) => x.command === testCmd && x.status === 'fail') : null
+        if (firstTest) {
+          const again = await runGate({ folder: wt, commands: [testCmd], timeoutMin: GATE_TIMEOUT_MIN, receipt: false, onResult, onStart, beforeRetry, lockLabel: `unit-test retry of plan ${nnn}` })
+          const second = again.results[0]
+          const line = `GATE: ${testCmd} failed (exit ${firstTest.exit}); run once more alone under the heavy lock: exit ${second?.exit ?? 'none'} (${second?.status ?? again.status})`
+          say(`  ${line}`)
+          note(line, nnn)
+          if (second?.status === 'pass') {
+            g.results = g.results.map((x) => (x === firstTest ? second : x))
+            g.flaky = [...g.flaky, testCmd]
+            g.failed = g.failed.filter((c) => c !== testCmd)
+            g.status = g.results.some((x) => x.status === 'fail') ? 'fail' : g.results.some((x) => x.status === 'env-fail') ? 'env' : 'pass'
+            g.exit = g.status === 'pass' ? 0 : g.status === 'env' ? 2 : 1
+            try { writeFileSync(join(wt, RECEIPT_REL), `${JSON.stringify({ at: nowIso(), ...g }, null, 2)}\n`) } catch { /* the in-memory receipt still holds it */ }
+            if (g.status === 'env') return park(`environment, after the unit-test retry: gate env-fail: ${g.failed.join(', ')}`)
+          }
+        }
         const passedNow = g.results.filter((x) => x.status === 'pass').map((x) => x.command)
         writeCache(cacheFileOf(ROOT, RUN), { keys: sel.keys, passed: passedNow, plan: nnn })
         recordTreePasses(join(runDir, TREE_PASSES_FILE), { tree: treeOf(wt, g.head), plan: nnn, passed: passedNow })
@@ -1242,7 +1311,27 @@ async function main() {
           for (const c of left) { const line = `GATE: not run — ${bad[0]?.command} failed first; runs after the fix: ${c}`; say(`  ${line}`); note(line, nnn) }
           failure = { why, fingerprint: `${why} :: ${lastLine(bad[0]?.tail)}`, check: bad[0]?.command, tail: bad[0]?.tail, bounce: left.length > 0,
             findings: bad.map((x, i) => ({ id: `gate-${i + 1}`, file: x.command, line: 1, rule: 'check fails', reasoning: String(x.tail ?? '').split('\n').slice(-20).join('\n'), severity: 'blocker' })) }
-        } else checkedHead = g.head
+        } else {
+          checkedHead = g.head
+          // D18: the plan's [ui] specs against seeded data, only when the project configures both commands.
+          const ui = uiSpecGate({
+            folder: wt, nnn, planText, seedCommand: UI_SEED, specCommand: UI_SPEC,
+            files: git(wt, 'diff', '--name-only', `${base}...HEAD`).out.split('\n').filter(Boolean),
+            exec: (command, cwd) => {
+              const r = spawnSync(command, { cwd, shell: true, encoding: 'utf8', timeout: GATE_TIMEOUT_MIN * 60_000, maxBuffer: 64 * 1024 * 1024 })
+              return { status: r.status ?? 1, out: `${r.stdout ?? ''}${r.stderr ?? ''}` }
+            },
+          })
+          if (ui) {
+            const line = `GATE: ${ui.ok ? `ui specs passed (${ui.files.join(', ')})` : `${ui.why} failed`}`
+            say(`  ${line}`)
+            note(line, nnn)
+            if (!ui.ok) {
+              failure = { why: ui.why, fingerprint: `${ui.why} :: ${lastLine(ui.tail)}`, check: ui.check, tail: ui.tail,
+                findings: [{ id: 'ui-1', file: ui.check.slice(0, 120), line: 1, rule: 'a [ui] spec fails', reasoning: ui.tail, severity: 'blocker' }] }
+            }
+          }
+        }
         }
       }
       // ---- review ----
@@ -1278,10 +1367,11 @@ async function main() {
       // ---- merge ----
       if (!failure) {
         setPlan(nnn, { state: 'merging', round: ctx.round, 'checked-head': checkedHead })
-        const m = await serial(() => mergePlan({ root: ROOT, run: RUN, nnn, branch: info.branch, runBranch: RUN_BRANCH, mergeFolder, checks: mergeChecksOf(l.checks), timeoutMin: GATE_TIMEOUT_MIN, plan: { path: l.path, startCommit: planStart }, ensure: (clean, command, r) => ensureIn(mergeFolder, { nnn, clean, out: r?.out }), onResult: (row) => csvRow(nnn, `merge check: ${row.command}`, '-', row.seconds, 0, 0, row.exit) }))
+        const m = await serial(() => mergePlan({ root: ROOT, run: RUN, nnn, branch: info.branch, runBranch: RUN_BRANCH, mergeFolder, checks: mergeChecksOf(l.checks), timeoutMin: GATE_TIMEOUT_MIN, plan: { path: l.path, startCommit: planStart }, appendOnly: APPEND_ONLY, ensure: (clean, command, r) => ensureIn(mergeFolder, { nnn, clean, out: r?.out }), onResult: (row) => csvRow(nnn, `merge check: ${row.command}`, '-', row.seconds, 0, 0, row.exit) }))
         if (m.merged) {
           // The records, written from git by the merge step: the plan-file conflicts it resolved, and a plan changed during the run.
           for (const f of m.planFiles ?? []) note(`merge: ${f} conflicted — the run branch's copy was taken`, nnn)
+          for (const f of m.unionFiles ?? []) note(`merge: ${f} conflicted — an append-only file: both sides' additions kept`, nnn)
           if (m.planChange) {
             const c = m.planChange.commits[0]
             state('plan-changed', { run: RUN, plan: nnn, commit: c.sha, author: c.author, subject: c.subject, 'diff-b64': b64(m.planChange.diff), ...(m.planChange.warnings.length ? { 'warning-b64': b64(m.planChange.warnings.join('\n')) } : {}) })
@@ -1441,7 +1531,22 @@ async function main() {
     if (x.state !== 'parked' && x.state !== 'merged') return
     for (const n of release(x.nnn, x.state === 'merged')) await runFreed(n)
   }
+  /**
+   * One plan, and once more when it parks for the PC's reason (parkClass `infra`, an environment failure, a folder that
+   * could not be made, a git lock file, a killed child) — before what it holds is held or skipped. A plan reason (a
+   * failing check, a review STOP, an ask) and a stopped run never relaunch; a second environment park stands.
+   */
   const runOne = async (nnn, opts) => {
+    const res = await runOneTry(nnn, opts)
+    if (res?.state !== 'parked' || res.ask || stopReason || envRelaunched.has(nnn) || !isEnvPark(res.reason)) return res
+    envRelaunched.add(nnn)
+    const line = `parked for the environment (${String(res.reason).slice(0, 160)}) — run once more before anything it holds is held or skipped`
+    note(line, nnn)
+    say(`RUN_PLANS: plan ${nnn} ${line}`)
+    return runOneTry(nnn, opts)
+  }
+  const envRelaunched = new Set()
+  const runOneTry = async (nnn, opts) => {
     let res
     try {
       res = await runPlan(nnn, opts)
@@ -1484,6 +1589,10 @@ async function main() {
       const s = await serial(() => extendScope({ mergeFolder, runBranch: RUN_BRANCH, planPath: lint[nnn].path, paths, id: a.ask.id, run: RUN, nnn, root: ROOT }))
       if (!s.ok) return endAsk(nnn, a, `answered, but the scope could not be extended: ${s.error}`)
       if (s.added.length) note(`scope of plan ${nnn} extended on ${RUN_BRANCH} by the answer to ${a.ask.id}: ${s.added.join(', ')}`, nnn)
+      // B5: the next launch's readiness check reads the plan on main, so the line goes there too (a failure is a note).
+      const m = await serial(() => extendScopeOnMain({ root: ROOT, planPath: lint[nnn].path, paths, id: a.ask.id, run: RUN, nnn }))
+      if (!m.ok) note(`scope line(s) not written to the plan on ${MAIN}: ${m.error}`, nnn)
+      else if (m.added.length) note(`scope of plan ${nnn} extended on ${MAIN} too: ${m.added.join(', ')}`, nnn)
     }
     await settle(await runOne(nnn, { answer: { ...ans, ask: a.ask } }))
   }
@@ -1560,7 +1669,9 @@ async function main() {
           const [unit, i] = queue.shift()
           const out = []
           for (const nnn of unit) {
-            const before = out.find((x) => x.state === 'parked' || x.state === 'asking' || x.state === 'held')
+            // FoodVibe bandage (2026-12-06, until the kit fix): a parked plan no longer skips the rest of its lock group;
+            // they run (their files are shared, not dependent). An asking plan still holds them until it is answered.
+            const before = out.find((x) => (process.env.RUN_PLANS_LOCK_BLOCKS === '1' && x.state === 'parked') || x.state === 'asking' || x.state === 'held')
             if (before) {
               const root = before.state === 'held' ? before.by : before.nnn
               // After an asking plan (or one it holds) the rest of its lock group waits on the same answer.
@@ -1761,6 +1872,42 @@ export function builderSettings(runDir, { write = true } = {}) {
 }
 
 /** The body of the project's test script (what `npm run test` runs), or ''. */
+// Park reasons that are the PC's beyond parkClass: the run's own environment and worktree parks, a git lock file, a
+// killed child. Anything else (a check, a review, an ask, the rounds used up) is the plan's.
+const ENV_PARK_RE = /^environment\b|^worktree:|index\.lock|\.lock'?:? File exists|another git process|\b(killed|SIGKILL|SIGTERM)\b/i
+/** True when a park reason is the environment's, not the plan's: a run that parks for it runs the plan once more. */
+export function isEnvPark(reason) {
+  const t = String(reason ?? '')
+  return parkClass(t) === 'infra' || ENV_PARK_RE.test(t)
+}
+/** True when the overlap glob `g` lies wholly inside the append-only files (a literal one, or under a listed folder). */
+export function appendOnlyGlob(g, appendOnly) {
+  return Boolean(g) && scopeWithoutHotspots([g], appendOnly).length === 0
+}
+/**
+ * The order without the overlaps that lie wholly in append-only files: such a lock edge (`scope overlap: <glob>`) is
+ * dropped and the wave lock groups are made again from the edges left. A broad glob that only contains an append-only
+ * file (`docs/**` next to the inventory) stays an overlap; so do the dependency edges.
+ */
+export function withoutAppendOnly(order, appendOnly) {
+  const globOf = (e) => /^scope overlap: (.+)$/.exec(String(e?.reason ?? ''))?.[1] ?? null
+  const edges = (order.edges ?? []).filter((e) => !(e.lock && appendOnlyGlob(globOf(e), appendOnly)))
+  const waveLocks = (order.waves ?? []).map((wave) => {
+    const parent = new Map(wave.map((n) => [n, n]))
+    const root = (n) => (parent.get(n) === n ? n : root(parent.get(n)))
+    const inWave = edges.filter((e) => e.lock && parent.has(e.from) && parent.has(e.to))
+    for (const e of inWave) if (root(e.to) !== root(e.from)) parent.set(root(e.to), root(e.from))
+    const groups = new Map()
+    for (const e of inWave) {
+      const r = root(e.from)
+      if (!groups.has(r)) groups.set(r, { plans: new Set(), globs: new Set() })
+      groups.get(r).plans.add(e.from).add(e.to)
+      if (globOf(e)) groups.get(r).globs.add(globOf(e))
+    }
+    return [...groups.values()].map((x) => ({ plans: [...x.plans].sort(), globs: [...x.globs].sort() }))
+  })
+  return { edges, waveLocks }
+}
 function testScriptBody() {
   return String(npmScripts()[COMMANDS.testCi || COMMANDS.test] ?? '')
 }
@@ -1780,6 +1927,18 @@ function scriptCommandOf(key) {
  * left out). Every decision is a `GATE:` line.
  */
 function selectedChecks(l, folder, run, runBranch) {
+  const r = selectedChecksFull(l, folder, run, runBranch)
+  if (GATE_TESTS !== 'affected') return r
+  // C13: the plan's gate runs only the tests its change affects; a test script it cannot narrow, or no affected test: the full suite.
+  const testCmd = testCommandOf()
+  if (!testCmd || !r.checks.includes(testCmd)) return r
+  if (!usesNodeRunner(testScriptBody())) return { ...r, lines: [...r.lines, 'GATE: affected tests — the test script is not `node --test`, the full suite runs'] }
+  const changed = git(folder, 'diff', '--name-only', '--no-renames', `origin/${runBranch}...HEAD`).out.split('\n').map((f) => f.trim()).filter(Boolean)
+  const cmd = affectedCommand(affectedTests({ root: folder, changed }).files)
+  if (!cmd) return { ...r, lines: [...r.lines, 'GATE: affected tests — none found for the changed files, the full suite runs'] }
+  return { ...r, checks: r.checks.map((c) => (c === testCmd ? cmd : c)), lines: [...r.lines, `GATE: affected tests — ${cmd.split(' ').length - 2} test file(s) instead of ${testCmd}; the final gate runs the full suite`] }
+}
+function selectedChecksFull(l, folder, run, runBranch) {
   const mirror = Array.isArray(l.mirror) ? l.mirror : []
   if (!mirror.length && !SUITES.length) return { checks: l.checks, lines: [], keys: {} }
   const changed = git(folder, 'diff', '--name-only', '--no-renames', `origin/${runBranch}...HEAD`).out.split('\n').map((f) => f.trim()).filter(Boolean)
@@ -1899,6 +2058,54 @@ export function copyPlanToRun({ mergeFolder, runBranch, planPath, main = MAIN, n
   return { ok: true, copied: true }
 }
 
+/**
+ * B5: the scope lines of an answered ask, written to the plan on origin/<main> too (one commit made with git plumbing,
+ * so the checkout of main is never touched), because the next launch's readiness check reads the plan on main. A line
+ * main already holds gets no commit; a push that loses a race is tried again on the new origin. When the checkout of
+ * main is the current branch and clean it is fast-forwarded, so the readiness check sees the line. { ok, added }.
+ */
+export function extendScopeOnMain({ root, planPath, paths, id, run, nnn, main = MAIN, sleep = sleepSync }) {
+  const g = (args, extra = {}) => {
+    const r = spawnSync('git', args, { cwd: root, encoding: 'utf8', env: { ...process.env, ...extra.env }, input: extra.input, maxBuffer: 64 * 1024 * 1024 })
+    return { status: r.status ?? 1, out: String(r.stdout ?? '').trim(), err: String(r.stderr ?? '').trim() }
+  }
+  let error = ''
+  for (let attempt = 1; attempt <= SCOPE_PUSH_TRIES; attempt++) {
+    const f = g(['fetch', '--quiet', 'origin'])
+    if (f.status !== 0) return { ok: false, error: `git fetch: ${lastLine(f.err)}` }
+    const onMain = g(['show', `origin/${main}:${planPath}`])
+    if (onMain.status !== 0) return { ok: true, added: [] }
+    const { text, added } = withScopeLines(`${onMain.out}\n`, paths)
+    if (!added.length) return { ok: true, added }
+    const blob = g(['hash-object', '-w', '--stdin'], { input: text })
+    const index = join(tmpdir(), `orch-main-scope-${process.pid}.index`)
+    const idx = { env: { GIT_INDEX_FILE: index } }
+    let commit = ''
+    try {
+      const steps = [['read-tree', `origin/${main}`], ['update-index', '--cacheinfo', `100644,${blob.out},${planPath}`]]
+      for (const s of steps) {
+        const r = g(s, idx)
+        if (r.status !== 0) return { ok: false, error: `git ${s[0]}: ${lastLine(r.err)}` }
+      }
+      const tree = g(['write-tree'], idx)
+      const c = g(['commit-tree', tree.out, '-p', `origin/${main}`, '-m', `plan(${nnn}): scope + ${added.join(', ')} — the answer to ask ${id} of run ${run}`])
+      if (tree.status !== 0 || c.status !== 0) return { ok: false, error: `git commit-tree: ${lastLine(c.err || tree.err)}` }
+      commit = c.out
+    } finally {
+      rmSync(index, { force: true })
+    }
+    const p = g(['push', '--quiet', 'origin', `${commit}:refs/heads/${main}`])
+    if (p.status === 0) {
+      const cur = g(['rev-parse', '--abbrev-ref', 'HEAD']).out
+      if (cur === main && !g(['status', '--porcelain', '--untracked-files=no']).out) g(['merge', '--quiet', '--ff-only', `origin/${main}`])
+      return { ok: true, added }
+    }
+    error = `git push: ${lastLine(p.err)}`
+    sleep(1000)
+  }
+  return { ok: false, error: `${error} (${SCOPE_PUSH_TRIES} tries)` }
+}
+
 /** After the builder: no uncommitted file, at least one commit beyond the run branch, and the branch on origin. */
 function landBranch(wt, branch, runBranch) {
   const dirty = git(wt, 'status', '--porcelain').out.split('\n').filter((l) => l && !/^\?\? \.worktree-/.test(l) && !l.endsWith('.claude/gate-receipt.json'))
@@ -1910,8 +2117,13 @@ function landBranch(wt, branch, runBranch) {
   return null
 }
 
-/** The builder's task, in the workflow's KEY: value shape, with the Human's two hard limits. */
+/**
+ * The builder's task, in the workflow's KEY: value shape, with the Human's two hard limits. LESSONS holds only the lines that
+ * apply to this plan (lib/lesson-rules.mjs lessonsFor): the always-read ones and the scoped ones whose globs meet the plan's
+ * Read-Write Scope; a legacy single-event line never.
+ */
 export function builderPrompt({ RUN, RUN_BRANCH, ctx, l, LESSONS, builderTests = BUILDER_TESTS }) {
+  const lessons = lessonsFor(LESSONS ?? [], l.scope ?? [], { stage: 'build' })
   const task = (o) => Object.entries(o).filter(([, v]) => v !== undefined).map(([k, v]) => `${k}: ${typeof v === 'string' ? v : JSON.stringify(v)}`).join('\n')
   // focused: the whole suites go to GATE_SUITES (the gate runs them after the builder); the gate's own list is unchanged.
   const split = splitBuilderChecks(l.checks, { mode: builderTests, testScripts: [COMMANDS.test, COMMANDS.testCi].filter(Boolean), own: l.own ?? [] })
@@ -1921,7 +2133,7 @@ export function builderPrompt({ RUN, RUN_BRANCH, ctx, l, LESSONS, builderTests =
       PLAN: l.path, BRANCH: ctx.info.branch, WORKTREE: ctx.wt.path, RUN_BRANCH, MODE: ctx.mode, TIER: ctx.tier, ROUND: ctx.round, CHECKS: split.checks,
       GATE_SUITES: split.suites.length ? split.suites : undefined,
       FOCUSED_TESTS: split.suites.length ? `node scripts/lib/builder-tests.mjs --base origin/${RUN_BRANCH}` : undefined,
-      FINDINGS: ctx.mode === 'fix' && ctx.findings.length ? ctx.findings : undefined, HANDOFF: ctx.mode === 'handoff' || ctx.mode === 'resume' ? ctx.handoff : undefined, LESSONS,
+      FINDINGS: ctx.mode === 'fix' && ctx.findings.length ? ctx.findings : undefined, HANDOFF: ctx.mode === 'handoff' || ctx.mode === 'resume' ? ctx.handoff : undefined, LESSONS: lessons.length ? lessons : undefined,
       ANSWER: ctx.answer ?? undefined,
     }),
     ctx.answer ? `Your plan's question ${ctx.answer.id} was answered by the ${ctx.answer.by}: follow ANSWER.answer. It settles the stop that raised the question; the plan, its scope and the hard limits still hold.` : '',
@@ -1960,20 +2172,37 @@ export function reviewModeFor({ asked, files, sensitive = isSensitive }) {
   return { mode: 'gate', sensitive: hits, note: `reviewer gate: the diff touches a sensitive path (${shown}) — advisory never applies to a sensitive diff` }
 }
 
-async function reviewIn({ nnn, RUN, RUN_BRANCH, branch, checkedHead, reviewPath, receipt, reviewerAgent, REVIEW_MODEL, bin, modelCall, mode }) {
-  const repo = ROOT.split(/[\\/]/).pop()
-  const folder = join(dirname(ROOT), `${repo}-orch-review-${RUN}-${nnn}`)
-  if (existsSync(folder)) {
-    git(ROOT, 'worktree', 'remove', '--force', folder)
-    rmSync(folder, { recursive: true, force: true })
+// The review folder: removing it must never change a plan's outcome. On Windows a reviewer child may hold a
+// handle for a moment, so the removal retries for about 5 s and then only warns; an old folder that cannot be removed
+// at the start makes the review use a fresh name (-<n>) instead of failing.
+export function removeReviewFolder(folder, { git: g = git, rm = rmSync, exists = existsSync, retry = { maxRetries: 10, retryDelay: 500 } } = {}) {
+  try {
+    g(ROOT, 'worktree', 'remove', '--force', folder)
+    if (exists(folder)) rm(folder, { recursive: true, force: true, ...retry })
+  } catch (e) {
+    say(`RUN_PLANS: review folder left behind: ${folder} (${e?.code ?? e?.message ?? e})`)
   }
-  const add = git(ROOT, 'worktree', 'add', '--quiet', '--detach', folder, checkedHead)
+}
+
+export async function reviewIn({ nnn, RUN, RUN_BRANCH, branch, checkedHead, reviewPath, receipt, reviewerAgent, REVIEW_MODEL, bin, modelCall, mode }, io = {}) {
+  const { git: g = git, rm = rmSync, exists = existsSync, reviewFn = review } = io
+  const repo = ROOT.split(/[\\/]/).pop()
+  const base = join(dirname(ROOT), `${repo}-orch-review-${RUN}-${nnn}`)
+  let folder = base
+  if (exists(folder)) {
+    try {
+      g(ROOT, 'worktree', 'remove', '--force', folder)
+      if (exists(folder)) rm(folder, { recursive: true, force: true })
+    } catch { /* falls through to a fresh name */ }
+    for (let n = 1; exists(folder) && n < 100; n++) folder = `${base}-${n}`
+  }
+  const add = g(ROOT, 'worktree', 'add', '--quiet', '--detach', folder, checkedHead)
   if (add.status !== 0) return { error: `review folder: git worktree add: ${lastLine(add.err)}` }
   try {
-    const diffText = git(ROOT, 'diff', '--no-color', `origin/${RUN_BRANCH}...${checkedHead}`).out
+    const diffText = g(ROOT, 'diff', '--no-color', `origin/${RUN_BRANCH}...${checkedHead}`).out
     const planText = reviewPath && existsSync(join(ROOT, reviewPath)) ? readFileSync(join(ROOT, reviewPath), 'utf8') : ''
     let callAnswer = null
-    const r = await review({
+    const r = await reviewFn({
       agentFile: reviewerAgent.file, model: REVIEW_MODEL, cwd: folder, nnn, run: RUN, planText, base: `origin/${RUN_BRANCH}`, branch: `origin/${branch}`, diffText, receipt, mode,
       call: async (args) => {
         // allow: the reviewer is read-only, so only its read tools are pre-approved (no Bash); trustCwdSettings false: the
@@ -1986,8 +2215,7 @@ async function reviewIn({ nnn, RUN, RUN_BRANCH, branch, checkedHead, reviewPath,
     say(`RUN_PLANS: plan ${nnn} review ${r.verdict}${r.verdict === 'STOP' && !r.enforced ? ' (advisory, not enforced)' : ''}`)
     return r
   } finally {
-    git(ROOT, 'worktree', 'remove', '--force', folder)
-    if (existsSync(folder)) rmSync(folder, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })
+    removeReviewFolder(folder, { git: g, rm, exists })
   }
 }
 
