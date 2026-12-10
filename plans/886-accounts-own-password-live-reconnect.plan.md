@@ -74,6 +74,22 @@ plans/886-accounts-own-password-live-reconnect.plan.md
 src/app/pages/platform-dashboard/components/platform-business-dialog/platform-business-dialog.component.spec.ts
 shared/auth-error-codes.json
 src/app/core/utils/auth-messages.util.ts
+src/app/core/components/terms-gate/terms-gate.component.spec.ts
+src/app/core/services/access.service.spec.ts
+src/app/core/services/assistant-run-data.service.spec.ts
+src/app/core/services/business.service.spec.ts
+src/app/core/services/front-desk-badge.service.spec.ts
+src/app/core/services/inbox-badge.service.spec.ts
+src/app/core/services/master-push.service.spec.ts
+src/app/core/services/metadata-registry.service.spec.ts
+src/app/core/services/permission.service.spec.ts
+src/app/core/services/preparation-registry.service.spec.ts
+src/app/core/services/signed-out-redirect.service.spec.ts
+src/app/core/services/station-registry.service.spec.ts
+src/app/core/services/taxonomy-store.service.spec.ts
+src/app/core/services/terms.service.spec.ts
+src/app/core/services/unit-registry.service.spec.ts
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
