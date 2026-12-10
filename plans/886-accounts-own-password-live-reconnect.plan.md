@@ -88,6 +88,8 @@ src/app/core/services/taxonomy-store.service.spec.ts
 src/app/core/services/terms.service.spec.ts
 src/app/core/services/unit-registry.service.spec.ts
 docs/workflow-kit/manifest.json
+shared/auth-error-codes.json
+src/app/core/utils/auth-messages.util.ts
 ```
 
 ## Read Scope
