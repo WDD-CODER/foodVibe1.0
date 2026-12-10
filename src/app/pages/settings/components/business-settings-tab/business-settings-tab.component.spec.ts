@@ -12,6 +12,7 @@ import type { Business } from '@schemas/entities'
 import type { BusinessKind } from '@schemas/modules-pure'
 import { ConfirmModalService } from '@services/confirm-modal.service'
 import { BusinessSettingsTabComponent } from './business-settings-tab.component'
+import { stubPhoneWidth } from 'src/testing/phone-width'
 
 const MONTH_TARGETS = { foodPct: 32, labourPct: 33, primePct: 65, fixedPct: 25, profitPct: 10 }
 
@@ -33,6 +34,9 @@ const BUSINESS: Business = {
 }
 
 describe('BusinessSettingsTabComponent', () => {
+  // The Karma frame is wider than a phone since plan 874 (≤599px); these cases check the phone layout.
+  beforeEach(() => stubPhoneWidth())
+
   let fixture: ComponentFixture<BusinessSettingsTabComponent>
   let business_: ReturnType<typeof signal<Business | null>>
   let updateSettings: jasmine.Spy

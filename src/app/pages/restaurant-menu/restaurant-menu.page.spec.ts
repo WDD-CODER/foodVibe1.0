@@ -17,6 +17,7 @@ import { TaxonomyStore } from '@services/taxonomy-store.service'
 import type { MenuDish } from '@models/menu-dish.model'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
 import { TOOLTIP_HOVER_DELAY_MS } from 'src/app/shared/tooltip/tooltip.directive'
+import { stubPhoneWidth } from 'src/testing/phone-width'
 
 @Component({ selector: 'app-menu-dish-dialog', standalone: true, template: '<div data-testid="dialog-stub"></div>' })
 class DialogStub {
@@ -47,6 +48,9 @@ const dish = (_id: string, extra: Partial<MenuDish> = {}): MenuDish =>
   }) as MenuDish
 
 describe('RestaurantMenuPage (plan 725)', () => {
+  // The Karma frame is wider than a phone since plan 874 (≤599px); these cases check the phone layout.
+  beforeEach(() => stubPhoneWidth())
+
   let fixture: ComponentFixture<RestaurantMenuPage>
   let dishes_: WritableSignal<MenuDish[]>
   let loadFailed_: WritableSignal<boolean>
