@@ -4,10 +4,18 @@
     <app-form-field label="supplier" class="invoice-strip__supplier">
       <app-custom-select
         [ngModel]="supplierId()"
-        (ngModelChange)="supplierId.set($event)"
-        [options]="supplierOptions()"
+        (ngModelChange)="onSupplierPicked($event)"
+        [options]="selectOptions_()"
         placeholder="import_no_supplier"
         [typeToFilter]="true"
+        [addNewValue]="addSupplierValue"
+        addNewLabelKey="add_supplier"
+        [allowTypedAdd]="true"
+        (addNewChosen)="addSupplier.emit($event)"
+        [freeText]="unknownName_()"
+        freeTextTag="import_supplier_missing_tag"
+        freeTextTagHint="import_supplier_missing_tag_hint"
+        (freeTextTagClick)="addSupplier.emit(unknownName_()!)"
         [disabled]="disabled()"
         [disabledWhy]="disabledWhy()"
         data-testid="invoice-supplier"
@@ -40,22 +48,6 @@
     </app-form-field>
   </div>
 
-  @if (printedSupplierName() && !supplierId()) {
-    <p class="invoice-strip__note" data-testid="invoice-supplier-printed">
-      {{ 'invoice_supplier_printed' | translatePipe }} {{ printedSupplierName() }}
-    </p>
-  }
-  @if (canAddSupplier() && !supplierId()) {
-    <button
-      type="button"
-      class="c-btn-ghost invoice-strip__chip"
-      data-testid="invoice-add-supplier"
-      [appDisabledWhy]="disabledWhy()"
-      (click)="addSupplier.emit()"
-    >
-      {{ 'import_add_invoice_supplier' | translatePipe }}
-    </button>
-  }
   @if (isSuggested() && supplierId()) {
     <span
       class="c-chip c-chip--tag c-chip--sm c-chip--teal invoice-strip__chip"

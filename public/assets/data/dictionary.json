@@ -4851,6 +4851,21 @@
     "must_change_pw_save": "שמירה והמשך",
     "sign_out_everywhere_tip": "מנתק אתכם מכל המכשירים שבהם אתם מחוברים",
     "platform_ai_scans_used_unlimited": "נסרקו {{used}} החודש · {{tokens}} טוקנים · ללא הגבלה",
-    "platform_ai_scans_used_limit": "נסרקו {{used}} מתוך {{limit}} החודש · נשארו {{left}} · {{tokens}} טוקנים"
+    "platform_ai_scans_used_limit": "נסרקו {{used}} מתוך {{limit}} החודש · נשארו {{left}} · {{tokens}} טוקנים",
+    "import_supplier_missing_tag": "ספק לא קיים",
+    "import_supplier_missing_tag_hint": "הספק שכתוב בחשבונית לא קיים אצלכם. לחצו כדי להוסיף אותו",
+    "import_flag_new_hint": "אין אצלכם מוצר בשם הזה — ייווצר מוצר חדש",
+    "import_flag_update_hint": "יש מוצר בשם הזה — המחיר יתעדכן עליו",
+    "import_flag_rise_hint": "המחיר גבוה מהמחיר השמור",
+    "import_flag_duplicate_hint": "השם מופיע פעמיים — נשמרת השורה האחרונה",
+    "import_flag_unknown_unit_hint": "יחידת הרכש לא ברשימת היחידות, לכן לא תישמר",
+    "import_review_unit_unknown": "היחידה לא זוהתה",
+    "import_review_ai_unsure": "הקריאה לא בטוחה בשורה הזו — בדקו שם, כמות ומחיר",
+    "import_review_purchase_qty_missing": "יש מחיר לאריזה אבל לא כמות באריזה",
+    "import_review_price_mismatch": "מחיר היחידה והסכום לא מתאימים — חושב מחיר מהסכום",
+    "import_review_total_without_qty": "יש סכום בלי כמות — הסכום נלקח כמחיר ליחידה",
+    "import_review_no_price": "לא נמצא מחיר בשורה",
+    "recipe_equipment_missing": "ציוד בשורה {n} לא נבחר",
+    "recipe_yield_missing": "כמות התפוקה חסרה"
   }
 }

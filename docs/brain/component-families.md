@@ -38,7 +38,9 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
   Tab closes), rule F (contains, prefix first), rule X (an exact name hides the add row) and the add label; the page owns
   what a pick or an add does (`(picked)`, `(addChosen)`: rule W opens the add window, rule M announces it).
 - Pick one value of a short fixed list instead: `src/app/shared/custom-select/` · `app-custom-select` (CVA;
-  `typeToFilter`, `allowTypedAdd`, `addNewValue`, `addNewLabelKey`, `variant`).
+  `typeToFilter`, `allowTypedAdd`, `addNewValue`, `addNewLabelKey`, `variant`; plan 890: `freeText` shows a name in the
+  field while nothing is chosen, with a clickable `freeTextTag` / `freeTextTagHint` reporting `(freeTextTagClick)` —
+  typeToFilter only).
 - When: the user types to find an item (or a new one) and picks it — recipe/product/ingredient search, dish and category
   pickers, equipment search. Server searches pass `[clientFilter]="false"`; rich rows use an `<ng-template>` child.
 - Inputs / variants: `options`, `[(query)]`, `[(open)]`, `labelOf`, `keyOf`, `clientFilter`, `minChars`, `maxResults`,

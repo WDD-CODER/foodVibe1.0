@@ -70,7 +70,14 @@ export class CustomSelectComponent implements ControlValueAccessor {
   allowTypedAdd = input<boolean>(false)
   /** Why the select cannot be opened (translated). With a reason it is blocked and says why in a tooltip (plan 747). */
   disabledWhy = input<string | null>(null)
+  /** Plan 890: a name shown in the field while nothing is chosen (typeToFilter only), e.g. one read from a file. */
+  freeText = input<string | null>(null)
+  /** Dictionary key of the clickable tag beside `freeText`; no tag when empty. */
+  freeTextTag = input<string>('')
+  /** Dictionary key of the tag's tooltip. */
+  freeTextTagHint = input<string>('')
 
+  freeTextTagClick = output<void>()
   valueChange = output<string>()
   /** Emitted right before the add-new sentinel is selected: the typed new name, or '' for the generic add. */
   addNewChosen = output<string>()
@@ -164,7 +171,7 @@ export class CustomSelectComponent implements ControlValueAccessor {
   protected inputDisplayValue_ = computed(() => {
     if (this.isOpen()) return this.searchQuery_()
     const v = this._value()
-    if (!v) return ''
+    if (!v) return this.freeText() ?? ''
     const label = this.selectedLabel()
     return this.translateLabels() ? this.translationService.translate(label) : label
   })
@@ -177,6 +184,31 @@ export class CustomSelectComponent implements ControlValueAccessor {
     const placeholderLen = placeholderText.length
     return Math.max(4, placeholderLen, displayLen)
   })
+
+  /** The free text standing in the field: nothing is chosen. */
+  protected shownFreeText_ = computed(() => (this._value() ? null : this.freeText() || null))
+
+  /** The tag hides while the user types. */
+  protected showFreeTextTag_ = computed(
+    () => !!this.shownFreeText_() && !!this.freeTextTag() && !(this.isOpen() && this.searchQuery_())
+  )
+
+  protected onTagClick(event: Event): void {
+    event.stopPropagation()
+    if (this.blocked_()) return
+    this.close()
+    // The tag disappears once the name is added, so the field is what a closing popup hands the focus back to.
+    const field = this.inputRef()?.nativeElement
+    field?.setAttribute('data-restore-focus', '')
+    field?.focus()
+    field?.removeAttribute('data-restore-focus')
+    this.freeTextTagClick.emit()
+  }
+
+  /** The tag's own Enter / Space press it; they must not reach the host and toggle the list. */
+  protected onTagKeydown(event: KeyboardEvent): void {
+    if (event.key !== 'Tab' && event.key !== 'Escape') event.stopPropagation()
+  }
 
   private displayLabel_(label: string): string {
     return this.translateLabels() ? this.translationService.translate(label) : label

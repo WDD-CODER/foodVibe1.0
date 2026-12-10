@@ -116,6 +116,11 @@
     min-width: 4ch;
   }
 
+  .custom-select-tag {
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+
   lucide-icon {
     flex-shrink: 0;
     pointer-events: none;
