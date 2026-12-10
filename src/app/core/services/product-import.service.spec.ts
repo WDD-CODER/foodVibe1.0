@@ -72,4 +72,38 @@ describe('ProductImportService', () => {
     req.flush({ created: 1, updated: 0, skipped: 0, skippedRows: [], invoiceId: 'inv1' })
     expect((await result).invoiceId).toBe('inv1')
   })
+
+  it('plan 891: two apply calls made one after the other each send their own invoice and rows', async () => {
+    const row = (name: string, price: number) => ({
+      name,
+      baseUnit: 'kg',
+      price,
+      category: null,
+      purchaseUnit: null,
+      purchaseQty: null
+    })
+    const first: ApplyInvoice = {
+      supplierName: 'ירקן',
+      invoiceNumber: 'A-1',
+      source: 'photo',
+      lines: [{ printedName: 'בצל', needsReview: false, row: 0 }]
+    }
+    const second: ApplyInvoice = {
+      supplierName: 'מאפייה',
+      invoiceNumber: 'B-2',
+      source: 'pdf',
+      lines: [{ printedName: 'לחם', needsReview: false, row: 0 }]
+    }
+    const one = service.apply('sup1', [row('בצל', 3)], first)
+    const req1 = http.expectOne(`${BASE}/apply`)
+    expect(req1.request.body).toEqual({ supplierId: 'sup1', rows: [row('בצל', 3)], invoice: first })
+    req1.flush({ created: 1, updated: 0, skipped: 0, skippedRows: [], invoiceId: 'inv-a' })
+    expect((await one).invoiceId).toBe('inv-a')
+    const two = service.apply('sup2', [row('לחם', 9)], second)
+    const req2 = http.expectOne(`${BASE}/apply`)
+    expect(req2.request.body).toEqual({ supplierId: 'sup2', rows: [row('לחם', 9)], invoice: second })
+    req2.flush({ created: 1, updated: 0, skipped: 0, skippedRows: [], invoiceId: 'inv-b' })
+    expect((await two).invoiceId).toBe('inv-b')
+    expect(reload).toHaveBeenCalledTimes(2)
+  })
 })

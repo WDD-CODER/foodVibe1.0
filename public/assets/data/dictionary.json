@@ -4845,6 +4845,22 @@
     "invoice_credit_note_hint": "כך נקרא המסמך. זיכוי לא משנה מחירים; אפשר לבטל את הסימון.",
     "invoice_total": "סה״כ בחשבונית",
     "invoice_vat_amount": "מע״מ",
-    "price_history_no_supplier": "ללא ספק"
+    "price_history_no_supplier": "ללא ספק",
+    "import_batch_title": "חשבוניות שנקראו",
+    "import_batch_summary": "{invoices} חשבוניות · {lines} שורות · {ready} מוכנות לשמירה",
+    "import_batch_save_all": "שמירת הכל",
+    "import_batch_save_all_hint": "שומר את החשבוניות המוכנות אחת אחרי השנייה",
+    "import_batch_add_more": "הוספת עוד חשבוניות",
+    "import_batch_reading": "קורא…",
+    "import_batch_failed": "לא הצלחנו לקרוא את החשבונית הזו",
+    "import_batch_retry": "נסו שוב",
+    "import_batch_remove": "הסרת החשבונית",
+    "import_batch_saved": "נשמרה",
+    "import_batch_too_many": "אפשר לקרוא עד 10 חשבוניות בבת אחת",
+    "import_batch_bad_type": "הקובץ הזה אינו תמונה או PDF",
+    "import_batch_too_large": "הקובץ גדול מדי",
+    "import_batch_drop_here": "אפשר גם לגרור לכאן כמה חשבוניות",
+    "import_batch_save_blocked_reading": "אפשר לשמור אחרי שהקריאה מסתיימת",
+    "import_batch_save_blocked_none": "אין חשבונית מוכנה לשמירה"
   }
 }

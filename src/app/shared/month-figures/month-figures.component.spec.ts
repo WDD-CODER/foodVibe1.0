@@ -3,7 +3,7 @@ import { TranslationService } from '@services/translation.service'
 import { monthFigures, type MonthInput } from '../../core/engine/month-plan'
 import { MonthFiguresComponent } from './month-figures.component'
 import { By } from '@angular/platform-browser'
-import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
+import { TOOLTIP_TAP_QUERY, TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 
 /** The text the shared tooltip on this element carries (what the browser `title` used to hold). */
 function tipOf(fixture: ComponentFixture<unknown>, el: Element | null | undefined): string | null {
@@ -120,6 +120,11 @@ describe('MonthFiguresComponent (plan 728)', () => {
       const labour = money('mf-actual-labour')
       expect(labour.textContent!.trim()).toBe('₪40,000.00')
       expect(labour.getAttribute('title')).toBeNull()
+      // Plan 762: a tap opens the tooltip only where it works by tap (a phone, or no hover).
+      const real = window.matchMedia.bind(window)
+      spyOn(window, 'matchMedia').and.callFake((q: string) =>
+        q === TOOLTIP_TAP_QUERY ? ({ matches: true } as MediaQueryList) : real(q)
+      )
       labour.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch', bubbles: true }))
       labour.click()
       expect(tip()?.textContent).toContain('מהתחזית')

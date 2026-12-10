@@ -4,10 +4,34 @@
  * and the file store by the in-memory fake of plan 619. This proves the plumbing and the cleaning, not the real model.
  */
 
+// Plan 891: under `node --test` (no vitest globals) this file runs itself through the server's vitest and reports
+// the outcome as one node test; the cases below are written for vitest.
+if (!globalThis.describe) {
+  const nodeTest = require('node:test');
+  const assert = require('node:assert/strict');
+  const { spawnSync } = require('node:child_process');
+  const path = require('node:path');
+  nodeTest.test('ai-invoice-read.test.js passes under the server vitest', () => {
+    const serverDir = path.join(__dirname, '..');
+    const vitest = path.join(serverDir, 'node_modules', 'vitest', 'vitest.mjs');
+    const run = spawnSync(process.execPath, [vitest, 'run', 'test/ai-invoice-read.test.js'], {
+      cwd: serverDir,
+      encoding: 'utf8',
+      timeout: 300000,
+    });
+    assert.equal(run.status, 0, `${run.stdout ?? ''}\n${run.stderr ?? ''}`.slice(-4000));
+  });
+  // The vitest names the cases below use do nothing here.
+  const noop = () => undefined;
+  Object.assign(globalThis, { describe: noop, it: noop, beforeAll: noop, afterAll: noop, beforeEach: noop, afterEach: noop });
+}
+
 const request = require('supertest');
 
 process.env.GEMINI_API_KEY = 'test-key';
-process.env.INVOICE_READ_LIMIT_MAX = '3';
+// Plan 891: the default limit (60 per 15 minutes per user) is what runs here, so a batch of reads is tested as it is.
+delete process.env.INVOICE_READ_LIMIT_MAX;
+const DEFAULT_INVOICE_READ_LIMIT = 60;
 const { buildTestApp, teardownTestApp, signTestToken, testDb } = require('./helpers/app');
 const { resetForTests, getUsageCount } = require('../services/gemini-client');
 const { setFileStoreForTests, createMemoryFileStore } = require('../services/file-store');
@@ -222,15 +246,24 @@ describe('permission, limiter and prompt', () => {
     expect(res.status).toBe(401);
   });
 
-  it('with INVOICE_READ_LIMIT_MAX=3 the fourth read of one user answers 429', async () => {
+  it('under the default limit the read after the sixtieth of one user answers 429', async () => {
     const token = ownerToken();
-    for (let i = 0; i < 3; i += 1) {
+    for (let i = 0; i < DEFAULT_INVOICE_READ_LIMIT; i += 1) {
       fetchMock.mockResolvedValueOnce(reply({}));
       expect((await post(file(), token)).status).toBe(200);
     }
-    const fourth = await post(file(), token);
-    expect(fourth.status).toBe(429);
-    expect(fetchMock).toHaveBeenCalledTimes(3);
+    const over = await post(file(), token);
+    expect(over.status).toBe(429);
+    expect(fetchMock).toHaveBeenCalledTimes(DEFAULT_INVOICE_READ_LIMIT);
+  }, 60000);
+
+  it('plan 891: five reads from one user in a row all answer 200 under the default limit', async () => {
+    const token = ownerToken();
+    for (let i = 0; i < 5; i += 1) {
+      fetchMock.mockResolvedValueOnce(reply({ invoiceNumber: `INV-${i}` }));
+      expect((await post(file(), token)).status).toBe(200);
+    }
+    expect(fetchMock).toHaveBeenCalledTimes(5);
   });
 
   it('the system instruction is the fixed prompt; category names are in the user part', async () => {

@@ -6,6 +6,7 @@ import { GeminiService } from '@services/gemini.service'
 import { LoggingService } from '@services/logging.service'
 import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
+import { TOOLTIP_TAP_QUERY } from 'src/app/shared/tooltip/tooltip.directive'
 
 class FakeRecorder {
   static supported = ['audio/webm', 'audio/mp4']
@@ -110,6 +111,11 @@ describe('VoiceNoteComponent', () => {
   })
 
   it('with nothing recorded or written the send button says why, and works once there is text (plan 747)', () => {
+    // Plan 762: a click opens the reason only where the tooltip works by tap; this click stands for a tap.
+    const real = window.matchMedia.bind(window)
+    spyOn(window, 'matchMedia').and.callFake((q: string) =>
+      q === TOOLTIP_TAP_QUERY ? ({ matches: true } as MediaQueryList) : real(q)
+    )
     create(false)
     const send = el.querySelector<HTMLButtonElement>('.voice-note-send')!
     expect(send.disabled).toBeFalse()

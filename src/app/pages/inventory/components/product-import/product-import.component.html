@@ -64,7 +64,15 @@
     }
 
     @if (!embedded() || errorKey_()) {
-      <section class="import-paste c-glass-panel" [class.import-paste--compact]="rows_().length > 0">
+      <section
+        class="import-paste c-glass-panel"
+        data-testid="import-drop-area"
+        [class.import-paste--compact]="rows_().length > 0"
+        [class.import-paste--drop]="isDragOver_()"
+        (dragover)="onDragOver($event)"
+        (dragleave)="onDragLeave()"
+        (drop)="onDrop($event)"
+      >
         @if (!embedded()) {
           <app-form-field label="import_paste_hint" forId="import-text">
             <textarea
@@ -106,6 +114,7 @@
               #uploadInput
               type="file"
               accept="image/jpeg,image/png,image/webp,application/pdf"
+              multiple
               hidden
               data-testid="import-photo-upload-input"
               (change)="onFileChosen($event)"
@@ -144,6 +153,7 @@
           </div>
 
           <p class="import-hint" data-testid="import-photo-privacy">{{ 'invoice_file_privacy' | translatePipe }}</p>
+          <p class="import-hint" data-testid="import-drop-hint">{{ 'import_batch_drop_here' | translatePipe }}</p>
         }
 
         @if (errorKey_(); as errorKey) {
@@ -152,6 +162,10 @@
           </p>
         }
       </section>
+    }
+
+    @if (isBatchOpen_()) {
+      <app-invoice-batch />
     }
 
     @if (rows_().length > 0) {

@@ -154,6 +154,11 @@ describe('RestaurantMenuPage (plan 725)', () => {
       add: { imports: [DialogStub, BadgeStub] }
     })
     fixture = TestBed.createComponent(RestaurantMenuPage)
+    // The list measures its own width (plan 745); a wide host keeps every column in its own cell whatever the
+    // test browser's window size is.
+    const host = fixture.nativeElement as HTMLElement
+    host.style.display = 'block'
+    host.style.width = '1600px'
     fixture.detectChanges()
     await flush()
   }

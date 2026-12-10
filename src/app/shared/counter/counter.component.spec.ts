@@ -2,6 +2,7 @@ import { Component } from '@angular/core'
 import { ComponentFixture, TestBed, fakeAsync, tick, discardPeriodicTasks } from '@angular/core/testing'
 import { CounterComponent } from './counter.component'
 import { TranslationService } from '@services/translation.service'
+import { TOOLTIP_TAP_QUERY } from 'src/app/shared/tooltip/tooltip.directive'
 
 @Component({
   standalone: true,
@@ -80,6 +81,13 @@ describe('CounterComponent', () => {
   describe('a button at its limit says why (plan 747)', () => {
     const tip = (): string | undefined => document.body.querySelector('.c-tooltip')?.textContent?.trim()
 
+    // Plan 762: a click opens the reason only where the tooltip works by tap; these clicks stand for taps.
+    beforeEach(() => {
+      const real = window.matchMedia.bind(window)
+      spyOn(window, 'matchMedia').and.callFake((q: string) =>
+        q === TOOLTIP_TAP_QUERY ? ({ matches: true } as MediaQueryList) : real(q)
+      )
+    })
     afterEach(() => document.body.querySelectorAll('.c-tooltip').forEach((n) => n.remove()))
 
     it('minus at the minimum is not natively disabled and a click shows why_at_min', () => {

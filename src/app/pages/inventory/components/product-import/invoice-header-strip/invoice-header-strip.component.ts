@@ -52,6 +52,8 @@ export class InvoiceHeaderStripComponent {
   /** The printed supplier is not in the list, so it can be added from here. */
   readonly canAddSupplier = input(false)
   readonly addSupplier = output<void>()
+  /** Plan 891: keeps the field ids apart when several strips share a page (one per invoice of a batch). */
+  readonly idSuffix = input('')
 
   protected readonly formatMoney = formatMoney
 

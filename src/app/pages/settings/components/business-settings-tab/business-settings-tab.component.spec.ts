@@ -12,6 +12,7 @@ import type { Business } from '@schemas/entities'
 import type { BusinessKind } from '@schemas/modules-pure'
 import { ConfirmModalService } from '@services/confirm-modal.service'
 import { BusinessSettingsTabComponent } from './business-settings-tab.component'
+import { TOOLTIP_TAP_QUERY } from 'src/app/shared/tooltip/tooltip.directive'
 
 const MONTH_TARGETS = { foodPct: 32, labourPct: 33, primePct: 65, fixedPct: 25, profitPct: 10 }
 
@@ -333,6 +334,11 @@ describe('BusinessSettingsTabComponent', () => {
     fixture.detectChanges()
     expect(fixture.componentInstance.form.controls.monthTargets.controls.foodPct.hasError('max')).toBeTrue()
     // aria-disabled alone stays set without the range check (nothing to save), so read the reason it gives.
+    // Plan 762: a click opens the reason only where the tooltip works by tap; this click stands for a tap.
+    const real = window.matchMedia.bind(window)
+    spyOn(window, 'matchMedia').and.callFake((q: string) =>
+      q === TOOLTIP_TAP_QUERY ? ({ matches: true } as MediaQueryList) : real(q)
+    )
     saveBtn().click()
     expect(saveBtn().getAttribute('aria-disabled')).toBe('true')
     const tipId = saveBtn().getAttribute('aria-describedby')!

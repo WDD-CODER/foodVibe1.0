@@ -29,6 +29,7 @@ import { AddSupplierFlowService } from '@services/add-supplier-flow.service'
 import { ProductDataService } from '@services/product-data.service'
 import { SourceFileService } from '@services/source-file.service'
 import { ProductImportComponent } from './product-import.component'
+import { toPreviewRow } from './invoice-import.util'
 
 const row = (name: string, price: number | null, extra: Partial<ImportRow> = {}): ImportRow => ({
   name,
@@ -908,6 +909,82 @@ describe('ProductImportComponent', () => {
       expect(byId('import-photo-hint')).toBeNull()
     })
 
+    describe('several files at once (plan 891)', () => {
+      async function chooseFiles(...files: File[]): Promise<void> {
+        const input = byId<HTMLInputElement>('import-photo-upload-input')!
+        const transfer = new DataTransfer()
+        for (const file of files) transfer.items.add(file)
+        input.files = transfer.files
+        input.dispatchEvent(new Event('change'))
+        for (let i = 0; i < 4; i++) {
+          await fixture.whenStable()
+          fixture.detectChanges()
+        }
+      }
+      const jpg = (name: string, size: number) => new File([new Uint8Array(size)], name, { type: 'image/jpeg' })
+
+      it('the upload input takes several files; the camera one stays one photo at a time', async () => {
+        await setup(of({ rows: [], truncated: false }))
+        expect(byId<HTMLInputElement>('import-photo-upload-input')!.multiple).toBeTrue()
+        expect(byId<HTMLInputElement>('import-photo-camera-input')!.multiple).toBeFalse()
+      })
+
+      it('choosing one file still opens the existing single-invoice review exactly as before', async () => {
+        await setup(of({ rows: [], truncated: false }))
+        readInvoice.and.resolveTo(readResult([row('בצל', 3.5), row('גזר', 4)]))
+        await chooseFiles(jpg('a.jpg', 1))
+        expect(readInvoice).toHaveBeenCalledTimes(1)
+        expect(all('import-row').length).toBe(2)
+        expect(byId('import-preview')).not.toBeNull()
+        expect(byId('invoice-batch')).toBeNull()
+      })
+
+      it('choosing two or more files opens the batch review, one read per file', async () => {
+        await setup(of({ rows: [], truncated: false }))
+        readInvoice.and.callFake(async () => readResult([row('בצל', 3.5)]))
+        const files = [jpg('a.jpg', 1), jpg('b.jpg', 2)]
+        await chooseFiles(...files)
+        expect(readInvoice).toHaveBeenCalledTimes(2)
+        expect(readInvoice.calls.allArgs().map((args) => args[0])).toEqual(files)
+        expect(byId('invoice-batch')).not.toBeNull()
+        expect(all('batch-section').length).toBe(2)
+        expect(byId('import-preview')).toBeNull()
+        expect(fixture.componentInstance.hasRealChanges()).toBeTrue()
+      })
+
+      it('a file chosen while a batch is open joins the batch', async () => {
+        await setup(of({ rows: [], truncated: false }))
+        readInvoice.and.callFake(async () => readResult([row('בצל', 3.5)]))
+        await chooseFiles(jpg('a.jpg', 1), jpg('b.jpg', 2))
+        await chooseFiles(jpg('c.jpg', 3))
+        expect(all('batch-section').length).toBe(3)
+        expect(byId('import-preview')).toBeNull()
+      })
+
+      it('files dropped on the file area are taken like chosen ones', async () => {
+        await setup(of({ rows: [], truncated: false }))
+        readInvoice.and.callFake(async () => readResult([row('בצל', 3.5)]))
+        const transfer = new DataTransfer()
+        transfer.items.add(jpg('a.jpg', 1))
+        transfer.items.add(jpg('b.jpg', 2))
+        byId('import-drop-area')!.dispatchEvent(new DragEvent('drop', { dataTransfer: transfer, cancelable: true }))
+        for (let i = 0; i < 4; i++) {
+          await fixture.whenStable()
+          fixture.detectChanges()
+        }
+        expect(all('batch-section').length).toBe(2)
+      })
+
+      it('a pasted price list is unchanged', async () => {
+        await setup(of({ rows: [row('עגבנייה', 6.2)], truncated: false }))
+        await pasteAndParse()
+        expect(parsePriceList).toHaveBeenCalledTimes(1)
+        expect(readInvoice).not.toHaveBeenCalled()
+        expect(all('import-row').length).toBe(1)
+        expect(byId('invoice-batch')).toBeNull()
+      })
+    })
+
     it('photo rows get the same name matching as pasted rows', async () => {
       await setup(of({ rows: [], truncated: false }))
       readInvoice.and.resolveTo(readResult([row('עגבניות', 6.2)]))
@@ -1492,11 +1569,10 @@ describe('ProductImportComponent', () => {
       const comp = fixture.componentInstance as unknown as {
         rows_: { set(rows: unknown[]): void }
         supplierId_: { set(id: string): void }
-        toPreviewRow_(r: ImportRow): unknown
         gapLines_(): unknown[]
       }
       comp.supplierId_.set('sup1')
-      comp.rows_.set([comp.toPreviewRow_(row('עגבנייה', 6.2))])
+      comp.rows_.set([toPreviewRow(row('עגבנייה', 6.2), 1)])
       expect(comp.gapLines_()).toEqual([])
       fixture.detectChanges()
       expect(byId('credit-strip')).toBeNull()

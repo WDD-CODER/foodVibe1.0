@@ -30,7 +30,7 @@ import { KitchenStateService } from '@services/kitchen-state.service'
 import { LoggingService } from '@services/logging.service'
 import { MetadataRegistryService } from '@services/metadata-registry.service'
 import { PermissionService } from '@services/permission.service'
-import { ApplyRow, ImportRow, InvoiceReadResult, ProductImportService } from '@services/product-import.service'
+import { ImportRow, InvoiceReadResult, ProductImportService } from '@services/product-import.service'
 import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
 import { formatMoney, roundMoney } from 'src/app/core/engine/rounding'
@@ -41,29 +41,21 @@ import { MenuDishCostService } from '@services/menu-dish-cost.service'
 import { dishComponentsOf } from '@models/menu-dish.model'
 import { ReturnToService } from '@services/return-to.service'
 import { BUSINESS_SETTINGS_DEFAULTS } from '@schemas/entities'
-import { priceInProductUnit } from '@schemas/units/price-unit'
 import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 import { warnBeforeUnload } from '@utils/leave-warning.util'
 import { incrementGeminiUsage } from '@utils/gemini-usage.util'
-import {
-  isBigPriceChange,
-  isPriceRiseAlert,
-  previousPriceOf,
-  priceChangePct,
-  recipesUsingProducts
-} from '@utils/price-change.util'
+import { priceChangePct, recipesUsingProducts } from '@utils/price-change.util'
 import { ConfirmModalService } from '@services/confirm-modal.service'
 import { AddSupplierFlowService } from '@services/add-supplier-flow.service'
 import { SourceFileService } from '@services/source-file.service'
-import { chooseSupplier } from 'src/app/core/engine/supplier-choice'
 import { PendingUnitsPanelComponent } from './pending-units-panel/pending-units-panel.component'
-import { knownUnitAmount } from './pending-units.util'
-import { registerDraftMetadata, resolveDraftMetadata } from '../../services/ai-draft-metadata.util'
 import { TextareaAutoGrowDirective } from '@directives/textarea-auto-grow.directive'
 import { SelectOnFocusDirective } from '@directives/select-on-focus.directive'
 import { NumberBoxDirective } from '@directives/number-box.directive'
 import { InvoiceHeaderStripComponent } from './invoice-header-strip/invoice-header-strip.component'
 import { PriceImpactPanelComponent, PriceImpactRow } from './price-impact-panel/price-impact-panel.component'
+import { InvoiceBatchComponent } from './invoice-batch/invoice-batch.component'
+import { InvoiceBatchService } from './invoice-batch/invoice-batch.service'
 import { CreditRequestDialogComponent } from 'src/app/shared/credit-request-dialog/credit-request-dialog.component'
 import {
   priceGap,
@@ -80,19 +72,21 @@ interface CreditGapState {
   reference: CreditReference
 }
 import {
+  applyRowsOf,
+  bigChangeMessage,
   buildApplyInvoice,
   changeText,
   importErrorKey,
   ImportSummary,
+  InvoiceReview,
   InvoiceState,
   PreviewRow,
   ImportRowStatus,
-  invoiceStateFrom,
-  isIsoDate,
-  isVatNetted,
   positiveNumber,
-  priceToSave,
-  printedLineOf
+  resolveImportCategories,
+  reviewFromRead,
+  reviewItems,
+  toPreviewRow
 } from './invoice-import.util'
 
 export type { ImportRowStatus }
@@ -120,8 +114,11 @@ const BASE_UNITS = ['gram', 'ml', 'kg', 'liter', 'unit']
     CreditRequestDialogComponent,
     DisabledWhyDirective,
     TooltipDirective,
-    PendingUnitsPanelComponent
+    PendingUnitsPanelComponent,
+    InvoiceBatchComponent
   ],
+  // Plan 891: the queue of several invoices lives as long as the import page.
+  providers: [InvoiceBatchService],
   templateUrl: './product-import.component.html',
   styleUrl: './product-import.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -148,6 +145,7 @@ export class ProductImportComponent {
   private readonly returnTo_ = inject(ReturnToService)
   private readonly addSupplierFlow_ = inject(AddSupplierFlowService)
   private readonly sourceFiles_ = inject(SourceFileService)
+  private readonly batch_ = inject(InvoiceBatchService)
 
   // 3. INPUTS & OUTPUTS (plan 634: a second host, the diagnosis queue, hands over one file and hears about the apply)
   /** Hides the page header, the back link and the paste box; nothing else changes. */
@@ -199,6 +197,8 @@ export class ProductImportComponent {
   protected readonly invoiceNumber_ = signal('')
   /** Plan 881: starts as the reader saw it; the owner can change it. */
   protected readonly isCreditNote_ = signal(false)
+  /** Plan 891: true while files are dragged over the file area. */
+  protected readonly isDragOver_ = signal(false)
   private nextRowId_ = 1
 
   constructor() {
@@ -216,6 +216,9 @@ export class ProductImportComponent {
 
   // 5. COMPUTED
   protected readonly allowed_ = computed(() => this.permission_.can('editMoney', { type: 'products' }))
+
+  /** Plan 891: two or more invoices chosen together are reviewed on the batch screen. */
+  protected readonly isBatchOpen_ = computed(() => this.batch_.entries_().length > 0)
 
   protected readonly supplierOptions_ = computed(() => [
     { value: '', label: 'import_no_supplier' },
@@ -236,103 +239,21 @@ export class ProductImportComponent {
 
   /** The preview rows with what the save would do to each: create, update the price, or nothing. */
   protected readonly view_ = computed(() => {
-    const supplierKey = this.supplierId_()
     const products = this.kitchenState_.products_()
-    const knownUnits = this.knownPurchaseUnits_()
-    const pendingIds = this.pendingIds_()
-    const suppliers = new Map(this.kitchenState_.suppliers_().map((s) => [s._id, s]))
-    const sameName = (a: string | null | undefined, b: string | null | undefined) =>
-      !!a?.trim() && !!b?.trim() && a.trim().toLowerCase() === b.trim().toLowerCase()
-    const threshold =
-      this.business_.business_()?.settings?.priceRiseAlertPct ?? BUSINESS_SETTINGS_DEFAULTS.priceRiseAlertPct
-    // Plan 844: VAT comes off the printed price when the invoice says prices include it (not for an exempt dealer).
-    const vatIncluded = this.invoice_()?.header.vatIncluded
-    const vatSettings = this.business_.business_()?.settings
-    const vatRatePct = vatSettings?.vatRatePct ?? BUSINESS_SETTINGS_DEFAULTS.vatRatePct
-    const dealerType = vatSettings?.dealerType ?? BUSINESS_SETTINGS_DEFAULTS.dealerType
-    const vatNetted = isVatNetted(vatIncluded, dealerType)
-    const isCredit = this.isCreditNote_()
-    const printed = this.invoice_()?.printed ?? []
-    return this.rows_().map((row) => {
-      const match = this.matchOf_(row, products)
-      let status: ImportRowStatus = !match && pendingIds.has(row.id) ? 'matching' : 'new'
-      let oldPrice: number | null = null
-      /** The supplier the old price belongs to; null = it is the product's average. */
-      let comparedName: string | null = null
-      let otherSupplierName: string | null = null
-      let targetSupplierId: string | null = null
-      let canChoose = false
-      let isSameSupplier = false
-      let choice: 'update' | 'add' | null = null
-      let unitHeld = false
-      // Plan 881: a unit that does not fit the product becomes its purchase unit; the amount makes it priceable.
-      let newUnit: { symbol: string; amount: number | null } | null = null
-      // Plan 843: compare at the price per the product's own unit; another unit family is held (the server holds it too).
-      let rowPrice = row.price
-      if (match && row.price !== null && !isCredit) {
-        const converted = priceInProductUnit(row.price, row.baseUnit, match.baseUnit)
-        if (converted === null) {
-          const symbol = knownUnits.has(row.baseUnit) ? row.baseUnit : 'unit'
-          const amount = row.unitAmount ?? knownUnitAmount(match, symbol, supplierKey)
-          newUnit = { symbol, amount }
-          unitHeld = amount === null
-        } else rowPrice = converted
-      }
-      if (rowPrice !== null && !unitHeld) rowPrice = priceToSave(rowPrice, vatIncluded, vatRatePct, dealerType)
-      if (rowPrice !== null && newUnit?.amount) rowPrice = Math.round((rowPrice / newUnit.amount) * 1e6) / 1e6
-      if (match) {
-        const previous = previousPriceOf(match, supplierKey)
-        if (previous && !previous.isOwnSupplier && supplierKey !== '') {
-          // Plan 641: the price comes from another supplier; the owner updates it or adds the invoice's one.
-          otherSupplierName = suppliers.get(previous.supplierId)?.nameHebrew ?? ''
-          canChoose = true
-          // Plan 645: a supplier with the same name is the same supplier — only "update" exists.
-          isSameSupplier = sameName(otherSupplierName, suppliers.get(supplierKey)?.nameHebrew)
-          choice = isSameSupplier ? 'update' : (row.supplierChoice ?? 'add')
-          if (choice === 'update') targetSupplierId = previous.supplierId
-        }
-        // Plan 881: against that supplier's own price when it is the one written, else against the average.
-        if (previous?.isOwnSupplier && supplierKey !== '') {
-          oldPrice = previous.price
-          comparedName = suppliers.get(supplierKey)?.nameHebrew ?? ''
-        } else if (previous && choice === 'update') {
-          oldPrice = previous.price
-          comparedName = otherSupplierName
-        } else {
-          oldPrice = chooseSupplier(match).pricePerBaseUnit
-        }
-        const written = match.sources?.find((s) => s.supplierId === (targetSupplierId ?? supplierKey))?.price
-        const isUnchanged = rowPrice === null || unitHeld || (written === rowPrice && !newUnit)
-        status = isUnchanged || isCredit ? 'same' : 'update'
-      }
-      if (isCredit) status = 'same'
-      const unitText = row.purchaseUnit.trim()
-      const hasUnknownPurchaseUnit = !match && status !== 'matching' && unitText !== '' && !knownUnits.has(unitText)
-      const changePct = status === 'update' ? priceChangePct(oldPrice, rowPrice) : null
-      const isRiseAlert = isPriceRiseAlert(changePct, threshold)
-      return {
-        row,
-        status,
-        match,
-        oldPrice,
-        changePct,
-        isRiseAlert,
-        isBigChange: isBigPriceChange(changePct, threshold),
-        hasUnknownPurchaseUnit,
-        unitHeld,
-        newUnit,
-        comparedName,
-        printed: printedLineOf(printed, row.printedName),
-        savePrice: rowPrice,
-        vatNetted: vatNetted && rowPrice !== null,
-        invoiceUnit: match && row.baseUnit !== match.baseUnit ? row.baseUnit : null,
-        otherSupplierName,
-        targetSupplierId,
-        canChoose,
-        isSameSupplier,
-        choice,
-        invoiceSupplierName: suppliers.get(supplierKey)?.nameHebrew ?? ''
-      }
+    const settings = this.business_.business_()?.settings
+    return reviewItems(this.rows_(), {
+      supplierKey: this.supplierId_(),
+      products,
+      knownUnits: this.knownPurchaseUnits_(),
+      pendingIds: this.pendingIds_(),
+      suppliers: new Map(this.kitchenState_.suppliers_().map((s) => [s._id, s])),
+      threshold: settings?.priceRiseAlertPct ?? BUSINESS_SETTINGS_DEFAULTS.priceRiseAlertPct,
+      vatIncluded: this.invoice_()?.header.vatIncluded,
+      vatRatePct: settings?.vatRatePct ?? BUSINESS_SETTINGS_DEFAULTS.vatRatePct,
+      dealerType: settings?.dealerType ?? BUSINESS_SETTINGS_DEFAULTS.dealerType,
+      isCredit: this.isCreditNote_(),
+      printed: this.invoice_()?.printed ?? [],
+      matchOf: (row) => this.matchOf_(row, products)
     })
   })
 
@@ -364,9 +285,9 @@ export class ProductImportComponent {
   })
 
   // 6. METHODS
-  /** True when there is text in the box or a preview that a save has not cleared (plan 464, leave guard). */
+  /** True when there is text in the box, a preview that a save has not cleared, or an unsaved invoice of a batch. */
   hasRealChanges(): boolean {
-    return this.text_().trim() !== '' || this.rows_().length > 0
+    return this.text_().trim() !== '' || this.rows_().length > 0 || this.batch_.hasUnsaved_()
   }
 
   protected goBack(): void {
@@ -386,10 +307,40 @@ export class ProductImportComponent {
   /** Plan 628: reads a photo or a PDF of an invoice (camera or file) with one AI call; the text box is left untouched. */
   protected async onFileChosen(event: Event): Promise<void> {
     const input = event.target as HTMLInputElement
-    const file = input.files?.[0] ?? null
+    const files = Array.from(input.files ?? [])
     input.value = '' // the same file can be chosen again
-    if (!file || this.isParsing_() || this.isSaving_()) return
-    await this.readFile_(file)
+    await this.takeFiles_(files)
+  }
+
+  /** Plan 891: files dropped on the file area are taken like chosen ones. */
+  protected onDragOver(event: DragEvent): void {
+    if (!event.dataTransfer?.types.includes('Files')) return
+    event.preventDefault()
+    this.isDragOver_.set(true)
+  }
+
+  protected onDragLeave(): void {
+    this.isDragOver_.set(false)
+  }
+
+  protected async onDrop(event: DragEvent): Promise<void> {
+    event.preventDefault()
+    this.isDragOver_.set(false)
+    await this.takeFiles_(Array.from(event.dataTransfer?.files ?? []))
+  }
+
+  /**
+   * Plan 891: exactly one file keeps the single review; two or more — or any file while a batch is open — go to
+   * the batch, where each file is read with its own call.
+   */
+  private async takeFiles_(files: File[]): Promise<void> {
+    if (files.length === 0) return
+    if (files.length > 1 || this.isBatchOpen_()) {
+      this.batch_.add(files)
+      return
+    }
+    if (this.isParsing_() || this.isSaving_()) return
+    await this.readFile_(files[0])
   }
 
   private async readFile_(file: File): Promise<void> {
@@ -426,13 +377,15 @@ export class ProductImportComponent {
     try {
       const result = await call()
       incrementGeminiUsage()
-      this.rows_.set(result.rows.map((row) => this.toPreviewRow_(row)))
+      if (file) this.setReview_(this.reviewOf_(result as InvoiceReadResult, file))
+      else {
+        this.rows_.set(result.rows.map((row) => toPreviewRow(row, this.nextRowId_++)))
+        this.clearInvoice_()
+      }
       this.isTruncated_.set(result.truncated)
       this.isFromPhoto_.set(file !== null)
       this.deleted_.set(0)
       this.isParsed_.set(true)
-      if (file) this.setInvoiceFrom_(result as InvoiceReadResult, file)
-      else this.clearInvoice_()
       if (result.rows.length === 0) this.errorKey_.set('import_nothing_found')
       else {
         if (file) await this.resolveFromMemory_()
@@ -509,15 +462,20 @@ export class ProductImportComponent {
     if (saved) this.supplierId_.set(saved._id)
   }
 
-  /** Keeps what the read said about the invoice and preselects the supplier it recognised. */
-  private setInvoiceFrom_(read: InvoiceReadResult, file: File): void {
+  /** Plan 891: what a file read starts with, as the one review object a batch entry owns too. */
+  private reviewOf_(read: InvoiceReadResult, file: File): InvoiceReview {
     const known = this.kitchenState_.suppliers_().some((s) => s._id === read.supplier.supplierId)
-    const state = invoiceStateFrom(read, file, known)
-    this.supplierId_.set(state.suggestedSupplierId)
-    this.invoice_.set(state)
-    this.invoiceDate_.set(isIsoDate(read.header?.invoiceDate) ? read.header.invoiceDate! : '')
-    this.invoiceNumber_.set((read.header?.invoiceNumber ?? '').slice(0, 40))
-    this.isCreditNote_.set(read.header?.isCreditNote === true)
+    return reviewFromRead(read, file, known, () => this.nextRowId_++)
+  }
+
+  /** Keeps what the read said about the invoice and preselects the supplier it recognised. */
+  private setReview_(review: InvoiceReview): void {
+    this.rows_.set(review.rows)
+    this.supplierId_.set(review.supplierId)
+    this.invoice_.set(review.invoice)
+    this.invoiceDate_.set(review.invoiceDate)
+    this.invoiceNumber_.set(review.invoiceNumber)
+    this.isCreditNote_.set(review.isCreditNote)
   }
 
   /** Plan 627: rows the business already linked arrive linked, so the model is asked only about the rest. */
@@ -548,24 +506,16 @@ export class ProductImportComponent {
     if (bigChanges !== null && !(await this.confirmBigChanges_(bigChanges))) return
     this.isSaving_.set(true)
     try {
-      const categoryKeys = await this.resolveCategories_()
-      const vatIncluded = this.invoice_()?.header.vatIncluded
+      const categoryKeys = await resolveImportCategories(this.view_(), this.metadataRegistry_)
       const vatSettings = this.business_.business_()?.settings
-      const vatRatePct = vatSettings?.vatRatePct ?? BUSINESS_SETTINGS_DEFAULTS.vatRatePct
-      const dealerType = vatSettings?.dealerType ?? BUSINESS_SETTINGS_DEFAULTS.dealerType
-      const rows: ApplyRow[] = this.view_().map(({ row, status, match, targetSupplierId, newUnit }) => ({
-        name: match ? match.nameHebrew : row.name.trim(),
-        baseUnit: row.baseUnit,
-        // Plan 844: the net price in the row's unit; the server converts the unit and never nets VAT.
-        price: row.price === null ? null : priceToSave(row.price, vatIncluded, vatRatePct, dealerType),
-        category: status === 'new' ? (categoryKeys.get(row.category) ?? null) : null,
-        purchaseUnit: status === 'new' && row.purchaseUnit.trim() ? row.purchaseUnit.trim() : null,
-        purchaseQty: status === 'new' ? row.purchaseQty : null,
-        ...(targetSupplierId ? { targetSupplierId } : {}),
-        ...(newUnit
-          ? { asPurchaseUnit: { unitSymbol: newUnit.symbol, ...(row.unitAmount ? { amount: row.unitAmount } : {}) } }
-          : {})
-      }))
+      // Plan 844: the net price in the row's unit; the server converts the unit and never nets VAT.
+      const rows = applyRowsOf(
+        this.view_(),
+        categoryKeys,
+        this.invoice_()?.header.vatIncluded,
+        vatSettings?.vatRatePct ?? BUSINESS_SETTINGS_DEFAULTS.vatRatePct,
+        vatSettings?.dealerType ?? BUSINESS_SETTINGS_DEFAULTS.dealerType
+      )
       const supplierId = this.supplierId_() || null
       const state = this.invoice_()
       const invoice = state
@@ -663,23 +613,9 @@ export class ProductImportComponent {
     return this.translation_.translate('import_saved_no_supplier').replace('{names}', names.join(', '))
   }
 
-  /**
-   * Plan 645: a price that moves by the business threshold or more, up or down, is saved only after one confirm
-   * that lists each such item (one line each). Null when no row needs it.
-   */
+  /** Plan 645: the one confirm text listing each big price change; null when no row needs it. */
   private bigChangeMessage_(): string | null {
-    const big = this.view_().filter((item) => item.status === 'update' && item.isBigChange)
-    if (big.length === 0) return null
-    const line = this.translation_.translate('import_confirm_big_change_row')
-    return big
-      .map((item) =>
-        line
-          .replace('{name}', item.match?.nameHebrew ?? item.row.name.trim())
-          .replace('{from}', formatMoney(item.oldPrice ?? 0))
-          .replace('{to}', formatMoney(item.savePrice ?? 0))
-          .replace('{pct}', changeText(item.changePct ?? 0))
-      )
-      .join('\n')
+    return bigChangeMessage(this.view_(), this.translation_.translate('import_confirm_big_change_row'))
   }
 
   /** True when the owner confirmed the listed price changes. */
@@ -805,24 +741,6 @@ export class ProductImportComponent {
     }[status]
   }
 
-  private toPreviewRow_(row: ImportRow): PreviewRow {
-    return {
-      id: this.nextRowId_++,
-      name: row.name,
-      printedName: row.name,
-      baseUnit: row.baseUnit,
-      price: row.price,
-      purchaseUnit: row.purchaseUnit ?? '',
-      purchaseQty: row.purchaseQty,
-      category: row.category ?? '',
-      needsReview: row.needsReview,
-      duplicate: row.duplicate,
-      matchedId: null,
-      supplierChoice: null,
-      unitAmount: null
-    }
-  }
-
   /** The existing product a row stands for: its AI link, else an exact or variant name match (ambiguous counts as none). */
   private matchOf_(row: PreviewRow, products: readonly Product[]): Product | null {
     if (row.matchedId) {
@@ -856,31 +774,5 @@ export class ProductImportComponent {
       this.pendingIds_.set(new Set())
       this.isMatching_.set(false)
     }
-  }
-
-  /**
-   * Category texts of the rows about to be created that are not known keys yet go through the canonical
-   * flow once each (the translation-key modal for an unknown Hebrew value), then are registered before the save.
-   * Returns text -> canonical key; a cancelled text is missing (the product is created without it).
-   */
-  private async resolveCategories_(): Promise<Map<string, string>> {
-    const known = new Set(this.metadataRegistry_.allCategories_())
-    const resolved = new Map<string, string>()
-    const unknown = new Set<string>()
-    for (const { row, status } of this.view_()) {
-      if (status !== 'new' || !row.category) continue
-      if (known.has(row.category)) resolved.set(row.category, row.category)
-      else unknown.add(row.category)
-    }
-    const keys: string[] = []
-    for (const text of unknown) {
-      const [key] = (await resolveDraftMetadata({ categories: [text] }, this.metadataRegistry_)).categories
-      if (key) {
-        resolved.set(text, key)
-        keys.push(key)
-      }
-    }
-    await registerDraftMetadata({ categories: keys, allergens: [] }, this.metadataRegistry_)
-    return resolved
   }
 }

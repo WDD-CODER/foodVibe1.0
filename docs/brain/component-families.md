@@ -145,6 +145,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
   (`app-row-actions-menu`), `src/app/shared/column-carousel/` (`app-column-carousel-header`,
   `app-column-carousel-cell`), `src/app/shared/list-selection/` (`app-list-row-checkbox`, `list-selection.state.ts`).
 - When: any screen that lists entities.
+- Plan 891: `app-invoice-batch` (`src/app/pages/inventory/components/product-import/invoice-batch/`) — the one review screen of several invoices on `/inventory/import`: a `.c-glass-panel` section per file, each with its own `app-invoice-header-strip` (its `idSuffix` input keeps the field ids apart), its own rows and save, `app-loader` while it reads, `app-empty-state` with no lines; its page-local classes `.ib`, `.ib-bar`, `.ib-section`, `.ib-section__head` only place its parts; no new `.c-*` class. The rows compare and save through `reviewItems`, `applyRowsOf`, `resolveImportCategories` and `bigChangeMessage` in `invoice-import.util.ts`, shared with the single review.
 - Plan 849: FileImportComponent in `src/app/pages/inventory/components/file-import/` — three titled `.c-glass-panel` sections built from `app-page-header`, `app-empty-state`, `app-loader`, `app-custom-select` and `c-chip--toggle`; no new `.c-*` class.
 - Plan 848: the prep-day page (`src/app/pages/prep-day/prep-day.page.ts`, route `/prep-sheets`) — a card-per-event day view of saved prep sheets built from `c-chip` chips, `app-empty-state` and `app-loader`; page-scoped line classes only.
 - Plan 841: MenuImportComponent (the page, with the queue) in `src/app/pages/recipe-book/components/menu-import/` — a short review list inside `.c-glass-panel` sections built from `app-page-header`, `app-empty-state` and `app-loader`; no new engine class.
@@ -610,6 +611,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 
 ### http — talking to the server
 
+- Plan 891: `InvoiceBatchService` (`src/app/pages/inventory/components/product-import/invoice-batch/invoice-batch.service.ts`, provided by the import page) — the queue of several invoice files: one `GeminiService.readInvoice` call per file, two at a time, at most 10 per batch; memory (`ProductImportService.resolve`) and name matching run per file with its own supplier key. No new route; each save is the existing `ProductImportService.apply`.
 - Plan 864: `dish-sales-day.service.ts` (HTTP calls of the sales-days router plus the alias list and alias create through the generic `dishSalesAliases` type).
 - Plan 849: `CustomerImportService` (`src/app/pages/inventory/services/customer-import.service.ts`) — the two calls of `/customer-import/suppliers` and `/clients` through `API.customerImport`; products keep `ProductImportService.apply`.
 - Plan 855: `server/routes/purchase-orders.js` — `POST /api/v1/purchase-orders/:id/send-email` mails a saved supplier order through `sendMail`; the client calls it through `PurchaseOrderDataService.emailOrder`.
