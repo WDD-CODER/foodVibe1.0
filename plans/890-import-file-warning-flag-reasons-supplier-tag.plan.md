@@ -52,7 +52,7 @@ Done when:
 
 ## Execution Mode
 - Parallel: yes with 891 only after 890-6 (both touch `product-import.component.*` and `invoice-header-strip`); run 891 after 890. Yes with 892 and 893.
-- Concurrent plans: 891 (same component files, run after this one). none known otherwise.
+- Concurrent plans: 886, 888, 889, 892, 893, 894, 895, 897 (no shared component files; the run's file locks keep 896, which shares menu-import and custom-select, apart). 891 shares the same component files and runs after this one.
 - Isolated DB: no.
 
 ## Read-Write Scope
