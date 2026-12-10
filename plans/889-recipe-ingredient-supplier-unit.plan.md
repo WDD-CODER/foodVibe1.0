@@ -133,14 +133,14 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`. Print one lin
 
 ## Atomic Sub-tasks
 
-- [ ] 889-1: Find the purchase unit of a supplier in one place — `purchaseOptionFor`, `supplierUnitOf`, `convertLineAmount` with a spec — src/app/core/utils/supplier-unit.util.ts, src/app/core/utils/supplier-unit.util.spec.ts, src/app/core/utils/breadcrumbs.md, docs/brain/component-families.md, docs/brain/inventory.md
-- [ ] 889-2: Cost a recipe line for the supplier picked, and the average through each supplier's own unit — one supplier-aware product branch, old data unchanged — src/app/core/services/recipe-cost.service.ts, src/app/core/services/recipe-cost.service.spec.ts
-- [ ] 889-3: Make the recipe table use the one cost rule — delete its own copy of the product formula, call the service — src/app/pages/recipe-builder/components/recipe-ingredients-table/recipe-ingredients-table.component.ts, src/app/pages/recipe-builder/components/recipe-ingredients-table/recipe-ingredients-table.component.spec.ts
-- [ ] 889-4: Switch the line to the supplier's unit when a supplier is picked — convert the amount, notice with undo, owner only — src/app/pages/recipe-builder/components/recipe-ingredients-table/recipe-ingredients-table.component.ts, src/app/pages/recipe-builder/components/recipe-ingredients-table/recipe-ingredients-table.component.html, src/app/pages/recipe-builder/components/recipe-ingredients-table/recipe-ingredients-table.component.spec.ts
-- [ ] 889-5: Keep two same-symbol units apart in the unit list and show the supplier's unit in the picker — src/app/pages/recipe-builder/components/recipe-ingredients-table/recipe-ingredients-table.component.ts, src/app/shared/supplier-picker/supplier-picker.component.ts, src/app/shared/supplier-picker/supplier-picker.component.html, src/app/shared/supplier-picker/supplier-picker.component.spec.ts
-- [ ] 889-6: Add the new words to the dictionary — keys in UI/UX Notes — public/assets/data/dictionary.json
-- [ ] 889-7: Add the sign-in card for picking the sack supplier of rice — e2e/ui/889-1.spec.ts
-- [ ] 889-8: List every other place that finds a purchase unit by symbol alone — `product-price.util.ts`, `event-plan.engine.ts`, the inventory list, the server import: write the list in Execution Notes; fix only the ones inside this scope — plans/889-recipe-ingredient-supplier-unit.plan.md
+- [x] 889-1: Find the purchase unit of a supplier in one place — `purchaseOptionFor`, `supplierUnitOf`, `convertLineAmount` with a spec — src/app/core/utils/supplier-unit.util.ts, src/app/core/utils/supplier-unit.util.spec.ts, src/app/core/utils/breadcrumbs.md, docs/brain/component-families.md, docs/brain/inventory.md
+- [x] 889-2: Cost a recipe line for the supplier picked, and the average through each supplier's own unit — one supplier-aware product branch, old data unchanged — src/app/core/services/recipe-cost.service.ts, src/app/core/services/recipe-cost.service.spec.ts
+- [x] 889-3: Make the recipe table use the one cost rule — delete its own copy of the product formula, call the service — src/app/pages/recipe-builder/components/recipe-ingredients-table/recipe-ingredients-table.component.ts, src/app/pages/recipe-builder/components/recipe-ingredients-table/recipe-ingredients-table.component.spec.ts
+- [x] 889-4: Switch the line to the supplier's unit when a supplier is picked — convert the amount, notice with undo, owner only — src/app/pages/recipe-builder/components/recipe-ingredients-table/recipe-ingredients-table.component.ts, src/app/pages/recipe-builder/components/recipe-ingredients-table/recipe-ingredients-table.component.html, src/app/pages/recipe-builder/components/recipe-ingredients-table/recipe-ingredients-table.component.spec.ts
+- [x] 889-5: Keep two same-symbol units apart in the unit list and show the supplier's unit in the picker — src/app/pages/recipe-builder/components/recipe-ingredients-table/recipe-ingredients-table.component.ts, src/app/shared/supplier-picker/supplier-picker.component.ts, src/app/shared/supplier-picker/supplier-picker.component.html, src/app/shared/supplier-picker/supplier-picker.component.spec.ts
+- [x] 889-6: Add the new words to the dictionary — keys in UI/UX Notes — public/assets/data/dictionary.json
+- [x] 889-7: Add the sign-in card for picking the sack supplier of rice — e2e/ui/889-1.spec.ts
+- [x] 889-8: List every other place that finds a purchase unit by symbol alone — `product-price.util.ts`, `event-plan.engine.ts`, the inventory list, the server import: write the list in Execution Notes; fix only the ones inside this scope — plans/889-recipe-ingredient-supplier-unit.plan.md
 
 ## Technical Considerations
 - Dependencies: `RecipeCostService` (its `unitRegistry_` and `kitchenState_`), `KitchenStateService` (`productsById_`, `suppliersById_`), `UnitRegistryService`, `UserMsgService`, `optionRateInBase`.
@@ -170,3 +170,15 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`. Print one lin
 - 2026-12-09: drafted from the Human's card feedback of 2026-12-09 (C5, the correction «any unit, not only kg and litre») and the investigation findings (`chooseSupplier` prices per base unit; `supplierIds` of purchase units unused; the unit select collapses same symbols). Code read on `orch/pilot-w3` at `686dc4b6`.
 - note: the supplier picker already exists (plan 536/811) with a pick that is stored on the line; what is missing is the unit following the pick, the per-supplier unit in the cost, and the single cost rule.
 - decision: no change to the saved recipe shape; old recipes keep their cost.
+- Step 0: `bd35dab9 plan(886-897)` — ok (it adds the plan files only).
+- 889-8, places that find a purchase unit by symbol alone:
+  - fixed (in scope): `recipe-cost.service.ts` cost and row weight; the table's line cost, step rule and add-unit check — all through `purchaseOptionFor`.
+  - left: `core/utils/product-price.util.ts:15` (`getPricePerUnit`); `core/engine/event-plan.engine.ts` (~93–112, ~403); `inventory-product-list.component.ts:780`; `stock-variance.component.ts:387`; `product-import/pending-units.util.ts:43`; `server/routes/product-import.js:185`; `shared/schemas/units/to-base.ts:95` (`toBase`).
+  - left: `recipe-form.service.ts:515` builds weight rows without `supplierId`, so the recipe's saved total weight uses the unit with no supplier list, else the first.
+  - membership checks only (no amount read): `cook-view.page.ts:1109`, `stock-count.component.ts:647`, `metadata-manager.page.component.ts:533,622`.
+- note: `src/app/core/utils/breadcrumbs.md` does not exist and a breadcrumbs file in a leaf folder fails `breadcrumbs-check`; none was created. `docs/brain/inventory.md` lists `helpers` as one family line, so only `component-families.md` got the new entry.
+- behaviour: `app-custom-select` options carry no tooltip (the control is outside the scope), so the «נמכר אצל …» hint is on the line's unit cell when its unit is shared — reverse: drop `unitSupplierHint_` and the cell's `[appTooltip]`.
+- note: the demo data's rice has one supplier, so `e2e/ui/889-1.spec.ts` answers its own product and suppliers (as `805-1.spec.ts` does). Written, not run.
+- evidence: `pnpm run build` -> exit 0; `pnpm run lint` -> exit 0 (0 errors, 75 warnings).
+- evidence: focused specs, one file at a time -> 30 Angular spec files exit 0 (among them supplier-unit, recipe-cost, recipe-ingredients-table, supplier-picker); 10 server test files under `vitest run` -> all exit 0.
+- evidence: `grep -n "unitSymbol === "` over the table and `recipe-cost.service.ts` -> no lines.

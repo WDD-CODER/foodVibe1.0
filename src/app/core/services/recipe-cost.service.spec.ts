@@ -105,6 +105,70 @@ describe('RecipeCostService', () => {
       expect(service.computeRecipeCost(stale)).toBe(10)
     })
 
+    // Plan 889 — a supplier's own purchase unit, and the average through each supplier's unit.
+    describe('purchase units of suppliers (plan 889)', () => {
+      const sacks = (override?: number) =>
+        createProduct({
+          _id: 'rice',
+          baseUnit: 'kg',
+          sources: [
+            { supplierId: 'a', price: 4, addedAt: 0 },
+            { supplierId: 'b', price: 6, addedAt: 0 }
+          ],
+          purchaseOptions: [
+            { unitSymbol: 'שק', conversionRate: 10, uom: 'kg', supplierIds: ['a'] },
+            {
+              unitSymbol: 'שק',
+              conversionRate: 25,
+              uom: 'kg',
+              supplierIds: ['b'],
+              ...(override != null ? { priceOverride: override } : {})
+            }
+          ]
+        })
+      const cost = (unit: string, supplierId?: string): number =>
+        service.getCostForIngredient({
+          _id: 'i1',
+          referenceId: 'rice',
+          type: 'product',
+          amount: 2,
+          unit,
+          ...(supplierId ? { supplierId } : {})
+        })
+
+      it('costs a picked supplier through its own unit', () => {
+        productsSignal.set([sacks()])
+        expect(cost('שק', 'a')).toBe(80)
+        expect(cost('שק', 'b')).toBe(300)
+      })
+
+      it('with no pick, is the mean of what each supplier costs for the same line', () => {
+        productsSignal.set([sacks()])
+        expect(cost('שק')).toBe((80 + 300) / 2)
+        expect(cost('kg')).toBe(10)
+      })
+
+      it('keeps a price override with no suppliers for every choice', () => {
+        const product = sacks()
+        product.purchaseOptions = [{ unitSymbol: 'שק', conversionRate: 10, uom: 'kg', priceOverride: 33 }]
+        productsSignal.set([product])
+        expect(cost('שק')).toBe(66)
+        expect(cost('שק', 'a')).toBe(66)
+        expect(cost('שק', 'b')).toBe(66)
+      })
+
+      it('uses a listed override only for its supplier and converts for the others', () => {
+        const product = sacks()
+        product.purchaseOptions = [
+          { unitSymbol: 'שק', conversionRate: 10, uom: 'kg', priceOverride: 33, supplierIds: ['a'] }
+        ]
+        productsSignal.set([product])
+        expect(cost('שק', 'a')).toBe(66)
+        expect(cost('שק', 'b')).toBe(120)
+        expect(cost('שק')).toBe((66 + 120) / 2)
+      })
+    })
+
     it('should return 0 for recipe with no ingredients', () => {
       const recipe = createRecipe({ _id: 'r1', ingredients: [] })
       expect(service.computeRecipeCost(recipe)).toBe(0)

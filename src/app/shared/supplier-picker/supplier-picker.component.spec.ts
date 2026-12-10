@@ -69,6 +69,22 @@ describe('SupplierPickerComponent (plan 536)', () => {
     fixture.componentInstance.picked.subscribe((v) => picked.push(v))
   })
 
+  it('a row shows the unit the supplier sells in; one without a unit shows only its price (plan 889)', () => {
+    spyOn(TestBed.inject(TranslationService), 'translate').and.callFake((k?: string) =>
+      k === 'supplier_picker_unit' ? '{{unit}} · {{amount}} {{base}}' : (k ?? '')
+    )
+    const product = {
+      ...onion(),
+      baseUnit: 'kg',
+      purchaseOptions: [{ unitSymbol: 'שק', conversionRate: 25, uom: 'kg', supplierIds: ['shuk'] }]
+    } as Product
+    setup(product)
+    openList()
+    const unitOf = (r: HTMLElement) => r.querySelector('[data-testid="supplier-unit"]')?.textContent?.trim() ?? null
+    expect(rows().map(unitOf)).toEqual([null, null, null, 'שק · 25 kg'])
+    expect(rows()[1].querySelector('.supplier-picker__price')?.textContent).toContain('₪4')
+  })
+
   it('shows no icon for a product with one priced supplier', () => {
     setup(onion([{ supplierId: 'david', price: 4 }]))
     expect(btn()).toBeNull()

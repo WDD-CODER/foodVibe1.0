@@ -7,6 +7,7 @@ import { LucideAngularModule } from 'lucide-angular'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
 import { RecipeIngredientsTableComponent } from './recipe-ingredients-table.component'
 import { UnitRegistryService } from '@services/unit-registry.service'
+import { RecipeCostService } from '@services/recipe-cost.service'
 import { KitchenStateService } from '@services/kitchen-state.service'
 import { TranslationService } from '@services/translation.service'
 import { Product } from '@models/product.model'
@@ -513,6 +514,108 @@ describe('RecipeIngredientsTableComponent', () => {
       pick('shuk')
       component.clearIngredient(row())
       expect(row().get('supplierId')?.value).toBeNull()
+    })
+  })
+
+  // Plan 889 - picking a supplier moves the line to the unit it sells in.
+  describe('supplier unit (plan 889)', () => {
+    const rice = {
+      _id: 'rice',
+      nameHebrew: 'אורז',
+      baseUnit: 'kg',
+      yieldFactor: 1,
+      purchaseOptions: [
+        { unitSymbol: 'שק', conversionRate: 10, uom: 'kg', supplierIds: ['sack'] },
+        { unitSymbol: 'שק', conversionRate: 25, uom: 'kg', supplierIds: ['big'] }
+      ],
+      sources: [
+        { supplierId: 'sack', price: 4 },
+        { supplierId: 'big', price: 6 },
+        { supplierId: 'loose', price: 8 }
+      ]
+    } as unknown as Product
+    const row = () => component.ingredientsFormArray().at(0) as FormGroup
+    const value = (name: string) => row().get(name)?.value
+    const pick = (id: string | null) =>
+      (component as unknown as { onSupplierPicked(g: FormGroup, id: string | null): void }).onSupplierPicked(row(), id)
+    const serviceCost = (): number =>
+      TestBed.inject(RecipeCostService).getCostForIngredient({
+        _id: 'x',
+        referenceId: 'rice',
+        type: 'product',
+        amount: value('amount_net'),
+        unit: value('unit'),
+        supplierId: value('supplierId') ?? undefined
+      })
+    let notice: jasmine.Spy
+    let can: jasmine.Spy
+
+    beforeEach(() => {
+      spyOn(TestBed.inject(KitchenStateService), 'products_').and.returnValue([rice])
+      notice = spyOn(TestBed.inject(UserMsgService), 'onSetSuccessMsgWithUndo')
+      can = spyOn(TestBed.inject(PermissionService), 'can').and.returnValue(true)
+      const arr = fb.array([
+        fb.group({
+          amount_net: [20],
+          nameHebrew: ['אורז'],
+          referenceId: ['rice'],
+          item_type: ['product'],
+          unit: ['kg'],
+          total_cost: [0],
+          supplierId: [null as string | null]
+        })
+      ])
+      fixture.componentRef.setInput('ingredientsFormArray', arr)
+      fixture.detectChanges()
+    })
+
+    it('switches the unit, keeps the quantity of food and offers an undo', () => {
+      pick('sack')
+      expect(value('unit')).toBe('שק')
+      expect(value('amount_net')).toBe(2)
+      expect(value('total_cost')).toBe(80)
+      expect(value('total_cost')).toBe(serviceCost())
+      expect(notice).toHaveBeenCalledTimes(1)
+      void notice.calls.mostRecent().args[1]()
+      expect(value('unit')).toBe('kg')
+      expect(value('amount_net')).toBe(20)
+      expect(value('supplierId')).toBeNull()
+      expect(value('total_cost')).toBe(serviceCost())
+    })
+
+    it('changes only the price for a supplier of the same unit', () => {
+      pick('sack')
+      notice.calls.reset()
+      pick('big')
+      expect(value('unit')).toBe('שק')
+      expect(value('amount_net')).toBe(2)
+      expect(value('total_cost')).toBe(300)
+      expect(value('total_cost')).toBe(serviceCost())
+      expect(notice).not.toHaveBeenCalled()
+    })
+
+    it('keeps the unit for automatic, and for a supplier that sells in the base unit', () => {
+      pick('sack')
+      notice.calls.reset()
+      pick(null)
+      expect(value('unit')).toBe('שק')
+      pick('loose')
+      expect(value('unit')).toBe('שק')
+      expect(value('amount_net')).toBe(2)
+      expect(notice).not.toHaveBeenCalled()
+    })
+
+    it('lists two units of one symbol once', () => {
+      const options = component.getUnitOptions(row()).map((o) => o.value)
+      expect(options).toEqual(['kg', 'שק', '__add_unit__'])
+    })
+
+    it('staff cannot pick', () => {
+      can.and.returnValue(false)
+      pick('sack')
+      expect(value('unit')).toBe('kg')
+      expect(value('amount_net')).toBe(20)
+      expect(value('supplierId')).toBeNull()
     })
   })
 

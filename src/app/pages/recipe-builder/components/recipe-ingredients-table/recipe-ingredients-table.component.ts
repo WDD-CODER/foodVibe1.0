@@ -31,9 +31,8 @@ import { QuickEditProductModalService } from '@services/quick-edit-product-modal
 import { ProductDataService } from '@services/product-data.service'
 import type { Product } from '@models/product.model'
 import { getProductValidationStatus } from 'src/app/core/utils/product-validation.util'
-import { getEffectivePrice } from '@utils/product-source.util'
 import { chooseSupplier } from 'src/app/core/engine/supplier-choice'
-import { optionRateInBase } from '@utils/purchase-option-rate.util'
+import { convertLineAmount, purchaseOptionFor, supplierUnitOf } from '@utils/supplier-unit.util'
 import { UnitRegistryService } from '@services/unit-registry.service'
 import { quantityIncrement, quantityDecrement, QuantityStepOptions } from 'src/app/core/utils/quantity-step.util'
 import { map } from 'rxjs'
@@ -249,13 +248,57 @@ export class RecipeIngredientsTableComponent {
     return this.permission_.can('editMoney', { type: 'recipes' })
   }
 
-  /** Plan 536: store the pick on the line (null = automatic); the recipe's own Save writes it. */
+  /**
+   * Plan 536: store the pick on the line (null = automatic); the recipe's own Save writes it. Plan 889: a supplier that
+   * sells in another unit moves the line to that unit, keeping the quantity of food, with an undo.
+   */
   protected onSupplierPicked(group: FormGroup, supplierId: string | null): void {
     if (!this.canPickSupplier_()) return
     const control = group.get('supplierId')
     if (!control) return
+    const before = {
+      unit: group.get('unit')?.value as string,
+      amount_net: group.get('amount_net')?.value as number | null,
+      supplierId: (control.value as string | null) ?? null
+    }
+    const switched = supplierId ? this.supplierUnitSwitch_(group, before, supplierId) : null
     control.setValue(supplierId)
     control.markAsDirty()
+    if (switched) group.patchValue(switched)
+    this.markLineChanged_(group)
+    if (!switched || !supplierId) return
+    const supplier = this.kitchenStateService.suppliersById_().get(supplierId)?.nameHebrew ?? ''
+    const text = this.translation_
+      .translate('recipe_line_unit_switched')
+      .replace('{{unit}}', this.translation_.translate(switched.unit))
+      .replace('{{supplier}}', supplier)
+    this.userMsg_.onSetSuccessMsgWithUndo(text, () => {
+      group.patchValue(before)
+      this.markLineChanged_(group)
+    })
+  }
+
+  /** The unit and amount a supplier pick moves the line to, or null when the line keeps its unit. */
+  private supplierUnitSwitch_(
+    group: FormGroup,
+    before: { unit: string; amount_net: number | null; supplierId: string | null },
+    supplierId: string
+  ): { unit: string; amount_net: number | null } | null {
+    const product = this.getProductForGroup(group)
+    const unit = product ? supplierUnitOf(product, supplierId)?.unitSymbol : undefined
+    if (!product || !unit || unit === before.unit) return null
+    const amount = convertLineAmount(
+      product,
+      before.amount_net ?? 0,
+      { unit: before.unit, supplierId: before.supplierId },
+      { unit, supplierId },
+      this.recipeCostService.unitLookup_()
+    )
+    if (amount === null) return null
+    return { unit, amount_net: before.amount_net === null ? null : amount }
+  }
+
+  private markLineChanged_(group: FormGroup): void {
     group.markAsDirty()
     this.ingredientsFormArray().markAsDirty()
     const index = this.ingredientGroups.indexOf(group)
@@ -498,7 +541,7 @@ export class RecipeIngredientsTableComponent {
     if (!item || (item as { item_type_?: string }).item_type_ !== 'product') return false
     const prod = item as Product
     const unit = group.get('unit')?.value
-    return prod.purchaseOptions?.some((o) => o.unitSymbol === unit) ?? false
+    return purchaseOptionFor(prod, unit) !== null
   }
 
   incrementAmount(group: FormGroup, index: number, holdRepeat = 0): void {
@@ -530,7 +573,8 @@ export class RecipeIngredientsTableComponent {
       amount_net: g.get('amount_net')?.value,
       unit: g.get('unit')?.value,
       referenceId: g.get('referenceId')?.value,
-      item_type: g.get('item_type')?.value
+      item_type: g.get('item_type')?.value,
+      supplierId: g.get('supplierId')?.value
     })) as IngredientWeightRow[]
     return this.recipeCostService.computeTotalWeightG(rows)
   }
@@ -540,7 +584,8 @@ export class RecipeIngredientsTableComponent {
       amount_net: group.get('amount_net')?.value,
       unit: group.get('unit')?.value,
       referenceId: group.get('referenceId')?.value,
-      item_type: group.get('item_type')?.value
+      item_type: group.get('item_type')?.value,
+      supplierId: group.get('supplierId')?.value
     }
     const rowG = this.recipeCostService.getRowWeightG(row)
     if (rowG === null) return 'n/a'
@@ -749,37 +794,15 @@ export class RecipeIngredientsTableComponent {
     const selectedUnit = group.get('unit')?.value || ''
     const itemType = group.get('item_type')?.value
 
-    let lineCost = 0
-
-    if (itemType === 'recipe') {
-      const recipe = item as import('@models/recipe.model').Recipe
-      const costPerUnit = this.recipeCostService.getRecipeCostPerUnit(recipe)
-      const amountInYieldUnit = this.recipeCostService.amountInRecipeYieldUnit(netAmount, selectedUnit, recipe)
-      lineCost = amountInYieldUnit * costPerUnit
-    } else {
-      const prod = item as Product & { calculated_cost_per_unit?: number }
-      const unitOption = prod.purchaseOptions?.find((o) => o.unitSymbol === selectedUnit)
-      const effectivePrice = getEffectivePrice(prod, group.get('supplierId')?.value as string | null)
-
-      if (unitOption) {
-        if (unitOption.priceOverride != null && unitOption.priceOverride > 0) {
-          lineCost = netAmount * unitOption.priceOverride
-        } else {
-          const normalizedAmount = netAmount * (optionRateInBase(prod, unitOption, this.unitRegistry) || 1)
-          const yieldFactor = prod.yieldFactor || 1
-          lineCost = (normalizedAmount / yieldFactor) * effectivePrice
-        }
-      } else {
-        // Selected unit not in purchaseOptions (e.g. base unit or custom like כפית): convert to product base unit.
-        const price = effectivePrice || prod.calculated_cost_per_unit || 0
-        const yieldFactor = prod.yieldFactor || 1
-        const baseUnit = prod.baseUnit || 'gram'
-        const amountG = this.recipeCostService.convertToBaseUnits(netAmount, selectedUnit)
-        const baseGPerUnit = this.recipeCostService.convertToBaseUnits(1, baseUnit) || 1
-        const amountInBaseUnit = amountG / baseGPerUnit
-        lineCost = (amountInBaseUnit / yieldFactor) * price
-      }
-    }
+    // Plan 889: one cost rule — the line is priced by the service, as the saved ingredient will be.
+    const lineCost = this.recipeCostService.getCostForIngredient({
+      _id: '',
+      referenceId: item._id,
+      type: itemType === 'recipe' ? 'recipe' : 'product',
+      amount: netAmount,
+      unit: selectedUnit,
+      supplierId: (group.get('supplierId')?.value as string | null) ?? undefined
+    })
 
     group.get('total_cost')?.setValue(lineCost)
     this.ingredientsFormArray().parent?.updateValueAndValidity()
@@ -835,6 +858,24 @@ export class RecipeIngredientsTableComponent {
     return Array.from(units)
   }
 
+  /**
+   * Plan 889: two purchase units of one symbol show as one entry (the supplier pick decides which one costs the line)
+   * the unit cell's tooltip then says which suppliers sell the line's unit.
+   */
+  protected unitSupplierHint_(group: FormGroup): string | null {
+    if (group.get('item_type')?.value !== 'product') return null
+    const unit = group.get('unit')?.value as string | null
+    const options = this.getProductForGroup(group)?.purchaseOptions ?? []
+    const same = options.filter((o) => o.unitSymbol.trim() === unit)
+    if (same.length < 2) return null
+    const byId = this.kitchenStateService.suppliersById_()
+    const names = [...new Set(same.flatMap((o) => o.supplierIds ?? []))]
+      .map((id) => byId.get(id)?.nameHebrew)
+      .filter(Boolean)
+    if (!names.length) return null
+    return this.translation_.translate('supplier_unit_option_hint').replace('{{suppliers}}', names.join(', '))
+  }
+
   getUnitOptions(group: FormGroup): { value: string; label: string }[] {
     const available = this.getAvailableUnits(group)
     const currentUnit = group.get('unit')?.value
@@ -873,7 +914,7 @@ export class RecipeIngredientsTableComponent {
         if (!added) return
         const { key, amount, basis } = added
         const current = (this.getItemMetadata(group) as Product | undefined) ?? product
-        if (current.purchaseOptions?.some((o) => o.unitSymbol === key)) {
+        if (purchaseOptionFor(current, key)) {
           setUnitAndUpdate(key)
           return
         }
