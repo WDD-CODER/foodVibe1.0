@@ -57,6 +57,7 @@ docs/brain/inventory.md
 docs/brain/remarks/**
 .claude/todo.md
 plans/895-restaurant-menu-row-click-recipe-link-hover.plan.md
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
