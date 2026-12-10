@@ -165,7 +165,7 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`. Print one lin
 ## Atomic Sub-tasks
 
 - [x] 886-1: Remember that a staff password was set by the owner — add the `mustChangePassword` flag to users, set it on add and on owner reset, clear it on e-mail reset and invite — server/models/user.model.js, server/routes/business.js, server/services/password-reset.js, server/test/business-team.test.js, server/test/team-invites.test.js, server/test/password-reset.test.js
-- [ ] 886-2: Let a person set their own password once, from their own account — new change-own-password route, public user carries the flag — server/routes/auth.js, server/test/auth-change-own-password.test.js, src/app/core/models/user.model.ts
+- [x] 886-2: Let a person set their own password once, from their own account — new change-own-password route, public user carries the flag — server/routes/auth.js, server/test/auth-change-own-password.test.js, src/app/core/models/user.model.ts
 - [x] 886-3: Ask for a personal password right after the terms — new gate popup next to the terms gate, `UserService.setOwnPassword` — src/app/core/components/must-change-password-gate/**, src/app/core/services/user.service.ts, src/app/core/services/user.service.spec.ts, src/app/appRoot/app.component.html, src/app/appRoot/app.component.ts
 - [x] 886-4: Say what the sign-out-everywhere icon does — tooltip on the header icon button, none on the phone menu — src/app/core/components/header/header.component.html, src/app/core/components/header/header.component.ts, src/app/core/components/header/header.component.spec.ts
 - [x] 886-5: Show the scan limit and what is left in the platform business dialog — the used line follows the typed limit — src/app/pages/platform-dashboard/components/platform-business-dialog/platform-business-dialog.component.ts, src/app/pages/platform-dashboard/components/platform-business-dialog/platform-business-dialog.component.html, src/app/pages/platform-dashboard/components/platform-business-dialog/platform-business-dialog.component.spec.ts
@@ -208,3 +208,9 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`. Print one lin
 - `pnpm exec ng test --watch=false --include <gate, user.service, header, platform-business-dialog, live.service, terms-gate, app.component, auth-messages.util specs>` → 149 SUCCESS.
 - `pnpm run build` → exit 0. `pnpm run lint` → 0 errors, 75 warnings. `node scripts/inventory.mjs --check` → INVENTORY: ok.
 - `[ui]` `e2e/ui/886-1.spec.ts`: written, not run.
+- 2026-12-10 (builder, resume): ask 886-1 answered `approved:` — added `NOT_REQUIRED` to `shared/auth-error-codes.json` and its row (`auth_msg_general`) in `auth-messages.util.ts`; 886-2 done.
+- Step 0 (drift): bd35dab9 ok · c679f36a ok · 3bd6fa81 ok (the plan's own commits).
+- `pnpm --dir server exec vitest run auth-change-own-password business-team team-invites password-reset auth-messages auth-terms` → exit 0, 82 passed.
+- `pnpm --dir server exec vitest run auth- business- team- password-reset session-cutoff permissions live.test cross-business invariants access v2-enforcement assistant-flow-dictionary` → exit 0, 38 files, 553 passed.
+- `pnpm exec ng test --watch=false` with `--include` for the gate, user.service, header, platform-business-dialog, live.service, terms-gate, app.component, auth-messages.util, auth-modal, join, reset-password, team-tab, team.service, password-reset.service and auth.interceptor specs → exit 0, 242 SUCCESS.
+- `builder-tests.mjs` lists 560 files (nearly every suite); only the related ones above were run, the full suites are left to the gate.
