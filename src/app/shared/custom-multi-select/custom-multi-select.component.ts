@@ -18,7 +18,6 @@ import { ClickOutSideDirective } from '../../core/directives/click-out-side'
 import { ScrollableDropdownComponent } from '../scrollable-dropdown/scrollable-dropdown.component'
 import { LucideAngularModule } from 'lucide-angular'
 import { TranslationService } from '../../core/services/translation.service'
-import { InputClearComponent } from '../input-clear/input-clear.component'
 import { AddOptionRowComponent } from '../add-option-row/add-option-row.component'
 import { DisabledWhyDirective } from '../tooltip/disabled-why.directive'
 import {
@@ -51,7 +50,6 @@ const PICKER_KEY = 0
     ClickOutSideDirective,
     ScrollableDropdownComponent,
     LucideAngularModule,
-    InputClearComponent,
     AddOptionRowComponent,
     DisabledWhyDirective
   ],
@@ -275,13 +273,6 @@ export class CustomMultiSelectComponent implements ControlValueAccessor {
 
   protected onOptionClick(opt: CustomMultiSelectOption): void {
     this.pick_(opt)
-  }
-
-  /** Search clear (X): empty the filter, keep the list open with every option (plan 364). */
-  protected onClearSearch(): void {
-    this.searchQuery_.set('')
-    this.setHighlight_(0)
-    this.searchInputRef()?.nativeElement?.focus()
   }
 
   protected onSearchInput(q: string): void {

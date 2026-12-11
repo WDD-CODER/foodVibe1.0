@@ -19,7 +19,6 @@ import { ScrollableDropdownComponent } from '../scrollable-dropdown/scrollable-d
 import { LucideAngularModule } from 'lucide-angular'
 import { TranslationService } from '../../core/services/translation.service'
 import { dedupeAndFilterOptions } from '../../core/utils/dedupe-select-options.util'
-import { InputClearComponent } from '../input-clear/input-clear.component'
 import { AddOptionRowComponent } from '../add-option-row/add-option-row.component'
 import { DisabledWhyDirective } from '../tooltip/disabled-why.directive'
 import { TooltipDirective } from '../tooltip/tooltip.directive'
@@ -41,7 +40,6 @@ const PICKER_KEY = 0
     ClickOutSideDirective,
     ScrollableDropdownComponent,
     LucideAngularModule,
-    InputClearComponent,
     AddOptionRowComponent,
     DisabledWhyDirective,
     TooltipDirective
@@ -271,14 +269,6 @@ export class CustomSelectComponent implements ControlValueAccessor {
     this.searchQuery_.set('')
     this.setHighlight_(0)
     setTimeout(() => this.inputRef()?.nativeElement?.focus(), 0)
-  }
-
-  /** Search clear (X, type-to-filter only): empty the filter, keep the list open with every option (plan 364). */
-  protected onClearSearch(): void {
-    this.clearCloseTimeout()
-    this.searchQuery_.set('')
-    this.setHighlight_(0)
-    this.inputRef()?.nativeElement?.focus()
   }
 
   protected onInputInput(value: string): void {

@@ -77,6 +77,8 @@ export class MenuDesignListPage {
 
   // 5. COMPUTED
   protected readonly isLoadFailed = computed(() => this.designs.loadFailed_())
+  /** Plan 896: the page loads its own designs (the route no longer blocks); the cards wait for the load. */
+  protected readonly isLoading = computed(() => this.designs.loadState_() === 'loading')
   /** Every row of the list: the plain look and the stored designs. */
   protected readonly total = computed(() => this.designs.allDesigns_().length + 1)
   protected readonly resultCount = computed(() => this.cards().length + (this.plainCard() ? 1 : 0))
@@ -107,6 +109,10 @@ export class MenuDesignListPage {
         canDelete: this.permission.can('delete', { type: 'menuDesigns', doc: design })
       }))
   })
+
+  constructor() {
+    void this.designs.ensureLoaded()
+  }
 
   // 6. METHODS
   protected onNew(): void {

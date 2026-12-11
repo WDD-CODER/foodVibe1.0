@@ -62,7 +62,8 @@ describe('ClientListComponent (plan 547)', () => {
           provide: ClientDataService,
           useValue: {
             realClients_: computed(() => clients_().filter((c) => !(c.tags ?? []).includes('test'))),
-            loadState_: signal('ready')
+            loadState_: signal('ready'),
+            ensureLoaded: () => Promise.resolve()
           }
         },
         { provide: PermissionService, useValue: { isOwner_: owner_ } },

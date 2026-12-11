@@ -54,3 +54,11 @@ See also `docs/brain/how-it-works.md` for the visual tour and `docs/brain/index.
 **Why the obvious fix is wrong:** Treating every refresh error as "session over" looks safe, but a server restart or a network drop then costs the user their sign-in.
 
 **What to do instead:** Only a 401 on `/auth/refresh` signs out; any other failure keeps the session and lets the page show its own load error.
+
+## A list route that blocks on a resolver shows a white screen with a lone loader on reload
+
+**What hurt:** On a full reload, list routes in `app.routes.ts` with `kitchenDataEnsureLoadedResolver` (and the other `ensureLoaded` resolvers) held the navigation for seconds, so `.app-content` was empty and only the shell overlay showed. Moving between routes looked different because the data was already loaded.
+
+**Why the obvious fix is wrong:** Dropping a resolver from an edit route lets a component read `products_()` or `recipes_()` before the load and permanently unlink ingredient rows (plan 300 finding 3).
+
+**What to do instead:** List routes do not block: the page calls `ensureLoaded()` itself, shows its own `app-loader` in the list area until every service it reads has loaded, and its route carries `data: { ownLoader: true }` so the shell does not draw the overlay for the global loading flag. Routes that edit or cost from the catalog on first paint (recipe builder, cook, event editor, `edit/:id`) keep their resolvers.

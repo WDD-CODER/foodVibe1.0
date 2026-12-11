@@ -67,6 +67,10 @@ export class EventsCalendarPage {
   })
 
   protected readonly loadState_ = this.data.loadState_
+
+  constructor() {
+    void this.data.ensureLoaded() // plan 896: the page loads its own data (the route no longer blocks)
+  }
   protected readonly events_ = computed(() => this.data.allMenuEvents_())
   protected readonly byDay_ = computed(() => eventsByDay(this.events_()))
   protected readonly clashes_ = computed(() => clashDays(this.events_()))

@@ -16,6 +16,9 @@ import { DateFieldComponent } from 'src/app/shared/date-field/date-field.compone
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 import { MenuEventDataService } from '@services/menu-event-data.service'
+import { ClientDataService } from '@services/client-data.service'
+import { RecipeDataService } from '@services/recipe-data.service'
+import { DishDataService } from '@services/dish-data.service'
 import { MenuEvent } from '@models/menu-event.model'
 import type { EventTemplate } from '@models/event-template.model'
 import {
@@ -102,6 +105,9 @@ export class MenuLibraryListComponent {
   private readonly route = inject(ActivatedRoute)
   private readonly returnTo = inject(ReturnToService)
   private readonly menuEventData = inject(MenuEventDataService)
+  private readonly clientData = inject(ClientDataService)
+  private readonly recipeData_ = inject(RecipeDataService)
+  private readonly dishData_ = inject(DishDataService)
   private readonly confirmModal = inject(ConfirmModalService)
   protected readonly isLoggedIn = inject(UserService).isLoggedIn
   private readonly userMsg = inject(UserMsgService)
@@ -158,6 +164,10 @@ export class MenuLibraryListComponent {
   )
 
   constructor() {
+    void this.menuEventData.ensureLoaded() // plan 896: the page loads its own data (the route no longer blocks)
+    void this.clientData.ensureLoaded()
+    void this.recipeData_.ensureLoaded() // the stale-price marker and the AI menu modal read recipes and dishes (plan 304 M2)
+    void this.dishData_.ensureLoaded()
     const panel = useResponsivePanelState('menu-library')
     this.isPanelOpen_ = panel.isPanelOpen_
     this.togglePanelState_ = panel.togglePanel

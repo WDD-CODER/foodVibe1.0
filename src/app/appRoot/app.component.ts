@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core'
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core'
 import {
+  ActivatedRouteSnapshot,
   Router,
   RouterOutlet,
   NavigationStart,
@@ -118,6 +119,22 @@ export class AppComponent {
 
   protected isRouteLoading = signal(false)
   protected isDataReloading_ = this.userService.isDataReloading_
+  /** Plan 896: the open route marks itself `data.ownLoader` — its page loads its own data and shows its own loader. */
+  protected readonly ownLoader_ = signal(false)
+  /**
+   * The app overlay shows for a navigation, a data reload, or the global loading flag — but not for the global flag
+   * while the open page shows its own loader (a reload then shows the page frame with the loader inside it).
+   */
+  protected readonly showOverlay_ = computed(
+    () => this.isRouteLoading() || this.isDataReloading_() || (this.loading_.isLoading_() && !this.ownLoader_())
+  )
+
+  private hasOwnLoader_(): boolean {
+    for (let r: ActivatedRouteSnapshot | null = this.router.routerState.snapshot.root; r; r = r.firstChild) {
+      if (r.data?.['ownLoader'] === true) return true
+    }
+    return false
+  }
 
   constructor() {
     this.serverHeartbeat_.start()
@@ -134,6 +151,7 @@ export class AppComponent {
       )
       .subscribe((event) => {
         this.isRouteLoading.set(event instanceof NavigationStart)
+        if (event instanceof NavigationEnd) this.ownLoader_.set(this.hasOwnLoader_())
       })
   }
 }

@@ -47,6 +47,18 @@ const stored = (id: string, createdBy = 'u1'): WasteEntry =>
     wastedAt: Date.now()
   }) as unknown as WasteEntry
 
+import { ProductDataService } from '@services/product-data.service'
+import { RecipeDataService } from '@services/recipe-data.service'
+import { DishDataService } from '@services/dish-data.service'
+
+/** Plan 896: the pages load the catalog themselves; here it has arrived. */
+const catalog = {
+  ensureLoaded: () => Promise.resolve(),
+  retryLoad: () => Promise.resolve(),
+  loadFailed_: signal(false),
+  loadState_: signal('ready')
+}
+
 describe('WasteComponent', () => {
   let fixture: ComponentFixture<WasteComponent>
   let service: jasmine.SpyObj<WasteService>
@@ -69,6 +81,9 @@ describe('WasteComponent', () => {
       imports: [WasteComponent, LucideAngularModule.pick(TEST_LUCIDE_ICONS)],
       providers: [
         provideRouter([]),
+        { provide: ProductDataService, useValue: catalog },
+        { provide: RecipeDataService, useValue: catalog },
+        { provide: DishDataService, useValue: catalog },
         { provide: StockCountService, useValue: { loadOnHand } },
         { provide: WasteService, useValue: service },
         {

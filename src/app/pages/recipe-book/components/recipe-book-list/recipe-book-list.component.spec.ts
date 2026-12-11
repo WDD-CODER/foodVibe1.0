@@ -19,6 +19,7 @@ import { MetadataRegistryService } from '@services/metadata-registry.service'
 import { ConfirmModalService } from '@services/confirm-modal.service'
 import { RecipeDataService } from '@services/recipe-data.service'
 import { DishDataService } from '@services/dish-data.service'
+import { ProductDataService } from '@services/product-data.service'
 
 describe('RecipeBookListComponent', () => {
   let component: RecipeBookListComponent
@@ -42,6 +43,8 @@ describe('RecipeBookListComponent', () => {
   const mockProductsSignal = signal([{ _id: 'p1', allergens: ['gluten'] }])
   const dataService = () => ({
     loadState_: signal('ready'),
+    ensureLoaded: jasmine.createSpy('ensureLoaded').and.resolveTo(),
+    loadFailed_: signal(false),
     retryLoad: jasmine.createSpy('retryLoad').and.resolveTo()
   })
   let recipeData: ReturnType<typeof dataService>
@@ -71,6 +74,7 @@ describe('RecipeBookListComponent', () => {
         { provide: KitchenStateService, useValue: mockKitchenState },
         { provide: RecipeDataService, useValue: recipeData },
         { provide: DishDataService, useValue: dishData },
+        { provide: ProductDataService, useValue: { ...dataService(), searchProducts: () => [] } },
         { provide: RecipeCostService, useValue: { computeRecipeCost: () => 10 } },
         { provide: Router, useValue: jasmine.createSpyObj('Router', ['navigate']) },
         {
@@ -110,6 +114,16 @@ describe('RecipeBookListComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy()
+  })
+
+  it('loads its own data, and shows its own loader with no empty state while the catalog loads (plan 896)', () => {
+    expect(recipeData.ensureLoaded).toHaveBeenCalled()
+    expect(dishData.ensureLoaded).toHaveBeenCalled()
+    recipeData.loadState_.set('loading')
+    fixture.detectChanges()
+    const root = fixture.nativeElement as HTMLElement
+    expect(root.querySelector('.rb-wait app-loader')).not.toBeNull()
+    expect(root.querySelector('app-empty-state')).toBeNull()
   })
 
   it('a failed dish load shows the error instead of the rows, and retry reloads both (plan 779)', () => {

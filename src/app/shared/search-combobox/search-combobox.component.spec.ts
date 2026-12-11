@@ -307,10 +307,12 @@ describe('SearchComboboxComponent', () => {
     })
   })
 
-  it('the clear button empties the box and keeps it focused', () => {
+  it('has no clear button; text is cleared by typing, Escape keeps the text (plan 896)', () => {
     type('רוטב')
-    ;(root().querySelector('.input-clear-btn') as HTMLButtonElement).click()
-    fixture.detectChanges()
+    expect(root().querySelector('app-input-clear')).toBeNull()
+    press('Escape')
+    expect(host.query()).toBe('רוטב')
+    type('')
     expect(host.query()).toBe('')
   })
 

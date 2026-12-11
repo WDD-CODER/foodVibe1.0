@@ -39,6 +39,21 @@ describe('InputClearComponent', () => {
     expect(spy).toHaveBeenCalledTimes(1)
   })
 
+  it('takes no width while hidden and 1.5rem while visible (plan 896)', () => {
+    const host = fixture.nativeElement as HTMLElement
+    document.body.appendChild(host)
+    fixture.componentRef.setInput('visible', false)
+    fixture.detectChanges()
+    expect(getComputedStyle(host).display).toBe('none')
+    fixture.componentRef.setInput('visible', true)
+    fixture.detectChanges()
+    expect(getComputedStyle(host).display).not.toBe('none')
+    expect(host.getBoundingClientRect().width).toBe(
+      parseFloat(getComputedStyle(document.documentElement).fontSize) * 1.5
+    )
+    host.remove()
+  })
+
   it('does not emit while hidden', () => {
     fixture.componentRef.setInput('visible', false)
     fixture.detectChanges()
