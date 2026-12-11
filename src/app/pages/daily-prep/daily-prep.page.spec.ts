@@ -148,8 +148,8 @@ describe('DailyPrepPage', () => {
     expect(all('[data-testid="dp-make"]')[0].textContent).toContain('daily_prep_make')
     expect(all('[data-testid="dp-par"]').length).toBe(3)
     expect(one('[data-testid="dp-progress"]')?.textContent).toContain('daily_prep_progress')
-    expect(one('a[href="/cook/r1"]')).toBeTruthy()
-    expect(one('a[href="/cook/r3"]')).toBeNull()
+    expect(one('a[href^="/cook/r1"]')).toBeTruthy()
+    expect(one('a[href^="/cook/r3"]')).toBeNull()
     expect(all('[data-testid="dp-line"]')[2].classList).toContain('dp-line--idle')
   })
 
@@ -265,6 +265,28 @@ describe('DailyPrepPage', () => {
     loading.set(true)
     harness.detectChanges()
     expect(one('app-loader')).toBeTruthy()
+  })
+
+  // Plan 893 - the recipe opens at the amount to make; par and stock show their unit.
+  it('the recipe link carries the amount to make and its unit', async () => {
+    await open()
+    expect(one('a[href^="/cook/r1"]')?.getAttribute('href')).toBe('/cook/r1?qty=6&unit=kg')
+  })
+
+  it('par shows its unit; the shelf box hints the par, is empty and has the unit beside it', async () => {
+    const translate = TestBed.inject(TranslationService).translate as jasmine.Spy
+    translate.and.callFake((k: string) => (k === 'daily_prep_par_unit' ? 'par {qty} {unit}' : k))
+    await open()
+    expect(all('[data-testid="dp-par"]')[0].textContent?.trim()).toBe('par 5 kg')
+    const field = all('[data-testid="dp-on-hand"]')[0] as HTMLInputElement
+    expect(field.placeholder).toBe('5')
+    expect(field.value).toBe('')
+    expect(all('[data-testid="dp-on-hand-unit"]')[0].textContent?.trim()).toBe('kg')
+    field.dispatchEvent(new Event('blur'))
+    const saved = all('[data-testid="dp-on-hand"]')[2] as HTMLInputElement
+    saved.dispatchEvent(new Event('blur'))
+    await settle()
+    expect(service.setOnHand).not.toHaveBeenCalled()
   })
 
   it('delete asks first; cancel removes nothing; the button is hidden without the right', async () => {

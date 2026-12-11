@@ -1,6 +1,10 @@
 import { signal } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { By } from '@angular/platform-browser'
+import { provideRouter } from '@angular/router'
+import { WasteExportService } from '@services/waste-export.service'
+import { ExportPreviewComponent } from 'src/app/shared/export-preview/export-preview.component'
+import { StockCountService } from '../../services/stock-count.service'
 import { LucideAngularModule } from 'lucide-angular'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
 import type { Product } from '@models/product.model'
@@ -49,6 +53,7 @@ describe('WasteComponent', () => {
   let success: jasmine.Spy
   let error: jasmine.Spy
   let confirm: jasmine.Spy
+  let loadOnHand: jasmine.Spy
 
   async function setup(role: 'owner' | 'staff' = 'owner', entries: WasteEntry[] | Error = []): Promise<void> {
     service = jasmine.createSpyObj<WasteService>('WasteService', ['create', 'void', 'load'])
@@ -59,9 +64,12 @@ describe('WasteComponent', () => {
     success = jasmine.createSpy('onSetSuccessMsg')
     error = jasmine.createSpy('onSetErrorMsg')
     confirm = jasmine.createSpy('open').and.resolveTo(true)
+    loadOnHand = jasmine.createSpy('loadOnHand').and.resolveTo([])
     TestBed.configureTestingModule({
       imports: [WasteComponent, LucideAngularModule.pick(TEST_LUCIDE_ICONS)],
       providers: [
+        provideRouter([]),
+        { provide: StockCountService, useValue: { loadOnHand } },
         { provide: WasteService, useValue: service },
         {
           provide: KitchenStateService,
@@ -199,5 +207,83 @@ describe('WasteComponent', () => {
     el('waste-error')!.querySelector('button')!.click()
     await settle()
     expect(el('waste-error')).toBeNull()
+  })
+
+  // Plan 893 - the report leaves the page.
+  const preview = (): ExportPreviewComponent | undefined =>
+    fixture.debugElement.query(By.directive(ExportPreviewComponent))?.componentInstance
+
+  it('blocks the export with a reason when the period has no entries', async () => {
+    await setup()
+    expect(el('waste-export')!.getAttribute('aria-disabled')).toBe('true')
+    el('waste-export')!.click()
+    await settle()
+    expect(preview()).toBeUndefined()
+  })
+
+  it('opens the preview of the selected period, exports and closes it', async () => {
+    await setup('owner', [stored('a')])
+    const exported = spyOn(TestBed.inject(WasteExportService), 'exportReport').and.resolveTo()
+    el('waste-period-week')!.click()
+    await settle()
+    el('waste-export')!.click()
+    await settle()
+    expect(preview()!.payload()!.subtitle).toBe('waste_period_7')
+    preview()!.exportClick.emit()
+    await settle()
+    expect(exported).toHaveBeenCalledOnceWith([jasmine.objectContaining({ _id: 'a' })], 'week')
+    expect(preview()).toBeUndefined()
+    expect(document.activeElement).toBe(el('waste-export'))
+  })
+
+  it('shows the error toast when the export fails', async () => {
+    await setup('owner', [stored('a')])
+    spyOn(TestBed.inject(WasteExportService), 'exportReport').and.rejectWith(new Error('no'))
+    el('waste-export')!.click()
+    await settle()
+    preview()!.exportClick.emit()
+    await settle()
+    expect(error).toHaveBeenCalledOnceWith('export_failed')
+  })
+
+  // Plan 893 - the waste lowers the stock, and the page says so.
+  async function saveProduct(): Promise<void> {
+    await fill('p1')
+    el('waste-save')!.click()
+    await settle()
+  }
+
+  it('says what is left of a counted product after the save', async () => {
+    await setup()
+    loadOnHand.and.resolveTo([{ productId: 'p1', baseQuantity: 3, countedAt: 1 }])
+    await saveProduct()
+    expect(el('waste-stock-line')!.textContent!.trim()).toBe('waste_stock_now')
+    expect(el('waste-stock-line')!.querySelector('a')!.getAttribute('href')).toBe('/inventory/par')
+  })
+
+  it('says a product was never counted, and clears the line when the kind changes', async () => {
+    await setup()
+    await saveProduct()
+    expect(el('waste-stock-line')!.textContent!.trim()).toBe('waste_stock_never_counted')
+    el('waste-kind-prep')!.click()
+    await settle()
+    expect(el('waste-stock-line')).toBeNull()
+  })
+
+  it('replaces the line on the next save and leaves it out when the read fails', async () => {
+    await setup()
+    await saveProduct()
+    loadOnHand.and.rejectWith(new Error('down'))
+    await saveProduct()
+    expect(el('waste-stock-line')).toBeNull()
+    expect(success).toHaveBeenCalledTimes(2)
+  })
+
+  it('shows no stock line after saving a prep or a dish', async () => {
+    await setup()
+    service.create.and.resolveTo({ ...stored('new'), kind: 'prep', itemId: 'r1' } as WasteEntry)
+    await saveProduct()
+    expect(loadOnHand).not.toHaveBeenCalled()
+    expect(el('waste-stock-line')).toBeNull()
   })
 })
