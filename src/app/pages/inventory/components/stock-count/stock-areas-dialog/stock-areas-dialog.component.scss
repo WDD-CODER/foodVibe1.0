@@ -21,24 +21,4 @@
 
     min-inline-size: 8rem;
   }
-
-  .sa-product {
-    display: flex;
-    align-items: center;
-    gap: var(--space-1);
-
-    border-block-end: 1px solid var(--border-default);
-  }
-
-  .sa-product__name {
-    flex: 1;
-
-    overflow-wrap: anywhere;
-  }
-
-  .sa-product__many {
-    display: inline-flex;
-
-    color: var(--color-warning-ink);
-  }
 }

@@ -5,16 +5,19 @@ import {
   computed,
   DestroyRef,
   effect,
+  ElementRef,
   inject,
+  Injector,
   linkedSignal,
   OnInit,
   signal,
-  untracked
+  untracked,
+  viewChild
 } from '@angular/core'
 import { HttpErrorResponse } from '@angular/common/http'
 import { FormsModule } from '@angular/forms'
 import { ActivatedRoute, Router, RouterLink } from '@angular/router'
-import { DatePipe } from '@angular/common'
+import { DatePipe, NgTemplateOutlet } from '@angular/common'
 import { SourceFileButtonComponent } from 'src/app/shared/source-file-button/source-file-button.component'
 import { LucideAngularModule } from 'lucide-angular'
 import { COLUMN_CAROUSEL } from 'src/app/shared/column-carousel'
@@ -39,6 +42,7 @@ import { StockAreaService } from './stock-area.service'
 import { canSwitchArea, dueAreas, shelfOrder, type CoveringCount, type DueArea } from './stock-area.util'
 import { StockAreasDialogComponent } from './stock-areas-dialog/stock-areas-dialog.component'
 import type { StockArea } from '@schemas/entities/stock-area.schema'
+import { StockAreaEditorComponent } from './stock-area-editor/stock-area-editor.component'
 import { toBase } from 'src/app/core/engine/units'
 import { normalizeHebrew } from 'src/app/core/utils/recipe-match.util'
 import { warnBeforeUnload } from 'src/app/core/utils/leave-warning.util'
@@ -150,6 +154,7 @@ function todayIso(): string {
   imports: [
     FormsModule,
     DatePipe,
+    NgTemplateOutlet,
     RouterLink,
     LucideAngularModule,
     TranslatePipe,
@@ -168,7 +173,8 @@ function todayIso(): string {
     StockBelowMinimumComponent,
     StockAiDraftComponent,
     ScrollRailComponent,
-    StockAreasDialogComponent
+    StockAreasDialogComponent,
+    StockAreaEditorComponent
   ],
   templateUrl: './stock-count.component.html',
   styleUrl: './stock-count.component.scss',
@@ -188,6 +194,8 @@ export class StockCountComponent implements OnInit {
   private readonly offline_ = inject(OfflineSyncService)
   private readonly areaData_ = inject(StockAreaService)
   private readonly permission_ = inject(PermissionService)
+  private readonly host_ = inject<ElementRef<HTMLElement>>(ElementRef)
+  private readonly injector_ = inject(Injector)
   private autosaveTimer_: ReturnType<typeof setTimeout> | null = null
   /** Plan 869: tries the unsent draft again every 30 s while it waits. */
   private retryTimer_: ReturnType<typeof setInterval> | null = null
@@ -279,6 +287,9 @@ export class StockCountComponent implements OnInit {
   /** Plan 863: the chosen storage area's id; null = «הכל», the whole kitchen. */
   protected readonly areaId_ = signal<string | null>(null)
   protected readonly isAreasOpen_ = signal(false)
+  /** Plan 892: the area whose products are being edited under the chips; null = the editor is closed. */
+  private readonly editingId_ = signal<string | null>(null)
+  private readonly editor_ = viewChild(StockAreaEditorComponent)
   /** The closed counts the due state reads; null until loaded (or when loading failed: no reminder). */
   private readonly finalCounts_ = signal<CoveringCount[] | null>(null)
   protected readonly areas_ = computed(() => this.areaData_.areasSorted_())
@@ -291,8 +302,11 @@ export class StockCountComponent implements OnInit {
     const area = this.area_()
     return area ? shelfOrder(area, this.products_()) : this.products_()
   })
+  protected readonly editingArea_ = computed(() => this.areas_().find((a) => a._id === this.editingId_()) ?? null)
+  /** The edit button: the owner's, and only while one area is chosen. */
+  protected readonly canEditArea_ = computed(() => this.isOwner_() && !this.areasFailed_() && this.area_() !== null)
   protected readonly areaEmpty_ = computed(() => this.area_() !== null && this.sheetProducts_().length === 0)
-  private readonly countedIds_ = computed(() => this.countedLinesSig_().map((l) => l.productId))
+  protected readonly countedIds_ = computed(() => this.countedLinesSig_().map((l) => l.productId))
   private readonly due_ = computed<DueArea[]>(() => {
     const counts = this.finalCounts_()
     return counts ? dueAreas(this.areas_(), counts, Date.now()) : []
@@ -325,10 +339,50 @@ export class StockCountComponent implements OnInit {
 
   protected chooseArea(id: string | null): void {
     if (!canSwitchArea(id, this.countedIds_(), this.areas_())) return
-    this.areaId_.set(id)
+    if (this.editingId_() === null || id === this.editingId_()) {
+      this.areaId_.set(id)
+      return
+    }
+    void this.leaveEditor_().then((left) => left && this.areaId_.set(id))
   }
 
-  protected openAreas(): void {
+  /** Plan 892: a view tab; leaving the sheet takes the editor with it, so unsaved changes ask first. */
+  protected async showView(view: SheetView): Promise<void> {
+    if (view !== 'sheet' && !(await this.leaveEditor_())) return
+    if (view === 'past') await this.openPast()
+    else this.view_.set(view)
+  }
+
+  protected async toggleEditor(): Promise<void> {
+    const area = this.area_()
+    if (!area) return
+    if (this.editingId_() === area._id) await this.editor_()?.requestClose()
+    else this.editingId_.set(area._id)
+  }
+
+  /** The editor saved or was cancelled; the focus goes back to the button that opened it. */
+  protected closeEditor(): void {
+    this.editingId_.set(null)
+    // A saved area may no longer hold a counted product: back to «הכל», where its row shows.
+    const id = this.areaId_()
+    if (id && !canSwitchArea(id, this.countedIds_(), this.areas_())) this.areaId_.set(null)
+    afterNextRender(() => this.focusEditButton_(), { injector: this.injector_ })
+  }
+
+  private focusEditButton_(): void {
+    this.host_.nativeElement.querySelector<HTMLElement>('[data-testid="stk-area-edit"]')?.focus()
+  }
+
+  /** Closes the editor, asking first when it holds unsaved changes. False = the person stays. */
+  private async leaveEditor_(): Promise<boolean> {
+    const editor = this.editor_()
+    if (editor && !(await editor.confirmDiscard())) return false
+    this.editingId_.set(null)
+    return true
+  }
+
+  protected async openAreas(): Promise<void> {
+    if (!(await this.leaveEditor_())) return
     this.isAreasOpen_.set(true)
   }
 
@@ -469,7 +523,7 @@ export class StockCountComponent implements OnInit {
   })
 
   constructor() {
-    warnBeforeUnload(() => this.hasRealChanges())
+    warnBeforeUnload(() => this.countChanged_())
     effect(() => {
       const snap = this.snapshotSig_()
       untracked(() => this.scheduleAutosave_(snap))
@@ -572,13 +626,24 @@ export class StockCountComponent implements OnInit {
     await this.run(false, true)
   }
 
-  /** `pendingChangesGuard`: unsaved typed rows since the last save. */
-  hasRealChanges(): boolean {
+  /** Unsaved typed rows since the last save. */
+  private countChanged_(): boolean {
     return this.snapshot_() !== this.savedSnapshot_()
   }
 
+  /** `pendingChangesGuard`: unsaved typed rows, or an area editor with unsaved changes. */
+  hasRealChanges(): boolean {
+    return this.countChanged_() || (this.editor_()?.hasRealChanges() ?? false)
+  }
+
   /** `pendingChangesGuard`: "save and leave". */
-  saveAndWait(): Promise<boolean> {
+  async saveAndWait(): Promise<boolean> {
+    const editor = this.editor_()
+    if (editor?.hasRealChanges()) {
+      if (!(await editor.save())) return false
+      // Only the editor had changes: no count draft is made for them.
+      if (!this.countChanged_()) return true
+    }
     if (this.countedCount_() === 0 && !this.draftId_()) return Promise.resolve(true)
     return this.run(false)
   }
@@ -702,7 +767,7 @@ export class StockCountComponent implements OnInit {
   /** Plan 651: a past draft opens on the sheet (the count in hand is saved first). */
   protected async openPastDraft(count: StockCount): Promise<void> {
     if (count.status !== 'draft') return
-    if (this.hasRealChanges() && !(await this.run(false, true))) return
+    if (this.countChanged_() && !(await this.run(false, true))) return
     this.applyDraft_(count)
     this.view_.set('sheet')
   }
@@ -872,7 +937,7 @@ export class StockCountComponent implements OnInit {
   /** Opens the add-product page for `name`; `heard` is the amount and unit that came with a spoken line. */
   private async addNewProduct_(name: string, heard: { quantity?: number; unit?: string } = {}): Promise<void> {
     // Plan 651 (leave-and-return): the count is saved first, with no confirm, so the numbers are there on return.
-    if (this.hasRealChanges() && !(await this.run(false, true))) return
+    if (this.countChanged_() && !(await this.run(false, true))) return
     this.returnTo_.setPending({ spoken: name, ...heard })
     void this.router_.navigate(['/inventory/add'], { queryParams: { name, returnUrl: '/inventory/count' } })
   }

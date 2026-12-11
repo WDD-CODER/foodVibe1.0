@@ -191,7 +191,6 @@
 // Plans 762/763: on a small phone (≤ $break-phone-small-max) each row is two lines — the name, then the controls in the
 // list's own columns, under their headings. Outside @layer so it wins over the unlayered .c-list-body-cell rules in styles.scss.
 @media (max-width: $break-phone-small-max) {
-  :host .stock-count__head-name,
   :host .stock-count__name-box,
   :host .stock-count__controls {
     grid-column: 1 / -1;

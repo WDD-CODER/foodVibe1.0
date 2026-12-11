@@ -3,22 +3,19 @@ import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { By } from '@angular/platform-browser'
 import { ListChecks, LucideAngularModule } from 'lucide-angular'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
-import type { Product } from '@models/product.model'
 import type { StockArea } from '@schemas/entities/stock-area.schema'
 import { ConfirmModalService } from '@services/confirm-modal.service'
-import { KitchenStateService } from '@services/kitchen-state.service'
 import { LoggingService } from '@services/logging.service'
 import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
-import { SearchComboboxComponent } from 'src/app/shared/search-combobox/search-combobox.component'
+import { CustomSelectComponent } from 'src/app/shared/custom-select/custom-select.component'
 import { StockAreaService } from '../stock-area.service'
 import { StockAreasDialogComponent } from './stock-areas-dialog.component'
 
-const product = (id: string, name: string): Product => ({ _id: id, nameHebrew: name }) as unknown as Product
 const area = (id: string, name: string, productIds: string[]): StockArea =>
   ({ _id: id, name, productIds, createdAt: 1 }) as unknown as StockArea
 
-describe('StockAreasDialogComponent (plan 863)', () => {
+describe('StockAreasDialogComponent (plans 863, 892)', () => {
   let fixture: ComponentFixture<StockAreasDialogComponent>
   let service: { areasSorted_: ReturnType<typeof signal<StockArea[]>>; saveArea: jasmine.Spy; removeArea: jasmine.Spy }
   let confirmOpen: jasmine.Spy
@@ -39,10 +36,6 @@ describe('StockAreasDialogComponent (plan 863)', () => {
       imports: [StockAreasDialogComponent, LucideAngularModule.pick({ ...TEST_LUCIDE_ICONS, ListChecks })],
       providers: [
         { provide: StockAreaService, useValue: service },
-        {
-          provide: KitchenStateService,
-          useValue: { products_: signal([product('a', 'אורז'), product('b', 'חלב'), product('c', 'קמח')]) }
-        },
         { provide: ConfirmModalService, useValue: { open: confirmOpen } },
         { provide: UserMsgService, useValue: { onSetErrorMsg } },
         { provide: LoggingService, useValue: { error: jasmine.createSpy('error') } },
@@ -64,18 +57,11 @@ describe('StockAreasDialogComponent (plan 863)', () => {
   const el = () => fixture.nativeElement as HTMLElement
   const all = <T extends HTMLElement>(id: string) => Array.from(el().querySelectorAll<T>(`[data-testid="${id}"]`))
   const one = <T extends HTMLElement>(id: string) => all<T>(id)[0]
-  const names = () => all('stk-area-product').map((li) => li.querySelector('.sa-product__name')!.textContent!.trim())
   const type = async (input: HTMLInputElement, value: string) => {
     input.value = value
     input.dispatchEvent(new Event('input'))
     await settle()
   }
-  const pick = async (index: number, p: Product) => {
-    const box = fixture.debugElement.queryAll(By.directive(SearchComboboxComponent))[index]
-    ;(box.componentInstance as SearchComboboxComponent<Product>).picked.emit({ option: p, source: 'pointer' })
-    await settle()
-  }
-
   it('says the list is empty before any area exists', async () => {
     await setup([])
     expect(el().textContent).toContain('stk_area_empty')
@@ -96,33 +82,39 @@ describe('StockAreasDialogComponent (plan 863)', () => {
     expect(all('stk-area-panel').length).toBe(2)
   })
 
-  it('moves a product up and down, and writes the order only on save', async () => {
+  it('creates an area with no products and sets the rhythm of one', async () => {
     await setup()
-    expect(names()).toEqual(['אורז', 'חלב'])
-    all('stk-area-up')[1].click()
+    await type(one<HTMLInputElement>('stk-area-new-name'), 'מקפיא')
+    one('stk-area-add').click()
     await settle()
-    expect(names()).toEqual(['חלב', 'אורז'])
-    all('stk-area-down')[0].click()
+    const select = fixture.debugElement.queryAll(By.directive(CustomSelectComponent))[0]
+    ;(select.componentInstance as CustomSelectComponent).valueChange.emit('weekly')
     await settle()
-    expect(names()).toEqual(['אורז', 'חלב'])
-    all('stk-area-down')[0].click()
-    await settle()
-    expect(service.saveArea).not.toHaveBeenCalled()
     one('stk-areas-save').click()
     await settle()
-    expect(service.saveArea).toHaveBeenCalledOnceWith({ _id: 'f', name: 'מקרר', productIds: ['b', 'a'] })
+    expect(service.saveArea.calls.allArgs()).toEqual([
+      [{ _id: 'f', name: 'מקרר', productIds: ['a', 'b'], cadence: 'weekly' }],
+      [{ name: 'מקפיא', productIds: [] }]
+    ])
     expect(closed).toHaveBeenCalled()
   })
 
-  it('lets one product be in two areas and marks it', async () => {
-    await setup([area('f', 'מקרר', ['a']), area('s', 'מחסן', [])])
-    expect(all('stk-area-in-many').length).toBe(0)
-    await pick(1, product('a', 'אורז'))
-    expect(names()).toEqual(['אורז', 'אורז'])
-    expect(all('stk-area-in-many').length).toBe(2)
+  it('lists no products, no up or down buttons and no product search', async () => {
+    await setup()
+    for (const id of ['stk-area-product', 'stk-area-up', 'stk-area-down', 'stk-area-add-product']) {
+      expect(all(id).length).withContext(id).toBe(0)
+    }
+    expect(el().textContent).not.toContain('אורז')
+  })
+
+  it('saves an existing area with its productIds exactly as stored now', async () => {
+    await setup()
+    // The stored list changed after the popup was opened: the popup does not write the old one back.
+    service.areasSorted_.set([area('f', 'מקרר', ['b', 'ghost', 'a'])])
+    await type(one<HTMLInputElement>('stk-area-name'), 'מקרר גדול')
     one('stk-areas-save').click()
     await settle()
-    expect(service.saveArea).toHaveBeenCalledOnceWith({ _id: 's', name: 'מחסן', productIds: ['a'] })
+    expect(service.saveArea).toHaveBeenCalledOnceWith({ _id: 'f', name: 'מקרר גדול', productIds: ['b', 'ghost', 'a'] })
   })
 
   it('asks before a delete; cancel removes nothing, yes removes on save', async () => {
