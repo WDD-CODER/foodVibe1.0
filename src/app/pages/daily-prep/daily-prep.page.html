@@ -81,7 +81,7 @@
         <div class="c-cluster c-note">
           <span data-testid="dp-par">{{ parText(line) }}</span>
           <!-- prettier-ignore -->
-          <label class="c-cluster" appNumberBox><span>{{ 'daily_prep_on_hand' | translatePipe }}</span><input type="number" min="0" step="any" inputmode="decimal" dir="ltr" class="c-input dp-on-hand" data-testid="dp-on-hand" [value]="line.onHand ?? ''" (blur)="saveOnHand(line, $event)" (keydown.enter)="saveOnHand(line, $event)" /></label>
+          <label class="c-cluster" appNumberBox><span>{{ 'daily_prep_on_hand' | translatePipe }}</span><input type="number" min="0" step="any" inputmode="decimal" dir="ltr" class="c-input dp-on-hand" data-testid="dp-on-hand" [value]="line.onHand ?? ''" [placeholder]="line.par" (blur)="saveOnHand(line, $event)" (keydown.enter)="saveOnHand(line, $event)" /><span data-testid="dp-on-hand-unit">{{ unitText(line) }}</span></label>
           @if (line.carriedFrom) {
           <span class="dp-mark" data-testid="dp-carried" tabindex="0" [appTooltip]="carriedFromText(line)"
             >{{ carriedText(line) }}</span
@@ -97,7 +97,11 @@
           } @if (doneByText(line)) {
           <span data-testid="dp-done-by">{{ doneByText(line) }}</span>
           } @if (hasRecipe(line)) {
-          <a class="c-row-link" [routerLink]="['/cook', line.recipeId]" data-testid="dp-recipe"
+          <a
+            class="c-row-link"
+            [routerLink]="['/cook', line.recipeId]"
+            [queryParams]="linkParams(line)"
+            data-testid="dp-recipe"
             >{{ 'daily_prep_to_recipe' | translatePipe }}</a
           >
           }

@@ -532,6 +532,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 
 ### helpers — pure functions
 
+- Plan 893: `cookLinkParams(line)` in `src/app/core/utils/daily-prep-lines.util.ts` — the daily-prep recipe link's query params (`qty` = the amount to make, `unit`), none when there is nothing to make.
 - Plan 892: `stock-area.util.ts` (`moveProduct, withProducts, withoutProduct`) in `src/app/pages/inventory/components/stock-count/` — move one, add several and remove one id of a storage area's product list, pure.
 - Plan 881: `pending-units.util.ts` (`pendingUnitFor`, `completePendingUnit`) in `src/app/pages/inventory/components/product-import/` — the waiting purchase units, pure.
 - Plan 881: `server/migrations/0013-supplier-packs-to-purchase-options.js` — supplier packs to purchase units; the shape of migration 0011 (dry run, `--write=yes`, `--verify=yes`).
@@ -612,10 +613,11 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Plan 655: the three-part line check and the unit vocabulary — `unitVocabulary` / `buildUnitVocabulary` / `unitKeyOf` in `server/utils/stock-extract.js`: the live unit terms plus the Hebrew names from `dictionary.json` `units` and the `DICTIONARY_OVERRIDES` docs (global, then the user's), read per request, plus built-in spoken forms; the model gets each unit as key with its names and its Hebrew answer maps back to the key. `checkLine` (same file) is the three-part check: every line and entry carries `missing` (`product` / `amount` / `unit`), and `stock-ai-draft` asks one question per missing part. Below `$break-desktop` the count row uses `app-list-row-checkbox` for «נספר» and a small `.stock-count__base-btn` + `.stock-count__base-pop` (placed with `placeInViewport`) for the base amount.
 - Plan 649: the reference mapping — `supplierIdMap` / `resolveSourceSupplier` in `server/services/sync-master.js` (master supplier id → the business copy) is the one map; push (`toMasterSupplierId`) and the repair (`planProductRepair`) use the same rule; see the supplier-refs family.
 - Plan 838: the guests' dietary needs rules — `src/app/core/utils/event-dietary.util.ts` (pure helpers; the dietary summary and the prep-sheet lines read them).
-- Plan 859: `daily-prep-lines.util.ts` (`src/app/core/utils/daily-prep-lines.util.ts`) — the daily prep sheet's pure pieces: `makeOf` (par minus on hand up to a whole batch, through `missing` / `makeAmount` of `par-level.util.ts`; the server's `dailyPrepMake` gives the same table), `lineKey`, `stationOrder` / `groupByStation` («כללי» last), `dayOf` (Israel today / tomorrow), `weekdayOf`.
+- Plan 859: `daily-prep-lines.util.ts` (`src/app/core/utils/daily-prep-lines.util.ts`) — the daily prep sheet's pure pieces: `makeOf` (par minus on hand up to a whole batch, through `missing` / `makeAmount` of `par-level.util.ts`; the server's `dailyPrepMake` gives the same table), `lineKey`, `stationOrder` / `groupByStation` («כללי» last), `dayOf` (Israel today / tomorrow), `weekdayOf`; plan 893: `cookLinkParams` (the recipe link's amount to make and unit).
 
 ### http — talking to the server
 
+- Plan 893: `WasteExportService` (`src/app/core/services/waste-export.service.ts`, `waste-export`) — the waste report's preview payload and workbook, in the shape of `MenuExportService` on the excel-export family's `addStyledTableSheet` and `downloadWorkbook`; it makes no server call.
 - Plan 864: `dish-sales-day.service.ts` (HTTP calls of the sales-days router plus the alias list and alias create through the generic `dishSalesAliases` type).
 - Plan 849: `CustomerImportService` (`src/app/pages/inventory/services/customer-import.service.ts`) — the two calls of `/customer-import/suppliers` and `/clients` through `API.customerImport`; products keep `ProductImportService.apply`.
 - Plan 855: `server/routes/purchase-orders.js` — `POST /api/v1/purchase-orders/:id/send-email` mails a saved supplier order through `sendMail`; the client calls it through `PurchaseOrderDataService.emailOrder`.
@@ -1261,7 +1263,8 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 
 - Status: stable — plan 471 moved every recipe and menu sheet onto it
 - Use: `src/app/core/services/excel-workbook.util.ts` · `addStyledTableSheet(wb, { name, title, meta, header, rows, totalRow?, widths? })` (RTL, teal title band, grey meta line, grey header, bordered rows, bold total row, frozen rows 1–3, A4 portrait one page wide) and `uniqueSheetName` (Excel-safe, ≤ 31 characters, unique, " 2" / " 3" on a repeat); a form-style sheet uses `addRecipeInfoSheet`. Each export has a public `build…Workbook` builder in `src/app/core/services/recipe-export.service.ts` / `src/app/core/services/menu-export.service.ts` that a spec reads in memory; the `export…` method only awaits it and calls `downloadWorkbook`.
-- Pieces: addStyledTableSheet, uniqueSheetName, addRecipeInfoSheet, HOUSE_PAGE_SETUP, buildRecipeInfoWorkbook, buildShoppingListWorkbook, buildMenuInfoWorkbook, buildAllTogetherMenuWorkbook.
+- Plan 893: `WasteExportService` (`src/app/core/services/waste-export.service.ts`) builds the waste report's preview payload and `buildReportWorkbook` the same way; its `costOf` is the one price of a waste entry, read by the waste page too.
+- Pieces: addStyledTableSheet, uniqueSheetName, addRecipeInfoSheet, HOUSE_PAGE_SETUP, buildRecipeInfoWorkbook, buildShoppingListWorkbook, buildMenuInfoWorkbook, buildAllTogetherMenuWorkbook, buildReportWorkbook.
 - When: any new Excel sheet. Sheet names, headers and fallbacks come from `dictionary.json` through `TranslationService`, never an English literal.
 - Known copies: none (no other file in `src/app` calls `addWorksheet`, checked 2026-11-22).
 

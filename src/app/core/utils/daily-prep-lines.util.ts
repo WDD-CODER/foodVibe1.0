@@ -18,6 +18,11 @@ export function lineKey(recipeId: string, unit: string, station: string): string
   return `${recipeId}|${unit}|${station}`.slice(0, 160)
 }
 
+/** Plan 893: the recipe link's query params — the amount to make; none when there is nothing to make. */
+export function cookLinkParams(line: Pick<DailyPrepLine, 'make' | 'unit'>): { qty?: number; unit?: string } {
+  return line.make > 0 ? { qty: line.make, unit: line.unit } : {}
+}
+
 export interface StationGroup {
   /** '' = general («כללי»). */
   station: string

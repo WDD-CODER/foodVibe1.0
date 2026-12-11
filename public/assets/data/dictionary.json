@@ -4862,6 +4862,16 @@
     "platform_ai_scans_used_limit": "נסרקו {{used}} מתוך {{limit}} החודש · נשארו {{left}} · {{tokens}} טוקנים",
     "recipe_line_unit_switched": "היחידה הוחלפה ל{{unit}} של {{supplier}}",
     "supplier_picker_unit": "{{unit}} · {{amount}} {{base}}",
-    "supplier_unit_option_hint": "נמכר אצל {{suppliers}}"
+    "supplier_unit_option_hint": "נמכר אצל {{suppliers}}",
+    "waste_export": "ייצוא הדוח",
+    "waste_export_empty": "אין פסולת בתקופה הזו לייצא",
+    "waste_export_title": "דוח פסולת",
+    "waste_export_entries": "כל הרישומים",
+    "waste_export_total_entries": "מספר רישומים",
+    "waste_export_logged_by": "נרשם על ידי",
+    "export_failed": "הייצוא נכשל, נסו שוב",
+    "waste_stock_now": "המלאי של {name} עכשיו: {qty} {unit}",
+    "waste_stock_never_counted": "{name} עוד לא נספר — אין מלאי להפחית ממנו",
+    "daily_prep_par_unit": "פאר: {qty} {unit}"
   }
 }
