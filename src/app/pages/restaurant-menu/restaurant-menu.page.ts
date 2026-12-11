@@ -20,6 +20,8 @@ import { BusinessService } from '@services/business.service'
 import { TranslationService } from '@services/translation.service'
 import { ConfirmModalService } from '@services/confirm-modal.service'
 import { UserMsgService } from '@services/user-msg.service'
+import { KitchenStateService } from '@services/kitchen-state.service'
+import { ReturnToService } from '@services/return-to.service'
 import { dishComponentsOf, type MenuDish } from '@models/menu-dish.model'
 import { normalizeHebrew } from 'src/app/core/utils/recipe-match.util'
 import { formatMoney, formatPct1, roundMoney } from 'src/app/core/engine/rounding'
@@ -90,6 +92,8 @@ export class RestaurantMenuPage {
   private readonly business = this.businessService.business_
   private readonly notifications = inject(NotificationsService)
   private readonly taxonomy = inject(TaxonomyStore)
+  private readonly kitchen = inject(KitchenStateService)
+  private readonly returnTo = inject(ReturnToService)
 
   /** Plan 884: custom units and the business's VAT are read, so a cost is safe to compare and to store. */
   private readonly costsReady_ = computed(() => this.taxonomy.isLoaded_() && this.businessService.loaded_())
@@ -296,6 +300,31 @@ export class RestaurantMenuPage {
   protected openEdit(dish: MenuDish): void {
     this.editing_.set(dish)
     this.isFormOpen_.set(true)
+  }
+
+  /** Enter or Space on the focused row itself opens the dish (not on a button or link inside it). */
+  protected onRowKey(event: Event, dish: MenuDish): void {
+    if (event.target !== event.currentTarget) return
+    event.preventDefault()
+    this.openEdit(dish)
+  }
+
+  /** Plan 895: the first recipe among the dish's components, when that recipe still exists; else ''. */
+  protected recipeIdOf(dish: MenuDish): string {
+    const first = dishComponentsOf(dish).find((c) => c.kind === 'recipe')
+    return first && this.kitchen.recipesById_().has(first.id) ? first.id : ''
+  }
+
+  protected recipeHref(recipeId: string): string {
+    return `/recipe-builder/${recipeId}?returnUrl=${encodeURIComponent('/restaurant-menu')}`
+  }
+
+  /** Opens the recipe with Back returning here; a modifier-key click keeps the plain link (new tab). */
+  protected openRecipe(event: MouseEvent, recipeId: string): void {
+    event.stopPropagation()
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0) return
+    event.preventDefault()
+    void this.returnTo.leaveFor(['/recipe-builder', recipeId], { queryParams: { returnUrl: '/restaurant-menu' } })
   }
 
   protected closeForm(): void {

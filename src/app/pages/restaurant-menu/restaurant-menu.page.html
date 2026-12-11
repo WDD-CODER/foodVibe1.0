@@ -109,14 +109,33 @@
       }
     </div>
     } @else { @for (row of rows_(); track row.dish._id) {
-    <div class="c-list-row" role="row" data-testid="menu-dish-row" [class.c-list-row--changed]="row.changedTip">
+    <div
+      class="c-list-row c-list-row--link"
+      role="row"
+      tabindex="0"
+      data-testid="menu-dish-row"
+      [class.c-list-row--changed]="row.changedTip"
+      (click)="openEdit(row.dish)"
+      (keydown.enter)="onRowKey($event, row.dish)"
+      (keydown.space)="onRowKey($event, row.dish)"
+    >
       <div
         class="col-name c-list-body-cell rm-row__cell rm-row__cell--name"
         role="cell"
         [attr.tabindex]="row.changedTip ? 0 : null"
         [appTooltip]="row.changedTip || row.dish.name"
       >
+        @if (recipeIdOf(row.dish); as recipeId) {
+        <a
+          class="rm-row__ellipsis c-row-link"
+          data-testid="menu-dish-recipe-link"
+          [attr.href]="recipeHref(recipeId)"
+          (click)="openRecipe($event, recipeId)"
+          >{{ row.dish.name }}</a
+        >
+        } @else {
         <span class="rm-row__ellipsis">{{ row.dish.name }}</span>
+        }
       </div>
       <app-column-carousel-cell>
         <div class="c-list-body-cell rm-row__cell" *appFallColumn="'type'; label: 'menu_dish_col_type' | translatePipe">
@@ -185,15 +204,6 @@
         </div>
       </app-column-carousel-cell>
       <app-row-actions-menu class="c-col-actions c-list-body-cell" role="cell">
-        <button
-          type="button"
-          class="c-icon-btn"
-          data-testid="menu-dish-edit"
-          [attr.aria-label]="'edit' | translatePipe"
-          (click)="openEdit(row.dish); $event.stopPropagation()"
-        >
-          <lucide-icon name="pencil" [size]="18"></lucide-icon>
-        </button>
         @if (row.changedTip) {
         <button
           type="button"
