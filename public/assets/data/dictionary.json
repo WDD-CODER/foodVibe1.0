@@ -4851,6 +4851,9 @@
     "must_change_pw_save": "שמירה והמשך",
     "sign_out_everywhere_tip": "מנתק אתכם מכל המכשירים שבהם אתם מחוברים",
     "platform_ai_scans_used_unlimited": "נסרקו {{used}} החודש · {{tokens}} טוקנים · ללא הגבלה",
-    "platform_ai_scans_used_limit": "נסרקו {{used}} מתוך {{limit}} החודש · נשארו {{left}} · {{tokens}} טוקנים"
+    "platform_ai_scans_used_limit": "נסרקו {{used}} מתוך {{limit}} החודש · נשארו {{left}} · {{tokens}} טוקנים",
+    "recipe_line_unit_switched": "היחידה הוחלפה ל{{unit}} של {{supplier}}",
+    "supplier_picker_unit": "{{unit}} · {{amount}} {{base}}",
+    "supplier_unit_option_hint": "נמכר אצל {{suppliers}}"
   }
 }
