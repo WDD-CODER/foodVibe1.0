@@ -12,7 +12,7 @@ import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
   selector: 'app-input-clear',
   standalone: true,
   imports: [LucideAngularModule, TranslatePipe],
-  host: { '[class.is-hidden]': '!visible()' },
+  host: { '[attr.hidden]': 'visible() ? null : ""' },
   templateUrl: './input-clear.component.html',
   styleUrl: './input-clear.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
