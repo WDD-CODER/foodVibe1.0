@@ -43,6 +43,7 @@ Done when:
 ## Read-Write Scope
 
 ```scope
+docs/brain/component-families.md
 src/app/core/engine/event-plan.engine.spec.ts
 src/app/core/engine/supplier-choice.ts
 src/app/core/engine/supplier-choice.spec.ts
