@@ -4176,6 +4176,16 @@
       "notes": "Plan 888: the field error takes no room; the table of every file that uses c-field-error and how its message is placed."
     },
     {
+      "path": "scripts/test/style-895.test.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [
+        "src/styles.scss"
+      ],
+      "notes": "Plan 895: the row hover reaches every cell inside the carousel hosts; a changed-cost row keeps its own hover tint."
+    },
+    {
       "path": "scripts/test/breakpoints-no-literals.test.mjs",
       "tier": "project",
       "action": "stay",

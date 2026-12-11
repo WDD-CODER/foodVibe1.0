@@ -14,6 +14,8 @@ import { ConfirmModalService } from '@services/confirm-modal.service'
 import { UserMsgService } from '@services/user-msg.service'
 import { NotificationsService } from '@services/notifications.service'
 import { TaxonomyStore } from '@services/taxonomy-store.service'
+import { KitchenStateService } from '@services/kitchen-state.service'
+import { ReturnToService } from '@services/return-to.service'
 import type { MenuDish } from '@models/menu-dish.model'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
 import { TOOLTIP_HOVER_DELAY_MS } from 'src/app/shared/tooltip/tooltip.directive'
@@ -57,6 +59,7 @@ describe('RestaurantMenuPage (plan 725)', () => {
   let data: jasmine.SpyObj<MenuDishDataService>
   let confirm: jasmine.SpyObj<ConfirmModalService>
   let sendAlert: jasmine.Spy
+  let leaveFor: jasmine.Spy
 
   const el = (): HTMLElement => fixture.nativeElement
   const rows = () => Array.from(el().querySelectorAll('[data-testid="menu-dish-row"]')) as HTMLElement[]
@@ -96,6 +99,7 @@ describe('RestaurantMenuPage (plan 725)', () => {
     confirm = jasmine.createSpyObj('ConfirmModalService', ['open'])
     const translation = jasmine.createSpyObj<TranslationService>('TranslationService', ['translate'])
     translation.translate.and.callFake((k: string | undefined) => opts.words?.[k ?? ''] ?? k ?? '')
+    leaveFor = jasmine.createSpy('leaveFor').and.resolveTo(true)
     sendAlert = jasmine.createSpy('sendMenuCostAlert').and.resolveTo()
     const cost = {
       costOf,
@@ -144,6 +148,8 @@ describe('RestaurantMenuPage (plan 725)', () => {
           useValue: { business_: signal(opts.settings ? { settings: opts.settings } : null), loaded_: signal(true) }
         },
         { provide: TaxonomyStore, useValue: { isLoaded_: signal(true) } },
+        { provide: KitchenStateService, useValue: { recipesById_: signal(new Map([['r1', { _id: 'r1' }]])) } },
+        { provide: ReturnToService, useValue: { leaveFor } },
         { provide: NotificationsService, useValue: { sendMenuCostAlert: sendAlert } },
         { provide: TranslationService, useValue: translation },
         { provide: ConfirmModalService, useValue: confirm },
@@ -594,7 +600,80 @@ describe('RestaurantMenuPage (plan 725)', () => {
     expect(chip(2)).toBeNull()
   })
 
-  it('each row has an edit and a remove icon button, a removed dish a restore icon', async () => {
+  describe('plan 895: the row opens the dish, the name links to its recipe', () => {
+    const withRecipe = dish('1', {
+      costSource: 'components',
+      components: [
+        { kind: 'product', id: 'p1', amount: 1, unit: 'kg' },
+        { kind: 'recipe', id: 'r1', amount: 1, unit: 'unit' }
+      ]
+    })
+    const dialogOpen = () => el().querySelector('[data-testid="dialog-stub"]') !== null
+    const click = (target: Element) => {
+      ;(target as HTMLElement).click()
+      fixture.detectChanges()
+    }
+
+    it('a click on the type, price or cost cell opens the dish popup', async () => {
+      await setup([withRecipe])
+      for (const testId of ['menu-dish-price', 'menu-dish-cost']) {
+        click(rows()[0].querySelector(`[data-testid="${testId}"]`)!)
+        expect(dialogOpen()).withContext(testId).toBeTrue()
+        fixture.componentInstance['closeForm']()
+        fixture.detectChanges()
+      }
+      click(rows()[0].querySelector('.rm-row__cell:not(.rm-row__cell--name):not(.rm-row__num)')!)
+      expect(dialogOpen()).toBeTrue()
+    })
+
+    it('a click on the name link does not open the popup and leaves for the recipe with the menu as return', async () => {
+      await setup([withRecipe])
+      const link = rows()[0].querySelector<HTMLAnchorElement>('[data-testid="menu-dish-recipe-link"]')!
+      click(link)
+      expect(dialogOpen()).toBeFalse()
+      expect(leaveFor).toHaveBeenCalledOnceWith(['/recipe-builder', 'r1'], {
+        queryParams: { returnUrl: '/restaurant-menu' }
+      })
+    })
+
+    it('the name is an anchor to the recipe route carrying returnUrl=/restaurant-menu', async () => {
+      await setup([withRecipe])
+      const href = rows()[0].querySelector('[data-testid="menu-dish-recipe-link"]')!.getAttribute('href')!
+      expect(href).toContain('/recipe-builder/r1')
+      expect(decodeURIComponent(href)).toContain('returnUrl=/restaurant-menu')
+    })
+
+    it('a dish with no recipe, or a deleted recipe, shows plain text', async () => {
+      await setup([
+        dish('1'),
+        dish('2', { costSource: 'components', components: [{ kind: 'product', id: 'p1', amount: 1, unit: 'kg' }] }),
+        dish('3', { costSource: 'recipe', recipeId: 'deleted' })
+      ])
+      expect(rows().length).toBe(3)
+      expect(el().querySelectorAll('[data-testid="menu-dish-recipe-link"]').length).toBe(0)
+    })
+
+    it('the remove button opens only the confirmation, not the popup', async () => {
+      await setup([withRecipe])
+      confirm.open.and.resolveTo(false)
+      click(rows()[0].querySelector('[data-testid="menu-dish-remove"]')!)
+      expect(confirm.open).toHaveBeenCalledTimes(1)
+      expect(dialogOpen()).toBeFalse()
+    })
+
+    it('Enter on the focused row opens the popup; the row is a Tab stop; there is no pencil', async () => {
+      await setup([withRecipe])
+      const row = rows()[0]
+      expect(row.getAttribute('tabindex')).toBe('0')
+      expect(row.classList).toContain('c-list-row--link')
+      expect(row.querySelector('[data-testid="menu-dish-edit"]')).toBeNull()
+      row.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+      fixture.detectChanges()
+      expect(dialogOpen()).toBeTrue()
+    })
+  })
+
+  it('each row has a remove icon button, a removed dish a restore icon', async () => {
     await setup([dish('1'), dish('2', { active: false })])
     const expectIcon = (testId: string, icon: string, label: string) => {
       const button = rows()[0].querySelector(`[data-testid="${testId}"]`) as HTMLButtonElement
@@ -603,12 +682,8 @@ describe('RestaurantMenuPage (plan 725)', () => {
       expect(button.textContent?.trim()).withContext(testId).toBe('')
       expect(button.getAttribute('aria-label')).withContext(testId).toBe(label)
     }
-    expectIcon('menu-dish-edit', 'pencil', 'edit')
     expectIcon('menu-dish-remove', 'trash-2', 'menu_dish_remove')
     expect(rows()[0].querySelector('[data-testid="menu-dish-remove"]')?.classList).toContain('danger')
-    ;(rows()[0].querySelector('[data-testid="menu-dish-edit"]') as HTMLButtonElement).click()
-    fixture.detectChanges()
-    expect(el().querySelector('[data-testid="dialog-stub"]')).not.toBeNull()
     ;(el().querySelector('[data-testid="menu-dish-show-removed"]') as HTMLInputElement).click()
     fixture.detectChanges()
     expectIcon('menu-dish-restore', 'rotate-ccw', 'menu_dish_restore')

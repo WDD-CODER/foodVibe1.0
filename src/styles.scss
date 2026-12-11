@@ -3786,3 +3786,18 @@ app-client-form .c-input-stack,
 .timeline-body {
   row-gap: var(--space-3);
 }
+
+/* Plan 895: the row hover reaches every cell, also those inside the display:contents carousel hosts (a descendant
+   selector, not a child one). It comes after the older child-only hover rule above and wins by order. */
+.c-list-row--link .c-list-body-cell {
+  cursor: pointer;
+}
+
+.c-list-row:is(:hover, :focus-within):not(.is-selected) .c-list-body-cell {
+  background: var(--bg-glass-hover);
+}
+
+/* A changed-cost row (plan 884) stays light red on hover, a little stronger, never the normal hover colour. */
+.c-list-row--changed:is(:hover, :focus-within):not(.is-selected) .c-list-body-cell {
+  background: color-mix(in srgb, var(--color-danger) 12%, var(--bg-danger-subtle));
+}

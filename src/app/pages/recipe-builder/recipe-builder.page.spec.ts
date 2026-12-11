@@ -310,6 +310,10 @@ describe('RecipeBuilderComponent', () => {
       expect(await leaveWith('/recipe-book/import', 'back')).toBe('/recipe-book/import?row=2')
     })
 
+    it('back with returnUrl=/restaurant-menu goes to the restaurant menu (plan 895)', async () => {
+      expect(await leaveWith('/restaurant-menu', 'back')).toBe('/restaurant-menu?row=2')
+    })
+
     it('ignores an outside returnUrl', async () => {
       expect(await leaveWith('https://evil.example/x', 'back')).toBe('/recipe-book')
     })
