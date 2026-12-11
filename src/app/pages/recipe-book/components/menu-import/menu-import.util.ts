@@ -58,7 +58,7 @@ export function findExistingRecipe(recipes: readonly Pick<Recipe, '_id' | 'nameH
 
 /** Plan 882: how many of the user's own recipes and dishes a row offers, and the lowest score worth offering. */
 const MATCHES_MAX = 3
-const MATCH_FLOOR = 0.4
+const MATCH_FLOOR = 0.6
 
 export interface RecipeMatch {
   recipeId: string

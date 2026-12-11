@@ -248,6 +248,14 @@ describe('MenuImportComponent', () => {
     expect(kitchen.saveRecipe).not.toHaveBeenCalled()
   })
 
+  it('opening the builder passes the import source file along with the draft (plan 890)', async () => {
+    await draftFirst()
+    spyOn(TestBed.inject(ReturnToService), 'leaveFor').and.resolveTo(true)
+    ;(cmp as unknown as { sourceFileId_: { set(id: string): void } }).sourceFileId_.set('f-menu')
+    await cmp.onOpenBuilder(cmp.rows_()[0])
+    expect(TestBed.inject(AiRecipeDraftService).consumeSourceFileId()).toBe('f-menu')
+  })
+
   it('a refused navigation keeps the row ready and drops the handed-over draft', async () => {
     await draftFirst()
     spyOn(TestBed.inject(ReturnToService), 'leaveFor').and.resolveTo(false)

@@ -102,7 +102,8 @@ router.post('/apply', verifyToken, (req, res, next) => {
     }
 
     // Plan 885: stamped on the products this request CREATES; an id that is not the business's own file is ignored.
-    const sourceFileId = await linkSourceFile(req, req.body.sourceFileId, ['prices', 'invoice-text'])
+    // Plan 890: else the invoice photo or PDF, already checked above to be the business's own.
+    const sourceFileId = (await linkSourceFile(req, req.body.sourceFileId, ['prices', 'invoice-text'])) ?? invoice?.fileId ?? null
 
     const supplierId = typeof req.body.supplierId === 'string' && req.body.supplierId ? req.body.supplierId : null
     let chosenSupplier = null
@@ -274,6 +275,14 @@ router.post('/apply', verifyToken, (req, res, next) => {
     const trailFailed = (stage, err) => req.log.error({ err, event: 'product_import.apply.trail_failed', stage, historyRows: historyQueue.length, invoiceId })
     let historySkipped = 0
     let historyOk = true
+    // Plan 890: a product that points at the invoice file keeps it, whatever happens to the invoice record.
+    if (invoice?.fileId && created.some(doc => doc.sourceFileId === invoice.fileId)) {
+      try {
+        await keepStoredFile(mongoose.connection.db, req.user.businessId, invoice.fileId)
+      } catch (err) {
+        trailFailed('invoice_file', err)
+      }
+    }
     try {
       const historyRows = []
       for (const entry of historyQueue) {

@@ -2,7 +2,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { ApplicationRef, WritableSignal } from '@angular/core'
 import { ActivatedRoute, Router } from '@angular/router'
 import { ReturnToService } from '@services/return-to.service'
-import { FormGroup } from '@angular/forms'
+import { FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms'
+import { TranslationService } from '@services/translation.service'
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { RecipeBuilderPage } from './recipe-builder.page'
@@ -118,6 +119,45 @@ describe('RecipeBuilderComponent', () => {
       })
       await createPage()
       expect(component.hasRealChanges()).toBeTrue()
+    })
+  })
+
+  describe('plan 890: a failed save names the field', () => {
+    type Validating = {
+      recipeForm_: FormGroup
+      logisticsBaselineArray: FormArray
+      getRecipeValidationError_(): string
+    }
+
+    /** A form that is complete except for what a test breaks. */
+    async function createFilled(): Promise<Validating> {
+      spyOn(TestBed.inject(TranslationService), 'translate').and.callFake((key) => key ?? '')
+      await createPage()
+      const page = component as unknown as Validating
+      page.recipeForm_.get('nameHebrew')?.setValue('רוטב')
+      const rows = page.recipeForm_.get('ingredients') as FormArray
+      rows.at(0).patchValue({ referenceId: 'p1', nameHebrew: 'קמח', amount_net: 2 })
+      ;(page.recipeForm_.get('yield_conversions') as FormArray).at(0).patchValue({ amount: 5 })
+      return page
+    }
+
+    it('names an equipment row with no equipment, not the general message', async () => {
+      const page = await createFilled()
+      page.logisticsBaselineArray.push(
+        new FormBuilder().group({
+          equipmentId: ['', Validators.required],
+          quantity: [1],
+          name_hebrew_: ['סיר ענק']
+        })
+      )
+      expect(page.logisticsBaselineArray.invalid).toBeTrue()
+      expect(page.getRecipeValidationError_()).toBe('recipe_equipment_missing')
+    })
+
+    it('names a yield of 0, not the general message', async () => {
+      const page = await createFilled()
+      ;(page.recipeForm_.get('yield_conversions') as FormArray).at(0).patchValue({ amount: 0 })
+      expect(page.getRecipeValidationError_()).toBe('recipe_yield_missing')
     })
   })
 

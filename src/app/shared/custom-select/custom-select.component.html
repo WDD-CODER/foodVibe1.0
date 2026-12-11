@@ -34,8 +34,21 @@
         autocapitalize="off"
         spellcheck="false"
         [attr.aria-label]="placeholder() | translatePipe"
-        [placeholder]="placeholder() | translatePipe"
+        [placeholder]="shownFreeText_() ?? (placeholder() | translatePipe)"
       />
+      @if (showFreeTextTag_()) {
+        <button
+          type="button"
+          class="c-chip c-chip--tag c-chip--sm c-chip--amber"
+          data-testid="select-free-text-tag"
+          [appDisabledWhy]="disabledWhy() ?? (disabled ? ('saving' | translatePipe) : null)"
+          [disabledWhyTip]="freeTextTagHint() ? (freeTextTagHint() | translatePipe) : null"
+          (click)="onTagClick($event)"
+          (keydown)="onTagKeydown($event)"
+        >
+          {{ freeTextTag() | translatePipe }}
+        </button>
+      }
       @if (variant() !== 'chip') {
         <app-input-clear
           [visible]="isOpen() && !!searchQuery_()"

@@ -38,6 +38,9 @@ export class RecipeAiFlowService {
   /** Plan 885: the picture the applied draft was read from, until a save keeps it. */
   private pendingPhoto_: File | null = null
 
+  /** Plan 890: the stored file the applied draft came from (a menu import), until a save takes it. */
+  private pendingSourceFileId_: string | null = null
+
   private refs_: RecipeAiFormRefs | null = null
 
   // Derived form array getters — computed from the bound recipeForm each call
@@ -68,6 +71,7 @@ export class RecipeAiFlowService {
     if (!draft) return false
     this.pendingShotKey_ = this.aiRecipeDraft_.consumeShotKey()
     this.pendingPhoto_ = this.aiRecipeDraft_.consumePhoto()
+    this.pendingSourceFileId_ = this.aiRecipeDraft_.consumeSourceFileId()
     this.prefillFromDraft(draft)
     return true
   }
@@ -96,12 +100,26 @@ export class RecipeAiFlowService {
     this.pendingPhoto_ = photo
   }
 
-  /** Plan 885: keeps the pending photo, once. Undefined when there is none or it could not be kept. */
+  pendingSourceFileId(): string | null {
+    return this.pendingSourceFileId_
+  }
+
+  /** The same as `holdPhoto`, for the draft's already stored file. */
+  holdSourceFileId(id: string | null): void {
+    this.pendingSourceFileId_ = id
+  }
+
+  /**
+   * Plan 885: keeps the pending photo, once; without one, hands over the draft's stored file (plan 890).
+   * Undefined when there is neither or the photo could not be kept.
+   */
   async keepSourcePhoto(): Promise<string | undefined> {
     const photo = this.pendingPhoto_
-    if (!photo) return undefined
+    const stored = this.pendingSourceFileId_ ?? undefined
     this.pendingPhoto_ = null
-    return (await this.sourceFiles_.upload(photo, 'recipe-photo')) ?? undefined
+    this.pendingSourceFileId_ = null
+    if (!photo) return stored
+    return (await this.sourceFiles_.upload(photo, 'recipe-photo')) ?? stored
   }
 
   /** Opens the AI edit modal with the current form state as context. */
@@ -169,15 +187,16 @@ export class RecipeAiFlowService {
 
     if (draft.equipment?.length) {
       this.logisticsBaselineArray.clear()
+      // Plan 890: a name that matches no equipment gets no row — an empty row blocks the save.
       for (const item of draft.equipment) {
         const matched = this.findEquipmentMatch_(item.name)
+        if (!matched) continue
         this.logisticsBaselineArray.push(
           this.recipeFormService_.createBaselineRow({
-            equipmentId: matched?._id ?? '',
+            equipmentId: matched._id,
             quantity: item.quantity,
             phase: 'both',
-            isCritical: true,
-            name_hebrew_: matched ? '' : item.name
+            isCritical: true
           })
         )
       }

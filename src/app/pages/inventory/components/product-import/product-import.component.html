@@ -179,7 +179,7 @@
           [(isCreditNote)]="isCreditNote_"
           [fileId]="invoice.fileId"
           [canAddSupplier]="invoice.suggestedSupplierId === '' && !!invoice.header.supplierName"
-          (addSupplier)="addPrintedSupplier()"
+          (addSupplier)="addPrintedSupplier($event)"
         />
       }
 
@@ -424,6 +424,8 @@
                       [class.c-chip--teal]="item.status === 'new'"
                       [class.c-chip--amber]="item.status === 'update'"
                       data-testid="import-status"
+                      [attr.tabindex]="statusHintKey(item.status) ? 0 : null"
+                      [appTooltip]="statusHintKey(item.status) ? (statusHintKey(item.status)! | translatePipe) : null"
                     >
                       {{ statusKey(item.status) | translatePipe }}
                     </span>
@@ -438,23 +440,43 @@
                       </span>
                     }
                     @if (item.isRiseAlert) {
-                      <span class="c-chip amber" data-testid="import-flag-rise">
+                      <span
+                        class="c-chip amber"
+                        tabindex="0"
+                        data-testid="import-flag-rise"
+                        [appTooltip]="'import_flag_rise_hint' | translatePipe"
+                      >
                         <lucide-icon name="trending-up" [size]="12" />
                         {{ 'import_flag_price_rise' | translatePipe }}
                       </span>
                     }
                     @if (item.row.needsReview) {
-                      <span class="c-chip amber" data-testid="import-flag-review">
+                      <span
+                        class="c-chip amber"
+                        tabindex="0"
+                        data-testid="import-flag-review"
+                        [appTooltip]="flagReason(item.row)! | translatePipe"
+                      >
                         {{ 'import_flag_review' | translatePipe }}
                       </span>
                     }
                     @if (item.hasUnknownPurchaseUnit) {
-                      <span class="c-chip amber" data-testid="import-flag-unknown-unit">
+                      <span
+                        class="c-chip amber"
+                        tabindex="0"
+                        data-testid="import-flag-unknown-unit"
+                        [appTooltip]="'import_flag_unknown_unit_hint' | translatePipe"
+                      >
                         {{ 'import_flag_unknown_unit' | translatePipe }}
                       </span>
                     }
                     @if (item.row.duplicate) {
-                      <span class="c-chip amber" data-testid="import-flag-duplicate">
+                      <span
+                        class="c-chip amber"
+                        tabindex="0"
+                        data-testid="import-flag-duplicate"
+                        [appTooltip]="'import_flag_duplicate_hint' | translatePipe"
+                      >
                         {{ 'import_flag_duplicate' | translatePipe }}
                       </span>
                     }

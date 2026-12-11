@@ -8,6 +8,7 @@ Singleton services for data, state, modals, HTTP concerns, logging, export, and 
 
 | File/Directory | Purpose | Key Exports |
 |---------------|---------|-------------|
+| `ai-recipe-draft.service.ts` | Hands an AI draft to the recipe builder, with its photo or stored source file (plan 890) | AiRecipeDraftService |
 | `async-storage.service.ts` | Key-value persistence (IndexedDB/localStorage) | StorageService, BACKUP_ENTITY_TYPES, STORAGE_ERROR_MESSAGE |
 | `product-data.service.ts` | Product CRUD (on BaseEntityDataService; loads on start) | ProductDataService |
 | `dish-data.service.ts` | Dish CRUD (on BaseEntityDataService) | DishDataService |

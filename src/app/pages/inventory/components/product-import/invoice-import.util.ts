@@ -1,4 +1,4 @@
-import type { ApplyInvoice, InvoiceReadResult } from '@services/product-import.service'
+import type { ApplyInvoice, InvoiceReadResult, ReviewReason } from '@services/product-import.service'
 import { netCostOfVat } from '@schemas/dish-analysis/net-price'
 import type { DealerType } from '@schemas/entities'
 import { formatPct1 } from 'src/app/core/engine/rounding'
@@ -21,6 +21,7 @@ export interface PreviewRow {
   purchaseQty: number | null
   category: string
   needsReview: boolean
+  reviewReason?: ReviewReason
   duplicate: boolean
   /** The product the AI step linked this row to; dropped as soon as the name is edited. */
   matchedId: string | null
@@ -28,6 +29,12 @@ export interface PreviewRow {
   supplierChoice: 'update' | 'add' | null
   /** Plan 881: base units in one of the new purchase unit, as typed; null = not known yet. */
   unitAmount: number | null
+}
+
+/** Plan 890: the dictionary key that explains a row's «לבדיקה» flag; null when the row is not flagged. */
+export function importFlagReason(row: Pick<PreviewRow, 'needsReview' | 'reviewReason'>): string | null {
+  if (!row.needsReview) return null
+  return `import_review_${row.reviewReason ?? 'ai_unsure'}`
 }
 
 export interface ImportSummary {

@@ -75,6 +75,8 @@ Reusable standalone components, modals, and list/table primitives used across pa
 | `menu-preview/` | One design drawn by the shared menu template in a script-free `srcdoc` frame, scaled to its box (plan 765) | MenuPreviewComponent |
 | `version-history-panel/` | Version history UI | VersionHistoryPanelComponent |
 
+Plan 890: `custom-select/` can show a name that is not an option inside the field (`freeText`) with a clickable tag.
+
 ## Architecture Context
 
 Shared between pages (inventory, recipe-builder, metadata-manager, menu flows, etc.). Prefer extending these before adding one-off dialogs.

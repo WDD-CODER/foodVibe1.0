@@ -78,6 +78,7 @@ describe('ProductImportComponent', () => {
   let apply: jasmine.Spy
   let onSetSuccessMsg: jasmine.Spy
   let onSetErrorMsg: jasmine.Spy
+  let onSetWarningMsg: jasmine.Spy
   let allowed: boolean
   let matchNames: jasmine.Spy
   let readInvoice: jasmine.Spy
@@ -124,6 +125,7 @@ describe('ProductImportComponent', () => {
     })
     onSetSuccessMsg = jasmine.createSpy('onSetSuccessMsg')
     onSetErrorMsg = jasmine.createSpy('onSetErrorMsg')
+    onSetWarningMsg = jasmine.createSpy('onSetWarningMsg')
     confirmOpen = jasmine.createSpy('confirmOpen').and.resolveTo(true)
     addSupplier = jasmine.createSpy('addSupplier').and.resolveTo({ _id: 'supE', nameHebrew: 'ספק ה' })
     upload = jasmine.createSpy('upload').and.resolveTo(null)
@@ -204,6 +206,7 @@ describe('ProductImportComponent', () => {
           useValue: {
             onSetSuccessMsg,
             onSetErrorMsg,
+            onSetWarningMsg,
             onLineRemoved: jasmine.createSpy('onLineRemoved')
           }
         },
@@ -626,6 +629,44 @@ describe('ProductImportComponent', () => {
     expect(byId('import-flag-duplicate')).not.toBeNull()
   })
 
+  describe('every flag chip says why (plan 890)', () => {
+    /** Hovers a chip with the mouse and answers the shared tooltip's text. */
+    function tooltipOf(testId: string): string {
+      const chip = byId(testId)!
+      chip.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }))
+      jasmine.clock().tick(1000)
+      const text = document.querySelector('[role="tooltip"]')?.textContent?.trim() ?? ''
+      chip.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }))
+      return text
+    }
+
+    afterEach(() => jasmine.clock().uninstall())
+
+    it('the review chip names the row reason; the other chips explain themselves', async () => {
+      const flagged = row('בצל', 3, {
+        needsReview: true,
+        reviewReason: 'price_mismatch',
+        duplicate: true,
+        purchaseUnit: 'ארגזון',
+        purchaseQty: 2
+      })
+      await setup(of({ rows: [flagged, row('עגבנייה', 6.2)], truncated: false }))
+      fixture.componentInstance['supplierId_'].set('sup1')
+      await pasteAndParse()
+      jasmine.clock().install()
+      expect(tooltipOf('import-flag-review')).toBe('import_review_price_mismatch')
+      expect(tooltipOf('import-flag-duplicate')).toBe('import_flag_duplicate_hint')
+      expect(tooltipOf('import-flag-unknown-unit')).toBe('import_flag_unknown_unit_hint')
+      expect(tooltipOf('import-flag-rise')).toBe('import_flag_rise_hint')
+      expect(tooltipOf('import-status')).toBe('import_flag_new_hint')
+      const statuses = all('import-status')
+      statuses[1].dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }))
+      jasmine.clock().tick(1000)
+      expect(document.querySelector('[role="tooltip"]')?.textContent?.trim()).toBe('import_flag_update_hint')
+      statuses[1].dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }))
+    })
+  })
+
   it('shows the old price next to the new one and keeps the name an input', async () => {
     await setup(of({ rows: [row('עגבניות', 6.2)], truncated: false }))
     fixture.componentInstance['supplierId_'].set('sup1')
@@ -897,6 +938,19 @@ describe('ProductImportComponent', () => {
       expect(getGeminiUsage().count).toBe(before + 1)
       expect(byId<HTMLTextAreaElement>('import-text')!.value).toBe('my pasted text')
       expect(parsePriceList).not.toHaveBeenCalled()
+    })
+
+    it('warns once when the invoice file was not kept, and not at all when it was (plan 890)', async () => {
+      await setup(of({ rows: [], truncated: false }))
+      readInvoice.and.resolveTo(readResult([row('גזר', 4)]))
+      await choosePhoto('import-photo-upload-input')
+      expect(onSetWarningMsg).toHaveBeenCalledOnceWith('source_file_not_saved')
+      expect(all('import-row').length).toBe(1)
+
+      onSetWarningMsg.calls.reset()
+      readInvoice.and.resolveTo(readResult([row('גזר', 4)], { fileId: 'f1' }))
+      await choosePhoto('import-photo-upload-input')
+      expect(onSetWarningMsg).not.toHaveBeenCalled()
     })
 
     it('the hint goes away after the next pasted-text read', async () => {
@@ -1357,12 +1411,21 @@ describe('ProductImportComponent', () => {
       expect(byId('invoice-add-supplier')).toBeNull()
     })
 
-    it('offers to add a printed supplier that is not in the list, then chooses it', async () => {
+    it('puts an unknown printed supplier in the field; its tag adds it, then the field holds it', async () => {
       await readFile([row('בצל', 3)], { header: { supplierName: 'ספק חדש', supplierTaxId: '514892015' } })
-      byId<HTMLButtonElement>('invoice-add-supplier')!.click()
+      const field = () => byId('invoice-supplier')!.querySelector('input') as HTMLInputElement
+      expect(field().value).toBe('ספק חדש')
+      expect(byId('select-free-text-tag')?.textContent?.trim()).toBe('import_supplier_missing_tag')
+      expect(byId('invoice-add-supplier')).toBeNull()
+      byId<HTMLButtonElement>('select-free-text-tag')!.click()
       await fixture.whenStable()
+      fixture.detectChanges()
       expect(addSupplier).toHaveBeenCalledOnceWith('ספק חדש')
       expect(comp()['supplierId_']()).toBe('supE')
+      await fixture.whenStable()
+      fixture.detectChanges()
+      expect(field().value).toBe('ספק ה')
+      expect(byId('select-free-text-tag')).toBeNull()
     })
 
     it('marks a credit note, offers no price change and sends its negative lines and totals', async () => {

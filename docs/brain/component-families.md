@@ -38,7 +38,10 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
   Tab closes), rule F (contains, prefix first), rule X (an exact name hides the add row) and the add label; the page owns
   what a pick or an add does (`(picked)`, `(addChosen)`: rule W opens the add window, rule M announces it).
 - Pick one value of a short fixed list instead: `src/app/shared/custom-select/` · `app-custom-select` (CVA;
-  `typeToFilter`, `allowTypedAdd`, `addNewValue`, `addNewLabelKey`, `variant`).
+  `typeToFilter`, `allowTypedAdd`, `addNewValue`, `addNewLabelKey`, `variant`; plan 890: `freeText` shows a name in the
+  field while nothing is chosen, with a clickable `freeTextTag` / `freeTextTagHint` reporting `(freeTextTagClick)` —
+  typeToFilter only).
+- Plan 890: freeText / freeTextTag inputs and freeTextTagClick output on app-custom-select — the in-field name and tag.
 - When: the user types to find an item (or a new one) and picks it — recipe/product/ingredient search, dish and category
   pickers, equipment search. Server searches pass `[clientFilter]="false"`; rich rows use an `<ng-template>` child.
 - Inputs / variants: `options`, `[(query)]`, `[(open)]`, `labelOf`, `keyOf`, `clientFilter`, `minChars`, `maxResults`,
@@ -532,6 +535,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 
 ### helpers — pure functions
 
+- Plan 890: reviewReason (server field) and importFlagReason() — why a price-list row needs review, mapped to a dictionary key (`product-import/invoice-import.util.ts`).
 - Plan 893: `cookLinkParams(line)` in `src/app/core/utils/daily-prep-lines.util.ts` — the daily-prep recipe link's query params (`qty` = the amount to make, `unit`), none when there is nothing to make.
 - Plan 892: `stock-area.util.ts` (`moveProduct, withProducts, withoutProduct`) in `src/app/pages/inventory/components/stock-count/` — move one, add several and remove one id of a storage area's product list, pure.
 - Plan 881: `pending-units.util.ts` (`pendingUnitFor`, `completePendingUnit`) in `src/app/pages/inventory/components/product-import/` — the waiting purchase units, pure.

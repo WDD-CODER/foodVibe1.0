@@ -83,6 +83,7 @@ import {
   buildApplyInvoice,
   changeText,
   importErrorKey,
+  importFlagReason,
   ImportSummary,
   InvoiceState,
   PreviewRow,
@@ -431,8 +432,13 @@ export class ProductImportComponent {
       this.isFromPhoto_.set(file !== null)
       this.deleted_.set(0)
       this.isParsed_.set(true)
-      if (file) this.setInvoiceFrom_(result as InvoiceReadResult, file)
-      else this.clearInvoice_()
+      if (file) {
+        this.setInvoiceFrom_(result as InvoiceReadResult, file)
+        // Plan 890: the same words as every other upload that could not be kept; the review still opens.
+        if (!(result as InvoiceReadResult).fileId) {
+          this.userMsg_.onSetWarningMsg(this.translation_.translate('source_file_not_saved'))
+        }
+      } else this.clearInvoice_()
       if (result.rows.length === 0) this.errorKey_.set('import_nothing_found')
       else {
         if (file) await this.resolveFromMemory_()
@@ -503,9 +509,9 @@ export class ProductImportComponent {
     this.isCreditNote_.set(false)
   }
 
-  /** Plan 881: adds the printed supplier; its tax id is stored by the save (plan 626). */
-  protected async addPrintedSupplier(): Promise<void> {
-    const saved = await this.addSupplierFlow_.open(this.invoice_()?.header.supplierName)
+  /** Plan 881: adds the printed supplier, or a name typed in the field (plan 890); the save stores its tax id (plan 626). */
+  protected async addPrintedSupplier(name?: string): Promise<void> {
+    const saved = await this.addSupplierFlow_.open(name || this.invoice_()?.header.supplierName)
     if (saved) this.supplierId_.set(saved._id)
   }
 
@@ -796,6 +802,13 @@ export class ProductImportComponent {
     return `${summary.created} ${t('import_created')}, ${summary.updated} ${t('import_updated')}, ${summary.skipped} ${t('import_skipped')}`
   }
 
+  protected readonly flagReason = importFlagReason
+
+  /** The status chip's tooltip key; a row that stays as it is or is still matching has none. */
+  protected statusHintKey(status: ImportRowStatus): string | null {
+    return status === 'new' || status === 'update' ? `import_flag_${status}_hint` : null
+  }
+
   protected statusKey(status: ImportRowStatus): string {
     return {
       new: 'import_status_new',
@@ -816,6 +829,7 @@ export class ProductImportComponent {
       purchaseQty: row.purchaseQty,
       category: row.category ?? '',
       needsReview: row.needsReview,
+      reviewReason: row.reviewReason,
       duplicate: row.duplicate,
       matchedId: null,
       supplierChoice: null,

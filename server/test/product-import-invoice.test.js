@@ -1,6 +1,19 @@
 'use strict'
 /** Plan 625 — the invoice record, the price history and the draft close written by the one apply request. */
 
+// Runs under the server's vitest, and under `node --test` (plan 890's check), which hands this file to vitest.
+if (!globalThis.describe) {
+  require('node:test').test('vitest run of this file', () => {
+    const path = require('node:path')
+    const root = path.join(__dirname, '..')
+    const run = require('node:child_process').spawnSync(process.execPath, [path.join(root, 'node_modules', 'vitest', 'vitest.mjs'), 'run', `test/${path.basename(__filename)}`], { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
+    require('node:assert/strict').equal(run.status, 0, `${run.stdout}\n${run.stderr}`.slice(-4000))
+  })
+  // The suites below belong to that vitest run; here they register nothing.
+  const skip = () => {}
+  Object.assign(globalThis, { describe: skip, beforeAll: skip, beforeEach: skip, afterAll: skip, afterEach: skip })
+}
+
 const request = require('supertest')
 const mongoose = require('mongoose')
 
@@ -126,10 +139,11 @@ describe('a failing trail never undoes the prices', () => {
     expect((await col('products').findOne({ _id: 'p-tom' })).sources[0].price).toBe(6.49)
   })
 
-  it('keeps the file clean-up date when the invoice insert fails', async () => {
+  it('keeps the file clean-up date when the invoice insert fails and no new product points at it', async () => {
     await col('storedFiles').insertOne({ _id: 'f1', businessId: 'b1', kind: 'invoice', deleteAfter: 999 })
     failOn('insertOne', 'invoices')
-    await apply({ supplierId: 'sup1', rows: threeRows(), invoice: header(threeLines(), { fileId: 'f1' }) })
+    const rows = [line('עגבנייה', 6.49)]
+    await apply({ supplierId: 'sup1', rows, invoice: header([printed('עגבניות', 0)], { fileId: 'f1' }) })
     expect((await col('storedFiles').findOne({ _id: 'f1' })).deleteAfter).toBe(999)
   })
 })
@@ -170,6 +184,24 @@ describe('a broken invoice is refused before any write', () => {
     expect(res.status).toBe(400)
     expect(res.body).toEqual({ error: 'UNKNOWN_DRAFT' })
     await expectNothingWritten()
+  })
+})
+
+describe('products point at the invoice file (plan 890)', () => {
+  it('stamps sourceFileId on a created product only, and keeps the file', async () => {
+    await col('storedFiles').insertOne({ _id: 'f1', businessId: 'b1', kind: 'invoice', deleteAfter: 999 })
+    const res = await apply({ supplierId: 'sup1', rows: threeRows(), invoice: header(threeLines(), { fileId: 'f1' }) })
+    expect(res.status).toBe(200)
+    expect((await col('products').findOne({ businessId: 'b1', nameHebrew: 'חסה' })).sourceFileId).toBe('f1')
+    expect(await col('products').findOne({ _id: 'p-tom' })).not.toHaveProperty('sourceFileId')
+    expect(await col('storedFiles').findOne({ _id: 'f1' })).not.toHaveProperty('deleteAfter')
+  })
+
+  it('stamps nothing with a file of another business', async () => {
+    await col('storedFiles').insertOne({ _id: 'f-other', businessId: 'b2', kind: 'invoice' })
+    const res = await apply({ supplierId: 'sup1', rows: threeRows(), invoice: header(threeLines(), { fileId: 'f-other' }) })
+    expect(res.status).toBe(400)
+    expect(await col('products').countDocuments({ sourceFileId: { $exists: true } })).toBe(0)
   })
 })
 
