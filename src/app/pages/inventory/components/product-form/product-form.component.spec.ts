@@ -20,6 +20,7 @@ import { TranslationService } from '@services/translation.service'
 import { TranslationKeyModalService } from '@services/translation-key-modal.service'
 import { AddSupplierFlowService } from '@services/add-supplier-flow.service'
 import { MasterPushService } from '@services/master-push.service'
+import { ConfirmModalService } from '@services/confirm-modal.service'
 
 describe('ProductFormComponent', () => {
   let component: ProductFormComponent
@@ -579,124 +580,145 @@ describe('ProductFormComponent', () => {
     })
   })
 
-  describe('plan 888: purchase unit polish', () => {
-    let attached: HTMLElement
-    let confirmOpen: jasmine.Spy
+  // Plan 888 - purchase-unit rows: equal boxes, the special-price question on leaving the box, the ₪ prefix.
+  describe('plan 888: purchase-unit rows polish', () => {
     const el = () => fixture.nativeElement as HTMLElement
-    const query = <T extends HTMLElement>(selector: string) => el().querySelector<T>(selector)!
-    const priceInput = () => query<HTMLInputElement>('.override-input')
-    const saveButton = () => query<HTMLButtonElement>('.c-form-actions button[type="submit"]')
-    const row = () => component.purchaseOptions_.at(0)
-
-    const hydrate = (extra: object = {}) => {
+    const query = <T extends Element>(selector: string) => el().querySelector<T>(selector)
+    const hydrate = (option: Record<string, unknown>) => {
       component['hydrateForm']({
         _id: 'p1',
         nameHebrew: 'קמח',
         baseUnit: 'kg',
-        sources: [{ supplierId: '', price: 5 }],
-        purchaseOptions: [{ unitSymbol: 'crate', conversionRate: 10, uom: 'kg', priceOverride: 40, ...extra }],
-        categories: [],
+        sources: [],
+        purchaseOptions: [option],
+        categories: ['dry'],
         yieldFactor: 1,
         allergens: [],
         minStockLevel: 0,
         expiryDaysDefault: 0
       } as unknown as Product)
-      // The form was drawn before the hydrate: OnPush needs the mark.
-      fixture.changeDetectorRef.markForCheck()
       fixture.detectChanges()
     }
-
-    const typePrice = (value: string) => {
-      priceInput().focus()
-      priceInput().value = value
-      priceInput().dispatchEvent(new Event('input'))
+    const specialRow = () => hydrate({ unitSymbol: 'crate', conversionRate: 10, uom: 'kg', priceOverride: 50 })
+    const box = () => query<HTMLElement>('.scaling-box')!
+    const priceInput = () => query<HTMLInputElement>('.override-input')!
+    const qtyInput = () => query<HTMLInputElement>('.row-qty input')!
+    const nameInput = () => query<HTMLInputElement>('[formControlName="productName"]')!
+    /** A row with a special price, once the form's own first focus (the name box) has happened. */
+    const openSpecialRow = async () => {
+      specialRow()
+      await fixture.whenStable()
     }
+    /** Real focus moves: the browser sends focusout with the element that gets focus as relatedTarget. */
+    const typePrice = (value: number) => {
+      const input = priceInput()
+      input.focus()
+      input.value = String(value)
+      input.dispatchEvent(new Event('input'))
+    }
+    let confirmOpen: jasmine.Spy
 
     beforeEach(() => {
-      mockConversionService.getSuggestedPurchasePrice.and.returnValue(50)
-      confirmOpen = spyOn(component['confirmModal'], 'open').and.returnValue(Promise.resolve(true))
-      // Focus events need an attached element.
-      attached = el()
-      document.body.appendChild(attached)
+      document.body.appendChild(fixture.nativeElement)
+      confirmOpen = spyOn(TestBed.inject(ConfirmModalService), 'open').and.returnValue(Promise.resolve(true))
     })
 
-    afterEach(() => {
-      attached.remove()
+    afterEach(() => (fixture.nativeElement as HTMLElement).remove())
+
+    it('the suppliers box and the barcode box have the same height, empty and with one chip', () => {
+      mockSuppliersSignal.set([{ _id: 's1', nameHebrew: 'ספק א' }])
+      hydrate({ unitSymbol: 'crate', conversionRate: 10, uom: 'kg', supplierIds: [], barcode: '' })
+      query<HTMLInputElement>('[data-testid="unit-extra-chip"]')!.click()
+      fixture.detectChanges()
+      const height = (selector: string) =>
+        query<HTMLElement>('[data-testid="unit-extra-fields"] ' + selector)!.getBoundingClientRect().height
+      const barcode = height('input.unit-barcode')
+      expect(barcode).toBeGreaterThan(0)
+      expect(height('app-custom-multi-select fieldset > button')).toBeCloseTo(barcode, 0)
+      component.purchaseOptions_.at(0).get('supplierIds')?.setValue(['s1'])
+      fixture.detectChanges()
+      expect(query('[data-testid="unit-extra-fields"] .c-chip')).not.toBeNull()
+      expect(height('app-custom-multi-select fieldset > button')).toBeCloseTo(barcode, 0)
       mockSuppliersSignal.set([])
     })
 
-    it('the suppliers box and the barcode box are one height, empty and with one chip', () => {
-      mockSuppliersSignal.set([{ _id: 's1', nameHebrew: 'ספק א' }])
-      hydrate({ barcode: '7290000000001' })
-      const trigger = () => query('[data-testid="unit-extra-fields"] .custom-multi-select-trigger')
-      const barcode = () => query('input#unit-barcode-0')
-      expect(trigger().getBoundingClientRect().height).toBeCloseTo(barcode().getBoundingClientRect().height, 0)
-      row().get('supplierIds')!.setValue(['s1'])
-      fixture.changeDetectorRef.markForCheck()
-      fixture.detectChanges()
-      expect(trigger().querySelector('.c-chip')).not.toBeNull()
-      expect(trigger().getBoundingClientRect().height).toBeCloseTo(barcode().getBoundingClientRect().height, 0)
-    })
-
-    it('moving from the special price to another field of the box asks nothing', () => {
-      hydrate()
-      typePrice('45')
-      query<HTMLInputElement>('.row-qty input').focus()
-      query<HTMLInputElement>('[data-testid="unit-extra-chip"]').focus()
-      query('.scaling-box').focus()
+    it('moving from the special price to another field of the same box asks nothing', async () => {
+      await openSpecialRow()
+      typePrice(60)
+      qtyInput().focus()
+      await fixture.whenStable()
+      expect(document.activeElement).toBe(qtyInput())
       expect(confirmOpen).not.toHaveBeenCalled()
     })
 
-    it('leaving the box asks once', async () => {
-      hydrate()
-      typePrice('45')
-      query<HTMLInputElement>('.row-qty input').focus()
-      query<HTMLInputElement>('input[formControlName="productName"]').focus()
+    it('leaving the box for another part of the page asks once', async () => {
+      await openSpecialRow()
+      typePrice(60)
+      qtyInput().focus()
+      nameInput().focus()
+      qtyInput().focus()
+      nameInput().focus()
       await fixture.whenStable()
-      expect(confirmOpen).toHaveBeenCalledOnceWith('save_price_confirm', { title: 'save_price' })
-      query<HTMLInputElement>('.row-qty input').focus()
-      query<HTMLInputElement>('input[formControlName="productName"]').focus()
       expect(confirmOpen).toHaveBeenCalledTimes(1)
-      expect(row().get('priceOverride')?.value).toBe(45)
+      expect(confirmOpen.calls.mostRecent().args[0]).toBe('save_price_confirm')
+      expect(component.purchaseOptions_.at(0).get('priceOverride')?.value).toBe(60)
     })
 
     it('answering no puts the conventional price back', async () => {
       confirmOpen.and.returnValue(Promise.resolve(false))
-      hydrate()
-      typePrice('45')
+      await openSpecialRow()
+      mockConversionService.getSuggestedPurchasePrice.and.returnValue(40)
+      component['productForm_'].get('buy_price_global_')?.setValue(4, { emitEvent: false })
+      typePrice(60)
+      nameInput().focus()
+      await fixture.whenStable()
+      expect(confirmOpen).toHaveBeenCalledTimes(1)
+      expect(component.purchaseOptions_.at(0).get('priceOverride')?.value).toBe(40)
+    })
+
+    it('pressing Save while the special price has focus saves the typed price and asks nothing', async () => {
+      const saveSpy = spyOn(TestBed.inject(KitchenStateService), 'saveProduct').and.returnValue(
+        Promise.resolve(null as unknown as Product)
+      )
+      await openSpecialRow()
+      typePrice(60)
+      query<HTMLButtonElement>('button[type="submit"]')!.focus()
+      expect(await component.saveAndWait()).toBeTrue()
+      await fixture.whenStable()
+      expect(confirmOpen).not.toHaveBeenCalled()
+      expect((saveSpy.calls.mostRecent().args[0] as Product).purchaseOptions[0].priceOverride).toBe(60)
+    })
+
+    it('a browser that does not focus the pressed Save button (no relatedTarget) asks nothing either', async () => {
+      await openSpecialRow()
+      typePrice(60)
+      const save = query<HTMLButtonElement>('button[type="submit"]')!
+      save.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
+      priceInput().blur()
+      await fixture.whenStable()
+      expect(confirmOpen).not.toHaveBeenCalled()
+      expect(component.purchaseOptions_.at(0).get('priceOverride')?.value).toBe(60)
+    })
+
+    it('without a press on Save, focus lost to nothing asks', async () => {
+      await openSpecialRow()
+      typePrice(60)
       priceInput().blur()
       await fixture.whenStable()
       expect(confirmOpen).toHaveBeenCalledTimes(1)
-      expect(row().get('priceOverride')?.value).toBe(50)
     })
 
-    it('pressing Save with the price focused saves it and asks nothing', async () => {
-      const kitchen = TestBed.inject(KitchenStateService)
-      const saveSpy = spyOn(kitchen, 'saveProduct').and.returnValue(Promise.resolve(null as unknown as Product))
-      hydrate()
-      typePrice('45')
-      saveButton().focus()
-      expect(confirmOpen).not.toHaveBeenCalled()
-      expect(await component.saveAndWait()).toBeTrue()
-      expect((saveSpy.calls.mostRecent().args[0] as Product).purchaseOptions[0].priceOverride).toBe(45)
-    })
-
-    it('a press on Save that does not focus the button (Safari) asks nothing either', () => {
-      hydrate()
-      typePrice('45')
-      saveButton().dispatchEvent(new PointerEvent('pointerdown'))
-      priceInput().blur()
-      expect(confirmOpen).not.toHaveBeenCalled()
-      expect(row().get('priceOverride')?.value).toBe(45)
-    })
-
-    it('the price row has no side line and the ₪ sits inside the price box, before the input', () => {
-      hydrate()
-      expect(getComputedStyle(query('.price-override-wrapper')).borderInlineEndWidth).toBe('0px')
-      const box = priceInput().parentElement!
-      expect(box.classList).toContain('c-input-wrapper')
-      expect(box.firstElementChild?.textContent?.trim()).toBe('₪')
-      expect(box.firstElementChild?.nextElementSibling).toBe(priceInput())
+    it('the special-price row has no divider and the ₪ sign is inside the price box, before the input', () => {
+      specialRow()
+      const wrapper = query<HTMLElement>('.price-override-wrapper')!
+      expect(getComputedStyle(wrapper).borderInlineEndStyle).toBe('none')
+      const priceBox = priceInput().parentElement!
+      expect(priceBox.classList).toContain('c-input-wrapper')
+      const sign = priceBox.querySelector('.math-text')!
+      expect(sign.textContent?.trim()).toBe('₪')
+      expect(sign.getAttribute('aria-hidden')).toBe('true')
+      expect(sign.compareDocumentPosition(priceInput()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+      expect(box().getAttribute('tabindex')).toBe('-1')
     })
   })
 

@@ -518,7 +518,7 @@ describe('RecipeIngredientsTableComponent', () => {
 
   // Plan 888 - «ממוצע» only when two or more prices are really averaged.
   describe('average tag (plan 888)', () => {
-    const show = (prices: number[], chosen: string | null = null): HTMLElement | null => {
+    const tagFor = (prices: number[], chosen: string | null = null): HTMLElement | null => {
       const product = {
         _id: 'onion',
         nameHebrew: 'בצל',
@@ -544,16 +544,16 @@ describe('RecipeIngredientsTableComponent', () => {
       return (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.cost-average')
     }
 
-    it('one priced supplier: no average tag', () => {
-      expect(show([4])).toBeNull()
+    it('a product with one priced supplier shows no average tag', () => {
+      expect(tagFor([4])).toBeNull()
     })
 
-    it('two priced suppliers and no choice: the tag shows', () => {
-      expect(show([4, 6])).not.toBeNull()
+    it('two priced suppliers and no choice show the tag', () => {
+      expect(tagFor([4, 6])).not.toBeNull()
     })
 
     it('choosing one of the two hides it', () => {
-      expect(show([4, 6], 's1')).toBeNull()
+      expect(tagFor([4, 6], 's1')).toBeNull()
     })
   })
 

@@ -4173,7 +4173,7 @@
       "refs": [
         "src/styles.scss"
       ],
-      "notes": "Plan 888: the field error takes no room; the table of every file that uses c-field-error and the parent it sits in."
+      "notes": "Plan 888: the field error takes no room; the table of every file that uses c-field-error and how its message is placed."
     },
     {
       "path": "scripts/test/breakpoints-no-literals.test.mjs",

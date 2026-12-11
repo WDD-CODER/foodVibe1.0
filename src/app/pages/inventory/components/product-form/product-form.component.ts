@@ -864,7 +864,7 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
     return this.conversionService.getSuggestedPurchasePrice(basePrice, conv)
   }
 
-  /** Plan 888: set for one tick by a press on Save, for browsers that do not focus a clicked button. */
+  /** Plan 888: set for one tick by a press on Save, for browsers that do not focus a clicked button (Safari). */
   private savePressed_ = false
 
   protected onSavePointerDown(): void {
@@ -872,6 +872,7 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
     setTimeout(() => (this.savePressed_ = false))
   }
 
+  /** Plan 888: the special price had focus, so leaving the purchase-unit box settles it. */
   protected onPriceOverrideFocus(control: AbstractControl): void {
     const group = control as FormGroup
     const state = this.purchaseOptionState_.get(group) ?? { overrideConfirmed: false }
@@ -879,31 +880,31 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
   }
 
   /**
-   * Plan 888: the special price is settled when focus leaves the whole purchase-unit box, never between its
-   * fields. Leaving for the Save button asks nothing: the typed price counts as confirmed.
+   * Plan 888: the special-price question is asked when focus leaves the whole purchase-unit box, never while it moves
+   * between the box's own fields. Leaving for the form's Save button asks nothing: the typed price counts as confirmed.
    */
   protected onPurchaseBoxFocusOut(event: FocusEvent, control: AbstractControl): void {
     const group = control as FormGroup
     const box = event.currentTarget as HTMLElement
     const next = event.relatedTarget as HTMLElement | null
-    // `activeElement` still inside the box: the whole window lost focus, the person did not leave the box.
-    if (box.contains(next) || box.contains(document.activeElement)) return
-    // A window opened from the box (a new unit) is not "leaving".
+    if (next && box.contains(next)) return
+    // Focus still inside the box: the window lost focus, the person did not leave the box.
+    if (box.contains(document.activeElement)) return
+    // A window opened from the box (a new unit) is not leaving it; the next real exit asks.
     if (next?.closest('.c-modal-overlay')) return
     const state = this.purchaseOptionState_.get(group)
     if (!state?.priceVisited) return
-    // A removed row or an unticked "special price" has no price to ask about.
+    // A removed row or an unticked special price has no price to ask about.
     if (!this.purchaseOptions_.controls.includes(group) || !group.get('show_special_price_')?.value) return
-
     this.purchaseOptionState_.set(group, { ...state, priceVisited: false })
+    const form = box.closest('form')
     const toSave =
-      this.savePressed_ ||
-      (next instanceof HTMLButtonElement && next.type === 'submit' && next.form === box.closest('form'))
-    void this.confirmPriceOverride_(group, toSave)
+      this.savePressed_ || (next instanceof HTMLButtonElement && next.type === 'submit' && next.form === form)
+    void this.settlePriceOverride_(group, toSave)
   }
 
-  /** Confirms a manual price that differs from the conventional value. */
-  private async confirmPriceOverride_(group: FormGroup, toSave: boolean): Promise<void> {
+  /** Confirms a manual price that differs from the conventional value; on the way to Save it counts as confirmed. */
+  private async settlePriceOverride_(group: FormGroup, toSave: boolean): Promise<void> {
     const state = this.purchaseOptionState_.get(group) ?? { overrideConfirmed: false }
     const conventional = this.getConventionalPriceForGroup_(group)
     const current = group.get('priceOverride')?.value
@@ -926,7 +927,7 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
       return
     }
 
-    // Set before any await: Save reads the form right after this focus change.
+    // Set before any await: the save reads the row right after this focus change.
     if (toSave) {
       state.overrideConfirmed = true
       this.purchaseOptionState_.set(group, state)

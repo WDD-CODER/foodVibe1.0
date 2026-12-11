@@ -38,15 +38,19 @@ describe('chooseSupplier (plan 805: average unless chosen)', () => {
     expect(chooseSupplier({ sources: src([4, 2]) }, undefined).basis).toBe('average')
   })
 
-  it('a single priced supplier is its price, not an average (plan 888)', () => {
+  // Plan 888: one price is that price, never an average.
+  it('a single priced supplier, not chosen -> its price, basis single', () => {
     const single = { supplierId: null, pricePerBaseUnit: 7, basis: 'single' as const }
     expect(chooseSupplier({ sources: src([7]) })).toEqual(single)
+    expect(chooseSupplier({ sources: src([7]) }, null)).toEqual(single)
     expect(chooseSupplier({ sources: src([7]) }, 'gone')).toEqual(single)
-    expect(chooseSupplier({ sources: src([7]) }, 's0')).toEqual({
-      supplierId: 's0',
-      pricePerBaseUnit: 7,
-      basis: 'supplier'
-    })
+  })
+
+  it('a single priced supplier, chosen -> its price, never average (an explicit pick stays supplier)', () => {
+    const choice = chooseSupplier({ sources: src([7]) }, 's0')
+    expect(choice.pricePerBaseUnit).toBe(7)
+    expect(choice.basis).not.toBe('average')
+    expect(choice).toEqual({ supplierId: 's0', pricePerBaseUnit: 7, basis: 'supplier' })
   })
 
   it('a chosen unpriced supplier with one priced supplier left -> single', () => {
@@ -54,8 +58,13 @@ describe('chooseSupplier (plan 805: average unless chosen)', () => {
     expect(chooseSupplier({ sources }, 'x')).toEqual({ supplierId: null, pricePerBaseUnit: 7, basis: 'single' })
   })
 
+  it('two priced and two chosen -> average', () => {
+    expect(chooseSupplier({ sources: src([10, 20]) }, ['s0', 's1']).basis).toBe('average')
+  })
+
   it('never counts a source with price 0', () => {
     expect(chooseSupplier({ sources: src([0, 7]) }).pricePerBaseUnit).toBe(7)
+    expect(chooseSupplier({ sources: src([0, 7]) }).basis).toBe('single')
   })
 
   it('no priced supplier -> the general price', () => {

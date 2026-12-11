@@ -3,7 +3,7 @@ import type { Product } from '@models/product.model'
 export type PriceBasis = 'supplier' | 'average' | 'single' | 'general' | 'none'
 
 export interface SupplierChoice {
-  /** The chosen supplier when the price is one supplier's (`basis: 'supplier'`); null otherwise. */
+  /** The chosen supplier when the price is one supplier's (`basis: 'supplier'`); null otherwise (an average, a single unchosen price, a general price). */
   supplierId: string | null
   pricePerBaseUnit: number | null
   basis: PriceBasis
@@ -18,7 +18,8 @@ function average(rows: readonly PricedSource[]): number {
 /**
  * The one price rule (plan 805), per base unit. Chosen suppliers that have a positive price give their price (the
  * average of them when several). With none chosen, or none of the chosen priced, the price is the simple average of
- * every positively priced named supplier. With no priced supplier, a source without a supplier id is the product's
+ * every positively priced named supplier; when only one supplier is priced, that is its price (`single`, plan 888), not an
+ * average. With no priced supplier, a source without a supplier id is the product's
  * general price. A stale or unpriced choice never breaks a cost.
  */
 export function chooseSupplier(

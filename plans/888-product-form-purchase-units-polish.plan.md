@@ -43,6 +43,7 @@ Done when:
 ## Read-Write Scope
 
 ```scope
+docs/brain/component-families.md
 src/app/core/engine/event-plan.engine.spec.ts
 src/app/core/engine/supplier-choice.ts
 src/app/core/engine/supplier-choice.spec.ts
@@ -165,15 +166,18 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`. Print one lin
 - 2026-12-09: drafted from the Human's card feedback of 2026-12-09 (C1, C2, C3, C4, C6, C7) with the Human's corrections: C1 is height (the suppliers box is TALLER), C2 also saves without asking on the product Save button, C7 any non-pushing way is fine.
 - decision: ₪ is a prefix inside a `.c-input-wrapper`, not a placeholder (a placeholder disappears once a number is typed).
 - decision: the C6 «single» value is added to `PriceBasis`; the spec for the event-plan engine is run unchanged to prove nothing else moved.
-
-### Build, 2026-12-10
-- Step 0: `bd35dab9 plan(886-897)` — ok (the commit that saved this plan).
-- C1: a product-form-local rule (`.unit-extra-grid`, `::ng-deep` to the multi-select trigger); the multi-select stylesheet is unchanged.
-- C2: `focusout` on `.scaling-box` (now `tabindex="-1"`, so a click on a non-focusable spot inside the box stays inside it). Asked only when the special price had focus since it was last settled; not when the window itself loses focus, when focus goes to a `.c-modal-overlay`, or when the row was removed or "special price" unticked. The Safari flag sits on the Save button's `pointerdown`.
-- C6: callers of `chooseSupplier` read: product-source.util.ts, product-import.component.ts, quick-edit-product-panel.component.ts, supplier-picker.component.ts, event-plan.engine.ts — none switches on `average`; only the recipe table does.
-- C7: the appended block in src/styles.scss. A flex or grid parent puts an out-of-flow child at its top, so a last-child message is placed at the parent's bottom edge (`inset-block-start: 100%`); a message with content after it in a flex or grid parent stays in the flow, as before. The per-file record is the table in scripts/test/style-888.test.mjs (`flow` = still takes room).
-- `pnpm run test:ci --include=` supplier-choice, recipe-ingredients-table, event-plan.engine, product-form specs -> exit 0, TOTAL: 125 SUCCESS
-- `pnpm run build` -> exit 0; `pnpm run lint` -> exit 0 (0 errors); `node --test scripts/test/style-888.test.mjs` -> pass 3, fail 0
-- Already failing, outside this plan: style-715 (menu-import.component.html bare inputs), the editor test among the style tests (loading-list.component.scss font-weight). `server/test/menu-design-template.test.js` passes under vitest (25 tests).
-- `e2e/ui/888-1.spec.ts` written, not run.
-- Blocked: kit-checks `reuse-registry-missing-piece` — the rung 3 row `PriceBasis` needs a line under `### supplier-picker` in docs/brain/component-families.md, which is outside the scope. Line to add after "Known copies: none.": `- PriceBasis gains the value single (plan 888): exactly one priced supplier is its price, not an average (src/app/core/engine/supplier-choice.ts).`
+- 2026-12-11 (round 2, fresh builder from base a3685867): re-implemented from the base. Round 1 was sent back by the review for C7 (a message in a flex or grid parent with content after it stayed in the flow and pushed).
+- scope: `docs/brain/component-families.md` was approved by the advisor (ask 888-1); the `PriceBasis` line is under `### supplier-picker`.
+- C6 callers of `chooseSupplier` read: `product-source.util.ts` (price only), `product-import.component.ts` (price only), `quick-edit-product-panel.component.ts` (price only), `supplier-picker.component.ts` (price and `supplierId`, null for `single` as for `average`), `event-plan.engine.ts` (`chosen` only when `basis === 'supplier'`); only the recipe table reads `average`. An explicit pick of the only priced supplier stays `basis: 'supplier'` with its id (its price, never an average), so the event plan keeps merging explicit picks.
+- C2: `focusout` on `.scaling-box` (made `tabindex="-1"` so a click on the box's own surface keeps focus in it); asks only after the special price had focus; a `relatedTarget` inside the box, focus still in the box (window lost focus) or a modal opened from the box asks nothing; the form's submit button as `relatedTarget`, or a `pointerdown` on it in the same tick (Safari), confirms the typed price with no question.
+- C7 choice: the appended block keeps the Human's CSS for `.c-field-error` (absolute, no insets: in a block parent the message keeps its place). A last child goes under its parent (`inset-block-start: 100%`); `app-form-field` and the yield chip row put every message under the field; in a one-column flex or grid parent (19 listed, each with its own gap) the message stays in the flow at zero height and a negative margin of exactly that gap cancels the one gap it adds, so nothing before or after it moves, also when content follows it (round 1's finding); the dish rail moves its message to the strip end (`order: 1`); two lines keep their room on purpose (the booking offer line that replaces another line, the join page's signed-in status). Permanent room: `.scaling-row`, hours rows, client-form stacks, `.fda-body` fields with a hint (1rem), `.timeline-body` gap 0.75rem. The table is `scripts/test/style-888.test.mjs`.
+- C1: a product-form rule that reaches into `app-custom-multi-select` is refused by kit-checks (`family-styled-from-outside`), so the multi-select got its scoped modifier: three custom properties (`--multi-select-min-block-size`, `--multi-select-padding-block`, `--multi-select-inner-padding-block`) whose defaults are the old values (2.25rem, 0.5rem, 0.5rem); only `.unit-extra-grid` sets them. Every other use keeps its look (no other file sets them; the compact and chip variants still set their own height and padding after it).
+- Evidence (after the last code commit f8e976d8):
+  - `pnpm ng test --include …/product-form.component.spec.ts --watch=false` → TOTAL: 43 SUCCESS
+  - `pnpm ng test --include …/supplier-choice.spec.ts --watch=false` → TOTAL: 18 SUCCESS
+  - `pnpm ng test --include …/recipe-ingredients-table.component.spec.ts --watch=false` → TOTAL: 36 SUCCESS (the NG0205 search_error lines are teardown logs, not failures)
+  - `pnpm ng test --include …/event-plan.engine.spec.ts --watch=false` → TOTAL: 31 SUCCESS (spec unchanged)
+  - `pnpm ng test --include …/custom-multi-select.component.spec.ts --watch=false` → TOTAL: 10 SUCCESS
+  - `node --test scripts/test/style-888.test.mjs` → pass 10, fail 0
+  - kit-checks → `KIT_CHECKS: ok (6 checks)`; kit-manifest-check → 0 unclassified; scope-check → `SCOPE: ok`
+- `e2e/ui/888-1.spec.ts` written, not run (no running app or QA login in the builder's folder).
