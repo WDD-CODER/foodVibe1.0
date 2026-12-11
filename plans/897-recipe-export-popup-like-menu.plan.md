@@ -152,14 +152,14 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`. Print one lin
 
 ## Atomic Sub-tasks
 
-- [ ] 897-1: Extract the menu's export popup into one shared sheet — move the markup and the `.mes-*` look into `app-export-sheet`, driven by a `groups` input, with its own spec — src/app/shared/export-sheet/export-sheet.component.ts, .html, .scss, .spec.ts
-- [ ] 897-2: Make the menu's export popup use the shared sheet with no visible change — thin wrapper that keeps its inputs and outputs, existing spec stays green — src/app/pages/menu-intelligence/components/menu-export-sheet/menu-export-sheet.component.ts, .html, .scss, .spec.ts
-- [ ] 897-3: Group a recipe's shopping list by supplier — new util built on the menu's supplier choice, with a spec — src/app/core/utils/recipe-supplier-split.util.ts, src/app/core/utils/recipe-supplier-split.util.spec.ts
-- [ ] 897-4: Add the by-supplier shopping list to the recipe export — workbook, preview payload, `ExportService` delegation — src/app/core/services/recipe-export.service.ts, .spec.ts, src/app/core/services/export.service.ts, .spec.ts, src/app/core/utils/export.util.ts
-- [ ] 897-5: Open the recipe builder's export in the shared popup — new groups, `onAction`, sheet signals; remove the toolbar markup and signals — src/app/pages/recipe-builder/recipe-builder.page.html, .ts, .scss, .spec.ts, src/app/pages/recipe-builder/services/recipe-builder-export.service.ts, .spec.ts
-- [ ] 897-6: Delete the top export panel once nothing uses it — grep for `app-export-toolbar-overlay` and its styles, delete the component folder, list any other user in Execution Notes before deleting — src/app/shared/export-toolbar-overlay/**
-- [ ] 897-7: Check the cook view export still works — one spec case through `cook-view-export.service.ts` — src/app/pages/cook-view/services/cook-view-export.service.ts
-- [ ] 897-8: Add the new words, the card spec and the maps — dictionary keys, `e2e/ui/897-1.spec.ts`, `docs/brain/component-families.md` (export sheet entry), `docs/brain/inventory.md`, the three breadcrumbs — public/assets/data/dictionary.json, e2e/ui/897-1.spec.ts, docs/brain/component-families.md, docs/brain/inventory.md
+- [x] 897-1: Extract the menu's export popup into one shared sheet — move the markup and the `.mes-*` look into `app-export-sheet`, driven by a `groups` input, with its own spec — src/app/shared/export-sheet/export-sheet.component.ts, .html, .scss, .spec.ts
+- [x] 897-2: Make the menu's export popup use the shared sheet with no visible change — thin wrapper that keeps its inputs and outputs, existing spec stays green — src/app/pages/menu-intelligence/components/menu-export-sheet/menu-export-sheet.component.ts, .html, .scss, .spec.ts
+- [x] 897-3: Group a recipe's shopping list by supplier — new util built on the menu's supplier choice, with a spec — src/app/core/utils/recipe-supplier-split.util.ts, src/app/core/utils/recipe-supplier-split.util.spec.ts
+- [x] 897-4: Add the by-supplier shopping list to the recipe export — workbook, preview payload, `ExportService` delegation — src/app/core/services/recipe-export.service.ts, .spec.ts, src/app/core/services/export.service.ts, .spec.ts, src/app/core/utils/export.util.ts
+- [x] 897-5: Open the recipe builder's export in the shared popup — new groups, `onAction`, sheet signals; remove the toolbar markup and signals — src/app/pages/recipe-builder/recipe-builder.page.html, .ts, .scss, .spec.ts, src/app/pages/recipe-builder/services/recipe-builder-export.service.ts, .spec.ts
+- [x] 897-6: Delete the top export panel once nothing uses it — grep for `app-export-toolbar-overlay` and its styles, delete the component folder, list any other user in Execution Notes before deleting — src/app/shared/export-toolbar-overlay/**
+- [x] 897-7: Check the cook view export still works — one spec case through `cook-view-export.service.ts` — src/app/pages/cook-view/services/cook-view-export.service.ts
+- [x] 897-8: Add the new words, the card spec and the maps — dictionary keys, `e2e/ui/897-1.spec.ts`, `docs/brain/component-families.md` (export sheet entry), `docs/brain/inventory.md`, the three breadcrumbs — public/assets/data/dictionary.json, e2e/ui/897-1.spec.ts, docs/brain/component-families.md, docs/brain/inventory.md
 
 ## Technical Considerations
 - Dependencies: `ExportService`, `RecipeExportService`, `KitchenStateService` (`productsById_`, `suppliersById_`), `buildSupplierOrders` (read, reused for the supplier choice), `TranslationService`.
@@ -186,3 +186,11 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`. Print one lin
 - decision: «the whole recipe» is the existing recipe-info export, and print is a single action under it.
 - decision: split by supplier uses the same supplier choice as the menu's supplier orders, and a «ללא ספק» section holds rows with no supplier.
 - decision: `app-export-toolbar-overlay` is deleted only if the grep in 897-6 shows no other user; otherwise it stays and the plan lists the user.
+- 2026-12-12 build evidence: `pnpm run build` → exit 0; `pnpm run lint` → exit 0 (0 errors); ng test --include one file at a time → export-sheet 4/4, menu-export-sheet 8/8, recipe-builder-export.service 16/16, recipe-export.service 15/15, export.service 14/14, recipe-supplier-split.util 3/3, cook-view-export.service 1/1, recipe-builder.page 25/25, menu-intelligence.page 22/22 (all exit 0); kit-manifest-check ok; override/ledger/breadcrumbs/icons/no-native-select ok.
+- decision: nested preparations are NOT flattened by `recipeShoppingRows_` (the plan assumed so); the by-supplier split opens each preparation into its own products (amount used ÷ the preparation's yield, depth 4, loop guard); an unopenable preparation stays one row under «ללא ספק».
+- decision: supplier choice = `cheapestSupplier` (the menu's supplier-orders rule); the by-supplier workbook is one sheet per supplier (sheet name = supplier), the preview one titled section per supplier (no prices, like the all-in preview).
+- decision: two dictionary keys beyond the plan's six, for the plan's row labels: `export_prep_checklist_by_dish` «צ׳קליסט הכנה לפי מנה», `export_steps_row` «שלבי בישול».
+- scope extended: src/app/pages/cook-view/services/cook-view-export.service.spec.ts — new spec beside the scoped service (897-7).
+- `docs/brain/inventory.md` needed no line (it lists engine classes and tokens, not shared components); `src/app/pages/breadcrumbs.md` unchanged (no new page folder).
+- seen: kit `scripts/lib/registry-families.mjs` `own-dialog-role` excludes `src/app/pages/menu-intelligence/components/menu-export-sheet/**` but not the moved `src/app/shared/export-sheet/**`, so `kit-checks` reports `KIT_DEBT: reuse-copy.modal-shell 2 → 3` (0 findings). Fix is a kit exclusion for the new path — outside this plan's scope.
+- `[ui]` item 897-1: written, not run (`e2e/ui/897-1.spec.ts`).

@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing'
-import { signal } from '@angular/core'
+import { computed, signal } from '@angular/core'
 import type { CellValue, Workbook, Worksheet } from 'exceljs'
 
 import { RecipeExportService } from './recipe-export.service'
@@ -44,6 +44,7 @@ describe('RecipeExportService (plan 471: house style, Hebrew)', () => {
   let service: RecipeExportService
   let scalingSpy: jasmine.SpyObj<ScalingService>
   const productsSignal = signal<Product[]>([])
+  const recipesSignal = signal<Recipe[]>([])
 
   const flour: Product = {
     _id: 'p1',
@@ -84,6 +85,7 @@ describe('RecipeExportService (plan 471: house style, Hebrew)', () => {
 
   beforeEach(() => {
     productsSignal.set([flour])
+    recipesSignal.set([])
     scalingSpy = jasmine.createSpyObj('ScalingService', [
       'getScaleFactor',
       'getScaledIngredients',
@@ -99,7 +101,20 @@ describe('RecipeExportService (plan 471: house style, Hebrew)', () => {
     TestBed.configureTestingModule({
       providers: [
         RecipeExportService,
-        { provide: KitchenStateService, useValue: { products_: productsSignal } },
+        {
+          provide: KitchenStateService,
+          useValue: {
+            products_: productsSignal,
+            recipes_: recipesSignal,
+            productsById_: computed(() => new Map(productsSignal().map((p) => [p._id, p]))),
+            suppliersById_: signal(
+              new Map<string, { _id: string; nameHebrew: string }>([
+                ['s1', { _id: 's1', nameHebrew: 'בית הירקות' }],
+                ['s2', { _id: 's2', nameHebrew: 'אלון' }]
+              ])
+            )
+          }
+        },
         { provide: ScalingService, useValue: scalingSpy },
         { provide: RecipeCostService, useValue: costSpy },
         { provide: TranslationService, useValue: translation }
@@ -175,6 +190,75 @@ describe('RecipeExportService (plan 471: house style, Hebrew)', () => {
     const rows = service.getShoppingListPreviewPayload(recipe, 4).sections[0].rows
     expect(rows.map((r) => r[0])).toContain('יבש')
     expect(rows.map((r) => r[0])).not.toContain('Dry')
+  })
+
+  describe('shopping list by supplier (plan 897)', () => {
+    const veg: Product = {
+      ...flour,
+      _id: 'p2',
+      nameHebrew: 'עגבניה',
+      categories: [],
+      sources: [{ supplierId: 's1', price: 4 }] as Product['sources']
+    }
+    const oil: Product = {
+      ...flour,
+      _id: 'p3',
+      nameHebrew: 'שמן',
+      categories: [],
+      sources: [{ supplierId: 's2', price: 9 }] as Product['sources']
+    }
+    const sub: Recipe = {
+      ...recipe,
+      _id: 'r9',
+      nameHebrew: 'שאור',
+      ingredients: [{ _id: 'j1', referenceId: 'p3', type: 'product', amount: 10, unit: 'gram' }],
+      yieldAmount: 2
+    }
+    const rows = (product: string, name: string, amount: number): ScaledIngredientRow => ({
+      name,
+      amount,
+      unit: 'gram',
+      availableUnits: [],
+      referenceId: product,
+      type: 'product'
+    })
+
+    beforeEach(() => {
+      productsSignal.set([flour, veg, oil])
+      recipesSignal.set([sub])
+    })
+
+    it('one section per supplier named by the supplier, «no supplier» last, same total as the all-in list', () => {
+      scalingSpy.getScaledIngredients.and.returnValue([
+        rows('p1', 'קמח', 200),
+        rows('p2', 'עגבניה', 50),
+        rows('p3', 'שמן', 30)
+      ])
+      const payload = service.getShoppingListBySupplierPreviewPayload(recipe, 4)
+      expect(payload.sections.map((s) => s.title)).toEqual(['אלון', 'בית הירקות', 'export_no_supplier'])
+      const sum = (rs: (string | number)[][]): number => rs.reduce((t, r) => t + Number(r[2]), 0)
+      const all = service.getShoppingListPreviewPayload(recipe, 4).sections[0].rows
+      expect(payload.sections.reduce((t, s) => t + sum(s.rows), 0)).toBe(sum(all))
+    })
+
+    it('a nested preparation puts its products in their supplier section', () => {
+      scalingSpy.getScaledIngredients.and.callFake((r: Recipe) =>
+        r._id === 'r9'
+          ? [rows('p3', 'שמן', 20)]
+          : [rows('p2', 'עגבניה', 50), { ...rows('r9', 'שאור', 4), type: 'recipe' }]
+      )
+      const payload = service.getShoppingListBySupplierPreviewPayload(recipe, 4)
+      const alon = payload.sections.find((s) => s.title === 'אלון')
+      expect(alon?.rows.map((r) => r[1])).toEqual(['שמן'])
+      expect(payload.sections.some((s) => s.title === 'export_no_supplier')).toBeFalse()
+    })
+
+    it('the workbook has one sheet per supplier, each with its total', async () => {
+      scalingSpy.getScaledIngredients.and.returnValue([rows('p2', 'עגבניה', 50), rows('p1', 'קמח', 200)])
+      const wb = await service.buildShoppingListBySupplierWorkbook(recipe, 4)
+      expect(wb.worksheets.map((w) => w.name)).toEqual(['בית הירקות', 'export_no_supplier'])
+      expect(cell(wb.worksheets[0], 5, 6)).toEqual({ formula: 'SUM(F4:F4)' })
+    })
   })
 
   describe('getFullRecipePreviewPayload', () => {

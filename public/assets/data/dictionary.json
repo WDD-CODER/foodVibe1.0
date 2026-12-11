@@ -110,7 +110,15 @@
     "toolbar_menu": "תפריט",
     "toolbar_shopping": "קניות",
     "toolbar_checklist": "צ׳קליסט",
-    "toolbar_all": "הכל"
+    "toolbar_all": "הכל",
+    "export_group_recipe": "מתכון",
+    "export_group_prep": "הכנות",
+    "export_shopping_all": "הכל",
+    "export_shopping_by_supplier": "לפי ספק",
+    "export_no_supplier": "ללא ספק",
+    "export_why_no_ingredients": "אין רכיבים לרשימת קניות",
+    "export_prep_checklist_by_dish": "צ׳קליסט הכנה לפי מנה",
+    "export_steps_row": "שלבי בישול"
   },
   "export_headers": {
     "field": "שדה",

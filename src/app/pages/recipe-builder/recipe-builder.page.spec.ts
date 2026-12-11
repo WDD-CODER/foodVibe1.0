@@ -319,6 +319,50 @@ describe('RecipeBuilderComponent', () => {
     })
   })
 
+  describe('the export popup (plan 897)', () => {
+    interface ExportInternals {
+      recipeExport: { openSheet(): void; isExportSheetOpen_(): boolean }
+      recipeType_: WritableSignal<'dish' | 'preparation'>
+      exportGroups_(): { titleKey: string; items: { id: string; disabledWhy?: string }[] }[]
+    }
+
+    it('the top bar «ייצוא» opens app-export-sheet and the old overlay is gone', async () => {
+      await createPage()
+      const page = component as unknown as ExportInternals
+      const sheet = fixture.nativeElement.querySelector('app-export-sheet') as HTMLElement
+      expect(sheet).not.toBeNull()
+      expect(sheet.querySelector('.mes-sheet')?.classList).not.toContain('is-open')
+      page.recipeExport.openSheet()
+      fixture.detectChanges()
+      expect(page.recipeExport.isExportSheetOpen_()).toBeTrue()
+      expect(sheet.querySelector('.mes-sheet')?.classList).toContain('is-open')
+      expect(fixture.nativeElement.querySelector('app-export-toolbar-overlay')).toBeNull()
+      const groups = page.exportGroups_()
+      expect(groups.map((g) => g.titleKey)).toEqual([
+        'export_group_recipe',
+        'export_group_prep',
+        'toolbar_shopping',
+        'toolbar_all'
+      ])
+      expect(groups[2].items.map((i) => i.id)).toEqual(['shopping-all', 'shopping-supplier'])
+    })
+
+    it('a dish offers the prep checklist by dish, a preparation the cooking steps', async () => {
+      await createPage()
+      const page = component as unknown as ExportInternals
+      page.recipeType_.set('dish')
+      expect(page.exportGroups_()[1].items[0].id).toBe('dish-checklist')
+      page.recipeType_.set('preparation')
+      expect(page.exportGroups_()[1].items[0].id).toBe('cooking-steps')
+    })
+
+    it('the shopping rows are blocked with a reason while the recipe has no ingredients', async () => {
+      await createPage()
+      const page = component as unknown as ExportInternals
+      expect(page.exportGroups_()[2].items.every((i) => !!i.disabledWhy)).toBeTrue()
+    })
+  })
+
   describe('one empty ingredient row (plan 511)', () => {
     it('add-row and Enter add nothing while an empty row exists, and focus it', async () => {
       await createPage()

@@ -32,6 +32,7 @@ import {
   downloadWorkbook,
   heCategoryLabel
 } from './excel-workbook.util'
+import { groupRowsBySupplier, supplierIdOfProduct, type SupplierSection } from '../utils/recipe-supplier-split.util'
 
 /** One row of a recipe's shopping list: category already in Hebrew. */
 interface RecipeShoppingRow {
@@ -40,7 +41,12 @@ interface RecipeShoppingRow {
   amount: number
   unit: string
   unitPrice: number
+  /** The product the row buys (absent for a preparation that could not be opened, or an unlinked row). */
+  productId?: string
 }
+
+/** How deep a preparation inside a preparation is opened for the supplier split. */
+const MAX_PREP_DEPTH = 4
 
 @Injectable({ providedIn: 'root' })
 export class RecipeExportService {
@@ -118,6 +124,49 @@ export class RecipeExportService {
     return wb
   }
 
+  /** Shopping list split by supplier (plan 897): one sheet per supplier with its rows and total, «no supplier» last. */
+  async buildShoppingListBySupplierWorkbook(recipe: Recipe, quantity: number): Promise<Workbook> {
+    const sections = this.supplierSections_(recipe, quantity)
+    const wb = await this.newWorkbook_()
+    for (const section of sections) {
+      const lastDataRow = HOUSE_FIRST_DATA_ROW + section.rows.length - 1
+      addStyledTableSheet(wb, {
+        name: section.name,
+        title: `${this.recipeName_(recipe)} — ${section.name}`,
+        meta: this.recipeMeta_(recipe, quantity),
+        header: [
+          heHeader('category'),
+          heHeader('ingredient'),
+          heHeader('amount'),
+          heHeader('unit'),
+          heHeader('unit_price'),
+          heHeader('line_total')
+        ],
+        rows: section.rows.map((it, i) => {
+          const r = HOUSE_FIRST_DATA_ROW + i
+          return [
+            it.category,
+            it.name,
+            roundExportNumber(it.amount),
+            heUnit(it.unit),
+            roundExportNumber(it.unitPrice),
+            { formula: `C${r}*E${r}` }
+          ]
+        }),
+        totalRow: [
+          '',
+          this.t_('shopping_total'),
+          '',
+          '',
+          '',
+          { formula: `SUM(F${HOUSE_FIRST_DATA_ROW}:F${lastDataRow})` }
+        ],
+        widths: [18, 28, 12, 10, 12, 12]
+      })
+    }
+    return wb
+  }
+
   /** Export all together (recipe/dish): sheet 1 = recipe info (Plan 108), sheet 2 = shopping list. */
   async buildAllTogetherRecipeWorkbook(recipe: Recipe, quantity: number): Promise<Workbook> {
     const items = this.recipeShoppingRows_(recipe, quantity)
@@ -154,6 +203,15 @@ export class RecipeExportService {
   async exportShoppingList(recipe: Recipe, quantity: number): Promise<void> {
     const wb = await this.buildShoppingListWorkbook(recipe, quantity)
     await downloadWorkbook(wb, buildExportFileName('shopping-list', recipe.nameHebrew ?? 'recipe'))
+  }
+
+  /** Filename: shopping-list_by-supplier_{name}_{date}.xlsx */
+  async exportShoppingListBySupplier(recipe: Recipe, quantity: number): Promise<void> {
+    const wb = await this.buildShoppingListBySupplierWorkbook(recipe, quantity)
+    await downloadWorkbook(
+      wb,
+      buildExportFileName('shopping-list', recipe.nameHebrew ?? 'recipe', { variant: 'by-supplier' })
+    )
   }
 
   /** Filename: all_{recipeName}_{date}.xlsx */
@@ -294,6 +352,21 @@ export class RecipeExportService {
     }
   }
 
+  /** Shopping list split by supplier: one titled section per supplier (the same rows, no prices), «no supplier» last. */
+  getShoppingListBySupplierPreviewPayload(recipe: Recipe, quantity: number): ExportPayload {
+    const sections: ExportSection[] = this.supplierSections_(recipe, quantity).map((section) => ({
+      title: section.name,
+      headerRow: [heHeader('category'), heHeader('ingredient'), heHeader('amount'), heHeader('unit')],
+      rows: section.rows.map((it) => [it.category, it.name, roundExportNumber(it.amount), heUnit(it.unit)])
+    }))
+    return {
+      title: `${this.recipeName_(recipe)} — ${heHeader('shopping_list')} — ${this.t_('export_shopping_by_supplier')}`,
+      subtitle: `× ${quantity} ${heUnit(recipe.yieldUnit ?? 'unit')}`,
+      exportedAt: new Date().toISOString(),
+      sections
+    }
+  }
+
   // ── Private helpers ──────────────────────────────────────────────────────────
 
   private async newWorkbook_(): Promise<Workbook> {
@@ -387,12 +460,15 @@ export class RecipeExportService {
    */
   private recipeShoppingRows_(recipe: Recipe, quantity: number): RecipeShoppingRow[] {
     const factor = this.scaling_.getScaleFactor(recipe, quantity)
+    return this.sortByCategory_(this.shoppingRowsOf_(recipe, factor))
+  }
+
+  /** One row per ingredient of `recipe` at `factor` (a preparation stays one row). */
+  private shoppingRowsOf_(recipe: Recipe, factor: number): RecipeShoppingRow[] {
     const scaledIngredients = this.scaling_.getScaledIngredients(recipe, factor)
     const scaledRecipe = this.scaledRecipe_(recipe, factor)
     const products = this.kitchenState_.products_()
-
-    const byCategory = new Map<string, RecipeShoppingRow[]>()
-    scaledIngredients.forEach((row, i) => {
+    return scaledIngredients.map((row, i) => {
       const productCategory =
         row.type === 'product'
           ? (products.find((p) => p._id === row.referenceId) as Product | undefined)?.categories?.[0]
@@ -406,13 +482,53 @@ export class RecipeExportService {
       const ing = scaledRecipe.ingredients[i]
       const cost = ing ? this.recipeCost_.getCostForIngredient(ing) : 0
       const unitPrice = row.amount > 0 ? cost / row.amount : 0
-      const list = byCategory.get(category) ?? []
-      list.push({ category, name: row.name, amount: row.amount, unit: row.unit, unitPrice })
-      byCategory.set(category, list)
+      const base: RecipeShoppingRow = { category, name: row.name, amount: row.amount, unit: row.unit, unitPrice }
+      return row.type === 'product' && row.referenceId ? { ...base, productId: row.referenceId } : base
     })
+  }
 
+  private sortByCategory_(rows: RecipeShoppingRow[]): RecipeShoppingRow[] {
+    const byCategory = new Map<string, RecipeShoppingRow[]>()
+    for (const row of rows) {
+      const list = byCategory.get(row.category) ?? []
+      list.push(row)
+      byCategory.set(row.category, list)
+    }
     return Array.from(byCategory.keys())
       .sort((a, b) => a.localeCompare(b, 'he'))
       .flatMap((cat) => byCategory.get(cat) ?? [])
+  }
+
+  /**
+   * The shopping rows with every preparation opened into its own products (scaled by the amount used against the
+   * preparation's yield), so a sub-recipe's products land in their supplier's section. A preparation that cannot be
+   * opened (gone, a loop, too deep) stays one row and falls into «no supplier».
+   */
+  private flatShoppingRows_(recipe: Recipe, factor: number, depth: number, path: Set<string>): RecipeShoppingRow[] {
+    const recipes = this.kitchenState_.recipes_()
+    const scaled = this.scaling_.getScaledIngredients(recipe, factor)
+    const rows = this.shoppingRowsOf_(recipe, factor)
+    return rows.flatMap((row, i) => {
+      const source = scaled[i]
+      if (!source || source.type === 'product' || !source.referenceId) return [row]
+      const sub = recipes.find((r) => r._id === source.referenceId)
+      if (!sub || depth >= MAX_PREP_DEPTH || path.has(sub._id ?? '')) return [row]
+      const yieldAmount = sub.yieldAmount ?? 0
+      const subFactor = yieldAmount > 0 ? source.amount / yieldAmount : 1
+      return this.flatShoppingRows_(sub, subFactor, depth + 1, new Set([...path, sub._id ?? '']))
+    })
+  }
+
+  private supplierSections_(recipe: Recipe, quantity: number): SupplierSection<RecipeShoppingRow>[] {
+    const factor = this.scaling_.getScaleFactor(recipe, quantity)
+    const flat = this.sortByCategory_(this.flatShoppingRows_(recipe, factor, 0, new Set([recipe._id ?? ''])))
+    const productsById = this.kitchenState_.productsById_()
+    const suppliersById = this.kitchenState_.suppliersById_()
+    return groupRowsBySupplier(
+      flat,
+      (productId) => (productId ? supplierIdOfProduct(productsById.get(productId)) : null),
+      (id) => suppliersById.get(id)?.nameHebrew ?? id,
+      this.t_('export_no_supplier')
+    )
   }
 }
