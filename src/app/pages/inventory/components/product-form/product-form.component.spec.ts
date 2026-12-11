@@ -2,7 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http'
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { provideHttpClient } from '@angular/common/http'
-import { ReactiveFormsModule } from '@angular/forms'
+import { FormGroup, ReactiveFormsModule } from '@angular/forms'
 import { ProductFormComponent } from './product-form.component'
 import { ConversionService } from '@services/conversion.service'
 import { KitchenStateService } from '@services/kitchen-state.service'
@@ -649,6 +649,35 @@ describe('ProductFormComponent', () => {
       await fixture.whenStable()
       expect(document.activeElement).toBe(qtyInput())
       expect(confirmOpen).not.toHaveBeenCalled()
+    })
+
+    it('a typed special price survives a quantity edit in the same box, and leaving the box asks about it', async () => {
+      await openSpecialRow()
+      typePrice(60)
+      const qty = qtyInput()
+      qty.focus()
+      qty.value = '20'
+      qty.dispatchEvent(new Event('input'))
+      expect(component.purchaseOptions_.at(0).get('conversionRate')?.value).toBe(20)
+      expect(component.purchaseOptions_.at(0).get('priceOverride')?.value).toBe(60)
+      nameInput().focus()
+      await fixture.whenStable()
+      expect(confirmOpen).toHaveBeenCalledTimes(1)
+      expect(component.purchaseOptions_.at(0).get('priceOverride')?.value).toBe(60)
+    })
+
+    it('after the price is settled, a quantity edit sets the price from the quantity again', async () => {
+      confirmOpen.and.returnValue(Promise.resolve(false))
+      await openSpecialRow()
+      typePrice(60)
+      nameInput().focus()
+      await fixture.whenStable()
+      const row = component.purchaseOptions_.at(0) as FormGroup
+      const before = row.get('priceOverride')?.value
+      row.get('conversionRate')?.setValue(20)
+      expect(row.get('priceOverride')?.value).not.toBe(60)
+      expect(row.get('priceOverride')?.value).toBe(component['getConventionalPriceForGroup_'](row))
+      expect(before).not.toBe(60)
     })
 
     it('leaving the box for another part of the page asks once', async () => {

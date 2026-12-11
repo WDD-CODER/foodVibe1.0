@@ -97,6 +97,8 @@ interface PurchaseOptionState {
   isPending?: boolean
   /** Plan 888: the special price had focus since it was last settled, so leaving the box checks it. */
   priceVisited?: boolean
+  /** Plan 888: a price typed in this row and not yet settled; a quantity edit inside the box keeps it. */
+  priceTyped?: boolean
 }
 
 interface ProductFormValue {
@@ -823,7 +825,12 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
 
         // Reset override state when unit changes
         const state = this.purchaseOptionState_.get(group) ?? { overrideConfirmed: false }
-        this.purchaseOptionState_.set(group, { ...state, overrideConfirmed: false, previousUnit: newUnit })
+        this.purchaseOptionState_.set(group, {
+          ...state,
+          overrideConfirmed: false,
+          priceTyped: false,
+          previousUnit: newUnit
+        })
 
         // 3. Mark for check to ensure the UI refreshes the calculation
         group.get('priceOverride')?.markAsDirty()
@@ -835,7 +842,8 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
       .subscribe((newConv: number | null | undefined) => {
         if (newConv === null || newConv === undefined) return
         const state = this.purchaseOptionState_.get(group) ?? { overrideConfirmed: false }
-        if (state.overrideConfirmed) {
+        // A typed price waits for its question on leaving the box; the quantity must not overwrite it first.
+        if (state.overrideConfirmed || state.priceTyped) {
           return
         }
         const conventional = this.getConventionalPriceForGroup_(group)
@@ -849,10 +857,22 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
       .subscribe((checked: boolean | null) => {
         if (!checked) {
           group.get('priceOverride')?.setValue(0, { emitEvent: false })
+          this.setPriceTyped_(group, false)
         }
       })
 
+    // Plan 888: only a person's typing emits here (every code change uses emitEvent: false).
+    group
+      .get('priceOverride')
+      ?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.setPriceTyped_(group, true))
+
     this.purchaseOptions_.push(group)
+  }
+
+  private setPriceTyped_(group: FormGroup, typed: boolean): void {
+    const state = this.purchaseOptionState_.get(group) ?? { overrideConfirmed: false }
+    this.purchaseOptionState_.set(group, { ...state, priceTyped: typed })
   }
 
   /** Computes the conventional (auto) price for a row, based on base price and conversion rate. */
@@ -906,6 +926,8 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
   /** Confirms a manual price that differs from the conventional value; on the way to Save it counts as confirmed. */
   private async settlePriceOverride_(group: FormGroup, toSave: boolean): Promise<void> {
     const state = this.purchaseOptionState_.get(group) ?? { overrideConfirmed: false }
+    // Settled here, whatever the answer: the quantity drives the price again unless the price is confirmed.
+    state.priceTyped = false
     const conventional = this.getConventionalPriceForGroup_(group)
     const current = group.get('priceOverride')?.value
     const epsilon = 0.0001
