@@ -1,0 +1,41 @@
+@layer components.stock-area-editor {
+  // The panel spans the list's columns, wherever the sheet places it.
+  :host {
+    display: block;
+    grid-column: 1 / -1;
+
+    padding: var(--space-2);
+  }
+
+  // The engines (c-glass-panel, c-stack, c-cluster, c-drag-*) lay the panel out; these classes only place its parts.
+  .sae {
+    --stack-gap: var(--space-2);
+
+    padding: var(--space-3);
+  }
+
+  .sae-row {
+    flex-wrap: nowrap;
+
+    padding-block: var(--space-1);
+
+    border-block-end: 1px solid var(--border-default);
+  }
+
+  .sae-row__name {
+    flex: 1 1 0;
+
+    overflow-wrap: anywhere;
+  }
+
+  .sae-row__many {
+    display: inline-flex;
+
+    color: var(--color-warning-ink);
+  }
+
+  // The gap where the lifted row will land.
+  .sae-row--gap {
+    min-block-size: var(--tap);
+  }
+}

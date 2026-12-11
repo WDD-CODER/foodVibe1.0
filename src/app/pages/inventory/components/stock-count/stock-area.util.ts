@@ -59,3 +59,22 @@ export function areaDueState(area: StockArea, counts: readonly CoveringCount[], 
 export function dueAreas(areas: readonly StockArea[], counts: readonly CoveringCount[], now: number): DueArea[] {
   return areas.map((area) => ({ area, ...areaDueState(area, counts, now) })).filter((d) => d.state !== 'ok')
 }
+
+/** Plan 892: `ids` with the id at `from` moved to `to`; a position outside the list changes nothing. */
+export function moveProduct(ids: readonly string[], from: number, to: number): string[] {
+  const next = [...ids]
+  if (from < 0 || from >= next.length || to < 0 || to >= next.length) return next
+  const [moved] = next.splice(from, 1)
+  next.splice(to, 0, moved)
+  return next
+}
+
+/** Plan 892: `added` at the end, in its order, with no id twice. */
+export function withProducts(ids: readonly string[], added: readonly string[]): string[] {
+  return [...new Set([...ids, ...added])]
+}
+
+/** Plan 892: `ids` without `id`. */
+export function withoutProduct(ids: readonly string[], id: string): string[] {
+  return ids.filter((other) => other !== id)
+}
