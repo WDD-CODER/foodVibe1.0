@@ -92,7 +92,7 @@ append the path to the scope block above and retry.
 - INV-6: preserves — the scope's `src/app/**` globs reach `*ai*` file names by pattern only; no AI call is added or moved.
 
 ## Reuse Check
-- `WasteExportService` — family: http — rung: 3 — why: one service in the same shape as `MenuExportService` (a payload builder for the preview and a workbook builder for the file), built on `addStyledTableSheet` and `downloadWorkbook`; the report page owns no export code.
+- `WasteExportService` (`waste-export.service.ts`) — family: http — rung: 3 — why: one service in the same shape as `MenuExportService` (a payload builder for the preview and a workbook builder for the file), built on `addStyledTableSheet` and `downloadWorkbook`; the report page owns no export code.
 - `cookLinkParams(line)` — family: helpers — rung: 3 — why: one pure function in the existing `daily-prep-lines.util.ts`; the page's link and its spec read it.
 - `.wst-stock-line` — family: engine-classes — rung: 2 — why: one page-local line under the form on top of `.c-note`; logical properties only; no new `.c-*` class.
 
@@ -187,3 +187,9 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`. Print one lin
 - decision: the export covers the period chosen on the page (today, week, month), in the same preview-and-Excel pattern as the menu; PDF/print is the preview's existing print button.
 - decision: the stock line shows only for a product waste, because the server writes a stock movement only for products; preps and dishes show nothing, and the UI/UX note says why.
 - decision: the owner's export has the cost columns and total; anyone else gets the file without money, matching what the page shows.
+- Step 0: 10e0b1a6 ok, c679f36a ok, bd35dab9 ok (plan-text commits only).
+- evidence: `pnpm exec ng test` on the 22 focused spec files -> exit 0, TOTAL 256 SUCCESS.
+- evidence: `pnpm exec vitest run` on the 10 focused server test files -> exit 0, 317 passed; `node --test` on the 2 focused script tests -> pass 15, fail 0.
+- evidence: `pnpm run build` -> exit 0; `pnpm run lint` -> exit 0 (0 errors); kit-checks -> ok (6 checks); scope-check --diff -> ok.
+- behaviour: the stock line of a counted product links to `/inventory/par` (the page, not the row: it takes no row parameter) — reverse: drop the link.
+- not run: `e2e/ui/893-1.spec.ts` (written; no running app or QA login in the builder folder).
