@@ -84,6 +84,9 @@ append the path to the scope block above and retry.
 - The C7 override block — family: engine-classes — rung: 2 — why: an appended rule on the existing `.c-field-error` in `src/styles.scss` (append-only hotspot), not a new class; the original rule stays.
 - `PriceBasis` gains the value `single` — family: supplier-picker — rung: 3 — why: the one price rule (plan 805) stays the only place that decides the price; the new value only names the case «one priced supplier».
 - none — no new component, util, pipe or service
+- `.override-box` — family: number-box — rung: 2 — why: a local width hook on the `.c-input-wrapper` of the special price; no look of its own.
+- `.unit-extra-grid` — family: unit-rates — rung: 2 — why: a local hook on the extra-fields grid for the equal box heights (plan requirement 1).
+- `.unit-barcode` — family: unit-rates — rung: 2 — why: a local hook that gives the barcode `.c-input` the same height as the suppliers box.
 
 ## Adopt Check
 - none — why: no package is added.
@@ -130,13 +133,13 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`. Print one lin
 
 ## Atomic Sub-tasks
 
-- [ ] 888-1: Make the suppliers box and the barcode box the same height — scoped rule in the product form (a multi-select modifier only if needed) — src/app/pages/inventory/components/product-form/product-form.component.scss, src/app/pages/inventory/components/product-form/product-form.component.html, src/app/shared/custom-multi-select/custom-multi-select.component.scss
-- [ ] 888-2: Ask about a special price only when leaving the whole purchase-unit box, and never when pressing Save — focusout on the box, Save button recognised — src/app/pages/inventory/components/product-form/product-form.component.ts, src/app/pages/inventory/components/product-form/product-form.component.html, src/app/pages/inventory/components/product-form/product-form.component.spec.ts
-- [ ] 888-3: Drop the right-hand line of the special-price box and put ₪ inside the price input — src/app/pages/inventory/components/product-form/product-form.component.html, src/app/pages/inventory/components/product-form/product-form.component.scss
-- [ ] 888-4: Show «ממוצע» only when a product has two or more prices — new basis `single`, recipe table unchanged apart from its spec — src/app/core/engine/supplier-choice.ts, src/app/core/engine/supplier-choice.spec.ts, src/app/pages/recipe-builder/components/recipe-ingredients-table/recipe-ingredients-table.component.spec.ts
-- [ ] 888-5: Stop field error messages from pushing other components — appended override block on the engine class — src/styles.scss
-- [ ] 888-6: Check every use of the field error and fix the ones that would now overlap — the table of the 36 files; a gap where needed is added as a selector in the same appended block of src/styles.scss, and a use that needs its own component stylesheet stops the run with an approved: ask — scripts/test/style-888.test.mjs, src/styles.scss
-- [ ] 888-7: Add the sign-in card for the equal heights and the steady error line — e2e/ui/888-1.spec.ts
+- [x] 888-1: Make the suppliers box and the barcode box the same height — scoped rule in the product form (a multi-select modifier only if needed) — src/app/pages/inventory/components/product-form/product-form.component.scss, src/app/pages/inventory/components/product-form/product-form.component.html, src/app/shared/custom-multi-select/custom-multi-select.component.scss
+- [x] 888-2: Ask about a special price only when leaving the whole purchase-unit box, and never when pressing Save — focusout on the box, Save button recognised — src/app/pages/inventory/components/product-form/product-form.component.ts, src/app/pages/inventory/components/product-form/product-form.component.html, src/app/pages/inventory/components/product-form/product-form.component.spec.ts
+- [x] 888-3: Drop the right-hand line of the special-price box and put ₪ inside the price input — src/app/pages/inventory/components/product-form/product-form.component.html, src/app/pages/inventory/components/product-form/product-form.component.scss
+- [x] 888-4: Show «ממוצע» only when a product has two or more prices — new basis `single`, recipe table unchanged apart from its spec — src/app/core/engine/supplier-choice.ts, src/app/core/engine/supplier-choice.spec.ts, src/app/pages/recipe-builder/components/recipe-ingredients-table/recipe-ingredients-table.component.spec.ts
+- [x] 888-5: Stop field error messages from pushing other components — appended override block on the engine class — src/styles.scss
+- [x] 888-6: Check every use of the field error and fix the ones that would now overlap — the table of the 36 files; a gap where needed is added as a selector in the same appended block of src/styles.scss, and a use that needs its own component stylesheet stops the run with an approved: ask — scripts/test/style-888.test.mjs, src/styles.scss
+- [x] 888-7: Add the sign-in card for the equal heights and the steady error line — e2e/ui/888-1.spec.ts
 
 ## Technical Considerations
 - Dependencies: `ConfirmModalService`, `ConversionService` (`getSuggestedPurchasePrice`), `purchaseOptionState_` (the per-row `overrideConfirmed`/`isPending` state), `chooseSupplier`.
@@ -163,3 +166,18 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`. Print one lin
 - 2026-12-09: drafted from the Human's card feedback of 2026-12-09 (C1, C2, C3, C4, C6, C7) with the Human's corrections: C1 is height (the suppliers box is TALLER), C2 also saves without asking on the product Save button, C7 any non-pushing way is fine.
 - decision: ₪ is a prefix inside a `.c-input-wrapper`, not a placeholder (a placeholder disappears once a number is typed).
 - decision: the C6 «single» value is added to `PriceBasis`; the spec for the event-plan engine is run unchanged to prove nothing else moved.
+- 2026-12-11 (round 2, fresh builder from base a3685867): re-implemented from the base. Round 1 was sent back by the review for C7 (a message in a flex or grid parent with content after it stayed in the flow and pushed).
+- scope: `docs/brain/component-families.md` was approved by the advisor (ask 888-1); the `PriceBasis` line is under `### supplier-picker`.
+- C6 callers of `chooseSupplier` read: `product-source.util.ts` (price only), `product-import.component.ts` (price only), `quick-edit-product-panel.component.ts` (price only), `supplier-picker.component.ts` (price and `supplierId`, null for `single` as for `average`), `event-plan.engine.ts` (`chosen` only when `basis === 'supplier'`); only the recipe table reads `average`. An explicit pick of the only priced supplier stays `basis: 'supplier'` with its id (its price, never an average), so the event plan keeps merging explicit picks.
+- C2: `focusout` on `.scaling-box` (made `tabindex="-1"` so a click on the box's own surface keeps focus in it); asks only after the special price had focus; a `relatedTarget` inside the box, focus still in the box (window lost focus) or a modal opened from the box asks nothing; the form's submit button as `relatedTarget`, or a `pointerdown` on it in the same tick (Safari), confirms the typed price with no question.
+- C7 choice: the appended block keeps the Human's CSS for `.c-field-error` (absolute, no insets: in a block parent the message keeps its place). A last child goes under its parent (`inset-block-start: 100%`); `app-form-field` and the yield chip row put every message under the field; in a one-column flex or grid parent (19 listed, each with its own gap) the message stays in the flow at zero height and a negative margin of exactly that gap cancels the one gap it adds, so nothing before or after it moves, also when content follows it (round 1's finding); the dish rail moves its message to the strip end (`order: 1`); two lines keep their room on purpose (the booking offer line that replaces another line, the join page's signed-in status). Permanent room: `.scaling-row`, hours rows, client-form stacks, `.fda-body` fields with a hint (1rem), `.timeline-body` gap 0.75rem. The table is `scripts/test/style-888.test.mjs`.
+- C1: a product-form rule that reaches into `app-custom-multi-select` is refused by kit-checks (`family-styled-from-outside`), so the multi-select got its scoped modifier: three custom properties (`--multi-select-min-block-size`, `--multi-select-padding-block`, `--multi-select-inner-padding-block`) whose defaults are the old values (2.25rem, 0.5rem, 0.5rem); only `.unit-extra-grid` sets them. Every other use keeps its look (no other file sets them; the compact and chip variants still set their own height and padding after it).
+- Evidence (after the last code commit f8e976d8):
+  - `pnpm ng test --include …/product-form.component.spec.ts --watch=false` → TOTAL: 43 SUCCESS
+  - `pnpm ng test --include …/supplier-choice.spec.ts --watch=false` → TOTAL: 18 SUCCESS
+  - `pnpm ng test --include …/recipe-ingredients-table.component.spec.ts --watch=false` → TOTAL: 36 SUCCESS (the NG0205 search_error lines are teardown logs, not failures)
+  - `pnpm ng test --include …/event-plan.engine.spec.ts --watch=false` → TOTAL: 31 SUCCESS (spec unchanged)
+  - `pnpm ng test --include …/custom-multi-select.component.spec.ts --watch=false` → TOTAL: 10 SUCCESS
+  - `node --test scripts/test/style-888.test.mjs` → pass 10, fail 0
+  - kit-checks → `KIT_CHECKS: ok (6 checks)`; kit-manifest-check → 0 unclassified; scope-check → `SCOPE: ok`
+- `e2e/ui/888-1.spec.ts` written, not run (no running app or QA login in the builder's folder).
