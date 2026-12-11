@@ -788,7 +788,9 @@ export class StockCountComponent implements OnInit {
     this.countedDate_.set(clamped)
   }
 
-  protected finalize(): Promise<boolean> {
+  /** Closing the count leaves the sheet and the editor with it (plan 892): unsaved changes ask first. */
+  protected async finalize(): Promise<boolean> {
+    if (!(await this.leaveEditor_())) return false
     return this.run(true)
   }
 

@@ -8,6 +8,7 @@ import { StockAreaService } from './stock-area.service'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
 import type { Product } from '@models/product.model'
 import { By } from '@angular/platform-browser'
+import { ConfirmModalService } from '@services/confirm-modal.service'
 import { GeminiService } from '@services/gemini.service'
 import { StockAiDraftComponent } from './stock-ai-draft/stock-ai-draft.component'
 import type { StockExtractResponse } from '@schemas/ai-stock-extract.schema'
@@ -1540,6 +1541,26 @@ describe('StockCountComponent', () => {
       expect(names()).toEqual(['אורז'])
       expect(editor()).toBeNull()
     })
+
+    for (const leave of [false, true]) {
+      it(`finishing the count asks about unsaved editor changes first (leave: ${leave})`, async () => {
+        role = 'owner'
+        areas = [fridge]
+        await setup()
+        const open = spyOn(TestBed.inject(ConfirmModalService), 'open').and.resolveTo(leave)
+        await chooseFridge()
+        comp().setAmount(product('a', 'אורז'), 3)
+        btn('stk-area-edit').click()
+        await settle()
+        ;(editorComp() as unknown as { ids_: { set(v: string[]): void } }).ids_.set(['a', 'b'])
+        await settle()
+        btn('stk-finalize').click()
+        await settle()
+        expect(open).toHaveBeenCalledTimes(1)
+        expect(service.finalize).toHaveBeenCalledTimes(leave ? 1 : 0)
+        expect(editor() === null).toBe(leave)
+      })
+    }
 
     it('draws no column headings on a phone, and keeps the date with the tabs', async () => {
       await setup()
