@@ -391,9 +391,9 @@ export class RecipeBookListComponent implements OnInit, OnDestroy {
 
   protected isEmptyList_ = computed(() => this.kitchenState.recipes_().length === 0)
 
-  /** The list holds recipes and dishes, so it is ready only when both loads worked (plan 779). */
+  /** The list holds recipes and dishes costed from products, so it is ready only when all three loads worked (plan 779). */
   protected readonly loadState = computed<EntityLoadState>(() => {
-    const states = [this.recipeData.loadState_(), this.dishData.loadState_()]
+    const states = [this.productData.loadState_(), this.recipeData.loadState_(), this.dishData.loadState_()]
     return (['failed', 'loading', 'idle'] as const).find((state) => states.includes(state)) ?? 'ready'
   })
 
@@ -412,6 +412,8 @@ export class RecipeBookListComponent implements OnInit, OnDestroy {
   )
 
   constructor() {
+    // plan 896: the page loads its own data (the route no longer blocks); rows wait for all three loads
+    void Promise.all([this.productData.ensureLoaded(), this.recipeData.ensureLoaded(), this.dishData.ensureLoaded()])
     const panel = useResponsivePanelState('recipe-book')
     this.isPanelOpen_ = panel.isPanelOpen_
     this.togglePanelState_ = panel.togglePanel

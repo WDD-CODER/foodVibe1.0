@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing'
 import { AppComponent } from './app.component'
-import { provideRouter } from '@angular/router'
+import { provideRouter, Router } from '@angular/router'
+import { LoadingService } from '@services/loading.service'
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { provideServiceWorker } from '@angular/service-worker'
@@ -28,6 +29,9 @@ class MockUnitCreatorModal {
   @Output() closed = new EventEmitter()
   isOpen_ = () => false
 }
+
+@Component({ selector: 'app-plain-page', standalone: true, template: '<p>page</p>' })
+class PlainPage {}
 
 describe('AppComponent', () => {
   beforeEach(async () => {
@@ -108,6 +112,33 @@ describe('AppComponent', () => {
     expect(host.querySelector('app-tab-chips')).toBeNull()
     expect(host.querySelector('app-hero-fab')).toBeNull()
     expect(host.querySelector('router-outlet')).toBeTruthy()
+  })
+
+  describe('the app overlay and a page with its own loader (plan 896)', () => {
+    async function openRoute(path: string): Promise<HTMLElement> {
+      const loading = signal(true)
+      TestBed.overrideProvider(LoadingService, { useValue: { isLoading_: loading } })
+      TestBed.overrideProvider(LayoutModeService, { useValue: { bare_: signal(true) } })
+      const router = TestBed.inject(Router)
+      router.resetConfig([
+        { path: 'own', component: PlainPage, data: { ownLoader: true } },
+        { path: 'blocking', component: PlainPage }
+      ])
+      const fixture = TestBed.createComponent(AppComponent)
+      await router.navigateByUrl('/' + path)
+      fixture.detectChanges()
+      return fixture.nativeElement as HTMLElement
+    }
+
+    it('keeps the overlay off while the loading flag is up on a page that shows its own loader', async () => {
+      const host = await openRoute('own')
+      expect(host.querySelector('.app-content > app-loader')).toBeNull()
+    })
+
+    it('shows the overlay for the loading flag on a page without its own loader', async () => {
+      const host = await openRoute('blocking')
+      expect(host.querySelector('.app-content > app-loader')).not.toBeNull()
+    })
   })
 
   it('shows the header, tab chips and hero button on a normal route (plan 555)', () => {

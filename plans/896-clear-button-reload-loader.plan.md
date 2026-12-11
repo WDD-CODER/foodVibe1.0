@@ -185,15 +185,15 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`. Print one lin
 
 ## Atomic Sub-tasks
 
-- [ ] 896-1: Make the × take no width while hidden — host `display: none` when not visible, fade only on show — src/app/shared/input-clear/input-clear.component.scss, .html, .ts, .spec.ts
-- [ ] 896-2: Remove the × from the select and multi-select dropdowns — template, import, spec cases — src/app/shared/custom-select/**, src/app/shared/custom-multi-select/**
-- [ ] 896-3: Remove the × from the chip search dropdown and the search combobox — template, import, spec cases; Backspace and Escape cases replace the click case — src/app/shared/chip-search-dropdown/**, src/app/shared/search-combobox/**
-- [ ] 896-4: Reproduce the reload in a spec before changing routes — a route-table spec that lists which routes have which resolvers, and a shell spec that shows the overlay on first navigation — src/app/app.routes.spec.ts, src/app/appRoot/app.component.spec.ts
-- [ ] 896-5: Check every list page in the table for a loader and an error state — one line per page in Execution Notes: has `isLoading_`, shows `app-loader`, shows no empty state while loading, has a retry; a page that fails moves to «keeps blocking» or is fixed in 896-6 — plans/896-clear-button-reload-loader.plan.md
-- [ ] 896-6: Make the list routes non-blocking and let each page load its own data — remove the resolvers from the table, call `ensureLoaded` in the page, fill the loader slot, one spec per page — src/app/app.routes.ts and the page folders listed in the scope
-- [ ] 896-7: Keep the app overlay off the first navigation of a non-blocking route — the shell shows the overlay only for a blocking route, a data reload or the loading flag — src/app/appRoot/app.component.html, .ts, .spec.ts
-- [ ] 896-8: Add the card spec and the gotcha note — `e2e/ui/896-1.spec.ts`; one paragraph in gotchas — e2e/ui/896-1.spec.ts, docs/brain/gotchas.md
-- [ ] 896-9: Update the maps — `docs/brain/component-families.md` clear-button entry (page search boxes only), `docs/brain/inventory.md`, the two breadcrumbs — docs/brain/component-families.md, docs/brain/inventory.md, src/app/shared/breadcrumbs.md, src/app/pages/breadcrumbs.md
+- [x] 896-1: Make the × take no width while hidden — host `display: none` when not visible, fade only on show — src/app/shared/input-clear/input-clear.component.scss, .html, .ts, .spec.ts
+- [x] 896-2: Remove the × from the select and multi-select dropdowns — template, import, spec cases — src/app/shared/custom-select/**, src/app/shared/custom-multi-select/**
+- [x] 896-3: Remove the × from the chip search dropdown and the search combobox — template, import, spec cases; Backspace and Escape cases replace the click case — src/app/shared/chip-search-dropdown/**, src/app/shared/search-combobox/**
+- [x] 896-4: Reproduce the reload in a spec before changing routes — a route-table spec that lists which routes have which resolvers, and a shell spec that shows the overlay on first navigation — src/app/app.routes.spec.ts, src/app/appRoot/app.component.spec.ts
+- [x] 896-5: Check every list page in the table for a loader and an error state — one line per page in Execution Notes: has `isLoading_`, shows `app-loader`, shows no empty state while loading, has a retry; a page that fails moves to «keeps blocking» or is fixed in 896-6 — plans/896-clear-button-reload-loader.plan.md
+- [x] 896-6: Make the list routes non-blocking and let each page load its own data — remove the resolvers from the table, call `ensureLoaded` in the page, fill the loader slot, one spec per page — src/app/app.routes.ts and the page folders listed in the scope
+- [x] 896-7: Keep the app overlay off the first navigation of a non-blocking route — the shell shows the overlay only for a blocking route, a data reload or the loading flag — src/app/appRoot/app.component.html, .ts, .spec.ts
+- [x] 896-8: Add the card spec and the gotcha note — `e2e/ui/896-1.spec.ts`; one paragraph in gotchas — e2e/ui/896-1.spec.ts, docs/brain/gotchas.md
+- [x] 896-9: Update the maps — `docs/brain/component-families.md` clear-button entry (page search boxes only), `docs/brain/inventory.md`, the two breadcrumbs — docs/brain/component-families.md, docs/brain/inventory.md, src/app/shared/breadcrumbs.md, src/app/pages/breadcrumbs.md
 
 ## Technical Considerations
 - Dependencies: `ProductDataService`, `RecipeDataService`, `DishDataService` (`ensureLoaded()`), `LoadingService`, `KitchenStateService`.
@@ -221,3 +221,17 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`. Print one lin
 - decision: `menu-intelligence` and `menu-intelligence/:id` keep blocking (the event editor costs the menu from the catalog on first paint); the list of events is `events-calendar` and `menu-library`, which move to the page's own loader.
 - decision: if a list page fails the 896-5 check, the plan keeps that route blocking and says so, rather than rewriting the page — reverse: fix the page in this plan.
 - decision: the shell overlay stays for blocking routes and data reloads so those flows are unchanged.
+- 2026-12-12 (builder) 896-5 check, one line per page (has load state / shows app-loader / no empty state while loading / retry):
+  - clients, menu-library, equipment, frontdesk/knowledge, events-calendar, day-schedule, venues list: list-shell or `loadState_()` loader + retry already there; they only lacked the `ensureLoaded()` call, now added (venues list already had it). OK.
+  - recipe-book: loader in `.rb-wait` + retry; state now also waits for products (was recipes + dishes). OK.
+  - inventory/quality, reorder, waste: loader + retry; now also wait for products, recipes, dishes (a failed earlier catalog load is retried). OK.
+  - daily-prep: `loading_`/`loadFailed_` now include the catalog; retry also retries failed catalog loads. OK.
+  - menu-design list: had no loader; added `isLoading` → `app-loader` in the cards slot, `ensureLoaded()` in the constructor. OK.
+  - restaurant-menu: `isLoading_` now covers the catalog too (the cost watch stores cost snapshots, so it must not run before it); `loadFailed_` includes catalog failures. OK.
+  - restaurant-menu/sales, sales/import: read only menu dishes, no catalog → resolver dropped. OK.
+- decision: kept blocking (not changed): `inventory/par` and `inventory/variance` (their pages `par-levels/` and `stock-variance/` are outside the scope block: it names `par/**` and `variance/**`, folders that do not exist), `prep-sheets` (page is `pages/prep-day/`, scope names `prep-sheets/**`), `recipe-book/import` (the import matches ingredient rows against the catalog), `diagnosis/:id` (costs on first paint). Per «if a list page fails the 896-5 check the plan keeps that route blocking» — reverse: add the real folders to the scope and move these routes to `ownLoader`.
+- decision: routes changed carry `data: { ownLoader: true }`; the shell reads it from the open route on NavigationEnd and then keeps the overlay off for the global loading flag. A navigation itself (lazy chunk) and a data reload still show the overlay.
+- decision: `venues` parent resolver removed; `venues/add`, `view/:id`, `edit/:id` now carry `venuesLoaded` themselves so they behave as before.
+- app.routes.ts lines removed: `resolve: { venuesLoaded }` on `venues`; `equipmentLoaded` on `inventory/equipment`; `kitchenDataLoaded` on `inventory/quality`, `inventory/reorder`, `inventory/waste`, `recipe-book`, `daily-prep`; `clientsLoaded` on `clients`; `knowledgeLoaded` on `frontdesk/knowledge`; `menuEventsLoaded`+`kitchenDataLoaded`+`clientsLoaded` on `menu-library`; `menuEventsLoaded` on `events-calendar`, `day-schedule`; `designsLoaded` on `menu-design`; `kitchenLoaded` on `restaurant-menu`, `restaurant-menu/sales`, `restaurant-menu/sales/import`. Added `data: { ownLoader: true }` on each, and the now unused `inject` / `KnowledgeItemDataService` imports removed.
+- scope: `docs/brain/inventory.md` not edited (it holds no clear-button entry). The `[ui]` spec `e2e/ui/896-1.spec.ts` is written, not run.
+- A per-page «loader inside the list» spec exists for recipe-book, menu-design and daily-prep; the other changed pages are covered by their existing `loadState_` loader specs plus the route-table spec.

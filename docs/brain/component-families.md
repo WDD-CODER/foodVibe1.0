@@ -228,7 +228,8 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Status: stable — plan 455 built `app-form-field`; the equipment, supplier, venue and product forms are on it
 - Use: `src/app/shared/form-field/` · `app-form-field` (`label`, `forId`, `error`, `hint`, `layout`, `labelStyle`; the control is projected) on the
   CSS engines in `src/styles.scss`: `.c-input`, `.c-input-wrapper`, `.c-input-stack`, `.c-field-error`;
-  clear button: `src/app/shared/input-clear/` (`app-input-clear`).
+  clear button: `src/app/shared/input-clear/` (`app-input-clear`) — page search boxes only (plan 896: the shared dropdowns
+  `custom-select`, `custom-multi-select`, `chip-search-dropdown` and `search-combobox` have none; a hidden button takes no width).
 - When: any form input with a label.
 - Server refusals (plan 540): `serverFieldErrors(err, map)` from the server-refusal util (alias utils) fills `validationErrors_`; templates read the key from the map.
 - Known copies: none. Kept on purpose: `.product-field` in `product-form.component.scss` (collapsible blocks and purchase rows that hold a custom

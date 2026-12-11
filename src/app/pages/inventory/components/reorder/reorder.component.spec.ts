@@ -39,6 +39,18 @@ const supplier = (id: string, name: string, extra: Partial<Supplier> = {}): Supp
     ...extra
   }) as Supplier
 
+import { ProductDataService } from '@services/product-data.service'
+import { RecipeDataService } from '@services/recipe-data.service'
+import { DishDataService } from '@services/dish-data.service'
+
+/** Plan 896: the pages load the catalog themselves; here it has arrived. */
+const catalog = {
+  ensureLoaded: () => Promise.resolve(),
+  retryLoad: () => Promise.resolve(),
+  loadFailed_: signal(false),
+  loadState_: signal('ready')
+}
+
 describe('ReorderComponent', () => {
   let fixture: ComponentFixture<ReorderComponent>
   let loadOnHand: jasmine.Spy
@@ -74,6 +86,9 @@ describe('ReorderComponent', () => {
       imports: [ReorderComponent, LucideAngularModule.pick({ ...TEST_LUCIDE_ICONS, ListChecks })],
       providers: [
         provideRouter([]),
+        { provide: ProductDataService, useValue: catalog },
+        { provide: RecipeDataService, useValue: catalog },
+        { provide: DishDataService, useValue: catalog },
         {
           provide: KitchenStateService,
           useValue: {

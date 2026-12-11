@@ -64,7 +64,11 @@ describe('MenuLibraryListComponent stage filter', () => {
         provideRouter([]),
         {
           provide: MenuEventDataService,
-          useValue: { allMenuEvents_: store.asReadonly(), loadState_: signal('ready') }
+          useValue: {
+            allMenuEvents_: store.asReadonly(),
+            loadState_: signal('ready'),
+            ensureLoaded: () => Promise.resolve()
+          }
         },
         { provide: UserService, useValue: { isLoggedIn: () => true, user_: signal(null), isOwner_: () => false } },
         {

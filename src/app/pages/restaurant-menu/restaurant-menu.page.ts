@@ -21,6 +21,9 @@ import { TranslationService } from '@services/translation.service'
 import { ConfirmModalService } from '@services/confirm-modal.service'
 import { UserMsgService } from '@services/user-msg.service'
 import { KitchenStateService } from '@services/kitchen-state.service'
+import { ProductDataService } from '@services/product-data.service'
+import { RecipeDataService } from '@services/recipe-data.service'
+import { DishDataService } from '@services/dish-data.service'
 import { ReturnToService } from '@services/return-to.service'
 import { dishComponentsOf, type MenuDish } from '@models/menu-dish.model'
 import { normalizeHebrew } from 'src/app/core/utils/recipe-match.util'
@@ -93,6 +96,9 @@ export class RestaurantMenuPage {
   private readonly notifications = inject(NotificationsService)
   private readonly taxonomy = inject(TaxonomyStore)
   private readonly kitchen = inject(KitchenStateService)
+  private readonly productData_ = inject(ProductDataService)
+  private readonly recipeData_ = inject(RecipeDataService)
+  private readonly dishData_ = inject(DishDataService)
   private readonly returnTo = inject(ReturnToService)
 
   /** Plan 884: custom units and the business's VAT are read, so a cost is safe to compare and to store. */
@@ -112,7 +118,13 @@ export class RestaurantMenuPage {
   })
   protected readonly showRemoved_ = signal(false)
   protected readonly isLoading_ = signal(true)
-  protected readonly loadFailed_ = this.data.loadFailed_
+  protected readonly loadFailed_ = computed(
+    () =>
+      this.data.loadFailed_() ||
+      this.productData_.loadFailed_() ||
+      this.recipeData_.loadFailed_() ||
+      this.dishData_.loadFailed_()
+  )
   protected readonly isFormOpen_ = signal(false)
   protected readonly editing_ = signal<MenuDish | null>(null)
 
@@ -206,7 +218,7 @@ export class RestaurantMenuPage {
 
   /** Plan 884: stores the first cost of a dish that has none, and alerts once for each changed cost. */
   private watchCosts_(): void {
-    if (this.isStaff_() || this.isLoading_() || !this.costsReady_()) return
+    if (this.isStaff_() || this.isLoading_() || this.loadFailed_() || !this.costsReady_()) return
     const baseline: MenuDish[] = []
     const alerts: MenuCostAlert[] = []
     for (const dish of this.dishes_()) {
@@ -267,7 +279,10 @@ export class RestaurantMenuPage {
 
   protected async load(): Promise<void> {
     this.isLoading_.set(true)
-    await this.data.load()
+    // Plan 896: the page loads the catalog itself (its route no longer blocks); the cost watch waits for it, so no
+    // dish is costed (or its cost stored) from a catalog that has not arrived.
+    const catalog = [this.productData_, this.recipeData_, this.dishData_]
+    await Promise.all([this.data.load(), ...catalog.map((s) => (s.loadFailed_() ? s.retryLoad() : s.ensureLoaded()))])
     this.isLoading_.set(false)
   }
 

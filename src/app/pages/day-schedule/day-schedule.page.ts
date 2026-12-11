@@ -61,6 +61,10 @@ export class DaySchedulePage {
   protected readonly eventId_ = computed(() => this.query_().event || null)
   protected readonly loadState_ = this.data.loadState_
 
+  constructor() {
+    void this.data.ensureLoaded() // plan 896: the page loads its own data (the route no longer blocks)
+  }
+
   private readonly dayEvents_ = computed(() => this.data.allMenuEvents_().filter((e) => e.eventDate === this.date_()))
   protected readonly rows_ = computed<DayRow[]>(() => daySchedule(this.dayEvents_(), this.eventId_()))
   private readonly overlaps_ = computed(() => overlappingEventIds(this.dayEvents_()))

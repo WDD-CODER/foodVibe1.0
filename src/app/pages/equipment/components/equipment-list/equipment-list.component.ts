@@ -136,6 +136,7 @@ export class EquipmentListComponent implements OnInit, OnDestroy, PendingChanges
   })
 
   constructor() {
+    void this.equipmentData.ensureLoaded() // plan 896: the page loads its own data (the route no longer blocks)
     const panel = useResponsivePanelState('inventory')
     this.isPanelOpen_ = panel.isPanelOpen_
     this.togglePanelState_ = panel.togglePanel

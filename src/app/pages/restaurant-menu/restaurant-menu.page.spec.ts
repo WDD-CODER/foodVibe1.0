@@ -49,6 +49,18 @@ const dish = (_id: string, extra: Partial<MenuDish> = {}): MenuDish =>
     ...extra
   }) as MenuDish
 
+import { ProductDataService } from '@services/product-data.service'
+import { RecipeDataService } from '@services/recipe-data.service'
+import { DishDataService } from '@services/dish-data.service'
+
+/** Plan 896: the pages load the catalog themselves; here it has arrived. */
+const catalog = {
+  ensureLoaded: () => Promise.resolve(),
+  retryLoad: () => Promise.resolve(),
+  loadFailed_: signal(false),
+  loadState_: signal('ready')
+}
+
 describe('RestaurantMenuPage (plan 725)', () => {
   // The Karma frame is wider than a phone since plan 874 (≤599px); these cases check the phone layout.
   beforeEach(() => stubPhoneWidth())
@@ -140,6 +152,9 @@ describe('RestaurantMenuPage (plan 725)', () => {
       imports: [RestaurantMenuPage, LucideAngularModule.pick(TEST_LUCIDE_ICONS)],
       providers: [
         { provide: MenuDishDataService, useValue: data },
+        { provide: ProductDataService, useValue: catalog },
+        { provide: RecipeDataService, useValue: catalog },
+        { provide: DishDataService, useValue: catalog },
         { provide: MenuDishCostService, useValue: cost },
         { provide: PermissionService, useValue: { isStaff_: signal(!!opts.staff) } },
         { provide: MetadataRegistryService, useValue: { courses_: signal([{ key: 'starter' }, { key: 'main' }]) } },

@@ -36,7 +36,7 @@ Reusable standalone components, modals, and list/table primitives used across pa
 | `chat-thread/` | The read-only message thread the inbox and the simulator both draw: bubbles by side (`perspective`), template bodies from the dictionary, author tag, delivery state as icon + label, buttons on the last outbound message, day lines (plan 677), a typing bubble (`typing`, plan 735) | ChatThreadComponent |
 | `export-preview/` | Export preview panel | ExportPreviewComponent |
 | `export-toolbar-overlay/` | Export toolbar overlay | ExportToolbarOverlayComponent |
-| `input-clear/` | Clear (×) button shown inside a text input | InputClearComponent |
+| `input-clear/` | Clear (×) button for a page search box (not used in the shared dropdowns; hidden = no width) | InputClearComponent |
 | `global-specific-modal/` | Global vs specific choice | GlobalSpecificModalComponent |
 | `label-creation-modal/` | Label editor + `LabelCreationModalService` | LabelCreationModalComponent |
 | `list-selection/` | Row selection + `ListSelectionState` | ListRowCheckboxComponent, ListSelectionState |

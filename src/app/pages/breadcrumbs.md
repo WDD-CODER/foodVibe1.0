@@ -1,6 +1,6 @@
 # src/app/pages — breadcrumbs
 
-One folder per lazy-loaded route segment (loaded from `app.routes.ts`). Each page owns its layout and keeps list / form / detail views under its own `components/`.
+One folder per lazy-loaded route segment (loaded from `app.routes.ts`). A list page does not block its route (plan 896): it calls `ensureLoaded()` itself, shows its own loader, and its route carries `data: { ownLoader: true }`; edit pages keep their resolvers. Each page owns its layout and keeps list / form / detail views under its own `components/`.
 
 | Entry | Purpose |
 | --- | --- |

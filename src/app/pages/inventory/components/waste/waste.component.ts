@@ -40,6 +40,9 @@ import { WasteExportService } from '@services/waste-export.service'
 import { StockCountService } from '../../services/stock-count.service'
 import { ConfirmModalService } from '@services/confirm-modal.service'
 import { KitchenStateService } from '@services/kitchen-state.service'
+import { ProductDataService } from '@services/product-data.service'
+import { RecipeDataService } from '@services/recipe-data.service'
+import { DishDataService } from '@services/dish-data.service'
 import { LoggingService } from '@services/logging.service'
 import { PermissionService } from '@services/permission.service'
 import { StationRegistryService } from '@services/station-registry.service'
@@ -105,6 +108,9 @@ function isDish(recipe: Recipe): boolean {
 export class WasteComponent implements OnInit {
   private readonly waste_ = inject(WasteService)
   private readonly kitchen_ = inject(KitchenStateService)
+  private readonly productData_ = inject(ProductDataService)
+  private readonly recipeData_ = inject(RecipeDataService)
+  private readonly dishData_ = inject(DishDataService)
   private readonly stationRegistry_ = inject(StationRegistryService)
   private readonly export_ = inject(WasteExportService)
   private readonly stock_ = inject(StockCountService)
@@ -221,12 +227,20 @@ export class WasteComponent implements OnInit {
     this.loadState_.set('loading')
     try {
       const { from, to } = periodBounds('month', Date.now())
-      this.entries_.set(await this.waste_.load(from, to))
+      const [entries] = await Promise.all([this.waste_.load(from, to), this.loadCatalog_()])
+      this.entries_.set(entries)
       this.loadState_.set('ready')
     } catch (err) {
       this.logging_.error({ event: 'waste.load_error', message: 'Failed to load waste', context: { err } })
       this.loadState_.set('failed')
     }
+  }
+
+  /** Plan 896: the page loads the catalog itself (its route no longer blocks); a failed earlier load is tried again. */
+  private async loadCatalog_(): Promise<void> {
+    const services = [this.productData_, this.recipeData_, this.dishData_]
+    await Promise.all(services.map((s) => (s.loadFailed_() ? s.retryLoad() : s.ensureLoaded())))
+    if (services.some((s) => s.loadFailed_())) throw new Error('catalog load failed')
   }
 
   protected pickKind(kind: WasteKind): void {

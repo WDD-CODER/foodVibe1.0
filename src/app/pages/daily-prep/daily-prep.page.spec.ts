@@ -57,6 +57,18 @@ function makeSheet(): DailyPrepSheet {
   }
 }
 
+import { ProductDataService } from '@services/product-data.service'
+import { RecipeDataService } from '@services/recipe-data.service'
+import { DishDataService } from '@services/dish-data.service'
+
+/** Plan 896: the pages load the catalog themselves; here it has arrived. */
+const catalog = {
+  ensureLoaded: () => Promise.resolve(),
+  retryLoad: () => Promise.resolve(),
+  loadFailed_: signal(false),
+  loadState_: signal('ready')
+}
+
 describe('DailyPrepPage', () => {
   let harness: RouterTestingHarness
   let sheet: ReturnType<typeof signal<DailyPrepSheet | null>>
@@ -121,6 +133,9 @@ describe('DailyPrepPage', () => {
       providers: [
         provideRouter([{ path: 'daily-prep', component: DailyPrepPage }]),
         { provide: DailyPrepService, useValue: service },
+        { provide: ProductDataService, useValue: catalog },
+        { provide: RecipeDataService, useValue: catalog },
+        { provide: DishDataService, useValue: catalog },
         { provide: KitchenStateService, useValue: { recipes_: signal([{ _id: 'r1' }, { _id: 'r2' }]) } },
         { provide: PermissionService, useValue: { can: () => canDelete } },
         { provide: ConfirmModalService, useValue: confirm },
@@ -128,6 +143,18 @@ describe('DailyPrepPage', () => {
         { provide: UserMsgService, useValue: userMsg }
       ]
     })
+  })
+
+  it('shows its own loader, and no empty state, while the catalog has not arrived (plan 896)', async () => {
+    catalog.loadState_.set('loading')
+    try {
+      await open()
+      const root = harness.fixture.nativeElement as HTMLElement
+      expect(root.querySelector('app-loader')).not.toBeNull()
+      expect(root.querySelector('app-empty-state')).toBeNull()
+    } finally {
+      catalog.loadState_.set('ready')
+    }
   })
 
   it('day chips: reads today by default, «מחר» puts the date in the address and reads it', async () => {
