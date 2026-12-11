@@ -372,20 +372,15 @@
 
 // Plan 888: the suppliers box and the barcode box are one height; more chip lines grow the suppliers box only.
 .unit-extra-grid {
+  // The multi-select reads these (its own modifier); every other use keeps its default look.
+  --multi-select-min-block-size: 2.75rem;
+  --multi-select-padding-block: 0;
+  --multi-select-inner-padding-block: var(--space-1);
+
   align-items: start;
 
   .unit-barcode {
     block-size: 2.75rem;
-  }
-
-  // The shared multi-select's trigger and its chip line, by element: its class names stay its own.
-  ::ng-deep app-custom-multi-select fieldset > button {
-    min-block-size: 2.75rem;
-    padding-block: 0;
-
-    > span {
-      padding-block: var(--space-1);
-    }
   }
 }
 
