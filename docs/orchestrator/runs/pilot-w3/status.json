@@ -3008,6 +3008,107 @@
       ],
       "checkedHead": "6b6126ccbe4130bcda594809ef8c020baccc3443"
     },
+    "874": {
+      "nnn": "874",
+      "title": "Five screen breakpoints so every phone, tablet and large screen fits",
+      "branch": "feat/874-five-screen-breakpoints",
+      "state": "building",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-08T13:53:05.640Z"
+        }
+      },
+      "humanItems": [
+        "On a real phone (or 375×667 and 412×915 in the browser), the main pages look made for a phone: nothing cut, nothing overlapping, buttons easy to tap.",
+        "At 768 and 1024 the containers no longer look huge; at 1440+ content stays in a comfortable width and does not stretch across the screen."
+      ],
+      "history": [
+        {
+          "at": "2026-12-08T12:57:31.409Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-08T12:57:31.665Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-08T13:48:46.251Z",
+          "state": "parked",
+          "round": 0
+        },
+        {
+          "at": "2026-12-08T13:50:37.924Z",
+          "state": "asking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-08T13:53:05.474Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-08T13:53:05.642Z",
+          "state": "building",
+          "round": 0
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "874",
+          "title": "Five screen breakpoints so every phone, tablet and large screen fits",
+          "branch": "feat/874-five-screen-breakpoints",
+          "state": "asking",
+          "round": 0,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-08T12:57:31.662Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 24.6,
+          "reason": "asking 874-1: replan needed: `git grep -n \"break-phone-narrow-max\" -- src` still prints src/app/core/breadcrumbs.md:34, which is outside the scope; `node --test scripts/test/style-703.test.mjs` and `style-720.test.mjs` (CI runs them through test:scripts) each fail one test because their pinned copy of src/styles.scss has the ol",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 3074.2,
+              "tokens": {
+                "input": 2950075,
+                "output": 10820
+              },
+              "exit": 0
+            }
+          ],
+          "park": {
+            "at": "2026-12-08T13:50:24.221Z",
+            "reason": "replan needed: `git grep -n \"break-phone-narrow-max\" -- src` still prints src/app/core/breadcrumbs.md:34, which is outside the scope; `node --test scripts/test/style-703.test.mjs` and `style-720.test.mjs` (CI runs them through test:scripts) each fail one test because their pinned copy of src/styles.scss has the ol"
+          },
+          "parkBranch": "park/pilot-w3-874"
+        }
+      ],
+      "escalations": [
+        {
+          "step": "resumed after: asking 874-1: replan needed: `git grep -n \"break-phone-narrow-max\" -- src` still prints src/app/core/breadcrumbs.md:34, which is outside the scope; `n",
+          "check": "(not given)"
+        }
+      ],
+      "replan": "no — (not given)",
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 24.5
+    },
     "875": {
       "nnn": "875",
       "title": "A reset must choose a new password; the quote link opens the quote on a local slot",
@@ -3672,6 +3773,1329 @@
         "round 1: Done-when item left undone: [auto] `pnpm exec ng test --include src/app/core/components/notification-bell/notification-bell.component.spec.ts --watch=false` passes, with a case: a `menu_cost_changed` alert shows the dish name wi"
       ],
       "checkedHead": "018227eb7b4d643d21ba41423c8b9296f34f2450"
+    },
+    "886": {
+      "nnn": "886",
+      "title": "Accounts: staff choose their own password after the terms, sign-out-all tooltip, scan limit shown, live updates reconnect",
+      "branch": "feat/886-accounts-own-password-live",
+      "state": "merged",
+      "round": 1,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-10T10:25:12.321Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-10T11:12:11.842Z"
+        }
+      },
+      "humanItems": [
+        "Owner adds a staff member with a password and the staff signs in in a second browser · accept the terms · the «בחירת סיסמה אישית» popup comes first, before anything else; type a new password twice and save; sign out and in with the new password works, the owner's old one no longer does; the owner resets the staff password and the popup shows again at the next sign-in.",
+        "Desktop header · hover the small sign-out icon next to your name · a tooltip says it signs you out of every device; on a phone the profile menu shows the text item with no tooltip.",
+        "Platform dashboard, a business, scans box · leave it empty, then type 3 · the line under the box says «ללא הגבלה» when empty and the limit with what is left when a number is typed.",
+        "Two browsers, staff in the second · the owner adds a product and renames one · the staff list updates by itself within a few seconds, with no reload; also after the staff reloads the page."
+      ],
+      "history": [
+        {
+          "at": "2026-12-09T21:56:24.631Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-09T21:56:25.051Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-09T22:21:39.153Z",
+          "state": "parked",
+          "round": 0
+        },
+        {
+          "at": "2026-12-09T22:23:02.911Z",
+          "state": "asking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-10T05:23:54.339Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-10T05:23:54.651Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-10T05:47:11.272Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-10T05:47:12.581Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-10T06:09:22.395Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-10T06:09:22.697Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-10T06:09:23.091Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-10T06:53:47.225Z",
+          "state": "parked",
+          "round": 1
+        },
+        {
+          "at": "2026-12-10T06:56:19.376Z",
+          "state": "asking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-10T10:25:11.967Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-10T10:25:12.324Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-10T10:59:45.719Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-10T10:59:48.319Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-10T11:11:55.853Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-10T11:12:11.846Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-10T11:13:05.055Z",
+          "state": "merging",
+          "round": 1
+        },
+        {
+          "at": "2026-12-10T11:14:55.600Z",
+          "state": "merged",
+          "round": 1
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "886",
+          "title": "Accounts: staff choose their own password after the terms, sign-out-all tooltip, scan limit shown, live updates reconnect",
+          "branch": "feat/886-accounts-own-password-live",
+          "state": "asking",
+          "round": 0,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-09T21:56:25.048Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 8.8,
+          "reason": "asking 886-1: replan needed: `pnpm --dir server exec vitest run auth-change-own-password business-team team-invites password-reset auth-messages auth-terms` exits 1 (81 pass, 1 fail): test/auth-messages.test.js requires every error code in server/routes/auth.js to be listed in shared/auth-error-codes.json, which is outside the ",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 1513.1,
+              "tokens": {
+                "input": 7288662,
+                "output": 60008
+              },
+              "exit": 0
+            }
+          ],
+          "park": {
+            "at": "2026-12-09T22:22:45.753Z",
+            "reason": "replan needed: `pnpm --dir server exec vitest run auth-change-own-password business-team team-invites password-reset auth-messages auth-terms` exits 1 (81 pass, 1 fail): test/auth-messages.test.js requires every error code in server/routes/auth.js to be listed in shared/auth-error-codes.json, which is outside the"
+          },
+          "parkBranch": "park/pilot-w3-886"
+        },
+        {
+          "nnn": "886",
+          "title": "Accounts: staff choose their own password after the terms, sign-out-all tooltip, scan limit shown, live updates reconnect",
+          "branch": "feat/886-accounts-own-password-live",
+          "state": "asking",
+          "round": 1,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-10T05:23:54.649Z"
+            },
+            "builder fix": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-10T06:09:23.089Z"
+            }
+          },
+          "escalations": [
+            {
+              "step": "resumed after: asking 886-1: replan needed: `pnpm --dir server exec vitest run auth-change-own-password business-team team-invites password-reset auth-messages auth-",
+              "check": "(not given)"
+            }
+          ],
+          "replan": "no — (not given)",
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 7,
+          "sha": "4e079b0134132d6112f871e1b242d4fd590b4daf",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 1390.9,
+              "tokens": {
+                "input": 1413696,
+                "output": 13322
+              },
+              "exit": 0
+            },
+            {
+              "stage": "builder fix",
+              "model": "sonnet",
+              "seconds": 2662.1,
+              "tokens": {
+                "input": 1548689,
+                "output": 17609
+              },
+              "exit": 0
+            }
+          ],
+          "uiCards": [
+            {
+              "card": "`e2e/ui/886-1.spec.ts` (sign in with `signInQa`): a staff account created by the owner with the flag on signs in, accepts the terms, sees the «בחירת סיסמה אישית",
+              "status": "unchecked",
+              "via": "none",
+              "page": "",
+              "screenshots": [],
+              "round": 0
+            }
+          ],
+          "roundCauses": [
+            "round 1: gate: pnpm run test:ci"
+          ],
+          "reason": "asking 886-2: replan needed: ESCALATE: scope — `pnpm run test:ci` fails on 21 tests: 20 are in 7 spec files outside this plan's scope and fail the same way without plan 886's frontend changes, and 1 (bookingIcs) passes when its folder runs alone.",
+          "park": {
+            "at": "2026-12-10T06:55:56.475Z",
+            "reason": "replan needed: ESCALATE: scope — `pnpm run test:ci` fails on 21 tests: 20 are in 7 spec files outside this plan's scope and fail the same way without plan 886's frontend changes, and 1 (bookingIcs) passes when its folder runs alone."
+          },
+          "parkBranch": "park/pilot-w3-886"
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 8.8,
+      "sha": "28e51e21c522c9bf5a133a57ed1e6d09fa636c1b",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 2065.4,
+          "tokens": {
+            "input": 995918,
+            "output": 14162
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 50.7,
+          "tokens": {
+            "input": 416542,
+            "output": 5059
+          },
+          "exit": 0
+        }
+      ],
+      "uiCards": [
+        {
+          "card": "`e2e/ui/886-1.spec.ts` (sign in with `signInQa`): a staff account created by the owner with the flag on signs in, accepts the terms, sees the «בחירת סיסמה אישית",
+          "status": "unchecked",
+          "via": "none",
+          "page": "",
+          "screenshots": [],
+          "round": 1
+        }
+      ],
+      "checkedHead": "9330666a592b258e37433220d0b4bc0771981b85"
+    },
+    "888": {
+      "nnn": "888",
+      "title": "Product form purchase units: equal heights, a calmer price question, a tidier price box, and field errors that do not push",
+      "branch": "feat/888-product-form-purchase-units",
+      "state": "parked",
+      "round": 2,
+      "tier": "judgment",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-11T08:55:14.967Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-11T10:25:37.431Z"
+        },
+        "builder fix": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-11T09:14:33.467Z"
+        },
+        "judgment builder": {
+          "model": "opus",
+          "tier": "judgment",
+          "at": "2026-12-11T09:39:35.481Z"
+        }
+      },
+      "humanItems": [
+        "A product form, a purchase unit with «ספקים וברקוד» open · look at the suppliers box next to the barcode box · both have the same height.",
+        "A product form, a purchase unit with «מחיר מיוחד» ticked · type a different price, press Tab to the next field in the same box, then click outside the box · no question appears on the Tab; one appears when you click outside the box; then type a price again and press the product's save button · it saves with no question.",
+        "The same price row · look at it · no vertical line on its edge, and the ₪ sign sits inside the price box in front of the number.",
+        "The recipe builder, a product with one supplier price · open its price cell · no «ממוצע»; a product with two supplier prices still shows «ממוצע».",
+        "Any form with a field error (product form with an empty name and a save, a purchase unit with a bad barcode, the auth window with a short password) · trigger the error · the message shows under its field and nothing else on the page moves."
+      ],
+      "history": [
+        {
+          "at": "2026-12-09T22:23:04.745Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-10T10:19:29.871Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-10T11:20:56.980Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-10T11:20:57.532Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-10T11:56:14.999Z",
+          "state": "parked",
+          "round": 0
+        },
+        {
+          "at": "2026-12-10T11:58:17.841Z",
+          "state": "asking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T08:55:14.824Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T08:55:14.969Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T09:06:32.994Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T09:06:33.286Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T09:12:59.797Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T09:13:11.109Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T09:14:33.150Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T09:14:33.289Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-11T09:14:33.468Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-11T09:29:02.030Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-11T09:29:02.522Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-11T09:37:29.583Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-11T09:37:59.681Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-11T09:39:24.378Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-11T09:39:35.200Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-11T09:39:35.483Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-11T10:17:50.943Z",
+          "state": "gate",
+          "round": 2
+        },
+        {
+          "at": "2026-12-11T10:17:51.248Z",
+          "state": "gate",
+          "round": 2
+        },
+        {
+          "at": "2026-12-11T10:25:23.427Z",
+          "state": "checking",
+          "round": 2
+        },
+        {
+          "at": "2026-12-11T10:25:37.433Z",
+          "state": "checking",
+          "round": 2
+        },
+        {
+          "at": "2026-12-11T10:26:34.393Z",
+          "state": "checking",
+          "round": 2
+        },
+        {
+          "at": "2026-12-11T10:26:34.678Z",
+          "state": "parked",
+          "round": 2
+        },
+        {
+          "at": "2026-12-11T10:29:21.153Z",
+          "state": "asking",
+          "round": 2
+        },
+        {
+          "at": "2026-12-11T10:29:22.050Z",
+          "state": "parked",
+          "round": 2
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "888",
+          "round": 0,
+          "models": {},
+          "state": "queued",
+          "reason": "waits on the answer to ask 886-2",
+          "freeDiskGb": 10.1
+        },
+        {
+          "nnn": "888",
+          "title": "Product form purchase units: equal heights, a calmer price question, a tidier price box, and field errors that do not push",
+          "branch": "feat/888-product-form-purchase-units",
+          "state": "asking",
+          "round": 0,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-10T11:20:57.530Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 10.5,
+          "reason": "asking 888-1: ESCALATE scope: ESCALATE: scope. `node scripts/kit-checks.mjs --base origin/orch/pilot-w3 --plan plans/888-product-form-purchase-units-polish.plan.md` exits 1 with reuse-registry-missing-piece: the plan's rung 3 PriceBasis row needs a line under ### supplier-picker in docs/brain/component-families.md, which the sco",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 2117,
+              "tokens": {
+                "input": 9342949,
+                "output": 64504
+              },
+              "exit": 0
+            }
+          ],
+          "park": {
+            "at": "2026-12-10T11:57:47.350Z",
+            "reason": "ESCALATE scope: ESCALATE: scope. `node scripts/kit-checks.mjs --base origin/orch/pilot-w3 --plan plans/888-product-form-purchase-units-polish.plan.md` exits 1 with reuse-registry-missing-piece: the plan's rung 3 PriceBasis row needs a line under ### supplier-picker in docs/brain/component-families.md, which the sco"
+          },
+          "parkBranch": "park/pilot-w3-888"
+        }
+      ],
+      "escalations": [
+        {
+          "step": "resumed after: asking 888-1: ESCALATE scope: ESCALATE: scope. `node scripts/kit-checks.mjs --base origin/orch/pilot-w3 --plan plans/888-product-form-purchase-units-p",
+          "check": "(not given)"
+        },
+        {
+          "step": "round 2",
+          "check": "review"
+        }
+      ],
+      "replan": "no — the builder gave no planChange",
+      "tiers": [
+        "build",
+        "judgment"
+      ],
+      "freeDiskGb": 23.5,
+      "sha": "de192212668043d7cfebe96ba1b8229c4a60b1aa",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 675.4,
+          "tokens": {
+            "input": 409182,
+            "output": 7639
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 80.1,
+          "tokens": {
+            "input": 860371,
+            "output": 9131
+          },
+          "exit": 0
+        },
+        {
+          "stage": "builder fix",
+          "model": "sonnet",
+          "seconds": 865.3,
+          "tokens": {
+            "input": 853121,
+            "output": 14249
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 80.5,
+          "tokens": {
+            "input": 622764,
+            "output": 8775
+          },
+          "exit": 0
+        },
+        {
+          "stage": "judgment builder",
+          "model": "opus",
+          "seconds": 2292.8,
+          "tokens": {
+            "input": 16739509,
+            "output": 105186
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 55.1,
+          "tokens": {
+            "input": 488167,
+            "output": 6273
+          },
+          "exit": 0
+        }
+      ],
+      "uiCards": [
+        {
+          "card": "`e2e/ui/888-1.spec.ts` (sign in with `signInQa`): open a product with a purchase unit, open «ספקים וברקוד», and assert the suppliers box and the barcode box hav",
+          "status": "unchecked",
+          "via": "none",
+          "page": "",
+          "screenshots": [],
+          "round": 2
+        }
+      ],
+      "roundCauses": [
+        "round 1: review STOP: major src/styles.scss:3643 wrong result: a field error in a hinted app-form-field is drawn over the field's label",
+        "round 2: review STOP: major src/styles.scss:3665 P0: field errors in flex or grid parents with content after them still push the form",
+        "round 3: review STOP: major src/app/pages/inventory/components/product-form/product-form.component.ts:886 wrong result: a typed special price is overwritten when the quantity is edited before leaving the box"
+      ],
+      "resetToBase": "a3685867a28b5df57a625a156fad0ed6a862ea30",
+      "resetFrom": "e61c84ab86740cee265150ab53edb88cf5631fac",
+      "reason": "review STOP: major src/app/pages/inventory/components/product-form/product-form.component.ts:886 wrong result: a typed special price is overwritten when the quantity is edited before leaving the box (fix rounds used: 2 of 2) — needs the Human — ask 888-2 answered: park (by the advisor)",
+      "park": {
+        "at": "2026-12-11T10:29:11.178Z",
+        "reason": "review STOP: major src/app/pages/inventory/components/product-form/product-form.component.ts:886 wrong result: a typed special price is overwritten when the quantity is edited before leaving the box (fix rounds used: 2 of 2) — needs the Human"
+      },
+      "parkBranch": "park/pilot-w3-888"
+    },
+    "889": {
+      "nnn": "889",
+      "title": "Recipe builder: pick the supplier of an ingredient, and its unit follows",
+      "branch": "feat/889-recipe-ingredient-supplier-unit",
+      "state": "skipped",
+      "round": 1,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-10T12:01:18.832Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-10T13:18:23.460Z"
+        },
+        "builder fix": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-10T13:19:48.788Z"
+        }
+      },
+      "humanItems": [
+        "Recipe builder, a recipe with a product sold by two suppliers in different units · on its line press the truck button · each supplier row shows its price and, where it has one, its own unit; pick the supplier that sells in a sack · the unit changes to the sack, the amount is converted so the quantity of food is the same, a notice says so with an undo, and the cost is that supplier's.",
+        "The same line · pick «אוטומטי» (average) · the unit stays, the cost is the average of the suppliers and «ממוצע» shows; pick the other supplier · its price and its unit.",
+        "A product with one supplier only · its recipe line shows no supplier picker and no «ממוצע»."
+      ],
+      "history": [
+        {
+          "at": "2026-12-09T22:23:05.199Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-10T10:19:30.704Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-10T12:01:18.549Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-10T12:01:18.834Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-10T13:07:03.256Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-10T13:18:06.313Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-10T13:18:23.462Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-10T13:19:46.276Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-10T13:19:47.389Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-10T13:19:48.791Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-10T13:21:03.792Z",
+          "state": "parked",
+          "round": 1
+        },
+        {
+          "at": "2026-12-10T13:23:59.982Z",
+          "state": "asking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-11T08:53:11.668Z",
+          "state": "queued",
+          "round": 1
+        },
+        {
+          "at": "2026-12-11T10:29:22.408Z",
+          "state": "skipped",
+          "round": 1
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "889",
+          "round": 0,
+          "models": {},
+          "state": "queued",
+          "reason": "waits on the answer to ask 886-2",
+          "freeDiskGb": 10.1
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 23.5,
+      "sha": "5477e5f72033b3bf8771a53f1708a9a178771140",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 3941.1,
+          "tokens": {
+            "input": 1753090,
+            "output": 7701
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 78.6,
+          "tokens": {
+            "input": 332432,
+            "output": 6181
+          },
+          "exit": 0
+        },
+        {
+          "stage": "builder fix",
+          "model": "sonnet",
+          "seconds": 73.7,
+          "tokens": {
+            "input": 366836,
+            "output": 5106
+          },
+          "exit": 0
+        }
+      ],
+      "roundCauses": [
+        "round 1: review STOP: major src/app/pages/recipe-builder/components/recipe-ingredients-table/recipe-ingredients-table.component.ts:865 P0: the shared-unit supplier hint is not on the unit select's option"
+      ],
+      "reason": "shares files with parked 888",
+      "park": {
+        "at": "2026-12-10T13:23:34.790Z",
+        "reason": "ESCALATE scope: ESCALATE: scope src/app/shared/custom-select/custom-select.component.ts, .html and .spec.ts are needed, because options are only { value, label } and the option buttons have no tooltip."
+      },
+      "parkBranch": "park/pilot-w3-889"
+    },
+    "890": {
+      "nnn": "890",
+      "title": "Invoice and menu imports: say when the file is not kept, explain every flag, unknown supplier in the field, fix the draft save",
+      "branch": "feat/890-import-file-warning-flag",
+      "state": "skipped",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-10T13:26:38.634Z"
+        }
+      },
+      "humanItems": [
+        "the invoice import with a photo while the file store keys are off · read an invoice photo · a warning «הקובץ המקור לא נשמר» shows once and the review still opens.",
+        "the invoice import with a photo of an invoice from a supplier you do not have · read it · the printed supplier name sits in the supplier field with a tag «ספק לא קיים»; press the tag, the add-supplier popup opens with that name, save it, and the field now holds that supplier; typing another new name in the field also offers to add it.",
+        "the price import review · hover each chip in the flags column (new, update, rise, duplicate, unknown unit, «לבדיקה») · each shows a short reason for that row.",
+        "the menu photo import · read a photo and open the matches of a dish · no match under 60% is offered.",
+        "the menu photo import · open a read dish in the builder with equipment the book does not have, press save · the message names what is missing (or the dish saves), never a bare «יש למלא שדות חובה»."
+      ],
+      "history": [
+        {
+          "at": "2026-12-09T22:23:05.750Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-10T10:19:31.190Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-10T13:26:38.209Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-10T13:26:38.636Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-10T14:41:22.735Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-10T14:41:25.379Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T08:53:11.813Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T10:29:22.571Z",
+          "state": "skipped",
+          "round": 0
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "890",
+          "round": 0,
+          "models": {},
+          "state": "queued",
+          "reason": "waits on the answer to ask 886-2",
+          "freeDiskGb": 10.1
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 23.5,
+      "sha": "33aec0339c1aba97db1afe6155aff52634bc072e",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 4463.9,
+          "tokens": {
+            "input": 21376917,
+            "output": 89289
+          },
+          "exit": 0
+        }
+      ],
+      "uiCards": [
+        {
+          "card": "`e2e/ui/890-1.spec.ts` on a seeded slot (demo data): open `/inventory/import`, paste a price list with one line whose unit is unreadable, hover the «לבדיקה» chi",
+          "status": "unchecked",
+          "via": "none",
+          "page": "",
+          "screenshots": [],
+          "round": 0
+        }
+      ],
+      "reason": "shares files with parked 888"
+    },
+    "891": {
+      "nnn": "891",
+      "title": "Upload several invoices at once and review them on one screen",
+      "branch": "feat/891-several-invoices-one-review",
+      "state": "fixing",
+      "round": 2,
+      "tier": "judgment",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-10T06:59:37.722Z"
+        },
+        "judgment builder": {
+          "model": "opus",
+          "tier": "judgment",
+          "at": "2026-12-10T07:32:29.695Z"
+        }
+      },
+      "humanItems": [
+        "the price import · choose two invoice photos together · each is read on its own, a section appears for each with its own supplier, date, number and lines; nothing from one shows in the other.",
+        "the price import · choose three files where one is not an invoice (a photo of a plate) · two sections are ready and the third says it could not be read, with a retry; the two good ones still save.",
+        "the price import with several invoices · save one section, then press «שמירת הכל» · the saved one stays marked saved and the rest save in order; each appears in the invoices list.",
+        "the price import · choose one invoice photo · it opens the same single review as before."
+      ],
+      "history": [
+        {
+          "at": "2026-12-09T22:25:21.669Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-09T22:25:21.925Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-09T23:02:50.115Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-09T23:02:50.740Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-09T23:38:28.238Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-09T23:38:28.418Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-09T23:38:28.598Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-09T23:53:54.104Z",
+          "state": "parked",
+          "round": 1
+        },
+        {
+          "at": "2026-12-09T23:55:48.516Z",
+          "state": "asking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-09T23:58:13.559Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-09T23:58:13.779Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-10T00:20:34.267Z",
+          "state": "parked",
+          "round": 1
+        },
+        {
+          "at": "2026-12-10T00:22:28.292Z",
+          "state": "asking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-10T06:59:37.215Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-10T06:59:37.727Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-10T07:13:33.469Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-10T07:32:12.851Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-10T07:32:28.913Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-10T07:32:29.702Z",
+          "state": "fixing",
+          "round": 2
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "891",
+          "title": "Upload several invoices at once and review them on one screen",
+          "branch": "feat/891-several-invoices-one-review",
+          "state": "asking",
+          "round": 1,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-09T22:25:21.923Z"
+            },
+            "builder fix": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-09T23:38:28.597Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 8,
+          "sha": "495e43160ea6938d5297ac2e61674fd95670770e",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 2242.9,
+              "tokens": {
+                "input": 12175510,
+                "output": 109987
+              },
+              "exit": 0
+            },
+            {
+              "stage": "builder fix",
+              "model": "sonnet",
+              "seconds": 924.8,
+              "tokens": {
+                "input": 1889932,
+                "output": 17703
+              },
+              "exit": 0
+            }
+          ],
+          "uiCards": [
+            {
+              "card": "`e2e/ui/891-1.spec.ts` on a seeded slot (demo data): open `/inventory/import`, choose two small image files together with the read route answered by a Playwrigh",
+              "status": "unchecked",
+              "via": "none",
+              "page": "",
+              "screenshots": [],
+              "round": 0
+            }
+          ],
+          "roundCauses": [
+            "round 1: gate: pnpm run test:ci"
+          ],
+          "reason": "asking 891-1: ESCALATE scope: `pnpm run test:ci` failed with 21 of 5104; the 14 identified failures are in restaurant-menu.page.spec.ts (10) and inventory-product-list.component.spec.ts (4), which plan 891 neither changes nor may edit.",
+          "park": {
+            "at": "2026-12-09T23:55:31.088Z",
+            "reason": "ESCALATE scope: `pnpm run test:ci` failed with 21 of 5104; the 14 identified failures are in restaurant-menu.page.spec.ts (10) and inventory-product-list.component.spec.ts (4), which plan 891 neither changes nor may edit."
+          },
+          "parkBranch": "park/pilot-w3-891"
+        },
+        {
+          "nnn": "891",
+          "title": "Upload several invoices at once and review them on one screen",
+          "branch": "feat/891-several-invoices-one-review",
+          "state": "asking",
+          "round": 1,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-09T23:58:13.777Z"
+            }
+          },
+          "escalations": [
+            {
+              "step": "resumed after: asking 891-1: ESCALATE scope: `pnpm run test:ci` failed with 21 of 5104; the 14 identified failures are in restaurant-menu.page.spec.ts (10) and inven",
+              "check": "(not given)"
+            }
+          ],
+          "replan": "no — (not given)",
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 7,
+          "reason": "asking 891-2: replan needed: ESCALATE: scope — `pnpm exec ng test` on the specs exits 1 with 5 failures outside this plan's scope (business-settings-tab 1, counter 2, month-figures 1, voice-note 1), so the `pnpm run test:ci` gate cannot pass without editing those four spec files.",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 1340.1,
+              "tokens": {
+                "input": 2442852,
+                "output": 21940
+              },
+              "exit": 0
+            }
+          ],
+          "park": {
+            "at": "2026-12-10T00:22:10.808Z",
+            "reason": "replan needed: ESCALATE: scope — `pnpm exec ng test` on the specs exits 1 with 5 failures outside this plan's scope (business-settings-tab 1, counter 2, month-figures 1, voice-note 1), so the `pnpm run test:ci` gate cannot pass without editing those four spec files."
+          },
+          "parkBranch": "park/pilot-w3-891"
+        }
+      ],
+      "tiers": [
+        "build",
+        "judgment"
+      ],
+      "freeDiskGb": 5.3,
+      "sha": "a25b94494816702c88a2ce65a4150719c8079e15",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 824,
+          "tokens": {
+            "input": 1308118,
+            "output": 16232
+          },
+          "exit": 0
+        }
+      ],
+      "roundCauses": [
+        "round 2: gate: pnpm run test:ci"
+      ],
+      "escalations": [
+        {
+          "step": "round 2",
+          "check": "pnpm run test:ci"
+        }
+      ],
+      "replan": "no — the builder gave no planChange",
+      "resetToBase": "515c8e09084aa03356fcd78606963236043484d6",
+      "resetFrom": "a25b94494816702c88a2ce65a4150719c8079e15"
+    },
+    "892": {
+      "nnn": "892",
+      "round": 0,
+      "models": {},
+      "state": "skipped",
+      "reason": "shares files with parked 888",
+      "freeDiskGb": 23.5,
+      "history": [
+        {
+          "at": "2026-12-09T22:23:06.166Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-10T10:19:31.943Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T08:53:12.012Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T10:29:22.741Z",
+          "state": "skipped",
+          "round": 0
+        }
+      ]
+    },
+    "893": {
+      "nnn": "893",
+      "round": 0,
+      "models": {},
+      "state": "skipped",
+      "reason": "shares files with parked 888",
+      "freeDiskGb": 23.5,
+      "history": [
+        {
+          "at": "2026-12-09T22:23:06.664Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-10T10:19:32.410Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T08:53:12.160Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T10:29:22.882Z",
+          "state": "skipped",
+          "round": 0
+        }
+      ]
+    },
+    "894": {
+      "nnn": "894",
+      "round": 0,
+      "models": {},
+      "state": "skipped",
+      "reason": "shares files with parked 888",
+      "freeDiskGb": 23.5,
+      "history": [
+        {
+          "at": "2026-12-09T22:23:07.153Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-10T10:19:32.775Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T08:53:12.305Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T10:29:23.024Z",
+          "state": "skipped",
+          "round": 0
+        }
+      ]
+    },
+    "895": {
+      "nnn": "895",
+      "round": 0,
+      "models": {},
+      "state": "skipped",
+      "reason": "shares files with parked 888",
+      "freeDiskGb": 23.5,
+      "history": [
+        {
+          "at": "2026-12-09T22:23:07.479Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-10T10:19:33.400Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T08:53:12.453Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T10:29:23.183Z",
+          "state": "skipped",
+          "round": 0
+        }
+      ]
+    },
+    "896": {
+      "nnn": "896",
+      "round": 0,
+      "models": {},
+      "state": "skipped",
+      "reason": "shares files with parked 888",
+      "freeDiskGb": 23.5,
+      "history": [
+        {
+          "at": "2026-12-09T22:23:07.799Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-10T10:19:33.963Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T08:53:12.592Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T10:29:23.324Z",
+          "state": "skipped",
+          "round": 0
+        }
+      ]
+    },
+    "897": {
+      "nnn": "897",
+      "round": 0,
+      "models": {},
+      "state": "skipped",
+      "reason": "shares files with parked 888",
+      "freeDiskGb": 23.5,
+      "history": [
+        {
+          "at": "2026-12-09T22:23:08.111Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-10T10:19:34.320Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T08:53:12.739Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T10:29:23.468Z",
+          "state": "skipped",
+          "round": 0
+        }
+      ]
     }
   },
   "notes": [
@@ -4887,12 +6311,461 @@
     {
       "at": "2026-12-08T12:51:05.523Z",
       "text": "make this a default? a dish removed from the menu is never given a first snapshot, marked or alerted — reverse: drop the active check in restaurant-menu.page.ts (trigger: screen) — reply: default yes run-screen"
+    },
+    {
+      "at": "2026-12-08T12:57:31.159Z",
+      "plan": "874",
+      "text": "the folder foodVibe1.0-orch-pilot-w3-874 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-08T13:48:46.049Z",
+      "plan": "874",
+      "text": "builder left undone (round 0): 874-1: built, but left unticked until src/app/core/breadcrumbs.md stops naming the old step (outside scope); Move the stylesheet pin in scripts/test/style-703.test.mjs and style-720.test.mjs (outside scope); [ui] 375×667 no sideways scroll: written, not run; [ui] 768×1024 centred column of at most 7"
+    },
+    {
+      "at": "2026-12-08T13:50:37.677Z",
+      "plan": "874",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-08T13:50:38.189Z",
+      "plan": "874",
+      "text": "ask 874-1 (scope, the Human or the advisor answers): May plan 874 also edit src/app/core/breadcrumbs.md (name the new breakpoints) and move the stylesheet pin in style-703.test.mjs and style-720.test.mjs to commit 663f129e?"
+    },
+    {
+      "at": "2026-12-08T13:50:38.741Z",
+      "plan": "874",
+      "text": "decided without the Human: advisor · scope: ask 874-1 (\"May plan 874 also edit src/app/core/breadcrumbs.md (name the new breakpoints) and move the stylesheet pin in style-703.test.mjs and style-720.test.mjs to commit\") answered: approved: src/app/core/breadcrumbs.md, scripts/test/style-703.test.mjs, scripts/test/style-720.test.mjs"
+    },
+    {
+      "at": "2026-12-08T13:50:39.252Z",
+      "plan": "874",
+      "text": "ask 874-1 answered by the advisor: approved: src/app/core/breadcrumbs.md, scripts/test/style-703.test.mjs, scripts/test/style-720.test.mjs"
+    },
+    {
+      "at": "2026-12-08T13:50:54.369Z",
+      "plan": "874",
+      "text": "scope of plan 874 extended on orch/pilot-w3 by the answer to 874-1: src/app/core/breadcrumbs.md, scripts/test/style-703.test.mjs, scripts/test/style-720.test.mjs"
+    },
+    {
+      "at": "2026-12-08T13:52:57.845Z",
+      "plan": "874",
+      "text": "resumed from park/pilot-w3-874: round 0, tier build, after: asking 874-1: replan needed: `git grep -n \"break-phone-narrow-max\" -- src` still prints src/app/core/breadcrumbs.md:34, which is outside the scope; `node --test"
+    },
+    {
+      "at": "2026-12-08T13:53:05.315Z",
+      "plan": "874",
+      "text": "the folder foodVibe1.0-orch-pilot-w3-874 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-09T21:56:24.364Z",
+      "plan": "886",
+      "text": "the folder foodVibe1.0-orch-pilot-w3-886 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-09T22:21:38.749Z",
+      "plan": "886",
+      "text": "builder left undone (round 0): 886-2: route, public user flag and tests are built, but the code-list test fails until the two out-of-scope files are approved; FOCUSED_TESTS: the script printed nearly the whole suite; only the files related to this change were run, the rest are left to the gate; [ui] 886-1: written, not run"
+    },
+    {
+      "at": "2026-12-09T22:23:02.434Z",
+      "plan": "886",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-09T22:23:03.542Z",
+      "plan": "886",
+      "text": "ask 886-1 (scope, the Human or the advisor answers): May plan 886 add NOT_REQUIRED to shared/auth-error-codes.json and the row NOT_REQUIRED: 'auth_msg_general' to src/app/core/utils/auth-messages.util.ts?"
+    },
+    {
+      "at": "2026-12-09T22:25:21.400Z",
+      "plan": "891",
+      "text": "the folder foodVibe1.0-orch-pilot-w3-891 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-09T23:02:45.300Z",
+      "plan": "891",
+      "text": "builder left undone (round 0): 891-1 [ui] card (e2e/ui/891-1.spec.ts): written, not run"
+    },
+    {
+      "at": "2026-12-09T23:02:50.496Z",
+      "plan": "891",
+      "text": "[ui] `e2e/ui/891-1.spec.ts` on a seeded slot (demo data): open `/inventory/import`, choose two small image files together with the read route answered by a Play: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-09T23:38:27.997Z",
+      "plan": "891",
+      "text": "GATE: pnpm run test:ci failed (exit 1); run once more alone under the heavy lock: exit 1 (fail)"
+    },
+    {
+      "at": "2026-12-09T23:53:53.688Z",
+      "plan": "891",
+      "text": "builder left undone (round 1): gate-1: test:ci still fails; 14 of 21 failures are outside scope and 7 are not identified; FOCUSED_TESTS not rerun file by file this round (no code changed); the server vitest files and style-712 were not rerun; e2e/ui/891-1.spec.ts: written, not run"
+    },
+    {
+      "at": "2026-12-09T23:55:48.343Z",
+      "plan": "891",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-09T23:55:48.908Z",
+      "plan": "891",
+      "text": "ask 891-1 (scope, the Human or the advisor answers): test:ci fails in specs plan 891 does not touch (restaurant-menu page and inventory product list), probably already so on orch/pilot-w3: how should they be handled?"
+    },
+    {
+      "at": "2026-12-09T23:55:49.300Z",
+      "plan": "891",
+      "text": "decided without the Human: advisor · scope: ask 891-1 (\"test:ci fails in specs plan 891 does not touch (restaurant-menu page and inventory product list), probably already so on orch/pilot-w3: how should they be handl\") answered: approved: src/app/pages/restaurant-menu/restaurant-menu.page.spec.ts, src/app/pages/inventory/components/inventory-product-list/inventory-product-list."
+    },
+    {
+      "at": "2026-12-09T23:55:49.706Z",
+      "plan": "891",
+      "text": "ask 891-1 answered by the advisor: approved: src/app/pages/restaurant-menu/restaurant-menu.page.spec.ts, src/app/pages/inventory/components/inventory-product-list/inventory-product-list.component.spec.ts"
+    },
+    {
+      "at": "2026-12-09T23:56:01.512Z",
+      "plan": "891",
+      "text": "scope of plan 891 extended on orch/pilot-w3 by the answer to 891-1: src/app/pages/restaurant-menu/restaurant-menu.page.spec.ts, src/app/pages/inventory/components/inventory-product-list/inventory-product-list.component.spec.ts"
+    },
+    {
+      "at": "2026-12-09T23:56:12.440Z",
+      "plan": "891",
+      "text": "scope of plan 891 extended on main too: src/app/pages/restaurant-menu/restaurant-menu.page.spec.ts, src/app/pages/inventory/components/inventory-product-list/inventory-product-list.component.spec.ts"
+    },
+    {
+      "at": "2026-12-09T23:58:06.407Z",
+      "plan": "891",
+      "text": "resumed from park/pilot-w3-891: round 1, tier build, after: asking 891-1: ESCALATE scope: `pnpm run test:ci` failed with 21 of 5104; the 14 identified failures are in restaurant-menu.page.spec.ts (10) and inventory-produ"
+    },
+    {
+      "at": "2026-12-09T23:58:13.341Z",
+      "plan": "891",
+      "text": "the folder foodVibe1.0-orch-pilot-w3-891 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-10T00:20:34.071Z",
+      "plan": "891",
+      "text": "builder left undone (round 1): pnpm run test:ci gate: 5 failing tests in 4 out-of-scope spec files, waiting for approval; 2 of the gate's 21 failures are not identified; e2e/ui/891-1.spec.ts: written, not run"
+    },
+    {
+      "at": "2026-12-10T00:22:27.784Z",
+      "plan": "891",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-10T00:22:28.717Z",
+      "plan": "891",
+      "text": "ask 891-2 (scope, the Human or the advisor answers): Five more tests in four spec files outside plan 891 fail test:ci, apparently because a click opens a tooltip only on touch screens since plan 762; may 891 fix them?"
+    },
+    {
+      "at": "2026-12-10T03:22:33.249Z",
+      "plan": "886",
+      "text": "ask 886-1 still open after 180 min — still waiting"
+    },
+    {
+      "at": "2026-12-10T03:22:33.635Z",
+      "plan": "891",
+      "text": "ask 891-2 still open after 180 min — still waiting"
+    },
+    {
+      "at": "2026-12-10T04:22:36.327Z",
+      "plan": "886",
+      "text": "ask 886-1 still open after 240 min — still waiting"
+    },
+    {
+      "at": "2026-12-10T04:22:36.843Z",
+      "plan": "891",
+      "text": "ask 891-2 still open after 240 min — still waiting"
+    },
+    {
+      "at": "2026-12-10T05:20:08.063Z",
+      "plan": "886",
+      "text": "ask 886-1 answered by the human: approved: shared/auth-error-codes.json, src/app/core/utils/auth-messages.util.ts"
+    },
+    {
+      "at": "2026-12-10T05:20:49.893Z",
+      "plan": "886",
+      "text": "scope of plan 886 extended on orch/pilot-w3 by the answer to 886-1: shared/auth-error-codes.json, src/app/core/utils/auth-messages.util.ts"
+    },
+    {
+      "at": "2026-12-10T05:21:01.556Z",
+      "plan": "886",
+      "text": "scope of plan 886 extended on main too: shared/auth-error-codes.json, src/app/core/utils/auth-messages.util.ts"
+    },
+    {
+      "at": "2026-12-10T05:23:39.178Z",
+      "plan": "886",
+      "text": "resumed from park/pilot-w3-886: round 0, tier build, after: asking 886-1: replan needed: `pnpm --dir server exec vitest run auth-change-own-password business-team team-invites password-reset auth-messages auth-terms` exi"
+    },
+    {
+      "at": "2026-12-10T05:23:54.047Z",
+      "plan": "886",
+      "text": "the folder foodVibe1.0-orch-pilot-w3-886 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-10T05:47:05.787Z",
+      "plan": "886",
+      "text": "builder left undone (round 0): 886 [ui] e2e/ui/886-1.spec.ts: written, not run; FOCUSED_TESTS: the command lists 560 files (nearly every suite); only the related tests in the evidence were run, the full suites are left to the gate; The four [human] cards are not ticked; the two-browser card decides whether the B1 retry fixes what"
+    },
+    {
+      "at": "2026-12-10T05:47:12.082Z",
+      "plan": "886",
+      "text": "[ui] `e2e/ui/886-1.spec.ts` (sign in with `signInQa`): a staff account created by the owner with the flag on signs in, accepts the terms, sees the «בחירת סיסמה : written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-10T06:09:22.015Z",
+      "plan": "886",
+      "text": "GATE: pnpm run test:ci failed (exit 1); run once more alone under the heavy lock: exit 1 (fail)"
+    },
+    {
+      "at": "2026-12-10T06:53:45.872Z",
+      "plan": "886",
+      "text": "builder left undone (round 1): gate-1: test:ci still fails; the fix needs the 7 spec files in the question; [ui] 886-1: written, not run"
+    },
+    {
+      "at": "2026-12-10T06:56:18.816Z",
+      "plan": "886",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-10T06:56:19.746Z",
+      "plan": "886",
+      "text": "ask 886-2 (scope, the Human or the advisor answers): May plan 886 fix the 20 tests that plan 874's narrower phone breakpoint (767px to 599px) broke, in 7 spec files outside its scope?"
+    },
+    {
+      "at": "2026-12-10T06:56:20.611Z",
+      "plan": "886",
+      "text": "decided without the Human: advisor · scope: ask 886-2 (\"May plan 886 fix the 20 tests that plan 874's narrower phone breakpoint (767px to 599px) broke, in 7 spec files outside its scope?\") answered: approved: src/app/pages/restaurant-menu/restaurant-menu.page.spec.ts, src/app/pages/inventory/components/inventory-product-list/inventory-product-list.component.spec.ts, src/app/sha"
+    },
+    {
+      "at": "2026-12-10T06:56:21.285Z",
+      "plan": "891",
+      "text": "ask 891-2 answered by the human: approved: src/app/pages/settings/components/business-settings-tab/business-settings-tab.component.spec.ts, src/app/shared/counter/counter.component.spec.ts, src/app/shared/month-figures/month-figures.component.spec.ts, src/app/shared/voice-note/voice-note.component.spec.ts"
+    },
+    {
+      "at": "2026-12-10T06:56:43.543Z",
+      "plan": "891",
+      "text": "scope of plan 891 extended on orch/pilot-w3 by the answer to 891-2: src/app/pages/settings/components/business-settings-tab/business-settings-tab.component.spec.ts, src/app/shared/counter/counter.component.spec.ts, src/app/shared/month-figures/month-figures.component.spec.ts, src/app/shared/voice-note/voice-note.component.spec.ts"
+    },
+    {
+      "at": "2026-12-10T06:56:55.678Z",
+      "plan": "891",
+      "text": "scope of plan 891 extended on main too: src/app/pages/settings/components/business-settings-tab/business-settings-tab.component.spec.ts, src/app/shared/counter/counter.component.spec.ts, src/app/shared/month-figures/month-figures.component.spec.ts, src/app/shared/voice-note/voice-note.component.spec.ts"
+    },
+    {
+      "at": "2026-12-10T06:59:28.077Z",
+      "plan": "891",
+      "text": "resumed from park/pilot-w3-891: round 1, tier build, after: asking 891-2: replan needed: ESCALATE: scope — `pnpm exec ng test` on the specs exits 1 with 5 failures outside this plan's scope (business-settings-tab 1, coun"
+    },
+    {
+      "at": "2026-12-10T06:59:37.008Z",
+      "plan": "891",
+      "text": "the folder foodVibe1.0-orch-pilot-w3-891 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-10T07:13:22.498Z",
+      "plan": "891",
+      "text": "builder left undone (round 1): 891-1 [ui]: written, not run; 2 of the gate's earlier 21 test:ci failures: not identified"
+    },
+    {
+      "at": "2026-12-10T07:32:12.290Z",
+      "plan": "891",
+      "text": "GATE: pnpm run test:ci failed (exit 1); run once more alone under the heavy lock: exit 1 (fail)"
+    },
+    {
+      "at": "2026-12-10T07:32:28.503Z",
+      "plan": "891",
+      "text": "escalated to a fresh judgment-tier builder (round 2): gate: pnpm run test:ci"
+    },
+    {
+      "at": "2026-12-10T10:19:34.700Z",
+      "plan": "886",
+      "text": "ask 886-2 answered by the advisor: approved: src/app/pages/restaurant-menu/restaurant-menu.page.spec.ts, src/app/pages/inventory/components/inventory-product-list/inventory-product-list.component.spec.ts, src/app/shared/counter/counter.component.spec.ts, src/app/shared/voice-note/voice-note.component.spec.ts, src/app/shared/month-fig"
+    },
+    {
+      "at": "2026-12-10T10:19:58.328Z",
+      "plan": "886",
+      "text": "scope of plan 886 extended on orch/pilot-w3 by the answer to 886-2: src/app/pages/restaurant-menu/restaurant-menu.page.spec.ts, src/app/pages/inventory/components/inventory-product-list/inventory-product-list.component.spec.ts, src/app/shared/counter/counter.component.spec.ts, src/app/shared/voice-note/voice-note.component.spec.ts, src/app/shared/month-fig"
+    },
+    {
+      "at": "2026-12-10T10:20:24.492Z",
+      "plan": "886",
+      "text": "scope of plan 886 extended on main too: src/app/pages/restaurant-menu/restaurant-menu.page.spec.ts, src/app/pages/inventory/components/inventory-product-list/inventory-product-list.component.spec.ts, src/app/shared/counter/counter.component.spec.ts, src/app/shared/voice-note/voice-note.component.spec.ts, src/app/shared/month-fig"
+    },
+    {
+      "at": "2026-12-10T10:24:51.096Z",
+      "plan": "886",
+      "text": "resumed from park/pilot-w3-886: round 1, tier build, after: asking 886-2: replan needed: ESCALATE: scope — `pnpm run test:ci` fails on 21 tests: 20 are in 7 spec files outside this plan's scope and fail the same way with"
+    },
+    {
+      "at": "2026-12-10T10:25:11.545Z",
+      "plan": "886",
+      "text": "the folder foodVibe1.0-orch-pilot-w3-886 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-10T10:59:38.343Z",
+      "plan": "886",
+      "text": "builder left undone (round 1): [ui] e2e/ui/886-1.spec.ts: written, not run; pnpm run test:ci: not run, left to the gate"
+    },
+    {
+      "at": "2026-12-10T10:59:46.877Z",
+      "plan": "886",
+      "text": "[ui] `e2e/ui/886-1.spec.ts` (sign in with `signInQa`): a staff account created by the owner with the flag on signs in, accepts the terms, sees the «בחירת סיסמה : written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-10T11:20:56.083Z",
+      "plan": "888",
+      "text": "the folder foodVibe1.0-orch-pilot-w3-888 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-10T11:56:14.717Z",
+      "plan": "888",
+      "text": "builder left undone (round 0): 888 [ui] equal heights and steady error line: written, not run; Registry line in docs/brain/component-families.md: outside scope, waiting for approval; C7 is partial: a message with content after it in a flex or grid parent still takes room (the 'flow' rows in style-888.test.mjs)"
+    },
+    {
+      "at": "2026-12-10T11:58:15.739Z",
+      "plan": "888",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-10T11:58:19.653Z",
+      "plan": "888",
+      "text": "ask 888-1 (scope, the Human or the advisor answers): May the builder add one line under '### supplier-picker' in docs/brain/component-families.md: '- PriceBasis gains the value single (plan 888): exactly one priced supplier is its price, not an average (src/app/core/engine/supplier-choice.ts).'?"
+    },
+    {
+      "at": "2026-12-10T11:58:22.000Z",
+      "plan": "888",
+      "text": "decided without the Human: advisor · scope: ask 888-1 (\"May the builder add one line under '### supplier-picker' in docs/brain/component-families.md: '- PriceBasis gains the value single (plan 888): exactly one price\") answered: approved: docs/brain/component-families.md"
+    },
+    {
+      "at": "2026-12-10T12:01:18.331Z",
+      "plan": "889",
+      "text": "the folder foodVibe1.0-orch-pilot-w3-889 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-10T13:07:00.121Z",
+      "plan": "889",
+      "text": "builder left undone (round 0): [ui] 889-1: written, not run"
+    },
+    {
+      "at": "2026-12-10T13:21:03.139Z",
+      "plan": "889",
+      "text": "builder left undone (round 1): rev-1: the unit option tooltip needs app-custom-select, which is outside the scope; 889-5: unticked, because its unit list part does not yet meet FR P0-5"
+    },
+    {
+      "at": "2026-12-10T13:23:59.621Z",
+      "plan": "889",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-10T13:24:00.229Z",
+      "plan": "889",
+      "text": "ask 889-1 (scope, the Human or the advisor answers): May plan 889 change app-custom-select so that each unit option can show the supplier names in a tooltip?"
+    },
+    {
+      "at": "2026-12-10T13:24:00.684Z",
+      "plan": "889",
+      "text": "decided without the Human: advisor · scope: ask 889-1 (\"May plan 889 change app-custom-select so that each unit option can show the supplier names in a tooltip?\") answered: approved: src/app/shared/custom-select/custom-select.component.ts, src/app/shared/custom-select/custom-select.component.html, src/app/shared/custom-select/custom-select.component.spec.ts"
+    },
+    {
+      "at": "2026-12-10T13:26:37.945Z",
+      "plan": "890",
+      "text": "the folder foodVibe1.0-orch-pilot-w3-890 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-10T14:41:03.634Z",
+      "plan": "890",
+      "text": "builder left undone (round 0): 890-1 [ui] (e2e/ui/890-1.spec.ts): written, not run"
+    },
+    {
+      "at": "2026-12-10T14:41:24.266Z",
+      "plan": "890",
+      "text": "[ui] `e2e/ui/890-1.spec.ts` on a seeded slot (demo data): open `/inventory/import`, paste a price list with one line whose unit is unreadable, hover the «לבדיקה: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-11T08:53:12.879Z",
+      "plan": "888",
+      "text": "ask 888-1 answered by the advisor: approved: docs/brain/component-families.md"
+    },
+    {
+      "at": "2026-12-11T08:55:06.756Z",
+      "plan": "888",
+      "text": "resumed from park/pilot-w3-888: round 0, tier build, after: asking 888-1: ESCALATE scope: ESCALATE: scope. `node scripts/kit-checks.mjs --base origin/orch/pilot-w3 --plan plans/888-product-form-purchase-units-polish.plan"
+    },
+    {
+      "at": "2026-12-11T08:55:14.680Z",
+      "plan": "888",
+      "text": "the folder foodVibe1.0-orch-pilot-w3-888 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-11T09:06:30.537Z",
+      "plan": "888",
+      "text": "builder left undone (round 0): [ui] e2e/ui/888-1.spec.ts: written, not run; [human] cards: left for the Human"
+    },
+    {
+      "at": "2026-12-11T09:06:33.160Z",
+      "plan": "888",
+      "text": "[ui] `e2e/ui/888-1.spec.ts` (sign in with `signInQa`): open a product with a purchase unit, open «ספקים וברקוד», and assert the suppliers box and the barcode bo: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-11T09:28:58.896Z",
+      "plan": "888",
+      "text": "builder left undone (round 1): [ui] e2e/ui/888-1.spec.ts: written, not run"
+    },
+    {
+      "at": "2026-12-11T09:29:02.325Z",
+      "plan": "888",
+      "text": "[ui] `e2e/ui/888-1.spec.ts` (sign in with `signInQa`): open a product with a purchase unit, open «ספקים וברקוד», and assert the suppliers box and the barcode bo: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-11T09:39:34.928Z",
+      "plan": "888",
+      "text": "escalated to a fresh judgment-tier builder (round 2): review STOP: major src/styles.scss:3665 P0: field errors in flex or grid parents with content after them still push the form"
+    },
+    {
+      "at": "2026-12-11T10:17:48.412Z",
+      "plan": "888",
+      "text": "builder left undone (round 2): [ui] e2e/ui/888-1.spec.ts (equal heights; barcode error moves nothing): written, not run"
+    },
+    {
+      "at": "2026-12-11T10:17:51.118Z",
+      "plan": "888",
+      "text": "[ui] `e2e/ui/888-1.spec.ts` (sign in with `signInQa`): open a product with a purchase unit, open «ספקים וברקוד», and assert the suppliers box and the barcode bo: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-11T10:29:20.991Z",
+      "plan": "888",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-11T10:29:21.295Z",
+      "plan": "888",
+      "text": "ask 888-2 (technical, the Human or the advisor answers): Plan 888 used its fix rounds (2 of 2) and still fails: review STOP: major src/app/pages/inventory/components/product-form/product-form.component.ts:886 wrong result: a typed special price is overwritten when the quantity is edited before leaving the box. Leave it parked, or retry it?"
+    },
+    {
+      "at": "2026-12-11T10:29:21.575Z",
+      "plan": "888",
+      "text": "decided without the Human: advisor · technical: ask 888-2 (\"Plan 888 used its fix rounds (2 of 2) and still fails: review STOP: major src/app/pages/inventory/components/product-form/product-form.component.ts:886 wrong re\") answered: park: leave the plan parked for the Human to replan"
+    },
+    {
+      "at": "2026-12-11T10:29:21.908Z",
+      "plan": "888",
+      "text": "ask 888-2 answered by the advisor: park: leave the plan parked for the Human to replan"
+    },
+    {
+      "at": "2026-12-11T10:29:22.225Z",
+      "plan": "888",
+      "text": "ask 888-2 answered: park (by the advisor) — plan 888 parked; the question was: Plan 888 used its fix rounds (2 of 2) and still fails: review STOP: major src/app/pages/inventory/components/product-form/product-form.component.ts:886 wrong result: a typed special price is overwritten when the quantity is edited before leaving the box. Leave it parked, or retry it?"
+    },
+    {
+      "at": "2026-12-11T10:29:23.759Z",
+      "text": "make this a default? two lines that use .c-field-error keep their room on purpose: the booking offer line (.nb-line, which replaces another line of the same height) and the join page's signed-in status shown when the page (trigger: destructive-action) — reply: default yes run-destructive-action"
     }
   ],
-  "attempts": 8,
+  "attempts": 12,
   "phase": "finished",
-  "freeDiskGb": 15.9,
-  "updatedAt": "2026-12-08T12:51:10.008Z",
+  "freeDiskGb": 23.5,
+  "updatedAt": "2026-12-11T10:29:25.922Z",
   "selfDecided": [
     {
       "plan": "858",
@@ -5055,6 +6928,60 @@
       "undo": "read the diff: git diff 53ae928a^1 53ae928a -- src/app/pages/inventory/components/product-form/supplier-prices/supplier-prices.util.spec.ts",
       "at": "2026-12-08T06:45:18.110Z",
       "id": "S18"
+    },
+    {
+      "plan": "874",
+      "kind": "advisor · scope",
+      "what": "ask 874-1 (\"May plan 874 also edit src/app/core/breadcrumbs.md (name the new breakpoints) and move the stylesheet pin in style-703.test.mjs and style-720.test.mjs to commit\") answered: approved: src/app/core/breadcrumbs.md, scripts/test/style-703.test.mjs, scripts/test/style-720.test.mjs",
+      "why": "scope: 3 path(s) inside the repo, none sensitive (3 of 5 for this plan)",
+      "undo": "before merge it: on the run branch, git checkout origin/main -- src/app/core/breadcrumbs.md scripts/test/style-703.test.mjs scripts/test/style-720.test.mjs (drops the plan's change to those files), commit, push",
+      "at": "2026-12-08T13:50:38.407Z",
+      "id": "S19"
+    },
+    {
+      "plan": "891",
+      "kind": "advisor · scope",
+      "what": "ask 891-1 (\"test:ci fails in specs plan 891 does not touch (restaurant-menu page and inventory product list), probably already so on orch/pilot-w3: how should they be handl\") answered: approved: src/app/pages/restaurant-menu/restaurant-menu.page.spec.ts, src/app/pages/inventory/components/inventory-product-list/inventory-product-list.component.spec.ts",
+      "why": "scope: 2 path(s) inside the repo, none sensitive (2 of 5 for this plan)",
+      "undo": "before merge it: on the run branch, git checkout origin/main -- src/app/pages/restaurant-menu/restaurant-menu.page.spec.ts src/app/pages/inventory/components/inventory-product-list/inventory-product-list.component.spec.ts (drops the plan's change to those files), commit, push",
+      "at": "2026-12-09T23:55:49.107Z",
+      "id": "S20"
+    },
+    {
+      "plan": "886",
+      "kind": "advisor · scope",
+      "what": "ask 886-2 (\"May plan 886 fix the 20 tests that plan 874's narrower phone breakpoint (767px to 599px) broke, in 7 spec files outside its scope?\") answered: approved: src/app/pages/restaurant-menu/restaurant-menu.page.spec.ts, src/app/pages/inventory/components/inventory-product-list/inventory-product-list.component.spec.ts, src/app/shared/counter/counter.component.spec.ts, src/app/shared/voice-note/voice-note.component.spec.ts, src/app/shared/month-fig",
+      "why": "scope: 5 path(s) inside the repo, none sensitive (5 of 5 for this plan)",
+      "undo": "before merge it: on the run branch, git checkout origin/main -- src/app/pages/restaurant-menu/restaurant-menu.page.spec.ts src/app/pages/inventory/components/inventory-product-list/inventory-product-list.component.spec.ts src/app/shared/counter/counter.component.spec.ts src/app/shared/voice-note/voice-note.component.spec.ts src/app/shared/month-fig (drops the plan's change to those files), commit,",
+      "at": "2026-12-10T06:56:20.351Z",
+      "id": "S21"
+    },
+    {
+      "plan": "888",
+      "kind": "advisor · scope",
+      "what": "ask 888-1 (\"May the builder add one line under '### supplier-picker' in docs/brain/component-families.md: '- PriceBasis gains the value single (plan 888): exactly one price\") answered: approved: docs/brain/component-families.md",
+      "why": "scope: 1 path(s) inside the repo, none sensitive (1 of 5 for this plan)",
+      "undo": "before merge it: on the run branch, git checkout origin/main -- docs/brain/component-families.md (drops the plan's change to that file), commit, push",
+      "at": "2026-12-10T11:58:21.045Z",
+      "id": "S22"
+    },
+    {
+      "plan": "889",
+      "kind": "advisor · scope",
+      "what": "ask 889-1 (\"May plan 889 change app-custom-select so that each unit option can show the supplier names in a tooltip?\") answered: approved: src/app/shared/custom-select/custom-select.component.ts, src/app/shared/custom-select/custom-select.component.html, src/app/shared/custom-select/custom-select.component.spec.ts",
+      "why": "scope: 3 path(s) inside the repo, none sensitive (3 of 5 for this plan)",
+      "undo": "before merge it: on the run branch, git checkout origin/main -- src/app/shared/custom-select/custom-select.component.ts src/app/shared/custom-select/custom-select.component.html src/app/shared/custom-select/custom-select.component.spec.ts (drops the plan's change to those files), commit, push",
+      "at": "2026-12-10T13:24:00.432Z",
+      "id": "S23"
+    },
+    {
+      "plan": "888",
+      "kind": "advisor · technical",
+      "what": "ask 888-2 (\"Plan 888 used its fix rounds (2 of 2) and still fails: review STOP: major src/app/pages/inventory/components/product-form/product-form.component.ts:886 wrong re\") answered: park: leave the plan parked for the Human to replan",
+      "why": "technical: the judgment-tier builder already failed — INV-1: no third builder, parked for the Human",
+      "undo": "replan it, or answer with a new approach and relaunch the run — the work is kept on park/pilot-w3-888",
+      "at": "2026-12-11T10:29:21.442Z",
+      "id": "S24"
     }
   ],
   "stops": [
@@ -5062,6 +6989,21 @@
       "at": "2026-12-05T11:18:04.280Z",
       "reason": "final gate failed: pnpm run test:ci — TOTAL: 2 FAILED, 4518 SUCCESS — no plan in this run changed the failing files — may be this machine (try the same command on the run's base commit)",
       "attempt": 1
+    },
+    {
+      "at": "2026-12-08T13:57:29.487Z",
+      "reason": "stopped by the Human: remaining plans run one by one in a session, no orchestrator",
+      "attempt": 9
+    },
+    {
+      "at": "2026-12-10T08:27:10.173Z",
+      "reason": "stopped by the Human: upgrade the kit (v3.13.0) before the remaining plans",
+      "attempt": 10
+    },
+    {
+      "at": "2026-12-10T14:42:20.767Z",
+      "reason": "paused by the Human for a refresh; 890 work committed and pushed, 888/889 answers saved",
+      "attempt": 11
     }
   ],
   "decisions": [
@@ -7274,14 +9216,137 @@
       "confidence": null,
       "rec": "",
       "why": ""
+    },
+    {
+      "id": "D171",
+      "plan": "888",
+      "type": "seen",
+      "text": "seen: scripts/test/style-715.test.mjs fails on this branch ('the recipe book and recipe builder use the shared pieces and tokens'); the plan notes name menu-import.component.html bare inputs",
+      "alsoFrom": [],
+      "attempt": 12,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D172",
+      "plan": "888",
+      "type": "seen",
+      "text": "seen: scripts/test/style-717.test.mjs fails on this branch ('the editor styles and templates use the tokens and shared pieces'); the plan notes name loading-list.component.scss font-weight",
+      "alsoFrom": [],
+      "attempt": 12,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D173",
+      "plan": "888",
+      "type": "behaviour",
+      "text": "behaviour: in the platform business dialog, each field with a hint now always keeps a 1rem gap below it, so the error has room and nothing moves — reverse: drop the .fda-body selector from the gap rule at the end of src/styles.scss",
+      "alsoFrom": [],
+      "attempt": 12,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D174",
+      "plan": "888",
+      "type": "seen",
+      "text": "seen: scripts/test/style-715.test.mjs and scripts/test/style-717.test.mjs each have one failing case on files this branch does not change",
+      "alsoFrom": [],
+      "attempt": 12,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D175",
+      "plan": "888",
+      "type": "seen",
+      "text": "seen: scripts/ci-scope-check.mjs --checkout-branch prints 'skipped (branch \"\" is not feat/NNN-*)' in this worktree although the branch is feat/888-product-form-purchase-units, so it checks nothing",
+      "alsoFrom": [],
+      "attempt": 12,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D176",
+      "plan": "888",
+      "type": "behaviour",
+      "text": "behaviour: an explicit pick of the only priced supplier stays basis 'supplier' with its id (its price, never an average), so the event plan keeps merging explicit picks; 'single' is used only when that supplier is not chosen — reverse: return 'single' with supplierId null also when picked.length === 1 and priced.length === 1 in chooseSupplier",
+      "alsoFrom": [],
+      "attempt": 12,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D177",
+      "plan": "888",
+      "type": "behaviour",
+      "text": "behaviour: focus moving into a modal opened from the purchase-unit box (e.g. a new unit) does not count as leaving the box; the next real exit asks — reverse: drop the '.c-modal-overlay' guard in onPurchaseBoxFocusOut",
+      "alsoFrom": [],
+      "attempt": 12,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D178",
+      "plan": "888",
+      "type": "behaviour",
+      "text": "behaviour: two lines that use .c-field-error keep their room on purpose: the booking offer line (.nb-line, which replaces another line of the same height) and the join page's signed-in status shown when the page opens — reverse: remove the '.c-input-stack > .nb-line…, .join-page__form > …[role=status]' rule at the end of src/styles.scss",
+      "alsoFrom": [],
+      "attempt": 12,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D179",
+      "plan": "888",
+      "type": "behaviour",
+      "text": "behaviour: the dish rail's coefficient messages move to the end of the scroll strip (order: 1) so no field after them shifts — reverse: remove the '.dish-data .c-field-error.c-field-error' rule in src/styles.scss",
+      "alsoFrom": [],
+      "attempt": 12,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D180",
+      "plan": "888",
+      "type": "behaviour",
+      "text": "behaviour: room is reserved permanently where the next element is closer than one line of message: 1rem under .scaling-row, hours rows, client-form stacks and .fda-body fields with a hint, and the timeline step gap grows from 0.5rem to 0.75rem — reverse: remove the margin-block-end and .timeline-body row-gap rules at the end of src/styles.scss",
+      "alsoFrom": [],
+      "attempt": 12,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
     }
   ],
-  "finishedAt": "2026-12-08T12:51:10.004Z",
-  "finalGate": {
-    "ok": true,
-    "command": null,
-    "at": "2026-12-08T12:51:10.007Z",
-    "attempt": 1,
-    "blamed": []
-  }
+  "finishedAt": "2026-12-11T10:29:25.920Z"
 }
