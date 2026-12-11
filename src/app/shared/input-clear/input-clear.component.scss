@@ -6,6 +6,11 @@
 
   inline-size: 1.5rem;
   block-size: 1.5rem;
+
+  // Plan 896: a hidden clear button holds no slot (it used to reserve ~2rem in narrow fields).
+  &.is-hidden {
+    display: none;
+  }
 }
 
 .input-clear-btn {

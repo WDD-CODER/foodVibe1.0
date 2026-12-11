@@ -26,6 +26,10 @@ describe('CustomMultiSelectComponent', () => {
     expect(component).toBeTruthy()
   })
 
+  it('has no clear button (plan 896)', () => {
+    expect((fixture.nativeElement as HTMLElement).querySelector('app-input-clear')).toBeNull()
+  })
+
   it('should show chips when value is set', () => {
     fixture.componentRef.setInput('options', [
       { value: 'a', label: 'Option A' },

@@ -15,7 +15,6 @@ import { CommonModule } from '@angular/common'
 import { LucideAngularModule } from 'lucide-angular'
 import { ClickOutSideDirective } from '@directives/click-out-side'
 import { ScrollableDropdownComponent } from '../scrollable-dropdown/scrollable-dropdown.component'
-import { InputClearComponent } from '../input-clear/input-clear.component'
 import { AddOptionRowComponent } from '../add-option-row/add-option-row.component'
 import { AddOptionLabel, addOptionLabel, findOptionByLabel } from '../../core/utils/add-option.util'
 import { filterOptionsByLabel } from '../../core/utils/option-filter.util'
@@ -42,7 +41,6 @@ const OPTION_ROW_PX = 40
     LucideAngularModule,
     ClickOutSideDirective,
     ScrollableDropdownComponent,
-    InputClearComponent,
     AddOptionRowComponent
   ],
   templateUrl: './chip-search-dropdown.component.html',
@@ -146,14 +144,6 @@ export class ChipSearchDropdownComponent {
     this.searchQuery_.set(value)
     this.picker_.onQueryChange(PICKER_KEY, value)
     if (!this.shouldShowDropdown_()) this.shouldShowDropdown_.set(true)
-  }
-
-  /** Search clear (X): empty the query, keep the list open with every option, refocus (plan 364). */
-  protected onClearSearch(): void {
-    this.searchQuery_.set('')
-    this.picker_.onQueryChange(PICKER_KEY, '')
-    this.shouldShowDropdown_.set(true)
-    this.searchInputRef()?.nativeElement?.focus()
   }
 
   protected onBoxClick(ev: MouseEvent): void {

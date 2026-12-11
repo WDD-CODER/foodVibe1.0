@@ -54,7 +54,6 @@
         (keydown)="onKeydown($event)"
       />
     }
-    <app-input-clear [visible]="!!query()" (clear)="onClear()" (click)="$event.stopPropagation()" />
   </div>
 
   @if (visible()) {

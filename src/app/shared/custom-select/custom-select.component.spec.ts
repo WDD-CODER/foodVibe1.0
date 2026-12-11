@@ -153,6 +153,11 @@ describe('CustomSelectComponent', () => {
       fixture.detectChanges()
     })
 
+    it('has no clear button in the search variant, even with text typed (plan 896)', () => {
+      type('App')
+      expect(root().querySelector('app-input-clear')).toBeNull()
+    })
+
     it('shows one add option with the generic key when nothing is typed', () => {
       expect(root().querySelectorAll('.custom-select-option--add-new').length).toBe(1)
       expect(addRowText()).toBe('add_new_category')

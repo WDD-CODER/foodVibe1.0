@@ -49,13 +49,6 @@
           {{ freeTextTag() | translatePipe }}
         </button>
       }
-      @if (variant() !== 'chip') {
-        <app-input-clear
-          [visible]="isOpen() && !!searchQuery_()"
-          (clear)="onClearSearch()"
-          (click)="$event.stopPropagation()"
-        />
-      }
       <lucide-icon name="chevron-down" [size]="variant() === 'chip' ? 10 : 14"></lucide-icon>
     </div>
   } @else {
