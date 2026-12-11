@@ -83,6 +83,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
   category, supplier, allergens). It converts to `custom-multi-select` only after the behaviours listed in ADR 0025 exist there.
 - When: the value is a list (allergens, labels, categories) and the user adds/removes chips.
 - Known copies: none page-local; two bases for one job.
+- Plan 892: `app-stock-area-editor` (`stock-area-editor.component`, `src/app/pages/inventory/components/stock-count/stock-area-editor/`) adds several products to a storage area at once; it applies the picks when the list closes (`ngModelOptions` `updateOn: 'blur'`).
 
 ### modal-shell — the popup frame
 
@@ -111,7 +112,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
   quick-edit-product, translation-key, label-creation, ai-menu, ai-product, ai-recipe, unit-creator, unit-edit-dialog.
 - Lint: `reuse-lint` rule `hand-drawn-modal-overlay` warns on a new `class="… c-modal-overlay"` in a template; rule `native-browser-dialog` warns on a new `window.confirm` / `alert` / `prompt` (use `ConfirmModalService`).
 - Plan 873: the team tab's invite and add-without-email forms are popups on the shell: `src/app/pages/settings/components/team-invite-modal/` (`app-team-invite-modal`) and `team-add-modal/` (`app-team-add-modal`).
-- Plan 863: `StockAreasDialogComponent` (`src/app/pages/inventory/components/stock-count/stock-areas-dialog/`) — the storage areas of the stock count (ordered product lists with up / down buttons), on `app-modal-shell`; its page-local classes `.sa-dialog`, `.sa-name`, `.sa-area`, `.sa-area__cadence`, `.sa-product`, `.sa-product__name`, `.sa-product__many` only place its parts.
+- Plan 863: `StockAreasDialogComponent` (`src/app/pages/inventory/components/stock-count/stock-areas-dialog/`) — the storage areas of the stock count (plan 892: add, rename, rhythm and delete only; no product lists), on `app-modal-shell`; its page-local classes `.sa-dialog`, `.sa-name`, `.sa-area`, `.sa-area__cadence` only place its parts.
 - Plan 886: `src/app/core/components/must-change-password-gate/` · `app-must-change-password-gate` — mounted at the app root after the terms gate: a person whose password the owner typed chooses their own; closing it signs out. No styles of its own: `.c-stack`, `.c-input-wrapper` and `.c-icon-btn` (show / hide).
 - Plans 704, 711 and 713 moved the trash history popup, the equipment phone panel and the six popups that drew `.c-modal-overlay` by hand onto `app-modal-shell`; they are users now.
 - Known copies: none. Kept off the shell on purpose:
@@ -159,7 +160,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Plan 655 page-local pieces of the stock count page: the draft line's question row (`.stock-ai__question`), the base-amount control (`.stock-count__base-btn`) and its popover (`.stock-count__base-pop`).
 - Plan 658: the stock count shows a unit by its saved Hebrew name (`unitName_` → `TranslationService.translate`, the key when none). `.stock-count__base-pop` is one measured `popover="manual"` box at every width: `max-content` wide, placed by `placeInViewport` below its control (above when no room), re-placed on resize, closed by an outside tap, a scroll or a second tap. `app-modal-shell [light]` (plan 657) is removed. `app-list-row-checkbox` reads `--row-checkbox-size` (default unchanged); the count page sets it per breakpoint.
 - Plan 747: the stock count's base hint now uses the shared tooltip (family `tooltip`: `[appTooltip]` on `.stock-count__base-btn`, hover and keyboard focus above a phone, a tap on touch); the custom `.stock-count__base-pop` box and its placement code are removed.
-- Plan 762: a stock count row holds the name in `.stock-count__name-box` and every control in `.stock-count__controls`. Above a phone both are `display: contents` (one line); on a phone each spans the list, the controls as a subgrid under their headings, and the name sits on top (`.stock-count__head-name` is its heading).
+- Plan 762: a stock count row holds the name in `.stock-count__name-box` and every control in `.stock-count__controls`. Above a phone both are `display: contents` (one line); on a phone each spans the list, the controls as a subgrid, and the name sits on top (plan 892: a phone draws no column headings, and the count date sits with the tabs).
 - Plan 651: the past-counts list on the stock count page reads `GET /api/v1/stock/counts?status=all` through `PastCountsService` (`src/app/pages/inventory/components/stock-count/past-counts.service.ts`).
 - Users: every entity list page on `app-list-shell` (client list, equipment, inventory products, invoices, stock count, recipe book, suppliers, menu library, trash, the knowledge page `src/app/pages/frontdesk/knowledge/`) and every list inside a card, drawer, tab or panel on `.c-list`.
 - Exceptions the style run recorded (own layout on purpose): the requests cards, the bookings agenda, the inbox split view, the platform grid, the recipe-builder drag grids.
@@ -343,11 +344,13 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - When: a line may be bought from one of several priced suppliers and the owner chooses.
 - Pack section inside app-supplier-prices (plan 843): toggle "אריזה אצל הספק" with pack size, name, price, code and supplier name per supplier row; the maths is `reconcilePack`.
 - Known copies: none.
+- PriceBasis gains the value single (plan 888): exactly one priced supplier is its price, not an average (src/app/core/engine/supplier-choice.ts).
+- Plan 889: a row shows the supplier's own purchase unit («שק · 25 ק"ג», `supplier_picker_unit`) when it sells in one; on a recipe line, picking that supplier moves the line to its unit (amount converted, undo notice).
 
 ### drag-reorder — drag a row to reorder, or move it with the arrow keys
 
 - Status: stable (plan 742)
-- Use: engines `.c-drag-list` (on `cdkDropList`), `.c-drag-item` (on `cdkDrag`), `.c-drag-handle` (on `cdkDragHandle`) in `src/styles.scss`; keyboard: `src/app/core/directives/reorder-keys.directive.ts` · `appReorderKeys` on the grip. Users: `src/app/pages/recipe-builder/components/recipe-ingredients-table/`, `src/app/pages/recipe-builder/components/recipe-workflow/`, `src/app/shared/ai-recipe-modal/ai-draft-editor/`, `src/app/pages/metadata-manager/components/ai-model-manager/`.
+- Use: engines `.c-drag-list` (on `cdkDropList`), `.c-drag-item` (on `cdkDrag`), `.c-drag-handle` (on `cdkDragHandle`) in `src/styles.scss`; keyboard: `src/app/core/directives/reorder-keys.directive.ts` · `appReorderKeys` on the grip. Users: `src/app/pages/recipe-builder/components/recipe-ingredients-table/`, `src/app/pages/recipe-builder/components/recipe-workflow/`, `src/app/shared/ai-recipe-modal/ai-draft-editor/`, `src/app/pages/metadata-manager/components/ai-model-manager/`, `src/app/pages/inventory/components/stock-count/stock-area-editor/` (`app-stock-area-editor`, plan 892: a storage area's shelf order; page-local `.sae-row`, `.sae-row__name`, `.sae-row__many`, `.sae-row--gap` only size the row).
 - When: a list whose rows the user can put in another order.
 - Inputs / variants: `appReorderKeys` — `reorderIndex`, `reorderCount`, `reorderKey` (the row's track value); output `reorder` = `-1 | 1`. The list has one move method that both its drop handler and `(reorder)` call. The grip's label is the key `drag_reorder_hint`.
 - Design changes: 2026-11-25 plan 742 — AI model row takes the shared drag look — base — re-checked: metadata manager
@@ -533,9 +536,12 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 ### helpers — pure functions
 
 - Plan 890: reviewReason (server field) and importFlagReason() — why a price-list row needs review, mapped to a dictionary key (`product-import/invoice-import.util.ts`).
+- Plan 893: `cookLinkParams(line)` in `src/app/core/utils/daily-prep-lines.util.ts` — the daily-prep recipe link's query params (`qty` = the amount to make, `unit`), none when there is nothing to make.
+- Plan 892: `stock-area.util.ts` (`moveProduct, withProducts, withoutProduct`) in `src/app/pages/inventory/components/stock-count/` — move one, add several and remove one id of a storage area's product list, pure.
 - Plan 881: `pending-units.util.ts` (`pendingUnitFor`, `completePendingUnit`) in `src/app/pages/inventory/components/product-import/` — the waiting purchase units, pure.
 - Plan 881: `server/migrations/0013-supplier-packs-to-purchase-options.js` — supplier packs to purchase units; the shape of migration 0011 (dry run, `--write=yes`, `--verify=yes`).
 - Plan 883: `recipe-units.util.ts` (`src/app/core/utils/`: `recipeUnitsOf`) — the units a recipe or dish declares (yield unit, then its yield conversions), for a quantity picker.
+- Plan 889: `supplier-unit.util.ts` (`src/app/core/utils/`: `purchaseOptionFor`, `supplierUnitOf`, `convertLineAmount`, `pricedSupplierIds`, `sharedSymbolSupplierIds`) — the one purchase-unit lookup that knows suppliers (`purchaseOptions[].supplierIds`) and the same food quantity in another unit; converts only through the shared `optionRateInBase` / `isUnitRecognised`. Use it instead of `purchaseOptions.find(o => o.unitSymbol === unit)`.
 - Plan 864: `sales-import.util.ts` (guess columns, read dates and quantities, link names, sum per day) — pure, spec-covered; reads files through `import-file.util.ts`.
 - Status: stable
 - Plan 857: `credit-request.util.ts` (`src/app/shared/credit-request-dialog/`: `priceGap`, `creditTotal`, `buildCreditRequestMessage`, `creditLinesFromReceipt`) — the credit-request message to a supplier, pure and spec-covered; it reuses `unitLabel` and `formatDate` from `supplier-orders.util.ts`.
@@ -605,16 +611,17 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Plan 852: `crewByRole`, `feedLabourFromCrew`, `crewScheduleText`, `crewScheduleLink` in `src/app/core/utils/crew-schedule.util.ts` — an event's crew roster against its labour lines and the per-person WhatsApp schedule; the panel is `app-event-crew-panel` (owner only, `crew` is a money field).
 - `scalingRuleFrom(values, hadRule)` / `scalingRuleErrors(values)` in `src/app/core/utils/scaling-rule.util.ts`: the equipment loading rule (one per N guests, min, max) built and checked from form values; the full equipment form and the list's quick-edit popup both call it (plan 640).
 - `aiCapErrorKey(err)` in `src/app/core/utils/ai-error.util.ts`: the dictionary key `ai_monthly_cap_reached` for the server's monthly-cap refusal, else null; every place that maps an AI 429 asks it first (plan 620).
-- Plan 863: `stock-area.util.ts` (`src/app/pages/inventory/components/stock-count/stock-area.util.ts`) — `shelfOrder`, `canSwitchArea`, `areaDueState` and `dueAreas`, the pure rules of storage areas on the stock count.
+- Plan 863: `stock-area.util.ts` (`src/app/pages/inventory/components/stock-count/stock-area.util.ts`) — `shelfOrder`, `canSwitchArea`, `areaDueState` and `dueAreas`, the pure rules of storage areas on the stock count; plan 892 adds `moveProduct`, `withProducts` and `withoutProduct`, the changes of an area's product list.
 - Plan 636: `stock-count.util.ts` (`src/app/core/utils/stock-count.util.ts`) — `unitOptionsFor`, `belowMinimum` and `countedAtFromIso`, the pure rules of the stock count sheet; conversion itself stays the shared `toBase`.
 - Plan 651: `resolveUnit` in `server/utils/stock-extract.js` maps a spoken unit to a unit the product has (base, purchase units, known aliases such as «קילו»→kg); none fits → `unitNeedsFix` with `spokenUnit`. `matchSpoken` now answers `matched` only when no other product contains the spoken word.
 - Plan 655: the three-part line check and the unit vocabulary — `unitVocabulary` / `buildUnitVocabulary` / `unitKeyOf` in `server/utils/stock-extract.js`: the live unit terms plus the Hebrew names from `dictionary.json` `units` and the `DICTIONARY_OVERRIDES` docs (global, then the user's), read per request, plus built-in spoken forms; the model gets each unit as key with its names and its Hebrew answer maps back to the key. `checkLine` (same file) is the three-part check: every line and entry carries `missing` (`product` / `amount` / `unit`), and `stock-ai-draft` asks one question per missing part. Below `$break-desktop` the count row uses `app-list-row-checkbox` for «נספר» and a small `.stock-count__base-btn` + `.stock-count__base-pop` (placed with `placeInViewport`) for the base amount.
 - Plan 649: the reference mapping — `supplierIdMap` / `resolveSourceSupplier` in `server/services/sync-master.js` (master supplier id → the business copy) is the one map; push (`toMasterSupplierId`) and the repair (`planProductRepair`) use the same rule; see the supplier-refs family.
 - Plan 838: the guests' dietary needs rules — `src/app/core/utils/event-dietary.util.ts` (pure helpers; the dietary summary and the prep-sheet lines read them).
-- Plan 859: `daily-prep-lines.util.ts` (`src/app/core/utils/daily-prep-lines.util.ts`) — the daily prep sheet's pure pieces: `makeOf` (par minus on hand up to a whole batch, through `missing` / `makeAmount` of `par-level.util.ts`; the server's `dailyPrepMake` gives the same table), `lineKey`, `stationOrder` / `groupByStation` («כללי» last), `dayOf` (Israel today / tomorrow), `weekdayOf`.
+- Plan 859: `daily-prep-lines.util.ts` (`src/app/core/utils/daily-prep-lines.util.ts`) — the daily prep sheet's pure pieces: `makeOf` (par minus on hand up to a whole batch, through `missing` / `makeAmount` of `par-level.util.ts`; the server's `dailyPrepMake` gives the same table), `lineKey`, `stationOrder` / `groupByStation` («כללי» last), `dayOf` (Israel today / tomorrow), `weekdayOf`; plan 893: `cookLinkParams` (the recipe link's amount to make and unit).
 
 ### http — talking to the server
 
+- Plan 893: `WasteExportService` (`src/app/core/services/waste-export.service.ts`, `waste-export`) — the waste report's preview payload and workbook, in the shape of `MenuExportService` on the excel-export family's `addStyledTableSheet` and `downloadWorkbook`; it makes no server call.
 - Plan 864: `dish-sales-day.service.ts` (HTTP calls of the sales-days router plus the alias list and alias create through the generic `dishSalesAliases` type).
 - Plan 849: `CustomerImportService` (`src/app/pages/inventory/services/customer-import.service.ts`) — the two calls of `/customer-import/suppliers` and `/clients` through `API.customerImport`; products keep `ProductImportService.apply`.
 - Plan 855: `server/routes/purchase-orders.js` — `POST /api/v1/purchase-orders/:id/send-email` mails a saved supplier order through `sendMail`; the client calls it through `PurchaseOrderDataService.emailOrder`.
@@ -1260,7 +1267,8 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 
 - Status: stable — plan 471 moved every recipe and menu sheet onto it
 - Use: `src/app/core/services/excel-workbook.util.ts` · `addStyledTableSheet(wb, { name, title, meta, header, rows, totalRow?, widths? })` (RTL, teal title band, grey meta line, grey header, bordered rows, bold total row, frozen rows 1–3, A4 portrait one page wide) and `uniqueSheetName` (Excel-safe, ≤ 31 characters, unique, " 2" / " 3" on a repeat); a form-style sheet uses `addRecipeInfoSheet`. Each export has a public `build…Workbook` builder in `src/app/core/services/recipe-export.service.ts` / `src/app/core/services/menu-export.service.ts` that a spec reads in memory; the `export…` method only awaits it and calls `downloadWorkbook`.
-- Pieces: addStyledTableSheet, uniqueSheetName, addRecipeInfoSheet, HOUSE_PAGE_SETUP, buildRecipeInfoWorkbook, buildShoppingListWorkbook, buildMenuInfoWorkbook, buildAllTogetherMenuWorkbook.
+- Plan 893: `WasteExportService` (`src/app/core/services/waste-export.service.ts`) builds the waste report's preview payload and `buildReportWorkbook` the same way; its `costOf` is the one price of a waste entry, read by the waste page too.
+- Pieces: addStyledTableSheet, uniqueSheetName, addRecipeInfoSheet, HOUSE_PAGE_SETUP, buildRecipeInfoWorkbook, buildShoppingListWorkbook, buildMenuInfoWorkbook, buildAllTogetherMenuWorkbook, buildReportWorkbook.
 - When: any new Excel sheet. Sheet names, headers and fallbacks come from `dictionary.json` through `TranslationService`, never an English literal.
 - Known copies: none (no other file in `src/app` calls `addWorksheet`, checked 2026-11-22).
 

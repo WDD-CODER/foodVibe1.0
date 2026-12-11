@@ -3,6 +3,8 @@ import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testin
 import { LucideAngularModule, ChevronDown, ChevronUp, X } from 'lucide-angular'
 import { CustomSelectComponent } from './custom-select.component'
 import { TranslationService } from '@services/translation.service'
+import { By } from '@angular/platform-browser'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 
 describe('CustomSelectComponent', () => {
   let component: CustomSelectComponent
@@ -94,6 +96,20 @@ describe('CustomSelectComponent', () => {
       expect(input().value).toBe('')
       expect(tag()).toBeNull()
     })
+  })
+
+  it('an option with a hint carries it in the shared tooltip; one without has none (plan 889)', () => {
+    fixture.componentRef.setInput('options', [
+      { value: 'a', label: 'Option A', hint: 'sold by two' },
+      { value: 'b', label: 'Option B' }
+    ])
+    ;(component as unknown as { isOpen: { set: (v: boolean) => void } }).isOpen.set(true)
+    fixture.detectChanges()
+    const hints = fixture.debugElement
+      .queryAll(By.directive(TooltipDirective))
+      .filter((d) => (d.nativeElement as HTMLElement).classList.contains('custom-select-option'))
+      .map((d) => d.injector.get(TooltipDirective).appTooltip())
+    expect(hints).toEqual(['sold by two', null])
   })
 
   describe('add option + keyboard (add-option rule)', () => {

@@ -36,17 +36,11 @@
       [appTooltip]="'stock_variance_link' | translatePipe"
     >
       <lucide-icon name="list-checks" [size]="18"></lucide-icon>
-      <span class="btn-label">{{ 'stock_variance_link' | translatePipe }}</span>
+      <span class="btn-label" [class.visually-hidden]="phone_()">{{ 'stock_variance_link' | translatePipe }}</span>
     </a>
-    <div class="stock-count__date" data-testid="stk-date">
-      <app-date-field
-        inputId="stock-count-date"
-        ariaLabelKey="stk_count_date"
-        variant="outline"
-        [value]="countedDate_()"
-        (valueChange)="setDate($event)"
-      />
-    </div>
+    @if (!phone_()) {
+      <ng-container *ngTemplateOutlet="dateField" />
+    }
     <button
       type="button"
       class="c-btn-primary"
@@ -67,7 +61,7 @@
         class="c-chip c-chip--tab"
         data-testid="stk-tab-sheet"
         [class.active]="view_() === 'sheet'"
-        (click)="view_.set('sheet')"
+        (click)="showView('sheet')"
       >
         {{ 'stk_tab_sheet' | translatePipe }}
       </button>
@@ -76,7 +70,7 @@
         class="c-chip c-chip--tab"
         data-testid="stk-tab-below"
         [class.active]="view_() === 'below'"
-        (click)="view_.set('below')"
+        (click)="showView('below')"
       >
         {{ 'stk_tab_below_min' | translatePipe }}
         <span class="c-chip__count" [class.c-chip__count--zero]="below_().rows.length === 0">{{
@@ -88,10 +82,14 @@
         class="c-chip c-chip--tab"
         data-testid="stk-tab-past"
         [class.active]="view_() === 'past'"
-        (click)="openPast()"
+        (click)="showView('past')"
       >
         {{ 'stk_past_counts' | translatePipe }}
       </button>
+      <!-- Plan 892: on a phone the date does not fit the header's one row; it sits with the tabs. -->
+      @if (phone_()) {
+        <ng-container *ngTemplateOutlet="dateField" />
+      }
     </div>
     @if (view_() === 'sheet' && (areas_().length > 0 || isOwner_())) {
       <div class="stock-count__areas" data-testid="stk-areas">
@@ -124,6 +122,19 @@
             }
           </app-scroll-rail>
         }
+        @if (canEditArea_()) {
+          <button
+            type="button"
+            class="c-icon-btn"
+            data-testid="stk-area-edit"
+            [attr.aria-label]="'stk_area_edit_products' | translatePipe"
+            [attr.aria-expanded]="editingArea_() !== null"
+            [appTooltip]="'stk_area_edit_products' | translatePipe"
+            (click)="toggleEditor()"
+          >
+            <lucide-icon name="pencil" [size]="18"></lucide-icon>
+          </button>
+        }
         @if (isOwner_() && !areasFailed_()) {
           <button
             type="button"
@@ -138,8 +149,9 @@
         }
       </div>
     }
-    @if (view_() === 'sheet') {
-      <div class="c-grid-header-cell stock-count__head-name" role="columnheader">{{ 'product' | translatePipe }}</div>
+    <!-- Plan 892: a phone has no column headings; every control in a row names itself. -->
+    @if (view_() === 'sheet' && !phone_()) {
+      <div class="c-grid-header-cell" role="columnheader">{{ 'product' | translatePipe }}</div>
       <div class="c-grid-header-cell" role="columnheader">{{ 'stk_col_amount' | translatePipe }}</div>
       <div class="c-grid-header-cell" role="columnheader">{{ 'stk_col_unit' | translatePipe }}</div>
       <div class="c-grid-header-cell" role="columnheader">{{ 'stk_counted' | translatePipe }}</div>
@@ -237,6 +249,9 @@
         <app-empty-state messageKey="stk_empty_products" icon="list-checks" />
       </div>
     } @else {
+      @if (editingArea_(); as area) {
+        <app-stock-area-editor [area]="area" [countedIds]="countedIds_()" (closed)="closeEditor()" />
+      }
       @if (areasFailed_()) {
         <p class="stock-count__draft-note" data-testid="stk-areas-failed">
           {{ 'stk_area_load_failed' | translatePipe }}
@@ -431,8 +446,8 @@
             <app-empty-state
               messageKey="stk_area_no_products"
               icon="list-checks"
-              [ctaLabelKey]="isOwner_() ? 'stk_area_manage' : null"
-              (ctaClick)="openAreas()"
+              [ctaLabelKey]="canEditArea_() ? 'stk_area_edit_products' : null"
+              (ctaClick)="toggleEditor()"
             />
           </div>
         } @else {
@@ -476,6 +491,18 @@
     </div>
   </ng-container>
 </app-list-shell>
+
+<ng-template #dateField>
+  <div class="stock-count__date" data-testid="stk-date">
+    <app-date-field
+      inputId="stock-count-date"
+      ariaLabelKey="stk_count_date"
+      variant="outline"
+      [value]="countedDate_()"
+      (valueChange)="setDate($event)"
+    />
+  </div>
+</ng-template>
 
 @if (isAreasOpen_()) {
   <app-stock-areas-dialog (closed)="closeAreas()" />

@@ -3636,3 +3636,153 @@ a[class*='c-btn']:hover,
 a[class*='c-btn']:focus-visible {
   text-decoration: none;
 }
+
+/* ==== Plan 888 — a field error takes no room ====
+   A message under a box never moves the boxes around it. With no inset values the message keeps the place it would
+   have had in a block parent, without taking room (the Human's CSS). The rules below place it in the parents where
+   that is not enough; the table in scripts/test/style-888.test.mjs records every use. */
+.c-field-error {
+  position: absolute;
+  font-size: 0.75rem;
+  padding-block-start: 0.65rem;
+  inline-size: max-content;
+  max-inline-size: 100%;
+}
+
+/* Last child of its parent: under the parent's bottom edge (a flex or grid parent would put an out-of-flow child
+   at its top). One tight line: 0.75rem. */
+:where(:has(> .c-field-error:last-child)) {
+  position: relative;
+}
+
+.c-field-error:last-child {
+  inset-block-start: 100%;
+  inset-inline-start: 0;
+  margin-block: 0;
+  padding-block-start: 0;
+  line-height: 1;
+}
+
+/* app-form-field draws its hint after a projected message, and a row of chips holds two messages: each goes under
+   the whole field, the second one line lower. */
+:where(app-form-field, .primary-chip-wrapper):has(> .c-field-error) {
+  position: relative;
+}
+
+:is(app-form-field, .primary-chip-wrapper) > .c-field-error {
+  inset-block-start: 100%;
+  inset-inline-start: 0;
+  margin-block: 0;
+  padding-block-start: 0;
+  line-height: 1;
+}
+
+.primary-chip-wrapper > .c-field-error + .c-field-error {
+  inset-block-start: calc(100% + 0.875rem);
+}
+
+/* A one-column flex or grid parent, the message first, last or between: it stays in the flow at its own place with
+   no height, and a negative margin cancels the one gap it adds, so nothing before or after it moves. Its line shows
+   in the space under the box before it. The doubled class beats a component's own rule on the message
+   (`.pb-kinds > p`, `.timeline-error`). */
+:is(
+    .c-input-stack,
+    .c-stack,
+    .c-modal-fields,
+    .c-list,
+    .fx,
+    .inquiry-field,
+    .invoice-strip,
+    .join-page__form,
+    .knowledge-form,
+    .mm-user-ai,
+    .nr-body,
+    .pb-card,
+    .pb-fields,
+    .pb-kinds,
+    .rb,
+    .recipe-name-wrap,
+    .rm-row__form,
+    .team-form,
+    .timeline-body
+  )
+  > .c-field-error.c-field-error {
+  position: static;
+  inline-size: auto;
+  block-size: 0;
+  overflow: visible;
+  margin-block: calc(-1 * var(--field-error-gap, 0px)) 0;
+  padding-block-start: 0;
+  line-height: 1;
+}
+
+/* The gap each of those parents puts between its children. */
+.c-input-stack > .c-field-error,
+.inquiry-field > .c-field-error {
+  --field-error-gap: 0.5rem;
+}
+
+.c-stack > .c-field-error {
+  --field-error-gap: var(--stack-gap, var(--space-2));
+}
+
+.mm-user-ai > .c-field-error {
+  --field-error-gap: var(--space-1);
+}
+
+:is(.invoice-strip, .join-page__form, .knowledge-form, .nr-body, .pb-kinds, .team-form, .timeline-body)
+  > .c-field-error {
+  --field-error-gap: var(--space-3);
+}
+
+.rm-row__form > .c-field-error {
+  --field-error-gap: 0.875rem;
+}
+
+.fx > .c-field-error {
+  --field-error-gap: 1rem;
+}
+
+:is(.c-modal-fields, .pb-card, .pb-fields) > .c-field-error {
+  --field-error-gap: var(--space-4);
+}
+
+.rb > .c-field-error {
+  --field-error-gap: var(--space-2);
+}
+
+/* A list row's message sits across the row's bottom edge, inside the two rows' cell padding. */
+.c-list > .c-field-error {
+  --field-error-gap: 0.125rem;
+}
+
+/* A line of the same height that only replaces another line, or a status shown when the page opens, keeps its
+   room: showing it moves nothing. */
+.c-input-stack > .nb-line.c-field-error.c-field-error,
+.join-page__form > .c-field-error.c-field-error[role='status'] {
+  margin-block: 0;
+  padding-block-start: 0.25rem;
+  block-size: auto;
+  line-height: inherit;
+}
+
+/* A horizontal scroll strip: the message is one more cell at the strip's end, after every field. */
+.dish-data .c-field-error.c-field-error {
+  position: static;
+  order: 1;
+  align-self: center;
+  inline-size: auto;
+  padding-block-start: 0;
+}
+
+/* Where the next element is closer than one line of message, the room is always there, with or without it. */
+.scaling-box > .scaling-row,
+app-hours-editor .hours-editor .hours-row-edit,
+app-client-form .c-input-stack,
+.fda-body > app-form-field:has(> .form-field__hint) {
+  margin-block-end: 1rem;
+}
+
+.timeline-body {
+  row-gap: var(--space-3);
+}

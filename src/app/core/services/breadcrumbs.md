@@ -90,6 +90,7 @@ Singleton services for data, state, modals, HTTP concerns, logging, export, and 
 | `event-pipeline.service.ts` | Client of the events API routes (`API` in `http-storage.adapter`): stage moves and notes; writes the returned event into the store (plan 443) | EventPipelineService |
 | `event-type-snapshot.service.ts` | Freezes an event's event-type and serving-type coefficients when picked (plan 441) | EventTypeSnapshotService |
 | `menu-export.service.ts` | Menu export orchestration; every sheet through `addStyledTableSheet`, testable `build…Workbook` builders (plan 471) | MenuExportService |
+| `waste-export.service.ts` | The waste report's preview payload and Excel workbook (one sheet per section), cost columns for the owner only (plan 893) | WasteExportService |
 | `quick-edit-product-modal.service.ts` | Quick-edit product modal orchestration | QuickEditProductModalService |
 | `recipe-export.service.ts` | Recipe export orchestration; every sheet through `addStyledTableSheet`, testable `build…Workbook` builders, the printed full recipe `getFullRecipePreviewPayload` (plan 471) | RecipeExportService |
 | `server-heartbeat.service.ts` | Server availability heartbeat | ServerHeartbeatService |

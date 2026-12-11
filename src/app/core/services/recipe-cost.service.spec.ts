@@ -287,6 +287,93 @@ describe('RecipeCostService', () => {
       })
       expect(service.computeRecipeCost(recipe)).toBe(4.9)
     })
+
+    describe('plan 889: the supplier picked and its own unit', () => {
+      const line = (unit: string, amount: number, supplierId?: string): Ingredient => ({
+        _id: 'i1',
+        referenceId: 'rice',
+        type: 'product',
+        amount,
+        unit,
+        ...(supplierId ? { supplierId } : {})
+      })
+      const rice = (purchaseOptions: Product['purchaseOptions']): Product =>
+        createProduct({
+          _id: 'rice',
+          baseUnit: 'kg',
+          sources: [
+            { supplierId: 'a', price: 8 },
+            { supplierId: 'b', price: 6 }
+          ],
+          purchaseOptions
+        })
+      const twoSacks = (): Product =>
+        rice([
+          { unitSymbol: 'שק', conversionRate: 10, uom: 'kg', supplierIds: ['a'] },
+          { unitSymbol: 'שק', conversionRate: 25, uom: 'kg', supplierIds: ['b'] }
+        ])
+
+      it("one supplier picked → that supplier's price through that supplier's unit", () => {
+        productsSignal.set([twoSacks()])
+        expect(service.getCostForIngredient(line('שק', 2, 'a'))).toBe(160) // 2 × 10 kg × 8
+        expect(service.getCostForIngredient(line('שק', 2, 'b'))).toBe(300) // 2 × 25 kg × 6
+        expect(service.getCostForIngredient(line('kg', 3, 'a'))).toBe(24)
+      })
+
+      it('no pick with two priced suppliers → the mean of each supplier’s cost for the same line', () => {
+        productsSignal.set([twoSacks()])
+        expect(service.getCostForIngredient(line('שק', 2))).toBe(230) // (160 + 300) / 2
+        // A pick with no price is the same as no pick.
+        expect(service.getCostForIngredient(line('שק', 2, 'gone'))).toBe(230)
+        // Same unit for both: the old base-unit average (7 per kg).
+        expect(service.getCostForIngredient(line('kg', 2))).toBe(14)
+      })
+
+      it('a unit with priceOverride and no suppliers costs amount × priceOverride for every choice', () => {
+        productsSignal.set([rice([{ unitSymbol: 'unit', conversionRate: 0.3, priceOverride: 4.9 }])])
+        expect(service.getCostForIngredient(line('unit', 2, 'a'))).toBeCloseTo(9.8, 10)
+        expect(service.getCostForIngredient(line('unit', 2, 'b'))).toBeCloseTo(9.8, 10)
+        expect(service.getCostForIngredient(line('unit', 2))).toBeCloseTo(9.8, 10)
+      })
+
+      it('a unit with priceOverride and a supplier list: the override for a listed supplier, the base unit for another', () => {
+        productsSignal.set([
+          rice([{ unitSymbol: 'box', conversionRate: 2, uom: 'kg', priceOverride: 15, supplierIds: ['a'] }])
+        ])
+        expect(service.getCostForIngredient(line('box', 1, 'a'))).toBe(15)
+        expect(service.getCostForIngredient(line('box', 1, 'b'))).toBe(12) // 2 kg × 6
+        expect(service.getCostForIngredient(line('box', 1))).toBe(13.5) // (15 + 12) / 2
+      })
+
+      it("a unit's own price still counts when the product has no priced supplier", () => {
+        productsSignal.set([
+          createProduct({
+            _id: 'rice',
+            baseUnit: 'kg',
+            buy_price_global_: 10,
+            purchaseOptions: [
+              { unitSymbol: 'box', conversionRate: 2, uom: 'kg', priceOverride: 15, supplierIds: ['a'] }
+            ]
+          })
+        ])
+        expect(service.getCostForIngredient(line('box', 1))).toBe(15)
+        expect(service.getCostForIngredient(line('kg', 1))).toBe(10)
+      })
+
+      it("the weight of a sack line follows the picked supplier's sack", () => {
+        productsSignal.set([twoSacks()])
+        expect(
+          service.computeTotalWeightG([
+            { amount_net: 1, unit: 'שק', referenceId: 'rice', item_type: 'product', supplierId: 'b' }
+          ])
+        ).toBe(25000)
+        expect(
+          service.computeTotalWeightG([
+            { amount_net: 1, unit: 'שק', referenceId: 'rice', item_type: 'product', supplierId: 'a' }
+          ])
+        ).toBe(10000)
+      })
+    })
   })
 
   describe('amountInRecipeYieldUnit and yieldConversions', () => {

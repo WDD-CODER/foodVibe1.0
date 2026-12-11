@@ -104,6 +104,7 @@
           [class.highlighted]="highlightedIndex() === i"
           role="option"
           [attr.aria-selected]="value === opt.value"
+          [appTooltip]="opt.hint ?? null"
           (mousedown)="$event.preventDefault()"
           (click)="onOptionClick(opt)"
         >

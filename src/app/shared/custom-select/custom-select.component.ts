@@ -22,6 +22,7 @@ import { dedupeAndFilterOptions } from '../../core/utils/dedupe-select-options.u
 import { InputClearComponent } from '../input-clear/input-clear.component'
 import { AddOptionRowComponent } from '../add-option-row/add-option-row.component'
 import { DisabledWhyDirective } from '../tooltip/disabled-why.directive'
+import { TooltipDirective } from '../tooltip/tooltip.directive'
 import { AddOptionLabel, addOptionLabel, findOptionByLabel } from '../../core/utils/add-option.util'
 import { KeyedPickerSearch, scrollHighlightIntoView } from '../../core/utils/keyed-picker-search.util'
 
@@ -42,7 +43,8 @@ const PICKER_KEY = 0
     LucideAngularModule,
     InputClearComponent,
     AddOptionRowComponent,
-    DisabledWhyDirective
+    DisabledWhyDirective,
+    TooltipDirective
   ],
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: CustomSelectComponent, multi: true }],
   templateUrl: './custom-select.component.html',
@@ -50,7 +52,8 @@ const PICKER_KEY = 0
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CustomSelectComponent implements ControlValueAccessor {
-  options = input.required<{ value: string; label: string }[]>()
+  /** Plan 889: an option's `hint` (already translated) shows in the shared tooltip on that option. */
+  options = input.required<{ value: string; label: string; hint?: string }[]>()
   placeholder = input<string>('')
   maxHeight = input<number | null>(null)
   translateLabels = input<boolean>(true)
@@ -123,7 +126,7 @@ export class CustomSelectComponent implements ControlValueAccessor {
   })
 
   /** Options filtered by search: contains, prefix matches first (rule F). Add-new option is always pinned at end. Deduplicated by translated label (prefer current value). */
-  protected filteredOptions_ = computed(() => {
+  protected filteredOptions_ = computed<{ value: string; label: string; hint?: string }[]>(() => {
     const raw = this.searchQuery_().trim()
     const opts = this.options()
     const addNewVal = this.addNewValue()

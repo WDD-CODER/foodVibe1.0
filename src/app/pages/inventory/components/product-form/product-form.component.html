@@ -127,7 +127,9 @@
         <div
           [formGroupName]="idx"
           class="product-field scaling-box"
+          tabindex="-1"
           [class.row-invalid]="option.invalid && (option.dirty || isSubmitted)"
+          (focusout)="onPurchaseBoxFocusOut($event, option)"
         >
           <div class="scaling-row" [class.scaling-row--empty]="!option.get('unitSymbol')?.value">
             <div class="input-wrapper row-unit" [class.field-error]="hasRowError_(option, 'unitSymbol')">
@@ -197,17 +199,19 @@
                   <span>{{ 'special_purchase_price' | translatePipe }}</span>
                 </label>
                 @if (option.get('show_special_price_')?.value) {
-                  <input
-                    appSelectOnFocus
-                    type="number"
-                    formControlName="priceOverride"
-                    [placeholder]="'price' | translatePipe"
-                    class="override-input c-input"
-                    step="0.01"
-                    min="0"
-                    (blur)="onPriceOverrideBlur(option)"
-                  />
-                  <span class="math-text">₪</span>
+                  <div class="c-input-wrapper override-box">
+                    <span class="math-text" aria-hidden="true">₪</span>
+                    <input
+                      appSelectOnFocus
+                      type="number"
+                      formControlName="priceOverride"
+                      [placeholder]="'price' | translatePipe"
+                      class="override-input"
+                      step="0.01"
+                      min="0"
+                      (focus)="onPriceOverrideFocus(option)"
+                    />
+                  </div>
                 }
               </div>
             }
@@ -233,7 +237,7 @@
               </label>
             </div>
             @if (option.get('show_extra_')?.value || isBarcodeBad_(option)) {
-              <div class="two-col-grid" data-testid="unit-extra-fields">
+              <div class="two-col-grid unit-extra-grid" data-testid="unit-extra-fields">
                 <app-form-field label="purchase_unit_suppliers">
                   <app-custom-multi-select
                     formControlName="supplierIds"
@@ -250,7 +254,7 @@
                 >
                   <input
                     type="text"
-                    class="c-input"
+                    class="c-input unit-barcode"
                     inputmode="numeric"
                     dir="ltr"
                     maxlength="14"
@@ -472,7 +476,7 @@
         <lucide-icon [size]="16" name="arrow-right"></lucide-icon>
         {{ 'back_to_list' | translatePipe }}
       </button>
-      <button type="submit" [disabled]="isSaving_()" class="c-btn-primary">
+      <button type="submit" [disabled]="isSaving_()" class="c-btn-primary" (pointerdown)="onSavePointerDown()">
         @if (isSaving_()) {
           <app-loader size="small" [inline]="true" />
         }

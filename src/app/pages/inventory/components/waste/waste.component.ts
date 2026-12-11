@@ -1,6 +1,16 @@
-import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core'
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  OnInit,
+  signal,
+  viewChild
+} from '@angular/core'
 import { DatePipe, DecimalPipe } from '@angular/common'
 import { FormsModule } from '@angular/forms'
+import { RouterLink } from '@angular/router'
 import { LucideAngularModule } from 'lucide-angular'
 import type { Recipe } from '@models/recipe.model'
 import type { WasteEntry } from '@schemas/entities/waste-entry.schema'
@@ -22,11 +32,16 @@ import { PageHeaderComponent } from 'src/app/shared/page-header/page-header.comp
 import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 import { unitOptionsFor } from 'src/app/core/utils/stock-count.util'
+import { unitLabel } from 'src/app/core/utils/supplier-orders.util'
+import type { ExportPayload } from 'src/app/core/utils/export.util'
+import { formatQty } from 'src/app/core/engine/rounding'
+import { ExportPreviewComponent } from 'src/app/shared/export-preview/export-preview.component'
+import { WasteExportService } from '@services/waste-export.service'
+import { StockCountService } from '../../services/stock-count.service'
 import { ConfirmModalService } from '@services/confirm-modal.service'
 import { KitchenStateService } from '@services/kitchen-state.service'
 import { LoggingService } from '@services/logging.service'
 import { PermissionService } from '@services/permission.service'
-import { RecipeCostService } from '@services/recipe-cost.service'
 import { StationRegistryService } from '@services/station-registry.service'
 import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
@@ -70,6 +85,8 @@ function isDish(recipe: Recipe): boolean {
     DatePipe,
     DecimalPipe,
     FormsModule,
+    RouterLink,
+    ExportPreviewComponent,
     LucideAngularModule,
     TranslatePipe,
     CounterComponent,
@@ -89,7 +106,8 @@ export class WasteComponent implements OnInit {
   private readonly waste_ = inject(WasteService)
   private readonly kitchen_ = inject(KitchenStateService)
   private readonly stationRegistry_ = inject(StationRegistryService)
-  private readonly recipeCost_ = inject(RecipeCostService)
+  private readonly export_ = inject(WasteExportService)
+  private readonly stock_ = inject(StockCountService)
   private readonly permission_ = inject(PermissionService)
   private readonly confirm_ = inject(ConfirmModalService)
   private readonly userMsg_ = inject(UserMsgService)
@@ -117,6 +135,17 @@ export class WasteComponent implements OnInit {
   private readonly entries_ = signal<WasteEntry[]>([])
 
   protected readonly showMoney_ = this.permission_.isOwner_
+  /** What is left of the product whose waste was just saved; null = nothing to say. */
+  protected readonly stockLine_ = signal<string | null>(null)
+  /** The shown line is about a counted product, so it links to the par page. */
+  protected readonly stockCounted_ = signal(false)
+  /** Raised by every save and kind change, so a late on-hand answer is dropped. */
+  private stockAsk_ = 0
+  protected readonly preview_ = signal<ExportPayload | null>(null)
+  private readonly exportButton_ = viewChild<ElementRef<HTMLButtonElement>>('exportButton')
+  protected readonly exportBlockedWhy_ = computed(() =>
+    this.periodEntries_().length ? null : this.translation_.translate('waste_export_empty')
+  )
 
   protected readonly itemOptions_ = computed(() => {
     const kind = this.kind_()
@@ -150,7 +179,7 @@ export class WasteComponent implements OnInit {
   protected readonly periodEntries_ = computed(() => this.inPeriod_(this.period_()))
   private readonly groups_ = computed(() => groupEntries(this.periodEntries_()))
   protected readonly cost_ = computed(() =>
-    this.showMoney_() ? costOfEntries(this.periodEntries_(), (e) => this.costOne_(e)) : null
+    this.showMoney_() ? costOfEntries(this.periodEntries_(), (e) => this.export_.costOf(e)) : null
   )
 
   protected readonly sections_ = computed<{ titleKey: string; rows: ReportRow[] }[]>(() => {
@@ -203,6 +232,7 @@ export class WasteComponent implements OnInit {
   protected pickKind(kind: WasteKind): void {
     if (kind === this.kind_()) return
     this.kind_.set(kind)
+    this.clearStockLine_()
     this.itemId_.set('')
     this.unit_.set('')
   }
@@ -228,6 +258,7 @@ export class WasteComponent implements OnInit {
     if (this.blockedWhy_() || !reason) return
     const note = this.note_().trim()
     this.saving_.set(true)
+    this.clearStockLine_()
     try {
       const entry = await this.waste_.create({
         kind: this.kind_(),
@@ -244,11 +275,73 @@ export class WasteComponent implements OnInit {
       this.amount_.set(0)
       this.note_.set('')
       this.userMsg_.onSetSuccessMsg(this.translation_.translate('waste_saved'))
+      if (entry.kind === 'product') void this.showStockLeft_(entry)
     } catch (err) {
       this.logging_.error({ event: 'waste.save_error', message: 'Failed to save waste', context: { err } })
       this.userMsg_.onSetErrorMsg(this.translation_.translate('waste_save_failed'))
     } finally {
       this.saving_.set(false)
+    }
+  }
+
+  protected openExportPreview(): void {
+    if (this.exportBlockedWhy_()) return
+    this.preview_.set(this.export_.getReportPreviewPayload(this.periodEntries_(), this.period_()))
+  }
+
+  protected async exportFromPreview(): Promise<void> {
+    const entries = this.periodEntries_()
+    const period = this.period_()
+    this.closePreview()
+    try {
+      await this.export_.exportReport(entries, period)
+    } catch (err) {
+      this.logging_.error({ event: 'waste.export_error', message: 'Failed to export waste', context: { err } })
+      this.userMsg_.onSetErrorMsg(this.translation_.translate('export_failed'))
+    }
+  }
+
+  protected printPreview(): void {
+    window.print()
+  }
+
+  protected closePreview(): void {
+    this.preview_.set(null)
+    this.exportButton_()?.nativeElement.focus()
+  }
+
+  private clearStockLine_(): void {
+    this.stockAsk_++
+    this.stockLine_.set(null)
+    this.stockCounted_.set(false)
+  }
+
+  /** Reads the product's on-hand row after its waste; a failed read leaves the line out. */
+  private async showStockLeft_(entry: WasteEntry): Promise<void> {
+    const ask = this.stockAsk_
+    try {
+      const rows = await this.stock_.loadOnHand()
+      if (ask !== this.stockAsk_) return
+      const row = rows.find((r) => r.productId === entry.itemId)
+      if (!row) {
+        this.stockLine_.set(this.translation_.translate('waste_stock_never_counted').replace('{name}', entry.itemName))
+        return
+      }
+      const baseUnit = this.kitchen_.productsById_().get(entry.itemId)?.baseUnit ?? ''
+      const left = formatQty(row.baseQuantity, baseUnit)
+      this.stockCounted_.set(true)
+      this.stockLine_.set(
+        this.translation_
+          .translate('waste_stock_now')
+          .replace('{name}', entry.itemName)
+          .replace('{qty}', String(left.qty))
+          .replace(
+            '{unit}',
+            unitLabel(left.unit, (key) => this.translation_.translate(key))
+          )
+      )
+    } catch (err) {
+      this.logging_.error({ event: 'waste.on_hand_error', message: 'Failed to read stock', context: { err } })
     }
   }
 
@@ -288,20 +381,5 @@ export class WasteComponent implements OnInit {
   private inPeriod_(period: WastePeriod): WasteEntry[] {
     const { from, to } = periodBounds(period, Date.now())
     return this.entries_().filter((e) => e.wastedAt >= from && e.wastedAt <= to)
-  }
-
-  /** Today's price of what was thrown away; null when the item is gone or has no price. */
-  private costOne_(entry: WasteEntry): number | null {
-    const isProduct = entry.kind === 'product'
-    const items = isProduct ? this.kitchen_.productsById_() : this.kitchen_.recipesById_()
-    if (!items.has(entry.itemId)) return null
-    const cost = this.recipeCost_.getCostForIngredient({
-      _id: entry._id,
-      type: isProduct ? 'product' : 'recipe',
-      referenceId: entry.itemId,
-      amount: entry.quantity,
-      unit: entry.unit
-    })
-    return cost > 0 ? cost : null
   }
 }

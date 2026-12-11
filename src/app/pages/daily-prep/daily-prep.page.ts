@@ -17,7 +17,7 @@ import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
 import { unitLabel } from 'src/app/core/utils/supplier-orders.util'
 import { isoToDmy } from 'src/app/core/utils/date-input.util'
-import { dayOf, stationOrder, type PrepDayChoice } from 'src/app/core/utils/daily-prep-lines.util'
+import { cookLinkParams, dayOf, stationOrder, type PrepDayChoice } from 'src/app/core/utils/daily-prep-lines.util'
 import { israelDayOf, shiftPrepDay, type DailyPrepLine } from '@schemas/entities'
 
 interface StationChip {
@@ -230,8 +230,14 @@ export class DailyPrepPage {
   }
 
   protected parText(line: DailyPrepLine): string {
-    return this.t_('daily_prep_par').replace('{qty}', String(line.par))
+    return this.t_('daily_prep_par_unit').replace('{qty}', String(line.par)).replace('{unit}', this.unitText(line))
   }
+
+  protected unitText(line: DailyPrepLine): string {
+    return unitLabel(line.unit, this.t_)
+  }
+
+  protected readonly linkParams = cookLinkParams
 
   protected changedText(line: DailyPrepLine): string {
     return this.t_('daily_prep_changed_from').replace('{qty}', String(line.changedFrom ?? 0))

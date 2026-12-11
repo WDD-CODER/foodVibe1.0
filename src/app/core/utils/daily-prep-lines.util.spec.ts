@@ -1,5 +1,13 @@
 import type { DailyPrepLine } from '@schemas/entities'
-import { dayOf, groupByStation, lineKey, makeOf, stationOrder, weekdayOf } from './daily-prep-lines.util'
+import {
+  cookLinkParams,
+  dayOf,
+  groupByStation,
+  lineKey,
+  makeOf,
+  stationOrder,
+  weekdayOf
+} from './daily-prep-lines.util'
 
 const line = (recipeId: string, station: string): DailyPrepLine => ({
   key: lineKey(recipeId, 'kg', station),
@@ -54,6 +62,11 @@ describe('daily-prep-lines.util', () => {
     expect(dayOf('today', now)).toBe('2026-12-06')
     expect(dayOf('tomorrow', now)).toBe('2026-12-07')
     expect(dayOf('tomorrow', Date.UTC(2026, 11, 31, 12))).toBe('2027-01-01')
+  })
+
+  it('the recipe link carries the amount to make, and nothing when there is none', () => {
+    expect(cookLinkParams({ make: 20, unit: 'dish' })).toEqual({ qty: 20, unit: 'dish' })
+    expect(cookLinkParams({ make: 0, unit: 'dish' })).toEqual({})
   })
 
   it('the weekday of a day is 0 for Sunday', () => {

@@ -163,20 +163,23 @@
       flex-wrap: wrap;
       align-items: center;
       gap: var(--space-2);
-      margin-inline-end: var(--space-4);
-      padding-inline-end: var(--space-2);
-      border-inline-end: 1px solid var(--border-default);
+
+      // Plan 888: the ₪ sign sits inside the price box, before the number.
+      .override-box {
+        inline-size: 7rem;
+      }
 
       .override-input {
-        inline-size: 85px;
+        inline-size: 100%;
         font-weight: var(--fw-semibold);
         color: var(--color-success);
         text-align: center;
-
-        &:focus {
-          border-block-end-color: var(--color-success);
-        }
       }
+    }
+
+    // Plan 888: focusable only so a click inside the box keeps focus in it; no ring of its own.
+    &:focus {
+      outline: none;
     }
 
     .scaling-row .row-del:hover {
@@ -367,6 +370,20 @@
   gap: var(--space-4);
 }
 
+// Plan 888: the suppliers box and the barcode box are one height; more chip lines grow the suppliers box only.
+.unit-extra-grid {
+  // The multi-select reads these (its own modifier); every other use keeps its default look.
+  --multi-select-min-block-size: 2.75rem;
+  --multi-select-padding-block: 0;
+  --multi-select-inner-padding-block: var(--space-1);
+
+  align-items: start;
+
+  .unit-barcode {
+    block-size: 2.75rem;
+  }
+}
+
 // ---- Helper text under inputs ----
 .helper-text {
   font-size: var(--fs-xs);
@@ -425,12 +442,6 @@
 
     &.scaling-row--empty {
       grid-template-areas: 'unit . . del';
-    }
-
-    > .price-override-wrapper {
-      margin-inline-end: 0;
-      padding-inline-end: 0;
-      border-inline-end: none;
     }
 
     > .row-del {
@@ -502,10 +513,11 @@
     }
   }
 
-  .form-container .scaling-box .price-override-wrapper .override-input {
-    inline-size: 100%;
-    min-inline-size: 5rem;
+  .form-container .scaling-box .price-override-wrapper .override-box {
     flex: 1 1 5rem;
+    min-inline-size: 5rem;
+    // The input inside keeps the 44px tap target; the box adds no height of its own.
+    padding-block: 0;
   }
 
   .two-col-grid {
