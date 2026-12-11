@@ -340,6 +340,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - When: a line may be bought from one of several priced suppliers and the owner chooses.
 - Pack section inside app-supplier-prices (plan 843): toggle "אריזה אצל הספק" with pack size, name, price, code and supplier name per supplier row; the maths is `reconcilePack`.
 - Known copies: none.
+- PriceBasis gains the value single (plan 888): exactly one priced supplier is its price, not an average (src/app/core/engine/supplier-choice.ts).
 
 ### drag-reorder — drag a row to reorder, or move it with the arrow keys
 
