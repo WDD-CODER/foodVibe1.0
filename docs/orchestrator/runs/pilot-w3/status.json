@@ -4397,23 +4397,28 @@
       "nnn": "889",
       "title": "Recipe builder: pick the supplier of an ingredient, and its unit follows",
       "branch": "feat/889-recipe-ingredient-supplier-unit",
-      "state": "skipped",
-      "round": 1,
-      "tier": "build",
+      "state": "merged",
+      "round": 2,
+      "tier": "judgment",
       "models": {
         "builder": {
           "model": "sonnet",
           "tier": "build",
-          "at": "2026-12-10T12:01:18.832Z"
-        },
-        "reviewer": {
-          "model": "sonnet",
-          "at": "2026-12-10T13:18:23.460Z"
+          "at": "2026-12-11T13:03:22.695Z"
         },
         "builder fix": {
           "model": "sonnet",
           "tier": "build",
-          "at": "2026-12-10T13:19:48.788Z"
+          "at": "2026-12-11T13:42:44.680Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-11T15:15:57.984Z"
+        },
+        "judgment builder": {
+          "model": "opus",
+          "tier": "judgment",
+          "at": "2026-12-11T14:32:08.912Z"
         }
       },
       "humanItems": [
@@ -4491,6 +4496,101 @@
           "at": "2026-12-11T10:29:22.408Z",
           "state": "skipped",
           "round": 1
+        },
+        {
+          "at": "2026-12-11T13:03:22.512Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T13:03:22.696Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T13:32:01.944Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T13:32:02.319Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T13:42:44.263Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T13:42:44.515Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-11T13:42:44.681Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-11T14:20:35.076Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-11T14:20:35.477Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-11T14:30:55.803Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-11T14:31:06.998Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-11T14:32:01.953Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-11T14:32:08.765Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-11T14:32:08.914Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-11T15:10:27.447Z",
+          "state": "gate",
+          "round": 2
+        },
+        {
+          "at": "2026-12-11T15:15:47.488Z",
+          "state": "checking",
+          "round": 2
+        },
+        {
+          "at": "2026-12-11T15:15:57.985Z",
+          "state": "checking",
+          "round": 2
+        },
+        {
+          "at": "2026-12-11T15:17:00.167Z",
+          "state": "merging",
+          "round": 2
+        },
+        {
+          "at": "2026-12-11T15:17:51.869Z",
+          "state": "merged",
+          "round": 2
         }
       ],
       "earlier": [
@@ -4501,67 +4601,188 @@
           "state": "queued",
           "reason": "waits on the answer to ask 886-2",
           "freeDiskGb": 10.1
+        },
+        {
+          "nnn": "889",
+          "title": "Recipe builder: pick the supplier of an ingredient, and its unit follows",
+          "branch": "feat/889-recipe-ingredient-supplier-unit",
+          "state": "skipped",
+          "round": 1,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-10T12:01:18.832Z"
+            },
+            "reviewer": {
+              "model": "sonnet",
+              "at": "2026-12-10T13:18:23.460Z"
+            },
+            "builder fix": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-10T13:19:48.788Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 23.5,
+          "sha": "5477e5f72033b3bf8771a53f1708a9a178771140",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 3941.1,
+              "tokens": {
+                "input": 1753090,
+                "output": 7701
+              },
+              "exit": 0
+            },
+            {
+              "stage": "reviewer",
+              "model": "sonnet",
+              "seconds": 78.6,
+              "tokens": {
+                "input": 332432,
+                "output": 6181
+              },
+              "exit": 0
+            },
+            {
+              "stage": "builder fix",
+              "model": "sonnet",
+              "seconds": 73.7,
+              "tokens": {
+                "input": 366836,
+                "output": 5106
+              },
+              "exit": 0
+            }
+          ],
+          "roundCauses": [
+            "round 1: review STOP: major src/app/pages/recipe-builder/components/recipe-ingredients-table/recipe-ingredients-table.component.ts:865 P0: the shared-unit supplier hint is not on the unit select's option"
+          ],
+          "reason": "shares files with parked 888",
+          "park": {
+            "at": "2026-12-10T13:23:34.790Z",
+            "reason": "ESCALATE scope: ESCALATE: scope src/app/shared/custom-select/custom-select.component.ts, .html and .spec.ts are needed, because options are only { value, label } and the option buttons have no tooltip."
+          },
+          "parkBranch": "park/pilot-w3-889"
         }
       ],
       "tiers": [
-        "build"
+        "build",
+        "judgment"
       ],
-      "freeDiskGb": 23.5,
-      "sha": "5477e5f72033b3bf8771a53f1708a9a178771140",
+      "freeDiskGb": 10.4,
+      "sha": "309a5d6f4398501b102d89514caa827e31296811",
       "calls": [
         {
           "stage": "builder",
           "model": "sonnet",
-          "seconds": 3941.1,
+          "seconds": 1716.4,
           "tokens": {
-            "input": 1753090,
-            "output": 7701
-          },
-          "exit": 0
-        },
-        {
-          "stage": "reviewer",
-          "model": "sonnet",
-          "seconds": 78.6,
-          "tokens": {
-            "input": 332432,
-            "output": 6181
+            "input": 8264758,
+            "output": 66613
           },
           "exit": 0
         },
         {
           "stage": "builder fix",
           "model": "sonnet",
-          "seconds": 73.7,
+          "seconds": 2267.6,
           "tokens": {
-            "input": 366836,
-            "output": 5106
+            "input": 192286,
+            "output": 1815
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 53.1,
+          "tokens": {
+            "input": 365886,
+            "output": 6608
+          },
+          "exit": 0
+        },
+        {
+          "stage": "judgment builder",
+          "model": "opus",
+          "seconds": 2295.8,
+          "tokens": {
+            "input": 9055009,
+            "output": 57149
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 60.7,
+          "tokens": {
+            "input": 544512,
+            "output": 7418
           },
           "exit": 0
         }
       ],
-      "roundCauses": [
-        "round 1: review STOP: major src/app/pages/recipe-builder/components/recipe-ingredients-table/recipe-ingredients-table.component.ts:865 P0: the shared-unit supplier hint is not on the unit select's option"
+      "uiCards": [
+        {
+          "card": "`e2e/ui/889-1.spec.ts` (sign in with `signInQa`, demo data): open a recipe that uses rice (two suppliers, one of them selling it in a sack), open the truck butt",
+          "status": "unchecked",
+          "via": "none",
+          "page": "",
+          "screenshots": [],
+          "round": 1
+        }
       ],
-      "reason": "shares files with parked 888",
-      "park": {
-        "at": "2026-12-10T13:23:34.790Z",
-        "reason": "ESCALATE scope: ESCALATE: scope src/app/shared/custom-select/custom-select.component.ts, .html and .spec.ts are needed, because options are only { value, label } and the option buttons have no tooltip."
-      },
-      "parkBranch": "park/pilot-w3-889"
+      "roundCauses": [
+        "round 1: gate: pnpm run test:ci",
+        "round 2: review STOP: major src/app/core/services/recipe-cost.service.ts:426 wrong result: a unit's own price is dropped when the product has no priced supplier; major src/app/shared/supplier-picker/supplier-picker.component.spec.ts:260 weakened test: an existing plan 811 case was changed"
+      ],
+      "flakes": [
+        {
+          "command": "pnpm run test:ci",
+          "round": 1,
+          "via": "rerun",
+          "where": "gate",
+          "sha": "0bca4efb4ed75c235612550496dc8a7ca0a927d4",
+          "at": "2026-12-11T14:30:55.560Z",
+          "text": "flake: pnpm run test:ci (plan 889, round 1)"
+        }
+      ],
+      "escalations": [
+        {
+          "step": "round 2",
+          "check": "review"
+        }
+      ],
+      "replan": "no — the builder gave no planChange",
+      "resetToBase": "106566618a039991ae2204f8f95146b7ed78ba69",
+      "resetFrom": "0bca4efb4ed75c235612550496dc8a7ca0a927d4",
+      "checkedHead": "4f3d78f6e0eba1b1e5652e9311d6ff3e600d6971"
     },
     "890": {
       "nnn": "890",
       "title": "Invoice and menu imports: say when the file is not kept, explain every flag, unknown supplier in the field, fix the draft save",
       "branch": "feat/890-import-file-warning-flag",
-      "state": "skipped",
+      "state": "merged",
       "round": 0,
       "tier": "build",
       "models": {
         "builder": {
           "model": "sonnet",
           "tier": "build",
-          "at": "2026-12-10T13:26:38.634Z"
+          "at": "2026-12-11T22:01:23.532Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-11T22:09:40.967Z"
         }
       },
       "humanItems": [
@@ -4611,6 +4832,56 @@
           "at": "2026-12-11T10:29:22.571Z",
           "state": "skipped",
           "round": 0
+        },
+        {
+          "at": "2026-12-11T15:19:23.739Z",
+          "state": "parked",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T15:19:29.914Z",
+          "state": "parked",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T22:01:23.396Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T22:01:23.534Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T22:02:59.297Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T22:02:59.599Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T22:09:31.232Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T22:09:40.969Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T22:09:56.718Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T22:10:57.884Z",
+          "state": "merged",
+          "round": 0
         }
       ],
       "earlier": [
@@ -4621,21 +4892,102 @@
           "state": "queued",
           "reason": "waits on the answer to ask 886-2",
           "freeDiskGb": 10.1
+        },
+        {
+          "nnn": "890",
+          "title": "Invoice and menu imports: say when the file is not kept, explain every flag, unknown supplier in the field, fix the draft save",
+          "branch": "feat/890-import-file-warning-flag",
+          "state": "skipped",
+          "round": 0,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-10T13:26:38.634Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 23.5,
+          "sha": "33aec0339c1aba97db1afe6155aff52634bc072e",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 4463.9,
+              "tokens": {
+                "input": 21376917,
+                "output": 89289
+              },
+              "exit": 0
+            }
+          ],
+          "uiCards": [
+            {
+              "card": "`e2e/ui/890-1.spec.ts` on a seeded slot (demo data): open `/inventory/import`, paste a price list with one line whose unit is unreadable, hover the «לבדיקה» chi",
+              "status": "unchecked",
+              "via": "none",
+              "page": "",
+              "screenshots": [],
+              "round": 0
+            }
+          ],
+          "reason": "shares files with parked 888"
+        },
+        {
+          "nnn": "890",
+          "title": "Invoice and menu imports: say when the file is not kept, explain every flag, unknown supplier in the field, fix the draft save",
+          "branch": "feat/890-import-file-warning-flag",
+          "state": "parked",
+          "round": 0,
+          "tier": "build",
+          "models": {},
+          "tiers": [
+            "build"
+          ],
+          "reason": "worktree: merging origin/orch/pilot-w3 into feat/890-import-file-warning-flag conflicts: public/assets/data/dictionary.json, src/app/shared/custom-select/custom-select.component.spec.ts",
+          "freeDiskGb": 22
+        },
+        {
+          "nnn": "890",
+          "title": "Invoice and menu imports: say when the file is not kept, explain every flag, unknown supplier in the field, fix the draft save",
+          "branch": "feat/890-import-file-warning-flag",
+          "state": "parked",
+          "round": 0,
+          "tier": "build",
+          "models": {},
+          "tiers": [
+            "build"
+          ],
+          "reason": "worktree: merging origin/orch/pilot-w3 into feat/890-import-file-warning-flag conflicts: public/assets/data/dictionary.json, src/app/shared/custom-select/custom-select.component.spec.ts",
+          "freeDiskGb": 22
         }
       ],
       "tiers": [
         "build"
       ],
-      "freeDiskGb": 23.5,
-      "sha": "33aec0339c1aba97db1afe6155aff52634bc072e",
+      "freeDiskGb": 19.5,
+      "sha": "360e74ee4c41a60858b5b363b11292b9a8cabc8b",
       "calls": [
         {
           "stage": "builder",
           "model": "sonnet",
-          "seconds": 4463.9,
+          "seconds": 93.1,
           "tokens": {
-            "input": 21376917,
-            "output": 89289
+            "input": 82695,
+            "output": 2006
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 13.9,
+          "tokens": {
+            "input": 186076,
+            "output": 1117
           },
           "exit": 0
         }
@@ -4650,27 +5002,16 @@
           "round": 0
         }
       ],
-      "reason": "shares files with parked 888"
+      "checkedHead": "5e7d4ce1af920d48da437ea3142d84a7996c8547"
     },
     "891": {
       "nnn": "891",
       "title": "Upload several invoices at once and review them on one screen",
       "branch": "feat/891-several-invoices-one-review",
-      "state": "fixing",
-      "round": 2,
-      "tier": "judgment",
-      "models": {
-        "builder": {
-          "model": "sonnet",
-          "tier": "build",
-          "at": "2026-12-10T06:59:37.722Z"
-        },
-        "judgment builder": {
-          "model": "opus",
-          "tier": "judgment",
-          "at": "2026-12-10T07:32:29.695Z"
-        }
-      },
+      "state": "parked",
+      "round": 0,
+      "tier": "build",
+      "models": {},
       "humanItems": [
         "the price import · choose two invoice photos together · each is read on its own, a section appears for each with its own supplier, date, number and lines; nothing from one shows in the other.",
         "the price import · choose three files where one is not an invoice (a photo of a plate) · two sections are ready and the third says it could not be read, with a retry; the two good ones still save.",
@@ -4772,6 +5113,16 @@
           "at": "2026-12-10T07:32:29.702Z",
           "state": "fixing",
           "round": 2
+        },
+        {
+          "at": "2026-12-12T12:42:44.819Z",
+          "state": "parked",
+          "round": 0
+        },
+        {
+          "at": "2026-12-12T12:42:52.661Z",
+          "state": "parked",
+          "round": 0
         }
       ],
       "earlier": [
@@ -4884,46 +5235,106 @@
             "reason": "replan needed: ESCALATE: scope — `pnpm exec ng test` on the specs exits 1 with 5 failures outside this plan's scope (business-settings-tab 1, counter 2, month-figures 1, voice-note 1), so the `pnpm run test:ci` gate cannot pass without editing those four spec files."
           },
           "parkBranch": "park/pilot-w3-891"
+        },
+        {
+          "nnn": "891",
+          "title": "Upload several invoices at once and review them on one screen",
+          "branch": "feat/891-several-invoices-one-review",
+          "state": "fixing",
+          "round": 2,
+          "tier": "judgment",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-10T06:59:37.722Z"
+            },
+            "judgment builder": {
+              "model": "opus",
+              "tier": "judgment",
+              "at": "2026-12-10T07:32:29.695Z"
+            }
+          },
+          "tiers": [
+            "build",
+            "judgment"
+          ],
+          "freeDiskGb": 5.3,
+          "sha": "a25b94494816702c88a2ce65a4150719c8079e15",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 824,
+              "tokens": {
+                "input": 1308118,
+                "output": 16232
+              },
+              "exit": 0
+            }
+          ],
+          "roundCauses": [
+            "round 2: gate: pnpm run test:ci"
+          ],
+          "escalations": [
+            {
+              "step": "round 2",
+              "check": "pnpm run test:ci"
+            }
+          ],
+          "replan": "no — the builder gave no planChange",
+          "resetToBase": "515c8e09084aa03356fcd78606963236043484d6",
+          "resetFrom": "a25b94494816702c88a2ce65a4150719c8079e15"
+        },
+        {
+          "nnn": "891",
+          "title": "Upload several invoices at once and review them on one screen",
+          "branch": "feat/891-several-invoices-one-review",
+          "state": "parked",
+          "round": 0,
+          "tier": "build",
+          "models": {},
+          "tiers": [
+            "build"
+          ],
+          "reason": "worktree: merging origin/orch/pilot-w3 into feat/891-several-invoices-one-review conflicts: docs/brain/component-families.md, public/assets/data/dictionary.json, src/app/pages/breadcrumbs.md, src/app/pages/inventory/components/inventory-product-list/inventory-product-list.component.spec.ts, src/app/pages/inventory/components/product-import/invoice-header-strip/invoice-header-st",
+          "freeDiskGb": 17
         }
       ],
       "tiers": [
-        "build",
-        "judgment"
+        "build"
       ],
-      "freeDiskGb": 5.3,
-      "sha": "a25b94494816702c88a2ce65a4150719c8079e15",
-      "calls": [
-        {
-          "stage": "builder",
-          "model": "sonnet",
-          "seconds": 824,
-          "tokens": {
-            "input": 1308118,
-            "output": 16232
-          },
-          "exit": 0
-        }
-      ],
-      "roundCauses": [
-        "round 2: gate: pnpm run test:ci"
-      ],
-      "escalations": [
-        {
-          "step": "round 2",
-          "check": "pnpm run test:ci"
-        }
-      ],
-      "replan": "no — the builder gave no planChange",
-      "resetToBase": "515c8e09084aa03356fcd78606963236043484d6",
-      "resetFrom": "a25b94494816702c88a2ce65a4150719c8079e15"
+      "reason": "worktree: merging origin/orch/pilot-w3 into feat/891-several-invoices-one-review conflicts: docs/brain/component-families.md, public/assets/data/dictionary.json, src/app/pages/breadcrumbs.md, src/app/pages/inventory/components/inventory-product-list/inventory-product-list.component.spec.ts, src/app/pages/inventory/components/product-import/invoice-header-strip/invoice-header-st",
+      "freeDiskGb": 17
     },
     "892": {
       "nnn": "892",
-      "round": 0,
-      "models": {},
-      "state": "skipped",
-      "reason": "shares files with parked 888",
-      "freeDiskGb": 23.5,
+      "title": "Stock count areas: multi-select, drag to order, add products from the area itself; phone header lines up",
+      "branch": "feat/892-stock-count-areas-multiselect",
+      "state": "merged",
+      "round": 1,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-11T15:20:55.846Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-11T16:34:52.682Z"
+        },
+        "builder fix": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-11T16:11:16.008Z"
+        }
+      },
+      "humanItems": [
+        "the stock count, owner, an area chosen · press «עריכת המוצרים» on the area · a panel opens under the chips with a search box that adds several products at once, and the area's products in a list with a grip and an «×» on each; add three products, drag one to the top, remove one, save · the count list shows the area's products in that order.",
+        "the stock count, owner · open «ניהול אזורים» · it only creates, renames, sets how often to count and deletes areas; no product list, no up/down arrows.",
+        "the stock count at a phone width (360 and 390 px, real phone or a clean browser window with no DevTools open), the whole kitchen and an area · look at the header above the rows · the headings sit over their columns, or there is no header on a phone; nothing slides out to the left."
+      ],
       "history": [
         {
           "at": "2026-12-09T22:23:06.166Z",
@@ -4944,16 +5355,173 @@
           "at": "2026-12-11T10:29:22.741Z",
           "state": "skipped",
           "round": 0
+        },
+        {
+          "at": "2026-12-11T15:20:55.700Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T15:20:55.847Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T16:04:10.209Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T16:04:10.585Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T16:10:08.042Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T16:10:18.352Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T16:11:15.685Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T16:11:15.849Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-11T16:11:16.009Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-11T16:29:04.581Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-11T16:34:44.276Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-11T16:34:52.683Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-11T16:35:49.762Z",
+          "state": "merging",
+          "round": 1
+        },
+        {
+          "at": "2026-12-11T16:36:40.077Z",
+          "state": "merged",
+          "round": 1
         }
-      ]
+      ],
+      "earlier": [
+        {
+          "nnn": "892",
+          "round": 0,
+          "models": {},
+          "state": "skipped",
+          "reason": "shares files with parked 888",
+          "freeDiskGb": 23.5
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 15.5,
+      "sha": "ec25108f202c33c89669b1d8f818b2a5c89dfca0",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 2591.7,
+          "tokens": {
+            "input": 8988125,
+            "output": 67870
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 55.5,
+          "tokens": {
+            "input": 521841,
+            "output": 7137
+          },
+          "exit": 0
+        },
+        {
+          "stage": "builder fix",
+          "model": "sonnet",
+          "seconds": 1065.8,
+          "tokens": {
+            "input": 1798705,
+            "output": 14523
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 55.6,
+          "tokens": {
+            "input": 479112,
+            "output": 7108
+          },
+          "exit": 0
+        }
+      ],
+      "uiCards": [
+        {
+          "card": "`e2e/ui/892-1.spec.ts` on a seeded slot (demo data): open `/inventory/count`, choose an area chip, press «עריכת המוצרים», add two products with the multi-select",
+          "status": "unchecked",
+          "via": "none",
+          "page": "",
+          "screenshots": [],
+          "round": 0
+        }
+      ],
+      "roundCauses": [
+        "round 1: review STOP: major src/app/pages/inventory/components/stock-count/stock-count.component.html:253 wrong result: finishing the count discards unsaved area-editor changes without asking"
+      ],
+      "checkedHead": "0965f364d4c8114a5df5063d78a71958654aa626"
     },
     "893": {
       "nnn": "893",
+      "title": "Waste report export, daily prep opens the recipe at the amount to make, units beside par and stock",
+      "branch": "feat/893-waste-export-daily-prep",
+      "state": "merged",
       "round": 0,
-      "models": {},
-      "state": "skipped",
-      "reason": "shares files with parked 888",
-      "freeDiskGb": 23.5,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-11T16:39:33.577Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-11T17:02:50.235Z"
+        }
+      },
+      "humanItems": [
+        "the waste page · press «ייצוא» above the report, pick «ייצוא» in the preview · an Excel file downloads with the report of the chosen period (by reason, by station, top items, every entry); the preview looks like the menu's export preview.",
+        "the waste page, a product that was counted · save a waste of 1 kg · a line says what is left now; open `/inventory/par` and the «במלאי» of that product is lower by the same amount. With a product never counted · the line says it was not counted yet.",
+        "daily prep · type nothing, look at the «במלאי» box · the par amount shows faded inside it with its unit; type another amount and leave the box · it saves; press «למתכון» on a line · the recipe opens already at the amount to make."
+      ],
       "history": [
         {
           "at": "2026-12-09T22:23:06.664Z",
@@ -4974,16 +5542,137 @@
           "at": "2026-12-11T10:29:22.882Z",
           "state": "skipped",
           "round": 0
+        },
+        {
+          "at": "2026-12-11T16:39:33.446Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T16:39:33.578Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T16:52:16.693Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T16:52:17.015Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T17:02:41.251Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T17:02:50.236Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T17:03:36.571Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T17:04:26.565Z",
+          "state": "merged",
+          "round": 0
         }
-      ]
+      ],
+      "earlier": [
+        {
+          "nnn": "893",
+          "round": 0,
+          "models": {},
+          "state": "skipped",
+          "reason": "shares files with parked 888",
+          "freeDiskGb": 23.5
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 19.7,
+      "sha": "ce641cb5fb6e97f7b196293f573c8d8139398246",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 760.1,
+          "tokens": {
+            "input": 6176793,
+            "output": 59976
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 44.5,
+          "tokens": {
+            "input": 374556,
+            "output": 5532
+          },
+          "exit": 0
+        }
+      ],
+      "uiCards": [
+        {
+          "card": "`e2e/ui/893-1.spec.ts` on a seeded slot (demo data): open `/daily-prep` on a day with a sheet, read a line's «להכין: 20 …», press its recipe link, and see the c",
+          "status": "unchecked",
+          "via": "none",
+          "page": "",
+          "screenshots": [],
+          "round": 0
+        }
+      ],
+      "flakes": [
+        {
+          "command": "pnpm run test:ci",
+          "round": 0,
+          "via": "rerun",
+          "where": "gate",
+          "sha": "068ed0e582a74664680e215f11202ed4dd7a08ce",
+          "at": "2026-12-11T17:02:40.990Z",
+          "text": "flake: pnpm run test:ci (plan 893, round 0)"
+        }
+      ],
+      "checkedHead": "068ed0e582a74664680e215f11202ed4dd7a08ce"
     },
     "894": {
       "nnn": "894",
-      "round": 0,
-      "models": {},
-      "state": "skipped",
-      "reason": "shares files with parked 888",
-      "freeDiskGb": 23.5,
+      "title": "Events: timeline rows stay put, crew shows what is missing, order texts rounded, one delivery date",
+      "branch": "feat/894-events-timeline-crew-order",
+      "state": "merged",
+      "round": 1,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-12T12:44:31.014Z"
+        },
+        "builder fix": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-12T13:09:36.421Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-12T13:27:19.677Z"
+        }
+      },
+      "humanItems": [
+        "An event with several steps · open the day card, change the time of the first step to after the last one, then close the card and open it again · the rows stay where they are while you type, and sort only after closing; arrival (set-up) and serving show the times you typed on the day schedule page.",
+        "An event with the crew card in a business with no roles set · open the crew card · a hint says no roles are defined, with a link that opens the business settings roles list.",
+        "An event with two planned roles in the pricing meter and fewer crew rows · open the crew card · the total line and the shortage per role show.",
+        "A supplier order sheet and the reorder page · read each supplier card · only the next delivery date shows (and the late warning where it applies); no «להזמין עד»."
+      ],
       "history": [
         {
           "at": "2026-12-09T22:23:07.153Z",
@@ -5004,16 +5693,333 @@
           "at": "2026-12-11T10:29:23.024Z",
           "state": "skipped",
           "round": 0
+        },
+        {
+          "at": "2026-12-11T17:06:36.219Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T17:06:36.395Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T17:28:09.196Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T17:28:09.594Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T17:28:18.178Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T17:28:18.465Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T17:28:18.611Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T17:29:04.113Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T17:29:10.451Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-11T17:29:10.609Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-11T17:30:00.856Z",
+          "state": "parked",
+          "round": 1
+        },
+        {
+          "at": "2026-12-11T22:11:54.253Z",
+          "state": "parked",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T22:11:59.166Z",
+          "state": "parked",
+          "round": 0
+        },
+        {
+          "at": "2026-12-12T12:44:30.809Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-12T12:44:31.016Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-12T12:59:42.837Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-12T12:59:43.156Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-12T13:09:36.077Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-12T13:09:36.258Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-12T13:09:36.422Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-12T13:21:48.411Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-12T13:27:11.491Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-12T13:27:19.679Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-12T13:28:10.826Z",
+          "state": "merging",
+          "round": 1
+        },
+        {
+          "at": "2026-12-12T13:29:10.001Z",
+          "state": "merged",
+          "round": 1
         }
-      ]
+      ],
+      "earlier": [
+        {
+          "nnn": "894",
+          "round": 0,
+          "models": {},
+          "state": "skipped",
+          "reason": "shares files with parked 888",
+          "freeDiskGb": 23.5
+        },
+        {
+          "nnn": "894",
+          "title": "Events: timeline rows stay put, crew shows what is missing, order texts rounded, one delivery date",
+          "branch": "feat/894-events-timeline-crew-order",
+          "state": "parked",
+          "round": 1,
+          "tier": "judgment",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-11T17:06:36.394Z"
+            },
+            "builder fix": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-11T17:28:18.609Z"
+            },
+            "judgment builder": {
+              "model": "opus",
+              "tier": "judgment",
+              "at": "2026-12-11T17:29:10.607Z"
+            }
+          },
+          "tiers": [
+            "build",
+            "judgment"
+          ],
+          "freeDiskGb": 20,
+          "sha": "be51c90f826920165da6fce768d206a6a3ba9114",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 1290,
+              "tokens": {
+                "input": 3091968,
+                "output": 33075
+              },
+              "exit": 0
+            },
+            {
+              "stage": "builder fix",
+              "model": "sonnet",
+              "seconds": 45.2,
+              "tokens": {
+                "input": 128612,
+                "output": 2170
+              },
+              "exit": 0
+            },
+            {
+              "stage": "judgment builder",
+              "model": "opus",
+              "seconds": 49.8,
+              "tokens": {
+                "input": 201374,
+                "output": 3752
+              },
+              "exit": 0
+            }
+          ],
+          "uiCards": [
+            {
+              "card": "`e2e/ui/894-1.spec.ts` on a seeded slot (demo data): sign in with `signInQa`, open an event, open the card «לוח זמנים ליום האירוע», add a step and see it listed",
+              "status": "unchecked",
+              "via": "none",
+              "page": "",
+              "screenshots": [],
+              "round": 0
+            }
+          ],
+          "roundCauses": [
+            "round 1: gate: node --test server/test/purchase-order-email.test.js",
+            "round 1: builder blocked: The CHECKS entry `node --test server/test/purchase-order-email.test.js` exits 1 because the file is a vitest test (`beforeAll is not defined`). The run's check list must use the vitest command instead."
+          ],
+          "escalations": [
+            {
+              "step": "round 1",
+              "check": "builder blocked: The CHECKS entry `node --test server/test/purchase-order-email.test.js` exits 1 because the file is a vitest test (`beforeAll is not defined`). The run's check list must use the vites"
+            }
+          ],
+          "replan": "yes — The plan's Done-when check used `node --test` on a vitest file, so it can never pass. I changed it to the vitest command in the plan file.",
+          "resetToBase": "ce641cb5fb6e97f7b196293f573c8d8139398246",
+          "resetFrom": "2fedd1f429c870e11549b9b5726ded2903f70530",
+          "reason": "replan needed: One Done-when item (plan line 32) can never be met as written: it runs a vitest file with node --test. On the run branch it must become `pnpm --dir server exec vitest run test/purchase-order-email.test.js`, which passes at base (exit 0, 17 "
+        },
+        {
+          "nnn": "894",
+          "title": "Events: timeline rows stay put, crew shows what is missing, order texts rounded, one delivery date",
+          "branch": "feat/894-events-timeline-crew-order",
+          "state": "parked",
+          "round": 0,
+          "tier": "build",
+          "models": {},
+          "tiers": [
+            "build"
+          ],
+          "reason": "worktree: plan branch feat/894-events-timeline-crew-order is checked out in C:/coding projects/Cursor/foodVibe1.0-wt-3 — run git switch --detach in that folder, or close the session using it",
+          "freeDiskGb": 20.6
+        },
+        {
+          "nnn": "894",
+          "title": "Events: timeline rows stay put, crew shows what is missing, order texts rounded, one delivery date",
+          "branch": "feat/894-events-timeline-crew-order",
+          "state": "parked",
+          "round": 0,
+          "tier": "build",
+          "models": {},
+          "tiers": [
+            "build"
+          ],
+          "reason": "worktree: plan branch feat/894-events-timeline-crew-order is checked out in C:/coding projects/Cursor/foodVibe1.0-wt-3 — run git switch --detach in that folder, or close the session using it",
+          "freeDiskGb": 20.6
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 12.2,
+      "sha": "7cc5c5dc1f6a40ef77370bcd27fb678d4c9f53c2",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 909.2,
+          "tokens": {
+            "input": 4641004,
+            "output": 47204
+          },
+          "exit": 0
+        },
+        {
+          "stage": "builder fix",
+          "model": "sonnet",
+          "seconds": 729.4,
+          "tokens": {
+            "input": 546558,
+            "output": 8757
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 49.8,
+          "tokens": {
+            "input": 339147,
+            "output": 5487
+          },
+          "exit": 0
+        }
+      ],
+      "uiCards": [
+        {
+          "card": "`e2e/ui/894-1.spec.ts` on a seeded slot (demo data): sign in with `signInQa`, open an event, open the card «לוח זמנים ליום האירוע», add a step and see it listed",
+          "status": "unchecked",
+          "via": "none",
+          "page": "",
+          "screenshots": [],
+          "round": 0
+        }
+      ],
+      "roundCauses": [
+        "round 1: gate: pnpm run test:ci"
+      ],
+      "checkedHead": "1592312815041960d6f8cccdfee41d40ebcf80bf"
     },
     "895": {
       "nnn": "895",
+      "title": "Restaurant menu: open a dish by clicking its row, dish name links to its recipe, calm row hover",
+      "branch": "feat/895-restaurant-menu-row-click",
+      "state": "merged",
       "round": 0,
-      "models": {},
-      "state": "skipped",
-      "reason": "shares files with parked 888",
-      "freeDiskGb": 23.5,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-11T22:13:25.453Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-11T22:27:19.181Z"
+        }
+      },
+      "humanItems": [
+        "`/restaurant-menu` · move the mouse down the rows, including a row with the light-red changed-cost colour · every cell of the hovered row changes together (no half white, half coloured row), a changed-cost row stays light red and slightly darker on hover, and the cursor is a pointer on the row.",
+        "The same hover on two other list pages (the products list and the suppliers list) · each hovered row has one colour across all its cells; nothing looks different from before except that the carousel cells now join.",
+        "`/restaurant-menu` at phone width · tap a row's price cell · the dish popup opens; tap the name · the recipe opens."
+      ],
       "history": [
         {
           "at": "2026-12-09T22:23:07.479Z",
@@ -5034,16 +6040,120 @@
           "at": "2026-12-11T10:29:23.183Z",
           "state": "skipped",
           "round": 0
+        },
+        {
+          "at": "2026-12-11T22:13:25.317Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T22:13:25.455Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T22:20:59.009Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T22:20:59.326Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T22:27:11.298Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T22:27:19.183Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T22:27:33.810Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T22:28:22.921Z",
+          "state": "merged",
+          "round": 0
         }
-      ]
+      ],
+      "earlier": [
+        {
+          "nnn": "895",
+          "round": 0,
+          "models": {},
+          "state": "skipped",
+          "reason": "shares files with parked 888",
+          "freeDiskGb": 23.5
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 19.3,
+      "sha": "69e458ef9440bdf12ee528326c11d747de18e6c5",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 450.9,
+          "tokens": {
+            "input": 2213864,
+            "output": 21242
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 13.1,
+          "tokens": {
+            "input": 74721,
+            "output": 1298
+          },
+          "exit": 0
+        }
+      ],
+      "uiCards": [
+        {
+          "card": "`e2e/ui/895-1.spec.ts` on a seeded slot (demo data): open `/restaurant-menu`, click the price cell of the dish «דמו — פלטת עוף וסלט» and see the dish popup; clo",
+          "status": "unchecked",
+          "via": "none",
+          "page": "",
+          "screenshots": [],
+          "round": 0
+        }
+      ],
+      "checkedHead": "af75796709c9e6e2cba63cfd047c18089560220e"
     },
     "896": {
       "nnn": "896",
+      "title": "App-wide: drop the clear × from dropdowns, page loads look the same on reload",
+      "branch": "feat/896-clear-button-reload-loader",
+      "state": "merged",
       "round": 0,
-      "models": {},
-      "state": "skipped",
-      "reason": "shares files with parked 888",
-      "freeDiskGb": 23.5,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-11T22:30:33.025Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-11T23:03:10.571Z"
+        }
+      },
+      "humanItems": [
+        "Any list page (the products list, the recipe book, the events calendar) · reload the page with F5 · the page frame shows at once and the loader sits inside the list area; no white screen with only a loader.",
+        "The recipe builder (open any recipe), then reload · the page still waits until the recipe and its ingredients are loaded, and no ingredient shows as missing.",
+        "Any dropdown (the unit select, a category multi-select, the event type picker) on a narrow phone and in a narrow table cell · the field shows no × and no gap at its end; the page search boxes (products, recipe book) still show the × when you type."
+      ],
       "history": [
         {
           "at": "2026-12-09T22:23:07.799Z",
@@ -5064,16 +6174,141 @@
           "at": "2026-12-11T10:29:23.324Z",
           "state": "skipped",
           "round": 0
+        },
+        {
+          "at": "2026-12-11T22:30:32.842Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T22:30:33.026Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T22:52:39.809Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T22:52:40.164Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T23:03:01.757Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T23:03:10.572Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T23:03:34.792Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T23:04:23.926Z",
+          "state": "merged",
+          "round": 0
         }
-      ]
+      ],
+      "earlier": [
+        {
+          "nnn": "896",
+          "round": 0,
+          "models": {},
+          "state": "skipped",
+          "reason": "shares files with parked 888",
+          "freeDiskGb": 23.5
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 21.7,
+      "sha": "ac1d2b3e11849881dd491daebb006044b9b921d8",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 1324.2,
+          "tokens": {
+            "input": 15442998,
+            "output": 71531
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 22.7,
+          "tokens": {
+            "input": 257133,
+            "output": 1996
+          },
+          "exit": 0
+        }
+      ],
+      "uiCards": [
+        {
+          "card": "`e2e/ui/896-1.spec.ts` on a seeded slot (demo data): sign in with `signInQa`, open `/recipe-book`, reload the page with the network slowed (Playwright `route` d",
+          "status": "unchecked",
+          "via": "none",
+          "page": "",
+          "screenshots": [],
+          "round": 0
+        }
+      ],
+      "flakes": [
+        {
+          "command": "pnpm run test:ci",
+          "round": 0,
+          "via": "rerun",
+          "where": "gate",
+          "sha": "e9447a0852cf6c449d1b6aabb897cff1e40da456",
+          "at": "2026-12-11T23:03:01.490Z",
+          "text": "flake: pnpm run test:ci (plan 896, round 0)"
+        }
+      ],
+      "checkedHead": "e9447a0852cf6c449d1b6aabb897cff1e40da456"
     },
     "897": {
       "nnn": "897",
-      "round": 0,
-      "models": {},
-      "state": "skipped",
-      "reason": "shares files with parked 888",
-      "freeDiskGb": 23.5,
+      "title": "Recipe builder export in the same popup as the menu export",
+      "branch": "feat/897-recipe-export-popup-like",
+      "state": "parked",
+      "round": 2,
+      "tier": "judgment",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-12T14:46:29.221Z"
+        },
+        "builder fix": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-12T15:35:07.157Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-12T15:58:16.198Z"
+        },
+        "judgment builder": {
+          "model": "opus",
+          "tier": "judgment",
+          "at": "2026-12-12T15:59:13.226Z"
+        }
+      },
+      "humanItems": [
+        "A dish in the recipe builder · press «ייצוא» in the top bar · a centred popup opens that looks like the menu's export popup (same title bar, rows, buttons, backdrop); no panel drops from the top.",
+        "The same popup · try the whole recipe, the prep checklist by dish, the shopping list for all and the shopping list split by supplier, each with «תצוגה» and «ייצוא» · each shows the right preview, or downloads the right file, and the popup closes first.",
+        "The menu builder · press its export button · the menu's popup looks and behaves exactly as before."
+      ],
       "history": [
         {
           "at": "2026-12-09T22:23:08.111Z",
@@ -5094,8 +6329,337 @@
           "at": "2026-12-11T10:29:23.468Z",
           "state": "skipped",
           "round": 0
+        },
+        {
+          "at": "2026-12-11T23:06:34.556Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T23:06:34.698Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T23:22:47.737Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T23:22:48.054Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T23:22:56.591Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T23:22:56.860Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-11T23:22:56.998Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-12T13:29:56.893Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-12T13:29:57.042Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-12T13:33:12.173Z",
+          "state": "parked",
+          "round": 0
+        },
+        {
+          "at": "2026-12-12T13:33:57.579Z",
+          "state": "asking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-12T14:46:29.081Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-12T14:46:29.222Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-12T15:24:34.874Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-12T15:24:35.159Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-12T15:35:06.818Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-12T15:35:06.989Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-12T15:35:07.159Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-12T15:52:36.279Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-12T15:58:06.171Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-12T15:58:16.200Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-12T15:59:06.925Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-12T15:59:13.091Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-12T15:59:13.227Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-12T16:24:30.612Z",
+          "state": "gate",
+          "round": 2
+        },
+        {
+          "at": "2026-12-12T16:24:30.902Z",
+          "state": "gate",
+          "round": 2
+        },
+        {
+          "at": "2026-12-12T16:34:14.104Z",
+          "state": "gate",
+          "round": 2
+        },
+        {
+          "at": "2026-12-12T16:34:14.287Z",
+          "state": "parked",
+          "round": 2
+        },
+        {
+          "at": "2026-12-12T16:35:47.060Z",
+          "state": "asking",
+          "round": 2
+        },
+        {
+          "at": "2026-12-12T16:35:48.286Z",
+          "state": "parked",
+          "round": 2
         }
-      ]
+      ],
+      "earlier": [
+        {
+          "nnn": "897",
+          "round": 0,
+          "models": {},
+          "state": "skipped",
+          "reason": "shares files with parked 888",
+          "freeDiskGb": 23.5
+        },
+        {
+          "nnn": "897",
+          "title": "Recipe builder export in the same popup as the menu export",
+          "branch": "feat/897-recipe-export-popup-like",
+          "state": "building",
+          "round": 0,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-11T23:06:34.697Z"
+            },
+            "builder fix": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-11T23:22:56.997Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 22.7,
+          "sha": "c5764eb8ea79313b9d71af241b0e505e4f626b14",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 970.3,
+              "tokens": {
+                "input": 6162292,
+                "output": 54200
+              },
+              "exit": 0
+            }
+          ],
+          "uiCards": [
+            {
+              "card": "`e2e/ui/897-1.spec.ts` on a seeded slot (demo data): sign in with `signInQa`, open a dish in the recipe builder, press «ייצוא» and see the popup titled «צ׳קליסט",
+              "status": "unchecked",
+              "via": "none",
+              "page": "",
+              "screenshots": [],
+              "round": 0
+            }
+          ],
+          "roundCauses": [
+            "round 1: gate: node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w3 --plan plans/897-recipe-export-popup-like-menu.plan.md"
+          ]
+        },
+        {
+          "nnn": "897",
+          "title": "Recipe builder export in the same popup as the menu export",
+          "branch": "feat/897-recipe-export-popup-like",
+          "state": "asking",
+          "round": 0,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-12T13:29:57.041Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 19.6,
+          "reason": "asking 897-1: ESCALATE design: `node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w3 --plan plans/897-recipe-export-popup-like-menu.plan.md` exits 1 with `KIT_DEBT: reuse-copy.modal-shell 2 → 3 — new in src/app/shared/export-sheet/export-sheet.component.html`, because the kit rule exclud",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 194.8,
+              "tokens": {
+                "input": 731714,
+                "output": 12972
+              },
+              "exit": 0
+            }
+          ],
+          "park": {
+            "at": "2026-12-12T13:33:49.046Z",
+            "reason": "ESCALATE design: `node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w3 --plan plans/897-recipe-export-popup-like-menu.plan.md` exits 1 with `KIT_DEBT: reuse-copy.modal-shell 2 → 3 — new in src/app/shared/export-sheet/export-sheet.component.html`, because the kit rule exclud"
+          },
+          "parkBranch": "park/pilot-w3-897"
+        }
+      ],
+      "escalations": [
+        {
+          "step": "resumed after: asking 897-1: ESCALATE design: `node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w3 --plan plans/897-recip",
+          "check": "(not given)"
+        },
+        {
+          "step": "round 2",
+          "check": "review"
+        }
+      ],
+      "replan": "no — the builder gave no planChange",
+      "tiers": [
+        "build",
+        "judgment"
+      ],
+      "freeDiskGb": 23.9,
+      "sha": "a0a883082648a8c163f0a540af44b28513a44fc0",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 2283,
+          "tokens": {
+            "input": 1790182,
+            "output": 20549
+          },
+          "exit": 0
+        },
+        {
+          "stage": "builder fix",
+          "model": "sonnet",
+          "seconds": 1046.4,
+          "tokens": {
+            "input": 742270,
+            "output": 11934
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 49.2,
+          "tokens": {
+            "input": 562817,
+            "output": 5988
+          },
+          "exit": 0
+        },
+        {
+          "stage": "judgment builder",
+          "model": "opus",
+          "seconds": 1514.7,
+          "tokens": {
+            "input": 470830,
+            "output": 3993
+          },
+          "exit": 0
+        }
+      ],
+      "uiCards": [
+        {
+          "card": "`e2e/ui/897-1.spec.ts` on a seeded slot (demo data): sign in with `signInQa`, open a dish in the recipe builder, press «ייצוא» and see the popup titled «צ׳קליסט",
+          "status": "unchecked",
+          "via": "none",
+          "page": "",
+          "screenshots": [],
+          "round": 2
+        }
+      ],
+      "roundCauses": [
+        "round 1: gate: pnpm run test:ci",
+        "round 2: review STOP: major src/app/core/services/recipe-export.service.ts:517 wrong result: nested preparation scaled without unit conversion; major src/app/core/services/recipe-export.service.ts:529 P0: by-supplier split ignores the supplier chosen on the ingredient",
+        "round 3: gate: pnpm run test:ci"
+      ],
+      "resetToBase": "7cc5c5dc1f6a40ef77370bcd27fb678d4c9f53c2",
+      "resetFrom": "5f4cb4c175131b6bc3056407e7f8a016300d2850",
+      "reason": "gate: pnpm run test:ci (fix rounds used: 2 of 2) — needs the Human — ask 897-2 answered: park (by the advisor)",
+      "park": {
+        "at": "2026-12-12T16:35:36.645Z",
+        "reason": "gate: pnpm run test:ci (fix rounds used: 2 of 2) — needs the Human"
+      },
+      "parkBranch": "park/pilot-w3-897"
     }
   },
   "notes": [
@@ -6760,12 +8324,415 @@
     {
       "at": "2026-12-11T10:29:23.759Z",
       "text": "make this a default? two lines that use .c-field-error keep their room on purpose: the booking offer line (.nb-line, which replaces another line of the same height) and the join page's signed-in status shown when the page (trigger: destructive-action) — reply: default yes run-destructive-action"
+    },
+    {
+      "at": "2026-12-11T13:03:22.328Z",
+      "plan": "889",
+      "text": "the folder foodVibe1.0-orch-pilot-w3-889 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-11T13:31:59.229Z",
+      "plan": "889",
+      "text": "builder left undone (round 0): [ui] e2e/ui/889-1.spec.ts: written, not run; src/app/core/utils/breadcrumbs.md: not created, because utils/ is not a breadcrumbs seam and breadcrumbs-check would flag it as stray; docs/brain/inventory.md: unchanged, because the util belongs to the existing helpers family"
+    },
+    {
+      "at": "2026-12-11T13:32:02.165Z",
+      "plan": "889",
+      "text": "[ui] `e2e/ui/889-1.spec.ts` (sign in with `signInQa`, demo data): open a recipe that uses rice (two suppliers, one of them selling it in a sack), open the truck: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-11T13:42:44.028Z",
+      "plan": "889",
+      "text": "GATE: pnpm run test:ci failed (exit 1); run once more alone under the heavy lock: exit 1 (fail)"
+    },
+    {
+      "at": "2026-12-11T14:20:32.409Z",
+      "plan": "889",
+      "text": "builder left undone (round 1): gate-1: the second of the 2 failing tests was not identified or reproduced; the full pnpm run test:ci is left to the gate; e2e/ui/889-1.spec.ts: written, not run; e2e-qa/sweep.spec.ts and e2e/ui/751-4.spec.ts: listed by builder-tests, not run (they need a running app)"
+    },
+    {
+      "at": "2026-12-11T14:20:35.301Z",
+      "plan": "889",
+      "text": "[ui] `e2e/ui/889-1.spec.ts` (sign in with `signInQa`, demo data): open a recipe that uses rice (two suppliers, one of them selling it in a sack), open the truck: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-11T14:30:55.328Z",
+      "plan": "889",
+      "text": "GATE: pnpm run test:ci failed (exit 1); run once more alone under the heavy lock: exit 0 (pass)"
+    },
+    {
+      "at": "2026-12-11T14:32:08.614Z",
+      "plan": "889",
+      "text": "escalated to a fresh judgment-tier builder (round 2): review STOP: major src/app/core/services/recipe-cost.service.ts:426 wrong result: a unit's own price is dropped when the product has no priced supplier; major src/app/shared/supplier-picker/supplier-picker.component.spec.ts:260 weakened test: an existing plan 811 case was changed to stop waiting for the frame"
+    },
+    {
+      "at": "2026-12-11T15:10:24.879Z",
+      "plan": "889",
+      "text": "builder left undone (round 2): [ui] 889-1 (pick the sack supplier of rice, the unit shows «שק» and the cost changes): written, not run"
+    },
+    {
+      "at": "2026-12-11T15:19:24.106Z",
+      "plan": "890",
+      "text": "parked for the environment (worktree: merging origin/orch/pilot-w3 into feat/890-import-file-warning-flag conflicts: public/assets/data/dictionary.json, src/app/shared/custom-select/custom) — run once more before anything it holds is held or skipped"
+    },
+    {
+      "at": "2026-12-11T15:20:55.552Z",
+      "plan": "892",
+      "text": "the folder foodVibe1.0-orch-pilot-w3-892 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-11T16:04:07.682Z",
+      "plan": "892",
+      "text": "builder left undone (round 0): 892-1 [ui] (e2e/ui/892-1.spec.ts): written, not run"
+    },
+    {
+      "at": "2026-12-11T16:04:10.404Z",
+      "plan": "892",
+      "text": "[ui] `e2e/ui/892-1.spec.ts` on a seeded slot (demo data): open `/inventory/count`, choose an area chip, press «עריכת המוצרים», add two products with the multi-s: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-11T16:29:01.959Z",
+      "plan": "892",
+      "text": "builder left undone (round 1): 892-1.spec.ts (the [ui] item): written, not run"
+    },
+    {
+      "at": "2026-12-11T16:36:40.604Z",
+      "plan": "892",
+      "text": "decided without the Human: test changed — fewer checks?: src/app/pages/inventory/components/stock-count/stock-areas-dialog/stock-areas-dialog.component.spec.ts: 25 → 20 checks"
+    },
+    {
+      "at": "2026-12-11T16:39:33.312Z",
+      "plan": "893",
+      "text": "the folder foodVibe1.0-orch-pilot-w3-893 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-11T16:52:13.895Z",
+      "plan": "893",
+      "text": "builder left undone (round 0): [ui] e2e/ui/893-1.spec.ts: written, not run"
+    },
+    {
+      "at": "2026-12-11T16:52:16.881Z",
+      "plan": "893",
+      "text": "[ui] `e2e/ui/893-1.spec.ts` on a seeded slot (demo data): open `/daily-prep` on a day with a sheet, read a line's «להכין: 20 …», press its recipe link, and see : written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-11T17:02:40.745Z",
+      "plan": "893",
+      "text": "GATE: pnpm run test:ci failed (exit 1); run once more alone under the heavy lock: exit 0 (pass)"
+    },
+    {
+      "at": "2026-12-11T17:06:36.042Z",
+      "plan": "894",
+      "text": "the folder foodVibe1.0-orch-pilot-w3-894 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-11T17:28:06.599Z",
+      "plan": "894",
+      "text": "builder left undone (round 0): [ui] e2e/ui/894-1.spec.ts: written, not run; [human] items: not ticked"
+    },
+    {
+      "at": "2026-12-11T17:28:09.389Z",
+      "plan": "894",
+      "text": "[ui] `e2e/ui/894-1.spec.ts` on a seeded slot (demo data): sign in with `signInQa`, open an event, open the card «לוח זמנים ליום האירוע», add a step and see it l: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-11T17:28:17.170Z",
+      "plan": "894",
+      "text": "GATE: not run — node --test server/test/purchase-order-email.test.js failed first; runs after the fix: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm"
+    },
+    {
+      "at": "2026-12-11T17:28:17.318Z",
+      "plan": "894",
+      "text": "GATE: not run — node --test server/test/purchase-order-email.test.js failed first; runs after the fix: pnpm run build"
+    },
+    {
+      "at": "2026-12-11T17:28:17.475Z",
+      "plan": "894",
+      "text": "GATE: not run — node --test server/test/purchase-order-email.test.js failed first; runs after the fix: pnpm run lint"
+    },
+    {
+      "at": "2026-12-11T17:28:17.694Z",
+      "plan": "894",
+      "text": "GATE: not run — node --test server/test/purchase-order-email.test.js failed first; runs after the fix: pnpm run test:ci"
+    },
+    {
+      "at": "2026-12-11T17:28:17.875Z",
+      "plan": "894",
+      "text": "GATE: not run — node --test server/test/purchase-order-email.test.js failed first; runs after the fix: pnpm run lint:icons"
+    },
+    {
+      "at": "2026-12-11T17:28:18.031Z",
+      "plan": "894",
+      "text": "GATE: not run — node --test server/test/purchase-order-email.test.js failed first; runs after the fix: pnpm run lint:no-native-select"
+    },
+    {
+      "at": "2026-12-11T17:28:18.319Z",
+      "plan": "894",
+      "text": "node --test server/test/purchase-order-email.test.js failed before the slow checks: back to the builder (a bounce, not counted in maxFixRounds); the next gate runs every check"
+    },
+    {
+      "at": "2026-12-11T17:29:03.961Z",
+      "plan": "894",
+      "text": "builder left undone (round 0): CHECKS entry `node --test server/test/purchase-order-email.test.js` still fails: it must become `cd server && npx vitest run test/purchase-order-email.test.js`. I did not run the other CHECKS entries in this fix round."
+    },
+    {
+      "at": "2026-12-11T17:29:10.302Z",
+      "plan": "894",
+      "text": "escalated to a fresh judgment-tier builder (round 1): builder blocked: The CHECKS entry `node --test server/test/purchase-order-email.test.js` exits 1 because the file is a vitest test (`beforeAll is not defined`). The run's check list must use the vitest command instead."
+    },
+    {
+      "at": "2026-12-11T17:30:00.597Z",
+      "plan": "894",
+      "text": "builder left undone (round 1): 894-1 to 894-10: not started. The CHECKS list includes `node --test server/test/purchase-order-email.test.js`, which exits 1 on any code because the file uses vitest globals, so no build can return built. Rebuilding now would just be discarded again."
+    },
+    {
+      "at": "2026-12-11T22:02:56.789Z",
+      "plan": "890",
+      "text": "builder left undone (round 0): The Angular specs named in the plan's [auto] Done-when items were not run by me.; The server vitest files price-list-import and product-import-invoice were not run by me.; e2e/ui/890-1.spec.ts: written, not run (a [ui] item)."
+    },
+    {
+      "at": "2026-12-11T22:02:59.472Z",
+      "plan": "890",
+      "text": "[ui] `e2e/ui/890-1.spec.ts` on a seeded slot (demo data): open `/inventory/import`, paste a price list with one line whose unit is unreadable, hover the «לבדיקה: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-11T22:11:54.569Z",
+      "plan": "894",
+      "text": "parked for the environment (worktree: plan branch feat/894-events-timeline-crew-order is checked out in C:/coding projects/Cursor/foodVibe1.0-wt-3 — run git switch --detach in that folder,) — run once more before anything it holds is held or skipped"
+    },
+    {
+      "at": "2026-12-11T22:13:25.171Z",
+      "plan": "895",
+      "text": "the folder foodVibe1.0-orch-pilot-w3-895 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-11T22:20:56.496Z",
+      "plan": "895",
+      "text": "builder left undone (round 0): 895-5: the hover screenshots on other list pages were not taken (no running app in this folder); the [human] items cover it. The sub-task is ticked in the plan.; [ui] e2e/ui/895-1.spec.ts: written, not run"
+    },
+    {
+      "at": "2026-12-11T22:20:59.195Z",
+      "plan": "895",
+      "text": "[ui] `e2e/ui/895-1.spec.ts` on a seeded slot (demo data): open `/restaurant-menu`, click the price cell of the dish «דמו — פלטת עוף וסלט» and see the dish popup: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-11T22:30:32.669Z",
+      "plan": "896",
+      "text": "the folder foodVibe1.0-orch-pilot-w3-896 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-11T22:52:37.360Z",
+      "plan": "896",
+      "text": "builder left undone (round 0): [ui] e2e/ui/896-1.spec.ts: written, not run; inventory/par, inventory/variance and prep-sheets still block. Their pages live in par-levels/, stock-variance/ and prep-day/, which the scope block doesn't cover (it names par/**, variance/** and prep-sheets/**); recipe-book/import and diagnosis/:id stil"
+    },
+    {
+      "at": "2026-12-11T22:52:40.038Z",
+      "plan": "896",
+      "text": "[ui] `e2e/ui/896-1.spec.ts` on a seeded slot (demo data): sign in with `signInQa`, open `/recipe-book`, reload the page with the network slowed (Playwright `rou: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-11T23:03:01.306Z",
+      "plan": "896",
+      "text": "GATE: pnpm run test:ci failed (exit 1); run once more alone under the heavy lock: exit 0 (pass)"
+    },
+    {
+      "at": "2026-12-11T23:04:25.354Z",
+      "plan": "896",
+      "text": "decided without the Human: test changed — fewer checks?: src/app/shared/chip-search-dropdown/chip-search-dropdown.component.spec.ts: 45 → 40 checks"
+    },
+    {
+      "at": "2026-12-11T23:06:34.411Z",
+      "plan": "897",
+      "text": "the folder foodVibe1.0-orch-pilot-w3-897 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-11T23:22:45.146Z",
+      "plan": "897",
+      "text": "builder left undone (round 0): [ui] 897-1: written, not run (e2e/ui/897-1.spec.ts); kit-checks exits fail on KIT_DEBT reuse-copy.modal-shell 2->3: it comes from a kit path exclusion, and fixing it needs a kit change"
+    },
+    {
+      "at": "2026-12-11T23:22:47.917Z",
+      "plan": "897",
+      "text": "[ui] `e2e/ui/897-1.spec.ts` on a seeded slot (demo data): sign in with `signInQa`, open a dish in the recipe builder, press «ייצוא» and see the popup titled «צ׳: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-11T23:22:55.747Z",
+      "plan": "897",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w3 --plan plans/897-recipe-export-popup-like-menu.plan.md failed first; runs after the fix: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm"
+    },
+    {
+      "at": "2026-12-11T23:22:55.892Z",
+      "plan": "897",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w3 --plan plans/897-recipe-export-popup-like-menu.plan.md failed first; runs after the fix: pnpm run build"
+    },
+    {
+      "at": "2026-12-11T23:22:56.027Z",
+      "plan": "897",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w3 --plan plans/897-recipe-export-popup-like-menu.plan.md failed first; runs after the fix: pnpm run lint"
+    },
+    {
+      "at": "2026-12-11T23:22:56.185Z",
+      "plan": "897",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w3 --plan plans/897-recipe-export-popup-like-menu.plan.md failed first; runs after the fix: pnpm run test:ci"
+    },
+    {
+      "at": "2026-12-11T23:22:56.321Z",
+      "plan": "897",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w3 --plan plans/897-recipe-export-popup-like-menu.plan.md failed first; runs after the fix: pnpm run lint:icons"
+    },
+    {
+      "at": "2026-12-11T23:22:56.457Z",
+      "plan": "897",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w3 --plan plans/897-recipe-export-popup-like-menu.plan.md failed first; runs after the fix: pnpm run lint:no-native-select"
+    },
+    {
+      "at": "2026-12-11T23:22:56.728Z",
+      "plan": "897",
+      "text": "node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w3 --plan plans/897-recipe-export-popup-like-menu.plan.md failed before the slow checks: back to the builder (a bounce, not counted in maxFixRounds); the next gate runs every check"
+    },
+    {
+      "at": "2026-12-12T12:42:45.915Z",
+      "plan": "891",
+      "text": "parked for the environment (worktree: merging origin/orch/pilot-w3 into feat/891-several-invoices-one-review conflicts: docs/brain/component-families.md, public/assets/data/dictionary.json) — run once more before anything it holds is held or skipped"
+    },
+    {
+      "at": "2026-12-12T12:44:30.595Z",
+      "plan": "894",
+      "text": "the folder foodVibe1.0-orch-pilot-w3-894 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-12T12:59:40.395Z",
+      "plan": "894",
+      "text": "builder left undone (round 0): [ui] e2e/ui/894-1.spec.ts: written, not run"
+    },
+    {
+      "at": "2026-12-12T12:59:43.016Z",
+      "plan": "894",
+      "text": "[ui] `e2e/ui/894-1.spec.ts` on a seeded slot (demo data): sign in with `signInQa`, open an event, open the card «לוח זמנים ליום האירוע», add a step and see it l: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-12T13:09:35.870Z",
+      "plan": "894",
+      "text": "GATE: pnpm run test:ci failed (exit 1); run once more alone under the heavy lock: exit 1 (fail)"
+    },
+    {
+      "at": "2026-12-12T13:21:45.935Z",
+      "plan": "894",
+      "text": "builder left undone (round 1): [ui] 894-1 timeline rows stay put until the card closes: written, not run"
+    },
+    {
+      "at": "2026-12-12T13:28:18.595Z",
+      "plan": "894",
+      "text": "the folder foodVibe1.0-orch-merge-pilot-w3 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-12T13:33:11.980Z",
+      "plan": "897",
+      "text": "builder left undone (round 0): Gate: kit-checks fails (see blocker); [auto] git grep prints nothing: one match, the absence assertion in the page spec; Focused test files were not rerun in this attempt; the earlier attempt's passing results are in the plan's Execution Notes; 897-1: written, not run"
+    },
+    {
+      "at": "2026-12-12T13:33:57.439Z",
+      "plan": "897",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-12T13:33:57.725Z",
+      "plan": "897",
+      "text": "ask 897-1 (design, only the Human answers): How should the shared export popup get past the kit's copied-dialog check?"
+    },
+    {
+      "at": "2026-12-12T14:44:59.445Z",
+      "plan": "897",
+      "text": "ask 897-1 answered by the human: Move the shared popup component into menu-intelligence/components/menu-export-sheet/, which the rule already excludes and the scope already covers; the look stays the same, the recipe builder imports from the menu's folder, and the plan's export-sheet test path changes."
+    },
+    {
+      "at": "2026-12-12T14:46:23.546Z",
+      "plan": "897",
+      "text": "resumed from park/pilot-w3-897: round 0, tier build, after: asking 897-1: ESCALATE design: `node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-w3 --plan plans/897-recipe-export-p"
+    },
+    {
+      "at": "2026-12-12T14:46:28.945Z",
+      "plan": "897",
+      "text": "the folder foodVibe1.0-orch-pilot-w3-897 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-12T15:24:32.412Z",
+      "plan": "897",
+      "text": "builder left undone (round 0): [ui] 897-1 (e2e/ui/897-1.spec.ts): written, not run"
+    },
+    {
+      "at": "2026-12-12T15:24:35.033Z",
+      "plan": "897",
+      "text": "[ui] `e2e/ui/897-1.spec.ts` on a seeded slot (demo data): sign in with `signInQa`, open a dish in the recipe builder, press «ייצוא» and see the popup titled «צ׳: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-12T15:35:06.602Z",
+      "plan": "897",
+      "text": "GATE: pnpm run test:ci failed (exit 1); run once more alone under the heavy lock: exit 1 (fail)"
+    },
+    {
+      "at": "2026-12-12T15:52:33.730Z",
+      "plan": "897",
+      "text": "builder left undone (round 1): gate-1: the failing test in pnpm run test:ci was not identified, so nothing was fixed; the whole suite was not run (the gate's job); 897-1: written, not run"
+    },
+    {
+      "at": "2026-12-12T15:59:12.956Z",
+      "plan": "897",
+      "text": "escalated to a fresh judgment-tier builder (round 2): review STOP: major src/app/core/services/recipe-export.service.ts:517 wrong result: nested preparation scaled without unit conversion; major src/app/core/services/recipe-export.service.ts:529 P0: by-supplier split ignores the supplier chosen on the ingredient"
+    },
+    {
+      "at": "2026-12-12T16:24:28.088Z",
+      "plan": "897",
+      "text": "builder left undone (round 2): [ui] e2e/ui/897-1.spec.ts: written, not run"
+    },
+    {
+      "at": "2026-12-12T16:24:30.777Z",
+      "plan": "897",
+      "text": "[ui] `e2e/ui/897-1.spec.ts` on a seeded slot (demo data): sign in with `signInQa`, open a dish in the recipe builder, press «ייצוא» and see the popup titled «צ׳: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-12T16:34:13.921Z",
+      "plan": "897",
+      "text": "GATE: pnpm run test:ci failed (exit 1); run once more alone under the heavy lock: exit 1 (fail)"
+    },
+    {
+      "at": "2026-12-12T16:35:46.887Z",
+      "plan": "897",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-12T16:35:47.245Z",
+      "plan": "897",
+      "text": "ask 897-2 (technical, the Human or the advisor answers): Plan 897 used its fix rounds (2 of 2) and still fails: gate: pnpm run test:ci. Leave it parked, or retry it?"
+    },
+    {
+      "at": "2026-12-12T16:35:47.676Z",
+      "plan": "897",
+      "text": "decided without the Human: advisor · technical: ask 897-2 (\"Plan 897 used its fix rounds (2 of 2) and still fails: gate: pnpm run test:ci. Leave it parked, or retry it?\") answered: park: leave the plan parked for the Human to replan"
+    },
+    {
+      "at": "2026-12-12T16:35:48.119Z",
+      "plan": "897",
+      "text": "ask 897-2 answered by the advisor: park: leave the plan parked for the Human to replan"
+    },
+    {
+      "at": "2026-12-12T16:35:48.452Z",
+      "plan": "897",
+      "text": "ask 897-2 answered: park (by the advisor) — plan 897 parked; the question was: Plan 897 used its fix rounds (2 of 2) and still fails: gate: pnpm run test:ci. Leave it parked, or retry it?"
+    },
+    {
+      "at": "2026-12-12T16:35:50.147Z",
+      "text": "FINAL: same tree as plan 894's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch"
+    },
+    {
+      "at": "2026-12-12T16:35:51.133Z",
+      "text": "make this a default? the by-supplier list opens each nested preparation into its own products, because the all-in rows do not flatten them as the plan assumed; one that cannot be opened stays under «ללא ספק» — reverse: gr (trigger: list) — reply: default yes run-list"
     }
   ],
-  "attempts": 12,
+  "attempts": 15,
   "phase": "finished",
-  "freeDiskGb": 23.5,
-  "updatedAt": "2026-12-11T10:29:25.922Z",
+  "freeDiskGb": 23.9,
+  "updatedAt": "2026-12-12T16:35:53.369Z",
   "selfDecided": [
     {
       "plan": "858",
@@ -6982,6 +8949,33 @@
       "undo": "replan it, or answer with a new approach and relaunch the run — the work is kept on park/pilot-w3-888",
       "at": "2026-12-11T10:29:21.442Z",
       "id": "S24"
+    },
+    {
+      "plan": "892",
+      "kind": "test changed — fewer checks?",
+      "what": "src/app/pages/inventory/components/stock-count/stock-areas-dialog/stock-areas-dialog.component.spec.ts: 25 → 20 checks",
+      "why": "an existing test the plan changed now checks less; it may be right (an old check removed on purpose) or a test bent to pass",
+      "undo": "read the diff: git diff ec25108f^1 ec25108f -- src/app/pages/inventory/components/stock-count/stock-areas-dialog/stock-areas-dialog.component.spec.ts",
+      "at": "2026-12-11T16:36:40.477Z",
+      "id": "S25"
+    },
+    {
+      "plan": "896",
+      "kind": "test changed — fewer checks?",
+      "what": "src/app/shared/chip-search-dropdown/chip-search-dropdown.component.spec.ts: 45 → 40 checks",
+      "why": "an existing test the plan changed now checks less; it may be right (an old check removed on purpose) or a test bent to pass",
+      "undo": "read the diff: git diff ac1d2b3e^1 ac1d2b3e -- src/app/shared/chip-search-dropdown/chip-search-dropdown.component.spec.ts",
+      "at": "2026-12-11T23:04:25.189Z",
+      "id": "S26"
+    },
+    {
+      "plan": "897",
+      "kind": "advisor · technical",
+      "what": "ask 897-2 (\"Plan 897 used its fix rounds (2 of 2) and still fails: gate: pnpm run test:ci. Leave it parked, or retry it?\") answered: park: leave the plan parked for the Human to replan",
+      "why": "technical: the judgment-tier builder already failed — INV-1: no third builder, parked for the Human",
+      "undo": "replan it, or answer with a new approach and relaunch the run — the work is kept on park/pilot-w3-897",
+      "at": "2026-12-12T16:35:47.474Z",
+      "id": "S27"
     }
   ],
   "stops": [
@@ -7004,6 +8998,11 @@
       "at": "2026-12-10T14:42:20.767Z",
       "reason": "paused by the Human for a refresh; 890 work committed and pushed, 888/889 answers saved",
       "attempt": 11
+    },
+    {
+      "at": "2026-12-11T17:30:19.555Z",
+      "reason": "stopped by the Human: remaining plans done one by one by hand in a session",
+      "attempt": 13
     }
   ],
   "decisions": [
@@ -9346,7 +11345,274 @@
       "confidence": null,
       "rec": "",
       "why": ""
+    },
+    {
+      "id": "D181",
+      "plan": "894",
+      "type": "behaviour",
+      "text": "behaviour: with no roles set, the hint shows once on the crew card, even with no crew rows, instead of once per row — reverse: move the hint into the row's role slot",
+      "alsoFrom": [],
+      "attempt": 15,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D182",
+      "plan": "894",
+      "type": "behaviour",
+      "text": "behaviour: a price line in the credit request is rounded but keeps the unit its prices are per (1500 gram stays gram); short and damaged lines move to kg or liter — reverse: use formatQty's unit on price lines too",
+      "alsoFrom": [],
+      "attempt": 15,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D183",
+      "plan": "894",
+      "type": "behaviour",
+      "text": "behaviour: the reorder page shows no 'late' warning; it has no event date and never had one, so only the next-delivery line is checked there — reverse: give the reorder page a target date to warn against",
+      "alsoFrom": [],
+      "attempt": 15,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D184",
+      "plan": "894",
+      "type": "seen",
+      "text": "seen: e2e/ui/878-1.spec.ts (outside this plan's scope) still looks for the «להזמין עד» row that this plan removes, so that test will now fail",
+      "alsoFrom": [],
+      "attempt": 15,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D185",
+      "plan": "894",
+      "type": "seen",
+      "text": "seen: src/app/core/services/menu-export.service.spec.ts:98 — the 'rows 1–3 are title / meta / header' case for buildMenuInfoWorkbook failed once in a core-only run and passed on rerun; the file is outside this plan's scope",
+      "alsoFrom": [],
+      "attempt": 15,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D186",
+      "plan": "894",
+      "type": "seen",
+      "text": "seen: src/app/core/directives/number-box.directive.spec.ts:43 — 'focuses and selects the number when the label is pressed' failed once in the same run and passed on rerun; the file is outside this plan's scope",
+      "alsoFrom": [],
+      "attempt": 15,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D187",
+      "plan": "894",
+      "type": "seen",
+      "text": "seen: src/app/pages/prep-day — prep-day.page.ts:255 qtyText writes the stored quantity into text without rounding",
+      "alsoFrom": [],
+      "attempt": 15,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D188",
+      "plan": "894",
+      "type": "behaviour",
+      "text": "behaviour: with no roles defined, the crew card shows one hint, also when it has no crew rows, in the existing .crew-assigned text style — reverse: show it only when crew rows exist",
+      "alsoFrom": [],
+      "attempt": 15,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D189",
+      "plan": "894",
+      "type": "behaviour",
+      "text": "behaviour: a price line in the credit request is rounded but keeps the unit its price is per (1500 gram stays gram), while short and damaged lines move to kg or liter — reverse: pass price lines through formatQty's unit step too",
+      "alsoFrom": [],
+      "attempt": 15,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D190",
+      "plan": "897",
+      "type": "behaviour",
+      "text": "behaviour: the by-supplier list opens each nested preparation into its own products, because the all-in rows do not flatten them as the plan assumed; one that cannot be opened stays under «ללא ספק» — reverse: group the all-in rows as they are",
+      "alsoFrom": [],
+      "attempt": 15,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D191",
+      "plan": "897",
+      "type": "behaviour",
+      "text": "behaviour: a product's supplier is the cheapest one, as in the menu's supplier orders; the download has one sheet per supplier and the preview has no prices — reverse: change the supplier choice in recipe-supplier-split.util.ts",
+      "alsoFrom": [],
+      "attempt": 15,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D192",
+      "plan": "897",
+      "type": "behaviour",
+      "text": "behaviour: added two dictionary keys beyond the plan's six, «צ׳קליסט הכנה לפי מנה» and «שלבי בישול», for the row labels — reverse: point the rows at the existing export keys",
+      "alsoFrom": [],
+      "attempt": 15,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D193",
+      "plan": "897",
+      "type": "behaviour",
+      "text": "behaviour: the by-supplier split opens each nested preparation into its own products (depth 4, loop guard), because the all-in rows do not flatten them as the plan assumed; one that cannot be opened stays under «ללא ספק» — reverse: split the all-in rows as they are",
+      "alsoFrom": [],
+      "attempt": 15,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D194",
+      "plan": "897",
+      "type": "behaviour",
+      "text": "behaviour: each product's supplier is the cheapest one, as in the menu's supplier orders; the workbook has one sheet per supplier and the preview one section per supplier, without prices — reverse: change the supplier choice in recipe-supplier-split.util.ts or the layout in recipe-export.service.ts",
+      "alsoFrom": [],
+      "attempt": 15,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D195",
+      "plan": "897",
+      "type": "behaviour",
+      "text": "behaviour: added two dictionary keys beyond the plan's six for its row labels (export_prep_checklist_by_dish, export_steps_row) — reverse: point those rows at the existing export keys and delete the two",
+      "alsoFrom": [],
+      "attempt": 15,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D196",
+      "plan": "897",
+      "type": "seen",
+      "text": "seen: src/app/pages/recipe-book/components/menu-import/menu-import.component.html:8 and :138, menu-import.component.scss:15 and src/app/pages/recipe-builder/recipe-builder.page.scss:135 fail scripts/test/style-715.test.mjs",
+      "alsoFrom": [],
+      "attempt": 15,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D197",
+      "plan": "897",
+      "type": "seen",
+      "text": "seen: C:/coding projects/Cursor/foodVibe1.0/scripts/scope-check.mjs run from a worktree reports .vscode/settings.json and server/assets/menu-fonts/Untitled as out of scope, though the branch does not change them",
+      "alsoFrom": [],
+      "attempt": 15,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D198",
+      "plan": "897",
+      "type": "seen",
+      "text": "seen: .claude/gate-receipt.json (results[].tail for test:ci) keeps only the end of the output, so a failing test's name is lost and a fix round cannot target it",
+      "alsoFrom": [],
+      "attempt": 15,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D199",
+      "plan": "897",
+      "type": "seen",
+      "text": "seen: the kit copy of scope-check, run from this worktree, reports `SCOPE: out` for `.vscode/settings.json` and `server/assets/menu-fonts/Untitled`. These are uncommitted files in the main checkout (`git -C foodVibe1.0 status`), not files on this branch (`git diff origin/orch/pilot-w3 HEAD` shows neither). The worktree's own scripts/scope-check.mjs reports `SCOPE: ok`.",
+      "alsoFrom": [],
+      "attempt": 15,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D200",
+      "plan": "897",
+      "type": "behaviour",
+      "text": "behaviour: a nested preparation that cannot be converted into its yield unit, or has no yield, stays one row under «ללא ספק» in the by-supplier list (the menu engine reports these as errors instead) — reverse: drop the `used == null` branch in recipe-export.service.ts flatShoppingRows_",
+      "alsoFrom": [],
+      "attempt": 15,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
     }
   ],
-  "finishedAt": "2026-12-11T10:29:25.920Z"
+  "finishedAt": "2026-12-12T16:35:53.366Z",
+  "finalGate": {
+    "ok": true,
+    "command": null,
+    "at": "2026-12-12T16:35:53.368Z",
+    "attempt": 1,
+    "blamed": []
+  }
 }
