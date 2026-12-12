@@ -233,6 +233,45 @@ describe('permission, limiter and prompt', () => {
     expect(fetchMock).toHaveBeenCalledTimes(3);
   });
 
+  it('plan 891: five reads in a row from one user all answer 200 under the default limit', async () => {
+    // The shared app is built with the limit lowered to 3, so a fresh copy of the route reads the default (60).
+    const express = require('express');
+    const key = require.resolve('../routes/ai/invoices');
+    const original = require.cache[key];
+    const lowered = process.env.INVOICE_READ_LIMIT_MAX;
+    delete process.env.INVOICE_READ_LIMIT_MAX;
+    delete require.cache[key];
+    let router;
+    try {
+      router = require('../routes/ai/invoices');
+    } finally {
+      require.cache[key] = original;
+      process.env.INVOICE_READ_LIMIT_MAX = lowered;
+    }
+    const batchApp = express();
+    batchApp.use(express.json({ limit: '5mb' }));
+    // The shared app's request logger gives every handler req.log; a silent one stands in for it here.
+    const quiet = require('pino')({ level: 'silent' });
+    batchApp.use((req, _res, next) => {
+      req.log = quiet;
+      next();
+    });
+    // The AI router puts these two in front of every sub-router (routes/ai.js).
+    batchApp.use(require('../services/ai-usage').trackAiOutcome);
+    batchApp.use(require('../services/ai-allowance').trackAiAllowance);
+    batchApp.use('/api/v1/ai/invoices', router);
+    const token = ownerToken();
+    fetchMock.mockResolvedValue(reply({}));
+    for (let i = 0; i < 5; i += 1) {
+      const res = await request(batchApp)
+        .post('/api/v1/ai/invoices/read')
+        .set('Authorization', `Bearer ${token}`)
+        .send(file());
+      expect(res.status).toBe(200);
+    }
+    expect(fetchMock).toHaveBeenCalledTimes(5);
+  });
+
   it('the system instruction is the fixed prompt; category names are in the user part', async () => {
     fetchMock.mockResolvedValueOnce(reply({}));
     await post(file({ knownCategories: ['SecretCategoryName'] }));

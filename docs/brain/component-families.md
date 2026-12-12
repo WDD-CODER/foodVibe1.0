@@ -150,6 +150,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
   (`app-row-actions-menu`), `src/app/shared/column-carousel/` (`app-column-carousel-header`,
   `app-column-carousel-cell`), `src/app/shared/list-selection/` (`app-list-row-checkbox`, `list-selection.state.ts`).
 - When: any screen that lists entities.
+- Plan 891: `app-invoice-batch` (`invoice-batch.component` in `src/app/pages/inventory/components/product-import/invoice-batch/`) — the several-invoice review of the import page: one `.ib-section` `.c-glass-panel` per invoice, each the embedded `app-product-import` (its header strip and preview rows), built from `app-loader`, `app-empty-state` and `[appDisabledWhy]`.
 - Plan 849: FileImportComponent in `src/app/pages/inventory/components/file-import/` — three titled `.c-glass-panel` sections built from `app-page-header`, `app-empty-state`, `app-loader`, `app-custom-select` and `c-chip--toggle`; no new `.c-*` class.
 - Plan 848: the prep-day page (`src/app/pages/prep-day/prep-day.page.ts`, route `/prep-sheets`) — a card-per-event day view of saved prep sheets built from `c-chip` chips, `app-empty-state` and `app-loader`; page-scoped line classes only.
 - Plan 841: MenuImportComponent (the page, with the queue) in `src/app/pages/recipe-book/components/menu-import/` — a short review list inside `.c-glass-panel` sections built from `app-page-header`, `app-empty-state` and `app-loader`; no new engine class.
@@ -624,6 +625,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 
 ### http — talking to the server
 
+- Plan 891: `InvoiceBatchService` (`src/app/pages/inventory/components/product-import/invoice-batch/invoice-batch.service.ts`, `invoice-batch`) — the queue of a several-invoice upload: one `GeminiService.readInvoice` call per file, two at a time, retry, remove, duplicates, type and size checks; no new route; provided by the batch review.
 - Plan 893: `WasteExportService` (`src/app/core/services/waste-export.service.ts`, `waste-export`) — the waste report's preview payload and workbook, in the shape of `MenuExportService` on the excel-export family's `addStyledTableSheet` and `downloadWorkbook`; it makes no server call.
 - Plan 864: `dish-sales-day.service.ts` (HTTP calls of the sales-days router plus the alias list and alias create through the generic `dishSalesAliases` type).
 - Plan 849: `CustomerImportService` (`src/app/pages/inventory/services/customer-import.service.ts`) — the two calls of `/customer-import/suppliers` and `/clients` through `API.customerImport`; products keep `ProductImportService.apply`.
@@ -1045,6 +1047,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Plan 641: `previousPriceOf(product, supplierId)` is the one rule for "the price to compare an invoice price with": the invoice supplier's own price, else the lowest other one (with its supplier); the import row sends `targetSupplierId` to update that supplier's price instead of adding a source.
 - Plan 645: `isBigPriceChange(changePct, thresholdPct)` is the one rule for "a change to confirm before saving" (at or beyond the threshold, up or down); the import asks once through `ConfirmModalService.open`, one line per item. A supplier with the same trimmed, case-insensitive name is the same supplier: the import offers only the update.
 - Plan 881: the import compares with the chosen supplier's own price, else with the product's average (`chooseSupplier`). A purchase unit still waiting for its amount lives in `product.pendingUnits`; `pending-units.util.ts` (`pendingUnitFor`, `completePendingUnit`, `knownUnitAmount`) and `app-pending-units-panel` (both under `product-import/`) are the one way to list and finish it. Piece: app-pending-units-panel (the waiting-units list on the import page), file `pending-units-panel`.
+- Plan 891: several invoices at once go through `InvoiceBatchService` (the queue: one `GeminiService.readInvoice` call per file, two at a time, retry, remove, duplicate and type/size checks; provided by the batch review) and `app-invoice-batch` (one section per invoice, each the embedded `app-product-import` fed by its `preRead` input, saved one after another by `saveAll()`). Piece: app-invoice-batch (the several-invoice review on the import page), file `invoice-batch`.
 - When: any browser screen that shows a price change, sends an invoice with the import save, or lists saved invoices.
 - Known copies: none.
 

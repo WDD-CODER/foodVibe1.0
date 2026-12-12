@@ -962,6 +962,76 @@ describe('ProductImportComponent', () => {
       expect(byId('import-photo-hint')).toBeNull()
     })
 
+    describe('several invoices (plan 891)', () => {
+      async function chooseFiles(files: File[]) {
+        const input = byId<HTMLInputElement>('import-photo-upload-input')!
+        const transfer = new DataTransfer()
+        for (const file of files) transfer.items.add(file)
+        input.files = transfer.files
+        input.dispatchEvent(new Event('change'))
+        for (let i = 0; i < 4; i++) {
+          fixture.detectChanges()
+          await fixture.whenStable()
+        }
+        fixture.detectChanges()
+      }
+
+      it('the upload input takes several files; the camera stays one photo at a time', async () => {
+        await setup(of({ rows: [], truncated: false }))
+        expect(byId<HTMLInputElement>('import-photo-upload-input')!.multiple).toBeTrue()
+        expect(byId<HTMLInputElement>('import-photo-camera-input')!.multiple).toBeFalse()
+      })
+
+      it('one file still opens the single-invoice review exactly as before', async () => {
+        await setup(of({ rows: [], truncated: false }))
+        readInvoice.and.resolveTo(readResult([row('בצל', 3.5), row('גזר', 4)]))
+        await chooseFiles([new File(['x'], 'one.jpg', { type: 'image/jpeg' })])
+        expect(readInvoice).toHaveBeenCalledTimes(1)
+        expect(el().querySelector('app-invoice-batch')).toBeNull()
+        expect(all('import-row').length).toBe(2)
+        expect(byId('import-save')).not.toBeNull()
+      })
+
+      it('two or more files open the batch review, one read per file', async () => {
+        await setup(of({ rows: [], truncated: false }))
+        readInvoice.and.callFake(async (file: File) => readResult([row(file.name === 'a.jpg' ? 'בצל' : 'גזר', 3)]))
+        const files = [
+          new File(['a'], 'a.jpg', { type: 'image/jpeg' }),
+          new File(['b'], 'b.jpg', { type: 'image/jpeg' })
+        ]
+        await chooseFiles(files)
+        expect(readInvoice).toHaveBeenCalledTimes(2)
+        expect(readInvoice.calls.allArgs().map((args) => args[0])).toEqual(files)
+        expect(el().querySelector('app-invoice-batch')).not.toBeNull()
+        expect(all('batch-section').length).toBe(2)
+        expect(fixture.componentInstance.hasRealChanges()).toBeTrue()
+      })
+
+      it('files dropped on the import area are taken like chosen ones', async () => {
+        await setup(of({ rows: [], truncated: false }))
+        readInvoice.and.callFake(async () => readResult([row('בצל', 3)]))
+        const transfer = new DataTransfer()
+        transfer.items.add(new File(['a'], 'a.jpg', { type: 'image/jpeg' }))
+        transfer.items.add(new File(['b'], 'b.jpg', { type: 'image/jpeg' }))
+        byId('import-drop-area')!.dispatchEvent(new DragEvent('drop', { dataTransfer: transfer, cancelable: true }))
+        for (let i = 0; i < 4; i++) {
+          fixture.detectChanges()
+          await fixture.whenStable()
+        }
+        fixture.detectChanges()
+        expect(all('batch-section').length).toBe(2)
+      })
+
+      it('a pasted price list is unchanged', async () => {
+        await setup(of({ rows: [row('עגבנייה', 6.2)], truncated: false }))
+        await pasteAndParse()
+        expect(parsePriceList).toHaveBeenCalledTimes(1)
+        expect(readInvoice).not.toHaveBeenCalled()
+        expect(el().querySelector('app-invoice-batch')).toBeNull()
+        expect(all('import-row').length).toBe(1)
+      })
+    })
+
     it('photo rows get the same name matching as pasted rows', async () => {
       await setup(of({ rows: [], truncated: false }))
       readInvoice.and.resolveTo(readResult([row('עגבניות', 6.2)]))
