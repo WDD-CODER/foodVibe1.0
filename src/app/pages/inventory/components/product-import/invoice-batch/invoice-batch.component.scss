@@ -3,47 +3,37 @@
     display: block;
   }
 
-  .ib-bar,
+  /* One invoice (and the bar above them): a glass panel with room inside; logical properties only. */
   .ib-section {
+    --stack-gap: var(--space-3);
+
     padding-block: var(--space-4);
     padding-inline: var(--space-5);
+
+    /* A failed read, a refused file or a section «שמירת הכל» did not save says why in the danger colour. */
+    > p[role='alert'] {
+      margin: 0;
+      color: var(--color-danger);
+      font-size: var(--fs-sm);
+    }
   }
 
-  .ib-bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-3);
-  }
-
-  .ib-bar__title {
-    margin: 0;
-
-    font-size: var(--fs-lg);
-    font-weight: var(--fw-semibold);
-  }
-
-  .ib-bar__sum {
-    flex: 1 1 auto;
-    margin: 0;
-
-    font-size: var(--fs-base);
-  }
-
+  /* The head line: the name takes the room left, the chip and icon buttons sit after it. */
   .ib-section__head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2);
-  }
+    --cluster-gap: var(--space-2);
 
-  .ib-section__name {
-    flex: 1 1 auto;
-    min-inline-size: 0;
-    margin: 0;
+    > :is(h2, h3, p) {
+      flex: 1 1 auto;
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
 
-    font-size: var(--fs-md);
-    font-weight: var(--fw-semibold);
-    overflow-wrap: anywhere;
+    > h2 {
+      font-size: var(--fs-lg);
+    }
+
+    > h3 {
+      font-size: var(--fs-md);
+    }
   }
 }

@@ -102,6 +102,7 @@ export class InvoiceBatchComponent {
 
   /** Why «שמירת הכל» cannot be pressed (a dictionary key); null when it can. */
   protected readonly saveAllWhy_ = computed<string | null>(() => {
+    if (this.isSavingAll_()) return 'import_batch_saving'
     if (this.batch_.isReading_()) return 'import_batch_save_blocked_reading'
     return this.readyToSave_().length === 0 ? 'import_batch_save_blocked_none' : null
   })

@@ -1,8 +1,10 @@
-<section class="ib c-stack" data-testid="batch-review" aria-labelledby="ib-title">
-  <div class="ib-bar c-glass-panel">
-    <h2 id="ib-title" class="ib-bar__title">{{ 'import_batch_title' | translatePipe }}</h2>
-    <p class="ib-bar__sum" role="status" data-testid="batch-summary">{{ summaryText_() }}</p>
-    <div class="c-cluster">
+<section class="c-stack" data-testid="batch-review" aria-labelledby="ib-title">
+  <div class="ib-section c-glass-panel c-stack">
+    <div class="ib-section__head c-cluster">
+      <h2 id="ib-title">{{ 'import_batch_title' | translatePipe }}</h2>
+    </div>
+    <div class="ib-section__head c-cluster">
+      <p role="status" data-testid="batch-summary">{{ summaryText_() }}</p>
       <input
         #addInput
         type="file"
@@ -12,14 +14,7 @@
         data-testid="batch-add-input"
         (change)="onAddChosen($event)"
       />
-      <button
-        #addButton
-        type="button"
-        class="c-btn-ghost"
-        data-testid="batch-add"
-        [disabled]="isSavingAll_()"
-        (click)="addInput.click()"
-      >
+      <button #addButton type="button" class="c-btn-ghost" data-testid="batch-add" (click)="addInput.click()">
         <lucide-icon name="plus" [size]="16" />
         {{ 'import_batch_add_more' | translatePipe }}
       </button>
@@ -27,7 +22,6 @@
         type="button"
         class="c-btn-primary"
         data-testid="batch-save-all"
-        [disabled]="isSavingAll_()"
         [appDisabledWhy]="saveAllWhy_() ? (saveAllWhy_()! | translatePipe) : null"
         [disabledWhyTip]="'import_batch_save_all_hint' | translatePipe"
         (click)="saveAll()"
@@ -39,8 +33,8 @@
 
   @for (entry of entries_(); track entry.id) {
     <section class="ib-section c-glass-panel c-stack" data-testid="batch-section" [attr.data-state]="entry.state">
-      <div class="ib-section__head">
-        <h3 class="ib-section__name" tabindex="-1" data-testid="batch-section-head" [attr.data-entry-head]="entry.id">
+      <div class="ib-section__head c-cluster">
+        <h3 tabindex="-1" data-testid="batch-section-head" [attr.data-entry-head]="entry.id">
           {{ entry.file.name }}
         </h3>
         <span
@@ -70,7 +64,6 @@
             data-testid="batch-remove"
             [attr.aria-label]="'import_batch_remove' | translatePipe"
             [appTooltip]="'import_batch_remove' | translatePipe"
-            [disabled]="isSavingAll_()"
             (click)="remove(entry)"
           >
             <lucide-icon name="x" [size]="16" />
@@ -79,7 +72,7 @@
       </div>
 
       @if (notes_().get(entry.id); as note) {
-        <p class="c-field-error" role="alert" data-testid="batch-note">{{ note | translatePipe }}</p>
+        <p role="alert" data-testid="batch-note">{{ note | translatePipe }}</p>
       }
 
       @switch (entry.state) {
@@ -90,12 +83,12 @@
           <app-loader size="small" [label]="'import_batch_reading' | translatePipe" />
         }
         @case ('failed') {
-          <p class="c-field-error" role="alert" data-testid="batch-error">
+          <p role="alert" data-testid="batch-error">
             {{ 'import_batch_failed' | translatePipe }} — {{ entry.errorKey! | translatePipe }}
           </p>
         }
         @case ('rejected') {
-          <p class="c-field-error" role="alert" data-testid="batch-error">{{ entry.errorKey! | translatePipe }}</p>
+          <p role="alert" data-testid="batch-error">{{ entry.errorKey! | translatePipe }}</p>
         }
         @case ('saved') {
           <div class="c-cluster" role="status" data-testid="batch-saved">
