@@ -41,6 +41,12 @@ export function timelineFromServeTime(serveTime: string | undefined, newId: () =
   return sortTimeline(steps)
 }
 
+/** The time of a new step: one hour after the latest timed one (never past 23:59), 12:00 when there is none. */
+export function nextStepTime(steps: readonly EventTimelineStep[]): string {
+  const minutes = steps.map((s) => toMinutes(s.time)).filter((m): m is number => m !== null)
+  return minutes.length === 0 ? '12:00' : fromMinutes(Math.min(DAY_END, Math.max(...minutes) + 60))
+}
+
 /** By time; steps with equal times keep their order. */
 export function sortTimeline(steps: readonly EventTimelineStep[]): EventTimelineStep[] {
   return steps

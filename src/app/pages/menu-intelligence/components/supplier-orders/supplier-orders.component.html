@@ -124,9 +124,7 @@
                 @if (terms.nextText) {
                   <span class="so-terms-row">{{ terms.nextText }}</span>
                 }
-                @if (terms.orderByText) {
-                  <span class="so-terms-row">{{ terms.orderByText }}</span>
-                } @else if (terms.schedule?.kind === 'late') {
+                @if (terms.schedule?.kind === 'late') {
                   <span
                     class="so-terms-row so-terms-warn so-terms-late"
                     tabindex="0"

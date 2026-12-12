@@ -1,4 +1,4 @@
-import { formatMoney, formatPct1, roundMoney } from 'src/app/core/engine/rounding'
+import { formatMoney, formatPct1, formatQty, roundMoney } from 'src/app/core/engine/rounding'
 import { formatDate, unitLabel } from 'src/app/core/utils/supplier-orders.util'
 import type { GoodsReceipt } from '@schemas/entities/goods-receipt.schema'
 
@@ -73,31 +73,34 @@ function fill(template: string, values: Record<string, string>): string {
   return Object.entries(values).reduce((text, [key, value]) => text.split(`{${key}}`).join(value), template)
 }
 
-function qtyText(n: number): string {
-  return String(Math.round(n * 1000) / 1000)
+/** The quantity of a price line: rounded as `formatQty` does, but kept in the unit its two prices are per. */
+function pricedQtyText(qty: number, unit: string): string {
+  const shown = formatQty(qty, unit)
+  const perBase = formatQty(1, unit).unit
+  return String(shown.unit === perBase ? shown.qty : Math.round(qty))
 }
 
 function lineText(line: CreditLine, t: Translate): string {
-  const unit = unitLabel(line.unit, t)
   const amount = lineAmount(line)
   if (line.kind === 'price') {
     const gap = priceGap(line.agreedPrice, line.chargedPrice)
     const values = {
       name: line.name,
-      unit,
+      unit: unitLabel(line.unit, t),
       charged: formatMoney(line.chargedPrice ?? 0),
       agreed: formatMoney(line.agreedPrice ?? 0),
       diff: formatMoney(gap?.diff ?? 0),
       pct: formatPct1(gap?.pct ?? 0),
-      qty: line.qty === null ? '' : qtyText(line.qty),
+      qty: line.qty === null ? '' : pricedQtyText(line.qty, line.unit),
       amount: amount === null ? '' : formatMoney(amount)
     }
     return RLM + fill(t(amount === null ? 'credit_request_line_price' : 'credit_request_line_price_qty'), values)
   }
+  const shown = formatQty(line.qty ?? 0, line.unit)
   const base = fill(t(line.kind === 'short' ? 'credit_request_line_short' : 'credit_request_line_damaged'), {
     name: line.name,
-    qty: qtyText(line.qty ?? 0),
-    unit
+    qty: String(shown.qty),
+    unit: unitLabel(shown.unit, t)
   })
   const extra = amount === null ? '' : fill(t('credit_request_line_amount'), { amount: formatMoney(amount) })
   return RLM + base + extra

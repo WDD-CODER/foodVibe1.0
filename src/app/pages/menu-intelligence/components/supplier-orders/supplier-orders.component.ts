@@ -91,7 +91,6 @@ interface CardTerms {
   schedule: PlanSchedule | null
   minimum: MinimumCheck
   nextText: string
-  orderByText: string
   minimumText: string
 }
 
@@ -205,14 +204,14 @@ export class SupplierOrdersComponent {
       return unpriced.filter((m) => !!m.productId && ids.has(m.productId))
     })
   })
-  /** Plan 847: per card, the supplier's next delivery, order-by date and minimum-order check. */
+  /** Plan 847: per card, the supplier's next delivery and minimum-order check. */
   protected readonly cardTerms_ = computed<CardTerms[]>(() => {
     const now = this.now_()
     const eventDate = this.event().eventDate
     return this.orders_().cards.map((card) => {
       const supplier = card.supplierId ? this.kitchenState_.suppliersById_().get(card.supplierId) : undefined
       if (!supplier) {
-        return { schedule: null, minimum: { kind: 'ok' }, nextText: '', orderByText: '', minimumText: '' }
+        return { schedule: null, minimum: { kind: 'ok' }, nextText: '', minimumText: '' }
       }
       const schedule = planSchedule(supplier, eventDate, now)
       const minimum = checkMinimum(supplier, card.total, card.partial)
@@ -220,12 +219,6 @@ export class SupplierOrdersComponent {
         schedule.kind === 'none'
           ? ''
           : this.t_('supplier_terms_next_delivery').replace('{when}', this.whenText(schedule.nextDelivery))
-      const orderByText =
-        schedule.kind === 'ok' && schedule.orderBy
-          ? this.t_(schedule.cutoff ? 'supplier_terms_order_by_time' : 'supplier_terms_order_by')
-              .replace('{when}', this.whenText(schedule.orderBy))
-              .replace('{time}', schedule.cutoff ?? '')
-          : ''
       const min = formatMoney(supplier.minOrderMov)
       const minimumText =
         minimum.kind === 'below'
@@ -233,7 +226,7 @@ export class SupplierOrdersComponent {
           : minimum.kind === 'unknown'
             ? this.t_('supplier_terms_min_unknown').replace('{min}', min)
             : ''
-      return { schedule, minimum, nextText, orderByText, minimumText }
+      return { schedule, minimum, nextText, minimumText }
     })
   })
   /** Plan 847: the strip above the cards: the nearest order deadline and how many suppliers are already too late. */
