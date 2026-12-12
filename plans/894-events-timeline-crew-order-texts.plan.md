@@ -186,6 +186,8 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`. Print one lin
 - `pnpm exec ng test` on the 25 files of `builder-tests.mjs` -> TOTAL: 312 SUCCESS; after the last edits, crew + reorder specs -> TOTAL: 18 SUCCESS.
 - `pnpm --dir server exec vitest run order-text purchase-order-email` -> Test Files 2 passed, Tests 29 passed.
 - `pnpm run build` -> built (existing budget warnings only); `pnpm run lint` -> 0 errors; kit-checks -> ok (6 checks); kit-manifest-check -> ok.
+- After the commit: server tests of `builder-tests.mjs` -> 346 passed; `style-888.test.mjs` -> 10 pass; the six changed Angular specs -> TOTAL: 100 SUCCESS.
+- scope-check: this folder's `scripts/scope-check.mjs` -> `SCOPE: ok` (exit 0). The main folder's copy reads the main folder, not this worktree, and reported `.vscode/settings.json` and `server/assets/menu-fonts/Untitled`, neither on this branch.
 - `[ui]` `e2e/ui/894-1.spec.ts`: written, not run.
 - decision: with no roles, one hint per crew card (also with no crew rows), in the existing `.crew-assigned` text style; no new class.
 - decision: a price line of the credit request is rounded but keeps the unit its prices are per (1500 gram stays gram); short and damaged lines move to kg / liter as `formatQty` does.
