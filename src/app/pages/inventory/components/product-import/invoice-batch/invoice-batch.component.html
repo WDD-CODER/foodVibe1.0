@@ -79,11 +79,7 @@
       @if (entry.read; as read) {
         <ng-container *ngTemplateOutlet="sectionTemplate(); context: { $implicit: read }" />
       } @else if (entry.status === 'failed') {
-        @if (entry.errorKey === 'import_nothing_found') {
-          <app-empty-state messageKey="import_nothing_found" [compact]="true" />
-        } @else {
-          <p class="c-field-error" role="alert" data-testid="batch-error">{{ entry.errorKey! | translatePipe }}</p>
-        }
+        <app-empty-state role="alert" data-testid="batch-error" [messageKey]="entry.errorKey!" [compact]="true" />
       } @else if (entry.status !== 'rejected') {
         <app-loader size="medium" />
       }
