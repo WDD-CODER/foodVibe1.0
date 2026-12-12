@@ -150,6 +150,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
   (`app-row-actions-menu`), `src/app/shared/column-carousel/` (`app-column-carousel-header`,
   `app-column-carousel-cell`), `src/app/shared/list-selection/` (`app-list-row-checkbox`, `list-selection.state.ts`).
 - When: any screen that lists entities.
+- Plan 891: `app-invoice-batch` (`invoice-batch.component`, under `product-import/invoice-batch/`) — a review screen with one `.c-glass-panel` section per invoice; no new `.c-*` class.
 - Plan 849: FileImportComponent in `src/app/pages/inventory/components/file-import/` — three titled `.c-glass-panel` sections built from `app-page-header`, `app-empty-state`, `app-loader`, `app-custom-select` and `c-chip--toggle`; no new `.c-*` class.
 - Plan 848: the prep-day page (`src/app/pages/prep-day/prep-day.page.ts`, route `/prep-sheets`) — a card-per-event day view of saved prep sheets built from `c-chip` chips, `app-empty-state` and `app-loader`; page-scoped line classes only.
 - Plan 841: MenuImportComponent (the page, with the queue) in `src/app/pages/recipe-book/components/menu-import/` — a short review list inside `.c-glass-panel` sections built from `app-page-header`, `app-empty-state` and `app-loader`; no new engine class.
@@ -623,6 +624,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 
 ### http — talking to the server
 
+- Plan 891: `InvoiceBatchService` (`src/app/pages/inventory/components/product-import/invoice-batch/`) — the queue of invoice reads over the existing `GeminiService.readInvoice`; no second reader.
 - Plan 893: `WasteExportService` (`src/app/core/services/waste-export.service.ts`, `waste-export`) — the waste report's preview payload and workbook, in the shape of `MenuExportService` on the excel-export family's `addStyledTableSheet` and `downloadWorkbook`; it makes no server call.
 - Plan 864: `dish-sales-day.service.ts` (HTTP calls of the sales-days router plus the alias list and alias create through the generic `dishSalesAliases` type).
 - Plan 849: `CustomerImportService` (`src/app/pages/inventory/services/customer-import.service.ts`) — the two calls of `/customer-import/suppliers` and `/clients` through `API.customerImport`; products keep `ProductImportService.apply`.

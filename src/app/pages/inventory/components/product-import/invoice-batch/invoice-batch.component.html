@@ -1,7 +1,7 @@
 <div class="invoice-batch c-stack" data-testid="invoice-batch">
   <div class="c-glass-panel ib-section c-stack">
-    <h2 class="ib-section__title">{{ 'import_batch_title' | translatePipe }}</h2>
-    <p class="ib-section__note" role="status" data-testid="batch-summary">{{ summaryText_() }}</p>
+    <h2 class="ib-section__name">{{ 'import_batch_title' | translatePipe }}</h2>
+    <p class="c-note" role="status" data-testid="batch-summary">{{ summaryText_() }}</p>
     <div class="c-row-end">
       <button type="button" class="c-btn-ghost" data-testid="batch-add-more" (click)="addMore.emit()">
         {{ 'import_batch_add_more' | translatePipe }}
@@ -10,7 +10,6 @@
         type="button"
         class="c-btn-primary"
         data-testid="batch-save-all"
-        [disabled]="isSavingAll_()"
         [appDisabledWhy]="saveAllWhy_() ? (saveAllWhy_()! | translatePipe) : null"
         [disabledWhyTip]="'import_batch_save_all_hint' | translatePipe"
         (click)="saveAll()"
@@ -22,7 +21,7 @@
 
   @for (entry of entries_(); track entry.id) {
     <section class="c-glass-panel ib-section c-stack" data-testid="batch-section">
-      <div class="ib-section__head" tabindex="-1">
+      <div class="ib-section__head c-cluster" tabindex="-1">
         <h3 class="ib-section__name" dir="auto">{{ entry.file.name }}</h3>
         @switch (entry.status) {
           @case ('queued') {
@@ -66,9 +65,11 @@
           type="button"
           class="c-icon-btn"
           data-testid="batch-remove"
-          [disabled]="entry.status === 'saving' || isSavingAll_()"
+          [appDisabledWhy]="
+            entry.status === 'saving' || isSavingAll_() ? ('import_batch_saving' | translatePipe) : null
+          "
+          [disabledWhyTip]="'import_batch_remove' | translatePipe"
           [attr.aria-label]="'import_batch_remove' | translatePipe"
-          [appTooltip]="'import_batch_remove' | translatePipe"
           (click)="remove(entry)"
         >
           <lucide-icon name="x" [size]="16" />

@@ -99,7 +99,7 @@ append the path to the scope block above and retry.
 ## Reuse Check
 - `InvoiceBatchService` — family: http — rung: 3 — why: a small page-level service that owns the queue of files (state per entry, two reads at a time, retry); it calls the existing `GeminiService.readInvoice`, so no second reader exists.
 - `app-invoice-batch` (`invoice-batch.component`) — family: list-page — rung: 3 — why: the one review screen with a section per invoice; it reuses `app-invoice-header-strip` for each section's header and the existing preview row view of the import, so the section is the single-invoice review repeated, not a new look.
-- `.ib-section`, `.ib-section__head` — family: engine-classes — rung: 2 — why: page-local layout of a section on top of `.c-glass-panel` and `.c-stack`; logical properties only; no new `.c-*` class.
+- `.ib-section`, `.ib-section__head`, `.ib-section__name`, `.invoice-batch`, `.product-import--section` — family: engine-classes — rung: 2 — why: page-local layout of a section on top of `.c-glass-panel` and `.c-stack`; logical properties only; no new `.c-*` class.
 
 ## Adopt Check
 - none — why: no package is added.

@@ -74,6 +74,7 @@ export class InvoiceBatchComponent {
 
   /** Why «save all» cannot be pressed (a dictionary key); null when it can or while it is only busy. */
   protected readonly saveAllWhy_ = computed<string | null>(() => {
+    if (this.isSavingAll_()) return 'import_batch_saving'
     if (this.readyIds_().length > 0) return null
     const entries = this.entries_()
     if (entries.some((entry) => entry.status === 'queued' || entry.status === 'reading')) {

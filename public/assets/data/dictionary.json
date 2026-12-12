@@ -4903,6 +4903,7 @@
     "import_batch_remove": "הסרת החשבונית",
     "import_batch_remove_confirm": "להסיר את החשבונית? השינויים בה יאבדו.",
     "import_batch_saved": "נשמרה",
+    "import_batch_saving": "השמירה עדיין מתבצעת",
     "import_batch_too_many": "אפשר לקרוא עד 10 חשבוניות בבת אחת",
     "import_batch_bad_type": "הקובץ הזה אינו תמונה או PDF",
     "import_batch_too_large": "הקובץ גדול מדי",

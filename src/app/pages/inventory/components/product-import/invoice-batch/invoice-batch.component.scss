@@ -1,4 +1,4 @@
-@layer components.product-import {
+@layer components.invoice-batch {
   :host {
     display: block;
   }
@@ -8,33 +8,14 @@
     padding-inline: var(--space-4);
   }
 
-  .ib-section__head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2);
-  }
-
-  .ib-section__title,
   .ib-section__name {
     margin: 0;
+    margin-inline-end: auto;
+    min-inline-size: 0;
 
     color: var(--color-text-main);
     font-size: var(--fs-md);
     font-weight: var(--fw-semibold);
-  }
-
-  .ib-section__name {
-    flex: 1 1 10rem;
-    min-inline-size: 0;
-
     overflow-wrap: anywhere;
-  }
-
-  .ib-section__note {
-    margin: 0;
-
-    color: var(--color-text-muted);
-    font-size: var(--fs-base);
   }
 }
