@@ -109,7 +109,10 @@ describe('MenuExportSheetComponent', () => {
     component.exportChecklist.subscribe((mode) => calls.push(`export:${mode}`))
     const rows = fixture.nativeElement.querySelectorAll('.mes-group:first-of-type .mes-row')
     ;(rows[3].querySelector('.mes-action') as HTMLElement).click()
-    ;(component as unknown as { onExportChecklist(m: string): void }).onExportChecklist('by_supplier')
+    ;(component as unknown as { onAction(a: { id: string; kind: string }): void }).onAction({
+      id: 'checklist:by_supplier',
+      kind: 'export'
+    })
     expect(calls).toEqual(['view:by_supplier'])
   })
 })

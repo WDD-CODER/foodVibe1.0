@@ -24,6 +24,9 @@ export class ExportService {
   exportShoppingList(recipe: Recipe, quantity: number): Promise<void> {
     return this.recipeExport_.exportShoppingList(recipe, quantity)
   }
+  exportShoppingListBySupplier(recipe: Recipe, quantity: number): Promise<void> {
+    return this.recipeExport_.exportShoppingListBySupplier(recipe, quantity)
+  }
   exportAllTogetherRecipe(recipe: Recipe, quantity: number): Promise<void> {
     return this.recipeExport_.exportAllTogetherRecipe(recipe, quantity)
   }
@@ -38,6 +41,9 @@ export class ExportService {
   }
   getShoppingListPreviewPayload(recipe: Recipe, quantity: number): ExportPayload {
     return this.recipeExport_.getShoppingListPreviewPayload(recipe, quantity)
+  }
+  getShoppingListBySupplierPreviewPayload(recipe: Recipe, quantity: number): ExportPayload {
+    return this.recipeExport_.getShoppingListBySupplierPreviewPayload(recipe, quantity)
   }
   getFullRecipePreviewPayload(recipe: Recipe, quantity: number): ExportPayload {
     return this.recipeExport_.getFullRecipePreviewPayload(recipe, quantity)

@@ -50,10 +50,13 @@ import { RecipeWorkflowComponent } from './components/recipe-workflow/recipe-wor
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { LoaderComponent } from 'src/app/shared/loader/loader.component'
 import { SearchComboboxComponent } from 'src/app/shared/search-combobox/search-combobox.component'
-import { ClickOutSideDirective } from '@directives/click-out-side'
 import { HeroFabService, type HeroFabAction } from '@services/hero-fab.service'
 import { ExportPreviewComponent } from '../../shared/export-preview/export-preview.component'
-import { ExportToolbarOverlayComponent } from '../../shared/export-toolbar-overlay/export-toolbar-overlay.component'
+import {
+  ExportSheetComponent,
+  type ExportSheetGroup,
+  type ExportSheetWide
+} from '../menu-intelligence/components/menu-export-sheet/export-sheet.component'
 import { ApproveStampComponent } from 'src/app/shared/approve-stamp/approve-stamp.component'
 import { ConfirmModalService } from '@services/confirm-modal.service'
 import { UserService } from '@services/user.service'
@@ -81,9 +84,8 @@ import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.direct
     TranslatePipe,
     LoaderComponent,
     SearchComboboxComponent,
-    ClickOutSideDirective,
     ExportPreviewComponent,
-    ExportToolbarOverlayComponent,
+    ExportSheetComponent,
     ApproveStampComponent,
     CounterComponent,
     EditGateComponent,
@@ -207,6 +209,53 @@ export class RecipeBuilderPage implements OnInit, OnDestroy {
     const ingredients = raw?.ingredients || []
     return ingredients.reduce((acc: number, ing: { total_cost?: number }) => acc + (ing.total_cost || 0), 0)
   })
+
+  /** Plan 897: the export popup's rows. A dish offers its prep checklist, a preparation its cooking steps. */
+  protected exportGroups_ = computed<ExportSheetGroup[]>(() => {
+    this.ingredientsFormVersion_()
+    const raw = this.recipeForm_.getRawValue() as { ingredients?: { referenceId?: string; nameHebrew?: string }[] }
+    const hasIngredients = (raw?.ingredients ?? []).some((i) => !!i?.referenceId || !!i?.nameHebrew?.trim())
+    const shoppingWhy = hasIngredients ? undefined : this.translation_.translate('export_why_no_ingredients')
+    const prep =
+      this.recipeType_() === 'dish'
+        ? { id: 'dish-checklist', labelKey: 'export_prep_checklist_by_dish' }
+        : { id: 'cooking-steps', labelKey: 'export_steps_row' }
+    return [
+      {
+        titleKey: 'export_group_recipe',
+        icon: 'table-2',
+        items: [{ id: 'recipe-info', labelKey: 'export_recipe_info', view: true, export: true }]
+      },
+      {
+        titleKey: 'export_group_prep',
+        icon: 'clipboard-list',
+        items: [{ ...prep, view: true, export: true }]
+      },
+      {
+        titleKey: 'toolbar_shopping',
+        icon: 'shopping-cart',
+        items: [
+          { id: 'shopping-all', labelKey: 'export_shopping_all', view: true, export: true, disabledWhy: shoppingWhy },
+          {
+            id: 'shopping-supplier',
+            labelKey: 'export_shopping_by_supplier',
+            view: true,
+            export: true,
+            disabledWhy: shoppingWhy
+          }
+        ]
+      },
+      {
+        titleKey: 'toolbar_all',
+        icon: 'package',
+        items: [{ id: 'all', labelKey: 'export_all_together', view: true, export: true }]
+      }
+    ]
+  })
+
+  protected exportWide_ = computed<ExportSheetWide[]>(() => [
+    { id: 'print', labelKey: 'recipe_print', icon: 'printer' }
+  ])
 
   protected totalWeightG_ = computed(() => {
     this.ingredientsFormVersion_()
@@ -544,7 +593,7 @@ export class RecipeBuilderPage implements OnInit, OnDestroy {
 
     const actions: HeroFabAction[] = [
       { labelKey: 'ai_recipe_edit', icon: 'sparkles', run: () => this.onAiEditClick(), module: 'ai_create' },
-      { labelKey: 'export', icon: 'printer', run: () => this.recipeExport.openToolbar() }
+      { labelKey: 'export', icon: 'printer', run: () => this.recipeExport.openSheet() }
     ]
     if (this.recipeId_()) {
       actions.push({
