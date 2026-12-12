@@ -5008,10 +5008,25 @@
       "nnn": "891",
       "title": "Upload several invoices at once and review them on one screen",
       "branch": "feat/891-several-invoices-one-review",
-      "state": "parked",
-      "round": 0,
-      "tier": "build",
-      "models": {},
+      "state": "merged",
+      "round": 2,
+      "tier": "judgment",
+      "models": {
+        "builder": {
+          "model": "opus",
+          "tier": "judgment",
+          "at": "2026-12-12T18:24:33.618Z"
+        },
+        "judgment builder": {
+          "model": "opus",
+          "tier": "judgment",
+          "at": "2026-12-12T18:58:18.288Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-12T19:40:44.589Z"
+        }
+      },
       "humanItems": [
         "the price import · choose two invoice photos together · each is read on its own, a section appears for each with its own supplier, date, number and lines; nothing from one shows in the other.",
         "the price import · choose three files where one is not an invoice (a photo of a plate) · two sections are ready and the third says it could not be read, with a retry; the two good ones still save.",
@@ -5123,6 +5138,131 @@
           "at": "2026-12-12T12:42:52.661Z",
           "state": "parked",
           "round": 0
+        },
+        {
+          "at": "2026-12-12T16:51:58.361Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-12T16:51:58.570Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-12T17:30:56.603Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-12T17:30:56.917Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-12T17:42:22.808Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-12T17:42:23.018Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-12T17:42:23.208Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-12T18:12:03.266Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-12T18:12:03.590Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-12T18:21:52.647Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-12T18:21:52.844Z",
+          "state": "parked",
+          "round": 1
+        },
+        {
+          "at": "2026-12-12T18:23:10.901Z",
+          "state": "asking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-12T18:24:33.443Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-12T18:24:33.619Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-12T18:48:13.477Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-12T18:48:13.796Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-12T18:58:11.183Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-12T18:58:18.126Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-12T18:58:18.290Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-12T19:34:58.109Z",
+          "state": "gate",
+          "round": 2
+        },
+        {
+          "at": "2026-12-12T19:34:58.391Z",
+          "state": "gate",
+          "round": 2
+        },
+        {
+          "at": "2026-12-12T19:40:34.947Z",
+          "state": "checking",
+          "round": 2
+        },
+        {
+          "at": "2026-12-12T19:40:44.591Z",
+          "state": "checking",
+          "round": 2
+        },
+        {
+          "at": "2026-12-12T19:41:55.774Z",
+          "state": "merging",
+          "round": 2
+        },
+        {
+          "at": "2026-12-12T19:42:43.235Z",
+          "state": "merged",
+          "round": 2
         }
       ],
       "earlier": [
@@ -5299,13 +5439,150 @@
           ],
           "reason": "worktree: merging origin/orch/pilot-w3 into feat/891-several-invoices-one-review conflicts: docs/brain/component-families.md, public/assets/data/dictionary.json, src/app/pages/breadcrumbs.md, src/app/pages/inventory/components/inventory-product-list/inventory-product-list.component.spec.ts, src/app/pages/inventory/components/product-import/invoice-header-strip/invoice-header-st",
           "freeDiskGb": 17
+        },
+        {
+          "nnn": "891",
+          "title": "Upload several invoices at once and review them on one screen",
+          "branch": "feat/891-several-invoices-one-review",
+          "state": "parked",
+          "round": 0,
+          "tier": "build",
+          "models": {},
+          "tiers": [
+            "build"
+          ],
+          "reason": "worktree: merging origin/orch/pilot-w3 into feat/891-several-invoices-one-review conflicts: docs/brain/component-families.md, public/assets/data/dictionary.json, src/app/pages/breadcrumbs.md, src/app/pages/inventory/components/inventory-product-list/inventory-product-list.component.spec.ts, src/app/pages/inventory/components/product-import/invoice-header-strip/invoice-header-st",
+          "freeDiskGb": 17
+        },
+        {
+          "nnn": "891",
+          "title": "Upload several invoices at once and review them on one screen",
+          "branch": "feat/891-several-invoices-one-review",
+          "state": "asking",
+          "round": 1,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-12T16:51:58.568Z"
+            },
+            "builder fix": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-12T17:42:23.206Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 21.6,
+          "sha": "6a1e57736f48bcea16aca85ac40ca49ea097c42c",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 2335.3,
+              "tokens": {
+                "input": 10570765,
+                "output": 86369
+              },
+              "exit": 0
+            },
+            {
+              "stage": "builder fix",
+              "model": "sonnet",
+              "seconds": 1777.4,
+              "tokens": {
+                "input": 1431996,
+                "output": 16207
+              },
+              "exit": 0
+            }
+          ],
+          "uiCards": [
+            {
+              "card": "`e2e/ui/891-1.spec.ts` on a seeded slot (demo data): open `/inventory/import`, choose two small image files together with the read route answered by a Playwrigh",
+              "status": "unchecked",
+              "via": "none",
+              "page": "",
+              "screenshots": [],
+              "round": 1
+            }
+          ],
+          "roundCauses": [
+            "round 1: gate: pnpm run test:ci",
+            "round 2: gate: pnpm run test:ci"
+          ],
+          "reason": "asking 891-3: same reason twice: gate: pnpm run test:ci",
+          "park": {
+            "at": "2026-12-12T18:23:01.365Z",
+            "reason": "same reason twice: gate: pnpm run test:ci"
+          },
+          "parkBranch": "park/pilot-w3-891"
         }
       ],
       "tiers": [
-        "build"
+        "build",
+        "judgment"
       ],
-      "reason": "worktree: merging origin/orch/pilot-w3 into feat/891-several-invoices-one-review conflicts: docs/brain/component-families.md, public/assets/data/dictionary.json, src/app/pages/breadcrumbs.md, src/app/pages/inventory/components/inventory-product-list/inventory-product-list.component.spec.ts, src/app/pages/inventory/components/product-import/invoice-header-strip/invoice-header-st",
-      "freeDiskGb": 17
+      "freeDiskGb": 14.7,
+      "sha": "3d42c165ffa4abbdd0e67d68af3555bc214494f5",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "opus",
+          "seconds": 1417.3,
+          "tokens": {
+            "input": 1222771,
+            "output": 13658
+          },
+          "exit": 0
+        },
+        {
+          "stage": "judgment builder",
+          "model": "opus",
+          "seconds": 2197.1,
+          "tokens": {
+            "input": 18061430,
+            "output": 98771
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 69.8,
+          "tokens": {
+            "input": 408354,
+            "output": 8715
+          },
+          "exit": 0
+        }
+      ],
+      "uiCards": [
+        {
+          "card": "`e2e/ui/891-1.spec.ts` on a seeded slot (demo data): open `/inventory/import`, choose two small image files together with the read route answered by a Playwrigh",
+          "status": "unchecked",
+          "via": "none",
+          "page": "",
+          "screenshots": [],
+          "round": 2
+        }
+      ],
+      "roundCauses": [
+        "round 2: gate: pnpm run test:ci"
+      ],
+      "escalations": [
+        {
+          "step": "round 2",
+          "check": "pnpm run test:ci"
+        }
+      ],
+      "replan": "no — the builder gave no planChange",
+      "resetToBase": "e0dd2030a31f01b1c887f808dd96970a71798251",
+      "resetFrom": "2bac0520d00dc2c2262af65d7564d947f952fa74",
+      "checkedHead": "d3b7a02e3355dd2466f045330db304176e284821"
     },
     "892": {
       "nnn": "892",
@@ -8727,12 +9004,120 @@
     {
       "at": "2026-12-12T16:35:51.133Z",
       "text": "make this a default? the by-supplier list opens each nested preparation into its own products, because the all-in rows do not flatten them as the plan assumed; one that cannot be opened stays under «ללא ספק» — reverse: gr (trigger: list) — reply: default yes run-list"
+    },
+    {
+      "at": "2026-12-12T16:51:58.159Z",
+      "plan": "891",
+      "text": "the folder foodVibe1.0-orch-pilot-w3-891 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-12T17:30:53.997Z",
+      "plan": "891",
+      "text": "builder left undone (round 0): [ui] e2e/ui/891-1.spec.ts: written, not run"
+    },
+    {
+      "at": "2026-12-12T17:30:56.791Z",
+      "plan": "891",
+      "text": "[ui] `e2e/ui/891-1.spec.ts` on a seeded slot (demo data): open `/inventory/import`, choose two small image files together with the read route answered by a Play: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-12T17:42:22.563Z",
+      "plan": "891",
+      "text": "GATE: pnpm run test:ci failed (exit 1); run once more alone under the heavy lock: exit 1 (fail)"
+    },
+    {
+      "at": "2026-12-12T18:12:00.792Z",
+      "plan": "891",
+      "text": "builder left undone (round 1): gate-1: the failing test's name was not found and nothing was fixed in code; [ui] e2e/ui/891-1.spec.ts: written, not run"
+    },
+    {
+      "at": "2026-12-12T18:12:03.448Z",
+      "plan": "891",
+      "text": "[ui] `e2e/ui/891-1.spec.ts` on a seeded slot (demo data): open `/inventory/import`, choose two small image files together with the read route answered by a Play: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-12T18:21:52.435Z",
+      "plan": "891",
+      "text": "GATE: pnpm run test:ci failed (exit 1); run once more alone under the heavy lock: exit 1 (fail)"
+    },
+    {
+      "at": "2026-12-12T18:23:10.545Z",
+      "plan": "891",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-12T18:23:11.198Z",
+      "plan": "891",
+      "text": "ask 891-3 (technical, the Human or the advisor answers): Plan 891 failed twice for the same reason (gate: pnpm run test:ci). Leave it parked, or retry it?"
+    },
+    {
+      "at": "2026-12-12T18:23:11.660Z",
+      "plan": "891",
+      "text": "decided without the Human: advisor · technical: ask 891-3 (\"Plan 891 failed twice for the same reason (gate: pnpm run test:ci). Leave it parked, or retry it?\") answered: retry: a fresh judgment-tier builder with the hand-off and this answer"
+    },
+    {
+      "at": "2026-12-12T18:23:12.081Z",
+      "plan": "891",
+      "text": "ask 891-3 answered by the advisor: retry: a fresh judgment-tier builder with the hand-off and this answer"
+    },
+    {
+      "at": "2026-12-12T18:24:26.534Z",
+      "plan": "891",
+      "text": "resumed from park/pilot-w3-891: round 1, tier judgment, after: asking 891-3: same reason twice: gate: pnpm run test:ci"
+    },
+    {
+      "at": "2026-12-12T18:24:26.731Z",
+      "plan": "891",
+      "text": "starts on the judgment tier: the answer to 891-3: retry on the judgment tier"
+    },
+    {
+      "at": "2026-12-12T18:24:33.278Z",
+      "plan": "891",
+      "text": "the folder foodVibe1.0-orch-pilot-w3-891 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-12T18:48:11.074Z",
+      "plan": "891",
+      "text": "builder left undone (round 1): [ui] e2e/ui/891-1.spec.ts: written, not run; pnpm run test:ci: not run (GATE_SUITES). Its earlier 1–2 failures in other specs (header overlay, number box) did not show up in any focused run"
+    },
+    {
+      "at": "2026-12-12T18:48:13.657Z",
+      "plan": "891",
+      "text": "[ui] `e2e/ui/891-1.spec.ts` on a seeded slot (demo data): open `/inventory/import`, choose two small image files together with the read route answered by a Play: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-12T18:58:10.932Z",
+      "plan": "891",
+      "text": "GATE: pnpm run test:ci failed (exit 1); run once more alone under the heavy lock: exit 1 (fail)"
+    },
+    {
+      "at": "2026-12-12T18:58:17.934Z",
+      "plan": "891",
+      "text": "escalated to a fresh judgment-tier builder (round 2): gate: pnpm run test:ci"
+    },
+    {
+      "at": "2026-12-12T19:34:55.559Z",
+      "plan": "891",
+      "text": "builder left undone (round 2): [ui] e2e/ui/891-1.spec.ts: written, not run; full pnpm run test:ci not run here (GATE_SUITES; the gate runs it)"
+    },
+    {
+      "at": "2026-12-12T19:34:58.270Z",
+      "plan": "891",
+      "text": "[ui] `e2e/ui/891-1.spec.ts` on a seeded slot (demo data): open `/inventory/import`, choose two small image files together with the read route answered by a Play: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-12T19:44:24.035Z",
+      "text": "FINAL: same tree as plan 891's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch"
+    },
+    {
+      "at": "2026-12-12T19:44:24.953Z",
+      "text": "make this a default? a single review already open stays on screen when several files are then chosen (nothing extra is done) — reverse: clear it when the batch opens (trigger: screen) — reply: default yes run-screen"
     }
   ],
-  "attempts": 15,
+  "attempts": 16,
   "phase": "finished",
-  "freeDiskGb": 23.9,
-  "updatedAt": "2026-12-12T16:35:53.369Z",
+  "freeDiskGb": 14.7,
+  "updatedAt": "2026-12-12T19:44:27.134Z",
   "selfDecided": [
     {
       "plan": "858",
@@ -8976,6 +9361,15 @@
       "undo": "replan it, or answer with a new approach and relaunch the run — the work is kept on park/pilot-w3-897",
       "at": "2026-12-12T16:35:47.474Z",
       "id": "S27"
+    },
+    {
+      "plan": "891",
+      "kind": "advisor · technical",
+      "what": "ask 891-3 (\"Plan 891 failed twice for the same reason (gate: pnpm run test:ci). Leave it parked, or retry it?\") answered: retry: a fresh judgment-tier builder with the hand-off and this answer",
+      "why": "technical: one retry on the judgment tier with the hand-off",
+      "undo": "nothing to undo: the retry is checked by the same gate and review; a second failure parks; the first attempt is kept on park/pilot-w3-891",
+      "at": "2026-12-12T18:23:11.417Z",
+      "id": "S28"
     }
   ],
   "stops": [
@@ -11605,13 +11999,299 @@
       "confidence": null,
       "rec": "",
       "why": ""
+    },
+    {
+      "id": "D201",
+      "plan": "891",
+      "type": "behaviour",
+      "text": "behaviour: a file that reads with no lines is marked as failed, with the 'nothing found' message and a retry — reverse: mark it ready with an empty section",
+      "alsoFrom": [],
+      "attempt": 16,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D202",
+      "plan": "891",
+      "type": "behaviour",
+      "text": "behaviour: after a section is saved, its header and lines are removed and only the counts and a link to the invoices list remain — reverse: keep them and disable the fields",
+      "alsoFrom": [],
+      "attempt": 16,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D203",
+      "plan": "891",
+      "type": "behaviour",
+      "text": "behaviour: while a batch is open, a single further file (camera, picker or drop) joins the batch — reverse: open the single review for one file",
+      "alsoFrom": [],
+      "attempt": 16,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D204",
+      "plan": "891",
+      "type": "behaviour",
+      "text": "behaviour: a single review already open stays on screen when several files are then chosen (nothing extra is done) — reverse: clear it when the batch opens",
+      "alsoFrom": [],
+      "attempt": 16,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D205",
+      "plan": "891",
+      "type": "behaviour",
+      "text": "behaviour: during save-all a large price change still asks for confirmation per invoice; cancelling skips that one and continues — reverse: stop the whole run on cancel",
+      "alsoFrom": [],
+      "attempt": 16,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D206",
+      "plan": "891",
+      "type": "behaviour",
+      "text": "behaviour: saved and failed invoices still count toward the limit of 10 and the invoice count in the sum line; rejected files do not — reverse: count only unsaved ones",
+      "alsoFrom": [],
+      "attempt": 16,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D207",
+      "plan": "891",
+      "type": "behaviour",
+      "text": "behaviour: added wording the plan did not give (the ready chip, the confirm on removing an edited invoice, the reason shown on buttons while saving), and a section's button reads 'שמור' — reverse: change the dictionary keys",
+      "alsoFrom": [],
+      "attempt": 16,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D208",
+      "plan": "891",
+      "type": "seen",
+      "text": "seen: src/app/pages/inventory/components/product-form/product-form.component.html:204 — a bare input fails scripts/test/style-712.test.mjs",
+      "alsoFrom": [],
+      "attempt": 16,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D209",
+      "plan": "891",
+      "type": "seen",
+      "text": "seen: public/assets/data/dictionary.json:1356 — import_nothing_found says 'no products found in the text' but is also shown for a photo",
+      "alsoFrom": [],
+      "attempt": 16,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D210",
+      "plan": "891",
+      "type": "seen",
+      "text": "seen: HeaderComponent test 'above the route-loading overlay (plan 645) the avatar button is the element at its point' failed in 1 of 3 headless core runs",
+      "alsoFrom": [],
+      "attempt": 16,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D211",
+      "plan": "891",
+      "type": "seen",
+      "text": "seen: src/app/core/directives/number-box.directive.spec.ts:48 fails in headed Chrome when the core specs run together",
+      "alsoFrom": [],
+      "attempt": 16,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D212",
+      "plan": "891",
+      "type": "seen",
+      "text": "seen: src/app/pages/inventory/components/product-form/product-form.component.html:204 has a bare input, so scripts/test/style-712.test.mjs fails",
+      "alsoFrom": [],
+      "attempt": 16,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D213",
+      "plan": "891",
+      "type": "seen",
+      "text": "seen: C:/coding projects/Cursor/foodVibe1.0/scripts/scope-check.mjs:73 run from a worktree also counts the main checkout's uncommitted files as out of scope",
+      "alsoFrom": [],
+      "attempt": 16,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D214",
+      "plan": "891",
+      "type": "seen",
+      "text": "seen: scripts/test/style-712.test.mjs fails on the run branch too: a bare input at src/app/pages/inventory/components/product-form/product-form.component.html:204 (priceOverride). This branch does not touch either file",
+      "alsoFrom": [],
+      "attempt": 16,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D215",
+      "plan": "891",
+      "type": "seen",
+      "text": "seen: the kit copy of scope-check (C:/coding projects/Cursor/foodVibe1.0/scripts/scope-check.mjs), run from a worktree, reports the main checkout's uncommitted files (.vscode/settings.json, server/assets/menu-fonts/Untitled) as out of scope",
+      "alsoFrom": [],
+      "attempt": 16,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D216",
+      "plan": "891",
+      "type": "behaviour",
+      "text": "behaviour: a PDF is refused before reading when it is over the server's size limit, but a photo only past 25 MB, because the reader shrinks photos before sending — reverse: change IMAGE_MAX_BYTES in invoice-batch.service.ts",
+      "alsoFrom": [],
+      "attempt": 16,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D217",
+      "plan": "891",
+      "type": "behaviour",
+      "text": "behaviour: one file chosen (camera or picker) while a batch is open is added to that batch instead of opening the single review — reverse: drop the `this.batchFiles_() !== null` test in takeFiles_",
+      "alsoFrom": [],
+      "attempt": 16,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D218",
+      "plan": "891",
+      "type": "behaviour",
+      "text": "behaviour: a single-invoice review already open when several files are chosen stays on the page under the batch — reverse: call resetPreview_() when the batch opens",
+      "alsoFrom": [],
+      "attempt": 16,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D219",
+      "plan": "891",
+      "type": "behaviour",
+      "text": "behaviour: a section that «שמירת הכל» could not save (big-change confirm cancelled, or the save failed) goes back to ready with «החשבונית הזו לא נשמרה» and the rest go on — reverse: drop setNote_ in saveAll's !isSaved branch",
+      "alsoFrom": [],
+      "attempt": 16,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D220",
+      "plan": "891",
+      "type": "behaviour",
+      "text": "behaviour: while save-all runs, its button shows «שומר…» as the reason it is blocked (shared disabled-why); add-more and remove stay usable — reverse: put [disabled]=\"isSavingAll_()\" back on those buttons",
+      "alsoFrom": [],
+      "attempt": 16,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D221",
+      "plan": "891",
+      "type": "behaviour",
+      "text": "behaviour: the sum line counts every invoice that was not refused; a refused file is not counted — reverse: count all entries in summaryText_",
+      "alsoFrom": [],
+      "attempt": 16,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D222",
+      "plan": "891",
+      "type": "seen",
+      "text": "seen: scripts/test/style-712.test.mjs fails on src/app/pages/inventory/components/product-form/product-form.component.html:204 (bare input, rule bare-input); this branch does not change that file",
+      "alsoFrom": [],
+      "attempt": 16,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
     }
   ],
-  "finishedAt": "2026-12-12T16:35:53.366Z",
+  "finishedAt": "2026-12-12T19:44:27.131Z",
   "finalGate": {
     "ok": true,
     "command": null,
-    "at": "2026-12-12T16:35:53.368Z",
+    "at": "2026-12-12T19:44:27.133Z",
     "attempt": 1,
     "blamed": []
   }
