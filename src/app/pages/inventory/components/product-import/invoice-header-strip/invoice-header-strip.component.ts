@@ -34,6 +34,8 @@ export class InvoiceHeaderStripComponent {
   readonly supplierId = model<string>('')
   readonly invoiceDate = model<string>('')
   readonly invoiceNumber = model<string>('')
+  /** Keeps the field ids apart when several strips are on one page (plan 891). */
+  readonly idSuffix = input('')
   readonly supplierOptions = input.required<{ value: string; label: string }[]>()
   /** The supplier name as printed on the invoice. */
   readonly printedSupplierName = input<string | null>(null)

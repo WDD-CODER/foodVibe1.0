@@ -1,0 +1,91 @@
+<div class="invoice-batch c-stack" data-testid="invoice-batch">
+  <div class="c-glass-panel ib-section c-stack">
+    <h2 class="ib-section__title">{{ 'import_batch_title' | translatePipe }}</h2>
+    <p class="ib-section__note" role="status" data-testid="batch-summary">{{ summaryText_() }}</p>
+    <div class="c-row-end">
+      <button type="button" class="c-btn-ghost" data-testid="batch-add-more" (click)="addMore.emit()">
+        {{ 'import_batch_add_more' | translatePipe }}
+      </button>
+      <button
+        type="button"
+        class="c-btn-primary"
+        data-testid="batch-save-all"
+        [disabled]="isSavingAll_()"
+        [appDisabledWhy]="saveAllWhy_() ? (saveAllWhy_()! | translatePipe) : null"
+        [disabledWhyTip]="'import_batch_save_all_hint' | translatePipe"
+        (click)="saveAll()"
+      >
+        {{ 'import_batch_save_all' | translatePipe }}
+      </button>
+    </div>
+  </div>
+
+  @for (entry of entries_(); track entry.id) {
+    <section class="c-glass-panel ib-section c-stack" data-testid="batch-section">
+      <div class="ib-section__head" tabindex="-1">
+        <h3 class="ib-section__name" dir="auto">{{ entry.file.name }}</h3>
+        @switch (entry.status) {
+          @case ('queued') {
+            <span class="c-chip" data-testid="batch-state">{{ 'import_batch_reading' | translatePipe }}</span>
+          }
+          @case ('reading') {
+            <span class="c-chip" data-testid="batch-state">{{ 'import_batch_reading' | translatePipe }}</span>
+          }
+          @case ('saved') {
+            <span class="c-chip c-chip--teal" data-testid="batch-state">{{
+              'import_batch_saved' | translatePipe
+            }}</span>
+          }
+          @case ('failed') {
+            <span class="c-chip c-chip--amber" data-testid="batch-state">{{
+              'import_batch_failed' | translatePipe
+            }}</span>
+          }
+          @case ('rejected') {
+            <span class="c-chip c-chip--amber" data-testid="batch-state">{{ entry.errorKey! | translatePipe }}</span>
+          }
+          @default {
+            <span class="c-chip c-chip--teal" data-testid="batch-state">{{
+              'import_batch_ready' | translatePipe
+            }}</span>
+          }
+        }
+        @if (entry.status === 'failed') {
+          <button
+            type="button"
+            class="c-icon-btn"
+            data-testid="batch-retry"
+            [attr.aria-label]="'import_batch_retry' | translatePipe"
+            [appTooltip]="'import_batch_retry' | translatePipe"
+            (click)="retry(entry.id)"
+          >
+            <lucide-icon name="refresh-cw" [size]="16" />
+          </button>
+        }
+        <button
+          type="button"
+          class="c-icon-btn"
+          data-testid="batch-remove"
+          [disabled]="entry.status === 'saving' || isSavingAll_()"
+          [attr.aria-label]="'import_batch_remove' | translatePipe"
+          [appTooltip]="'import_batch_remove' | translatePipe"
+          (click)="remove(entry)"
+        >
+          <lucide-icon name="x" [size]="16" />
+        </button>
+      </div>
+
+      @if (entry.read; as read) {
+        <ng-container *ngTemplateOutlet="sectionTemplate(); context: { $implicit: read }" />
+      } @else if (entry.status === 'failed') {
+        @if (entry.errorKey === 'import_nothing_found') {
+          <app-empty-state messageKey="import_nothing_found" [compact]="true" />
+        } @else {
+          <p class="c-field-error" role="alert" data-testid="batch-error">{{ entry.errorKey! | translatePipe }}</p>
+        }
+      } @else if (entry.status !== 'rejected') {
+        <app-loader size="medium" />
+      }
+    </section>
+  }
+</div>

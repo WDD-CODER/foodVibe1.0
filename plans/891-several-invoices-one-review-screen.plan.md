@@ -205,6 +205,11 @@ Order matters: 891-1 first, 891-9 last.
 - none. Choices the Human did not state are listed as `decision:` lines in Execution Notes.
 
 ## Execution Notes
+- 891-1, what the single review must keep: `readAndFill_` sets isParsing_, errorKey_, summary_, impact_, gap_, hasMatchFailed_, rows_, isTruncated_, isFromPhoto_, deleted_, isParsed_, then invoice_/supplierId_/invoiceDate_/invoiceNumber_/isCreditNote_ from the read, memory `resolve` and AI matching. `saveAll` sends supplierId, the ApplyRows and `buildApplyInvoice(...)`. A failed read maps through `importErrorKey`. All unchanged for one file.
+- 891-2: the object that owns one invoice's state is a review instance itself (`app-product-import` with `preRead`, the embedded form of plan 634), so no state was moved or copied and the single review is the same code. `product-import.service.ts` and `gemini.service.ts` needed no change.
+- A batch of N files costs N AI calls; the sum line shows the count.
+- The server case mounts a second copy of the read route, because the file's app is built with the limit lowered to 3.
+- scope: the Claude privacy plugin refused one shell call that also searched `server/routes/ai.js`; the plan's test was then run alone.
 - 2026-12-09: drafted from the Human's card feedback (`feedback-2026-12-09-cards.md`, D4).
 - decision: 10 files per batch and 2 reads at a time — keeps one batch inside the server's rate limit and the token cap, and is easy to read on one screen.
 - decision: saves run one after another, not in parallel — a price saved by one invoice is what the next invoice's change % is measured against.

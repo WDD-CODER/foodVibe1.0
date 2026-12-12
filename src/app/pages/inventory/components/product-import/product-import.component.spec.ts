@@ -940,6 +940,33 @@ describe('ProductImportComponent', () => {
       expect(parsePriceList).not.toHaveBeenCalled()
     })
 
+    it('one file opens the single review; two files open the batch review (plan 891)', async () => {
+      await setup(of({ rows: [], truncated: false }))
+      readInvoice.and.resolveTo(readResult([row('גזר', 4)]))
+      await choosePhoto('import-photo-upload-input')
+      expect(byId('invoice-batch')).toBeNull()
+      expect(all('import-row').length).toBe(1)
+      expect(byId('import-save')?.textContent?.trim()).toBe('import_save_all')
+
+      const input = byId<HTMLInputElement>('import-photo-upload-input')!
+      const transfer = new DataTransfer()
+      for (const name of ['a.jpg', 'b.jpg']) transfer.items.add(new File([name], name, { type: 'image/jpeg' }))
+      input.files = transfer.files
+      input.dispatchEvent(new Event('change'))
+      await fixture.whenStable()
+      fixture.detectChanges()
+      expect(byId('invoice-batch')).not.toBeNull()
+      expect(all('batch-section').length).toBe(2)
+      expect(readInvoice).toHaveBeenCalledTimes(3)
+    })
+
+    it('a pasted list shows no batch review (plan 891)', async () => {
+      await setup(of({ rows: [row('בצל', 3)], truncated: false }))
+      await pasteAndParse('בצל 3')
+      expect(byId('invoice-batch')).toBeNull()
+      expect(all('import-row').length).toBe(1)
+    })
+
     it('warns once when the invoice file was not kept, and not at all when it was (plan 890)', async () => {
       await setup(of({ rows: [], truncated: false }))
       readInvoice.and.resolveTo(readResult([row('גזר', 4)]))

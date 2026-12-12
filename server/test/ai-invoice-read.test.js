@@ -5,6 +5,7 @@
  */
 
 const request = require('supertest');
+const express = require('express');
 
 process.env.GEMINI_API_KEY = 'test-key';
 process.env.INVOICE_READ_LIMIT_MAX = '3';
@@ -231,6 +232,32 @@ describe('permission, limiter and prompt', () => {
     const fourth = await post(file(), token);
     expect(fourth.status).toBe(429);
     expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
+
+  it('five reads from one user in a row all answer 200 under the default limit (plan 891)', async () => {
+    // The app above was built with the limit lowered to 3, so this case mounts its own copy of the route.
+    const path = require.resolve('../routes/ai/invoices');
+    const lowered = require.cache[path];
+    delete require.cache[path];
+    delete process.env.INVOICE_READ_LIMIT_MAX;
+    const plain = express();
+    plain.use(express.json({ limit: '3mb' }));
+    plain.use((req, _res, next) => {
+      req.log = { info() {}, warn() {}, error() {}, debug() {}, child() { return this; } };
+      next();
+    });
+    // The AI router adds this to every call it serves.
+    plain.use(require('../services/ai-allowance').trackAiAllowance);
+    plain.use('/default-limit', require('../routes/ai/invoices'));
+    process.env.INVOICE_READ_LIMIT_MAX = '3';
+    require.cache[path] = lowered;
+
+    const token = ownerToken();
+    for (let i = 0; i < 5; i += 1) {
+      fetchMock.mockResolvedValueOnce(reply({}));
+      const res = await request(plain).post('/default-limit/read').set('Authorization', `Bearer ${token}`).send(file());
+      expect(res.status).toBe(200);
+    }
   });
 
   it('the system instruction is the fixed prompt; category names are in the user part', async () => {

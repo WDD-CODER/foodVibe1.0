@@ -1128,6 +1128,15 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Use: `src/app/pages/inventory/components/product-import/product-import.component.ts` — the `embedded`, `file` inputs and `applied` output on `app-product-import`: `embedded` hides the page header, the back link and the paste box; `file` starts the file read once per file object; `applied` reports the apply with its invoice id.
 - Pieces: embedded, file inputs and applied output on app-product-import.
 - When: a second screen hosts the import preview; never copy the preview.
+- Plan 891: the `preRead` input makes the preview one section of a batch (a file already read; no second call, no price-impact or credit panel).
+- Known copies: none.
+
+### invoice-batch — `app-invoice-batch`, `InvoiceBatchService`
+
+- Status: stable — plan 891
+- Use: `src/app/pages/inventory/components/product-import/invoice-batch/` — the queue of several invoice files (one `readInvoice` call each, two at a time, retry, remove, limit of 10) and the one review screen with a section per invoice; the host passes the section's review as a template (`app-product-import` with `preRead`).
+- Pieces: app-invoice-batch, InvoiceBatchService.
+- When: several invoices are chosen together and checked on one screen; never read several in one call, never a second preview.
 - Known copies: none.
 
 ### stock-ai-draft — `StockAiDraftComponent`

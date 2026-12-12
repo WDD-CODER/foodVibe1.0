@@ -156,6 +156,12 @@
     justify-content: flex-end;
   }
 
+  /* Plan 891: a section of the batch sits inside its own panel, so the page's frame is dropped. */
+  .product-import.product-import--section {
+    padding-block: 0;
+    padding-inline: 0;
+  }
+
   @media (max-width: $break-phone-max) {
     .product-import {
       padding-inline: var(--space-2);

@@ -72,4 +72,18 @@ describe('ProductImportService', () => {
     req.flush({ created: 1, updated: 0, skipped: 0, skippedRows: [], invoiceId: 'inv1' })
     expect((await result).invoiceId).toBe('inv1')
   })
+
+  it('two applies one after the other each send their own invoice and rows (plan 891)', async () => {
+    for (const n of ['1', '2']) {
+      const invoice: ApplyInvoice = { supplierName: 'ספק ' + n, invoiceNumber: n, source: 'photo', lines: [] }
+      const rows = [
+        { name: 'שורה ' + n, baseUnit: 'kg', price: 1, category: null, purchaseUnit: null, purchaseQty: null }
+      ]
+      const result = service.apply('s' + n, rows, invoice)
+      const req = http.expectOne(`${BASE}/apply`)
+      expect(req.request.body).toEqual({ supplierId: 's' + n, rows, invoice })
+      req.flush({ created: 1, updated: 0, skipped: 0, skippedRows: [], invoiceId: 'inv' + n })
+      expect((await result).invoiceId).toBe('inv' + n)
+    }
+  })
 })
