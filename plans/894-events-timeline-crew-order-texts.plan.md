@@ -191,3 +191,4 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`. Print one lin
 - `[ui]` `e2e/ui/894-1.spec.ts`: written, not run.
 - decision: with no roles, one hint per crew card (also with no crew rows), in the existing `.crew-assigned` text style; no new class.
 - decision: a price line of the credit request is rounded but keeps the unit its prices are per (1500 gram stays gram); short and damaged lines move to kg / liter as `formatQty` does.
+- Retry round 1 (gate: test:ci 1 FAILED of 5270, test not named in the log): the specs run in groups gave 1543 + 1964 + 1761 SUCCESS. One core run had 2 failures (`menu-export.service.spec.ts` rows 1-3, `number-box.directive.spec.ts` label focus), neither file touched by this plan; both passed on the reruns. No code change.
