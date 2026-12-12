@@ -4,7 +4,7 @@
  * Plan: refactor/split-export-service; plan 471 (house style, Hebrew, builders).
  */
 
-import { Injectable, inject } from '@angular/core'
+import { Injectable, Injector, inject } from '@angular/core'
 // Type-only (erased): the runtime module is loaded on demand via `await import('exceljs')`, so the
 // ~1 MB library stays out of the boot bundle for users who never click Export (plan 302 M4b).
 import type { Workbook } from 'exceljs'
@@ -15,6 +15,9 @@ import { KitchenStateService } from './kitchen-state.service'
 import { ScalingService } from './scaling.service'
 import { RecipeCostService } from './recipe-cost.service'
 import { TranslationService } from './translation.service'
+import { UnitRegistryService } from './unit-registry.service'
+import { toYield } from '../engine/units'
+import type { UnitConversion } from '../engine/event-plan.types'
 import {
   buildExportFileName,
   exportDateStr,
@@ -43,6 +46,8 @@ interface RecipeShoppingRow {
   unitPrice: number
   /** The product the row buys (absent for a preparation that could not be opened, or an unlinked row). */
   productId?: string
+  /** The supplier chosen on the recipe's ingredient line (plan 536), when one is set. */
+  chosenSupplierId?: string
 }
 
 /** How deep a preparation inside a preparation is opened for the supplier split. */
@@ -54,6 +59,7 @@ export class RecipeExportService {
   private readonly scaling_ = inject(ScalingService)
   private readonly recipeCost_ = inject(RecipeCostService)
   private readonly translation_ = inject(TranslationService)
+  private readonly injector_ = inject(Injector)
 
   // ── Workbook builders (plan 471: testable, no download) ──────────────────────
 
@@ -483,7 +489,11 @@ export class RecipeExportService {
       const cost = ing ? this.recipeCost_.getCostForIngredient(ing) : 0
       const unitPrice = row.amount > 0 ? cost / row.amount : 0
       const base: RecipeShoppingRow = { category, name: row.name, amount: row.amount, unit: row.unit, unitPrice }
-      return row.type === 'product' && row.referenceId ? { ...base, productId: row.referenceId } : base
+      if (row.type !== 'product' || !row.referenceId) return base
+      const chosen = recipe.ingredients?.[i]?.supplierId
+      return chosen
+        ? { ...base, productId: row.referenceId, chosenSupplierId: chosen }
+        : { ...base, productId: row.referenceId }
     })
   }
 
@@ -500,9 +510,10 @@ export class RecipeExportService {
   }
 
   /**
-   * The shopping rows with every preparation opened into its own products (scaled by the amount used against the
-   * preparation's yield), so a sub-recipe's products land in their supplier's section. A preparation that cannot be
-   * opened (gone, a loop, too deep) stays one row and falls into «no supplier».
+   * The shopping rows with every preparation opened into its own products (the amount used, converted into the
+   * preparation's yield unit with `toYield` as the menu engine does, set against its yield), so a sub-recipe's products
+   * land in their supplier's section. A preparation that cannot be opened (gone, a loop, too deep, no yield, a unit
+   * that does not convert) stays one row and falls into «no supplier».
    */
   private flatShoppingRows_(recipe: Recipe, factor: number, depth: number, path: Set<string>): RecipeShoppingRow[] {
     const recipes = this.kitchenState_.recipes_()
@@ -514,9 +525,21 @@ export class RecipeExportService {
       const sub = recipes.find((r) => r._id === source.referenceId)
       if (!sub || depth >= MAX_PREP_DEPTH || path.has(sub._id ?? '')) return [row]
       const yieldAmount = sub.yieldAmount ?? 0
-      const subFactor = yieldAmount > 0 ? source.amount / yieldAmount : 1
+      // The amount used, in the preparation's yield unit (the engine's rule), before it is set against the yield.
+      const used = yieldAmount > 0 ? toYield(source.amount, source.unit, sub, this.units_()) : null
+      if (used == null) return [row]
+      const subFactor = used / yieldAmount
       return this.flatShoppingRows_(sub, subFactor, depth + 1, new Set([...path, sub._id ?? '']))
     })
+  }
+
+  /** Unit rates for converting a preparation's amount into its yield unit (read on demand, as the engine does). */
+  private units_(): UnitConversion {
+    const registry = this.injector_.get(UnitRegistryService)
+    return {
+      getConversion: (key) => registry.getConversion(key),
+      has: (key) => key in registry.globalUnits_()
+    }
   }
 
   private supplierSections_(recipe: Recipe, quantity: number): SupplierSection<RecipeShoppingRow>[] {
@@ -526,7 +549,7 @@ export class RecipeExportService {
     const suppliersById = this.kitchenState_.suppliersById_()
     return groupRowsBySupplier(
       flat,
-      (productId) => (productId ? supplierIdOfProduct(productsById.get(productId)) : null),
+      (row) => (row.productId ? supplierIdOfProduct(productsById.get(row.productId), row.chosenSupplierId) : null),
       (id) => suppliersById.get(id)?.nameHebrew ?? id,
       this.t_('export_no_supplier')
     )

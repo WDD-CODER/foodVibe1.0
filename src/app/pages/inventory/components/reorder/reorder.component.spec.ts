@@ -263,19 +263,13 @@ describe('ReorderComponent', () => {
     expect(all('reorder-card')).toHaveSize(0)
   })
 
-  it('shows the order-by date and cutoff time of the next delivery', async () => {
+  it('shows the next delivery and no order-by line, also for a supplier with a lead time and a cutoff', async () => {
     products.set([product('p1', 'קמח', 's1')])
     suppliers.set([supplier('s1', 'ירקות כהן', { leadTimeDays: 2, orderCutoffTime: '14:00' })])
     await setup([counted('p1', 4)])
-    expect(q('reorder-next')).not.toBeNull()
-    expect(q('reorder-order-by')?.textContent).toContain('supplier_terms_order_by_time')
-  })
-
-  it('shows no order-by date for a supplier without terms', async () => {
-    products.set([product('p1', 'קמח', 's1')])
-    suppliers.set([supplier('s1', 'ירקות כהן')])
-    await setup([counted('p1', 4)])
+    expect(q('reorder-next')?.textContent).toContain('reorder_next_delivery_for')
     expect(q('reorder-order-by')).toBeNull()
+    expect(q('reorder-card')?.textContent).not.toContain('supplier_terms_order_by')
   })
 
   it('offers the supplier picker, which lists prices, only to a money role', async () => {

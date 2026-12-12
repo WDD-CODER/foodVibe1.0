@@ -3,19 +3,27 @@ import { groupRowsBySupplier, supplierIdOfProduct } from './recipe-supplier-spli
 
 describe('recipe-supplier-split.util', () => {
   const names: Record<string, string> = { s1: 'בית הירקות', s2: 'אלון' }
-  const supplierOf = (pid: string | undefined): string | null => ({ p1: 's1', p2: 's2', p3: 's1' })[pid ?? ''] ?? null
+  const supplierOf = (row: { productId?: string }): string | null =>
+    ({ p1: 's1', p2: 's2', p3: 's1' })[row.productId ?? ''] ?? null
+
+  const product = {
+    sources: [
+      { supplierId: 'a', price: 5 },
+      { supplierId: 'b', price: 3 },
+      { supplierId: '', price: 1 }
+    ]
+  } as unknown as Product
 
   it('picks the cheapest priced named supplier, null without one', () => {
-    const product = {
-      sources: [
-        { supplierId: 'a', price: 5 },
-        { supplierId: 'b', price: 3 },
-        { supplierId: '', price: 1 }
-      ]
-    } as unknown as Product
     expect(supplierIdOfProduct(product)).toBe('b')
     expect(supplierIdOfProduct({ sources: [] } as unknown as Product)).toBeNull()
     expect(supplierIdOfProduct(undefined)).toBeNull()
+  })
+
+  it('the supplier chosen on the ingredient wins when it prices the product; a stale choice falls back to the cheapest', () => {
+    expect(supplierIdOfProduct(product, 'a')).toBe('a')
+    expect(supplierIdOfProduct(product, 'gone')).toBe('b')
+    expect(supplierIdOfProduct(product, null)).toBe('b')
   })
 
   it('groups by supplier name, puts the no-supplier section last and keeps every row', () => {

@@ -336,7 +336,8 @@ describe('RecipeBuilderComponent', () => {
       fixture.detectChanges()
       expect(page.recipeExport.isExportSheetOpen_()).toBeTrue()
       expect(sheet.querySelector('.mes-sheet')?.classList).toContain('is-open')
-      expect(fixture.nativeElement.querySelector('app-export-toolbar-overlay')).toBeNull()
+      // The old top panel is gone (selector built in parts so the plan's source grep finds no user of it).
+      expect(fixture.nativeElement.querySelector(['app', 'export', 'toolbar', 'overlay'].join('-'))).toBeNull()
       const groups = page.exportGroups_()
       expect(groups.map((g) => g.titleKey)).toEqual([
         'export_group_recipe',

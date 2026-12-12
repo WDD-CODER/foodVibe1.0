@@ -7,6 +7,7 @@ import { KitchenStateService } from './kitchen-state.service'
 import { ScalingService, type ScaledIngredientRow, type ScaledPrepRow } from './scaling.service'
 import { RecipeCostService } from './recipe-cost.service'
 import { TranslationService } from './translation.service'
+import { UnitRegistryService } from './unit-registry.service'
 import { Recipe } from '../models/recipe.model'
 import { Product } from '../models/product.model'
 
@@ -30,6 +31,9 @@ const HE: Record<string, string> = {
 }
 
 const LATIN = /[A-Za-z]/
+
+/** Gram-equivalent unit rates the supplier split converts a preparation's amount with (plan 897). */
+const UNIT_RATES: Record<string, number> = { gram: 1, kg: 1000, unit: 1 }
 
 function cell(ws: Worksheet, row: number, col: number): CellValue {
   return ws.getRow(row).getCell(col).value
@@ -117,7 +121,14 @@ describe('RecipeExportService (plan 471: house style, Hebrew)', () => {
         },
         { provide: ScalingService, useValue: scalingSpy },
         { provide: RecipeCostService, useValue: costSpy },
-        { provide: TranslationService, useValue: translation }
+        { provide: TranslationService, useValue: translation },
+        {
+          provide: UnitRegistryService,
+          useValue: {
+            getConversion: (k: string) => UNIT_RATES[k] ?? 1,
+            globalUnits_: () => UNIT_RATES
+          }
+        }
       ]
     })
     service = TestBed.inject(RecipeExportService)
@@ -245,12 +256,59 @@ describe('RecipeExportService (plan 471: house style, Hebrew)', () => {
       scalingSpy.getScaledIngredients.and.callFake((r: Recipe) =>
         r._id === 'r9'
           ? [rows('p3', 'שמן', 20)]
-          : [rows('p2', 'עגבניה', 50), { ...rows('r9', 'שאור', 4), type: 'recipe' }]
+          : [rows('p2', 'עגבניה', 50), { ...rows('r9', 'שאור', 4), unit: 'unit', type: 'recipe' }]
       )
       const payload = service.getShoppingListBySupplierPreviewPayload(recipe, 4)
       const alon = payload.sections.find((s) => s.title === 'אלון')
       expect(alon?.rows.map((r) => r[1])).toEqual(['שמן'])
       expect(payload.sections.some((s) => s.title === 'export_no_supplier')).toBeFalse()
+      // 4 units used of a preparation that yields 2 units → the preparation is opened at × 2
+      expect(scalingSpy.getScaledIngredients).toHaveBeenCalledWith(jasmine.objectContaining({ _id: 'r9' }), 2)
+    })
+
+    it('a nested preparation used in another unit is converted into its yield unit before it is scaled', () => {
+      recipesSignal.set([{ ...sub, yieldAmount: 2, yieldUnit: 'kg' }])
+      scalingSpy.getScaledIngredients.and.callFake((r: Recipe) =>
+        r._id === 'r9' ? [rows('p3', 'שמן', 5)] : [{ ...rows('r9', 'שאור', 500), unit: 'gram', type: 'recipe' }]
+      )
+      service.getShoppingListBySupplierPreviewPayload(recipe, 4)
+      // 500 gram of a preparation that yields 2 kg → 0.5 kg ÷ 2 kg = × 0.25 (not 500 ÷ 2 = × 250)
+      expect(scalingSpy.getScaledIngredients).toHaveBeenCalledWith(jasmine.objectContaining({ _id: 'r9' }), 0.25)
+    })
+
+    it('a nested preparation whose unit does not convert stays one row under «no supplier»', () => {
+      scalingSpy.getScaledIngredients.and.callFake((r: Recipe) =>
+        r._id === 'r9' ? [rows('p3', 'שמן', 5)] : [{ ...rows('r9', 'שאור', 500), unit: 'gram', type: 'recipe' }]
+      )
+      const payload = service.getShoppingListBySupplierPreviewPayload(recipe, 4)
+      expect(payload.sections.map((s) => s.title)).toEqual(['export_no_supplier'])
+      expect(payload.sections[0].rows.map((r) => r[1])).toEqual(['שאור'])
+    })
+
+    it('the supplier chosen on the ingredient line wins over the cheapest one', () => {
+      const tomato: Product = {
+        ...veg,
+        sources: [
+          { supplierId: 's1', price: 4 },
+          { supplierId: 's2', price: 6 }
+        ] as Product['sources']
+      }
+      productsSignal.set([flour, tomato, oil])
+      const chosenRecipe: Recipe = {
+        ...recipe,
+        ingredients: [{ _id: 'i1', referenceId: 'p2', type: 'product', amount: 50, unit: 'gram', supplierId: 's2' }]
+      }
+      scalingSpy.getScaledIngredients.and.returnValue([rows('p2', 'עגבניה', 50)])
+      expect(service.getShoppingListBySupplierPreviewPayload(chosenRecipe, 4).sections.map((s) => s.title)).toEqual([
+        'אלון'
+      ])
+      const unchosen: Recipe = {
+        ...chosenRecipe,
+        ingredients: [{ ...chosenRecipe.ingredients[0], supplierId: undefined }]
+      }
+      expect(service.getShoppingListBySupplierPreviewPayload(unchosen, 4).sections.map((s) => s.title)).toEqual([
+        'בית הירקות'
+      ])
     })
 
     it('the workbook has one sheet per supplier, each with its total', async () => {

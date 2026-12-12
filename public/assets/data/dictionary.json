@@ -4895,6 +4895,9 @@
     "export_failed": "הייצוא נכשל, נסו שוב",
     "waste_stock_now": "המלאי של {name} עכשיו: {qty} {unit}",
     "waste_stock_never_counted": "{name} עוד לא נספר — אין מלאי להפחית ממנו",
-    "daily_prep_par_unit": "פאר: {qty} {unit}"
+    "daily_prep_par_unit": "פאר: {qty} {unit}",
+    "crew_no_roles": "עוד לא הוגדרו תפקידים",
+    "crew_set_roles_link": "הגדרת תפקידים",
+    "crew_total_line": "מתוכנן {planned} · משובצים {assigned} · חסרים {short}"
   }
 }

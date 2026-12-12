@@ -56,7 +56,7 @@ import {
   ExportSheetComponent,
   type ExportSheetGroup,
   type ExportSheetWide
-} from '../../shared/export-sheet/export-sheet.component'
+} from '../menu-intelligence/components/menu-export-sheet/export-sheet.component'
 import { ApproveStampComponent } from 'src/app/shared/approve-stamp/approve-stamp.component'
 import { ConfirmModalService } from '@services/confirm-modal.service'
 import { UserService } from '@services/user.service'

@@ -1,4 +1,4 @@
-import { cheapestSupplier } from '../engine/supplier-choice'
+import { cheapestSupplier, chooseSupplier } from '../engine/supplier-choice'
 import type { Product } from '@models/product.model'
 
 /** One supplier's part of a recipe's shopping list; `supplierId` is null on the «no supplier» section. */
@@ -10,26 +10,31 @@ export interface SupplierSection<T> {
 
 /**
  * Plan 897 — the supplier a product is bought from for a recipe's list: the same choice the menu's supplier orders use
- * (the cheapest positively priced named supplier, `cheapestSupplier`). null when the product has no supplier source.
+ * (`event-plan.engine` `priceOf`): the supplier chosen on the ingredient line when it prices the product, else the
+ * cheapest positively priced named supplier. null when the product has no supplier source.
  */
-export function supplierIdOfProduct(product: Pick<Product, 'sources'> | undefined): string | null {
-  return product ? (cheapestSupplier(product)?.supplierId ?? null) : null
+export function supplierIdOfProduct(
+  product: Pick<Product, 'sources'> | undefined,
+  chosenSupplierId?: string | null
+): string | null {
+  if (!product) return null
+  return chooseSupplier(product, chosenSupplierId).supplierId ?? cheapestSupplier(product)?.supplierId ?? null
 }
 
 /**
  * Groups shopping rows by supplier: sections sorted by supplier name (Hebrew order), the «no supplier» section last
  * (only when it has rows). Every input row lands in exactly one section, so the sections add up to the whole list.
  */
-export function groupRowsBySupplier<T extends { productId?: string }>(
+export function groupRowsBySupplier<T>(
   rows: readonly T[],
-  supplierIdOf: (productId: string | undefined) => string | null,
+  supplierIdOf: (row: T) => string | null,
   supplierName: (supplierId: string) => string,
   noSupplierName: string
 ): SupplierSection<T>[] {
   const bySupplier = new Map<string, T[]>()
   const none: T[] = []
   for (const row of rows) {
-    const id = supplierIdOf(row.productId)
+    const id = supplierIdOf(row)
     if (id == null) {
       none.push(row)
       continue

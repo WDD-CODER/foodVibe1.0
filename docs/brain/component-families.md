@@ -117,7 +117,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Plans 704, 711 and 713 moved the trash history popup, the equipment phone panel and the six popups that drew `.c-modal-overlay` by hand onto `app-modal-shell`; they are users now.
 - Known copies: none. Kept off the shell on purpose:
   Not engine-based (own `role="dialog"` + Escape, kept off the shell to keep their look):
-  `src/app/shared/export-sheet/` (`app-export-sheet`, the export popup of the menu and the recipe builder: centred, its own `.mes-*` look, plans 721, 897; the menu's `menu-export-sheet` is a thin wrapper over it), `src/app/shared/export-preview/`, the stock-count popover (plan 658).
+  `src/app/pages/menu-intelligence/components/menu-export-sheet/` (`export-sheet.component`, selector `app-export-sheet`, the export popup of the menu and the recipe builder: centred, its own `.mes-*` look, plans 721, 897; the menu's `menu-export-sheet` beside it is a thin wrapper over it), `src/app/shared/export-preview/`, the stock-count popover (plan 658).
 - Lint (plan 718): rule `own-dialog-role` warns on a new `role="dialog"` in a template outside those pieces.
 - Recipes: recipe-detail
 
@@ -536,8 +536,9 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 
 ### helpers — pure functions
 
-- Plan 897: `recipe-supplier-split.util.ts` (`supplierIdOfProduct`, `groupRowsBySupplier`) in `src/app/core/utils/` — a recipe's shopping rows grouped by supplier (the menu's cheapest-supplier choice), «no supplier» last, pure.
+- Plan 897: `recipe-supplier-split.util.ts` (`supplierIdOfProduct`, `groupRowsBySupplier`) in `src/app/core/utils/` — a recipe's shopping rows grouped by supplier (the menu's order rule: the supplier chosen on the ingredient, else the cheapest), «no supplier» last, pure.
 - Plan 890: reviewReason (server field) and importFlagReason() — why a price-list row needs review, mapped to a dictionary key (`product-import/invoice-import.util.ts`).
+- Plan 894: `server/utils/order-text.js` (`orderQtyText`) — a quantity written into a server text (supplier mail): the `formatQty` rule with Hebrew unit names, pinned to it by `server/test/order-text.test.js`.
 - Plan 893: `cookLinkParams(line)` in `src/app/core/utils/daily-prep-lines.util.ts` — the daily-prep recipe link's query params (`qty` = the amount to make, `unit`), none when there is nothing to make.
 - Plan 892: `stock-area.util.ts` (`moveProduct, withProducts, withoutProduct`) in `src/app/pages/inventory/components/stock-count/` — move one, add several and remove one id of a storage area's product list, pure.
 - Plan 881: `pending-units.util.ts` (`pendingUnitFor`, `completePendingUnit`) in `src/app/pages/inventory/components/product-import/` — the waiting purchase units, pure.

@@ -12,6 +12,7 @@ const { checkStoredDoc } = require('../middleware/validate')
 const { createRateLimiter, userOrIpKey } = require('../middleware/rate-limit')
 const { scopeFilter } = require('../utils/business-scope')
 const { assertCan } = require('../utils/permissions')
+const { orderQtyText } = require('../utils/order-text')
 const { hasRealEmail } = require('../utils/user-email')
 const { LIVE } = require('../jobs/purge-deleted')
 const mail = require('../services/mail')
@@ -62,7 +63,7 @@ function formatDate(iso) {
 
 function lineText(l) {
   const pack = l.purchase ? ` (${[l.purchase.count, l.purchase.unit].filter((p) => p !== '').join(' ')})` : ''
-  return `${l.name} – ${l.buyQty} ${l.unit}${pack}`
+  return `${l.name} – ${orderQtyText(l.buyQty, l.unit)}${pack}`
 }
 
 /** The mail's subject, text and HTML; only name, quantity, unit and pack of each line, never a price. */

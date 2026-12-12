@@ -4,7 +4,7 @@ import {
   type ExportSheetAction,
   type ExportSheetGroup,
   type ExportSheetWide
-} from 'src/app/shared/export-sheet/export-sheet.component'
+} from './export-sheet.component'
 
 export type ChecklistMode = 'by_dish' | 'by_category' | 'by_station' | 'by_supplier'
 

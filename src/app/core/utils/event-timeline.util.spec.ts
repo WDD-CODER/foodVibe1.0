@@ -1,6 +1,12 @@
 import type { EventTimelineStep, MenuEvent } from '@models/menu-event.model'
 import { eventTimelineSchema } from '@schemas/entities/menu-event.schema'
-import { daySchedule, overlappingEventIds, sortTimeline, timelineFromServeTime } from './event-timeline.util'
+import {
+  daySchedule,
+  nextStepTime,
+  overlappingEventIds,
+  sortTimeline,
+  timelineFromServeTime
+} from './event-timeline.util'
 
 let counter = 0
 const newId = (): string => `id${++counter}`
@@ -15,6 +21,13 @@ const step = (time: string, key: EventTimelineStep['key'] = 'custom'): EventTime
 const timeOf = (steps: EventTimelineStep[], key: string): string | undefined => steps.find((s) => s.key === key)?.time
 
 describe('event-timeline.util', () => {
+  it('puts a new step an hour after the latest one, capped at 23:59, or at 12:00', () => {
+    expect(nextStepTime([step('18:00'), step('09:00')])).toBe('19:00')
+    expect(nextStepTime([step('23:30')])).toBe('23:59')
+    expect(nextStepTime([])).toBe('12:00')
+    expect(nextStepTime([step('')])).toBe('12:00')
+  })
+
   it('counts back from a serve time', () => {
     const steps = timelineFromServeTime('20:00', newId)
     expect(timeOf(steps, 'loading')).toBe('17:30')

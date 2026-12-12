@@ -10,9 +10,13 @@
       {{ 'crew_title' | translatePipe }}
     </h3>
 
-    <p class="crew-assigned" data-testid="crew-assigned">
-      {{ 'crew_assigned' | translatePipe }} {{ assignedCount_() }}
-    </p>
+    @if (totalLine_()) {
+      <p class="crew-assigned" data-testid="crew-total">{{ totalLine_() }}</p>
+    } @else {
+      <p class="crew-assigned" data-testid="crew-assigned">
+        {{ 'crew_assigned' | translatePipe }} {{ assignedCount_() }}
+      </p>
+    }
 
     @for (line of roleLines_(); track line.roleKey) {
       <p class="crew-role-line" [attr.data-testid]="'crew-role-' + line.roleKey">
@@ -30,6 +34,13 @@
             <span class="crew-warn">{{ 'crew_extra' | translatePipe }} {{ line.extra }}</span>
           }
         }
+      </p>
+    }
+
+    @if (roles_().length === 0) {
+      <p class="crew-assigned" data-testid="crew-no-roles">
+        {{ 'crew_no_roles' | translatePipe }} ·
+        <a routerLink="/settings" [queryParams]="{ tab: 'business' }">{{ 'crew_set_roles_link' | translatePipe }}</a>
       </p>
     }
 
@@ -52,16 +63,20 @@
           [attr.data-testid]="'crew-name-' + i"
           (input)="setName_(member.id, inputValue_($event))"
         />
-        <app-custom-select
-          class="crew-role"
-          [options]="roleOptionsFor_(member)"
-          [translateLabels]="false"
-          [placeholder]="'crew_role' | translatePipe"
-          [ngModel]="member.roleKey ?? ''"
-          [disabledWhy]="canEdit_() ? null : ('money_locked_hint' | translatePipe)"
-          [attr.data-testid]="'crew-role-' + i"
-          (valueChange)="setRole_(member.id, $event)"
-        />
+        @if (roles_().length > 0) {
+          <app-custom-select
+            class="crew-role"
+            [options]="roleOptionsFor_(member)"
+            [translateLabels]="false"
+            [placeholder]="'crew_role' | translatePipe"
+            [ngModel]="member.roleKey ?? ''"
+            [disabledWhy]="canEdit_() ? null : ('money_locked_hint' | translatePipe)"
+            [attr.data-testid]="'crew-role-' + i"
+            (valueChange)="setRole_(member.id, $event)"
+          />
+        } @else if (member.roleName) {
+          <span class="crew-role" [attr.data-testid]="'crew-role-' + i">{{ member.roleName }}</span>
+        }
         <input
           type="tel"
           class="c-input crew-phone"
