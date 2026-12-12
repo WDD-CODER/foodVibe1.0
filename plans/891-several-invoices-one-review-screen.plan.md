@@ -214,6 +214,7 @@ Order matters: 891-1 first, 891-9 last.
 - evidence: the other focused specs pass one by one, except `scripts/test/style-712.test.mjs` (1 case: a bare input at product-form.component.html:204, a file this branch does not change).
 - The server case mounts a second copy of the read route, because the file's app is built with the limit lowered to 3.
 - scope: the Claude privacy plugin refused one shell call that also searched `server/routes/ai.js`; the plan's test was then run alone.
+- retry (gate-1, test:ci 1 FAILED of 5287): the gate output does not name the test and it did not reproduce in ChromeHeadless. Every spec folder run separately passed (core 1965, shared 714, pages 466 + 1362 + 697, app root 43). Core passed 2 of 3 headless runs; the other failed once in `HeaderComponent above the route-loading overlay (plan 645)`, a file this branch does not change. In a headed Chrome the core run also failed in `NumberBoxDirective focuses and selects the number`. No code changed.
 - 2026-12-09: drafted from the Human's card feedback (`feedback-2026-12-09-cards.md`, D4).
 - decision: 10 files per batch and 2 reads at a time — keeps one batch inside the server's rate limit and the token cap, and is easy to read on one screen.
 - decision: saves run one after another, not in parallel — a price saved by one invoice is what the next invoice's change % is measured against.
