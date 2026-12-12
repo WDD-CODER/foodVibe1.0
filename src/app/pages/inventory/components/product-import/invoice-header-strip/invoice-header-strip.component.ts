@@ -12,6 +12,9 @@ import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 /** The add row of the supplier dropdown (plan 890). */
 const ADD_SUPPLIER = '__add_supplier__'
 
+/** Plan 891: several strips show at once in the batch review, so each gets its own field ids. */
+let nextStripId = 1
+
 /** Plan 628: supplier, date and number of the invoice the owner is about to save, above the preview table. */
 @Component({
   selector: 'app-invoice-header-strip',
@@ -58,6 +61,9 @@ export class InvoiceHeaderStripComponent {
   readonly addSupplier = output<string>()
 
   protected readonly formatMoney = formatMoney
+  private readonly stripId_ = nextStripId++
+  protected readonly dateId_ = `invoice-date-input-${this.stripId_}`
+  protected readonly numberId_ = `invoice-number-input-${this.stripId_}`
   protected readonly addSupplierValue = ADD_SUPPLIER
   private readonly supplierSelect_ = viewChild(CustomSelectComponent)
   protected readonly selectOptions_ = computed(() => [

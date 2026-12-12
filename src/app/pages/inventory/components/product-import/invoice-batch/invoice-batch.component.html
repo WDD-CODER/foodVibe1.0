@@ -1,0 +1,123 @@
+<section class="ib c-stack" data-testid="batch-review" aria-labelledby="ib-title">
+  <div class="ib-bar c-glass-panel">
+    <h2 id="ib-title" class="ib-bar__title">{{ 'import_batch_title' | translatePipe }}</h2>
+    <p class="ib-bar__sum" role="status" data-testid="batch-summary">{{ summaryText_() }}</p>
+    <div class="c-cluster">
+      <input
+        #addInput
+        type="file"
+        accept="image/jpeg,image/png,image/webp,application/pdf"
+        multiple
+        hidden
+        data-testid="batch-add-input"
+        (change)="onAddChosen($event)"
+      />
+      <button
+        #addButton
+        type="button"
+        class="c-btn-ghost"
+        data-testid="batch-add"
+        [disabled]="isSavingAll_()"
+        (click)="addInput.click()"
+      >
+        <lucide-icon name="plus" [size]="16" />
+        {{ 'import_batch_add_more' | translatePipe }}
+      </button>
+      <button
+        type="button"
+        class="c-btn-primary"
+        data-testid="batch-save-all"
+        [disabled]="isSavingAll_()"
+        [appDisabledWhy]="saveAllWhy_() ? (saveAllWhy_()! | translatePipe) : null"
+        [disabledWhyTip]="'import_batch_save_all_hint' | translatePipe"
+        (click)="saveAll()"
+      >
+        {{ 'import_batch_save_all' | translatePipe }}
+      </button>
+    </div>
+  </div>
+
+  @for (entry of entries_(); track entry.id) {
+    <section class="ib-section c-glass-panel c-stack" data-testid="batch-section" [attr.data-state]="entry.state">
+      <div class="ib-section__head">
+        <h3 class="ib-section__name" tabindex="-1" data-testid="batch-section-head" [attr.data-entry-head]="entry.id">
+          {{ entry.file.name }}
+        </h3>
+        <span
+          class="c-chip"
+          [class.c-chip--teal]="entry.state === 'ready' || entry.state === 'saved'"
+          [class.c-chip--amber]="entry.state === 'failed' || entry.state === 'rejected'"
+          data-testid="batch-state"
+        >
+          {{ stateKey(entry.state) | translatePipe }}
+        </span>
+        @if (entry.state === 'failed') {
+          <button
+            type="button"
+            class="c-icon-btn"
+            data-testid="batch-retry"
+            [attr.aria-label]="'import_batch_retry' | translatePipe"
+            [appTooltip]="'import_batch_retry' | translatePipe"
+            (click)="retry(entry)"
+          >
+            <lucide-icon name="refresh-cw" [size]="16" />
+          </button>
+        }
+        @if (entry.state !== 'saving' && entry.state !== 'saved') {
+          <button
+            type="button"
+            class="c-icon-btn"
+            data-testid="batch-remove"
+            [attr.aria-label]="'import_batch_remove' | translatePipe"
+            [appTooltip]="'import_batch_remove' | translatePipe"
+            [disabled]="isSavingAll_()"
+            (click)="remove(entry)"
+          >
+            <lucide-icon name="x" [size]="16" />
+          </button>
+        }
+      </div>
+
+      @if (notes_().get(entry.id); as note) {
+        <p class="c-field-error" role="alert" data-testid="batch-note">{{ note | translatePipe }}</p>
+      }
+
+      @switch (entry.state) {
+        @case ('queued') {
+          <app-loader size="small" [label]="'import_batch_reading' | translatePipe" />
+        }
+        @case ('reading') {
+          <app-loader size="small" [label]="'import_batch_reading' | translatePipe" />
+        }
+        @case ('failed') {
+          <p class="c-field-error" role="alert" data-testid="batch-error">
+            {{ 'import_batch_failed' | translatePipe }} — {{ entry.errorKey! | translatePipe }}
+          </p>
+        }
+        @case ('rejected') {
+          <p class="c-field-error" role="alert" data-testid="batch-error">{{ entry.errorKey! | translatePipe }}</p>
+        }
+        @case ('saved') {
+          <div class="c-cluster" role="status" data-testid="batch-saved">
+            <span>{{ savedText(entry) }}</span>
+            <a class="c-btn-ghost" routerLink="/inventory/invoices">{{ 'invoices' | translatePipe }}</a>
+          </div>
+        }
+      }
+
+      @if ((entry.state === 'ready' || entry.state === 'saving') && preReadOf(entry); as read) {
+        @if (read.result.rows.length === 0) {
+          <app-empty-state messageKey="import_nothing_found" [compact]="true" />
+        } @else {
+          <app-product-import
+            #review
+            [embedded]="true"
+            [preRead]="read"
+            data-testid="batch-review-section"
+            (applied)="onApplied(entry, review)"
+          />
+        }
+      }
+    </section>
+  }
+</section>

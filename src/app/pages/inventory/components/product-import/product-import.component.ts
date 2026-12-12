@@ -4,11 +4,14 @@ import {
   computed,
   DestroyRef,
   effect,
+  ElementRef,
+  forwardRef,
   inject,
   input,
   output,
   signal,
-  untracked
+  untracked,
+  viewChild
 } from '@angular/core'
 import { HttpErrorResponse } from '@angular/common/http'
 import { FormsModule } from '@angular/forms'
@@ -71,6 +74,7 @@ import {
   type CreditReference
 } from 'src/app/shared/credit-request-dialog/credit-request.util'
 import { toWhatsAppPhone } from 'src/app/core/utils/supplier-orders.util'
+import { InvoiceBatchComponent } from './invoice-batch/invoice-batch.component'
 
 /** Plan 857: what the credit-request strip needs, captured when the save ran. */
 interface CreditGapState {
@@ -121,7 +125,9 @@ const BASE_UNITS = ['gram', 'ml', 'kg', 'liter', 'unit']
     CreditRequestDialogComponent,
     DisabledWhyDirective,
     TooltipDirective,
-    PendingUnitsPanelComponent
+    PendingUnitsPanelComponent,
+    // Plan 891: the batch review repeats this review once per invoice, so the two import each other.
+    forwardRef(() => InvoiceBatchComponent)
   ],
   templateUrl: './product-import.component.html',
   styleUrl: './product-import.component.scss',
@@ -155,6 +161,8 @@ export class ProductImportComponent {
   readonly embedded = input(false)
   /** A file to read as if it was chosen (once per file object); null clears the preview. */
   readonly file = input<File | null>(null)
+  /** Plan 891: an invoice the batch already read; it fills the review like a chosen file, with no second AI call. */
+  readonly preRead = input<{ file: File; result: InvoiceReadResult } | null>(null)
   /** Emitted after a successful apply; `invoiceId` is null when the apply recorded no invoice. */
   readonly applied = output<{ invoiceId: string | null }>()
 
@@ -201,6 +209,14 @@ export class ProductImportComponent {
   /** Plan 881: starts as the reader saw it; the owner can change it. */
   protected readonly isCreditNote_ = signal(false)
   private nextRowId_ = 1
+  /** Plan 891: true once a line of this review was edited or removed (the batch asks before it drops it). */
+  private readonly edited_ = signal(false)
+  /** Plan 891: the files of the open several-invoice review (a new array per choice); null when none is open. */
+  protected readonly batchFiles_ = signal<readonly File[] | null>(null)
+  /** By the template name: the two components import each other, so a class locator would run before it exists. */
+  private readonly batch_ = viewChild<InvoiceBatchComponent>('batch')
+  private readonly uploadButton_ = viewChild<ElementRef<HTMLButtonElement>>('uploadButton')
+  private lastPreRead_: { file: File; result: InvoiceReadResult } | null = null
 
   constructor() {
     warnBeforeUnload(() => this.hasRealChanges())
@@ -211,6 +227,14 @@ export class ProductImportComponent {
         this.lastFile_ = file
         if (file) void this.readFile_(file)
         else this.resetPreview_()
+      })
+    })
+    effect(() => {
+      const read = this.preRead()
+      untracked(() => {
+        if (!read || read === this.lastPreRead_) return
+        this.lastPreRead_ = read
+        void this.readAndFill_(() => Promise.resolve(read.result), read.file, false)
       })
     })
   }
@@ -367,7 +391,22 @@ export class ProductImportComponent {
   // 6. METHODS
   /** True when there is text in the box or a preview that a save has not cleared (plan 464, leave guard). */
   hasRealChanges(): boolean {
-    return this.text_().trim() !== '' || this.rows_().length > 0
+    return this.text_().trim() !== '' || this.rows_().length > 0 || this.batch_()?.hasUnsaved() === true
+  }
+
+  /** Plan 891: a line was edited or removed since the read. */
+  isEdited(): boolean {
+    return this.edited_()
+  }
+
+  /** Plan 891: the save is blocked because no supplier is named. */
+  isSupplierMissing(): boolean {
+    return this.isSupplierMissing_()
+  }
+
+  /** Plan 891: the counts of the last save; null before one. */
+  lastSummary(): ImportSummary | null {
+    return this.summary_()
   }
 
   protected goBack(): void {
@@ -387,10 +426,38 @@ export class ProductImportComponent {
   /** Plan 628: reads a photo or a PDF of an invoice (camera or file) with one AI call; the text box is left untouched. */
   protected async onFileChosen(event: Event): Promise<void> {
     const input = event.target as HTMLInputElement
-    const file = input.files?.[0] ?? null
+    const files = Array.from(input.files ?? [])
     input.value = '' // the same file can be chosen again
-    if (!file || this.isParsing_() || this.isSaving_()) return
-    await this.readFile_(file)
+    await this.takeFiles_(files)
+  }
+
+  /** Plan 891: files dropped on the import area are taken as if chosen. */
+  protected async onFilesDropped(event: DragEvent): Promise<void> {
+    if (!event.dataTransfer?.files.length) return
+    event.preventDefault()
+    await this.takeFiles_(Array.from(event.dataTransfer.files))
+  }
+
+  /** A drag that carries files may be dropped here. */
+  protected onDragOver(event: DragEvent): void {
+    if (event.dataTransfer?.types.includes('Files')) event.preventDefault()
+  }
+
+  /** Plan 891: one file keeps the single review; two or more, or any file while a batch is open, go to the batch. */
+  private async takeFiles_(files: File[]): Promise<void> {
+    if (files.length === 0) return
+    if (files.length > 1 || this.batchFiles_() !== null) {
+      this.batchFiles_.set(files)
+      return
+    }
+    if (this.isParsing_() || this.isSaving_()) return
+    await this.readFile_(files[0])
+  }
+
+  /** Plan 891: the last section of the batch was removed; the focus goes back to the file picker. */
+  protected onBatchEmptied(): void {
+    this.batchFiles_.set(null)
+    this.uploadButton_()?.nativeElement.focus()
   }
 
   private async readFile_(file: File): Promise<void> {
@@ -416,9 +483,11 @@ export class ProductImportComponent {
    */
   private async readAndFill_(
     call: () => Promise<{ rows: ImportRow[]; truncated: boolean }>,
-    file: File | null
+    file: File | null,
+    countsUse = true
   ): Promise<void> {
     this.isParsing_.set(true)
+    this.edited_.set(false)
     this.errorKey_.set(null)
     this.summary_.set(null)
     this.impact_.set(null)
@@ -426,7 +495,7 @@ export class ProductImportComponent {
     this.hasMatchFailed_.set(false)
     try {
       const result = await call()
-      incrementGeminiUsage()
+      if (countsUse) incrementGeminiUsage()
       this.rows_.set(result.rows.map((row) => this.toPreviewRow_(row)))
       this.isTruncated_.set(result.truncated)
       this.isFromPhoto_.set(file !== null)
@@ -547,11 +616,11 @@ export class ProductImportComponent {
     }
   }
 
-  /** Saves every kept row in one request. */
-  protected async saveAll(): Promise<void> {
-    if (!this.canSave_()) return
+  /** Saves every kept row in one request; true when it went through (plan 891: the batch saves each invoice by it). */
+  async saveAll(): Promise<boolean> {
+    if (!this.canSave_()) return false
     const bigChanges = this.bigChangeMessage_()
-    if (bigChanges !== null && !(await this.confirmBigChanges_(bigChanges))) return
+    if (bigChanges !== null && !(await this.confirmBigChanges_(bigChanges))) return false
     this.isSaving_.set(true)
     try {
       const categoryKeys = await this.resolveCategories_()
@@ -623,6 +692,7 @@ export class ProductImportComponent {
         this.userMsg_.onSetErrorMsg(this.translation_.translate('invoice_trail_failed'))
       }
       this.applied.emit({ invoiceId: invoice ? (result.invoiceId ?? null) : null })
+      return true
     } catch (err) {
       this.logging_.error({
         event: 'productImport.apply_failed',
@@ -630,6 +700,7 @@ export class ProductImportComponent {
         context: { status: err instanceof HttpErrorResponse ? err.status : 0 }
       })
       this.userMsg_.onSetErrorMsg(this.translation_.translate('save_failed'))
+      return false
     } finally {
       this.isSaving_.set(false)
     }
@@ -742,6 +813,7 @@ export class ProductImportComponent {
     if (!removed) return
     this.rows_.update((rows) => rows.filter((row) => row.id !== id))
     this.deleted_.update((count) => count + 1)
+    this.edited_.set(true)
     this.userMsg_.onLineRemoved(
       this.translation_.translate('line_removed'),
       () => {
@@ -761,6 +833,7 @@ export class ProductImportComponent {
     if (this.isSaving_()) return
     // A new name is matched by name only; the AI link belonged to the old text.
     const next = 'name' in patch ? { ...patch, matchedId: null } : patch
+    this.edited_.set(true)
     this.rows_.update((rows) => rows.map((row) => (row.id === id ? { ...row, ...next } : row)))
     // The AI answer for the old text is ignored, so the row stops waiting for it.
     if ('name' in patch && this.pendingIds_().has(id)) {

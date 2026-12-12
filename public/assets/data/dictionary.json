@@ -4898,6 +4898,27 @@
     "daily_prep_par_unit": "פאר: {qty} {unit}",
     "crew_no_roles": "עוד לא הוגדרו תפקידים",
     "crew_set_roles_link": "הגדרת תפקידים",
-    "crew_total_line": "מתוכנן {planned} · משובצים {assigned} · חסרים {short}"
+    "crew_total_line": "מתוכנן {planned} · משובצים {assigned} · חסרים {short}",
+    "import_batch_title": "חשבוניות שנקראו",
+    "import_batch_summary": "{invoices} חשבוניות · {lines} שורות · {ready} מוכנות לשמירה",
+    "import_batch_save_all": "שמירת הכל",
+    "import_batch_save_all_hint": "שומר את החשבוניות המוכנות אחת אחרי השנייה",
+    "import_batch_add_more": "הוספת עוד חשבוניות",
+    "import_batch_reading": "קורא…",
+    "import_batch_failed": "לא הצלחנו לקרוא את החשבונית הזו",
+    "import_batch_retry": "נסו שוב",
+    "import_batch_remove": "הסרת החשבונית",
+    "import_batch_saved": "נשמרה",
+    "import_batch_too_many": "אפשר לקרוא עד 10 חשבוניות בבת אחת",
+    "import_batch_bad_type": "הקובץ הזה אינו תמונה או PDF",
+    "import_batch_too_large": "הקובץ גדול מדי",
+    "import_batch_drop_here": "אפשר גם לגרור לכאן כמה חשבוניות",
+    "import_batch_save_blocked_reading": "אפשר לשמור אחרי שהקריאה מסתיימת",
+    "import_batch_save_blocked_none": "אין חשבונית מוכנה לשמירה",
+    "import_batch_ready": "מוכנה לשמירה",
+    "import_batch_saving": "שומר…",
+    "import_batch_not_read": "לא נקראה",
+    "import_batch_not_saved": "החשבונית הזו לא נשמרה",
+    "import_batch_remove_confirm": "שינית שורות בחשבונית הזו. להסיר אותה בלי לשמור?"
   }
 }

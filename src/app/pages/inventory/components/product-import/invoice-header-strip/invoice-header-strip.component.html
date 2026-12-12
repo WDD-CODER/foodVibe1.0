@@ -21,9 +21,9 @@
         data-testid="invoice-supplier"
       />
     </app-form-field>
-    <app-form-field label="invoice_date" forId="invoice-date-input">
+    <app-form-field label="invoice_date" [forId]="dateId_">
       <app-date-field
-        inputId="invoice-date-input"
+        [inputId]="dateId_"
         ariaLabelKey="invoice_date"
         [value]="invoiceDate()"
         (valueChange)="invoiceDate.set($event)"
@@ -32,9 +32,9 @@
         data-testid="invoice-date"
       />
     </app-form-field>
-    <app-form-field label="invoice_number" forId="invoice-number-input">
+    <app-form-field label="invoice_number" [forId]="numberId_">
       <input
-        id="invoice-number-input"
+        [id]="numberId_"
         type="text"
         class="c-input"
         maxlength="40"
