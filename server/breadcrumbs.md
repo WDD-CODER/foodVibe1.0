@@ -30,6 +30,7 @@
 | `utils/text-norm.js` | `norm` (plan 755): lower-case text without Hebrew vowel points; used by the guardrails and the fact picker |
 | `services/front-desk-setup.js` | `frontDeskSetup(db, businessId)` (plan 556): the front desk checklist per business type (`REQUIRED_TOPICS`, `MIN_APPROVED_PER_TOPIC`); used by `GET /business/setup-status` and the admin business rows; never a baseline item |
 | `services/knowledge-import-prompt.js` | The English prompt and generation config of `POST /ai/knowledge-import` (plan 554) |
+| `utils/order-text.js` | `orderQtyText(qty, unit)` (plan 894): a supplier-text quantity rounded as the client's `formatQty`, with Hebrew unit names; used by `routes/purchase-orders.js`; `test/order-text.test.js` pins it to `formatQty` |
 | `utils/terms-version.js` | `currentTermsVersion()` — reads `version` from `public/assets/legal/terms.he.json`, the file the app shows (plan 584) |
 | `routes/requests.js` | Customer requests at `/api/v1/requests` (plan 549): manual request, status moves, wanted edits; the only writer of `requests`; a table request of a business with `tables` is approved through the table booking service (plan 685) |
 | `routes/notifications.js` | In-app alerts at `/api/v1/notifications` (plan 646): `GET ?limit` → `{ rows, unread }`, `POST /:id/read`, `POST /read-all`; scoped to the caller and to a live grant for other businesses; `POST /menu-cost` (plan 884; money, module `dish_analysis`) writes the changed-dish-cost alert once per dish and new cost |

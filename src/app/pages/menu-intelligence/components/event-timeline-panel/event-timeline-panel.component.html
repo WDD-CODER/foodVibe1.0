@@ -5,7 +5,7 @@
       class="c-chip c-chip--tap timeline-toggle"
       [attr.aria-expanded]="open_()"
       [attr.aria-label]="'event_timeline' | translatePipe"
-      (click)="open_.set(!open_())"
+      (click)="toggle_()"
     >
       <lucide-icon name="clock" [size]="18"></lucide-icon>
       <span class="timeline-title">{{ 'event_timeline' | translatePipe }}</span>
@@ -41,7 +41,7 @@
             [value]="row.time"
             [disabledWhy]="editWhy_()"
             [flagged]="!row.time"
-            ariaLabelKey="event_serve_time"
+            [ariaLabelKey]="'timeline_step_' + row.key"
             (committed)="setTime_(row._id, $event)"
           />
           @if (row.key === 'custom') {

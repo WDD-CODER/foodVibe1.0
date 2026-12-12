@@ -101,13 +101,28 @@ describe('send-email', () => {
     const arg = spy.mock.calls[0][0]
     expect(arg.to).toBe('orders@example.com')
     expect(arg.subject).toBe('הזמנה מ-מסעדת <שף> — חתונה 20.12.2026')
-    expect(arg.text).toContain('מלפפון – 2 kg')
+    expect(arg.text).toContain('מלפפון – 2 ק״ג')
     expect(arg.text).toContain('(1 box)')
     const stored = await db('purchaseOrders').findOne({ _id: id })
     expect(stored).toMatchObject({ status: 'sent', sentVia: 'email', sendCount: 1 })
     expect(stored.sentAt).toBeGreaterThan(1)
     expect(stored.sentLines).toHaveLength(2)
     expect(JSON.stringify(stored.sentLines)).not.toContain('expectedPrice')
+  })
+
+  it('writes each quantity rounded with its Hebrew unit name, the same in the text and the HTML', async () => {
+    const spy = vi.spyOn(mail, 'sendMail').mockResolvedValue({ ok: true })
+    const lines = [
+      { productId: 'p1', name: 'בצל', unit: 'kg', buyQty: 0.3666666666666667 },
+      { productId: 'p2', name: 'קמח', unit: 'gram', buyQty: 1500 },
+      { productId: 'p3', name: 'תבנית', unit: 'tray', buyQty: 2.2 },
+    ]
+    expect((await send(await seedOrder({ lines, expectedTotal: 0 }))).status).toBe(200)
+    const { text, html } = spy.mock.calls[0][0]
+    for (const line of ['בצל – 0.37 ק״ג', 'קמח – 1.5 ק״ג', 'תבנית – 3 tray']) {
+      expect(text).toContain(line)
+      expect(html).toContain(line)
+    }
   })
 
   it("the mail has no prices and no other supplier's lines", async () => {

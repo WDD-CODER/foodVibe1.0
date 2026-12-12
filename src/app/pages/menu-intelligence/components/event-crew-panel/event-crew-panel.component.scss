@@ -43,6 +43,10 @@
     row-gap: var(--space-1);
   }
 
+  .crew-assigned a {
+    color: var(--color-primary);
+  }
+
   .crew-warn {
     color: var(--color-warning);
   }
