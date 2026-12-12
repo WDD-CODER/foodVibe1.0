@@ -1,0 +1,75 @@
+<div class="mes-backdrop" [class.is-open]="open()" (click)="close.emit()" aria-hidden="true"></div>
+
+<section
+  class="mes-sheet c-scroll-area"
+  appScrollIndicators
+  [class.is-open]="open()"
+  [attr.aria-hidden]="open() ? null : 'true'"
+  [attr.inert]="open() ? null : ''"
+  role="dialog"
+  aria-modal="true"
+  [attr.aria-label]="titleKey() | translatePipe"
+  dir="rtl"
+>
+  <header class="mes-header">
+    <h2 class="mes-title">{{ titleKey() | translatePipe }}</h2>
+    <button
+      type="button"
+      class="c-icon-btn mes-close"
+      (click)="close.emit()"
+      [attr.aria-label]="'close' | translatePipe"
+    >
+      <lucide-icon name="x" [size]="18"></lucide-icon>
+    </button>
+  </header>
+
+  @for (g of groups(); track g.titleKey) {
+    <div class="mes-group">
+      <h3 class="mes-group-title">
+        <lucide-icon [name]="g.icon" [size]="16"></lucide-icon>
+        {{ g.titleKey | translatePipe }}
+      </h3>
+      @for (item of g.items; track item.id) {
+        <div class="mes-row">
+          <span class="mes-row-label">{{ item.labelKey ? (item.labelKey | translatePipe) : '' }}</span>
+          @if (item.view) {
+            <button
+              type="button"
+              class="mes-action"
+              [appDisabledWhy]="item.disabledWhy ?? null"
+              (click)="pick(item.id, 'view')"
+            >
+              <lucide-icon name="eye" [size]="16"></lucide-icon>
+              {{ 'view' | translatePipe }}
+            </button>
+          }
+          @if (item.export) {
+            <button
+              type="button"
+              class="mes-action"
+              [appDisabledWhy]="item.disabledWhy ?? null"
+              (click)="pick(item.id, 'export')"
+            >
+              <lucide-icon name="download" [size]="16"></lucide-icon>
+              {{ 'export' | translatePipe }}
+            </button>
+          }
+        </div>
+      }
+    </div>
+  }
+
+  @for (w of wide(); track w.id) {
+    <div class="mes-group">
+      <button
+        type="button"
+        class="mes-action mes-action--wide"
+        [appDisabledWhy]="w.disabledWhy ?? null"
+        (click)="pick(w.id, 'run')"
+      >
+        <lucide-icon [name]="w.icon" [size]="16"></lucide-icon>
+        {{ w.labelKey | translatePipe }}
+      </button>
+    </div>
+  }
+</section>

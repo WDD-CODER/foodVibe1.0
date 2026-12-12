@@ -92,7 +92,7 @@ Singleton services for data, state, modals, HTTP concerns, logging, export, and 
 | `menu-export.service.ts` | Menu export orchestration; every sheet through `addStyledTableSheet`, testable `build…Workbook` builders (plan 471) | MenuExportService |
 | `waste-export.service.ts` | The waste report's preview payload and Excel workbook (one sheet per section), cost columns for the owner only (plan 893) | WasteExportService |
 | `quick-edit-product-modal.service.ts` | Quick-edit product modal orchestration | QuickEditProductModalService |
-| `recipe-export.service.ts` | Recipe export orchestration; every sheet through `addStyledTableSheet`, testable `build…Workbook` builders, the printed full recipe `getFullRecipePreviewPayload` (plan 471) | RecipeExportService |
+| `recipe-export.service.ts` | Recipe export orchestration; every sheet through `addStyledTableSheet`, testable `build…Workbook` builders, the printed full recipe `getFullRecipePreviewPayload` (plan 471), the shopping list split by supplier `buildShoppingListBySupplierWorkbook` / `getShoppingListBySupplierPreviewPayload` over `core/utils/recipe-supplier-split.util.ts` (plan 897) | RecipeExportService |
 | `server-heartbeat.service.ts` | Server availability heartbeat | ServerHeartbeatService |
 | `server-waking.service.ts` | Plan 795: `isWaking_` is true when a request to our server waits 8 s and the health address stays silent 3 s more; fed by `serverWakingInterceptor` | ServerWakingService |
 | `logistics-item-registry.service.ts` | Event-logistics checklist items (taxonomy kind `logisticsItem`) by phase and environment (plan 521); plan 579: the date rule `forEvent`, removed / folded terms, the business hide list, own sections | LogisticsItemRegistryService |

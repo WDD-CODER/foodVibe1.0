@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing'
 import { signal } from '@angular/core'
 import { ExportService } from './export.service'
+import { RecipeExportService } from './recipe-export.service'
 import { KitchenStateService } from './kitchen-state.service'
 import { ScalingService } from './scaling.service'
 import { RecipeCostService } from './recipe-cost.service'
@@ -41,7 +42,9 @@ describe('ExportService', () => {
 
     const kitchenSpy = jasmine.createSpyObj('KitchenStateService', [], {
       products_: productsSignal,
-      recipes_: recipesSignal
+      recipes_: recipesSignal,
+      productsById_: signal(new Map()),
+      suppliersById_: signal(new Map())
     })
     const costSpy = jasmine.createSpyObj('RecipeCostService', ['getCostForIngredient', 'computeRecipeCost'])
     costSpy.getCostForIngredient.and.returnValue(0)
@@ -114,6 +117,32 @@ describe('ExportService', () => {
       }
       expect(() => service.exportShoppingList(recipe, 4)).not.toThrow()
       expect(scalingSpy.getScaledIngredients).toHaveBeenCalledWith(recipe, 2)
+    })
+  })
+
+  describe('shopping list by supplier (plan 897)', () => {
+    const recipe: Recipe = {
+      _id: 'r1',
+      nameHebrew: 'Test',
+      ingredients: [],
+      steps: [],
+      yieldAmount: 2,
+      yieldUnit: 'unit',
+      defaultStation: '',
+      isApproved: false
+    }
+
+    it('delegates the preview payload to the recipe export', () => {
+      const payload = service.getShoppingListBySupplierPreviewPayload(recipe, 4)
+      expect(payload.title).toContain('Test')
+      expect(payload.sections).toEqual([])
+    })
+
+    it('delegates the export to the recipe export', async () => {
+      const recipeExport = TestBed.inject(RecipeExportService)
+      const spy = spyOn(recipeExport, 'exportShoppingListBySupplier').and.resolveTo()
+      await service.exportShoppingListBySupplier(recipe, 4)
+      expect(spy).toHaveBeenCalledWith(recipe, 4)
     })
   })
 
