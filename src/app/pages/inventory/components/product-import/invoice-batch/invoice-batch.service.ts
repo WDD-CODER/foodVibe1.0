@@ -1,134 +1,154 @@
 import { HttpErrorResponse } from '@angular/common/http'
-import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core'
-import { INVOICE_FILE_MAX_BASE64, INVOICE_FILE_MIME_TYPES } from '@schemas/ai-invoice-read.schema'
+import { computed, DestroyRef, inject, Injectable, Signal, signal } from '@angular/core'
 import { GeminiService } from '@services/gemini.service'
 import { LoggingService } from '@services/logging.service'
 import { MetadataRegistryService } from '@services/metadata-registry.service'
+import type { InvoiceReadResult } from '@services/product-import.service'
+import { INVOICE_FILE_MAX_BASE64, INVOICE_FILE_MIME_TYPES } from '@schemas/ai-invoice-read.schema'
 import { incrementGeminiUsage } from '@utils/gemini-usage.util'
-import { importErrorKey, ReadInvoiceFile } from '../invoice-import.util'
+import { importErrorKey } from '../invoice-import.util'
 
-/** At most this many invoices in one batch: well inside the server's read limit. */
 export const INVOICE_BATCH_MAX = 10
-const READS_AT_ONCE = 2
+export const INVOICE_BATCH_CONCURRENCY = 2
 
-export type BatchEntryState = 'queued' | 'reading' | 'ready' | 'failed' | 'rejected' | 'saving' | 'saved'
+export type BatchStatus = 'queued' | 'reading' | 'ready' | 'failed' | 'rejected' | 'saving' | 'saved'
+
+/** What one section's review is filled from; the object stays the same for the life of the read. */
+export interface BatchRead {
+  id: number
+  file: File
+  result: InvoiceReadResult
+}
 
 export interface BatchEntry {
   id: number
   file: File
-  state: BatchEntryState
-  /** Why a `failed` or `rejected` entry is so (a dictionary key). */
-  reasonKey: string | null
-  /** The file with its read's answer; set once the entry is `ready` and kept after that. */
-  read: ReadInvoiceFile | null
+  status: BatchStatus
+  /** Why it failed or was rejected (a dictionary key). */
+  errorKey: string | null
+  read: BatchRead | null
 }
 
-const sameFile = (a: File, b: File): boolean =>
-  a.name === b.name && a.size === b.size && a.lastModified === b.lastModified
+/** What a section's review tells the batch about itself. */
+export interface BatchSection {
+  lines: Signal<number>
+  isEdited: Signal<boolean>
+  isSupplierMissing: Signal<boolean>
+  canSave: Signal<boolean>
+  save(): Promise<boolean>
+}
 
-/**
- * Plan 891: the files of one batch. Each is read by its own `readInvoice` call, at most two at a time, so one
- * invoice's lines can never reach another's. Provided by the import page.
- */
+/** Plan 891: the files of one upload. Each is read with its own call, a few at a time; nothing is shared between them. */
 @Injectable()
 export class InvoiceBatchService {
   private readonly gemini_ = inject(GeminiService)
   private readonly metadataRegistry_ = inject(MetadataRegistryService)
   private readonly logging_ = inject(LoggingService)
 
-  private readonly entries_ = signal<BatchEntry[]>([])
-  readonly entries = this.entries_.asReadonly()
-  /** True while leaving the page would lose a file not read yet or an invoice not saved yet. */
-  readonly hasUnsaved = computed(() =>
-    this.entries_().some((e) => e.state !== 'saved' && e.state !== 'failed' && e.state !== 'rejected')
+  private readonly list_ = signal<BatchEntry[]>([])
+  private readonly sectionMap_ = signal<ReadonlyMap<number, BatchSection>>(new Map())
+  private nextId_ = 1
+  private active_ = 0
+
+  readonly entries_ = this.list_.asReadonly()
+  readonly sections_ = this.sectionMap_.asReadonly()
+  readonly isOpen_ = computed(() => this.list_().length > 0)
+  /** True while an invoice is on its way or waits for its save (the leave guard). */
+  readonly hasUnsaved_ = computed(() =>
+    this.list_().some((entry) => ['queued', 'reading', 'ready', 'saving'].includes(entry.status))
   )
 
-  private nextId_ = 1
-  private running_ = 0
-
   constructor() {
-    inject(DestroyRef).onDestroy(() => this.entries_.set([]))
+    // Leaving the page stops the queue: a file not yet sent is never read.
+    inject(DestroyRef).onDestroy(() => this.list_.set([]))
   }
 
-  /** Lists the files; a file already listed is not listed again. */
   add(files: readonly File[]): void {
     for (const file of files) {
-      const entries = this.entries_()
-      if (entries.some((e) => sameFile(e.file, file))) continue
-      const reasonKey = this.refusalOf_(file, entries.filter((e) => e.state !== 'rejected').length)
-      const state: BatchEntryState = reasonKey ? 'rejected' : 'queued'
-      this.entries_.set([...entries, { id: this.nextId_++, file, state, reasonKey, read: null }])
+      const isListed = this.list_().some(
+        ({ file: f }) => f.name === file.name && f.size === file.size && f.lastModified === file.lastModified
+      )
+      if (isListed) continue
+      const errorKey = this.rejectionOf_(file)
+      const entry: BatchEntry = {
+        id: this.nextId_++,
+        file,
+        status: errorKey ? 'rejected' : 'queued',
+        errorKey,
+        read: null
+      }
+      this.list_.update((list) => [...list, entry])
     }
     this.pump_()
+  }
+
+  remove(id: number): void {
+    this.list_.update((list) => list.filter((entry) => entry.id !== id))
   }
 
   retry(id: number): void {
-    if (this.entries_().find((e) => e.id === id)?.state !== 'failed') return
-    this.patch_(id, { state: 'queued', reasonKey: null })
+    if (this.list_().find((entry) => entry.id === id)?.status !== 'failed') return
+    this.patch_(id, { status: 'queued', errorKey: null })
     this.pump_()
   }
 
-  /** A read still running for a removed entry is dropped when it ends. */
-  remove(id: number): void {
-    this.entries_.update((entries) => entries.filter((e) => e.id !== id))
+  setStatus(id: number, status: 'ready' | 'saving' | 'saved'): void {
+    this.patch_(id, { status })
   }
 
-  setSaving(id: number, isSaving: boolean): void {
-    const from: BatchEntryState = isSaving ? 'ready' : 'saving'
-    if (this.entries_().find((e) => e.id === id)?.state !== from) return
-    this.patch_(id, { state: isSaving ? 'saving' : 'ready' })
+  attach(id: number, section: BatchSection): void {
+    this.sectionMap_.update((map) => new Map(map).set(id, section))
   }
 
-  markSaved(id: number): void {
-    this.patch_(id, { state: 'saved' })
+  detach(id: number): void {
+    this.sectionMap_.update((map) => new Map([...map].filter(([key]) => key !== id)))
   }
 
-  private refusalOf_(file: File, listed: number): string | null {
+  private rejectionOf_(file: File): string | null {
     if (!(INVOICE_FILE_MIME_TYPES as readonly string[]).includes(file.type)) return 'import_batch_bad_type'
-    // A PDF is sent as it is; an image is shrunk by the read, which refuses it if it is still too big.
+    // A PDF is sent as it is; an image is scaled down first, so its size is judged by the read.
     if (file.type === 'application/pdf' && Math.ceil(file.size / 3) * 4 > INVOICE_FILE_MAX_BASE64) {
       return 'import_batch_too_large'
     }
-    return listed >= INVOICE_BATCH_MAX ? 'import_batch_too_many' : null
+    const taken = this.list_().filter((entry) => entry.status !== 'rejected').length
+    return taken >= INVOICE_BATCH_MAX ? 'import_batch_too_many' : null
   }
 
   private patch_(id: number, patch: Partial<BatchEntry>): void {
-    this.entries_.update((entries) => entries.map((e) => (e.id === id ? { ...e, ...patch } : e)))
+    this.list_.update((list) => list.map((entry) => (entry.id === id ? { ...entry, ...patch } : entry)))
   }
 
   private pump_(): void {
-    while (this.running_ < READS_AT_ONCE) {
-      const next = this.entries_().find((e) => e.state === 'queued')
+    while (this.active_ < INVOICE_BATCH_CONCURRENCY) {
+      const next = this.list_().find((entry) => entry.status === 'queued')
       if (!next) return
-      void this.read_(next)
+      this.active_++
+      this.patch_(next.id, { status: 'reading' })
+      void this.read_(next.id, next.file).finally(() => {
+        this.active_--
+        this.pump_()
+      })
     }
   }
 
-  private async read_({ id, file }: BatchEntry): Promise<void> {
-    this.running_++
-    this.patch_(id, { state: 'reading' })
+  private async read_(id: number, file: File): Promise<void> {
     try {
       const result = await this.gemini_.readInvoice(file, this.metadataRegistry_.allCategories_())
       incrementGeminiUsage()
-      if (result.rows.length === 0) this.patch_(id, { state: 'failed', reasonKey: 'import_nothing_found' })
-      else this.patch_(id, { state: 'ready', read: { id, file, result } })
+      // A removed entry's answer is dropped: `patch_` finds nothing to change.
+      if (result.rows.length === 0) this.patch_(id, { status: 'failed', errorKey: 'import_nothing_found' })
+      else this.patch_(id, { status: 'ready', read: { id, file, result } })
     } catch (err) {
       const status = err instanceof HttpErrorResponse ? err.status : 0
       const code = err instanceof HttpErrorResponse ? String(err.error?.error ?? '') : ''
       const reason = err instanceof Error ? err.message : ''
-      if (reason === 'FILE_TOO_LARGE') {
-        this.patch_(id, { state: 'rejected', reasonKey: 'import_batch_too_large' })
-        return
-      }
-      this.patch_(id, { state: 'failed', reasonKey: importErrorKey(true, status, code, reason) })
+      if (reason === 'FILE_TOO_LARGE') this.patch_(id, { status: 'rejected', errorKey: 'import_batch_too_large' })
+      else this.patch_(id, { status: 'failed', errorKey: importErrorKey(true, status, code, reason) })
       this.logging_.error({
         event: 'productImport.file_failed',
         message: 'Invoice file read failed',
         context: { status }
       })
-    } finally {
-      this.running_--
-      this.pump_()
     }
   }
 }

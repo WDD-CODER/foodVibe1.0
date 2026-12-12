@@ -15,7 +15,7 @@ import { ConfirmModalService } from '@services/confirm-modal.service'
 import { RecipeDataService } from '@services/recipe-data.service'
 import { DishDataService } from '@services/dish-data.service'
 import { ProductDataService } from '@services/product-data.service'
-import { TOOLTIP_TAP_QUERY } from 'src/app/shared/tooltip/tooltip.directive'
+import { stubPhoneWidth } from 'src/testing/phone-width'
 
 // Dictionary text for the in-use confirms (plan 458 moved them to dictionary keys).
 const IN_USE_TEXT: Record<string, string> = {
@@ -25,6 +25,9 @@ const IN_USE_TEXT: Record<string, string> = {
 }
 
 describe('InventoryProductListComponent', () => {
+  // The Karma frame is wider than a phone since plan 874 (≤599px); these cases check the phone layout.
+  beforeEach(() => stubPhoneWidth())
+
   let component: InventoryProductListComponent
   let fixture: ComponentFixture<InventoryProductListComponent>
   let mockRouter: jasmine.SpyObj<Router>
@@ -321,13 +324,6 @@ describe('InventoryProductListComponent', () => {
     const root = (): HTMLElement => fixture.nativeElement as HTMLElement
     const tip = (): HTMLElement | null => document.body.querySelector<HTMLElement>('.c-tooltip')
     afterEach(() => document.body.querySelectorAll('.c-tooltip').forEach((n) => n.remove()))
-    // Plan 762: a click opens a tooltip only by tap, so these tests act as a touch screen.
-    beforeEach(() => {
-      const real = window.matchMedia.bind(window)
-      spyOn(window, 'matchMedia').and.callFake((query: string) =>
-        query === TOOLTIP_TAP_QUERY ? ({ matches: true } as MediaQueryList) : real(query)
-      )
-    })
     /** The reasons in the shared tooltip: tap the mark to pin it open, read the chips, tap again to close. */
     const chips = (): string[] => {
       const btn = root().querySelector<HTMLButtonElement>('.row-status')

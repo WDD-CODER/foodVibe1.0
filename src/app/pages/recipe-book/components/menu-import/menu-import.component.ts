@@ -594,7 +594,7 @@ export class MenuImportComponent {
     try {
       this.keep_()
       await this.data_.flush()
-      this.aiDraft_.set({ ...row.draft, nameHebrew: row.name })
+      this.aiDraft_.set({ ...row.draft, nameHebrew: row.name }, undefined, undefined, this.sourceFileId_() ?? undefined)
       const hasLeft = await this.returnTo_
         .leaveFor(['/recipe-builder'], { queryParams: { row: row.id } })
         .catch(() => false)

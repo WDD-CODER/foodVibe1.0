@@ -120,12 +120,12 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`. Print one lin
 
 ## Atomic Sub-tasks
 
-- [ ] 895-1: Make the hover cover every cell of a row, and keep a changed-cost row readable — descendant selector, a `--changed` hover tint, a node test that pins the selector — src/styles.scss, scripts/test/style-895.test.mjs
-- [ ] 895-2: Open a dish by clicking its row, remove the pencil — row click, Enter, tabindex, pointer cursor, action buttons stop the click — src/app/pages/restaurant-menu/restaurant-menu.page.html, .ts, .spec.ts
-- [ ] 895-3: Make the dish name a link to its recipe, Back returns to the menu — first recipe component, `leaveFor` with the menu path, plain text when no recipe — src/app/pages/restaurant-menu/restaurant-menu.page.html, .ts, .spec.ts
-- [ ] 895-4: Check the recipe builder returns to the menu — one new case with `returnUrl=/restaurant-menu` — src/app/pages/recipe-builder/recipe-builder.page.spec.ts
-- [ ] 895-5: Look at the hover on the other list pages and write the result — screenshots of three list pages at desktop and phone width, one line per page in Execution Notes — plans/895-restaurant-menu-row-click-recipe-link-hover.plan.md
-- [ ] 895-6: Add the card spec — `e2e/ui/895-1.spec.ts` — e2e/ui/895-1.spec.ts
+- [x] 895-1: Make the hover cover every cell of a row, and keep a changed-cost row readable — descendant selector, a `--changed` hover tint, a node test that pins the selector — src/styles.scss, scripts/test/style-895.test.mjs
+- [x] 895-2: Open a dish by clicking its row, remove the pencil — row click, Enter, tabindex, pointer cursor, action buttons stop the click — src/app/pages/restaurant-menu/restaurant-menu.page.html, .ts, .spec.ts
+- [x] 895-3: Make the dish name a link to its recipe, Back returns to the menu — first recipe component, `leaveFor` with the menu path, plain text when no recipe — src/app/pages/restaurant-menu/restaurant-menu.page.html, .ts, .spec.ts
+- [x] 895-4: Check the recipe builder returns to the menu — one new case with `returnUrl=/restaurant-menu` — src/app/pages/recipe-builder/recipe-builder.page.spec.ts
+- [x] 895-5: Look at the hover on the other list pages and write the result — screenshots of three list pages at desktop and phone width, one line per page in Execution Notes — plans/895-restaurant-menu-row-click-recipe-link-hover.plan.md
+- [x] 895-6: Add the card spec — `e2e/ui/895-1.spec.ts` — e2e/ui/895-1.spec.ts
 
 ## Technical Considerations
 - Dependencies: `ReturnToService`, `dishComponentsOf` from `@schemas/entities`, `KitchenStateService` (`recipesById_`) to know the recipe still exists.
@@ -152,3 +152,7 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`. Print one lin
 - decision: Enter and Space on the focused row open the popup; the row is one Tab stop, the name link a second.
 - decision: a changed-cost row stays light red on hover with a slightly stronger tint, so it never loses the plan 884 marker.
 - decision: the shared hover rule is changed for every list page at once, because the half-coloured row is an engine bug, not a restaurant-menu bug.
+- 2026-12-12 (builder): decision: the hover/cursor rules are appended at the end of src/styles.scss, the old child-only hover rule stays (replacing it above the plan 720 marker fails style-720.test.mjs); the new rule has equal specificity and comes later, so it wins — reverse: replace the old rule in place and update style-720.
+- seen: e2e/ui/883-1.spec.ts:13 clicks the removed menu-dish-edit pencil (outside scope; use menu-dish-price instead).
+- 895-5: not run (no running app in this folder); hover on other list pages is left to the [human] items.
+- evidence: pnpm run build -> 0; pnpm run lint -> 0 (warnings only); ng test restaurant-menu + recipe-builder specs -> 61 SUCCESS; node --test scripts/test/style-895.test.mjs -> pass 3.

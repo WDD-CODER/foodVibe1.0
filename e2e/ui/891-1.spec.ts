@@ -1,23 +1,20 @@
 import { test, expect } from '@playwright/test'
 import { signInQa } from '../helpers/qa-session'
 
-// Plan 891, on a seeded slot: two invoice files chosen together give two sections, each with its own header. The
-// read and the AI name match are answered here, so no live AI call is made. Read-only: nothing is saved.
-test.use({ viewport: { width: 1280, height: 800 } })
-
+// Plan 891: two invoices chosen together are read one by one and reviewed on one screen. The read is stubbed.
 const PIXEL = Buffer.from(
-  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhWmjHQAAAABJRU5ErkJggg==',
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
   'base64'
 )
 
-const answer = (n: number) => ({
-  header: { supplierName: `ספק ${n}`, invoiceNumber: `891-${n}`, invoiceDate: '2026-12-01' },
-  supplier: { supplierKey: `name:ספק ${n}` },
+const answer = (supplierName: string, invoiceNumber: string, name: string) => ({
+  header: { supplierName, invoiceNumber, invoiceDate: '2026-12-01' },
+  supplier: { supplierKey: `name:${supplierName}` },
   rows: [
     {
-      name: `מוצר בדיקה ${n}`,
+      name,
       baseUnit: 'kg',
-      price: 5 + n,
+      price: 12,
       purchaseUnit: null,
       purchaseQty: null,
       category: null,
@@ -31,25 +28,29 @@ const answer = (n: number) => ({
   fileId: null
 })
 
-test('891-1: two invoices chosen together are reviewed on one screen, each with its own header', async ({
-  page,
-  context
-}) => {
+test('891-1: two invoices chosen together get a section each and a sum line', async ({ page, context }) => {
   await signInQa(context)
   let reads = 0
-  await page.route('**/api/v1/ai/invoices/read', (route) => route.fulfill({ json: answer(++reads) }))
-  await page.route('**/api/v1/ai/match-product-names', (route) => route.fulfill({ json: { matches: [] } }))
+  await page.route('**/api/v1/ai/invoices/read', (route) => {
+    reads += 1
+    return route.fulfill({
+      json:
+        reads === 1
+          ? answer('ספק בדיקה א', '8911', 'מוצר בדיקה 891 א')
+          : answer('ספק בדיקה ב', '8912', 'מוצר בדיקה 891 ב')
+    })
+  })
 
   await page.goto('/inventory/import')
-  await page.getByTestId('import-photo-upload-input').setInputFiles([
-    { name: 'invoice-one.png', mimeType: 'image/png', buffer: PIXEL },
-    { name: 'invoice-two.png', mimeType: 'image/png', buffer: PIXEL }
+  await page.locator('[data-testid="import-photo-upload-input"]').setInputFiles([
+    { name: 'invoice-891-a.png', mimeType: 'image/png', buffer: PIXEL },
+    { name: 'invoice-891-b.png', mimeType: 'image/png', buffer: PIXEL }
   ])
 
-  const sections = page.getByTestId('batch-section')
+  const sections = page.locator('[data-testid="batch-section"]')
   await expect(sections).toHaveCount(2)
   await expect(sections.nth(0).getByRole('heading', { name: 'פרטי החשבונית' })).toBeVisible()
   await expect(sections.nth(1).getByRole('heading', { name: 'פרטי החשבונית' })).toBeVisible()
-  await expect(page.getByTestId('batch-summary')).toContainText('2 חשבוניות')
+  await expect(page.locator('[data-testid="batch-summary"]')).toContainText('2 חשבוניות')
   await page.screenshot({ path: 'screens/891-1.png', fullPage: true })
 })

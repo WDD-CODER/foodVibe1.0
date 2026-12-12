@@ -398,8 +398,8 @@ export class CookViewPage implements OnInit, OnDestroy {
       this.cookTimer.cancelAll()
       this.selectedUnit_.set(recipe.yieldUnit || 'unit')
       this.cookViewState.setLastViewedRecipeId(recipe._id)
-      const base = recipe.yieldAmount ?? 1
-      this.targetQuantity_.set(base)
+      this.targetQuantity_.set(recipe.yieldAmount ?? 1)
+      this.applyLinkAmount_(recipe)
     } else {
       const lastId = this.cookViewState.lastRecipeId()
       if (lastId) {
@@ -407,6 +407,18 @@ export class CookViewPage implements OnInit, OnDestroy {
         return
       }
     }
+  }
+
+  /** Plan 893: `?qty=&unit=` opens the recipe at that amount, only in its yield unit or one of its conversions. */
+  private applyLinkAmount_(recipe: Recipe): void {
+    const params = this.route.snapshot?.queryParams ?? {}
+    const qty = Number(params['qty'])
+    const unit = String(params['unit'] ?? '')
+    const min = recipe.yieldUnit === 'dish' ? 1 : 0.01
+    const known = unit === (recipe.yieldUnit || 'unit') || !!recipe.yieldConversions?.some((c) => c?.unit === unit)
+    if (!unit || !known || !(qty >= min && qty <= 100000)) return
+    this.selectedUnit_.set(unit)
+    this.targetQuantity_.set(qty)
   }
 
   ngOnDestroy(): void {

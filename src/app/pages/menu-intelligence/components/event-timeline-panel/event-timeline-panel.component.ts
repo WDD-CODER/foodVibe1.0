@@ -6,7 +6,7 @@ import type { EventTimelineKey, EventTimelineStep } from '@models/menu-event.mod
 import { ConfirmModalService } from '@services/confirm-modal.service'
 import { TranslationService } from '@services/translation.service'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
-import { sortTimeline, timelineFromServeTime } from 'src/app/core/utils/event-timeline.util'
+import { nextStepTime, sortTimeline, timelineFromServeTime } from 'src/app/core/utils/event-timeline.util'
 import { CustomSelectComponent } from 'src/app/shared/custom-select/custom-select.component'
 import { TimeFieldComponent } from 'src/app/shared/time-field/time-field.component'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
@@ -30,7 +30,8 @@ type Row = EventTimelineStep
 
 /**
  * Plan 851: the day-schedule card under the logistics panel. Collapsed by default. It saves nothing itself: every
- * change is emitted as the whole new sorted list through `stepsChange` and saved with the event by the editor.
+ * change is emitted as the whole new sorted list through `stepsChange` and saved with the event by the editor. The
+ * rows on screen keep their places while the card is open and are sorted when its button closes it (plan 894).
  */
 @Component({
   selector: 'app-event-timeline-panel',
@@ -90,13 +91,18 @@ export class EventTimelinePanelComponent {
     })
   }
 
+  protected toggle_(): void {
+    if (this.open_()) this.rows_.set(this.sorted_(this.rows_()))
+    this.open_.set(!this.open_())
+  }
+
   protected addStep_(): void {
     if (this.rows_().length >= MAX_STEPS) {
       this.maxHint_.set(true)
       return
     }
     this.maxHint_.set(false)
-    this.update_([...this.rows_(), { _id: this.newId_(), key: 'custom', time: '12:00' }])
+    this.update_([...this.rows_(), { _id: this.newId_(), key: 'custom', time: nextStepTime(this.rows_()) }])
   }
 
   protected async fill_(): Promise<void> {
@@ -142,17 +148,21 @@ export class EventTimelinePanelComponent {
     this.update_(this.rows_().map((r) => (r._id === id ? { ...r, ...change } : r)))
   }
 
-  /** Rows with no time yet stay in the panel; the rest are emitted, sorted. */
+  /** The panel keeps the given order; the rows with a time are emitted, sorted. */
   private update_(rows: Row[]): void {
     const clean = rows.map((r) => {
       const { label, note, ...rest } = r
       return { ...rest, ...(label ? { label } : {}), ...(note ? { note } : {}) }
     })
-    const held = clean.filter((r) => !r.time)
     const timed = sortTimeline(clean.filter((r) => r.time))
-    this.rows_.set([...timed, ...held])
+    this.rows_.set(clean)
     this.lastEmitted = timed
     this.stepsChange.emit(timed)
+  }
+
+  /** By time; rows with no time yet go last. */
+  private sorted_(rows: Row[]): Row[] {
+    return [...sortTimeline(rows.filter((r) => r.time)), ...rows.filter((r) => !r.time)]
   }
 
   private newId_(): string {

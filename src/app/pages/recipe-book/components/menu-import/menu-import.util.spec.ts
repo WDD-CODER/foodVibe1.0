@@ -138,6 +138,14 @@ describe('menu-import.util', () => {
       expect(found.map((m) => m.score)).toEqual([...found.map((m) => m.score)].sort((a, b) => b - a))
     })
 
+    it('offers no match that scores 0.59 and one that scores 0.6 (plan 890)', () => {
+      // 3 of 6 typed words, 4 of 5 dish words = 0.59; 3 of 5 typed words, 3 of 5 dish words = 0.6.
+      expect(closestRecipeMatches(book('aaa bbb ccc aaa xxx'), 'aaa bbb ccc ddd eee fff')).toEqual([])
+      const found = closestRecipeMatches(book('aaa bbb ccc xxx yyy'), 'aaa bbb ccc ddd eee')
+      expect(found.map((m) => m.score)).toEqual([jasmine.any(Number)])
+      expect(found[0].score).toBeCloseTo(0.6, 10)
+    })
+
     it('answers an empty list when no name is similar', () => {
       expect(closestRecipeMatches(book('שקשוקה', 'עוגת שוקולד'), 'חומוס')).toEqual([])
     })

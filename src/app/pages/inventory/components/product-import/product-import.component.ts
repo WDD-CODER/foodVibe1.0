@@ -4,14 +4,13 @@ import {
   computed,
   DestroyRef,
   effect,
-  ElementRef,
-  forwardRef,
   inject,
   input,
   output,
   signal,
   untracked,
-  viewChild
+  viewChild,
+  ElementRef
 } from '@angular/core'
 import { HttpErrorResponse } from '@angular/common/http'
 import { FormsModule } from '@angular/forms'
@@ -86,6 +85,7 @@ import {
   buildApplyInvoice,
   changeText,
   importErrorKey,
+  importFlagReason,
   ImportSummary,
   InvoiceState,
   PreviewRow,
@@ -95,19 +95,15 @@ import {
   isVatNetted,
   positiveNumber,
   priceToSave,
-  printedLineOf,
-  ReadInvoiceFile
+  printedLineOf
 } from './invoice-import.util'
 import { InvoiceBatchComponent } from './invoice-batch/invoice-batch.component'
-import { InvoiceBatchService } from './invoice-batch/invoice-batch.service'
+import { BatchRead, InvoiceBatchService } from './invoice-batch/invoice-batch.service'
 
 export type { ImportRowStatus }
 
 /** The base units a product may have (same list as the server). */
 const BASE_UNITS = ['gram', 'ml', 'kg', 'liter', 'unit']
-
-/** Plan 891: several previews can be on one page, so ids and radio group names carry the preview's own number. */
-let nextPreviewId = 0
 
 @Component({
   selector: 'app-product-import',
@@ -130,8 +126,7 @@ let nextPreviewId = 0
     DisabledWhyDirective,
     TooltipDirective,
     PendingUnitsPanelComponent,
-    // The batch review hosts this component again, one per invoice (plan 891), so the two refer to each other.
-    forwardRef(() => InvoiceBatchComponent)
+    InvoiceBatchComponent
   ],
   providers: [InvoiceBatchService],
   templateUrl: './product-import.component.html',
@@ -160,7 +155,11 @@ export class ProductImportComponent {
   private readonly returnTo_ = inject(ReturnToService)
   private readonly addSupplierFlow_ = inject(AddSupplierFlowService)
   private readonly sourceFiles_ = inject(SourceFileService)
-  private readonly batch_ = inject(InvoiceBatchService)
+  /** Plan 891: this page's own queue of several files. */
+  protected readonly batch_ = inject(InvoiceBatchService)
+  /** Set when this review is one section of a batch: the queue of the page around it. */
+  private readonly batchHost_ = inject(InvoiceBatchService, { optional: true, skipSelf: true })
+  private readonly uploadInput_ = viewChild<ElementRef<HTMLInputElement>>('uploadInput')
   private readonly uploadButton_ = viewChild<ElementRef<HTMLButtonElement>>('uploadButton')
 
   // 3. INPUTS & OUTPUTS (plan 634: a second host, the diagnosis queue, hands over one file and hears about the apply)
@@ -168,16 +167,10 @@ export class ProductImportComponent {
   readonly embedded = input(false)
   /** A file to read as if it was chosen (once per file object); null clears the preview. */
   readonly file = input<File | null>(null)
+  /** Plan 891: one invoice the batch already read; this review is then that invoice's section. */
+  readonly preRead = input<BatchRead | null>(null)
   /** Emitted after a successful apply; `invoiceId` is null when the apply recorded no invoice. */
   readonly applied = output<{ invoiceId: string | null }>()
-  /** Plan 891: this preview is one section of the batch review: no price-impact or credit panel, own save only. */
-  readonly batch = input(false)
-  /** Plan 891: a file the batch has already read; fills the preview without a second AI call. */
-  readonly read = input<ReadInvoiceFile | null>(null)
-  /** Plan 891: why the save has to wait for another section's save (translated); null = it need not. */
-  readonly saveHeld = input<string | null>(null)
-  /** Plan 891: true while the save request runs. */
-  readonly savingChange = output<boolean>()
 
   // 4. SIGNALS & CONSTANTS
   /** Plan 782: where the back arrow and the summary's back link go — the page that sent the person here. */
@@ -222,16 +215,19 @@ export class ProductImportComponent {
   /** Plan 881: starts as the reader saw it; the owner can change it. */
   protected readonly isCreditNote_ = signal(false)
   private nextRowId_ = 1
-  protected readonly previewId_ = ++nextPreviewId
-  private lastRead_: ReadInvoiceFile | null = null
-  /** Plan 891: the preview as the read left it, so a section knows whether the person changed anything. */
-  private baseline_: string | null = null
+  /** Plan 891, section only: what was saved, whether the last save failed and whether a line was changed. */
+  protected readonly savedLines_ = signal(0)
   protected readonly hasSaveFailed_ = signal(false)
-  /** Plan 891: the batch review shows while files wait in it; a hosted preview never holds one of its own. */
-  protected readonly isBatch_ = computed(() => !this.embedded() && this.batch_.entries().length > 0)
+  private readonly isTouched_ = signal(false)
 
   constructor() {
     warnBeforeUnload(() => this.hasRealChanges())
+    effect(() => {
+      const read = this.preRead()
+      untracked(() => {
+        if (read) this.openSection_(read)
+      })
+    })
     effect(() => {
       const file = this.file()
       untracked(() => {
@@ -239,15 +235,6 @@ export class ProductImportComponent {
         this.lastFile_ = file
         if (file) void this.readFile_(file)
         else this.resetPreview_()
-      })
-    })
-    effect(() => {
-      const read = this.read()
-      untracked(() => {
-        if (!read || read === this.lastRead_) return
-        this.lastRead_ = read
-        // The batch counted the AI call when it made it.
-        void this.readAndFill_(() => Promise.resolve(read.result), read.file, false)
       })
     })
   }
@@ -401,46 +388,62 @@ export class ProductImportComponent {
     return this.isSupplierMissing_() ? 'invoice_supplier_required' : null
   })
 
-  /** Plan 891: what the batch review reads from a section. */
-  readonly lineCount = computed(() => this.rows_().length)
-  readonly isReadyToSave = computed(() => this.canSave_())
-  readonly isStillReading = computed(() => this.isParsing_() || this.isMatching_())
-
   // 6. METHODS
   /** True when there is text in the box or a preview that a save has not cleared (plan 464, leave guard). */
   hasRealChanges(): boolean {
-    return this.text_().trim() !== '' || this.rows_().length > 0 || this.batch_.hasUnsaved()
+    return this.text_().trim() !== '' || this.rows_().length > 0 || this.batch_.hasUnsaved_()
   }
 
-  /** Plan 891: the section's own save, as its button runs it. */
-  save(): Promise<void> {
-    return this.saveAll()
+  /** Fills this section from its own read and tells the batch how to save it. */
+  private openSection_(read: BatchRead): void {
+    this.batchHost_?.attach(read.id, {
+      lines: computed(() => this.rows_().length || this.savedLines_()),
+      isEdited: computed(() => this.isEdited_()),
+      isSupplierMissing: this.isSupplierMissing_,
+      canSave: this.canSave_,
+      save: () => this.saveAll()
+    })
+    this.destroyRef_.onDestroy(() => this.batchHost_?.detach(read.id))
+    void this.readAndFill_(() => Promise.resolve(read.result), read.file)
   }
 
-  /** Plan 891: true when an unsaved preview differs from what the read filled in. */
-  isEdited(): boolean {
-    return this.rows_().length > 0 && this.baseline_ !== null && this.baseline_ !== this.editSnapshot_()
+  private isEdited_(): boolean {
+    const invoice = this.invoice_()
+    if (!invoice) return false
+    const { header } = invoice
+    return (
+      this.isTouched_() ||
+      this.supplierId_() !== invoice.suggestedSupplierId ||
+      this.invoiceDate_() !== (isIsoDate(header.invoiceDate) ? header.invoiceDate : '') ||
+      this.invoiceNumber_() !== (header.invoiceNumber ?? '').slice(0, 40) ||
+      this.isCreditNote_() !== (header.isCreditNote === true)
+    )
   }
 
-  private editSnapshot_(): string {
-    return JSON.stringify([
-      this.supplierId_(),
-      this.invoiceDate_(),
-      this.invoiceNumber_(),
-      this.isCreditNote_(),
-      this.deleted_(),
-      this.rows_().map((r) => [
-        r.id,
-        r.name,
-        r.baseUnit,
-        r.price,
-        r.purchaseUnit,
-        r.purchaseQty,
-        r.category,
-        r.supplierChoice,
-        r.unitAmount
-      ])
-    ])
+  /** Plan 891: one file keeps the single review; several (or any file while a batch is open) join the batch. */
+  private async chooseFiles_(files: File[]): Promise<void> {
+    if (files.length === 0 || this.isParsing_() || this.isSaving_()) return
+    if (files.length === 1 && !this.batch_.isOpen_()) await this.readFile_(files[0])
+    else this.batch_.add(files)
+  }
+
+  protected onDragOver(event: DragEvent): void {
+    if (!this.embedded() && event.dataTransfer?.types.includes('Files')) event.preventDefault()
+  }
+
+  protected async onDrop(event: DragEvent): Promise<void> {
+    const files = Array.from(event.dataTransfer?.files ?? [])
+    if (this.embedded() || files.length === 0) return
+    event.preventDefault()
+    await this.chooseFiles_(files)
+  }
+
+  protected addMoreFiles(): void {
+    this.uploadInput_()?.nativeElement.click()
+  }
+
+  protected focusFilePicker(): void {
+    this.uploadButton_()?.nativeElement.focus()
   }
 
   protected goBack(): void {
@@ -462,33 +465,7 @@ export class ProductImportComponent {
     const input = event.target as HTMLInputElement
     const files = Array.from(input.files ?? [])
     input.value = '' // the same file can be chosen again
-    await this.takeFiles_(files)
-  }
-
-  protected onDragOver(event: DragEvent): void {
-    if (!this.embedded() && event.dataTransfer?.types.includes('Files')) event.preventDefault()
-  }
-
-  protected async onDrop(event: DragEvent): Promise<void> {
-    const files = Array.from(event.dataTransfer?.files ?? [])
-    if (this.embedded() || files.length === 0) return
-    event.preventDefault()
-    await this.takeFiles_(files)
-  }
-
-  /** The last section was removed: the focus goes back to the file picker. */
-  protected onBatchEmptied(): void {
-    setTimeout(() => this.uploadButton_()?.nativeElement.focus())
-  }
-
-  /** Plan 891: one file opens the single review as before; two or more (or any while a batch is open) go to the batch. */
-  private async takeFiles_(files: File[]): Promise<void> {
-    if (files.length === 0 || this.isParsing_() || this.isSaving_()) return
-    if (!this.isBatch_()) {
-      if (files.length === 1) return this.readFile_(files[0])
-      this.resetPreview_()
-    }
-    this.batch_.add(files)
+    await this.chooseFiles_(files)
   }
 
   private async readFile_(file: File): Promise<void> {
@@ -514,8 +491,7 @@ export class ProductImportComponent {
    */
   private async readAndFill_(
     call: () => Promise<{ rows: ImportRow[]; truncated: boolean }>,
-    file: File | null,
-    countsUsage = true
+    file: File | null
   ): Promise<void> {
     this.isParsing_.set(true)
     this.errorKey_.set(null)
@@ -525,15 +501,20 @@ export class ProductImportComponent {
     this.hasMatchFailed_.set(false)
     try {
       const result = await call()
-      if (countsUsage) incrementGeminiUsage()
+      // The batch counts its own reads.
+      if (!this.preRead()) incrementGeminiUsage()
       this.rows_.set(result.rows.map((row) => this.toPreviewRow_(row)))
       this.isTruncated_.set(result.truncated)
       this.isFromPhoto_.set(file !== null)
       this.deleted_.set(0)
       this.isParsed_.set(true)
-      if (file) this.setInvoiceFrom_(result as InvoiceReadResult, file)
-      else this.clearInvoice_()
-      this.baseline_ = this.editSnapshot_()
+      if (file) {
+        this.setInvoiceFrom_(result as InvoiceReadResult, file)
+        // Plan 890: the same words as every other upload that could not be kept; the review still opens.
+        if (!(result as InvoiceReadResult).fileId) {
+          this.userMsg_.onSetWarningMsg(this.translation_.translate('source_file_not_saved'))
+        }
+      } else this.clearInvoice_()
       if (result.rows.length === 0) this.errorKey_.set('import_nothing_found')
       else {
         if (file) await this.resolveFromMemory_()
@@ -604,9 +585,9 @@ export class ProductImportComponent {
     this.isCreditNote_.set(false)
   }
 
-  /** Plan 881: adds the printed supplier; its tax id is stored by the save (plan 626). */
-  protected async addPrintedSupplier(): Promise<void> {
-    const saved = await this.addSupplierFlow_.open(this.invoice_()?.header.supplierName)
+  /** Plan 881: adds the printed supplier, or a name typed in the field (plan 890); the save stores its tax id (plan 626). */
+  protected async addPrintedSupplier(name?: string): Promise<void> {
+    const saved = await this.addSupplierFlow_.open(name || this.invoice_()?.header.supplierName)
     if (saved) this.supplierId_.set(saved._id)
   }
 
@@ -642,14 +623,15 @@ export class ProductImportComponent {
     }
   }
 
-  /** Saves every kept row in one request. */
-  protected async saveAll(): Promise<void> {
-    if (!this.canSave_()) return
+  /** Saves every kept row in one request; true when it was saved. */
+  protected async saveAll(): Promise<boolean> {
+    if (!this.canSave_()) return false
     const bigChanges = this.bigChangeMessage_()
-    if (bigChanges !== null && !(await this.confirmBigChanges_(bigChanges))) return
+    if (bigChanges !== null && !(await this.confirmBigChanges_(bigChanges))) return false
+    const read = this.preRead()
     this.isSaving_.set(true)
     this.hasSaveFailed_.set(false)
-    this.savingChange.emit(true)
+    if (read) this.batchHost_?.setStatus(read.id, 'saving')
     try {
       const categoryKeys = await this.resolveCategories_()
       const vatIncluded = this.invoice_()?.header.vatIncluded
@@ -683,11 +665,11 @@ export class ProductImportComponent {
         : undefined
       // Plan 629: the cost of every affected recipe at the OLD prices (apply reloads the products).
       const risen = new Set<string>()
-      // Plan 891: a batch section has no price-impact or credit panel.
-      for (const { status, match, changePct } of this.batch() ? [] : this.view_()) {
+      for (const { status, match, changePct } of this.view_()) {
         if (status === 'update' && match && changePct !== null && changePct > 0) risen.add(match._id)
       }
-      const gapState = this.batch() ? null : this.gapState_(this.gapLines_())
+      // Plan 891: the price-impact and credit panels belong to the single review only.
+      const gapState = read ? null : this.gapState_(this.gapLines_())
       this.clearGap_()
       const affected = risen.size ? recipesUsingProducts(this.kitchenState_.recipes_(), risen) : []
       const before = new Map(affected.map((recipe) => [recipe._id, this.recipeCost_.computeRecipeCost(recipe)]))
@@ -696,7 +678,7 @@ export class ProductImportComponent {
       const result = sourceFileId
         ? await this.importService_.apply(supplierId, rows, invoice, sourceFileId)
         : await this.importService_.apply(supplierId, rows, invoice)
-      if (risen.size) {
+      if (risen.size && !read) {
         // Plan 834: the menu dishes are read before the suggestions; a failed load only leaves them out.
         if (this.allowed_() && this.menuDishes_.loadState_() === 'idle') await this.menuDishes_.load()
         this.impact_.set(this.impactRows_(affected, before))
@@ -712,6 +694,7 @@ export class ProductImportComponent {
       }
       this.summary_.set(summary)
       this.userMsg_.onSetSuccessMsg(this.summaryText_(summary))
+      this.savedLines_.set(this.rows_().length)
       this.rows_.set([])
       this.isParsed_.set(false)
       this.isFromPhoto_.set(false)
@@ -721,17 +704,20 @@ export class ProductImportComponent {
         this.userMsg_.onSetErrorMsg(this.translation_.translate('invoice_trail_failed'))
       }
       this.applied.emit({ invoiceId: invoice ? (result.invoiceId ?? null) : null })
+      if (read) this.batchHost_?.setStatus(read.id, 'saved')
+      return true
     } catch (err) {
+      this.hasSaveFailed_.set(true)
+      if (read) this.batchHost_?.setStatus(read.id, 'ready')
       this.logging_.error({
         event: 'productImport.apply_failed',
         message: 'Price list apply failed',
         context: { status: err instanceof HttpErrorResponse ? err.status : 0 }
       })
       this.userMsg_.onSetErrorMsg(this.translation_.translate('save_failed'))
-      this.hasSaveFailed_.set(true)
+      return false
     } finally {
       this.isSaving_.set(false)
-      this.savingChange.emit(false)
     }
   }
 
@@ -840,6 +826,7 @@ export class ProductImportComponent {
     const index = this.rows_().findIndex((row) => row.id === id)
     const removed = this.rows_()[index]
     if (!removed) return
+    this.isTouched_.set(true)
     this.rows_.update((rows) => rows.filter((row) => row.id !== id))
     this.deleted_.update((count) => count + 1)
     this.userMsg_.onLineRemoved(
@@ -859,6 +846,7 @@ export class ProductImportComponent {
 
   protected updateRow(id: number, patch: Partial<PreviewRow>): void {
     if (this.isSaving_()) return
+    this.isTouched_.set(true)
     // A new name is matched by name only; the AI link belonged to the old text.
     const next = 'name' in patch ? { ...patch, matchedId: null } : patch
     this.rows_.update((rows) => rows.map((row) => (row.id === id ? { ...row, ...next } : row)))
@@ -902,6 +890,13 @@ export class ProductImportComponent {
     return `${summary.created} ${t('import_created')}, ${summary.updated} ${t('import_updated')}, ${summary.skipped} ${t('import_skipped')}`
   }
 
+  protected readonly flagReason = importFlagReason
+
+  /** The status chip's tooltip key; a row that stays as it is or is still matching has none. */
+  protected statusHintKey(status: ImportRowStatus): string | null {
+    return status === 'new' || status === 'update' ? `import_flag_${status}_hint` : null
+  }
+
   protected statusKey(status: ImportRowStatus): string {
     return {
       new: 'import_status_new',
@@ -922,6 +917,7 @@ export class ProductImportComponent {
       purchaseQty: row.purchaseQty,
       category: row.category ?? '',
       needsReview: row.needsReview,
+      reviewReason: row.reviewReason,
       duplicate: row.duplicate,
       matchedId: null,
       supplierChoice: null,

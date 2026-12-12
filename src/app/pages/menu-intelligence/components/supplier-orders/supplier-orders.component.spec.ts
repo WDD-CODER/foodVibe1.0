@@ -311,7 +311,7 @@ describe('SupplierOrdersComponent', () => {
       expect(component['termsSummary_']()).toEqual({ next: '', late: '' })
     })
 
-    it('shows the next delivery and the order-by date for a far event, and no hint on the no-supplier card', () => {
+    it('shows the next delivery and no order-by line for a far event, and no hint on the no-supplier card', () => {
       suppliers[1] = { ...veg(), minOrderMov: 0, deliveryDays: [], leadTimeDays: 2 }
       create()
       component['now_'].set(new Date(2026, 10, 1, 9, 0))
@@ -319,8 +319,7 @@ describe('SupplierOrdersComponent', () => {
       const rows = text('.so-card:nth-of-type(1) .so-terms-row')
       expect(rows[0]).toContain('אספקה הבאה')
       expect(component['cardTerms_']()[0].nextText).toContain('03.11.2026')
-      // Plan 878: counted from the delivery the card prints (03.11 less two days).
-      expect(component['cardTerms_']()[0].orderByText).toContain('01.11.2026')
+      expect(text('.so-card:nth-of-type(1)')[0]).not.toContain('להזמין עד')
       expect(component['cardTerms_']()[1].schedule).toBeNull()
       expect(component['termsSummary_']().next).toContain('ירקן')
     })
@@ -331,7 +330,9 @@ describe('SupplierOrdersComponent', () => {
       component['now_'].set(new Date(2026, 10, 18, 9, 0))
       fixture.detectChanges()
       expect(text('.so-terms-late').length).toBe(1)
-      expect(component['cardTerms_']()[0].orderByText).toBe('')
+      expect(text('.so-card:nth-of-type(1) .so-terms-row')[0]).toContain('אספקה הבאה')
+      expect(text('.so-terms-late')[0]).toContain('supplier_terms_late')
+      expect(text('.so-card:nth-of-type(1)')[0]).not.toContain('להזמין עד')
       expect(component['termsSummary_']().late).toContain('1')
     })
   })

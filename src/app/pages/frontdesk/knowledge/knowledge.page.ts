@@ -58,6 +58,10 @@ export class KnowledgePage {
   private readonly userMsg = inject(UserMsgService)
   private readonly confirmModal = inject(ConfirmModalService)
 
+  constructor() {
+    void this.data.ensureLoaded() // plan 896: the page loads its own data (the route no longer blocks)
+  }
+
   protected readonly isOwner_ = this.permission.isOwner_
   protected readonly topics = KNOWLEDGE_TOPICS
   protected readonly questionMax = QUESTION_MAX

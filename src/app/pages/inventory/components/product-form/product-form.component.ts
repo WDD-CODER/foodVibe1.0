@@ -95,6 +95,10 @@ interface PurchaseOptionState {
   previousUom?: string
   /** Plan 881: a unit waiting for its amount: marked from the start. */
   isPending?: boolean
+  /** Plan 888: the special price had focus since it was last settled, so leaving the box checks it. */
+  priceVisited?: boolean
+  /** Plan 888: a price typed in this row and not yet settled; a quantity edit inside the box keeps it. */
+  priceTyped?: boolean
 }
 
 interface ProductFormValue {
@@ -821,7 +825,12 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
 
         // Reset override state when unit changes
         const state = this.purchaseOptionState_.get(group) ?? { overrideConfirmed: false }
-        this.purchaseOptionState_.set(group, { ...state, overrideConfirmed: false, previousUnit: newUnit })
+        this.purchaseOptionState_.set(group, {
+          ...state,
+          overrideConfirmed: false,
+          priceTyped: false,
+          previousUnit: newUnit
+        })
 
         // 3. Mark for check to ensure the UI refreshes the calculation
         group.get('priceOverride')?.markAsDirty()
@@ -833,7 +842,8 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
       .subscribe((newConv: number | null | undefined) => {
         if (newConv === null || newConv === undefined) return
         const state = this.purchaseOptionState_.get(group) ?? { overrideConfirmed: false }
-        if (state.overrideConfirmed) {
+        // A typed price waits for its question on leaving the box; the quantity must not overwrite it first.
+        if (state.overrideConfirmed || state.priceTyped) {
           return
         }
         const conventional = this.getConventionalPriceForGroup_(group)
@@ -847,10 +857,22 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
       .subscribe((checked: boolean | null) => {
         if (!checked) {
           group.get('priceOverride')?.setValue(0, { emitEvent: false })
+          this.setPriceTyped_(group, false)
         }
       })
 
+    // Plan 888: only a person's typing emits here (every code change uses emitEvent: false).
+    group
+      .get('priceOverride')
+      ?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.setPriceTyped_(group, true))
+
     this.purchaseOptions_.push(group)
+  }
+
+  private setPriceTyped_(group: FormGroup, typed: boolean): void {
+    const state = this.purchaseOptionState_.get(group) ?? { overrideConfirmed: false }
+    this.purchaseOptionState_.set(group, { ...state, priceTyped: typed })
   }
 
   /** Computes the conventional (auto) price for a row, based on base price and conversion rate. */
@@ -862,12 +884,50 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
     return this.conversionService.getSuggestedPurchasePrice(basePrice, conv)
   }
 
-  /** Called on blur of priceOverride to confirm manual overrides that differ from the conventional value. */
-  protected async onPriceOverrideBlur(control: AbstractControl | null | undefined): Promise<void> {
-    const group = control as FormGroup | null
-    if (!group) return
+  /** Plan 888: set for one tick by a press on Save, for browsers that do not focus a clicked button (Safari). */
+  private savePressed_ = false
 
+  protected onSavePointerDown(): void {
+    this.savePressed_ = true
+    setTimeout(() => (this.savePressed_ = false))
+  }
+
+  /** Plan 888: the special price had focus, so leaving the purchase-unit box settles it. */
+  protected onPriceOverrideFocus(control: AbstractControl): void {
+    const group = control as FormGroup
     const state = this.purchaseOptionState_.get(group) ?? { overrideConfirmed: false }
+    this.purchaseOptionState_.set(group, { ...state, priceVisited: true })
+  }
+
+  /**
+   * Plan 888: the special-price question is asked when focus leaves the whole purchase-unit box, never while it moves
+   * between the box's own fields. Leaving for the form's Save button asks nothing: the typed price counts as confirmed.
+   */
+  protected onPurchaseBoxFocusOut(event: FocusEvent, control: AbstractControl): void {
+    const group = control as FormGroup
+    const box = event.currentTarget as HTMLElement
+    const next = event.relatedTarget as HTMLElement | null
+    if (next && box.contains(next)) return
+    // Focus still inside the box: the window lost focus, the person did not leave the box.
+    if (box.contains(document.activeElement)) return
+    // A window opened from the box (a new unit) is not leaving it; the next real exit asks.
+    if (next?.closest('.c-modal-overlay')) return
+    const state = this.purchaseOptionState_.get(group)
+    if (!state?.priceVisited) return
+    // A removed row or an unticked special price has no price to ask about.
+    if (!this.purchaseOptions_.controls.includes(group) || !group.get('show_special_price_')?.value) return
+    this.purchaseOptionState_.set(group, { ...state, priceVisited: false })
+    const form = box.closest('form')
+    const toSave =
+      this.savePressed_ || (next instanceof HTMLButtonElement && next.type === 'submit' && next.form === form)
+    void this.settlePriceOverride_(group, toSave)
+  }
+
+  /** Confirms a manual price that differs from the conventional value; on the way to Save it counts as confirmed. */
+  private async settlePriceOverride_(group: FormGroup, toSave: boolean): Promise<void> {
+    const state = this.purchaseOptionState_.get(group) ?? { overrideConfirmed: false }
+    // Settled here, whatever the answer: the quantity drives the price again unless the price is confirmed.
+    state.priceTyped = false
     const conventional = this.getConventionalPriceForGroup_(group)
     const current = group.get('priceOverride')?.value
     const epsilon = 0.0001
@@ -885,6 +945,13 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
     // If essentially equal to conventional, treat as non-override
     if (Math.abs(numericCurrent - conventional) <= epsilon) {
       state.overrideConfirmed = false
+      this.purchaseOptionState_.set(group, state)
+      return
+    }
+
+    // Set before any await: the save reads the row right after this focus change.
+    if (toSave) {
+      state.overrideConfirmed = true
       this.purchaseOptionState_.set(group, state)
       return
     }

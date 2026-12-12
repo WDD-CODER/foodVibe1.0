@@ -3,6 +3,8 @@ import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testin
 import { LucideAngularModule, ChevronDown, ChevronUp, X } from 'lucide-angular'
 import { CustomSelectComponent } from './custom-select.component'
 import { TranslationService } from '@services/translation.service'
+import { By } from '@angular/platform-browser'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 
 describe('CustomSelectComponent', () => {
   let component: CustomSelectComponent
@@ -45,6 +47,71 @@ describe('CustomSelectComponent', () => {
     expect(emitted).toBe('a')
   })
 
+  describe('free text and its tag (plan 890)', () => {
+    const root = (): HTMLElement => fixture.nativeElement as HTMLElement
+    const input = (): HTMLInputElement => root().querySelector('input.custom-select-input') as HTMLInputElement
+    const tag = (): HTMLButtonElement | null => root().querySelector('[data-testid="select-free-text-tag"]')
+
+    beforeEach(() => {
+      fixture.componentRef.setInput('typeToFilter', true)
+      fixture.componentRef.setInput('freeTextTag', 'tag_key')
+      fixture.detectChanges()
+    })
+
+    it('shows the free text while nothing is chosen, with its tag', () => {
+      fixture.componentRef.setInput('freeText', 'ספק מהחשבונית')
+      fixture.detectChanges()
+      expect(input().value).toBe('ספק מהחשבונית')
+      expect(tag()?.textContent?.trim()).toBe('tag_key')
+      component.writeValue('a')
+      fixture.detectChanges()
+      expect(input().value).toBe('Option A')
+      expect(tag()).toBeNull()
+    })
+
+    it('pressing the tag reports the click and changes no value', () => {
+      fixture.componentRef.setInput('freeText', 'ספק מהחשבונית')
+      fixture.detectChanges()
+      const values: string[] = []
+      let clicks = 0
+      component.valueChange.subscribe((v: string) => values.push(v))
+      component.freeTextTagClick.subscribe(() => clicks++)
+      tag()!.click()
+      fixture.detectChanges()
+      expect(clicks).toBe(1)
+      expect(values).toEqual([])
+      expect(root().querySelector('app-scrollable-dropdown')).toBeNull()
+    })
+
+    it('hides the tag while the user types', () => {
+      fixture.componentRef.setInput('freeText', 'ספק מהחשבונית')
+      fixture.detectChanges()
+      input().value = 'op'
+      input().dispatchEvent(new Event('input'))
+      fixture.detectChanges()
+      expect(tag()).toBeNull()
+    })
+
+    it('with no free text nothing changes', () => {
+      expect(input().value).toBe('')
+      expect(tag()).toBeNull()
+    })
+  })
+
+  it('an option with a hint carries it in the shared tooltip; one without has none (plan 889)', () => {
+    fixture.componentRef.setInput('options', [
+      { value: 'a', label: 'Option A', hint: 'sold by two' },
+      { value: 'b', label: 'Option B' }
+    ])
+    ;(component as unknown as { isOpen: { set: (v: boolean) => void } }).isOpen.set(true)
+    fixture.detectChanges()
+    const hints = fixture.debugElement
+      .queryAll(By.directive(TooltipDirective))
+      .filter((d) => (d.nativeElement as HTMLElement).classList.contains('custom-select-option'))
+      .map((d) => d.injector.get(TooltipDirective).appTooltip())
+    expect(hints).toEqual(['sold by two', null])
+  })
+
   describe('add option + keyboard (add-option rule)', () => {
     let input: HTMLInputElement
     const root = (): HTMLElement => fixture.nativeElement as HTMLElement
@@ -84,6 +151,11 @@ describe('CustomSelectComponent', () => {
       input = root().querySelector('input.custom-select-input') as HTMLInputElement
       input.dispatchEvent(new Event('focus'))
       fixture.detectChanges()
+    })
+
+    it('has no clear button in the search variant, even with text typed (plan 896)', () => {
+      type('App')
+      expect(root().querySelector('app-input-clear')).toBeNull()
     })
 
     it('shows one add option with the generic key when nothing is typed', () => {

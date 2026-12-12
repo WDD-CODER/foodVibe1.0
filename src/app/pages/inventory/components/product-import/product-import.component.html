@@ -1,5 +1,4 @@
-<!-- Plan 891: a batch section already has the page's frame around it, so it adds no padding of its own. -->
-<div class="product-import" [style.padding]="batch() ? '0' : null" dir="rtl">
+<div class="product-import" dir="rtl" [class.product-import--section]="preRead() !== null">
   @if (!embedded()) {
     <app-page-header
       titleKey="import_products"
@@ -19,9 +18,9 @@
         @if (summary.noSupplier; as names) {
           <p class="import-hint" data-testid="import-saved-no-supplier">{{ noSupplierText(names) }}</p>
         }
-        @if (batch()) {
-          <a class="c-btn-ghost" routerLink="/inventory/invoices" data-testid="import-invoices-link">
-            {{ 'import_batch_invoices_link' | translatePipe }}
+        @if (preRead()) {
+          <a class="c-btn-ghost" routerLink="/inventory/invoices" data-testid="batch-invoices-link">
+            {{ 'invoices' | translatePipe }}
           </a>
         }
         @if (!embedded()) {
@@ -72,7 +71,6 @@
     @if (!embedded() || errorKey_()) {
       <section
         class="import-paste c-glass-panel"
-        data-testid="import-area"
         [class.import-paste--compact]="rows_().length > 0"
         (dragover)="onDragOver($event)"
         (drop)="onDrop($event)"
@@ -169,8 +167,21 @@
       </section>
     }
 
-    @if (isBatch_()) {
-      <app-invoice-batch (emptied)="onBatchEmptied()" />
+    @if (batch_.isOpen_()) {
+      <app-invoice-batch
+        [sectionTemplate]="batchSection"
+        (addMore)="addMoreFiles()"
+        (focusPicker)="focusFilePicker()"
+      />
+    }
+    <ng-template #batchSection let-read>
+      <app-product-import [embedded]="true" [preRead]="read" />
+    </ng-template>
+
+    @if (hasSaveFailed_() && preRead()) {
+      <p class="import-message import-message--error" role="alert" data-testid="batch-save-failed">
+        {{ 'save_failed' | translatePipe }}
+      </p>
     }
 
     @if (rows_().length > 0) {
@@ -182,6 +193,7 @@
 
       @if (showStrip_() && invoice_(); as invoice) {
         <app-invoice-header-strip
+          [idSuffix]="preRead() ? '-' + preRead()!.id : ''"
           [(supplierId)]="supplierId_"
           [(invoiceDate)]="invoiceDate_"
           [(invoiceNumber)]="invoiceNumber_"
@@ -192,14 +204,13 @@
           [vatIncluded]="invoice.header.vatIncluded ?? null"
           [isSupplierMissing]="isSupplierMissing_()"
           [disabled]="isSaving_()"
-          [idSuffix]="batch() ? '-' + previewId_ : ''"
           [total]="invoice.header.total ?? null"
           [vatAmount]="invoice.header.vatAmount ?? null"
           [readAsCredit]="invoice.header.isCreditNote === true"
           [(isCreditNote)]="isCreditNote_"
           [fileId]="invoice.fileId"
           [canAddSupplier]="invoice.suggestedSupplierId === '' && !!invoice.header.supplierName"
-          (addSupplier)="addPrintedSupplier()"
+          (addSupplier)="addPrintedSupplier($event)"
         />
       }
 
@@ -368,7 +379,7 @@
                           <label class="c-chip c-chip--toggle">
                             <input
                               type="radio"
-                              [name]="'import-choice-' + previewId_ + '-' + item.row.id"
+                              [name]="'import-choice-' + (preRead()?.id ?? 0) + '-' + item.row.id"
                               data-testid="import-choice-update"
                               [checked]="item.choice === 'update'"
                               [disabled]="isSaving_()"
@@ -380,7 +391,7 @@
                             <label class="c-chip c-chip--toggle">
                               <input
                                 type="radio"
-                                [name]="'import-choice-' + previewId_ + '-' + item.row.id"
+                                [name]="'import-choice-' + (preRead()?.id ?? 0) + '-' + item.row.id"
                                 data-testid="import-choice-add"
                                 [checked]="item.choice === 'add'"
                                 [disabled]="isSaving_()"
@@ -444,6 +455,8 @@
                       [class.c-chip--teal]="item.status === 'new'"
                       [class.c-chip--amber]="item.status === 'update'"
                       data-testid="import-status"
+                      [attr.tabindex]="statusHintKey(item.status) ? 0 : null"
+                      [appTooltip]="statusHintKey(item.status) ? (statusHintKey(item.status)! | translatePipe) : null"
                     >
                       {{ statusKey(item.status) | translatePipe }}
                     </span>
@@ -458,23 +471,43 @@
                       </span>
                     }
                     @if (item.isRiseAlert) {
-                      <span class="c-chip amber" data-testid="import-flag-rise">
+                      <span
+                        class="c-chip amber"
+                        tabindex="0"
+                        data-testid="import-flag-rise"
+                        [appTooltip]="'import_flag_rise_hint' | translatePipe"
+                      >
                         <lucide-icon name="trending-up" [size]="12" />
                         {{ 'import_flag_price_rise' | translatePipe }}
                       </span>
                     }
                     @if (item.row.needsReview) {
-                      <span class="c-chip amber" data-testid="import-flag-review">
+                      <span
+                        class="c-chip amber"
+                        tabindex="0"
+                        data-testid="import-flag-review"
+                        [appTooltip]="flagReason(item.row)! | translatePipe"
+                      >
                         {{ 'import_flag_review' | translatePipe }}
                       </span>
                     }
                     @if (item.hasUnknownPurchaseUnit) {
-                      <span class="c-chip amber" data-testid="import-flag-unknown-unit">
+                      <span
+                        class="c-chip amber"
+                        tabindex="0"
+                        data-testid="import-flag-unknown-unit"
+                        [appTooltip]="'import_flag_unknown_unit_hint' | translatePipe"
+                      >
                         {{ 'import_flag_unknown_unit' | translatePipe }}
                       </span>
                     }
                     @if (item.row.duplicate) {
-                      <span class="c-chip amber" data-testid="import-flag-duplicate">
+                      <span
+                        class="c-chip amber"
+                        tabindex="0"
+                        data-testid="import-flag-duplicate"
+                        [appTooltip]="'import_flag_duplicate_hint' | translatePipe"
+                      >
                         {{ 'import_flag_duplicate' | translatePipe }}
                       </span>
                     }
@@ -497,19 +530,16 @@
           </table>
         </div>
 
-        @if (batch() && hasSaveFailed_()) {
-          <p class="c-field-error" role="alert" data-testid="import-save-failed">{{ 'save_failed' | translatePipe }}</p>
-        }
         <div class="import-actions">
           <button
             type="button"
             class="c-btn-primary"
             data-testid="import-save"
             [disabled]="saveBusy_()"
-            [appDisabledWhy]="saveHeld() ?? (saveWhy_() ? (saveWhy_()! | translatePipe) : null)"
+            [appDisabledWhy]="saveWhy_() ? (saveWhy_()! | translatePipe) : null"
             (click)="saveAll()"
           >
-            {{ (batch() ? 'import_batch_save_one' : 'import_save_all') | translatePipe }}
+            {{ (preRead() ? 'save' : 'import_save_all') | translatePipe }}
           </button>
         </div>
       </section>

@@ -121,6 +121,16 @@
     >
       {{ 'waste_save' | translatePipe }}
     </button>
+
+    @if (stockLine_(); as stockLine) {
+      <p class="c-note wst-stock-line" role="status" data-testid="waste-stock-line">
+        @if (stockCounted_()) {
+          <a class="c-row-link" routerLink="/inventory/par">{{ stockLine }}</a>
+        } @else {
+          {{ stockLine }}
+        }
+      </p>
+    }
   </section>
 
   @if (loadState_() === 'ready') {
@@ -168,7 +178,21 @@
   }
 
   <section class="c-glass-panel c-stack wst-panel" data-testid="waste-report">
-    <h2 class="c-card-head__title">{{ 'waste_report' | translatePipe }}</h2>
+    <div class="c-card-head">
+      <h2 class="c-card-head__title">{{ 'waste_report' | translatePipe }}</h2>
+      <button
+        #exportButton
+        type="button"
+        class="c-icon-btn c-card-head__end wst-tap"
+        data-testid="waste-export"
+        [appDisabledWhy]="exportBlockedWhy_()"
+        [disabledWhyTip]="'waste_export' | translatePipe"
+        [attr.aria-label]="'export' | translatePipe"
+        (click)="openExportPreview()"
+      >
+        <lucide-icon name="download" [size]="18" />
+      </button>
+    </div>
     <div class="c-chip-group" role="group">
       @for (period of periods; track period.id) {
         <button
@@ -232,4 +256,13 @@
       }
     }
   </section>
+
+  @if (preview_(); as payload) {
+    <app-export-preview
+      [payload]="payload"
+      (exportClick)="exportFromPreview()"
+      (printClick)="printPreview()"
+      (close)="closePreview()"
+    />
+  }
 </div>

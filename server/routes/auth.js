@@ -143,6 +143,7 @@ async function toPublicUser(user, session) {
     homeBusinessId: user.businessId ?? null,
     isPlatformAdmin: user.isPlatformAdmin === true,
     termsAcceptedVersion: user.termsAcceptedVersion ?? null,
+    mustChangePassword: user.mustChangePassword === true,
   };
   if (session.acting) {
     out.acting = session.acting;
@@ -494,6 +495,40 @@ router.post('/accept-terms', refreshLimiter, verifyToken, async (req, res) => {
     return res.json({ user: await toPublicUser(updated, session) });
   } catch (err) {
     req.log.error({ err, event: 'auth.accept_terms.failed' });
+    if (isDbUnavailableError(err)) return res.status(503).json({ error: 'DB_UNAVAILABLE' });
+    return res.status(500).json({ error: 'Server error' });
+  }
+});
+
+// ---------------------------------------------------------------------------
+// POST /change-own-password (plan 886)
+// A person whose password the owner typed chooses their own. The id comes from the token only, and the route works
+// only while `mustChangePassword` is set. Other sessions stay.
+// ---------------------------------------------------------------------------
+
+router.post('/change-own-password', refreshLimiter, verifyToken, async (req, res) => {
+  try {
+    const { password } = req.body || {};
+    if (!isValidPlainPassword(password)) return res.status(400).json({ error: 'INVALID_PASSWORD_FORMAT' });
+    const user = await User.findById(req.user.userId).lean();
+    if (!user) return res.status(401).json({ error: 'USER_NOT_FOUND' });
+    if (user.mustChangePassword !== true) return res.status(409).json({ error: 'NOT_REQUIRED' });
+    if (user.passwordHash && (await verifyPbkdf2(password, user.passwordHash))) {
+      return res.status(400).json({ error: 'PASSWORD_SAME_AS_OLD' });
+    }
+    const passwordHash = await derivePasswordHash(password);
+    // The old hash is part of the filter, so an owner reset made meanwhile is never overwritten.
+    const updated = await User.findOneAndUpdate(
+      { _id: user._id, mustChangePassword: true, passwordHash: user.passwordHash },
+      { $set: { passwordHash, mustChangePassword: false, failedAttempts: 0, lockedUntil: null } },
+      { new: true }
+    ).lean();
+    if (!updated) return res.status(409).json({ error: 'NOT_REQUIRED' });
+    req.log.info({ event: 'auth.change_own_password.done', userId: String(user._id) });
+    const session = { businessId: req.user.businessId, businessRole: req.user.businessRole, acting: req.user.acting };
+    return res.json({ user: await toPublicUser(updated, session) });
+  } catch (err) {
+    req.log.error({ err, event: 'auth.change_own_password.failed' });
     if (isDbUnavailableError(err)) return res.status(503).json({ error: 'DB_UNAVAILABLE' });
     return res.status(500).json({ error: 'Server error' });
   }

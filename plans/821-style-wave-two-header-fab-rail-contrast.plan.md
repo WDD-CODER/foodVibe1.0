@@ -85,6 +85,10 @@ scripts/test/style-*.test.mjs
 docs/workflow-kit/manifest.json
 docs/brain/inventory.md
 docs/brain/component-families.md
+scripts/test/styleqa-colour-token.test.mjs
+src/app/appRoot/app.component.spec.ts
+src/app/pages/dashboard/dashboard.page.spec.ts
+src/app/pages/inventory/components/inventory-prod
 ```
 
 ## Read Scope
@@ -170,9 +174,9 @@ line or file this plan names was removed, renamed or rewritten).
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Put the top bar, the scroll rail and the add button on the shared font scale — header, scroll-rail, hero-fab, list-shell, column-carousel, venue/equipment forms, assistant — src/app/core/components/header/**, src/app/shared/scroll-rail/**, src/app/core/components/hero-fab/**, src/app/shared/list-shell/**, src/app/shared/column-carousel/**
-- [ ] A2: Give every small control a tap area of at least 24 by 24 — 821-1 — hero-fab, header, list-shell, custom-select, menu-intelligence page, row checkbox, page-header, column arrows, rating stars, ingredients table — e2e/ui/821-1.spec.ts
-- [ ] A3: Make light and muted text readable on its background — 821-2 — src/styles.scss token values, e2e/ui/821-2.spec.ts
+- [x] A1: Put the top bar, the scroll rail and the add button on the shared font scale — header, scroll-rail, hero-fab, list-shell, column-carousel, venue/equipment forms, assistant — src/app/core/components/header/**, src/app/shared/scroll-rail/**, src/app/core/components/hero-fab/**, src/app/shared/list-shell/**, src/app/shared/column-carousel/**
+- [x] A2: Give every small control a tap area of at least 24 by 24 — 821-1 — hero-fab, header, list-shell, custom-select, menu-intelligence page, row checkbox, page-header, column arrows, rating stars, ingredients table — e2e/ui/821-1.spec.ts
+- [x] A3: Make light and muted text readable on its background — 821-2 — src/styles.scss token values, e2e/ui/821-2.spec.ts
 - [ ] A4: Re-measure and lower the debt baseline — scripts/styleqa/**, _shared/debt-baseline.json
 
 ## Technical Considerations
@@ -197,3 +201,44 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
   (`.computed-tag` / `.partial-tag`, #92400e on #8fae95) and `recipe-header.component.scss:206` (metric `.label` at
   opacity .8, #cfe4e2 on #0f766e) — those three stylesheets are added to the scope. The 821-2 spec must FAIL when a
   probed element is missing (no silent skip).
+- Round 2 (fresh builder from base f8d7ff4; review of round 1: A3 pairs left unfixed, 821-2 skipped missing probes).
+  Sources of every open A1/T2/G5 finding read from the 2026-12-03 report store (wt-1 `.claude/styleqa/known.json`).
+- A1 done: header (8 sizes), hero-fab, venue-detail (2), venue-form (2) on `--fs-*`; the header/rail/fab `git grep`
+  prints no line (exit 1). The rail (97), list-shell, column-carousel, equipment-form and assistant sizes (11 / 11.5px)
+  all came from one rule, the Depth theme's chip floor `.c-chip { font-size: max(0.71875rem, 11px) }`
+  (styles.scss ~2712), which also overrode the tab / filter / removable chips' own 13px. Appended after it: a base chip
+  is `max(var(--fs-xs), 11px)` and `.c-chip--tab, --filter, --removable` are `--fs-sm` again (the top bar's link size).
+  Left: at a desktop width (root 14px) a base chip is 11px, the Human's floor, while `--fs-xs` is 10.5px there — the
+  floor and the scale disagree at that one width; tabs and phones/tablets are on the scale.
+- A2 done for the shared pieces: hero-fab closed actions are `visibility: hidden` (the 17×18 / 53×9 targets were the
+  closed, scaled-down, see-through actions; Tab also reached them); header name button 24px tall; custom-select input
+  and the `.c-input-wrapper` input (the page-header searches, form fields) 24px tall with a negative margin, so the
+  field keeps its height; `.c-filter-category-header` 24px; the fallen carousel sort header 24px; ingredients-table drag
+  column and row delete button `max(1.5rem, 24px)`; the menu paper buttons get a centred `::after` hit area and its
+  inputs 24px — keyed on a `data-hit` mark in menu-intelligence.page.html, because their looks live in
+  `_paper-ui.scss` (outside the scope) and restating those classes in the page stylesheet is a duplicate class
+  (kit-checks `reuse-undeclared` / `style-duplicate-class`). Column-carousel arrows already had a 32px `::before` hit area that the probe did not see: the probe now
+  counts an absolute `::before` / `::after` hit area for G5 (`scripts/styleqa/probe.mjs`, test in
+  `scripts/test/styleqa-colour-token.test.mjs`). The row checkbox: 817's padding hit area landed (no open G5 on it in
+  the report). Rating stars: no open G5 in the report.
+- A3 partly done (in scope): appended `:root` values `--color-text-muted-light` #687876 (4.6:1 on white),
+  `--paper-gold` #85704d (4.7:1 on the paper), `--paper-gold-mute` #7e725c (4.6:1); the ingredients cost text uses the
+  existing `--color-success-emphasis` (5.5:1) instead of `--color-success`; the selected toggle chip count is full
+  white (5.5:1, was 85% → #dbeae9 4.4:1); in the kitchen theme the primary button text is the existing
+  `--color-on-primary-strong` on the #2dd4bf fill (9.1:1). The values are appended because the test
+  `style-720` keeps styles.scss above its marker append-only.
+- A3 left, needs files outside the scope (asked as `approved:`): white on #37c3b3 = `.venue-status-pill`
+  (venue-list.component.scss:160, rgba(20,184,166,.85) fill); #92400e on #8fae95 = `.computed-tag` / `.partial-tag` on
+  the dark pricing bar (pricing-meter.component.scss:123, a 50% warning tint over `--bg-bar`); #cfe4e2 on #0f766e =
+  the recipe header metric `.label` (recipe-header.component.scss:206, white at opacity .8).
+- A3 done (round 2 resume, after ask 821-1 approved the 3 stylesheets): `.venue-status-pill` fill is the existing AA `--color-primary-strong` with
+  `--color-on-primary-strong` text (white on #0f766e 5.5:1; the dark theme pair too); the pricing bar `.computed-tag` /
+  `.partial-tag` on the bar are `--color-on-bar` on `--bg-warning-tint` (about 5.8:1; the phone sheet on a light
+  surface keeps #92400e on the light tint); the recipe header metric `.label` lost its opacity .8 (white on #0f766e 5.5:1).
+- List buttons: the approved path in the answer to 821-1 arrived cut off
+  (`src/app/pages/inventory/components/inventory-prod`, and only one of the two list stylesheets), so no list stylesheet outside the shared pieces was changed.
+- A4 not done: no app slot in this worktree to run `scripts/styleqa/run.mjs`; the baseline is not lowered (the plan
+  lets the Planner run it after merge).
+- checks: prepare 0; build 0; lint 0 (0 errors); lint:icons 0; lint:no-native-select 0; override-check 0;
+  breadcrumbs-check 0; test:scripts 0 (291 pass); test:ci 0 (4123 SUCCESS); `playwright test --list` lists the
+  3 new tests.

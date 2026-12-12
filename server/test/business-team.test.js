@@ -56,6 +56,11 @@ describe('POST /team', () => {
     for (const c of ['products', 'recipes']) expect(await testDb().collection(c).countDocuments({})).toBe(0)
   })
 
+  it('marks the new staff member to choose their own password (plan 886)', async () => {
+    await add('cook1')
+    expect(await testDb().collection('users').findOne({ name: 'cook1' })).toMatchObject({ mustChangePassword: true })
+  })
+
   it('the new staff member logs in with the owner businessId and the staff role', async () => {
     await add('cook1')
     const login = await request(app).post('/api/v1/auth/login').send({ name: 'cook1', password: 'pw' })

@@ -5,7 +5,9 @@
  * after a Worker's branch merges. See plans/326-planner-worker-workflow.plan.md.
  * A slot a live orchestrator run holds (.claude/orchestrator-runs/<run>/status.json running, its slot path or plan
  * branch) is left alone whatever git says: the run gives it back itself (orch-state.mjs release, stop, finish).
- * A slot that serves a branch for the Human's validation (.worktree-validating, slot-serve.mjs --ref) is left alone.
+ * A slot that serves a branch for the Human's validation (.worktree-validating, slot-serve.mjs --ref) is left alone until
+ * that branch is merged into origin/main (its recorded commit is in it, or origin/<branch> is gone): then
+ * its servers stop and the marker goes.
  * Also removes the merge folder of a merged run (<repo>-orch-merge-<run>, a worktree on the run branch): when the run
  * is not live, the folder has no uncommitted file and its run branch is merged into origin/main (or its
  * upstream is gone after a squash merge). worktree-clean.mjs removeWorktree: `git worktree remove` without --force
@@ -23,7 +25,7 @@ import { resolve, dirname, join } from 'path'
 import { fileURLToPath } from 'url'
 import { listSlots } from './lib/slot.mjs'
 import { samePath } from './lib/orch-folders.mjs'
-import { stopSlotServers } from './lib/slot-procs.mjs'
+import { stopSlotServers, stopIdleValidating } from './lib/slot-procs.mjs'
 import { sweep, removeWorktree, workChanges } from './worktree-clean.mjs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
@@ -67,6 +69,17 @@ function isMergedIntoOriginMain(branch) {
     } catch {
       return false
     }
+  }
+}
+
+// A validating slot's branch has shipped: the commit it serves is in origin/main, or origin/<branch> was deleted.
+function validatingMerged(s) {
+  if (s.validating.sha && isCommitInOriginMain(s.validating.sha)) return true
+  try {
+    execFileSync('git', ['rev-parse', '--verify', '--quiet', `refs/remotes/origin/${s.validating.branch}`], { cwd: repoRoot, stdio: 'ignore' })
+    return false
+  } catch {
+    return true
   }
 }
 
@@ -172,8 +185,12 @@ function main() {
   const slots = listSlots()
   if (!slots.length) console.log('FREE_SLOTS: no wt-N worktrees found')
   const live = liveRunHolds()
+  const done = stopIdleValidating({ slots, merged: validatingMerged })
+  for (const d of done.stopped) console.log(`wt-${d.slot}: validating ${d.branch} stopped (${d.why}); servers stopped (${d.lines.length} action(s))`)
+  const stoppedSlots = new Set(done.stopped.map((d) => d.slot))
 
   for (const s of slots) {
+    if (stoppedSlots.has(s.slot)) continue
     if (s.validating && !s.plan) {
       console.log(`wt-${s.slot}: validating ${s.validating.branch} — left alone`)
       continue

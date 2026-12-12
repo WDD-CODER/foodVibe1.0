@@ -22,7 +22,6 @@ import { AddOptionLabel, addOptionLabel, findOptionByLabel } from 'src/app/core/
 import { filterOptionsByLabel } from 'src/app/core/utils/option-filter.util'
 import { KeyedPickerSearch, scrollHighlightIntoView } from 'src/app/core/utils/keyed-picker-search.util'
 import { AddOptionRowComponent } from '../add-option-row/add-option-row.component'
-import { InputClearComponent } from '../input-clear/input-clear.component'
 import { ScrollableDropdownComponent } from '../scrollable-dropdown/scrollable-dropdown.component'
 
 /** Where a pick came from: Enter/Space on the highlighted row, or a click/tap. */
@@ -73,7 +72,6 @@ let nextSearchComboboxId = 0
     LucideAngularModule,
     ClickOutSideDirective,
     TranslatePipe,
-    InputClearComponent,
     ScrollableDropdownComponent,
     AddOptionRowComponent
   ],
@@ -236,13 +234,6 @@ export class SearchComboboxComponent<T> {
     if (!this.openOnFocus()) return
     this.open.set(true)
     this.picker_.setHighlighted(PICKER_KEY, 0)
-  }
-
-  /** Search clear (X): empty the field, keep focus in it (plan 363). */
-  protected onClear(): void {
-    this.query.set('')
-    this.picker_.setHighlighted(PICKER_KEY, 0)
-    this.focus()
   }
 
   protected onOutsideClick(): void {

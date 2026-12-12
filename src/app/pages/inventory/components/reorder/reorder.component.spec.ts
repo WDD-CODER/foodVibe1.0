@@ -39,6 +39,18 @@ const supplier = (id: string, name: string, extra: Partial<Supplier> = {}): Supp
     ...extra
   }) as Supplier
 
+import { ProductDataService } from '@services/product-data.service'
+import { RecipeDataService } from '@services/recipe-data.service'
+import { DishDataService } from '@services/dish-data.service'
+
+/** Plan 896: the pages load the catalog themselves; here it has arrived. */
+const catalog = {
+  ensureLoaded: () => Promise.resolve(),
+  retryLoad: () => Promise.resolve(),
+  loadFailed_: signal(false),
+  loadState_: signal('ready')
+}
+
 describe('ReorderComponent', () => {
   let fixture: ComponentFixture<ReorderComponent>
   let loadOnHand: jasmine.Spy
@@ -74,6 +86,9 @@ describe('ReorderComponent', () => {
       imports: [ReorderComponent, LucideAngularModule.pick({ ...TEST_LUCIDE_ICONS, ListChecks })],
       providers: [
         provideRouter([]),
+        { provide: ProductDataService, useValue: catalog },
+        { provide: RecipeDataService, useValue: catalog },
+        { provide: DishDataService, useValue: catalog },
         {
           provide: KitchenStateService,
           useValue: {
@@ -248,19 +263,13 @@ describe('ReorderComponent', () => {
     expect(all('reorder-card')).toHaveSize(0)
   })
 
-  it('shows the order-by date and cutoff time of the next delivery', async () => {
+  it('shows the next delivery and no order-by line, also for a supplier with a lead time and a cutoff', async () => {
     products.set([product('p1', 'קמח', 's1')])
     suppliers.set([supplier('s1', 'ירקות כהן', { leadTimeDays: 2, orderCutoffTime: '14:00' })])
     await setup([counted('p1', 4)])
-    expect(q('reorder-next')).not.toBeNull()
-    expect(q('reorder-order-by')?.textContent).toContain('supplier_terms_order_by_time')
-  })
-
-  it('shows no order-by date for a supplier without terms', async () => {
-    products.set([product('p1', 'קמח', 's1')])
-    suppliers.set([supplier('s1', 'ירקות כהן')])
-    await setup([counted('p1', 4)])
+    expect(q('reorder-next')?.textContent).toContain('reorder_next_delivery_for')
     expect(q('reorder-order-by')).toBeNull()
+    expect(q('reorder-card')?.textContent).not.toContain('supplier_terms_order_by')
   })
 
   it('offers the supplier picker, which lists prices, only to a money role', async () => {

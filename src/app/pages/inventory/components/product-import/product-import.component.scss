@@ -9,7 +9,10 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-4);
+  }
 
+  /* Plan 891: a section of the batch sits inside its own panel, so it has no page frame. */
+  .product-import:not(.product-import--section) {
     /* clears the fixed round add button (3.5rem + 0.75rem offset) so it never covers the save button */
     padding-block: var(--space-4) calc(4.25rem + var(--space-4));
     padding-inline: var(--space-4);
@@ -157,7 +160,7 @@
   }
 
   @media (max-width: $break-phone-max) {
-    .product-import {
+    .product-import:not(.product-import--section) {
       padding-inline: var(--space-2);
     }
 

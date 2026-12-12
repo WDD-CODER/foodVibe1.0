@@ -48,6 +48,7 @@
           class="c-icon-btn"
           (click)="signOutEverywhere()"
           [attr.aria-label]="'sign_out_everywhere' | translatePipe"
+          [appTooltip]="'sign_out_everywhere_tip' | translatePipe"
         >
           <lucide-icon name="log-out" [size]="14"></lucide-icon>
         </button>

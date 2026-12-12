@@ -129,7 +129,9 @@
     min-inline-size: 0;
 
     text-align: start;
-    overflow-wrap: break-word;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }
 

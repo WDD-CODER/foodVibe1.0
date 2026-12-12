@@ -1,5 +1,14 @@
 import type { StockArea } from '@schemas/entities/stock-area.schema'
-import { areaDueState, canSwitchArea, dueAreas, shelfOrder, type CoveringCount } from './stock-area.util'
+import {
+  areaDueState,
+  canSwitchArea,
+  dueAreas,
+  moveProduct,
+  shelfOrder,
+  withoutProduct,
+  withProducts,
+  type CoveringCount
+} from './stock-area.util'
 
 const NOW = new Date(2026, 11, 8, 12).getTime()
 const DAY = 24 * 3_600_000
@@ -46,5 +55,22 @@ describe('stock area rules (plan 863)', () => {
     expect(dueAreas(areas, [count(1)], NOW)).toEqual([])
     expect(dueAreas(areas, [count(1, 'a')], NOW).map((d) => d.area._id)).toEqual(['b'])
     expect(dueAreas(areas, [count(1, undefined, 'draft')], NOW).map((d) => d.state)).toEqual(['never', 'never'])
+  })
+})
+
+describe('stock area product list helpers (plan 892)', () => {
+  it('moveProduct moves one id and keeps every id once; an outside position changes nothing', () => {
+    expect(moveProduct(['a', 'b', 'c'], 0, 2)).toEqual(['b', 'c', 'a'])
+    expect(moveProduct(['a', 'b', 'c'], 2, 0)).toEqual(['c', 'a', 'b'])
+    expect(moveProduct(['a', 'b'], 0, 2)).toEqual(['a', 'b'])
+    expect(moveProduct(['a', 'b'], -1, 0)).toEqual(['a', 'b'])
+  })
+
+  it('withProducts appends in order without duplicates', () => {
+    expect(withProducts(['a', 'b'], ['d', 'a', 'c', 'd'])).toEqual(['a', 'b', 'd', 'c'])
+  })
+
+  it('withoutProduct removes one id', () => {
+    expect(withoutProduct(['a', 'b', 'c'], 'b')).toEqual(['a', 'c'])
   })
 })

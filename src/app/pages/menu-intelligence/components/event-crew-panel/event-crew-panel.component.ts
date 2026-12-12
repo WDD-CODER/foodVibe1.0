@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core'
 import { FormsModule } from '@angular/forms'
+import { RouterLink } from '@angular/router'
 import { LucideAngularModule } from 'lucide-angular'
 import type { CrewMember, LabourLine, MenuEvent } from '@models/menu-event.model'
 import { BusinessService } from '@services/business.service'
@@ -38,6 +39,7 @@ interface RoleLine extends CrewRoleCount {
   standalone: true,
   imports: [
     FormsModule,
+    RouterLink,
     LucideAngularModule,
     TranslatePipe,
     CustomSelectComponent,
@@ -89,6 +91,17 @@ export class EventCrewPanelComponent {
       })),
       ...unplanned.map((r) => ({ ...r, short: 0, extra: 0, unplanned: true }))
     ]
+  })
+  /** «planned · assigned · short» over all roles, or '' while no labour line plans anyone. */
+  protected readonly totalLine_ = computed(() => {
+    const planned = this.byRole_().roles.reduce((sum, r) => sum + r.planned, 0)
+    if (planned === 0) return ''
+    const assigned = this.crew_().filter((m) => m.name.trim() && m.roleKey).length
+    return this.translation_
+      .translate('crew_total_line')
+      .replace('{planned}', String(planned))
+      .replace('{assigned}', String(assigned))
+      .replace('{short}', String(Math.max(0, planned - assigned)))
   })
   private readonly fed_ = computed(() => feedLabourFromCrew(this.crew_(), this.labour_(), this.roles_()))
   protected readonly feedWhy_ = computed<string | null>(() => {

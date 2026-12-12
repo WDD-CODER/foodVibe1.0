@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, model, output } from '@angular/core'
+import { ChangeDetectionStrategy, Component, computed, input, model, output, viewChild } from '@angular/core'
 import { FormsModule } from '@angular/forms'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { formatMoney } from 'src/app/core/engine/rounding'
@@ -8,6 +8,9 @@ import { FormFieldComponent } from 'src/app/shared/form-field/form-field.compone
 import { SourceFileButtonComponent } from 'src/app/shared/source-file-button/source-file-button.component'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
+
+/** The add row of the supplier dropdown (plan 890). */
+const ADD_SUPPLIER = '__add_supplier__'
 
 /** Plan 628: supplier, date and number of the invoice the owner is about to save, above the preview table. */
 @Component({
@@ -31,6 +34,8 @@ export class InvoiceHeaderStripComponent {
   readonly supplierId = model<string>('')
   readonly invoiceDate = model<string>('')
   readonly invoiceNumber = model<string>('')
+  /** Keeps the field ids apart when several strips are on one page (plan 891). */
+  readonly idSuffix = input('')
   readonly supplierOptions = input.required<{ value: string; label: string }[]>()
   /** The supplier name as printed on the invoice. */
   readonly printedSupplierName = input<string | null>(null)
@@ -49,13 +54,26 @@ export class InvoiceHeaderStripComponent {
   readonly readAsCredit = input(false)
   readonly isCreditNote = model(false)
   readonly fileId = input<string | null>(null)
-  /** Plan 891: keeps the field ids apart when several invoices are on one page. */
-  readonly idSuffix = input('')
   /** The printed supplier is not in the list, so it can be added from here. */
   readonly canAddSupplier = input(false)
-  readonly addSupplier = output<void>()
+  /** The name to add: the printed one (the tag) or the one typed in the field; '' for the plain add row. */
+  readonly addSupplier = output<string>()
 
   protected readonly formatMoney = formatMoney
+  protected readonly addSupplierValue = ADD_SUPPLIER
+  private readonly supplierSelect_ = viewChild(CustomSelectComponent)
+  protected readonly selectOptions_ = computed(() => [
+    ...this.supplierOptions(),
+    { value: ADD_SUPPLIER, label: 'add_supplier' }
+  ])
+  /** The printed name stands in the field while the business has no such supplier and none is chosen. */
+  protected readonly unknownName_ = computed(() => (this.canAddSupplier() ? this.printedSupplierName() : null))
+
+  /** The add row is not a supplier: the field goes back to what it held. */
+  protected onSupplierPicked(value: string): void {
+    if (value === ADD_SUPPLIER) this.supplierSelect_()?.writeValue(this.supplierId())
+    else this.supplierId.set(value)
+  }
 
   /** While the save runs the mark stays as it was sent. */
   protected toggleCredit(event: Event): void {

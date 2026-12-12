@@ -84,6 +84,18 @@ describe('credit-request.util (plan 857)', () => {
       expect(text).toContain('סה״כ לפחות: ₪10.00')
       expect(text.trim().endsWith('תודה, המסעדה')).toBeTrue()
     })
+    it('writes a long quantity as formatQty writes it', () => {
+      const short = buildCreditRequestMessage(header, [price({ kind: 'short', qty: 0.3666666666666667 })], t)
+      expect(short).toContain('חסרו 0.37 kg')
+      const priced = buildCreditRequestMessage(header, [price({ qty: 0.3666666666666667 })], t)
+      expect(priced).toContain('× 0.37 kg')
+    })
+    it('moves 1500 gram to kg on a units line, but keeps the unit of the prices on a price line', () => {
+      const short = buildCreditRequestMessage(header, [price({ kind: 'short', unit: 'gram', qty: 1500 })], t)
+      expect(short).toContain('חסרו 1.5 kg')
+      const priced = buildCreditRequestMessage(header, [price({ unit: 'gram', qty: 1500 })], t)
+      expect(priced).toContain('× 1500 gram')
+    })
     it('leaves a line out when it is not passed', () => {
       expect(buildCreditRequestMessage(header, [price({ name: 'x1' })], t)).not.toContain('מלפפון')
     })

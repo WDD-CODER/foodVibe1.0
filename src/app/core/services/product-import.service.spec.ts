@@ -60,32 +60,6 @@ describe('ProductImportService', () => {
     expect(reload).toHaveBeenCalledTimes(1)
   })
 
-  it('two applies made one after the other each send their own invoice and rows', async () => {
-    const row = (name: string) => ({
-      name,
-      baseUnit: 'kg',
-      price: 5,
-      category: null,
-      purchaseUnit: null,
-      purchaseQty: null
-    })
-    const invoice = (supplierName: string): ApplyInvoice => ({
-      supplierName,
-      source: 'photo',
-      lines: [{ printedName: supplierName, needsReview: false, row: 0 }]
-    })
-    for (const [name, supplier] of [
-      ['חלב', 'ספק א'],
-      ['לחם', 'ספק ב']
-    ]) {
-      const result = service.apply('s1', [row(name)], invoice(supplier))
-      const req = http.expectOne(`${BASE}/apply`)
-      expect(req.request.body).toEqual({ supplierId: 's1', rows: [row(name)], invoice: invoice(supplier) })
-      req.flush({ created: 1, updated: 0, skipped: 0, skippedRows: [] })
-      await result
-    }
-  })
-
   it('apply with an invoice sends it and returns the invoice id', async () => {
     const invoice: ApplyInvoice = {
       supplierName: 'ספק',
@@ -97,5 +71,19 @@ describe('ProductImportService', () => {
     expect(req.request.body).toEqual({ supplierId: 's1', rows: [], invoice })
     req.flush({ created: 1, updated: 0, skipped: 0, skippedRows: [], invoiceId: 'inv1' })
     expect((await result).invoiceId).toBe('inv1')
+  })
+
+  it('two applies one after the other each send their own invoice and rows (plan 891)', async () => {
+    for (const n of ['1', '2']) {
+      const invoice: ApplyInvoice = { supplierName: 'ספק ' + n, invoiceNumber: n, source: 'photo', lines: [] }
+      const rows = [
+        { name: 'שורה ' + n, baseUnit: 'kg', price: 1, category: null, purchaseUnit: null, purchaseQty: null }
+      ]
+      const result = service.apply('s' + n, rows, invoice)
+      const req = http.expectOne(`${BASE}/apply`)
+      expect(req.request.body).toEqual({ supplierId: 's' + n, rows, invoice })
+      req.flush({ created: 1, updated: 0, skipped: 0, skippedRows: [], invoiceId: 'inv' + n })
+      expect((await result).invoiceId).toBe('inv' + n)
+    }
   })
 })

@@ -200,6 +200,13 @@ describe('POST /reset-password', () => {
     expect((await loginWith('owner1', 'oldpass1')).status).toBe(401)
   })
 
+  it('leaves the choose-your-own-password flag off (plan 886)', async () => {
+    const token = await request1()
+    await users().updateOne({ _id: 'own1' }, { $set: { mustChangePassword: true } })
+    expect((await request(app).post(RESET).send({ token, password: NEWPLAIN })).status).toBe(200)
+    expect(await user('own1')).toMatchObject({ mustChangePassword: false })
+  })
+
   it('refuses a weak plain password', async () => {
     const token = await request1()
     for (const password of ['short1a', 'onlyletters', '12345678', 'x'.repeat(129) + '1']) {
@@ -218,6 +225,7 @@ describe('PUT /business/team/:userId/password', () => {
     expect(res.status).toBe(200)
     expect(res.body).toEqual({ ok: true })
     expect((await user('st1')).passwordHash).toBe(NEW)
+    expect((await user('st1')).mustChangePassword).toBe(true)
     expect((await loginWith('staff1', 'new-pw')).status).toBe(200)
     expect((await loginWith('staff1', 'oldpass1')).status).toBe(401)
     expect((await request(app).post('/api/v1/auth/refresh').set('Cookie', old)).body).toEqual({ error: 'SESSION_ENDED' })

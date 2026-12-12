@@ -92,7 +92,7 @@ append the path to the scope block above and retry.
 - INV-6: preserves — the scope's `src/app/**` globs reach `*ai*` file names by pattern only; no AI call is added or moved.
 
 ## Reuse Check
-- `WasteExportService` — family: http — rung: 3 — why: one service in the same shape as `MenuExportService` (a payload builder for the preview and a workbook builder for the file), built on `addStyledTableSheet` and `downloadWorkbook`; the report page owns no export code.
+- `WasteExportService` (`waste-export.service.ts`) — family: http — rung: 3 — why: one service in the same shape as `MenuExportService` (a payload builder for the preview and a workbook builder for the file), built on `addStyledTableSheet` and `downloadWorkbook`; the report page owns no export code.
 - `cookLinkParams(line)` — family: helpers — rung: 3 — why: one pure function in the existing `daily-prep-lines.util.ts`; the page's link and its spec read it.
 - `.wst-stock-line` — family: engine-classes — rung: 2 — why: one page-local line under the form on top of `.c-note`; logical properties only; no new `.c-*` class.
 
@@ -153,14 +153,14 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`. Print one lin
 
 ## Atomic Sub-tasks
 
-- [ ] 893-1: Build the waste report's export — payload for the preview and a workbook for the file, owner-only cost columns, file name by period — src/app/core/services/waste-export.service.ts, src/app/core/services/waste-export.service.spec.ts
-- [ ] 893-2: Add the export button and preview to the waste report — button with a reason when the period is empty, preview, export, print, close — src/app/pages/inventory/components/waste/waste.component.ts, src/app/pages/inventory/components/waste/waste.component.html, src/app/pages/inventory/components/waste/waste.component.scss, src/app/pages/inventory/components/waste/waste.component.spec.ts
-- [ ] 893-3: Show what is left of a product right after saving its waste — read the on-hand row, say the number or that it was never counted — src/app/pages/inventory/components/waste/waste.component.ts, src/app/pages/inventory/components/waste/waste.component.html, src/app/pages/inventory/components/waste/waste.component.spec.ts
-- [ ] 893-4: Make the cook view open at an amount and unit from the link — read `qty` and `unit`, accept only the recipe's yield unit or a conversion — src/app/pages/cook-view/cook-view.page.ts, src/app/pages/cook-view/cook-view.page.spec.ts
-- [ ] 893-5: Make the daily-prep recipe link carry the amount to make — query params from `cookLinkParams` — src/app/core/utils/daily-prep-lines.util.ts, src/app/core/utils/daily-prep-lines.util.spec.ts, src/app/pages/daily-prep/daily-prep.page.html, src/app/pages/daily-prep/daily-prep.page.ts, src/app/pages/daily-prep/daily-prep.page.spec.ts
-- [ ] 893-6: Show the unit beside par and stock on daily prep, and the par amount as the hint in the stock box — new key, placeholder, unit label, nothing saved until typed — src/app/pages/daily-prep/daily-prep.page.html, src/app/pages/daily-prep/daily-prep.page.ts, src/app/pages/daily-prep/daily-prep.page.scss, src/app/pages/daily-prep/daily-prep.page.spec.ts
-- [ ] 893-7: Add the new words to the dictionary — the keys in UI/UX Notes — public/assets/data/dictionary.json
-- [ ] 893-8: Add the card and the maps — `[ui]` spec, breadcrumbs, families, inventory — e2e/ui/893-1.spec.ts, src/app/pages/breadcrumbs.md, src/app/core/services/breadcrumbs.md, docs/brain/component-families.md, docs/brain/inventory.md
+- [x] 893-1: Build the waste report's export — payload for the preview and a workbook for the file, owner-only cost columns, file name by period — src/app/core/services/waste-export.service.ts, src/app/core/services/waste-export.service.spec.ts
+- [x] 893-2: Add the export button and preview to the waste report — button with a reason when the period is empty, preview, export, print, close — src/app/pages/inventory/components/waste/waste.component.ts, src/app/pages/inventory/components/waste/waste.component.html, src/app/pages/inventory/components/waste/waste.component.scss, src/app/pages/inventory/components/waste/waste.component.spec.ts
+- [x] 893-3: Show what is left of a product right after saving its waste — read the on-hand row, say the number or that it was never counted — src/app/pages/inventory/components/waste/waste.component.ts, src/app/pages/inventory/components/waste/waste.component.html, src/app/pages/inventory/components/waste/waste.component.spec.ts
+- [x] 893-4: Make the cook view open at an amount and unit from the link — read `qty` and `unit`, accept only the recipe's yield unit or a conversion — src/app/pages/cook-view/cook-view.page.ts, src/app/pages/cook-view/cook-view.page.spec.ts
+- [x] 893-5: Make the daily-prep recipe link carry the amount to make — query params from `cookLinkParams` — src/app/core/utils/daily-prep-lines.util.ts, src/app/core/utils/daily-prep-lines.util.spec.ts, src/app/pages/daily-prep/daily-prep.page.html, src/app/pages/daily-prep/daily-prep.page.ts, src/app/pages/daily-prep/daily-prep.page.spec.ts
+- [x] 893-6: Show the unit beside par and stock on daily prep, and the par amount as the hint in the stock box — new key, placeholder, unit label, nothing saved until typed — src/app/pages/daily-prep/daily-prep.page.html, src/app/pages/daily-prep/daily-prep.page.ts, src/app/pages/daily-prep/daily-prep.page.scss, src/app/pages/daily-prep/daily-prep.page.spec.ts
+- [x] 893-7: Add the new words to the dictionary — the keys in UI/UX Notes — public/assets/data/dictionary.json
+- [x] 893-8: Add the card and the maps — `[ui]` spec, breadcrumbs, families, inventory — e2e/ui/893-1.spec.ts, src/app/pages/breadcrumbs.md, src/app/core/services/breadcrumbs.md, docs/brain/component-families.md, docs/brain/inventory.md
 
 ## Technical Considerations
 - Dependencies: `ExportPayload` / `addStyledTableSheet` / `downloadWorkbook`, `groupEntries` and `costOfEntries` (the report's own helpers), `StockCountService.loadOnHand`, `TranslationService`, `ActivatedRoute` in the cook view (it already injects `route`).
@@ -187,3 +187,9 @@ Runs only when `scope-check.mjs --drift` reports `REALITY: drift`. Print one lin
 - decision: the export covers the period chosen on the page (today, week, month), in the same preview-and-Excel pattern as the menu; PDF/print is the preview's existing print button.
 - decision: the stock line shows only for a product waste, because the server writes a stock movement only for products; preps and dishes show nothing, and the UI/UX note says why.
 - decision: the owner's export has the cost columns and total; anyone else gets the file without money, matching what the page shows.
+- Step 0: 10e0b1a6 ok, c679f36a ok, bd35dab9 ok (plan-text commits only).
+- evidence: `pnpm exec ng test` on the 22 focused spec files -> exit 0, TOTAL 256 SUCCESS.
+- evidence: `pnpm exec vitest run` on the 10 focused server test files -> exit 0, 317 passed; `node --test` on the 2 focused script tests -> pass 15, fail 0.
+- evidence: `pnpm run build` -> exit 0; `pnpm run lint` -> exit 0 (0 errors); kit-checks -> ok (6 checks); scope-check --diff -> ok.
+- behaviour: the stock line of a counted product links to `/inventory/par` (the page, not the row: it takes no row parameter) — reverse: drop the link.
+- not run: `e2e/ui/893-1.spec.ts` (written; no running app or QA login in the builder folder).

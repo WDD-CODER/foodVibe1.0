@@ -2,22 +2,10 @@
 /**
  * Plan 626 — POST /api/v1/ai/invoices/read. The model is faked by stubbing global fetch (as in ai-receipt-photo.test.js)
  * and the file store by the in-memory fake of plan 619. This proves the plumbing and the cleaning, not the real model.
- * It is a vitest file; run under plain `node --test` (plan 891's check) it hands itself to vitest.
  */
 
-if (typeof describe === 'undefined') {
-  const { execFileSync } = require('node:child_process');
-  const path = require('node:path');
-  const server = path.join(__dirname, '..');
-  const vitest = path.join(path.dirname(require.resolve('vitest/package.json')), 'vitest.mjs');
-  require('node:test').test('ai-invoice-read.test.js passes under vitest', () => {
-    execFileSync(process.execPath, [vitest, 'run', 'test/ai-invoice-read.test.js'], { cwd: server, stdio: 'pipe' });
-  });
-  // The rest of this file only registers its suites and hooks; under plain node they register nothing.
-  for (const name of ['describe', 'beforeAll', 'beforeEach', 'afterEach', 'afterAll']) globalThis[name] = () => {};
-}
-
 const request = require('supertest');
+const express = require('express');
 
 process.env.GEMINI_API_KEY = 'test-key';
 process.env.INVOICE_READ_LIMIT_MAX = '3';
@@ -246,27 +234,29 @@ describe('permission, limiter and prompt', () => {
     expect(fetchMock).toHaveBeenCalledTimes(3);
   });
 
-  it('five reads from one user in a row all answer 200 under the default limit', async () => {
-    // The limiter reads its ceiling when the route loads, so the AI router is loaded again without the test's own value.
-    const paths = [require.resolve('../routes/ai'), require.resolve('../routes/ai/invoices')];
-    const loaded = paths.map(path => require.cache[path]);
-    const lowered = process.env.INVOICE_READ_LIMIT_MAX;
+  it('five reads from one user in a row all answer 200 under the default limit (plan 891)', async () => {
+    // The app above was built with the limit lowered to 3, so this case mounts its own copy of the route.
+    const path = require.resolve('../routes/ai/invoices');
+    const lowered = require.cache[path];
+    delete require.cache[path];
     delete process.env.INVOICE_READ_LIMIT_MAX;
-    paths.forEach(path => delete require.cache[path]);
-    const express = require('express');
     const plain = express();
     plain.use(express.json({ limit: '3mb' }));
-    plain.use(require('pino-http')({ level: 'silent' }));
-    plain.use('/read-default', require(paths[0]));
-    process.env.INVOICE_READ_LIMIT_MAX = lowered;
-    paths.forEach((path, i) => { require.cache[path] = loaded[i]; });
+    plain.use((req, _res, next) => {
+      req.log = { info() {}, warn() {}, error() {}, debug() {}, child() { return this; } };
+      next();
+    });
+    // The AI router adds this to every call it serves.
+    plain.use(require('../services/ai-allowance').trackAiAllowance);
+    plain.use('/default-limit', require('../routes/ai/invoices'));
+    process.env.INVOICE_READ_LIMIT_MAX = '3';
+    require.cache[path] = lowered;
 
     const token = ownerToken();
     for (let i = 0; i < 5; i += 1) {
       fetchMock.mockResolvedValueOnce(reply({}));
-      const res = await request(plain).post('/read-default/invoices/read')
-        .set('Authorization', `Bearer ${token}`).send(file());
-      expect([res.status, res.body.error]).toEqual([200, undefined]);
+      const res = await request(plain).post('/default-limit/read').set('Authorization', `Bearer ${token}`).send(file());
+      expect(res.status).toBe(200);
     }
   });
 

@@ -77,6 +77,7 @@ async function consumeResetToken(token, plain) {
     {
       $set: {
         passwordHash,
+        mustChangePassword: false,
         resetTokenHash: null,
         resetTokenExpiresAt: null,
         resetRequestedAt: null,

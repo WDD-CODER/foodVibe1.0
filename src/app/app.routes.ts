@@ -1,4 +1,3 @@
-import { inject } from '@angular/core'
 import { Route, Routes } from '@angular/router'
 import { welcomeGuard } from './core/guards/welcome.guard'
 import { homeRedirect } from './pages/welcome/home-redirect'
@@ -25,7 +24,6 @@ import { clientsEnsureLoadedResolver } from './core/resolvers/clients-ensure-loa
 import { moduleGuard } from './core/guards/module.guard'
 import { diagnosisGuard } from './pages/diagnosis/diagnosis.guard'
 import { monthlyPlanGuard } from './pages/monthly-plan/monthly-plan.guard'
-import { KnowledgeItemDataService } from './core/services/knowledge-item-data.service'
 import { menuDesignsEnsureLoadedResolver } from '@services/menu-design-data.service'
 
 export const routes: Routes = [
@@ -38,29 +36,31 @@ export const routes: Routes = [
     path: 'venues',
     canActivate: [authGuard, moduleGuard(['events'])],
     loadComponent: () => import('./pages/venues/venues.page').then(m => m.VenuesPage),
-    resolve: { venuesLoaded: venuesEnsureLoadedResolver },
     children: [
       { path: '', redirectTo: 'list', pathMatch: 'full' },
       {
+        // Plan 896: the list loads its own venues (it shows its own loader); the form routes below still block.
         path: 'list',
         loadComponent: () => import('./pages/venues/components/venue-list/venue-list.component').then(m => m.VenueListComponent),
+        data: { ownLoader: true },
       },
       {
         path: 'add',
         loadComponent: () => import('./pages/venues/components/venue-form/venue-form.component').then(m => m.VenueFormComponent),
-        resolve: { equipmentLoaded: equipmentEnsureLoadedResolver },
+        resolve: { venuesLoaded: venuesEnsureLoadedResolver, equipmentLoaded: equipmentEnsureLoadedResolver },
         canActivate: [authGuard],
         canDeactivate: [pendingChangesGuard],
       },
       {
         path: 'view/:id',
         loadComponent: () => import('./pages/venues/components/venue-detail/venue-detail.component').then(m => m.VenueDetailComponent),
-        resolve: { venue: venueResolver },
+        resolve: { venuesLoaded: venuesEnsureLoadedResolver, venue: venueResolver },
       },
       {
         path: 'edit/:id',
         loadComponent: () => import('./pages/venues/components/venue-form/venue-form.component').then(m => m.VenueFormComponent),
         resolve: {
+          venuesLoaded: venuesEnsureLoadedResolver,
           venue: venueResolver,
           equipmentLoaded: equipmentEnsureLoadedResolver,
         },
@@ -126,7 +126,8 @@ export const routes: Routes = [
       {
         path: 'equipment',
         loadComponent: () => import('./pages/equipment/components/equipment-list/equipment-list.component').then(m => m.EquipmentListComponent),
-        resolve: { equipmentLoaded: equipmentEnsureLoadedResolver },
+        // Plan 896: the list loads its own equipment and shows its own loader.
+        data: { ownLoader: true },
         // Plan 498: an open row panel with edited values asks before the user leaves.
         canDeactivate: [pendingChangesGuard],
       },
@@ -134,7 +135,8 @@ export const routes: Routes = [
         path: 'quality',
         loadComponent: () => import('./pages/inventory/components/data-quality/data-quality.component').then(m => m.DataQualityComponent),
         canActivate: [authGuard],
-        resolve: { kitchenDataLoaded: kitchenDataEnsureLoadedResolver },
+        // Plan 896: the page loads the catalog itself and shows its own loader.
+        data: { ownLoader: true },
       },
       {
         path: 'count',
@@ -152,14 +154,14 @@ export const routes: Routes = [
         path: 'reorder',
         loadComponent: () => import('./pages/inventory/components/reorder/reorder.component').then(m => m.ReorderComponent),
         canActivate: [authGuard],
-        resolve: { kitchenDataLoaded: kitchenDataEnsureLoadedResolver },
+        data: { ownLoader: true },
       },
       {
         // Plan 862: waste logging.
         path: 'waste',
         loadComponent: () => import('./pages/inventory/components/waste/waste.component').then(m => m.WasteComponent),
         canActivate: [authGuard],
-        resolve: { kitchenDataLoaded: kitchenDataEnsureLoadedResolver },
+        data: { ownLoader: true },
       },
       {
         // Plan 867: theoretical vs actual stock between two counts (read only).
@@ -226,13 +228,14 @@ export const routes: Routes = [
     path: 'recipe-book',
     canActivate: [authGuard],
     loadComponent: () => import('@pages/recipe-book/recipe-book.page').then(m => m.RecipeBookPage),
-    resolve: { kitchenDataLoaded: kitchenDataEnsureLoadedResolver },
+    // Plan 896: the list loads the catalog itself and shows its own loader.
+    data: { ownLoader: true },
   },
   {
     path: 'clients',
     loadComponent: () => import('./pages/clients/components/client-list/client-list.component').then(m => m.ClientListComponent),
     canActivate: [authGuard, moduleGuard(['events', 'frontdesk'])],
-    resolve: { clientsLoaded: clientsEnsureLoadedResolver },
+    data: { ownLoader: true },
   },
   {
     path: 'clients/:id',
@@ -284,7 +287,7 @@ export const routes: Routes = [
     path: 'frontdesk/knowledge',
     loadComponent: () => import('./pages/frontdesk/knowledge/knowledge.page').then(m => m.KnowledgePage),
     canActivate: [authGuard, moduleGuard(['frontdesk'])],
-    resolve: { knowledgeLoaded: () => inject(KnowledgeItemDataService).ensureLoaded().then(() => true) },
+    data: { ownLoader: true },
   },
   {
     path: 'frontdesk/assistant',
@@ -305,12 +308,9 @@ export const routes: Routes = [
     path: 'menu-library',
     canActivate: [authGuard, moduleGuard(['events'])],
     loadComponent: () => import('@pages/menu-library/menu-library.page').then(m => m.MenuLibraryPage),
-    resolve: {
-      menuEventsLoaded: menuEventsEnsureLoadedResolver,
-      // ai-menu-modal (opened from this page) reads recipes_()/dishes_() — plan 304 M2.
-      kitchenDataLoaded: kitchenDataEnsureLoadedResolver,
-      clientsLoaded: clientsEnsureLoadedResolver,
-    },
+    // Plan 896: the list loads its events, clients and catalog itself (the ai-menu-modal reads recipes_()/dishes_(),
+    // plan 304 M2) and shows its own loader.
+    data: { ownLoader: true },
   },
   // Plan 850: events bought and prepped together (module events, any member).
   ...['production-units', 'production-units/:id'].map((path): Route => ({
@@ -327,21 +327,21 @@ export const routes: Routes = [
     path: 'events-calendar',
     canActivate: [authGuard, moduleGuard(['events'])],
     loadComponent: () => import('@pages/events-calendar/events-calendar.page').then(m => m.EventsCalendarPage),
-    resolve: { menuEventsLoaded: menuEventsEnsureLoadedResolver },
+    data: { ownLoader: true },
   },
   // Plan 859: the daily prep sheet by station from the par levels (module dish_analysis, any member).
   {
     path: 'daily-prep',
     loadComponent: () => import('@pages/daily-prep/daily-prep.page').then(m => m.DailyPrepPage),
     canActivate: [authGuard, moduleGuard(['dish_analysis'])],
-    resolve: { kitchenDataLoaded: kitchenDataEnsureLoadedResolver },
+    data: { ownLoader: true },
   },
   // Plan 851: one day's steps of all live events (module events, any member).
   {
     path: 'day-schedule',
     canActivate: [authGuard, moduleGuard(['events'])],
     loadComponent: () => import('@pages/day-schedule/day-schedule.page').then(m => m.DaySchedulePage),
-    resolve: { menuEventsLoaded: menuEventsEnsureLoadedResolver },
+    data: { ownLoader: true },
   },
   // Plan 848: the live prep sheets of the day across events (module events, any member).
   {
@@ -383,7 +383,7 @@ export const routes: Routes = [
     path: 'menu-design',
     loadComponent: () => import('./pages/menu-design/menu-design-list.page').then(m => m.MenuDesignListPage),
     canActivate: [authGuard, moduleGuard(['menu_design'])],
-    resolve: { designsLoaded: menuDesignsEnsureLoadedResolver },
+    data: { ownLoader: true },
   },
   {
     path: 'menu-design/new',
@@ -471,7 +471,7 @@ export const routes: Routes = [
     canActivate: [authGuard, moduleGuard(['dish_analysis'])],
     canDeactivate: [pendingChangesGuard],
     runGuardsAndResolvers: 'paramsOrQueryParamsChange',
-    resolve: { kitchenLoaded: kitchenDataEnsureLoadedResolver },
+    data: { ownLoader: true },
   },
   // Plan 864: import a month's dish sales from a POS file (module dish_analysis; the server is the real gate).
   {
@@ -479,14 +479,15 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/restaurant-menu/dish-sales/import/sales-import.component').then(m => m.SalesImportComponent),
     canActivate: [authGuard, moduleGuard(['dish_analysis'])],
     canDeactivate: [pendingChangesGuard],
-    resolve: { kitchenLoaded: kitchenDataEnsureLoadedResolver },
+    data: { ownLoader: true },
   },
   // Plan 725: the restaurant's standing menu (module dish_analysis; the server is the real gate).
   {
     path: 'restaurant-menu',
     loadComponent: () => import('./pages/restaurant-menu/restaurant-menu.page').then(m => m.RestaurantMenuPage),
     canActivate: [authGuard, moduleGuard(['dish_analysis'])],
-    resolve: { kitchenLoaded: kitchenDataEnsureLoadedResolver },
+    // Plan 896: the page loads its menu and the catalog itself and shows its own loader.
+    data: { ownLoader: true },
   },
   { path: 'report', loadComponent: () => import('./pages/report/report.page').then(m => m.ReportPage), canActivate: [authGuard] },
   // Plan 634: the consultant's diagnosis (home module consultant_diag; the server is the real gate).

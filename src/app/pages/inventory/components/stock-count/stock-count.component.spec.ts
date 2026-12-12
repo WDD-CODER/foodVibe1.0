@@ -8,6 +8,7 @@ import { StockAreaService } from './stock-area.service'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
 import type { Product } from '@models/product.model'
 import { By } from '@angular/platform-browser'
+import { ConfirmModalService } from '@services/confirm-modal.service'
 import { GeminiService } from '@services/gemini.service'
 import { StockAiDraftComponent } from './stock-ai-draft/stock-ai-draft.component'
 import type { StockExtractResponse } from '@schemas/ai-stock-extract.schema'
@@ -21,6 +22,7 @@ import { OfflineSyncService } from '@services/offline-sync.service'
 import { StockCountService } from '../../services/stock-count.service'
 import { StockCountComponent } from './stock-count.component'
 import { PastCountsService } from './past-counts.service'
+import { StockAreaEditorComponent } from './stock-area-editor/stock-area-editor.component'
 import { CounterComponent } from 'src/app/shared/counter/counter.component'
 import { ReturnToService } from '@services/return-to.service'
 import { TOOLTIP_TAP_QUERY } from 'src/app/shared/tooltip/tooltip.directive'
@@ -906,7 +908,6 @@ describe('StockCountComponent', () => {
       expect(c.mobileGridTemplate_()).toBe('minmax(0, 1.5fr) auto minmax(6rem, 1fr) auto')
       c.narrowPhone_.set(true)
       expect(c.mobileGridTemplate_()).toBe('auto minmax(6rem, 1fr) auto')
-      expect(el().querySelector('.c-grid-header-cell.stock-count__head-name')).not.toBeNull()
     })
   })
 
@@ -1484,6 +1485,91 @@ describe('StockCountComponent', () => {
       await setup([product('a', 'אורז')], { _id: 'c9', updatedAt: 99, countedAt: Date.now(), lines: [] })
       expect(offline().has('stock-draft', 'draft')).toBeFalse()
       expect(el().querySelector('[data-testid="stk-unsent"]')).toBeNull()
+    })
+  })
+
+  describe('plan 892 — the area editor on the count page', () => {
+    const fridge = { _id: 'f', name: 'מקרר', productIds: ['b', 'a'], createdAt: 1 } as unknown as StockArea
+    const editor = () => el().querySelector('[data-testid="stk-area-editor"]')
+    const names = () => rows().map((r) => r.querySelector('.stock-count__name')!.textContent!.trim())
+    const editorComp = () =>
+      fixture.debugElement.query(By.directive(StockAreaEditorComponent)).componentInstance as StockAreaEditorComponent
+    const chooseFridge = async (): Promise<void> => {
+      btn('stk-area-chip').click()
+      await settle()
+    }
+
+    it('offers the edit button to the owner on a chosen area only, and opens the editor under the chips', async () => {
+      role = 'owner'
+      areas = [fridge]
+      await setup()
+      expect(btn('stk-area-edit')).toBeNull()
+      await chooseFridge()
+      expect(editor()).toBeNull()
+      btn('stk-area-edit').click()
+      await settle()
+      expect(editor()).not.toBeNull()
+    })
+
+    it('never shows the edit button to staff', async () => {
+      role = 'staff'
+      areas = [fridge]
+      await setup()
+      await chooseFridge()
+      expect(btn('stk-area-edit')).toBeNull()
+    })
+
+    it('changes the rows at once when the editor saves a new order and members', async () => {
+      role = 'owner'
+      areas = [fridge]
+      await setup()
+      const service = TestBed.inject(StockAreaService) as unknown as {
+        areasSorted_: ReturnType<typeof signal<StockArea[]>>
+        saveArea: (draft: { productIds: string[] }) => Promise<StockArea>
+      }
+      await chooseFridge()
+      expect(names()).toEqual(['קמח', 'אורז'])
+      btn('stk-area-edit').click()
+      await settle()
+      service.saveArea = (draft) => {
+        service.areasSorted_.set([{ ...fridge, productIds: draft.productIds }])
+        return Promise.resolve(service.areasSorted_()[0])
+      }
+      ;(editorComp() as unknown as { ids_: { set(v: string[]): void } }).ids_.set(['a'])
+      await editorComp().save()
+      await settle()
+      expect(names()).toEqual(['אורז'])
+      expect(editor()).toBeNull()
+    })
+
+    for (const leave of [false, true]) {
+      it(`finishing the count asks about unsaved editor changes first (leave: ${leave})`, async () => {
+        role = 'owner'
+        areas = [fridge]
+        await setup()
+        const open = spyOn(TestBed.inject(ConfirmModalService), 'open').and.resolveTo(leave)
+        await chooseFridge()
+        comp().setAmount(product('a', 'אורז'), 3)
+        btn('stk-area-edit').click()
+        await settle()
+        ;(editorComp() as unknown as { ids_: { set(v: string[]): void } }).ids_.set(['a', 'b'])
+        await settle()
+        btn('stk-finalize').click()
+        await settle()
+        expect(open).toHaveBeenCalledTimes(1)
+        expect(service.finalize).toHaveBeenCalledTimes(leave ? 1 : 0)
+        expect(editor() === null).toBe(leave)
+      })
+    }
+
+    it('draws no column headings on a phone, and keeps the date with the tabs', async () => {
+      await setup()
+      expect(el().querySelectorAll('.c-grid-header-cell').length).toBeGreaterThan(0)
+      ;(fixture.componentInstance as unknown as { phone_: { set(v: boolean): void } }).phone_.set(true)
+      await settle()
+      expect(el().querySelectorAll('.c-grid-header-cell').length).toBe(0)
+      expect(el().querySelector('.stock-count__tabs [data-testid="stk-date"]')).not.toBeNull()
+      expect(el().querySelector('app-page-header [data-testid="stk-date"]')?.closest('.stock-count__tabs')).toBeFalsy()
     })
   })
 })

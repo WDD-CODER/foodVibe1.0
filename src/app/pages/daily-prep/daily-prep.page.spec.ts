@@ -57,6 +57,18 @@ function makeSheet(): DailyPrepSheet {
   }
 }
 
+import { ProductDataService } from '@services/product-data.service'
+import { RecipeDataService } from '@services/recipe-data.service'
+import { DishDataService } from '@services/dish-data.service'
+
+/** Plan 896: the pages load the catalog themselves; here it has arrived. */
+const catalog = {
+  ensureLoaded: () => Promise.resolve(),
+  retryLoad: () => Promise.resolve(),
+  loadFailed_: signal(false),
+  loadState_: signal('ready')
+}
+
 describe('DailyPrepPage', () => {
   let harness: RouterTestingHarness
   let sheet: ReturnType<typeof signal<DailyPrepSheet | null>>
@@ -121,6 +133,9 @@ describe('DailyPrepPage', () => {
       providers: [
         provideRouter([{ path: 'daily-prep', component: DailyPrepPage }]),
         { provide: DailyPrepService, useValue: service },
+        { provide: ProductDataService, useValue: catalog },
+        { provide: RecipeDataService, useValue: catalog },
+        { provide: DishDataService, useValue: catalog },
         { provide: KitchenStateService, useValue: { recipes_: signal([{ _id: 'r1' }, { _id: 'r2' }]) } },
         { provide: PermissionService, useValue: { can: () => canDelete } },
         { provide: ConfirmModalService, useValue: confirm },
@@ -128,6 +143,18 @@ describe('DailyPrepPage', () => {
         { provide: UserMsgService, useValue: userMsg }
       ]
     })
+  })
+
+  it('shows its own loader, and no empty state, while the catalog has not arrived (plan 896)', async () => {
+    catalog.loadState_.set('loading')
+    try {
+      await open()
+      const root = harness.fixture.nativeElement as HTMLElement
+      expect(root.querySelector('app-loader')).not.toBeNull()
+      expect(root.querySelector('app-empty-state')).toBeNull()
+    } finally {
+      catalog.loadState_.set('ready')
+    }
   })
 
   it('day chips: reads today by default, «מחר» puts the date in the address and reads it', async () => {
@@ -148,8 +175,8 @@ describe('DailyPrepPage', () => {
     expect(all('[data-testid="dp-make"]')[0].textContent).toContain('daily_prep_make')
     expect(all('[data-testid="dp-par"]').length).toBe(3)
     expect(one('[data-testid="dp-progress"]')?.textContent).toContain('daily_prep_progress')
-    expect(one('a[href="/cook/r1"]')).toBeTruthy()
-    expect(one('a[href="/cook/r3"]')).toBeNull()
+    expect(one('a[href^="/cook/r1"]')).toBeTruthy()
+    expect(one('a[href^="/cook/r3"]')).toBeNull()
     expect(all('[data-testid="dp-line"]')[2].classList).toContain('dp-line--idle')
   })
 
@@ -265,6 +292,28 @@ describe('DailyPrepPage', () => {
     loading.set(true)
     harness.detectChanges()
     expect(one('app-loader')).toBeTruthy()
+  })
+
+  // Plan 893 - the recipe opens at the amount to make; par and stock show their unit.
+  it('the recipe link carries the amount to make and its unit', async () => {
+    await open()
+    expect(one('a[href^="/cook/r1"]')?.getAttribute('href')).toBe('/cook/r1?qty=6&unit=kg')
+  })
+
+  it('par shows its unit; the shelf box hints the par, is empty and has the unit beside it', async () => {
+    const translate = TestBed.inject(TranslationService).translate as jasmine.Spy
+    translate.and.callFake((k: string) => (k === 'daily_prep_par_unit' ? 'par {qty} {unit}' : k))
+    await open()
+    expect(all('[data-testid="dp-par"]')[0].textContent?.trim()).toBe('par 5 kg')
+    const field = all('[data-testid="dp-on-hand"]')[0] as HTMLInputElement
+    expect(field.placeholder).toBe('5')
+    expect(field.value).toBe('')
+    expect(all('[data-testid="dp-on-hand-unit"]')[0].textContent?.trim()).toBe('kg')
+    field.dispatchEvent(new Event('blur'))
+    const saved = all('[data-testid="dp-on-hand"]')[2] as HTMLInputElement
+    saved.dispatchEvent(new Event('blur'))
+    await settle()
+    expect(service.setOnHand).not.toHaveBeenCalled()
   })
 
   it('delete asks first; cancel removes nothing; the button is hidden without the right', async () => {

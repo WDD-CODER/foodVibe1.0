@@ -11,13 +11,16 @@ import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.direct
 import { NumberBoxDirective } from 'src/app/core/directives/number-box.directive'
 import { DailyPrepService } from '@services/daily-prep.service'
 import { KitchenStateService } from '@services/kitchen-state.service'
+import { ProductDataService } from '@services/product-data.service'
+import { RecipeDataService } from '@services/recipe-data.service'
+import { DishDataService } from '@services/dish-data.service'
 import { PermissionService } from '@services/permission.service'
 import { ConfirmModalService } from '@services/confirm-modal.service'
 import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
 import { unitLabel } from 'src/app/core/utils/supplier-orders.util'
 import { isoToDmy } from 'src/app/core/utils/date-input.util'
-import { dayOf, stationOrder, type PrepDayChoice } from 'src/app/core/utils/daily-prep-lines.util'
+import { cookLinkParams, dayOf, stationOrder, type PrepDayChoice } from 'src/app/core/utils/daily-prep-lines.util'
 import { israelDayOf, shiftPrepDay, type DailyPrepLine } from '@schemas/entities'
 
 interface StationChip {
@@ -52,6 +55,9 @@ export class DailyPrepPage {
   // 1. INJECTED
   private readonly dailyPrep_ = inject(DailyPrepService)
   private readonly kitchen_ = inject(KitchenStateService)
+  private readonly productData_ = inject(ProductDataService)
+  private readonly recipeData_ = inject(RecipeDataService)
+  private readonly dishData_ = inject(DishDataService)
   private readonly permission_ = inject(PermissionService)
   private readonly confirm_ = inject(ConfirmModalService)
   private readonly translation_ = inject(TranslationService)
@@ -69,8 +75,18 @@ export class DailyPrepPage {
   /** A create or refresh is on its way (a second press does nothing). */
   protected readonly saving_ = signal(false)
   protected readonly sheet_ = this.dailyPrep_.sheet_
-  protected readonly loading_ = this.dailyPrep_.loading_
-  protected readonly loadFailed_ = this.dailyPrep_.loadFailed_
+  /** Plan 896: the page loads the catalog itself (its route no longer blocks); the sheet shows when it has arrived too. */
+  private readonly catalogStates_ = computed(() => [
+    this.productData_.loadState_(),
+    this.recipeData_.loadState_(),
+    this.dishData_.loadState_()
+  ])
+  protected readonly loading_ = computed(
+    () => this.dailyPrep_.loading_() || this.catalogStates_().some((s) => s === 'idle' || s === 'loading')
+  )
+  protected readonly loadFailed_ = computed(
+    () => this.dailyPrep_.loadFailed_() || this.catalogStates_().includes('failed')
+  )
   private readonly query_ = toSignal(this.route_.queryParamMap, { initialValue: this.route_.snapshot.queryParamMap })
   private readonly t_ = (key: string): string => this.translation_.translate(key)
 
@@ -127,6 +143,7 @@ export class DailyPrepPage {
   private readonly recipeIds_ = computed(() => new Set(this.kitchen_.recipes_().map((r) => r._id)))
 
   constructor() {
+    void Promise.all([this.productData_.ensureLoaded(), this.recipeData_.ensureLoaded(), this.dishData_.ensureLoaded()])
     effect(() => {
       const date = this.date_()
       untracked(() => void this.dailyPrep_.load(date))
@@ -157,6 +174,7 @@ export class DailyPrepPage {
   }
 
   protected retry(): void {
+    for (const s of [this.productData_, this.recipeData_, this.dishData_]) if (s.loadFailed_()) void s.retryLoad()
     void this.dailyPrep_.load(this.date_())
   }
 
@@ -230,8 +248,14 @@ export class DailyPrepPage {
   }
 
   protected parText(line: DailyPrepLine): string {
-    return this.t_('daily_prep_par').replace('{qty}', String(line.par))
+    return this.t_('daily_prep_par_unit').replace('{qty}', String(line.par)).replace('{unit}', this.unitText(line))
   }
+
+  protected unitText(line: DailyPrepLine): string {
+    return unitLabel(line.unit, this.t_)
+  }
+
+  protected readonly linkParams = cookLinkParams
 
   protected changedText(line: DailyPrepLine): string {
     return this.t_('daily_prep_changed_from').replace('{qty}', String(line.changedFrom ?? 0))

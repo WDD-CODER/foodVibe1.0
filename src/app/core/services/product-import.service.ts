@@ -14,8 +14,13 @@ export interface ImportRow {
   purchaseQty: number | null
   category: string | null
   needsReview: boolean
+  /** Plan 890: why the row needs review; absent when it does not. */
+  reviewReason?: ReviewReason
   duplicate: boolean
 }
+
+export type ReviewReason =
+  'unit_unknown' | 'ai_unsure' | 'purchase_qty_missing' | 'price_mismatch' | 'total_without_qty' | 'no_price'
 
 /** What the browser sends to save a row. */
 export interface ApplyRow {

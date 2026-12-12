@@ -48,6 +48,7 @@ Classes: `intended` (placeholder / PACK marker / split), `drift-fixed` (+ which 
 | core/docs/agent/ship-recovery.md | intended | plan-number reference dropped | — |
 | core/docs/agent/ship-regular.md | drift-fixed (FoodVibe right) | `merge` in the `/ship` request; ADR/gotcha links are intended | c708599 |
 | core/docs/agent/standards-git.md | drift-fixed (FoodVibe right) | `merge` in the `/ship` request; rest placeholders | c708599 |
+| core/scripts/orch-state.mjs, core/scripts/run-plans.mjs, core/scripts/lib/run-order.mjs, core/scripts/lib/plan-merge.mjs | override (TEMPORARY) | 2026-12-06 runner bandage (Dandan): more append-only registries, no skip behind a parked plan that only shares files, comma fix after a registry union merge; remove the four overrides when the kit fix lands | — |
 | core/docs/agent/standards-security.md | override | kit generalized + PACK markers; FoodVibe keeps its concrete rules (authGuard, auth-crypto, sessionStorage) | — |
 | core/docs/agent/workflow-map.md | override | split file: FoodVibe's map lists its own plans/history | — |
 | core/README_WORKFLOW.md | intended | ADR link dropped | — |

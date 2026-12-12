@@ -1,4 +1,4 @@
-import type { ApplyInvoice, InvoiceReadResult } from '@services/product-import.service'
+import type { ApplyInvoice, InvoiceReadResult, ReviewReason } from '@services/product-import.service'
 import { netCostOfVat } from '@schemas/dish-analysis/net-price'
 import type { DealerType } from '@schemas/entities'
 import { formatPct1 } from 'src/app/core/engine/rounding'
@@ -21,6 +21,7 @@ export interface PreviewRow {
   purchaseQty: number | null
   category: string
   needsReview: boolean
+  reviewReason?: ReviewReason
   duplicate: boolean
   /** The product the AI step linked this row to; dropped as soon as the name is edited. */
   matchedId: string | null
@@ -30,19 +31,18 @@ export interface PreviewRow {
   unitAmount: number | null
 }
 
+/** Plan 890: the dictionary key that explains a row's «לבדיקה» flag; null when the row is not flagged. */
+export function importFlagReason(row: Pick<PreviewRow, 'needsReview' | 'reviewReason'>): string | null {
+  if (!row.needsReview) return null
+  return `import_review_${row.reviewReason ?? 'ai_unsure'}`
+}
+
 export interface ImportSummary {
   created: number
   updated: number
   skipped: number
   /** Plan 881: the rows whose price was saved without a supplier. */
   noSupplier?: string[]
-}
-
-/** Plan 891: one file of a batch with the answer of its own read, handed to the review that owns it. */
-export interface ReadInvoiceFile {
-  id: number
-  file: File
-  result: InvoiceReadResult
 }
 
 /** What a file read told us about the invoice (plan 628); the import screen holds null after a pasted list. */

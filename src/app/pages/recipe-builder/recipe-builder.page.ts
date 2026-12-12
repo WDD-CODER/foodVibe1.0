@@ -384,6 +384,7 @@ export class RecipeBuilderPage implements OnInit, OnDestroy {
   private resetToNewForm_(): void {
     this.sourceFileId_ = null
     this.aiFlow_.holdPhoto(null)
+    this.aiFlow_.holdSourceFileId(null)
     this.recipeImageUrl_.set(null)
     this.recipeRating_.set(0)
     this.recipeId_.set(null)
@@ -643,6 +644,7 @@ export class RecipeBuilderPage implements OnInit, OnDestroy {
     this.returnTo_.keepDraft(key + ':yield-manual', this.recipeHeaderRef_()?.yield.isManualOverride_() ?? false)
     // Plan 885: the photo of an unsaved AI draft waits for the save, so it travels with the kept work.
     this.returnTo_.keepDraft(key + ':photo', this.aiFlow_.pendingPhoto())
+    this.returnTo_.keepDraft(key + ':source', this.aiFlow_.pendingSourceFileId())
     void this.returnTo_.leaveFor(['/inventory/edit', id], { draft: { key, value: this.buildRecipeFromForm() } })
   }
 
@@ -661,6 +663,7 @@ export class RecipeBuilderPage implements OnInit, OnDestroy {
     const photo = this.returnTo_.takeDraft<File>(key + ':photo')
     if (!kept) return
     this.aiFlow_.holdPhoto(photo)
+    this.aiFlow_.holdSourceFileId(this.returnTo_.takeDraft<string>(key + ':source'))
     this.recipeHeaderRef_()?.yield.isManualOverride_.set(isYieldManual)
     // These describe the stored record; the kept form copy must not replace them.
     const initialRecipeType = this.initialRecipeType_
@@ -776,7 +779,7 @@ export class RecipeBuilderPage implements OnInit, OnDestroy {
     if (scope === 'cancel') return false
 
     this.saving.setSaving(true)
-    if (this.aiFlow_.pendingPhoto()) await this.keepSourcePhoto_()
+    if (this.aiFlow_.pendingPhoto() || this.aiFlow_.pendingSourceFileId()) await this.keepSourcePhoto_()
     const recipe = this.buildRecipeFromForm()
     recipe.autoLabels = this.recipeFormService_.computeAutoLabels(recipe)
 
@@ -1033,7 +1036,7 @@ export class RecipeBuilderPage implements OnInit, OnDestroy {
 
     const navigateOnSuccess = options?.navigateOnSuccess !== false
     this.saving.setSaving(true)
-    if (this.aiFlow_.pendingPhoto()) await this.keepSourcePhoto_()
+    if (this.aiFlow_.pendingPhoto() || this.aiFlow_.pendingSourceFileId()) await this.keepSourcePhoto_()
     const recipe = this.buildRecipeFromForm()
     recipe.autoLabels = this.recipeFormService_.computeAutoLabels(recipe)
 
@@ -1200,7 +1203,8 @@ export class RecipeBuilderPage implements OnInit, OnDestroy {
     }
     ingredients.forEach(
       (ing: { referenceId?: string; amount_net?: number | string; nameHebrew?: string }, i: number) => {
-        if (!ing?.referenceId) return
+        // An unlinked line only blocks the save with a negative quantity.
+        if (!ing?.referenceId && !(ing?.nameHebrew && Number(ing.amount_net) < 0)) return
         const amt = ing.amount_net
         const numAmt = typeof amt === 'number' ? amt : Number(amt)
         const label = ing.nameHebrew || this.translation_.translate('ingredient_n').replace('{n}', String(i + 1))
@@ -1212,26 +1216,40 @@ export class RecipeBuilderPage implements OnInit, OnDestroy {
       }
     )
 
-    const portions = this.recipeForm_.get('serving_portions')?.value
-    if (isDish && (portions == null || Number(portions) < 1)) {
+    if (this.recipeForm_.get('serving_portions')?.invalid) {
       errors.push(this.translation_.translate('servings_invalid_error'))
+    }
+    // Plan 890: a preparation's yield of 0 is refused by the header, not by the form, so it is named here.
+    if (!isDish && !(Number(this.yieldConversionsArray.at(0)?.get('amount')?.value) > 0)) {
+      errors.push(this.translation_.translate('recipe_yield_missing'))
     }
 
     const workflowRows = raw?.workflow_items || []
     if (isDish) {
       workflowRows.forEach(
-        (row: { preparationName?: string; quantity?: number | string; unit?: string }, _i: number) => {
-          if (!row?.preparationName?.trim()) return
+        (row: { preparationName?: string; quantity?: number | string; unit?: string }, i: number) => {
+          const rowName = row?.preparationName?.trim()
+          if (!rowName && !this.workflowArray.at(i)?.invalid) return
+          const label = rowName || String(i + 1)
           const qty = typeof row.quantity === 'number' ? row.quantity : Number(row.quantity)
           if (row.quantity == null || row.quantity === '' || isNaN(qty) || qty < 0) {
-            errors.push(this.translation_.translate('prep_qty_missing').replace('{name}', row.preparationName))
+            errors.push(this.translation_.translate('prep_qty_missing').replace('{name}', label))
           }
           if (!row?.unit?.trim()) {
-            errors.push(this.translation_.translate('prep_unit_missing').replace('{name}', row.preparationName))
+            errors.push(this.translation_.translate('prep_unit_missing').replace('{name}', label))
           }
         }
       )
     }
+
+    this.logisticsBaselineArray.controls.forEach((row, i) => {
+      if (row.get('equipmentId')?.invalid) {
+        errors.push(this.translation_.translate('recipe_equipment_missing').replace('{n}', String(i + 1)))
+      } else if (row.get('quantity')?.invalid) {
+        const equipment = this.logisticsPicker.getEquipmentNameById(row.get('equipmentId')?.value)
+        errors.push(this.translation_.translate('qty_missing_for').replace('{name}', equipment))
+      }
+    })
 
     if (errors.length === 0) return this.translation_.translate('fill_required_fields')
     if (errors.length === 1) return errors[0]

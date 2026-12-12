@@ -20,6 +20,11 @@ import { BusinessService } from '@services/business.service'
 import { TranslationService } from '@services/translation.service'
 import { ConfirmModalService } from '@services/confirm-modal.service'
 import { UserMsgService } from '@services/user-msg.service'
+import { KitchenStateService } from '@services/kitchen-state.service'
+import { ProductDataService } from '@services/product-data.service'
+import { RecipeDataService } from '@services/recipe-data.service'
+import { DishDataService } from '@services/dish-data.service'
+import { ReturnToService } from '@services/return-to.service'
 import { dishComponentsOf, type MenuDish } from '@models/menu-dish.model'
 import { normalizeHebrew } from 'src/app/core/utils/recipe-match.util'
 import { formatMoney, formatPct1, roundMoney } from 'src/app/core/engine/rounding'
@@ -90,6 +95,11 @@ export class RestaurantMenuPage {
   private readonly business = this.businessService.business_
   private readonly notifications = inject(NotificationsService)
   private readonly taxonomy = inject(TaxonomyStore)
+  private readonly kitchen = inject(KitchenStateService)
+  private readonly productData_ = inject(ProductDataService)
+  private readonly recipeData_ = inject(RecipeDataService)
+  private readonly dishData_ = inject(DishDataService)
+  private readonly returnTo = inject(ReturnToService)
 
   /** Plan 884: custom units and the business's VAT are read, so a cost is safe to compare and to store. */
   private readonly costsReady_ = computed(() => this.taxonomy.isLoaded_() && this.businessService.loaded_())
@@ -108,7 +118,13 @@ export class RestaurantMenuPage {
   })
   protected readonly showRemoved_ = signal(false)
   protected readonly isLoading_ = signal(true)
-  protected readonly loadFailed_ = this.data.loadFailed_
+  protected readonly loadFailed_ = computed(
+    () =>
+      this.data.loadFailed_() ||
+      this.productData_.loadFailed_() ||
+      this.recipeData_.loadFailed_() ||
+      this.dishData_.loadFailed_()
+  )
   protected readonly isFormOpen_ = signal(false)
   protected readonly editing_ = signal<MenuDish | null>(null)
 
@@ -202,7 +218,7 @@ export class RestaurantMenuPage {
 
   /** Plan 884: stores the first cost of a dish that has none, and alerts once for each changed cost. */
   private watchCosts_(): void {
-    if (this.isStaff_() || this.isLoading_() || !this.costsReady_()) return
+    if (this.isStaff_() || this.isLoading_() || this.loadFailed_() || !this.costsReady_()) return
     const baseline: MenuDish[] = []
     const alerts: MenuCostAlert[] = []
     for (const dish of this.dishes_()) {
@@ -263,7 +279,10 @@ export class RestaurantMenuPage {
 
   protected async load(): Promise<void> {
     this.isLoading_.set(true)
-    await this.data.load()
+    // Plan 896: the page loads the catalog itself (its route no longer blocks); the cost watch waits for it, so no
+    // dish is costed (or its cost stored) from a catalog that has not arrived.
+    const catalog = [this.productData_, this.recipeData_, this.dishData_]
+    await Promise.all([this.data.load(), ...catalog.map((s) => (s.loadFailed_() ? s.retryLoad() : s.ensureLoaded()))])
     this.isLoading_.set(false)
   }
 
@@ -296,6 +315,31 @@ export class RestaurantMenuPage {
   protected openEdit(dish: MenuDish): void {
     this.editing_.set(dish)
     this.isFormOpen_.set(true)
+  }
+
+  /** Enter or Space on the focused row itself opens the dish (not on a button or link inside it). */
+  protected onRowKey(event: Event, dish: MenuDish): void {
+    if (event.target !== event.currentTarget) return
+    event.preventDefault()
+    this.openEdit(dish)
+  }
+
+  /** Plan 895: the first recipe among the dish's components, when that recipe still exists; else ''. */
+  protected recipeIdOf(dish: MenuDish): string {
+    const first = dishComponentsOf(dish).find((c) => c.kind === 'recipe')
+    return first && this.kitchen.recipesById_().has(first.id) ? first.id : ''
+  }
+
+  protected recipeHref(recipeId: string): string {
+    return `/recipe-builder/${recipeId}?returnUrl=${encodeURIComponent('/restaurant-menu')}`
+  }
+
+  /** Opens the recipe with Back returning here; a modifier-key click keeps the plain link (new tab). */
+  protected openRecipe(event: MouseEvent, recipeId: string): void {
+    event.stopPropagation()
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0) return
+    event.preventDefault()
+    void this.returnTo.leaveFor(['/recipe-builder', recipeId], { queryParams: { returnUrl: '/restaurant-menu' } })
   }
 
   protected closeForm(): void {

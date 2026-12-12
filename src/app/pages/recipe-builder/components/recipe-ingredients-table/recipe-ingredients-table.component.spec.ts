@@ -15,6 +15,7 @@ import { GeminiService } from '@services/gemini.service'
 import { UserMsgService } from '@services/user-msg.service'
 import { PermissionService } from '@services/permission.service'
 import { ProductDataService } from '@services/product-data.service'
+import { RecipeCostService } from '@services/recipe-cost.service'
 import { By } from '@angular/platform-browser'
 import { IngredientSearchComponent } from '../ingredient-search/ingredient-search.component'
 
@@ -513,6 +514,204 @@ describe('RecipeIngredientsTableComponent', () => {
       pick('shuk')
       component.clearIngredient(row())
       expect(row().get('supplierId')?.value).toBeNull()
+    })
+  })
+
+  // Plan 889 - picking a supplier moves the line to that supplier's own unit; one cost rule.
+  describe('supplier unit (plan 889)', () => {
+    const rice = {
+      _id: 'rice',
+      nameHebrew: 'אורז',
+      baseUnit: 'kg',
+      yieldFactor: 1,
+      purchaseOptions: [
+        { unitSymbol: 'שק', conversionRate: 10, uom: 'kg', supplierIds: ['a'] },
+        { unitSymbol: 'שק', conversionRate: 25, uom: 'kg', supplierIds: ['b'] }
+      ],
+      sources: [
+        { supplierId: 'a', price: 8 },
+        { supplierId: 'b', price: 6 },
+        { supplierId: 'c', price: 7 }
+      ]
+    } as unknown as Product
+    const suppliers = new Map([
+      ['a', { _id: 'a', nameHebrew: 'אלף' }],
+      ['b', { _id: 'b', nameHebrew: 'בית' }],
+      ['c', { _id: 'c', nameHebrew: 'גימל' }]
+    ])
+    const row = () => component.ingredientsFormArray().at(0) as FormGroup
+    const pick = (id: string | null) =>
+      (component as unknown as { onSupplierPicked(g: FormGroup, id: string | null): void }).onSupplierPicked(row(), id)
+    let notice: jasmine.Spy
+
+    const setRow = (unit: string, amount: number, supplierId: string | null = null): void => {
+      const arr = fb.array([
+        fb.group({
+          amount_net: [amount],
+          nameHebrew: ['אורז'],
+          referenceId: ['rice'],
+          item_type: ['product'],
+          unit: [unit],
+          total_cost: [0],
+          supplierId: [supplierId]
+        })
+      ])
+      fixture.componentRef.setInput('ingredientsFormArray', arr)
+      fixture.detectChanges()
+      component.updateLineCalculations(0)
+    }
+
+    beforeEach(() => {
+      const kitchen = TestBed.inject(KitchenStateService)
+      spyOn(kitchen, 'products_').and.returnValue([rice])
+      spyOn(kitchen, 'productsById_').and.returnValue(new Map([['rice', rice]]))
+      spyOn(kitchen, 'suppliersById_').and.returnValue(suppliers as never)
+      notice = spyOn(TestBed.inject(UserMsgService), 'onSetSuccessMsgWithUndo')
+    })
+
+    it('a supplier whose unit differs switches the unit, converts the amount and offers an undo', () => {
+      spyOn(TestBed.inject(PermissionService), 'can').and.returnValue(true)
+      setRow('kg', 20)
+      pick('a')
+      expect(row().get('supplierId')?.value).toBe('a')
+      expect(row().get('unit')?.value).toBe('שק')
+      expect(row().get('amount_net')?.value).toBe(2) // 2 sacks of 10 kg = the same 20 kg of rice
+      expect(row().get('total_cost')?.value).toBe(160)
+      expect(notice).toHaveBeenCalledTimes(1)
+      const undo = notice.calls.mostRecent().args[1] as () => void
+      undo()
+      expect(row().get('unit')?.value).toBe('kg')
+      expect(row().get('amount_net')?.value).toBe(20)
+      expect(row().get('supplierId')?.value).toBeNull()
+      expect(row().get('total_cost')?.value).toBe(140) // 20 kg × the mean of 8, 6, 7
+    })
+
+    it('a supplier selling in a sack of another size converts the sacks', () => {
+      spyOn(TestBed.inject(PermissionService), 'can').and.returnValue(true)
+      setRow('kg', 50)
+      pick('b')
+      expect(row().get('unit')?.value).toBe('שק')
+      expect(row().get('amount_net')?.value).toBe(2)
+      expect(row().get('total_cost')?.value).toBe(300)
+    })
+
+    it('a supplier whose unit is the same changes only the price', () => {
+      spyOn(TestBed.inject(PermissionService), 'can').and.returnValue(true)
+      setRow('kg', 2)
+      pick('c')
+      expect(row().get('unit')?.value).toBe('kg')
+      expect(row().get('amount_net')?.value).toBe(2)
+      expect(row().get('total_cost')?.value).toBe(14)
+      expect(notice).not.toHaveBeenCalled()
+    })
+
+    it('«automatic» keeps the current unit', () => {
+      spyOn(TestBed.inject(PermissionService), 'can').and.returnValue(true)
+      setRow('שק', 2, 'a')
+      pick(null)
+      expect(row().get('supplierId')?.value).toBeNull()
+      expect(row().get('unit')?.value).toBe('שק')
+      expect(row().get('amount_net')?.value).toBe(2)
+      expect(notice).not.toHaveBeenCalled()
+    })
+
+    it('an amount that cannot be converted keeps the unit and shows no notice', () => {
+      spyOn(TestBed.inject(PermissionService), 'can').and.returnValue(true)
+      setRow('mystery', 3)
+      pick('a')
+      expect(row().get('supplierId')?.value).toBe('a')
+      expect(row().get('unit')?.value).toBe('mystery')
+      expect(row().get('amount_net')?.value).toBe(3)
+      expect(notice).not.toHaveBeenCalled()
+    })
+
+    it('the unit select lists two same-symbol units once, its tooltip naming who sells it', () => {
+      spyOn(TestBed.inject(TranslationService), 'translate').and.callFake((k: string | undefined) =>
+        k === 'supplier_unit_option_hint' ? 'נמכר אצל {{suppliers}}' : (k ?? '')
+      )
+      setRow('kg', 2)
+      const opts = component.getUnitOptions(row())
+      expect(opts.map((o) => o.value)).toEqual(['kg', 'שק', '__add_unit__'])
+      const sack = opts.find((o) => o.value === 'שק')
+      expect(sack?.hint).toContain('אלף')
+      expect(sack?.hint).toContain('בית')
+      expect(opts.find((o) => o.value === 'kg')?.hint).toBeUndefined()
+    })
+
+    it('the line cost equals RecipeCostService.getCostForIngredient for the same ingredient', () => {
+      spyOn(TestBed.inject(PermissionService), 'can').and.returnValue(true)
+      const costs = TestBed.inject(RecipeCostService)
+      for (const [unit, amount, supplier] of [
+        ['kg', 20, null],
+        ['שק', 2, 'a'],
+        ['שק', 2, 'b'],
+        ['שק', 2, null],
+        ['gram', 500, 'c']
+      ] as [string, number, string | null][]) {
+        setRow(unit, amount, supplier)
+        const expected = costs.getCostForIngredient({
+          _id: '',
+          referenceId: 'rice',
+          type: 'product',
+          amount,
+          unit,
+          ...(supplier ? { supplierId: supplier } : {})
+        })
+        expect(row().get('total_cost')?.value).withContext(`${amount} ${unit} ${supplier}`).toBe(expected)
+      }
+      setRow('שק', 2, 'a')
+      expect(row().get('total_cost')?.value).toBe(160)
+    })
+
+    it('a staff member (no money rights) cannot pick', () => {
+      spyOn(TestBed.inject(PermissionService), 'can').and.returnValue(false)
+      setRow('kg', 20)
+      pick('a')
+      expect(row().get('supplierId')?.value).toBeNull()
+      expect(row().get('unit')?.value).toBe('kg')
+      expect(row().get('amount_net')?.value).toBe(20)
+      expect(notice).not.toHaveBeenCalled()
+    })
+  })
+
+  // Plan 888 - «ממוצע» only when two or more prices are really averaged.
+  describe('average tag (plan 888)', () => {
+    const tagFor = (prices: number[], chosen: string | null = null): HTMLElement | null => {
+      const product = {
+        _id: 'onion',
+        nameHebrew: 'בצל',
+        baseUnit: 'kg',
+        yieldFactor: 1,
+        purchaseOptions: [],
+        sources: prices.map((price, i) => ({ supplierId: 's' + i, price }))
+      } as unknown as Product
+      spyOn(TestBed.inject(KitchenStateService), 'products_').and.returnValue([product])
+      const arr = fb.array([
+        fb.group({
+          amount_net: [2],
+          nameHebrew: ['בצל'],
+          referenceId: ['onion'],
+          item_type: ['product'],
+          unit: ['kg'],
+          total_cost: [10],
+          supplierId: [chosen]
+        })
+      ])
+      fixture.componentRef.setInput('ingredientsFormArray', arr)
+      fixture.detectChanges()
+      return (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.cost-average')
+    }
+
+    it('a product with one priced supplier shows no average tag', () => {
+      expect(tagFor([4])).toBeNull()
+    })
+
+    it('two priced suppliers and no choice show the tag', () => {
+      expect(tagFor([4, 6])).not.toBeNull()
+    })
+
+    it('choosing one of the two hides it', () => {
+      expect(tagFor([4, 6], 's1')).toBeNull()
     })
   })
 
