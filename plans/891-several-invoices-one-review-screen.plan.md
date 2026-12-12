@@ -75,6 +75,9 @@ src/app/pages/settings/components/business-settings-tab/business-settings-tab.co
 src/app/shared/counter/counter.component.spec.ts
 src/app/shared/month-figures/month-figures.component.spec.ts
 src/app/shared/voice-note/voice-note.component.spec.ts
+src/app/core/services/product-name-matcher.service.spec.ts
+src/app/pages/diagnosis/components/diag-invoice-queue/diag-invoice-queue.component.spec.ts
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
