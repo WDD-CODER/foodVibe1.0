@@ -281,8 +281,9 @@
   display: inline-flex;
   align-items: center;
 
-  // Plan 821: a 24px-tall tap area; the text keeps its size.
-  min-block-size: 24px;
+  // Plan 821: a 24px-tall tap area; the text keeps its size. 1.75rem, not 24px: cook view zooms the top bar to
+  // 0.875, which left 21px (plan 900).
+  min-block-size: 1.75rem;
   padding: 0;
 
   background: transparent;

@@ -61,6 +61,24 @@
   }
 }
 
+// Tablet and desktop: an action is never squeezed under its size (plan 900: four in an 80px column were 18px wide).
+// What does not fit the column goes to a second line; with three or more actions the lines are kept low.
+@media (min-width: $break-tablet-min) {
+  :host(:not(.is-anchored)) {
+    flex-wrap: wrap;
+    align-content: center;
+    padding-inline: 0;
+
+    .ram-popover ::ng-deep > .c-icon-btn {
+      flex-shrink: 0;
+    }
+
+    .ram-popover:has(> :nth-child(3)) ::ng-deep > .c-icon-btn {
+      block-size: 1.75rem;
+    }
+  }
+}
+
 // ── Mobile ─────────────────────────────────────────────────────────────────
 @media (max-width: $break-phone-max) {
   :host(:not(.is-anchored)) {

@@ -31,6 +31,25 @@ class HostComponent {
   subtitleKey: string | null = null
 }
 
+@Component({
+  standalone: true,
+  imports: [PageHeaderComponent],
+  template: `
+    <div dir="rtl" style="width: 343px">
+      <app-page-header titleKey="menu_library_with_a_long_name" [listLayout]="true" [count]="14">
+        <input header-search />
+        <button header-leading type="button" style="width: 44px">f</button>
+        @for (action of actions; track action) {
+          <button header-actions type="button" style="width: 120px; flex-shrink: 0">{{ action }}</button>
+        }
+      </app-page-header>
+    </div>
+  `
+})
+class CrowdedHostComponent {
+  readonly actions = ['designs', 'balances', 'units', 'inquiry', 'template']
+}
+
 describe('PageHeaderComponent', () => {
   let fixture: ComponentFixture<HostComponent>
 
@@ -38,7 +57,7 @@ describe('PageHeaderComponent', () => {
     const translation = jasmine.createSpyObj<TranslationService>('TranslationService', ['translate'])
     translation.translate.and.callFake((k: string | undefined) => (k ? `t:${k}` : ''))
     await TestBed.configureTestingModule({
-      imports: [HostComponent, LucideAngularModule.pick(TEST_LUCIDE_ICONS)],
+      imports: [HostComponent, CrowdedHostComponent, LucideAngularModule.pick(TEST_LUCIDE_ICONS)],
       providers: [provideRouter([]), { provide: TranslationService, useValue: translation }]
     }).compileComponents()
     fixture = TestBed.createComponent(HostComponent)
@@ -78,6 +97,26 @@ describe('PageHeaderComponent', () => {
     expect(fixture.debugElement.query(By.css('.ph-search .search-input'))).not.toBeNull()
     expect(fixture.debugElement.query(By.css('.ph-end .filter-btn'))).not.toBeNull()
     expect(fixture.debugElement.query(By.css('.ph-end .add-btn'))).not.toBeNull()
+  })
+
+  it('wraps a narrow list header with many actions inside its width, title whole', () => {
+    const crowded = TestBed.createComponent(CrowdedHostComponent)
+    document.body.appendChild(crowded.nativeElement)
+    crowded.detectChanges()
+    const root = crowded.nativeElement as HTMLElement
+    const box = root.querySelector('app-page-header')!.getBoundingClientRect()
+    for (const item of Array.from(root.querySelectorAll('h1, button, input'))) {
+      const r = item.getBoundingClientRect()
+      expect(r.left)
+        .withContext(item.textContent ?? '')
+        .toBeGreaterThanOrEqual(box.left - 1)
+      expect(r.right)
+        .withContext(item.textContent ?? '')
+        .toBeLessThanOrEqual(box.right + 1)
+    }
+    const title = root.querySelector('h1')!
+    expect(title.scrollHeight).toBeLessThanOrEqual(title.clientHeight)
+    root.remove()
   })
 
   it('renders the translated subtitle only when subtitleKey is set', () => {

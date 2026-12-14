@@ -26,6 +26,42 @@ class HostComponent {
   readonly menu = viewChild.required(RowActionsMenuComponent)
 }
 
+@Component({
+  standalone: true,
+  imports: [RowActionsMenuComponent],
+  template: `
+    <div style="display: grid; grid-template-columns: 80px">
+      <app-row-actions-menu class="c-col-actions c-list-body-cell">
+        @for (action of actions; track action) {
+          <button type="button" class="c-icon-btn">{{ action }}</button>
+        }
+      </app-row-actions-menu>
+    </div>
+  `
+})
+class NarrowColumnHostComponent {
+  readonly actions = [1, 2, 3, 4]
+}
+
+describe('RowActionsMenuComponent — narrow actions column (plan 900)', () => {
+  it('never squeezes a row action under 24px', async () => {
+    // The rule is for tablet and desktop; a phone window shows the ⋮ popover instead.
+    if (window.innerWidth < 600) pending('phone-width test window')
+    await TestBed.configureTestingModule({
+      imports: [NarrowColumnHostComponent, LucideAngularModule.pick(TEST_LUCIDE_ICONS)]
+    }).compileComponents()
+    const narrow = TestBed.createComponent(NarrowColumnHostComponent)
+    document.body.appendChild(narrow.nativeElement)
+    narrow.detectChanges()
+    const root = narrow.nativeElement as HTMLElement
+    for (const button of Array.from(root.querySelectorAll<HTMLElement>('.c-icon-btn'))) {
+      expect(button.offsetWidth).toBeGreaterThanOrEqual(24)
+      expect(button.offsetHeight).toBeGreaterThanOrEqual(24)
+    }
+    root.remove()
+  })
+})
+
 describe('RowActionsMenuComponent', () => {
   let fixture: ComponentFixture<HostComponent>
   let host: HostComponent
