@@ -227,7 +227,7 @@
   :host
     ::ng-deep
     :where(.table-header, .table-body:not(.table-body--cards))
-    :where(button, a[href], [role='button']:not(.c-list-row)):where(:not([class*='visually-hidden'])) {
+    :where(button, a[href], [role='button']):where(:not([class*='visually-hidden'])) {
     box-sizing: border-box;
     min-inline-size: 24px;
     min-block-size: 24px;
