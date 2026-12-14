@@ -62,6 +62,7 @@ docs/brain/component-families.md
 docs/workflow-kit/manifest.json
 src/app/shared/breadcrumbs.md
 _shared/debt-baseline.json
+src/app/pages/recipe-book/recipe-book.page.spec.ts
 ```
 
 ## Read Scope
