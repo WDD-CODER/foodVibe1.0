@@ -2,7 +2,7 @@ import { Component, signal } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { By } from '@angular/platform-browser'
 import { LucideAngularModule } from 'lucide-angular'
-import { ScrollRailComponent, normalizedScrollStart } from './scroll-rail.component'
+import { ScrollRailComponent, normalizedScrollStart, railItems } from './scroll-rail.component'
 import { TranslationService } from '@services/translation.service'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
 
@@ -246,6 +246,95 @@ describe('ScrollRailComponent', () => {
     })
   })
 
+  describe('no cut sliver (plan 898)', () => {
+    beforeEach(() => {
+      fixture.componentInstance.dir.set('ltr')
+      fixture.componentInstance.items.set([1, 2, 3, 4, 5, 6, 7, 8])
+      fixture.detectChanges()
+      refresh()
+    })
+
+    const cut = (side: 'left' | 'right'): number => parseFloat(scroller().style.getPropertyValue(`--sr-cut-${side}`))
+
+    /** Sets the scroller's width so its right edge falls `px` into the third item. */
+    function peek(px: number): void {
+      const el = scroller()
+      const third = railItems(el)[2] as HTMLElement
+      const width = third.getBoundingClientRect().left - el.getBoundingClientRect().left + px
+      el.style.inlineSize = `${width}px`
+      el.style.flex = 'none'
+      refresh()
+    }
+
+    /** Moves the projected items into one wrapper `div`, as the floor view's time strip does. */
+    function wrapItems(): HTMLElement {
+      const el = scroller()
+      const wrapper = document.createElement('div')
+      wrapper.style.display = 'flex'
+      wrapper.style.gap = '0.5rem'
+      wrapper.style.inlineSize = 'max-content'
+      for (const child of Array.from(el.children)) wrapper.appendChild(child)
+      el.appendChild(wrapper)
+      refresh()
+      return wrapper
+    }
+
+    it('masks a sliver under 24px at the end edge', () => {
+      peek(10)
+      expect(cut('right')).toBeGreaterThanOrEqual(10)
+      expect(cut('right')).toBeLessThanOrEqual(11)
+      expect(cut('left')).toBe(0)
+      expect(getComputedStyle(scroller()).maskImage).toContain('linear-gradient')
+    })
+
+    it('leaves an item that shows 24px or more', () => {
+      peek(40)
+      expect(cut('right')).toBe(0)
+    })
+
+    it('masks a sliver at the start edge after scrolling', () => {
+      const el = scroller()
+      const first = el.children[0] as HTMLElement
+      el.style.scrollSnapType = 'none'
+      el.scrollLeft = first.getBoundingClientRect().right - el.getBoundingClientRect().left - 8
+      refresh()
+      expect(cut('left')).toBeGreaterThanOrEqual(7)
+      expect(cut('left')).toBeLessThanOrEqual(9)
+    })
+
+    it('masks a sliver of an item inside a one-child wrapper', () => {
+      wrapItems()
+      peek(10)
+      expect(cut('right')).toBeGreaterThanOrEqual(10)
+      expect(cut('right')).toBeLessThanOrEqual(11)
+    })
+
+    it('snaps the items inside a one-child wrapper on a phone or tablet', () => {
+      if (!matchMedia('(max-width: 1023px)').matches) {
+        pending('the test window is wider than a tablet')
+        return
+      }
+      const wrapper = wrapItems()
+      expect(getComputedStyle(scroller()).scrollSnapType).toContain('x')
+      for (const item of Array.from(wrapper.children)) {
+        expect(getComputedStyle(item).scrollSnapAlign).not.toBe('none')
+      }
+    })
+
+    it('scrolls an item reached with the keyboard fully into view, and not one that is clicked', () => {
+      const el = scroller()
+      const last = el.children[7] as HTMLElement
+      last.tabIndex = 0
+      const spy = spyOn(last, 'scrollIntoView')
+      spyOn(last, 'matches').and.returnValue(false)
+      last.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+      expect(spy).not.toHaveBeenCalled()
+      ;(last.matches as jasmine.Spy).and.returnValue(true)
+      last.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+      expect(spy).toHaveBeenCalledOnceWith({ inline: 'nearest', block: 'nearest' })
+    })
+  })
+
   describe('centerChild (plan 468)', () => {
     beforeEach(() => {
       fixture.componentInstance.items.set([1, 2, 3, 4, 5, 6, 7, 8])
@@ -281,6 +370,28 @@ describe('ScrollRailComponent', () => {
       for (let i = 0; i < 60 && !centred(); i++) await new Promise((res) => setTimeout(res, 50))
       expect(centred()).toBeTrue()
     })
+  })
+})
+
+describe('railItems (plan 898)', () => {
+  /** An element `tag` holding the given children. */
+  function node(tag: string, ...children: HTMLElement[]): HTMLElement {
+    const el = document.createElement(tag)
+    for (const child of children) el.appendChild(child)
+    return el
+  }
+
+  it('returns the children of a row of items', () => {
+    expect(railItems(node('div', node('a'), node('button'), node('span'))).length).toBe(3)
+  })
+
+  it('returns the children of a one-child wrapper', () => {
+    expect(railItems(node('div', node('div', node('button'), node('button')))).length).toBe(2)
+  })
+
+  it('keeps a lone button or link as the one item', () => {
+    expect(railItems(node('div', node('button', node('span')))).length).toBe(1)
+    expect(railItems(node('div', node('a', node('span')))).length).toBe(1)
   })
 })
 
