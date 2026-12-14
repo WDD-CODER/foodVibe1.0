@@ -80,6 +80,8 @@ docs/brain/component-families.md
 docs/workflow-kit/manifest.json
 src/app/pages/breadcrumbs.md
 _shared/debt-baseline.json
+src/app/pages/dashboard/dashboard.page.spec.ts
+src/app/pages/settings/settings.page.spec.ts
 ```
 
 ## Read Scope
