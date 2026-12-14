@@ -156,3 +156,69 @@ describe('ListShellComponent — cards layout (plan 453)', () => {
     expect(host.querySelector('.table-body--cards')).toBeNull()
   })
 })
+
+@Component({
+  standalone: true,
+  imports: [ListShellComponent],
+  template: `
+    <app-list-shell [gridTemplate]="'8rem 8rem'" [mobileGridTemplate]="'8rem 8rem'">
+      <ng-container shell-table-header>
+        <div class="c-grid-header-cell"><button type="button" class="sort" style="padding: 0">A</button></div>
+        <div class="c-grid-header-cell">B</div>
+      </ng-container>
+      <ng-container shell-table-body>
+        <div class="col-name c-list-body-cell plain">a very long name that can never fit in eight rem of width</div>
+        <div class="col-name c-list-body-cell with-line">
+          <span class="cell-line">name</span><b class="chip">chip</b>
+        </div>
+        <div class="c-list-body-cell">
+          <button type="button" class="small" style="inline-size: 16px; block-size: 16px; padding: 0"></button>
+          <a href="#row">x</a>
+        </div>
+        <div class="c-list-body-cell"></div>
+      </ng-container>
+    </app-list-shell>
+  `
+})
+class ControlsHostComponent {}
+
+describe('ListShellComponent — names and controls (plan 899)', () => {
+  let host: HTMLElement
+
+  beforeEach(async () => {
+    const translation = jasmine.createSpyObj<TranslationService>('TranslationService', ['translate'])
+    translation.translate.and.callFake((k: string | undefined) => k ?? '')
+    await TestBed.configureTestingModule({
+      imports: [ControlsHostComponent, LucideAngularModule.pick(TEST_LUCIDE_ICONS)],
+      providers: [{ provide: TranslationService, useValue: translation }]
+    }).compileComponents()
+    const fixture = TestBed.createComponent(ControlsHostComponent)
+    fixture.detectChanges()
+    host = fixture.nativeElement as HTMLElement
+  })
+
+  it('cuts a long name with an ellipsis without making the cell a scroll container', () => {
+    const style = getComputedStyle(host.querySelector('.col-name.plain')!)
+    expect(style.overflow).toBe('clip')
+    expect(style.textOverflow).toBe('ellipsis')
+    expect(style.whiteSpace).toBe('nowrap')
+  })
+
+  it('leaves a name cell with its own .cell-line to the cell, so the chip after the name is not clipped', () => {
+    const cell = host.querySelector('.col-name.with-line')!
+    expect(getComputedStyle(cell).overflow).not.toBe('clip')
+    expect(getComputedStyle(cell.querySelector('.cell-line')!).textOverflow).toBe('ellipsis')
+  })
+
+  it('gives a small row button, a plain row link and a heading button at least 24 by 24', () => {
+    for (const selector of ['.table-body button.small', '.table-body a[href]', '.table-header button.sort']) {
+      const box = host.querySelector(selector)!.getBoundingClientRect()
+      expect(box.width).withContext(selector).toBeGreaterThanOrEqual(24)
+      expect(box.height).withContext(selector).toBeGreaterThanOrEqual(24)
+    }
+  })
+
+  it('does not leave a plain row link in the browser default blue', () => {
+    expect(getComputedStyle(host.querySelector('a[href]')!).color).not.toBe('rgb(0, 0, 238)')
+  })
+})

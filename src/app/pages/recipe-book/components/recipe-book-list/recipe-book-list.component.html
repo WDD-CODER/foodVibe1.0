@@ -203,7 +203,7 @@
           (keydown.space)="$event.preventDefault(); onEditRecipe(row.recipe)"
         >
           <div class="col-name c-list-body-cell">
-            {{ row.recipe.nameHebrew }}
+            <span class="cell-line">{{ row.recipe.nameHebrew }}</span>
             @if (!row.recipe.isApproved) {
               <button
                 type="button"

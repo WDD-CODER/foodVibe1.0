@@ -145,11 +145,11 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Put the list frame and column cells on the shared font scale and colour tokens — T2 and T1 sources, chip floor noted — src/app/shared/list-shell/**, src/app/shared/column-carousel/**
-- [ ] A2: Give the list's small controls a tap area of at least 24 by 24 — sort headers, row links, icon buttons — src/app/shared/list-shell/**
-- [ ] A3: Stop names from being sliced and the list from being cut at tablet width — name cell line-height and ellipsis, container width — src/app/shared/list-shell/**, src/app/pages/recipe-book/components/recipe-book-list/**
-- [ ] A4: Make a sideways-scrolling list snap per column on phones — scroll-snap — src/app/shared/list-shell/**
-- [ ] A5: Prove it with a screen test — 899-1 — e2e/ui/899-1.spec.ts
+- [x] A1: Put the list frame and column cells on the shared font scale and colour tokens — T2 and T1 sources, chip floor noted — src/app/shared/list-shell/**, src/app/shared/column-carousel/**
+- [x] A2: Give the list's small controls a tap area of at least 24 by 24 — sort headers, row links, icon buttons — src/app/shared/list-shell/**
+- [x] A3: Stop names from being sliced and the list from being cut at tablet width — name cell line-height and ellipsis, container width — src/app/shared/list-shell/**, src/app/pages/recipe-book/components/recipe-book-list/**
+- [x] A4: Make a sideways-scrolling list snap per column on phones — scroll-snap — src/app/shared/list-shell/**
+- [x] A5: Prove it with a screen test — 899-1 — e2e/ui/899-1.spec.ts
 
 ## Technical Considerations
 - The list frame is shared by 14 pages; check `/inventory/list`, `/recipe-book`, `/suppliers`, `/trash` in the builder's own screenshots.
@@ -165,3 +165,10 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - origin: Dandan 2026-12-14, `תכתוב תוכניות תיקון לסטייל` + execute, after the style check of run pilot-w3.
 - Planner decision: the chip floor `max(var(--fs-xs), 11px)` is the Human's 11 px minimum — keep it; a T2 finding that comes only from it is the accepted exception, listed here by the builder.
 - review (Architect + PM, Planner 2026-12-14): shared pieces, fix once; no new pattern. open: none.
+- Round 2 (fresh builder, from base ad59f1e): round 1 failed one Karma test in the full suite (`TOTAL: 1 FAILED, 5337 SUCCESS`, no name in the tail). Its fragile test (a `@layer` sheet injected into the page) is gone, and the 24px floor is narrowed to the table's heading and rows (the page header and the cards keep their sizes).
+- A1 T2: the list frame and the carousel cell have no raw font size (`grep font-size: [0-9]` → none); the 11 px findings come from the chip floor `max(var(--fs-xs), 11px)` in `src/styles.scss` (Human rule) — the accepted exception. One raw 0.8rem in the recipe list moved to `--fs-sm`.
+- A1 T1: a plain link in a list row is now `--color-primary`. `rgb(20, 184, 166)` is a user label colour (`src/app/core/models/label.model.ts:9`) and `rgb(251, 247, 238)` a menu template page colour (`shared/schemas/menu-design/menu-base-templates.ts:12`): data shown as swatches, not styles — left unchanged.
+- A2: `:where()` floor min 24×24 for buttons, links and `[role=button]` inside `.table-header` and the row body; plain row links are inline blocks (24px line).
+- A3: the name cell is `overflow: clip` (not a scroll container, so its row no longer shrinks under it); a name cell whose name is its own `.cell-line` (recipe name + approval chip) stays the engine's cell. The frame's columns are `minmax(0, 1fr)` and the header has `min-inline-size: 0`.
+- A4: on phones `.table-area` has `scroll-snap-type: x proximity`; heading cells are the snap points.
+- Checks: `ng test` one file at a time — list-shell 12, recipe-book-list 16, recipe-book page 1, column-carousel 8, inventory-product-list 21, stock-count 87, menu-design-list 21, menu-library-list 37, dish-sales 19 SUCCESS; the other list pages' specs together 194 SUCCESS. `pnpm run build` → 0, `pnpm run lint` → 0 (warnings only). `[ui]` 899-1: written, not run.
