@@ -17,7 +17,10 @@
     #scroller
     class="sr-scroller"
     [attr.data-snap]="snap()"
+    [style.--sr-cut-left.px]="cutLeft_()"
+    [style.--sr-cut-right.px]="cutRight_()"
     (scroll)="update()"
+    (focusin)="onFocusIn($event)"
     (wheel)="onWheel($event)"
     (pointerdown)="onPointerDown($event)"
     (pointermove)="onPointerMove($event)"

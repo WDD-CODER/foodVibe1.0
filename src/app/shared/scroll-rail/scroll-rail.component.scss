@@ -1,3 +1,5 @@
+@use '../../core/styles/breakpoints' as *;
+
 // Plans 350 + 743 + 747 — the one sideways row: arrow, framed container, arrow, grab-and-drag.
 // The arrows sit outside the container; the container is as wide as its items (and never wider than the room).
 // The frame's box values are the top bar's (written once, here).
@@ -112,6 +114,16 @@
     display: none;
   }
 
+  // Plan 898: a sliver of an item at an edge is not painted; the fade or the arrow says there is more. The two
+  // widths are measured (physical edges, so the same in RTL and LTR) and are 0 when nothing is cut.
+  mask-image: linear-gradient(
+    to right,
+    transparent var(--sr-cut-left, 0px),
+    black var(--sr-cut-left, 0px),
+    black calc(100% - var(--sr-cut-right, 0px)),
+    transparent calc(100% - var(--sr-cut-right, 0px))
+  );
+
   &[data-snap='proximity'] {
     scroll-snap-type: x proximity;
   }
@@ -123,6 +135,25 @@
   ::ng-deep > * {
     flex: 0 0 auto;
     scroll-snap-align: center;
+  }
+}
+
+// Plan 898: on a phone or a tablet every rail stops on an item when swiped, also one that asks for no snap on a
+// computer. `proximity` there, so a row that centres a child from code is not forced off it. A rail whose one child
+// is a wrapper (a group or a tablist that is not itself a button or a link) snaps on the wrapper's children too:
+// they are the items (the floor view's time strip, the event stage bar). `:where` keeps a page's own align winning.
+@media (max-width: $break-tablet-max) {
+  .sr-scroller {
+    scroll-snap-type: x proximity;
+
+    &[data-snap='mandatory'] {
+      scroll-snap-type: x mandatory;
+    }
+
+    ::ng-deep > *,
+    ::ng-deep > :where(:only-child:not(button, a)) > * {
+      scroll-snap-align: start;
+    }
   }
 }
 
