@@ -1,6 +1,6 @@
 # Plan 899 — List frame and column cells on the shared font scale with tap targets and no clipped text
 
-Status: draft
+Status: done
 Track: design
 Depends-on: none
 Snapshot: 3d42c165
