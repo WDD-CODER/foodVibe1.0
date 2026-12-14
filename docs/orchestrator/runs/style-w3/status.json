@@ -1,0 +1,813 @@
+{
+  "run": "style-w3",
+  "branch": "orch/style-w3",
+  "base": "main",
+  "startedAt": "2026-12-14T19:46:39.161Z",
+  "mainShaAtStart": "84c50c169a3bf6fffceb2d88ab6ec06db38def93",
+  "plans": {
+    "898": {
+      "nnn": "898",
+      "title": "Scroll rail shows no cut-off sliver of the last tab",
+      "branch": "feat/898-scroll-rail-no-cut",
+      "state": "merged",
+      "round": 2,
+      "tier": "judgment",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-14T19:48:59.137Z"
+        },
+        "builder fix": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-14T20:08:12.549Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-14T20:59:13.944Z"
+        },
+        "judgment builder": {
+          "model": "opus",
+          "tier": "judgment",
+          "at": "2026-12-14T20:41:16.978Z"
+        }
+      },
+      "humanItems": [
+        "Inventory page on a phone (360–390 px) · look at the tab chips under the title, then swipe them · the row ends on whole chips or on a soft fade with an arrow, and a swipe stops neatly on a chip.",
+        "any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it"
+      ],
+      "history": [
+        {
+          "at": "2026-12-14T19:48:58.947Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-14T19:48:59.138Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-14T19:57:55.531Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-14T19:57:55.912Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-14T20:08:12.202Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-14T20:08:12.389Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-14T20:08:12.551Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-14T20:34:50.121Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-14T20:34:50.411Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-14T20:40:16.363Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-14T20:40:26.281Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-14T20:41:10.695Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-14T20:41:16.833Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-14T20:41:16.979Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-14T20:49:07.946Z",
+          "state": "gate",
+          "round": 2
+        },
+        {
+          "at": "2026-12-14T20:59:05.730Z",
+          "state": "checking",
+          "round": 2
+        },
+        {
+          "at": "2026-12-14T20:59:13.946Z",
+          "state": "checking",
+          "round": 2
+        },
+        {
+          "at": "2026-12-14T21:00:00.558Z",
+          "state": "merging",
+          "round": 2
+        },
+        {
+          "at": "2026-12-14T21:01:12.728Z",
+          "state": "merged",
+          "round": 2
+        }
+      ],
+      "tiers": [
+        "build",
+        "judgment"
+      ],
+      "freeDiskGb": 13.1,
+      "sha": "ad59f1e0809e188f6b04f44f6874d72c57440bbf",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 533.7,
+          "tokens": {
+            "input": 1356872,
+            "output": 21556
+          },
+          "exit": 0
+        },
+        {
+          "stage": "builder fix",
+          "model": "sonnet",
+          "seconds": 1594.9,
+          "tokens": {
+            "input": 1322559,
+            "output": 15245
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 43,
+          "tokens": {
+            "input": 270254,
+            "output": 3694
+          },
+          "exit": 0
+        },
+        {
+          "stage": "judgment builder",
+          "model": "opus",
+          "seconds": 468.4,
+          "tokens": {
+            "input": 1665765,
+            "output": 23550
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 45.3,
+          "tokens": {
+            "input": 283532,
+            "output": 5093
+          },
+          "exit": 0
+        }
+      ],
+      "uiCards": [
+        {
+          "card": "`e2e/ui/898-1.spec.ts`: at 375 and 768 px on `/inventory/list` and `/inventory/count` → the scroller has `scroll-snap-type` with `x`, every pill has `scroll-sna",
+          "status": "unchecked",
+          "via": "none",
+          "page": "",
+          "screenshots": [],
+          "round": 1
+        }
+      ],
+      "roundCauses": [
+        "round 1: gate: pnpm run test:ci",
+        "round 2: review STOP: major src/app/shared/scroll-rail/scroll-rail.component.scss:151 P0: items inside a wrapper do not snap (floor-view strip)"
+      ],
+      "escalations": [
+        {
+          "step": "round 2",
+          "check": "review"
+        }
+      ],
+      "replan": "no — the builder gave no planChange",
+      "resetToBase": "e9937b565662778ad2b89a9ec585714fe6387be8",
+      "resetFrom": "7d487aeb25e1ac22f1b3713b88ec5f916d2f736b",
+      "flakes": [
+        {
+          "command": "pnpm run test:ci",
+          "round": 2,
+          "via": "rerun",
+          "where": "gate",
+          "sha": "204589af602c27e19cb0edc91e397758d2233308",
+          "at": "2026-12-14T20:59:05.558Z",
+          "text": "flake: pnpm run test:ci (plan 898, round 2)"
+        }
+      ],
+      "checkedHead": "204589af602c27e19cb0edc91e397758d2233308"
+    },
+    "899": {
+      "nnn": "899",
+      "title": "List frame and column cells on the shared font scale with tap targets and no clipped text",
+      "branch": "feat/899-list-frame-cells-scale",
+      "state": "parked",
+      "round": 2,
+      "tier": "judgment",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-14T21:03:46.062Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-14T22:06:10.828Z"
+        },
+        "builder fix": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-14T21:21:22.810Z"
+        },
+        "judgment builder": {
+          "model": "opus",
+          "tier": "judgment",
+          "at": "2026-12-14T21:39:13.549Z"
+        }
+      },
+      "humanItems": [
+        "any list page on a phone and on a desktop · look at the rows · the page header matches the other list pages and every row stays on one line",
+        "any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it",
+        "any list with many columns, narrowing the window slowly · the columns fall one by one into the switching column in the list's order, a cell is never cut (the column falls before that), on a phone you see the name, one switching column and the actions, press its arrow and every row shows the next piece of information, no row wraps and nothing scrolls sideways",
+        "any list page with row actions · look at a row's edit and remove actions · they are the pencil and trash icon buttons used on the products list, with no text buttons",
+        "any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it"
+      ],
+      "history": [
+        {
+          "at": "2026-12-14T21:03:45.943Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-14T21:03:46.063Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-14T21:13:50.390Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-14T21:19:51.048Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-14T21:19:58.619Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-14T21:21:22.454Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-14T21:21:22.638Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-14T21:21:22.812Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-14T21:29:07.117Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-14T21:39:06.943Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-14T21:39:13.379Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-14T21:39:13.550Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-14T21:56:19.864Z",
+          "state": "gate",
+          "round": 2
+        },
+        {
+          "at": "2026-12-14T22:05:58.639Z",
+          "state": "checking",
+          "round": 2
+        },
+        {
+          "at": "2026-12-14T22:06:10.830Z",
+          "state": "checking",
+          "round": 2
+        },
+        {
+          "at": "2026-12-14T22:07:24.722Z",
+          "state": "checking",
+          "round": 2
+        },
+        {
+          "at": "2026-12-14T22:07:24.979Z",
+          "state": "parked",
+          "round": 2
+        },
+        {
+          "at": "2026-12-14T22:09:23.620Z",
+          "state": "asking",
+          "round": 2
+        },
+        {
+          "at": "2026-12-14T22:09:26.545Z",
+          "state": "parked",
+          "round": 2
+        }
+      ],
+      "tiers": [
+        "build",
+        "judgment"
+      ],
+      "freeDiskGb": 16.4,
+      "sha": "1f4c0afa4232ccc668b3722871c4deb0ae89b52c",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 601.8,
+          "tokens": {
+            "input": 3853697,
+            "output": 38760
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 82.4,
+          "tokens": {
+            "input": 619606,
+            "output": 10225
+          },
+          "exit": 0
+        },
+        {
+          "stage": "builder fix",
+          "model": "sonnet",
+          "seconds": 461.8,
+          "tokens": {
+            "input": 640734,
+            "output": 13012
+          },
+          "exit": 0
+        },
+        {
+          "stage": "judgment builder",
+          "model": "opus",
+          "seconds": 1023.7,
+          "tokens": {
+            "input": 2622592,
+            "output": 25405
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 71.5,
+          "tokens": {
+            "input": 620225,
+            "output": 8400
+          },
+          "exit": 0
+        }
+      ],
+      "roundCauses": [
+        "round 1: review STOP: major src/app/shared/list-shell/list-shell.component.scss:228 wrong result: the new 24px rule overrides the filter button's 44px phone width",
+        "round 2: gate: pnpm run test:ci",
+        "round 3: review STOP: major src/app/shared/list-shell/list-shell.component.scss:445 P0: the list body still scrolls sideways on phones with no snap"
+      ],
+      "escalations": [
+        {
+          "step": "round 2",
+          "check": "pnpm run test:ci"
+        }
+      ],
+      "replan": "no — the builder gave no planChange",
+      "resetToBase": "ad59f1e0809e188f6b04f44f6874d72c57440bbf",
+      "resetFrom": "2559bf3a405f3773aac9a8347a9c0cae8e94ccc9",
+      "flakes": [
+        {
+          "command": "pnpm run test:ci",
+          "round": 2,
+          "via": "rerun",
+          "where": "gate",
+          "sha": "1f4c0afa4232ccc668b3722871c4deb0ae89b52c",
+          "at": "2026-12-14T22:05:58.405Z",
+          "text": "flake: pnpm run test:ci (plan 899, round 2)"
+        }
+      ],
+      "reason": "review STOP: major src/app/shared/list-shell/list-shell.component.scss:445 P0: the list body still scrolls sideways on phones with no snap (fix rounds used: 2 of 2) — needs the Human — ask 899-1 answered: park (by the advisor)",
+      "park": {
+        "at": "2026-12-14T22:09:08.897Z",
+        "reason": "review STOP: major src/app/shared/list-shell/list-shell.component.scss:445 P0: the list body still scrolls sideways on phones with no snap (fix rounds used: 2 of 2) — needs the Human"
+      },
+      "parkBranch": "park/style-w3-899"
+    },
+    "900": {
+      "nnn": "900",
+      "round": 0,
+      "models": {},
+      "state": "skipped",
+      "reason": "shares files with parked 899",
+      "freeDiskGb": 16.4,
+      "history": [
+        {
+          "at": "2026-12-14T22:09:25.250Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-14T22:09:27.279Z",
+          "state": "skipped",
+          "round": 0
+        }
+      ]
+    },
+    "901": {
+      "nnn": "901",
+      "round": 0,
+      "models": {},
+      "state": "skipped",
+      "reason": "depends on parked 899",
+      "freeDiskGb": 16.4,
+      "history": [
+        {
+          "at": "2026-12-14T22:09:25.628Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-14T22:09:27.733Z",
+          "state": "skipped",
+          "round": 0
+        }
+      ]
+    }
+  },
+  "notes": [
+    {
+      "at": "2026-12-14T19:47:43.292Z",
+      "plan": "898",
+      "text": "decided without the Human: plan file copied: plans/design/898-scroll-rail-no-cut-sliver.plan.md was on main but not on orch/style-w3: the run copied it there (one commit) instead of asking"
+    },
+    {
+      "at": "2026-12-14T19:48:58.812Z",
+      "plan": "898",
+      "text": "the folder foodVibe1.0-orch-style-w3-898 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-14T19:57:53.021Z",
+      "plan": "898",
+      "text": "builder left undone (round 0): [ui] 898-1: written, not run; Visual check of /inventory/list, /inventory/count, /settings and /menu-intelligence/<id> with builder screenshots: not done, no running app or QA login in the worktree"
+    },
+    {
+      "at": "2026-12-14T19:57:55.760Z",
+      "plan": "898",
+      "text": "[ui] `e2e/ui/898-1.spec.ts`: at 375 and 768 px on `/inventory/list` and `/inventory/count` → the scroller has `scroll-snap-type` with `x`, every pill has `scrol: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-14T20:08:11.971Z",
+      "plan": "898",
+      "text": "GATE: pnpm run test:ci failed (exit 1); run once more alone under the heavy lock: exit 1 (fail)"
+    },
+    {
+      "at": "2026-12-14T20:34:47.553Z",
+      "plan": "898",
+      "text": "builder left undone (round 1): gate-1: no fix, because the 2 failing tests are not named in the finding and did not reproduce in a way I could tie to a cause; test:ci: the whole suite was not run (GATE_SUITES, the gate runs it); 398px/768px [ui] item e2e/ui/898-1.spec.ts: written, not run"
+    },
+    {
+      "at": "2026-12-14T20:34:50.292Z",
+      "plan": "898",
+      "text": "[ui] `e2e/ui/898-1.spec.ts`: at 375 and 768 px on `/inventory/list` and `/inventory/count` → the scroller has `scroll-snap-type` with `x`, every pill has `scrol: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-14T20:41:16.709Z",
+      "plan": "898",
+      "text": "escalated to a fresh judgment-tier builder (round 2): review STOP: major src/app/shared/scroll-rail/scroll-rail.component.scss:151 P0: items inside a wrapper do not snap (floor-view strip)"
+    },
+    {
+      "at": "2026-12-14T20:49:05.542Z",
+      "plan": "898",
+      "text": "builder left undone (round 2): 898-1 [ui] rails snap and show no cut sliver at 375/768px: written, not run; builder screenshots of /settings and /menu-intelligence/<id>: not taken (this folder has no running app and no QA login)"
+    },
+    {
+      "at": "2026-12-14T20:59:05.387Z",
+      "plan": "898",
+      "text": "GATE: pnpm run test:ci failed (exit 1); run once more alone under the heavy lock: exit 0 (pass)"
+    },
+    {
+      "at": "2026-12-14T21:00:10.264Z",
+      "plan": "898",
+      "text": "the folder foodVibe1.0-orch-merge-style-w3 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-14T21:03:45.818Z",
+      "plan": "899",
+      "text": "the folder foodVibe1.0-orch-style-w3-899 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-14T21:13:47.990Z",
+      "plan": "899",
+      "text": "builder left undone (round 0): 899-1: written, not run"
+    },
+    {
+      "at": "2026-12-14T21:29:04.733Z",
+      "plan": "899",
+      "text": "builder left undone (round 1): [ui] 899-1: written, not run"
+    },
+    {
+      "at": "2026-12-14T21:39:06.770Z",
+      "plan": "899",
+      "text": "GATE: pnpm run test:ci failed (exit 1); run once more alone under the heavy lock: exit 1 (fail)"
+    },
+    {
+      "at": "2026-12-14T21:39:13.252Z",
+      "plan": "899",
+      "text": "escalated to a fresh judgment-tier builder (round 2): gate: pnpm run test:ci"
+    },
+    {
+      "at": "2026-12-14T21:56:17.335Z",
+      "plan": "899",
+      "text": "builder left undone (round 2): [ui] 899-1 (fonts on the scale, 24×24 tap targets, unsliced names, no default-blue links at 375/1366): written, not run; The 2 non-token colours rgb(20,184,166) and rgb(251,247,238) are unchanged: they are data shown as swatches (label.model.ts:9, menu-base-templates.ts:12), not styles"
+    },
+    {
+      "at": "2026-12-14T22:05:58.182Z",
+      "plan": "899",
+      "text": "GATE: pnpm run test:ci failed (exit 1); run once more alone under the heavy lock: exit 0 (pass)"
+    },
+    {
+      "at": "2026-12-14T22:09:23.263Z",
+      "plan": "899",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-14T22:09:23.993Z",
+      "plan": "899",
+      "text": "ask 899-1 (technical, the Human or the advisor answers): Plan 899 used its fix rounds (2 of 2) and still fails: review STOP: major src/app/shared/list-shell/list-shell.component.scss:445 P0: the list body still scrolls sideways on phones with no snap. Leave it parked, or retry it?"
+    },
+    {
+      "at": "2026-12-14T22:09:24.569Z",
+      "plan": "899",
+      "text": "decided without the Human: advisor · technical: ask 899-1 (\"Plan 899 used its fix rounds (2 of 2) and still fails: review STOP: major src/app/shared/list-shell/list-shell.component.scss:445 P0: the list body still scroll\") answered: park: leave the plan parked for the Human to replan"
+    },
+    {
+      "at": "2026-12-14T22:09:25.935Z",
+      "text": "plan 899 asks 899-1 — 901 wait on the answer; the rest go on"
+    },
+    {
+      "at": "2026-12-14T22:09:26.252Z",
+      "plan": "899",
+      "text": "ask 899-1 answered by the advisor: park: leave the plan parked for the Human to replan"
+    },
+    {
+      "at": "2026-12-14T22:09:26.835Z",
+      "plan": "899",
+      "text": "ask 899-1 answered: park (by the advisor) — plan 899 parked; the question was: Plan 899 used its fix rounds (2 of 2) and still fails: review STOP: major src/app/shared/list-shell/list-shell.component.scss:445 P0: the list body still scrolls sideways on phones with no snap. Leave it parked, or retry it?"
+    },
+    {
+      "at": "2026-12-14T22:09:30.484Z",
+      "text": "FINAL: same tree as plan 898's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch"
+    },
+    {
+      "at": "2026-12-14T22:09:31.985Z",
+      "text": "make this a default? a plain link inside a list frame now uses --color-primary instead of the browser blue — reverse: drop the `a[href]:not([class])` colour rule in list-shell.component.scss (trigger: list) — reply: default yes run-list"
+    }
+  ],
+  "attempts": 1,
+  "phase": "finished",
+  "freeDiskGb": 16.4,
+  "updatedAt": "2026-12-14T22:09:35.148Z",
+  "selfDecided": [
+    {
+      "plan": "898",
+      "kind": "plan file copied",
+      "what": "plans/design/898-scroll-rail-no-cut-sliver.plan.md was on main but not on orch/style-w3: the run copied it there (one commit) instead of asking",
+      "why": "the plan was saved after the run branch was cut",
+      "undo": "nothing to undo: the same file as on main",
+      "at": "2026-12-14T19:47:43.164Z",
+      "id": "S1"
+    },
+    {
+      "plan": "899",
+      "kind": "advisor · technical",
+      "what": "ask 899-1 (\"Plan 899 used its fix rounds (2 of 2) and still fails: review STOP: major src/app/shared/list-shell/list-shell.component.scss:445 P0: the list body still scroll\") answered: park: leave the plan parked for the Human to replan",
+      "why": "technical: the judgment-tier builder already failed — INV-1: no third builder, parked for the Human",
+      "undo": "replan it, or answer with a new approach and relaunch the run — the work is kept on park/style-w3-899",
+      "at": "2026-12-14T22:09:24.281Z",
+      "id": "S2"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "plan": "898",
+      "type": "behaviour",
+      "text": "behaviour: a sliver under 24px is also hidden at the start edge after scrolling, not only at the end edge -- reverse: drop the left or right branch for the start side in updateCuts()",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D2",
+      "plan": "898",
+      "type": "seen",
+      "text": "seen: src/app/core/components/header/header.component.spec.ts:635 — the avatar hit-test failed once in a multi-folder run and passed alone and in later runs",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D3",
+      "plan": "898",
+      "type": "seen",
+      "text": "seen: src/app/shared/supplier-picker/supplier-picker.component.spec.ts:289 — the list-position test failed once in the same run and passed alone and in later runs",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D4",
+      "plan": "898",
+      "type": "seen",
+      "text": "seen: src/app/core/utils/import-file.util.spec.ts — 'says unreadable for a broken xlsx' hit the 5000ms timeout once in the same run",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D5",
+      "plan": "898",
+      "type": "behaviour",
+      "text": "behaviour: on phone and tablet, rails that ask for snap=\"none\" (the top bar's nav pills) now snap too, with proximity, because the plan asks for snap on every rail at those widths — reverse: add `&[data-snap='none'] { scroll-snap-type: none; }` inside the tablet media block in scroll-rail.component.scss",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D6",
+      "plan": "898",
+      "type": "behaviour",
+      "text": "behaviour: centerChild() leaves an inline scroll-snap-align: center on the child it centres, so the start snap does not pull it back off centre — reverse: delete the el.style.scrollSnapAlign line in centerChild()",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D7",
+      "plan": "899",
+      "type": "behaviour",
+      "text": "behaviour: left rgb(20,184,166) (a user's label colour) and rgb(251,247,238) (a menu template's page colour) as they are, because both are data shown as swatches, not styles — reverse: map those swatches to theme tokens",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D8",
+      "plan": "899",
+      "type": "behaviour",
+      "text": "behaviour: a plain link inside a list frame now uses --color-primary instead of the browser blue — reverse: drop the `a[href]:not([class])` colour rule in list-shell.component.scss",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D9",
+      "plan": "899",
+      "type": "behaviour",
+      "text": "behaviour: phone snap is `x proximity`, not `mandatory`, so a swipe is never trapped — reverse: change the value in list-shell.component.scss",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D10",
+      "plan": "899",
+      "type": "seen",
+      "text": "seen: scripts/test/style-715.test.mjs:30 fails on src/app/pages/recipe-book/components/menu-import/menu-import.component.html:8 (bare-input), its .scss and src/app/pages/recipe-builder/recipe-builder.page.scss:135, none of which this branch changes",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D11",
+      "plan": "899",
+      "type": "seen",
+      "text": "seen: scripts/test/style-715.test.mjs fails on src/app/pages/recipe-book/components/menu-import/menu-import.component.html:8 and :138, its .scss, and src/app/pages/recipe-builder/recipe-builder.page.scss:135, all outside this branch's diff",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D12",
+      "plan": "899",
+      "type": "seen",
+      "text": "seen: scripts/test/style-715.test.mjs fails on src/app/pages/recipe-book/components/menu-import/menu-import.component.html:8 (bare-input) and menu-import.component.scss:15 (space-scale) — the run branch base ad59f1e already fails it the same way; outside plan 899",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    }
+  ],
+  "finishedAt": "2026-12-14T22:09:35.145Z",
+  "finalGate": {
+    "ok": true,
+    "command": null,
+    "at": "2026-12-14T22:09:35.147Z",
+    "attempt": 1,
+    "blamed": []
+  }
+}
