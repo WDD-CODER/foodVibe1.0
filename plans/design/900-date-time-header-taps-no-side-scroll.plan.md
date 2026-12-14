@@ -178,3 +178,6 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
   - A4: no change. The reported 11 px is the chip floor (`max(var(--fs-xs), 11px)` at the 14 px desktop root), the Human's minimum.
   - `pnpm run build` -> exit 0; `pnpm run lint` -> exit 0 (0 errors, 75 warnings).
   - `pnpm exec ng test` (date-field, time-field, page-header, row-actions-menu) -> TOTAL: 49 SUCCESS.
+- fix round 1 (orch-builder 2026-12-15), gate-1 (`pnpm run test:ci`, 1 FAILED of 5339): not reproduced, no code changed. The finding does not name the test; its NG0956 lines are warnings.
+  - `pnpm exec ng test` on the specs that mention or render the changed shared pieces, three runs -> exit 0; TOTAL: 1106, 1071 (overlapping the first), 271 SUCCESS. The whole suite was not run (gate only).
+  - open: an order-dependent test, or one from outside this branch (the plan 899 hand fixes are in the base) is possible; neither is shown.
