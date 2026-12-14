@@ -36,7 +36,8 @@
     // minmax(0, 1fr), not 1fr: a bare 1fr track grows to its content, so the table card
     // grew to the full list height and the rows below the fold were clipped, unreachable.
     grid-template-rows: auto auto minmax(0, 1fr);
-    grid-template-columns: auto 1fr;
+    // Plan 899: minmax(0, 1fr) here too — a bare 1fr column grows to its content and the frame cut it at tablet width.
+    grid-template-columns: auto minmax(0, 1fr);
     grid-template-areas:
       'header header'
       'selbar selbar'
@@ -90,6 +91,7 @@
 
   .list-header {
     grid-area: header;
+    min-inline-size: 0;
 
     padding-block-end: 1rem;
 
@@ -208,12 +210,43 @@
   }
 
   // Plan 824: a name cell is one line with an ellipsis (the cell's tooltip carries the full name).
-  :host ::ng-deep .table-body .col-name {
+  // Plan 899: clip, not hidden — a hidden box is a scroll container, so its grid row could shrink under it and slice
+  // the name at the top and bottom. A cell whose name is its own .cell-line (a chip follows it) keeps the engine's
+  // flex cell, so the name is cut and the chip stays whole.
+  :host ::ng-deep .table-body .col-name:not(:has(> .cell-line)) {
     display: block;
 
-    overflow: hidden;
+    overflow: clip;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  // Plan 899: a control in a list row or a column heading is at least a 24×24 tap target (a small icon keeps its
+  // look). Only the table's rows and heading: the page header and the cards keep their own sizes. :where() keeps it a
+  // floor — any rule of the control's own still wins. Screen-reader-only controls are left out.
+  :host
+    ::ng-deep
+    :where(.table-header, .table-body:not(.table-body--cards))
+    :where(button, a[href], [role='button']:not(.c-list-row)):where(:not([class*='visually-hidden'])) {
+    box-sizing: border-box;
+    min-inline-size: 24px;
+    min-block-size: 24px;
+  }
+
+  // An inline link ignores a minimum size, so a plain row link is an inline block cut with an ellipsis, and never in
+  // the browser's own blue.
+  :host ::ng-deep :where(.table-body:not(.table-body--cards)) a[href]:not([class*='btn'], [class*='chip']) {
+    display: inline-block;
+    vertical-align: middle;
+    max-inline-size: 100%;
+    overflow: clip;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    line-height: 24px;
+  }
+
+  :host ::ng-deep .list-container a[href]:not([class]) {
+    color: var(--color-primary);
   }
 
   // ─── CARDS LAYOUT (plan 453) — no pinned top; the body lays the projected cards out as a grid.
@@ -315,7 +348,7 @@
     .list-container {
       display: grid;
       grid-template-rows: auto auto auto minmax(0, 1fr);
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       grid-template-areas:
         'header'
         'selbar'
@@ -407,6 +440,17 @@
 
     .table-header {
       grid-template-columns: var(--list-grid-mobile);
+    }
+
+    // Plan 899: a card that scrolls sideways on a phone snaps to its columns; the heading cells are its snap points
+    // (the body scrolls on its own, up and down).
+    .table-area {
+      scroll-snap-type: x proximity;
+    }
+
+    :host ::ng-deep .table-header > *,
+    :host ::ng-deep .table-header > * > * {
+      scroll-snap-align: start;
     }
 
     .table-body {
