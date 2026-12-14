@@ -455,6 +455,13 @@
 
     .table-body {
       grid-template-columns: var(--list-grid-mobile);
+      // Plan 899 (review): the body is its own scroller; when its rows are wider than the card it snaps to the
+      // row cells too, like the card does to the heading cells.
+      scroll-snap-type: x proximity;
+    }
+
+    :host ::ng-deep .table-body > * > * {
+      scroll-snap-align: start;
     }
 
     // Touch: no checkbox column (long press selects). The grid drops its last track here and the
