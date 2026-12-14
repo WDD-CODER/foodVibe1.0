@@ -72,6 +72,7 @@ docs/workflow-kit/manifest.json
 src/app/shared/breadcrumbs.md
 src/app/core/breadcrumbs.md
 _shared/debt-baseline.json
+src/app/appRoot/app.component.spec.ts
 ```
 
 ## Read Scope
