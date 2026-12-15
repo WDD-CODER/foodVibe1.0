@@ -1,6 +1,6 @@
 # Plan 874 — Five screen breakpoints so every phone, tablet and large screen fits
 
-Status: draft
+Status: done
 Depends-on: none
 Snapshot: 352c555b
 

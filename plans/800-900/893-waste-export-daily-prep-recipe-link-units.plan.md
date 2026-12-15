@@ -1,6 +1,6 @@
 # Plan 893 — Waste report export, daily prep opens the recipe at the amount to make, units beside par and stock
 
-Status: draft
+Status: done
 Depends-on: none
 Caused-by: unknown
 Snapshot: a74780bab40ed8afb42cff740ba41ab39560e295

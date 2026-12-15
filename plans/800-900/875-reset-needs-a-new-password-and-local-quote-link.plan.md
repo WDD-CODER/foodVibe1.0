@@ -1,6 +1,6 @@
 # Plan 875 — A reset must choose a new password; the quote link opens the quote on a local slot
 
-Status: draft
+Status: done
 Depends-on: none
 Snapshot: 921b98b5
 

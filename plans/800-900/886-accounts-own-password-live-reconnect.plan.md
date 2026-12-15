@@ -1,6 +1,6 @@
 # Plan 886 — Accounts: staff choose their own password after the terms, sign-out-all tooltip, scan limit shown, live updates reconnect
 
-Status: draft
+Status: done
 Depends-on: none
 Caused-by: 791, 872, 797
 Snapshot: a74780bab40ed8afb42cff740ba41ab39560e295

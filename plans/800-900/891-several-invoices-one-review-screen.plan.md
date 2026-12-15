@@ -1,6 +1,6 @@
 # Plan 891 — Upload several invoices at once and review them on one screen
 
-Status: draft
+Status: done
 Depends-on: 890
 Caused-by: unknown
 Snapshot: a74780bab40ed8afb42cff740ba41ab39560e295

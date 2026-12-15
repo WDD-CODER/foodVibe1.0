@@ -1,6 +1,6 @@
 # Plan 892 — Stock count areas: multi-select, drag to order, add products from the area itself; phone header lines up
 
-Status: draft
+Status: done
 Depends-on: none
 Caused-by: 863
 Snapshot: a74780bab40ed8afb42cff740ba41ab39560e295

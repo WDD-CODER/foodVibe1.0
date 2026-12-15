@@ -1,6 +1,6 @@
 # Plan 897 — Recipe builder export in the same popup as the menu export
 
-Status: draft
+Status: done
 Depends-on: none
 Caused-by: 344, 471
 Snapshot: a74780bab40ed8afb42cff740ba41ab39560e295

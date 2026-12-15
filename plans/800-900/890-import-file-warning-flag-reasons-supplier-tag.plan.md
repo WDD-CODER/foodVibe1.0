@@ -1,6 +1,6 @@
 # Plan 890 — Invoice and menu imports: say when the file is not kept, explain every flag, unknown supplier in the field, fix the draft save
 
-Status: draft
+Status: done
 Depends-on: none
 Caused-by: 626, 881, 882, 885
 Snapshot: a74780bab40ed8afb42cff740ba41ab39560e295
