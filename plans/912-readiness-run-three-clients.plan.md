@@ -1,6 +1,6 @@
 # Plan 912 — Readiness run: three simulated clients check every flow and number
 
-Status: draft
+Status: active
 Track: feature
 Depends-on: none
 Snapshot: a77ed0a68a5b6e6af6b56ddb2f4eed24d310ea36
