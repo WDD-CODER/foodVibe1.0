@@ -219,6 +219,21 @@ describe('ParLevelsComponent', () => {
     expect(q('par-use-by')).not.toBeNull()
   })
 
+  it('plan 908: typing on hand for a prep does not move its row', async () => {
+    recipes.set([prep('a', 'אורז', { par: { base: 5 } }), prep('b', 'בצל', { par: { base: 4 } })])
+    await setup()
+    q('par-tab-preps')!.click()
+    await settle()
+    const names = () => all('par-row').map((r) => r.textContent ?? '')
+    expect(names()[0]).toContain('אורז')
+    const box = all('par-typed-on-hand')[0] as HTMLInputElement
+    box.value = '5'
+    box.dispatchEvent(new Event('input'))
+    await settle()
+    expect(names()[0]).toContain('אורז')
+    expect(names()[1]).toContain('בצל')
+  })
+
   it('saves a shelf life through saveRecipe', async () => {
     recipes.set([prep('r', 'חומוס')])
     await setup()

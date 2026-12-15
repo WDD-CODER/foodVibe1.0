@@ -182,7 +182,13 @@ export class ParLevelsComponent implements OnInit {
       }
     })
     const yields = new Map(preps.map((r) => [r._id, r.yieldAmount]))
-    return this.sorted(rows).map((row) => ({ ...row, make: makeAmount(row.missing, yields.get(row.id)) }))
+    // Plan 908: the order does not follow the typed on hand, so a row stays in its place while the cook types.
+    const order = new Map(
+      this.sorted(rows.map((row) => ({ ...row, missing: row.target }))).map((row, i) => [row.id, i] as const)
+    )
+    return [...rows]
+      .sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0))
+      .map((row) => ({ ...row, make: makeAmount(row.missing, yields.get(row.id)) }))
   })
 
   private readonly filteredRows_ = computed(() => {

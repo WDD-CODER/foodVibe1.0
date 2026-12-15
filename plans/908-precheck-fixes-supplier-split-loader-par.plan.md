@@ -187,3 +187,4 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - decision: behaviour: 896-1 counts its 500 ms from the app's first paint (the header), not from the reload: on the dev server the bundle takes about 1 s, and the two dictionary requests in APP_INITIALIZER hold the first paint — reverse: remove the header wait in the spec.
 - decision: seen: `core/services/translation.service.ts` ~68-77 + `app.config.ts` ~166 — the two dictionary override requests block the app's first paint, so a slow server shows a blank page for as long as they take (separate plan if wanted).
 - decision: seen: `src/app/app.routes.spec.ts` NON_BLOCKING list does not name `inventory/list` (out of this plan's scope).
+- 2026-12-15 card ③ reply: typing on hand moved the prep row; fixed — the prep order ignores the typed on hand (rows stay in place). Cards ①②④⑤ done.
