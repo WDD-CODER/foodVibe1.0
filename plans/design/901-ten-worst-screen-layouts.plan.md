@@ -38,7 +38,7 @@ Goal: the eight screens above look like the rest of the app on a phone and on a 
 Done when:
 - [auto] `pnpm run build` and `pnpm run lint` pass.
 - [auto] `pnpm exec ng test --watch=false --browsers=ChromeHeadless --include=src/app/pages/restaurant-menu/dish-sales/**/*.spec.ts --include=src/app/pages/frontdesk/simulator/**/*.spec.ts --include=src/app/pages/recipe-book/components/menu-import/**/*.spec.ts --include=src/app/pages/monthly-plan/**/*.spec.ts --include=src/app/pages/inventory/components/reorder/**/*.spec.ts --include=src/app/pages/inventory/components/par-levels/**/*.spec.ts --include=src/app/pages/settings/components/team-tab/**/*.spec.ts --include=src/app/pages/trash/**/*.spec.ts` passes.
-- [ui] `e2e/ui/901-1.spec.ts`: at 375 px — `/restaurant-menu/sales`: the first row's dish-type cell is not covered by an input (its centre point hits the cell); `/trash`: every row action button's label is one line (height < 40 px); `/settings` team tab: each member row shows a non-empty name or email text.
+- [ui] `e2e/ui/901-1.spec.ts`: at 375 px — `/restaurant-menu/sales`: the first row's dish-type cell is not covered by an input (its centre point hits the cell); `/trash`: a row's action buttons sit side by side on one line, none taller than 48 px (the phone tap size is 44 px — Planner fix 2026-12-15, the earlier "< 40 px" contradicted the tap rule); `/settings` team tab: each member row shows a non-empty name or email text.
 - [ui] `e2e/ui/901-2.spec.ts`: at 1366 px — `/inventory/reorder` and `/inventory/par`: the `h1` starts ≥ 16 px from the inline-start edge; `/recipe-book/import`: no visible `input[type=radio]` or `input[type=checkbox]` without the app's styled class; `/frontdesk/simulator`: the frame shows the empty state text.
 - [human] Dish sales and trash on a phone · look at the rows · every column is readable, buttons sit on one line, nothing overlaps.
 - [human] Menu library, monthly plan and reorder on a desktop · look at the page · names and balances do not overlap, the cards fill the width evenly, and the title has the same margin as other pages.
@@ -200,3 +200,9 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
   - A8 trash: restore / delete are `c-icon-btn` with `appTooltip` and aria-label at every width (also answers the round-0 review: they wrapped on tablet and desktop); the actions column is `auto`, the name shrinks on a phone.
   - A9: `e2e/ui/901-1.spec.ts`, `e2e/ui/901-2.spec.ts` written, not run (no app or QA login in the builder folder).
   - evidence: `pnpm run build` → 0; `pnpm run lint` → 0 (0 errors); plan [auto] `ng test` (8 globs) → 0, TOTAL 240 SUCCESS; other focused karma specs (19 files) → 0, TOTAL 261 SUCCESS; server vitest focused files (10, one each) → all exit 0; `node --test scripts/test/style-704` / `style-888` → 0; `style-718` → 1 with 5 findings only in files outside this scope (product-form, loading-list, recipe-builder, usage-report-tab) — the same on the base.
+- Finished by hand (Planner, 2026-12-15, after the run parked it at 2 of 2 rounds): the trash actions column is a
+  fixed 9rem / 10rem (phone) track — `auto` sized the heading row (an empty cell, 28 px) and the body rows (123 px)
+  differently, so the cells no longer lined up (measured at 1366 and 375). The 901-1 trash check now asserts one line
+  and ≤48 px (44 px is the phone tap size). Monthly plan, measured at 1366: the inputs are a 2-column grid on the right
+  and the month picture is a sticky 537 px card on the left; the "empty half" in the full-page screenshot is the space
+  below the sticky card, which follows the scroll in a real browser. Kept; left for the Human's card.

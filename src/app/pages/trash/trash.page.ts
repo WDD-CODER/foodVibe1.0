@@ -59,7 +59,9 @@ export class TrashPage implements OnInit {
     },
     { id: 'type', track: '1fr', min: '6rem', fall: 2 },
     { id: 'date', track: '1fr', min: '8rem', fall: 1 },
-    { id: 'actions', track: 'auto', min: '9rem', stay: true }
+    // A fixed width, not `auto`: the heading row and the body rows are separate grids, so an `auto` track sized
+    // itself to the (empty) heading and the cells no longer lined up under it. Three icon buttons fit at both widths.
+    { id: 'actions', track: '9rem', min: '9rem', phoneTrack: '10rem', phoneMin: '10rem', stay: true }
   ]
 
   private readonly trash = inject(TrashService)

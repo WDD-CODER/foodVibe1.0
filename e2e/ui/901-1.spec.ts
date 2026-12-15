@@ -13,7 +13,9 @@ test.describe('901-1: phone layouts at 375px', () => {
 
   test('901-1: /restaurant-menu/sales — the first dish-type cell is not covered by an input', async ({ page }) => {
     await page.goto('/restaurant-menu/sales')
-    await page.waitForLoadState('networkidle')
+    // not networkidle: the live updates stream keeps the network busy
+    await page.locator('h1').first().waitFor({ timeout: 60000 })
+    await page.waitForTimeout(1500)
     const row = page.locator('[data-testid="dish-sales-row"]').first()
     await expect(row).toBeVisible()
     // The type sits in the switching column on a phone: its cell is the one of the 'type' column.
@@ -29,21 +31,33 @@ test.describe('901-1: phone layouts at 375px', () => {
     await page.screenshot({ path: 'screens/901-1.png' })
   })
 
-  test('901-1: /trash — every row action button is one line (height < 40px)', async ({ page }) => {
+  // A phone button is 44px tall on purpose (the shared tap size); "one line" means the buttons sit side by side on
+  // one row and none is taller than that tap size (a wrapped label would make it taller).
+  test('901-1: /trash — the row action buttons sit on one line', async ({ page }) => {
     await page.goto('/trash')
-    await page.waitForLoadState('networkidle')
-    const buttons = page.locator('.c-list-row .actions-cell button')
+    // not networkidle: the live updates stream keeps the network busy
+    await page.locator('h1').first().waitFor({ timeout: 60000 })
+    await page.waitForTimeout(1500)
+    const firstRow = page.locator('.c-list-row').first()
+    await expect(firstRow).toBeVisible()
+    const buttons = firstRow.locator('.actions-cell button')
     const count = await buttons.count()
+    expect(count).toBeGreaterThan(0)
+    const tops = new Set<number>()
     for (let i = 0; i < count; i++) {
       const box = await buttons.nth(i).boundingBox()
-      expect(box?.height ?? 0).toBeLessThan(40)
+      expect(box?.height ?? 0).toBeLessThanOrEqual(48)
+      tops.add(Math.round(box?.y ?? 0))
     }
+    expect(tops.size).toBe(1)
     await page.screenshot({ path: 'screens/901-2.png' })
   })
 
   test('901-1: /settings team tab — every member row shows a name or an e-mail', async ({ page }) => {
     await page.goto('/settings?tab=team')
-    await page.waitForLoadState('networkidle')
+    // not networkidle: the live updates stream keeps the network busy
+    await page.locator('h1').first().waitFor({ timeout: 60000 })
+    await page.waitForTimeout(1500)
     const names = page.locator('.team-list [data-testid="team-name"]')
     await expect(names.first()).toBeVisible()
     const count = await names.count()

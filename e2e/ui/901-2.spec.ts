@@ -17,7 +17,9 @@ test.describe('901-2: desktop layouts at 1366px', () => {
   ]) {
     test(`901-2: ${path} — the h1 starts at least 16px from the inline-start edge`, async ({ page }) => {
       await page.goto(path)
-      await page.waitForLoadState('networkidle')
+      // not networkidle: the live updates stream keeps the network busy
+      await page.locator('h1').first().waitFor({ timeout: 60000 })
+      await page.waitForTimeout(1500)
       const title = page.locator(selector).first()
       await expect(title).toBeVisible()
       // The page is right-to-left: the inline-start edge is the right edge of the screen.
@@ -31,7 +33,9 @@ test.describe('901-2: desktop layouts at 1366px', () => {
     page
   }) => {
     await page.goto('/recipe-book/import')
-    await page.waitForLoadState('networkidle')
+    // not networkidle: the live updates stream keeps the network busy
+    await page.locator('h1').first().waitFor({ timeout: 60000 })
+    await page.waitForTimeout(1500)
     await page.locator('[data-testid="menu-import-toggle"]').click()
     await expect(page.locator('[data-testid="menu-import-text"]')).toHaveClass(/c-input/)
     const bare = await page.evaluate(() =>
@@ -49,7 +53,9 @@ test.describe('901-2: desktop layouts at 1366px', () => {
 
   test('901-2: /frontdesk/simulator — the frame shows the empty-state text', async ({ page }) => {
     await page.goto('/frontdesk/simulator')
-    await page.waitForLoadState('networkidle')
+    // not networkidle: the live updates stream keeps the network busy
+    await page.locator('h1').first().waitFor({ timeout: 60000 })
+    await page.waitForTimeout(1500)
     const frame = page.locator('[data-testid="sim-phone-frame"]')
     await expect(frame).toBeVisible()
     await expect(frame.locator('[data-testid="sim-frame-empty"]')).toContainText('בחרו אורח בדיקה')
