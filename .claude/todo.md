@@ -262,84 +262,9 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] A3: Check each picture and try once more when it is sideways, has text or shows a scene — portrait check, text-model check, one retry, warning — server/routes/ai/menu-design.js, shared/schemas/ai-menu-design.schema.ts, server/test/menu-design-ai-clean.test.js
 - [ ] A4: Tell the chef when a picture may still be imperfect — panel note, Hebrew text — src/app/shared/menu-designer/**, public/assets/data/dictionary.json
 
-### Plan 789 — Email sending and password reset (server)
-
-- [ ] A1: One mail service so every email the product sends goes through the same code
-- [ ] A2: Tell a real email address from the placeholder given to staff
-- [ ] A3: One place that ends a user's sessions
-- [ ] A4: Store a hashed, expiring, single-use reset token on the user
-- [ ] A5: Let a user ask for a reset link without revealing whether the email exists, and set the new password from it
-- [ ] A6: Let the owner set a new password for a staff member, and the platform admin send an owner a reset link
-- [ ] A7: Tell the Human which settings to add and keep the folder map true
-
-### Plan 797 — The owner sees what is left of the AI month and the scans, the platform admin sets both per business
-
-- [ ] A1: Show the owner this month's AI calls and invoice scans in Settings
-- [ ] A2: Word the calls-left line of the AI windows for the whole business
-- [ ] A3: Add the monthly AI calls number and the invoice-scan allowance (tick for unlimited, or a number) to the platform business dialog
-- [ ] A4: Let the platform admin download scans and their tokens per month
-- [ ] A5: Add the Hebrew words
-- [ ] A6: Write the short browser check and run every check
-
-### Plan 790 — Forgot-password and set-new-password screens
-
-- [ ] A1: One browser service for the two public reset calls
-- [ ] A2: Add "forgot password" to the login screen so a locked-out owner can ask for the link
-- [ ] A3: A page where the emailed link lets the owner choose a new password
-- [ ] A4: Add the new words and the browser check
-
-### Plan 798 — Business type field and module sets on the server
-
-- [ ] A1: Define the four business types and the module set each one has
-- [ ] A2: Store the chosen type when an account is created, and never grant modules by it
-- [ ] A3: Let the owner change the type without touching modules
-- [ ] A4: Let the admin see and set the type, with the change in the history
-- [ ] A5: Test it all, including that removal stays removed
-
-### Plan 799 — Business type screens: sign-up choice, settings field, admin set button
-
-- [ ] A6: Offer the type when a new account is created
-- [ ] A7: Let the owner see and change the type in business settings
-- [ ] A8: Let the admin set the type and add its tools in one click
-- [ ] A9: Add the Hebrew texts and the two browser checks
-
-### Plan 801 — Owner and admin password reset actions
-
-- [ ] A1: Let the owner give a staff member a new password from the team screen
-- [ ] A2: Let the platform admin send an owner a reset link from the users list
-- [ ] A3: Add the new words and the browser check
-
-### Plan 791 — Invite staff by email, and end a removed person's sessions
-
-- [ ] A1: Store invitations safely so a leaked database never leaks a working link
-- [ ] A2: One service owns the invite rules so routes stay thin
-- [ ] A3: Let the owner invite, list, resend and cancel from the server
-- [ ] A4: Let the invited person set their own username and password
-- [ ] A5: End a removed person's sessions at once
-- [ ] A6: Let any signed-in person end all their sessions on the server
-- [ ] A7: Prove the server rules with tests on a throwaway database
-- [ ] A8: Give `UserService` the two session calls the screens need
-- [ ] A9: Give the team tab an email invitation flow with an "invited, not yet joined" list
-
-### Plan 802 — The join page an invited staff member opens from the email
-
-- [ ] A1: Record the page pattern for public single-form pages so the next ones look the same
-- [ ] A2: Open the join page from the emailed link
-- [ ] A3: Show the invitation and let the person choose a username and password
-- [ ] A4: Prove the page states with tests and add the Hebrew texts
-
 ### Plan 792 — A "sign out of all devices" button for every signed-in person
 
 - [ ] A1: Add a sign out of all devices button to the header and the phone profile menu
-
-### Plan 803 — Invoice scans get their own monthly allowance per business, counted apart for pricing
-
-- [ ] A1: Give every business an optional monthly invoice-scan number where "no number" means unlimited
-- [ ] A2: Count every invoice scan per business per month and refuse one only when a number is set and used up
-- [ ] A3: Let the platform admin set the scan number and read this month's scans and scan tokens
-- [ ] A4: Let the platform admin see scans and their tokens apart from regular calls, per business per month
-- [ ] A5: Prove it with tests
-- [ ] A6: Show three different toasts for the three refusals
 
 ### Plan 806 — Orders go to the few suppliers a kitchen actually uses, not the cheapest per product
 
@@ -352,534 +277,33 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [x] A3: Make light and muted text readable on its background
 - [ ] A4: Re-measure and lower the debt baseline
 
-### Plan 827 — Unit correctness + data quality screen
-
-- [ ] A1: Add one shared check for "is this unit known"
-- [ ] A2: Stop recipe cost counting an unknown unit as 1
-- [ ] A3: Show "unit not recognised" in the partial-cost badge
-- [ ] A4: Build the data-quality report as one pure function
-- [ ] A5: Add the data-quality screen
-- [ ] A6: Route and entry point
-- [ ] A7: Add Hebrew texts and map entries
-- [ ] A8: Write the UI spec
-
-### Plan 833 — Event time and events calendar
-
-- [ ] A1: An event can store a start time and a serve time
-- [ ] A2: The editor shows the two times next to the date
-- [ ] A3: The calendar's date logic lives in one tested helper
-- [ ] A4: A page shows the month or week of events
-- [ ] A5: The calendar has a route and a tab chip
-- [ ] A6: Hebrew strings and the folder map
-- [ ] A7: Two browser checks
-
-### Plan 829 — Client price quote: document, share link, PDF, email
-
-- [ ] A1: One stored shape for a quote so the server can check what the browser sends
-- [ ] A2: A server-only collection with the right indexes and cleanup
-- [ ] A3: One service that checks a quote, numbers it and draws the document
-- [ ] A4: The chef's routes: create a version, list versions, send, mark sent, withdraw
-- [ ] A5: The client's page and PDF, public and safe
-- [ ] A6: A browser service for the quote calls
-- [ ] A7: The quote card on the event page
-- [ ] A8: Mount the card, add the words, record the pieces
-- [ ] A9: Two short browser checks
-
-### Plan 830 — Event profit with role-rate labour cost
-
-- [ ] A1: The shared shapes know labour lines, role rates and the new actual number
-- [ ] A2: The profit engine counts labour
-- [ ] A3: The closing result counts planned and actual labour
-- [ ] A4: The server counts labour the same way and treats it as money
-- [ ] A5: The owner keeps role rates in the business settings
-- [ ] A6: The chef adds role lines to an event and sees the profit move
-- [ ] A7: The closing dialog shows planned and actual labour
-- [ ] A8: All new texts are in the dictionary and the three UI specs pass
-
-### Plan 831 — Ad-hoc purchases and receipts on an event
-
-- [ ] A1: An event's closing can store additional purchases
-- [ ] A2: The server treats a purchase change as a money change
-- [ ] A3: The dashboard and the report count purchases as costs
-- [ ] A4: The server test proves the rules
-- [ ] A5: The closing figures include purchases
-- [ ] A6: The dialog lists and edits purchases
-- [ ] A7: The dialog shows the purchases section
-- [ ] A8: Dialog tests
-- [ ] A9: One browser check
-
-### Plan 832 — Event duplication that starts clean, and menu templates
-
-- [ ] A1: Store event templates in their own collection
-- [ ] A2: Prove the template store is safe on the server
-- [ ] A3: Write the one copy rule as pure functions
-- [ ] A4: Add the client model and data service for templates
-- [ ] A5: Make duplicate use the clean copy
-- [ ] A6: Build the one popup for duplicate, save-as-template and from-template
-- [ ] A7: Wire the events list
-- [ ] A8: Add the keys, the icon, the maps and the registry rows
-- [ ] A9: Write the two UI specs against the seeded QA account
-
-### Plan 828 — Event price with VAT, and a marker when the saved prices are out of date
-
-- [ ] A1: Make the pricing engine count VAT
-- [ ] A2: Let the saved event carry the gross income
-- [ ] A3: Fix specs that read the old revenue
-- [ ] A4: Show VAT in the price bar
-- [ ] A5: Mark out-of-date figures on the menu library list
-- [ ] A6: Add the Hebrew texts
-- [ ] A7: Write the UI spec
-
-### Plan 834 — Restaurant menu food-cost target, and a suggested price when an ingredient rises
-
-- [ ] A1: Give the dish cost service the target, the flag and the suggested price
-- [ ] A2: Flag over-target dishes on the restaurant menu
-- [ ] A3: Show the suggested price under the impact list
-- [ ] A4: Fill the suggestions when the import is saved
-- [ ] A5: Add the Hebrew texts
-
-### Plan 835 — Event payments and open balance
-
-- [ ] A1: Let an event store its payments
-- [ ] A2: Prove the server side
-- [ ] A3: Write the balance rule once as pure functions
-- [ ] A4: Make duplicating an event leave payments behind
-- [ ] A5: Build the payments panel
-- [ ] A6: Open the panel from the stage bar
-- [ ] A7: Offer the received money at closing
-- [ ] A8: Show the balance on the events list
-- [ ] A9: Add the keys and the registry rows
-- [ ] A10: Write the UI spec against the seeded QA account
-
-### Plan 836 — Shopping list for self-shopping: by aisle, tick as you go, add your own items
-
-- [ ] A1: Let an event hold shopping ticks and manual items
-- [ ] A2: Add the server door for shopping changes
-- [ ] A3: Add the client call
-- [ ] A4: Build the shopping rows in one pure function
-- [ ] A5: Build the shopping sheet
-- [ ] A6: Open the sheet from the supplier orders
-- [ ] A7: Add the Hebrew texts
-- [ ] A8: Register the new pieces
-- [ ] A9: One browser check
-
-### Plan 837 — Recipe fixes: no loops in the recipe builder, and the allergens in one line
-
-- [ ] A1: Add a check that finds a loop between recipes
-- [ ] A2: Refuse a looping pick in the ingredients table
-- [ ] A3: Pass the edited recipe's id and guard the save
-- [ ] A4: Let the allergen resolver work on a list of ingredient lines
-- [ ] A5: Show the rolled-up allergens in the builder
-- [ ] A6: Add the Hebrew texts and the map entry
-
-### Plan 838 — Guests' dietary needs on an event: allergies, vegetarian, vegan, kosher
-
-- [ ] A1: One stored shape for the guests' needs so server and browser agree
-- [ ] A2: A route that saves the whole list
-- [ ] A3: The route's tests
-- [ ] A4: The browser call
-- [ ] A5: The pure helpers
-- [ ] A6: The card on the event page
-- [ ] A7: Mount the card
-- [ ] A8: Print the needs on the prep sheets
-- [ ] A9: The words and one browser check
-
-### Plan 839 — Clean up half-built features
-
-- [ ] A1: Explain when an auto-tag is applied
-- [ ] A2: Show the hint on the auto-tag heading
-- [ ] A3: Say why the checklist is empty
-- [ ] A4: Component tests
-- [ ] A5: One browser check
-
-### Plan 840 — Support and feedback channel
-
-- [ ] A1: Define what a support report is, once for browser and server
-- [ ] A2: Add the support routes on the server
-- [ ] A3: Test the server side
-- [ ] A4: Add the browser service for reports
-- [ ] A5: Build the report dialog
-- [ ] A6: Put the button in the top bar
-- [ ] A7: Add the Hebrew texts
-- [ ] A8: Write the one browser check
-- [ ] A9: Update the maps and registries
-- [ ] A10: Run the checks and record them
-
-### Plan 841 — Setup from a menu photo: bulk recipe import with an approval queue
-
-- [ ] A1: Define the menu-reading request and answer shapes
-- [ ] A2: Add the menu-reading route
-- [ ] A3: Register the route and the usage feature
-- [ ] A4: Test the route against a faked model
-- [ ] A5: Add the client call
-- [ ] A6: Build the pure import helpers with specs
-- [ ] A7: Build the import page
-- [ ] A8: Add the route and the entry button
-- [ ] A9: Add the Hebrew texts, the folder maps and the registry lines
-
-### Plan 842 — The owner's usage report: what the business did in a period, so it can see it really uses the app
-
-- [ ] A1: Add the usage numbers of one business for a period
-- [ ] A2: Let the owner read the report and nobody else
-- [ ] A3: Test the report against a real test database
-- [ ] A4: Give the page a small service that reads the report for a period and keeps loading and error state
-- [ ] A5: Build the «שימוש» tab with period buttons, the numbers, the monthly list, the empty and error states and the CSV download
-- [ ] A6: Add the tab to Settings, owner only
-- [ ] A7: Add the Hebrew words and the maps
-- [ ] A8: Write the short browser check and run every check
-
-### Plan 843 — Packaging and price per supplier (and a carton price never overwrites a per-kg price)
-
-- [ ] A1: Let each supplier offer carry its pack and code
-- [ ] A2: Stop a carton price overwriting a per-kg price on import
-- [ ] A3: Add the pack maths to the supplier price helpers
-- [ ] A4: Show the pack fields under each supplier price
-- [ ] A5: Keep the packs on the product form
-- [ ] A6: Round supplier orders to whole packs
-- [ ] A7: Tell the owner a held import row will not be saved
-- [ ] A8: Add the texts and the UI spec
-
-### Plan 845 — Supplier orders are saved: a draft, a sent mark, and a warning when the menu changed after sending
-
-- [ ] A1: Add the saved order as a new kind of record the server validates
-- [ ] A2: Index orders by supplier and event so reopening the dialog is one cheap read
-- [ ] A3: Test the new record against a real test database
-- [ ] A4: Give the client the order type and a small service that lists, creates and updates orders
-- [ ] A5: Write the pure order logic and its tests
-- [ ] A6: Show status and "changed since sent" on each supplier card, and save on send
-- [ ] A7: Add the new on-screen texts
-
-### Plan 846 — Goods receiving against an order: what arrived, what was short, what is owed
-
-- [ ] A1: Define what a receipt is and how a line's outcome is worked out
-- [ ] A2: Mark the receipt's prices as money, register the collection and index it
-- [ ] A3: Build the receiving router
-- [ ] A4: Test the server door
-- [ ] A5: Add the browser's client
-- [ ] A6: Build the receiving page
-- [ ] A7: Open the page from the supplier card
-- [ ] A8: Add the Hebrew texts
-- [ ] A9: Register the new pieces
-- [ ] A10: One browser check
-
-### Plan 847 — Supplier terms in ordering: minimum order, next delivery day and "order by" date
-
-- [ ] A1: Compute a supplier's delivery and order-by dates in one pure file
-- [ ] A2: Check a card against the supplier's minimum
-- [ ] A3: Test the date and minimum rules
-- [ ] A4: Show the terms on each supplier card
-- [ ] A5: Draw the hints
-- [ ] A6: Test the sheet
-- [ ] A7: Add the Hebrew texts
-- [ ] A8: Register the new util
-- [ ] A9: One browser check
-
-### Plan 848 — Live prep sheets: save the sheet, tick it off with who and when, see the day across events
-
-- [ ] A1: Define the saved prep sheet and register its collection
-- [ ] A2: Let members save, read, tick and delete sheets
-- [ ] A3: Test the routes against a real test database
-- [ ] A4: Give the app a small client for the sheets
-- [ ] A5: Add «שמירה כדף הכנה חי» / «עדכון הדף החי» to the prep-sheets window
-- [ ] A6: Build the day page
-- [ ] A7: Put the page on the map
-- [ ] A8: Add the Hebrew words and the maps
-- [ ] A9: Write the short browser check and run every check
-
-### Plan 849 — Import an existing customer's data from their files
-
-- [ ] A1: Let the server add many suppliers and clients from one request, safely
-- [ ] A2: Prove the server rules with tests so a bad import can never touch another business
-- [ ] A3: Teach the app to read a customer's CSV or Excel file and to guess what each column means
-- [ ] A4: Give the screen a small service for the two new routes
-- [ ] A5: Build the import-from-file screen with the three steps (file, columns, check before saving) and the export buttons
-- [ ] A6: Add the screen to the app and a way in from the inventory list
-- [ ] A7: Add the Hebrew texts and the folder maps
-- [ ] A8: Write the one UI check
-
-### Plan 850 — Merge events into one purchase and prep
-
-- [ ] A1: Let the app store a production unit
-- [ ] A2: Prove the server accepts it
-- [ ] A3: Write the merging once as pure functions
-- [ ] A4: Add the data service
-- [ ] A5: Build the page's form and list
-- [ ] A6: Build the unit view
-- [ ] A7: Test the page
-- [ ] A8: Wire the routes and the entry point
-- [ ] A9: Add the keys, the maps and the registry rows
-- [ ] A10: Write the UI spec against the seeded QA account
-
-### Plan 851 — Event timeline and day schedule
-
-- [ ] A1: An event can store a day timeline
-- [ ] A2: The timeline logic lives in one tested helper
-- [ ] A3: The editor has a card for the day schedule
-- [ ] A4: The editor saves the timeline with the event
-- [ ] A5: A page shows one day's schedule
-- [ ] A6: The day page has a route and a tab chip
-- [ ] A7: Hebrew strings, folder map and registries
-- [ ] A8: Two browser checks
-
-### Plan 852 — Staff assignment per event: who works the event, and when to show up
-
-- [ ] A1: The shared shapes know a crew list and treat it as an owner-only field
-- [ ] A2: The crew maths and the schedule text live in one tested helper
-- [ ] A3: The editor's money form carries the crew
-- [ ] A4: The crew panel lets the owner add, edit and remove people
-- [ ] A5: The panel shows planned versus assigned and feeds the labour lines
-- [ ] A6: The panel sends each person their schedule
-- [ ] A7: The editor shows the panel to the owner only
-- [ ] A8: The server test, dictionary keys and the UI spec
-
-### Plan 853 — Serving equipment from the menu, and returns
-
-- [ ] A1: The loading list counts equipment named by the menu's dishes
-- [ ] A2: The pure rules are tested
-- [ ] A3: One stored shape for returns
-- [ ] A4: A route that saves one row's return
-- [ ] A5: The route's tests
-- [ ] A6: The browser call
-- [ ] A7: The sheet reads the menu and shows the rent block
-- [ ] A8: The return view
-- [ ] A9: The words and one browser check
-
-### Plan 854 — Take the stock you already have off the order
-
-- [ ] A1: Work out the stock offset in one pure function
-- [ ] A2: Keep zero lines out of the supplier message
-- [ ] A3: Load the stock and adjust the sheet's cards
-- [ ] A4: Show the numbers and the switches on the sheet
-- [ ] A5: Use the same offset in the merged list and the saved order
-- [ ] A6: Add the Hebrew texts
-- [ ] A7: Register the new util
-- [ ] A8: One browser check
-
-### Plan 844 — Price update from an invoice: VAT netting, invoice unit shown, and a trace for hand-typed prices
-
-- [ ] A1: Add the VAT rule
-- [ ] A2: Allow a hand-typed source in the history
-- [ ] A3: Write history for hand-typed prices
-- [ ] A4: Net VAT and show the invoice unit in the import preview
-- [ ] A5: Add the texts, the server tests and the maps
-
-### Plan 855 — Supplier email address, order cutoff time, and sending an order by email
-
-- [ ] A1: Give a supplier an email and a last-order hour that the server checks
-- [ ] A2: Let an order record that it went by email
-- [ ] A3: Add the two fields to the supplier form
-- [ ] A4: Let the mail service set a reply address
-- [ ] A5: Build the email-send endpoint
-- [ ] A6: Test the endpoint and the reply-to against a real test database with the mail call stubbed
-- [ ] A7: Give the client the send call
-- [ ] A8: Add «שליחה במייל» to the order cards
-- [ ] A9: Add the new on-screen texts
-
-### Plan 856 — Price history of one product: read route and screen
-
-- [ ] A1: Add the price-history read route
-- [ ] A2: Test the route
-- [ ] A3: Add the client address and the service
-- [ ] A4: Build the screen
-- [ ] A5: Route and entry point
-- [ ] A6: Maps and registry
-- [ ] A7: Write the UI spec
-
-### Plan 857 — Price above the agreed price: an alert and a ready credit-request message to the supplier
-
-- [ ] A1: Write the gap rule and the message text
-- [ ] A2: Build the popup
-- [ ] A3: Show the strip after an invoice is saved
-- [ ] A4: Add the button to past receipts
-- [ ] A5: Add the texts and register the new pieces
-
-### Plan 858 — Par levels: how much must be on the shelf each day, what is missing, and how much to make (with batch size and shelf life)
-
-- [ ] A1: Add the target and shelf-life fields to products and recipes
-- [ ] A2: Prove the server keeps and guards the new fields
-- [ ] A3: Write the par arithmetic as one tested helper
-- [ ] A4: Build the targets page with weekday chips, two tabs and number boxes
-- [ ] A5: Make the page reachable from the inventory chips
-- [ ] A6: Record the new page in the maps and write the one screenshot test
-
-### Plan 859 — Daily prep sheet by station: what to make today from the par levels
-
-- [ ] A1: Define the daily sheet and register its collection
-- [ ] A2: Let members create, read, fill in, tick and delete the day's sheet
-- [ ] A3: Test the routes against a real test database
-- [ ] A4: Give the app the pure pieces
-- [ ] A5: Give the app a small client
-- [ ] A6: Build the page
-- [ ] A7: Put the page on the map
-- [ ] A8: Add the Hebrew words and the maps
-- [ ] A9: Write the short browser check and run every check
-
 ### Plan 860 — Reorder from the shelf: a supplier order suggested from par levels and the last stock count
 
-- [ ] A0: Run the reality check
-- [ ] A1: Let a saved order come from stock instead of an event
-- [ ] A2: Test the widened order on a real test database
-- [ ] A3: Let the client read the orders that are still on the way
-- [ ] A4: Write the suggestion logic and its tests
-- [ ] A5: Build the reorder screen
-- [ ] A6: Test the screen
-- [ ] A7: Make the screen reachable
-- [ ] A8: Add the on-screen texts
+- [x] A0: Run the reality check
+- [x] A1: Let a saved order come from stock instead of an event
+- [x] A2: Test the widened order on a real test database
+- [x] A3: Let the client read the orders that are still on the way
+- [x] A4: Write the suggestion logic and its tests
+- [x] A5: Build the reorder screen
+- [x] A6: Test the screen
+- [x] A7: Make the screen reachable
+- [x] A8: Add the on-screen texts
 - [ ] A9: One browser check
-
-### Plan 861 — Stock ledger: stock goes up when goods are received
-
-- [ ] A1: Define what a stock movement is
-- [ ] A2: Register the collection and index it
-- [ ] A3: Write the ledger module
-- [ ] A4: Use the ledger in the stock router
-- [ ] A5: Make receiving raise the stock
-- [ ] A6: Test the ledger
-- [ ] A7: Write down the decision and the folder map
-
-### Plan 862 — Waste logging: a thirty-second form for what was thrown away, and where the loss comes from
-
-- [ ] A1: Define what a waste entry is and what the form may send
-- [ ] A2: Register the collection and index it
-- [ ] A3: Build the waste router
-- [ ] A4: Test the server door
-- [ ] A5: Add the browser's client and the report maths
-- [ ] A6: Build the page
-- [ ] A7: Reach the page
-- [ ] A8: Add the Hebrew texts
-- [ ] A9: Register the new pieces
-- [ ] A10: One browser check
-
-### Plan 863 — Stock count by storage area: shelf order, area counts, a count rhythm with a reminder, and the count's value
-
-- [ ] A1: Define what an area is and what a count now remembers
-- [ ] A2: Register the collection and mark the count's value as money
-- [ ] A3: Teach the stock router areas and value
-- [ ] A4: Test the server door
-- [ ] A5: Write the area rules as plain functions
-- [ ] A6: Add the browser's client for areas
-- [ ] A7: Build the areas dialog
-- [ ] A8: Put areas on the count page
-- [ ] A9: Add the Hebrew texts
-- [ ] A10: Register the new pieces
-- [ ] A11: One browser check
-
-### Plan 865 — Accounting export: the scanned invoices as journal entries in a file the bookkeeper can load
-
-- [ ] A1: Build the journal from saved invoices
-- [ ] A2: Test the journal rules
-- [ ] A3: Add the export dialog to the invoices page
-- [ ] A4: Test the dialog and the one-page UI check
-- [ ] A5: Add the texts, the format document and the maps
-
-### Plan 866 — Delivery-platform commission (Wolt, 10bis) in the profit of a menu dish
-
-- [ ] A1: Store the commission of each delivery platform in the business settings
-- [ ] A2: Give the dish cost service the commission, the profit after it and the platform price
-- [ ] A3: Let the owner type the commissions in the settings
-- [ ] A4: Show the profit as sold on a platform on the restaurant menu
-- [ ] A5: Add the Hebrew texts
-- [ ] A6: Write the one UI check
-
-### Plan 867 — Theoretical vs actual stock
-
-- [ ] A1: Work out expected stock and the difference in one pure function
-- [ ] A2: Let the client list final counts
-- [ ] A3: Build the variance screen
-- [ ] A4: Lay out the screen and its checks
-- [ ] A5: Reach the screen
-- [ ] A6: Add the Hebrew texts
-- [ ] A7: Register the new files
-- [ ] A8: One browser check
-
-### Plan 868 — Close a month: lock the numbers, fill purchases from invoices, reopen with a reason
-
-- [ ] A1: Let a month remember it was closed and why it was reopened
-- [ ] A2: Add up a month's invoices on the server
-- [ ] A3: Close, reopen and read invoice purchases on the server
-- [ ] A4: Test the close, the reopen and the invoice sum
-- [ ] A5: Call the new routes from the browser
-- [ ] A6: Build the frozen dish costs for a close
-- [ ] A7: Add the close bar with its history and reopen box
-- [ ] A8: Wire the bar and the invoice button into the monthly page
-- [ ] A9: Add the texts and the maps
-
-### Plan 869 — Working on a weak connection: tick the prep sheet and keep a stock count without signal
-
-- [ ] A1: Let a tick keep its real time
-- [ ] A2: Build the small helper that keeps unsent work and the last read
-- [ ] A3: Keep prep ticks and the last read when the signal is gone
-- [ ] A4: Show what has not been sent on the prep page
-- [ ] A5: Keep the stock count on the phone when saving fails for lack of signal
-- [ ] A6: Add the Hebrew words and the maps
-- [ ] A7: Write the short browser check and run every check
-
-### Plan 864 — Daily sales and a POS file import
-
-- [ ] A1: Define the stored daily sales record and register it as a server-only, owner-only type
-- [ ] A2: Let the server save, list and total daily sales safely
-- [ ] A3: Prove the server rules with tests so an import can never touch another business or a closed month
-- [ ] A4: Teach the app to read a sales file's columns, dates and quantities and to total them per day and dish
-- [ ] A5: Give the screens one small service for the new router and the aliases
-- [ ] A6: Build the import screen with its four steps
-- [ ] A7: Add the way in and the monthly feed on the sales page
-- [ ] A8: Add the Hebrew texts and the folder maps
-
-### Plan 870 — Clear sign-in and account messages: one message per case, with the next step
-
-- [ ] A1: Write down every answer code the sign-in routes can give, in one shared list
-- [ ] A2: Make the server say exactly why a sign-in failed, with tries left and the lock end time
-- [ ] A3: Prove every sign-in case with server tests, and that no code is missing from the shared list
-- [ ] A4: Build the one message factory the app uses for every account error
-- [ ] A5: Pass the server's code and details through the account services instead of collapsing them
-- [ ] A6: Show the right message and its button in the sign-in window
-- [ ] A7: Tell people why they were signed out
-- [ ] A8: Give old reset and invite links a clear next step
-- [ ] A9: Add the Hebrew texts, the browser check and the inventory line
-
-### Plan 871 — Run 1a card fixes: sign out a removed person within a minute, styled usage box, no "unlimited" tick, copy the invite link
-
-- [ ] A1: Make the server refuse an access token from before a sign-out-everywhere or a removal, within 20 seconds at most
-- [ ] A2: Prove the fast sign-out with server tests
-- [ ] A3: Let an idle app learn within 30 seconds that its session ended
-- [ ] A4: Put the monthly AI usage lines in a proper settings box
-- [ ] A5: Drop the "unlimited" tick: an empty scans box means unlimited
-- [ ] A6: Let the owner copy the invite link and tell them when no email went
-- [ ] A7: Add the Hebrew texts and the inventory line
-
-### Plan 872 — Live updates: a change anyone in a business makes shows at once for everyone in it
-
-- [ ] A1: Build the server's live channel
-- [ ] A2: Send a notice after every write the business's people share
-- [ ] A3: Close a removed or signed-out person's channel at once
-- [ ] A4: Prove the channel's rules with server tests
-- [ ] A5: Keep one live connection per tab in the app and route its notices
-- [ ] A6: Make every data list reload what changed
-- [ ] A7: Record the decision and the inventory line
-
-### Plan 873 — Account screens follow-up: one message for a wrong name or password, invite in a proper popup, styled reset and join pages
-
-- [ ] A1: Make every failed sign-in look the same, with the same lock for unknown names
-- [ ] A2: Prove the same-answer rule with server tests
-- [ ] A3: Show one sign-in message for a wrong name or password
-- [ ] A4: Open the invite and add-without-email forms as real popups
-- [ ] A5: Give the reset and join pages the sign-in window's card
-- [ ] A6: Add the Hebrew texts, the registry and the folder maps
 
 ### Plan 874 — Five screen breakpoints so every phone, tablet and large screen fits
 
-- [ ] 874-1: Give the app five screen steps instead of three, in every place that holds them — new names and values, old narrow step removed — src/styles.scss, src/app/core/styles/_breakpoints.scss, src/app/core/utils/breakpoints.ts, src/app/core/utils/breakpoints.spec.ts, scripts/test/breakpoints-no-literals.test.mjs
-- [ ] 874-2: Recheck every phone and tablet rule so 600–767px screens get the tablet layout correctly — walk all uses of the phone and tablet names — src/app/**/*.scss, src/app/**/*.ts
-- [ ] 874-3: Make small phones (360–389px) fit with tighter spacing and no fixed widths that overflow — src/app/**/*.scss, src/styles.scss
-- [ ] 874-4: Keep tablet pages in a narrow centred column and cap content width on large screens — shared page container token and shells — src/styles.scss, src/app/**/*.scss
-- [ ] 874-5: Update the one-breakpoint-set default to the five-step rule — node scripts/product-defaults.mjs — _shared/product-defaults.md
+- [x] 874-1: Give the app five screen steps instead of three, in every place that holds them — new names and values, old narrow step removed — src/styles.scss, src/app/core/styles/_breakpoints.scss, src/app/core/utils/breakpoints.ts, src/app/core/utils/breakpoints.spec.ts, scripts/test/breakpoints-no-literals.test.mjs
+- [x] 874-2: Recheck every phone and tablet rule so 600–767px screens get the tablet layout correctly — walk all uses of the phone and tablet names — src/app/**/*.scss, src/app/**/*.ts
+- [x] 874-3: Make small phones (360–389px) fit with tighter spacing and no fixed widths that overflow — src/app/**/*.scss, src/styles.scss
+- [x] 874-4: Keep tablet pages in a narrow centred column and cap content width on large screens — shared page container token and shells — src/styles.scss, src/app/**/*.scss
+- [x] 874-5: Update the one-breakpoint-set default to the five-step rule — node scripts/product-defaults.mjs — _shared/product-defaults.md
 - [ ] 874-6: Check the screens at real phone, tablet and large sizes — style QA widths and one e2e spec with screenshots — kit.config.json, e2e/ui/874-1.spec.ts
 
 ### Plan 875 — A reset must choose a new password; the quote link opens the quote on a local slot
-- [ ] A1: Server — plain-password validation, same-password check before the token is used, new hash on the server; error code; tests in `server/test/password-reset.test.js` — server/utils/username.js, server/services/password-reset.js, server/routes/auth.js, shared/auth-error-codes.json, server/test/password-reset.test.js
-- [ ] A2: Client — send the plain password; map `PASSWORD_SAME_AS_OLD`; the Hebrew key — src/app/core/services/password-reset.service.ts, src/app/core/services/password-reset.service.spec.ts, src/app/core/utils/auth-messages.util.ts, src/app/core/utils/auth-messages.util.spec.ts, public/assets/data/dictionary.json
-- [ ] A3: Quote link — `quoteLinkGuard`, its spec and the `q/:token` route — src/app/core/guards/quote-link.guard.ts, src/app/core/guards/quote-link.guard.spec.ts, src/app/app.routes.ts
-- [ ] A4: Maps — breadcrumbs for the guard and the moved helpers; component-families row for the guard; regenerate inventory with `node scripts/inventory.mjs` — server/breadcrumbs.md, src/app/core/guards/breadcrumbs.md, src/app/core/breadcrumbs.md, docs/brain/component-families.md, docs/brain/inventory.md
+- [x] A1: Server — plain-password validation, same-password check before the token is used, new hash on the server; error code; tests in `server/test/password-reset.test.js` — server/utils/username.js, server/services/password-reset.js, server/routes/auth.js, shared/auth-error-codes.json, server/test/password-reset.test.js
+- [x] A2: Client — send the plain password; map `PASSWORD_SAME_AS_OLD`; the Hebrew key — src/app/core/services/password-reset.service.ts, src/app/core/services/password-reset.service.spec.ts, src/app/core/utils/auth-messages.util.ts, src/app/core/utils/auth-messages.util.spec.ts, public/assets/data/dictionary.json
+- [x] A3: Quote link — `quoteLinkGuard`, its spec and the `q/:token` route — src/app/core/guards/quote-link.guard.ts, src/app/core/guards/quote-link.guard.spec.ts, src/app/app.routes.ts
+- [x] A4: Maps — breadcrumbs for the guard and the moved helpers; component-families row for the guard; regenerate inventory with `node scripts/inventory.mjs` — server/breadcrumbs.md, src/app/core/guards/breadcrumbs.md, src/app/core/breadcrumbs.md, docs/brain/component-families.md, docs/brain/inventory.md
 
 - [ ] 876-1: Build one demo-data set that covers every pilot page — invoices, months, menu dishes, sales, price history, orders, equipment, par, counts — server/scripts/lib/demo-pilot-data.js
 - [ ] 876-2: Load that demo set into the QA account and turn on the modules its pages need — server/scripts/seed-qa-business.js, server/test/seed-qa-business.test.js
@@ -981,85 +405,52 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 
 ### Plan 886 — Accounts: staff choose their own password after the terms, sign-out-all tooltip, scan limit shown, live updates reconnect
 
-- [ ] 886-1: Remember that a staff password was set by the owner — add the `mustChangePassword` flag to users, set it on add and on owner reset, clear it on e-mail reset and invite — server/models/user.model.js, server/routes/business.js, server/services/password-reset.js, server/test/business-team.test.js, server/test/team-invites.test.js, server/test/password-reset.test.js
-- [ ] 886-2: Let a person set their own password once, from their own account — new change-own-password route, public user carries the flag — server/routes/auth.js, server/test/auth-change-own-password.test.js, src/app/core/models/user.model.ts
-- [ ] 886-3: Ask for a personal password right after the terms — new gate popup next to the terms gate, `UserService.setOwnPassword` — src/app/core/components/must-change-password-gate/**, src/app/core/services/user.service.ts, src/app/core/services/user.service.spec.ts, src/app/appRoot/app.component.html, src/app/appRoot/app.component.ts
-- [ ] 886-4: Say what the sign-out-everywhere icon does — tooltip on the header icon button, none on the phone menu — src/app/core/components/header/header.component.html, src/app/core/components/header/header.component.ts, src/app/core/components/header/header.component.spec.ts
+- [x] 886-1: Remember that a staff password was set by the owner — add the `mustChangePassword` flag to users, set it on add and on owner reset, clear it on e-mail reset and invite — server/models/user.model.js, server/routes/business.js, server/services/password-reset.js, server/test/business-team.test.js, server/test/team-invites.test.js, server/test/password-reset.test.js
+- [x] 886-2: Let a person set their own password once, from their own account — new change-own-password route, public user carries the flag — server/routes/auth.js, server/test/auth-change-own-password.test.js, src/app/core/models/user.model.ts
+- [x] 886-3: Ask for a personal password right after the terms — new gate popup next to the terms gate, `UserService.setOwnPassword` — src/app/core/components/must-change-password-gate/**, src/app/core/services/user.service.ts, src/app/core/services/user.service.spec.ts, src/app/appRoot/app.component.html, src/app/appRoot/app.component.ts
+- [x] 886-4: Say what the sign-out-everywhere icon does — tooltip on the header icon button, none on the phone menu — src/app/core/components/header/header.component.html, src/app/core/components/header/header.component.ts, src/app/core/components/header/header.component.spec.ts
 - [ ] 886-5: Show the scan limit and what is left in the platform business dialog — the used line follows the typed limit — src/app/pages/platform-dashboard/components/platform-business-dialog/platform-business-dialog.component.ts, .html, .spec.ts
-- [ ] 886-6: Make the live channel keep trying until the person is signed in — retry in `connect()`, spec for start-before-sign-in; if the fix is larger than this, stop and park it (see Execution Notes) — src/app/core/services/live.service.ts, src/app/core/services/live.service.spec.ts
-- [ ] 886-7: Add the new words to the dictionary and the maps — keys in UI/UX Notes; breadcrumbs, component-families and inventory lines for the gate — public/assets/data/dictionary.json, src/app/core/components/breadcrumbs.md, docs/brain/component-families.md, docs/brain/inventory.md
-- [ ] 886-8: Add the sign-in card for the personal-password popup — `e2e/ui/886-1.spec.ts` with `signInQa` — e2e/ui/886-1.spec.ts
-
-### Plan 887 — Demo data for every card the Human could not run
-
-- [ ] 887-1: Give both demo businesses a public request page that takes requests — seed the front-desk profile, status pilot, four kinds enabled, a slug per business — server/scripts/seed-pilot-demo.js, server/scripts/seed-qa-business.js, server/scripts/lib/demo-data.js, server/test/seed-pilot-demo.test.js, server/test/seed-qa-business.test.js
-- [ ] 887-2: Give the stock variance two counts and what happened between them — an older count, receipts, waste and sales days, so one product is missing, one over — server/scripts/lib/demo-pilot-data.js, server/scripts/seed-pilot-demo.js, server/scripts/seed-qa-business.js, server/test/seed-pilot-demo.test.js, server/test/seed-qa-business.test.js
-- [ ] 887-3: Let the old-count marker show on one product — one product only in the older count — server/scripts/lib/demo-pilot-data.js, server/test/seed-pilot-demo.test.js
-- [ ] 887-4: Seed roles with rates and an event with fewer crew than planned — settings.labourRates, labour lines and crew on the wedding — server/scripts/lib/demo-pilot-data.js, server/scripts/lib/demo-data.js, server/test/seed-pilot-demo.test.js, server/test/seed-qa-business.test.js
-- [ ] 887-5: Seed one production unit over three events with a sent supplier snapshot — server/scripts/lib/demo-pilot-data.js, server/scripts/seed-pilot-demo.js, server/scripts/seed-qa-business.js, server/test/seed-pilot-demo.test.js
-- [ ] 887-6: Find why the price-above strip never showed, and give it a file that shows it — reproduce on the existing price list, write the finding, add the demo file and a spec on the real file — docs/demo-files/make.mjs, docs/demo-files/price-list-above-agreed.csv, src/app/pages/inventory/components/product-import/product-import.component.spec.ts, server/scripts/lib/demo-pilot-data.js
-- [ ] 887-7: Add a demo POS sales file for the sales import — docs/demo-files/make.mjs, docs/demo-files/sales-pos-demo.csv
-- [ ] 887-8: List every demo file and demo item with the card that uses it, and keep the list true — docs/demo-files/README.md, server/test/demo-files.test.js
-- [ ] 887-9: Add the sign-in card for the public request page — e2e/ui/887-1.spec.ts
-
-### Plan 888 — Product form purchase units: equal heights, a calmer price question, a tidier price box, and field errors that do not push
-
-- [ ] 888-1: Make the suppliers box and the barcode box the same height — scoped rule in the product form (a multi-select modifier only if needed) — src/app/pages/inventory/components/product-form/product-form.component.scss, src/app/pages/inventory/components/product-form/product-form.component.html, src/app/shared/custom-multi-select/custom-multi-select.component.scss
-- [ ] 888-2: Ask about a special price only when leaving the whole purchase-unit box, and never when pressing Save — focusout on the box, Save button recognised — src/app/pages/inventory/components/product-form/product-form.component.ts, src/app/pages/inventory/components/product-form/product-form.component.html, src/app/pages/inventory/components/product-form/product-form.component.spec.ts
-- [ ] 888-3: Drop the right-hand line of the special-price box and put ₪ inside the price input — src/app/pages/inventory/components/product-form/product-form.component.html, src/app/pages/inventory/components/product-form/product-form.component.scss
-- [ ] 888-4: Show «ממוצע» only when a product has two or more prices — new basis `single`, recipe table unchanged apart from its spec — src/app/core/engine/supplier-choice.ts, src/app/core/engine/supplier-choice.spec.ts, src/app/pages/recipe-builder/components/recipe-ingredients-table/recipe-ingredients-table.component.spec.ts
-- [ ] 888-5: Stop field error messages from pushing other components — appended override block on the engine class — src/styles.scss
-- [ ] 888-6: Check every use of the field error and fix the ones that would now overlap — the table of the 36 files; a gap where needed is added as a selector in the same appended block of src/styles.scss, and a use that needs its own component stylesheet stops the run with an approved: ask — scripts/test/style-888.test.mjs, src/styles.scss
-- [ ] 888-7: Add the sign-in card for the equal heights and the steady error line — e2e/ui/888-1.spec.ts
-
-### Plan 889 — Recipe builder: pick the supplier of an ingredient, and its unit follows
-
-- [ ] 889-1: Find the purchase unit of a supplier in one place — `purchaseOptionFor`, `supplierUnitOf`, `convertLineAmount` with a spec — src/app/core/utils/supplier-unit.util.ts, src/app/core/utils/supplier-unit.util.spec.ts, src/app/core/utils/breadcrumbs.md, docs/brain/component-families.md, docs/brain/inventory.md
-- [ ] 889-2: Cost a recipe line for the supplier picked, and the average through each supplier's own unit — one supplier-aware product branch, old data unchanged — src/app/core/services/recipe-cost.service.ts, src/app/core/services/recipe-cost.service.spec.ts
-- [ ] 889-3: Make the recipe table use the one cost rule — delete its own copy of the product formula, call the service — src/app/pages/recipe-builder/components/recipe-ingredients-table/recipe-ingredients-table.component.ts, src/app/pages/recipe-builder/components/recipe-ingredients-table/recipe-ingredients-table.component.spec.ts
-- [ ] 889-4: Switch the line to the supplier's unit when a supplier is picked — convert the amount, notice with undo, owner only — src/app/pages/recipe-builder/components/recipe-ingredients-table/recipe-ingredients-table.component.ts, src/app/pages/recipe-builder/components/recipe-ingredients-table/recipe-ingredients-table.component.html, src/app/pages/recipe-builder/components/recipe-ingredients-table/recipe-ingredients-table.component.spec.ts
-- [ ] 889-5: Keep two same-symbol units apart in the unit list and show the supplier's unit in the picker — src/app/pages/recipe-builder/components/recipe-ingredients-table/recipe-ingredients-table.component.ts, src/app/shared/supplier-picker/supplier-picker.component.ts, src/app/shared/supplier-picker/supplier-picker.component.html, src/app/shared/supplier-picker/supplier-picker.component.spec.ts
-- [ ] 889-6: Add the new words to the dictionary — keys in UI/UX Notes — public/assets/data/dictionary.json
-- [ ] 889-7: Add the sign-in card for picking the sack supplier of rice — e2e/ui/889-1.spec.ts
-- [ ] 889-8: List every other place that finds a purchase unit by symbol alone — `product-price.util.ts`, `event-plan.engine.ts`, the inventory list, the server import: write the list in Execution Notes; fix only the ones inside this scope — plans/889-recipe-ingredient-supplier-unit.plan.md
+- [x] 886-6: Make the live channel keep trying until the person is signed in — retry in `connect()`, spec for start-before-sign-in; if the fix is larger than this, stop and park it (see Execution Notes) — src/app/core/services/live.service.ts, src/app/core/services/live.service.spec.ts
+- [x] 886-7: Add the new words to the dictionary and the maps — keys in UI/UX Notes; breadcrumbs, component-families and inventory lines for the gate — public/assets/data/dictionary.json, src/app/core/components/breadcrumbs.md, docs/brain/component-families.md, docs/brain/inventory.md
+- [x] 886-8: Add the sign-in card for the personal-password popup — `e2e/ui/886-1.spec.ts` with `signInQa` — e2e/ui/886-1.spec.ts
 
 ### Plan 890 — Invoice and menu imports: say when the file is not kept, explain every flag, unknown supplier in the field, fix the draft save
 
 - [ ] 890-1: Tell the user when the invoice photo was not kept — warn once on a read whose file id is empty, same words as the menu photo — product-import.component.ts, product-import.component.spec.ts
-- [ ] 890-2: Give every review row a reason code on the server — `reviewReason` set where `needsReview` is set, six codes in order — server/utils/price-list-import.js, server/test/price-list-import.test.js, src/app/core/services/product-import.service.ts
+- [x] 890-2: Give every review row a reason code on the server — `reviewReason` set where `needsReview` is set, six codes in order — server/utils/price-list-import.js, server/test/price-list-import.test.js, src/app/core/services/product-import.service.ts
 - [ ] 890-3: Explain every flag chip with a tooltip — `importFlagReason` maps the code to a dictionary key, the chips read it — invoice-import.util.ts, product-import.component.html, product-import.component.ts, product-import.component.spec.ts, public/assets/data/dictionary.json
-- [ ] 890-4: Let products made from an invoice photo point at its file — stamp the verified invoice file id on created products — server/routes/product-import.js, server/test/product-import-invoice.test.js
+- [x] 890-4: Let products made from an invoice photo point at its file — stamp the verified invoice file id on created products — server/routes/product-import.js, server/test/product-import-invoice.test.js
 - [ ] 890-5: Let recipes saved from a menu import carry the import's file — draft service keeps the id, the import passes it, the builder saves it — ai-recipe-draft.service.ts and spec, menu-import.component.ts and spec, recipe-ai-flow.service.ts and spec, recipe-builder.page.ts
 - [ ] 890-6: Let the supplier field show a name and a clickable tag — `freeText`, `freeTextTag`, `freeTextTagClick` on the single select; a typed new name reports through `addNewChosen` — custom-select.component.ts/.html/.scss/.spec.ts, docs/brain/component-families.md, docs/brain/inventory.md
 - [ ] 890-7: Put the unknown invoice supplier into the supplier field and remove the add button — header strip uses the new inputs and `allowTypedAdd`; the component opens the add flow for the tag and for a typed name — invoice-header-strip/**, product-import.component.ts/.html/.spec.ts
 - [ ] 890-8: Show only menu matches of 60% or more — `MATCH_FLOOR` to 0.6 and the spec boundary — menu-import.util.ts, menu-import.util.spec.ts
 - [ ] 890-9: Find and fix the draft save that names no field — first reproduce with a draft whose equipment matches nothing and a draft yield of 0, write the finding in Execution Notes, then drop unmatched equipment rows on prefill and name the equipment and yield errors in `getRecipeValidationError_` — recipe-ai-flow.service.ts and spec, recipe-builder.page.ts and spec, public/assets/data/dictionary.json
-- [ ] 890-10: Add the new words to the dictionary — the keys in UI/UX Notes — public/assets/data/dictionary.json
-- [ ] 890-11: Add the card that checks the «לבדיקה» tooltip — e2e/ui/890-1.spec.ts
-- [ ] 890-12: Update the maps — breadcrumbs of shared, pages and core/services; the custom-select entry in the families file and the inventory — src/app/shared/breadcrumbs.md, src/app/pages/breadcrumbs.md, src/app/core/services/breadcrumbs.md, docs/brain/component-families.md, docs/brain/inventory.md
+- [x] 890-10: Add the new words to the dictionary — the keys in UI/UX Notes — public/assets/data/dictionary.json
+- [x] 890-11: Add the card that checks the «לבדיקה» tooltip — e2e/ui/890-1.spec.ts
+- [x] 890-12: Update the maps — breadcrumbs of shared, pages and core/services; the custom-select entry in the families file and the inventory — src/app/shared/breadcrumbs.md, src/app/pages/breadcrumbs.md, src/app/core/services/breadcrumbs.md, docs/brain/component-families.md, docs/brain/inventory.md
 
 ### Plan 891 — Upload several invoices at once and review them on one screen
 
-- [ ] 891-1: Read the current single-invoice flow and write down what must stay — list the signals `readAndFill_` sets, what `saveAll` sends, the error mapping; write it in Execution Notes — plans/891-several-invoices-one-review-screen.plan.md
+- [x] 891-1: Read the current single-invoice flow and write down what must stay — list the signals `readAndFill_` sets, what `saveAll` sends, the error mapping; write it in Execution Notes — plans/891-several-invoices-one-review-screen.plan.md
 - [ ] 891-2: Move the per-invoice review state into one object an entry can own — rows, supplier, date, number, credit flag, invoice state, the same shape the single review uses today — invoice-import.util.ts, product-import.component.ts
 - [ ] 891-3: Add the queue that reads files one call each — states, two at a time, retry, remove, duplicates, type and size checks — invoice-batch/invoice-batch.service.ts and spec, gemini.service.ts if the file checks are shared
 - [ ] 891-4: Let the file inputs take several files and open the right review — one file keeps the old path, two or more start the batch — product-import.component.ts/.html/.spec.ts
 - [ ] 891-5: Build the batch review with one section per invoice — head, header strip, lines, own save — invoice-batch/invoice-batch.component.ts/.html/.scss/.spec.ts, invoice-header-strip/**
 - [ ] 891-6: Save one invoice or all ready ones, one after another — each through the existing apply call; result per section; a failure leaves the rest — invoice-batch.component.ts, product-import.service.ts and spec
 - [ ] 891-7: Add drop of files on the import area and the add-more button — product-import.component.html/.ts/.scss
-- [ ] 891-8: Add the new words to the dictionary — the keys in UI/UX Notes — public/assets/data/dictionary.json
-- [ ] 891-9: Add the card and the maps — `[ui]` spec, breadcrumbs, families, inventory — e2e/ui/891-1.spec.ts, src/app/pages/breadcrumbs.md, src/app/core/services/breadcrumbs.md, docs/brain/component-families.md, docs/brain/inventory.md
+- [x] 891-8: Add the new words to the dictionary — the keys in UI/UX Notes — public/assets/data/dictionary.json
+- [x] 891-9: Add the card and the maps — `[ui]` spec, breadcrumbs, families, inventory — e2e/ui/891-1.spec.ts, src/app/pages/breadcrumbs.md, src/app/core/services/breadcrumbs.md, docs/brain/component-families.md, docs/brain/inventory.md
 
 ### Plan 892 — Stock count areas: multi-select, drag to order, add products from the area itself; phone header lines up
 
-- [ ] 892-1: Re-check the phone header in a clean browser and write down what is seen — screenshots at 360 and 390 px of the whole-kitchen sheet and of one area, with no DevTools, and the measured left edge of the first header cell against the first row cell; write the finding in Execution Notes before any change — plans/892-stock-count-areas-multiselect-drag-phone-header.plan.md
+- [x] 892-1: Re-check the phone header in a clean browser and write down what is seen — screenshots at 360 and 390 px of the whole-kitchen sheet and of one area, with no DevTools, and the measured left edge of the first header cell against the first row cell; write the finding in Execution Notes before any change — plans/892-stock-count-areas-multiselect-drag-phone-header.plan.md
 - [ ] 892-2: Fix the phone header only if 892-1 saw it drift — hide the header cells at the phone width, or give header and rows the same fixed tracks; one spec line pins it — stock-count.component.ts, stock-count.component.html, stock-count.component.scss, stock-count.component.spec.ts
 - [ ] 892-3: Add the pure helpers for an area's product list — move one, add several, remove one — stock-area.util.ts, stock-area.util.spec.ts
 - [ ] 892-4: Build the area editor panel — multi-select to add many, draggable list with grip and keyboard, remove per item, save and cancel — stock-area-editor/stock-area-editor.component.ts/.html/.scss/.spec.ts
 - [ ] 892-5: Open the editor from the area chip on the count page — edit button for owner and consultant on a chosen area, panel under the chips, rows follow the save — stock-count.component.ts, stock-count.component.html, stock-count.component.spec.ts
 - [ ] 892-6: Make the manage popup only manage areas — remove its product list, search and up/down buttons; saving never touches existing products — stock-areas-dialog/stock-areas-dialog.component.ts/.html/.scss/.spec.ts
-- [ ] 892-7: Add the new words to the dictionary — the keys in UI/UX Notes — public/assets/data/dictionary.json
-- [ ] 892-8: Add the card and the maps — `[ui]` spec, breadcrumbs, families, inventory — e2e/ui/892-1.spec.ts, src/app/pages/breadcrumbs.md, docs/brain/component-families.md, docs/brain/inventory.md
+- [x] 892-7: Add the new words to the dictionary — the keys in UI/UX Notes — public/assets/data/dictionary.json
+- [x] 892-8: Add the card and the maps — `[ui]` spec, breadcrumbs, families, inventory — e2e/ui/892-1.spec.ts, src/app/pages/breadcrumbs.md, docs/brain/component-families.md, docs/brain/inventory.md
 
 ### Plan 893 — Waste report export, daily prep opens the recipe at the amount to make, units beside par and stock
 
@@ -1069,53 +460,19 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] 893-4: Make the cook view open at an amount and unit from the link — read `qty` and `unit`, accept only the recipe's yield unit or a conversion — cook-view.page.ts, cook-view.page.spec.ts
 - [ ] 893-5: Make the daily-prep recipe link carry the amount to make — query params from `cookLinkParams` — daily-prep-lines.util.ts and spec, daily-prep.page.html/.ts/.spec.ts
 - [ ] 893-6: Show the unit beside par and stock on daily prep, and the par amount as the hint in the stock box — new key, placeholder, unit label, nothing saved until typed — daily-prep.page.html/.ts/.scss/.spec.ts
-- [ ] 893-7: Add the new words to the dictionary — the keys in UI/UX Notes — public/assets/data/dictionary.json
-- [ ] 893-8: Add the card and the maps — `[ui]` spec, breadcrumbs, families, inventory — e2e/ui/893-1.spec.ts, src/app/pages/breadcrumbs.md, src/app/core/services/breadcrumbs.md, docs/brain/component-families.md, docs/brain/inventory.md
-
-### Plan 894 — Events: timeline rows stay put, crew shows what is missing, order texts rounded, one delivery date
-
-- [ ] 894-1: Reproduce the swapped times in a spec before fixing — open the card, type an earlier time on a later row, see the rows reorder under the user — src/app/pages/menu-intelligence/components/event-timeline-panel/event-timeline-panel.component.spec.ts
-- [ ] 894-2: Keep timeline rows in place while typing, sort only on close and save — held order in the panel, sort when the card closes and before the list is saved; new step goes after the last — src/app/pages/menu-intelligence/components/event-timeline-panel/event-timeline-panel.component.ts, src/app/core/utils/event-timeline.util.ts, src/app/core/utils/event-timeline.util.spec.ts
-- [ ] 894-3: Name each time field by its own step — arrival, set-up, serving — `timeline_step_<key>` as the field label — src/app/pages/menu-intelligence/components/event-timeline-panel/event-timeline-panel.component.html
-- [ ] 894-4: Tell the owner when no crew roles exist, with a link to set them — hint line replaces the empty role dropdown — src/app/pages/menu-intelligence/components/event-crew-panel/event-crew-panel.component.ts, .html, .scss, public/assets/data/dictionary.json
-- [ ] 894-5: Show a planned-versus-assigned total line and the shortage in the crew card — `computed()` over crew rows and labour lines — src/app/pages/menu-intelligence/components/event-crew-panel/event-crew-panel.component.ts, .html, .spec.ts
-- [ ] 894-6: Round quantities and use Hebrew unit names in the supplier order email — new server util mirroring the rounding rule, a test table shared with the client rule — server/utils/order-text.js, server/test/order-text.test.js, server/routes/purchase-orders.js, server/test/purchase-order-email.test.js
-- [ ] 894-7: Use the shared rounding in the credit request text — replace the 3-decimal helper — src/app/shared/credit-request-dialog/credit-request.util.ts, src/app/shared/credit-request-dialog/credit-request.util.spec.ts
-- [ ] 894-8: Drop «להזמין עד» from the order sheet and the reorder page, keep next delivery and the late warning — remove `orderByText` from both card models and templates — src/app/pages/menu-intelligence/components/supplier-orders/supplier-orders.component.ts, .html, .spec.ts, src/app/pages/inventory/components/reorder/reorder.component.ts, .html, .spec.ts
-- [ ] 894-9: List every other place a quantity is written into text — grep `buyQty`, `qty` string templates in `server/` and the browser; write the list in Execution Notes (do not fix here) — plans/894-events-timeline-crew-order-texts.plan.md
-- [ ] 894-10: Add the card spec for the timeline — `e2e/ui/894-1.spec.ts` — e2e/ui/894-1.spec.ts
-
-### Plan 895 — Restaurant menu: open a dish by clicking its row, dish name links to its recipe, calm row hover
-
-- [ ] 895-1: Make the hover cover every cell of a row, and keep a changed-cost row readable — descendant selector, a `--changed` hover tint, a node test that pins the selector — src/styles.scss, scripts/test/style-895.test.mjs
-- [ ] 895-2: Open a dish by clicking its row, remove the pencil — row click, Enter, tabindex, pointer cursor, action buttons stop the click — src/app/pages/restaurant-menu/restaurant-menu.page.html, .ts, .spec.ts
-- [ ] 895-3: Make the dish name a link to its recipe, Back returns to the menu — first recipe component, `leaveFor` with the menu path, plain text when no recipe — src/app/pages/restaurant-menu/restaurant-menu.page.html, .ts, .spec.ts
-- [ ] 895-4: Check the recipe builder returns to the menu — one new case with `returnUrl=/restaurant-menu` — src/app/pages/recipe-builder/recipe-builder.page.spec.ts
-- [ ] 895-5: Look at the hover on the other list pages and write the result — screenshots of three list pages at desktop and phone width, one line per page in Execution Notes — plans/895-restaurant-menu-row-click-recipe-link-hover.plan.md
-- [ ] 895-6: Add the card spec — `e2e/ui/895-1.spec.ts` — e2e/ui/895-1.spec.ts
-
-### Plan 896 — App-wide: drop the clear × from dropdowns, page loads look the same on reload
-
-- [ ] 896-1: Make the × take no width while hidden — host `display: none` when not visible, fade only on show — src/app/shared/input-clear/input-clear.component.scss, .html, .ts, .spec.ts
-- [ ] 896-2: Remove the × from the select and multi-select dropdowns — template, import, spec cases — src/app/shared/custom-select/**, src/app/shared/custom-multi-select/**
-- [ ] 896-3: Remove the × from the chip search dropdown and the search combobox — template, import, spec cases; Backspace and Escape cases replace the click case — src/app/shared/chip-search-dropdown/**, src/app/shared/search-combobox/**
-- [ ] 896-4: Reproduce the reload in a spec before changing routes — a route-table spec that lists which routes have which resolvers, and a shell spec that shows the overlay on first navigation — src/app/app.routes.spec.ts, src/app/appRoot/app.component.spec.ts
-- [ ] 896-5: Check every list page in the table for a loader and an error state — one line per page in Execution Notes: has `isLoading_`, shows `app-loader`, shows no empty state while loading, has a retry; a page that fails moves to «keeps blocking» or is fixed in 896-6 — plans/896-clear-button-reload-loader.plan.md
-- [ ] 896-6: Make the list routes non-blocking and let each page load its own data — remove the resolvers from the table, call `ensureLoaded` in the page, fill the loader slot, one spec per page — src/app/app.routes.ts and the page folders listed in the scope
-- [ ] 896-7: Keep the app overlay off the first navigation of a non-blocking route — the shell shows the overlay only for a blocking route, a data reload or the loading flag — src/app/appRoot/app.component.html, .ts, .spec.ts
-- [ ] 896-8: Add the card spec and the gotcha note — `e2e/ui/896-1.spec.ts`; one paragraph in gotchas — e2e/ui/896-1.spec.ts, docs/brain/gotchas.md
-- [ ] 896-9: Update the maps — `docs/brain/component-families.md` clear-button entry (page search boxes only), `docs/brain/inventory.md`, the two breadcrumbs — docs/brain/component-families.md, docs/brain/inventory.md, src/app/shared/breadcrumbs.md, src/app/pages/breadcrumbs.md
+- [x] 893-7: Add the new words to the dictionary — the keys in UI/UX Notes — public/assets/data/dictionary.json
+- [x] 893-8: Add the card and the maps — `[ui]` spec, breadcrumbs, families, inventory — e2e/ui/893-1.spec.ts, src/app/pages/breadcrumbs.md, src/app/core/services/breadcrumbs.md, docs/brain/component-families.md, docs/brain/inventory.md
 
 ### Plan 897 — Recipe builder export in the same popup as the menu export
 
 - [ ] 897-1: Extract the menu's export popup into one shared sheet — move the markup and the `.mes-*` look into `app-export-sheet`, driven by a `groups` input, with its own spec — src/app/shared/export-sheet/export-sheet.component.ts, .html, .scss, .spec.ts
-- [ ] 897-2: Make the menu's export popup use the shared sheet with no visible change — thin wrapper that keeps its inputs and outputs, existing spec stays green — src/app/pages/menu-intelligence/components/menu-export-sheet/menu-export-sheet.component.ts, .html, .scss, .spec.ts
-- [ ] 897-3: Group a recipe's shopping list by supplier — new util built on the menu's supplier choice, with a spec — src/app/core/utils/recipe-supplier-split.util.ts, src/app/core/utils/recipe-supplier-split.util.spec.ts
-- [ ] 897-4: Add the by-supplier shopping list to the recipe export — workbook, preview payload, `ExportService` delegation — src/app/core/services/recipe-export.service.ts, .spec.ts, src/app/core/services/export.service.ts, .spec.ts, src/app/core/utils/export.util.ts
-- [ ] 897-5: Open the recipe builder's export in the shared popup — new groups, `onAction`, sheet signals; remove the toolbar markup and signals — src/app/pages/recipe-builder/recipe-builder.page.html, .ts, .scss, .spec.ts, src/app/pages/recipe-builder/services/recipe-builder-export.service.ts, .spec.ts
-- [ ] 897-6: Delete the top export panel once nothing uses it — grep for `app-export-toolbar-overlay` and its styles, delete the component folder, list any other user in Execution Notes before deleting — src/app/shared/export-toolbar-overlay/**
-- [ ] 897-7: Check the cook view export still works — one spec case through `cook-view-export.service.ts` — src/app/pages/cook-view/services/cook-view-export.service.ts
-- [ ] 897-8: Add the new words, the card spec and the maps — dictionary keys, `e2e/ui/897-1.spec.ts`, `docs/brain/component-families.md` (export sheet entry), `docs/brain/inventory.md`, the three breadcrumbs — public/assets/data/dictionary.json, e2e/ui/897-1.spec.ts, docs/brain/component-families.md, docs/brain/inventory.md
+- [x] 897-2: Make the menu's export popup use the shared sheet with no visible change — thin wrapper that keeps its inputs and outputs, existing spec stays green — src/app/pages/menu-intelligence/components/menu-export-sheet/menu-export-sheet.component.ts, .html, .scss, .spec.ts
+- [x] 897-3: Group a recipe's shopping list by supplier — new util built on the menu's supplier choice, with a spec — src/app/core/utils/recipe-supplier-split.util.ts, src/app/core/utils/recipe-supplier-split.util.spec.ts
+- [x] 897-4: Add the by-supplier shopping list to the recipe export — workbook, preview payload, `ExportService` delegation — src/app/core/services/recipe-export.service.ts, .spec.ts, src/app/core/services/export.service.ts, .spec.ts, src/app/core/utils/export.util.ts
+- [x] 897-5: Open the recipe builder's export in the shared popup — new groups, `onAction`, sheet signals; remove the toolbar markup and signals — src/app/pages/recipe-builder/recipe-builder.page.html, .ts, .scss, .spec.ts, src/app/pages/recipe-builder/services/recipe-builder-export.service.ts, .spec.ts
+- [x] 897-6: Delete the top export panel once nothing uses it — grep for `app-export-toolbar-overlay` and its styles, delete the component folder, list any other user in Execution Notes before deleting — src/app/shared/export-toolbar-overlay/**
+- [x] 897-7: Check the cook view export still works — one spec case through `cook-view-export.service.ts` — src/app/pages/cook-view/services/cook-view-export.service.ts
+- [x] 897-8: Add the new words, the card spec and the maps — dictionary keys, `e2e/ui/897-1.spec.ts`, `docs/brain/component-families.md` (export sheet entry), `docs/brain/inventory.md`, the three breadcrumbs — public/assets/data/dictionary.json, e2e/ui/897-1.spec.ts, docs/brain/component-families.md, docs/brain/inventory.md
 
 ### Plan 902 — List rows: a hover you can see, one colour for an unfinished row, names on two lines (`plans/design/902-list-row-hover-one-colour-two-line-names.plan.md`)
 - [ ] A1: Give list rows a hover colour you can actually see and paint every cell with it — new hover token, the shared hover rule and the carousel cell — src/styles.scss, src/app/shared/column-carousel/**
@@ -1173,3 +530,17 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 ### Plan 911 — Server: update the MongoDB driver past the critical advisory (`plans/911-server-mongodb-driver-critical-advisory.plan.md`)
 - [ ] J1: Update the database driver past the critical advisory — mongoose release or a pnpm override — server/package.json, pnpm-lock.yaml
 - [ ] J2: Fix whatever the driver update breaks and keep every server test green — server tests — server/db.js, server/test/**
+
+### Plan 883 — The restaurant dish popup: food cost %, several recipes and products, units of a recipe, and its cost bugs (`plans/883-dish-popup-cost-sources.plan.md`)
+- [ ] 883-1: Find why saving an existing product is refused — reproduce on a product, name the exact schema issue, write it in Execution Notes — one server test that saves a dish with each seeded product's base unit and purchase units through `menuDishSchema`, plus the popup spec with a product shaped like the demo products; if the issue is a schema or popup bug, fix it here (the fix must not weaken `strictObject`) — server/test/dish-analysis-schema.test.js, src/app/pages/restaurant-menu/components/menu-dish-dialog/menu-dish-dialog.component.spec.ts, shared/schemas/entities/menu-dish.schema.ts
+- [ ] 883-2: Let a dish hold a list of recipes and products in the stored shape — add `components` as a cost source, keep reading old dishes — `DISH_COST_SOURCES` + `components`, `FIELDS_OF`/`SOURCE_FIELDS` extended, new `dishComponentsOf`, exported `DishComponent` type, strict rules from Functional Requirement 4 — shared/schemas/entities/menu-dish.schema.ts, src/app/core/models/menu-dish.model.ts, server/test/dish-analysis-schema.test.js, server/test/dish-analysis-store.test.js
+- [ ] 883-3: Cost a dish from all its recipes and products — `costOf` sums `dishComponentsOf`, old dishes cost the same as before — Functional Requirement 6; frozen months and commission profit need no change because they read `costOf` (state this in the spec) — src/app/core/services/menu-dish-cost.service.ts, src/app/core/services/menu-dish-cost.service.spec.ts
+- [ ] 883-4: List the units a recipe or dish has for the quantity picker — new `recipeUnitsOf(recipe)` — yield unit then conversion units, unique, trimmed — src/app/core/utils/recipe-units.util.ts, src/app/core/utils/recipe-units.util.spec.ts
+- [ ] 883-5: Rebuild the source part of the dish popup: two chips, a + and a list, two single options — draft signals `recipeRows_`, `productRows_`, `mode_`; no `recipeId_`/`productId_` kept; remove button; focus rules; `toDoc_` writes `components` — src/app/pages/restaurant-menu/components/menu-dish-dialog/menu-dish-dialog.component.ts, .html, .scss, .spec.ts
+- [ ] 883-6: Show the food cost % in the popup and drop a removed item's cost at once — `live_` adds `foodPct` and over-target from `MenuDishCostService`; save button explains why it is disabled — src/app/pages/restaurant-menu/components/menu-dish-dialog/menu-dish-dialog.component.ts, .html, .spec.ts
+- [ ] 883-7: Show a readable reason when a dish save is refused — label the menu-dish fields; the popup shows `saveRefusalMessage` text instead of raw server text — src/app/core/utils/server-refusal.util.ts, src/app/core/utils/server-refusal.util.spec.ts, src/app/pages/restaurant-menu/components/menu-dish-dialog/menu-dish-dialog.component.ts, public/assets/data/dictionary.json
+- [ ] 883-8: Make the menu page and the price-change impact read dishes with several sources — gone-text by the single source kind, impact suggestions through `dishComponentsOf` — src/app/pages/restaurant-menu/restaurant-menu.page.html, src/app/pages/restaurant-menu/restaurant-menu.page.ts, src/app/pages/restaurant-menu/restaurant-menu.page.spec.ts, src/app/pages/inventory/components/product-import/product-import.component.ts, src/app/pages/inventory/components/product-import/product-import.component.spec.ts
+- [ ] 883-9: Add the new words to the dictionary — the keys listed in UI/UX Notes — public/assets/data/dictionary.json
+- [ ] 883-10: Seed a demo dish with two recipes and a product, and the cards that test it — a seventh standing-menu dish `menu_7` «דמו — פלטת עוף וסלט» (price 88, course main): `components` = recipe `dish('chickenBreast')` 1 in that recipe's yield unit, recipe `dish('salsaSalad')` 1 in its yield unit, product `prod('salmon')` 0.1 kg; the two seed tests count dishes (6 → 7) and the cost-source list gets `components`; the `[ui]` spec reads it — server/scripts/lib/demo-pilot-data.js, server/test/seed-pilot-demo.test.js, server/test/seed-qa-business.test.js, e2e/ui/883-1.spec.ts
+- [ ] 883-11: Update the maps — `docs/agent/standards-backend.md` menuDishes row (costSource list + `components`), `docs/brain/component-families.md` `menu-dish-cost` (reads `dishComponentsOf`; the popup shows food cost %), `docs/brain/inventory.md` (the new util) — docs/agent/standards-backend.md, docs/brain/component-families.md, docs/brain/inventory.md
+- [ ] 883-12: List the same refusal elsewhere — grep every `save_refused_hidden` path: which entities have fields missing from `PATH_LABEL_KEYS`; write the list in Execution Notes (do not fix them here) — plans/883-dish-popup-cost-sources.plan.md
