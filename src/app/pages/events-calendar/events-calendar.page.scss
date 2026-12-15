@@ -113,12 +113,6 @@ a.cal-pill:hover {
   flex: none;
 }
 
-.cal-pill-name {
-  min-inline-size: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 .cal-pill--done {
   opacity: 0.6;
 }

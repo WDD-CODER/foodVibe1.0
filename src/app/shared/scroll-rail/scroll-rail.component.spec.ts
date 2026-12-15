@@ -5,6 +5,7 @@ import { LucideAngularModule } from 'lucide-angular'
 import { ScrollRailComponent, normalizedScrollStart, railItems } from './scroll-rail.component'
 import { TranslationService } from '@services/translation.service'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
+import { TABLET_DOWN_QUERY } from '@utils/breakpoints'
 
 @Component({
   standalone: true,
@@ -310,7 +311,7 @@ describe('ScrollRailComponent', () => {
     })
 
     it('snaps the items inside a one-child wrapper on a phone or tablet', () => {
-      if (!matchMedia('(max-width: 1023px)').matches) {
+      if (!matchMedia(TABLET_DOWN_QUERY).matches) {
         pending('the test window is wider than a tablet')
         return
       }

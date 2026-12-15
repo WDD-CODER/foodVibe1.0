@@ -78,10 +78,7 @@
   }
 
   .quote-row-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-1) var(--space-2);
-    align-items: center;
+    --cluster-gap: var(--space-1) var(--space-2);
   }
 
   .quote-email {

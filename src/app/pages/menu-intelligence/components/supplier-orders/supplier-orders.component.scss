@@ -158,10 +158,8 @@
   }
 
   .so-terms-row {
-    display: flex;
-    flex-wrap: wrap;
-    row-gap: var(--space-1);
-    column-gap: var(--space-3);
+    --cluster-gap: var(--space-1) var(--space-3);
+
     align-items: baseline;
   }
 

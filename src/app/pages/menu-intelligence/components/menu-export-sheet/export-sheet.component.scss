@@ -163,6 +163,10 @@
   }
 }
 
+.mes-action[aria-disabled='true'] {
+  cursor: not-allowed;
+}
+
 .mes-action--wide {
   inline-size: 100%;
 }

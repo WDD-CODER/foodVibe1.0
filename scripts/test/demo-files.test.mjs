@@ -17,10 +17,17 @@ before(async () => {
   const ts = require('typescript')
   const out = mkdtempSync(join(tmpdir(), 'demo-files-'))
   const utils = join(root, 'src', 'app', 'core', 'utils')
-  for (const name of ['csv.util', 'import-file.util']) {
-    const source = readFileSync(join(utils, `${name}.ts`), 'utf8')
+  const sources = [
+    ['csv.util', join(utils, 'csv.util.ts')],
+    ['import-file.util', join(utils, 'import-file.util.ts')],
+    ['price-unit', join(root, 'shared', 'schemas', 'units', 'price-unit.ts')]
+  ]
+  for (const [name, path] of sources) {
+    const source = readFileSync(path, 'utf8')
     const js = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ES2022, target: ts.ScriptTarget.ES2022 } }).outputText
-    writeFileSync(join(out, `${name}.mjs`), js.replace(/from '\.\/csv\.util'/g, "from './csv.util.mjs'"))
+    writeFileSync(join(out, `${name}.mjs`), js
+      .replace(/from '\.\/csv\.util'/g, "from './csv.util.mjs'")
+      .replace(/from '@schemas\/units\/price-unit'/g, "from './price-unit.mjs'"))
   }
   util = await import(pathToFileURL(join(out, 'import-file.util.mjs')).href)
 })
@@ -41,7 +48,7 @@ describe('demo files', () => {
     const names = readdirSync(files)
     const readme = readFileSync(join(files, 'README.md'), 'utf8')
     for (const name of names.filter(n => /\.(csv|xlsx)$/.test(n))) assert.ok(readme.includes(`\`${name}\``), `${name} is not in the README`)
-    assert.equal(names.filter(n => /\.(csv|xlsx)$/.test(n)).length, 7)
+    assert.equal(names.filter(n => /\.(csv|xlsx)$/.test(n)).length, 9)
   })
 
   it('price-list-hebrew.csv: name + price found, 12 rows, 2 with no unit', () => {

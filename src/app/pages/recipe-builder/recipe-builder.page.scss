@@ -132,7 +132,7 @@
   }
 
   .rb-allergens-label {
-    font-weight: 600;
+    font-weight: var(--fw-semibold);
   }
 
   &.is-collapsed {

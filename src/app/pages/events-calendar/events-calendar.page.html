@@ -86,7 +86,7 @@
           @if (event.startTime) {
           <span class="cal-pill-time">{{ event.startTime }}</span>
           }
-          <span class="cal-pill-name">{{ event.name }}</span>
+          <span class="cal-pill-name c-ellipsis">{{ event.name }}</span>
         </a>
         } @if (eventsOf_(day).length > maxPills_) {
         <button type="button" class="cal-more" [appTooltip]="dayLabel_(day)" (click)="openWeekOf_(day)">

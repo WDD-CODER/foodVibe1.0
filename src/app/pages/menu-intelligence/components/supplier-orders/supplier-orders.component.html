@@ -122,11 +122,11 @@
             @if (terms.nextText || terms.minimumText) {
               <div class="so-terms">
                 @if (terms.nextText) {
-                  <span class="so-terms-row">{{ terms.nextText }}</span>
+                  <span class="c-cluster so-terms-row">{{ terms.nextText }}</span>
                 }
                 @if (terms.schedule?.kind === 'late') {
                   <span
-                    class="so-terms-row so-terms-warn so-terms-late"
+                    class="c-cluster so-terms-row so-terms-warn so-terms-late"
                     tabindex="0"
                     [appTooltip]="'supplier_terms_late_hint' | translatePipe"
                   >
@@ -135,7 +135,7 @@
                   </span>
                 }
                 @if (terms.minimumText) {
-                  <span class="so-terms-row so-terms-warn so-terms-min">{{ terms.minimumText }}</span>
+                  <span class="c-cluster so-terms-row so-terms-warn so-terms-min">{{ terms.minimumText }}</span>
                 }
               </div>
             }
