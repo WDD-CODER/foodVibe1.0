@@ -19,7 +19,7 @@ Goal: the server audit has no critical finding and every server test still passe
 Done when:
 - [auto] in `server/`, `pnpm audit --prod --audit-level critical` exits 0.
 - [auto] `pnpm run test:server` passes.
-- [human] On the local app · sign in, open the products list and save a product · everything loads and saves as before.
+- [x] [human] On the local app · sign in, open the products list and save a product · everything loads and saves as before.
 - [auto] `pnpm run build` and `pnpm run lint` pass.
 - [auto] `node scripts/log-query.mjs --since=plan-start --level=error` → no entries.
 
@@ -142,3 +142,4 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - found while merging PR #763; pre-existing on main, not caused by the merge.
 - 2026-12-15 wt-1: mongoose 8.24 -> 9.13.5 (driver 7.9.1); server audit critical exit 0. Driver 7 words the standalone-transaction error differently ("does not support retryable writes", code 20 nested), so replaceCollection no longer fell back on local/test Mongo (3 tests failed). Human approved server/routes/generic.js; the check now reads all three shapes. Server tests 3904/3904, build ok, lint 0 errors (app); server lint has 2 errors that are on main too.
 - decision: behaviour: mongoose major bump (8 -> 9) rather than a pnpm override of the driver under mongoose 8 (unsupported pair) — reverse: revert server/package.json + lock.
+- 2026-12-15: the Human validated the card (done).
