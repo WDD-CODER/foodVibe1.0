@@ -1,6 +1,6 @@
 # Plan 900 — Date and time fields, page header and top bar tap targets and no sideways scroll on phones
 
-Status: draft
+Status: done
 Track: design
 Depends-on: none
 Snapshot: 3d42c165

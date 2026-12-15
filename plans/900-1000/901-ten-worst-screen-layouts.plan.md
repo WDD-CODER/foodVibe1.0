@@ -1,6 +1,6 @@
 # Plan 901 — Fix the ten worst screen layouts found by the style check
 
-Status: draft
+Status: done
 Track: design
 Depends-on: 899
 Snapshot: 3d42c165
