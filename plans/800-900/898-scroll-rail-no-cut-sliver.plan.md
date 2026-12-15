@@ -1,6 +1,6 @@
 # Plan 898 — Scroll rail shows no cut-off sliver of the last tab
 
-Status: draft
+Status: done
 Track: design
 Depends-on: none
 Snapshot: 3d42c165
