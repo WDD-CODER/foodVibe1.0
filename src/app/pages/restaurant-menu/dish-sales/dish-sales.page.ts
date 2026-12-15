@@ -60,12 +60,23 @@ const EMPTY_DRAFT: Draft = { sold: null, returned: null, reasons: [] }
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class DishSalesPage {
-  /** Declared columns: the type falls first, then the reasons button; the name and the two number boxes stay. */
+  /**
+   * Declared columns: the type falls first, then the reasons button; the name and the two number boxes stay.
+   * Plan 901: on a phone the name track shrinks too (it kept its 8rem floor and pushed the row off the screen),
+   * so the name, the two boxes and the switching column with the dish type all fit at 375px.
+   */
   protected readonly columns: readonly ListColumn[] = [
-    { id: 'name', track: 'minmax(8rem, 2fr)', min: '8rem', phoneMin: '4rem', stay: true },
+    {
+      id: 'name',
+      track: 'minmax(8rem, 2fr)',
+      min: '8rem',
+      phoneTrack: 'minmax(5rem, 1fr)',
+      phoneMin: '5rem',
+      stay: true
+    },
     { id: 'type', track: '1fr', min: '6rem', fall: 1 },
-    { id: 'sold', track: '7rem', min: '7rem', phoneTrack: '4.5rem', phoneMin: '4.5rem', stay: true },
-    { id: 'returned', track: '7rem', min: '7rem', phoneTrack: '4.5rem', phoneMin: '4.5rem', stay: true },
+    { id: 'sold', track: '7rem', min: '7rem', phoneTrack: '4rem', phoneMin: '4rem', stay: true },
+    { id: 'returned', track: '7rem', min: '7rem', phoneTrack: '4rem', phoneMin: '4rem', stay: true },
     { id: 'reasons', track: '9rem', min: '9rem', phoneTrack: '5.5rem', phoneMin: '5.5rem', fall: 2 }
   ]
 

@@ -4919,6 +4919,8 @@
     "import_batch_saving": "שומר…",
     "import_batch_not_read": "לא נקראה",
     "import_batch_not_saved": "החשבונית הזו לא נשמרה",
-    "import_batch_remove_confirm": "שינית שורות בחשבונית הזו. להסיר אותה בלי לשמור?"
+    "import_batch_remove_confirm": "שינית שורות בחשבונית הזו. להסיר אותה בלי לשמור?",
+    "sim_frame_empty": "בחרו אורח בדיקה מהרשימה, או פתחו אורח חדש, כדי להתחיל שיחה",
+    "sim_thread_empty": "עוד אין הודעות. כתבו הודעה כמו לקוח כדי להתחיל"
   }
 }

@@ -84,18 +84,32 @@
         </div>
       </app-column-carousel-cell>
       <div class="c-list-body-cell actions-cell" role="cell">
-        <button type="button" class="c-btn-ghost--sm" (click)="onRestore(row.type, row.item._id)">
+        <!-- Plan 901: one-line icon buttons with tooltips (row-action-icons), not text buttons that wrap. -->
+        <button
+          type="button"
+          class="c-icon-btn"
+          data-testid="trash-restore"
+          [attr.aria-label]="'trash_recover' | translatePipe"
+          [appTooltip]="'trash_recover' | translatePipe"
+          (click)="onRestore(row.type, row.item._id)"
+        >
           <lucide-icon name="rotate-ccw" [size]="16"></lucide-icon>
-          {{ 'trash_recover' | translatePipe }}
         </button>
-        <button type="button" class="c-btn-ghost--sm danger-text" (click)="onDispose(row.type, row.item._id)">
+        <button
+          type="button"
+          class="c-icon-btn danger"
+          data-testid="trash-dispose"
+          [attr.aria-label]="'trash_dispose' | translatePipe"
+          [appTooltip]="'trash_dispose' | translatePipe"
+          (click)="onDispose(row.type, row.item._id)"
+        >
           <lucide-icon name="trash-2" [size]="16"></lucide-icon>
-          {{ 'trash_dispose' | translatePipe }}
         </button>
         @if (row.historyType; as historyType) {
         <button
           type="button"
           class="c-icon-btn"
+          data-testid="trash-history"
           [attr.aria-label]="'history' | translatePipe"
           [appTooltip]="'history' | translatePipe"
           (click)="openHistory(historyType, row.item._id, row.item.name)"

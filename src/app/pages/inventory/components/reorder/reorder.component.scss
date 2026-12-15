@@ -3,7 +3,8 @@
     display: block;
   }
 
-  // The engines (c-stack, c-cluster, c-note) lay the screen out; these classes only place its parts.
+  // The engines (c-page, c-stack, c-cluster, c-note) lay the screen out; these classes only place its parts.
+  // Plan 901: c-page gives the screen the shared page gutter (the title sat on the screen edge).
   .reorder {
     --stack-gap: var(--space-3);
 

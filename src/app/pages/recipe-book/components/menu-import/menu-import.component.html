@@ -6,7 +6,7 @@
 
     @if (pasteMode_()) {
       <textarea
-        class="menu-import__text"
+        class="c-input menu-import__text"
         rows="6"
         data-testid="menu-import-text"
         [ngModel]="text_()"
@@ -125,19 +125,23 @@
           >
             <div class="menu-import__row-main">
               @if (row.state === 'idle') {
-                <input
-                  type="checkbox"
-                  class="menu-import__check"
-                  [checked]="row.selected"
-                  [appDisabledWhy]="checkboxWhy_(row)"
-                  [attr.aria-label]="row.name"
-                  data-testid="menu-import-check"
-                  (change)="onToggle(row)"
-                />
+                <!-- Plan 901: the app's toggle chip, not a bare browser checkbox. -->
+                <label class="c-chip c-chip--toggle menu-import__check">
+                  <input
+                    type="checkbox"
+                    [checked]="row.selected"
+                    [appDisabledWhy]="checkboxWhy_(row)"
+                    [attr.aria-label]="row.name"
+                    data-testid="menu-import-check"
+                    (change)="onToggle(row)"
+                  />
+                  <lucide-icon name="check" [size]="16" aria-hidden="true"></lucide-icon>
+                </label>
               }
               <input
                 type="text"
-                class="menu-import__name"
+                class="c-input menu-import__name"
+                [attr.aria-label]="'menu_dish_name' | translatePipe"
                 [value]="row.name"
                 [readOnly]="row.state !== 'idle'"
                 data-testid="menu-import-name"
@@ -185,13 +189,13 @@
 
             @if (row.state === 'idle' && matchesOf_(row.name).length > 0) {
               <div
-                class="menu-import__matches"
+                class="c-chip-group c-chip-group--tight menu-import__matches"
                 role="radiogroup"
                 data-testid="menu-import-matches"
                 [attr.aria-label]="'menu_import_matches' | translatePipe"
               >
                 @for (match of matchesOf_(row.name); track match.recipeId) {
-                  <label class="menu-import__match" data-testid="menu-import-match">
+                  <label class="c-chip c-chip--toggle" data-testid="menu-import-match">
                     <input
                       type="radio"
                       [name]="'menu-import-match-' + row.id"
@@ -201,7 +205,7 @@
                     <span>{{ match.name }} · {{ percentOf_(match) }}%</span>
                   </label>
                 }
-                <label class="menu-import__match" data-testid="menu-import-match-new">
+                <label class="c-chip c-chip--toggle" data-testid="menu-import-match-new">
                   <input
                     type="radio"
                     [name]="'menu-import-match-' + row.id"

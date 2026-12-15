@@ -161,15 +161,15 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Keep the dish type readable beside the sold and returned fields on a phone — src/app/pages/restaurant-menu/dish-sales/**
-- [ ] A2: Show an empty-state message instead of a blank simulator panel — app-empty-state — src/app/pages/frontdesk/simulator/**
-- [ ] A3: Give the menu import the app's own text fields, radios and checkboxes — c-input, styled radio/checkbox — src/app/pages/recipe-book/components/menu-import/**
-- [ ] A4: Stop the balance from overlapping the event name in the menu library — src/app/pages/menu-library/**
-- [ ] A5: Spread the monthly plan cards evenly across the desktop width — src/app/pages/monthly-plan/**
-- [ ] A6: Give the reorder and par pages the same page margin as the rest — shared page frame — src/app/pages/inventory/components/reorder/**, src/app/pages/inventory/components/par-levels/**
-- [ ] A7: Show each team member's name or email on the settings team list on a phone — src/app/pages/settings/components/team-tab/**
-- [ ] A8: Turn the trash row buttons into one-line icon buttons with tooltips on a phone — src/app/pages/trash/**
-- [ ] A9: Prove it with screen tests — 901-1, 901-2 — e2e/ui/901-1.spec.ts, e2e/ui/901-2.spec.ts
+- [x] A1: Keep the dish type readable beside the sold and returned fields on a phone — src/app/pages/restaurant-menu/dish-sales/**
+- [x] A2: Show an empty-state message instead of a blank simulator panel — app-empty-state — src/app/pages/frontdesk/simulator/**
+- [x] A3: Give the menu import the app's own text fields, radios and checkboxes — c-input, styled radio/checkbox — src/app/pages/recipe-book/components/menu-import/**
+- [x] A4: Stop the balance from overlapping the event name in the menu library — src/app/pages/menu-library/**
+- [x] A5: Spread the monthly plan cards evenly across the desktop width — src/app/pages/monthly-plan/**
+- [x] A6: Give the reorder and par pages the same page margin as the rest — shared page frame — src/app/pages/inventory/components/reorder/**, src/app/pages/inventory/components/par-levels/**
+- [x] A7: Show each team member's name or email on the settings team list on a phone — src/app/pages/settings/components/team-tab/**
+- [x] A8: Turn the trash row buttons into one-line icon buttons with tooltips on a phone — src/app/pages/trash/**
+- [x] A9: Prove it with screen tests — 901-1, 901-2 — e2e/ui/901-1.spec.ts, e2e/ui/901-2.spec.ts
 
 ## Technical Considerations
 - Depends on 899 because the list pages (dish sales, trash) sit inside the list frame that 899 changes.
@@ -184,3 +184,14 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 ## Execution Notes
 - origin: Dandan 2026-12-14, `תכתוב תוכניות תיקון לסטייל` + execute, after the style check of run pilot-w3 (10 high visual findings).
 - review (Architect + PM, Planner 2026-12-14): page-level fixes with existing pieces; the par/reorder gutter also came up in the card walk. open: none.
+- build (round 2, judgment builder, 2026-12-15, re-implemented from base fea96eb3; the round-1 gate tail was one karma failure next to the noisy `admin.users.ai_allowance_error` log; round 0 had a recorded test:ci flake):
+  - A1 dish sales: on a phone the name track kept its 8rem floor (`phoneMin` alone does not change the track), so the row ran off the screen and the number boxes (min-content wider than their 4.5rem track) spilled over the type column. Name `phoneTrack: minmax(5rem, 1fr)`, sold/returned 4rem; the box fills its cell (`flex: 1; min-inline-size: 0`) and on a phone the cell and box padding shrink (unlayered, to beat the engine padding).
+  - A2 simulator: no guest → `app-empty-state` (`sim_frame_empty`) inside the frame, frame height auto on a phone; a new guest with no conversation yet → compact empty state `sim_thread_empty` above the input.
+  - A3 menu import: textarea and dish-name input take `c-input`; the row checkbox and the match radios are `c-chip--toggle` chips (the check chip shows a check icon; the hidden input keeps its aria-label and `appDisabledWhy`); matches sit in `c-chip-group--tight`. The five raw spacing values the style guard flagged in this file now use `--space-*`.
+  - A4 menu library: date and balance chip share the name cell's second line (`.name-meta`), so the cell needs two lines, not three.
+  - A5 monthly plan: the input cards of a row stretch to the same height (`align-items: stretch`), so the columns end level. The month picture stays sticky beside them.
+  - A6 reorder + par: the section takes `c-page` (shared gutter and width).
+  - A7 team tab: the name cell was squeezed to ~0 and broke one letter per line; the name is one line with an ellipsis, and on a phone the last-login column moves under the name (`.team-last-inline`).
+  - A8 trash: restore / delete are `c-icon-btn` with `appTooltip` and aria-label at every width (also answers the round-0 review: they wrapped on tablet and desktop); the actions column is `auto`, the name shrinks on a phone.
+  - A9: `e2e/ui/901-1.spec.ts`, `e2e/ui/901-2.spec.ts` written, not run (no app or QA login in the builder folder).
+  - evidence: `pnpm run build` → 0; `pnpm run lint` → 0 (0 errors); plan [auto] `ng test` (8 globs) → 0, TOTAL 240 SUCCESS; other focused karma specs (19 files) → 0, TOTAL 261 SUCCESS; server vitest focused files (10, one each) → all exit 0; `node --test scripts/test/style-704` / `style-888` → 0; `style-718` → 1 with 5 findings only in files outside this scope (product-form, loading-list, recipe-builder, usage-report-tab) — the same on the base.

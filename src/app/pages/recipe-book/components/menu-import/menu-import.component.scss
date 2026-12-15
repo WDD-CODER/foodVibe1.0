@@ -12,7 +12,7 @@
   .menu-import__panel {
     display: grid;
     gap: 0.7rem;
-    padding: 1rem;
+    padding: var(--space-4);
   }
 
   .menu-import__panel-head {
@@ -71,7 +71,7 @@
 
   .menu-import__state {
     display: inline-flex;
-    gap: 0.25rem;
+    gap: var(--space-1);
     align-items: center;
     white-space: nowrap;
     opacity: 0.9;
@@ -82,26 +82,16 @@
     opacity: 0.75;
   }
 
+  /* Plan 901: the matches are toggle chips in a tight chip group; only the space above stays here. */
   .menu-import__matches {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-1) var(--space-4);
     margin-block-start: var(--space-1);
-  }
-
-  .menu-import__match {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    min-block-size: var(--space-8);
-    cursor: pointer;
   }
 
   .menu-import__preview {
     display: grid;
     gap: 0.55rem;
-    margin-block-start: 0.5rem;
-    padding-inline-start: 1.5rem;
+    margin-block-start: var(--space-2);
+    padding-inline-start: var(--space-6);
   }
 
   .menu-import__ingredients {
@@ -114,15 +104,11 @@
 
   @media (max-width: $break-phone-max) {
     .menu-import__panel {
-      padding: 0.75rem;
+      padding: var(--space-3);
     }
 
     .menu-import__preview {
       padding-inline-start: 0;
-    }
-
-    .menu-import__matches {
-      flex-direction: column;
     }
   }
 }

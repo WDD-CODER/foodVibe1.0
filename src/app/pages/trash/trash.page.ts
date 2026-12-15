@@ -44,12 +44,22 @@ import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.direct
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class TrashPage implements OnInit {
-  /** Declared columns: the deleted-at date falls first, then the type. */
+  /**
+   * Declared columns: the deleted-at date falls first, then the type. Plan 901: the actions are up to three icon
+   * buttons, so their column is as wide as they are; on a phone the name shrinks too, so the row fits at 375px.
+   */
   protected readonly columns: readonly ListColumn[] = [
-    { id: 'name', track: 'minmax(8rem, 2fr)', min: '8rem', stay: true },
+    {
+      id: 'name',
+      track: 'minmax(8rem, 2fr)',
+      min: '8rem',
+      phoneTrack: 'minmax(5rem, 1fr)',
+      phoneMin: '5rem',
+      stay: true
+    },
     { id: 'type', track: '1fr', min: '6rem', fall: 2 },
     { id: 'date', track: '1fr', min: '8rem', fall: 1 },
-    { id: 'actions', track: 'minmax(12rem, 1.6fr)', min: '12rem', phoneTrack: 'auto', phoneMin: '9rem', stay: true }
+    { id: 'actions', track: 'auto', min: '9rem', stay: true }
   ]
 
   private readonly trash = inject(TrashService)
