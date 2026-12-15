@@ -1,5 +1,5 @@
 import type { Product } from '@models/product.model'
-import { groupRowsBySupplier, supplierIdOfProduct } from './recipe-supplier-split.util'
+import { groupRowsBySupplier, mergeSameRows, supplierIdOfProduct } from './recipe-supplier-split.util'
 
 describe('recipe-supplier-split.util', () => {
   const names: Record<string, string> = { s1: 'בית הירקות', s2: 'אלון' }
@@ -44,5 +44,22 @@ describe('recipe-supplier-split.util', () => {
   it('has no no-supplier section when every row has a supplier', () => {
     const sections = groupRowsBySupplier([{ productId: 'p1' }], supplierOf, (id) => names[id], 'ללא ספק')
     expect(sections.length).toBe(1)
+  })
+
+  describe('mergeSameRows (plan 908)', () => {
+    it('adds amounts of rows with the same key and keeps the line total with a weighted unit price', () => {
+      const merged = mergeSameRows(
+        [
+          { id: 'a', amount: 10, unitPrice: 2 },
+          { id: 'b', amount: 5, unitPrice: 1 },
+          { id: 'a', amount: 30, unitPrice: 4 }
+        ],
+        (r) => r.id
+      )
+      expect(merged.map((r) => r.id)).toEqual(['a', 'b'])
+      expect(merged[0].amount).toBe(40)
+      expect(merged[0].amount * merged[0].unitPrice).toBeCloseTo(10 * 2 + 30 * 4)
+      expect(merged[1]).toEqual({ id: 'b', amount: 5, unitPrice: 1 })
+    })
   })
 })

@@ -139,6 +139,25 @@ describe('ParLevelsComponent', () => {
     }
   })
 
+  it('plan 908: opens on «every day» with no day in the link, so a save sets the target for the whole week', async () => {
+    products.set([product('a', 'אורז')])
+    query = {}
+    await setup()
+    expect(q('par-day-all')?.classList).toContain('active')
+    await type(q('par-target') as HTMLInputElement, '60')
+    expect(saveProduct.calls.mostRecent().args[0].par).toEqual({ base: 60 })
+  })
+
+  it('plan 908: a product with no target shows an empty box, not "0", and leaving it empty saves nothing', async () => {
+    products.set([product('a', 'אורז')])
+    await setup()
+    const box = q('par-target') as HTMLInputElement
+    expect(box.value).toBe('')
+    await type(box, '')
+    expect(saveProduct).not.toHaveBeenCalled()
+    expect(q('par-error')).toBeNull()
+  })
+
   it('puts the old number back when the save fails', async () => {
     products.set([product('a', 'אורז', { par: { base: 3 } })])
     await setup()

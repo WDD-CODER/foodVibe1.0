@@ -276,13 +276,62 @@ describe('RecipeExportService (plan 471: house style, Hebrew)', () => {
       expect(scalingSpy.getScaledIngredients).toHaveBeenCalledWith(jasmine.objectContaining({ _id: 'r9' }), 0.25)
     })
 
-    it('a nested preparation whose unit does not convert stays one row under «no supplier»', () => {
+    it('a nested preparation whose unit does not convert stays one row, with its reason, in its own section', () => {
       scalingSpy.getScaledIngredients.and.callFake((r: Recipe) =>
         r._id === 'r9' ? [rows('p3', 'שמן', 5)] : [{ ...rows('r9', 'שאור', 500), unit: 'gram', type: 'recipe' }]
       )
       const payload = service.getShoppingListBySupplierPreviewPayload(recipe, 4)
-      expect(payload.sections.map((s) => s.title)).toEqual(['export_no_supplier'])
-      expect(payload.sections[0].rows.map((r) => r[1])).toEqual(['שאור'])
+      expect(payload.sections.map((s) => s.title)).toEqual(['export_preps_not_opened'])
+      expect(payload.sections[0].rows.map((r) => r[1])).toEqual(['שאור — export_prep_held_no_unit_path'])
+    })
+
+    it('plan 908: an implausible yield conversion is not used to open the preparation', () => {
+      // 750 g batch also written as «40 ml»: 300 ml used would read as 7.5 batches
+      recipesSignal.set([
+        {
+          ...sub,
+          yieldAmount: 750,
+          yieldUnit: 'gram',
+          yieldConversions: [
+            { amount: 750, unit: 'gram' },
+            { amount: 40, unit: 'ml' }
+          ]
+        }
+      ])
+      scalingSpy.getScaledIngredients.and.callFake((r: Recipe) =>
+        r._id === 'r9' ? [rows('p3', 'שמן', 5)] : [{ ...rows('r9', 'שאור', 300), unit: 'ml', type: 'recipe' }]
+      )
+      const payload = service.getShoppingListBySupplierPreviewPayload(recipe, 4)
+      expect(payload.sections.map((s) => s.title)).toEqual(['export_preps_not_opened'])
+      expect(payload.sections[0].rows[0][1]).toBe('שאור — export_prep_held_bad_conversion')
+      expect(scalingSpy.getScaledIngredients).not.toHaveBeenCalledWith(jasmine.objectContaining({ _id: 'r9' }), 7.5)
+    })
+
+    it('plan 908: more than ten batches of a preparation in one batch of the parent is held, not opened', () => {
+      scalingSpy.getScaleFactor.and.returnValue(1)
+      recipesSignal.set([{ ...sub, yieldAmount: 2, yieldUnit: 'kg' }])
+      scalingSpy.getScaledIngredients.and.callFake((r: Recipe) =>
+        r._id === 'r9' ? [rows('p3', 'שמן', 5)] : [{ ...rows('r9', 'שאור', 30), unit: 'kg', type: 'recipe' }]
+      )
+      const payload = service.getShoppingListBySupplierPreviewPayload(recipe, 1)
+      expect(payload.sections[0].rows[0][1]).toBe('שאור — export_prep_held_too_many_batches')
+    })
+
+    it('plan 908: the same product from the dish and from a preparation is one row with the summed amount', () => {
+      scalingSpy.getScaledIngredients.and.callFake((r: Recipe) =>
+        r._id === 'r9'
+          ? [rows('p3', 'שמן', 20)]
+          : [rows('p3', 'שמן', 30), { ...rows('r9', 'שאור', 4), unit: 'unit', type: 'recipe' }]
+      )
+      const payload = service.getShoppingListBySupplierPreviewPayload(recipe, 4)
+      const alon = payload.sections.find((s) => s.title === 'אלון')
+      expect(alon?.rows.map((r) => [r[1], r[2]])).toEqual([['שמן', 50]])
+    })
+
+    it('plan 908: the all-in list shows a product used twice once', () => {
+      scalingSpy.getScaledIngredients.and.returnValue([rows('p2', 'עגבניה', 50), rows('p2', 'עגבניה', 25)])
+      const all = service.getShoppingListPreviewPayload(recipe, 4).sections[0].rows
+      expect(all.map((r) => [r[1], r[2]])).toEqual([['עגבניה', 75]])
     })
 
     it('the supplier chosen on the ingredient line wins over the cheapest one', () => {

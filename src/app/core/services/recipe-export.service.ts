@@ -16,7 +16,7 @@ import { ScalingService } from './scaling.service'
 import { RecipeCostService } from './recipe-cost.service'
 import { TranslationService } from './translation.service'
 import { UnitRegistryService } from './unit-registry.service'
-import { toYield } from '../engine/units'
+import { MAX_PREP_BATCHES_PER_BATCH, readYield } from '../engine/units'
 import type { UnitConversion } from '../engine/event-plan.types'
 import {
   buildExportFileName,
@@ -35,7 +35,12 @@ import {
   downloadWorkbook,
   heCategoryLabel
 } from './excel-workbook.util'
-import { groupRowsBySupplier, supplierIdOfProduct, type SupplierSection } from '../utils/recipe-supplier-split.util'
+import {
+  groupRowsBySupplier,
+  mergeSameRows,
+  supplierIdOfProduct,
+  type SupplierSection
+} from '../utils/recipe-supplier-split.util'
 
 /** One row of a recipe's shopping list: category already in Hebrew. */
 interface RecipeShoppingRow {
@@ -48,6 +53,28 @@ interface RecipeShoppingRow {
   productId?: string
   /** The supplier chosen on the recipe's ingredient line (plan 536), when one is set. */
   chosenSupplierId?: string
+  /** Plan 908 — why a preparation was not opened into its products (already in Hebrew); absent on every other row. */
+  heldReason?: string
+}
+
+/** Plan 908 — why a preparation stays one row in the by-supplier list. */
+type HeldReason = 'gone' | 'loop' | 'too-deep' | 'no-yield' | 'no-unit-path' | 'bad-conversion' | 'too-many-batches'
+
+const HELD_REASON_KEY: Record<HeldReason, string> = {
+  gone: 'export_prep_held_gone',
+  loop: 'export_prep_held_loop',
+  'too-deep': 'export_prep_held_too_deep',
+  'no-yield': 'export_prep_held_no_yield',
+  'no-unit-path': 'export_prep_held_no_unit_path',
+  'bad-conversion': 'export_prep_held_bad_conversion',
+  'too-many-batches': 'export_prep_held_too_many_batches'
+}
+
+/** Plan 908 — rows of the same product, unit and chosen supplier (or the same unlinked name and unit) are one row. */
+function shoppingRowKey(row: RecipeShoppingRow): string {
+  return row.productId
+    ? `p|${row.productId}|${row.unit}|${row.chosenSupplierId ?? ''}`
+    : `n|${row.name}|${row.unit}|${row.heldReason ?? ''}`
 }
 
 /** How deep a preparation inside a preparation is opened for the supplier split. */
@@ -466,7 +493,7 @@ export class RecipeExportService {
    */
   private recipeShoppingRows_(recipe: Recipe, quantity: number): RecipeShoppingRow[] {
     const factor = this.scaling_.getScaleFactor(recipe, quantity)
-    return this.sortByCategory_(this.shoppingRowsOf_(recipe, factor))
+    return this.sortByCategory_(mergeSameRows(this.shoppingRowsOf_(recipe, factor), shoppingRowKey))
   }
 
   /** One row per ingredient of `recipe` at `factor` (a preparation stays one row). */
@@ -511,9 +538,10 @@ export class RecipeExportService {
 
   /**
    * The shopping rows with every preparation opened into its own products (the amount used, converted into the
-   * preparation's yield unit with `toYield` as the menu engine does, set against its yield), so a sub-recipe's products
-   * land in their supplier's section. A preparation that cannot be opened (gone, a loop, too deep, no yield, a unit
-   * that does not convert) stays one row and falls into «no supplier».
+   * preparation's yield unit with `readYield` as the menu engine does, set against its yield), so a sub-recipe's
+   * products land in their supplier's section. A preparation that cannot be opened (gone, a loop, too deep, no yield,
+   * a unit that does not convert, an implausible yield conversion, or more than ten of its batches in one batch of the
+   * parent) stays one row carrying the reason (plan 908).
    */
   private flatShoppingRows_(recipe: Recipe, factor: number, depth: number, path: Set<string>): RecipeShoppingRow[] {
     const recipes = this.kitchenState_.recipes_()
@@ -523,12 +551,20 @@ export class RecipeExportService {
       const source = scaled[i]
       if (!source || source.type === 'product' || !source.referenceId) return [row]
       const sub = recipes.find((r) => r._id === source.referenceId)
-      if (!sub || depth >= MAX_PREP_DEPTH || path.has(sub._id ?? '')) return [row]
+      const held = (reason: HeldReason): RecipeShoppingRow[] => {
+        const text = this.t_(HELD_REASON_KEY[reason])
+        return [{ ...row, name: `${row.name} — ${text}`, heldReason: text }]
+      }
+      if (!sub) return held('gone')
+      if (path.has(sub._id ?? '')) return held('loop')
+      if (depth >= MAX_PREP_DEPTH) return held('too-deep')
       const yieldAmount = sub.yieldAmount ?? 0
+      if (!(yieldAmount > 0)) return held('no-yield')
       // The amount used, in the preparation's yield unit (the engine's rule), before it is set against the yield.
-      const used = yieldAmount > 0 ? toYield(source.amount, source.unit, sub, this.units_()) : null
-      if (used == null) return [row]
-      const subFactor = used / yieldAmount
+      const reading = readYield(source.amount, source.unit, sub, this.units_())
+      if (reading.qty == null) return held(reading.reason)
+      const subFactor = reading.qty / yieldAmount
+      if (factor > 0 && subFactor / factor > MAX_PREP_BATCHES_PER_BATCH) return held('too-many-batches')
       return this.flatShoppingRows_(sub, subFactor, depth + 1, new Set([...path, sub._id ?? '']))
     })
   }
@@ -544,14 +580,20 @@ export class RecipeExportService {
 
   private supplierSections_(recipe: Recipe, quantity: number): SupplierSection<RecipeShoppingRow>[] {
     const factor = this.scaling_.getScaleFactor(recipe, quantity)
-    const flat = this.sortByCategory_(this.flatShoppingRows_(recipe, factor, 0, new Set([recipe._id ?? ''])))
+    const flat = this.sortByCategory_(
+      mergeSameRows(this.flatShoppingRows_(recipe, factor, 0, new Set([recipe._id ?? ''])), shoppingRowKey)
+    )
     const productsById = this.kitchenState_.productsById_()
     const suppliersById = this.kitchenState_.suppliersById_()
-    return groupRowsBySupplier(
-      flat,
+    const sections = groupRowsBySupplier(
+      flat.filter((row) => !row.heldReason),
       (row) => (row.productId ? supplierIdOfProduct(productsById.get(row.productId), row.chosenSupplierId) : null),
       (id) => suppliersById.get(id)?.nameHebrew ?? id,
       this.t_('export_no_supplier')
     )
+    // Plan 908: preparations that could not be opened get their own section, after «no supplier».
+    const held = flat.filter((row) => !!row.heldReason)
+    if (!held.length) return sections
+    return [...sections, { supplierId: null, name: this.t_('export_preps_not_opened'), rows: held }]
   }
 }

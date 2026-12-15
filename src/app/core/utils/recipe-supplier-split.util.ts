@@ -49,3 +49,26 @@ export function groupRowsBySupplier<T>(
   if (none.length) sections.push({ supplierId: null, name: noSupplierName, rows: none })
   return sections
 }
+
+/**
+ * Plan 908 — rows with the same key become one row: amounts add up and the unit price is the amount-weighted price, so
+ * the line totals still add up. The merged row keeps the first row's other fields and place. Order is kept.
+ */
+export function mergeSameRows<T extends { amount: number; unitPrice: number }>(
+  rows: readonly T[],
+  keyOf: (row: T) => string
+): T[] {
+  const byKey = new Map<string, T>()
+  for (const row of rows) {
+    const key = keyOf(row)
+    const seen = byKey.get(key)
+    if (!seen) {
+      byKey.set(key, { ...row })
+      continue
+    }
+    const amount = seen.amount + row.amount
+    const cost = seen.amount * seen.unitPrice + row.amount * row.unitPrice
+    byKey.set(key, { ...seen, amount, unitPrice: amount > 0 ? cost / amount : seen.unitPrice })
+  }
+  return Array.from(byKey.values())
+}

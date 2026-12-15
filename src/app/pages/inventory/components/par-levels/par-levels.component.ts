@@ -83,7 +83,8 @@ export class ParLevelsComponent implements OnInit {
   protected readonly days = DAYS
   protected readonly dayKeys = DAY_KEYS
   protected readonly canEdit_ = this.permission_.isOwner_
-  protected readonly day_ = signal<ParDay>(new Date().getDay() as ParDay)
+  /** Plan 908: the page opens on «every day», so a typed target counts for the whole week unless a day is picked. */
+  protected readonly day_ = signal<ParDay>('all')
   protected readonly tab_ = signal<Tab>('products')
   protected readonly search_ = signal('')
   protected readonly loadState_ = signal<LoadState>('loading')
@@ -309,11 +310,16 @@ export class ParLevelsComponent implements OnInit {
     if (this.busy_().has(key)) return
     const current = field === 'par' ? row.target : row.shelfLifeDays
     const raw = input.value.trim()
+    // Plan 908: an empty box with no target is no change (the box shows empty, not "0").
+    if (raw === '' && current === 0) {
+      this.mark(this.errors_, key, false)
+      return
+    }
     const n = Number(raw)
     const valid =
       raw !== '' && Number.isFinite(n) && n >= 0 && (field === 'par' ? n <= MAX_PAR : Number.isInteger(n) && n <= 365)
     if (!valid) {
-      input.value = String(current)
+      input.value = this.boxValue(current)
       this.mark(this.errors_, key, true)
       return
     }
@@ -325,10 +331,15 @@ export class ParLevelsComponent implements OnInit {
       this.mark(this.flash_, key, true)
       setTimeout(() => this.mark(this.flash_, key, false), SAVED_FLASH_MS)
     } catch {
-      input.value = String(current)
+      input.value = this.boxValue(current)
     } finally {
       this.mark(this.busy_, key, false)
     }
+  }
+
+  /** Plan 908: what a number box shows — empty for no target, so typing 60 gives 60 and not "060". */
+  protected boxValue(n: number): string {
+    return n > 0 ? String(n) : ''
   }
 
   /** Sets a weekday's own number back to "same as all days" (null). */
