@@ -1,6 +1,6 @@
 # Plan 908 — Pre-check fixes: by-supplier amounts, list reload loader, par levels lost on reload
 
-Status: draft
+Status: active
 Track: feature
 Depends-on: none
 Caused-by: 897
