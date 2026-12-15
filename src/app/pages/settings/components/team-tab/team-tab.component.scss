@@ -59,19 +59,11 @@
     font-weight: var(--fw-semibold);
   }
 
-  /* Plan 901: the name or e-mail is one line, cut with an ellipsis — it was broken into one letter per line. */
-  .team-name__text,
-  .team-last-inline {
+  /* Plan 901: the name or e-mail (.c-ellipsis, one line) and the phone's last-login line each fill the cell's width;
+     the name was squeezed to nothing and broke one letter per line. */
+  .team-name > * {
     flex: 1 0 100%;
     text-align: start;
-  }
-
-  .team-name__text {
-    overflow: hidden;
-    min-inline-size: 0;
-    max-inline-size: 100%;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
 
   .team-last {
@@ -84,17 +76,14 @@
   /* The dates inside are <bdi dir="ltr">, so the line itself keeps the page direction and its start edge. */
   .team-last-inline {
     display: none;
-    overflow: hidden;
     color: var(--color-text-muted);
     font-size: var(--fs-sm);
     font-weight: var(--fw-regular);
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
 }
 
 /* Plan 901: on a phone the last login sits under the name; its own column goes, so the name has the room.
-   Outside the layer: hiding a cell must beat the engine's unlayered `.c-list-body-cell { display: flex }`. */
+   Outside the layer: hiding a cell must beat the engine's unlayered list-cell display rule. */
 @media (max-width: $break-phone-max) {
   .team-list {
     --list-cols: minmax(0, 1fr) auto auto;

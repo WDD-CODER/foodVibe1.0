@@ -107,6 +107,11 @@ offer `approved: <path>`; then append the path to the scope block above and retr
 - `.c-page` (src/styles.scss) — family: list-page — rung: 1 — why: reorder and par take the shared page gutter
 - `c-input` and the app's radio/checkbox classes (src/styles.scss) — family: form-field — rung: 1 — why: menu import uses them as they are
 - row-action icon buttons (src/app/shared/row-actions-menu/) — family: list-page — rung: 1 — why: trash rows use the products list's icon buttons
+- `.c-ellipsis` (src/styles.scss) — family: engine-classes — rung: 1 — why: the team name, the phone's last-login line and the menu-library date are cut to one line with it, no page copy
+- `.c-input-wrapper` in `.ds-row__cell--num` (dish-sales.page.scss) — family: form-field — rung: 2 — why: the shared number box, told by its cell to fill and shrink to the 4rem phone track; `.ds-row__cell--num` is the page's hook on the two number cells
+- `.sim-phone--empty` (simulator.page.scss) — family: empty-state — rung: 2 — why: the frame around `app-empty-state` loses its fixed height on a phone when there is no guest
+- `.name-meta` and `.balance-chip` (menu-library-list.component.scss) — family: list-page — rung: 2 — why: the row's date and its existing balance chip share one line under the name inside the shared list cell
+- `.team-last-inline` (team-tab.component.scss) — family: list-page — rung: 2 — why: the team list's last-login value shown under the name on a phone, where its own column is hidden
 
 ## Adopt Check
 - none — why: no rung-4 row and no package.json change.

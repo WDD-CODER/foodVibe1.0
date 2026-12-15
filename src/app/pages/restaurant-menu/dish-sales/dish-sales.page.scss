@@ -65,7 +65,7 @@
 
   /* Plan 901: the number box takes its cell's width and never more, so it cannot spill over the next column. */
   .ds-row__cell--num > .c-input-wrapper {
-    flex: 1;
+    flex: 1 1 0;
     min-inline-size: 0;
   }
 

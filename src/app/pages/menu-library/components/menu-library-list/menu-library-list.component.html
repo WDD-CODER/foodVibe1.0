@@ -117,7 +117,7 @@
             }}</a>
             <!-- Plan 901: the date and the balance share the second line, so the cell never needs a third. -->
             <span class="name-meta">
-              <span class="event-date">{{ event.eventDate || ('menu_no_date' | translatePipe) }}</span>
+              <span class="event-date c-ellipsis">{{ event.eventDate || ('menu_no_date' | translatePipe) }}</span>
               @if (balanceOf_().get(event._id); as balance) {
                 <span
                   class="c-chip c-chip--tag c-chip--sm balance-chip"

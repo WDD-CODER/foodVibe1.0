@@ -23,9 +23,9 @@
         @for (member of team_(); track member._id) {
           <li class="c-list-row" data-testid="team-row">
             <span class="c-list-body-cell team-name">
-              <span class="team-name__text" data-testid="team-name">{{ member.name }}</span>
+              <span class="c-ellipsis" data-testid="team-name">{{ member.name }}</span>
               <!-- Plan 901: on a phone the last login moves under the name, so the name keeps its room. -->
-              <span class="team-last-inline" [attr.aria-label]="'team_col_last_login' | translatePipe">
+              <span class="team-last-inline c-ellipsis" [attr.aria-label]="'team_col_last_login' | translatePipe">
                 @if (member.lastActiveAt) {
                   <bdi dir="ltr">{{ member.lastActiveAt | date: 'dd/MM/yyyy HH:mm' }}</bdi>
                 } @else {
@@ -116,10 +116,10 @@
         @for (invite of invites_(); track invite._id) {
           <li class="c-list-row" data-testid="team-invite-row">
             <span class="c-list-body-cell team-name">
-              <span class="team-name__text" data-testid="team-name"
+              <span class="c-ellipsis" data-testid="team-name"
                 ><bdi dir="ltr">{{ invite.email }}</bdi></span
               >
-              <span class="team-last-inline">
+              <span class="team-last-inline c-ellipsis">
                 {{ 'team_invite_expires' | translatePipe }}
                 <bdi dir="ltr">{{ invite.expiresAt | date: 'dd/MM/yyyy' }}</bdi>
               </span>
