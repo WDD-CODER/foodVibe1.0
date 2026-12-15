@@ -7,6 +7,9 @@ import { KitchenStateService } from '@services/kitchen-state.service'
 import { UnitRegistryService } from '@services/unit-registry.service'
 import { AiRecipeDraftService } from '@services/ai-recipe-draft.service'
 import { GeminiShotsService } from '@services/gemini-shots.service'
+import { SourceFileService } from '@services/source-file.service'
+import { EquipmentDataService } from '@services/equipment-data.service'
+import type { Equipment } from '@models/equipment.model'
 import { of } from 'rxjs'
 import type { Product } from '@models/product.model'
 import type { Recipe } from '@models/recipe.model'
@@ -93,6 +96,54 @@ describe('RecipeAiFlowService.applyPendingDraft', () => {
     expect(rows()[0].get('referenceId')?.value).toBeNull()
     expect(rows()[0].get('nameHebrew')?.value).toBe('עגבניות (קופסה)')
     expect(rows()[0].get('unit')?.value).toBe('unit')
+  })
+
+  it('keeps the photo of a draft once, at save time (plan 885)', async () => {
+    const upload = spyOn(TestBed.inject(SourceFileService), 'upload').and.resolveTo('f1')
+    const photo = new File(['x'], 'page.jpg', { type: 'image/jpeg' })
+    draftService.set(
+      { nameHebrew: 'רוטב', recipe_type: 'preparation', yield_amount: 1, yield_unit: 'kg', ingredients: [], steps: [] },
+      undefined,
+      photo
+    )
+    service.applyPendingDraft()
+    expect(upload).not.toHaveBeenCalled()
+    expect(await service.keepSourcePhoto()).toBe('f1')
+    expect(await service.keepSourcePhoto()).toBeUndefined()
+    expect(upload).toHaveBeenCalledOnceWith(photo, 'recipe-photo')
+  })
+
+  it('adds no equipment row for a name that matches no equipment (plan 890)', () => {
+    spyOn(TestBed.inject(EquipmentDataService), 'allEquipment_').and.returnValue([
+      { _id: 'e1', nameHebrew: 'סיר' } as Equipment
+    ])
+    draftService.set({
+      nameHebrew: 'רוטב',
+      recipe_type: 'preparation',
+      yield_amount: 1,
+      yield_unit: 'kg',
+      ingredients: [],
+      steps: [],
+      equipment: [
+        { name: 'סיר', quantity: 1 },
+        { name: 'מכונה שאין', quantity: 1 }
+      ]
+    })
+    service.applyPendingDraft()
+    const baseline = (recipeForm.get('logistics') as FormGroup).get('baseline') as FormArray
+    expect(baseline.controls.map((c) => c.get('equipmentId')?.value)).toEqual(['e1'])
+  })
+
+  it('hands back the draft stored file once when the draft has no photo (plan 890)', async () => {
+    draftService.set(
+      { nameHebrew: 'רוטב', recipe_type: 'preparation', yield_amount: 1, yield_unit: 'kg', ingredients: [], steps: [] },
+      undefined,
+      undefined,
+      'f-menu'
+    )
+    service.applyPendingDraft()
+    expect(await service.keepSourcePhoto()).toBe('f-menu')
+    expect(await service.keepSourcePhoto()).toBeUndefined()
   })
 
   describe('confirmAiShot', () => {

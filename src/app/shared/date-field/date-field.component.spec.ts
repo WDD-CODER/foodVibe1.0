@@ -61,14 +61,15 @@ describe('DateFieldComponent', () => {
     expect(text().classList.contains('c-input--outline')).toBeTrue()
   })
 
-  it('keeps the hidden picker 1px high inside a .c-input-stack wrapper', () => {
+  it('keeps the hidden picker as tall as the field, out of pointer and Tab reach, inside a .c-input-stack', () => {
     const wrap = document.createElement('div')
     wrap.className = 'c-input-stack'
     document.body.appendChild(wrap)
     wrap.appendChild(el)
-    const style = getComputedStyle(picker())
-    expect(style.blockSize).toBe('1px')
-    expect(style.minBlockSize).toBe('0px')
+    expect(picker().offsetHeight).toBe(text().offsetHeight)
+    expect(picker().offsetHeight).toBeGreaterThanOrEqual(24)
+    expect(getComputedStyle(picker()).pointerEvents).toBe('none')
+    expect(picker().tabIndex).toBe(-1)
     wrap.remove()
   })
 

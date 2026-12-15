@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { baseDocShape, nameField } from '../base.schema'
-import { dishLogisticsSchema, ingredientSchema } from './common.schema'
+import { dishLogisticsSchema, ingredientSchema, parLevelSchema } from './common.schema'
 
 export const recipeSchema = z.strictObject({
   ...baseDocShape,
@@ -17,6 +17,9 @@ export const recipeSchema = z.strictObject({
   })),
   yieldAmount: z.number(),
   yieldUnit: z.string(),
+  /** Plan 858: daily target in the yield unit, and how many days a made batch keeps (0 = not set). */
+  par: parLevelSchema.optional(),
+  shelfLifeDays: z.number().int().min(0).max(365).optional(),
   yieldConversions: z.array(z.strictObject({ amount: z.number(), unit: z.string() })).optional(),
   defaultStation: z.string(),
   isApproved: z.boolean(),
@@ -44,6 +47,8 @@ export const recipeSchema = z.strictObject({
   /** The owner's favorite mark on their own copy (plan 407); never pushed to master. */
   favorite: z.boolean().optional(),
   imageUrl: z.string().optional(),
+  /** Plan 885: the stored file this was made from. */
+  sourceFileId: z.string().max(64).optional(),
   rating: z.number().optional(),
   netoConfirmed: z.boolean().optional(),
   /** @deprecated legacy-import provenance */

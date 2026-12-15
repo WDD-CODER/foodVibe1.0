@@ -47,7 +47,10 @@
         </div>
       </div>
       <div class="input-stack full-width">
-        <label>{{ 'auto_trigger_sources' | translatePipe }}</label>
+        <label data-testid="auto-trigger-heading" tabindex="0" [appTooltip]="'auto_trigger_hint' | translatePipe">
+          {{ 'auto_trigger_sources' | translatePipe }}
+          <lucide-icon name="info" [size]="14" aria-hidden="true"></lucide-icon>
+        </label>
         <div class="c-chip-group trigger-checklist c-scroll-area" appScrollIndicators>
           @for (opt of triggerOptions_(); track opt.value) {
             <label class="c-chip c-chip--toggle">
@@ -56,7 +59,7 @@
             </label>
           }
           @if (triggerOptions_().length === 0) {
-            <span class="trigger-empty">{{ 'no_category' | translatePipe }} / {{ 'allergens' | translatePipe }}</span>
+            <span class="trigger-empty">{{ 'auto_trigger_none' | translatePipe }}</span>
           }
         </div>
       </div>

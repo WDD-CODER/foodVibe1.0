@@ -1,6 +1,6 @@
 'use strict'
 /** Plan 635 - the shared unit rule as the server loads it. */
-const { toBase, unitRatesFrom } = require('../generated/schemas/units/to-base')
+const { toBase, unitRatesFrom, isUnitRecognised } = require('../generated/schemas/units/to-base')
 
 const rates = unitRatesFrom([])
 const kgProduct = {
@@ -33,5 +33,18 @@ describe('unitRatesFrom', () => {
     const r = unitRatesFrom([])
     expect(r.getConversion('nope')).toBe(1)
     expect(r.has('nope')).toBe(false)
+  })
+})
+
+describe('isUnitRecognised', () => {
+  const r = unitRatesFrom([{ key: 'crate', gramRate: 100 }])
+  it('knows a system unit', () => expect(isUnitRecognised('kg', gramProduct, r)).toBe(true))
+  it('knows an alias', () => expect(isUnitRecognised('gr', gramProduct, r)).toBe(true))
+  it('knows a purchase option', () => expect(isUnitRecognised('ארגז', kgProduct, r)).toBe(true))
+  it('knows a stored custom unit', () => expect(isUnitRecognised('crate', gramProduct, r)).toBe(true))
+  it('does not know an unknown unit', () => expect(isUnitRecognised('צרור', gramProduct, r)).toBe(false))
+  it('does not know an empty unit', () => {
+    expect(isUnitRecognised('', gramProduct, r)).toBe(false)
+    expect(isUnitRecognised('  ', gramProduct, r)).toBe(false)
   })
 })

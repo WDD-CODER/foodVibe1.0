@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
+import { provideRouter } from '@angular/router'
 import { PermissionService } from '@services/permission.service'
 import { TranslationService } from '@services/translation.service'
 import { SupplierPricesComponent } from './supplier-prices.component'
@@ -7,6 +8,7 @@ import type { SupplierPrices } from './supplier-prices.util'
 describe('SupplierPricesComponent', () => {
   let fixture: ComponentFixture<SupplierPricesComponent>
   let emitted: SupplierPrices[]
+  let canMoney: boolean
 
   const setup = (ids: string[], prices: SupplierPrices, seed = 0): void => {
     fixture.componentRef.setInput('supplierIds', ids)
@@ -16,10 +18,12 @@ describe('SupplierPricesComponent', () => {
   }
 
   beforeEach(() => {
+    canMoney = true
     TestBed.configureTestingModule({
       imports: [SupplierPricesComponent],
       providers: [
-        { provide: PermissionService, useValue: { isStaff_: () => false, can: () => true } },
+        provideRouter([]),
+        { provide: PermissionService, useValue: { isStaff_: () => false, can: () => canMoney } },
         { provide: TranslationService, useValue: { translate: (k: string) => k } }
       ]
     })
@@ -34,6 +38,29 @@ describe('SupplierPricesComponent', () => {
     expect(inputs.length).toBe(2)
     expect(inputs[0].value).toBe('4')
     expect(inputs[1].placeholder).toBe('waiting_for_price')
+  })
+
+  describe('price-history link (plan 856)', () => {
+    const link = (): HTMLAnchorElement | null =>
+      fixture.nativeElement.querySelector('[data-testid="price-history-link"]')
+
+    it('shows for money rights and a product id, pointing at the screen', () => {
+      fixture.componentRef.setInput('productId', 'p9')
+      setup(['a'], { a: 4 })
+      expect(link()?.getAttribute('href')).toBe('/inventory/price-history/p9')
+    })
+
+    it('is hidden without a product id', () => {
+      setup(['a'], { a: 4 })
+      expect(link()).toBeNull()
+    })
+
+    it('is hidden without money rights', () => {
+      canMoney = false
+      fixture.componentRef.setInput('productId', 'p9')
+      setup(['a'], { a: 4 })
+      expect(link()).toBeNull()
+    })
   })
 
   it('pre-fills a supplier that has no row from the first row', () => {

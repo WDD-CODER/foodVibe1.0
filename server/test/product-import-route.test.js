@@ -92,7 +92,7 @@ describe('POST /api/v1/product-import/apply', () => {
 
   it('a second import with a new price updates only the price', async () => {
     await apply({ supplierId: 'sup1', rows: FIRST })
-    const res = await apply({ supplierId: 'sup1', rows: [line('עגבנייה', 'liter', 6.2)] })
+    const res = await apply({ supplierId: 'sup1', rows: [line('עגבנייה', 'kg', 6.2)] })
     expect(res.body).toMatchObject({ created: 0, updated: 1, skipped: 0 })
     const found = await productsOf('b1', 'עגבנייה')
     expect(found).toHaveLength(1)
@@ -114,6 +114,15 @@ describe('POST /api/v1/product-import/apply', () => {
     const res = await apply({ supplierId: 'sup2', rows: [line('עגבנייה', 'kg', 5)] })
     expect(res.body.updated).toBe(1)
     expect((await productsOf('b1', 'עגבנייה'))[0].sources.map(s => [s.supplierId, s.price])).toEqual([['sup1', 5.9], ['sup2', 5]])
+  })
+
+  it('plan 881: a row with a supplier changes that supplier\'s price only; no supplier writes the no-supplier source', async () => {
+    await apply({ supplierId: 'sup1', rows: [line('כרובית', 'kg', 8)] })
+    await apply({ supplierId: null, rows: [line('כרובית', 'kg', 100)] })
+    const sources = async () => (await productsOf('b1', 'כרובית'))[0].sources.map(s => [s.supplierId, s.price])
+    expect(await sources()).toEqual([['sup1', 8], ['', 100]])
+    await apply({ supplierId: 'sup1', rows: [line('כרובית', 'kg', 9)] })
+    expect(await sources()).toEqual([['sup1', 9], ['', 100]])
   })
 
   it('without a supplier the price is the global price', async () => {

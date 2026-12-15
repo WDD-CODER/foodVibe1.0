@@ -1,3 +1,6 @@
+@if (eventLoadFailed_()) {
+<app-empty-state messageKey="load_failed" icon="alert-triangle" ctaLabelKey="retry" (ctaClick)="retryLoadEvent()" />
+} @else {
 <div class="menu-editor-shell" [class.has-notes]="!!editingId_()" dir="rtl">
   <!-- Pill toolbar row — always visible above paper. Export / checklist / print options live in
        the hero-FAB "צ'קליסט והדפסות" top sheet (plan 344). -->
@@ -169,6 +172,26 @@
               />
             </span>
             <span class="event-chip-sep">·</span>
+            <span class="event-meta-chip">
+              <span class="event-time-label">{{ 'event_start_time' | translatePipe }}</span>
+              <app-time-field
+                inputId="menu-focus-startTime"
+                ariaLabelKey="event_start_time"
+                [value]="form_.controls.startTime.value ?? ''"
+                (committed)="form_.patchValue({ startTime: $event })"
+              />
+            </span>
+            <span class="event-chip-sep">·</span>
+            <span class="event-meta-chip">
+              <span class="event-time-label">{{ 'event_serve_time' | translatePipe }}</span>
+              <app-time-field
+                inputId="menu-focus-serveTime"
+                ariaLabelKey="event_serve_time"
+                [value]="form_.controls.serveTime.value ?? ''"
+                (committed)="form_.patchValue({ serveTime: $event })"
+              />
+            </span>
+            <span class="event-chip-sep">·</span>
             <app-venue-link-chip class="event-chip-select" [eventId]="editingId_()" />
           </div>
           @if (getGuestCount() <= 0) {
@@ -303,7 +326,19 @@
   <app-event-notes-log [eventId]="editingId_()" />
   } @if (editingId_()) {
   <app-event-logistics-panel [eventId]="editingId_()" />
-  }
+  <app-event-timeline-panel
+    [steps]="form_.controls.timeline.value ?? []"
+    [serveTime]="form_.controls.serveTime.value ?? ''"
+    [eventDate]="form_.controls.eventDate.value ?? ''"
+    [eventId]="editingId_()"
+    [readOnly]="storedEvent_()?.stage === 'finished'"
+    (stepsChange)="onTimelineChange($event)"
+  />
+  @if (storedEvent_(); as stored) {
+  <app-event-dietary-panel [event]="stored" [canEdit]="dietaryCanEdit_()" />
+  } }
+
+  <app-event-crew-panel [moneyForm]="form_.controls.money" [event]="liveEvent_()" [eventId]="editingId_()" />
 
   <app-pricing-meter
     [event]="liveEvent_()"
@@ -312,7 +347,17 @@
     [eventId]="editingId_()"
   />
 
-  @if (exportPreviewPayload_(); as payload) {
+  @if (editingId_()) {
+  <app-event-quote-panel
+    [eventId]="editingId_()"
+    [event]="liveEvent_()"
+    [recipes]="recipes_()"
+    [pricing]="quotePricing_()"
+    [vatRatePct]="quotePricing_().vatRatePct"
+    [dirty]="hasRealChanges()"
+    (quoteSent)="onQuoteSent()"
+  />
+  } @if (exportPreviewPayload_(); as payload) {
   <app-export-preview
     [payload]="payload"
     (exportClick)="onExportFromPreview()"
@@ -321,6 +366,7 @@
   />
   }
 </div>
+}
 
 <app-menu-export-sheet
   class="no-print"

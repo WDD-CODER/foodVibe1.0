@@ -1,0 +1,259 @@
+<app-page-header
+  [titleKey]="isUnitRoute_() ? null : 'production_units'"
+  [backLink]="isUnitRoute_() ? '/production-units' : '/menu-library'"
+>
+  @if (isUnitRoute_()) {
+  <span header-title>{{ pageTitle_() }}</span>
+  } @if (unit_(); as unit) {
+  <ng-container header-actions>
+    <button
+      type="button"
+      class="c-icon-btn"
+      data-testid="unit-edit"
+      [attr.aria-label]="'edit' | translatePipe"
+      [appTooltip]="'edit' | translatePipe"
+      (click)="startEdit_()"
+    >
+      <lucide-icon name="pencil" [size]="18"></lucide-icon>
+    </button>
+    <button
+      type="button"
+      class="c-icon-btn"
+      data-testid="unit-delete"
+      [attr.aria-label]="'delete' | translatePipe"
+      [appTooltip]="'delete' | translatePipe"
+      (click)="delete_(unit)"
+    >
+      <lucide-icon name="trash-2" [size]="18"></lucide-icon>
+    </button>
+  </ng-container>
+  }
+</app-page-header>
+
+@if (unitsFailed_() || eventsState_() === 'failed') {
+<app-empty-state messageKey="load_failed" icon="alert-triangle" ctaLabelKey="retry" (ctaClick)="retry_()" />
+} @else if (!unitsLoaded_() || eventsState_() !== 'ready') {
+<app-loader />
+} @else { @if (isUnitRoute_() && !unit_()) {
+<app-empty-state messageKey="production_unit_empty" icon="clipboard-list" />
+<a class="c-btn-ghost pu-back" routerLink="/production-units">{{ 'back' | translatePipe }}</a>
+} @else {
+
+<!-- the form: a new unit, or the pencil on a saved one -->
+@if (showForm_()) {
+<section class="c-glass-panel pu-panel" data-testid="unit-form">
+  <h2>{{ (editing_() ? 'edit' : 'production_unit_new') | translatePipe }}</h2>
+  <div class="pu-fields">
+    <label class="pu-field">
+      <span>{{ 'production_unit_name' | translatePipe }}</span>
+      <input
+        class="c-input"
+        type="text"
+        maxlength="100"
+        data-testid="unit-name"
+        autocomplete="off"
+        [value]="name_()"
+        (input)="setName_($any($event.target).value)"
+      />
+    </label>
+    <div class="pu-field">
+      <span>{{ 'production_unit_from' | translatePipe }}</span>
+      <app-date-field [value]="from_()" (committed)="setFrom_($event)" ariaLabelKey="production_unit_from" />
+    </div>
+    <div class="pu-field">
+      <span>{{ 'production_unit_to' | translatePipe }}</span>
+      <app-date-field [value]="to_()" (committed)="setTo_($event)" ariaLabelKey="production_unit_to" />
+    </div>
+  </div>
+
+  <h3>{{ 'production_unit_events' | translatePipe }}</h3>
+  @if (candidates_().length === 0) {
+  <app-empty-state messageKey="calendar_no_events_day" icon="calendar-days" [compact]="true" />
+  } @else {
+  <ul class="pu-events">
+    @for (event of dated_(); track event._id) {
+    <li>
+      <label class="pu-event">
+        <input type="checkbox" [checked]="isTicked_(event._id)" (change)="toggle_(event._id)" />
+        <span class="pu-event-name">{{ event.name }}</span>
+        <span class="pu-event-meta" dir="ltr">{{ event.eventDate }} · {{ event.guestCount }}</span>
+      </label>
+    </li>
+    } @if (undated_().length > 0) {
+    <li class="pu-group">{{ 'production_unit_no_date' | translatePipe }}</li>
+    @for (event of undated_(); track event._id) {
+    <li>
+      <label class="pu-event">
+        <input type="checkbox" [checked]="isTicked_(event._id)" (change)="toggle_(event._id)" />
+        <span class="pu-event-name">{{ event.name }}</span>
+        <span class="pu-event-meta" dir="ltr">{{ event.guestCount }}</span>
+      </label>
+    </li>
+    } }
+  </ul>
+  }
+
+  <div class="pu-actions">
+    <button
+      type="button"
+      class="c-btn-primary"
+      data-testid="unit-save"
+      [appDisabledWhy]="saveWhy_()"
+      [attr.aria-busy]="isSaving_()"
+      (click)="save_()"
+    >
+      {{ 'production_unit_save' | translatePipe }}
+    </button>
+    @if (editing_()) {
+    <button type="button" class="c-btn-ghost" (click)="cancelEdit_()">{{ 'cancel' | translatePipe }}</button>
+    }
+  </div>
+</section>
+}
+
+<!-- the saved units -->
+@if (!isUnitRoute_()) {
+<section class="c-glass-panel pu-panel">
+  <h2>{{ 'production_units' | translatePipe }}</h2>
+  @if (allUnits_().length === 0) {
+  <app-empty-state messageKey="production_unit_empty" icon="clipboard-list" [compact]="true" />
+  } @else {
+  <ul class="pu-units">
+    @for (saved of allUnits_(); track saved._id) {
+    <li class="pu-unit">
+      <span class="pu-unit-name">{{ saved.name }}</span>
+      <span class="pu-unit-meta">{{ eventCount_(saved) }} · {{ rangeText_(saved) }}</span>
+      <a class="c-btn-ghost c-btn-ghost--sm" [routerLink]="['/production-units', saved._id]"
+        >{{ 'production_unit_open' | translatePipe }}</a
+      >
+      <button
+        type="button"
+        class="c-icon-btn"
+        [attr.aria-label]="'delete' | translatePipe"
+        [appTooltip]="'delete' | translatePipe"
+        (click)="delete_(saved)"
+      >
+        <lucide-icon name="trash-2" [size]="18"></lucide-icon>
+      </button>
+    </li>
+    }
+  </ul>
+  }
+</section>
+}
+
+<!-- one unit -->
+@if (unit_(); as unit) { @if (!editing_()) {
+<div class="pu-chips">
+  @for (entry of entries_(); track entry.eventId) {
+  <span class="c-chip c-chip--tag">{{ entry.eventName }}</span>
+  }
+</div>
+@if (missingCount_() > 0) {
+<p class="pu-missing" data-testid="unit-missing">{{ missingText_() }}</p>
+}
+
+<div class="pu-tabs" role="tablist">
+  <button
+    type="button"
+    role="tab"
+    class="c-chip c-chip--tab"
+    [class.active]="tab_() === 'purchase'"
+    [attr.aria-selected]="tab_() === 'purchase'"
+    data-testid="tab-purchase"
+    (click)="setTab_('purchase')"
+  >
+    {{ 'production_unit_tab_purchase' | translatePipe }}
+  </button>
+  <button
+    type="button"
+    role="tab"
+    class="c-chip c-chip--tab"
+    [class.active]="tab_() === 'prep'"
+    [attr.aria-selected]="tab_() === 'prep'"
+    data-testid="tab-prep"
+    (click)="setTab_('prep')"
+  >
+    {{ 'production_unit_tab_prep' | translatePipe }}
+  </button>
+</div>
+
+@if (tab_() === 'purchase') { @if (manualCopy_(); as manualText) {
+<div class="pu-manual">
+  <p>{{ 'supplier_orders_manual_copy' | translatePipe }}</p>
+  <textarea class="c-input" readonly rows="8" dir="rtl" [value]="manualText"></textarea>
+</div>
+} @if (cardViews_().length === 0 && purchases_().review.length === 0) {
+<app-empty-state messageKey="supplier_orders_nothing" icon="truck" />
+} @for (view of cardViews_(); track view.card.key) {
+<section class="c-glass-panel pu-panel pu-card">
+  <header class="pu-card-head">
+    <h2>{{ view.card.name }}</h2>
+    @if (view.changed) {
+    <span class="c-chip c-chip--sm c-chip--amber">{{ 'production_unit_changed' | translatePipe }}</span>
+    }
+    <span class="pu-card-spacer"></span>
+    @if (view.card.supplierId) {
+    <button
+      type="button"
+      class="c-btn-ghost c-btn-ghost--sm"
+      [appDisabledWhy]="whatsAppWhy_(view.card)"
+      (click)="whatsApp_(view.card)"
+    >
+      <lucide-icon name="message-circle" [size]="16"></lucide-icon>
+      {{ 'production_unit_send_whatsapp' | translatePipe }}
+    </button>
+    }
+    <button type="button" class="c-btn-ghost c-btn-ghost--sm" (click)="copy_(view.card)">
+      <lucide-icon name="copy" [size]="16"></lucide-icon>
+      {{ 'production_unit_copy' | translatePipe }}
+    </button>
+  </header>
+  <ul class="pu-lines">
+    @for (row of view.rows; track row.line.name + row.line.unit + row.line.productId) {
+    <li class="pu-line">
+      <span class="pu-line-name">{{ row.line.supplierProductName || row.line.name }}</span>
+      <span class="pu-line-qty" dir="ltr">{{ row.qty }} {{ row.unit }}@if (row.purchase) { ({{ row.purchase }})}</span>
+      <span class="pu-line-split">{{ row.split }}</span>
+    </li>
+    }
+  </ul>
+  @if (view.changed) {
+  <ul class="pu-diffs">
+    @for (diff of view.diffs; track diff.name + diff.text) {
+    <li>{{ diff.name }}: {{ diff.text }}</li>
+    }
+  </ul>
+  <button type="button" class="c-btn-ghost c-btn-ghost--sm" (click)="markSent_(view.card)">
+    {{ 'production_unit_mark_sent' | translatePipe }}
+  </button>
+  }
+</section>
+} @if (purchases_().review.length > 0) {
+<section class="c-glass-panel pu-panel">
+  <h2>{{ 'production_unit_review' | translatePipe }}</h2>
+  <ul class="pu-lines">
+    @for (line of reviewRows_(); track line.name + line.unit) {
+    <li class="pu-line">
+      <span class="pu-line-name">{{ line.name }}</span>
+      <span class="pu-line-split">{{ line.events }}</span>
+    </li>
+    }
+  </ul>
+</section>
+} } @else { @if (stations_().length === 0) {
+<app-empty-state messageKey="production_unit_empty" icon="clipboard-list" />
+} @for (group of stations_(); track group.station) {
+<section class="c-glass-panel pu-panel">
+  <h2>{{ group.station || ('production_unit_tab_prep' | translatePipe) }}</h2>
+  <ul class="pu-lines">
+    @for (row of group.rows; track row.line.prepId + row.line.unit) {
+    <li class="pu-line">
+      <span class="pu-line-name">{{ row.line.name }}</span>
+      <span class="pu-line-qty" dir="ltr">{{ row.qty }} {{ row.unit }}</span>
+      <span class="pu-line-split">{{ row.split }}</span>
+    </li>
+    }
+  </ul>
+</section>
+} } } } } }

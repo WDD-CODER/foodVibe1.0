@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing'
+import { fakeAsync, flushMicrotasks, TestBed, tick } from '@angular/core/testing'
 import { Injectable } from '@angular/core'
 import { HttpErrorResponse } from '@angular/common/http'
 import { BaseEntityDataService } from './base-entity-data.service'
@@ -85,5 +85,78 @@ describe('BaseEntityDataService load state (plan 779)', () => {
     expect(service.loadState_()).toBe('idle')
     expect(service.loadFailed_()).toBeFalse()
     expect(logging.error).not.toHaveBeenCalled()
+  })
+})
+
+describe('BaseEntityDataService live changes (plan 872)', () => {
+  let service: RowDataService
+  let storage: jasmine.SpyObj<StorageService>
+
+  beforeEach(async () => {
+    storage = jasmine.createSpyObj<StorageService>('StorageService', ['query', 'get'])
+    storage.query.and.callFake(<T>() => Promise.resolve([{ _id: 'a' }, { _id: 'b' }] as unknown as T[]))
+    TestBed.configureTestingModule({
+      providers: [
+        RowDataService,
+        { provide: StorageService, useValue: storage },
+        {
+          provide: LoggingService,
+          useValue: jasmine.createSpyObj<LoggingService>('LoggingService', ['info', 'warn', 'error'])
+        }
+      ]
+    })
+    service = TestBed.inject(RowDataService)
+    await service.ensureLoaded()
+  })
+
+  it('reloads only the listed ids', fakeAsync(() => {
+    storage.get.and.callFake(<T>() => Promise.resolve({ _id: 'b', name: 'new' } as unknown as T))
+    service.onRemoteChange(['b'], 'update')
+    tick(300)
+    flushMicrotasks()
+    expect(storage.get).toHaveBeenCalledOnceWith('rows', 'b')
+    expect(storage.query).toHaveBeenCalledTimes(1)
+    expect(service.all_()).toEqual([{ _id: 'a' }, { _id: 'b', name: 'new' } as Row])
+  }))
+
+  it('turns several notices within 300 ms into one reload', fakeAsync(() => {
+    storage.get.and.callFake(<T>(_t: string, id: string) => Promise.resolve({ _id: id } as unknown as T))
+    service.onRemoteChange(['a'], 'update')
+    tick(100)
+    service.onRemoteChange(['b'], 'update')
+    tick(100)
+    service.onRemoteChange(['c'], 'create')
+    tick(300)
+    flushMicrotasks()
+    expect(storage.get).toHaveBeenCalledTimes(3)
+    expect(service.all_().map((r) => r._id)).toEqual(['a', 'b', 'c'])
+  }))
+
+  it('removes a deleted id and reloads the whole list for a notice without ids', fakeAsync(() => {
+    service.onRemoteChange(['a'], 'delete')
+    tick(300)
+    flushMicrotasks()
+    expect(service.all_()).toEqual([{ _id: 'b' }])
+    expect(storage.get).not.toHaveBeenCalled()
+    service.onRemoteChange([], 'update')
+    tick(300)
+    flushMicrotasks()
+    expect(storage.query).toHaveBeenCalledTimes(2)
+  }))
+
+  it('does nothing for an entity the person cannot read (the load failed)', async () => {
+    storage.query.and.callFake(() => Promise.reject(new HttpErrorResponse({ status: 403 })))
+    await service.reloadFromStorage()
+    expect(service.loadState_()).toBe('failed')
+    storage.query.calls.reset()
+    jasmine.clock().install()
+    try {
+      service.onRemoteChange(['a'], 'update')
+      jasmine.clock().tick(1000)
+    } finally {
+      jasmine.clock().uninstall()
+    }
+    expect(storage.query).not.toHaveBeenCalled()
+    expect(storage.get).not.toHaveBeenCalled()
   })
 })

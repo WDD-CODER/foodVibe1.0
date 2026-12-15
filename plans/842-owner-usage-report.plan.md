@@ -79,6 +79,7 @@ append the path to the scope block above and retry.
 - `buildUsageReport` in `server/services/usage-report.js` — family: ai-cap — rung: 2 — why: calls the existing `aggregateAiUsage` (month grouping and `kind` filter from plan 803) and adds only the `usageDays` sum next to `usage-stats.js`' readers; no second aggregation of the ledger.
 - the report route block in `server/routes/business.js` — family: http — rung: 2 — why: the file already holds the owner-only reads (`/team`, `/setup-status`); one more GET, no new router.
 - `usage-report-tab` — family: chip — rung: 3 — why: the fourth sibling of `team-tab`, `access-tab`, `baseline-tab`; no existing tab shows a period report. Period buttons reuse the `c-chip` style the tab row already uses; no new `.c-*` class.
+- new local classes of `usage-report-tab` (component scss only, no `.c-*` class): `.usage-report-tab__title`, `.usage-report-tab__months-title`, `.usage-report-tab__grid`, `.usage-report-tab__label`, `.usage-report-tab__value`, `.usage-report-tab__months`, `.usage-report-tab__month`, `.usage-report-tab__download` — family: chip — rung: 3 — why: layout of the tab's own numbers and month rows; the period buttons use the engine `.c-chip-group`.
 - CSV download — family: helpers — rung: 1 — why: `toCsv` / `downloadCsv` from `csv.util.ts` as is.
 - `UsageReportService` — family: http — rung: 3 — why: same shape as `team.service.ts` in the same folder (one GET, a signal for loading/error).
 
@@ -142,14 +143,14 @@ line or file this plan names was removed, renamed or rewritten).
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Add the usage numbers of one business for a period — sums of saved actions, active days, active people from the daily usage records, and regular calls, scans and tokens from the AI ledger, never any cost — `buildUsageReport` with date checks (real calendar dates, from not after to, up to 366 days, default last 30 days) — server/services/usage-report.js
-- [ ] A2: Let the owner read the report and nobody else — one GET block at the end of the business routes: owner-only, caller's business only, 400 for a bad range, 500 with a log line — server/routes/business.js
-- [ ] A3: Test the report against a real test database — the nine cases named in Done-when, including another business's rows, staff 403 and no cost field in the answer — server/test/usage-report.test.js
-- [ ] A4: Give the page a small service that reads the report for a period and keeps loading and error state — same shape as the team service; spec for the URL, loading, failure and retry — src/app/pages/settings/services/usage-report.service.ts, src/app/pages/settings/services/usage-report.service.spec.ts
-- [ ] A5: Build the «שימוש» tab with period buttons, the numbers, the monthly list, the empty and error states and the CSV download — Israel-date periods for this month, last month, 30 and 90 days; spec for each period's dates, numbers shown, empty period, failed read and retry, and CSV rows — src/app/pages/settings/components/usage-report-tab/**
-- [ ] A6: Add the tab to Settings, owner only — one entry in the tab list, one `@case`, one import, one stub in the page spec — src/app/pages/settings/settings-tabs.ts, src/app/pages/settings/settings.page.ts, src/app/pages/settings/settings.page.html, src/app/pages/settings/settings.page.spec.ts
-- [ ] A7: Add the Hebrew words and the maps — the keys of UI/UX Notes; the new server file in `server/breadcrumbs.md`; the tab in the inventory and component families — public/assets/data/dictionary.json, server/breadcrumbs.md, docs/brain/inventory.md, docs/brain/component-families.md
-- [ ] A8: Write the short browser check and run every check — `e2e/ui/842-1.spec.ts` (title and the AI calls line show) with `signInQa` and a screenshot; paste outputs under Execution Notes — e2e/ui/842-1.spec.ts
+- [x] A1: Add the usage numbers of one business for a period — sums of saved actions, active days, active people from the daily usage records, and regular calls, scans and tokens from the AI ledger, never any cost — `buildUsageReport` with date checks (real calendar dates, from not after to, up to 366 days, default last 30 days) — server/services/usage-report.js
+- [x] A2: Let the owner read the report and nobody else — one GET block at the end of the business routes: owner-only, caller's business only, 400 for a bad range, 500 with a log line — server/routes/business.js
+- [x] A3: Test the report against a real test database — the nine cases named in Done-when, including another business's rows, staff 403 and no cost field in the answer — server/test/usage-report.test.js
+- [x] A4: Give the page a small service that reads the report for a period and keeps loading and error state — same shape as the team service; spec for the URL, loading, failure and retry — src/app/pages/settings/services/usage-report.service.ts, src/app/pages/settings/services/usage-report.service.spec.ts
+- [x] A5: Build the «שימוש» tab with period buttons, the numbers, the monthly list, the empty and error states and the CSV download — Israel-date periods for this month, last month, 30 and 90 days; spec for each period's dates, numbers shown, empty period, failed read and retry, and CSV rows — src/app/pages/settings/components/usage-report-tab/**
+- [x] A6: Add the tab to Settings, owner only — one entry in the tab list, one `@case`, one import, one stub in the page spec — src/app/pages/settings/settings-tabs.ts, src/app/pages/settings/settings.page.ts, src/app/pages/settings/settings.page.html, src/app/pages/settings/settings.page.spec.ts
+- [x] A7: Add the Hebrew words and the maps — the keys of UI/UX Notes; the new server file in `server/breadcrumbs.md`; the tab in the inventory and component families — public/assets/data/dictionary.json, server/breadcrumbs.md, docs/brain/inventory.md, docs/brain/component-families.md
+- [x] A8: Write the short browser check and run every check — `e2e/ui/842-1.spec.ts` (title and the AI calls line show) with `signInQa` and a screenshot; paste outputs under Execution Notes — e2e/ui/842-1.spec.ts
 
 ## What happens when
 - The owner opens the tab: the 30-day period is read at once; a loader shows until the answer arrives.
@@ -185,3 +186,6 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 
 ## Execution Notes
 - Program: pilot-readiness wave 1, run 1c. Source: program-plan.md A14. Decisions: Human 2026-12-01 / 2026-12-03.
+- Reuse Check: added one line declaring the tab's local `.usage-report-tab__*` classes (the kit check asked for it).
+- Evidence: `vitest run test/usage-report.test.js` → exit 0, 9 passed. `pnpm run build` → exit 0. `pnpm run lint` → exit 0 (0 errors). `pnpm run test:server` → 3410 passed; `auth-limit-dev` and `data-write-limit-off` did not start (test-server crash, exit 3221225794), rerun alone → 3 passed. `kit-checks` → ok (6 checks); `kit-manifest-check` → ok; `scope-check --arch` → ARCH ok; `--reuse` → ok; `log-query` → SKIP.
+- `[ui]` item 842-1: written, not run (`e2e/ui/842-1.spec.ts`).

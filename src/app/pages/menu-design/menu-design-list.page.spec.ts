@@ -36,6 +36,7 @@ describe('MenuDesignListPage', () => {
   let userMsg: jasmine.SpyObj<UserMsgService>
   const designs = signal<MenuDesign[]>([])
   const loadFailed = signal(false)
+  const loadState = signal<'loading' | 'ready'>('ready')
   const defaultId = signal('d1')
   const isOwner = signal(true)
 
@@ -57,6 +58,7 @@ describe('MenuDesignListPage', () => {
   beforeEach(async () => {
     designs.set([design('d1', 'ערב'), design('d2', 'ערב חתונה', 'staff')])
     loadFailed.set(false)
+    loadState.set('ready')
     defaultId.set('d1')
     isOwner.set(true)
 
@@ -66,6 +68,7 @@ describe('MenuDesignListPage', () => {
       {
         allDesigns_: designs.asReadonly(),
         loadFailed_: loadFailed.asReadonly(),
+        loadState_: loadState.asReadonly(),
         defaultDesign_: computed(() => designs().find((d) => d._id === defaultId()) ?? null)
       }
     )
@@ -118,6 +121,14 @@ describe('MenuDesignListPage', () => {
     expect(card('d1').querySelector('.design-card__font')?.textContent?.trim()).toBe('Frank Ruhl Libre')
     expect(card('d1').querySelector('.design-card__default')?.textContent?.trim()).toBe('menu_design_default_chip')
     expect(card('d2').querySelector('.design-card__default')).toBeNull()
+  })
+
+  it('asks the data service to load, and shows its own loader with no card while the load runs (plan 896)', () => {
+    expect(data.ensureLoaded).toHaveBeenCalled()
+    loadState.set('loading')
+    fixture.detectChanges()
+    expect(fixture.nativeElement.querySelector('.designs-state, app-loader')).not.toBeNull()
+    expect(cards().length).toBe(0)
   })
 
   it('keeps every card on one line', () => {

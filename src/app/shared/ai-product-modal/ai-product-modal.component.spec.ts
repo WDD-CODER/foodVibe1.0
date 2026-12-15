@@ -64,6 +64,32 @@ describe('AiProductModalComponent base unit (plan 497)', () => {
     expect(key).toBe('ai_monthly_cap_reached')
   })
 
+  it('hands over the photo the draft was read from, and none for a typed one (plan 885)', async () => {
+    const gemini = TestBed.inject(GeminiService) as jasmine.SpyObj<GeminiService>
+    const modal = TestBed.inject(AiProductModalService)
+    const deliver = jasmine.createSpy('deliverResult')
+    modal.deliverResult = deliver
+    const internals = component as unknown as {
+      inputMode_: { set: (m: 'text' | 'image') => void }
+      imageFile_: { set: (f: File) => void }
+      prompt_: { set: (v: string) => void }
+    }
+    const photo = new File(['x'], 'label.jpg', { type: 'image/jpeg' })
+    gemini.generateProductFromImage = jasmine.createSpy('fromImage').and.resolveTo({ ...draft })
+    gemini.generateProduct = jasmine.createSpy('fromText').and.resolveTo({ ...draft })
+
+    internals.inputMode_.set('image')
+    internals.imageFile_.set(photo)
+    await component.onGenerate()
+    component.onApply()
+    expect(deliver.calls.mostRecent().args[1]).toBe(photo)
+
+    internals.prompt_.set('קמח')
+    await component.onGenerate()
+    component.onApply()
+    expect(deliver.calls.mostRecent().args[1]).toBeUndefined()
+  })
+
   it('has no native select in the draft editor', () => {
     expect(root().querySelector('select')).toBeNull()
     expect(root().querySelector('app-custom-select')).not.toBeNull()

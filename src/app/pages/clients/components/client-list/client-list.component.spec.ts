@@ -62,7 +62,8 @@ describe('ClientListComponent (plan 547)', () => {
           provide: ClientDataService,
           useValue: {
             realClients_: computed(() => clients_().filter((c) => !(c.tags ?? []).includes('test'))),
-            loadState_: signal('ready')
+            loadState_: signal('ready'),
+            ensureLoaded: () => Promise.resolve()
           }
         },
         { provide: PermissionService, useValue: { isOwner_: owner_ } },
@@ -71,6 +72,11 @@ describe('ClientListComponent (plan 547)', () => {
       ]
     })
     fixture = TestBed.createComponent(ClientListComponent)
+    // A desktop-wide list, so no column falls into the switching column: the Karma frame is narrower than a
+    // desktop, and since plan 874's breakpoints and plan 821's larger text the events column fell there.
+    const host = fixture.nativeElement as HTMLElement
+    host.style.display = 'block'
+    host.style.inlineSize = '1600px'
     fixture.detectChanges()
   }
 

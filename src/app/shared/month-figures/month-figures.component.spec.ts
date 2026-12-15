@@ -4,6 +4,7 @@ import { monthFigures, type MonthInput } from '../../core/engine/month-plan'
 import { MonthFiguresComponent } from './month-figures.component'
 import { By } from '@angular/platform-browser'
 import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
+import { stubPhoneWidth } from 'src/testing/phone-width'
 
 /** The text the shared tooltip on this element carries (what the browser `title` used to hold). */
 function tipOf(fixture: ComponentFixture<unknown>, el: Element | null | undefined): string | null {
@@ -25,6 +26,9 @@ const input = (over: Partial<MonthInput> = {}): MonthInput => ({
 })
 
 describe('MonthFiguresComponent (plan 728)', () => {
+  // The Karma frame is wider than a phone since plan 874 (≤599px); these cases check the phone layout.
+  beforeEach(() => stubPhoneWidth())
+
   let fixture: ComponentFixture<MonthFiguresComponent>
   const text = (id: string) =>
     (fixture.nativeElement as HTMLElement).querySelector(`[data-testid="${id}"]`)?.textContent ?? ''

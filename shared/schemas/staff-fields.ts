@@ -10,5 +10,7 @@ export const STAFF_READ_FIELDS: Record<string, readonly string[]> = {
   // Plan 724: staff read base fields only (no names, prices, counts or costs).
   menuDishes: [],
   dishSalesMonths: [],
-  dishSalesAliases: []
+  dishSalesAliases: [],
+  // Plan 832: a template carries prices; staff read base fields only.
+  eventTemplates: []
 }

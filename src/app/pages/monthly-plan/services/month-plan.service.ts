@@ -1,9 +1,21 @@
 import { inject, Injectable } from '@angular/core'
 import { HttpClient } from '@angular/common/http'
 import { firstValueFrom } from 'rxjs'
-import type { MonthPlan, MonthPlanUpdateInput } from '@schemas/entities'
+import type { MonthCloseInput, MonthPlan, MonthPlanUpdateInput, MonthReopenInput } from '@schemas/entities'
 import { API } from '@services/http-storage.adapter'
 import { environment } from '../../../../environments/environment'
+
+/** One frozen dish row of a close (the body's own element type). */
+export type FrozenDish = NonNullable<MonthCloseInput['dishes']>[number]
+
+/** The sum `GET /month-plans/:month/invoice-purchases` answers. */
+export interface InvoicePurchases {
+  total: number
+  invoices: number
+  lines: number
+  undated: number
+  unfinished: number
+}
 
 const url = (path?: string): string => `${environment.apiUrl}${API.monthPlans(path)}`
 
@@ -33,5 +45,22 @@ export class MonthPlanService {
   /** Sends only the named fields; `null` clears an amount. */
   update(month: string, body: MonthPlanUpdateInput): Promise<MonthPlan> {
     return firstValueFrom(this.http.put<MonthPlan>(url(month), body))
+  }
+
+  /** Plan 868: closes the month (and freezes its dish costs); `409 MONTH_CLOSED` when it is already closed. */
+  close(month: string, dishes: FrozenDish[]): Promise<MonthPlan> {
+    const body: MonthCloseInput = { dishes }
+    return firstValueFrom(this.http.post<MonthPlan>(url(`${month}/close`), body))
+  }
+
+  /** Plan 868: reopens a closed month with a reason of 3 to 200 characters; `409 MONTH_OPEN` when it is open. */
+  reopen(month: string, reason: string): Promise<MonthPlan> {
+    const body: MonthReopenInput = { reason }
+    return firstValueFrom(this.http.post<MonthPlan>(url(`${month}/reopen`), body))
+  }
+
+  /** Plan 868: the month's approved invoices added up (purchases, not usage). */
+  invoicePurchases(month: string): Promise<InvoicePurchases> {
+    return firstValueFrom(this.http.get<InvoicePurchases>(url(`${month}/invoice-purchases`)))
   }
 }

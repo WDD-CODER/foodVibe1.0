@@ -10,6 +10,7 @@ import {
   LOGISTICS_TEXT_MAX,
   logisticsSectionKeySchema
 } from './event-logistics'
+import { dietaryNeedsSchema } from './event-dietary'
 import { EVENT_STAGES, NOTE_MAX_LENGTH, NOT_CLOSED_REASONS } from './event-stage'
 import { coefficientSchema } from './taxonomy-term.schema'
 
@@ -23,6 +24,29 @@ const typeSnapshotSchema = z.strictObject({
 /** Plan 445: a per-event override of the business profit target / safety margin (each 0 <= x < 100). */
 const pctBelow100 = z.number().min(0).lt(100)
 
+/** Plan 830 (money field): one staff line of an event by role; never a person. */
+export const labourLineSchema = z.strictObject({
+  roleKey: z.string().min(1).max(60),
+  roleName: z.string().trim().min(1).max(60),
+  count: z.number().int().min(1).max(500),
+  hours: z.number().min(0).max(240).optional(),
+  rate: z.number().min(0).max(100000),
+  unit: z.enum(['hour', 'event'])
+})
+export type LabourLineInput = z.infer<typeof labourLineSchema>
+
+/** Plan 852 (money field): one person who works the event; a roster row, never pay. */
+export const crewMemberSchema = z.strictObject({
+  id: z.string().min(1).max(60),
+  name: z.string().trim().min(1).max(80),
+  roleKey: z.string().max(60).optional(),
+  roleName: z.string().trim().max(60).optional(),
+  phone: z.string().trim().max(30).optional(),
+  callTime: z.union([z.literal(''), z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/)]).optional(),
+  note: z.string().trim().max(200).optional()
+})
+export type CrewMemberInput = z.infer<typeof crewMemberSchema>
+
 /** Plan 446 (C-SNAPSHOT): the plan as it stood when the event went into execution. Amounts are non-negative. */
 const planSnapshotSchema = z.strictObject({
   at: z.number(),
@@ -33,6 +57,7 @@ const planSnapshotSchema = z.strictObject({
     plannedCost: z.number().min(0)
   })).max(200),
   extraCosts: z.number().min(0),
+  labourCost: z.number().min(0).optional(),
   plannedRevenue: z.number().min(0),
   plannedProfit: z.number(),
   plannedProfitPct: z.number()
@@ -50,16 +75,43 @@ const closingSchema = z.strictObject({
     photos: z.array(z.string().url().max(500).startsWith('https://res.cloudinary.com/')).max(10)
   })).max(200),
   actualExtraCosts: z.number().min(0).optional(),
+  actualLabourCosts: z.number().min(0).optional(),
   actualRevenue: z.number().min(0).optional(),
+  // Plan 831: ad-hoc purchases outside the planned suppliers
+  purchases: z.array(z.strictObject({
+    _id: z.string().min(1).max(64),
+    store: z.string().trim().min(1).max(80),
+    place: z.string().trim().max(80).optional(),
+    amount: z.number().min(0),
+    note: z.string().trim().max(200).optional(),
+    photos: z.array(z.string().url().max(500).startsWith('https://res.cloudinary.com/')).max(10)
+  })).max(100).optional(),
   finishedAt: z.number().optional(),
   finishedBy: z.string().optional()
 })
+
+/** Plan 851: one step of an event's day schedule; a custom step needs `label`. */
+export const eventTimelineStepSchema = z.strictObject({
+  _id: z.string().min(1).max(40),
+  key: z.enum(['prep', 'loading', 'departure', 'arrival', 'setup', 'serving', 'teardown', 'return', 'custom']),
+  label: z.string().trim().min(1).max(60).optional(),
+  time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+  note: z.string().max(120).optional()
+})
+
+export const eventTimelineSchema = z.array(eventTimelineStepSchema).max(20)
 
 export const menuEventSchema = z.strictObject({
   ...baseDocShape,
   name: nameField,
   eventType: z.string(),
   eventDate: z.string().optional(),
+  // Plan 851: ordinary event field, saved with the editor; a custom step needs `label`
+  timeline: eventTimelineSchema.optional(),
+  // Plan 833: 24-hour HH:MM, '' = cleared (an update merges, so a cleared time is sent as '')
+  startTime: z.union([z.literal(''), z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/)]).optional(),
+  // Plan 833: 24-hour HH:MM, '' = cleared (an update merges, so a cleared time is sent as '')
+  serveTime: z.union([z.literal(''), z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/)]).optional(),
   servingType: z.string(),
   eventTypeSnapshot: typeSnapshotSchema.optional(),
   servingTypeSnapshot: typeSnapshotSchema.optional(),
@@ -95,6 +147,10 @@ export const menuEventSchema = z.strictObject({
     amount: z.number().min(0),
     note: z.string().max(200).optional()
   }).optional(),
+  /** Plan 830 (money field): the staff of the event by role; never a person */
+  labour: z.array(labourLineSchema).max(20).optional(),
+  /** Plan 852 (money field): the people who work the event; a roster, never pay */
+  crew: z.array(crewMemberSchema).max(60).optional(),
   /** Plan 445 (money field): this event's own target and margin; the business settings stay untouched. */
   targetsOverride: z.strictObject({
     profitTargetPct: pctBelow100.optional(),
@@ -104,6 +160,8 @@ export const menuEventSchema = z.strictObject({
   pricing: z.strictObject({
     foodCost: z.number(),
     revenue: z.number(),
+    /** Plan 828: what the client pays incl. VAT; missing on caches saved before VAT was counted. */
+    grossRevenue: z.number().optional(),
     profit: z.number(),
     profitPct: z.number().nullable(),
     partial: z.boolean(),
@@ -176,6 +234,19 @@ export const menuEventSchema = z.strictObject({
     hiddenKeys: z.array(z.string().min(1).max(LOGISTICS_LABEL_MAX)).max(LOGISTICS_ANSWERS_MAX).optional(),
     /** Plan 615 (C-LOAD): loading-sheet ticks. Server-owned (written by plan 624). */
     loaded: z.array(z.strictObject({ key: z.string().min(1).max(200), at: z.number(), by: z.string(), byName: z.string() })).max(600).optional(),
+    /** Plan 853: what came back after the event, one row per loading-sheet key. Server-owned, written by `PUT /:id/returns`. */
+    returns: z.array(z.strictObject({
+      key: z.string().min(1).max(200),
+      label: z.string().min(1).max(120),
+      planned: z.number().int().min(1).max(100000),
+      returned: z.number().int().min(0).max(100000),
+      missing: z.number().int().min(0).max(100000),
+      broken: z.number().int().min(0).max(100000),
+      lossCost: z.number().min(0).max(10000000).optional(),
+      at: z.number(),
+      by: z.string(),
+      byName: z.string()
+    }).refine(r => r.returned + r.missing + r.broken <= r.planned)).max(300).optional(),
     meetingAt: z.string().optional(),
     meetingWith: z.string().max(80).optional(),
     phaseDone: z.strictObject({
@@ -189,6 +260,21 @@ export const menuEventSchema = z.strictObject({
     fromSupplierId: z.string(),
     toSupplierId: z.string()
   })).max(500).optional(),
+  /** Plan 838: guests' dietary needs. Server-owned (events router, PUT /:id/dietary). */
+  dietaryNeeds: dietaryNeedsSchema.optional(),
+  /** Plan 836: shopping-trip ticks and manual items. Server-owned (events router, PUT /:id/shopping). */
+  shopping: z.strictObject({
+    taken: z.array(z.strictObject({ key: z.string().min(1).max(200), at: z.number(), by: z.string(), byName: z.string() })).max(600).optional(),
+    extras: z.array(z.strictObject({
+      id: z.string().min(1).max(60),
+      name: z.string().min(1).max(80),
+      qtyText: z.string().max(40).optional(),
+      note: z.string().max(200).optional(),
+      at: z.number(),
+      by: z.string(),
+      byName: z.string()
+    })).max(100).optional()
+  }).optional(),
   /** Plan 512: the client record this event is for. clientName / clientPhone stay as a snapshot. */
   clientId: z.string().optional(),
   clientName: nameField.optional(),
@@ -197,6 +283,15 @@ export const menuEventSchema = z.strictObject({
     amount: z.number().min(0).optional(),
     date: z.string().optional()
   }).optional(),
+  /** Plan 835 (money field): payments on the event; paidDate set = received, else planned. */
+  payments: z.array(z.strictObject({
+    _id: z.string(),
+    amount: z.number().positive(),
+    dueDate: z.string().optional(),
+    paidDate: z.string().optional(),
+    method: z.enum(['cash', 'transfer', 'card', 'bit', 'paybox', 'cheque', 'other']).optional(),
+    note: z.string().max(200).optional()
+  })).max(100).optional(),
   _masterId: z.string().optional(),
   _userModified: z.boolean().optional()
 })

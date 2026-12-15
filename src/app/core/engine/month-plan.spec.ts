@@ -32,6 +32,8 @@ describe('month-plan engine (plan 728)', () => {
   it('dish price: plate 5.00 at 30% is 16.67 net, 19.67 with 18% VAT, patur 16.67', () => {
     expect(dishPrice(5, 30, 18, 'murshe')).toEqual({ net: 16.67, gross: 19.67 })
     expect(dishPrice(5, 30, 18, 'patur')).toEqual({ net: 16.67, gross: 16.67 })
+    // Plan 879: a limited company charges VAT like a licensed dealer.
+    expect(dishPrice(5, 30, 18, 'company')).toEqual({ net: 16.67, gross: 19.67 })
     expect(dishPrice(5, 0, 18, 'murshe')).toBeNull()
     expect(dishPrice(null, 30, 18, 'murshe')).toBeNull()
   })

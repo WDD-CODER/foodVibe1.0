@@ -34,12 +34,6 @@ import { AI_ALLOWANCE_MAX, AI_DEFAULT_ALLOWANCE } from '@schemas/ai-allowance.sc
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class UserManagementComponent {
-  /** The made-up address of a staff member added without an email (server STAFF_EMAIL_DOMAIN) is never shown. */
-  shownEmail(user: AdminUser): string {
-    const email = user.email ?? ''
-    return email.endsWith('@staff.foodvibe.invalid') ? '' : email
-  }
-
   private userAdmin = inject(UserAdminService)
   private confirmModal = inject(ConfirmModalService)
   private userMsg = inject(UserMsgService)
@@ -55,6 +49,8 @@ export class UserManagementComponent {
   protected allowanceDrafts_ = signal<ReadonlyMap<string, string>>(new Map())
   /** Plan 736: rows whose allowance PUT is running. */
   protected savingAllowance_ = signal<ReadonlySet<string>>(new Set())
+  /** Plan 801: rows whose reset-link request is running. */
+  protected sendingLink_ = signal<ReadonlySet<string>>(new Set())
   /** Plan 808: rows whose picture-switch PUT is running. */
   protected savingImageAi_ = signal<ReadonlySet<string>>(new Set())
   protected readonly allowanceMax = AI_ALLOWANCE_MAX
@@ -123,6 +119,17 @@ export class UserManagementComponent {
     return this.allowanceDrafts_().has(user._id) && this.draftNumber(user) === null
   }
 
+  /** A draft is typed and differs from the saved number (invalid text counts): the save button shows only then. */
+  protected allowanceDirty(user: AdminUser): boolean {
+    const draft = this.allowanceDrafts_().get(user._id)
+    return draft !== undefined && draft.trim() !== String(this.savedAllowance(user))
+  }
+
+  /** The email to show: none for a staff placeholder address. */
+  protected shownEmail(user: AdminUser): string {
+    return user.email && !user.email.endsWith('@staff.foodvibe.invalid') ? user.email : ''
+  }
+
   /** Save is on only for a valid number that differs from the saved one, and not while a save runs. */
   protected canSaveAllowance(user: AdminUser): boolean {
     const n = this.draftNumber(user)
@@ -174,6 +181,39 @@ export class UserManagementComponent {
           context: { err }
         })
         this.userMsg.onSetErrorMsg(this.translation.translate('server_error'))
+      }
+    })
+  }
+
+  /** Plan 801: only an owner with a real email gets the reset-link button (staff carry a placeholder email). */
+  protected canSendResetLink(user: AdminUser): boolean {
+    return user.businessRole === 'owner' && !!user.email && !user.email.endsWith('@staff.foodvibe.invalid')
+  }
+
+  onSendResetLink(user: AdminUser): void {
+    if (this.sendingLink_().has(user._id)) return
+    this.sendingLink_.update((s) => new Set(s).add(user._id))
+    const done = () =>
+      this.sendingLink_.update((s) => {
+        const next = new Set(s)
+        next.delete(user._id)
+        return next
+      })
+    this.userAdmin.sendResetLink(user._id).subscribe({
+      next: () => {
+        done()
+        this.userMsg.onSetSuccessMsg(this.translation.translate('admin_reset_link_sent'))
+      },
+      error: (err: unknown) => {
+        done()
+        const status = (err as { status?: number }).status
+        const key = status === 429 || status === 502 ? 'admin_reset_link_failed' : 'server_error'
+        this.logging.warn({
+          event: 'admin.users.reset_link_error',
+          message: 'Reset link could not be sent',
+          context: { status: String(status) }
+        })
+        this.userMsg.onSetErrorMsg(this.translation.translate(key))
       }
     })
   }

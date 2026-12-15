@@ -1,5 +1,6 @@
-// Plan 656 (default `one-breakpoint-set`): one breakpoint set — phone ≤767, tablet ≤1023, desktop ≥1024.
-// Holds the three copies of the names equal and keeps typed widths out of every @media and every .ts file.
+// Plans 656 and 874 (default `one-breakpoint-set`): one breakpoint set with five steps — small phone ≤389,
+// phone ≤599, tablet ≤1023, desktop ≤1439, large ≥1440. Holds the three copies of the names equal, keeps typed widths
+// out of every @media and every .ts file, and asks for a style QA width inside each step.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'fs'
@@ -18,15 +19,24 @@ function walk(dir, ext, out = []) {
   return out
 }
 
-// Plan 763: `break-phone-narrow-max` is a narrower step inside the phone range.
-const NAMES = ['break-phone-narrow-max', 'break-phone-max', 'break-tablet-min', 'break-tablet-max', 'break-desktop-min']
 const EXPECTED = {
-  'break-phone-narrow-max': 419,
-  'break-phone-max': 767,
-  'break-tablet-min': 768,
+  'break-phone-small-max': 389,
+  'break-phone-max': 599,
+  'break-tablet-min': 600,
   'break-tablet-max': 1023,
-  'break-desktop-min': 1024
+  'break-desktop-min': 1024,
+  'break-desktop-max': 1439,
+  'break-large-min': 1440
 }
+const NAMES = Object.keys(EXPECTED)
+
+const STEPS = [
+  ['small phone', 0, 389],
+  ['phone', 390, 599],
+  ['tablet', 600, 1023],
+  ['desktop', 1024, 1439],
+  ['large screen', 1440, Infinity]
+]
 
 function sassNames(text) {
   const out = {}
@@ -37,34 +47,35 @@ function sassNames(text) {
   return out
 }
 
-test('src/styles.scss and the component partial hold the same five names', () => {
+test('src/styles.scss and the component partial hold the same names', () => {
   assert.deepEqual(sassNames(read('src/styles.scss')), EXPECTED)
   assert.deepEqual(sassNames(read('src/app/core/styles/_breakpoints.scss')), EXPECTED)
 })
 
 test('src/styles.scss keeps no old breakpoint name', () => {
   const styles = read('src/styles.scss')
-  for (const old of ['$break-mobile', '$break-tablet:', '$break-desktop:', '$break-xs-max']) {
+  for (const old of ['$break-mobile', '$break-tablet:', '$break-desktop:', '$break-xs-max', '$break-phone-narrow']) {
     assert.equal(styles.includes(old), false, `src/styles.scss still holds ${old}`)
   }
 })
 
 test('breakpoints.ts holds the same values as the styles', () => {
   const ts = read('src/app/core/utils/breakpoints.ts')
-  assert.match(ts, /export const PHONE_NARROW_MAX = 419\b/)
-  assert.match(ts, /export const PHONE_MAX = 767\b/)
-  assert.match(ts, /export const TABLET_MAX = 1023\b/)
+  assert.match(ts, new RegExp(`export const PHONE_SMALL_MAX = ${EXPECTED['break-phone-small-max']}\\b`))
+  assert.match(ts, new RegExp(`export const PHONE_MAX = ${EXPECTED['break-phone-max']}\\b`))
+  assert.match(ts, new RegExp(`export const TABLET_MAX = ${EXPECTED['break-tablet-max']}\\b`))
+  assert.match(ts, new RegExp(`export const DESKTOP_MAX = ${EXPECTED['break-desktop-max']}\\b`))
 })
 
 test('no @media under src types a width (src/styles.scss included)', () => {
+  const allowed = new Set(NAMES.map((n) => `$${n}`))
   const bad = []
   for (const f of walk('src', '.scss')) {
     const lines = read(f).split('\n')
     lines.forEach((line, i) => {
-      if (/@media[^{]*\(\s*m(?:in|ax)-width:\s*\d/.test(line)) bad.push(`${f}:${i + 1}: ${line.trim()}`)
-      const m = /@media[^{]*\(\s*m(?:in|ax)-width:\s*([^)]+)\)/.exec(line)
-      if (m && !/^\$break-(phone-narrow-max|phone-max|tablet-min|tablet-max|desktop-min)$/.test(m[1].trim())) {
-        bad.push(`${f}:${i + 1}: ${line.trim()}`)
+      if (!line.includes('@media')) return
+      for (const m of line.matchAll(/\(\s*m(?:in|ax)-width:\s*([^)]+)\)/g)) {
+        if (!allowed.has(m[1].trim())) bad.push(`${f}:${i + 1}: ${line.trim()}`)
       }
     })
   }
@@ -81,4 +92,10 @@ test('no .ts file under src/app other than breakpoints.ts types a media width', 
     })
   }
   assert.deepEqual(bad, [])
+})
+
+test('styleqa.widths in kit.config.json has a width inside each of the five steps', () => {
+  const widths = JSON.parse(read('kit.config.json')).styleqa.widths.map((w) => Number(w.split('x')[0]))
+  const missing = STEPS.filter(([, min, max]) => !widths.some((w) => w >= min && w <= max)).map(([name]) => name)
+  assert.deepEqual(missing, [])
 })

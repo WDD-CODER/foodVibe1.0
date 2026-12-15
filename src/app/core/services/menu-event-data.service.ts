@@ -2,6 +2,7 @@ import { Injectable, Signal } from '@angular/core'
 import { HttpErrorResponse } from '@angular/common/http'
 import { BaseEntityDataService } from './base-entity-data.service'
 import { MenuEvent } from '@models/menu-event.model'
+import { buildEventCopy, type ClientChoice } from 'src/app/core/utils/event-copy.util'
 
 const ENTITY = 'menuEvents'
 
@@ -85,14 +86,11 @@ export class MenuEventDataService extends BaseEntityDataService<MenuEvent> {
     }
   }
 
-  async cloneMenuEventAsNew(_id: string): Promise<MenuEvent> {
+  /** Plan 832: a clean copy (no date, deposit or supplier moves; the server starts it at "פנייה") for the chosen client. */
+  async duplicateMenuEvent(_id: string, client: ClientChoice, copySuffix: string, name?: string): Promise<MenuEvent> {
     const source = await this.getMenuEventById(_id)
-    const { _id: _, ...rest } = source
-    const cloned: Omit<MenuEvent, '_id'> = {
-      ...rest,
-      name: `${source.name} (Copy)`,
-      createdFromTemplateId: source._id
-    }
-    return this.addMenuEvent(cloned)
+    const body = buildEventCopy(source, client, copySuffix)
+    if (name) body.name = name.trim().slice(0, 200)
+    return this.addMenuEvent(body)
   }
 }

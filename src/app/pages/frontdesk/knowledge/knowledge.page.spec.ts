@@ -48,7 +48,8 @@ describe('KnowledgePage (plan 554)', () => {
       ]),
       {
         allItems_: items_,
-        loadState_: signal('ready' as const)
+        loadState_: signal('ready' as const),
+        ensureLoaded: () => Promise.resolve()
       }
     )
     data.approve.and.resolveTo(2)

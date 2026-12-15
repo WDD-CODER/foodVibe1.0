@@ -31,7 +31,6 @@
         (keydown)="onInputKeydown($event)"
         [placeholder]="placeholder()"
       />
-      <app-input-clear [visible]="!!searchQuery_()" (clear)="onClearSearch()" (click)="$event.stopPropagation()" />
     </div>
   </div>
 

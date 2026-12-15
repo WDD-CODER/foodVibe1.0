@@ -1,0 +1,370 @@
+import { toCsv } from './csv.util'
+import {
+  classifyProductRow,
+  cleanClientRows,
+  cleanProductRows,
+  cleanSupplierRows,
+  decodeCsv,
+  expectedSummary,
+  groupBySupplier,
+  guessColumns,
+  ImportFileError,
+  parseCsv,
+  priceListCsv,
+  readImportFile,
+  suppliersCsv,
+  templateCsv,
+  toBaseUnit
+} from './import-file.util'
+
+const BOM = '﻿'
+
+describe('parseCsv', () => {
+  it('reads a BOM and a comma, a semicolon and a tab as separators', () => {
+    expect(parseCsv(`${BOM}a,b\r\n1,2\r\n`)).toEqual([
+      ['a', 'b'],
+      ['1', '2']
+    ])
+    expect(parseCsv('a;b\n1;2')).toEqual([
+      ['a', 'b'],
+      ['1', '2']
+    ])
+    expect(parseCsv('a\tb\n1\t2')).toEqual([
+      ['a', 'b'],
+      ['1', '2']
+    ])
+  })
+
+  it('keeps separators and line breaks inside quoted cells and ignores empty lines', () => {
+    expect(parseCsv('a,b\n\n"x, y","line1\nline2"\n,\n')).toEqual([
+      ['a', 'b'],
+      ['x, y', 'line1\nline2']
+    ])
+    expect(parseCsv('a,b\n"say ""hi""",2')).toEqual([
+      ['a', 'b'],
+      ['say "hi"', '2']
+    ])
+  })
+
+  it('removes the leading quote the app export adds before a formula character, and only then', () => {
+    expect(parseCsv("a,b\n'=SUM(1),'plain")).toEqual([
+      ['a', 'b'],
+      ['=SUM(1)', "'plain"]
+    ])
+  })
+})
+
+describe('decodeCsv', () => {
+  it('falls back to Windows-1255 when the UTF-8 text has the replacement character', () => {
+    // "שלום" in windows-1255
+    const bytes = new Uint8Array([0xf9, 0xec, 0xe5, 0xed])
+    expect(decodeCsv(bytes.buffer)).toBe('שלום')
+    const utf8 = new TextEncoder().encode('שלום')
+    expect(decodeCsv(utf8.buffer as ArrayBuffer)).toBe('שלום')
+  })
+})
+
+describe('readImportFile', () => {
+  it('refuses another type and a big file before reading', async () => {
+    await expectAsync(readImportFile(new File(['x'], 'a.pdf'))).toBeRejectedWith(
+      jasmine.objectContaining({ code: 'bad_type' })
+    )
+    const big = new File([new Uint8Array(2 * 1024 * 1024 + 1)], 'a.csv')
+    await expectAsync(readImportFile(big)).toBeRejectedWith(jasmine.any(ImportFileError))
+  })
+
+  it('reads a CSV file into a header and rows', async () => {
+    const table = await readImportFile(new File([`${BOM}שם,מחיר\nקמח,4.5\n`], 'a.csv'))
+    expect(table).toEqual({ header: ['שם', 'מחיר'], rows: [['קמח', '4.5']] })
+  })
+
+  it('says unreadable for a broken xlsx', async () => {
+    await expectAsync(readImportFile(new File(['not a zip'], 'a.xlsx'))).toBeRejectedWith(
+      jasmine.objectContaining({ code: 'unreadable' })
+    )
+  })
+})
+
+describe('guessColumns', () => {
+  it('guesses Hebrew and English product headers', () => {
+    expect(guessColumns('products', ['שם', 'יחידה', 'מחיר ליחידה', 'קטגוריה', 'ספק', 'כמות במארז', 'x'])).toEqual([
+      'name',
+      'unit',
+      'price',
+      'category',
+      'supplier',
+      'packQty',
+      ''
+    ])
+    expect(guessColumns('products', ['Product', 'Unit', 'Price', 'Supplier'])).toEqual([
+      'name',
+      'unit',
+      'price',
+      'supplier'
+    ])
+  })
+
+  it('guesses supplier and client headers and gives each field to one column', () => {
+    expect(guessColumns('suppliers', ['שם ספק', 'איש קשר', 'טלפון', 'ח.פ', 'מינימום הזמנה', 'ימי אספקה'])).toEqual([
+      'name',
+      'contactPerson',
+      'phone',
+      'taxId',
+      'minOrderMov',
+      'leadTimeDays'
+    ])
+    expect(guessColumns('clients', ['Name', 'Phone', 'Email', 'Company', 'Notes'])).toEqual([
+      'name',
+      'phone',
+      'email',
+      'companyName',
+      'notes'
+    ])
+    expect(guessColumns('clients', ['שם', 'שם'])).toEqual(['name', ''])
+  })
+})
+
+describe('toBaseUnit', () => {
+  it('reads unit words with and without a leading ל', () => {
+    expect(toBaseUnit('ק"ג')).toBe('kg')
+    expect(toBaseUnit('לק"ג')).toBe('kg')
+    expect(toBaseUnit('KG')).toBe('kg')
+    expect(toBaseUnit('מ"ל')).toBe('ml')
+    expect(toBaseUnit('כוס')).toBeNull()
+  })
+})
+
+describe('cleanProductRows', () => {
+  const mapping = ['name', 'unit', 'price', 'packQty', 'supplier']
+
+  it('cleans names, units, prices and marks rows that need a look', () => {
+    const rows = [
+      ['קמח', 'לק"ג', '4,5 ₪', '', 'ספק א'],
+      ['', 'kg', '3', '', ''],
+      ['קמח', 'kg', '3', '', 'ספק א'],
+      ['שמן', 'כוס', '', '', ''],
+      ['סוכר', '', '2', '', '']
+    ]
+    const out = cleanProductRows(rows, mapping, { pricePerPack: false })
+    expect(out[0]).toEqual(jasmine.objectContaining({ name: 'קמח', baseUnit: 'kg', price: 4.5, reasons: [] }))
+    expect(out[1].reasons).toEqual(['empty_name'])
+    expect(out[2].reasons).toEqual(['duplicate'])
+    expect(out[3]).toEqual(
+      jasmine.objectContaining({ baseUnit: 'unit', price: null, reasons: ['unit_unknown', 'no_price'] })
+    )
+    expect(out[4]).toEqual(jasmine.objectContaining({ baseUnit: 'unit', reasons: ['unit_unknown'] }))
+  })
+
+  it('divides a price per pack by the pack quantity; without a quantity it keeps the name and no price', () => {
+    const out = cleanProductRows(
+      [
+        ['קמח', 'kg', '100', '25', ''],
+        ['שמן', 'kg', '100', '', '']
+      ],
+      mapping,
+      { pricePerPack: true }
+    )
+    expect(out[0].price).toBe(4)
+    expect(out[1]).toEqual(jasmine.objectContaining({ name: 'שמן', price: null, reasons: ['pack_qty_missing'] }))
+  })
+
+  it('groups rows by supplier name without case and extra spaces', () => {
+    const out = cleanProductRows(
+      [
+        ['a', 'kg', '1', '', 'Sup  A'],
+        ['b', 'kg', '1', '', 'sup a'],
+        ['c', 'kg', '1', '', '']
+      ],
+      mapping,
+      {
+        pricePerPack: false
+      }
+    )
+    const groups = groupBySupplier(out)
+    expect([...groups.keys()]).toEqual(['sup a', ''])
+    expect(groups.get('sup a')?.rows.length).toBe(2)
+  })
+})
+
+describe('cleanSupplierRows and cleanClientRows', () => {
+  it('flags an empty or repeated name and a bad tax id', () => {
+    const out = cleanSupplierRows(
+      [
+        ['ספק', '050', '123456789'],
+        ['ספק', '', ''],
+        ['', '', ''],
+        ['אחר', '', '12']
+      ],
+      ['name', 'phone', 'taxId']
+    )
+    expect(out.map((r) => r.reasons)).toEqual([[], ['duplicate'], ['empty_name'], ['bad_tax_id']])
+  })
+
+  it('flags a bad phone and a repeated phone', () => {
+    const out = cleanClientRows(
+      [
+        ['דנה', '052-123 4567'],
+        ['דנה ב', '0521234567'],
+        ['ללא', 'abc']
+      ],
+      ['name', 'phone']
+    )
+    expect(out.map((r) => r.reasons)).toEqual([[], ['duplicate'], ['bad_phone']])
+    const dup = cleanClientRows(
+      [
+        ['א', '052-123 4567'],
+        ['ב', '+972 52-123 4567']
+      ],
+      ['name', 'phone']
+    )
+    expect(dup[1].reasons).toEqual(['duplicate'])
+  })
+})
+
+describe('export', () => {
+  const suppliers = [{ _id: 's1', nameHebrew: 'ספק א', phone: '03-1', minOrderMov: 100, leadTimeDays: 2 }]
+  const products = [
+    { nameHebrew: 'קמח', baseUnit: 'kg', categories: ['יבשים'], sources: [{ supplierId: 's1', price: 4.5 }] },
+    { nameHebrew: 'מלח', baseUnit: 'kg', sources: [] }
+  ]
+
+  it('writes one row per product at one supplier and a row with no supplier for a loose product', () => {
+    const csv = priceListCsv(products, suppliers)
+    expect(csv).toContain('שם,יחידה,קטגוריה,ספק,מחיר ליחידה,יחידת מארז,כמות במארז')
+    expect(csv).toContain('קמח,kg,יבשים,ספק א,4.5,,')
+    expect(csv).toContain('מלח,kg,,,,,')
+  })
+
+  it('round-trips: the export is read back with the right columns and the same values', () => {
+    const table = parseCsv(priceListCsv(products, suppliers))
+    const mapping = guessColumns('products', table[0])
+    expect(mapping).toEqual(['name', 'unit', 'category', 'supplier', 'price', 'packUnit', 'packQty'])
+    const rows = cleanProductRows(table.slice(1), mapping, { pricePerPack: false })
+    expect(rows[0]).toEqual(
+      jasmine.objectContaining({ name: 'קמח', baseUnit: 'kg', price: 4.5, supplierName: 'ספק א', reasons: [] })
+    )
+    const sup = parseCsv(suppliersCsv(suppliers))
+    expect(guessColumns('suppliers', sup[0])).toEqual([
+      'name',
+      'contactPerson',
+      'phone',
+      'taxId',
+      'minOrderMov',
+      'leadTimeDays'
+    ])
+    expect(cleanSupplierRows(sup.slice(1), guessColumns('suppliers', sup[0]))[0]).toEqual(
+      jasmine.objectContaining({ name: 'ספק א', minOrderMov: 100, leadTimeDays: 2 })
+    )
+  })
+
+  it('a formula-looking name survives the export and the read', () => {
+    const text = toCsv([{ header: 'שם', value: (r: string) => r }], ['=1+1'])
+    expect(parseCsv(text)).toEqual([['שם'], ['=1+1']])
+  })
+
+  describe('plan 877: preview and save agree', () => {
+    const mapping = guessColumns('products', ['שם', 'יחידה', 'ספק', 'מחיר ליחידה'])
+    const stored = [
+      {
+        baseUnit: 'kg',
+        sources: [
+          { supplierId: 's1', price: 10 },
+          { supplierId: 's2', price: 12 }
+        ]
+      },
+      { baseUnit: 'liter', sources: [{ supplierId: 's1', price: 10 }] }
+    ]
+    const classify = (rows: string[][]) =>
+      cleanProductRows(rows, mapping, { pricePerPack: false }).map((r) => {
+        const match = r.name === 'בצל' ? stored[0] : r.name === 'שמן' ? stored[1] : undefined
+        return classifyProductRow(r, match, r.supplierName === 'א' ? 's1' : r.supplierName === 'ב' ? 's2' : null)
+      })
+
+    it('(a) the preview counts equal the summary the save reports for the same rows', () => {
+      const verdicts = classify([
+        ['בצל', 'kg', 'א', '10'],
+        ['בצל', 'kg', 'ב', '15'],
+        ['שום', 'kg', 'א', '5'],
+        ['חסה', 'קופסה', 'א', '5']
+      ])
+      expect(verdicts.map((v) => v.status)).toEqual(['same', 'update', 'new', 'problem'])
+      expect(expectedSummary(verdicts.map((v) => v.status))).toEqual({ created: 1, updated: 1, skipped: 2 })
+    })
+
+    it('(b) a row whose price changed is a change', () => {
+      expect(classify([['שמן', 'liter', 'א', '10.5']])[0].status).toBe('update')
+      expect(classify([['שמן', 'liter', 'א', '10']])[0].status).toBe('same')
+    })
+
+    it('(c) a row that needs review is a problem with its reason, not saved', () => {
+      expect(classify([['חסה', 'קופסה', 'א', '5']])[0]).toEqual({ status: 'problem', reasons: ['unit_unknown'] })
+      expect(classify([['בצל', 'unit', 'א', '5']])[0]).toEqual({ status: 'problem', reasons: ['unit_mismatch'] })
+    })
+
+    it('(d) the price list download has one row per product and supplier, and re-reads as unchanged', () => {
+      const suppliers = [
+        { _id: 's1', nameHebrew: 'א' },
+        { _id: 's2', nameHebrew: 'ב' }
+      ]
+      const products = [
+        {
+          nameHebrew: 'בצל',
+          baseUnit: 'kg',
+          sources: [
+            { supplierId: 's1', price: 10 },
+            { supplierId: 's2', price: 12 }
+          ]
+        },
+        { nameHebrew: 'מלח', baseUnit: 'kg', sources: [] }
+      ]
+      const [head, ...rows] = parseCsv(priceListCsv(products, suppliers))
+      expect(rows.length).toBe(3)
+      const clean = cleanProductRows(rows, guessColumns('products', head), { pricePerPack: false })
+      expect(clean.some((r) => r.reasons.includes('duplicate'))).toBeFalse()
+      const statuses = clean.map((r) => {
+        const match =
+          r.name === 'בצל' ? { baseUnit: 'kg', sources: products[0].sources } : { baseUnit: 'kg', sources: [] }
+        const supplier = suppliers.find((s) => s.nameHebrew === r.supplierName)?._id ?? null
+        return classifyProductRow(r, match, supplier).status
+      })
+      expect(statuses).toEqual(['same', 'same', 'same'])
+    })
+  })
+
+  it('plan 878: a pack unit, an empty unit and a twice-listed supplier re-read with 0 rows to review', () => {
+    const suppliers = [{ _id: 's1', nameHebrew: 'א' }]
+    const products = [
+      { nameHebrew: 'ביצים', baseUnit: 'מגש', sources: [{ supplierId: 's1', price: 30 }] },
+      { nameHebrew: 'נרות', baseUnit: '', sources: [] },
+      {
+        nameHebrew: 'בצל',
+        baseUnit: 'kg',
+        sources: [
+          { supplierId: 's1', price: 10 },
+          { supplierId: 's1', price: 11 }
+        ]
+      }
+    ]
+    const [head, ...rows] = parseCsv(priceListCsv(products, suppliers))
+    const clean = cleanProductRows(rows, guessColumns('products', head), { pricePerPack: false })
+    const statuses = clean.map(
+      (r) =>
+        classifyProductRow(
+          r,
+          products.find((p) => p.nameHebrew === r.name),
+          r.supplierName ? 's1' : null
+        ).status
+    )
+    expect(statuses).toEqual(['same', 'same', 'same'])
+    // A changed price in a unit the app cannot convert still waits for review.
+    expect(classifyProductRow({ ...clean[0], price: 31 }, products[0], 's1').status).toBe('problem')
+  })
+
+  it('the template of each kind has headers the guess knows and one example row', () => {
+    for (const kind of ['products', 'suppliers', 'clients'] as const) {
+      const table = parseCsv(templateCsv(kind))
+      expect(table.length).toBe(2)
+      expect(guessColumns(kind, table[0]).every((f) => f !== '')).toBeTrue()
+    }
+  })
+})

@@ -1,0 +1,36 @@
+<section class="c-page dq-page" dir="rtl">
+  <app-page-header titleKey="data_quality_title" backLink="/inventory" />
+
+  @if (loadState_() === 'failed') {
+    <app-empty-state messageKey="load_failed" icon="alert-triangle" ctaLabelKey="retry" (ctaClick)="onRetry()" />
+  } @else if (isLoading_()) {
+    <app-loader />
+  } @else if (total_() === 0) {
+    <app-empty-state messageKey="data_quality_empty" icon="clipboard-check" />
+  } @else {
+    <p class="dq-summary" data-testid="dq-summary">{{ summary_() }}</p>
+    @for (group of groups_(); track group.key) {
+      <section class="c-glass-panel dq-group" [attr.data-group]="group.key">
+        <h2 class="dq-group-title">
+          <span [appTooltip]="hintKey(group) | translatePipe" tabindex="0">{{ titleKey(group) | translatePipe }}</span>
+          <span class="c-chip c-chip--sm">{{ group.items.length }}</span>
+        </h2>
+        <ul class="dq-list">
+          @for (item of group.items; track item.key) {
+            <li class="dq-row">
+              <a class="dq-link" [routerLink]="item.link">
+                <span class="dq-name">{{ item.name }}</span>
+                @if (item.unit !== undefined) {
+                  <span class="dq-unit">{{ item.unit || '—' }}</span>
+                }
+              </a>
+              @if (item.recipes.length) {
+                <span class="dq-used-in">{{ 'missing_used_in' | translatePipe }} {{ recipeNames(item.recipes) }}</span>
+              }
+            </li>
+          }
+        </ul>
+      </section>
+    }
+  }
+</section>

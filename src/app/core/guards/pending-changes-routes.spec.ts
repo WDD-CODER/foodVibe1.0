@@ -22,7 +22,8 @@ describe('routes: unsaved-work guards', () => {
     'suppliers/edit/:id',
     'settings',
     'frontdesk/floor-plan',
-    'restaurant-menu/sales'
+    'restaurant-menu/sales',
+    'restaurant-menu/sales/import'
   ]) {
     it(`${path} has the pending-changes guard`, () => {
       expect(all.get(path)?.canDeactivate).toContain(pendingChangesGuard)

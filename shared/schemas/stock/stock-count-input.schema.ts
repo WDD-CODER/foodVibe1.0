@@ -6,6 +6,8 @@ export const stockCountInputSchema = z.strictObject({
   source: z.enum(['manual', 'voice', 'text']).optional(),
   draftIds: z.array(z.string().min(1).max(64)).max(20).optional(),
   note: z.string().max(500).optional(),
+  /** Plan 863: the storage area counted; the server adds its name. */
+  areaId: z.string().min(1).max(64).optional(),
   lines: z.array(z.strictObject({
     productId: z.string().min(1),
     quantity: z.number().min(0).max(1_000_000),

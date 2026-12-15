@@ -1,0 +1,20 @@
+<main class="auth-card-page" dir="rtl">
+  <section class="auth-card c-glass-panel" [class.auth-card--wide]="wide()" data-testid="auth-card">
+    <div class="auth-card__brand" data-testid="auth-brand">
+      <img src="/assets/style/img/fc-mark.svg" alt="" width="40" height="40" />
+      <span class="auth-card__name">foodCo</span>
+    </div>
+    @if (heading()) {
+      <h1 class="auth-card__title">{{ heading() }}</h1>
+    }
+    @if (error()) {
+      <p class="auth-card__error" role="alert" [attr.data-testid]="errorTestId()">
+        <lucide-icon name="alert-triangle" [size]="18" aria-hidden="true"></lucide-icon>
+        <span>{{ error() }}</span>
+      </p>
+    }
+    <div class="auth-card__body">
+      <ng-content />
+    </div>
+  </section>
+</main>

@@ -1,15 +1,15 @@
 import { z } from 'zod'
 import { nameField } from '../base.schema'
-import { modulesFieldSchema, platformHistoryRowSchema } from '../modules'
+import { businessKindSchema, modulesFieldSchema, platformHistoryRowSchema } from '../modules'
 import { EVENT_STAGES } from './event-stage'
 import { LOGISTICS_LABEL_MAX } from './event-logistics'
 import { MONTH_TARGET_DEFAULTS } from '../month/month-rules'
 
 /** Plan 429: the three numbers that belong to the business. Defaults apply on read when a business has none stored. */
-export const BUSINESS_SETTINGS_DEFAULTS = { profitTargetPct: 25, safetyMarginPct: 10, overrunThresholdPct: 10, priceRiseAlertPct: 5, vatRatePct: 18, dealerType: 'murshe', monthTargets: MONTH_TARGET_DEFAULTS } as const
+export const BUSINESS_SETTINGS_DEFAULTS = { profitTargetPct: 25, safetyMarginPct: 10, overrunThresholdPct: 10, priceRiseAlertPct: 5, vatRatePct: 18, dealerType: 'murshe', monthTargets: MONTH_TARGET_DEFAULTS, deliveryCommission: { woltPct: 0, tenBisPct: 0 } } as const
 
-/** Plan 723 (N-X1): עוסק מורשה counts costs net of VAT, עוסק פטור counts them gross. */
-export const DEALER_TYPES = ['murshe', 'patur'] as const
+/** Plan 723 (N-X1): עוסק מורשה and חברה בע״מ (plan 879) charge VAT and count costs net of it, עוסק פטור counts them gross. Readers test `=== 'patur'`. */
+export const DEALER_TYPES = ['murshe', 'patur', 'company'] as const
 export type DealerType = (typeof DEALER_TYPES)[number]
 
 /** Plan 727: the five targets of a month (percent of net revenue); the settings hold the copy a new month starts from. */
@@ -21,6 +21,22 @@ export const monthTargetsSchema = z.strictObject({
   profitPct: z.number().min(0).max(100)
 })
 export type MonthTargets = z.infer<typeof monthTargetsSchema>
+
+/** Plan 866: what each delivery platform takes, in percent of the price without VAT. */
+export const deliveryCommissionSchema = z.strictObject({
+  woltPct: z.number().min(0).lt(100),
+  tenBisPct: z.number().min(0).lt(100)
+})
+export type DeliveryCommission = z.infer<typeof deliveryCommissionSchema>
+
+/** Plan 830: one role of the business with its rate, per hour or per event. */
+export const labourRateSchema = z.strictObject({
+  key: z.string().min(1).max(60),
+  name: z.string().trim().min(1).max(60),
+  rate: z.number().min(0).max(100000),
+  unit: z.enum(['hour', 'event'])
+})
+export type LabourRate = z.infer<typeof labourRateSchema>
 
 export const businessSettingsSchema = z.strictObject({
   /** Spec 03.2: a target of 100% or more is an error. */
@@ -35,14 +51,27 @@ export const businessSettingsSchema = z.strictObject({
   /** Plan 723 (N-X1): dealer type. Absent on older documents; reads fill 'murshe'. */
   dealerType: z.enum(DEALER_TYPES).optional(),
   /** Plan 727: the targets a new month is opened with. Absent on older documents; reads fill MONTH_TARGET_DEFAULTS. */
-  monthTargets: monthTargetsSchema.optional()
-})
+  monthTargets: monthTargetsSchema.optional(),
+  /** Plan 866: the commission of Wolt and 10bis. Absent on older documents; reads fill 0 / 0. */
+  deliveryCommission: deliveryCommissionSchema.optional(),
+  /** Plan 830: role rates for event staff. Absent = no roles. */
+  labourRates: z.array(labourRateSchema).max(20).optional()
+}).refine(
+  (s) => {
+    const rates = s.labourRates ?? []
+    return new Set(rates.map((r) => r.key)).size === rates.length && new Set(rates.map((r) => r.name.toLowerCase())).size === rates.length
+  },
+  { message: 'labourRates keys and names must be unique', path: ['labourRates'] }
+)
 
 /** The six settings the settings tab edits (plan 643: `priceRiseAlertPct` is optional on stored documents; reads fill 5). */
 export type BusinessSettings = z.infer<typeof businessSettingsSchema>
 
 /** Plan 472: the owner renames the business. Trimmed, 1–200 characters. */
 export const businessNameInputSchema = z.strictObject({ name: nameField.trim().min(1) })
+
+/** Plan 798: the owner sets the kind of business. */
+export const businessKindInputSchema = z.strictObject({ kind: businessKindSchema })
 
 export type BusinessNameInput = z.infer<typeof businessNameInputSchema>
 
@@ -134,6 +163,8 @@ export const businessSchema = z.strictObject({
   frontDeskPlan: z.enum(['pilot', 'basic', 'pro']).optional(),
   /** Plan 615 (C-MODULES): modules switched on; absent = the defaults. Written only by the platform admin. */
   modules: modulesFieldSchema.optional(),
+  /** Plan 798: the kind of business; absent = not chosen. Stored only, never grants modules. */
+  businessKind: businessKindSchema.optional(),
   platformHistory: z.array(platformHistoryRowSchema).max(50).optional(),
   /** Plan 796: regular AI calls per Israel month; absent = 300. Written only by the platform admin. */
   aiMonthlyCalls: z.number().int().min(0).max(100000).optional(),
@@ -141,6 +172,12 @@ export const businessSchema = z.strictObject({
   aiMonthPeriod: z.string().regex(/^\d{4}-\d{2}$/).optional(),
   /** Plan 796: regular AI calls used in `aiMonthPeriod`. Server-written. */
   aiMonthUsed: z.number().int().min(0).optional(),
+  /** Plan 803: invoice scans per Israel month; absent = unlimited. Written only by the platform admin. */
+  aiMonthlyScans: z.number().int().min(0).max(1000000).optional(),
+  /** Plan 803: the Israel month (YYYY-MM) `aiScanUsed` belongs to. Server-written. */
+  aiScanPeriod: z.string().regex(/^\d{4}-\d{2}$/).optional(),
+  /** Plan 803: invoice scans used in `aiScanPeriod`. Server-written. */
+  aiScanUsed: z.number().int().min(0).optional(),
   /** Plan 615 (C-AICAP): integer >= 0; absent = no cap. */
   aiMonthlyTokenCap: z.number().int().min(0).optional(),
   /** Plan 615 (C-LEARN): platform admin only; absent = shared. */

@@ -1,3 +1,9 @@
+/** Plan 858: a daily target. base = every day; byWeekday has 7 entries (0 = Sunday), null = same as base. */
+export interface ParLevel {
+  base?: number
+  byWeekday?: (number | null)[]
+}
+
 export interface NutritionPer100g {
   energyKcal?: number
   proteinG?: number
@@ -14,6 +20,20 @@ export interface PurchaseOption_ {
   conversionRate: number
   priceOverride?: number
   uom?: string
+  /** Plan 881: the suppliers that sell this unit; absent or empty = any supplier. */
+  supplierIds?: string[]
+  /** Digits, 6-14. */
+  barcode?: string
+}
+
+/** Plan 881: a purchase unit seen on an invoice whose amount is not known yet. */
+export interface PendingUnit {
+  unitSymbol: string
+  supplierId?: string
+  /** The printed price of one unit: a hint only, never a cost. */
+  price?: number
+  at: number
+  invoiceId?: string
 }
 
 /** One supplier's offering of this product — price per base_unit. */
@@ -22,6 +42,16 @@ export interface ProductSource {
   price: number
   addedBy?: string
   addedAt?: number
+  /** @deprecated plan 881: a pack is a purchase unit; read only. Base units in one pack at this supplier. */
+  packSize?: number
+  /** @deprecated The supplier's pack name (sack, carton). */
+  packUnit?: string
+  /** @deprecated Price of one pack. */
+  packPrice?: number
+  /** The supplier's own code for the product. */
+  sku?: string
+  /** The supplier's own name for the product. */
+  supplierProductName?: string
 }
 
 export interface Product {
@@ -30,11 +60,15 @@ export interface Product {
   baseUnit: string
   sources: ProductSource[]
   purchaseOptions: PurchaseOption_[]
+  /** Plan 881 */
+  pendingUnits?: PendingUnit[]
   categories: string[]
   yieldFactor: number
   allergens: string[]
   minStockLevel: number
   expiryDaysDefault: number
+  /** Plan 858: daily target in the base unit (base = all days; byWeekday[0] = Sunday, null = same as base). */
+  par?: ParLevel
   /** Epoch ms when the product was first added (set on create, preserved on update) */
   createdAt?: number
   /** Id of the team member who created it (plan 428: staff may edit only their own). */
@@ -59,4 +93,6 @@ export interface Product {
   /** Set to false right after a save that matches master (so sync-master's Rule 2 can still
    *  manage it); true once the user's own edit diverges from master. */
   _userModified?: boolean
+  /** Plan 885: the stored file this product was made from. */
+  sourceFileId?: string
 }

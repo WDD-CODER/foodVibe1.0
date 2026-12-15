@@ -1,4 +1,5 @@
 const { Router } = require('express');
+const { publishAfterWrite } = require('../services/live-bus');
 const mongoose = require('mongoose');
 const { verifyToken, optionalToken, requirePlatformAdmin, isPlatformAdmin } = require('../middleware/auth');
 const { ALL_USER_ENTITY_TYPES } = require('../constants/all-user-entity-types');
@@ -14,7 +15,10 @@ const { CLIENT_SERVER_FIELDS } = require('../generated/schemas/entities/client.s
 const { PROFILE_SERVER_FIELDS } = require('../generated/schemas/entities/front-desk-profile.schema');
 const { DISH_MONTH_SERVER_FIELDS } = require('../generated/schemas/entities/dish-sales-month.schema');
 const { DISH_ALIAS_SERVER_FIELDS } = require('../generated/schemas/entities/dish-sales-alias.schema');
+const { DISH_SOURCE_FIELDS } = require('../generated/schemas/entities/menu-dish.schema');
 const { normalizeProductName } = require('../utils/price-list-import');
+const { recordManualPrices } = require('../services/price-history');
+const { linkSourceFile } = require('../services/file-store');
 const { normalizePhone, phoneKey } = require('../generated/schemas/phone');
 const { CLONEABLE_TYPES, SOFT_DELETE_TYPES, ROUTER_WRITE_TYPES } = require('../constants/collections');
 const { expireDue } = require('../utils/request-expiry');
@@ -30,6 +34,23 @@ const { PHONE_TAKEN, findLiveClientByPhoneKey, insertClientOrJoin, refreshClient
 const { assertCan, staffProjection, stripMoneyFields, moneyFieldsChanged, LOCKED_TAXONOMY_KINDS, SYSTEM_TYPES } = require('../utils/permissions');
 
 const router = Router();
+
+// Plan 872: after a successful write, tell the business's open live streams which entity and ids changed (ids only, never values).
+function describeWrite(path, req, body) {
+  const [type, second, third] = path.split('/').filter(Boolean)
+  if (!type) return null
+  const bulkIds = Array.isArray(req.body?.ids) ? req.body.ids : []
+  if (req.method === 'POST') return { entity: type, ids: [body?._id ?? req.body?._id], kind: 'create' }
+  if (req.method === 'DELETE') {
+    if (second === 'bulk') return { entity: type, ids: bulkIds, kind: 'delete' }
+    if (second === 'trash' || !second) return { entity: type, ids: [], kind: 'delete' }
+    return { entity: type, ids: [second], kind: 'delete' }
+  }
+  if (second === 'trash') return { entity: type, ids: [], kind: 'restore' }
+  if (!second) return { entity: type, ids: [], kind: 'update' }
+  return { entity: type, ids: [second], kind: third === 'restore' ? 'restore' : 'update' }
+}
+router.use(publishAfterWrite(describeWrite));
 
 // Write routes (POST/PUT/DELETE) require a valid JWT. Reads are public.
 
@@ -123,6 +144,7 @@ const PROFILE_EXISTS = { error: 'PROFILE_EXISTS' };
 // Plan 724: the dish analysis store.
 const DISH_MONTHS = 'dishSalesMonths';
 const DISH_ALIASES = 'dishSalesAliases';
+const STOCK_AREAS = 'stockAreas';
 const MONTH_CLOSED = { error: 'MONTH_CLOSED', messageKey: 'dish_month_closed' };
 const MONTH_EXISTS = { error: 'MONTH_EXISTS', messageKey: 'dish_month_exists' };
 const ALIAS_EXISTS = { error: 'ALIAS_EXISTS', messageKey: 'dish_alias_exists' };
@@ -174,6 +196,14 @@ function withoutServerProfileFields(body) {
   const copy = { ...body };
   for (const key of PROFILE_SERVER_FIELDS) delete copy[key];
   return copy;
+}
+
+/** Plan 882: a menu import keeps `sourceFileId` only for a `menu` file of the caller's business; any other value is dropped. */
+async function withLinkedMenuFile(req, type, body) {
+  if (type !== 'menuImports' || !('sourceFileId' in body)) return body;
+  const { sourceFileId, ...rest } = body;
+  const linked = await linkSourceFile(req, sourceFileId, ['menu']);
+  return linked ? { ...rest, sourceFileId: linked } : rest;
 }
 
 /** Plan 427: permission action for changing or deleting a stored doc (locked taxonomy kinds are owner-only). */
@@ -603,6 +633,7 @@ router.post('/:type', verifyToken, async (req, res) => {
     if (entityType === PROFILES && safeEntity.assistant && typeof safeEntity.assistant === 'object') {
       safeEntity = { ...safeEntity, assistant: { ...safeEntity.assistant, level: 0 } };
     }
+    safeEntity = await withLinkedMenuFile(req, entityType, safeEntity);
     if (shared && !isPlatformAdmin(req)) return res.status(403).json({ error: 'Only an admin can add a shared term' });
     // Plan 427: permission before any write; a staff member's new doc is saved without money fields.
     if (!SYSTEM_TYPES.includes(entityType)) {
@@ -682,6 +713,8 @@ router.post('/:type', verifyToken, async (req, res) => {
     }
 
     await col(entityType).insertOne(doc);
+    // Plan 844: a hand-typed supplier price leaves a history row; a failure is logged and never changes the answer.
+    if (entityType === 'products') await recordManualPrices(mongoose.connection.db, { businessId: doc.businessId, userId: req.user.userId, before: { sources: [] }, after: doc, log: req.log });
     if (entityType === EVENTS) await refreshClientEvents(mongoose.connection.db, doc.businessId, [doc.clientId]);
     // A new shared term covers users' own terms with the same key — fold them into it.
     if (entityType === TAXONOMY && shared) {
@@ -779,13 +812,21 @@ router.put('/:type/:id', verifyToken, async (req, res) => {
     if (req.params.type === DISH_ALIASES && typeof updatable.name === 'string') {
       updatable = { ...updatable, nameKey: normalizeProductName(updatable.name) };
     }
+    updatable = await withLinkedMenuFile(req, req.params.type, updatable);
     let rekeyed = null;
+    let storedBefore = null;
     let previousEventClientId;
     // Plan 403: stored keys holding a stale `null` that this request didn't send. The schema
     // rejects null on optional keys, and a PUT validates the merge over the stored doc, so one
     // legacy null blocked every save of that doc. They are left out of the validated doc and
     // $unset in the same write. A null the client sends is still validated (and rejected).
     let staleNulls = [];
+    // Plan 863: `cadence: null` on a storage area means "when needed": the stored rhythm is removed.
+    const clearsCadence = req.params.type === STOCK_AREAS && updatable.cadence === null;
+    if (clearsCadence) {
+      const { cadence: _cadence, ...rest } = updatable;
+      updatable = rest;
+    }
     if (hasV2Schema(req.params.type)) {
       const current = await col(req.params.type).findOne(filter);
       if (!current) {
@@ -803,6 +844,13 @@ router.put('/:type/:id', verifyToken, async (req, res) => {
         updatable = { ...updatable, assistant: { ...updatable.assistant, level: current.assistant?.level ?? 0 } };
       }
       staleNulls = Object.keys(current).filter(k => current[k] === null && !(k in updatable));
+      if (clearsCadence && current.cadence !== undefined) staleNulls.push('cadence');
+      // Plan 883: a dish save that sends its cost source is the whole source; stored fields of another source go.
+      if (req.params.type === 'menuDishes' && updatable.costSource !== undefined) {
+        for (const k of DISH_SOURCE_FIELDS) {
+          if (k in current && !(k in updatable) && !staleNulls.includes(k)) staleNulls.push(k);
+        }
+      }
       let merged = { ...current, ...updatable, ...stamps };
       for (const k of staleNulls) delete merged[k];
       // Plan 512 / 544: re-derived from the merged phone on every client write; a client-sent value is ignored.
@@ -811,6 +859,7 @@ router.put('/:type/:id', verifyToken, async (req, res) => {
         updatable = { ...updatable, phoneNormalized: merged.phoneNormalized, phoneKey: merged.phoneKey };
       }
       if (!authorizeEdit(req, res, req.params.type, current, merged)) return;
+      storedBefore = current;
       const check = checkStoredDoc(req.params.type, merged);
       if (!check.ok) return res.status(400).json({ error: 'Validation failed', issues: check.issues });
       if (req.params.type === EVENTS) previousEventClientId = current.clientId;
@@ -865,6 +914,8 @@ router.put('/:type/:id', verifyToken, async (req, res) => {
     if (!result) {
       return res.status(404).json({ error: `Cannot update, item ${req.params.id} does not exist` });
     }
+    // Plan 844: a hand-typed supplier price leaves a history row; a failure is logged and never changes the answer.
+    if (req.params.type === 'products' && storedBefore) await recordManualPrices(mongoose.connection.db, { businessId: result.businessId, userId: req.user.userId, before: storedBefore, after: result, log: req.log });
     // Re-keyed term: carry the new key into every document that used the old one (the
     // owner's own, or everyone's for a shared term), and fold users' own same-key terms.
     if (rekeyed) {
@@ -1001,7 +1052,8 @@ async function pushDocToMasterRecursive(type, id, businessId, visited, pusherId)
   }
 
   // Per-user state never reaches the shared copy (plan 407): the owner's favorite mark and delete stamps.
-  const { userId: _u, businessId: _bz, createdBy: _cz, _masterId: _m, _userModified: _um, _id: _i, favorite: _f, deletedAt: _da, deletedBy: _db, purgedAt: _pa, ...safeBody } = existing;
+  // Plan 885: nor does the link to a file of this business.
+  const { userId: _u, businessId: _bz, createdBy: _cz, _masterId: _m, _userModified: _um, _id: _i, favorite: _f, deletedAt: _da, deletedBy: _db, purgedAt: _pa, sourceFileId: _sf, ...safeBody } = existing;
   const ingredientsField = { ...(hasIngredients ? { ingredients } : {}), ...(masterSources ? { sources: masterSources } : {}) };
   // 2026-09-30 fix (take 2): every new doc self-links (_masterId = its own _id, see POST
   // above). A naive upsert with that same _id fails — `_id` is uniquely indexed across the

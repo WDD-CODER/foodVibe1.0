@@ -34,8 +34,8 @@ describe('modulesOf / hasModule / MODULE_OF_TYPE', () => {
     expect(S.hasModule({ modules: ['consultant_diag'] }, 'consultant_diag')).toBe(true)
   })
 
-  it('MODULE_OF_TYPE has exactly the thirteen types of the C-MODULES and C-REGISTRY-R tables', () => {
-    expect(Object.keys(S.MODULE_OF_TYPE).sort()).toEqual(['bookings', 'clients', 'dishSalesAliases', 'dishSalesMonths', 'floorPlans', 'frontDeskProfiles', 'knowledgeItems', 'menuDesigns', 'menuDishes', 'menuEvents', 'requests', 'venues', 'waitlistEntries'])
+  it('MODULE_OF_TYPE has exactly the fourteen types of the C-MODULES and C-REGISTRY-R tables', () => {
+    expect(Object.keys(S.MODULE_OF_TYPE).sort()).toEqual(['bookings', 'clients', 'dishSalesAliases', 'dishSalesMonths', 'eventTemplates', 'floorPlans', 'frontDeskProfiles', 'knowledgeItems', 'menuDesigns', 'menuDishes', 'menuEvents', 'requests', 'venues', 'waitlistEntries'])
     expect(S.MODULE_OF_TYPE.clients).toEqual(['events', 'frontdesk'])
   })
 
@@ -180,5 +180,40 @@ describe('the nine new schemas', () => {
     expect(S.AI_DRAFT_TEXT_MAX).toBe(20000)
     expect([...S.STOCK_COUNT_STATUSES]).toEqual(['draft', 'final'])
     expect([...S.DIAGNOSIS_STATUSES]).toEqual(['open', 'done'])
+  })
+})
+
+describe('business kind table (plan 798)', () => {
+  it('every list holds real module keys, never consultant_diag', () => {
+    expect([...S.BUSINESS_KINDS]).toEqual(['private_chef', 'catering', 'restaurant', 'combined'])
+    for (const kind of S.BUSINESS_KINDS) {
+      const list = S.modulesForKind(kind)
+      expect(list.length).toBeGreaterThan(0)
+      for (const key of list) expect(S.MODULE_KEYS).toContain(key)
+      expect(list).not.toContain('consultant_diag')
+      expect(new Set(list).size).toBe(list.length)
+    }
+  })
+
+  it('combined is the union of the other three, in MODULE_KEYS order', () => {
+    const union = S.MODULE_KEYS.filter(k => ['private_chef', 'catering', 'restaurant'].some(kind => S.MODULES_OF_KIND[kind].includes(k)))
+    expect(S.modulesForKind('combined')).toEqual(union)
+  })
+
+  it('private chef equals DEFAULT_MODULES; the others match the confirmed table', () => {
+    expect(S.modulesForKind('private_chef')).toEqual([...S.DEFAULT_MODULES])
+    expect(S.modulesForKind('catering')).toEqual(['events', 'event_logistics', 'frontdesk', 'ai_create', 'menu_design', 'monthly_plan'])
+    expect(S.modulesForKind('restaurant')).toEqual(['frontdesk', 'ai_create', 'dish_analysis', 'monthly_plan'])
+  })
+
+  it('businessKindOf reads the stored value or null; the schemas accept it', () => {
+    expect(S.businessKindOf({ businessKind: 'restaurant' })).toBe('restaurant')
+    expect(S.businessKindOf({ businessKind: 'nope' })).toBeNull()
+    expect(S.businessKindOf({})).toBeNull()
+    expect(S.businessKindOf(null)).toBeNull()
+    expect(S.businessSchema.safeParse({ ...biz, businessKind: 'catering' }).success).toBe(true)
+    expect(S.businessSchema.safeParse({ ...biz, businessKind: 'bakery' }).success).toBe(false)
+    expect(S.businessKindInputSchema.safeParse({ kind: 'combined' }).success).toBe(true)
+    expect(S.platformUpdateSchema.safeParse({ businessKind: 'restaurant', reason: 'because' }).success).toBe(true)
   })
 })

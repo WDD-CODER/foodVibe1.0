@@ -1,7 +1,15 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit, signal } from '@angular/core'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 import { CommonModule } from '@angular/common'
-import { ReactiveFormsModule, FormBuilder, FormGroup, FormArray, Validators } from '@angular/forms'
+import {
+  ReactiveFormsModule,
+  FormBuilder,
+  FormGroup,
+  FormArray,
+  Validators,
+  type AbstractControl,
+  type ValidationErrors
+} from '@angular/forms'
 import { ActivatedRoute, Router } from '@angular/router'
 import { LucideAngularModule } from 'lucide-angular'
 import { duplicateEntityNameValidator } from 'src/app/core/validators/item.validators'
@@ -12,6 +20,7 @@ import { TranslationService } from '@services/translation.service'
 import { RequireAuthService } from 'src/app/core/utils/require-auth.util'
 import { ReturnToService } from '@services/return-to.service'
 import { Supplier } from '@models/supplier.model'
+import { SourceFileButtonComponent } from 'src/app/shared/source-file-button/source-file-button.component'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { useSavingState } from 'src/app/core/utils/saving-state.util'
 import { FormFieldComponent } from 'src/app/shared/form-field/form-field.component'
@@ -20,9 +29,17 @@ import { SelectOnFocusDirective } from '@directives/select-on-focus.directive'
 import { useUnsavedChanges } from 'src/app/core/utils/unsaved-changes'
 import type { PendingChangesComponent } from 'src/app/core/guards/pending-changes.guard'
 import { PageHeaderComponent } from 'src/app/shared/page-header/page-header.component'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 
 const DAY_KEYS = ['day_sun', 'day_mon', 'day_tue', 'day_wed', 'day_thu', 'day_fri', 'day_sat']
 const LIST_URL = '/suppliers/list'
+/** Plan 855: one address, no spaces (the server checks the same shape). */
+const EMAIL_SHAPE = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/
+
+function emailValidator(control: AbstractControl): ValidationErrors | null {
+  const value = String(control.value ?? '').trim()
+  return value === '' || EMAIL_SHAPE.test(value) ? null : { email: true }
+}
 
 /** Routed add/edit page for /suppliers/add and /suppliers/edit/:id (edit hydrates from supplierResolver). */
 @Component({
@@ -33,9 +50,11 @@ const LIST_URL = '/suppliers/list'
     ReactiveFormsModule,
     LucideAngularModule,
     TranslatePipe,
+    SourceFileButtonComponent,
     FormFieldComponent,
     SelectOnFocusDirective,
-    PageHeaderComponent
+    PageHeaderComponent,
+    TooltipDirective
   ],
   templateUrl: './supplier-form.component.html',
   styleUrl: './supplier-form.component.scss',
@@ -61,6 +80,8 @@ export class SupplierFormComponent implements OnInit, PendingChangesComponent {
     isSubmitted: () => this.isSubmitted
   })
   protected isEditMode_ = signal(false)
+  /** Plan 885: the file this supplier was imported from. */
+  protected readonly sourceFileId_ = signal<string | null>(null)
   private readonly saving = useSavingState()
   protected readonly isSaving_ = this.saving.isSaving_
   protected dayKeys = DAY_KEYS
@@ -76,6 +97,7 @@ export class SupplierFormComponent implements OnInit, PendingChangesComponent {
       const supplier = data['supplier'] as Supplier | null | undefined
       if (supplier) {
         this.isEditMode_.set(true)
+        this.sourceFileId_.set(supplier.sourceFileId ?? null)
         this.hydrateForm(supplier)
       }
       this.unsaved_.markSaved()
@@ -105,6 +127,8 @@ export class SupplierFormComponent implements OnInit, PendingChangesComponent {
       ],
       contactPerson: [''],
       phone: [''],
+      email: ['', [emailValidator]],
+      orderCutoffTime: [''],
       deliveryDays: daysArray,
       minOrderMov: [0, [Validators.required, Validators.min(0)]],
       leadTimeDays: [0, [Validators.required, Validators.min(0)]]
@@ -121,6 +145,8 @@ export class SupplierFormComponent implements OnInit, PendingChangesComponent {
       nameHebrew: s.nameHebrew ?? '',
       contactPerson: s.contactPerson ?? '',
       phone: s.phone ?? '',
+      email: s.email ?? '',
+      orderCutoffTime: s.orderCutoffTime ?? '',
       minOrderMov: s.minOrderMov ?? 0,
       leadTimeDays: s.leadTimeDays ?? 0
     })
@@ -133,10 +159,18 @@ export class SupplierFormComponent implements OnInit, PendingChangesComponent {
     return this.validationErrors_()['nameHebrew'] || null
   }
 
+  /** Error key under the email field once the person left it (or tried to save). */
+  protected emailError(): string | null {
+    const ctrl = this.supplierForm_.get('email')
+    if (ctrl?.errors?.['email'] && ctrl.touched) return 'supplier_email_invalid'
+    return this.validationErrors_()['email'] || null
+  }
+
   private validateForm_(): boolean {
     const errors: Record<string, string> = {}
     const val = this.supplierForm_.getRawValue()
     if (!val.nameHebrew?.trim()) errors['nameHebrew'] = 'field_name_required'
+    if (emailValidator(this.supplierForm_.get('email') as AbstractControl)) errors['email'] = 'supplier_email_invalid'
     this.validationErrors_.set(errors)
     return Object.keys(errors).length === 0
   }
@@ -185,6 +219,8 @@ export class SupplierFormComponent implements OnInit, PendingChangesComponent {
       nameHebrew: raw.nameHebrew,
       contactPerson: raw.contactPerson || undefined,
       phone: raw.phone || undefined,
+      email: String(raw.email ?? '').trim() || undefined,
+      orderCutoffTime: raw.orderCutoffTime || undefined,
       deliveryDays,
       minOrderMov: Number(raw.minOrderMov) || 0,
       leadTimeDays: Number(raw.leadTimeDays) || 0

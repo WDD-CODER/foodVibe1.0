@@ -12,6 +12,7 @@ import {
   LucideAngularModule,
   Settings,
   Stethoscope,
+  Trash2,
   Wrench
 } from 'lucide-angular'
 
@@ -73,7 +74,8 @@ describe('TabChipsComponent', () => {
           FileText,
           LayoutGrid,
           Stethoscope,
-          ListChecks
+          ListChecks,
+          Trash2
         })
       ],
       providers: [
@@ -87,13 +89,18 @@ describe('TabChipsComponent', () => {
           { path: 'inventory/equipment', component: BlankStubComponent },
           { path: 'inventory/invoices', component: BlankStubComponent },
           { path: 'inventory/count', component: BlankStubComponent },
+          { path: 'inventory/par', component: BlankStubComponent },
+          { path: 'inventory/reorder', component: BlankStubComponent },
+          { path: 'inventory/waste', component: BlankStubComponent },
           { path: 'diagnosis', component: BlankStubComponent },
           { path: 'settings', component: BlankStubComponent },
           { path: 'clients', component: BlankStubComponent },
           { path: 'inbox', component: BlankStubComponent },
           { path: 'frontdesk/knowledge', component: BlankStubComponent },
           { path: 'restaurant-menu', component: BlankStubComponent },
-          { path: 'restaurant-menu/sales', component: BlankStubComponent }
+          { path: 'restaurant-menu/sales', component: BlankStubComponent },
+          { path: 'prep-sheets', component: BlankStubComponent },
+          { path: 'daily-prep', component: BlankStubComponent }
         ]),
         { provide: TranslationService, useValue: mockTranslation },
         { provide: FrontDeskBadgeService, useValue: { waitingCount_: signal(0) } },
@@ -120,13 +127,28 @@ describe('TabChipsComponent', () => {
     expect(paths).toEqual(jasmine.arrayContaining(['/venues', '/dashboard?tab=metadata', '/suppliers', '/trash']))
   })
 
-  it('should render products, equipment, invoices then stock count chips on the inventory screens', async () => {
-    for (const url of ['/inventory/list', '/inventory/equipment', '/inventory/invoices', '/inventory/count']) {
+  it('should render products, equipment, invoices, stock count then par chips on the inventory screens', async () => {
+    for (const url of [
+      '/inventory/list',
+      '/inventory/equipment',
+      '/inventory/invoices',
+      '/inventory/count',
+      '/inventory/par',
+      '/inventory/reorder'
+    ]) {
       await router.navigateByUrl(url)
       fixture.detectChanges()
       const links = fixture.debugElement.queryAll(By.directive(RouterLink))
       const paths = links.map((de) => de.injector.get(RouterLink).href)
-      expect(paths).toEqual(['/inventory/list', '/inventory/equipment', '/inventory/invoices', '/inventory/count'])
+      expect(paths).toEqual([
+        '/inventory/list',
+        '/inventory/equipment',
+        '/inventory/invoices',
+        '/inventory/count',
+        '/inventory/par',
+        '/inventory/reorder',
+        '/inventory/waste'
+      ])
     }
   })
 
@@ -140,14 +162,41 @@ describe('TabChipsComponent', () => {
         .map((de) => de.injector.get(RouterLink).href)
       expect(paths)
         .withContext(url)
-        .toEqual(['/inventory/list', '/inventory/equipment', '/inventory/invoices', '/diagnosis', '/inventory/count'])
+        .toEqual([
+          '/inventory/list',
+          '/inventory/equipment',
+          '/inventory/invoices',
+          '/diagnosis',
+          '/inventory/count',
+          '/inventory/par',
+          '/inventory/reorder',
+          '/inventory/waste'
+        ])
     }
     modulesOn.set(ALL_MODULES)
     await router.navigateByUrl('/diagnosis')
     fixture.detectChanges()
     expect(
       fixture.debugElement.queryAll(By.directive(RouterLink)).map((de) => de.injector.get(RouterLink).href)
-    ).toEqual(['/inventory/list', '/inventory/equipment', '/inventory/invoices', '/inventory/count'])
+    ).toEqual([
+      '/inventory/list',
+      '/inventory/equipment',
+      '/inventory/invoices',
+      '/inventory/count',
+      '/inventory/par',
+      '/inventory/reorder',
+      '/inventory/waste'
+    ])
+  })
+
+  it('shows the waste chip in the inventory group, active on /inventory/waste (plan 862)', async () => {
+    await router.navigateByUrl('/inventory/waste')
+    fixture.detectChanges()
+    await fixture.whenStable()
+    fixture.detectChanges()
+    const active = fixture.debugElement.query(By.css('a.c-chip--tab.active'))
+    expect(active.injector.get(RouterLink).href).toBe('/inventory/waste')
+    expect(active.nativeElement.textContent).toContain('waste_chip')
   })
 
   const chipIds = (): string[] =>
@@ -252,12 +301,31 @@ describe('TabChipsComponent', () => {
       fixture.detectChanges()
       await fixture.whenStable()
       fixture.detectChanges()
-      expect(chipIds()).withContext(url).toEqual(['/restaurant-menu', '/restaurant-menu/sales'])
+      expect(chipIds()).withContext(url).toEqual(['/restaurant-menu', '/restaurant-menu/sales', '/daily-prep'])
       const lit = fixture.debugElement
         .queryAll(By.css('a.c-chip--tab.active'))
         .map((d) => d.injector.get(RouterLink).href)
       expect(lit).withContext(url).toEqual([active])
     }
+  })
+
+  it('shows the daily prep chip in the restaurant group only with dish_analysis, active on /daily-prep (plan 859)', async () => {
+    modulesOn.set([...ALL_MODULES, 'dish_analysis'])
+    await router.navigateByUrl('/daily-prep')
+    fixture.detectChanges()
+    await fixture.whenStable()
+    fixture.detectChanges()
+    expect(chipIds()).toEqual(['/restaurant-menu', '/restaurant-menu/sales', '/daily-prep'])
+    const lit = fixture.debugElement
+      .queryAll(By.css('a.c-chip--tab.active'))
+      .map((d) => d.injector.get(RouterLink).href)
+    expect(lit).toEqual(['/daily-prep'])
+  })
+
+  it('hides the daily prep chip without dish_analysis (plan 859)', async () => {
+    await router.navigateByUrl('/daily-prep')
+    fixture.detectChanges()
+    expect(chipIds()).not.toContain('/daily-prep')
   })
 
   it('hides the restaurant chip row without dish_analysis (plan 726)', async () => {
@@ -277,6 +345,31 @@ describe('TabChipsComponent', () => {
     await router.navigateByUrl('/dashboard')
     fixture.detectChanges()
     expect(chipIds()).toEqual(['/dashboard?tab=metadata', '/suppliers', '/trash'])
+  })
+
+  it('shows the prep sheets chip in the menus group, active on /prep-sheets (plan 848)', async () => {
+    await router.navigateByUrl('/prep-sheets')
+    fixture.detectChanges()
+    expect(chipIds()).toEqual([
+      '/menu-library',
+      '/events-calendar',
+      '/day-schedule',
+      '/menu-intelligence',
+      '/prep-sheets'
+    ])
+    await fixture.whenStable()
+    fixture.detectChanges()
+    const active = fixture.debugElement
+      .queryAll(By.css('a.c-chip--tab.active'))
+      .map((de) => de.injector.get(RouterLink).href ?? '')
+    expect(active).toEqual(['/prep-sheets'])
+  })
+
+  it('hides the prep sheets chip without the events module (plan 848)', async () => {
+    modulesOn.set(['frontdesk'])
+    await router.navigateByUrl('/prep-sheets')
+    fixture.detectChanges()
+    expect(chipIds()).not.toContain('/prep-sheets')
   })
 
   it('renders no chip row on /clients with frontdesk off and events on (plan 620)', async () => {

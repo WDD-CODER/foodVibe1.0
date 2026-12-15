@@ -8,6 +8,8 @@ import { getEffectivePrice } from '../utils/product-source.util'
 import { isProductUnpriced } from '../utils/product-validation.util'
 import type { MissingItem } from '../engine/event-plan.types'
 import { optionRateInBase } from '../utils/purchase-option-rate.util'
+import { pricedSupplierIds, purchaseOptionFor } from '../utils/supplier-unit.util'
+import { isUnitRecognised, normalizeUnit } from '@schemas/units/to-base'
 import { MAX_RECURSION_DEPTH, UNIT_ALIASES, MASS_UNITS, VOLUME_OR_WEIGHT_KEYS } from '../utils/recipe-cost.constants'
 
 export type IngredientWeightRow = {
@@ -16,6 +18,8 @@ export type IngredientWeightRow = {
   referenceId?: string
   item_type?: string
   nameHebrew?: string
+  /** Plan 889: the line's picked supplier, so its own purchase unit gives the weight. */
+  supplierId?: string | null
 }
 
 /** The part of an ingredient row `findMissing` reads: a stored `Ingredient` or a recipe-builder form row. */
@@ -25,6 +29,7 @@ export interface MissingScanRow {
   item_type?: string
   nameSnapshot?: string
   nameHebrew?: string
+  unit?: string
 }
 
 /** A recipe cost plus what keeps it from being final (plan 444). */
@@ -38,6 +43,25 @@ export interface RecipeCostStatus {
 export class RecipeCostService {
   private readonly kitchenState_ = inject(KitchenStateService)
   private readonly unitRegistry_ = inject(UnitRegistryService)
+
+  /** The registry as the shared unit rule reads it (plan 827; plan 889: the table converts a line through it). */
+  unitLookup_(): { getConversion(key: string): number; has(key: string): boolean } {
+    const keys = new Set(this.unitRegistry_.allUnitKeys_())
+    return { getConversion: (key) => this.unitRegistry_.getConversion(key), has: (key) => keys.has(key) }
+  }
+
+  /** A sub-recipe row's unit: its yield unit, one of its yield conversions, or a registry unit. */
+  private isSubRecipeUnitRecognised_(unit: string, subRecipe: Recipe): boolean {
+    const raw = (unit ?? '').trim()
+    if (!raw) return false
+    const key = normalizeUnit(raw)
+    if (key === normalizeUnit(subRecipe.yieldUnit || 'unit')) return true
+    if ((subRecipe.yieldConversions ?? []).some((c) => (c?.unit ?? '').trim().toLowerCase() === raw.toLowerCase())) {
+      return true
+    }
+    const units = this.unitLookup_()
+    return units.has(key) || units.has(raw)
+  }
 
   /**
    * Cost for a single ingredient (used by export). Recursive for type 'recipe'.
@@ -96,7 +120,9 @@ export class RecipeCostService {
     const products = this.kitchenState_.productsById_()
     const recipes = this.kitchenState_.recipesById_()
     const add = (item: MissingItem): void => {
-      const same = found.find((m) => m.kind === item.kind && m.name === item.name && m.productId === item.productId)
+      const same = found.find(
+        (m) => m.kind === item.kind && m.name === item.name && m.productId === item.productId && m.unit === item.unit
+      )
       if (!same) found.push(item)
       else if (!same.recipeIds.includes(ownerId)) same.recipeIds.push(ownerId)
     }
@@ -114,15 +140,33 @@ export class RecipeCostService {
         if (isProductUnpriced(product)) {
           add({ kind: 'unpriced', productId: product._id, name: product.nameHebrew, recipeIds: [ownerId] })
         }
+        // A row with no `unit` field at all is not checked; a cleared unit ('' or null) is.
+        const rowUnit = row.unit ?? ''
+        if (row.unit !== undefined && !isUnitRecognised(rowUnit, product, this.unitLookup_())) {
+          add({
+            kind: 'unit',
+            productId: product._id,
+            name: product.nameHebrew,
+            unit: rowUnit.trim(),
+            recipeIds: [ownerId]
+          })
+        }
         continue
       }
       const prep = kind === 'product' ? undefined : (recipes.get(ref) as Recipe | undefined)
       if (prep) {
+        const rowUnit = row.unit ?? ''
+        if (row.unit !== undefined && !this.isSubRecipeUnitRecognised_(rowUnit, prep)) {
+          add({ kind: 'unit', productId: prep._id, name: prep.nameHebrew, unit: rowUnit.trim(), recipeIds: [ownerId] })
+        }
         if (path.includes(prep._id)) continue
         const inner: MissingItem[] = []
         this.collectMissing(prep.ingredients ?? [], prep._id, depth + 1, [...path, prep._id], inner)
         for (const item of inner) {
-          const same = found.find((m) => m.kind === item.kind && m.name === item.name && m.productId === item.productId)
+          const same = found.find(
+            (m) =>
+              m.kind === item.kind && m.name === item.name && m.productId === item.productId && m.unit === item.unit
+          )
           if (!same) found.push(item)
           else for (const id of item.recipeIds) if (!same.recipeIds.includes(id)) same.recipeIds.push(id)
         }
@@ -222,9 +266,10 @@ export class RecipeCostService {
     if (row.referenceId && row.item_type === 'product') {
       const product = this.kitchenState_.productsById_().get(row.referenceId) as Product | undefined
       if (product) {
-        const opt = product.purchaseOptions?.find(
-          (o) => (o.unitSymbol ?? '').toLowerCase() === unit || (o.unitSymbol ?? '').toLowerCase() === key
-        )
+        const symbol = (product.purchaseOptions ?? [])
+          .map((o) => o.unitSymbol ?? '')
+          .find((sym) => sym.toLowerCase() === unit || sym.toLowerCase() === key)
+        const opt = symbol ? purchaseOptionFor(product, symbol, row.supplierId) : null
         if (opt?.conversionRate && product.baseUnit) {
           const baseKey = (UNIT_ALIASES[product.baseUnit] ?? product.baseUnit).toLowerCase()
           if (baseKey === 'gram' || baseKey === 'kg' || MASS_UNITS.has(baseKey)) {
@@ -248,7 +293,8 @@ export class RecipeCostService {
               amount_net: i.amount,
               unit: i.unit,
               referenceId: i.referenceId,
-              item_type: i.type
+              item_type: i.type,
+              supplierId: i.supplierId
             })) ?? [],
             depth + 1
           )
@@ -348,34 +394,49 @@ export class RecipeCostService {
     if (ing.type === 'product') {
       const product = this.kitchenState_.productsById_().get(ing.referenceId ?? '') as Product | undefined
       if (!product) return 0
-      const yieldFactor = product.yieldFactor || 1
-      const price = getEffectivePrice(product, ing.supplierId)
-      const unitOption = product.purchaseOptions?.find((o) => o.unitSymbol === ing.unit)
-      let normalizedAmount: number
-      if (unitOption) {
-        if (unitOption.priceOverride != null && unitOption.priceOverride > 0) {
-          return ing.amount * unitOption.priceOverride
-        }
-        normalizedAmount = ing.amount * (optionRateInBase(product, unitOption, this.unitRegistry_) || 1)
-      } else {
-        // Custom/registry unit not in purchaseOptions: convert to product base unit.
-        const amountG = this.convertToBaseUnits(ing.amount, ing.unit)
-        const baseUnit = product.baseUnit || 'gram'
-        const baseFactor = this.unitRegistry_.getConversion(baseUnit) || 1
-        normalizedAmount = amountG / baseFactor
-      }
-      return (normalizedAmount / yieldFactor) * price
+      if (!isUnitRecognised(ing.unit, product, this.unitLookup_())) return 0
+      const priced = pricedSupplierIds(product)
+      if (ing.supplierId && priced.includes(ing.supplierId)) return this.productLineCost_(product, ing, ing.supplierId)
+      if (!priced.length) return this.productLineCost_(product, ing, null)
+      // Plan 889: no pick (or a pick with no price) — the mean of what each priced supplier charges for this same
+      // line, each through its own purchase unit, so the average is taken on base units.
+      return priced.reduce((sum, id) => sum + this.productLineCost_(product, ing, id), 0) / priced.length
     }
 
     if (ing.type === 'recipe') {
       const subRecipe = this.kitchenState_.recipesById_().get(ing.referenceId ?? '') as Recipe | undefined
       if (!subRecipe) return 0
+      if (!this.isSubRecipeUnitRecognised_(ing.unit, subRecipe)) return 0
       const costPerUnit = this.getRecipeCostPerUnit(subRecipe, depth + 1)
       const amountInYieldUnit = this.amountInRecipeYieldUnit(ing.amount, ing.unit, subRecipe)
       return amountInYieldUnit * costPerUnit
     }
 
     return 0
+  }
+
+  /**
+   * Plan 889 — one product line bought from one supplier. `supplierId` null = the product has no priced supplier,
+   * so the general price (and any unit's own price) is all there is.
+   */
+  private productLineCost_(product: Product, ing: Ingredient, supplierId: string | null): number {
+    const unitOption = purchaseOptionFor(product, ing.unit, supplierId)
+    let normalizedAmount: number
+    if (unitOption) {
+      // A unit's own price counts for a supplier the unit lists, for every supplier when it lists none, and when
+      // no supplier is priced at all (it is then the only price the unit has).
+      const override = unitOption.priceOverride ?? 0
+      const sold = !unitOption.supplierIds?.length || supplierId == null || unitOption.supplierIds.includes(supplierId)
+      if (override > 0 && sold) return ing.amount * override
+      normalizedAmount = ing.amount * (optionRateInBase(product, unitOption, this.unitRegistry_) || 1)
+    } else {
+      // Custom/registry unit not in purchaseOptions: convert to product base unit.
+      const amountG = this.convertToBaseUnits(ing.amount, ing.unit)
+      const baseUnit = product.baseUnit || 'gram'
+      const baseFactor = this.unitRegistry_.getConversion(baseUnit) || 1
+      normalizedAmount = amountG / baseFactor
+    }
+    return (normalizedAmount / (product.yieldFactor || 1)) * getEffectivePrice(product, supplierId)
   }
 
   /** Normalizes amount to recipe's yield_unit for cost scaling. */

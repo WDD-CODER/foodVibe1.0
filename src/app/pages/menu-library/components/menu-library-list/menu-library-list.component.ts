@@ -1,4 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal, WritableSignal } from '@angular/core'
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, WritableSignal } from '@angular/core'
+import { LoggingService } from '@services/logging.service'
+import { PermissionService } from '@services/permission.service'
+import { KitchenStateService } from '@services/kitchen-state.service'
+import { ProductImportService, type PriceRise } from '@services/product-import.service'
+import { recipesUsingProducts } from 'src/app/core/utils/price-change.util'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 import { CommonModule } from '@angular/common'
 import { FormsModule } from '@angular/forms'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
@@ -10,19 +16,34 @@ import { DateFieldComponent } from 'src/app/shared/date-field/date-field.compone
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 import { MenuEventDataService } from '@services/menu-event-data.service'
+import { ClientDataService } from '@services/client-data.service'
+import { RecipeDataService } from '@services/recipe-data.service'
+import { DishDataService } from '@services/dish-data.service'
 import { MenuEvent } from '@models/menu-event.model'
+import type { EventTemplate } from '@models/event-template.model'
+import {
+  EventCopyDialogComponent,
+  type EventCopyMode
+} from 'src/app/shared/event-copy-dialog/event-copy-dialog.component'
 import { ConfirmModalService } from '@services/confirm-modal.service'
 import { UserService } from '@services/user.service'
 import { UserMsgService } from '@services/user-msg.service'
 import { TranslationService } from '@services/translation.service'
 import { ModuleService } from '@services/module.service'
 import { formatMoney, formatPct1 } from 'src/app/core/engine/rounding'
+import { openBalanceEvents, type EventBalance } from 'src/app/core/engine/event-payments'
+import { todayIso } from 'src/app/core/utils/date-input.util'
 import { RequireAuthService } from 'src/app/core/utils/require-auth.util'
 import { LoaderComponent } from 'src/app/shared/loader/loader.component'
 import { CustomSelectComponent } from 'src/app/shared/custom-select/custom-select.component'
 import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import { useListState, StringParam, ParamSerializer } from 'src/app/core/utils/list-state.util'
-import { EVENT_STAGE_ORDER, isActiveStage, stageLabelKey } from 'src/app/core/utils/event-stage-ui.util'
+import {
+  EVENT_STAGE_ORDER,
+  isActiveStage,
+  isListedByDefault,
+  stageLabelKey
+} from 'src/app/core/utils/event-stage-ui.util'
 import { InputClearComponent } from 'src/app/shared/input-clear/input-clear.component'
 import { ListShellComponent } from 'src/app/shared/list-shell/list-shell.component'
 import { RowActionsMenuComponent } from 'src/app/shared/row-actions-menu/row-actions-menu.component'
@@ -34,7 +55,7 @@ import { useListControls, matchesSearch } from 'src/app/core/utils/list-controls
 
 export type SortField = 'name' | 'date' | 'food_cost' | 'guest_count'
 
-/** Plan 443: `active` (live events, the default), `all`, or one stage key. */
+/** Plan 443: `active` (the default; since plan 880 every event but a lost one), `all`, or one stage key. */
 const STAGE_FILTER_VALUES: readonly string[] = ['active', 'all', ...EVENT_STAGE_ORDER]
 const StageFilterParam: ParamSerializer<string> = {
   toUrl: (v) => (v === 'active' ? null : v),
@@ -61,7 +82,9 @@ const StageFilterParam: ParamSerializer<string> = {
     RowActionsMenuComponent,
     ...COLUMN_CAROUSEL,
     RouterLink,
-    NewInquiryDialogComponent
+    NewInquiryDialogComponent,
+    EventCopyDialogComponent,
+    TooltipDirective
   ],
   templateUrl: './menu-library-list.component.html',
   styleUrl: './menu-library-list.component.scss',
@@ -82,12 +105,24 @@ export class MenuLibraryListComponent {
   private readonly route = inject(ActivatedRoute)
   private readonly returnTo = inject(ReturnToService)
   private readonly menuEventData = inject(MenuEventDataService)
+  private readonly clientData = inject(ClientDataService)
+  private readonly recipeData_ = inject(RecipeDataService)
+  private readonly dishData_ = inject(DishDataService)
   private readonly confirmModal = inject(ConfirmModalService)
   protected readonly isLoggedIn = inject(UserService).isLoggedIn
   private readonly userMsg = inject(UserMsgService)
   private readonly requireAuthService = inject(RequireAuthService)
   private readonly translation = inject(TranslationService)
   private readonly modules = inject(ModuleService)
+  private readonly productImport_ = inject(ProductImportService)
+  private readonly kitchenState_ = inject(KitchenStateService)
+  private readonly permission_ = inject(PermissionService)
+  private readonly logging_ = inject(LoggingService)
+
+  /** Plan 828: only a user who may edit money sees the out-of-date marker (the rise lookup is owner/consultant only). */
+  private readonly canEditMoney_ = computed(() => this.permission_.can('editMoney', { type: 'menuEvents' }))
+  private readonly priceRises_ = signal<PriceRise[]>([])
+  private isRisesRequested_ = false
 
   /** Plan 765 (C-MODULE): the designs screen needs both modules; the header button shows only then. */
   protected readonly showDesigns_ = computed(() => this.modules.has('menu_design') && this.modules.has('events'))
@@ -103,11 +138,16 @@ export class MenuLibraryListComponent {
     sortBy: this.sortBy_,
     sortOrder: this.sortOrder_
   })
-  protected readonly cloningId_ = signal<string | null>(null)
+  /** Plan 832: the copy popup (duplicate, save as template, from template); closed while null. */
+  protected readonly copyMode_ = signal<EventCopyMode | null>(null)
+  protected readonly copySource_ = signal<MenuEvent | null>(null)
+  protected readonly isOwner_ = this.permission_.isOwner_
   protected readonly deletingId_ = signal<string | null>(null)
   protected readonly stageFilter_ = signal('active')
   /** The "פנייה חדשה" form is open while the URL carries `?new=inquiry` (the FAB action and the header button both set it). */
   protected readonly isInquiryOpen_ = signal(false)
+  /** Plan 835: the "open balances" button. */
+  protected readonly onlyOpenBalance_ = signal(false)
   protected readonly stageLabelKey = stageLabelKey
   protected readonly isActiveStage = isActiveStage
   protected readonly isPanelOpen_: WritableSignal<boolean>
@@ -124,6 +164,10 @@ export class MenuLibraryListComponent {
   )
 
   constructor() {
+    void this.menuEventData.ensureLoaded() // plan 896: the page loads its own data (the route no longer blocks)
+    void this.clientData.ensureLoaded()
+    void this.recipeData_.ensureLoaded() // the stale-price marker and the AI menu modal read recipes and dishes (plan 304 M2)
+    void this.dishData_.ensureLoaded()
     const panel = useResponsivePanelState('menu-library')
     this.isPanelOpen_ = panel.isPanelOpen_
     this.togglePanelState_ = panel.togglePanel
@@ -136,12 +180,90 @@ export class MenuLibraryListComponent {
       { urlParam: 'dateFrom', signal: this.dateFrom_, serializer: StringParam },
       { urlParam: 'stage', signal: this.stageFilter_, serializer: StageFilterParam }
     ])
-    this.route.queryParamMap
-      .pipe(takeUntilDestroyed())
-      .subscribe((params) => this.isInquiryOpen_.set(params.get('new') === 'inquiry'))
+    let wasBalancesLinked = false
+    this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((params) => {
+      this.isInquiryOpen_.set(params.get('new') === 'inquiry')
+      // Plan 880: the header's open-payments entry lands here with the filter on. Only when the
+      // parameter first appears: it stays in the URL, so a later URL change must not undo "off".
+      const isBalancesLinked = params.get('balances') === '1'
+      if (isBalancesLinked && !wasBalancesLinked) this.onlyOpenBalance_.set(true)
+      wasBalancesLinked = isBalancesLinked
+    })
+    effect(() => {
+      if (!this.canEditMoney_() || this.isRisesRequested_) return
+      this.isRisesRequested_ = true
+      this.productImport_
+        .getPriceRises(60)
+        .then((rises) => this.priceRises_.set(rises))
+        .catch((error: unknown) =>
+          this.logging_.warn('menu library: price-rise lookup failed, no rise marker', { error: String(error) })
+        )
+    })
+  }
+
+  /** Plan 828: the tooltip key of an active event whose stored figures are out of date; missing = no marker. */
+  private readonly staleKeys_ = computed(() => {
+    const keys = new Map<string, string>()
+    if (!this.canEditMoney_()) return keys
+    const rises = this.priceRises_()
+    const recipes = this.kitchenState_.recipes_()
+    for (const event of this.events_()) {
+      const pricing = event.pricing
+      if (!pricing || !isActiveStage(event.stage)) continue
+      if (pricing.grossRevenue === undefined) {
+        keys.set(event._id, 'event_price_stale_vat')
+        continue
+      }
+      const since = new Set(rises.filter((rise) => rise.at > pricing.computedAt).map((rise) => rise.productId))
+      if (since.size === 0) continue
+      const used = new Set(recipesUsingProducts(recipes, since).map((recipe) => recipe._id))
+      const hit = (event.sections ?? []).some((section) =>
+        (section.items ?? []).some((item) => used.has(item.recipeId))
+      )
+      if (hit) keys.set(event._id, 'event_price_stale_rise')
+    }
+    return keys
+  })
+
+  protected isPriceStale(event: MenuEvent): boolean {
+    return this.staleKeys_().has(event._id)
+  }
+
+  protected staleTipKey(event: MenuEvent): string {
+    return this.staleKeys_().get(event._id) ?? ''
   }
 
   protected readonly events_ = this.menuEventData.allMenuEvents_
+
+  /** Plan 835: event id → balance, for booked events with money still owed; empty for a user who may not edit money. */
+  protected readonly balanceOf_ = computed(() => {
+    const map = new Map<string, EventBalance>()
+    if (!this.canEditMoney_()) return map
+    for (const { event, balance } of openBalanceEvents(this.events_(), todayIso())) map.set(event._id, balance)
+    return map
+  })
+  protected readonly canMoney_ = this.canEditMoney_
+  protected readonly formatMoney = formatMoney
+  protected readonly openBalanceTotal_ = computed(() => {
+    let sum = 0
+    for (const balance of this.balanceOf_().values()) sum += balance.balance
+    return sum
+  })
+
+  protected toggleOpenBalance(): void {
+    this.onlyOpenBalance_.update((on) => !on)
+  }
+
+  protected balanceTip(event: MenuEvent): string {
+    const balance = this.balanceOf_().get(event._id)
+    if (!balance) return ''
+    return `${this.translation.translate('payment_received')}: ${formatMoney(balance.received)} · ${this.translation.translate('payment_balance')}: ${formatMoney(balance.balance)}`
+  }
+
+  protected isBalanceRed(event: MenuEvent): boolean {
+    const balance = this.balanceOf_().get(event._id)
+    return !!balance && (balance.overdue > 0 || event.stage === 'finished')
+  }
 
   /** Only a load that worked may show events or the empty message (plan 779). */
   protected readonly loadState = computed(() => this.menuEventData.loadState_())
@@ -170,7 +292,7 @@ export class MenuLibraryListComponent {
   )
 
   protected readonly stageOptions_: { value: string; label: string }[] = [
-    { value: 'active', label: 'stage_filter_active' },
+    { value: 'active', label: 'stage_filter_default' },
     { value: 'all', label: 'stage_filter_all' },
     ...EVENT_STAGE_ORDER.map((stage) => ({ value: stage, label: stageLabelKey(stage) }))
   ]
@@ -191,11 +313,14 @@ export class MenuLibraryListComponent {
     const sortBy = this.sortBy_()
     const sortOrder = this.sortOrder_()
 
+    const onlyOpen = this.onlyOpenBalance_() && this.canEditMoney_()
+    const open = this.balanceOf_()
     let events = this.events_().filter((event) => {
+      if (onlyOpen && !open.has(event._id)) return false
       if (type !== 'all' && event.eventType !== type) return false
       if (style !== 'all' && event.servingType !== style) return false
-      if (stage === 'active' ? !isActiveStage(event.stage) : stage !== 'all' && (event.stage ?? 'inquiry') !== stage)
-        return false
+      // Plan 880: "open balances" lists every event that owes money, whatever its stage.
+      if (!onlyOpen && !this.matchesStage(event, stage)) return false
       if (from && (!event.eventDate || event.eventDate < from)) return false
       if (query) {
         if (!matchesSearch(query, event.name, event.eventType, event.eventDate, ...(event.cuisineTags || [])))
@@ -217,6 +342,11 @@ export class MenuLibraryListComponent {
 
     return events
   })
+
+  private matchesStage(event: MenuEvent, filter: string): boolean {
+    if (filter === 'active') return isListedByDefault(event.stage)
+    return filter === 'all' || (event.stage ?? 'inquiry') === filter
+  }
 
   /** Plan 445: food cost ÷ revenue from the pricing summary stored on save; null when there is none. */
   private foodCostRatio(event: MenuEvent): number | null {
@@ -287,14 +417,34 @@ export class MenuLibraryListComponent {
     this.router.navigate(['/menu-intelligence', event._id])
   }
 
-  protected async onClone(event: MenuEvent): Promise<void> {
-    this.cloningId_.set(event._id)
-    try {
-      const cloned = await this.menuEventData.cloneMenuEventAsNew(event._id)
-      this.router.navigate(['/menu-intelligence', cloned._id])
-    } finally {
-      this.cloningId_.set(null)
-    }
+  /** Plan 832: the duplicate icon asks which client the copy is for. */
+  protected onClone(event: MenuEvent): void {
+    this.openCopy('duplicate', event)
+  }
+
+  protected onSaveTemplate(event: MenuEvent): void {
+    this.openCopy('save_template', event)
+  }
+
+  protected onFromTemplate(): void {
+    this.openCopy('from_template', null)
+  }
+
+  private openCopy(mode: EventCopyMode, source: MenuEvent | null): void {
+    if (!this.requireAuthService.requireAuth()) return
+    this.copySource_.set(source)
+    this.copyMode_.set(mode)
+  }
+
+  protected closeCopy(): void {
+    this.copyMode_.set(null)
+    this.copySource_.set(null)
+  }
+
+  protected onCopyDone(result: MenuEvent | EventTemplate): void {
+    const mode = this.copyMode_()
+    this.closeCopy()
+    if (mode !== 'save_template') void this.router.navigate(['/menu-intelligence', result._id])
   }
 
   protected async onDelete(event: MenuEvent): Promise<void> {
@@ -320,7 +470,7 @@ export class MenuLibraryListComponent {
 
   /** Revenue as the pricing meter showed it on the last save ("—" when there is none). */
   protected getTotalSalePriceDisplay(event: MenuEvent): string {
-    const revenue = event.pricing?.revenue ?? 0
+    const revenue = event.pricing?.grossRevenue ?? event.pricing?.revenue ?? 0
     return revenue > 0 ? formatMoney(revenue) : '—'
   }
 

@@ -38,7 +38,9 @@
   <ng-container shell-cards>
     <p class="designs-intro">{{ 'menu_designs_intro' | translatePipe }}</p>
 
-    @if (isLoadFailed()) {
+    @if (isLoading()) {
+    <app-loader />
+    } @else if (isLoadFailed()) {
     <app-empty-state
       class="designs-state"
       messageKey="menu_design_load_failed"

@@ -1,0 +1,39 @@
+@layer components.invoice-batch {
+  :host {
+    display: block;
+  }
+
+  /* One invoice (and the bar above them): a glass panel with room inside; logical properties only. */
+  .ib-section {
+    --stack-gap: var(--space-3);
+
+    padding-block: var(--space-4);
+    padding-inline: var(--space-5);
+
+    /* A failed read, a refused file or a section «שמירת הכל» did not save says why in the danger colour. */
+    > p[role='alert'] {
+      margin: 0;
+      color: var(--color-danger);
+      font-size: var(--fs-sm);
+    }
+  }
+
+  /* The head line: the name takes the room left, the chip and icon buttons sit after it. */
+  .ib-section__head {
+    --cluster-gap: var(--space-2);
+
+    > :is(h2, h3, p) {
+      flex: 1 1 auto;
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+
+    > h2 {
+      font-size: var(--fs-lg);
+    }
+
+    > h3 {
+      font-size: var(--fs-md);
+    }
+  }
+}

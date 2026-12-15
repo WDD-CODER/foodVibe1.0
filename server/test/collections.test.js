@@ -44,7 +44,7 @@ describe('server/constants/collections.js', () => {
       if ('routerWrites' in entry) expect(typeof entry.routerWrites).toBe('boolean');
     }
     expect(ROUTER_WRITE_TYPES).toEqual(COLLECTIONS.filter(c => c.routerWrites).map(c => c.name));
-    expect(ROUTER_WRITE_TYPES).toEqual(['requests', 'bookings', 'invoices', 'diagnoses', 'stockCounts', 'floorPlans', 'waitlistEntries']);
+    expect(ROUTER_WRITE_TYPES).toEqual(['requests', 'bookings', 'invoices', 'diagnoses', 'stockCounts', 'goodsReceipts', 'stockMovements', 'wasteEntries', 'floorPlans', 'waitlistEntries']);
   });
 
   it('plan 662 (C-REGISTRY-R): the five Restaurant rows carry the flags of the contract table', () => {
@@ -73,6 +73,27 @@ describe('server/constants/collections.js', () => {
     expect(BACKUP_ENTITY_TYPES).not.toContain('monthPlans');
   });
 
+  it('plan 864: dishSalesDays is server-only money data: no generic API, no clone, no backup', () => {
+    expect(COLLECTIONS.find(c => c.name === 'dishSalesDays')).toEqual({ name: 'dishSalesDays', userData: false, cloneable: false, backup: false, searchable: false, softDelete: false });
+    expect(ALL_USER_ENTITY_TYPES).not.toContain('dishSalesDays');
+    expect(CLONEABLE_TYPES).not.toContain('dishSalesDays');
+    expect(BACKUP_ENTITY_TYPES).not.toContain('dishSalesDays');
+  });
+
+  it('plan 848: prepSheets is server-only: no generic API, no clone, no backup', () => {
+    expect(COLLECTIONS.find(c => c.name === 'prepSheets')).toEqual({ name: 'prepSheets', userData: false, cloneable: false, backup: false, searchable: false, softDelete: false });
+    expect(ALL_USER_ENTITY_TYPES).not.toContain('prepSheets');
+    expect(CLONEABLE_TYPES).not.toContain('prepSheets');
+    expect(BACKUP_ENTITY_TYPES).not.toContain('prepSheets');
+  });
+
+  it('plan 859: dailyPrepSheets is server-only: no generic API, no clone, no backup', () => {
+    expect(COLLECTIONS.find(c => c.name === 'dailyPrepSheets')).toEqual({ name: 'dailyPrepSheets', userData: false, cloneable: false, backup: false, searchable: false, softDelete: false });
+    expect(ALL_USER_ENTITY_TYPES).not.toContain('dailyPrepSheets');
+    expect(CLONEABLE_TYPES).not.toContain('dailyPrepSheets');
+    expect(BACKUP_ENTITY_TYPES).not.toContain('dailyPrepSheets');
+  });
+
   it('plan 760: the platform settings are server-only', () => {
     expect(COLLECTIONS.find(c => c.name === 'platformSettings')).toEqual({
       name: 'platformSettings', userData: false, cloneable: false, backup: false, searchable: false, softDelete: false,
@@ -81,5 +102,31 @@ describe('server/constants/collections.js', () => {
 
   it('suppliers precedes products in CLONEABLE_TYPES (supplierIdMap ordering)', () => {
     expect(CLONEABLE_TYPES.indexOf('suppliers')).toBeLessThan(CLONEABLE_TYPES.indexOf('products'));
+  });
+});
+
+describe('plan 850: productionUnits', () => {
+  const S = require('../generated/schemas/entities');
+  const base = { _id: 'u1', schemaVersion: 2, businessId: 'b1', createdBy: 'u', createdAt: 1, updatedAt: 1, name: 'סוף שבוע', eventIds: ['e1', 'e2'] };
+  const ok = changes => S.productionUnitSchema.safeParse({ ...base, ...changes }).success;
+
+  it('is userData, not cloneable, soft delete, and registered with its schema', () => {
+    expect(COLLECTIONS.find(c => c.name === 'productionUnits')).toEqual({
+      name: 'productionUnits', userData: true, cloneable: false, backup: true, searchable: false, softDelete: true,
+    });
+    expect(CLONEABLE_TYPES).not.toContain('productionUnits');
+    expect(S.SCHEMA_BY_COLLECTION.productionUnits).toBe(S.productionUnitSchema);
+  });
+
+  it('parses a unit with and without sent', () => {
+    expect(ok({})).toBe(true);
+    expect(ok({ dateFrom: '2026-12-01', dateTo: '2026-12-03', sent: { s1: { at: 5, name: 'ספק', lines: [{ key: 'p1', name: 'עגבניה', unit: 'kg', qty: 10 }] } } })).toBe(true);
+  });
+
+  it('rejects an empty name, no events, 31 events and an unknown key', () => {
+    expect(ok({ name: '' })).toBe(false);
+    expect(ok({ eventIds: [] })).toBe(false);
+    expect(ok({ eventIds: Array.from({ length: 31 }, (_, i) => `e${i}`) })).toBe(false);
+    expect(ok({ price: 5 })).toBe(false);
   });
 });

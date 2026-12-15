@@ -1,5 +1,7 @@
 import { FrontDeskBadgeService } from '@services/front-desk-badge.service'
 import { InboxBadgeService } from '@services/inbox-badge.service'
+import { MenuEventDataService } from '@services/menu-event-data.service'
+import { OpenBalanceBadgeService } from '@services/open-balance-badge.service'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { HttpClientTestingModule } from '@angular/common/http/testing'
 import { HeaderComponent } from './header.component'
@@ -10,7 +12,8 @@ import { PermissionService } from '@services/permission.service'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
 import { Component, signal } from '@angular/core'
 import { LoaderComponent } from 'src/app/shared/loader/loader.component'
-import { of } from 'rxjs'
+import { of, throwError } from 'rxjs'
+import { ConfirmModalService } from '@services/confirm-modal.service'
 import { UserService } from '@services/user.service'
 import { BusinessService } from '@services/business.service'
 import { AccessService } from '@services/access.service'
@@ -19,9 +22,18 @@ import type { ModuleKey } from '@schemas/modules-pure'
 import { ModuleService } from '@services/module.service'
 import { PHONE_QUERY } from '@utils/breakpoints'
 import { authGuard } from '../../guards/auth.guard'
+import { TooltipDirective } from '../../../shared/tooltip/tooltip.directive'
 
 /** Plan 646: the header now holds the bell and the diagnosis entry. */
-const inboxStub = { provide: InboxBadgeService, useValue: { pendingCount_: signal(0) } }
+const inboxOnlyStub = { provide: InboxBadgeService, useValue: { pendingCount_: signal(0) } }
+/** Plan 880: nothing is owed unless a case says so. */
+const openCount = signal(0)
+const openTotal = signal(0)
+/** The two event-and-inbox badges together (a provider list may be nested). */
+const inboxStub = [
+  inboxOnlyStub,
+  { provide: OpenBalanceBadgeService, useValue: { count_: openCount, total_: openTotal } }
+]
 const HEADER_ICONS = { ...TEST_LUCIDE_ICONS, Bell, Stethoscope, Utensils }
 
 /** Plan 620: every module on by default; a case sets `modulesOn` to turn some off. */
@@ -37,6 +49,8 @@ const permissionStub = { provide: PermissionService, useValue: { isOwner_: owner
 beforeEach(() => {
   modulesOn.set(ALL_MODULES)
   ownerRights.set(false)
+  openCount.set(0)
+  openTotal.set(0)
 })
 
 describe('HeaderComponent', () => {
@@ -100,6 +114,22 @@ describe('HeaderComponent', () => {
   it('should have 5 navigation links (the Front Desk link included, plan 547)', () => {
     const navLinks = fixture.nativeElement.querySelectorAll('li a')
     expect(navLinks.length).toBe(5)
+  })
+
+  describe('open payments (plan 880)', () => {
+    const pill = () => fixture.nativeElement.querySelector('[data-testid="header-open-balances"]') as HTMLElement | null
+
+    it('shows the count and the total and links to the filtered events list', () => {
+      expect(pill()).toBeNull()
+      openCount.set(2)
+      openTotal.set(7500)
+      fixture.detectChanges()
+      expect(pill()!.textContent).toContain('balances_open')
+      expect(pill()!.querySelector('.c-chip__count')?.textContent?.trim()).toBe('2')
+      expect(pill()!.getAttribute('href')).toBe('/menu-library?balances=1')
+      const tip = (fixture.componentInstance as unknown as { openBalanceTip_(): string }).openBalanceTip_()
+      expect(tip).toContain('₪7,500.00')
+    })
   })
 
   describe('modules (plan 620)', () => {
@@ -517,7 +547,24 @@ describe('HeaderComponent business switcher (plan 632)', () => {
     const rows = Array.from(host.querySelectorAll('.profile-menu button.profile-menu__item')).map((e) =>
       e.textContent?.trim()
     )
-    expect(rows).toEqual(['Client'])
+    // Plan 840: the "report a problem" entry sits between the businesses and the sign-out entries.
+    expect(rows).toEqual(['Client', 'support_open', 'sign_out_everywhere'])
+  })
+
+  it('plan 886: the sign-out-everywhere icon explains itself in a tooltip; the phone menu item has none', async () => {
+    await setup()
+    const host: HTMLElement = fixture.nativeElement
+    ;(host.querySelector('.bottom-nav__profile .bottom-nav__item') as HTMLButtonElement).click()
+    fixture.detectChanges()
+    const tipped = fixture.debugElement.queryAll(By.directive(TooltipDirective))
+    const icon = host.querySelector('.user-chip button[aria-label="sign_out_everywhere"]')
+    const iconTip = tipped.find((d) => d.nativeElement === icon)?.injector.get(TooltipDirective)
+    expect(iconTip?.appTooltip()).toBe('sign_out_everywhere_tip')
+    const item = Array.from(host.querySelectorAll('.profile-menu button.profile-menu__item')).find(
+      (e) => e.textContent?.trim() === 'sign_out_everywhere'
+    )
+    expect(item).toBeTruthy()
+    expect(tipped.some((d) => d.nativeElement === item)).toBeFalse()
   })
 
   it('shows the access-ended toast once when the notice was set', async () => {
@@ -574,7 +621,7 @@ describe('HeaderComponent above the route-loading overlay (plan 645)', () => {
     const header = fixture.debugElement.query(By.directive(HeaderComponent)).componentInstance as HeaderComponent
     const logout = spyOn(header as unknown as { logout: () => Promise<void> }, 'logout').and.resolveTo()
     fixture.detectChanges()
-    // Plan 656: on a phone (≤767px, which the test frame can be) the top bar is hidden and sign-out sits in the
+    // Plan 656: on a phone (≤599px, which the test frame can be) the top bar is hidden and sign-out sits in the
     // bottom bar's profile menu; from tablet up it is the avatar button in the top bar.
     let avatar = host.querySelector<HTMLButtonElement>('.auth-username-btn')!
     if (window.matchMedia(PHONE_QUERY).matches) {
@@ -680,5 +727,146 @@ describe('HeaderComponent sign-out on a protected page (plan 750)', () => {
     await pressSignOut()
     expect(logout).not.toHaveBeenCalled()
     expect(router.url).toBe('/dashboard?tab=metadata')
+  })
+})
+
+describe('HeaderComponent sign out of all devices (plan 792)', () => {
+  let fixture: ComponentFixture<HeaderComponent>
+  const signOutEverywhere = jasmine.createSpy('signOutEverywhere')
+  const confirmOpen = jasmine.createSpy('open')
+  const userMsg = { onSetSuccessMsg: jasmine.createSpy('ok'), onSetErrorMsg: jasmine.createSpy('err') }
+
+  beforeEach(async () => {
+    signOutEverywhere.calls.reset()
+    signOutEverywhere.and.returnValue(of({ ok: true }))
+    confirmOpen.calls.reset()
+    userMsg.onSetSuccessMsg.calls.reset()
+    userMsg.onSetErrorMsg.calls.reset()
+    await TestBed.configureTestingModule({
+      imports: [HeaderComponent, HttpClientTestingModule, LucideAngularModule.pick(HEADER_ICONS)],
+      providers: [
+        moduleStub,
+        inboxStub,
+        permissionStub,
+        provideRouter([{ path: 'dashboard', component: StubPageComponent }]),
+        { provide: ConfirmModalService, useValue: { open: confirmOpen } },
+        { provide: UserMsgService, useValue: userMsg },
+        {
+          provide: UserService,
+          useValue: {
+            isLoggedIn: () => true,
+            user_: signal({ _id: 'u1', name: 'dana' }),
+            isPlatformAdmin_: signal(false),
+            isOwner_: signal(false),
+            acting_: signal(null),
+            homeBusinessId_: signal(null),
+            consumeAccessEndedNotice: () => false,
+            logout: () => of(null),
+            signOutEverywhere
+          }
+        }
+      ]
+    }).compileComponents()
+    fixture = TestBed.createComponent(HeaderComponent)
+    fixture.detectChanges()
+  })
+
+  const press = async () => {
+    ;(fixture.nativeElement as HTMLElement)
+      .querySelector<HTMLButtonElement>('.user-chip button[aria-label="sign_out_everywhere"]')!
+      .click()
+    await new Promise<void>((resolve) => setTimeout(resolve, 20))
+  }
+
+  it('asks first and does nothing on cancel', async () => {
+    confirmOpen.and.resolveTo(false)
+    await press()
+    expect(confirmOpen).toHaveBeenCalledWith('sign_out_everywhere_confirm', jasmine.anything())
+    expect(signOutEverywhere).not.toHaveBeenCalled()
+  })
+
+  it('signs out everywhere on confirm', async () => {
+    confirmOpen.and.resolveTo(true)
+    await press()
+    expect(signOutEverywhere).toHaveBeenCalledTimes(1)
+    expect(userMsg.onSetErrorMsg).not.toHaveBeenCalled()
+  })
+
+  it('shows the error toast when the server call fails', async () => {
+    confirmOpen.and.resolveTo(true)
+    signOutEverywhere.and.returnValue(throwError(() => new Error('boom')))
+    await press()
+    expect(userMsg.onSetErrorMsg).toHaveBeenCalledTimes(1)
+    expect(userMsg.onSetSuccessMsg).not.toHaveBeenCalled()
+  })
+})
+
+describe('HeaderComponent open payments permission and module (plan 880)', () => {
+  const canMoney = signal(true)
+  const owed = {
+    _id: 'e1',
+    stage: 'finished',
+    pricing: { foodCost: 0, revenue: 1000, profit: 0, profitPct: null, partial: false, computedAt: 1 }
+  }
+  let fixture: ComponentFixture<HeaderComponent>
+
+  beforeEach(async () => {
+    canMoney.set(true)
+    await TestBed.configureTestingModule({
+      imports: [HeaderComponent, HttpClientTestingModule, LucideAngularModule.pick(HEADER_ICONS)],
+      providers: [
+        moduleStub,
+        // the real open-balance service here
+        inboxOnlyStub,
+        provideRouter([]),
+        { provide: PermissionService, useValue: { isOwner_: signal(false), can: () => canMoney() } },
+        {
+          provide: MenuEventDataService,
+          useValue: { allMenuEvents_: signal([owed]), ensureLoaded: () => Promise.resolve() }
+        },
+        {
+          provide: UserService,
+          useValue: {
+            isLoggedIn: () => true,
+            user_: signal({ _id: 'u1', name: 'dana' }),
+            isPlatformAdmin_: signal(false),
+            isOwner_: signal(false),
+            acting_: signal(null),
+            homeBusinessId_: signal(null),
+            consumeAccessEndedNotice: () => false,
+            logout: () => of(null)
+          }
+        }
+      ]
+    }).compileComponents()
+    fixture = TestBed.createComponent(HeaderComponent)
+    fixture.detectChanges()
+  })
+
+  const host = () => fixture.nativeElement as HTMLElement
+  const links = () => host().querySelectorAll('a[href="/menu-library?balances=1"]').length
+  const openProfile = () => {
+    host().querySelector<HTMLButtonElement>('.bottom-nav__profile .bottom-nav__item')!.click()
+    fixture.detectChanges()
+  }
+
+  it('is in the top row and in the phone profile menu', () => {
+    expect(links()).toBe(1)
+    openProfile()
+    expect(links()).toBe(2)
+  })
+
+  it('is absent without the money permission', () => {
+    canMoney.set(false)
+    fixture.detectChanges()
+    openProfile()
+    expect(links()).toBe(0)
+  })
+
+  it('is absent without the events module', () => {
+    modulesOn.set(['frontdesk'])
+    fixture.detectChanges()
+    openProfile()
+    expect(links()).toBe(0)
   })
 })

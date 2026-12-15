@@ -30,13 +30,53 @@ describe('InvoiceHeaderStripComponent', () => {
     await setup({ supplierId: 'sup1', isSuggested: true })
     expect(byId('invoice-supplier')?.querySelector('input')?.value).toBe('ירקן')
     expect(byId('invoice-supplier-suggested')).not.toBeNull()
-    expect(byId('invoice-supplier-printed')).toBeNull()
+    expect(byId('select-free-text-tag')).toBeNull()
   })
 
-  it('', async () => {
-    await setup({ printedSupplierName: 'ירקות בע״מ' })
-    expect(byId('invoice-supplier-printed')?.textContent).toContain('ירקות בע״מ')
-    expect(byId('invoice-supplier-suggested')).toBeNull()
+  describe('a supplier the business does not have (plan 890)', () => {
+    const field = () => byId('invoice-supplier')!.querySelector('input') as HTMLInputElement
+
+    async function setupUnknown(): Promise<string[]> {
+      await setup({ printedSupplierName: 'ירקות בע״מ', canAddSupplier: true })
+      const added: string[] = []
+      fixture.componentInstance.addSupplier.subscribe((name: string) => added.push(name))
+      return added
+    }
+
+    function type(text: string): void {
+      field().dispatchEvent(new Event('focus'))
+      field().value = text
+      field().dispatchEvent(new Event('input'))
+      fixture.detectChanges()
+    }
+
+    it('puts the printed name in the field with a tag, and no note or add button', async () => {
+      const added = await setupUnknown()
+      expect(field().value).toBe('ירקות בע״מ')
+      expect(byId('invoice-supplier-printed')).toBeNull()
+      expect(byId('invoice-add-supplier')).toBeNull()
+      byId('select-free-text-tag')!.click()
+      expect(added).toEqual(['ירקות בע״מ'])
+    })
+
+    it('reports a typed new name and keeps the chosen supplier empty', async () => {
+      const added = await setupUnknown()
+      type('ספק חדש')
+      ;(el().querySelector('.custom-select-option--add-new') as HTMLElement).click()
+      fixture.detectChanges()
+      expect(added).toEqual(['ספק חדש'])
+      expect(fixture.componentInstance.supplierId()).toBe('')
+      expect(field().value).toBe('ירקות בע״מ')
+    })
+
+    it('a normal pick still sets the supplier', async () => {
+      await setupUnknown()
+      type('ירק')
+      ;(el().querySelector('.custom-select-option') as HTMLElement).click()
+      fixture.detectChanges()
+      expect(fixture.componentInstance.supplierId()).toBe('sup1')
+      expect(byId('select-free-text-tag')).toBeNull()
+    })
   })
 
   it('', async () => {

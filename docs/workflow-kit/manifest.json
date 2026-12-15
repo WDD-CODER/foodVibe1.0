@@ -3390,14 +3390,6 @@
       "notes": "Bans native `<select>` in favour of `app-custom-select` (FoodVibe UI rule; `npm run lint:no-native-select`)."
     },
     {
-      "path": "scripts/test-server.mjs",
-      "tier": "project",
-      "action": "stay",
-      "params": [],
-      "refs": [],
-      "notes": "`pnpm run test:server`: on an orchestrator plan branch only the server tests its diff needs; elsewhere the whole suite (`test:server:all`)."
-    },
-    {
       "path": "scripts/free-merged-slots.mjs",
       "tier": "core",
       "action": "parameterize",
@@ -4174,6 +4166,26 @@
       "notes": "Unit tests for the Style QA sign-in wrapper (bearer header on API requests only)."
     },
     {
+      "path": "scripts/test/style-888.test.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [
+        "src/styles.scss"
+      ],
+      "notes": "Plan 888: the field error takes no room; the table of every file that uses c-field-error and how its message is placed."
+    },
+    {
+      "path": "scripts/test/style-895.test.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [
+        "src/styles.scss"
+      ],
+      "notes": "Plan 895: the row hover reaches every cell inside the carousel hosts; a changed-cost row keeps its own hover tint."
+    },
+    {
       "path": "scripts/test/breakpoints-no-literals.test.mjs",
       "tier": "project",
       "action": "stay",
@@ -4184,6 +4196,16 @@
         "src/app/core/utils/breakpoints.ts"
       ],
       "notes": "Plan 656 (default one-breakpoint-set): the three copies of the breakpoint names stay equal; no typed width in any @media or .ts file."
+    },
+    {
+      "path": "scripts/test-server.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [
+        "scripts/lib/local-ci.mjs"
+      ],
+      "notes": "`pnpm run test:server`: on an orchestrator plan branch it runs only the server tests the diff needs; everywhere else the whole server suite."
     },
     {
       "path": "scripts/test/disabled-why-scss.test.mjs",
@@ -5055,6 +5077,22 @@
       "notes": "FoodVibe ADR 0036 (costing uses the average of the suppliers unless one is chosen; orders keep the cheapest; plan 805)."
     },
     {
+      "path": "docs/brain/decisions/0037-live-updates-over-server-sent-events.md",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "FoodVibe ADR 0037 (live updates over Server-Sent Events; ids-only notices; in-process bus; plan 872)."
+    },
+    {
+      "path": "docs/brain/decisions/0037-stock-is-the-last-count-plus-movements.md",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "FoodVibe ADR (stock is the last count plus later movements; the stockMovements ledger; plan 861)."
+    },
+    {
       "path": "scripts/decision-log.mjs",
       "tier": "project",
       "action": "stay",
@@ -5772,6 +5810,14 @@
         "scripts/ci-scope-check.mjs"
       ],
       "notes": "Plan 497: node tests for scripts/ci-scope-check.mjs (in scope, out of scope, skipped branch)."
+    },
+    {
+      "path": "scripts/test/demo-files.test.mjs",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "Plan 876: node test that the demo files in docs/demo-files/ parse with the import page's own rules."
     },
     {
       "path": "scripts/test/db-backup-actions.test.mjs",

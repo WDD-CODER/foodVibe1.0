@@ -86,12 +86,28 @@ describe('TrashPage', () => {
     expect(el().querySelectorAll('.c-list-row').length).toBe(0)
   })
 
+  it('plan 901: restore and delete are icon buttons named by aria-label, with no text', async () => {
+    emptyAll()
+    items.update((v) => ({ ...v, recipes: [{ _id: 'r1', name: 'חומוס', deletedAt: 1 }] }))
+    await create()
+    const restore = el().querySelector('.c-list-row [data-testid="trash-restore"]') as HTMLButtonElement
+    const dispose = el().querySelector('.c-list-row [data-testid="trash-dispose"]') as HTMLButtonElement
+    for (const btn of [restore, dispose]) {
+      expect(btn.classList).toContain('c-icon-btn')
+      expect(btn.textContent?.trim()).toBe('')
+      expect(btn.querySelector('lucide-icon')).not.toBeNull()
+    }
+    expect(restore.getAttribute('aria-label')).toBe('trash_recover')
+    expect(dispose.getAttribute('aria-label')).toBe('trash_dispose')
+    expect(dispose.classList).toContain('danger')
+  })
+
   it('history opens a modal shell and Escape closes it', async () => {
     emptyAll()
     items.update((v) => ({ ...v, recipes: [{ _id: 'r1', name: 'חומוס', deletedAt: 1 }] }))
     await create()
     expect(el().querySelector('app-modal-shell')).toBeNull()
-    const historyBtn = el().querySelector('.c-list-row .c-icon-btn') as HTMLButtonElement
+    const historyBtn = el().querySelector('.c-list-row [data-testid="trash-history"]') as HTMLButtonElement
     historyBtn.click()
     fixture.detectChanges()
     expect(el().querySelector('app-modal-shell')).not.toBeNull()

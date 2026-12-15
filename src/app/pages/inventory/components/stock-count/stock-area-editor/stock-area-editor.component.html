@@ -1,0 +1,96 @@
+@if (isOwner_()) {
+  <section
+    class="c-glass-panel c-stack sae"
+    data-testid="stk-area-editor"
+    [attr.aria-label]="title_()"
+    (keydown.escape)="requestClose()"
+  >
+    <span class="c-note">{{ title_() }}</span>
+
+    <app-custom-multi-select
+      data-testid="stk-area-editor-pick"
+      placeholder="stk_area_pick_products"
+      [options]="options_()"
+      [searchable]="true"
+      [translateLabels]="false"
+      [maxHeight]="pickListMax"
+      [ngModel]="picked_()"
+      [ngModelOptions]="{ updateOn: 'blur' }"
+      (ngModelChange)="addPicked($event)"
+      (valueChange)="picked_.set($event)"
+    />
+
+    @if (rows_().length > 0) {
+      <app-scroll-area maxBlockSize="14rem">
+        <div class="c-drag-list" cdkDropList role="list" (cdkDropListDropped)="drop($event)">
+          @for (p of rows_(); track p._id; let i = $index) {
+            <div
+              class="c-cluster c-drag-item sae-row"
+              cdkDrag
+              cdkDragPreviewClass="is-lifted"
+              role="listitem"
+              data-testid="stk-area-editor-row"
+            >
+              <span
+                class="c-drag-handle"
+                cdkDragHandle
+                appReorderKeys
+                data-testid="stk-area-editor-grip"
+                [reorderIndex]="i"
+                [reorderCount]="rows_().length"
+                [reorderKey]="p._id"
+                (reorder)="step(i, $event)"
+                [attr.aria-label]="'drag_reorder_hint' | translatePipe"
+                [appTooltip]="'drag_reorder_hint' | translatePipe"
+              >
+                <lucide-icon name="grip-vertical" [size]="16"></lucide-icon>
+              </span>
+              <span class="sae-row__name">{{ p.nameHebrew }}</span>
+              @if (inOther_().has(p._id)) {
+                <span
+                  class="sae-row__many"
+                  tabindex="0"
+                  data-testid="stk-area-in-many"
+                  [attr.aria-label]="'stk_area_in_many' | translatePipe"
+                  [appTooltip]="'stk_area_in_many' | translatePipe"
+                >
+                  <lucide-icon name="info" [size]="16"></lucide-icon>
+                </span>
+              }
+              <button
+                type="button"
+                class="c-icon-btn danger"
+                data-testid="stk-area-editor-remove"
+                [attr.aria-label]="named_('stk_area_remove_named', p)"
+                [disabledWhyTip]="named_('stk_area_remove_named', p)"
+                [appDisabledWhy]="countedIds().includes(p._id) ? ('stk_area_locked' | translatePipe) : null"
+                (click)="remove(p, i)"
+              >
+                <lucide-icon name="x" [size]="16"></lucide-icon>
+              </button>
+              <div *cdkDragPlaceholder class="sae-row sae-row--gap"></div>
+            </div>
+          }
+        </div>
+      </app-scroll-area>
+    } @else {
+      <p class="c-note" data-testid="stk-area-editor-empty">{{ 'stk_area_no_products' | translatePipe }}</p>
+    }
+
+    <div class="c-cluster">
+      <button
+        type="button"
+        class="c-btn-primary"
+        data-testid="stk-area-editor-save"
+        [attr.aria-busy]="saving_()"
+        [appDisabledWhy]="saveWhy_() ? (saveWhy_()! | translatePipe) : null"
+        (click)="save()"
+      >
+        {{ 'stk_area_editor_save' | translatePipe }}
+      </button>
+      <button type="button" class="c-btn-ghost" data-testid="stk-area-editor-cancel" (click)="requestClose()">
+        {{ 'cancel' | translatePipe }}
+      </button>
+    </div>
+  </section>
+}

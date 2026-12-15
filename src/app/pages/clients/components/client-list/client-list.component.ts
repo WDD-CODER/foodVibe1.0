@@ -94,6 +94,7 @@ export class ClientListComponent {
   })
 
   constructor() {
+    void this.clientData.ensureLoaded() // plan 896: the page loads its own data (the route no longer blocks)
     const panel = useResponsivePanelState('clients')
     this.isPanelOpen_ = panel.isPanelOpen_
     this.togglePanelState_ = panel.togglePanel

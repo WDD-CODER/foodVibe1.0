@@ -4,11 +4,14 @@ import {
   computed,
   DestroyRef,
   effect,
+  ElementRef,
+  forwardRef,
   inject,
   input,
   output,
   signal,
-  untracked
+  untracked,
+  viewChild
 } from '@angular/core'
 import { HttpErrorResponse } from '@angular/common/http'
 import { FormsModule } from '@angular/forms'
@@ -36,8 +39,13 @@ import { UserMsgService } from '@services/user-msg.service'
 import { formatMoney, roundMoney } from 'src/app/core/engine/rounding'
 import { BusinessService } from '@services/business.service'
 import { RecipeCostService } from '@services/recipe-cost.service'
+import { MenuDishDataService } from '@services/menu-dish-data.service'
+import { MenuDishCostService } from '@services/menu-dish-cost.service'
+import { dishComponentsOf } from '@models/menu-dish.model'
 import { ReturnToService } from '@services/return-to.service'
 import { BUSINESS_SETTINGS_DEFAULTS } from '@schemas/entities'
+import { priceInProductUnit } from '@schemas/units/price-unit'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 import { warnBeforeUnload } from '@utils/leave-warning.util'
 import { incrementGeminiUsage } from '@utils/gemini-usage.util'
 import {
@@ -48,23 +56,48 @@ import {
   recipesUsingProducts
 } from '@utils/price-change.util'
 import { ConfirmModalService } from '@services/confirm-modal.service'
+import { AddSupplierFlowService } from '@services/add-supplier-flow.service'
+import { SourceFileService } from '@services/source-file.service'
+import { chooseSupplier } from 'src/app/core/engine/supplier-choice'
+import { PendingUnitsPanelComponent } from './pending-units-panel/pending-units-panel.component'
+import { knownUnitAmount } from './pending-units.util'
 import { registerDraftMetadata, resolveDraftMetadata } from '../../services/ai-draft-metadata.util'
 import { TextareaAutoGrowDirective } from '@directives/textarea-auto-grow.directive'
 import { SelectOnFocusDirective } from '@directives/select-on-focus.directive'
 import { NumberBoxDirective } from '@directives/number-box.directive'
 import { InvoiceHeaderStripComponent } from './invoice-header-strip/invoice-header-strip.component'
 import { PriceImpactPanelComponent, PriceImpactRow } from './price-impact-panel/price-impact-panel.component'
+import { CreditRequestDialogComponent } from 'src/app/shared/credit-request-dialog/credit-request-dialog.component'
+import {
+  priceGap,
+  type CreditLine,
+  type CreditReference
+} from 'src/app/shared/credit-request-dialog/credit-request.util'
+import { toWhatsAppPhone } from 'src/app/core/utils/supplier-orders.util'
+import { InvoiceBatchComponent } from './invoice-batch/invoice-batch.component'
+
+/** Plan 857: what the credit-request strip needs, captured when the save ran. */
+interface CreditGapState {
+  lines: CreditLine[]
+  supplierName: string
+  phone: string | null
+  reference: CreditReference
+}
 import {
   buildApplyInvoice,
   changeText,
   importErrorKey,
+  importFlagReason,
   ImportSummary,
   InvoiceState,
   PreviewRow,
   ImportRowStatus,
   invoiceStateFrom,
   isIsoDate,
-  positiveNumber
+  isVatNetted,
+  positiveNumber,
+  priceToSave,
+  printedLineOf
 } from './invoice-import.util'
 
 export type { ImportRowStatus }
@@ -89,7 +122,12 @@ const BASE_UNITS = ['gram', 'ml', 'kg', 'liter', 'unit']
     TextareaAutoGrowDirective,
     InvoiceHeaderStripComponent,
     PriceImpactPanelComponent,
-    DisabledWhyDirective
+    CreditRequestDialogComponent,
+    DisabledWhyDirective,
+    TooltipDirective,
+    PendingUnitsPanelComponent,
+    // Plan 891: the batch review repeats this review once per invoice, so the two import each other.
+    forwardRef(() => InvoiceBatchComponent)
   ],
   templateUrl: './product-import.component.html',
   styleUrl: './product-import.component.scss',
@@ -110,15 +148,21 @@ export class ProductImportComponent {
   private readonly unitRegistry_ = inject(UnitRegistryService)
   private readonly business_ = inject(BusinessService)
   private readonly recipeCost_ = inject(RecipeCostService)
+  private readonly menuDishes_ = inject(MenuDishDataService)
+  private readonly menuDishCost_ = inject(MenuDishCostService)
   private readonly confirmModal_ = inject(ConfirmModalService)
   private readonly route_ = inject(ActivatedRoute)
   private readonly returnTo_ = inject(ReturnToService)
+  private readonly addSupplierFlow_ = inject(AddSupplierFlowService)
+  private readonly sourceFiles_ = inject(SourceFileService)
 
   // 3. INPUTS & OUTPUTS (plan 634: a second host, the diagnosis queue, hands over one file and hears about the apply)
   /** Hides the page header, the back link and the paste box; nothing else changes. */
   readonly embedded = input(false)
   /** A file to read as if it was chosen (once per file object); null clears the preview. */
   readonly file = input<File | null>(null)
+  /** Plan 891: an invoice the batch already read; it fills the review like a chosen file, with no second AI call. */
+  readonly preRead = input<{ file: File; result: InvoiceReadResult } | null>(null)
   /** Emitted after a successful apply; `invoiceId` is null when the apply recorded no invoice. */
   readonly applied = output<{ invoiceId: string | null }>()
 
@@ -151,11 +195,28 @@ export class ProductImportComponent {
   protected readonly summary_ = signal<ImportSummary | null>(null)
   /** Plan 629: the recipes and dishes a save made dearer (null = no price went up, no panel). Cleared with summary_. */
   protected readonly impact_ = signal<PriceImpactRow[] | null>(null)
+  /** Plan 857: the lines priced above the agreed price in the last save, with who to ask (null = no strip). Cleared with impact_. */
+  protected readonly gap_ = signal<CreditGapState | null>(null)
+  protected readonly isCreditOpen_ = signal(false)
+  protected readonly businessName_ = computed(() => this.business_.business_()?.name ?? '')
+  protected readonly stripText_ = computed(() =>
+    this.translation_.translate('credit_request_strip').replace('{count}', String(this.gap_()?.lines.length ?? 0))
+  )
   protected readonly changeText = changeText
   protected readonly invoice_ = signal<InvoiceState | null>(null)
   protected readonly invoiceDate_ = signal('')
   protected readonly invoiceNumber_ = signal('')
+  /** Plan 881: starts as the reader saw it; the owner can change it. */
+  protected readonly isCreditNote_ = signal(false)
   private nextRowId_ = 1
+  /** Plan 891: true once a line of this review was edited or removed (the batch asks before it drops it). */
+  private readonly edited_ = signal(false)
+  /** Plan 891: the files of the open several-invoice review (a new array per choice); null when none is open. */
+  protected readonly batchFiles_ = signal<readonly File[] | null>(null)
+  /** By the template name: the two components import each other, so a class locator would run before it exists. */
+  private readonly batch_ = viewChild<InvoiceBatchComponent>('batch')
+  private readonly uploadButton_ = viewChild<ElementRef<HTMLButtonElement>>('uploadButton')
+  private lastPreRead_: { file: File; result: InvoiceReadResult } | null = null
 
   constructor() {
     warnBeforeUnload(() => this.hasRealChanges())
@@ -166,6 +227,14 @@ export class ProductImportComponent {
         this.lastFile_ = file
         if (file) void this.readFile_(file)
         else this.resetPreview_()
+      })
+    })
+    effect(() => {
+      const read = this.preRead()
+      untracked(() => {
+        if (!read || read === this.lastPreRead_) return
+        this.lastPreRead_ = read
+        void this.readAndFill_(() => Promise.resolve(read.result), read.file, false)
       })
     })
   }
@@ -201,36 +270,70 @@ export class ProductImportComponent {
       !!a?.trim() && !!b?.trim() && a.trim().toLowerCase() === b.trim().toLowerCase()
     const threshold =
       this.business_.business_()?.settings?.priceRiseAlertPct ?? BUSINESS_SETTINGS_DEFAULTS.priceRiseAlertPct
+    // Plan 844: VAT comes off the printed price when the invoice says prices include it (not for an exempt dealer).
+    const vatIncluded = this.invoice_()?.header.vatIncluded
+    const vatSettings = this.business_.business_()?.settings
+    const vatRatePct = vatSettings?.vatRatePct ?? BUSINESS_SETTINGS_DEFAULTS.vatRatePct
+    const dealerType = vatSettings?.dealerType ?? BUSINESS_SETTINGS_DEFAULTS.dealerType
+    const vatNetted = isVatNetted(vatIncluded, dealerType)
+    const isCredit = this.isCreditNote_()
+    const printed = this.invoice_()?.printed ?? []
     return this.rows_().map((row) => {
       const match = this.matchOf_(row, products)
       let status: ImportRowStatus = !match && pendingIds.has(row.id) ? 'matching' : 'new'
       let oldPrice: number | null = null
+      /** The supplier the old price belongs to; null = it is the product's average. */
+      let comparedName: string | null = null
       let otherSupplierName: string | null = null
       let targetSupplierId: string | null = null
       let canChoose = false
       let isSameSupplier = false
       let choice: 'update' | 'add' | null = null
+      let unitHeld = false
+      // Plan 881: a unit that does not fit the product becomes its purchase unit; the amount makes it priceable.
+      let newUnit: { symbol: string; amount: number | null } | null = null
+      // Plan 843: compare at the price per the product's own unit; another unit family is held (the server holds it too).
+      let rowPrice = row.price
+      if (match && row.price !== null && !isCredit) {
+        const converted = priceInProductUnit(row.price, row.baseUnit, match.baseUnit)
+        if (converted === null) {
+          const symbol = knownUnits.has(row.baseUnit) ? row.baseUnit : 'unit'
+          const amount = row.unitAmount ?? knownUnitAmount(match, symbol, supplierKey)
+          newUnit = { symbol, amount }
+          unitHeld = amount === null
+        } else rowPrice = converted
+      }
+      if (rowPrice !== null && !unitHeld) rowPrice = priceToSave(rowPrice, vatIncluded, vatRatePct, dealerType)
+      if (rowPrice !== null && newUnit?.amount) rowPrice = Math.round((rowPrice / newUnit.amount) * 1e6) / 1e6
       if (match) {
         const previous = previousPriceOf(match, supplierKey)
-        oldPrice = previous?.price ?? null
-        if (previous && !previous.isOwnSupplier) {
-          // Plan 641: the price comes from another supplier; an equal price is still a change of supplier.
-          status = row.price === null ? 'same' : 'update'
+        if (previous && !previous.isOwnSupplier && supplierKey !== '') {
+          // Plan 641: the price comes from another supplier; the owner updates it or adds the invoice's one.
           otherSupplierName = suppliers.get(previous.supplierId)?.nameHebrew ?? ''
-          if (supplierKey !== '') {
-            canChoose = true
-            // Plan 645: a supplier with the same name is the same supplier — only "update" exists.
-            isSameSupplier = sameName(otherSupplierName, suppliers.get(supplierKey)?.nameHebrew)
-            choice = isSameSupplier ? 'update' : (row.supplierChoice ?? 'add')
-            if (choice === 'update') targetSupplierId = previous.supplierId
-          }
-        } else {
-          status = row.price === null || oldPrice === row.price ? 'same' : 'update'
+          canChoose = true
+          // Plan 645: a supplier with the same name is the same supplier — only "update" exists.
+          isSameSupplier = sameName(otherSupplierName, suppliers.get(supplierKey)?.nameHebrew)
+          choice = isSameSupplier ? 'update' : (row.supplierChoice ?? 'add')
+          if (choice === 'update') targetSupplierId = previous.supplierId
         }
+        // Plan 881: against that supplier's own price when it is the one written, else against the average.
+        if (previous?.isOwnSupplier && supplierKey !== '') {
+          oldPrice = previous.price
+          comparedName = suppliers.get(supplierKey)?.nameHebrew ?? ''
+        } else if (previous && choice === 'update') {
+          oldPrice = previous.price
+          comparedName = otherSupplierName
+        } else {
+          oldPrice = chooseSupplier(match).pricePerBaseUnit
+        }
+        const written = match.sources?.find((s) => s.supplierId === (targetSupplierId ?? supplierKey))?.price
+        const isUnchanged = rowPrice === null || unitHeld || (written === rowPrice && !newUnit)
+        status = isUnchanged || isCredit ? 'same' : 'update'
       }
+      if (isCredit) status = 'same'
       const unitText = row.purchaseUnit.trim()
       const hasUnknownPurchaseUnit = !match && status !== 'matching' && unitText !== '' && !knownUnits.has(unitText)
-      const changePct = status === 'update' ? priceChangePct(oldPrice, row.price) : null
+      const changePct = status === 'update' ? priceChangePct(oldPrice, rowPrice) : null
       const isRiseAlert = isPriceRiseAlert(changePct, threshold)
       return {
         row,
@@ -241,6 +344,13 @@ export class ProductImportComponent {
         isRiseAlert,
         isBigChange: isBigPriceChange(changePct, threshold),
         hasUnknownPurchaseUnit,
+        unitHeld,
+        newUnit,
+        comparedName,
+        printed: printedLineOf(printed, row.printedName),
+        savePrice: rowPrice,
+        vatNetted: vatNetted && rowPrice !== null,
+        invoiceUnit: match && row.baseUnit !== match.baseUnit ? row.baseUnit : null,
         otherSupplierName,
         targetSupplierId,
         canChoose,
@@ -281,7 +391,22 @@ export class ProductImportComponent {
   // 6. METHODS
   /** True when there is text in the box or a preview that a save has not cleared (plan 464, leave guard). */
   hasRealChanges(): boolean {
-    return this.text_().trim() !== '' || this.rows_().length > 0
+    return this.text_().trim() !== '' || this.rows_().length > 0 || this.batch_()?.hasUnsaved() === true
+  }
+
+  /** Plan 891: a line was edited or removed since the read. */
+  isEdited(): boolean {
+    return this.edited_()
+  }
+
+  /** Plan 891: the save is blocked because no supplier is named. */
+  isSupplierMissing(): boolean {
+    return this.isSupplierMissing_()
+  }
+
+  /** Plan 891: the counts of the last save; null before one. */
+  lastSummary(): ImportSummary | null {
+    return this.summary_()
   }
 
   protected goBack(): void {
@@ -301,10 +426,38 @@ export class ProductImportComponent {
   /** Plan 628: reads a photo or a PDF of an invoice (camera or file) with one AI call; the text box is left untouched. */
   protected async onFileChosen(event: Event): Promise<void> {
     const input = event.target as HTMLInputElement
-    const file = input.files?.[0] ?? null
+    const files = Array.from(input.files ?? [])
     input.value = '' // the same file can be chosen again
-    if (!file || this.isParsing_() || this.isSaving_()) return
-    await this.readFile_(file)
+    await this.takeFiles_(files)
+  }
+
+  /** Plan 891: files dropped on the import area are taken as if chosen. */
+  protected async onFilesDropped(event: DragEvent): Promise<void> {
+    if (!event.dataTransfer?.files.length) return
+    event.preventDefault()
+    await this.takeFiles_(Array.from(event.dataTransfer.files))
+  }
+
+  /** A drag that carries files may be dropped here. */
+  protected onDragOver(event: DragEvent): void {
+    if (event.dataTransfer?.types.includes('Files')) event.preventDefault()
+  }
+
+  /** Plan 891: one file keeps the single review; two or more, or any file while a batch is open, go to the batch. */
+  private async takeFiles_(files: File[]): Promise<void> {
+    if (files.length === 0) return
+    if (files.length > 1 || this.batchFiles_() !== null) {
+      this.batchFiles_.set(files)
+      return
+    }
+    if (this.isParsing_() || this.isSaving_()) return
+    await this.readFile_(files[0])
+  }
+
+  /** Plan 891: the last section of the batch was removed; the focus goes back to the file picker. */
+  protected onBatchEmptied(): void {
+    this.batchFiles_.set(null)
+    this.uploadButton_()?.nativeElement.focus()
   }
 
   private async readFile_(file: File): Promise<void> {
@@ -319,6 +472,7 @@ export class ProductImportComponent {
     this.errorKey_.set(null)
     this.summary_.set(null)
     this.impact_.set(null)
+    this.clearGap_()
     this.clearInvoice_()
   }
 
@@ -329,23 +483,31 @@ export class ProductImportComponent {
    */
   private async readAndFill_(
     call: () => Promise<{ rows: ImportRow[]; truncated: boolean }>,
-    file: File | null
+    file: File | null,
+    countsUse = true
   ): Promise<void> {
     this.isParsing_.set(true)
+    this.edited_.set(false)
     this.errorKey_.set(null)
     this.summary_.set(null)
     this.impact_.set(null)
+    this.clearGap_()
     this.hasMatchFailed_.set(false)
     try {
       const result = await call()
-      incrementGeminiUsage()
+      if (countsUse) incrementGeminiUsage()
       this.rows_.set(result.rows.map((row) => this.toPreviewRow_(row)))
       this.isTruncated_.set(result.truncated)
       this.isFromPhoto_.set(file !== null)
       this.deleted_.set(0)
       this.isParsed_.set(true)
-      if (file) this.setInvoiceFrom_(result as InvoiceReadResult, file)
-      else this.clearInvoice_()
+      if (file) {
+        this.setInvoiceFrom_(result as InvoiceReadResult, file)
+        // Plan 890: the same words as every other upload that could not be kept; the review still opens.
+        if (!(result as InvoiceReadResult).fileId) {
+          this.userMsg_.onSetWarningMsg(this.translation_.translate('source_file_not_saved'))
+        }
+      } else this.clearInvoice_()
       if (result.rows.length === 0) this.errorKey_.set('import_nothing_found')
       else {
         if (file) await this.resolveFromMemory_()
@@ -366,10 +528,60 @@ export class ProductImportComponent {
     }
   }
 
+  private clearGap_(): void {
+    this.gap_.set(null)
+    this.isCreditOpen_.set(false)
+  }
+
+  /** Plan 857: rows saved above the same supplier's agreed price (not another supplier's, not held). None without money rights. */
+  private gapLines_(): CreditLine[] {
+    if (!this.allowed_()) return []
+    const lines: CreditLine[] = []
+    for (const item of this.view_()) {
+      const { status, match, oldPrice, unitHeld, savePrice, comparedName, row } = item
+      if (status !== 'update' || !match || unitHeld || oldPrice === null || savePrice === null) continue
+      // The average is nobody's agreed price.
+      if (comparedName === null) continue
+      if (!priceGap(oldPrice, savePrice)) continue
+      lines.push({
+        id: String(row.id),
+        kind: 'price',
+        name: match.nameHebrew,
+        unit: match.baseUnit,
+        agreedPrice: oldPrice,
+        chargedPrice: savePrice,
+        qty: null
+      })
+    }
+    return lines
+  }
+
+  private gapState_(lines: CreditLine[]): CreditGapState | null {
+    if (lines.length === 0) return null
+    const chosen = this.kitchenState_.suppliers_().find((s) => s._id === this.supplierId_())
+    const phones = [chosen?.phone, chosen?.phone2]
+    const phone = phones.find((p) => toWhatsAppPhone(p) !== null) ?? chosen?.phone ?? null
+    const number = this.invoiceNumber_().trim()
+    const date = this.invoiceDate_()
+    return {
+      lines,
+      supplierName: this.invoiceSupplierName_(),
+      phone: phone ?? null,
+      reference: { kind: 'invoice', ...(number && { number }), ...(date && { date }) }
+    }
+  }
+
   private clearInvoice_(): void {
     this.invoice_.set(null)
     this.invoiceDate_.set('')
     this.invoiceNumber_.set('')
+    this.isCreditNote_.set(false)
+  }
+
+  /** Plan 881: adds the printed supplier, or a name typed in the field (plan 890); the save stores its tax id (plan 626). */
+  protected async addPrintedSupplier(name?: string): Promise<void> {
+    const saved = await this.addSupplierFlow_.open(name || this.invoice_()?.header.supplierName)
+    if (saved) this.supplierId_.set(saved._id)
   }
 
   /** Keeps what the read said about the invoice and preselects the supplier it recognised. */
@@ -380,6 +592,7 @@ export class ProductImportComponent {
     this.invoice_.set(state)
     this.invoiceDate_.set(isIsoDate(read.header?.invoiceDate) ? read.header.invoiceDate! : '')
     this.invoiceNumber_.set((read.header?.invoiceNumber ?? '').slice(0, 40))
+    this.isCreditNote_.set(read.header?.isCreditNote === true)
   }
 
   /** Plan 627: rows the business already linked arrive linked, so the model is asked only about the rest. */
@@ -403,22 +616,30 @@ export class ProductImportComponent {
     }
   }
 
-  /** Saves every kept row in one request. */
-  protected async saveAll(): Promise<void> {
-    if (!this.canSave_()) return
+  /** Saves every kept row in one request; true when it went through (plan 891: the batch saves each invoice by it). */
+  async saveAll(): Promise<boolean> {
+    if (!this.canSave_()) return false
     const bigChanges = this.bigChangeMessage_()
-    if (bigChanges !== null && !(await this.confirmBigChanges_(bigChanges))) return
+    if (bigChanges !== null && !(await this.confirmBigChanges_(bigChanges))) return false
     this.isSaving_.set(true)
     try {
       const categoryKeys = await this.resolveCategories_()
-      const rows: ApplyRow[] = this.view_().map(({ row, status, match, targetSupplierId }) => ({
+      const vatIncluded = this.invoice_()?.header.vatIncluded
+      const vatSettings = this.business_.business_()?.settings
+      const vatRatePct = vatSettings?.vatRatePct ?? BUSINESS_SETTINGS_DEFAULTS.vatRatePct
+      const dealerType = vatSettings?.dealerType ?? BUSINESS_SETTINGS_DEFAULTS.dealerType
+      const rows: ApplyRow[] = this.view_().map(({ row, status, match, targetSupplierId, newUnit }) => ({
         name: match ? match.nameHebrew : row.name.trim(),
         baseUnit: row.baseUnit,
-        price: row.price,
+        // Plan 844: the net price in the row's unit; the server converts the unit and never nets VAT.
+        price: row.price === null ? null : priceToSave(row.price, vatIncluded, vatRatePct, dealerType),
         category: status === 'new' ? (categoryKeys.get(row.category) ?? null) : null,
         purchaseUnit: status === 'new' && row.purchaseUnit.trim() ? row.purchaseUnit.trim() : null,
         purchaseQty: status === 'new' ? row.purchaseQty : null,
-        ...(targetSupplierId ? { targetSupplierId } : {})
+        ...(targetSupplierId ? { targetSupplierId } : {}),
+        ...(newUnit
+          ? { asPurchaseUnit: { unitSymbol: newUnit.symbol, ...(row.unitAmount ? { amount: row.unitAmount } : {}) } }
+          : {})
       }))
       const supplierId = this.supplierId_() || null
       const state = this.invoice_()
@@ -428,7 +649,8 @@ export class ProductImportComponent {
             this.invoiceSupplierName_(),
             this.invoiceNumber_(),
             this.invoiceDate_(),
-            this.view_().map(({ row }) => row)
+            this.view_().map(({ row }) => row),
+            this.isCreditNote_()
           )
         : undefined
       // Plan 629: the cost of every affected recipe at the OLD prices (apply reloads the products).
@@ -436,14 +658,28 @@ export class ProductImportComponent {
       for (const { status, match, changePct } of this.view_()) {
         if (status === 'update' && match && changePct !== null && changePct > 0) risen.add(match._id)
       }
+      const gapState = this.gapState_(this.gapLines_())
+      this.clearGap_()
       const affected = risen.size ? recipesUsingProducts(this.kitchenState_.recipes_(), risen) : []
       const before = new Map(affected.map((recipe) => [recipe._id, this.recipeCost_.computeRecipeCost(recipe)]))
-      const result = await this.importService_.apply(supplierId, rows, invoice)
-      if (risen.size) this.impact_.set(this.impactRows_(affected, before))
+      const noSupplier = supplierId ? [] : this.namesPricedWithoutSupplier_()
+      const sourceFileId = invoice ? null : await this.keepPastedList_()
+      const result = sourceFileId
+        ? await this.importService_.apply(supplierId, rows, invoice, sourceFileId)
+        : await this.importService_.apply(supplierId, rows, invoice)
+      if (risen.size) {
+        // Plan 834: the menu dishes are read before the suggestions; a failed load only leaves them out.
+        if (this.allowed_() && this.menuDishes_.loadState_() === 'idle') await this.menuDishes_.load()
+        this.impact_.set(this.impactRows_(affected, before))
+      }
+      this.gap_.set(gapState)
+      const skippedNames = new Set(result.skippedRows.map((skipped) => skipped.name))
+      const saved = noSupplier.filter((name) => !skippedNames.has(name))
       const summary = {
         created: result.created,
         updated: result.updated,
-        skipped: result.skipped + this.deleted_()
+        skipped: result.skipped + this.deleted_(),
+        ...(saved.length ? { noSupplier: saved } : {})
       }
       this.summary_.set(summary)
       this.userMsg_.onSetSuccessMsg(this.summaryText_(summary))
@@ -456,6 +692,7 @@ export class ProductImportComponent {
         this.userMsg_.onSetErrorMsg(this.translation_.translate('invoice_trail_failed'))
       }
       this.applied.emit({ invoiceId: invoice ? (result.invoiceId ?? null) : null })
+      return true
     } catch (err) {
       this.logging_.error({
         event: 'productImport.apply_failed',
@@ -463,9 +700,44 @@ export class ProductImportComponent {
         context: { status: err instanceof HttpErrorResponse ? err.status : 0 }
       })
       this.userMsg_.onSetErrorMsg(this.translation_.translate('save_failed'))
+      return false
     } finally {
       this.isSaving_.set(false)
     }
+  }
+
+  /** Plan 881: the rows whose price this save writes with no supplier. */
+  private namesPricedWithoutSupplier_(): string[] {
+    return this.view_()
+      .filter(
+        (item) => item.savePrice !== null && !item.unitHeld && (item.status === 'new' || item.status === 'update')
+      )
+      .map((item) => item.match?.nameHebrew ?? item.row.name.trim())
+  }
+
+  /** Plan 885: a pasted list is kept as the source of the products it creates; a failure never blocks the save. */
+  private async keepPastedList_(): Promise<string | null> {
+    const text = this.text_().trim()
+    if (!text || !this.view_().some((item) => item.status === 'new')) return null
+    return this.sourceFiles_.upload(new File([text], 'price-list.txt', { type: 'text/plain' }), 'invoice-text')
+  }
+
+  /** «יחידה חדשה לרכישה: {unit}». */
+  protected newUnitText(unit: string): string {
+    return this.translation_.translate('import_new_purchase_unit').replace('{unit}', this.translation_.translate(unit))
+  }
+
+  /** «כמה {base unit} ביחידה». */
+  protected unitAmountText(baseUnit: string): string {
+    return this.translation_.translate('import_pending_amount').replace('{unit}', this.translation_.translate(baseUnit))
+  }
+
+  protected setUnitAmount(id: number, value: string | number | null): void {
+    this.updateRow(id, { unitAmount: positiveNumber(value) })
+  }
+
+  protected noSupplierText(names: string[]): string {
+    return this.translation_.translate('import_saved_no_supplier').replace('{names}', names.join(', '))
   }
 
   /**
@@ -481,7 +753,7 @@ export class ProductImportComponent {
         line
           .replace('{name}', item.match?.nameHebrew ?? item.row.name.trim())
           .replace('{from}', formatMoney(item.oldPrice ?? 0))
-          .replace('{to}', formatMoney(item.row.price ?? 0))
+          .replace('{to}', formatMoney(item.savePrice ?? 0))
           .replace('{pct}', changeText(item.changePct ?? 0))
       )
       .join('\n')
@@ -502,17 +774,33 @@ export class ProductImportComponent {
     before: Map<string, number>
   ): PriceImpactRow[] {
     const rows: PriceImpactRow[] = []
+    const menu = this.allowed_() && this.menuDishes_.loadState_() === 'ready' ? this.menuDishes_.allDishes_() : []
     for (const recipe of affected) {
       const was = before.get(recipe._id) ?? 0
       const now = this.recipeCost_.computeRecipeCost(recipe)
       if (roundMoney(now) === roundMoney(was)) continue
+      const suggestions =
+        recipe.recipeType === 'dish'
+          ? menu
+              .filter(
+                (d) =>
+                  !d.deletedAt &&
+                  d.active !== false &&
+                  dishComponentsOf(d).some((c) => c.kind === 'recipe' && c.id === recipe._id)
+              )
+              .flatMap((d) => {
+                const s = this.menuDishCost_.suggestedPrice(d)
+                return s ? [{ dishName: d.name, price: s.price, raiseBy: s.raiseBy }] : []
+              })
+          : []
       rows.push({
         id: recipe._id,
         name: recipe.nameHebrew,
         isDish: recipe.recipeType === 'dish',
         before: was,
         after: now,
-        changePct: priceChangePct(was, now)
+        changePct: priceChangePct(was, now),
+        ...(suggestions.length ? { suggestions } : {})
       })
     }
     return rows.sort((a, b) => b.after - b.before - (a.after - a.before))
@@ -525,6 +813,7 @@ export class ProductImportComponent {
     if (!removed) return
     this.rows_.update((rows) => rows.filter((row) => row.id !== id))
     this.deleted_.update((count) => count + 1)
+    this.edited_.set(true)
     this.userMsg_.onLineRemoved(
       this.translation_.translate('line_removed'),
       () => {
@@ -544,6 +833,7 @@ export class ProductImportComponent {
     if (this.isSaving_()) return
     // A new name is matched by name only; the AI link belonged to the old text.
     const next = 'name' in patch ? { ...patch, matchedId: null } : patch
+    this.edited_.set(true)
     this.rows_.update((rows) => rows.map((row) => (row.id === id ? { ...row, ...next } : row)))
     // The AI answer for the old text is ignored, so the row stops waiting for it.
     if ('name' in patch && this.pendingIds_().has(id)) {
@@ -557,6 +847,11 @@ export class ProductImportComponent {
       .translate('import_price_was_at')
       .replace('{price}', formatMoney(price))
       .replace('{name}', name)
+  }
+
+  /** «בחשבונית: {unit}» for a row the invoice priced in another unit than the product's. */
+  protected invoiceUnitText(unit: string): string {
+    return this.translation_.translate('import_invoice_unit_note').replace('{unit}', this.translation_.translate(unit))
   }
 
   protected choiceText(key: 'import_update_supplier_price' | 'import_add_as_new_supplier', name: string): string {
@@ -580,6 +875,13 @@ export class ProductImportComponent {
     return `${summary.created} ${t('import_created')}, ${summary.updated} ${t('import_updated')}, ${summary.skipped} ${t('import_skipped')}`
   }
 
+  protected readonly flagReason = importFlagReason
+
+  /** The status chip's tooltip key; a row that stays as it is or is still matching has none. */
+  protected statusHintKey(status: ImportRowStatus): string | null {
+    return status === 'new' || status === 'update' ? `import_flag_${status}_hint` : null
+  }
+
   protected statusKey(status: ImportRowStatus): string {
     return {
       new: 'import_status_new',
@@ -600,9 +902,11 @@ export class ProductImportComponent {
       purchaseQty: row.purchaseQty,
       category: row.category ?? '',
       needsReview: row.needsReview,
+      reviewReason: row.reviewReason,
       duplicate: row.duplicate,
       matchedId: null,
-      supplierChoice: null
+      supplierChoice: null,
+      unitAmount: null
     }
   }
 

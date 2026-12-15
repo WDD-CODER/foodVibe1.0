@@ -22,6 +22,19 @@ export type ScrollRailFrame = 'box' | 'none'
 const EDGE_EPSILON_PX = 2
 /** A mouse or pen press that moves more than this many px sideways is a drag, not a click (plan 743). */
 const DRAG_THRESHOLD_PX = 4
+/** Plan 898: an item showing less than this at an edge is a cut sliver, and is not painted at all. */
+const MIN_PEEK_PX = 24
+
+/**
+ * Plan 898: the rail's items — its children, or, when its one child is a wrapper (a group or a tablist that is
+ * not itself a button or a link), the wrapper's children. The stylesheet snaps the same elements.
+ */
+export function railItems(scroller: Element): Element[] {
+  const kids = Array.from(scroller.children)
+  const only = kids.length === 1 ? kids[0] : null
+  if (only && !only.matches('button, a')) return Array.from(only.children)
+  return kids
+}
 
 /**
  * Normalised scroll position: 0 at the inline start, growing toward the inline end, in both
@@ -70,6 +83,9 @@ export class ScrollRailComponent {
   /** Phone: the arrows are signs only (nothing to press or focus); the row is swiped. */
   protected readonly phone_ = signal(false)
   protected readonly dragging_ = signal(false)
+  /** Plan 898: how many px at each physical edge hold only a sliver of an item (0 = nothing to hide). */
+  protected readonly cutLeft_ = signal(0)
+  protected readonly cutRight_ = signal(0)
   private drag_: { id: number; startX: number; startScroll: number; active: boolean } | null = null
   private swallowClick_ = false
 
@@ -109,6 +125,12 @@ export class ScrollRailComponent {
         mo?.disconnect()
       })
       update()
+      // A late web font widens the items without resizing the scroller.
+      let destroyed = false
+      this.destroyRef.onDestroy(() => (destroyed = true))
+      void document.fonts?.ready.then(() => {
+        if (!destroyed) update()
+      })
       if (typeof matchMedia === 'function') {
         const mq = matchMedia(PHONE_QUERY)
         const onChange = (): void => this.phone_.set(mq.matches)
@@ -137,6 +159,23 @@ export class ScrollRailComponent {
     this.isRtl_.set(rtl)
     this.canPrev_.set(pos > EDGE_EPSILON_PX)
     this.canNext_.set(pos < max - EDGE_EPSILON_PX)
+    this.updateCuts(el)
+  }
+
+  /** Plan 898: measures the slivers, so the mask hides exactly them and never a part of a wider item. */
+  private updateCuts(el: HTMLElement): void {
+    const view = el.getBoundingClientRect()
+    let left = 0
+    let right = 0
+    for (const item of railItems(el)) {
+      const box = item.getBoundingClientRect()
+      const visible = Math.min(box.right, view.right) - Math.max(box.left, view.left)
+      if (visible <= 0 || visible >= MIN_PEEK_PX || visible >= box.width - EDGE_EPSILON_PX) continue
+      if (box.left < view.left) left = Math.max(left, Math.ceil(visible))
+      else if (box.right > view.right) right = Math.max(right, Math.ceil(visible))
+    }
+    this.cutLeft_.set(left)
+    this.cutRight_.set(right)
   }
 
   private reducedMotion(): boolean {
@@ -159,7 +198,19 @@ export class ScrollRailComponent {
    */
   centerChild(el: HTMLElement, opts?: { instant?: boolean }): void {
     const jump = opts?.instant === true || this.reducedMotion()
+    // Plan 898: on a phone or tablet items snap at their start; this one snaps centred, or the snap would undo this.
+    el.style.scrollSnapAlign = 'center'
     el.scrollIntoView({ behavior: jump ? 'auto' : 'smooth', inline: 'center', block: 'nearest' })
+  }
+
+  /** Plan 898: an item reached with the keyboard is scrolled fully into view. A click or a tap never moves the row. */
+  protected onFocusIn(event: FocusEvent): void {
+    const target = event.target as HTMLElement
+    if (!target.matches(':focus-visible')) return
+    const view = this.scroller().nativeElement.getBoundingClientRect()
+    const box = target.getBoundingClientRect()
+    if (box.left >= view.left && box.right <= view.right) return
+    target.scrollIntoView({ inline: 'nearest', block: 'nearest' })
   }
 
   /** P1: on desktop a vertical wheel over an overflowing rail scrolls it sideways (unless Shift). */

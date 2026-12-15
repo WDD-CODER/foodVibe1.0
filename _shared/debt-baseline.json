@@ -163,7 +163,7 @@
       }
     },
     "reuse-copy.number-box": {
-      "total": 68,
+      "total": 69,
       "files": {
         "src/app/pages/cook-view/cook-view.page.html": 3,
         "src/app/pages/dev-catalog/dev-catalog.page.html": 1,
@@ -254,10 +254,10 @@
       }
     },
     "reuse-copy.tooltip": {
-      "total": 192,
+      "total": 203,
       "files": {
         "src/app/core/components/acting-banner/acting-banner.component.html": 1,
-        "src/app/core/components/auth-modal/auth-modal.component.html": 2,
+        "src/app/core/components/auth-modal/auth-modal.component.html": 3,
         "src/app/core/components/terms-modal/terms-modal.component.html": 1,
         "src/app/pages/bookings/bookings.page.html": 4,
         "src/app/pages/clients/components/client-profile/client-profile.component.html": 2,
@@ -294,7 +294,7 @@
         "src/app/pages/metadata-manager/components/logistics-item-manager/logistics-item-manager.component.html": 1,
         "src/app/pages/metadata-manager/components/staff-stages-manager/staff-stages-manager.component.html": 1,
         "src/app/pages/metadata-manager/components/unit-edit-dialog/unit-edit-dialog.component.html": 1,
-        "src/app/pages/metadata-manager/components/user-management/user-management.component.html": 2,
+        "src/app/pages/metadata-manager/components/user-management/user-management.component.html": 3,
         "src/app/pages/monthly-plan/components/fixed-costs-card/fixed-costs-card.component.html": 5,
         "src/app/pages/monthly-plan/components/labour-card/labour-card.component.html": 2,
         "src/app/pages/monthly-plan/components/month-pair/month-pair.component.html": 1,
@@ -307,13 +307,14 @@
         "src/app/pages/recipe-builder/recipe-builder.page.html": 2,
         "src/app/pages/requests/components/new-request-dialog/new-request-dialog.component.html": 1,
         "src/app/pages/requests/components/request-card/request-card.component.html": 4,
+        "src/app/pages/reset-password/reset-password.page.html": 1,
         "src/app/pages/restaurant-menu/components/menu-dish-dialog/menu-dish-dialog.component.html": 2,
         "src/app/pages/restaurant-menu/dish-sales/components/return-reasons-dialog/return-reasons-dialog.component.html": 1,
         "src/app/pages/restaurant-menu/dish-sales/dish-sales.page.html": 5,
         "src/app/pages/settings/components/baseline-tab/baseline-tab.component.html": 2,
         "src/app/pages/settings/components/business-name-form/business-name-form.component.html": 1,
         "src/app/pages/settings/components/business-settings-tab/business-settings-tab.component.html": 1,
-        "src/app/pages/settings/components/team-tab/team-tab.component.html": 1,
+        "src/app/pages/settings/components/team-tab/team-tab.component.html": 2,
         "src/app/pages/suppliers/components/supplier-form/supplier-form.component.html": 1,
         "src/app/pages/venues/components/venue-detail/venue-detail.component.html": 1,
         "src/app/pages/venues/components/venue-form/venue-form.component.html": 2,

@@ -20,6 +20,7 @@ import { TranslationService } from './translation.service'
 import type { ImportRow, InvoiceReadResult } from './product-import.service'
 import type { ProductNameMatchRequest, ProductNameMatchResponse } from '@schemas/ai-product-match.schema'
 import type { StockExtractResponse } from '@schemas/ai-stock-extract.schema'
+import type { MenuImportResponse } from '@schemas/ai-menu-import.schema'
 import {
   VOICE_AUDIO_MAX_BASE64,
   type VoiceTranscribeRequest,
@@ -32,6 +33,7 @@ import type {
 } from '@schemas/logistics/extract.schema'
 import { INVOICE_FILE_MAX_BASE64, INVOICE_FILE_MIME_TYPES } from '@schemas/ai-invoice-read.schema'
 
+export type MenuImportMime = 'image/jpeg' | 'image/png' | 'image/webp'
 export type VoicePurpose = VoiceTranscribeRequest['purpose']
 export type LogisticsConfirmLine = LogisticsConfirmRequest['saved'][number]
 
@@ -255,6 +257,24 @@ export class GeminiService {
         this.http_.post<StockExtractResponse>(`${this.authBase_}${API.ai('stock/extract')}`, {
           text,
           ...(fileId && { fileId }),
+          ...this.modelParam_()
+        })
+      )
+    )
+    incrementGeminiUsage()
+    return data
+  }
+
+  /**
+   * Plan 841: a menu photo or pasted menu text → the dishes printed on it (nothing is saved). Throws on an HTTP error.
+   */
+  async readMenuDishes(
+    source: { imageBase64: string; mimeType: MenuImportMime } | { text: string }
+  ): Promise<MenuImportResponse> {
+    const data = await withRetry(() =>
+      firstValueFrom(
+        this.http_.post<MenuImportResponse>(`${this.authBase_}${API.ai('menu-import/dishes')}`, {
+          ...source,
           ...this.modelParam_()
         })
       )

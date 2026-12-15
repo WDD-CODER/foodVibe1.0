@@ -25,7 +25,7 @@ export function isRtl(el: HTMLElement): boolean {
   return getComputedStyle(el).direction === 'rtl'
 }
 
-/** The slide-mode carousel only exists on a phone (≤767px); from tablet up the slides are plain grid cells. */
+/** The slide-mode carousel only exists on a phone (≤599px); from tablet up the slides are plain grid cells. */
 export const CAROUSEL_MEDIA_QUERY = PHONE_QUERY
 
 /**

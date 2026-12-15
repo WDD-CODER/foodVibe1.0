@@ -150,6 +150,12 @@ async function connectDb() {
     { publicToken: 1 },
     { unique: true, name: 'requests_token_unique', partialFilterExpression: { publicToken: { $type: 'string' } } }
   )
+  // Plan 829: one number per version of an event's quote, and a unique link token.
+  await db.collection('eventQuotes').createIndex({ businessId: 1, eventId: 1, version: 1 }, { unique: true, name: 'eventQuotes_version_unique' })
+  await db.collection('eventQuotes').createIndex(
+    { token: 1 },
+    { unique: true, name: 'eventQuotes_token_unique', partialFilterExpression: { token: { $type: 'string' } } }
+  )
   await db.collection('bookings').createIndex({ businessId: 1, startAt: 1 }, { name: 'bookings_business_start' })
   await db.collection('bookings').createIndex(
     { publicToken: 1 },
@@ -196,6 +202,24 @@ async function connectDb() {
   await db.collection('dishSalesAliases').createIndex({ businessId: 1, menuDishId: 1 }, { name: 'dish_sales_aliases_business_dish' })
   // Plan 727: one month plan per business and month.
   await db.collection('monthPlans').createIndex({ businessId: 1, month: 1 }, { unique: true, name: 'month_plans_business_month' })
+  // Plan 864: one daily sales document per business and date.
+  await db.collection('dishSalesDays').createIndex({ businessId: 1, date: 1 }, { unique: true, name: 'dish_sales_days_business_date' })
+  // Plan 848: one live prep sheet per event; the day list reads by eventDate.
+  await db.collection('prepSheets').createIndex({ businessId: 1, eventId: 1 }, { unique: true, name: 'prep_sheets_business_event' })
+  await db.collection('prepSheets').createIndex({ businessId: 1, eventDate: 1 }, { name: 'prep_sheets_business_date' })
+  // Plan 859: one daily prep sheet per business and day.
+  await db.collection('dailyPrepSheets').createIndex({ businessId: 1, sheetDate: 1 }, { unique: true, name: 'daily_prep_business_date' })
+  // Plan 845: the orders of one event and supplier (the supplier-orders dialog); not unique.
+  await db.collection('purchaseOrders').createIndex({ businessId: 1, supplierId: 1, eventIds: 1 }, { name: 'purchase_orders_business_supplier_event' })
+  // Plan 846: the receipts of one order, newest first; not unique.
+  await db.collection('goodsReceipts').createIndex({ businessId: 1, orderId: 1, receivedAt: -1 }, { name: 'goods_receipts_business_order' })
+  // Plan 861: the ledger of one product, newest first; one movement per source line.
+  await db.collection('stockMovements').createIndex({ businessId: 1, productId: 1, at: -1 }, { name: 'stock_movements_business_product_at' })
+  await db.collection('stockMovements').createIndex(
+    { businessId: 1, sourceType: 1, sourceId: 1, sourceLine: 1 },
+    { unique: true, name: 'stock_movements_source_unique', partialFilterExpression: { sourceId: { $exists: true } } })
+  // Plan 862: the waste of a period, newest first; not unique.
+  await db.collection('wasteEntries').createIndex({ businessId: 1, wastedAt: -1 }, { name: 'waste_business_wasted' })
   logger.debug({ event: 'mongo.index.ensured', index: 'modules' })
 
   // Plan 662 (C-REGISTRY-R): the Restaurant program. None of these collections is cloneable, so each names its own

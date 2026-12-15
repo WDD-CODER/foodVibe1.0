@@ -11,6 +11,8 @@ export interface PriceImpactRow {
   before: number
   after: number
   changePct: number | null
+  /** Plan 834: for a dish on the standing menu, the menu price that keeps the food-cost target. */
+  suggestions?: { dishName: string; price: number; raiseBy: number }[]
 }
 
 /** The rows shown before the closing "and N more" line. */

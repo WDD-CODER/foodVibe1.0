@@ -59,6 +59,53 @@ describe('menuDishes', () => {
   })
 })
 
+describe('menuDishes with several recipes and products (plan 883)', () => {
+  const part = over => ({ kind: 'recipe', id: 'r1', amount: 1, unit: 'portion', ...over })
+  const parts = [part(), part({ id: 'r2', amount: 150, unit: 'gram' }), part({ kind: 'product', id: 'p1', amount: 0.1, unit: 'kg' })]
+  const many = over => dishDoc({ costSource: 'components', components: parts, ...over })
+
+  it('two recipes and a product are valid', () => {
+    expect(passes(dish, many())).toBe(true)
+  })
+
+  it.each([
+    ['an empty list', many({ components: [] })],
+    ['31 rows', many({ components: Array.from({ length: 31 }, () => part()) })],
+    ['no list at all', dishDoc({ costSource: 'components' })],
+    ['an amount of 0', many({ components: [part({ amount: 0 })] })],
+    ['an unknown kind', many({ components: [part({ kind: 'supplier' })] })],
+    ['an empty unit', many({ components: [part({ unit: '' })] })],
+    ['an unknown key in a row', many({ components: [part({ surprise: 1 })] })],
+    ['components on a typed dish', dishDoc({ costSource: 'typed', typedCost: 3, components: parts })],
+    ['a recipeId next to components', many({ recipeId: 'r1' })],
+  ])('refuses %s', (_name, doc) => {
+    expect(passes(dish, doc)).toBe(false)
+  })
+
+  it('a frozen month row of a components dish is valid', () => {
+    const frozen = { at: 5, vatRatePct: 18, dealerType: 'murshe', dishes: [{ menuDishId: 'd1', name: 'פלטה', priceWithVat: 88, costPerPortion: 20, costSource: 'components', partial: false }] }
+    expect(passes(month, monthDoc({ closedAt: 5, closedBy: 'u1', frozen }))).toBe(true)
+  })
+
+  it('dishComponentsOf reads an old recipe or product dish as one row, and a typed or units dish as none', () => {
+    expect(S.dishComponentsOf({ costSource: 'recipe', recipeId: 'r1' })).toEqual([{ kind: 'recipe', id: 'r1', amount: 1, unit: '' }])
+    expect(S.dishComponentsOf({ costSource: 'product', productId: 'p1', productAmount: 0.2, productUnit: 'kg' }))
+      .toEqual([{ kind: 'product', id: 'p1', amount: 0.2, unit: 'kg' }])
+    expect(S.dishComponentsOf({ costSource: 'typed', typedCost: 3 })).toEqual([])
+    expect(S.dishComponentsOf({ costSource: 'units' })).toEqual([])
+    expect(S.dishComponentsOf(many())).toEqual(parts)
+  })
+
+  it('every demo product can be saved in its base unit and in each purchase unit', () => {
+    const { products } = require('../scripts/lib/demo-data').buildDemoData({ now: 1, ownerId: 'u1', businessId: 'b1' })
+    const refused = products.flatMap(p => [p.baseUnit, ...p.purchaseOptions.map(o => o.unitSymbol)]
+      .filter(unit => !passes(dish, many({ components: [part({ kind: 'product', id: p._id, unit })] })))
+      .map(unit => `${p._id} ${unit}`))
+    expect(products.length).toBeGreaterThan(0)
+    expect(refused).toEqual([])
+  })
+})
+
 describe('dishSalesMonths', () => {
   it('a full valid month passes and an unknown key is refused', () => {
     const doc = monthDoc({

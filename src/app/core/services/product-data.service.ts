@@ -63,6 +63,7 @@ export class ProductDataService extends BaseEntityDataService<Product> {
       baseUnit: legacy.baseUnit ?? 'gram',
       sources,
       purchaseOptions: (legacy.purchaseOptions ?? []) as Product['purchaseOptions'],
+      pendingUnits: legacy.pendingUnits,
       categories,
       yieldFactor: legacy.yieldFactor ?? 1,
       allergens: (legacy.allergens ?? []) as string[],
@@ -75,6 +76,7 @@ export class ProductDataService extends BaseEntityDataService<Product> {
       seeded: legacy.seeded,
       allergenSource: legacy.allergenSource,
       nutritionPer100g: legacy.nutritionPer100g,
+      sourceFileId: legacy.sourceFileId,
       _masterId: legacy._masterId,
       _userModified: legacy._userModified
     }

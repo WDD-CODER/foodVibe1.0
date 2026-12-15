@@ -23,9 +23,18 @@ function signParams(params, apiSecret) {
   return crypto.createHash('sha1').update(text + apiSecret).digest('hex')
 }
 
-/** `video` for audio, `image` for pictures and PDF. */
+/** Plan 885: tables and text are not pictures: stored as `raw`, and their public id keeps the extension. */
+const RAW_EXTENSIONS = {
+  'text/csv': 'csv',
+  'text/plain': 'txt',
+  'text/tab-separated-values': 'tsv',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': 'xlsx',
+}
+
+/** `video` for audio, `raw` for tables and text, `image` for pictures and PDF. */
 function resourceTypeOf(mimeType) {
   if (typeof mimeType === 'string' && mimeType.startsWith('audio/')) return 'video'
+  if (Object.hasOwn(RAW_EXTENSIONS, mimeType)) return 'raw'
   return 'image'
 }
 
@@ -50,7 +59,8 @@ function downloadUrl(config, { publicId, resourceType, format, expiresAt, timest
   const signed = { expires_at: expiresAt, format, public_id: publicId, timestamp, type }
   const signature = signParams(signed, config.apiSecret)
   const query = { api_key: config.apiKey, ...signed, signature }
-  const qs = Object.keys(query).map(k => `${k}=${encodeURIComponent(String(query[k]))}`).join('&')
+  // A raw file has no format: an empty value is neither signed nor sent.
+  const qs = Object.keys(query).filter(k => query[k] !== '').map(k => `${k}=${encodeURIComponent(String(query[k]))}`).join('&')
   return `${API}/${config.cloudName}/${resourceType}/download?${qs}`
 }
 
@@ -63,4 +73,4 @@ function destroyRequest(config, { publicId, resourceType, timestamp }) {
   }
 }
 
-module.exports = { signParams, resourceTypeOf, uploadRequest, downloadUrl, destroyRequest }
+module.exports = { RAW_EXTENSIONS, signParams, resourceTypeOf, uploadRequest, downloadUrl, destroyRequest }

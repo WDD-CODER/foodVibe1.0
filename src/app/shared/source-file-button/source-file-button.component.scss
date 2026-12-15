@@ -1,0 +1,10 @@
+@layer components {
+  :host {
+    display: inline-flex;
+    white-space: nowrap;
+  }
+
+  :host:empty {
+    display: none;
+  }
+}

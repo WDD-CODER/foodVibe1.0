@@ -78,6 +78,8 @@ export class TooltipDirective {
   private placeFrame_ = 0
   /** Set by a composing directive: the element the box is placed against instead of the host (see `anchorTo`). */
   private anchor_: HTMLElement | null = null
+  /** Where the control stood when keyboard focus opened the box; null once that focus has settled. */
+  private focusedAt_: DOMRect | null = null
   private readonly id_ = `app-tooltip-${++nextTooltipId_}`
 
   private readonly closeSelf_ = (): void => this.close()
@@ -109,6 +111,15 @@ export class TooltipDirective {
     const target = event.target as Node | null
     const box = this.box_?.location.nativeElement as HTMLElement | undefined
     if (target && box && box.contains(target)) return
+    // Tab to a control off screen: the browser scrolls it into view after the focus. Follow it, do not close.
+    const from = this.focusedAt_
+    if (from) {
+      const now = this.host_.nativeElement.getBoundingClientRect()
+      if (now.top !== from.top || now.left !== from.left) {
+        this.place_()
+        return
+      }
+    }
     this.close()
   }
   private readonly onResize_ = (): void => this.place_()
@@ -181,7 +192,16 @@ export class TooltipDirective {
     } catch {
       focusVisible = false
     }
-    if (focusVisible) this.open_(false)
+    if (!focusVisible) return
+    this.open_(false)
+    // Held for two frames only: long enough for the focus's own scroll event.
+    const at = this.host_.nativeElement.getBoundingClientRect()
+    this.focusedAt_ = at
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        if (this.focusedAt_ === at) this.focusedAt_ = null
+      })
+    )
   }
 
   onFocusOut(): void {
@@ -221,6 +241,7 @@ export class TooltipDirective {
     this.clearHoverTimer_()
     if (this.placeFrame_) cancelAnimationFrame(this.placeFrame_)
     this.placeFrame_ = 0
+    this.focusedAt_ = null
     const box = this.box_
     if (!box) return
     this.box_ = null

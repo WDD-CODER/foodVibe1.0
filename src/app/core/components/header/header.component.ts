@@ -24,11 +24,16 @@ import { BusinessService } from '@services/business.service'
 import { AuthModalService, AuthMode } from '@services/auth-modal.service'
 import { FrontDeskBadgeService } from '@services/front-desk-badge.service'
 import { InboxBadgeService } from '@services/inbox-badge.service'
+import { OpenBalanceBadgeService } from '@services/open-balance-badge.service'
+import { formatMoney } from '../../engine/rounding'
 import { TranslationService } from '@services/translation.service'
 import { AccessService } from '@services/access.service'
 import { UserMsgService } from '@services/user-msg.service'
+import { ConfirmModalService } from '@services/confirm-modal.service'
 import { CustomSelectComponent } from '../../../shared/custom-select/custom-select.component'
 import { NotificationBellComponent } from '../notification-bell/notification-bell.component'
+import { SupportModalComponent } from '../support-modal/support-modal.component'
+import { TooltipDirective } from '../../../shared/tooltip/tooltip.directive'
 import { authGuard } from '../../guards/auth.guard'
 
 /** The top-level pages every signed-in or guest user can open (desktop pills and drawer). */
@@ -59,6 +64,8 @@ const PLATFORM_LINK = { path: '/platform', key: 'platform_dashboard', icon: 'act
     FormsModule,
     CustomSelectComponent,
     NotificationBellComponent,
+    SupportModalComponent,
+    TooltipDirective,
     ScrollRailComponent
   ],
   templateUrl: './header.component.html',
@@ -75,11 +82,14 @@ export class HeaderComponent {
   private readonly translation = inject(TranslationService)
   private readonly access = inject(AccessService)
   private readonly userMsg = inject(UserMsgService)
+  private readonly confirmModal = inject(ConfirmModalService)
   private readonly navRail = viewChild(ScrollRailComponent)
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef)
 
   isMobileMenuOpen = signal(false)
   isMobileAvatarOpen = signal(false)
+  /** Plan 840: the "report a problem" dialog. */
+  protected readonly isSupportOpen_ = signal(false)
 
   protected readonly isLoggedIn = this.userService.isLoggedIn
   protected readonly user_ = this.userService.user_
@@ -94,6 +104,12 @@ export class HeaderComponent {
   )
   protected readonly waitingLabel_ = computed(() =>
     this.translation.translate('rq_waiting_count_label').replace('{count}', String(this.waitingCount_()))
+  )
+  /** Plan 880: events that still owe money; zero (and so hidden) without the events module or the money permission. */
+  private readonly openBalanceBadge = inject(OpenBalanceBadgeService)
+  protected readonly openBalanceCount_ = this.openBalanceBadge.count_
+  protected readonly openBalanceTip_ = computed(
+    () => `${this.translation.translate('balances_open')}: ${formatMoney(this.openBalanceBadge.total_())}`
   )
   /** Plan 620: the events and clients entries follow the business's modules. */
   protected readonly showEvents_ = computed(() => this.modules.has('events'))
@@ -194,6 +210,12 @@ export class HeaderComponent {
     this.isMobileMenuOpen.set(false)
   }
 
+  /** Plan 840: opens the report dialog (and closes the phone profile menu). */
+  protected openSupport(): void {
+    this.isMobileAvatarOpen.set(false)
+    this.isSupportOpen_.set(true)
+  }
+
   toggleMobileAvatar(): void {
     this.isMobileAvatarOpen.update((v) => !v)
   }
@@ -207,12 +229,30 @@ export class HeaderComponent {
   protected async logout(): Promise<void> {
     this.isMobileAvatarOpen.set(false)
     this.closeMobileMenu()
-    if (this._isCurrentRouteProtected() && this.router.url !== '/dashboard') {
-      // Navigating lets unsaved-changes guards ask (false = stay signed in); a same-URL navigation resolves false without running any guard, so it is skipped.
-      const navigated = await this.router.navigate(['/dashboard'])
-      if (navigated === false) return
-    }
+    if (!(await this._leaveProtectedPage())) return
     this.userService.logout().subscribe()
+  }
+
+  /** Plan 792: asks first, then ends every session of this person (this device at once, the others within 15 minutes). */
+  protected async signOutEverywhere(): Promise<void> {
+    this.isMobileAvatarOpen.set(false)
+    this.closeMobileMenu()
+    const ok = await this.confirmModal.open('sign_out_everywhere_confirm', { saveLabel: 'sign_out_everywhere' })
+    if (!ok) return
+    if (!(await this._leaveProtectedPage())) return
+    this.userService.signOutEverywhere().subscribe({
+      next: () => this.userMsg.onSetSuccessMsg(this.translation.translate('sign_out_everywhere_done')),
+      error: () => this.userMsg.onSetErrorMsg(this.translation.translate('server_error'))
+    })
+  }
+
+  /** Navigating lets unsaved-changes guards ask (false = stay); a same-URL navigation resolves false without running any guard, so it is skipped. */
+  private async _leaveProtectedPage(): Promise<boolean> {
+    if (this._isCurrentRouteProtected() && this.router.url !== '/dashboard') {
+      const navigated = await this.router.navigate(['/dashboard'])
+      if (navigated === false) return false
+    }
+    return true
   }
 
   private _isCurrentRouteProtected(): boolean {

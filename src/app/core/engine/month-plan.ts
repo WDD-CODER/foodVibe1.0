@@ -2,7 +2,7 @@
  * Monthly counterpart of C-PRICING (`event-pricing.ts`): the only place a month's profit, prime cost, break-even and
  * recommended dish price are computed. Pure, no Angular. A `null` input is "not entered" (N-M2), never a silent 0.
  */
-import type { MonthPlan } from '@schemas/entities'
+import type { DealerType, MonthPlan } from '@schemas/entities'
 import { MONTH_TARGET_BANDS, type MonthTargetKey } from '@schemas/month/month-rules'
 import { roundMoney } from './rounding'
 
@@ -19,7 +19,7 @@ export interface MonthInput {
   fixed: Pair & { entered: number; lines: number; parts?: Pair[] }
   targets: MonthTargets
   vatRatePct: number
-  dealerType: 'murshe' | 'patur'
+  dealerType: DealerType
 }
 export type MissingKey = 'revenue' | 'foodCost' | 'labour' | 'fixed'
 /** A money figure of a column. */
@@ -221,15 +221,15 @@ export function bandOf(key: MonthTargetKey, pct: number | null): Band | null {
   return pct > to ? 'above' : 'in'
 }
 
-/** Menu price that keeps the food target: net, and with VAT for a `murshe` dealer (`patur` charges none). */
+/** Menu price that keeps the food target: net, and with VAT unless the dealer is `patur` (who charges none). */
 export function dishPrice(
   plateCost: number | null,
   foodTargetPct: number,
   vatRatePct: number,
-  dealerType: 'murshe' | 'patur'
+  dealerType: DealerType
 ): { net: number; gross: number } | null {
   if (plateCost === null || !(foodTargetPct > 0)) return null
   const net = plateCost / (foodTargetPct / 100)
-  const gross = dealerType === 'murshe' ? net * (1 + vatRatePct / 100) : net
+  const gross = dealerType !== 'patur' ? net * (1 + vatRatePct / 100) : net
   return { net: roundMoney(net), gross: roundMoney(gross) }
 }

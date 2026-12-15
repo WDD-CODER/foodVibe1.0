@@ -7,7 +7,7 @@ describe('DishPriceCalcComponent (plan 728)', () => {
   const byId = (id: string) =>
     (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>(`[data-testid="${id}"]`)
 
-  async function setup(dealerType: 'murshe' | 'patur'): Promise<void> {
+  async function setup(dealerType: 'murshe' | 'patur' | 'company'): Promise<void> {
     TestBed.configureTestingModule({
       imports: [DishPriceCalcComponent],
       providers: [
@@ -41,6 +41,11 @@ describe('DishPriceCalcComponent (plan 728)', () => {
     expect(byId('dpc-net')!.textContent).toContain('16.67 ₪ לפני מע״מ')
     expect(byId('dpc-gross')!.textContent).toContain('19.67 ₪ כולל מע״מ')
     expect(byId('dpc-rule')!.textContent).toContain('30')
+  })
+
+  it('company: shows the with-VAT line like murshe (plan 879)', async () => {
+    await setup('company')
+    expect(byId('dpc-gross')!.textContent).toContain('19.67 ₪ כולל מע״מ')
   })
 
   it('patur: shows net only', async () => {

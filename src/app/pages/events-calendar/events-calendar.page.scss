@@ -1,0 +1,227 @@
+@use '../../core/styles/breakpoints' as *;
+
+:host {
+  display: block;
+}
+
+.cal {
+  padding: 0.75rem;
+}
+
+.cal-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-block-end: 0.75rem;
+}
+
+.cal-title {
+  margin: 0;
+  font-size: var(--fs-md);
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.cal-views {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.cal-view[aria-pressed='true'] {
+  font-weight: 700;
+  outline: 2px solid currentColor;
+}
+
+.cal-month {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+}
+
+.cal-weekday {
+  text-align: center;
+  font-size: var(--fs-sm);
+  opacity: 0.7;
+  padding-block: 0.25rem;
+}
+
+.cal-cell {
+  min-block-size: 5.5rem;
+  min-inline-size: 0;
+  padding: 0.25rem;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  overflow: hidden;
+}
+
+.cal-cell--other {
+  opacity: 0.45;
+}
+
+.cal-cell--today {
+  border-color: currentColor;
+  border-width: 2px;
+}
+
+.cal-cell--clash {
+  background: color-mix(in srgb, var(--color-warning) 12%, transparent);
+}
+
+.cal-daynum {
+  align-self: flex-start;
+  background: none;
+  border: 0;
+  padding: 0 0.25rem;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  color: inherit;
+}
+
+.cal-pills {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-inline-size: 0;
+}
+
+/* Plan 880: every event is a named chip that reads as a button. Element plus class, so it beats the global tap chip. */
+a.cal-pill {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-inline-size: 0;
+  padding-inline: var(--space-1);
+  font-size: var(--fs-xs);
+  text-decoration: none;
+  background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+  border-color: color-mix(in srgb, var(--color-primary) 40%, transparent);
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+a.cal-pill:hover {
+  background: color-mix(in srgb, var(--color-primary) 24%, transparent);
+}
+
+.cal-pill-time {
+  flex: none;
+}
+
+.cal-pill--done {
+  opacity: 0.6;
+}
+
+.cal-more {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-size: var(--fs-xs);
+  text-align: start;
+  cursor: pointer;
+  color: inherit;
+  text-decoration: underline;
+}
+
+.cal-clash {
+  align-self: flex-start;
+}
+
+.cal-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.cal-day {
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  padding: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-inline-size: 0;
+}
+
+.cal-day-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.cal-day-title {
+  margin: 0;
+  font-weight: 600;
+  font-size: var(--fs-base);
+}
+
+.cal-event {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.4rem;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-primary) 40%, transparent);
+  color: inherit;
+  text-decoration: none;
+  min-inline-size: 0;
+}
+
+.cal-event-time {
+  font-weight: 700;
+}
+
+.cal-event-name {
+  overflow-wrap: anywhere;
+}
+
+.cal-event-serve,
+.cal-event-guests {
+  font-size: var(--fs-sm);
+  opacity: 0.75;
+}
+
+.cal-undated {
+  margin-block: 0.75rem 0;
+  font-size: var(--fs-base);
+}
+
+@media (max-width: $break-tablet-max) {
+  .cal-week {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: $break-phone-max) {
+  .cal {
+    padding: var(--space-1);
+  }
+
+  .cal-cell {
+    min-block-size: 6.5rem;
+    padding: 1px;
+  }
+
+  /* A phone column is narrow: the time sits above the name, and the chip is a full 44px tap target. */
+  a.cal-pill {
+    flex-direction: column;
+    justify-content: center;
+    align-items: stretch;
+    gap: 0;
+    min-block-size: 2.75rem;
+    padding-inline: 2px;
+    font-size: var(--fs-sm);
+  }
+
+  .cal-clash-text {
+    display: none;
+  }
+}

@@ -1,7 +1,20 @@
 'use strict'
 /** Plan 432 - the pure cleaning rules for an AI-read supplier price list. No database, no AI call. */
 
-const { normalizePriceListRows, normalizeProductName, toBaseUnit, MAX_IMPORT_ROWS } = require('../utils/price-list-import')
+// Runs under the server's vitest, and under `node --test` (plan 890's check), which hands this file to vitest.
+if (!globalThis.describe) {
+  require('node:test').test('vitest run of this file', () => {
+    const path = require('node:path')
+    const root = path.join(__dirname, '..')
+    const run = require('node:child_process').spawnSync(process.execPath, [path.join(root, 'node_modules', 'vitest', 'vitest.mjs'), 'run', `test/${path.basename(__filename)}`], { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
+    require('node:assert/strict').equal(run.status, 0, `${run.stdout}\n${run.stderr}`.slice(-4000))
+  })
+  // The suites below belong to that vitest run; here they register nothing.
+  const skip = () => {}
+  Object.assign(globalThis, { describe: skip, beforeAll: skip, beforeEach: skip, afterAll: skip, afterEach: skip })
+}
+
+const { normalizePriceListRows, normalizeReceiptRows, normalizeProductName, toBaseUnit, MAX_IMPORT_ROWS } = require('../utils/price-list-import')
 
 const row = overrides => ({ name: 'עגבנייה', unit: 'kg', price: 5, pricePer: 'unit', ...overrides })
 const clean = rows => normalizePriceListRows({ rows })
@@ -57,6 +70,32 @@ describe('normalizePriceListRows', () => {
 
   it('a price per purchase unit without a quantity has no price and needs review', () => {
     expect(clean([row({ pricePer: 'purchaseUnit', price: 50 })]).rows[0]).toMatchObject({ price: null, needsReview: true })
+  })
+
+  describe('the reason of a flagged row (plan 890)', () => {
+    const reasonOf = overrides => clean([row(overrides)]).rows[0].reviewReason
+    const receipt = line => normalizeReceiptRows({ rows: [{ name: 'עגבנייה', unit: 'kg', ...line }] }).rows[0].reviewReason
+
+    it('names the cause of a pasted row', () => {
+      expect(reasonOf({ unit: 'ארגזון' })).toBe('unit_unknown')
+      expect(reasonOf({ needsReview: true })).toBe('ai_unsure')
+      expect(reasonOf({ pricePer: 'purchaseUnit', price: 50 })).toBe('purchase_qty_missing')
+    })
+
+    it('keeps the first cause when several fire', () => {
+      expect(reasonOf({ unit: 'ארגזון', needsReview: true })).toBe('unit_unknown')
+    })
+
+    it('names the cause of a receipt line', () => {
+      expect(receipt({ quantity: 3, unitPrice: 5, lineTotal: 20 })).toBe('price_mismatch')
+      expect(receipt({ lineTotal: 12 })).toBe('total_without_qty')
+      expect(receipt({})).toBe('no_price')
+    })
+
+    it('a row that needs no review has no reviewReason', () => {
+      expect(clean([row()]).rows[0]).not.toHaveProperty('reviewReason')
+      expect(receipt({ quantity: 2, unitPrice: 5, lineTotal: 10 })).toBeUndefined()
+    })
   })
 
   it('a purchase unit without a quantity is dropped', () => {

@@ -56,6 +56,11 @@ describe('POST /team', () => {
     for (const c of ['products', 'recipes']) expect(await testDb().collection(c).countDocuments({})).toBe(0)
   })
 
+  it('marks the new staff member to choose their own password (plan 886)', async () => {
+    await add('cook1')
+    expect(await testDb().collection('users').findOne({ name: 'cook1' })).toMatchObject({ mustChangePassword: true })
+  })
+
   it('the new staff member logs in with the owner businessId and the staff role', async () => {
     await add('cook1')
     const login = await request(app).post('/api/v1/auth/login').send({ name: 'cook1', password: 'pw' })
@@ -241,16 +246,17 @@ describe('plan 492 - a removed staff member frees the username', () => {
     expect(await users().findOne({ _id: id })).toMatchObject({ failedAttempts: 0, lockedUntil: null })
   })
 
-  it('a removed name locks after 5 wrong passwords: the right one then gets 401, not USER_REMOVED', async () => {
+  it('a removed name locks after 5 wrong passwords: the right one then gets 423 ACCOUNT_LOCKED, not USER_REMOVED', async () => {
     const id = (await addO('cook1')).body._id
     await del(id)
     // Own client IP (trust proxy is on) so the IP-keyed login limiter, spent by earlier tests, isn't what answers.
     const loginIp = (password = 'pw') => login('cook1', password).set('X-Forwarded-For', '10.0.0.92')
-    for (let i = 0; i < 5; i++) expect((await loginIp('nope')).status).toBe(401)
+    for (let i = 0; i < 4; i++) expect((await loginIp('nope')).status).toBe(401)
+    expect((await loginIp('nope')).status).toBe(423)
     expect(await users().findOne({ _id: id })).toMatchObject({ failedAttempts: 5, lockedUntil: expect.any(Number) })
     const locked = await loginIp()
-    expect(locked.status).toBe(401)
-    expect(locked.body.error).not.toBe('USER_REMOVED')
+    expect(locked.status).toBe(423)
+    expect(locked.body.error).toBe('ACCOUNT_LOCKED')
   })
 
   it('DELETE twice changes nothing; a legacy removed user (removedAt, no removedName) releases its name', async () => {

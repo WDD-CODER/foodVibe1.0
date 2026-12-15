@@ -17,13 +17,18 @@ describe('authInterceptor — concurrent 401 refresh gate', () => {
   let refreshCalls: number
   let logoutCalls: number
   let storedToken: string | null
+  let reasons: unknown[]
 
   beforeEach(() => {
     refreshCalls = 0
     logoutCalls = 0
     storedToken = 'old'
+    reasons = []
     refresh$ = new Subject<{ token: string }>()
     const userService = {
+      setSignOutReason: (e: unknown) => {
+        reasons.push(e)
+      },
       getToken: () => storedToken,
       storeToken: (t: string) => {
         storedToken = t
@@ -90,6 +95,35 @@ describe('authInterceptor — concurrent 401 refresh gate', () => {
     refresh$.error(new HttpErrorResponse({ status: 401 }))
     expect(errors).toEqual(jasmine.arrayWithExactContents([401, 401]))
     expect(logoutCalls).toBe(1)
+  })
+
+  it('plan 870: the refresh answer that ended the session is kept as the signed-out reason, once', () => {
+    http.get('/a').subscribe({ error: () => undefined })
+    backend.expectOne('/a').flush(null, unauthorized)
+    const ended = new HttpErrorResponse({ status: 401, error: { error: 'SESSION_ENDED' } })
+    refresh$.error(ended)
+    expect(reasons).toEqual([ended])
+  })
+
+  it('plan 870: a 401 from the refresh call itself keeps its answer as the reason', () => {
+    http.post('/api/v1/auth/refresh', {}).subscribe({ error: () => undefined })
+    backend
+      .expectOne((r) => r.url.includes('/auth/refresh'))
+      .flush({ error: 'USER_REMOVED' }, { status: 401, statusText: 'Unauthorized' })
+    expect(logoutCalls).toBe(1)
+    expect((reasons[0] as HttpErrorResponse).error).toEqual({ error: 'USER_REMOVED' })
+  })
+
+  it('plan 871: a 401 SESSION_ENDED from any request refreshes once, then the refresh answer signs out with the reason', () => {
+    http.get('/api/v1/auth/session').subscribe({ error: () => undefined })
+    backend
+      .expectOne('/api/v1/auth/session')
+      .flush({ error: 'SESSION_ENDED' }, { status: 401, statusText: 'Unauthorized' })
+    expect(refreshCalls).toBe(1)
+    const removed = new HttpErrorResponse({ status: 401, error: { error: 'USER_REMOVED' } })
+    refresh$.error(removed)
+    expect(logoutCalls).toBe(1)
+    expect(reasons).toEqual([removed])
   })
 
   it('does not sign out when the refresh gets no answer (status 0) or answers 503', () => {
@@ -167,7 +201,14 @@ describe('authInterceptor — 403 no_permission (plan 428)', () => {
         { provide: UserMsgService, useValue: { onSetErrorMsg: errorMsg } },
         {
           provide: TranslationService,
-          useValue: { translate: (key: string) => (key === 'ai_budget_exhausted' ? `T:${key} {{email}}` : `T:${key}`) }
+          useValue: {
+            translate: (key: string) =>
+              ['ai_budget_exhausted', 'ai_scan_allowance_exhausted', 'ai_busy_today', 'ai_busy_today_scan'].includes(
+                key
+              )
+                ? `T:${key} {{email}}`
+                : `T:${key}`
+          }
         }
       ]
     })
@@ -231,6 +272,47 @@ describe('authInterceptor — 403 no_permission (plan 428)', () => {
       .expectOne('/api/v1/ai/parse-text')
       .flush({ code: 'AI_BUDGET_EXHAUSTED' }, { status: 402, statusText: 'Payment Required' })
     expect(errorMsg).toHaveBeenCalledOnceWith('T:ai_budget_exhausted dan.weibren@gmail.com')
+  })
+
+  it('plan 803: each of the three refusals shows exactly one toast with its own text; another 429 shows none', () => {
+    const answers: [string, number, object, string][] = [
+      [
+        '/api/v1/ai/generate',
+        402,
+        { code: 'AI_BUDGET_EXHAUSTED', contactEmail: 'o@x.test' },
+        'T:ai_budget_exhausted o@x.test'
+      ],
+      [
+        '/api/v1/ai/invoices/read',
+        402,
+        { code: 'AI_SCAN_ALLOWANCE_EXHAUSTED', contactEmail: 'o@x.test' },
+        'T:ai_scan_allowance_exhausted o@x.test'
+      ],
+      [
+        '/api/v1/ai/generate',
+        429,
+        { code: 'daily_limit_reached', scan: false, contactEmail: 'o@x.test' },
+        'T:ai_busy_today o@x.test'
+      ],
+      [
+        '/api/v1/ai/invoices/read',
+        429,
+        { code: 'daily_limit_reached', scan: true, contactEmail: 'o@x.test' },
+        'T:ai_busy_today_scan o@x.test'
+      ]
+    ]
+    for (const [url, status, body, text] of answers) {
+      errorMsg.calls.reset()
+      http.post(url, {}).subscribe({ error: () => undefined })
+      backend.expectOne(url).flush(body, { status, statusText: 'x' })
+      expect(errorMsg).toHaveBeenCalledOnceWith(text)
+    }
+    expect(info).toHaveBeenCalledWith(jasmine.objectContaining({ event: 'ai.scan_allowance_exhausted' }))
+    expect(info).toHaveBeenCalledWith(jasmine.objectContaining({ event: 'ai.busy_today' }))
+    errorMsg.calls.reset()
+    http.post('/api/v1/ai/generate', {}).subscribe({ error: () => undefined })
+    backend.expectOne('/api/v1/ai/generate').flush({ code: 'model_exhausted' }, { status: 429, statusText: 'x' })
+    expect(errorMsg).not.toHaveBeenCalled()
   })
 
   it('plan 736: another 402 shows no budget toast and logs the http error', () => {

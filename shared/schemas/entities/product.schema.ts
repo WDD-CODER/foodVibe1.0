@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { baseDocShape, nameField } from '../base.schema'
+import { parLevelSchema } from './common.schema'
 
 export const productSchema = z.strictObject({
   ...baseDocShape,
@@ -10,19 +11,38 @@ export const productSchema = z.strictObject({
     supplierId: z.string(),
     price: z.number(),
     addedBy: z.string().optional(),
-    addedAt: z.number().optional()
+    addedAt: z.number().optional(),
+    /** @deprecated plan 881: a pack is a purchase unit now; pack* are read only until migration 0013 has run. */
+    packSize: z.number().positive().optional(),
+    packUnit: z.string().max(40).optional(),
+    packPrice: z.number().positive().optional(),
+    sku: z.string().max(40).optional(),
+    supplierProductName: z.string().max(80).optional()
   })),
   purchaseOptions: z.array(z.strictObject({
     unitSymbol: z.string(),
     conversionRate: z.number(),
     priceOverride: z.number().optional(),
-    uom: z.string().optional()
+    uom: z.string().optional(),
+    /** Plan 881: the suppliers that sell this unit; absent or empty = any supplier. */
+    supplierIds: z.array(z.string()).max(50).optional(),
+    barcode: z.string().regex(/^\d{6,14}$/).optional()
   })),
+  /** Plan 881: units seen on an invoice whose amount is not known yet. Never feeds a cost. */
+  pendingUnits: z.array(z.strictObject({
+    unitSymbol: z.string().min(1).max(40),
+    supplierId: z.string().optional(),
+    price: z.number().positive().optional(),
+    at: z.number(),
+    invoiceId: z.string().optional()
+  })).max(50).optional(),
   categories: z.array(z.string()),
   yieldFactor: z.number(),
   allergens: z.array(z.string()),
   minStockLevel: z.number(),
   expiryDaysDefault: z.number(),
+  /** Plan 858: daily target in the base unit. */
+  par: parLevelSchema.optional(),
   seeded: z.boolean().optional(),
   allergenSource: z.enum(['off', 'llm']).optional(),
   nutritionPer100g: z.strictObject({
@@ -41,6 +61,8 @@ export const productSchema = z.strictObject({
   legacyProductId: z.number().optional(),
   /** search helper written by seed/import */
   nameHebrewNormalized: z.string().optional(),
+  /** Plan 885: the stored file this was made from. */
+  sourceFileId: z.string().max(64).optional(),
   _masterId: z.string().optional(),
   _userModified: z.boolean().optional()
 })

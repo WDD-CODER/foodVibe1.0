@@ -17,6 +17,7 @@ import {
 } from '@angular/core'
 import { revealBelow } from '@utils/viewport-placement.util'
 import { DateFieldComponent } from 'src/app/shared/date-field/date-field.component'
+import { TimeFieldComponent } from 'src/app/shared/time-field/time-field.component'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 import { CommonModule, DOCUMENT, Location } from '@angular/common'
 import { HttpErrorResponse } from '@angular/common/http'
@@ -49,10 +50,12 @@ import {
   ServingType,
   DEFAULT_DISH_FIELDS,
   ALL_DISH_FIELDS,
-  type DishFieldKey
+  type DishFieldKey,
+  type EventTimelineStep
 } from '@models/menu-event.model'
 import { Recipe } from '@models/recipe.model'
 import { LoaderComponent } from 'src/app/shared/loader/loader.component'
+import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import { EventPlanService } from '../../core/engine/event-plan.service'
 import { roundMoney } from '../../core/engine/rounding'
 import { ExportService } from '@services/export.service'
@@ -69,6 +72,11 @@ import { useUnsavedChanges } from 'src/app/core/utils/unsaved-changes'
 import { EventStageBarComponent } from './components/event-stage-bar/event-stage-bar.component'
 import { EventNotesLogComponent } from './components/event-notes-log/event-notes-log.component'
 import { EventLogisticsPanelComponent } from './components/event-logistics-panel/event-logistics-panel.component'
+import { EventTimelinePanelComponent } from './components/event-timeline-panel/event-timeline-panel.component'
+import { EventCrewPanelComponent } from './components/event-crew-panel/event-crew-panel.component'
+import { EventDietaryPanelComponent } from './components/event-dietary-panel/event-dietary-panel.component'
+import { PermissionService } from '@services/permission.service'
+import { UserService } from '@services/user.service'
 import { MenuExportSheetComponent } from './components/menu-export-sheet/menu-export-sheet.component'
 import { MenuDishRowComponent } from './components/menu-dish-row/menu-dish-row.component'
 import { PrepSheetsComponent, type PrepSheetsMode } from './components/prep-sheets/prep-sheets.component'
@@ -79,6 +87,8 @@ import { MenuAiFlowService } from './services/menu-ai-flow.service'
 import { MenuPortionsService } from './services/menu-portions.service'
 import { MenuEventSaveService } from './services/menu-event-save.service'
 import { PricingMeterComponent } from './components/pricing-meter/pricing-meter.component'
+import { EventQuotePanelComponent } from './components/event-quote-panel/event-quote-panel.component'
+import { computeEventPricing, DEFAULT_PRICING_SETTINGS, toPricingEvent } from '../../core/engine/event-pricing'
 import { createMoneyGroup, moneyFieldsFromForm, moneyFormFromEvent } from './menu-money-form.util'
 import { MenuPickerSearchService } from './services/menu-picker-search.service'
 import type { AiMenuDraft, MatchedMenu } from '@models/ai-menu-draft.model'
@@ -133,11 +143,14 @@ const DESIGN_IMAGE_PREFIX = 'https://res.cloudinary.com/'
     SelectOnFocusDirective,
     CommonModule,
     DateFieldComponent,
+    TimeFieldComponent,
     ReactiveFormsModule,
     LucideAngularModule,
     TranslatePipe,
     LoaderComponent,
+    EmptyStateComponent,
     PricingMeterComponent,
+    EventQuotePanelComponent,
     ClickOutSideDirective,
     SearchComboboxComponent,
     CustomSelectComponent,
@@ -150,6 +163,9 @@ const DESIGN_IMAGE_PREFIX = 'https://res.cloudinary.com/'
     EventStageBarComponent,
     EventNotesLogComponent,
     EventLogisticsPanelComponent,
+    EventTimelinePanelComponent,
+    EventCrewPanelComponent,
+    EventDietaryPanelComponent,
     MenuDesignSwitcherComponent,
     TextareaAutoGrowDirective
   ],
@@ -186,6 +202,8 @@ export class MenuIntelligencePage implements AfterViewInit, OnInit, OnDestroy {
   private readonly document_ = inject(DOCUMENT)
   private readonly location_ = inject(Location)
   private readonly returnTo_ = inject(ReturnToService)
+  private readonly permission_ = inject(PermissionService)
+  private readonly user_ = inject(UserService)
   private readonly injector_ = inject(Injector)
   private readonly eventTypePanel_ = viewChild<ElementRef<HTMLElement>>('eventTypePanel')
 
@@ -193,6 +211,21 @@ export class MenuIntelligencePage implements AfterViewInit, OnInit, OnDestroy {
   private readonly formValueVersion_ = signal(0)
 
   protected readonly editingId_ = signal<string | null>(null)
+  /** Plan 838: the saved copy of the open event (the dietary card reads it, never the form's draft). */
+  protected readonly storedEvent_ = computed(() => {
+    const id = this.editingId_()
+    return id ? (this.menuEventData.allMenuEvents_().find((e) => e._id === id) ?? null) : null
+  })
+  /** Plan 838: who may change the guests' dietary needs: the edit right on the event, never a consultant. */
+  protected readonly dietaryCanEdit_ = computed(() => {
+    const event = this.storedEvent_()
+    return (
+      !!event &&
+      event.stage !== 'finished' &&
+      this.user_.user_()?.businessRole !== 'consultant' &&
+      this.permission_.can('edit', { type: 'menuEvents', doc: event })
+    )
+  })
   protected readonly ALL_DISH_FIELDS = ALL_DISH_FIELDS
   protected readonly recipes_ = this.kitchenState.recipes_
   protected readonly products_ = this.kitchenState.products_
@@ -204,6 +237,10 @@ export class MenuIntelligencePage implements AfterViewInit, OnInit, OnDestroy {
   protected readonly prepSheets_ = signal<{ event: MenuEvent; mode: PrepSheetsMode } | null>(null)
   /** Export preview (View before export). */
   protected readonly exportPreviewPayload_ = signal<ExportPayload | null>(null)
+  /** Plan 878: the saved event could not be read; the page shows the error with retry instead of an empty menu. */
+  protected readonly eventLoadFailed_ = signal(false)
+  /** True once the saved event filled the form; a later failed re-read keeps what is on screen. */
+  private eventShown_ = false
   private exportPreviewType_: 'menu-info' | 'menu-shopping-list' | 'menu-all' | null = null
 
   protected readonly sectionSearchOpen_ = signal<number | null>(null)
@@ -229,6 +266,9 @@ export class MenuIntelligencePage implements AfterViewInit, OnInit, OnDestroy {
     name: [''],
     eventType: [''],
     eventDate: [new Date().toISOString().slice(0, 10)],
+    startTime: [''],
+    serveTime: [''],
+    timeline: [[] as EventTimelineStep[]],
     servingType: ['plated_course' as ServingType, Validators.required],
     guestCount: [50, [Validators.required, Validators.min(0)]],
     money: createMoneyGroup(this.fb),
@@ -306,6 +346,15 @@ export class MenuIntelligencePage implements AfterViewInit, OnInit, OnDestroy {
   })
   /** The whole `EventPlan` of the live form: cost, partial and missing items (plan 444). */
   protected readonly menuPlan_ = computed(() => this.eventPlan_.planFor(this.liveEvent_()))
+
+  /** Plan 829: the pricing of the live form (the quote card reads the price per guest incl. VAT and the VAT rate). */
+  protected readonly quotePricing_ = computed(() =>
+    computeEventPricing(
+      this.menuPlan_(),
+      toPricingEvent(this.liveEvent_(), this.menuPortions_.byItem()),
+      this.business_.business_()?.settings ?? DEFAULT_PRICING_SETTINGS
+    )
+  )
 
   protected readonly menuTypeOptions_ = computed(() => this.metadataRegistry.allMenuTypes_().map((t) => t.key))
 
@@ -538,7 +587,8 @@ export class MenuIntelligencePage implements AfterViewInit, OnInit, OnDestroy {
 
   /** For pendingChangesGuard — method name must match PendingChangesComponent interface */
   hasRealChanges(): boolean {
-    return this.unsaved_.hasChanges()
+    // An event that never loaded holds nothing of the user's.
+    return !this.eventLoadFailed_() && this.unsaved_.hasChanges()
   }
 
   /** For pendingChangesGuard — enables ternary modal with "Save & Leave" option */
@@ -955,6 +1005,13 @@ export class MenuIntelligencePage implements AfterViewInit, OnInit, OnDestroy {
     this.designsReady_.set(true)
   }
 
+  /** Plan 851: the day-schedule card changed the steps; the dirty mark makes the leave guard ask. */
+  protected onTimelineChange(steps: EventTimelineStep[]): void {
+    const control = this.form_.controls.timeline
+    control.setValue(steps)
+    control.markAsDirty()
+  }
+
   /** The menu wears the chosen design from now on (`'base'` = the plain look); saved with the menu. */
   protected selectDesign(designId: string): void {
     const control = this.form_.controls.designId
@@ -993,20 +1050,39 @@ export class MenuIntelligencePage implements AfterViewInit, OnInit, OnDestroy {
     window.print()
   }
 
+  /** Plan 829: a quote was sent; the stage may have moved to "quote sent", so the event is read again. */
+  protected onQuoteSent(): void {
+    const id = this.editingId_()
+    if (id) void this.loadEvent(id)
+  }
+
+  protected retryLoadEvent(): void {
+    const id = this.editingId_()
+    if (!id) return
+    this.eventLoadFailed_.set(false)
+    void this.loadEvent(id)
+  }
+
   private async loadEvent(id: string): Promise<void> {
     // Plan 477: an event the server does not show this user (hidden stage, removed, other business) is a 404.
     const event = await this.menuEventData.getMenuEventById(id).catch((err: unknown) => {
-      if (!(err instanceof HttpErrorResponse && err.status === 404)) throw err
-      this.userMsg.onSetErrorMsg(this.translation.translate('event_not_available'))
-      void this.router.navigate(['/menu-library'])
+      if (err instanceof HttpErrorResponse && err.status === 404) {
+        this.userMsg.onSetErrorMsg(this.translation.translate('event_not_available'))
+        void this.router.navigate(['/menu-library'])
+      } else if (this.eventShown_) this.userMsg.onSetErrorMsg(this.translation.translate('load_failed'))
+      else this.eventLoadFailed_.set(true)
       return null
     })
     if (!event) return
+    this.eventShown_ = true
     this.menuPortions_.remember(event)
     this.form_.patchValue({
       name: event.name,
       eventType: event.eventType,
       eventDate: event.eventDate || '',
+      startTime: event.startTime || '',
+      serveTime: event.serveTime || '',
+      timeline: event.timeline ?? [],
       servingType: event.servingType,
       guestCount: event.guestCount,
       money: moneyFormFromEvent(event),
@@ -1125,6 +1201,9 @@ export class MenuIntelligencePage implements AfterViewInit, OnInit, OnDestroy {
       name: raw.name || 'Untitled Event',
       eventType: raw.eventType || '',
       eventDate: raw.eventDate || '',
+      startTime: raw.startTime || '',
+      serveTime: raw.serveTime || '',
+      timeline: raw.timeline ?? [],
       servingType: servingType,
       guestCount: guestCount,
       ...this.menuPortions_.snapshots(raw.eventType || '', servingType),
@@ -1200,7 +1279,9 @@ export class MenuIntelligencePage implements AfterViewInit, OnInit, OnDestroy {
   }
 
   protected onViewChecklist(mode: PrepSheetsMode): void {
-    this.prepSheets_.set({ event: this.getCurrentMenuForExport(), mode })
+    // Plan 838: the guests' dietary needs are server-owned, so the form copy lacks them; the sheets print the saved list.
+    const dietaryNeeds = this.storedEvent_()?.dietaryNeeds
+    this.prepSheets_.set({ event: { ...this.getCurrentMenuForExport(), ...(dietaryNeeds && { dietaryNeeds }) }, mode })
   }
 
   protected async onExportChecklist(mode: 'by_dish' | 'by_category' | 'by_station'): Promise<void> {

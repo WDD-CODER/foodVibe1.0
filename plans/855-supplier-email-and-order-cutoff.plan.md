@@ -66,6 +66,7 @@ server/app.js
 server/breadcrumbs.md
 server/test/purchase-order-email.test.js
 public/assets/data/dictionary.json
+docs/brain/component-families.md
 ```
 
 ## Read Scope
@@ -160,15 +161,15 @@ line or file this plan names was removed, renamed or rewritten). Symbols to chec
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Give a supplier an email and a last-order hour that the server checks — optional `email` and `orderCutoffTime` (`HH:MM`) with the limits above, mirrored on the client model — shared/schemas/entities/supplier.schema.ts, src/app/core/models/supplier.model.ts
-- [ ] A2: Let an order record that it went by email — add `email` to the allowed ways an order was sent, on the server schema and the client type — shared/schemas/entities/purchase-order.schema.ts, src/app/core/models/purchase-order.model.ts
-- [ ] A3: Add the two fields to the supplier form — the email with a clear error, the hour with a tooltip hint, both saved and removable, covered by the form's leave guard — src/app/pages/suppliers/components/supplier-form/supplier-form.component.ts, src/app/pages/suppliers/components/supplier-form/supplier-form.component.html
-- [ ] A4: Let the mail service set a reply address — an optional `replyTo` in both provider bodies, unchanged output without it — server/services/mail.js
-- [ ] A5: Build the email-send endpoint — the route with its body check, order and supplier lookup in the caller's business, the no-price text and escaped HTML, the reply-to, the sent mark, the two limits and the failure answers above; mount it; add its row to the server folder map — server/routes/purchase-orders.js, server/app.js, server/breadcrumbs.md
-- [ ] A6: Test the endpoint and the reply-to against a real test database with the mail call stubbed — the fifteen cases named in Done-when, using `vi.spyOn(mail, 'sendMail')` the way the existing team-invite test stubs it, and the two `sendMail` body cases with a stubbed `fetch` — server/test/purchase-order-email.test.js
-- [ ] A7: Give the client the send call — the path in the shared `API` list and an `emailOrder(orderId, { update, changes })` method on the order service that returns the refreshed order or the failure kind — src/app/core/services/http-storage.adapter.ts, src/app/core/services/purchase-order-data.service.ts
-- [ ] A8: Add «שליחה במייל» to the order cards — shown only with a supplier email, save-then-send, the three outcomes with their messages, the unsaved-event tooltip, the busy state, the email update button on a changed card; spec for each flow in Done-when — src/app/pages/menu-intelligence/components/supplier-orders/supplier-orders.component.ts, src/app/pages/menu-intelligence/components/supplier-orders/supplier-orders.component.html, src/app/pages/menu-intelligence/components/supplier-orders/supplier-orders.component.spec.ts
-- [ ] A9: Add the new on-screen texts — the eight keys above — public/assets/data/dictionary.json
+- [x] A1: Give a supplier an email and a last-order hour that the server checks — optional `email` and `orderCutoffTime` (`HH:MM`) with the limits above, mirrored on the client model — shared/schemas/entities/supplier.schema.ts, src/app/core/models/supplier.model.ts
+- [x] A2: Let an order record that it went by email — add `email` to the allowed ways an order was sent, on the server schema and the client type — shared/schemas/entities/purchase-order.schema.ts, src/app/core/models/purchase-order.model.ts
+- [x] A3: Add the two fields to the supplier form — the email with a clear error, the hour with a tooltip hint, both saved and removable, covered by the form's leave guard — src/app/pages/suppliers/components/supplier-form/supplier-form.component.ts, src/app/pages/suppliers/components/supplier-form/supplier-form.component.html
+- [x] A4: Let the mail service set a reply address — an optional `replyTo` in both provider bodies, unchanged output without it — server/services/mail.js
+- [x] A5: Build the email-send endpoint — the route with its body check, order and supplier lookup in the caller's business, the no-price text and escaped HTML, the reply-to, the sent mark, the two limits and the failure answers above; mount it; add its row to the server folder map — server/routes/purchase-orders.js, server/app.js, server/breadcrumbs.md
+- [x] A6: Test the endpoint and the reply-to against a real test database with the mail call stubbed — the fifteen cases named in Done-when, using `vi.spyOn(mail, 'sendMail')` the way the existing team-invite test stubs it, and the two `sendMail` body cases with a stubbed `fetch` — server/test/purchase-order-email.test.js
+- [x] A7: Give the client the send call — the path in the shared `API` list and an `emailOrder(orderId, { update, changes })` method on the order service that returns the refreshed order or the failure kind — src/app/core/services/http-storage.adapter.ts, src/app/core/services/purchase-order-data.service.ts
+- [x] A8: Add «שליחה במייל» to the order cards — shown only with a supplier email, save-then-send, the three outcomes with their messages, the unsaved-event tooltip, the busy state, the email update button on a changed card; spec for each flow in Done-when — src/app/pages/menu-intelligence/components/supplier-orders/supplier-orders.component.ts, src/app/pages/menu-intelligence/components/supplier-orders/supplier-orders.component.html, src/app/pages/menu-intelligence/components/supplier-orders/supplier-orders.component.spec.ts
+- [x] A9: Add the new on-screen texts — the eight keys above — public/assets/data/dictionary.json
 
 ## Technical Considerations
 - Dependencies: plan 845 (the saved order, its schema, model and service), plan 789 (`sendMail`, `hasRealEmail`, the `MAIL_*` env vars), `server/routes/events.js` as the route pattern, `createRateLimiter`, `checkStoredDoc`, `assertCan`.
@@ -206,3 +207,8 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - behaviour: the mail text is Hebrew only, like the WhatsApp text today.
 - behaviour: the cutoff hour has no time zone; it is the supplier's local hour as typed, and 847 compares it with the device's clock.
 - behaviour: one email address per supplier; a send to a supplier without one is not offered (no button), not an error dialog.
+- Build evidence: `pnpm run build` → 0; `pnpm run lint` → 0 (0 errors); `vitest server/test/purchase-order-email.test.js` → 17 passed; supplier-orders spec → 35 of 35; `pnpm run test:ci` → 4611 of 4612, the one failure (`readImportFile says unreadable for a broken xlsx`, 5 s timeout under load) passes alone (19 of 19, rerun once).
+- behaviour: the email button reuses the registered `send` icon (the `mail` icon is not in `app.config.ts`, which is outside the scope) — reverse: register `Mail` in `app.config.ts` and use it.
+- behaviour: the cutoff field's hint is a tooltip on the time input (`[appTooltip]`), not text under it.
+- scope extended: docs/brain/component-families.md — one line for the new route under ### http (approved by the advisor, 855-1).
+- Resume (855-2, judgment tier, 2026-12-06): no code change needed. `pnpm run test:ci` → exit 0, TOTAL: 4625 SUCCESS; `pnpm run build` → 0; `pnpm run lint` → 0 (0 errors); every node check → exit 0 (SCOPE ok, KIT_CHECKS ok, ARCH ok, REUSE ok, log-query SKIP). `pnpm run test:server` failed for the environment twice: run 1 had worker spawn crashes (exit 0xC0000142, 184 errors); run 2 → 3632 passed, 4 files failed (2 mongodb-memory-server "Instance failed to start within 10000ms", plus ai-logistics-extract and menu-design-from-words), none of them in this plan's files. Each of the 4 files run alone → exit 0 (8/8, 7/7, 10/10, 16/16); purchase-order-email.test.js alone → 17/17.

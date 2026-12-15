@@ -23,9 +23,130 @@
       <app-loader size="small" [inline]="true" />
     }
 
+    <div class="loading-views no-print">
+      <button type="button" class="c-btn-ghost--sm" [class.is-active]="view_() === 'load'" (click)="view_.set('load')">
+        {{ 'loading_view_load' | translatePipe }}
+      </button>
+      <button
+        type="button"
+        class="c-btn-ghost--sm"
+        [class.is-active]="view_() === 'return'"
+        (click)="view_.set('return')"
+      >
+        {{ 'loading_view_return' | translatePipe }}
+      </button>
+    </div>
+
     @if (rows_().length === 0 && equipmentReady_()) {
       <app-empty-state messageKey="loading_list_empty" icon="truck" />
+    } @else if (view_() === 'return') {
+      <section class="loading-group">
+        <table class="c-table c-table--compact loading-table loading-return">
+          <thead>
+            <tr>
+              <th>{{ 'loading_list_col_item' | translatePipe }}</th>
+              <th class="c-num">{{ 'loading_return_col_planned' | translatePipe }}</th>
+              <th class="c-num">{{ 'loading_return_col_returned' | translatePipe }}</th>
+              <th class="c-num">{{ 'loading_return_col_missing' | translatePipe }}</th>
+              <th class="c-num">{{ 'loading_return_col_broken' | translatePipe }}</th>
+              @if (canMoney_()) {
+                <th class="c-num">{{ 'loading_return_col_cost' | translatePipe }}</th>
+              }
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of rows_(); track row.key) {
+              <tr>
+                <td class="loading-label">
+                  {{ row.label }}
+                  @if (overPlanned(row)) {
+                    <small class="loading-hint">{{ 'loading_return_over_planned' | translatePipe }}</small>
+                  } @else if (uncounted(row) > 0) {
+                    <small class="loading-hint">{{ uncountedText(row) }}</small>
+                  }
+                </td>
+                <td class="c-num">{{ row.quantity }}</td>
+                @for (field of returnFields; track field) {
+                  <td class="c-num">
+                    <!-- prettier-ignore -->
+                    <span appNumberBox><input type="number"
+                        min="0"
+                        step="1"
+                        class="c-input loading-num"
+                        [value]="draftOf(row)[field]"
+                        [attr.aria-label]="('loading_return_col_' + field | translatePipe) + ' ' + row.label"
+                        [appDisabledWhy]="finished_() ? ('why_menu_event_finished' | translatePipe) : null"
+                        (input)="setReturn(row, field, $event)"
+                        (keydown.enter)="saveReturn(row)"
+                    /></span>
+                  </td>
+                }
+                @if (canMoney_()) {
+                  <td class="c-num">
+                    <!-- prettier-ignore -->
+                    <span appNumberBox><input type="number"
+                        min="0"
+                        step="any"
+                        class="c-input loading-num loading-cost"
+                        [value]="draftOf(row).lossCost ?? ''"
+                        [attr.aria-label]="('loading_return_col_cost' | translatePipe) + ' ' + row.label"
+                        [appDisabledWhy]="finished_() ? ('why_menu_event_finished' | translatePipe) : null"
+                        (input)="setReturn(row, 'lossCost', $event)"
+                    /></span>
+                  </td>
+                }
+                <td class="loading-row-actions no-print">
+                  <button
+                    type="button"
+                    class="c-btn-ghost--sm"
+                    [appDisabledWhy]="saveBlockedWhy(row)"
+                    (click)="saveReturn(row)"
+                  >
+                    {{ 'loading_return_save' | translatePipe }}
+                  </button>
+                  <button
+                    type="button"
+                    class="c-btn-ghost--sm"
+                    [appDisabledWhy]="finished_() ? ('why_menu_event_finished' | translatePipe) : null"
+                    (click)="allBack(row)"
+                  >
+                    {{ 'loading_return_all_back' | translatePipe }}
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        <p class="loading-totals">
+          <span class="loading-totals-counts">{{ totalsLine_() }}</span>
+          @if (canMoney_()) {
+            <span class="loading-totals-cost">{{ costLine_() }}</span>
+          }
+        </p>
+      </section>
     } @else {
+      @if (rentRows_().length) {
+        <section class="loading-group loading-rent">
+          <h4 class="loading-group-title">{{ 'loading_rent_title' | translatePipe }}</h4>
+          <table class="c-table c-table--compact loading-table">
+            <thead>
+              <tr>
+                <th>{{ 'loading_list_col_item' | translatePipe }}</th>
+                <th class="c-num">{{ 'loading_rent_col_get' | translatePipe }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of rentRows_(); track row.key) {
+                <tr>
+                  <td class="loading-label">{{ row.label }}</td>
+                  <td class="c-num">{{ row.shortage }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </section>
+      }
       @for (group of groups_(); track group.key) {
         <section class="loading-group">
           <h4 class="loading-group-title">{{ group.title | translatePipe }}</h4>
@@ -54,7 +175,17 @@
                       (change)="tick(row, $event)"
                     />
                   </td>
-                  <td class="loading-label">{{ row.label }}</td>
+                  <td class="loading-label">
+                    {{ row.label }}
+                    @if (row.dishes?.length) {
+                      <small class="loading-hint"
+                        >{{ 'loading_dishes_line' | translatePipe }} {{ row.dishes!.join(', ') }}</small
+                      >
+                    }
+                    @if (row.critical) {
+                      <span class="c-chip c-chip--tag c-chip--red">{{ 'loading_critical' | translatePipe }}</span>
+                    }
+                  </td>
                   <td class="c-num">{{ row.quantity }}</td>
                   @if (group.equipment) {
                     <td class="c-num">{{ row.owned }}</td>

@@ -1,3 +1,4 @@
+import type { DietaryNeed } from '@schemas/entities/event-dietary'
 import type { EventLogistics } from './logistics.model'
 
 /** Plan 442: pipeline stage keys (mirror of shared/schemas/entities/event-stage.ts). */
@@ -55,6 +56,8 @@ export interface MenuFinancialTargets {
 export interface MenuPricingCache {
   foodCost: number
   revenue: number
+  /** Plan 828: what the client pays incl. VAT; missing on older caches. */
+  grossRevenue?: number
   profit: number
   profitPct: number | null
   partial: boolean
@@ -100,6 +103,27 @@ export interface MenuSection {
   items: MenuItemSelection[]
 }
 
+/** Plan 830: one staff line of an event by role (never a person). */
+export interface LabourLine {
+  roleKey: string
+  roleName: string
+  count: number
+  hours?: number
+  rate: number
+  unit: 'hour' | 'event'
+}
+
+/** Plan 852: one person who works the event (a roster row, never pay). */
+export interface CrewMember {
+  id: string
+  name: string
+  roleKey?: string
+  roleName?: string
+  phone?: string
+  callTime?: string
+  note?: string
+}
+
 /** Plan 446 (C-SNAPSHOT): the plan as it stood when the event went into execution. */
 export interface PlanSnapshot {
   at: number
@@ -107,6 +131,7 @@ export interface PlanSnapshot {
   frozenAt?: number
   suppliers: { supplierId: string | null; name: string; plannedCost: number }[]
   extraCosts: number
+  labourCost?: number
   plannedRevenue: number
   plannedProfit: number
   plannedProfitPct: number
@@ -138,10 +163,23 @@ export interface SupplierMove {
   toSupplierId: string
 }
 
+/** Plan 831: a purchase outside the planned suppliers (a market, a bakery), with its receipt photos. */
+export interface ClosingPurchase {
+  _id: string
+  store: string
+  place?: string
+  amount: number
+  note?: string
+  photos: string[]
+}
+
 export interface EventClosing {
   suppliers: ClosingSupplier[]
   actualExtraCosts?: number
+  actualLabourCosts?: number
   actualRevenue?: number
+  /** Plan 831: ad-hoc purchases (money: owner only) */
+  purchases?: ClosingPurchase[]
   finishedAt?: number
   finishedBy?: string
 }
@@ -163,6 +201,20 @@ export interface LogisticsAnswer {
   byName: string
 }
 
+export interface ShoppingExtra {
+  id: string
+  name: string
+  qtyText?: string
+  note?: string
+  at: number
+  by: string
+  byName: string
+}
+export interface EventShopping {
+  taken?: { key: string; at: number; by: string; byName: string }[]
+  extras?: ShoppingExtra[]
+}
+
 export interface SiteLogistics {
   answers: LogisticsAnswer[]
   /** Plan 579: questions hidden on this event only. */
@@ -172,6 +224,32 @@ export interface SiteLogistics {
   phaseDone?: { intake?: number; site_visit?: number }
   /** Plan 624: loading-list ticks; server-owned, written by `PUT /events/:id/loading`. */
   loaded?: { key: string; at: number; by: string; byName: string }[]
+  /** Plan 853: what came back after the event; server-owned, written by `PUT /events/:id/returns`. */
+  returns?: {
+    key: string
+    label: string
+    planned: number
+    returned: number
+    missing: number
+    broken: number
+    lossCost?: number
+    at: number
+    by: string
+    byName: string
+  }[]
+}
+
+/** Plan 851: kinds of a day-schedule step. */
+export type EventTimelineKey =
+  'prep' | 'loading' | 'departure' | 'arrival' | 'setup' | 'serving' | 'teardown' | 'return' | 'custom'
+
+/** Plan 851: one step of an event's day schedule (`time` is 24-hour `HH:MM`; a custom step has a `label`). */
+export interface EventTimelineStep {
+  _id: string
+  key: EventTimelineKey
+  label?: string
+  time: string
+  note?: string
 }
 
 export interface MenuEvent {
@@ -179,6 +257,9 @@ export interface MenuEvent {
   name: string
   eventType: string
   eventDate?: string
+  timeline?: EventTimelineStep[]
+  startTime?: string
+  serveTime?: string
   servingType: ServingType
   eventTypeSnapshot?: TypeSnapshot
   servingTypeSnapshot?: TypeSnapshot
@@ -191,6 +272,10 @@ export interface MenuEvent {
   /** Plan 445 money fields (owner only) */
   pricePerGuest?: number
   extraCosts?: { amount: number; note?: string }
+  /** Plan 830 (money: owner only): staff by role */
+  labour?: LabourLine[]
+  /** Plan 852 (money: owner only): who works the event */
+  crew?: CrewMember[]
   targetsOverride?: { profitTargetPct?: number; safetyMarginPct?: number }
   /** Plan 445: derived on every save */
   pricing?: MenuPricingCache
@@ -224,6 +309,10 @@ export interface MenuEvent {
   closing?: EventClosing
   /** Plan 518: phone-intake and site-visit answers (server-owned) */
   siteLogistics?: SiteLogistics
+  /** Plan 838: guests' dietary needs (server-owned) */
+  dietaryNeeds?: DietaryNeed[]
+  /** Plan 836: shopping-trip ticks and manual items (server-owned) */
+  shopping?: EventShopping
   /** Plan 536: items moved to another supplier for this event only (owner-only). */
   supplierMoves?: SupplierMove[]
   /** Plan 514: the client record this event is for. clientName / clientPhone stay as a snapshot. */
@@ -231,4 +320,17 @@ export interface MenuEvent {
   clientName?: string
   clientPhone?: string
   deposit?: { amount?: number; date?: string }
+  /** Plan 835 (money field): payments on the event; a paid date means received. */
+  payments?: EventPayment[]
+}
+
+export type EventPaymentMethod = 'cash' | 'transfer' | 'card' | 'bit' | 'paybox' | 'cheque' | 'other'
+
+export interface EventPayment {
+  _id: string
+  amount: number
+  dueDate?: string
+  paidDate?: string
+  method?: EventPaymentMethod
+  note?: string
 }

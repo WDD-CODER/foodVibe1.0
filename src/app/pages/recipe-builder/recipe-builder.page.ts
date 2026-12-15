@@ -35,6 +35,7 @@ import { UserMsgService } from '@services/user-msg.service'
 import { UnitRegistryService } from '@services/unit-registry.service'
 import { VersionHistoryService, type VersionEntityType } from '@services/version-history.service'
 import { ReturnToService } from '@services/return-to.service'
+import { MENU_IMPORT_SAVED_NOTE } from '@models/menu-import.model'
 import { Recipe } from '@models/recipe.model'
 import { MasterPushService, ScopeEntity } from '@services/master-push.service'
 import { RecipeDataService } from '@services/recipe-data.service'
@@ -49,16 +50,21 @@ import { RecipeWorkflowComponent } from './components/recipe-workflow/recipe-wor
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { LoaderComponent } from 'src/app/shared/loader/loader.component'
 import { SearchComboboxComponent } from 'src/app/shared/search-combobox/search-combobox.component'
-import { ClickOutSideDirective } from '@directives/click-out-side'
 import { HeroFabService, type HeroFabAction } from '@services/hero-fab.service'
 import { ExportPreviewComponent } from '../../shared/export-preview/export-preview.component'
-import { ExportToolbarOverlayComponent } from '../../shared/export-toolbar-overlay/export-toolbar-overlay.component'
+import {
+  ExportSheetComponent,
+  type ExportSheetGroup,
+  type ExportSheetWide
+} from '../menu-intelligence/components/menu-export-sheet/export-sheet.component'
 import { ApproveStampComponent } from 'src/app/shared/approve-stamp/approve-stamp.component'
 import { ConfirmModalService } from '@services/confirm-modal.service'
 import { UserService } from '@services/user.service'
 import { RecipeAiFlowService } from './services/recipe-ai-flow.service'
 import { refusalShownToUser } from 'src/app/core/utils/server-refusal.util'
 import { findDuplicateName } from './utils/find-duplicate-name.util'
+import { findRecipeCycle } from 'src/app/core/utils/recipe-cycle.util'
+import { resolveIngredientAllergens } from 'src/app/core/utils/recipe-allergens.util'
 import { useSavingState } from 'src/app/core/utils/saving-state.util'
 import { useUnsavedChanges } from 'src/app/core/utils/unsaved-changes'
 import { CounterComponent } from 'src/app/shared/counter/counter.component'
@@ -78,9 +84,8 @@ import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.direct
     TranslatePipe,
     LoaderComponent,
     SearchComboboxComponent,
-    ClickOutSideDirective,
     ExportPreviewComponent,
-    ExportToolbarOverlayComponent,
+    ExportSheetComponent,
     ApproveStampComponent,
     CounterComponent,
     EditGateComponent,
@@ -122,7 +127,7 @@ export class RecipeBuilderPage implements OnInit, OnDestroy {
   //SIGNALS
   private readonly saving = useSavingState()
   protected readonly isSaving_ = this.saving.isSaving_
-  private recipeId_ = signal<string | null>(null)
+  protected recipeId_ = signal<string | null>(null)
   protected isExistingRecord_ = computed(() => this.recipeId_() !== null)
   protected resetTrigger_ = signal(0)
   isSubmitted = false
@@ -139,6 +144,8 @@ export class RecipeBuilderPage implements OnInit, OnDestroy {
   })
   /** True after an AI draft was applied to a new recipe and not yet saved — the draft itself is unsaved work. */
   private hasUnsavedAiDraft_ = false
+  /** Plan 885: the stored file this recipe was made from; saved with it, also across a type change. */
+  private sourceFileId_: string | null = null
   /** Original recipe_type when the record was loaded — used to detect type-change saves. */
   private initialRecipeType_: 'dish' | 'preparation' | null = null
   /** TEMPORARY (dev-process-only, see chat 2026-09-26): source master doc's _id, if any. */
@@ -203,6 +210,53 @@ export class RecipeBuilderPage implements OnInit, OnDestroy {
     return ingredients.reduce((acc: number, ing: { total_cost?: number }) => acc + (ing.total_cost || 0), 0)
   })
 
+  /** Plan 897: the export popup's rows. A dish offers its prep checklist, a preparation its cooking steps. */
+  protected exportGroups_ = computed<ExportSheetGroup[]>(() => {
+    this.ingredientsFormVersion_()
+    const raw = this.recipeForm_.getRawValue() as { ingredients?: { referenceId?: string; nameHebrew?: string }[] }
+    const hasIngredients = (raw?.ingredients ?? []).some((i) => !!i?.referenceId || !!i?.nameHebrew?.trim())
+    const shoppingWhy = hasIngredients ? undefined : this.translation_.translate('export_why_no_ingredients')
+    const prep =
+      this.recipeType_() === 'dish'
+        ? { id: 'dish-checklist', labelKey: 'export_prep_checklist_by_dish' }
+        : { id: 'cooking-steps', labelKey: 'export_steps_row' }
+    return [
+      {
+        titleKey: 'export_group_recipe',
+        icon: 'table-2',
+        items: [{ id: 'recipe-info', labelKey: 'export_recipe_info', view: true, export: true }]
+      },
+      {
+        titleKey: 'export_group_prep',
+        icon: 'clipboard-list',
+        items: [{ ...prep, view: true, export: true }]
+      },
+      {
+        titleKey: 'toolbar_shopping',
+        icon: 'shopping-cart',
+        items: [
+          { id: 'shopping-all', labelKey: 'export_shopping_all', view: true, export: true, disabledWhy: shoppingWhy },
+          {
+            id: 'shopping-supplier',
+            labelKey: 'export_shopping_by_supplier',
+            view: true,
+            export: true,
+            disabledWhy: shoppingWhy
+          }
+        ]
+      },
+      {
+        titleKey: 'toolbar_all',
+        icon: 'package',
+        items: [{ id: 'all', labelKey: 'export_all_together', view: true, export: true }]
+      }
+    ]
+  })
+
+  protected exportWide_ = computed<ExportSheetWide[]>(() => [
+    { id: 'print', labelKey: 'recipe_print', icon: 'printer' }
+  ])
+
   protected totalWeightG_ = computed(() => {
     this.ingredientsFormVersion_()
     const raw = this.recipeForm_.getRawValue() as { total_weight_g?: number }
@@ -244,6 +298,19 @@ export class RecipeBuilderPage implements OnInit, OnDestroy {
 
   /** Writable signal so patchFormFromRecipe can update it even when emitEvent:false suppresses valueChanges. */
   protected recipeType_ = signal<'dish' | 'preparation'>('preparation')
+
+  /** Allergens of the whole open recipe (sub-recipes included), read from the form so it follows every edit. */
+  protected rolledUpAllergens_ = computed(() => {
+    this.ingredientsFormVersion_()
+    const raw = this.recipeForm_.getRawValue() as { ingredients?: { referenceId?: string; item_type?: string }[] }
+    const lines = (raw?.ingredients ?? [])
+      .filter((r) => r?.referenceId)
+      .map((r) => ({
+        referenceId: r.referenceId,
+        type: (r.item_type === 'recipe' ? 'recipe' : 'product') as 'product' | 'recipe'
+      }))
+    return resolveIngredientAllergens(lines, this.state_.recipesById_(), this.state_.productsById_())
+  })
 
   /** Auto-labels from current form ingredients (for header preview). */
   protected liveAutoLabels_ = computed(() => {
@@ -364,6 +431,9 @@ export class RecipeBuilderPage implements OnInit, OnDestroy {
 
   /** Resets the form to a blank state for creating a new recipe/dish. */
   private resetToNewForm_(): void {
+    this.sourceFileId_ = null
+    this.aiFlow_.holdPhoto(null)
+    this.aiFlow_.holdSourceFileId(null)
     this.recipeImageUrl_.set(null)
     this.recipeRating_.set(0)
     this.recipeId_.set(null)
@@ -523,7 +593,7 @@ export class RecipeBuilderPage implements OnInit, OnDestroy {
 
     const actions: HeroFabAction[] = [
       { labelKey: 'ai_recipe_edit', icon: 'sparkles', run: () => this.onAiEditClick(), module: 'ai_create' },
-      { labelKey: 'export', icon: 'printer', run: () => this.recipeExport.openToolbar() }
+      { labelKey: 'export', icon: 'printer', run: () => this.recipeExport.openSheet() }
     ]
     if (this.recipeId_()) {
       actions.push({
@@ -592,6 +662,7 @@ export class RecipeBuilderPage implements OnInit, OnDestroy {
     this.isApproved_.set(recipe.isApproved)
     this.recipeFormService_.patchFormFromRecipe(this.recipeForm_, recipe)
     this.recipeImageUrl_.set(recipe.imageUrl ?? null)
+    this.sourceFileId_ = recipe.sourceFileId ?? null
     this.recipeRating_.set(recipe.rating ?? 0)
     this.isNetoConfirmed_.set(recipe.netoConfirmed ?? false)
     // Capture saved portions for the dish reset button (only for existing dishes).
@@ -620,6 +691,9 @@ export class RecipeBuilderPage implements OnInit, OnDestroy {
     const key = this.keptWorkKey_()
     // The header's "the chef typed the yield" flag lives outside the form; without it the yield is recalculated.
     this.returnTo_.keepDraft(key + ':yield-manual', this.recipeHeaderRef_()?.yield.isManualOverride_() ?? false)
+    // Plan 885: the photo of an unsaved AI draft waits for the save, so it travels with the kept work.
+    this.returnTo_.keepDraft(key + ':photo', this.aiFlow_.pendingPhoto())
+    this.returnTo_.keepDraft(key + ':source', this.aiFlow_.pendingSourceFileId())
     void this.returnTo_.leaveFor(['/inventory/edit', id], { draft: { key, value: this.buildRecipeFromForm() } })
   }
 
@@ -635,7 +709,10 @@ export class RecipeBuilderPage implements OnInit, OnDestroy {
     const key = this.keptWorkKey_()
     const kept = this.returnTo_.takeDraft<Recipe>(key)
     const isYieldManual = this.returnTo_.takeDraft<boolean>(key + ':yield-manual') === true
+    const photo = this.returnTo_.takeDraft<File>(key + ':photo')
     if (!kept) return
+    this.aiFlow_.holdPhoto(photo)
+    this.aiFlow_.holdSourceFileId(this.returnTo_.takeDraft<string>(key + ':source'))
     this.recipeHeaderRef_()?.yield.isManualOverride_.set(isYieldManual)
     // These describe the stored record; the kept form copy must not replace them.
     const initialRecipeType = this.initialRecipeType_
@@ -751,12 +828,14 @@ export class RecipeBuilderPage implements OnInit, OnDestroy {
     if (scope === 'cancel') return false
 
     this.saving.setSaving(true)
+    if (this.aiFlow_.pendingPhoto() || this.aiFlow_.pendingSourceFileId()) await this.keepSourcePhoto_()
     const recipe = this.buildRecipeFromForm()
     recipe.autoLabels = this.recipeFormService_.computeAutoLabels(recipe)
 
     try {
       const saved = await this.state_.saveRecipe(recipe)
       if (saved?._id) this.aiFlow_.confirmAiShot(saved._id)
+      this.noteSavedForReturn_(saved?._id)
       if (scope === 'everyone' && saved) this.masterPush_.pushToMaster(saved)
       this.saving.setSaving(false)
       this.isSubmitted = true
@@ -898,6 +977,31 @@ export class RecipeBuilderPage implements OnInit, OnDestroy {
     this.focusIngredientSearchAtRow_.set(null)
   }
 
+  /** True (and a toast shown) when a sub-recipe line of the open form leads back to the recipe being edited. */
+  private refuseRecipeLoop_(): boolean {
+    const rootId = this.recipeId_()
+    if (!rootId) return false
+    const recipesById = this.state_.recipesById_()
+    const rows = (this.recipeForm_.getRawValue() as { ingredients?: { referenceId?: string; item_type?: string }[] })
+      .ingredients
+    for (const row of rows ?? []) {
+      if (row?.item_type !== 'recipe' || !row.referenceId) continue
+      const sub = recipesById.get(row.referenceId)
+      if (!sub) continue
+      const chain = findRecipeCycle(rootId, sub, recipesById)
+      if (chain) {
+        this.userMsg_.onSetErrorMsg(
+          this.translation_
+            .translate('recipe_cycle_save_blocked')
+            .replace('{name}', sub.nameHebrew)
+            .replace('{path}', chain.join(' ← '))
+        )
+        return true
+      }
+    }
+    return false
+  }
+
   async saveRecipe(options?: { navigateOnSuccess?: boolean }): Promise<void> {
     const headerValid = this.recipeHeaderRef_()?.validate() ?? true
     if (this.recipeForm_.pending) {
@@ -921,6 +1025,9 @@ export class RecipeBuilderPage implements OnInit, OnDestroy {
       return
     }
     this.hasBlockingIngredientsError_.set(false)
+
+    // Plan 837: last guard — a sub-recipe line that leads back to this recipe is never saved.
+    if (this.refuseRecipeLoop_()) return
 
     // Unlinked ingredients confirmation gate
     if (this.ingredientsTableRef_()?.hasUnlinkedRows()) {
@@ -978,6 +1085,7 @@ export class RecipeBuilderPage implements OnInit, OnDestroy {
 
     const navigateOnSuccess = options?.navigateOnSuccess !== false
     this.saving.setSaving(true)
+    if (this.aiFlow_.pendingPhoto() || this.aiFlow_.pendingSourceFileId()) await this.keepSourcePhoto_()
     const recipe = this.buildRecipeFromForm()
     recipe.autoLabels = this.recipeFormService_.computeAutoLabels(recipe)
 
@@ -1000,8 +1108,9 @@ export class RecipeBuilderPage implements OnInit, OnDestroy {
       const fromMenu = this.fromMenu_()
       if (fromMenu) await this.linkSavedToMenu_(fromMenu, saved)
       this.resetToNewForm_()
-      this.router_.navigate(this.backRoute_())
+      this.goBack_(saved._id)
     } else {
+      this.noteSavedForReturn_(saved._id)
       // If a type-change caused a new _id to be assigned, update recipeId_ so the
       // duplicate-name validator does not flag the same recipe as a conflict.
       if (saved._id && saved._id !== this.recipeId_()) {
@@ -1039,7 +1148,29 @@ export class RecipeBuilderPage implements OnInit, OnDestroy {
   }
 
   navigateBackFromHistory(): void {
-    this.router_.navigate(this.backRoute_())
+    this.goBack_()
+  }
+
+  /**
+   * Plan 882: back and save return to the page that sent the person here (a safe `returnUrl`), with its `row` and,
+   * after a save, `saved=<id>`. Without one the builder goes where it always went.
+   */
+  private goBack_(savedId?: string): void {
+    const q = this.route_.snapshot.queryParams
+    if (!this.returnTo_.safeUrl(q['returnUrl'])) {
+      void this.router_.navigate(this.backRoute_())
+      return
+    }
+    const row = q['row'] as string | undefined
+    void this.returnTo_.goBack(this.route_, this.backRoute_().join('/'), {
+      queryParams: { ...(row && { row }), ...(savedId && { saved: savedId }) }
+    })
+  }
+
+  /** Plan 882: a save that does not navigate by itself (the leave question, the stamp) is noted for the row. */
+  private noteSavedForReturn_(savedId: string | undefined): void {
+    const row = this.route_.snapshot.queryParams['row'] as string | undefined
+    if (row && savedId) this.returnTo_.keepDraft(MENU_IMPORT_SAVED_NOTE + row, savedId)
   }
 
   /** Plan 614: a dish opened from a menu section starts on the matching course (dish type), when one fits. */
@@ -1121,7 +1252,8 @@ export class RecipeBuilderPage implements OnInit, OnDestroy {
     }
     ingredients.forEach(
       (ing: { referenceId?: string; amount_net?: number | string; nameHebrew?: string }, i: number) => {
-        if (!ing?.referenceId) return
+        // An unlinked line only blocks the save with a negative quantity.
+        if (!ing?.referenceId && !(ing?.nameHebrew && Number(ing.amount_net) < 0)) return
         const amt = ing.amount_net
         const numAmt = typeof amt === 'number' ? amt : Number(amt)
         const label = ing.nameHebrew || this.translation_.translate('ingredient_n').replace('{n}', String(i + 1))
@@ -1133,26 +1265,40 @@ export class RecipeBuilderPage implements OnInit, OnDestroy {
       }
     )
 
-    const portions = this.recipeForm_.get('serving_portions')?.value
-    if (isDish && (portions == null || Number(portions) < 1)) {
+    if (this.recipeForm_.get('serving_portions')?.invalid) {
       errors.push(this.translation_.translate('servings_invalid_error'))
+    }
+    // Plan 890: a preparation's yield of 0 is refused by the header, not by the form, so it is named here.
+    if (!isDish && !(Number(this.yieldConversionsArray.at(0)?.get('amount')?.value) > 0)) {
+      errors.push(this.translation_.translate('recipe_yield_missing'))
     }
 
     const workflowRows = raw?.workflow_items || []
     if (isDish) {
       workflowRows.forEach(
-        (row: { preparationName?: string; quantity?: number | string; unit?: string }, _i: number) => {
-          if (!row?.preparationName?.trim()) return
+        (row: { preparationName?: string; quantity?: number | string; unit?: string }, i: number) => {
+          const rowName = row?.preparationName?.trim()
+          if (!rowName && !this.workflowArray.at(i)?.invalid) return
+          const label = rowName || String(i + 1)
           const qty = typeof row.quantity === 'number' ? row.quantity : Number(row.quantity)
           if (row.quantity == null || row.quantity === '' || isNaN(qty) || qty < 0) {
-            errors.push(this.translation_.translate('prep_qty_missing').replace('{name}', row.preparationName))
+            errors.push(this.translation_.translate('prep_qty_missing').replace('{name}', label))
           }
           if (!row?.unit?.trim()) {
-            errors.push(this.translation_.translate('prep_unit_missing').replace('{name}', row.preparationName))
+            errors.push(this.translation_.translate('prep_unit_missing').replace('{name}', label))
           }
         }
       )
     }
+
+    this.logisticsBaselineArray.controls.forEach((row, i) => {
+      if (row.get('equipmentId')?.invalid) {
+        errors.push(this.translation_.translate('recipe_equipment_missing').replace('{n}', String(i + 1)))
+      } else if (row.get('quantity')?.invalid) {
+        const equipment = this.logisticsPicker.getEquipmentNameById(row.get('equipmentId')?.value)
+        errors.push(this.translation_.translate('qty_missing_for').replace('{name}', equipment))
+      }
+    })
 
     if (errors.length === 0) return this.translation_.translate('fill_required_fields')
     if (errors.length === 1) return errors[0]
@@ -1164,6 +1310,11 @@ export class RecipeBuilderPage implements OnInit, OnDestroy {
     return this.recipeForm_.get('recipe_type')?.value === 'dish' ? 'dish' : 'recipe'
   }
 
+  /** Plan 885: the AI draft's photo is kept right before the save; a failed upload saves without it. */
+  private async keepSourcePhoto_(): Promise<void> {
+    this.sourceFileId_ = (await this.aiFlow_.keepSourcePhoto()) ?? this.sourceFileId_
+  }
+
   private buildRecipeFromForm(): Recipe {
     const recipe = this.recipeFormService_.buildRecipeFromForm(this.recipeForm_, this.recipeId_(), this.isApproved_())
     const url = this.recipeImageUrl_()
@@ -1171,6 +1322,7 @@ export class RecipeBuilderPage implements OnInit, OnDestroy {
     return {
       ...recipe,
       ...(url ? { imageUrl: url } : {}),
+      ...(this.sourceFileId_ ? { sourceFileId: this.sourceFileId_ } : {}),
       ...(rating > 0 ? { rating: rating } : {}),
       netoConfirmed: this.isNetoConfirmed_()
     }

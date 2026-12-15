@@ -1,0 +1,346 @@
+{
+  "run": "pilot-fix1",
+  "branch": "orch/pilot-fix1",
+  "base": "main",
+  "startedAt": "2026-12-07T02:58:34.517Z",
+  "mainShaAtStart": "6c9627c061b1e9d62423794cf4154d2129550335",
+  "plans": {
+    "877": {
+      "nnn": "877",
+      "title": "Fixes the card pre-check found: price-list import, price-list export, the live prep-sheet banner",
+      "branch": "feat/877-pilot-precheck-fixes",
+      "state": "merged",
+      "round": 1,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-07T03:00:19.418Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-07T03:39:38.807Z"
+        },
+        "builder fix": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-07T03:28:51.629Z"
+        }
+      },
+      "humanItems": [
+        "On the demo owner: import the Hebrew price list and then the downloaded price list; both results read right."
+      ],
+      "history": [
+        {
+          "at": "2026-12-07T03:00:19.282Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-07T03:00:19.419Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-07T03:20:06.172Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-07T03:20:06.527Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-07T03:28:18.143Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-07T03:28:26.002Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-07T03:28:51.243Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-07T03:28:51.487Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-07T03:28:51.631Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-07T03:34:41.881Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-07T03:39:31.358Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-07T03:39:38.809Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-07T03:39:56.892Z",
+          "state": "merging",
+          "round": 1
+        },
+        {
+          "at": "2026-12-07T03:41:03.931Z",
+          "state": "merged",
+          "round": 1
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 9,
+      "sha": "cd9f80f1f2a128d98275009d29b28635e08f8f95",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 1183.7,
+          "tokens": {
+            "input": 6170325,
+            "output": 45320
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 23.9,
+          "tokens": {
+            "input": 123976,
+            "output": 2487
+          },
+          "exit": 0
+        },
+        {
+          "stage": "builder fix",
+          "model": "sonnet",
+          "seconds": 347.5,
+          "tokens": {
+            "input": 234819,
+            "output": 4470
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 16.8,
+          "tokens": {
+            "input": 81447,
+            "output": 1573
+          },
+          "exit": 0
+        }
+      ],
+      "uiCards": [
+        {
+          "card": "`e2e/ui/877-1.spec.ts` against a seeded slot: import `docs/demo-files/price-list-hebrew.csv` → the result line equals the preview counts; reloading `/inventory/",
+          "status": "unchecked",
+          "via": "none",
+          "page": "",
+          "screenshots": [],
+          "round": 0
+        }
+      ],
+      "flakes": [
+        {
+          "command": "pnpm run test:ci",
+          "round": 0,
+          "via": "rerun",
+          "where": "gate",
+          "sha": "24148300eec8612bf98b2dc82007b5199fb0ed4a",
+          "at": "2026-12-07T03:28:17.937Z",
+          "text": "flake: pnpm run test:ci (plan 877, round 0)"
+        }
+      ],
+      "roundCauses": [
+        "round 1: review STOP: major src/app/core/utils/import-file.util.spec.ts:326 done-when: the re-import test strips the 'no_price' reason that the real preview would show"
+      ],
+      "checkedHead": "b247bbed03fd906ec0de8b2deeef028e74298694"
+    }
+  },
+  "notes": [
+    {
+      "at": "2026-12-07T03:00:19.143Z",
+      "plan": "877",
+      "text": "the folder foodVibe1.0-orch-pilot-fix1-877 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-07T03:20:03.259Z",
+      "plan": "877",
+      "text": "builder left undone (round 0): [ui] 877-1 (e2e/ui/877-1.spec.ts, 3 tests): written, not run; Root cause of the four dropped price changes (שמן חמניות, חמאה, שמנת מתוקה, בטטה) not confirmed on the real data. I did not find the demo products for those names. The preview now matches what the server would skip, and a row whose unit f"
+    },
+    {
+      "at": "2026-12-07T03:20:06.368Z",
+      "plan": "877",
+      "text": "[ui] `e2e/ui/877-1.spec.ts` against a seeded slot: import `docs/demo-files/price-list-hebrew.csv` → the result line equals the preview counts; reloading `/inven: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-07T03:28:17.737Z",
+      "plan": "877",
+      "text": "GATE: pnpm run test:ci failed (exit 1); run once more alone under the heavy lock: exit 0 (pass)"
+    },
+    {
+      "at": "2026-12-07T03:40:06.051Z",
+      "plan": "877",
+      "text": "the folder foodVibe1.0-orch-merge-pilot-fix1 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-07T03:41:48.962Z",
+      "text": "FINAL: same tree as plan 877's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch"
+    },
+    {
+      "at": "2026-12-07T03:41:49.661Z",
+      "text": "make this a default? a price-list file with a supplier column treats the same product at different suppliers as separate rows, not duplicates (needed for the app's own download to re-import) — reverse: use the name-only k (trigger: list) — reply: default yes run-list"
+    }
+  ],
+  "attempts": 1,
+  "phase": "finished",
+  "freeDiskGb": 9,
+  "updatedAt": "2026-12-07T03:41:51.296Z",
+  "decisions": [
+    {
+      "id": "D1",
+      "plan": "877",
+      "type": "behaviour",
+      "text": "behaviour: a product row with an unknown unit is no longer saved as a 'unit' product; it is held back for review and counted as skipped, and the reason text now says to fix it in the file — reverse: drop 'unit_unknown' from the held-back rows in file-import.component.ts and restore the old dictionary text for file_import_reason_unit_unknown",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D2",
+      "plan": "877",
+      "type": "behaviour",
+      "text": "behaviour: a matched product whose unit family does not match (e.g. 'unit' against kg) is shown as a review row (new reason 'unit_mismatch', new dictionary key) instead of counted as a price change, because the server skips it — reverse: remove the unit_mismatch branch in classifyProductRow",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D3",
+      "plan": "877",
+      "type": "behaviour",
+      "text": "behaviour: the save result's 'skipped' count includes the rows held back for review, so the result line equals the preview (same + review) — reverse: stop adding the held-back count in save()",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D4",
+      "plan": "877",
+      "type": "behaviour",
+      "text": "behaviour: a price-list file with a supplier column treats the same product at different suppliers as separate rows, not duplicates (needed for the app's own download to re-import) — reverse: use the name-only key in cleanProductRows",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D5",
+      "plan": "877",
+      "type": "behaviour",
+      "text": "behaviour: the prep sheet stores the newer of the stored event's updatedAt and the open copy's, and the live page shows no note for a sheet whose eventUpdatedAt is 0 — reverse: restore `event.updatedAt ?? 0` and drop the `> 0` check",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D6",
+      "plan": "877",
+      "type": "behaviour",
+      "text": "behaviour: the product edit page loads its products through a parent route with the existing kitchen-data resolver, and a child route resolves the product — reverse: put the old single route back (resolve: { product: productResolver })",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D7",
+      "plan": "877",
+      "type": "behaviour",
+      "text": "behaviour: the demo equipment rules (שאפינג, צבתות) now start at minQuantity 0 so an event with no dishes and no guests has an empty loading list; with minQuantity 1 or 4 every event reached them — reverse: restore minQuantity 1 and 4 in demo-pilot-data.js and drop the no-equipment event",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D8",
+      "plan": "877",
+      "type": "seen",
+      "text": "seen: the 877-1 e2e spec (e2e/ui/877-1.spec.ts) asserts the result line from the preview text with a regex; if the dictionary text of file_import_counts or file_import_saved_summary changes it must be updated",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D9",
+      "plan": "877",
+      "type": "behaviour",
+      "text": "behaviour: a matched product row with only the 'no_price' reason counts as unchanged ('same'); an unmatched row with 'no_price' still needs review — reverse: drop the filter line in classifyProductRow and make the price list download omit rows for products with no supplier",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    }
+  ],
+  "finishedAt": "2026-12-07T03:41:51.294Z",
+  "finalGate": {
+    "ok": true,
+    "command": null,
+    "at": "2026-12-07T03:41:51.296Z",
+    "attempt": 1,
+    "blamed": []
+  }
+}

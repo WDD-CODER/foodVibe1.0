@@ -1,5 +1,5 @@
 import type { Product } from '@models/product.model'
-import { getEffectivePrice } from './product-source.util'
+import { getEffectivePrice, noSupplierPriceOf } from './product-source.util'
 
 const product = (sources: { supplierId: string; price: number }[], global?: number): Product =>
   ({ sources: sources.map((s) => ({ ...s, addedAt: 0 })), buy_price_global_: global }) as unknown as Product
@@ -68,5 +68,20 @@ describe('getEffectivePrice', () => {
     expect(getEffectivePrice(p, ['b', 'c'])).toBe(5.5)
     expect(getEffectivePrice(p, 'gone')).toBe(5)
     expect(getEffectivePrice(p, null)).toBe(5)
+  })
+})
+
+describe('noSupplierPriceOf (plan 881)', () => {
+  it('is the price saved without a supplier, else null', () => {
+    expect(
+      noSupplierPriceOf(
+        product([
+          { supplierId: 'a', price: 4 },
+          { supplierId: '', price: 9 }
+        ])
+      )
+    ).toBe(9)
+    expect(noSupplierPriceOf(product([{ supplierId: 'a', price: 4 }]))).toBeNull()
+    expect(noSupplierPriceOf(product([{ supplierId: '', price: 0 }]))).toBeNull()
   })
 })

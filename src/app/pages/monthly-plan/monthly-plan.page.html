@@ -57,6 +57,16 @@
     }
   </section>
 
+  <section class="mp-card c-glass-panel" data-testid="mp-close-section">
+    <app-month-close-bar
+      [month]="month"
+      [missing]="missingNames_()"
+      [busy]="isClosing_() || isSaving_()"
+      (closeRequested)="closeMonth()"
+      (reopenRequested)="reopenMonth($event)"
+    />
+  </section>
+
   <div class="mp-body">
     <div class="mp-inputs">
       <!-- Keyed on the month: every forecast / actual pair starts closed when another month opens. -->
@@ -102,7 +112,27 @@
           [disabled]="isClosed_()"
           (actualChange)="setPurchases($event)"
         />
-        <span class="mp-muted" data-testid="mp-purchases-label">{{ 'mp_purchases_label' | translatePipe }}</span>
+        <span class="mp-muted" data-testid="mp-purchases-label"
+          >{{ 'mp_purchases_label' | translatePipe }}@if (purchasesSource_() === 'invoices') { · {{
+          'mp_purchases_from_invoices' | translatePipe }}}</span
+        >
+        @if (!isClosed_()) {
+        <button
+          type="button"
+          class="c-btn-secondary"
+          data-testid="mp-from-invoices"
+          [appTooltip]="'mp_from_invoices_hint' | translatePipe"
+          [disabled]="isReading_()"
+          [attr.aria-busy]="isReading_() || null"
+          (click)="fillFromInvoices()"
+        >
+          {{ (isReading_() ? 'saving' : 'mp_from_invoices') | translatePipe }}
+        </button>
+        @if (invoiceFailed_()) {
+        <p class="mp-muted" role="alert" data-testid="mp-invoices-error">{{ 'mp_invoices_failed' | translatePipe }}</p>
+        } @else if (invoiceLine_()) {
+        <p class="mp-muted" data-testid="mp-invoices-line">{{ invoiceLine_() }}</p>
+        } }
       </section>
 
       <section class="mp-card c-glass-panel" data-testid="mp-fixed">

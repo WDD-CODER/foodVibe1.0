@@ -299,3 +299,126 @@ describe('priceAtSupplier (plan 819)', () => {
     expect(priceAtSupplier(line, byId)).toBe(line)
   })
 })
+
+describe('priceAtSupplier with a pack (plan 843)', () => {
+  const product = {
+    _id: 'p1',
+    sources: [
+      {
+        supplierId: 's1',
+        price: 6,
+        packSize: 25,
+        packUnit: 'שק',
+        packPrice: 150,
+        sku: 'K-25',
+        supplierProductName: 'קמח לבן'
+      },
+      { supplierId: 's2', price: 4 },
+      { supplierId: 's3', price: 6, packSize: 25 }
+    ]
+  } as unknown as Product
+  const byId = new Map([['p1', product]])
+
+  it('60 kg on a 25 kg pack is 3 packs at the pack price', () => {
+    const out = priceAtSupplier(rawLine({ productId: 'p1', supplierId: 's1', buyQty: 60 }), byId)
+    expect(out.pack).toEqual({ count: 3, size: 25, unit: 'שק' })
+    expect(out.purchase).toEqual({ unit: 'שק', count: 3 })
+    expect(out.lineCost).toBe(450)
+  })
+
+  it('an exact multiple does not add a pack', () => {
+    expect(priceAtSupplier(rawLine({ productId: 'p1', supplierId: 's1', buyQty: 50 }), byId).pack?.count).toBe(2)
+  })
+
+  it('without a pack price the cost is packs x size x price', () => {
+    expect(priceAtSupplier(rawLine({ productId: 'p1', supplierId: 's3', buyQty: 60 }), byId).lineCost).toBe(450)
+  })
+
+  it("no pack keeps today's line", () => {
+    const out = priceAtSupplier(rawLine({ productId: 'p1', supplierId: 's2', buyQty: 3 }), byId)
+    expect(out.lineCost).toBe(12)
+    expect(out.pack).toBeUndefined()
+    expect(out.purchase).toBeUndefined()
+  })
+
+  it('carries the supplier name and code to the line and the message', () => {
+    const out = priceAtSupplier(rawLine({ productId: 'p1', supplierId: 's1', buyQty: 60 }), byId)
+    expect(out.supplierProductName).toBe('קמח לבן')
+    expect(out.sku).toBe('K-25')
+    const card = { supplierId: 's1', name: 'ספק', phone: null, lines: [out], total: 450, partial: false }
+    const message = buildOrderMessage({ business: 'מטבח', eventName: 'אירוע' }, card, (k) => k)
+    expect(message).toContain('קמח לבן – 60 kg (3 שק) · order_msg_sku K-25')
+  })
+})
+
+describe('priceAtSupplier with a purchase unit (plan 881)', () => {
+  const product = {
+    _id: 'p1',
+    baseUnit: 'kg',
+    sources: [
+      { supplierId: 's1', price: 6, packSize: 25, packUnit: 'שק', packPrice: 150 },
+      { supplierId: 's2', price: 4, packSize: 5, packUnit: 'שקית' }
+    ],
+    purchaseOptions: [
+      { unitSymbol: 'ml-box', conversionRate: 3, uom: 'ml', supplierIds: ['s1'] },
+      { unitSymbol: 'crate', conversionRate: 10, uom: 'kg', priceOverride: 55, supplierIds: ['s1'] }
+    ]
+  } as unknown as Product
+  const byId = new Map([['p1', product]])
+
+  it('rounds by the purchase unit that lists the supplier and is in the base unit, at its own price', () => {
+    const out = priceAtSupplier(rawLine({ productId: 'p1', supplierId: 's1', buyQty: 21 }), byId)
+    expect(out.pack).toEqual({ count: 3, size: 10, unit: 'crate' })
+    expect(out.lineCost).toBe(165)
+  })
+
+  it('still reads a legacy source pack when no purchase unit lists the supplier', () => {
+    const out = priceAtSupplier(rawLine({ productId: 'p1', supplierId: 's2', buyQty: 11 }), byId)
+    expect(out.pack).toEqual({ count: 3, size: 5, unit: 'שקית' })
+    expect(out.lineCost).toBe(60)
+  })
+})
+
+describe('messages leave out lines with nothing to order (plan 854)', () => {
+  const head = { business: 'מטבח', eventName: 'אירוע' }
+  const mk = (name: string, buyQty: number): RawLine => ({
+    productId: name,
+    name,
+    unit: 'kg',
+    netQty: buyQty,
+    buyQty,
+    supplierId: 's1',
+    recipeSupplierId: 's1',
+    movedFrom: null,
+    lineCost: 0,
+    dishIds: [],
+    status: 'ok'
+  })
+  const cardOf = (name: string, lines: RawLine[]) => ({
+    supplierId: name,
+    name,
+    phone: null,
+    lines,
+    total: 0,
+    partial: false
+  })
+
+  it('the copy message skips a covered line', () => {
+    const text = buildOrderMessage(head, cardOf('ספקא', [mk('בצל', 0), mk('שום', 2)]), (k) => k)
+    expect(text).not.toContain('בצל')
+    expect(text).toContain('שום – 2 kg')
+  })
+
+  it('the all-orders message skips covered lines and cards with no line left', () => {
+    const text = buildAllOrdersMessage(
+      head,
+      [cardOf('ספקא', [mk('בצל', 0)]), cardOf('ספקב', [mk('שום', 2), mk('גזר', 0)])],
+      (k) => k
+    )
+    expect(text).not.toContain('ספקא')
+    expect(text).not.toContain('בצל')
+    expect(text).not.toContain('גזר')
+    expect(text).toContain('ספקב')
+    expect(text).toContain('שום – 2 kg')
+  })
+})

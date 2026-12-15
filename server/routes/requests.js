@@ -5,6 +5,7 @@
  * Plan 550 adds approve, decline and the decision log (approve / decline / ask) to this router.
  */
 const { Router } = require('express')
+const { publishAfterWrite } = require('../services/live-bus')
 const mongoose = require('mongoose')
 const { verifyToken } = require('../middleware/auth')
 const { requireModule, businessModules } = require('../middleware/require-module')
@@ -29,6 +30,15 @@ const {
 
 const TYPE = 'requests'
 const router = Router()
+
+// Plan 872: a notice after each write; an approve also creates a booking or an event and updates the client.
+router.use(publishAfterWrite((path, req, body) => {
+  const id = path.split('/').filter(Boolean)[0]
+  const own = { entity: 'requests', ids: id ? [id] : [body?._id], kind: id ? 'update' : 'create' }
+  return path.endsWith('/approve')
+    ? [own, { entity: 'bookings', ids: [], kind: 'create' }, { entity: 'menuEvents', ids: [], kind: 'create' }, { entity: 'clients', ids: [], kind: 'update' }]
+    : [own]
+}))
 const NOT_FOUND = { error: 'Request not found' }
 /** Statuses a member may still change what the customer wants in. */
 const OPEN = ['new', 'qualified', 'needs_info']

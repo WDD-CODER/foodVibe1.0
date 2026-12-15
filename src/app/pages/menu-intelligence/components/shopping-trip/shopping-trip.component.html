@@ -1,0 +1,105 @@
+<app-modal-shell size="fluid" titleKey="shopping_trip" (dismissed)="close.emit()">
+  <div class="st-sheet">
+    <div class="st-bar">
+      <span class="st-progress">{{ progress_() }}</span>
+      <button type="button" class="c-icon-btn" (click)="close.emit()" [attr.aria-label]="'close' | translatePipe">
+        <lucide-icon name="x" [size]="18"></lucide-icon>
+      </button>
+    </div>
+
+    <form class="st-add" (ngSubmit)="add()">
+      <input
+        class="c-input st-add-name"
+        name="shoppingName"
+        type="text"
+        maxlength="80"
+        [ngModel]="newName_()"
+        (ngModelChange)="newName_.set($event)"
+        [appDisabledWhy]="finishedWhy_()"
+        [placeholder]="'shopping_trip_add_ph' | translatePipe"
+        [attr.aria-label]="'shopping_trip_add_ph' | translatePipe"
+      />
+      <input
+        class="c-input st-add-qty"
+        name="shoppingQty"
+        type="text"
+        maxlength="40"
+        [ngModel]="newQty_()"
+        (ngModelChange)="newQty_.set($event)"
+        [appDisabledWhy]="finishedWhy_()"
+        [placeholder]="'shopping_trip_qty_ph' | translatePipe"
+        [attr.aria-label]="'shopping_trip_qty_ph' | translatePipe"
+      />
+      <button type="submit" class="c-btn-primary" [attr.aria-busy]="adding_()" [appDisabledWhy]="addWhy_()">
+        <lucide-icon name="plus" [size]="16"></lucide-icon>
+        {{ 'shopping_trip_add' | translatePipe }}
+      </button>
+    </form>
+
+    @if (trip_(); as trip) {
+      @if (trip.total === 0) {
+        <app-empty-state messageKey="shopping_trip_empty" icon="shopping-cart" />
+      } @else {
+        @for (group of trip.groups; track group.key) {
+          <section class="st-group">
+            <h4 class="st-group-title">
+              {{ group.title }}
+              <span class="st-group-count">({{ group.done }}/{{ group.lines.length }})</span>
+            </h4>
+            <ul class="st-lines">
+              @for (line of group.lines; track line.key) {
+                <li class="st-line" [class.is-taken]="line.taken">
+                  <label class="st-row">
+                    <input
+                      type="checkbox"
+                      class="st-check"
+                      [checked]="line.taken"
+                      [attr.aria-busy]="isPending(line.key)"
+                      [appDisabledWhy]="finishedWhy_()"
+                      [attr.aria-label]="('shopping_trip_mark_taken' | translatePipe) + ' ' + line.name"
+                      (change)="tick(line, $event)"
+                    />
+                    <bdi class="st-name">{{ line.name }}</bdi>
+                    @if (line.qtyText) {
+                      <span class="st-qty" dir="ltr">
+                        {{ line.qtyText }}
+                        @if (line.purchaseText) {
+                          ({{ line.purchaseText }})
+                        }
+                      </span>
+                    }
+                    @if (!line.extraId) {
+                      @if (line.supplierName) {
+                        <span class="st-supplier">{{ line.supplierName }}</span>
+                      } @else {
+                        <span
+                          class="c-chip c-chip--tag st-no-supplier"
+                          [appTooltip]="'shopping_trip_no_supplier_hint' | translatePipe"
+                          tabindex="0"
+                          >{{ 'no_supplier' | translatePipe }}</span
+                        >
+                      }
+                    }
+                  </label>
+                  @if (line.extraId) {
+                    <button
+                      type="button"
+                      class="c-icon-btn"
+                      [appDisabledWhy]="finishedWhy_()"
+                      [attr.aria-label]="'shopping_trip_remove' | translatePipe"
+                      (click)="remove(line)"
+                    >
+                      <lucide-icon name="trash-2" [size]="16"></lucide-icon>
+                    </button>
+                  }
+                </li>
+              }
+            </ul>
+          </section>
+        }
+      }
+    } @else {
+      <app-loader size="small" />
+    }
+  </div>
+</app-modal-shell>

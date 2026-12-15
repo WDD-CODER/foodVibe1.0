@@ -7,7 +7,7 @@
 const mongoose = require('mongoose');
 const { AI_PRICES } = require('../constants/ai-prices');
 const { jerusalemDate } = require('../middleware/usage');
-const { isScanFeature } = require('./ai-allowance');
+const { isScanFeature, INVOICE_SCAN_FEATURES } = require('./ai-allowance');
 
 const COLLECTION = 'aiUsage';
 const pending = new Set();
@@ -166,10 +166,16 @@ async function _waitForUsageWritesForTests() {
 }
 
 /** Totals per group key over `day` in [from, to]; `groupBy=business` adds the business name. */
-async function aggregateAiUsage(db, { from, to, groupBy, businessId }) {
-  const field = { business: '$businessId', feature: '$feature', model: '$model', day: '$day' }[groupBy];
+async function aggregateAiUsage(db, { from, to, groupBy, businessId, kind }) {
+  const field = {
+    business: '$businessId', feature: '$feature', model: '$model', day: '$day',
+    month: { $substrBytes: ['$day', 0, 7] },
+  }[groupBy];
   const match = { day: { $gte: from, $lte: to } };
   if (businessId) match.businessId = businessId;
+  // Plan 803: scan = a scan feature, regular = anything else; by feature name, so old rows are told apart too.
+  if (kind === 'scan') match.feature = { $in: [...INVOICE_SCAN_FEATURES] };
+  else if (kind === 'regular') match.feature = { $nin: [...INVOICE_SCAN_FEATURES] };
   const groups = await db.collection(COLLECTION).aggregate([
     { $match: match },
     { $group: {
@@ -182,7 +188,7 @@ async function aggregateAiUsage(db, { from, to, groupBy, businessId }) {
       totalTokens: { $sum: '$totalTokens' },
       estCostUsd: { $sum: '$estCostUsd' },
     } },
-    { $sort: { estCostUsd: -1, _id: 1 } },
+    { $sort: groupBy === 'month' ? { _id: 1 } : { estCostUsd: -1, _id: 1 } },
   ]).toArray();
 
   let names = new Map();
@@ -212,4 +218,24 @@ async function aggregateAiUsage(db, { from, to, groupBy, businessId }) {
   return { rows, totals };
 }
 
-module.exports = { estimateCostUsd, recordAiUsage, markAiUsageRejected, trackAiOutcome, aggregateAiUsage, _waitForUsageWritesForTests };
+/**
+ * Plan 803: the tokens of the invoice-scan rows of one Israel month (`YYYY-MM`) per business, as a Map
+ * businessId -> { calls, inputTokens, outputTokens, totalTokens }. One grouped query for all businesses.
+ */
+async function scanTokensByBusiness(db, month) {
+  const groups = await db.collection(COLLECTION).aggregate([
+    { $match: { feature: { $in: [...INVOICE_SCAN_FEATURES] }, day: { $gte: `${month}-01`, $lte: `${month}-31` } } },
+    { $group: {
+      _id: '$businessId',
+      calls: { $sum: 1 },
+      inputTokens: { $sum: '$inputTokens' },
+      outputTokens: { $sum: '$outputTokens' },
+      totalTokens: { $sum: '$totalTokens' },
+    } },
+  ]).toArray();
+  return new Map(groups.map(g => [g._id, {
+    calls: g.calls, inputTokens: g.inputTokens, outputTokens: g.outputTokens, totalTokens: g.totalTokens,
+  }]));
+}
+
+module.exports = { estimateCostUsd, recordAiUsage, markAiUsageRejected, trackAiOutcome, aggregateAiUsage, scanTokensByBusiness, _waitForUsageWritesForTests };

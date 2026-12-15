@@ -1,16 +1,20 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { signal } from '@angular/core'
-import { LucideAngularModule, Palette } from 'lucide-angular'
+import { Bookmark, LucideAngularModule, Palette } from 'lucide-angular'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
-import { Router, provideRouter } from '@angular/router'
+import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router'
+import { BehaviorSubject, of } from 'rxjs'
 import type { ModuleKey } from '@schemas/modules-pure'
 import { MenuLibraryListComponent } from './menu-library-list.component'
 import { MenuEventDataService } from '@services/menu-event-data.service'
 import { ModuleService } from '@services/module.service'
 import { UserService } from '@services/user.service'
 import type { EventStage, MenuEvent } from '@models/menu-event.model'
+import { PermissionService } from '@services/permission.service'
+import { KitchenStateService } from '@services/kitchen-state.service'
+import { ProductImportService, type PriceRise } from '@services/product-import.service'
 
 describe('MenuLibraryListComponent stage filter', () => {
   let fixture: ComponentFixture<MenuLibraryListComponent>
@@ -35,8 +39,12 @@ describe('MenuLibraryListComponent stage filter', () => {
   const filter = () => component as unknown as { stageFilter_: { (): string; set(v: string): void } }
 
   const modulesOn = signal<ModuleKey[]>([])
+  let canEditMoney: boolean
+  let rises: PriceRise[]
 
   beforeEach(async () => {
+    canEditMoney = true
+    rises = []
     modulesOn.set([])
     sessionStorage.clear()
     store = signal<MenuEvent[]>([
@@ -48,7 +56,7 @@ describe('MenuLibraryListComponent stage filter', () => {
       make('f', 'inquiry', { legacy: true })
     ])
     await TestBed.configureTestingModule({
-      imports: [MenuLibraryListComponent, LucideAngularModule.pick({ ...TEST_LUCIDE_ICONS, Palette })],
+      imports: [MenuLibraryListComponent, LucideAngularModule.pick({ ...TEST_LUCIDE_ICONS, Palette, Bookmark })],
       providers: [
         { provide: ModuleService, useValue: { has: (key: ModuleKey) => modulesOn().includes(key) } },
         provideHttpClient(),
@@ -56,9 +64,27 @@ describe('MenuLibraryListComponent stage filter', () => {
         provideRouter([]),
         {
           provide: MenuEventDataService,
-          useValue: { allMenuEvents_: store.asReadonly(), loadState_: signal('ready') }
+          useValue: {
+            allMenuEvents_: store.asReadonly(),
+            loadState_: signal('ready'),
+            ensureLoaded: () => Promise.resolve()
+          }
         },
-        { provide: UserService, useValue: { isLoggedIn: () => true, user_: signal(null), isOwner_: () => false } }
+        { provide: UserService, useValue: { isLoggedIn: () => true, user_: signal(null), isOwner_: () => false } },
+        {
+          provide: PermissionService,
+          useValue: { can: () => canEditMoney, isOwner_: () => canEditMoney, isStaff_: () => false }
+        },
+        {
+          provide: KitchenStateService,
+          useValue: {
+            recipes_: () => [
+              { _id: 'r1', ingredients: [{ type: 'product', referenceId: 'p1' }] },
+              { _id: 'r2', ingredients: [{ type: 'product', referenceId: 'p2' }] }
+            ]
+          }
+        },
+        { provide: ProductImportService, useValue: { getPriceRises: () => Promise.resolve(rises) } }
       ]
     }).compileComponents()
     fixture = TestBed.createComponent(MenuLibraryListComponent)
@@ -66,9 +92,21 @@ describe('MenuLibraryListComponent stage filter', () => {
     fixture.detectChanges()
   })
 
-  it('opens on the "active" view that hides finished and not-closed events', () => {
+  it('opens on the default view that keeps finished events and hides not-closed ones (plan 880)', () => {
     expect(filter().stageFilter_()).toBe('active')
-    expect(names()).toEqual(jasmine.arrayWithExactContents(['אירוע a', 'אירוע b', 'אירוע c', 'אירוע f']))
+    expect(names()).toEqual(jasmine.arrayWithExactContents(['אירוע a', 'אירוע b', 'אירוע c', 'אירוע d', 'אירוע f']))
+  })
+
+  it('marks only the finished row as done, with the chip, dimmed (plan 880)', () => {
+    const host = fixture.nativeElement as HTMLElement
+    document.body.appendChild(host)
+    const done = Array.from(host.querySelectorAll<HTMLElement>('.c-list-row.event-row--done'))
+    expect(done.length).toBe(1)
+    expect(done[0].querySelector('.c-row-link')?.textContent?.trim()).toBe('אירוע d')
+    expect(done[0].querySelector('.done-chip')?.textContent?.trim()).toBe('event_done_chip')
+    expect(host.querySelectorAll('.done-chip').length).toBe(1)
+    expect(getComputedStyle(done[0].querySelector('.c-row-link')!).opacity).toBe('0.6')
+    host.remove()
   })
 
   it('stage=all shows every event', () => {
@@ -91,7 +129,7 @@ describe('MenuLibraryListComponent stage filter', () => {
 
   it('shows a stage chip on every card and the "ישן" tag only on legacy events', () => {
     const cards = Array.from(fixture.nativeElement.querySelectorAll('.c-list-row')) as HTMLElement[]
-    expect(cards.length).toBe(4)
+    expect(cards.length).toBe(5)
     expect(cards.every((card) => !!card.querySelector('.c-chip--tag'))).toBeTrue()
     const legacy = cards.filter((card) => (card.textContent ?? '').includes('event_legacy'))
     expect(legacy.length).toBe(1)
@@ -125,6 +163,100 @@ describe('MenuLibraryListComponent stage filter', () => {
     ) as HTMLButtonElement
     del.click()
     expect(spy).toHaveBeenCalledTimes(1)
+  })
+
+  describe('open balances (plan 835)', () => {
+    const priced = { foodCost: 0, revenue: 1000, profit: 0, profitPct: null, partial: false, computedAt: 1 }
+    const chips = () => Array.from(fixture.nativeElement.querySelectorAll('.balance-chip')) as HTMLElement[]
+    const toggle = () => fixture.nativeElement.querySelector('.open-balances-btn') as HTMLButtonElement | null
+
+    beforeEach(() => {
+      filter().stageFilter_.set('all')
+      store.set([
+        make('o', 'ordering', { pricing: priced, deposit: { amount: 400 } }),
+        make('l', 'ordering', {
+          pricing: priced,
+          payments: [{ _id: 'p', amount: 100, dueDate: '2020-01-01' }]
+        }),
+        make('d', 'finished', { pricing: priced, deposit: { amount: 100 } }),
+        make('paid', 'ordering', { pricing: priced, deposit: { amount: 1000 } }),
+        make('q', 'quote_sent', { pricing: priced }),
+        make('n', 'not_closed', { pricing: priced })
+      ])
+      fixture.detectChanges()
+    })
+
+    it('shows a chip on booked events with money owed, red when overdue or finished', () => {
+      expect(chips().length).toBe(3)
+      const byName = (name: string) => chips().find((c) => c.closest('.c-list-row')?.textContent?.includes(name))!
+      expect(byName('אירוע o').classList).toContain('c-chip--amber')
+      expect(byName('אירוע o').textContent).toContain('₪600.00')
+      expect(byName('אירוע l').classList).toContain('c-chip--red')
+      expect(byName('אירוע d').classList).toContain('c-chip--red')
+    })
+
+    it('the header button shows the total and filters to events with a balance', () => {
+      expect(toggle()!.textContent).toContain('₪2,500.00')
+      toggle()!.click()
+      fixture.detectChanges()
+      expect(names()).toEqual(jasmine.arrayWithExactContents(['אירוע o', 'אירוע l', 'אירוע d']))
+      toggle()!.click()
+      fixture.detectChanges()
+      expect(names().length).toBe(6)
+    })
+
+    it('with the button on and the default stage filter, a finished event that owes money is listed (plan 880)', () => {
+      filter().stageFilter_.set('active')
+      fixture.detectChanges()
+      toggle()!.click()
+      fixture.detectChanges()
+      expect(names()).toEqual(jasmine.arrayWithExactContents(['אירוע o', 'אירוע l', 'אירוע d']))
+    })
+
+    it('the button ignores a picked stage but keeps the other filters (plan 880)', () => {
+      filter().stageFilter_.set('quote_sent')
+      toggle()!.click()
+      fixture.detectChanges()
+      expect(names().length).toBe(3)
+      ;(component as unknown as { searchQuery_: { set(v: string): void } }).searchQuery_.set('אירוע d')
+      fixture.detectChanges()
+      expect(names()).toEqual(['אירוע d'])
+    })
+
+    it('?balances=1 turns the open-balances filter on (plan 880)', () => {
+      const route = TestBed.inject(ActivatedRoute)
+      Object.defineProperty(route, 'queryParamMap', { value: of(convertToParamMap({ balances: '1' })) })
+      fixture = TestBed.createComponent(MenuLibraryListComponent)
+      component = fixture.componentInstance
+      fixture.detectChanges()
+      expect(toggle()!.getAttribute('aria-pressed')).toBe('true')
+      expect(names()).toEqual(jasmine.arrayWithExactContents(['אירוע o', 'אירוע l', 'אירוע d']))
+    })
+
+    it('turning the button off after ?balances=1 stays off on later URL changes (plan 880)', () => {
+      const params$ = new BehaviorSubject(convertToParamMap({ balances: '1' }))
+      Object.defineProperty(TestBed.inject(ActivatedRoute), 'queryParamMap', { value: params$ })
+      fixture = TestBed.createComponent(MenuLibraryListComponent)
+      component = fixture.componentInstance
+      filter().stageFilter_.set('all')
+      fixture.detectChanges()
+      toggle()!.click()
+      params$.next(convertToParamMap({ balances: '1', q: 'x' }))
+      params$.next(convertToParamMap({ balances: '1', new: 'inquiry' }))
+      fixture.detectChanges()
+      expect(toggle()!.getAttribute('aria-pressed')).toBe('false')
+      expect(names().length).toBe(6)
+    })
+
+    it('a user who may not edit money sees no chip and no button', () => {
+      canEditMoney = false
+      fixture = TestBed.createComponent(MenuLibraryListComponent)
+      component = fixture.componentInstance
+      filter().stageFilter_.set('all')
+      fixture.detectChanges()
+      expect(chips().length).toBe(0)
+      expect(toggle()).toBeNull()
+    })
   })
 
   describe('revenue and food cost from the pricing summary (plan 445)', () => {
@@ -169,6 +301,90 @@ describe('MenuLibraryListComponent stage filter', () => {
       ts().sortOrder_.set('desc')
       fixture.detectChanges()
       expect(names()).toEqual(['אירוע high', 'אירוע low', 'אירוע none'])
+    })
+  })
+
+  describe('out-of-date price marker (plan 828)', () => {
+    const cache = {
+      foodCost: 4000,
+      revenue: 10000,
+      grossRevenue: 11800,
+      profit: 6000,
+      profitPct: 60,
+      partial: false,
+      computedAt: 1000
+    }
+    const withItem = (recipeId: string): Partial<MenuEvent> => ({
+      sections: [
+        {
+          _id: 's1',
+          name: '',
+          sortOrder: 1,
+          items: [{ recipeId, recipeType: 'dish', derivedPortions: 0 }]
+        }
+      ]
+    })
+    const marker = () => fixture.nativeElement.querySelector('[data-testid="event-price-stale"]') as HTMLElement | null
+    const rise = (productId: string, at: number): PriceRise => ({
+      productId,
+      supplierId: 's',
+      from: 1,
+      to: 2,
+      changePct: 100,
+      at
+    })
+
+    /** Recreates the component so the rise lookup runs against the current `rises` / `canEditMoney`. */
+    async function reload(events: MenuEvent[]): Promise<void> {
+      store.set(events)
+      fixture = TestBed.createComponent(MenuLibraryListComponent)
+      component = fixture.componentInstance
+      fixture.detectChanges()
+      await fixture.whenStable()
+      fixture.detectChanges()
+    }
+
+    it('shows for a cache without grossRevenue, with the VAT text', async () => {
+      const { grossRevenue: _g, ...old } = cache
+      await reload([make('x', 'inquiry', { pricing: old })])
+      expect(marker()).not.toBeNull()
+      expect(fixture.nativeElement.querySelector('.c-list-row')?.textContent).not.toContain('event_price_stale_rise')
+    })
+
+    it('shows when a used product rose after computedAt', async () => {
+      rises = [rise('p1', 2000)]
+      await reload([make('x', 'inquiry', { pricing: cache, ...withItem('r1') })])
+      expect(marker()).not.toBeNull()
+    })
+
+    it('does not show for a rise before computedAt or on an unused product', async () => {
+      rises = [rise('p1', 500), rise('p2', 2000)]
+      await reload([make('x', 'inquiry', { pricing: cache, ...withItem('r1') })])
+      expect(marker()).toBeNull()
+    })
+
+    it('does not show for a finished event', async () => {
+      const { grossRevenue: _g, ...old } = cache
+      store.set([make('x', 'finished', { pricing: old })])
+      filter().stageFilter_.set('all')
+      await reload([make('x', 'finished', { pricing: old })])
+      filter().stageFilter_.set('all')
+      fixture.detectChanges()
+      expect(marker()).toBeNull()
+    })
+
+    it('does not show for a user who may not edit money', async () => {
+      canEditMoney = false
+      const { grossRevenue: _g, ...old } = cache
+      await reload([make('x', 'inquiry', { pricing: old })])
+      expect(marker()).toBeNull()
+    })
+
+    it('the revenue column shows grossRevenue, falling back to revenue', () => {
+      const ts = component as unknown as { getTotalSalePriceDisplay(e: MenuEvent): string }
+      expect(ts.getTotalSalePriceDisplay(make('x', 'inquiry', { pricing: cache }))).toBe('₪11,800.00')
+      const { grossRevenue: _g, ...old } = cache
+      expect(ts.getTotalSalePriceDisplay(make('x', 'inquiry', { pricing: old }))).toBe('₪10,000.00')
     })
   })
 
@@ -230,6 +446,55 @@ describe('MenuLibraryListComponent stage filter', () => {
         host.remove()
       })
     }
+  })
+
+  describe('duplicate and templates (plan 832)', () => {
+    const rowButtons = () =>
+      Array.from(
+        fixture.nativeElement.querySelectorAll('.c-list-row app-row-actions-menu .c-icon-btn')
+      ) as HTMLElement[]
+    const dialog = () => fixture.nativeElement.querySelector('app-event-copy-dialog') as HTMLElement | null
+
+    it('the duplicate icon opens the popup in duplicate mode', () => {
+      const copy = fixture.nativeElement.querySelector(
+        '.c-list-row [aria-label="event_duplicate"]'
+      ) as HTMLButtonElement
+      expect(dialog()).toBeNull()
+      copy.click()
+      fixture.detectChanges()
+      expect(dialog()).not.toBeNull()
+      expect(dialog()!.textContent).toContain('event_copy_client_none')
+    })
+
+    it('an owner gets the save-as-template icon and the "מתבנית" header button', () => {
+      expect(rowButtons().some((b) => b.getAttribute('aria-label') === 'event_save_as_template')).toBeTrue()
+      expect(fixture.nativeElement.querySelector('[data-testid="event-from-template"]')).not.toBeNull()
+    })
+
+    it('save as template opens the popup in save mode', () => {
+      const save = fixture.nativeElement.querySelector(
+        '.c-list-row [data-testid="event-save-template"]'
+      ) as HTMLButtonElement
+      save.click()
+      fixture.detectChanges()
+      expect(dialog()?.textContent).toContain('event_template_name')
+    })
+
+    it('a user who is not an owner sees neither template control but keeps the duplicate icon', () => {
+      canEditMoney = false
+      fixture = TestBed.createComponent(MenuLibraryListComponent)
+      component = fixture.componentInstance
+      fixture.detectChanges()
+      expect(fixture.nativeElement.querySelector('[data-testid="event-save-template"]')).toBeNull()
+      expect(fixture.nativeElement.querySelector('[data-testid="event-from-template"]')).toBeNull()
+      expect(fixture.nativeElement.querySelector('.c-list-row [aria-label="event_duplicate"]')).not.toBeNull()
+    })
+
+    it('renders the popup outside .menu-library-container', () => {
+      ;(fixture.nativeElement.querySelector('.c-list-row [aria-label="event_duplicate"]') as HTMLButtonElement).click()
+      fixture.detectChanges()
+      expect(dialog()?.closest('.menu-library-container')).toBeNull()
+    })
   })
 
   describe('new-inquiry window placement (plan 460)', () => {

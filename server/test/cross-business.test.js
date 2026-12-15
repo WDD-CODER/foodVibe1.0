@@ -53,7 +53,9 @@ const BODY = {
   equipment: () => equipmentBody({ nameHebrew: 'סיר X' }),
   venues: () => venueBody({ nameHebrew: 'אולם X' }),
   menuEvents: () => menuEventBody({ name: 'אירוע X' }),
+  eventTemplates: () => ({ name: 'תבנית X', eventType: 'wedding', servingType: 'plated', guestCount: 50, sections: [] }),
   menuDesigns: () => ({ ...baseDesign('classic'), name: 'עיצוב X' }),
+  productionUnits: () => ({ name: 'יחידה X', eventIds: ['ex1'] }),
   taxonomyTerms: () => ({ kind: 'allergen', key: 'lupinx', sortOrder: 0 }),
   clients: () => ({ name: 'לקוח X', phone: '050-111 2222' }),
   frontDeskProfiles: () => ({ businessType: 'other', slug: 'cross-x', displayName: 'עסק X', hours: [], requestKinds: {}, assistant: { level: 0, tone: 'warm' } }),
@@ -65,6 +67,12 @@ const BODY = {
   invoices: () => ({}),
   diagnoses: () => ({}),
   stockCounts: () => ({}),
+  // Plan 846: written only by its router.
+  goodsReceipts: () => ({}),
+  // Plan 861: written only by server code.
+  stockMovements: () => ({}),
+  // Plan 862: written only by its router.
+  wasteEntries: () => ({}),
   // floorPlans / waitlistEntries: written only by their routers (plan 662, C-REGISTRY-R).
   floorPlans: () => ({}),
   waitlistEntries: () => ({}),
@@ -72,6 +80,15 @@ const BODY = {
   menuDishes: () => menuDishBody({ name: 'מנה X' }),
   dishSalesMonths: () => dishMonthBody(),
   dishSalesAliases: () => dishAliasBody({ name: 'שם X' }),
+  // Plan 845: a saved supplier order (generic API).
+  purchaseOrders: () => ({
+    supplierId: 'sup-X', supplierName: 'ספק X', eventIds: ['evt-X'], source: 'event', status: 'draft',
+    lines: [{ productId: 'p-X', name: 'עגבניה', unit: 'kg', buyQty: 2, expectedPrice: 8 }], expectedTotal: 16, sendCount: 0,
+  }),
+  // Plan 863: a storage area (generic API).
+  stockAreas: () => ({ name: 'אזור X', productIds: ['p-X'] }),
+  // Plan 882: a kept menu import (generic API).
+  menuImports: () => ({ fileName: 'menu-X.jpg', done: false, rows: [{ id: 1, name: 'מנה X', description: '', selected: false, state: 'idle' }] }),
   VERSION_HISTORY: () => ({ entityType: 'recipes', entityId: 'entity-X', note: 'x' }),
   activity_log: () => ({ action: 'x', at: 1 }),
   DICTIONARY_OVERRIDES: () => ({ items: { a: 'b' } }),

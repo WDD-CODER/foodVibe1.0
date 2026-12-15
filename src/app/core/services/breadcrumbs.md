@@ -8,15 +8,19 @@ Singleton services for data, state, modals, HTTP concerns, logging, export, and 
 
 | File/Directory | Purpose | Key Exports |
 |---------------|---------|-------------|
+| `ai-recipe-draft.service.ts` | Hands an AI draft to the recipe builder, with its photo or stored source file (plan 890) | AiRecipeDraftService |
 | `async-storage.service.ts` | Key-value persistence (IndexedDB/localStorage) | StorageService, BACKUP_ENTITY_TYPES, STORAGE_ERROR_MESSAGE |
 | `product-data.service.ts` | Product CRUD (on BaseEntityDataService; loads on start) | ProductDataService |
 | `dish-data.service.ts` | Dish CRUD (on BaseEntityDataService) | DishDataService |
 | `recipe-data.service.ts` | Recipe CRUD (on BaseEntityDataService) | RecipeDataService |
 | `supplier-data.service.ts` | Supplier CRUD | SupplierDataService |
 | `equipment-data.service.ts` | Equipment CRUD | EquipmentDataService, ERR_DUPLICATE_EQUIPMENT_NAME |
-| `invoice-data.service.ts` | Saved invoices, read-only list; `openFile(fileId)` opens the stored file in a new tab | InvoiceDataService |
+| `invoice-data.service.ts` | Saved invoices, read-only list | InvoiceDataService |
+| `source-file.service.ts` | Plan 885: keeps the file something was made from (`upload`) and opens a stored file in a new tab (`open`) | SourceFileService |
 | `venue-data.service.ts` | Venue CRUD; `reverseGeocode(lat, lng)` → street address or null (plan 373) | VenueDataService |
 | `kitchen-state.service.ts` | Central state for kitchen flows; save/delete methods return Promises | KitchenStateService |
+| `live.service.ts` | One Server-Sent Events channel per signed-in tab; routes notices to the data services (`onRemoteChange`) and `session-ended` to sign-out (plan 872) | LiveService |
+| `password-reset.service.ts` | The two public password-reset calls: `requestLink(email)`, `setNewPassword(token, plain)` (hashes in the browser; plan 790) | PasswordResetService |
 | `return-to.service.ts` | Safe `returnUrl` reader and the pending line kept while the person adds something elsewhere | ReturnToService, ReturnToPending |
 | `metadata-registry.service.ts` | Categories, allergens, units registry | MetadataRegistryService |
 | `taxonomy-store.service.ts` | Single store for all taxonomy terms (categories, units, preparations…); the registry services are thin facades over it and load through `loadSafely` / `reloadSafely` | TaxonomyStore, TermInUseError, TermReadOnlyError, TaxonomyLoadLog |
@@ -29,10 +33,13 @@ Singleton services for data, state, modals, HTTP concerns, logging, export, and 
 | `cook-view-state.service.ts` | Cook-view workflow state | CookViewStateService |
 | `menu-event-data.service.ts` | Menu events CRUD (on BaseEntityDataService) | MenuEventDataService |
 | `menu-design-data.service.ts` | Menu designs CRUD (on BaseEntityDataService; loads on `ensureLoaded()` only, plan 764); plan 765: duplicate, the default design, a remembered load failure and the route resolver | MenuDesignDataService, menuDesignsEnsureLoadedResolver |
+| `menu-import-data.service.ts` | Plan 882: kept menu imports — browser copy at every change, server record shortly after, the newer of the two on opening | MenuImportDataService, MENU_IMPORT_SAVE_DELAY_MS |
 | `access.service.ts` | The businesses the user may enter, and the consultant grants of a business: load, create, remove (plan 632; `canSwitch_` drives the header switcher) | AccessService |
 | `client-data.service.ts` | Clients CRUD (on BaseEntityDataService; owner writes, staff read name + phone) | ClientDataService |
 | `menu-dish-data.service.ts` | Standing-menu dishes (`menuDishes`) load / add / update; leaving the menu is `active: false` (plan 725) | MenuDishDataService |
 | `menu-dish-cost.service.ts` | One cost rule of a menu dish: recipe, bought product, typed cost or units only; net price; what is left per dish (plan 725) | MenuDishCostService |
+| `production-unit-data.service.ts` | Saved production units (`productionUnits`): `ensureLoaded`, `allUnits_`, `add`, `update`, `remove`, and the route resolver (plan 850) | ProductionUnitDataService, productionUnitsEnsureLoadedResolver |
+| `purchase-order-data.service.ts` | Saved supplier orders (`purchaseOrders`): `load` when the supplier-orders dialog opens, `ordersForEvent(eventId)`, `create`, `update` (plan 845) | PurchaseOrderDataService |
 | `dish-sales-month-data.service.ts` | Typed monthly dish sales (`dishSalesMonths`): load, `monthOf(key)`, `saveMonth` (POST or PUT, one request, retries once on 409 MONTH_EXISTS; plan 726) | DishSalesMonthDataService |
 | `knowledge-item-data.service.ts` | Knowledge items CRUD plus `importDrafts` (AI import) and `approve` (bulk), on BaseEntityDataService (plan 554) | KnowledgeItemDataService |
 | `front-desk-profile-data.service.ts` | Front desk profile CRUD, one per business (owner writes; createFromTemplate; setConfirmMode, the one-button confirm-mode switch, plan 667) | FrontDeskProfileDataService |
@@ -60,6 +67,7 @@ Singleton services for data, state, modals, HTTP concerns, logging, export, and 
 | `restore-choice-modal.service.ts` | Restore-from-trash choice | RestoreChoiceModalService |
 | `translation-key-modal.service.ts` | English key + Hebrew modal | TranslationKeyModalService |
 | `user.service.ts` | User/session | UserService, LoginCredentials |
+| `event-template-data.service.ts` | Saved event menus (plan 832; owner-only write, loads on `ensureLoaded()`) | EventTemplateDataService |
 | `signed-out-redirect.service.ts` | Moves a signed-out visitor to /welcome (not on /welcome or /cook/) | SignedOutRedirectService |
 | `util.service.ts` | Shared utilities | UtilService |
 | `hero-fab.service.ts` | Floating action button state per route | HeroFabService |
@@ -78,11 +86,13 @@ Singleton services for data, state, modals, HTTP concerns, logging, export, and 
 | `http-storage.adapter.ts` | HTTP-backed storage adapter; its path map also names the month plan routes (plan 727; client in pages/monthly-plan/services) | HttpStorageAdapter |
 | `master-push.service.ts` | Push local entity to master/global | MasterPushService |
 | `menu-event-type.service.ts` | Menu event type registry | MenuEventTypeService |
+| `event-quote.service.ts` | Client of the quote routes of one event (`/api/v1/events/:id/quotes`): `list`, `create`, `sendEmail`, `markSent`, `withdraw`, and `linkOf(token)` (the browser origin + `/q/<token>`); plan 829 | EventQuoteService |
 | `event-pipeline.service.ts` | Client of the events API routes (`API` in `http-storage.adapter`): stage moves and notes; writes the returned event into the store (plan 443) | EventPipelineService |
 | `event-type-snapshot.service.ts` | Freezes an event's event-type and serving-type coefficients when picked (plan 441) | EventTypeSnapshotService |
 | `menu-export.service.ts` | Menu export orchestration; every sheet through `addStyledTableSheet`, testable `build…Workbook` builders (plan 471) | MenuExportService |
+| `waste-export.service.ts` | The waste report's preview payload and Excel workbook (one sheet per section), cost columns for the owner only (plan 893) | WasteExportService |
 | `quick-edit-product-modal.service.ts` | Quick-edit product modal orchestration | QuickEditProductModalService |
-| `recipe-export.service.ts` | Recipe export orchestration; every sheet through `addStyledTableSheet`, testable `build…Workbook` builders, the printed full recipe `getFullRecipePreviewPayload` (plan 471) | RecipeExportService |
+| `recipe-export.service.ts` | Recipe export orchestration; every sheet through `addStyledTableSheet`, testable `build…Workbook` builders, the printed full recipe `getFullRecipePreviewPayload` (plan 471), the shopping list split by supplier `buildShoppingListBySupplierWorkbook` / `getShoppingListBySupplierPreviewPayload` over `core/utils/recipe-supplier-split.util.ts` (plan 897) | RecipeExportService |
 | `server-heartbeat.service.ts` | Server availability heartbeat | ServerHeartbeatService |
 | `server-waking.service.ts` | Plan 795: `isWaking_` is true when a request to our server waits 8 s and the health address stays silent 3 s more; fed by `serverWakingInterceptor` | ServerWakingService |
 | `logistics-item-registry.service.ts` | Event-logistics checklist items (taxonomy kind `logisticsItem`) by phase and environment (plan 521); plan 579: the date rule `forEvent`, removed / folded terms, the business hide list, own sections | LogisticsItemRegistryService |
@@ -98,12 +108,16 @@ Singleton services for data, state, modals, HTTP concerns, logging, export, and 
 | `request-data.service.ts` | Customer requests through the server routes (plan 549) | RequestDataService |
 | `terms.service.ts` | Loads the terms file, posts the acceptance (plan 584) | TermsService |
 | `booking-data.service.ts` | Booking status moves through the server routes (plan 549); table calls `availability`, `create`, `walkIn`, `setTables`, `setWhen` (plan 685) | BookingDataService |
+| `prep-sheet.service.ts` | Live prep sheets through `/api/v1/prep-sheets`: the day list in `sheets_` with loading and error signals, the event's sheet, save / update, an optimistic tick with rollback, delete; `linesFromGroups` turns the station groups of `buildPrepSheetGroups` into saved lines (plan 848) | PrepSheetService, linesFromGroups |
+| `offline-sync.service.ts` | Plan 869: keeps unsent work (one entry per kind + key) and the last read of a list on the phone, per signed-in user, in `localStorage` (never a token or personal data); `online_`, `pending_`, `registerFlusher`, `flush` (on the `online` event, every 30 s while waiting, or called by a page); `isNetworkError` | OfflineSyncService, OfflineEntry |
+| `daily-prep.service.ts` | The restaurant's daily prep sheet through `/api/v1/daily-prep`: the day's sheet in `sheet_` with loading and error signals, create / refresh, an optimistic tick and shelf amount with rollback, delete; `parLinesFor(date)` / `parLinesFromRecipes` read plan 858's pars of the date's weekday (plan 859) | DailyPrepService, parLinesFromRecipes |
 | `waitlist-data.service.ts` | The waiting list's five calls `list`, `add`, `notify`, `seat`, `left` through `/api/v1/waitlist`; each returns its result or the server's code (plan 673) | WaitlistDataService |
 | `conversation-data.service.ts` | The conversations routes through `/api/v1/conversations`: `list`, `open`, `reply`, `sendTemplate`, `takeOver`, `handBack`, `close`, `suggest`, `fixAnswer` (plan 682); the list, the open thread and their failures are signals; a refused write comes back as `{ ok: false, code }` (plan 677) | ConversationDataService |
 | `assistant-run-data.service.ts` | The assistant's run records through `/api/v1/assistant-runs` (plan 752): `list`, `loadMore`, `open`, `closeRun`; the list, the open run and their failures are signals; plan 756: the setup read (`loadSetup`, `setup_`), kept for the signed-in user and business only | AssistantRunDataService |
 | `inbox-badge.service.ts` | The one root signal for conversations a person must answer (`status: human`, unread, not test); loads when signed in, reloads on focus (60 s gap) (plan 677) | InboxBadgeService |
 | `floor-plan-data.service.ts` | The business's one floor plan: load, ensureLoaded, save with the server's refusals (plan 664) | FloorPlanDataService |
 | `front-desk-badge.service.ts` | Waiting-requests count for the header and tab chips; reloads on focus (plan 552) | FrontDeskBadgeService |
+| `open-balance-badge.service.ts` | Count and total of the events that still owe money, for the header; zero without the events module or the money permission (plan 880) | OpenBalanceBadgeService |
 
 ## Architecture Context
 
@@ -123,6 +137,7 @@ Services live under `core/` and are injected into pages and shared UI. Data serv
 ## Development Notes
 
 - `notifications.service.ts`: the signed-in user's alerts (signals, polls every 60 s while the tab is visible, `markRead`, `markAllRead`); used by the header bell (plan 646).
+- `support.service.ts`: the support channel (plan 840): `config()` reads the WhatsApp link once, `send()` posts a problem or an idea (429 → `rate_limited`), and for the platform admin `list`, `setStatus`, `remove`; used by the report dialog.
 
 - New entity CRUD: model in `core/models/`, service here, resolver in `core/resolvers/`, routes in `app.routes.ts`.
 - Jasmine specs colocated as `*.spec.ts`.

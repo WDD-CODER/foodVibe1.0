@@ -2,6 +2,7 @@ import { Component } from '@angular/core'
 import { ComponentFixture, TestBed, fakeAsync, tick, discardPeriodicTasks } from '@angular/core/testing'
 import { CounterComponent } from './counter.component'
 import { TranslationService } from '@services/translation.service'
+import { stubPhoneWidth } from 'src/testing/phone-width'
 
 @Component({
   standalone: true,
@@ -22,6 +23,9 @@ class HostComponent {
 }
 
 describe('CounterComponent', () => {
+  // The Karma frame is wider than a phone since plan 874 (≤599px); these cases check the phone layout.
+  beforeEach(() => stubPhoneWidth())
+
   let fixture: ComponentFixture<HostComponent>
   let host: HostComponent
 

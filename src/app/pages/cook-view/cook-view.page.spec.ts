@@ -6,7 +6,7 @@ import { CookViewStateService } from '@services/cook-view-state.service'
 import { KitchenStateService } from '@services/kitchen-state.service'
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
-import { of } from 'rxjs'
+import { BehaviorSubject, of } from 'rxjs'
 import { LucideAngularModule, icons } from 'lucide-angular'
 import { UserService } from '@services/user.service'
 import { TranslationService } from '@services/translation.service'
@@ -278,6 +278,80 @@ describe('CookViewPage', () => {
       fixture.destroy()
       el.remove()
       document.documentElement.classList.remove('theme-kitchen')
+    })
+  })
+
+  // Plan 893 - a link can open the recipe at an amount to make.
+  describe('amount from the link (plan 893)', () => {
+    const recipe = (id: string, yieldAmount: number): Recipe =>
+      ({
+        _id: id,
+        nameHebrew: 'x',
+        ingredients: [],
+        steps: [],
+        yieldAmount,
+        yieldUnit: 'dish',
+        yieldConversions: [
+          { unit: 'dish', amount: yieldAmount },
+          { unit: 'liter', amount: 2 }
+        ]
+      }) as unknown as Recipe
+
+    async function open(queryParams: Record<string, string>) {
+      const data = new BehaviorSubject({ recipe: recipe('a', 4) })
+      const route = { data, snapshot: { params: {}, queryParams } }
+      await TestBed.configureTestingModule({
+        imports: [CookViewPage, LucideAngularModule.pick({ ...icons, MoreVertical: icons.EllipsisVertical })],
+        providers: [
+          provideRouter([]),
+          provideHttpClient(),
+          provideHttpClientTesting(),
+          { provide: TranslationService, useValue: { translate: (k: string) => k, resolveUnit: (k: string) => k } },
+          { provide: ActivatedRoute, useValue: route }
+        ]
+      }).compileComponents()
+      const fixture = TestBed.createComponent(CookViewPage)
+      fixture.detectChanges()
+      const page = fixture.componentInstance as unknown as {
+        targetQuantity_: () => number
+        selectedUnit_: () => string
+      }
+      const shown = (): [number, string] => [page.targetQuantity_(), page.selectedUnit_()]
+      return { data, route, shown }
+    }
+
+    it('opens at the amount in the yield unit', async () => {
+      const t = await open({ qty: '20', unit: 'dish' })
+      expect(t.shown()).toEqual([20, 'dish'])
+    })
+
+    it('opens in a conversion unit at that amount', async () => {
+      const t = await open({ qty: '6', unit: 'liter' })
+      expect(t.shown()).toEqual([6, 'liter'])
+    })
+
+    it('ignores a unit the recipe does not have', async () => {
+      const t = await open({ qty: '20', unit: 'kg' })
+      expect(t.shown()).toEqual([4, 'dish'])
+    })
+
+    for (const qty of ['0', '-3', 'abc', '100001']) {
+      it(`ignores qty=${qty}`, async () => {
+        const t = await open({ qty, unit: 'dish' })
+        expect(t.shown()).toEqual([4, 'dish'])
+      })
+    }
+
+    it('opens as before with no params', async () => {
+      const t = await open({})
+      expect(t.shown()).toEqual([4, 'dish'])
+    })
+
+    it("resets to the next recipe's own yield", async () => {
+      const t = await open({ qty: '20', unit: 'dish' })
+      t.route.snapshot.queryParams = {}
+      t.data.next({ recipe: recipe('b', 7) })
+      expect(t.shown()).toEqual([7, 'dish'])
     })
   })
 })

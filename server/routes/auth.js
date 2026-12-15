@@ -1,19 +1,26 @@
 const { Router } = require('express');
 const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
-const { createRateLimiter } = require('../middleware/rate-limit');
+const { createRateLimiter, userOrIpKey } = require('../middleware/rate-limit');
 const User = require('../models/user.model');
 const { cloneMasterDataToBusiness } = require('../services/clone-master');
 const { syncMasterToBusiness } = require('../services/sync-master');
 const { getMasterVersion } = require('../services/master-version');
 const { newId } = require('../utils/id');
-const { isValidUsername, isValidPasswordHash } = require('../utils/username');
+const { isValidUsername, isValidPasswordHash, isValidPlainPassword } = require('../utils/username');
 const { NAME_MAX_LENGTH } = require('../generated/schemas/base.schema');
 const { currentTermsVersion } = require('../utils/terms-version');
 const { verifyToken } = require('../middleware/auth');
+const { BUSINESS_KINDS } = require('../generated/schemas/modules');
 const { createBusinessFor, ensureBusinessForUser, getBusiness, setBusinessSyncedVersion } = require('../services/business');
 const { resolveSession, canEnter } = require('../services/access');
 const { modulesOf } = require('../generated/schemas/modules');
+const { isSessionEnded, revokeAllSessions } = require('../services/sessions');
+const teamInvites = require('../services/team-invites');
+const { isPublicTokenShape } = require('../utils/public-token');
+const { issueResetToken, consumeResetToken, sendResetMail, isTooSoon, verifyPbkdf2, derivePasswordHash } = require('../services/password-reset');
+const { hasRealEmail } = require('../utils/user-email');
+const loginThrottle = require('../services/login-throttle');
 
 const router = Router();
 const ACCESS_TOKEN_EXPIRY = '15m';
@@ -36,25 +43,50 @@ const REFRESH_COOKIE = process.env.NODE_ENV === 'development'
 // (5 wrong passwords -> 15 minutes) still applies in development.
 const skipInDevelopment = () => process.env.NODE_ENV === 'development';
 
+// Plan 870: the account lock. Same numbers for a live and a removed record.
+const MAX_FAILED_LOGINS = 5;
+const LOCK_MS = 15 * 60 * 1000;
+
+// Plan 873: a fixed hash checked for a name that does not exist, so that path takes as long as a wrong password.
+const DUMMY_SALT = crypto.randomBytes(16);
+const DUMMY_HASH = `${DUMMY_SALT.toString('hex')}:${crypto.pbkdf2Sync(crypto.randomBytes(16), DUMMY_SALT, 100_000, 32, 'sha256').toString('hex')}`;
+
 const loginLimiter = createRateLimiter({
   windowMs: 15 * 60 * 1000, // 15 minutes
   max: 10,
   skip: skipInDevelopment,
-  message: 'Too many login attempts, please try again later',
+  message: 'RATE_LIMITED',
 });
 
 const signupLimiter = createRateLimiter({
   windowMs: 60 * 60 * 1000, // 1 hour
   max: 5,
   skip: skipInDevelopment,
-  message: 'Too many signup attempts, please try again later',
+  message: 'RATE_LIMITED',
+});
+
+// Plan 789: password reset.
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const forgotLimiter = createRateLimiter({
+  windowMs: 60 * 60 * 1000, // 1 hour
+  max: 5,
+  skip: skipInDevelopment,
+  message: 'RATE_LIMITED',
+});
+
+const resetLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 10,
+  skip: skipInDevelopment,
+  message: 'RATE_LIMITED',
 });
 
 const refreshLimiter = createRateLimiter({
   windowMs: 15 * 60 * 1000, // 15 minutes
   max: 30,
   skip: skipInDevelopment,
-  message: 'Too many refresh attempts, please try again later',
+  message: 'RATE_LIMITED',
 });
 
 // ---------------------------------------------------------------------------
@@ -111,6 +143,7 @@ async function toPublicUser(user, session) {
     homeBusinessId: user.businessId ?? null,
     isPlatformAdmin: user.isPlatformAdmin === true,
     termsAcceptedVersion: user.termsAcceptedVersion ?? null,
+    mustChangePassword: user.mustChangePassword === true,
   };
   if (session.acting) {
     out.acting = session.acting;
@@ -134,61 +167,19 @@ async function syncBusinessOf(user, masterVersion) {
   await setBusinessSyncedVersion(business._id, masterVersion ?? await getMasterVersion());
 }
 
-/**
- * Constant-time string comparison. Returns false if lengths differ (no timing leak via length).
- */
-function safeCompare(a, b) {
-  const bufA = Buffer.from(String(a));
-  const bufB = Buffer.from(String(b));
-  if (bufA.length !== bufB.length) return false;
-  return crypto.timingSafeEqual(bufA, bufB);
-}
-
-/**
- * Verifies a plain-text password against a stored PBKDF2 hash of the form "saltHex:hashHex".
- * Mirrors the client-side hashPassword() in auth-crypto.ts (100 000 iterations, SHA-256, 256-bit key).
- * Legacy bare SHA-256 hashes (no colon, 64 chars) are also handled for backwards compatibility.
- */
-function verifyPbkdf2(plain, stored) {
-  return new Promise((resolve, reject) => {
-    if (!stored.includes(':')) {
-      // Legacy SHA-256 (no salt) path
-      const digest = crypto.createHash('sha256').update(plain).digest('hex');
-      return resolve(safeCompare(digest, stored));
-    }
-    const [saltHex, hashHex] = stored.split(':');
-    const salt = Buffer.from(saltHex, 'hex');
-    crypto.pbkdf2(plain, salt, 100_000, 32, 'sha256', (err, derivedKey) => {
-      if (err) return reject(err);
-      resolve(safeCompare(derivedKey.toString('hex'), hashHex));
-    });
-  });
-}
-
-/** Plan 788: derives the stored value `saltHex:hashHex` from a plain password (fresh 16-byte salt; same format sign-up stores). */
-function derivePasswordHash(plain) {
-  return new Promise((resolve, reject) => {
-    const salt = crypto.randomBytes(16);
-    crypto.pbkdf2(plain, salt, 100_000, 32, 'sha256', (err, derivedKey) => {
-      if (err) return reject(err);
-      resolve(`${salt.toString('hex')}:${derivedKey.toString('hex')}`);
-    });
-  });
-}
-
 // ---------------------------------------------------------------------------
 // POST /signup
 // ---------------------------------------------------------------------------
 
 router.post('/signup', signupLimiter, async (req, res) => {
   try {
-    const { name, email, imgUrl, password, businessName, termsVersion } = req.body;
+    const { name, email, imgUrl, password, businessName, businessKind, termsVersion } = req.body;
 
     // Plan 584: no account without accepting the current terms; checked before any write.
     if (termsVersion !== currentTermsVersion()) return res.status(400).json({ error: 'TERMS_NOT_ACCEPTED' });
 
     if (!name || !email || !password) {
-      return res.status(400).json({ error: 'name, email, and password are required' });
+      return res.status(400).json({ error: 'MISSING_FIELDS' });
     }
 
     // Validate username format: trimmed, 3–20 chars, alphanumeric + _ and -
@@ -205,6 +196,9 @@ router.post('/signup', signupLimiter, async (req, res) => {
     // Plan 426/472: the business name is optional (max 200 chars after trim); empty falls back to the default name.
     const trimmedBusinessName = typeof businessName === 'string' ? businessName.trim() : '';
     if (trimmedBusinessName.length > NAME_MAX_LENGTH) return res.status(400).json({ error: 'BUSINESS_NAME_TOO_LONG' });
+
+    // Plan 798: the business kind is optional and stored only; a value outside the four is refused before any write.
+    if (businessKind !== undefined && businessKind !== null && !BUSINESS_KINDS.includes(businessKind)) return res.status(400).json({ error: 'INVALID_BUSINESS_KIND' });
 
     // Note: password strength (min length, letter+digit, username/email check) is enforced
     // client-side only. The password arrives pre-hashed (saltHex:hashHex) from the Angular
@@ -234,7 +228,7 @@ router.post('/signup', signupLimiter, async (req, res) => {
     const user = created.toObject();
 
     // Plan 424: every new user starts as the owner of their own business.
-    const business = await createBusinessFor(user, { name: trimmedBusinessName || undefined, masterVersion });
+    const business = await createBusinessFor(user, { name: trimmedBusinessName || undefined, businessKind: businessKind || undefined, masterVersion });
     await cloneMasterDataToBusiness(business._id, { createdBy: String(_id) });
 
     const { token, session } = await signAccess(user);
@@ -270,44 +264,57 @@ router.post('/login', loginLimiter, async (req, res) => {
     const { name, password } = req.body;
 
     if (!name || !password) {
-      return res.status(400).json({ error: 'name and password are required' });
+      return res.status(400).json({ error: 'MISSING_FIELDS' });
     }
 
-    let user = await User.findOne({ name }).lean();
+    // Plan 873: a wrong name, a wrong password and an account with no password all answer the same
+    // 401 INVALID_CREDENTIALS, count tries the same way and take about the same time.
+    const isLocked = (record) => record.lockedUntil && record.lockedUntil > Date.now();
+    const invalid = () => res.status(401).json({ error: 'INVALID_CREDENTIALS' });
+    const failTry = async (record) => {
+      const failedAttempts = (record.failedAttempts || 0) + 1;
+      const lockedUntil = failedAttempts >= MAX_FAILED_LOGINS ? Date.now() + LOCK_MS : null;
+      await User.updateOne({ _id: record._id }, { failedAttempts, lockedUntil });
+      if (lockedUntil) return res.status(423).json({ error: 'ACCOUNT_LOCKED', retryAt: lockedUntil });
+      return invalid();
+    };
+    // A name with no usable record: one dummy hash check (same time as a wrong password), counted in memory.
+    const failUnknown = async () => {
+      const lockedAt = loginThrottle.lockedUntil(name);
+      if (lockedAt) return res.status(423).json({ error: 'ACCOUNT_LOCKED', retryAt: lockedAt });
+      await verifyPbkdf2(password, DUMMY_HASH);
+      const { lockedUntil } = loginThrottle.recordFailure(name);
+      if (lockedUntil) return res.status(423).json({ error: 'ACCOUNT_LOCKED', retryAt: lockedUntil });
+      return invalid();
+    };
+
+    let user = typeof name === 'string' ? await User.findOne({ name }).lean() : null;
     if (!user && typeof name === 'string') {
-      // Plan 492: a removed cook's name is released; keep telling him he was removed.
+      // Plan 492: a removed cook's name is released; keep telling him he was removed (only once the password proves him).
       // Same lockout as a live user, so the removed record can't be used to guess passwords.
       const removed = await User.findOne({ removedName: name, removedAt: { $ne: null } }).sort({ removedAt: -1 }).lean();
-      if (!removed?.passwordHash || (removed.lockedUntil && removed.lockedUntil > Date.now())) {
-        return res.status(401).json({ error: 'Invalid credentials' });
-      }
+      if (!removed || !removed.passwordHash) return failUnknown();
+      if (isLocked(removed)) return res.status(423).json({ error: 'ACCOUNT_LOCKED', retryAt: removed.lockedUntil });
       if (await verifyPbkdf2(password, removed.passwordHash)) {
         if (removed.failedAttempts) {
           await User.updateOne({ _id: removed._id }, { failedAttempts: 0, lockedUntil: null });
         }
         return res.status(403).json({ error: 'USER_REMOVED' });
       }
-      const failedAttempts = (removed.failedAttempts || 0) + 1;
-      const lockedUntil = failedAttempts >= 5 ? Date.now() + 15 * 60 * 1000 : null;
-      await User.updateOne({ _id: removed._id }, { failedAttempts, lockedUntil });
-      return res.status(401).json({ error: 'Invalid credentials' });
+      return failTry(removed);
     }
-    if (!user || (user.lockedUntil && user.lockedUntil > Date.now())) {
-      return res.status(401).json({ error: 'Invalid credentials' });
-    }
+    if (!user) return failUnknown();
+    if (isLocked(user)) return res.status(423).json({ error: 'ACCOUNT_LOCKED', retryAt: user.lockedUntil });
 
-    if (!user.passwordHash) return res.status(401).json({ error: 'USER_NOT_FOUND' });
+    if (!user.passwordHash) {
+      await verifyPbkdf2(password, DUMMY_HASH);
+      return failTry(user);
+    }
 
     // Re-derive using the salt embedded in the stored PBKDF2 hash, then constant-time compare.
     const ok = await verifyPbkdf2(password, user.passwordHash);
 
-    if (!ok) {
-      // Increment failed attempts; lock after 5 consecutive failures for 15 minutes
-      const failedAttempts = (user.failedAttempts || 0) + 1;
-      const lockedUntil = failedAttempts >= 5 ? Date.now() + 15 * 60 * 1000 : null;
-      await User.updateOne({ _id: user._id }, { failedAttempts, lockedUntil });
-      return res.status(401).json({ error: 'USER_NOT_FOUND' });
-    }
+    if (!ok) return failTry(user);
 
     // Plan 788: a legacy unsalted value is re-stored in the salted format after a verified login.
     if (!user.passwordHash.includes(':')) {
@@ -378,6 +385,12 @@ router.post('/refresh', refreshLimiter, async (req, res) => {
       return res.status(401).json({ error: blocked });
     }
 
+    // Plan 789: a password reset ends every older refresh cookie.
+    if (isSessionEnded(user, payload)) {
+      res.clearCookie(REFRESH_COOKIE, { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'strict' });
+      return res.status(401).json({ error: 'SESSION_ENDED' });
+    }
+
     // Plan 631: re-resolved on every refresh, so a removed grant lands the session at home.
     const { token, session } = await signAccess(user);
 
@@ -416,6 +429,55 @@ router.post('/refresh', refreshLimiter, async (req, res) => {
 });
 
 // ---------------------------------------------------------------------------
+// POST /forgot-password (plan 789)
+// Always answers the same; the lookup, token and mail happen after the answer, so a known and an unknown
+// address look alike. Log lines carry the user id only.
+// ---------------------------------------------------------------------------
+
+async function sendResetLinkFor(email, log) {
+  try {
+    const user = await User.findOne({ email: email.trim().toLowerCase() }).lean();
+    if (!user || !hasRealEmail(user) || user.removedAt || !user.businessId || isTooSoon(user)) return;
+    await User.updateOne({ _id: user._id }, { $set: { resetRequestedAt: Date.now() } });
+    const token = await issueResetToken(user);
+    await sendResetMail(user, token);
+    log.info({ event: 'auth.forgot.sent', userId: String(user._id) });
+  } catch (err) {
+    log.error({ err, event: 'auth.forgot.failed' });
+  }
+}
+
+router.post('/forgot-password', forgotLimiter, (req, res) => {
+  const email = req.body && req.body.email;
+  res.json({ ok: true });
+  if (typeof email !== 'string' || email.length > 254 || !EMAIL_REGEX.test(email.trim())) return;
+  void sendResetLinkFor(email, req.log);
+});
+
+// ---------------------------------------------------------------------------
+// POST /reset-password (plan 789)
+// Sets the browser-hashed password from a single-use token. Opens no session.
+// ---------------------------------------------------------------------------
+
+router.post('/reset-password', resetLimiter, async (req, res) => {
+  try {
+    const { token, password } = req.body || {};
+    if (!isValidPlainPassword(password)) return res.status(400).json({ error: 'INVALID_PASSWORD_FORMAT' });
+    if (typeof token !== 'string' || !token) return res.status(400).json({ error: 'RESET_LINK_INVALID' });
+    const result = await consumeResetToken(token, password);
+    if (result && result.error) return res.status(400).json({ error: result.error });
+    const userId = result && result.userId;
+    if (!userId) return res.status(400).json({ error: 'RESET_LINK_INVALID' });
+    req.log.info({ event: 'auth.reset.done', userId: String(userId) });
+    return res.json({ ok: true });
+  } catch (err) {
+    req.log.error({ err, event: 'auth.reset.failed' });
+    if (isDbUnavailableError(err)) return res.status(503).json({ error: 'DB_UNAVAILABLE' });
+    return res.status(500).json({ error: 'Server error' });
+  }
+});
+
+// ---------------------------------------------------------------------------
 // POST /accept-terms
 // Signed-in user records acceptance of the current terms (existing accounts, and everyone after a terms change).
 // ---------------------------------------------------------------------------
@@ -433,6 +495,40 @@ router.post('/accept-terms', refreshLimiter, verifyToken, async (req, res) => {
     return res.json({ user: await toPublicUser(updated, session) });
   } catch (err) {
     req.log.error({ err, event: 'auth.accept_terms.failed' });
+    if (isDbUnavailableError(err)) return res.status(503).json({ error: 'DB_UNAVAILABLE' });
+    return res.status(500).json({ error: 'Server error' });
+  }
+});
+
+// ---------------------------------------------------------------------------
+// POST /change-own-password (plan 886)
+// A person whose password the owner typed chooses their own. The id comes from the token only, and the route works
+// only while `mustChangePassword` is set. Other sessions stay.
+// ---------------------------------------------------------------------------
+
+router.post('/change-own-password', refreshLimiter, verifyToken, async (req, res) => {
+  try {
+    const { password } = req.body || {};
+    if (!isValidPlainPassword(password)) return res.status(400).json({ error: 'INVALID_PASSWORD_FORMAT' });
+    const user = await User.findById(req.user.userId).lean();
+    if (!user) return res.status(401).json({ error: 'USER_NOT_FOUND' });
+    if (user.mustChangePassword !== true) return res.status(409).json({ error: 'NOT_REQUIRED' });
+    if (user.passwordHash && (await verifyPbkdf2(password, user.passwordHash))) {
+      return res.status(400).json({ error: 'PASSWORD_SAME_AS_OLD' });
+    }
+    const passwordHash = await derivePasswordHash(password);
+    // The old hash is part of the filter, so an owner reset made meanwhile is never overwritten.
+    const updated = await User.findOneAndUpdate(
+      { _id: user._id, mustChangePassword: true, passwordHash: user.passwordHash },
+      { $set: { passwordHash, mustChangePassword: false, failedAttempts: 0, lockedUntil: null } },
+      { new: true }
+    ).lean();
+    if (!updated) return res.status(409).json({ error: 'NOT_REQUIRED' });
+    req.log.info({ event: 'auth.change_own_password.done', userId: String(user._id) });
+    const session = { businessId: req.user.businessId, businessRole: req.user.businessRole, acting: req.user.acting };
+    return res.json({ user: await toPublicUser(updated, session) });
+  } catch (err) {
+    req.log.error({ err, event: 'auth.change_own_password.failed' });
     if (isDbUnavailableError(err)) return res.status(503).json({ error: 'DB_UNAVAILABLE' });
     return res.status(500).json({ error: 'Server error' });
   }
@@ -476,6 +572,123 @@ router.post('/switch-business', refreshLimiter, verifyToken, async (req, res) =>
   } catch (err) {
     req.log.error({ err, event: 'auth.switch_business.failed' });
     if (isDbUnavailableError(err)) return res.status(503).json({ error: 'DB_UNAVAILABLE' });
+    return res.status(500).json({ error: 'Server error' });
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Plan 791: staff invitations. The unguessable token in the link is the credential; only its hash is stored.
+// ---------------------------------------------------------------------------
+
+router.get('/invite/:token', refreshLimiter, async (req, res) => {
+  try {
+    if (!isPublicTokenShape(req.params.token)) return res.status(404).json({ error: 'INVITE_INVALID' });
+    let biz = null;
+    const preview = await teamInvites.previewInvite(req.params.token, async (id) => (biz = await getBusiness(id)));
+    // Plan 873: the welcome page names who invited the person.
+    let ownerName = null;
+    try {
+      const owner = biz?.ownerId ? await User.findOne({ _id: biz.ownerId }, { name: 1 }).lean() : null;
+      ownerName = owner?.name || null;
+    } catch { ownerName = null; }
+    return res.json({ ...preview, ownerName });
+  } catch (err) {
+    if (err && err.code && err.status) return res.status(err.status).json({ error: err.code });
+    req.log.error({ err, event: 'auth.invite.preview_failed' });
+    return res.status(500).json({ error: 'Server error' });
+  }
+});
+
+router.post('/accept-invite', refreshLimiter, async (req, res) => {
+  let claimed = null;
+  try {
+    const { token, name, password, termsVersion } = req.body || {};
+    if (termsVersion !== currentTermsVersion()) return res.status(400).json({ error: 'TERMS_NOT_ACCEPTED' });
+    if (!isPublicTokenShape(token)) return res.status(404).json({ error: 'INVITE_INVALID' });
+    if (!isValidUsername(name)) return res.status(400).json({ error: 'INVALID_USERNAME' });
+    if (!isValidPasswordHash(password)) return res.status(400).json({ error: 'INVALID_PASSWORD_FORMAT' });
+    const trimmed = name.trim();
+    if (await User.findOne({ name: trimmed }).lean()) return res.status(409).json({ error: 'USERNAME_TAKEN' });
+
+    claimed = await teamInvites.claimInvite(token);
+    if (!claimed) {
+      // Unknown, used, cancelled and replaced answer the same; a token that was valid but ran out is told apart.
+      try {
+        await teamInvites.previewInvite(token, getBusiness);
+      } catch (previewErr) {
+        if (previewErr && previewErr.status) return res.status(previewErr.status).json({ error: previewErr.code });
+      }
+      return res.status(404).json({ error: 'INVITE_INVALID' });
+    }
+    const business = await getBusiness(claimed.businessId);
+    if (!business) {
+      await teamInvites.releaseClaim(claimed._id);
+      claimed = null;
+      return res.status(404).json({ error: 'INVITE_INVALID' });
+    }
+
+    const _id = newId();
+    let created;
+    try {
+      created = await User.create({
+        _id, name: trimmed, email: claimed.email, imgUrl: '', role: 'user', passwordHash: password,
+        businessId: claimed.businessId, businessRole: 'staff', isPlatformAdmin: false, createdAt: Date.now(),
+        lastSyncedMasterVersion: business.lastSyncedMasterVersion ?? 0,
+        termsAcceptedVersion: termsVersion, termsAcceptedAt: Date.now(), termsAcceptedIp: req.ip || null,
+      });
+    } catch (createErr) {
+      await teamInvites.releaseClaim(claimed._id);
+      claimed = null;
+      if (createErr.code === 11000) {
+        const field = Object.keys(createErr.keyPattern || createErr.keyValue || {})[0];
+        return res.status(409).json({ error: field === 'email' ? 'EMAIL_TAKEN' : 'USERNAME_TAKEN' });
+      }
+      throw createErr;
+    }
+    const inviteId = claimed._id;
+    claimed = null; // the user exists: the claim stays used
+    const user = created.toObject();
+    const { token: accessToken, session } = await signAccess(user);
+    const refreshToken = jwt.sign({ userId: user._id }, REFRESH_SECRET, { expiresIn: REFRESH_TOKEN_EXPIRY });
+    res.cookie(REFRESH_COOKIE, refreshToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'strict',
+      maxAge: 30 * 24 * 60 * 60 * 1000,
+    });
+    req.log.info({ event: 'auth.invite.accepted', userId: String(user._id), inviteId });
+    return res.status(201).json({ token: accessToken, user: await toPublicUser(user, session) });
+  } catch (err) {
+    req.log.error({ err, event: 'auth.invite.accept_failed' });
+    if (claimed) await teamInvites.releaseClaim(claimed._id).catch(() => {});
+    if (isDbUnavailableError(err)) return res.status(503).json({ error: 'DB_UNAVAILABLE' });
+    return res.status(500).json({ error: 'Server error' });
+  }
+});
+
+// GET /session (plan 871) — answers { ok: true } for a live access token; verifyToken answers 401 SESSION_ENDED otherwise.
+// It lets an idle app learn within 30 seconds that its session ended. Counted per user after the token check.
+const sessionLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 90,
+  skip: skipInDevelopment,
+  keyGenerator: userOrIpKey,
+  message: 'RATE_LIMITED',
+});
+router.get('/session', verifyToken, sessionLimiter, (req, res) => res.json({ ok: true }));
+
+// ---------------------------------------------------------------------------
+// POST /logout-all (plan 791) — ends every refresh session of the caller and clears this device's cookie.
+// ---------------------------------------------------------------------------
+
+router.post('/logout-all', refreshLimiter, verifyToken, async (req, res) => {
+  try {
+    await revokeAllSessions(req.user.userId, 'signed-out-everywhere');
+    res.clearCookie(REFRESH_COOKIE, { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'strict' });
+    req.log.info({ event: 'auth.logout_all', userId: String(req.user.userId) });
+    return res.json({ ok: true });
+  } catch (err) {
+    req.log.error({ err, event: 'auth.logout_all.failed' });
     return res.status(500).json({ error: 'Server error' });
   }
 });

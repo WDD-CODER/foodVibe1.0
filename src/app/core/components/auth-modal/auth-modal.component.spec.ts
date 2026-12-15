@@ -1,11 +1,14 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
+import { HttpErrorResponse } from '@angular/common/http'
 import { provideRouter } from '@angular/router'
+import { AuthError } from '../../utils/auth-messages.util'
 import { of, throwError } from 'rxjs'
 import { LucideAngularModule } from 'lucide-angular'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
 import { AuthModalComponent } from './auth-modal.component'
 import { AuthModalService } from '@services/auth-modal.service'
 import { UserService } from '@services/user.service'
+import { PasswordResetService } from '@services/password-reset.service'
 import { CloudinaryService } from '@services/cloudinary.service'
 import { TranslationService } from '@services/translation.service'
 
@@ -27,16 +30,30 @@ describe('AuthModalComponent (business name and block messages)', () => {
   let userService: jasmine.SpyObj<UserService>
 
   beforeEach(async () => {
-    userService = jasmine.createSpyObj<UserService>('UserService', ['signup', 'login', 'loginAsGuestBackend'])
+    userService = jasmine.createSpyObj<UserService>('UserService', [
+      'signup',
+      'login',
+      'loginAsGuestBackend',
+      'consumeSignOutReason'
+    ])
+    userService.consumeSignOutReason.and.returnValue(null)
     await TestBed.configureTestingModule({
       imports: [AuthModalComponent, LucideAngularModule.pick(TEST_LUCIDE_ICONS)],
       providers: [
         provideRouter([]),
         { provide: UserService, useValue: userService },
         { provide: CloudinaryService, useValue: {} },
+        { provide: PasswordResetService, useValue: {} },
         {
           provide: TranslationService,
-          useValue: { translate: (k: string) => (k === 'business_name_default' ? 'Biz of {{name}}' : k) }
+          useValue: {
+            translate: (k: string) =>
+              k === 'business_name_default'
+                ? 'Biz of {{name}}'
+                : k === 'auth_msg_locked'
+                  ? 'locked {time} {minutes}'
+                  : k
+          }
         }
       ]
     }).compileComponents()
@@ -117,6 +134,37 @@ describe('AuthModalComponent (business name and block messages)', () => {
     )
   })
 
+  it('plan 799: four unselected type chips; the choice reaches signup; pressing it again clears it', () => {
+    const host: HTMLElement = fixture.nativeElement
+    const chip = (kind: string) => host.querySelector(`[data-testid="auth-kind-${kind}"]`) as HTMLInputElement
+    for (const kind of ['private_chef', 'catering', 'restaurant', 'combined']) {
+      expect(chip(kind).checked).toBeFalse()
+    }
+    userService.signup.and.returnValue(of({ name: 'neo', email: 'neo@x.com' }))
+    chip('restaurant').click()
+    fixture.detectChanges()
+    expect(chip('restaurant').checked).toBeTrue()
+    chip('restaurant').click()
+    fixture.detectChanges()
+    expect(chip('restaurant').checked).toBeFalse()
+    chip('restaurant').click()
+    fixture.detectChanges()
+    c.onSubmit()
+    expect(userService.signup).toHaveBeenCalledWith(
+      jasmine.objectContaining({ name: 'neo' }),
+      'Password1',
+      '',
+      'v-test',
+      'restaurant'
+    )
+  })
+
+  it('plan 799: no type chosen sends no type field', () => {
+    userService.signup.and.returnValue(of({ name: 'neo', email: 'neo@x.com' }))
+    c.onSubmit()
+    expect(userService.signup.calls.mostRecent().args.length).toBe(4)
+  })
+
   it('sign-up submit without accepting the terms shows terms_required and calls no signup', () => {
     c.termsVersion_.set(null)
     c.onSubmit()
@@ -167,6 +215,86 @@ describe('AuthModalComponent (business name and block messages)', () => {
     expect(signInWith('USER_REMOVED')).toBe('user_removed')
   })
 
+  describe('plan 870: one message per case, with its button', () => {
+    type Msgs = Internals & { runAction: (a: string) => void; isForgot_: () => boolean }
+    const host = (): HTMLElement => fixture.nativeElement as HTMLElement
+    const message = (): string => host().querySelector('[data-testid="auth-message"]')?.textContent?.trim() ?? ''
+    const actionButton = (): HTMLButtonElement | null =>
+      host().querySelector('[data-testid="auth-action"]') as HTMLButtonElement | null
+    const failSignIn = (error: unknown): void => {
+      TestBed.inject(AuthModalService).mode.set('sign-in')
+      userService.login.and.returnValue(throwError(() => error))
+      c.name = 'neo'
+      c.password = 'Password1'
+      c.onSubmit()
+      fixture.detectChanges()
+    }
+    const httpError = (status: number, error: object) => new HttpErrorResponse({ status, error })
+
+    it('a wrong name or password gives one message (no tries count) with forgot password', () => {
+      failSignIn(httpError(401, { error: 'INVALID_CREDENTIALS' }))
+      expect(message()).toBe('auth_msg_invalid_credentials')
+      expect(actionButton()?.textContent?.trim()).toBe('forgot_password')
+    })
+
+    it('a locked account says until when and offers forgot password', () => {
+      const retryAt = Date.now() + 10 * 60_000
+      failSignIn(httpError(423, { error: 'ACCOUNT_LOCKED', retryAt }))
+      expect(message()).toMatch(/^locked \d\d:\d\d 10$/)
+      expect(actionButton()?.textContent?.trim()).toBe('forgot_password')
+      actionButton()!.click()
+      fixture.detectChanges()
+      expect((fixture.componentInstance as unknown as Msgs).isForgot_()).toBeTrue()
+    })
+
+    it('offline says so and the retry button sends the sign-in again', () => {
+      failSignIn(new HttpErrorResponse({ status: 0 }))
+      expect(message()).toBe('auth_msg_no_connection')
+      expect(actionButton()?.textContent?.trim()).toBe('auth_action_retry')
+      userService.login.calls.reset()
+      userService.login.and.returnValue(of({ _id: 'u', name: 'neo', email: '' }))
+      actionButton()!.click()
+      expect(userService.login).toHaveBeenCalledTimes(1)
+    })
+
+    it('a taken name offers sign in instead and keeps the name', () => {
+      userService.signup.and.returnValue(throwError(() => httpError(409, { error: 'USERNAME_TAKEN' })))
+      c.onSubmit()
+      fixture.detectChanges()
+      expect(actionButton()?.textContent?.trim()).toBe('auth_action_sign_in_instead')
+      actionButton()!.click()
+      fixture.detectChanges()
+      expect(TestBed.inject(AuthModalService).mode()).toBe('sign-in')
+      expect(c.name).toBe('neo')
+    })
+
+    it('a taken email offers forgot password', () => {
+      userService.signup.and.returnValue(throwError(() => httpError(409, { error: 'EMAIL_TAKEN' })))
+      c.onSubmit()
+      fixture.detectChanges()
+      expect(c.errorKey()).toBe('email_taken')
+      expect(actionButton()?.textContent?.trim()).toBe('forgot_password')
+    })
+
+    it('the signed-out reason shows once when the window opens, then is gone', () => {
+      const modal = TestBed.inject(AuthModalService)
+      const win = fixture.componentInstance as unknown as { onClose: () => void }
+      win.onClose()
+      fixture.detectChanges()
+      userService.consumeSignOutReason.calls.reset()
+      userService.consumeSignOutReason.and.returnValues('SESSION_ENDED', null)
+      modal.open('sign-in')
+      fixture.detectChanges()
+      expect(c.errorKey()).toBe('auth_msg_signed_out_everywhere')
+      expect(userService.consumeSignOutReason).toHaveBeenCalledTimes(1)
+      win.onClose()
+      fixture.detectChanges()
+      modal.open('sign-in')
+      fixture.detectChanges()
+      expect(c.errorKey()).toBeNull()
+    })
+  })
+
   it('opens with the mark, the name and the heading for each mode', () => {
     const brand = (): HTMLElement =>
       (fixture.nativeElement as HTMLElement).ownerDocument.querySelector('[data-testid="auth-brand"]') as HTMLElement
@@ -176,5 +304,60 @@ describe('AuthModalComponent (business name and block messages)', () => {
     TestBed.inject(AuthModalService).mode.set('sign-in')
     fixture.detectChanges()
     expect(brand().querySelector('h2')?.textContent?.trim()).toBe('welcome_back')
+  })
+
+  it('shows the forgot link in sign-in mode only', () => {
+    const host: HTMLElement = fixture.nativeElement
+    expect(host.querySelector('[data-testid="forgot-link"]')).toBeNull()
+    TestBed.inject(AuthModalService).mode.set('sign-in')
+    fixture.detectChanges()
+    expect(host.querySelector('[data-testid="forgot-link"]')).not.toBeNull()
+  })
+
+  describe('forgot form', () => {
+    type Forgot = Internals & { openForgot: () => void; backToSignIn: () => void; onForgotSubmit: () => Promise<void> }
+    let reset: jasmine.SpyObj<PasswordResetService>
+    let f: Forgot
+    beforeEach(() => {
+      reset = jasmine.createSpyObj<PasswordResetService>('PasswordResetService', ['requestLink'])
+      TestBed.inject(AuthModalService).mode.set('sign-in')
+      f = fixture.componentInstance as unknown as Forgot
+      ;(f as unknown as { passwordReset: unknown }).passwordReset = reset
+      f.openForgot()
+      fixture.detectChanges()
+    })
+
+    it('sends nothing for an invalid email', async () => {
+      f.email = 'nope'
+      await f.onForgotSubmit()
+      expect(reset.requestLink).not.toHaveBeenCalled()
+      expect(f.errorKey()).toBe('email_invalid')
+    })
+
+    it('shows the fixed message after sending', async () => {
+      reset.requestLink.and.resolveTo()
+      f.email = 'a@b.co'
+      await f.onForgotSubmit()
+      fixture.detectChanges()
+      expect(
+        (fixture.nativeElement as HTMLElement).querySelector('[data-testid="forgot-sent"]')?.textContent
+      ).toContain('forgot_password_sent')
+    })
+
+    it('maps a 429 to the rate-limit message and a server fault to the server-down message', async () => {
+      f.email = 'a@b.co'
+      reset.requestLink.and.rejectWith(new AuthError('RATE_LIMITED', 429, undefined, undefined, 7))
+      await f.onForgotSubmit()
+      expect(f.errorKey()).toBe('auth_msg_rate_limited')
+      reset.requestLink.and.rejectWith(new AuthError('SERVER_DOWN', 500))
+      await f.onForgotSubmit()
+      expect(f.errorKey()).toBe('auth_msg_server_down')
+    })
+
+    it('back to sign-in returns to the normal form', () => {
+      f.backToSignIn()
+      fixture.detectChanges()
+      expect((fixture.nativeElement as HTMLElement).querySelector('[data-testid="forgot-form"]')).toBeNull()
+    })
   })
 })

@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
-import { History, LucideAngularModule, X } from 'lucide-angular'
+import { History, LucideAngularModule } from 'lucide-angular'
+import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
 import { BusinessService } from '@services/business.service'
 import { ConfirmModalService } from '@services/confirm-modal.service'
 import { PlatformAdminService } from '@services/platform-admin.service'
@@ -34,7 +35,10 @@ describe('PlatformBusinessDialogComponent (plan 620)', () => {
   let component: PlatformBusinessDialogComponent
   let fixture: ComponentFixture<PlatformBusinessDialogComponent>
 
-  function setup(): void {
+  function setup(
+    row: { aiMonthlyScans?: number | null; aiScansThisMonth?: number } = {},
+    translate: (k: string | undefined) => string = (k) => k ?? ''
+  ): void {
     success = []
     errors = []
     update = jasmine.createSpy('updatePlatform').and.resolveTo()
@@ -50,15 +54,15 @@ describe('PlatformBusinessDialogComponent (plan 620)', () => {
     confirmOpen = jasmine.createSpy('open').and.resolveTo(true)
     reload = jasmine.createSpy('reload')
     TestBed.configureTestingModule({
-      imports: [PlatformBusinessDialogComponent, LucideAngularModule.pick({ History, X })],
+      imports: [PlatformBusinessDialogComponent, LucideAngularModule.pick({ ...TEST_LUCIDE_ICONS, History })],
       providers: [
         {
           provide: PlatformAdminService,
-          useValue: { updatePlatform: update, getPlatformHistory: history, eraseLearnedData: erase }
+          useValue: { updatePlatform: update, getPlatformHistory: history, eraseLearnedData: erase, rows_: () => [] }
         },
         { provide: BusinessService, useValue: { business_: () => ({ _id: activeBusinessId }), reload } },
         { provide: ConfirmModalService, useValue: { open: confirmOpen } },
-        { provide: TranslationService, useValue: { translate: (k: string | undefined) => k ?? '' } },
+        { provide: TranslationService, useValue: { translate } },
         {
           provide: UserMsgService,
           useValue: { onSetSuccessMsg: (m: string) => success.push(m), onSetErrorMsg: (m: string) => errors.push(m) }
@@ -73,7 +77,13 @@ describe('PlatformBusinessDialogComponent (plan 620)', () => {
       modules: ['events', 'event_logistics', 'frontdesk', 'ai_create'],
       aiPrivate: false,
       aiMonthlyTokenCap: 500,
-      aiTokensThisMonth: 40
+      aiTokensThisMonth: 40,
+      aiMonthlyCalls: null,
+      aiCallsThisMonth: 7,
+      aiMonthlyScans: null,
+      aiScansThisMonth: 3,
+      aiScanTokensThisMonth: 120,
+      ...row
     })
     fixture = TestBed.createComponent(PlatformBusinessDialogComponent)
     fixture.detectChanges()
@@ -84,12 +94,50 @@ describe('PlatformBusinessDialogComponent (plan 620)', () => {
   const api = (): {
     toggleModule(key: string, on: boolean): void
     cap_: { set(v: string): void }
+    calls_: { set(v: string): void }
+    scans_: { set(v: string): void }
+    callsInvalid_(): boolean
+    scansInvalid_(): boolean
     private_: { set(v: boolean): void }
     reason_: { set(v: string): void }
     reasonError_(): string | null
     capInvalid_(): boolean
     save(): Promise<void>
   } => component as never
+
+  it("plan 799: the apply button ticks the type's missing modules, unticks none, and saves the type", async () => {
+    setup()
+    const kindApi = component as unknown as {
+      kind_: { set(v: string): void }
+      toggleModule(key: string, on: boolean): void
+      modules_(): string[]
+    }
+    expect(el.querySelector('[data-testid="biz-kind-apply"]')).toBeNull()
+    kindApi.toggleModule('ai_create', false)
+    kindApi.kind_.set('restaurant')
+    fixture.detectChanges()
+    const button = el.querySelector('[data-testid="biz-kind-apply"]') as HTMLButtonElement
+    expect(button).not.toBeNull()
+    button.click()
+    fixture.detectChanges()
+    // restaurant: frontdesk, ai_create, dish_analysis, monthly_plan — the ticked events and logistics stay on
+    expect(kindApi.modules_()).toEqual(
+      jasmine.arrayContaining(['events', 'event_logistics', 'frontdesk', 'ai_create', 'dish_analysis', 'monthly_plan'])
+    )
+    expect(el.querySelector('[data-testid="biz-kind-apply"]')).toBeNull()
+    api().reason_.set('pilot')
+    await api().save()
+    const body = update.calls.mostRecent().args[1]
+    expect(body.businessKind).toBe('restaurant')
+    expect(body.modules).toEqual(jasmine.arrayContaining(['dish_analysis', 'monthly_plan', 'events']))
+  })
+
+  it('plan 799: the history line names a type change', () => {
+    const t = (k: string): string => k
+    expect(describePlatformChange({ field: 'businessKind', from: '', to: 'catering' }, t)).toBe(
+      'platform_biz_kind — business_kind_unset → business_kind_catering'
+    )
+  })
 
   it('reloads the business after a save for the business the admin is in (plan 646)', async () => {
     activeBusinessId = 'b1'
@@ -152,6 +200,126 @@ describe('PlatformBusinessDialogComponent (plan 620)', () => {
     await api().save()
     expect(api().capInvalid_()).toBeTrue()
     expect(update).not.toHaveBeenCalled()
+  })
+
+  describe('monthly AI calls and invoice scans (plan 797)', () => {
+    it("shows this month's use and starts with scans and calls empty, no unlimited tick", () => {
+      setup()
+      expect(el.querySelector('[data-testid="biz-scans-unlimited"]')).toBeNull()
+      const scans = el.querySelector('[data-testid="biz-scans"]') as HTMLInputElement
+      expect(scans.disabled).toBeFalse()
+      expect(scans.value).toBe('')
+      expect((el.querySelector('[data-testid="biz-calls"]') as HTMLInputElement).value).toBe('')
+      expect(el.querySelector('[data-testid="biz-calls-used"]')?.textContent).toContain('platform_ai_calls_used')
+      expect(el.querySelector('[data-testid="biz-scans-used"]')?.textContent).toContain('platform_ai_scans_used')
+    })
+
+    it('sends a valid number of calls', async () => {
+      setup()
+      api().calls_.set('2')
+      api().reason_.set('pilot')
+      await api().save()
+      expect(update).toHaveBeenCalledOnceWith('b1', { aiMonthlyCalls: 2, reason: 'pilot' })
+    })
+
+    it('rejects a negative, fractional, text or too large number of calls and sends nothing', async () => {
+      setup()
+      api().reason_.set('pilot')
+      for (const bad of ['-1', '1.5', 'abc', '100001']) {
+        api().calls_.set(bad)
+        await api().save()
+        expect(api().callsInvalid_()).toBeTrue()
+      }
+      expect(update).not.toHaveBeenCalled()
+    })
+
+    it('zero is a limit and saves 0', async () => {
+      setup()
+      api().scans_.set('0')
+      api().reason_.set('limit')
+      await api().save()
+      expect(update).toHaveBeenCalledOnceWith('b1', { aiMonthlyScans: 0, reason: 'limit' })
+    })
+
+    it('sends a limited scan number', async () => {
+      setup()
+      api().scans_.set('1')
+      api().reason_.set('limit')
+      await api().save()
+      expect(update).toHaveBeenCalledOnceWith('b1', { aiMonthlyScans: 1, reason: 'limit' })
+    })
+
+    it('typing a number then clearing the box on an unlimited business changes nothing to send', async () => {
+      setup()
+      api().scans_.set('5')
+      api().scans_.set('')
+      api().reason_.set('back')
+      await api().save()
+      expect(update).not.toHaveBeenCalled()
+    })
+
+    it('text in the scans box is invalid', async () => {
+      setup()
+      api().scans_.set('abc')
+      api().reason_.set('x')
+      await api().save()
+      expect(api().scansInvalid_()).toBeTrue()
+      expect(update).not.toHaveBeenCalled()
+    })
+
+    it('a scan number above 1000000 is invalid', async () => {
+      setup()
+      api().scans_.set('1000001')
+      api().reason_.set('x')
+      await api().save()
+      expect(update).not.toHaveBeenCalled()
+    })
+
+    describe('the used line follows the typed limit (plan 886)', () => {
+      const words: Record<string, string> = {
+        platform_ai_scans_used_unlimited: 'נסרקו {{used}} החודש · {{tokens}} טוקנים · ללא הגבלה',
+        platform_ai_scans_used_limit: 'נסרקו {{used}} מתוך {{limit}} החודש · נשארו {{left}} · {{tokens}} טוקנים'
+      }
+      const open = (aiMonthlyScans: number | null): void =>
+        setup({ aiMonthlyScans, aiScansThisMonth: 1 }, (k) => words[k ?? ''] ?? k ?? '')
+      const line = (): string => el.querySelector('[data-testid="biz-scans-used"]')?.textContent?.trim() ?? ''
+
+      it('says unlimited for an empty limit', () => {
+        open(null)
+        expect(line()).toBe('נסרקו 1 החודש · 120 טוקנים · ללא הגבלה')
+      })
+
+      it('shows the limit and what is left', () => {
+        open(3)
+        expect(line()).toBe('נסרקו 1 מתוך 3 החודש · נשארו 2 · 120 טוקנים')
+      })
+
+      it('shows no scans left for a limit of 0', () => {
+        open(0)
+        expect(line()).toBe('נסרקו 1 מתוך 0 החודש · נשארו 0 · 120 טוקנים')
+      })
+
+      it('follows the typed value before saving', () => {
+        open(null)
+        api().scans_.set('5')
+        fixture.detectChanges()
+        expect(line()).toBe('נסרקו 1 מתוך 5 החודש · נשארו 4 · 120 טוקנים')
+        api().scans_.set('')
+        fixture.detectChanges()
+        expect(line()).toContain('ללא הגבלה')
+        expect(update).not.toHaveBeenCalled()
+      })
+    })
+
+    it('a failed save keeps the dialog open with a toast', async () => {
+      setup()
+      update.and.rejectWith(new HttpErrorResponse({ status: 500 }))
+      api().calls_.set('3')
+      api().reason_.set('xyz')
+      await api().save()
+      expect(errors).toEqual(['save_failed'])
+      expect(service.isOpen_()).toBeTrue()
+    })
   })
 
   it('marks the reason field on a 400 and stays open', async () => {

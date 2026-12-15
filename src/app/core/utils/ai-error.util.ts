@@ -58,7 +58,63 @@ export function aiBudgetMessage(err: unknown, translator: { translate(key: strin
 export function aiCapErrorKey(err: unknown): string | null {
   if (isBusinessBudget(err)) return AI_BUDGET_BUSINESS_SHORT_KEY
   if (isAiBudgetExhausted(err)) return AI_BUDGET_SHORT_KEY
+  if (isScanAllowanceExhausted(err)) return AI_SCAN_SHORT_KEY
   const body = bodyOf(err)
   if (!body) return null
   return body['error'] === AI_MONTHLY_CAP_KEY ? AI_MONTHLY_CAP_KEY : null
+}
+
+/** Plan 803: the code of the server's 402 when the business's monthly invoice scans are spent. */
+export const AI_SCAN_ALLOWANCE_EXHAUSTED_CODE = 'AI_SCAN_ALLOWANCE_EXHAUSTED'
+/** Plan 803: the toast's key for that refusal (`{{date}}` and `{{email}}`). */
+export const AI_SCAN_TOAST_KEY = 'ai_scan_allowance_exhausted'
+/** Plan 803: the short inline line for that refusal. */
+export const AI_SCAN_SHORT_KEY = 'ai_scan_allowance_exhausted_short'
+/** Plan 803: the busy-today toast of a regular call and of an invoice scan (`{{email}}`). */
+export const AI_BUSY_TODAY_KEY = 'ai_busy_today'
+export const AI_BUSY_TODAY_SCAN_KEY = 'ai_busy_today_scan'
+
+/** Plan 803: true for the 402 that says the invoice scans of the month are spent. */
+export function isScanAllowanceExhausted(err: unknown): boolean {
+  if (typeof err !== 'object' || err === null) return false
+  return (err as { status?: unknown }).status === 402 && bodyOf(err)?.['code'] === AI_SCAN_ALLOWANCE_EXHAUSTED_CODE
+}
+
+/** Plan 803: true for the 429 `daily_limit_reached` (the whole model chain is out for today). */
+export function isDailyLimitReached(err: unknown): boolean {
+  if (typeof err !== 'object' || err === null) return false
+  return (err as { status?: unknown }).status === 429 && bodyOf(err)?.['code'] === 'daily_limit_reached'
+}
+
+/** Plan 803: the key of the busy-today toast: the scan's own text when the server says the call was a scan. */
+export function aiBusyTodayKey(err: unknown): string {
+  return bodyOf(err)?.['scan'] === true ? AI_BUSY_TODAY_SCAN_KEY : AI_BUSY_TODAY_KEY
+}
+
+/** The address the answer names, or '' (no default: the busy-today toast then ends after its first sentence). */
+function namedEmail(err: unknown): string {
+  const email = bodyOf(err)?.['contactEmail']
+  return typeof email === 'string' ? email.trim() : ''
+}
+
+/** `{{email}}` filled in; with no address the text ends after the first full stop. */
+function fillEmail(text: string, email: string): string {
+  if (email) return text.replace('{{email}}', email)
+  const stop = text.indexOf('.')
+  return (stop >= 0 ? text.slice(0, stop + 1) : text).replace('{{email}}', '').trim()
+}
+
+/** Plan 803: the toast text for the spent-scans answer. */
+export function aiScanMessage(err: unknown, translator: { translate(key: string): string }): string {
+  const renewsOn = bodyOf(err)?.['renewsOn']
+  const date = isoToDmy(typeof renewsOn === 'string' ? renewsOn : '')
+  return translator
+    .translate(AI_SCAN_TOAST_KEY)
+    .replace('{{date}}', date)
+    .replace('{{email}}', aiBudgetContactEmail(err))
+}
+
+/** Plan 803: the toast text for the busy-today answer (regular call or scan). */
+export function aiBusyTodayMessage(err: unknown, translator: { translate(key: string): string }): string {
+  return fillEmail(translator.translate(aiBusyTodayKey(err)), namedEmail(err))
 }

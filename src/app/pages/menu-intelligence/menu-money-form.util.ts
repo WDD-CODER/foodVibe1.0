@@ -6,7 +6,7 @@ import {
   type FormGroup,
   type ValidationErrors
 } from '@angular/forms'
-import type { MenuEvent } from '@models/menu-event.model'
+import type { CrewMember, LabourLine, MenuEvent } from '@models/menu-event.model'
 
 /** Plan 445: the money part of the menu form (owner-only fields; plan 427 decides who may save them). */
 export interface MoneyFormValue {
@@ -15,6 +15,10 @@ export interface MoneyFormValue {
   extraCostNote: string
   profitTargetPct: number | null
   safetyMarginPct: number | null
+  /** Plan 830: staff by role; the meter edits the whole list */
+  labour: LabourLine[]
+  /** Plan 852: who works the event; the crew panel edits the whole list */
+  crew: CrewMember[]
 }
 
 export type MoneyForm = FormGroup<{ [K in keyof MoneyFormValue]: FormControl<MoneyFormValue[K]> }>
@@ -31,20 +35,24 @@ export function createMoneyGroup(fb: FormBuilder): MoneyForm {
     extraCostAmount: fb.control<number | null>(null, Validators.min(0)),
     extraCostNote: fb.control('', Validators.maxLength(200)),
     profitTargetPct: fb.control<number | null>(null, [Validators.min(0), targetTooHigh]),
-    safetyMarginPct: fb.control<number | null>(null, [Validators.min(0), targetTooHigh])
+    safetyMarginPct: fb.control<number | null>(null, [Validators.min(0), targetTooHigh]),
+    labour: fb.control<LabourLine[]>([]),
+    crew: fb.control<CrewMember[]>([])
   }) as MoneyForm
 }
 
 /** The form values of a stored event (missing fields stay empty). */
 export function moneyFormFromEvent(
-  event: Pick<MenuEvent, 'pricePerGuest' | 'extraCosts' | 'targetsOverride'>
+  event: Pick<MenuEvent, 'pricePerGuest' | 'extraCosts' | 'targetsOverride' | 'labour' | 'crew'>
 ): MoneyFormValue {
   return {
     pricePerGuest: event.pricePerGuest ?? null,
     extraCostAmount: event.extraCosts?.amount ?? null,
     extraCostNote: event.extraCosts?.note ?? '',
     profitTargetPct: event.targetsOverride?.profitTargetPct ?? null,
-    safetyMarginPct: event.targetsOverride?.safetyMarginPct ?? null
+    safetyMarginPct: event.targetsOverride?.safetyMarginPct ?? null,
+    labour: event.labour ?? [],
+    crew: event.crew ?? []
   }
 }
 
@@ -55,13 +63,42 @@ function filled(value: unknown): value is number {
 /** The event fields of the form; an empty input leaves its key out (an empty price is not 0). */
 export function moneyFieldsFromForm(
   raw: Partial<MoneyFormValue> | null | undefined
-): Pick<MenuEvent, 'pricePerGuest' | 'extraCosts' | 'targetsOverride'> {
+): Pick<MenuEvent, 'pricePerGuest' | 'extraCosts' | 'targetsOverride' | 'labour' | 'crew'> {
   const form = raw ?? {}
   const note = (form.extraCostNote ?? '').trim()
   const hasExtra = filled(form.extraCostAmount) || note !== ''
   const hasTarget = filled(form.profitTargetPct)
   const hasMargin = filled(form.safetyMarginPct)
+  // Always present (an empty array too): an update merges, so an emptied list must clear the stored one.
+  const labour = (form.labour ?? [])
+    .filter((line) => !!line.roleKey && line.count >= 1 && Number.isFinite(line.rate))
+    .map((line) => ({
+      roleKey: line.roleKey,
+      roleName: line.roleName,
+      count: line.count,
+      ...(line.unit === 'hour' && line.hours !== undefined && { hours: line.hours }),
+      rate: line.rate,
+      unit: line.unit
+    }))
+  // Plan 852: always present too; a row with an empty name is dropped, an empty phone or note is left out.
+  const crew = (form.crew ?? [])
+    .filter((member) => !!member.name?.trim())
+    .map((member) => {
+      const phone = (member.phone ?? '').trim()
+      const note = (member.note ?? '').trim()
+      return {
+        id: member.id,
+        name: member.name.trim(),
+        ...(member.roleKey && { roleKey: member.roleKey }),
+        ...(member.roleName && { roleName: member.roleName }),
+        ...(phone && { phone }),
+        ...(member.callTime !== undefined && { callTime: member.callTime }),
+        ...(note && { note })
+      }
+    })
   return {
+    labour,
+    crew,
     ...(filled(form.pricePerGuest) && { pricePerGuest: Number(form.pricePerGuest) }),
     ...(hasExtra && {
       extraCosts: { amount: filled(form.extraCostAmount) ? Number(form.extraCostAmount) : 0, ...(note && { note }) }

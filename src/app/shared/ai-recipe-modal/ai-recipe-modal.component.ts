@@ -72,6 +72,8 @@ export class AiRecipeModalComponent implements OnInit {
   protected readonly imagePreviewUrl_ = signal<string | null>(null)
   protected readonly urlInput_ = signal('')
   protected readonly draft_ = signal<AiRecipeDraft | null>(null)
+  /** Plan 885: the picture the draft was read from; none for the other tabs. */
+  private draftPhoto_: File | undefined
 
   // Edit mode
   protected readonly instruction = signal('')
@@ -169,6 +171,7 @@ export class AiRecipeModalComponent implements OnInit {
     this.status_.set('sending')
     try {
       const draft = await this.gemini.generateRecipe(this.prompt_())
+      this.draftPhoto_ = undefined
       this.draft_.set(draft)
       this.status_.set('done')
     } catch (err) {
@@ -190,6 +193,7 @@ export class AiRecipeModalComponent implements OnInit {
     try {
       const draft = parsedResultToDraft(await firstValueFrom(this.gemini.parseText(text)), this.pastedUnitResolver_)
       if (draft) {
+        this.draftPhoto_ = undefined
         this.draft_.set(draft)
         this.status_.set('done')
       } else {
@@ -251,6 +255,7 @@ export class AiRecipeModalComponent implements OnInit {
     this.status_.set('sending')
     try {
       const draft = await this.gemini.generateFromImage(file)
+      this.draftPhoto_ = file
       this.draft_.set(draft)
       this.status_.set('done')
     } catch (err) {
@@ -270,6 +275,7 @@ export class AiRecipeModalComponent implements OnInit {
     this.errorKey_.set('ai_recipe_error')
     try {
       const draft = await this.gemini.generateFromUrl(url)
+      this.draftPhoto_ = undefined
       this.draft_.set(draft)
       this.status_.set('done')
     } catch (err) {
@@ -348,7 +354,7 @@ export class AiRecipeModalComponent implements OnInit {
   private pendingShotKey_: string | undefined
 
   private navigateToBuilder_(draft: AiRecipeDraft, shotKey?: string): void {
-    this.aiDraft.set(draft, shotKey)
+    this.aiDraft.set(draft, shotKey, this.draftPhoto_)
     void this.router.navigate(['/recipe-builder'])
     this.resetLocalState_()
     this.modalService.close()
@@ -413,6 +419,7 @@ export class AiRecipeModalComponent implements OnInit {
 
   private resetLocalState_(): void {
     this.draft_.set(null)
+    this.draftPhoto_ = undefined
     this.patch_.set(null)
     this.shotWarnings_.set([])
     this.isAwaitingWarningConfirm_.set(false)

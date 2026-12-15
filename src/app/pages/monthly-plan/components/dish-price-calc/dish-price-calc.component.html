@@ -7,7 +7,7 @@
   </div>
   @if (price_()) {
     <p class="dpc__result" data-testid="dpc-net">{{ netLine_() }}</p>
-    @if (dealerType() === 'murshe') {
+    @if (dealerType() !== 'patur') {
       <p class="dpc__result" data-testid="dpc-gross">{{ grossLine_() }}</p>
     }
   }

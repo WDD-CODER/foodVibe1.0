@@ -35,18 +35,46 @@ export function pricesFromProduct(product: Product): SupplierPrices {
   return out
 }
 
-/** Sources to save: each supplier keeps its own price; without suppliers the single price is the product's general price. */
+/**
+ * Sources to save: each supplier keeps its own price, and a price saved without a supplier (plan 881) stays beside
+ * them; without suppliers the single price is the product's general price. Fields the form does not show are kept.
+ */
 export function buildSources(
-  value: { supplierIds_?: string[]; supplierPrices_?: SupplierPrices; buy_price_global_?: number },
+  value: {
+    supplierIds_?: string[]
+    supplierPrices_?: SupplierPrices
+    noSupplierPrice_?: number | null
+    buy_price_global_?: number
+  },
   existing: ProductSource[]
 ): ProductSource[] {
   const ids = value.supplierIds_ ?? []
   const prices = value.supplierPrices_ ?? {}
-  const generalPrice = value.buy_price_global_ ?? 0
-  if (!ids.length) return generalPrice > 0 ? [{ supplierId: '', price: generalPrice, addedAt: Date.now() }] : []
-  return ids.map((supplierId) => {
+  const general = existing.find((s) => s.supplierId === '')
+  const noSupplier = (price: number): ProductSource => ({
+    ...general,
+    supplierId: '',
+    price,
+    addedAt: general?.addedAt ?? Date.now()
+  })
+  if (!ids.length) {
+    const price = value.noSupplierPrice_ ?? value.buy_price_global_ ?? 0
+    return price > 0 ? [noSupplier(price)] : []
+  }
+  const named = ids.map((supplierId) => {
     const was = existing.find((s) => s.supplierId === supplierId)
     const price = prices[supplierId] ?? 0
-    return { supplierId, price: price > 0 ? price : 0, addedBy: was?.addedBy, addedAt: was?.addedAt ?? Date.now() }
+    const out: ProductSource = {
+      ...was,
+      supplierId,
+      price: price > 0 ? price : 0,
+      addedBy: was?.addedBy,
+      addedAt: was?.addedAt ?? Date.now()
+    }
+    // A legacy pack price belongs to the old price; without it orders count packs x size x price.
+    if (was && was.price !== out.price) delete out.packPrice
+    return out
   })
+  const extra = value.noSupplierPrice_ ?? 0
+  return extra > 0 ? [...named, noSupplier(extra)] : named
 }

@@ -10,7 +10,7 @@ import { MenuEventSaveService } from './menu-event-save.service'
 
 describe('MenuEventSaveService', () => {
   const logistics = { venueId: 'v1' } as unknown as MenuEvent['logistics']
-  let settings: { profitTargetPct: number; safetyMarginPct: number } | undefined
+  let settings: { profitTargetPct: number; safetyMarginPct: number; vatRatePct?: number } | undefined
   let stored: Partial<MenuEvent>
   const freshSnapshot = {
     at: 7,
@@ -41,7 +41,7 @@ describe('MenuEventSaveService', () => {
   })
 
   beforeEach(() => {
-    settings = { profitTargetPct: 25, safetyMarginPct: 10 }
+    settings = { profitTargetPct: 25, safetyMarginPct: 10, vatRatePct: 0 }
     stored = { logistics }
     TestBed.configureTestingModule({
       providers: [
@@ -59,11 +59,13 @@ describe('MenuEventSaveService', () => {
     const out = TestBed.inject(MenuEventSaveService).prepareForSave(e, plan, null)
     const expected = computeEventPricing(plan, toPricingEvent(e, computePortions({ ...e, _id: '' }, [])), {
       profitTargetPct: 25,
-      safetyMarginPct: 10
+      safetyMarginPct: 10,
+      vatRatePct: 0
     })
     expect(out.pricing).toEqual({
       foodCost: expected.foodCost,
       revenue: expected.revenue,
+      grossRevenue: expected.grossRevenue,
       profit: expected.profit,
       profitPct: expected.profitPct,
       partial: false,

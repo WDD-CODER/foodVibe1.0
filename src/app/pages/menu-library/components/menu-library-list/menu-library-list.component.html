@@ -38,10 +38,33 @@
         <span class="btn-label">{{ 'menu_designs' | translatePipe }}</span>
       </button>
     }
+    @if (canMoney_()) {
+      <button
+        type="button"
+        class="c-btn-ghost open-balances-btn"
+        [attr.aria-pressed]="onlyOpenBalance_()"
+        [class.is-active]="onlyOpenBalance_()"
+        (click)="toggleOpenBalance()"
+      >
+        <span class="btn-label"
+          >{{ 'balances_open' | translatePipe }} <bdi dir="ltr">{{ formatMoney(openBalanceTotal_()) }}</bdi></span
+        >
+      </button>
+    }
+    <a class="c-btn-ghost" routerLink="/production-units" data-testid="production-units-link">
+      <lucide-icon name="clipboard-list" [size]="18"></lucide-icon>
+      <span class="btn-label">{{ 'production_units' | translatePipe }}</span>
+    </a>
     <button type="button" class="c-btn-ghost" (click)="openInquiry()">
       <lucide-icon name="phone-incoming" [size]="18"></lucide-icon>
       <span class="btn-label">{{ 'new_inquiry' | translatePipe }}</span>
     </button>
+    @if (isOwner_()) {
+      <button type="button" class="c-btn-ghost" data-testid="event-from-template" (click)="onFromTemplate()">
+        <lucide-icon name="bookmark" [size]="18"></lucide-icon>
+        <span class="btn-label">{{ 'event_from_template' | translatePipe }}</span>
+      </button>
+    }
     <button type="button" class="c-btn-primary" (click)="onCreateNew()">
       <lucide-icon name="plus" [size]="18"></lucide-icon>
       <span class="btn-label">{{ 'menu_new_event' | translatePipe }}</span>
@@ -82,12 +105,30 @@
         <app-empty-state messageKey="no_menus_match" icon="search" />
       }
       @for (event of filteredEvents_(); track event._id) {
-        <div class="c-list-row c-list-row--link" role="row" (click)="onOpen(event)">
+        <div
+          class="c-list-row c-list-row--link"
+          role="row"
+          [class.event-row--done]="event.stage === 'finished'"
+          (click)="onOpen(event)"
+        >
           <div class="col-name c-list-body-cell name-cell" role="cell">
             <a class="c-row-link" [routerLink]="['/menu-intelligence', event._id]" (click)="$event.stopPropagation()">{{
               event.name
             }}</a>
-            <span class="event-date">{{ event.eventDate || ('menu_no_date' | translatePipe) }}</span>
+            <!-- Plan 901: the date and the balance share the second line, so the cell never needs a third. -->
+            <span class="name-meta">
+              <span class="event-date c-ellipsis">{{ event.eventDate || ('menu_no_date' | translatePipe) }}</span>
+              @if (balanceOf_().get(event._id); as balance) {
+                <span
+                  class="c-chip c-chip--tag c-chip--sm balance-chip"
+                  [class.c-chip--red]="isBalanceRed(event)"
+                  [class.c-chip--amber]="!isBalanceRed(event)"
+                  [appTooltip]="balanceTip(event)"
+                  tabindex="0"
+                  >{{ 'balance_chip' | translatePipe }} <bdi dir="ltr">{{ formatMoney(balance.balance) }}</bdi></span
+                >
+              }
+            </span>
           </div>
           <app-column-carousel-cell>
             <div
@@ -100,17 +141,39 @@
                 [class.c-chip--red]="event.stage === 'not_closed'"
                 >{{ stageLabelKey(event.stage ?? 'inquiry') | translatePipe }}</span
               >
+              @if (event.stage === 'finished') {
+                <span
+                  class="c-chip c-chip--tag c-chip--sm done-chip"
+                  tabindex="0"
+                  [appTooltip]="'event_done_hint' | translatePipe"
+                  >{{ 'event_done_chip' | translatePipe }}</span
+                >
+              }
               @if (event.legacy) {
                 <span class="c-chip c-chip--tag c-chip--sm">{{ 'event_legacy' | translatePipe }}</span>
               }
             </div>
             <div class="col-cost c-list-body-cell" *appFallColumn="'cost'; label: 'menu_food_cost' | translatePipe">
-              <span class="c-chip c-chip--tag c-chip--sm" [class.c-chip--amber]="event.pricing?.partial">
+              <span
+                class="c-chip c-chip--tag c-chip--sm"
+                [class.c-chip--amber]="event.pricing?.partial"
+                [appTooltip]="'food_cost_net_hint' | translatePipe"
+              >
                 {{ getFoodCostPctDisplay(event) }}
                 @if (event.pricing?.partial) {
                   {{ 'partial_total' | translatePipe }}
                 }
               </span>
+              @if (isPriceStale(event)) {
+                <span
+                  class="c-chip c-chip--tag c-chip--sm c-chip--amber"
+                  tabindex="0"
+                  data-testid="event-price-stale"
+                  [appTooltip]="staleTipKey(event) | translatePipe"
+                >
+                  <lucide-icon name="alert-triangle" [size]="14"></lucide-icon>
+                </span>
+              }
             </div>
             <div class="col-sale c-list-body-cell" *appFallColumn="'sale'; label: 'menu_total_revenue' | translatePipe">
               <span class="c-chip c-chip--tag c-chip--sm c-chip--teal" dir="ltr">{{
@@ -131,17 +194,25 @@
             >
               <lucide-icon name="pencil" [size]="16"></lucide-icon>
             </button>
-            @if (cloningId_() === event._id) {
-              <app-loader size="small" [inline]="true" />
-            } @else {
+            <button
+              type="button"
+              class="c-icon-btn"
+              (click)="onClone(event); $event.stopPropagation()"
+              [attr.aria-label]="'event_duplicate' | translatePipe"
+              [appDisabledWhy]="!isLoggedIn() ? ('sign_in_to_use' | translatePipe) : null"
+            >
+              <lucide-icon name="copy" [size]="16"></lucide-icon>
+            </button>
+            @if (isOwner_()) {
               <button
                 type="button"
                 class="c-icon-btn"
-                (click)="onClone(event); $event.stopPropagation()"
-                [attr.aria-label]="'menu_clone' | translatePipe"
-                [appDisabledWhy]="!isLoggedIn() ? ('sign_in_to_use' | translatePipe) : null"
+                data-testid="event-save-template"
+                (click)="onSaveTemplate(event); $event.stopPropagation()"
+                [attr.aria-label]="'event_save_as_template' | translatePipe"
+                [appTooltip]="'event_save_as_template' | translatePipe"
               >
-                <lucide-icon name="copy" [size]="16"></lucide-icon>
+                <lucide-icon name="bookmark" [size]="16"></lucide-icon>
               </button>
             }
             @if (deletingId_() === event._id) {
@@ -179,7 +250,7 @@
           [ngModel]="stageFilter_()"
           (ngModelChange)="stageFilter_.set($event)"
           [options]="stageOptions_"
-          placeholder="stage_filter_active"
+          placeholder="stage_filter_default"
         />
       </div>
       <div class="c-filter-category">
@@ -235,6 +306,14 @@
   <ng-container shell-modal>
     @if (isInquiryOpen_()) {
       <app-new-inquiry-dialog (saved)="closeInquiry()" (cancelled)="closeInquiry()" />
+    }
+    @if (copyMode_(); as mode) {
+      <app-event-copy-dialog
+        [mode]="mode"
+        [source]="copySource_()"
+        (done)="onCopyDone($event)"
+        (cancelled)="closeCopy()"
+      />
     }
   </ng-container>
 </app-list-shell>

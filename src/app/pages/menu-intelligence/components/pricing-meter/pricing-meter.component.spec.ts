@@ -18,6 +18,13 @@ describe('PricingMeterComponent', () => {
   let fixture: ComponentFixture<PricingMeterComponent>
   let canEditMoney: boolean
   let isStaff: boolean
+  let businessSettings: {
+    profitTargetPct: number
+    safetyMarginPct: number
+    vatRatePct?: number
+    dealerType?: string
+    labourRates?: unknown
+  }
 
   const plan = (over: Partial<EventPlan> = {}): EventPlan => ({
     rawLines: [],
@@ -51,6 +58,7 @@ describe('PricingMeterComponent', () => {
   beforeEach(() => {
     canEditMoney = true
     isStaff = false
+    businessSettings = { profitTargetPct: 25, safetyMarginPct: 10, vatRatePct: 0 }
     TestBed.configureTestingModule({
       imports: [PricingMeterComponent, LucideAngularModule.pick(TEST_LUCIDE_ICONS)],
       providers: [
@@ -60,7 +68,7 @@ describe('PricingMeterComponent', () => {
         { provide: MenuPortionsService, useValue: { byItem: () => new Map() } },
         {
           provide: BusinessService,
-          useValue: { business_: () => ({ settings: { profitTargetPct: 25, safetyMarginPct: 10 } }) }
+          useValue: { business_: () => ({ settings: businessSettings }) }
         },
         { provide: PermissionService, useValue: { can: () => canEditMoney, isStaff_: () => isStaff } },
         { provide: TranslationService, useValue: { translate: (k: string) => k } }
@@ -158,6 +166,36 @@ describe('PricingMeterComponent', () => {
   it('tags revenue as not set when it is 0 with guests', () => {
     create(event({ guestCount: 50, pricePerGuest: undefined }), plan())
     expect(text()).toContain('revenue_not_set')
+  })
+
+  describe('VAT (plan 828)', () => {
+    const metricValue = (testId: string): string =>
+      (fixture.nativeElement.querySelector(`[data-testid="${testId}"] .fin-value`) as HTMLElement).textContent ?? ''
+
+    it('murshe at 18%: shows the net income and the VAT amount with the incl-VAT labels', () => {
+      businessSettings = { profitTargetPct: 25, safetyMarginPct: 10, vatRatePct: 18, dealerType: 'murshe' }
+      create(event({ guestCount: 100, pricePerGuest: 118, extraCosts: undefined }))
+      expect(metricValue('meter-net-revenue')).toContain('10,000.00')
+      expect(metricValue('meter-vat')).toContain('1,800.00')
+      expect(text()).toContain('price_per_guest_incl_vat')
+      expect(text()).toContain('min_price_per_guest_incl_vat')
+    })
+
+    it('patur: no VAT line and the old labels', () => {
+      businessSettings = { profitTargetPct: 25, safetyMarginPct: 10, vatRatePct: 18, dealerType: 'patur' }
+      create(event({ guestCount: 100, pricePerGuest: 118, extraCosts: undefined }))
+      expect(fixture.nativeElement.querySelector('[data-testid="meter-vat"]')).toBeNull()
+      expect(text()).not.toContain('_incl_vat')
+      expect(text()).toContain('price_per_guest_client')
+    })
+
+    it('a typed price changes the VAT line live', () => {
+      businessSettings = { profitTargetPct: 25, safetyMarginPct: 10, vatRatePct: 18, dealerType: 'murshe' }
+      create(event({ guestCount: 100, pricePerGuest: 118, extraCosts: undefined }))
+      fixture.componentRef.setInput('event', event({ guestCount: 100, pricePerGuest: 236, extraCosts: undefined }))
+      fixture.detectChanges()
+      expect(metricValue('meter-vat')).toContain('3,600.00')
+    })
   })
 
   it('locks the money inputs without editMoney', () => {
@@ -316,6 +354,89 @@ describe('PricingMeterComponent', () => {
       click(root().querySelector('.pricing-fab') as HTMLButtonElement)
       click(root().querySelector('.c-modal-overlay') as HTMLElement)
       expect(root().querySelector('app-modal-shell')).toBeNull()
+    })
+  })
+
+  describe('staff block (plan 830)', () => {
+    const RATES = [
+      { key: 'cook', name: 'טבח', rate: 80, unit: 'hour' as const },
+      { key: 'waiter', name: 'מלצר', rate: 300, unit: 'event' as const }
+    ]
+    const comp = () => fixture.componentInstance
+    const sync = () => {
+      fixture.componentRef.setInput('event', { ...event(), labour: comp().moneyForm().controls.labour.value })
+      fixture.detectChanges()
+    }
+    const tid = (id: string) =>
+      (fixture.nativeElement as HTMLElement).querySelector(`[data-testid="${id}"]`) as HTMLElement
+    const typeInto = (id: string, value: string) => {
+      const input = tid(id) as HTMLInputElement
+      input.value = value
+      input.dispatchEvent(new Event('input'))
+      sync()
+    }
+
+    beforeEach(() => {
+      ;(businessSettings as { labourRates?: typeof RATES }).labourRates = RATES
+    })
+
+    it('add a line, the total follows, pick another role, remove', () => {
+      create(event())
+      comp().addLabourLine()
+      sync()
+      expect(tid('labour-total').textContent).toContain('80')
+      typeInto('labour-count-0', '2')
+      typeInto('labour-hours-0', '5')
+      expect(tid('labour-total').textContent).toContain('800')
+      expect(comp().moneyForm().controls.labour.dirty).toBeTrue()
+      comp().pickRole(0, 'waiter')
+      sync()
+      expect(tid('labour-hours-0')).toBeNull()
+      expect(tid('labour-total').textContent).toContain('600')
+      comp().removeLine(0)
+      sync()
+      expect(tid('labour-total').textContent).toContain('0')
+      expect(comp().labourLines_().length).toBe(0)
+    })
+
+    it('invalid typing keeps the old value', () => {
+      create(event())
+      comp().addLabourLine()
+      sync()
+      comp().setCount(0, '1.5')
+      comp().setCount(0, '-2')
+      comp().setHours(0, '-1')
+      comp().setRate(0, 'abc')
+      expect(comp().moneyForm().controls.labour.value[0]).toEqual(
+        jasmine.objectContaining({ count: 1, hours: 1, rate: 80 })
+      )
+    })
+
+    it('the total cost and profit include the labour', () => {
+      create(
+        event({
+          pricePerGuest: 200,
+          labour: [{ roleKey: 'cook', roleName: 'טבח', count: 2, hours: 5, rate: 80, unit: 'hour' }]
+        })
+      )
+      expect(tid('meter-labour').textContent).toContain('800')
+      expect(text()).toContain('₪84.00')
+    })
+
+    it('without roles the add button is disabled and the hint shows', () => {
+      ;(businessSettings as { labourRates?: unknown }).labourRates = undefined
+      create(event())
+      expect((tid('labour-add') as HTMLButtonElement).disabled).toBeTrue()
+      expect(tid('labour-no-roles').textContent).toContain('labour_no_roles_hint')
+    })
+
+    it('locked for a member without editMoney', () => {
+      canEditMoney = false
+      create(event({ labour: [{ roleKey: 'cook', roleName: 'טבח', count: 1, hours: 1, rate: 80, unit: 'hour' }] }))
+      expect((tid('labour-add') as HTMLButtonElement).disabled).toBeTrue()
+      comp().removeLine(0)
+      comp().addLabourLine()
+      expect(comp().moneyForm().controls.labour.value.length).toBe(0)
     })
   })
 })

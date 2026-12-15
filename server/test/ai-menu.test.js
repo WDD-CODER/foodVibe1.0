@@ -158,6 +158,30 @@ describe('POST /generate-menu dish numbers and guest count (plan 587)', () => {
   });
 });
 
+describe('POST /generate-menu knows today (plan 879)', () => {
+  // 22:30 UTC on Tuesday 14.1.2031 is already Wednesday the 15th in Jerusalem.
+  const NOW = Date.UTC(2031, 0, 14, 22, 30);
+  afterEach(() => vi.restoreAllMocks());
+
+  it('sends today, tomorrow and the weekday of Jerusalem in the user message, and no 2025 example', async () => {
+    vi.spyOn(Date, 'now').mockReturnValue(NOW);
+    fetchMock.mockResolvedValue(modelAnswer(draft({ sections: [{ category: 'א', items: [{ nameHebrew: 'חומוס' }] }] })));
+    const res = await post({ rawText: 'אירוע מחר' }, signTestToken({ userId: 'menuUserDate', role: 'user', businessId: 'bizMenuA' }));
+    expect(res.status).toBe(200);
+    const text = sentUserText();
+    expect(text).toContain('=== TODAY (data) ===');
+    expect(text).toContain('Today is Wednesday.');
+    expect(text).toContain("Today's date: 2031-01-15");
+    expect(text).toContain("Tomorrow's date: 2031-01-16");
+    expect(text).toContain('אירוע מחר');
+    expect(sentText()).not.toContain('2025');
+    const system = sentRequest().system_instruction.parts[0].text;
+    expect(system).toContain('Never default to a past year');
+    expect(system).toContain('YYYY-MM-DD');
+    expect(system).not.toContain('2031');
+  });
+});
+
 describe('POST /patch-menu dish numbers (plan 587)', () => {
   it('removes serving_portions and sell_price from every item of the patch', async () => {
     const changes = { sections: [{ category: 'א', items: [{ nameHebrew: 'חומוס', serving_portions: 100, sell_price: 50 }] }] };

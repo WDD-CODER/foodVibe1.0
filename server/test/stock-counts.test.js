@@ -37,7 +37,7 @@ async function product(id, businessId, extra = {}) {
 }
 
 beforeEach(async () => {
-  for (const c of ['stockCounts', 'products', 'taxonomyTerms']) await testDb().collection(c).deleteMany({})
+  for (const c of ['stockCounts', 'stockAreas', 'products', 'taxonomyTerms']) await testDb().collection(c).deleteMany({})
   await product('flour', 'b1')
   await product('rice', 'b1')
   await product('other', 'b2')
@@ -188,6 +188,126 @@ describe('the generic data API', () => {
     expect(read.status).toBe(200)
     const items = Array.isArray(read.body) ? read.body : read.body.items ?? read.body.data
     expect(items.map(c => c._id)).toEqual([d.body._id])
+  })
+})
+
+describe('plan 863: storage areas and the value of a count', () => {
+  const price = (...prices) => ({ sources: prices.map((p, i) => ({ supplierId: `s${i}`, price: p })) })
+  const area = (id, businessId, productIds, name = 'מקרר') =>
+    testDb().collection('stockAreas').insertOne({
+      _id: id, businessId, schemaVersion: 2, createdBy: 'own1', createdAt: 1, updatedAt: 1, name, productIds,
+    })
+  const data = (user, method, path = '') => request(app)[method](`/api/v1/data/stockAreas${path}`).set(as(user))
+
+  beforeEach(async () => {
+    await product('milk', 'b1', price(7, 5.557, 0))
+    await product('salt', 'b1', price(3))
+    await area('fridge', 'b1', ['milk', 'flour'])
+    await area('theirs', 'b2', ['other'])
+  })
+
+  it('stores the area id and name on create and update; a PUT without areaId removes both', async () => {
+    const d = await post(OWNER, body([line('milk', 1, 'kg')], NOW - HOUR, { areaId: 'fridge' }))
+    expect(d.status).toBe(201)
+    expect(d.body).toMatchObject({ areaId: 'fridge', areaName: 'מקרר' })
+    const u = await put(OWNER, d.body._id, body([line('flour', 2, 'kg')], NOW - HOUR, { areaId: 'fridge' }))
+    expect(u.body).toMatchObject({ areaId: 'fridge', areaName: 'מקרר' })
+    const bare = await put(OWNER, d.body._id, body([line('flour', 2, 'kg')]))
+    expect(bare.status).toBe(200)
+    expect(bare.body.areaId).toBeUndefined()
+    expect(bare.body.areaName).toBeUndefined()
+  })
+
+  it('answers 400 UNKNOWN_AREA for an unknown area and for another business area', async () => {
+    for (const areaId of ['nope', 'theirs']) {
+      const res = await post(OWNER, body([line('milk', 1, 'kg')], NOW - HOUR, { areaId }))
+      expect(res.status).toBe(400)
+      expect(res.body).toEqual({ error: 'UNKNOWN_AREA' })
+    }
+    expect(await testDb().collection('stockCounts').countDocuments()).toBe(0)
+  })
+
+  it('answers 400 LINE_OUTSIDE_AREA with the line position', async () => {
+    const lines = [line('milk', 1, 'kg'), line('salt', 1, 'kg')]
+    const res = await post(OWNER, body(lines, NOW - HOUR, { areaId: 'fridge' }))
+    expect(res.status).toBe(400)
+    expect(res.body).toEqual({ error: 'LINE_OUTSIDE_AREA', line: 1 })
+    const d = await post(OWNER, body([]))
+    const upd = await put(OWNER, d.body._id, body(lines, NOW - HOUR, { areaId: 'fridge' }))
+    expect(upd.body).toEqual({ error: 'LINE_OUTSIDE_AREA', line: 1 })
+  })
+
+  it('keeps a count without an area as before', async () => {
+    const d = await post(OWNER, body([line('salt', 1, 'kg')]))
+    expect(d.status).toBe(201)
+    expect(d.body.areaId).toBeUndefined()
+    expect(d.body.areaName).toBeUndefined()
+  })
+
+  it('stores line values and the total on finalize; a product with no price is left out and counted', async () => {
+    const d = await post(OWNER, body([line('milk', 3, 'kg'), line('salt', 2, 'kg'), line('rice', 4, 'kg')]))
+    expect(d.body.totalValue).toBeUndefined()
+    const f = await finalize(OWNER, d.body._id)
+    expect(f.status).toBe(200)
+    expect(f.body.lines.map(l => l.value)).toEqual([16.67, 6, undefined])
+    expect(f.body.totalValue).toBe(22.67)
+    expect(f.body.unpricedLines).toBe(1)
+    const stored = await testDb().collection('stockCounts').findOne({ _id: d.body._id })
+    expect(stored.totalValue).toBe(22.67)
+    expect('value' in stored.lines[2]).toBe(false)
+    const mine = await list(OWNER, '?status=all')
+    expect(mine.body[0].totalValue).toBe(22.67)
+    expect(mine.body[0].lines[0].value).toBe(16.67)
+  })
+
+  it('stores a total of 0 when nothing is priced', async () => {
+    const d = await post(OWNER, body([line('rice', 4, 'kg')]))
+    const f = await finalize(OWNER, d.body._id)
+    expect(f.body).toMatchObject({ totalValue: 0, unpricedLines: 1 })
+  })
+
+  it('never sends a value to staff: create, update, finalize and list', async () => {
+    const d = await post(STAFF, body([line('milk', 1, 'kg')]))
+    const upd = await put(STAFF, d.body._id, body([line('milk', 2, 'kg')]))
+    const fin = await finalize(STAFF, d.body._id)
+    expect(fin.status).toBe(200)
+    const all = await list(STAFF, '?status=all')
+    for (const count of [d.body, upd.body, fin.body, all.body[0]]) {
+      expect(count.totalValue).toBeUndefined()
+      expect(count.lines.some(l => 'value' in l)).toBe(false)
+    }
+    expect((await list(OWNER, '?status=all')).body[0].totalValue).toBe(11.11)
+  })
+
+  it('leaves on-hand as it was with final counts of two areas', async () => {
+    await area('store', 'b1', ['salt'], 'מחסן')
+    const a = await post(OWNER, body([line('milk', 3, 'kg')], NOW - 2 * HOUR, { areaId: 'fridge' }))
+    await finalize(OWNER, a.body._id)
+    const b = await post(OWNER, body([line('salt', 5, 'kg')], NOW - HOUR, { areaId: 'store' }))
+    await finalize(OWNER, b.body._id)
+    expect((await onHand(OWNER)).body).toEqual([
+      { productId: 'milk', baseQuantity: 3, countedAt: NOW - 2 * HOUR },
+      { productId: 'salt', baseQuantity: 5, countedAt: NOW - HOUR },
+    ])
+  })
+
+  it('lets only the owner write areas through the generic API; staff read them', async () => {
+    expect((await data(STAFF, 'post').send({ name: 'מקפיא', productIds: [] })).status).toBe(403)
+    expect((await data(STAFF, 'put', '/fridge').send({ name: 'אחר' })).status).toBe(403)
+    expect((await data(STAFF, 'delete', '/fridge')).status).toBe(403)
+    const made = await data(OWNER, 'post').send({ name: 'מקפיא', productIds: ['milk'], cadence: 'weekly' })
+    expect(made.status).toBe(201)
+    const read = await data(STAFF, 'get')
+    expect(read.status).toBe(200)
+    expect(read.body.map(x => x.name).sort()).toEqual(['מקפיא', 'מקרר'].sort())
+    expect(read.body.find(x => x.name === 'מקפיא').productIds).toEqual(['milk'])
+  })
+
+  it('removes the rhythm when the owner sends cadence null', async () => {
+    await testDb().collection('stockAreas').updateOne({ _id: 'fridge' }, { $set: { cadence: 'weekly' } })
+    const res = await data(OWNER, 'put', '/fridge').send({ name: 'מקרר', productIds: ['milk'], cadence: null })
+    expect(res.status).toBe(200)
+    expect(res.body.cadence).toBeUndefined()
   })
 })
 

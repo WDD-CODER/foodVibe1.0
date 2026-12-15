@@ -27,6 +27,16 @@
     }
   }
 
+  .rm-row__grow {
+    flex: 1 1 10rem;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .rm-row__amount {
+    flex: 0 1 7rem;
+  }
+
   .rm-row__live {
     display: flex;
     flex-wrap: wrap;

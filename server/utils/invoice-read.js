@@ -16,7 +16,10 @@ Return ONLY one JSON object, with no commentary and no code fence:
     "supplierPhone": string|null,
     "invoiceNumber": string|null,
     "invoiceDate": string|null,
-    "vatIncluded": true|false|null
+    "vatIncluded": true|false|null,
+    "total": number|null,
+    "vatAmount": number|null,
+    "isCreditNote": true|false
   },
   "rows": [ { "name": string, "quantity": number|null, "unit": string|null, "unitPrice": number|null, "lineTotal": number|null, "category": string|null } ]
 }
@@ -28,11 +31,13 @@ Header rules:
 - "invoiceNumber": the document number, as printed.
 - "invoiceDate": the document date exactly as printed. Do not reformat it.
 - "vatIncluded": true when the document says the line prices include VAT; false when it says they do not, or when VAT is added as its own line under the lines; null when the document does not say.
+- "total": the printed final total of the document; "vatAmount": the printed VAT amount. Keep a minus sign.
+- "isCreditNote": true when the document says it is a credit or a return (זיכוי, החזרה, credit note), or its total is negative; otherwise false.
 - Use null for anything that is not printed. Never guess a value.
 
 Row rules:
 - One row per product line, in the printed order. Keep the product name exactly as printed.
-- Copy every number exactly as printed. "quantity" is the amount bought, "unitPrice" is the printed price of one unit, "lineTotal" is the printed total of that line. Use null for a number that is not printed. Never calculate, round, convert or invent a number.
+- Copy every number exactly as printed, including a minus sign. "quantity" is the amount bought, "unitPrice" is the printed price of one unit, "lineTotal" is the printed total of that line. Use null for a number that is not printed. Never calculate, round, convert or invent a number.
 - "unit" is the unit of the quantity: one of kg, gram, liter, ml, unit. Use null when the line does not say.
 - Only product lines are rows. Skip subtotals, totals, VAT lines, discounts on the whole document, deposits, delivery fees, payment lines and signatures.
 - "category": one of the existing categories listed in the user message, written exactly as listed, otherwise null.
@@ -81,12 +86,18 @@ function cleanInvoiceHeader(header) {
   const date = parsePrintedDate(typeof h.invoiceDate === 'string' ? h.invoiceDate : '')
   if (date) out.invoiceDate = date
   if (h.vatIncluded === true || h.vatIncluded === false) out.vatIncluded = h.vatIncluded
+  const total = signed(h.total)
+  if (total !== null) out.total = total
+  const vatAmount = signed(h.vatAmount)
+  if (vatAmount !== null) out.vatAmount = vatAmount
+  if (h.isCreditNote === true || (total !== null && total < 0)) out.isCreditNote = true
   return out
 }
 
-function positive(value) {
-  const n = typeof value === 'string' ? Number(value.trim()) : value
-  return typeof n === 'number' && Number.isFinite(n) && n > 0 ? n : null
+/** A printed number other than zero, negative included ('193.75-' is how a right-to-left print shows a minus). */
+function signed(value) {
+  const n = typeof value === 'string' ? Number(value.trim().replace(/^(.+)-$/, '-$1')) : value
+  return typeof n === 'number' && Number.isFinite(n) && n !== 0 ? n : null
 }
 
 /** The printed lines as read, in order (at most 200); nothing is calculated. */
@@ -99,10 +110,10 @@ function cleanPrintedLines(rows) {
     if (!name) continue
     out.push({
       name,
-      quantity: positive(row.quantity),
+      quantity: signed(row.quantity),
       unit: clean(row.unit, 40) || null,
-      unitPrice: positive(row.unitPrice),
-      lineTotal: positive(row.lineTotal),
+      unitPrice: signed(row.unitPrice),
+      lineTotal: signed(row.lineTotal),
     })
   }
   return out

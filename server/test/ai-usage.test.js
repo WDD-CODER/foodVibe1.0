@@ -243,8 +243,8 @@ describe('static checks', () => {
     for (const m of [...DEFAULT_MODELS, ...IMAGE_OUTPUT_MODELS]) expect(AI_PRICES[m], m).toBeTruthy();
   });
 
-  it('AI_FEATURES has 27 keys', () => {
-    expect(AI_FEATURES).toHaveLength(27);
+  it('AI_FEATURES has 28 keys', () => {
+    expect(AI_FEATURES).toHaveLength(28);
     const menuKeys = ['menu_design_variants', 'menu_design_refine', 'menu_from_text', 'menu_design_background'];
     for (const key of menuKeys) expect(isAiFeature(key)).toBe(true);
     expect(isAiFeature('recipe_generate')).toBe(true);

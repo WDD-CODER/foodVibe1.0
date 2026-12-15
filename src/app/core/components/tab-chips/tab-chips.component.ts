@@ -48,8 +48,12 @@ const GROUP_BY_PATH_PREFIX: ReadonlyArray<[string, TabGroup]> = [
   ['/recipe-builder', 'recipes'],
   ['/cook', 'recipes'],
   ['/menu-library', 'menus'],
+  ['/events-calendar', 'menus'],
+  ['/day-schedule', 'menus'],
   ['/menu-intelligence', 'menus'],
+  ['/prep-sheets', 'menus'],
   ['/restaurant-menu', 'restaurant'],
+  ['/daily-prep', 'restaurant'],
   ['/requests', 'frontdesk'],
   ['/bookings', 'frontdesk'],
   ['/inbox', 'frontdesk'],
@@ -83,7 +87,10 @@ const CHIPS_BY_GROUP: Readonly<Record<TabGroup, readonly TabChip[]>> = {
     { id: 'equipment', labelKey: 'equipment', icon: 'wrench', path: '/inventory/equipment' },
     { id: 'invoices', labelKey: 'invoices', icon: 'file-text', path: '/inventory/invoices' },
     { id: 'diagnosis', labelKey: 'diagnosis', icon: 'stethoscope', path: '/diagnosis', modules: ['consultant_diag'] },
-    { id: 'stock-count', labelKey: 'stk_chip', icon: 'list-checks', path: '/inventory/count' }
+    { id: 'stock-count', labelKey: 'stk_chip', icon: 'list-checks', path: '/inventory/count' },
+    { id: 'par', labelKey: 'par_chip', icon: 'list-checks', path: '/inventory/par' },
+    { id: 'reorder', labelKey: 'reorder_title', icon: 'shopping-cart', path: '/inventory/reorder' },
+    { id: 'waste', labelKey: 'waste_chip', icon: 'trash-2', path: '/inventory/waste' }
   ],
   recipes: [
     { id: 'recipe-builder', labelKey: 'recipe_builder', icon: 'chef-hat', path: '/recipe-builder' },
@@ -92,12 +99,21 @@ const CHIPS_BY_GROUP: Readonly<Record<TabGroup, readonly TabChip[]>> = {
   menus: [
     { id: 'menu-library', labelKey: 'menu_library', icon: 'library', path: '/menu-library', modules: ['events'] },
     {
+      id: 'events-calendar',
+      labelKey: 'events_calendar',
+      icon: 'calendar-days',
+      path: '/events-calendar',
+      modules: ['events']
+    },
+    { id: 'day-schedule', labelKey: 'day_schedule', icon: 'clock', path: '/day-schedule', modules: ['events'] },
+    {
       id: 'menu-intelligence',
       labelKey: 'menu_intelligence',
       icon: 'clipboard-list',
       path: '/menu-intelligence',
       modules: ['events']
-    }
+    },
+    { id: 'prep-sheets', labelKey: 'live_prep_chip', icon: 'list-checks', path: '/prep-sheets', modules: ['events'] }
   ],
   restaurant: [
     {
@@ -114,6 +130,14 @@ const CHIPS_BY_GROUP: Readonly<Record<TabGroup, readonly TabChip[]>> = {
       labelKey: 'dish_sales',
       icon: 'calendar-days',
       path: '/restaurant-menu/sales',
+      modules: ['dish_analysis']
+    },
+    // Plan 859: the daily prep sheet by station.
+    {
+      id: 'daily-prep',
+      labelKey: 'daily_prep_chip',
+      icon: 'list-checks',
+      path: '/daily-prep',
       modules: ['dish_analysis']
     }
   ],

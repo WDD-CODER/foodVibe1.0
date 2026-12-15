@@ -50,9 +50,11 @@ describe('UserManagementComponent', () => {
       'getUsers',
       'deleteUser',
       'setAiAllowance',
+      'sendResetLink',
       'setImageAi'
     ])
     admin.getUsers.and.returnValue(of([MINE, OWNER, STAFF]))
+    admin.sendResetLink.and.returnValue(of({ ok: true }))
     admin.deleteUser.and.returnValue(of({ ok: true, deletedBusiness: true, usersDeleted: 2 }))
     confirm = jasmine.createSpyObj<ConfirmModalService>('ConfirmModalService', ['open', 'openTernary'])
     confirm.open.and.resolveTo(true)
@@ -181,7 +183,8 @@ describe('UserManagementComponent', () => {
   })
 
   describe('the AI allowance on a row (plan 736)', () => {
-    const rowOf = (i: number) => (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('.c-list-row')[i]
+    const rowOf = (i: number) =>
+      (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('[data-testid="user-card"]')[i]
     const inputOf = (i: number) => rowOf(i).querySelector<HTMLInputElement>('[data-testid="ai-allowance-input"]')!
     const saveOf = (i: number) => rowOf(i).querySelector<HTMLButtonElement>('[data-testid="ai-allowance-save"]')!
     const type = (i: number, value: string) => {
@@ -191,12 +194,16 @@ describe('UserManagementComponent', () => {
       fixture.detectChanges()
     }
 
-    it('shows the default 100 and the used count; save is off until the number changes', () => {
+    it('shows the default 100 and the used count; save is absent until the number changes, and gone again when typed back', () => {
       expect(inputOf(1).value).toBe('100')
       expect(rowOf(1).textContent).toContain('admin_ai_allowance_used')
-      expect(saveOf(1).disabled).toBeTrue()
+      expect(saveOf(1)).toBeNull()
       type(1, '100')
-      expect(saveOf(1).disabled).toBeTrue()
+      expect(saveOf(1)).toBeNull()
+      type(1, '7')
+      expect(saveOf(1).disabled).toBeFalse()
+      type(1, '100')
+      expect(saveOf(1)).toBeNull()
     })
 
     it('sends the PUT with the number and shows the saved numbers', () => {
@@ -208,13 +215,13 @@ describe('UserManagementComponent', () => {
       expect(admin.setAiAllowance).toHaveBeenCalledOnceWith('o1', 2)
       expect(msg.onSetSuccessMsg).toHaveBeenCalledWith('admin_ai_allowance_saved')
       expect(inputOf(1).value).toBe('2')
-      expect(saveOf(1).disabled).toBeTrue()
+      expect(saveOf(1)).toBeNull()
     })
 
     it('a bad number shows the error line and never sends', () => {
       for (const bad of ['-1', '1.5', '100001', '']) {
         type(1, bad)
-        expect(saveOf(1).disabled).withContext(bad).toBeTrue()
+        expect(saveOf(1).disabled).withContext(bad).toBeTrue() // dirty but invalid: shown, disabled
         expect(rowOf(1).querySelector('[data-testid="ai-allowance-error"]')?.textContent).toContain(
           'admin_ai_allowance_invalid'
         )
@@ -238,7 +245,7 @@ describe('UserManagementComponent', () => {
 
   describe('the picture switch on a row (plan 808)', () => {
     const chipOf = (i: number) => {
-      const rows = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('.c-list-row')
+      const rows = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('[data-testid="user-card"]')
       return rows[i].querySelector<HTMLButtonElement>('[data-testid="image-ai-toggle"]')!
     }
 
@@ -263,19 +270,49 @@ describe('UserManagementComponent', () => {
     })
   })
 
-  // Plan 468 - the trash icon never floats over the email: it has its own cell, last in the row.
-  it('puts the email and the remove button in separate cells, the button last in the row', () => {
-    const items = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('.c-list-row'))
-    expect(items.length).toBe(3)
-    for (const item of items) {
-      const info = item.querySelector<HTMLElement>('.user-info')!
-      const actions = item.querySelector<HTMLElement>('.c-col-actions')!
-      expect(info.contains(actions)).toBeFalse()
-      expect(info.querySelector('.user-email')).not.toBeNull()
-      expect(info.querySelector('button')).toBeNull()
+  // Plan 818 - one card per user; the remove button ends the card, apart from the email.
+  it('renders one user-card per user with the name, business and controls inside it', () => {
+    const cards = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('[data-testid="user-card"]')
+    )
+    expect(cards.length).toBe(3)
+    for (const card of cards) {
+      const who = card.querySelector<HTMLElement>('.mm-user-who')!
+      const actions = card.querySelector<HTMLElement>('.mm-user-actions')!
+      expect(who.querySelector('.user-name')).not.toBeNull()
+      expect(who.querySelector('.user-business')).not.toBeNull()
+      expect(who.querySelector('.user-email')).not.toBeNull()
+      expect(who.querySelector('button')).toBeNull()
+      expect(card.querySelector('[data-testid="ai-allowance-input"]')).not.toBeNull()
       expect(actions.querySelector('button.c-icon-btn.danger')).not.toBeNull()
-      expect(item.lastElementChild).toBe(actions)
+      expect(card.lastElementChild).toBe(actions)
     }
+    expect(cards[0].querySelector('[data-testid="platform-admin-chip"]')).not.toBeNull()
+  })
+
+  it('shows no email for a staff placeholder address', () => {
+    component['users_'].set([{ ...STAFF, email: 's1@staff.foodvibe.invalid' }, OWNER])
+    fixture.detectChanges()
+    const cards = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('[data-testid="user-card"]')
+    expect(cards[0].textContent).not.toContain('invalid')
+    expect(cards[1].textContent).toContain('d@x')
+  })
+
+  // Plan 813
+  it('a staff address ending in @staff.foodvibe.invalid is not shown', () => {
+    component['users_'].set([{ ...STAFF, email: 's1@staff.foodvibe.invalid' }])
+    fixture.detectChanges()
+    const card = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('[data-testid="user-card"]')!
+    const texts = Array.from(card.querySelectorAll('.user-email')).map((e) => e.textContent)
+    expect(texts.some((t) => t?.includes('staff.foodvibe.invalid'))).toBe(false)
+    expect(card.querySelector('.user-name')).not.toBeNull()
+  })
+
+  it('a real email is still shown', () => {
+    component['users_'].set([{ ...OWNER, email: 'real@x.com' }])
+    fixture.detectChanges()
+    const who = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.mm-user-who')!
+    expect(who.querySelector('.user-email')?.textContent).toContain('real@x.com')
   })
 
   // Plan 714
@@ -284,14 +321,14 @@ describe('UserManagementComponent', () => {
     fixture.detectChanges()
     const host = fixture.nativeElement as HTMLElement
     expect(host.querySelector('app-loader')).not.toBeNull()
-    expect(host.querySelectorAll('.c-list-row').length).toBe(0)
+    expect(host.querySelectorAll('[data-testid="user-card"]').length).toBe(0)
   })
 
-  it('draws two users as two shared rows', () => {
+  it('draws two users as two cards', () => {
     component['users_'].set([OWNER, STAFF])
     fixture.detectChanges()
     const host = fixture.nativeElement as HTMLElement
-    expect(host.querySelectorAll('li.c-list-row').length).toBe(2)
+    expect(host.querySelectorAll('li[data-testid="user-card"]').length).toBe(2)
     expect(host.querySelector('app-loader')).toBeNull()
   })
 
@@ -301,20 +338,23 @@ describe('UserManagementComponent', () => {
     expect((fixture.nativeElement as HTMLElement).querySelector('app-empty-state')).not.toBeNull()
   })
 
-  // Plan 813
-  it('a staff address ending in @staff.foodvibe.invalid is not shown', () => {
-    component['users_'].set([{ ...STAFF, email: 'abc123@staff.foodvibe.invalid' }])
+  it('plan 801: the reset-link button shows on owner rows with a real email only', () => {
+    const host = fixture.nativeElement as HTMLElement
+    expect(host.querySelectorAll('[data-testid="admin-reset-link"]').length).toBe(2)
+    component['users_'].set([{ ...OWNER, email: 'o1@staff.foodvibe.invalid' }, STAFF])
     fixture.detectChanges()
-    const info = (fixture.nativeElement as HTMLElement).querySelector('.c-list-row .user-info')!
-    expect(info.querySelector('.user-email')).toBeNull()
-    expect(info.textContent).not.toContain('staff.foodvibe.invalid')
-    expect(info.querySelector('.user-name')?.textContent).toContain('sam')
-    expect(info.querySelector('.user-business')?.textContent).toContain('מטבח בדיקה')
+    expect(host.querySelector('[data-testid="admin-reset-link"]')).toBeNull()
   })
 
-  it('a real email is still shown', () => {
-    component['users_'].set([STAFF])
-    fixture.detectChanges()
-    expect((fixture.nativeElement as HTMLElement).querySelector('.user-info .user-email')?.textContent).toContain('s@x')
+  it('plan 801: pressing it sends the link and shows the success toast', () => {
+    component.onSendResetLink(OWNER)
+    expect(admin.sendResetLink).toHaveBeenCalledOnceWith('o1')
+    expect(msg.onSetSuccessMsg).toHaveBeenCalledWith('admin_reset_link_sent')
+  })
+
+  it('plan 801: a 429 or 502 shows the failed toast', () => {
+    admin.sendResetLink.and.returnValue(throwError(() => ({ status: 502 })))
+    component.onSendResetLink(OWNER)
+    expect(msg.onSetErrorMsg).toHaveBeenCalledWith('admin_reset_link_failed')
   })
 })

@@ -1,11 +1,14 @@
 import { signal } from '@angular/core'
-import { ActivatedRoute, convertToParamMap, Router } from '@angular/router'
+import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { HttpErrorResponse } from '@angular/common/http'
-import { ListChecks, LucideAngularModule } from 'lucide-angular'
+import { ListChecks, LucideAngularModule, Settings } from 'lucide-angular'
+import type { StockArea } from '@schemas/entities/stock-area.schema'
+import { StockAreaService } from './stock-area.service'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
 import type { Product } from '@models/product.model'
 import { By } from '@angular/platform-browser'
+import { ConfirmModalService } from '@services/confirm-modal.service'
 import { GeminiService } from '@services/gemini.service'
 import { StockAiDraftComponent } from './stock-ai-draft/stock-ai-draft.component'
 import type { StockExtractResponse } from '@schemas/ai-stock-extract.schema'
@@ -14,13 +17,16 @@ import { LoggingService } from '@services/logging.service'
 import { TranslationService } from '@services/translation.service'
 import { UnitRegistryService } from '@services/unit-registry.service'
 import { UserMsgService } from '@services/user-msg.service'
+import { UserService } from '@services/user.service'
+import { OfflineSyncService } from '@services/offline-sync.service'
 import { StockCountService } from '../../services/stock-count.service'
 import { StockCountComponent } from './stock-count.component'
 import { PastCountsService } from './past-counts.service'
+import { StockAreaEditorComponent } from './stock-area-editor/stock-area-editor.component'
 import { CounterComponent } from 'src/app/shared/counter/counter.component'
 import { ReturnToService } from '@services/return-to.service'
 import { TOOLTIP_TAP_QUERY } from 'src/app/shared/tooltip/tooltip.directive'
-import { PHONE_MAX, PHONE_NARROW_MAX, PHONE_NARROW_QUERY, TABLET_MAX } from '@utils/breakpoints'
+import { PHONE_MAX, PHONE_SMALL_MAX, PHONE_SMALL_QUERY, TABLET_MAX } from '@utils/breakpoints'
 
 const product = (id: string, name: string, min = 0): Product =>
   ({ _id: id, nameHebrew: name, baseUnit: 'kg', purchaseOptions: [], minStockLevel: min }) as unknown as Product
@@ -46,6 +52,7 @@ describe('StockCountComponent', () => {
   ): Promise<void> {
     // Plan 651: the autosave waits 2 s; a mocked clock keeps it from firing while a test waits for the page to settle.
     jasmine.clock().install()
+    userSignal = signal({ _id: 'u1', ...(role && { businessRole: role }) })
     service = jasmine.createSpyObj<StockCountService>('StockCountService', [
       'loadOnHand',
       'loadOpenDraft',
@@ -62,15 +69,26 @@ describe('StockCountComponent', () => {
     logError = jasmine.createSpy('error')
     navigate = jasmine.createSpy('navigate').and.resolveTo(true)
     past = jasmine.createSpyObj<PastCountsService>('PastCountsService', ['list'])
-    past.list.and.resolveTo([])
+    past.list.and.resolveTo(history as never)
     saveProduct = jasmine.createSpy('saveProduct').and.resolveTo(null)
     openUnitCreator = jasmine.createSpy('openUnitCreator')
     unitAdded = Promise.resolve(null)
     TestBed.configureTestingModule({
-      imports: [StockCountComponent, LucideAngularModule.pick({ ...TEST_LUCIDE_ICONS, ListChecks })],
+      imports: [StockCountComponent, LucideAngularModule.pick({ ...TEST_LUCIDE_ICONS, ListChecks, Settings })],
       providers: [
+        {
+          provide: StockAreaService,
+          useValue: {
+            areasSorted_: signal(areas),
+            loadState_: signal('ready'),
+            loadFailed_: signal(false),
+            ensureLoaded: () => Promise.resolve(),
+            retryLoad: () => Promise.resolve()
+          }
+        },
         { provide: KitchenStateService, useValue: { products_: signal(products), saveProduct } },
         { provide: StockCountService, useValue: service },
+        { provide: UserService, useValue: { user_: userSignal } },
         {
           provide: UnitRegistryService,
           useValue: { getConversion: () => 1, openUnitCreator, awaitProductUnitAdded: () => unitAdded }
@@ -78,13 +96,15 @@ describe('StockCountComponent', () => {
         { provide: UserMsgService, useValue: { onSetErrorMsg, onSetSuccessMsg, onSetWarningMsg } },
         { provide: GeminiService, useValue: jasmine.createSpyObj('GeminiService', ['extractStockCount']) },
         { provide: LoggingService, useValue: { error: logError } },
-        { provide: Router, useValue: { navigate } },
+        // Plan 867: the header link to the variance page needs a real router; only `navigate` is replaced.
+        provideRouter([]),
         { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap(query) } } },
         { provide: PastCountsService, useValue: past },
         { provide: ReturnToService, useValue: returnTo },
         { provide: TranslationService, useValue: { translate: (k: string) => unitNames[k] ?? k } }
       ]
     })
+    TestBed.inject(Router).navigate = navigate
     fixture = TestBed.createComponent(StockCountComponent)
     // Plan 655: the width is the test's choice, not the test browser's window: desktop unless a case asks for narrow.
     ;(fixture.componentInstance as unknown as { narrow_: { set(v: boolean): void } }).narrow_.set(narrowMode)
@@ -95,13 +115,24 @@ describe('StockCountComponent', () => {
     fixture.detectChanges()
   }
 
+  let userSignal = signal<{ _id: string }>({ _id: 'u1' })
+  /** Plan 863: the business's storage areas, the user's role and the past counts of the next `setup`. */
+  let areas: StockArea[] = []
+  let role = ''
+  let history: unknown[] = []
   let narrowMode = false
   /** Plan 658: the saved Hebrew names of units, by key (a key with none reads as itself). */
   let unitNames: Record<string, string> = {}
 
+  beforeEach(() => localStorage.clear())
+
   afterEach(() => {
+    localStorage.clear()
     narrowMode = false
     unitNames = {}
+    areas = []
+    role = ''
+    history = []
     jasmine.clock().uninstall()
     returnTo = new ReturnToService()
   })
@@ -877,7 +908,6 @@ describe('StockCountComponent', () => {
       expect(c.mobileGridTemplate_()).toBe('minmax(0, 1.5fr) auto minmax(6rem, 1fr) auto')
       c.narrowPhone_.set(true)
       expect(c.mobileGridTemplate_()).toBe('auto minmax(6rem, 1fr) auto')
-      expect(el().querySelector('.c-grid-header-cell.stock-count__head-name')).not.toBeNull()
     })
   })
 
@@ -901,7 +931,7 @@ describe('StockCountComponent', () => {
         narrowPhone_: { set(v: boolean): void }
       }
       c.phone_.set(width <= PHONE_MAX)
-      c.narrowPhone_.set(width <= PHONE_NARROW_MAX)
+      c.narrowPhone_.set(width <= PHONE_SMALL_MAX)
       await settle()
       frame = document.createElement('iframe')
       frame.style.cssText = `inline-size: ${width}px; block-size: 800px; border: 0`
@@ -928,7 +958,7 @@ describe('StockCountComponent', () => {
       }
       doc.body.appendChild(doc.importNode(el(), true))
       expect(frame.contentWindow!.innerWidth).toBe(width)
-      expect(frame.contentWindow!.matchMedia(PHONE_NARROW_QUERY).matches).toBe(width <= PHONE_NARROW_MAX)
+      expect(frame.contentWindow!.matchMedia(PHONE_SMALL_QUERY).matches).toBe(width <= PHONE_SMALL_MAX)
       return doc
     }
 
@@ -940,8 +970,8 @@ describe('StockCountComponent', () => {
           .map((cell) => cell.getBoundingClientRect())
       }))
 
-    it('at 400px each row is two lines: the name above the controls', async () => {
-      const rowBoxes = boxes(await layoutAt(400))
+    it('at 375px each row is two lines: the name above the controls', async () => {
+      const rowBoxes = boxes(await layoutAt(375))
       expect(rowBoxes.length).toBe(2)
       for (const { name, cells } of rowBoxes) {
         expect(name.height).toBeGreaterThan(0)
@@ -951,7 +981,7 @@ describe('StockCountComponent', () => {
       }
     })
 
-    for (const width of [420, 500, 800]) {
+    for (const width of [390, 500, 800]) {
       it(`at ${width}px each row is one line: the name beside the controls`, async () => {
         const rowBoxes = boxes(await layoutAt(width))
         expect(rowBoxes.length).toBe(2)
@@ -1206,6 +1236,340 @@ describe('StockCountComponent', () => {
       expect(rows()[0].querySelector('.c-chip--toggle')).not.toBeNull()
       expect(rows()[0].querySelector('[data-testid="stk-base-btn"]')).toBeNull()
       expect(rows()[0].querySelector('app-column-carousel-cell')).not.toBeNull()
+    })
+  })
+
+  describe('storage areas (plan 863)', () => {
+    const three = () => [product('a', 'אורז'), product('b', 'קמח'), product('c', 'תפוח')]
+    const area = (id: string, name: string, productIds: string[], cadence?: StockArea['cadence']): StockArea =>
+      ({ _id: id, name, productIds, ...(cadence && { cadence }) }) as unknown as StockArea
+    const names = () => rows().map((r) => r.querySelector('.stock-count__name')!.textContent!.trim())
+    const chips = () => Array.from(el().querySelectorAll<HTMLButtonElement>('[data-testid="stk-area-chip"]'))
+    const dueNames = () =>
+      Array.from(el().querySelectorAll('[data-testid="stk-area-due"]')).map((b) => b.textContent!.trim())
+
+    it('choosing an area shows only its products, in shelf order; «הכל» shows all again', async () => {
+      areas = [area('f', 'מקרר', ['c', 'ghost', 'a'])]
+      await setup(three())
+      chips()[0].click()
+      await settle()
+      expect(names()).toEqual(['תפוח', 'אורז'])
+      btn('stk-area-all').click()
+      await settle()
+      expect(rows().length).toBe(3)
+    })
+
+    it('looking into an area with nothing counted is not a change', async () => {
+      areas = [area('f', 'מקרר', ['a'])]
+      await setup(three())
+      chips()[0].click()
+      await settle()
+      expect((fixture.componentInstance as unknown as { hasRealChanges(): boolean }).hasRealChanges()).toBeFalse()
+    })
+
+    it('saves an area count with its areaId and a whole-kitchen count without one', async () => {
+      areas = [area('f', 'מקרר', ['a'])]
+      await setup(three())
+      chips()[0].click()
+      comp().setAmount(product('a', 'אורז'), 2)
+      await settle()
+      await save()
+      expect(service.saveDraft.calls.argsFor(0)[0].areaId).toBe('f')
+      btn('stk-area-all').click()
+      await settle()
+      await save()
+      expect(service.saveDraft.calls.argsFor(1)[0].areaId).toBeUndefined()
+    })
+
+    it('the reminder names the due areas and its name chooses the area', async () => {
+      areas = [area('f', 'מקרר', ['a'], 'weekly'), area('s', 'מחסן', ['b'], 'weekly'), area('n', 'מדף', ['c'])]
+      history = [{ status: 'final', countedAt: Date.now(), areaId: 's' }]
+      await setup(three())
+      expect(el().querySelector('[data-testid="stk-area-banner"]')!.textContent).toContain('stk_area_banner')
+      expect(dueNames()).toEqual(['מקרר'])
+      expect(chips()[0].querySelector('[data-testid="stk-area-bell"]')).not.toBeNull()
+      expect(chips()[1].querySelector('[data-testid="stk-area-bell"]')).toBeNull()
+      btn('stk-area-due').click()
+      await settle()
+      expect(names()).toEqual(['אורז'])
+    })
+
+    it('closing an area count removes that area from the reminder and the owner reads the value', async () => {
+      areas = [area('f', 'מקרר', ['a'], 'weekly')]
+      role = 'owner'
+      await setup(three())
+      service.finalize.and.resolveTo({ _id: 'c1', totalValue: 12.5 } as never)
+      chips()[0].click()
+      comp().setAmount(product('a', 'אורז'), 2)
+      await settle()
+      btn('stk-finalize').click()
+      await settle()
+      expect(onSetSuccessMsg).toHaveBeenCalledWith('stk_finalized_value')
+      btn('stk-tab-sheet').click()
+      await settle()
+      expect(el().querySelector('[data-testid="stk-area-banner"]')).toBeNull()
+    })
+
+    it('locks the chips with the reason while counted lines sit outside the area', async () => {
+      areas = [area('f', 'מקרר', ['a']), area('s', 'מחסן', ['b']), area('both', 'הכול יחד', ['a', 'b'])]
+      await setup(three())
+      comp().setAmount(product('a', 'אורז'), 1)
+      await settle()
+      expect(chips().map((c) => c.getAttribute('aria-disabled'))).toEqual([null, 'true', null])
+      await pendingScrollSent()
+      useTapTooltips()
+      chips()[1].click()
+      await settle()
+      expect(document.body.querySelector('.c-tooltip')!.textContent).toContain('stk_area_locked')
+      expect(btn('stk-area-all').classList).toContain('active')
+      document.body.querySelectorAll('.c-tooltip').forEach((n) => n.remove())
+    })
+
+    it('a saved draft of an area count reopens on that area; a deleted area falls back to «הכל»', async () => {
+      areas = [area('f', 'מקרר', ['b'])]
+      const draft = {
+        _id: 'd1',
+        updatedAt: 7,
+        countedAt: Date.now(),
+        areaId: 'f',
+        lines: [{ productId: 'b', quantity: 4, unit: 'kg', baseQuantity: 4 }]
+      }
+      await setup(three(), draft)
+      expect(chips()[0].classList).toContain('active')
+      expect(names()).toEqual(['קמח'])
+      TestBed.resetTestingModule()
+      jasmine.clock().uninstall()
+      await setup(three(), { ...draft, areaId: 'gone' })
+      expect(btn('stk-area-all').classList).toContain('active')
+      expect(rows().length).toBe(3)
+    })
+
+    it('a voice line outside the chosen area takes the page back to «הכל»', async () => {
+      areas = [area('f', 'מקרר', ['a'])]
+      await setup(three())
+      chips()[0].click()
+      await settle()
+      const child = fixture.debugElement.query(By.directive(StockAiDraftComponent))
+        .componentInstance as StockAiDraftComponent
+      child.extracted.emit({
+        answer: { draftId: null, lines: [{ productId: 'c', quantity: 2, unit: 'kg' }], unmatched: [] },
+        source: 'text'
+      })
+      await settle()
+      expect(btn('stk-area-all').classList).toContain('active')
+    })
+
+    it('shows «ניהול אזורים» to the owner only, and says an area with no products is empty', async () => {
+      areas = [area('f', 'מקרר', [])]
+      await setup(three())
+      expect(el().querySelector('[data-testid="stk-area-manage"]')).toBeNull()
+      chips()[0].click()
+      await settle()
+      expect(el().querySelector('[data-testid="stk-area-no-products"]')).not.toBeNull()
+    })
+
+    it('the past-counts row shows the area, and the value to the owner only', async () => {
+      role = 'owner'
+      history = [
+        { _id: 'p1', status: 'final', countedAt: 1, lines: [], areaName: 'מקרר', totalValue: 40, unpricedLines: 1 },
+        { _id: 'p2', status: 'final', countedAt: 1, lines: [] }
+      ]
+      await setup(three())
+      btn('stk-tab-past').click()
+      await settle()
+      const listed = Array.from(el().querySelectorAll<HTMLElement>('[data-testid="stk-past-row"]'))
+      expect(listed[0].textContent).toContain('מקרר')
+      expect(listed[1].textContent).toContain('stk_area_full')
+      expect(el().querySelectorAll('[data-testid="stk-past-value"]').length).toBe(1)
+      expect(listed[0].getAttribute('aria-disabled')).toBeNull()
+      TestBed.resetTestingModule()
+      jasmine.clock().uninstall()
+      role = 'staff'
+      await setup(three())
+      btn('stk-tab-past').click()
+      await settle()
+      expect(el().querySelector('[data-testid="stk-past-value"]')).toBeNull()
+    })
+  })
+
+  describe('without signal (plan 869)', () => {
+    const offline = (): OfflineSyncService => TestBed.inject(OfflineSyncService)
+
+    it('a status 0 autosave keeps the lines locally, shows «עוד לא נשלח» and no error', async () => {
+      await setup()
+      service.saveDraft.and.rejectWith(new HttpErrorResponse({ status: 0 }))
+      comp().setAmount(product('a', 'אורז'), 3)
+      await settle()
+      await save()
+      await settle()
+      expect(onSetErrorMsg).not.toHaveBeenCalled()
+      expect(offline().has('stock-draft', 'draft')).toBeTrue()
+      expect(el().querySelector('[data-testid="stk-unsent"]')?.textContent).toContain('offline_unsent')
+      expect((fixture.componentInstance as unknown as { hasRealChanges(): boolean }).hasRealChanges()).toBeTrue()
+      const finalize = btn('stk-finalize')
+      expect(finalize.getAttribute('aria-disabled')).toBe('true')
+    })
+
+    it('the next online signal sends them and shows the autosave line again', async () => {
+      await setup()
+      service.saveDraft.and.rejectWith(new HttpErrorResponse({ status: 0 }))
+      comp().setAmount(product('a', 'אורז'), 3)
+      await settle()
+      await save()
+      service.saveDraft.and.resolveTo({ _id: 'c1', updatedAt: 5 } as never)
+      window.dispatchEvent(new Event('online'))
+      await settle()
+      await settle()
+      expect(service.saveDraft).toHaveBeenCalledTimes(2)
+      expect(offline().has('stock-draft', 'draft')).toBeFalse()
+      expect(el().querySelector('[data-testid="stk-unsent"]')).toBeNull()
+      expect(el().querySelector('[data-testid="stk-draft-note"]')?.textContent).toContain('stk_autosaved')
+    })
+
+    it('a non-network failure behaves as before: the error shows and nothing is kept locally', async () => {
+      await setup()
+      service.saveDraft.and.rejectWith(new HttpErrorResponse({ status: 500 }))
+      comp().setAmount(product('a', 'אורז'), 3)
+      await settle()
+      await save()
+      expect(onSetErrorMsg).toHaveBeenCalledWith('stk_save_failed')
+      expect(offline().has('stock-draft', 'draft')).toBeFalse()
+    })
+
+    it('a reload restores the local copy when it is newer than the server draft', async () => {
+      localStorage.setItem(
+        'fv_offline_u1',
+        JSON.stringify({
+          queue: [
+            {
+              kind: 'stock-draft',
+              key: 'draft',
+              queuedAt: Date.now(),
+              payload: {
+                draftId: null,
+                input: {
+                  countedAt: Date.now(),
+                  source: 'manual',
+                  lines: [
+                    { productId: 'a', quantity: 4, unit: 'kg' },
+                    { productId: 'b', quantity: 2, unit: 'kg' }
+                  ]
+                }
+              }
+            }
+          ],
+          cache: {}
+        })
+      )
+      await setup()
+      expect(rows().filter((r) => chipOf(r).checked).length).toBe(2)
+      expect(el().querySelector('[data-testid="stk-unsent"]')).not.toBeNull()
+      expect((fixture.componentInstance as unknown as { hasRealChanges(): boolean }).hasRealChanges()).toBeTrue()
+    })
+
+    it('an older local copy is dropped when the server draft is newer', async () => {
+      localStorage.setItem(
+        'fv_offline_u1',
+        JSON.stringify({
+          queue: [
+            {
+              kind: 'stock-draft',
+              key: 'draft',
+              queuedAt: 1,
+              payload: { draftId: 'c9', input: { countedAt: 1, source: 'manual', lines: [] } }
+            }
+          ],
+          cache: {}
+        })
+      )
+      await setup([product('a', 'אורז')], { _id: 'c9', updatedAt: 99, countedAt: Date.now(), lines: [] })
+      expect(offline().has('stock-draft', 'draft')).toBeFalse()
+      expect(el().querySelector('[data-testid="stk-unsent"]')).toBeNull()
+    })
+  })
+
+  describe('plan 892 — the area editor on the count page', () => {
+    const fridge = { _id: 'f', name: 'מקרר', productIds: ['b', 'a'], createdAt: 1 } as unknown as StockArea
+    const editor = () => el().querySelector('[data-testid="stk-area-editor"]')
+    const names = () => rows().map((r) => r.querySelector('.stock-count__name')!.textContent!.trim())
+    const editorComp = () =>
+      fixture.debugElement.query(By.directive(StockAreaEditorComponent)).componentInstance as StockAreaEditorComponent
+    const chooseFridge = async (): Promise<void> => {
+      btn('stk-area-chip').click()
+      await settle()
+    }
+
+    it('offers the edit button to the owner on a chosen area only, and opens the editor under the chips', async () => {
+      role = 'owner'
+      areas = [fridge]
+      await setup()
+      expect(btn('stk-area-edit')).toBeNull()
+      await chooseFridge()
+      expect(editor()).toBeNull()
+      btn('stk-area-edit').click()
+      await settle()
+      expect(editor()).not.toBeNull()
+    })
+
+    it('never shows the edit button to staff', async () => {
+      role = 'staff'
+      areas = [fridge]
+      await setup()
+      await chooseFridge()
+      expect(btn('stk-area-edit')).toBeNull()
+    })
+
+    it('changes the rows at once when the editor saves a new order and members', async () => {
+      role = 'owner'
+      areas = [fridge]
+      await setup()
+      const service = TestBed.inject(StockAreaService) as unknown as {
+        areasSorted_: ReturnType<typeof signal<StockArea[]>>
+        saveArea: (draft: { productIds: string[] }) => Promise<StockArea>
+      }
+      await chooseFridge()
+      expect(names()).toEqual(['קמח', 'אורז'])
+      btn('stk-area-edit').click()
+      await settle()
+      service.saveArea = (draft) => {
+        service.areasSorted_.set([{ ...fridge, productIds: draft.productIds }])
+        return Promise.resolve(service.areasSorted_()[0])
+      }
+      ;(editorComp() as unknown as { ids_: { set(v: string[]): void } }).ids_.set(['a'])
+      await editorComp().save()
+      await settle()
+      expect(names()).toEqual(['אורז'])
+      expect(editor()).toBeNull()
+    })
+
+    for (const leave of [false, true]) {
+      it(`finishing the count asks about unsaved editor changes first (leave: ${leave})`, async () => {
+        role = 'owner'
+        areas = [fridge]
+        await setup()
+        const open = spyOn(TestBed.inject(ConfirmModalService), 'open').and.resolveTo(leave)
+        await chooseFridge()
+        comp().setAmount(product('a', 'אורז'), 3)
+        btn('stk-area-edit').click()
+        await settle()
+        ;(editorComp() as unknown as { ids_: { set(v: string[]): void } }).ids_.set(['a', 'b'])
+        await settle()
+        btn('stk-finalize').click()
+        await settle()
+        expect(open).toHaveBeenCalledTimes(1)
+        expect(service.finalize).toHaveBeenCalledTimes(leave ? 1 : 0)
+        expect(editor() === null).toBe(leave)
+      })
+    }
+
+    it('draws no column headings on a phone, and keeps the date with the tabs', async () => {
+      await setup()
+      expect(el().querySelectorAll('.c-grid-header-cell').length).toBeGreaterThan(0)
+      ;(fixture.componentInstance as unknown as { phone_: { set(v: boolean): void } }).phone_.set(true)
+      await settle()
+      expect(el().querySelectorAll('.c-grid-header-cell').length).toBe(0)
+      expect(el().querySelector('.stock-count__tabs [data-testid="stk-date"]')).not.toBeNull()
+      expect(el().querySelector('app-page-header [data-testid="stk-date"]')?.closest('.stock-count__tabs')).toBeFalsy()
     })
   })
 })

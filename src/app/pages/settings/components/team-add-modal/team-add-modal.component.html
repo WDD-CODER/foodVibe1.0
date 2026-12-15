@@ -1,0 +1,46 @@
+<app-modal-shell
+  size="md"
+  titleKey="team_add_modal_title"
+  [dismissible]="!isSaving_()"
+  [hasChanges]="hasChanges_()"
+  (dismissed)="closed.emit()"
+>
+  <form class="c-modal-fields" data-testid="team-add-form" (ngSubmit)="add()">
+    <app-form-field label="username" forId="team-name">
+      <input
+        id="team-name"
+        class="c-input"
+        name="name"
+        type="text"
+        autocomplete="off"
+        maxlength="20"
+        [ngModel]="name_()"
+        (ngModelChange)="name_.set($event); errorKey_.set(null)"
+        [attr.aria-invalid]="errorKey_() !== null"
+      />
+    </app-form-field>
+    <app-form-field label="team_initial_password" forId="team-password">
+      <input
+        id="team-password"
+        class="c-input"
+        name="password"
+        type="password"
+        autocomplete="new-password"
+        [ngModel]="password_()"
+        (ngModelChange)="password_.set($event); errorKey_.set(null)"
+        [attr.aria-invalid]="errorKey_() !== null"
+      />
+    </app-form-field>
+    @if (errorKey_(); as key) {
+      <span class="c-field-error" role="alert" data-testid="team-add-error">{{ key | translatePipe }}</span>
+    }
+    <div class="c-modal-actions">
+      <button type="button" class="c-btn-ghost" data-testid="team-add-cancel-btn" (click)="cancel()">
+        {{ 'cancel' | translatePipe }}
+      </button>
+      <button type="submit" class="c-btn-primary" data-testid="team-add-save" [appDisabledWhy]="saveWhy_()">
+        {{ 'add' | translatePipe }}
+      </button>
+    </div>
+  </form>
+</app-modal-shell>

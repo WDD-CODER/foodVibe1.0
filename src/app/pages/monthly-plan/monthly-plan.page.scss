@@ -43,13 +43,19 @@
     gap: var(--space-5);
   }
 
+  /* Plan 901: the input cards of one row share its height, so the columns end level instead of leaving holes
+     under the short cards. */
   .mp-inputs {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
-    align-items: start;
+    align-items: stretch;
     gap: var(--space-4);
 
     min-inline-size: 0;
+  }
+
+  .mp-inputs > .mp-card {
+    align-content: start;
   }
 
   /* Stays in view under the app header while the inputs scroll. */

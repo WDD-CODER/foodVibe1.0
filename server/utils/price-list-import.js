@@ -8,6 +8,9 @@ const MAX_IMPORT_ROWS = 200
 const MAX_IMPORT_TEXT = 20000
 const MAX_NAME_LENGTH = 200
 
+/** Plan 890: the review reasons only the receipt step can tell. */
+const RECEIPT_REASONS = Object.freeze(['price_mismatch', 'total_without_qty', 'no_price'])
+
 /** The base units a product may have. */
 const BASE_UNITS = Object.freeze(['gram', 'ml', 'kg', 'liter', 'unit'])
 
@@ -64,16 +67,19 @@ function normalizePriceListRows(payload) {
     const purchaseUnit = cleanText(item.purchaseUnit, 40)
     const qty = positiveNumber(item.purchaseQty)
     const hasPurchase = purchaseUnit !== null && qty !== null
-    let needsReview = unitKey === null || item.needsReview === true
+    // Plan 890: why a row needs review, the first cause that fires; null = no review.
+    let reviewReason = unitKey === null ? 'unit_unknown' : null
     let price = positiveNumber(item.price)
     if (price !== null && item.pricePer === 'purchaseUnit') {
       if (qty !== null) {
         price = round4(price / qty)
       } else {
         price = null
-        needsReview = true
+        reviewReason ??= 'purchase_qty_missing'
       }
     }
+    // A flag that carries no receipt reason came from the model itself.
+    if (item.needsReview === true) reviewReason ??= RECEIPT_REASONS.includes(item.reviewReason) ? item.reviewReason : 'ai_unsure'
 
     const key = normalizeProductName(name)
     const duplicate = byKey.has(key)
@@ -85,7 +91,8 @@ function normalizePriceListRows(payload) {
       purchaseUnit: hasPurchase ? purchaseUnit : null,
       purchaseQty: hasPurchase ? qty : null,
       category: cleanText(item.category, 80),
-      needsReview,
+      needsReview: reviewReason !== null,
+      ...(reviewReason && { reviewReason }),
       duplicate,
     })
   }
@@ -115,24 +122,24 @@ function normalizeReceiptRows(payload) {
     const unitPrice = positiveNumber(item.unitPrice)
     const lineTotal = positiveNumber(item.lineTotal)
     let price = null
-    let needsReview = false
+    let reviewReason = null
     if (unitPrice !== null) {
       price = unitPrice
       if (lineTotal !== null && quantity !== null) {
         if (Math.abs(unitPrice * quantity - lineTotal) / lineTotal > RECEIPT_MISMATCH_TOLERANCE) {
           price = round4(lineTotal / quantity)
-          needsReview = true
+          reviewReason = 'price_mismatch'
         }
       }
     } else if (lineTotal !== null && quantity !== null) {
       price = round4(lineTotal / quantity)
     } else if (lineTotal !== null) {
       price = lineTotal
-      needsReview = true
+      reviewReason = 'total_without_qty'
     } else {
-      needsReview = true
+      reviewReason = 'no_price'
     }
-    rows.push({ name: item.name, unit: item.unit, price, pricePer: 'unit', category: item.category, needsReview })
+    rows.push({ name: item.name, unit: item.unit, price, pricePer: 'unit', category: item.category, needsReview: reviewReason !== null, reviewReason })
   }
   return normalizePriceListRows({ rows })
 }

@@ -23,8 +23,10 @@ import { COLUMN_CAROUSEL } from 'src/app/shared/column-carousel'
 import type { ListColumn } from 'src/app/shared/list-shell/list-columns.util'
 import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import { LoaderComponent } from 'src/app/shared/loader/loader.component'
+import { SourceFileButtonComponent } from 'src/app/shared/source-file-button/source-file-button.component'
 import { ReturnReasonsDialogComponent } from './components/return-reasons-dialog/return-reasons-dialog.component'
 import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
+import { DishSalesDayService } from './dish-sales-day.service'
 
 /** What the owner typed for one dish: `null` = not entered, 0 = a real zero (N-M2). */
 interface Draft {
@@ -50,24 +52,37 @@ const EMPTY_DRAFT: Draft = { sold: null, returned: null, reasons: [] }
     ...COLUMN_CAROUSEL,
     EmptyStateComponent,
     LoaderComponent,
-    ReturnReasonsDialogComponent
+    ReturnReasonsDialogComponent,
+    SourceFileButtonComponent
   ],
   templateUrl: './dish-sales.page.html',
   styleUrl: './dish-sales.page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class DishSalesPage {
-  /** Declared columns: the type falls first, then the reasons button; the name and the two number boxes stay. */
+  /**
+   * Declared columns: the type falls first, then the reasons button; the name and the two number boxes stay.
+   * Plan 901: on a phone the name track shrinks too (it kept its 8rem floor and pushed the row off the screen),
+   * so the name, the two boxes and the switching column with the dish type all fit at 375px.
+   */
   protected readonly columns: readonly ListColumn[] = [
-    { id: 'name', track: 'minmax(8rem, 2fr)', min: '8rem', phoneMin: '4rem', stay: true },
+    {
+      id: 'name',
+      track: 'minmax(8rem, 2fr)',
+      min: '8rem',
+      phoneTrack: 'minmax(5rem, 1fr)',
+      phoneMin: '5rem',
+      stay: true
+    },
     { id: 'type', track: '1fr', min: '6rem', fall: 1 },
-    { id: 'sold', track: '7rem', min: '7rem', phoneTrack: '4.5rem', phoneMin: '4.5rem', stay: true },
-    { id: 'returned', track: '7rem', min: '7rem', phoneTrack: '4.5rem', phoneMin: '4.5rem', stay: true },
+    { id: 'sold', track: '7rem', min: '7rem', phoneTrack: '4rem', phoneMin: '4rem', stay: true },
+    { id: 'returned', track: '7rem', min: '7rem', phoneTrack: '4rem', phoneMin: '4rem', stay: true },
     { id: 'reasons', track: '9rem', min: '9rem', phoneTrack: '5.5rem', phoneMin: '5.5rem', fall: 2 }
   ]
 
   private readonly dishData = inject(MenuDishDataService)
   private readonly months = inject(DishSalesMonthDataService)
+  private readonly days = inject(DishSalesDayService)
   private readonly permission = inject(PermissionService)
   private readonly metadata = inject(MetadataRegistryService)
   private readonly taxonomy = inject(TaxonomyStore)
@@ -85,6 +100,11 @@ export class DishSalesPage {
   protected readonly drafts_ = signal<Record<string, Draft>>({})
   protected readonly dialogDishId_ = signal<string | null>(null)
   protected readonly showSkipped_ = signal(false)
+  /** Plan 864: how many days of the month hold imported sales (0 = none, so no fill button). */
+  protected readonly importedDays_ = signal(0)
+  protected readonly fillNote_ = signal('')
+  /** Plan 885: each file the month's days were imported from, once. */
+  protected readonly sourceFileIds_ = signal<string[]>([])
 
   /** `?month=` when it is a real month not after this one, else this month. */
   protected readonly month_ = computed(() => {
@@ -174,8 +194,59 @@ export class DishSalesPage {
         if (!loading) this.hydrate_(stored?.rows ?? [])
       })
     })
+    effect(() => {
+      const month = this.month_()
+      const loading = this.isLoading_()
+      untracked(() => {
+        if (!loading && !this.isStaff_()) void this.loadImportedDays_(month)
+      })
+    })
     if (this.isStaff_()) this.isLoading_.set(false)
     else void this.load()
+  }
+
+  /** The count of day documents of the month; a failure only hides the "fill" button (nothing else depends on it). */
+  private async loadImportedDays_(month: string): Promise<void> {
+    this.fillNote_.set('')
+    try {
+      const days = await this.days.loadMonth(month)
+      if (month !== this.month_()) return
+      this.importedDays_.set(days.length)
+      this.sourceFileIds_.set([...new Set(days.flatMap((d) => (d.sourceFileId ? [d.sourceFileId] : [])))])
+    } catch {
+      this.importedDays_.set(0)
+      this.sourceFileIds_.set([])
+    }
+  }
+
+  protected importedDaysText_(): string {
+    return this.translation.translate('sales_import_days_line').replace('{n}', String(this.importedDays_()))
+  }
+
+  /** Fills the sold boxes from the month's day totals (whole units), as unsaved typed values; asks first when boxes hold numbers. */
+  protected async fillFromDays(): Promise<void> {
+    if (this.isClosed_() || this.importedDays_() === 0) return
+    let totals: Awaited<ReturnType<DishSalesDayService['monthTotals']>>
+    try {
+      totals = await this.days.monthTotals(this.month_())
+    } catch {
+      this.userMsg.onSetErrorMsg(this.translation.translate('load_failed'))
+      return
+    }
+    const listed = new Set(this.rows_().map((r) => r.dish._id))
+    const usable = totals.filter((t) => listed.has(t.menuDishId))
+    const typed = usable.some((t) => (this.drafts_()[t.menuDishId]?.sold ?? null) !== null)
+    if (typed && !(await this.confirmModal.open(this.translation.translate('sales_import_fill_overwrite')))) return
+    this.drafts_.update((all) => {
+      const next = { ...all }
+      for (const t of usable)
+        next[t.menuDishId] = { ...(next[t.menuDishId] ?? EMPTY_DRAFT), sold: Math.max(0, Math.round(t.sold)) }
+      return next
+    })
+    const gone = totals.length - usable.length
+    this.fillNote_.set(
+      gone > 0 ? this.translation.translate('sales_import_fill_gone').replace('{n}', String(gone)) : ''
+    )
   }
 
   protected async load(): Promise<void> {

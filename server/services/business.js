@@ -15,13 +15,14 @@ const col = () => mongoose.connection.db.collection('businesses')
 const defaultBusinessName = name => `העסק של ${name}`
 
 /** Creates the business for `user` and makes them its owner. Returns the business document. */
-async function createBusinessFor(user, { name, now = Date.now(), masterVersion } = {}) {
+async function createBusinessFor(user, { name, businessKind, now = Date.now(), masterVersion } = {}) {
   const doc = businessSchema.parse({
     _id: newId(),
     name: name ?? defaultBusinessName(user.name),
     ownerId: String(user._id),
     createdAt: now,
     internal: false,
+    ...(businessKind ? { businessKind } : {}),
     lastSyncedMasterVersion: masterVersion ?? await getMasterVersion()
   })
   await col().insertOne(doc)
@@ -65,6 +66,11 @@ async function setBusinessSettings(id, settings) {
 /** Plan 472: renames the business (already validated by the route). Returns the update result. */
 async function setBusinessName(id, name) {
   return col().updateOne({ _id: String(id) }, { $set: { name } })
+}
+
+/** Plan 798: stores the business kind (already validated by the route); never touches `modules`. Returns the business after the write, or null. */
+async function setBusinessKind(id, kind) {
+  return col().findOneAndUpdate({ _id: String(id) }, { $set: { businessKind: kind } }, { returnDocument: 'after' })
 }
 
 /** Plan 431: replaces the business's opening baseline (already validated by the route). */
@@ -132,7 +138,7 @@ async function deleteBusinessServerData(db, business, log) {
   // Plan 662 (C-REGISTRY-R): the Restaurant program's server-only collections. Its two readable types are in
   // ALL_USER_ENTITY_TYPES, which the admin delete route clears.
   const serverOnly = [
-    'storedFiles', 'priceHistory', 'invoiceAliases', 'businessAccess', 'tableHolds', 'conversations', 'messages', 'assistantRuns', 'monthPlans',
+    'storedFiles', 'priceHistory', 'invoiceAliases', 'businessAccess', 'tableHolds', 'conversations', 'messages', 'assistantRuns', 'monthPlans', 'eventQuotes', 'prepSheets', 'dailyPrepSheets',
   ]
   for (const name of serverOnly) {
     counts[name] = (await db.collection(name).deleteMany({ businessId })).deletedCount
@@ -154,4 +160,4 @@ async function setHiddenLogisticsKeys(id, keys, now = Date.now()) {
   return { matchedCount: result.matchedCount, hiddenLogisticsKeys }
 }
 
-module.exports = { setMenuDesignDefault, deleteBusinessServerData,eraseLearnedData, setAiPrivate,setHiddenLogisticsKeys, setStaffVisibleStages, setBusinessName, setBusinessSettings, setBusinessBaseline, createBusinessFor, ensureBusinessForUser, defaultBusinessName, getBusiness, setBusinessSyncedVersion }
+module.exports = { setMenuDesignDefault, deleteBusinessServerData,eraseLearnedData, setAiPrivate,setHiddenLogisticsKeys, setStaffVisibleStages, setBusinessName, setBusinessKind, setBusinessSettings, setBusinessBaseline, createBusinessFor, ensureBusinessForUser, defaultBusinessName, getBusiness, setBusinessSyncedVersion }

@@ -1,10 +1,11 @@
 'use strict'
 /** Plan 425: the caller's business. Plan 428: the owner's team (list, add, remove). Plan 429: owner-only settings. Plan 431: owner-only opening baseline and setup status. Plan 477: owner-only stages staff may see. Plan 764: owner-only default menu design. */
 const { Router } = require('express')
+const { publishAfterWrite } = require('../services/live-bus')
 const { createRateLimiter } = require('../middleware/rate-limit')
 const { verifyToken } = require('../middleware/auth')
 const { requireModule } = require('../middleware/require-module')
-const { getBusiness, setHiddenLogisticsKeys, setStaffVisibleStages, setBusinessName, setBusinessSettings, setBusinessBaseline, setMenuDesignDefault } = require('../services/business')
+const { getBusiness, setHiddenLogisticsKeys, setStaffVisibleStages, setBusinessName, setBusinessKind, setBusinessSettings, setBusinessBaseline, setMenuDesignDefault } = require('../services/business')
 const { assertCan, can } = require('../utils/permissions')
 const { checkStoredDoc } = require('../middleware/validate')
 const { actorOf } = require('../utils/actor')
@@ -15,15 +16,22 @@ const { templateFor } = require('../generated/schemas/front-desk-templates')
 const { isValidUsername, isValidPasswordHash, releasedUsername } = require('../utils/username')
 const { newId } = require('../utils/id')
 const User = require('../models/user.model')
-const { businessSettingsSchema, businessNameInputSchema, staffVisibleStagesInputSchema, logisticsHiddenInputSchema, baselineInputSchema, menuDesignDefaultInputSchema,BUSINESS_SETTINGS_DEFAULTS } = require('../generated/schemas/entities')
+const { STAFF_EMAIL_DOMAIN } = require('../utils/user-email')
+const { revokeAllSessions } = require('../services/sessions')
+const invites = require('../services/team-invites')
+const { modulesOf, modulesForKind } = require('../generated/schemas/modules')
+const { businessSettingsSchema, businessNameInputSchema, businessKindInputSchema, staffVisibleStagesInputSchema, logisticsHiddenInputSchema, baselineInputSchema, menuDesignDefaultInputSchema,BUSINESS_SETTINGS_DEFAULTS } = require('../generated/schemas/entities')
 const mongoose = require('mongoose')
+const { buildUsageReport, resolveRange, BadRangeError } = require('../services/usage-report')
 const { lastActiveByUser } = require('../utils/usage-stats')
 const { scopeFilter } = require('../utils/business-scope')
 const { LIVE, NOT_MASTER_CLONE } = require('../jobs/purge-deleted')
 
 const router = Router()
 
-const STAFF_EMAIL_DOMAIN = '@staff.foodvibe.invalid'
+// Plan 872: a notice after each settings or team write (the entity name only; the reads decide what each person sees).
+router.use(publishAfterWrite(path => ({ entity: path.startsWith('/team') ? 'team' : 'business', ids: [], kind: 'update' })))
+
 
 // Team routes are not under the /api/v1/data write limiter, and POST creates accounts, so POST is rate limited.
 const teamLimiter = createRateLimiter({
@@ -35,7 +43,7 @@ const teamLimiter = createRateLimiter({
 })
 
 /** Plan 723: settings keys older forms do not send; a PUT without one keeps the stored value. */
-const OPTIONAL_SETTINGS_KEYS = ['priceRiseAlertPct', 'vatRatePct', 'dealerType', 'monthTargets']
+const OPTIONAL_SETTINGS_KEYS = ['priceRiseAlertPct', 'vatRatePct', 'dealerType', 'monthTargets', 'labourRates', 'deliveryCommission']
 
 // GET /api/v1/business — the business document of the signed-in user; `settings` always has the defaults filled in (nothing is written on read). Any member may read it.
 router.get('/', verifyToken, async (req, res) => {
@@ -92,6 +100,26 @@ router.put('/name', verifyToken, async (req, res) => {
     res.json({ name: parsed.data.name })
   } catch (err) {
     req.log.error({ err, event: 'business.name.failed' })
+    res.status(500).json({ error: 'Server error' })
+  }
+})
+
+// PUT /api/v1/business/kind — the owner sets the kind of business (plan 798). Stores only the kind; never writes `modules`.
+router.put('/kind', verifyToken, async (req, res) => {
+  try {
+    if (!assertCan(req, res, 'editSettings', { type: 'businesses' })) return
+    const parsed = businessKindInputSchema.safeParse(req.body)
+    if (!parsed.success) {
+      req.log.info({ event: 'business.kind.failed', reason: 'validation' })
+      return res.status(400).json({ error: 'Validation failed', issues: parsed.error.issues.map(i => ({ path: i.path.join('.'), code: i.code, message: i.message })) })
+    }
+    const business = await setBusinessKind(req.user.businessId, parsed.data.kind)
+    if (!business) return res.status(404).json({ error: 'Business not found' })
+    const have = modulesOf(business)
+    req.log.info({ event: 'business.kind.saved' })
+    res.json({ businessKind: parsed.data.kind, missingModules: modulesForKind(parsed.data.kind).filter(key => !have.includes(key)) })
+  } catch (err) {
+    req.log.error({ err, event: 'business.kind.failed' })
     res.status(500).json({ error: 'Server error' })
   }
 })
@@ -406,6 +434,7 @@ router.post('/team', verifyToken, ownerOnly, teamLimiter, async (req, res) => {
       imgUrl: '',
       role: 'user',
       passwordHash: password,
+      mustChangePassword: true,
       businessId: req.user.businessId,
       businessRole: 'staff',
       isPlatformAdmin: false,
@@ -424,6 +453,84 @@ router.post('/team', verifyToken, ownerOnly, teamLimiter, async (req, res) => {
   }
 })
 
+// PUT /api/v1/business/team/:userId/password (plan 789) — the owner sets a staff member's password (client-hashed, as in add).
+// The target is looked up inside the token's business only; the person must then choose their own (plan 886).
+router.put('/team/:userId/password', verifyToken, ownerOnly, teamLimiter, async (req, res) => {
+  try {
+    const { password } = req.body || {}
+    if (!isValidPasswordHash(password)) return res.status(400).json({ error: 'INVALID_PASSWORD_FORMAT' })
+    const targetId = String(req.params.userId)
+    const target = await User.findOne({ _id: targetId, businessId: req.user.businessId }).lean()
+    if (!target || target.removedAt) return res.status(404).json({ error: 'NOT_FOUND' })
+    if (target.businessRole === 'owner') return res.status(403).json({ error: 'CANNOT_RESET_OWNER' })
+    await User.updateOne({ _id: targetId }, { $set: { passwordHash: password, mustChangePassword: true, failedAttempts: 0, lockedUntil: null } })
+    await revokeAllSessions(targetId, 'password-changed')
+    req.log.info({ event: 'business.team.password_reset', staffId: targetId })
+    res.json({ ok: true })
+  } catch (err) {
+    req.log.error({ err, event: 'business.team.failed', action: 'password' })
+    res.status(500).json({ error: 'Server error' })
+  }
+})
+
+// Plan 791: invite staff by email. The business always comes from the owner's token; the link's token is never logged or returned.
+const INVITE_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const sendInviteError = (req, res, err, action) => {
+  if (err && err.code && err.status) return res.status(err.status).json({ error: err.code })
+  req.log.error({ err, event: 'business.team.failed', action })
+  return res.status(500).json({ error: 'Server error' })
+}
+
+// GET /api/v1/business/team/invites — open invites (pending and expired), newest first.
+router.get('/team/invites', verifyToken, ownerOnly, async (req, res) => {
+  try {
+    res.json(await invites.listOpenInvites(req.user.businessId))
+  } catch (err) {
+    sendInviteError(req, res, err, 'invites_list')
+  }
+})
+
+// POST /api/v1/business/team/invites { email } — creates the invite and mails a single-use link (valid 7 days).
+router.post('/team/invites', verifyToken, ownerOnly, teamLimiter, async (req, res) => {
+  try {
+    const email = typeof req.body?.email === 'string' ? req.body.email.trim() : ''
+    if (!INVITE_EMAIL.test(email)) return res.status(400).json({ error: 'INVALID_EMAIL' })
+    const business = await getBusiness(req.user.businessId)
+    if (!business) return res.status(404).json({ error: 'NOT_FOUND' })
+    const { invite, token } = await invites.createInvite(business, req.user.userId, email)
+    const emailSent = await invites.sendInviteEmail(invite, token, business.name)
+    req.log.info({ event: 'business.team.invited', inviteId: invite._id, emailSent })
+    res.status(201).json({ ...invites.toInviteRow(invite, emailSent), link: invites.inviteLink(token) })
+  } catch (err) {
+    sendInviteError(req, res, err, 'invite')
+  }
+})
+
+// POST /api/v1/business/team/invites/:id/resend — a new token (the old link stops working), mailed again.
+router.post('/team/invites/:id/resend', verifyToken, ownerOnly, teamLimiter, async (req, res) => {
+  try {
+    const business = await getBusiness(req.user.businessId)
+    if (!business) return res.status(404).json({ error: 'NOT_FOUND' })
+    const { invite, token } = await invites.resendInvite(req.user.businessId, req.params.id)
+    const emailSent = await invites.sendInviteEmail(invite, token, business.name)
+    req.log.info({ event: 'business.team.invite_resent', inviteId: invite._id, emailSent })
+    res.json({ ...invites.toInviteRow(invite, emailSent), link: invites.inviteLink(token) })
+  } catch (err) {
+    sendInviteError(req, res, err, 'invite_resend')
+  }
+})
+
+// DELETE /api/v1/business/team/invites/:id — cancels; the emailed link stops working.
+router.delete('/team/invites/:id', verifyToken, ownerOnly, async (req, res) => {
+  try {
+    if (!(await invites.cancelInvite(req.user.businessId, req.params.id))) return res.status(404).json({ error: 'NOT_FOUND' })
+    req.log.info({ event: 'business.team.invite_canceled', inviteId: String(req.params.id) })
+    res.json({ ok: true })
+  } catch (err) {
+    sendInviteError(req, res, err, 'invite_cancel')
+  }
+})
+
 // DELETE /api/v1/business/team/:userId — block a staff member's login and free his username (plan 492:
 // the name moves to `removedName`, `name` becomes a tombstone). Never deletes the user or their items.
 router.delete('/team/:userId', verifyToken, ownerOnly, async (req, res) => {
@@ -437,11 +544,33 @@ router.delete('/team/:userId', verifyToken, ownerOnly, async (req, res) => {
       const $set = { removedName: target.name, name: releasedUsername(target.name, targetId) }
       if (!target.removedAt) $set.removedAt = Date.now()
       await User.updateOne({ _id: targetId }, { $set })
+      await revokeAllSessions(targetId, 'removed')
       req.log.info({ event: 'business.team.removed', staffId: targetId })
+      req.log.info({ event: 'business.team.sessions_revoked', staffId: targetId })
     }
     res.json({ ok: true })
   } catch (err) {
     req.log.error({ err, event: 'business.team.failed', action: 'remove' })
+    res.status(500).json({ error: 'Server error' })
+  }
+})
+
+// GET /api/v1/business/usage-report?from&to — plan 842: the owner's totals for a period (counts only, never cost).
+router.get('/usage-report', verifyToken, async (req, res) => {
+  try {
+    if (!assertCan(req, res, 'editSettings', { type: 'businesses' })) return
+    const businessId = req.user.businessId
+    if (!businessId) return res.status(400).json({ error: 'BAD_RANGE' })
+    let range
+    try {
+      range = resolveRange(req.query.from, req.query.to)
+    } catch (err) {
+      if (err instanceof BadRangeError) return res.status(400).json({ error: 'BAD_RANGE' })
+      throw err
+    }
+    res.json(await buildUsageReport(mongoose.connection.db, { businessId, from: range.from, to: range.to }))
+  } catch (err) {
+    req.log.error({ err, event: 'business.usage_report.failed' })
     res.status(500).json({ error: 'Server error' })
   }
 })

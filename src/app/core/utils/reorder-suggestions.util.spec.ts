@@ -1,0 +1,198 @@
+import {
+  buildReorderMessage,
+  buildReorderSuggestions,
+  chooseReorderSupplier,
+  itemFor,
+  onOrderOf,
+  reorderOrderLines
+} from './reorder-suggestions.util'
+import type { Product } from '@models/product.model'
+import type { PurchaseOrder } from '@models/purchase-order.model'
+
+const NOW = Date.UTC(2026, 11, 7, 10, 0, 0)
+const DAY = 86_400_000
+const SUPPLIERS = new Set(['s1', 's2'])
+
+function product(over: Partial<Product> = {}): Product {
+  return {
+    _id: 'p1',
+    nameHebrew: 'קמח',
+    baseUnit: 'kg',
+    sources: [{ supplierId: 's1', price: 5 }],
+    purchaseOptions: [],
+    categories: [],
+    yieldFactor: 1,
+    allergens: [],
+    minStockLevel: 0,
+    expiryDaysDefault: 0,
+    par: { base: 10 },
+    ...over
+  }
+}
+
+function order(status: PurchaseOrder['status'], buyQty: number, productId = 'p1'): PurchaseOrder {
+  return {
+    _id: 'o' + status + buyQty,
+    status,
+    source: 'event',
+    lines: [{ productId, name: 'x', unit: 'kg', buyQty }]
+  } as unknown as PurchaseOrder
+}
+
+const t = (key: string): string =>
+  ({
+    reorder_message_title: 'הזמנה ל-{supplier}',
+    order_msg_thanks: 'תודה!',
+    pack_default: 'אריזה',
+    unit_short_unit: 'יח׳'
+  })[key] ?? key
+
+function build(
+  products: Product[],
+  onHand: { productId: string; baseQuantity: number; countedAt: number }[],
+  orders: PurchaseOrder[] = []
+) {
+  return buildReorderSuggestions(products, onHand, orders, 'all', NOW, SUPPLIERS)
+}
+
+describe('reorder-suggestions.util', () => {
+  it('suggests par minus on hand', () => {
+    const { lines } = build([product()], [{ productId: 'p1', baseQuantity: 4, countedAt: NOW }])
+    expect(lines).toHaveSize(1)
+    expect(lines[0]).toEqual(jasmine.objectContaining({ par: 10, onHand: 4, onOrder: 0, need: 6, supplierId: 's1' }))
+  })
+
+  it('suggests nothing when on hand is at or above par', () => {
+    for (const qty of [10, 12]) {
+      const res = build([product()], [{ productId: 'p1', baseQuantity: qty, countedAt: NOW }])
+      expect(res.lines).toHaveSize(0)
+      expect(res.covered).toHaveSize(1)
+    }
+  })
+
+  it('counts a sent order as on order', () => {
+    const { lines } = build([product()], [{ productId: 'p1', baseQuantity: 4, countedAt: NOW }], [order('sent', 2)])
+    expect(lines[0]).toEqual(jasmine.objectContaining({ onOrder: 2, need: 4 }))
+    expect(onOrderOf('p1', [order('partially_received', 3), order('sent', 1)])).toBe(4)
+  })
+
+  it('does not count a draft, cancelled or received order', () => {
+    const orders = [order('draft', 5), order('cancelled', 5), order('received', 5)]
+    expect(onOrderOf('p1', orders)).toBe(0)
+    const { lines } = build([product()], [{ productId: 'p1', baseQuantity: 4, countedAt: NOW }], orders)
+    expect(lines[0].need).toBe(6)
+  })
+
+  it('lists an uncounted product as not counted and does not suggest it', () => {
+    const { lines } = build([product()], [])
+    expect(lines).toHaveSize(1)
+    expect(lines[0]).toEqual(jasmine.objectContaining({ onHand: null, need: 0, countedAt: null }))
+    expect(itemFor(lines[0], 's1', null).qty).toBe(0)
+  })
+
+  it('marks a count older than 7 days as stale', () => {
+    const old = build([product()], [{ productId: 'p1', baseQuantity: 4, countedAt: NOW - 8 * DAY }])
+    expect(old.lines[0].staleDays).toBe(8)
+    const fresh = build([product()], [{ productId: 'p1', baseQuantity: 4, countedAt: NOW - 7 * DAY }])
+    expect(fresh.lines[0].staleDays).toBeNull()
+  })
+
+  it('skips a product with no par', () => {
+    const res = build([product({ par: undefined })], [])
+    expect(res.lines).toHaveSize(0)
+    expect(res.covered).toHaveSize(0)
+  })
+
+  it('rounds up to whole packs', () => {
+    const packed = product({ sources: [{ supplierId: 's1', price: 5, packSize: 25, packUnit: 'שק' }] })
+    const { lines } = build([packed], [{ productId: 'p1', baseQuantity: 4, countedAt: NOW }])
+    const item = itemFor(lines[0], 's1', null)
+    expect(item.qty).toBe(25)
+    expect(item.pack).toEqual({ count: 1, size: 25, unit: 'שק' })
+    const more = itemFor({ ...lines[0], need: 26 }, 's1', null)
+    expect(more.qty).toBe(50)
+    expect(more.pack?.count).toBe(2)
+  })
+
+  it('rounds to the supplier purchase unit, as the event cards do, and prices the whole pack', () => {
+    const sacks = product({
+      purchaseOptions: [
+        { unitSymbol: 'שק', uom: 'kg', conversionRate: 25, supplierIds: ['s1'], priceOverride: 100 }
+      ] as Product['purchaseOptions']
+    })
+    const { lines } = build([sacks], [{ productId: 'p1', baseQuantity: 4, countedAt: NOW }])
+    const item = itemFor(lines[0], 's1', null)
+    expect(item.qty).toBe(25)
+    expect(item.pack).toEqual({ count: 1, size: 25, unit: 'שק' })
+    expect(item.cost).toBe(100)
+    expect(reorderOrderLines([item], true)[0]).toEqual(
+      jasmine.objectContaining({ buyQty: 25, purchase: { unit: 'שק', count: 1 }, expectedPrice: 100 })
+    )
+    expect(buildReorderMessage('ירקות', '2026-12-08', [item], t)).toContain('(1 שק)')
+  })
+
+  it('translates a pack named by a unit key', () => {
+    const packed = product({ sources: [{ supplierId: 's1', price: 5, packSize: 12, packUnit: 'unit' }] })
+    const { lines } = build([packed], [{ productId: 'p1', baseQuantity: 4, countedAt: NOW }])
+    expect(buildReorderMessage('ירקות', '2026-12-08', [itemFor(lines[0], 's1', null)], t)).toContain('(1 יח׳)')
+  })
+
+  it('takes the cheapest priced source whose supplier exists', () => {
+    const p = product({
+      sources: [
+        { supplierId: 's1', price: 5 },
+        { supplierId: 's2', price: 3 },
+        { supplierId: 'gone', price: 1 },
+        { supplierId: 's2', price: 0 }
+      ]
+    })
+    expect(chooseReorderSupplier(p, SUPPLIERS)).toBe('s2')
+    const tie = product({
+      sources: [
+        { supplierId: 's2', price: 3 },
+        { supplierId: 's1', price: 3 }
+      ]
+    })
+    expect(chooseReorderSupplier(tie, SUPPLIERS)).toBe('s2')
+  })
+
+  it('puts a product with no priced source in the no-supplier group', () => {
+    const p = product({
+      sources: [
+        { supplierId: 's1', price: 0 },
+        { supplierId: 'gone', price: 4 }
+      ]
+    })
+    expect(chooseReorderSupplier(p, SUPPLIERS)).toBeNull()
+    const { lines } = build([p], [{ productId: 'p1', baseQuantity: 1, countedAt: NOW }])
+    expect(lines[0].supplierId).toBeNull()
+  })
+
+  it('drops a line whose manual quantity is 0', () => {
+    const { lines } = build([product()], [{ productId: 'p1', baseQuantity: 4, countedAt: NOW }])
+    const zero = itemFor(lines[0], 's1', 0)
+    expect(reorderOrderLines([zero], true)).toEqual([])
+    expect(buildReorderMessage('ירקות', '2026-12-08', [zero], t)).not.toContain('קמח')
+  })
+
+  it('builds the message without par, stock or prices', () => {
+    const packed = product({ sources: [{ supplierId: 's1', price: 5, packSize: 25, packUnit: 'שק' }] })
+    const { lines } = build([packed], [{ productId: 'p1', baseQuantity: 4, countedAt: NOW }])
+    const item = itemFor(lines[0], 's1', null)
+    const text = buildReorderMessage('ירקות כהן', '2026-12-08', [item], t)
+    expect(text).toContain('הזמנה ל-ירקות כהן · 08.12.2026')
+    expect(text).toContain('קמח – 25')
+    expect(text).toContain('(1 שק)')
+    expect(text).toContain('תודה!')
+    expect(text).not.toMatch(/₪|10|expectedPrice/)
+    const saved = reorderOrderLines([item], false)
+    expect(saved[0]).toEqual({
+      productId: 'p1',
+      name: 'קמח',
+      unit: 'kg',
+      buyQty: 25,
+      purchase: { unit: 'שק', count: 1 }
+    })
+    expect(reorderOrderLines([item], true)[0].expectedPrice).toBe(5 * 25)
+  })
+})

@@ -28,6 +28,12 @@ export interface RawLine {
   netQty: number
   buyQty: number
   purchase?: { unit: string; count: number }
+  /** Plan 843: the whole packs this line is ordered in at its supplier ('' unit = no pack name; shown as the default word). */
+  pack?: { count: number; size: number; unit: string }
+  /** Plan 843: the supplier's own code for the product. */
+  sku?: string
+  /** Plan 843: the supplier's own name for the product. */
+  supplierProductName?: string
   supplierId: string | null
   /** Plan 536: the supplier the recipes buy this from, before an event move; null = none. */
   recipeSupplierId: string | null
@@ -62,9 +68,11 @@ export interface DishCost {
 }
 
 export interface MissingItem {
-  kind: 'unpriced' | 'unlinked' | 'deleted'
+  kind: 'unpriced' | 'unlinked' | 'deleted' | 'unit'
   productId?: string
   name: string
+  /** The unit typed on the row, for kind `unit`. */
+  unit?: string
   recipeIds: string[]
 }
 

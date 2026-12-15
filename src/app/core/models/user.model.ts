@@ -14,4 +14,6 @@ export interface User {
   isPlatformAdmin?: boolean
   /** Plan 584: the terms version this user last accepted; null/missing = never. */
   termsAcceptedVersion?: string | null
+  /** Plan 886: the owner typed the password; the person must choose their own. */
+  mustChangePassword?: boolean
 }

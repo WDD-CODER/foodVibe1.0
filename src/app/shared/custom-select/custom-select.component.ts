@@ -19,9 +19,9 @@ import { ScrollableDropdownComponent } from '../scrollable-dropdown/scrollable-d
 import { LucideAngularModule } from 'lucide-angular'
 import { TranslationService } from '../../core/services/translation.service'
 import { dedupeAndFilterOptions } from '../../core/utils/dedupe-select-options.util'
-import { InputClearComponent } from '../input-clear/input-clear.component'
 import { AddOptionRowComponent } from '../add-option-row/add-option-row.component'
 import { DisabledWhyDirective } from '../tooltip/disabled-why.directive'
+import { TooltipDirective } from '../tooltip/tooltip.directive'
 import { AddOptionLabel, addOptionLabel, findOptionByLabel } from '../../core/utils/add-option.util'
 import { KeyedPickerSearch, scrollHighlightIntoView } from '../../core/utils/keyed-picker-search.util'
 
@@ -40,9 +40,9 @@ const PICKER_KEY = 0
     ClickOutSideDirective,
     ScrollableDropdownComponent,
     LucideAngularModule,
-    InputClearComponent,
     AddOptionRowComponent,
-    DisabledWhyDirective
+    DisabledWhyDirective,
+    TooltipDirective
   ],
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: CustomSelectComponent, multi: true }],
   templateUrl: './custom-select.component.html',
@@ -50,7 +50,8 @@ const PICKER_KEY = 0
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CustomSelectComponent implements ControlValueAccessor {
-  options = input.required<{ value: string; label: string }[]>()
+  /** Plan 889: an option's `hint` (already translated) shows in the shared tooltip on that option. */
+  options = input.required<{ value: string; label: string; hint?: string }[]>()
   placeholder = input<string>('')
   maxHeight = input<number | null>(null)
   translateLabels = input<boolean>(true)
@@ -70,7 +71,14 @@ export class CustomSelectComponent implements ControlValueAccessor {
   allowTypedAdd = input<boolean>(false)
   /** Why the select cannot be opened (translated). With a reason it is blocked and says why in a tooltip (plan 747). */
   disabledWhy = input<string | null>(null)
+  /** Plan 890: a name shown in the field while nothing is chosen (typeToFilter only), e.g. one read from a file. */
+  freeText = input<string | null>(null)
+  /** Dictionary key of the clickable tag beside `freeText`; no tag when empty. */
+  freeTextTag = input<string>('')
+  /** Dictionary key of the tag's tooltip. */
+  freeTextTagHint = input<string>('')
 
+  freeTextTagClick = output<void>()
   valueChange = output<string>()
   /** Emitted right before the add-new sentinel is selected: the typed new name, or '' for the generic add. */
   addNewChosen = output<string>()
@@ -116,7 +124,7 @@ export class CustomSelectComponent implements ControlValueAccessor {
   })
 
   /** Options filtered by search: contains, prefix matches first (rule F). Add-new option is always pinned at end. Deduplicated by translated label (prefer current value). */
-  protected filteredOptions_ = computed(() => {
+  protected filteredOptions_ = computed<{ value: string; label: string; hint?: string }[]>(() => {
     const raw = this.searchQuery_().trim()
     const opts = this.options()
     const addNewVal = this.addNewValue()
@@ -164,7 +172,7 @@ export class CustomSelectComponent implements ControlValueAccessor {
   protected inputDisplayValue_ = computed(() => {
     if (this.isOpen()) return this.searchQuery_()
     const v = this._value()
-    if (!v) return ''
+    if (!v) return this.freeText() ?? ''
     const label = this.selectedLabel()
     return this.translateLabels() ? this.translationService.translate(label) : label
   })
@@ -177,6 +185,31 @@ export class CustomSelectComponent implements ControlValueAccessor {
     const placeholderLen = placeholderText.length
     return Math.max(4, placeholderLen, displayLen)
   })
+
+  /** The free text standing in the field: nothing is chosen. */
+  protected shownFreeText_ = computed(() => (this._value() ? null : this.freeText() || null))
+
+  /** The tag hides while the user types. */
+  protected showFreeTextTag_ = computed(
+    () => !!this.shownFreeText_() && !!this.freeTextTag() && !(this.isOpen() && this.searchQuery_())
+  )
+
+  protected onTagClick(event: Event): void {
+    event.stopPropagation()
+    if (this.blocked_()) return
+    this.close()
+    // The tag disappears once the name is added, so the field is what a closing popup hands the focus back to.
+    const field = this.inputRef()?.nativeElement
+    field?.setAttribute('data-restore-focus', '')
+    field?.focus()
+    field?.removeAttribute('data-restore-focus')
+    this.freeTextTagClick.emit()
+  }
+
+  /** The tag's own Enter / Space press it; they must not reach the host and toggle the list. */
+  protected onTagKeydown(event: KeyboardEvent): void {
+    if (event.key !== 'Tab' && event.key !== 'Escape') event.stopPropagation()
+  }
 
   private displayLabel_(label: string): string {
     return this.translateLabels() ? this.translationService.translate(label) : label
@@ -236,14 +269,6 @@ export class CustomSelectComponent implements ControlValueAccessor {
     this.searchQuery_.set('')
     this.setHighlight_(0)
     setTimeout(() => this.inputRef()?.nativeElement?.focus(), 0)
-  }
-
-  /** Search clear (X, type-to-filter only): empty the filter, keep the list open with every option (plan 364). */
-  protected onClearSearch(): void {
-    this.clearCloseTimeout()
-    this.searchQuery_.set('')
-    this.setHighlight_(0)
-    this.inputRef()?.nativeElement?.focus()
   }
 
   protected onInputInput(value: string): void {

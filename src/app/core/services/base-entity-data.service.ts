@@ -1,4 +1,4 @@
-import { Signal, computed, signal, inject } from '@angular/core'
+import { DestroyRef, Signal, computed, signal, inject } from '@angular/core'
 import { HttpErrorResponse } from '@angular/common/http'
 import { StorageService } from './async-storage.service'
 import { LoggingService } from './logging.service'
@@ -16,6 +16,28 @@ export interface EntityLoadOptions {
 
 /** Where the last load stands (plan 779). A signed-out answer (401) is `'idle'`, never `'failed'`. */
 export type EntityLoadState = 'idle' | 'loading' | 'ready' | 'failed'
+
+/** What a live notice says about the ids it lists (plan 872). */
+export type LiveChangeKind = 'create' | 'update' | 'delete' | 'restore'
+
+/** Plan 872: a notice for more ids than this reloads the whole list instead of fetching each one. */
+const LIVE_MAX_FETCH = 20
+/** Plan 872: notices that arrive within this window become one reload. */
+export const LIVE_DEBOUNCE_MS = 300
+
+/** Every live entity service, by its storage key (the entity name a live notice carries). */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const liveRegistry = new Map<string, Set<BaseEntityDataService<any>>>()
+
+/** Plan 872: hands a notice to every service of that entity; an entity nobody holds is ignored. */
+export function routeLiveChange(entity: string, ids: string[], kind: LiveChangeKind): void {
+  for (const service of liveRegistry.get(entity) ?? []) service.onRemoteChange(ids, kind)
+}
+
+/** Plan 872: after a reconnect, every loaded list reloads once to catch what it missed. */
+export function reloadAllLive(): void {
+  for (const set of liveRegistry.values()) for (const service of set) service.onRemoteChange([], 'update')
+}
 
 /**
  * Abstract base for simple entity data services that:
@@ -51,8 +73,83 @@ export abstract class BaseEntityDataService<T> {
     autoLoad = true,
     private readonly loadOptions_: EntityLoadOptions = {}
   ) {
+    const set = liveRegistry.get(storageKey) ?? new Set()
+    set.add(this)
+    liveRegistry.set(storageKey, set)
+    inject(DestroyRef).onDestroy(() => set.delete(this))
     if (autoLoad) {
       void this.ensureLoaded()
+    }
+  }
+
+  private pendingLive_ = new Map<string, LiveChangeKind>()
+  private pendingLiveAll_ = false
+  private liveTimer_: ReturnType<typeof setTimeout> | null = null
+
+  /**
+   * Plan 872: another person changed these ids. Several notices within 300 ms become one reload. A list that is not
+   * loaded, or that the person cannot read (a failed load), ignores the notice. Empty or many ids reload the whole list.
+   */
+  onRemoteChange(ids: string[], kind: LiveChangeKind): void {
+    if (!this.isLoaded_ || this.state_() !== 'ready') return
+    if (ids.length === 0 || ids.length > LIVE_MAX_FETCH) this.pendingLiveAll_ = true
+    else for (const id of ids) this.pendingLive_.set(id, kind)
+    if (this.liveTimer_ !== null) clearTimeout(this.liveTimer_)
+    this.liveTimer_ = setTimeout(() => {
+      this.liveTimer_ = null
+      void this.flushLive_()
+    }, LIVE_DEBOUNCE_MS)
+  }
+
+  private async flushLive_(): Promise<void> {
+    const all = this.pendingLiveAll_ || this.pendingLive_.size > LIVE_MAX_FETCH
+    const pending = new Map(this.pendingLive_)
+    this.pendingLiveAll_ = false
+    this.pendingLive_.clear()
+    if (all) {
+      await this.reloadQuietly_()
+      return
+    }
+    const gone = [...pending].filter(([, kind]) => kind === 'delete').map(([id]) => id)
+    const fetched = [...pending].filter(([, kind]) => kind !== 'delete').map(([id]) => id)
+    try {
+      const rows: (T | null)[] = await Promise.all(
+        fetched.map((id): Promise<T | null> =>
+          this.storage.get<{ _id: string }>(this.storageKey, id).then(
+            (row) => row as unknown as T,
+            (err: unknown) => {
+              if (err instanceof HttpErrorResponse && err.status === 404) return null
+              throw err
+            }
+          )
+        )
+      )
+      const missing = fetched.filter((_, i) => rows[i] === null)
+      const fresh = rows.filter((row): row is T => row !== null).map((row) => this.normalizeRow(row))
+      const drop = new Set([...gone, ...missing])
+      this.store_.update((items) => {
+        const rowId = (row: T) => (row as { _id?: string })._id
+        const kept = items.filter((row) => !drop.has(rowId(row) ?? ''))
+        for (const row of fresh) {
+          const at = kept.findIndex((existing) => rowId(existing) === (row as { _id?: string })._id)
+          if (at >= 0) kept[at] = row
+          else kept.push(row)
+        }
+        return kept
+      })
+    } catch {
+      await this.reloadQuietly_()
+    }
+  }
+
+  /** A reload that shows no loader and keeps the list on screen when it fails. */
+  private async reloadQuietly_(): Promise<void> {
+    if (this.loadPromise_) return
+    try {
+      const data = await this.storage.query<T>(this.storageKey)
+      if (Array.isArray(data)) this.store_.set(data.map((row) => this.normalizeRow(row)))
+    } catch {
+      /* the list stays as it is; the next notice or the person's own action reloads it */
     }
   }
 

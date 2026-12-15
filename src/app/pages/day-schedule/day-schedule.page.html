@@ -1,0 +1,76 @@
+<app-page-header titleKey="day_schedule" class="no-print" />
+
+@if (loadState_() === 'failed') {
+<app-empty-state messageKey="load_failed" icon="alert-triangle" ctaLabelKey="retry" (ctaClick)="retry_()" />
+} @else if (loadState_() !== 'ready') {
+<app-loader />
+} @else {
+<section class="c-glass-panel day">
+  <div class="day-toolbar no-print">
+    <button
+      type="button"
+      class="c-icon-btn"
+      [attr.aria-label]="'calendar_prev' | translatePipe"
+      [appTooltip]="'calendar_prev' | translatePipe"
+      (click)="step_(-1)"
+    >
+      <lucide-icon name="chevron-right" [size]="18"></lucide-icon>
+    </button>
+    <button type="button" class="c-chip c-chip--tap" (click)="goToday_()">
+      {{ 'calendar_today' | translatePipe }}
+    </button>
+    <button
+      type="button"
+      class="c-icon-btn"
+      [attr.aria-label]="'calendar_next' | translatePipe"
+      [appTooltip]="'calendar_next' | translatePipe"
+      (click)="step_(1)"
+    >
+      <lucide-icon name="chevron-left" [size]="18"></lucide-icon>
+    </button>
+    <h2 class="day-title">{{ title_() }}</h2>
+    @if (eventId_()) {
+    <span class="c-chip c-chip--tag">{{ filteredName_() }}</span>
+    <button type="button" class="c-chip c-chip--tap" (click)="clearEvent_()">
+      {{ 'day_schedule_all_events' | translatePipe }}
+    </button>
+    }
+    <button type="button" class="c-chip c-chip--tap" (click)="print_()">
+      <lucide-icon name="printer" [size]="16"></lucide-icon>
+      {{ 'day_schedule_print' | translatePipe }}
+    </button>
+  </div>
+  <h2 class="day-print-title">{{ title_() }}</h2>
+
+  @if (rows_().length === 0) {
+  <app-empty-state messageKey="calendar_no_events_day" icon="calendar-days" />
+  } @else {
+  <ol class="day-list">
+    @for (row of rows_(); track $index) {
+    <li class="day-row" [class.day-row--done]="row.event.stage === 'finished'">
+      <span class="day-time">{{ row.time }}</span>
+      <span class="day-main">
+        @if (kindKey_(row); as key) {
+        <span class="day-label">{{ key | translatePipe }}</span>
+        } @else {
+        <span class="day-label">{{ row.label }}</span>
+        }
+        <a class="day-event" [routerLink]="['/menu-intelligence', row.event._id]">{{ row.event.name }}</a>
+        @if (isOverlap_(row)) {
+        <span
+          class="c-chip c-chip--tag c-chip--sm day-overlap"
+          [appTooltip]="('day_schedule_overlap_hint' | translatePipe) + ' ' + overlapNames_(row)"
+        >
+          <lucide-icon name="alert-triangle" [size]="12"></lucide-icon>
+          {{ 'day_schedule_overlap' | translatePipe }}
+        </span>
+        } @if (row.note) {
+        <span class="day-note">{{ row.note }}</span>
+        }
+      </span>
+    </li>
+    }
+  </ol>
+  }
+</section>
+}

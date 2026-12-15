@@ -1,0 +1,50 @@
+<div class="c-stack" data-testid="pending-units">
+  <h2 class="c-card-head__title">{{ 'import_pending_title' | translatePipe }}</h2>
+
+  @if (loadState_() === 'failed') {
+    <app-empty-state messageKey="load_failed" icon="alert-triangle" ctaLabelKey="retry" (ctaClick)="onRetry()" />
+  } @else if (loadState_() !== 'ready') {
+    <app-loader />
+  } @else if (rows_().length === 0) {
+    <app-empty-state messageKey="import_pending_empty" icon="inbox" />
+  } @else {
+    @for (row of rows_(); track keyOf(row)) {
+      <div class="c-cluster" data-testid="pending-unit-row">
+        <a class="c-row-link" [routerLink]="['/inventory/edit', row.product._id]">{{ row.product.nameHebrew }}</a>
+        <span class="c-note">
+          {{ row.unit.unitSymbol | translatePipe }}
+          @if (row.unit.price; as price) {
+            · <span dir="ltr">{{ formatMoney(price) }}</span>
+          }
+        </span>
+        <label class="c-cluster c-note">
+          <span>{{ amountText(row) }}</span>
+          <!-- prettier-ignore -->
+          <span appNumberBox><input type="number" class="c-input" dir="ltr" inputmode="decimal" min="0" step="any"
+              data-testid="pending-unit-amount"
+              [ngModel]="amountOf(row)"
+              (ngModelChange)="setAmount(row, $event)"
+            /></span>
+        </label>
+        <button
+          type="button"
+          class="c-btn-primary"
+          data-testid="pending-unit-save"
+          [appDisabledWhy]="amountOf(row) === null ? ('purchase_unit_amount_needed' | translatePipe) : null"
+          (click)="save(row)"
+        >
+          {{ 'save' | translatePipe }}
+        </button>
+        <button
+          type="button"
+          class="c-icon-btn danger"
+          data-testid="pending-unit-remove"
+          [attr.aria-label]="'remove' | translatePipe"
+          (click)="remove(row)"
+        >
+          <lucide-icon name="trash-2" [size]="16" />
+        </button>
+      </div>
+    }
+  }
+</div>

@@ -16,6 +16,14 @@
     @if (!isClosed_()) {
     <!-- One child on purpose: the list header puts every action child in the same cell. -->
     <div class="ds-row__actions">
+      <a class="c-btn-ghost" routerLink="/restaurant-menu/sales/import" data-testid="dish-sales-import">
+        {{ 'sales_import_open' | translatePipe }}
+      </a>
+      @if (importedDays_() > 0) {
+      <button type="button" class="c-btn-ghost" data-testid="dish-sales-fill-days" (click)="fillFromDays()">
+        {{ 'sales_import_fill_month' | translatePipe }}
+      </button>
+      }
       <button
         type="button"
         class="c-btn-ghost"
@@ -70,6 +78,15 @@
       <p class="ds-row__progress" data-testid="dish-sales-progress">{{ progressText_() }}</p>
       @if (isClosed_()) {
       <p class="ds-row__banner" data-testid="dish-sales-closed">{{ bannerText() }}</p>
+      } @if (importedDays_() > 0) {
+      <p class="ds-row__progress" data-testid="dish-sales-days-line">
+        <a routerLink="/restaurant-menu/sales/import">{{ importedDaysText_() }}</a>
+        @for (fileId of sourceFileIds_(); track fileId) {
+        <app-source-file-button [fileId]="fileId" [money]="true" />
+        }
+      </p>
+      } @if (fillNote_()) {
+      <p class="ds-row__progress" data-testid="dish-sales-fill-note">{{ fillNote_() }}</p>
       }
     </div>
     <div class="col-name c-grid-header-cell">{{ 'menu_dish_name' | translatePipe }}</div>
@@ -116,12 +133,15 @@
         <div class="c-list-body-cell ds-row__cell" *appFallColumn="'type'; label: 'menu_dish_col_type' | translatePipe">
           <span class="ds-row__ellipsis">{{ courseLabel(row.dish) || '—' }}</span>
         </div>
-        <div class="c-list-body-cell ds-row__cell" *appFallColumn="'sold'; label: 'dish_sales_sold' | translatePipe">
+        <div
+          class="c-list-body-cell ds-row__cell ds-row__cell--num"
+          *appFallColumn="'sold'; label: 'dish_sales_sold' | translatePipe"
+        >
           <!-- prettier-ignore -->
           <div class="c-input-wrapper" appNumberBox><input type="number" inputmode="numeric" min="0" step="1" data-testid="dish-sales-sold" [attr.aria-label]="'dish_sales_sold' | translatePipe" [placeholder]="'dish_sales_not_entered' | translatePipe" [appTooltip]="'dish_sales_not_entered_hint' | translatePipe" [disabled]="isClosed_()" [ngModel]="draftOf(row.dish._id).sold" (ngModelChange)="setNumber(row.dish._id, 'sold', $event)" /></div>
         </div>
         <div
-          class="c-list-body-cell ds-row__cell"
+          class="c-list-body-cell ds-row__cell ds-row__cell--num"
           *appFallColumn="'returned'; label: 'dish_sales_returned' | translatePipe"
         >
           <!-- prettier-ignore -->

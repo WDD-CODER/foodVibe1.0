@@ -6,7 +6,7 @@ import { KitchenStateService } from '@services/kitchen-state.service'
 import { Router, ActivatedRoute } from '@angular/router'
 import { signal, computed } from '@angular/core'
 import { of } from 'rxjs'
-import { LucideAngularModule } from 'lucide-angular'
+import { ClipboardCheck, LucideAngularModule } from 'lucide-angular'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
 import { Product } from '@models/product.model'
 import { TranslationService } from '@services/translation.service'
@@ -15,6 +15,7 @@ import { ConfirmModalService } from '@services/confirm-modal.service'
 import { RecipeDataService } from '@services/recipe-data.service'
 import { DishDataService } from '@services/dish-data.service'
 import { ProductDataService } from '@services/product-data.service'
+import { stubPhoneWidth } from 'src/testing/phone-width'
 
 // Dictionary text for the in-use confirms (plan 458 moved them to dictionary keys).
 const IN_USE_TEXT: Record<string, string> = {
@@ -24,6 +25,9 @@ const IN_USE_TEXT: Record<string, string> = {
 }
 
 describe('InventoryProductListComponent', () => {
+  // The Karma frame is wider than a phone since plan 874 (≤599px); these cases check the phone layout.
+  beforeEach(() => stubPhoneWidth())
+
   let component: InventoryProductListComponent
   let fixture: ComponentFixture<InventoryProductListComponent>
   let mockRouter: jasmine.SpyObj<Router>
@@ -74,7 +78,7 @@ describe('InventoryProductListComponent', () => {
     }
 
     await TestBed.configureTestingModule({
-      imports: [InventoryProductListComponent, LucideAngularModule.pick(TEST_LUCIDE_ICONS)],
+      imports: [InventoryProductListComponent, LucideAngularModule.pick({ ...TEST_LUCIDE_ICONS, ClipboardCheck })],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),

@@ -39,6 +39,20 @@ describe('server-refusal.util', () => {
     })
   })
 
+  describe('menu dish fields (plan 883)', () => {
+    const say = (path: string) => saveRefusalMessage({ error: '', issues: [issue(path)] }, tr)
+    it('names a refused dish field', () => {
+      expect(say('productAmount')).toBe('יש לתקן: menu_dish_product_amount')
+      expect(say('productUnit')).toBe('יש לתקן: unit')
+      expect(say('typedCost')).toBe('יש לתקן: menu_dish_typed_cost')
+      expect(say('priceWithVat')).toBe('יש לתקן: menu_dish_price_with_vat')
+      expect(say('components.0.amount')).toBe('יש לתקן: menu_dish_components')
+    })
+    it('keeps the hidden-data text for a path no label covers', () => {
+      expect(say('somethingElse')).toBe('HIDDEN')
+    })
+  })
+
   describe('refusalShownToUser', () => {
     it('is true for data 400, 403 no_permission, data 429', () => {
       expect(refusalShownToUser(makeErr(400))).toBe(true)

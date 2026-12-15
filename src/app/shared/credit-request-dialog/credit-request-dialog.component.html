@@ -1,0 +1,74 @@
+<app-modal-shell size="md" labelKey="credit_request_title" (dismissed)="dismissed.emit()">
+  <h3>{{ 'credit_request_title' | translatePipe }}</h3>
+  <div class="c-modal-body">
+    <ul class="cr-lines" data-testid="cr-lines">
+      @for (row of rows_(); track row.line.id) {
+        <li class="cr-line">
+          <label>
+            <input
+              type="checkbox"
+              [attr.data-testid]="'cr-check-' + row.line.id"
+              [checked]="row.checked"
+              (change)="toggle(row.line.id, $any($event.target).checked)"
+            />
+            <bdi>{{ row.line.name }}</bdi>
+          </label>
+          @if (row.line.kind === 'price') {
+            <span dir="ltr"
+              >{{ formatMoney(row.line.agreedPrice ?? 0) }} → {{ formatMoney(row.line.chargedPrice ?? 0) }}</span
+            >
+            @if (row.gap; as gap) {
+              <span class="c-chip c-chip--sm c-chip--amber" dir="ltr">+{{ formatPct1(gap.pct) }}</span>
+            }
+            <label class="cr-qty">
+              <span>{{ 'credit_request_qty' | translatePipe }}</span>
+              <input
+                class="c-input"
+                type="text"
+                inputmode="decimal"
+                dir="ltr"
+                [attr.data-testid]="'cr-qty-' + row.line.id"
+                [value]="row.typed"
+                (input)="setQty(row.line.id, $any($event.target).value)"
+              />
+            </label>
+          } @else {
+            <span dir="ltr">{{ row.line.qty }}</span>
+          }
+          @if (row.amount !== null) {
+            <span dir="ltr" class="cr-amount">{{ formatMoney(row.amount) }}</span>
+          }
+        </li>
+      }
+    </ul>
+    <textarea
+      #box
+      class="c-input"
+      rows="12"
+      dir="rtl"
+      readonly
+      data-testid="cr-message"
+      [value]="message_()"
+    ></textarea>
+    @if (totalText_()) {
+      <p class="cr-total" data-testid="cr-total">{{ totalText_() }}</p>
+    }
+  </div>
+  <div class="c-modal-actions">
+    <button
+      type="button"
+      class="c-btn-primary"
+      data-testid="cr-whatsapp"
+      [appDisabledWhy]="whatsappWhy_()"
+      (click)="openWhatsApp()"
+    >
+      {{ 'credit_request_whatsapp' | translatePipe }}
+    </button>
+    <button type="button" class="c-btn-ghost" data-testid="cr-copy" [appDisabledWhy]="copyWhy_()" (click)="copy()">
+      {{ 'credit_request_copy' | translatePipe }}
+    </button>
+    <button type="button" class="c-btn-ghost" data-testid="cr-close" (click)="dismissed.emit()">
+      {{ 'close' | translatePipe }}
+    </button>
+  </div>
+</app-modal-shell>

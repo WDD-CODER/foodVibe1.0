@@ -10,6 +10,8 @@ import { LABEL_COLOR_PALETTE } from '@models/label.model'
 import { finalizeEnglishKey } from '@utils/english-key.util'
 import { ModalShellComponent } from '../modal-shell/modal-shell.component'
 import { DisabledWhyDirective } from '../tooltip/disabled-why.directive'
+import { TooltipDirective } from '../tooltip/tooltip.directive'
+import { LucideAngularModule } from 'lucide-angular'
 
 @Component({
   selector: 'app-label-creation-modal',
@@ -21,7 +23,9 @@ import { DisabledWhyDirective } from '../tooltip/disabled-why.directive'
     EnglishKeyInputDirective,
     TranslatePipe,
     ModalShellComponent,
-    DisabledWhyDirective
+    DisabledWhyDirective,
+    TooltipDirective,
+    LucideAngularModule
   ],
   templateUrl: './label-creation-modal.component.html',
   styleUrl: './label-creation-modal.component.scss',

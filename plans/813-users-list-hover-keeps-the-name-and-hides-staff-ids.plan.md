@@ -54,3 +54,4 @@ src/app/pages/metadata-manager/components/user-management/user-management.compon
 ## Execution Notes
 
 - Runs into run `img-off` (branch `orch/img-off`), after 808: `node scripts/run-supervisor.mjs --run img-off --plans 813 --approve-asks` (a full plan: it names INV-3, so it cannot be lite).
+- Builder: plan 818 already replaced the grid rows with cards (no `.c-list-row` hover rules apply) and `shownEmail()` already hides `@staff.foodvibe.invalid`. Only the two named spec cases were added. Focused spec `ng test --include user-management.component.spec.ts` -> exit 0, 26 SUCCESS; eslint on the folder -> exit 0.

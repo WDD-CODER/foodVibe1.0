@@ -20,6 +20,7 @@ import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.direct
 import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 import { cheapestSupplier, chooseSupplier } from 'src/app/core/engine/supplier-choice'
 import { formatMoney } from 'src/app/core/engine/rounding'
+import { supplierUnitOf } from 'src/app/core/utils/supplier-unit.util'
 import { placeInViewport, type PlacementAnchor, type PlacementResult } from 'src/app/core/utils/viewport-placement.util'
 import { KitchenStateService } from '@services/kitchen-state.service'
 import { TranslationService } from '@services/translation.service'
@@ -31,6 +32,8 @@ export interface SupplierPickerRow {
   price: number
   cheapest: boolean
   checked: boolean
+  /** Plan 889: the supplier's own purchase unit and its amount («שק · 25 ק"ג»); '' when it sells in the base unit. */
+  unitText: string
 }
 
 /**
@@ -103,7 +106,8 @@ export class SupplierPickerComponent {
         name: byId.get(s.supplierId)?.nameHebrew ?? s.supplierId,
         price: s.price,
         cheapest: s.supplierId === cheapest,
-        checked: this.hasValidChoice_() && s.supplierId === this.value()
+        checked: this.hasValidChoice_() && s.supplierId === this.value(),
+        unitText: this.unitTextOf_(p, s.supplierId)
       })
     }
     return rows.sort((a, b) => a.price - b.price)
@@ -123,9 +127,21 @@ export class SupplierPickerComponent {
     const p = this.product()
     const id = p ? chooseSupplier(p, this.value()).supplierId : null
     const name = id ? (this.kitchenState_.suppliersById_().get(id)?.nameHebrew ?? '') : ''
-    const shown = name || this.translation_.translate('supplier_cheapest_auto')
+    const unit = p && id && name ? this.unitTextOf_(p, id) : ''
+    const shown = (unit ? `${name} (${unit})` : name) || this.translation_.translate('supplier_cheapest_auto')
     return `${this.translation_.translate('pick_supplier')}: ${shown}`
   })
+
+  /** Plan 889: «{{unit}} · {{amount}} {{base}}» for the supplier's own purchase unit, '' when it has none. */
+  private unitTextOf_(product: Product, supplierId: string): string {
+    const option = supplierUnitOf(product, supplierId)
+    if (!option) return ''
+    return this.translation_
+      .translate('supplier_picker_unit')
+      .replace('{{unit}}', this.translation_.translate(option.unitSymbol))
+      .replace('{{amount}}', String(option.conversionRate))
+      .replace('{{base}}', this.translation_.translate(option.uom || product.baseUnit || 'gram'))
+  }
 
   constructor() {
     // Plan 811, like the nutrition box: a resize re-places the list beside its button; a page scroll closes it

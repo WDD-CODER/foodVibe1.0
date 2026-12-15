@@ -12,6 +12,7 @@ import { AccessTabComponent } from './components/access-tab/access-tab.component
 import { TeamTabComponent } from './components/team-tab/team-tab.component'
 import { BusinessSettingsTabComponent } from './components/business-settings-tab/business-settings-tab.component'
 import { BaselineTabComponent } from './components/baseline-tab/baseline-tab.component'
+import { UsageReportTabComponent } from './components/usage-report-tab/usage-report-tab.component'
 import { warnBeforeUnload } from 'src/app/core/utils/leave-warning.util'
 import type { PendingChangesComponent } from 'src/app/core/guards/pending-changes.guard'
 
@@ -27,7 +28,8 @@ import type { PendingChangesComponent } from 'src/app/core/guards/pending-change
     TeamTabComponent,
     AccessTabComponent,
     BusinessSettingsTabComponent,
-    BaselineTabComponent
+    BaselineTabComponent,
+    UsageReportTabComponent
   ],
   templateUrl: './settings.page.html',
   styleUrl: './settings.page.scss',

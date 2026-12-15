@@ -22,7 +22,10 @@ export const invoiceReadModelSchema = z.object({
     supplierPhone: printedText,
     invoiceNumber: printedText,
     invoiceDate: printedText,
-    vatIncluded: z.boolean().nullable().optional()
+    vatIncluded: z.boolean().nullable().optional(),
+    total: printedNumber,
+    vatAmount: printedNumber,
+    isCreditNote: z.boolean().nullable().optional()
   }).nullable().optional(),
   rows: z.array(z.object({
     name: z.string().nullable().optional(),
@@ -41,6 +44,10 @@ export interface InvoiceReadHeader {
   invoiceNumber?: string
   invoiceDate?: string
   vatIncluded?: boolean
+  /** Plan 881 */
+  total?: number
+  vatAmount?: number
+  isCreditNote?: boolean
 }
 
 export interface InvoiceReadSupplier {

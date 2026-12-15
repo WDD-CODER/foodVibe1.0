@@ -4,18 +4,26 @@
     <app-form-field label="supplier" class="invoice-strip__supplier">
       <app-custom-select
         [ngModel]="supplierId()"
-        (ngModelChange)="supplierId.set($event)"
-        [options]="supplierOptions()"
+        (ngModelChange)="onSupplierPicked($event)"
+        [options]="selectOptions_()"
         placeholder="import_no_supplier"
         [typeToFilter]="true"
+        [addNewValue]="addSupplierValue"
+        addNewLabelKey="add_supplier"
+        [allowTypedAdd]="true"
+        (addNewChosen)="addSupplier.emit($event)"
+        [freeText]="unknownName_()"
+        freeTextTag="import_supplier_missing_tag"
+        freeTextTagHint="import_supplier_missing_tag_hint"
+        (freeTextTagClick)="addSupplier.emit(unknownName_()!)"
         [disabled]="disabled()"
         [disabledWhy]="disabledWhy()"
         data-testid="invoice-supplier"
       />
     </app-form-field>
-    <app-form-field label="invoice_date" forId="invoice-date-input">
+    <app-form-field label="invoice_date" [forId]="dateId_">
       <app-date-field
-        inputId="invoice-date-input"
+        [inputId]="dateId_"
         ariaLabelKey="invoice_date"
         [value]="invoiceDate()"
         (valueChange)="invoiceDate.set($event)"
@@ -24,9 +32,9 @@
         data-testid="invoice-date"
       />
     </app-form-field>
-    <app-form-field label="invoice_number" forId="invoice-number-input">
+    <app-form-field label="invoice_number" [forId]="numberId_">
       <input
-        id="invoice-number-input"
+        [id]="numberId_"
         type="text"
         class="c-input"
         maxlength="40"
@@ -40,18 +48,38 @@
     </app-form-field>
   </div>
 
-  @if (printedSupplierName() && !supplierId()) {
-    <p class="invoice-strip__note" data-testid="invoice-supplier-printed">
-      {{ 'invoice_supplier_printed' | translatePipe }} {{ printedSupplierName() }}
-    </p>
-  }
   @if (isSuggested() && supplierId()) {
     <span
       class="c-chip c-chip--tag c-chip--sm c-chip--teal invoice-strip__chip"
       data-testid="invoice-supplier-suggested"
+      tabindex="0"
+      [appTooltip]="'import_filled_by_ai_hint' | translatePipe"
     >
-      {{ 'invoice_supplier_suggested' | translatePipe }}
+      {{ 'import_filled_by_ai' | translatePipe }}
     </span>
+  }
+  @if (readAsCredit()) {
+    <label
+      class="c-chip c-chip--toggle invoice-strip__chip"
+      data-testid="invoice-credit-note"
+      [appTooltip]="'invoice_credit_note_hint' | translatePipe"
+    >
+      <input type="checkbox" [checked]="isCreditNote()" (change)="toggleCredit($event)" />
+      <span>{{ 'invoice_credit_note' | translatePipe }}</span>
+    </label>
+  }
+  @if (total() !== null) {
+    <p class="invoice-strip__note" data-testid="invoice-total">
+      {{ 'invoice_total' | translatePipe }}: <span dir="ltr">{{ formatMoney(total()!) }}</span>
+    </p>
+  }
+  @if (vatAmount() !== null) {
+    <p class="invoice-strip__note" data-testid="invoice-vat-amount">
+      {{ 'invoice_vat_amount' | translatePipe }}: <span dir="ltr">{{ formatMoney(vatAmount()!) }}</span>
+    </p>
+  }
+  @if (fileId()) {
+    <app-source-file-button class="invoice-strip__chip" [fileId]="fileId()" [money]="true" />
   }
   @if (taxId()) {
     <p class="invoice-strip__note" data-testid="invoice-tax-id">

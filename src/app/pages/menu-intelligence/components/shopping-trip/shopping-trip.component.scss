@@ -1,0 +1,107 @@
+@layer components.shopping-trip {
+  .st-sheet {
+    display: grid;
+    gap: var(--space-4);
+    min-inline-size: 0;
+  }
+
+  .st-bar {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    min-inline-size: 0;
+  }
+
+  .st-progress {
+    font-weight: var(--fw-bold);
+  }
+
+  .st-add {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: var(--space-2);
+    min-inline-size: 0;
+  }
+
+  .st-add-name {
+    flex: 2 1 12rem;
+    min-inline-size: 0;
+  }
+
+  .st-add-qty {
+    flex: 1 1 6rem;
+    min-inline-size: 0;
+  }
+
+  .st-group-title {
+    margin-block: 0 var(--space-2);
+  }
+
+  .st-group-count {
+    color: var(--text-secondary);
+    font-weight: var(--fw-regular);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .st-lines {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .st-line {
+    display: flex;
+    align-items: center;
+    column-gap: var(--space-2);
+    inline-size: 100%;
+  }
+
+  // The whole row is the tap target.
+  .st-row {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    min-block-size: 3rem;
+    min-inline-size: 0;
+    padding-inline: var(--space-2);
+    cursor: pointer;
+  }
+
+  .st-check {
+    flex: none;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+  }
+
+  .st-name {
+    flex: 1 1 8rem;
+    min-inline-size: 0;
+    word-break: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .st-qty {
+    font-variant-numeric: tabular-nums;
+    unicode-bidi: isolate;
+  }
+
+  .st-supplier {
+    color: var(--text-secondary);
+  }
+
+  .is-taken {
+    opacity: 0.6;
+
+    .st-name {
+      text-decoration: line-through;
+    }
+  }
+}

@@ -8,12 +8,18 @@ export const MONEY_FIELDS: Record<string, readonly string[]> = {
   menuEvents: [
     'pricePerGuest',
     'extraCosts',
+    'labour',
+    'crew', // Plan 852
     'targetsOverride',
     'deposit',
+    'payments',
     'closing.suppliers[].actualPaid',
     'closing.actualExtraCosts',
+    'closing.actualLabourCosts',
     'closing.actualRevenue',
+    'closing.purchases[].amount',
     'supplierMoves',
+    'siteLogistics.returns[].lossCost',
   ],
   recipes: ['ingredients[].supplierId'],
   dishes: ['ingredients[].supplierId'],
@@ -24,5 +30,13 @@ export const MONEY_FIELDS: Record<string, readonly string[]> = {
   menuDishes: ['priceWithVat', 'typedCost'],
   dishSalesMonths: ['rows[].netSales', 'frozen'],
   // Plan 727: a month's targets, VAT copy and revenue.
+  // Plan 864: a day's net sales per dish.
+  dishSalesDays: ['rows[].netSales'],
   monthPlans: ['targets', 'revenue', 'vatRatePct', 'fixed', 'labour', 'purchases'],
+  // Plan 845: a saved supplier order's expected prices.
+  purchaseOrders: ['expectedTotal', 'lines[].expectedPrice'],
+  // Plan 846: a goods receipt's prices and the credit owed by the supplier.
+  goodsReceipts: ['lines[].expectedPrice', 'lines[].paidPrice', 'creditDue'],
+  // Plan 863: what a closed stock count is worth.
+  stockCounts: ['totalValue', 'lines[].value'],
 }

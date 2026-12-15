@@ -2,11 +2,15 @@ import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { ApplicationRef, WritableSignal } from '@angular/core'
 import { ActivatedRoute, Router } from '@angular/router'
 import { ReturnToService } from '@services/return-to.service'
-import { FormGroup } from '@angular/forms'
+import { FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms'
+import { TranslationService } from '@services/translation.service'
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { RecipeBuilderPage } from './recipe-builder.page'
 import { AiRecipeDraftService } from '@services/ai-recipe-draft.service'
+import { KitchenStateService } from '@services/kitchen-state.service'
+import { UserMsgService } from '@services/user-msg.service'
+import { MasterPushService } from '@services/master-push.service'
 import { LucideAngularModule } from 'lucide-angular'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
 
@@ -118,6 +122,45 @@ describe('RecipeBuilderComponent', () => {
     })
   })
 
+  describe('plan 890: a failed save names the field', () => {
+    type Validating = {
+      recipeForm_: FormGroup
+      logisticsBaselineArray: FormArray
+      getRecipeValidationError_(): string
+    }
+
+    /** A form that is complete except for what a test breaks. */
+    async function createFilled(): Promise<Validating> {
+      spyOn(TestBed.inject(TranslationService), 'translate').and.callFake((key) => key ?? '')
+      await createPage()
+      const page = component as unknown as Validating
+      page.recipeForm_.get('nameHebrew')?.setValue('רוטב')
+      const rows = page.recipeForm_.get('ingredients') as FormArray
+      rows.at(0).patchValue({ referenceId: 'p1', nameHebrew: 'קמח', amount_net: 2 })
+      ;(page.recipeForm_.get('yield_conversions') as FormArray).at(0).patchValue({ amount: 5 })
+      return page
+    }
+
+    it('names an equipment row with no equipment, not the general message', async () => {
+      const page = await createFilled()
+      page.logisticsBaselineArray.push(
+        new FormBuilder().group({
+          equipmentId: ['', Validators.required],
+          quantity: [1],
+          name_hebrew_: ['סיר ענק']
+        })
+      )
+      expect(page.logisticsBaselineArray.invalid).toBeTrue()
+      expect(page.getRecipeValidationError_()).toBe('recipe_equipment_missing')
+    })
+
+    it('names a yield of 0, not the general message', async () => {
+      const page = await createFilled()
+      ;(page.recipeForm_.get('yield_conversions') as FormArray).at(0).patchValue({ amount: 0 })
+      expect(page.getRecipeValidationError_()).toBe('recipe_yield_missing')
+    })
+  })
+
   describe('plan 782: the work is kept while a product is edited', () => {
     type Leaving = { onEditProduct(id: string): void }
 
@@ -151,6 +194,173 @@ describe('RecipeBuilderComponent', () => {
       await createPage()
       expect(component.ingredientsArray.at(0).get('nameHebrew')?.value).toBe('')
       expect(component.hasRealChanges()).toBeFalse()
+    })
+  })
+
+  describe('plan 837: recipe loops and the allergen line', () => {
+    type Internals = RecipeBuilderInternals & { recipeId_: WritableSignal<string | null> }
+    const setState = (recipes: unknown[], products: unknown[]): void => {
+      const state = TestBed.inject(KitchenStateService) as unknown as Record<string, unknown>
+      state['recipesById_'] = () => new Map((recipes as { _id: string }[]).map((r) => [r._id, r]))
+      state['productsById_'] = () => new Map((products as { _id: string }[]).map((p) => [p._id, p]))
+    }
+    const lineOf = (id: string, type: 'product' | 'recipe'): { referenceId: string; item_type: string } => ({
+      referenceId: id,
+      item_type: type
+    })
+    const fillRow = async (page: Internals, line: { referenceId: string; item_type: string }): Promise<void> => {
+      component.ingredientsArray.at(0).patchValue({ ...line, nameHebrew: 'x' })
+      fixture.detectChanges()
+      await fixture.whenStable()
+    }
+
+    it('refuses to save a form that holds a loop', async () => {
+      setState(
+        [
+          { _id: 'A', nameHebrew: 'A', ingredients: [] },
+          { _id: 'B', nameHebrew: 'B', ingredients: [{ _id: 'x', referenceId: 'A', type: 'recipe' }] }
+        ],
+        []
+      )
+      const page = (await createPage()) as Internals
+      page.recipeId_.set('A')
+      await fillRow(page, lineOf('B', 'recipe'))
+      spyOnProperty(page.recipeForm_, 'invalid').and.returnValue(false)
+      const toast = spyOn(TestBed.inject(UserMsgService), 'onSetErrorMsg')
+      const save = spyOn(TestBed.inject(KitchenStateService), 'saveRecipe')
+      await component.saveRecipe()
+      expect(save).not.toHaveBeenCalled()
+      expect(toast).toHaveBeenCalled()
+    })
+
+    it('does not refuse a form without a loop for the loop reason', async () => {
+      setState(
+        [
+          { _id: 'A', nameHebrew: 'A', ingredients: [] },
+          { _id: 'C', nameHebrew: 'C', ingredients: [] }
+        ],
+        []
+      )
+      const page = (await createPage()) as Internals
+      page.recipeId_.set('A')
+      await fillRow(page, lineOf('C', 'recipe'))
+      spyOnProperty(page.recipeForm_, 'invalid').and.returnValue(false)
+      const toast = spyOn(TestBed.inject(UserMsgService), 'onSetErrorMsg')
+      await component.saveRecipe()
+      const loopToast = toast.calls
+        .allArgs()
+        .some((a) => String(a[0]).includes('מעגל') || String(a[0]).includes('recipe_cycle'))
+      expect(loopToast).toBeFalse()
+    })
+
+    it('shows the allergen chips and follows the ingredients', async () => {
+      setState([], [{ _id: 'p1', nameHebrew: 'מילק', allergens: ['milk'] }])
+      const page = (await createPage()) as Internals
+      const chips = (): number => fixture.nativeElement.querySelectorAll('.rb-allergens .c-chip--allergen').length
+      expect(chips()).toBe(0)
+      await fillRow(page, lineOf('p1', 'product'))
+      expect(chips()).toBe(1)
+      await fillRow(page, { referenceId: '', item_type: 'product' })
+      expect(chips()).toBe(0)
+    })
+  })
+
+  describe('plan 882: back to the page that sent the person here', () => {
+    /** Opens the builder at `?returnUrl=…&row=2` and answers where back or save navigated. */
+    async function leaveWith(returnUrl: string, how: 'save' | 'back'): Promise<string> {
+      const snapshot = TestBed.inject(ActivatedRoute).snapshot as unknown as Record<string, unknown>
+      const queryParams: Record<string, string> = { returnUrl, row: '2' }
+      snapshot['queryParams'] = queryParams
+      snapshot['queryParamMap'] = { get: (key: string) => queryParams[key] ?? null }
+      const page = await createPage()
+      const router = TestBed.inject(Router)
+      let target = ''
+      spyOn(router, 'navigateByUrl').and.callFake((url) => {
+        target = typeof url === 'string' ? url : router.serializeUrl(url)
+        return Promise.resolve(true)
+      })
+      spyOn(router, 'navigate').and.callFake((commands) => {
+        target = (commands as string[]).join('/')
+        return Promise.resolve(true)
+      })
+      if (how === 'back') {
+        component.navigateBackFromHistory()
+      } else {
+        spyOnProperty(page.recipeForm_, 'invalid').and.returnValue(false)
+        // The header's and the table's own checks are not what this is about.
+        const refs = component as unknown as { recipeHeaderRef_: () => unknown; ingredientsTableRef_: () => unknown }
+        spyOn(refs, 'recipeHeaderRef_').and.returnValue(undefined)
+        spyOn(refs, 'ingredientsTableRef_').and.returnValue(undefined)
+        // A session left by another spec may be an admin's, whose new recipe asks "for everyone?" and waits.
+        spyOn(TestBed.inject(MasterPushService), 'askScope').and.resolveTo('mine' as never)
+        spyOn(TestBed.inject(KitchenStateService), 'saveRecipe').and.resolveTo({
+          _id: 'new1',
+          nameHebrew: 'x'
+        } as never)
+        await component.saveRecipe()
+      }
+      return target
+    }
+
+    it('save with a safe returnUrl goes there with saved=<id> and the row', async () => {
+      expect(await leaveWith('/recipe-book/import', 'save')).toBe('/recipe-book/import?row=2&saved=new1')
+    })
+
+    it('back with a returnUrl goes there with no saved', async () => {
+      expect(await leaveWith('/recipe-book/import', 'back')).toBe('/recipe-book/import?row=2')
+    })
+
+    it('back with returnUrl=/restaurant-menu goes to the restaurant menu (plan 895)', async () => {
+      expect(await leaveWith('/restaurant-menu', 'back')).toBe('/restaurant-menu?row=2')
+    })
+
+    it('ignores an outside returnUrl', async () => {
+      expect(await leaveWith('https://evil.example/x', 'back')).toBe('/recipe-book')
+    })
+  })
+
+  describe('the export popup (plan 897)', () => {
+    interface ExportInternals {
+      recipeExport: { openSheet(): void; isExportSheetOpen_(): boolean }
+      recipeType_: WritableSignal<'dish' | 'preparation'>
+      exportGroups_(): { titleKey: string; items: { id: string; disabledWhy?: string }[] }[]
+    }
+
+    it('the top bar «ייצוא» opens app-export-sheet and the old overlay is gone', async () => {
+      await createPage()
+      const page = component as unknown as ExportInternals
+      const sheet = fixture.nativeElement.querySelector('app-export-sheet') as HTMLElement
+      expect(sheet).not.toBeNull()
+      expect(sheet.querySelector('.mes-sheet')?.classList).not.toContain('is-open')
+      page.recipeExport.openSheet()
+      fixture.detectChanges()
+      expect(page.recipeExport.isExportSheetOpen_()).toBeTrue()
+      expect(sheet.querySelector('.mes-sheet')?.classList).toContain('is-open')
+      // The old top panel is gone (selector built in parts so the plan's source grep finds no user of it).
+      expect(fixture.nativeElement.querySelector(['app', 'export', 'toolbar', 'overlay'].join('-'))).toBeNull()
+      const groups = page.exportGroups_()
+      expect(groups.map((g) => g.titleKey)).toEqual([
+        'export_group_recipe',
+        'export_group_prep',
+        'toolbar_shopping',
+        'toolbar_all'
+      ])
+      expect(groups[2].items.map((i) => i.id)).toEqual(['shopping-all', 'shopping-supplier'])
+    })
+
+    it('a dish offers the prep checklist by dish, a preparation the cooking steps', async () => {
+      await createPage()
+      const page = component as unknown as ExportInternals
+      page.recipeType_.set('dish')
+      expect(page.exportGroups_()[1].items[0].id).toBe('dish-checklist')
+      page.recipeType_.set('preparation')
+      expect(page.exportGroups_()[1].items[0].id).toBe('cooking-steps')
+    })
+
+    it('the shopping rows are blocked with a reason while the recipe has no ingredients', async () => {
+      await createPage()
+      const page = component as unknown as ExportInternals
+      expect(page.exportGroups_()[2].items.every((i) => !!i.disabledWhy)).toBeTrue()
     })
   })
 

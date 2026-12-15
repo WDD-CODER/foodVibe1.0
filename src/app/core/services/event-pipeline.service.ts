@@ -13,6 +13,7 @@ import type {
 } from '@models/menu-event.model'
 import type { EnvironmentType } from '@models/venue.model'
 import type { LogisticsPhase } from '@schemas/entities'
+import type { DietaryNeed } from '@schemas/entities/event-dietary'
 import { stageErrorKey } from '../utils/event-stage-ui.util'
 import { LoggingService } from './logging.service'
 import { MenuEventDataService } from './menu-event-data.service'
@@ -30,6 +31,17 @@ export interface LogisticsPatch {
   meetingAt?: string
   meetingWith?: string
   phaseDone?: Partial<Record<LogisticsPhase, number | null>>
+}
+
+/** Plan 853: the body of `PUT /events/:id/returns` (one loading-sheet row). */
+export interface ReturnPatch {
+  key: string
+  label: string
+  planned: number
+  returned: number
+  missing: number
+  broken: number
+  lossCost?: number
 }
 
 export interface StageChange {
@@ -70,10 +82,37 @@ export class EventPipelineService {
     )
   }
 
+  /** Plan 838: replaces the guests' dietary needs of the event; the returned event lands in the store. */
+  saveDietary(eventId: string, needs: DietaryNeed[]): Promise<PipelineResult> {
+    return this.run('dietary.save', 'server_error', () =>
+      this.http.put<MenuEvent>(`${EVENTS_URL}/${eventId}/dietary`, { needs })
+    )
+  }
+
   /** Plan 624: ticks or unticks one row of the loading list (any member of the business). */
   saveLoading(eventId: string, key: string, loaded: boolean): Promise<PipelineResult> {
     return this.run('loading.save', 'server_error', () =>
       this.http.put<MenuEvent>(`${EVENTS_URL}/${eventId}/loading`, { key, loaded })
+    )
+  }
+
+  /** Plan 853: saves what came back for one loading-sheet row (any member; a cost needs the money right). */
+  saveReturn(eventId: string, row: ReturnPatch): Promise<PipelineResult> {
+    return this.run('returns.save', 'server_error', () =>
+      this.http.put<MenuEvent>(`${EVENTS_URL}/${eventId}/returns`, row)
+    )
+  }
+
+  /** Plan 836: one shopping change per call: a tick, a manual item added, or one removed. */
+  saveShopping(
+    eventId: string,
+    change:
+      | { key: string; taken: boolean }
+      | { addExtra: { name: string; qtyText?: string; note?: string } }
+      | { removeExtra: string }
+  ): Promise<PipelineResult> {
+    return this.run('shopping.save', 'server_error', () =>
+      this.http.put<MenuEvent>(`${EVENTS_URL}/${eventId}/shopping`, change)
     )
   }
 

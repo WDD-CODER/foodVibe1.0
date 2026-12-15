@@ -1,6 +1,6 @@
 import { signal } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
-import { LucideAngularModule } from 'lucide-angular'
+import { ListChecks, LucideAngularModule } from 'lucide-angular'
 import { EventPlanService } from 'src/app/core/engine/event-plan.service'
 import { computeEventPlan } from 'src/app/core/engine/event-plan.engine'
 import { FIXTURE_SUPPLIERS, buildFixtureInput } from 'src/app/core/engine/testing/event-plan.fixture'
@@ -9,9 +9,14 @@ import { buildPrepSheetGroups, prepSheetTableRows } from 'src/app/core/utils/pre
 import { ExportService } from '@services/export.service'
 import { KitchenStateService } from '@services/kitchen-state.service'
 import { LoggingService } from '@services/logging.service'
+import { MenuEventDataService } from '@services/menu-event-data.service'
+import type { MenuEvent } from '@models/menu-event.model'
 import { StationRegistryService } from '@services/station-registry.service'
 import { TranslationService } from '@services/translation.service'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
+import { PrepSheetService } from '@services/prep-sheet.service'
+import { UserMsgService } from '@services/user-msg.service'
+import type { PrepSheet, PrepSheetSaveResult } from '@models/prep-sheet.model'
 import { PrepSheetsComponent } from './prep-sheets.component'
 
 const TEXTS: Record<string, string> = {
@@ -31,6 +36,10 @@ describe('PrepSheetsComponent', () => {
   let plan: EventPlan
   let exportService: jasmine.SpyObj<ExportService>
   let printSpy: jasmine.Spy
+  let prepSheets: jasmine.SpyObj<PrepSheetService>
+  let userMsg: jasmine.SpyObj<UserMsgService>
+  let savedSheet: PrepSheet | null
+  const storedEvents = signal<MenuEvent[]>([])
 
   const t = (key: string): string => TEXTS[key] ?? key
   const el = (): HTMLElement => fixture.nativeElement as HTMLElement
@@ -57,9 +66,16 @@ describe('PrepSheetsComponent', () => {
       productsById_: signal(new Map(input.products.map((p) => [p._id, p]))),
       suppliersById_: signal(new Map(FIXTURE_SUPPLIERS.map((s) => [s._id, s])))
     }
+    prepSheets = jasmine.createSpyObj<PrepSheetService>('PrepSheetService', ['forEvent', 'save'])
+    prepSheets.forEvent.and.callFake(() => Promise.resolve(savedSheet))
+    prepSheets.save.and.resolveTo({ changed: 2, removed: 0, added: 0 } as unknown as PrepSheetSaveResult)
+    userMsg = jasmine.createSpyObj<UserMsgService>('UserMsgService', ['onSetSuccessMsg', 'onSetErrorMsg'])
     TestBed.configureTestingModule({
-      imports: [PrepSheetsComponent, LucideAngularModule.pick(TEST_LUCIDE_ICONS)],
+      imports: [PrepSheetsComponent, LucideAngularModule.pick({ ...TEST_LUCIDE_ICONS, ListChecks })],
       providers: [
+        { provide: PrepSheetService, useValue: prepSheets },
+        { provide: UserMsgService, useValue: userMsg },
+        { provide: MenuEventDataService, useValue: { allMenuEvents_: storedEvents } },
         { provide: EventPlanService, useValue: planService },
         { provide: KitchenStateService, useValue: kitchenState },
         { provide: StationRegistryService, useValue: { stations_: signal(['חם', 'קר']) } },
@@ -77,6 +93,82 @@ describe('PrepSheetsComponent', () => {
 
   beforeEach(() => {
     printSpy = spyOn(window, 'print')
+    savedSheet = null
+    storedEvents.set([])
+  })
+
+  const liveButton = (): HTMLButtonElement => el().querySelector<HTMLButtonElement>('[data-testid="prep-live-save"]')!
+
+  async function settle(): Promise<void> {
+    await fixture.whenStable()
+    fixture.detectChanges()
+  }
+
+  describe('live sheet button (plan 848)', () => {
+    it('offers «save» when the event has no live sheet, and saves the station lines with a toast', async () => {
+      create('by_dish')
+      await settle()
+      expect(prepSheets.forEvent).toHaveBeenCalledWith(input.event._id)
+      expect(liveButton().textContent).toContain('live_prep_save')
+      liveButton().click()
+      await settle()
+      expect(prepSheets.save).toHaveBeenCalledTimes(1)
+      const [eventId, body] = prepSheets.save.calls.mostRecent().args
+      expect(eventId).toBe(input.event._id)
+      expect(body).toEqual(jasmine.objectContaining({ eventName: 'אירוע בדיקה', eventDate: '2026-11-20', guests: 100 }))
+      expect(body.lines.length).toBeGreaterThan(0)
+      expect(body.lines.every((l) => l.station === 'קר' || l.station === '')).toBeTrue()
+      expect(userMsg.onSetSuccessMsg).toHaveBeenCalledWith('live_prep_saved')
+      expect(liveButton().textContent).toContain('live_prep_update')
+    })
+
+    it('stores the stored event\'s updatedAt, so the live page shows no "event changed" note after a save', async () => {
+      create()
+      storedEvents.set([{ _id: input.event._id, updatedAt: 900 } as MenuEvent])
+      await settle()
+      liveButton().click()
+      await settle()
+      const body = prepSheets.save.calls.mostRecent().args[1]
+      // The note shows only when the event's updatedAt is later than the sheet's eventUpdatedAt.
+      expect(body.eventUpdatedAt).toBeGreaterThanOrEqual(900)
+    })
+
+    it('offers «update» when the event has a sheet, and toasts the changed count', async () => {
+      savedSheet = { _id: 's1' } as unknown as PrepSheet
+      create()
+      await settle()
+      expect(liveButton().textContent).toContain('live_prep_update')
+      liveButton().click()
+      await settle()
+      expect(userMsg.onSetSuccessMsg).toHaveBeenCalledWith('live_prep_updated')
+    })
+
+    it('a failed save shows the error toast and keeps the window open', async () => {
+      create()
+      prepSheets.save.and.rejectWith(new Error('x'))
+      await settle()
+      liveButton().click()
+      await settle()
+      expect(userMsg.onSetErrorMsg).toHaveBeenCalledWith('live_prep_save_failed')
+      expect(el().querySelector('[role="dialog"]')).toBeTruthy()
+    })
+
+    it('is blocked with a reason when the event has no date or nothing to prep', async () => {
+      create()
+      fixture.componentRef.setInput('event', { ...input.event, eventDate: undefined })
+      await settle()
+      expect(liveButton().getAttribute('aria-disabled')).toBe('true')
+      liveButton().click()
+      await settle()
+      expect(prepSheets.save).not.toHaveBeenCalled()
+      plan = { ...plan, prepLines: [] }
+      fixture.componentRef.setInput('event', { ...input.event })
+      await settle()
+      expect(liveButton().getAttribute('aria-disabled')).toBe('true')
+      liveButton().click()
+      await settle()
+      expect(prepSheets.save).not.toHaveBeenCalled()
+    })
   })
 
   it('shows one page per group with the title, event line and a printed box per row', () => {

@@ -10,11 +10,34 @@
     justify-content: center;
   }
 
+  /* Plan 901: the date and the balance chip on one line under the name (three lines overlapped in the row). */
+  .name-meta {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-inline-size: 0;
+  }
+
+  /* The date (.c-ellipsis) gives way first; the balance chip stays whole. */
+  .name-meta > .balance-chip {
+    flex-shrink: 0;
+  }
+
   .event-date {
     color: var(--color-text-muted);
     font-size: var(--fs-xs);
     white-space: nowrap;
     display: block;
+  }
+
+  /* Plan 880: a finished row is dimmed like the calendar's done chip; the money still owed stays at full strength.
+     Opacity goes on the parts, not the row: a child cannot be stronger than a faded parent. */
+  .event-row--done .name-cell > a,
+  .event-row--done .event-date,
+  .event-row--done app-column-carousel-cell span {
+    opacity: 0.6;
   }
 
   .filter-label {

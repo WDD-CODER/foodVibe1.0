@@ -58,10 +58,12 @@ const COLLECTIONS = [
   { type: 'clients', body: () => ({ name: 'דנה', phone: '050-123 4567' }), edit: { notes: 'x' }, ownerOnly: true },
   // Plan 554: owner-only to write; no clone lineage.
   { type: 'knowledgeItems', body: () => ({ topic: 'policy', question: 'חניה?', answer: 'יש', status: 'approved', source: 'manual', visibility: 'public' }), edit: { answer: 'אין' }, ownerOnly: true },
+  // Plan 850: a group of events bought and prepped together; no clone lineage, staff may write.
+  { type: 'productionUnits', body: () => ({ name: 'סוף שבוע', eventIds: ['e1', 'e2'] }), edit: { name: 'שבוע' } },
 ];
 
 // Collections whose documents carry no `_masterId` / `_userModified`.
-const NO_LINEAGE = ['taxonomyTerms', 'clients', 'knowledgeItems'];
+const NO_LINEAGE = ['taxonomyTerms', 'clients', 'knowledgeItems', 'productionUnits'];
 
 // A stored doc owned by `userId`, inserted straight into Mongo.
 async function seed(type, userId, _id) {

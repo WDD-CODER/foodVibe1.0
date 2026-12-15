@@ -40,6 +40,12 @@
   </ng-container>
 
   <ng-container shell-actions>
+    @if (canImportMenu()) {
+      <button type="button" class="c-btn-ghost" data-testid="menu-import-entry" (click)="onImportMenu()">
+        <lucide-icon name="camera" [size]="18"></lucide-icon>
+        <span class="btn-label">{{ 'menu_import_title' | translatePipe }}</span>
+      </button>
+    }
     <button
       type="button"
       class="c-btn-primary"
@@ -197,7 +203,7 @@
           (keydown.space)="$event.preventDefault(); onEditRecipe(row.recipe)"
         >
           <div class="col-name c-list-body-cell">
-            {{ row.recipe.nameHebrew }}
+            <span class="cell-line">{{ row.recipe.nameHebrew }}</span>
             @if (!row.recipe.isApproved) {
               <button
                 type="button"

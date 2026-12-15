@@ -5,6 +5,7 @@ import { BehaviorSubject } from 'rxjs'
 import { LucideAngularModule } from 'lucide-angular'
 import { DishSalesPage } from './dish-sales.page'
 import { ReturnReasonsDialogComponent } from './components/return-reasons-dialog/return-reasons-dialog.component'
+import { DishSalesDayService } from './dish-sales-day.service'
 import { MenuDishDataService } from '@services/menu-dish-data.service'
 import { DishSalesMonthDataService } from '@services/dish-sales-month-data.service'
 import { PermissionService } from '@services/permission.service'
@@ -139,6 +140,10 @@ describe('DishSalesPage (plan 726)', () => {
         { provide: TranslationService, useValue: translation },
         { provide: ConfirmModalService, useValue: { open: () => Promise.resolve(true) } },
         { provide: UserMsgService, useValue: userMsg },
+        {
+          provide: DishSalesDayService,
+          useValue: { loadMonth: () => Promise.resolve([]), monthTotals: () => Promise.resolve([]) }
+        },
         {
           provide: ActivatedRoute,
           useValue: { snapshot: { queryParamMap: query_.value }, queryParamMap: query_.asObservable() }

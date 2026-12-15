@@ -71,6 +71,21 @@ describe('menuEvents money fields (schema)', () => {
   })
 })
 
+describe('menuEvents pricing cache with VAT (plan 828)', () => {
+  it('stores a pricing object with grossRevenue as sent', async () => {
+    const withGross = { ...pricing, revenue: 8474.58, grossRevenue: 10000 }
+    const res = await request(app).post(URL).set(as(OWNER)).send(menuEventBody({ pricing: withGross }))
+    expect(res.status).toBe(201)
+    expect((await raw(res.body._id)).pricing).toEqual(withGross)
+  })
+
+  it('still accepts an older pricing object without grossRevenue', async () => {
+    const res = await request(app).post(URL).set(as(OWNER)).send(menuEventBody({ pricing }))
+    expect(res.status).toBe(201)
+    expect((await raw(res.body._id)).pricing.grossRevenue).toBeUndefined()
+  })
+})
+
 describe('menuEvents money fields (staff)', () => {
   it('staff cannot change the price per guest of an event he created', async () => {
     await seed('e-st', 'st1', { pricePerGuest: 100 })

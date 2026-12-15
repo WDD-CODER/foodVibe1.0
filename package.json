@@ -16,6 +16,7 @@
     "test:server": "node scripts/test-server.mjs",
     "test:server:all": "pnpm run build:schemas && pnpm --dir server run test",
     "seed:qa": "node server/scripts/seed-qa-business.js --target=local --write",
+    "seed:pilot-demo": "node server/scripts/seed-pilot-demo.js --target=local --write",
     "test:scripts": "node --test scripts/test/*.test.mjs",
     "test:migration-0009": "pnpm --dir server run test:migration-0009",
     "e2e": "playwright test",

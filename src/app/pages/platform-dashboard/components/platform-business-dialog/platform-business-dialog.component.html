@@ -38,6 +38,27 @@
         }
       </div>
     </app-form-field>
+    <app-form-field label="platform_biz_kind">
+      <div data-testid="biz-kind-block">
+        <app-custom-select
+          [ngModel]="kind_()"
+          (ngModelChange)="kind_.set($event)"
+          [options]="kindOptions"
+          [disabledWhy]="isSaving_() ? ('business_kind_why_saving' | translatePipe) : null"
+        />
+        @if (missingKindModules_().length) {
+          <button
+            type="button"
+            class="c-btn-ghost c-btn-ghost--sm"
+            data-testid="biz-kind-apply"
+            [appDisabledWhy]="isSaving_() ? ('business_kind_why_saving' | translatePipe) : null"
+            (click)="applyKindSet()"
+          >
+            {{ applyKindText() }}
+          </button>
+        }
+      </div>
+    </app-form-field>
     <app-form-field
       label="platform_ai_cap"
       forId="biz-cap"
@@ -50,6 +71,22 @@
     <p class="fda-name">
       {{ 'platform_ai_used_month' | translatePipe }} <span class="c-num">{{ target()?.aiTokensThisMonth ?? 0 }}</span>
     </p>
+    <app-form-field label="platform_ai_calls" forId="biz-calls" hint="platform_ai_calls_hint">
+      <!-- prettier-ignore -->
+      <div appNumberBox><input id="biz-calls" class="c-input" type="number" min="0" step="1" inputmode="numeric" dir="ltr" data-testid="biz-calls" [attr.aria-invalid]="tried_() && callsInvalid_()" [value]="calls_()" (input)="calls_.set($any($event.target).value)" /></div>
+      @if (tried_() && callsInvalid_()) {
+        <span class="c-field-error" role="alert" data-testid="biz-calls-error">{{ rangeError(callsMax) }}</span>
+      }
+    </app-form-field>
+    <p class="fda-name" data-testid="biz-calls-used">{{ callsUsedText() }}</p>
+    <app-form-field label="platform_ai_scans" forId="biz-scans" hint="platform_ai_scans_empty_hint">
+      <!-- prettier-ignore -->
+      <div appNumberBox><input id="biz-scans" class="c-input" type="number" min="0" step="1" inputmode="numeric" dir="ltr" data-testid="biz-scans" [attr.aria-invalid]="tried_() && scansInvalid_()" [value]="scans_()" (input)="scans_.set($any($event.target).value)" /></div>
+      @if (tried_() && scansInvalid_()) {
+        <span class="c-field-error" role="alert" data-testid="biz-scans-error">{{ rangeError(scansMax) }}</span>
+      }
+    </app-form-field>
+    <p class="fda-name" data-testid="biz-scans-used">{{ scansUsedText() }}</p>
     <div class="c-chip-group">
       <label
         class="c-chip c-chip--toggle"

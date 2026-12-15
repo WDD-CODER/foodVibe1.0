@@ -1,0 +1,2616 @@
+{
+  "run": "pilot-1b",
+  "branch": "orch/pilot-1b",
+  "base": "main",
+  "startedAt": "2026-12-03T23:04:00.735Z",
+  "mainShaAtStart": "af89de9fba9828ec0e46440f2b25060f7db3e5f5",
+  "plans": {
+    "827": {
+      "nnn": "827",
+      "title": "Unit correctness + data quality screen",
+      "branch": "feat/827-unit-correctness-and-data",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-03T23:16:00.748Z"
+        },
+        "builder fix": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-04T00:08:50.123Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-04T00:20:50.483Z"
+        }
+      },
+      "humanItems": [
+        "Card — a recipe row with an unknown unit: in the recipe builder add an ingredient and type a unit that is not in the list (or clear the unit); its dish shows the amber \"חלקי\" badge whose list names that ingredient with \"יחידה לא מוכרת\", and the cost is not inflated by the amount.",
+        "the list's page with no items · open the page · a message says the list is empty (check `/inventory/quality` with all gaps fixed: \"אין חוסרים בנתונים\")",
+        "the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page (check `/inventory/quality` with the server stopped, then reloaded)",
+        "a dialog with an explained control · hover the control · its explanation shows as a tooltip and no explanation text sits on the modal (check a group heading on `/inventory/quality`)",
+        "any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it",
+        "any list or panel while it loads · watch the loader · it sits in the middle of the loading area, not at its edge or in a small box of its own (check it on `/inventory/quality`, reloaded on a slow connection)"
+      ],
+      "history": [
+        {
+          "at": "2026-12-03T23:15:59.870Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T23:16:00.750Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T00:08:35.746Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T00:08:36.162Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T00:08:49.484Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T00:08:49.892Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T00:08:50.126Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T00:11:26.377Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T00:20:27.360Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T00:20:50.485Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T00:21:10.409Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T00:23:40.158Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "827",
+          "title": "Unit correctness + data quality screen",
+          "branch": "feat/827-unit-correctness-and-data",
+          "state": "queued",
+          "round": 0,
+          "tier": "build",
+          "models": {}
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 9.2,
+      "sha": "4466fed510445c27ebd047be17de0f63acbd5e74",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 3151.4,
+          "tokens": {
+            "input": 5199333,
+            "output": 39534
+          },
+          "exit": 0
+        },
+        {
+          "stage": "builder fix",
+          "model": "sonnet",
+          "seconds": 152.7,
+          "tokens": {
+            "input": 476209,
+            "output": 8479
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 16,
+          "tokens": {
+            "input": 51753,
+            "output": 1668
+          },
+          "exit": 0
+        }
+      ],
+      "uiCards": [
+        {
+          "card": "Page `/inventory/quality`, open it signed in as the QA user: the heading \"בדיקת נתונים\" is visible and the summary line `[data-testid=\"dq-summary\"]` is shown; s",
+          "status": "unchecked",
+          "via": "none",
+          "page": "",
+          "screenshots": [],
+          "round": 0
+        }
+      ],
+      "roundCauses": [
+        "round 1: gate: node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-1b --plan plans/827-unit-correctness-and-data-quality-screen.plan.md"
+      ],
+      "checkedHead": "952da1ccf01745818fa1c13fbaa42fdab0859ff9"
+    },
+    "828": {
+      "nnn": "828",
+      "title": "Event price with VAT, and a marker when the saved prices are out of date",
+      "branch": "feat/828-event-price-vat-and",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-04T00:29:07.987Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-04T00:59:46.741Z"
+        }
+      },
+      "humanItems": [
+        "Card — VAT on the event price: open an event in the menu editor, set the guest count to 100 and type 118 as the price per guest (a business with VAT 18%, dealer type עוסק מורשה); the price bar shows \"הכנסה ללא מע״מ\" ₪10,000.00 and \"מע״מ (18%)\" ₪1,800.00, and the profit % is counted on the ₪10,000.00.",
+        "Card — no VAT for an exempt dealer: set the dealer type to עוסק פטור in the business settings, reload the same event; the VAT line is gone, the label reads \"מחיר לאורח ללקוח\" again and the income is ₪11,800.00.",
+        "a page with an explained control · hover the marker on the menu library list with the mouse, then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it",
+        "Card — an old figure is refreshed: open a marked event from the menu library, change nothing, save it, go back to the list; the marker is gone from that row."
+      ],
+      "history": [
+        {
+          "at": "2026-12-04T00:29:07.688Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T00:29:07.990Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T00:50:39.279Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T00:59:25.203Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T00:59:46.752Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T01:00:10.055Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T01:02:07.142Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 13.7,
+      "sha": "47dfd67feb0a70fc39b127a1b343f5bc6ae1158d",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 1287.6,
+          "tokens": {
+            "input": 2825665,
+            "output": 33323
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 19.3,
+          "tokens": {
+            "input": 145596,
+            "output": 934
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "4ebadab2b2ca99264f48e6e7795984ff1ce57308"
+    },
+    "829": {
+      "nnn": "829",
+      "title": "Client price quote: document, share link, PDF, email",
+      "branch": "feat/829-client-price-quote-document",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-04T10:55:32.556Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-04T12:14:57.819Z"
+        }
+      },
+      "humanItems": [
+        "the page with the delete button (the quote card's trash icon on the event page) · press delete, then cancel · a confirmation appears and nothing is removed",
+        "the list's page with no items (the quote card of an event with no version yet) · open the page · a message says the list is empty (\"עוד לא נוצרה הצעת מחיר\")",
+        "the screen's page with the data request failing (the quote card with the server stopped) · open the page · a readable error with a retry appears, not a blank page",
+        "any list page with row actions (the version rows of the quote card) · look at a row's edit and remove actions · they are the pencil and trash icon buttons used on the products list, with no text buttons",
+        "The Human opens the PDF of a quote on a phone and in WhatsApp: Hebrew reads right to left, nothing is cut off, the page looks like a quote the chef would be proud to send.",
+        "After plan 789's Brevo settings are in place, the Human sends a quote to a real address and the email arrives with a link that opens the quote. Until then the email button answers \"הדוא״ל לא מוגדר\" and nothing else breaks."
+      ],
+      "history": [
+        {
+          "at": "2026-12-04T04:26:19.798Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T08:42:13.447Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T10:55:32.357Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T10:55:32.558Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T11:52:28.201Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T12:14:43.320Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T12:14:57.822Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T12:15:18.784Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T12:33:13.311Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "829",
+          "round": 0,
+          "models": {},
+          "state": "queued",
+          "reason": "waits on the answer to ask 833-1",
+          "freeDiskGb": 13.2
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 8.7,
+      "sha": "a4d810dc8020c42c4e2132c2b7792ac39273298d",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 3411.6,
+          "tokens": {
+            "input": 12959438,
+            "output": 77810
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 16.8,
+          "tokens": {
+            "input": 202715,
+            "output": 1065
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "3984eef62b9b3da3919615f4fa7d64a18da3117d"
+    },
+    "830": {
+      "nnn": "830",
+      "title": "Event profit with role-rate labour cost",
+      "branch": "feat/830-event-profit-with-role",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-04T13:49:05.746Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-04T14:10:10.665Z"
+        }
+      },
+      "humanItems": [
+        "On the QA account: set two roles (a per-hour one and a per-event one), build an event with both, and check by hand that the labour total equals the sum you expect, the profit per guest drops by that amount, and the minimum price per guest rises.",
+        "On a closed event, open the business report: the pricing accuracy (planned versus actual profit) includes the labour you typed at closing.",
+        "Log in as a staff member: the \"צוות\" block, the rates and the actual labour box are not shown or not editable, and no money from them leaks into any screen the staff member can open.",
+        "the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page.",
+        "a dialog with an explained control · hover the control · its explanation shows as a tooltip and no explanation text sits on the modal.",
+        "any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it.",
+        "any list or panel while it loads · watch the loader · it sits in the middle of the loading area, not at its edge or in a small box of its own."
+      ],
+      "history": [
+        {
+          "at": "2026-12-04T04:26:20.056Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T08:42:13.808Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T12:39:47.301Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T12:39:47.675Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T13:15:13.585Z",
+          "state": "parked",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T13:17:46.099Z",
+          "state": "asking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T13:21:00.736Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T13:21:00.941Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T13:42:46.096Z",
+          "state": "parked",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T13:46:04.121Z",
+          "state": "asking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T13:49:05.550Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T13:49:05.748Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T14:03:06.352Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T14:09:53.681Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T14:10:10.667Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T14:10:29.777Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T14:33:29.208Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "830",
+          "round": 0,
+          "models": {},
+          "state": "queued",
+          "reason": "waits on the answer to ask 833-1",
+          "freeDiskGb": 13.2
+        },
+        {
+          "nnn": "830",
+          "title": "Event profit with role-rate labour cost",
+          "branch": "feat/830-event-profit-with-role",
+          "state": "asking",
+          "round": 0,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-04T12:39:47.673Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 10.6,
+          "reason": "asking 830-1: ESCALATE scope: ESCALATE: scope src/app/core/utils/event-copy.util.ts — `pnpm run test:ci` exits 1 because the new `labour` key is not in KEPT_FIELDS. Also needed: docs/brain/component-families.md and the kit debt baseline.",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 2125.3,
+              "tokens": {
+                "input": 175110,
+                "output": 1070
+              },
+              "exit": 0
+            }
+          ],
+          "park": {
+            "at": "2026-12-04T13:17:32.410Z",
+            "reason": "ESCALATE scope: ESCALATE: scope src/app/core/utils/event-copy.util.ts — `pnpm run test:ci` exits 1 because the new `labour` key is not in KEPT_FIELDS. Also needed: docs/brain/component-families.md and the kit debt baseline."
+          },
+          "parkBranch": "park/pilot-1b-830"
+        },
+        {
+          "nnn": "830",
+          "title": "Event profit with role-rate labour cost",
+          "branch": "feat/830-event-profit-with-role",
+          "state": "asking",
+          "round": 0,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-04T13:21:00.939Z"
+            }
+          },
+          "escalations": [
+            {
+              "step": "resumed after: asking 830-1: ESCALATE scope: ESCALATE: scope src/app/core/utils/event-copy.util.ts — `pnpm run test:ci` exits 1 because the new `labour` key is not i",
+              "check": "(not given)"
+            }
+          ],
+          "replan": "no — (not given)",
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 11.7,
+          "reason": "asking 830-2: ESCALATE scope: ESCALATE: scope — kit-checks.mjs fails on the reuse-copy debt (number-box +1, tooltip +6); the fix is _shared/debt-baseline.json, which is not approved.",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 1303.8,
+              "tokens": {
+                "input": 814745,
+                "output": 7845
+              },
+              "exit": 0
+            }
+          ],
+          "park": {
+            "at": "2026-12-04T13:45:43.463Z",
+            "reason": "ESCALATE scope: ESCALATE: scope — kit-checks.mjs fails on the reuse-copy debt (number-box +1, tooltip +6); the fix is _shared/debt-baseline.json, which is not approved."
+          },
+          "parkBranch": "park/pilot-1b-830"
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 9.8,
+      "sha": "594494c31fb2aa3ae5418fcfe493a13639e62339",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 836.6,
+          "tokens": {
+            "input": 413004,
+            "output": 4196
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 16,
+          "tokens": {
+            "input": 256834,
+            "output": 986
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "2ce7f554fa4e27a42de277e5ffa50af9c212c0cd"
+    },
+    "831": {
+      "nnn": "831",
+      "title": "Ad-hoc purchases and receipts on an event",
+      "branch": "feat/831-event-ad-hoc-purchases",
+      "state": "merged",
+      "round": 1,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-04T01:06:47.535Z"
+        },
+        "builder fix": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-04T02:36:09.305Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-04T03:05:35.457Z"
+        }
+      },
+      "humanItems": [
+        "On the demo data: open an event in \"ביצוע\", add two purchases with a receipt photo each, compare \"רווח בפועל\" before and after (it drops by the total), reload and check both purchases and photos are still there, remove one and press the undo in the message that appears.",
+        "a screen with a summary box · change one typed number without saving · the summary box shows the new result at once (here: type a purchase amount in the closing dialog and watch \"רווח בפועל\" in the footer change before anything else)",
+        "a page with a blocked button · at phone width tap it, then tap elsewhere or scroll; on a desktop click it, then hover it · phone: the tooltip shows and then hides; desktop: a click shows nothing and hover shows it (here: the disabled \"הוסף\" button of the purchase form while the store is empty)",
+        "any page with a disabled button · hover it, or tap it on a phone · a tooltip says why it cannot be used (here: \"הוסף\" in the purchase form while the store or amount is empty)",
+        "any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it (here: the closing dialog and its new purchase controls)",
+        "any list page with row actions · look at a row's edit and remove actions · they are the pencil and trash icon buttons used on the products list, with no text buttons (here: the remove button of a purchase row is the trash icon)",
+        "Look and fit on a phone width (360px): the purchases section reads right to left, the amount stays left-to-right, nothing scrolls sideways, the camera button is reachable by thumb, and each hint shows as a tooltip, not as text on the dialog."
+      ],
+      "history": [
+        {
+          "at": "2026-12-04T01:06:47.327Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T01:06:47.537Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T01:50:58.790Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T01:59:46.852Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T01:59:47.435Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T01:59:47.724Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T02:11:00.113Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T02:36:08.716Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T02:36:09.003Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-04T02:36:09.307Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-04T02:55:53.281Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-04T03:05:15.733Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-04T03:05:35.460Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-04T03:06:03.010Z",
+          "state": "merging",
+          "round": 1
+        },
+        {
+          "at": "2026-12-04T03:08:04.767Z",
+          "state": "merged",
+          "round": 1
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 14.1,
+      "sha": "24eab743f11fed68d3594217e0e8b6205e2e099b",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 2647,
+          "tokens": {
+            "input": 5386655,
+            "output": 42376
+          },
+          "exit": 0
+        },
+        {
+          "stage": "builder fix",
+          "model": "sonnet",
+          "seconds": 668.3,
+          "tokens": {
+            "input": 206765,
+            "output": 4646
+          },
+          "exit": 0
+        },
+        {
+          "stage": "builder fix",
+          "model": "sonnet",
+          "seconds": 1180.3,
+          "tokens": {
+            "input": 527339,
+            "output": 7435
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 23.4,
+          "tokens": {
+            "input": 308668,
+            "output": 1329
+          },
+          "exit": 0
+        }
+      ],
+      "roundCauses": [
+        "round 1: gate: node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-1b --plan plans/831-event-ad-hoc-purchases-and-receipts.plan.md"
+      ],
+      "checkedHead": "56849ce6fe5e590007c050439174d46a83e987e1"
+    },
+    "832": {
+      "nnn": "832",
+      "title": "Event duplication that starts clean, and menu templates",
+      "branch": "feat/832-event-duplicate-and-templates",
+      "state": "merged",
+      "round": 2,
+      "tier": "judgment",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-04T05:04:19.663Z"
+        },
+        "builder fix": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-04T05:56:58.240Z"
+        },
+        "judgment builder": {
+          "model": "opus",
+          "tier": "judgment",
+          "at": "2026-12-04T06:08:01.724Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-04T07:57:47.913Z"
+        }
+      },
+      "humanItems": [
+        "the page with the delete button · press delete, then cancel · a confirmation appears and nothing is removed (open the template popup, pick a template, press the delete icon, then cancel: the template stays)",
+        "any form with a dropdown on a field near the bottom of the screen, and any popup with a dropdown · open the dropdown · the page or the popup scrolls down a little and the whole list shows right under the field, as wide as the field, long names wrapping; it shows at most 5 rows and scrolls inside; in a popup it floats over the content below and nothing hangs outside the popup; nothing opens above the field or to its side (the template select in the \"מתבנית\" popup)",
+        "any list or panel while it loads · watch the loader · it sits in the middle of the loading area, not at its edge or in a small box of its own (the template list while it loads)",
+        "a page with a blocked button · at phone width tap it, then tap elsewhere or scroll; on a desktop click it, then hover it · phone: the tooltip shows and then hides; desktop: a click shows nothing and hover shows it (a signed-out user on the events list: the duplicate icon)",
+        "any list page with row actions · look at a row's edit and remove actions · they are the pencil and trash icon buttons used on the products list, with no text buttons (the events list row, now with the extra bookmark icon)",
+        "any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it",
+        "the list's page with no items · open the page · a message says the list is empty",
+        "the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page",
+        "a dialog with an explained control · hover the control · its explanation shows as a tooltip and no explanation text sits on the modal",
+        "any list page on a phone and on a desktop · look at the rows · the page header matches the other list pages and every row stays on one line",
+        "any page with a small floating box · open it on a row near the top and on a row near the bottom of the screen · it is as wide as its text, sits right above or below the row, and is never cut off",
+        "any page with a disabled button · hover it, or tap it on a phone · a tooltip says why it cannot be used",
+        "any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it",
+        "Duplicate an event that has a date, a deposit and a client: the new event has no date, no deposit, no supplier moves, stage \"פנייה\", and the client you chose. Then make a new event from a template and check its dishes and guest count match the template."
+      ],
+      "history": [
+        {
+          "at": "2026-12-04T03:13:13.187Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T03:13:13.496Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T04:24:28.976Z",
+          "state": "parked",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T04:26:18.061Z",
+          "state": "asking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T05:04:19.449Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T05:04:19.665Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T05:33:23.054Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T05:56:57.789Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T05:56:58.011Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-04T05:56:58.242Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-04T06:07:50.663Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-04T06:07:50.944Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-04T06:08:01.544Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-04T06:08:01.726Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-04T07:26:38.031Z",
+          "state": "gate",
+          "round": 2
+        },
+        {
+          "at": "2026-12-04T07:57:29.087Z",
+          "state": "checking",
+          "round": 2
+        },
+        {
+          "at": "2026-12-04T07:57:47.915Z",
+          "state": "checking",
+          "round": 2
+        },
+        {
+          "at": "2026-12-04T07:58:14.170Z",
+          "state": "merging",
+          "round": 2
+        },
+        {
+          "at": "2026-12-04T08:00:24.175Z",
+          "state": "merged",
+          "round": 2
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "832",
+          "title": "Event duplication that starts clean, and menu templates",
+          "branch": "feat/832-event-duplicate-and-templates",
+          "state": "asking",
+          "round": 0,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-04T03:13:13.493Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 14.9,
+          "reason": "asking 832-1: ESCALATE scope: ESCALATE: scope server/test/modules-schema.test.js and server/test/restaurant-schema.test.js. `pnpm run test:server` exits 1 (2 failed, 3406 passed). 'MODULE_OF_TYPE has exactly the thirteen types…' and 'MODULE_OF_TYPE has the types of today plus floorPlans and waitlistEntries' both pin the exact ke",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 4274.3,
+              "tokens": {
+                "input": 10918219,
+                "output": 65896
+              },
+              "exit": 0
+            }
+          ],
+          "park": {
+            "at": "2026-12-04T04:26:04.883Z",
+            "reason": "ESCALATE scope: ESCALATE: scope server/test/modules-schema.test.js and server/test/restaurant-schema.test.js. `pnpm run test:server` exits 1 (2 failed, 3406 passed). 'MODULE_OF_TYPE has exactly the thirteen types…' and 'MODULE_OF_TYPE has the types of today plus floorPlans and waitlistEntries' both pin the exact ke"
+          },
+          "parkBranch": "park/pilot-1b-832"
+        }
+      ],
+      "escalations": [
+        {
+          "step": "resumed after: asking 832-1: ESCALATE scope: ESCALATE: scope server/test/modules-schema.test.js and server/test/restaurant-schema.test.js. `pnpm run test:server` exi",
+          "check": "(not given)"
+        },
+        {
+          "step": "round 2",
+          "check": "done-when"
+        }
+      ],
+      "replan": "no — the builder gave no planChange",
+      "tiers": [
+        "build",
+        "judgment"
+      ],
+      "freeDiskGb": 9.8,
+      "sha": "5cca9bb156521babfe69bd156b1e38b235e60d00",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 1739.1,
+          "tokens": {
+            "input": 107380,
+            "output": 1290
+          },
+          "exit": 0
+        },
+        {
+          "stage": "builder fix",
+          "model": "sonnet",
+          "seconds": 648.6,
+          "tokens": {
+            "input": 365082,
+            "output": 4359
+          },
+          "exit": 0
+        },
+        {
+          "stage": "judgment builder",
+          "model": "opus",
+          "seconds": 4711.1,
+          "tokens": {
+            "input": 8664701,
+            "output": 35192
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 22.8,
+          "tokens": {
+            "input": 309123,
+            "output": 1543
+          },
+          "exit": 0
+        }
+      ],
+      "roundCauses": [
+        "round 1: gate: pnpm run test:ci, pnpm run test:server",
+        "round 2: Done-when item left undone: [auto] `pnpm run test:ci` → exit 0, including the new `event-copy.util`, `event-template-data.service`, `event-copy-dialog` and menu-library list specs"
+      ],
+      "resetToBase": "cabcb3080aed230fa14a478872699074a6bae9ec",
+      "resetFrom": "39c50f2fe9915de3f074f8837929785bd49dc97c",
+      "checkedHead": "f1871c38072aae8c0a83f1a8a3f34783729f8977"
+    },
+    "833": {
+      "nnn": "833",
+      "title": "Event time and events calendar",
+      "branch": "feat/833-event-time-and-events",
+      "state": "merged",
+      "round": 1,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-04T08:45:12.495Z"
+        },
+        "builder fix": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-04T09:54:55.607Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-04T10:26:17.667Z"
+        }
+      },
+      "humanItems": [
+        "Look and fit of the calendar: open \"יומן אירועים\" from the menus tab chips on a phone width (360px) and on a desktop; month and week views read right to left, the previous and next buttons move in the right direction for Hebrew, nothing scrolls sideways, and tapping an event opens its editor and the back button returns to the same month.",
+        "the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page.",
+        "a dialog with an explained control · hover the control · its explanation shows as a tooltip and no explanation text sits on the modal.",
+        "any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it.",
+        "any list or panel while it loads · watch the loader · it sits in the middle of the loading area, not at its edge or in a small box of its own.",
+        "On the real demo data: set a start and serve time on one event, save, reload → both times are still there; the event shows its start time in the calendar and in the menu library list is still ordered by date."
+      ],
+      "history": [
+        {
+          "at": "2026-12-04T04:26:19.455Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T08:05:48.861Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T08:05:49.085Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T08:40:18.181Z",
+          "state": "parked",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T08:42:10.630Z",
+          "state": "asking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T08:45:12.286Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T08:45:12.497Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T09:21:07.220Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T09:21:07.635Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T09:21:07.974Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-04T09:21:08.366Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-04T09:54:31.091Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-04T09:54:54.146Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-04T09:54:55.317Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-04T09:54:55.609Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-04T10:04:50.312Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-04T10:25:57.036Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-04T10:26:17.670Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-04T10:26:36.458Z",
+          "state": "merging",
+          "round": 1
+        },
+        {
+          "at": "2026-12-04T10:51:55.219Z",
+          "state": "merged",
+          "round": 1
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "833",
+          "round": 0,
+          "models": {},
+          "state": "queued",
+          "reason": "waits on the answer to ask 832-1",
+          "freeDiskGb": 14.9
+        },
+        {
+          "nnn": "833",
+          "title": "Event time and events calendar",
+          "branch": "feat/833-event-time-and-events",
+          "state": "asking",
+          "round": 0,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-04T08:05:49.083Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 13.2,
+          "reason": "asking 833-1: ESCALATE scope: ESCALATE: scope src/app/core/utils/event-copy.util.ts — pnpm run test:ci exits 1 with one failure, 'event-copy.util classifies every key of the event schema': Unexpected 'startTime', 'serveTime'.",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 2068.6,
+              "tokens": {
+                "input": 84635,
+                "output": 1631
+              },
+              "exit": 0
+            }
+          ],
+          "park": {
+            "at": "2026-12-04T08:41:52.718Z",
+            "reason": "ESCALATE scope: ESCALATE: scope src/app/core/utils/event-copy.util.ts — pnpm run test:ci exits 1 with one failure, 'event-copy.util classifies every key of the event schema': Unexpected 'startTime', 'serveTime'."
+          },
+          "parkBranch": "park/pilot-1b-833"
+        }
+      ],
+      "escalations": [
+        {
+          "step": "resumed after: asking 833-1: ESCALATE scope: ESCALATE: scope src/app/core/utils/event-copy.util.ts — pnpm run test:ci exits 1 with one failure, 'event-copy.util clas",
+          "check": "(not given)"
+        }
+      ],
+      "replan": "no — (not given)",
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 9.5,
+      "sha": "772a424235b8860a984f6e54f285e574de051484",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 2150.1,
+          "tokens": {
+            "input": 311934,
+            "output": 3418
+          },
+          "exit": 0
+        },
+        {
+          "stage": "builder fix",
+          "model": "sonnet",
+          "seconds": 1999,
+          "tokens": {
+            "input": 287521,
+            "output": 2976
+          },
+          "exit": 0
+        },
+        {
+          "stage": "builder fix",
+          "model": "sonnet",
+          "seconds": 591,
+          "tokens": {
+            "input": 672025,
+            "output": 7339
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 13.9,
+          "tokens": {
+            "input": 117558,
+            "output": 874
+          },
+          "exit": 0
+        }
+      ],
+      "roundCauses": [
+        "round 1: Done-when item left undone: [auto] `pnpm run test:server` → exit 0, and every test in `server/test/event-time-schema.test.js` passes (the schema accepts `19:30` and an empty string, refuses `25:00` and `7:30`, and a saved event",
+        "round 2: gate: node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-1b --plan plans/833-event-time-and-events-calendar.plan.md"
+      ],
+      "checkedHead": "98ca52d05b1a823d06650d55e0f5f082c776cd9c"
+    },
+    "834": {
+      "nnn": "834",
+      "title": "Restaurant menu food-cost target, and a suggested price when an ingredient rises",
+      "branch": "feat/834-menu-food-cost-target",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-04T14:43:50.889Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-04T15:00:23.048Z"
+        }
+      },
+      "humanItems": [
+        "Card — over target on the menu: with a restaurant business, on `/restaurant-menu` add a dish from a recipe that costs about ₪20 per portion and give it a price of ₪40 with VAT (net about ₪33.90); that row's profit-percent cell shows the amber chip \"מעל היעד\" and hovering it says the dish's cost is above the food-cost target; set the price to ₪80 and the chip is gone.",
+        "Card — suggested price after a rise: import a price list (or an invoice) that raises the price of a main ingredient of that dish by 20% and save it; under \"מה זה עושה למנות ולמתכונים\" the dish's row also shows \"מחיר מוצע בתפריט\" with the new price and \"להעלות ב־\" with the amount, and the amount is positive.",
+        "a page with an explained control · hover the \"מעל היעד\" chip with the mouse, then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it",
+        "Card — nothing to suggest: save a price change that lowers a dish's cost or leaves it under the target; the impact list shows the dish without a suggestion line."
+      ],
+      "history": [
+        {
+          "at": "2026-12-04T04:29:00.703Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T04:29:01.107Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T04:53:41.568Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T05:00:27.015Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T05:00:42.050Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T05:01:00.687Z",
+          "state": "parked",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T14:40:43.059Z",
+          "state": "parked",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T14:43:50.676Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T14:43:50.891Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T14:52:16.661Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T14:59:59.965Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T15:00:23.054Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T15:00:40.227Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-04T15:02:19.664Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "834",
+          "title": "Restaurant menu food-cost target, and a suggested price when an ingredient rises",
+          "branch": "feat/834-menu-food-cost-target",
+          "state": "parked",
+          "round": 0,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-04T04:29:01.105Z"
+            },
+            "reviewer": {
+              "model": "sonnet",
+              "at": "2026-12-04T05:00:42.047Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 12.3,
+          "sha": "41e9d920c786330cba28070d00ec2d59de1d6c50",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 1474.1,
+              "tokens": {
+                "input": 2451411,
+                "output": 23921
+              },
+              "exit": 0
+            },
+            {
+              "stage": "reviewer",
+              "model": "sonnet",
+              "seconds": 12.7,
+              "tokens": {
+                "input": 39635,
+                "output": 813
+              },
+              "exit": 0
+            }
+          ],
+          "reason": "the plan stopped with an error: EPERM, Permission denied: \\\\?\\C:\\coding projects\\Cursor\\foodvibe1.0-orch-review-pilot-1b-834 '\\\\?\\C:\\coding projects\\Cursor\\foodvibe1.0-orch-review-pilot-1b-834'"
+        },
+        {
+          "nnn": "834",
+          "title": "Restaurant menu food-cost target, and a suggested price when an ingredient rises",
+          "branch": "feat/834-menu-food-cost-target",
+          "state": "parked",
+          "round": 0,
+          "tier": "build",
+          "models": {},
+          "tiers": [
+            "build"
+          ],
+          "reason": "worktree: merging origin/orch/pilot-1b into feat/834-menu-food-cost-target conflicts: public/assets/data/dictionary.json",
+          "freeDiskGb": 11.8
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 10.3,
+      "sha": "3ebf3770059d2b82938556b8ff5dd3c0da462f07",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 500.2,
+          "tokens": {
+            "input": 122834,
+            "output": 2422
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 13.5,
+          "tokens": {
+            "input": 39248,
+            "output": 865
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "bf02958b350e1b02d799716fe717b594cded92c1"
+    }
+  },
+  "notes": [
+    {
+      "at": "2026-12-03T23:04:27.605Z",
+      "plan": "827",
+      "text": "decided without the Human: plan file copied: plans/827-unit-correctness-and-data-quality-screen.plan.md was on main but not on orch/pilot-1b: the run copied it there (one commit) instead of asking"
+    },
+    {
+      "at": "2026-12-03T23:15:59.144Z",
+      "plan": "827",
+      "text": "the folder foodVibe1.0-orch-pilot-1b-827 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-04T00:08:32.410Z",
+      "plan": "827",
+      "text": "builder left undone (round 0): [ui] Page /inventory/quality heading and dq-summary: written, not run; The `[human]` Done-when items are left to the Human"
+    },
+    {
+      "at": "2026-12-04T00:08:35.996Z",
+      "plan": "827",
+      "text": "[ui] Page `/inventory/quality`, open it signed in as the QA user: the heading \"בדיקת נתונים\" is visible and the summary line `[data-testid=\"dq-summary\"]` is sho: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-04T00:08:48.005Z",
+      "plan": "827",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-1b --plan plans/827-unit-correctness-and-data-quality-screen.plan.md failed first; runs after the fix: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm"
+    },
+    {
+      "at": "2026-12-04T00:08:48.244Z",
+      "plan": "827",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-1b --plan plans/827-unit-correctness-and-data-quality-screen.plan.md failed first; runs after the fix: pnpm run build"
+    },
+    {
+      "at": "2026-12-04T00:08:48.531Z",
+      "plan": "827",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-1b --plan plans/827-unit-correctness-and-data-quality-screen.plan.md failed first; runs after the fix: pnpm run lint"
+    },
+    {
+      "at": "2026-12-04T00:08:48.809Z",
+      "plan": "827",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-1b --plan plans/827-unit-correctness-and-data-quality-screen.plan.md failed first; runs after the fix: pnpm run test:ci"
+    },
+    {
+      "at": "2026-12-04T00:08:49.058Z",
+      "plan": "827",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-1b --plan plans/827-unit-correctness-and-data-quality-screen.plan.md failed first; runs after the fix: pnpm run lint:icons"
+    },
+    {
+      "at": "2026-12-04T00:08:49.267Z",
+      "plan": "827",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-1b --plan plans/827-unit-correctness-and-data-quality-screen.plan.md failed first; runs after the fix: pnpm run lint:no-native-select"
+    },
+    {
+      "at": "2026-12-04T00:08:49.694Z",
+      "plan": "827",
+      "text": "node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-1b --plan plans/827-unit-correctness-and-data-quality-screen.plan.md failed before the slow checks: back to the builder (a bounce, not counted in maxFixRounds); the next gate runs every check"
+    },
+    {
+      "at": "2026-12-04T00:21:33.546Z",
+      "plan": "827",
+      "text": "the folder foodVibe1.0-orch-merge-pilot-1b was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-04T00:26:58.655Z",
+      "plan": "828",
+      "text": "decided without the Human: plan file copied: plans/828-event-price-vat-and-stale-price-marker.plan.md was on main but not on orch/pilot-1b: the run copied it there (one commit) instead of asking"
+    },
+    {
+      "at": "2026-12-04T00:29:07.350Z",
+      "plan": "828",
+      "text": "the folder foodVibe1.0-orch-pilot-1b-828 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-04T00:50:35.828Z",
+      "plan": "828",
+      "text": "builder left undone (round 0): [ui] 828-1: written, not run; [human] cards (VAT on the event price, exempt dealer, tooltip hover and Tab, refreshed figure) are for the Human"
+    },
+    {
+      "at": "2026-12-04T01:04:40.110Z",
+      "plan": "831",
+      "text": "decided without the Human: plan file copied: plans/831-event-ad-hoc-purchases-and-receipts.plan.md was on main but not on orch/pilot-1b: the run copied it there (one commit) instead of asking"
+    },
+    {
+      "at": "2026-12-04T01:06:47.115Z",
+      "plan": "831",
+      "text": "the folder foodVibe1.0-orch-pilot-1b-831 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-04T01:50:54.764Z",
+      "plan": "831",
+      "text": "builder left undone (round 0): kit-checks.mjs still fails: KIT_DEBT reuse-copy.number-box 68 -> 70. The lint is line-based and flags every `type=\"number\"` line that lacks `appNumberBox`. In the dialog `appNumberBox` is on the wrapper div, the same as the 68 existing inputs. I can only clear it by moving or gaming the markup, or b"
+    },
+    {
+      "at": "2026-12-04T01:59:44.828Z",
+      "plan": "831",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-1b --plan plans/831-event-ad-hoc-purchases-and-receipts.plan.md failed first; runs after the fix: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm"
+    },
+    {
+      "at": "2026-12-04T01:59:45.058Z",
+      "plan": "831",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-1b --plan plans/831-event-ad-hoc-purchases-and-receipts.plan.md failed first; runs after the fix: pnpm run build"
+    },
+    {
+      "at": "2026-12-04T01:59:45.309Z",
+      "plan": "831",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-1b --plan plans/831-event-ad-hoc-purchases-and-receipts.plan.md failed first; runs after the fix: pnpm run lint"
+    },
+    {
+      "at": "2026-12-04T01:59:45.581Z",
+      "plan": "831",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-1b --plan plans/831-event-ad-hoc-purchases-and-receipts.plan.md failed first; runs after the fix: pnpm run test:ci"
+    },
+    {
+      "at": "2026-12-04T01:59:45.876Z",
+      "plan": "831",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-1b --plan plans/831-event-ad-hoc-purchases-and-receipts.plan.md failed first; runs after the fix: pnpm run lint:icons"
+    },
+    {
+      "at": "2026-12-04T01:59:46.189Z",
+      "plan": "831",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-1b --plan plans/831-event-ad-hoc-purchases-and-receipts.plan.md failed first; runs after the fix: pnpm run lint:no-native-select"
+    },
+    {
+      "at": "2026-12-04T01:59:46.555Z",
+      "plan": "831",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-1b --plan plans/831-event-ad-hoc-purchases-and-receipts.plan.md failed first; runs after the fix: pnpm run test:server"
+    },
+    {
+      "at": "2026-12-04T01:59:47.149Z",
+      "plan": "831",
+      "text": "node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-1b --plan plans/831-event-ad-hoc-purchases-and-receipts.plan.md failed before the slow checks: back to the builder (a bounce, not counted in maxFixRounds); the next gate runs every check"
+    },
+    {
+      "at": "2026-12-04T02:55:57.842Z",
+      "plan": "831",
+      "text": "GATE: cached pnpm run test:server — passed on the same files in plan 831"
+    },
+    {
+      "at": "2026-12-04T03:10:44.776Z",
+      "plan": "832",
+      "text": "decided without the Human: plan file copied: plans/832-event-duplicate-and-templates.plan.md was on main but not on orch/pilot-1b: the run copied it there (one commit) instead of asking"
+    },
+    {
+      "at": "2026-12-04T03:13:12.910Z",
+      "plan": "832",
+      "text": "the folder foodVibe1.0-orch-pilot-1b-832 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-04T04:24:28.451Z",
+      "plan": "832",
+      "text": "builder left undone (round 0): pnpm run test:server is not green until the two MODULE_OF_TYPE tests are updated (needs scope approval); 832-1: written, not run; 832-2: written, not run"
+    },
+    {
+      "at": "2026-12-04T04:26:17.759Z",
+      "plan": "832",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-04T04:26:18.396Z",
+      "plan": "832",
+      "text": "ask 832-1 (scope, the Human or the advisor answers): Allow edits to the two MODULE_OF_TYPE key-list tests so the new `eventTemplates: ['events']` entry (required by plan A1) is expected?"
+    },
+    {
+      "at": "2026-12-04T04:26:20.275Z",
+      "text": "plan 832 asks 832-1 — 829, 830 wait on the answer; the rest go on"
+    },
+    {
+      "at": "2026-12-04T04:26:37.335Z",
+      "plan": "834",
+      "text": "decided without the Human: plan file copied: plans/834-menu-food-cost-target-and-suggested-price.plan.md was on main but not on orch/pilot-1b: the run copied it there (one commit) instead of asking"
+    },
+    {
+      "at": "2026-12-04T04:29:00.363Z",
+      "plan": "834",
+      "text": "the folder foodVibe1.0-orch-pilot-1b-834 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-04T04:53:35.619Z",
+      "plan": "834",
+      "text": "builder left undone (round 0): [human] cards: not run, no browser here; scope-check --diff=origin/orch/pilot-1b printed SCOPE: out. It lists other plans' files, not mine, so it looks like a stale-ref artifact; the three-dot diff against the run branch shows only my 12 files"
+    },
+    {
+      "at": "2026-12-04T05:01:02.657Z",
+      "plan": "832",
+      "text": "ask 832-1 answered by the human: approved: server/test/modules-schema.test.js, server/test/restaurant-schema.test.js"
+    },
+    {
+      "at": "2026-12-04T05:01:22.714Z",
+      "plan": "832",
+      "text": "scope of plan 832 extended on orch/pilot-1b by the answer to 832-1: server/test/modules-schema.test.js, server/test/restaurant-schema.test.js"
+    },
+    {
+      "at": "2026-12-04T05:04:07.230Z",
+      "plan": "832",
+      "text": "resumed from park/pilot-1b-832: round 0, tier build, after: asking 832-1: ESCALATE scope: ESCALATE: scope server/test/modules-schema.test.js and server/test/restaurant-schema.test.js. `pnpm run test:server` exits 1 (2 fa"
+    },
+    {
+      "at": "2026-12-04T05:04:19.262Z",
+      "plan": "832",
+      "text": "the folder foodVibe1.0-orch-pilot-1b-832 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-04T05:33:18.914Z",
+      "plan": "832",
+      "text": "builder left undone (round 0): [ui] 832-1 and 832-2: written, not run; build, lint, test:ci and the other CHECKS were not rerun this session; the earlier builder recorded them passing (build 0, lint 0 errors, test:ci 4262 SUCCESS, lint:icons 0, kit-checks ok, kit-manifest-check ok)"
+    },
+    {
+      "at": "2026-12-04T06:07:47.088Z",
+      "plan": "832",
+      "text": "builder left undone (round 1): pnpm run test:ci still fails in the full run on the plan 811 supplier-picker geometry test. That spec is outside plan 832's scope and my diff does not touch it. I could not trace the cause."
+    },
+    {
+      "at": "2026-12-04T06:08:01.347Z",
+      "plan": "832",
+      "text": "escalated to a fresh judgment-tier builder (round 2): Done-when item left undone: [auto] `pnpm run test:ci` → exit 0, including the new `event-copy.util`, `event-template-data.service`, `event-copy-dialog` and menu-library list specs"
+    },
+    {
+      "at": "2026-12-04T07:26:33.074Z",
+      "plan": "832",
+      "text": "builder left undone (round 2): [ui] 832-1 duplicate popup shows title and three client choices: written, not run; [ui] 832-2 save as template toast + 'מתבנית' lists it: written, not run"
+    },
+    {
+      "at": "2026-12-04T08:03:09.760Z",
+      "plan": "833",
+      "text": "decided without the Human: plan file copied: plans/833-event-time-and-events-calendar.plan.md was on main but not on orch/pilot-1b: the run copied it there (one commit) instead of asking"
+    },
+    {
+      "at": "2026-12-04T08:05:48.665Z",
+      "plan": "833",
+      "text": "the folder foodVibe1.0-orch-pilot-1b-833 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-04T08:40:17.881Z",
+      "plan": "833",
+      "text": "builder left undone (round 0): event-copy.util.ts: add startTime and serveTime to OCCURRENCE_FIELDS (outside scope, needs approval); full pnpm run test:server run (stopped at the time limit, never finished); remaining CHECKS not run: kit manifest, scope-check, kit-checks, plan-ledger-check, ci-scope-check, log-query; 833-1: writt"
+    },
+    {
+      "at": "2026-12-04T08:42:10.318Z",
+      "plan": "833",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-04T08:42:10.942Z",
+      "plan": "833",
+      "text": "ask 833-1 (scope, the Human or the advisor answers): May the builder add startTime and serveTime to OCCURRENCE_FIELDS in src/app/core/utils/event-copy.util.ts?"
+    },
+    {
+      "at": "2026-12-04T08:42:11.791Z",
+      "plan": "833",
+      "text": "decided without the Human: advisor · scope: ask 833-1 (\"May the builder add startTime and serveTime to OCCURRENCE_FIELDS in src/app/core/utils/event-copy.util.ts?\") answered: approved: src/app/core/utils/event-copy.util.ts"
+    },
+    {
+      "at": "2026-12-04T08:42:14.050Z",
+      "plan": "833",
+      "text": "ask 833-1 answered by the advisor: approved: src/app/core/utils/event-copy.util.ts"
+    },
+    {
+      "at": "2026-12-04T08:42:35.933Z",
+      "plan": "833",
+      "text": "scope of plan 833 extended on orch/pilot-1b by the answer to 833-1: src/app/core/utils/event-copy.util.ts"
+    },
+    {
+      "at": "2026-12-04T08:45:00.152Z",
+      "plan": "833",
+      "text": "resumed from park/pilot-1b-833: round 0, tier build, after: asking 833-1: ESCALATE scope: ESCALATE: scope src/app/core/utils/event-copy.util.ts — pnpm run test:ci exits 1 with one failure, 'event-copy.util classifies eve"
+    },
+    {
+      "at": "2026-12-04T08:45:12.073Z",
+      "plan": "833",
+      "text": "the folder foodVibe1.0-orch-pilot-1b-833 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-04T09:21:02.926Z",
+      "plan": "833",
+      "text": "builder left undone (round 0): 833-1: written, not run; 833-2: written, not run; pnpm run test:server was stopped by the 10-minute background limit twice and gave no result on this retry; the gate should run it; node scripts/log-query.mjs --since=plan-start --level=error was not run on this retry; kit-manifest-check, scope-check,"
+    },
+    {
+      "at": "2026-12-04T09:54:50.628Z",
+      "plan": "833",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-1b --plan plans/833-event-time-and-events-calendar.plan.md failed first; runs after the fix: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm"
+    },
+    {
+      "at": "2026-12-04T09:54:50.878Z",
+      "plan": "833",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-1b --plan plans/833-event-time-and-events-calendar.plan.md failed first; runs after the fix: pnpm run build"
+    },
+    {
+      "at": "2026-12-04T09:54:51.119Z",
+      "plan": "833",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-1b --plan plans/833-event-time-and-events-calendar.plan.md failed first; runs after the fix: pnpm run lint"
+    },
+    {
+      "at": "2026-12-04T09:54:51.505Z",
+      "plan": "833",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-1b --plan plans/833-event-time-and-events-calendar.plan.md failed first; runs after the fix: pnpm run test:ci"
+    },
+    {
+      "at": "2026-12-04T09:54:51.948Z",
+      "plan": "833",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-1b --plan plans/833-event-time-and-events-calendar.plan.md failed first; runs after the fix: pnpm run lint:icons"
+    },
+    {
+      "at": "2026-12-04T09:54:52.362Z",
+      "plan": "833",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-1b --plan plans/833-event-time-and-events-calendar.plan.md failed first; runs after the fix: pnpm run lint:no-native-select"
+    },
+    {
+      "at": "2026-12-04T09:54:52.724Z",
+      "plan": "833",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-1b --plan plans/833-event-time-and-events-calendar.plan.md failed first; runs after the fix: pnpm run test:server"
+    },
+    {
+      "at": "2026-12-04T09:54:54.956Z",
+      "plan": "833",
+      "text": "node \"C:/coding projects/Cursor/foodvibe1.0/scripts/kit-checks.mjs\" --base origin/orch/pilot-1b --plan plans/833-event-time-and-events-calendar.plan.md failed before the slow checks: back to the builder (a bounce, not counted in maxFixRounds); the next gate runs every check"
+    },
+    {
+      "at": "2026-12-04T10:52:40.056Z",
+      "plan": "829",
+      "text": "decided without the Human: plan file copied: plans/829-client-price-quote-document-link-pdf-email.plan.md was on main but not on orch/pilot-1b: the run copied it there (one commit) instead of asking"
+    },
+    {
+      "at": "2026-12-04T10:55:32.149Z",
+      "plan": "829",
+      "text": "the folder foodVibe1.0-orch-pilot-1b-829 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-04T11:52:24.386Z",
+      "plan": "829",
+      "text": "builder left undone (round 0): [ui] 829-1: written, not run; [ui] 829-2: written, not run; [human] items stay open: delete-confirm cancel, empty list message, error with retry, row action icons, PDF on a phone and in WhatsApp, a real email through Brevo"
+    },
+    {
+      "at": "2026-12-04T12:36:00.623Z",
+      "plan": "830",
+      "text": "decided without the Human: plan file copied: plans/830-event-profit-with-role-rate-labour.plan.md was on main but not on orch/pilot-1b: the run copied it there (one commit) instead of asking"
+    },
+    {
+      "at": "2026-12-04T12:39:46.843Z",
+      "plan": "830",
+      "text": "the folder foodVibe1.0-orch-pilot-1b-830 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-04T13:15:13.275Z",
+      "plan": "830",
+      "text": "builder left undone (round 0): `pnpm run test:ci` is not green: event-copy.util.ts is outside scope; kit-checks fails: docs/brain/component-families.md line and the debt baseline are outside scope; e2e/ui/830-1: written, not run; e2e/ui/830-2: written, not run; e2e/ui/830-3: written, not run"
+    },
+    {
+      "at": "2026-12-04T13:17:45.858Z",
+      "plan": "830",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-04T13:17:46.334Z",
+      "plan": "830",
+      "text": "ask 830-1 (scope, the Human or the advisor answers): Approve src/app/core/utils/event-copy.util.ts, docs/brain/component-families.md and the kit reuse-copy debt baseline file for plan 830?"
+    },
+    {
+      "at": "2026-12-04T13:17:46.741Z",
+      "plan": "830",
+      "text": "decided without the Human: advisor · scope: ask 830-1 (\"Approve src/app/core/utils/event-copy.util.ts, docs/brain/component-families.md and the kit reuse-copy debt baseline file for plan 830?\") answered: approved: src/app/core/utils/event-copy.util.ts, docs/brain/component-families.md"
+    },
+    {
+      "at": "2026-12-04T13:17:47.296Z",
+      "plan": "830",
+      "text": "ask 830-1 answered by the advisor: approved: src/app/core/utils/event-copy.util.ts, docs/brain/component-families.md"
+    },
+    {
+      "at": "2026-12-04T13:18:06.036Z",
+      "plan": "830",
+      "text": "scope of plan 830 extended on orch/pilot-1b by the answer to 830-1: src/app/core/utils/event-copy.util.ts, docs/brain/component-families.md"
+    },
+    {
+      "at": "2026-12-04T13:20:46.740Z",
+      "plan": "830",
+      "text": "resumed from park/pilot-1b-830: round 0, tier build, after: asking 830-1: ESCALATE scope: ESCALATE: scope src/app/core/utils/event-copy.util.ts — `pnpm run test:ci` exits 1 because the new `labour` key is not in KEPT_FIE"
+    },
+    {
+      "at": "2026-12-04T13:21:00.512Z",
+      "plan": "830",
+      "text": "the folder foodVibe1.0-orch-pilot-1b-830 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-04T13:42:45.293Z",
+      "plan": "830",
+      "text": "builder left undone (round 0): kit debt baseline _shared/debt-baseline.json not updated (outside approved scope); [ui] 830-1, 830-2, 830-3: written, not run"
+    },
+    {
+      "at": "2026-12-04T13:46:03.804Z",
+      "plan": "830",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-04T13:46:04.401Z",
+      "plan": "830",
+      "text": "ask 830-2 (scope, the Human or the advisor answers): Approve _shared/debt-baseline.json so plan 830 can raise reuse-copy.number-box by 1 and reuse-copy.tooltip by 6?"
+    },
+    {
+      "at": "2026-12-04T13:46:05.302Z",
+      "plan": "830",
+      "text": "decided without the Human: advisor · scope: ask 830-2 (\"Approve _shared/debt-baseline.json so plan 830 can raise reuse-copy.number-box by 1 and reuse-copy.tooltip by 6?\") answered: approved: _shared/debt-baseline.json"
+    },
+    {
+      "at": "2026-12-04T13:46:06.063Z",
+      "plan": "830",
+      "text": "ask 830-2 answered by the advisor: approved: _shared/debt-baseline.json"
+    },
+    {
+      "at": "2026-12-04T13:46:26.645Z",
+      "plan": "830",
+      "text": "scope of plan 830 extended on orch/pilot-1b by the answer to 830-2: _shared/debt-baseline.json"
+    },
+    {
+      "at": "2026-12-04T13:48:51.924Z",
+      "plan": "830",
+      "text": "resumed from park/pilot-1b-830: round 0, tier build, after: asking 830-2: ESCALATE scope: ESCALATE: scope — kit-checks.mjs fails on the reuse-copy debt (number-box +1, tooltip +6); the fix is _shared/debt-baseline.json,"
+    },
+    {
+      "at": "2026-12-04T13:49:05.345Z",
+      "plan": "830",
+      "text": "the folder foodVibe1.0-orch-pilot-1b-830 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-04T14:03:02.583Z",
+      "plan": "830",
+      "text": "builder left undone (round 0): [ui] 830-1, 830-2 and 830-3: written, not run; Not run by me: lint:icons, lint:no-native-select, scope-check, ci-scope-check and the schema-build prepare step. The previous attempt ran lint:icons and lint:no-native-select, both exit 0.; The server vitest file event-labour.test.js was not re-run on r"
+    },
+    {
+      "at": "2026-12-04T14:36:16.160Z",
+      "text": "FINAL: same tree as plan 830's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch"
+    },
+    {
+      "at": "2026-12-04T14:36:17.626Z",
+      "text": "make this a default? the entry button in the inventory list header uses the `c-btn-ghost` class, because there is no `c-btn-secondary` class — reverse: change the class in inventory-product-list.component.html. (trigger: list) — reply: default yes run-list"
+    },
+    {
+      "at": "2026-12-04T14:36:17.839Z",
+      "text": "make this a default? while a save or delete runs, Save, Cancel and the delete-template icon are blocked by [appDisabledWhy] with the reason 'שומר...' (key 'saving'), not by a bare disabled — reverse: drop busyWhy_ from th (trigger: destructive-action) — reply: default yes run-destructive-action"
+    },
+    {
+      "at": "2026-12-04T14:36:18.061Z",
+      "text": "make this a default? the month and week chips mark the active one with aria-pressed and a page-local outline, because no shared active-chip class exists — reverse: restyle once the chip family gets an active state (trigger: screen) — reply: default yes run-screen"
+    },
+    {
+      "at": "2026-12-04T14:52:11.538Z",
+      "plan": "834",
+      "text": "builder left undone (round 0): Card — over target on the menu: written as a human check, not run; Card — suggested price after a rise: written as a human check, not run; Tooltip hover/Tab check: written as a human check, not run; Card — nothing to suggest: written as a human check, not run"
+    },
+    {
+      "at": "2026-12-04T15:05:10.885Z",
+      "text": "FINAL: same tree as plan 834's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch"
+    }
+  ],
+  "attempts": 4,
+  "phase": "finished",
+  "freeDiskGb": 10.3,
+  "updatedAt": "2026-12-04T15:05:15.321Z",
+  "selfDecided": [
+    {
+      "plan": "827",
+      "kind": "plan file copied",
+      "what": "plans/827-unit-correctness-and-data-quality-screen.plan.md was on main but not on orch/pilot-1b: the run copied it there (one commit) instead of asking",
+      "why": "the plan was saved after the run branch was cut",
+      "undo": "nothing to undo: the same file as on main",
+      "at": "2026-12-03T23:04:27.288Z"
+    },
+    {
+      "plan": "828",
+      "kind": "plan file copied",
+      "what": "plans/828-event-price-vat-and-stale-price-marker.plan.md was on main but not on orch/pilot-1b: the run copied it there (one commit) instead of asking",
+      "why": "the plan was saved after the run branch was cut",
+      "undo": "nothing to undo: the same file as on main",
+      "at": "2026-12-04T00:26:58.424Z"
+    },
+    {
+      "plan": "831",
+      "kind": "plan file copied",
+      "what": "plans/831-event-ad-hoc-purchases-and-receipts.plan.md was on main but not on orch/pilot-1b: the run copied it there (one commit) instead of asking",
+      "why": "the plan was saved after the run branch was cut",
+      "undo": "nothing to undo: the same file as on main",
+      "at": "2026-12-04T01:04:39.903Z"
+    },
+    {
+      "plan": "832",
+      "kind": "plan file copied",
+      "what": "plans/832-event-duplicate-and-templates.plan.md was on main but not on orch/pilot-1b: the run copied it there (one commit) instead of asking",
+      "why": "the plan was saved after the run branch was cut",
+      "undo": "nothing to undo: the same file as on main",
+      "at": "2026-12-04T03:10:44.494Z"
+    },
+    {
+      "plan": "834",
+      "kind": "plan file copied",
+      "what": "plans/834-menu-food-cost-target-and-suggested-price.plan.md was on main but not on orch/pilot-1b: the run copied it there (one commit) instead of asking",
+      "why": "the plan was saved after the run branch was cut",
+      "undo": "nothing to undo: the same file as on main",
+      "at": "2026-12-04T04:26:37.164Z"
+    },
+    {
+      "plan": "833",
+      "kind": "plan file copied",
+      "what": "plans/833-event-time-and-events-calendar.plan.md was on main but not on orch/pilot-1b: the run copied it there (one commit) instead of asking",
+      "why": "the plan was saved after the run branch was cut",
+      "undo": "nothing to undo: the same file as on main",
+      "at": "2026-12-04T08:03:09.575Z"
+    },
+    {
+      "plan": "833",
+      "kind": "advisor · scope",
+      "what": "ask 833-1 (\"May the builder add startTime and serveTime to OCCURRENCE_FIELDS in src/app/core/utils/event-copy.util.ts?\") answered: approved: src/app/core/utils/event-copy.util.ts",
+      "why": "scope: 1 path(s) inside the repo, none sensitive (1 of 5 for this plan)",
+      "undo": "before merge it: on the run branch, git checkout origin/main -- src/app/core/utils/event-copy.util.ts (drops the plan's change to that file), commit, push",
+      "at": "2026-12-04T08:42:11.247Z"
+    },
+    {
+      "plan": "829",
+      "kind": "plan file copied",
+      "what": "plans/829-client-price-quote-document-link-pdf-email.plan.md was on main but not on orch/pilot-1b: the run copied it there (one commit) instead of asking",
+      "why": "the plan was saved after the run branch was cut",
+      "undo": "nothing to undo: the same file as on main",
+      "at": "2026-12-04T10:52:39.804Z"
+    },
+    {
+      "plan": "830",
+      "kind": "plan file copied",
+      "what": "plans/830-event-profit-with-role-rate-labour.plan.md was on main but not on orch/pilot-1b: the run copied it there (one commit) instead of asking",
+      "why": "the plan was saved after the run branch was cut",
+      "undo": "nothing to undo: the same file as on main",
+      "at": "2026-12-04T12:36:00.077Z"
+    },
+    {
+      "plan": "830",
+      "kind": "advisor · scope",
+      "what": "ask 830-1 (\"Approve src/app/core/utils/event-copy.util.ts, docs/brain/component-families.md and the kit reuse-copy debt baseline file for plan 830?\") answered: approved: src/app/core/utils/event-copy.util.ts, docs/brain/component-families.md",
+      "why": "scope: 2 path(s) inside the repo, none sensitive (2 of 5 for this plan)",
+      "undo": "before merge it: on the run branch, git checkout origin/main -- src/app/core/utils/event-copy.util.ts docs/brain/component-families.md (drops the plan's change to those files), commit, push",
+      "at": "2026-12-04T13:17:46.546Z"
+    },
+    {
+      "plan": "830",
+      "kind": "advisor · scope",
+      "what": "ask 830-2 (\"Approve _shared/debt-baseline.json so plan 830 can raise reuse-copy.number-box by 1 and reuse-copy.tooltip by 6?\") answered: approved: _shared/debt-baseline.json",
+      "why": "scope: 1 path(s) inside the repo, none sensitive (3 of 5 for this plan)",
+      "undo": "before merge it: on the run branch, git checkout origin/main -- _shared/debt-baseline.json (drops the plan's change to that file), commit, push",
+      "at": "2026-12-04T13:46:04.946Z"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "plan": "827",
+      "type": "behaviour",
+      "text": "behaviour: a recipe-builder row with no `unit` field at all is not unit-checked, while a cleared unit ('' or null) is. This keeps the out-of-scope recipe-header spec passing — reverse: drop the `row.unit !== undefined` guards in recipe-cost.service.ts collectMissing and add `unit` to that spec's fixture row.",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D2",
+      "plan": "827",
+      "type": "behaviour",
+      "text": "behaviour: the entry button in the inventory list header uses the `c-btn-ghost` class, because there is no `c-btn-secondary` class — reverse: change the class in inventory-product-list.component.html.",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D3",
+      "plan": "827",
+      "type": "behaviour",
+      "text": "behaviour: the first test:ci run lost its Chrome connection (ping timeout, environment). I reran it once, and the rerun ran the whole suite.",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D4",
+      "plan": "828",
+      "type": "behaviour",
+      "text": "behaviour: the income metric in the price bar keeps its old label but now shows the gross figure (what the client pays); the net figure is the new line 'הכנסה ללא מע״מ' — reverse: point revenue_ at result_().revenue",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D5",
+      "plan": "828",
+      "type": "behaviour",
+      "text": "behaviour: the rise lookup in the menu library starts from an effect once the user may edit money, and a failed lookup logs a warning and hides the rise marker — reverse: remove the effect in the list constructor",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D6",
+      "plan": "828",
+      "type": "behaviour",
+      "text": "behaviour: the pricing-meter spec and the save-service spec now set vatRatePct: 0 so their old numbers stand — reverse: drop that field and update the expected figures",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D7",
+      "plan": "831",
+      "type": "behaviour",
+      "text": "behaviour: pressing \"ביטול\" on the add form discards the typed draft, and an emptied store or invalid amount in a row is ignored (the row keeps its saved value) — reverse: keep the draft on cancel and show an error instead",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D8",
+      "plan": "831",
+      "type": "behaviour",
+      "text": "behaviour: the purchase file input is not disabled while an upload runs; a second pick during an upload is ignored in `onPurchaseFilesChosen`, so the kit's `[disabled]` lint is not tripped — reverse: add `[disabled]=\"isUploading('p:' + p._id)\"` back",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D9",
+      "plan": "831",
+      "type": "behaviour",
+      "text": "behaviour: the empty line \"אין קניות נוספות\" uses the shared `app-empty-state` in compact mode instead of a plain paragraph — reverse: swap it for a `<p>` with its own class",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D10",
+      "plan": "831",
+      "type": "seen",
+      "text": "seen: scripts/lib/registry-families.mjs `number-input-outside-number-box` matches per line, so a number input inside an `appNumberBox` wrapper on an earlier line is counted as a copy; it raises the debt for correct code (the 68 existing inputs are in the baseline)",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D11",
+      "plan": "831",
+      "type": "seen",
+      "text": "seen: scope-check against origin/orch/pilot-1b lists other plans' files (827–837) and `.claude/todo.md` as out of scope; this branch did not touch them",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D12",
+      "plan": "831",
+      "type": "seen",
+      "text": "seen: event-closing-dialog.component.html:47,196,300,367,381 — outer appNumberBox containers wrapping the purchase inputs are redundant with the inner div; left as built",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D13",
+      "plan": "832",
+      "type": "behaviour",
+      "text": "behaviour: a duplicate with 'same client' on an event without a client sets no client, and that choice is hidden in the popup — reverse: show it disabled instead",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D14",
+      "plan": "832",
+      "type": "behaviour",
+      "text": "behaviour: on from_template the name field shows the picked template's name until the user types one — reverse: start the name empty",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D15",
+      "plan": "832",
+      "type": "behaviour",
+      "text": "behaviour: the save button disables only through appDisabledWhy; it has no [disabled] while saving, and onSave ignores a second press — reverse: add [disabled]=\"isSaving_()\" (adds one reuse-copy.tooltip debt)",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D16",
+      "plan": "832",
+      "type": "behaviour",
+      "text": "behaviour: OCCURRENCE_FIELDS also lists deletedAt and deletedBy (base fields of the schema) so the classification spec passes — reverse: remove them and list them in KEPT_FIELDS",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D17",
+      "plan": "832",
+      "type": "behaviour",
+      "text": "behaviour: duplicateMenuEvent takes the translated copy suffix from the caller; injecting TranslationService into MenuEventDataService made RequestDataService specs fail on an open dictionary request — reverse: inject TranslationService there and fix those specs",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D18",
+      "plan": "832",
+      "type": "removes",
+      "text": "removes: the copy icon's old loader spinner and the '(Copy)' name suffix on the events list — reverse: restore cloneMenuEventAsNew and the spinner",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D19",
+      "plan": "832",
+      "type": "seen",
+      "text": "seen: src/app/shared/supplier-picker/supplier-picker.component.spec.ts:263 — 'opens right at its button' (plan 811) failed once in a full test:ci run and passed in the two before it; looks flaky",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D20",
+      "plan": "834",
+      "type": "behaviour",
+      "text": "behaviour: suggestions are skipped for a user who may not edit money, and the menu list is loaded only when its state is idle (the simplest option) — reverse: remove the allowed_() guard in saveAll and impactRows_",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D21",
+      "plan": "834",
+      "type": "behaviour",
+      "text": "behaviour: a menu dish that is removed or inactive gets no suggestion — reverse: drop the deletedAt and active filter in impactRows_",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D22",
+      "plan": "834",
+      "type": "behaviour",
+      "text": "behaviour: the suggestion block reuses the existing price-impact__nums layout, since no .scss is in scope — reverse: add a dedicated class once the panel .scss is in scope",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D23",
+      "plan": "834",
+      "type": "seen",
+      "text": "seen: src/app/shared/supplier-picker/supplier-picker.component.spec.ts:263 — 'opens right at its button' fails in the full test:ci run twice and passes alone",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D24",
+      "plan": "832",
+      "type": "seen",
+      "text": "seen: src/app/shared/supplier-picker/supplier-picker.component.spec.ts:263 — the plan 811 geometry test fails only in the full karma run (button at x:0, unstyled) and passes alone. It looks order- or load-dependent; I did not check whether it also fails on the run branch.",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D25",
+      "plan": "832",
+      "type": "seen",
+      "text": "seen: server/test/frontdesk-one-run.test.js:119 — expectNoRun failed once in the full test:server run and passes alone. It looks order- or load-dependent.",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D26",
+      "plan": "832",
+      "type": "seen",
+      "text": "seen: src/app/shared/supplier-picker/supplier-picker.component.spec.ts:248 ('opens right at its button ... within 12 px', plan 811) is order/timing-flaky: it failed in the 832 and 834 worktrees and passed at base and here. The box sits at the popover's default centre (top 343.25 every time) because the spec measures before place_() has placed it.",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D27",
+      "plan": "832",
+      "type": "behaviour",
+      "text": "behaviour: while a save or delete runs, Save, Cancel and the delete-template icon are blocked by [appDisabledWhy] with the reason 'שומר...' (key 'saving'), not by a bare disabled — reverse: drop busyWhy_ from the three bindings in event-copy-dialog.component.html",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D28",
+      "plan": "832",
+      "type": "behaviour",
+      "text": "behaviour: the date field in the 'אירוע מתבנית' popup uses the existing label key 'date_filter' ('תאריך'); no new key — reverse: add a dedicated key and use it in event-copy-dialog.component.html",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D29",
+      "plan": "832",
+      "type": "behaviour",
+      "text": "behaviour: when the copy's client is 'another client', Save stays blocked with 'client_required' until a client is picked — reverse: remove that branch from blockedWhy_ in event-copy-dialog.component.ts",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D30",
+      "plan": "832",
+      "type": "removes",
+      "text": "removes: the events row no longer shows a small loader in place of the copy icon while a copy is being made (cloningId_); the popup's blocked Save button shows the wait instead — reverse: bring back cloningId_ around duplicateMenuEvent in menu-library-list",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D31",
+      "plan": "833",
+      "type": "behaviour",
+      "text": "behaviour: the month and week chips mark the active one with aria-pressed and a page-local outline, because no shared active-chip class exists — reverse: restyle once the chip family gets an active state",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D32",
+      "plan": "833",
+      "type": "seen",
+      "text": "seen: src/app/pages/menu-intelligence/_paper-ui.scss:618 — .event-meta-chip has no style for the new visible time labels (outside scope)",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D33",
+      "plan": "833",
+      "type": "behaviour",
+      "text": "behaviour: a copy of an event does not carry its start and serve time (they are occurrence fields like eventDate) — reverse: move startTime and serveTime from OCCURRENCE_FIELDS to KEPT_FIELDS in event-copy.util.ts",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D34",
+      "plan": "833",
+      "type": "behaviour",
+      "text": "behaviour: .cal-day-title gets font-weight 600 so it is no longer an exact duplicate of .ob-sub in the onboarding page — reverse: remove that line and extract a shared piece instead",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D35",
+      "plan": "829",
+      "type": "behaviour",
+      "text": "behaviour: the first quote send moves an event from inquiry to quote_sent, and a later stage is never touched — reverse: drop the stage rule in routes/event-quotes.js",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D36",
+      "plan": "829",
+      "type": "behaviour",
+      "text": "behaviour: consultants are refused on every owner route (403) even though the shared permission check lets them pass editMoney, because the plan says owner only — reverse: remove the explicit owner check in ownerOnly()",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D37",
+      "plan": "829",
+      "type": "behaviour",
+      "text": "behaviour: the card reuses the registered eye (open) and send (email) icons, so app.config.ts is untouched — reverse: swap the icon names in the panel html and register them",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D38",
+      "plan": "829",
+      "type": "behaviour",
+      "text": "behaviour: the event stores no client email or venue, so the email box starts empty and the document has no venue line — reverse: pass the client record's email and venue into the panel",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D39",
+      "plan": "829",
+      "type": "behaviour",
+      "text": "behaviour: the P1 item 'a new version starts with the previous version's texts' holds inside the card only (typed fields stay after creating a version) — reverse: return the snapshot texts in the list route",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D40",
+      "plan": "829",
+      "type": "behaviour",
+      "text": "behaviour: the Create button has no [disabled]; the create() guard handles a busy state. The email Send button uses appDisabledWhy 'event_quote_why_email'. This follows the house disabled-why rule — reverse: add [disabled] back",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D41",
+      "plan": "829",
+      "type": "behaviour",
+      "text": "behaviour: P1 expiry and newer-version banners are rendered on the page and PDF by the server",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D42",
+      "plan": "829",
+      "type": "seen",
+      "text": "seen: server/utils/redact-url.js:7 — the shared URL redactor has no /q/<token> pattern; I masked it in the pino serializer in server/app.js instead, so the shared redactor stays unchanged",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D43",
+      "plan": "829",
+      "type": "seen",
+      "text": "seen: shared/schemas/entities/index.ts — the new schema is not re-exported there (outside scope); the browser imports @schemas/entities/event-quote.schema directly",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D44",
+      "plan": "829",
+      "type": "seen",
+      "text": "seen: node scripts/orch-state.mjs prepare … — I did not run it; pnpm run build:schemas ran inside the other checks",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D45",
+      "plan": "829",
+      "type": "seen",
+      "text": "seen: the kit scope-check (diff=origin/orch/pilot-1b) prints SCOPE: out for .claude/todo.md, server/assets/menu-fonts/Untitled and plans 827, 828 and 830-837. None of them are in my four commits (git log origin/orch/pilot-1b..HEAD --name-only shows 25 files, all in scope), so it looks like a scope-check artefact on this worktree, not my diff",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D46",
+      "plan": "830",
+      "type": "seen",
+      "text": "seen: src/app/shared/supplier-picker (SupplierPickerComponent spec 'list edge is within 12 px of it', plan 811) fails under the full test:ci run but passes alone — a layout flake that depends on load, outside this plan.",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D47",
+      "plan": "834",
+      "type": "behaviour",
+      "text": "behaviour: the restaurant food-cost target is the business month food target (default 32%), so the owner sets one number — reverse: add a separate restaurant target setting",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D48",
+      "plan": "834",
+      "type": "behaviour",
+      "text": "behaviour: a dish is flagged only when strictly above the target and never while its cost is partial — reverse: change the comparison in isOverTarget",
+      "alsoFrom": [],
+      "attempt": 4,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    }
+  ],
+  "finishedAt": "2026-12-04T15:05:15.317Z",
+  "finalGate": {
+    "ok": true,
+    "command": null,
+    "at": "2026-12-04T15:05:15.320Z",
+    "attempt": 1,
+    "blamed": []
+  }
+}

@@ -1,5 +1,16 @@
 <div class="supplier-prices">
   <p class="supplier-prices__title">{{ 'price_by_supplier' | translatePipe }}</p>
+  @if (canSeeHistory_()) {
+    <a
+      class="c-btn-ghost"
+      data-testid="price-history-link"
+      [routerLink]="['/inventory/price-history', productId()]"
+      [appTooltip]="'price_history_button_hint' | translatePipe"
+      [attr.aria-label]="'price_history_button' | translatePipe"
+    >
+      {{ 'price_history_button' | translatePipe }}
+    </a>
+  }
   @for (id of supplierIds(); track id) {
     <app-form-field [label]="displayFn()(id)" [forId]="'supplier-price-' + id" labelStyle="caps">
       <div class="supplier-prices__row">
@@ -21,6 +32,37 @@
           <span class="supplier-prices__unit">/ {{ baseUnit() | translatePipe }}</span>
         }
       </div>
+    </app-form-field>
+  }
+  @if (noSupplierPrice() !== null) {
+    <app-form-field
+      label="import_no_supplier"
+      forId="supplier-price-none"
+      labelStyle="caps"
+      data-testid="no-supplier-price"
+    >
+      <div class="supplier-prices__row">
+        <!-- prettier-ignore -->
+        <div class="relative-input" appNumberBox><input appSelectOnFocus type="number" min="0" class="c-input" id="supplier-price-none"
+            [value]="noSupplierPrice()"
+            [appDisabledWhy]="lockWhy_() ? (lockWhy_()! | translatePipe) : null"
+            (change)="setNoSupplierPrice_($event)"
+          />
+          <span class="prefix">₪</span>
+        </div>
+        @if (baseUnit()) {
+          <span class="supplier-prices__unit">/ {{ baseUnit() | translatePipe }}</span>
+        }
+      </div>
+      <app-custom-select
+        [ngModel]="''"
+        (ngModelChange)="assign_($event)"
+        [options]="supplierOptions()"
+        placeholder="choose_supplier"
+        [typeToFilter]="true"
+        [disabledWhy]="lockWhy_() ? (lockWhy_()! | translatePipe) : null"
+        data-testid="no-supplier-assign"
+      />
     </app-form-field>
   }
 </div>

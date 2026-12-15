@@ -123,11 +123,11 @@ by symbol and print one line per commit: `ok` or `conflict: <what>`. STOP only o
 
 ## Atomic Sub-tasks
 
-- [ ] 876-1: Build one demo-data set that covers every pilot page — invoices, months, menu dishes, sales, price history, orders, equipment, par, counts — server/scripts/lib/demo-pilot-data.js
-- [ ] 876-2: Load that demo set into the QA account and turn on the modules its pages need — server/scripts/seed-qa-business.js, server/test/seed-qa-business.test.js
-- [ ] 876-3: Create a demo owner and a demo staff user with their own demo business — passwords from env vars — server/scripts/seed-pilot-demo.js, server/test/seed-pilot-demo.test.js, package.json
-- [ ] 876-4: Add a folder of different demo files to try on the import page — docs/demo-files/**, scripts/test/demo-files.test.mjs
-- [ ] 876-5: Write down which demo item each card uses — docs/agent/ui-specs.md, server/breadcrumbs.md
+- [x] 876-1: Build one demo-data set that covers every pilot page — invoices, months, menu dishes, sales, price history, orders, equipment, par, counts — server/scripts/lib/demo-pilot-data.js
+- [x] 876-2: Load that demo set into the QA account and turn on the modules its pages need — server/scripts/seed-qa-business.js, server/test/seed-qa-business.test.js
+- [x] 876-3: Create a demo owner and a demo staff user with their own demo business — passwords from env vars — server/scripts/seed-pilot-demo.js, server/test/seed-pilot-demo.test.js, package.json
+- [x] 876-4: Add a folder of different demo files to try on the import page — docs/demo-files/**, scripts/test/demo-files.test.mjs
+- [x] 876-5: Write down which demo item each card uses — docs/agent/ui-specs.md, server/breadcrumbs.md
 
 ## Technical Considerations
 
@@ -144,4 +144,7 @@ by symbol and print one line per commit: `ok` or `conflict: <what>`. STOP only o
 
 ## Execution Notes
 - 2026-12-06 (Human): approved `approved: demo plan`. After merge the Planner seeds slot 3, runs the 38 pilot card checks itself with a throwaway Playwright config against the slot (QA account), writes fix plans from the failures, and gives the Human the cards with the demo items named.
+- 2026-12-06 (builder) evidence: `node --test server/test/seed-pilot-demo.test.js server/test/seed-qa-business.test.js scripts/test/demo-files.test.mjs` → exit 0, pass 20, fail 0; `pnpm run build`, `lint`, `lint:icons`, `lint:no-native-select` → exit 0; `kit-manifest-check` ok (492 classified); `breadcrumbs-check` clean; `plan-ledger-check` OK; `override-check` ok.
+- 2026-12-06 (builder) open: `kit-checks` reports `reuse-registry-missing-piece` for the two Reuse Check rows (rung 4) — they need a family heading in `docs/brain/component-families.md`, which is not in the scope; asked as `approved: docs/brain/component-families.md`. The `reuse-copy.tooltip` debt it prints is from HTML files this plan does not touch.
+- 2026-12-06 (builder): the `.xlsx` and the windows-1255 file are binary-sensitive: `docs/demo-files/make.mjs` rewrites them identically. The dry run of `seed-pilot-demo.js` opens no database (the CLI test needs none). Par, logistics and prep items go on the base documents by `$set` on unset paths only (`writePatches`).
 - 2026-12-06: the Human will add `DEMO_PILOT_OWNER_PASSWORD` / `DEMO_PILOT_STAFF_PASSWORD` to wt-3's `server/.env` themselves.

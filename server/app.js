@@ -16,18 +16,27 @@ const adminRouter = require('./routes/admin');
 const businessRouter = require('./routes/business');
 const statsRouter = require('./routes/stats');
 const eventsRouter = require('./routes/events');
+const { ownerRouter: eventQuotesRouter, pageRouter: quotePageRouter } = require('./routes/event-quotes');
 const requestsRouter = require('./routes/requests');
 const clientsRouter = require('./routes/clients');
 const knowledgeRouter = require('./routes/knowledge');
 const bookingsRouter = require('./routes/bookings');
 const productImportRouter = require('./routes/product-import');
+const customerImportRouter = require('./routes/customer-import');
+const priceHistoryRouter = require('./routes/price-history');
 const filesRouter = require('./routes/files');
 const accessRouter = require('./routes/access');
 const notificationsRouter = require('./routes/notifications');
 const geocodeRouter = require('./routes/geocode');
 const stockRouter = require('./routes/stock');
+const wasteRouter = require('./routes/waste');
+const receivingRouter = require('./routes/receiving');
+const purchaseOrdersRouter = require('./routes/purchase-orders');
 const diagRouter = require('./routes/diag');
 const monthPlansRouter = require('./routes/month-plans');
+const salesDaysRouter = require('./routes/sales-days');
+const prepSheetsRouter = require('./routes/prep-sheets');
+const dailyPrepRouter = require('./routes/daily-prep');
 const adminLearningRouter = require('./routes/admin-learning');
 const floorPlanRouter = require('./routes/floor-plan');
 const waitlistRouter = require('./routes/waitlist');
@@ -37,6 +46,9 @@ const simRouter = require('./routes/sim');
 const menuDesignRouter = require('./routes/menu-design');
 const logRouter = require('./routes/log');
 const monitorRouter = require('./routes/monitor');
+const supportRouter = require('./routes/support'); // Plan 840
+const liveRouter = require('./routes/live'); // Plan 872
+const { publishPublicWrites } = require('./services/live-bus');
 const { redactUrl } = require('./utils/redact-url')
 const publicRouter = require('./routes/public');
 const { logger } = require('./logger');
@@ -87,7 +99,8 @@ app.use(helmet({
 // Helmet (headers still apply to compressed responses) and before every
 // route that produces a body.
 // ---------------------------------------------------------------------------
-app.use(compression());
+// Plan 872: the live stream is never compressed (a buffered stream would hold its messages back).
+app.use(compression({ filter: (req, res) => (req.path.startsWith('/api/v1/live') ? false : compression.filter(req, res)) }));
 
 // ---------------------------------------------------------------------------
 // Request logging (pino-http, Plan 383) — MUST come before express.static:
@@ -124,7 +137,8 @@ app.use(pinoHttp({
   },
   // method/url/status only — no headers, no IP (PII rule, auth-and-logging skill).
   serializers: {
-    req: req => ({ method: req.method, url: redactUrl(req.url) }),
+    // Plan 829: the quote link's token (/q/<token>) is a bearer secret too.
+    req: req => ({ method: req.method, url: redactUrl(req.url).replace(/^(\/q\/)[^/?#]+/, '$1:token') }),
     res: res => ({ statusCode: res.statusCode }),
   },
   customProps: req => (req.user?.userId ? { userId: req.user.userId } : {}),
@@ -210,6 +224,8 @@ app.use(cors(corsOptions));
 // the global 2 mb parser below.
 app.use('/api/v1/log', logRouter);
 
+// Plan 862: the waste body is parsed here first, so a repeated key can be refused.
+app.use('/api/v1/waste', wasteRouter.bodyParser);
 app.use(express.json({ limit: '2mb' }));
 app.use(cookieParser());
 
@@ -220,6 +236,8 @@ app.use(cookieParser());
 // ---------------------------------------------------------------------------
 app.use('/api/v1/auth', authRouter);
 app.use('/api/v1/data', genericRouter);
+// Plan 829: the owner's quote routes, matched before the events router.
+app.use('/api/v1/events/:id/quotes', eventQuotesRouter);
 app.use('/api/v1/events', eventsRouter);
 app.use('/api/v1/clients', clientsRouter);
 app.use('/api/v1/knowledge', knowledgeRouter);
@@ -232,12 +250,20 @@ app.use('/api/v1/admin', adminRouter);
 app.use('/api/v1/business', businessRouter);
 app.use('/api/v1/stats', statsRouter);
 app.use('/api/v1/product-import', productImportRouter);
+app.use('/api/v1/customer-import', customerImportRouter);
+app.use('/api/v1/price-history', priceHistoryRouter);
 // Plan 615 (C-REGISTRY): empty routers, filled by plans 619, 631, 635, 633.
 app.use('/api/v1/files', filesRouter);
 app.use('/api/v1/access', accessRouter);
 app.use('/api/v1/notifications', notificationsRouter);
 app.use('/api/v1/geocode', geocodeRouter);
 app.use('/api/v1/stock', stockRouter);
+// Plan 862: waste logging.
+app.use('/api/v1/waste', wasteRouter);
+// Plan 846: goods receiving against a purchase order.
+app.use('/api/v1/receiving', receivingRouter);
+// Plan 855: mails a saved supplier order to the supplier's address.
+app.use('/api/v1/purchase-orders', purchaseOrdersRouter);
 // Plan 767: the menu design program's own router (the PDF measurement; plan 768 adds the export).
 app.use('/api/v1/menu-design', menuDesignRouter);
 app.use('/api/v1/diag', diagRouter);
@@ -250,10 +276,23 @@ app.use('/api/v1/assistant-runs', assistantRunsRouter);
 app.use('/api/v1/sim', simRouter);
 // Plan 727: the monthly plan (money; owner and consultant only, module monthly_plan).
 app.use('/api/v1/month-plans', monthPlansRouter);
+// Plan 864: daily dish sales and the POS file import (money; owner and consultant only, module dish_analysis).
+app.use('/api/v1/sales-days', salesDaysRouter);
+// Plan 848: live prep sheets (module events; any member reads, saves and ticks).
+app.use('/api/v1/prep-sheets', prepSheetsRouter);
+// Plan 859: the daily prep sheet by station (module dish_analysis; any member reads, types on-hand and ticks).
+app.use('/api/v1/daily-prep', dailyPrepRouter);
 // Plan 543 (ADR 0030): the public door for non-members — never behind verifyToken, so no usage is recorded.
-app.use('/api/v1/public', publicRouter);
+app.use('/api/v1/public', publishPublicWrites, publicRouter);
+// Plan 872: the live channel (a ticket behind the token, then a Server-Sent-Events stream).
+app.use('/api/v1/live', liveRouter);
+
+// Plan 829: the client's quote page and PDF (public, guarded by the token only), before the SPA fallback.
+app.use('/q', quotePageRouter);
 
 app.use('/api/v1/monitor', monitorRouter);
+// Plan 840: the support and feedback channel (report a problem, the platform admin's inbox).
+app.use('/api/v1/support', supportRouter);
 app.get('/api/v1/health', (_req, res) => res.json({ ok: true, ts: Date.now() }));
 
 // ---------------------------------------------------------------------------

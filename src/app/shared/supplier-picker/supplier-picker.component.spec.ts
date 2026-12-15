@@ -90,6 +90,32 @@ describe('SupplierPickerComponent (plan 536)', () => {
     expect(r[2].textContent).not.toContain('cheapest_supplier')
   })
 
+  it('plan 889: a supplier selling in a purchase unit shows that unit; one without shows only its price', () => {
+    setup({
+      ...onion(),
+      baseUnit: 'kg',
+      purchaseOptions: [{ unitSymbol: 'שק', conversionRate: 25, uom: 'kg', supplierIds: ['shuk'] }]
+    } as Product)
+    openList()
+    const units = rows().map((r) => r.querySelector('.supplier-picker__unit')?.textContent?.trim() ?? null)
+    // Automatic, דוד (₪4), מכולת (₪5), שוק (₪6) — only שוק sells in a sack.
+    expect(units).toEqual([null, null, null, 'supplier_picker_unit'])
+    expect(rows()[1].textContent).toContain('₪4')
+    expect(rows()[3].textContent).toContain('₪6')
+  })
+
+  it('plan 889: the button tooltip names the current supplier with its own unit', () => {
+    setup(
+      {
+        ...onion(),
+        baseUnit: 'kg',
+        purchaseOptions: [{ unitSymbol: 'שק', conversionRate: 25, uom: 'kg', supplierIds: ['shuk'] }]
+      } as Product,
+      'shuk'
+    )
+    expect(tipOf(fixture, btn())).toContain('שוק (supplier_picker_unit)')
+  })
+
   it('emits the picked supplier and null for automatic', () => {
     setup(onion(), 'david')
     openList()

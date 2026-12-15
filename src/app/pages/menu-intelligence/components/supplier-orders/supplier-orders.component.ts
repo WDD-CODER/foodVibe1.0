@@ -10,6 +10,7 @@ import {
   signal,
   viewChild
 } from '@angular/core'
+import { Router } from '@angular/router'
 import { LucideAngularModule } from 'lucide-angular'
 import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import { ModalShellComponent } from 'src/app/shared/modal-shell/modal-shell.component'
@@ -17,7 +18,7 @@ import { PartialCostBadgeComponent } from 'src/app/shared/partial-cost-badge/par
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import type { RawLine } from 'src/app/core/engine/event-plan.types'
 import { EventPlanService } from 'src/app/core/engine/event-plan.service'
-import { formatMoney } from 'src/app/core/engine/rounding'
+import { formatMoney, formatQty } from 'src/app/core/engine/rounding'
 import {
   buildAllOrdersMessage,
   buildOrderMessage,
@@ -25,15 +26,30 @@ import {
   cardSavings,
   describeOrderLine,
   toWhatsAppPhone,
+  unitLabel,
   withMove,
   withoutMove,
   type CheaperElsewhere,
   type OrderHeader,
   type OrderLineView,
+  formatDate,
   type SupplierOrderCard
 } from 'src/app/core/utils/supplier-orders.util'
+import {
+  checkMinimum,
+  earliestDeadline,
+  planSchedule,
+  weekdayOf,
+  type MinimumCheck,
+  type PlanSchedule
+} from 'src/app/core/utils/supplier-schedule.util'
+import { applyStockOffset, nothingToOrder, type StockOffsetResult } from 'src/app/core/utils/stock-offset.util'
+import { StockCountService } from 'src/app/pages/inventory/services/stock-count.service'
+import { LoggingService } from '@services/logging.service'
+import type { OnHandRow } from '@schemas/stock/stock-count-input.schema'
 import { PRICE_CHOICE_FROM, type MenuEvent } from '@models/menu-event.model'
 import type { Product } from '@models/product.model'
+import { ShoppingTripComponent } from '../shopping-trip/shopping-trip.component'
 import { SupplierPickerComponent } from 'src/app/shared/supplier-picker/supplier-picker.component'
 import { KitchenStateService } from '@services/kitchen-state.service'
 import { TranslationService } from '@services/translation.service'
@@ -44,10 +60,46 @@ import { MenuEventDataService } from '@services/menu-event-data.service'
 import { PermissionService } from '@services/permission.service'
 import { useSavingState } from 'src/app/core/utils/saving-state.util'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
+import { PurchaseOrderDataService } from '@services/purchase-order-data.service'
+import type { PurchaseOrder, PurchaseOrderSentVia } from '@models/purchase-order.model'
+import {
+  buildUpdateMessage,
+  changeText,
+  diffOrderLines,
+  orderFromCard,
+  orderLinesFromCard,
+  sentAtLabel,
+  sentLinesOf,
+  withCardLines,
+  type OrderChange
+} from 'src/app/core/utils/purchase-orders.util'
+
+/** Plan 855: one address, no spaces (the server checks the same shape). */
+const EMAIL_SHAPE = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/
+
+/** Plan 845: per card, its saved open order (draft or sent) and what changed since it was sent. */
+interface CardOrder {
+  order: PurchaseOrder | null
+  changes: OrderChange[]
+  /** Plan 846: the supplier's newest order that was sent (sent, partially received or received): the one goods are received against. */
+  receiving: PurchaseOrder | null
+}
+
+/** Plan 847: per card, the supplier's schedule and minimum check (an empty one on the card with no supplier). */
+interface CardTerms {
+  schedule: PlanSchedule | null
+  minimum: MinimumCheck
+  nextText: string
+  minimumText: string
+}
+
+const DAY_KEYS = ['day_sun', 'day_mon', 'day_tue', 'day_wed', 'day_thu', 'day_fri', 'day_sat']
 
 /**
  * "הזמנות לספקים" (plan 435) — one order card per supplier for a menu, ready to copy or to send to the
- * supplier's WhatsApp. Quantities come from the engine plan; nothing is saved. Opened from the menu page.
+ * supplier's WhatsApp. Quantities come from the engine plan. Plan 845: a card of a saved event is saved as a
+ * purchase order (draft, or sent on WhatsApp / share) and shows when the event changed after it was sent.
  */
 @Component({
   selector: 'app-supplier-orders',
@@ -59,7 +111,9 @@ import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.direct
     PartialCostBadgeComponent,
     ModalShellComponent,
     DisabledWhyDirective,
-    SupplierPickerComponent
+    TooltipDirective,
+    SupplierPickerComponent,
+    ShoppingTripComponent
   ],
   templateUrl: './supplier-orders.component.html',
   styleUrl: './supplier-orders.component.scss',
@@ -75,6 +129,10 @@ export class SupplierOrdersComponent {
   private readonly userService_ = inject(UserService)
   private readonly menuEventData_ = inject(MenuEventDataService)
   private readonly permission_ = inject(PermissionService)
+  private readonly purchaseOrders_ = inject(PurchaseOrderDataService)
+  private readonly router_ = inject(Router)
+  private readonly stockCounts_ = inject(StockCountService)
+  private readonly logging_ = inject(LoggingService)
   private readonly saving = useSavingState()
 
   // 2. INPUTS
@@ -86,9 +144,21 @@ export class SupplierOrdersComponent {
   // 4. SIGNALS & CONSTANTS
   /** The message the browser refused to copy; shown selected in a textarea for a manual copy. */
   protected readonly manualCopy_ = signal<string | null>(null)
+  /** Plan 836: the self-shopping sheet is open. */
+  protected readonly shoppingOpen_ = signal(false)
   private readonly manualEl_ = viewChild<ElementRef<HTMLTextAreaElement>>('manual')
   protected readonly t_ = (key: string): string => this.translation_.translate(key)
   protected readonly isSaving_ = this.saving.isSaving_
+  /** Plan 847: the clock the supplier schedule counts from (a test sets it). */
+  protected readonly now_ = signal(new Date())
+
+  /** Plan 854: where the counts request stands ('unavailable' = the role may not read counts). */
+  protected readonly stockState_ = signal<'loading' | 'ready' | 'unavailable' | 'failed'>('loading')
+  private readonly onHand_ = signal<OnHandRow[]>([])
+  /** Plan 854: the sheet switch (off = every line at its full amount); lives while the sheet is open. */
+  protected readonly useStock_ = signal(true)
+  /** Plan 854: products the chef put back to their full amount. */
+  private readonly ignored_ = signal<ReadonlySet<string>>(new Set())
 
   // 5. COMPUTED
   /** The saved event with this id, if any: the source of truth for supplier moves (plan 536). */
@@ -104,9 +174,22 @@ export class SupplierOrdersComponent {
   /** Owner only: staff see the hint but get no move or undo button. */
   protected readonly canMove_ = computed(() => this.permission_.can('editMoney', { type: 'menuEvents' }))
   protected readonly canSaveMove_ = computed(() => !!this.event()._id && !!this.stored_())
-  protected readonly orders_ = computed(() =>
+  /** Plan 836: the stored event's id for the shopping sheet; null while the event is not saved. */
+  protected readonly shoppingEventId_ = computed(() => this.stored_()?._id ?? null)
+  private readonly rawOrders_ = computed(() =>
     buildSupplierOrders(this.plan_(), this.kitchenState_.productsById_(), this.kitchenState_.suppliersById_(), this.t_)
   )
+  /** Plan 854: the cards with the counted stock taken off (the full amounts until the counts arrive). */
+  private readonly offset_ = computed(() => {
+    const onHand = this.onHand_()
+    const ignored = this.useStock_() ? this.ignored_() : new Set(onHand.map((r) => r.productId))
+    return applyStockOffset(this.rawOrders_().cards, onHand, ignored, this.now_().getTime())
+  })
+  protected readonly orders_ = computed(() => ({ ...this.rawOrders_(), cards: this.offset_().cards }))
+  /** Plan 854: at least one line has a count row: the sheet switch shows. */
+  protected readonly hasStockLines_ = computed(() => this.offset_().products.size > 0)
+  /** Plan 854: per card, whether every line is covered by stock. */
+  protected readonly cardCovered_ = computed(() => this.orders_().cards.map((c) => nothingToOrder(c)))
   /** Plan 536: per card, the cheaper-elsewhere hint of each unmoved line and the card's total possible saving. */
   protected readonly savings_ = computed(() =>
     this.orders_().cards.map((card) =>
@@ -121,6 +204,48 @@ export class SupplierOrdersComponent {
       return unpriced.filter((m) => !!m.productId && ids.has(m.productId))
     })
   })
+  /** Plan 847: per card, the supplier's next delivery and minimum-order check. */
+  protected readonly cardTerms_ = computed<CardTerms[]>(() => {
+    const now = this.now_()
+    const eventDate = this.event().eventDate
+    return this.orders_().cards.map((card) => {
+      const supplier = card.supplierId ? this.kitchenState_.suppliersById_().get(card.supplierId) : undefined
+      if (!supplier) {
+        return { schedule: null, minimum: { kind: 'ok' }, nextText: '', minimumText: '' }
+      }
+      const schedule = planSchedule(supplier, eventDate, now)
+      const minimum = checkMinimum(supplier, card.total, card.partial)
+      const nextText =
+        schedule.kind === 'none'
+          ? ''
+          : this.t_('supplier_terms_next_delivery').replace('{when}', this.whenText(schedule.nextDelivery))
+      const min = formatMoney(supplier.minOrderMov)
+      const minimumText =
+        minimum.kind === 'below'
+          ? this.t_('supplier_terms_below_min').replace('{min}', min).replace('{gap}', formatMoney(minimum.gap))
+          : minimum.kind === 'unknown'
+            ? this.t_('supplier_terms_min_unknown').replace('{min}', min)
+            : ''
+      return { schedule, minimum, nextText, minimumText }
+    })
+  })
+  /** Plan 847: the strip above the cards: the nearest order deadline and how many suppliers are already too late. */
+  protected readonly termsSummary_ = computed(() => {
+    const cards = this.orders_().cards
+    const terms = this.cardTerms_()
+    const withSchedule = terms.filter((x) => x.schedule && x.schedule.kind !== 'none')
+    if (withSchedule.length === 0) return { next: '', late: '' }
+    const best = earliestDeadline(terms.map((x, i) => ({ item: cards[i], schedule: x.schedule })))
+    const lateCount = withSchedule.filter((x) => x.schedule?.kind === 'late').length
+    return {
+      next: best
+        ? this.t_('supplier_terms_summary_next')
+            .replace('{supplier}', best.item.name)
+            .replace('{when}', this.whenText(best.orderBy))
+        : '',
+      late: lateCount > 0 ? this.t_('supplier_terms_summary_late').replace('{n}', String(lateCount)) : ''
+    }
+  })
   protected readonly empty_ = computed(() => this.plan_().rawLines.length === 0)
   private readonly header_ = computed<OrderHeader>(() => {
     const event = this.event()
@@ -131,7 +256,47 @@ export class SupplierOrdersComponent {
     }
   })
 
+  /** Plan 845: the open (draft or sent) orders of this saved event, newest first; none while the read failed. */
+  private readonly eventOrders_ = computed(() => {
+    const id = this.stored_()?._id
+    if (!id || this.purchaseOrders_.loadState_() !== 'ready') return []
+    return this.purchaseOrders_.ordersForEvent(id).filter((o) => o.status === 'draft' || o.status === 'sent')
+  })
+  /** Plan 846: the sent orders of this saved event (sent, partially received, received), newest first. */
+  private readonly sentOrders_ = computed(() => {
+    const id = this.stored_()?._id
+    if (!id || this.purchaseOrders_.loadState_() !== 'ready') return []
+    return this.purchaseOrders_
+      .ordersForEvent(id)
+      .filter((o) => o.status === 'sent' || o.status === 'partially_received' || o.status === 'received')
+  })
+  /** Plan 845: per card, its saved order and, for a sent one, what changed since it was sent (quantities only). */
+  protected readonly cardOrders_ = computed<CardOrder[]>(() => {
+    const orders = this.eventOrders_()
+    const sentOrders = this.sentOrders_()
+    return this.orders_().cards.map((card) => {
+      const order = (card.supplierId && orders.find((o) => o.supplierId === card.supplierId)) || null
+      const receiving = (card.supplierId && sentOrders.find((o) => o.supplierId === card.supplierId)) || null
+      const changes =
+        order?.status === 'sent' && order.sentLines ? diffOrderLines(order.sentLines, orderLinesFromCard(card)) : []
+      return { order, changes, receiving }
+    })
+  })
+  /** Plan 845: sent orders whose supplier has no card any more (the event no longer needs anything from him). */
+  protected readonly noLongerNeeded_ = computed(() => {
+    const onCards = new Set(this.orders_().cards.map((c) => c.supplierId))
+    const seen = new Set<string>()
+    return this.sentOrders_().filter((o) => {
+      if (o.status === 'received' || onCards.has(o.supplierId) || seen.has(o.supplierId)) return false
+      seen.add(o.supplierId)
+      return true
+    })
+  })
+
   constructor() {
+    // Plan 845: read the saved orders each time the dialog opens; a failed read leaves the cards without a status.
+    void this.purchaseOrders_.load()
+    void this.loadStock()
     effect(() => {
       const el = this.manualEl_()?.nativeElement
       if (!el) return
@@ -141,8 +306,68 @@ export class SupplierOrdersComponent {
   }
 
   // 6. METHODS
+  /** Plan 854: one read of the counts; a refused or failed read leaves the full order and no toast. */
+  private async loadStock(): Promise<void> {
+    try {
+      this.onHand_.set(await this.stockCounts_.loadOnHand())
+      this.stockState_.set('ready')
+    } catch (err) {
+      if ((err as { status?: number } | null)?.status === 403) {
+        this.stockState_.set('unavailable')
+        return
+      }
+      this.stockState_.set('failed')
+      this.logging_.warn('supplier orders: stock counts did not load', { error: String(err) })
+    }
+  }
+
+  /** Plan 854: what the offset did to one line (null = untouched). */
+  protected stockOf(cardIndex: number, lineIndex: number): StockOffsetResult | null {
+    return this.offset_().lines[cardIndex]?.[lineIndex] ?? null
+  }
+
+  protected stockLineText(r: StockOffsetResult, line: RawLine): string {
+    const part = (n: number): string => {
+      const q = formatQty(n, line.unit)
+      return `${q.qty} ${unitLabel(q.unit, this.t_)}`
+    }
+    return this.t_('stock_offset_line')
+      .replace('{need}', part(r.needed))
+      .replace('{have}', part(r.inStock))
+      .replace('{order}', part(r.toOrder))
+  }
+
+  protected staleText(r: StockOffsetResult): string {
+    const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(new Date(r.countedAt))
+    return this.t_('stock_offset_stale_since').replace('{date}', formatDate(day))
+  }
+
+  protected isIgnored(line: RawLine): boolean {
+    return !!line.productId && this.ignored_().has(line.productId)
+  }
+
+  protected toggleIgnore(line: RawLine): void {
+    const id = line.productId
+    if (!id) return
+    this.ignored_.update((set) => {
+      const next = new Set(set)
+      if (!next.delete(id)) next.add(id)
+      return next
+    })
+  }
+
+  protected toggleStock(): void {
+    this.useStock_.update((on) => !on)
+  }
+
   protected view(line: RawLine): OrderLineView {
     return describeOrderLine(line, this.t_)
+  }
+
+  /** Plan 847: "יום {letter} dd.mm.yyyy". */
+  private whenText(iso: string): string {
+    const day = DAY_KEYS[weekdayOf(iso)]
+    return (day ? this.t_('supplier_terms_day').replace('{d}', this.t_(day)) + ' ' : '') + formatDate(iso)
   }
 
   protected money(n: number): string {
@@ -246,11 +471,109 @@ export class SupplierOrdersComponent {
 
   /** WhatsApp number → wa.me chat; no number → share sheet; no share → copy; bad number → copy and say so. */
   protected async send(card: SupplierOrderCard): Promise<void> {
-    const message = buildOrderMessage(this.header_(), card, this.t_)
+    await this.dispatch(card, buildOrderMessage(this.header_(), card, this.t_))
+  }
+
+  /** Plan 845: send a changed order again as an update (same path as a normal send). */
+  protected async sendUpdate(card: SupplierOrderCard, changes: readonly OrderChange[]): Promise<void> {
+    await this.dispatch(card, buildUpdateMessage(this.header_(), card, changes, this.t_))
+  }
+
+  /** Plan 855: the supplier's saved email when it is a usable address; the button shows only then. */
+  protected emailOf(card: SupplierOrderCard): string | null {
+    const email = card.supplierId ? this.kitchenState_.suppliersById_().get(card.supplierId)?.email?.trim() : ''
+    return email && EMAIL_SHAPE.test(email) ? email : null
+  }
+
+  /**
+   * Plan 855: save the card as the event's order first, then let the server mail it to the supplier's saved address.
+   * Only a send that went out marks the order sent (the server does it); every other outcome leaves it as it was.
+   */
+  protected async sendEmail(card: SupplierOrderCard, changes: readonly OrderChange[] = []): Promise<void> {
+    if (!this.canSaveMove_() || !card.supplierId || this.isSaving_()) return
+    const order = await this.saveOrder(card)
+    if (!order) return
+    const update = changes.length > 0
+    const result = await this.saving.withSaving(() =>
+      this.purchaseOrders_.emailOrder(
+        order._id,
+        update ? { update, changes: changes.map((c) => this.changeLine(c)) } : {}
+      )
+    )
+    if (result.kind === 'sent') {
+      this.userMsg_.onSetSuccessMsg(this.t_('purchase_order_email_sent').replace('{email}', result.sentTo))
+    } else if (result.kind === 'not_configured') {
+      this.userMsg_.onSetWarningMsg(this.t_('purchase_order_email_not_configured'))
+    } else {
+      this.userMsg_.onSetErrorMsg(this.t_('purchase_order_email_failed'))
+    }
+  }
+
+  /** Plan 845: save the card as this event's order for its supplier (a draft, or the open order brought up to date). */
+  protected async saveAsOrder(card: SupplierOrderCard): Promise<void> {
+    if (!this.canSaveMove_() || !card.supplierId) return
+    if (await this.saveOrder(card)) this.userMsg_.onSetSuccessMsg(this.t_('purchase_order_saved'))
+  }
+
+  /** Plan 845: the chef sent it another way (a copy): mark the saved order sent, with no channel. */
+  protected async markAsSent(card: SupplierOrderCard): Promise<void> {
+    if (!this.canSaveMove_() || !card.supplierId) return
+    await this.saveOrder(card, { via: null })
+  }
+
+  protected saveOrderWhy(): string | null {
+    return this.canSaveMove_() ? null : this.t_('purchase_order_save_first')
+  }
+
+  protected orderStatusKey(order: PurchaseOrder): string {
+    return `purchase_order_status_${order.status}`
+  }
+
+  /** Plan 846: goods can be received against a sent or partially received order. */
+  protected canReceive(order: PurchaseOrder | null): boolean {
+    return order?.status === 'sent' || order?.status === 'partially_received'
+  }
+
+  /** Plan 846: the chip of an order that already took a delivery. */
+  protected receivedChipKey(order: PurchaseOrder | null): string | null {
+    if (order?.status === 'partially_received') return 'receiving_status_partial'
+    if (order?.status === 'received') return 'receiving_status_received'
+    return null
+  }
+
+  /** Plan 846: closes the dialog and opens the receiving page of the order. */
+  protected openReceiving(order: PurchaseOrder): void {
+    this.close.emit()
+    void this.router_.navigate(['/receiving', order._id])
+  }
+
+  protected sentAtText(order: PurchaseOrder): string {
+    return order.sentAt ? this.t_('purchase_order_sent_at').replace('{date}', sentAtLabel(order.sentAt)) : ''
+  }
+
+  protected changeLine(change: OrderChange): string {
+    return changeText(change, this.t_)
+  }
+
+  protected noLongerNeededText(order: PurchaseOrder): string {
+    return this.t_('purchase_order_no_longer_needed').replace('{supplier}', order.supplierName)
+  }
+
+  /**
+   * Plan 845: a card of a saved event is saved before it leaves — WhatsApp opens only after the save (which marks the
+   * order sent); the share sheet marks it sent once it was shared; a copy never marks it. A failed save sends nothing.
+   */
+  private async dispatch(card: SupplierOrderCard, message: string): Promise<void> {
+    const saves = !!card.supplierId && this.canSaveMove_()
+    if (saves && this.isSaving_()) return
     const phone = toWhatsAppPhone(card.phone)
     if (phone) {
+      if (saves && !(await this.saveOrder(card, { via: 'whatsapp' }))) return
       window.open(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`, '_blank', 'noopener')
-    } else if (card.phone) {
+      return
+    }
+    if (saves && !(await this.saveOrder(card))) return
+    if (card.phone) {
       await this.copy(message, 'supplier_orders_invalid_phone', true)
     } else if (typeof navigator.share === 'function') {
       try {
@@ -258,9 +581,61 @@ export class SupplierOrdersComponent {
       } catch (err) {
         // The chef closing the share sheet is not an error.
         if ((err as DOMException | undefined)?.name !== 'AbortError') await this.copy(message)
+        return
       }
+      if (saves) await this.saveOrder(card, { via: 'share' })
     } else {
       await this.copy(message)
+    }
+  }
+
+  /** This card's saved open order, if any. */
+  private orderOf(card: SupplierOrderCard): PurchaseOrder | null {
+    return this.cardOrders_()[this.orders_().cards.indexOf(card)]?.order ?? null
+  }
+
+  /**
+   * Creates or updates the card's open order with the lines as they are now; with `sent`, also marks it sent (time,
+   * channel, the lines as sent, one more send). Returns the stored order, or null after showing «השמירה נכשלה».
+   */
+  private async saveOrder(
+    card: SupplierOrderCard,
+    sent?: { via: PurchaseOrderSentVia | null }
+  ): Promise<PurchaseOrder | null> {
+    const stored = this.stored_()
+    if (!stored?._id || !card.supplierId || this.isSaving_()) return null
+    const existing = this.orderOf(card)
+    const sentFields: Partial<PurchaseOrder> = sent
+      ? {
+          status: 'sent',
+          sentAt: Date.now(),
+          ...(sent.via ? { sentVia: sent.via } : {}),
+          sentLines: sentLinesOf(orderLinesFromCard(card)),
+          sendCount: (existing?.sendCount ?? 0) + 1
+        }
+      : {}
+    try {
+      return await this.saving.withSaving(async () => {
+        if (existing && this.permission_.can('edit', { type: 'purchaseOrders', doc: existing })) {
+          return this.purchaseOrders_.update({ ...withCardLines(existing, card), ...sentFields })
+        }
+        const fresh = orderFromCard(card, { _id: stored._id, eventDate: stored.eventDate })
+        if (!fresh) throw new Error('purchase order has no line')
+        // Staff cannot change an order someone else saved: a new one carries its status and send history on.
+        const history: Partial<PurchaseOrder> = existing
+          ? {
+              status: existing.status,
+              sendCount: existing.sendCount,
+              ...(existing.sentAt ? { sentAt: existing.sentAt } : {}),
+              ...(existing.sentVia ? { sentVia: existing.sentVia } : {}),
+              ...(existing.sentLines ? { sentLines: existing.sentLines } : {})
+            }
+          : {}
+        return this.purchaseOrders_.create({ ...fresh, ...history, ...sentFields })
+      })
+    } catch {
+      this.userMsg_.onSetErrorMsg(this.t_('save_failed'))
+      return null
     }
   }
 

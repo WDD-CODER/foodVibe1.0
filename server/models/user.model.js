@@ -8,8 +8,15 @@ const userSchema = new Schema(
     imgUrl: { type: String, default: '' },
     role: { type: String, enum: ['admin', 'user'], default: 'user' },
     passwordHash: { type: String, default: null },
+    // Plan 886: the owner typed this password (staff add / reset); the person must choose their own.
+    mustChangePassword: { type: Boolean, default: false },
     failedAttempts: { type: Number, default: 0 },
     lockedUntil: { type: Number, default: null },
+    // Plan 789: password reset (only the SHA-256 of the emailed token is kept) and the time before which refresh cookies are dead.
+    resetTokenHash: { type: String, default: null },
+    resetTokenExpiresAt: { type: Number, default: null },
+    resetRequestedAt: { type: Number, default: null },
+    sessionsValidFrom: { type: Number, default: null },
     // Master version (server/services/master-version.js) this user was last synced against.
     // POST /refresh skips syncMasterToUser when this already matches the current version.
     lastSyncedMasterVersion: { type: Number, default: 0 },

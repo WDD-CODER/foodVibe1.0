@@ -46,6 +46,18 @@ describe('cloudinary-requests', () => {
     expect(q.get('signature')).toBe(signParams({ expires_at: 1700000300, format: 'webm', public_id: 'fv/b1/voice/x', timestamp: 1700000000, type: 'authenticated' }, SECRET));
     expect(url).not.toContain(SECRET);
   });
+  it('plan 885: tables and text upload as raw, and a raw download link carries no empty format', () => {
+    for (const mime of ['text/csv', 'text/plain', 'text/tab-separated-values', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']) {
+      expect(resourceTypeOf(mime)).toBe('raw');
+    }
+    const up = uploadRequest(CONFIG, { publicId: 'fv/b1/source/x.csv', mimeType: 'text/csv', buffer: BUF, timestamp: 5 });
+    expect(up.url).toBe('https://api.cloudinary.com/v1_1/demo/raw/upload');
+    const url = downloadUrl(CONFIG, { publicId: 'fv/b1/source/x.csv', resourceType: 'raw', format: '', expiresAt: 1700000300, timestamp: 1700000000 });
+    expect(url.startsWith('https://api.cloudinary.com/v1_1/demo/raw/download?')).toBe(true);
+    const q = new URL(url).searchParams;
+    expect(q.has('format')).toBe(false);
+    expect(q.get('signature')).toBe(signParams({ expires_at: 1700000300, public_id: 'fv/b1/source/x.csv', timestamp: 1700000000, type: 'authenticated' }, SECRET));
+  });
   it('destroy request', () => {
     const d = destroyRequest(CONFIG, { publicId: 'p', resourceType: 'image', timestamp: 7 });
     expect(d.url).toBe('https://api.cloudinary.com/v1_1/demo/image/destroy');

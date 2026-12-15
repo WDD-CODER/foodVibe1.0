@@ -44,6 +44,21 @@ describe('PriceImpactPanelComponent', () => {
     expect(el.querySelector('[data-testid="price-impact-more"]')).not.toBeNull()
   })
 
+  it('a row with a suggestion shows both amounts; a row without shows none', () => {
+    const el = render([
+      row(1, { isDish: true, suggestions: [{ dishName: 'פסטה', price: 147.5, raiseBy: 29.5 }] }),
+      row(2, { isDish: true })
+    ])
+    const blocks = el.querySelectorAll('[data-testid="price-impact-suggestion"]')
+    expect(blocks.length).toBe(1)
+    const text = blocks[0].textContent ?? ''
+    expect(text).toContain('פסטה')
+    expect(text).toContain('₪147.50')
+    expect(text).toContain('₪29.50')
+    expect(text).toContain('price_impact_suggested')
+    expect(text).toContain('price_impact_raise_by')
+  })
+
   it('shows the one line when no recipe got dearer', () => {
     const el = render([])
     expect(el.querySelector('[data-testid="price-impact-none"]')?.textContent).toContain('price_impact_none')

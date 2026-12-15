@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { baseDocShape } from '../base.schema'
 import { FIXED_LINES_MAX, FIXED_STARTER_KEYS, MONTH_KEY_PATTERN } from '../month/month-rules'
 import { DEALER_TYPES, monthTargetsSchema } from './business.schema'
+import { FROZEN_DISHES_MAX, frozenDishSchema } from './dish-sales-month.schema'
 
 /** Plan 727: one document per business and month: its own targets, the VAT copy and the typed revenue. */
 export const MONTH_PLAN_STATUSES = ['open', 'closed'] as const
@@ -39,7 +40,19 @@ export const labourGroupSchema = z.strictObject({
   actual: amountSchema
 })
 
-export const purchasesGroupSchema = z.strictObject({ actual: amountSchema })
+/** Plan 868: `source` says whether the figure was typed or read from the approved invoices. */
+export const PURCHASE_SOURCES = ['typed', 'invoices'] as const
+export const purchasesGroupSchema = z.strictObject({ actual: amountSchema, source: z.enum(PURCHASE_SOURCES).optional() })
+
+/** Plan 868: one close or reopen of the month, kept on the month. */
+export const MONTH_HISTORY_MAX = 200
+export const monthHistoryRowSchema = z.strictObject({
+  action: z.enum(['closed', 'reopened']),
+  at: z.number(),
+  by: z.string().min(1),
+  byName: z.string().max(200).optional(),
+  reason: z.string().max(200).optional()
+})
 
 export const monthPlanSchema = z.strictObject({
   ...baseDocShape,
@@ -51,7 +64,10 @@ export const monthPlanSchema = z.strictObject({
   revenue: z.strictObject({ plan: amountSchema, actual: amountSchema }),
   fixed: fixedGroupSchema.optional(),
   labour: labourGroupSchema.optional(),
-  purchases: purchasesGroupSchema.optional()
+  purchases: purchasesGroupSchema.optional(),
+  closedAt: z.number().optional(),
+  closedBy: z.string().min(1).optional(),
+  history: z.array(monthHistoryRowSchema).max(MONTH_HISTORY_MAX).optional()
 })
 export type MonthPlan = z.infer<typeof monthPlanSchema>
 
@@ -76,3 +92,10 @@ export const monthPlanUpdateInputSchema = z
     { message: 'at least one field' }
   )
 export type MonthPlanUpdateInput = z.infer<typeof monthPlanUpdateInputSchema>
+
+/** Plan 868: the close body; the frozen dish costs come from the browser's dish cost service. */
+export const monthCloseInputSchema = z.strictObject({ dishes: z.array(frozenDishSchema).max(FROZEN_DISHES_MAX).optional() })
+export type MonthCloseInput = z.infer<typeof monthCloseInputSchema>
+
+export const monthReopenInputSchema = z.strictObject({ reason: z.string().trim().min(3).max(200) })
+export type MonthReopenInput = z.infer<typeof monthReopenInputSchema>

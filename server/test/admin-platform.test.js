@@ -42,7 +42,7 @@ describe('PUT /admin/businesses/:id/platform', () => {
     expect((await request(app).get('/api/v1/data/requests').set(as(OWNER))).status).toBe(200)
     const res = await put({ modules: ['events'], reason: 'pilot scope' })
     expect(res.status).toBe(200)
-    expect(res.body).toEqual({ ok: true, modules: ['events'], aiMonthlyTokenCap: null, aiMonthlyCalls: null, aiPrivate: false })
+    expect(res.body).toEqual({ ok: true, modules: ['events'], aiMonthlyTokenCap: null, aiMonthlyCalls: null, aiMonthlyScans: null, aiPrivate: false })
     const doc = await stored()
     expect(doc.modules).toEqual(['events'])
     expect(doc.platformHistory).toHaveLength(1)

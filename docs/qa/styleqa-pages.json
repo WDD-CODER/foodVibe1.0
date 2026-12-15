@@ -440,6 +440,167 @@
         "/monthly-plan"
       ],
       "auth": true
+    },
+    {
+      "slug": "file-import",
+      "aliases": [
+        "ייבוא-קובץ"
+      ],
+      "title": "ייבוא קובץ",
+      "routes": [
+        "/inventory/import-file"
+      ],
+      "auth": true
+    },
+    {
+      "slug": "price-history",
+      "aliases": [
+        "היסטוריית-מחירים"
+      ],
+      "title": "היסטוריית מחירים",
+      "routes": [
+        "/inventory/price-history/:id"
+      ],
+      "auth": true,
+      "idType": "/api/v1/data/products?limit=1"
+    },
+    {
+      "slug": "data-quality",
+      "aliases": [
+        "quality",
+        "איכות-נתונים"
+      ],
+      "title": "איכות נתונים",
+      "routes": [
+        "/inventory/quality"
+      ],
+      "auth": true
+    },
+    {
+      "slug": "par",
+      "aliases": [
+        "par-levels",
+        "כמויות-יעד"
+      ],
+      "title": "כמויות יעד",
+      "routes": [
+        "/inventory/par"
+      ],
+      "auth": true
+    },
+    {
+      "slug": "reorder",
+      "aliases": [
+        "הזמנה-לפי-מלאי"
+      ],
+      "title": "הזמנה לפי המלאי",
+      "routes": [
+        "/inventory/reorder"
+      ],
+      "auth": true
+    },
+    {
+      "slug": "waste",
+      "aliases": [
+        "פסולת"
+      ],
+      "title": "פסולת",
+      "routes": [
+        "/inventory/waste"
+      ],
+      "auth": true
+    },
+    {
+      "slug": "variance",
+      "aliases": [
+        "stock-variance",
+        "מלאי-תיאורטי"
+      ],
+      "title": "מלאי תיאורטי מול בפועל",
+      "routes": [
+        "/inventory/variance"
+      ],
+      "auth": true
+    },
+    {
+      "slug": "menu-import",
+      "aliases": [
+        "recipe-import",
+        "ייבוא-תפריט"
+      ],
+      "title": "ייבוא מתפריט",
+      "routes": [
+        "/recipe-book/import"
+      ],
+      "auth": true
+    },
+    {
+      "slug": "events-calendar",
+      "aliases": [
+        "calendar",
+        "יומן-אירועים"
+      ],
+      "title": "יומן אירועים",
+      "routes": [
+        "/events-calendar"
+      ],
+      "auth": true
+    },
+    {
+      "slug": "daily-prep",
+      "aliases": [
+        "הכנות-יומיות"
+      ],
+      "title": "הכנות יומיות",
+      "routes": [
+        "/daily-prep"
+      ],
+      "auth": true
+    },
+    {
+      "slug": "day-schedule",
+      "aliases": [
+        "לוז-יומי"
+      ],
+      "title": "לוח זמנים יומי",
+      "routes": [
+        "/day-schedule"
+      ],
+      "auth": true
+    },
+    {
+      "slug": "prep-sheets",
+      "aliases": [
+        "דפי-הכנה"
+      ],
+      "title": "דפי הכנה",
+      "routes": [
+        "/prep-sheets"
+      ],
+      "auth": true
+    },
+    {
+      "slug": "sales-import",
+      "aliases": [
+        "ייבוא-מכירות"
+      ],
+      "title": "ייבוא מכירות",
+      "routes": [
+        "/restaurant-menu/sales/import"
+      ],
+      "auth": true
+    },
+    {
+      "slug": "receiving",
+      "aliases": [
+        "קבלת-סחורה"
+      ],
+      "title": "קבלת סחורה",
+      "routes": [
+        "/receiving/:orderId"
+      ],
+      "auth": true,
+      "idType": "/api/v1/data/purchaseOrders?limit=1"
     }
   ],
   "excluded": [
@@ -458,6 +619,18 @@
     {
       "route": "/book/:slug/r/:token",
       "why": "needs a booking slug and a one-time request token"
+    },
+    {
+      "route": "/reset-password",
+      "why": "public token page; opened from an e-mail link only"
+    },
+    {
+      "route": "/join/:token",
+      "why": "public invite page; needs a one-time invite token"
+    },
+    {
+      "route": "/q/:token",
+      "why": "public quote page; needs a one-time quote token"
     }
   ]
 }

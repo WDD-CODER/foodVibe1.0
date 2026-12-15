@@ -8,6 +8,7 @@ Reusable standalone components, modals, and list/table primitives used across pa
 
 | File/Directory | Purpose | Key Exports |
 |---------------|---------|-------------|
+| `credit-request-dialog/` | Plan 857: popup with a ready message to a supplier for prices above the agreed price, short or damaged goods; send by WhatsApp or copy; the util file beside it has `priceGap`, `creditTotal`, `buildCreditRequestMessage`, `creditLinesFromReceipt` | CreditRequestDialogComponent |
 | `hours-editor/` | Day-chip + time-range rows editor (venue hours) | HoursEditorComponent |
 | `add-item-modal/` | Generic add-item flow | AddItemModalComponent |
 | `add-equipment-modal/` | Add equipment dialog | AddEquipmentModalComponent |
@@ -27,13 +28,14 @@ Reusable standalone components, modals, and list/table primitives used across pa
 | `form-field/` | Label + projected control + error/hint slot for entity forms (`layout`, `labelStyle`) | FormFieldComponent |
 | `date-field/` | Day/month/year text field; on touch the native date input covers it (no button); `value` is an ISO date, `invalid` flags an impossible one (plan 467) | DateFieldComponent |
 | `time-field/` | HH:mm text field; a click or tap opens the native time picker; `value` is "HH:mm", `invalid` flags an impossible time (plan 537) | TimeFieldComponent |
+| `auth-card/` | Centred card for the public account pages: foodCo brand, title, error look, content; `wide` for the welcome page (plan 873) | AuthCardComponent |
+| `source-file-button/` | Plan 885: «קובץ המקור», opens the file a thing was made from; renders nothing for a viewer who may not open it | SourceFileButtonComponent |
 | `empty-state/` | Empty list placeholder; `compact` input for empties inside cards and drawers (plan 703) | EmptyStateComponent |
 | `qr-code/` | A QR image of a link, drawn in the browser; the `qrcode` library loads lazily (plan 667) | QrCodeComponent |
 | `floor-map/` | The drawing of the room: tables at grid cells, optional drag (plan 665; plan 671: the `details` input puts a state label, a name and a time on a table; plan 699: area zones under the tables, area-coloured and joined tables, zone draw / move / resize); grid arithmetic in the folder's geometry util, zone arithmetic in its zones util | FloorMapComponent, footprintFor, movedCell, firstFreeCell, nextTableNumber, newKey, chairsFor, TABLE_PRESETS, colorOf, rectFromCells, cellAtPoint, resizedRect, movedRect, rectsOverlap, tableCentreIn |
 | `chat-thread/` | The read-only message thread the inbox and the simulator both draw: bubbles by side (`perspective`), template bodies from the dictionary, author tag, delivery state as icon + label, buttons on the last outbound message, day lines (plan 677), a typing bubble (`typing`, plan 735) | ChatThreadComponent |
 | `export-preview/` | Export preview panel | ExportPreviewComponent |
-| `export-toolbar-overlay/` | Export toolbar overlay | ExportToolbarOverlayComponent |
-| `input-clear/` | Clear (×) button shown inside a text input | InputClearComponent |
+| `input-clear/` | Clear (×) button for a page search box (not used in the shared dropdowns; hidden = no width) | InputClearComponent |
 | `global-specific-modal/` | Global vs specific choice | GlobalSpecificModalComponent |
 | `label-creation-modal/` | Label editor + `LabelCreationModalService` | LabelCreationModalComponent |
 | `list-selection/` | Row selection + `ListSelectionState` | ListRowCheckboxComponent, ListSelectionState |
@@ -48,6 +50,7 @@ Reusable standalone components, modals, and list/table primitives used across pa
 | `search-combobox/` | Search box with a results list, keyboard (rule K) and one add option (family search-combobox) | SearchComboboxComponent, SearchPick, SearchAddPick |
 | `client-picker/` | Find, show or add one client (family client-picker), on the search box | ClientPickerComponent |
 | `client-form/` | The add-client fields (name, phone, more details) used by the picker; edit mode with a `client` input | ClientFormComponent |
+| `event-copy-dialog/` | One popup: duplicate an event clean, save it as a template, or start an event from a template (plan 832; rule in `core/utils/event-copy.util.ts`) | EventCopyDialogComponent |
 | `new-inquiry-dialog/` | "פנייה חדשה" dialog (moved from the menu library, plan 546); uses the client picker | NewInquiryDialogComponent |
 | `add-option-row/` | Icon + label of a dropdown's single add option | AddOptionRowComponent |
 | `quick-add-product-modal/` | Quick add product | QuickAddProductModalComponent |
@@ -70,6 +73,8 @@ Reusable standalone components, modals, and list/table primitives used across pa
 | `menu-designer/ai-panel/` | The designer's AI tools, with the `menu_design` module only (plan 766): a design from a picture of the chef's own menu with its text removed (plan 773), two menu pictures from a few words to pick from (plan 775), and change-in-words with one step back | MenuDesignAiPanelComponent, MenuDesignAiRefineComponent |
 | `menu-preview/` | One design drawn by the shared menu template in a script-free `srcdoc` frame, scaled to its box (plan 765) | MenuPreviewComponent |
 | `version-history-panel/` | Version history UI | VersionHistoryPanelComponent |
+
+Plan 890: `custom-select/` can show a name that is not an option inside the field (`freeText`) with a clickable tag.
 
 ## Architecture Context
 

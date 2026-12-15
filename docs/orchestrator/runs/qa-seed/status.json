@@ -1,0 +1,213 @@
+{
+  "run": "qa-seed",
+  "branch": "orch/qa-seed",
+  "base": "main",
+  "startedAt": "2026-12-03T15:58:06.302Z",
+  "mainShaAtStart": "8b44e965a8ca728ab1b230ecbf15fc9dcb9e16fd",
+  "plans": {
+    "823": {
+      "nnn": "823",
+      "title": "The QA test account gets the demo business's data, so every UI check runs on real lists, events and suppliers",
+      "branch": "feat/823-qa-account-demo-data",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-03T16:00:55.653Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-03T16:28:13.121Z"
+        }
+      },
+      "humanItems": [
+        "Open the app on a slot as the QA user · the inventory, recipe book, suppliers, events and requests all show the demo data."
+      ],
+      "history": [
+        {
+          "at": "2026-12-03T16:00:55.400Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T16:00:55.655Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T16:21:25.944Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T16:27:58.799Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T16:28:13.123Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T16:28:33.248Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-03T16:36:56.772Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 14.5,
+      "sha": "f00f5b5f65c4ab992dc853b6f12861c7078c0134",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 1227.1,
+          "tokens": {
+            "input": 2060151,
+            "output": 25731
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 15.8,
+          "tokens": {
+            "input": 70101,
+            "output": 1204
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "9bcf85e3d4723585142f8de035db533ff1061478"
+    }
+  },
+  "notes": [
+    {
+      "at": "2026-12-03T16:00:55.089Z",
+      "plan": "823",
+      "text": "the folder foodVibe1.0-orch-qa-seed-823 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-03T16:21:22.987Z",
+      "plan": "823",
+      "text": "builder left undone (round 0): 823-1 [ui]: written, not run; [human] check: open the app as the QA user and see the demo data on each page"
+    },
+    {
+      "at": "2026-12-03T16:28:48.422Z",
+      "plan": "823",
+      "text": "the folder foodVibe1.0-orch-merge-qa-seed was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-03T16:38:24.988Z",
+      "text": "FINAL: same tree as plan 823's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch"
+    },
+    {
+      "at": "2026-12-03T16:38:26.187Z",
+      "text": "make this a default? the 5 bell notifications are price_change alerts, because the notification schema allows no other kind — reverse: delete the qa_notif_* documents (trigger: destructive-action) — reply: default yes run-destructive-action"
+    }
+  ],
+  "attempts": 1,
+  "phase": "finished",
+  "freeDiskGb": 14.5,
+  "updatedAt": "2026-12-03T16:38:29.088Z",
+  "decisions": [
+    {
+      "id": "D1",
+      "plan": "823",
+      "type": "behaviour",
+      "text": "behaviour: the 5 bell notifications are price_change alerts, because the notification schema allows no other kind — reverse: delete the qa_notif_* documents",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D2",
+      "plan": "823",
+      "type": "behaviour",
+      "text": "behaviour: the seed skips the demo front-desk profile, because its slug would clash with the demo business — reverse: add frontDeskProfiles to DEMO_COLLECTIONS and give the profile a QA slug",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D3",
+      "plan": "823",
+      "type": "behaviour",
+      "text": "behaviour: the 2 team members are staff users with no password (cannot sign in) — reverse: delete the qa_team_* users",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D4",
+      "plan": "823",
+      "type": "behaviour",
+      "text": "behaviour: the seed connects with mongoose.mongo.MongoClient, since server has no direct mongodb dependency — reverse: use migrations/tools/_connect",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D5",
+      "plan": "823",
+      "type": "behaviour",
+      "text": "behaviour: the seed finds the QA user by name or email — reverse: narrow the query to name in seedQaBusiness",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D6",
+      "plan": "823",
+      "type": "seen",
+      "text": "seen: server/migrations/tools/_connect.js:12 — requires 'mongodb', which is not in server/package.json (only reachable through mongoose)",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    }
+  ],
+  "finishedAt": "2026-12-03T16:38:29.085Z",
+  "finalGate": {
+    "ok": true,
+    "command": null,
+    "at": "2026-12-03T16:38:29.088Z",
+    "attempt": 1,
+    "blamed": []
+  }
+}

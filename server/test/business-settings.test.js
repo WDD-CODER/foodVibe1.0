@@ -19,7 +19,7 @@ const OWNER = { userId: 'own1', name: 'owner1', businessId: 'b1', businessRole: 
 const OWNER_Y = { userId: 'own2', name: 'owner2', businessId: 'b2', businessRole: 'owner' }
 const STAFF = { userId: 'st1', name: 'staff1', businessId: 'b1', businessRole: 'staff' }
 const MONTH_TARGETS = { foodPct: 32, labourPct: 33, primePct: 65, fixedPct: 25, profitPct: 10 }
-const DEFAULTS = { profitTargetPct: 25, safetyMarginPct: 10, overrunThresholdPct: 10, priceRiseAlertPct: 5, vatRatePct: 18, dealerType: 'murshe', monthTargets: MONTH_TARGETS }
+const DEFAULTS = { profitTargetPct: 25, safetyMarginPct: 10, overrunThresholdPct: 10, priceRiseAlertPct: 5, vatRatePct: 18, dealerType: 'murshe', monthTargets: MONTH_TARGETS, deliveryCommission: { woltPct: 0, tenBisPct: 0 } }
 const VALID = { profitTargetPct: 30, safetyMarginPct: 12.5, overrunThresholdPct: 15 }
 const URL = '/api/v1/business'
 const put = (body, who = OWNER) => request(app).put(`${URL}/settings`).set(as(who)).send(body)
@@ -77,9 +77,17 @@ describe('PUT /api/v1/business/settings', () => {
     expect((await stored('b1')).settings).toMatchObject({ vatRatePct: 17, dealerType: 'patur', profitTargetPct: 31 })
   })
 
+  it('stores dealer type company and reads it back (plan 879)', async () => {
+    expect((await put({ ...VALID, dealerType: 'company' })).status).toBe(200)
+    expect((await stored('b1')).settings.dealerType).toBe('company')
+    const get = await request(app).get(URL).set(as(OWNER))
+    expect(get.body.settings.dealerType).toBe('company')
+  })
+
   it('refuses vatRatePct 101 and an unknown dealer type with 400 (plan 723)', async () => {
     expect((await put({ ...VALID, vatRatePct: 101 })).status).toBe(400)
     expect((await put({ ...VALID, dealerType: 'x' })).status).toBe(400)
+    expect((await put({ ...VALID, dealerType: 'bogus' })).status).toBe(400)
     expect((await stored('b1')).settings).toBeUndefined()
   })
 
@@ -100,7 +108,20 @@ describe('PUT /api/v1/business/settings', () => {
     expect(res.status).toBe(200)
     expect(res.body).toEqual({ settings: VALID })
     const get = await request(app).get(URL).set(as(OWNER))
-    expect(get.body.settings).toEqual({ ...VALID, priceRiseAlertPct: 5, vatRatePct: 18, dealerType: 'murshe', monthTargets: MONTH_TARGETS })
+    expect(get.body.settings).toEqual({ ...VALID, priceRiseAlertPct: 5, vatRatePct: 18, dealerType: 'murshe', monthTargets: MONTH_TARGETS, deliveryCommission: { woltPct: 0, tenBisPct: 0 } })
+  })
+
+  it('stores deliveryCommission, keeps it when a later body leaves it out, and refuses a bad one (plan 866)', async () => {
+    const deliveryCommission = { woltPct: 25, tenBisPct: 28.5 }
+    expect((await put({ ...VALID, deliveryCommission })).status).toBe(200)
+    expect((await stored('b1')).settings.deliveryCommission).toEqual(deliveryCommission)
+    expect((await put({ ...VALID, profitTargetPct: 31 })).status).toBe(200)
+    expect((await stored('b1')).settings.deliveryCommission).toEqual(deliveryCommission)
+    const get = await request(app).get(URL).set(as(OWNER))
+    expect(get.body.settings.deliveryCommission).toEqual(deliveryCommission)
+    expect((await put({ ...VALID, deliveryCommission: { woltPct: 100, tenBisPct: 0 } })).status).toBe(400)
+    expect((await put({ ...VALID, deliveryCommission: { woltPct: -1, tenBisPct: 0 } })).status).toBe(400)
+    expect((await put({ ...VALID, deliveryCommission: { woltPct: 10 } })).status).toBe(400)
   })
 
   it('stores monthTargets, keeps them when a later body leaves them out, and refuses a bad one (plan 727)', async () => {

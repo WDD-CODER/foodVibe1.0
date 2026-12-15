@@ -43,6 +43,9 @@ import { ClientPickerComponent } from 'src/app/shared/client-picker/client-picke
 import { NotClosedAnswer, NotClosedDialogComponent } from '../not-closed-dialog/not-closed-dialog.component'
 import { EventClosingDialogComponent } from '../event-closing-dialog/event-closing-dialog.component'
 import { DepositPaidAnswer, DepositPaidDialogComponent } from '../deposit-paid-dialog/deposit-paid-dialog.component'
+import { EventPaymentsPanelComponent } from '../event-payments-panel/event-payments-panel.component'
+import { eventBalance } from 'src/app/core/engine/event-payments'
+import { todayIso } from 'src/app/core/utils/date-input.util'
 import { SelectOnFocusDirective } from '@directives/select-on-focus.directive'
 
 /**
@@ -69,7 +72,8 @@ import { SelectOnFocusDirective } from '@directives/select-on-focus.directive'
     ClientPickerComponent,
     NotClosedDialogComponent,
     EventClosingDialogComponent,
-    DepositPaidDialogComponent
+    DepositPaidDialogComponent,
+    EventPaymentsPanelComponent
   ],
   templateUrl: './event-stage-bar.component.html',
   styleUrl: './event-stage-bar.component.scss',
@@ -105,6 +109,7 @@ export class EventStageBarComponent {
   protected readonly isClosingOpen_ = signal(false)
   protected readonly isDetailsOpen_ = signal(false)
   protected readonly isHistoryOpen_ = signal(false)
+  protected readonly isPaymentsOpen_ = signal(false)
   protected readonly isPickerOpen_ = signal(false)
   protected readonly isBusy_ = signal(false)
 
@@ -139,6 +144,13 @@ export class EventStageBarComponent {
     const deposit = this.event_()?.deposit
     const amount = deposit?.amount !== undefined && deposit.amount !== null ? formatMoney(deposit.amount) : ''
     return [amount, deposit?.date].filter(Boolean).join(' · ')
+  })
+  /** Plan 835: the money received so far, shown beside the payments link. */
+  protected readonly paymentsSummary_ = computed(() => {
+    const event = this.event_()
+    if (!event) return ''
+    const { received } = eventBalance(event, todayIso())
+    return received > 0 ? formatMoney(received) : ''
   })
   /** The linked client, or null for an unlinked (legacy) event, which shows its name/phone snapshot. */
   protected readonly client_ = computed<Client | null>(() => {
@@ -268,6 +280,10 @@ export class EventStageBarComponent {
 
   protected toggleDetails(): void {
     this.isDetailsOpen_.update((open) => !open)
+  }
+
+  protected togglePayments(): void {
+    this.isPaymentsOpen_.update((open) => !open)
   }
 
   protected toggleHistory(): void {

@@ -32,6 +32,8 @@ const AI_FEATURES = Object.freeze([
   'menu_from_text',
   // Plan 773: a design from a picture of the chef's own menu (the picture without its text, then its colours and fonts).
   'menu_design_background',
+  // Plan 841: the dishes read from a menu photo or pasted menu text.
+  'menu_import_dishes',
 ]);
 
 function isAiFeature(key) {

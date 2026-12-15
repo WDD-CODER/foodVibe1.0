@@ -73,8 +73,14 @@ import {
   pricesFromProduct,
   type SupplierPrices
 } from './supplier-prices/supplier-prices.util'
+import { CustomMultiSelectComponent } from 'src/app/shared/custom-multi-select/custom-multi-select.component'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
+import { BARCODE_PATTERN, toPurchaseOption, waitingUnits, type PurchaseRowValue } from './purchase-unit-rows.util'
+import { PermissionService } from '@services/permission.service'
+import { noSupplierPriceOf } from '@utils/product-source.util'
 import { ProductNameSuggestionsComponent } from '../product-name-suggestions/product-name-suggestions.component'
 import { NumberBoxDirective } from '@directives/number-box.directive'
+import { SourceFileButtonComponent } from 'src/app/shared/source-file-button/source-file-button.component'
 
 /**
  * Plan 423 — units whose size is a physical constant: choosing one in a purchase row fills the exact amount.
@@ -87,6 +93,12 @@ interface PurchaseOptionState {
   /** Last real unit of the row (never 'NEW_UNIT'): what a cancelled "add new unit" restores. */
   previousUnit?: string
   previousUom?: string
+  /** Plan 881: a unit waiting for its amount: marked from the start. */
+  isPending?: boolean
+  /** Plan 888: the special price had focus since it was last settled, so leaving the box checks it. */
+  priceVisited?: boolean
+  /** Plan 888: a price typed in this row and not yet settled; a quantity edit inside the box keeps it. */
+  priceTyped?: boolean
 }
 
 interface ProductFormValue {
@@ -96,6 +108,7 @@ interface ProductFormValue {
   categories?: string[]
   supplierIds_?: string[]
   supplierPrices_?: SupplierPrices
+  noSupplierPrice_?: number | null
   [key: string]: unknown
 }
 
@@ -110,6 +123,7 @@ const SERVER_FIELD_MAP: Record<string, string> = {
   selector: 'app-product-form',
   standalone: true,
   imports: [
+    SourceFileButtonComponent,
     NumberBoxDirective,
     CommonModule,
     ReactiveFormsModule,
@@ -124,6 +138,8 @@ const SERVER_FIELD_MAP: Record<string, string> = {
     ChipSearchDropdownComponent,
     ProductPriceLockComponent,
     SupplierPricesComponent,
+    CustomMultiSelectComponent,
+    TooltipDirective,
     ProductNameSuggestionsComponent,
     FormFieldComponent
   ],
@@ -160,6 +176,7 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
   private readonly masterPush_ = inject(MasterPushService)
   private readonly heroFab_ = inject(HeroFabService)
   private readonly cdr_ = inject(ChangeDetectorRef)
+  private readonly permission_ = inject(PermissionService)
 
   unitRegistry = inject(UnitRegistryService)
   private readonly isAdmin_ = this.userService_.isAdmin_
@@ -184,6 +201,8 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
   private readonly saving = useSavingState()
   protected readonly isSaving_ = this.saving.isSaving_
   protected curProduct_ = signal<Product | null>(null)
+  /** Plan 885: the file this product was made from. */
+  protected readonly sourceFileId_ = computed(() => this.curProduct_()?.sourceFileId ?? null)
   /** Typed name from a unit dropdown's add row, read once by the value-change handler (rule W). */
   protected readonly pendingAddName_ = signal('')
   protected validationErrors_ = signal<Record<string, string>>({})
@@ -236,6 +255,9 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
 
   protected readonly translateFn = (key: string) => this.translationService.translate(key)
   protected readonly supplierDisplayFn = (id: string) => this.getSupplierName(id)
+  protected readonly supplierOptions_ = computed(() =>
+    this.suppliers_().map((s) => ({ value: s._id, label: s.nameHebrew }))
+  )
 
   protected isExpandedMinStock_ = signal(false)
   protected isExpandedExpiryDays_ = signal(false)
@@ -381,6 +403,8 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
       categories: [[]],
       supplierIds_: [[]],
       supplierPrices_: [{}],
+      // Plan 881: the price saved without a supplier; null = there is none.
+      noSupplierPrice_: [null as number | null],
       minStockLevel: [0, [Validators.min(0)]],
       expiryDaysDefault: [0, [Validators.min(0)]],
       yieldFactor: [1, [Validators.required, Validators.min(0)]],
@@ -462,24 +486,14 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
     if (value === 'ADD_SUPPLIER') {
       await this.openAddSupplier()
     } else if (value) {
-      const ctrl = this.productForm_.get('supplierIds_')
-      const current = (ctrl?.value || []) as string[]
-      if (!current.includes(value)) {
-        ctrl?.setValue([...current, value])
-      }
+      this.addSupplierId(value)
     }
     select.value = ''
   }
 
   protected async openAddSupplier(typedName = ''): Promise<void> {
     const supplier = await this.addSupplierFlowService.open(typedName)
-    if (supplier?._id) {
-      const ctrl = this.productForm_.get('supplierIds_')
-      const current = (ctrl?.value || []) as string[]
-      if (!current.includes(supplier._id)) {
-        ctrl?.setValue([...current, supplier._id])
-      }
-    }
+    if (supplier?._id) this.addSupplierId(supplier._id)
   }
 
   /** Add an allergen: always through the key window, prefilled with the typed name (rule W). */
@@ -641,6 +655,8 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
     const ctrl = this.productForm_.get('supplierIds_')
     const current = (ctrl?.value || []) as string[]
     if (!current.includes(id)) {
+      // The first supplier takes over the product's single price (it seeds that supplier's row).
+      if (!current.length) this.productForm_.patchValue({ noSupplierPrice_: null })
       ctrl?.setValue([...current, id])
       ctrl?.markAsDirty()
     }
@@ -649,6 +665,30 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
   protected onSupplierPrices(prices: SupplierPrices): void {
     this.productForm_.patchValue({ supplierPrices_: prices, buy_price_global_: cheapestPrice(prices) })
     this.productForm_.get('supplierPrices_')?.markAsDirty()
+  }
+
+  protected onNoSupplierPrice(price: number | null): void {
+    const hasSuppliers = this.selectedSupplierIds_().length > 0
+    this.productForm_.patchValue({
+      noSupplierPrice_: price,
+      ...(hasSuppliers ? {} : { buy_price_global_: price ?? 0 })
+    })
+    this.productForm_.get('noSupplierPrice_')?.markAsDirty()
+  }
+
+  /** Plan 881: the price saved without a supplier moves to the chosen supplier's own row. */
+  protected onAssignSupplier(id: string): void {
+    const price = this.productForm_.get('noSupplierPrice_')?.value as number | null
+    const ids = this.selectedSupplierIds_()
+    const prices = { ...(this.productForm_.get('supplierPrices_')?.value as SupplierPrices), [id]: price }
+    this.productForm_.patchValue({
+      supplierPrices_: prices,
+      supplierIds_: ids.includes(id) ? ids : [...ids, id],
+      noSupplierPrice_: null,
+      buy_price_global_: cheapestPrice(prices)
+    })
+    this.productForm_.get('supplierIds_')?.markAsDirty()
+    this.isExpandedSupplier_.set(true)
   }
 
   protected selectedSupplierIds_(): string[] {
@@ -683,7 +723,7 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
   /** Normalized form value for comparison (sorted arrays, comparable purchaseOptions). */
   private getFormSnapshotForComparison(): string {
     const raw = this.productForm_.getRawValue()
-    type Opt = { unitSymbol?: string; conversionRate?: number; uom?: string; priceOverride?: number }
+    type Opt = Partial<PurchaseOption_>
     const opts = (raw?.purchaseOptions ?? []) as Opt[]
     const normalized = {
       productName: raw?.productName ?? '',
@@ -692,6 +732,7 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
       categories: [...((raw?.categories ?? []) as string[])].sort(),
       supplierIds_: [...(raw?.supplierIds_ ?? [])].sort(),
       supplierPrices_: raw?.supplierPrices_ ?? {},
+      noSupplierPrice_: raw?.noSupplierPrice_ ?? null,
       minStockLevel: Number(raw?.minStockLevel),
       expiryDaysDefault: Number(raw?.expiryDaysDefault),
       yieldFactor: Number(raw?.yieldFactor),
@@ -702,7 +743,9 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
           unitSymbol: o?.unitSymbol ?? '',
           conversionRate: Number(o?.conversionRate),
           uom: o?.uom ?? '',
-          priceOverride: Number(o?.priceOverride)
+          priceOverride: Number(o?.priceOverride),
+          supplierIds: [...(o?.supplierIds ?? [])].sort(),
+          barcode: o?.barcode ?? ''
         }))
         .sort((a, b) => (a.unitSymbol || '').localeCompare(b.unitSymbol || ''))
     }
@@ -711,7 +754,7 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
 
   protected addPurchaseOption(opt?: Partial<PurchaseOption_>): void {
     const unit = opt?.unitSymbol || ''
-    const conv = opt ? opt.conversionRate : null
+    const conv = opt?.conversionRate ?? null
     const baseUnit = this.productForm_.get('baseUnit')?.value ?? ''
     const uomValue = opt?.uom ?? baseUnit
 
@@ -720,7 +763,10 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
       conversionRate: [conv, [Validators.required, Validators.min(0.0001)]],
       uom: [uomValue, Validators.required],
       show_special_price_: [!!(opt?.priceOverride != null && Number(opt?.priceOverride) !== 0)],
-      priceOverride: [opt?.priceOverride || 0, [Validators.min(0)]]
+      priceOverride: [opt?.priceOverride || 0, [Validators.min(0)]],
+      show_extra_: [!!(opt?.supplierIds?.length || opt?.barcode)],
+      supplierIds: [opt?.supplierIds ?? []],
+      barcode: [opt?.barcode ?? '', Validators.pattern(BARCODE_PATTERN)]
     })
 
     // Initialize state for this row
@@ -779,7 +825,12 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
 
         // Reset override state when unit changes
         const state = this.purchaseOptionState_.get(group) ?? { overrideConfirmed: false }
-        this.purchaseOptionState_.set(group, { ...state, overrideConfirmed: false, previousUnit: newUnit })
+        this.purchaseOptionState_.set(group, {
+          ...state,
+          overrideConfirmed: false,
+          priceTyped: false,
+          previousUnit: newUnit
+        })
 
         // 3. Mark for check to ensure the UI refreshes the calculation
         group.get('priceOverride')?.markAsDirty()
@@ -791,7 +842,8 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
       .subscribe((newConv: number | null | undefined) => {
         if (newConv === null || newConv === undefined) return
         const state = this.purchaseOptionState_.get(group) ?? { overrideConfirmed: false }
-        if (state.overrideConfirmed) {
+        // A typed price waits for its question on leaving the box; the quantity must not overwrite it first.
+        if (state.overrideConfirmed || state.priceTyped) {
           return
         }
         const conventional = this.getConventionalPriceForGroup_(group)
@@ -805,10 +857,22 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
       .subscribe((checked: boolean | null) => {
         if (!checked) {
           group.get('priceOverride')?.setValue(0, { emitEvent: false })
+          this.setPriceTyped_(group, false)
         }
       })
 
+    // Plan 888: only a person's typing emits here (every code change uses emitEvent: false).
+    group
+      .get('priceOverride')
+      ?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.setPriceTyped_(group, true))
+
     this.purchaseOptions_.push(group)
+  }
+
+  private setPriceTyped_(group: FormGroup, typed: boolean): void {
+    const state = this.purchaseOptionState_.get(group) ?? { overrideConfirmed: false }
+    this.purchaseOptionState_.set(group, { ...state, priceTyped: typed })
   }
 
   /** Computes the conventional (auto) price for a row, based on base price and conversion rate. */
@@ -820,12 +884,50 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
     return this.conversionService.getSuggestedPurchasePrice(basePrice, conv)
   }
 
-  /** Called on blur of priceOverride to confirm manual overrides that differ from the conventional value. */
-  protected async onPriceOverrideBlur(control: AbstractControl | null | undefined): Promise<void> {
-    const group = control as FormGroup | null
-    if (!group) return
+  /** Plan 888: set for one tick by a press on Save, for browsers that do not focus a clicked button (Safari). */
+  private savePressed_ = false
 
+  protected onSavePointerDown(): void {
+    this.savePressed_ = true
+    setTimeout(() => (this.savePressed_ = false))
+  }
+
+  /** Plan 888: the special price had focus, so leaving the purchase-unit box settles it. */
+  protected onPriceOverrideFocus(control: AbstractControl): void {
+    const group = control as FormGroup
     const state = this.purchaseOptionState_.get(group) ?? { overrideConfirmed: false }
+    this.purchaseOptionState_.set(group, { ...state, priceVisited: true })
+  }
+
+  /**
+   * Plan 888: the special-price question is asked when focus leaves the whole purchase-unit box, never while it moves
+   * between the box's own fields. Leaving for the form's Save button asks nothing: the typed price counts as confirmed.
+   */
+  protected onPurchaseBoxFocusOut(event: FocusEvent, control: AbstractControl): void {
+    const group = control as FormGroup
+    const box = event.currentTarget as HTMLElement
+    const next = event.relatedTarget as HTMLElement | null
+    if (next && box.contains(next)) return
+    // Focus still inside the box: the window lost focus, the person did not leave the box.
+    if (box.contains(document.activeElement)) return
+    // A window opened from the box (a new unit) is not leaving it; the next real exit asks.
+    if (next?.closest('.c-modal-overlay')) return
+    const state = this.purchaseOptionState_.get(group)
+    if (!state?.priceVisited) return
+    // A removed row or an unticked special price has no price to ask about.
+    if (!this.purchaseOptions_.controls.includes(group) || !group.get('show_special_price_')?.value) return
+    this.purchaseOptionState_.set(group, { ...state, priceVisited: false })
+    const form = box.closest('form')
+    const toSave =
+      this.savePressed_ || (next instanceof HTMLButtonElement && next.type === 'submit' && next.form === form)
+    void this.settlePriceOverride_(group, toSave)
+  }
+
+  /** Confirms a manual price that differs from the conventional value; on the way to Save it counts as confirmed. */
+  private async settlePriceOverride_(group: FormGroup, toSave: boolean): Promise<void> {
+    const state = this.purchaseOptionState_.get(group) ?? { overrideConfirmed: false }
+    // Settled here, whatever the answer: the quantity drives the price again unless the price is confirmed.
+    state.priceTyped = false
     const conventional = this.getConventionalPriceForGroup_(group)
     const current = group.get('priceOverride')?.value
     const epsilon = 0.0001
@@ -843,6 +945,13 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
     // If essentially equal to conventional, treat as non-override
     if (Math.abs(numericCurrent - conventional) <= epsilon) {
       state.overrideConfirmed = false
+      this.purchaseOptionState_.set(group, state)
+      return
+    }
+
+    // Set before any await: the save reads the row right after this focus change.
+    if (toSave) {
+      state.overrideConfirmed = true
       this.purchaseOptionState_.set(group, state)
       return
     }
@@ -875,6 +984,7 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
       categories: withDairy,
       supplierIds_: getSupplierIds(data),
       supplierPrices_: pricesFromProduct(data),
+      noSupplierPrice_: noSupplierPriceOf(data),
       minStockLevel: data.minStockLevel ?? 0,
       expiryDaysDefault: data.expiryDaysDefault ?? 0,
       yieldFactor: data.yieldFactor,
@@ -896,8 +1006,47 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
         this.addPurchaseOption({ ...opt, uom: opt.uom ?? baseUom })
       })
     }
+    this.addWaitingUnits_(data)
 
     this.unsaved_.markSaved()
+  }
+
+  /** Plan 881: each waiting unit opens as a row with its name filled and the amount still to type. */
+  private addWaitingUnits_(data: Product): void {
+    const canMoney = this.permission_.can('editMoney', { type: 'products' })
+    for (const unit of waitingUnits(data)) {
+      this.addPurchaseOption({
+        unitSymbol: unit.unitSymbol,
+        uom: data.baseUnit,
+        ...(canMoney && unit.price ? { priceOverride: unit.price } : {}),
+        ...(unit.supplierId ? { supplierIds: [unit.supplierId] } : {})
+      })
+      const group = this.purchaseOptions_.at(this.purchaseOptions_.length - 1) as FormGroup
+      const state = this.purchaseOptionState_.get(group)
+      // The printed price stays when the amount is typed.
+      this.purchaseOptionState_.set(group, { ...state, overrideConfirmed: true, isPending: true })
+    }
+  }
+
+  protected isBarcodeBad_(row: AbstractControl): boolean {
+    const control = row.get('barcode')
+    return !!control?.invalid && (control.dirty || this.isSubmitted)
+  }
+
+  /** The suppliers a unit can list; a listed one that is gone shows as unknown, never as its id (plan 649). */
+  protected unitSupplierOptions_(row: AbstractControl): { value: string; label: string }[] {
+    const known = this.supplierOptions_()
+    const chosen = (row.get('supplierIds')?.value ?? []) as string[]
+    const gone = chosen.filter((id) => !known.some((o) => o.value === id))
+    if (!gone.length) return known
+    return [...known, ...gone.map((value) => ({ value, label: this.getSupplierName(value) }))]
+  }
+
+  /** Whether a purchase row's field shows its error. */
+  protected hasRowError_(row: AbstractControl, field: 'unitSymbol' | 'conversionRate' | 'uom'): boolean {
+    const control = row.get(field)
+    if (!control?.invalid) return false
+    return control.dirty || this.isSubmitted || !!this.purchaseOptionState_.get(row as FormGroup)?.isPending
   }
   private validateForm_(): boolean {
     const errors: Record<string, string> = {}
@@ -931,14 +1080,7 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
     const val = this.productForm_.getRawValue()
     const categories = (val.categories ?? []) as string[]
 
-    const purchaseOptions = (val.purchaseOptions ?? []).map(
-      (opt: PurchaseOption_ & { show_special_price_?: boolean }) => {
-        const { show_special_price_: special, ...rest } = opt
-        // The row keeps an auto-filled price even when "special price" is off; saving it would
-        // turn the special price on by itself and cost the unit at that price (plan 377).
-        return { ...rest, priceOverride: special ? rest.priceOverride : 0 } as PurchaseOption_
-      }
-    )
+    const purchaseOptions = ((val.purchaseOptions ?? []) as PurchaseRowValue[]).map(toPurchaseOption)
 
     const sources = buildSources(val, this.curProduct_()?.sources ?? [])
 
@@ -952,7 +1094,9 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
       expiryDaysDefault: val.expiryDaysDefault ?? 0,
       yieldFactor: val.yieldFactor,
       allergens: val.allergens,
-      purchaseOptions: purchaseOptions
+      purchaseOptions: purchaseOptions,
+      // Every waiting unit had a row: it is now a purchase unit, or the user removed it.
+      ...(this.curProduct_()?.pendingUnits ? { pendingUnits: [] } : {})
     }
 
     // Plan 322 M9: same admin "just me / everyone" prompt already asked for

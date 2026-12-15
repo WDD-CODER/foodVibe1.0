@@ -6,8 +6,10 @@ import { LucideAngularModule } from 'lucide-angular'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
 import { EquipmentDataService } from '@services/equipment-data.service'
 import { EventPipelineService } from '@services/event-pipeline.service'
+import { KitchenStateService } from '@services/kitchen-state.service'
 import { LogisticsItemRegistryService } from '@services/logistics-item-registry.service'
 import { MenuEventDataService } from '@services/menu-event-data.service'
+import { PermissionService } from '@services/permission.service'
 import { TranslationService } from '@services/translation.service'
 import type { Equipment } from '@models/equipment.model'
 import type { MenuEvent } from '@models/menu-event.model'
@@ -42,6 +44,8 @@ describe('LoadingListComponent', () => {
   let pipeline: jasmine.SpyObj<EventPipelineService>
   const store = signal<MenuEvent[]>([])
   const equipment = signal<Equipment[]>([])
+  const recipes = signal(new Map<string, unknown>())
+  let canMoney = true
 
   const event = (extra: Partial<MenuEvent> = {}): MenuEvent => ({
     _id: 'e1',
@@ -67,8 +71,11 @@ describe('LoadingListComponent', () => {
   beforeEach(async () => {
     store.set([event()])
     equipment.set([eq('a', 3)])
-    pipeline = jasmine.createSpyObj<EventPipelineService>('EventPipelineService', ['saveLoading'])
+    recipes.set(new Map())
+    canMoney = true
+    pipeline = jasmine.createSpyObj<EventPipelineService>('EventPipelineService', ['saveLoading', 'saveReturn'])
     pipeline.saveLoading.and.resolveTo({ ok: true, event: event() })
+    pipeline.saveReturn.and.resolveTo({ ok: true, event: event() })
     await TestBed.configureTestingModule({
       imports: [LoadingListComponent, LucideAngularModule.pick(TEST_LUCIDE_ICONS)],
       providers: [
@@ -80,6 +87,8 @@ describe('LoadingListComponent', () => {
           useValue: { allEquipment_: equipment.asReadonly(), ensureLoaded: () => Promise.resolve() }
         },
         { provide: EventPipelineService, useValue: pipeline },
+        { provide: KitchenStateService, useValue: { recipesById_: recipes.asReadonly() } },
+        { provide: PermissionService, useValue: { can: () => canMoney } },
         {
           provide: LogisticsItemRegistryService,
           useValue: { sections_: () => ['space'], sectionLabel: (k: string) => `logistics_section_${k}` }
@@ -143,6 +152,142 @@ describe('LoadingListComponent', () => {
     expect(printSpy).toHaveBeenCalled()
     fixture.destroy()
     expect(document.body.classList.contains('loading-list-open')).toBeFalse()
+  })
+
+  describe('plan 853 - dishes, rent block and returns', () => {
+    const withDish = () => {
+      equipment.set([{ ...eq('a', 1), scalingRule: undefined }])
+      recipes.set(
+        new Map([
+          [
+            'r1',
+            {
+              nameHebrew: 'אורז',
+              logistics: { baseline: [{ equipmentId: 'a', quantity: 2, phase: 'service', isCritical: true }] }
+            }
+          ]
+        ])
+      )
+      store.set([
+        event({
+          sections: [
+            { _id: 's', name: 'x', sortOrder: 0, items: [{ recipeId: 'r1', recipeType: 'dish', derivedPortions: 1 }] }
+          ],
+          siteLogistics: { answers: [] }
+        })
+      ])
+    }
+    const num = (label: string) => el.querySelector<HTMLInputElement>(`input[aria-label="${label}"]`)!
+    const type = (input: HTMLInputElement, value: string) => {
+      input.value = value
+      input.dispatchEvent(new Event('input'))
+      fixture.detectChanges()
+    }
+    const buttons = (text: string) =>
+      Array.from(el.querySelectorAll<HTMLButtonElement>('.loading-row-actions button')).filter((b) =>
+        b.textContent?.includes(text)
+      )
+    const openReturn = () => {
+      Array.from(el.querySelectorAll<HTMLButtonElement>('.loading-views button'))[1].click()
+      fixture.detectChanges()
+    }
+
+    it('a dish equipment row shows its dish name and the critical chip, with no guest rule', async () => {
+      withDish()
+      await create()
+      expect(el.textContent).toContain('ציוד a')
+      expect(el.querySelector('.loading-hint')?.textContent).toContain('אורז')
+      expect(el.textContent).toContain('loading_critical')
+    })
+
+    it('a short item shows in the rent block; no block when nothing is short', async () => {
+      withDish()
+      await create()
+      expect(el.querySelector('.loading-rent')?.textContent).toContain('ציוד a')
+      fixture.destroy()
+      equipment.set([{ ...eq('a', 5), scalingRule: undefined }])
+      await create()
+      expect(el.querySelector('.loading-rent')).toBeNull()
+    })
+
+    it('saves the typed numbers with the row quantity and label', async () => {
+      withDish()
+      await create()
+      openReturn()
+      type(num('loading_return_col_missing ציוד a'), '1')
+      buttons('loading_return_save')[0].click()
+      expect(pipeline.saveReturn).toHaveBeenCalledWith(
+        'e1',
+        jasmine.objectContaining({ key: 'eq:a', label: 'ציוד a', planned: 2, returned: 0, missing: 1, broken: 0 })
+      )
+    })
+
+    it('a sum above the planned quantity disables save with the reason', async () => {
+      withDish()
+      await create()
+      openReturn()
+      type(num('loading_return_col_missing ציוד a'), '3')
+      expect(buttons('loading_return_save')[0].getAttribute('aria-disabled')).toBe('true')
+      buttons('loading_return_save')[0].click()
+      expect(pipeline.saveReturn).not.toHaveBeenCalled()
+    })
+
+    it('"all back" sends returned = planned and zeros', async () => {
+      withDish()
+      await create()
+      openReturn()
+      buttons('loading_return_all_back')[0].click()
+      expect(pipeline.saveReturn).toHaveBeenCalledWith(
+        'e1',
+        jasmine.objectContaining({ returned: 2, missing: 0, broken: 0 })
+      )
+    })
+
+    it('the cost box and cost total are hidden for a non-owner and shown for the owner', async () => {
+      withDish()
+      canMoney = false
+      await create()
+      openReturn()
+      expect(el.querySelector('.loading-cost')).toBeNull()
+      expect(el.querySelector('.loading-totals-cost')).toBeNull()
+      fixture.destroy()
+      canMoney = true
+      await create()
+      openReturn()
+      expect(el.querySelector('.loading-cost')).not.toBeNull()
+      expect(el.querySelector('.loading-totals-cost')).not.toBeNull()
+    })
+
+    it('a failed save keeps the typed numbers', async () => {
+      withDish()
+      pipeline.saveReturn.and.resolveTo({ ok: false, code: null })
+      await create()
+      openReturn()
+      type(num('loading_return_col_missing ציוד a'), '1')
+      buttons('loading_return_save')[0].click()
+      await fixture.whenStable()
+      fixture.detectChanges()
+      expect(num('loading_return_col_missing ציוד a').value).toBe('1')
+    })
+
+    it('the totals line follows typing before save', async () => {
+      withDish()
+      await create()
+      openReturn()
+      type(num('loading_return_col_broken ציוד a'), '2')
+      expect(el.querySelector('.loading-totals-counts')?.textContent).toBe('loading_return_totals')
+      expect(fixture.componentInstance['summary_']().broken).toBe(2)
+    })
+
+    it('a finished event disables the return save and all-back buttons', async () => {
+      withDish()
+      store.set([{ ...store()[0], stage: 'finished' }])
+      await create()
+      openReturn()
+      expect(buttons('loading_return_save')[0].getAttribute('aria-disabled')).toBe('true')
+      expect(buttons('loading_return_all_back')[0].getAttribute('aria-disabled')).toBe('true')
+      expect(num('loading_return_col_missing ציוד a').getAttribute('aria-disabled')).toBe('true')
+    })
   })
 
   it('the close button emits close', async () => {

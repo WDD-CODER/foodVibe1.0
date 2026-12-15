@@ -5,16 +5,20 @@ import {
   computed,
   DestroyRef,
   effect,
+  ElementRef,
   inject,
+  Injector,
   linkedSignal,
   OnInit,
   signal,
-  untracked
+  untracked,
+  viewChild
 } from '@angular/core'
 import { HttpErrorResponse } from '@angular/common/http'
 import { FormsModule } from '@angular/forms'
-import { ActivatedRoute, Router } from '@angular/router'
-import { DatePipe } from '@angular/common'
+import { ActivatedRoute, Router, RouterLink } from '@angular/router'
+import { DatePipe, NgTemplateOutlet } from '@angular/common'
+import { SourceFileButtonComponent } from 'src/app/shared/source-file-button/source-file-button.component'
 import { LucideAngularModule } from 'lucide-angular'
 import { COLUMN_CAROUSEL } from 'src/app/shared/column-carousel'
 import type { Product } from '@models/product.model'
@@ -31,13 +35,21 @@ import { ListRowCheckboxComponent } from 'src/app/shared/list-selection/list-row
 import { LoaderComponent } from 'src/app/shared/loader/loader.component'
 import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
-import { formatQty } from 'src/app/core/engine/rounding'
+import { ScrollRailComponent } from 'src/app/shared/scroll-rail/scroll-rail.component'
+import { formatMoney, formatQty } from 'src/app/core/engine/rounding'
+import { PermissionService } from '@services/permission.service'
+import { StockAreaService } from './stock-area.service'
+import { canSwitchArea, dueAreas, shelfOrder, type CoveringCount, type DueArea } from './stock-area.util'
+import { StockAreasDialogComponent } from './stock-areas-dialog/stock-areas-dialog.component'
+import type { StockArea } from '@schemas/entities/stock-area.schema'
+import { StockAreaEditorComponent } from './stock-area-editor/stock-area-editor.component'
 import { toBase } from 'src/app/core/engine/units'
 import { normalizeHebrew } from 'src/app/core/utils/recipe-match.util'
 import { warnBeforeUnload } from 'src/app/core/utils/leave-warning.util'
 import { belowMinimum, countedAtFromIso, isoFromCountedAt, unitOptionsFor } from 'src/app/core/utils/stock-count.util'
 import { KitchenStateService } from '@services/kitchen-state.service'
 import { LoggingService } from '@services/logging.service'
+import { OfflineSyncService, OFFLINE_RETRY_MS } from '@services/offline-sync.service'
 import { TranslationService } from '@services/translation.service'
 import { UnitRegistryService } from '@services/unit-registry.service'
 import { UserMsgService } from '@services/user-msg.service'
@@ -56,7 +68,7 @@ import {
   type StockAiUnmatched
 } from './stock-ai-draft/stock-ai-draft.component'
 import type { StockExtractLine } from '@schemas/ai-stock-extract.schema'
-import { PHONE_NARROW_QUERY, PHONE_QUERY, TABLET_DOWN_QUERY } from '@utils/breakpoints'
+import { PHONE_QUERY, PHONE_SMALL_QUERY, TABLET_DOWN_QUERY } from '@utils/breakpoints'
 
 interface RowState {
   counted: boolean
@@ -72,6 +84,9 @@ interface RowState {
 const ADD_UNIT = '__add_unit__'
 /** A change saves the draft this long after the last edit (ms). */
 const AUTOSAVE_MS = 2000
+/** Plan 869: the one unsent entry of the open stock count draft. */
+const DRAFT_KIND = 'stock-draft'
+const DRAFT_KEY = 'draft'
 
 type SheetView = 'sheet' | 'below' | 'past'
 type ShowFilter = 'all' | 'counted' | 'uncounted'
@@ -110,6 +125,15 @@ interface UnitOption {
   label: string
 }
 
+/** Plan 863: one area chip. */
+interface AreaChip {
+  area: StockArea
+  /** Counted lines sit outside this area, so it cannot be chosen. */
+  locked: boolean
+  /** The bell's text when the area is due; null when it is not. */
+  dueText: string | null
+}
+
 interface SheetRow {
   product: Product
   state: RowState
@@ -130,12 +154,15 @@ function todayIso(): string {
   imports: [
     FormsModule,
     DatePipe,
+    NgTemplateOutlet,
+    RouterLink,
     LucideAngularModule,
     TranslatePipe,
     CounterComponent,
     CustomSelectComponent,
     ...COLUMN_CAROUSEL,
     DateFieldComponent,
+    SourceFileButtonComponent,
     EmptyStateComponent,
     InputClearComponent,
     ListShellComponent,
@@ -144,7 +171,10 @@ function todayIso(): string {
     TooltipDirective,
     DisabledWhyDirective,
     StockBelowMinimumComponent,
-    StockAiDraftComponent
+    StockAiDraftComponent,
+    ScrollRailComponent,
+    StockAreasDialogComponent,
+    StockAreaEditorComponent
   ],
   templateUrl: './stock-count.component.html',
   styleUrl: './stock-count.component.scss',
@@ -161,7 +191,16 @@ export class StockCountComponent implements OnInit {
   private readonly returnTo_ = inject(ReturnToService)
   private readonly past_ = inject(PastCountsService)
   private readonly destroyRef_ = inject(DestroyRef)
+  private readonly offline_ = inject(OfflineSyncService)
+  private readonly areaData_ = inject(StockAreaService)
+  private readonly permission_ = inject(PermissionService)
+  private readonly host_ = inject<ElementRef<HTMLElement>>(ElementRef)
+  private readonly injector_ = inject(Injector)
   private autosaveTimer_: ReturnType<typeof setTimeout> | null = null
+  /** Plan 869: tries the unsent draft again every 30 s while it waits. */
+  private retryTimer_: ReturnType<typeof setInterval> | null = null
+  /** Plan 869: the count (or part of it) is only on the phone: the last save found no signal. */
+  protected readonly unsent_ = computed(() => this.offline_.has(DRAFT_KIND, DRAFT_KEY))
 
   /** Plan 651: products moved to the top of the list (AI-filled rows, or the counted rows by the button). */
   protected readonly topIds_ = signal<string[]>([])
@@ -209,15 +248,16 @@ export class StockCountComponent implements OnInit {
   /** Plan 747: why the count cannot be closed (a dictionary key); null when it can or while it only saves. */
   protected readonly finalizeWhy_ = computed<string | null>(() => {
     if (!this.dateOk_()) return 'why_count_date_invalid'
+    if (this.unsent_()) return 'offline_finalize_blocked'
     return this.countedCount_() === 0 ? 'why_nothing_counted' : null
   })
   /** Plan 655: true below the desktop breakpoint; set from the media query and kept in step with it. */
   protected readonly narrow_ = signal(typeof window !== 'undefined' && window.matchMedia(NARROW_QUERY).matches)
-  /** Plan 657: true on a phone (≤ 767px); sizes the counted mark. */
+  /** Plan 657: true on a phone (≤ `$break-phone-max`); sizes the counted mark. */
   protected readonly phone_ = signal(typeof window !== 'undefined' && window.matchMedia(PHONE_QUERY).matches)
-  /** Plan 763: true on a narrow phone (≤ 419px), where a row is two lines. */
+  /** Plan 763: true on a small phone (≤ `$break-phone-small-max`), where a row is two lines. */
   protected readonly narrowPhone_ = signal(
-    typeof window !== 'undefined' && window.matchMedia(PHONE_NARROW_QUERY).matches
+    typeof window !== 'undefined' && window.matchMedia(PHONE_SMALL_QUERY).matches
   )
   /** Plan 657: the counted mark's size tokens for the current width. */
   protected readonly mark_ = computed(() => {
@@ -235,7 +275,7 @@ export class StockCountComponent implements OnInit {
   })
   /**
    * The phone's columns — the base column does not exist below desktop. One line: name, amount, unit, counted. On a
-   * narrow phone (≤ 419px, plans 762/763) the controls only: the name has a line of its own above them. The unit
+   * small phone (plans 762/763) the controls only: the name has a line of its own above them. The unit
    * column keeps room for the unit and the fixed slot beside it (plan 747): never under 6rem.
    */
   protected readonly mobileGridTemplate_ = computed(() => {
@@ -243,6 +283,162 @@ export class StockCountComponent implements OnInit {
     const controls = 'auto minmax(6rem, 1fr) auto'
     return this.narrowPhone_() ? controls : `minmax(0, 1.5fr) ${controls}`
   })
+
+  /** Plan 863: the chosen storage area's id; null = «הכל», the whole kitchen. */
+  protected readonly areaId_ = signal<string | null>(null)
+  protected readonly isAreasOpen_ = signal(false)
+  /** Plan 892: the area whose products are being edited under the chips; null = the editor is closed. */
+  private readonly editingId_ = signal<string | null>(null)
+  private readonly editor_ = viewChild(StockAreaEditorComponent)
+  /** The closed counts the due state reads; null until loaded (or when loading failed: no reminder). */
+  private readonly finalCounts_ = signal<CoveringCount[] | null>(null)
+  protected readonly areas_ = computed(() => this.areaData_.areasSorted_())
+  protected readonly areasFailed_ = computed(() => this.areaData_.loadFailed_())
+  /** Owner and consultant: they define areas and see money. */
+  protected readonly isOwner_ = computed(() => this.permission_.isOwner_())
+  private readonly area_ = computed(() => this.areas_().find((a) => a._id === this.areaId_()) ?? null)
+  /** The sheet's products: the chosen area's in shelf order, else all of them by name. */
+  protected readonly sheetProducts_ = computed(() => {
+    const area = this.area_()
+    return area ? shelfOrder(area, this.products_()) : this.products_()
+  })
+  protected readonly editingArea_ = computed(() => this.areas_().find((a) => a._id === this.editingId_()) ?? null)
+  /** The edit button: the owner's, and only while one area is chosen. */
+  protected readonly canEditArea_ = computed(() => this.isOwner_() && !this.areasFailed_() && this.area_() !== null)
+  protected readonly areaEmpty_ = computed(() => this.area_() !== null && this.sheetProducts_().length === 0)
+  protected readonly countedIds_ = computed(() => this.countedLinesSig_().map((l) => l.productId))
+  private readonly due_ = computed<DueArea[]>(() => {
+    const counts = this.finalCounts_()
+    return counts ? dueAreas(this.areas_(), counts, Date.now()) : []
+  })
+  protected readonly areaChips_ = computed<AreaChip[]>(() => {
+    const due = new Map(this.due_().map((d) => [d.area._id, d]))
+    const counted = this.countedIds_()
+    const areas = this.areas_()
+    return areas.map((area) => {
+      const entry = due.get(area._id)
+      return {
+        area,
+        locked: area._id !== this.areaId_() && !canSwitchArea(area._id, counted, areas),
+        dueText: entry ? this.dueText_(entry) : null
+      }
+    })
+  })
+  protected readonly dueChips_ = computed(() => this.areaChips_().filter((c) => c.dueText !== null))
+  /** The reminder line's words before and after the area names. */
+  protected bannerParts_(): [string, string] {
+    const [before, after] = this.translation_.translate('stk_area_banner').split('{names}')
+    return [before, after ?? '']
+  }
+
+  private dueText_(due: DueArea): string {
+    return due.days === null
+      ? this.translation_.translate('stk_area_never')
+      : this.translation_.translate('stk_area_last').replace('{days}', String(due.days))
+  }
+
+  protected chooseArea(id: string | null): void {
+    if (!canSwitchArea(id, this.countedIds_(), this.areas_())) return
+    if (this.editingId_() === null || id === this.editingId_()) {
+      this.areaId_.set(id)
+      return
+    }
+    void this.leaveEditor_().then((left) => left && this.areaId_.set(id))
+  }
+
+  /** Plan 892: a view tab; leaving the sheet takes the editor with it, so unsaved changes ask first. */
+  protected async showView(view: SheetView): Promise<void> {
+    if (view !== 'sheet' && !(await this.leaveEditor_())) return
+    if (view === 'past') await this.openPast()
+    else this.view_.set(view)
+  }
+
+  protected async toggleEditor(): Promise<void> {
+    const area = this.area_()
+    if (!area) return
+    if (this.editingId_() === area._id) await this.editor_()?.requestClose()
+    else this.editingId_.set(area._id)
+  }
+
+  /** The editor saved or was cancelled; the focus goes back to the button that opened it. */
+  protected closeEditor(): void {
+    this.editingId_.set(null)
+    // A saved area may no longer hold a counted product: back to «הכל», where its row shows.
+    const id = this.areaId_()
+    if (id && !canSwitchArea(id, this.countedIds_(), this.areas_())) this.areaId_.set(null)
+    afterNextRender(() => this.focusEditButton_(), { injector: this.injector_ })
+  }
+
+  private focusEditButton_(): void {
+    this.host_.nativeElement.querySelector<HTMLElement>('[data-testid="stk-area-edit"]')?.focus()
+  }
+
+  /** Closes the editor, asking first when it holds unsaved changes. False = the person stays. */
+  private async leaveEditor_(): Promise<boolean> {
+    const editor = this.editor_()
+    if (editor && !(await editor.confirmDiscard())) return false
+    this.editingId_.set(null)
+    return true
+  }
+
+  protected async openAreas(): Promise<void> {
+    if (!(await this.leaveEditor_())) return
+    this.isAreasOpen_.set(true)
+  }
+
+  /** The dialog may have deleted the chosen area or taken a counted product out of it: back to «הכל». */
+  protected closeAreas(): void {
+    this.isAreasOpen_.set(false)
+    const id = this.areaId_()
+    const areas = this.areas_()
+    if (id && (!areas.some((a) => a._id === id) || !canSwitchArea(id, this.countedIds_(), areas))) {
+      this.areaId_.set(null)
+    }
+  }
+
+  protected retryAreas(): Promise<void> {
+    return this.areaData_.retryLoad()
+  }
+
+  /** A row filled from outside the sheet (voice, text, a new product) that the area does not hold: back to «הכל». */
+  private leaveAreaFor_(productId: string): void {
+    const area = this.area_()
+    if (area && !area.productIds.includes(productId)) this.areaId_.set(null)
+  }
+
+  /** A stored area id: kept while the areas are unknown, dropped when the area was deleted. */
+  private knownArea_(id: string | undefined): string | null {
+    if (!id) return null
+    if (this.areaData_.loadState_() !== 'ready') return id
+    return this.areas_().some((a) => a._id === id) ? id : null
+  }
+
+  private async loadFinalCounts_(): Promise<void> {
+    try {
+      const counts = await this.past_.list()
+      this.finalCounts_.set(counts.filter((c) => c.status === 'final'))
+    } catch (err) {
+      this.logging_.error({
+        event: 'stock.count.history_failed',
+        message: 'Stock count history load failed',
+        context: { status: err instanceof HttpErrorResponse ? err.status : 0 }
+      })
+    }
+  }
+
+  protected money_(amount: number): string {
+    return formatMoney(amount)
+  }
+
+  protected valueHint_(c: StockCount): string {
+    const hint = this.translation_.translate('stk_value_hint')
+    if (!c.unpricedLines) return hint
+    return `${hint} · ${this.translation_.translate('stk_value_unpriced').replace('{n}', String(c.unpricedLines))}`
+  }
+
+  protected hasValue_(c: StockCount): boolean {
+    return this.isOwner_() && c.totalValue !== undefined
+  }
 
   /** Plan 645: built once per product list, not per row per check. */
   private readonly searchNames_ = computed(
@@ -289,7 +485,7 @@ export class StockCountComponent implements OnInit {
     const choices = this.choicesById_()
     const base = this.baseTextById_()
     const top = new Map(this.topIds_().map((id, n) => [id, n]))
-    const list = this.products_()
+    const list = this.sheetProducts_()
       .filter((p) => !query || (names.get(p._id) ?? '').includes(query))
       .map((product) => ({
         product,
@@ -300,7 +496,7 @@ export class StockCountComponent implements OnInit {
       }))
       .filter(({ state }) => show === 'all' || (show === 'counted' ? state.counted : !state.counted))
     if (top.size === 0) return list
-    // Plan 651: the moved rows first, in the order they were moved; the rest keep the name order.
+    // Plan 651: the moved rows first, in the order they were moved; the rest keep the sheet's order.
     const pinned = list
       .filter((r) => top.has(r.product._id))
       .sort((a, b) => top.get(a.product._id)! - top.get(b.product._id)!)
@@ -309,7 +505,7 @@ export class StockCountComponent implements OnInit {
 
   /** Plan 645: how many matching rows are drawn; a new search or filter starts again at one page. */
   protected readonly limit_ = linkedSignal({
-    source: () => `${this.search_()}\u0000${this.show_()}`,
+    source: () => `${this.search_()}\u0000${this.show_()}\u0000${this.areaId_()}`,
     computation: () => PAGE_SIZE
   })
   protected readonly shownRows_ = computed(() => this.visibleRows_().slice(0, this.limit_()))
@@ -320,15 +516,43 @@ export class StockCountComponent implements OnInit {
   }
 
   /** What would be saved right now; a change to it starts the autosave clock. */
-  private readonly snapshotSig_ = computed(() => JSON.stringify([this.countedDate_(), this.countedLinesSig_()]))
+  private readonly snapshotSig_ = computed(() => {
+    const lines = this.countedLinesSig_()
+    // With nothing counted, looking into another area is not a change.
+    return JSON.stringify([this.countedDate_(), lines, lines.length > 0 ? this.areaId_() : null])
+  })
 
   constructor() {
-    warnBeforeUnload(() => this.hasRealChanges())
+    warnBeforeUnload(() => this.countChanged_())
     effect(() => {
       const snap = this.snapshotSig_()
       untracked(() => this.scheduleAutosave_(snap))
     })
-    this.destroyRef_.onDestroy(() => this.clearAutosave_())
+    // Plan 869: when the signal returns, the unsent draft is saved again.
+    effect(() => {
+      if (this.offline_.online_()) untracked(() => this.retryUnsent_())
+    })
+    this.destroyRef_.onDestroy(() => {
+      this.clearAutosave_()
+      this.stopRetry_()
+    })
+  }
+
+  private retryUnsent_(): void {
+    if (this.unsent_() && this.loadState_() === 'ready') void this.autosave_()
+  }
+
+  private startRetry_(): void {
+    if (this.retryTimer_ !== null) return
+    this.retryTimer_ = setInterval(() => {
+      if (!this.unsent_()) return this.stopRetry_()
+      if (typeof document === 'undefined' || document.visibilityState !== 'hidden') this.retryUnsent_()
+    }, OFFLINE_RETRY_MS)
+  }
+
+  private stopRetry_(): void {
+    if (this.retryTimer_ !== null) clearInterval(this.retryTimer_)
+    this.retryTimer_ = null
   }
 
   private readonly narrowWatch_ = afterNextRender(() => {
@@ -341,7 +565,7 @@ export class StockCountComponent implements OnInit {
     const phoneQuery = window.matchMedia(PHONE_QUERY)
     const onPhoneChange = (e: MediaQueryListEvent): void => this.phone_.set(e.matches)
     phoneQuery.addEventListener('change', onPhoneChange)
-    const narrowPhoneQuery = window.matchMedia(PHONE_NARROW_QUERY)
+    const narrowPhoneQuery = window.matchMedia(PHONE_SMALL_QUERY)
     const onNarrowPhoneChange = (e: MediaQueryListEvent): void => this.narrowPhone_.set(e.matches)
     narrowPhoneQuery.addEventListener('change', onNarrowPhoneChange)
     this.destroyRef_.onDestroy(() => {
@@ -357,7 +581,11 @@ export class StockCountComponent implements OnInit {
   }
 
   async ngOnInit(): Promise<void> {
+    void this.loadFinalCounts_()
     await this.load()
+    // Plan 863: `?area=<id>` opens the page on that area.
+    const area = this.route_.snapshot?.queryParamMap?.get('area')
+    if (area && this.areas_().some((a) => a._id === area)) this.chooseArea(area)
     this.finishAddedProduct_()
   }
 
@@ -389,17 +617,33 @@ export class StockCountComponent implements OnInit {
 
   private async autosave_(): Promise<void> {
     if (this.saving_() || this.aiBusy_()) return
-    if (!this.dateOk_() || (this.countedCount_() === 0 && !this.draftId_())) return
+    if (!this.dateOk_()) return
+    if (this.countedCount_() === 0 && !this.draftId_()) {
+      // Nothing left to send: an unsent copy of lines the person has since removed is dropped.
+      this.offline_.remove(DRAFT_KIND, DRAFT_KEY)
+      return
+    }
     await this.run(false, true)
   }
 
-  /** `pendingChangesGuard`: unsaved typed rows since the last save. */
-  hasRealChanges(): boolean {
+  /** Unsaved typed rows since the last save. */
+  private countChanged_(): boolean {
     return this.snapshot_() !== this.savedSnapshot_()
   }
 
+  /** `pendingChangesGuard`: unsaved typed rows, or an area editor with unsaved changes. */
+  hasRealChanges(): boolean {
+    return this.countChanged_() || (this.editor_()?.hasRealChanges() ?? false)
+  }
+
   /** `pendingChangesGuard`: "save and leave". */
-  saveAndWait(): Promise<boolean> {
+  async saveAndWait(): Promise<boolean> {
+    const editor = this.editor_()
+    if (editor?.hasRealChanges()) {
+      if (!(await editor.save())) return false
+      // Only the editor had changes: no count draft is made for them.
+      if (!this.countChanged_()) return true
+    }
     if (this.countedCount_() === 0 && !this.draftId_()) return Promise.resolve(true)
     return this.run(false)
   }
@@ -407,10 +651,15 @@ export class StockCountComponent implements OnInit {
   protected async load(): Promise<void> {
     this.loadState_.set('loading')
     try {
-      const [onHand, draft] = await Promise.all([this.service_.loadOnHand(), this.service_.loadOpenDraft()])
+      // The areas never fail the load: without them the page is the whole-kitchen sheet and a retry line.
+      const areas = this.areaData_.loadFailed_() ? this.areaData_.retryLoad() : this.areaData_.ensureLoaded()
+      const [onHand, draft] = await Promise.all([this.service_.loadOnHand(), this.service_.loadOpenDraft(), areas])
       this.onHand_.set(onHand)
       this.applyDraft_(draft)
+      const restored = this.restoreUnsent_(draft)
+      this.offline_.reportReachable()
       this.loadState_.set('ready')
+      if (restored) this.scheduleAutosave_(this.snapshot_())
     } catch (err) {
       this.logging_.error({
         event: 'stock.count.load_failed',
@@ -518,7 +767,7 @@ export class StockCountComponent implements OnInit {
   /** Plan 651: a past draft opens on the sheet (the count in hand is saved first). */
   protected async openPastDraft(count: StockCount): Promise<void> {
     if (count.status !== 'draft') return
-    if (this.hasRealChanges() && !(await this.run(false, true))) return
+    if (this.countChanged_() && !(await this.run(false, true))) return
     this.applyDraft_(count)
     this.view_.set('sheet')
   }
@@ -539,7 +788,9 @@ export class StockCountComponent implements OnInit {
     this.countedDate_.set(clamped)
   }
 
-  protected finalize(): Promise<boolean> {
+  /** Closing the count leaves the sheet and the editor with it (plan 892): unsaved changes ask first. */
+  protected async finalize(): Promise<boolean> {
+    if (!(await this.leaveEditor_())) return false
     return this.run(true)
   }
 
@@ -688,7 +939,7 @@ export class StockCountComponent implements OnInit {
   /** Opens the add-product page for `name`; `heard` is the amount and unit that came with a spoken line. */
   private async addNewProduct_(name: string, heard: { quantity?: number; unit?: string } = {}): Promise<void> {
     // Plan 651 (leave-and-return): the count is saved first, with no confirm, so the numbers are there on return.
-    if (this.hasRealChanges() && !(await this.run(false, true))) return
+    if (this.countChanged_() && !(await this.run(false, true))) return
     this.returnTo_.setPending({ spoken: name, ...heard })
     void this.router_.navigate(['/inventory/add'], { queryParams: { name, returnUrl: '/inventory/count' } })
   }
@@ -710,9 +961,11 @@ export class StockCountComponent implements OnInit {
           : { counted: false, amount: line.quantity, unit: '', fix: line.spokenUnit ?? '' }
       }))
       this.aiRows_.update((set) => new Set(set).add(product._id))
+      this.leaveAreaFor_(product._id)
       return true
     }
     if (!state?.counted) {
+      this.leaveAreaFor_(product._id)
       this.suggest_(product._id, { ...line, unit: line.unit })
       return true
     }
@@ -782,7 +1035,37 @@ export class StockCountComponent implements OnInit {
     this.amounts_.clear()
     this.source_.set(draft?.source ?? 'manual')
     this.draftIds_.set(draft?.draftIds ?? [])
+    this.areaId_.set(this.knownArea_(draft?.areaId))
     this.savedSnapshot_.set(this.snapshot_())
+  }
+
+  /**
+   * Plan 869: a count kept on the phone (no signal at the last save) that is newer than the server's draft goes back on
+   * the sheet; the server draft stays the "saved" baseline, so the page still has changes to send. An older copy, or
+   * one for a draft that is gone, is dropped. Returns true when the copy was applied.
+   */
+  private restoreUnsent_(draft: StockCount | null): boolean {
+    const entry = this.offline_.queued(DRAFT_KIND).find((e) => e.key === DRAFT_KEY)
+    if (!entry) return false
+    const kept = entry.payload as { input?: StockCountInput; draftId?: string | null } | null
+    const keptDraft = kept?.draftId ?? null
+    const newer = entry.queuedAt > (draft?.updatedAt ?? 0)
+    if (!kept?.input || !newer || keptDraft !== (draft?._id ?? null)) {
+      this.offline_.remove(DRAFT_KIND, DRAFT_KEY)
+      return false
+    }
+    const known = new Map(this.kitchen_.products_().map((p) => [p._id, p]))
+    const rows: Record<string, RowState> = {}
+    for (const line of kept.input.lines) {
+      if (known.has(line.productId)) rows[line.productId] = { counted: true, amount: line.quantity, unit: line.unit }
+    }
+    this.rows_.set(rows)
+    this.countedDate_.set(isoFromCountedAt(kept.input.countedAt))
+    this.source_.set(kept.input.source ?? 'manual')
+    this.draftIds_.set(kept.input.draftIds ?? [])
+    this.areaId_.set(this.knownArea_(kept.input.areaId))
+    this.startRetry_()
+    return true
   }
 
   private emptySheet_(): void {
@@ -795,10 +1078,12 @@ export class StockCountComponent implements OnInit {
     this.saving_.set(true)
     this.errorProductId_.set(null)
     const lines = this.countedLines_()
+    const areaId = this.areaId_()
     const input: StockCountInput = {
       countedAt: countedAtFromIso(this.countedDate_(), Date.now()),
       source: this.source_(),
       ...(this.draftIds_().length > 0 && { draftIds: this.draftIds_() }),
+      ...(areaId && { areaId }),
       lines
     }
     try {
@@ -806,9 +1091,19 @@ export class StockCountComponent implements OnInit {
       this.draftId_.set(saved._id)
       this.draftSavedAt_.set(saved.updatedAt ?? Date.now())
       this.savedSnapshot_.set(this.snapshot_())
+      this.offline_.reportReachable()
+      this.offline_.remove(DRAFT_KIND, DRAFT_KEY)
       if (closeIt) {
-        await this.service_.finalize(saved._id)
-        this.userMsg_.onSetSuccessMsg(this.translation_.translate('stk_finalized'))
+        const closed = await this.service_.finalize(saved._id)
+        this.userMsg_.onSetSuccessMsg(
+          this.hasValue_(closed)
+            ? this.translation_.translate('stk_finalized_value').replace('{amount}', formatMoney(closed.totalValue!))
+            : this.translation_.translate('stk_finalized')
+        )
+        // The reminder follows at once, without another request.
+        this.finalCounts_.update(
+          (counts) => counts && [{ status: 'final', countedAt: input.countedAt, areaId: input.areaId }, ...counts]
+        )
         this.emptySheet_()
         try {
           this.onHand_.set(await this.service_.loadOnHand())
@@ -822,6 +1117,13 @@ export class StockCountComponent implements OnInit {
       }
       return true
     } catch (err) {
+      if (OfflineSyncService.isNetworkError(err)) {
+        // No signal: the count stays on the sheet and on the phone, «עוד לא נשלח», and goes out when the signal returns.
+        this.offline_.reportNetworkError()
+        this.offline_.queue(DRAFT_KIND, DRAFT_KEY, { input, draftId: this.draftId_() })
+        this.startRetry_()
+        return false
+      }
       await this.onSaveError_(
         err,
         lines.map((l) => l.productId)
@@ -841,12 +1143,16 @@ export class StockCountComponent implements OnInit {
       context: { status, code: body?.error }
     })
     if (status === 400 && body?.error && LINE_ERRORS.includes(body.error) && typeof body.line === 'number') {
-      const errorId = sentIds[body.line] ?? null
-      this.errorProductId_.set(errorId)
-      // Plan 645: a refused row beyond the drawn page is drawn too, so its mark is visible.
-      const at = errorId === null ? -1 : this.visibleRows_().findIndex((r) => r.product._id === errorId)
-      if (at >= this.limit_()) this.limit_.set(at + 1)
+      this.markRefused_(sentIds[body.line] ?? null)
       this.userMsg_.onSetErrorMsg(this.translation_.translate('stk_line_refused'))
+    } else if (status === 400 && body?.error === 'LINE_OUTSIDE_AREA' && typeof body.line === 'number') {
+      // Plan 863: the area changed elsewhere. The page goes back to «הכל», where the row shows.
+      this.areaId_.set(null)
+      this.markRefused_(sentIds[body.line] ?? null)
+      this.userMsg_.onSetErrorMsg(this.translation_.translate('stk_line_outside_area'))
+    } else if (status === 400 && body?.error === 'UNKNOWN_AREA') {
+      this.areaId_.set(null)
+      this.userMsg_.onSetErrorMsg(this.translation_.translate('stk_save_failed'))
     } else if (status === 409 && body?.error === 'COUNT_FINAL') {
       this.userMsg_.onSetErrorMsg(this.translation_.translate('stk_count_final'))
       this.emptySheet_()
@@ -859,6 +1165,13 @@ export class StockCountComponent implements OnInit {
     } else {
       this.userMsg_.onSetErrorMsg(this.translation_.translate('stk_save_failed'))
     }
+  }
+
+  /** Plan 645: a refused row beyond the drawn page is drawn too, so its mark is visible. */
+  private markRefused_(errorId: string | null): void {
+    this.errorProductId_.set(errorId)
+    const at = errorId === null ? -1 : this.visibleRows_().findIndex((r) => r.product._id === errorId)
+    if (at >= this.limit_()) this.limit_.set(at + 1)
   }
 
   private onReloadError_(err: unknown): void {

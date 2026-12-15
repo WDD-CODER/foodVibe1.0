@@ -15,6 +15,9 @@
     @if (summary_(); as summary) {
       <section class="import-summary c-glass-panel" data-testid="import-summary" role="status">
         <p class="import-summary__text">{{ summaryText_(summary) }}</p>
+        @if (summary.noSupplier; as names) {
+          <p class="import-hint" data-testid="import-saved-no-supplier">{{ noSupplierText(names) }}</p>
+        }
         @if (!embedded()) {
           @if (backHasQuery_) {
             <button type="button" class="c-btn-primary" data-testid="import-back" (click)="goBack()">
@@ -31,9 +34,43 @@
     @if (impact_(); as impact) {
       <app-price-impact-panel [rows]="impact" />
     }
+    @if (gap_(); as gap) {
+      @if (allowed_()) {
+        <section class="c-glass-panel import-credit" data-testid="credit-strip">
+          <span class="import-credit__text" tabindex="0" [appTooltip]="'credit_request_agreed_hint' | translatePipe">{{
+            stripText_()
+          }}</span>
+          <button type="button" class="c-btn-ghost" data-testid="credit-open" (click)="isCreditOpen_.set(true)">
+            {{ 'credit_request_open' | translatePipe }}
+          </button>
+        </section>
+        @if (isCreditOpen_()) {
+          <app-credit-request-dialog
+            [lines]="gap.lines"
+            [supplierName]="gap.supplierName"
+            [phone]="gap.phone"
+            [business]="businessName_()"
+            [reference]="gap.reference"
+            (dismissed)="isCreditOpen_.set(false)"
+          />
+        }
+      }
+    }
+
+    @if (!embedded()) {
+      <section class="import-paste c-glass-panel">
+        <app-pending-units-panel />
+      </section>
+    }
 
     @if (!embedded() || errorKey_()) {
-      <section class="import-paste c-glass-panel" [class.import-paste--compact]="rows_().length > 0">
+      <section
+        class="import-paste c-glass-panel"
+        data-testid="import-drop-area"
+        [class.import-paste--compact]="rows_().length > 0"
+        (dragover)="onDragOver($event)"
+        (drop)="onFilesDropped($event)"
+      >
         @if (!embedded()) {
           <app-form-field label="import_paste_hint" forId="import-text">
             <textarea
@@ -75,6 +112,7 @@
               #uploadInput
               type="file"
               accept="image/jpeg,image/png,image/webp,application/pdf"
+              multiple
               hidden
               data-testid="import-photo-upload-input"
               (change)="onFileChosen($event)"
@@ -90,6 +128,7 @@
               {{ 'import_photo_camera' | translatePipe }}
             </button>
             <button
+              #uploadButton
               type="button"
               class="c-btn-ghost import-photo-btn"
               data-testid="import-photo-upload"
@@ -113,6 +152,7 @@
           </div>
 
           <p class="import-hint" data-testid="import-photo-privacy">{{ 'invoice_file_privacy' | translatePipe }}</p>
+          <p class="import-hint" data-testid="import-drop-hint">{{ 'import_batch_drop_here' | translatePipe }}</p>
         }
 
         @if (errorKey_(); as errorKey) {
@@ -121,6 +161,10 @@
           </p>
         }
       </section>
+    }
+
+    @if (!embedded() && batchFiles_(); as files) {
+      <app-invoice-batch #batch [files]="files" (emptied)="onBatchEmptied()" />
     }
 
     @if (rows_().length > 0) {
@@ -142,6 +186,13 @@
           [vatIncluded]="invoice.header.vatIncluded ?? null"
           [isSupplierMissing]="isSupplierMissing_()"
           [disabled]="isSaving_()"
+          [total]="invoice.header.total ?? null"
+          [vatAmount]="invoice.header.vatAmount ?? null"
+          [readAsCredit]="invoice.header.isCreditNote === true"
+          [(isCreditNote)]="isCreditNote_"
+          [fileId]="invoice.fileId"
+          [canAddSupplier]="invoice.suggestedSupplierId === '' && !!invoice.header.supplierName"
+          (addSupplier)="addPrintedSupplier($event)"
         />
       }
 
@@ -197,6 +248,14 @@
                         {{ 'import_matches_existing' | translatePipe }} {{ item.match.nameHebrew }}
                       </span>
                     }
+                    @if (item.printed?.quantity; as quantity) {
+                      <span class="import-old-price" data-testid="import-quantity">
+                        {{ 'quantity' | translatePipe }}: <span dir="ltr">{{ quantity }}</span>
+                        @if (item.printed?.unit; as unit) {
+                          {{ unit | translatePipe }}
+                        }
+                      </span>
+                    }
                   </td>
                   <td [attr.data-label]="'unit' | translatePipe">
                     @if (item.match) {
@@ -230,14 +289,59 @@
                       [ngModel]="item.row.price"
                       (ngModelChange)="setPrice(item.row.id, $event)"
                     />
+                    @if (item.vatNetted && item.savePrice !== null) {
+                      <span
+                        class="import-old-price"
+                        dir="ltr"
+                        tabindex="0"
+                        data-testid="import-vat-net"
+                        [appTooltip]="'import_vat_net_hint' | translatePipe"
+                      >
+                        {{ formatMoney(item.savePrice) }} {{ 'import_vat_net_note' | translatePipe }}
+                      </span>
+                    }
+                    @if (item.invoiceUnit !== null) {
+                      <span
+                        class="import-old-price"
+                        tabindex="0"
+                        data-testid="import-invoice-unit"
+                        [appTooltip]="'import_invoice_unit_hint' | translatePipe"
+                      >
+                        {{ invoiceUnitText(item.invoiceUnit) }}
+                      </span>
+                    }
+                    @if (item.newUnit; as newUnit) {
+                      <div class="c-stack" data-testid="import-new-unit">
+                        <span class="import-old-price">{{ newUnitText(newUnit.symbol) }}</span>
+                        <label class="c-stack c-stack--start import-old-price">
+                          <span>{{ unitAmountText(item.match!.baseUnit) }}</span>
+                          <!-- prettier-ignore -->
+                          <span appNumberBox><input type="number" class="c-input import-num" dir="ltr" inputmode="decimal" min="0" step="any"
+                              data-testid="import-unit-amount"
+                              [placeholder]="newUnit.amount ?? ''"
+                              [ngModel]="item.row.unitAmount"
+                              (ngModelChange)="setUnitAmount(item.row.id, $event)"
+                            /></span>
+                        </label>
+                        <app-custom-select
+                          [ngModel]="item.row.baseUnit"
+                          (ngModelChange)="updateRow(item.row.id, { baseUnit: $event })"
+                          [options]="unitOptions_"
+                          [compact]="true"
+                          data-testid="import-held-unit"
+                          [disabled]="isSaving_()"
+                        />
+                      </div>
+                    }
                     @if (item.status === 'update' && item.oldPrice !== null) {
-                      @if (item.otherSupplierName !== null) {
+                      @if (item.comparedName !== null) {
                         <span class="import-old-price" data-testid="import-old-price">
-                          {{ wasAtText(item.oldPrice, item.otherSupplierName) }}
+                          {{ wasAtText(item.oldPrice, item.comparedName) }}
                         </span>
                       } @else {
-                        <span class="import-old-price" dir="ltr" data-testid="import-old-price">
-                          {{ 'import_old_price' | translatePipe }} {{ formatMoney(item.oldPrice) }}
+                        <span class="import-old-price" data-testid="import-old-price">
+                          {{ 'import_vs_average' | translatePipe }}
+                          <span dir="ltr">{{ formatMoney(item.oldPrice) }}</span>
                         </span>
                       }
                       @if (item.changePct !== null) {
@@ -333,27 +437,59 @@
                       [class.c-chip--teal]="item.status === 'new'"
                       [class.c-chip--amber]="item.status === 'update'"
                       data-testid="import-status"
+                      [attr.tabindex]="statusHintKey(item.status) ? 0 : null"
+                      [appTooltip]="statusHintKey(item.status) ? (statusHintKey(item.status)! | translatePipe) : null"
                     >
                       {{ statusKey(item.status) | translatePipe }}
                     </span>
+                    @if (item.unitHeld) {
+                      <span
+                        class="c-chip c-chip--amber"
+                        tabindex="0"
+                        data-testid="import-unit-held"
+                        [appTooltip]="'import_unit_held' | translatePipe"
+                      >
+                        {{ 'import_unit_held' | translatePipe }}
+                      </span>
+                    }
                     @if (item.isRiseAlert) {
-                      <span class="c-chip amber" data-testid="import-flag-rise">
+                      <span
+                        class="c-chip amber"
+                        tabindex="0"
+                        data-testid="import-flag-rise"
+                        [appTooltip]="'import_flag_rise_hint' | translatePipe"
+                      >
                         <lucide-icon name="trending-up" [size]="12" />
                         {{ 'import_flag_price_rise' | translatePipe }}
                       </span>
                     }
                     @if (item.row.needsReview) {
-                      <span class="c-chip amber" data-testid="import-flag-review">
+                      <span
+                        class="c-chip amber"
+                        tabindex="0"
+                        data-testid="import-flag-review"
+                        [appTooltip]="flagReason(item.row)! | translatePipe"
+                      >
                         {{ 'import_flag_review' | translatePipe }}
                       </span>
                     }
                     @if (item.hasUnknownPurchaseUnit) {
-                      <span class="c-chip amber" data-testid="import-flag-unknown-unit">
+                      <span
+                        class="c-chip amber"
+                        tabindex="0"
+                        data-testid="import-flag-unknown-unit"
+                        [appTooltip]="'import_flag_unknown_unit_hint' | translatePipe"
+                      >
                         {{ 'import_flag_unknown_unit' | translatePipe }}
                       </span>
                     }
                     @if (item.row.duplicate) {
-                      <span class="c-chip amber" data-testid="import-flag-duplicate">
+                      <span
+                        class="c-chip amber"
+                        tabindex="0"
+                        data-testid="import-flag-duplicate"
+                        [appTooltip]="'import_flag_duplicate_hint' | translatePipe"
+                      >
                         {{ 'import_flag_duplicate' | translatePipe }}
                       </span>
                     }

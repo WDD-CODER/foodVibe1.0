@@ -211,7 +211,7 @@
   }
 
   // Plan 371 — responsive form.
-  // ≥768px: the basic fields sit in two columns; the container grows a little.
+  // Tablet up: the basic fields sit in two columns; the container grows a little.
   @media (min-width: $break-tablet-min) {
     max-width: 44rem;
 
@@ -226,7 +226,7 @@
     }
   }
 
-  // Phone (≤767px): tighter padding, everything stacks, actions full width.
+  // Phone (≤599px): tighter padding, everything stacks, actions full width.
   @media (max-width: $break-phone-max) {
     padding: var(--space-3);
 

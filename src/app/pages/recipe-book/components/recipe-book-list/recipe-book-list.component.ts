@@ -28,6 +28,7 @@ import { TranslationService } from '@services/translation.service'
 import { MetadataRegistryService } from '@services/metadata-registry.service'
 import { UserService } from '@services/user.service'
 import { PermissionService } from '@services/permission.service'
+import { ModuleService } from '@services/module.service'
 import { DateFieldComponent } from 'src/app/shared/date-field/date-field.component'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
@@ -141,12 +142,15 @@ export class RecipeBookListComponent implements OnInit, OnDestroy {
   private readonly metadataRegistry = inject(MetadataRegistryService)
   private readonly userService = inject(UserService)
   private readonly permission = inject(PermissionService)
+  private readonly moduleService = inject(ModuleService)
   private readonly heroFab = inject(HeroFabService)
   private readonly aiRecipeModal = inject(AiRecipeModalService)
   protected readonly rowActions = inject(RecipeRowActionsService)
 
   // 4. SIGNALS & CONSTANTS
   protected readonly isLoggedIn = this.userService.isLoggedIn
+  /** Plan 841: the menu-import entry shows only for a business with the AI creation module. */
+  protected readonly canImportMenu = computed(() => this.moduleService.has('ai_create'))
   /** Staff may delete only the recipes and dishes they created (plan 428). */
   protected readonly canDelete_ = (recipe: Recipe): boolean =>
     this.permission.can('delete', { type: recipe.recipeType === 'dish' ? 'dishes' : 'recipes', doc: recipe })
@@ -387,9 +391,9 @@ export class RecipeBookListComponent implements OnInit, OnDestroy {
 
   protected isEmptyList_ = computed(() => this.kitchenState.recipes_().length === 0)
 
-  /** The list holds recipes and dishes, so it is ready only when both loads worked (plan 779). */
+  /** The list holds recipes and dishes costed from products, so it is ready only when all three loads worked (plan 779). */
   protected readonly loadState = computed<EntityLoadState>(() => {
-    const states = [this.recipeData.loadState_(), this.dishData.loadState_()]
+    const states = [this.productData.loadState_(), this.recipeData.loadState_(), this.dishData.loadState_()]
     return (['failed', 'loading', 'idle'] as const).find((state) => states.includes(state)) ?? 'ready'
   })
 
@@ -408,6 +412,8 @@ export class RecipeBookListComponent implements OnInit, OnDestroy {
   )
 
   constructor() {
+    // plan 896: the page loads its own data (the route no longer blocks); rows wait for all three loads
+    void Promise.all([this.productData.ensureLoaded(), this.recipeData.ensureLoaded(), this.dishData.ensureLoaded()])
     const panel = useResponsivePanelState('recipe-book')
     this.isPanelOpen_ = panel.isPanelOpen_
     this.togglePanelState_ = panel.togglePanel
@@ -535,6 +541,10 @@ export class RecipeBookListComponent implements OnInit, OnDestroy {
   // UI handlers — navigation
   protected onAddRecipe(): void {
     this.router.navigate(['/recipe-builder'])
+  }
+
+  protected onImportMenu(): void {
+    void this.router.navigate(['/recipe-book/import'])
   }
 
   protected onEditRecipe(recipe: Recipe): void {

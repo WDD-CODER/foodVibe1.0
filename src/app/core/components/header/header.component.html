@@ -43,7 +43,26 @@
             }
           }
         </div>
+        <button
+          type="button"
+          class="c-icon-btn"
+          (click)="signOutEverywhere()"
+          [attr.aria-label]="'sign_out_everywhere' | translatePipe"
+          [appTooltip]="'sign_out_everywhere_tip' | translatePipe"
+        >
+          <lucide-icon name="log-out" [size]="14"></lucide-icon>
+        </button>
       </div>
+      <button
+        type="button"
+        class="c-icon-btn"
+        data-testid="support-open"
+        [attr.aria-label]="'support_open' | translatePipe"
+        [appTooltip]="'support_open' | translatePipe"
+        (click)="openSupport()"
+      >
+        <lucide-icon name="message-circle" [size]="16" aria-hidden="true"></lucide-icon>
+      </button>
       <app-notification-bell />
     } @else {
       <button
@@ -72,6 +91,18 @@
           }}</span>
         }
         <lucide-icon [name]="link.icon" size="16"></lucide-icon>
+      </a>
+    }
+    @if (openBalanceCount_() > 0) {
+      <a
+        class="nav-pill"
+        data-testid="header-open-balances"
+        routerLink="/menu-library"
+        [queryParams]="{ balances: 1 }"
+        [appTooltip]="openBalanceTip_()"
+      >
+        {{ 'balances_open' | translatePipe }}
+        <span class="c-chip__count">{{ openBalanceCount_() }}</span>
       </a>
     }
   </app-scroll-rail>
@@ -163,6 +194,25 @@
             }
           }
           <app-notification-bell variant="menu" (picked)="isMobileAvatarOpen.set(false)" />
+          @if (openBalanceCount_() > 0) {
+            <a
+              class="profile-menu__item"
+              role="menuitem"
+              data-testid="header-open-balances-menu"
+              routerLink="/menu-library"
+              [queryParams]="{ balances: 1 }"
+              [appTooltip]="openBalanceTip_()"
+              (click)="toggleMobileAvatar()"
+            >
+              <lucide-icon name="library" size="16"></lucide-icon>
+              {{ 'balances_open' | translatePipe }}
+              <span class="c-chip__count">{{ openBalanceCount_() }}</span>
+            </a>
+          }
+          <button type="button" class="profile-menu__item" role="menuitem" (click)="openSupport()">
+            <lucide-icon name="message-circle" size="16"></lucide-icon>
+            {{ 'support_open' | translatePipe }}
+          </button>
           @if (isOwner_()) {
             <a class="profile-menu__item" role="menuitem" routerLink="/settings" (click)="toggleMobileAvatar()">
               <lucide-icon name="sliders-vertical" size="16"></lucide-icon>
@@ -175,6 +225,10 @@
               {{ 'platform_dashboard' | translatePipe }}
             </a>
           }
+          <button type="button" class="profile-menu__item" role="menuitem" (click)="signOutEverywhere()">
+            <lucide-icon name="log-out" size="16"></lucide-icon>
+            {{ 'sign_out_everywhere' | translatePipe }}
+          </button>
           <button type="button" class="profile-menu__logout" role="menuitem" (click)="logout()">
             <lucide-icon name="log-out" [size]="16"></lucide-icon>
             {{ 'log_out' | translatePipe }}
@@ -231,3 +285,7 @@
     </a>
   }
 </nav>
+
+@if (isSupportOpen_()) {
+  <app-support-modal (closed)="isSupportOpen_.set(false)" />
+}

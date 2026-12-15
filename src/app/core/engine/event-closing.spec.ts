@@ -137,3 +137,63 @@ describe('computeClosingResult', () => {
     expect(r.accuracyPts).toBeNull()
   })
 })
+
+describe('computeClosingResult with purchases (plan 831)', () => {
+  const purchase = (id: string, amount: number) => ({ _id: id, store: 'שוק', amount, photos: [] })
+
+  it('is unchanged with no purchases', () => {
+    const r = computeClosingResult(snapshot, closingWith(1000, 2000))
+    expect(r.purchasesTotal).toBe(0)
+    expect(r.actualCosts).toBe(4000)
+  })
+
+  it('two purchases lower the profit by their sum', () => {
+    const base = computeClosingResult(snapshot, closingWith(1000, 2000))
+    const closing = { ...closingWith(1000, 2000), purchases: [purchase('a', 250), purchase('b', 100)] }
+    const r = computeClosingResult(snapshot, closing)
+    expect(r.purchasesTotal).toBe(350)
+    expect(r.actualProfit).toBe(base.actualProfit - 350)
+    expect(r.profitDiff).toBe(base.profitDiff - 350)
+  })
+
+  it('counts purchases and a typed extra-costs number together', () => {
+    const closing = { ...closingWith(1000, 2000, 500), purchases: [purchase('a', 250)] }
+    expect(computeClosingResult(snapshot, closing).actualCosts).toBe(3750)
+  })
+
+  it('moves accuracyPts with purchases', () => {
+    const base = computeClosingResult(snapshot, closingWith(1000, 2000))
+    const r = computeClosingResult(snapshot, { ...closingWith(1000, 2000), purchases: [purchase('a', 1000)] })
+    expect(r.accuracyPts).toBeCloseTo((base.accuracyPts ?? 0) - 10, 9)
+  })
+
+  it('does not change missingAmounts', () => {
+    const closing = { ...closingWith(undefined, 2000), purchases: [purchase('a', 250)] }
+    expect(computeClosingResult(snapshot, closing).missingAmounts).toBe(1)
+  })
+})
+
+describe('computeClosingResult with labour (plan 830)', () => {
+  const withLabour: PlanSnapshot = { ...snapshot, labourCost: 500, plannedProfit: 5500, plannedProfitPct: 55 }
+
+  it('a typed actual labour wins', () => {
+    const closing = { ...initClosing(withLabour), actualLabourCosts: 900 }
+    const r = computeClosingResult(withLabour, closing)
+    expect(r.actualLabour).toBe(900)
+    expect(r.plannedLabour).toBe(500)
+    expect(r.actualCosts).toBe(3000 + 1000 + 900)
+    expect(r.profitDiff).toBe(-400)
+  })
+  it('empty falls back to the planned labour', () => {
+    const r = computeClosingResult(withLabour, initClosing(withLabour))
+    expect(r.actualLabour).toBe(500)
+    expect(r.actualCosts).toBe(4500)
+    expect(r.profitDiff).toBe(0)
+  })
+  it("an old snapshot without labourCost gives today's numbers", () => {
+    const r = computeClosingResult(snapshot, initClosing(snapshot))
+    expect(r.plannedLabour).toBe(0)
+    expect(r.actualLabour).toBe(0)
+    expect(r.actualCosts).toBe(4000)
+  })
+})

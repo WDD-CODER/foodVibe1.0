@@ -63,6 +63,10 @@
     font-weight: 600;
   }
 
+  .ds-row__cell--num input {
+    text-overflow: ellipsis;
+  }
+
   .ds-row__ellipsis {
     overflow: hidden;
     min-inline-size: 0;
@@ -99,5 +103,26 @@
       max-inline-size: 100%;
       white-space: normal;
     }
+  }
+}
+
+/* Plan 901: a number cell is a one-track grid whose track may shrink to the cell, so the box takes the cell's width
+   and never more (as a flex item it kept its input's width and spilled over the type column). Outside the layer, so
+   it beats the engine's unlayered list-cell display. */
+.ds-row__cell--num {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+}
+
+/* Plan 901: a 4rem number cell keeps room for its digits: less padding around the box on a phone. Outside the
+   layer, so it beats the engine's unlayered list-cell and number-box padding. */
+@media (max-width: $break-phone-max) {
+  .ds-row__cell--num {
+    padding-inline: var(--space-1);
+  }
+
+  .ds-row__cell--num > .c-input-wrapper {
+    padding-inline: var(--space-2);
   }
 }

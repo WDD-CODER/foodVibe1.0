@@ -31,8 +31,8 @@ Each default is one `### <id>` section with these fields, one `- field: value` l
 - how: src/app/core/guards/pending-changes.guard.ts (canDeactivate in app.routes.ts; the entity-form family)
 - check: card
 - card: the form's page · change one field, then follow a link out of the page · a question asks whether to leave or stay
-- check: files: **/*.component.ts; trigger: \b(?:FormGroup|FormBuilder|FormControl|NgForm|ngModel)\b; evidence: {stem}[\s\S]{0,300}canDeactivate\s*:; in: src/app/app.routes.ts; exclude: src/app/pages/recipe-builder/components/recipe-ingredients-table/**, src/app/pages/recipe-builder/components/recipe-workflow/**
-- exceptions: a read-only form, a search box or a filter bar; declare `exception — why: <one line>`. A part of a page whose route already has the guard (the recipe builder's ingredients table and steps: the page asks, not its parts) is listed in the rule's `exclude` (Human, 2026-11-25, plan 742).
+- check: files: **/*.component.ts; trigger: \b(?:FormGroup|FormBuilder|FormControl|NgForm|ngModel)\b; evidence: {stem}[\s\S]{0,300}canDeactivate\s*:; in: src/app/app.routes.ts; exclude: src/app/pages/recipe-builder/components/recipe-ingredients-table/**, src/app/pages/recipe-builder/components/recipe-workflow/**, src/app/pages/recipe-builder/components/recipe-header/**
+- exceptions: a read-only form, a search box or a filter bar; declare `exception — why: <one line>`. A part of a page whose route already has the guard (the recipe builder's ingredients table and steps: the page asks, not its parts) is listed in the rule's `exclude` (Human, 2026-11-25, plan 742; the recipe header, Human, ask 885-1).
 - turned on: the Human, 2026-11-22
 
 ### activity-log-on-write
@@ -128,9 +128,9 @@ Each default is one `### <id>` section with these fields, one `- field: value` l
 ### one-breakpoint-set
 
 - status: on
-- rule: Every screen changes layout at the same three widths: phone up to 767px, tablet up to 1023px, desktop from 1024px; no screen picks its own width.
+- rule: Every screen changes layout at the same five widths: small phone up to 389px, phone up to 599px, tablet up to 1023px, desktop up to 1439px, large screen from 1440px; no screen picks its own width.
 - applies when: screen
-- how: the shared breakpoint names at the top of src/styles.scss ($break-phone-max, $break-tablet-max), used in every @media; plan 656 makes them the only set
+- how: the shared breakpoint names at the top of src/styles.scss ($break-phone-small-max, $break-phone-max, $break-tablet-max, $break-large-min), used in every @media; plans 656 and 874 make them the only set
 - check: files: src/**/*.scss; trigger: @media[^{]*\(\s*m(?:in|ax)-width:\s*\d+(?:\.\d+)?(?:px|em|rem); evidence: (?!x)x
 - exceptions: (say where it does not apply)
 - turned on: the Human, 2026-11-22
@@ -298,3 +298,27 @@ Each default is one `### <id>` section with these fields, one `- field: value` l
 - card: any list or panel while it loads · watch the loader · it sits in the middle of the loading area, not at its edge or in a small box of its own
 - exceptions: (say where it does not apply)
 - turned on: the Human, 2026-12-03
+
+### ai-knows-now
+
+- status: on
+- rule: Every AI request that can involve time (today, tomorrow, next week, a date or a deadline) is told the current date, weekday and time in Israel, and its examples never carry a fixed year.
+- applies when: custom
+- plan words: \b(AI|Gemini|prompt|LLM)\b
+- how: one shared server helper that builds the now line (made from todayBlock in server/services/frontdesk-prompt.js), used by every AI route in server/routes/ai.js and every service that calls Gemini
+- check: card
+- card: create menu from AI · ask for an event tomorrow · the event gets tomorrow's real date
+- exceptions: (say where it does not apply)
+- turned on: the Human, 2026-12-06
+
+### show-source-file
+
+- status: on
+- rule: Anything the app makes from an uploaded image or file keeps that file, and what it made shows a small preview or show-source button that opens the original.
+- applies when: custom
+- plan words: \b(upload(ed|s)?|photo|image|scan(ned)?|attachment)\b
+- how: the storedFiles collection (shared/schemas/entities/stored-file.schema.ts) holds the file; app-source-file-button (src/app/shared/source-file-button/) opens it, SourceFileService (src/app/core/services/source-file.service.ts) keeps it
+- check: card
+- card: menu photo import or invoice import · press show source on what it made · the original image or file opens
+- exceptions: (say where it does not apply)
+- turned on: the Human, 2026-12-06

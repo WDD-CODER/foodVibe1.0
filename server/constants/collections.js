@@ -31,9 +31,13 @@ const COLLECTIONS = [
   { name: 'equipment',           userData: true,  cloneable: true,  backup: true,  searchable: false, softDelete: true },
   { name: 'venues',           userData: true,  cloneable: true,  backup: true,  searchable: false, softDelete: true },
   { name: 'menuEvents',          userData: true,  cloneable: true,  backup: true,  searchable: false, softDelete: true },
+  // Plan 832: a saved menu an owner starts new events from; owner-only write, no clone, hard delete.
+  { name: 'eventTemplates',          userData: true,  cloneable: false, backup: true,  searchable: false, softDelete: false },
   // Plan 764 (C-DESIGN): the stored looks of a business's menus; not cloneable (no _masterId), soft delete (Trash).
   { name: 'menuDesigns',              userData: true,  cloneable: false, backup: true,  searchable: false, softDelete: true },
-  { name: 'VERSION_HISTORY',          userData: true,  cloneable: false, backup: true,  searchable: false },
+  // Plan 850: a saved group of events bought and prepped together; not cloneable, soft delete (Trash).
+  { name: 'productionUnits',         userData: true,  cloneable: false, backup: true,  searchable: false, softDelete: true },
+  { name: 'VERSION_HISTORY',         userData: true,  cloneable: false, backup: true,  searchable: false },
   { name: 'activity_log',             userData: true,  cloneable: false, backup: true,  searchable: false },
   // The v1 single-doc registries (KITCHEN_UNITS/PREPARATIONS/CATEGORIES/ALLERGENS/LABELS/
   // COURSES, MENU_TYPES, MENU_EVENT_TYPES, MENU_SECTION_CATEGORIES, EQUIPMENT_CUSTOM_CATEGORIES)
@@ -69,6 +73,12 @@ const COLLECTIONS = [
   { name: 'menuDishes',               userData: true , cloneable: false, backup: true , searchable: false, softDelete: false },
   { name: 'dishSalesMonths',          userData: true , cloneable: false, backup: true , searchable: false, softDelete: false },
   { name: 'dishSalesAliases',         userData: true , cloneable: false, backup: true , searchable: false, softDelete: false },
+  // Plan 845: a saved order to a supplier, written through the generic API (owner and staff); hard delete.
+  { name: 'purchaseOrders',           userData: true , cloneable: false, backup: true , searchable: false, softDelete: false },
+  // Plan 846: goods received against an order; read through the generic API, every write goes through routes/receiving.js.
+  { name: 'goodsReceipts',            userData: true , cloneable: false, backup: true , searchable: false, softDelete: false, routerWrites: true },
+  { name: 'stockMovements',           userData: true , cloneable: false, backup: true , searchable: false, softDelete: false, routerWrites: true }, // plan 861
+  { name: 'wasteEntries',             userData: true , cloneable: false, backup: true , searchable: false, softDelete: false, routerWrites: true }, // plan 862
   // Server-only (no generic API).
   { name: 'priceHistory',             userData: false, cloneable: false, backup: false, searchable: false, softDelete: false }, // C-INVOICE, plan 625
   { name: 'invoiceAliases',           userData: false, cloneable: false, backup: false, searchable: false, softDelete: false }, // C-ALIAS, plan 627
@@ -77,16 +87,24 @@ const COLLECTIONS = [
   { name: 'storedFiles',              userData: false, cloneable: false, backup: false, searchable: false, softDelete: false }, // C-FILES, plan 619
   { name: 'businessAccess',           userData: false, cloneable: false, backup: false, searchable: false, softDelete: false }, // C-ACCESS, plan 631
   { name: 'notifications',             userData: false, cloneable: false, backup: false, searchable: false, softDelete: false }, // C-NOTIFY, plan 646
-  { name: 'monthPlans',               userData: false, cloneable: false, backup: false, searchable: false, softDelete: false }, // plan 727, written only by routes/month-plans.js
+  { name: 'dishSalesDays',            userData: false, cloneable: false, backup: false, searchable: false, softDelete: false }, // plan 864, written only by routes/sales-days.js
+  { name: 'monthPlans',              userData: false, cloneable: false, backup: false, searchable: false, softDelete: false }, // plan 727, written only by routes/month-plans.js
   // Plan 662 (C-REGISTRY-R): the Restaurant program. The two readable types are read through the generic API (gated by
   // module `tables`); every write goes through their router.
   { name: 'floorPlans',               userData: true , cloneable: false, backup: true , searchable: false, softDelete: false, routerWrites: true }, // C-FLOOR, filled by plan 664
   { name: 'waitlistEntries',          userData: true , cloneable: false, backup: true , searchable: false, softDelete: false, routerWrites: true }, // C-WAIT, filled by plan 673
+  // Plan 863: storage areas of the stock count, written through the generic API (owner and consultant); staff read.
+  { name: 'stockAreas',               userData: true , cloneable: false, backup: true , searchable: false, softDelete: false },
+  // Plan 882: a menu import kept until it is done, written through the generic API; not cloneable, soft delete.
+  { name: 'menuImports',              userData: true , cloneable: false, backup: true , searchable: false, softDelete: true },
   // Server-only (no generic API).
   { name: 'conversations',            userData: false, cloneable: false, backup: false, searchable: false, softDelete: false }, // C-CONV, plan 675
   { name: 'messages',                 userData: false, cloneable: false, backup: false, searchable: false, softDelete: false }, // C-CONV, plan 675
   { name: 'tableHolds',               userData: false, cloneable: false, backup: false, searchable: false, softDelete: false }, // C-HOLD, INV-7, plan 667
   { name: 'assistantRuns',            userData: false, cloneable: false, backup: false, searchable: false, softDelete: false }, // C-RUNS, plan 752: server-only; read through routes/assistant-runs.js
+  { name: 'eventQuotes',             userData: false, cloneable: false, backup: false, searchable: false, softDelete: false }, // plan 829: client price quotes, written only by routes/event-quotes.js
+  { name: 'prepSheets',               userData: false, cloneable: false, backup: false, searchable: false, softDelete: false }, // plan 848: live prep sheets, written only by routes/prep-sheets.js
+  { name: 'dailyPrepSheets',          userData: false, cloneable: false, backup: false, searchable: false, softDelete: false }, // plan 859: daily prep sheets by station, written only by routes/daily-prep.js
   // Plan 760: platform-wide settings, no businessId. One document so far (`assistant-engine`), written by the platform admin only.
   { name: 'platformSettings',         userData: false, cloneable: false, backup: false, searchable: false, softDelete: false },
 ]

@@ -141,6 +141,48 @@ describe('server-owned fields', () => {
   })
 })
 
+describe('changing the cost source (plan 883)', () => {
+  const dishOf = async (body) => {
+    const made = await request(app).post(url('menuDishes')).set(as(OWNER)).send(menuDishBody({ name: 'מנה', ...body }))
+    expect(made.status).toBe(201)
+    return made.body._id
+  }
+  const components = [{ kind: 'recipe', id: 'r1', amount: 150, unit: 'gram' }, { kind: 'product', id: 'p1', amount: 0.1, unit: 'kg' }]
+
+  it('an old recipe dish saved as components keeps no recipeId', async () => {
+    const id = await dishOf({ costSource: 'recipe', recipeId: 'r1' })
+    const put = await request(app).put(url('menuDishes', `/${id}`)).set(as(OWNER)).send({ costSource: 'components', components })
+    expect(put.status).toBe(200)
+    const stored = await db('menuDishes').findOne({ _id: id })
+    expect(stored).toMatchObject({ costSource: 'components', components })
+    expect(stored).not.toHaveProperty('recipeId')
+  })
+
+  it('a product dish saved as typed, and a components dish saved as units, drop the old source fields', async () => {
+    const product = await dishOf({ costSource: 'product', productId: 'p1', productAmount: 0.2, productUnit: 'kg' })
+    expect((await request(app).put(url('menuDishes', `/${product}`)).set(as(OWNER)).send({ costSource: 'typed', typedCost: 9 })).status).toBe(200)
+    const typed = await db('menuDishes').findOne({ _id: product })
+    for (const key of ['productId', 'productAmount', 'productUnit']) expect(typed).not.toHaveProperty(key)
+    expect(typed.typedCost).toBe(9)
+
+    const parts = await dishOf({ costSource: 'components', components })
+    expect((await request(app).put(url('menuDishes', `/${parts}`)).set(as(OWNER)).send({ costSource: 'units' })).status).toBe(200)
+    expect(await db('menuDishes').findOne({ _id: parts })).not.toHaveProperty('components')
+  })
+
+  it('a PUT without a cost source keeps the stored source fields', async () => {
+    const id = await dishOf({ costSource: 'recipe', recipeId: 'r1' })
+    expect((await request(app).put(url('menuDishes', `/${id}`)).set(as(OWNER)).send({ name: 'מנה אחרת' })).status).toBe(200)
+    expect(await db('menuDishes').findOne({ _id: id })).toMatchObject({ costSource: 'recipe', recipeId: 'r1', name: 'מנה אחרת' })
+  })
+
+  it('a wrong field for the sent source is still refused', async () => {
+    const id = await dishOf({ costSource: 'recipe', recipeId: 'r1' })
+    const put = await request(app).put(url('menuDishes', `/${id}`)).set(as(OWNER)).send({ costSource: 'typed', typedCost: 3, recipeId: 'r1' })
+    expect(put.status).toBe(400)
+  })
+})
+
 describe('refusals', () => {
   it('a PUT or DELETE of a closed month answers 409 MONTH_CLOSED and changes nothing', async () => {
     const made = await request(app).post(url('dishSalesMonths')).set(as(OWNER)).send(BODY.dishSalesMonths())

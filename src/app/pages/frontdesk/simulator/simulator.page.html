@@ -155,8 +155,11 @@
     </aside>
 
     <div class="sim-phone-col">
-      <div class="sim-phone" data-testid="sim-phone-frame">
-        @if (guest_(); as g) {
+      <div class="sim-phone" [class.sim-phone--empty]="!guest_()" data-testid="sim-phone-frame">
+        @if (!guest_()) {
+        <!-- Plan 901: no guest yet: say how to start instead of a blank frame. -->
+        <app-empty-state messageKey="sim_frame_empty" icon="message-circle" data-testid="sim-frame-empty" />
+        } @if (guest_(); as g) {
         <header class="sim-phone-top">
           <strong data-testid="sim-phone-name">{{ g.name }}</strong>
           @if (g.conversationId) {
@@ -185,6 +188,13 @@
           <app-empty-state messageKey="sim_load_failed" icon="flask-conical" />
           } @else if (g.conversationId) {
           <app-loader size="medium" />
+          } @else {
+          <app-empty-state
+            messageKey="sim_thread_empty"
+            icon="message-circle"
+            [compact]="true"
+            data-testid="sim-thread-empty"
+          />
           }
         </app-scroll-area>
         @if (heldByStaff_()) {

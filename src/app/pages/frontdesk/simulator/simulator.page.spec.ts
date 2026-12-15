@@ -19,6 +19,8 @@ const DICT: Record<string, string> = {
   sim_banner: 'מצב בדיקה — שום הודעה לא נשלחת החוצה',
   sim_owner_only: 'הסימולטור פתוח לבעל העסק בלבד',
   sim_no_guests: 'אין אורחי בדיקה',
+  sim_frame_empty: 'בחרו אורח בדיקה מהרשימה, או פתחו אורח חדש, כדי להתחיל שיחה',
+  sim_thread_empty: 'עוד אין הודעות. כתבו הודעה כמו לקוח כדי להתחיל',
   sim_real_client: 'המספר הזה שייך ללקוח אמיתי. בחרו מספר אחר',
   sim_send_failed: 'ההודעה לא נשלחה',
   sim_window_open: 'חלון 24 השעות פתוח עוד {time}',
@@ -175,6 +177,23 @@ describe('SimulatorPage (plan 678)', () => {
     expect(text(byId('sim-banner'))).toContain('מצב בדיקה — שום הודעה לא נשלחת החוצה')
     expect(el().textContent).toContain('אין אורחי בדיקה')
     expect(data['list']).toHaveBeenCalledWith({ test: true })
+  })
+
+  it('plan 901: with no guest the frame shows how to start, and a new guest sees an empty-thread message', async () => {
+    await create()
+    const frame = byId('sim-phone-frame')!
+    expect(frame.querySelector('app-empty-state')).not.toBeNull()
+    expect(text(byId('sim-frame-empty'))).toContain('בחרו אורח בדיקה')
+    expect(byId('sim-text')).toBeNull()
+    byId('sim-new')!.click()
+    await settle()
+    await type('sim-name', 'אורח')
+    await type('sim-phone', '0501234567')
+    byId('sim-start')!.click()
+    await settle()
+    expect(byId('sim-frame-empty')).toBeNull()
+    expect(text(byId('sim-thread-empty'))).toContain('כתבו הודעה')
+    expect(byId('sim-text')).not.toBeNull()
   })
 
   it('shows staff only the owner-only message, no chat and no call', async () => {

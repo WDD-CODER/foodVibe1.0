@@ -54,25 +54,14 @@ describe('ChipSearchDropdownComponent', () => {
     expect(new Set(ids).size).toBe(6)
   })
 
-  it('shows the clear button only with a query; clearing keeps the full list open', () => {
+  it('has no clear button, even with a query (plan 896)', () => {
     const el = input('.first')
-    const clearBtn = (): HTMLButtonElement | null => root.querySelector('.first app-input-clear button.is-visible')
-    expect(clearBtn()).toBeNull()
-
     el.dispatchEvent(new Event('focus'))
     el.value = 'ban'
     el.dispatchEvent(new Event('input'))
     fixture.detectChanges()
     expect(root.querySelectorAll('.first .dropdown-item[role="option"]').length).toBe(1)
-    const btn = clearBtn()
-    expect(btn).not.toBeNull()
-
-    btn?.click()
-    fixture.detectChanges()
-    expect(el.value).toBe('')
-    expect(clearBtn()).toBeNull()
-    expect(root.querySelectorAll('.first .dropdown-item[role="option"]').length).toBe(3)
-    expect(document.activeElement).toBe(el)
+    expect(root.querySelector('app-input-clear')).toBeNull()
   })
 
   it('closes its list on a pointer-down outside, even when a popup stops the event (plan 804)', () => {

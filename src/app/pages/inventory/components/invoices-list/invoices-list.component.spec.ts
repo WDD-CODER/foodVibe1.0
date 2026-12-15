@@ -4,8 +4,11 @@ import { provideRouter, Router, UrlTree } from '@angular/router'
 import { FileText, LucideAngularModule } from 'lucide-angular'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
 import type { Invoice } from '@schemas/entities'
+import { BusinessService } from '@services/business.service'
+import { currentMonthKey, shiftMonthKey } from 'src/app/core/utils/month-key.util'
 import { InvoiceDataService } from '@services/invoice-data.service'
 import { PermissionService } from '@services/permission.service'
+import { SourceFileService } from '@services/source-file.service'
 import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
 import { InvoicesListComponent } from './invoices-list.component'
@@ -36,7 +39,7 @@ describe('InvoicesListComponent', () => {
     loadState = signal('ready')
     retryLoad = jasmine.createSpy('retryLoad').and.resolveTo()
     reloadFromStorage = jasmine.createSpy('reloadFromStorage').and.resolveTo()
-    openFile = jasmine.createSpy('openFile').and.resolveTo(true)
+    openFile = jasmine.createSpy('open').and.resolveTo('opened')
     onSetErrorMsg = jasmine.createSpy('onSetErrorMsg')
     TestBed.configureTestingModule({
       imports: [InvoicesListComponent, LucideAngularModule.pick({ ...TEST_LUCIDE_ICONS, FileText })],
@@ -44,10 +47,17 @@ describe('InvoicesListComponent', () => {
         provideRouter([]),
         {
           provide: InvoiceDataService,
-          useValue: { allInvoices_: invoices, loadState_: loadState, retryLoad, reloadFromStorage, openFile }
+          useValue: { allInvoices_: invoices, loadState_: loadState, retryLoad, reloadFromStorage }
         },
+        { provide: SourceFileService, useValue: { open: openFile, info: () => Promise.resolve({ openable: true }) } },
+        { provide: BusinessService, useValue: { business_: signal(null) } },
         { provide: PermissionService, useValue: { can: () => isOwner } },
-        { provide: TranslationService, useValue: { translate: (key: string) => key } },
+        {
+          provide: TranslationService,
+          useValue: {
+            translate: (key: string) => (key === 'accounting_export_counts' ? 'I={invoices} L={left} C={check}' : key)
+          }
+        },
         { provide: UserMsgService, useValue: { onSetErrorMsg } }
       ]
     })
@@ -76,9 +86,15 @@ describe('InvoicesListComponent', () => {
   it('shows the owner the lines count and the file button', async () => {
     await setup([invoice('a', { invoiceNumber: 'INV-1', fileId: 'f1' })])
     expect(byId('invoice-lines')?.textContent?.trim()).toBe('2')
-    byId('invoice-open-file')!.click()
+    byId('source-file-button')!.click()
     expect(openFile).toHaveBeenCalledOnceWith('f1')
     expect(el().textContent).toContain('INV-1')
+  })
+
+  it('marks a credit note, and only it (plan 881)', async () => {
+    await setup([invoice('credit', { invoiceDate: '2026-03-01', isCreditNote: true }), invoice('plain')])
+    expect(all('invoice-credit').map((c) => c.textContent?.trim())).toEqual(['invoice_credit_note'])
+    expect(all('invoice-row')[0].querySelector('[data-testid="invoice-credit"]')).not.toBeNull()
   })
 
   it('shows invoice_no_file when there is no file', async () => {
@@ -89,8 +105,8 @@ describe('InvoicesListComponent', () => {
 
   it('shows an error message when the file cannot be opened', async () => {
     await setup([invoice('a', { fileId: 'f1' })])
-    openFile.and.resolveTo(false)
-    byId('invoice-open-file')!.click()
+    openFile.and.resolveTo('failed')
+    byId('source-file-button')!.click()
     await fixture.whenStable()
     expect(onSetErrorMsg).toHaveBeenCalledWith('invoice_file_open_failed')
   })
@@ -135,5 +151,60 @@ describe('InvoicesListComponent', () => {
     await setup([], false)
     expect(byId('invoices-empty')).not.toBeNull()
     expect(el().querySelector('app-empty-state button')).toBeNull()
+  })
+
+  describe('accounting export (plan 865)', () => {
+    const lastMonthDay = () => shiftMonthKey(currentMonthKey(), -1) + '-15'
+    const priced = (id: string) =>
+      invoice(id, {
+        invoiceDate: lastMonthDay(),
+        vatIncluded: true,
+        lines: [{ printedName: 'a', lineTotal: 118 }] as Invoice['lines']
+      })
+
+    beforeEach(() => localStorage.removeItem('accounting-export-codes'))
+
+    it('shows the export button to the owner only', async () => {
+      await setup([priced('a')], false)
+      expect(byId('invoices-export')).toBeNull()
+    })
+
+    it('lists the counts of the picked period in the dialog', async () => {
+      await setup([priced('a'), priced('b'), invoice('none', { invoiceDate: lastMonthDay() })])
+      byId('invoices-export')!.click()
+      fixture.detectChanges()
+      expect(byId('export-dialog')).not.toBeNull()
+      expect(byId('export-counts')?.textContent).toBe('I=2 L=1 C=0')
+    })
+
+    it('does not download when the period holds no invoice', async () => {
+      await setup([invoice('old', { invoiceDate: '2020-01-01' })])
+      byId('invoices-export')!.click()
+      fixture.detectChanges()
+      const create = spyOn(URL, 'createObjectURL')
+      const button = byId('export-download')!
+      expect(button.getAttribute('aria-disabled')).toBe('true')
+      expect(button.classList.contains('is-disabled')).toBeTrue()
+      button.click()
+      fixture.detectChanges()
+      expect(create).not.toHaveBeenCalled()
+      expect(byId('export-done')).toBeNull()
+    })
+
+    it('remembers the typed codes for the next time', async () => {
+      await setup([priced('a')])
+      spyOn(URL, 'createObjectURL').and.returnValue('blob:x')
+      spyOn(URL, 'revokeObjectURL')
+      byId('invoices-export')!.click()
+      fixture.detectChanges()
+      const input = el().querySelector<HTMLInputElement>('#export-code-purchases')!
+      input.value = '5000'
+      input.dispatchEvent(new Event('input'))
+      fixture.detectChanges()
+      byId('export-download')!.click()
+      fixture.detectChanges()
+      expect(JSON.parse(localStorage.getItem('accounting-export-codes')!).purchases).toBe('5000')
+      expect(byId('export-done')).not.toBeNull()
+    })
   })
 })
