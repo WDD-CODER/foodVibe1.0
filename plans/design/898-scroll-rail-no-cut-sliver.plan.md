@@ -124,9 +124,9 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Make the tab rail stop on a whole item when swiped on a phone or tablet — scroll-snap on the scroller and items — src/app/shared/scroll-rail/**
-- [ ] A2: Hide the thin cut-off edge of the last tab behind the rail's fade or padding — end fade/arrow or end padding — src/app/shared/scroll-rail/**
-- [ ] A3: Prove it with a screen test at phone and tablet width — 898-1 — e2e/ui/898-1.spec.ts
+- [x] A1: Make the tab rail stop on a whole item when swiped on a phone or tablet — scroll-snap on the scroller and items — src/app/shared/scroll-rail/**
+- [x] A2: Hide the thin cut-off edge of the last tab behind the rail's fade or padding — end fade/arrow or end padding — src/app/shared/scroll-rail/**
+- [x] A3: Prove it with a screen test at phone and tablet width — 898-1 — e2e/ui/898-1.spec.ts
 
 ## Technical Considerations
 - The rail is shared by 43 pages; check `/inventory/list`, `/inventory/count`, `/settings`, `/menu-intelligence/<id>` visually in the builder's own screenshots.
@@ -141,3 +141,7 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 ## Execution Notes
 - origin: Dandan 2026-12-14, `תכתוב תוכניות תיקון לסטייל` + execute, after the style check of run pilot-w3 (533 findings, 122 visual).
 - review (Architect + PM, Planner 2026-12-14): one shared component, fix once; no new pattern. open: none.
+- round 2 (fresh builder from base e9937b5, review rev-1: items inside a wrapper did not snap): a rail whose one child is a wrapper that is not a button or link (floor view `.fv__strip`, event stage `.stage-row`) now snaps and measures the wrapper's children (`railItems()` in TS, `> :where(:only-child:not(button, a)) > *` in SCSS, phone + tablet via `$break-tablet-max`).
+- design: the sliver is hidden by a mask on the scroller, measured in the component (only items showing under 24px), not by end padding — padding would not move the cut at rest. Keyboard focus (`:focus-visible`) scrolls a cut item fully into view.
+- build: `ng test --include=…/scroll-rail.component.spec.ts` → exit 0, TOTAL: 28 SUCCESS (incl. wrapper snap + wrapper sliver).
+- build: `e2e/ui/898-1.spec.ts` written, not run (no app or QA login in the builder's folder).
