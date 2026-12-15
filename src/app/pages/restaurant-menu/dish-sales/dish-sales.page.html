@@ -133,12 +133,15 @@
         <div class="c-list-body-cell ds-row__cell" *appFallColumn="'type'; label: 'menu_dish_col_type' | translatePipe">
           <span class="ds-row__ellipsis">{{ courseLabel(row.dish) || '—' }}</span>
         </div>
-        <div class="c-list-body-cell ds-row__cell" *appFallColumn="'sold'; label: 'dish_sales_sold' | translatePipe">
+        <div
+          class="c-list-body-cell ds-row__cell ds-row__cell--num"
+          *appFallColumn="'sold'; label: 'dish_sales_sold' | translatePipe"
+        >
           <!-- prettier-ignore -->
           <div class="c-input-wrapper" appNumberBox><input type="number" inputmode="numeric" min="0" step="1" data-testid="dish-sales-sold" [attr.aria-label]="'dish_sales_sold' | translatePipe" [placeholder]="'dish_sales_not_entered' | translatePipe" [appTooltip]="'dish_sales_not_entered_hint' | translatePipe" [disabled]="isClosed_()" [ngModel]="draftOf(row.dish._id).sold" (ngModelChange)="setNumber(row.dish._id, 'sold', $event)" /></div>
         </div>
         <div
-          class="c-list-body-cell ds-row__cell"
+          class="c-list-body-cell ds-row__cell ds-row__cell--num"
           *appFallColumn="'returned'; label: 'dish_sales_returned' | translatePipe"
         >
           <!-- prettier-ignore -->

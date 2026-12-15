@@ -156,6 +156,11 @@
   overflow: hidden;
 }
 
+/* Plan 901: with no guest the frame holds only the empty-state message: on a phone it is no taller than that. */
+.sim-phone--empty {
+  justify-content: center;
+}
+
 .sim-phone-top {
   display: flex;
   align-items: center;
@@ -235,6 +240,11 @@
     max-inline-size: none;
     border: 0;
     border-radius: 0;
+  }
+
+  .sim-phone--empty {
+    block-size: auto;
+    min-block-size: 0;
   }
 }
 

@@ -115,17 +115,20 @@
             <a class="c-row-link" [routerLink]="['/menu-intelligence', event._id]" (click)="$event.stopPropagation()">{{
               event.name
             }}</a>
-            <span class="event-date">{{ event.eventDate || ('menu_no_date' | translatePipe) }}</span>
-            @if (balanceOf_().get(event._id); as balance) {
-              <span
-                class="c-chip c-chip--tag c-chip--sm balance-chip"
-                [class.c-chip--red]="isBalanceRed(event)"
-                [class.c-chip--amber]="!isBalanceRed(event)"
-                [appTooltip]="balanceTip(event)"
-                tabindex="0"
-                >{{ 'balance_chip' | translatePipe }} <bdi dir="ltr">{{ formatMoney(balance.balance) }}</bdi></span
-              >
-            }
+            <!-- Plan 901: the date and the balance share the second line, so the cell never needs a third. -->
+            <span class="name-meta">
+              <span class="event-date c-ellipsis">{{ event.eventDate || ('menu_no_date' | translatePipe) }}</span>
+              @if (balanceOf_().get(event._id); as balance) {
+                <span
+                  class="c-chip c-chip--tag c-chip--sm balance-chip"
+                  [class.c-chip--red]="isBalanceRed(event)"
+                  [class.c-chip--amber]="!isBalanceRed(event)"
+                  [appTooltip]="balanceTip(event)"
+                  tabindex="0"
+                  >{{ 'balance_chip' | translatePipe }} <bdi dir="ltr">{{ formatMoney(balance.balance) }}</bdi></span
+                >
+              }
+            </span>
           </div>
           <app-column-carousel-cell>
             <div

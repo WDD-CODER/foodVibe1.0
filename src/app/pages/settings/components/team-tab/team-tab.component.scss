@@ -1,3 +1,5 @@
+@use '../../../../core/styles/breakpoints' as *;
+
 @layer components.team-tab {
   // Matches the header cutoff (header.component.scss), where the bottom tab bar appears.
 
@@ -47,10 +49,21 @@
     }
   }
 
+  /* The name and (on a phone) the last login stack: each child takes the full line (the engine cell is a row). */
   .team-name {
+    flex-wrap: wrap;
+    align-content: center;
+    row-gap: var(--space-1);
+
     color: var(--color-text-main);
     font-weight: var(--fw-semibold);
-    overflow-wrap: anywhere;
+  }
+
+  /* Plan 901: the name or e-mail (.c-ellipsis, one line) and the phone's last-login line each fill the cell's width;
+     the name was squeezed to nothing and broke one letter per line. */
+  .team-name > * {
+    flex: 1 0 100%;
+    text-align: start;
   }
 
   .team-last {
@@ -58,5 +71,29 @@
     direction: ltr;
     color: var(--color-text-muted);
     font-size: var(--fs-sm);
+  }
+
+  /* The dates inside are <bdi dir="ltr">, so the line itself keeps the page direction and its start edge. */
+  .team-last-inline {
+    display: none;
+    color: var(--color-text-muted);
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-regular);
+  }
+}
+
+/* Plan 901: on a phone the last login sits under the name; its own column goes, so the name has the room.
+   Outside the layer: hiding a cell must beat the engine's unlayered list-cell display rule. */
+@media (max-width: $break-phone-max) {
+  .team-list {
+    --list-cols: minmax(0, 1fr) auto auto;
+  }
+
+  .team-list .team-last {
+    display: none;
+  }
+
+  .team-list .team-last-inline {
+    display: block;
   }
 }
