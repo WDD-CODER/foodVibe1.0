@@ -15,6 +15,7 @@ Short rules every builder reads before it starts, learned from decisions the Hum
 - [layered-css-trap] A diff that puts a rule in @layer components.* to override an unlayered global (e.g. src/styles.scss:413-422 reset) with no computed-style test is a problem.
 - [regex-via-shell] A regex or source written through a shell heredoc or node -e is suspect: report it unless the diff shows it read back correctly and a Latin-letter test.
 - [dialog-patterns] A new or changed dialog/form that departs from "Dialog patterns" in .interface-design/system.md is a problem.
+- [design-reuse] A diff that adds a page-local class restyling an input, select, dropdown, field or container, or raw px/hex values in component styles, is a problem; name the shared piece or token to use.
 
 ## triage
 
@@ -23,6 +24,10 @@ Short rules every builder reads before it starts, learned from decisions the Hum
 ## builder
 
 - [fix-in-scope-stale-ref] A stale reference you find inside a file in your Read-Write Scope (a path, glob or name the plan just deleted) is fixed in the same plan, not logged as seen:. (pending — seen once)
+- [design-reuse] Inputs, selects, dropdowns, fields and their containers use the shared pieces (app-form-field, app-custom-select, app-search-combobox, .c-input, .c-input-wrapper, .c-select, .c-field-error, .c-glass-card, .c-page); never a page-local class that restyles them. Find the family in docs/brain/component-families.md first.
+- [design-tokens] Colours, font sizes, radius and spacing use the tokens in src/styles.scss (--color-*, --fs-*, --radius-*, --space-*); no raw px, rem or hex in component styles.
+- [design-responsive] Layout changes only at the shared breakpoints, by their names in src/app/core/styles/_breakpoints.scss (today phone up to 767, tablet up to 1023, desktop from 1024; plan 874 moves them to five steps), never a literal width. Reuse the phone/tablet pattern the same family already uses elsewhere in the app. If there is none, choose the simplest pattern (for example row actions collapse into one more-menu on phone) and log it as a design: decision line.
+- [design-new] A new component family, a new .c-* class or a new token is allowed only when no existing family fits. Log it as a design: decision line naming the nearest family and why it did not fit, so it shows in the end-of-run list.
 
 ## readiness
 
