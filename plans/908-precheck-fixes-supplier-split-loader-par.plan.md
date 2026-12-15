@@ -35,11 +35,11 @@ Done when:
 - [x] [auto] `pnpm exec ng test --watch=false --browsers=ChromeHeadless --include=src/app/core/engine/units.spec.ts --include=src/app/core/services/recipe-export.service.spec.ts --include=src/app/core/utils/recipe-supplier-split.util.spec.ts --include=src/app/core/services/product-data.service.spec.ts --include=src/app/pages/inventory/components/par-levels/par-levels.component.spec.ts --include=src/app/pages/inventory/components/reorder/reorder.component.spec.ts` passes.
 - [x] [ui] `e2e/ui/896-1.spec.ts` passes (title within 500 ms on a slow reload, loader inside the list shell, no app-level overlay).
 - [x] [ui] `e2e/ui/908-1.spec.ts`: set a par level on `/inventory/par` for all days, reload, open `/inventory/reorder` → no «no par levels» message.
-- [human] Recipe builder «נאצוס» · open the export popup, compare the list for all with the list by supplier · every product shows once per supplier with sensible amounts, and a preparation that cannot be opened says why instead of sitting under «ללא ספק».
-- [human] Par page · type 60 in an empty box, save, reload · the box shows 60 (not 060), and the reorder page shows the products under par.
-- [human] the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page
-- [human] any list or panel while it loads · watch the loader · it sits in the middle of the loading area, not at its edge or in a small box of its own
-- [human] a screen with a summary box · change one typed number without saving · the summary box shows the new result at once
+- [x] [human] Recipe builder «נאצוס» · open the export popup, compare the list for all with the list by supplier · every product shows once per supplier with sensible amounts, and a preparation that cannot be opened says why instead of sitting under «ללא ספק».
+- [x] [human] Par page · type 60 in an empty box, save, reload · the box shows 60 (not 060), and the reorder page shows the products under par.
+- [x] [human] the screen's page with the data request failing · open the page · a readable error with a retry appears, not a blank page
+- [x] [human] any list or panel while it loads · watch the loader · it sits in the middle of the loading area, not at its edge or in a small box of its own
+- [x] [human] a screen with a summary box · change one typed number without saving · the summary box shows the new result at once
 - [x] [auto] `pnpm run build` and `pnpm run lint` pass.
 - [x] [auto] `node scripts/log-query.mjs --since=plan-start --level=error` → no entries.
 
@@ -188,3 +188,4 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - decision: seen: `core/services/translation.service.ts` ~68-77 + `app.config.ts` ~166 — the two dictionary override requests block the app's first paint, so a slow server shows a blank page for as long as they take (separate plan if wanted).
 - decision: seen: `src/app/app.routes.spec.ts` NON_BLOCKING list does not name `inventory/list` (out of this plan's scope).
 - 2026-12-15 card ③ reply: typing on hand moved the prep row; fixed — the prep order ignores the typed on hand (rows stay in place). Cards ①②④⑤ done.
+- 2026-12-15: all [human] cards validated by the Human (done).
