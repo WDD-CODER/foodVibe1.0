@@ -232,7 +232,7 @@
       "nnn": "899",
       "title": "List frame and column cells on the shared font scale with tap targets and no clipped text",
       "branch": "feat/899-list-frame-cells-scale",
-      "state": "parked",
+      "state": "merged",
       "round": 2,
       "tier": "judgment",
       "models": {
@@ -358,13 +358,18 @@
           "at": "2026-12-14T22:09:26.545Z",
           "state": "parked",
           "round": 2
+        },
+        {
+          "at": "2026-12-14T22:18:38.744Z",
+          "state": "merged",
+          "round": 2
         }
       ],
       "tiers": [
         "build",
         "judgment"
       ],
-      "freeDiskGb": 16.4,
+      "freeDiskGb": 16.2,
       "sha": "1f4c0afa4232ccc668b3722871c4deb0ae89b52c",
       "calls": [
         {
@@ -452,11 +457,33 @@
     },
     "900": {
       "nnn": "900",
-      "round": 0,
-      "models": {},
-      "state": "skipped",
-      "reason": "shares files with parked 899",
-      "freeDiskGb": 16.4,
+      "title": "Date and time fields, page header and top bar tap targets and no sideways scroll on phones",
+      "branch": "feat/900-date-time-header-taps",
+      "state": "merged",
+      "round": 1,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-14T22:23:32.452Z"
+        },
+        "builder fix": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-14T22:52:23.506Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-14T23:10:08.796Z"
+        }
+      },
+      "humanItems": [
+        "Menu library and stock count on a phone · swipe left and right on the page · the page does not move sideways and the title shows whole.",
+        "any list page with row actions · look at a row's edit and remove actions · they are the pencil and trash icon buttons used on the products list, with no text buttons",
+        "any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it",
+        "any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it"
+      ],
       "history": [
         {
           "at": "2026-12-14T22:09:25.250Z",
@@ -467,16 +494,166 @@
           "at": "2026-12-14T22:09:27.279Z",
           "state": "skipped",
           "round": 0
+        },
+        {
+          "at": "2026-12-14T22:23:32.315Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-14T22:23:32.453Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-14T22:41:54.377Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-14T22:52:23.159Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-14T22:52:23.353Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-14T22:52:23.507Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-14T23:00:26.799Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-14T23:09:59.447Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-14T23:10:08.797Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-14T23:11:33.392Z",
+          "state": "merging",
+          "round": 1
+        },
+        {
+          "at": "2026-12-14T23:12:15.782Z",
+          "state": "merged",
+          "round": 1
         }
-      ]
+      ],
+      "earlier": [
+        {
+          "nnn": "900",
+          "round": 0,
+          "models": {},
+          "state": "skipped",
+          "reason": "shares files with parked 899",
+          "freeDiskGb": 16.4
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 9.8,
+      "sha": "fea96eb3abedb96740f5a757416cc72073827dcb",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 1099.2,
+          "tokens": {
+            "input": 3018172,
+            "output": 38787
+          },
+          "exit": 0
+        },
+        {
+          "stage": "builder fix",
+          "model": "sonnet",
+          "seconds": 480.7,
+          "tokens": {
+            "input": 1055106,
+            "output": 13333
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 83.1,
+          "tokens": {
+            "input": 857571,
+            "output": 10425
+          },
+          "exit": 0
+        }
+      ],
+      "roundCauses": [
+        "round 1: gate: pnpm run test:ci"
+      ],
+      "flakes": [
+        {
+          "command": "pnpm run test:ci",
+          "round": 1,
+          "via": "rerun",
+          "where": "gate",
+          "sha": "818b625b7d399f972cc694f62593d4cbe115969d",
+          "at": "2026-12-14T23:09:59.229Z",
+          "text": "flake: pnpm run test:ci (plan 900, round 1)"
+        }
+      ],
+      "checkedHead": "818b625b7d399f972cc694f62593d4cbe115969d"
     },
     "901": {
       "nnn": "901",
-      "round": 0,
-      "models": {},
-      "state": "skipped",
-      "reason": "depends on parked 899",
-      "freeDiskGb": 16.4,
+      "title": "Fix the ten worst screen layouts found by the style check",
+      "branch": "feat/901-ten-worst-screen-layouts",
+      "state": "parked",
+      "round": 2,
+      "tier": "judgment",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-14T23:15:00.638Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-15T00:26:27.225Z"
+        },
+        "builder fix": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-14T23:40:34.837Z"
+        },
+        "judgment builder": {
+          "model": "opus",
+          "tier": "judgment",
+          "at": "2026-12-14T23:56:06.607Z"
+        }
+      },
+      "humanItems": [
+        "Dish sales and trash on a phone · look at the rows · every column is readable, buttons sit on one line, nothing overlaps.",
+        "Menu library, monthly plan and reorder on a desktop · look at the page · names and balances do not overlap, the cards fill the width evenly, and the title has the same margin as other pages.",
+        "Menu import and the front-desk simulator · look at the fields and the empty chat · they use the app's own fields and an empty-state message, not plain browser boxes or a blank panel.",
+        "Settings → team on a phone · look at the member list · you can tell who each row is.",
+        "any list page on a phone and on a desktop · look at the rows · the page header matches the other list pages and every row stays on one line",
+        "any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it",
+        "the list's page with no items · open the page · a message says the list is empty",
+        "a dialog with an explained control · hover the control · its explanation shows as a tooltip and no explanation text sits on the modal",
+        "any list page with row actions · look at a row's edit and remove actions · they are the pencil and trash icon buttons used on the products list, with no text buttons",
+        "any page · press Tab through the buttons, open a popup and press Escape · every control shows the same ring, Escape closes only the popup, and the focus is back on the button that opened it"
+      ],
       "history": [
         {
           "at": "2026-12-14T22:09:25.628Z",
@@ -487,8 +664,249 @@
           "at": "2026-12-14T22:09:27.733Z",
           "state": "skipped",
           "round": 0
+        },
+        {
+          "at": "2026-12-14T23:15:00.511Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-14T23:15:00.639Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-14T23:29:04.877Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-14T23:29:05.172Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-14T23:29:05.439Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-14T23:39:35.892Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-14T23:39:48.870Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-14T23:40:34.316Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-14T23:40:34.627Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-14T23:40:34.838Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-14T23:45:57.489Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-14T23:55:59.435Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-14T23:56:06.366Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-14T23:56:06.609Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-15T00:16:42.891Z",
+          "state": "gate",
+          "round": 2
+        },
+        {
+          "at": "2026-12-15T00:16:43.207Z",
+          "state": "gate",
+          "round": 2
+        },
+        {
+          "at": "2026-12-15T00:16:43.531Z",
+          "state": "gate",
+          "round": 2
+        },
+        {
+          "at": "2026-12-15T00:26:18.962Z",
+          "state": "checking",
+          "round": 2
+        },
+        {
+          "at": "2026-12-15T00:26:27.226Z",
+          "state": "checking",
+          "round": 2
+        },
+        {
+          "at": "2026-12-15T00:28:03.730Z",
+          "state": "checking",
+          "round": 2
+        },
+        {
+          "at": "2026-12-15T00:28:04.022Z",
+          "state": "parked",
+          "round": 2
+        },
+        {
+          "at": "2026-12-15T00:29:24.792Z",
+          "state": "asking",
+          "round": 2
+        },
+        {
+          "at": "2026-12-15T00:29:28.119Z",
+          "state": "parked",
+          "round": 2
         }
-      ]
+      ],
+      "earlier": [
+        {
+          "nnn": "901",
+          "round": 0,
+          "models": {},
+          "state": "skipped",
+          "reason": "depends on parked 899",
+          "freeDiskGb": 16.4
+        }
+      ],
+      "tiers": [
+        "build",
+        "judgment"
+      ],
+      "freeDiskGb": 20.1,
+      "sha": "0ab3b940423dc0356513b2b49fbf1e231499b97e",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 841.6,
+          "tokens": {
+            "input": 6053412,
+            "output": 52451
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 43.8,
+          "tokens": {
+            "input": 581916,
+            "output": 5406
+          },
+          "exit": 0
+        },
+        {
+          "stage": "builder fix",
+          "model": "sonnet",
+          "seconds": 320.1,
+          "tokens": {
+            "input": 793834,
+            "output": 10139
+          },
+          "exit": 0
+        },
+        {
+          "stage": "judgment builder",
+          "model": "opus",
+          "seconds": 1233.6,
+          "tokens": {
+            "input": 18976504,
+            "output": 78919
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 94.8,
+          "tokens": {
+            "input": 1533571,
+            "output": 12461
+          },
+          "exit": 0
+        }
+      ],
+      "uiCards": [
+        {
+          "card": "`e2e/ui/901-1.spec.ts`: at 375 px — `/restaurant-menu/sales`: the first row's dish-type cell is not covered by an input (its centre point hits the cell); `/tras",
+          "status": "unchecked",
+          "via": "none",
+          "page": "",
+          "screenshots": [],
+          "round": 2
+        },
+        {
+          "card": "`e2e/ui/901-2.spec.ts`: at 1366 px — `/inventory/reorder` and `/inventory/par`: the `h1` starts ≥ 16 px from the inline-start edge; `/recipe-book/import`: no vi",
+          "status": "unchecked",
+          "via": "none",
+          "page": "",
+          "screenshots": [],
+          "round": 2
+        }
+      ],
+      "flakes": [
+        {
+          "command": "pnpm run test:ci",
+          "round": 0,
+          "via": "rerun",
+          "where": "gate",
+          "sha": "82a0d852ac0b49af13e3d3b571d8e3ed8b212627",
+          "at": "2026-12-14T23:39:35.582Z",
+          "text": "flake: pnpm run test:ci (plan 901, round 0)"
+        },
+        {
+          "command": "pnpm run test:ci",
+          "round": 2,
+          "via": "rerun",
+          "where": "gate",
+          "sha": "0ab3b940423dc0356513b2b49fbf1e231499b97e",
+          "at": "2026-12-15T00:26:18.745Z",
+          "text": "flake: pnpm run test:ci (plan 901, round 2)"
+        }
+      ],
+      "roundCauses": [
+        "round 1: review STOP: major src/app/pages/trash/trash.page.ts:55 P0: trash row actions wrap onto two lines on tablet and desktop",
+        "round 2: gate: pnpm run test:ci",
+        "round 3: review STOP: major src/app/pages/trash/trash.page.ts:62 wrong result: trash column headings no longer line up with their cells; major e2e/ui/901-1.spec.ts:39 done-when: trash row buttons at 375px are 44px tall, not under 40px; major src/app/pages/monthly-plan/monthly-plan.page.sc"
+      ],
+      "escalations": [
+        {
+          "step": "round 2",
+          "check": "pnpm run test:ci"
+        }
+      ],
+      "replan": "no — the builder gave no planChange",
+      "resetToBase": "fea96eb3abedb96740f5a757416cc72073827dcb",
+      "resetFrom": "12e1e76604942fdad0f996cc33803112cd323fe6",
+      "reason": "review STOP: major src/app/pages/trash/trash.page.ts:62 wrong result: trash column headings no longer line up with their cells; major e2e/ui/901-1.spec.ts:39 done-when: trash row buttons at 375px are 44px tall, not under 40px; major src/app/pages/monthly-plan/monthly-plan.page.scss:51 P0: monthly plan cards stil (fix rounds used: 2 of 2) — needs the Human — ask 901-1 answered: ",
+      "park": {
+        "at": "2026-12-15T00:29:12.316Z",
+        "reason": "review STOP: major src/app/pages/trash/trash.page.ts:62 wrong result: trash column headings no longer line up with their cells; major e2e/ui/901-1.spec.ts:39 done-when: trash row buttons at 375px are 44px tall, not under 40px; major src/app/pages/monthly-plan/monthly-plan.page.scss:51 P0: monthly plan cards stil (fix rounds used: 2 of 2) — needs the Human"
+      },
+      "parkBranch": "park/style-w3-901"
     }
   },
   "notes": [
@@ -618,12 +1036,134 @@
     {
       "at": "2026-12-14T22:09:31.985Z",
       "text": "make this a default? a plain link inside a list frame now uses --color-primary instead of the browser blue — reverse: drop the `a[href]:not([class])` colour rule in list-shell.component.scss (trigger: list) — reply: default yes run-list"
+    },
+    {
+      "at": "2026-12-14T22:23:32.136Z",
+      "plan": "900",
+      "text": "the folder foodVibe1.0-orch-style-w3-900 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-14T22:41:51.799Z",
+      "plan": "900",
+      "text": "builder left undone (round 0): 900-1 [ui] no sideways scroll at 375px and title whole: written, not run; 900-2 [ui] date field and row menu hit sizes at 1366px: written, not run"
+    },
+    {
+      "at": "2026-12-14T22:52:22.977Z",
+      "plan": "900",
+      "text": "GATE: pnpm run test:ci failed (exit 1); run once more alone under the heavy lock: exit 1 (fail)"
+    },
+    {
+      "at": "2026-12-14T23:00:24.338Z",
+      "plan": "900",
+      "text": "builder left undone (round 1): gate-1: not reproduced and not fixed; the failing test is unknown. An order-dependent test or one from outside this branch is possible, but neither is shown. If the gate fails again, the next round needs the failing test's name from the full log.; 900-1 (no sideways scroll, whole titles at 375px): w"
+    },
+    {
+      "at": "2026-12-14T23:09:59.031Z",
+      "plan": "900",
+      "text": "GATE: pnpm run test:ci failed (exit 1); run once more alone under the heavy lock: exit 0 (pass)"
+    },
+    {
+      "at": "2026-12-14T23:15:00.377Z",
+      "plan": "901",
+      "text": "the folder foodVibe1.0-orch-style-w3-901 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-14T23:29:02.337Z",
+      "plan": "901",
+      "text": "builder left undone (round 0): [ui] e2e/ui/901-1.spec.ts (phone): written, not run; [ui] e2e/ui/901-2.spec.ts (desktop): written, not run. Its radio and checkbox check passes trivially on an empty import page, because rows appear only after a menu is read"
+    },
+    {
+      "at": "2026-12-14T23:29:05.039Z",
+      "plan": "901",
+      "text": "[ui] `e2e/ui/901-1.spec.ts`: at 375 px — `/restaurant-menu/sales`: the first row's dish-type cell is not covered by an input (its centre point hits the cell); `: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-14T23:29:05.305Z",
+      "plan": "901",
+      "text": "[ui] `e2e/ui/901-2.spec.ts`: at 1366 px — `/inventory/reorder` and `/inventory/par`: the `h1` starts ≥ 16 px from the inline-start edge; `/recipe-book/import`: : written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-14T23:39:35.271Z",
+      "plan": "901",
+      "text": "GATE: pnpm run test:ci failed (exit 1); run once more alone under the heavy lock: exit 0 (pass)"
+    },
+    {
+      "at": "2026-12-14T23:45:55.063Z",
+      "plan": "901",
+      "text": "builder left undone (round 1): 901-1: written, not run; 901-2: written, not run"
+    },
+    {
+      "at": "2026-12-14T23:55:59.242Z",
+      "plan": "901",
+      "text": "GATE: pnpm run test:ci failed (exit 1); run once more alone under the heavy lock: exit 1 (fail)"
+    },
+    {
+      "at": "2026-12-14T23:56:06.084Z",
+      "plan": "901",
+      "text": "escalated to a fresh judgment-tier builder (round 2): gate: pnpm run test:ci"
+    },
+    {
+      "at": "2026-12-15T00:16:40.348Z",
+      "plan": "901",
+      "text": "builder left undone (round 2): e2e/ui/901-1.spec.ts (dish-sales type cell, trash one-line actions, team names at 375px): written, not run; e2e/ui/901-2.spec.ts (reorder/par gutter, menu-import controls, simulator empty state at 1366px): written, not run; whole test:ci suite not run (GATE_SUITES; the gate runs it); the round-1 fai"
+    },
+    {
+      "at": "2026-12-15T00:16:43.068Z",
+      "plan": "901",
+      "text": "[ui] `e2e/ui/901-1.spec.ts`: at 375 px — `/restaurant-menu/sales`: the first row's dish-type cell is not covered by an input (its centre point hits the cell); `: written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-15T00:16:43.349Z",
+      "plan": "901",
+      "text": "[ui] `e2e/ui/901-2.spec.ts`: at 1366 px — `/inventory/reorder` and `/inventory/par`: the `h1` starts ≥ 16 px from the inline-start edge; `/recipe-book/import`: : written, not run — checked by the run's [ui] step / the Human"
+    },
+    {
+      "at": "2026-12-15T00:26:18.554Z",
+      "plan": "901",
+      "text": "GATE: pnpm run test:ci failed (exit 1); run once more alone under the heavy lock: exit 0 (pass)"
+    },
+    {
+      "at": "2026-12-15T00:29:24.239Z",
+      "plan": "901",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-15T00:29:25.512Z",
+      "plan": "901",
+      "text": "ask 901-1 (technical, the Human or the advisor answers): Plan 901 used its fix rounds (2 of 2) and still fails: review STOP: major src/app/pages/trash/trash.page.ts:62 wrong result: trash column headings no longer line up with their cells; major e2e/ui/901-1.spec.ts:39 done-when: trash row buttons at 375px are . Leave it parked, or retry it?"
+    },
+    {
+      "at": "2026-12-15T00:29:27.002Z",
+      "plan": "901",
+      "text": "decided without the Human: advisor · technical: ask 901-1 (\"Plan 901 used its fix rounds (2 of 2) and still fails: review STOP: major src/app/pages/trash/trash.page.ts:62 wrong result: trash column headings no longer lin\") answered: park: leave the plan parked for the Human to replan"
+    },
+    {
+      "at": "2026-12-15T00:29:27.810Z",
+      "plan": "901",
+      "text": "ask 901-1 answered by the advisor: park: leave the plan parked for the Human to replan"
+    },
+    {
+      "at": "2026-12-15T00:29:28.423Z",
+      "plan": "901",
+      "text": "ask 901-1 answered: park (by the advisor) — plan 901 parked; the question was: Plan 901 used its fix rounds (2 of 2) and still fails: review STOP: major src/app/pages/trash/trash.page.ts:62 wrong result: trash column headings no longer line up with their cells; major e2e/ui/901-1.spec.ts:39 done-when: trash row buttons at 375px are . Leave it parked, or retry it?"
+    },
+    {
+      "at": "2026-12-15T00:29:30.597Z",
+      "text": "FINAL: same tree as plan 900's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch"
+    },
+    {
+      "at": "2026-12-15T00:29:32.046Z",
+      "text": "make this a default? on a narrow list header, actions that do not fit move to a second line; on a tablet, a header with 3 or more actions also puts search on its own line — reverse: remove the list-header-wraps mixin and  (trigger: list) — reply: default yes run-list"
+    },
+    {
+      "at": "2026-12-15T00:29:32.307Z",
+      "text": "make this a default? the simulator frame says to pick a guest when none is chosen, and to write a message when the guest has no chat yet — reverse: remove the two app-empty-state blocks and the keys sim_pick_guest and sim (trigger: destructive-action) — reply: default yes run-destructive-action"
     }
   ],
-  "attempts": 1,
+  "attempts": 2,
   "phase": "finished",
-  "freeDiskGb": 16.4,
-  "updatedAt": "2026-12-14T22:09:35.148Z",
+  "freeDiskGb": 20.1,
+  "updatedAt": "2026-12-15T00:29:35.337Z",
   "selfDecided": [
     {
       "plan": "898",
@@ -642,6 +1182,15 @@
       "undo": "replan it, or answer with a new approach and relaunch the run — the work is kept on park/style-w3-899",
       "at": "2026-12-14T22:09:24.281Z",
       "id": "S2"
+    },
+    {
+      "plan": "901",
+      "kind": "advisor · technical",
+      "what": "ask 901-1 (\"Plan 901 used its fix rounds (2 of 2) and still fails: review STOP: major src/app/pages/trash/trash.page.ts:62 wrong result: trash column headings no longer lin\") answered: park: leave the plan parked for the Human to replan",
+      "why": "technical: the judgment-tier builder already failed — INV-1: no third builder, parked for the Human",
+      "undo": "replan it, or answer with a new approach and relaunch the run — the work is kept on park/style-w3-901",
+      "at": "2026-12-15T00:29:26.404Z",
+      "id": "S3"
     }
   ],
   "decisions": [
@@ -800,13 +1349,195 @@
       "confidence": null,
       "rec": "",
       "why": ""
+    },
+    {
+      "id": "D13",
+      "plan": "900",
+      "type": "behaviour",
+      "text": "behaviour: on a narrow list header, actions that do not fit move to a second line; on a tablet, a header with 3 or more actions also puts search on its own line — reverse: remove the list-header-wraps mixin and restore the phone grid placement in page-header.component.scss",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D14",
+      "plan": "900",
+      "type": "behaviour",
+      "text": "behaviour: on tablet and desktop, row actions that do not fit the 80px column go to a second line, and with 3 or more actions the buttons are 28px tall instead of 36px, so rows with 4 actions show a two-by-two block — reverse: remove the min-width block in row-actions-menu.component.scss (a wider actions column in the two list components would keep one line, but those files are",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D15",
+      "plan": "900",
+      "type": "behaviour",
+      "text": "behaviour: a narrow list header now wraps its actions onto more lines, also on tablet when it has three or more actions — reverse: restore the grid rules in page-header.component.scss",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D16",
+      "plan": "900",
+      "type": "behaviour",
+      "text": "behaviour: on tablet and desktop, row actions that do not fit their column go to a second line, with lower buttons when there are three or more — reverse: drop the min-width block in row-actions-menu.component.scss",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D17",
+      "plan": "901",
+      "type": "removes",
+      "text": "removes: on desktop the monthly plan's month picture no longer sits beside the input cards; it is a full-width block above them, so it is out of view while editing the lower cards — reverse: delete the desktop media block in monthly-plan.page.scss",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D18",
+      "plan": "901",
+      "type": "removes",
+      "text": "removes: trash rows no longer show the Restore and Delete text labels; they are icons with tooltips, and on a phone they sit behind the row's ⋮ button — reverse: restore the two text buttons in trash.page.html and the old actions column width",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D19",
+      "plan": "901",
+      "type": "behaviour",
+      "text": "behaviour: the simulator frame says to pick a guest when none is chosen, and to write a message when the guest has no chat yet — reverse: remove the two app-empty-state blocks and the keys sim_pick_guest and sim_start_hint",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D20",
+      "plan": "901",
+      "type": "behaviour",
+      "text": "behaviour: the menu import row checkbox and match radios look like the app's toggle chips, the checkbox as a chip with a check icon — reverse: drop the c-chip c-chip--toggle labels in menu-import.component.html",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D21",
+      "plan": "901",
+      "type": "seen",
+      "text": "seen: scripts/test/style-718.test.mjs:27 fails on older lines, for example src/app/pages/recipe-book/components/menu-import/menu-import.component.scss:15, src/app/pages/recipe-builder/recipe-builder.page.scss:135 and src/app/pages/inventory/components/product-form/product-form.component.html:204",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D22",
+      "plan": "901",
+      "type": "seen",
+      "text": "seen: C:/coding projects/Cursor/foodVibe1.0/scripts/scope-check.mjs:73 — run from a plan worktree, the main-checkout copy checks the main checkout instead of the worktree and reports SCOPE: out for unrelated files",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D23",
+      "plan": "901",
+      "type": "behaviour",
+      "text": "behaviour: the simulator's empty frame shows only a message (choose a test guest or open a new one), with no button; a new guest with no messages yet sees a short 'write a message as a guest' message above the input — reverse: remove the two @if branches in simulator.page.html (sim-frame-empty, sim-thread-empty)",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D24",
+      "plan": "901",
+      "type": "behaviour",
+      "text": "behaviour: the menu-import row checkbox is now an icon-only toggle chip (a check icon; the hidden input keeps the dish name as its aria-label and its disabled-why reason) — reverse: put back the bare input type=checkbox in menu-import.component.html",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D25",
+      "plan": "901",
+      "type": "behaviour",
+      "text": "behaviour: on a phone the team list's last-login column moves under the member's name instead of its own column — reverse: delete the @media block at the end of team-tab.component.scss",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D26",
+      "plan": "901",
+      "type": "seen",
+      "text": "seen: style-718 (node --test scripts/test/style-718.test.mjs) fails on files outside this plan's scope that this branch does not change: src/app/pages/inventory/components/product-form/product-form.component.html:204 (bare-input), src/app/pages/menu-intelligence/components/loading-list/loading-list.component.scss:43 and :74 (font-weight), src/app/pages/recipe-builder/recipe-bui",
+      "alsoFrom": [],
+      "attempt": 2,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
     }
   ],
-  "finishedAt": "2026-12-14T22:09:35.145Z",
+  "finishedAt": "2026-12-15T00:29:35.333Z",
   "finalGate": {
     "ok": true,
     "command": null,
-    "at": "2026-12-14T22:09:35.147Z",
+    "at": "2026-12-15T00:29:35.336Z",
     "attempt": 1,
     "blamed": []
   }
