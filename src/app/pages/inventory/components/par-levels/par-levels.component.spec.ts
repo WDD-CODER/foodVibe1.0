@@ -139,6 +139,25 @@ describe('ParLevelsComponent', () => {
     }
   })
 
+  it('plan 908: opens on «every day» with no day in the link, so a save sets the target for the whole week', async () => {
+    products.set([product('a', 'אורז')])
+    query = {}
+    await setup()
+    expect(q('par-day-all')?.classList).toContain('active')
+    await type(q('par-target') as HTMLInputElement, '60')
+    expect(saveProduct.calls.mostRecent().args[0].par).toEqual({ base: 60 })
+  })
+
+  it('plan 908: a product with no target shows an empty box, not "0", and leaving it empty saves nothing', async () => {
+    products.set([product('a', 'אורז')])
+    await setup()
+    const box = q('par-target') as HTMLInputElement
+    expect(box.value).toBe('')
+    await type(box, '')
+    expect(saveProduct).not.toHaveBeenCalled()
+    expect(q('par-error')).toBeNull()
+  })
+
   it('puts the old number back when the save fails', async () => {
     products.set([product('a', 'אורז', { par: { base: 3 } })])
     await setup()
@@ -198,6 +217,21 @@ describe('ParLevelsComponent', () => {
     expect(q('par-make')?.textContent).toContain('4 kg')
     expect(q('par-make')?.textContent).toContain('par_batches')
     expect(q('par-use-by')).not.toBeNull()
+  })
+
+  it('plan 908: typing on hand for a prep does not move its row', async () => {
+    recipes.set([prep('a', 'אורז', { par: { base: 5 } }), prep('b', 'בצל', { par: { base: 4 } })])
+    await setup()
+    q('par-tab-preps')!.click()
+    await settle()
+    const names = () => all('par-row').map((r) => r.textContent ?? '')
+    expect(names()[0]).toContain('אורז')
+    const box = all('par-typed-on-hand')[0] as HTMLInputElement
+    box.value = '5'
+    box.dispatchEvent(new Event('input'))
+    await settle()
+    expect(names()[0]).toContain('אורז')
+    expect(names()[1]).toContain('בצל')
   })
 
   it('saves a shelf life through saveRecipe', async () => {

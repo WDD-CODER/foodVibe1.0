@@ -4921,6 +4921,14 @@
     "import_batch_not_saved": "החשבונית הזו לא נשמרה",
     "import_batch_remove_confirm": "שינית שורות בחשבונית הזו. להסיר אותה בלי לשמור?",
     "sim_frame_empty": "בחרו אורח בדיקה מהרשימה, או פתחו אורח חדש, כדי להתחיל שיחה",
-    "sim_thread_empty": "עוד אין הודעות. כתבו הודעה כמו לקוח כדי להתחיל"
+    "sim_thread_empty": "עוד אין הודעות. כתבו הודעה כמו לקוח כדי להתחיל",
+    "export_preps_not_opened": "הכנות שלא פורקו למוצרים",
+    "export_prep_held_gone": "ההכנה לא נמצאה",
+    "export_prep_held_loop": "ההכנה מכילה את עצמה",
+    "export_prep_held_too_deep": "יותר מדי הכנות זו בתוך זו",
+    "export_prep_held_no_yield": "להכנה אין כמות תפוקה",
+    "export_prep_held_no_unit_path": "אין המרה מיחידת השימוש ליחידת התפוקה של ההכנה",
+    "export_prep_held_bad_conversion": "המרת התפוקה של ההכנה לא סבירה — כדאי לבדוק אותה בהכנה",
+    "export_prep_held_too_many_batches": "יותר מ-10 מנות הכנה למנה אחת — כדאי לבדוק את ההמרה"
   }
 }

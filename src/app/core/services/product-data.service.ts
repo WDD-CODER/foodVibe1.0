@@ -69,6 +69,8 @@ export class ProductDataService extends BaseEntityDataService<Product> {
       allergens: (legacy.allergens ?? []) as string[],
       minStockLevel: legacy.minStockLevel ?? 0,
       expiryDaysDefault: legacy.expiryDaysDefault ?? 0,
+      // Plan 908: par levels survive a reload (they were dropped here, so the reorder page saw none).
+      ...(legacy.par ? { par: legacy.par } : {}),
       createdAt: legacy.createdAt,
       createdBy: legacy.createdBy,
       updatedAt: legacy.updatedAt,

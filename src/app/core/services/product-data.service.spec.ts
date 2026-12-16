@@ -83,6 +83,14 @@ describe('ProductDataService', () => {
     expect(fresh.allProducts_()[0].pendingUnits).toEqual(pendingUnits)
   }))
 
+  it('keeps par on a loaded product, so the reorder page sees it after a reload (plan 908)', fakeAsync(() => {
+    const par = { base: 60, byWeekday: [null, null, null, null, null, 80, null] }
+    storageSpy.query.and.returnValue(Promise.resolve([{ ...mockProducts[0], par }]))
+    const fresh = TestBed.runInInjectionContext(() => new ProductDataService())
+    tick()
+    expect(fresh.allProducts_()[0].par).toEqual(par)
+  }))
+
   describe('Computed Signals', () => {
     it('should compute allTopCategories_ correctly without duplicates', () => {
       expect(service.allTopCategories_()).toEqual(['Veg'])

@@ -76,8 +76,10 @@ export const routes: Routes = [
     children: [
       { path: '', redirectTo: 'list', pathMatch: 'full' },
       {
+        // Plan 908: the products list shows its own loader inside its list frame, so a reload keeps the title and filters.
         path: 'list',
-        loadComponent: () => import('./pages/inventory/components/inventory-product-list/inventory-product-list.component').then(m => m.InventoryProductListComponent)
+        loadComponent: () => import('./pages/inventory/components/inventory-product-list/inventory-product-list.component').then(m => m.InventoryProductListComponent),
+        data: { ownLoader: true },
       },
       {
         path: 'add',

@@ -1,5 +1,5 @@
 import { FIXTURE_UNITS, makeProduct, makeRecipe } from './testing/event-plan.fixture'
-import { toBase, toYield, unitFamily } from './units'
+import { readYield, toBase, toYield, unitFamily, yieldConversionIsPlausible } from './units'
 
 describe('units', () => {
   const kgProduct = makeProduct({
@@ -40,5 +40,59 @@ describe('units', () => {
       yieldConversions: [{ amount: 4, unit: 'unit' }]
     })
     expect(toYield(2, 'unit', withConv, FIXTURE_UNITS)).toBe(0.5)
+  })
+
+  // Plan 908: «ממרח פלפלים וטופו» — 750 g yield written as «40 ml» too; 300 ml used read as 7.5 batches.
+  const spread = makeRecipe({
+    _id: 'r3',
+    nameHebrew: 'ממרח',
+    yieldAmount: 750,
+    yieldUnit: 'gram',
+    yieldConversions: [
+      { amount: 750, unit: 'gram' },
+      { amount: 40, unit: 'ml' },
+      { amount: 1, unit: 'dish' }
+    ]
+  })
+
+  it('reads a yield conversion as the whole batch in that unit', () => {
+    const soup = makeRecipe({
+      _id: 'r4',
+      nameHebrew: 'מרק',
+      yieldAmount: 2000,
+      yieldUnit: 'gram',
+      yieldConversions: [
+        { amount: 2000, unit: 'gram' },
+        { amount: 2, unit: 'liter' }
+      ]
+    })
+    expect(toYield(500, 'ml', soup, FIXTURE_UNITS)).toBeNull()
+    expect(toYield(1, 'liter', soup, FIXTURE_UNITS)).toBe(1000)
+    expect(toYield(1, 'dish', spread, FIXTURE_UNITS)).toBe(750)
+  })
+
+  it('does not trust a conversion that makes the batch an impossible density, and says why', () => {
+    expect(yieldConversionIsPlausible({ amount: 40, unit: 'ml' }, spread, FIXTURE_UNITS)).toBeFalse()
+    expect(yieldConversionIsPlausible({ amount: 750, unit: 'gram' }, spread, FIXTURE_UNITS)).toBeTrue()
+    expect(yieldConversionIsPlausible({ amount: 700, unit: 'ml' }, spread, FIXTURE_UNITS)).toBeTrue()
+    expect(yieldConversionIsPlausible({ amount: 4, unit: 'unit' }, spread, FIXTURE_UNITS)).toBeTrue()
+    expect(yieldConversionIsPlausible({ amount: 300, unit: 'gram' }, spread, FIXTURE_UNITS)).toBeFalse()
+    expect(readYield(300, 'ml', spread, FIXTURE_UNITS)).toEqual({ qty: null, reason: 'bad-conversion' })
+    expect(toYield(300, 'ml', spread, FIXTURE_UNITS)).toBeNull()
+  })
+
+  it('says there is no unit path when ml meets a gram yield with no ml conversion', () => {
+    const salsa = makeRecipe({
+      _id: 'r5',
+      nameHebrew: 'סלסה',
+      yieldAmount: 700,
+      yieldUnit: 'gram',
+      yieldConversions: [
+        { amount: 700, unit: 'gram' },
+        { amount: 30, unit: 'dish' }
+      ]
+    })
+    expect(readYield(300, 'ml', salsa, FIXTURE_UNITS)).toEqual({ qty: null, reason: 'no-unit-path' })
+    expect(readYield(350, 'gram', salsa, FIXTURE_UNITS)).toEqual({ qty: 350 })
   })
 })
