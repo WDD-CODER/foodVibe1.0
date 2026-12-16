@@ -165,10 +165,11 @@ export class ProductDataService extends BaseEntityDataService<Product> {
     }
   }
 
-  async deleteProduct(_id: string): Promise<void> {
+  async deleteProduct(_id: string, opts?: { removeFromRecipes?: boolean }): Promise<void> {
     try {
       // Plan 407: the server stamps deletedAt; the item now sits in Trash.
-      await this.storage.remove(ENTITY, _id)
+      // Plan 913: with removeFromRecipes the server also takes its lines out of recipes and dishes (one request).
+      await (opts ? this.storage.remove(ENTITY, _id, opts) : this.storage.remove(ENTITY, _id))
       this.updateItems((products) => products.filter((p) => p._id !== _id))
       this.logging.info({
         event: 'crud.product.delete',

@@ -328,6 +328,18 @@ describe('DELETE /api/v1/data/:type/:id', () => {
     expect(res.body.referencedBy).toBe('מרק');
   });
 
+  it('plan 913: a delete without removeFromRecipes=true (or with another value) still answers 409', async () => {
+    await testDb().collection('products').insertOne({ _id: 'p1', userId: 'userA', businessId: 'b_userA' });
+    await testDb().collection('recipes').insertOne({
+      _id: 'r1', userId: 'userA', businessId: 'b_userA', nameHebrew: 'מרק', ingredients: [{ referenceId: 'p1', nameSnapshot: 'x' }],
+    });
+    const res = await request(app)
+      .delete('/api/v1/data/products/p1?removeFromRecipes=false')
+      .set('Authorization', `Bearer ${tokenA()}`);
+    expect(res.status).toBe(409);
+    expect((await testDb().collection('recipes').findOne({ _id: 'r1' })).ingredients).toHaveLength(1);
+  });
+
   it('CHARACTERIZATION: an unreferenced product deletes normally', async () => {
     await testDb().collection('products').insertOne({ _id: 'p1', userId: 'userA', businessId: 'b_userA' });
     const res = await request(app)
