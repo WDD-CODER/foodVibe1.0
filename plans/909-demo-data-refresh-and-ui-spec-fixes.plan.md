@@ -127,12 +127,12 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 ## Functional Requirements
 
 ### Must Have (P0)
-- [ ] Each seed run re-dates the demo counts, receipts, waste and sales days relative to now (by their demo ids), so the variance card always has counts 3 and 9 days old.
-- [ ] The seed ensures rice has a sack purchase unit tied to one of two priced suppliers, and the salmon dish has its changed-cost snapshot, even when older demo documents exist.
-- [ ] The QA business has no role rates (so the crew card's no-roles hint shows); the pilot business keeps its rates.
-- [ ] The public request profile and slug are ensured on the pilot business even when an older profile exists.
-- [ ] The seed resets this month's AI usage of the demo businesses only (`aiUsage` rows and `aiMonthUsed`), and refuses to run against a non-local database as it does today.
-- [ ] Specs: 887-1, 888-1 (fix the 2 px shift in the app if it is real, else allow sub-2 px), 889-1, 892-1 (close the dropdown the way a user does), 897-1 (open a recipe the way the list does).
+- [x] Each seed run re-dates the demo counts, receipts, waste and sales days relative to now (by their demo ids), so the variance card always has counts 3 and 9 days old.
+- [x] The seed ensures rice has a sack purchase unit tied to one of two priced suppliers, and the salmon dish has its changed-cost snapshot, even when older demo documents exist.
+- [x] The QA business has no role rates (so the crew card's no-roles hint shows); the pilot business keeps its rates.
+- [x] The public request profile and slug are ensured on the pilot business even when an older profile exists.
+- [x] The seed resets this month's AI usage of the demo businesses only (`aiUsage` rows and `aiMonthUsed`), and refuses to run against a non-local database as it does today.
+- [x] Specs: 887-1, 888-1 (fix the 2 px shift in the app if it is real, else allow sub-2 px), 889-1, 892-1 (close the dropdown the way a user does), 897-1 (open a recipe the way the list does).
 
 ### Should Have (P1)
 - none
@@ -175,4 +175,6 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - decision: seen: 888-1 was not an app shift - typing scrolled the page and the spec compared viewport positions; the spec now measures inside the row. No app change.
 - decision: seen: 892-1 clicked an `h2` the area editor does not have (its title is a `span.c-note`); 897-1 export lives in the round action button, and the preview host has no box of its own.
 - decision: seen: the two events dated today are still inserted once only (not re-dated); out of this plan's list.
+- [human] validated 2026-12-16 by the Human ("its all done"): variance, crew no-roles hint, menu photo import.
+- decision: behaviour: the variance page opens on the two newest final counts; two counts made in the app on 09/12 in the demo business sit between the seeded ones, so the opening count is picked in the page's picker (no code change; the Human found it) - reverse: the seed removes the demo business's own non-seed final counts.
 - [ui] 887-1, 888-1, 889-1, 892-1, 897-1: 5 passed against wt-3 (4203/3003) after `pnpm run seed:pilot-demo` + `pnpm run seed:qa`, 2026-12-16.
