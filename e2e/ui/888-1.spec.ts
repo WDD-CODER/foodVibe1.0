@@ -30,12 +30,15 @@ test('888-1: equal suppliers and barcode boxes; a barcode error moves nothing', 
   const barcodeBox = (await barcode.boundingBox())!
   expect(Math.abs(suppliersBox.height - barcodeBox.height)).toBeLessThan(1)
 
+  // Plan 909: positions are read against the row, because typing may scroll the page (a box's y is per viewport).
   const qty = row.locator('.row-qty input')
-  const qtyTopBefore = (await qty.boundingBox())!.y
+  const fromRow = async (box: { y: number } | null) => box!.y - (await row.boundingBox())!.y
+  const qtyTopBefore = await fromRow(await qty.boundingBox())
+  const barcodeTopBefore = await fromRow(barcodeBox)
   await barcode.fill('12')
   await expect(fields.locator('.c-field-error')).toBeVisible()
-  expect((await qty.boundingBox())!.y).toBe(qtyTopBefore)
-  expect((await barcode.boundingBox())!.y).toBe(barcodeBox.y)
+  expect(Math.abs((await fromRow(await qty.boundingBox())) - qtyTopBefore)).toBeLessThan(1)
+  expect(Math.abs((await fromRow(await barcode.boundingBox())) - barcodeTopBefore)).toBeLessThan(1)
 
   await page.screenshot({ path: 'screens/888-1.png', fullPage: false })
 })

@@ -23,7 +23,11 @@ test('889-1: picking the sack supplier switches the line to «שק» and changes
   const session = await signInQa(context)
   const headers = { authorization: `Bearer ${session.token}` }
   const products = (await (await request.get(`${API}/api/v1/data/products`, { headers })).json()) as DemoProduct[]
-  const recipes = (await (await request.get(`${API}/api/v1/data/recipes`, { headers })).json()) as DemoRecipe[]
+  // Plan 909: rice is used by a dish (שוק עוף עם אורז), and the builder opens dishes and preparations alike.
+  const recipes = [
+    ...((await (await request.get(`${API}/api/v1/data/recipes`, { headers })).json()) as DemoRecipe[]),
+    ...((await (await request.get(`${API}/api/v1/data/dishes`, { headers })).json()) as DemoRecipe[])
+  ]
 
   const priced = (p: DemoProduct) => [
     ...new Set((p.sources ?? []).filter((s) => s.supplierId && (s.price ?? 0) > 0).map((s) => s.supplierId))
@@ -43,7 +47,8 @@ test('889-1: picking the sack supplier switches the line to «שק» and changes
 
   await page.goto(`/recipe-builder/${recipe!._id}`)
   const line = page.locator('.ingredient-grid-row').filter({ hasText: rice.nameHebrew }).first()
-  await expect(line).toBeVisible()
+  // The builder first loads the whole kitchen (the «רגע, מכינים הכל...» loader), which can take more than 5 s.
+  await expect(line).toBeVisible({ timeout: 30_000 })
   const cost = line.locator('.col-cost .cost-value')
   const costBefore = (await cost.textContent())?.trim()
 

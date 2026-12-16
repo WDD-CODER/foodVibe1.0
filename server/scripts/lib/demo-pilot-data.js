@@ -47,7 +47,7 @@ const LABOUR_RATES = [
  * @param {object | null} business the stored business, or null
  * @returns {Record<string, unknown>} a Mongo `$set` document; empty when nothing is unset (a second run changes nothing)
  */
-function businessFieldSets(business) {
+function businessFieldSets(business, { roles = true } = {}) {
   const set = {};
   if (!business) return set;
   const stored = Array.isArray(business.modules) ? business.modules : BASE_MODULES;
@@ -56,11 +56,11 @@ function businessFieldSets(business) {
     set.modules = MODULE_ORDER.filter(key => merged.has(key));
   }
   if (!business.settings) {
-    set.settings = { ...SETTINGS_DEFAULTS, vatRatePct: 18, dealerType: 'murshe', labourRates: LABOUR_RATES };
+    set.settings = { ...SETTINGS_DEFAULTS, vatRatePct: 18, dealerType: 'murshe', ...(roles ? { labourRates: LABOUR_RATES } : {}) };
   } else {
     if (business.settings.dealerType === undefined) set['settings.dealerType'] = 'murshe';
     if (business.settings.vatRatePct === undefined) set['settings.vatRatePct'] = 18;
-    if (isUnset(business.settings.labourRates)) set['settings.labourRates'] = LABOUR_RATES;
+    if (roles && isUnset(business.settings.labourRates)) set['settings.labourRates'] = LABOUR_RATES;
   }
   return set;
 }
@@ -101,6 +101,34 @@ async function insertableProfiles(db, docs) {
     else out.push(doc);
   }
   return out;
+}
+
+/**
+ * Plan 909: a business that already has a profile gets the seed's slug, an open status and every request kind the
+ * seed's profile takes, so its public page takes requests; the rest of its profile stays. A slug held by another
+ * business is never taken. Returns how many profiles it changed (or would change).
+ */
+async function ensureProfiles(db, docs, { write }) {
+  const col = db.collection('frontDeskProfiles');
+  let count = 0;
+  for (const doc of docs) {
+    const own = await col.findOne({ businessId: doc.businessId });
+    if (!own) continue;
+    const set = {};
+    if (own.slug !== doc.slug) {
+      const holder = await col.findOne({ slug: doc.slug }, { projection: { businessId: 1 } });
+      if (holder) console.log(`front desk profile: the slug ${doc.slug} belongs to another business, left as it is`);
+      else set.slug = doc.slug;
+    }
+    if (!['pilot', 'active'].includes(own.status)) set.status = doc.status;
+    for (const [kind, config] of Object.entries(doc.requestKinds ?? {})) {
+      if (config?.enabled && !own.requestKinds?.[kind]?.enabled) set[`requestKinds.${kind}`] = config;
+    }
+    if (!Object.keys(set).length) continue;
+    if (write) count += (await col.updateOne({ _id: own._id, businessId: doc.businessId }, { $set: set })).modifiedCount;
+    else count += 1;
+  }
+  return count;
 }
 
 const pick = (list, suffix) => {
@@ -296,6 +324,8 @@ function buildPilotDemo({ now, ownerId, businessId, prefix, suppliers, products,
   }));
   const eq = key => id(key);
 
+  const riceSack = { unitSymbol: 'שק', conversionRate: 10, uom: 'kg', priceOverride: 105, supplierIds: [sup('dry')._id], barcode: '7290000008815' };
+
   // ---- unset-only patches on documents the base set already makes: [collection, _id, { field: value }]
   const patches = [
     ['dishes', dish('beefRib')._id, { logistics: { baseline: [
@@ -313,9 +343,7 @@ function buildPilotDemo({ now, ownerId, businessId, prefix, suppliers, products,
     ['products', prod('tomato')._id, { par: { base: 25, byWeekday: [null, null, null, null, null, 40, null] } }],
     ['products', prod('chickenBreast')._id, { par: { base: 15 } }],
     // Plan 881: a purchase unit that names its supplier and barcode, and a unit still waiting for its amount.
-    ['products', prod('rice')._id, { purchaseOptions: [
-      { unitSymbol: 'שק', conversionRate: 10, uom: 'kg', priceOverride: 105, supplierIds: [sup('dry')._id], barcode: '7290000008815' },
-    ] }],
+    ['products', prod('rice')._id, { purchaseOptions: [riceSack] }],
     ['products', prod('tahini')._id, { pendingUnits: [
       { unitSymbol: 'unit', price: 24, supplierId: sup('dry')._id, at: atNoon(`${lastMonth}-19`), invoiceId: id('inv_3') },
     ] }],
@@ -394,7 +422,12 @@ function buildPilotDemo({ now, ownerId, businessId, prefix, suppliers, products,
     ]),
   ];
   // The closing count was seeded with two lines before plan 887: a re-run adds the lines it lacks.
-  const appends = [['stockCounts', id('count_1'), 'lines', 'productId', closingLines]];
+  // Plan 909: rice stored before it had units or a second supplier gets its sack and both priced suppliers.
+  const appends = [
+    ['stockCounts', id('count_1'), 'lines', 'productId', closingLines],
+    ['products', prod('rice')._id, 'purchaseOptions', 'unitSymbol', [riceSack]],
+    ['products', prod('rice')._id, 'sources', 'supplierId', prod('rice').sources],
+  ];
 
   const receipt = (key, productKey, quantity, daysAgo) => ({
     _id: id(key), ...base, createdAt: now - daysAgo * DAY, updatedAt: now - daysAgo * DAY, productId: prod(productKey)._id,
@@ -436,11 +469,23 @@ function buildPilotDemo({ now, ownerId, businessId, prefix, suppliers, products,
     rows: [menuRow(1, exact.nameHebrew, { linkedRecipeId: exact._id }), menuRow(2, 'שוקולד'), menuRow(3, 'שקשוקה')],
   }];
 
+  // ---- plan 909: what every run makes true again on documents an older run stored.
+  // `ensures` are set whatever is stored: the salmon dish keeps a cost below today's, so the menu marks it changed.
+  const ensures = [['menuDishes', salmonDish._id, { costSnapshot: salmonDish.costSnapshot }]];
+  // `refresh` documents are stored again as built, so the counts stay 9 and 3 days old with what happened between
+  // them; the sales days of an older run (their ids carry the date) are removed.
+  const refresh = {
+    docs: { stockCounts, stockMovements, wasteEntries, dishSalesDays },
+    stale: [['dishSalesDays', businessId, `^${prefix}pilot_salesday_\\d{4}-\\d{2}-\\d{2}$`, dishSalesDays.map(d => d._id)]],
+  };
+
   return {
     invoices, monthPlans, menuDishes, dishSalesMonths, priceHistory, purchaseOrders, goodsReceipts, equipment, menuEvents, stockCounts, storedFiles, dishSalesDays,
     menuImports, stockMovements, wasteEntries, productionUnits,
     patches,
     appends,
+    ensures,
+    refresh,
     notes: {
       lastMonth, twoMonthsAgo, noHistoryProduct, historyProduct: tomato.nameHebrew, neverCountedProduct: prod('chickenBreast').nameHebrew,
       oldCountProduct: prod('rice').nameHebrew, invoiceNet: invoiceNet(0), staffIds,
@@ -502,16 +547,85 @@ async function writePatches(db, patches, { write }) {
   return count;
 }
 
-/** Sets the unset business fields (modules, VAT, dealer type); returns the field names it set (or would set). */
-async function writeBusinessFields(db, businessId, { write }) {
+/**
+ * Sets the unset business fields (modules, VAT, dealer type, roles); returns the field names it set (or would set).
+ * Plan 909: `roles: false` leaves the business with no role rates and removes stored ones (the QA business, so the
+ * crew card's no-roles hint shows).
+ */
+async function writeBusinessFields(db, businessId, { write, roles = true }) {
   const business = await db.collection('businesses').findOne({ _id: businessId });
-  const set = businessFieldSets(business);
+  const set = businessFieldSets(business, { roles });
   const names = Object.keys(set);
-  if (write && names.length) await db.collection('businesses').updateOne({ _id: businessId }, { $set: set });
+  const dropRoles = !roles && Array.isArray(business?.settings?.labourRates);
+  if (dropRoles) names.push('settings.labourRates (removed)');
+  if (write && names.length) {
+    await db.collection('businesses').updateOne({ _id: businessId }, {
+      ...(Object.keys(set).length ? { $set: set } : {}),
+      ...(dropRoles ? { $unset: { 'settings.labourRates': '' } } : {}),
+    });
+  }
   return names;
+}
+
+/** Plan 909: sets each ensured field whatever is stored; returns how many documents changed (or would change). */
+async function writeEnsures(db, ensures, { write }) {
+  const { isDeepStrictEqual } = require('node:util');
+  let count = 0;
+  for (const [collection, docId, fields] of ensures) {
+    if (write) {
+      count += (await db.collection(collection).updateOne({ _id: docId }, { $set: fields })).modifiedCount;
+      continue;
+    }
+    const stored = await db.collection(collection).findOne({ _id: docId });
+    if (stored && Object.entries(fields).some(([key, value]) => !isDeepStrictEqual(stored[key], value))) count += 1;
+  }
+  return count;
+}
+
+/**
+ * Plan 909: stores the refreshed documents again as built (only those already there, inside their own business) and
+ * removes the stale ones; returns how many it replaced and removed (or would).
+ */
+async function writeRefresh(db, refresh, { write }) {
+  const { isDeepStrictEqual } = require('node:util');
+  let count = 0;
+  for (const [collection, docs] of Object.entries(refresh.docs)) {
+    const col = db.collection(collection);
+    for (const doc of docs) {
+      const filter = { _id: doc._id, businessId: doc.businessId };
+      if (write) {
+        count += (await col.replaceOne(filter, doc)).modifiedCount;
+        continue;
+      }
+      const stored = await col.findOne(filter);
+      if (stored && !isDeepStrictEqual({ ...stored }, { ...doc })) count += 1;
+    }
+  }
+  for (const [collection, businessId, pattern, keep] of refresh.stale) {
+    const filter = { businessId, _id: { $regex: pattern, $nin: keep } };
+    if (write) count += (await db.collection(collection).deleteMany(filter)).deletedCount;
+    else count += await db.collection(collection).countDocuments(filter);
+  }
+  return count;
+}
+
+/**
+ * Plan 909: this Israel month's AI use of one demo business starts again from zero - its `aiUsage` rows (the token
+ * cap of ai-cap.js) and its `aiMonthUsed` call count (ai-allowance.js). Returns how many rows and counters it reset
+ * (or would). A running server may answer from its 60 s cap cache for up to a minute after.
+ */
+async function resetAiMonth(db, businessId, now, { write }) {
+  const { monthRangeOf } = require('../../services/ai-cap');
+  const { from, to } = monthRangeOf(now);
+  const usage = { businessId, day: { $gte: from, $lte: to } };
+  const counter = { _id: businessId, aiMonthUsed: { $gt: 0 } };
+  if (!write) return (await db.collection('aiUsage').countDocuments(usage)) + (await db.collection('businesses').countDocuments(counter));
+  const rows = (await db.collection('aiUsage').deleteMany(usage)).deletedCount;
+  return rows + (await db.collection('businesses').updateOne(counter, { $set: { aiMonthUsed: 0 } })).modifiedCount;
 }
 
 module.exports = {
   isUnset, buildPilotDemo, businessFieldSets, reprefix, applyPatches, monthBefore, writePatches, writeAppends, writeBusinessFields,
+  writeEnsures, writeRefresh, resetAiMonth, ensureProfiles,
   publicProfile, byCollection, insertableProfiles, PILOT_COLLECTIONS, SETTINGS_DEFAULTS, LABOUR_RATES,
 };

@@ -28,7 +28,8 @@ test('892-1: add two products to an area, drag to order, save', async ({ page, c
     // A picked option leaves the list, so the first one is picked twice.
     await options.first().click()
     await options.first().click()
-    await page.getByTestId('stk-area-editor').locator('h2').click()
+    // Plan 909: the list closes the way a user closes it — a click outside it, on the editor's title line.
+    await page.getByTestId('stk-area-editor').locator(':scope > span.c-note').click()
     const rows = page.getByTestId('stk-area-editor-row')
     await expect(rows).toHaveCount(2)
     const [first, second] = await rows.locator('.sae-row__name').allTextContents()

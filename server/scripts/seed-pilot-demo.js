@@ -12,13 +12,16 @@
  * Passwords: DEMO_PILOT_OWNER_PASSWORD / DEMO_PILOT_STAFF_PASSWORD (at least 8 characters) from the environment or
  * server/.env; stored only as a PBKDF2 hash, never printed. A missing one creates that user with no password.
  * Re-run on a new day to keep the two events dated today. Plan 887: the public request page is /book/pilot-catering.
+ * Plan 909: every run also stores the counts, receipts, waste and sales days again dated from now, makes the rice sack,
+ * its two priced suppliers, the salmon dish's changed cost and the public page true on an older demo database, and
+ * starts this month's AI use of the demo business again from zero.
  */
 
 const crypto = require('node:crypto');
 const { buildDemoData } = require('./lib/demo-data');
 const {
   buildPilotDemo, businessFieldSets, reprefix, applyPatches, writePatches, writeAppends, writeBusinessFields, publicProfile, byCollection,
-  insertableProfiles, PILOT_COLLECTIONS,
+  insertableProfiles, ensureProfiles, writeEnsures, writeRefresh, resetAiMonth, PILOT_COLLECTIONS,
 } = require('./lib/demo-pilot-data');
 
 const PREFIX = 'pd_';
@@ -81,7 +84,7 @@ function buildPlan({ now, passwords = {} }) {
     ...BASE_COLLECTIONS.map(name => [name, demo[name]]),
     ...PILOT_COLLECTIONS.map(name => [name, pilot[name]]),
   ];
-  return { plan, patches: pilot.patches, appends: pilot.appends, business };
+  return { plan, patches: pilot.patches, appends: pilot.appends, ensures: pilot.ensures, refresh: pilot.refresh, business, profiles: demo.frontDeskProfiles };
 }
 
 /** Stops with the first document that does not pass its shared schema (INV-4). */
@@ -113,7 +116,7 @@ function dryRun({ now = Date.now() } = {}) {
 }
 
 async function seedPilotDemo(db, { write = false, now = Date.now(), passwords = {} } = {}) {
-  const { plan, patches, appends, business } = buildPlan({
+  const { plan, patches, appends, ensures, refresh, business, profiles } = buildPlan({
     now,
     passwords: {
       ownerHash: passwords.owner ? hashPassword(passwords.owner) : null,
@@ -139,13 +142,18 @@ async function seedPilotDemo(db, { write = false, now = Date.now(), passwords = 
     }
     console.log(`${write ? 'inserted' : 'would insert'} ${fresh.length} ${name}`);
   }
-  const patched = (await writePatches(db, patches, { write })) + (await writeAppends(db, appends, { write }));
-  if (patched) console.log(`${write ? 'set' : 'would set'} ${patched} unset fields (par, logistics, prep items, crew, count lines)`);
+  const refreshed = await writeRefresh(db, refresh, { write });
+  if (refreshed) console.log(`${write ? 're-dated' : 'would re-date'} ${refreshed} counts, receipts, waste and sales days`);
+  const patched = (await writePatches(db, patches, { write })) + (await writeAppends(db, appends, { write }))
+    + (await writeEnsures(db, ensures, { write })) + (await ensureProfiles(db, profiles, { write }));
+  if (patched) console.log(`${write ? 'set' : 'would set'} ${patched} fields (par, logistics, prep items, crew, count lines, rice sack, salmon cost, public page)`);
   const fields = await writeBusinessFields(db, BUSINESS_ID, { write });
   if (fields.length) console.log(`${write ? 'set' : 'would set'} unset business fields: ${fields.join(', ')}`);
+  const aiReset = await resetAiMonth(db, BUSINESS_ID, now, { write });
+  if (aiReset) console.log(`${write ? 'reset' : 'would reset'} this month's AI use (${aiReset} rows and counters; a running server sees it within a minute)`);
   if (write) console.log(`pilot demo seed: ${inserted} documents inserted, ${skipped} already there - done`);
   else console.log('pilot demo seed: dry run, nothing written (add --write)');
-  return { inserted, skipped, patched };
+  return { inserted, skipped, patched, refreshed, aiReset };
 }
 
 async function main() {

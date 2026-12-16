@@ -5,8 +5,11 @@
  * Gives the QA test account (ORCH_QA_USER, else QA_USER; from the environment or the checkout's .env files) the demo
  * business's data in its OWN business, so `[ui]` specs see real lists: 4 suppliers, 30 products, 6 preparations,
  * 10 dishes, venues, clients, 7 events (the plan-575 demo data, ids prefixed `qa_`), plus 4 requests, 3 inbox
- * conversations, 5 price alerts and 2 team members. Idempotent: only documents whose `_id` is missing are inserted;
- * nothing existing is changed or deleted.
+ * conversations, 5 price alerts and 2 team members. Idempotent: only documents whose `_id` is missing are inserted.
+ * Plan 909: every run also re-dates the demo counts, receipts, waste and sales days, makes the rice sack, the salmon
+ * dish's changed cost and the public page true on older documents, leaves the business with no role rates (the crew
+ * card's no-roles hint) and starts this month's AI use of the QA business again from zero. A second run on the same
+ * day changes nothing.
  *
  * Local only: `--target=atlas` and `--confirm-host` are refused. Dry run by default (writes nothing); `--write` inserts.
  * Run it through the root package script `seed:qa`. No credential is printed; the QA user is matched by name or email.
@@ -16,6 +19,7 @@ const { buildDemoData } = require('./lib/demo-data');
 const { buildQaExtras } = require('./lib/demo-qa-extras');
 const {
   buildPilotDemo, applyPatches, writePatches, writeAppends, writeBusinessFields, publicProfile, byCollection, insertableProfiles, PILOT_COLLECTIONS,
+  ensureProfiles, writeEnsures, writeRefresh, resetAiMonth,
 } = require('./lib/demo-pilot-data');
 
 const DEMO_COLLECTIONS = ['suppliers', 'products', 'recipes', 'dishes', 'venues', 'clients', 'menuEvents', 'usageDays', 'frontDeskProfiles'];
@@ -118,12 +122,19 @@ async function seedQaBusiness(db, { write = false, now = Date.now(), userName } 
     console.log(`${write ? 'inserted' : 'would insert'} ${fresh.length} ${name}`);
   }
   // Plan 876: par, logistics and prep items land on seeded documents, and the business gets its modules and VAT - each only while unset.
-  const patched = (await writePatches(db, pilot.patches, { write })) + (await writeAppends(db, pilot.appends, { write }));
-  if (patched) console.log(`${write ? 'set' : 'would set'} ${patched} unset fields (par, logistics, prep items, crew, count lines) on seeded documents`);
-  const fields = await writeBusinessFields(db, businessId, { write });
-  if (fields.length) console.log(`${write ? 'set' : 'would set'} unset business fields: ${fields.join(', ')}`);
-  if (!write) wouldInsert += patched + fields.length;
-  if (wouldInsert === 0 && inserted === 0 && patched === 0 && fields.length === 0) console.log('already seeded');
+  const refreshed = await writeRefresh(db, pilot.refresh, { write });
+  if (refreshed) console.log(`${write ? 're-dated' : 'would re-date'} ${refreshed} counts, receipts, waste and sales days`);
+  const patched = (await writePatches(db, pilot.patches, { write })) + (await writeAppends(db, pilot.appends, { write }))
+    + (await writeEnsures(db, pilot.ensures, { write })) + (await ensureProfiles(db, demo.frontDeskProfiles, { write }));
+  if (patched) console.log(`${write ? 'set' : 'would set'} ${patched} fields (par, logistics, prep items, crew, count lines, rice sack, salmon cost, public page) on seeded documents`);
+  // Plan 909: the QA business has no role rates, so the crew card's no-roles hint shows (the pilot business keeps its rates).
+  const fields = await writeBusinessFields(db, businessId, { write, roles: false });
+  if (fields.length) console.log(`${write ? 'set' : 'would set'} business fields: ${fields.join(', ')}`);
+  const aiReset = await resetAiMonth(db, businessId, now, { write });
+  if (aiReset) console.log(`${write ? 'reset' : 'would reset'} this month's AI use (${aiReset} rows and counters; a running server sees it within a minute)`);
+  const changed = refreshed + patched + fields.length + aiReset;
+  if (!write) wouldInsert += changed;
+  if (wouldInsert === 0 && inserted === 0 && changed === 0) console.log('already seeded');
   else if (write) console.log(`qa seed: ${inserted} documents inserted, ${skipped} already there - done`);
   else console.log('qa seed: new documents found (dry run, nothing written; add --write)');
   return { inserted, skipped, wouldInsert };

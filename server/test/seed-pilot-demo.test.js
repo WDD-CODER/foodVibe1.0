@@ -185,6 +185,8 @@ describe('pilot demo data', () => {
   })
 })
 
+const DAY = 86400000
+
 describe('seed-pilot-demo', () => {
   it('refuses Atlas and anything but --target=local', () => {
     assert.throws(() => parseArgs(['node', 's', '--target=atlas']), /local only/)
@@ -221,6 +223,7 @@ describe('seed-pilot-demo', () => {
     const second = await quiet(() => seedPilotDemo(db, { write: true, now: NOW, passwords: { owner: 'other-pass-22' } }))
     assert.equal(second.result.inserted, 0)
     assert.equal(second.result.patched, 0)
+    assert.equal(second.result.refreshed, 0)
     assert.equal(JSON.stringify(await db.collection('recipes').find().sort({ _id: 1 }).toArray()), before)
     assert.equal((await db.collection('users').findOne({ _id: 'pd_owner' })).passwordHash, owner.passwordHash)
   })
@@ -231,17 +234,82 @@ describe('seed-pilot-demo', () => {
     await scratch.collection('stockCounts').insertOne({ ...old, lines: old.lines.slice(0, 2) })
     const first = await quiet(() => seedPilotDemo(scratch, { write: true, now: NOW }))
     assert.equal((await scratch.collection('stockCounts').findOne({ _id: 'pd_pilot_count_1' })).lines.length, old.lines.length)
-    assert.ok(first.result.patched >= old.lines.length - 2)
+    assert.ok(first.result.refreshed >= 1)
     const second = await quiet(() => seedPilotDemo(scratch, { write: true, now: NOW }))
-    assert.equal(second.result.patched, 0)
+    assert.deepEqual([second.result.patched, second.result.refreshed], [0, 0])
   })
 
-  it('plan 887: a business that already has a front desk profile keeps it', async () => {
+  it('plan 909: a business that already has a front desk profile keeps it, with the pilot slug and all four kinds', async () => {
     const scratch = client.db('pilot_seed_own_profile')
-    await scratch.collection('frontDeskProfiles').insertOne({ _id: 'own', businessId: 'pd_business', slug: 'my-own' })
+    await scratch.collection('frontDeskProfiles').insertOne({ _id: 'own', businessId: 'pd_business', slug: 'my-own', status: 'draft', displayName: 'שלי' })
+    await quiet(() => seedPilotDemo(scratch, { write: true, now: NOW }))
+    const profiles = await scratch.collection('frontDeskProfiles').find().toArray()
+    assert.deepEqual(profiles.map(p => [p._id, p.slug, p.status, p.displayName]), [['own', 'pilot-catering', 'pilot', 'שלי']])
+    for (const kind of ['table', 'event', 'tasting', 'consultation']) assert.equal(profiles[0].requestKinds[kind].enabled, true, kind)
+  })
+
+  it('plan 909: a slug held by another business is left to it', async () => {
+    const scratch = client.db('pilot_seed_taken_slug')
+    await scratch.collection('frontDeskProfiles').insertMany([
+      { _id: 'own', businessId: 'pd_business', slug: 'my-own', status: 'active' },
+      { _id: 'theirs', businessId: 'other', slug: 'pilot-catering', status: 'active' },
+    ])
     const { lines } = await quiet(() => seedPilotDemo(scratch, { write: true, now: NOW }))
-    assert.deepEqual(await scratch.collection('frontDeskProfiles').find().map(p => p._id).toArray(), ['own'])
-    assert.ok(lines.some(l => l.includes('front desk profile kept')))
+    assert.equal((await scratch.collection('frontDeskProfiles').findOne({ _id: 'own' })).slug, 'my-own')
+    assert.equal((await scratch.collection('frontDeskProfiles').findOne({ _id: 'theirs' })).businessId, 'other')
+    assert.ok(lines.some(l => l.includes('belongs to another business')))
+  })
+
+  it('plan 909: a run nine days later re-dates the counts, receipts, waste and sales days, and removes the old sales days', async () => {
+    const scratch = client.db('pilot_seed_redate')
+    await quiet(() => seedPilotDemo(scratch, { write: true, now: NOW }))
+    const later = NOW + 9 * DAY
+    const run = await quiet(() => seedPilotDemo(scratch, { write: true, now: later }))
+    assert.ok(run.result.refreshed > 0)
+    const counts = await scratch.collection('stockCounts').find({ businessId: 'pd_business' }).sort({ countedAt: -1 }).toArray()
+    assert.deepEqual(counts.map(c => Math.round((later - c.countedAt) / DAY)), [3, 9])
+    const between = at => at > counts[1].countedAt && at < counts[0].countedAt
+    assert.ok((await scratch.collection('stockMovements').find({ businessId: 'pd_business' }).toArray()).every(m => between(m.at)))
+    assert.ok((await scratch.collection('wasteEntries').find({ businessId: 'pd_business' }).toArray()).every(w => between(w.wastedAt)))
+    const days = await scratch.collection('dishSalesDays').find({ businessId: 'pd_business', _id: /salesday_\d{4}-\d{2}-\d{2}$/ }).toArray()
+    assert.equal(days.length, 6)
+    assert.ok(days.every(d => between(Date.parse(d.date + 'T12:00:00Z'))))
+  })
+
+  it('plan 909: an older rice with other units and one supplier gets the sack and both priced suppliers; the salmon dish its changed cost', async () => {
+    const scratch = client.db('pilot_seed_old_rice')
+    const { plan } = buildPlan({ now: NOW })
+    const rice = plan.find(([name]) => name === 'products')[1].find(p => p._id === 'pd_prod_rice')
+    const salmonDish = plan.find(([name]) => name === 'menuDishes')[1].find(d => d.costSnapshot)
+    await scratch.collection('products').insertOne({ ...rice, sources: rice.sources.slice(0, 1), purchaseOptions: [{ unitSymbol: 'ארגז', conversionRate: 5, uom: 'kg' }] })
+    await scratch.collection('menuDishes').insertOne({ ...salmonDish, costSnapshot: { cost: 20.24, left: 61.12, at: NOW } })
+    await quiet(() => seedPilotDemo(scratch, { write: true, now: NOW }))
+    const stored = await scratch.collection('products').findOne({ _id: 'pd_prod_rice' })
+    assert.deepEqual(stored.purchaseOptions.map(o => o.unitSymbol), ['ארגז', 'שק'])
+    assert.deepEqual(stored.purchaseOptions[1].supplierIds, ['pd_sup_dry'])
+    assert.deepEqual(stored.sources.filter(s => s.price > 0).map(s => s.supplierId), ['pd_sup_dry', 'pd_sup_oil'])
+    assert.equal((await scratch.collection('menuDishes').findOne({ _id: salmonDish._id })).costSnapshot.cost, 17.2)
+    const again = await quiet(() => seedPilotDemo(scratch, { write: true, now: NOW }))
+    assert.equal(again.result.patched, 0)
+  })
+
+  it('plan 909: this month\'s AI use of the demo business starts from zero; other businesses and last month keep theirs', async () => {
+    const scratch = client.db('pilot_seed_ai_reset')
+    await scratch.collection('businesses').insertMany([
+      { _id: 'pd_business', name: 'x', ownerId: 'pd_owner', aiMonthPeriod: '2026-12', aiMonthUsed: 300 },
+      { _id: 'other', name: 'y', ownerId: 'o', aiMonthPeriod: '2026-12', aiMonthUsed: 300 },
+    ])
+    await scratch.collection('aiUsage').insertMany([
+      { businessId: 'pd_business', day: '2026-12-02', totalTokens: 900000 },
+      { businessId: 'pd_business', day: '2026-11-30', totalTokens: 5 },
+      { businessId: 'other', day: '2026-12-02', totalTokens: 900000 },
+    ])
+    const run = await quiet(() => seedPilotDemo(scratch, { write: true, now: NOW }))
+    assert.equal(run.result.aiReset, 2)
+    assert.deepEqual((await scratch.collection('aiUsage').find().sort({ day: 1 }).toArray()).map(r => [r.businessId, r.day]), [['pd_business', '2026-11-30'], ['other', '2026-12-02']])
+    assert.equal((await scratch.collection('businesses').findOne({ _id: 'pd_business' })).aiMonthUsed, 0)
+    assert.equal((await scratch.collection('businesses').findOne({ _id: 'other' })).aiMonthUsed, 300)
+    assert.equal((await quiet(() => seedPilotDemo(scratch, { write: true, now: NOW }))).result.aiReset, 0)
   })
 
   it('a missing password creates the user with none and says so', async () => {

@@ -147,11 +147,11 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] H1: Re-date the demo counts and stock movements on every seed run so the variance card works any day — demo ids — server/scripts/lib/demo-pilot-data.js, server/scripts/seed-pilot-demo.js, server/test/seed-pilot-demo.test.js
-- [ ] H2: Ensure the sack unit, two priced suppliers and the changed-cost dish even on an older demo database — patches that update — server/scripts/lib/demo-pilot-data.js, server/test/seed-pilot-demo.test.js
-- [ ] H3: Leave the QA business without role rates and ensure the public request page — seed QA and pilot profiles — server/scripts/seed-qa-business.js, server/scripts/lib/demo-data.js, server/test/seed-qa-business.test.js
-- [ ] H4: Reset the monthly AI usage of the demo businesses when seeding — local database only — server/scripts/seed-pilot-demo.js, server/scripts/seed-qa-business.js
-- [ ] H5: Fix the five failing pilot UI specs and the app spots they find — 887-1, 888-1, 889-1, 892-1, 897-1 — e2e/ui/887-1.spec.ts, e2e/ui/888-1.spec.ts, e2e/ui/889-1.spec.ts, e2e/ui/892-1.spec.ts, e2e/ui/897-1.spec.ts
+- [x] H1: Re-date the demo counts and stock movements on every seed run so the variance card works any day — demo ids — server/scripts/lib/demo-pilot-data.js, server/scripts/seed-pilot-demo.js, server/test/seed-pilot-demo.test.js
+- [x] H2: Ensure the sack unit, two priced suppliers and the changed-cost dish even on an older demo database — patches that update — server/scripts/lib/demo-pilot-data.js, server/test/seed-pilot-demo.test.js
+- [x] H3: Leave the QA business without role rates and ensure the public request page — seed QA and pilot profiles — server/scripts/seed-qa-business.js, server/scripts/lib/demo-data.js, server/test/seed-qa-business.test.js
+- [x] H4: Reset the monthly AI usage of the demo businesses when seeding — local database only — server/scripts/seed-pilot-demo.js, server/scripts/seed-qa-business.js
+- [x] H5: Fix the five failing pilot UI specs and the app spots they find — 887-1, 888-1, 889-1, 892-1, 897-1 — e2e/ui/887-1.spec.ts, e2e/ui/888-1.spec.ts, e2e/ui/889-1.spec.ts, e2e/ui/892-1.spec.ts, e2e/ui/897-1.spec.ts
 
 ## Technical Considerations
 - The AI cap has a 60 s in-process cache (`ai-cap.js` TTL_MS): a running server may need a minute after the seed.
@@ -166,3 +166,13 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 ## Execution Notes
 - origin: Dandan 2026-12-15, card replies on the combined pilot-w3 + style-w3 validation list (wt-3, orch/style-w3), then "write the plans to all needed ... so I resume them one by one later".
 - left-out list: variance, crew no-roles hint, AI-blocked cards; pre-check spec bugs.
+- Step 0: REALITY drift listed commits up to 545ab14e (908); snapshot 6d0e3d87 is in HEAD and every file the plan names exists - all ok.
+- decision: behaviour: re-dated documents (counts, receipts, waste, sales days) are replaced whole by their demo id on every run, so an edit to them in the app is lost on the next seed - reverse: replace only the date fields.
+- decision: behaviour: rice's second priced supplier is «תבלינים ושמנים» at 12.5 (more than «מחסן יבש» 11, so the cheapest price and every seeded cost stay the same) - reverse: change the row in demo-data.js.
+- decision: behaviour: the QA seed removes role rates stored on the QA business, also ones added by hand - reverse: `roles: true` in seed-qa-business.js.
+- decision: behaviour: an existing public profile (pilot and QA) gets the seed's slug, status «pilot» when it was draft or suspended, and the four request kinds when disabled; a slug held by another business is left to it - reverse: drop ensureProfiles from the seeds.
+- decision: behaviour: the AI reset deletes this month's aiUsage rows of the demo business (its usage report for the month empties too) and sets aiMonthUsed to 0; scan counters are not touched - reverse: drop resetAiMonth from the seeds.
+- decision: seen: 888-1 was not an app shift - typing scrolled the page and the spec compared viewport positions; the spec now measures inside the row. No app change.
+- decision: seen: 892-1 clicked an `h2` the area editor does not have (its title is a `span.c-note`); 897-1 export lives in the round action button, and the preview host has no box of its own.
+- decision: seen: the two events dated today are still inserted once only (not re-dated); out of this plan's list.
+- [ui] 887-1, 888-1, 889-1, 892-1, 897-1: 5 passed against wt-3 (4203/3003) after `pnpm run seed:pilot-demo` + `pnpm run seed:qa`, 2026-12-16.
