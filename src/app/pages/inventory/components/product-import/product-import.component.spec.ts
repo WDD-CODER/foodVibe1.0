@@ -86,6 +86,9 @@ describe('ProductImportComponent', () => {
   /** Plan 629: the stored settings of the business and the cost the engine stub answers (apply raises it). */
   let storedSettings: Record<string, number> | undefined
   let recipes: Recipe[]
+  /** Plan 926: recipes that only appear once the page has awaited ensureRecipesLoaded (page opened by address). */
+  let lateRecipes: Recipe[] | null
+  let recipesReady: boolean
   let cost: number
   /** Plan 645: the big-change confirm; confirms by default so the older cases save as before. */
   let confirmOpen: jasmine.Spy
@@ -114,6 +117,8 @@ describe('ProductImportComponent', () => {
     menuFails = false
     storedSettings = undefined
     recipes = []
+    lateRecipes = null
+    recipesReady = true
     cost = 10
     matchNames = jasmine.createSpy('matchNames').and.callFake((_items: NameMatchItem[]) => aiAnswer())
     parsePriceList = jasmine.createSpy('parsePriceList').and.returnValue(parsed)
@@ -149,6 +154,10 @@ describe('ProductImportComponent', () => {
           useValue: {
             products_: signal(PRODUCTS),
             recipes_: () => recipes,
+            ensureRecipesLoaded: async () => {
+              if (lateRecipes && recipesReady) recipes = lateRecipes
+              return recipesReady
+            },
             suppliers_: signal([
               { _id: 'sup1', nameHebrew: 'ירקן' },
               { _id: 'supA', nameHebrew: 'ווילד בייקרי' },
@@ -289,6 +298,33 @@ describe('ProductImportComponent', () => {
       expect(text).toContain('מתכון בדיקה')
       expect(text).toContain('₪10.00')
       expect(text).toContain('₪10.60')
+    })
+
+    it('plan 926: recipes not yet in memory are loaded first, so the card lists the real before and after', async () => {
+      await setup(of({ rows: [row('עגבנייה', 6.2)], truncated: false }))
+      lateRecipes = [USER_RECIPE]
+      fixture.componentInstance['supplierId_'].set('sup1')
+      await pasteAndParse()
+      await fixture.componentInstance['saveAll']()
+      fixture.detectChanges()
+      const text = byId('price-impact')?.textContent ?? ''
+      expect(text).toContain('מתכון בדיקה')
+      expect(text).toContain('₪10.00')
+      expect(text).toContain('₪10.60')
+      expect(byId('price-impact-none')).toBeNull()
+    })
+
+    it('plan 926: when the recipes fail to load the prices are saved and no card (no "none" text) is shown', async () => {
+      await setup(of({ rows: [row('עגבנייה', 6.2)], truncated: false }))
+      lateRecipes = [USER_RECIPE]
+      recipesReady = false
+      fixture.componentInstance['supplierId_'].set('sup1')
+      await pasteAndParse()
+      await fixture.componentInstance['saveAll']()
+      fixture.detectChanges()
+      expect(apply).toHaveBeenCalled()
+      expect(byId('price-impact')).toBeNull()
+      expect(byId('price-impact-none')).toBeNull()
     })
 
     it('shows the panel with its empty line when no recipe uses the product', async () => {

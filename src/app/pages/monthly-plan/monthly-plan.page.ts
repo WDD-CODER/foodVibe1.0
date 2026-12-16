@@ -18,6 +18,7 @@ import { monthFigures, monthInputOf, type MissingKey } from '../../core/engine/m
 import { ConfirmModalService } from '@services/confirm-modal.service'
 import { MenuDishCostService } from '@services/menu-dish-cost.service'
 import { MenuDishDataService } from '@services/menu-dish-data.service'
+import { KitchenStateService } from '@services/kitchen-state.service'
 import { MonthCloseBarComponent } from './components/month-close-bar/month-close-bar.component'
 import { buildFrozenDishes } from './month-close.util'
 import { roundMoney } from '../../core/engine/rounding'
@@ -306,6 +307,7 @@ export class MonthlyPlanPage {
       const dishData = this.injector_.get(MenuDishDataService)
       await dishData.load()
       if (dishData.loadFailed_()) throw new Error('menu not loaded')
+      if (!(await this.injector_.get(KitchenStateService).ensureRecipesLoaded())) throw new Error('recipes not loaded')
       const cost = this.injector_.get(MenuDishCostService)
       const dishes = buildFrozenDishes(dishData.allDishes_(), (dish) => cost.costOf(dish))
       this.replaceMonth_(await this.service_.close(month.month, dishes))
