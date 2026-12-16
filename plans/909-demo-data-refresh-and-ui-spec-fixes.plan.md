@@ -1,6 +1,6 @@
 # Plan 909 — Demo data that stays fresh, an AI allowance reset for demo businesses, and the failing UI specs fixed
 
-Status: draft
+Status: active
 Track: feature
 Depends-on: 908
 Caused-by: 887
