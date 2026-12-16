@@ -1,6 +1,6 @@
 # Plan 910 — Live updates reach a second signed-in user of the same business
 
-Status: active
+Status: done
 Track: feature
 Depends-on: none
 Caused-by: 886
