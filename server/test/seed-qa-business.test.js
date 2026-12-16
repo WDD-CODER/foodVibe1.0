@@ -114,7 +114,8 @@ describe('seed-qa-business', () => {
     assert.equal(biz.settings.vatRatePct, 18)
     assert.equal(biz.settings.profitTargetPct, 20)
     assert.equal(biz.settings.deliveryCommission, undefined)
-    assert.ok(biz.settings.labourRates.length >= 3)
+    // Plan 909: no role rates on the QA business, so the crew card's no-roles hint shows.
+    assert.equal(biz.settings.labourRates, undefined)
     assert.deepEqual(await db.collection('businesses').findOne({ _id: 'other_biz' }), { _id: 'other_biz', name: 'other', ownerId: 'other_user' })
     assert.equal((await db.collection('users').findOne({ _id: 'qa_team_1' })).passwordHash, null)
     const recipesBefore = JSON.stringify(await db.collection('recipes').find().sort({ _id: 1 }).toArray())
@@ -125,6 +126,18 @@ describe('seed-qa-business', () => {
     assert.ok(second.lines.includes('already seeded'))
     assert.equal(JSON.stringify(await db.collection('recipes').find().sort({ _id: 1 }).toArray()), recipesBefore)
     assert.equal(JSON.stringify(await db.collection('businesses').findOne({ _id: 'qa_biz_1' })), bizBefore)
+  })
+
+  it('plan 909: role rates stored by an older run are removed; this month\'s AI use starts from zero', async () => {
+    await db.collection('businesses').updateOne({ _id: 'qa_biz_1' }, { $set: { 'settings.labourRates': [{ key: 'waiter', name: 'מלצר', rate: 45, unit: 'hour' }], aiMonthPeriod: '2026-12', aiMonthUsed: 300 } })
+    await db.collection('aiUsage').insertMany([{ businessId: 'qa_biz_1', day: '2026-12-01', totalTokens: 1 }, { businessId: 'other_biz', day: '2026-12-01', totalTokens: 1 }])
+    const { lines } = await quiet(() => seedQaBusiness(db, { write: true, now: NOW, userName: 'qa-bot' }))
+    const biz = await db.collection('businesses').findOne({ _id: 'qa_biz_1' })
+    assert.deepEqual([biz.settings.labourRates, biz.aiMonthUsed, biz.settings.profitTargetPct], [undefined, 0, 20])
+    assert.deepEqual(await db.collection('aiUsage').distinct('businessId'), ['other_biz'])
+    assert.ok(!lines.includes('already seeded'))
+    await db.collection('aiUsage').deleteMany({})
+    await db.collection('businesses').updateOne({ _id: 'qa_biz_1' }, { $unset: { aiMonthPeriod: '', aiMonthUsed: '' } })
   })
 
   it('never changes the QA user or other businesses, and stops when the user is missing', async () => {

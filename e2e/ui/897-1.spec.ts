@@ -12,8 +12,12 @@ test('897-1: the recipe export opens the shared popup, offers the by-supplier li
 }) => {
   await signInQa(context)
   await page.goto('/recipe-book')
-  await page.locator('app-recipe-book-list').getByRole('link').first().click()
-  await page.getByRole('button', { name: 'ייצוא' }).first().click()
+  // Plan 909: a recipe opens the way the list opens it — a click on its row (the rows are not links).
+  await page.locator('app-recipe-book-list .recipe-grid-row .col-name .cell-line').first().click()
+  await expect(page).toHaveURL(/\/recipe-builder\//)
+  // «ייצוא» is one of the round action button's actions.
+  await page.locator('app-hero-fab .fab-main').click()
+  await page.locator('app-hero-fab').getByRole('button', { name: 'ייצוא' }).first().click()
   const sheet = page.locator('app-export-sheet .mes-sheet.is-open')
   await expect(sheet).toBeVisible()
   await expect(sheet.getByText('צ׳קליסט והדפסות').first()).toBeVisible()
@@ -21,7 +25,8 @@ test('897-1: the recipe export opens the shared popup, offers the by-supplier li
   await page.screenshot({ path: 'screens/897-1.png' })
   const bySupplier = sheet.locator('.mes-row', { hasText: 'לפי ספק' })
   await bySupplier.getByRole('button', { name: 'תצוגה' }).click()
-  await expect(page.locator('app-export-preview')).toBeVisible()
+  // The preview's host element has no box of its own; its panel does.
+  await expect(page.locator('app-export-preview').getByText('לפי ספק').first()).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(page.locator('app-export-sheet .mes-sheet.is-open')).toHaveCount(0)
 })

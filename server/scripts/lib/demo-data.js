@@ -44,7 +44,8 @@ const PRODUCTS = [
   ['seabream', 'דג דניס', 'kg', 'fish', ['meat', 68], null, null, ['fish']],
   ['flour', 'קמח לבן', 'kg', 'dry', ['dry', 4.8], null, SACK25, ['gluten']],
   ['sugar', 'סוכר', 'kg', 'dry', ['dry', 5.2], null, SACK25],
-  ['rice', 'אורז בסמטי', 'kg', 'dry', ['dry', 11]],
+  // Plan 909: two priced suppliers, so picking the one that sells it in a sack moves a recipe line to the sack.
+  ['rice', 'אורז בסמטי', 'kg', 'dry', ['dry', 11], ['oil', 12.5]],
   ['tahini', 'טחינה גולמית', 'kg', 'dry', ['dry', 24], ['oil', 27], null, ['sesame']],
   ['darkChoc', 'שוקולד מריר', 'kg', 'dry', ['dry', 46], null, null, ['milk_solids']],
   ['chickpea', 'חומוס יבש', 'kg', 'dry', ['dry', 9]],
