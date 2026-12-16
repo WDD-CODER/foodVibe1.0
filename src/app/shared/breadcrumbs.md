@@ -39,7 +39,7 @@ Reusable standalone components, modals, and list/table primitives used across pa
 | `global-specific-modal/` | Global vs specific choice | GlobalSpecificModalComponent |
 | `label-creation-modal/` | Label editor + `LabelCreationModalService` | LabelCreationModalComponent |
 | `list-selection/` | Row selection + `ListSelectionState` | ListRowCheckboxComponent, ListSelectionState |
-| `list-shell/` | Reusable list shell: `layout="table"` (default, pinned header grid) or `layout="cards"` (projects `[shell-cards]`, `cardMin`); list search/sort/clear handlers live in `core/utils/list-controls.util.ts`; `[columns]` + `fitColumns` measure the width and decide which columns fall into the carousel | ListShellComponent |
+| `list-shell/` | Reusable list shell: `layout="table"` (default, pinned header grid) or `layout="cards"` (projects `[shell-cards]`, `cardMin`); list search/sort/clear handlers live in `core/utils/list-controls.util.ts`; `[columns]` + `fitColumns` measure the width and decide which columns fall into the carousel; `list-shell/name-fit.directive.ts` (`appNameFit`) puts a long row name on two smaller lines (plan 902) | ListShellComponent, NameFitDirective |
 | `loader/` | Loading indicator | LoaderComponent |
 | `front-desk-status-banner/` | One-line amber notice when the front desk is suspended (plan 557) | FrontDeskStatusBannerComponent |
 | `modal-shell/` | The one popup shell: engines + dialog role, Escape (top-most only), focus trap; centred at every width, body scrolls (plan 720) | ModalShellComponent |

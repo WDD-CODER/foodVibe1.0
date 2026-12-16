@@ -43,6 +43,7 @@ import { COLUMN_CAROUSEL } from 'src/app/shared/column-carousel'
 import type { ListColumn } from 'src/app/shared/list-shell/list-columns.util'
 import { InputClearComponent } from 'src/app/shared/input-clear/input-clear.component'
 import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
+import { NameFitDirective } from 'src/app/shared/list-shell/name-fit.directive'
 import { useListControls, matchesSearch } from 'src/app/core/utils/list-controls.util'
 
 const DAY_LABELS = ['day_sun', 'day_mon', 'day_tue', 'day_wed', 'day_thu', 'day_fri', 'day_sat']
@@ -65,7 +66,8 @@ type SupplierBulkField = 'deliveryDays' | 'leadTimeDays'
     RowActionsMenuComponent,
     ...COLUMN_CAROUSEL,
     InputClearComponent,
-    TooltipDirective
+    TooltipDirective,
+    NameFitDirective
   ],
   templateUrl: './supplier-list.component.html',
   styleUrl: './supplier-list.component.scss',

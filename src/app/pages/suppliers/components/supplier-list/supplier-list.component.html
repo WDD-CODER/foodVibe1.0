@@ -131,7 +131,9 @@
           (keydown.enter)="onEdit(item)"
           (keydown.space)="$event.preventDefault(); onEdit(item)"
         >
-          <div class="col-name c-list-body-cell" role="cell">{{ item.nameHebrew }}</div>
+          <div class="col-name c-list-body-cell" role="cell">
+            <span appNameFit [appTooltip]="item.nameHebrew">{{ item.nameHebrew }}</span>
+          </div>
           <app-column-carousel-cell>
             <div
               class="col-min-order c-list-body-cell cell-nowrap"
