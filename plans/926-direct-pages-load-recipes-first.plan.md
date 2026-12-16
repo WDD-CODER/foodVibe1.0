@@ -58,6 +58,21 @@ src/app/pages/monthly-plan/monthly-plan.page.ts
 src/app/pages/monthly-plan/monthly-plan.page.spec.ts
 src/app/pages/inventory/components/product-import/product-import.component.ts
 src/app/pages/inventory/components/product-import/product-import.component.spec.ts
+src/app/core/pipes/activity-value.pipe.spec.ts
+src/app/core/resolvers/product.resolver.spec.ts
+src/app/core/services/add-supplier-flow.service.spec.ts
+src/app/core/services/daily-prep.service.spec.ts
+src/app/core/services/export.service.spec.ts
+src/app/core/services/menu-dish-cost.service.spec.ts
+src/app/core/services/menu-export.service.spec.ts
+src/app/core/services/plan-snapshot.service.spec.ts
+src/app/core/services/product-name-matcher.service.spec.ts
+src/app/core/services/recipe-cost.service.spec.ts
+src/app/core/services/recipe-export.service.spec.ts
+src/app/core/services/scaling.service.spec.ts
+src/app/core/services/unlinked-ingredient-link.service.spec.ts
+src/app/core/services/waste-export.service.spec.ts
+src/app/pages/diagnosis/components/diag-invoice-queue/diag-invoice-queue.component.spec.ts
 ```
 
 ## Read Scope
