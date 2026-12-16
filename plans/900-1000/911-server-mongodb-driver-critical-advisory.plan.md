@@ -1,6 +1,6 @@
 # Plan 911 — Server: update the MongoDB driver past the critical advisory
 
-Status: active
+Status: done
 Track: feature
 Depends-on: none
 Snapshot: 6d0e3d87
