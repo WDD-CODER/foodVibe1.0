@@ -105,7 +105,7 @@ test('PC day 3: more recipes, a recipe from pasted text, cooking quantities, equ
 
   page.on('request', (req) => {
     const u = new URL(req.url())
-    if (!u.pathname.startsWith('/api/v1/') || req.method() === 'GET') return
+    if (!u.pathname.startsWith('/api/v1/') || u.pathname.startsWith('/api/v1/auth/') || req.method() === 'GET') return
     traffic.push({ method: req.method(), path: u.pathname, body: (req.postData() ?? '').slice(0, 1800) })
   })
   page.on('response', (res) => {
