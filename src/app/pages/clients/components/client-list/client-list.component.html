@@ -97,6 +97,7 @@
           <div class="col-name c-list-body-cell" role="cell">
             <a
               class="client-name c-row-link"
+              appNameFit
               [routerLink]="['/clients', item._id]"
               (click)="$event.stopPropagation()"
               >{{ item.name }}</a

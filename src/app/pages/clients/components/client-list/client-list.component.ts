@@ -23,6 +23,7 @@ import { useCollapsibleCategories } from 'src/app/core/utils/collapsible-categor
 import { useListControls } from 'src/app/core/utils/list-controls.util'
 import { matchesClientQuery } from 'src/app/core/utils/client-display.util'
 import { clientLifecycle } from '../../client-lifecycle.util'
+import { NameFitDirective } from 'src/app/shared/list-shell/name-fit.directive'
 
 type ClientSort = 'last_contact' | 'name'
 type ClientTone = 'amber' | 'red' | null
@@ -34,6 +35,7 @@ const RESERVED_TAGS: readonly string[] = RESERVED_CLIENT_TAGS
   selector: 'app-client-list',
   standalone: true,
   imports: [
+    NameFitDirective,
     DatePipe,
     FormsModule,
     RouterLink,

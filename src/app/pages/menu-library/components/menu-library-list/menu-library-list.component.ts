@@ -52,6 +52,7 @@ import type { ListColumn } from 'src/app/shared/list-shell/list-columns.util'
 import { useResponsivePanelState } from 'src/app/core/utils/panel-preference.util'
 import { NewInquiryDialogComponent } from 'src/app/shared/new-inquiry-dialog/new-inquiry-dialog.component'
 import { useListControls, matchesSearch } from 'src/app/core/utils/list-controls.util'
+import { NameFitDirective } from 'src/app/shared/list-shell/name-fit.directive'
 
 export type SortField = 'name' | 'date' | 'food_cost' | 'guest_count'
 
@@ -68,6 +69,7 @@ const StageFilterParam: ParamSerializer<string> = {
   selector: 'app-menu-library-list',
   standalone: true,
   imports: [
+    NameFitDirective,
     DateFieldComponent,
     CommonModule,
     FormsModule,

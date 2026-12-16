@@ -328,7 +328,7 @@
               @if (errorProductId_() === row.product._id) {
                 <lucide-icon name="alert-triangle" [size]="16" class="stock-count__error-icon"></lucide-icon>
               }
-              {{ row.product.nameHebrew }}
+              <span appNameFit [appTooltip]="row.product.nameHebrew">{{ row.product.nameHebrew }}</span>
               @if (aiRows_().has(row.product._id)) {
                 <span class="c-chip c-chip--tag c-chip--amber stock-count__ai-tag" data-testid="stk-ai-tag">{{
                   'stk_ai_tag' | translatePipe

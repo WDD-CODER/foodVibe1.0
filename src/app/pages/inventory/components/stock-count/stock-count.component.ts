@@ -69,6 +69,7 @@ import {
 } from './stock-ai-draft/stock-ai-draft.component'
 import type { StockExtractLine } from '@schemas/ai-stock-extract.schema'
 import { PHONE_QUERY, PHONE_SMALL_QUERY, TABLET_DOWN_QUERY } from '@utils/breakpoints'
+import { NameFitDirective } from 'src/app/shared/list-shell/name-fit.directive'
 
 interface RowState {
   counted: boolean
@@ -152,6 +153,7 @@ function todayIso(): string {
   selector: 'app-stock-count',
   standalone: true,
   imports: [
+    NameFitDirective,
     FormsModule,
     DatePipe,
     NgTemplateOutlet,

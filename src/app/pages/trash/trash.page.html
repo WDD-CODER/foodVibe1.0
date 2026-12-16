@@ -71,7 +71,9 @@
     <app-empty-state messageKey="trash_empty" icon="trash-2" />
     } @if (!isLoading() && !loadError()) { @for (row of rows_(); track row.type + row.item._id) {
     <div class="c-list-row" role="row">
-      <div class="col-name c-list-body-cell" role="cell">{{ row.item.name }}</div>
+      <div class="col-name c-list-body-cell" role="cell">
+        <span appNameFit [appTooltip]="row.item.name">{{ row.item.name }}</span>
+      </div>
       <app-column-carousel-cell>
         <div class="col-type c-list-body-cell" *appFallColumn="'type'; label: 'type' | translatePipe">
           <span class="c-chip c-chip--tag c-chip--sm">{{ row.titleKey | translatePipe }}</span>

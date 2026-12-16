@@ -56,6 +56,16 @@ src/app/shared/list-shell/**
 src/app/shared/column-carousel/**
 src/app/pages/inventory/components/inventory-product-list/**
 src/app/pages/suppliers/components/supplier-list/**
+src/app/pages/clients/components/client-list/**
+src/app/pages/equipment/components/equipment-list/**
+src/app/pages/inventory/components/invoices-list/**
+src/app/pages/inventory/components/stock-count/stock-count.component.*
+src/app/pages/inventory/components/stock-variance/**
+src/app/pages/menu-library/components/menu-library-list/**
+src/app/pages/recipe-book/components/recipe-book-list/**
+src/app/pages/restaurant-menu/restaurant-menu.page.*
+src/app/pages/restaurant-menu/dish-sales/dish-sales.page.*
+src/app/pages/trash/trash.page.*
 e2e/ui/902-1.spec.ts
 src/app/shared/breadcrumbs.md
 docs/brain/inventory.md
@@ -168,5 +178,9 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - decision: design: hover token `--bg-list-row-hover` = 7% primary over `--bg-glass` (light); the kitchen dark theme keeps `--bg-glass-hover` - reverse: change the % in the appended :root block of styles.scss.
 - decision: design: the one tint of an unfinished row is the existing global `.row--incomplete` (`--bg-warning-soft`, the colour the carousel cell already had); invalid rows likewise use the global `.row--invalid`; the products list's own 5% / 4% rules are removed. Hover: 14% warning (or danger) mixed in - reverse: restore the component rules.
 - decision: design: the two-line name needs a measure (CSS cannot tell a name that fits): `NameFitDirective` (`appNameFit`, src/app/shared/list-shell/name-fit.directive.ts) - nearest family list-page; it sets `is-two-lines` on the name when its one-line text is wider than its box; styles in list-shell.component.scss (two lines at --fs-xs, --lh-tight, clamped). Used on the products and suppliers lists (the supplier name is now a span inside its cell).
-- decision: behaviour: other lists keep their one-line name (they are out of this plan's scope); adding `appNameFit` to a name is all they need - reverse: none needed.
+- Human 2026-12-16 (card ③): "apply it to all the shared lists in the app so in mobile the names will show" - the scope above
+  grew by the ten list pages (the Human's request is the approval). `appNameFit` is now on the row name of every app-list-shell
+  row list: products, suppliers, clients, equipment, invoices (supplier name), stock count, stock variance, menu library,
+  recipe book, restaurant menu, dish sales, trash. Left out: the card layouts (menu designs, venues), the knowledge page
+  (topic rows, not names) and the dev catalog.
 - [ui] 902-1 passed against wt-3 (4203/3003), 2026-12-16; list-shell + products + suppliers specs 40/40.

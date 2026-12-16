@@ -128,13 +128,14 @@
         @if (recipeIdOf(row.dish); as recipeId) {
         <a
           class="rm-row__ellipsis c-row-link"
+          appNameFit
           data-testid="menu-dish-recipe-link"
           [attr.href]="recipeHref(recipeId)"
           (click)="openRecipe($event, recipeId)"
           >{{ row.dish.name }}</a
         >
         } @else {
-        <span class="rm-row__ellipsis">{{ row.dish.name }}</span>
+        <span class="rm-row__ellipsis" appNameFit>{{ row.dish.name }}</span>
         }
       </div>
       <app-column-carousel-cell>

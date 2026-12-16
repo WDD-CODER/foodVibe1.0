@@ -56,6 +56,7 @@ import { NumberBoxDirective } from '@directives/number-box.directive'
 import { scalingRuleFrom, scalingRuleErrors } from 'src/app/core/utils/scaling-rule.util'
 import { useUnsavedChanges } from 'src/app/core/utils/unsaved-changes'
 import type { PendingChangesComponent } from 'src/app/core/guards/pending-changes.guard'
+import { NameFitDirective } from 'src/app/shared/list-shell/name-fit.directive'
 
 const ADD_NEW_CATEGORY_VALUE = '__add_new__'
 
@@ -66,6 +67,7 @@ type EquipmentBulkField = 'category' | 'isConsumable'
   selector: 'app-equipment-list',
   standalone: true,
   imports: [
+    NameFitDirective,
     SelectOnFocusDirective,
     NumberBoxDirective,
     CommonModule,

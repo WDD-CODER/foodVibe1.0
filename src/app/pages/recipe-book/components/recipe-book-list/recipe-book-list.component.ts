@@ -81,6 +81,7 @@ import {
 } from './utils/recipe-book-list.util'
 import { RecipeRowActionsService } from './services/recipe-row-actions.service'
 import { useListControls, matchesSearch } from 'src/app/core/utils/list-controls.util'
+import { NameFitDirective } from 'src/app/shared/list-shell/name-fit.directive'
 
 /** Ingredient-filter typeahead search (plan 301, Milestone 1) — same tuning as ingredient-search.component.ts. */
 const INGREDIENT_SEARCH_LIMIT = 25
@@ -91,6 +92,7 @@ const INGREDIENT_SEARCH_DEBOUNCE_MS = 250
   selector: 'app-recipe-book-list',
   standalone: true,
   imports: [
+    NameFitDirective,
     DateFieldComponent,
     CommonModule,
     FormsModule,
