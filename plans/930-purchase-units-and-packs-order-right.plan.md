@@ -90,6 +90,22 @@ src/app/pages/inventory/components/product-import/product-import.component.spec.
 docs/agent/standards-domain.md
 docs/brain/inventory.md
 docs/brain/component-families.md
+src/app/core/engine/event-plan.service.spec.ts
+src/app/core/engine/plan-snapshot.spec.ts
+src/app/core/engine/portions-plan.spec.ts
+src/app/core/services/export.service.spec.ts
+src/app/core/services/menu-export.service.spec.ts
+src/app/core/services/menu-intelligence.service.spec.ts
+src/app/core/services/metadata-registry.service.spec.ts
+src/app/core/services/plan-snapshot.service.spec.ts
+src/app/core/services/preparation-registry.service.spec.ts
+src/app/core/services/recipe-cost.service.spec.ts
+src/app/core/services/unit-registry.service.spec.ts
+src/app/core/utils/prep-sheet-groups.util.spec.ts
+src/app/core/utils/purchase-orders.util.spec.ts
+src/app/core/utils/stock-offset.util.spec.ts
+src/app/pages/diagnosis/components/diag-invoice-queue/diag-invoice-queue.component.spec.ts
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
