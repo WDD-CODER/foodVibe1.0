@@ -74,6 +74,20 @@ src/app/shared/partial-cost-badge/partial-cost-badge.component.spec.ts
 src/app/pages/recipe-builder/components/recipe-ingredients-table/recipe-ingredients-table.component.ts
 src/app/pages/recipe-builder/components/recipe-ingredients-table/recipe-ingredients-table.component.html
 src/app/pages/recipe-builder/components/recipe-ingredients-table/recipe-ingredients-table.component.spec.ts
+src/app/core/engine/event-plan.engine.spec.ts
+src/app/core/engine/merged-plan.spec.ts
+src/app/core/services/export.service.spec.ts
+src/app/core/services/menu-dish-cost.service.spec.ts
+src/app/core/services/menu-intelligence.service.spec.ts
+src/app/core/services/prep-sheet.service.spec.ts
+src/app/core/services/recipe-export.service.spec.ts
+src/app/core/services/waste-export.service.spec.ts
+src/app/core/utils/data-quality.util.spec.ts
+src/app/core/utils/prep-sheet-groups.util.spec.ts
+src/app/core/utils/purchase-orders.util.spec.ts
+src/app/core/utils/stock-offset.util.spec.ts
+src/app/core/utils/supplier-orders.util.spec.ts
+src/app/pages/menu-intelligence/components/pricing-meter/pricing-meter.component.spec.ts
 ```
 
 ## Read Scope
