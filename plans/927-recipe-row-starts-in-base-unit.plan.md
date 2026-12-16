@@ -58,6 +58,7 @@ src/app/pages/recipe-builder/components/recipe-ingredients-table/recipe-ingredie
 src/app/pages/recipe-builder/components/recipe-ingredients-table/recipe-ingredients-table.component.spec.ts
 docs/brain/inventory.md
 docs/brain/component-families.md
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
