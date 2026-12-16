@@ -185,15 +185,15 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 ## Functional Requirements
 
 ### Must Have (P0)
-- [ ] `DELETE /api/v1/data/products/:id?removeFromRecipes=true`: in one request the server finds the caller's live recipes and dishes that hold a line with `referenceId` = the product, writes the removed lines (collection, document id, index, whole line) on the product as `removedFromRecipes`, pulls the lines out of those documents (stamping `updatedAt`), then soft-deletes the product. Without the flag the existing 409 stays. More than 2,000 lines, or a recipe the caller may not edit: refused with nothing changed.
-- [ ] `PUT /api/v1/data/products/:id/restore` puts each remembered line back into its recipe or dish when that document is live and holds no line for this product yet (same `_id`, position clamped to the line count), then removes `removedFromRecipes`. The existing name-clash 409 is unchanged.
-- [ ] `DELETE /api/v1/data/suppliers/:id` writes `unlinkedFromProducts` on the supplier (product id + the whole source object, price included) before pulling the supplier from the caller's products; `PUT /api/v1/data/suppliers/:id/restore` pushes each source back into its product when that product is live and has no source for this supplier, then removes the field.
-- [ ] `DELETE /api/v1/data/clients/:id` (soft and `?permanent=true`) answers 409 `{ error: 'CLIENT_IN_USE', messageKey: 'client_in_use', eventCount }` while live `menuEvents` of the business point at the client; a merged client (events already moved) deletes as before.
-- [ ] The product list's single and bulk delete send the flag, then reload recipes and dishes; the loop in `cascadeRemoveIngredientForAll` is removed.
-- [ ] After a restore the trash reloads what changed (a product restore reloads recipes and dishes, a supplier restore reloads products); the restore dialog says how many lines come back when the item has any.
+- [x] `DELETE /api/v1/data/products/:id?removeFromRecipes=true`: in one request the server finds the caller's live recipes and dishes that hold a line with `referenceId` = the product, writes the removed lines (collection, document id, index, whole line) on the product as `removedFromRecipes`, pulls the lines out of those documents (stamping `updatedAt`), then soft-deletes the product. Without the flag the existing 409 stays. More than 2,000 lines, or a recipe the caller may not edit: refused with nothing changed.
+- [x] `PUT /api/v1/data/products/:id/restore` puts each remembered line back into its recipe or dish when that document is live and holds no line for this product yet (same `_id`, position clamped to the line count), then removes `removedFromRecipes`. The existing name-clash 409 is unchanged.
+- [x] `DELETE /api/v1/data/suppliers/:id` writes `unlinkedFromProducts` on the supplier (product id + the whole source object, price included) before pulling the supplier from the caller's products; `PUT /api/v1/data/suppliers/:id/restore` pushes each source back into its product when that product is live and has no source for this supplier, then removes the field.
+- [x] `DELETE /api/v1/data/clients/:id` (soft and `?permanent=true`) answers 409 `{ error: 'CLIENT_IN_USE', messageKey: 'client_in_use', eventCount }` while live `menuEvents` of the business point at the client; a merged client (events already moved) deletes as before.
+- [x] The product list's single and bulk delete send the flag, then reload recipes and dishes; the loop in `cascadeRemoveIngredientForAll` is removed.
+- [x] After a restore the trash reloads what changed (a product restore reloads recipes and dishes, a supplier restore reloads products); the restore dialog says how many lines come back when the item has any.
 
 ### Should Have (P1)
-- [ ] The delete dialogs say what the delete does and that restore undoes it; the red confirm button of the product and supplier delete reads "מחיקה" instead of "שמור".
+- [x] The delete dialogs say what the delete does and that restore undoes it; the red confirm button of the product and supplier delete reads "מחיקה" instead of "שמור".
 
 ### Nice to Have (P2)
 - none
@@ -262,3 +262,11 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - seen: server/routes/generic.js `PUT /:type/trash/restore-all` (products, suppliers) only unsets `deletedAt`: "restore all" does not put remembered recipe lines or supplier prices back (single restore does). Out of this plan's list.
 - behaviour: the plain (not-in-use) supplier and product delete dialogs also use the "מחיקה" button label; reverse: drop `saveLabel` in those calls.
 - not run here: the Done-when [human] items (UI) need a running app.
+- round 2 (fresh builder, from base f3c8748e): re-applied the round-1 change, then reran every check after the last commit:
+  - `pnpm run build:schemas` → 0; `pnpm run test:server` → 0, focused 42 files, 845 passed (includes delete-restore-links, generic); `npx vitest run` on delete-restore-links, generic, supplier-delete, soft-delete → 4 files, 69 passed.
+  - `pnpm exec ng test` with the five named specs → 0, TOTAL: 65 SUCCESS.
+  - `pnpm run build` → 0; `pnpm run lint` → 0 (0 errors, 76 warnings).
+  - `node scripts/log-query.mjs --since=plan-start --level=error` → 0, "SKIP: no database configured".
+  - FOCUSED_TESTS: 119 Karma spec files run one at a time → all exit 0 (menu-portions.service.spec failed once because the disk was full and the cache was cleared mid-run (ENOENT in .angular/cache); reran → 9 SUCCESS); the 10 extra server files → 317 passed; the 4 scripts/test files → 0. The 5 Playwright files in the list (`e2e/**`) are not Karma specs.
+  - kit-manifest, scope-check (worktree copy: SCOPE ok), kit-checks, override, icons, native-select, plan-ledger, breadcrumbs, ci-scope-check → 0.
+- A12: `docs/brain/inventory.md` is generated by `node scripts/inventory.mjs` ("do not edit"); the `helpers` line in `docs/brain/component-families.md` is the source, so it was not edited by hand.
