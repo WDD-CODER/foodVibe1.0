@@ -186,3 +186,4 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - decision: design: no ⋮ for an empty row menu is CSS only (`:host:has(> .ram-popover:empty)`), so every list gets it.
 - decision: seen: the suppliers list shows edit and delete with no permission check (out of scope, per the plan).
 - [ui] 903-1 passed against wt-3 (4203/3003), 2026-12-16; product list + row menu + permission specs 53/53.
+- Validated by the Human 2026-12-16 ("done merge it"): all 6 cards (row actions every reload, inline edit + Escape focus, leave-with-changes ask, delete cancel, keyboard ring, staff disabled reason).
