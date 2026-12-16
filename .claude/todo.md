@@ -290,13 +290,6 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [x] A8: Add the on-screen texts
 - [ ] A9: One browser check
 
-### Plan 903 — Products list: row actions always there, and edit in place on a computer (`plans/design/903-products-list-row-actions-and-inline-edit.plan.md`)
-- [ ] B1: Find why the remove button is missing right after a reload and fix it at the cause — session user role, permission check — src/app/core/services/user.service.ts, src/app/core/services/permission.service.ts
-- [ ] B2: Show edit and remove on every product row, remove disabled with a reason when not allowed — inventory-product-list template and spec — src/app/pages/inventory/components/inventory-product-list/**
-- [ ] B3: Stop the row menu from opening empty on phones — hide the trigger when nothing is projected — src/app/shared/row-actions-menu/**
-- [ ] B4: Open the quick edit in place from the pencil on a computer, keep row click for the full form — reuse the quick-edit panel — src/app/pages/inventory/components/inventory-product-list/**, src/app/shared/quick-edit-product-panel/**
-- [ ] B5: Prove actions, inline edit and the phone menu with a screen test — 903-1 — e2e/ui/903-1.spec.ts
-
 ### Plan 904 — Product form: price history opens in a popup over the form (`plans/design/904-product-price-history-in-a-popup.plan.md`)
 - [ ] C1: Let the price history show without its page frame when it sits in a popup — product id input and embedded mode — src/app/pages/inventory/components/price-history/**
 - [ ] C2: Open the price history in a popup from the product form instead of leaving the page — supplier-prices button and modal shell — src/app/pages/inventory/components/product-form/supplier-prices/**
