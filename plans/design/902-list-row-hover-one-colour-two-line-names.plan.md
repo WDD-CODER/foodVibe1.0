@@ -183,4 +183,5 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
   row list: products, suppliers, clients, equipment, invoices (supplier name), stock count, stock variance, menu library,
   recipe book, restaurant menu, dish sales, trash. Left out: the card layouts (menu designs, venues), the knowledge page
   (topic rows, not names) and the dev catalog.
+- [human] validated 2026-12-16 by the Human: cards ①②④ done, ③ done after the two-line name reached every shared list.
 - [ui] 902-1 passed against wt-3 (4203/3003), 2026-12-16; list-shell + products + suppliers specs 40/40.
