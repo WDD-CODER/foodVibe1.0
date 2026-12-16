@@ -192,7 +192,7 @@ Rows of other businesses; the shared `__master__` catalog (rebuilt by a master s
 - Phones, names and tokens are never written to logs or to the script's output.
 
 ### Keeping the server awake (D6)
-The free Render tier sleeps after about 15 minutes without a request, and a sleeping server misses webhooks and makes the public page slow. The keep-awake ping is an outside cron service that calls the health address every 5–10 minutes (no token, no secret). The GitHub workflow `uptime` (plan 794, plan 822) runs once an hour and opens an issue (assigned to you) when the server is down, logs many errors, or the newest backup is older than 26 hours. It closes the issue itself when things recover.
+The free Render tier sleeps after about 15 minutes without a request, and a sleeping server misses webhooks and makes the public page slow. The keep-awake ping is an outside cron service (cron-job.org, job "FoodVibe keep awake") that calls the health address every 10 minutes (no token, no secret). It pauses on purpose from 23:00 to 08:00 Israel time, so the server sleeps at night and the first morning request is a cold start. The GitHub workflow `uptime` (plan 794, plan 822) runs once an hour and opens an issue (assigned to you) when the server is down, logs many errors, or the newest backup is older than 26 hours. It closes the issue itself when things recover.
 1. In GitHub, Settings, Secrets and variables, Actions, Variables: set `LIVE_HEALTH_URL` to the live health address, for example `https://<live-service>.onrender.com/api/v1/health`. Optional variables: `SLOW_SECONDS` (default 20) and `ERROR_THRESHOLD` (default 10 errors in an hour).
 2. In the Render dashboard, check that only the live service receives the ping and that no older second free service is pinged (two awake free services use more than the 750 free hours a month).
 3. Create a random token of at least 32 characters. Set it as `MONITOR_TOKEN` in Render (live service, Environment) and as a GitHub repository secret of the same name.
@@ -206,6 +206,9 @@ Honest notes:
 - GitHub switches off scheduled workflows in a public repository after 60 days with no repository activity; if work stops for two months the keep-awake silently stops.
 - Scheduled workflows run only from `main`, so nothing happens before the merge.
 - Render's free tier gives 750 instance hours a month per workspace; one service awake all month uses about 744. Ping only the live service.
+- Quiet hours: from 23:00 to 08:00 Israel time (`TZ=Asia/Jerusalem`, follows daylight saving) the `health` job allows a cold start: the slow limit is 90 seconds instead of `SLOW_SECONDS`. The `errors` job runs after `health`, so the server is already awake when the error count is read; no answer in 60 seconds is reported as "server did not answer", not as an error count.
+- Missed backup: when `backup-age` finds the newest backup older than 26 hours it also starts `db-backup` by hand (`gh workflow run`, needs `actions: write`). `db-backup` skips itself when today is already backed up, so a second start is harmless.
+- cron-job.org switches a job off by itself after many failed attempts in a row (it did on 2026-12-11 after 26 failures). If health issues return in daytime, check first that the job is still enabled.
 - After a deploy or restart one health run is slow or fails (a cold start takes 30 to 60 seconds) and opens an issue that closes itself on the next green run. Expected.
 - The issue is public too, so it holds only the run link, the check name and a status code or count.
 
