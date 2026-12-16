@@ -83,6 +83,8 @@ src/app/pages/inventory/components/price-history/price-history.component.html
 src/app/pages/inventory/components/price-history/price-history.component.spec.ts
 server/services/price-history.js
 server/test/price-history.test.js
+src/app/pages/diagnosis/components/diag-invoice-queue/diag-invoice-queue.component.spec.ts
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
