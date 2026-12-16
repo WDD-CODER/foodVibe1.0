@@ -88,6 +88,12 @@ server/services/business-report.js
 server/test/business-report.test.js
 docs/brain/inventory.md
 docs/brain/component-families.md
+server/test/event-labour.test.js
+server/test/events-closing-purchases.test.js
+src/app/core/services/export.service.spec.ts
+src/app/core/services/menu-export.service.spec.ts
+src/app/core/services/menu-intelligence.service.spec.ts
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
