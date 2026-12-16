@@ -1,6 +1,6 @@
 # Plan 903 — Products list: row actions always there, and edit in place on a computer
 
-Status: draft
+Status: active
 Track: split
 Depends-on: none
 Caused-by: 896
