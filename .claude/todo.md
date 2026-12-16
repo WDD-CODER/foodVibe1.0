@@ -290,12 +290,6 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [x] A8: Add the on-screen texts
 - [ ] A9: One browser check
 
-### Plan 902 — List rows: a hover you can see, one colour for an unfinished row, names on two lines (`plans/design/902-list-row-hover-one-colour-two-line-names.plan.md`)
-- [ ] A1: Give list rows a hover colour you can actually see and paint every cell with it — new hover token, the shared hover rule and the carousel cell — src/styles.scss, src/app/shared/column-carousel/**
-- [ ] A2: Make an unfinished product row one even colour and drop the duplicate per-cell rule — one tint rule for all cells, hover a little darker — src/styles.scss, src/app/pages/inventory/components/inventory-product-list/inventory-product-list.component.scss
-- [ ] A3: Let a long name wrap to two smaller lines instead of being cut, in the same row height — name cell in the list frame and the products list — src/app/shared/list-shell/**, src/app/pages/inventory/components/inventory-product-list/**
-- [ ] A4: Prove hover, tint and two-line names with a screen test — 902-1 — e2e/ui/902-1.spec.ts
-
 ### Plan 903 — Products list: row actions always there, and edit in place on a computer (`plans/design/903-products-list-row-actions-and-inline-edit.plan.md`)
 - [ ] B1: Find why the remove button is missing right after a reload and fix it at the cause — session user role, permission check — src/app/core/services/user.service.ts, src/app/core/services/permission.service.ts
 - [ ] B2: Show edit and remove on every product row, remove disabled with a reason when not allowed — inventory-product-list template and spec — src/app/pages/inventory/components/inventory-product-list/**
