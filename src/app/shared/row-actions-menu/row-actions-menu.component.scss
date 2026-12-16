@@ -119,4 +119,10 @@
       color: var(--color-text-main);
     }
   }
+
+  // Plan 903: a row with no action projected shows no ⋮ (it opened an empty menu). `:empty` ignores the comment
+  // nodes Angular leaves for an @if that rendered nothing.
+  :host:has(> .ram-popover:empty) .ram-trigger {
+    display: none;
+  }
 }

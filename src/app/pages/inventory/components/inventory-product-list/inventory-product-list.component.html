@@ -273,16 +273,30 @@
               <span class="price-suffix">₪</span>
             </div>
           </app-column-carousel-cell>
+          <!-- Plan 903: every row has its pencil and its trash; one the user may not use is disabled and says why. -->
           <app-row-actions-menu class="c-col-actions c-list-body-cell" role="cell">
             @if (deletingId_() === row.product._id) {
               <app-loader size="small" [inline]="true" />
-            } @else if (!isLoggedIn() || canDelete_(row.product)) {
+            } @else {
+              <button
+                type="button"
+                class="c-icon-btn"
+                data-testid="product-row-edit"
+                [class.is-on]="quickEditId_() === row.product._id"
+                (click)="onPencil(row.product, $event)"
+                [attr.aria-label]="'edit' | translatePipe"
+                [attr.aria-expanded]="isDesktop_() ? quickEditId_() === row.product._id : null"
+                [appDisabledWhy]="editWhy_(row.product)"
+              >
+                <lucide-icon name="pencil" [size]="16"></lucide-icon>
+              </button>
               <button
                 type="button"
                 class="c-icon-btn danger"
+                data-testid="product-row-delete"
                 (click)="onDeleteProduct(row.product._id); $event.stopPropagation()"
                 [attr.aria-label]="'delete' | translatePipe"
-                [appDisabledWhy]="!isLoggedIn() ? ('sign_in_to_use' | translatePipe) : null"
+                [appDisabledWhy]="deleteWhy_(row.product)"
               >
                 <lucide-icon name="trash-2" [size]="16"></lucide-icon>
               </button>
@@ -295,6 +309,23 @@
             />
           </div>
         </div>
+        <!-- Plan 903: on a computer the pencil opens the quick edit in place, under its row. -->
+        @if (isDesktop_() && quickEditId_() === row.product._id) {
+          <div
+            class="product-quick-edit"
+            data-testid="product-quick-edit"
+            (appClickOutside)="onQuickEditClickOutside()"
+          >
+            <app-quick-edit-product-panel
+              #quickEditPanel
+              [product]="row.product"
+              [tier]="row.validationStatus === 'invalid' ? 'invalid' : 'incomplete'"
+              (saved)="closeQuickEdit()"
+              (cancelled)="closeQuickEdit()"
+              (openFullEdit)="onEditProduct(row.product._id)"
+            />
+          </div>
+        }
       }
     }
   </ng-container>
