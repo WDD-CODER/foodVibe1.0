@@ -324,13 +324,6 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] F2: Space the menu import match chips the way the Human set them — scoped rule on the matches group — src/app/pages/recipe-book/components/menu-import/**
 - [ ] F3: Prove the platform list frame with a screen test — 907-1 — e2e/ui/907-1.spec.ts
 
-### Plan 909 — Demo data that stays fresh, an AI allowance reset for demo businesses, and the failing UI specs fixed (`plans/909-demo-data-refresh-and-ui-spec-fixes.plan.md`)
-- [ ] H1: Re-date the demo counts and stock movements on every seed run so the variance card works any day — demo ids — server/scripts/lib/demo-pilot-data.js, server/scripts/seed-pilot-demo.js, server/test/seed-pilot-demo.test.js
-- [ ] H2: Ensure the sack unit, two priced suppliers and the changed-cost dish even on an older demo database — patches that update — server/scripts/lib/demo-pilot-data.js, server/test/seed-pilot-demo.test.js
-- [ ] H3: Leave the QA business without role rates and ensure the public request page — seed QA and pilot profiles — server/scripts/seed-qa-business.js, server/scripts/lib/demo-data.js, server/test/seed-qa-business.test.js
-- [ ] H4: Reset the monthly AI usage of the demo businesses when seeding — local database only — server/scripts/seed-pilot-demo.js, server/scripts/seed-qa-business.js
-- [ ] H5: Fix the five failing pilot UI specs and the app spots they find — 887-1, 888-1, 889-1, 892-1, 897-1 — e2e/ui/887-1.spec.ts, e2e/ui/888-1.spec.ts, e2e/ui/889-1.spec.ts, e2e/ui/892-1.spec.ts, e2e/ui/897-1.spec.ts
-
 ### Plan 910 — Live updates reach a second signed-in user of the same business (`plans/910-live-updates-reach-a-second-user.plan.md`)
 - [ ] I1: Find where an owner's change is lost on its way to a staff user's open list — reproduce, log, write the cause — src/app/core/services/live.service.ts, server/routes/live.js
 - [ ] I2: Fix it at the cause and cover it with a spec — client or server — src/app/core/services/live.service.ts, server/services/live-bus.js, server/test/live.test.js
