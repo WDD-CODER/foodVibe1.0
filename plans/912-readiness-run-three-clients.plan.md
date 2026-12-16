@@ -128,12 +128,12 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Prepare the run and prove the checker catches wrong numbers before trusting it — brain file Phase 0 and 0b: diaries, truth files, checklist, rehearsal with five planted wrong numbers — e2e/readiness/**, scripts/readiness/**
-- [ ] A2: Three new clients sign up and reach a first costed recipe with no help — brain file Phase 1 — e2e/readiness/**
-- [ ] A3: The first simulated week of all three clients, every number compared with the approved rules — brain file Phase 2, diary days 1–7 — e2e/readiness/**
-- [ ] A4: Prove one business can never see or change another's data — brain file deep check 1 — e2e/readiness/**
-- [ ] A5: Give Dandan the first report and stop until he says go — FINAL/stage-a.md, servers stopped, loop ended — outside the repo
-- [ ] B1: The second simulated week of all three clients — brain file Phase 2, diary days 8–14 — e2e/readiness/**
+- [x] A1: Prepare the run and prove the checker catches wrong numbers before trusting it — brain file Phase 0 and 0b: diaries, truth files, checklist, rehearsal with five planted wrong numbers — e2e/readiness/**, scripts/readiness/**
+- [x] A2: Three new clients sign up and reach a first costed recipe with no help — brain file Phase 1 — e2e/readiness/**
+- [x] A3: The first simulated week of all three clients, every number compared with the approved rules — brain file Phase 2, diary days 1–7 — e2e/readiness/**
+- [x] A4: Prove one business can never see or change another's data — brain file deep check 1 — e2e/readiness/**
+- [x] A5: Give Dandan the first report and stop until he says go — FINAL/stage-a.md, servers stopped, loop ended — outside the repo
+- [x] B1: The second simulated week of all three clients — brain file Phase 2, diary days 8–14 — e2e/readiness/**
 - [ ] B2: The remaining deep checks, worst risks first — brain file deep checks 2–16, including the volume generator — e2e/readiness/**, scripts/readiness/**
 - [ ] B3: Sweep every page for language, silent errors and consistency — brain file Phase 4 — e2e/readiness/**
 - [ ] B4: Write the guide content, module fit, flow proposals, action catalog and phrase book, and get the blind consultant's opinion — brain file Phase 5 — outside the repo
@@ -158,3 +158,4 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - behaviour: kept scripts use the `.readiness.ts` suffix — simplest way to keep them out of the default e2e run.
 - decision: behaviour: run in slot wt-2 (4202 / 3002) instead of wt-1, which plan 911 held on 2026-12-15 — Dandan's `run in wt-2` — reverse: re-take the plan in wt-1.
 - decision: seen: this plan's `- Isolated DB: yes` line does not match slot-serve's `/^Isolated DB:/m`, and `MONGO_LOCAL_URI` is not in the shell, so the run uses the shared local `foodvibe` database (proven local by a marker sign-up).
+- decision: Dandan 2026-12-16 "narrow week 2": B1 runs in full; B2 only deep checks 2, 5, 9, 10, 11, 12, 15; then FINAL/01-bugs.md and stop for fixes. The rest of B2, B3, B4 and B5 wait for the post-fix checkup, which starts by re-running every kept script. Milestones A1–A5 ticked 2026-12-16 (Stage A closed with FINAL/stage-a.md).

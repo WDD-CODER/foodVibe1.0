@@ -44,11 +44,27 @@ export function parseTruth(md) {
 export function toNumber(text) {
   if (text === null || text === undefined) return null
   const s = String(text).replace(/[‎‏‪-‮]/g, '')
-  const m = s.match(/[-−–]?\s*\d[\d,]*(?:\.\d+)?/)
+  const m = s.match(NUM)
   if (!m) return null
-  const raw = m[0].replace(/[−–]/, '-').replace(/\s/g, '').replace(/,(?=\d{3}(\D|$))/g, '')
+  return parseNum(m[0])
+}
+
+// A sign may stand before or after the shekel sign: -₪230.58 and ₪-230.58 are the same number.
+const NUM = /(?:[-−–]\s*₪?\s*|₪\s*[-−–]\s*)?\d[\d,]*(?:\.\d+)?/
+const NUM_ALL = new RegExp(NUM.source, 'g')
+
+function parseNum(text) {
+  const raw = text.replace(/₪/g, '').replace(/[−–]/, '-').replace(/\s/g, '').replace(/,(?=\d{3}(\D|$))/g, '')
   const n = Number(raw)
   return Number.isFinite(n) ? n : null
+}
+
+// Every number of the expected cell (outside the writer's parentheses) must be on screen, not only the first.
+export function missingNumbers(expected, shown) {
+  const clean = (t) => String(t).replace(/[‎‏‪-‮]/g, '')
+  const want = (clean(expected).replace(/\([^)]*\)/g, ' ').match(NUM_ALL) || []).map(parseNum)
+  const have = (clean(shown).match(NUM_ALL) || []).map(parseNum).map((n) => Math.abs(n))
+  return want.filter((n) => n !== null && !have.some((h) => Math.abs(h - Math.abs(n)) < 0.005))
 }
 
 function norm(text) {
@@ -69,9 +85,16 @@ function wordForm(text) {
 // Every word/unit token of the expected text (a token with a letter in it; digits and % around it dropped) that is not on the screen.
 export function missingWords(expected, shown) {
   const hay = wordForm(shown)
-  const words = wordForm(expected)
+  // Parentheses hold the truth writer's glosses, and English words are notes, not screen text:
+  // only Hebrew words and the short Latin units are required on screen.
+  const units = new Set(['g', 'kg', 'ml', 'l'])
+  const words = wordForm(expected.replace(/\([^)]*\)/g, ' '))
     .split(' ')
-    .map((t) => t.replace(/[\d.,%+−–-]+/g, ' ').replace(/^[\s.,;:()[\]=~→]+|[\s.,;:()[\]=~→]+$/g, ''))
+    .filter((t) => {
+      const bare = t.replace(/[\d.,%+−–\-"'״׳:;]+/g, '')
+      return !/^[A-Za-z]+$/.test(bare) || units.has(bare.toLowerCase())
+    })
+    .map((t) => t.replace(/[\d.,%+−–-]+/g, ' ').replace(/^[\s.,;:()[\]=~→"'״׳]+|[\s.,;:()[\]=~→"'״׳]+$/g, ''))
     .join(' ')
     .split(' ')
     .filter((t) => /\p{L}/u.test(t))
@@ -95,7 +118,7 @@ export function compare(rows, readings, day) {
       out.push({ id: r.id, result: 'fail', why: 'not on screen', expected: r.expected, shown })
       continue
     }
-    const e = toNumber(r.expected)
+    const e = toNumber(r.expected.replace(/\([^)]*\)/g, ' ')) ?? toNumber(r.expected)
     const s = toNumber(shown)
     let result
     let why = ''
@@ -108,7 +131,11 @@ export function compare(rows, readings, day) {
     } else {
       result = 'pass'
       const missing = missingWords(r.expected, shown)
-      if (missing.length) {
+      const missingNums = missingNumbers(r.expected, shown)
+      if (missingNums.length) {
+        result = 'fail'
+        why = `missing number: ${missingNums.join(', ')}`
+      } else if (missing.length) {
         result = 'fail'
         why = `missing word: ${missing.join(', ')}`
       } else if (norm(r.expected) !== norm(shown)) why = 'same number, shown differently'

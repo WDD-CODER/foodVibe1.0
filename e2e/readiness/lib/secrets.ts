@@ -16,11 +16,14 @@ export function readinessPassword(user: string): string {
   const fromEnv = process.env[envName]
   if (fromEnv) return fromEnv
   if (existsSync(LOGINS_FILE)) {
+    // the file says "newest row wins": a CHANGE row appended later replaces the first password of the same user
+    let found = ''
     for (const line of readFileSync(LOGINS_FILE, 'utf8').split(/\r?\n/)) {
       if (!line.trim().startsWith('|')) continue
       const cells = line.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim())
-      if (cells[1] === user && cells[3]) return cells[3]
+      if (cells[1] === user && cells[3]) found = cells[3]
     }
+    if (found) return found
   }
   throw new Error(`no password for ${user}: set ${envName} or add the user to ${LOGINS_FILE}`)
 }
