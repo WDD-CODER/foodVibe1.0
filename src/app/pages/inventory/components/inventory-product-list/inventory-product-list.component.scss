@@ -88,6 +88,11 @@
 
   // (row tints are the global `.row--incomplete` / `.row--invalid` rules in styles.scss — plan 902)
 
+  // Plan 903: the quick edit opened by a row's pencil spans the whole list under its row.
+  .product-quick-edit {
+    grid-column: 1 / -1;
+  }
+
   // ── Row status mark (inline in col-name): one button + one tooltip ─────────
   .validation-badge {
     position: relative;

@@ -8,7 +8,8 @@ import {
   effect,
   OnInit,
   OnDestroy,
-  WritableSignal
+  WritableSignal,
+  viewChild
 } from '@angular/core'
 import { CommonModule } from '@angular/common'
 import { FormsModule } from '@angular/forms'
@@ -72,6 +73,9 @@ import { COLUMN_CAROUSEL } from 'src/app/shared/column-carousel'
 import type { ListColumn } from 'src/app/shared/list-shell/list-columns.util'
 import { InputClearComponent } from 'src/app/shared/input-clear/input-clear.component'
 import { NameFitDirective } from 'src/app/shared/list-shell/name-fit.directive'
+import { QuickEditProductPanelComponent } from 'src/app/shared/quick-edit-product-panel/quick-edit-product-panel.component'
+import { QuickEditProductModalService } from '@services/quick-edit-product-modal.service'
+import { useIsDesktop } from 'src/app/core/utils/desktop-detection.util'
 import { useListControls, matchesSearch } from 'src/app/core/utils/list-controls.util'
 import { findProductByName, isProductNameTaken } from 'src/app/core/utils/product-name-error.util'
 
@@ -98,7 +102,8 @@ type ProductBulkField = 'categories' | 'supplierIds_' | 'allergens' | 'baseUnit'
     RowActionsMenuComponent,
     ...COLUMN_CAROUSEL,
     InputClearComponent,
-    NameFitDirective
+    NameFitDirective,
+    QuickEditProductPanelComponent
   ],
   templateUrl: './inventory-product-list.component.html',
   styleUrl: './inventory-product-list.component.scss',
@@ -136,6 +141,27 @@ export class InventoryProductListComponent implements OnInit, OnDestroy {
   /** Staff may delete only the products they created (plan 428). */
   protected readonly canDelete_ = (product: Product): boolean =>
     this.permission.can('delete', { type: 'products', doc: product })
+  private readonly translate_ = (key: string): string => this.translationService.translate(key)
+  /** Plan 903: why the row's pencil cannot be used, or null while it can. */
+  protected readonly editWhy_ = (product: Product): string | null => {
+    if (!this.isLoggedIn()) return this.translate_('sign_in_to_use')
+    return this.permission.can('edit', { type: 'products', doc: product })
+      ? null
+      : this.translate_('why_product_edit_own_only')
+  }
+  /** Plan 903: why the row's trash cannot be used, or null while it can. */
+  protected readonly deleteWhy_ = (product: Product): string | null => {
+    if (!this.isLoggedIn()) return this.translate_('sign_in_to_use')
+    return this.canDelete_(product) ? null : this.translate_('why_product_delete_own_only')
+  }
+  /** Plan 903: from the shared desktop width the pencil opens the quick edit in place. */
+  protected readonly isDesktop_ = useIsDesktop()
+  /** The product whose quick edit is open under its row (desktop only). */
+  protected readonly quickEditId_ = signal<string | null>(null)
+  private readonly quickEditPanel_ = viewChild<QuickEditProductPanelComponent>('quickEditPanel')
+  private readonly quickEditModal_ = inject(QuickEditProductModalService)
+  /** The pencil that opened the quick edit: the focus goes back to it when the edit closes. */
+  private quickEditTrigger_: HTMLElement | null = null
   private readonly metadataRegistry = inject(MetadataRegistryService)
   private readonly productData_ = inject(ProductDataService)
   private readonly recipeData_ = inject(RecipeDataService)
@@ -609,6 +635,38 @@ export class InventoryProductListComponent implements OnInit, OnDestroy {
 
   onEditProduct(_id: string): void {
     this.router.navigate(['/inventory/edit', _id])
+  }
+
+  /**
+   * Plan 903: the row's pencil. From the desktop width it opens (or closes) the quick edit under the row; below it the
+   * same quick edit opens as a popup. A row click still opens the full product form.
+   */
+  protected onPencil(product: Product, event: MouseEvent): void {
+    event.stopPropagation()
+    this.quickEditTrigger_ = event.currentTarget as HTMLElement
+    const tier = getProductValidationStatus(product) === 'invalid' ? 'invalid' : 'incomplete'
+    if (!this.isDesktop_()) {
+      void this.quickEditModal_.open({ product, tier, openFullEdit: () => this.onEditProduct(product._id) })
+      return
+    }
+    if (this.quickEditId_() === product._id) {
+      void this.quickEditPanel_()?.requestClose()
+      return
+    }
+    this.quickEditId_.set(product._id)
+  }
+
+  /** Saved, cancelled or Escape: the quick edit closes and the focus goes back to its pencil. */
+  protected closeQuickEdit(): void {
+    this.quickEditId_.set(null)
+    const trigger = this.quickEditTrigger_
+    this.quickEditTrigger_ = null
+    if (trigger?.isConnected) setTimeout(() => trigger.focus())
+  }
+
+  /** A click outside the open quick edit closes it, asking first when a field was changed. */
+  protected onQuickEditClickOutside(): void {
+    void this.quickEditPanel_()?.requestClose()
   }
 
   protected onRowClick(product: Product, event: MouseEvent): void {

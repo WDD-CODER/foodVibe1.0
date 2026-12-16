@@ -16,6 +16,9 @@ import { RecipeDataService } from '@services/recipe-data.service'
 import { DishDataService } from '@services/dish-data.service'
 import { ProductDataService } from '@services/product-data.service'
 import { stubPhoneWidth } from 'src/testing/phone-width'
+import { UserService } from '@services/user.service'
+import { User } from '@models/user.model'
+import { QuickEditProductModalService } from '@services/quick-edit-product-modal.service'
 
 // Dictionary text for the in-use confirms (plan 458 moved them to dictionary keys).
 const IN_USE_TEXT: Record<string, string> = {
@@ -423,6 +426,49 @@ describe('InventoryProductListComponent', () => {
       mockRouter.navigate.calls.reset()
       root().querySelector<HTMLElement>('.product-grid-row .col-name')?.click()
       expect(mockRouter.navigate).toHaveBeenCalledWith(['/inventory/edit', 'a'])
+    })
+  })
+
+  describe('row actions from the first paint (plan 903)', () => {
+    const signIn = (businessRole: 'owner' | 'staff'): void => {
+      TestBed.inject(UserService)._saveUserLocal({
+        _id: 'u1',
+        name: 'u',
+        email: '',
+        businessId: 'b1',
+        businessRole
+      } as User)
+      fixture.detectChanges()
+    }
+    const firstRow = (): HTMLElement => fixture.nativeElement.querySelector('.product-grid-row') as HTMLElement
+    const edit = (): HTMLElement => firstRow().querySelector('[data-testid="product-row-edit"]') as HTMLElement
+    const trash = (): HTMLElement => firstRow().querySelector('[data-testid="product-row-delete"]') as HTMLElement
+
+    afterEach(() => TestBed.inject(UserService)._saveUserLocal(null))
+
+    it('the owner gets a working pencil and trash on every row', () => {
+      signIn('owner')
+      const rows = fixture.nativeElement.querySelectorAll('.product-grid-row')
+      expect(fixture.nativeElement.querySelectorAll('[data-testid="product-row-edit"]').length).toBe(rows.length)
+      expect(fixture.nativeElement.querySelectorAll('[data-testid="product-row-delete"]').length).toBe(rows.length)
+      expect(edit().getAttribute('aria-disabled')).toBeNull()
+      expect(trash().getAttribute('aria-disabled')).toBeNull()
+    })
+
+    it('a staff member sees both on a product someone else made, disabled, so the menu is never empty', () => {
+      signIn('staff')
+      expect(edit().getAttribute('aria-disabled')).toBe('true')
+      expect(trash().getAttribute('aria-disabled')).toBe('true')
+    })
+
+    it('below the desktop width the pencil opens the quick edit popup, not the product page', () => {
+      signIn('owner')
+      const modal = TestBed.inject(QuickEditProductModalService)
+      spyOn(modal, 'open').and.resolveTo()
+      mockRouter.navigate.calls.reset()
+      edit().click()
+      expect(modal.open).toHaveBeenCalledWith(jasmine.objectContaining({ tier: 'incomplete' }))
+      expect(mockRouter.navigate.calls.allArgs().map((args) => args[0])).not.toContain(['/inventory/edit', '1'])
     })
   })
 })

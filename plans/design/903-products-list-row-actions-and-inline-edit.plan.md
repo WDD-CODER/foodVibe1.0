@@ -1,6 +1,6 @@
 # Plan 903 — Products list: row actions always there, and edit in place on a computer
 
-Status: draft
+Status: active
 Track: split
 Depends-on: none
 Caused-by: 896
@@ -132,10 +132,10 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 ## Functional Requirements
 
 ### Must Have (P0)
-- [ ] Find and fix why the remove button is missing on first load and appears later (reproduce: full reload as owner; check `businessRole` on the session user before `refreshToken`); the row actions are right from the first paint.
-- [ ] Every row shows a pencil (edit) and, when allowed, a trash; a remove the user may not do shows disabled with a tooltip that says why.
-- [ ] The row actions menu never opens empty: with no projected button it renders no ⋮.
-- [ ] From the shared desktop width (1024 px) the pencil opens the inline quick-edit for that product in place; a row click opens the product form. Below desktop the pencil opens the product form (or the quick-edit modal, as the recipe table does).
+- [x] Find and fix why the remove button is missing on first load and appears later (reproduce: full reload as owner; check `businessRole` on the session user before `refreshToken`); the row actions are right from the first paint.
+- [x] Every row shows a pencil (edit) and, when allowed, a trash; a remove the user may not do shows disabled with a tooltip that says why.
+- [x] The row actions menu never opens empty: with no projected button it renders no ⋮.
+- [x] From the shared desktop width (1024 px) the pencil opens the inline quick-edit for that product in place; a row click opens the product form. Below desktop the pencil opens the product form (or the quick-edit modal, as the recipe table does).
 
 ### Should Have (P1)
 - none
@@ -151,11 +151,11 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] B1: Find why the remove button is missing right after a reload and fix it at the cause — session user role, permission check — src/app/core/services/user.service.ts, src/app/core/services/permission.service.ts
-- [ ] B2: Show edit and remove on every product row, remove disabled with a reason when not allowed — inventory-product-list template and spec — src/app/pages/inventory/components/inventory-product-list/**
-- [ ] B3: Stop the row menu from opening empty on phones — hide the trigger when nothing is projected — src/app/shared/row-actions-menu/**
-- [ ] B4: Open the quick edit in place from the pencil on a computer, keep row click for the full form — reuse the quick-edit panel — src/app/pages/inventory/components/inventory-product-list/**, src/app/shared/quick-edit-product-panel/**
-- [ ] B5: Prove actions, inline edit and the phone menu with a screen test — 903-1 — e2e/ui/903-1.spec.ts
+- [x] B1: Find why the remove button is missing right after a reload and fix it at the cause — session user role, permission check — src/app/core/services/user.service.ts, src/app/core/services/permission.service.ts
+- [x] B2: Show edit and remove on every product row, remove disabled with a reason when not allowed — inventory-product-list template and spec — src/app/pages/inventory/components/inventory-product-list/**
+- [x] B3: Stop the row menu from opening empty on phones — hide the trigger when nothing is projected — src/app/shared/row-actions-menu/**
+- [x] B4: Open the quick edit in place from the pencil on a computer, keep row click for the full form — reuse the quick-edit panel — src/app/pages/inventory/components/inventory-product-list/**, src/app/shared/quick-edit-product-panel/**
+- [x] B5: Prove actions, inline edit and the phone menu with a screen test — 903-1 — e2e/ui/903-1.spec.ts
 
 ## Technical Considerations
 - Equipment list (`pages/equipment/components/equipment-list/equipment-list.component.ts` ~127-191) is the desktop inline-edit pattern to copy.
@@ -171,3 +171,19 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 ## Execution Notes
 - origin: Dandan 2026-12-15, card replies on the combined pilot-w3 + style-w3 validation list (wt-3, orch/style-w3), then "write the plans to all needed ... so I resume them one by one later".
 - inventory extra a, b, d and the remove-button remark.
+- Step 0: REALITY drift listed 902/900/898/891/897 commits; 902 added appNameFit to the same template (no conflict) - all ok.
+- B1 finding: not reproduced for an owner - a real refresh-cookie reload at 1280 and 375 px showed 50/50 trash buttons from
+  the first painted row, the session user carrying businessRole `owner` throughout (no user.service / permission change
+  needed). The missing trash and the empty ⋮ match a STAFF session (card ⑥ of 2026-12-15 used demo-staff): staff may
+  delete only their own products, so those rows had no button and the ⋮ opened empty. Fixed by B2 (both buttons on every
+  row, disabled with a reason) and B3 (no ⋮ when nothing is projected).
+- decision: behaviour: the pencil is also disabled with a reason for staff on a product someone else made (they may not
+  edit it either) - new texts `why_product_edit_own_only`, `why_product_delete_own_only` - reverse: hide instead.
+- decision: behaviour: below the desktop width the pencil opens the existing quick-edit popup (as the recipe table does);
+  its «עריכה →» goes to the product form - reverse: navigate to the form instead.
+- decision: behaviour: a click outside the open quick edit closes it, asking first when a field changed (the equipment
+  pattern); Escape does the same and the focus returns to the pencil.
+- decision: design: no ⋮ for an empty row menu is CSS only (`:host:has(> .ram-popover:empty)`), so every list gets it.
+- decision: seen: the suppliers list shows edit and delete with no permission check (out of scope, per the plan).
+- [ui] 903-1 passed against wt-3 (4203/3003), 2026-12-16; product list + row menu + permission specs 53/53.
+- Validated by the Human 2026-12-16 ("done merge it"): all 6 cards (row actions every reload, inline edit + Escape focus, leave-with-changes ask, delete cancel, keyboard ring, staff disabled reason).
