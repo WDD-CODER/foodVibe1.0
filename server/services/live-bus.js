@@ -83,7 +83,9 @@ function heartbeat(now = Date.now()) {
 /** Starts the SSE response for an already checked ticket. Applies the 5-per-user and 200-per-business limits. */
 function openStream(res, t) {
   res.status(200)
-  res.set({ 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' })
+  // Plan 910: `no-transform` keeps compression (and any proxy) off the stream. The app's compression filter tests
+  // `req.path`, which inside this router is `/`, so a browser asking for gzip got a buffered stream: no notice ever arrived.
+  res.set({ 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache, no-transform', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' })
   res.flushHeaders?.()
   const stream = { res, userId: t.userId, businessId: t.businessId, iat: t.iat, tabId: t.tabId, openedAt: Date.now(), ended: false }
   const own = streams.filter(s => s.userId === stream.userId)

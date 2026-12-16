@@ -54,11 +54,15 @@ const ticketFor = async (user, tab) => {
   return res.body.ticket
 }
 
-/** Opens a real stream; `events` collects parsed data messages, `raw` everything received. */
+/**
+ * Opens a real stream; `events` collects parsed data messages, `raw` everything received. Plan 910: it asks for gzip as
+ * a browser does, so a compressed (held back) stream shows here.
+ */
 function open(ticket) {
   return new Promise((resolve, reject) => {
     const state = { events: [], raw: '', closed: false, status: 0, headers: {} }
-    const req = http.get(`http://127.0.0.1:${port}/api/v1/live?ticket=${encodeURIComponent(ticket)}`, res => {
+    const url = `http://127.0.0.1:${port}/api/v1/live?ticket=${encodeURIComponent(ticket)}`
+    const req = http.get(url, { headers: { 'Accept-Encoding': 'gzip, deflate, br' } }, res => {
       state.status = res.statusCode
       state.headers = res.headers
       res.setEncoding('utf8')
@@ -91,7 +95,7 @@ describe('tickets', () => {
     const s = await open(ticket)
     expect(s.status).toBe(200)
     expect(s.headers['content-type']).toContain('text/event-stream')
-    expect(s.headers['cache-control']).toBe('no-cache')
+    expect(s.headers['cache-control']).toBe('no-cache, no-transform')
     expect(s.headers['content-encoding']).toBeUndefined()
     const again = await request(app).get('/api/v1/live').query({ ticket })
     expect(again.status).toBe(401)
