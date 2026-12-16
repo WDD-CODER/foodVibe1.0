@@ -111,9 +111,9 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 ## Functional Requirements
 
 ### Must Have (P0)
-- [ ] The price history component takes a product id input (used before the route param) and an embedded mode that hides its page header and back link.
-- [ ] The supplier-prices history button opens it inside the shared modal shell over the product form; the route `/inventory/price-history/:id` stays for direct links.
-- [ ] Unsaved product form changes are untouched by opening and closing the popup.
+- [x] The price history component takes a product id input (used before the route param) and an embedded mode that hides its page header and back link.
+- [x] The supplier-prices history button opens it inside the shared modal shell over the product form; the route `/inventory/price-history/:id` stays for direct links.
+- [x] Unsaved product form changes are untouched by opening and closing the popup.
 
 ### Should Have (P1)
 - none
@@ -128,9 +128,9 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] C1: Let the price history show without its page frame when it sits in a popup — product id input and embedded mode — src/app/pages/inventory/components/price-history/**
-- [ ] C2: Open the price history in a popup from the product form instead of leaving the page — supplier-prices button and modal shell — src/app/pages/inventory/components/product-form/supplier-prices/**
-- [ ] C3: Prove the popup with a screen test — 904-1 — e2e/ui/904-1.spec.ts
+- [x] C1: Let the price history show without its page frame when it sits in a popup — product id input and embedded mode — src/app/pages/inventory/components/price-history/**
+- [x] C2: Open the price history in a popup from the product form instead of leaving the page — supplier-prices button and modal shell — src/app/pages/inventory/components/product-form/supplier-prices/**
+- [x] C3: Prove the popup with a screen test — 904-1 — e2e/ui/904-1.spec.ts
 
 ## Technical Considerations
 - Pattern: `app-product-import` `embedded` input, hosted in `diag-invoice-queue` and `invoice-batch`.
@@ -145,3 +145,8 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 ## Execution Notes
 - origin: Dandan 2026-12-15, card replies on the combined pilot-w3 + style-w3 validation list (wt-3, orch/style-w3), then "write the plans to all needed ... so I resume them one by one later".
 - product page extra a.
+- Step 0: REALITY drift listed old pilot commits; the only ones touching scope (843, 856, 881) are the base this plan describes - all ok.
+- C1: `productId` input (wins over the route `:id`) and `embedded` input (no page header / back link; the product name as a muted line). The route stays for direct links (856-1 still green).
+- C2: the history link is now a button (`aria-haspopup="dialog"`, same testid) that opens `app-modal-shell` size md, title `price_history_title`, with a Close button; Escape and the backdrop close it, focus returns to the button (shell opener restore).
+- behaviour: the popup uses `topLayer` - the product form card has `backdrop-filter`, which makes it the containing block of a fixed overlay, so without the top layer the popup was trapped in the card and not centred.
+- Evidence: price-history + supplier-prices specs 16/16; UI 904-1 + 856-1 green on 4203/3003; build ok; lint 0 errors (75 warnings baseline); log-query no entries; REUSE ok; breadcrumbs clean.

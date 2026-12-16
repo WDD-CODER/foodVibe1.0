@@ -1,15 +1,31 @@
 <div class="supplier-prices">
   <p class="supplier-prices__title">{{ 'price_by_supplier' | translatePipe }}</p>
   @if (canSeeHistory_()) {
-    <a
+    <button
+      type="button"
       class="c-btn-ghost"
       data-testid="price-history-link"
-      [routerLink]="['/inventory/price-history', productId()]"
+      aria-haspopup="dialog"
       [appTooltip]="'price_history_button_hint' | translatePipe"
       [attr.aria-label]="'price_history_button' | translatePipe"
+      (click)="openHistory_()"
     >
       {{ 'price_history_button' | translatePipe }}
-    </a>
+    </button>
+  }
+  <!-- Plan 904: the history opens over the form; closing it leaves the form as it was. -->
+  @if (isHistoryOpen_() && productId(); as id) {
+    <!-- The form card makes its own containing block: the top layer keeps the popup centred on the screen. -->
+    <app-modal-shell size="md" titleKey="price_history_title" [topLayer]="true" (dismissed)="closeHistory_()">
+      <div class="c-modal-body" data-testid="price-history-dialog">
+        <app-price-history [productId]="id" [embedded]="true" />
+      </div>
+      <div class="c-modal-actions">
+        <button type="button" class="c-btn-ghost" data-testid="price-history-close" (click)="closeHistory_()">
+          {{ 'close' | translatePipe }}
+        </button>
+      </div>
+    </app-modal-shell>
   }
   @for (id of supplierIds(); track id) {
     <app-form-field [label]="displayFn()(id)" [forId]="'supplier-price-' + id" labelStyle="caps">
