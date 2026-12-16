@@ -38,6 +38,7 @@ import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 import { DishSalesDayService } from '../../../restaurant-menu/dish-sales/dish-sales-day.service'
 import { StockCountService, type UsageDish } from '../../services/stock-count.service'
 import { WasteService } from '../waste/waste.service'
+import { NameFitDirective } from 'src/app/shared/list-shell/name-fit.directive'
 
 /** The ceilings of the two reads: a full answer may be a cut one, so it counts as not read. */
 const MOVEMENTS_CAP = 20_000
@@ -102,6 +103,7 @@ const shortDay = (iso: string): string => iso.split('-').reverse().join('/')
   selector: 'app-stock-variance',
   standalone: true,
   imports: [
+    NameFitDirective,
     FormsModule,
     RouterLink,
     LucideAngularModule,

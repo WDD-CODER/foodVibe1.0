@@ -69,7 +69,7 @@
         @for (item of invoices_(); track item._id) {
           <div class="invoices-list__row c-list-row" data-testid="invoice-row">
             <div class="c-list-body-cell" role="cell">
-              {{ item.supplierName }}
+              <span appNameFit [appTooltip]="item.supplierName">{{ item.supplierName }}</span>
               @if (item.isCreditNote) {
                 <span class="c-chip c-chip--sm c-chip--amber" data-testid="invoice-credit">
                   {{ 'invoice_credit_note' | translatePipe }}

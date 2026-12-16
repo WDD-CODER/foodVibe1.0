@@ -20,11 +20,13 @@ import { TranslationService } from '@services/translation.service'
 import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 import { ScrollAreaComponent } from 'src/app/shared/scroll-area/scroll-area.component'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
+import { NameFitDirective } from 'src/app/shared/list-shell/name-fit.directive'
 
 @Component({
   selector: 'app-trash-page',
   standalone: true,
   imports: [
+    NameFitDirective,
     CommonModule,
     LucideAngularModule,
     TranslatePipe,

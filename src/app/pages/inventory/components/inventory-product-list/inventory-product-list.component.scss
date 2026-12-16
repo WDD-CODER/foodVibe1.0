@@ -86,7 +86,7 @@
     }
   }
 
-  // (row tints are defined outside @layer — see below)
+  // (row tints are the global `.row--incomplete` / `.row--invalid` rules in styles.scss — plan 902)
 
   // ── Row status mark (inline in col-name): one button + one tooltip ─────────
   .validation-badge {
@@ -162,11 +162,5 @@
   padding-inline-start: calc(0.75rem + 1.5rem + 0.25rem);
 }
 
-// Row tints — outside @layer so they win over the unlayered .c-list-body-cell background rule
-:host .product-grid-row.row--invalid .c-list-body-cell {
-  background: color-mix(in srgb, var(--color-danger) 4%, transparent);
-}
-
-:host .product-grid-row.row--incomplete .c-list-body-cell {
-  background: color-mix(in srgb, var(--color-warning) 5%, transparent);
-}
+// Plan 902: the row tints (unfinished, invalid) are the global `.row--incomplete` / `.row--invalid` rules in
+// styles.scss, so every cell of a row, the carousel's measured cell included, has the same one colour.

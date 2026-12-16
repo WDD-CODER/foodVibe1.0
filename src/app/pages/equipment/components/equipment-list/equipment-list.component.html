@@ -130,7 +130,9 @@
           (keydown.enter)="toggleRowEdit(item)"
           (keydown.space)="$event.preventDefault(); toggleRowEdit(item)"
         >
-          <div class="col-name c-list-body-cell" role="cell">{{ item.nameHebrew }}</div>
+          <div class="col-name c-list-body-cell" role="cell">
+            <span appNameFit [appTooltip]="item.nameHebrew">{{ item.nameHebrew }}</span>
+          </div>
           <app-column-carousel-cell>
             <div class="col-category c-list-body-cell" *appFallColumn="'category'; label: 'category' | translatePipe">
               <span class="cell-line" [appTooltip]="item.category | translatePipe">{{

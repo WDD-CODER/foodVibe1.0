@@ -203,7 +203,7 @@
                 </span>
               }
             </span>
-            <span class="name-text" [appTooltip]="row.product.nameHebrew">
+            <span class="name-text" appNameFit [appTooltip]="row.product.nameHebrew">
               @if (isLowStock(row.product)) {
                 <span class="low-stock-badge" [appTooltip]="'low_stock' | translatePipe">{{
                   'low_stock' | translatePipe

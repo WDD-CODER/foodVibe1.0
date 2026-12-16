@@ -562,3 +562,30 @@
     width: 100%;
   }
 }
+
+// Plan 902: a row's name (appNameFit) is one line at the normal size while it fits, else two lines at the smaller size
+// with the ellipsis after the second line; the two smaller lines take no more height than the one line's row.
+// Outside @layer, so it wins over a page's own one-line name rule (those sit in their component's layer).
+:host ::ng-deep .list-name-fit {
+  display: block;
+
+  min-inline-size: 0;
+  max-inline-size: 100%;
+
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  overflow: hidden;
+}
+
+:host ::ng-deep .list-name-fit.is-two-lines {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+
+  font-size: var(--fs-xs);
+  line-height: var(--lh-tight);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

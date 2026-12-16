@@ -124,7 +124,7 @@
     } @else { @for (row of rows_(); track row.dish._id) {
     <div class="c-list-row" role="row" data-testid="dish-sales-row">
       <div class="col-name c-list-body-cell ds-row__cell ds-row__cell--name" role="cell" [appTooltip]="row.dish.name">
-        <span class="ds-row__ellipsis">{{ row.dish.name }}</span>
+        <span class="ds-row__ellipsis" appNameFit>{{ row.dish.name }}</span>
         @if (row.removed) {
         <small class="ds-row__removed">{{ 'dish_sales_removed_dish' | translatePipe }}</small>
         }

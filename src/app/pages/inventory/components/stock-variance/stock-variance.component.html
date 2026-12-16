@@ -154,7 +154,7 @@
             tabindex="0"
             [appTooltip]="'stock_variance_formula' | translatePipe"
           >
-            {{ row.name }}
+            <span appNameFit>{{ row.name }}</span>
           </div>
           <app-column-carousel-cell>
             @for (cell of row.cells; track cell.id) {

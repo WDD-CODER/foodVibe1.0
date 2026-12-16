@@ -22,6 +22,7 @@ import { PermissionService } from '@services/permission.service'
 import { ReturnToService } from '@services/return-to.service'
 import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
+import { NameFitDirective } from 'src/app/shared/list-shell/name-fit.directive'
 
 /** Newest first: by invoice date (a missing date sorts last), then by the day it was saved. */
 function newestFirst(a: Invoice, b: Invoice): number {
@@ -45,6 +46,7 @@ function lastMonthPeriod(): { from: string; to: string } {
   selector: 'app-invoices-list',
   standalone: true,
   imports: [
+    NameFitDirective,
     DatePipe,
     FormsModule,
     LucideAngularModule,

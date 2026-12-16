@@ -42,6 +42,7 @@ import { PartialCostBadgeComponent } from 'src/app/shared/partial-cost-badge/par
 import { MenuDishDialogComponent } from './components/menu-dish-dialog/menu-dish-dialog.component'
 import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 import { CustomSelectComponent } from 'src/app/shared/custom-select/custom-select.component'
+import { NameFitDirective } from 'src/app/shared/list-shell/name-fit.directive'
 
 type Platform = 'wolt' | 'tenbis'
 
@@ -53,6 +54,7 @@ export const NO_COURSE = '__none__'
   selector: 'app-restaurant-menu-page',
   standalone: true,
   imports: [
+    NameFitDirective,
     FormsModule,
     LucideAngularModule,
     TranslatePipe,

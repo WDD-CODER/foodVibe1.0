@@ -1,6 +1,6 @@
 # Plan 902 — List rows: a hover you can see, one colour for an unfinished row, names on two lines
 
-Status: draft
+Status: active
 Track: design
 Depends-on: none
 Caused-by: 895
@@ -56,6 +56,16 @@ src/app/shared/list-shell/**
 src/app/shared/column-carousel/**
 src/app/pages/inventory/components/inventory-product-list/**
 src/app/pages/suppliers/components/supplier-list/**
+src/app/pages/clients/components/client-list/**
+src/app/pages/equipment/components/equipment-list/**
+src/app/pages/inventory/components/invoices-list/**
+src/app/pages/inventory/components/stock-count/stock-count.component.*
+src/app/pages/inventory/components/stock-variance/**
+src/app/pages/menu-library/components/menu-library-list/**
+src/app/pages/recipe-book/components/recipe-book-list/**
+src/app/pages/restaurant-menu/restaurant-menu.page.*
+src/app/pages/restaurant-menu/dish-sales/dish-sales.page.*
+src/app/pages/trash/trash.page.*
 e2e/ui/902-1.spec.ts
 src/app/shared/breadcrumbs.md
 docs/brain/inventory.md
@@ -126,9 +136,9 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 ## Functional Requirements
 
 ### Must Have (P0)
-- [ ] A hover colour token for list rows that differs visibly from the resting cell in the light theme (and stays right in the kitchen dark theme); every cell of the hovered row uses it, including the carousel's measured cell.
-- [ ] Unfinished (incomplete) and invalid rows: one tint for every cell of the row (carousel cell included), from one rule; the products list's own per-cell 5% rule is removed; on hover the tint gets a little darker, never white.
-- [ ] Name cell: one line at the normal size when it fits; when it does not, two lines at the smaller text size, clamped, with an ellipsis only after the second line; the row height never changes.
+- [x] A hover colour token for list rows that differs visibly from the resting cell in the light theme (and stays right in the kitchen dark theme); every cell of the hovered row uses it, including the carousel's measured cell.
+- [x] Unfinished (incomplete) and invalid rows: one tint for every cell of the row (carousel cell included), from one rule; the products list's own per-cell 5% rule is removed; on hover the tint gets a little darker, never white.
+- [x] Name cell: one line at the normal size when it fits; when it does not, two lines at the smaller text size, clamped, with an ellipsis only after the second line; the row height never changes.
 
 ### Should Have (P1)
 - none
@@ -144,10 +154,10 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Give list rows a hover colour you can actually see and paint every cell with it — new hover token, the shared hover rule and the carousel cell — src/styles.scss, src/app/shared/column-carousel/**
-- [ ] A2: Make an unfinished product row one even colour and drop the duplicate per-cell rule — one tint rule for all cells, hover a little darker — src/styles.scss, src/app/pages/inventory/components/inventory-product-list/inventory-product-list.component.scss
-- [ ] A3: Let a long name wrap to two smaller lines instead of being cut, in the same row height — name cell in the list frame and the products list — src/app/shared/list-shell/**, src/app/pages/inventory/components/inventory-product-list/**
-- [ ] A4: Prove hover, tint and two-line names with a screen test — 902-1 — e2e/ui/902-1.spec.ts
+- [x] A1: Give list rows a hover colour you can actually see and paint every cell with it — new hover token, the shared hover rule and the carousel cell — src/styles.scss, src/app/shared/column-carousel/**
+- [x] A2: Make an unfinished product row one even colour and drop the duplicate per-cell rule — one tint rule for all cells, hover a little darker — src/styles.scss, src/app/pages/inventory/components/inventory-product-list/inventory-product-list.component.scss
+- [x] A3: Let a long name wrap to two smaller lines instead of being cut, in the same row height — name cell in the list frame and the products list — src/app/shared/list-shell/**, src/app/pages/inventory/components/inventory-product-list/**
+- [x] A4: Prove hover, tint and two-line names with a screen test — 902-1 — e2e/ui/902-1.spec.ts
 
 ## Technical Considerations
 - `styles.scss` is append-only: add the new rules after the plan 895 block; they win by order.
@@ -164,3 +174,14 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 ## Execution Notes
 - origin: Dandan 2026-12-15, card replies on the combined pilot-w3 + style-w3 validation list (wt-3, orch/style-w3), then "write the plans to all needed ... so I resume them one by one later".
 - card ① and ⑧ failed (no hover), ③ passed with this change asked, inventory extra c (tint).
+- Step 0: REALITY drift listed 7577b7d7 (883) and f9c5a491 (875); neither touches the list frame, the carousel or the row rules - ok.
+- decision: design: hover token `--bg-list-row-hover` = 7% primary over `--bg-glass` (light); the kitchen dark theme keeps `--bg-glass-hover` - reverse: change the % in the appended :root block of styles.scss.
+- decision: design: the one tint of an unfinished row is the existing global `.row--incomplete` (`--bg-warning-soft`, the colour the carousel cell already had); invalid rows likewise use the global `.row--invalid`; the products list's own 5% / 4% rules are removed. Hover: 14% warning (or danger) mixed in - reverse: restore the component rules.
+- decision: design: the two-line name needs a measure (CSS cannot tell a name that fits): `NameFitDirective` (`appNameFit`, src/app/shared/list-shell/name-fit.directive.ts) - nearest family list-page; it sets `is-two-lines` on the name when its one-line text is wider than its box; styles in list-shell.component.scss (two lines at --fs-xs, --lh-tight, clamped). Used on the products and suppliers lists (the supplier name is now a span inside its cell).
+- Human 2026-12-16 (card ③): "apply it to all the shared lists in the app so in mobile the names will show" - the scope above
+  grew by the ten list pages (the Human's request is the approval). `appNameFit` is now on the row name of every app-list-shell
+  row list: products, suppliers, clients, equipment, invoices (supplier name), stock count, stock variance, menu library,
+  recipe book, restaurant menu, dish sales, trash. Left out: the card layouts (menu designs, venues), the knowledge page
+  (topic rows, not names) and the dev catalog.
+- [human] validated 2026-12-16 by the Human: cards ①②④ done, ③ done after the two-line name reached every shared list.
+- [ui] 902-1 passed against wt-3 (4203/3003), 2026-12-16; list-shell + products + suppliers specs 40/40.

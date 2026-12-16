@@ -3801,3 +3801,30 @@ app-client-form .c-input-stack,
 .c-list-row--changed:is(:hover, :focus-within):not(.is-selected) .c-list-body-cell {
   background: color-mix(in srgb, var(--color-danger) 12%, var(--bg-danger-subtle));
 }
+
+/* Plan 902: the list-row hover colour. `--bg-glass-hover` is white in the light theme, the same as a resting cell, so a
+   hovered row did not change. A soft tint of the primary colour over the glass; the kitchen dark theme keeps its own
+   lighter glass. */
+:root {
+  --bg-list-row-hover: color-mix(in srgb, var(--color-primary) 7%, var(--bg-glass));
+}
+
+:root.theme-kitchen {
+  --bg-list-row-hover: var(--bg-glass-hover);
+}
+
+/* Every cell of the hovered row, the carousel's measured cells included (a descendant selector: they sit one level
+   down in a display:contents host). Comes after the plan 895 rule and wins by order. */
+.c-list-row:is(:hover, :focus-within):not(.is-selected) .c-list-body-cell {
+  background: var(--bg-list-row-hover);
+}
+
+/* An unfinished or invalid row is one tint in every cell (the rules near .c-list-body-cell above); on hover the same
+   tint a little darker, never the plain hover colour. */
+.c-list-row.row--incomplete:is(:hover, :focus-within):not(.is-selected) .c-list-body-cell {
+  background: color-mix(in srgb, var(--color-warning) 14%, var(--bg-warning-soft));
+}
+
+.c-list-row.row--invalid:is(:hover, :focus-within):not(.is-selected) .c-list-body-cell {
+  background: color-mix(in srgb, var(--color-danger) 14%, var(--bg-glass));
+}
