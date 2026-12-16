@@ -1,6 +1,6 @@
 # Plan 910 — Live updates reach a second signed-in user of the same business
 
-Status: draft
+Status: active
 Track: feature
 Depends-on: none
 Caused-by: 886
@@ -109,8 +109,8 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 ## Functional Requirements
 
 ### Must Have (P0)
-- [ ] Reproduce with owner + staff in two browsers; find where the event is lost (server broadcast scope by business, the staff client's subscription, or the list not applying the event) and fix it at the cause.
-- [ ] A spec covers the cause found (client or server).
+- [x] Reproduce with owner + staff in two browsers; find where the event is lost (server broadcast scope by business, the staff client's subscription, or the list not applying the event) and fix it at the cause.
+- [x] A spec covers the cause found (client or server).
 
 ### Should Have (P1)
 - none
@@ -125,8 +125,8 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] I1: Find where an owner's change is lost on its way to a staff user's open list — reproduce, log, write the cause — src/app/core/services/live.service.ts, server/routes/live.js
-- [ ] I2: Fix it at the cause and cover it with a spec — client or server — src/app/core/services/live.service.ts, server/services/live-bus.js, server/test/live.test.js
+- [x] I1: Find where an owner's change is lost on its way to a staff user's open list — reproduce, log, write the cause — src/app/core/services/live.service.ts, server/routes/live.js
+- [x] I2: Fix it at the cause and cover it with a spec — client or server — src/app/core/services/live.service.ts, server/services/live-bus.js, server/test/live.test.js
 
 ## Technical Considerations
 - Server side: server/routes/live.js and server/services/live-bus.js.
@@ -140,3 +140,15 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 ## Execution Notes
 - origin: Dandan 2026-12-15, card replies on the combined pilot-w3 + style-w3 validation list (wt-3, orch/style-w3), then "write the plans to all needed ... so I resume them one by one later".
 - Human 2026-12-15: drop for now, later. Keep this plan for later; do not start it before the Human asks.
+- Human 2026-12-16: `execute plan 910`.
+- Step 0: REALITY drift listed commits 886-898; none touches the live channel (last change 23da2dd5, plan 886) - all ok.
+- cause (I1): the stream was gzip-compressed. `server/app.js` skips compression when `req.path` starts with `/api/v1/live`,
+  but compression decides on the first write, inside the live router, where `req.path` is `/`. A browser (and Node fetch)
+  sends `Accept-Encoding: gzip`, so the stream was buffered and no notice ever arrived; the old test sent no
+  Accept-Encoding, so it never saw it. Reproduced: owner POST 201, staff stream received [] with `content-encoding: gzip`.
+- fix (I2): `openStream` sends `Cache-Control: no-cache, no-transform` (compression and proxies leave it alone);
+  live.test.js now opens streams with a browser's Accept-Encoding (8 of 16 failed before the fix, 16/16 after).
+  After: staff stream gets `{"type":"changed","entity":"products",...,"by":"other"}` and the staff list shows the new product.
+- [human] validated 2026-12-16 by the Human ("done"): owner adds and renames, the staff list follows with no reload.
+- decision: seen: server/app.js:103 - the compression filter tests `req.path`, which is relative inside a mounted router;
+  `req.originalUrl` would be right. Harmless now (no-transform), outside this plan's scope.
