@@ -68,7 +68,7 @@ describe('StorageService', () => {
   it('remove() delegates to the adapter', async () => {
     adapter.remove.and.resolveTo(undefined)
     await service.remove(ENTITY_TYPE, '1')
-    expect(adapter.remove).toHaveBeenCalledWith(ENTITY_TYPE, '1')
+    expect(adapter.remove).toHaveBeenCalledWith(ENTITY_TYPE, '1', undefined)
   })
 
   it('Trash calls (plan 407) delegate to the adapter', async () => {

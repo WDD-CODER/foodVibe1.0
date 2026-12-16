@@ -318,9 +318,11 @@ export class HttpStorageAdapter {
   }
 
   /** Removes one entity by id. For a Trash type (plan 407) the server soft-deletes it into Trash. */
-  async remove(entityType: string, entityId: string): Promise<void> {
+  async remove(entityType: string, entityId: string, opts?: { removeFromRecipes?: boolean }): Promise<void> {
+    // Plan 913: for a product the server strips its recipe and dish lines itself and remembers them for a restore.
+    const query = opts?.removeFromRecipes ? '?removeFromRecipes=true' : ''
     await firstValueFrom(
-      this.http.delete<void>(`${this.base}${API.data(entityType)}/${entityId}`, {
+      this.http.delete<void>(`${this.base}${API.data(entityType)}/${entityId}${query}`, {
         headers: this.headers(),
         withCredentials: true
       })

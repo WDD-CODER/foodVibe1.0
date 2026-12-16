@@ -49,7 +49,9 @@ describe('TrashService (plan 407)', () => {
               ? [{ _id: 'c1', name: 'דנה כהן', phone: '050-1234567', deletedAt: 3 }]
               : type === 'menuDesigns'
                 ? [{ _id: 'm1', name: 'ערב חתונה', deletedAt: 4 }]
-                : []) as unknown as (T & { deletedAt: number })[]
+                : type === 'products'
+                  ? [{ _id: 'p1', nameHebrew: 'לימון', deletedAt: 5, removedFromRecipes: [{}, {}, {}] }]
+                  : []) as unknown as (T & { deletedAt: number })[]
       )
     )
     storage.restore.and.resolveTo({})
@@ -116,6 +118,33 @@ describe('TrashService (plan 407)', () => {
     expect(recipes.reloadFromStorage).toHaveBeenCalled()
     await service.restore('dishes', 'd1')
     expect(dishes.reloadFromStorage).not.toHaveBeenCalled()
+  })
+
+  it('plan 913: a trashed product shows how many lines a restore brings back', async () => {
+    await service.loadTrash()
+    expect(service.items().products).toEqual([{ _id: 'p1', name: 'לימון', deletedAt: 5, linkCount: 3 }])
+    expect(service.items().recipes[0].linkCount).toBeUndefined()
+  })
+
+  it('plan 913: a product restore reloads recipes and dishes that already loaded, a supplier restore reloads products', async () => {
+    await service.restore('products', 'p1')
+    expect(recipes.reloadFromStorage).toHaveBeenCalled()
+    expect(dishes.reloadFromStorage).not.toHaveBeenCalled()
+    await service.restore('suppliers', 's1')
+    expect(storage.restore).toHaveBeenCalledWith('suppliers', 's1')
+  })
+
+  it('plan 913: refusing to delete a client that events use shows its message with the event count', async () => {
+    userMsg.onSetErrorMsg.calls.reset()
+    storage.removePermanently.and.rejectWith(
+      new HttpErrorResponse({
+        status: 409,
+        error: { error: 'CLIENT_IN_USE', messageKey: 'client_in_use', eventCount: 3 }
+      })
+    )
+    await service.dispose('clients', 'c1')
+    expect(userMsg.onSetErrorMsg).toHaveBeenCalledOnceWith('client_in_use')
+    expect(userMsg.onSetSuccessMsg).not.toHaveBeenCalled()
   })
 
   it('a 409 restore shows its messageKey as an error, no success toast, and reloads Trash', async () => {

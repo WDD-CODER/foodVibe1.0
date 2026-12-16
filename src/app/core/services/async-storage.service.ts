@@ -63,8 +63,8 @@ export class StorageService {
   }
 
   /** For a Trash type (plan 407) the server soft-deletes: the item lands in Trash. */
-  async remove(entityType: string, entityId: string): Promise<void> {
-    return this.httpAdapter.remove(entityType, entityId)
+  async remove(entityType: string, entityId: string, opts?: { removeFromRecipes?: boolean }): Promise<void> {
+    return this.httpAdapter.remove(entityType, entityId, opts)
   }
 
   /** Removes for good — also out of Trash (plan 407). */

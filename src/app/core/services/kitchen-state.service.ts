@@ -232,7 +232,7 @@ export class KitchenStateService {
     return changes
   }
 
-  async deleteProduct(_id: string): Promise<void> {
+  async deleteProduct(_id: string, opts?: { removeFromRecipes?: boolean }): Promise<void> {
     const existing = this.products_().find((p) => p._id === _id)
     const entityName = existing?.nameHebrew ?? _id
 
@@ -240,7 +240,11 @@ export class KitchenStateService {
       const exists = this.products_().some((p) => p._id === _id)
       if (!exists) throw new Error('NOT_FOUND')
 
-      await this.productDataService.deleteProduct(_id)
+      await (opts ? this.productDataService.deleteProduct(_id, opts) : this.productDataService.deleteProduct(_id))
+      // Plan 913: the server took the lines out of recipes and dishes; read them again so no screen shows the old ones.
+      if (opts?.removeFromRecipes) {
+        await Promise.all([this.recipeDataService.reloadFromStorage(), this.dishDataService.reloadFromStorage()])
+      }
       this.userMsgService.onSetSuccessMsg(this.translation.translate('product_deleted_success'))
       this.activityLogService.recordActivity({
         action: 'deleted',
@@ -539,24 +543,8 @@ export class KitchenStateService {
     return affected.length
   }
 
-  /** Plan 322 M8: cascade-remove a deleted product's ingredient line from every one of the
-   *  CURRENT user's own recipes/dishes that reference it. Pulls the row out entirely rather
-   *  than nulling its referenceId — a referenceless ingredient row is itself an invalid/
-   *  blocking row (see recipe-ingredients-table.component.ts's isBlockingRow), so leaving one
-   *  behind would just trade one bug for another. Returns the number of items updated. Only
-   *  covers the current user's own data — the cross-user "everyone" sweep is a separate,
-   *  server-side operation (ProductDataService.purgeIngredientEverywhere). */
-  async cascadeRemoveIngredientForAll(productId: string): Promise<number> {
-    const affected = this.recipes_().filter((r) => (r.ingredients ?? []).some((i) => i.referenceId === productId))
-    for (const recipe of affected) {
-      const updated: Recipe = {
-        ...recipe,
-        ingredients: (recipe.ingredients ?? []).filter((i) => i.referenceId !== productId)
-      }
-      await this.applyCascadeUpdate(recipe, updated)
-    }
-    return affected.length
-  }
+  // Plan 913: the product-delete cascade (one write per recipe) is gone: the server strips and remembers the lines
+  // in one request (deleteProduct with removeFromRecipes).
 
   // SUPPLIER CRUD
   async addSupplier(supplier: Omit<Supplier, '_id'>): Promise<Supplier> {

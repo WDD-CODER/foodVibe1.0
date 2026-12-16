@@ -52,6 +52,19 @@ describe('HttpStorageAdapter module gate (plan 620)', () => {
     expect(await pending).toEqual([{ _id: 'c1' }])
   })
 
+  it('plan 913: remove sends ?removeFromRecipes=true only when asked', async () => {
+    const plain = adapter.remove('products', 'p1')
+    await new Promise((r) => setTimeout(r))
+    const first = http.expectOne((req) => req.url.endsWith('/data/products/p1'))
+    expect(first.request.method).toBe('DELETE')
+    first.flush(null)
+    await plain
+    const flagged = adapter.remove('products', 'p2', { removeFromRecipes: true })
+    await new Promise((r) => setTimeout(r))
+    http.expectOne((req) => req.urlWithParams.endsWith('/data/products/p2?removeFromRecipes=true')).flush(null)
+    await flagged
+  })
+
   it('query("products") always sends one', async () => {
     on.set([])
     const pending = adapter.query('products')

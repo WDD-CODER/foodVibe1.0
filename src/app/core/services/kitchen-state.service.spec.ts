@@ -155,6 +155,19 @@ describe('KitchenStateService', () => {
       expect(userMsgSpy.onSetErrorMsg).toHaveBeenCalledWith('product_duplicate_name_error')
     })
 
+    it('plan 913: deleting with removeFromRecipes passes the flag and reloads recipes and dishes', async () => {
+      mockAllItemsSignal.set([createMockProduct('p-del')])
+      productDataSpy.deleteProduct.and.returnValue(Promise.resolve())
+      const recipeData = TestBed.inject(RecipeDataService) as unknown as { reloadFromStorage?: jasmine.Spy }
+      const dishData = TestBed.inject(DishDataService) as unknown as { reloadFromStorage?: jasmine.Spy }
+      recipeData.reloadFromStorage = jasmine.createSpy('reloadRecipes').and.resolveTo()
+      dishData.reloadFromStorage = jasmine.createSpy('reloadDishes').and.resolveTo()
+      await service.deleteProduct('p-del', { removeFromRecipes: true })
+      expect(productDataSpy.deleteProduct).toHaveBeenCalledWith('p-del', { removeFromRecipes: true })
+      expect(recipeData.reloadFromStorage).toHaveBeenCalled()
+      expect(dishData.reloadFromStorage).toHaveBeenCalled()
+    })
+
     it('should delete product if exists and show success', (done) => {
       const mockProduct = createMockProduct('p-del')
       mockAllItemsSignal.set([mockProduct])

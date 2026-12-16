@@ -31,6 +31,8 @@ const { withEventVisibility } = require('../utils/event-visibility');
 const { PRODUCT_NAME_TAKEN, findProductNameClash, isRename } = require('../utils/product-name-guard');
 // Plan 545: one find-or-create of a client by phone (R-01) and the event counter on each client.
 const { PHONE_TAKEN, findLiveClientByPhoneKey, insertClientOrJoin, refreshClientEvents } = require('../utils/client-upsert');
+// Plan 913: a delete remembers what it took away (recipe lines, supplier prices) so a restore puts it back.
+const { DeleteLinksRefusal, stripProductFromRecipes, restoreProductLines, unlinkSupplierRemembering, relinkSupplier } = require('../utils/delete-links');
 const { assertCan, staffProjection, stripMoneyFields, moneyFieldsChanged, LOCKED_TAXONOMY_KINDS, SYSTEM_TYPES } = require('../utils/permissions');
 
 const router = Router();
@@ -570,6 +572,17 @@ router.put('/:type/:id/restore', verifyToken, requireSoftDelete, async (req, res
       { returnDocument: 'after' }
     );
     if (!restored) return res.status(404).json({ error: `Item ${req.params.id} is not in Trash` });
+    // Plan 913: put back the recipe lines / supplier prices the delete remembered, then forget them.
+    if (req.params.type === 'products' && inTrash.removedFromRecipes) {
+      await restoreProductLines(mongoose.connection.db, scopeFilter(req), inTrash);
+      await col('products').updateOne({ _id: restored._id, businessId: restored.businessId }, { $unset: { removedFromRecipes: '' } });
+      delete restored.removedFromRecipes;
+    }
+    if (req.params.type === 'suppliers' && inTrash.unlinkedFromProducts) {
+      await relinkSupplier(mongoose.connection.db, scopeFilter(req).businessId, inTrash);
+      await col('suppliers').updateOne({ _id: restored._id, businessId: restored.businessId }, { $unset: { unlinkedFromProducts: '' } });
+      delete restored.unlinkedFromProducts;
+    }
     if (req.params.type === EVENTS) await refreshClientEvents(mongoose.connection.db, scopeFilter(req).businessId, [restored.clientId]);
     res.json(restored);
   } catch (err) {
@@ -1531,15 +1544,35 @@ router.delete('/:type/:id', verifyToken, async (req, res) => {
 
     // A1: referential integrity — block deleting a live product that a live recipe/dish uses.
     // Prevents orphaned ingredient referenceIds in recipes and dishes.
+    // Plan 913: with ?removeFromRecipes=true the server strips the lines itself (one request) and remembers them.
+    let removedFromRecipes;
+    let unlinkedFromProducts;
     if (type === 'products' && existing.deletedAt === undefined) {
       const refFilter = { ...scopeFilter(req), 'ingredients.referenceId': req.params.id, ...LIVE };
       const ref = await col('recipes').findOne(refFilter) || await col('dishes').findOne(refFilter);
-      if (ref) {
+      if (ref && req.query.removeFromRecipes !== 'true') {
         return res.status(409).json({
           error: 'Product is used in one or more recipes',
           referencedBy: ref.nameHebrew || ref._id,
         });
       }
+      if (ref) {
+        removedFromRecipes = await stripProductFromRecipes(
+          mongoose.connection.db, scopeFilter(req), req.params.id,
+          (collection, doc) => assertCan(req, res, 'edit', { type: collection, doc })
+        );
+      }
+    }
+    // Plan 913: a client that live events use is never deleted (soft or permanent); merge it instead.
+    if (type === CLIENTS) {
+      const eventCount = await col(EVENTS).countDocuments({ ...scopeFilter(req), clientId: existing._id, ...LIVE });
+      if (eventCount > 0) {
+        return res.status(409).json({ error: 'CLIENT_IN_USE', messageKey: 'client_in_use', eventCount });
+      }
+    }
+    // Plan 913: a live supplier's prices are remembered on it before they leave the products.
+    if (type === 'suppliers' && existing.deletedAt === undefined) {
+      unlinkedFromProducts = await unlinkSupplierRemembering(mongoose.connection.db, scopeFilter(req).businessId, req.params.id);
     }
 
     // Plan 321 Phase 3: a term still used (own docs, or anyone's for a shared term) can't be deleted.
@@ -1558,17 +1591,25 @@ router.delete('/:type/:id', verifyToken, async (req, res) => {
       // Plan 545: a deleted client gives its phone back (the live key goes with it).
       await col(type).updateOne(
         { _id: existing._id, businessId: existing.businessId },
-        { $set: deleteStamp(req.user.userId), ...(type === CLIENTS && { $unset: { liveKey: '' } }) }
+        {
+          $set: {
+            ...deleteStamp(req.user.userId),
+            ...(removedFromRecipes?.length && { removedFromRecipes }),
+            ...(unlinkedFromProducts?.length && { unlinkedFromProducts }),
+          },
+          ...(type === CLIENTS && { $unset: { liveKey: '' } }),
+        }
       );
     }
     if (type === EVENTS) await refreshClientEvents(mongoose.connection.db, existing.businessId, [existing.clientId]);
-    // Plan 366: a deleted supplier leaves no dangling ids in the caller's products.
-    if (type === 'suppliers' && existing.deletedAt === undefined) {
-      await unlinkSuppliersFromProducts(scopeFilter(req).businessId, [req.params.id]);
-    }
+    // Plan 366: a deleted supplier leaves no dangling ids in the caller's products (done above, with the memory, plan 913).
 
     res.json({ ok: true });
   } catch (err) {
+    if (err instanceof DeleteLinksRefusal) {
+      if (!res.headersSent) res.status(err.status).json(err.body);
+      return;
+    }
     req.log.error({ err, event: 'data.delete.failed' });
     res.status(500).json({ error: 'Server error' });
   }

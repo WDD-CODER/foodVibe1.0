@@ -100,7 +100,10 @@ describe('SupplierListComponent delete flow (plan 366)', () => {
   it('warns with the linked-product count, then deletes and unlinks locally', async () => {
     setup({ suppliers: [supplier('s1')], products: [product('p1', ['s1']), product('p2', ['s1', 's2'])], admin: false })
     await component.onDelete(supplier('s1'))
-    expect(confirmModal.open).toHaveBeenCalledOnceWith('supplier_delete_in_use_warning', { variant: 'warning' })
+    expect(confirmModal.open).toHaveBeenCalledOnceWith('supplier_delete_in_use_restorable', {
+      variant: 'warning',
+      saveLabel: 'delete'
+    })
     expect(masterPush.deleteSupplierFromMaster).not.toHaveBeenCalled()
     expect(calls).toEqual(['remove:s1', 'unlink:s1'])
   })
@@ -116,7 +119,10 @@ describe('SupplierListComponent delete flow (plan 366)', () => {
   it('an unused supplier gets the plain confirm key', async () => {
     setup({ suppliers: [supplier('s1')], products: [], admin: false })
     await component.onDelete(supplier('s1'))
-    expect(confirmModal.open).toHaveBeenCalledOnceWith('confirm_delete_supplier', { variant: 'danger' })
+    expect(confirmModal.open).toHaveBeenCalledOnceWith('confirm_delete_supplier', {
+      variant: 'danger',
+      saveLabel: 'delete'
+    })
   })
 
   it('admin "everyone" removes the master copy before the own copy', async () => {
@@ -142,7 +148,10 @@ describe('SupplierListComponent delete flow (plan 366)', () => {
       admin: true
     })
     await component.bulkDelete(['s1', 's2'])
-    expect(confirmModal.open).toHaveBeenCalledOnceWith('supplier_delete_in_use_warning', { variant: 'warning' })
+    expect(confirmModal.open).toHaveBeenCalledOnceWith('supplier_delete_in_use_restorable', {
+      variant: 'warning',
+      saveLabel: 'delete'
+    })
     expect(masterPush.askDeleteScope).toHaveBeenCalledWith(jasmine.objectContaining({ _id: 's1' }), {
       entity: 'supplier',
       count: 2
