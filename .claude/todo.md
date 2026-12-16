@@ -324,14 +324,6 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] F2: Space the menu import match chips the way the Human set them — scoped rule on the matches group — src/app/pages/recipe-book/components/menu-import/**
 - [ ] F3: Prove the platform list frame with a screen test — 907-1 — e2e/ui/907-1.spec.ts
 
-### Plan 908 — Pre-check fixes: by-supplier amounts, list reload loader, par levels lost on reload (`plans/908-precheck-fixes-supplier-split-loader-par.plan.md`)
-- [ ] G1: Read a preparation's yield conversions correctly and flag an impossible one — toYield and its spec — src/app/core/engine/units.ts, src/app/core/engine/units.spec.ts
-- [ ] G2: Open every preparation it can, say why when it cannot, and merge repeated products — export rows and supplier split — src/app/core/services/recipe-export.service.ts, src/app/core/utils/recipe-supplier-split.util.ts
-- [ ] G3: Keep the products list title and filters on a slow reload — ownLoader on the route; 896-1 passes — src/app/app.routes.ts, e2e/ui/896-1.spec.ts
-- [ ] G4: Stop par levels from vanishing after a reload — normalizeProduct keeps par — src/app/core/services/product-data.service.ts
-- [ ] G5: Make par easy to set for every day and stop the "060" box — default all days, empty box — src/app/pages/inventory/components/par-levels/**
-- [ ] G6: Prove par survives a reload and shows on reorder with a screen test — 908-1 — e2e/ui/908-1.spec.ts
-
 ### Plan 909 — Demo data that stays fresh, an AI allowance reset for demo businesses, and the failing UI specs fixed (`plans/909-demo-data-refresh-and-ui-spec-fixes.plan.md`)
 - [ ] H1: Re-date the demo counts and stock movements on every seed run so the variance card works any day — demo ids — server/scripts/lib/demo-pilot-data.js, server/scripts/seed-pilot-demo.js, server/test/seed-pilot-demo.test.js
 - [ ] H2: Ensure the sack unit, two priced suppliers and the changed-cost dish even on an older demo database — patches that update — server/scripts/lib/demo-pilot-data.js, server/test/seed-pilot-demo.test.js
