@@ -1,6 +1,6 @@
 # Plan 902 — List rows: a hover you can see, one colour for an unfinished row, names on two lines
 
-Status: draft
+Status: active
 Track: design
 Depends-on: none
 Caused-by: 895
