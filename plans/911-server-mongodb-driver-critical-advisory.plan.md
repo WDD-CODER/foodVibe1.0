@@ -1,6 +1,6 @@
 # Plan 911 — Server: update the MongoDB driver past the critical advisory
 
-Status: draft
+Status: active
 Track: feature
 Depends-on: none
 Snapshot: 6d0e3d87
@@ -19,7 +19,7 @@ Goal: the server audit has no critical finding and every server test still passe
 Done when:
 - [auto] in `server/`, `pnpm audit --prod --audit-level critical` exits 0.
 - [auto] `pnpm run test:server` passes.
-- [human] On the local app · sign in, open the products list and save a product · everything loads and saves as before.
+- [x] [human] On the local app · sign in, open the products list and save a product · everything loads and saves as before.
 - [auto] `pnpm run build` and `pnpm run lint` pass.
 - [auto] `node scripts/log-query.mjs --since=plan-start --level=error` → no entries.
 
@@ -126,8 +126,8 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] J1: Update the database driver past the critical advisory — mongoose release or a pnpm override — server/package.json, pnpm-lock.yaml
-- [ ] J2: Fix whatever the driver update breaks and keep every server test green — server tests — server/db.js, server/test/**
+- [x] J1: Update the database driver past the critical advisory — mongoose release or a pnpm override — server/package.json, pnpm-lock.yaml
+- [x] J2: Fix whatever the driver update breaks and keep every server test green — server tests — server/db.js, server/test/**
 
 ## Technical Considerations
 - A major driver jump (6.x → 7.x) can change connection options and result shapes: read the release notes first.
@@ -141,3 +141,7 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 ## Execution Notes
 - origin: Dandan 2026-12-15, card replies on the combined pilot-w3 + style-w3 validation list (wt-3, orch/style-w3), then "write the plans to all needed ... so I resume them one by one later".
 - found while merging PR #763; pre-existing on main, not caused by the merge.
+- 2026-12-15 wt-1: mongoose 8.24 -> 9.13.5 (driver 7.9.1); server audit critical exit 0. Driver 7 words the standalone-transaction error differently ("does not support retryable writes", code 20 nested), so replaceCollection no longer fell back on local/test Mongo (3 tests failed). Human approved server/routes/generic.js; the check now reads all three shapes. Server tests 3904/3904, build ok, lint 0 errors (app); server lint has 2 errors that are on main too.
+- decision: behaviour: mongoose major bump (8 -> 9) rather than a pnpm override of the driver under mongoose 8 (unsupported pair) — reverse: revert server/package.json + lock.
+- 2026-12-15: the Human validated the card (done).
+- 2026-12-16: CI unit test "HeaderComponent ... avatar ... click signs out" failed 4/4 in the full suite (elementFromPoint null: page left scrolled by an earlier spec); Human approved the spec file; the test scrolls the avatar into view first. Full front-end suite 5341/5341.

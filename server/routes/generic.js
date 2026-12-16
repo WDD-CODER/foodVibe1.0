@@ -1336,7 +1336,13 @@ async function replaceCollection(type, businessId, docs) {
       }
     });
   } catch (err) {
-    const isStandalone = err.code === 20 || /replica set|mongos/i.test(err.message || '');
+    // Plan 911: driver 7 reports a standalone server as "does not support retryable writes", with code 20 on the
+    // nested error, so all three shapes are read.
+    const isStandalone =
+      err.code === 20 ||
+      err.errorResponse?.code === 20 ||
+      err.originalError?.code === 20 ||
+      /replica set|mongos|retryable writes/i.test(err.message || '');
     if (isStandalone) {
       return replaceCollectionFallback(type, businessId, docs);
     }
