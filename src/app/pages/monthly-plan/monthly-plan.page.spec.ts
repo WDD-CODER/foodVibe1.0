@@ -8,6 +8,9 @@ import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
 import { LoggingService } from '@services/logging.service'
 import { ConfirmModalService } from '@services/confirm-modal.service'
+import { MenuDishCostService } from '@services/menu-dish-cost.service'
+import { MenuDishDataService } from '@services/menu-dish-data.service'
+import { KitchenStateService } from '@services/kitchen-state.service'
 import { MonthlyPlanPage } from './monthly-plan.page'
 import { MonthPlanService } from './services/month-plan.service'
 import { By } from '@angular/platform-browser'
@@ -75,8 +78,20 @@ describe('MonthlyPlanPage (plan 727)', () => {
     await settle()
   }
 
+  let recipesLoaded = false
+  let recipesOk = true
+  const ensureRecipesLoaded = jasmine.createSpy('ensureRecipesLoaded').and.callFake(async () => {
+    if (recipesOk) recipesLoaded = true
+    return recipesOk
+  })
+  const COSTS: Record<string, number> = { burger: 16.8, salad: 5.38, pasta: 5.26, schnitzel: 12.55, lemonade: 2.5 }
+
   async function setup(list: MonthPlan[] | Error): Promise<void> {
-    service = jasmine.createSpyObj('MonthPlanService', ['list', 'get', 'create', 'update'])
+    recipesLoaded = false
+    recipesOk = true
+    ensureRecipesLoaded.calls.reset()
+    service = jasmine.createSpyObj('MonthPlanService', ['list', 'get', 'create', 'update', 'close'])
+    service.close.and.callFake(async (m: string) => month(m, { status: 'closed' }))
     if (list instanceof Error) service.list.and.rejectWith(list)
     else service.list.and.resolveTo(list)
     userMsg = jasmine.createSpyObj('UserMsgService', ['onSetSuccessMsg', 'onSetErrorMsg'])
@@ -90,6 +105,29 @@ describe('MonthlyPlanPage (plan 727)', () => {
         { provide: TranslationService, useValue: { translate: (k: string) => k } },
         { provide: UserMsgService, useValue: userMsg },
         { provide: ConfirmModalService, useValue: confirm },
+        { provide: KitchenStateService, useValue: { ensureRecipesLoaded } },
+        {
+          provide: MenuDishDataService,
+          useValue: {
+            load: () => Promise.resolve(),
+            loadFailed_: () => false,
+            allDishes_: () =>
+              Object.keys(COSTS).map((id) => ({
+                _id: id,
+                name: id,
+                costSource: id === 'lemonade' ? 'typed' : 'recipe'
+              }))
+          }
+        },
+        {
+          provide: MenuDishCostService,
+          useValue: {
+            costOf: (dish: { _id: string }) =>
+              dish._id === 'lemonade' || recipesLoaded
+                ? { state: 'costed', costPerPortion: COSTS[dish._id], missing: [] }
+                : { state: 'missing', costPerPortion: null, missing: [] }
+          }
+        },
         { provide: LoggingService, useValue: jasmine.createSpyObj('LoggingService', ['error', 'warn', 'info']) }
       ]
     })
@@ -97,6 +135,32 @@ describe('MonthlyPlanPage (plan 727)', () => {
     fixture = TestBed.createComponent(MonthlyPlanPage)
     await settle()
   }
+
+  describe('plan 926: closing straight from the address bar', () => {
+    it('loads the recipes first, so every dish freezes its real cost', async () => {
+      await setup([month('2026-12')])
+      press('mp-close')
+      await settle()
+      expect(ensureRecipesLoaded).toHaveBeenCalled()
+      const dishes = service.close.calls.mostRecent().args[1] as { menuDishId: string; costPerPortion: number | null }[]
+      expect(dishes.map((d) => [d.menuDishId, d.costPerPortion])).toEqual([
+        ['burger', 16.8],
+        ['salad', 5.38],
+        ['pasta', 5.26],
+        ['schnitzel', 12.55],
+        ['lemonade', 2.5]
+      ])
+    })
+
+    it('refuses the close and freezes nothing when the recipes fail to load', async () => {
+      await setup([month('2026-12')])
+      recipesOk = false
+      press('mp-close')
+      await settle()
+      expect(service.close).not.toHaveBeenCalled()
+      expect(userMsg.onSetErrorMsg).toHaveBeenCalledWith('mp_close_failed')
+    })
+  })
 
   it('shows the empty state with the new month button when there are no months', async () => {
     await setup([])

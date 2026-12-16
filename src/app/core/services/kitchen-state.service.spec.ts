@@ -92,6 +92,35 @@ describe('KitchenStateService', () => {
     activityLogSpy = TestBed.inject(ActivityLogService) as jasmine.SpyObj<ActivityLogService>
   })
 
+  describe('plan 926: ensureRecipesLoaded', () => {
+    const wire = (recipeFailed: boolean, dishFailed: boolean) => {
+      const order: string[] = []
+      const recipeData = TestBed.inject(RecipeDataService) as any
+      const dishData = TestBed.inject(DishDataService) as any
+      recipeData.ensureLoaded = async () => void order.push('recipes')
+      dishData.ensureLoaded = async () => void order.push('dishes')
+      recipeData.loadFailed_ = () => recipeFailed
+      dishData.loadFailed_ = () => dishFailed
+      return order
+    }
+
+    it('waits for both lists and answers true when they are loaded', async () => {
+      const order = wire(false, false)
+      expect(await service.ensureRecipesLoaded()).toBeTrue()
+      expect(order.sort()).toEqual(['dishes', 'recipes'])
+    })
+
+    it('answers false when the recipes failed to load', async () => {
+      wire(true, false)
+      expect(await service.ensureRecipesLoaded()).toBeFalse()
+    })
+
+    it('answers false when the dishes failed to load', async () => {
+      wire(false, true)
+      expect(await service.ensureRecipesLoaded()).toBeFalse()
+    })
+  })
+
   describe('Initialization & Sync', () => {
     it('should sync products_ signal when ProductDataService signal updates', () => {
       const mockRawItem = {

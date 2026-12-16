@@ -660,14 +660,15 @@ export class ProductImportComponent {
       }
       const gapState = this.gapState_(this.gapLines_())
       this.clearGap_()
-      const affected = risen.size ? recipesUsingProducts(this.kitchenState_.recipes_(), risen) : []
+      const recipesReady = risen.size ? await this.kitchenState_.ensureRecipesLoaded() : false
+      const affected = recipesReady ? recipesUsingProducts(this.kitchenState_.recipes_(), risen) : []
       const before = new Map(affected.map((recipe) => [recipe._id, this.recipeCost_.computeRecipeCost(recipe)]))
       const noSupplier = supplierId ? [] : this.namesPricedWithoutSupplier_()
       const sourceFileId = invoice ? null : await this.keepPastedList_()
       const result = sourceFileId
         ? await this.importService_.apply(supplierId, rows, invoice, sourceFileId)
         : await this.importService_.apply(supplierId, rows, invoice)
-      if (risen.size) {
+      if (recipesReady) {
         // Plan 834: the menu dishes are read before the suggestions; a failed load only leaves them out.
         if (this.allowed_() && this.menuDishes_.loadState_() === 'idle') await this.menuDishes_.load()
         this.impact_.set(this.impactRows_(affected, before))

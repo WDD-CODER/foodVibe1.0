@@ -50,6 +50,12 @@ export class KitchenStateService {
   // COMPUTED SIGNALS
   lowStockProducts_ = computed(() => this.products_().filter((p) => p.minStockLevel > 0))
 
+  /** Plan 926: waits until the recipes and dishes are in memory; false when either list failed to load. */
+  async ensureRecipesLoaded(): Promise<boolean> {
+    await Promise.all([this.recipeDataService.ensureLoaded(), this.dishDataService.ensureLoaded()])
+    return !this.recipeDataService.loadFailed_() && !this.dishDataService.loadFailed_()
+  }
+
   async saveProduct(product: Product): Promise<Product> {
     const isUpdate = !!(product._id && product._id.trim() !== '')
 
