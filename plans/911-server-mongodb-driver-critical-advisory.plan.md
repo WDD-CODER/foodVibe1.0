@@ -42,6 +42,7 @@ package.json
 server/db.js
 server/test/**
 server/routes/generic.js
+src/app/core/components/header/header.component.spec.ts
 docs/brain/inventory.md
 docs/brain/component-families.md
 docs/workflow-kit/manifest.json
@@ -143,3 +144,4 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - 2026-12-15 wt-1: mongoose 8.24 -> 9.13.5 (driver 7.9.1); server audit critical exit 0. Driver 7 words the standalone-transaction error differently ("does not support retryable writes", code 20 nested), so replaceCollection no longer fell back on local/test Mongo (3 tests failed). Human approved server/routes/generic.js; the check now reads all three shapes. Server tests 3904/3904, build ok, lint 0 errors (app); server lint has 2 errors that are on main too.
 - decision: behaviour: mongoose major bump (8 -> 9) rather than a pnpm override of the driver under mongoose 8 (unsupported pair) — reverse: revert server/package.json + lock.
 - 2026-12-15: the Human validated the card (done).
+- 2026-12-16: CI unit test "HeaderComponent ... avatar ... click signs out" failed 4/4 in the full suite (elementFromPoint null: page left scrolled by an earlier spec); Human approved the spec file; the test scrolls the avatar into view first. Full front-end suite 5341/5341.

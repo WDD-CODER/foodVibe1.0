@@ -629,6 +629,8 @@ describe('HeaderComponent above the route-loading overlay (plan 645)', () => {
       fixture.detectChanges()
       avatar = host.querySelector<HTMLButtonElement>('.profile-menu__logout')!
     }
+    // An earlier spec can leave the test page scrolled: bring the button into view before reading its point.
+    avatar.scrollIntoView({ block: 'center', inline: 'center' })
     const box = avatar.getBoundingClientRect()
     expect(box.width).toBeGreaterThan(0)
     const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)
