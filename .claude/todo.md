@@ -324,10 +324,6 @@ Every batch's plans depend only on plans in earlier batches, so the batches are 
 - [ ] F2: Space the menu import match chips the way the Human set them — scoped rule on the matches group — src/app/pages/recipe-book/components/menu-import/**
 - [ ] F3: Prove the platform list frame with a screen test — 907-1 — e2e/ui/907-1.spec.ts
 
-### Plan 910 — Live updates reach a second signed-in user of the same business (`plans/910-live-updates-reach-a-second-user.plan.md`)
-- [ ] I1: Find where an owner's change is lost on its way to a staff user's open list — reproduce, log, write the cause — src/app/core/services/live.service.ts, server/routes/live.js
-- [ ] I2: Fix it at the cause and cover it with a spec — client or server — src/app/core/services/live.service.ts, server/services/live-bus.js, server/test/live.test.js
-
 ### Plan 883 — The restaurant dish popup: food cost %, several recipes and products, units of a recipe, and its cost bugs (`plans/883-dish-popup-cost-sources.plan.md`)
 - [ ] 883-1: Find why saving an existing product is refused — reproduce on a product, name the exact schema issue, write it in Execution Notes — one server test that saves a dish with each seeded product's base unit and purchase units through `menuDishSchema`, plus the popup spec with a product shaped like the demo products; if the issue is a schema or popup bug, fix it here (the fix must not weaken `strictObject`) — server/test/dish-analysis-schema.test.js, src/app/pages/restaurant-menu/components/menu-dish-dialog/menu-dish-dialog.component.spec.ts, shared/schemas/entities/menu-dish.schema.ts
 - [ ] 883-2: Let a dish hold a list of recipes and products in the stored shape — add `components` as a cost source, keep reading old dishes — `DISH_COST_SOURCES` + `components`, `FIELDS_OF`/`SOURCE_FIELDS` extended, new `dishComponentsOf`, exported `DishComponent` type, strict rules from Functional Requirement 4 — shared/schemas/entities/menu-dish.schema.ts, src/app/core/models/menu-dish.model.ts, server/test/dish-analysis-schema.test.js, server/test/dish-analysis-store.test.js
