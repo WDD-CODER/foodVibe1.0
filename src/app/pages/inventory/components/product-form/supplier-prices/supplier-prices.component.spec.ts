@@ -1,5 +1,10 @@
+import { signal } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { provideRouter } from '@angular/router'
+import { Inbox, LucideAngularModule } from 'lucide-angular'
+import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
+import { KitchenStateService } from '@services/kitchen-state.service'
+import { PriceHistoryService } from '../../price-history/price-history.service'
 import { PermissionService } from '@services/permission.service'
 import { TranslationService } from '@services/translation.service'
 import { SupplierPricesComponent } from './supplier-prices.component'
@@ -17,12 +22,23 @@ describe('SupplierPricesComponent', () => {
     fixture.detectChanges()
   }
 
+  let getRows: jasmine.Spy
+
   beforeEach(() => {
     canMoney = true
+    getRows = jasmine.createSpy('getRows').and.resolveTo([])
     TestBed.configureTestingModule({
-      imports: [SupplierPricesComponent],
+      imports: [SupplierPricesComponent, LucideAngularModule.pick({ ...TEST_LUCIDE_ICONS, Inbox })],
       providers: [
         provideRouter([]),
+        { provide: PriceHistoryService, useValue: { getRows } },
+        {
+          provide: KitchenStateService,
+          useValue: {
+            productsById_: signal(new Map([['p9', { _id: 'p9', nameHebrew: 'עגבנייה' }]])),
+            suppliersById_: signal(new Map())
+          }
+        },
         { provide: PermissionService, useValue: { isStaff_: () => false, can: () => canMoney } },
         { provide: TranslationService, useValue: { translate: (k: string) => k } }
       ]
@@ -40,14 +56,47 @@ describe('SupplierPricesComponent', () => {
     expect(inputs[1].placeholder).toBe('waiting_for_price')
   })
 
-  describe('price-history link (plan 856)', () => {
-    const link = (): HTMLAnchorElement | null =>
+  describe('price-history button (plan 856, popup since plan 904)', () => {
+    const link = (): HTMLButtonElement | null =>
       fixture.nativeElement.querySelector('[data-testid="price-history-link"]')
+    const dialog = (): HTMLElement | null => document.querySelector('[data-testid="price-history-dialog"]')
 
-    it('shows for money rights and a product id, pointing at the screen', () => {
+    it('shows for money rights and a product id, as a button that opens the popup', async () => {
       fixture.componentRef.setInput('productId', 'p9')
       setup(['a'], { a: 4 })
-      expect(link()?.getAttribute('href')).toBe('/inventory/price-history/p9')
+      expect(link()?.tagName).toBe('BUTTON')
+      expect(link()?.getAttribute('href')).toBeNull()
+      expect(dialog()).toBeNull()
+      link()!.click()
+      fixture.detectChanges()
+      await fixture.whenStable()
+      expect(dialog()).not.toBeNull()
+      expect(getRows).toHaveBeenCalledWith('p9')
+      expect(dialog()!.closest('[role="dialog"]')).not.toBeNull()
+      expect(dialog()!.querySelector('app-page-header')).toBeNull()
+    })
+
+    it('the close button closes the popup', async () => {
+      fixture.componentRef.setInput('productId', 'p9')
+      setup(['a'], { a: 4 })
+      link()!.click()
+      fixture.detectChanges()
+      ;(document.querySelector('[data-testid="price-history-close"]') as HTMLButtonElement).click()
+      fixture.detectChanges()
+      await fixture.whenStable()
+      expect(dialog()).toBeNull()
+    })
+
+    it('opening and closing the popup leaves the price rows untouched', () => {
+      fixture.componentRef.setInput('productId', 'p9')
+      setup(['a'], { a: 4 })
+      const before = emitted.length
+      link()!.click()
+      fixture.detectChanges()
+      ;(document.querySelector('[data-testid="price-history-close"]') as HTMLButtonElement).click()
+      fixture.detectChanges()
+      expect(emitted.length).toBe(before)
+      expect((fixture.nativeElement.querySelector('input') as HTMLInputElement).value).toBe('4')
     })
 
     it('is hidden without a product id', () => {
