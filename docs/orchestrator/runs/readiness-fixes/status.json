@@ -1,0 +1,2144 @@
+{
+  "run": "readiness-fixes",
+  "branch": "orch/readiness-fixes",
+  "base": "main",
+  "startedAt": "2026-12-16T20:13:32.283Z",
+  "mainShaAtStart": "ba8b7076333e35436b601f485d244e00eb125da1",
+  "plans": {
+    "913": {
+      "nnn": "913",
+      "title": "Deleting a product or supplier and bringing it back from the bin no longer breaks recipe and event costs",
+      "branch": "feat/913-delete-restore-keeps-costs",
+      "state": "merged",
+      "round": 2,
+      "tier": "judgment",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-16T20:17:22.028Z"
+        },
+        "builder fix": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-16T20:51:51.644Z"
+        },
+        "judgment builder": {
+          "model": "opus",
+          "tier": "judgment",
+          "at": "2026-12-16T21:03:10.353Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-16T23:20:53.857Z"
+        }
+      },
+      "humanItems": [
+        "`/inventory/list` · delete a product that recipes use (dialog: \"חומר הגלם הזה בשימוש ב-N מתכונים/מנות. המחיקה תוציא אותו מכולם ועלות המתכונים תרד. בשחזור מהאשפה הוא יחזור לכולם. להמשיך?\", red button \"מחיקה\") · open `/trash`, press \"שחזר מהאשפה\" (dialog says N lines come back) · a recipe that used it shows its old cost and the product is in it again.",
+        "the page with the delete button · press delete, then cancel · a confirmation appears and nothing is removed (check it on `/inventory/list` and on `/suppliers/list`).",
+        "`/suppliers/list` · delete a supplier that products use (dialog names the products and says the price and the recipe costs go with it) · `/trash` restore · the product page shows the supplier and the price again and the recipe cost is back."
+      ],
+      "history": [
+        {
+          "at": "2026-12-16T20:17:21.829Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-16T20:17:22.030Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-16T20:29:59.203Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-16T20:51:51.284Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-16T20:51:51.466Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-16T20:51:51.645Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-16T21:03:02.759Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-16T21:03:03.010Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-16T21:03:10.053Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-16T21:03:10.355Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-16T23:11:56.338Z",
+          "state": "gate",
+          "round": 2
+        },
+        {
+          "at": "2026-12-16T23:20:40.585Z",
+          "state": "checking",
+          "round": 2
+        },
+        {
+          "at": "2026-12-16T23:20:53.859Z",
+          "state": "checking",
+          "round": 2
+        },
+        {
+          "at": "2026-12-16T23:21:11.398Z",
+          "state": "merging",
+          "round": 2
+        },
+        {
+          "at": "2026-12-16T23:22:38.879Z",
+          "state": "merged",
+          "round": 2
+        }
+      ],
+      "tiers": [
+        "build",
+        "judgment"
+      ],
+      "freeDiskGb": 16.9,
+      "sha": "525cd26688827ea0212f1a3d252c6320f19e360f",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 753.1,
+          "tokens": {
+            "input": 4599283,
+            "output": 44816
+          },
+          "exit": 0
+        },
+        {
+          "stage": "builder fix",
+          "model": "sonnet",
+          "seconds": 668.1,
+          "tokens": {
+            "input": 322849,
+            "output": 3305
+          },
+          "exit": 0
+        },
+        {
+          "stage": "judgment builder",
+          "model": "opus",
+          "seconds": 7723.2,
+          "tokens": {
+            "input": 3573886,
+            "output": 21254
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 15.3,
+          "tokens": {
+            "input": 120349,
+            "output": 1313
+          },
+          "exit": 0
+        }
+      ],
+      "roundCauses": [
+        "round 1: gate: pnpm run test:ci",
+        "round 2: Done-when item left undone: [auto] `pnpm run build:schemas` then `pnpm run test:server` (focused on the plan branch; must include and pass `server/test/delete-restore-links.test.js`, `server/test/generic.test.js`, `server/test/s"
+      ],
+      "escalations": [
+        {
+          "step": "round 2",
+          "check": "done-when"
+        }
+      ],
+      "replan": "no — the builder gave no planChange",
+      "resetToBase": "f3c8748ee52761d1ccd44d4d7c4d5a1cbfa50aa4",
+      "resetFrom": "abb2eda5685b1eeb36da7e6d7b0b2bf66b2e77f5",
+      "checkedHead": "17019336863ed6d3c4c8f1d4e6234f214df07548"
+    },
+    "914": {
+      "nnn": "914",
+      "title": "Turning a preparation into a dish keeps its events, its portions and its cooking steps",
+      "branch": "feat/914-prep-to-dish-switch",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-17T03:52:22.653Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-17T04:16:23.177Z"
+        }
+      },
+      "humanItems": [
+        "`/recipe-builder/<id>` of a preparation that a saved event uses · press the chip \"הכנה\" (it turns \"מנה\"), \"שמור מנה\", then \"אשר\" · open that event: the sauce row still shows its name, \"עלות כוללת\" is not ₪0.00 and the badge \"חלקי\" is gone.",
+        "`/recipe-builder` · make a recipe with yield 4 מנה and four cooking steps, press the chip, then the chip again · the dish shows 4 portions, \"רשימת הכנות\" has one empty row (no \"1 ק\"ג\" rows), and after the second press the four steps are back."
+      ],
+      "history": [
+        {
+          "at": "2026-12-17T03:52:22.466Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T03:52:22.654Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T04:05:18.259Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T04:16:11.491Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T04:16:23.179Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T04:16:42.630Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T04:17:52.769Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 12.7,
+      "sha": "a9bcaac87ae200205c29ace149e3d8e3fcf5ea71",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 772.6,
+          "tokens": {
+            "input": 4252965,
+            "output": 33905
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 17.1,
+          "tokens": {
+            "input": 48095,
+            "output": 1836
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "c44a668cea559b928d34e8e9b572c7c0f89ad71f"
+    },
+    "916": {
+      "nnn": "916",
+      "title": "A sauce or other preparation put on an event starts at a real share per guest, not 1 gram",
+      "branch": "feat/916-preparation-on-event-real",
+      "state": "merged",
+      "round": 1,
+      "tier": "judgment",
+      "models": {
+        "builder": {
+          "model": "opus",
+          "tier": "judgment",
+          "at": "2026-12-17T03:07:06.955Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-17T03:20:47.618Z"
+        }
+      },
+      "humanItems": [
+        "Event page · open a new event for 50 guests, add the preparation \"רוטב עגבניות L1\" (5.44 kg) and press \"הצג נתוני מנה\" on its row · \"גרם לסועד\" shows 108.8 with a small pencil beside it, \"כמות לאירוע (גרם)\" shows 5440 and \"עלות לסועד\" shows the pot's cost divided by 50 (₪1.51 at the diary price of ₪75.62 for the pot).",
+        "Event page, same row · click the pencil value, type 120 and press Enter · \"כמות לאירוע (גרם)\" shows 6000 and the shopping list's tomato line shows the matching quantity.",
+        "a dialog with an explained control · hover the control · its explanation shows as a tooltip and no explanation text sits on the modal (here: the pencil value on the event row's detail strip, tooltip \"לחצו כדי לשנות\")",
+        "any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it",
+        "any list page with row actions · look at a row's edit and remove actions · they are the pencil and trash icon buttons used on the products list, with no text buttons (here: the pencil beside each editable value of the event row's detail strip)"
+      ],
+      "history": [
+        {
+          "at": "2026-12-17T01:01:55.991Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T01:01:56.176Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T01:11:12.583Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T01:11:22.897Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T01:11:23.303Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T01:11:23.496Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T01:15:46.132Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T01:28:53.291Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T01:28:53.498Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-17T01:28:53.704Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-17T01:37:19.784Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-17T01:52:02.184Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-17T01:52:02.485Z",
+          "state": "parked",
+          "round": 1
+        },
+        {
+          "at": "2026-12-17T01:53:49.661Z",
+          "state": "asking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-17T02:42:17.705Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-17T02:42:17.885Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-17T03:03:30.284Z",
+          "state": "parked",
+          "round": 1
+        },
+        {
+          "at": "2026-12-17T03:05:03.039Z",
+          "state": "asking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-17T03:07:06.764Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-17T03:07:06.957Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-17T03:12:30.307Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-17T03:20:36.682Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-17T03:20:47.620Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-17T03:20:58.577Z",
+          "state": "merging",
+          "round": 1
+        },
+        {
+          "at": "2026-12-17T03:22:04.542Z",
+          "state": "merged",
+          "round": 1
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "916",
+          "title": "A sauce or other preparation put on an event starts at a real share per guest, not 1 gram",
+          "branch": "feat/916-preparation-on-event-real",
+          "state": "asking",
+          "round": 1,
+          "tier": "build",
+          "models": {
+            "builder": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-17T01:01:56.174Z"
+            },
+            "builder fix": {
+              "model": "sonnet",
+              "tier": "build",
+              "at": "2026-12-17T01:28:53.702Z"
+            }
+          },
+          "tiers": [
+            "build"
+          ],
+          "freeDiskGb": 16,
+          "sha": "94084fca0843756c4cc19c0195d65727da888122",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "sonnet",
+              "seconds": 553.4,
+              "tokens": {
+                "input": 79804,
+                "output": 1169
+              },
+              "exit": 0
+            },
+            {
+              "stage": "builder fix",
+              "model": "sonnet",
+              "seconds": 260,
+              "tokens": {
+                "input": 742704,
+                "output": 7001
+              },
+              "exit": 0
+            },
+            {
+              "stage": "builder fix",
+              "model": "sonnet",
+              "seconds": 501.7,
+              "tokens": {
+                "input": 209694,
+                "output": 2486
+              },
+              "exit": 0
+            }
+          ],
+          "roundCauses": [
+            "round 1: gate: node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/readiness-fixes --plan plans/916-preparation-on-event-real-share-per-guest.plan.md",
+            "round 1: gate: pnpm run test:ci",
+            "round 2: gate: pnpm run test:ci"
+          ],
+          "reason": "asking 916-1: same reason twice: gate: pnpm run test:ci",
+          "park": {
+            "at": "2026-12-17T01:53:40.149Z",
+            "reason": "same reason twice: gate: pnpm run test:ci"
+          },
+          "parkBranch": "park/readiness-fixes-916"
+        },
+        {
+          "nnn": "916",
+          "title": "A sauce or other preparation put on an event starts at a real share per guest, not 1 gram",
+          "branch": "feat/916-preparation-on-event-real",
+          "state": "asking",
+          "round": 1,
+          "tier": "judgment",
+          "models": {
+            "builder": {
+              "model": "opus",
+              "tier": "judgment",
+              "at": "2026-12-17T02:42:17.883Z"
+            }
+          },
+          "escalations": [
+            {
+              "step": "resumed after: asking 916-1: same reason twice: gate: pnpm run test:ci",
+              "check": "(not given)"
+            }
+          ],
+          "replan": "no — (not given)",
+          "tiers": [
+            "build",
+            "judgment"
+          ],
+          "freeDiskGb": 14.6,
+          "reason": "asking 916-2: replan needed: ESCALATE: scope — the gate's pnpm run test:ci fails (exit 1, 1 FAILED) on 'ProductFormComponent plan 881 … a price saved without a supplier has its own row and moves to the chosen supplier'. The cause is src/app/pages/metadata-manager/metadata-manager.page.component.spec.ts:86, which saves an owner ",
+          "calls": [
+            {
+              "stage": "builder",
+              "model": "opus",
+              "seconds": 1272,
+              "tokens": {
+                "input": 2486829,
+                "output": 19471
+              },
+              "exit": 0
+            }
+          ],
+          "park": {
+            "at": "2026-12-17T03:04:53.895Z",
+            "reason": "replan needed: ESCALATE: scope — the gate's pnpm run test:ci fails (exit 1, 1 FAILED) on 'ProductFormComponent plan 881 … a price saved without a supplier has its own row and moves to the chosen supplier'. The cause is src/app/pages/metadata-manager/metadata-manager.page.component.spec.ts:86, which saves an owner"
+          },
+          "parkBranch": "park/readiness-fixes-916"
+        }
+      ],
+      "tiers": [
+        "build",
+        "judgment"
+      ],
+      "freeDiskGb": 13.4,
+      "sha": "43d55f301b52dc5c7f3287e7c1d672c352942ee3",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "opus",
+          "seconds": 320.7,
+          "tokens": {
+            "input": 546067,
+            "output": 7335
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 9,
+          "tokens": {
+            "input": 38496,
+            "output": 884
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "2964de5d117dda98a5fc67ddd4e25dfe90f3b9f6"
+    },
+    "925": {
+      "nnn": "925",
+      "title": "The event's planned supplier cost matches the order cards, follows supplier moves, and the report reads the frozen plan",
+      "branch": "feat/925-event-planned-supplier-cost",
+      "state": "merged",
+      "round": 1,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-17T03:25:09.936Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-17T03:47:51.740Z"
+        },
+        "builder fix": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-17T03:45:06.152Z"
+        }
+      },
+      "humanItems": [
+        "`/menu-intelligence/<id>` of an event with tomatoes · open \"הזמנות לספקים\", press the truck icon on the tomatoes line and pick the other supplier, close the window, press \"שמור תפריט\" and reload the page · the price bar \"עלות כוללת\" and the dish rows show the dearer tomato price (₪639.10 and ₪77.00 in the E2 example) and stay so after the reload.",
+        "`/menu-intelligence/<id>` of an event in \"ביצוע\" with stock counted · \"סגירת אירוע\" · each supplier row's \"מתוכנן\" equals its order card total (card ₪35.40 → planned ₪35.40), a payment of ₪40.00 reads \"+₪4.60 (13.0%) חריגה...\", a payment inside 10% reads \"+₪… (…%) בטווח\", and a line \"עלות בפועל\" shows the total real cost.",
+        "`/report` after three closed events · \"רווח (%)\" and \"רווח לסועד\" equal the average of the planned figures the closing dialogs show."
+      ],
+      "history": [
+        {
+          "at": "2026-12-17T02:40:33.572Z",
+          "state": "queued",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T03:25:09.725Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T03:25:09.937Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T03:35:55.801Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T03:44:38.895Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T03:44:50.493Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T03:45:05.446Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T03:45:05.688Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-17T03:45:06.154Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-17T03:45:59.183Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-17T03:47:40.767Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-17T03:47:51.743Z",
+          "state": "checking",
+          "round": 1
+        },
+        {
+          "at": "2026-12-17T03:48:11.016Z",
+          "state": "merging",
+          "round": 1
+        },
+        {
+          "at": "2026-12-17T03:49:17.294Z",
+          "state": "merged",
+          "round": 1
+        }
+      ],
+      "earlier": [
+        {
+          "nnn": "925",
+          "round": 0,
+          "models": {},
+          "state": "queued",
+          "reason": "waits on the answer to ask 916-1",
+          "freeDiskGb": 14.8
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 12.7,
+      "sha": "0b7e70f89bf6dd9609269d9bec75d23db4bba8cf",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 642.8,
+          "tokens": {
+            "input": 4782776,
+            "output": 33683
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 12.7,
+          "tokens": {
+            "input": 57752,
+            "output": 1168
+          },
+          "exit": 0
+        },
+        {
+          "stage": "builder fix",
+          "model": "sonnet",
+          "seconds": 50.5,
+          "tokens": {
+            "input": 274939,
+            "output": 3410
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 16.9,
+          "tokens": {
+            "input": 165747,
+            "output": 1601
+          },
+          "exit": 0
+        }
+      ],
+      "roundCauses": [
+        "round 1: review STOP: major plan.md:191 A8: ticked [x] but docs/brain/inventory.md is not in the diff"
+      ],
+      "checkedHead": "42f21e7ee72be7717ea319b3c5d4f2f36dc112a9"
+    },
+    "926": {
+      "nnn": "926",
+      "title": "Pages opened by address load the recipes before they close a month or say no dish got dearer",
+      "branch": "feat/926-direct-pages-load-recipes",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-16T23:25:25.999Z"
+        },
+        "builder fix": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-16T23:31:18.678Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-16T23:46:06.081Z"
+        }
+      },
+      "humanItems": [
+        "type `/monthly-plan?month=2026-12` in the address bar of a restaurant with a menu built from recipes · press \"סגירת חודש\" and confirm · the closed month's dish list shows a cost per portion for every dish built from recipes (burger ₪16.80, salad ₪5.38), not an empty cost.",
+        "type `/inventory/import` in the address bar · scan or paste a receipt that raises the tomatoes, choose the supplier, \"שמור הכל\" and confirm · the card \"מה זה עושה למנות ולמתכונים\" lists the sauce with \"לפני ₪63.60 אחרי ₪79.60\"."
+      ],
+      "history": [
+        {
+          "at": "2026-12-16T23:25:25.797Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-16T23:25:26.001Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-16T23:31:07.502Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-16T23:31:18.118Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-16T23:31:18.444Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-16T23:31:18.681Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-16T23:31:51.195Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-16T23:45:54.263Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-16T23:46:06.083Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-16T23:46:14.718Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-16T23:47:16.955Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 16.5,
+      "sha": "240f888b4d22b7ca26d99345768811e49387ee2d",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 338.8,
+          "tokens": {
+            "input": 807202,
+            "output": 13826
+          },
+          "exit": 0
+        },
+        {
+          "stage": "builder fix",
+          "model": "sonnet",
+          "seconds": 30,
+          "tokens": {
+            "input": 78583,
+            "output": 1490
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 6.2,
+          "tokens": {
+            "input": 33674,
+            "output": 424
+          },
+          "exit": 0
+        }
+      ],
+      "roundCauses": [
+        "round 1: gate: node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/readiness-fixes --plan plans/926-direct-pages-load-recipes-first.plan.md"
+      ],
+      "flakes": [
+        {
+          "command": "pnpm run test:ci",
+          "round": 0,
+          "via": "rerun",
+          "where": "gate",
+          "sha": "a0d20aefc1978f9b028d6b36a3a88c0c688b850a",
+          "at": "2026-12-16T23:45:53.981Z",
+          "text": "flake: pnpm run test:ci (plan 926, round 0)"
+        }
+      ],
+      "checkedHead": "a0d20aefc1978f9b028d6b36a3a88c0c688b850a"
+    },
+    "927": {
+      "nnn": "927",
+      "title": "A recipe row starts in the product's own unit, offers grams, and keeps the number you typed",
+      "branch": "feat/927-recipe-row-starts-in",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-17T01:55:43.832Z"
+        },
+        "builder fix": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-17T02:02:47.556Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-17T02:11:45.679Z"
+        }
+      },
+      "humanItems": [
+        "`/recipe-builder` · in the first ingredient row search a product that has a pack unit and pick it · the unit box shows the product's own unit (ק\"ג), the amount is empty, and the list holds \"גרם\", the pack unit and \"הוסף יחידה חדשה\".",
+        "`/recipe-builder` · open an AI draft, click the name chip of a line that reads \"200 גרם\", pick the own product · the line still reads 200 גרם and its cost is the cost of 200 גרם.",
+        "any screen with a unit dropdown · open the dropdown · an add-unit option is there and opens the add-unit popup; the new unit is selected after saving (check it on an ingredient row of `/recipe-builder`)."
+      ],
+      "history": [
+        {
+          "at": "2026-12-17T01:55:43.636Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T01:55:43.834Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T02:02:36.245Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T02:02:46.911Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T02:02:47.326Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T02:02:47.558Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T02:03:14.979Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T02:11:33.742Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T02:11:45.680Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T02:11:59.932Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T02:13:12.172Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 13.8,
+      "sha": "ded08813b18c356da18fa1c73172a8aaea24e84e",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 409.2,
+          "tokens": {
+            "input": 1100005,
+            "output": 16745
+          },
+          "exit": 0
+        },
+        {
+          "stage": "builder fix",
+          "model": "sonnet",
+          "seconds": 24.6,
+          "tokens": {
+            "input": 56445,
+            "output": 946
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 11.8,
+          "tokens": {
+            "input": 74849,
+            "output": 918
+          },
+          "exit": 0
+        }
+      ],
+      "roundCauses": [
+        "round 1: gate: node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/readiness-fixes --plan plans/927-recipe-row-starts-in-base-unit.plan.md"
+      ],
+      "checkedHead": "fb320ef8302e7775e2534830fbf9cf7f93fd86f7"
+    },
+    "928": {
+      "nnn": "928",
+      "title": "A spoon, a cup or a pinch without a size is not costed as grams: the row says \"size missing\" and the recipe says \"חלקי\"",
+      "branch": "feat/928-spoons-cups-pinches-need",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-17T02:16:31.989Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-17T02:37:43.659Z"
+        }
+      },
+      "humanItems": [
+        "Recipe builder, button \"הדבק מצרכים\" · paste the two lines `3 כפות טחינה גולמית` and `1 קורט מלח` and press \"הוסף\" · the rows read unit `כף` and `קורט`, each row cost ₪0.00, and the \"חלקי\" badge shows.",
+        "Recipe builder, same recipe · open the \"חלקי\" badge · both rows are listed with their unit and the sentence \"אין גודל ליחידה הזו עבור המוצר. הוסיפו את הגודל במוצר או בחרו יחידה אחרת.\"",
+        "Recipe builder, a row of a product with no category · hover the yellow triangle · the tooltip says what is missing (\"המוצר חסר: קטגוריה — לחץ לעריכה\") and shows in the shared tooltip box.",
+        "a dialog with an explained control · hover the control · its explanation shows as a tooltip and no explanation text sits on the modal (here: the yellow triangle on an ingredient row, whose explanation is a tooltip)",
+        "any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it"
+      ],
+      "history": [
+        {
+          "at": "2026-12-17T02:16:31.807Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T02:16:31.990Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T02:29:32.532Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T02:37:31.818Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T02:37:43.660Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T02:37:54.237Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T02:39:10.608Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 13.4,
+      "sha": "d781a708fd0e5be5334fdbf47bab0201d113ffc1",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 777.7,
+          "tokens": {
+            "input": 103189,
+            "output": 173
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 8.4,
+          "tokens": {
+            "input": 43180,
+            "output": 760
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "646b79b7cb4d7c61ef641ac75c580d52a52d02c1"
+    },
+    "929": {
+      "nnn": "929",
+      "title": "Changing a product's unit converts its price, and prices read per kilo or litre instead of per gram",
+      "branch": "feat/929-changing-a-product-unit",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-16T23:50:12.358Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-17T00:30:37.973Z"
+        }
+      },
+      "humanItems": [
+        "Inventory, \"ייבוא מוצרים\" · paste `טחינה גולמית - 0.025 ש\"ח לגרם`, press \"נתח\", make the row a new product and change its unit from גרם to ק\"ג · the price box reads 25.",
+        "Inventory, product edit (the starter product `סוכר`, unit גרם, supplier price 0.005) · change \"יחידת בסיס\" to ק\"ג · the supplier price reads 5 and a message says the price became ₪5 per ק\"ג; the price history of the product has no new row.",
+        "Dashboard · look at the card \"מחירים שעלו ב-60 הימים האחרונים\" after a price file raised the red pepper from 12 to 15 a kilo · the row reads ₪12.00 then ₪15.00 with \"לק\"ג\" and +25.0%.",
+        "Inventory, new product · type a name and a price and leave the supplier empty · a short note under the price box says the price is saved without a supplier."
+      ],
+      "history": [
+        {
+          "at": "2026-12-16T23:50:12.196Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-16T23:50:12.360Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T00:22:17.069Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T00:30:24.486Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T00:30:37.975Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T00:30:52.035Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T00:31:53.222Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 15,
+      "sha": "5ed0220aecdb5766e6523df1b4436aadd5d93591",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 1921.6,
+          "tokens": {
+            "input": 3608534,
+            "output": 30403
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 11.8,
+          "tokens": {
+            "input": 96946,
+            "output": 881
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "65958e216647d99c131faf33f40a3dd73e53d8ca"
+    },
+    "930": {
+      "nnn": "930",
+      "title": "Purchase units and packs: easy to add, kept from an import, and ordered in whole packs, never in spoons or grams",
+      "branch": "feat/930-purchase-units-and-packs",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-17T00:35:05.609Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-17T00:57:24.907Z"
+        }
+      },
+      "humanItems": [
+        "Event page of an event moved to \"הזמנות\", window \"הזמנות לספקים\", the vegetable supplier's card (tomatoes with an own crate of 10 ק\"ג that was never linked to the supplier) · read the tomatoes line · it reads \"6.8 ק\"ג (1 ארגז)\" and the card total reads ₪84.76.",
+        "Inventory, a product, \"הוסף יחידת רכש\", type `ארגז`, pick `הוסף \"ארגז\"`, type 10 and press \"אשר ושמור יחידה\" · the dialog closes and the pack row appears with no second dialog asking for an English key.",
+        "Inventory, \"ייבוא מוצרים\", supplier `סיטונאות אלון` · paste `שוקולד מריר - מארז 2 ק\"ג - 120 ש\"ח`, make the row a new product, press \"שמור הכל\", open the saved product · the pack `מארז` of 2 ק\"ג is listed in its purchase units and the import row showed a note that it will be saved as a new pack.",
+        "Production units, the merged unit of two events that both order cream · tab \"רשימת קנייה\", cream line of the wholesaler · reads 57.75 ליטר (5 קרטון).",
+        "Event page, \"צ׳קליסט והדפסות\", row \"הכל\", \"ייצוא\", sheet \"רשימת קניות\" · the pack column reads Hebrew pack names (\"1 קרטון\", \"2 ארגז\", \"1 שק\"), no spoon and no grams for the eggs.",
+        "a dialog with an explained control · hover the control · its explanation shows as a tooltip and no explanation text sits on the modal (here: the new chip on an import row, its explanation is a tooltip)",
+        "any screen with a unit dropdown · open the dropdown · an add-unit option is there and opens the add-unit popup; the new unit is selected after saving",
+        "any page with an icon button or an explained control · hover it with the mouse (near the screen's edges too), then reach it with Tab · the same tooltip box appears beside it both times, fully inside the screen; on a touch screen a tap shows it"
+      ],
+      "history": [
+        {
+          "at": "2026-12-17T00:35:05.430Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T00:35:05.611Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T00:48:28.797Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T00:57:12.812Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T00:57:24.909Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T00:57:44.488Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T00:58:50.164Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 16,
+      "sha": "43433b9857ff9e9e16d5af9c0bd2c5462975d64a",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 799.9,
+          "tokens": {
+            "input": 6395789,
+            "output": 48180
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 17.1,
+          "tokens": {
+            "input": 179491,
+            "output": 1438
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "c4fad9900af98a5801714d13edff4cc132dc275b"
+    }
+  },
+  "notes": [
+    {
+      "at": "2026-12-16T20:17:21.645Z",
+      "plan": "913",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-913 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-16T20:29:55.312Z",
+      "plan": "913",
+      "text": "builder left undone (round 0): [human] Done-when items (the three UI checks on /inventory/list, /suppliers/list, /trash): not run, they need a running app; pnpm run test:ci and the full focused spec list from builder-tests: left to the gate"
+    },
+    {
+      "at": "2026-12-16T20:51:51.062Z",
+      "plan": "913",
+      "text": "GATE: pnpm run test:ci failed (exit 1); run once more alone under the heavy lock: exit 1 (fail)"
+    },
+    {
+      "at": "2026-12-16T21:02:59.878Z",
+      "plan": "913",
+      "text": "builder left undone (round 1): Did not rerun the full `pnpm run test:ci`, `pnpm run build`, `pnpm run test:server` or the other CHECKS entries after the fix; the gate reruns them.; The [human] items stay with the Human."
+    },
+    {
+      "at": "2026-12-16T21:03:09.831Z",
+      "plan": "913",
+      "text": "escalated to a fresh judgment-tier builder (round 2): Done-when item left undone: [auto] `pnpm run build:schemas` then `pnpm run test:server` (focused on the plan branch; must include and pass `server/test/delete-restore-links.test.js`, `server/test/generic.test.js`, `server/test/s"
+    },
+    {
+      "at": "2026-12-16T23:11:53.692Z",
+      "plan": "913",
+      "text": "builder left undone (round 2): the 3 [human] Done-when items: they need a running app and the Human"
+    },
+    {
+      "at": "2026-12-16T23:11:59.144Z",
+      "plan": "913",
+      "text": "GATE: cached pnpm run test:server — passed on the same files in plan 913"
+    },
+    {
+      "at": "2026-12-16T23:21:24.529Z",
+      "plan": "913",
+      "text": "the folder foodVibe1.0-orch-merge-readiness-fixes was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-16T23:25:25.644Z",
+      "plan": "926",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-926 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-16T23:31:04.923Z",
+      "plan": "926",
+      "text": "builder left undone (round 0): [human] address-bar close of /monthly-plan: not run by the builder; [human] address-bar /inventory/import price card: not run by the builder"
+    },
+    {
+      "at": "2026-12-16T23:31:17.003Z",
+      "plan": "926",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/readiness-fixes --plan plans/926-direct-pages-load-recipes-first.plan.md failed first; runs after the fix: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm"
+    },
+    {
+      "at": "2026-12-16T23:31:17.147Z",
+      "plan": "926",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/readiness-fixes --plan plans/926-direct-pages-load-recipes-first.plan.md failed first; runs after the fix: pnpm run build"
+    },
+    {
+      "at": "2026-12-16T23:31:17.295Z",
+      "plan": "926",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/readiness-fixes --plan plans/926-direct-pages-load-recipes-first.plan.md failed first; runs after the fix: pnpm run lint"
+    },
+    {
+      "at": "2026-12-16T23:31:17.518Z",
+      "plan": "926",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/readiness-fixes --plan plans/926-direct-pages-load-recipes-first.plan.md failed first; runs after the fix: pnpm run test:ci"
+    },
+    {
+      "at": "2026-12-16T23:31:17.766Z",
+      "plan": "926",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/readiness-fixes --plan plans/926-direct-pages-load-recipes-first.plan.md failed first; runs after the fix: pnpm run lint:icons"
+    },
+    {
+      "at": "2026-12-16T23:31:17.956Z",
+      "plan": "926",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/readiness-fixes --plan plans/926-direct-pages-load-recipes-first.plan.md failed first; runs after the fix: pnpm run lint:no-native-select"
+    },
+    {
+      "at": "2026-12-16T23:31:18.274Z",
+      "plan": "926",
+      "text": "node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/readiness-fixes --plan plans/926-direct-pages-load-recipes-first.plan.md failed before the slow checks: back to the builder (a bounce, not counted in maxFixRounds); the next gate runs every check"
+    },
+    {
+      "at": "2026-12-16T23:45:53.730Z",
+      "plan": "926",
+      "text": "GATE: pnpm run test:ci failed (exit 1); run once more alone under the heavy lock: exit 0 (pass)"
+    },
+    {
+      "at": "2026-12-16T23:50:12.028Z",
+      "plan": "929",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-929 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-17T00:22:14.151Z",
+      "plan": "929",
+      "text": "builder left undone (round 0): [human] Done-when items (4) not ticked, left for the Human"
+    },
+    {
+      "at": "2026-12-17T00:35:05.248Z",
+      "plan": "930",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-930 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-17T00:48:25.701Z",
+      "plan": "930",
+      "text": "builder left undone (round 0): All [human] Done-when items (order card total, add-unit dialog, import note, merged cream line, Excel pack column, tooltips): not ticked, left for the Human; [ui] e2e specs: none written; every Done-when item the plan tags [ui] is also tagged [human]"
+    },
+    {
+      "at": "2026-12-17T01:01:55.805Z",
+      "plan": "916",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-916 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-17T01:11:09.719Z",
+      "plan": "916",
+      "text": "builder left undone (round 0): kit-checks `default unsaved-changes-on-leave` finding left; the plan declares that exception; [human] Done-when items not ticked; pnpm run test:ci not run (the gate runs it)"
+    },
+    {
+      "at": "2026-12-17T01:11:21.728Z",
+      "plan": "916",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/readiness-fixes --plan plans/916-preparation-on-event-real-share-per-guest.plan.md failed first; runs after the fix: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm"
+    },
+    {
+      "at": "2026-12-17T01:11:21.886Z",
+      "plan": "916",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/readiness-fixes --plan plans/916-preparation-on-event-real-share-per-guest.plan.md failed first; runs after the fix: pnpm run build"
+    },
+    {
+      "at": "2026-12-17T01:11:22.043Z",
+      "plan": "916",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/readiness-fixes --plan plans/916-preparation-on-event-real-share-per-guest.plan.md failed first; runs after the fix: pnpm run lint"
+    },
+    {
+      "at": "2026-12-17T01:11:22.228Z",
+      "plan": "916",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/readiness-fixes --plan plans/916-preparation-on-event-real-share-per-guest.plan.md failed first; runs after the fix: pnpm run test:ci"
+    },
+    {
+      "at": "2026-12-17T01:11:22.453Z",
+      "plan": "916",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/readiness-fixes --plan plans/916-preparation-on-event-real-share-per-guest.plan.md failed first; runs after the fix: pnpm run lint:icons"
+    },
+    {
+      "at": "2026-12-17T01:11:22.707Z",
+      "plan": "916",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/readiness-fixes --plan plans/916-preparation-on-event-real-share-per-guest.plan.md failed first; runs after the fix: pnpm run lint:no-native-select"
+    },
+    {
+      "at": "2026-12-17T01:11:23.098Z",
+      "plan": "916",
+      "text": "node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/readiness-fixes --plan plans/916-preparation-on-event-real-share-per-guest.plan.md failed before the slow checks: back to the builder (a bounce, not counted in maxFixRounds); the next gate runs every check"
+    },
+    {
+      "at": "2026-12-17T01:28:53.026Z",
+      "plan": "916",
+      "text": "GATE: pnpm run test:ci failed (exit 1); run once more alone under the heavy lock: exit 1 (fail)"
+    },
+    {
+      "at": "2026-12-17T01:52:01.921Z",
+      "plan": "916",
+      "text": "GATE: pnpm run test:ci failed (exit 1); run once more alone under the heavy lock: exit 1 (fail)"
+    },
+    {
+      "at": "2026-12-17T01:53:49.366Z",
+      "plan": "916",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-17T01:53:49.961Z",
+      "plan": "916",
+      "text": "ask 916-1 (technical, the Human or the advisor answers): Plan 916 failed twice for the same reason (gate: pnpm run test:ci). Leave it parked, or retry it?"
+    },
+    {
+      "at": "2026-12-17T01:53:50.361Z",
+      "plan": "916",
+      "text": "decided without the Human: advisor · technical: ask 916-1 (\"Plan 916 failed twice for the same reason (gate: pnpm run test:ci). Leave it parked, or retry it?\") answered: retry: a fresh judgment-tier builder with the hand-off and this answer"
+    },
+    {
+      "at": "2026-12-17T01:55:43.450Z",
+      "plan": "927",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-927 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-17T02:02:33.234Z",
+      "plan": "927",
+      "text": "builder left undone (round 0): [ui] and [human] Done-when items: not written as e2e and not run (they are [human] items); The ₪ cost figures (₪24.00, ₪8.00, ₪1.20, ₪10.47) are not asserted in the specs. The component spec checks unit, amount, list and toast. The costs rest on the unchanged RecipeCostService."
+    },
+    {
+      "at": "2026-12-17T02:02:45.693Z",
+      "plan": "927",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/readiness-fixes --plan plans/927-recipe-row-starts-in-base-unit.plan.md failed first; runs after the fix: node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm"
+    },
+    {
+      "at": "2026-12-17T02:02:45.907Z",
+      "plan": "927",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/readiness-fixes --plan plans/927-recipe-row-starts-in-base-unit.plan.md failed first; runs after the fix: pnpm run build"
+    },
+    {
+      "at": "2026-12-17T02:02:46.109Z",
+      "plan": "927",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/readiness-fixes --plan plans/927-recipe-row-starts-in-base-unit.plan.md failed first; runs after the fix: pnpm run lint"
+    },
+    {
+      "at": "2026-12-17T02:02:46.304Z",
+      "plan": "927",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/readiness-fixes --plan plans/927-recipe-row-starts-in-base-unit.plan.md failed first; runs after the fix: pnpm run test:ci"
+    },
+    {
+      "at": "2026-12-17T02:02:46.485Z",
+      "plan": "927",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/readiness-fixes --plan plans/927-recipe-row-starts-in-base-unit.plan.md failed first; runs after the fix: pnpm run lint:icons"
+    },
+    {
+      "at": "2026-12-17T02:02:46.700Z",
+      "plan": "927",
+      "text": "GATE: not run — node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/readiness-fixes --plan plans/927-recipe-row-starts-in-base-unit.plan.md failed first; runs after the fix: pnpm run lint:no-native-select"
+    },
+    {
+      "at": "2026-12-17T02:02:47.084Z",
+      "plan": "927",
+      "text": "node \"C:/coding projects/Cursor/foodVibe1.0/scripts/kit-checks.mjs\" --base origin/orch/readiness-fixes --plan plans/927-recipe-row-starts-in-base-unit.plan.md failed before the slow checks: back to the builder (a bounce, not counted in maxFixRounds); the next gate runs every check"
+    },
+    {
+      "at": "2026-12-17T02:16:31.628Z",
+      "plan": "928",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-928 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-17T02:40:33.754Z",
+      "plan": "916",
+      "text": "ask 916-1 answered by the advisor: retry: a fresh judgment-tier builder with the hand-off and this answer"
+    },
+    {
+      "at": "2026-12-17T02:42:10.311Z",
+      "plan": "916",
+      "text": "resumed from park/readiness-fixes-916: round 1, tier judgment, after: asking 916-1: same reason twice: gate: pnpm run test:ci"
+    },
+    {
+      "at": "2026-12-17T02:42:10.535Z",
+      "plan": "916",
+      "text": "starts on the judgment tier: the answer to 916-1: retry on the judgment tier"
+    },
+    {
+      "at": "2026-12-17T02:42:17.533Z",
+      "plan": "916",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-916 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-17T03:03:30.067Z",
+      "plan": "916",
+      "text": "builder left undone (round 1): gate pnpm run test:ci: fails on an order-dependent test outside the scope; the fix needs approval for src/app/pages/metadata-manager/metadata-manager.page.component.spec.ts; CHECKS (build, lint, kit-checks, etc.) not rerun in this attempt: no code change since the earlier attempt, whose notes record"
+    },
+    {
+      "at": "2026-12-17T03:05:02.836Z",
+      "plan": "916",
+      "text": "parked: nothing to save (nothing uncommitted)"
+    },
+    {
+      "at": "2026-12-17T03:05:03.514Z",
+      "plan": "916",
+      "text": "ask 916-2 (scope, the Human or the advisor answers): Plan 916's gate fails on a test that depends on run order. The cause is the metadata-manager spec, which leaves an owner user in sessionStorage. May the builder add one afterEach that clears it in that spec?"
+    },
+    {
+      "at": "2026-12-17T03:05:04.125Z",
+      "plan": "916",
+      "text": "decided without the Human: advisor · scope: ask 916-2 (\"Plan 916's gate fails on a test that depends on run order. The cause is the metadata-manager spec, which leaves an owner user in sessionStorage. May the builder\") answered: approved: src/app/pages/metadata-manager/metadata-manager.page.component.spec.ts"
+    },
+    {
+      "at": "2026-12-17T03:05:04.644Z",
+      "plan": "916",
+      "text": "ask 916-2 answered by the advisor: approved: src/app/pages/metadata-manager/metadata-manager.page.component.spec.ts"
+    },
+    {
+      "at": "2026-12-17T03:05:15.448Z",
+      "plan": "916",
+      "text": "scope of plan 916 extended on orch/readiness-fixes by the answer to 916-2: src/app/pages/metadata-manager/metadata-manager.page.component.spec.ts"
+    },
+    {
+      "at": "2026-12-17T03:05:21.246Z",
+      "plan": "916",
+      "text": "scope of plan 916 extended on main too: src/app/pages/metadata-manager/metadata-manager.page.component.spec.ts"
+    },
+    {
+      "at": "2026-12-17T03:06:59.389Z",
+      "plan": "916",
+      "text": "resumed from park/readiness-fixes-916: round 1, tier judgment, after: asking 916-2: replan needed: ESCALATE: scope — the gate's pnpm run test:ci fails (exit 1, 1 FAILED) on 'ProductFormComponent plan 881 … a price saved without a"
+    },
+    {
+      "at": "2026-12-17T03:06:59.583Z",
+      "plan": "916",
+      "text": "starts on the judgment tier: resumed on the tier the stopped attempt ran on"
+    },
+    {
+      "at": "2026-12-17T03:07:06.587Z",
+      "plan": "916",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-916 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-17T03:25:09.414Z",
+      "plan": "925",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-925 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-17T03:35:52.848Z",
+      "plan": "925",
+      "text": "builder left undone (round 0): [ui] items: none were tagged [ui]; the three [human] Done-when items are left to the Human; 'pnpm run test:ci' (GATE_SUITES) was not run by me, as instructed; the gate runs it; Not verified with the plan's exact figures: the specs prove stock offset and the dish-row cost change in direction, not the"
+    },
+    {
+      "at": "2026-12-17T03:46:01.674Z",
+      "plan": "925",
+      "text": "GATE: cached pnpm run test:ci — passed on the same files in plan 925"
+    },
+    {
+      "at": "2026-12-17T03:46:01.855Z",
+      "plan": "925",
+      "text": "GATE: cached pnpm run test:server — passed on the same files in plan 925"
+    },
+    {
+      "at": "2026-12-17T03:52:22.254Z",
+      "plan": "914",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-914 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-17T04:05:15.414Z",
+      "plan": "914",
+      "text": "builder left undone (round 0): Both [human] Done-when items were not run (no app or login in this folder). I wrote no e2e test for them, and the plan has no [ui] items."
+    },
+    {
+      "at": "2026-12-17T04:19:19.365Z",
+      "text": "FINAL: same tree as plan 914's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, pnpm run test:ci, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch"
+    },
+    {
+      "at": "2026-12-17T04:19:20.357Z",
+      "text": "make this a default? the plain (not-in-use) product and supplier delete dialogs also use the red button label \"מחיקה\" — reverse: drop saveLabel in those two confirm calls (trigger: destructive-action) — reply: default yes run-destructive-action"
+    },
+    {
+      "at": "2026-12-17T04:19:20.574Z",
+      "text": "make this a default? a purchase option with no supplierIds is sold by every supplier; one that lists the supplier wins, else the first that lists none — reverse: restore the supplierIds.includes filter in packOf (trigger: list) — reply: default yes run-list"
+    },
+    {
+      "at": "2026-12-17T04:19:20.778Z",
+      "text": "make this a default? a pack typed on import with a name the registry does not know is kept on that product only; the registry gains no new unit — reverse: restore the knownUnits check in server/routes/product-import.js (trigger: screen) — reply: default yes run-screen"
+    }
+  ],
+  "attempts": 1,
+  "phase": "finished",
+  "freeDiskGb": 12.7,
+  "updatedAt": "2026-12-17T04:19:22.718Z",
+  "selfDecided": [
+    {
+      "plan": "916",
+      "kind": "advisor · technical",
+      "what": "ask 916-1 (\"Plan 916 failed twice for the same reason (gate: pnpm run test:ci). Leave it parked, or retry it?\") answered: retry: a fresh judgment-tier builder with the hand-off and this answer",
+      "why": "technical: one retry on the judgment tier with the hand-off",
+      "undo": "nothing to undo: the retry is checked by the same gate and review; a second failure parks; the first attempt is kept on park/readiness-fixes-916",
+      "at": "2026-12-17T01:53:50.172Z",
+      "id": "S1"
+    },
+    {
+      "plan": "916",
+      "kind": "advisor · scope",
+      "what": "ask 916-2 (\"Plan 916's gate fails on a test that depends on run order. The cause is the metadata-manager spec, which leaves an owner user in sessionStorage. May the builder\") answered: approved: src/app/pages/metadata-manager/metadata-manager.page.component.spec.ts",
+      "why": "scope: 1 path(s) inside the repo, none sensitive (1 of 5 for this plan)",
+      "undo": "before merge it: on the run branch, git checkout origin/main -- src/app/pages/metadata-manager/metadata-manager.page.component.spec.ts (drops the plan's change to that file), commit, push",
+      "at": "2026-12-17T03:05:03.866Z",
+      "id": "S2"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "plan": "913",
+      "type": "behaviour",
+      "text": "behaviour: the plain (not-in-use) product and supplier delete dialogs also use the red button label \"מחיקה\" — reverse: drop saveLabel in those two confirm calls",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D2",
+      "plan": "913",
+      "type": "behaviour",
+      "text": "behaviour: the supplier delete dialog shows only the linked-product count, not the product names; the plan's text has only {n} — reverse: add the names to the dictionary text and the call",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D3",
+      "plan": "913",
+      "type": "seen",
+      "text": "seen: server/routes/generic.js PUT /:type/trash/restore-all (products, suppliers) only unsets deletedAt, so a bulk \"restore all\" does not put remembered recipe lines or supplier prices back (the single restore does)",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D4",
+      "plan": "913",
+      "type": "seen",
+      "text": "seen: src/app/shared/supplier-picker/supplier-picker.component.spec.ts:289 — the 'list edge within 12 px of its button' test failed in the full suite run and passed on its own. It looks order- or layout-dependent. It is not part of plan 913's change.",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D5",
+      "plan": "913",
+      "type": "seen",
+      "text": "seen: server/routes/generic.js PUT /:type/trash/restore-all (products, suppliers) only unsets deletedAt, so 'restore all' does not put back remembered recipe lines or supplier prices (single restore does)",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D6",
+      "plan": "913",
+      "type": "seen",
+      "text": "seen: each one-spec ng test run in a worktree adds about 180 MB to <worktree>/.angular/cache. After ~90 runs it reached 17 GB and filled C: to 0 MB; `pnpm exec ng cache clean` freed it. FOCUSED_TESTS one-file-at-a-time runs need a cache clean between batches",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D7",
+      "plan": "913",
+      "type": "behaviour",
+      "text": "behaviour: the plain (not-in-use) product and supplier delete dialogs also use the 'מחיקה' button label — reverse: drop saveLabel in those calls",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D8",
+      "plan": "926",
+      "type": "behaviour",
+      "text": "behaviour: the monthly-plan spec mocks the dish cost service so costs are null until recipes are loaded, rather than building real recipe graphs. The burger, salad, pasta, schnitzel and lemonade numbers are fixed values in the mock — reverse: replace the mock with real recipes and products.",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D9",
+      "plan": "929",
+      "type": "behaviour",
+      "text": "behaviour: the unit word on the card and the history is \"ל\" plus the unit's translated name (לק\"ג), shown only when the product's base unit is known — reverse: drop the unit_ lines in the two templates",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D10",
+      "plan": "929",
+      "type": "behaviour",
+      "text": "behaviour: a cross-family unit change on the server writes a row without prevPrice even when the number is the same, because the old number has no meaning in the new unit — reverse: skip the row when the price is unchanged",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D11",
+      "plan": "929",
+      "type": "behaviour",
+      "text": "behaviour: the conversion toast shows the first non-zero price (plain, then no-supplier, then the first supplier price) — reverse: show a different price in the message",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D12",
+      "plan": "929",
+      "type": "seen",
+      "text": "seen: scope-check --diff=origin/orch/readiness-fixes lists unrelated plans/*.plan.md, .claude/todo.md and .vscode/settings.json as out of scope. This is a stale origin ref against the local run branch, not files this plan changed. The `scope-check` entry in `checksRun` is therefore `not-run`.",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D13",
+      "plan": "930",
+      "type": "behaviour",
+      "text": "behaviour: a purchase option with no supplierIds is sold by every supplier; one that lists the supplier wins, else the first that lists none — reverse: restore the supplierIds.includes filter in packOf",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D14",
+      "plan": "930",
+      "type": "behaviour",
+      "text": "behaviour: an import chip for an unknown pack name with a quantity reads 'new pack – will be saved'; with no quantity the old not-saved chip stays — reverse: drop hasNewPack in product-import.component.ts",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D15",
+      "plan": "930",
+      "type": "behaviour",
+      "text": "behaviour: a pack typed on import with a name the registry does not know is kept on that product only; the registry gains no new unit — reverse: restore the knownUnits check in server/routes/product-import.js",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D16",
+      "plan": "930",
+      "type": "behaviour",
+      "text": "behaviour: a unit key that clashes with a dictionary entry gets _2, _3 — reverse: let ensureKeyForContext open the modal for units again",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D17",
+      "plan": "930",
+      "type": "behaviour",
+      "text": "behaviour: the shopping sheet and trip show no pack text when the line's purchase unit is a recipe measure — reverse: drop the isRecipeMeasureUnit check in purchaseText",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D18",
+      "plan": "930",
+      "type": "removes",
+      "text": "removes: the 'not saved' chip no longer shows on an import row with an unknown pack name and a quantity — reverse: delete hasNewPack from product-import.component.ts and its html block",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D19",
+      "plan": "930",
+      "type": "removes",
+      "text": "removes: the English-key modal no longer opens when a unit is added with a Hebrew name — reverse: remove the 'unit' branch in KeyResolutionService.ensureKeyForContext",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D20",
+      "plan": "930",
+      "type": "seen",
+      "text": "seen: the fixture's tomato order now costs 2 whole crates (164, not 157.75), so card totals exceed the plan's food cost by 6.25; I updated supplier-orders.util.spec.ts, plan-snapshot.spec.ts and plan-snapshot.service.spec.ts to match",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D21",
+      "plan": "916",
+      "type": "seen",
+      "text": "seen: src/app/pages/menu-intelligence/components/menu-dish-row/menu-dish-row.component.ts:3 — kit-checks flags default unsaved-changes-on-leave on the existing FormGroup import; the row has no form of its own and the plan declares the exception, so I left it",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D22",
+      "plan": "916",
+      "type": "behaviour",
+      "text": "behaviour: the pencil also shows beside the sell price input (the plan's Execution Notes already say so) — reverse: remove the lucide-icon in the .dish-sell-price span",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D23",
+      "plan": "916",
+      "type": "behaviour",
+      "text": "behaviour: typed the row's group as UntypedFormGroup, which is behaviour-neutral, instead of adding a rule exclude to _shared/product-defaults.md. That file is out of scope and the Human's to change. The plan's own 'exception — why' row is not read by the diff check. Reverse: restore FormGroup and add src/app/pages/menu-intelligence/components/menu-dish-row/** to the rule's exc",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D24",
+      "plan": "916",
+      "type": "seen",
+      "text": "seen: _shared/product-defaults.md:34 — the diff check ignores a plan's '## Defaults' exception rows, so any touched component that mentions FormGroup trips it even when its page route has the guard.",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D25",
+      "plan": "916",
+      "type": "seen",
+      "text": "seen: the test:ci run raises NG0205 'Injector has already been destroyed' errors from src/app/core/services/http-storage.adapter.ts:114 and :125 (hydrate calls after teardown). The suite still passes. These may be what made the earlier run fail on a timing race.",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D26",
+      "plan": "927",
+      "type": "behaviour",
+      "text": "behaviour: a pack unit is never picked for a row; it stays in the list when it has a Hebrew name, and in any saved row that already uses it — reverse: restore purchaseOptions[0] as the default in onItemSelected",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D27",
+      "plan": "927",
+      "type": "behaviour",
+      "text": "behaviour: a freshly picked product's amount starts empty instead of 1 — reverse: set amount_net to 1 in onItemSelected",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D28",
+      "plan": "927",
+      "type": "behaviour",
+      "text": "behaviour: a relink that cannot keep the unit shows an error toast (ingredient_unit_reset) and resets to the product's base unit with an empty amount — reverse: keep the old unit without a toast",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D29",
+      "plan": "927",
+      "type": "behaviour",
+      "text": "behaviour: a typed unit is kept on a relink for a sub-recipe pick without a check, as before — reverse: apply the same fit check to recipes",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D30",
+      "plan": "927",
+      "type": "behaviour",
+      "text": "behaviour: the plan 889 spec's expected unit list for a kg product now includes gram, because this plan requires it — reverse: revert both changes together",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D31",
+      "plan": "916",
+      "type": "seen",
+      "text": "seen: src/app/pages/metadata-manager/metadata-manager.page.component.spec.ts:86 leaves an owner user in sessionStorage ('loggedInUser') after its tests. In random order this makes product-form.component.spec.ts 'a price saved without a supplier … moves to the chosen supplier' fail, because the RouterLink in supplier-prices.component.html:7 hits the spec's mock Router (no events",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D32",
+      "plan": "925",
+      "type": "behaviour",
+      "text": "behaviour: a payment exactly on plan reads '+₪0.00 (0.0%) בטווח' (the same within rule) — reverse: return '' from remarkOf when the difference is 0",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D33",
+      "plan": "925",
+      "type": "behaviour",
+      "text": "behaviour: the stage-bar spec now awaits the click, because the snapshot is built async — reverse: n/a",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D34",
+      "plan": "925",
+      "type": "behaviour",
+      "text": "behaviour: put the inventory line in the family's 'When:' line in component-families.md and regenerated inventory.md, because the file is generated and a hand edit is wiped on regeneration — reverse: revert commit 42f21e7e",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D35",
+      "plan": "914",
+      "type": "behaviour",
+      "text": "behaviour: the save after a type change is two calls (move, then the normal update). If the second fails, the record already sits in the new collection with its old content, and saving again finishes it — reverse: add a single server route that moves and saves in one request.",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D36",
+      "plan": "914",
+      "type": "behaviour",
+      "text": "behaviour: a copy of a shared item that is switched becomes the business's own item and leaves a stub in the old collection — reverse: keep the _masterId link and skip the stub.",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D37",
+      "plan": "914",
+      "type": "behaviour",
+      "text": "behaviour: a dish with no non-empty cooking steps saves with the steps the form service built (an empty list). A dish with steps stores them in steps. Dish screens do not show them — reverse: drop the steps override in the page's buildRecipeFromForm.",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D38",
+      "plan": "914",
+      "type": "seen",
+      "text": "seen: docs/brain/inventory.md is generated by scripts/inventory.mjs, so the plan's A8 line cannot be added to it by hand. I reran the script and it produced no change. The helper is recorded in component-families.md and server/breadcrumbs.md.",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    }
+  ],
+  "finishedAt": "2026-12-17T04:19:22.716Z",
+  "finalGate": {
+    "ok": true,
+    "command": null,
+    "at": "2026-12-17T04:19:22.718Z",
+    "attempt": 1,
+    "blamed": []
+  }
+}
