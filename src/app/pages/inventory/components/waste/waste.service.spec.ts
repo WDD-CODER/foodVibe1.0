@@ -3,7 +3,15 @@ import { provideHttpClient } from '@angular/common/http'
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing'
 import { environment } from '../../../../../environments/environment'
 import type { WasteEntry } from '@schemas/entities/waste-entry.schema'
-import { costOfEntries, groupEntries, periodBounds, WasteService } from './waste.service'
+import {
+  costOfEntries,
+  groupEntries,
+  periodBounds,
+  wasteDateAllowed,
+  wasteDateBounds,
+  WasteService,
+  wastedAtOf
+} from './waste.service'
 
 const URL = `${environment.apiUrl}/api/v1/waste`
 
@@ -88,6 +96,22 @@ describe('waste report maths', () => {
     expect(cost.byReason.has('comp')).toBeFalse()
     expect(cost.byStation.get('גריל')).toBe(10)
     expect(cost.byItem.get('product:p1')).toBe(15)
+  })
+
+  it('turns the picked day into a wastedAt: nothing for today, noon Israel time for another day (F-069)', () => {
+    const now = Date.UTC(2026, 0, 10, 8, 0) // 10 January, 10:00 in Israel
+    expect(wastedAtOf('', now)).toBeUndefined()
+    expect(wastedAtOf('2026-01-10', now)).toBeUndefined()
+    expect(wastedAtOf('2026-01-05', now)).toBe(Date.UTC(2026, 0, 5, 10, 0))
+  })
+
+  it('allows today and up to 30 days of the report, nothing older and nothing in the future', () => {
+    const now = Date.UTC(2026, 0, 10, 8, 0)
+    expect(wasteDateBounds(now)).toEqual({ min: '2025-12-12', max: '2026-01-10' })
+    expect(wasteDateAllowed('2025-12-12', now)).toBeTrue()
+    expect(wasteDateAllowed('2025-12-11', now)).toBeFalse()
+    expect(wasteDateAllowed('2026-01-11', now)).toBeFalse()
+    expect(wasteDateAllowed('', now)).toBeTrue()
   })
 
   it('bounds today, 7 days and 30 days on Israel calendar days', () => {

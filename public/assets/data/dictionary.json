@@ -4957,6 +4957,12 @@
     "mp_unfinished_failed": "לא הצלחנו לסגור את השורה. נסו שוב.",
     "mp_closed_invoices_changed": "מאז הסגירה נוספו חשבוניות לחודש: לפי החשבוניות {{live}}, בחודש הסגור {{closed}}. פתחו מחדש כדי לעדכן.",
     "mp_close_confirm_future": "החודש עוד לא התחיל.",
-    "mp_fixed_unused_hint": "שורה שאינה בשימוש אפשר למחוק עם הפח."
+    "mp_fixed_unused_hint": "שורה שאינה בשימוש אפשר למחוק עם הפח.",
+    "waste_date": "תאריך",
+    "waste_date_hint": "עד 30 ימים אחורה",
+    "receiving_line_credit": "זיכוי",
+    "receiving_received_with_rejects": "התקבל, חלק נפסל",
+    "stk_past_open_lines": "הצגת שורות הספירה",
+    "par_prep_on_hand_note": "לחישוב בלבד — לא נשמר. את המלאי של היום מזינים בדף ההכנות"
   }
 }

@@ -158,6 +158,7 @@
                   data-testid="par-typed-on-hand"
                   dir="ltr"
                   [attr.aria-label]="'par_col_on_hand' | translatePipe"
+                  [appTooltip]="'par_prep_on_hand_note' | translatePipe"
                   [value]="row.onHand || ''"
                   (input)="typeOnHand(row.id, onHandBox.value)"
                 />

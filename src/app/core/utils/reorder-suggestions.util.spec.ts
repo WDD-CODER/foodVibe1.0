@@ -76,6 +76,50 @@ describe('reorder-suggestions.util', () => {
     expect(onOrderOf('p1', [order('partially_received', 3), order('sent', 1)])).toBe(4)
   })
 
+  it('counts a part-delivered order only for what is still on its way (F-072, R-D21)', () => {
+    const chicken = product({ par: { base: 25 }, sources: [{ supplierId: 's1', price: 36 }] })
+    const onHand = [{ productId: 'p1', baseQuantity: 11.5, countedAt: NOW }]
+    const partly = order('partially_received', 8)
+    const remaining = new Map([[partly._id, [3]]])
+    expect(onOrderOf('p1', [partly], remaining)).toBe(3)
+    const { lines } = buildReorderSuggestions([chicken], onHand, [partly], 'all', NOW, SUPPLIERS, remaining)
+    expect(lines[0]).toEqual(jasmine.objectContaining({ onOrder: 3, need: 10.5 }))
+    expect(itemFor(lines[0], 's1', null).cost).toBe(378)
+    // the same order not yet received: all of it is on the way
+    const sentOrder = order('sent', 8)
+    const sent = buildReorderSuggestions(
+      [chicken],
+      [{ productId: 'p1', baseQuantity: 7, countedAt: NOW }],
+      [sentOrder],
+      'all',
+      NOW,
+      SUPPLIERS,
+      new Map([[sentOrder._id, [8]]])
+    )
+    expect(sent.lines[0]).toEqual(jasmine.objectContaining({ onOrder: 8, need: 10 }))
+    // a closed order counts as 0 on order
+    const closed = buildReorderSuggestions(
+      [chicken],
+      [{ productId: 'p1', baseQuantity: 11.5, countedAt: NOW }],
+      [order('received', 8)],
+      'all',
+      NOW,
+      SUPPLIERS,
+      new Map()
+    )
+    expect(closed.lines[0].need).toBe(13.5)
+  })
+
+  it('scales a part-delivered order line with a pack by the share of packs still to come', () => {
+    const o = {
+      _id: 'op',
+      status: 'partially_received',
+      source: 'event',
+      lines: [{ productId: 'p1', name: 'x', unit: 'kg', buyQty: 20, purchase: { unit: 'crate', count: 4 } }]
+    } as unknown as PurchaseOrder
+    expect(onOrderOf('p1', [o], new Map([['op', [1]]]))).toBe(5)
+  })
+
   it('does not count a draft, cancelled or received order', () => {
     const orders = [order('draft', 5), order('cancelled', 5), order('received', 5)]
     expect(onOrderOf('p1', orders)).toBe(0)

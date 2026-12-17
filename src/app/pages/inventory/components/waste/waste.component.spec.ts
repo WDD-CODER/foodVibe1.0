@@ -20,6 +20,8 @@ import { UserMsgService } from '@services/user-msg.service'
 import { UserService } from '@services/user.service'
 import { CounterComponent } from 'src/app/shared/counter/counter.component'
 import { CustomSelectComponent } from 'src/app/shared/custom-select/custom-select.component'
+import { israelDayOf, shiftPrepDay } from '@schemas/entities/prep-sheet.schema'
+import { jerusalemEpoch } from '@schemas/front-desk/local-time'
 import { WasteService } from './waste.service'
 import { WasteComponent } from './waste.component'
 
@@ -292,6 +294,75 @@ describe('WasteComponent', () => {
     await saveProduct()
     expect(el('waste-stock-line')).toBeNull()
     expect(success).toHaveBeenCalledTimes(2)
+  })
+
+  it('reads the stock again after a cancel so the line follows the stock (F-070)', async () => {
+    await setup()
+    spyOn(TestBed.inject(TranslationService), 'translate').and.callFake((k: string) =>
+      k === 'waste_stock_now' ? 'now {qty}' : k
+    )
+    loadOnHand.and.resolveTo([{ productId: 'p1', baseQuantity: 4.5, countedAt: 1 }])
+    await saveProduct()
+    expect(el('waste-stock-line')!.textContent!.trim()).toBe('now 4.5')
+    // the cancel puts the 0.5 back; the stock read now answers 5
+    service.load.and.resolveTo([])
+    ;(fixture.componentInstance as unknown as { entries_: { set(v: WasteEntry[]): void } }).entries_.set([
+      stored('new')
+    ])
+    loadOnHand.and.resolveTo([{ productId: 'p1', baseQuantity: 5, countedAt: 1 }])
+    await settle()
+    el('waste-cancel')!.click()
+    await settle()
+    expect(service.void).toHaveBeenCalledOnceWith('new')
+    expect(el('waste-stock-line')!.textContent!.trim()).toBe('now 5')
+  })
+
+  it('clears the stock line after cancelling an entry that is not a product', async () => {
+    await setup()
+    loadOnHand.and.resolveTo([{ productId: 'p1', baseQuantity: 4.5, countedAt: 1 }])
+    await saveProduct()
+    expect(el('waste-stock-line')).not.toBeNull()
+    ;(fixture.componentInstance as unknown as { entries_: { set(v: WasteEntry[]): void } }).entries_.set([
+      { ...stored('d'), kind: 'dish', itemId: 'r1' } as WasteEntry
+    ])
+    await settle()
+    el('waste-cancel')!.click()
+    await settle()
+    expect(el('waste-stock-line')).toBeNull()
+  })
+
+  it('sends no wastedAt for today and noon Israel time for another day (F-069)', async () => {
+    await setup()
+    const today = israelDayOf(Date.now())
+    const fiveBack = shiftPrepDay(today, -5)
+    await fill('p1')
+    const c = fixture.componentInstance as unknown as { date_: { set(v: string): void } }
+    c.date_.set(fiveBack)
+    await settle()
+    el('waste-save')!.click()
+    await settle()
+    expect(service.create.calls.mostRecent().args[0].wastedAt).toBe(jerusalemEpoch(fiveBack, '12:00'))
+    await fill('p1')
+    c.date_.set(today)
+    await settle()
+    el('waste-save')!.click()
+    await settle()
+    expect('wastedAt' in service.create.calls.mostRecent().args[0]).toBeFalse()
+  })
+
+  it('cannot save a day older than 30 days or in the future', async () => {
+    await setup()
+    const today = israelDayOf(Date.now())
+    const c = fixture.componentInstance as unknown as { date_: { set(v: string): void } }
+    await fill('p1')
+    for (const day of [shiftPrepDay(today, -40), shiftPrepDay(today, 1)]) {
+      c.date_.set(day)
+      await settle()
+      expect(el('waste-save')!.getAttribute('aria-disabled')).toBe('true')
+      el('waste-save')!.click()
+      await settle()
+    }
+    expect(service.create).not.toHaveBeenCalled()
   })
 
   it('shows no stock line after saving a prep or a dish', async () => {
