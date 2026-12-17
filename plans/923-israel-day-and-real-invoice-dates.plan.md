@@ -66,6 +66,7 @@ src/app/pages/inventory/components/price-history/price-history.component.html
 src/app/pages/inventory/components/price-history/price-history.component.spec.ts
 src/app/pages/inventory/components/price-history/price-history.service.ts
 docs/brain/component-families.md
+src/app/pages/inventory/components/product-form/supplier-prices/supplier-prices.component.spec.ts
 ```
 
 ## Read Scope
