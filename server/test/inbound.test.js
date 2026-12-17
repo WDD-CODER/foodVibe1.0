@@ -416,4 +416,17 @@ describe('back to the assistant (plan 719)', () => {
     await Promise.all([first.settled, second.settled])
     expect(turn).toHaveBeenCalledTimes(1)
   })
+
+  it('plan 931: a known client and request write no new client and tag the conversation with the request', async () => {
+    await db().collection('clients').insertOne({
+      _id: 'cK', businessId: 'b1', name: 'Dana', phone: '052-1234567', phoneKey: '521234567',
+      createdAt: 1, updatedAt: 1, createdBy: 'x',
+    })
+    const r = await inbound({ channel: 'web_form', waId: 'f123', clientId: 'cK', requestId: 'rq1', guestName: 'Dana' })
+    await r.settled
+    expect(await db().collection('clients').countDocuments({ businessId: 'b1' })).toBe(1)
+    const [c] = await conv()
+    expect(c).toMatchObject({ channel: 'web_form', clientId: 'cK', requestId: 'rq1' })
+    expect(await db().collection('messages').countDocuments({ conversationId: c._id })).toBe(1)
+  })
 })

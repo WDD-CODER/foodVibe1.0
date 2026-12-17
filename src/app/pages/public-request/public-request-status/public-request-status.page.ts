@@ -81,6 +81,9 @@ export class PublicRequestStatusPage {
     const b = this.status_()?.booking
     return b ? `${b.date} · ${b.time} · ${b.partySize} ${this.translation.translate('fd_q_party_size')}` : ''
   })
+  protected readonly repliesTitle_ = computed(() =>
+    this.translation.translate('pb_replies_title').replace('{name}', this.status_()?.displayName ?? '')
+  )
   protected readonly referenceText_ = computed(() =>
     this.translation.translate('pb_reference').replace('{ref}', this.status_()?.reference ?? '')
   )

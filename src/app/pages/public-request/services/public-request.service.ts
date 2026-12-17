@@ -50,6 +50,8 @@ export interface PublicRequestStatus {
     canCancel?: boolean
   }
   eventOpened?: boolean
+  /** Plan 931: the owner's delivered replies on this request's own conversation, oldest first. */
+  replies?: { at: number; text: string }[]
   declineReason?: 'full' | 'date_taken' | 'out_of_area' | 'below_minimum'
 }
 export type StatusResult = { ok: true; status: PublicRequestStatus } | { ok: false; code: string }

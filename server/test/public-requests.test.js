@@ -243,3 +243,57 @@ describe('logs', () => {
     expect(text).not.toContain('052-123')
   })
 })
+
+describe('plan 931 — the guest message opens a web_form conversation', () => {
+  const { setTurnHandler, setWaitForTest, resetInboundForTest } = require('../services/inbound')
+  const WORDS = 'שלום, אשמח להצעה לאירוע של 8 אורחים ב-14/1/2027'
+  beforeEach(async () => {
+    for (const c of ['conversations', 'messages']) await col(c).deleteMany({})
+    resetInboundForTest()
+    setWaitForTest(async () => {})
+    setTurnHandler(async () => {})
+  })
+  afterAll(() => resetInboundForTest())
+
+  it('a request with a message leaves one conversation with the guest words as its first message', async () => {
+    const res = await send('cafe-a', { ...BODY, message: WORDS })
+    expect(res.status).toBe(201)
+    const convs = await col('conversations').find({ businessId: 'bA' }).toArray()
+    expect(convs).toHaveLength(1)
+    const req1 = await col('requests').findOne({ businessId: 'bA' })
+    const client = await col('clients').findOne({ businessId: 'bA' })
+    expect(convs[0]).toMatchObject({ channel: 'web_form', requestId: req1._id, clientId: client._id, status: 'bot' })
+    const msgs = await col('messages').find({ conversationId: convs[0]._id }).toArray()
+    expect(msgs).toHaveLength(1)
+    expect(msgs[0]).toMatchObject({ direction: 'in', author: 'guest', text: WORDS })
+    expect(await col('clients').countDocuments({ businessId: 'bA' })).toBe(1)
+  })
+
+  it('no message, no conversation; 1,001 characters answer 400', async () => {
+    expect((await send('cafe-a')).status).toBe(201)
+    expect(await col('conversations').countDocuments({})).toBe(0)
+    expect((await send('cafe-a', { ...BODY, message: 'x'.repeat(1001) })).status).toBe(400)
+  })
+
+  it('a second request of the same guest makes a second conversation', async () => {
+    await send('cafe-a', { ...BODY, message: 'one' })
+    await send('cafe-a', { ...BODY, message: 'two' })
+    expect(await col('conversations').countDocuments({ businessId: 'bA' })).toBe(2)
+  })
+
+  it('the status answer carries only the replies of its own request', async () => {
+    const a = await send('cafe-a', { ...BODY, message: 'one' })
+    const b = await send('cafe-a', { ...BODY, message: 'two' })
+    const read = async t => (await request(app).get('/api/v1/public/cafe-a/requests/' + t)).body
+    expect((await read(a.body.token)).replies).toEqual([])
+    const reqA = await col('requests').findOne({ publicToken: a.body.token })
+    const conv = await col('conversations').findOne({ businessId: 'bA', requestId: reqA._id })
+    const out = (text, at, extra = {}) => ({
+      _id: 'm' + at, businessId: 'bA', conversationId: conv._id, direction: 'out', author: 'owner', kind: 'text',
+      text, at, status: 'delivered', ...extra,
+    })
+    await col('messages').insertMany([out('second', 20), out('first', 10), out('failed', 30, { status: 'failed' })])
+    expect((await read(a.body.token)).replies).toEqual([{ at: 10, text: 'first' }, { at: 20, text: 'second' }])
+    expect((await read(b.body.token)).replies).toEqual([])
+  })
+})

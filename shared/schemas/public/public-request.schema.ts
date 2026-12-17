@@ -13,6 +13,8 @@ export const publicRequestSchema = z.strictObject({
   wanted: wantedSchema,
   answers: z.array(z.strictObject({ questionKey: z.string().max(60), value: z.string().max(500) })).max(30),
   areaKey: z.string().regex(/^[a-z0-9]{6,12}$/).optional(),
+  /** Plan 931: the guest's own words; opens one `web_form` conversation. */
+  message: z.string().trim().min(1).max(1000).optional(),
   consentTerms: z.literal(true),
   website: z.string().max(200).optional()
 })

@@ -75,7 +75,14 @@
     <a class="c-btn-primary" [routerLink]="'/book/' + slug">{{ 'pb_new_request' | translatePipe }}</a>
     } @default {
     <h2 class="pb-title" data-testid="pb-status-text">{{ 'pb_status_waiting' | translatePipe }}</h2>
-    } } @if (waiting_()) {
+    } } @if (s.replies?.length) {
+    <div data-testid="pb-replies">
+      <h3 class="pb-sub">{{ repliesTitle_() }}</h3>
+      @for (r of s.replies; track r.at + r.text) {
+      <p data-testid="pb-reply">{{ r.text }}</p>
+      }
+    </div>
+    } @if (waiting_()) {
     <button
       type="button"
       class="c-btn-ghost"

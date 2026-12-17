@@ -169,6 +169,25 @@ describe('PublicRequestPage (plan 555)', () => {
     expect(el().querySelector('[data-testid="pb-status-link"]')).toBeTruthy()
   })
 
+  it('step 3 has the message box; its text is sent as message, an empty box sends none (plan 931)', async () => {
+    await setup(oneKind(1))
+    cmp().goNext()
+    query.next(convertToParamMap({ step: '3' }))
+    await settle()
+    const box = el().querySelector('[data-testid="pb-message"]') as HTMLTextAreaElement
+    expect(box).toBeTruthy()
+    expect(box.getAttribute('maxlength')).toBe('1000')
+    expect(el().textContent).toContain('pb_message')
+    cmp().name_.set('דנה כהן')
+    cmp().phone_.set('0521234567')
+    cmp().consent_.set(true)
+    await cmp().submit()
+    expect(api.send.calls.mostRecent().args[1].message).toBeUndefined()
+    ;(cmp() as unknown as { message_: { set(v: string): void } }).message_.set('  שלום  ')
+    await cmp().submit()
+    expect(api.send.calls.mostRecent().args[1].message).toBe('שלום')
+  })
+
   it('does not send without the consent box', async () => {
     await setup(oneKind(1))
     cmp().goNext()

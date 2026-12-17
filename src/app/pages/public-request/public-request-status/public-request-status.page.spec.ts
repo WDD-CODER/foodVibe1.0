@@ -162,6 +162,24 @@ describe('PublicRequestStatusPage (plan 555)', () => {
     })
   })
 
+  it('shows the replies in time order under the title; no replies shows no block (plan 931)', async () => {
+    await setup({
+      ok: true,
+      status: status({
+        replies: [
+          { at: 1, text: 'ראשונה' },
+          { at: 2, text: 'שנייה' }
+        ]
+      })
+    })
+    const texts = Array.from(el().querySelectorAll('[data-testid="pb-reply"]')).map((p) => p.textContent?.trim())
+    expect(texts).toEqual(['ראשונה', 'שנייה'])
+    expect(el().querySelector('[data-testid="pb-replies"]')?.textContent).toContain('pb_replies_title')
+    TestBed.resetTestingModule()
+    await setup({ ok: true, status: status({ replies: [] }) })
+    expect(el().querySelector('[data-testid="pb-replies"]')).toBeNull()
+  })
+
   it('not found shows the not-found message', async () => {
     await setup({ ok: false, code: 'NOT_FOUND' })
     expect(el().textContent).toContain('pb_request_not_found')

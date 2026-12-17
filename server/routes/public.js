@@ -31,6 +31,7 @@ const { isPublicTokenShape } = require('../utils/public-token')
 const { loadPublicProfile, isPublic, publicView } = require('../utils/public-profile')
 const { createRequest, runQualify } = require('../utils/request-create')
 const { newId } = require('../utils/id')
+const { handleInbound } = require('../services/inbound')
 const { newPublicToken } = require('../utils/public-token')
 const tb = require('../services/table-bookings')
 const holds = require('../services/table-holds')
@@ -91,6 +92,33 @@ function checkAnswers(config, sent) {
   return { answers }
 }
 
+/** Plan 931: the delivered text replies of this request's own conversation (never another request's), oldest first. */
+async function repliesOf(request, profile) {
+  const conv = await db().collection('conversations').findOne({
+    requestId: request._id, channel: 'web_form', ...guestScope(profile.businessId),
+  })
+  if (!conv) return []
+  const rows = await db().collection('messages')
+    .find({ conversationId: conv._id, direction: 'out', status: 'delivered', kind: 'text', ...guestScope(profile.businessId) })
+    .sort({ at: 1, _id: 1 }).limit(20).toArray()
+  return rows.map(m => ({ at: m.at, text: m.text }))
+}
+
+/** Plan 931: opens the conversation of a request that came with the guest's words; a failure never fails the request. */
+async function openConversation(req, profile, created, message) {
+  if (!message) return
+  try {
+    const { request, client } = created
+    await handleInbound(db(), {
+      businessId: profile.businessId, channel: 'web_form', waId: 'f' + String(request._id).replace(/-/g, ''),
+      guestName: request.guestName, text: message, providerMessageId: 'form:' + request._id, at: Date.now(),
+      clientId: client._id, requestId: request._id, actor: guestActor('form'),
+    })
+  } catch (err) {
+    req.log.warn({ err, event: 'public.request.conversation_failed', slug: req.params.slug })
+  }
+}
+
 /** What a guest may read about its own request. No phone, no answers, no decline text. */
 async function guestView(request, profile) {
   const tables = request.status === 'approved' && request.outcome?.type === 'booking' && (await tablesOn(profile))
@@ -103,6 +131,7 @@ async function guestView(request, profile) {
     createdAt: request.createdAt,
     displayName: profile.displayName,
     ...(profile.phone && { phone: profile.phone }),
+    replies: await repliesOf(request, profile),
   }
   if (request.status === 'approved' && request.outcome?.type === 'booking') {
     const booking = await db().collection('bookings').findOne({ _id: request.outcome.id, ...guestScope(profile.businessId) })
@@ -205,7 +234,7 @@ router.post('/:slug/requests', publicLimiter, honeypot, async (req, res) => {
     const checked = checkAnswers(config, sent)
     if (checked.error) return res.status(400).json({ error: checked.error, issues: checked.issues })
 
-    const { areaKey } = parsed.data
+    const { areaKey, message } = parsed.data
     const tableAsk = kind === 'table' && wanted.date && wanted.time && wanted.partySize && (await tablesOn(profile))
     let answers = checked.answers
     let confirm
@@ -277,6 +306,7 @@ router.post('/:slug/requests', publicLimiter, honeypot, async (req, res) => {
         return res.status(201).json({ reference: referenceOf(request), token: request.publicToken, confirmed: false })
       }
       await tb.countBooking(db(), profile.businessId, client._id, now)
+      await openConversation(req, profile, created, message)
       req.log.info({ event: 'public.request.created', slug: req.params.slug, kind, status: 'approved', confirmed: true })
       return res.status(201).json({ reference: referenceOf(request), token: request.publicToken, confirmed: true, booking: { date, time, partySize } })
     }
@@ -288,6 +318,7 @@ router.post('/:slug/requests', publicLimiter, honeypot, async (req, res) => {
       if (badInput(err)) return
       throw err
     }
+    await openConversation(req, profile, created, message)
     req.log.info({ event: 'public.request.created', slug: req.params.slug, kind, status: created.request.status, ...(tableAsk && { confirmed: false }) })
     res.status(201).json({ reference: referenceOf(created.request), token: created.request.publicToken, ...(tableAsk && { confirmed: false }) })
   } catch (err) {

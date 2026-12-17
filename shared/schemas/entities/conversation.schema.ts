@@ -5,7 +5,7 @@ import { baseDocShape } from '../base.schema'
  * Plan 662 (C-CONV, shape part): one chat with one guest. Server-only collection (no generic API). `liveKey` is
  * `'<channel>:<waId>'` while the status is not `closed` and is removed on close (unique, partial index).
  */
-export const CONVERSATION_CHANNELS = ['sim', 'whatsapp'] as const
+export const CONVERSATION_CHANNELS = ['sim', 'whatsapp', 'web_form'] as const
 export const CONVERSATION_STATUSES = ['bot', 'human', 'closed'] as const
 export const CONVERSATION_PENDING_KINDS = ['book', 'change', 'cancel'] as const
 /** Plan 701: why the assistant did not answer a guest turn (shown to the staff, never to the guest). */
