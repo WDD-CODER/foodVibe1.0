@@ -182,3 +182,5 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - Dandan's running big check reads this term: run the migration on a scratch copy first (`--db=<scratch>`), the real write only after the check ends.
 
 - evidence: migration test (vitest) 3 pass; ng specs exit 0; build exit 0; lint exit 0 (0 errors).
+- evidence (round 2): `pnpm run test:server` -> exit 0, migration-0014-buffet-coefficient.test.js 3 pass / 0 fail; build exit 0; lint exit 0; log-query: SKIP no database configured.
+- [human] item "Dashboard row buffet_familycc reads 1.1" needs the migration run on the check database: not checked by the builder.
