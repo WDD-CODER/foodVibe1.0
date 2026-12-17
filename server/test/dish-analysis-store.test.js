@@ -84,7 +84,9 @@ describe('staff', () => {
     const read = await request(app).get(url(type)).set(as(STAFF))
     expect(read.status).toBe(200)
     expect(read.body).toHaveLength(1)
-    for (const hidden of ['name', 'priceWithVat', 'typedCost', 'rows', 'month', 'nameKey', 'portionFactor']) {
+    // A dish name is a staff field (shared/schemas/staff-fields.ts menuDishes); the money and analysis fields are not.
+    const hiddenFields = ['name', 'priceWithVat', 'typedCost', 'rows', 'month', 'nameKey', 'portionFactor'].filter(f => !(type === 'menuDishes' && f === 'name'))
+    for (const hidden of hiddenFields) {
       expect(read.body[0]).not.toHaveProperty(hidden)
     }
     expect(read.body[0]).toMatchObject({ _id: id, businessId: A })
