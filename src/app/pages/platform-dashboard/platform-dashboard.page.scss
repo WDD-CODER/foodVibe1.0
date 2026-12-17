@@ -22,8 +22,15 @@
     }
   }
 
-  /* The totals are shared stat tiles, the first one the hero. */
+  /* Plan 907: the list frame fills the screen height; the sections below it follow when the page scrolls. */
+  .platform-list {
+    display: block;
+  }
+
+  /* The totals are shared stat tiles, the first one the hero; plan 907: they sit in the list frame under its header. */
   .platform-totals {
+    inline-size: 100%;
+    margin-block-end: var(--space-3);
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-3);
@@ -41,22 +48,28 @@
     grid-column: span 2;
   }
 
+  /* Plan 907: on a phone the totals are one strip that slides sideways inside itself, so the list keeps the screen. */
+  @media (max-width: $break-phone-max) {
+    .platform-totals {
+      grid-template-columns: none;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(6.5rem, 1fr);
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+    }
+
+    .platform-totals > * {
+      scroll-snap-align: start;
+    }
+
+    .platform-totals .c-stat-tile--hero {
+      grid-column: auto;
+    }
+  }
+
   .table-scroll {
     overflow-x: auto;
-  }
-
-  .platform-grid-scroll {
-    overflow-x: auto;
-  }
-
-  .platform-grid {
-    --platform-grid: minmax(12rem, 2fr) minmax(8rem, 1.2fr) repeat(4, minmax(5.5rem, 1fr))
-      repeat(5, minmax(4.5rem, 0.8fr)) minmax(6rem, 1fr) minmax(12rem, 1.6fr) repeat(3, minmax(5rem, 0.8fr))
-      minmax(4rem, 0.6fr) minmax(10rem, 1.4fr) minmax(9rem, 1.2fr) minmax(5.5rem, auto);
-
-    @media (max-width: $break-phone-max) {
-      --platform-grid: minmax(7rem, 1fr) minmax(0, 1.4fr) 2.75rem;
-    }
   }
 
   .idle-label {
@@ -123,35 +136,13 @@
 }
 
 /* A sortable head is a button: drop the browser button look, keep the head's own engine look. */
-.platform-grid button.c-grid-header-cell {
+.platform-list button.c-grid-header-cell {
   border: 0;
   border-radius: 0;
   font-family: inherit;
 }
 
 /* Outside the layer: the .c-list-* engines in styles.scss are unlayered and would win. */
-/* `.c-list-row` is `display: contents` (styles.scss), so the grid lives on the table itself:
-   every row's cells land in the same tracks, as in app-list-shell. */
-.platform-grid {
-  display: grid;
-  grid-template-columns: var(--platform-grid);
-}
-
-.platform-grid .col-name {
-  position: sticky;
-  inset-inline-start: 0;
-  z-index: 1;
-
-  justify-content: flex-start;
-  overflow-wrap: anywhere;
-  background: var(--bg-card-solid);
-}
-
-.platform-grid .c-grid-header-cell.col-name {
-  z-index: 2;
-  background: var(--bg-muted); /* same as every other header title (.c-grid-header-cell) */
-}
-
 .platform-row.is-idle-7 > .c-list-body-cell,
 .platform-row.is-idle-7 .column-carousel--cell .c-list-body-cell {
   background: var(--bg-warning-soft);

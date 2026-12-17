@@ -1,136 +1,120 @@
 <section class="platform-page">
-  <app-page-header titleKey="platform_dashboard" class="platform-header">
-    @if (rows_().length) {
-    <button
-      header-actions
-      type="button"
-      class="c-btn-ghost--sm"
-      data-testid="fd-export-csv"
-      (click)="exportFrontDeskCsv()"
-    >
-      <lucide-icon name="download" [size]="14"></lucide-icon>
-      {{ "platform_fd_export_csv" | translatePipe }}
-    </button>
-    }
-  </app-page-header>
+  <!-- Plan 907: the business list sits in the shared list frame (header, totals, folding columns, actions). -->
+  <app-list-shell
+    class="platform-list"
+    appColumnCarouselGroup
+    [loading]="isLoading_()"
+    [isPanelOpen]="isPanelOpen_()"
+    (panelToggle)="togglePanel()"
+    [columns]="listColumns"
+    [resultCount]="rows_().length"
+  >
+    <ng-container shell-title>{{ "platform_dashboard" | translatePipe }}</ng-container>
 
-  @if (isLoading_()) {
-  <app-loader />
-  } @else if (!rows_().length) {
-  <app-empty-state icon="building-2" messageKey="platform_no_businesses" />
-  } @else { @let totals = totals_();
-  <div class="platform-totals" data-testid="platform-totals" [attr.aria-label]="'platform_totals' | translatePipe">
-    <div class="c-stat-tile c-stat-tile--hero">
-      <div class="c-stat-tile__top">
-        <span class="c-stat-tile__label">{{ "platform_col_business" | translatePipe }}</span>
-      </div>
-      &ngsp;
-      <strong class="c-stat-tile__value c-num">{{ totals.businesses }}</strong>
-    </div>
-    <div class="c-stat-tile">
-      <div class="c-stat-tile__top">
-        <span class="c-stat-tile__label">{{ "platform_col_staff" | translatePipe }}</span>
-      </div>
-      &ngsp;
-      <strong class="c-stat-tile__value c-num">{{ totals.staff }}</strong>
-    </div>
-    <div class="c-stat-tile">
-      <div class="c-stat-tile__top">
-        <span class="c-stat-tile__label">{{ "platform_col_events_total" | translatePipe }}</span>
-      </div>
-      &ngsp;
-      <strong class="c-stat-tile__value c-num">{{ totals.total }}</strong>
-    </div>
-    <div class="c-stat-tile">
-      <div class="c-stat-tile__top">
-        <span class="c-stat-tile__label">{{ "platform_col_events_active" | translatePipe }}</span>
-      </div>
-      &ngsp;
-      <strong class="c-stat-tile__value c-num">{{ totals.active }}</strong>
-    </div>
-    <div class="c-stat-tile">
-      <div class="c-stat-tile__top">
-        <span class="c-stat-tile__label">{{ "platform_col_events_closed" | translatePipe }}</span>
-      </div>
-      &ngsp;
-      <strong class="c-stat-tile__value c-num">{{ totals.closed }}</strong>
-    </div>
-    <div class="c-stat-tile">
-      <div class="c-stat-tile__top">
-        <span class="c-stat-tile__label">{{ "platform_col_events_finished" | translatePipe }}</span>
-      </div>
-      &ngsp;
-      <strong class="c-stat-tile__value c-num">{{ totals.finished }}</strong>
-    </div>
-    <div class="c-stat-tile">
-      <div class="c-stat-tile__top">
-        <span class="c-stat-tile__label">{{ "platform_col_close_rate" | translatePipe }}</span>
-      </div>
-      &ngsp;
-      <strong class="c-stat-tile__value c-num">{{ rate(totals.closeRate) }}</strong>
-    </div>
-  </div>
+    <ng-container shell-actions>
+      @if (rows_().length) {
+      <button type="button" class="c-btn-ghost--sm" data-testid="fd-export-csv" (click)="exportFrontDeskCsv()">
+        <lucide-icon name="download" [size]="14"></lucide-icon>
+        <span class="btn-label">{{ "platform_fd_export_csv" | translatePipe }}</span>
+      </button>
+      }
+    </ng-container>
 
-  <div class="platform-grid-scroll c-glass-panel">
-    <div
-      class="platform-grid"
-      role="table"
-      appColumnCarouselGroup
-      [attr.aria-label]="'platform_dashboard' | translatePipe"
-    >
-      <div class="c-list-row" role="row">
-        <button
-          type="button"
-          class="col-name c-grid-header-cell c-sortable-header"
-          role="columnheader"
-          [attr.aria-sort]="ariaSort('name')"
-          (click)="sortBy('name')"
-        >
-          {{ "platform_col_business" | translatePipe }}
-          <lucide-icon name="arrow-up-down" [size]="14"></lucide-icon>
-        </button>
-        <app-column-carousel-header>
-          @for (col of carouselColumns; track col.key) {
-          <button
-            type="button"
-            class="c-grid-header-cell c-sortable-header"
-            appColumnSlide
-            [label]="col.labelKey"
-            role="columnheader"
-            [attr.aria-sort]="ariaSort(col.key)"
-            (click)="sortBy(col.key)"
-          >
-            {{ col.labelKey | translatePipe }}
-            <lucide-icon name="arrow-up-down" [size]="14"></lucide-icon>
-          </button>
-          }
-          <div class="c-grid-header-cell" appColumnSlide label="platform_frontdesk_col" role="columnheader">
-            {{ "platform_frontdesk_col" | translatePipe }}
+    <ng-container shell-selection-bar>
+      @if (rows_().length) { @let totals = totals_();
+      <div class="platform-totals" data-testid="platform-totals" [attr.aria-label]="'platform_totals' | translatePipe">
+        <div class="c-stat-tile c-stat-tile--hero">
+          <div class="c-stat-tile__top">
+            <span class="c-stat-tile__label">{{ "platform_col_business" | translatePipe }}</span>
           </div>
-          <div class="c-grid-header-cell" appColumnSlide label="platform_col_fd_requests" role="columnheader">
-            {{ "platform_col_fd_requests" | translatePipe }}
+          &ngsp;
+          <strong class="c-stat-tile__value c-num">{{ totals.businesses }}</strong>
+        </div>
+        <div class="c-stat-tile">
+          <div class="c-stat-tile__top">
+            <span class="c-stat-tile__label">{{ "platform_col_staff" | translatePipe }}</span>
           </div>
-          <div class="c-grid-header-cell" appColumnSlide label="platform_col_fd_median" role="columnheader">
-            {{ "platform_col_fd_median" | translatePipe }}
+          &ngsp;
+          <strong class="c-stat-tile__value c-num">{{ totals.staff }}</strong>
+        </div>
+        <div class="c-stat-tile">
+          <div class="c-stat-tile__top">
+            <span class="c-stat-tile__label">{{ "platform_col_events_total" | translatePipe }}</span>
           </div>
-          <div class="c-grid-header-cell" appColumnSlide label="platform_col_fd_no_show" role="columnheader">
-            {{ "platform_col_fd_no_show" | translatePipe }}
+          &ngsp;
+          <strong class="c-stat-tile__value c-num">{{ totals.total }}</strong>
+        </div>
+        <div class="c-stat-tile">
+          <div class="c-stat-tile__top">
+            <span class="c-stat-tile__label">{{ "platform_col_events_active" | translatePipe }}</span>
           </div>
-          <div class="c-grid-header-cell" appColumnSlide label="platform_col_internal" role="columnheader">
-            {{ "platform_col_internal" | translatePipe }}
+          &ngsp;
+          <strong class="c-stat-tile__value c-num">{{ totals.active }}</strong>
+        </div>
+        <div class="c-stat-tile">
+          <div class="c-stat-tile__top">
+            <span class="c-stat-tile__label">{{ "platform_col_events_closed" | translatePipe }}</span>
           </div>
-          <div class="c-grid-header-cell" appColumnSlide label="platform_col_modules" role="columnheader">
-            {{ "platform_col_modules" | translatePipe }}
+          &ngsp;
+          <strong class="c-stat-tile__value c-num">{{ totals.closed }}</strong>
+        </div>
+        <div class="c-stat-tile">
+          <div class="c-stat-tile__top">
+            <span class="c-stat-tile__label">{{ "platform_col_events_finished" | translatePipe }}</span>
           </div>
-          <div class="c-grid-header-cell" appColumnSlide label="platform_col_ai_month" role="columnheader">
-            {{ "platform_col_ai_month" | translatePipe }}
+          &ngsp;
+          <strong class="c-stat-tile__value c-num">{{ totals.finished }}</strong>
+        </div>
+        <div class="c-stat-tile">
+          <div class="c-stat-tile__top">
+            <span class="c-stat-tile__label">{{ "platform_col_close_rate" | translatePipe }}</span>
           </div>
-        </app-column-carousel-header>
-        <div class="col-actions c-col-actions c-grid-header-cell" role="columnheader">
-          {{ "actions" | translatePipe }}
+          &ngsp;
+          <strong class="c-stat-tile__value c-num">{{ rate(totals.closeRate) }}</strong>
         </div>
       </div>
-      @for (row of sortedRows_(); track row._id) {
+      }
+    </ng-container>
+
+    <ng-container shell-table-header>
+      <button
+        type="button"
+        class="col-name c-grid-header-cell c-sortable-header"
+        role="columnheader"
+        [attr.aria-sort]="ariaSort('name')"
+        (click)="sortBy('name')"
+      >
+        {{ "platform_col_business" | translatePipe }}
+        <lucide-icon name="arrow-up-down" [size]="14"></lucide-icon>
+      </button>
+      <app-column-carousel-header>
+        @for (col of carouselColumns; track col.key) {
+        <button
+          type="button"
+          class="c-grid-header-cell c-sortable-header"
+          *appFallColumn="col.key; label: col.labelKey"
+          role="columnheader"
+          [attr.aria-sort]="ariaSort(col.key)"
+          (click)="sortBy(col.key)"
+        >
+          {{ col.labelKey | translatePipe }}
+          <lucide-icon name="arrow-up-down" [size]="14"></lucide-icon>
+        </button>
+        } @for (col of infoColumns; track col.key) {
+        <div class="c-grid-header-cell" *appFallColumn="col.key; label: col.labelKey" role="columnheader">
+          {{ col.labelKey | translatePipe }}
+        </div>
+        }
+      </app-column-carousel-header>
+      <div class="c-col-actions c-grid-header-cell" role="columnheader">{{ "actions" | translatePipe }}</div>
+    </ng-container>
+
+    <ng-container shell-table-body>
+      @if (isLoadFailed_()) {
+      <app-empty-state messageKey="load_failed" icon="alert-triangle" ctaLabelKey="retry" (ctaClick)="onRetry()" />
+      } @else if (!isLoading_() && !rows_().length) {
+      <app-empty-state icon="building-2" messageKey="platform_no_businesses" />
+      } @else { @for (row of sortedRows_(); track row._id) {
       <div
         class="platform-row c-list-row"
         role="row"
@@ -139,59 +123,130 @@
         [class.is-idle-14]="idleClass(row) === 'is-idle-14'"
       >
         <div class="col-name c-list-body-cell" role="rowheader" data-testid="biz-name">
-          {{ row.name }} @if (idleClass(row) === "is-idle-14") {
+          <span class="biz-name" appNameFit>{{ row.name }}</span>&ngsp; @if (idleClass(row) === "is-idle-14") {
           <span class="idle-label">{{ "platform_idle_14" | translatePipe }}</span>
           } @else if (idleClass(row) === "is-idle-7") {
           <span class="idle-label">{{ "platform_idle_7" | translatePipe }}</span>
           }
         </div>
         <app-column-carousel-cell>
-          <div class="c-list-body-cell" appColumnSlide label="platform_col_owner">{{ row.ownerName ?? "—" }}</div>
-          <div class="c-list-body-cell" appColumnSlide label="platform_col_staff">{{ row.staffCount }}</div>
-          <div class="c-list-body-cell" appColumnSlide label="platform_col_joined">
+          <div
+            class="c-list-body-cell cell-line"
+            *appFallColumn="'ownerName'; label: 'platform_col_owner' | translatePipe"
+          >
+            {{ row.ownerName ?? "—" }}
+          </div>
+          <div
+            class="c-list-body-cell cell-nowrap c-num"
+            *appFallColumn="'staffCount'; label: 'platform_col_staff' | translatePipe"
+          >
+            {{ row.staffCount }}
+          </div>
+          <div
+            class="c-list-body-cell cell-nowrap"
+            *appFallColumn="'createdAt'; label: 'platform_col_joined' | translatePipe"
+          >
             {{ row.createdAt ? (row.createdAt | date: "dd/MM/yyyy") : "—" }}
           </div>
-          <div class="c-list-body-cell" appColumnSlide label="platform_col_last_activity">
+          <div
+            class="c-list-body-cell cell-nowrap"
+            *appFallColumn="'lastActivityAt'; label: 'platform_col_last_activity' | translatePipe"
+          >
             @if (row.lastActivityAt) { {{ row.lastActivityAt | date: "dd/MM/yyyy" }} } @else { {{ "never" |
             translatePipe }} }
           </div>
-          <div class="c-list-body-cell" appColumnSlide label="platform_col_active_days_7">{{ row.activeDays7 }}</div>
-          <div class="c-list-body-cell" appColumnSlide label="platform_col_events_total">{{ row.events.total }}</div>
-          <div class="c-list-body-cell" appColumnSlide label="platform_col_events_active">{{ row.events.active }}</div>
-          <div class="c-list-body-cell" appColumnSlide label="platform_col_events_closed">{{ row.events.closed }}</div>
-          <div class="c-list-body-cell" appColumnSlide label="platform_col_events_finished">
+          <div
+            class="c-list-body-cell cell-nowrap c-num"
+            *appFallColumn="'activeDays7'; label: 'platform_col_active_days_7' | translatePipe"
+          >
+            {{ row.activeDays7 }}
+          </div>
+          <div
+            class="c-list-body-cell cell-nowrap c-num"
+            *appFallColumn="'total'; label: 'platform_col_events_total' | translatePipe"
+          >
+            {{ row.events.total }}
+          </div>
+          <div
+            class="c-list-body-cell cell-nowrap c-num"
+            *appFallColumn="'active'; label: 'platform_col_events_active' | translatePipe"
+          >
+            {{ row.events.active }}
+          </div>
+          <div
+            class="c-list-body-cell cell-nowrap c-num"
+            *appFallColumn="'closed'; label: 'platform_col_events_closed' | translatePipe"
+          >
+            {{ row.events.closed }}
+          </div>
+          <div
+            class="c-list-body-cell cell-nowrap c-num"
+            *appFallColumn="'finished'; label: 'platform_col_events_finished' | translatePipe"
+          >
             {{ row.events.finished }}
           </div>
-          <div class="c-list-body-cell" appColumnSlide label="platform_col_close_rate" data-testid="close-rate">
+          <div
+            class="c-list-body-cell cell-nowrap c-num"
+            data-testid="close-rate"
+            *appFallColumn="'closeRate'; label: 'platform_col_close_rate' | translatePipe"
+          >
             {{ rate(row.closeRate) }}
           </div>
-          <div class="c-list-body-cell" appColumnSlide label="platform_col_last_event">
+          <div
+            class="c-list-body-cell cell-nowrap"
+            *appFallColumn="'lastEventDate'; label: 'platform_col_last_event' | translatePipe"
+          >
             {{ row.lastEventDate ? (row.lastEventDate | date: "dd/MM/yyyy") : "—" }}
           </div>
-          <div class="c-list-body-cell" appColumnSlide label="platform_frontdesk_col" data-testid="frontdesk-cell">
+          <div
+            class="c-list-body-cell cell-line"
+            data-testid="frontdesk-cell"
+            *appFallColumn="'frontDesk'; label: 'platform_frontdesk_col' | translatePipe"
+          >
             @if (row.frontDesk; as fd) { {{ fd.done }}/{{ fd.total }} · {{ "fd_status_" + fd.status | translatePipe }} ·
             <span data-testid="fd-level">{{ "fd_assistant_level_" + (fd.assistantLevel ?? 0) | translatePipe }}</span>
             } @else { — }
           </div>
-          <div class="c-list-body-cell c-num" appColumnSlide label="platform_col_fd_requests" data-testid="fd-requests">
+          <div
+            class="c-list-body-cell cell-nowrap c-num"
+            data-testid="fd-requests"
+            *appFallColumn="'fdRequests'; label: 'platform_col_fd_requests' | translatePipe"
+          >
             {{ fdNumber(fdStats_().get(row._id)?.requests) }}
           </div>
-          <div class="c-list-body-cell c-num" appColumnSlide label="platform_col_fd_median" data-testid="fd-median">
+          <div
+            class="c-list-body-cell cell-nowrap c-num"
+            data-testid="fd-median"
+            *appFallColumn="'fdMedian'; label: 'platform_col_fd_median' | translatePipe"
+          >
             {{ fdNumber(fdStats_().get(row._id)?.medianMinutesToDecision) }}
           </div>
-          <div class="c-list-body-cell c-num" appColumnSlide label="platform_col_fd_no_show" data-testid="fd-no-show">
+          <div
+            class="c-list-body-cell cell-nowrap c-num"
+            data-testid="fd-no-show"
+            *appFallColumn="'fdNoShow'; label: 'platform_col_fd_no_show' | translatePipe"
+          >
             {{ fdNumber(fdStats_().get(row._id)?.noShowRatePct) }}
           </div>
-          <div class="c-list-body-cell" appColumnSlide label="platform_col_internal">
+          <div class="c-list-body-cell" *appFallColumn="'internal'; label: 'platform_col_internal' | translatePipe">
             <label class="c-chip c-chip--toggle">
               <input type="checkbox" [checked]="row.internal" (change)="toggleInternal(row, $event)" />
               <span class="visually-hidden">{{ "platform_col_internal" | translatePipe }}</span>
             </label>
           </div>
-          <div class="c-list-body-cell" appColumnSlide label="platform_col_modules" data-testid="biz-modules">
+          <div
+            class="c-list-body-cell cell-line"
+            data-testid="biz-modules"
+            *appFallColumn="'modules'; label: 'platform_col_modules' | translatePipe"
+            [appTooltip]="modulesText(row)"
+          >
             {{ modulesText(row) }}
           </div>
-          <div class="c-list-body-cell" appColumnSlide label="platform_col_ai_month" data-testid="biz-ai-month">
+          <div
+            class="c-list-body-cell cell-nowrap"
+            data-testid="biz-ai-month"
+            *appFallColumn="'aiMonth'; label: 'platform_col_ai_month' | translatePipe"
+          >
             <span class="c-num">{{ aiMonthText(row) }}</span>
             @if (row.aiPrivate) {
             <span class="c-chip c-chip--tag c-chip--sm" data-testid="biz-private-tag"
@@ -200,13 +255,14 @@
             }
           </div>
         </app-column-carousel-cell>
-        <app-row-actions-menu class="col-actions c-col-actions c-list-body-cell" role="cell">
+        <app-row-actions-menu class="c-col-actions c-list-body-cell" role="cell">
           <a
             class="c-icon-btn"
             data-testid="report-link"
             routerLink="/report"
             [queryParams]="{ businessId: row._id }"
             [attr.aria-label]="'platform_col_report' | translatePipe"
+            [appTooltip]="'platform_col_report' | translatePipe"
           >
             <lucide-icon name="trending-up" [size]="16"></lucide-icon>
           </a>
@@ -216,6 +272,7 @@
             data-testid="biz-edit"
             (click)="editPlatform(row)"
             [attr.aria-label]="'platform_biz_edit' | translatePipe"
+            [appTooltip]="'platform_biz_edit' | translatePipe"
           >
             <lucide-icon name="settings" [size]="16"></lucide-icon>
           </button>
@@ -226,6 +283,7 @@
             data-testid="enter-business"
             (click)="enterBusiness(row)"
             [attr.aria-label]="'platform_enter_business' | translatePipe"
+            [appTooltip]="'platform_enter_business' | translatePipe"
           >
             <lucide-icon name="eye" [size]="16"></lucide-icon>
           </button>
@@ -236,6 +294,7 @@
             data-testid="grant-access"
             (click)="giveAccess(row)"
             [attr.aria-label]="'platform_grant_access' | translatePipe"
+            [appTooltip]="'platform_grant_access' | translatePipe"
           >
             <lucide-icon name="user-plus" [size]="16"></lucide-icon>
           </button>
@@ -246,16 +305,32 @@
             data-testid="fd-edit"
             (click)="editFrontDesk(row)"
             [attr.aria-label]="'platform_fd_edit' | translatePipe"
+            [appTooltip]="'platform_fd_edit' | translatePipe"
           >
             <lucide-icon name="pencil" [size]="16"></lucide-icon>
           </button>
           }
         </app-row-actions-menu>
       </div>
-      }
-    </div>
-  </div>
-  }
+      } }
+    </ng-container>
+
+    <ng-container shell-filters>
+      <div class="c-filter-section">
+        <div class="c-filter-category">
+          <span class="c-filter-category-label">{{ "sort" | translatePipe }}</span>
+          <div class="c-chip-group">
+            @for (col of columns; track col.key) {
+            <label class="c-chip c-chip--toggle">
+              <input type="radio" name="platform-sort" [checked]="sortKey_() === col.key" (change)="sortBy(col.key)" />
+              <span>{{ col.labelKey | translatePipe }}</span>
+            </label>
+            }
+          </div>
+        </div>
+      </div>
+    </ng-container>
+  </app-list-shell>
 
   <section class="ai-usage c-glass-panel" aria-labelledby="ai-usage-title">
     <h2 id="ai-usage-title" class="ai-usage-title">{{ "platform_ai_usage_title" | translatePipe }}</h2>
