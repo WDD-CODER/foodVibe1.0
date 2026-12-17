@@ -22,9 +22,9 @@
         type="button"
         (click)="toggleTypeWrapper()"
         class="c-chip c-chip--toggle"
-        [class.is-on]="yield.currentRecipeTypeDisplay_() === 'dish'"
+        [class.is-on]="typeDisplay_() === 'dish'"
       >
-        {{ yield.currentRecipeTypeDisplay_() | translatePipe }}
+        {{ typeDisplay_() | translatePipe }}
       </button>
       @if (sourceFileId_(); as fileId) {
         <app-source-file-button [fileId]="fileId" />
@@ -34,8 +34,7 @@
         <input
           formControlName="nameHebrew"
           [placeholder]="
-            ((yield.currentRecipeTypeDisplay_() === 'dish' ? 'dish_name_placeholder' : 'recipe_name_placeholder')
-              | translatePipe) + '...'
+            ((typeDisplay_() === 'dish' ? 'dish_name_placeholder' : 'recipe_name_placeholder') | translatePipe) + '...'
           "
           class="c-input recipe-name-input"
           [class.c-input--invalid]="
@@ -50,8 +49,7 @@
         />
         @if (form().get('nameHebrew')?.errors?.['duplicateName'] && form().get('nameHebrew')?.touched) {
           <span class="name-error-msg">{{
-            (yield.currentRecipeTypeDisplay_() === 'dish' ? 'duplicate_dish_name' : 'duplicate_recipe_name')
-              | translatePipe
+            (typeDisplay_() === 'dish' ? 'duplicate_dish_name' : 'duplicate_recipe_name') | translatePipe
           }}</span>
           @if (form().get('nameHebrew')?.errors?.['duplicateName']; as dup) {
             @if (dup._id) {
@@ -88,13 +86,13 @@
           [value]="yield.primaryAmount_()"
           [unit]="yield.primaryUnitLabel_()"
           [unitOptions]="yield.primaryUnitOptions_()"
-          [minAmount]="yield.currentRecipeTypeDisplay_() === 'dish' ? 1 : 0"
+          [minAmount]="typeDisplay_() === 'dish' ? 1 : 0"
           [stepOptions]="{ unit: yield.primaryUnitLabel_() }"
           (valueChange)="onPrimaryAmountChange($event)"
           (unitChange)="onPrimaryUnitChange($event)"
           (createUnit)="onCreateUnit($event)"
         />
-        @if (yield.currentRecipeTypeDisplay_() !== 'dish' && yield.yieldDiffersFromComputed_()) {
+        @if (typeDisplay_() !== 'dish' && yield.yieldDiffersFromComputed_()) {
           <button
             type="button"
             class="c-chip c-chip--tag c-chip--sm c-chip--amber yield-sync"
@@ -104,7 +102,7 @@
             <lucide-icon name="refresh-cw" [size]="12"></lucide-icon>
           </button>
         }
-        @if (yield.currentRecipeTypeDisplay_() === 'dish' && yield.isManualOverride_() && savedPortions() !== null) {
+        @if (typeDisplay_() === 'dish' && yield.isManualOverride_() && savedPortions() !== null) {
           <button
             type="button"
             class="c-chip c-chip--tag c-chip--sm c-chip--amber yield-sync"

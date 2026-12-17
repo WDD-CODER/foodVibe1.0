@@ -21,7 +21,7 @@ Singleton services for data, state, modals, HTTP concerns, logging, export, and 
 | `kitchen-state.service.ts` | Central state for kitchen flows; save/delete methods return Promises | KitchenStateService |
 | `live.service.ts` | One Server-Sent Events channel per signed-in tab; routes notices to the data services (`onRemoteChange`) and `session-ended` to sign-out (plan 872) | LiveService |
 | `password-reset.service.ts` | The two public password-reset calls: `requestLink(email)`, `setNewPassword(token, plain)` (hashes in the browser; plan 790) | PasswordResetService |
-| `return-to.service.ts` | Safe `returnUrl` reader and the pending line kept while the person adds something elsewhere | ReturnToService, ReturnToPending |
+| `return-to.service.ts` | Safe `returnUrl` reader and the pending line kept while the person adds something elsewhere; kept drafts can be peeked (plan 905, the recipe leave chain) | ReturnToService, ReturnToPending |
 | `metadata-registry.service.ts` | Categories, allergens, units registry | MetadataRegistryService |
 | `taxonomy-store.service.ts` | Single store for all taxonomy terms (categories, units, preparations…); the registry services are thin facades over it and load through `loadSafely` / `reloadSafely` | TaxonomyStore, TermInUseError, TermReadOnlyError, TaxonomyLoadLog |
 | `unit-registry.service.ts` | Units (mass, volume, dish); `awaitUnitCreated()` resolves the saved unit or null | UnitRegistryService, SYSTEM_UNITS |
