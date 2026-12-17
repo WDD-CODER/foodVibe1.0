@@ -46,6 +46,19 @@ describe('PlanSnapshotService', () => {
     expect(snapshot.at).toBeGreaterThan(0)
   })
 
+  it('takes the counted stock off the supplier rows, like the order card (plan 925)', () => {
+    const service = TestBed.inject(PlanSnapshotService)
+    const full = service.buildFor(input.event).suppliers.find((s) => s.name === 'ירקן')?.plannedCost ?? 0
+    const counted = [{ productId: input.products[0]._id, baseQuantity: 1000, countedAt: Date.now() }]
+    const offset = service.buildFor(input.event, undefined, counted).suppliers.find((s) => s.name === 'ירקן')
+    expect(full).toBeCloseTo(164, 2)
+    expect(offset?.plannedCost).toBeLessThan(full)
+    // no counts (a role that may not read them): the full amounts
+    expect(
+      service.buildFor(input.event, undefined, []).suppliers.find((s) => s.name === 'ירקן')?.plannedCost
+    ).toBeCloseTo(full, 9)
+  })
+
   it('uses the live plan it is given instead of running the engine again', () => {
     const snapshot = TestBed.inject(PlanSnapshotService).buildFor(input.event, plan)
     expect(planFor).not.toHaveBeenCalled()

@@ -343,7 +343,7 @@ export class MenuIntelligencePage implements AfterViewInit, OnInit, OnDestroy {
   /** The event the live form describes (money fields included): what the engine and the pricing meter read. */
   protected readonly liveEvent_ = computed(() => {
     this.formValueVersion_() // depend on form changes
-    return this.buildEventFromForm()
+    return { ...this.buildEventFromForm(), _id: this.editingId_() ?? '' }
   })
   /** The whole `EventPlan` of the live form: cost, partial and missing items (plan 444). */
   protected readonly menuPlan_ = computed(() => this.eventPlan_.planFor(this.liveEvent_()))
@@ -681,9 +681,8 @@ export class MenuIntelligencePage implements AfterViewInit, OnInit, OnDestroy {
     const item = this.getItemsArray(sectionIndex).at(itemIndex)
     const recipeId = item?.get('recipeId')?.value as string | undefined
     if (!recipeId) return 0
-    return roundMoney(
-      this.eventPlan_.costFor(recipeId, this.menuPortions_.at(sectionIndex, itemIndex)?.portions ?? 0).cost
-    )
+    const portions = this.menuPortions_.at(sectionIndex, itemIndex)?.portions ?? 0
+    return roundMoney(this.eventPlan_.costFor(recipeId, portions, this.editingId_() ?? '').cost)
   }
 
   protected getDishMetaKey(sectionIndex: number, itemIndex: number): string {
@@ -780,7 +779,7 @@ export class MenuIntelligencePage implements AfterViewInit, OnInit, OnDestroy {
     group.patchValue({
       recipeId: recipe._id,
       recipeType,
-      food_cost_money: roundMoney(this.eventPlan_.costFor(recipe._id, derivedPortions).cost),
+      food_cost_money: roundMoney(this.eventPlan_.costFor(recipe._id, derivedPortions, this.editingId_() ?? '').cost),
       serving_portions: startingSharePerGuest(recipeType, recipe, this.getGuestCount())
     })
     this.pickerSearch_.dish.setQuery(this.getDishMetaKey(sectionIndex, itemIndex), '')
@@ -977,7 +976,7 @@ export class MenuIntelligencePage implements AfterViewInit, OnInit, OnDestroy {
     const name = typed ? uniqueMenuName(typed, others) : dateMenuName(others)
     if (name !== this.form_.value.name) this.form_.patchValue({ name })
     // Adds the pricing cache and keeps the stored logistics (the form has no logistics control).
-    const event = this.menuEventSave_.prepareForSave(this.buildEventFromForm(), this.menuPlan_(), id)
+    const event = await this.menuEventSave_.prepareForSave(this.buildEventFromForm(), this.menuPlan_(), id)
     const now = Date.now()
     if (id) {
       const cleared = Object.fromEntries(this.storedTexts_.map((field) => [field, '']))

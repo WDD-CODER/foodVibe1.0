@@ -265,6 +265,7 @@
                   [editingDishField]="editingDishField_()"
                   [portionInfo]="menuPortions_.at(sectionIndex, itemIndex)"
                   [guestCount]="getGuestCount()"
+                  [eventId]="editingId_()"
                   (remove)="removeItem(sectionIndex, itemIndex)"
                   (buildUnlinked)="buildUnlinkedDish(sectionIndex, itemIndex)"
                   (selectRecipe)="selectRecipe(sectionIndex, itemIndex, $event.recipe)"

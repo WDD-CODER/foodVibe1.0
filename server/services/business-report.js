@@ -53,8 +53,11 @@ function computeMetrics(events, usageDates, win) {
   const finished = events.filter(e => at(e.closing?.finishedAt))
   const priced = closed.filter(e => e.pricing?.partial !== true && isNum(e.pricing?.revenue) && e.pricing.revenue > 0)
 
-  const withProfitPct = priced.filter(e => isNum(e.pricing.profitPct))
-  const withProfit = priced.filter(e => isNum(e.pricing.profit))
+  // Plan 925: the frozen plan's profit (what the closing dialog shows) when the event has one, the live pricing otherwise.
+  const profitPctOf = e => (isNum(e.planSnapshot?.plannedProfitPct) ? e.planSnapshot.plannedProfitPct : e.pricing.profitPct)
+  const profitOf = e => (isNum(e.planSnapshot?.plannedProfit) ? e.planSnapshot.plannedProfit : e.pricing.profit)
+  const withProfitPct = priced.filter(e => isNum(profitPctOf(e)))
+  const withProfit = priced.filter(e => isNum(profitOf(e)))
   const guests = sum(withProfit, e => (isNum(e.guestCount) ? e.guestCount : 0))
 
   const accuracyRows = finished.flatMap(e => {
@@ -78,9 +81,9 @@ function computeMetrics(events, usageDates, win) {
     revenue: count(sum(closed, closedRevenue)),
     revenuePerEvent: rate(closed.length, closed.length ? mean(closed, closedRevenue) : 0),
     foodCostPct: rate(priced.length, priced.length ? mean(priced, e => ((e.pricing.foodCost ?? 0) / e.pricing.revenue) * 100) : 0),
-    profitPct: rate(withProfitPct.length, withProfitPct.length ? mean(withProfitPct, e => e.pricing.profitPct) : 0),
+    profitPct: rate(withProfitPct.length, withProfitPct.length ? mean(withProfitPct, profitPctOf) : 0),
     profitPerGuest: guests > 0
-      ? rate(withProfit.length, sum(withProfit, e => e.pricing.profit) / guests)
+      ? rate(withProfit.length, sum(withProfit, profitOf) / guests)
       : { value: null, enough: false, n: withProfit.length },
     pricingAccuracyPts: rate(accuracyRows.length, accuracyRows.length ? accuracyRows.reduce((a, b) => a + b, 0) / accuracyRows.length : 0),
     supplierOverrunPct: plannedSum > 0
@@ -170,7 +173,7 @@ function findingsOf(events, business, win) {
 }
 
 const PROJECTION = {
-  createdAt: 1, guestCount: 1, pricing: 1, 'planSnapshot.plannedRevenue': 1, 'planSnapshot.plannedProfitPct': 1,
+  createdAt: 1, guestCount: 1, pricing: 1, 'planSnapshot.plannedRevenue': 1, 'planSnapshot.plannedProfitPct': 1, 'planSnapshot.plannedProfit': 1,
   'planSnapshot.extraCosts': 1, 'planSnapshot.labourCost': 1, 'closing.actualLabourCosts': 1, 'closing.suppliers.supplierId': 1, 'closing.suppliers.name': 1, 'closing.suppliers.planned': 1,
   'closing.suppliers.actualPaid': 1, 'closing.actualExtraCosts': 1, 'closing.actualRevenue': 1, 'closing.finishedAt': 1,
   'closing.purchases.amount': 1,

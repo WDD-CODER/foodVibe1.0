@@ -2,7 +2,8 @@ import { Injectable, inject } from '@angular/core'
 import type { MenuEvent } from '@models/menu-event.model'
 import { BusinessService } from '@services/business.service'
 import { KitchenStateService } from '@services/kitchen-state.service'
-import { PlanSnapshotService, type LivePlan } from '@services/plan-snapshot.service'
+import type { LivePlan } from '@services/plan-snapshot.service'
+import { EventSnapshotService } from './event-snapshot.service'
 import { MenuEventDataService } from '@services/menu-event-data.service'
 import {
   computeEventPricing,
@@ -25,9 +26,9 @@ export class MenuEventSaveService {
   private readonly kitchenState_ = inject(KitchenStateService)
   private readonly business_ = inject(BusinessService)
   private readonly menuEventData_ = inject(MenuEventDataService)
-  private readonly snapshots_ = inject(PlanSnapshotService)
+  private readonly snapshots_ = inject(EventSnapshotService)
 
-  prepareForSave(event: EventToSave, plan: LivePlan, editingId: string | null): EventToSave {
+  async prepareForSave(event: EventToSave, plan: LivePlan, editingId: string | null): Promise<EventToSave> {
     const portions = computePortions({ ...event, _id: editingId ?? '' }, this.kitchenState_.recipes_())
     const settings = this.business_.business_()?.settings ?? DEFAULT_PRICING_SETTINGS
     const pricing = computeEventPricing(plan, toPricingEvent(event, portions), settings)
@@ -38,7 +39,7 @@ export class MenuEventSaveService {
     const refresh = !!stored && shouldRefreshOnSave(stored.stage, stored.planSnapshot)
     return {
       ...rest,
-      ...(refresh && { planSnapshot: this.snapshots_.buildFor(event, plan) }),
+      ...(refresh && { planSnapshot: await this.snapshots_.build(event, plan) }),
       pricing: toPricingCache(pricing, Date.now()),
       performanceTags: event.performanceTags && {
         ...event.performanceTags,

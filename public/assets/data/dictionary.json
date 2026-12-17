@@ -1573,6 +1573,8 @@
     "closing_difference": "הפרש",
     "closing_partial": "חלקית",
     "closing_overrun": "חריגה של {{pct}}% ({{amount}})",
+    "closing_within": "בטווח",
+    "closing_actual_costs": "עלות בפועל",
     "closing_missing_amounts": "חסרים סכומים ל-{{count}} ספקים",
     "closing_finish": "סיים אירוע",
     "closing_reopen": "פתח מחדש",

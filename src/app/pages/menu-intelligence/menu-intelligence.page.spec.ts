@@ -56,6 +56,7 @@ interface PageUnderTest {
   hasRealChanges(): boolean
   saveAndWait(): Promise<boolean>
   openDesigner(): Promise<void>
+  liveEvent_(): MenuEvent
 }
 
 const design = (_id: string, name: string, createdAt: number): MenuDesign =>
@@ -87,6 +88,7 @@ describe('MenuIntelligencePage — menu design (plan 769)', () => {
   let updateMenuEvent: jasmine.Spy
   let navigate: jasmine.Spy
   let ensureLoaded: jasmine.Spy
+  let planFor: jasmine.Spy
 
   const businessDoc = signal({ menuDesign: { defaultDesignId: 'd2' } })
   /** A third design with a picture; the address answers nothing, so the sheet keeps the A4 picture shape. */
@@ -119,6 +121,7 @@ describe('MenuIntelligencePage — menu design (plan 769)', () => {
     userMsg = jasmine.createSpyObj<UserMsgService>('UserMsgService', ['onSetErrorMsg', 'onSetSuccessMsg'])
     updateMenuEvent = jasmine.createSpy('updateMenuEvent').and.callFake(async (saved: MenuEvent) => saved)
     navigate = jasmine.createSpy('navigate').and.resolveTo(true)
+    planFor = jasmine.createSpy('planFor').and.returnValue({})
     ensureLoaded = jasmine.createSpy('ensureLoaded').and.callFake(async () => loadFailed.set(!!options.loadFails))
 
     await TestBed.configureTestingModule({
@@ -155,7 +158,7 @@ describe('MenuIntelligencePage — menu design (plan 769)', () => {
         { provide: MetadataRegistryService, useValue: { allMenuTypes_: signal([]), getMenuTypeFields: () => [] } },
         { provide: MenuSectionCategoriesService, useValue: { sectionCategories_: signal([]) } },
         { provide: MenuEventTypeService, useValue: { allEventTypes_: signal([]) } },
-        { provide: EventPlanService, useValue: { planFor: () => ({}), costFor: () => ({ cost: 0 }) } },
+        { provide: EventPlanService, useValue: { planFor, costFor: () => ({ cost: 0 }) } },
         { provide: ExportService, useValue: {} },
         { provide: HeroFabService, useValue: { setPageActions: () => {}, clearPageActions: () => {} } },
         { provide: ConfirmModalService, useValue: {} },
@@ -238,6 +241,19 @@ describe('MenuIntelligencePage — menu design (plan 769)', () => {
     expect(query('app-empty-state')).not.toBeNull()
     expect(query('.paper')).toBeNull()
     expect(page.hasRealChanges()).toBeFalse()
+  })
+
+  it('plan 925: the live event carries the saved id, so the engine finds the stored supplier moves', async () => {
+    await render()
+
+    expect(page.liveEvent_()._id).toBe('ev1')
+    expect(planFor.calls.mostRecent().args[0]._id).toBe('ev1')
+  })
+
+  it('plan 925: a new menu has an empty id', async () => {
+    await render({ noRouteId: true })
+
+    expect(page.liveEvent_()._id).toBe('')
   })
 
   describe('with the menu_design module off', () => {

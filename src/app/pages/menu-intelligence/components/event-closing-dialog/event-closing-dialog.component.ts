@@ -14,7 +14,7 @@ import { KitchenStateService } from '@services/kitchen-state.service'
 import { LoggingService } from '@services/logging.service'
 import { MenuEventDataService } from '@services/menu-event-data.service'
 import { PermissionService } from '@services/permission.service'
-import { PlanSnapshotService } from '@services/plan-snapshot.service'
+import { EventSnapshotService } from '../../services/event-snapshot.service'
 import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
 import type { ClosingPurchase, ClosingSupplier, EventClosing, MenuEvent } from '@models/menu-event.model'
@@ -74,7 +74,7 @@ export class EventClosingDialogComponent {
   private readonly permission = inject(PermissionService)
   private readonly business = inject(BusinessService)
   private readonly kitchenState = inject(KitchenStateService)
-  private readonly snapshots = inject(PlanSnapshotService)
+  private readonly snapshots = inject(EventSnapshotService)
   private readonly cloudinary = inject(CloudinaryService)
   private readonly confirmModal = inject(ConfirmModalService)
   private readonly translation = inject(TranslationService)
@@ -328,7 +328,7 @@ export class EventClosingDialogComponent {
     if (!event || this.isBusy_()) return
     if (!(await this.confirmModal.open('closing_refresh_confirm', { saveLabel: 'closing_refresh_plan' }))) return
     this.isBusy_.set(true)
-    await this.pipeline.refreshPlan(event._id, this.snapshots.buildFor(event))
+    await this.pipeline.refreshPlan(event._id, await this.snapshots.build(event))
     this.draft_.set(null)
     this.isBusy_.set(false)
   }
@@ -476,6 +476,10 @@ export class EventClosingDialogComponent {
         .replace('{{amount}}', formatMoney(variance.diff))
     }
     if (variance.kind === 'under') return `${formatPct1(variance.pct ?? 0)} (${formatMoney(variance.diff)})`
+    if (variance.kind === 'within') {
+      const word = this.translation.translate('closing_within')
+      return `+${formatMoney(variance.diff)} (${formatPct1(variance.pct ?? 0)}) ${word}`
+    }
     return ''
   }
 }
