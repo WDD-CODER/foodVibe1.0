@@ -466,6 +466,22 @@ describe('InventoryProductListComponent', () => {
       expect(trash().getAttribute('aria-disabled')).toBeNull()
     })
 
+    it('plan 917: a staff user has no "מחיר" column and no ₪ amount; the owner keeps them', () => {
+      const headerTexts = (): string[] =>
+        Array.from(fixture.nativeElement.querySelectorAll('.c-grid-header-cell') as NodeListOf<HTMLElement>).map((el) =>
+          (el.textContent ?? '').trim()
+        )
+      signIn('staff')
+      expect(headerTexts()).not.toContain('price')
+      expect(fixture.nativeElement.querySelector('.col-price')).toBeNull()
+      expect(firstRow().textContent).not.toContain('₪')
+      expect((component as any).columns_().map((c: { id: string }) => c.id)).not.toContain('price')
+      expect((component as any).displayRows_().every((r: { unpriced: boolean }) => !r.unpriced)).toBeTrue()
+      signIn('owner')
+      expect((component as any).columns_().map((c: { id: string }) => c.id)).toContain('price')
+      expect(fixture.nativeElement.querySelector('.col-price')).not.toBeNull()
+    })
+
     it('a staff member sees both on a product someone else made, disabled, so the menu is never empty', () => {
       signIn('staff')
       expect(edit().getAttribute('aria-disabled')).toBe('true')

@@ -33,6 +33,7 @@ describe('EventStageBarComponent', () => {
   let userMsg: jasmine.SpyObj<UserMsgService>
   let eventData: { allMenuEvents_: unknown; updateMenuEvent: jasmine.Spy }
   let allowed: Record<string, boolean>
+  let isStaff: boolean
   let clients: Client[]
   let confirmAnswer: boolean
   let snapshots: { build: jasmine.Spy }
@@ -66,6 +67,7 @@ describe('EventStageBarComponent', () => {
     confirmAnswer = true
     confirmOpen = jasmine.createSpy('open').and.callFake(() => Promise.resolve(confirmAnswer))
     allowed = { changeStage: true, edit: true, editMoney: true }
+    isStaff = false
     clients = [
       { _id: 'c1', name: 'דנה', phone: '0521234567', phoneNormalized: '0521234567', clientType: 'private' },
       { _id: 'c2', name: 'רוני', phone: '0539999999', phoneNormalized: '0539999999', clientType: 'private' }
@@ -93,7 +95,10 @@ describe('EventStageBarComponent', () => {
           provide: ClientDataService,
           useValue: { allClients_: () => clients, getClientById: (id: string) => clients.find((c) => c._id === id) }
         },
-        { provide: PermissionService, useValue: { can: (action: string) => allowed[action], isOwner_: () => true } },
+        {
+          provide: PermissionService,
+          useValue: { can: (action: string) => allowed[action], isOwner_: () => true, isStaff_: () => isStaff }
+        },
         { provide: TranslationService, useValue: { translate: (key: string) => `T:${key}` } },
         { provide: UserMsgService, useValue: userMsg },
         { provide: ConfirmModalService, useValue: { open: confirmOpen } }
@@ -236,6 +241,23 @@ describe('EventStageBarComponent', () => {
     expect(amount.getAttribute('aria-disabled')).toBe('true')
     expect(amount.readOnly).toBeTrue()
     expect(amount.value).toBe('2000')
+  })
+
+  it('plan 917: a staff user has no deposit link, chip or fields', async () => {
+    allowed['editMoney'] = false
+    isStaff = true
+    await setup({ ...base, deposit: { amount: 15000, date: '2026-11-01' } })
+    expect(stageLink('deposit_details')).toBeUndefined()
+    expect(el.querySelector('.stage-link-summary')).toBeNull()
+    expect(el.querySelector('#stage-deposit-amount')).toBeNull()
+    expect(el.textContent).not.toContain('15,000')
+    expect(el.textContent).not.toContain('2026-11-01')
+  })
+
+  it('plan 917: the owner keeps the deposit chip', async () => {
+    await setup({ ...base, deposit: { amount: 15000, date: '2026-11-01' } })
+    expect(stageLink('deposit_details')).toBeDefined()
+    expect(el.querySelector('.stage-link-summary')?.textContent).toContain('2026-11-01')
   })
 
   describe('client row (plan 516)', () => {

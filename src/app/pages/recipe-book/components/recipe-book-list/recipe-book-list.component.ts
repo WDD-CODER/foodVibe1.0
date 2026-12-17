@@ -122,7 +122,7 @@ export class RecipeBookListComponent implements OnInit, OnDestroy {
    * Declared columns (plans 746, 747): they fall into the switching column rating → labels → allergens → cost →
    * type. Only the name and the actions stay. A one-line column's `min` is its content plus the cell padding.
    */
-  protected readonly columns: readonly ListColumn[] = [
+  private readonly allColumns_: readonly ListColumn[] = [
     { id: 'name', track: '2fr', min: '12rem', phoneMin: '8rem', stay: true },
     { id: 'type', track: '1fr', min: '5rem' },
     { id: 'labels', track: '1fr', min: '7rem', fall: 2 },
@@ -144,6 +144,11 @@ export class RecipeBookListComponent implements OnInit, OnDestroy {
   private readonly metadataRegistry = inject(MetadataRegistryService)
   private readonly userService = inject(UserService)
   private readonly permission = inject(PermissionService)
+  /** Plan 917 (ADR 0038): a staff user is never sent prices, so the recipe book has no cost column for him. */
+  protected readonly hideCost_ = computed(() => this.permission.isStaff_())
+  protected readonly columns_ = computed<readonly ListColumn[]>(() =>
+    this.hideCost_() ? this.allColumns_.filter((c) => c.id !== 'cost') : this.allColumns_
+  )
   private readonly moduleService = inject(ModuleService)
   private readonly heroFab = inject(HeroFabService)
   private readonly aiRecipeModal = inject(AiRecipeModalService)

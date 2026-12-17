@@ -11,8 +11,8 @@ export interface ShoppingListTable {
   headerRow: string[]
   /** Grouped by category (unlinked and deleted groups last); each row is category, product, qty, unit, purchase units, line total, note. */
   rows: ExportSectionRow[]
-  /** The last "total" row; the line total cell is `eventFoodCost`. */
-  totalRow: ExportSectionRow
+  /** The last "total" row; the line total cell is `eventFoodCost`. `null` in a table built without money (plan 917). */
+  totalRow: ExportSectionRow | null
   /** Engine errors, one text each, shown under the table. */
   notes: string[]
 }
@@ -45,7 +45,32 @@ export function shoppingGroupOf(
   return { rank: GROUP_RANK.category, label: first ? t(first) : t('general_group') }
 }
 
-export function buildShoppingListTable(plan: EventPlan, products: Product[], t: Translate): ShoppingListTable {
+/** Plan 917: `withoutMoney` (a staff user's table) leaves out the line-total column and the total row. */
+export interface ShoppingListTableOptions {
+  withoutMoney?: boolean
+}
+
+export function buildShoppingListTable(
+  plan: EventPlan,
+  products: Product[],
+  t: Translate,
+  options: ShoppingListTableOptions = {}
+): ShoppingListTable {
+  const table = buildFullShoppingListTable(plan, products, t)
+  if (!options.withoutMoney) return table
+  const withoutLineTotal = (row: ExportSectionRow): ExportSectionRow => row.filter((_, i) => i !== LINE_TOTAL_COLUMN)
+  return {
+    headerRow: withoutLineTotal(table.headerRow) as string[],
+    rows: table.rows.map(withoutLineTotal),
+    totalRow: null,
+    notes: table.notes
+  }
+}
+
+/** The position of the line-total cell in every row of the table. */
+const LINE_TOTAL_COLUMN = 5
+
+function buildFullShoppingListTable(plan: EventPlan, products: Product[], t: Translate): ShoppingListTable {
   const productsById = new Map(products.map((p) => [p._id, p]))
 
   const entries = plan.rawLines.map((line) => ({ line, group: shoppingGroupOf(line, productsById, t) }))

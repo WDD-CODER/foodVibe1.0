@@ -173,6 +173,8 @@ export class SupplierOrdersComponent {
   })
   /** Owner only: staff see the hint but get no move or undo button. */
   protected readonly canMove_ = computed(() => this.permission_.can('editMoney', { type: 'menuEvents' }))
+  /** Plan 917 (ADR 0038): a staff user is never sent prices; the cards keep items and quantities, never a total. */
+  protected readonly hideMoney_ = computed(() => this.permission_.isStaff_())
   protected readonly canSaveMove_ = computed(() => !!this.event()._id && !!this.stored_())
   /** Plan 836: the stored event's id for the shopping sheet; null while the event is not saved. */
   protected readonly shoppingEventId_ = computed(() => this.stored_()?._id ?? null)

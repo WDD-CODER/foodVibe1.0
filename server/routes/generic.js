@@ -34,7 +34,7 @@ const { PRODUCT_NAME_TAKEN, findProductNameClash, isRename } = require('../utils
 const { PHONE_TAKEN, findLiveClientByPhoneKey, insertClientOrJoin, refreshClientEvents } = require('../utils/client-upsert');
 // Plan 913: a delete remembers what it took away (recipe lines, supplier prices) so a restore puts it back.
 const { DeleteLinksRefusal, stripProductFromRecipes, restoreProductLines, unlinkSupplierRemembering, relinkSupplier } = require('../utils/delete-links');
-const { assertCan, staffProjection, stripMoneyFields, moneyFieldsChanged, LOCKED_TAXONOMY_KINDS, SYSTEM_TYPES } = require('../utils/permissions');
+const { assertCan, staffProjection, stripMoneyFields, moneyFieldsChanged, hideMoneyFromStaff, restoreHiddenMoney, LOCKED_TAXONOMY_KINDS, SYSTEM_TYPES } = require('../utils/permissions');
 
 const router = Router();
 
@@ -177,6 +177,9 @@ const readProjection = (req, type) => {
   // Plan 548: the business-routing WhatsApp id never leaves the server, for any caller.
   return type === PROFILES ? { ...trimmed, 'whatsapp.phoneNumberId': 0 } : trimmed;
 };
+
+/** Plan 917 (ADR 0038): what this caller may read of a stored document (or list); staff never get the money fields. */
+const forReader = (req, type, docOrDocs) => hideMoneyFromStaff(req.user, type, docOrDocs);
 
 /**
  * Plan 512 / 544: a client's `phoneNormalized` is always the digits of its `phone` and its `phoneKey` the match key
@@ -357,7 +360,7 @@ router.get('/:type', optionalToken, expireRequestsOnRead, async (req, res) => {
       const serializeMs = Date.now() - serializeStart;
       req.log.debug({ event: 'data.query.perf', type: req.params.type, docs: docs.length, bytes, mongoMs, serializeMs });
     }
-    res.json(docs);
+    res.json(forReader(req, req.params.type, docs));
   } catch (err) {
     req.log.error({ err, event: 'data.query.failed' });
     res.status(500).json({ error: 'Server error' });
@@ -408,7 +411,7 @@ router.get('/:type/search', optionalToken, async (req, res) => {
       )
       .limit(limit)
       .toArray();
-    res.json(docs);
+    res.json(forReader(req, req.params.type, docs));
   } catch (err) {
     req.log.error({ err, event: 'data.search.failed' });
     res.status(500).json({ error: 'Server error' });
@@ -477,7 +480,7 @@ router.get('/:type/trash', verifyToken, requireSoftDelete, async (req, res) => {
       .find(await withEventVisibility(req, req.params.type, { ...scopeFilter(req), ...IN_TRASH }), { projection: readProjection(req, req.params.type) })
       .sort({ deletedAt: -1 })
       .toArray();
-    res.json(docs);
+    res.json(forReader(req, req.params.type, docs));
   } catch (err) {
     req.log.error({ err, event: 'data.trash_list.failed' });
     res.status(500).json({ error: 'Server error' });
@@ -585,7 +588,7 @@ router.put('/:type/:id/restore', verifyToken, requireSoftDelete, async (req, res
       delete restored.unlinkedFromProducts;
     }
     if (req.params.type === EVENTS) await refreshClientEvents(mongoose.connection.db, scopeFilter(req).businessId, [restored.clientId]);
-    res.json(restored);
+    res.json(forReader(req, req.params.type, restored));
   } catch (err) {
     if (err.code === 11000 && req.params.type === CLIENTS) return res.status(409).json(PHONE_TAKEN);
     req.log.error({ err, event: 'data.trash_restore.failed' });
@@ -608,7 +611,7 @@ router.get('/:type/:id', optionalToken, expireRequestsOnRead, async (req, res) =
     if (!doc) {
       return res.status(404).json({ error: `Cannot get, Item ${req.params.id} of type: ${req.params.type} does not exist` });
     }
-    res.json(doc);
+    res.json(forReader(req, req.params.type, doc));
   } catch (err) {
     req.log.error({ err, event: 'data.get.failed' });
     res.status(500).json({ error: 'Server error' });
@@ -734,7 +737,7 @@ router.post('/:type', verifyToken, async (req, res) => {
     if (entityType === TAXONOMY && shared) {
       await foldOwnTerms(doc.kind, doc.key);
     }
-    res.status(201).json(doc);
+    res.status(201).json(forReader(req, entityType, doc));
   } catch (err) {
     if (err.code === 11000 && dishDuplicate(req.params.type)) return res.status(409).json(dishDuplicate(req.params.type));
     if (err.code === 11000 && req.params.type === PROFILES) {
@@ -871,6 +874,8 @@ router.put('/:type/:id', verifyToken, async (req, res) => {
       }
       // Plan 724: a closed month is frozen.
       if (req.params.type === DISH_MONTHS && current.closedAt) return res.status(409).json(MONTH_CLOSED);
+      // Plan 917: staff were never sent the money; put the stored values back before the money check and the write.
+      if (req.user.businessRole === 'staff') updatable = restoreHiddenMoney(req.params.type, current, updatable);
       if (isTerm && updatable.kind !== undefined && updatable.kind !== current.kind) {
         return res.status(400).json({ error: "A term's kind cannot change" });
       }
@@ -937,6 +942,7 @@ router.put('/:type/:id', verifyToken, async (req, res) => {
     } else if (!SYSTEM_TYPES.includes(req.params.type)) {
       // Types without a v2 schema skip the merge above; the permission check still needs the stored doc.
       const current = await col(req.params.type).findOne(filter);
+      if (current && req.user.businessRole === 'staff') updatable = restoreHiddenMoney(req.params.type, current, updatable);
       if (current && !authorizeEdit(req, res, req.params.type, current, { ...current, ...updatable })) return;
     }
 
@@ -966,7 +972,7 @@ router.put('/:type/:id', verifyToken, async (req, res) => {
     }
     // Plan 548: the WhatsApp routing id is not sent back either.
     if (req.params.type === PROFILES && result.whatsapp) delete result.whatsapp.phoneNumberId;
-    res.json(result);
+    res.json(forReader(req, req.params.type, result));
   } catch (err) {
     if (err.code === 11000 && req.params.type === CLIENTS) return res.status(409).json(PHONE_TAKEN);
     if (err.code === 11000 && dishDuplicate(req.params.type)) return res.status(409).json(dishDuplicate(req.params.type));
