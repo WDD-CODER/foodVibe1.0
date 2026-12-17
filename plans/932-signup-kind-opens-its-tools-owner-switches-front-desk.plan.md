@@ -77,6 +77,8 @@ server/test/frontdesk-runs.test.js
 server/test/invoice-memory.test.js
 server/test/prep-sheets.test.js
 server/test/restaurant-registry.test.js
+src/app/pages/diagnosis/diagnosis.guard.spec.ts
+src/app/pages/monthly-plan/monthly-plan.guard.spec.ts
 docs/workflow-kit/manifest.json
 ```
 
@@ -210,3 +212,4 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - Evidence: `pnpm exec ng test` on module.guard, front-desk-profile-data.service and frontdesk-settings.page specs → 48 of 48 SUCCESS.
 - Evidence: `pnpm run build`, `lint`, `lint:icons`, `lint:no-native-select`, kit-manifest-check, kit-checks, override/ledger/breadcrumbs checks → exit 0; log-query → SKIP (no database).
 - Not written: the `[ui]` e2e specs (`e2e/ui/932-*.spec.ts`) — `e2e/ui` is outside the Read-Write Scope; the `[ui]`/`[human]` items stay for the run's browser step.
+- scope extended: src/app/pages/diagnosis/diagnosis.guard.spec.ts, src/app/pages/monthly-plan/monthly-plan.guard.spec.ts — their TestBed needs UserMsgService/TranslationService providers now that module.guard injects them
