@@ -99,7 +99,9 @@ describe('plan 724: dish analysis types', () => {
     }
   })
   it('a staff read hides every non-base field', () => {
-    expect(staffProjection('menuDishes')).toMatchObject({ name: 0, priceWithVat: 0, typedCost: 0 })
+    const dish = staffProjection('menuDishes')
+    expect(dish).toMatchObject({ priceWithVat: 0, typedCost: 0, costSource: 0, recipeId: 0, productId: 0, productAmount: 0, productUnit: 0, components: 0, costSnapshot: 0 })
+    for (const f of ['name', 'course', 'active', 'note']) expect(dish[f]).toBeUndefined()
     expect(staffProjection('dishSalesMonths')).toMatchObject({ rows: 0, month: 0, frozen: 0 })
     expect(staffProjection('dishSalesAliases')).toMatchObject({ name: 0, nameKey: 0 })
     expect(staffProjection('menuDishes')._id).toBeUndefined()
