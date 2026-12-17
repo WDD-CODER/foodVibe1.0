@@ -65,9 +65,42 @@ describe('close', () => {
     expect(generic.status).toBe(409)
   })
 
-  it('closes a month that has no dish sales month', async () => {
+  it('a month with no dish sales month gets one, already frozen, and a reopen thaws it (plan 924)', async () => {
     await open('2026-10')
+    const res = await close('2026-10', { dishes: [DISH] })
+    expect(res.status).toBe(200)
+    const stored = await db('dishSalesMonths').find({}).toArray()
+    expect(stored).toHaveLength(1)
+    expect(stored[0]).toMatchObject({ businessId: 'b1', month: '2026-10', rows: [], closedAt: res.body.closedAt, closedBy: 'own1', createdBy: 'own1', schemaVersion: 2 })
+    expect(stored[0].frozen.dishes).toEqual([DISH])
+
+    expect((await reopen('2026-10', { reason: 'תיקון' })).status).toBe(200)
+    const thawed = await db('dishSalesMonths').find({}).toArray()
+    expect(thawed).toHaveLength(1)
+    expect(thawed[0].closedAt).toBeUndefined()
+    expect(thawed[0].frozen).toBeUndefined()
+    // The record is an ordinary open month: «מכירות החודש» fills it, and the next close freezes it again.
+    const fill = await request(app).put(`/api/v1/data/dishSalesMonths/${thawed[0]._id}`).set(as(OWNER))
+      .send({ month: '2026-10', rows: [{ menuDishId: 'd1', nameSnapshot: 'Soup', sold: 3, returned: null }] })
+    expect(fill.status).toBe(200)
     expect((await close('2026-10', { dishes: [DISH] })).status).toBe(200)
+    const again = await db('dishSalesMonths').find({}).toArray()
+    expect(again).toHaveLength(1)
+    expect(again[0].rows).toHaveLength(1)
+    expect(again[0].frozen.dishes).toHaveLength(1)
+  })
+
+  it('removes the dish month it wrote when writing the month plan fails (plan 924)', async () => {
+    await open('2026-10')
+    const proto = Object.getPrototypeOf(db('monthPlans'))
+    const real = proto.updateOne
+    const spy = vi.spyOn(proto, 'updateOne').mockImplementation(function (...args) {
+      if (this.collectionName === 'monthPlans') return Promise.reject(new Error('boom'))
+      return real.apply(this, args)
+    })
+    let res
+    try { res = await close('2026-10', { dishes: [DISH] }) } finally { spy.mockRestore() }
+    expect(res.status).toBe(500)
     expect(await db('dishSalesMonths').countDocuments({})).toBe(0)
   })
 
@@ -157,9 +190,72 @@ describe('invoice purchases', () => {
     ])
     const res = await invoicePurchases('2026-10')
     expect(res.status).toBe(200)
-    expect(res.body).toEqual({ total: 130, invoices: 2, lines: 3, undated: 1, unfinished: 2 })
+    expect(res.body).toEqual({
+      total: 130, invoices: 2, lines: 3, undated: 1, unfinished: 2,
+      unfinishedLines: [
+        { invoiceId: expect.any(String), invoiceNumber: null, supplierName: 's', printedName: 'x', amount: null, line: 2 },
+        { invoiceId: expect.any(String), invoiceNumber: null, supplierName: 's', printedName: 'x', amount: 70, line: 3 },
+      ],
+    })
     expect((await invoicePurchases('2026-10', STAFF)).status).toBe(403)
     expect((await invoicePurchases('2026-09')).status).toBe(404)
+  })
+
+  describe('closing a flagged line (plan 924)', () => {
+    const closeLine = (month, body, who = OWNER) => request(app).post(`${URL}/${month}/invoice-lines/close`).set(as(who)).send(body)
+    const rice = extra => line(275, { printedName: 'אורז', needsReview: true, ...extra })
+    const inv88140 = (extra = {}) => invoice('b1', {
+      _id: 'i-88140', schemaVersion: 2, invoiceNumber: '88140', invoiceDate: '2026-12-03', lines: [line(600), rice()], ...extra,
+    })
+    const stored = id => db('invoices').findOne({ _id: id })
+
+    it('names the line; once closed the month counts it', async () => {
+      await open('2026-12')
+      await db('invoices').insertOne(inv88140())
+      const before = await invoicePurchases('2026-12')
+      expect(before.body).toMatchObject({ total: 600, unfinished: 1 })
+      expect(before.body.unfinishedLines).toEqual([
+        { invoiceId: 'i-88140', invoiceNumber: '88140', supplierName: 's', printedName: 'אורז', amount: 275, line: 1 },
+      ])
+      expect((await closeLine('2026-12', { invoiceId: 'i-88140', line: 1 })).status).toBe(200)
+      const after = await invoicePurchases('2026-12')
+      expect(after.body).toMatchObject({ total: 875, unfinished: 0, unfinishedLines: [] })
+      const doc = await stored('i-88140')
+      expect(doc.lines[1]).toEqual({ ...rice(), needsReview: false })
+      expect(doc.lines[0]).toEqual(line(600))
+    })
+
+    it('refuses staff, and changes nothing for another business, another month, or a line that cannot be closed', async () => {
+      await open('2026-12')
+      await open('2026-11')
+      await db('invoices').insertMany([
+        inv88140({ lines: [line(600), rice(), rice({ lineTotal: undefined })] }),
+        invoice('b2', { _id: 'i-b2', schemaVersion: 2, invoiceDate: '2026-12-03', lines: [rice()] }),
+      ])
+      const before = await db('invoices').find({}).sort({ _id: 1 }).toArray()
+      expect((await closeLine('2026-12', { invoiceId: 'i-88140', line: 1 }, STAFF)).status).toBe(403)
+      const refused = [
+        ['2026-12', { invoiceId: 'i-b2', line: 0 }],
+        ['2026-12', { invoiceId: 'i-88140', line: 0 }],
+        ['2026-12', { invoiceId: 'i-88140', line: 2 }],
+        ['2026-12', { invoiceId: 'i-88140', line: 9 }],
+        ['2026-11', { invoiceId: 'i-88140', line: 1 }],
+      ]
+      for (const [month, body] of refused) expect((await closeLine(month, body)).status).toBe(404)
+      for (const body of [{}, { invoiceId: { $ne: null }, line: 1 }, { invoiceId: 'i-88140', line: '1' }, { invoiceId: 'i-88140', line: -1 }]) {
+        expect((await closeLine('2026-12', body)).status).toBe(400)
+      }
+      expect(await db('invoices').find({}).sort({ _id: 1 }).toArray()).toEqual(before)
+    })
+
+    it('the listed amount is what the month will count (VAT taken off), and at most 20 lines are listed', () => {
+      const one = { _id: 'a', supplierName: 's', invoiceDate: '2026-12-03', vatIncluded: true, lines: [{ printedName: 'x', lineTotal: 118, needsReview: true }] }
+      expect(monthPurchases([one], '2026-12', 'murshe', 18).unfinishedLines[0].amount).toBe(100)
+      const many = { ...one, lines: Array.from({ length: 25 }, () => one.lines[0]) }
+      const res = monthPurchases([many], '2026-12', 'murshe', 18)
+      expect(res.unfinished).toBe(25)
+      expect(res.unfinishedLines).toHaveLength(20)
+    })
   })
 })
 

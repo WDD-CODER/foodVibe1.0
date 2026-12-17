@@ -48,6 +48,15 @@ describe('MonthPlanService (plan 727)', () => {
     await p
   })
 
+  it('closeInvoiceLine posts the invoice and the line index', async () => {
+    const p = service.closeInvoiceLine('2027-01', 'inv-1', 2)
+    const req = http.expectOne(`${base}/2027-01/invoice-lines/close`)
+    expect(req.request.method).toBe('POST')
+    expect(req.request.body).toEqual({ invoiceId: 'inv-1', line: 2 })
+    req.flush({ ok: true })
+    await expectAsync(p).toBeResolved()
+  })
+
   it('throws the HttpErrorResponse on a refusal', async () => {
     const p = service.create('2026-11')
     http.expectOne(base).flush({ error: 'MONTH_EXISTS' }, { status: 409, statusText: 'Conflict' })

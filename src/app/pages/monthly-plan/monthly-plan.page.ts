@@ -21,7 +21,8 @@ import { MenuDishDataService } from '@services/menu-dish-data.service'
 import { KitchenStateService } from '@services/kitchen-state.service'
 import { MonthCloseBarComponent } from './components/month-close-bar/month-close-bar.component'
 import { buildFrozenDishes } from './month-close.util'
-import { roundMoney } from '../../core/engine/rounding'
+import { formatMoney, roundMoney } from '../../core/engine/rounding'
+import { currentMonthKey } from 'src/app/core/utils/month-key.util'
 import { MonthFiguresComponent } from 'src/app/shared/month-figures/month-figures.component'
 import { DishPriceCalcComponent } from './components/dish-price-calc/dish-price-calc.component'
 import { FixedCostsCardComponent } from './components/fixed-costs-card/fixed-costs-card.component'
@@ -41,7 +42,7 @@ import { FormFieldComponent } from 'src/app/shared/form-field/form-field.compone
 import { LoaderComponent } from 'src/app/shared/loader/loader.component'
 import { PageHeaderComponent } from 'src/app/shared/page-header/page-header.component'
 import { MONTH_TARGET_FIELDS, bandLine, isOutOfBand } from './month-target-fields'
-import { MonthPlanService } from './services/month-plan.service'
+import { MonthPlanService, type UnfinishedLine } from './services/month-plan.service'
 import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 
 /** One typed box → a number, or `null` when empty / not a number (N-M2: 0 is a real value). */
@@ -117,6 +118,11 @@ export class MonthlyPlanPage {
   protected readonly isReading_ = signal(false)
   protected readonly invoiceLine_ = signal('')
   protected readonly invoiceFailed_ = signal(false)
+  /** Plan 924: the invoice lines the last reading left out, and the one being closed now. */
+  protected readonly unfinished_ = signal<UnfinishedLine[]>([])
+  protected readonly closingLine_ = signal<UnfinishedLine | null>(null)
+  /** Plan 924: what the invoices add up to today for a closed month that was filled from them; `null` = not known. */
+  private readonly closedLiveSum_ = signal<number | null>(null)
   protected readonly isCreating_ = signal(false)
   protected readonly newMonth_ = signal(monthKeyOf(Date.now()))
   /** «הסכום כולל מע״מ» per revenue box (plan 727 P1). */
@@ -199,9 +205,22 @@ export class MonthlyPlanPage {
     unenteredLinesHint(this.draft_().fixed, (key) => this.translation_.translate(key))
   )
   /** The estimated mode has no lines to name, so its flag says that the actual fixed costs are missing. */
-  protected readonly fixedFlagHint_ = computed(
-    () => this.fixedHint_() || missingHint(['fixed'], 'actual', (key) => this.translation_.translate(key))
-  )
+  protected readonly fixedFlagHint_ = computed(() => {
+    const lines = this.fixedHint_()
+    if (!lines) return missingHint(['fixed'], 'actual', (key) => this.translation_.translate(key))
+    // Plan 924: a line that is not used can be removed, unless the month is closed.
+    return this.isClosed_() ? lines : `${lines}\n${this.translation_.translate('mp_fixed_unused_hint')}`
+  })
+  /** Plan 924: invoices landed in (or left) the month after it was closed; '' when both sums agree. */
+  protected readonly closedInvoicesLine_ = computed(() => {
+    const live = this.closedLiveSum_()
+    const closed = this.open_()?.purchases?.actual ?? null
+    if (!this.isClosed_() || live === null || closed === null || roundMoney(live) === roundMoney(closed)) return ''
+    return this.translation_
+      .translate('mp_closed_invoices_changed')
+      .replace('{{live}}', formatMoney(live))
+      .replace('{{closed}}', formatMoney(closed))
+  })
   protected readonly vatLine_ = computed(() => {
     const month = this.open_()
     if (!month) return ''
@@ -222,6 +241,12 @@ export class MonthlyPlanPage {
 
   async saveAndWait(): Promise<boolean> {
     return this.save()
+  }
+
+  /** «ספק · 88140 · אורז · ₪275.00»: which line it is and what closing it adds. */
+  protected unfinishedText(line: UnfinishedLine): string {
+    const amount = line.amount === null ? null : formatMoney(line.amount)
+    return [line.supplierName, line.invoiceNumber, line.printedName, amount].filter(Boolean).join(' · ')
   }
 
   protected label(month: string): string {
@@ -262,12 +287,43 @@ export class MonthlyPlanPage {
   /** Plan 868: fills the purchases box from the month's approved invoices; it never saves by itself. */
   protected async fillFromInvoices(): Promise<void> {
     const month = this.open_()
-    if (!month || this.isClosed_() || this.isReading_()) return
+    if (!month || this.isClosed_() || this.isReading_() || this.closingLine_()) return
+    await this.readInvoices_(month.month)
+  }
+
+  /**
+   * Plan 924: confirms the price of a line the month left out, then reads the sum again into the purchases box (not
+   * saved, like the invoices button). A refusal keeps the line listed.
+   */
+  protected async closeLine(line: UnfinishedLine): Promise<void> {
+    const month = this.open_()
+    if (!month || this.isClosed_() || this.isReading_() || this.closingLine_()) return
+    this.closingLine_.set(line)
+    try {
+      await this.service_.closeInvoiceLine(month.month, line.invoiceId, line.line)
+      if (!this.isOpenNow_(month.month)) return
+      this.unfinished_.update((list) => list.filter((l) => l !== line))
+      await this.readInvoices_(month.month)
+    } catch (err) {
+      this.logging_.error('Invoice line could not be closed', { status: (err as { status?: number }).status })
+      this.userMsg_.onSetErrorMsg(this.translation_.translate('mp_unfinished_failed'))
+    } finally {
+      this.closingLine_.set(null)
+    }
+  }
+
+  /** Is this month still the one on the screen, and open? A reply that arrives later changes nothing. */
+  private isOpenNow_(month: string): boolean {
+    return this.open_()?.month === month && !this.isClosed_()
+  }
+
+  private async readInvoices_(month: string): Promise<void> {
     this.isReading_.set(true)
     this.invoiceFailed_.set(false)
     try {
-      const sum = await this.service_.invoicePurchases(month.month)
-      if (this.open_()?.month !== month.month) return
+      const sum = await this.service_.invoicePurchases(month)
+      if (!this.isOpenNow_(month)) return
+      this.unfinished_.set(sum.unfinishedLines)
       if (sum.invoices === 0) {
         this.invoiceLine_.set(this.translation_.translate('mp_invoices_none'))
         return
@@ -276,7 +332,7 @@ export class MonthlyPlanPage {
       this.purchasesSource_.set('invoices')
       this.invoiceLine_.set(
         this.translation_
-          .translate('mp_invoices_summary')
+          .translate('mp_invoices_summary_count')
           .replace('{{count}}', String(sum.invoices))
           .replace('{{undated}}', String(sum.undated))
           .replace('{{unfinished}}', String(sum.unfinished))
@@ -429,9 +485,10 @@ export class MonthlyPlanPage {
   private async load_(): Promise<void> {
     try {
       this.months_.set(await this.service_.list())
-      const wanted = this.query_().get('month')
-      const first =
-        wanted && this.months_().some((m) => m.month === wanted) ? wanted : (this.months_()[0]?.month ?? null)
+      // Plan 924: the month of the link, else the current month, else the newest one.
+      const stored = this.months_().map((m) => m.month)
+      const wanted = [this.query_().get('month'), currentMonthKey()].find((key) => key !== null && stored.includes(key))
+      const first = wanted ?? stored[0]
       if (first) this.show_(first)
     } catch (err) {
       this.logging_.error('Months could not be loaded', { status: (err as { status?: number }).status })
@@ -445,17 +502,38 @@ export class MonthlyPlanPage {
     const found = this.months_().find((m) => m.month === month) ?? null
     this.open_.set(found)
     this.includesVat_.set({ plan: false, actual: false })
-    this.invoiceLine_.set('')
-    this.invoiceFailed_.set(false)
+    this.forgetInvoices_()
     this.purchasesSource_.set(found?.purchases?.source ?? 'typed')
     if (found) this.draft_.set(draftOf(found))
     this.unsaved_.markSaved()
+    if (found) void this.checkClosedInvoices_(found)
+  }
+
+  /** What was read from the invoices belongs to the month as it was then. */
+  private forgetInvoices_(): void {
+    this.invoiceLine_.set('')
+    this.invoiceFailed_.set(false)
+    this.unfinished_.set([])
+    this.closedLiveSum_.set(null)
+  }
+
+  /** Plan 924: a closed month filled from invoices reads today's sum, to say when an invoice landed in it since. */
+  private async checkClosedInvoices_(month: MonthPlan): Promise<void> {
+    if (month.status !== 'closed' || month.purchases?.source !== 'invoices') return
+    try {
+      const sum = await this.service_.invoicePurchases(month.month)
+      if (this.open_() === month) this.closedLiveSum_.set(sum.total)
+    } catch (err) {
+      // Information only: the closed month stays as it is, with no line.
+      this.logging_.warn('Closed month invoices could not be read', { status: (err as { status?: number }).status })
+    }
   }
 
   /** The stored month replaces the open one and its list entry (after a close or a reopen). */
   private replaceMonth_(stored: MonthPlan): void {
     this.months_.update((list) => list.map((m) => (m.month === stored.month ? stored : m)))
     this.open_.set(stored)
+    this.forgetInvoices_()
     this.draft_.set(draftOf(stored))
     this.purchasesSource_.set(stored.purchases?.source ?? 'typed')
     this.unsaved_.markSaved()

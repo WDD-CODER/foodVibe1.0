@@ -21,10 +21,24 @@ function netOfVat(sum, invoice, dealerType, vatRatePct) {
   return invoice.vatIncluded === true ? sum / factor : sum
 }
 
-/** @returns {{ total: number, invoices: number, lines: number, undated: number, unfinished: number }} */
+/** Plan 924: at most this many lines are named; `unfinished` still counts them all. */
+const UNFINISHED_LINES_MAX = 20
+
+/** Is the invoice dated inside the month? */
+const isInMonth = (invoice, month) =>
+  !!invoice.invoiceDate && invoice.invoiceDate >= `${month}-01` && invoice.invoiceDate <= `${month}-31`
+
+/** Plan 924: a line the owner can close by confirming its price: flagged for review, with an amount. */
+const isClosableLine = line => !!line && line.needsReview === true && lineAmount(line) !== null
+
+/**
+ * Plan 924: `unfinishedLines` names the lines left out. `amount` is what closing the line adds to the total (the same
+ * VAT rule), or null when the line has no amount and so cannot be closed.
+ * @returns {{ total: number, invoices: number, lines: number, undated: number, unfinished: number,
+ *   unfinishedLines: { invoiceId: string, invoiceNumber: string | null, supplierName: string, printedName: string, amount: number | null, line: number }[] }}
+ */
 function monthPurchases(invoices, month, dealerType, vatRatePct) {
-  const from = `${month}-01`
-  const to = `${month}-31`
+  const unfinishedLines = []
   let total = 0
   let counted = 0
   let lines = 0
@@ -35,12 +49,22 @@ function monthPurchases(invoices, month, dealerType, vatRatePct) {
       undated++
       continue
     }
-    if (invoice.invoiceDate < from || invoice.invoiceDate > to) continue
+    if (!isInMonth(invoice, month)) continue
     let sum = 0
-    for (const line of invoice.lines ?? []) {
+    for (const [index, line] of (invoice.lines ?? []).entries()) {
       const amount = lineAmount(line)
       if (amount === null || line.needsReview) {
         unfinished++
+        if (unfinishedLines.length < UNFINISHED_LINES_MAX) {
+          unfinishedLines.push({
+            invoiceId: invoice._id,
+            invoiceNumber: invoice.invoiceNumber ?? null,
+            supplierName: invoice.supplierName,
+            printedName: line.printedName,
+            amount: amount === null ? null : round2(netOfVat(amount, invoice, dealerType, vatRatePct)),
+            line: index
+          })
+        }
         continue
       }
       sum += amount
@@ -49,7 +73,7 @@ function monthPurchases(invoices, month, dealerType, vatRatePct) {
     counted++
     total += round2(netOfVat(sum, invoice, dealerType, vatRatePct))
   }
-  return { total: round2(total), invoices: counted, lines, undated, unfinished }
+  return { total: round2(total), invoices: counted, lines, undated, unfinished, unfinishedLines }
 }
 
-module.exports = { monthPurchases }
+module.exports = { monthPurchases, isInMonth, isClosableLine }

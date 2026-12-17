@@ -103,7 +103,7 @@ export class MonthFiguresComponent {
   private cell_(def: RowDef, col: MonthColumn, isActual: boolean): FigureCell {
     const value = col[def.key]
     const pct = def.pct ? col[def.pct] : null
-    const band = isActual && def.target ? bandOf(def.target, pct) : null
+    const band = def.target ? bandOf(def.target, pct) : null
     const missingText = def.isInput || col.partial ? 'mp_not_entered' : null
     const partial = value !== null && !def.isInput && col.partial
     const hint = partial

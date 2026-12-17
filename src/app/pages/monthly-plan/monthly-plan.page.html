@@ -65,6 +65,9 @@
       (closeRequested)="closeMonth()"
       (reopenRequested)="reopenMonth($event)"
     />
+    @if (closedInvoicesLine_()) {
+    <p class="mp-muted" role="status" data-testid="mp-closed-invoices">{{ closedInvoicesLine_() }}</p>
+    }
   </section>
 
   <div class="mp-body">
@@ -132,6 +135,30 @@
         <p class="mp-muted" role="alert" data-testid="mp-invoices-error">{{ 'mp_invoices_failed' | translatePipe }}</p>
         } @else if (invoiceLine_()) {
         <p class="mp-muted" data-testid="mp-invoices-line">{{ invoiceLine_() }}</p>
+        } @if (unfinished_().length > 0) {
+        <div class="mp-unfinished" data-testid="mp-unfinished">
+          <h3 class="mp-unfinished__title">{{ 'mp_unfinished_title' | translatePipe }}</h3>
+          <ul class="mp-unfinished__list">
+            @for (line of unfinished_(); track line.invoiceId + ':' + line.line) {
+            <li class="mp-unfinished__row" data-testid="mp-unfinished-row">
+              <span>{{ unfinishedText(line) }}</span>
+              @if (line.amount !== null) {
+              <button
+                type="button"
+                class="c-btn-secondary"
+                data-testid="mp-unfinished-close"
+                [appTooltip]="'mp_unfinished_close_hint' | translatePipe"
+                [disabled]="closingLine_() !== null || isReading_()"
+                [attr.aria-busy]="closingLine_() === line || null"
+                (click)="closeLine(line)"
+              >
+                {{ (closingLine_() === line ? 'saving' : 'mp_unfinished_close') | translatePipe }}
+              </button>
+              }
+            </li>
+            }
+          </ul>
+        </div>
         } }
       </section>
 

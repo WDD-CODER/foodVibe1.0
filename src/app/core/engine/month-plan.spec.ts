@@ -29,6 +29,34 @@ describe('month-plan engine (plan 728)', () => {
     expect(f.actual.breakEven).toBeNull()
   })
 
+  describe('plan 924: the break-even follows the exact food percent (R-D04)', () => {
+    const actuals = (revenue: number | null, food: number | null, labour: number, fixed: number): MonthInput =>
+      input({
+        revenue: { plan: null, actual: revenue },
+        foodCost: { plan: null, actual: food },
+        labour: { plan: null, actual: labour, estimate: false },
+        fixed: { plan: null, actual: fixed, entered: 1, lines: 1 }
+      })
+
+    it('restaurant: 58,225.00 while the shown food percent stays 31.4', () => {
+      const { actual } = monthFigures(actuals(68500, 21500, 19600 * 1.25, 15450))
+      expect(actual.breakEven).toBe(58225)
+      expect(actual.foodPct).toBe(31.4)
+    })
+
+    it('catering: 93,193.72', () => {
+      const { actual } = monthFigures(actuals(129500, 38830, 50000, 15250))
+      expect(actual.breakEven).toBe(93193.72)
+      expect(actual.foodPct).toBe(30)
+    })
+
+    it('with no revenue, or a revenue of 0, it uses the target food percent', () => {
+      for (const revenue of [null, 0]) {
+        expect(monthFigures(actuals(revenue, 500, 4000, 3000)).actual.breakEven).toBe(breakEven(7000, 30))
+      }
+    })
+  })
+
   it('dish price: plate 5.00 at 30% is 16.67 net, 19.67 with 18% VAT, patur 16.67', () => {
     expect(dishPrice(5, 30, 18, 'murshe')).toEqual({ net: 16.67, gross: 19.67 })
     expect(dishPrice(5, 30, 18, 'patur')).toEqual({ net: 16.67, gross: 16.67 })
