@@ -1,0 +1,911 @@
+{
+  "run": "readiness-fixes-4",
+  "branch": "orch/readiness-fixes-4",
+  "base": "main",
+  "startedAt": "2026-12-17T20:11:23.160Z",
+  "mainShaAtStart": "a7a0b76835e501a6f76d7d0a8c3291ad373b636c",
+  "plans": {
+    "915": {
+      "nnn": "915",
+      "title": "A buffet event is costed for 330 portions, not 300: the shipped buffet style gets its 1.1 multiplier",
+      "branch": "feat/915-buffet-style-costs-330",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-17T20:13:04.373Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-17T20:25:17.143Z"
+        }
+      },
+      "humanItems": [
+        "Dashboard, tab \"מטא-דאטה\", card \"מקדמים\" (after the migration ran on the check database) · look at the row `buffet_familycc` in the serving-style list · its box reads 1.1.",
+        "Event page of a new event type `חתונה`, 250 guests, serving style `buffet_familycc` · add one dish with 1 portion per diner and press \"הצג נתוני מנה\" on its row · \"מקדם המנה\" reads 1.32 and \"מנות לאירוע\" reads 330."
+      ],
+      "history": [
+        {
+          "at": "2026-12-17T20:13:03.833Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T20:13:04.375Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T20:22:51.744Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T20:24:50.757Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T20:25:00.765Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T20:25:17.144Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T20:25:43.020Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T20:25:51.951Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 11.8,
+      "sha": "8555d06dce6921dd7107372c78df7fcb33f5bd8f",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 584.3,
+          "tokens": {
+            "input": 1824298,
+            "output": 18360
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 16.2,
+          "tokens": {
+            "input": 38130,
+            "output": 2149
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 15.6,
+          "tokens": {
+            "input": 77026,
+            "output": 1829
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "de39a9e4b1bf9551a628529128a36f2d5556dbbf"
+    },
+    "918": {
+      "nnn": "918",
+      "title": "Staff can no longer add or change the business's category lists, suppliers or venues",
+      "branch": "feat/918-staff-cannot-change-business",
+      "state": "merged",
+      "round": 2,
+      "tier": "judgment",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-17T20:28:06.792Z"
+        },
+        "builder fix": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-17T20:43:28.039Z"
+        },
+        "judgment builder": {
+          "model": "opus",
+          "tier": "judgment",
+          "at": "2026-12-17T20:44:27.213Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-17T21:15:22.468Z"
+        }
+      },
+      "humanItems": [
+        "Sign in as a staff user · `/dashboard?tab=metadata` · every \"הוסף\" button and add box is greyed, hovering one says \"אין לך הרשאה לפעולה הזו\", the multiplier and serving-style tick boxes cannot be ticked, and the lists still show every term.",
+        "Sign in as a staff user · suppliers page and venues page · the add button is greyed with the same hover text; an existing supplier opens read-only.",
+        "Sign in as the owner · the same three pages · adding a term, a supplier and a venue works as before.",
+        "any page with a disabled button · hover it, or tap it on a phone · a tooltip says why it cannot be used (the locked add buttons of the metadata, suppliers and venues pages, as a staff user)."
+      ],
+      "history": [
+        {
+          "at": "2026-12-17T20:28:06.299Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T20:28:06.794Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T20:43:27.073Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T20:43:27.347Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T20:43:27.592Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-17T20:43:28.043Z",
+          "state": "fixing",
+          "round": 1
+        },
+        {
+          "at": "2026-12-17T20:44:19.354Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-17T20:44:19.620Z",
+          "state": "gate",
+          "round": 1
+        },
+        {
+          "at": "2026-12-17T20:44:26.395Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-17T20:44:27.222Z",
+          "state": "fixing",
+          "round": 2
+        },
+        {
+          "at": "2026-12-17T21:10:21.765Z",
+          "state": "gate",
+          "round": 2
+        },
+        {
+          "at": "2026-12-17T21:15:11.527Z",
+          "state": "checking",
+          "round": 2
+        },
+        {
+          "at": "2026-12-17T21:15:22.469Z",
+          "state": "checking",
+          "round": 2
+        },
+        {
+          "at": "2026-12-17T21:15:51.402Z",
+          "state": "merging",
+          "round": 2
+        },
+        {
+          "at": "2026-12-17T21:16:01.033Z",
+          "state": "merged",
+          "round": 2
+        }
+      ],
+      "tiers": [
+        "build",
+        "judgment"
+      ],
+      "freeDiskGb": 9.7,
+      "sha": "c54ec44ae7ea5b3ef036d83ac38515400eb5910b",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 917.2,
+          "tokens": {
+            "input": 6504684,
+            "output": 43297
+          },
+          "exit": 0
+        },
+        {
+          "stage": "builder fix",
+          "model": "sonnet",
+          "seconds": 48.5,
+          "tokens": {
+            "input": 241534,
+            "output": 2514
+          },
+          "exit": 0
+        },
+        {
+          "stage": "judgment builder",
+          "model": "opus",
+          "seconds": 1549.1,
+          "tokens": {
+            "input": 8189713,
+            "output": 92816
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 21.4,
+          "tokens": {
+            "input": 177073,
+            "output": 2648
+          },
+          "exit": 0
+        }
+      ],
+      "roundCauses": [
+        "round 1: Done-when item left undone: [auto] `pnpm run test:server` (focused on the plan branch; must include and pass `server/test/staff-business-wide-writes.test.js`) passes (new file; in-memory database): as a staff user, `POST /api/v1",
+        "round 2: Done-when item left undone: [auto] `pnpm run test:server` (focused on the plan branch; must include and pass `server/test/staff-business-wide-writes.test.js`) passes (new file; in-memory database): as a staff user, `POST /api/v1"
+      ],
+      "escalations": [
+        {
+          "step": "round 2",
+          "check": "done-when"
+        }
+      ],
+      "replan": "no — the builder gave no planChange",
+      "resetToBase": "8555d06dce6921dd7107372c78df7fcb33f5bd8f",
+      "resetFrom": "6386755e69a51486f751e4481fbe0badbf9110f6",
+      "checkedHead": "92e42e0f24a6ed7fc46e8304151b91016d80434f"
+    },
+    "931": {
+      "nnn": "931",
+      "title": "A guest's web-form request opens a conversation, the form has a box for the guest's words, and the guest sees the reply",
+      "branch": "feat/931-web-form-request-opens",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-17T21:18:09.248Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-17T21:31:37.476Z"
+        }
+      },
+      "humanItems": [
+        "Signed-out page `/book/<slug>` of a page that is switched on · fill the form, type \"שלום, אשמח להצעה לאירוע של 8 אורחים\" in \"ההודעה שלכם\", send · \"הבקשה נשלחה\" shows; then the owner's `/inbox` lists a conversation of that guest with those words as its first message.",
+        "Owner's `/inbox`, that conversation · press the assistant's draft (or type \"תודה, נחזור אליך היום\") and send · the guest's status page `/book/<slug>/r/<token>`, reloaded, shows the block \"תשובת <business name>\" with that text."
+      ],
+      "history": [
+        {
+          "at": "2026-12-17T21:18:08.842Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T21:18:09.250Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T21:25:18.450Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T21:31:13.262Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T21:31:22.902Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T21:31:37.477Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T21:31:56.464Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T21:32:05.206Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 12.2,
+      "sha": "2f2e33d4e1e2d0cfecf424af63d6cd03ca825b07",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 426.4,
+          "tokens": {
+            "input": 2468462,
+            "output": 23009
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 14.4,
+          "tokens": {
+            "input": 90684,
+            "output": 1530
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 15.4,
+          "tokens": {
+            "input": 133320,
+            "output": 1940
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "b2ea028f802c8641d1c7add49c58ce28e408c37c"
+    },
+    "944": {
+      "nnn": "944",
+      "title": "Price-list and invoice import rows: pick a unit, say why a row is held back, keep the chosen supplier, match short names, store real categories",
+      "branch": "feat/944-import-rows-pick-unit",
+      "state": "merged",
+      "round": 0,
+      "tier": "build",
+      "models": {
+        "builder": {
+          "model": "sonnet",
+          "tier": "build",
+          "at": "2026-12-17T21:34:14.657Z"
+        },
+        "reviewer": {
+          "model": "sonnet",
+          "at": "2026-12-17T21:52:07.049Z"
+        }
+      },
+      "humanItems": [
+        "Page \"ייבוא מקובץ\" (`/inventory/import-file`) · choose a price file with no unit column · each row shows a unit picker, picking a unit makes the row saveable, and no English `unit` or `kg` is shown.",
+        "Page \"ייבוא מקובץ\" · choose `docs/demo-files/price-list-other-columns.xlsx` · the box \"המחיר בקובץ הוא למארז\" is already ticked and the rice row reads 10.5; the oil row says which unit the product is kept in.",
+        "Page \"ייבוא\" (`/inventory/import`) · pick a supplier first, then scan a receipt whose header names a shorter supplier · the supplier you picked is still selected after the scan and the line `תפו״א` is linked to the potatoes."
+      ],
+      "history": [
+        {
+          "at": "2026-12-17T21:34:14.172Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T21:34:14.659Z",
+          "state": "building",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T21:50:02.584Z",
+          "state": "gate",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T21:51:39.000Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T21:51:48.641Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T21:52:07.050Z",
+          "state": "checking",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T21:52:40.554Z",
+          "state": "merging",
+          "round": 0
+        },
+        {
+          "at": "2026-12-17T21:52:49.501Z",
+          "state": "merged",
+          "round": 0
+        }
+      ],
+      "tiers": [
+        "build"
+      ],
+      "freeDiskGb": 11.1,
+      "sha": "7250713d9f6d30cd94085b1527a40184b6288446",
+      "calls": [
+        {
+          "stage": "builder",
+          "model": "sonnet",
+          "seconds": 944.6,
+          "tokens": {
+            "input": 6032091,
+            "output": 41848
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 18.2,
+          "tokens": {
+            "input": 49460,
+            "output": 2527
+          },
+          "exit": 0
+        },
+        {
+          "stage": "reviewer",
+          "model": "sonnet",
+          "seconds": 26.5,
+          "tokens": {
+            "input": 100271,
+            "output": 3094
+          },
+          "exit": 0
+        }
+      ],
+      "checkedHead": "a97fb261689441536b561ed1eda390da2b5b2c51"
+    }
+  },
+  "notes": [
+    {
+      "at": "2026-12-17T20:11:40.837Z",
+      "plan": "915",
+      "text": "stale feat/915-buffet-style-costs-330 renamed to park/stale-915; a fresh feat/915-buffet-style-costs-330 is cut from origin/orch/readiness-fixes-4"
+    },
+    {
+      "at": "2026-12-17T20:13:03.638Z",
+      "plan": "915",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-4-915 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-17T20:22:48.888Z",
+      "plan": "915",
+      "text": "builder left undone (round 0): Not run: 12 FOCUSED_TESTS files — 3 e2e specs (612-1, 819-3, 820-2), 2 scripts/test style tests, and 7 client specs. The 7 client specs are export.service, parsed-result-draft.util, recipe-yield-manager.util, menu-import.util, recipe-header, recipe-ai-flow and recipe-form. The other 4 client specs l"
+    },
+    {
+      "at": "2026-12-17T20:22:54.337Z",
+      "plan": "915",
+      "text": "GATE: whole suites — left to the final gate (4 plans in this run)"
+    },
+    {
+      "at": "2026-12-17T20:25:42.346Z",
+      "plan": "915",
+      "text": "the sweep could not run ( | Node.js v24.18.0) — the visual check was skipped"
+    },
+    {
+      "at": "2026-12-17T20:25:51.779Z",
+      "plan": "915",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-17T20:28:06.021Z",
+      "plan": "918",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-4-918 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-17T20:43:24.229Z",
+      "plan": "918",
+      "text": "builder left undone (round 0): pnpm run lint: not-run (gate suite); pnpm run test:ci: not-run (gate suite); pnpm run test:server: not-run (gate suite); [ui] items: no e2e run here (no running app); the four [human] items are left to the Human"
+    },
+    {
+      "at": "2026-12-17T20:44:16.672Z",
+      "plan": "918",
+      "text": "builder left undone (round 1): Gate-run checks left to the gate (the hook refuses them for a builder): pnpm run lint, pnpm run test:ci, pnpm run test:server (whole run), node scripts/override-check.mjs, node scripts/plan-ledger-check.mjs. node scripts/breadcrumbs-check.mjs was not run either.; Not rerun this round, and not in che"
+    },
+    {
+      "at": "2026-12-17T20:44:26.181Z",
+      "plan": "918",
+      "text": "escalated to a fresh judgment-tier builder (round 2): Done-when item left undone: [auto] `pnpm run test:server` (focused on the plan branch; must include and pass `server/test/staff-business-wide-writes.test.js`) passes (new file; in-memory database): as a staff user, `POST /api/v1"
+    },
+    {
+      "at": "2026-12-17T21:10:23.526Z",
+      "plan": "918",
+      "text": "GATE: whole suites — left to the final gate (4 plans in this run)"
+    },
+    {
+      "at": "2026-12-17T21:16:00.791Z",
+      "plan": "918",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-17T21:18:08.671Z",
+      "plan": "931",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-4-931 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-17T21:25:15.875Z",
+      "plan": "931",
+      "text": "builder left undone (round 0): [human] items: inbox shows the conversation, and the sent reply shows on the guest's status page — not run; lint:icons, lint:no-native-select and scripts/ci-scope-check.mjs --checkout-branch: the shell hook refused them as whole-suite commands, so they did not run"
+    },
+    {
+      "at": "2026-12-17T21:25:21.141Z",
+      "plan": "931",
+      "text": "GATE: whole suites — left to the final gate (4 plans in this run)"
+    },
+    {
+      "at": "2026-12-17T21:31:55.416Z",
+      "plan": "931",
+      "text": "the changed templates map to no page of the page map — the visual check was skipped"
+    },
+    {
+      "at": "2026-12-17T21:32:05.033Z",
+      "plan": "931",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-17T21:34:14.006Z",
+      "plan": "944",
+      "text": "the folder foodVibe1.0-orch-readiness-fixes-4-944 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-17T21:49:59.426Z",
+      "plan": "944",
+      "text": "builder left undone (round 0): [ui] and [human] Done-when items: not run (no running app in this folder; Human checks them); The plan's own scope-check against the local origin ref lists other plans' files; none of them come from this branch's diff"
+    },
+    {
+      "at": "2026-12-17T21:50:03.762Z",
+      "plan": "944",
+      "text": "GATE: whole suites — left to the final gate (4 plans in this run)"
+    },
+    {
+      "at": "2026-12-17T21:52:49.324Z",
+      "plan": "944",
+      "text": "merge check: skipped — clean merge"
+    },
+    {
+      "at": "2026-12-17T21:53:45.365Z",
+      "text": "the folder foodVibe1.0-orch-merge-readiness-fixes-4 was installed (root, scripts, server)"
+    },
+    {
+      "at": "2026-12-17T21:53:45.604Z",
+      "text": "FINAL: same tree as plan 944's gate — node scripts/orch-state.mjs prepare --missing server/generated/schemas --script build:schemas --pm pnpm, pnpm run build, pnpm run lint, node scripts/override-check.mjs, pnpm run lint:icons, pnpm run lint:no-native-select, node scripts/plan-ledger-check.mjs, node scripts/breadcrumbs-check.mjs, node scripts/ci-scope-check.mjs --checkout-branch skipped"
+    },
+    {
+      "at": "2026-12-17T22:20:42.348Z",
+      "plan": "918",
+      "text": "final gate: pnpm run test:ci passes before the merge of plan 918 and fails after it"
+    },
+    {
+      "at": "2026-12-17T22:20:45.514Z",
+      "text": "builders at once: at most 1"
+    },
+    {
+      "at": "2026-12-17T22:20:45.877Z",
+      "text": "make this a default? typing the exact default (within 1e-9, e.g. 1.265) counts as the default and is never invalid; 2-decimal rules for stored overrides are unchanged — reverse: remove isExactDefault in menu-dish-row.comp (trigger: destructive-action) — reply: default yes run-destructive-action"
+    },
+    {
+      "at": "2026-12-17T22:20:46.062Z",
+      "text": "make this a default? the migration changes only terms stored as exactly 1 and lists stale saved events by id without rewriting them — reverse: do not run it (trigger: list) — reply: default yes run-list"
+    }
+  ],
+  "attempts": 1,
+  "phase": "stopped",
+  "freeDiskGb": 11.1,
+  "updatedAt": "2026-12-17T22:20:47.984Z",
+  "stopReason": "final gate failed: pnpm run test:ci — TOTAL: 1 FAILED, 5607 SUCCESS — no plan in this run changed the failing files — may be this machine (try the same command on the run's base commit)",
+  "stops": [
+    {
+      "at": "2026-12-17T22:20:43.265Z",
+      "reason": "final gate failed: pnpm run test:ci — TOTAL: 1 FAILED, 5607 SUCCESS — no plan in this run changed the failing files — may be this machine (try the same command on the run's base commit)",
+      "attempt": 1
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "plan": "915",
+      "type": "behaviour",
+      "text": "behaviour: typing the exact default (within 1e-9, e.g. 1.265) counts as the default and is never invalid; 2-decimal rules for stored overrides are unchanged — reverse: remove isExactDefault in menu-dish-row.component.ts onCoefficientInput",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D2",
+      "plan": "915",
+      "type": "behaviour",
+      "text": "behaviour: the migration changes only terms stored as exactly 1 and lists stale saved events by id without rewriting them — reverse: do not run it",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D3",
+      "plan": "915",
+      "type": "behaviour",
+      "text": "behaviour: the existing dish-row spec expected the box to show 1.27 for a 1.265 default. I changed it to 1.265 because the plan changes that display — reverse: restore 1.27 and drop formatCoefficientExact from the box",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D4",
+      "plan": "918",
+      "type": "removes",
+      "text": "removes: staff lose renaming or re-keying units and terms they created themselves (the plan 475 behaviour); the plan requires it — reverse: restore the locked-kind list in writeAction in server/routes/generic.js; the older permissions-api test now expects 403",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D5",
+      "plan": "918",
+      "type": "behaviour",
+      "text": "behaviour: signed-out visitors keep the old term rights in TaxonomyStore.canEdit and canAdd (only a signed-in non-owner loses them) — reverse: drop the !user_() clause",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D6",
+      "plan": "918",
+      "type": "behaviour",
+      "text": "behaviour: the add-supplier flow shows the existing 'no_permission' text ('אין לך הרשאה לפעולה הזו') to staff; no new dictionary key — reverse: add a dedicated key and use it in add-supplier-flow.service.ts",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D7",
+      "plan": "918",
+      "type": "behaviour",
+      "text": "behaviour: staff also cannot restore, restore all or empty the Trash of suppliers and venues, because that changes the same lists; the restore-all and empty guard now covers every owner-only type, such as clients and event templates — reverse: drop the type check in trashOwnerFilter (server/routes/generic.js)",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D8",
+      "plan": "918",
+      "type": "behaviour",
+      "text": "behaviour: a platform admin whose business role is staff can still add a shared term for everyone, but not an own-business term — reverse: drop the shared doc context in the POST route (server/routes/generic.js)",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D9",
+      "plan": "918",
+      "type": "behaviour",
+      "text": "behaviour: for staff the supplier and venue forms open with read-only fields, with venue hours shown as text, and the save button says why — reverse: drop the readOnly_ uses in the two forms",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D10",
+      "plan": "918",
+      "type": "behaviour",
+      "text": "behaviour: for staff the phone's round button offers no add action on the supplier and venue lists, bulk edit is hidden, and bulk delete shows the no-permission message — reverse: drop the staffLocked_ uses in the two lists",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D11",
+      "plan": "918",
+      "type": "removes",
+      "text": "removes: staff can no longer rename or delete terms, suppliers and venues they created themselves (plan 475 let them rename their own units) — reverse: restore the locked-kinds check in writeAction and take the two types out of OWNER_ONLY_TYPES",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D12",
+      "plan": "918",
+      "type": "seen",
+      "text": "seen: src/app/pages/venues/components/venue-detail/venue-detail.component.html:11 — the Edit button is not locked for staff; it opens the read-only form. The video upload at line 192 is not locked either, and saving the venue after it should now be refused by the server. The file is outside this plan's scope.",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D13",
+      "plan": "918",
+      "type": "seen",
+      "text": "seen: src/app/pages/trash/trash.page.ts:174 — the Trash page has no staff check on restore all, so for suppliers and venues staff would get the no-permission message only after confirming. The file is outside this plan's scope.",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D14",
+      "plan": "931",
+      "type": "behaviour",
+      "text": "behaviour: the message box is optional and sits on the last step, above the consent box — reverse: remove the textarea and the `message` field",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D15",
+      "plan": "931",
+      "type": "behaviour",
+      "text": "behaviour: a failure to open the conversation never fails the request; it is logged as public.request.conversation_failed — reverse: let the error reach `fail()`",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D16",
+      "plan": "931",
+      "type": "behaviour",
+      "text": "behaviour: the guest sees only delivered text replies of her own request's conversation, at most 20, oldest first — reverse: drop `replies` from guestView",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D17",
+      "plan": "944",
+      "type": "behaviour",
+      "text": "behaviour: a unit the owner picks on a row wins over the file's unit word, so a held-back unit mismatch has a way forward; the file-wide unit never overrides a unit word the file has — reverse: ignore rowUnits when the row has a readable unit word",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D18",
+      "plan": "944",
+      "type": "behaviour",
+      "text": "behaviour: once a supplier is chosen (picked, recognised or near-name), the invoice state's suggestedSupplierId is set to it so the strip stops showing \"ספק לא קיים\", because the strip html is out of scope; side effect: the \"filled by AI\" chip also shows on a picked supplier — reverse: add a separate flag in invoice-header-strip html",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D19",
+      "plan": "944",
+      "type": "behaviour",
+      "text": "behaviour: a second scan keeps the supplier already selected, whether the chef picked it or an earlier scan filled it — reverse: reset supplierId_ in clearInvoice_",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    },
+    {
+      "id": "D20",
+      "plan": "944",
+      "type": "seen",
+      "text": "seen: the sales import result line hides unlinked names (\"נשמרו 8 ימים\" with 6 unlinked), another page and service, named in the plan's Execution Notes",
+      "alsoFrom": [],
+      "attempt": 1,
+      "verdict": "none",
+      "kind": "-",
+      "confidence": null,
+      "rec": "",
+      "why": ""
+    }
+  ],
+  "finishedAt": "2026-12-17T22:20:47.979Z",
+  "finalGate": {
+    "ok": false,
+    "command": "pnpm run test:ci",
+    "at": "2026-12-17T22:20:47.984Z",
+    "attempt": 1,
+    "blamed": [],
+    "failing": [
+      "TOTAL: 1 FAILED, 5607 SUCCESS"
+    ],
+    "noPlanFile": true
+  }
+}
