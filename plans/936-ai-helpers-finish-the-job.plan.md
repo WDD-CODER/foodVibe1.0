@@ -84,6 +84,10 @@ src/app/shared/menu-designer/ai-panel/menu-design-ai-panel.component.html
 src/app/shared/menu-designer/ai-panel/menu-design-ai-panel.component.spec.ts
 docs/brain/inventory.md
 docs/brain/component-families.md
+server/test/ai-known-metadata.test.js
+server/test/modules-registry.test.js
+server/test/price-list-prompt.test.js
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
