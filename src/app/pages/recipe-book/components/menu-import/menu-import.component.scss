@@ -86,6 +86,7 @@
   .menu-import__matches {
     margin-block-start: var(--space-1);
   }
+  /* Plan 907: the spacing the Human set lives below, outside the layer (the engine rule is unlayered). */
 
   .menu-import__preview {
     display: grid;
@@ -111,4 +112,15 @@
       padding-inline-start: 0;
     }
   }
+}
+
+/*
+ * Plan 907 (card 21): the match chips sit indented under their dish with a small gap, as the Human set them in the
+ * browser. Scoped to the menu import: the shared .c-chip-group--tight (menu library, event logistics) keeps its look.
+ * The engine's tight group already gives the gap (one space step); its padding rule is unlayered with two classes,
+ * so this one is unlayered too and repeats its own class to outrank it without naming the engine.
+ */
+.menu-import__matches.menu-import__matches.menu-import__matches {
+  padding-block: 5px;
+  margin-inline-start: 50px;
 }
