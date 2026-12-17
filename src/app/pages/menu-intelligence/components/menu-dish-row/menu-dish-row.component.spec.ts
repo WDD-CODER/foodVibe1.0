@@ -361,3 +361,86 @@ describe('MenuDishRowComponent money for staff (plan 487)', () => {
     expect(el().querySelectorAll('.dish-data .dish-field').length).toBe(7)
   })
 })
+
+describe('MenuDishRowComponent preparation share (plan 916)', () => {
+  let fixture: ComponentFixture<MenuDishRowComponent>
+  let group: FormGroup
+  const root = (): HTMLElement => fixture.nativeElement as HTMLElement
+  const text = (): string => root().textContent ?? ''
+
+  const setup = (recipeType: 'dish' | 'preparation'): void => {
+    group = TestBed.inject(FormBuilder).group({
+      recipeId: ['p1'],
+      recipeType: [recipeType],
+      sell_price: [0],
+      food_cost_money: [0],
+      serving_portions: [108.8],
+      coefficient_override: [null as number | null]
+    })
+    fixture = TestBed.createComponent(MenuDishRowComponent)
+    fixture.componentRef.setInput('itemGroup', group)
+    fixture.componentRef.setInput('sectionIndex', 0)
+    fixture.componentRef.setInput('itemIndex', 0)
+    fixture.componentRef.setInput('isMetaExpanded', true)
+    fixture.componentRef.setInput('activeFields', ['serving_portions'])
+    fixture.componentRef.setInput('guestCount', 50)
+    fixture.componentRef.setInput('recipes', [
+      { _id: 'p1', nameHebrew: 'רוטב', yieldAmount: 5440, yieldUnit: 'gram', recipeType }
+    ])
+    fixture.componentRef.setInput('portionInfo', {
+      portions: 5450,
+      coefficient: 1,
+      overridden: false,
+      defaultCoefficient: 1
+    })
+    fixture.detectChanges()
+  }
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [MenuDishRowComponent, LucideAngularModule.pick(TEST_LUCIDE_ICONS)],
+      providers: [
+        { provide: EventPlanService, useValue: { costFor: () => ({ cost: 75.76, partial: false }) } },
+        {
+          provide: RecipeCostService,
+          useValue: { computeRecipeCostStatus: () => ({ cost: 0, partial: false, missing: [] }) }
+        },
+        {
+          provide: KitchenStateService,
+          useValue: { productsById_: computed(() => new Map()), recipesById_: computed(() => new Map()) }
+        },
+        { provide: ProductDataService, useValue: { updateProduct: () => Promise.resolve() } },
+        { provide: PermissionService, useValue: { isStaff_: () => false } },
+        {
+          provide: TranslationService,
+          useValue: { translate: (k: string) => (k === 'per_diner_in_unit' ? '{{unit}} לסועד' : k) }
+        }
+      ]
+    }).compileComponents()
+  })
+
+  it('a preparation row shows an editable share with a pencil, a quantity label and the cost per guest', () => {
+    setup('preparation')
+    const value = root().querySelector('.dish-field-value--editable')!
+    expect(value.textContent).toContain('108.8')
+    expect(value.querySelector('.dish-field-pencil')).not.toBeNull()
+    expect(text()).toContain('event_quantity_in_unit')
+    expect(text()).not.toContain('event_portions')
+    expect(text()).toContain('5450')
+    expect(text()).toContain('dish_food_cost_per_guest')
+    expect(text()).toContain('₪1.52')
+    expect(text()).not.toContain('dish_food_cost_per_portion')
+  })
+
+  it('a dish row keeps the portions label and the cost per portion', () => {
+    setup('dish')
+    fixture.componentRef.setInput('recipes', [
+      { _id: 'p1', nameHebrew: 'מנה', yieldAmount: 5440, yieldUnit: 'gram', recipeType: 'dish' }
+    ])
+    fixture.detectChanges()
+    expect(text()).toContain('event_portions')
+    expect(text()).not.toContain('event_quantity_in_unit')
+    expect(text()).toContain('dish_food_cost_per_portion')
+    expect(text()).not.toContain('dish_food_cost_per_guest')
+  })
+})

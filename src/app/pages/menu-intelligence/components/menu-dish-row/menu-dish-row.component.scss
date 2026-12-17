@@ -200,6 +200,22 @@
   min-inline-size: 2ch;
 }
 
+/* Plan 916: an editable value looks editable — a quiet border like the open input, and a pencil. */
+.dish-field-value--editable {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0.125rem 0.375rem;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-xs);
+}
+
+.dish-field-pencil {
+  flex-shrink: 0;
+  color: var(--color-ink);
+  opacity: 0.6;
+}
+
 .dish-field-input-inline {
   padding: 0.125rem 0.375rem;
   font-family: var(--font-serif);

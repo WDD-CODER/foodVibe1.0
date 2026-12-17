@@ -58,6 +58,7 @@ import { LoaderComponent } from 'src/app/shared/loader/loader.component'
 import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component'
 import { EventPlanService } from '../../core/engine/event-plan.service'
 import { roundMoney } from '../../core/engine/rounding'
+import { startingSharePerGuest } from '../../core/engine/portions'
 import { ExportService } from '@services/export.service'
 import { ClickOutSideDirective } from '@directives/click-out-side'
 import { quantityIncrement, quantityDecrement } from 'src/app/core/utils/quantity-step.util'
@@ -775,11 +776,12 @@ export class MenuIntelligencePage implements AfterViewInit, OnInit, OnDestroy {
     const items = this.getItemsArray(sectionIndex)
     const group = items.at(itemIndex)
     const derivedPortions = this.menuPortions_.at(sectionIndex, itemIndex)?.portions ?? 0
+    const recipeType = this.isRecipeDish(recipe) ? 'dish' : 'preparation'
     group.patchValue({
       recipeId: recipe._id,
-      recipeType: this.isRecipeDish(recipe) ? 'dish' : 'preparation',
+      recipeType,
       food_cost_money: roundMoney(this.eventPlan_.costFor(recipe._id, derivedPortions).cost),
-      serving_portions: 1
+      serving_portions: startingSharePerGuest(recipeType, recipe, this.getGuestCount())
     })
     this.pickerSearch_.dish.setQuery(this.getDishMetaKey(sectionIndex, itemIndex), '')
     this.activeDishSearch_.set(null)

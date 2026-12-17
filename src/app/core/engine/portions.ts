@@ -41,6 +41,27 @@ function isPortionUnitItem(recipeType: 'dish' | 'preparation', recipe: Recipe | 
   return !VOLUME_OR_WEIGHT_KEYS.has(UNIT_ALIASES[unit] ?? unit)
 }
 
+/** True for a preparation whose yield is a weight or a volume (its "portions" are an amount in the yield unit). */
+export function isMeasuredPreparation(recipeType: 'dish' | 'preparation', recipe: Recipe | undefined): boolean {
+  return recipe != null && !isPortionUnitItem(recipeType, recipe)
+}
+
+/**
+ * Starting amount per guest of a picked item: a measured preparation's whole batch spread over the guests
+ * (rounded to 3 decimals); 1 for a dish, a count preparation or an event with no guests.
+ */
+export function startingSharePerGuest(
+  recipeType: 'dish' | 'preparation',
+  recipe: Recipe | undefined,
+  guests: number
+): number {
+  if (!recipe || !isMeasuredPreparation(recipeType, recipe)) return 1
+  const n = Number(guests)
+  const batch = Number(recipe.yieldAmount)
+  if (!Number.isFinite(n) || n <= 0 || !Number.isFinite(batch) || batch <= 0) return 1
+  return cleanFloat(batch / n, 3)
+}
+
 /**
  * Portions of every item of an event, keyed `${section._id}|${itemIndex}`:
  * portionsPerDiner × guests × coefficient. The coefficient is the item's own override, else the event

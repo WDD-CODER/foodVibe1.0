@@ -264,6 +264,7 @@
                   [isMetaExpanded]="isDishMetaExpanded(sectionIndex, itemIndex)"
                   [editingDishField]="editingDishField_()"
                   [portionInfo]="menuPortions_.at(sectionIndex, itemIndex)"
+                  [guestCount]="getGuestCount()"
                   (remove)="removeItem(sectionIndex, itemIndex)"
                   (buildUnlinked)="buildUnlinkedDish(sectionIndex, itemIndex)"
                   (selectRecipe)="selectRecipe(sectionIndex, itemIndex, $event.recipe)"

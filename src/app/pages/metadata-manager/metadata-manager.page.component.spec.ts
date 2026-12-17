@@ -94,6 +94,11 @@ describe('MetadataManagerPageComponent', () => {
     fixture.detectChanges()
   })
 
+  // The owner user above is saved to sessionStorage; clear it so later specs do not start signed in (plan 916).
+  afterEach(() => {
+    TestBed.inject(UserService)._saveUserLocal(null)
+  })
+
   it('should create', () => {
     expect(component).toBeTruthy()
   })
