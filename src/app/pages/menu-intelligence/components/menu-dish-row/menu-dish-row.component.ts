@@ -21,6 +21,7 @@ import { RecipeCostService } from '@services/recipe-cost.service'
 import { PartialCostBadgeComponent } from 'src/app/shared/partial-cost-badge/partial-cost-badge.component'
 import { ALL_DISH_FIELDS, type DishFieldKey } from '@models/menu-event.model'
 import { Recipe } from '@models/recipe.model'
+import { ownFirst } from '@utils/own-first.util'
 import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 import { ScrollRailComponent } from 'src/app/shared/scroll-rail/scroll-rail.component'
 
@@ -57,7 +58,7 @@ export class MenuDishRowComponent {
   readonly itemGroup = input.required<UntypedFormGroup>()
   readonly sectionIndex = input.required<number>()
   readonly itemIndex = input.required<number>()
-  readonly recipes = input<Recipe[]>([])
+  readonly recipes = input<Recipe[], Recipe[] | null | undefined>([], { transform: ownFirst })
   readonly activeFields = input<DishFieldKey[]>([])
   readonly dishSearchQuery = input<string>('')
   readonly isMetaExpanded = input<boolean>(false)

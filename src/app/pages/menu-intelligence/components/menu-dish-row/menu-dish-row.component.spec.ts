@@ -440,6 +440,24 @@ describe('MenuDishRowComponent preparation share (plan 916)', () => {
     expect(text()).not.toContain('dish_food_cost_per_portion')
   })
 
+  it('lists the own recipe before 17 starter recipes with the same words (plan 933)', () => {
+    setup('dish')
+    const starters = Array.from({ length: 17 }, (_, n) => ({
+      _id: `s${n}`,
+      nameHebrew: `מוס שוקולד ${n}`,
+      recipeType: 'dish',
+      _masterId: `m${n}`
+    }))
+    fixture.componentRef.setInput('recipes', [
+      ...starters.slice(0, 7),
+      { _id: 'own', nameHebrew: 'מוס שוקולד', recipeType: 'dish' },
+      ...starters.slice(7)
+    ])
+    fixture.detectChanges()
+    expect(fixture.componentInstance.recipes()[0]._id).toBe('own')
+    expect(fixture.componentInstance.recipes().length).toBe(18)
+  })
+
   it('a dish row keeps the portions label and the cost per portion', () => {
     setup('dish')
     fixture.componentRef.setInput('recipes', [
