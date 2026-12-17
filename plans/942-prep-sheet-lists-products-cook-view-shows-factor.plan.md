@@ -56,6 +56,24 @@ src/app/core/engine/rounding.spec.ts
 src/app/pages/cook-view/cook-view.page.ts
 src/app/pages/cook-view/cook-view.page.html
 src/app/pages/cook-view/cook-view.page.spec.ts
+server/test/order-text.test.js
+src/app/core/engine/event-plan.service.spec.ts
+src/app/core/engine/event-pricing.spec.ts
+src/app/core/engine/merged-plan.spec.ts
+src/app/core/engine/plan-snapshot.spec.ts
+src/app/core/engine/portions-plan.spec.ts
+src/app/core/services/export.service.spec.ts
+src/app/core/services/menu-export.service.spec.ts
+src/app/core/services/menu-intelligence.service.spec.ts
+src/app/core/services/plan-snapshot.service.spec.ts
+src/app/core/services/prep-sheet.service.spec.ts
+src/app/core/services/recipe-cost.service.spec.ts
+src/app/core/utils/data-quality.util.spec.ts
+src/app/core/utils/purchase-orders.util.spec.ts
+src/app/core/utils/shopping-list-table.util.spec.ts
+src/app/core/utils/stock-offset.util.spec.ts
+src/app/core/utils/supplier-orders.util.spec.ts
+src/app/pages/menu-intelligence/components/pricing-meter/pricing-meter.component.spec.ts
 ```
 
 ## Read Scope
