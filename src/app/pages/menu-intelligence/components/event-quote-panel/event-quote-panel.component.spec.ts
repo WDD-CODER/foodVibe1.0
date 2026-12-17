@@ -1,7 +1,9 @@
+import { signal } from '@angular/core'
 import { TestBed } from '@angular/core/testing'
 import { Copy, Download, Eye, FileText, LucideAngularModule, MessageCircle, Send, Trash2 } from 'lucide-angular'
 import { EventQuotePanelComponent, quoteFigures } from './event-quote-panel.component'
 import { EventQuoteService } from '@services/event-quote.service'
+import { MenuEventDataService } from '@services/menu-event-data.service'
 import { PermissionService } from '@services/permission.service'
 import { ConfirmModalService } from '@services/confirm-modal.service'
 import { TranslationService } from '@services/translation.service'
@@ -20,6 +22,8 @@ describe('quoteFigures', () => {
 describe('EventQuotePanelComponent', () => {
   let service: jasmine.SpyObj<EventQuoteService>
   let canEdit: boolean
+  let stored: ReturnType<typeof signal<Record<string, unknown>[]>>
+  let openSpy: jasmine.Spy
 
   const event = {
     name: 'חתונה',
@@ -54,6 +58,8 @@ describe('EventQuotePanelComponent', () => {
 
   beforeEach(() => {
     canEdit = true
+    stored = signal<Record<string, unknown>[]>([{ _id: 'e1', clientName: 'משפחת מזרחי', clientPhone: '052-4445566' }])
+    openSpy = spyOn(window, 'open')
     service = jasmine.createSpyObj<EventQuoteService>('EventQuoteService', [
       'list',
       'create',
@@ -67,6 +73,7 @@ describe('EventQuotePanelComponent', () => {
       imports: [LucideAngularModule.pick({ Copy, Download, Eye, FileText, MessageCircle, Send, Trash2 })],
       providers: [
         { provide: EventQuoteService, useValue: service },
+        { provide: MenuEventDataService, useValue: { allMenuEvents_: stored.asReadonly() } },
         { provide: PermissionService, useValue: { can: () => canEdit } },
         { provide: ConfirmModalService, useValue: { open: async () => false } },
         { provide: TranslationService, useValue: { translate: (key: string) => key } },
@@ -92,7 +99,7 @@ describe('EventQuotePanelComponent', () => {
         vatAmount: 900,
         netTotal: 5000,
         validityDays: 14,
-        clientName: 'דנה'
+        clientName: 'משפחת מזרחי'
       })
     )
     expect(Object.keys(input).join()).not.toMatch(/cost|profit|margin/i)
@@ -124,5 +131,35 @@ describe('EventQuotePanelComponent', () => {
     await (fixture.componentInstance as unknown as { create(): Promise<void> }).create()
     expect(service.create).toHaveBeenCalledOnceWith('e1', jasmine.objectContaining({ total: 5900 }))
     expect(service.list).toHaveBeenCalledTimes(2)
+  })
+
+  const row = { _id: 'q1', token: 't1', version: 1 }
+
+  async function sendWhatsapp(fixture: ReturnType<typeof create>): Promise<string> {
+    service.linkOf.and.returnValue('https://app/q/t1')
+    service.markSent.and.resolveTo({} as never)
+    await (fixture.componentInstance as unknown as { whatsapp(r: unknown): Promise<void> }).whatsapp(row)
+    return openSpy.calls.mostRecent().args[0] as string
+  }
+
+  it('opens WhatsApp on the stored client phone with a leading 0 turned into 972', async () => {
+    expect(await sendWhatsapp(create())).toMatch(/^https:\/\/wa\.me\/972524445566\?text=/)
+  })
+
+  it('keeps a stored phone already written with 972', async () => {
+    stored.set([{ _id: 'e1', clientPhone: '972524445566' }])
+    expect(await sendWhatsapp(create())).toMatch(/^https:\/\/wa\.me\/972524445566\?text=/)
+  })
+
+  it('opens WhatsApp with the text only when there is no usable phone', async () => {
+    stored.set([{ _id: 'e1', clientPhone: '123' }])
+    expect(await sendWhatsapp(create())).toMatch(/^https:\/\/wa\.me\/\?text=/)
+    stored.set([{ _id: 'e1' }])
+    expect(await sendWhatsapp(create())).toMatch(/^https:\/\/wa\.me\/\?text=/)
+  })
+
+  it('sends the stored client name with a new quote', () => {
+    const fixture = create({ event: { ...event, clientName: undefined } })
+    expect(fixture.componentInstance.buildInput().clientName).toBe('משפחת מזרחי')
   })
 })

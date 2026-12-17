@@ -4170,6 +4170,7 @@
     "event_quote_payment_terms": "תנאי תשלום",
     "event_quote_validity_days": "תוקף ההצעה (בימים)",
     "event_quote_contact_line": "שורת יצירת קשר",
+    "event_quote_contact_default_hint": "אם נשאר ריק, יוצגו הטלפון והכתובת של העסק",
     "event_quote_note": "הערה חופשית",
     "event_quote_create": "צור הצעת מחיר",
     "event_quote_why_save_first": "שמרו את האירוע קודם",
