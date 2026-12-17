@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal } from '@angular/core'
 import { CommonModule } from '@angular/common'
-import { FormGroup, ReactiveFormsModule } from '@angular/forms'
+import { UntypedFormGroup, ReactiveFormsModule } from '@angular/forms'
 import { LucideAngularModule } from 'lucide-angular'
 import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { ClickOutSideDirective } from '@directives/click-out-side'
@@ -54,7 +54,7 @@ export class MenuDishRowComponent {
   private readonly permission_ = inject(PermissionService)
 
   // ── Inputs ────────────────────────────────────────────────────────────────
-  readonly itemGroup = input.required<FormGroup>()
+  readonly itemGroup = input.required<UntypedFormGroup>()
   readonly sectionIndex = input.required<number>()
   readonly itemIndex = input.required<number>()
   readonly recipes = input<Recipe[]>([])
