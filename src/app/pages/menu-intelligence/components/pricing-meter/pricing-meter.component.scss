@@ -64,7 +64,8 @@
     inline-size: 5.25rem;
   }
 
-  .labour-row__cost {
+  .labour-row__end {
+    flex-wrap: nowrap;
     align-self: center;
   }
 
@@ -149,6 +150,12 @@
       color: var(--color-on-bar) !important;
 
       border-color: var(--border-bar) !important;
+    }
+
+    /* Card reply 2026-12-17: the remove of a staff line was the engine's muted grey at 0.7 on the dark bar, unseen. */
+    .labour-remove {
+      color: var(--color-on-bar) !important;
+      opacity: 1 !important;
     }
   }
 
