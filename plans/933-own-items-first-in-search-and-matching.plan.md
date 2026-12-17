@@ -79,6 +79,7 @@ server/utils/stock-extract.js
 server/test/ai-stock-extract.test.js
 docs/brain/inventory.md
 docs/brain/component-families.md
+server/routes/ai/stock.js
 ```
 
 ## Read Scope
