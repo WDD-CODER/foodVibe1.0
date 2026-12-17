@@ -1,4 +1,5 @@
 import { FIXTURE_UNITS, makeProduct, makeRecipe } from './testing/event-plan.fixture'
+import { isUnitConvertible } from '@schemas/units/to-base'
 import { readYield, toBase, toYield, unitFamily, yieldConversionIsPlausible } from './units'
 
 describe('units', () => {
@@ -26,6 +27,40 @@ describe('units', () => {
   it('does not convert mass to volume or an unknown unit', () => {
     expect(toBase(1, 'liter', kgProduct, FIXTURE_UNITS)).toBeNull()
     expect(toBase(3, 'unit', kgProduct, FIXTURE_UNITS)).toBeNull()
+  })
+
+  describe('isUnitConvertible (plan 928)', () => {
+    it('a weight product has no size for a spoon, pinch, cup or plain unit', () => {
+      for (const u of ['tablespoon', 'pinch', 'cup', 'unit']) {
+        expect(isUnitConvertible(u, kgProduct, FIXTURE_UNITS)).toBe(false)
+      }
+    })
+
+    it('a weight product reads gram and kg', () => {
+      expect(isUnitConvertible('gram', kgProduct, FIXTURE_UNITS)).toBe(true)
+      expect(isUnitConvertible('kg', kgProduct, FIXTURE_UNITS)).toBe(true)
+    })
+
+    it('a liter product reads a spoon as volume', () => {
+      const oil = makeProduct({ _id: 'o', nameHebrew: 'שמן', baseUnit: 'liter' })
+      expect(isUnitConvertible('tablespoon', oil, FIXTURE_UNITS)).toBe(true)
+    })
+
+    it('a purchase unit of the product is readable', () => {
+      const tahini = makeProduct({
+        _id: 't',
+        nameHebrew: 'טחינה',
+        baseUnit: 'kg',
+        purchaseOptions: [{ unitSymbol: 'כף', conversionRate: 0.015, uom: 'kg' }]
+      })
+      expect(isUnitConvertible('כף', tahini, FIXTURE_UNITS)).toBe(true)
+    })
+
+    it('a unit product reads unit; an empty unit is false', () => {
+      const egg = makeProduct({ _id: 'e', nameHebrew: 'ביצה', baseUnit: 'unit' })
+      expect(isUnitConvertible('unit', egg, FIXTURE_UNITS)).toBe(true)
+      expect(isUnitConvertible('', kgProduct, FIXTURE_UNITS)).toBe(false)
+    })
   })
 
   it('converts into a prep yield unit, yield conversions first', () => {

@@ -220,6 +220,7 @@
     "products": "מוצרים",
     "product_incomplete_hint": "המוצר חסר פרטים — לחץ לעריכה",
     "product_warning_hint": "המוצר חסר פרטים משלימים — לחץ לעריכה",
+    "product_warning_missing": "המוצר חסר: {fields} — לחץ לעריכה",
     "product_invalid": "מוצר לא תקין",
     "product_incomplete": "מוצר חסר פרטים",
     "missing_name": "שם",
@@ -1148,6 +1149,7 @@
     "partial_unnamed_item": "פריט ללא שם",
     "line_status_unit": "יחידה לא מוכרת",
     "partial_unit_note": "היחידה לא מוכרת. בחרו יחידה מהרשימה או הוסיפו אותה.",
+    "partial_unit_size_note": "אין גודל ליחידה הזו עבור המוצר. הוסיפו את הגודל במוצר או בחרו יחידה אחרת.",
     "data_quality_title": "בדיקת נתונים",
     "data_quality_empty": "אין חוסרים בנתונים",
     "data_quality_summary": "{{n}} חוסרים בנתונים",
@@ -4944,6 +4946,7 @@
     "export_prep_held_bad_conversion": "המרת התפוקה של ההכנה לא סבירה — כדאי לבדוק אותה בהכנה",
     "export_prep_held_too_many_batches": "יותר מ-10 מנות הכנה למנה אחת — כדאי לבדוק את ההמרה",
     "why_product_edit_own_only": "אפשר לערוך רק מוצרים שיצרת — את השאר עורך בעל העסק",
-    "why_product_delete_own_only": "אפשר למחוק רק מוצרים שיצרת — את השאר מוחק בעל העסק"
+    "why_product_delete_own_only": "אפשר למחוק רק מוצרים שיצרת — את השאר מוחק בעל העסק",
+    "ingredient_unit_reset": "היחידה {unit} לא מתאימה למוצר הזה. הוזנה היחידה של המוצר, הקלידו את הכמות מחדש."
   }
 }

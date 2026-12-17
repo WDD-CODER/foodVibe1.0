@@ -30,7 +30,7 @@ import { QuickEditProductPanelComponent } from 'src/app/shared/quick-edit-produc
 import { QuickEditProductModalService } from '@services/quick-edit-product-modal.service'
 import { ProductDataService } from '@services/product-data.service'
 import type { Product } from '@models/product.model'
-import { getProductValidationStatus } from 'src/app/core/utils/product-validation.util'
+import { getProductMissingFields, getProductValidationStatus } from 'src/app/core/utils/product-validation.util'
 import type { Ingredient } from '@models/ingredient.model'
 import { chooseSupplier } from 'src/app/core/engine/supplier-choice'
 import {
@@ -59,6 +59,7 @@ import {
   type NameMatchOutcome
 } from '@services/product-name-matcher.service'
 import { UserMsgService } from '@services/user-msg.service'
+import { defaultRowUnit, rowUnitsFor } from 'src/app/core/utils/recipe-row-units.util'
 import { findRecipeCycle } from 'src/app/core/utils/recipe-cycle.util'
 import type { Recipe } from '@models/recipe.model'
 import { findProductByName } from 'src/app/core/utils/product-name-error.util'
@@ -619,25 +620,35 @@ export class RecipeIngredientsTableComponent {
     const index = this.ingredientGroups.indexOf(group)
     const isEditingName = this.editingNameAtRow_() === index
     const product = item.item_type_ === 'product' ? (item as Product) : null
-    const hasPurchaseOptions = product?.purchaseOptions?.length
     // Plan 490: an unlinked row that already has an amount (a pasted «200 גרם salt») keeps its amount and unit.
     const keptAmount = Number(group.get('amount_net')?.value) || 0
     const keptUnit = (group.get('unit')?.value as string | null) ?? ''
-    const keepsPasted = isEditingName && !group.get('referenceId')?.value && keptAmount > 0 && !!keptUnit
-    const unit = keepsPasted
-      ? keptUnit
-      : hasPurchaseOptions
-        ? (product!.purchaseOptions![0].unitSymbol ?? product!.baseUnit ?? '')
-        : 'baseUnit' in item
-          ? (item.baseUnit ?? '')
-          : 'yieldUnit' in item
-            ? (item.yieldUnit ?? '')
-            : ''
-    const amount_net = isEditingName
-      ? (group.get('amount_net')?.value ?? (hasPurchaseOptions ? 1 : 0))
-      : hasPurchaseOptions
-        ? 1
-        : 0
+    const hasTyped = isEditingName && keptAmount > 0 && !!keptUnit
+    const keepsPasted = hasTyped && !group.get('referenceId')?.value
+    const ownUnit = product
+      ? defaultRowUnit(product)
+      : 'baseUnit' in item
+        ? (item.baseUnit ?? '')
+        : 'yieldUnit' in item
+          ? (item.yieldUnit ?? '')
+          : ''
+    let unit = ownUnit
+    let amount_net = 0
+    if (keepsPasted) {
+      unit = keptUnit
+      amount_net = keptAmount
+    } else if (hasTyped) {
+      // Plan 927: a relinked row keeps its number and unit when the new product can read the unit.
+      const fits = product
+        ? rowUnitsFor(product, (key) => this.translation_.translate(key) !== key, keptUnit).includes(keptUnit)
+        : true
+      if (fits) {
+        unit = keptUnit
+        amount_net = keptAmount
+      } else {
+        this.userMsg_.onSetErrorMsg(this.translation_.translate('ingredient_unit_reset').replace('{unit}', keptUnit))
+      }
+    }
     this.dropRowOptions_(group)
     group.patchValue({
       nameHebrew: item.nameHebrew,
@@ -782,6 +793,16 @@ export class RecipeIngredientsTableComponent {
     return getProductValidationStatus(product) === 'incomplete'
   }
 
+  /** Plan 928: the yellow triangle's tooltip — names the product's missing fields; the general hint when none is named. */
+  warningHint(group: FormGroup): string {
+    const refId = group.get('referenceId')?.value as string | null
+    const product = refId ? this.kitchenStateService.products_().find((p) => p._id === refId) : undefined
+    const fields = product ? getProductMissingFields(product) : []
+    if (!fields.length) return this.translation_.translate('product_warning_hint')
+    const names = fields.map((key) => this.translation_.translate(key)).join(', ')
+    return this.translation_.translate('product_warning_missing').replace('{fields}', names)
+  }
+
   /** True when any ingredient row is blocking. Used by recipe-builder to gate save. */
   hasBlockingRows(): boolean {
     return this.ingredientGroups.some((g) => this.isBlockingRow(g))
@@ -850,6 +871,11 @@ export class RecipeIngredientsTableComponent {
       const defaults = new Set(['gram', 'kg', 'unit'])
       if (current) defaults.add(current)
       return Array.from(defaults)
+    }
+
+    if (group.get('item_type')?.value === 'product') {
+      const current = (group.get('unit')?.value as string | null) ?? ''
+      return rowUnitsFor(item as Product, (key) => this.translation_.translate(key) !== key, current)
     }
 
     const units = new Set<string>()
