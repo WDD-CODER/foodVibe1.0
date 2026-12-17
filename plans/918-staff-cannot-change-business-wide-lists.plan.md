@@ -91,6 +91,8 @@ src/app/pages/venues/components/venue-list/venue-list.component.html
 src/app/pages/venues/components/venue-list/venue-list.component.spec.ts
 src/app/pages/venues/components/venue-form/venue-form.component.ts
 src/app/pages/venues/components/venue-form/venue-form.component.html
+src/app/pages/metadata-manager/components/logistics-item-manager/**
+src/app/pages/metadata-manager/components/logistics-item-manager/logistics-item-manager.component.spec.ts
 ```
 
 ## Read Scope

@@ -69,6 +69,7 @@ src/app/pages/public-request/public-request-status/public-request-status.page.ts
 src/app/pages/public-request/public-request-status/public-request-status.page.html
 src/app/pages/public-request/public-request-status/public-request-status.page.spec.ts
 src/app/pages/public-request/services/public-request.service.ts
+server/test/restaurant-schema.test.js
 ```
 
 ## Read Scope

@@ -69,6 +69,8 @@ src/app/core/services/front-desk-profile-data.service.spec.ts
 src/app/pages/frontdesk/frontdesk-settings/frontdesk-settings.page.ts
 src/app/pages/frontdesk/frontdesk-settings/frontdesk-settings.page.html
 src/app/pages/frontdesk/frontdesk-settings/frontdesk-settings.page.spec.ts
+src/app/pages/diagnosis/diagnosis.guard.spec.ts
+src/app/pages/monthly-plan/monthly-plan.guard.spec.ts
 ```
 
 ## Read Scope
