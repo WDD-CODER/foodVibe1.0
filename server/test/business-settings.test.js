@@ -44,8 +44,22 @@ describe('GET /api/v1/business settings', () => {
 
   it('fills only the missing keys of a partly stored settings object', async () => {
     await testDb().collection('businesses').updateOne({ _id: 'b1' }, { $set: { settings: { profitTargetPct: 40 } } })
-    const res = await request(app).get(URL).set(as(STAFF))
+    const res = await request(app).get(URL).set(as(OWNER))
     expect(res.body.settings).toEqual({ ...DEFAULTS, profitTargetPct: 40 })
+  })
+
+  it('plan 917: staff get the defaults, without month targets, pay rates or the baseline', async () => {
+    const labourRates = [{ roleKey: 'chef', roleName: 'שף', rate: 1200, unit: 'event' }]
+    await testDb().collection('businesses').updateOne({ _id: 'b1' }, { $set: { settings: { profitTargetPct: 40, vatRatePct: 17, labourRates }, baseline: { revenue: 1 } } })
+    const res = await request(app).get(URL).set(as(STAFF))
+    expect(res.status).toBe(200)
+    const { monthTargets: _t, ...defaultsWithoutTargets } = DEFAULTS
+    expect(res.body.settings).toEqual(defaultsWithoutTargets)
+    expect(res.body.baseline).toBeUndefined()
+    expect(res.body.name).toBe('business 1')
+    const owner = await request(app).get(URL).set(as(OWNER))
+    expect(owner.body.settings).toMatchObject({ profitTargetPct: 40, vatRatePct: 17, labourRates })
+    expect(owner.body.baseline).toEqual({ revenue: 1 })
   })
 })
 

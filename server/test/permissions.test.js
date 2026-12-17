@@ -207,3 +207,91 @@ describe('plan 536 supplier choice is a money field', () => {
     expect(stripMoneyFields('menuEvents', { name: 'x', supplierMoves: [{ productId: 'p', fromSupplierId: 'a', toSupplierId: 'b' }] })).toEqual({ name: 'x' })
   })
 })
+
+describe('plan 917: staff never read money', () => {
+  const { hideMoneyFromStaff, restoreHiddenMoney } = require('../utils/permissions')
+  const CONSULTANT = { userId: 'c1', businessId: 'b1', businessRole: 'consultant' }
+  const product = {
+    _id: 'p1',
+    nameHebrew: 'עגבניות',
+    sources: [{ supplierId: 's1', price: 8.8, packPrice: 30 }, { supplierId: 's2', price: 10 }],
+    purchaseOptions: [{ unitSymbol: 'box', conversionRate: 10, priceOverride: 70 }],
+    pendingUnits: [{ unitSymbol: 'crate', price: 5, at: 1 }],
+  }
+  const event = {
+    _id: 'e1',
+    name: 'חתונה',
+    guestCount: 120,
+    pricePerGuest: 255,
+    extraCosts: { amount: 4000 },
+    deposit: { amount: 15000 },
+    payments: [{ amount: 1 }],
+    labour: [{ roleKey: 'chef', roleName: 'שף', count: 1, rate: 1200, unit: 'event' }, { roleKey: 'cook', roleName: 'עוזר', count: 3, hours: 8, rate: 65, unit: 'hour' }],
+    crew: [{ id: 'm1', name: 'דני', roleKey: 'chef' }],
+    sections: [{ _id: 'sec', items: [{ _id: 'i1', name: 'סלט', sellPrice: 40, foodCostOverride: 9 }] }],
+    closing: { notes: 'x', suppliers: [{ supplierId: 's1', planned: 300, actualPaid: 280, arrived: true }], actualRevenue: 9 },
+  }
+
+  it('owner, consultant and a caller without a role get the same object back', () => {
+    for (const user of [OWNER, CONSULTANT, undefined, { userId: 'x' }]) {
+      expect(hideMoneyFromStaff(user, 'products', product)).toBe(product)
+      expect(hideMoneyFromStaff(user, 'menuEvents', event)).toBe(event)
+    }
+  })
+
+  it('staff lose the money of nested rows and keep everything else; the stored object is untouched', () => {
+    const before = structuredClone(product)
+    expect(hideMoneyFromStaff(STAFF, 'products', product)).toEqual({
+      _id: 'p1',
+      nameHebrew: 'עגבניות',
+      sources: [{ supplierId: 's1' }, { supplierId: 's2' }],
+      purchaseOptions: [{ unitSymbol: 'box', conversionRate: 10 }],
+      pendingUnits: [{ unitSymbol: 'crate', at: 1 }],
+    })
+    expect(product).toEqual(before)
+    const seen = hideMoneyFromStaff(STAFF, 'menuEvents', event)
+    expect(seen).toEqual({
+      _id: 'e1',
+      name: 'חתונה',
+      guestCount: 120,
+      labour: [{ roleKey: 'chef', roleName: 'שף', count: 1, unit: 'event' }, { roleKey: 'cook', roleName: 'עוזר', count: 3, hours: 8, unit: 'hour' }],
+      crew: [{ id: 'm1', name: 'דני', roleKey: 'chef' }],
+      sections: [{ _id: 'sec', items: [{ _id: 'i1', name: 'סלט' }] }],
+      closing: { notes: 'x', suppliers: [{ supplierId: 's1', arrived: true }] },
+    })
+  })
+
+  it('a list of documents is stripped one by one; a type without money is returned as is', () => {
+    const list = [product, { ...product, _id: 'p2' }]
+    expect(hideMoneyFromStaff(STAFF, 'products', list).map(p => p.sources)).toEqual([
+      [{ supplierId: 's1' }, { supplierId: 's2' }],
+      [{ supplierId: 's1' }, { supplierId: 's2' }],
+    ])
+    const supplier = { _id: 'sup', name: 'ירקות' }
+    expect(hideMoneyFromStaff(STAFF, 'suppliers', supplier)).toBe(supplier)
+  })
+
+  it('a staff save of a product the owner has since priced keeps the prices and is not a money change', () => {
+    const incoming = { nameHebrew: 'עגבניות שרי', sources: [{ supplierId: 's2' }, { supplierId: 's1' }], purchaseOptions: [{ unitSymbol: 'box', conversionRate: 12 }] }
+    const restored = restoreHiddenMoney('products', product, incoming)
+    expect(restored.sources).toEqual([{ supplierId: 's2', price: 10 }, { supplierId: 's1', price: 8.8, packPrice: 30 }])
+    expect(restored.purchaseOptions).toEqual([{ unitSymbol: 'box', conversionRate: 12, priceOverride: 70 }])
+    expect(moneyFieldsChanged('products', product, { ...product, ...restored })).toBe(false)
+    expect(incoming.sources[0].price).toBeUndefined()
+  })
+
+  it('no price is created on a row that never had one', () => {
+    const restored = restoreHiddenMoney('products', product, { sources: [{ supplierId: 's1' }, { supplierId: 's9' }] })
+    expect(restored.sources).toEqual([{ supplierId: 's1', price: 8.8, packPrice: 30 }, { supplierId: 's9' }])
+  })
+
+  it('a staff save of an event keeps the labour rates and the top-level money he never saw', () => {
+    const incoming = hideMoneyFromStaff(STAFF, 'menuEvents', event)
+    const restored = restoreHiddenMoney('menuEvents', event, { ...incoming, name: 'חתונה גדולה' })
+    expect(restored.labour.map(l => l.rate)).toEqual([1200, 65])
+    expect(restored.deposit).toEqual({ amount: 15000 })
+    expect(restored.closing.suppliers[0]).toEqual({ supplierId: 's1', planned: 300, actualPaid: 280, arrived: true })
+    expect(restored.sections[0].items[0].sellPrice).toBe(40)
+    expect(moneyFieldsChanged('menuEvents', event, { ...event, ...restored })).toBe(false)
+  })
+})

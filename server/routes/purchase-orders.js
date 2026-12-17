@@ -11,7 +11,7 @@ const { verifyToken } = require('../middleware/auth')
 const { checkStoredDoc } = require('../middleware/validate')
 const { createRateLimiter, userOrIpKey } = require('../middleware/rate-limit')
 const { scopeFilter } = require('../utils/business-scope')
-const { assertCan } = require('../utils/permissions')
+const { assertCan, hideMoneyFromStaff } = require('../utils/permissions')
 const { orderQtyText } = require('../utils/order-text')
 const { hasRealEmail } = require('../utils/user-email')
 const { LIVE } = require('../jobs/purge-deleted')
@@ -139,7 +139,7 @@ router.post('/:id/send-email', verifyToken, userLimiter, async (req, res) => {
         { returnDocument: 'after' },
       )
       req.log.info({ event: 'purchaseOrders.send_email.sent', orderId, update })
-      return res.json({ order: saved, sentTo: to })
+      return res.json({ order: hideMoneyFromStaff(req.user, TYPE, saved), sentTo: to })
     } finally {
       inFlight.delete(orderId)
     }
