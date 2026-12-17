@@ -57,6 +57,34 @@ export interface InvoiceState {
   suggestedSupplierId: string
 }
 
+const COMPANY_SUFFIX = /(^|\s)(בע"מ|בע״מ|בעמ|ltd\.?|inc\.?)(?=\s|$)/gi
+
+/** A supplier name for comparing: quotes, company suffix and extra spaces removed. */
+function supplierKey(name: string): string {
+  return normalizeProductName(
+    String(name ?? '')
+      .replace(COMPANY_SUFFIX, ' ')
+      .replace(/["'״׳]/g, '')
+  )
+}
+
+/**
+ * Plan 944: the one supplier whose name starts with the printed name, or the printed name starts with the supplier's
+ * (company suffix and quotes ignored). Two fits, or none, give ''.
+ */
+export function nearSupplierId(
+  printedName: string | undefined,
+  suppliers: { _id: string; nameHebrew: string }[]
+): string {
+  const printed = supplierKey(printedName ?? '')
+  if (printed.length < 3) return ''
+  const fits = suppliers.filter((s) => {
+    const name = supplierKey(s.nameHebrew)
+    return name.length >= 3 && (name.startsWith(printed) || printed.startsWith(name))
+  })
+  return fits.length === 1 ? fits[0]._id : ''
+}
+
 export function isIsoDate(value: string | undefined): boolean {
   return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
 }

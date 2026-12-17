@@ -29,6 +29,7 @@ import {
   cleanProductRows,
   CleanProduct,
   cleanSupplierRows,
+  defaultPricePerPack,
   FIELDS_BY_KIND,
   groupBySupplier,
   guessColumns,
@@ -37,11 +38,13 @@ import {
   ImportTable,
   isSendable,
   normalizeName,
+  PICKABLE_UNITS,
   priceListCsv,
   readImportFile,
   RowReason,
   suppliersCsv,
-  templateCsv
+  templateCsv,
+  toBaseUnit
 } from 'src/app/core/utils/import-file.util'
 import { CustomerImportService } from '../../services/customer-import.service'
 
@@ -53,9 +56,16 @@ interface PreviewRow {
   cells: string[]
   reasons: RowReason[]
   newSupplier: boolean
+  /** The unit the product is kept in, for a unit mismatch. */
+  productUnit: string
+  /** Plan 944: true when the unit cell shows a picker. */
+  pickUnit: boolean
+  /** The unit the picker shows ('' = none picked yet). */
+  unitValue: string
 }
 
 const PREVIEW_LIMIT = 50
+const LEFT_OUT_SHOWN = 5
 const KINDS: ImportKind[] = ['products', 'suppliers', 'clients']
 const PURPOSE_BY_KIND: Record<ImportKind, SourceFilePurpose> = {
   products: 'prices',
@@ -110,7 +120,12 @@ export class FileImportComponent {
   protected readonly kind_ = signal<ImportKind>('products')
   protected readonly table_ = signal<ImportTable | null>(null)
   protected readonly mapping_ = signal<string[]>([])
-  protected readonly pricePerPack_ = signal(false)
+  /** Plan 944: the owner's own tick of the pack-price box; null = follow the file (ticked when it lists pack sizes). */
+  private readonly pricePerPackChoice_ = signal<boolean | null>(null)
+  protected readonly fileUnit_ = signal('')
+  protected readonly rowUnits_ = signal<Record<number, string>>({})
+  /** Plan 944: the rows the last save left out, by name. */
+  private readonly leftOut_ = signal<string[]>([])
   protected readonly supplierId_ = signal('')
   protected readonly isReading_ = signal(false)
   protected readonly readErrorKey_ = signal<string | null>(null)
@@ -128,6 +143,30 @@ export class FileImportComponent {
   }
 
   // 5. COMPUTED
+  protected readonly pricePerPackDefault_ = computed(() => {
+    const table = this.table_()
+    return table ? defaultPricePerPack(table.rows, this.mapping_()) : false
+  })
+
+  protected readonly pricePerPack_ = computed(() => this.pricePerPackChoice_() ?? this.pricePerPackDefault_())
+
+  protected readonly unitOptions_ = [
+    { value: '', label: 'file_import_pick_unit' },
+    ...PICKABLE_UNITS.map((u) => ({ value: u, label: u }))
+  ]
+
+  protected readonly fileUnitOptions_ = [
+    { value: '', label: 'file_import_unit_for_file' },
+    ...PICKABLE_UNITS.map((u) => ({ value: u, label: u }))
+  ]
+
+  protected readonly hasUnitColumn_ = computed(() => this.mapping_().includes('unit'))
+
+  /** The supplier chosen in the file-wide box, for the preview's supplier cell. */
+  private readonly fileSupplierName_ = computed(
+    () => this.kitchenState_.suppliers_().find((s) => s._id === this.supplierId_())?.nameHebrew ?? ''
+  )
+
   protected readonly allowed_ = computed(() => this.permission_.can('editMoney', { type: 'products' }))
 
   protected readonly fieldOptions_ = computed(() => [
@@ -150,7 +189,11 @@ export class FileImportComponent {
     const mapping = this.mapping_()
     switch (this.kind_()) {
       case 'products':
-        return cleanProductRows(table.rows, mapping, { pricePerPack: this.pricePerPack_() })
+        return cleanProductRows(table.rows, mapping, {
+          pricePerPack: this.pricePerPack_(),
+          fileUnit: this.fileUnit_(),
+          rowUnits: this.rowUnits_()
+        })
       case 'suppliers':
         return cleanSupplierRows(table.rows, mapping)
       default:
@@ -178,6 +221,9 @@ export class FileImportComponent {
       let status: FileRowStatus = row.reasons.length ? 'problem' : 'new'
       let reasons: RowReason[] = row.reasons
       let newSupplier = false
+      let pickUnit = false
+      let unitValue = ''
+      let productUnit = ''
       let cells: string[] = [row.name]
       if (kind === 'products') {
         const p = row as CleanProduct
@@ -191,7 +237,17 @@ export class FileImportComponent {
         const verdict = classifyProductRow(p, match, supplierId)
         status = verdict.status
         reasons = verdict.reasons
-        cells = [p.name, p.baseUnit, p.price === null ? '' : String(p.price), p.supplierName]
+        const unitUnreadable = p.reasons.includes('unit_unknown')
+        pickUnit =
+          status !== 'same' && (unitUnreadable || !toBaseUnit(p.unitWord ?? '') || reasons.includes('unit_mismatch'))
+        unitValue = unitUnreadable ? '' : p.baseUnit
+        if (reasons.includes('unit_mismatch') && verdict.productUnit) productUnit = verdict.productUnit
+        cells = [
+          p.name,
+          unitUnreadable ? '' : this.labelOf_(p.baseUnit),
+          p.price === null ? '' : String(p.price),
+          this.hasSupplierColumn_() ? p.supplierName : this.fileSupplierName_()
+        ]
       } else if (kind === 'suppliers') {
         const s = row as unknown as { phone: string; taxId: string }
         if (!row.reasons.length && suppliers.has(normalizeName(row.name))) status = 'same'
@@ -200,7 +256,7 @@ export class FileImportComponent {
         const c = row as unknown as { phone: string; email: string }
         cells = [row.name, c.phone, c.email]
       }
-      return { base: row, status, cells, reasons, newSupplier }
+      return { base: row, status, cells, reasons, newSupplier, pickUnit, unitValue, productUnit }
     })
   })
 
@@ -221,9 +277,10 @@ export class FileImportComponent {
   protected readonly newSupplierNames_ = computed(() => {
     if (this.kind_() !== 'products') return []
     const names = new Map<string, string>()
+    const sending = new Set(this.sendable_().map((r) => r.base.index))
     for (const r of this.preview_()) {
       const p = r.base as CleanProduct
-      if (r.newSupplier && isSendable(p) && !names.has(normalizeName(p.supplierName)))
+      if (r.newSupplier && sending.has(p.index) && !names.has(normalizeName(p.supplierName)))
         names.set(normalizeName(p.supplierName), p.supplierName)
     }
     return [...names.values()]
@@ -261,6 +318,42 @@ export class FileImportComponent {
 
   protected reasonKey_(reason: RowReason): string {
     return `file_import_reason_${reason}`
+  }
+
+  /** Plan 944: the text of one held-back reason; a unit mismatch names both units. */
+  protected reasonText_(row: PreviewRow, reason: RowReason): string {
+    if (reason === 'unit_mismatch' && row.productUnit) {
+      return this.translation_
+        .translate('file_import_reason_unit_mismatch_named')
+        .replace('{product}', this.labelOf_(row.productUnit))
+        .replace('{file}', this.labelOf_((row.base as CleanProduct).baseUnit))
+    }
+    return this.translation_.translate(this.reasonKey_(reason))
+  }
+
+  protected setRowUnit(index: number, unit: string): void {
+    this.rowUnits_.update((m) => {
+      const next = { ...m }
+      if (unit) next[index] = unit
+      else delete next[index]
+      return next
+    })
+  }
+
+  protected togglePerPack(): void {
+    this.pricePerPackChoice_.set(!this.pricePerPack_())
+  }
+
+  protected leftOutText_(): string {
+    const names = this.leftOut_()
+    if (!names.length) return ''
+    const shown = names.slice(0, LEFT_OUT_SHOWN).join(', ')
+    const more =
+      names.length > LEFT_OUT_SHOWN
+        ? ' ' +
+          this.translation_.translate('file_import_left_out_more').replace('{n}', String(names.length - LEFT_OUT_SHOWN))
+        : ''
+    return this.translation_.translate('file_import_left_out').replace('{names}', shown) + more
   }
 
   protected statusKey_(status: FileRowStatus): string {
@@ -305,12 +398,16 @@ export class FileImportComponent {
     this.isReading_.set(true)
     this.readErrorKey_.set(null)
     this.summary_.set(null)
+    this.leftOut_.set([])
     this.saveFailedAfter_.set(null)
     try {
       const table = await readImportFile(file)
       this.table_.set(table)
       this.mapping_.set(guessColumns(this.kind_(), table.header))
       this.supplierId_.set('')
+      this.pricePerPackChoice_.set(null)
+      this.fileUnit_.set('')
+      this.rowUnits_.set({})
     } catch (err) {
       this.table_.set(null)
       const code = err instanceof ImportFileError ? err.code : 'unreadable'
@@ -329,6 +426,10 @@ export class FileImportComponent {
   private clearFile_(): void {
     this.table_.set(null)
     this.mapping_.set([])
+    this.pricePerPackChoice_.set(null)
+    this.fileUnit_.set('')
+    this.rowUnits_.set({})
+    this.leftOut_.set([])
     this.summary_.set(null)
     this.saveFailedAfter_.set(null)
     this.readErrorKey_.set(null)
@@ -356,15 +457,22 @@ export class FileImportComponent {
     const total = { created: 0, updated: 0, skipped: 0 }
     let saved = 0
     try {
-      const heldBack = this.preview_().length - this.sendable_().length
-      const rows = this.sendable_().map((r) => r.base)
+      const sending = this.sendable_()
+      const heldBack = this.preview_().length - sending.length
+      const rows = sending.map((r) => r.base)
+      const sentIndexes = new Set(sending.map((r) => r.base.index))
+      this.leftOut_.set(
+        this.preview_()
+          .filter((r) => !sentIndexes.has(r.base.index))
+          .map((r) => r.base.name || `#${r.base.index + 1}`)
+      )
       const sourceFileId = await this.keepFile_()
       if (this.kind_() === 'products') {
         saved = await this.saveProducts_(rows as CleanProduct[], total, sourceFileId)
-        // Rows held back for review are skipped, as the preview counted them.
-        total.skipped += heldBack
       } else if (this.kind_() === 'suppliers') saved = await this.saveSuppliers_(rows, total, sourceFileId)
       else saved = await this.saveClients_(rows, total, sourceFileId)
+      // Rows held back are skipped, as the preview counted them (plan 944: for every kind).
+      total.skipped += heldBack
       this.summary_.set(total)
     } catch (err) {
       this.logging_.error({
@@ -484,7 +592,7 @@ export class FileImportComponent {
           name: r.name,
           baseUnit: r.baseUnit,
           price: r.price,
-          category: r.category,
+          category: r.category ? (this.translation_.resolveCategory(r.category) ?? r.category) : r.category,
           purchaseUnit: r.purchaseUnit,
           purchaseQty: r.purchaseQty
         }))

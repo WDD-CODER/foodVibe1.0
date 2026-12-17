@@ -5,6 +5,7 @@ import {
   cleanProductRows,
   cleanSupplierRows,
   decodeCsv,
+  defaultPricePerPack,
   expectedSummary,
   groupBySupplier,
   guessColumns,
@@ -298,7 +299,9 @@ describe('export', () => {
 
     it('(c) a row that needs review is a problem with its reason, not saved', () => {
       expect(classify([['חסה', 'קופסה', 'א', '5']])[0]).toEqual({ status: 'problem', reasons: ['unit_unknown'] })
-      expect(classify([['בצל', 'unit', 'א', '5']])[0]).toEqual({ status: 'problem', reasons: ['unit_mismatch'] })
+      expect(classify([['בצל', 'unit', 'א', '5']])[0]).toEqual(
+        jasmine.objectContaining({ status: 'problem', reasons: ['unit_mismatch'] })
+      )
     })
 
     it('(d) the price list download has one row per product and supplier, and re-reads as unchanged', () => {
@@ -366,5 +369,54 @@ describe('export', () => {
       expect(table.length).toBe(2)
       expect(guessColumns(kind, table[0]).every((f) => f !== '')).toBeTrue()
     }
+  })
+})
+
+describe('plan 944: units, pack default and mismatch', () => {
+  const noUnit = ['name', 'price', 'packQty']
+  const f018 = [
+    ['גבינת פרמזן', '120', '1'],
+    ['גבינת פטה', '50', '1'],
+    ['ביצים L', '36', '30']
+  ]
+
+  it('F-018: a whole-file unit and a row unit make every row readable', () => {
+    const bare = cleanProductRows(f018, noUnit, { pricePerPack: true })
+    expect(bare.every((r) => r.reasons.includes('unit_unknown'))).toBeTrue()
+    const out = cleanProductRows(f018, noUnit, { pricePerPack: true, fileUnit: 'kg', rowUnits: { 2: 'unit' } })
+    expect(out.some((r) => r.reasons.includes('unit_unknown'))).toBeFalse()
+    expect(out.map((r) => r.price)).toEqual([120, 50, 1.2])
+    expect(out.map((r) => r.baseUnit)).toEqual(['kg', 'kg', 'unit'])
+  })
+
+  it('a file-wide unit never overrides a unit word the file has', () => {
+    const out = cleanProductRows([['קמח', 'גרם', '3']], ['name', 'unit', 'price'], {
+      pricePerPack: false,
+      fileUnit: 'kg'
+    })
+    expect(out[0].baseUnit).toBe('gram')
+    expect(out[0].reasons).toEqual([])
+  })
+
+  it('F-135: an oil row in liters against a product kept in grams names the product unit', () => {
+    const [oil] = cleanProductRows([['שמן', 'ליטר', '12']], ['name', 'unit', 'price'], { pricePerPack: false })
+    const verdict = classifyProductRow(oil, { baseUnit: 'gram', sources: [] }, null)
+    expect(verdict.reasons).toEqual(['unit_mismatch'])
+    expect(verdict.productUnit).toBe('gram')
+  })
+
+  it('F-139: the pack price default is true only for a pack quantity above 1, and the rows read per unit', () => {
+    const mapping = ['name', 'price', 'packQty']
+    const rows = [
+      ['אורז בסמטי', '262.5', '25'],
+      ['סוכר', '130', '25'],
+      ['לימון', '80', '10'],
+      ['כרוב', '54', '12']
+    ]
+    expect(defaultPricePerPack(rows, mapping)).toBeTrue()
+    expect(defaultPricePerPack([['א', '5', '1']], mapping)).toBeFalse()
+    expect(defaultPricePerPack(rows, ['name', 'price', ''])).toBeFalse()
+    const out = cleanProductRows(rows, mapping, { pricePerPack: true, fileUnit: 'kg' })
+    expect(out.map((r) => r.price)).toEqual([10.5, 5.2, 8, 4.5])
   })
 })

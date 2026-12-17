@@ -405,7 +405,23 @@ const round4 = (n: number): number => Math.round(n * 10000) / 10000
 export interface ProductCleanOptions {
   /** The price column is the price of a whole pack, so it is divided by the pack quantity. */
   pricePerPack: boolean
+  /** Plan 944: the unit of every row whose file gives no readable unit (a file with no unit column). */
+  fileUnit?: string
+  /** Plan 944: a unit the owner picked for one row (by row index); it wins over the file's own unit word. */
+  rowUnits?: Readonly<Record<number, string>>
 }
+
+/** Plan 944: the price column is per pack when a pack quantity column is mapped and some row holds a number above 1. */
+export function defaultPricePerPack(rows: string[][], mapping: string[]): boolean {
+  if (!mapping.includes('packQty')) return false
+  return rows.some((row) => {
+    const n = parseNumber(valueOf(row, mapping, 'packQty'))
+    return n !== null && n > 1
+  })
+}
+
+/** The five base units a file row can take. */
+export const PICKABLE_UNITS: readonly string[] = BASE_UNITS
 
 export function cleanProductRows(rows: string[][], mapping: string[], options: ProductCleanOptions): CleanProduct[] {
   const hasPriceColumn = mapping.includes('price')
@@ -422,7 +438,11 @@ export function cleanProductRows(rows: string[][], mapping: string[], options: P
     else seen.add(seenKey)
 
     const unitWord = valueOf(row, mapping, 'unit')
-    const parsedUnit = unitWord ? toBaseUnit(unitWord) : null
+    const picked = options.rowUnits?.[index]
+    const parsedUnit =
+      (picked && BASE_UNITS.includes(picked) ? picked : null) ??
+      (unitWord ? toBaseUnit(unitWord) : null) ??
+      (options.fileUnit && BASE_UNITS.includes(options.fileUnit) ? options.fileUnit : null)
     if (!parsedUnit) reasons.push('unit_unknown')
     const baseUnit = parsedUnit && BASE_UNITS.includes(parsedUnit) ? parsedUnit : 'unit'
 
@@ -535,7 +555,7 @@ export function classifyProductRow(
   row: CleanProduct,
   match: MatchedProduct | undefined,
   supplierId: string | null
-): { status: ProductRowStatus; reasons: RowReason[] } {
+): { status: ProductRowStatus; reasons: RowReason[]; productUnit?: string } {
   // A matched product with no price in the file (a product with no supplier in the price list download) changes nothing.
   const reasons = match ? row.reasons.filter((r) => r !== 'no_price') : row.reasons
   const current = match?.sources?.find((s) => s.supplierId === (supplierId ?? ''))
@@ -554,7 +574,7 @@ export function classifyProductRow(
   if (!match) return { status: 'new', reasons: [] }
   if (row.price === null) return { status: 'same', reasons: [] }
   const converted = priceInProductUnit(row.price, row.baseUnit, match.baseUnit)
-  if (converted === null) return { status: 'problem', reasons: ['unit_mismatch'] }
+  if (converted === null) return { status: 'problem', reasons: ['unit_mismatch'], productUnit: match.baseUnit }
   return { status: current && current.price === converted ? 'same' : 'update', reasons: [] }
 }
 

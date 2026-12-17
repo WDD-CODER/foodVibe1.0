@@ -96,3 +96,21 @@ describe('foldProductName', () => {
     expect(foldProductName('ביצים')).toEqual([['בצ', 'בצה']])
   })
 })
+
+describe('plan 944: abbreviation with a gershayim (F-064)', () => {
+  it('תפו״א matches תפוחי אדמה among other products', () => {
+    const m = matchProductName('תפו״א', mk('תפוחי אדמה', 'עגבניות', 'בצל'))
+    expect(m?.kind).toBe('variant')
+    expect(m && m.kind !== 'ambiguous' ? m.product.nameHebrew : '').toBe('תפוחי אדמה')
+  })
+
+  it('two fits stay ambiguous', () => {
+    const m = matchProductName('תפו״א', mk('תפוחי אדמה', 'תפוזים אדומים', 'בצל'))
+    expect(m?.kind).toBe('ambiguous')
+  })
+
+  it('a name with no gershayim behaves as before', () => {
+    expect(matchProductName('תפוא', mk('תפוחי אדמה', 'בצל'))).toBeNull()
+    expect(hit('עגבניות')).toBe('עגבנייה')
+  })
+})
