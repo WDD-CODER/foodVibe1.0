@@ -695,7 +695,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Plan 880: openBalanceEvents in src/app/core/engine/event-payments.ts says which events still owe money; the events list and the header read it.
 - Plan 850: Several events' plans added up (`mergePurchases`, `mergePrep`, `changedSinceSent`) lives in `src/app/core/engine/merged-plan.ts`; it sums what `buildSupplierOrders` and the plan's prep lines already hold per event and never recomputes a quantity. Its saved group is `ProductionUnitDataService` (`production-unit-data.service.ts`, on `BaseEntityDataService`) and the page `src/app/pages/production-units/`; the schema is `shared/schemas/entities/production-unit.schema.ts` (`productionUnits`).
 - Plan 925: the planning snapshot of an event is built through `EventSnapshotService.build` (`src/app/pages/menu-intelligence/services/event-snapshot.service.ts`): it reads the counted stock, then `PlanSnapshotService.buildFor(event, plan, onHand)` takes it off the supplier rows like the order card. The stage bar, the closing dialog's refresh and the save use it; never call `buildFor` without counts from a screen.
-- When: anything that computes quantities, costs or prices for an event.
+- When: anything that computes quantities, costs or prices for an event; an event's planning snapshot is built through `EventSnapshotService.build`, never `PlanSnapshotService.buildFor` without counts.
 - Known copies: none.
 
 ### production-units-page — merged work lists over several events
