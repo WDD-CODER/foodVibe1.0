@@ -520,6 +520,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 - Recipes: recipe-form
 - Plan 651 (leave-and-return): `ReturnToService` in `src/app/core/services/return-to.service.ts` — a page that sends the person away passes `?returnUrl=` (an in-app path, checked by `safeUrl`) and keeps the line it came from with `setPending`; the product form returns there with `?addedProduct=<id>`; the stock count takes the line back with `takePending`.
 - Plan 782: ReturnToService gains backUrl, here, leaveFor, keepDraft / takeDraft (and `goBack`) in `src/app/core/services/return-to.service.ts` — the one way to leave a page and come back: send with `leaveFor` (adds `returnUrl`, keeps the draft, skips the leave question for that one navigation), return with `goBack(route, fallback)`, take the kept work once with `takeDraft`.
+- Plan 905: `peekDraft` reads kept work without taking it, and `pendingChangesGuard` passes the next address to a page's optional `confirmLeaveTo(nextUrl)` (its answer wins; null = the usual question). The recipe builder uses both for its leave chain: the pencil on a preparation row keeps the dish's work plus a `:chain` link (name, changed, row) and opens the preparation; back up the chain restores it, leaving the chain asks once naming every changed recipe (save all / leave / stay).
 
 ### table-engine — is there a table, which one, and what else
 
@@ -1601,7 +1602,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 ### price-history — the price changes of one product (plan 856)
 
 - Status: stable — plan 856
-- Use: server `routes/price-history.js` (`GET /api/v1/price-history?productId=`, `editMoney` on products, newest first, 200 rows); browser `PriceHistoryService.getRows` and the screen `app-price-history` at `/inventory/price-history/:id`, opened by the link in `app-supplier-prices` (`productId` input).
+- Use: server `routes/price-history.js` (`GET /api/v1/price-history?productId=`, `editMoney` on products, newest first, 200 rows); browser `PriceHistoryService.getRows` and the screen `app-price-history` at `/inventory/price-history/:id` (direct links). Plan 904: `app-price-history` also takes `productId` (wins over the route `:id`) and `embedded` (no page header or back link, the product name as a line); the history button in `app-supplier-prices` opens it that way in `app-modal-shell` (`topLayer`, the form card is a containing block) over the product form, as `import-preview-embedded` does for the import.
 - Pieces: server/routes/price-history.js, src/app/pages/inventory/components/price-history/, src/app/pages/inventory/components/product-form/supplier-prices/.
 - When: any screen or report that shows how a product's price moved; read the `priceHistory` rows through this route, never a second query of the collection from the browser.
 - Known copies: none (`routes/diag.js` reads the same collection for volatility, a different question).

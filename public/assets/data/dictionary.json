@@ -4931,6 +4931,11 @@
     "export_prep_held_bad_conversion": "המרת התפוקה של ההכנה לא סבירה — כדאי לבדוק אותה בהכנה",
     "export_prep_held_too_many_batches": "יותר מ-10 מנות הכנה למנה אחת — כדאי לבדוק את ההמרה",
     "why_product_edit_own_only": "אפשר לערוך רק מוצרים שיצרת — את השאר עורך בעל העסק",
-    "why_product_delete_own_only": "אפשר למחוק רק מוצרים שיצרת — את השאר מוחק בעל העסק"
+    "why_product_delete_own_only": "אפשר למחוק רק מוצרים שיצרת — את השאר מוחק בעל העסק",
+    "rb_open_sub_recipe": "פתיחת ההכנה",
+    "rb_chain_unsaved_confirm": "יש שינויים שלא נשמרו ב: {names}",
+    "rb_chain_save_all_and_leave": "שמור הכל וצא",
+    "rb_untitled_recipe": "מתכון ללא שם",
+    "rb_back_to_recipe": "חזרה אל"
   }
 }

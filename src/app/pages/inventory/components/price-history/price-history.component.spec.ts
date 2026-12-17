@@ -96,6 +96,22 @@ describe('PriceHistoryComponent (plan 856)', () => {
     expect(getRows).toHaveBeenCalledTimes(2)
   })
 
+  it('plan 904: the productId input wins over the route, and embedded drops the page header', async () => {
+    const el = await setup({ rows: [row(1000, 's1', 10)] })
+    expect(el.querySelector('app-page-header')).not.toBeNull()
+    const fixture = TestBed.createComponent(PriceHistoryComponent)
+    fixture.componentRef.setInput('productId', 'p1')
+    fixture.componentRef.setInput('embedded', true)
+    fixture.detectChanges()
+    await fixture.whenStable()
+    fixture.detectChanges()
+    const host = fixture.nativeElement as HTMLElement
+    expect(getRows).toHaveBeenCalledWith('p1')
+    expect(host.querySelector('app-page-header')).toBeNull()
+    expect(host.querySelector('[data-testid="price-history-product"]')?.textContent).toContain('עגבנייה')
+    expect(host.querySelectorAll('[data-testid="price-history-row"]').length).toBe(1)
+  })
+
   it('a user without money permission sends no request', async () => {
     const el = await setup({ money: false })
     expect(getRows).not.toHaveBeenCalled()

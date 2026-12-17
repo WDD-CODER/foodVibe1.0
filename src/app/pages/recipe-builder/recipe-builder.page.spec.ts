@@ -13,6 +13,8 @@ import { UserMsgService } from '@services/user-msg.service'
 import { MasterPushService } from '@services/master-push.service'
 import { LucideAngularModule } from 'lucide-angular'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
+import { of } from 'rxjs'
+import { ConfirmModalService } from '@services/confirm-modal.service'
 
 /** Private members the leave-guard specs reach into. */
 interface RecipeBuilderInternals {
@@ -34,6 +36,7 @@ describe('RecipeBuilderComponent', () => {
         {
           provide: ActivatedRoute,
           useValue: {
+            data: of({}),
             snapshot: {
               data: {},
               paramMap: { get: () => null },
@@ -194,6 +197,99 @@ describe('RecipeBuilderComponent', () => {
       await createPage()
       expect(component.ingredientsArray.at(0).get('nameHebrew')?.value).toBe('')
       expect(component.hasRealChanges()).toBeFalse()
+    })
+  })
+
+  describe('plan 905: a preparation opened from its row, and the way back', () => {
+    type Chain = {
+      onEditSubRecipe(target: { id: string; row: number }): void
+      confirmLeaveTo(nextUrl: string): Promise<boolean> | null
+      chainParentName_: () => string | null
+    }
+    const parentKey = 'recipe-builder:/recipe-builder/r1'
+
+    it('the pencil leaves for the preparation with no question and keeps a chain link', async () => {
+      const router = TestBed.inject(Router)
+      spyOnProperty(router, 'url').and.returnValue('/recipe-builder/r1')
+      const returnTo = TestBed.inject(ReturnToService)
+      const leaveFor = spyOn(returnTo, 'leaveFor').and.callFake(async (_c, opts) => {
+        if (opts.draft) returnTo.keepDraft(opts.draft.key, opts.draft.value)
+        return true
+      })
+      const internals = await createPage()
+      internals.recipeForm_.get('nameHebrew')?.setValue('פסטה')
+      ;(component as unknown as Chain).onEditSubRecipe({ id: 'r2', row: 3 })
+      expect(leaveFor).toHaveBeenCalledWith(['/recipe-builder', 'r2'], jasmine.anything())
+      expect(returnTo.peekDraft(parentKey + ':chain')).toEqual({ name: 'פסטה', changed: true, row: 3 })
+      expect(returnTo.peekDraft<{ nameHebrew: string }>(parentKey)?.nameHebrew).toBe('פסטה')
+    })
+
+    describe('inside the preparation', () => {
+      let openTernary: jasmine.Spy
+      let returnTo: ReturnToService
+
+      /** Opens the preparation r2 from the dish r1, whose work (changed or not) is kept. */
+      async function openFromParent(parentChanged: boolean): Promise<Chain> {
+        const snapshot = TestBed.inject(ActivatedRoute).snapshot as unknown as Record<string, unknown>
+        snapshot['queryParams'] = { returnUrl: '/recipe-builder/r1' }
+        spyOnProperty(TestBed.inject(Router), 'url').and.returnValue(
+          '/recipe-builder/r2?returnUrl=%2Frecipe-builder%2Fr1'
+        )
+        returnTo = TestBed.inject(ReturnToService)
+        returnTo.keepDraft(parentKey, { _id: 'r1', nameHebrew: 'פסטה', ingredients: [] })
+        returnTo.keepDraft(parentKey + ':chain', { name: 'פסטה', changed: parentChanged, row: 0 })
+        openTernary = spyOn(TestBed.inject(ConfirmModalService), 'openTernary').and.resolveTo('confirm')
+        spyOn(TestBed.inject(TranslationService), 'translate').and.callFake((key) => key ?? '')
+        await createPage()
+        return component as unknown as Chain
+      }
+
+      it('shows the way back to the dish by name', async () => {
+        const page = await openFromParent(false)
+        expect(page.chainParentName_()).toBe('פסטה')
+        expect(fixture.nativeElement.querySelector('[data-testid="rb-chain-back"]')?.textContent).toContain('פסטה')
+      })
+
+      it('going back up the chain keeps the usual question (no chain question)', async () => {
+        const page = await openFromParent(true)
+        expect(page.confirmLeaveTo('/recipe-builder/r1')).toBeNull()
+        expect(returnTo.peekDraft(parentKey)).not.toBeNull()
+      })
+
+      it('leaving elsewhere with no change anywhere does not ask, and lets the kept work go', async () => {
+        const page = await openFromParent(false)
+        expect(await page.confirmLeaveTo('/inventory/list')).toBeTrue()
+        expect(openTernary).not.toHaveBeenCalled()
+        expect(returnTo.peekDraft(parentKey)).toBeNull()
+        expect(returnTo.peekDraft(parentKey + ':chain')).toBeNull()
+      })
+
+      it('leaving elsewhere asks once, naming both changed recipes', async () => {
+        const page = await openFromParent(true)
+        ;(component as unknown as RecipeBuilderInternals).recipeForm_.get('nameHebrew')?.setValue('רוטב עגבניות')
+        expect(await page.confirmLeaveTo('/inventory/list')).toBeTrue()
+        expect(openTernary).toHaveBeenCalledTimes(1)
+        expect(openTernary.calls.mostRecent().args[0]).toBe('rb_chain_unsaved_confirm')
+        expect(returnTo.peekDraft(parentKey)).toBeNull()
+      })
+
+      it('stay keeps the chain and the page', async () => {
+        const page = await openFromParent(true)
+        openTernary.and.resolveTo('cancel')
+        expect(await page.confirmLeaveTo('/inventory/list')).toBeFalse()
+        expect(returnTo.peekDraft(parentKey)).not.toBeNull()
+      })
+
+      it('save all saves the kept dish too', async () => {
+        const page = await openFromParent(true)
+        openTernary.and.resolveTo('save')
+        const saveRecipe = spyOn(TestBed.inject(KitchenStateService), 'saveRecipe').and.resolveTo({
+          _id: 'r1'
+        } as never)
+        expect(await page.confirmLeaveTo('/inventory/list')).toBeTrue()
+        expect(saveRecipe).toHaveBeenCalledTimes(1)
+        expect((saveRecipe.calls.mostRecent().args[0] as { _id: string })._id).toBe('r1')
+      })
     })
   })
 
