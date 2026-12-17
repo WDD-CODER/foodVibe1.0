@@ -52,6 +52,7 @@ pnpm-lock.yaml
 server/package.json
 server/pnpm-lock.yaml
 server/test/body-parser-gzip.test.js
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
