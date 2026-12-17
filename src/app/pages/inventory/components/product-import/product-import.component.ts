@@ -93,6 +93,7 @@ import {
   PreviewRow,
   ImportRowStatus,
   invoiceStateFrom,
+  nearSupplierId,
   isIsoDate,
   isVatNetted,
   positiveNumber,
@@ -592,8 +593,13 @@ export class ProductImportComponent {
   private setInvoiceFrom_(read: InvoiceReadResult, file: File): void {
     const known = this.kitchenState_.suppliers_().some((s) => s._id === read.supplier.supplierId)
     const state = invoiceStateFrom(read, file, known)
-    this.supplierId_.set(state.suggestedSupplierId)
-    this.invoice_.set(state)
+    // Plan 944: a supplier the chef picked stays; otherwise the recognised one, else a unique near-name supplier.
+    const suppliers = this.kitchenState_.suppliers_()
+    const picked = suppliers.some((s) => s._id === this.supplierId_()) ? this.supplierId_() : ''
+    const chosen = picked || state.suggestedSupplierId || nearSupplierId(read.header?.supplierName, suppliers)
+    this.supplierId_.set(chosen)
+    // The strip offers "add this supplier" only while no supplier is chosen.
+    this.invoice_.set(chosen ? { ...state, suggestedSupplierId: chosen } : state)
     this.invoiceDate_.set(isIsoDate(read.header?.invoiceDate) ? read.header.invoiceDate! : '')
     this.invoiceNumber_.set((read.header?.invoiceNumber ?? '').slice(0, 40))
     this.isCreditNote_.set(read.header?.isCreditNote === true)

@@ -18,14 +18,25 @@ import { FileImportComponent } from './file-import.component'
 
 const PRODUCTS = [
   { _id: 'p1', nameHebrew: 'קמח', baseUnit: 'kg', sources: [{ supplierId: 'sup1', price: 4.5 }] },
-  { _id: 'p2', nameHebrew: 'שמן', baseUnit: 'liter', sources: [{ supplierId: 'sup1', price: 10 }] }
+  { _id: 'p2', nameHebrew: 'שמן', baseUnit: 'liter', sources: [{ supplierId: 'sup1', price: 10 }] },
+  { _id: 'p3', nameHebrew: 'שמן זית', baseUnit: 'gram', sources: [] }
 ] as unknown as Product[]
+
+const CATEGORY_KEYS: Record<string, string> = { ירקות: 'vegetables', קפואים: 'frozen', יבשים: 'dry' }
 
 const TEXTS: Record<string, string> = {
   file_import_found: 'נמצאו {n} שורות',
   file_import_counts: '{new} חדשים · {changed} שינוי מחיר · {same} ללא שינוי · {problems} דורשות בדיקה',
   file_import_partial_failed: 'נעצרה אחרי {n}',
-  file_import_saved_summary: 'נשמרו: {created} חדשים, {updated} עודכנו, {skipped} דולגו'
+  file_import_saved_summary: 'נשמרו: {created} חדשים, {updated} עודכנו, {skipped} דולגו',
+  file_import_reason_unit_mismatch_named: 'המוצר נשמר ב־{product} והמחיר בקובץ ל־{file}',
+  file_import_left_out: 'לא נשמרו: {names}',
+  file_import_left_out_more: 'ועוד {n}',
+  gram: 'גרם',
+  liter: 'ליטר',
+  kg: 'ק"ג',
+  unit: 'יחידה',
+  ml: 'מ"ל'
 }
 
 describe('FileImportComponent', () => {
@@ -70,7 +81,13 @@ describe('FileImportComponent', () => {
         { provide: ProductImportService, useValue: { apply: applyProducts } },
         { provide: CustomerImportService, useValue: { applySuppliers, applyClients } },
         { provide: ConfirmModalService, useValue: { open: jasmine.createSpy('open').and.resolveTo(true) } },
-        { provide: TranslationService, useValue: { translate: (key: string) => TEXTS[key] ?? key } },
+        {
+          provide: TranslationService,
+          useValue: {
+            translate: (key: string) => TEXTS[key] ?? key,
+            resolveCategory: (word: string) => CATEGORY_KEYS[word] ?? null
+          }
+        },
         { provide: LoggingService, useValue: jasmine.createSpyObj<LoggingService>('LoggingService', ['error']) }
       ]
     })
@@ -185,5 +202,95 @@ describe('FileImportComponent', () => {
     await setup(false)
     expect(fixture.nativeElement.querySelector('[data-testid="file-import-forbidden"]')).not.toBeNull()
     expect(fixture.nativeElement.querySelector('[data-testid="file-import-input"]')).toBeNull()
+  })
+
+  describe('plan 944: rows that pick a unit, say why, keep the supplier and the category', () => {
+    type Internals = {
+      supplierId_: { set(v: string): void }
+      setRowUnit(index: number, unit: string): void
+    }
+    const internals = (): Internals => fixture.componentInstance as unknown as Internals
+    const rowCells = (i = 0): string[] =>
+      Array.from(
+        fixture.nativeElement.querySelectorAll('[data-testid="file-import-row"]')[i].querySelectorAll('td')
+      ).map((td) => ((td as HTMLElement).textContent ?? '').trim())
+
+    it('a row with an unknown unit shows a picker, and picking kg makes it saveable', async () => {
+      await setup()
+      await choose('שם,מחיר\nגבינת פרמזן,120\n')
+      expect(fixture.nativeElement.querySelector('[data-testid="file-import-row-unit"]')).not.toBeNull()
+      expect(text('file-import-counts')).toBe('0 חדשים · 0 שינוי מחיר · 0 ללא שינוי · 1 דורשות בדיקה')
+      internals().setRowUnit(0, 'kg')
+      fixture.detectChanges()
+      expect(text('file-import-counts')).toBe('1 חדשים · 0 שינוי מחיר · 0 ללא שינוי · 0 דורשות בדיקה')
+      expect(saveButton().disabled).toBeFalse()
+      expect(rowCells()[1]).not.toBe('kg')
+    })
+
+    it('the held-back oil row names the unit the product is kept in', async () => {
+      await setup()
+      await choose('שם,יחידה,מחיר\nשמן זית,ליטר,12\n')
+      expect(fixture.nativeElement.querySelector('.file-import__reason').textContent).toContain(
+        'המוצר נשמר ב־גרם והמחיר בקובץ ל־ליטר'
+      )
+    })
+
+    it('the unit column shows Hebrew names, never kg or unit', async () => {
+      await setup()
+      await choose('שם,יחידה,מחיר\nעגבניה,kg,3\nביצים,unit,1\n')
+      expect(rowCells(0)[1]).toBe('ק"ג')
+      expect(rowCells(1)[1]).toBe('יחידה')
+    })
+
+    it('a file with a pack quantity column starts with the pack box ticked, and the owner can untick it', async () => {
+      await setup()
+      await choose('שם,מחיר,כמות במארז\nאורז בסמטי,262.5,25\n')
+      const box = (): HTMLInputElement => fixture.nativeElement.querySelector('[data-testid="file-import-per-pack"]')
+      expect(box().checked).toBeTrue()
+      internals().setRowUnit(0, 'kg')
+      fixture.detectChanges()
+      expect(rowCells()[2]).toBe('10.5')
+      box().click()
+      fixture.detectChanges()
+      expect(box().checked).toBeFalse()
+      expect(rowCells()[2]).toBe('262.5')
+    })
+
+    it('sends the category keys for typed category words', async () => {
+      await setup()
+      await choose('שם,יחידה,מחיר,קטגוריה\nגזר,kg,3,ירקות\nאפונה,kg,5,קפואים\nאורז,kg,4,יבשים\nחומוס,kg,4,מיוחד\n')
+      saveButton().click()
+      await settle()
+      const sent = applyProducts.calls.mostRecent().args[1] as { category: string }[]
+      expect(sent.map((r) => r.category)).toEqual(['vegetables', 'frozen', 'dry', 'מיוחד'])
+    })
+
+    it('a clients file with 2 blocked rows ends with 2 skipped and names them', async () => {
+      await setup()
+      ;(fixture.componentInstance as unknown as { kind_: { set(v: string): void } }).kind_.set('clients')
+      applyClients.and.callFake(async (rows: unknown[]) => ({ created: rows.length, skipped: 0, skippedRows: [] }))
+      await choose('שם,טלפון\nדנה,052-1234567\nרון,052-1234567\nמיכל,\nגיל,053-7654321\n')
+      saveButton().click()
+      await settle()
+      expect(text('file-import-summary')).toContain('נשמרו: 2 חדשים, 0 עודכנו, 2 דולגו')
+      expect(text('file-import-left-out')).toContain('רון')
+      expect(text('file-import-left-out')).toContain('מיכל')
+    })
+
+    it('a supplier named only on a held-back row is not created', async () => {
+      await setup()
+      await choose('שם,יחידה,מחיר,ספק\nחלב,liter,6,ירקן\nגבינה,,5,מחלבה\n')
+      saveButton().click()
+      await settle()
+      expect(calls.some((c) => c.startsWith('suppliers:'))).toBeFalse()
+    })
+
+    it('the supplier chosen in the file-wide box shows in the preview supplier cell', async () => {
+      await setup()
+      await choose('שם,יחידה,מחיר\nחלב,liter,6\n')
+      internals().supplierId_.set('sup1')
+      fixture.detectChanges()
+      expect(rowCells()[3]).toBe('ירקן')
+    })
   })
 })

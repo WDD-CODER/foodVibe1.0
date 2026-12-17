@@ -166,7 +166,9 @@ describe('ProductImportComponent', () => {
               { _id: 'supD', nameHebrew: 'מחלבת ד' },
               { _id: 'supE', nameHebrew: 'ספק ה' },
               { _id: 'supF', nameHebrew: 'Fresh Mill' },
-              { _id: 'supG', nameHebrew: '  fresh MILL ' }
+              { _id: 'supG', nameHebrew: '  fresh MILL ' },
+              { _id: 'supW', nameHebrew: 'השוק הסיטונאי - פתח תקווה' },
+              { _id: 'supM', nameHebrew: 'בשר הגליל' }
             ])
           }
         },
@@ -949,6 +951,38 @@ describe('ProductImportComponent', () => {
       await fixture.whenStable()
       fixture.detectChanges()
     }
+
+    describe('plan 944: the supplier of a scanned receipt (F-044)', () => {
+      const scan = async (printed: string, picked = ''): Promise<ProductImportComponent> => {
+        await setup(of({ rows: [], truncated: false }))
+        const cmp = fixture.componentInstance
+        if (picked) cmp['supplierId_'].set(picked)
+        readInvoice.and.resolveTo(
+          readResult([row('גזר', 4)], { header: { supplierName: printed }, supplier: { supplierKey: 'name:x' } })
+        )
+        await choosePhoto('import-photo-upload-input')
+        return cmp
+      }
+
+      it('keeps the supplier the chef picked when the read names a shorter, unrecognised one', async () => {
+        const cmp = await scan('השוק הסיטונאי', 'supW')
+        expect(cmp['supplierId_']()).toBe('supW')
+        expect(byId('invoice-strip')?.textContent ?? '').not.toContain('import_supplier_missing_tag')
+        expect(cmp['invoice_']()?.suggestedSupplierId).toBe('supW')
+      })
+
+      it('with no pick, suggests the one supplier whose name starts with the printed name', async () => {
+        expect((await scan('השוק הסיטונאי'))['supplierId_']()).toBe('supW')
+      })
+
+      it('ignores the company suffix and quotes of the printed name', async () => {
+        expect((await scan('בשר הגליל בע״מ'))['supplierId_']()).toBe('supM')
+      })
+
+      it('two suppliers that both start with the printed name suggest none', async () => {
+        expect((await scan('מחלבת'))['supplierId_']()).toBe('')
+      })
+    })
 
     it('shows a camera button (capture) and an upload button (no capture), the upload one takes a PDF too', async () => {
       await setup(of({ rows: [], truncated: false }))

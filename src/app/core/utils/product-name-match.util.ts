@@ -50,7 +50,7 @@ export function matchProductName<T extends { nameHebrew: string; _masterId?: str
   const query = normalizeHebrew(name ?? '')
   if (!query) return null
   const base = baseMatch(query, products)
-  if (!base) return null
+  if (!base) return abbreviationMatch(name, products)
   const picked = base.kind === 'ambiguous' ? base.candidates : [base.product]
   if (picked.some(isOwnItem)) return base
   // Plan 933: only starter products fit. An own product whose words are all inside a fitting starter name
@@ -64,6 +64,32 @@ export function matchProductName<T extends { nameHebrew: string; _masterId?: str
   if (near.length === 1) return { kind: 'variant', product: near[0] }
   if (near.length > 1) return { kind: 'ambiguous', candidates: [...near, ...picked] }
   return base
+}
+
+const ABBREVIATION = /^([\u05D0-\u05EA]+)["״]([\u05D0-\u05EA]+)$/
+
+/**
+ * Plan 944: a short name written with a gershayim («תפו״א») stands for a two-word name: the letters before the mark
+ * begin the first word, the letters after it begin the second. One product fits → variant; several → ambiguous.
+ */
+function abbreviationMatch<T extends { nameHebrew: string; _masterId?: string | null }>(
+  name: string,
+  products: readonly T[]
+): ProductNameMatch<T> | null {
+  const parts = ABBREVIATION.exec((name ?? '').trim())
+  if (!parts) return null
+  const first = foldFinals(parts[1])
+  const second = foldFinals(parts[2])
+  const fits = products.filter((p) => {
+    const words = normalizeHebrew(p.nameHebrew ?? '')
+      .split(' ')
+      .map(foldFinals)
+    return words.length >= 2 && words[0].startsWith(first) && words[1].startsWith(second)
+  })
+  if (fits.length === 1) return { kind: 'variant', product: fits[0] }
+  if (fits.length > 1)
+    return { kind: 'ambiguous', candidates: [...fits.filter(isOwnItem), ...fits.filter((p) => !isOwnItem(p))] }
+  return null
 }
 
 const containsWords = (big: string[][], small: string[][]): boolean =>
