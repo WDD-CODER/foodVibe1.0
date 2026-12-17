@@ -95,6 +95,16 @@ src/app/core/services/base-entity-data.service.ts
 src/app/core/services/base-entity-data.service.spec.ts
 src/app/core/services/unit-registry.service.ts
 src/app/core/services/unit-registry.service.spec.ts
+server/test/auth-change-own-password.test.js
+server/test/live.test.js
+server/test/rate-limit-key.test.js
+server/test/session-cutoff.test.js
+server/test/shared-request-helpers.test.js
+src/app/core/services/live.service.spec.ts
+src/app/core/services/menu-dish-cost.service.spec.ts
+src/app/core/services/recipe-cost.service.spec.ts
+src/app/core/services/recipe-export.service.spec.ts
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
