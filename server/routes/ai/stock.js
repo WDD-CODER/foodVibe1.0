@@ -37,7 +37,7 @@ router.post('/extract', verifyToken, limit, async (req, res) => {
     if (!assertCan(req, res, 'create', { type: 'stockCounts' })) return;
     const db = mongoose.connection.db;
     const found = await db.collection('products')
-      .find({ ...scopeFilter(req), ...LIVE }, { projection: { nameHebrew: 1, baseUnit: 1, purchaseOptions: 1, minStockLevel: 1 } })
+      .find({ ...scopeFilter(req), ...LIVE }, { projection: { nameHebrew: 1, baseUnit: 1, purchaseOptions: 1, minStockLevel: 1, _masterId: 1 } })
       .toArray();
     if (found.length === 0) return res.json({ draftId: null, lines: [], unmatched: [] });
     const products = found.sort((a, b) =>
