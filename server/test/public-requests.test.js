@@ -290,7 +290,7 @@ describe('plan 931 — the guest message opens a web_form conversation', () => {
     const conv = await col('conversations').findOne({ businessId: 'bA', requestId: reqA._id })
     const out = (text, at, extra = {}) => ({
       _id: 'm' + at, businessId: 'bA', conversationId: conv._id, direction: 'out', author: 'owner', kind: 'text',
-      text, at, status: 'delivered', ...extra,
+      text, at, status: 'delivered', providerMessageId: 'o' + at, ...extra,
     })
     await col('messages').insertMany([out('second', 20), out('first', 10), out('failed', 30, { status: 'failed' })])
     expect((await read(a.body.token)).replies).toEqual([{ at: 10, text: 'first' }, { at: 20, text: 'second' }])
