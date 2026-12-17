@@ -59,6 +59,8 @@ server/routes/product-import.js
 server/test/product-import-vat.test.js
 src/app/pages/inventory/components/product-import/product-import.component.ts
 src/app/pages/inventory/components/product-import/product-import.component.spec.ts
+src/app/pages/diagnosis/components/diag-invoice-queue/diag-invoice-queue.component.spec.ts
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope

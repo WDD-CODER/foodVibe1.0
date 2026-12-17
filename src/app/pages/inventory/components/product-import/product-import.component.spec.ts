@@ -86,6 +86,9 @@ describe('ProductImportComponent', () => {
   /** Plan 629: the stored settings of the business and the cost the engine stub answers (apply raises it). */
   let storedSettings: Record<string, number> | undefined
   let recipes: Recipe[]
+  /** Plan 926: recipes that only appear once the page has awaited ensureRecipesLoaded (page opened by address). */
+  let lateRecipes: Recipe[] | null
+  let recipesReady: boolean
   let cost: number
   /** Plan 645: the big-change confirm; confirms by default so the older cases save as before. */
   let confirmOpen: jasmine.Spy
@@ -114,6 +117,8 @@ describe('ProductImportComponent', () => {
     menuFails = false
     storedSettings = undefined
     recipes = []
+    lateRecipes = null
+    recipesReady = true
     cost = 10
     matchNames = jasmine.createSpy('matchNames').and.callFake((_items: NameMatchItem[]) => aiAnswer())
     parsePriceList = jasmine.createSpy('parsePriceList').and.returnValue(parsed)
@@ -149,6 +154,10 @@ describe('ProductImportComponent', () => {
           useValue: {
             products_: signal(PRODUCTS),
             recipes_: () => recipes,
+            ensureRecipesLoaded: async () => {
+              if (lateRecipes && recipesReady) recipes = lateRecipes
+              return recipesReady
+            },
             suppliers_: signal([
               { _id: 'sup1', nameHebrew: 'ירקן' },
               { _id: 'supA', nameHebrew: 'ווילד בייקרי' },
@@ -289,6 +298,33 @@ describe('ProductImportComponent', () => {
       expect(text).toContain('מתכון בדיקה')
       expect(text).toContain('₪10.00')
       expect(text).toContain('₪10.60')
+    })
+
+    it('plan 926: recipes not yet in memory are loaded first, so the card lists the real before and after', async () => {
+      await setup(of({ rows: [row('עגבנייה', 6.2)], truncated: false }))
+      lateRecipes = [USER_RECIPE]
+      fixture.componentInstance['supplierId_'].set('sup1')
+      await pasteAndParse()
+      await fixture.componentInstance['saveAll']()
+      fixture.detectChanges()
+      const text = byId('price-impact')?.textContent ?? ''
+      expect(text).toContain('מתכון בדיקה')
+      expect(text).toContain('₪10.00')
+      expect(text).toContain('₪10.60')
+      expect(byId('price-impact-none')).toBeNull()
+    })
+
+    it('plan 926: when the recipes fail to load the prices are saved and no card (no "none" text) is shown', async () => {
+      await setup(of({ rows: [row('עגבנייה', 6.2)], truncated: false }))
+      lateRecipes = [USER_RECIPE]
+      recipesReady = false
+      fixture.componentInstance['supplierId_'].set('sup1')
+      await pasteAndParse()
+      await fixture.componentInstance['saveAll']()
+      fixture.detectChanges()
+      expect(apply).toHaveBeenCalled()
+      expect(byId('price-impact')).toBeNull()
+      expect(byId('price-impact-none')).toBeNull()
     })
 
     it('shows the panel with its empty line when no recipe uses the product', async () => {
@@ -656,7 +692,7 @@ describe('ProductImportComponent', () => {
       jasmine.clock().install()
       expect(tooltipOf('import-flag-review')).toBe('import_review_price_mismatch')
       expect(tooltipOf('import-flag-duplicate')).toBe('import_flag_duplicate_hint')
-      expect(tooltipOf('import-flag-unknown-unit')).toBe('import_flag_unknown_unit_hint')
+      expect(tooltipOf('import-flag-new-pack')).toBe('import_flag_new_pack_hint')
       expect(tooltipOf('import-flag-rise')).toBe('import_flag_rise_hint')
       expect(tooltipOf('import-status')).toBe('import_flag_new_hint')
       const statuses = all('import-status')
@@ -793,7 +829,7 @@ describe('ProductImportComponent', () => {
     await setup(
       of({
         rows: [
-          row('בצל', 3, { purchaseUnit: 'עוהל', purchaseQty: 1 }),
+          row('בצל', 3, { purchaseUnit: 'עוהל', purchaseQty: null }),
           row('חסה', 2, { purchaseUnit: 'crate', purchaseQty: 10 })
         ],
         truncated: false
@@ -802,6 +838,13 @@ describe('ProductImportComponent', () => {
     await pasteAndParse()
     expect(all('import-flag-unknown-unit').length).toBe(1)
     expect(all('import-row')[0].querySelector('[data-testid="import-flag-unknown-unit"]')).not.toBeNull()
+  })
+
+  it('plan 930: an unknown pack name with a quantity shows the new-pack chip, not the not-saved one', async () => {
+    await setup(of({ rows: [row('שוקולד', 60, { purchaseUnit: 'מארז', purchaseQty: 2 })], truncated: false }))
+    await pasteAndParse()
+    expect(all('import-flag-new-pack').length).toBe(1)
+    expect(all('import-flag-unknown-unit').length).toBe(0)
   })
 
   it('plan 489: a row trashed while the AI step runs never reaches the save request', async () => {
@@ -1633,6 +1676,32 @@ describe('ProductImportComponent', () => {
       expect(comp.gapLines_()).toEqual([])
       fixture.detectChanges()
       expect(byId('credit-strip')).toBeNull()
+    })
+  })
+
+  describe('a new row changes its unit (plan 929)', () => {
+    const turn = async (price: number | null, from: string, to: string): Promise<number | null> => {
+      await setup(of({ rows: [row('טחינה גולמית', price, { baseUnit: from })], truncated: false }))
+      await pasteAndParse('טחינה גולמית')
+      const id = fixture.componentInstance['rows_']()[0].id
+      fixture.componentInstance['setRowUnit'](id, to)
+      return fixture.componentInstance['rows_']()[0].price
+    }
+
+    it('converts the price inside the family', async () => {
+      expect(await turn(0.025, 'gram', 'kg')).toBe(25)
+    })
+
+    it('converts 0.022 a gram to 22 a kg', async () => {
+      expect(await turn(0.022, 'gram', 'kg')).toBe(22)
+    })
+
+    it('keeps the price across families', async () => {
+      expect(await turn(6, 'kg', 'unit')).toBe(6)
+    })
+
+    it('leaves a row with no price without a price', async () => {
+      expect(await turn(null, 'gram', 'kg')).toBeNull()
     })
   })
 })

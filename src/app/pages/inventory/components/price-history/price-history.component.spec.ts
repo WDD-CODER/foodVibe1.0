@@ -23,6 +23,10 @@ const row = (at: number, supplierId: string, price: number, extra: Partial<Price
 describe('PriceHistoryComponent (plan 856)', () => {
   let getRows: jasmine.Spy
   let canMoney: boolean
+  let productBase: string | undefined
+  beforeEach(() => {
+    productBase = undefined
+  })
 
   async function setup(opts: { rows?: PriceHistoryRow[]; money?: boolean; fail?: boolean } = {}): Promise<HTMLElement> {
     canMoney = opts.money ?? true
@@ -39,7 +43,7 @@ describe('PriceHistoryComponent (plan 856)', () => {
         {
           provide: KitchenStateService,
           useValue: {
-            productsById_: signal(new Map([['p1', { _id: 'p1', nameHebrew: 'עגבנייה' }]])),
+            productsById_: signal(new Map([['p1', { _id: 'p1', nameHebrew: 'עגבנייה', baseUnit: productBase }]])),
             suppliersById_: signal(
               new Map([
                 ['s1', { _id: 's1', nameHebrew: 'ירקן' }],
@@ -70,6 +74,16 @@ describe('PriceHistoryComponent (plan 856)', () => {
     )
     expect(prices).toEqual(['12.00', '10.00'])
     expect(el.textContent).toContain('+5.0%')
+  })
+
+  it('plan 929: a gram product reads per kg with the unit named', async () => {
+    productBase = 'gram'
+    const el = await setup({ rows: [row(1000, 's1', 0.015, { prevPrice: 0.012, changePct: 25 })] })
+    const cells = el.querySelectorAll('[data-testid="price-history-row"] span')
+    expect(cells[1].textContent).toContain('12.00')
+    expect(cells[2].textContent).toContain('15.00')
+    expect(cells[1].textContent).toContain('לkg')
+    expect(el.textContent).toContain('+25.0%')
   })
 
   it('names a deleted supplier', async () => {

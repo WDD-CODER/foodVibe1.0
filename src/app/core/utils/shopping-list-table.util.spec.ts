@@ -8,6 +8,7 @@ import {
   recipeIng
 } from '../engine/testing/event-plan.fixture'
 import { buildShoppingListTable, buildShoppingTrip, shoppingGroupOf } from './shopping-list-table.util'
+import type { EventPlan, RawLine } from '../engine/event-plan.types'
 import type { EventShopping } from '@models/menu-event.model'
 import type { Supplier } from '@models/supplier.model'
 
@@ -38,9 +39,9 @@ describe('buildShoppingListTable', () => {
     })
 
     it('ends with the event food cost, labelled partial', () => {
-      expect(table.totalRow[1]).toBe('shopping_total')
-      expect(table.totalRow[5]).toBe(157.75)
-      expect(table.totalRow[6]).toBe('partial_total')
+      expect(table.totalRow?.[1]).toBe('shopping_total')
+      expect(table.totalRow?.[5]).toBe(157.75)
+      expect(table.totalRow?.[6]).toBe('partial_total')
       expect(table.notes).toEqual([])
     })
 
@@ -103,7 +104,89 @@ describe('buildShoppingListTable', () => {
       k === 'engine_error_cycle' ? 'הכנה מעגלית: {name}' : k
     )
     expect(table.notes.some((n) => n === 'הכנה מעגלית: X' || n === 'הכנה מעגלית: Y')).toBeTrue()
-    expect(table.totalRow[6]).toBe('partial_total')
+    expect(table.totalRow?.[6]).toBe('partial_total')
+  })
+})
+
+describe('buildShoppingListTable without money (plan 917, F-096)', () => {
+  const line = (name: string, buyQty: number, lineCost: number): RawLine => ({
+    productId: null,
+    name,
+    unit: 'kg',
+    netQty: buyQty,
+    buyQty,
+    supplierId: null,
+    recipeSupplierId: null,
+    movedFrom: null,
+    lineCost,
+    dishIds: [],
+    status: 'unlinked'
+  })
+  const plan: EventPlan = {
+    rawLines: [line('שמנת מתוקה', 45, 742.5), line('חזה עוף', 90, 3960), line('כתף בקר', 110, 6930)],
+    prepLines: [],
+    dishCosts: [],
+    eventFoodCost: 15609,
+    partial: true,
+    missing: [],
+    errors: []
+  }
+  const MONEY = [742.5, 3960, 6930, 15609]
+
+  it('for staff: no line-total column, no total row and none of the amounts', () => {
+    const table = buildShoppingListTable(plan, [], t, { withoutMoney: true })
+    expect(table.headerRow).not.toContain('סה״כ שורה')
+    expect(table.headerRow.length).toBe(6)
+    expect(table.rows.every((r) => r.length === 6)).toBeTrue()
+    expect(table.totalRow).toBeNull()
+    const cells = table.rows.flat()
+    for (const amount of MONEY) expect(cells).not.toContain(amount)
+    expect(cells).not.toContain('partial_total')
+    expect(table.rows.map((r) => r[1])).toEqual(['חזה עוף', 'כתף בקר', 'שמנת מתוקה'])
+    expect(table.rows.map((r) => r[2])).toEqual([90, 110, 45])
+  })
+
+  it('for the owner: the line totals and the total row stay', () => {
+    const table = buildShoppingListTable(plan, [], t)
+    expect(table.headerRow).toContain('סה״כ שורה')
+    expect(table.rows.map((r) => r[5])).toEqual([3960, 6930, 742.5])
+    expect(table.totalRow?.[5]).toBe(15609)
+  })
+})
+
+describe('pack words of the shopping sheet and trip (plan 930)', () => {
+  const dict: Record<string, string> = { crate: 'ארגז', kg: 'ק"ג' }
+  const td = (key: string): string => dict[key] ?? key
+  const build = (options: { unitSymbol: string; conversionRate: number; uom: string }[]) => {
+    const input = buildFixtureInput()
+    const tomato = input.products.find((p) => p._id === ID.tomato)
+    if (tomato) tomato.purchaseOptions = options
+    return { input, plan: computeEventPlan(input) }
+  }
+
+  it('writes the translated Hebrew name of the pack in the sheet and the trip', () => {
+    const { input, plan } = build([{ unitSymbol: 'crate', conversionRate: 10, uom: 'kg' }])
+    const table = buildShoppingListTable(plan, input.products, td)
+    expect(table.rows.find((r) => r[1] === 'עגבנייה')?.[4]).toBe('2 ארגז')
+    const trip = buildShoppingTrip(plan, input.products, new Map(), undefined, td)
+    const tomatoLine = trip.groups.flatMap((g) => g.lines).find((l) => l.name === 'עגבנייה')
+    expect(tomatoLine?.purchaseText).toBe('2 ארגז')
+  })
+
+  it('falls back to the fixed word list when the dictionary has no word', () => {
+    const { input, plan } = build([{ unitSymbol: 'crate', conversionRate: 10, uom: 'kg' }])
+    const table = buildShoppingListTable(plan, input.products, (k) => k)
+    expect(table.rows.find((r) => r[1] === 'עגבנייה')?.[3]).toBe('ק"ג')
+    expect(table.rows.find((r) => r[1] === 'עגבנייה')?.[4]).toBe('2 crate')
+  })
+
+  it('never shows a spoon or a gram option as the pack', () => {
+    const { input, plan } = build([{ unitSymbol: 'tablespoon', conversionRate: 0.015, uom: 'kg' }])
+    plan.rawLines.forEach((l) => (l.purchase = { unit: 'tablespoon', count: 3 }))
+    const table = buildShoppingListTable(plan, input.products, td)
+    expect(table.rows.every((r) => r[4] === '')).toBeTrue()
+    const trip = buildShoppingTrip(plan, input.products, new Map(), undefined, td)
+    expect(trip.groups.flatMap((g) => g.lines).every((l) => l.purchaseText === '')).toBeTrue()
   })
 })
 

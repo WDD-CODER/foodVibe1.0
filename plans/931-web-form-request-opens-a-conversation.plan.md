@@ -69,6 +69,19 @@ src/app/pages/public-request/public-request-status/public-request-status.page.ts
 src/app/pages/public-request/public-request-status/public-request-status.page.html
 src/app/pages/public-request/public-request-status/public-request-status.page.spec.ts
 src/app/pages/public-request/services/public-request.service.ts
+server/test/assistant-engine-settings.test.js
+server/test/assistant-runs-router.test.js
+server/test/booking-buttons.test.js
+server/test/conversations-router.test.js
+server/test/frontdesk-guardrails.test.js
+server/test/frontdesk-one-run.test.js
+server/test/frontdesk-suggested.test.js
+server/test/frontdesk-tables.test.js
+server/test/frontdesk-turn.test.js
+server/test/helpers/conversation-fixtures.js
+server/test/outbound.test.js
+server/test/scheduler.test.js
+server/test/sim-router.test.js
 ```
 
 ## Read Scope

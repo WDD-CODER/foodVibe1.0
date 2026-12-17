@@ -40,3 +40,47 @@ export const MONEY_FIELDS: Record<string, readonly string[]> = {
   // Plan 863: what a closed stock count is worth.
   stockCounts: ['totalValue', 'lines[].value'],
 }
+
+/**
+ * Plan 917 (ADR 0038, INV-1): the fields a staff READ never carries. `MONEY_FIELDS` decides what staff may not change;
+ * reading is a little different: `crew` and the role counts of `labour` stay readable (only `labour[].rate` is hidden),
+ * and a recipe's supplier choice is not money. Same path syntax as `MONEY_FIELDS`.
+ */
+export const STAFF_HIDDEN_MONEY_FIELDS: Record<string, readonly string[]> = {
+  products: ['sources[].price', 'sources[].packPrice', 'purchaseOptions[].priceOverride', 'pendingUnits[].price'],
+  recipes: ['ingredients[].calculatedCost'],
+  dishes: ['ingredients[].calculatedCost'],
+  menuEvents: [
+    'pricePerGuest',
+    'extraCosts',
+    'labour[].rate',
+    'targetsOverride',
+    'deposit',
+    'payments',
+    'supplierMoves',
+    'pricing',
+    'planSnapshot',
+    // Food cost as a share of the price: built from the prices, and zeroed by a staff save that never had them.
+    'performanceTags.foodCostPct',
+    'sections[].items[].sellPrice',
+    'sections[].items[].foodCostOverride',
+    'closing.suppliers[].planned',
+    'closing.suppliers[].actualPaid',
+    'closing.actualExtraCosts',
+    'closing.actualLabourCosts',
+    'closing.actualRevenue',
+    'closing.purchases[].amount',
+    'siteLogistics.returns[].lossCost',
+  ],
+  purchaseOrders: MONEY_FIELDS['purchaseOrders'],
+  goodsReceipts: MONEY_FIELDS['goodsReceipts'],
+  stockCounts: MONEY_FIELDS['stockCounts'],
+  invoices: MONEY_FIELDS['invoices'],
+  VERSION_HISTORY: [
+    'snapshot.sources[].price',
+    'snapshot.sources[].packPrice',
+    'snapshot.purchaseOptions[].priceOverride',
+    'snapshot.ingredients[].calculatedCost',
+  ],
+  businesses: ['settings', 'baseline'],
+}

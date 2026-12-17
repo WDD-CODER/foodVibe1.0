@@ -15,6 +15,7 @@ import { ActivityLogService, ActivityChange } from './activity-log.service'
 import { VersionHistoryService } from './version-history.service'
 import { LoggingService } from './logging.service'
 import { TranslationService } from './translation.service'
+import { StorageService } from './async-storage.service'
 import { getEffectivePrice, getSupplierIds } from '../utils/product-source.util'
 import { isProductNameTaken } from 'src/app/core/utils/product-name-error.util'
 
@@ -32,6 +33,7 @@ export class KitchenStateService {
   private versionHistoryService = inject(VersionHistoryService)
   private logging = inject(LoggingService)
   private translation = inject(TranslationService)
+  private storage = inject(StorageService)
 
   // CORE SIGNALS
   products_ = computed(() => this.productDataService.allProducts_())
@@ -49,6 +51,12 @@ export class KitchenStateService {
 
   // COMPUTED SIGNALS
   lowStockProducts_ = computed(() => this.products_().filter((p) => p.minStockLevel > 0))
+
+  /** Plan 926: waits until the recipes and dishes are in memory; false when either list failed to load. */
+  async ensureRecipesLoaded(): Promise<boolean> {
+    await Promise.all([this.recipeDataService.ensureLoaded(), this.dishDataService.ensureLoaded()])
+    return !this.recipeDataService.loadFailed_() && !this.dishDataService.loadFailed_()
+  }
 
   async saveProduct(product: Product): Promise<Product> {
     const isUpdate = !!(product._id && product._id.trim() !== '')
@@ -232,7 +240,7 @@ export class KitchenStateService {
     return changes
   }
 
-  async deleteProduct(_id: string): Promise<void> {
+  async deleteProduct(_id: string, opts?: { removeFromRecipes?: boolean }): Promise<void> {
     const existing = this.products_().find((p) => p._id === _id)
     const entityName = existing?.nameHebrew ?? _id
 
@@ -240,7 +248,11 @@ export class KitchenStateService {
       const exists = this.products_().some((p) => p._id === _id)
       if (!exists) throw new Error('NOT_FOUND')
 
-      await this.productDataService.deleteProduct(_id)
+      await (opts ? this.productDataService.deleteProduct(_id, opts) : this.productDataService.deleteProduct(_id))
+      // Plan 913: the server took the lines out of recipes and dishes; read them again so no screen shows the old ones.
+      if (opts?.removeFromRecipes) {
+        await Promise.all([this.recipeDataService.reloadFromStorage(), this.dishDataService.reloadFromStorage()])
+      }
       this.userMsgService.onSetSuccessMsg(this.translation.translate('product_deleted_success'))
       this.activityLogService.recordActivity({
         action: 'deleted',
@@ -380,18 +392,16 @@ export class KitchenStateService {
     }
   }
 
-  /** The data-service write behind saveRecipe: a type change deletes the old doc and adds a new one. */
+  /** The data-service write behind saveRecipe: a type change moves the record (same _id), then saves the form content. */
   private async writeRecipe(
     recipe: Recipe,
     mode: { isDish: boolean; isUpdate: boolean; typeChanged: boolean; previous: Recipe | null | undefined }
   ): Promise<Recipe> {
     const { isDish, isUpdate, typeChanged, previous } = mode
     if (typeChanged && previous) {
-      await this.deleteRecipe(previous)
-      const { _id: _omit, ...payload } = recipe as Recipe & { _id?: string }
-      return isDish
-        ? this.dishDataService.addDish(payload as Omit<Recipe, '_id'>)
-        : this.recipeDataService.addRecipe(payload as Omit<Recipe, '_id'>)
+      await this.storage.convertKind(isDish ? 'recipes' : 'dishes', previous._id)
+      await Promise.all([this.recipeDataService.reloadFromStorage(), this.dishDataService.reloadFromStorage()])
+      return isDish ? this.dishDataService.updateDish(recipe) : this.recipeDataService.updateRecipe(recipe)
     }
     if (isDish) {
       return isUpdate
@@ -539,24 +549,8 @@ export class KitchenStateService {
     return affected.length
   }
 
-  /** Plan 322 M8: cascade-remove a deleted product's ingredient line from every one of the
-   *  CURRENT user's own recipes/dishes that reference it. Pulls the row out entirely rather
-   *  than nulling its referenceId — a referenceless ingredient row is itself an invalid/
-   *  blocking row (see recipe-ingredients-table.component.ts's isBlockingRow), so leaving one
-   *  behind would just trade one bug for another. Returns the number of items updated. Only
-   *  covers the current user's own data — the cross-user "everyone" sweep is a separate,
-   *  server-side operation (ProductDataService.purgeIngredientEverywhere). */
-  async cascadeRemoveIngredientForAll(productId: string): Promise<number> {
-    const affected = this.recipes_().filter((r) => (r.ingredients ?? []).some((i) => i.referenceId === productId))
-    for (const recipe of affected) {
-      const updated: Recipe = {
-        ...recipe,
-        ingredients: (recipe.ingredients ?? []).filter((i) => i.referenceId !== productId)
-      }
-      await this.applyCascadeUpdate(recipe, updated)
-    }
-    return affected.length
-  }
+  // Plan 913: the product-delete cascade (one write per recipe) is gone: the server strips and remembers the lines
+  // in one request (deleteProduct with removeFromRecipes).
 
   // SUPPLIER CRUD
   async addSupplier(supplier: Omit<Supplier, '_id'>): Promise<Supplier> {

@@ -14,6 +14,39 @@ export interface LineUnit {
   supplierId?: string | null
 }
 
+const RECIPE_MEASURES = new Set([
+  'tablespoon',
+  'tbsp',
+  'teaspoon',
+  'tsp',
+  'cup',
+  'pinch',
+  'gram',
+  'gr',
+  'grams',
+  'g',
+  'kg',
+  'ml',
+  'milliliter',
+  'liter',
+  'l',
+  'כף',
+  'כפית',
+  'כוס',
+  'קורט',
+  'גרם',
+  'ק"ג',
+  'קילו',
+  'ליטר',
+  'מ"ל',
+  'מיליליטר'
+])
+
+/** Plan 930: true for a recipe measure (spoon, cup, pinch, gram, kg, ml, liter): never an order pack. */
+export function isRecipeMeasureUnit(symbol: string | null | undefined): boolean {
+  return RECIPE_MEASURES.has((symbol ?? '').trim().toLowerCase())
+}
+
 type WithOptions = Pick<Product, 'purchaseOptions'>
 
 function lists(option: PurchaseOption_, supplierId: string | null | undefined): boolean {

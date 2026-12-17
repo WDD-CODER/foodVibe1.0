@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core'
 import type { Product } from '@models/product.model'
 import { foldProductName, matchProductName, type ProductNameMatch } from '@utils/product-name-match.util'
+import { isOwnItem, ownFirst } from '@utils/own-first.util'
 import { KitchenStateService } from './kitchen-state.service'
 import { GeminiService } from './gemini.service'
 import { LoggingService } from './logging.service'
@@ -110,7 +111,8 @@ export class ProductNameMatcherService {
           const item = asked[m.i]
           if (!item || linked.has(item.key) || ai.has(item.key)) continue
           const product = m.product === null ? undefined : candidates[m.product]
-          if (product && item.linkable !== false) linked.set(item.key, { product, via: 'ai' })
+          // Plan 933: an AI pick of a starter product is only an option, never a link.
+          if (product && item.linkable !== false && isOwnItem(product)) linked.set(item.key, { product, via: 'ai' })
           else ai.set(item.key, product ? [product] : (m.options ?? []).map((n) => candidates[n]))
         }
       } catch (err) {
@@ -127,7 +129,7 @@ export class ProductNameMatcherService {
     for (const [key, list] of [...ai, ...local]) {
       if (linked.has(key)) continue
       const all = [...(merged.get(key) ?? []), ...list].filter((p) => !!p)
-      const unique = all.filter((p, n) => all.findIndex((x) => x._id === p._id) === n).slice(0, MAX_OPTIONS)
+      const unique = ownFirst(all.filter((p, n) => all.findIndex((x) => x._id === p._id) === n)).slice(0, MAX_OPTIONS)
       if (unique.length > 0) merged.set(key, unique)
     }
     return { linked, options: merged }
@@ -139,7 +141,7 @@ export class ProductNameMatcherService {
    * so the rest must still be sent or the AI is never asked.
    */
   private candidates_(products: readonly Product[], asked: readonly NameMatchItem[]): Product[] {
-    const named = products.filter((p) => (p.nameHebrew ?? '').trim())
+    const named = ownFirst(products.filter((p) => (p.nameHebrew ?? '').trim()))
     if (named.length <= MAX_PRODUCTS) return named
     const prefixes = new Set(asked.flatMap((it) => this.prefixes_(it.name)))
     const sharesStart = (p: Product): boolean => this.prefixes_(p.nameHebrew).some((x) => prefixes.has(x))

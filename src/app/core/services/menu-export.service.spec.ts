@@ -10,6 +10,8 @@ import { EventPlanService } from '../engine/event-plan.service'
 import { computeEventPlan } from '../engine/event-plan.engine'
 import { buildFixtureInput } from '../engine/testing/event-plan.fixture'
 import { MenuEvent } from '@models/menu-event.model'
+import { PermissionService } from './permission.service'
+import type { ExportPayload } from '../utils/export.util'
 
 /** The dictionary words these exports read (values as in dictionary.json); other keys come back as themselves. */
 const HE: Record<string, string> = {
@@ -67,10 +69,60 @@ describe('MenuExportService (plan 471: house style, Hebrew)', () => {
         { provide: KitchenStateService, useValue: { products_: signal(fixtureInput.products) } },
         { provide: EventPlanService, useValue: planSpy },
         { provide: TranslationService, useValue: translation },
-        { provide: StationRegistryService, useValue: { stations_: signal(['קר']) } }
+        { provide: StationRegistryService, useValue: { stations_: signal(['קר']) } },
+        { provide: PermissionService, useValue: { isStaff_: isStaff } }
       ]
     })
     service = TestBed.inject(MenuExportService)
+  })
+
+  const isStaff = signal(false)
+  afterEach(() => isStaff.set(false))
+  const MONEY_HEADERS = ['עלות מזון (₪)', 'עלות למנה', 'מחיר מכירה']
+  const headersOf = (payload: ExportPayload): string[] =>
+    payload.sections.flatMap((s) => (s.headerRow ?? []).map((h) => String(h)))
+
+  describe('plan 917: staff get no money in the event workbook', () => {
+    it('the "all" view: no food cost, cost per portion or sell price for staff; the owner keeps them', () => {
+      isStaff.set(true)
+      const staff = service.getMenuAllViewPreviewPayload(menu, fixtureInput.recipes)
+      for (const header of MONEY_HEADERS) expect(headersOf(staff)).not.toContain(header)
+      const dishSections = staff.sections.slice(1)
+      expect(dishSections.length).toBeGreaterThan(0)
+      for (const s of dishSections) {
+        expect(s.headerRow?.length).toBe(2)
+        expect(s.rows.every((r) => r.length === 2)).toBeTrue()
+      }
+      isStaff.set(false)
+      const owner = service.getMenuAllViewPreviewPayload(menu, fixtureInput.recipes)
+      for (const header of MONEY_HEADERS) expect(headersOf(owner)).toContain(header)
+    })
+
+    it('the info view and its workbook: no sell price for staff; the owner keeps it', async () => {
+      isStaff.set(true)
+      expect(headersOf(service.getMenuInfoPreviewPayload(menu, fixtureInput.recipes))).not.toContain('מחיר מכירה')
+      const staffWb = await service.buildMenuInfoWorkbook(menu, fixtureInput.recipes)
+      for (const ws of staffWb.worksheets.slice(1)) expect(rowTexts(ws, 3)).not.toContain('מחיר מכירה')
+      isStaff.set(false)
+      expect(headersOf(service.getMenuInfoPreviewPayload(menu, fixtureInput.recipes))).toContain('מחיר מכירה')
+      const ownerWb = await service.buildMenuInfoWorkbook(menu, fixtureInput.recipes)
+      expect(rowTexts(ownerWb.worksheets[1], 3)).toContain('מחיר מכירה')
+    })
+
+    it('the shopping sheet and preview: no line-total column and no total row for staff', async () => {
+      isStaff.set(true)
+      const ws = (await service.buildMenuShoppingListWorkbook(menu, [], fixtureInput.products)).worksheets[0]
+      expect(rowTexts(ws, 3)).not.toContain('סה״כ שורה')
+      const rowNumbers = Array.from({ length: ws.rowCount }, (_, i) => i + 1)
+      expect(rowNumbers.some((n) => rowTexts(ws, n).includes('סה״כ'))).toBeFalse()
+      const preview = service.getMenuShoppingListPreviewPayload(menu, [], fixtureInput.products)
+      expect(preview.sections[0].headerRow).not.toContain('סה״כ שורה')
+      expect(preview.sections[0].rows.some((r) => r.includes('סה״כ'))).toBeFalse()
+      const all = await service.buildAllTogetherMenuWorkbook(menu, fixtureInput.recipes, fixtureInput.products)
+      for (const sheet of all.worksheets) {
+        for (const header of [...MONEY_HEADERS, 'סה״כ שורה']) expect(rowTexts(sheet, 3)).not.toContain(header)
+      }
+    })
   })
 
   const builders: [string, () => Promise<Workbook>][] = [

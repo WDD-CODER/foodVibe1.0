@@ -631,7 +631,7 @@ describe('RecipeIngredientsTableComponent', () => {
       )
       setRow('kg', 2)
       const opts = component.getUnitOptions(row())
-      expect(opts.map((o) => o.value)).toEqual(['kg', 'שק', '__add_unit__'])
+      expect(opts.map((o) => o.value)).toEqual(['kg', 'gram', 'שק', '__add_unit__'])
       const sack = opts.find((o) => o.value === 'שק')
       expect(sack?.hint).toContain('אלף')
       expect(sack?.hint).toContain('בית')
@@ -795,6 +795,104 @@ describe('RecipeIngredientsTableComponent', () => {
       component.onItemSelected({ _id: 'A', nameHebrew: 'p', item_type_: 'product' } as never, row())
       expect(row().get('referenceId')?.value).toBe('A')
       expect(toast).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('the yellow triangle names what is missing (plan 928)', () => {
+    const dict: Record<string, string> = {
+      product_warning_missing: 'המוצר חסר: {fields} — לחץ לעריכה',
+      missing_category: 'קטגוריה',
+      missing_supplier: 'ספק'
+    }
+    const supplied = { supplierId: 's1', price: 5 }
+    const products = [
+      { _id: 'nocat', nameHebrew: 'א', baseUnit: 'kg', categories: [], sources: [supplied] },
+      { _id: 'nocatsup', nameHebrew: 'ב', baseUnit: 'kg', categories: [], sources: [] }
+    ] as unknown as Product[]
+    const row = () => component.ingredientsFormArray().at(0) as FormGroup
+
+    beforeEach(() => {
+      spyOn(TestBed.inject(KitchenStateService), 'products_').and.returnValue(products)
+      spyOn(TestBed.inject(TranslationService), 'translate').and.callFake((k) => dict[k ?? ''] ?? k ?? '')
+    })
+
+    it('no category reads the category only', () => {
+      row().patchValue({ referenceId: 'nocat' })
+      expect(component.warningHint(row())).toBe('המוצר חסר: קטגוריה — לחץ לעריכה')
+    })
+
+    it('no category and no supplier reads both', () => {
+      row().patchValue({ referenceId: 'nocatsup' })
+      expect(component.warningHint(row())).toBe('המוצר חסר: קטגוריה, ספק — לחץ לעריכה')
+    })
+  })
+
+  describe('a row starts in the product unit (plan 927)', () => {
+    const products = [
+      {
+        _id: 'tom',
+        nameHebrew: 'עגבניות',
+        baseUnit: 'kg',
+        purchaseOptions: [{ unitSymbol: 'crate', conversionRate: 10, uom: 'kg' }]
+      },
+      { _id: 'chk', nameHebrew: 'עוף', baseUnit: 'kg' },
+      { _id: 'egg', nameHebrew: 'ביצים L', baseUnit: 'unit', purchaseOptions: [{ unitSymbol: 'tray' }] },
+      { _id: 'cnt', nameHebrew: 'לחמניה', baseUnit: 'unit' },
+      {
+        _id: 'sug',
+        nameHebrew: 'סוכר חום',
+        baseUnit: 'kg',
+        purchaseOptions: [{ unitSymbol: 'jarjar', conversionRate: 0.75, uom: 'kg' }]
+      }
+    ] as unknown as Product[]
+    const row = () => component.ingredientsFormArray().at(0) as FormGroup
+    const pick = (id: string) =>
+      component.onItemSelected({ ...products.find((p) => p._id === id)!, item_type_: 'product' } as never, row())
+
+    beforeEach(() => {
+      spyOn(TestBed.inject(KitchenStateService), 'products_').and.returnValue(products)
+      spyOn(TestBed.inject(TranslationService), 'translate').and.callFake((k) =>
+        k === 'ingredient_unit_reset' ? 'bad {unit}' : k === 'crate' || k === 'tray' ? 'x' : (k ?? '')
+      )
+      spyOn(component, 'updateLineCalculations')
+      row().addControl('item_type', fb.control(''))
+    })
+
+    it('tomatoes start in kg with an empty amount and offer gram and the crate', () => {
+      pick('tom')
+      expect(row().get('unit')?.value).toBe('kg')
+      expect(row().get('amount_net')?.value).toBe(0)
+      expect(component.getUnitOptions(row()).map((o) => o.value)).toEqual(['kg', 'gram', 'crate', '__add_unit__'])
+    })
+
+    it('a linked 200 gram row relinked to a kg product stays 200 gram', () => {
+      row().patchValue({ referenceId: 'tom', item_type: 'product', unit: 'gram', amount_net: 200 })
+      ;(component as unknown as { editingNameAtRow_: { set: (v: number) => void } }).editingNameAtRow_.set(0)
+      pick('chk')
+      expect(row().get('unit')?.value).toBe('gram')
+      expect(row().get('amount_net')?.value).toBe(200)
+    })
+
+    it('eggs start in unit', () => {
+      pick('egg')
+      expect(row().get('unit')?.value).toBe('unit')
+    })
+
+    it('a unit the new product cannot read resets the row and says so', () => {
+      const toast = spyOn(TestBed.inject(UserMsgService), 'onSetErrorMsg')
+      row().patchValue({ referenceId: 'tom', item_type: 'product', unit: 'gram', amount_net: 200 })
+      ;(component as unknown as { editingNameAtRow_: { set: (v: number) => void } }).editingNameAtRow_.set(0)
+      pick('cnt')
+      expect(row().get('unit')?.value).toBe('unit')
+      expect(row().get('amount_net')?.value).toBe(0)
+      expect(toast).toHaveBeenCalledWith('bad gram')
+    })
+
+    it('brown sugar hides jarjar, but a saved jarjar row still lists it', () => {
+      pick('sug')
+      expect(component.getUnitOptions(row()).map((o) => o.value)).toEqual(['kg', 'gram', '__add_unit__'])
+      row().patchValue({ unit: 'jarjar' })
+      expect(component.getUnitOptions(row()).map((o) => o.value)).toContain('jarjar')
     })
   })
 })

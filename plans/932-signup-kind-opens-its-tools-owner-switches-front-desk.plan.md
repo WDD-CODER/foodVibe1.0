@@ -69,6 +69,15 @@ src/app/core/services/front-desk-profile-data.service.spec.ts
 src/app/pages/frontdesk/frontdesk-settings/frontdesk-settings.page.ts
 src/app/pages/frontdesk/frontdesk-settings/frontdesk-settings.page.html
 src/app/pages/frontdesk/frontdesk-settings/frontdesk-settings.page.spec.ts
+server/test/admin-business-delete.test.js
+server/test/admin-platform.test.js
+server/test/daily-prep.test.js
+server/test/event-quotes.test.js
+server/test/frontdesk-runs.test.js
+server/test/invoice-memory.test.js
+server/test/prep-sheets.test.js
+server/test/restaurant-registry.test.js
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope

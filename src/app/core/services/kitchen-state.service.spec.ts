@@ -13,6 +13,7 @@ import { Recipe } from '../models/recipe.model'
 import { Supplier } from '@models/supplier.model'
 import { signal, WritableSignal } from '@angular/core'
 import { ActivityLogService } from './activity-log.service'
+import { StorageService } from './async-storage.service'
 
 describe('KitchenStateService', () => {
   let service: KitchenStateService
@@ -48,14 +49,22 @@ describe('KitchenStateService', () => {
     })
     iSpy.allProducts_ = mockAllItemsSignal
 
-    const rSpy = jasmine.createSpyObj('RecipeDataService', ['addRecipe', 'updateRecipe', 'getRecipeById'], {
-      allRecipes_: mockRecipesSignal
-    })
+    const rSpy = jasmine.createSpyObj(
+      'RecipeDataService',
+      ['addRecipe', 'updateRecipe', 'getRecipeById', 'reloadFromStorage', 'deleteRecipe'],
+      {
+        allRecipes_: mockRecipesSignal
+      }
+    )
     rSpy.allRecipes_ = mockRecipesSignal
 
-    const dSpy = jasmine.createSpyObj('DishDataService', ['addDish', 'updateDish', 'getDishById'], {
-      allDishes_: mockDishesSignal
-    })
+    const dSpy = jasmine.createSpyObj(
+      'DishDataService',
+      ['addDish', 'updateDish', 'getDishById', 'reloadFromStorage'],
+      {
+        allDishes_: mockDishesSignal
+      }
+    )
     dSpy.allDishes_ = mockDishesSignal
 
     const uSpy = jasmine.createSpyObj('UserMsgService', ['onSetSuccessMsg', 'onSetErrorMsg'])
@@ -70,6 +79,10 @@ describe('KitchenStateService', () => {
     })
 
     const aSpy = jasmine.createSpyObj('ActivityLogService', ['recordActivity'])
+    const storageSpy = jasmine.createSpyObj('StorageService', ['convertKind'])
+    storageSpy.convertKind.and.resolveTo({ converted: true })
+    ;(rSpy.reloadFromStorage as jasmine.Spy).and.resolveTo()
+    ;(dSpy.reloadFromStorage as jasmine.Spy).and.resolveTo()
 
     TestBed.configureTestingModule({
       providers: [
@@ -81,6 +94,7 @@ describe('KitchenStateService', () => {
         { provide: DishDataService, useValue: dSpy },
         { provide: SupplierDataService, useValue: supplierSpy },
         { provide: UserMsgService, useValue: uSpy },
+        { provide: StorageService, useValue: storageSpy },
         { provide: ActivityLogService, useValue: aSpy }
       ]
     })
@@ -90,6 +104,35 @@ describe('KitchenStateService', () => {
     recipeDataSpy = TestBed.inject(RecipeDataService) as jasmine.SpyObj<RecipeDataService>
     userMsgSpy = TestBed.inject(UserMsgService) as jasmine.SpyObj<UserMsgService>
     activityLogSpy = TestBed.inject(ActivityLogService) as jasmine.SpyObj<ActivityLogService>
+  })
+
+  describe('plan 926: ensureRecipesLoaded', () => {
+    const wire = (recipeFailed: boolean, dishFailed: boolean) => {
+      const order: string[] = []
+      const recipeData = TestBed.inject(RecipeDataService) as any
+      const dishData = TestBed.inject(DishDataService) as any
+      recipeData.ensureLoaded = async () => void order.push('recipes')
+      dishData.ensureLoaded = async () => void order.push('dishes')
+      recipeData.loadFailed_ = () => recipeFailed
+      dishData.loadFailed_ = () => dishFailed
+      return order
+    }
+
+    it('waits for both lists and answers true when they are loaded', async () => {
+      const order = wire(false, false)
+      expect(await service.ensureRecipesLoaded()).toBeTrue()
+      expect(order.sort()).toEqual(['dishes', 'recipes'])
+    })
+
+    it('answers false when the recipes failed to load', async () => {
+      wire(true, false)
+      expect(await service.ensureRecipesLoaded()).toBeFalse()
+    })
+
+    it('answers false when the dishes failed to load', async () => {
+      wire(false, true)
+      expect(await service.ensureRecipesLoaded()).toBeFalse()
+    })
   })
 
   describe('Initialization & Sync', () => {
@@ -153,6 +196,19 @@ describe('KitchenStateService', () => {
       )
       await expectAsync(service.saveProduct({ ...createMockProduct(''), nameHebrew: 'מלפפון' })).toBeRejected()
       expect(userMsgSpy.onSetErrorMsg).toHaveBeenCalledWith('product_duplicate_name_error')
+    })
+
+    it('plan 913: deleting with removeFromRecipes passes the flag and reloads recipes and dishes', async () => {
+      mockAllItemsSignal.set([createMockProduct('p-del')])
+      productDataSpy.deleteProduct.and.returnValue(Promise.resolve())
+      const recipeData = TestBed.inject(RecipeDataService) as unknown as { reloadFromStorage?: jasmine.Spy }
+      const dishData = TestBed.inject(DishDataService) as unknown as { reloadFromStorage?: jasmine.Spy }
+      recipeData.reloadFromStorage = jasmine.createSpy('reloadRecipes').and.resolveTo()
+      dishData.reloadFromStorage = jasmine.createSpy('reloadDishes').and.resolveTo()
+      await service.deleteProduct('p-del', { removeFromRecipes: true })
+      expect(productDataSpy.deleteProduct).toHaveBeenCalledWith('p-del', { removeFromRecipes: true })
+      expect(recipeData.reloadFromStorage).toHaveBeenCalled()
+      expect(dishData.reloadFromStorage).toHaveBeenCalled()
     })
 
     it('should delete product if exists and show success', (done) => {
@@ -228,6 +284,39 @@ describe('KitchenStateService', () => {
       } as unknown as Recipe
       await expectAsync(service.saveRecipe(recipe)).toBeRejectedWith(bad)
       expect(userMsgSpy.onSetErrorMsg).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('plan 914: a type change keeps the record id', () => {
+    it('converts, keeps the _id, and neither deletes nor adds without the id', async () => {
+      const prep = {
+        _id: 'sauce',
+        nameHebrew: 'רוטב',
+        ingredients: [],
+        steps: [],
+        yieldAmount: 4,
+        yieldUnit: 'dish',
+        recipeType: 'preparation'
+      } as unknown as Recipe
+      mockRecipesSignal.set([prep])
+      const dishDataSpy = TestBed.inject(DishDataService) as jasmine.SpyObj<DishDataService>
+      const storage = TestBed.inject(StorageService) as jasmine.SpyObj<StorageService>
+      dishDataSpy.updateDish.and.callFake((d: Recipe) => Promise.resolve(d))
+      const asDish = {
+        ...prep,
+        recipeType: 'dish',
+        prepItems: [{ preparationName: 'x', categoryName: 'c', quantity: 1, unit: 'unit' }]
+      } as unknown as Recipe
+
+      const saved = await service.saveRecipe(asDish)
+
+      expect(storage.convertKind).toHaveBeenCalledWith('recipes', 'sauce')
+      expect(dishDataSpy.updateDish).toHaveBeenCalledWith(jasmine.objectContaining({ _id: 'sauce' }))
+      expect(saved._id).toBe('sauce')
+      expect(dishDataSpy.addDish).not.toHaveBeenCalled()
+      expect(recipeDataSpy.addRecipe).not.toHaveBeenCalled()
+      expect(recipeDataSpy.deleteRecipe).not.toHaveBeenCalled()
+      expect(userMsgSpy.onSetSuccessMsg).toHaveBeenCalledWith('recipe_type_changed_saved')
     })
   })
 

@@ -165,7 +165,7 @@ describe('ExportService', () => {
       expect(planSpy.planFor).toHaveBeenCalledWith(menu)
       expect(payload.sections.length).toBe(1)
       expect(payload.sections[0].headerRow).toEqual(table.headerRow)
-      expect(payload.sections[0].rows).toEqual([...table.rows, table.totalRow])
+      expect(payload.sections[0].rows).toEqual([...table.rows, table.totalRow!])
       const total = payload.sections[0].rows[payload.sections[0].rows.length - 1]
       expect(total[5]).toBe(157.75)
     })

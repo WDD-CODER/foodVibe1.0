@@ -4,6 +4,7 @@ import { cheapestSupplier } from '../engine/supplier-choice'
 import type { SupplierMove } from '@models/menu-event.model'
 import type { Product, ProductSource } from '@models/product.model'
 import type { Supplier } from '@models/supplier.model'
+import { isRecipeMeasureUnit } from './supplier-unit.util'
 
 /** Plan 435 — one order per supplier, built from the engine plan. Plan 437 (print) and 444 (partial badge) read it too. */
 export interface SupplierOrderCard {
@@ -64,9 +65,12 @@ function makeCard(supplierId: string | null, name: string, phone: string | null,
  * else the legacy fields of the source (data migration 0013 has not reached yet).
  */
 function packOf(product: Product, source: ProductSource): { size: number; unit: string; price?: number } | null {
-  const option = (product.purchaseOptions ?? []).find(
-    (o) => o.supplierIds?.includes(source.supplierId) && o.uom === product.baseUnit && o.conversionRate > 0
+  // Plan 930: a recipe measure is never a pack; an option that lists no supplier is sold by every supplier.
+  const real = (product.purchaseOptions ?? []).filter(
+    (o) => !isRecipeMeasureUnit(o.unitSymbol) && o.uom === product.baseUnit && o.conversionRate > 0
   )
+  const option =
+    real.find((o) => o.supplierIds?.includes(source.supplierId)) ?? real.find((o) => !o.supplierIds?.length)
   if (option) return { size: option.conversionRate, unit: option.unitSymbol, price: option.priceOverride }
   const size = source.packSize
   if (typeof size !== 'number' || !(size > 0)) return null
@@ -94,7 +98,9 @@ export function priceAtSupplier(line: RawLine, productsById: Map<string, Product
     const lineCost = price && price > 0 ? count * price : count * size * source.price
     return { ...line, ...names, lineCost, pack: { count, size, unit }, purchase: { unit, count } }
   }
-  return { ...line, ...names, lineCost: line.buyQty * source.price }
+  const { purchase, ...rest } = line
+  const keep = purchase && !isRecipeMeasureUnit(purchase.unit) ? { purchase } : {}
+  return { ...rest, ...keep, ...names, lineCost: line.buyQty * source.price }
 }
 
 export function buildSupplierOrders(

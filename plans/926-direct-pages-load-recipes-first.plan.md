@@ -58,6 +58,21 @@ src/app/pages/monthly-plan/monthly-plan.page.ts
 src/app/pages/monthly-plan/monthly-plan.page.spec.ts
 src/app/pages/inventory/components/product-import/product-import.component.ts
 src/app/pages/inventory/components/product-import/product-import.component.spec.ts
+src/app/core/pipes/activity-value.pipe.spec.ts
+src/app/core/resolvers/product.resolver.spec.ts
+src/app/core/services/add-supplier-flow.service.spec.ts
+src/app/core/services/daily-prep.service.spec.ts
+src/app/core/services/export.service.spec.ts
+src/app/core/services/menu-dish-cost.service.spec.ts
+src/app/core/services/menu-export.service.spec.ts
+src/app/core/services/plan-snapshot.service.spec.ts
+src/app/core/services/product-name-matcher.service.spec.ts
+src/app/core/services/recipe-cost.service.spec.ts
+src/app/core/services/recipe-export.service.spec.ts
+src/app/core/services/scaling.service.spec.ts
+src/app/core/services/unlinked-ingredient-link.service.spec.ts
+src/app/core/services/waste-export.service.spec.ts
+src/app/pages/diagnosis/components/diag-invoice-queue/diag-invoice-queue.component.spec.ts
 ```
 
 ## Read Scope
@@ -138,9 +153,9 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Add one shared wait for the recipes and dishes — `ensureRecipesLoaded(): Promise<boolean>` on the state service; spec for loaded, still loading and failed — `src/app/core/services/kitchen-state.service.ts`, `src/app/core/services/kitchen-state.service.spec.ts`
-- [ ] A2: Load the recipes before the month's costs are frozen — in `closeMonth()` after `dishData.load()` and the failed check, `if (!(await this.injector_.get(KitchenStateService).ensureRecipesLoaded())) throw new Error('recipes not loaded')`; spec with the burger, salad, pasta and schnitzel numbers and a failed load — `src/app/pages/monthly-plan/monthly-plan.page.ts`, `src/app/pages/monthly-plan/monthly-plan.page.spec.ts`
-- [ ] A3: Load the recipes before the price-change card is built — in the save, before `recipesUsingProducts`, await `ensureRecipesLoaded()` when `risen.size`; on `false` skip `affected`, `before` and the `impact_` set; spec with the sauce ₪63.60 → ₪79.60 and a failed load — `src/app/pages/inventory/components/product-import/product-import.component.ts`, `src/app/pages/inventory/components/product-import/product-import.component.spec.ts`
+- [x] A1: Add one shared wait for the recipes and dishes — `ensureRecipesLoaded(): Promise<boolean>` on the state service; spec for loaded, still loading and failed — `src/app/core/services/kitchen-state.service.ts`, `src/app/core/services/kitchen-state.service.spec.ts`
+- [x] A2: Load the recipes before the month's costs are frozen — in `closeMonth()` after `dishData.load()` and the failed check, `if (!(await this.injector_.get(KitchenStateService).ensureRecipesLoaded())) throw new Error('recipes not loaded')`; spec with the burger, salad, pasta and schnitzel numbers and a failed load — `src/app/pages/monthly-plan/monthly-plan.page.ts`, `src/app/pages/monthly-plan/monthly-plan.page.spec.ts`
+- [x] A3: Load the recipes before the price-change card is built — in the save, before `recipesUsingProducts`, await `ensureRecipesLoaded()` when `risen.size`; on `false` skip `affected`, `before` and the `impact_` set; spec with the sauce ₪63.60 → ₪79.60 and a failed load — `src/app/pages/inventory/components/product-import/product-import.component.ts`, `src/app/pages/inventory/components/product-import/product-import.component.spec.ts`
 
 ## Technical Considerations
 - Dependencies: `RecipeDataService`, `DishDataService` (`BaseEntityDataService.ensureLoaded`, `loadFailed_`), `MenuDishCostService`, `recipesUsingProducts`.
@@ -167,3 +182,5 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - behaviour: the wait is a method on the state service, not a route resolver, so no route entry changes.
 - size: 3 source files plus 3 specs.
 - open plans sharing files: draft plans 929 and 930 also change `product-import.component.ts`; plans 913 and 914 change other regions of `kitchen-state.service.ts`.
+- evidence: ng test (kitchen-state, monthly-plan, product-import specs) -> exit 0, 157 SUCCESS; pnpm run build -> exit 0; pnpm run lint -> 0 errors; manifest, override, icons, native-select, ledger, breadcrumbs checks -> clean
+- [human] Done-when items (address-bar close, address-bar import) not run by the builder.

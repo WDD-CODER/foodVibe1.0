@@ -5,7 +5,7 @@ import { buildSupplierOrders, type SupplierOrderCard } from '../utils/supplier-o
 import type { EventPlan, PrepLine, RawLine } from './event-plan.types'
 import { cleanFloat } from './rounding'
 import type { OnHandRow } from '@schemas/stock/stock-count-input.schema'
-import { applyStockOffset } from '../utils/stock-offset.util'
+import { applyStockOffset, type StockOffsetResult } from '../utils/stock-offset.util'
 
 /** Plan 850: several events' plans added up. It sums what the engine computed per event; it never recomputes a quantity. */
 export interface MergedEntry {
@@ -23,6 +23,8 @@ export interface EventShare {
 /** A `RawLine` summed over events, with each event's share. */
 export interface MergedLine extends RawLine {
   perEvent: EventShare[]
+  /** Plan 940: what the stock did to this line; null when untouched. */
+  stock?: StockOffsetResult | null
 }
 
 export interface MergedCard extends Omit<SupplierOrderCard, 'lines'> {
@@ -85,6 +87,20 @@ function sortByEntries(shares: EventShare[], entries: MergedEntry[]): EventShare
 
 const byName = (a: string, b: string): number => a.localeCompare(b, 'he')
 
+/** Plan 930: a merged line with a pack gets `ceil(merged quantity / pack size)` once; its cost is one pack × the count. */
+function roundMergedPacks(line: MergedLine): MergedLine {
+  const pack = line.pack
+  if (!pack || !(pack.size > 0) || !(pack.count > 0) || line.buyQty <= 0) return line
+  const count = Math.max(1, Math.ceil(Math.round((line.buyQty / pack.size) * 1e6) / 1e6))
+  if (count === pack.count && line.purchase?.count === count) return line
+  return {
+    ...line,
+    pack: { ...pack, count },
+    purchase: line.purchase ? { ...line.purchase, count } : { unit: pack.unit, count },
+    lineCost: line.lineCost == null ? null : (line.lineCost / pack.count) * count
+  }
+}
+
 export function mergePurchases(
   entries: MergedEntry[],
   productsById: Map<string, Product>,
@@ -119,6 +135,7 @@ export function mergePurchases(
         if (existing.purchase && line.purchase) {
           existing.purchase = { ...existing.purchase, count: cleanFloat(existing.purchase.count + line.purchase.count) }
         }
+        // Plan 930: the summed pack count is only a start; `roundMergedPacks` recounts it once on the merged quantity.
         if (existing.pack && line.pack) {
           existing.pack = { ...existing.pack, count: existing.pack.count + line.pack.count }
         }
@@ -146,6 +163,7 @@ export function mergePurchases(
 
   const list = [...cards.values()]
   for (const card of list) {
+    card.lines = card.lines.map(roundMergedPacks)
     card.lines.sort((a, b) => byName(a.name, b.name))
     card.total = card.lines.reduce((sum, l) => sum + (l.lineCost ?? 0), 0)
     card.partial = card.lines.some((l) => l.lineCost == null)
@@ -154,8 +172,8 @@ export function mergePurchases(
   list.sort((a, b) => (a.key === 'none' ? 1 : b.key === 'none' ? -1 : byName(a.name, b.name)))
   if (stock && stock.onHand.length > 0) {
     // Plan 854: the same single call as the sheet; one merged line per product, so its stock is spent once.
-    const adjusted = applyStockOffset(list, stock.onHand, new Set(), stock.now).cards
-    adjusted.forEach((card, i) => {
+    const offset = applyStockOffset(list, stock.onHand, new Set(), stock.now)
+    offset.cards.forEach((card, i) => {
       const target = list[i]
       target.total = card.total
       target.partial = card.partial
@@ -164,7 +182,7 @@ export function mergePurchases(
         const ratio = before.buyQty > 0 ? line.buyQty / before.buyQty : 1
         const perEvent =
           ratio === 1 ? before.perEvent : before.perEvent.map((s) => ({ ...s, qty: cleanFloat(s.qty * ratio) }))
-        return { ...line, perEvent }
+        return { ...line, perEvent, stock: offset.lines[i][j] ?? null }
       })
     })
   }

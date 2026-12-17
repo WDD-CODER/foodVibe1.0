@@ -89,6 +89,19 @@ describe('EventPlanService', () => {
     expect(service.planFor(draft)).toEqual(computeEventPlan({ ...input, event: draft }))
   })
 
+  it('costFor follows the open event saved supplier moves (plan 925)', () => {
+    const base = service.costFor(ID.salad, 100).cost
+    const draft = viaFormula(input.event)
+    const moves = [{ productId: ID.tomato, fromSupplierId: ID.supplierB, toSupplierId: ID.supplierA }]
+    storedEvents = [{ ...draft, supplierMoves: moves }]
+    const moved = service.costFor(ID.salad, 100, draft._id).cost
+    expect(moved).not.toBeCloseTo(base, 6)
+    // an event with no stored moves, or an unknown id, costs the dish as before
+    expect(service.costFor(ID.salad, 100, 'unknown').cost).toBeCloseTo(base, 9)
+    storedEvents = [{ ...draft }]
+    expect(service.costFor(ID.salad, 100, draft._id).cost).toBeCloseTo(base, 9)
+  })
+
   it('planFor keeps a draft that carries its own supplierMoves (plan 536)', () => {
     const draft = { ...viaFormula(input.event), supplierMoves: [] }
     storedEvents = [

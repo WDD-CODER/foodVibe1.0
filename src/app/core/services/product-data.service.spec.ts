@@ -91,6 +91,33 @@ describe('ProductDataService', () => {
     expect(fresh.allProducts_()[0].par).toEqual(par)
   }))
 
+  it('plan 941 (F-037): seven stored targets all come back from the base load and from the search', fakeAsync(() => {
+    const targets: [string, number][] = [
+      ['chicken', 25],
+      ['beef', 15],
+      ['cucumbers', 6],
+      ['tomatoes', 20],
+      ['potatoes', 25],
+      ['onion', 10],
+      ['basil', 1]
+    ]
+    const rows = targets.map(([name, base], i) => ({
+      ...mockProducts[0],
+      _id: `p${i}`,
+      nameHebrew: name,
+      par: { base }
+    }))
+    storageSpy.query.and.returnValue(Promise.resolve(rows))
+    ;(storageSpy as unknown as { search: jasmine.Spy }).search = jasmine.createSpy('search').and.resolveTo(rows)
+    const fresh = TestBed.runInInjectionContext(() => new ProductDataService())
+    tick()
+    expect(fresh.allProducts_().map((p) => p.par)).toEqual(rows.map((r) => r.par))
+    let found: Product[] = []
+    fresh.searchProducts('x').then((r) => (found = r))
+    tick()
+    expect(found.map((p) => p.par)).toEqual(rows.map((r) => r.par))
+  }))
+
   describe('Computed Signals', () => {
     it('should compute allTopCategories_ correctly without duplicates', () => {
       expect(service.allTopCategories_()).toEqual(['Veg'])

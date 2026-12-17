@@ -134,10 +134,10 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Pin the reload fix with the findings' seven targets — a spec that loads seven stored products with `par: {base: N}` through the base load and the search and expects each `par` back — src/app/core/services/product-data.service.spec.ts
-- [ ] A2: Pin the weekday rules with the finding's numbers — specs for the Wednesday-only object, the base typed later and the base kept after a reload — src/app/core/utils/par-level.util.spec.ts
-- [ ] A3: Tell the owner when a target is for one weekday only — a computed text from the picked weekday and one line under the chips, shown only when a weekday chip is on — src/app/pages/inventory/components/par-levels/par-levels.component.ts, src/app/pages/inventory/components/par-levels/par-levels.component.html
-- [ ] A4: Prove the line and the "חסר 12" number on the page — specs for the line on and off, the chip press and tomatoes 20 with 8 on hand — src/app/pages/inventory/components/par-levels/par-levels.component.spec.ts
+- [x] A1: Pin the reload fix with the findings' seven targets — a spec that loads seven stored products with `par: {base: N}` through the base load and the search and expects each `par` back — src/app/core/services/product-data.service.spec.ts
+- [x] A2: Pin the weekday rules with the finding's numbers — specs for the Wednesday-only object, the base typed later and the base kept after a reload — src/app/core/utils/par-level.util.spec.ts
+- [x] A3: Tell the owner when a target is for one weekday only — a computed text from the picked weekday and one line under the chips, shown only when a weekday chip is on — src/app/pages/inventory/components/par-levels/par-levels.component.ts, src/app/pages/inventory/components/par-levels/par-levels.component.html
+- [x] A4: Prove the line and the "חסר 12" number on the page — specs for the line on and off, the chip press and tomatoes 20 with 8 on hand — src/app/pages/inventory/components/par-levels/par-levels.component.spec.ts
 
 ## Technical Considerations
 - Client only. No server change: `par` is already in the product schema and the server returns it (read with the API in F-037).
@@ -160,3 +160,6 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - behaviour: no change to what is saved; `withPar` and the loader stay as plan 908 left them.
 - size: 5 files (0 new, 5 changed); one cause, one plan.
 - Phase 3 note: the findings were made on a build before plan 908; if the kept scripts rs-d06 and pc-d13 pass on a build with 908, the F-037 and F-076 rows close without more code.
+- evidence: ng test product-data.service.spec -> 10 SUCCESS; par-level.util.spec -> 15 SUCCESS; par-levels.component.spec -> 21 SUCCESS; pnpm run build -> exit 0; pnpm run lint -> 0 errors; kit/override/icons/select/ledger/breadcrumbs checks ok; log-query -> no database, skipped.
+- scope extended: public/assets/data/dictionary.json — append-only hotspot, new key par_one_day_note.
+- behaviour: the weekday line has no new CSS class (par-levels.component.scss is outside the scope); it is plain text under the chips — reverse: add a class and style in a later plan.

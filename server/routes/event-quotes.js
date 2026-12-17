@@ -17,7 +17,7 @@ const { applyStageChange } = require('../utils/event-stage')
 const { actorOf } = require('../utils/actor')
 const { isPublicTokenShape } = require('../utils/public-token')
 const { LIVE } = require('../jobs/purge-deleted')
-const { buildQuote, renderQuoteHtml, quoteEmail } = require('../services/event-quote')
+const { buildQuote, renderQuoteHtml, quoteEmail, quoteFileName } = require('../services/event-quote')
 const mail = require('../services/mail')
 const menuPdf = require('../services/menu-pdf')
 
@@ -113,7 +113,9 @@ ownerRouter.post('/', async (req, res) => {
     const event = await loadEvent(req, res)
     if (!event) return
     const business = await businesses().findOne({ _id: event.businessId }, { projection: { name: 1 } })
-    const built = await buildQuote({ event, business, input: req.body ?? {}, actor: actorOf(req), now: Date.now() })
+    const profile = await mongoose.connection.db.collection('frontDeskProfiles')
+      .findOne({ businessId: event.businessId, ...LIVE }, { projection: { phone: 1, address: 1 } })
+    const built = await buildQuote({ event, business, profile, input: req.body ?? {}, actor: actorOf(req), now: Date.now() })
     if (!built.ok) return res.status(built.status).json({ error: built.error })
     req.log.info({ event: 'eventQuotes.created', eventId: event._id, version: built.doc.version })
     res.status(201).json(built.doc)
@@ -245,7 +247,8 @@ pageRouter.get('/:token/pdf', publicReadLimiter, async (req, res) => {
       throw err
     }
     pageHeaders(res, 'application/pdf')
-    res.set('Content-Disposition', `attachment; filename="quote-${quote.version}.pdf"`)
+    const fileName = quoteFileName(quote.snapshot?.eventName, quote.version)
+    res.set('Content-Disposition', `attachment; filename="quote-${quote.version}.pdf"; filename*=UTF-8''${encodeURIComponent(fileName)}`)
     res.send(Buffer.from(pdf))
   } catch (err) {
     req.log.error({ err, event: 'eventQuotes.pdf.failed' })

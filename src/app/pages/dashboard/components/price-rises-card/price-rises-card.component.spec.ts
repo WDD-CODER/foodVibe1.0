@@ -46,7 +46,8 @@ describe('PriceRisesCardComponent', () => {
             productsById_: signal(
               new Map([
                 ['p1', { _id: 'p1', nameHebrew: 'עגבנייה' }],
-                ['p2', { _id: 'p2', nameHebrew: 'מלפפון' }]
+                ['p2', { _id: 'p2', nameHebrew: 'מלפפון', baseUnit: 'kg' }],
+                ['p3', { _id: 'p3', nameHebrew: 'פלפל אדום', baseUnit: 'gram' }]
               ])
             ),
             suppliers_: signal([{ _id: 'sup1', nameHebrew: 'ירקן' }])
@@ -73,6 +74,23 @@ describe('PriceRisesCardComponent', () => {
     expect(text).toContain('+6.0%')
     expect(text).toContain('10/11/26')
     expect(getPriceRises).toHaveBeenCalledOnceWith(60)
+  })
+
+  it('reads a gram product per kg with the unit named (plan 929)', async () => {
+    await setup(Promise.resolve([rise('p3', { from: 0.012, to: 0.015, changePct: 25 })]))
+    const text = el().querySelector('[data-testid="price-rise-row"]')?.textContent ?? ''
+    expect(text).toContain('₪12.00')
+    expect(text).toContain('₪15.00')
+    expect(text).toContain('לkg')
+    expect(text).toContain('+25.0%')
+  })
+
+  it('leaves a kg product as it is (plan 929)', async () => {
+    await setup(Promise.resolve([rise('p2', { from: 5.5, to: 6.05, changePct: 10 })]))
+    const text = el().querySelector('[data-testid="price-rise-row"]')?.textContent ?? ''
+    expect(text).toContain('₪5.50')
+    expect(text).toContain('₪6.05')
+    expect(text).toContain('+10.0%')
   })
 
   it('is hidden with no rows', async () => {

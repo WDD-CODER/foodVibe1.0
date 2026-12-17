@@ -28,10 +28,13 @@ export class EventPlanService {
   }
 
   /** One dish alone for the given portions — its cost and whether it is partial. */
-  costFor(recipeId: string, portions: number): { cost: number; partial: boolean } {
+  costFor(recipeId: string, portions: number, eventId = ''): { cost: number; partial: boolean } {
     const recipe = this.kitchenState_.recipes_().find((r) => r._id === recipeId)
+    // Plan 925: the open event's saved supplier moves price this dish as they price the event.
+    const stored = eventId ? this.menuEventData_.allMenuEvents_().find((e) => e._id === eventId) : undefined
     const event: MenuEvent = {
       _id: '',
+      ...(stored?.supplierMoves && { supplierMoves: stored.supplierMoves }),
       name: '',
       eventType: '',
       servingType: '',

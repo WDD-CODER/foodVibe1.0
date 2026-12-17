@@ -332,7 +332,10 @@ export class ProductImportComponent {
       }
       if (isCredit) status = 'same'
       const unitText = row.purchaseUnit.trim()
-      const hasUnknownPurchaseUnit = !match && status !== 'matching' && unitText !== '' && !knownUnits.has(unitText)
+      const unknownPack = !match && status !== 'matching' && unitText !== '' && !knownUnits.has(unitText)
+      // Plan 930: an unknown pack name with a quantity is kept on the new product; with no quantity it is not saved.
+      const hasNewPack = unknownPack && (row.purchaseQty ?? 0) > 0
+      const hasUnknownPurchaseUnit = unknownPack && !hasNewPack
       const changePct = status === 'update' ? priceChangePct(oldPrice, rowPrice) : null
       const isRiseAlert = isPriceRiseAlert(changePct, threshold)
       return {
@@ -344,6 +347,7 @@ export class ProductImportComponent {
         isRiseAlert,
         isBigChange: isBigPriceChange(changePct, threshold),
         hasUnknownPurchaseUnit,
+        hasNewPack,
         unitHeld,
         newUnit,
         comparedName,
@@ -660,14 +664,15 @@ export class ProductImportComponent {
       }
       const gapState = this.gapState_(this.gapLines_())
       this.clearGap_()
-      const affected = risen.size ? recipesUsingProducts(this.kitchenState_.recipes_(), risen) : []
+      const recipesReady = risen.size ? await this.kitchenState_.ensureRecipesLoaded() : false
+      const affected = recipesReady ? recipesUsingProducts(this.kitchenState_.recipes_(), risen) : []
       const before = new Map(affected.map((recipe) => [recipe._id, this.recipeCost_.computeRecipeCost(recipe)]))
       const noSupplier = supplierId ? [] : this.namesPricedWithoutSupplier_()
       const sourceFileId = invoice ? null : await this.keepPastedList_()
       const result = sourceFileId
         ? await this.importService_.apply(supplierId, rows, invoice, sourceFileId)
         : await this.importService_.apply(supplierId, rows, invoice)
-      if (risen.size) {
+      if (recipesReady) {
         // Plan 834: the menu dishes are read before the suggestions; a failed load only leaves them out.
         if (this.allowed_() && this.menuDishes_.loadState_() === 'idle') await this.menuDishes_.load()
         this.impact_.set(this.impactRows_(affected, before))
@@ -860,6 +865,16 @@ export class ProductImportComponent {
 
   protected setChoice(id: number, choice: 'update' | 'add'): void {
     this.updateRow(id, { supplierChoice: choice })
+  }
+
+  /** Plan 929: a new-product row's unit changed; a present price converts inside the family, else it stays. */
+  protected setRowUnit(id: number, unit: string): void {
+    const current = this.rows_().find((r) => r.id === id)
+    const converted =
+      current?.price != null && current.baseUnit && current.baseUnit !== unit
+        ? priceInProductUnit(current.price, current.baseUnit, unit)
+        : null
+    this.updateRow(id, converted === null ? { baseUnit: unit } : { baseUnit: unit, price: converted })
   }
 
   protected setPrice(id: number, value: string | number | null): void {

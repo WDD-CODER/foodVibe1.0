@@ -99,6 +99,12 @@
       </div>
     </app-form-field>
 
+    <app-form-field label="waste_date" forId="waste-date">
+      <span [appTooltip]="'waste_date_hint' | translatePipe">
+        <app-date-field data-testid="waste-date" inputId="waste-date" [(value)]="date_" [(invalid)]="dateInvalid_" />
+      </span>
+    </app-form-field>
+
     <app-form-field label="waste_note" forId="waste-note">
       <input
         id="waste-note"

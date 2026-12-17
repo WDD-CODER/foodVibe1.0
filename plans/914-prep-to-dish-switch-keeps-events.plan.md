@@ -70,6 +70,44 @@ src/app/pages/recipe-builder/recipe-builder.page.ts
 src/app/pages/recipe-builder/recipe-builder.page.spec.ts
 docs/brain/inventory.md
 docs/brain/component-families.md
+src/app/core/pipes/activity-value.pipe.spec.ts
+src/app/core/resolvers/product.resolver.spec.ts
+src/app/core/services/add-supplier-flow.service.spec.ts
+src/app/core/services/base-entity-data.service.spec.ts
+src/app/core/services/booking-data.service.spec.ts
+src/app/core/services/client-data.service.spec.ts
+src/app/core/services/daily-prep.service.spec.ts
+src/app/core/services/dish-sales-month-data.service.spec.ts
+src/app/core/services/event-pipeline.service.spec.ts
+src/app/core/services/event-template-data.service.spec.ts
+src/app/core/services/export.service.spec.ts
+src/app/core/services/front-desk-profile-data.service.spec.ts
+src/app/core/services/invoice-data.service.spec.ts
+src/app/core/services/knowledge-item-data.service.spec.ts
+src/app/core/services/live.service.spec.ts
+src/app/core/services/menu-design-data.service.spec.ts
+src/app/core/services/menu-dish-cost.service.spec.ts
+src/app/core/services/menu-dish-data.service.spec.ts
+src/app/core/services/menu-export.service.spec.ts
+src/app/core/services/menu-import-data.service.spec.ts
+src/app/core/services/metadata-registry.service.spec.ts
+src/app/core/services/plan-snapshot.service.spec.ts
+src/app/core/services/preparation-registry.service.spec.ts
+src/app/core/services/product-data.service.spec.ts
+src/app/core/services/product-name-matcher.service.spec.ts
+src/app/core/services/recipe-cost.service.spec.ts
+src/app/core/services/recipe-export.service.spec.ts
+src/app/core/services/request-data.service.spec.ts
+src/app/core/services/scaling.service.spec.ts
+src/app/core/services/station-registry.service.spec.ts
+src/app/core/services/taxonomy-store.service.spec.ts
+src/app/core/services/translation.service.spec.ts
+src/app/core/services/trash.service.spec.ts
+src/app/core/services/unit-registry.service.spec.ts
+src/app/core/services/unlinked-ingredient-link.service.spec.ts
+src/app/core/services/user-msg.service.spec.ts
+src/app/core/services/waste-export.service.spec.ts
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
@@ -156,14 +194,14 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Write the server move that keeps a record's id when it changes between recipe and dish — `convertRecipeKind(db, existing, from, to, now)`: copy the document with the same `_id` into the target (a copy of a shared item becomes an own item: `_masterId` = its own `_id`, `_userModified: true`), `disposeDoc` on the source, `updateMany` on `menuEvents` of the business with `arrayFilters` so each item with that `recipeId` gets the new `recipeType` — `server/utils/recipe-convert.js`
-- [ ] A2: Add the convert route — `PUT /:type/:id/convert` placed before `PUT /:type/:id`; only `recipes` and `dishes` (400 otherwise); `authorizeDelete` on the stored record and `assertCan(req, res, 'create', { type: target })`; idempotent when the id is already live in the target; a duplicate-key error answers 409 — `server/routes/generic.js`
-- [ ] A3: Cover the move with the F-057 case — preparation with 5 rows used by one saved event; same id live in `dishes`, none live in `recipes`; event item keeps `recipeId`, `recipeType` becomes `dish`; second call 200 `converted: false`; master clone leaves a stub; other business untouched; staff refused with 403; the in-memory test database only — `server/test/recipe-convert.test.js`
-- [ ] A4: Let the browser call the convert route — `convertKind(entityType, id)` on the storage adapter and facade (`PUT .../convert`), with a spec for the URL and method — `src/app/core/services/http-storage.adapter.ts`, `src/app/core/services/http-storage.adapter.spec.ts`, `src/app/core/services/async-storage.service.ts`
-- [ ] A5: Make a type change in the state service convert instead of delete and add — in `writeRecipe` call `convertKind`, reload both lists, then `updateDish` / `updateRecipe` with the form content; keep the success message `recipe_type_changed_saved` and the version-history entry; spec with the id kept and no delete — `src/app/core/services/kitchen-state.service.ts`, `src/app/core/services/kitchen-state.service.spec.ts`
-- [ ] A6: Keep the typed portions when a preparation becomes a dish — in `toggleType()` with no cached dish portions read the first yield row: unit `dish` or `portion` and amount ≥ 1 gives `Math.max(1, Math.round(amount))`, else 1; spec with "4 מנה" and with 5,440 גרם — `src/app/core/utils/recipe-yield-manager.util.ts`, `src/app/core/utils/recipe-yield-manager.util.spec.ts`
-- [ ] A7: Stop turning cooking steps into "1 ק"ג" rows — in `onRecipeTypeChange` push one empty prep row on a first switch to a dish and keep `cachedSteps_`; in the page's `buildRecipeFromForm` give a dish `steps` from `cachedSteps_` (non-empty instructions, `order`, `laborTimeMinutes`, `cookingTimeSecs`); in `patchFormFromRecipe` fill `cachedSteps_` from a dish's stored `steps`; spec with the four steps of F-016 — `src/app/pages/recipe-builder/recipe-builder.page.ts`, `src/app/pages/recipe-builder/recipe-builder.page.spec.ts`
-- [ ] A8: Record the new helper — one line each in `server/breadcrumbs.md` (`utils/recipe-convert.js`), `docs/brain/inventory.md` and the `helpers` family of `docs/brain/component-families.md` — those three files
+- [x] A1: Write the server move that keeps a record's id when it changes between recipe and dish — `convertRecipeKind(db, existing, from, to, now)`: copy the document with the same `_id` into the target (a copy of a shared item becomes an own item: `_masterId` = its own `_id`, `_userModified: true`), `disposeDoc` on the source, `updateMany` on `menuEvents` of the business with `arrayFilters` so each item with that `recipeId` gets the new `recipeType` — `server/utils/recipe-convert.js`
+- [x] A2: Add the convert route — `PUT /:type/:id/convert` placed before `PUT /:type/:id`; only `recipes` and `dishes` (400 otherwise); `authorizeDelete` on the stored record and `assertCan(req, res, 'create', { type: target })`; idempotent when the id is already live in the target; a duplicate-key error answers 409 — `server/routes/generic.js`
+- [x] A3: Cover the move with the F-057 case — preparation with 5 rows used by one saved event; same id live in `dishes`, none live in `recipes`; event item keeps `recipeId`, `recipeType` becomes `dish`; second call 200 `converted: false`; master clone leaves a stub; other business untouched; staff refused with 403; the in-memory test database only — `server/test/recipe-convert.test.js`
+- [x] A4: Let the browser call the convert route — `convertKind(entityType, id)` on the storage adapter and facade (`PUT .../convert`), with a spec for the URL and method — `src/app/core/services/http-storage.adapter.ts`, `src/app/core/services/http-storage.adapter.spec.ts`, `src/app/core/services/async-storage.service.ts`
+- [x] A5: Make a type change in the state service convert instead of delete and add — in `writeRecipe` call `convertKind`, reload both lists, then `updateDish` / `updateRecipe` with the form content; keep the success message `recipe_type_changed_saved` and the version-history entry; spec with the id kept and no delete — `src/app/core/services/kitchen-state.service.ts`, `src/app/core/services/kitchen-state.service.spec.ts`
+- [x] A6: Keep the typed portions when a preparation becomes a dish — in `toggleType()` with no cached dish portions read the first yield row: unit `dish` or `portion` and amount ≥ 1 gives `Math.max(1, Math.round(amount))`, else 1; spec with "4 מנה" and with 5,440 גרם — `src/app/core/utils/recipe-yield-manager.util.ts`, `src/app/core/utils/recipe-yield-manager.util.spec.ts`
+- [x] A7: Stop turning cooking steps into "1 ק"ג" rows — in `onRecipeTypeChange` push one empty prep row on a first switch to a dish and keep `cachedSteps_`; in the page's `buildRecipeFromForm` give a dish `steps` from `cachedSteps_` (non-empty instructions, `order`, `laborTimeMinutes`, `cookingTimeSecs`); in `patchFormFromRecipe` fill `cachedSteps_` from a dish's stored `steps`; spec with the four steps of F-016 — `src/app/pages/recipe-builder/recipe-builder.page.ts`, `src/app/pages/recipe-builder/recipe-builder.page.spec.ts`
+- [x] A8: Record the new helper — one line each in `server/breadcrumbs.md` (`utils/recipe-convert.js`), `docs/brain/inventory.md` and the `helpers` family of `docs/brain/component-families.md` — those three files
 
 ## Technical Considerations
 - Dependencies: `disposeDoc` and `LIVE` from `server/jobs/purge-deleted.js`, `authorizeDelete` and `assertCan` in `generic.js`, `RecipeDataService` / `DishDataService` (`reloadFromStorage`), `RecipeYieldManager`.
@@ -193,3 +231,8 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - behaviour: the save is two calls (move, then the normal update); if the second fails, the record already lives in the new collection with its old content and a second save finishes it (the move is idempotent).
 - behaviour: the bulk type change of the recipe book (`recipe-row-actions.service.ts`) goes through `saveRecipe`, so it gets the same fix with no change of its own.
 - size: 8 source files plus 4 specs and the new server test; the page file stays at or below its line count.
+- evidence: `pnpm --dir server exec vitest run test/recipe-convert.test.js` → exit 0, 7 passed; `pnpm run test:server` → exit 0.
+- evidence: `pnpm exec ng test` (4 named specs) → exit 0, 57 of 57 SUCCESS; `pnpm run build`, `pnpm run lint` → exit 0.
+- size: `recipe-builder.page.ts` 1388 → 1376 lines.
+- inventory.md is generated; `node scripts/inventory.mjs` left it unchanged, so the helper line is in `component-families.md` and `server/breadcrumbs.md`.
+- [human] items not run here (no app, no login).

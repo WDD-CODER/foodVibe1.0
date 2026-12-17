@@ -101,6 +101,15 @@ export function toBase(amount: number, unit: string, product: UnitProduct, units
 }
 
 /**
+ * Plan 928 — true when the unit can be read for this product: `toBase` gives a number. A spoon, cup, pinch or plain
+ * unit has no size for a weight product; an empty unit never converts.
+ */
+export function isUnitConvertible(unit: string, product: UnitProduct, units: UnitRates): boolean {
+  if (!(unit ?? '').trim()) return false
+  return toBase(1, unit, product, units) != null
+}
+
+/**
  * Plan 827 — true when the app can read `unit` for this product: it is the product's base unit, one of its
  * purchase-option symbols, or a key the registry holds (after alias normalising). An empty unit is not recognised.
  */

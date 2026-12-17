@@ -5181,6 +5181,14 @@
       "notes": "FoodVibe ADR (stock is the last count plus later movements; the stockMovements ledger; plan 861)."
     },
     {
+      "path": "docs/brain/decisions/0038-staff-never-read-money-fields.md",
+      "tier": "project",
+      "action": "stay",
+      "params": [],
+      "refs": [],
+      "notes": "FoodVibe ADR 0038 (a staff read never carries a money field; STAFF_HIDDEN_MONEY_FIELDS; staff saves keep the stored money; INV-1 amended; plan 917)."
+    },
+    {
       "path": "scripts/decision-log.mjs",
       "tier": "project",
       "action": "stay",

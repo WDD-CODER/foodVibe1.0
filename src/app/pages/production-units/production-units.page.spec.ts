@@ -18,6 +18,8 @@ import { ProductionUnitDataService } from '@services/production-unit-data.servic
 import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
 import { UserService } from '@services/user.service'
+import { PermissionService } from '@services/permission.service'
+import type { OnHandRow } from '@schemas/stock/stock-count-input.schema'
 import { LoggingService } from '@services/logging.service'
 import { StockCountService } from 'src/app/pages/inventory/services/stock-count.service'
 import { ProductionUnitsPage } from './production-units.page'
@@ -35,6 +37,8 @@ function event(_id: string, name: string, eventDate: string): MenuEvent {
   return { _id, name, eventDate, guestCount: 50, stage: 'confirmed' } as unknown as MenuEvent
 }
 
+let planLineCost: number | null = 99.5
+
 function raw(buyQty: number): RawLine {
   return {
     productId: 'p1',
@@ -45,7 +49,7 @@ function raw(buyQty: number): RawLine {
     supplierId: 's1',
     recipeSupplierId: 's1',
     movedFrom: null,
-    lineCost: 99.5,
+    lineCost: planLineCost === null ? null : planLineCost,
     dishIds: [],
     status: 'ok'
   }
@@ -81,6 +85,8 @@ describe('ProductionUnitsPage', () => {
   const events = signal<MenuEvent[]>([])
   const units = signal<ProductionUnit[]>([])
   const qtyByEvent = signal<Record<string, number>>({})
+  const money = signal(true)
+  let onHandRows: OnHandRow[] = []
   let add: jasmine.Spy
   let update: jasmine.Spy
 
@@ -107,6 +113,9 @@ describe('ProductionUnitsPage', () => {
   beforeEach(async () => {
     events.set([event('e1', 'A', '2030-06-14'), event('e2', 'B', '2030-06-15'), event('e3', 'C', '2030-08-01')])
     units.set([])
+    money.set(true)
+    onHandRows = []
+    planLineCost = 99.5
     qtyByEvent.set({ e1: 5, e2: 5, e3: 7 })
     add = jasmine.createSpy('add').and.callFake((u: object) => {
       const saved = { ...unitOf(), ...u, _id: 'u9' } as ProductionUnit
@@ -166,7 +175,8 @@ describe('ProductionUnitsPage', () => {
         },
         { provide: BusinessService, useValue: { business_: signal({ name: 'biz' }) } },
         { provide: UserService, useValue: { user_: signal({ name: 'me' }) } },
-        { provide: StockCountService, useValue: { loadOnHand: () => Promise.resolve([]) } },
+        { provide: StockCountService, useValue: { loadOnHand: () => Promise.resolve(onHandRows) } },
+        { provide: PermissionService, useValue: { can: () => money(), isStaff_: () => !money() } },
         { provide: LoggingService, useValue: { warn: () => undefined } }
       ]
     }).compileComponents()
@@ -244,11 +254,46 @@ describe('ProductionUnitsPage', () => {
     expect(page.missingText_()).toBe('1 missing')
   })
 
-  it('shows no price anywhere', async () => {
+  it('shows no price to staff', async () => {
+    money.set(false)
     units.set([unitOf()])
     const { root } = await open('/production-units/u1')
     const text = root.textContent ?? ''
     expect(text).not.toContain('₪')
     expect(text).not.toContain('99.5')
+    expect(root.querySelector('[data-testid="grand-total"]')).toBeNull()
+  })
+
+  it('shows each line price, the card total and the grand total to an owner', async () => {
+    units.set([unitOf()])
+    const { root } = await open('/production-units/u1')
+    expect(root.querySelector('[data-testid="line-price"]')?.textContent?.trim()).toBe('₪199.00')
+    expect(root.querySelector('[data-testid="card-total"]')?.textContent).toContain('₪199.00')
+    expect(root.querySelector('[data-testid="grand-total"]')?.textContent).toContain('₪199.00')
+  })
+
+  it('marks the total partial and shows no price for a line with no price', async () => {
+    units.set([unitOf()])
+    planLineCost = null
+    const { root } = await open('/production-units/u1')
+    expect(root.querySelector('[data-testid="line-price"]')).toBeNull()
+    expect(root.querySelector('[data-testid="card-total"]')?.textContent).toContain('≥')
+  })
+
+  it('says covered with ₪0.00 on a line the stock covers, and staff still see the chip', async () => {
+    units.set([unitOf()])
+    onHandRows = [{ productId: 'p1', baseQuantity: 100, countedAt: Date.now() }]
+    const { root } = await open('/production-units/u1')
+    expect(root.querySelector('[data-testid="stock-covered"]')?.textContent).toContain('stock_offset_covered')
+    expect(root.querySelector('[data-testid="line-price"]')?.textContent?.trim()).toBe('₪0.00')
+  })
+
+  it('shows the covered chip but no ₪ to staff', async () => {
+    money.set(false)
+    units.set([unitOf()])
+    onHandRows = [{ productId: 'p1', baseQuantity: 100, countedAt: Date.now() }]
+    const { root } = await open('/production-units/u1')
+    expect(root.querySelector('[data-testid="stock-covered"]')).not.toBeNull()
+    expect(root.textContent).not.toContain('₪')
   })
 })

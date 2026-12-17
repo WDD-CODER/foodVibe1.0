@@ -88,6 +88,7 @@ src/app/pages/menu-intelligence/components/event-crew-panel/event-crew-panel.com
 src/app/pages/menu-intelligence/components/event-crew-panel/event-crew-panel.component.spec.ts
 src/app/pages/menu-intelligence/menu-intelligence.page.ts
 src/app/pages/menu-intelligence/menu-intelligence.page.html
+src/app/appRoot/app.component.spec.ts
 ```
 
 ## Read Scope

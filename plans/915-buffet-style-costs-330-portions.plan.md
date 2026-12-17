@@ -65,6 +65,9 @@ src/app/core/engine/portions.spec.ts
 src/app/core/services/event-type-snapshot.service.spec.ts
 src/app/pages/menu-intelligence/components/menu-dish-row/menu-dish-row.component.ts
 src/app/pages/menu-intelligence/components/menu-dish-row/menu-dish-row.component.spec.ts
+src/app/core/engine/portions-plan.spec.ts
+src/app/pages/menu-intelligence/services/menu-event-save.service.spec.ts
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope

@@ -1,6 +1,8 @@
 import { signal } from '@angular/core'
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
+import { By } from '@angular/platform-browser'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 import { ListChecks, LucideAngularModule } from 'lucide-angular'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
 import type { Product } from '@models/product.model'
@@ -49,7 +51,10 @@ describe('ParLevelsComponent', () => {
         { provide: PermissionService, useValue: { isOwner_: isOwner } },
         { provide: Router, useValue: { navigate: jasmine.createSpy('navigate').and.resolveTo(true) } },
         { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap(query) } } },
-        { provide: TranslationService, useValue: { translate: (k: string) => k } }
+        {
+          provide: TranslationService,
+          useValue: { translate: (k: string) => (k === 'par_one_day_note' ? 'par_one_day_note {day} par_day_all' : k) }
+        }
       ]
     })
     fixture = TestBed.createComponent(ParLevelsComponent)
@@ -148,6 +153,34 @@ describe('ParLevelsComponent', () => {
     expect(saveProduct.calls.mostRecent().args[0].par).toEqual({ base: 60 })
   })
 
+  it('plan 941 (F-076): no weekday line on «every day»; with a weekday it names the day and «every day»; the chip removes it', async () => {
+    products.set([product('a', 'אורז')])
+    await setup()
+    expect(q('par-one-day-note')).toBeNull()
+    q('par-day-3')!.click()
+    await settle()
+    expect(q('par-one-day-note')?.textContent).toContain('par_one_day_note')
+    expect(q('par-one-day-note')?.textContent).toContain('day_wed')
+    expect(q('par-one-day-note')?.textContent).toContain('par_day_all')
+    q('par-day-all')!.click()
+    await settle()
+    expect(q('par-one-day-note')).toBeNull()
+  })
+
+  it('plan 941: opening with ?day=3 shows the weekday line at once', async () => {
+    products.set([product('a', 'אורז')])
+    query = { day: '3' }
+    await setup()
+    expect(q('par-one-day-note')?.textContent).toContain('day_wed')
+  })
+
+  it('plan 941 (F-037): a tomatoes target of 20 with 8 on hand reads 12 missing', async () => {
+    products.set([product('t', 'עגבניות', { par: { base: 20 } })])
+    await setup({ onHand: [{ productId: 't', baseQuantity: 8, countedAt: Date.now() }] })
+    expect((q('par-target') as HTMLInputElement).value).toBe('20')
+    expect(q('par-missing')?.textContent).toContain('12 kg')
+  })
+
   it('plan 908: a product with no target shows an empty box, not "0", and leaving it empty saves nothing', async () => {
     products.set([product('a', 'אורז')])
     await setup()
@@ -217,6 +250,15 @@ describe('ParLevelsComponent', () => {
     expect(q('par-make')?.textContent).toContain('4 kg')
     expect(q('par-make')?.textContent).toContain('par_batches')
     expect(q('par-use-by')).not.toBeNull()
+  })
+
+  it('plan 935 (F-038): the prep on-hand box says in a tooltip that it is only a calculator', async () => {
+    recipes.set([prep('r', 'חומוס', { par: { base: 5 } })])
+    await setup()
+    q('par-tab-preps')!.click()
+    await settle()
+    const box = fixture.debugElement.query(By.css('[data-testid="par-typed-on-hand"]'))
+    expect(box.injector.get(TooltipDirective).appTooltip()).toBe('par_prep_on_hand_note')
   })
 
   it('plan 908: typing on hand for a prep does not move its row', async () => {

@@ -247,8 +247,9 @@ router.post('/apply', verifyToken, (req, res, next) => {
         nameHebrew: name,
         baseUnit,
         sources: price !== null ? [{ supplierId: sourceKey, price, addedBy: userId, addedAt: now }] : [],
-        purchaseOptions: purchaseUnit && purchaseQty !== null && knownUnits.has(purchaseUnit)
-          ? [{ unitSymbol: purchaseUnit, conversionRate: purchaseQty, uom: baseUnit }]
+        // Plan 930: the pack the row shows is kept, a known unit or not, linked to the import's supplier when there is one.
+        purchaseOptions: purchaseUnit && purchaseQty !== null
+          ? [{ unitSymbol: purchaseUnit, conversionRate: purchaseQty, uom: baseUnit, ...(sourceKey ? { supplierIds: [sourceKey] } : {}) }]
           : [],
         categories: typeof row.category === 'string' && row.category.trim() ? [row.category.trim()] : [],
         yieldFactor: 1,

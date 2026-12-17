@@ -51,6 +51,12 @@ router.get('/', verifyToken, async (req, res) => {
     const business = await getBusiness(req.user.businessId)
     if (!business) return res.status(404).json({ error: 'Business not found' })
     const { platformHistory: _platformHistory, ...visible } = business // the platform admin's own notes stay off the member's copy
+    // Plan 917 (ADR 0038): staff get the default settings (no pay rates, no month targets) and no baseline.
+    if (req.user.businessRole === 'staff') {
+      const { baseline: _baseline, ...rest } = visible
+      const { monthTargets: _targets, ...defaults } = BUSINESS_SETTINGS_DEFAULTS
+      return res.json({ ...rest, settings: { ...defaults } })
+    }
     res.json({ ...visible, settings: { ...BUSINESS_SETTINGS_DEFAULTS, ...(business.settings ?? {}) } })
   } catch (err) {
     req.log.error({ err, event: 'business.get.failed' })

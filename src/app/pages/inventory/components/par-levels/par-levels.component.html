@@ -24,6 +24,10 @@
     }
   </app-scroll-rail>
 
+  @if (oneDayNote_(); as note) {
+    <p data-testid="par-one-day-note">{{ note }}</p>
+  }
+
   <div class="par__bar">
     <div class="par__chips">
       <button
@@ -158,6 +162,7 @@
                   data-testid="par-typed-on-hand"
                   dir="ltr"
                   [attr.aria-label]="'par_col_on_hand' | translatePipe"
+                  [appTooltip]="'par_prep_on_hand_note' | translatePipe"
                   [value]="row.onHand || ''"
                   (input)="typeOnHand(row.id, onHandBox.value)"
                 />

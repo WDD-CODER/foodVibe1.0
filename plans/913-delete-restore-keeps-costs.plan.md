@@ -81,6 +81,45 @@ src/app/pages/suppliers/components/supplier-list/supplier-list.component.ts
 src/app/pages/suppliers/components/supplier-list/supplier-list.component.spec.ts
 docs/brain/inventory.md
 docs/brain/component-families.md
+src/app/core/pipes/activity-value.pipe.spec.ts
+src/app/core/resolvers/product.resolver.spec.ts
+src/app/core/services/add-supplier-flow.service.spec.ts
+src/app/core/services/base-entity-data.service.spec.ts
+src/app/core/services/booking-data.service.spec.ts
+src/app/core/services/client-data.service.spec.ts
+src/app/core/services/daily-prep.service.spec.ts
+src/app/core/services/dish-sales-month-data.service.spec.ts
+src/app/core/services/event-pipeline.service.spec.ts
+src/app/core/services/event-template-data.service.spec.ts
+src/app/core/services/export.service.spec.ts
+src/app/core/services/front-desk-profile-data.service.spec.ts
+src/app/core/services/invoice-data.service.spec.ts
+src/app/core/services/knowledge-item-data.service.spec.ts
+src/app/core/services/live.service.spec.ts
+src/app/core/services/master-push.service.spec.ts
+src/app/core/services/menu-design-data.service.spec.ts
+src/app/core/services/menu-dish-cost.service.spec.ts
+src/app/core/services/menu-dish-data.service.spec.ts
+src/app/core/services/menu-export.service.spec.ts
+src/app/core/services/menu-import-data.service.spec.ts
+src/app/core/services/metadata-registry.service.spec.ts
+src/app/core/services/plan-snapshot.service.spec.ts
+src/app/core/services/preparation-registry.service.spec.ts
+src/app/core/services/product-import.service.spec.ts
+src/app/core/services/product-name-matcher.service.spec.ts
+src/app/core/services/recipe-cost.service.spec.ts
+src/app/core/services/recipe-export.service.spec.ts
+src/app/core/services/request-data.service.spec.ts
+src/app/core/services/scaling.service.spec.ts
+src/app/core/services/station-registry.service.spec.ts
+src/app/core/services/taxonomy-store.service.spec.ts
+src/app/core/services/translation.service.spec.ts
+src/app/core/services/unit-registry.service.spec.ts
+src/app/core/services/unlinked-ingredient-link.service.spec.ts
+src/app/core/services/user-msg.service.spec.ts
+src/app/core/services/waste-export.service.spec.ts
+src/app/pages/dashboard/dashboard.page.spec.ts
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope
@@ -146,15 +185,15 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 ## Functional Requirements
 
 ### Must Have (P0)
-- [ ] `DELETE /api/v1/data/products/:id?removeFromRecipes=true`: in one request the server finds the caller's live recipes and dishes that hold a line with `referenceId` = the product, writes the removed lines (collection, document id, index, whole line) on the product as `removedFromRecipes`, pulls the lines out of those documents (stamping `updatedAt`), then soft-deletes the product. Without the flag the existing 409 stays. More than 2,000 lines, or a recipe the caller may not edit: refused with nothing changed.
-- [ ] `PUT /api/v1/data/products/:id/restore` puts each remembered line back into its recipe or dish when that document is live and holds no line for this product yet (same `_id`, position clamped to the line count), then removes `removedFromRecipes`. The existing name-clash 409 is unchanged.
-- [ ] `DELETE /api/v1/data/suppliers/:id` writes `unlinkedFromProducts` on the supplier (product id + the whole source object, price included) before pulling the supplier from the caller's products; `PUT /api/v1/data/suppliers/:id/restore` pushes each source back into its product when that product is live and has no source for this supplier, then removes the field.
-- [ ] `DELETE /api/v1/data/clients/:id` (soft and `?permanent=true`) answers 409 `{ error: 'CLIENT_IN_USE', messageKey: 'client_in_use', eventCount }` while live `menuEvents` of the business point at the client; a merged client (events already moved) deletes as before.
-- [ ] The product list's single and bulk delete send the flag, then reload recipes and dishes; the loop in `cascadeRemoveIngredientForAll` is removed.
-- [ ] After a restore the trash reloads what changed (a product restore reloads recipes and dishes, a supplier restore reloads products); the restore dialog says how many lines come back when the item has any.
+- [x] `DELETE /api/v1/data/products/:id?removeFromRecipes=true`: in one request the server finds the caller's live recipes and dishes that hold a line with `referenceId` = the product, writes the removed lines (collection, document id, index, whole line) on the product as `removedFromRecipes`, pulls the lines out of those documents (stamping `updatedAt`), then soft-deletes the product. Without the flag the existing 409 stays. More than 2,000 lines, or a recipe the caller may not edit: refused with nothing changed.
+- [x] `PUT /api/v1/data/products/:id/restore` puts each remembered line back into its recipe or dish when that document is live and holds no line for this product yet (same `_id`, position clamped to the line count), then removes `removedFromRecipes`. The existing name-clash 409 is unchanged.
+- [x] `DELETE /api/v1/data/suppliers/:id` writes `unlinkedFromProducts` on the supplier (product id + the whole source object, price included) before pulling the supplier from the caller's products; `PUT /api/v1/data/suppliers/:id/restore` pushes each source back into its product when that product is live and has no source for this supplier, then removes the field.
+- [x] `DELETE /api/v1/data/clients/:id` (soft and `?permanent=true`) answers 409 `{ error: 'CLIENT_IN_USE', messageKey: 'client_in_use', eventCount }` while live `menuEvents` of the business point at the client; a merged client (events already moved) deletes as before.
+- [x] The product list's single and bulk delete send the flag, then reload recipes and dishes; the loop in `cascadeRemoveIngredientForAll` is removed.
+- [x] After a restore the trash reloads what changed (a product restore reloads recipes and dishes, a supplier restore reloads products); the restore dialog says how many lines come back when the item has any.
 
 ### Should Have (P1)
-- [ ] The delete dialogs say what the delete does and that restore undoes it; the red confirm button of the product and supplier delete reads "מחיקה" instead of "שמור".
+- [x] The delete dialogs say what the delete does and that restore undoes it; the red confirm button of the product and supplier delete reads "מחיקה" instead of "שמור".
 
 ### Nice to Have (P2)
 - none
@@ -174,18 +213,18 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Add the two optional "remembered links" fields to the product and supplier shapes — `removedFromRecipes` (max 2,000 entries: collection `recipes`|`dishes`, docId, index, the whole ingredient line via `ingredientSchema`) on the product, `unlinkedFromProducts` (max 500 entries: productId and the whole source object) on the supplier; export the source shape from the product file and reuse it — `shared/schemas/entities/product.schema.ts`, `shared/schemas/entities/supplier.schema.ts`
-- [ ] A2: Write the server helper that strips a product's lines out of recipes and dishes and remembers them — `stripProductFromRecipes(db, scope, productId, canEdit)` returns the entries or throws a refusal when over 2,000 or when `canEdit` says no; `restoreProductLines(db, scope, product)` puts them back (skip a trashed or missing document, skip a document that already has a line for the product, keep the line's `_id`, clamp the index) and returns `{ restored, skipped }` — `server/utils/delete-links.js`
-- [ ] A3: Write the server helper that remembers and returns a supplier's prices on its products — `unlinkSupplierRemembering(db, businessId, supplierId)` returns the entries it pulled; `relinkSupplier(db, businessId, supplier)` pushes each source back into a live product that has no source for the supplier — `server/utils/delete-links.js`
-- [ ] A4: Make the product delete strip and remember in one request when asked — in `DELETE /:type/:id` for `products` with `?removeFromRecipes=true` call `stripProductFromRecipes` (permission per document through `assertCan(req, res, 'edit', { type, doc })`), store `removedFromRecipes` in the same `$set` as the delete stamp; without the flag keep today's 409; `?permanent=true` drops the field with the document — `server/routes/generic.js`
-- [ ] A5: Make the supplier delete and the two restores remember and return links — in `DELETE /:type/:id` for `suppliers` store `unlinkedFromProducts` before unlinking; in `PUT /:type/:id/restore` for `products` call `restoreProductLines` and for `suppliers` call `relinkSupplier`, then `$unset` the field; the restore answer stays the restored document — `server/routes/generic.js`
-- [ ] A6: Refuse to delete a client that live events use — in `DELETE /:type/:id` for `clients`, count `menuEvents` of the business with that `clientId` and no `deletedAt`; more than 0 answers 409 `CLIENT_IN_USE` with `eventCount` and `messageKey: 'client_in_use'`; the merge route is untouched — `server/routes/generic.js`
-- [ ] A7: Cover the server work with a test file that uses the findings' numbers — lemon in 19 recipes + 38 dishes (57 lines), delete with the flag, restore, positions; supplier at ₪10.00 on one product, delete, restore; client with 3 events, 409 for soft and permanent delete; staff without edit right on one recipe is refused and nothing changes; the in-memory test database only — `server/test/delete-restore-links.test.js` (and one added case in `server/test/generic.test.js` for "no flag, still 409")
-- [ ] A8: Let the storage layer send the delete flag — `remove(entityType, id, opts?: { removeFromRecipes?: boolean })` appends `?removeFromRecipes=true`; `ProductDataService.deleteProduct(id, opts)` passes it — `src/app/core/services/http-storage.adapter.ts`, `src/app/core/services/async-storage.service.ts`, `src/app/core/services/product-data.service.ts`, spec `src/app/core/services/http-storage.adapter.spec.ts`
-- [ ] A9: Use the server cascade in the product list instead of looping writes — `KitchenStateService.deleteProduct(id, { removeFromRecipes })`; remove `cascadeRemoveIngredientForAll`; `onDeleteProduct` and `onBulkDeleteSelected` pass the flag when the product is used, show the new texts with `saveLabel: 'delete'`, and reload recipes and dishes (`reloadFromStorage` of `RecipeDataService` and `DishDataService`) once after the delete(s) — `src/app/core/services/kitchen-state.service.ts` (+ spec), `src/app/pages/inventory/components/inventory-product-list/inventory-product-list.component.ts` (+ spec)
-- [ ] A10: Say in the supplier delete dialog what follows and what restore does — switch `confirmDelete_` to `supplier_delete_in_use_restorable` with `saveLabel: 'delete'` — `src/app/pages/suppliers/components/supplier-list/supplier-list.component.ts` (+ spec)
-- [ ] A11: Make the bin reload what a restore changed and say what comes back — `TrashItem.linkCount` from `removedFromRecipes` / `unlinkedFromProducts`; after a product restore reload recipes and dishes, after a supplier restore reload products (only lists that already loaded); `dispose` shows the 409 `client_in_use` message with `{n}` = `eventCount` the way `restore` already shows its refusal; the page picks `trash_confirm_restore_product_links` / `trash_confirm_restore_supplier_links` when `linkCount` > 0 — `src/app/core/services/trash.service.ts`, `src/app/pages/trash/trash.page.ts` (+ specs)
-- [ ] A12: Add the six dictionary keys and the folder records — keys named under UI/UX Notes; one line each in `server/breadcrumbs.md` (`utils/delete-links.js`), `docs/brain/inventory.md`, and the `helpers` family of `docs/brain/component-families.md` — `public/assets/data/dictionary.json`, docs files above
+- [x] A1: Add the two optional "remembered links" fields to the product and supplier shapes — `removedFromRecipes` (max 2,000 entries: collection `recipes`|`dishes`, docId, index, the whole ingredient line via `ingredientSchema`) on the product, `unlinkedFromProducts` (max 500 entries: productId and the whole source object) on the supplier; export the source shape from the product file and reuse it — `shared/schemas/entities/product.schema.ts`, `shared/schemas/entities/supplier.schema.ts`
+- [x] A2: Write the server helper that strips a product's lines out of recipes and dishes and remembers them — `stripProductFromRecipes(db, scope, productId, canEdit)` returns the entries or throws a refusal when over 2,000 or when `canEdit` says no; `restoreProductLines(db, scope, product)` puts them back (skip a trashed or missing document, skip a document that already has a line for the product, keep the line's `_id`, clamp the index) and returns `{ restored, skipped }` — `server/utils/delete-links.js`
+- [x] A3: Write the server helper that remembers and returns a supplier's prices on its products — `unlinkSupplierRemembering(db, businessId, supplierId)` returns the entries it pulled; `relinkSupplier(db, businessId, supplier)` pushes each source back into a live product that has no source for the supplier — `server/utils/delete-links.js`
+- [x] A4: Make the product delete strip and remember in one request when asked — in `DELETE /:type/:id` for `products` with `?removeFromRecipes=true` call `stripProductFromRecipes` (permission per document through `assertCan(req, res, 'edit', { type, doc })`), store `removedFromRecipes` in the same `$set` as the delete stamp; without the flag keep today's 409; `?permanent=true` drops the field with the document — `server/routes/generic.js`
+- [x] A5: Make the supplier delete and the two restores remember and return links — in `DELETE /:type/:id` for `suppliers` store `unlinkedFromProducts` before unlinking; in `PUT /:type/:id/restore` for `products` call `restoreProductLines` and for `suppliers` call `relinkSupplier`, then `$unset` the field; the restore answer stays the restored document — `server/routes/generic.js`
+- [x] A6: Refuse to delete a client that live events use — in `DELETE /:type/:id` for `clients`, count `menuEvents` of the business with that `clientId` and no `deletedAt`; more than 0 answers 409 `CLIENT_IN_USE` with `eventCount` and `messageKey: 'client_in_use'`; the merge route is untouched — `server/routes/generic.js`
+- [x] A7: Cover the server work with a test file that uses the findings' numbers — lemon in 19 recipes + 38 dishes (57 lines), delete with the flag, restore, positions; supplier at ₪10.00 on one product, delete, restore; client with 3 events, 409 for soft and permanent delete; staff without edit right on one recipe is refused and nothing changes; the in-memory test database only — `server/test/delete-restore-links.test.js` (and one added case in `server/test/generic.test.js` for "no flag, still 409")
+- [x] A8: Let the storage layer send the delete flag — `remove(entityType, id, opts?: { removeFromRecipes?: boolean })` appends `?removeFromRecipes=true`; `ProductDataService.deleteProduct(id, opts)` passes it — `src/app/core/services/http-storage.adapter.ts`, `src/app/core/services/async-storage.service.ts`, `src/app/core/services/product-data.service.ts`, spec `src/app/core/services/http-storage.adapter.spec.ts`
+- [x] A9: Use the server cascade in the product list instead of looping writes — `KitchenStateService.deleteProduct(id, { removeFromRecipes })`; remove `cascadeRemoveIngredientForAll`; `onDeleteProduct` and `onBulkDeleteSelected` pass the flag when the product is used, show the new texts with `saveLabel: 'delete'`, and reload recipes and dishes (`reloadFromStorage` of `RecipeDataService` and `DishDataService`) once after the delete(s) — `src/app/core/services/kitchen-state.service.ts` (+ spec), `src/app/pages/inventory/components/inventory-product-list/inventory-product-list.component.ts` (+ spec)
+- [x] A10: Say in the supplier delete dialog what follows and what restore does — switch `confirmDelete_` to `supplier_delete_in_use_restorable` with `saveLabel: 'delete'` — `src/app/pages/suppliers/components/supplier-list/supplier-list.component.ts` (+ spec)
+- [x] A11: Make the bin reload what a restore changed and say what comes back — `TrashItem.linkCount` from `removedFromRecipes` / `unlinkedFromProducts`; after a product restore reload recipes and dishes, after a supplier restore reload products (only lists that already loaded); `dispose` shows the 409 `client_in_use` message with `{n}` = `eventCount` the way `restore` already shows its refusal; the page picks `trash_confirm_restore_product_links` / `trash_confirm_restore_supplier_links` when `linkCount` > 0 — `src/app/core/services/trash.service.ts`, `src/app/pages/trash/trash.page.ts` (+ specs)
+- [x] A12: Add the six dictionary keys and the folder records — keys named under UI/UX Notes; one line each in `server/breadcrumbs.md` (`utils/delete-links.js`), `docs/brain/inventory.md`, and the `helpers` family of `docs/brain/component-families.md` — `public/assets/data/dictionary.json`, docs files above
 
 ## Technical Considerations
 - Dependencies: `generic.js` delete/restore routes, `unlinkSuppliersFromProducts` (kept for the bulk and master paths), `TrashService`, `KitchenStateService`.
@@ -219,3 +258,15 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - behaviour: the client delete refusal counts live events only; quotes are not counted (they hang on events).
 - behaviour: the "Proved later" row for F-142 is a server call plus the trash screen, because no screen deletes a client with events.
 - seen, not fixed here: the card of an order already received is recomputed against live stock (PC-D13; not in this cause, see plan 925's notes) and the English key asked when adding a unit (F-058, plan 927).
+- evidence: `pnpm run build:schemas` → 0; server vitest on delete-restore-links, generic, supplier-delete, soft-delete → 4 files, 69 passed; `pnpm exec ng test` on the five named specs → 65 of 65 SUCCESS; `pnpm run build` → 0; `pnpm run lint` → 0 errors; override, icons, native-select, plan-ledger, breadcrumbs, kit-manifest, kit-checks → ok; log-query → SKIP: no database configured.
+- seen: server/routes/generic.js `PUT /:type/trash/restore-all` (products, suppliers) only unsets `deletedAt`: "restore all" does not put remembered recipe lines or supplier prices back (single restore does). Out of this plan's list.
+- behaviour: the plain (not-in-use) supplier and product delete dialogs also use the "מחיקה" button label; reverse: drop `saveLabel` in those calls.
+- not run here: the Done-when [human] items (UI) need a running app.
+- round 2 (fresh builder, from base f3c8748e): re-applied the round-1 change, then reran every check after the last commit:
+  - `pnpm run build:schemas` → 0; `pnpm run test:server` → 0, focused 42 files, 845 passed (includes delete-restore-links, generic); `npx vitest run` on delete-restore-links, generic, supplier-delete, soft-delete → 4 files, 69 passed.
+  - `pnpm exec ng test` with the five named specs → 0, TOTAL: 65 SUCCESS.
+  - `pnpm run build` → 0; `pnpm run lint` → 0 (0 errors, 76 warnings).
+  - `node scripts/log-query.mjs --since=plan-start --level=error` → 0, "SKIP: no database configured".
+  - FOCUSED_TESTS: 119 Karma spec files run one at a time → all exit 0 (menu-portions.service.spec failed once because the disk was full and the cache was cleared mid-run (ENOENT in .angular/cache); reran → 9 SUCCESS); the 10 extra server files → 317 passed; the 4 scripts/test files → 0. The 5 Playwright files in the list (`e2e/**`) are not Karma specs.
+  - kit-manifest, scope-check (worktree copy: SCOPE ok), kit-checks, override, icons, native-select, plan-ledger, breadcrumbs, ci-scope-check → 0.
+- A12: `docs/brain/inventory.md` is generated by `node scripts/inventory.mjs` ("do not edit"); the `helpers` line in `docs/brain/component-families.md` is the source, so it was not edited by hand.

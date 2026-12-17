@@ -115,7 +115,7 @@ export class InventoryProductListComponent implements OnInit, OnDestroy {
    * column in `fall` order — unit → supplier → allergens → category, then the price (plan 747). Only the name and
    * the actions always stay. A one-line column's `min` is its content plus the cell padding.
    */
-  protected readonly columns: readonly ListColumn[] = [
+  private readonly allColumns_: readonly ListColumn[] = [
     { id: 'name', track: '2fr', min: '12rem', phoneMin: '8rem', stay: true },
     { id: 'category', track: '1fr', min: '7rem', fall: 4 },
     { id: 'allergens', track: '1fr', min: '7rem', fall: 3 },
@@ -138,6 +138,11 @@ export class InventoryProductListComponent implements OnInit, OnDestroy {
   protected readonly unitRegistry = inject(UnitRegistryService)
   protected readonly isLoggedIn = inject(UserService).isLoggedIn
   private readonly permission = inject(PermissionService)
+  /** Plan 917 (ADR 0038): a staff user is never sent prices, so he gets no price column and no "unpriced" flags. */
+  protected readonly hidePrices_ = computed(() => this.permission.isStaff_())
+  protected readonly columns_ = computed<readonly ListColumn[]>(() =>
+    this.hidePrices_() ? this.allColumns_.filter((c) => c.id !== 'price') : this.allColumns_
+  )
   /** Staff may delete only the products they created (plan 428). */
   protected readonly canDelete_ = (product: Product): boolean =>
     this.permission.can('delete', { type: 'products', doc: product })
@@ -453,7 +458,7 @@ export class InventoryProductListComponent implements OnInit, OnDestroy {
   protected readonly displayRows_ = computed(() =>
     this.filteredProducts_().map((product) => {
       const validationStatus = this.getValidationStatus(product)
-      const unpriced = isProductUnpriced(product)
+      const unpriced = !this.hidePrices_() && isProductUnpriced(product)
       return {
         product,
         validationStatus,
@@ -708,19 +713,21 @@ export class InventoryProductListComponent implements OnInit, OnDestroy {
 
     const confirmMessage =
       affected.length > 0
-        ? this.translationService.translate('confirm_delete_product_in_use').replace('{n}', String(affected.length))
+        ? this.translationService
+            .translate('confirm_delete_product_in_use_restorable')
+            .replace('{n}', String(affected.length))
         : 'confirm_delete_product'
-    if (!(await this.confirmModal.open(confirmMessage, { variant: 'danger' }))) return
+    if (!(await this.confirmModal.open(confirmMessage, { variant: 'danger', saveLabel: 'delete' }))) return
 
     const scope = await this.masterPush_.askDeleteScope(product ?? null, { entity: 'product' })
     if (scope === 'cancel') return
 
     this.deletingId_.set(_id)
     try {
-      if (affected.length > 0) {
-        await this.kitchenStateService.cascadeRemoveIngredientForAll(_id)
-      }
-      await this.kitchenStateService.deleteProduct(_id)
+      // Plan 913: the server takes the lines out of recipes and dishes in this one request and remembers them.
+      await (affected.length > 0
+        ? this.kitchenStateService.deleteProduct(_id, { removeFromRecipes: true })
+        : this.kitchenStateService.deleteProduct(_id))
       if (scope === 'everyone' && product?._masterId) {
         this.masterPush_.deleteProductFromMaster(product)
         this.masterPush_.purgeProductIngredientEverywhere(product)
@@ -752,12 +759,12 @@ export class InventoryProductListComponent implements OnInit, OnDestroy {
     const confirmMessage =
       inUseCount > 0
         ? this.translationService
-            .translate('confirm_bulk_delete_products_in_use')
+            .translate('confirm_bulk_delete_products_in_use_restorable')
             .replace('{inUse}', String(inUseCount))
             .replace('{total}', String(ids.length))
             .replace('{affected}', String(totalAffected))
         : this.translationService.translate('confirm_bulk_delete_products').replace('{n}', String(ids.length))
-    if (!(await this.confirmModal.open(confirmMessage, { variant: 'danger' }))) return
+    if (!(await this.confirmModal.open(confirmMessage, { variant: 'danger', saveLabel: 'delete' }))) return
 
     const masterLinkedProduct = ids.map((id) => productsById.get(id)).find((p) => p?._masterId)
     const scope = await this.masterPush_.askDeleteScope(masterLinkedProduct ?? null, {
@@ -769,10 +776,9 @@ export class InventoryProductListComponent implements OnInit, OnDestroy {
     for (const id of ids) {
       const product = productsById.get(id)
       try {
-        if (affectedByProduct.has(id)) {
-          await this.kitchenStateService.cascadeRemoveIngredientForAll(id)
-        }
-        await this.kitchenStateService.deleteProduct(id)
+        await (affectedByProduct.has(id)
+          ? this.kitchenStateService.deleteProduct(id, { removeFromRecipes: true })
+          : this.kitchenStateService.deleteProduct(id))
         if (scope === 'everyone' && product?._masterId) {
           this.masterPush_.deleteProductFromMaster(product)
           this.masterPush_.purgeProductIngredientEverywhere(product)

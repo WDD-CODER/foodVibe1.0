@@ -48,15 +48,15 @@
         </div>
         <p class="rc-qty">
           <span>{{ 'receiving_ordered' | translatePipe }}:</span>
-          <span dir="ltr">{{ row.ordered }} {{ row.unit }}</span>
+          <span>{{ row.ordered }} {{ unitText(row.unit) }}</span>
           <span>·</span>
           <span>{{ 'receiving_remaining' | translatePipe }}:</span>
-          <span dir="ltr">{{ row.remaining }} {{ row.unit }}</span>
+          <span>{{ row.remaining }} {{ unitText(row.unit) }}</span>
         </p>
         @if (row.done) {
-        <p class="rc-done">
+        <p class="rc-done" data-testid="rc-done">
           <lucide-icon name="check" [size]="16"></lucide-icon>
-          {{ 'receiving_received_full' | translatePipe }}
+          {{ (row.hadRejects ? 'receiving_received_with_rejects' : 'receiving_received_full') | translatePipe }}
         </p>
         } @else if (!readOnly_() && !notReceivable_()) {
         <div class="rc-fields">
@@ -139,7 +139,11 @@
               (input)="setPaid(row.lineIndex, $any($event.target).value)"
             />
           </label>
-          @if (row.variance !== null && row.variance !== 0) {
+          @if (row.credit > 0) {
+          <span class="rc-label" [attr.data-testid]="'rc-line-credit-' + row.lineIndex"
+            >{{ 'receiving_line_credit' | translatePipe }}: <span dir="ltr">{{ money(row.credit) }}</span></span
+          >
+          } @if (row.variance !== null && row.variance !== 0) {
           <span
             class="c-chip c-chip--sm"
             [class.c-chip--red]="row.variance > 0"
@@ -223,7 +227,12 @@
         >
           {{ 'receiving_credit_mark' | translatePipe }}
         </button>
-        } } @if (creditLines(receipt); as creditList) { @if (creditList.length > 0) {
+        } } @for (credited of creditedLines(receipt); track $index) {
+        <span class="rc-note" data-testid="rc-receipt-line-credit"
+          >{{ credited.name }} · {{ 'receiving_line_credit' | translatePipe }}:
+          <span dir="ltr">{{ money(credited.credit) }}</span></span
+        >
+        } @if (creditLines(receipt); as creditList) { @if (creditList.length > 0) {
         <button
           type="button"
           class="c-btn-ghost c-btn-ghost--sm"

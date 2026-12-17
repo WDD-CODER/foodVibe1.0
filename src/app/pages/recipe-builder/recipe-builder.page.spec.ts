@@ -125,6 +125,34 @@ describe('RecipeBuilderComponent', () => {
     })
   })
 
+  describe('plan 914: cooking steps stay steps when a preparation becomes a dish (F-016)', () => {
+    const STEPS = ['מחממים את השמנת עם הסוכר', 'מוסיפים שוקולד', 'מערבבים ביצים', 'מצננים במקרר 4 שעות']
+    type Page = {
+      recipeForm_: FormGroup
+      workflowArray: FormArray
+      buildRecipeFromForm(): { steps: { instruction: string }[] }
+    }
+
+    it('leaves one empty prep row, keeps the steps on the saved dish and restores them on the way back', async () => {
+      await createPage()
+      const page = component as unknown as Page
+      const type = page.recipeForm_.get('recipe_type')!
+      page.workflowArray.clear()
+      STEPS.forEach((text, i) => {
+        page.workflowArray.push(
+          new FormBuilder().group({ order: [i + 1], instruction: [text], labor_time: [0], cooking_time: [0] })
+        )
+      })
+
+      type.setValue('dish')
+      expect(page.workflowArray.controls.map((c) => c.getRawValue().preparationName ?? '')).toEqual([''])
+      expect(page.buildRecipeFromForm().steps.map((s) => s.instruction)).toEqual(STEPS)
+
+      type.setValue('preparation')
+      expect(page.workflowArray.controls.map((c) => c.getRawValue().instruction)).toEqual(STEPS)
+    })
+  })
+
   describe('plan 890: a failed save names the field', () => {
     type Validating = {
       recipeForm_: FormGroup

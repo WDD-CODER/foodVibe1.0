@@ -112,6 +112,10 @@
                     @if (item.pack) {
                       <span class="c-note" data-testid="reorder-pack">{{ packText(item) }}</span>
                     }
+                    <!-- Plan 935 (F-039): each line's own price, to a money role only. -->
+                    @if (canMoney_() && item.cost !== null && item.qty > 0) {
+                      <span class="c-note" dir="ltr" data-testid="reorder-line-price">{{ money(item.cost) }}</span>
+                    }
                     <!-- The picker lists each supplier's price, so only a money role gets it. -->
                     @if (canMoney_() && item.line.sources.length > 1) {
                       @if (productOf(item.line); as product) {

@@ -44,7 +44,31 @@ describe('applyStockOffset (plan 854)', () => {
     const out = applyStockOffset([card([line()])], [row('p1', 25)], new Set(), NOW)
     expect(out.cards[0].lines[0].buyQty).toBe(0)
     expect(out.lines[0][0]?.covered).toBeTrue()
-    expect(out.lines[0][0]?.inStock).toBe(10)
+    expect(out.lines[0][0]?.inStock).toBe(25)
+  })
+
+  it('shows the real stock on a covered line, not the need (plan 940)', () => {
+    const rice = line({ productId: 'rice', name: 'אורז', netQty: 3.2, buyQty: 3.2 })
+    const oil = line({ productId: 'oil', name: 'שמן', unit: 'l', netQty: 1.44, buyQty: 1.44 })
+    const onion = line({ productId: 'onion', name: 'בצל', netQty: 2.8, buyQty: 2.8 })
+    const potato = line({ productId: 'potato', name: 'תפוא', netQty: 10, buyQty: 10 })
+    const out = applyStockOffset(
+      [card([rice, oil, onion, potato])],
+      [row('rice', 5), row('oil', 2), row('onion', 0.5), row('potato', 4)],
+      new Set(),
+      NOW
+    )
+    const r = out.lines[0]
+    expect(r[0]).toEqual(jasmine.objectContaining({ inStock: 5, toOrder: 0, covered: true }))
+    expect(r[1]).toEqual(jasmine.objectContaining({ inStock: 2, toOrder: 0, covered: true }))
+    expect(r[2]).toEqual(jasmine.objectContaining({ inStock: 0.5, toOrder: 2.3, covered: false }))
+    expect(r[3]).toEqual(jasmine.objectContaining({ inStock: 4, toOrder: 6, covered: false }))
+  })
+
+  it('gives a second line of the same product what was left (plan 940)', () => {
+    const out = applyStockOffset([card([line({ buyQty: 6 }), line({ buyQty: 6 })])], [row('p1', 8)], new Set(), NOW)
+    expect(out.lines[0][0]).toEqual(jasmine.objectContaining({ inStock: 8, toOrder: 0 }))
+    expect(out.lines[0][1]).toEqual(jasmine.objectContaining({ inStock: 2, toOrder: 4 }))
   })
 
   it('leaves a line with no count row untouched', () => {

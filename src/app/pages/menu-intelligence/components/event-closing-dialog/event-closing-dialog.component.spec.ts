@@ -12,7 +12,7 @@ import { KitchenStateService } from '@services/kitchen-state.service'
 import { LoggingService } from '@services/logging.service'
 import { MenuEventDataService } from '@services/menu-event-data.service'
 import { PermissionService } from '@services/permission.service'
-import { PlanSnapshotService } from '@services/plan-snapshot.service'
+import { EventSnapshotService } from '../../services/event-snapshot.service'
 import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
 import type { EventClosing, MenuEvent, PlanSnapshot } from '@models/menu-event.model'
@@ -29,6 +29,8 @@ class SelectStub {
 
 const TEXTS: Record<string, string> = {
   closing_overrun: 'חריגה של {{pct}}% ({{amount}})',
+  closing_within: 'בטווח',
+  closing_actual_costs: 'עלות בפועל',
   closing_missing_amounts: 'חסרים סכומים ל-{{count}} ספקים',
   no_supplier: 'ללא ספק'
 }
@@ -109,7 +111,7 @@ describe('EventClosingDialogComponent', () => {
         { provide: PermissionService, useValue: { can: (action: string) => allowed[action] } },
         { provide: BusinessService, useValue: { business_: () => ({ settings: { overrunThresholdPct: 10 } }) } },
         { provide: KitchenStateService, useValue: { suppliersById_: () => new Map() } },
-        { provide: PlanSnapshotService, useValue: { buildFor: () => snapshot } },
+        { provide: EventSnapshotService, useValue: { build: () => Promise.resolve(snapshot) } },
         { provide: CloudinaryService, useValue: { upload } },
         { provide: ConfirmModalService, useValue: { open: confirmOpen } },
         {
@@ -151,6 +153,17 @@ describe('EventClosingDialogComponent', () => {
     fixture.detectChanges()
     expect(rows()[1].classList).not.toContain('is-over')
     expect(rows()[1].querySelector('.remark--under')?.textContent).toContain('-2.5%')
+  })
+
+  it('a payment inside the threshold reads its difference and בטווח; the footer shows the real cost (plan 925)', async () => {
+    await setup()
+    type(paid(0), '1050')
+    fixture.detectChanges()
+    expect(rows()[0].classList).not.toContain('is-over')
+    expect(rows()[0].textContent).toContain('+₪50.00 (5.0%) בטווח')
+    expect(text()).toContain('עלות בפועל')
+    // 1,050 paid + 2,000 planned (not typed) + 1,000 extra costs
+    expect(text()).toContain('₪4,050.00')
   })
 
   it('the footer compares planned and actual profit', async () => {

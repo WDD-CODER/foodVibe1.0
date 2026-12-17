@@ -1,24 +1,34 @@
 import { z } from 'zod'
 import { baseDocShape, nameField } from '../base.schema'
-import { parLevelSchema } from './common.schema'
+import { ingredientSchema, parLevelSchema } from './common.schema'
+
+/** One supplier price on a product (plan 913 reuses it to remember a deleted supplier's price). */
+export const productSourceSchema = z.strictObject({
+  supplierId: z.string(),
+  price: z.number(),
+  addedBy: z.string().optional(),
+  addedAt: z.number().optional(),
+  /** @deprecated plan 881: a pack is a purchase unit now; pack* are read only until migration 0013 has run. */
+  packSize: z.number().positive().optional(),
+  packUnit: z.string().max(40).optional(),
+  packPrice: z.number().positive().optional(),
+  sku: z.string().max(40).optional(),
+  supplierProductName: z.string().max(80).optional()
+})
 
 export const productSchema = z.strictObject({
   ...baseDocShape,
   nameHebrew: nameField,
   nameEnglish: nameField.optional(),
   baseUnit: z.string(),
-  sources: z.array(z.strictObject({
-    supplierId: z.string(),
-    price: z.number(),
-    addedBy: z.string().optional(),
-    addedAt: z.number().optional(),
-    /** @deprecated plan 881: a pack is a purchase unit now; pack* are read only until migration 0013 has run. */
-    packSize: z.number().positive().optional(),
-    packUnit: z.string().max(40).optional(),
-    packPrice: z.number().positive().optional(),
-    sku: z.string().max(40).optional(),
-    supplierProductName: z.string().max(80).optional()
-  })),
+  sources: z.array(productSourceSchema),
+  /** Plan 913: the recipe and dish lines taken out when this product was deleted; a restore puts them back. Server-written. */
+  removedFromRecipes: z.array(z.strictObject({
+    collection: z.enum(['recipes', 'dishes']),
+    docId: z.string(),
+    index: z.number().int().min(0),
+    line: ingredientSchema
+  })).max(2000).optional(),
   purchaseOptions: z.array(z.strictObject({
     unitSymbol: z.string(),
     conversionRate: z.number(),

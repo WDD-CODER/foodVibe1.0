@@ -91,6 +91,17 @@ src/app/pages/venues/components/venue-list/venue-list.component.html
 src/app/pages/venues/components/venue-list/venue-list.component.spec.ts
 src/app/pages/venues/components/venue-form/venue-form.component.ts
 src/app/pages/venues/components/venue-form/venue-form.component.html
+server/test/event-payments.test.js
+server/test/restaurant-registry.test.js
+src/app/core/services/event-type-snapshot.service.spec.ts
+src/app/core/services/logistics-item-registry.service.spec.ts
+src/app/core/services/logistics-visible-items.parity.spec.ts
+src/app/core/services/open-balance-badge.service.spec.ts
+src/app/core/services/unlinked-ingredient-link.service.spec.ts
+src/app/core/services/waste-export.service.spec.ts
+src/app/pages/dashboard/dashboard.page.spec.ts
+src/app/pages/metadata-manager/components/station-manager/station-manager.component.spec.ts
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope

@@ -22,9 +22,10 @@ import { QuickEditProductModalService } from '@services/quick-edit-product-modal
 
 // Dictionary text for the in-use confirms (plan 458 moved them to dictionary keys).
 const IN_USE_TEXT: Record<string, string> = {
-  confirm_delete_product_in_use: 'חומר הגלם הזה בשימוש ב-{n} מתכונים/מנות. מחיקה תסיר אותו מכולם. להמשיך?',
-  confirm_bulk_delete_products_in_use:
-    '{inUse} מתוך {total} המוצרים שנבחרו בשימוש ב-{affected} מתכונים/מנות בסך הכל. מחיקה תסיר אותם מכולם. להמשיך?'
+  confirm_delete_product_in_use_restorable:
+    'חומר הגלם הזה בשימוש ב-{n} מתכונים/מנות. המחיקה תוציא אותו מכולם ועלות המתכונים תרד. בשחזור מהאשפה הוא יחזור לכולם. להמשיך?',
+  confirm_bulk_delete_products_in_use_restorable:
+    '{inUse} מתוך {total} המוצרים שנבחרו בשימוש ב-{affected} מתכונים/מנות בסך הכל. המחיקה תוציא אותם מכולם ועלות המתכונים תרד. בשחזור מהאשפה הם יחזרו. להמשיך?'
 }
 
 describe('InventoryProductListComponent', () => {
@@ -222,6 +223,16 @@ describe('InventoryProductListComponent', () => {
       expect(recipeData.ensureLoaded).toHaveBeenCalledTimes(1)
       expect(dishData.ensureLoaded).toHaveBeenCalledTimes(1)
       expect(confirmOpen.calls.mostRecent().args[0]).toContain('ב-1 מתכונים/מנות')
+      expect(confirmOpen.calls.mostRecent().args[0]).toContain('בשחזור מהאשפה')
+      expect(confirmOpen.calls.mostRecent().args[1]).toEqual({ variant: 'danger', saveLabel: 'delete' })
+    })
+
+    it('plan 913: a confirmed delete of a used product sends removeFromRecipes and no client loop runs', async () => {
+      confirmOpen.and.returnValue(Promise.resolve(true))
+      ;(state.deleteProduct as jasmine.Spy).and.returnValue(Promise.resolve())
+      await (component as any).onDeleteProduct('1')
+      expect(state.deleteProduct).toHaveBeenCalledWith('1', { removeFromRecipes: true })
+      expect(state.cascadeRemoveIngredientForAll).toBeUndefined()
     })
 
     it('onBulkDeleteSelected awaits ensureLoaded on recipes and dishes and the confirm text carries the count', async () => {
@@ -453,6 +464,22 @@ describe('InventoryProductListComponent', () => {
       expect(fixture.nativeElement.querySelectorAll('[data-testid="product-row-delete"]').length).toBe(rows.length)
       expect(edit().getAttribute('aria-disabled')).toBeNull()
       expect(trash().getAttribute('aria-disabled')).toBeNull()
+    })
+
+    it('plan 917: a staff user has no "מחיר" column and no ₪ amount; the owner keeps them', () => {
+      const headerTexts = (): string[] =>
+        Array.from(fixture.nativeElement.querySelectorAll('.c-grid-header-cell') as NodeListOf<HTMLElement>).map((el) =>
+          (el.textContent ?? '').trim()
+        )
+      signIn('staff')
+      expect(headerTexts()).not.toContain('price')
+      expect(fixture.nativeElement.querySelector('.col-price')).toBeNull()
+      expect(firstRow().textContent).not.toContain('₪')
+      expect((component as any).columns_().map((c: { id: string }) => c.id)).not.toContain('price')
+      expect((component as any).displayRows_().every((r: { unpriced: boolean }) => !r.unpriced)).toBeTrue()
+      signIn('owner')
+      expect((component as any).columns_().map((c: { id: string }) => c.id)).toContain('price')
+      expect(fixture.nativeElement.querySelector('.col-price')).not.toBeNull()
     })
 
     it('a staff member sees both on a product someone else made, disabled, so the menu is never empty', () => {

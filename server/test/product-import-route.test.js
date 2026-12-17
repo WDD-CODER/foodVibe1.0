@@ -145,7 +145,20 @@ describe('POST /api/v1/product-import/apply', () => {
     const [lemon] = await productsOf('b1', 'לימון')
     expect(lemon.purchaseOptions).toEqual([{ unitSymbol: 'ארגז', conversionRate: 10, uom: 'kg' }])
     expect(lemon.categories).toEqual(['פירות'])
-    expect((await productsOf('b1', 'תפוז'))[0].purchaseOptions).toEqual([])
+    // Plan 930: a pack name the registry does not know is kept on the product too.
+    expect((await productsOf('b1', 'תפוז'))[0].purchaseOptions).toEqual([{ unitSymbol: 'שק', conversionRate: 5, uom: 'kg' }])
+  })
+
+  it('plan 930: keeps the pack of a new product, linked to the import supplier', async () => {
+    await apply({ supplierId: 'sup1', rows: [line('שוקולד מריר', 'kg', 60, { purchaseUnit: 'מארז', purchaseQty: 2 })] })
+    const [choc] = await productsOf('b1', 'שוקולד מריר')
+    expect(choc.purchaseOptions).toEqual([{ unitSymbol: 'מארז', conversionRate: 2, uom: 'kg', supplierIds: ['sup1'] }])
+  })
+
+  it('plan 930: keeps the pack with no supplierIds when the import has no supplier; no quantity means no pack', async () => {
+    await apply({ supplierId: null, rows: [line('קקאו', 'kg', 40, { purchaseUnit: 'מארז', purchaseQty: 2 }), line('סוכר', 'kg', 5, { purchaseUnit: 'מארז', purchaseQty: null })] })
+    expect((await productsOf('b1', 'קקאו'))[0].purchaseOptions).toEqual([{ unitSymbol: 'מארז', conversionRate: 2, uom: 'kg' }])
+    expect((await productsOf('b1', 'סוכר'))[0].purchaseOptions).toEqual([])
   })
 
   it('a repeated name in one request is skipped as duplicate', async () => {

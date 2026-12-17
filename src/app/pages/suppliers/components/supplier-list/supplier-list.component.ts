@@ -289,11 +289,14 @@ export class SupplierListComponent implements OnInit, OnDestroy {
     scopePromptFollows: boolean
   ): Promise<boolean> {
     if (linkedCount > 0) {
-      const warning = this.translation.translate('supplier_delete_in_use_warning').replace('{n}', String(linkedCount))
-      return this.confirmModal.open(warning, { variant: 'warning' })
+      // Plan 913: the dialog says what the delete does and that a restore from the bin undoes it.
+      const warning = this.translation
+        .translate('supplier_delete_in_use_restorable')
+        .replace('{n}', String(linkedCount))
+      return this.confirmModal.open(warning, { variant: 'warning', saveLabel: 'delete' })
     }
     if (scopePromptFollows) return true
-    return this.confirmModal.open(plainMessage, { variant: 'danger' })
+    return this.confirmModal.open(plainMessage, { variant: 'danger', saveLabel: 'delete' })
   }
 
   /** Deletes one supplier; the server also unlinks it from the user's products (plan 366). */

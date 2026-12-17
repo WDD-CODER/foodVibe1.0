@@ -36,6 +36,7 @@
           class="c-input"
           type="text"
           maxlength="120"
+          [placeholder]="'event_quote_contact_default_hint' | translatePipe"
           [ngModel]="contactLine_()"
           (ngModelChange)="contactLine_.set($event)"
         />

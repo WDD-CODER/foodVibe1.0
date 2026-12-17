@@ -25,13 +25,16 @@ const { expireDue } = require('../utils/request-expiry');
 const { buildNewEventDoc, withoutServerEventFields, withSavedSnapshot } = require('../utils/event-create');
 const { purgeRetained } = require('../jobs/retention');
 const { LIVE, IN_TRASH, disposeDoc, purgeExpired } = require('../jobs/purge-deleted');
+const { convertRecipeKind } = require('../utils/recipe-convert');
 const { MASTER_BUSINESS_ID, scopeFilter, readScope, stampNew } = require('../utils/business-scope');
 // Plan 477: staff read events only in the stages the owner allowed (plus their own) — wraps every menuEvents filter below.
 const { withEventVisibility } = require('../utils/event-visibility');
 const { PRODUCT_NAME_TAKEN, findProductNameClash, isRename } = require('../utils/product-name-guard');
 // Plan 545: one find-or-create of a client by phone (R-01) and the event counter on each client.
 const { PHONE_TAKEN, findLiveClientByPhoneKey, insertClientOrJoin, refreshClientEvents } = require('../utils/client-upsert');
-const { assertCan, staffProjection, stripMoneyFields, moneyFieldsChanged, LOCKED_TAXONOMY_KINDS, SYSTEM_TYPES } = require('../utils/permissions');
+// Plan 913: a delete remembers what it took away (recipe lines, supplier prices) so a restore puts it back.
+const { DeleteLinksRefusal, stripProductFromRecipes, restoreProductLines, unlinkSupplierRemembering, relinkSupplier } = require('../utils/delete-links');
+const { assertCan, staffProjection, stripMoneyFields, moneyFieldsChanged, hideMoneyFromStaff, restoreHiddenMoney, LOCKED_TAXONOMY_KINDS, SYSTEM_TYPES } = require('../utils/permissions');
 
 const router = Router();
 
@@ -174,6 +177,9 @@ const readProjection = (req, type) => {
   // Plan 548: the business-routing WhatsApp id never leaves the server, for any caller.
   return type === PROFILES ? { ...trimmed, 'whatsapp.phoneNumberId': 0 } : trimmed;
 };
+
+/** Plan 917 (ADR 0038): what this caller may read of a stored document (or list); staff never get the money fields. */
+const forReader = (req, type, docOrDocs) => hideMoneyFromStaff(req.user, type, docOrDocs);
 
 /**
  * Plan 512 / 544: a client's `phoneNormalized` is always the digits of its `phone` and its `phoneKey` the match key
@@ -354,7 +360,7 @@ router.get('/:type', optionalToken, expireRequestsOnRead, async (req, res) => {
       const serializeMs = Date.now() - serializeStart;
       req.log.debug({ event: 'data.query.perf', type: req.params.type, docs: docs.length, bytes, mongoMs, serializeMs });
     }
-    res.json(docs);
+    res.json(forReader(req, req.params.type, docs));
   } catch (err) {
     req.log.error({ err, event: 'data.query.failed' });
     res.status(500).json({ error: 'Server error' });
@@ -405,7 +411,7 @@ router.get('/:type/search', optionalToken, async (req, res) => {
       )
       .limit(limit)
       .toArray();
-    res.json(docs);
+    res.json(forReader(req, req.params.type, docs));
   } catch (err) {
     req.log.error({ err, event: 'data.search.failed' });
     res.status(500).json({ error: 'Server error' });
@@ -474,7 +480,7 @@ router.get('/:type/trash', verifyToken, requireSoftDelete, async (req, res) => {
       .find(await withEventVisibility(req, req.params.type, { ...scopeFilter(req), ...IN_TRASH }), { projection: readProjection(req, req.params.type) })
       .sort({ deletedAt: -1 })
       .toArray();
-    res.json(docs);
+    res.json(forReader(req, req.params.type, docs));
   } catch (err) {
     req.log.error({ err, event: 'data.trash_list.failed' });
     res.status(500).json({ error: 'Server error' });
@@ -570,8 +576,19 @@ router.put('/:type/:id/restore', verifyToken, requireSoftDelete, async (req, res
       { returnDocument: 'after' }
     );
     if (!restored) return res.status(404).json({ error: `Item ${req.params.id} is not in Trash` });
+    // Plan 913: put back the recipe lines / supplier prices the delete remembered, then forget them.
+    if (req.params.type === 'products' && inTrash.removedFromRecipes) {
+      await restoreProductLines(mongoose.connection.db, scopeFilter(req), inTrash);
+      await col('products').updateOne({ _id: restored._id, businessId: restored.businessId }, { $unset: { removedFromRecipes: '' } });
+      delete restored.removedFromRecipes;
+    }
+    if (req.params.type === 'suppliers' && inTrash.unlinkedFromProducts) {
+      await relinkSupplier(mongoose.connection.db, scopeFilter(req).businessId, inTrash);
+      await col('suppliers').updateOne({ _id: restored._id, businessId: restored.businessId }, { $unset: { unlinkedFromProducts: '' } });
+      delete restored.unlinkedFromProducts;
+    }
     if (req.params.type === EVENTS) await refreshClientEvents(mongoose.connection.db, scopeFilter(req).businessId, [restored.clientId]);
-    res.json(restored);
+    res.json(forReader(req, req.params.type, restored));
   } catch (err) {
     if (err.code === 11000 && req.params.type === CLIENTS) return res.status(409).json(PHONE_TAKEN);
     req.log.error({ err, event: 'data.trash_restore.failed' });
@@ -594,7 +611,7 @@ router.get('/:type/:id', optionalToken, expireRequestsOnRead, async (req, res) =
     if (!doc) {
       return res.status(404).json({ error: `Cannot get, Item ${req.params.id} of type: ${req.params.type} does not exist` });
     }
-    res.json(doc);
+    res.json(forReader(req, req.params.type, doc));
   } catch (err) {
     req.log.error({ err, event: 'data.get.failed' });
     res.status(500).json({ error: 'Server error' });
@@ -720,7 +737,7 @@ router.post('/:type', verifyToken, async (req, res) => {
     if (entityType === TAXONOMY && shared) {
       await foldOwnTerms(doc.kind, doc.key);
     }
-    res.status(201).json(doc);
+    res.status(201).json(forReader(req, entityType, doc));
   } catch (err) {
     if (err.code === 11000 && dishDuplicate(req.params.type)) return res.status(409).json(dishDuplicate(req.params.type));
     if (err.code === 11000 && req.params.type === PROFILES) {
@@ -774,6 +791,29 @@ router.put('/DICTIONARY_OVERRIDES/global', verifyToken, requirePlatformAdmin, as
 // Updates one document. Preserves userId, _masterId; sets _userModified: true.
 // Strips reserved fields from req.body to prevent userId/master spoofing.
 // ---------------------------------------------------------------------------
+// Plan 914: a preparation becomes a dish (or back) with the same _id; events that use it follow in the same request.
+router.put('/:type/:id/convert', verifyToken, async (req, res) => {
+  try {
+    const from = req.params.type;
+    if (from !== 'recipes' && from !== 'dishes') return res.status(400).json({ error: 'Only recipes and dishes can be converted' });
+    const to = from === 'recipes' ? 'dishes' : 'recipes';
+    const scope = scopeFilter(req);
+    const existing = await col(from).findOne({ _id: req.params.id, ...scope, ...LIVE });
+    if (!existing) {
+      if (await col(to).findOne({ _id: req.params.id, ...scope, ...LIVE }, { projection: { _id: 1 } })) return res.json({ ok: true, converted: false });
+      return res.status(404).json({ error: `Cannot convert, item ${req.params.id} does not exist` });
+    }
+    if (!authorizeDelete(req, res, from, existing)) return;
+    if (!assertCan(req, res, 'create', { type: to })) return;
+    await convertRecipeKind(mongoose.connection.db, existing, from, to);
+    res.json({ ok: true, converted: true });
+  } catch (err) {
+    if (err.code === 11000) return res.status(409).json({ error: 'An item with this id already exists in the target collection' });
+    req.log.error({ err, event: 'data.convert.failed' });
+    res.status(500).json({ error: 'Server error' });
+  }
+});
+
 router.put('/:type/:id', verifyToken, async (req, res) => {
   try {
     // A2: nameSnapshot enforcement — every linked ingredient must carry a nameSnapshot
@@ -834,6 +874,8 @@ router.put('/:type/:id', verifyToken, async (req, res) => {
       }
       // Plan 724: a closed month is frozen.
       if (req.params.type === DISH_MONTHS && current.closedAt) return res.status(409).json(MONTH_CLOSED);
+      // Plan 917: staff were never sent the money; put the stored values back before the money check and the write.
+      if (req.user.businessRole === 'staff') updatable = restoreHiddenMoney(req.params.type, current, updatable);
       if (isTerm && updatable.kind !== undefined && updatable.kind !== current.kind) {
         return res.status(400).json({ error: "A term's kind cannot change" });
       }
@@ -900,6 +942,7 @@ router.put('/:type/:id', verifyToken, async (req, res) => {
     } else if (!SYSTEM_TYPES.includes(req.params.type)) {
       // Types without a v2 schema skip the merge above; the permission check still needs the stored doc.
       const current = await col(req.params.type).findOne(filter);
+      if (current && req.user.businessRole === 'staff') updatable = restoreHiddenMoney(req.params.type, current, updatable);
       if (current && !authorizeEdit(req, res, req.params.type, current, { ...current, ...updatable })) return;
     }
 
@@ -929,7 +972,7 @@ router.put('/:type/:id', verifyToken, async (req, res) => {
     }
     // Plan 548: the WhatsApp routing id is not sent back either.
     if (req.params.type === PROFILES && result.whatsapp) delete result.whatsapp.phoneNumberId;
-    res.json(result);
+    res.json(forReader(req, req.params.type, result));
   } catch (err) {
     if (err.code === 11000 && req.params.type === CLIENTS) return res.status(409).json(PHONE_TAKEN);
     if (err.code === 11000 && dishDuplicate(req.params.type)) return res.status(409).json(dishDuplicate(req.params.type));
@@ -1531,15 +1574,35 @@ router.delete('/:type/:id', verifyToken, async (req, res) => {
 
     // A1: referential integrity — block deleting a live product that a live recipe/dish uses.
     // Prevents orphaned ingredient referenceIds in recipes and dishes.
+    // Plan 913: with ?removeFromRecipes=true the server strips the lines itself (one request) and remembers them.
+    let removedFromRecipes;
+    let unlinkedFromProducts;
     if (type === 'products' && existing.deletedAt === undefined) {
       const refFilter = { ...scopeFilter(req), 'ingredients.referenceId': req.params.id, ...LIVE };
       const ref = await col('recipes').findOne(refFilter) || await col('dishes').findOne(refFilter);
-      if (ref) {
+      if (ref && req.query.removeFromRecipes !== 'true') {
         return res.status(409).json({
           error: 'Product is used in one or more recipes',
           referencedBy: ref.nameHebrew || ref._id,
         });
       }
+      if (ref) {
+        removedFromRecipes = await stripProductFromRecipes(
+          mongoose.connection.db, scopeFilter(req), req.params.id,
+          (collection, doc) => assertCan(req, res, 'edit', { type: collection, doc })
+        );
+      }
+    }
+    // Plan 913: a client that live events use is never deleted (soft or permanent); merge it instead.
+    if (type === CLIENTS) {
+      const eventCount = await col(EVENTS).countDocuments({ ...scopeFilter(req), clientId: existing._id, ...LIVE });
+      if (eventCount > 0) {
+        return res.status(409).json({ error: 'CLIENT_IN_USE', messageKey: 'client_in_use', eventCount });
+      }
+    }
+    // Plan 913: a live supplier's prices are remembered on it before they leave the products.
+    if (type === 'suppliers' && existing.deletedAt === undefined) {
+      unlinkedFromProducts = await unlinkSupplierRemembering(mongoose.connection.db, scopeFilter(req).businessId, req.params.id);
     }
 
     // Plan 321 Phase 3: a term still used (own docs, or anyone's for a shared term) can't be deleted.
@@ -1558,17 +1621,25 @@ router.delete('/:type/:id', verifyToken, async (req, res) => {
       // Plan 545: a deleted client gives its phone back (the live key goes with it).
       await col(type).updateOne(
         { _id: existing._id, businessId: existing.businessId },
-        { $set: deleteStamp(req.user.userId), ...(type === CLIENTS && { $unset: { liveKey: '' } }) }
+        {
+          $set: {
+            ...deleteStamp(req.user.userId),
+            ...(removedFromRecipes?.length && { removedFromRecipes }),
+            ...(unlinkedFromProducts?.length && { unlinkedFromProducts }),
+          },
+          ...(type === CLIENTS && { $unset: { liveKey: '' } }),
+        }
       );
     }
     if (type === EVENTS) await refreshClientEvents(mongoose.connection.db, existing.businessId, [existing.clientId]);
-    // Plan 366: a deleted supplier leaves no dangling ids in the caller's products.
-    if (type === 'suppliers' && existing.deletedAt === undefined) {
-      await unlinkSuppliersFromProducts(scopeFilter(req).businessId, [req.params.id]);
-    }
+    // Plan 366: a deleted supplier leaves no dangling ids in the caller's products (done above, with the memory, plan 913).
 
     res.json({ ok: true });
   } catch (err) {
+    if (err instanceof DeleteLinksRefusal) {
+      if (!res.headersSent) res.status(err.status).json(err.body);
+      return;
+    }
     req.log.error({ err, event: 'data.delete.failed' });
     res.status(500).json({ error: 'Server error' });
   }

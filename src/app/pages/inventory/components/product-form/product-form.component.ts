@@ -73,6 +73,7 @@ import {
   pricesFromProduct,
   type SupplierPrices
 } from './supplier-prices/supplier-prices.util'
+import { priceInProductUnit } from '@schemas/units/price-unit'
 import { CustomMultiSelectComponent } from 'src/app/shared/custom-multi-select/custom-multi-select.component'
 import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 import { BARCODE_PATTERN, toPurchaseOption, waitingUnits, type PurchaseRowValue } from './purchase-unit-rows.util'
@@ -177,6 +178,8 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
   private readonly heroFab_ = inject(HeroFabService)
   private readonly cdr_ = inject(ChangeDetectorRef)
   private readonly permission_ = inject(PermissionService)
+  /** Plan 917 (ADR 0038): a staff user is never sent prices; the price boxes and the net cost are not shown to him. */
+  protected readonly hidePrices_ = computed(() => this.permission_.isStaff_())
 
   unitRegistry = inject(UnitRegistryService)
   private readonly isAdmin_ = this.userService_.isAdmin_
@@ -416,13 +419,48 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
       .get('baseUnit')
       ?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((v: string | null) => {
-        if (v && v !== 'NEW_UNIT') this.previousBaseUnit_ = v
+        if (!v || v === 'NEW_UNIT') return
+        const from = this.previousBaseUnit_
+        this.previousBaseUnit_ = v
+        if (from && from !== v) this.convertPricesToUnit_(from, v)
       })
     this.setupWasteLogic()
   }
 
   /** Last real base unit (never 'NEW_UNIT'): what a cancelled "add new unit" restores. */
   private previousBaseUnit_ = ''
+
+  /**
+   * Plan 929: a unit change inside one family (gram/kg, ml/liter) keeps the real price: every price on the form is
+   * converted and one message says so. Across families nothing is converted and nothing is said.
+   */
+  private convertPricesToUnit_(from: string, to: string): void {
+    if (priceInProductUnit(1, from, to) === null) return
+    const convert = (n: number): number => priceInProductUnit(n, from, to) ?? n
+    const f = this.productForm_
+    const supplierPrices = (f.get('supplierPrices_')?.value ?? {}) as SupplierPrices
+    const converted: SupplierPrices = {}
+    for (const [id, price] of Object.entries(supplierPrices)) {
+      converted[id] = typeof price === 'number' ? convert(price) : price
+    }
+    const global = Number(f.get('buy_price_global_')?.value) || 0
+    const noSupplier = f.get('noSupplierPrice_')?.value as number | null
+    const nextGlobal = convert(global)
+    const nextNoSupplier = typeof noSupplier === 'number' ? convert(noSupplier) : null
+    const moved =
+      nextGlobal !== global ||
+      nextNoSupplier !== noSupplier ||
+      Object.keys(converted).some((id) => converted[id] !== supplierPrices[id])
+    if (!moved) return
+    f.patchValue({ supplierPrices_: converted, buy_price_global_: nextGlobal, noSupplierPrice_: nextNoSupplier })
+    const shown = nextGlobal || nextNoSupplier || Object.values(converted).find((p) => !!p) || 0
+    this.userMsgService.onSetSuccessMsg(
+      this.translationService
+        .translate('price_converted_to_unit')
+        .replace('{{unit}}', this.translationService.translate(to))
+        .replace('{{price}}', String(shown))
+    )
+  }
 
   private setupWasteLogic(): void {
     const percentCtrl = this.productForm_.get('waste_percent_')
@@ -972,6 +1010,7 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
   private hydrateForm(data: Product): void {
     this.isEditMode_.set(true)
     this.curProduct_.set(data)
+    this.previousBaseUnit_ = '' // loading a saved product never converts its prices (plan 929)
 
     const legacy = data as unknown as { category?: string; is_dairy_?: boolean }
     const categories = data.categories ?? (legacy.category ? [legacy.category] : [])
@@ -1082,7 +1121,12 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
 
     const purchaseOptions = ((val.purchaseOptions ?? []) as PurchaseRowValue[]).map(toPurchaseOption)
 
-    const sources = buildSources(val, this.curProduct_()?.sources ?? [])
+    const existingSources = this.curProduct_()?.sources ?? []
+    const built = buildSources(val, existingSources)
+    // Plan 917: staff never got the price of the no-supplier row, so the form cannot rebuild it; send the stored row
+    // back as it came (the server puts its price back) instead of dropping it.
+    const hiddenGeneral = this.hidePrices_() ? existingSources.find((s) => s.supplierId === '') : undefined
+    const sources = hiddenGeneral && !built.some((s) => s.supplierId === '') ? [...built, hiddenGeneral] : built
 
     const productToSave: Product = {
       ...this.curProduct_()!,

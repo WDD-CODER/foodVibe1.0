@@ -42,6 +42,28 @@ src/app/core/services/user.service.ts
 src/app/core/services/user.service.spec.ts
 src/app/core/components/header/header.component.ts
 src/app/core/components/header/header.component.spec.ts
+src/app/appRoot/app.component.spec.ts
+src/app/core/components/must-change-password-gate/must-change-password-gate.component.spec.ts
+src/app/core/components/terms-gate/terms-gate.component.spec.ts
+src/app/core/services/access.service.spec.ts
+src/app/core/services/assistant-run-data.service.spec.ts
+src/app/core/services/business.service.spec.ts
+src/app/core/services/front-desk-badge.service.spec.ts
+src/app/core/services/inbox-badge.service.spec.ts
+src/app/core/services/live.service.spec.ts
+src/app/core/services/master-push.service.spec.ts
+src/app/core/services/menu-import-data.service.spec.ts
+src/app/core/services/metadata-registry.service.spec.ts
+src/app/core/services/offline-sync.service.spec.ts
+src/app/core/services/open-balance-badge.service.spec.ts
+src/app/core/services/permission.service.spec.ts
+src/app/core/services/prep-sheet.service.spec.ts
+src/app/core/services/preparation-registry.service.spec.ts
+src/app/core/services/signed-out-redirect.service.spec.ts
+src/app/core/services/station-registry.service.spec.ts
+src/app/core/services/taxonomy-store.service.spec.ts
+src/app/core/services/terms.service.spec.ts
+src/app/core/services/unit-registry.service.spec.ts
 ```
 
 ## Read Scope

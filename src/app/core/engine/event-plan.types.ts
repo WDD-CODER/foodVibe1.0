@@ -73,6 +73,8 @@ export interface MissingItem {
   name: string
   /** The unit typed on the row, for kind `unit`. */
   unit?: string
+  /** For kind `unit`: `no_size` = the registry knows the unit but the product has no size for it. */
+  reason?: 'no_size' | 'unknown_unit'
   recipeIds: string[]
 }
 

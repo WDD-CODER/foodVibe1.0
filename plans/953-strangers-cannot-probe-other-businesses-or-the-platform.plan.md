@@ -70,6 +70,10 @@ server/test/stranger-probes.test.js
 server/test/generic.test.js
 server/test/prep-sheets.test.js
 server/test/ai-allowance.test.js
+server/test/ai-known-metadata.test.js
+server/test/modules-registry.test.js
+server/test/price-list-prompt.test.js
+docs/workflow-kit/manifest.json
 ```
 
 ## Read Scope

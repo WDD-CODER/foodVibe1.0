@@ -58,6 +58,26 @@
     grid-column: 1 / -1;
   }
 
+  // Plan 935: the read-only lines of a finished count, opened under its row.
+  .stock-count__past-lines {
+    display: grid;
+    grid-column: 1 / -1;
+    gap: var(--space-1);
+    margin-block: var(--space-2);
+    padding-inline: var(--space-4);
+    list-style: none;
+  }
+
+  .stock-count__past-line {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: var(--space-3);
+  }
+
+  .stock-count__past-line--total {
+    font-weight: 600;
+  }
+
   .stock-count__past-list--money {
     --list-cols: auto minmax(0, 1fr) auto auto auto;
   }

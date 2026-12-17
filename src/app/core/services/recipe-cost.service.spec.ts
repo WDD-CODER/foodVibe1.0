@@ -61,6 +61,10 @@ describe('RecipeCostService', () => {
       l: 1000,
       ml: 1,
       unit: 1,
+      tablespoon: 15,
+      teaspoon: 5,
+      cup: 240,
+      pinch: 1,
       crate: 100
     }
     const unitRegistrySpy = jasmine.createSpyObj('UnitRegistryService', ['getConversion'], {
@@ -505,6 +509,22 @@ describe('RecipeCostService', () => {
       expect(status.missing).toEqual([{ kind: 'unpriced', productId: 'oil', name: 'שמן', recipeIds: ['salad'] }])
     })
 
+    it('plan 917: a product whose sources come without a price (a staff read) costs 0 and marks the recipe partial', () => {
+      const staffTomato = {
+        ...tomato(),
+        sources: [{ supplierId: 's1' }, { supplierId: 's2' }],
+        purchaseOptions: [{ unitSymbol: 'box', conversionRate: 10 }]
+      } as unknown as Product
+      productsSignal.set([staffTomato])
+      const recipe = createRecipe({ _id: 'r', ingredients: [ing('tomato', 1, 'kg'), ing('tomato', 2, 'box')] })
+      const status = service.computeRecipeCostStatus(recipe)
+      expect(status.cost).toBe(0)
+      expect(Number.isNaN(status.cost)).toBeFalse()
+      expect(status.partial).toBe(true)
+      expect(status.missing).toEqual([{ kind: 'unpriced', productId: 'tomato', name: 'עגבנייה', recipeIds: ['r'] }])
+      expect(service.getCostForIngredient(recipe.ingredients[0])).toBe(0)
+    })
+
     it('is not partial when every product is priced', () => {
       productsSignal.set([tomato()])
       const status = service.computeRecipeCostStatus(createRecipe({ _id: 'r', ingredients: [ing('tomato', 1, 'kg')] }))
@@ -541,7 +561,7 @@ describe('RecipeCostService', () => {
       const status = service.computeRecipeCostStatus(recipe)
       expect(status.cost).toBe(5)
       expect(status.missing).toEqual([
-        { kind: 'unit', productId: 'tomato', name: 'עגבנייה', unit: 'צרור', recipeIds: ['r'] }
+        { kind: 'unit', productId: 'tomato', name: 'עגבנייה', unit: 'צרור', reason: 'unknown_unit', recipeIds: ['r'] }
       ])
     })
 
@@ -552,11 +572,89 @@ describe('RecipeCostService', () => {
       expect(status.missing[0]).toEqual(jasmine.objectContaining({ kind: 'unit', unit: '' }))
     })
 
-    it('a registry custom unit keeps the old maths and is not listed', () => {
+    it('a registry unit the product has no size for costs 0 and is listed as no_size (plan 928)', () => {
       productsSignal.set([createProduct({ _id: 'p', nameHebrew: 'קמח', baseUnit: 'gram', buy_price_global_: 0.01 })])
       const status = service.computeRecipeCostStatus(createRecipe({ _id: 'r', ingredients: [ing('p', 2, 'crate')] }))
-      expect(status.cost).toBeCloseTo(2, 5)
-      expect(status.missing).toEqual([])
+      expect(status.cost).toBe(0)
+      expect(status.missing).toEqual([
+        { kind: 'unit', productId: 'p', name: 'קמח', unit: 'crate', reason: 'no_size', recipeIds: ['r'] }
+      ])
+    })
+
+    describe('a unit with no size is never costed as grams (plan 928)', () => {
+      const tahini = (extra: Partial<Product> = {}): Product =>
+        createProduct({ _id: 'tahini', nameHebrew: 'טחינה', baseUnit: 'kg', buy_price_global_: 25, ...extra })
+
+      it('PC-D03: a tablespoon and a pinch cost 0 and the recipe is partial', () => {
+        const priced = createProduct({ _id: 'pr', nameHebrew: 'מחיר', baseUnit: 'kg', buy_price_global_: 1 })
+        const salt = createProduct({ _id: 'salt', nameHebrew: 'מלח', baseUnit: 'kg', buy_price_global_: 10 })
+        productsSignal.set([priced, tahini(), salt])
+        const recipe = createRecipe({
+          _id: 'r',
+          ingredients: [
+            ing('pr', 12.5, 'kg'),
+            ing('pr', 0.9, 'kg'),
+            ing('tahini', 3, 'tablespoon'),
+            ing('salt', 1, 'pinch')
+          ]
+        })
+        const status = service.computeRecipeCostStatus(recipe)
+        expect(status.cost).toBeCloseTo(13.4, 5)
+        expect(status.partial).toBe(true)
+        expect(status.missing.map((m) => [m.kind, m.unit, m.reason])).toEqual([
+          ['unit', 'tablespoon', 'no_size'],
+          ['unit', 'pinch', 'no_size']
+        ])
+        expect(service.getCostForIngredient(recipe.ingredients[2])).toBe(0)
+      })
+
+      it('CT-D03: 3 tablespoons of oil on a liter product cost 1.26; 4 unit of tahini cost 0', () => {
+        const oil = createProduct({ _id: 'oilL', nameHebrew: 'שמן', baseUnit: 'liter', buy_price_global_: 28 })
+        const taj = tahini({ buy_price_global_: 22 })
+        productsSignal.set([oil, taj])
+        const oilStatus = service.computeRecipeCostStatus(
+          createRecipe({ _id: 'a', ingredients: [ing('oilL', 3, 'tablespoon')] })
+        )
+        expect(oilStatus.cost).toBeCloseTo(1.26, 5)
+        expect(oilStatus.partial).toBe(false)
+        const tajStatus = service.computeRecipeCostStatus(
+          createRecipe({ _id: 'b', ingredients: [ing('tahini', 4, 'unit')] })
+        )
+        expect(tajStatus.cost).toBe(0)
+        expect(tajStatus.partial).toBe(true)
+      })
+
+      it("the product's own typed size costs: 3 tbsp with a purchase unit tbsp = 0.015 kg → 1.125", () => {
+        productsSignal.set([
+          tahini({ purchaseOptions: [{ unitSymbol: 'tbsp', conversionRate: 0.015, uom: 'kg' }] as never })
+        ])
+        const status = service.computeRecipeCostStatus(
+          createRecipe({ _id: 'r', ingredients: [ing('tahini', 3, 'tbsp')] })
+        )
+        expect(status.cost).toBeCloseTo(1.125, 5)
+        expect(status.partial).toBe(false)
+      })
+
+      it('RS-D03: 2 tablespoons of a prep with a kg yield cost 0 and are partial; a row with no unit is not checked', () => {
+        productsSignal.set([tahini()])
+        const pesto = createRecipe({
+          _id: 'pesto',
+          nameHebrew: 'פסטו',
+          yieldAmount: 1,
+          yieldUnit: 'kg',
+          ingredients: [ing('tahini', 2.72, 'kg')]
+        })
+        recipesSignal.set([pesto])
+        const dish = createRecipe({ _id: 'd', ingredients: [ing('pesto', 2, 'tablespoon', 'recipe')] })
+        const status = service.computeRecipeCostStatus(dish)
+        expect(status.cost).toBe(0)
+        expect(status.partial).toBe(true)
+        expect(status.missing[0]).toEqual(
+          jasmine.objectContaining({ kind: 'unit', unit: 'tablespoon', reason: 'no_size' })
+        )
+        const noUnit = service.findMissing([{ referenceId: 'pesto', type: 'recipe' }], 'd')
+        expect(noUnit).toEqual([])
+      })
     })
 
     it('a sub-recipe row with an unknown unit costs 0 and is listed; its yield unit is fine', () => {

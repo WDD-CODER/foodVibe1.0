@@ -9,7 +9,8 @@ import { isProductUnpriced } from '../utils/product-validation.util'
 import type { MissingItem } from '../engine/event-plan.types'
 import { optionRateInBase } from '../utils/purchase-option-rate.util'
 import { pricedSupplierIds, purchaseOptionFor } from '../utils/supplier-unit.util'
-import { isUnitRecognised, normalizeUnit } from '@schemas/units/to-base'
+import { isUnitConvertible, normalizeUnit, toBase } from '@schemas/units/to-base'
+import { readYield } from '../engine/units'
 import { MAX_RECURSION_DEPTH, UNIT_ALIASES, MASS_UNITS, VOLUME_OR_WEIGHT_KEYS } from '../utils/recipe-cost.constants'
 
 export type IngredientWeightRow = {
@@ -50,17 +51,11 @@ export class RecipeCostService {
     return { getConversion: (key) => this.unitRegistry_.getConversion(key), has: (key) => keys.has(key) }
   }
 
-  /** A sub-recipe row's unit: its yield unit, one of its yield conversions, or a registry unit. */
-  private isSubRecipeUnitRecognised_(unit: string, subRecipe: Recipe): boolean {
+  /** Plan 928: `no_size` when the registry knows the unit but the line has no size for it, else `unknown_unit`. */
+  private unitReason_(unit: string): 'no_size' | 'unknown_unit' {
     const raw = (unit ?? '').trim()
-    if (!raw) return false
-    const key = normalizeUnit(raw)
-    if (key === normalizeUnit(subRecipe.yieldUnit || 'unit')) return true
-    if ((subRecipe.yieldConversions ?? []).some((c) => (c?.unit ?? '').trim().toLowerCase() === raw.toLowerCase())) {
-      return true
-    }
     const units = this.unitLookup_()
-    return units.has(key) || units.has(raw)
+    return units.has(normalizeUnit(raw)) || units.has(raw) ? 'no_size' : 'unknown_unit'
   }
 
   /**
@@ -142,12 +137,13 @@ export class RecipeCostService {
         }
         // A row with no `unit` field at all is not checked; a cleared unit ('' or null) is.
         const rowUnit = row.unit ?? ''
-        if (row.unit !== undefined && !isUnitRecognised(rowUnit, product, this.unitLookup_())) {
+        if (row.unit !== undefined && !isUnitConvertible(rowUnit, product, this.unitLookup_())) {
           add({
             kind: 'unit',
             productId: product._id,
             name: product.nameHebrew,
             unit: rowUnit.trim(),
+            reason: this.unitReason_(rowUnit),
             recipeIds: [ownerId]
           })
         }
@@ -156,8 +152,15 @@ export class RecipeCostService {
       const prep = kind === 'product' ? undefined : (recipes.get(ref) as Recipe | undefined)
       if (prep) {
         const rowUnit = row.unit ?? ''
-        if (row.unit !== undefined && !this.isSubRecipeUnitRecognised_(rowUnit, prep)) {
-          add({ kind: 'unit', productId: prep._id, name: prep.nameHebrew, unit: rowUnit.trim(), recipeIds: [ownerId] })
+        if (row.unit !== undefined && readYield(1, rowUnit, prep, this.unitLookup_()).qty == null) {
+          add({
+            kind: 'unit',
+            productId: prep._id,
+            name: prep.nameHebrew,
+            unit: rowUnit.trim(),
+            reason: this.unitReason_(rowUnit),
+            recipeIds: [ownerId]
+          })
         }
         if (path.includes(prep._id)) continue
         const inner: MissingItem[] = []
@@ -394,7 +397,7 @@ export class RecipeCostService {
     if (ing.type === 'product') {
       const product = this.kitchenState_.productsById_().get(ing.referenceId ?? '') as Product | undefined
       if (!product) return 0
-      if (!isUnitRecognised(ing.unit, product, this.unitLookup_())) return 0
+      if (!isUnitConvertible(ing.unit, product, this.unitLookup_())) return 0
       const priced = pricedSupplierIds(product)
       if (ing.supplierId && priced.includes(ing.supplierId)) return this.productLineCost_(product, ing, ing.supplierId)
       if (!priced.length) return this.productLineCost_(product, ing, null)
@@ -406,10 +409,9 @@ export class RecipeCostService {
     if (ing.type === 'recipe') {
       const subRecipe = this.kitchenState_.recipesById_().get(ing.referenceId ?? '') as Recipe | undefined
       if (!subRecipe) return 0
-      if (!this.isSubRecipeUnitRecognised_(ing.unit, subRecipe)) return 0
-      const costPerUnit = this.getRecipeCostPerUnit(subRecipe, depth + 1)
-      const amountInYieldUnit = this.amountInRecipeYieldUnit(ing.amount, ing.unit, subRecipe)
-      return amountInYieldUnit * costPerUnit
+      const amountInYieldUnit = readYield(ing.amount, ing.unit, subRecipe, this.unitLookup_()).qty
+      if (amountInYieldUnit == null) return 0
+      return amountInYieldUnit * this.getRecipeCostPerUnit(subRecipe, depth + 1)
     }
 
     return 0
@@ -430,11 +432,10 @@ export class RecipeCostService {
       if (override > 0 && sold) return ing.amount * override
       normalizedAmount = ing.amount * (optionRateInBase(product, unitOption, this.unitRegistry_) || 1)
     } else {
-      // Custom/registry unit not in purchaseOptions: convert to product base unit.
-      const amountG = this.convertToBaseUnits(ing.amount, ing.unit)
-      const baseUnit = product.baseUnit || 'gram'
-      const baseFactor = this.unitRegistry_.getConversion(baseUnit) || 1
-      normalizedAmount = amountG / baseFactor
+      // Not a purchase unit: only the same unit or the same family (weight, volume) reads; no size = no cost (plan 928).
+      const inBase = toBase(ing.amount, ing.unit, product, this.unitLookup_())
+      if (inBase == null) return 0
+      normalizedAmount = inBase
     }
     return (normalizedAmount / (product.yieldFactor || 1)) * getEffectivePrice(product, supplierId)
   }

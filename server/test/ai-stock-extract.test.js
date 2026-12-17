@@ -245,3 +245,45 @@ describe('POST /ai/stock/extract', () => {
     expect((await post({ text: 'קמח 1' }, user)).status).toBe(429)
   })
 })
+
+describe('plan 933: the business own product comes first', () => {
+  const lineFor = async spoken => {
+    fetchMock.mockResolvedValue(modelAnswer({ lines: [{ spoken, quantity: 2, unit: 'kg' }] }))
+    return post({ text: `${spoken} 2 קילו` })
+  }
+
+  it('matches the own onion over starter onions', async () => {
+    await product('o-onion', 'בצל')
+    await product('s-onion', 'בצל', 'b1', { _masterId: 'm1' })
+    await product('s-red', 'בצל אדום', 'b1', { _masterId: 'm2' })
+    await product('s-dry', 'בצל יבש', 'b1', { _masterId: 'm3' })
+    const res = await lineFor('בצל')
+    expect(res.body.lines.map(l => l.productId)).toEqual(['o-onion'])
+    expect(res.body.unmatched).toEqual([])
+  })
+
+  it('matches the own chicken over five starter chicken products', async () => {
+    await product('o-chicken', 'חזה עוף')
+    for (const [i, n] of ['חזה עוף', 'חזה עוף טרי', 'חזה עוף קפוא', 'חזה עוף מובחר', 'חזה עוף עם עור'].entries()) {
+      await product(`s-chicken-${i}`, n, 'b1', { _masterId: `mc${i}` })
+    }
+    const res = await lineFor('חזה עוף')
+    expect(res.body.lines.map(l => l.productId)).toEqual(['o-chicken'])
+  })
+
+  it('offers the own ground beef first when only starters start with the spoken words', async () => {
+    await product('o-beef', 'בשר בקר טחון')
+    const starters = ['בשר טחון 15% שומן', 'בשר טחון 20% שומן', 'בשר טחון טרי ייבוא', 'בשר טחון אנגוס פרימיום']
+    for (const [i, n] of starters.entries()) await product(`s-beef-${i}`, n, 'b1', { _masterId: `mb${i}` })
+    const res = await lineFor('בשר טחון')
+    expect(res.body.lines).toEqual([])
+    expect(res.body.unmatched[0]).toMatchObject({ spoken: 'בשר טחון', status: 'choose' })
+    expect(res.body.unmatched[0].candidates[0].productId).toBe('o-beef')
+  })
+
+  it('answers a name that only starter products fit as before', async () => {
+    await product('s-cuc', 'מלפפון', 'b1', { _masterId: 'mm1' })
+    const res = await lineFor('מלפפון')
+    expect(res.body.lines.map(l => l.productId)).toEqual(['s-cuc'])
+  })
+})
