@@ -110,6 +110,27 @@ describe('plan 724: dish analysis types', () => {
   })
 })
 
+describe('plan 918: suppliers and venues are owner-only', () => {
+  const CONSULTANT = { userId: 'c1', businessId: 'b1', businessRole: 'consultant', homeBusinessId: 'b9', acting: 'consultant' }
+
+  it('staff may not create, edit or delete one, even their own', () => {
+    for (const type of ['suppliers', 'venues']) {
+      expect(can(STAFF, 'create', { type })).toEqual({ ok: false, reason: 'OWNER_ONLY_TYPE' })
+      for (const a of ['edit', 'delete']) expect(can(STAFF, a, { type, doc: mine })).toEqual({ ok: false, reason: 'OWNER_ONLY_TYPE' })
+    }
+  })
+  it('owner and consultant may', () => {
+    for (const type of ['suppliers', 'venues']) {
+      expect(can(CONSULTANT, 'create', { type })).toEqual({ ok: true })
+      expect(can(OWNER, 'create', { type })).toEqual({ ok: true })
+    }
+  })
+  it('editTaxonomy stays OWNER_ONLY for staff; products, recipes and supplier orders stay open', () => {
+    expect(can(STAFF, 'editTaxonomy', { type: 'taxonomyTerms', doc: mine })).toEqual({ ok: false, reason: 'OWNER_ONLY' })
+    for (const type of ['products', 'recipes', 'purchaseOrders']) expect(can(STAFF, 'create', { type })).toEqual({ ok: true })
+  })
+})
+
 describe('plan 549: manageRequests', () => {
   it('any member of the business may, with or without a doc; another business and no role may not', () => {
     for (const u of [OWNER, STAFF]) {

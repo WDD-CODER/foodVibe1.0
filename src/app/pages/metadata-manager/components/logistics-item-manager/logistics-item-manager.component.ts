@@ -136,6 +136,11 @@ export class LogisticsItemManagerComponent {
   readonly removedOpen = this.removedOpen_.asReadonly()
 
   // 5. COMPUTED
+  /** Plan 918: the translated reason the whole card is read-only for staff, or null. */
+  protected readonly staffWhy_ = computed(() =>
+    this.isLoggedIn() && !this.taxonomy.canAdd() ? this.translation.translate('no_permission') : null
+  )
+
   /** The section select's options: built-in, shared and own sections, then the add option last. */
   protected readonly sectionOptions = computed(() => [
     ...this.registry.sections_().map((s) => ({ value: s, label: this.registry.sectionLabel(s) })),
@@ -170,7 +175,7 @@ export class LogisticsItemManagerComponent {
             typeKey: `logistics_type_${term.answerType}`,
             environmentKeys: ENVIRONMENTS.filter((e) => term.environments?.includes(e)),
             canEdit: this.taxonomy.canEdit(term) && !hidden,
-            canRemove: !hidden && (!shared || this.isAdmin() || this.isOwner())
+            canRemove: !hidden && (shared ? this.isAdmin() || this.isOwner() : this.taxonomy.canEdit(term))
           }
         })
     }))
@@ -206,7 +211,7 @@ export class LogisticsItemManagerComponent {
 
   /** Adds, re-adds a removed own question, or saves the edit. Resolves true when it stored. */
   async onSubmit(): Promise<boolean> {
-    if (!this.requireSignIn() || this.saving_()) return false
+    if (!this.requireSignIn() || this.saving_() || this.staffWhy_()) return false
     const draft = this.draft_()
     const key = draft.text.trim()
     if (!key) return false

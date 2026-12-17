@@ -23,6 +23,8 @@ import { TranslatePipe } from 'src/app/core/pipes/translation-pipe.pipe'
 import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
 import { LoaderComponent } from 'src/app/shared/loader/loader.component'
 import { UserService } from '@services/user.service'
+import { PermissionService } from '@services/permission.service'
+import { UserMsgService } from '@services/user-msg.service'
 import { RequireAuthService } from 'src/app/core/utils/require-auth.util'
 import { LoggingService } from '@services/logging.service'
 import { ConfirmModalService } from '@services/confirm-modal.service'
@@ -87,7 +89,16 @@ export class SupplierListComponent implements OnInit, OnDestroy {
     { id: 'select', track: 'auto', min: '1.75rem', phoneTrack: '28px', phoneMin: '28px', hideOnTouchPhone: true }
   ]
 
-  protected readonly isLoggedIn = inject(UserService).isLoggedIn
+  private readonly isLoggedIn = inject(UserService).isLoggedIn
+  private readonly permission = inject(PermissionService)
+  private readonly userMsg = inject(UserMsgService)
+  /** Plan 918: true for staff, who read the suppliers but never add, change or delete one. */
+  protected readonly staffLocked_ = computed(() => this.permission.isLockedForStaff('create', { type: 'suppliers' }))
+  /** Dictionary key explaining why the add, edit and delete controls are locked, or null when they work. */
+  protected readonly writeWhy_ = computed<string | null>(() => {
+    if (!this.isLoggedIn()) return 'sign_in_to_use'
+    return this.staffLocked_() ? 'no_permission' : null
+  })
   protected readonly supplierData = inject(SupplierDataService)
   private readonly kitchenState = inject(KitchenStateService)
   private readonly heroFab = inject(HeroFabService)
@@ -144,7 +155,9 @@ export class SupplierListComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.heroFab.setPageActions([{ labelKey: 'add_supplier', icon: 'plus', run: () => this.onAdd() }], 'replace')
+    // Staff get no add action on the phone button (plan 918); the list's own button explains why.
+    const add = { labelKey: 'add_supplier', icon: 'plus', run: () => this.onAdd() }
+    this.heroFab.setPageActions(this.staffLocked_() ? [] : [add], 'replace')
   }
 
   ngOnDestroy(): void {
@@ -259,6 +272,10 @@ export class SupplierListComponent implements OnInit, OnDestroy {
   protected async onBulkDeleteSelected(ids: string[]): Promise<void> {
     if (ids.length === 0) return
     if (!this.requireAuthService.requireAuth()) return
+    if (this.staffLocked_()) {
+      this.userMsg.onSetErrorMsg(this.translation.translate('no_permission'))
+      return
+    }
     const idSet = new Set(ids)
     const count = this.kitchenState.products_().filter((p) => getSupplierIds(p).some((id) => idSet.has(id))).length
     const suppliers = this.supplierData.allSuppliers_().filter((s) => idSet.has(s._id))

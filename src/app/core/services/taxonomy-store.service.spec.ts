@@ -110,6 +110,30 @@ describe('TaxonomyStore', () => {
       expect(store.canEdit(shared)).toBeTrue()
     })
 
+    it('staff add and edit no term; the owner does; a platform admin edits a shared one (plan 918)', async () => {
+      await store.ensureLoaded()
+      const shared = store.find('allergen', 'nuts')!
+      const own = store.find('allergen', 'lupin')!
+      const base = { _id: 'u1', name: 'u', email: 'u@x', businessId: 'b1' }
+
+      user.set({ ...base, businessRole: 'staff' })
+      expect(store.canAdd()).toBeFalse()
+      expect(store.canEdit(own)).toBeFalse()
+      expect(store.canEdit(shared)).toBeFalse()
+      const refused = await store.updateByKey('allergen', 'lupin', { sortOrder: 5 }).catch((e: unknown) => e)
+      expect(refused).toEqual(jasmine.any(TermReadOnlyError))
+      expect(store.errorMessage(refused)).toBe('no_permission')
+      expect(storage.put).not.toHaveBeenCalled()
+
+      user.set({ ...base, businessRole: 'owner' })
+      expect(store.canAdd()).toBeTrue()
+      expect(store.canEdit(own)).toBeTrue()
+      expect(store.canEdit(shared)).toBeFalse()
+
+      user.set({ ...base, businessRole: 'owner', isPlatformAdmin: true })
+      expect(store.canEdit(shared)).toBeTrue()
+    })
+
     it('updateByKey / removeByKey refuse a shared term for a non-admin', async () => {
       await store.ensureLoaded()
       await expectAsync(store.updateByKey('allergen', 'nuts', { sortOrder: 5 })).toBeRejectedWith(

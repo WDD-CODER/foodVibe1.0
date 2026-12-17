@@ -62,7 +62,7 @@ describe('StationManagerComponent', () => {
         { provide: TranslationService, useValue: { translate: (k: string) => k } },
         { provide: UserService, useValue: { isLoggedIn: loggedIn_, isAdmin_: signal(false) } },
         { provide: AuthModalService, useValue: authModal },
-        { provide: TaxonomyStore, useValue: { errorMessage: () => null } }
+        { provide: TaxonomyStore, useValue: { errorMessage: () => null, canAdd: () => true } }
       ]
     }).compileComponents()
     fixture = TestBed.createComponent(StationManagerComponent)

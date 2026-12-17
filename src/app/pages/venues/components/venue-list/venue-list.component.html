@@ -34,7 +34,7 @@
       type="button"
       class="c-btn-primary"
       (click)="onAddPlace()"
-      [appDisabledWhy]="!isLoggedIn() ? ('sign_in_to_use' | translatePipe) : null"
+      [appDisabledWhy]="writeWhy_() ? (writeWhy_()! | translatePipe) : null"
     >
       <lucide-icon name="plus" [size]="18"></lucide-icon>
       <span class="btn-label">{{ 'add' | translatePipe }}</span>
@@ -44,7 +44,7 @@
   <ng-container shell-selection-bar>
     <app-selection-bar
       [selectionState]="selection"
-      [editableFields]="editableFields_()"
+      [editableFields]="staffLocked_() ? [] : editableFields_()"
       (bulkDelete)="onBulkDeleteSelected($event)"
       (bulkEdit)="onBulkEdit($event)"
     />
@@ -161,7 +161,7 @@
               class="c-icon-btn"
               (click)="onEdit(item._id); $event.stopPropagation()"
               [attr.aria-label]="'edit' | translatePipe"
-              [appDisabledWhy]="!isLoggedIn() ? ('sign_in_to_use' | translatePipe) : null"
+              [appDisabledWhy]="writeWhy_() ? (writeWhy_()! | translatePipe) : null"
             >
               <lucide-icon name="pencil" [size]="16"></lucide-icon>
             </button>
@@ -173,7 +173,7 @@
                 class="c-icon-btn danger"
                 (click)="onDelete(item); $event.stopPropagation()"
                 [attr.aria-label]="'delete' | translatePipe"
-                [appDisabledWhy]="!isLoggedIn() ? ('sign_in_to_use' | translatePipe) : null"
+                [appDisabledWhy]="writeWhy_() ? (writeWhy_()! | translatePipe) : null"
               >
                 <lucide-icon name="trash-2" [size]="16"></lucide-icon>
               </button>

@@ -37,6 +37,7 @@ describe('CoefficientManagerComponent', () => {
       'add',
       'updateByKey',
       'removeByKey',
+      'canAdd',
       'canEdit',
       'isShared',
       'errorMessage',
@@ -48,6 +49,7 @@ describe('CoefficientManagerComponent', () => {
     store.terms.and.callFake(((kind: string) => signal(kind === 'eventType' ? eventTypes : servingTypes)) as never)
     store.find.and.callFake(((kind: string, key: string) =>
       (kind === 'eventType' ? eventTypes : servingTypes).find((t) => t.key === key)) as never)
+    store.canAdd.and.returnValue(true)
     store.isShared.and.callFake(((t: Term) => t.userId === '__master__') as never)
     store.canEdit.and.callFake(((t: Term) => t.userId !== '__master__' || isAdmin) as never)
     store.add.and.returnValue(Promise.resolve({} as never))

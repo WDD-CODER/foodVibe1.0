@@ -10,6 +10,7 @@ import { EquipmentDataService } from '@services/equipment-data.service'
 import { CloudinaryService } from '@services/cloudinary.service'
 import { UserMsgService } from '@services/user-msg.service'
 import { TranslationService } from '@services/translation.service'
+import { PermissionService } from '@services/permission.service'
 import { RequireAuthService } from 'src/app/core/utils/require-auth.util'
 import { VenueProfile } from '@models/venue.model'
 import { TEST_LUCIDE_ICONS } from 'src/testing/test-lucide-icons'
@@ -107,6 +108,25 @@ describe('VenueFormComponent (pending-changes guard contract)', () => {
     expect(ok).toBeFalse()
     expect(component.isSubmitted).toBeFalse()
     expect(venueData.addVenue).not.toHaveBeenCalled()
+  })
+
+  it('plan 918: staff see the venue read-only, every button but Cancel says why, and nothing is unsaved', async () => {
+    spyOn(PermissionService.prototype, 'isLockedForStaff').and.returnValue(true)
+    await setup({
+      ...VENUE,
+      contacts: [{ name: 'דנה' }],
+      videos: [{ url: 'https://v.example/1' }],
+      availableInfrastructure: [{ equipmentId: 'e1', availableQuantity: 2 }]
+    })
+    const host = fixture.nativeElement as HTMLElement
+    expect(host.querySelector<HTMLInputElement>('#nameHebrew')!.disabled).toBeTrue()
+    const open = Array.from(host.querySelectorAll<HTMLInputElement | HTMLButtonElement>('input, textarea, button'))
+      .filter((el) => !el.disabled && el.getAttribute('aria-disabled') !== 'true')
+      .map((el) => el.textContent?.trim())
+    expect(open).toEqual(['cancel'])
+    expect(host.querySelector('app-hours-editor')).toBeNull()
+    expect(host.querySelector('.venue-hours-line')?.textContent).toContain('08:00')
+    expect(component.hasRealChanges()).toBeFalse()
   })
 
   it('plan 540: a 400 too_big on nameHebrew marks the name and adds no toast of its own', async () => {

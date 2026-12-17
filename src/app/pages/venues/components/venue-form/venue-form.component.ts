@@ -47,11 +47,13 @@ import { isoToLocalEpoch, todayIso } from 'src/app/core/utils/date-input.util'
 import {
   checkHoursRow,
   draftToHours,
+  formatVenueHoursLines,
   hoursToDraft,
   isBrokenHours,
   type HoursDraftRow
 } from 'src/app/core/utils/venue-hours.util'
-import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
+import { DisabledWhyDirective } from 'src/app/shared/tooltip/disabled-why.directive'
+import { PermissionService } from '@services/permission.service'
 
 /** Plan 373 (Q1 = a): any https:// link is accepted as a tour video. */
 const HTTPS_URL = /^\s*https:\/\/\S+\s*$/i
@@ -66,7 +68,7 @@ const ENV_TYPES: EnvironmentType[] = ['professional_kitchen', 'outdoor_field', '
   selector: 'app-venue-form',
   standalone: true,
   imports: [
-    TooltipDirective,
+    DisabledWhyDirective,
     SelectOnFocusDirective,
     CommonModule,
     ReactiveFormsModule,
@@ -97,7 +99,13 @@ export class VenueFormComponent implements OnInit, PendingChangesComponent {
   private readonly userMsg = inject(UserMsgService)
   private readonly translation = inject(TranslationService)
   private readonly cloudinary = inject(CloudinaryService)
+  private readonly permission = inject(PermissionService)
 
+  /** Plan 918: staff read a venue but never save one: the fields are read-only and the locked buttons say why. */
+  protected readonly readOnly_ = computed(() => this.permission.isLockedForStaff('edit', { type: 'venues' }))
+  protected readonly lockWhy_ = computed(() => (this.readOnly_() ? this.translation.translate('no_permission') : null))
+  /** The saved hours as text lines, shown instead of the hours editor when the form is read-only. */
+  protected readonly hoursLines_ = signal<string[]>([])
   protected venueForm_!: FormGroup
   protected isEditMode_ = signal(false)
   private readonly saving = useSavingState()
@@ -194,6 +202,7 @@ export class VenueFormComponent implements OnInit, PendingChangesComponent {
         this.isEditMode_.set(true)
         this.hydrateForm(venue)
       }
+      if (this.readOnly_()) this.venueForm_.disable({ emitEvent: false })
       this.unsaved_.markSaved()
     })
   }
@@ -277,6 +286,7 @@ export class VenueFormComponent implements OnInit, PendingChangesComponent {
     ;(v.videos ?? []).forEach((video) => this.videosArray.push(this.videoRow_(video)))
     this.location_.set(v.location ?? null)
     this.hoursRows_.set((v.operatingHours ?? []).map(hoursToDraft))
+    this.hoursLines_.set(formatVenueHoursLines(v.operatingHours))
   }
 
   /** Equipment may finish loading after the venue was hydrated: re-place rows, only while the user has not edited. */

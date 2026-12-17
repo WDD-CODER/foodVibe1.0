@@ -34,7 +34,7 @@ const { PRODUCT_NAME_TAKEN, findProductNameClash, isRename } = require('../utils
 const { PHONE_TAKEN, findLiveClientByPhoneKey, insertClientOrJoin, refreshClientEvents } = require('../utils/client-upsert');
 // Plan 913: a delete remembers what it took away (recipe lines, supplier prices) so a restore puts it back.
 const { DeleteLinksRefusal, stripProductFromRecipes, restoreProductLines, unlinkSupplierRemembering, relinkSupplier } = require('../utils/delete-links');
-const { assertCan, staffProjection, stripMoneyFields, moneyFieldsChanged, hideMoneyFromStaff, restoreHiddenMoney, LOCKED_TAXONOMY_KINDS, SYSTEM_TYPES } = require('../utils/permissions');
+const { assertCan, staffProjection, stripMoneyFields, moneyFieldsChanged, hideMoneyFromStaff, restoreHiddenMoney, OWNER_ONLY_TYPES, SYSTEM_TYPES } = require('../utils/permissions');
 
 const router = Router();
 
@@ -212,14 +212,13 @@ async function withLinkedMenuFile(req, type, body) {
   return linked ? { ...rest, sourceFileId: linked } : rest;
 }
 
-/** Plan 427: permission action for changing or deleting a stored doc (locked taxonomy kinds are owner-only). */
-const writeAction = (type, doc, fallback) =>
-  type === TAXONOMY && LOCKED_TAXONOMY_KINDS.includes(doc?.kind) ? 'editTaxonomy' : fallback;
+/** Plans 427, 918: permission action for writing a doc; a taxonomy term of any kind is owner-only. */
+const writeAction = (type, fallback) => (type === TAXONOMY ? 'editTaxonomy' : fallback);
 
 /** Plan 427: may this caller delete `doc`? Sends the 403 and returns false when not. System collections are exempt. */
 function authorizeDelete(req, res, type, doc) {
   if (SYSTEM_TYPES.includes(type)) return true;
-  return assertCan(req, res, writeAction(type, doc, 'delete'), { type, doc });
+  return assertCan(req, res, writeAction(type, 'delete'), { type, doc });
 }
 
 /**
@@ -228,22 +227,20 @@ function authorizeDelete(req, res, type, doc) {
  */
 function authorizeEdit(req, res, type, current, merged) {
   if (SYSTEM_TYPES.includes(type)) return true;
-  // Locked kinds are owner-only whether the stored term or the resulting one is in a locked kind.
-  const action = writeAction(type, merged, writeAction(type, current, 'edit'));
-  if (!assertCan(req, res, action, { type, doc: current })) return false;
+  if (!assertCan(req, res, writeAction(type, 'edit'), { type, doc: current })) return false;
   if (moneyFieldsChanged(type, current, merged)) return assertCan(req, res, 'editMoney', { type, doc: current });
   return true;
 }
 
 /**
- * Plan 427: extra Trash filter by role. Owner: whole Trash. Staff: only items they created. Any other role is
- * refused (403 sent, `null` returned).
+ * Plan 427: extra Trash filter by role. Owner: whole Trash. Staff: only items they created, and nothing of an
+ * owner-only type (plan 918). Anything else is refused (403 sent, `null` returned).
  */
-function trashOwnerFilter(req, res) {
+function trashOwnerFilter(req, res, type) {
   const role = req.user?.businessRole;
   if (role === 'owner' || role === 'consultant') return {};
-  if (role === 'staff') return { createdBy: req.user.userId };
-  assertCan(req, res, 'delete', {});
+  if (role === 'staff' && !OWNER_ONLY_TYPES.has(type)) return { createdBy: req.user.userId };
+  assertCan(req, res, 'delete', { type });
   return null;
 }
 
@@ -489,7 +486,7 @@ router.get('/:type/trash', verifyToken, requireSoftDelete, async (req, res) => {
 
 router.put('/:type/trash/restore-all', verifyToken, requireSoftDelete, async (req, res) => {
   try {
-    const own = trashOwnerFilter(req, res);
+    const own = trashOwnerFilter(req, res, req.params.type);
     if (!own) return;
     const trashFilter = { ...scopeFilter(req), ...own, ...IN_TRASH };
     if (req.params.type === 'products') {
@@ -654,7 +651,9 @@ router.post('/:type', verifyToken, async (req, res) => {
     if (shared && !isPlatformAdmin(req)) return res.status(403).json({ error: 'Only an admin can add a shared term' });
     // Plan 427: permission before any write; a staff member's new doc is saved without money fields.
     if (!SYSTEM_TYPES.includes(entityType)) {
-      if (!assertCan(req, res, writeAction(entityType, safeEntity, 'create'), { type: entityType })) return;
+      // A shared term is a master document: only the platform admin gets here with one, whatever his role in the business.
+      const ctx = { type: entityType, ...(shared && { doc: { businessId: MASTER_BUSINESS_ID } }) };
+      if (!assertCan(req, res, writeAction(entityType, 'create'), ctx)) return;
       if (req.user.businessRole === 'staff') {
         safeEntity = stripMoneyFields(entityType, safeEntity);
         // A supplier source is only valid with its price (product schema), so a stripped source is dropped.
@@ -1535,7 +1534,7 @@ router.delete('/:type/bulk', verifyToken, async (req, res) => {
 // ---------------------------------------------------------------------------
 router.delete('/:type/trash', verifyToken, requireSoftDelete, async (req, res) => {
   try {
-    const own = trashOwnerFilter(req, res);
+    const own = trashOwnerFilter(req, res, req.params.type);
     if (!own) return;
     const docs = await col(req.params.type)
       .find({ ...scopeFilter(req), ...own, ...IN_TRASH }, { projection: { _id: 1, userId: 1, businessId: 1, _masterId: 1, deletedAt: 1, deletedBy: 1 } })
