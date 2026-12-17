@@ -140,10 +140,10 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Stop the CSV writer from turning real negative numbers into text — a cell that is a number, or text of the form `-` digits with an optional `.` digits, is written as is; every other `=`, `+`, `-`, `@` start keeps the apostrophe; replace the old `'-1'` case in the spec by the `-100.00` cases above — src/app/core/utils/csv.util.ts, src/app/core/utils/csv.util.spec.ts
-- [ ] A2: Book a supplier credit note on the opposite sides of the journal — in `buildJournalRows` read `invoice.isCreditNote`, take the absolute value of the line sum, compute net, VAT and gross as today, then write purchases and `input_vat` in the Credit column and the supplier row in the Debit column; ordinary invoices stay as they are — src/app/core/utils/accounting-export.util.ts
-- [ ] A3: Prove both credit-note shapes of the finding and the balance in the journal spec — cases for stored -118 / VAT included, stored 59 / VAT included, a `patur` credit note, an ordinary 118 unchanged, balanced entries, and no apostrophe in `journalCsv` text for these rows — src/app/core/utils/accounting-export.util.spec.ts
-- [ ] A4: Tell the accountant how a credit note appears in the file — add a "Credit notes" section with the 118 example (purchases Credit 100.00, input_vat Credit 18.00, supplier Debit 118.00) and the "amounts are always positive numbers" rule — docs/finance/accounting-export-format.md
+- [x] A1: Stop the CSV writer from turning real negative numbers into text — a cell that is a number, or text of the form `-` digits with an optional `.` digits, is written as is; every other `=`, `+`, `-`, `@` start keeps the apostrophe; replace the old `'-1'` case in the spec by the `-100.00` cases above — src/app/core/utils/csv.util.ts, src/app/core/utils/csv.util.spec.ts
+- [x] A2: Book a supplier credit note on the opposite sides of the journal — in `buildJournalRows` read `invoice.isCreditNote`, take the absolute value of the line sum, compute net, VAT and gross as today, then write purchases and `input_vat` in the Credit column and the supplier row in the Debit column; ordinary invoices stay as they are — src/app/core/utils/accounting-export.util.ts
+- [x] A3: Prove both credit-note shapes of the finding and the balance in the journal spec — cases for stored -118 / VAT included, stored 59 / VAT included, a `patur` credit note, an ordinary 118 unchanged, balanced entries, and no apostrophe in `journalCsv` text for these rows — src/app/core/utils/accounting-export.util.spec.ts
+- [x] A4: Tell the accountant how a credit note appears in the file — add a "Credit notes" section with the 118 example (purchases Credit 100.00, input_vat Credit 18.00, supplier Debit 118.00) and the "amounts are always positive numbers" rule — docs/finance/accounting-export-format.md
 
 ## Technical Considerations
 - Client only. `server/routes/ai/invoices.js` `withoutSigns` stays: a credit note's rows are for the record and the minus signs must not flag them unreadable (plan 881). The export reads `isCreditNote`, never the sign.
@@ -164,3 +164,5 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - behaviour: only a plain number escapes the apostrophe guard; any other text starting with `=`, `+`, `-` or `@` keeps it.
 - Size: 6 files in scope, 3 code files.
 - Overlap: plan 921 changes `buildJournalRows` and this plan's spec file too; 921 lists this plan in its Depends-on.
+- Evidence: ng test csv + accounting-export + import-file specs -> exit 0, 47 of 47 SUCCESS; pnpm run build -> 0; pnpm run lint -> 0 (0 errors).
+- [human] Done-when item (Excel check) not ticked.

@@ -7,11 +7,13 @@ export interface CsvColumn<T> {
 
 const BOM = '\uFEFF'
 const FORMULA_START = /^[=+\-@]/
+/** A plain negative number (`-` digits, optional decimals): Excel reads it as a number, never as a formula. */
+const PLAIN_NUMBER = /^-\d+(\.\d+)?$/
 
 /** One cell: a leading `'` when it could run as a spreadsheet formula, quotes when it holds a comma, quote or break. */
 function cell(raw: string | number | null | undefined): string {
   let text = raw === null || raw === undefined ? '' : String(raw)
-  if (FORMULA_START.test(text)) text = `'${text}`
+  if (typeof raw !== 'number' && FORMULA_START.test(text) && !PLAIN_NUMBER.test(text)) text = `'${text}`
   return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text
 }
 

@@ -41,6 +41,19 @@ EntryNo,Date,DocumentNo,SupplierName,SupplierTaxId,AccountRole,AccountCode,Debit
 - The rate and dealer type are the business settings (18 percent, `murshe` when absent).
 - Every entry's debits equal its credits to the agora.
 
+## Credit notes
+
+A supplier credit note (`isCreditNote`) is written on the opposite sides of an ordinary invoice, whichever sign its
+stored lines carry (the amounts are the absolute value of the line sum). Amounts in the file are always positive numbers.
+
+Example, a credit note of 118.00 with VAT included at 18 percent:
+
+- purchases: Credit 100.00
+- input_vat: Credit 18.00
+- supplier: Debit 118.00
+
+A `patur` dealer's credit note has no `input_vat` row: purchases Credit 118.00, supplier Debit 118.00.
+
 ## Left out and to check
 
 - **Left out**: the invoice has no line with an amount. It is not in the file and is counted in the dialog.
