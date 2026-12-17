@@ -24,7 +24,7 @@ import {
   toWhatsAppPhone,
   type OrderHeader
 } from 'src/app/core/utils/supplier-orders.util'
-import { cleanFloat, formatQty } from 'src/app/core/engine/rounding'
+import { cleanFloat, formatMoney, formatQty } from 'src/app/core/engine/rounding'
 import { useSavingState } from 'src/app/core/utils/saving-state.util'
 import type { MenuEvent } from '@models/menu-event.model'
 import type { ProductionUnit } from '@models/production-unit.model'
@@ -36,6 +36,7 @@ import { ProductionUnitDataService } from '@services/production-unit-data.servic
 import { TranslationService } from '@services/translation.service'
 import { UserMsgService } from '@services/user-msg.service'
 import { UserService } from '@services/user.service'
+import { PermissionService } from '@services/permission.service'
 import { StockCountService } from 'src/app/pages/inventory/services/stock-count.service'
 import { LoggingService } from '@services/logging.service'
 import type { OnHandRow } from '@schemas/stock/stock-count-input.schema'
@@ -51,7 +52,18 @@ export type UnitTab = 'purchase' | 'prep'
 interface CardView {
   card: MergedCard
   /** The first line is the card's own order text; the rows are what the card shows. */
-  rows: { line: MergedLine; qty: string; unit: string; purchase: string; split: string }[]
+  rows: {
+    line: MergedLine
+    qty: string
+    unit: string
+    purchase: string
+    split: string
+    /** Plan 940: the line price; null for staff or when the price is unknown. */
+    price: string | null
+    covered: boolean
+  }[]
+  /** Plan 940: the card total for a money role ('≥' first when a line has no price); null for staff. */
+  total: string | null
   changed: boolean
   diffs: { name: string; text: string }[]
   sentAt: number | null
@@ -101,6 +113,9 @@ export class ProductionUnitsPage {
   private readonly user_ = inject(UserService)
   private readonly stockCounts_ = inject(StockCountService)
   private readonly logging_ = inject(LoggingService)
+  private readonly permission_ = inject(PermissionService)
+  /** Plan 940: money (line prices and totals) only for a money role. */
+  protected readonly showMoney_ = computed(() => this.permission_.can('editMoney', { type: 'menuEvents' }))
   /** Plan 854: the counted stock; empty until it arrives, or when it is refused or fails (the full list shows). */
   private readonly onHand_ = signal<readonly OnHandRow[]>([])
   private readonly saving_ = useSavingState()
@@ -191,6 +206,7 @@ export class ProductionUnitsPage {
 
   protected readonly cardViews_ = computed<CardView[]>(() => {
     const sent = this.unit_()?.sent
+    const money = this.showMoney_()
     return this.purchases_().cards.map((card) => {
       const snapshot = sent?.[card.key]
       const { changed, diffs } = changedSinceSent(card, snapshot)
@@ -203,9 +219,12 @@ export class ProductionUnitsPage {
             qty: String(view.qty),
             unit: view.unit,
             purchase: view.purchase,
-            split: this.split_(line.perEvent, line.unit, line.buyQty)
+            split: this.split_(line.perEvent, line.unit, line.buyQty),
+            price: money && line.lineCost != null ? formatMoney(line.lineCost) : null,
+            covered: line.stock?.covered === true
           }
         }),
+        total: money ? this.totalText_(card.total, card.partial) : null,
         changed,
         diffs: diffs.map((d) => ({
           name: d.name,
@@ -217,6 +236,20 @@ export class ProductionUnitsPage {
       }
     })
   })
+
+  /** Plan 940: the sum of the card totals (money roles only), marked partial when any card is. */
+  protected readonly grandTotal_ = computed(() => {
+    if (!this.showMoney_()) return null
+    const cards = this.purchases_().cards
+    return this.totalText_(
+      cards.reduce((sum, c) => sum + c.total, 0),
+      cards.some((c) => c.partial)
+    )
+  })
+
+  private totalText_(total: number, partial: boolean): string {
+    return (partial ? '≥ ' : '') + formatMoney(total)
+  }
 
   protected readonly stations_ = computed<StationGroup[]>(() => {
     const groups = new Map<string, StationGroup>()
