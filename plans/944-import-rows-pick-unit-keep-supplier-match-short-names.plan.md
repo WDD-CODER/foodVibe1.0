@@ -66,6 +66,7 @@ src/app/core/utils/product-name-match.util.spec.ts
 src/app/pages/inventory/components/product-import/invoice-import.util.ts
 src/app/pages/inventory/components/product-import/product-import.component.ts
 src/app/pages/inventory/components/product-import/product-import.component.spec.ts
+src/app/pages/diagnosis/components/diag-invoice-queue/diag-invoice-queue.component.spec.ts
 ```
 
 ## Read Scope
