@@ -509,6 +509,22 @@ describe('RecipeCostService', () => {
       expect(status.missing).toEqual([{ kind: 'unpriced', productId: 'oil', name: 'שמן', recipeIds: ['salad'] }])
     })
 
+    it('plan 917: a product whose sources come without a price (a staff read) costs 0 and marks the recipe partial', () => {
+      const staffTomato = {
+        ...tomato(),
+        sources: [{ supplierId: 's1' }, { supplierId: 's2' }],
+        purchaseOptions: [{ unitSymbol: 'box', conversionRate: 10 }]
+      } as unknown as Product
+      productsSignal.set([staffTomato])
+      const recipe = createRecipe({ _id: 'r', ingredients: [ing('tomato', 1, 'kg'), ing('tomato', 2, 'box')] })
+      const status = service.computeRecipeCostStatus(recipe)
+      expect(status.cost).toBe(0)
+      expect(Number.isNaN(status.cost)).toBeFalse()
+      expect(status.partial).toBe(true)
+      expect(status.missing).toEqual([{ kind: 'unpriced', productId: 'tomato', name: 'עגבנייה', recipeIds: ['r'] }])
+      expect(service.getCostForIngredient(recipe.ingredients[0])).toBe(0)
+    })
+
     it('is not partial when every product is priced', () => {
       productsSignal.set([tomato()])
       const status = service.computeRecipeCostStatus(createRecipe({ _id: 'r', ingredients: [ing('tomato', 1, 'kg')] }))

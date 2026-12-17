@@ -209,6 +209,16 @@ describe('writes answered without money', () => {
     expect(storedProduct.purchaseOptions).toEqual(TOMATOES.purchaseOptions)
   })
 
+  it('a staff product save from the form (price 0 on each supplier) keeps the stored prices', async () => {
+    const staffCopy = one(await get('products', STAFF))
+    const sources = staffCopy.sources.map(s => ({ ...s, price: 0 }))
+    const res = await request(app).put('/api/v1/data/products/p-tom').set(as(STAFF)).send({ ...staffCopy, sources, minStockLevel: 2 })
+    expect(res.status).toBe(200)
+    const storedProduct = await testDb().collection('products').findOne({ _id: 'p-tom' })
+    expect(storedProduct.sources).toEqual(TOMATOES.sources)
+    expect(storedProduct.minStockLevel).toBe(2)
+  })
+
   it('a staff save of his event keeps the labour rates and the deposit he never saw', async () => {
     const staffCopy = one(await get('menuEvents', STAFF))
     const res = await request(app).put('/api/v1/data/menuEvents/ev-cater').set(as(STAFF)).send({ ...staffCopy, name: 'קייטרינג גדול' })
@@ -216,6 +226,22 @@ describe('writes answered without money', () => {
     expect(res.body.labour.map(l => l.rate)).toEqual([undefined, undefined, undefined])
     const storedEvent = await testDb().collection('menuEvents').findOne({ _id: 'ev-cater' })
     expect(storedEvent).toMatchObject({ name: 'קייטרינג גדול', labour: LABOUR, deposit: { amount: 15000, date: '2026-12-01' }, pricePerGuest: 255 })
+  })
+
+  it('a staff event save that sends caches built without prices keeps the stored ones', async () => {
+    const pricing = { foodCost: 9000, revenue: 30600, profit: 17600, profitPct: 57.5, partial: false, computedAt: 5 }
+    const tags = { foodCostPct: 29.4, primaryServingStyle: 'buffet' }
+    await testDb().collection('menuEvents').updateOne({ _id: 'ev-cater' }, { $set: { pricing, performanceTags: tags } })
+    const staffCopy = one(await get('menuEvents', STAFF))
+    expect(staffCopy.pricing).toBeUndefined()
+    expect(staffCopy.performanceTags).toEqual({ primaryServingStyle: 'buffet' })
+    const zero = { foodCost: 0, revenue: 0, profit: 0, profitPct: null, partial: true, computedAt: 6 }
+    const res = await request(app).put('/api/v1/data/menuEvents/ev-cater').set(as(STAFF))
+      .send({ ...staffCopy, pricing: zero, performanceTags: { primaryServingStyle: 'buffet', foodCostPct: 0 } })
+    expect(res.status).toBe(200)
+    const storedEvent = await testDb().collection('menuEvents').findOne({ _id: 'ev-cater' })
+    expect(storedEvent.pricing).toEqual(pricing)
+    expect(storedEvent.performanceTags).toEqual(tags)
   })
 
   it('a staff POST answers without the money of the new doc', async () => {

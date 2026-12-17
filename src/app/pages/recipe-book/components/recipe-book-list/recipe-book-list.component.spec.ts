@@ -116,6 +116,17 @@ describe('RecipeBookListComponent', () => {
     expect(component).toBeTruthy()
   })
 
+  it('plan 917: a staff user has no cost column and no ₪ amount; the owner keeps them', () => {
+    mockUserSignal.set({ _id: 's1', businessRole: 'staff' })
+    fixture.detectChanges()
+    expect((component as any).columns_().map((c: { id: string }) => c.id)).not.toContain('cost')
+    expect(fixture.nativeElement.querySelector('.col-cost')).toBeNull()
+    expect(fixture.nativeElement.textContent).not.toContain('₪')
+    mockUserSignal.set({ _id: 'o1', businessRole: 'owner' })
+    fixture.detectChanges()
+    expect((component as any).columns_().map((c: { id: string }) => c.id)).toContain('cost')
+  })
+
   it('loads its own data, and shows its own loader with no empty state while the catalog loads (plan 896)', () => {
     expect(recipeData.ensureLoaded).toHaveBeenCalled()
     expect(dishData.ensureLoaded).toHaveBeenCalled()

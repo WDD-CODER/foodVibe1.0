@@ -115,7 +115,7 @@ export class InventoryProductListComponent implements OnInit, OnDestroy {
    * column in `fall` order — unit → supplier → allergens → category, then the price (plan 747). Only the name and
    * the actions always stay. A one-line column's `min` is its content plus the cell padding.
    */
-  protected readonly columns: readonly ListColumn[] = [
+  private readonly allColumns_: readonly ListColumn[] = [
     { id: 'name', track: '2fr', min: '12rem', phoneMin: '8rem', stay: true },
     { id: 'category', track: '1fr', min: '7rem', fall: 4 },
     { id: 'allergens', track: '1fr', min: '7rem', fall: 3 },
@@ -138,6 +138,11 @@ export class InventoryProductListComponent implements OnInit, OnDestroy {
   protected readonly unitRegistry = inject(UnitRegistryService)
   protected readonly isLoggedIn = inject(UserService).isLoggedIn
   private readonly permission = inject(PermissionService)
+  /** Plan 917 (ADR 0038): a staff user is never sent prices, so he gets no price column and no "unpriced" flags. */
+  protected readonly hidePrices_ = computed(() => this.permission.isStaff_())
+  protected readonly columns_ = computed<readonly ListColumn[]>(() =>
+    this.hidePrices_() ? this.allColumns_.filter((c) => c.id !== 'price') : this.allColumns_
+  )
   /** Staff may delete only the products they created (plan 428). */
   protected readonly canDelete_ = (product: Product): boolean =>
     this.permission.can('delete', { type: 'products', doc: product })
@@ -453,7 +458,7 @@ export class InventoryProductListComponent implements OnInit, OnDestroy {
   protected readonly displayRows_ = computed(() =>
     this.filteredProducts_().map((product) => {
       const validationStatus = this.getValidationStatus(product)
-      const unpriced = isProductUnpriced(product)
+      const unpriced = !this.hidePrices_() && isProductUnpriced(product)
       return {
         product,
         validationStatus,

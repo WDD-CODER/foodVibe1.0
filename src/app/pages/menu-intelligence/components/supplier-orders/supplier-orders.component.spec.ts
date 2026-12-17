@@ -64,6 +64,7 @@ describe('SupplierOrdersComponent', () => {
   let storedEvents: MenuEvent[]
   let updateMenuEvent: jasmine.Spy
   let isOwner: boolean
+  let isStaff: boolean
   let extraProducts: Product[]
   let orderList: WritableSignal<PurchaseOrder[]>
   let orderState: WritableSignal<EntityLoadState>
@@ -107,7 +108,7 @@ describe('SupplierOrdersComponent', () => {
         { provide: TranslationService, useValue: translation },
         { provide: ProductDataService, useValue: { updateProduct: () => Promise.resolve() } },
         { provide: MenuEventDataService, useValue: { allMenuEvents_: signal(storedEvents), updateMenuEvent } },
-        { provide: PermissionService, useValue: { can: () => isOwner } },
+        { provide: PermissionService, useValue: { can: () => isOwner, isStaff_: () => isStaff } },
         {
           provide: PurchaseOrderDataService,
           useValue: {
@@ -145,6 +146,7 @@ describe('SupplierOrdersComponent', () => {
     logWarn = jasmine.createSpy('warn')
     storedEvents = []
     isOwner = true
+    isStaff = false
     extraProducts = []
     updateMenuEvent = jasmine.createSpy('updateMenuEvent').and.callFake((e: MenuEvent) => Promise.resolve(e))
     orderList = signal<PurchaseOrder[]>([])
@@ -410,11 +412,38 @@ describe('SupplierOrdersComponent', () => {
       expect((updateMenuEvent.calls.mostRecent().args[0] as MenuEvent).supplierMoves).toEqual([])
     })
 
-    it('staff see the hint but no move or undo button', () => {
+    it('without money rights the hint stays but there is no move or undo button', () => {
       isOwner = false
       createWithOnion()
       expect(text()).toContain('cheaper_at_supplier')
       expect(buttons().length).toBe(0)
+    })
+
+    it('plan 917: staff get items and quantities, save and mark-sent, and no total, saving hint or price', async () => {
+      isOwner = false
+      isStaff = true
+      createWithOnion()
+      expect(text()).toContain('בצל')
+      expect(text()).not.toContain('cheaper_at_supplier')
+      expect(text()).not.toContain('supplier_orders_est_total')
+      expect(text()).not.toContain('supplier_orders_can_save')
+      expect(text()).not.toContain('₪')
+      expect(fixture.nativeElement.querySelector('.so-total')).toBeNull()
+      expect(fixture.nativeElement.querySelector('.so-saving')).toBeNull()
+      expect(fixture.nativeElement.querySelector('app-supplier-picker')).toBeNull()
+      expect(fixture.nativeElement.querySelector('.so-line-qty')?.textContent).toContain('2')
+      expect(fixture.nativeElement.querySelector('.so-order-save')).not.toBeNull()
+      click('.so-order-save')
+      await fixture.whenStable()
+      fixture.detectChanges()
+      expect(fixture.nativeElement.querySelector('.so-order-mark-sent')).not.toBeNull()
+    })
+
+    it('plan 917: the owner keeps the total and the saving hint', () => {
+      createWithOnion()
+      expect(fixture.nativeElement.querySelector('.so-total')).not.toBeNull()
+      expect(text()).toContain('cheaper_at_supplier')
+      expect(fixture.nativeElement.querySelector('.so-saving')).not.toBeNull()
     })
 
     it('the button is disabled while the event is not saved', () => {

@@ -214,21 +214,32 @@ function matchStoredRow(listKey, storedList, row, index) {
   return storedList[index]
 }
 
-/** Puts the stored value at `steps` into `incoming` wherever the incoming object lacks it (mutates `incoming`). */
-function restorePath(stored, incoming, steps) {
+/** True when `path` is, or lies inside, a MONEY_FIELDS path of `type`: a change there needs `editMoney`. */
+const isMoneyWritePath = (type, path) =>
+  (MONEY_FIELDS[type] || []).some(m => path === m || path.startsWith(`${m}.`) || path.startsWith(`${m}[]`))
+
+/**
+ * Puts the stored value at `steps` into `incoming` (mutates `incoming`), only where the stored document has one.
+ * A money field (`guarded`) is put back where the form sent nothing, null or 0 (absent, null and 0 are the same to the
+ * money check): any other value stays and the money check refuses it, as before. A cache the form computes without
+ * prices (`pricing`, `planSnapshot`, line costs) is not informed, so the stored value always wins.
+ */
+function restorePath(stored, incoming, steps, guarded) {
   if (!isPlainObject(stored) || !isPlainObject(incoming) || !steps.length) return
   const [{ key, list }, ...rest] = steps
   if (!rest.length) {
-    if (!(key in incoming) && stored[key] !== undefined) incoming[key] = structuredClone(stored[key])
+    const sent = incoming[key]
+    const notSent = sent === undefined || sent === null || sent === 0
+    if (stored[key] !== undefined && stored[key] !== null && (!guarded || notSent)) incoming[key] = structuredClone(stored[key])
     return
   }
   const storedChild = stored[key]
   const incomingChild = incoming[key]
-  if (!list) return restorePath(storedChild, incomingChild, rest)
+  if (!list) return restorePath(storedChild, incomingChild, rest, guarded)
   if (!Array.isArray(storedChild) || !Array.isArray(incomingChild)) return
   incomingChild.forEach((row, index) => {
     const storedRow = matchStoredRow(key, storedChild, row, index)
-    restorePath(storedRow, row, rest)
+    restorePath(storedRow, row, rest, guarded)
     // A whole row is compared as JSON (`labour`, `crew`): keep the stored key order so a restored row reads the same.
     if (isPlainObject(storedRow) && isPlainObject(row)) incomingChild[index] = inKeyOrder(storedRow, row)
   })
@@ -244,14 +255,15 @@ function inKeyOrder(model, row) {
 
 /**
  * Plan 917: a staff save of a document read without its money (`hideMoneyFromStaff`) gets the hidden values back from
- * the stored document, so the save keeps the money and is not refused as a money change. Rows are matched by
- * supplier, unit, role or `_id`, else by position; a value is only copied where the stored row had one.
+ * the stored document, so the save keeps the money (and the caches built from it) and is not refused as a money
+ * change. Rows are matched by supplier, unit, role or `_id`, else by position; a value is only copied where the
+ * stored row had one.
  * Returns a deep copy of `incoming`.
  */
 function restoreHiddenMoney(type, stored, incoming) {
   const copy = structuredClone(incoming)
   if (!isPlainObject(stored) || !isPlainObject(copy)) return copy
-  for (const path of STAFF_HIDDEN_MONEY_FIELDS[type] || []) restorePath(stored, copy, parsePath(path))
+  for (const path of STAFF_HIDDEN_MONEY_FIELDS[type] || []) restorePath(stored, copy, parsePath(path), isMoneyWritePath(type, path))
   return copy
 }
 

@@ -178,6 +178,8 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
   private readonly heroFab_ = inject(HeroFabService)
   private readonly cdr_ = inject(ChangeDetectorRef)
   private readonly permission_ = inject(PermissionService)
+  /** Plan 917 (ADR 0038): a staff user is never sent prices; the price boxes and the net cost are not shown to him. */
+  protected readonly hidePrices_ = computed(() => this.permission_.isStaff_())
 
   unitRegistry = inject(UnitRegistryService)
   private readonly isAdmin_ = this.userService_.isAdmin_
@@ -1119,7 +1121,12 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
 
     const purchaseOptions = ((val.purchaseOptions ?? []) as PurchaseRowValue[]).map(toPurchaseOption)
 
-    const sources = buildSources(val, this.curProduct_()?.sources ?? [])
+    const existingSources = this.curProduct_()?.sources ?? []
+    const built = buildSources(val, existingSources)
+    // Plan 917: staff never got the price of the no-supplier row, so the form cannot rebuild it; send the stored row
+    // back as it came (the server puts its price back) instead of dropping it.
+    const hiddenGeneral = this.hidePrices_() ? existingSources.find((s) => s.supplierId === '') : undefined
+    const sources = hiddenGeneral && !built.some((s) => s.supplierId === '') ? [...built, hiddenGeneral] : built
 
     const productToSave: Product = {
       ...this.curProduct_()!,

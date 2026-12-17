@@ -280,6 +280,24 @@ describe('plan 917: staff never read money', () => {
     expect(incoming.sources[0].price).toBeUndefined()
   })
 
+  it('a price the form sends as 0 or null (it never got one) is the stored price again', () => {
+    const restored = restoreHiddenMoney('products', product, { sources: [{ supplierId: 's1', price: 0 }, { supplierId: 's2', price: null }] })
+    expect(restored.sources).toEqual([{ supplierId: 's1', price: 8.8, packPrice: 30 }, { supplierId: 's2', price: 10 }])
+  })
+
+  it('a real new price from staff is left as sent, so the money check still refuses it', () => {
+    const incoming = { sources: [{ supplierId: 's1', price: 9.5 }, { supplierId: 's2' }] }
+    const restored = restoreHiddenMoney('products', product, incoming)
+    expect(restored.sources[0].price).toBe(9.5)
+    expect(moneyFieldsChanged('products', product, { ...product, ...restored })).toBe(true)
+  })
+
+  it('a cache staff computed without prices never replaces the stored one', () => {
+    const stored = { pricing: { foodCost: 9000 }, performanceTags: { foodCostPct: 29.4 }, sections: [{ _id: 's', items: [{ _id: 'i', sellPrice: 40 }] }] }
+    const sent = { pricing: { foodCost: 0 }, performanceTags: { foodCostPct: 0 }, sections: [{ _id: 's', items: [{ _id: 'i', sellPrice: 12 }] }] }
+    expect(restoreHiddenMoney('menuEvents', stored, sent)).toEqual(stored)
+  })
+
   it('no price is created on a row that never had one', () => {
     const restored = restoreHiddenMoney('products', product, { sources: [{ supplierId: 's1' }, { supplierId: 's9' }] })
     expect(restored.sources).toEqual([{ supplierId: 's1', price: 8.8, packPrice: 30 }, { supplierId: 's9' }])

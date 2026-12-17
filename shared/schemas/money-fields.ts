@@ -60,6 +60,8 @@ export const STAFF_HIDDEN_MONEY_FIELDS: Record<string, readonly string[]> = {
     'supplierMoves',
     'pricing',
     'planSnapshot',
+    // Food cost as a share of the price: built from the prices, and zeroed by a staff save that never had them.
+    'performanceTags.foodCostPct',
     'sections[].items[].sellPrice',
     'sections[].items[].foodCostOverride',
     'closing.suppliers[].planned',

@@ -140,7 +140,10 @@ export class EventStageBarComponent {
     ['execution', 'post_production', 'finished'].includes(this.current_())
   )
   protected readonly history_ = computed(() => [...(this.event_()?.stageHistory ?? [])].sort((a, b) => b.at - a.at))
+  /** Plan 917 (ADR 0038): a staff user is never sent the deposit; its link, chip and fields leave the bar. */
+  protected readonly hideMoney_ = computed(() => this.permission.isStaff_())
   protected readonly detailsSummary_ = computed(() => {
+    if (this.hideMoney_()) return ''
     const deposit = this.event_()?.deposit
     const amount = deposit?.amount !== undefined && deposit.amount !== null ? formatMoney(deposit.amount) : ''
     return [amount, deposit?.date].filter(Boolean).join(' · ')
