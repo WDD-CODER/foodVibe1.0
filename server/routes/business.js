@@ -275,6 +275,40 @@ router.put('/front-desk/assistant-level', verifyToken, requireModule('frontdesk'
   }
 })
 
+// PUT /api/v1/business/front-desk/status  { status: 'active' | 'draft' } -> { status }  (plan 932: the owner switches her page on and off)
+router.put('/front-desk/status', verifyToken, requireModule('frontdesk'), async (req, res) => {
+  try {
+    const body = req.body
+    const keys = body && typeof body === 'object' ? Object.keys(body) : []
+    if (keys.length !== 1 || keys[0] !== 'status' || (body.status !== 'active' && body.status !== 'draft')) return res.status(400).json({ error: 'BAD_REQUEST_INPUT' })
+    const profile = await mongoose.connection.db.collection('frontDeskProfiles').findOne({ ...scopeFilter(req), ...LIVE })
+    if (!profile) return res.status(404).json({ error: 'NO_PROFILE' })
+    if (!assertCan(req, res, 'editFrontDesk', { type: 'frontDeskProfiles', doc: profile })) return
+    const from = profile.status ?? 'draft'
+    if (from === 'suspended') {
+      req.log.info({ event: 'business.front_desk_status.refused', reason: 'suspended' })
+      return res.status(409).json({ error: 'STATUS_SUSPENDED' })
+    }
+    const to = body.status
+    if ((from === 'draft') === (to === 'draft')) return res.json({ status: from })
+    const now = Date.now()
+    const actor = actorOf(req)
+    const entry = { at: now, by: actor.userId, byName: String(actor.name ?? '').slice(0, 80), from, to }
+    const merged = { ...profile, status: to, statusHistory: [...(profile.statusHistory ?? []), entry].slice(-50), updatedAt: now }
+    const check = checkStoredDoc('frontDeskProfiles', merged)
+    if (!check.ok) return res.status(400).json({ error: 'Validation failed', issues: check.issues })
+    await mongoose.connection.db.collection('frontDeskProfiles').updateOne(
+      { _id: profile._id, businessId: profile.businessId },
+      { $set: { status: to, updatedAt: now }, $push: { statusHistory: { $each: [entry], $slice: -50 } } }
+    )
+    req.log.info({ event: 'business.front_desk_status.changed', from, to })
+    res.json({ status: to })
+  } catch (err) {
+    req.log.error({ err, event: 'business.front_desk_status.failed' })
+    res.status(500).json({ error: 'Server error' })
+  }
+})
+
 // POST /api/v1/business/front-desk-intake — the owner's whole onboarding form in one save (plan 556): profile, draft knowledge items, optional baseline.
 router.post('/front-desk-intake', verifyToken, requireModule('frontdesk'), async (req, res) => {
   try {
