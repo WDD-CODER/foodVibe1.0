@@ -816,6 +816,14 @@ describe('SupplierOrdersComponent', () => {
       expect(text).toContain('שמן זית')
     })
 
+    it('a covered line shows the real stock, not the need (plan 940)', async () => {
+      loadOnHand.and.resolveTo([tomatoRow(100)])
+      await createWithStock()
+      const text = tomatoLine().querySelector('.so-stock-line')?.textContent ?? ''
+      expect(text).toContain('have 100')
+      expect(text).toContain('order 0')
+    })
+
     it('a card with every line covered hides its copy and WhatsApp buttons', async () => {
       loadOnHand.and.resolveTo([tomatoRow(100), { productId: 'p-olive-oil', baseQuantity: 100, countedAt: Date.now() }])
       await createWithStock()
