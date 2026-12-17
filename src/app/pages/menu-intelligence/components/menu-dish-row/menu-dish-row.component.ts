@@ -8,7 +8,7 @@ import { SelectOnFocusDirective } from '@directives/select-on-focus.directive'
 import { SearchComboboxComponent } from 'src/app/shared/search-combobox/search-combobox.component'
 import { EventPlanService } from '../../../../core/engine/event-plan.service'
 import {
-  formatCoefficient,
+  formatCoefficientExact,
   isDefaultCoefficient,
   isMeasuredPreparation,
   isValidCoefficient,
@@ -76,7 +76,7 @@ export class MenuDishRowComponent {
   /** Portions as shown: float noise gone, at most 2 decimals (cost maths keeps the exact value). */
   protected readonly portionsText_ = computed(() => String(cleanFloat(this.portionInfo()?.portions ?? 0, 2)))
   protected readonly coefficientText_ = computed(
-    () => this.coefficientDraft_() ?? formatCoefficient(this.portionInfo()?.coefficient ?? 1)
+    () => this.coefficientDraft_() ?? formatCoefficientExact(this.portionInfo()?.coefficient ?? 1)
   )
 
   /** Plan 487: a signed-in staff member sees no price, food cost or cost warning on the row. */
@@ -201,13 +201,14 @@ export class MenuDishRowComponent {
       return
     }
     const value = Number(trimmed.replace(',', '.'))
-    if (!isValidCoefficient(value)) {
+    const info = this.portionInfo()
+    const isDefault =
+      info != null && Number.isFinite(value) && value > 0 && isDefaultCoefficient(value, info.defaultCoefficient)
+    if (!isDefault && !isValidCoefficient(value)) {
       this.isCoefficientInvalid_.set(true)
       return
     }
     this.isCoefficientInvalid_.set(false)
-    const info = this.portionInfo()
-    const isDefault = info != null && isDefaultCoefficient(value, info.defaultCoefficient)
     this.itemGroup().patchValue({ coefficient_override: isDefault ? null : value })
   }
 

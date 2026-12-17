@@ -150,11 +150,11 @@ line per commit: `ok` or `conflict: <what>`. STOP for a go only on a `conflict`.
 
 These are the plan's milestones: a Worker does them in order and ticks each one after it is checked.
 
-- [ ] A1: Give the shipped buffet style its 1.1 multiplier in stored data, with a dry run and a backup first — new migration 0014 next to 0007: finds `menuType` terms with key `buffet_familycc` and `coefficient` exactly 1 (master and any business), sets 1.1; dry run by default, `--write=yes` needs `--backup-dir`, `--db=<scratch>` for a rehearsal, `--verify=yes`; prints the saved events whose snapshot still holds 1 for that key (ids only) — server/migrations/0014-buffet-coefficient.js
-- [ ] A2: Prove the migration on the in-memory database — cases listed in the first Done-when item (changed, idempotent, untouched look-alikes, dry run writes nothing, stale events listed not rewritten) — server/test/migration-0014-buffet-coefficient.test.js, server/breadcrumbs.md
-- [ ] A3: Show the multiplier with three decimals — add a display function next to `formatCoefficient` that keeps up to 3 decimals without trailing zeros (1.265 → '1.265', 1.1 → '1.1', 1.32 → '1.32'); leave `formatCoefficient`, `isValidCoefficient` and `isDefaultCoefficient` as they are (the 2-decimal rule of the stored overrides) — src/app/core/engine/portions.ts
-- [ ] A4: Make the "מקדם המנה" box use it and accept the shown default — the box text reads the new function; a typed value equal to the exact default (within 1e-9) counts as the default and is never "invalid" — src/app/pages/menu-intelligence/components/menu-dish-row/menu-dish-row.component.ts
-- [ ] A5: Cover the numbers of the findings with specs — the portions cases, the snapshot case, the dish-row cases of the Done-when items — src/app/core/engine/portions.spec.ts, src/app/core/services/event-type-snapshot.service.spec.ts, src/app/pages/menu-intelligence/components/menu-dish-row/menu-dish-row.component.spec.ts
+- [x] A1: Give the shipped buffet style its 1.1 multiplier in stored data, with a dry run and a backup first — new migration 0014 next to 0007: finds `menuType` terms with key `buffet_familycc` and `coefficient` exactly 1 (master and any business), sets 1.1; dry run by default, `--write=yes` needs `--backup-dir`, `--db=<scratch>` for a rehearsal, `--verify=yes`; prints the saved events whose snapshot still holds 1 for that key (ids only) — server/migrations/0014-buffet-coefficient.js
+- [x] A2: Prove the migration on the in-memory database — cases listed in the first Done-when item (changed, idempotent, untouched look-alikes, dry run writes nothing, stale events listed not rewritten) — server/test/migration-0014-buffet-coefficient.test.js, server/breadcrumbs.md
+- [x] A3: Show the multiplier with three decimals — add a display function next to `formatCoefficient` that keeps up to 3 decimals without trailing zeros (1.265 → '1.265', 1.1 → '1.1', 1.32 → '1.32'); leave `formatCoefficient`, `isValidCoefficient` and `isDefaultCoefficient` as they are (the 2-decimal rule of the stored overrides) — src/app/core/engine/portions.ts
+- [x] A4: Make the "מקדם המנה" box use it and accept the shown default — the box text reads the new function; a typed value equal to the exact default (within 1e-9) counts as the default and is never "invalid" — src/app/pages/menu-intelligence/components/menu-dish-row/menu-dish-row.component.ts
+- [x] A5: Cover the numbers of the findings with specs — the portions cases, the snapshot case, the dish-row cases of the Done-when items — src/app/core/engine/portions.spec.ts, src/app/core/services/event-type-snapshot.service.spec.ts, src/app/pages/menu-intelligence/components/menu-dish-row/menu-dish-row.component.spec.ts
 
 ## Technical Considerations
 - Server side: a migration script only; no route, no schema change (the stored shape `coefficient` is unchanged).
@@ -180,3 +180,5 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - behaviour: no key rename and no dictionary entry for `buffet_familycc` (belongs to C-41).
 - size: 8 files (2 new, 6 changed); one cause, one plan.
 - Dandan's running big check reads this term: run the migration on a scratch copy first (`--db=<scratch>`), the real write only after the check ends.
+
+- evidence: migration test (vitest) 3 pass; ng specs exit 0; build exit 0; lint exit 0 (0 errors).

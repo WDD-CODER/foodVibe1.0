@@ -3,6 +3,7 @@ import {
   computePortions,
   defaultCoefficient,
   formatCoefficient,
+  formatCoefficientExact,
   isDefaultCoefficient,
   isMeasuredPreparation,
   isValidCoefficient,
@@ -212,6 +213,47 @@ describe('formatCoefficient', () => {
     expect(formatCoefficient(1.1)).toBe('1.1')
     expect(formatCoefficient(1)).toBe('1')
     expect(formatCoefficient(1.1 * 1.15)).toBe('1.27')
+  })
+})
+
+describe('formatCoefficientExact (plan 915)', () => {
+  it('keeps up to 3 decimals without trailing zeros', () => {
+    expect(formatCoefficientExact(1.265)).toBe('1.265')
+    expect(formatCoefficientExact(1.1)).toBe('1.1')
+    expect(formatCoefficientExact(1.2 * 1.1)).toBe('1.32')
+    expect(formatCoefficientExact(1.1 * 1.15)).toBe('1.265')
+  })
+})
+
+describe('buffet style 1.1 (plan 915)', () => {
+  const wedding = snap('חתונה', 1.2)
+  const buffet = snap('buffet_familycc', 1.1)
+
+  it('250 guests, six dishes at 1 per diner -> coefficient 1.32, 330 portions, F-045 costs add to 15460.50', () => {
+    const e = event(
+      250,
+      [1, 2, 3, 4, 5, 6].map(() => ({ portionsPerDiner: 1 })),
+      wedding,
+      buffet
+    )
+    const map = computePortions(e, [])
+    for (let i = 0; i < 6; i++) {
+      expect(map.get(`s1|${i}`)!.coefficient).toBeCloseTo(1.32, 9)
+      expect(map.get(`s1|${i}`)!.portions).toBeCloseTo(330, 6)
+    }
+    const costs = [2.63, 14.13, 22.3, 1.3, 0.4, 6.09]
+    const total = costs.reduce((sum, c) => sum + c * 330, 0)
+    expect(Math.round(total * 100) / 100).toBe(15460.5)
+  })
+
+  it('30 guests -> 40 portions', () => {
+    expect(first(event(30, [{ portionsPerDiner: 1 }], wedding, buffet)).portions).toBeCloseTo(40, 6)
+  })
+
+  it('104 guests, private 1.15 x 1.1 -> 1.265 shown as 1.265 and 132 portions', () => {
+    const r = first(event(104, [{ portionsPerDiner: 1 }], snap('פרטי', 1.15), buffet))
+    expect(formatCoefficientExact(r.coefficient)).toBe('1.265')
+    expect(r.portions).toBeCloseTo(132, 6)
   })
 })
 

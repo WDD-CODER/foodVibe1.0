@@ -75,8 +75,15 @@ describe('MenuDishRowComponent coefficient (plan 441)', () => {
     fixture.detectChanges()
   })
 
-  it('shows the default coefficient with two decimals and the portions', () => {
-    expect(box().value).toBe('1.27')
+  it('typing the exact shown default 1.265 is accepted and stays on the default (plan 915)', () => {
+    type('1.265')
+    expect(group.get('coefficient_override')?.value).toBeNull()
+    expect(text()).not.toContain('coefficient_invalid')
+    expect(text()).not.toContain('coefficient_manual')
+  })
+
+  it('shows the default coefficient with three decimals and the portions', () => {
+    expect(box().value).toBe('1.265')
     expect(text()).toContain('event_portions')
     expect(text()).toContain('127')
     expect(text()).not.toContain('coefficient_manual')
@@ -165,7 +172,7 @@ describe('MenuDishRowComponent coefficient (plan 441)', () => {
     component.onCoefficientBlur()
     fixture.detectChanges()
     expect(text()).not.toContain('coefficient_invalid')
-    expect(box().value).toBe('1.27')
+    expect(box().value).toBe('1.265')
   })
 
   it('warns when portions per diner is 0', () => {

@@ -41,6 +41,17 @@ describe('EventTypeSnapshotService', () => {
     expect(service.snapshotFor('eventType', 'לא קיים')?.coefficient).toBe(1)
   })
 
+  it('copies the buffet_familycc term coefficient 1.1 into the snapshot and keeps a saved one (plan 915)', () => {
+    terms['menuType:buffet_familycc'] = { key: 'buffet_familycc', coefficient: 1.1 }
+    expect(service.snapshotFor('menuType', 'buffet_familycc')).toEqual({
+      key: 'buffet_familycc',
+      name: 'buffet_familycc',
+      coefficient: 1.1
+    })
+    const saved: TypeSnapshot = { key: 'buffet_familycc', name: 'buffet_familycc', coefficient: 1 }
+    expect(service.snapshotFor('menuType', 'buffet_familycc', saved)).toBe(saved)
+  })
+
   it('gives nothing when no key is chosen', () => {
     expect(service.snapshotFor('eventType', '')).toBeUndefined()
   })
