@@ -51,6 +51,8 @@ export interface PublicRequestStatus {
   }
   eventOpened?: boolean
   declineReason?: 'full' | 'date_taken' | 'out_of_area' | 'below_minimum'
+  /** Plan 931: what the business answered on this request's own conversation, oldest first. */
+  replies?: { at: number; text: string }[]
 }
 export type StatusResult = { ok: true; status: PublicRequestStatus } | { ok: false; code: string }
 export type SendResult =

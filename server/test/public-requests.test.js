@@ -243,3 +243,51 @@ describe('logs', () => {
     expect(text).not.toContain('052-123')
   })
 })
+
+describe('plan 931: a form request with words opens a web_form conversation', () => {
+  const WORDS = 'שלום, אשמח להצעה לאירוע של 8 אורחים ב-14/1/2027'
+  const convs = () => col('conversations').find({ businessId: 'bA' }).toArray()
+  beforeEach(async () => {
+    for (const c of ['conversations', 'messages']) await col(c).deleteMany({})
+  })
+
+  it('opens one conversation with the exact words as its first guest message', async () => {
+    const res = await send('cafe-a', { ...BODY, message: WORDS })
+    expect(res.status).toBe(201)
+    const list = await convs()
+    expect(list).toHaveLength(1)
+    const reqDoc = await col('requests').findOne({ businessId: 'bA' })
+    expect(list[0]).toMatchObject({ channel: 'web_form', requestId: reqDoc._id, status: 'bot' })
+    expect(await col('clients').countDocuments({ businessId: 'bA' })).toBe(1)
+    const client = await col('clients').findOne({ businessId: 'bA' })
+    expect(list[0].clientId).toBe(client._id)
+    const msgs = await col('messages').find({ conversationId: list[0]._id }).toArray()
+    expect(msgs).toHaveLength(1)
+    expect(msgs[0]).toMatchObject({ direction: 'in', author: 'guest', text: WORDS })
+  })
+
+  it('opens none without a message, and refuses 1,001 characters', async () => {
+    expect((await send('cafe-a')).status).toBe(201)
+    expect(await convs()).toHaveLength(0)
+    expect((await send('cafe-a', { ...BODY, message: 'x'.repeat(1001) })).status).toBe(400)
+  })
+
+  it('makes one conversation per request, and shows a guest only the replies of her own request', async () => {
+    const a = await send('cafe-a', { ...BODY, message: 'one' })
+    const b = await send('cafe-a', { ...BODY, message: 'two' })
+    expect(await convs()).toHaveLength(2)
+    const before = await request(app).get(`/api/v1/public/cafe-a/requests/${a.body.token}`)
+    expect(before.body.replies).toEqual([])
+    const reqA = await col('requests').findOne({ publicToken: a.body.token })
+    const conv = (await convs()).find(c => c.requestId === reqA._id)
+    await col('messages').insertOne({
+      _id: 'm_out1', schemaVersion: 2, businessId: 'bA', createdBy: 'server', createdAt: 5, updatedAt: 5,
+      conversationId: conv._id, direction: 'out', author: 'member', kind: 'text', text: 'תודה, נחזור אליך היום',
+      at: 5, providerMessageId: 'form:out1', status: 'delivered',
+    })
+    const after = await request(app).get(`/api/v1/public/cafe-a/requests/${a.body.token}`)
+    expect(after.body.replies).toEqual([{ at: 5, text: 'תודה, נחזור אליך היום' }])
+    const other = await request(app).get(`/api/v1/public/cafe-a/requests/${b.body.token}`)
+    expect(other.body.replies).toEqual([])
+  })
+})

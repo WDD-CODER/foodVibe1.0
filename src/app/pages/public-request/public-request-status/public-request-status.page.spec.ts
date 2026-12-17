@@ -71,6 +71,25 @@ describe('PublicRequestStatusPage (plan 555)', () => {
     expect(el().textContent).toContain('pb_powered_by')
   })
 
+  it('plan 931: replies show in time order under the title; no replies shows no block', async () => {
+    await setup({
+      ok: true,
+      status: status({
+        replies: [
+          { at: 5, text: 'תודה, נחזור אליך היום' },
+          { at: 9, text: 'ההצעה נשלחה' }
+        ]
+      })
+    })
+    expect(el().querySelector('[data-testid="pb-replies-title"]')?.textContent).toContain('pb_replies_title')
+    const texts = Array.from(el().querySelectorAll('[data-testid="pb-reply"]')).map((p) => p.textContent?.trim())
+    expect(texts).toEqual(['תודה, נחזור אליך היום', 'ההצעה נשלחה'])
+    fixture.destroy()
+    TestBed.resetTestingModule()
+    await setup({ ok: true, status: status({ replies: [] }) })
+    expect(el().querySelector('[data-testid="pb-replies"]')).toBeNull()
+  })
+
   it('cancel asks first, then shows the cancelled status without the button', async () => {
     await setup({ ok: true, status: status() })
     ;(el().querySelector('[data-testid="pb-cancel"]') as HTMLButtonElement).click()

@@ -10,7 +10,15 @@ const { newId } = require('../../utils/id');
 const { guestActor } = require('../../utils/actor');
 const simChannel = require('./sim-channel');
 
-const BUILT = { sim: simChannel };
+/** Plan 931: the public form's conversation; a reply is shown on the guest's status page, so it is delivered at once. */
+const webFormChannel = {
+  name: 'web_form',
+  real: true,
+  clientSource: 'public_form',
+  send: async () => ({ providerMessageId: 'form:' + newId(), status: 'delivered' }),
+};
+
+const BUILT = { sim: simChannel, web_form: webFormChannel };
 const overrides = new Map();
 
 /** Stand-in for a channel whose transport file is not built yet (WhatsApp until plan 683): never sends. */

@@ -37,6 +37,7 @@ const holds = require('../services/table-holds')
 const { tableServiceOf } = require('../generated/schemas/front-desk/table-service')
 const { jerusalemEpoch } = require('../generated/schemas/front-desk/local-time')
 const { turnFor, assign, alternatives, dayAvailability } = require('../generated/schemas/front-desk/table-engine')
+const { handleInbound } = require('../services/inbound')
 const { expireDue } = require('../utils/request-expiry')
 const { publicRequestSchema } = require('../generated/schemas/public/public-request.schema')
 
@@ -91,6 +92,38 @@ function checkAnswers(config, sent) {
   return { answers }
 }
 
+/**
+ * Plan 931: a request that came with the guest's own words opens one conversation on the `web_form` channel (one per
+ * request: the waId comes from the request id, never from the phone). A failure is logged and never fails the request.
+ * The text is never logged.
+ */
+async function openConversation(req, profile, request, client, text) {
+  if (!text) return
+  try {
+    const key = String(request._id).replace(/-/g, '')
+    await handleInbound(db(), {
+      businessId: profile.businessId, channel: 'web_form', waId: 'f' + key, guestName: request.guestName, text,
+      providerMessageId: 'form:' + request._id, at: Date.now(), clientId: client._id, requestId: request._id,
+    }, { log: req.log })
+  } catch (err) {
+    req.log.error({ err, event: 'public.request.conversation_failed', slug: req.params.slug })
+  }
+}
+
+/** The replies the owner sent on this request's own conversation (plan 931): text and time only, oldest first. */
+async function repliesOf(request, profile) {
+  const convs = await db().collection('conversations')
+    .find({ ...guestScope(profile.businessId), requestId: request._id, channel: 'web_form' }, { projection: { _id: 1 } }).toArray()
+  if (!convs.length) return []
+  const rows = await db().collection('messages')
+    .find({
+      ...guestScope(profile.businessId), conversationId: { $in: convs.map(c => c._id) },
+      direction: 'out', status: 'delivered', kind: 'text',
+    }, { projection: { at: 1, text: 1 } })
+    .sort({ at: 1, _id: 1 }).limit(20).toArray()
+  return rows.filter(m => m.text).map(m => ({ at: m.at, text: m.text }))
+}
+
 /** What a guest may read about its own request. No phone, no answers, no decline text. */
 async function guestView(request, profile) {
   const tables = request.status === 'approved' && request.outcome?.type === 'booking' && (await tablesOn(profile))
@@ -103,6 +136,7 @@ async function guestView(request, profile) {
     createdAt: request.createdAt,
     displayName: profile.displayName,
     ...(profile.phone && { phone: profile.phone }),
+    replies: await repliesOf(request, profile),
   }
   if (request.status === 'approved' && request.outcome?.type === 'booking') {
     const booking = await db().collection('bookings').findOne({ _id: request.outcome.id, ...guestScope(profile.businessId) })
@@ -205,7 +239,7 @@ router.post('/:slug/requests', publicLimiter, honeypot, async (req, res) => {
     const checked = checkAnswers(config, sent)
     if (checked.error) return res.status(400).json({ error: checked.error, issues: checked.issues })
 
-    const { areaKey } = parsed.data
+    const { areaKey, message } = parsed.data
     const tableAsk = kind === 'table' && wanted.date && wanted.time && wanted.partySize && (await tablesOn(profile))
     let answers = checked.answers
     let confirm
@@ -273,10 +307,12 @@ router.post('/:slug/requests', publicLimiter, honeypot, async (req, res) => {
           { $set: { status: 'qualified', updatedAt: Date.now() }, $unset: { outcome: '' }, $pop: { statusHistory: 1 } },
         )
         req.log.error({ err, event: 'public.request.autoconfirm_failed', slug: req.params.slug })
+        await openConversation(req, profile, request, client, message)
         req.log.info({ event: 'public.request.created', slug: req.params.slug, kind, status: 'qualified', confirmed: false })
         return res.status(201).json({ reference: referenceOf(request), token: request.publicToken, confirmed: false })
       }
       await tb.countBooking(db(), profile.businessId, client._id, now)
+      await openConversation(req, profile, request, client, message)
       req.log.info({ event: 'public.request.created', slug: req.params.slug, kind, status: 'approved', confirmed: true })
       return res.status(201).json({ reference: referenceOf(request), token: request.publicToken, confirmed: true, booking: { date, time, partySize } })
     }
@@ -288,6 +324,7 @@ router.post('/:slug/requests', publicLimiter, honeypot, async (req, res) => {
       if (badInput(err)) return
       throw err
     }
+    await openConversation(req, profile, created.request, created.client, message)
     req.log.info({ event: 'public.request.created', slug: req.params.slug, kind, status: created.request.status, ...(tableAsk && { confirmed: false }) })
     res.status(201).json({ reference: referenceOf(created.request), token: created.request.publicToken, ...(tableAsk && { confirmed: false }) })
   } catch (err) {

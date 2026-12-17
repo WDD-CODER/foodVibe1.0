@@ -11,7 +11,14 @@
     <p class="pb-reference" data-testid="pb-reference">{{ referenceText_() }}</p>
     <p class="pb-sub">{{ wantedLine_() }}</p>
 
-    @switch (s.status) { @case ('approved') {
+    @if (s.replies?.length) {
+    <div class="pb-replies" data-testid="pb-replies">
+      <h3 class="pb-sub" data-testid="pb-replies-title">{{ repliesTitle_() }}</h3>
+      @for (r of s.replies; track r.at) {
+      <p class="pb-reply" data-testid="pb-reply">{{ r.text }}</p>
+      }
+    </div>
+    } @switch (s.status) { @case ('approved') {
     <h2 class="pb-title" data-testid="pb-status-text">{{ 'pb_status_approved' | translatePipe }}</h2>
     @if (bookingLine_()) {
     <p data-testid="pb-booking">{{ bookingLine_() }}</p>

@@ -169,6 +169,37 @@ describe('PublicRequestPage (plan 555)', () => {
     expect(el().querySelector('[data-testid="pb-status-link"]')).toBeTruthy()
   })
 
+  describe('plan 931: the guest message box', () => {
+    const toStep3 = async (): Promise<void> => {
+      await setup(oneKind(1))
+      cmp().goNext()
+      query.next(convertToParamMap({ step: '3' }))
+      await settle()
+      cmp().name_.set('דנה כהן')
+      cmp().phone_.set('0521234567')
+      cmp().consent_.set(true)
+    }
+
+    it('step 3 shows the box, capped at 1,000 characters, and sends its text as message', async () => {
+      await toStep3()
+      const box = el().querySelector('[data-testid="pb-message"]') as HTMLTextAreaElement
+      expect(box).toBeTruthy()
+      expect(box.getAttribute('maxlength')).toBe('1000')
+      expect(el().textContent).toContain('pb_message')
+      box.value = '  שלום, אשמח להצעה  '
+      box.dispatchEvent(new Event('input'))
+      await settle()
+      await cmp().submit()
+      expect(api.send.calls.mostRecent().args[1].message).toBe('שלום, אשמח להצעה')
+    })
+
+    it('an empty box sends no message', async () => {
+      await toStep3()
+      await cmp().submit()
+      expect('message' in api.send.calls.mostRecent().args[1]).toBeFalse()
+    })
+  })
+
   it('does not send without the consent box', async () => {
     await setup(oneKind(1))
     cmp().goNext()
