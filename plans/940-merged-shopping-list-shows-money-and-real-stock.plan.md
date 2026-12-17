@@ -75,7 +75,8 @@ offer `approved: <path>`; then append the path to the scope block above and retr
 
 ## Reuse Check
 
-- none — the money formatting reuses `formatMoney`, the covered chip reuses the existing `stock_offset_covered` key and chip look of the supplier orders window, and the money role check reuses `PermissionService.can('editMoney', …)` as the order-by-stock page does.
+- New classes (page-local, one-line layout rules on the existing page): .pu-card-total, .pu-line-price, .pu-line-covered, .pu-grand-total — no existing family fits a per-card total, a line price, or a covered-chip placement inside this page.
+- The money formatting reuses `formatMoney`, the covered chip reuses the existing `stock_offset_covered` key and chip look of the supplier orders window, and the money role check reuses `PermissionService.can('editMoney', …)` as the order-by-stock page does.
 
 ## Adopt Check
 - none — why: no rung-4 row and no package.json change.
