@@ -3,6 +3,8 @@ import { TestBed } from '@angular/core/testing'
 import { Router, type ActivatedRouteSnapshot, type RouterStateSnapshot, type UrlTree } from '@angular/router'
 import type { ModuleKey } from '@schemas/modules-pure'
 import { ModuleService } from '@services/module.service'
+import { TranslationService } from '@services/translation.service'
+import { UserMsgService } from '@services/user-msg.service'
 import { UserService } from '@services/user.service'
 import { monthlyPlanGuard } from './monthly-plan.guard'
 
@@ -27,6 +29,8 @@ describe('monthlyPlanGuard (plan 727)', () => {
             ready: () => Promise.resolve()
           }
         },
+        { provide: UserMsgService, useValue: { onSetErrorMsg: () => undefined } },
+        { provide: TranslationService, useValue: { translate: (k: string) => k } },
         { provide: Router, useValue: { createUrlTree: (c: string[]) => ({ path: c.join('/') }) as unknown as UrlTree } }
       ]
     })
