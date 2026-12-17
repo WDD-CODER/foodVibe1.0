@@ -36,6 +36,14 @@ describe('HttpStorageAdapter module gate (plan 620)', () => {
 
   afterEach(() => http.verify())
 
+  it('convertKind sends PUT .../recipes/<id>/convert (plan 914)', async () => {
+    const done = adapter.convertKind('recipes', 'r1')
+    const req = http.expectOne((r) => r.url.endsWith('/recipes/r1/convert'))
+    expect(req.request.method).toBe('PUT')
+    req.flush({ ok: true, converted: true })
+    expect((await done).converted).toBeTrue()
+  })
+
   it('query("requests") with frontdesk off returns [] and sends no request', async () => {
     expect(await adapter.query('requests')).toEqual([])
     expect(await adapter.count('bookings')).toBe(0)

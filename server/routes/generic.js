@@ -25,6 +25,7 @@ const { expireDue } = require('../utils/request-expiry');
 const { buildNewEventDoc, withoutServerEventFields, withSavedSnapshot } = require('../utils/event-create');
 const { purgeRetained } = require('../jobs/retention');
 const { LIVE, IN_TRASH, disposeDoc, purgeExpired } = require('../jobs/purge-deleted');
+const { convertRecipeKind } = require('../utils/recipe-convert');
 const { MASTER_BUSINESS_ID, scopeFilter, readScope, stampNew } = require('../utils/business-scope');
 // Plan 477: staff read events only in the stages the owner allowed (plus their own) — wraps every menuEvents filter below.
 const { withEventVisibility } = require('../utils/event-visibility');
@@ -787,6 +788,29 @@ router.put('/DICTIONARY_OVERRIDES/global', verifyToken, requirePlatformAdmin, as
 // Updates one document. Preserves userId, _masterId; sets _userModified: true.
 // Strips reserved fields from req.body to prevent userId/master spoofing.
 // ---------------------------------------------------------------------------
+// Plan 914: a preparation becomes a dish (or back) with the same _id; events that use it follow in the same request.
+router.put('/:type/:id/convert', verifyToken, async (req, res) => {
+  try {
+    const from = req.params.type;
+    if (from !== 'recipes' && from !== 'dishes') return res.status(400).json({ error: 'Only recipes and dishes can be converted' });
+    const to = from === 'recipes' ? 'dishes' : 'recipes';
+    const scope = scopeFilter(req);
+    const existing = await col(from).findOne({ _id: req.params.id, ...scope, ...LIVE });
+    if (!existing) {
+      if (await col(to).findOne({ _id: req.params.id, ...scope, ...LIVE }, { projection: { _id: 1 } })) return res.json({ ok: true, converted: false });
+      return res.status(404).json({ error: `Cannot convert, item ${req.params.id} does not exist` });
+    }
+    if (!authorizeDelete(req, res, from, existing)) return;
+    if (!assertCan(req, res, 'create', { type: to })) return;
+    await convertRecipeKind(mongoose.connection.db, existing, from, to);
+    res.json({ ok: true, converted: true });
+  } catch (err) {
+    if (err.code === 11000) return res.status(409).json({ error: 'An item with this id already exists in the target collection' });
+    req.log.error({ err, event: 'data.convert.failed' });
+    res.status(500).json({ error: 'Server error' });
+  }
+});
+
 router.put('/:type/:id', verifyToken, async (req, res) => {
   try {
     // A2: nameSnapshot enforcement — every linked ingredient must carry a nameSnapshot
