@@ -76,7 +76,30 @@ describe('history of a hand-typed price', () => {
     expect((await rows()).length).toBe(before)
   })
 
-  it('a failing history write still answers 200', async () => {
+  it('plan 929: gram to kg with the price 0.005 turned to 5 writes no row', async () => {
+    const made = await create({ nameHebrew: 'סוכר', baseUnit: 'gram', sources: [{ supplierId: 's1', price: 0.005 }] })
+    const res = await update(made.body._id, { baseUnit: 'kg', sources: [{ supplierId: 's1', price: 5 }] })
+    expect(res.status).toBe(200)
+    expect((await rows()).length).toBe(1)
+  })
+
+  it('plan 929: the same unit change with the price typed as 5.5 writes one row from 5 at +10%', async () => {
+    const made = await create({ nameHebrew: 'סוכר', baseUnit: 'gram', sources: [{ supplierId: 's1', price: 0.005 }] })
+    await update(made.body._id, { baseUnit: 'kg', sources: [{ supplierId: 's1', price: 5.5 }] })
+    const all = await rows()
+    expect(all.length).toBe(2)
+    expect(all.find(r => r.price === 5.5)).toMatchObject({ prevPrice: 5, changePct: 10 })
+  })
+
+  it('plan 929: a change to another unit family writes a row without prevPrice', async () => {
+    const made = await create({ nameHebrew: 'ביצים', baseUnit: 'kg', sources: [{ supplierId: 's1', price: 5 }] })
+    await update(made.body._id, { baseUnit: 'unit', sources: [{ supplierId: 's1', price: 5 }] })
+    const all = await rows()
+    expect(all.length).toBe(2)
+    expect(all.every(r => r.prevPrice === undefined)).toBe(true)
+  })
+
+  it('plan 929: a failing history write still answers 200', async () => {
     const made = await create({ nameHebrew: 'פלפל', sources: [{ supplierId: 's1', price: 10 }] })
     const db = testDb()
     await db.collection('priceHistory').drop()

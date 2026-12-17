@@ -267,7 +267,7 @@
                     } @else {
                       <app-custom-select
                         [ngModel]="item.row.baseUnit"
-                        (ngModelChange)="updateRow(item.row.id, { baseUnit: $event })"
+                        (ngModelChange)="setRowUnit(item.row.id, $event)"
                         [options]="unitOptions_"
                         [compact]="true"
                         data-testid="import-unit"
@@ -325,7 +325,7 @@
                         </label>
                         <app-custom-select
                           [ngModel]="item.row.baseUnit"
-                          (ngModelChange)="updateRow(item.row.id, { baseUnit: $event })"
+                          (ngModelChange)="setRowUnit(item.row.id, $event)"
                           [options]="unitOptions_"
                           [compact]="true"
                           data-testid="import-held-unit"

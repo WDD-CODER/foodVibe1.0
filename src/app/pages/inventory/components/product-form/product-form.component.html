@@ -84,7 +84,11 @@
           (assignSupplier)="onAssignSupplier($event)"
         />
       } @else {
-        <app-form-field label="buy_price" labelStyle="caps">
+        <app-form-field
+          label="buy_price"
+          labelStyle="caps"
+          [hint]="(formValue_().buy_price_global_ ?? 0) > 0 ? 'price_no_supplier_hint' : null"
+        >
           <div class="relative-input" appNumberBox>
             <input
               appSelectOnFocus

@@ -1489,6 +1489,8 @@
     "missing_prices_title": "חסרים מחירים",
     "missing_used_in": "בשימוש ב:",
     "quick_price_per_unit": "מחיר ל{{unit}}",
+    "price_no_supplier_hint": "המחיר יישמר ללא ספק. בחרו ספק כדי שהמחיר יהיה שלו.",
+    "price_converted_to_unit": "המחיר הומר ל{{unit}}: ₪{{price}}",
     "quick_price_save": "שמור מחיר",
     "quick_price_saved": "המחיר נשמר",
     "awaiting_owner_price": "ממתין לתמחור של הבעלים",
