@@ -55,6 +55,8 @@ docs/brain/inventory.md
 docs/brain/component-families.md
 docs/workflow-kit/manifest.json
 _shared/debt-baseline.json
+src/app/shared/loader/loader.component.scss
+src/app/shared/loader/loader.component.ts
 ```
 
 ## Read Scope
@@ -161,3 +163,5 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - F3: 907-1 runs with the admin flag on the session user and the admin endpoints answered in the browser (the QA user is not a platform admin; the shared database is untouched).
 - Evidence: platform-dashboard/** + menu-import specs 130/130; UI 907-1 green 3/3 on 4203/3003; screenshots at 1440/1024/375 (one line per row, no sideways scroll at 375; the 7px at 1024 exists on /dashboard too, not this page); build ok; lint 0 errors; REUSE ok; kit-checks ok; breadcrumbs clean; log-query: the only errors since plan start are 503s my own probe mocks answered, none from a test run after the fix.
 - Card reply 2026-12-17 ("modules too long to show on mobile, same behaviour as long rows"): the modules and front-desk cells use appNameFit: one line while it fits, else two smaller lines (clamped; the tooltip keeps the whole list). Evidence: platform specs 109/109, 907-1 green, 375px probe: long module lists is-two-lines, short ones one line.
+- Remark 2026-12-17 (page loader is a white box in the middle of the screen): the Human approved the two loader files, added to the scope block. The overlay now paints the page background (kitchen glow fixed to the window), no card fill, shadow or blur. Evidence: overlay colour equals body at 1920, 375 and kitchen; header spec 35/35; build ok; lint 0 errors.
+- Validated by the Human 2026-12-17: all cards of 904-907 and the two follow-up cards ("the cards are done").
