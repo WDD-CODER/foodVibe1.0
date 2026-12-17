@@ -18,7 +18,7 @@ export const SETTINGS = Object.freeze({
   uiFontToken: "--font-sans",
   tokenPrefixes: {
     color: "--color-", fontSize: "--fs-", radius: "--radius-",
-    shadow: "", blur: "", spacing: "",
+    shadow: "--shadow-", blur: "--blur-", spacing: "--space-",
   },
   tokenFiles: ["src/styles.scss"],
   breakpointPattern: "break-",
@@ -26,7 +26,7 @@ export const SETTINGS = Object.freeze({
   loaderText: [],
   blockedSteps: { words: ["שמור","שמירה","מחק","מחיקה","save","delete"], selectors: [] },
   outDir: ".claude/styleqa",
-  widths: ["375x812","768x1024","1366x768"],
+  widths: ["360x740","375x667","390x844","430x932","600x960","768x1024","1024x768","1440x900"],
   // Reused stack keys: the stylesheet extension (the default glob) and the UI direction (report wording).
   stylesheetExt: "scss",
   uiDirection: "rtl",

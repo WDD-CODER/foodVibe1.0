@@ -24,7 +24,7 @@ reviewer are model calls. This command starts no workflow and no agent; it runs 
 ## 2. Start the run at once
 
 After `WOULD START: yes`, start it at once (no reply asked; the dry run was the check):
-`node scripts/run-supervisor.mjs --run <run> --plans <NNN,NNN>`. It prints `SUPERVISOR_STARTED <pid>` and returns:
+`node scripts/run-supervisor.mjs --run <run> --plans <NNN,NNN>` (with `--then "<next run> --plans <NNN,…>"` the next run starts when this one finishes with nothing parked). It prints `SUPERVISOR_STARTED <pid>` and returns:
 the supervisor runs the run outside this session, so closing the session does not stop it. Beside a run still
 running, a second one starts only with 4 GB of free memory (`node scripts/run-supervisor.mjs --free-mem`).
 Print the watch line (one line per plan: state, round, tier and model, minutes in it, last `calls.csv` row; the run's
@@ -38,7 +38,7 @@ Human's next message, run `watch` once: a run that ended (`STARTING` and `RUNNIN
 ## 3. Deaths and rate limits
 
 The supervisor relaunches a run that died (up to 3 times, with 4 GB of free memory) and a run stopped by a rate
-limit (after the reset). This session never relaunches a run itself and never sends the Human to a terminal for it.
+limit (after the reset); a supervisor that died itself is brought back by the restarter (`node scripts/run-restarter.mjs --once`, every 10 min once registered with `scripts/run-restarter-schedule.ps1 -Register` as administrator). This session never relaunches a run itself and never sends the Human to a terminal for it.
 A question stops only its own plan: print every `ASK` card `watch` shows as soon as it appears, without waiting for the
 run's end; the Human answers with the card's line (`node scripts/orch-state.mjs answer --run <run> --id <id> --choice <n>`).
 Never ask the Human a question the card marks "the Human or the advisor answers" when its recommendation answers it,

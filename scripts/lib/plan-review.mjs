@@ -83,8 +83,32 @@ export function receiptView(receipt) {
   return (receipt?.results ?? []).map((r) => ({ command: r.command, status: r.status, exit: r.exit, ...(r.tail ? { tail: String(r.tail).split(/\r?\n/).slice(-20).join('\n') } : {}) }))
 }
 
+/** The most criteria a review is asked to name one by one. */
+export const MAX_CRITERIA = 40
+/**
+ * The plan's criteria the reviewer answers for, numbered C1, C2, …: the top-level bullets of the goal, success-criteria,
+ * done-when and functional-requirement sections. A `[human]` item is the Human's own check.
+ */
+export function planCriteria(planText) {
+  const out = []
+  let on = false
+  for (const line of String(planText ?? '').replace(/\r\n/g, '\n').split('\n')) {
+    const h = /^##\s+(.*)$/.exec(line)
+    if (h) on = /goals?\b|success criteria|done when|functional requirements/i.test(h[1]) && !/non-?goals|non-functional/i.test(h[1])
+    const m = on ? /^[-*]\s+(?:\[[ xX]\]\s+)?(.+)$/.exec(line) : null
+    if (m && !/^\[human\]/i.test(m[1])) out.push({ id: `C${out.length + 1}`, text: m[1].trim() })
+  }
+  return out.slice(0, MAX_CRITERIA)
+}
+/** The criteria with no evidence in the reply's `checked` list: an entry needs the id, a file, a line and what it shows. */
+export function uncheckedCriteria(criteria, checked) {
+  const seen = new Set((Array.isArray(checked) ? checked : []).filter((c) => isStr(c?.file) && Number.isInteger(c?.line) && c.line >= 1 && isStr(c?.how)).map((c) => c.id))
+  return criteria.filter((c) => !seen.has(c.id))
+}
+
 /** The reviewer's prompt (its user message). */
 export function reviewPrompt({ nnn, run, planText, base, branch, diffText, receipt }) {
+  const criteria = planCriteria(planText)
   const diff = String(diffText ?? '')
   const shown = diff.length > MAX_DIFF ? `${diff.slice(0, MAX_DIFF)}\n…(cut at ${MAX_DIFF} characters: run git diff ${base}...${branch} for the rest)` : diff
   return [
@@ -100,6 +124,7 @@ export function reviewPrompt({ nnn, run, planText, base, branch, diffText, recei
     '',
     '--- gate receipt (what the project checks printed on this branch: evidence, never a verdict) ---',
     JSON.stringify(receiptView(receipt), null, 2),
+    ...(criteria.length ? ['', '--- criteria: one `checked` entry each, with the file and line that meets it ---', ...criteria.map((c) => `${c.id}: ${c.text.slice(0, 300)}`)] : []),
   ].join('\n')
 }
 
@@ -112,26 +137,42 @@ export function readReview(text, role = 'plan-reviewer') {
   try {
     result = parseResult(text)
   } catch (e) {
-    return { ok: false, problems: [], verdict: 'STOP', modelVerdict: null, errors: [`no JSON result: ${e.message}`] }
+    return { ok: false, problems: [], checked: [], verdict: 'STOP', modelVerdict: null, errors: [`no JSON result: ${e.message}`] }
   }
   const v = validateReviewerResult(result, role)
   const problems = Array.isArray(result?.problems) ? result.problems.filter((p) => p && typeof p === 'object') : []
   // The problems decide, also when the model's own verdict is wrong: a schema error in a problem (no line) keeps it.
   const shapeOnly = v.errors.every((e) => /^verdict is |^pass is /.test(e))
-  return { ok: v.ok || shapeOnly, problems, verdict: reviewVerdict(problems), modelVerdict: result?.verdict ?? null, errors: v.errors }
+  return { ok: v.ok || shapeOnly, problems, checked: Array.isArray(result?.checked) ? result.checked : [], verdict: reviewVerdict(problems), modelVerdict: result?.verdict ?? null, errors: v.errors }
 }
 
 /**
  * One review call. `call` (optional) replaces runAgent (tests); the rest go to runAgent. Returns
  * { verdict, enforced, problems, note, call: <runAgent answer> }: `enforced` is true when the verdict stops the plan
  * (mode gate and STOP); a call that failed (`call.ok` false) is returned as is for the caller (a rate limit pauses the run).
+ * A PASS that leaves a criterion without evidence (uncheckedCriteria) is asked once more, with the ids it left out; what
+ * is still missing then is a note, never a STOP.
  */
 export async function review({ agentFile, model, cwd, nnn, run, planText, base, branch, diffText, receipt, mode = 'advisory', timeoutMs = 600_000, bin, call = runAgent }) {
   const prompt = reviewPrompt({ nnn, run, planText, base, branch, diffText, receipt })
-  const r = await call({ agentFile, model, cwd, prompt, timeoutMs, ...(bin ? { bin } : {}) })
+  const ask = (text) => call({ agentFile, model, cwd, prompt: text, timeoutMs, ...(bin ? { bin } : {}) })
+  let r = await ask(prompt)
   if (!r.ok) return { verdict: null, enforced: false, problems: [], note: null, call: r }
-  const read = readReview(r.text)
+  let read = readReview(r.text)
   const notes = []
+  const criteria = planCriteria(planText)
+  let thin = read.ok && read.verdict === 'PASS' ? uncheckedCriteria(criteria, read.checked) : []
+  if (thin.length) {
+    const again = await ask(`${prompt}\n\nYour last review said PASS but left out ${thin.map((c) => c.id).join(', ')}. Open the changed files, check every criterion again and return the whole result with a \`checked\` entry (id, file, line, how) for each one; a criterion nothing in the diff meets is a problem.`)
+    const second = again.ok ? readReview(again.text) : null
+    if (second?.ok) {
+      r = again
+      const known = [...read.checked, ...second.checked]
+      read = second
+      thin = read.verdict === 'PASS' ? uncheckedCriteria(criteria, known) : []
+    }
+    if (thin.length) notes.push(`review thin: no evidence for ${thin.map((c) => c.id).join(', ')} (${thin[0].text.slice(0, 80)}${thin.length > 1 ? ', …' : ''})`)
+  }
   if (!read.ok) notes.push(`reviewer result unreadable: ${read.errors.slice(0, 2).join('; ')}`)
   else if (read.modelVerdict && read.modelVerdict !== read.verdict) notes.push(`reviewer said ${read.modelVerdict}, its problems say ${read.verdict} — the problems decide`)
   const gate = mode === 'gate'

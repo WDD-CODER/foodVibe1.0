@@ -27,28 +27,45 @@ terminal, and only the builder and the reviewer are model calls. `/orchestrate` 
 
 ## Settings (`kit.config.json` → `orchestrator`)
 
-`run-plans.mjs` runs one plan at a time unless `--concurrency 2` is given. Keys an older loop read and nothing reads
-now are ignored by install and sync with a `NOTE orchestrator: <key> removed` line.
+Keys an older loop read and nothing reads now are ignored by install and sync with a
+`NOTE orchestrator: <key> removed` line.
+
+**Builders at once.** Without `--concurrency`, a wave's plans start one by one while they may run together and the PC
+has room, at most `concurrency` at once. Two plans may run together only when each one's `## Execution Mode` names the
+other under `Concurrent plans`, neither says `Parallel: no`, and neither depends on the other or shares its files. While
+a plan runs, the next one starts only with `builderMemGb` GB of free memory and the CPU (sampled over 5 s) under
+`maxCpuPct` %; otherwise it is checked again every 30 s and when a plan ends. With nothing running a plan always starts.
+`--concurrency 1|2|3` forces that number and skips the room check; a plan whose `Execution Mode` names no partner
+is not refused: it builds alone and a run note says so. A plan an answer resumes still starts at once. A plan never
+starts while a plan it `Depends-on` in the same run is not `merged`: one that asks or is held holds it, one still
+building is waited for, a parked one skips it (`depends on parked <NNN>`). The
+run notes (in `status.json` and the report) say `builders at once: at most <n>` and, once per plan that waited,
+`waited for room: <why>`. Gates, merge checks and the final gate still take turns (`scripts/lib/heavy-lock.mjs`).
 
 | Key | This project | Meaning |
 | --- | --- | --- |
 | `runBranchPrefix` | `orch/` | Prefix of the run branch every plan of a run merges into |
 | `maxFixRounds` | `2` | How many times problems go back to a build-tier builder before the plan escalates or parks |
 | `minFreeDiskGb` | `5` | Free disk the environment check asks for, before the run and before a retry |
-| `onPark` | `dependents` | What a parked plan stops: `dependents` = only the later plans that depend on it or share its files (each is `skipped` with the reason), `all` = every later plan |
+| `onPark` | `depends-on` | What a parked plan stops: `dependents` = only the later plans that depend on it or share its files (each is `skipped` with the reason), `depends-on` = only the plans that name it under `Depends-on` (a shared file does not stop a plan), `all` = every later plan |
 | `gateTimeoutMin` | `45` | Minutes one gate command (and one `prepare` script) may run |
+| `concurrency` | `2` | The most plans a run has in flight at once without `--concurrency` (1–3). See "Builders at once" above |
+| `builderMemGb` | `3` | Free memory (GB, 1–32) one more builder needs while another runs |
+| `maxCpuPct` | `70` | CPU busy share (%, 10–100) one more builder must find the PC under |
 | `staleMin` | `10` | Minutes without a `status.json` update after which `orch-state.mjs watch` prints `STUCK` |
 | `mergeChecks` | `build` | What the merge step runs on the merged tree: `build` = the project build plus the plan's scope check, `full` = the plan's whole check list on every merge |
 | `ciMirror` | `["node scripts/override-check.mjs","pnpm run lint:icons","pnpm run lint:no-native-select","node scripts/plan-ledger-check.mjs","node scripts/breadcrumbs-check.mjs","node scripts/ci-scope-check.mjs --checkout-branch"]` | CI commands (`npm run <script>`, `pnpm run <script>`, `node scripts/…` or `node tools/…`, no write flag) the final gate runs after the project checks and the kit manifest check. Install and sync print a `NOTE ci-mirror:` line for each CI command the final gate does not run; they never write the list |
 | `finalGate` | `full` | `full` (default) = the final gate runs every `ciMirror` command again; `ci` = it runs the project checks and only the suites the run changed and that have not passed on the run branch's files; CI runs the full set on the pull request. Install and sync print `NOTE final-gate: ci — <command> is not run by any CI workflow` for a `ciMirror` command no workflow runs. See "What a gate runs" |
-| `builderTests` | `full` | Optional, not in the scaffold. `full` (default) = the builder runs every gate check before it reports; `focused` = it runs the cheap checks (build, lint, the `node …` checks, the plan's own `[auto]` commands) and only the tests its change needs (`node scripts/lib/builder-tests.mjs --base origin/<run branch>` lists them: the test files it changed plus the tests that name a changed file); the whole suites go to the gate, whose list never changes. Try it for a week and compare the scorecards' `building` minutes and fix rounds |
+| `builderTests` | `focused` | Optional, not in the scaffold. `focused` (default) = the builder runs the cheap checks (build, the `node …` checks) and only the tests its change needs (`node scripts/lib/builder-tests.mjs --base origin/<run branch>` lists them: the test files it changed plus the tests that name a changed file); every whole suite, lint and the plan's own whole-suite `[auto]` commands go to the gate, whose list never changes, and the builder's shell hook refuses them bare (see "Limits" below); `full` = the builder runs every gate check before it reports |
+| `registries`, `broadFiles` | `{{orchestrator.registries\|json}}`, `{{orchestrator.broadFiles\|json}}` | Optional lists of globs, default `[]`. `registries`: more append-only files (a list of collections, a schema index): both sides' additions are kept in a merge, sharing one never orders or holds two plans, and `gateTests: focused` leaves a diff to one out when it picks the tests; a diff that touches a `broadFiles` file (a shared config, a base class) runs the whole suite |
+| `limits` | `sameFailure 3`, `shellTimeouts 2`, `builderCalls 5`, `builderMinutes 120` | Optional object, not in the scaffold; numbers from 49 runs. The builder's shell hook refuses a command whose same form failed `sameFailure` times in a row in the plan (the builder reports `blocked` with the output) and every test run after `shellTimeouts` commands were cut at the shell limit. The run parks a plan before its `builderCalls`-th builder call, or after `builderMinutes` builder minutes, with an ask (`continue` = one more round, `park`); the run goes on with the other plans. Every stop is a run note and a `limit` row (`plans[NNN].limits[]`) |
 | `suiteTouches` | `[{"command":"pnpm run test:ci","touches":["src/**","public/**","shared/**","angular.json","tsconfig*.json","karma.conf.*"]},{"command":"pnpm run test:server","touches":["server/**","shared/**"]}]` | Optional `[{ "command", "touches": [globs] }]` for the test script (skipped when no changed file matches, reused from the cache) and a plan's own `[auto]` commands (reused only). Unset: both always run. See "What a gate runs" |
 | `prepare` | `[{"missing":"server/generated/schemas","script":"build:schemas","in":"."}]` | Files the gate generates before the tests: `{ "missing": "<path>", "script": "<npm script>", "in": "<folder, default .>" }`, run as `node scripts/orch-state.mjs prepare …` first in every plan gate and the final gate, only when the path is absent |
 | `useSlots` | `false` | Whether a builder takes an idle `wt-N` slot before making its own folder. The scaffold says `false`: builders get folders of their own (one per plan in flight, at most `concurrency`), and the Human's slots stay free |
 | `reviewerMode` | `gate` | What a reviewer STOP does (default `gate`): `advisory` = a run note, the plan still merges; `gate` = one fix round with the findings, then the plan parks (and a review that could not run parks). `advisory` applies only to a plan whose `## Execution Mode` says `Reviewer: advisory` (any other plan is reviewed as `gate`), and never to a diff that touches a sensitive path (ship-prep's check, `security.sensitivePaths` included): that diff is always `gate`. `--reviewer-mode` overrides it for one run, within the same two rules |
 | `reviewerModel` | `sonnet` | The model `.claude/agents/plan-reviewer.md` runs on (`--model`). Never Haiku: install and sync refuse it |
 | `restarter` | `on` | `on` (default) = `scripts/run-restarter.mjs --once` (a scheduled task, `--print-schedule`) relaunches a run whose supervisor died (heartbeat older than `staleMin`); `off` = it leaves every run alone. It never kills a process |
-| `gateTests` | `full` | `full` (default) = a plan's gate runs the whole test script; `affected` = only the tests beside the changed files and those that import them (a `node --test` test script; no affected test = the full suite). The final gate always runs the full suite |
+| `gateTests` | `full` | `full` (default) = a plan's gate runs the whole test script; `affected` = only the tests beside the changed files and those that import them (a `node --test` test script; no affected test = the full suite); `focused` = each `suiteTouches` entry with `"focused": true` runs only the test files the diff needs (local CI's focused pick, `json` left out; a diff touching `broadFiles` runs the suite whole). A plan gate's release-only tests are the changed tests, the tests beside a changed file, the tests that import it and the tests that run it as a program (`spawn`/`execFile`/`node <path>`); a test that only names the file waits for the final gate. A gate step that times out is not run again and costs no fix round: its tests move to the final gate. The final gate always runs every whole suite |
 | `rateLimitWaitMin` | `30` | Minutes to wait after a rate or usage limit before that call runs once more; a second limit stops the run (`stopped: rate-limit`) |
 
 ## The run
@@ -121,7 +138,8 @@ two marked **model**.
      asks (below). A park or an ask runs `orch-state.mjs park`: the work saved on `park/<run>-<NNN>`, the folder
      removed, and `feat/<NNN>` renamed to `park/<run>-<NNN>` here and on origin.
    - **Parked at once, no further model call:** a builder stopped idle — no wall clock; 15 minutes with no file changed
-     in its folder, `node_modules` and `.git` left out (its work is kept on `park/<run>-<NNN>`, never reset), a refused
+     in its folder, `node_modules` and `.git` left out, and no live child process of its own (a check it runs keeps it
+     busy: the 15 minutes start over) (its work is kept on `park/<run>-<NNN>`, never reset), a refused
      review, a pin failure, an environment failure, a worktree that cannot be made. A park skips only what `onPark`
      names; the run goes on.
    - **An environment park runs once more.** A park for the PC's reason (`parkClass` `infra`: a locked folder,
@@ -161,11 +179,13 @@ two marked **model**.
      true for `data`, `privacy`, `product`, `design`, `production`, `spend` (the two hard limits), `decision-stale`,
      `db-write` and for a question with no kind; false for `scope`, `technical`, `environment` and `review`. The plan's
      state is `asking`; it blocks exactly what a park would, but those plans are held, not skipped, and the rest of
-     the run goes on. `watch` prints each open ask as a card with its answer command. When every other plan has ended,
-     the run polls the answers every 30 s while `watch` still says `RUNNING`. An ask still open after `ASK_WAIT_MIN`
+     the run goes on. `watch` prints each open ask as a card with its answer command. While other plans still build or
+     gate, the run polls the answers every 30 s too, and an answer resumes its plan beside them (no wait for the wave
+     to end); a plan its merge frees that still depends on a plan not ended yet runs in the wave after that plan's. When every other plan has ended, the run polls the answers every 30 s while `watch` still says `RUNNING`. An ask still open after `ASK_WAIT_MIN`
      (180, fixed in `run-plans.mjs`) gets a run note `ask <id> still open after <n> min — still waiting` (again at most
      once an hour) and stays open: parking costs a relaunch, waiting costs nothing. `node scripts/orch-state.mjs answer --run <run> --id <id> --choice <n>` (or
-     `--text "<answer>"`) writes `<id>.answer.json` with `by: human`; a `park:` option parks; a `scope` answer that
+     `--text "<answer>"`) writes `<id>.answer.json` with `by: human` (`--replace` swaps an answer the run has not
+     consumed yet, while the plan still asks; the first is kept as `<id>.replaced-<time>.json`); a `park:` option parks; a `scope` answer that
      names paths adds them to the plan's scope on the run branch first; any other answer resumes the plan in the same
      run through the resume rule above (its saved work, its round and tier, the hand-off), with the answer as
      `ANSWER` in the builder's prompt, and then the plans it held. An answer file with `by: advisor` on a `humanOnly`
@@ -174,14 +194,18 @@ two marked **model**.
    - **The advisor** (`lib/ask-advisor.mjs`, rules in code, no model call) answers a low-risk ask the moment it is
      written (`by: advisor`), and the plan goes on at the end of its wave through the same path a Human's answer takes
      (an answer already on disk is never replaced): a `scope` ask whose paths — taken only from its `approved:` option
-     or the question's backticked paths — are all inside the repo, named files (no glob), not sensitive (`isSensitive`), not `.env*`,
+     or the question's backticked paths — are all inside the repo, named files (no glob), not sensitive (`isSensitive`; a `*.test.*` / `*.spec.*` file only its own name makes sensitive may be granted, one in a sensitive folder may not), not `.env*`,
      `package.json`, a lockfile, `.github/`, `.husky/`, any `.claude/` folder, `.kit/`, a migration, `plans/`, the invariants or the Human's decisions,
      and at most 5 granted paths per plan per run → `approved: <paths>`; a `technical` ask → one `retry:` on the
      judgment tier, the next one `park:` — and `park:` at once when the judgment-tier builder already failed (INV-1:
      no third builder); a `review` ask → one `review again:`, the next `park:`; an `environment` ask (after the run's own
      repair) → one `retry:` when it offers one, the next `park:`, and `park:` at once when it has nothing to retry (a
      login only the Human can add) — parking stops only that plan. `unstated` and every `humanOnly` kind wait for the
-     Human. Only an ask the advisor did not answer goes to the desktop and the phone (`lib/notify.mjs`); so does the end
+     Human. The advisor answers only with an option the ask lists (an ask that lists no retry gets no retry), and an
+     `approved:` option is kept whole, never cut mid-path. A scope ask naming `.kit/staged-claude/<path>` copies is
+     answered when each copy's target (`_claude` → `.claude`) is already in the plan's scope. When it declines an ask that
+     is not `humanOnly`, the run note and the notice say why in one line (`advisor declined: the kit configuration (.kit/)`).
+     Only an ask the advisor did not answer goes to the desktop and the phone (`lib/notify.mjs`); so does the end
      of a run (finished or stopped; not a rate-limit stop, which the supervisor relaunches). Off for one run with
      `--no-advisor`, for one plan with an `Advisor: off` line. `node tools/replay-asks.mjs --advisor <project>` (kit repo) replays the recorded asks.
    - **Decided without you.** Every advisor answer, a plan file copied from `main` (saved after the run branch was cut:
@@ -260,6 +284,16 @@ runs the test script and every suite), prints `FINAL: ci — the full set runs i
 on the pull request`, and a failure blames and fixes a plan as with `full`. CI runs the full set on Linux; the short
 final pass is the Windows run. Default: `full`, plain strings: today's behaviour. `/ship` is unchanged.
 
+**Release-only tests the plan touches.** When `ci.releaseOnly` names a `node --test <glob>` command (left out of a
+PR's local CI), a plan's gate also runs the files of that glob that `local-ci --pr` would pick for the plan's change (a
+changed test, or a test that names a changed file): `GATE: release-only tests — <n> file(s) the change touches: node
+--test <files>`, and a failing one fails the gate. None touched: `GATE: release-only tests — none touched by the
+change`. An empty `ci.releaseOnly` changes nothing.
+
+**Slow checks stay with the gate.** The builder's task lists in `CHECKS` the checks it runs, and in `LEFT_TO_GATE` the
+slow ones it must not run (the gate runs them after it): a check in `ci.releaseOnly`, or one a plan or final gate on
+this PC took over 120 s (`calls.csv` of every run). The plan's own `[auto]` commands always stay with the builder.
+
 **Cheap checks first.** A plan's gate runs the seconds-long checks first: every `node …` command (the manifest check,
 `kit-checks`, a node-script `ciMirror` entry, a plan's `node --test` item) and the scope check, never a `prepare` step.
 When one fails, the slow ones wait (`GATE: not run — <check> failed first; runs after the fix: <command>`) and the plan
@@ -279,6 +313,40 @@ wall minutes, minutes per state, gate passes, the checks left out with the secon
 `node scripts/orch-state.mjs scorecard --run <name> [--from <project>]` prints it for any run, read-only, with one row per
 plan (seconds and tokens per stage from `calls.csv`, fix rounds, escalation, park class: `scripts/lib/run-measure.mjs`,
 the same rows `finish` sends to the kit brain as `planStages`).
+
+**The visual check and new designs** (`scripts/lib/visual-check.mjs`, `scripts/lib/new-design-notice.mjs`). A plan that
+changed a page or component template, in a project with a `docs/qa/styleqa-pages.json`, gets one bounded look after its gate
+and review pass. It shoots only the plan's pages (the routes its changed files map to) at every width of `styleqa.widths`,
+runs the measured layer at every width (overflow, off-token values, and at the phone width a tap target under 44 px or more
+than 2 action buttons in one row) and has `styleqa-reviewer` look at up to 2 pages in one call; further pages get the measured
+layer only, and the report says so. Breakpoints (tokens named `bp` or `breakpoint` in `styleqa.tokenFiles`) that no configured
+width falls in are named in the report. Only a `clear mismatch` (wrong family, unstyled control, a colour or spacing off the
+theme, `wrong layout at <breakpoint>`) sends the plan to one visual fix round, then the check runs once more; what is left is
+`visual notes` in the plan's report, never a park and never a second round. Its tokens and minutes are the `visual check` rows of
+`calls.csv`. The app must answer at the styleqa origin; when it does not, the check is skipped with the reason. When the diff
+adds a registry family, an engine class or a token, the piece is shown on `ui.catalogRoute` (else the plan's own page): one
+screenshot under `<run folder>/new-design/`, one notice (desktop, phone with `ORCH_PUSH_URL`), the plan does not wait, and the
+item is on the end-of-run exception list as `design`; a `✗` there is a design remark. A family on a changed page with no `layout:`
+line for a breakpoint is shown the same way, with a proposed line the Human's `ok` writes. With no page map or no
+`ui.catalogRoute`, each step says once in the report what it skipped.
+
+## Where checks run
+
+One rule, two run sizes. Run size is the number of plans in the run's own plan list (no setting). A whole suite is the
+test script and every other `suiteTouches` command a gate runs as it stands (not narrowed to files).
+
+| Step | One plan (a lite run, a one-plan run, by hand) | Several plans (a run) |
+|---|---|---|
+| Builder | own tests + build | same |
+| Plan gate | lint, build, focused tests, then the whole suites once | lint, build, focused tests; a whole suite only when the plan touches its `broadFiles` |
+| Merge into the run branch | none | no check after a clean merge; the merge checks only after a resolved conflict or union-resolve |
+| Final gate | reuses the plan gate's passes on the same tree | every whole suite once; a failure is blamed on one plan, which gets a fix round |
+| PR CI / release | reuses passes on the same commit; release check once per release | same |
+
+In a run of 2+ plans a plan gate prints `GATE: whole suites — left to the final gate (N plans in this run)`; a diff that
+touches a `broadFiles` glob, `kit.config.json`, `package.json` or a lockfile keeps them in that plan's gate. A clean merge
+leaves the run note `merge check: skipped — clean merge`. A suite that fails in the final gate on a test that names a file
+exactly one plan changed gives that plan one fix round; a failure no plan's files explain stops the run as `final gate failed`.
 
 ## The lite lane
 
@@ -326,8 +394,8 @@ can kill a run mid-build). It calls no model and decides nothing a plan's tiers 
   folders `-review-*`, `-fix-*`, `-scratch-*`, `-kit-*`, `-sync-*`, `.claude/worktrees/*`; never a slot or another
   folder). Removed when clean, its run not live, not in a hand-off, not on `park/…`, not locked, and its work is safe
   elsewhere: a branch merged into `origin/main` or (a builder) the run branch, or with its upstream gone;
-  a detached folder whose commit is on an origin branch. A merge folder stays until its run branch is merged (grade
-  and lessons still use it). `git worktree remove`
+  a detached folder whose commit is on an origin branch. A merge folder stays until its run branch is merged into
+  `origin/main` or into another run branch on origin (grade and lessons still use it). `git worktree remove`
   without `--force` (3 tries), then a scripted delete for a Windows folder git cannot empty; the branch is kept. One
   `SUPERVISOR_SWEEP:` line per folder; a folder that cannot be removed is a kept line, never a stop.
 - **After each launch** (from `status.json`): `finished`, `stopped` for any reason but a rate limit, or a refusal
@@ -367,7 +435,19 @@ can kill a run mid-build). It calls no model and decides nothing a plan's tiers 
   `--free-mem` prints `0` at that cap.
 - **Chaining (C12).** `--then "<run> --plans <NNN,…>"` starts the next run (its own supervisor) when this one is `finished`
   with no plan parked, its branch cut from this run's branch tip on origin; a parked, stopped or refused run starts
-  nothing and the supervisor says why (`SUPERVISOR: --then not started — …`).
+  nothing and the supervisor says why (`SUPERVISOR: --then not started — …`). Several steps are separated by `;`, and a
+  step of just `<NNN,…> [flags]` continues the same run on the same branch (no cut); the later steps ride on the next
+  supervisor's own `--then`. A run marked `finished` that is launched again (new plans, or the ones it left) is relaunched
+  and supervised like any other start (the old `finished` phase never ends that launch).
+- **`orch-state.mjs stop` ends the run:** its supervisor, its runner and everything they started (builders, checks), then the
+  status; a builder's uncommitted work stays in its folder. Only the run's own calls pass `--keep-processes`. A folder a
+  killed run left never blocks the next run: its plan branch is freed when that run is not running.
+- **A stopped run (stop by hand, `orch-state.mjs stop`, a death the supervisor gives up on, or a `running` status nothing
+  carries that `watch` or the next supervisor start finds) is closed as `stopped`:** its evidence goes to the brain as a
+  finished run's does, each clean builder folder is detached (its plan branch is free for a slot), a folder with
+  uncommitted work is kept and named, and the stop summary and the run notes list every unanswered ask with its answer
+  command. `node tools/kit-learn.mjs` reads a plan whose builder or gate took over twice the project's median as an issue
+  of kind `slow`.
 - **Lighter per-plan gate (C13).** `orchestrator.gateTests: "affected"` runs, in a plan's gate, only the tests of the files the
   plan changed; the run's final gate runs the full suite.
 - The two limits are fixed in code, the way `BUILDER_IDLE_MIN` is; no setting. `supervisor.json` beside `status.json`
@@ -404,7 +484,8 @@ The waiting plan stays in `gate`; builders and reviewers never wait for it.
 - One run at a time per plan and per file: the preflight refuses a plan of a live run (status `running`, updated in
   the last two hours) or one whose scope overlaps it. After a crash, `orch-state.mjs stop --run <run> --reason "<why>"`.
 - `free-merged-slots` leaves every slot a live run holds alone, and removes a merged run's merge folder
-  (`<repo>-orch-merge-<run>`) once it is clean and its branch is merged; then it runs `worktree-clean.mjs`'s sweep.
+  (`<repo>-orch-merge-<run>`) once it is clean and its branch is merged (What cleans the disk, below); then it runs
+  `worktree-clean.mjs`'s sweep.
 - A plan that built in its own folder: when it merges, `orch-state.mjs release` removes that folder at once
   (`worktree-clean.mjs` rules; its branch must be in `origin/<run branch>`), so a long run holds only the folders of
   plans still building. The branch is kept; a folder it cannot remove is a line, never a stop.
@@ -436,9 +517,30 @@ The waiting plan stays in `gate`; builders and reviewers never wait for it.
   since); the merge guard still needs green checks.
 - The plan gate runs the plan's `[ui]` specs (`<NNN>-<n>.spec.*`) after seeding when `ui.seedCommand` and `ui.specCommand` are
   both set in the project config; a failing spec is a fix round. With either empty the gate is unchanged.
+- With `ui.specCommand` set, the builder's task has a `UI_SPECS` line: serve an idle slot on the branch and run the plan's
+  `[ui]` specs once before `built`. A new spec with no passing run in `checksRun` goes back to the same builder once
+  (`[ui] spec not run`, not counted in maxFixRounds); after that the gate and the Human check it. `kit-checks` reports an
+  added wait for network idle in a `[ui]` spec (`ui-spec-networkidle`).
 - `decision-log.mjs grade` refuses a folder on `main` (exit 2, naming `<repo>-orch-merge-<run>`): the
   grades are committed on the run branch, never on `main`.
 - A second run beside a running one starts only with at least 4 GB of free memory (`node scripts/run-supervisor.mjs --free-mem`).
+
+## What cleans the disk
+
+`node scripts/free-merged-slots.mjs` (the Planner's pull, and the supervisor at a run's start and end) deletes, with no
+question:
+
+- **Merge folders of finished runs.** Not live, not locked, no uncommitted file, and the run branch is in
+  `origin/main` or in another run branch on origin (a program's runs merge into the program's branch days
+  before `main`). The local branch is kept; `git worktree add` rebuilds a folder.
+- **Old test leftovers in the OS temp folder.** Only top-level folders whose name matches `cleanup.tempPatterns`
+  (default `[]`: nothing; e.g. `["mongo-mem-*"]`) and in which nothing was written directly for
+  `cleanup.tempMaxAgeHours` (default 24, 1–720). A folder a program holds is one `TEMP_SWEEP:` line.
+- **Build caches of a freed slot.** The folders in `cleanup.slotCaches` (the default is in `kit.config.json`; `[]` =
+  none), only when the slot is detached after its branch merged; a held, validating or unmerged slot keeps its cache.
+
+A link (junction, symlink) is never followed. The session-start call (`--no-fetch` alone) skips the temp folder: it
+runs under a 10-second limit. Package stores and finished run branches are not cleaned.
 
 ## State rules
 

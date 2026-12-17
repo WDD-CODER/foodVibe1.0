@@ -10,6 +10,7 @@
  */
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, posix } from 'node:path'
+import { globFiles, focusedTests, nodeTestGlobs } from './local-ci.mjs'
 
 const TEST_RE = /(?:\.(?:test|spec)\.[cm]?[jt]s$)|(?:(?:^|\/)__tests__\/[^/]+\.[cm]?[jt]s$)/
 const SKIP_DIRS = new Set(['node_modules', '.git', 'dist', 'build', 'coverage', '.claude', '.kit'])
@@ -34,6 +35,16 @@ export function listTests(root, dir = '', out = []) {
 }
 
 const IMPORT_RE = /\b(?:from|import|require)\s*\(?\s*['"](\.{1,2}\/[^'"]+)['"]/g
+/** The repo-relative files the text of `test` imports by a relative path (as written, and with an extension tried). */
+export function importsInText(text, test) {
+  const out = []
+  for (const m of String(text ?? '').matchAll(IMPORT_RE)) {
+    const base = posix.normalize(posix.join(posix.dirname(test), m[1]))
+    out.push(base)
+    for (const ext of ['.mjs', '.js', '.cjs', '.ts', '/index.mjs', '/index.js']) out.push(base + ext)
+  }
+  return out
+}
 /** The repo-relative files a test imports by a relative path (as written, and with an extension tried). */
 export function importsOf(root, test) {
   let text = ''
@@ -42,13 +53,25 @@ export function importsOf(root, test) {
   } catch {
     return []
   }
-  const out = []
-  for (const m of text.matchAll(IMPORT_RE)) {
-    const base = posix.normalize(posix.join(posix.dirname(test), m[1]))
-    out.push(base)
-    for (const ext of ['.mjs', '.js', '.cjs', '.ts', '/index.mjs', '/index.js']) out.push(base + ext)
-  }
-  return out
+  return importsInText(text, test)
+}
+
+// True when the test sits beside a changed file: `x.test.mjs` / `x.spec.ts` for `x.mjs`, or any test of a `__tests__`
+// folder whose parent holds the change.
+function besideAny(t, files) {
+  const dir = posix.dirname(t)
+  const stem = posix.basename(t).replace(/\.(?:test|spec)(\.[cm]?[jt]s)$/, '$1').replace(/\.[cm]?[jt]s$/, '')
+  const base = /(?:^|\/)__tests__$/.test(dir) ? posix.dirname(dir) : dir
+  return files.some((f) => !isTestFile(f) && posix.dirname(f) === base && (posix.basename(f).replace(/\.[cm]?[jt]sx?$/, '') === stem || /(?:^|\/)__tests__\//.test(t)))
+}
+
+// A test that starts a program: spawn / execFile / exec / fork, or `node <path>` in a command line.
+const STARTS_PROGRAM = /\b(?:spawn(?:Sync)?|execFile(?:Sync)?|exec(?:Sync)?|fork)\s*\(|\bnode\s+["'`$]?[\w./\\-]/
+/** True when the text of a test runs `file` as a program: it starts a program and names the file with its extension. */
+export function runsAsProgram(text, file) {
+  const name = posix.basename(norm(file))
+  if (!/\.[A-Za-z0-9]+$/.test(name) || !STARTS_PROGRAM.test(String(text ?? ''))) return false
+  return String(text).includes(norm(file)) || String(text).includes(name)
 }
 
 export function affectedTests({ root, changed = [] }) {
@@ -57,12 +80,8 @@ export function affectedTests({ root, changed = [] }) {
   const tests = listTests(root)
   const hit = new Set()
   for (const t of tests) {
-    const dir = posix.dirname(t)
     if (set.has(t)) hit.add(t)
-    // beside a changed file: x.test.mjs for x.mjs, or any test of a __tests__ folder whose parent holds the change
-    const stem = posix.basename(t).replace(/\.(?:test|spec)(\.[cm]?[jt]s)$/, '$1').replace(/\.[cm]?[jt]s$/, '')
-    const base = /(?:^|\/)__tests__$/.test(dir) ? posix.dirname(dir) : dir
-    if (files.some((f) => !isTestFile(f) && posix.dirname(f) === base && (posix.basename(f).replace(/\.[cm]?[jt]sx?$/, '') === stem || /(?:^|\/)__tests__\//.test(t)))) hit.add(t)
+    if (besideAny(t, files)) hit.add(t)
     if (importsOf(root, t).some((i) => set.has(i))) hit.add(t)
   }
   const found = [...hit].filter((t) => existsSync(join(root, t)) && statSync(join(root, t)).isFile()).sort()
@@ -75,6 +94,46 @@ export function affectedCommand(files) {
   return safe.length ? `node --test ${safe.join(' ')}` : ''
 }
 
+/**
+ * The tests of `tests` a plan's change needs (the strict pick): a changed test, a test beside a changed file, a test that
+ * imports a changed file, and a test that runs a changed file as a program (spawn / execFile / `node <path>` naming it).
+ * A test that only mentions a changed file's name is not picked: it is `mentionOnly` (focusedTests' looser rule, the one
+ * `local-ci --pr` keeps) and is left to the final gate. `read(path)` returns a test's text.
+ */
+export function strictTests({ changed = [], tests = [], read }) {
+  const files = [...new Set(changed.map(norm))].filter(Boolean)
+  const set = new Set(files)
+  const picked = new Set()
+  for (const t of tests) {
+    let text = ''
+    try { text = read(t) } catch { continue }
+    if (set.has(t) || besideAny(t, files) || importsInText(text, t).some((i) => set.has(i)) || files.some((f) => !isTestFile(f) && runsAsProgram(text, f))) picked.add(t)
+  }
+  const loose = focusedTests({ changed: files, files: tests, read })
+  return { picked: [...picked].sort(), mentionOnly: loose.filter((t) => !picked.has(t)).sort() }
+}
+
+/**
+ * The release-only tests a change needs: for each `node --test <globs>` command of `releaseOnly` (`ci.releaseOnly`), the
+ * files its globs match under `root` that strictTests picks. Returns { files, command, mentionOnly } — command '' when none
+ * is picked or no release-only command is a `node --test` glob; `mentionOnly` = the tests that only name a changed file
+ * (the final gate runs them).
+ */
+export function releaseTests({ root, releaseOnly = [], changed = [] }) {
+  const files = new Set()
+  const mention = new Set()
+  const norm2 = changed.map(norm).filter(Boolean)
+  for (const c of Array.isArray(releaseOnly) ? releaseOnly : []) {
+    const globs = nodeTestGlobs(c)
+    if (!globs || !norm2.length) continue
+    const all = [...new Set(globs.flatMap((g) => globFiles(root, g)))]
+    const r = strictTests({ changed: norm2, tests: all, read: (p) => readFileSync(join(root, p), 'utf8') })
+    for (const f of r.picked) if (existsSync(join(root, f))) files.add(f)
+    for (const f of r.mentionOnly) if (existsSync(join(root, f))) mention.add(f)
+  }
+  const list = [...files].sort()
+  return { files: list, command: affectedCommand(list), mentionOnly: [...mention].filter((f) => !files.has(f)).sort() }
+}
+
 /** True when the project's test script is the Node runner (`node --test …`): the only runner an affected set can be given to. */
 export const usesNodeRunner = (scriptBody) => /(?:^|[\s&;|])node\s+(?:--[\w-]+\s+)*--test\b/.test(String(scriptBody ?? ''))
-

@@ -22,7 +22,7 @@ rules in `docs/agent/agent-roles.md` (non-interactive, evidence, deny list, sche
 2. Read the plan fully, `AGENTS.md` and the `## builder` section of `docs/brain/agent-rules.md` (short rules from
    decisions the Human graded wrong; the other sections are for other roles; never read `docs/brain/decision-log.md`). When `node scripts/scope-check.mjs --drift --plan=<plan>` reports
    drift, run the plan's Step 0 first. Before writing UI or shared code, read `docs/brain/inventory.md` (when it
-   exists) and use what it lists — the families, engine classes and tokens — instead of a new copy.
+   exists) and use what it lists — the families, engine classes and tokens — instead of a new copy. Before styling a control, read its family in `docs/brain/component-families.md` and use its `selector:` and `classes:`; a decision about a family's look is tagged `behaviour: [design:<family-id>] …`. When the task carries `LAYOUT`, each line says how that family must look at one breakpoint: build to it.
 3. Do the Atomic Sub-tasks in order. Write only inside the plan's `## Read-Write Scope`; a test beside a scoped file
    (`x.spec.ts` next to `x.ts`, or in a `__tests__/` folder there) is in scope: write it, never ask. Another file outside
    it that is truly needed: add it to the scope block and log `scope extended: <path> — <why>` in `## Execution Notes`.
@@ -42,13 +42,14 @@ rules in `docs/agent/agent-roles.md` (non-interactive, evidence, deny list, sche
    <how>`; when the plan cannot be done without that removal, return `ESCALATE` instead.
 4. Write real tests for the plan's `[auto]` Done-when items. Run every `CHECKS` entry (the `node …` ones too: seconds)
    after your last commit; all must pass before you return `built`, and each is in `checksRun`. A check that fails for an environment reason (network, a temp folder in use)
-   is rerun once, and you say so. With `GATE_SUITES`, never run those whole suites (the gate does): run `FOCUSED_TESTS` and each test file it prints, one file at a time with the project's runner.
+   is rerun once, and you say so. With `GATE_SUITES`, never run those whole suites (the gate does): run `FOCUSED_TESTS` and each test file it prints, one file at a time with the project's runner. The shell hook refuses a bare whole-suite or lint command and a loop that waits on a test log (`until … sleep`), and puts builds and test runs under the PC's heavy lock. A command that failed the same way 3 times is not run a 4th: return `blocked` with its output; after 2 commands cut at the shell limit, leave the suite to the gate.
 5. For each `[ui]` Done-when item (`docs/agent/job-validation.md` Tier 1b) write **one short end-to-end test** with
    the project's e2e command (`commands.e2e`; Playwright when the project has none): open the item's page, do its one
    action, assert the quoted text or element, save one screenshot under `screens/` named after the plan and item
-   (`screens/<NNN>-<n>.png`). Do not run it: your folder has no running app and no QA login. Put the item in
-   `notDone` as `<item>: written, not run` — the run's `[ui]` step and the Human check it, and it never fails your
-   build. Never ask for QA credentials. Report every `[ui]` item in `uiCards`: `card` (the item, short), `page` (the
+   (`screens/<NNN>-<n>.png`). Never wait for `networkidle` (a polling page never reaches it): wait for the page's
+   content element. When the task carries `UI_SPECS`, run each spec once as it says and list that run in `checksRun`;
+   otherwise do not run it: your folder has no running app and no QA login, so put the item in `notDone` as
+   `<item>: written, not run` — the run's `[ui]` step and the Human check it, and it never fails your build. Never ask for QA credentials. Report every `[ui]` item in `uiCards`: `card` (the item, short), `page` (the
    full URL), `test` (the exact command that runs only this test) and `screenshot` (its path). An item no script can
    check gets no `test` — the browser agent looks at it. Never re-tag an item. Never read or print `.env`.
 6. Tick each Atomic Sub-task you finished, add the evidence lines (command → exit code, key output) under
