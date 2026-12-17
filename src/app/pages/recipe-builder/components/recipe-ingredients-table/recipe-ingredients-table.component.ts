@@ -30,7 +30,7 @@ import { QuickEditProductPanelComponent } from 'src/app/shared/quick-edit-produc
 import { QuickEditProductModalService } from '@services/quick-edit-product-modal.service'
 import { ProductDataService } from '@services/product-data.service'
 import type { Product } from '@models/product.model'
-import { getProductValidationStatus } from 'src/app/core/utils/product-validation.util'
+import { getProductMissingFields, getProductValidationStatus } from 'src/app/core/utils/product-validation.util'
 import type { Ingredient } from '@models/ingredient.model'
 import { chooseSupplier } from 'src/app/core/engine/supplier-choice'
 import {
@@ -791,6 +791,16 @@ export class RecipeIngredientsTableComponent {
     const product = this.kitchenStateService.products_().find((p) => p._id === refId)
     if (!product) return false
     return getProductValidationStatus(product) === 'incomplete'
+  }
+
+  /** Plan 928: the yellow triangle's tooltip — names the product's missing fields; the general hint when none is named. */
+  warningHint(group: FormGroup): string {
+    const refId = group.get('referenceId')?.value as string | null
+    const product = refId ? this.kitchenStateService.products_().find((p) => p._id === refId) : undefined
+    const fields = product ? getProductMissingFields(product) : []
+    if (!fields.length) return this.translation_.translate('product_warning_hint')
+    const names = fields.map((key) => this.translation_.translate(key)).join(', ')
+    return this.translation_.translate('product_warning_missing').replace('{fields}', names)
   }
 
   /** True when any ingredient row is blocking. Used by recipe-builder to gate save. */

@@ -110,6 +110,25 @@ describe('PartialCostBadgeComponent', () => {
     expect(success).toHaveBeenCalledWith('quick_price_saved')
   })
 
+  it('a unit with no size shows the typed unit and the size note (plan 928)', async () => {
+    const el = await setup([
+      { kind: 'unit', productId: 'oil', name: 'שמן', unit: 'tablespoon', reason: 'no_size', recipeIds: ['salad'] }
+    ])
+    openPopover(el)
+    expect(el.querySelector('[data-testid="partial-unit-typed"]')?.textContent).toContain('tablespoon')
+    expect(el.textContent).toContain('partial_unit_size_note')
+    expect(el.textContent).not.toContain('partial_unit_note')
+  })
+
+  it('a unit with another reason keeps the unknown-unit note (plan 928)', async () => {
+    const el = await setup([
+      { kind: 'unit', productId: 'oil', name: 'שמן', unit: 'xyz', reason: 'unknown_unit', recipeIds: ['salad'] }
+    ])
+    openPopover(el)
+    expect(el.textContent).toContain('partial_unit_note')
+    expect(el.textContent).not.toContain('partial_unit_size_note')
+  })
+
   it('staff sees the waiting text and no input', async () => {
     canEditMoney = false
     const el = await setup([unpriced])
