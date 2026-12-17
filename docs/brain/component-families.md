@@ -710,6 +710,7 @@ Optional field `Design changes`, written by `/design-port` Step 6 when a family'
 
 - Plan 849: `customer-import.js` (`server/routes/customer-import.js`) — bulk suppliers and clients behind `verifyToken` and `assertCan(..., 'editMoney', { type: 'products' })`, its own limiter, `scopeFilter`, `checkStoredDoc` and `upsertClientByPhone`; no second way to find a client by phone.
 - Plan 856: `price-history.js` (`server/routes/price-history.js`) — one read-only router at `/api/v1/price-history` behind `verifyToken` and `assertCan(..., 'editMoney', { type: 'products' })`.
+- Plan 917 (ADR 0038): `STAFF_HIDDEN_MONEY_FIELDS` (`shared/schemas/money-fields.ts`), `hideMoneyFromStaff` and `restoreHiddenMoney` (`server/utils/permissions.js`) — every answer that carries a stored document to a staff token goes through `hideMoneyFromStaff`; a staff save calls `restoreHiddenMoney` before the money check. A new money field goes in both lists.
 - Status: converging — plan 458 (rule sweep) decides
 - Use: `server/middleware/auth.js` (token check), `server/utils/business-scope.js` (the only tenant-scoping path,
   ADR 0023), `server/utils/permissions.js` (the only write-permission path), `server/middleware/write-limit.js`,
