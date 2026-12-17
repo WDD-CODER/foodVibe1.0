@@ -32,8 +32,19 @@ export function createUnitWordResolver(deps: {
       const resolved = deps.translate(t)
       if (resolved) return resolved
     }
+    for (const t of variants) {
+      const plural = PLURAL_UNIT_WORDS[t]
+      if (plural) return plural
+    }
     return deps.knownKeys().includes(token.toLowerCase()) ? token.toLowerCase() : null
   }
+}
+
+/** Plan 928 — the plural spoon, teaspoon and cup words a chef pastes, read after the alias and dictionary lookups. */
+const PLURAL_UNIT_WORDS: Readonly<Record<string, string>> = {
+  כפות: 'tablespoon',
+  כפיות: 'teaspoon',
+  כוסות: 'cup'
 }
 
 /** Gershayim and prime marks become a plain double quote so "ק״ג" and "ק"ג" read the same. */

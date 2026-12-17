@@ -108,7 +108,9 @@
                     <span class="partial-awaiting">{{ 'partial_link_no_permission' | translatePipe }}</span>
                   }
                 } @else if (row.item.kind === 'unit') {
-                  <span class="partial-note">{{ 'partial_unit_note' | translatePipe }}</span>
+                  <span class="partial-note">{{
+                    (row.item.reason === 'no_size' ? 'partial_unit_size_note' : 'partial_unit_note') | translatePipe
+                  }}</span>
                 } @else {
                   <span class="partial-note">{{ 'partial_deleted_note' | translatePipe }}</span>
                 }

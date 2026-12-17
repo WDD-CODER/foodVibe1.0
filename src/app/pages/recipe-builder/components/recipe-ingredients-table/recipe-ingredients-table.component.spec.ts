@@ -798,6 +798,35 @@ describe('RecipeIngredientsTableComponent', () => {
     })
   })
 
+  describe('the yellow triangle names what is missing (plan 928)', () => {
+    const dict: Record<string, string> = {
+      product_warning_missing: 'המוצר חסר: {fields} — לחץ לעריכה',
+      missing_category: 'קטגוריה',
+      missing_supplier: 'ספק'
+    }
+    const supplied = { supplierId: 's1', price: 5 }
+    const products = [
+      { _id: 'nocat', nameHebrew: 'א', baseUnit: 'kg', categories: [], sources: [supplied] },
+      { _id: 'nocatsup', nameHebrew: 'ב', baseUnit: 'kg', categories: [], sources: [] }
+    ] as unknown as Product[]
+    const row = () => component.ingredientsFormArray().at(0) as FormGroup
+
+    beforeEach(() => {
+      spyOn(TestBed.inject(KitchenStateService), 'products_').and.returnValue(products)
+      spyOn(TestBed.inject(TranslationService), 'translate').and.callFake((k) => dict[k ?? ''] ?? k ?? '')
+    })
+
+    it('no category reads the category only', () => {
+      row().patchValue({ referenceId: 'nocat' })
+      expect(component.warningHint(row())).toBe('המוצר חסר: קטגוריה — לחץ לעריכה')
+    })
+
+    it('no category and no supplier reads both', () => {
+      row().patchValue({ referenceId: 'nocatsup' })
+      expect(component.warningHint(row())).toBe('המוצר חסר: קטגוריה, ספק — לחץ לעריכה')
+    })
+  })
+
   describe('a row starts in the product unit (plan 927)', () => {
     const products = [
       {
