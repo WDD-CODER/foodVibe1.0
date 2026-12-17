@@ -10,6 +10,7 @@ import { EventPlanService } from '../../../../core/engine/event-plan.service'
 import {
   formatCoefficient,
   isDefaultCoefficient,
+  isMeasuredPreparation,
   isValidCoefficient,
   type ItemPortions
 } from '../../../../core/engine/portions'
@@ -20,6 +21,7 @@ import { RecipeCostService } from '@services/recipe-cost.service'
 import { PartialCostBadgeComponent } from 'src/app/shared/partial-cost-badge/partial-cost-badge.component'
 import { ALL_DISH_FIELDS, type DishFieldKey } from '@models/menu-event.model'
 import { Recipe } from '@models/recipe.model'
+import { TooltipDirective } from 'src/app/shared/tooltip/tooltip.directive'
 import { ScrollRailComponent } from 'src/app/shared/scroll-rail/scroll-rail.component'
 
 /** Detail fields that show money (plan 487: hidden from staff). */
@@ -36,6 +38,7 @@ const MONEY_DISH_FIELDS: readonly DishFieldKey[] = ['sell_price', 'food_cost_mon
     ClickOutSideDirective,
     SelectOnFocusDirective,
     SearchComboboxComponent,
+    TooltipDirective,
     ScrollRailComponent,
     PartialCostBadgeComponent
   ],
@@ -61,6 +64,8 @@ export class MenuDishRowComponent {
   readonly editingDishField = input<string | null>(null)
   /** Portions, coefficient and override flag of this row, from `MenuPortionsService` (null = unknown row). */
   readonly portionInfo = input<ItemPortions | null>(null)
+  /** The event's guests: one guest's share of a measured preparation's cost. */
+  readonly guestCount = input<number>(0)
 
   // ── State ─────────────────────────────────────────────────────────────────
   /** Text being typed in the coefficient box (null = show the stored value). */
@@ -145,6 +150,27 @@ export class MenuDishRowComponent {
     const total = this.getAutoFoodCost()
     const derivedPortions = this.getDerivedPortions()
     return Math.round((total / Math.max(1, derivedPortions)) * 100) / 100
+  }
+
+  /** Cost of one guest's share: the row's cost divided by the guests (at least 1). */
+  getFoodCostPerGuest(): number {
+    return Math.round((this.getAutoFoodCost() / Math.max(1, this.guestCount())) * 100) / 100
+  }
+
+  /** The recipe's yield unit when this row is a weight or volume preparation, else ''. */
+  measuredUnit(): string {
+    const unit = this.prepYieldUnit()
+    if (!unit) return ''
+    const id = this.itemGroup().get('recipeId')?.value as string | undefined
+    const recipe = this.recipes().find((r) => r._id === id)
+    return isMeasuredPreparation('preparation', recipe) ? unit : ''
+  }
+
+  /** Label of the row's total quantity: "כמות לאירוע (unit)" for a measured preparation, else portions. */
+  quantityLabel(): string {
+    const unit = this.measuredUnit()
+    if (!unit) return this.translation_.translate('event_portions')
+    return this.translation_.translate('event_quantity_in_unit').replace('{{unit}}', this.translation_.translate(unit))
   }
 
   getDerivedPortions(): number {

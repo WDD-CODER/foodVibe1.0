@@ -4,7 +4,9 @@ import {
   defaultCoefficient,
   formatCoefficient,
   isDefaultCoefficient,
-  isValidCoefficient
+  isMeasuredPreparation,
+  isValidCoefficient,
+  startingSharePerGuest
 } from './portions'
 import { makeRecipe } from './testing/event-plan.fixture'
 
@@ -210,5 +212,34 @@ describe('formatCoefficient', () => {
     expect(formatCoefficient(1.1)).toBe('1.1')
     expect(formatCoefficient(1)).toBe('1')
     expect(formatCoefficient(1.1 * 1.15)).toBe('1.27')
+  })
+})
+
+describe('starting share of a preparation (plan 916)', () => {
+  const sauce = makeRecipe({ _id: 's', nameHebrew: 'רוטב', yieldAmount: 5440, yieldUnit: 'gram' })
+  const big = makeRecipe({ _id: 'b', nameHebrew: 'גדול', yieldAmount: 12, yieldUnit: 'kg' })
+  const count = makeRecipe({ _id: 'c', nameHebrew: 'בצק', yieldAmount: 20, yieldUnit: 'unit' })
+  const dish = makeRecipe({ _id: 'd', nameHebrew: 'מנה', yieldAmount: 10, yieldUnit: 'kg', recipeType: 'dish' })
+
+  it('spreads the batch over the guests', () => {
+    expect(startingSharePerGuest('preparation', sauce, 50)).toBe(108.8)
+    expect(startingSharePerGuest('preparation', big, 300)).toBe(0.04)
+  })
+
+  it('is 1 with no guests, for a count preparation and for a dish', () => {
+    expect(startingSharePerGuest('preparation', sauce, 0)).toBe(1)
+    expect(startingSharePerGuest('preparation', count, 50)).toBe(1)
+    expect(startingSharePerGuest('dish', dish, 50)).toBe(1)
+    expect(startingSharePerGuest('preparation', undefined, 50)).toBe(1)
+  })
+
+  it('tells a measured preparation from a dish or a count preparation', () => {
+    for (const unit of ['gram', 'kg', 'liter', 'ml']) {
+      expect(isMeasuredPreparation('preparation', makeRecipe({ _id: 'x', nameHebrew: 'x', yieldUnit: unit }))).toBe(
+        true
+      )
+    }
+    expect(isMeasuredPreparation('preparation', count)).toBe(false)
+    expect(isMeasuredPreparation('dish', dish)).toBe(false)
   })
 })
