@@ -219,7 +219,7 @@ These are the plan's milestones: a Worker does them in order and ticks each one 
 - Q: Does a lock survive a server restart? A: decided by Planner (recommended): no (in memory, like the unknown-name lock today).
 - Q: Which sign-out ends which sessions? A: decided by Planner (recommended): only the one that signed out; "יציאה מכל המכשירים" is unchanged.
 - Q: Draft link: 404 or keep the name? A: decided by Planner (recommended): 404 for a draft on read and on write; a suspended business keeps its closed-page answer so its guests are told.
-- Q: Q-D9-1 (Dandan: one check of the per-address limits against a production-mode server before go-live)? A: decided by Planner (recommended): a check row, run once by the loop before go-live; no server code, since the limits exist and are skipped only when `NODE_ENV` is `development`.
+- Q: Q-D9-1 (Dandan: one check of the per-address limits against a production-mode server before go-live)? A: (Human, 2026-12-16, Q-D9-1 in FINAL/01-bugs.md section 4) a check row, run once by the loop before go-live; no server code, since the limits exist and are skipped only when `NODE_ENV` is `development`.
 
 ## Execution Notes
 - origin: readiness run 01 (plan 912), cause C-32, findings F-170, F-165, F-166, F-143, F-167, F-168, F-169; decision Q-D9-1.
